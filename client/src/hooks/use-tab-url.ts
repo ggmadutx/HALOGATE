@@ -4,7 +4,7 @@ export function useTabUrl<T extends string>(
   basePath: string,
   defaultTab: T,
   validTabs: readonly T[],
-  paramName: string = "tab"
+  paramName: string = "tab",
 ): [T, (tab: string) => void] {
   function getInitialTab(): T {
     const params = new URLSearchParams(window.location.search);
@@ -15,12 +15,15 @@ export function useTabUrl<T extends string>(
 
   const [activeTab, setActiveTab] = useState<T>(getInitialTab);
 
-  const handleTabChange = useCallback((value: string) => {
-    const tab = (validTabs as readonly string[]).includes(value) ? (value as T) : defaultTab;
-    setActiveTab(tab);
-    const url = tab === defaultTab ? basePath : `${basePath}?${paramName}=${tab}`;
-    window.history.replaceState(null, "", url);
-  }, [basePath, defaultTab, validTabs, paramName]);
+  const handleTabChange = useCallback(
+    (value: string) => {
+      const tab = (validTabs as readonly string[]).includes(value) ? (value as T) : defaultTab;
+      setActiveTab(tab);
+      const url = tab === defaultTab ? basePath : `${basePath}?${paramName}=${tab}`;
+      window.history.replaceState(null, "", url);
+    },
+    [basePath, defaultTab, validTabs, paramName],
+  );
 
   return [activeTab, handleTabChange];
 }

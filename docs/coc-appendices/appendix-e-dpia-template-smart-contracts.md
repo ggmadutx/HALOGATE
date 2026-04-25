@@ -17,12 +17,14 @@ This template provides a structured framework for conducting Data Protection Imp
 - **Permanence**: Contracts persist indefinitely on the blockchain
 
 **When to Use This Template**:
+
 - Before deploying any smart contract that processes personal data
 - Before significant upgrades to existing smart contracts
 - When materially changing how a smart contract processes data
 - As part of annual DPIA review for active smart contracts
 
 **DPIA Requirement**: GDPR Article 35(3) requires DPIAs when processing is "likely to result in high risk" to data subjects. Smart contracts typically trigger DPIA requirements due to:
+
 - Large-scale processing of personal data
 - Systematic monitoring (transaction tracking)
 - New technologies (blockchain is relatively novel)
@@ -35,12 +37,14 @@ This template provides a structured framework for conducting Data Protection Imp
 ### Roles and Responsibilities
 
 **DPIA Owner** (typically Project Manager):
+
 - Coordinates DPIA completion
 - Gathers information from technical and legal teams
 - Ensures all sections are completed accurately
 - Maintains DPIA documentation
 
 **Data Protection Officer (DPO)**:
+
 - Reviews DPIA for completeness and accuracy
 - Provides expert advice on GDPR compliance
 - Assesses residual risk levels
@@ -48,18 +52,21 @@ This template provides a structured framework for conducting Data Protection Imp
 - Must sign off before smart contract deployment
 
 **Technical Lead**:
+
 - Provides technical details about smart contract functionality
 - Identifies personal data processing activities
 - Proposes technical mitigation measures
 - Implements approved privacy-by-design features
 
 **Legal Counsel**:
+
 - Assesses legal basis for processing
 - Evaluates compliance with GDPR Articles
 - Reviews contractual arrangements (if joint controllers or processors involved)
 - Provides opinion on high-risk determinations
 
 **Security Engineer**:
+
 - Assesses security risks and vulnerabilities
 - Reviews smart contract audit reports
 - Proposes security mitigation measures
@@ -88,11 +95,12 @@ This template provides a structured framework for conducting Data Protection Imp
 
 **DPIA Reference Number**: DPIA-SC-[YYYY]-[###] (e.g., DPIA-SC-2026-001)
 
-**Date Created**: _______________________
+**Date Created**: **********\_\_\_**********
 
-**Last Updated**: _______________________
+**Last Updated**: **********\_\_\_**********
 
 **DPIA Status**:
+
 - [ ] Draft
 - [ ] Under Review
 - [ ] DPO Approved
@@ -100,7 +108,7 @@ This template provides a structured framework for conducting Data Protection Imp
 - [ ] Deployed and Active
 - [ ] Requires Supervisory Authority Consultation (Article 36)
 
-**Next Review Date**: _______________________ (no later than 12 months from approval)
+**Next Review Date**: **********\_\_\_********** (no later than 12 months from approval)
 
 ---
 
@@ -108,71 +116,81 @@ This template provides a structured framework for conducting Data Protection Imp
 
 ### 1.1 Basic Information
 
-**Smart Contract Name**: _______________________
+**Smart Contract Name**: **********\_\_\_**********
 
-**Project Code Name**: _______________________ (if different from contract name)
+**Project Code Name**: **********\_\_\_********** (if different from contract name)
 
 **Blockchain Network(s)**:
+
 - [ ] Ethereum Mainnet
 - [ ] Polygon
 - [ ] Binance Smart Chain
 - [ ] Avalanche
-- [ ] Other: _______________________
+- [ ] Other: **********\_\_\_**********
 
-**Contract Address (if deployed)**: _______________________
+**Contract Address (if deployed)**: **********\_\_\_**********
 
-**Contract Address (testnet)**: _______________________
+**Contract Address (testnet)**: **********\_\_\_**********
 
-**Deployment Date (planned)**: _______________________
+**Deployment Date (planned)**: **********\_\_\_**********
 
-**Deployment Date (actual)**: _______________________
+**Deployment Date (actual)**: **********\_\_\_**********
 
-**Contract Deployer** (entity/role): _______________________
+**Contract Deployer** (entity/role): **********\_\_\_**********
 
-**Verification Link** (e.g., Etherscan): _______________________
+**Verification Link** (e.g., Etherscan): **********\_\_\_**********
 
 ### 1.2 Business Purpose
 
 **Describe the business purpose and functionality of this smart contract in plain language:**
 
-_______________________
-_______________________
-_______________________
-_______________________
+---
+
+---
+
+---
+
+---
 
 **What user needs or business requirements does this contract fulfill?**
 
-_______________________
-_______________________
-_______________________
+---
+
+---
+
+---
 
 **Who are the intended users of this smart contract?**
+
 - [ ] Retail customers
 - [ ] Institutional clients
 - [ ] Business partners
 - [ ] Internal operations only
-- [ ] Other: _______________________
+- [ ] Other: **********\_\_\_**********
 
-**Estimated number of users/data subjects**: _______________________
+**Estimated number of users/data subjects**: **********\_\_\_**********
 
 **Geographic scope**:
+
 - [ ] EEA only
 - [ ] EEA + UK
 - [ ] Global (including non-adequate countries)
-- [ ] Specific countries: _______________________
+- [ ] Specific countries: **********\_\_\_**********
 
 ### 1.3 Technical Architecture
 
 **Smart Contract Type**:
+
 - [ ] Standalone contract
 - [ ] Part of a multi-contract system
 - [ ] Proxy contract (upgradeable)
 - [ ] Token contract (ERC-20, ERC-721, ERC-1155, other)
 - [ ] DeFi protocol (DEX, lending, staking, etc.)
 - [ ] DAO governance contract
-- [ ] Other: _______________________
+- [ ] Other: **********\_\_\_**********
 
 **Upgradeability**:
+
 - [ ] Immutable (cannot be upgraded)
 - [ ] Upgradeable via proxy pattern (OpenZeppelin, Diamond, etc.)
 - [ ] Upgradeable via governance vote
@@ -181,42 +199,50 @@ _______________________
 
 **If upgradeable, describe governance process for upgrades:**
 
-_______________________
-_______________________
-_______________________
+---
+
+---
+
+---
 
 **External Dependencies** (list all external contracts, oracles, or services this contract interacts with):
 
 | Dependency Name | Type | Address | Purpose | Personal Data Shared? |
-|-----------------|------|---------|---------|----------------------|
-| | | | | |
-| | | | | |
-| | | | | |
+| --------------- | ---- | ------- | ------- | --------------------- |
+|                 |      |         |         |                       |
+|                 |      |         |         |                       |
+|                 |      |         |         |                       |
 
 **Off-Chain Components** (describe any off-chain systems that interact with this contract):
 
-_______________________
-_______________________
-_______________________
+---
+
+---
+
+---
 
 ### 1.4 Data Controller Identification
 
-**Primary Data Controller**: _______________________
+**Primary Data Controller**: **********\_\_\_**********
 
 **Joint Controllers** (if applicable):
-- _______________________
-- _______________________
+
+- ***
+- ***
 
 **Data Processors** (service providers processing data on behalf of controller):
-- _______________________
-- _______________________
+
+- ***
+- ***
 
 **Article 26 Joint Controller Arrangement** (if applicable):
-- [ ] Yes, documented and signed (attach reference: _______________)
+
+- [ ] Yes, documented and signed (attach reference: ******\_\_\_******)
 - [ ] Not applicable (single controller)
 
 **Article 28 Data Processing Agreements** (if applicable):
-- [ ] Yes, DPAs signed with all processors (attach references: _______________)
+
+- [ ] Yes, DPAs signed with all processors (attach references: ******\_\_\_******)
 - [ ] Not applicable (no processors engaged)
 
 ---
@@ -226,44 +252,50 @@ _______________________
 ### 2.1 Personal Data Categories
 
 **Does this smart contract process personal data?**
+
 - [ ] Yes (continue with this section)
 - [ ] No (skip to Section 3 and explain why this DPIA is being conducted)
 
 **Personal Data Categories Processed** (check all that apply):
 
 **Direct Identifiers**:
+
 - [ ] Names
 - [ ] Email addresses
 - [ ] Phone numbers
 - [ ] Physical addresses
 - [ ] National identification numbers
 - [ ] Social media handles
-- [ ] Other: _______________________
+- [ ] Other: **********\_\_\_**********
 
 **Indirect Identifiers / Pseudonymous Data**:
+
 - [ ] Wallet addresses (cryptocurrency addresses)
 - [ ] Transaction hashes
 - [ ] IP addresses (if logged by contract events)
 - [ ] Device identifiers
 - [ ] User IDs or account numbers
-- [ ] Other: _______________________
+- [ ] Other: **********\_\_\_**********
 
 **Financial Data**:
+
 - [ ] Cryptocurrency holdings/balances
 - [ ] Transaction amounts
 - [ ] Transaction history
 - [ ] Token ownership records
 - [ ] Staking amounts and rewards
-- [ ] Other: _______________________
+- [ ] Other: **********\_\_\_**********
 
 **Behavioral Data**:
+
 - [ ] Transaction patterns
 - [ ] Smart contract interaction history
 - [ ] Governance voting records
 - [ ] Staking/unstaking patterns
-- [ ] Other: _______________________
+- [ ] Other: **********\_\_\_**********
 
 **Special Categories** (GDPR Article 9 - should generally be prohibited):
+
 - [ ] Racial or ethnic origin
 - [ ] Political opinions (e.g., DAO voting on political matters)
 - [ ] Religious or philosophical beliefs
@@ -275,18 +307,22 @@ _______________________
 
 **⚠️ WARNING**: If any special category data is checked, provide detailed Article 9(2) legal basis and justification:
 
-_______________________
-_______________________
-_______________________
+---
+
+---
+
+---
 
 **Criminal Conviction Data** (GDPR Article 10):
+
 - [ ] Criminal convictions
 - [ ] Offences or related security measures
 
 **⚠️ WARNING**: If checked, provide legal authority for processing under Article 10:
 
-_______________________
-_______________________
+---
+
+---
 
 ### 2.2 Data Sources
 
@@ -297,63 +333,70 @@ _______________________
 - [ ] From off-chain oracles or data feeds
 - [ ] From third-party data providers
 - [ ] From public blockchain data (other transactions)
-- [ ] Other: _______________________
+- [ ] Other: **********\_\_\_**********
 
 **Describe the data collection process:**
 
-_______________________
-_______________________
-_______________________
+---
+
+---
+
+---
 
 ### 2.3 On-Chain vs. Off-Chain Data
 
 **What personal data will be stored ON-CHAIN (visible on public blockchain)?**
 
 | Data Category | Example | Necessity Justification | Can Be Pseudonymized? |
-|---------------|---------|------------------------|-----------------------|
-| | | | |
-| | | | |
+| ------------- | ------- | ----------------------- | --------------------- |
+|               |         |                         |                       |
+|               |         |                         |                       |
 
 **What personal data will be stored OFF-CHAIN (in centralized databases)?**
 
 | Data Category | Example | Storage Location | Linked to On-Chain Data? |
-|---------------|---------|------------------|--------------------------|
-| | | | |
-| | | | |
+| ------------- | ------- | ---------------- | ------------------------ |
+|               |         |                  |                          |
+|               |         |                  |                          |
 
 **Data Minimization Assessment**:
 
 For each on-chain personal data category, explain why it MUST be on-chain (cannot be off-chain):
 
-_______________________
-_______________________
-_______________________
+---
+
+---
+
+---
 
 **Alternative Approaches Considered**:
 
 What less privacy-invasive alternatives were considered and why were they rejected?
 
-_______________________
-_______________________
-_______________________
+---
+
+---
+
+---
 
 ### 2.4 Processing Activities
 
 **List all processing activities performed by this smart contract:**
 
-| Processing Activity | Personal Data Used | Purpose | Legal Basis (Art 6) | Automated? |
-|---------------------|-------------------|---------|---------------------|------------|
-| Example: Transfer tokens | Sender & receiver wallet addresses | Execute token transfer per user request | Contract (6(1)(b)) | Yes |
-| | | | | |
-| | | | | |
+| Processing Activity      | Personal Data Used                 | Purpose                                 | Legal Basis (Art 6) | Automated? |
+| ------------------------ | ---------------------------------- | --------------------------------------- | ------------------- | ---------- |
+| Example: Transfer tokens | Sender & receiver wallet addresses | Execute token transfer per user request | Contract (6(1)(b))  | Yes        |
+|                          |                                    |                                         |                     |            |
+|                          |                                    |                                         |                     |            |
 
 ### 2.5 Legal Basis for Processing
 
 **For each processing activity, identify the GDPR Article 6(1) legal basis:**
 
-**Processing Activity 1**: _______________________
+**Processing Activity 1**: **********\_\_\_**********
 
 Legal Basis:
+
 - [ ] (a) Consent - Explicit, informed consent from data subject
 - [ ] (b) Contract - Processing necessary to perform contract with data subject
 - [ ] (c) Legal Obligation - Processing required by EU or Member State law
@@ -363,28 +406,34 @@ Legal Basis:
 
 **Justification for Legal Basis**:
 
-_______________________
-_______________________
-_______________________
+---
+
+---
+
+---
 
 **If Legitimate Interests (Article 6(1)(f)), complete balancing test:**
 
-*Purpose Test* - What is the legitimate interest pursued?
+_Purpose Test_ - What is the legitimate interest pursued?
 
-_______________________
-_______________________
+---
 
-*Necessity Test* - Is the processing necessary to achieve that interest? Are there less intrusive alternatives?
+---
 
-_______________________
-_______________________
+_Necessity Test_ - Is the processing necessary to achieve that interest? Are there less intrusive alternatives?
 
-*Balancing Test* - Do the data subject's interests or fundamental rights override the legitimate interest?
+---
 
-_______________________
-_______________________
+---
+
+_Balancing Test_ - Do the data subject's interests or fundamental rights override the legitimate interest?
+
+---
+
+---
 
 **Balancing Test Outcome**:
+
 - [ ] Legitimate interest prevails (processing lawful)
 - [ ] Data subject interests prevail (processing not lawful - use different legal basis)
 
@@ -395,16 +444,18 @@ _______________________
 **For each data subject right, assess the impact of blockchain immutability:**
 
 **Right of Access (Article 15)**:
+
 - **Can data subjects access their personal data?**
   - [ ] Yes, fully
-  - [ ] Yes, partially (explain: _______________)
-  - [ ] No (explain: _______________)
+  - [ ] Yes, partially (explain: ******\_\_\_******)
+  - [ ] No (explain: ******\_\_\_******)
 
 - **How will access be provided?** (e.g., blockchain explorer, data export tool, customer support)
 
-_______________________
+---
 
 **Right to Rectification (Article 16)**:
+
 - **Can data be corrected if inaccurate?**
   - [ ] Yes, off-chain data can be corrected
   - [ ] Partially, only off-chain data (on-chain immutable)
@@ -412,9 +463,10 @@ _______________________
 
 - **If on-chain data cannot be corrected, what alternative is provided?** (e.g., append corrective record)
 
-_______________________
+---
 
 **Right to Erasure (Article 17)**:
+
 - **Can data be deleted upon request?**
   - [ ] Yes, all data is off-chain and can be deleted
   - [ ] Partially, off-chain data deleted, on-chain data crypto-shredded
@@ -422,21 +474,24 @@ _______________________
 
 - **If crypto-shredding is used, provide technical details** (reference Appendix F):
 
-_______________________
+---
 
 **Right to Restriction (Article 18)**:
+
 - **Can processing be restricted upon request?**
-  - [ ] Yes (describe mechanism: _______________)
-  - [ ] Partially (explain: _______________)
-  - [ ] No (explain: _______________)
+  - [ ] Yes (describe mechanism: ******\_\_\_******)
+  - [ ] Partially (explain: ******\_\_\_******)
+  - [ ] No (explain: ******\_\_\_******)
 
 **Right to Data Portability (Article 20)**:
+
 - **Can data be exported in machine-readable format?**
-  - [ ] Yes (format: _______________)
-  - [ ] Partially (explain: _______________)
-  - [ ] No (explain: _______________)
+  - [ ] Yes (format: ******\_\_\_******)
+  - [ ] Partially (explain: ******\_\_\_******)
+  - [ ] No (explain: ******\_\_\_******)
 
 **Right to Object (Article 21)**:
+
 - **Can data subjects object to processing?**
   - [ ] Yes, processing can be stopped
   - [ ] Partially (e.g., can stop new processing, but not historical)
@@ -446,13 +501,15 @@ _______________________
 
 Which data subject rights are LIMITED due to this smart contract's characteristics?
 
-_______________________
-_______________________
+---
+
+---
 
 How will data subjects be informed of these limitations? (see Article 13(2)(e) - provide information about limitations)
 
-_______________________
-_______________________
+---
+
+---
 
 ---
 
@@ -461,16 +518,20 @@ _______________________
 ### 3.1 Necessity Assessment
 
 **Is the personal data processing necessary to achieve the stated purpose?**
+
 - [ ] Yes (continue below)
 - [ ] No (processing should not proceed - revise design)
 
 **Explain why processing is necessary:**
 
-_______________________
-_______________________
-_______________________
+---
+
+---
+
+---
 
 **Could the purpose be achieved without processing personal data?**
+
 - [ ] No, personal data is essential
 - [ ] Yes, but with significant degradation of functionality
 - [ ] Yes, but with increased cost or complexity
@@ -478,75 +539,88 @@ _______________________
 
 **If alternatives exist, why are they not feasible?**
 
-_______________________
-_______________________
+---
+
+---
 
 ### 3.2 Data Minimization
 
 **Is the amount and type of personal data collected limited to what is strictly necessary?**
+
 - [ ] Yes
-- [ ] No (explain why additional data is collected: _______________)
+- [ ] No (explain why additional data is collected: ******\_\_\_******)
 
 **For each data field collected, is it:**
 
 | Data Field | Mandatory | Optional | Justification if Mandatory |
-|------------|-----------|----------|----------------------------|
-| | | | |
-| | | | |
+| ---------- | --------- | -------- | -------------------------- |
+|            |           |          |                            |
+|            |           |          |                            |
 
 **Can any personal data be replaced with non-personal data?**
+
 - [ ] All data is already non-personal
-- [ ] Some data can be replaced (specify: _______________)
+- [ ] Some data can be replaced (specify: ******\_\_\_******)
 - [ ] No, all data must remain personal
 
 **Pseudonymization Applied?**
+
 - [ ] Yes, all direct identifiers replaced with pseudonyms (e.g., wallet addresses instead of names)
-- [ ] Partial pseudonymization (describe: _______________)
-- [ ] No pseudonymization (justify: _______________)
+- [ ] Partial pseudonymization (describe: ******\_\_\_******)
+- [ ] No pseudonymization (justify: ******\_\_\_******)
 
 ### 3.3 Proportionality Assessment
 
 **Is the privacy impact proportionate to the benefit achieved?**
 
 **Benefits of Processing**:
-- To Data Subjects: _______________________
-- To Data Controller: _______________________
-- To Society/Public: _______________________
+
+- To Data Subjects: **********\_\_\_**********
+- To Data Controller: **********\_\_\_**********
+- To Society/Public: **********\_\_\_**********
 
 **Privacy Impacts**:
-- Data Exposure Risk: _______________________
-- Rights Limitations: _______________________
-- Other Impacts: _______________________
+
+- Data Exposure Risk: **********\_\_\_**********
+- Rights Limitations: **********\_\_\_**********
+- Other Impacts: **********\_\_\_**********
 
 **Proportionality Conclusion**:
+
 - [ ] Benefits clearly outweigh privacy impacts (proportionate)
 - [ ] Benefits slightly outweigh privacy impacts (marginally proportionate - consider additional safeguards)
 - [ ] Privacy impacts outweigh benefits (not proportionate - redesign required)
 
 **Proportionality Justification**:
 
-_______________________
-_______________________
-_______________________
+---
+
+---
+
+---
 
 ### 3.4 Purpose Limitation
 
 **Are data retention and usage limited to the stated purpose?**
+
 - [ ] Yes
-- [ ] No (explain: _______________)
+- [ ] No (explain: ******\_\_\_******)
 
 **Will the personal data be used for any secondary purposes?**
+
 - [ ] No, only the stated purpose
-- [ ] Yes, for compatible purposes (describe and justify per Article 6(4): _______________)
+- [ ] Yes, for compatible purposes (describe and justify per Article 6(4): ******\_\_\_******)
 
 **On-Chain Data Retention**:
+
 - **Retention Period**: Permanent (blockchain immutability)
-- **Justification**: _______________________
+- **Justification**: **********\_\_\_**********
 
 **Off-Chain Data Retention**:
-- **Retention Period**: _______________________
-- **Justification**: _______________________
-- **Deletion Process**: _______________________
+
+- **Retention Period**: **********\_\_\_**********
+- **Justification**: **********\_\_\_**********
+- **Deletion Process**: **********\_\_\_**********
 
 ---
 
@@ -557,6 +631,7 @@ _______________________
 **Risk Scoring Matrix**:
 
 **Likelihood Scale**:
+
 1. **Rare** (0-10%): May occur only in exceptional circumstances
 2. **Unlikely** (10-30%): Could occur at some time
 3. **Possible** (30-50%): Might occur at some time
@@ -564,6 +639,7 @@ _______________________
 5. **Almost Certain** (70-100%): Expected to occur in most circumstances
 
 **Impact Scale** (per GDPR Recital 75 and Article 35):
+
 1. **Negligible**: No significant impact on data subjects
 2. **Minor**: Limited inconvenience or concern to data subjects
 3. **Moderate**: Significant inconvenience or concern; limited harm
@@ -572,12 +648,12 @@ _______________________
 
 **Risk Level Calculation**: Likelihood × Impact
 
-| Risk Score | Risk Level | Action Required |
-|------------|------------|-----------------|
-| 1-4 | Low | Accept with monitoring |
-| 5-9 | Medium | Mitigation measures required |
-| 10-15 | High | Significant mitigation required + executive approval |
-| 16-25 | Critical | Supervisory authority consultation (Article 36) + substantial mitigation |
+| Risk Score | Risk Level | Action Required                                                          |
+| ---------- | ---------- | ------------------------------------------------------------------------ |
+| 1-4        | Low        | Accept with monitoring                                                   |
+| 5-9        | Medium     | Mitigation measures required                                             |
+| 10-15      | High       | Significant mitigation required + executive approval                     |
+| 16-25      | Critical   | Supervisory authority consultation (Article 36) + substantial mitigation |
 
 ### 4.2 Privacy Risks
 
@@ -587,16 +663,18 @@ _______________________
 **Risk Description**: Personal data recorded on-chain cannot be deleted, preventing full compliance with Article 17 (Right to Erasure).
 
 **Likelihood**:
+
 - [ ] 1-Rare
 - [ ] 2-Unlikely
-- [X] 3-Possible (data subjects may request erasure)
+- [x] 3-Possible (data subjects may request erasure)
 - [ ] 4-Likely
 - [ ] 5-Almost Certain
 
 **Impact**:
+
 - [ ] 1-Negligible
 - [ ] 2-Minor
-- [X] 3-Moderate (data subjects cannot exercise full erasure rights)
+- [x] 3-Moderate (data subjects cannot exercise full erasure rights)
 - [ ] 4-Major
 - [ ] 5-Severe
 
@@ -612,15 +690,17 @@ _______________________
 **Risk Description**: On-chain data is publicly visible to anyone, potentially exposing personal data (wallet addresses, transaction amounts, transaction patterns) to unauthorized parties including competitors, criminals, or oppressive governments.
 
 **Likelihood**:
+
 - [ ] 1-Rare
 - [ ] 2-Unlikely
 - [ ] 3-Possible
 - [ ] 4-Likely
-- [X] 5-Almost Certain (public blockchain data)
+- [x] 5-Almost Certain (public blockchain data)
 
 **Impact**:
+
 - [ ] 1-Negligible
-- [X] 2-Minor (wallet addresses are pseudonymous; risk increases if linked to identity)
+- [x] 2-Minor (wallet addresses are pseudonymous; risk increases if linked to identity)
 - [ ] 3-Moderate
 - [ ] 4-Major
 - [ ] 5-Severe
@@ -635,6 +715,7 @@ _______________________
 **Risk Category**: Re-identification Risk
 
 **Risk Description**: Even though wallet addresses are pseudonymous, they may be linked to real identities through:
+
 - KYC data held by our platform or exchanges
 - Blockchain analysis (transaction graph analysis)
 - IP address correlation
@@ -644,16 +725,18 @@ _______________________
 This re-identification could expose sensitive information like financial holdings, transaction history, and behavior patterns.
 
 **Likelihood**:
+
 - [ ] 1-Rare
 - [ ] 2-Unlikely
-- [X] 3-Possible (depends on user behavior and our security)
+- [x] 3-Possible (depends on user behavior and our security)
 - [ ] 4-Likely
 - [ ] 5-Almost Certain
 
 **Impact**:
+
 - [ ] 1-Negligible
 - [ ] 2-Minor
-- [X] 3-Moderate (financial and behavioral data exposure)
+- [x] 3-Moderate (financial and behavioral data exposure)
 - [ ] 4-Major (if large holdings or sensitive transactions)
 - [ ] 5-Severe
 
@@ -669,15 +752,17 @@ This re-identification could expose sensitive information like financial holding
 **Risk Description**: Blockchain nodes are distributed globally, including in countries without GDPR adequacy decisions. Personal data (wallet addresses, transaction data) is automatically replicated to nodes in these countries without appropriate safeguards, potentially exposing data to government surveillance or inadequate protection.
 
 **Likelihood**:
+
 - [ ] 1-Rare
 - [ ] 2-Unlikely
 - [ ] 3-Possible
 - [ ] 4-Likely
-- [X] 5-Almost Certain (global blockchain network)
+- [x] 5-Almost Certain (global blockchain network)
 
 **Impact**:
+
 - [ ] 1-Negligible
-- [X] 2-Minor (pseudonymous data with limited identifiability)
+- [x] 2-Minor (pseudonymous data with limited identifiability)
 - [ ] 3-Moderate (if data linkable to identity)
 - [ ] 4-Major
 - [ ] 5-Severe
@@ -692,23 +777,26 @@ This re-identification could expose sensitive information like financial holding
 **Risk Category**: Smart Contract Vulnerabilities
 
 **Risk Description**: Smart contract bugs or vulnerabilities could lead to:
+
 - Unauthorized access to personal data
 - Unauthorized modification of data (despite immutability intent)
 - Data exposure through event logs or unintended public functions
 - Loss of user funds, leading to financial harm
 
 **Likelihood**:
+
 - [ ] 1-Rare
-- [X] 2-Unlikely (with proper auditing and testing)
+- [x] 2-Unlikely (with proper auditing and testing)
 - [ ] 3-Possible
 - [ ] 4-Likely
 - [ ] 5-Almost Certain
 
 **Impact**:
+
 - [ ] 1-Negligible
 - [ ] 2-Minor
 - [ ] 3-Moderate
-- [X] 4-Major (financial loss, data exposure)
+- [x] 4-Major (financial loss, data exposure)
 - [ ] 5-Severe (could be severe if critical vulnerability)
 
 **Risk Score**: 2 × 4 = 8 (Medium Risk)
@@ -721,21 +809,24 @@ This re-identification could expose sensitive information like financial holding
 **Risk Category**: Lack of Human Oversight
 
 **Risk Description**: Smart contracts execute automatically without human intervention. This could lead to:
+
 - Inability to stop processing when data subject objects
 - Inability to correct errors or unfair outcomes
 - Processing continuing despite breach of data subject rights
 - Lack of accountability for automated decisions
 
 **Likelihood**:
+
 - [ ] 1-Rare
 - [ ] 2-Unlikely
-- [X] 3-Possible (depends on contract design)
+- [x] 3-Possible (depends on contract design)
 - [ ] 4-Likely
 - [ ] 5-Almost Certain
 
 **Impact**:
+
 - [ ] 1-Negligible
-- [X] 2-Minor (limited impact if emergency pause available)
+- [x] 2-Minor (limited impact if emergency pause available)
 - [ ] 3-Moderate
 - [ ] 4-Major
 - [ ] 5-Severe
@@ -750,22 +841,25 @@ This re-identification could expose sensitive information like financial holding
 **Risk Category**: Third-Party Access to Personal Data
 
 **Risk Description**: If this smart contract shares data with other contracts, oracles, or external systems, personal data may be processed by third parties outside our control, potentially without:
+
 - Appropriate data processing agreements
 - Adequate security measures
 - Data subject awareness
 - Legal basis for the third-party processing
 
 **Likelihood**:
-- [X] 1-Rare (if contract is isolated)
+
+- [x] 1-Rare (if contract is isolated)
 - [ ] 2-Unlikely
 - [ ] 3-Possible (if contract interacts with multiple external contracts)
 - [ ] 4-Likely
 - [ ] 5-Almost Certain
 
 **Impact**:
+
 - [ ] 1-Negligible
 - [ ] 2-Minor
-- [X] 3-Moderate (third-party processing without safeguards)
+- [x] 3-Moderate (third-party processing without safeguards)
 - [ ] 4-Major
 - [ ] 5-Severe
 
@@ -778,17 +872,17 @@ This re-identification could expose sensitive information like financial holding
 **[Add additional privacy risks as identified - aim for comprehensive identification]**
 
 **Risk ID**: PR-08
-**Risk Category**: _______________________
+**Risk Category**: **********\_\_\_**********
 
-**Risk Description**: _______________________
+**Risk Description**: **********\_\_\_**********
 
 **Likelihood**: [ ] 1 [ ] 2 [ ] 3 [ ] 4 [ ] 5
 
 **Impact**: [ ] 1 [ ] 2 [ ] 3 [ ] 4 [ ] 5
 
-**Risk Score**: ___ × ___ = ___ (___ Risk)
+**Risk Score**: **_ × _** = **_ (_** Risk)
 
-**Affected Data Subjects**: _______________________
+**Affected Data Subjects**: **********\_\_\_**********
 
 ---
 
@@ -803,9 +897,9 @@ This re-identification could expose sensitive information like financial holding
 
 **Impact**: [ ] 1 [ ] 2 [ ] 3 [ ] 4 [ ] 5
 
-**Risk Score**: ___ × ___ = ___ (___ Risk)
+**Risk Score**: **_ × _** = **_ (_** Risk)
 
-**Affected Data Subjects**: _______________________
+**Affected Data Subjects**: **********\_\_\_**********
 
 ---
 
@@ -813,6 +907,7 @@ This re-identification could expose sensitive information like financial holding
 **Risk Category**: Confidentiality Breach
 
 **Risk Description**: Personal data intended to be private could be exposed through:
+
 - Incorrect access controls
 - Public event emission of private data
 - Unintended public state variables
@@ -822,9 +917,9 @@ This re-identification could expose sensitive information like financial holding
 
 **Impact**: [ ] 1 [ ] 2 [ ] 3 [ ] 4 [ ] 5
 
-**Risk Score**: ___ × ___ = ___ (___ Risk)
+**Risk Score**: **_ × _** = **_ (_** Risk)
 
-**Affected Data Subjects**: _______________________
+**Affected Data Subjects**: **********\_\_\_**********
 
 ---
 
@@ -832,6 +927,7 @@ This re-identification could expose sensitive information like financial holding
 **Risk Category**: Data Integrity / Unauthorized Modification
 
 **Risk Description**: Despite blockchain immutability, vulnerabilities could allow:
+
 - Unauthorized state changes via reentrancy attacks
 - Data corruption through integer overflow/underflow
 - Oracle manipulation providing false data
@@ -841,9 +937,9 @@ This re-identification could expose sensitive information like financial holding
 
 **Impact**: [ ] 1 [ ] 2 [ ] 3 [ ] 4 [ ] 5
 
-**Risk Score**: ___ × ___ = ___ (___ Risk)
+**Risk Score**: **_ × _** = **_ (_** Risk)
 
-**Affected Data Subjects**: _______________________
+**Affected Data Subjects**: **********\_\_\_**********
 
 ---
 
@@ -851,6 +947,7 @@ This re-identification could expose sensitive information like financial holding
 **Risk Category**: Availability / Denial of Service
 
 **Risk Description**: Smart contract or linked off-chain systems could become unavailable due to:
+
 - Blockchain congestion or network failure
 - Gas price manipulation making contract unusable
 - Resource exhaustion attacks (e.g., unbounded loops)
@@ -862,9 +959,9 @@ This could prevent data subjects from exercising their rights or accessing their
 
 **Impact**: [ ] 1 [ ] 2 [ ] 3 [ ] 4 [ ] 5
 
-**Risk Score**: ___ × ___ = ___ (___ Risk)
+**Risk Score**: **_ × _** = **_ (_** Risk)
 
-**Affected Data Subjects**: _______________________
+**Affected Data Subjects**: **********\_\_\_**********
 
 ---
 
@@ -876,6 +973,7 @@ This could prevent data subjects from exercising their rights or accessing their
 **Risk Category**: Legal Basis Failure
 
 **Risk Description**: The identified legal basis for processing may be challenged or invalidated, making processing unlawful. For example:
+
 - Consent may not meet GDPR standards (not freely given, specific, informed)
 - Contractual necessity may not be established (processing not essential for contract)
 - Legitimate interest balancing test may favor data subject interests
@@ -884,9 +982,9 @@ This could prevent data subjects from exercising their rights or accessing their
 
 **Impact**: [ ] 1 [ ] 2 [ ] 3 [ ] 4 [ ] 5
 
-**Risk Score**: ___ × ___ = ___ (___ Risk)
+**Risk Score**: **_ × _** = **_ (_** Risk)
 
-**Affected Data Subjects**: _______________________
+**Affected Data Subjects**: **********\_\_\_**********
 
 ---
 
@@ -894,6 +992,7 @@ This could prevent data subjects from exercising their rights or accessing their
 **Risk Category**: Supervisory Authority Enforcement
 
 **Risk Description**: Data protection authority may find our smart contract processing non-compliant and issue:
+
 - Corrective orders (difficult to comply with due to immutability)
 - Fines (up to €20 million or 4% of global turnover)
 - Processing bans
@@ -903,9 +1002,9 @@ This could prevent data subjects from exercising their rights or accessing their
 
 **Impact**: [ ] 1 [ ] 2 [ ] 3 [ ] 4 [ ] 5
 
-**Risk Score**: ___ × ___ = ___ (___ Risk)
+**Risk Score**: **_ × _** = **_ (_** Risk)
 
-**Affected Data Subjects**: _______________________
+**Affected Data Subjects**: **********\_\_\_**********
 
 ---
 
@@ -913,17 +1012,18 @@ This could prevent data subjects from exercising their rights or accessing their
 
 ### 4.5 Risk Summary
 
-**Total Risks Identified**: _______
+**Total Risks Identified**: **\_\_\_**
 
 **Risk Distribution**:
-- Critical Risk (16-25): ___ risks
-- High Risk (10-15): ___ risks
-- Medium Risk (5-9): ___ risks
-- Low Risk (1-4): ___ risks
 
-**Highest Risk Identified**: Risk ID _______ with score ___
+- Critical Risk (16-25): \_\_\_ risks
+- High Risk (10-15): \_\_\_ risks
+- Medium Risk (5-9): \_\_\_ risks
+- Low Risk (1-4): \_\_\_ risks
 
-**Residual Risk After Mitigation** (to be completed in Section 6): _______
+**Highest Risk Identified**: Risk ID **\_\_\_** with score \_\_\_
+
+**Residual Risk After Mitigation** (to be completed in Section 6): **\_\_\_**
 
 ---
 
@@ -938,6 +1038,7 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Mitigation Measure 1: Crypto-Shredding Implementation**
 
 **Description**: Implement crypto-shredding per Appendix F to achieve functional data deletion:
+
 - Encrypt personal data with AES-256-GCM before any on-chain storage
 - Store decryption keys separately in HSM (FIPS 140-2 Level 2+)
 - Upon erasure request, permanently destroy keys within 72 hours
@@ -946,18 +1047,21 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Responsibility**: Security Engineering Team
 
 **Implementation Status**:
+
 - [ ] Not Started
 - [ ] In Progress
 - [ ] Completed
 
-**Completion Date**: _______________________
+**Completion Date**: **********\_\_\_**********
 
 **Effectiveness**:
+
 - **Likelihood Reduction**: No change (erasure requests still expected)
 - **Impact Reduction**: Major to Minor (functional deletion achieved)
 - **New Risk Score**: 3 × 2 = 6 (Medium Risk, reduced from 9)
 
 **Verification Method**:
+
 - Test erasure procedure in testnet
 - Verify data unrecoverability post-key-destruction
 - Review third-party audit report
@@ -971,18 +1075,21 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Responsibility**: Technical Architecture Team
 
 **Implementation Status**:
+
 - [ ] Not Started
 - [ ] In Progress
 - [ ] Completed
 
-**Completion Date**: _______________________
+**Completion Date**: **********\_\_\_**********
 
 **Effectiveness**:
+
 - **Likelihood Reduction**: No change
 - **Impact Reduction**: Significant (most personal data can be fully deleted)
 - **New Risk Score**: Affects multiple risks - see PR-02, PR-03
 
 **Verification Method**:
+
 - Code review to ensure no PII in contract state or events
 - Security audit to verify data segregation
 
@@ -997,18 +1104,21 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Responsibility**: Technical Architecture Team
 
 **Implementation Status**:
+
 - [ ] Not Started
 - [ ] In Progress
 - [ ] Completed
 
-**Completion Date**: _______________________
+**Completion Date**: **********\_\_\_**********
 
 **Effectiveness**:
+
 - **Likelihood Reduction**: No change (data still public)
 - **Impact Reduction**: Major to Minor (pseudonymous data less sensitive)
 - **New Risk Score**: 5 × 1 = 5 (Medium Risk, reduced from 10)
 
 **Verification Method**:
+
 - Code review and testing
 - Privacy engineer review
 
@@ -1019,6 +1129,7 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Mitigation Measure 1: Off-Chain Identity Segregation**
 
 **Description**: Implement strict data segregation between off-chain identity data and on-chain wallet addresses:
+
 - Separate databases for KYC data vs. transaction data
 - Role-based access control limiting who can link identities to wallets
 - Audit trail for all identity-to-wallet lookups
@@ -1027,18 +1138,21 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Responsibility**: Data Engineering Team + Security Team
 
 **Implementation Status**:
+
 - [ ] Not Started
 - [ ] In Progress
 - [ ] Completed
 
-**Completion Date**: _______________________
+**Completion Date**: **********\_\_\_**********
 
 **Effectiveness**:
+
 - **Likelihood Reduction**: Possible to Unlikely (harder to re-identify)
 - **Impact Reduction**: No change
 - **New Risk Score**: 2 × 3 = 6 (Medium Risk, reduced from 9)
 
 **Verification Method**:
+
 - Access control audit
 - Penetration testing of identity segregation
 
@@ -1047,6 +1161,7 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Mitigation Measure 2: User Education on Pseudonymity**
 
 **Description**: Provide clear privacy guidance to users:
+
 - Warn against reusing wallet addresses across platforms
 - Advise against publicly disclosing wallet addresses on social media
 - Recommend using fresh addresses for privacy-sensitive transactions
@@ -1055,17 +1170,20 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Responsibility**: Legal/Privacy Team + User Experience Team
 
 **Implementation Status**:
+
 - [ ] Not Started
 - [ ] In Progress
 - [ ] Completed
 
-**Completion Date**: _______________________
+**Completion Date**: **********\_\_\_**********
 
 **Effectiveness**:
+
 - **Likelihood Reduction**: Minimal (user behavior dependent)
 - **Impact Reduction**: Indirect (users make informed choices)
 
 **Verification Method**:
+
 - Review privacy notice language
 - User survey on privacy understanding
 
@@ -1076,6 +1194,7 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Mitigation Measure 1: Article 49 Derogation - Explicit Consent**
 
 **Description**: Obtain explicit, informed consent from users for on-chain data transfers per GDPR Article 49(1)(a):
+
 - Clear disclosure of global blockchain data replication
 - Explanation of lack of adequacy in some destination countries
 - Acknowledgment that data cannot be deleted from blockchain
@@ -1084,18 +1203,21 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Responsibility**: Legal Team + User Experience Team
 
 **Implementation Status**:
+
 - [ ] Not Started
 - [ ] In Progress
 - [ ] Completed
 
-**Completion Date**: _______________________
+**Completion Date**: **********\_\_\_**********
 
 **Effectiveness**:
+
 - **Likelihood Reduction**: No change (transfers still occur)
 - **Impact Reduction**: Minimal (but provides legal basis)
 - **New Risk Score**: No score change, but legal compliance achieved
 
 **Verification Method**:
+
 - Legal review of consent language
 - Audit of consent collection process
 
@@ -1108,18 +1230,21 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Responsibility**: Security Engineering Team
 
 **Implementation Status**:
+
 - [ ] Not Started
 - [ ] In Progress
 - [ ] Completed
 
-**Completion Date**: _______________________
+**Completion Date**: **********\_\_\_**********
 
 **Effectiveness**:
+
 - **Likelihood Reduction**: No change
 - **Impact Reduction**: Major to Moderate (data protected even in inadequate countries)
 - **New Risk Score**: 5 × 2 = 10 (High Risk remains, but mitigated)
 
 **Verification Method**:
+
 - Verify HSM located in EEA
 - Test key access restrictions by geography
 
@@ -1130,6 +1255,7 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Mitigation Measure 1: Comprehensive Security Audit**
 
 **Description**: Engage reputable third-party security auditor (e.g., Trail of Bits, ConsenSys Diligence, OpenZeppelin) to conduct comprehensive smart contract security audit including:
+
 - Automated static analysis
 - Manual code review
 - Formal verification (if critical functions)
@@ -1139,22 +1265,25 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Responsibility**: Security Team + External Auditor
 
 **Implementation Status**:
+
 - [ ] Not Started
 - [ ] In Progress
 - [ ] Completed
 
-**Completion Date**: _______________________
+**Completion Date**: **********\_\_\_**********
 
-**Auditor Selected**: _______________________
+**Auditor Selected**: **********\_\_\_**********
 
-**Audit Report Reference**: _______________________
+**Audit Report Reference**: **********\_\_\_**********
 
 **Effectiveness**:
+
 - **Likelihood Reduction**: Likely/Possible to Unlikely (vulnerabilities identified and fixed)
 - **Impact Reduction**: No change (but likelihood reduction significant)
 - **New Risk Score**: 2 × 4 = 8 (Medium Risk, reduced from 8 - marginal improvement)
 
 **Verification Method**:
+
 - Review audit report
 - Verify all critical/high findings remediated
 - Re-audit after remediation
@@ -1164,6 +1293,7 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Mitigation Measure 2: Bug Bounty Program**
 
 **Description**: Launch public bug bounty program (e.g., via Immunefi, HackerOne) to incentivize ongoing vulnerability discovery:
+
 - Rewards scaled by severity (Critical: $50k+, High: $10k-$50k, etc.)
 - Clear scope including privacy vulnerabilities
 - Responsible disclosure policy
@@ -1171,19 +1301,22 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Responsibility**: Security Team
 
 **Implementation Status**:
+
 - [ ] Not Started
 - [ ] In Progress
 - [ ] Completed
 
-**Completion Date**: _______________________
+**Completion Date**: **********\_\_\_**********
 
-**Bug Bounty Platform**: _______________________
+**Bug Bounty Platform**: **********\_\_\_**********
 
 **Effectiveness**:
+
 - **Likelihood Reduction**: Ongoing reduction through continuous testing
 - **Impact Reduction**: No change
 
 **Verification Method**:
+
 - Monitor bug submissions and remediation
 
 ---
@@ -1193,6 +1326,7 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Mitigation Measure 1: Emergency Pause Function**
 
 **Description**: Implement emergency pause function in smart contract:
+
 - Pausable design pattern (OpenZeppelin)
 - Multi-signature requirement for pause activation (3-of-5 admins)
 - Pause only user-facing functions, not data subject rights functions
@@ -1202,18 +1336,21 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Responsibility**: Smart Contract Development Team
 
 **Implementation Status**:
+
 - [ ] Not Started
 - [ ] In Progress
 - [ ] Completed
 
-**Completion Date**: _______________________
+**Completion Date**: **********\_\_\_**********
 
 **Effectiveness**:
+
 - **Likelihood Reduction**: No change
 - **Impact Reduction**: Major to Minor (can stop harmful processing)
 - **New Risk Score**: 3 × 1 = 3 (Low Risk, reduced from 6)
 
 **Verification Method**:
+
 - Test pause functionality in testnet
 - Audit of pause access controls
 
@@ -1222,6 +1359,7 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Mitigation Measure 2: Off-Chain Rights Handling**
 
 **Description**: Implement off-chain system for data subject rights requests that can:
+
 - Flag user accounts for processing restrictions
 - Prevent new on-chain transactions for flagged accounts
 - Provide manual review and intervention capability
@@ -1230,17 +1368,20 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Responsibility**: Privacy Engineering Team
 
 **Implementation Status**:
+
 - [ ] Not Started
 - [ ] In Progress
 - [ ] Completed
 
-**Completion Date**: _______________________
+**Completion Date**: **********\_\_\_**********
 
 **Effectiveness**:
+
 - **Likelihood Reduction**: No change
 - **Impact Reduction**: Moderate (enables rights compliance)
 
 **Verification Method**:
+
 - Test rights request handling workflow
 - DPO review of rights procedures
 
@@ -1251,6 +1392,7 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Mitigation Measure 1: Role-Based Access Control (RBAC)**
 
 **Description**: Implement robust access control in smart contract:
+
 - OpenZeppelin AccessControl library
 - Principle of least privilege (minimal permissions per role)
 - Roles: Owner, Admin, Operator, User
@@ -1261,17 +1403,20 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Responsibility**: Smart Contract Development Team
 
 **Implementation Status**:
+
 - [ ] Not Started
 - [ ] In Progress
 - [ ] Completed
 
-**Completion Date**: _______________________
+**Completion Date**: **********\_\_\_**********
 
 **Effectiveness**:
+
 - **Likelihood Reduction**: Significant
 - **Impact Reduction**: Significant
 
 **Verification Method**:
+
 - Code review of access control implementation
 - Security audit of permissions
 
@@ -1284,6 +1429,7 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Mitigation Measure: Privacy by Design Review Process**
 
 **Description**: Implement mandatory privacy review gates in smart contract development lifecycle:
+
 - **Requirements Phase**: Privacy requirements defined, DPIA initiated
 - **Design Phase**: Privacy architect review of design
 - **Development Phase**: Privacy-focused code review
@@ -1293,15 +1439,17 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Responsibility**: Privacy Office + Development Team Leads
 
 **Implementation Status**:
+
 - [ ] Not Started
 - [ ] In Progress
 - [ ] Completed
 
-**Completion Date**: _______________________
+**Completion Date**: **********\_\_\_**********
 
 **Effectiveness**: Reduces likelihood of privacy risks by catching issues early
 
 **Verification Method**:
+
 - Audit of project artifacts showing privacy review at each gate
 - DPO confirmation of review completion
 
@@ -1310,6 +1458,7 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Mitigation Measure: Smart Contract Privacy Training**
 
 **Description**: Provide specialized training to development team:
+
 - GDPR fundamentals for developers
 - Blockchain privacy challenges and solutions
 - Privacy by design patterns
@@ -1319,15 +1468,17 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Responsibility**: Privacy Office + HR/Training
 
 **Implementation Status**:
+
 - [ ] Not Started
 - [ ] In Progress
 - [ ] Completed
 
-**Completion Date**: _______________________
+**Completion Date**: **********\_\_\_**********
 
 **Effectiveness**: Reduces likelihood of privacy and security risks through improved awareness
 
 **Verification Method**:
+
 - Training completion certificates
 - Quiz results demonstrating comprehension
 
@@ -1336,6 +1487,7 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Mitigation Measure: Incident Response Plan**
 
 **Description**: Develop and test incident response plan specific to smart contract issues:
+
 - Detection procedures (monitoring, alerts)
 - Classification criteria (severity levels)
 - Escalation procedures (who to notify, when)
@@ -1345,15 +1497,17 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Responsibility**: Security Team + Privacy Office
 
 **Implementation Status**:
+
 - [ ] Not Started
 - [ ] In Progress
 - [ ] Completed
 
-**Completion Date**: _______________________
+**Completion Date**: **********\_\_\_**********
 
 **Effectiveness**: Reduces impact of incidents through rapid response
 
 **Verification Method**:
+
 - Tabletop exercise of incident response
 - Annual testing of incident procedures
 
@@ -1364,6 +1518,7 @@ For each identified risk, document mitigation measures to reduce likelihood, imp
 **Mitigation Measure: Data Processing Agreements with Dependencies**
 
 **Description**: Establish Article 28 Data Processing Agreements with all external dependencies:
+
 - Oracle providers
 - Off-chain data storage providers
 - External contract operators (if joint processing)
@@ -1374,15 +1529,17 @@ Include privacy requirements, security standards, breach notification, and audit
 **Responsibility**: Legal Team + Procurement
 
 **Implementation Status**:
+
 - [ ] Not Started
 - [ ] In Progress
 - [ ] Completed
 
-**Completion Date**: _______________________
+**Completion Date**: **********\_\_\_**********
 
 **Effectiveness**: Reduces compliance risk and third-party access risk
 
 **Verification Method**:
+
 - Signed DPAs on file
 - Annual DPA compliance review
 
@@ -1393,6 +1550,7 @@ Include privacy requirements, security standards, breach notification, and audit
 **Mitigation Measure: Comprehensive Privacy Notice**
 
 **Description**: Create detailed privacy notice using Appendix D template, specifically addressing:
+
 - Blockchain immutability and implications
 - On-chain data visibility
 - Crypto-shredding explanation
@@ -1404,15 +1562,17 @@ Include privacy requirements, security standards, breach notification, and audit
 **Responsibility**: Legal Team + Privacy Office
 
 **Implementation Status**:
+
 - [ ] Not Started
 - [ ] In Progress
 - [ ] Completed
 
-**Completion Date**: _______________________
+**Completion Date**: **********\_\_\_**********
 
 **Effectiveness**: Reduces compliance risk through transparency
 
 **Verification Method**:
+
 - Legal review of privacy notice
 - Plain language assessment
 - User comprehension testing
@@ -1422,6 +1582,7 @@ Include privacy requirements, security standards, breach notification, and audit
 **Mitigation Measure: Records of Processing Activities (Article 30)**
 
 **Description**: Document this smart contract in Article 30 register:
+
 - Processing activity description
 - Personal data categories
 - Purposes and legal basis
@@ -1433,15 +1594,17 @@ Include privacy requirements, security standards, breach notification, and audit
 **Responsibility**: Privacy Office
 
 **Implementation Status**:
+
 - [ ] Not Started
 - [ ] In Progress
 - [ ] Completed
 
-**Completion Date**: _______________________
+**Completion Date**: **********\_\_\_**********
 
 **Effectiveness**: Ensures compliance with Article 30 documentation requirement
 
 **Verification Method**:
+
 - DPO review of Article 30 entry
 - Annual register update
 
@@ -1453,19 +1616,20 @@ After implementing all mitigation measures, re-assess risk levels.
 
 ### 6.1 Residual Privacy Risks
 
-| Risk ID | Original Score | Original Level | Mitigation(s) | Residual Score | Residual Level | Accept? |
-|---------|---------------|----------------|---------------|----------------|----------------|---------|
-| PR-01 | 9 | Medium | Crypto-shredding, off-chain data | 6 | Medium | Yes |
-| PR-02 | 10 | High | Pseudonymization | 5 | Medium | Yes |
-| PR-03 | 9 | Medium | Identity segregation, user education | 6 | Medium | Yes |
-| PR-04 | 10 | High | Article 49 consent, crypto-shredding | 10 | High | Yes (with consent) |
-| PR-05 | 8 | Medium | Security audit, bug bounty | 4 | Low | Yes |
-| PR-06 | 6 | Medium | Emergency pause, off-chain rights handling | 3 | Low | Yes |
-| PR-07 | 3 | Low | Data Processing Agreements | 2 | Low | Yes |
+| Risk ID | Original Score | Original Level | Mitigation(s)                              | Residual Score | Residual Level | Accept?            |
+| ------- | -------------- | -------------- | ------------------------------------------ | -------------- | -------------- | ------------------ |
+| PR-01   | 9              | Medium         | Crypto-shredding, off-chain data           | 6              | Medium         | Yes                |
+| PR-02   | 10             | High           | Pseudonymization                           | 5              | Medium         | Yes                |
+| PR-03   | 9              | Medium         | Identity segregation, user education       | 6              | Medium         | Yes                |
+| PR-04   | 10             | High           | Article 49 consent, crypto-shredding       | 10             | High           | Yes (with consent) |
+| PR-05   | 8              | Medium         | Security audit, bug bounty                 | 4              | Low            | Yes                |
+| PR-06   | 6              | Medium         | Emergency pause, off-chain rights handling | 3              | Low            | Yes                |
+| PR-07   | 3              | Low            | Data Processing Agreements                 | 2              | Low            | Yes                |
 
 ### 6.2 Residual Risk Summary
 
 **Total Residual Risks**:
+
 - Critical Risk (16-25): 0 risks
 - High Risk (10-15): 1 risk (PR-04 - International Transfers)
 - Medium Risk (5-9): 3 risks
@@ -1474,19 +1638,22 @@ After implementing all mitigation measures, re-assess risk levels.
 **Highest Residual Risk**: PR-04 (International Transfers) - Score 10
 
 **Is Residual Risk Acceptable?**
+
 - [ ] Yes, all residual risks are acceptable with implemented mitigation measures
-- [ ] No, additional mitigation required (specify: _______________)
+- [ ] No, additional mitigation required (specify: ******\_\_\_******)
 - [ ] Uncertain, requires further analysis
 
 **If High or Critical Residual Risk Remains**:
 
 Is Article 36 Supervisory Authority prior consultation required?
+
 - [ ] Yes - high residual risk remains after mitigation (Article 35(3))
 - [ ] No - residual risk is reduced to acceptable levels
 
 If Yes, consultation plan:
+
 - **Authority**: CNIL (or relevant supervisory authority)
-- **Consultation Timeline**: _______________________ (prior to deployment)
+- **Consultation Timeline**: **********\_\_\_********** (prior to deployment)
 - **Documentation to Submit**: This DPIA, mitigation evidence, legal analysis
 
 ---
@@ -1498,148 +1665,174 @@ GDPR Article 35(9) requires consulting data subjects or their representatives wh
 ### 7.1 Data Subject Consultation
 
 **Was data subject consultation conducted?**
+
 - [ ] Yes (continue below)
-- [ ] No (explain why not appropriate: _______________)
+- [ ] No (explain why not appropriate: ******\_\_\_******)
 
 **If Yes, describe consultation process:**
 
 **Consultation Method**:
+
 - [ ] User survey
 - [ ] Focus groups
 - [ ] Public comment period
 - [ ] User advisory board
-- [ ] Other: _______________________
+- [ ] Other: **********\_\_\_**********
 
-**Date(s) of Consultation**: _______________________
+**Date(s) of Consultation**: **********\_\_\_**********
 
-**Number of Data Subjects Consulted**: _______________________
+**Number of Data Subjects Consulted**: **********\_\_\_**********
 
 **Key Feedback Received**:
 
-_______________________
-_______________________
-_______________________
+---
+
+---
+
+---
 
 **How Feedback Was Incorporated**:
 
-_______________________
-_______________________
-_______________________
+---
+
+---
+
+---
 
 **Consultation Documentation**: (attach or reference)
 
-_______________________
+---
 
 ### 7.2 DPO Consultation
 
 **DPO Consulted**: Yes (mandatory per Article 35(2))
 
-**DPO Name**: _______________________
+**DPO Name**: **********\_\_\_**********
 
-**Consultation Date**: _______________________
+**Consultation Date**: **********\_\_\_**********
 
 **DPO Feedback**:
 
-_______________________
-_______________________
-_______________________
+---
+
+---
+
+---
 
 **DPO Recommendations**:
 
-_______________________
-_______________________
-_______________________
+---
+
+---
+
+---
 
 **How Recommendations Were Addressed**:
 
-_______________________
-_______________________
-_______________________
+---
+
+---
+
+---
 
 ### 7.3 External Expert Consultation (if applicable)
 
 **Were external privacy or blockchain experts consulted?**
+
 - [ ] Yes (continue below)
 - [ ] No
 
 **If Yes:**
 
-**Expert Name/Organization**: _______________________
+**Expert Name/Organization**: **********\_\_\_**********
 
 **Expertise Area**:
+
 - [ ] GDPR/Privacy Law
 - [ ] Blockchain Technology
 - [ ] Cryptography
 - [ ] Information Security
-- [ ] Other: _______________________
+- [ ] Other: **********\_\_\_**********
 
-**Consultation Date**: _______________________
+**Consultation Date**: **********\_\_\_**********
 
 **Expert Recommendations**:
 
-_______________________
-_______________________
-_______________________
+---
+
+---
+
+---
 
 ---
 
 ## Section 8: DPO Assessment and Recommendation
 
-**Data Protection Officer Name**: _______________________
+**Data Protection Officer Name**: **********\_\_\_**********
 
-**Review Date**: _______________________
+**Review Date**: **********\_\_\_**********
 
 ### 8.1 DPO Assessment
 
 **Completeness of DPIA**:
+
 - [ ] Complete - all sections adequately addressed
-- [ ] Incomplete - requires additional information (specify: _______________)
+- [ ] Incomplete - requires additional information (specify: ******\_\_\_******)
 
 **Adequacy of Risk Assessment**:
+
 - [ ] Adequate - all material risks identified and assessed
-- [ ] Inadequate - additional risks should be assessed (specify: _______________)
+- [ ] Inadequate - additional risks should be assessed (specify: ******\_\_\_******)
 
 **Adequacy of Mitigation Measures**:
+
 - [ ] Adequate - mitigation measures are sufficient and appropriate
-- [ ] Inadequate - additional mitigation required (specify: _______________)
+- [ ] Inadequate - additional mitigation required (specify: ******\_\_\_******)
 
 **Residual Risk Acceptability**:
+
 - [ ] Acceptable - residual risks are within acceptable thresholds
 - [ ] Unacceptable - residual risks are too high, additional mitigation or redesign required
 - [ ] Requires supervisory authority consultation per Article 36
 
 **Legal Basis Assessment**:
+
 - [ ] Adequate - legal basis for processing is properly established
 - [ ] Inadequate - legal basis requires further justification or alternative basis needed
 
 **Data Subject Rights Assessment**:
+
 - [ ] Adequate - limitations on rights are properly justified and disclosed
 - [ ] Inadequate - rights facilitation requires improvement
 
 ### 8.2 DPO Recommendation
 
 **Overall DPIA Recommendation**:
+
 - [ ] **Approve** - Smart contract may proceed to deployment
-- [ ] **Approve with Conditions** - Deployment approved subject to completion of the following actions: _______________________
+- [ ] **Approve with Conditions** - Deployment approved subject to completion of the following actions: **********\_\_\_**********
 - [ ] **Reject** - Smart contract design requires significant changes before re-submission
 - [ ] **Supervisory Authority Consultation Required** - Article 36 prior consultation must be completed before deployment
 
 **Conditions (if "Approve with Conditions")**:
 
-1. _______________________
-2. _______________________
-3. _______________________
+1. ***
+2. ***
+3. ***
 
 **Rationale for Recommendation**:
 
-_______________________
-_______________________
-_______________________
-_______________________
+---
 
-**DPO Signature**: _______________________
+---
 
-**Date**: _______________________
+---
+
+---
+
+**DPO Signature**: **********\_\_\_**********
+
+**Date**: **********\_\_\_**********
 
 ---
 
@@ -1650,6 +1843,7 @@ GDPR Article 35 requires ongoing monitoring of high-risk processing activities.
 ### 9.1 Monitoring Plan
 
 **Monitoring Frequency**:
+
 - [ ] Continuous (real-time alerts)
 - [ ] Daily
 - [ ] Weekly
@@ -1658,20 +1852,21 @@ GDPR Article 35 requires ongoing monitoring of high-risk processing activities.
 
 **Metrics to Monitor**:
 
-| Metric | Target | Alert Threshold | Review Frequency |
-|--------|--------|----------------|------------------|
-| Data subject rights requests | < 10/month | > 50/month | Monthly |
-| Privacy incidents | 0 | Any incident | Real-time |
-| Unauthorized access attempts | < 5/day | > 20/day | Daily |
-| Contract upgrade frequency | < 2/year | > 4/year | Quarterly |
-| Security audit findings | 0 critical | Any critical | Per audit |
-| User complaints (privacy) | < 5/month | > 20/month | Monthly |
+| Metric                       | Target     | Alert Threshold | Review Frequency |
+| ---------------------------- | ---------- | --------------- | ---------------- |
+| Data subject rights requests | < 10/month | > 50/month      | Monthly          |
+| Privacy incidents            | 0          | Any incident    | Real-time        |
+| Unauthorized access attempts | < 5/day    | > 20/day        | Daily            |
+| Contract upgrade frequency   | < 2/year   | > 4/year        | Quarterly        |
+| Security audit findings      | 0 critical | Any critical    | Per audit        |
+| User complaints (privacy)    | < 5/month  | > 20/month      | Monthly          |
 
-**Monitoring Responsibility**: _______________________
+**Monitoring Responsibility**: **********\_\_\_**********
 
 **Escalation Procedure**:
 
 If alert thresholds exceeded:
+
 1. **Immediate**: Notify DPO and Security Team
 2. **Within 24 hours**: Investigate root cause
 3. **Within 72 hours**: Implement corrective actions
@@ -1689,7 +1884,7 @@ If alert thresholds exceeded:
 - [ ] Persistent user complaints about privacy
 - [ ] Mitigation measures fail or prove ineffective
 
-**Next Scheduled Review Date**: _______________________ (max 12 months from approval)
+**Next Scheduled Review Date**: **********\_\_\_********** (max 12 months from approval)
 
 ### 9.3 Incident Reporting
 
@@ -1708,6 +1903,7 @@ If alert thresholds exceeded:
 ### 10.1 Approval Signatures
 
 **I certify that**:
+
 - This DPIA has been completed accurately and in good faith
 - All identified risks have been adequately addressed with mitigation measures
 - Residual risks are acceptable and within our risk appetite
@@ -1717,54 +1913,55 @@ If alert thresholds exceeded:
 
 **Project Manager**:
 
-Name: _______________________
-Signature: _______________________
-Date: _______________________
+Name: **********\_\_\_**********
+Signature: **********\_\_\_**********
+Date: **********\_\_\_**********
 
 ---
 
 **Chief Information Officer (CIO)**:
 
-Name: _______________________
-Signature: _______________________
-Date: _______________________
+Name: **********\_\_\_**********
+Signature: **********\_\_\_**********
+Date: **********\_\_\_**********
 
 ---
 
 **Chief Legal Officer / General Counsel**:
 
-Name: _______________________
-Signature: _______________________
-Date: _______________________
+Name: **********\_\_\_**********
+Signature: **********\_\_\_**********
+Date: **********\_\_\_**********
 
 ---
 
 **Data Protection Officer (DPO)**:
 
-Name: _______________________
-Signature: _______________________
-Date: _______________________
+Name: **********\_\_\_**********
+Signature: **********\_\_\_**********
+Date: **********\_\_\_**********
 
 ---
 
 **Chief Executive Officer (CEO)** (required if High or Critical residual risk):
 
-Name: _______________________
-Signature: _______________________
-Date: _______________________
+Name: **********\_\_\_**********
+Signature: **********\_\_\_**********
+Date: **********\_\_\_**********
 
 ---
 
 ### 10.2 Deployment Authorization
 
 **Smart Contract Deployment is**:
+
 - [ ] **AUTHORIZED** - Proceed with deployment
 - [ ] **AUTHORIZED WITH CONDITIONS** - Deploy after completing conditions listed in Section 8.2
 - [ ] **NOT AUTHORIZED** - Do not deploy, requires redesign
 
-**Deployment Authorization Date**: _______________________
+**Deployment Authorization Date**: **********\_\_\_**********
 
-**Authorized By**: _______________________ (Name and Title)
+**Authorized By**: **********\_\_\_********** (Name and Title)
 
 ---
 
@@ -1798,12 +1995,12 @@ Export full risk register from enterprise risk management system (if applicable)
 
 **Version History**:
 
-| Version | Date | Author | Changes |
-|---------|------|--------|---------|
-| 0.1 | [Date] | [Project Manager] | Initial draft |
-| 0.2 | [Date] | [Technical Lead] | Technical sections completed |
-| 0.3 | [Date] | [DPO] | Risk assessment and mitigation review |
-| 1.0 | [Date] | [Project Manager] | Final approved version |
+| Version | Date   | Author            | Changes                               |
+| ------- | ------ | ----------------- | ------------------------------------- |
+| 0.1     | [Date] | [Project Manager] | Initial draft                         |
+| 0.2     | [Date] | [Technical Lead]  | Technical sections completed          |
+| 0.3     | [Date] | [DPO]             | Risk assessment and mitigation review |
+| 1.0     | [Date] | [Project Manager] | Final approved version                |
 
 **Document Classification**: Internal - Confidential
 

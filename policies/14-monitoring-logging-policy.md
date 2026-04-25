@@ -16,6 +16,7 @@ This policy establishes requirements for monitoring, logging, and alerting to de
 ## 2. Scope
 
 This policy applies to:
+
 - All production systems and applications
 - Infrastructure and cloud services
 - Security events and access logs
@@ -47,6 +48,7 @@ This policy applies to:
 ### 4.1 Security Events
 
 **Always log:**
+
 - Authentication attempts (success and failure)
 - Authorization failures (access denied)
 - Privileged operations (admin actions, sudo)
@@ -61,6 +63,7 @@ This policy applies to:
 ### 4.2 System Events
 
 **Always log:**
+
 - Application errors and exceptions
 - System start/stop events
 - Service failures and restarts
@@ -74,6 +77,7 @@ This policy applies to:
 ### 4.3 Data Access
 
 **Log for audit trail:**
+
 - Customer data access (who, what, when, why)
 - Database queries on sensitive tables
 - File access for confidential documents
@@ -84,6 +88,7 @@ This policy applies to:
 ### 4.4 User Activity
 
 **Log significant actions:**
+
 - User login/logout
 - Profile changes
 - Multi-factor authentication events
@@ -97,6 +102,7 @@ This policy applies to:
 ### 5.1 Sensitive Information
 
 **Never log in plain text:**
+
 - Passwords or password hashes
 - Session tokens or API keys
 - Credit card numbers (PCI DSS)
@@ -117,6 +123,7 @@ This policy applies to:
 ### 6.1 Required Log Fields
 
 Each log entry should include:
+
 - **Timestamp:** UTC, ISO 8601 format
 - **Event type:** Category of event
 - **Severity level:** DEBUG, INFO, WARN, ERROR, CRITICAL
@@ -136,6 +143,7 @@ Each log entry should include:
 - Stack traces for errors (no sensitive data)
 
 Example structured log:
+
 ```json
 {
   "timestamp": "2026-01-30T14:23:45.123Z",
@@ -153,18 +161,19 @@ Example structured log:
 
 ### 7.1 Retention Periods
 
-| Log Type | Retention Period | Justification |
-|----------|------------------|---------------|
-| Security logs | 2 years | SOC 2, compliance requirements |
-| Access logs | 2 years | Audit trail, investigation |
-| Application logs | 90 days | Troubleshooting, optimization |
-| Error logs | 1 year | Pattern analysis, debugging |
-| Audit logs (critical actions) | 7 years | Legal, financial compliance |
-| System performance logs | 30 days | Operational monitoring |
+| Log Type                      | Retention Period | Justification                  |
+| ----------------------------- | ---------------- | ------------------------------ |
+| Security logs                 | 2 years          | SOC 2, compliance requirements |
+| Access logs                   | 2 years          | Audit trail, investigation     |
+| Application logs              | 90 days          | Troubleshooting, optimization  |
+| Error logs                    | 1 year           | Pattern analysis, debugging    |
+| Audit logs (critical actions) | 7 years          | Legal, financial compliance    |
+| System performance logs       | 30 days          | Operational monitoring         |
 
 ### 7.2 Archival
 
 After active retention period:
+
 - Critical logs archived to cold storage
 - Archived logs encrypted and access-controlled
 - Archived logs available for regulatory/legal needs
@@ -175,6 +184,7 @@ After active retention period:
 ### 8.1 Log Protection
 
 **Requirements:**
+
 - Logs stored in append-only or immutable storage where possible
 - Separate access control for logs (not same as application)
 - Logs encrypted in transit and at rest
@@ -182,6 +192,7 @@ After active retention period:
 - Centralized logging preferred
 
 **Access Control:**
+
 - Principle of least privilege for log access
 - Log access itself is logged
 - Regular review of who has log access
@@ -199,6 +210,7 @@ After active retention period:
 ### 9.1 Continuous Monitoring
 
 **Systems monitored 24/7:**
+
 - Application availability and response time
 - Error rates and exception patterns
 - Authentication failures and suspicious patterns
@@ -210,6 +222,7 @@ After active retention period:
 ### 9.2 Alert Configuration
 
 **Alert Severity Levels:**
+
 - **P1 - Critical:** Production down, data breach, security incident
   - Response: Immediate (within 30 minutes)
   - Notification: All team, SMS/phone
@@ -235,17 +248,18 @@ After active retention period:
 
 ### 10.1 Regular Review
 
-| Activity | Frequency | Responsibility |
-|----------|-----------|----------------|
-| Security log review | Daily | Founder/CEO or designee |
-| Access pattern analysis | Weekly | Founder/CEO |
-| Error trend analysis | Weekly | Development team |
-| Comprehensive security review | Monthly | Founder/CEO |
-| Audit log certification | Quarterly | Founder/CEO |
+| Activity                      | Frequency | Responsibility          |
+| ----------------------------- | --------- | ----------------------- |
+| Security log review           | Daily     | Founder/CEO or designee |
+| Access pattern analysis       | Weekly    | Founder/CEO             |
+| Error trend analysis          | Weekly    | Development team        |
+| Comprehensive security review | Monthly   | Founder/CEO             |
+| Audit log certification       | Quarterly | Founder/CEO             |
 
 ### 10.2 Automated Analysis
 
 **Use automated tools for:**
+
 - Anomaly detection (unusual patterns)
 - Failed login pattern detection
 - Data exfiltration detection
@@ -265,6 +279,7 @@ After active retention period:
 ### 11.1 Log Preservation
 
 During security incidents:
+
 - Preserve logs immediately
 - Expand log retention if needed
 - Capture additional diagnostic information
@@ -274,6 +289,7 @@ During security incidents:
 ### 11.2 Log Analysis for Incidents
 
 Use logs to determine:
+
 - Timeline of events (what happened when)
 - Scope of impact (what was affected)
 - Attack vectors (how did it happen)
@@ -285,17 +301,18 @@ Use logs to determine:
 
 ### 12.1 Current Tooling
 
-| Tool/Service | Purpose | Integration |
-|--------------|---------|-------------|
-| Replit Logs | Application logs | Built-in platform logging |
-| AWS CloudWatch | Infrastructure monitoring | AWS services |
-| AWS CloudTrail | API audit logs | AWS account activity |
-| Custom PII Protection | Log sanitization | Application-layer masking |
-| Uptime monitoring | Availability checks | Third-party or custom |
+| Tool/Service          | Purpose                   | Integration               |
+| --------------------- | ------------------------- | ------------------------- |
+| Replit Logs           | Application logs          | Built-in platform logging |
+| AWS CloudWatch        | Infrastructure monitoring | AWS services              |
+| AWS CloudTrail        | API audit logs            | AWS account activity      |
+| Custom PII Protection | Log sanitization          | Application-layer masking |
+| Uptime monitoring     | Availability checks       | Third-party or custom     |
 
 ### 12.2 Tool Requirements
 
 Monitoring tools must:
+
 - Support real-time alerting
 - Provide query and analysis capabilities
 - Integrate with incident response workflow
@@ -306,6 +323,7 @@ Monitoring tools must:
 ## 13. Compliance Mapping
 
 This policy supports:
+
 - **SOC 2 CC7.2:** System monitoring
 - **SOC 2 CC7.3:** Alarm conditions evaluated
 - **ISO 27001 A.12.4:** Logging and monitoring
@@ -340,13 +358,14 @@ This policy supports:
 
 **Approval:**
 
-| Role | Name | Date |
-|------|------|------|
+| Role        | Name              | Date      |
+| ----------- | ----------------- | --------- |
 | Founder/CEO | GEOFFREY MADU JR. | 1/30/2026 |
 
 ## Contact
 
 For questions about this policy:
+
 - **Policy Owner:** Founder/CEO
 - **Email:** security@halogate.io
 - **Location:** Dallas, Texas 75228
@@ -354,4 +373,4 @@ For questions about this policy:
 
 ---
 
-*Document Control: This policy was generated for Halogate's internal compliance program.*
+_Document Control: This policy was generated for Halogate's internal compliance program._

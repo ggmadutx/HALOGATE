@@ -16,6 +16,7 @@ This policy establishes requirements for controlling access to Halogate's inform
 ## 2. Scope
 
 This policy applies to all access to:
+
 - Production and development infrastructure
 - Source code repositories
 - Customer data and databases
@@ -47,16 +48,17 @@ This policy applies to all access to:
 
 ### 4.1 Password Standards
 
-| Requirement | Standard |
-|-------------|----------|
-| Minimum Length | 12 characters (16+ recommended) |
-| Complexity | Mix of upper, lower, numbers, symbols |
-| Reuse | No reuse of last 10 passwords |
-| Expiration | Annual rotation (unless using passkeys) |
+| Requirement    | Standard                                |
+| -------------- | --------------------------------------- |
+| Minimum Length | 12 characters (16+ recommended)         |
+| Complexity     | Mix of upper, lower, numbers, symbols   |
+| Reuse          | No reuse of last 10 passwords           |
+| Expiration     | Annual rotation (unless using passkeys) |
 
 ### 4.2 Multi-Factor Authentication (MFA)
 
 **MFA Required For:**
+
 - All production system access
 - Source code repositories (GitHub)
 - Cloud provider consoles
@@ -65,11 +67,13 @@ This policy applies to all access to:
 - Email and communication tools
 
 **Acceptable MFA Methods:**
+
 - Hardware security keys (preferred)
 - Authenticator apps (TOTP)
 - Push notifications from trusted apps
 
 **Not Acceptable:**
+
 - SMS-based codes (SIM swap risk)
 - Email-based codes for sensitive systems
 
@@ -118,11 +122,11 @@ This policy applies to all access to:
 
 ## 7. Access Reviews
 
-| Review Type | Frequency | Scope |
-|-------------|-----------|-------|
-| Privileged Access | Quarterly | All admin accounts |
-| All Access | Semi-annually | All user accounts |
-| Service Accounts | Annually | API keys, service credentials |
+| Review Type       | Frequency     | Scope                         |
+| ----------------- | ------------- | ----------------------------- |
+| Privileged Access | Quarterly     | All admin accounts            |
+| All Access        | Semi-annually | All user accounts             |
+| Service Accounts  | Annually      | API keys, service credentials |
 
 ## 8. Service Accounts and API Keys
 
@@ -148,13 +152,14 @@ This policy applies to all access to:
 
 **Approval:**
 
-| Role | Name | Date |
-|------|------|------|
+| Role        | Name              | Date      |
+| ----------- | ----------------- | --------- |
 | Founder/CEO | GEOFFREY MADU JR. | 1/10/2026 |
 
 ## Contact
 
 For questions about this policy:
+
 - **Policy Owner:** Founder/CEO
 - **Email:** security@halogate.io
 - **Location:** Dallas, Texas 75228
@@ -162,4 +167,4 @@ For questions about this policy:
 
 ---
 
-*Document Control: This policy was generated for Halogate's internal compliance program.*
+_Document Control: This policy was generated for Halogate's internal compliance program._

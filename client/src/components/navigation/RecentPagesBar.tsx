@@ -2,10 +2,7 @@ import { useState, useMemo } from "react";
 import { useLocation } from "wouter";
 import { Clock, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  getPageByPath, detectCurrentPortal,
-  type PortalType,
-} from "@/lib/pageIndex";
+import { getPageByPath, detectCurrentPortal, type PortalType } from "@/lib/pageIndex";
 
 const RECENT_PAGES_KEY = "halogate_recent_pages";
 
@@ -50,7 +47,7 @@ export function RecentPagesBar({ className, maxItems = 5, portal }: RecentPagesB
     <div
       className={cn(
         "flex items-center gap-2 px-4 py-1.5 bg-muted/30 border-b text-xs overflow-x-auto",
-        className
+        className,
       )}
       data-testid="bar-recent-pages"
     >

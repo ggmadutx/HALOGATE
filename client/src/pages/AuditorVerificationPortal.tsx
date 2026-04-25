@@ -15,30 +15,30 @@ import {
   Zap,
   Timer,
   Globe,
-  ArrowRight
+  ArrowRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { 
-  AreaChart, 
-  Area, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer 
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
 } from "recharts";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 
 // Mock data for the "Integrity Pulse" visualization
 const pulseData = [
-  { time: '00:00', integrity: 98 },
-  { time: '04:00', integrity: 99 },
-  { time: '08:00', integrity: 100 },
-  { time: '12:00', integrity: 100 },
-  { time: '16:00', integrity: 99 },
-  { time: '20:00', integrity: 100 },
-  { time: '23:59', integrity: 100 },
+  { time: "00:00", integrity: 98 },
+  { time: "04:00", integrity: 99 },
+  { time: "08:00", integrity: 100 },
+  { time: "12:00", integrity: 100 },
+  { time: "16:00", integrity: 99 },
+  { time: "20:00", integrity: 100 },
+  { time: "23:59", integrity: 100 },
 ];
 
 export default function AuditorVerificationPortal() {
@@ -46,18 +46,19 @@ export default function AuditorVerificationPortal() {
 
   const { data: status } = useQuery({
     queryKey: ["/api/compliance/affirmation-status"],
-    queryFn: () => apiRequest("GET", "/api/compliance/affirmation-status").then(res => res.json()),
+    queryFn: () =>
+      apiRequest("GET", "/api/compliance/affirmation-status").then((res) => res.json()),
   });
 
   const { data: ledger, refetch: refetchLedger } = useQuery({
     queryKey: ["/api/compliance/forensic-ledger"],
-    queryFn: () => apiRequest("GET", "/api/compliance/forensic-ledger").then(res => res.json()),
+    queryFn: () => apiRequest("GET", "/api/compliance/forensic-ledger").then((res) => res.json()),
   });
 
   const { data: integrity } = useQuery({
     queryKey: ["/api/compliance/ledger-integrity"],
-    queryFn: () => apiRequest("GET", "/api/compliance/ledger-integrity").then(res => res.json()),
-    enabled: false
+    queryFn: () => apiRequest("GET", "/api/compliance/ledger-integrity").then((res) => res.json()),
+    enabled: false,
   });
 
   const runManualVerification = async () => {
@@ -65,7 +66,7 @@ export default function AuditorVerificationPortal() {
     try {
       const response = await apiRequest("GET", "/api/compliance/ledger-integrity");
       const result = await response.json();
-      
+
       if (result.valid) {
         import("@/hooks/use-toast").then(({ useToast }) => {
           // Toast implementation would go here, simplified for now
@@ -82,24 +83,36 @@ export default function AuditorVerificationPortal() {
       {/* Header Section: Sovereign Banner */}
       <div className="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900/50 to-emerald-900/10 p-8 backdrop-blur-xl">
         <div className="absolute top-0 right-0 p-6">
-          <Badge variant="outline" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 px-4 py-1 text-xs font-mono animate-pulse">
+          <Badge
+            variant="outline"
+            className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 px-4 py-1 text-xs font-mono animate-pulse"
+          >
             <Shield className="w-3 h-3 mr-2" />
             SOVEREIGN_SHIELD_ACTIVE
           </Badge>
         </div>
-        
+
         <div className="max-w-2xl space-y-4">
           <h1 className="text-4xl font-bold tracking-tight text-white flex items-center gap-3">
             <Lock className="w-8 h-8 text-emerald-400" />
             Auditor Verification Portal
           </h1>
           <p className="text-slate-400 text-lg">
-            Institutional-grade transparency gateway for the 2026 Sovereign Affirmation.
-            All compliance controls are cryptographically sealed and forensic logs are streaming to BigQuery.
+            Institutional-grade transparency gateway for the 2026 Sovereign Affirmation. All
+            compliance controls are cryptographically sealed and forensic logs are streaming to
+            BigQuery.
           </p>
           <div className="flex gap-4 pt-2">
-            <Button onClick={runManualVerification} disabled={isVerifying} className="bg-emerald-600 hover:bg-emerald-500 text-white">
-              {isVerifying ? <RefreshCcw className="w-4 h-4 mr-2 animate-spin" /> : <CheckCircle2 className="w-4 h-4 mr-2" />}
+            <Button
+              onClick={runManualVerification}
+              disabled={isVerifying}
+              className="bg-emerald-600 hover:bg-emerald-500 text-white"
+            >
+              {isVerifying ? (
+                <RefreshCcw className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4 mr-2" />
+              )}
               {isVerifying ? "Verifying Root..." : "Verify Integrity Hash"}
             </Button>
             <Button variant="outline" className="border-slate-700 hover:bg-slate-800">
@@ -128,23 +141,23 @@ export default function AuditorVerificationPortal() {
                 <AreaChart data={pulseData}>
                   <defs>
                     <linearGradient id="colorIntegrity" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#22d3ee" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="#22d3ee" stopOpacity={0}/>
+                      <stop offset="5%" stopColor="#22d3ee" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#22d3ee" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
                   <XAxis dataKey="time" stroke="#64748b" />
                   <YAxis stroke="#64748b" domain={[95, 100]} />
-                  <Tooltip 
-                    contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b' }}
-                    itemStyle={{ color: '#22d3ee' }}
+                  <Tooltip
+                    contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #1e293b" }}
+                    itemStyle={{ color: "#22d3ee" }}
                   />
-                  <Area 
-                    type="monotone" 
-                    dataKey="integrity" 
-                    stroke="#22d3ee" 
-                    fillOpacity={1} 
-                    fill="url(#colorIntegrity)" 
+                  <Area
+                    type="monotone"
+                    dataKey="integrity"
+                    stroke="#22d3ee"
+                    fillOpacity={1}
+                    fill="url(#colorIntegrity)"
                     strokeWidth={3}
                   />
                 </AreaChart>
@@ -157,7 +170,9 @@ export default function AuditorVerificationPortal() {
         <div className="space-y-8">
           <Card className="bg-slate-900/40 border-slate-800 backdrop-blur-md">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-slate-400">Sovereign Root Hash</CardTitle>
+              <CardTitle className="text-sm font-medium text-slate-400">
+                Sovereign Root Hash
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="bg-black/40 rounded-lg p-3 border border-slate-800 flex items-center justify-between">
@@ -176,13 +191,19 @@ export default function AuditorVerificationPortal() {
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-slate-500">BigQuery Sync</span>
-                <Badge variant="outline" className="text-[10px] bg-cyan-500/10 text-cyan-400 border-cyan-500/20">
+                <Badge
+                  variant="outline"
+                  className="text-[10px] bg-cyan-500/10 text-cyan-400 border-cyan-500/20"
+                >
                   HEALTHY
                 </Badge>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-xs text-slate-500">GitHub Anchor</span>
-                <Badge variant="outline" className="text-[10px] bg-purple-500/10 text-purple-400 border-purple-500/20">
+                <Badge
+                  variant="outline"
+                  className="text-[10px] bg-purple-500/10 text-purple-400 border-purple-500/20"
+                >
                   SEALED
                 </Badge>
               </div>
@@ -194,7 +215,7 @@ export default function AuditorVerificationPortal() {
           </Card>
 
           <Card className="bg-gradient-to-br from-purple-900/20 to-indigo-900/20 border-indigo-500/20 backdrop-blur-md">
-             <CardHeader className="pb-2">
+            <CardHeader className="pb-2">
               <CardTitle className="text-sm font-bold text-indigo-400 flex items-center gap-2">
                 <Zap className="w-4 h-4" />
                 Audit Singularity
@@ -202,9 +223,8 @@ export default function AuditorVerificationPortal() {
             </CardHeader>
             <CardContent>
               <p className="text-[10px] text-slate-400 leading-relaxed mb-4">
-                The platform is currently operating in "Finality Burn-in". 
-                Post-April 9th, all compliance data will be locked under 
-                immutable sovereignty middleware.
+                The platform is currently operating in "Finality Burn-in". Post-April 9th, all
+                compliance data will be locked under immutable sovereignty middleware.
               </p>
               <Button size="sm" className="w-full bg-indigo-600 hover:bg-indigo-500 text-[10px]">
                 Download Affirmation Certificate
@@ -244,7 +264,11 @@ export default function AuditorVerificationPortal() {
                         {entry.details?.citations && (
                           <div className="flex gap-2">
                             {entry.details.citations.map((c: any, idx: number) => (
-                              <Badge key={idx} variant="outline" className="text-[9px] bg-slate-800 border-slate-700">
+                              <Badge
+                                key={idx}
+                                variant="outline"
+                                className="text-[9px] bg-slate-800 border-slate-700"
+                              >
                                 {c.article}
                               </Badge>
                             ))}
@@ -254,9 +278,12 @@ export default function AuditorVerificationPortal() {
                           <div className="space-y-1">
                             <p className="text-[10px] text-emerald-400 font-medium flex items-center gap-1">
                               <Globe className="w-3 h-3" />
-                              {entry.details.sourceRegion} <ArrowRight className="w-2 h-2" /> {entry.details.targetRegion} Corridor
+                              {entry.details.sourceRegion} <ArrowRight className="w-2 h-2" />{" "}
+                              {entry.details.targetRegion} Corridor
                             </p>
-                            <p className="text-[11px] text-slate-400 italic">"{entry.details.recommendation}"</p>
+                            <p className="text-[11px] text-slate-400 italic">
+                              "{entry.details.recommendation}"
+                            </p>
                           </div>
                         )}
                       </div>
@@ -266,19 +293,22 @@ export default function AuditorVerificationPortal() {
                     </td>
                     <td className="px-6 py-4">
                       {entry.details?.freshnessStatus ? (
-                         <Badge 
-                           className={cn(
-                             "text-[9px] font-bold",
-                             entry.details.freshnessStatus === 'verified' && "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-                             entry.details.freshnessStatus === 'stale' && "bg-amber-500/10 text-amber-400 border-amber-500/20",
-                             entry.details.freshnessStatus === 'expired' && "bg-red-500/10 text-red-400 border-red-500/20"
-                           )}
-                         >
-                           <Timer className="w-3 h-3 mr-1" />
-                           {entry.details.freshnessStatus.toUpperCase()}
-                         </Badge>
+                        <Badge
+                          className={cn(
+                            "text-[9px] font-bold",
+                            entry.details.freshnessStatus === "verified" &&
+                              "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+                            entry.details.freshnessStatus === "stale" &&
+                              "bg-amber-500/10 text-amber-400 border-amber-500/20",
+                            entry.details.freshnessStatus === "expired" &&
+                              "bg-red-500/10 text-red-400 border-red-500/20",
+                          )}
+                        >
+                          <Timer className="w-3 h-3 mr-1" />
+                          {entry.details.freshnessStatus.toUpperCase()}
+                        </Badge>
                       ) : (
-                         <span className="text-[10px] text-slate-500 italic">Static Reference</span>
+                        <span className="text-[10px] text-slate-500 italic">Static Reference</span>
                       )}
                     </td>
                     <td className="px-6 py-4 font-mono text-[10px] text-cyan-500/70 bg-black/10">

@@ -112,14 +112,46 @@ const RECORD_TYPE_ICONS: Record<CommandRecord["type"], typeof Plus> = {
 // build muscle memory ("ACME is the green one"). Light/dark variants both
 // stay readable on muted backgrounds.
 const TENANT_CHIP_PALETTE: { bg: string; text: string; ring: string }[] = [
-  { bg: "bg-sky-100 dark:bg-sky-900/40", text: "text-sky-800 dark:text-sky-200", ring: "ring-sky-300/60 dark:ring-sky-700/60" },
-  { bg: "bg-emerald-100 dark:bg-emerald-900/40", text: "text-emerald-800 dark:text-emerald-200", ring: "ring-emerald-300/60 dark:ring-emerald-700/60" },
-  { bg: "bg-amber-100 dark:bg-amber-900/40", text: "text-amber-800 dark:text-amber-200", ring: "ring-amber-300/60 dark:ring-amber-700/60" },
-  { bg: "bg-violet-100 dark:bg-violet-900/40", text: "text-violet-800 dark:text-violet-200", ring: "ring-violet-300/60 dark:ring-violet-700/60" },
-  { bg: "bg-rose-100 dark:bg-rose-900/40", text: "text-rose-800 dark:text-rose-200", ring: "ring-rose-300/60 dark:ring-rose-700/60" },
-  { bg: "bg-cyan-100 dark:bg-cyan-900/40", text: "text-cyan-800 dark:text-cyan-200", ring: "ring-cyan-300/60 dark:ring-cyan-700/60" },
-  { bg: "bg-orange-100 dark:bg-orange-900/40", text: "text-orange-800 dark:text-orange-200", ring: "ring-orange-300/60 dark:ring-orange-700/60" },
-  { bg: "bg-lime-100 dark:bg-lime-900/40", text: "text-lime-800 dark:text-lime-200", ring: "ring-lime-300/60 dark:ring-lime-700/60" },
+  {
+    bg: "bg-sky-100 dark:bg-sky-900/40",
+    text: "text-sky-800 dark:text-sky-200",
+    ring: "ring-sky-300/60 dark:ring-sky-700/60",
+  },
+  {
+    bg: "bg-emerald-100 dark:bg-emerald-900/40",
+    text: "text-emerald-800 dark:text-emerald-200",
+    ring: "ring-emerald-300/60 dark:ring-emerald-700/60",
+  },
+  {
+    bg: "bg-amber-100 dark:bg-amber-900/40",
+    text: "text-amber-800 dark:text-amber-200",
+    ring: "ring-amber-300/60 dark:ring-amber-700/60",
+  },
+  {
+    bg: "bg-violet-100 dark:bg-violet-900/40",
+    text: "text-violet-800 dark:text-violet-200",
+    ring: "ring-violet-300/60 dark:ring-violet-700/60",
+  },
+  {
+    bg: "bg-rose-100 dark:bg-rose-900/40",
+    text: "text-rose-800 dark:text-rose-200",
+    ring: "ring-rose-300/60 dark:ring-rose-700/60",
+  },
+  {
+    bg: "bg-cyan-100 dark:bg-cyan-900/40",
+    text: "text-cyan-800 dark:text-cyan-200",
+    ring: "ring-cyan-300/60 dark:ring-cyan-700/60",
+  },
+  {
+    bg: "bg-orange-100 dark:bg-orange-900/40",
+    text: "text-orange-800 dark:text-orange-200",
+    ring: "ring-orange-300/60 dark:ring-orange-700/60",
+  },
+  {
+    bg: "bg-lime-100 dark:bg-lime-900/40",
+    text: "text-lime-800 dark:text-lime-200",
+    ring: "ring-lime-300/60 dark:ring-lime-700/60",
+  },
 ];
 
 function tenantChipClasses(seed: string): { bg: string; text: string; ring: string } {
@@ -372,10 +404,7 @@ export function CommandInterface() {
   const recordsEnabled = open && debouncedQuery.length >= 2;
 
   const { data: recordsData, isLoading: recordsLoading } = useQuery<{ results: CommandRecord[] }>({
-    queryKey: [
-      "/api/search/records",
-      { q: debouncedQuery, portal: effectiveScope ?? "all" },
-    ],
+    queryKey: ["/api/search/records", { q: debouncedQuery, portal: effectiveScope ?? "all" }],
     queryFn: async () => {
       const params = new URLSearchParams({ q: debouncedQuery, limit: "12" });
       if (effectiveScope) params.set("portal", effectiveScope);
@@ -397,7 +426,10 @@ export function CommandInterface() {
   // ordering inside each group (the API already sorts by tenantName when
   // cross-tenant), so this is a cheap O(n) walk.
   const recordsByTenant = useMemo(() => {
-    const groups = new Map<string, { tenantId?: string; tenantName?: string; items: CommandRecord[] }>();
+    const groups = new Map<
+      string,
+      { tenantId?: string; tenantName?: string; items: CommandRecord[] }
+    >();
     for (const r of records) {
       const key = r.tenantId ?? r.tenantName ?? "__self__";
       const bucket = groups.get(key);
@@ -407,7 +439,8 @@ export function CommandInterface() {
     return Array.from(groups.values());
   }, [records]);
 
-  const isCrossTenantResults = recordsByTenant.some((g) => !!g.tenantName) && recordsByTenant.length > 1;
+  const isCrossTenantResults =
+    recordsByTenant.some((g) => !!g.tenantName) && recordsByTenant.length > 1;
 
   // -------- Actions (registry) --------
   // We merge three registries: the static `COMMAND_ACTIONS`, the Griot
@@ -428,7 +461,11 @@ export function CommandInterface() {
   const visibleActions = useMemo(
     () =>
       allActions.filter((a) =>
-        isActionVisible(a, effectiveScope ?? (searchScope === "all" ? undefined : currentPortal), role),
+        isActionVisible(
+          a,
+          effectiveScope ?? (searchScope === "all" ? undefined : currentPortal),
+          role,
+        ),
       ),
     [allActions, effectiveScope, currentPortal, role, searchScope],
   );
@@ -444,10 +481,11 @@ export function CommandInterface() {
     const dynamicMatches = allActions
       .filter((a) => !COMMAND_ACTIONS.includes(a))
       .filter((a) => isActionVisible(a, portal, role))
-      .filter((a) =>
-        a.label.toLowerCase().includes(q) ||
-        (a.description ?? "").toLowerCase().includes(q) ||
-        a.keywords.some((k) => k.toLowerCase().includes(q)),
+      .filter(
+        (a) =>
+          a.label.toLowerCase().includes(q) ||
+          (a.description ?? "").toLowerCase().includes(q) ||
+          a.keywords.some((k) => k.toLowerCase().includes(q)),
       )
       .slice(0, 6);
     // De-dup by id, static first.
@@ -463,10 +501,9 @@ export function CommandInterface() {
   const { data: workItemsData } = useQuery<WorkItemsResponse>({
     queryKey: ["/api/work-items", { portal: workItemsPortal, scope: "team" }],
     queryFn: async () => {
-      const res = await fetch(
-        `/api/work-items?portal=${workItemsPortal}&scope=team`,
-        { credentials: "include" },
-      );
+      const res = await fetch(`/api/work-items?portal=${workItemsPortal}&scope=team`, {
+        credentials: "include",
+      });
       if (!res.ok) throw new Error(`work items failed (${res.status})`);
       return res.json();
     },
@@ -480,12 +517,13 @@ export function CommandInterface() {
     const q = query.trim().toLowerCase();
     if (!q) return workItems.slice(0, 5);
     return workItems
-      .filter((it) =>
-        it.title.toLowerCase().includes(q) ||
-        (it.description ?? "").toLowerCase().includes(q) ||
-        it.source.toLowerCase().includes(q) ||
-        (it.badge ?? "").toLowerCase().includes(q) ||
-        (it.ownerName ?? "").toLowerCase().includes(q),
+      .filter(
+        (it) =>
+          it.title.toLowerCase().includes(q) ||
+          (it.description ?? "").toLowerCase().includes(q) ||
+          it.source.toLowerCase().includes(q) ||
+          (it.badge ?? "").toLowerCase().includes(q) ||
+          (it.ownerName ?? "").toLowerCase().includes(q),
       )
       .slice(0, 8);
   }, [workItems, query]);
@@ -585,7 +623,9 @@ export function CommandInterface() {
 
       // Event-only action.
       if (action.emitEvent) {
-        window.dispatchEvent(new CustomEvent(action.emitEvent.name, { detail: action.emitEvent.detail }));
+        window.dispatchEvent(
+          new CustomEvent(action.emitEvent.name, { detail: action.emitEvent.detail }),
+        );
         postAudit({ ...auditBase, status: "succeeded" });
         closePalette();
       }
@@ -633,10 +673,7 @@ export function CommandInterface() {
 
   return (
     <CommandDialog open={open} onOpenChange={handleOpenChange}>
-      <div
-        className="flex items-center border-b px-3 gap-2"
-        data-testid="command-interface-header"
-      >
+      <div className="flex items-center border-b px-3 gap-2" data-testid="command-interface-header">
         <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
         <input
           ref={inputRef}
@@ -742,7 +779,10 @@ export function CommandInterface() {
                           </Badge>
                         )}
                         {item.urgencyBand === "today" && (
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 shrink-0 border-orange-500/40 text-orange-600 dark:text-orange-400">
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] px-1.5 py-0 shrink-0 border-orange-500/40 text-orange-600 dark:text-orange-400"
+                          >
                             Today
                           </Badge>
                         )}
@@ -771,84 +811,91 @@ export function CommandInterface() {
                     </div>
                   </CommandGroup>
                 )}
-                {!recordsLoading && recordsByTenant.map((group, groupIdx) => {
-                  // When the caller can see multiple tenants, give each tenant
-                  // its own group heading so cross-tenant scanning is fast.
-                  // Otherwise (single tenant or own tenant) keep the generic
-                  // "Records" heading for backwards-compatible UX.
-                  const heading = isCrossTenantResults && group.tenantName
-                    ? group.tenantName
-                    : groupIdx === 0
-                      ? "Records"
-                      : undefined;
-                  const chip = group.tenantName
-                    ? tenantChipClasses(group.tenantId ?? group.tenantName)
-                    : null;
-                  return (
-                    <CommandGroup
-                      key={`records-group-${group.tenantId ?? group.tenantName ?? "self"}`}
-                      heading={
-                        heading ? (
-                          <span className="flex items-center gap-2">
-                            {chip && isCrossTenantResults && (
-                              <span
-                                className={`inline-flex items-center justify-center h-4 w-4 rounded text-[9px] font-semibold ${chip.bg} ${chip.text}`}
-                                aria-hidden
-                                data-testid={`tenant-chip-heading-${group.tenantId ?? group.tenantName}`}
-                              >
-                                {tenantInitials(group.tenantName ?? "?")}
-                              </span>
-                            )}
-                            <span>{heading}</span>
-                          </span>
-                        ) : undefined
-                      }
-                    >
-                      {group.items.map((record) => {
-                        const Icon = RECORD_TYPE_ICONS[record.type] ?? Database;
-                        const itemChip = record.tenantName
-                          ? tenantChipClasses(record.tenantId ?? record.tenantName)
-                          : null;
-                        return (
-                          <CommandItem
-                            key={`record-${record.type}-${record.id}`}
-                            value={`record ${record.type} ${record.title} ${record.subtitle ?? ""} ${record.tenantName ?? ""}`}
-                            onSelect={() => openRecord(record)}
-                            className="gap-3"
-                            data-testid={`command-record-${record.type}-${record.id}`}
-                          >
-                            <div className="flex items-center justify-center w-8 h-8 rounded-md bg-muted border shrink-0">
-                              <Icon className="h-4 w-4 text-muted-foreground" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <span className="font-medium truncate">{record.title}</span>
-                              {record.subtitle && (
-                                <p className="text-xs text-muted-foreground truncate">
-                                  {record.subtitle}
-                                </p>
+                {!recordsLoading &&
+                  recordsByTenant.map((group, groupIdx) => {
+                    // When the caller can see multiple tenants, give each tenant
+                    // its own group heading so cross-tenant scanning is fast.
+                    // Otherwise (single tenant or own tenant) keep the generic
+                    // "Records" heading for backwards-compatible UX.
+                    const heading =
+                      isCrossTenantResults && group.tenantName
+                        ? group.tenantName
+                        : groupIdx === 0
+                          ? "Records"
+                          : undefined;
+                    const chip = group.tenantName
+                      ? tenantChipClasses(group.tenantId ?? group.tenantName)
+                      : null;
+                    return (
+                      <CommandGroup
+                        key={`records-group-${group.tenantId ?? group.tenantName ?? "self"}`}
+                        heading={
+                          heading ? (
+                            <span className="flex items-center gap-2">
+                              {chip && isCrossTenantResults && (
+                                <span
+                                  className={`inline-flex items-center justify-center h-4 w-4 rounded text-[9px] font-semibold ${chip.bg} ${chip.text}`}
+                                  aria-hidden
+                                  data-testid={`tenant-chip-heading-${group.tenantId ?? group.tenantName}`}
+                                >
+                                  {tenantInitials(group.tenantName ?? "?")}
+                                </span>
                               )}
-                            </div>
-                            {itemChip && record.tenantName && (
-                              <span
-                                className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-md shrink-0 max-w-[140px] ring-1 ${itemChip.bg} ${itemChip.text} ${itemChip.ring}`}
-                                title={record.tenantName}
-                                data-testid={`tenant-chip-${record.tenantId ?? record.tenantName}-${record.id}`}
-                              >
-                                <span className="font-semibold">{tenantInitials(record.tenantName)}</span>
-                                <span className="truncate">{record.tenantName}</span>
-                              </span>
-                            )}
-                            {record.status && (
-                              <Badge variant="outline" className="text-[10px] px-1.5 py-0 shrink-0">
-                                {record.status}
-                              </Badge>
-                            )}
-                          </CommandItem>
-                        );
-                      })}
-                    </CommandGroup>
-                  );
-                })}
+                              <span>{heading}</span>
+                            </span>
+                          ) : undefined
+                        }
+                      >
+                        {group.items.map((record) => {
+                          const Icon = RECORD_TYPE_ICONS[record.type] ?? Database;
+                          const itemChip = record.tenantName
+                            ? tenantChipClasses(record.tenantId ?? record.tenantName)
+                            : null;
+                          return (
+                            <CommandItem
+                              key={`record-${record.type}-${record.id}`}
+                              value={`record ${record.type} ${record.title} ${record.subtitle ?? ""} ${record.tenantName ?? ""}`}
+                              onSelect={() => openRecord(record)}
+                              className="gap-3"
+                              data-testid={`command-record-${record.type}-${record.id}`}
+                            >
+                              <div className="flex items-center justify-center w-8 h-8 rounded-md bg-muted border shrink-0">
+                                <Icon className="h-4 w-4 text-muted-foreground" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <span className="font-medium truncate">{record.title}</span>
+                                {record.subtitle && (
+                                  <p className="text-xs text-muted-foreground truncate">
+                                    {record.subtitle}
+                                  </p>
+                                )}
+                              </div>
+                              {itemChip && record.tenantName && (
+                                <span
+                                  className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-md shrink-0 max-w-[140px] ring-1 ${itemChip.bg} ${itemChip.text} ${itemChip.ring}`}
+                                  title={record.tenantName}
+                                  data-testid={`tenant-chip-${record.tenantId ?? record.tenantName}-${record.id}`}
+                                >
+                                  <span className="font-semibold">
+                                    {tenantInitials(record.tenantName)}
+                                  </span>
+                                  <span className="truncate">{record.tenantName}</span>
+                                </span>
+                              )}
+                              {record.status && (
+                                <Badge
+                                  variant="outline"
+                                  className="text-[10px] px-1.5 py-0 shrink-0"
+                                >
+                                  {record.status}
+                                </Badge>
+                              )}
+                            </CommandItem>
+                          );
+                        })}
+                      </CommandGroup>
+                    );
+                  })}
                 <CommandSeparator />
               </>
             )}
@@ -877,10 +924,7 @@ export function CommandInterface() {
                             <Star className="h-3 w-3 text-amber-500 shrink-0" />
                           )}
                           {page.portal !== currentPortal && (
-                            <Badge
-                              variant="outline"
-                              className="text-[10px] px-1 py-0 shrink-0"
-                            >
+                            <Badge variant="outline" className="text-[10px] px-1 py-0 shrink-0">
                               {page.portal === "admin"
                                 ? "Admin"
                                 : page.portal === "partner"
@@ -889,9 +933,7 @@ export function CommandInterface() {
                             </Badge>
                           )}
                         </div>
-                        <p className="text-xs text-muted-foreground truncate">
-                          {page.description}
-                        </p>
+                        <p className="text-xs text-muted-foreground truncate">{page.description}</p>
                       </div>
                       <ArrowRight className="h-3 w-3 text-muted-foreground shrink-0" />
                     </CommandItem>

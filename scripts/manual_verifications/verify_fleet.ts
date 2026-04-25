@@ -12,7 +12,7 @@ async function verifyFleet() {
     regulation: "EU AI Act",
     summary: "Significant update to High-Risk AI system requirements.",
     affectedIndustries: ["Technology", "Finance"],
-    jurisdictions: ["EU"]
+    jurisdictions: ["EU"],
   });
 
   // 2. Test Diplomat -> Predictive Compliance Link
@@ -22,7 +22,7 @@ async function verifyFleet() {
     sourceFramework: "SOC 2",
     sourceControlId: "CC6.1",
     severity: "high",
-    timestamp: new Date()
+    timestamp: new Date(),
   });
 
   // 3. Test Growth Forecaster
@@ -31,7 +31,7 @@ async function verifyFleet() {
     targetMarket: "Nigeria",
     industry: "Fintech",
     targetFrameworks: ["NDPC", "GDPR"],
-    prospectId: "PROSPECT_NG_001"
+    prospectId: "PROSPECT_NG_001",
   });
 
   logger.info("--- VERIFICATION SIGNALS SENT ---");

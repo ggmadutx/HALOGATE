@@ -120,7 +120,11 @@ export interface QuickAddItem {
 
 export const QUICK_ADD_ITEMS: QuickAddItem[] = [
   { name: "Monthly Subscription", description: "Monthly subscription fee", unitPrice: 299 },
-  { name: "Implementation Fee", description: "One-time implementation and setup fee", unitPrice: 1500 },
+  {
+    name: "Implementation Fee",
+    description: "One-time implementation and setup fee",
+    unitPrice: 1500,
+  },
   { name: "Training Session", description: "Training session (2 hours)", unitPrice: 500 },
   { name: "Support Package", description: "Premium support package", unitPrice: 799 },
 ];
@@ -159,30 +163,44 @@ export const formatDate = (dateString: string): string =>
 
 export const getInvoiceStatusBadgeVariant = (status: string) => {
   switch (status) {
-    case "paid": return "default";
-    case "pending": return "secondary";
-    case "overdue": return "destructive";
-    case "cancelled": return "outline";
-    default: return "outline";
+    case "paid":
+      return "default";
+    case "pending":
+      return "secondary";
+    case "overdue":
+      return "destructive";
+    case "cancelled":
+      return "outline";
+    default:
+      return "outline";
   }
 };
 
 export const getPaymentStatusBadgeVariant = (status: string) => {
   switch (status) {
-    case "completed": return "default";
-    case "pending": return "secondary";
-    case "failed": return "destructive";
-    case "refunded": return "outline";
-    default: return "outline";
+    case "completed":
+      return "default";
+    case "pending":
+      return "secondary";
+    case "failed":
+      return "destructive";
+    case "refunded":
+      return "outline";
+    default:
+      return "outline";
   }
 };
 
 export const getAccountStatusBadgeVariant = (status: string) => {
   switch (status) {
-    case "active": return "default";
-    case "suspended": return "destructive";
-    case "pending": return "secondary";
-    default: return "outline";
+    case "active":
+      return "default";
+    case "suspended":
+      return "destructive";
+    case "pending":
+      return "secondary";
+    default:
+      return "outline";
   }
 };
 

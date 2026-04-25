@@ -1,10 +1,9 @@
-
 import { db } from "../db";
-import { 
-  complianceControls, 
-  regulatoryAlerts, 
+import {
+  complianceControls,
+  regulatoryAlerts,
   roadmapTasks,
-  policyDrafts 
+  policyDrafts,
 } from "../../shared/schema";
 import { eq, and, inArray } from "drizzle-orm";
 import { REGULATORY_FRAMEWORKS } from "../../shared/regulatoryData";
@@ -24,21 +23,25 @@ export class DeltaAssessmentEngine {
     logger.info(`[DeltaEngine] Performing assessment for Alert: ${alertId}`);
 
     // 1. Fetch the alert
-    const [alert] = await db.select().from(regulatoryAlerts).where(eq(regulatoryAlerts.id, alertId));
+    const [alert] = await db
+      .select()
+      .from(regulatoryAlerts)
+      .where(eq(regulatoryAlerts.id, alertId));
     if (!alert) throw new Error("Regulatory alert not found");
 
     // 2. Identify target framework
     const targetFramework = alert.regulation; // e.g., 'mica'
-    const frameworkInfo = REGULATORY_FRAMEWORKS.find(f => f.id === targetFramework);
+    const frameworkInfo = REGULATORY_FRAMEWORKS.find((f) => f.id === targetFramework);
 
     // 3. Fetch existing controls for this org/framework
-    const currentControls = await db.select()
+    const currentControls = await db
+      .select()
       .from(complianceControls)
       .where(
         and(
           eq(complianceControls.orgProfileId, orgProfileId),
-          eq(complianceControls.framework, targetFramework)
-        )
+          eq(complianceControls.framework, targetFramework),
+        ),
       );
 
     // 4. Invoke AI to determine 'Deltas' (New controls or required updates)
@@ -51,12 +54,13 @@ export class DeltaAssessmentEngine {
         AFFECTED ARTICLES: ${alert.affectedArticles?.join(", ") || "General"}
         
         CURRENT CONTROLS:
-        ${currentControls.map(c => `- ${c.controlId}: ${c.implementationStatus}`).join("\n")}
+        ${currentControls.map((c) => `- ${c.controlId}: ${c.implementationStatus}`).join("\n")}
       `,
-      findings: [{ title: alert.title, context: alert.summary }]
+      findings: [{ title: alert.title, context: alert.summary }],
     });
 
-    const deltas = result.enrichedFindings[0]?.detailedAnalysis || "No significant deltas identified.";
+    const deltas =
+      result.enrichedFindings[0]?.detailedAnalysis || "No significant deltas identified.";
 
     // 5. [Forensic Anchoring] Log the delta assessment for Sovereign V&V
     await forensicLedgerService.logAgentDecision(
@@ -66,10 +70,13 @@ export class DeltaAssessmentEngine {
         alertId,
         framework: targetFramework,
         impactLevel: alert.impactLevel,
-        citations: [`Alert: ${alert.title}`, `Article(s): ${alert.affectedArticles?.join(", ") || "General"}`]
+        citations: [
+          `Alert: ${alert.title}`,
+          `Article(s): ${alert.affectedArticles?.join(", ") || "General"}`,
+        ],
       },
       orgProfileId,
-      { confidence: 0.9, logicBranch: "gap-analysis" }
+      { confidence: 0.9, logicBranch: "gap-analysis" },
     );
 
     // 6. Generate Remediation Roadmap (Phase 4 Deliverable)
@@ -79,7 +86,7 @@ export class DeltaAssessmentEngine {
       alertId,
       framework: targetFramework,
       deltas,
-      remediationGenerated: true
+      remediationGenerated: true,
     };
   }
 
@@ -92,7 +99,7 @@ export class DeltaAssessmentEngine {
       description: `Regulatory shift detected in ${alert.regulation}. Delta Analysis:\n${deltas}`,
       deliverable: "Update Controls and Policies",
       isCompleted: false,
-      priority: alert.impactLevel === "critical" ? "high" : "medium"
+      priority: alert.impactLevel === "critical" ? "high" : "medium",
     } as any);
 
     // Create a policy update draft
@@ -103,7 +110,7 @@ export class DeltaAssessmentEngine {
       content: `# Regulatory Update: ${alert.title}\n\n**Impact:** ${alert.impactLevel}\n\n**Deltas Identified:**\n${deltas}`,
       author: "Halogate Delta Engine",
       status: "in_progress",
-      completionPercent: 30
+      completionPercent: 30,
     });
   }
 }

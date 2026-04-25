@@ -1,4 +1,5 @@
 # Week 1 Action Plan
+
 ## Your First 7 Days: Foundation Setup
 
 **Goal:** Build the infrastructure to support your launch (legal, digital, operational)
@@ -16,6 +17,7 @@
 **Task 1: Choose Business Structure**
 
 **Options:**
+
 - **Sole Proprietor:** Easiest, but no liability protection
 - **LLC:** Recommended for service businesses, pass-through taxation
 - **C-Corp:** If you plan to raise VC funding, more complex
@@ -23,6 +25,7 @@
 **Recommendation:** Start with LLC (can convert to C-Corp later if raising capital)
 
 **Action:**
+
 - [ ] Go to your state's business filing website (e.g., Delaware: icis.corp.delaware.gov)
 - [ ] Or use formation service:
   - **Stripe Atlas** ($500): Includes Delaware C-Corp, bank account, tax forms
@@ -31,6 +34,7 @@
   - **Incfile** ($0 + state fees): Similar to ZenBusiness
 
 **If using formation service:**
+
 - [ ] Visit website (Stripe Atlas: stripe.com/atlas)
 - [ ] Fill out formation form:
   - Company name: [Your Company Name] LLC
@@ -41,6 +45,7 @@
 - [ ] Timeline: 3-5 business days for approval
 
 **If DIYing:**
+
 - [ ] Download Articles of Organization template for your state
 - [ ] Fill out form (company name, address, agent)
 - [ ] File online with state ($100-$500 filing fee)
@@ -58,6 +63,7 @@
 **Why:** Needed for business bank account, taxes, contracts
 
 **Action:**
+
 - [ ] Go to IRS website: irs.gov/businesses/small-businesses-self-employed/apply-for-an-employer-identification-number-ein-online
 - [ ] Click "Apply Online Now"
 - [ ] Fill out SS-4 form:
@@ -75,6 +81,7 @@
 **Task 3: Open Business Bank Account**
 
 **Options:**
+
 - **Mercury** (best for startups): No fees, virtual cards, Stripe integration
 - **Brex** (if you have revenue): Cash management, rewards
 - **Chase Business Checking** (traditional): Branch access, but monthly fees
@@ -82,6 +89,7 @@
 **Recommendation:** Mercury (mercury.com) - startup-friendly, free, fast approval
 
 **Action:**
+
 - [ ] Go to mercury.com
 - [ ] Click "Open an Account"
 - [ ] Upload documents:
@@ -108,11 +116,13 @@
 **Why:** Required by most clients, protects you from lawsuits if something goes wrong
 
 **Coverage Needed:**
+
 - **Professional Liability (E&O):** $1M per occurrence, $2M aggregate
 - **General Liability (optional):** $1M per occurrence (covers physical injury, property damage)
 - **Cyber Liability (optional but recommended):** $1M coverage (data breach protection)
 
 **Providers:**
+
 - **Embroker** (embroker.com): Fast, tech-friendly, quote in 10 minutes
 - **Hiscox** (hiscox.com): Popular for consultants
 - **The Hartford** (thehartford.com): Traditional, higher premiums
@@ -120,6 +130,7 @@
 **Recommendation:** Embroker (fastest, built for startups)
 
 **Action:**
+
 - [ ] Go to embroker.com
 - [ ] Click "Get a Quote"
 - [ ] Fill out questionnaire:
@@ -143,6 +154,7 @@
 **Task 1: Purchase Domain Name**
 
 **Action:**
+
 - [ ] Brainstorm company names (if not finalized):
   - Should be: Short, memorable, .com available
   - Check availability: namecheap.com or domains.google.com
@@ -167,6 +179,7 @@
 **Why:** you@yourcompany.com looks more professional than you@gmail.com
 
 **Action:**
+
 - [ ] Go to workspace.google.com
 - [ ] Click "Get Started"
 - [ ] Choose plan:
@@ -195,6 +208,7 @@
   - [ ] Wait 1-4 hours for propagation
 
 **Test:**
+
 - [ ] Send test email from you@yourcompany.com to your personal email
 - [ ] Reply from personal email
 - [ ] Confirm both directions work
@@ -208,6 +222,7 @@
 **Task 3: Set Up Calendly (Meeting Scheduler)**
 
 **Action:**
+
 - [ ] Go to calendly.com
 - [ ] Sign up with your business email (you@yourcompany.com)
 - [ ] Choose plan:
@@ -253,6 +268,7 @@
 **Why:** Track leads, manage pipeline, automate follow-ups
 
 **Action:**
+
 - [ ] Go to hubspot.com/products/crm
 - [ ] Click "Get started free"
 - [ ] Sign up with business email
@@ -261,6 +277,7 @@
 **Configure:**
 
 **Step 1: Pipeline Stages**
+
 - [ ] Go to Settings → Objects → Deals → Pipelines
 - [ ] Create pipeline: "Sales Pipeline"
 - [ ] Stages:
@@ -272,6 +289,7 @@
   6. **Closed Lost** (not a fit or went cold)
 
 **Step 2: Contact Properties**
+
 - [ ] Go to Settings → Properties → Contact Properties
 - [ ] Add custom properties:
   - **Lead Source:** Dropdown (LinkedIn, Cold Email, Referral, Website, Guest Post, Podcast, Event, Other)
@@ -281,11 +299,13 @@
   - **Primary Pain Point:** Dropdown (SOC 2, GDPR/MiCA, DSAR automation, Crypto-shredding, Other)
 
 **Step 3: Email Integration**
+
 - [ ] Go to Settings → Integrations → Email
 - [ ] Connect Gmail (you@yourcompany.com)
 - [ ] Enable: Log emails to CRM, Track opens/clicks
 
 **Step 4: Import Contacts (if you have any)**
+
 - [ ] Go to Contacts → Import
 - [ ] Upload CSV (from warm outreach list, existing contacts)
 
@@ -302,6 +322,7 @@
 **Morning (9:00 AM - 12:00 PM): Setup & Customization**
 
 **Action:**
+
 - [ ] Go to webflow.com
 - [ ] Sign up for account
 - [ ] Choose plan:
@@ -319,6 +340,7 @@
 **Customize Template:**
 
 **Step 1: Brand Colors**
+
 - [ ] Go to Style Guide in Webflow Designer
 - [ ] Set brand colors:
   - **Primary:** Navy Blue (#1a237e)
@@ -328,12 +350,14 @@
   - **Text:** Dark Gray (#2c3e50)
 
 **Step 2: Typography**
+
 - [ ] Primary font: Inter (Google Fonts)
 - [ ] Headings: Inter Bold, 32-48px
 - [ ] Body: Inter Regular, 16-18px
 - [ ] Subtext: Inter Regular, 14px
 
 **Step 3: Logo**
+
 - [ ] If you don't have a logo yet:
   - **Option 1:** Use text logo (company name in your brand colors) ← Fast
   - **Option 2:** Hire on Fiverr ($50-$150, 2-3 day turnaround)
@@ -350,6 +374,7 @@
 Use the copy from `/docs/LANDING_PAGE_COPY.md`
 
 **Key sections to replace:**
+
 - [ ] **Hero:**
   - Headline: "Privacy Compliance for Blockchains. Finally Possible."
   - Subheadline: "We help crypto companies pass SOC 2 audits and achieve GDPR compliance using NIST-certified crypto-shredding. 12-week implementation. 100% pass rate."
@@ -366,6 +391,7 @@ Use the copy from `/docs/LANDING_PAGE_COPY.md`
 Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (About Us section)
 
 **Key sections:**
+
 - [ ] Hero: "We Built the Solution No One Else Could"
 - [ ] Our Story: Why you started this
 - [ ] Team: Founder bio + photo (get professional headshot if needed)
@@ -377,6 +403,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (About Us section)
 Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 
 **Key sections:**
+
 - [ ] Hero: "From Non-Compliant to Audit-Ready in 12 Weeks"
 - [ ] Process: 4 phases (Assessment, Technical, Operational, Audit Prep)
 - [ ] Timeline: Week-by-week breakdown
@@ -386,6 +413,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 **Step 7: Contact Page**
 
 **Simple structure:**
+
 - [ ] Headline: "Let's Talk Compliance"
 - [ ] Subheadline: "Free 30-minute assessment. No obligation. Just clarity."
 - [ ] Calendly embed (use Webflow embed element)
@@ -403,6 +431,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 **Page 1: /gdpr-checklist**
 
 **Structure:**
+
 - [ ] Headline: "Free GDPR Compliance Checklist for Blockchain Companies"
 - [ ] Subheadline: "30-minute self-assessment. See exactly where your gaps are."
 - [ ] Benefits (bullet points):
@@ -417,15 +446,18 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 - [ ] Privacy note: "We respect your privacy. No spam, unsubscribe anytime."
 
 **Page 2: /crypto-shredding-guide**
+
 - Similar structure, but tailored to technical audience
 - Headline: "Crypto-Shredding Implementation Guide (with Code Examples)"
 - Benefits: TypeScript code, AWS KMS setup, audit evidence templates
 
 **Page 3: /mica-readiness-tool**
+
 - Headline: "MiCA Readiness Assessment Tool (60 Questions)"
 - Benefits: Score out of 110, gap analysis, timeline planning
 
 **Page 4: /soc2-audit-prep**
+
 - Headline: "SOC 2 Audit Prep Guide for Blockchain Companies"
 - Benefits: 15 critical controls, evidence templates, mock audit questions
 
@@ -436,6 +468,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 **Task 1: Set Up ConvertKit**
 
 **Action:**
+
 - [ ] Go to convertkit.com
 - [ ] Sign up with business email
 - [ ] Choose plan:
@@ -446,6 +479,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 **Task 2: Create Email Forms (4 forms, one per lead magnet)**
 
 **Form 1: GDPR Checklist**
+
 - [ ] Go to ConvertKit → Forms → New Form
 - [ ] Choose "Inline" form (embeds in webpage)
 - [ ] Name: "GDPR Checklist Download"
@@ -458,6 +492,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 - [ ] Get embed code (we'll add this to Webflow)
 
 **Repeat for other 3 lead magnets:**
+
 - Form 2: "Crypto-Shredding Guide Download" → Tag: "Downloaded: Crypto-Shredding"
 - Form 3: "MiCA Tool Download" → Tag: "Downloaded: MiCA Tool"
 - Form 4: "SOC 2 Guide Download" → Tag: "Downloaded: SOC 2 Guide"
@@ -467,6 +502,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 **Task 3: Upload Lead Magnet PDFs**
 
 **Action:**
+
 - [ ] Convert lead magnet markdown files to PDF:
   - **Tool:** Pandoc (free) or hire designer on Fiverr ($50-$150 for all 4)
   - **Command:** `pandoc 01_GDPR_Blockchain_Checklist.md -o GDPR_Checklist.pdf`
@@ -491,6 +527,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
   - Example: "Download your checklist here: [Button: Download PDF]"
 
 **Repeat for other 3:**
+
 - Sequence 2: "Crypto-Shredding Nurture" (7 emails)
 - Sequence 3: "MiCA Nurture" (7 emails)
 - Sequence 4: "SOC 2 Nurture" (7 emails)
@@ -498,6 +535,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 **Task 5: Set Up Automations**
 
 **For each sequence:**
+
 - [ ] ConvertKit → Automations → New Automation
 - [ ] Trigger: "Tag added" → [Downloaded: GDPR Checklist]
 - [ ] Action: "Subscribe to sequence" → [GDPR Checklist Nurture]
@@ -519,6 +557,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 **Task 1: Connect Forms to Webflow**
 
 **Action:**
+
 - [ ] Copy ConvertKit form embed code
 - [ ] In Webflow Designer:
   - [ ] Go to each lead magnet page
@@ -531,6 +570,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 **Task 2: Connect Custom Domain**
 
 **Action:**
+
 - [ ] In Webflow:
   - [ ] Go to Project Settings → Hosting → Custom Domain
   - [ ] Add custom domain: yourcompany.com
@@ -546,6 +586,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 **Task 3: Enable SSL (HTTPS)**
 
 **Action:**
+
 - [ ] In Webflow → Hosting
 - [ ] Click "Enable SSL" (free via Let's Encrypt)
 - [ ] Wait 15 minutes for certificate generation
@@ -558,6 +599,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 **Complete User Journey Test:**
 
 **Test 1: GDPR Checklist Download**
+
 - [ ] Go to yourcompany.com/gdpr-checklist
 - [ ] Fill out form (use personal email for testing)
 - [ ] Submit form
@@ -570,6 +612,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 ---
 
 **Test 2: Assessment Call Booking**
+
 - [ ] Go to yourcompany.com
 - [ ] Click "Book Assessment Call" CTA
 - [ ] Does Calendly open?
@@ -581,6 +624,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 ---
 
 **Test 3: Mobile Experience**
+
 - [ ] Open yourcompany.com on iPhone Safari
 - [ ] Test navigation (all links work?)
 - [ ] Test form submission (lead magnet download)
@@ -590,6 +634,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 ---
 
 **Test 4: Email Deliverability**
+
 - [ ] Send test email from you@yourcompany.com to:
   - Gmail
   - Outlook
@@ -598,16 +643,17 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 - [ ] Check: Do images load? Do links work?
 
 **If emails go to spam:**
+
 - [ ] Set up SPF record (in DNS):
   - Type: TXT
   - Name: @
-  - Value: v=spf1 include:_spf.google.com ~all
+  - Value: v=spf1 include:\_spf.google.com ~all
 - [ ] Set up DKIM (Google Workspace → Admin → Apps → Gmail → Authenticate Email):
   - Generate DKIM key
   - Add TXT record to DNS
 - [ ] Set up DMARC (optional but recommended):
   - Type: TXT
-  - Name: _dmarc
+  - Name: \_dmarc
   - Value: v=DMARC1; p=none; rua=mailto:you@yourcompany.com
 - [ ] Wait 24-48 hours, test again
 
@@ -620,6 +666,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 **Task 1: Set Up Google Analytics 4**
 
 **Action:**
+
 - [ ] Go to analytics.google.com
 - [ ] Create account: [Your Company]
 - [ ] Create property: [Your Company Website]
@@ -629,12 +676,14 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 - [ ] Copy Measurement ID (format: G-XXXXXXXXXX)
 
 **Add to Webflow:**
+
 - [ ] In Webflow Designer:
   - [ ] Go to Project Settings → Integrations → Google Analytics
   - [ ] Paste Measurement ID
   - [ ] Save & Publish
 
 **Configure Goals/Conversions:**
+
 - [ ] In Google Analytics:
   - [ ] Admin → Events → Create Event
   - [ ] Event 1: "lead_magnet_download"
@@ -644,6 +693,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
   - [ ] Mark each as "conversion"
 
 **Test:**
+
 - [ ] Visit your website
 - [ ] Download a lead magnet
 - [ ] Book a test call
@@ -655,6 +705,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 **Task 2: Set Up Google Search Console**
 
 **Action:**
+
 - [ ] Go to search.google.com/search-console
 - [ ] Add property: yourcompany.com
 - [ ] Verify ownership:
@@ -675,6 +726,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 **Why:** Accept payments for $50K pilot and $300K implementation
 
 **Action:**
+
 - [ ] Go to stripe.com
 - [ ] Sign up with business email
 - [ ] Choose account type: Business
@@ -689,6 +741,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 **While waiting for verification:**
 
 **Create Payment Links:**
+
 - [ ] In Stripe Dashboard:
   - [ ] Products → Add Product
   - [ ] Product 1:
@@ -701,6 +754,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
   - [ ] Save URLs (you'll send these in proposals)
 
 **Set Up Invoicing:**
+
 - [ ] Go to Stripe → Invoices
 - [ ] Create invoice template:
   - From: [Your Company]
@@ -715,6 +769,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 ### Morning (9:00 AM - 12:00 PM): Quality Assurance
 
 **Website Review:**
+
 - [ ] Go through every page (Home, About, How It Works, Contact, 4 lead magnets)
 - [ ] Check for:
   - [ ] Typos and grammar errors
@@ -725,6 +780,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
   - [ ] Mobile responsiveness (test on phone)
 
 **Email Sequences Review:**
+
 - [ ] Read through all 28 emails (4 sequences × 7 emails)
 - [ ] Check for:
   - [ ] Personalization variables populate correctly ({first_name}, {company})
@@ -733,6 +789,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
   - [ ] Grammar and tone consistency
 
 **Systems Checklist:**
+
 - [ ] Email: you@yourcompany.com works (send/receive)
 - [ ] Calendar: Calendly bookings create Google Calendar events
 - [ ] CRM: HubSpot capturing contacts correctly
@@ -747,6 +804,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 **Task 1: Create Internal Documentation**
 
 **Action:**
+
 - [ ] Create Google Doc: "Operations Manual"
 - [ ] Document:
   - **Login credentials:**
@@ -779,6 +837,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 **Task 2: Prepare Launch Assets (for next week)**
 
 **Action:**
+
 - [ ] Write launch post (LinkedIn + Twitter)
   - Use template from LAUNCH_PLAN.md → Phase 3 → Launch Day
   - Draft in Google Doc
@@ -798,12 +857,14 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 ### Evening (6:00 PM): Week 1 Wrap-Up
 
 **Reflection:**
+
 - [ ] What's complete? (Celebrate wins!)
 - [ ] What's incomplete? (Add to Week 2 todo list)
 - [ ] What surprised you? (Lessons learned)
 - [ ] Are you on budget? (Track spend vs. $2,500-$6,500 target)
 
 **Prepare for Week 2:**
+
 - [ ] Review Week 2 tasks (Pre-Launch activities)
 - [ ] Block time for LinkedIn content creation
 - [ ] Schedule time for warm outreach emails
@@ -816,6 +877,7 @@ Use the copy from `/docs/WEBSITE_SUPPORTING_PAGES.md` (How It Works section)
 By end of Day 7, you should have:
 
 ### Legal & Business
+
 - [✅] Business entity registered (LLC or Corp)
 - [✅] EIN obtained (9-digit number)
 - [✅] Business bank account open (Mercury/Chase)
@@ -823,6 +885,7 @@ By end of Day 7, you should have:
 - [✅] Contract templates ready (MSA, SOW, NDA)
 
 ### Digital Infrastructure
+
 - [✅] Domain purchased (yourcompany.com)
 - [✅] Business email working (you@yourcompany.com)
 - [✅] Calendar scheduler live (Calendly)
@@ -830,6 +893,7 @@ By end of Day 7, you should have:
 - [✅] Payment processing ready (Stripe)
 
 ### Website
+
 - [✅] Website live at yourcompany.com
 - [✅] 5 pages published:
   - Home (landing page)
@@ -842,6 +906,7 @@ By end of Day 7, you should have:
 - [✅] All forms working
 
 ### Email Marketing
+
 - [✅] Email tool set up (ConvertKit)
 - [✅] 4 lead magnet forms created
 - [✅] 28 emails imported (4 sequences × 7 emails)
@@ -849,12 +914,14 @@ By end of Day 7, you should have:
 - [✅] Email deliverability tested (SPF, DKIM)
 
 ### Analytics & Tracking
+
 - [✅] Google Analytics 4 tracking
 - [✅] Google Search Console verified
 - [✅] Conversion events configured
 - [✅] Sitemap submitted
 
 ### Testing
+
 - [✅] Complete user journey tested (website → form → email → download)
 - [✅] Assessment call booking tested (Calendly → email → calendar)
 - [✅] Mobile experience tested (iOS + Android)
@@ -866,24 +933,24 @@ By end of Day 7, you should have:
 
 **Week 1 Spend:**
 
-| Item | Cost | Status |
-|------|------|--------|
-| Business entity registration | $500-$1,500 | ☐ |
-| Professional liability insurance | $1,500-$3,000 | ☐ |
-| Contract templates | $200-$5,000 | ☐ |
-| Domain name | $15-$30 | ☐ |
-| Google Workspace | $6/month (prorated) | ☐ |
-| Calendly | $10/month (or free) | ☐ |
-| Webflow | $29/month + $49 template | ☐ |
-| ConvertKit | $29/month (or free) | ☐ |
-| HubSpot CRM | Free | ☐ |
-| Stripe | $0 setup | ☐ |
-| Google Analytics | Free | ☐ |
-| **TOTAL** | **$2,500-$6,500** | |
+| Item                             | Cost                     | Status |
+| -------------------------------- | ------------------------ | ------ |
+| Business entity registration     | $500-$1,500              | ☐      |
+| Professional liability insurance | $1,500-$3,000            | ☐      |
+| Contract templates               | $200-$5,000              | ☐      |
+| Domain name                      | $15-$30                  | ☐      |
+| Google Workspace                 | $6/month (prorated)      | ☐      |
+| Calendly                         | $10/month (or free)      | ☐      |
+| Webflow                          | $29/month + $49 template | ☐      |
+| ConvertKit                       | $29/month (or free)      | ☐      |
+| HubSpot CRM                      | Free                     | ☐      |
+| Stripe                           | $0 setup                 | ☐      |
+| Google Analytics                 | Free                     | ☐      |
+| **TOTAL**                        | **$2,500-$6,500**        |        |
 
-**Actual Spend:** $________
+**Actual Spend:** $**\_\_\_\_**
 
-**Under/Over Budget:** $________
+**Under/Over Budget:** $**\_\_\_\_**
 
 ---
 

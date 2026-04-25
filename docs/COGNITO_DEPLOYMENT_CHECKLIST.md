@@ -26,11 +26,13 @@ npm install
 ```
 
 **New dependencies added:**
+
 - `aws-jwt-verify` (JWT token verification)
 - `cookie-parser` (cookie parsing middleware)
 - `@types/cookie-parser` (TypeScript types)
 
 **Already installed:**
+
 - `@aws-sdk/client-cognito-identity-provider` (AWS Cognito SDK)
 
 ### Step 2: Create Cognito User Pool
@@ -42,6 +44,7 @@ npx tsx server/scripts/setupCognito.ts
 ```
 
 **What this does:**
+
 - Creates Cognito User Pool with security policies
 - Configures password requirements (12+ chars, complexity)
 - Sets up email verification
@@ -50,6 +53,7 @@ npx tsx server/scripts/setupCognito.ts
 - Outputs environment variables
 
 **Expected output:**
+
 ```
 COGNITO_REGION=us-east-2
 COGNITO_USER_POOL_ID=us-east-2_XXXXXXXXX
@@ -68,6 +72,7 @@ COGNITO_CLIENT_ID=xxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
 Verify all required AWS variables are set:
+
 ```bash
 # Should already be configured
 AWS_REGION=us-east-2
@@ -86,6 +91,7 @@ npm run dev
 ```
 
 **Verify routes are registered:**
+
 - Visit: `http://localhost:5000/api/auth/session` (should return 401 if not authenticated)
 
 ---
@@ -101,6 +107,7 @@ npx tsx server/scripts/migrateToCognito.ts --dry-run
 ```
 
 **Review output:**
+
 - Total users to migrate
 - Users that will be skipped (deactivated/suspended)
 - Any potential errors
@@ -116,12 +123,14 @@ npx tsx server/scripts/migrateToCognito.ts --batch-size 50
 ```
 
 **What happens:**
+
 - Creates users in Cognito with temporary passwords
 - Marks emails as verified (no verification flow needed)
 - Sets custom attributes (orgProfileId, role)
 - Generates migration report
 
 **Expected output:**
+
 ```
 Total users:       100
 ✅ Migrated:       95
@@ -130,6 +139,7 @@ Total users:       100
 ```
 
 **Troubleshooting:**
+
 - If users fail, check error messages in output
 - Common issues: invalid email format, duplicate users
 - Re-run migration script (skips already migrated users)
@@ -139,12 +149,14 @@ Total users:       100
 Users will need to reset their password on first login since they were migrated with temporary passwords.
 
 **Option A: Send Migration Emails (Recommended)**
+
 ```bash
 # Manually send emails to users with their temporary passwords
 # TODO: Integrate with AWS SES for automated emails
 ```
 
 **Option B: Force Password Reset**
+
 - Users visit login page
 - Enter email + temporary password (provided via email)
 - Forced to set new password immediately
@@ -230,6 +242,7 @@ Authorization: Bearer <token>
    - Clear stored tokens
 
 **Frontend Changes Required:**
+
 - Update login form to call new `/api/auth/login` endpoint
 - Update signup form to call new `/api/auth/signup` endpoint
 - Add email verification flow (`/api/auth/confirm-signup`)
@@ -246,6 +259,7 @@ Authorization: Bearer <token>
 **Goal:** Run both Replit Auth and Cognito simultaneously to ensure no disruption.
 
 **Configuration:**
+
 - Keep both `ISSUER_URL`/`REPL_ID` (Replit Auth) AND Cognito variables
 - Existing users continue using Replit Auth
 - New users use Cognito
@@ -254,6 +268,7 @@ Authorization: Bearer <token>
 **Duration:** 1 week minimum
 
 **Monitoring:**
+
 ```bash
 # Check logs for authentication errors
 grep "CognitoAuth" logs/app.log
@@ -263,6 +278,7 @@ grep "Login failed" logs/app.log
 ```
 
 **Success Criteria:**
+
 - ✅ No increase in failed login attempts
 - ✅ New users can sign up via Cognito
 - ✅ Migrated users can log in with new passwords
@@ -278,12 +294,14 @@ grep "Login failed" logs/app.log
 **After parallel run is successful:**
 
 1. **Update server/routes.ts** - Comment out or remove Replit Auth:
+
    ```typescript
    // registerAuthRoutes(app); // DEPRECATED - Remove after cutover
-   app.use('/api/auth', cognitoRoutes);
+   app.use("/api/auth", cognitoRoutes);
    ```
 
 2. **Update .env** - Remove Replit Auth variables:
+
    ```bash
    # Remove these:
    # ISSUER_URL=https://replit.com/oidc
@@ -352,6 +370,7 @@ If issues occur during cutover:
 ### Immediate Rollback
 
 1. **Re-enable Replit Auth:**
+
    ```typescript
    // server/routes.ts
    registerAuthRoutes(app); // Re-enable
@@ -359,12 +378,14 @@ If issues occur during cutover:
    ```
 
 2. **Restore environment variables:**
+
    ```bash
    ISSUER_URL=https://replit.com/oidc
    REPL_ID=your-repl-id-here
    ```
 
 3. **Redeploy:**
+
    ```bash
    npm run build
    npm start
@@ -422,11 +443,11 @@ If issues occur during cutover:
 
 ### Expected Costs
 
-| Users | Cost/Month | Notes |
-|-------|-----------|-------|
-| 0 - 50,000 | $0 | Free tier |
-| 50,001 - 100,000 | $0 - $275 | Only pay for users above 50K |
-| 100,001+ | Contact AWS | Volume discounts available |
+| Users            | Cost/Month  | Notes                        |
+| ---------------- | ----------- | ---------------------------- |
+| 0 - 50,000       | $0          | Free tier                    |
+| 50,001 - 100,000 | $0 - $275   | Only pay for users above 50K |
+| 100,001+         | Contact AWS | Volume discounts available   |
 
 **Current Halogate Users:** ~1,000 (estimate)
 **Expected Cost:** $0/month (well within free tier)
@@ -464,28 +485,33 @@ If issues occur during cutover:
 ## Success Criteria
 
 ✅ **Phase 1 Complete When:**
+
 - Cognito User Pool created
 - Environment variables configured
 - Dependencies installed
 - Routes registered and accessible
 
 ✅ **Phase 2 Complete When:**
+
 - All users migrated successfully (<5% failures)
 - Migration report generated
 - Users notified of password reset requirement
 
 ✅ **Phase 3 Complete When:**
+
 - Frontend authentication updated
 - Login, signup, logout flows working
 - Password reset flow working
 - Token refresh implemented
 
 ✅ **Phase 4 Complete When:**
+
 - Both auth systems running in parallel for 1 week
 - No increase in error rates
 - All user flows tested and working
 
 ✅ **Phase 5 Complete When:**
+
 - Cutover to Cognito-only successful
 - Replit Auth disabled
 - Monitored for 48 hours with no issues
@@ -500,6 +526,7 @@ If issues occur during cutover:
 **Cause:** Environment variables not set or incorrect
 
 **Solution:**
+
 ```bash
 # Verify environment variables
 node -e "console.log(process.env.COGNITO_USER_POOL_ID)"
@@ -512,6 +539,7 @@ node -e "console.log(process.env.COGNITO_REGION)"
 **Cause:** Token expired or malformed
 
 **Solution:**
+
 - Implement token refresh logic
 - Refresh tokens have 30-day lifetime
 - Access tokens have 1-hour lifetime
@@ -521,6 +549,7 @@ node -e "console.log(process.env.COGNITO_REGION)"
 **Cause:** User was already migrated
 
 **Solution:**
+
 - Migration script skips already-migrated users
 - Safe to re-run migration script
 
@@ -529,6 +558,7 @@ node -e "console.log(process.env.COGNITO_REGION)"
 **Cause:** User hasn't verified email
 
 **Solution:**
+
 - Send verification code via email
 - Call `POST /api/auth/confirm-signup` with code
 
@@ -537,6 +567,7 @@ node -e "console.log(process.env.COGNITO_REGION)"
 **Cause:** Password too weak
 
 **Solution:**
+
 - Minimum 12 characters
 - Must contain: uppercase, lowercase, number, symbol
 - Frontend should validate before submitting
@@ -546,11 +577,13 @@ node -e "console.log(process.env.COGNITO_REGION)"
 ## Resources
 
 ### Documentation
+
 - [COGNITO_IMPLEMENTATION_GUIDE.md](./COGNITO_IMPLEMENTATION_GUIDE.md) - Detailed implementation guide
 - [AUTH_STRATEGY_RECOMMENDATION.md](./AUTH_STRATEGY_RECOMMENDATION.md) - Authentication strategy
 - [ENVIRONMENT_VARIABLES.md](./ENVIRONMENT_VARIABLES.md) - Environment variables reference
 
 ### Code Files
+
 - [server/auth/cognitoAuthService.ts](./server/auth/cognitoAuthService.ts) - Cognito service
 - [server/auth/cognitoMiddleware.ts](./server/auth/cognitoMiddleware.ts) - JWT middleware
 - [server/auth/cognitoRoutes.ts](./server/auth/cognitoRoutes.ts) - API endpoints
@@ -558,6 +591,7 @@ node -e "console.log(process.env.COGNITO_REGION)"
 - [server/scripts/migrateToCognito.ts](./server/scripts/migrateToCognito.ts) - Migration script
 
 ### AWS Resources
+
 - [AWS Cognito Documentation](https://docs.aws.amazon.com/cognito/)
 - [AWS Cognito Pricing](https://aws.amazon.com/cognito/pricing/)
 - [aws-jwt-verify Documentation](https://github.com/awslabs/aws-jwt-verify)
@@ -605,8 +639,8 @@ After Cognito migration is complete, implement enterprise SSO:
 - [ ] No critical security issues
 - [ ] User feedback reviewed
 
-**Deployment Date:** _________________
+**Deployment Date:** ********\_********
 
-**Deployed By:** _________________
+**Deployed By:** ********\_********
 
-**Verified By:** _________________
+**Verified By:** ********\_********

@@ -1,6 +1,6 @@
 /**
  * Industry Policy Hierarchy Documentation Seed
- * 
+ *
  * Implements the 5-tier document hierarchy system for major compliance frameworks:
  * - SOX 404: Internal Control Over Financial Reporting
  * - FedRAMP: Federal Cloud Security Authorization
@@ -8,20 +8,25 @@
  * - TISAX: Automotive Information Security
  * - HITRUST CSF: Healthcare Information Security
  * - NERC CIP: Critical Infrastructure Protection
- * 
+ *
  * Hierarchy Levels:
  * 1. Policy (Level 1) - High-level governance document
  * 2. Standard (Level 2) - Specific requirements
  * 3. Procedure (Level 3) - Step-by-step processes
  * 4. Guideline (Level 4) - Best practice recommendations
  * 5. Work Instruction (Level 5) - Detailed task-specific instructions
- * 
+ *
  * IMPORTANT: Uses "(Sample)" labels for demo content per authenticity policy.
  * Uses "architected to meet" language instead of claiming certification.
  */
 
 import { db } from "../db";
-import { templateDocuments, templateSections, type InsertTemplateDocument, type InsertTemplateSection } from "@shared/schema";
+import {
+  templateDocuments,
+  templateSections,
+  type InsertTemplateDocument,
+  type InsertTemplateSection,
+} from "@shared/schema";
 import { logger } from "../logger";
 
 // ============================================================================
@@ -54,11 +59,20 @@ interface PolicyHierarchyTemplate {
 const sox404PolicyTemplate: PolicyHierarchyTemplate = {
   id: "sox-404-icfr-policy-001",
   name: "Internal Control Over Financial Reporting Policy",
-  description: "High-level governance document establishing the organizational framework for internal controls over financial reporting as required by SOX Section 404. This sample template is architected to meet SEC requirements for public company financial reporting controls.",
+  description:
+    "High-level governance document establishing the organizational framework for internal controls over financial reporting as required by SOX Section 404. This sample template is architected to meet SEC requirements for public company financial reporting controls.",
   category: "SOX 404 Compliance",
   framework: "SOX Section 404",
   templateType: "policy",
-  tags: ["sox", "section 404", "icfr", "internal controls", "financial reporting", "governance", "sec"],
+  tags: [
+    "sox",
+    "section 404",
+    "icfr",
+    "internal controls",
+    "financial reporting",
+    "governance",
+    "sec",
+  ],
   sections: [
     {
       heading: "1. Purpose and Scope",
@@ -92,7 +106,8 @@ This policy is architected to meet:
 - COSO Internal Control Framework (2013)
 - SEC Interpretive Guidance on Management's Assessment`,
       isRequired: true,
-      guidance: "Customize scope to reflect your organization's entity structure and material business processes."
+      guidance:
+        "Customize scope to reflect your organization's entity structure and material business processes.",
     },
     {
       heading: "2. Governance Structure",
@@ -127,7 +142,7 @@ This policy is architected to meet:
 **First Line**: Business process owners execute controls daily
 **Second Line**: Risk management and compliance monitor effectiveness
 **Third Line**: Internal audit provides independent assurance`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Control Framework",
@@ -159,7 +174,7 @@ Controls are scoped based on:
 - Qualitative factors (fraud risk, complexity, judgment)
 - Account significance to financial statements
 - Risk of material misstatement`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Assessment and Certification",
@@ -199,7 +214,7 @@ Per SOX Section 302 and 404, certifications must state:
 - Disclosure of all deficiencies and material weaknesses
 - Any fraud involving management or key employees
 - Whether there are changes affecting ICFR`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "5. Deficiency Management",
@@ -234,7 +249,7 @@ All deficiencies require root cause analysis:
 - Are similar controls at risk?
 - What systemic issues exist?
 - How can recurrence be prevented?`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "6. Policy Governance",
@@ -262,15 +277,16 @@ This policy shall be reviewed annually and updated for:
 - Access Control Review Procedure
 
 **Distribution**: Board of Directors, Audit Committee, Executive Leadership, Control Owners`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const sox404ITGCStandardTemplate: PolicyHierarchyTemplate = {
   id: "sox-404-itgc-standard-001",
   name: "IT General Controls Standards",
-  description: "Mandatory standards for IT general controls supporting SOX 404 compliance, including access management, change management, computer operations, and program development controls.",
+  description:
+    "Mandatory standards for IT general controls supporting SOX 404 compliance, including access management, change management, computer operations, and program development controls.",
   category: "SOX 404 Compliance",
   framework: "SOX Section 404",
   templateType: "standard",
@@ -296,7 +312,7 @@ This standard defines mandatory IT General Control (ITGC) requirements architect
 ### 1.3 Parent Document
 
 This standard operates under the authority of the ICFR Policy.`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Access Management Controls",
@@ -334,7 +350,7 @@ This standard operates under the authority of the ICFR Policy.`,
 - Session recording for critical systems
 - Time-limited elevated access where possible
 - Quarterly privileged access certification`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Change Management Controls",
@@ -366,7 +382,7 @@ This standard operates under the authority of the ICFR Policy.`,
 - Requestor cannot be sole approver
 - Tester independent from developer
 - Production access limited to operations`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Computer Operations Controls",
@@ -393,7 +409,7 @@ This standard operates under the authority of the ICFR Policy.`,
 - Severity classification applied
 - Root cause analysis for significant incidents
 - Post-incident review documented`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "5. Evidence and Documentation",
@@ -413,15 +429,16 @@ For each ITGC control, maintain:
 - Stored in secure, auditable repository
 - Accessible for external audit review
 - Version control maintained`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const sox404EntityLevelStandardTemplate: PolicyHierarchyTemplate = {
   id: "sox-404-elc-standard-001",
   name: "Entity-Level Controls Standards",
-  description: "Mandatory standards for entity-level controls under SOX 404, covering control environment, risk assessment, information and communication, and monitoring activities aligned with the COSO framework.",
+  description:
+    "Mandatory standards for entity-level controls under SOX 404, covering control environment, risk assessment, information and communication, and monitoring activities aligned with the COSO framework.",
   category: "SOX 404 Compliance",
   framework: "SOX Section 404",
   templateType: "standard",
@@ -452,7 +469,7 @@ const sox404EntityLevelStandardTemplate: PolicyHierarchyTemplate = {
 - Authority and responsibility defined
 - Appropriate span of control
 - Competencies defined for key roles`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Risk Assessment Standards",
@@ -480,7 +497,7 @@ When significant changes occur, assess impact on:
 - Financial reporting risks
 - Control design adequacy
 - Testing scope and approach`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Information and Communication Standards",
@@ -498,7 +515,7 @@ When significant changes occur, assess impact on:
 - External auditor access provided
 - Regulatory filings reviewed by qualified personnel
 - Investor communications accurate and timely`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Monitoring Standards",
@@ -522,15 +539,16 @@ When significant changes occur, assess impact on:
 - Deficiencies reported to appropriate level
 - Material weaknesses communicated to Board
 - Remediation tracked to completion`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const sox404SoDProcedureTemplate: PolicyHierarchyTemplate = {
   id: "sox-404-sod-procedure-001",
   name: "Segregation of Duties Procedure",
-  description: "Step-by-step procedure for identifying, documenting, and monitoring segregation of duties conflicts in financial processes and IT systems under SOX 404 requirements.",
+  description:
+    "Step-by-step procedure for identifying, documenting, and monitoring segregation of duties conflicts in financial processes and IT systems under SOX 404 requirements.",
   category: "SOX 404 Compliance",
   framework: "SOX Section 404",
   templateType: "procedure",
@@ -550,7 +568,7 @@ This procedure provides step-by-step instructions for managing segregation of du
 - When provisioning new user access
 - When roles or job functions change
 - When new systems are implemented`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. SoD Conflict Identification",
@@ -578,7 +596,7 @@ For each system role, identify:
 2. Compare against SoD matrix
 3. Generate conflict report
 4. Prioritize by risk severity`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Conflict Resolution",
@@ -604,7 +622,7 @@ Record in SoD tracking system:
 - Resolution chosen
 - Compensating controls if applicable
 - Approving authority`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Ongoing Monitoring",
@@ -624,15 +642,16 @@ Prepare quarterly SoD report including:
 - New conflicts identified
 - Conflicts remediated
 - Outstanding exceptions`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const sox404AccessReviewProcedureTemplate: PolicyHierarchyTemplate = {
   id: "sox-404-access-review-procedure-001",
   name: "Access Control Review Procedure",
-  description: "Step-by-step procedure for conducting periodic access reviews of financially significant systems under SOX 404 requirements.",
+  description:
+    "Step-by-step procedure for conducting periodic access reviews of financially significant systems under SOX 404 requirements.",
   category: "SOX 404 Compliance",
   framework: "SOX Section 404",
   templateType: "procedure",
@@ -653,7 +672,7 @@ This procedure provides instructions for conducting access reviews to ensure app
 | Comprehensive | Annual | All in-scope systems |
 | Privileged | Quarterly | Admin and elevated access |
 | Terminated users | Daily | All systems |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Pre-Review Preparation",
@@ -674,7 +693,7 @@ Collect supporting data:
 - Organization chart
 - Role descriptions
 - Previous review results`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Review Execution",
@@ -700,7 +719,7 @@ For each user, reviewers must:
 - Track completion rates
 - Send reminders for overdue reviews
 - Escalate non-responsive reviewers`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Post-Review Actions",
@@ -728,9 +747,9 @@ Prepare summary report:
 - Access changes made
 - Exceptions identified
 - Recommendations for improvement`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 // ============================================================================
@@ -740,7 +759,8 @@ Prepare summary report:
 const fedRAMPPolicyTemplate: PolicyHierarchyTemplate = {
   id: "fedramp-cloud-security-policy-001",
   name: "Cloud Security and Authorization Policy",
-  description: "High-level governance document establishing the organizational framework for achieving and maintaining FedRAMP authorization for cloud service offerings provided to federal agencies. This sample template is architected to meet FedRAMP requirements.",
+  description:
+    "High-level governance document establishing the organizational framework for achieving and maintaining FedRAMP authorization for cloud service offerings provided to federal agencies. This sample template is architected to meet FedRAMP requirements.",
   category: "FedRAMP Compliance",
   framework: "FedRAMP",
   templateType: "policy",
@@ -775,7 +795,7 @@ This policy is architected to meet:
 - FISMA (Federal Information Security Modernization Act)
 - NIST SP 800-53 Security Controls
 - OMB Circular A-130`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Authorization Governance",
@@ -811,7 +831,7 @@ This organization commits to maintaining authorization at:
 - [ ] FedRAMP High
 
 Based on the sensitivity of federal data processed.`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Security Control Framework",
@@ -839,7 +859,7 @@ Controls may be:
 - **Fully Inherited**: From underlying service (IaaS/PaaS)
 - **Shared**: Responsibility split with customer
 - **CSP Responsible**: Fully implemented by this organization`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Authorization Maintenance",
@@ -871,7 +891,7 @@ Federal incident notification requirements:
 - US-CERT notification within 1 hour for critical
 - Agency notification per ATO terms
 - FedRAMP PMO notification for security events`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "5. Policy Governance",
@@ -892,15 +912,16 @@ This policy reviewed annually or upon:
 - Evidence Collection Procedure
 
 **Classification**: CUI - FedRAMP Sensitive`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const fedRAMPSSPStandardTemplate: PolicyHierarchyTemplate = {
   id: "fedramp-ssp-standard-001",
   name: "System Security Plan Development Standards",
-  description: "Mandatory standards for developing and maintaining the System Security Plan (SSP) required for FedRAMP authorization, including control documentation, architecture descriptions, and boundary definitions.",
+  description:
+    "Mandatory standards for developing and maintaining the System Security Plan (SSP) required for FedRAMP authorization, including control documentation, architecture descriptions, and boundary definitions.",
   category: "FedRAMP Compliance",
   framework: "FedRAMP",
   templateType: "standard",
@@ -925,7 +946,7 @@ The SSP MUST include:
 - Use FedRAMP SSP template (current version)
 - All required fields populated
 - No placeholder text in final submission`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Control Documentation Standards",
@@ -946,7 +967,7 @@ Each control implementation must reference:
 - Technical configuration evidence
 - Audit log samples
 - Screenshot or configuration output`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Architecture Documentation",
@@ -967,7 +988,7 @@ All diagrams must:
 - Label data flows
 - Include legend
 - Be version controlled`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Version Control",
@@ -987,15 +1008,16 @@ All diagrams must:
 | ISSO | Monthly | Control accuracy |
 | ISSM | Quarterly | Overall completeness |
 | 3PAO | Annual | Assessment readiness |`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const fedRAMPConMonStandardTemplate: PolicyHierarchyTemplate = {
   id: "fedramp-conmon-standard-001",
   name: "Continuous Monitoring Standards",
-  description: "Mandatory standards for FedRAMP continuous monitoring activities including vulnerability management, POA&M tracking, and security metric reporting to maintain authorization.",
+  description:
+    "Mandatory standards for FedRAMP continuous monitoring activities including vulnerability management, POA&M tracking, and security metric reporting to maintain authorization.",
   category: "FedRAMP Compliance",
   framework: "FedRAMP",
   templateType: "standard",
@@ -1019,7 +1041,7 @@ const fedRAMPConMonStandardTemplate: PolicyHierarchyTemplate = {
 - Database scans: Monthly
 - Web application scans: Monthly
 - Container scans: Per deployment`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Vulnerability Management",
@@ -1041,7 +1063,7 @@ When SLA cannot be met:
 2. Identify compensating controls
 3. Submit deviation request to AO
 4. Track approved deviations`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Reporting Standards",
@@ -1062,15 +1084,16 @@ Include:
 - Penetration testing
 - Control effectiveness evaluation
 - Authorization renewal package`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const fedRAMPPOAMProcedureTemplate: PolicyHierarchyTemplate = {
   id: "fedramp-poam-procedure-001",
   name: "POA&M Management Procedure",
-  description: "Step-by-step procedure for creating, tracking, and closing Plan of Action and Milestones (POA&M) items required for FedRAMP continuous monitoring.",
+  description:
+    "Step-by-step procedure for creating, tracking, and closing Plan of Action and Milestones (POA&M) items required for FedRAMP continuous monitoring.",
   category: "FedRAMP Compliance",
   framework: "FedRAMP",
   templateType: "procedure",
@@ -1097,7 +1120,7 @@ Complete POA&M entry:
 - Affected controls
 - Risk level (High/Moderate/Low)
 - Point of contact`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Remediation Planning",
@@ -1116,7 +1139,7 @@ Document:
 - Technical lead review
 - ISSO approval
 - ISSM authorization for timeline extensions`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Tracking and Closure",
@@ -1138,15 +1161,16 @@ Upon completion:
 3. Obtain ISSO sign-off
 4. Update status to closed
 5. Include in monthly report`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const fedRAMPEvidenceProcedureTemplate: PolicyHierarchyTemplate = {
   id: "fedramp-evidence-procedure-001",
   name: "Evidence Collection Procedure",
-  description: "Step-by-step procedure for collecting, organizing, and presenting security control evidence for FedRAMP assessment and continuous monitoring.",
+  description:
+    "Step-by-step procedure for collecting, organizing, and presenting security control evidence for FedRAMP assessment and continuous monitoring.",
   category: "FedRAMP Compliance",
   framework: "FedRAMP",
   templateType: "procedure",
@@ -1171,7 +1195,7 @@ For each control, determine:
 | Configuration screenshots | Per assessment |
 | Audit logs | Monthly/per assessment |
 | Policy documents | Annually or upon change |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Collection Process",
@@ -1192,7 +1216,7 @@ Ensure evidence:
 - Is within assessment period
 - Contains required data elements
 - Is legible and complete`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Organization and Storage",
@@ -1211,9 +1235,9 @@ Structure evidence repository:
 - Version control applied
 - Access restricted to authorized personnel
 - Backup regularly`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 // ============================================================================
@@ -1223,7 +1247,8 @@ Structure evidence repository:
 const cmmcPolicyTemplate: PolicyHierarchyTemplate = {
   id: "cmmc-cui-protection-policy-001",
   name: "Controlled Unclassified Information Protection Policy",
-  description: "High-level governance document establishing the organizational framework for protecting Controlled Unclassified Information (CUI) in accordance with CMMC 2.0 requirements for defense contractors. This sample template is architected to meet DoD cybersecurity requirements.",
+  description:
+    "High-level governance document establishing the organizational framework for protecting Controlled Unclassified Information (CUI) in accordance with CMMC 2.0 requirements for defense contractors. This sample template is architected to meet DoD cybersecurity requirements.",
   category: "CMMC 2.0 Compliance",
   framework: "CMMC 2.0",
   templateType: "policy",
@@ -1258,7 +1283,7 @@ This policy is architected to meet:
 - NIST SP 800-171 Rev 2
 - DFARS 252.204-7012
 - 32 CFR Part 2002 (CUI Program)`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. CMMC Level Commitment",
@@ -1288,7 +1313,7 @@ This organization commits to achieving:
 | CUI Program Manager | Day-to-day CUI protection |
 | IT Security | Technical control implementation |
 | Contracts | DFARS clause compliance |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. CUI Protection Requirements",
@@ -1316,7 +1341,7 @@ The CUI enclave includes:
 - Network segments with CUI access
 - Personnel with CUI clearance
 - Physical locations storing CUI`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Compliance Monitoring",
@@ -1343,7 +1368,7 @@ DoD incident reporting requirements:
 - Cyber incidents reported within 72 hours
 - DIBNet reporting for covered incidents
 - Evidence preservation for 90 days`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "5. Policy Governance",
@@ -1362,15 +1387,16 @@ Reviewed annually or upon:
 - Incident Response Standards
 - CUI Handling Procedure
 - Security Assessment Procedure`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const cmmcAccessControlStandardTemplate: PolicyHierarchyTemplate = {
   id: "cmmc-access-control-standard-001",
   name: "Access Control Standards",
-  description: "Mandatory standards for access control practices required for CMMC 2.0 certification, aligned with NIST SP 800-171 Access Control family requirements.",
+  description:
+    "Mandatory standards for access control practices required for CMMC 2.0 certification, aligned with NIST SP 800-171 Access Control family requirements.",
   category: "CMMC 2.0 Compliance",
   framework: "CMMC 2.0",
   templateType: "standard",
@@ -1402,7 +1428,7 @@ const cmmcAccessControlStandardTemplate: PolicyHierarchyTemplate = {
 - Required for all CUI system access
 - Required for remote access
 - Required for privileged accounts`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Account Management",
@@ -1431,7 +1457,7 @@ Upon separation:
 - Remove from all CUI systems
 - Retrieve authentication credentials
 - Document termination`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Remote Access",
@@ -1449,15 +1475,16 @@ Upon separation:
 - All remote sessions logged
 - Failed attempts trigger alerts
 - Geographic anomalies investigated`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const cmmcIncidentResponseStandardTemplate: PolicyHierarchyTemplate = {
   id: "cmmc-incident-response-standard-001",
   name: "Incident Response Standards",
-  description: "Mandatory standards for incident response capabilities required for CMMC 2.0 certification, including detection, reporting, and recovery requirements for CUI-related incidents.",
+  description:
+    "Mandatory standards for incident response capabilities required for CMMC 2.0 certification, including detection, reporting, and recovery requirements for CUI-related incidents.",
   category: "CMMC 2.0 Compliance",
   framework: "CMMC 2.0",
   templateType: "standard",
@@ -1482,7 +1509,7 @@ const cmmcIncidentResponseStandardTemplate: PolicyHierarchyTemplate = {
 - Legal/compliance advisor
 - Communications lead
 - External forensics (on retainer)`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. DoD Reporting Requirements",
@@ -1503,7 +1530,7 @@ Report if CUI was:
 - Potentially modified
 - Subject to unauthorized access
 - Affected by malicious software`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Incident Response Testing",
@@ -1522,15 +1549,16 @@ Include scenarios for:
 - Insider threat
 - Supply chain compromise
 - Data exfiltration detection`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const cmmcCUIHandlingProcedureTemplate: PolicyHierarchyTemplate = {
   id: "cmmc-cui-handling-procedure-001",
   name: "CUI Handling Procedure",
-  description: "Step-by-step procedure for the proper handling, marking, storage, transmission, and destruction of Controlled Unclassified Information under CMMC requirements.",
+  description:
+    "Step-by-step procedure for the proper handling, marking, storage, transmission, and destruction of Controlled Unclassified Information under CMMC requirements.",
   category: "CMMC 2.0 Compliance",
   framework: "CMMC 2.0",
   templateType: "procedure",
@@ -1553,7 +1581,7 @@ Document:
 - CUI category (e.g., CTI, ITAR)
 - Handling requirements
 - Dissemination controls`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. CUI Marking",
@@ -1571,7 +1599,7 @@ When creating new documents from CUI:
 1. Apply appropriate CUI markings
 2. Reference source documents
 3. Apply any additional controls from source`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. CUI Storage and Transmission",
@@ -1588,7 +1616,7 @@ When creating new documents from CUI:
 - Email: Encrypted (S/MIME or TLS with FIPS)
 - File transfer: SFTP or approved secure method
 - Physical: Approved courier or registered mail`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. CUI Destruction",
@@ -1613,15 +1641,16 @@ Record:
 - Method used
 - Personnel performing destruction
 - Verification signature`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const cmmcSecurityAssessmentProcedureTemplate: PolicyHierarchyTemplate = {
   id: "cmmc-security-assessment-procedure-001",
   name: "Security Assessment Procedure",
-  description: "Step-by-step procedure for conducting security assessments and preparing for CMMC certification assessment by a C3PAO.",
+  description:
+    "Step-by-step procedure for conducting security assessments and preparing for CMMC certification assessment by a C3PAO.",
   category: "CMMC 2.0 Compliance",
   framework: "CMMC 2.0",
   templateType: "procedure",
@@ -1644,7 +1673,7 @@ For each practice:
 2. Identify gaps
 3. Develop remediation plan
 4. Track in POA&M`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Evidence Collection",
@@ -1664,7 +1693,7 @@ Structure by:
 - CMMC domain (AC, AT, AU, etc.)
 - Practice number
 - Evidence type`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. C3PAO Assessment Preparation",
@@ -1683,7 +1712,7 @@ Structure by:
 - Schedule interviews
 - Prepare demonstration environments
 - Brief assessment points of contact`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Post-Assessment Activities",
@@ -1701,9 +1730,9 @@ Structure by:
 - Annual self-assessment
 - Continuous POA&M management
 - Prepare for triennial assessment`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 // ============================================================================
@@ -1713,7 +1742,8 @@ Structure by:
 const hitrustPolicyTemplate: PolicyHierarchyTemplate = {
   id: "hitrust-healthcare-security-policy-001",
   name: "Healthcare Information Security Policy",
-  description: "High-level governance document establishing the organizational framework for protecting healthcare information in accordance with HITRUST CSF requirements. This sample template is architected to meet healthcare industry security and compliance standards.",
+  description:
+    "High-level governance document establishing the organizational framework for protecting healthcare information in accordance with HITRUST CSF requirements. This sample template is architected to meet healthcare industry security and compliance standards.",
   category: "HITRUST CSF Compliance",
   framework: "HITRUST CSF",
   templateType: "policy",
@@ -1748,7 +1778,7 @@ This policy is architected to meet:
 - HIPAA Security Rule (45 CFR Part 164)
 - HIPAA Privacy Rule requirements
 - State healthcare privacy laws`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Governance Structure",
@@ -1777,7 +1807,7 @@ Target assurance level based on:
 - Risk factors and organizational complexity
 - Regulatory requirements
 - Business partner expectations`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Control Framework",
@@ -1816,7 +1846,7 @@ Controls are assessed at maturity levels:
 - Implemented: Controls are deployed
 - Measured: Effectiveness is monitored
 - Managed: Continuous improvement`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. PHI Protection Requirements",
@@ -1848,7 +1878,7 @@ Controls are assessed at maturity levels:
 | At rest | AES-256 |
 | In transit | TLS 1.2+ |
 | Backup media | AES-256 |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "5. Policy Governance",
@@ -1867,15 +1897,16 @@ Reviewed annually or upon:
 - Third-Party Risk Standards
 - Risk Assessment Procedure
 - Security Awareness Procedure`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const hitrustPHIProtectionStandardTemplate: PolicyHierarchyTemplate = {
   id: "hitrust-phi-protection-standard-001",
   name: "PHI Protection Standards",
-  description: "Mandatory standards for protecting Protected Health Information (PHI) in accordance with HITRUST CSF requirements and HIPAA Security Rule safeguards.",
+  description:
+    "Mandatory standards for protecting Protected Health Information (PHI) in accordance with HITRUST CSF requirements and HIPAA Security Rule safeguards.",
   category: "HITRUST CSF Compliance",
   framework: "HITRUST CSF",
   templateType: "standard",
@@ -1899,7 +1930,7 @@ Protected Health Information includes:
 | Highly Sensitive | Psychotherapy, HIV, substance abuse | Mental health records |
 | Sensitive | Standard medical records | Lab results, diagnoses |
 | General | Appointment, billing information | Scheduling data |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Access Control Standards",
@@ -1919,7 +1950,7 @@ Protected Health Information includes:
 | Standard PHI access | MFA required |
 | Administrative access | MFA + privileged access management |
 | Emergency access | Break-glass with audit |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Encryption and Transmission",
@@ -1939,7 +1970,7 @@ Protected Health Information includes:
 | File transfer | SFTP or HTTPS |
 | Messaging | Approved secure platforms |
 | Fax | Secure fax or e-fax |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. PHI Retention and Disposal",
@@ -1956,15 +1987,16 @@ Protected Health Information includes:
 - Electronic: NIST SP 800-88 compliant
 - Paper: Cross-cut shredding
 - Certificate of destruction required`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const hitrustThirdPartyStandardTemplate: PolicyHierarchyTemplate = {
   id: "hitrust-third-party-standard-001",
   name: "Third-Party Risk Management Standards",
-  description: "Mandatory standards for managing third-party/business associate risks in accordance with HITRUST CSF third-party assurance requirements and HIPAA business associate obligations.",
+  description:
+    "Mandatory standards for managing third-party/business associate risks in accordance with HITRUST CSF third-party assurance requirements and HIPAA business associate obligations.",
   category: "HITRUST CSF Compliance",
   framework: "HITRUST CSF",
   templateType: "standard",
@@ -1989,7 +2021,7 @@ A Business Associate is any entity that:
 - Creates, receives, maintains, or transmits PHI
 - Performs functions involving PHI on our behalf
 - Provides services involving PHI disclosure`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Assessment Requirements",
@@ -2010,7 +2042,7 @@ Before engaging vendor:
 | HITRUST r2 Certified | Critical, High tiers |
 | SOC 2 Type II | High, Medium tiers |
 | Security questionnaire | Medium, Low tiers |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Business Associate Agreements",
@@ -2032,7 +2064,7 @@ Maintain inventory of:
 - Renewal dates
 - Amendment history
 - Responsible contact`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Ongoing Monitoring",
@@ -2054,15 +2086,16 @@ BAA must require vendor to:
 - Report breaches within 48 hours
 - Cooperate with investigation
 - Provide breach notification support`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const hitrustRiskAssessmentProcedureTemplate: PolicyHierarchyTemplate = {
   id: "hitrust-risk-assessment-procedure-001",
   name: "Risk Assessment Procedure",
-  description: "Step-by-step procedure for conducting information security and privacy risk assessments in accordance with HITRUST CSF and HIPAA requirements.",
+  description:
+    "Step-by-step procedure for conducting information security and privacy risk assessments in accordance with HITRUST CSF and HIPAA requirements.",
   category: "HITRUST CSF Compliance",
   framework: "HITRUST CSF",
   templateType: "procedure",
@@ -2087,7 +2120,7 @@ Assemble team including:
 - Privacy/Compliance
 - IT Operations
 - Business process owners`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Risk Identification",
@@ -2109,7 +2142,7 @@ Assess:
 - Administrative weaknesses (policy gaps)
 - Physical security gaps
 - Training deficiencies`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Risk Analysis and Evaluation",
@@ -2135,7 +2168,7 @@ Assess:
 
 Risk = Likelihood × Impact
 Document risk rating (High/Medium/Low)`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Risk Treatment",
@@ -2164,15 +2197,16 @@ Present to:
 - Privacy Officer
 - Executive leadership
 - HIPAA Security Official`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const hitrustSecurityAwarenessProcedureTemplate: PolicyHierarchyTemplate = {
   id: "hitrust-security-awareness-procedure-001",
   name: "Security Awareness Training Procedure",
-  description: "Step-by-step procedure for implementing security awareness and training programs in accordance with HITRUST CSF and HIPAA training requirements.",
+  description:
+    "Step-by-step procedure for implementing security awareness and training programs in accordance with HITRUST CSF and HIPAA training requirements.",
   category: "HITRUST CSF Compliance",
   framework: "HITRUST CSF",
   templateType: "procedure",
@@ -2200,7 +2234,7 @@ HIPAA/HITRUST required topics:
 | PHI handlers | Role-based PHI training |
 | IT staff | Technical security training |
 | Managers | Oversight responsibilities |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Training Delivery",
@@ -2219,7 +2253,7 @@ HIPAA/HITRUST required topics:
 - Updated content for new threats
 - Role-specific modules
 - Completion tracked`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Ongoing Awareness Activities",
@@ -2239,7 +2273,7 @@ Regular communications:
 - Alert notifications for threats
 - Policy reminder communications
 - Security tips and best practices`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Documentation and Tracking",
@@ -2260,9 +2294,9 @@ Produce reports showing:
 - Outstanding training
 - Phishing test results
 - Training effectiveness metrics`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 // ============================================================================
@@ -2272,7 +2306,8 @@ Produce reports showing:
 const nercCIPPolicyTemplate: PolicyHierarchyTemplate = {
   id: "nerc-cip-critical-infrastructure-policy-001",
   name: "Critical Infrastructure Protection Policy",
-  description: "High-level governance document establishing the organizational framework for protecting Bulk Electric System (BES) Cyber Systems in accordance with NERC CIP requirements. This sample template is architected to meet mandatory reliability standards for the energy sector.",
+  description:
+    "High-level governance document establishing the organizational framework for protecting Bulk Electric System (BES) Cyber Systems in accordance with NERC CIP requirements. This sample template is architected to meet mandatory reliability standards for the energy sector.",
   category: "NERC CIP Compliance",
   framework: "NERC CIP",
   templateType: "policy",
@@ -2308,7 +2343,7 @@ This policy is architected to meet:
 - Regional Entity requirements
 - FERC Order 706 and subsequent orders
 - Applicable state regulatory requirements`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Governance Structure",
@@ -2339,7 +2374,7 @@ The CIP Senior Manager may delegate specific duties to:
 - Identify delegate by name or title
 - Specify scope of delegation
 - Maintain delegation records`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. BES Cyber System Identification",
@@ -2367,7 +2402,7 @@ BES Cyber Asset inventory reviewed:
 - At least annually (within 15 months)
 - Upon significant system changes
 - After commissioning new assets`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Security Program Requirements",
@@ -2391,7 +2426,7 @@ The CIP program includes:
 - Evidence retention (3 years minimum)
 - Audit preparation and response
 - Self-reporting of violations`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "5. Policy Governance",
@@ -2411,15 +2446,16 @@ This policy reviewed:
 - Physical Security Standards
 - Configuration Management Procedure
 - Personnel Risk Assessment Procedure`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const nercCIPBCSStandardTemplate: PolicyHierarchyTemplate = {
   id: "nerc-cip-bcs-standard-001",
   name: "BES Cyber System Security Standards",
-  description: "Mandatory standards for securing BES Cyber Systems including access management, security patch management, and malicious code prevention in accordance with NERC CIP requirements.",
+  description:
+    "Mandatory standards for securing BES Cyber Systems including access management, security patch management, and malicious code prevention in accordance with NERC CIP requirements.",
   category: "NERC CIP Compliance",
   framework: "NERC CIP",
   templateType: "standard",
@@ -2449,7 +2485,7 @@ const nercCIPBCSStandardTemplate: PolicyHierarchyTemplate = {
 | Interactive access | Individual accounts, complex passwords |
 | Shared accounts | Documented, access log review |
 | Remote access | Multi-factor required |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Security Patch Management (CIP-007)",
@@ -2469,7 +2505,7 @@ const nercCIPBCSStandardTemplate: PolicyHierarchyTemplate = {
 | Vendor security patch | Within 35 days |
 | Other sources | Within 35 days |
 | Mitigation if not applied | Documented plan |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Malicious Code Prevention (CIP-007)",
@@ -2487,7 +2523,7 @@ For systems where traditional AV not suitable:
 - Implement application whitelisting
 - Review allowed applications
 - Document exceptions`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Security Event Monitoring (CIP-007)",
@@ -2508,15 +2544,16 @@ Log the following:
 | Review frequency | At least every 15 days |
 | Retention period | 90 days online |
 | Long-term retention | Per evidence requirements |`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const nercCIPPhysicalSecurityStandardTemplate: PolicyHierarchyTemplate = {
   id: "nerc-cip-physical-security-standard-001",
   name: "Physical Security Standards",
-  description: "Mandatory standards for physical security of BES Cyber Systems including Physical Security Perimeter requirements, access control, and monitoring in accordance with NERC CIP-006 and CIP-014.",
+  description:
+    "Mandatory standards for physical security of BES Cyber Systems including Physical Security Perimeter requirements, access control, and monitoring in accordance with NERC CIP-006 and CIP-014.",
   category: "NERC CIP Compliance",
   framework: "NERC CIP",
   templateType: "standard",
@@ -2541,7 +2578,7 @@ Each Physical Security Perimeter shall:
 | Personnel entry | Card access + PIN or biometric |
 | Vehicle access | Controlled gate with authorization |
 | Emergency access | Documented procedure |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Physical Access Control (CIP-006)",
@@ -2561,7 +2598,7 @@ Physical access granted when:
 - Failed attempts investigated
 - Access logs reviewed at least monthly
 - Logs retained per CIP requirements`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Visitor Management (CIP-006)",
@@ -2582,7 +2619,7 @@ Record:
 - Date and time of entry/exit
 - Escort name
 - Reason for visit`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Physical Security Monitoring (CIP-014)",
@@ -2602,15 +2639,16 @@ For transmission stations meeting CIP-014 criteria:
 - Alarm response procedures
 - Coordination with law enforcement
 - Annual evaluation of effectiveness`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const nercCIPConfigMgmtProcedureTemplate: PolicyHierarchyTemplate = {
   id: "nerc-cip-config-mgmt-procedure-001",
   name: "Configuration Management Procedure",
-  description: "Step-by-step procedure for managing baseline configurations and changes to BES Cyber Systems in accordance with NERC CIP-010 requirements.",
+  description:
+    "Step-by-step procedure for managing baseline configurations and changes to BES Cyber Systems in accordance with NERC CIP-010 requirements.",
   category: "NERC CIP Compliance",
   framework: "NERC CIP",
   templateType: "procedure",
@@ -2634,7 +2672,7 @@ For each BES Cyber System, document:
 - Update within 30 days of changes
 - Review at least every 15 months
 - Store in secure repository`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Change Management",
@@ -2661,7 +2699,7 @@ Before making changes:
 - Document actual changes made
 - Update baseline configuration
 - Verify successful implementation`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Vulnerability Assessment",
@@ -2681,7 +2719,7 @@ At least every 15 months:
 - Implement mitigations
 - Document exceptions
 - Verify remediation effectiveness`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Documentation",
@@ -2702,15 +2740,16 @@ Ensure ready access to:
 - 3 years of change records
 - Assessment reports
 - Action plan status`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const nercCIPPRAProcedureTemplate: PolicyHierarchyTemplate = {
   id: "nerc-cip-pra-procedure-001",
   name: "Personnel Risk Assessment Procedure",
-  description: "Step-by-step procedure for conducting personnel risk assessments for individuals with access to BES Cyber Systems in accordance with NERC CIP-004 requirements.",
+  description:
+    "Step-by-step procedure for conducting personnel risk assessments for individuals with access to BES Cyber Systems in accordance with NERC CIP-004 requirements.",
   category: "NERC CIP Compliance",
   framework: "NERC CIP",
   templateType: "procedure",
@@ -2733,7 +2772,7 @@ Elements required:
 - Identity verification
 - 7-year criminal history
 - Current residence and prior addresses`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Evaluation Process",
@@ -2753,7 +2792,7 @@ Evaluate findings for:
 - Apply consistently
 - Obtain management approval
 - Communicate decision`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Ongoing Verification",
@@ -2773,7 +2812,7 @@ If adverse information received:
 - Consider access revocation
 - Document decision
 - Implement action within 24 hours if needed`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Documentation",
@@ -2792,9 +2831,9 @@ Retain documentation of:
 - Retain for duration of access + 3 years
 - Secure storage
 - Access limited to need-to-know`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 // ============================================================================
@@ -2804,7 +2843,8 @@ Retain documentation of:
 const tisaxPolicyTemplate: PolicyHierarchyTemplate = {
   id: "tisax-automotive-security-policy-001",
   name: "Automotive Information Security Policy",
-  description: "High-level governance document establishing the organizational framework for protecting automotive industry information in accordance with TISAX (Trusted Information Security Assessment Exchange) requirements. This sample template is architected to meet VDA ISA and ENX Association standards.",
+  description:
+    "High-level governance document establishing the organizational framework for protecting automotive industry information in accordance with TISAX (Trusted Information Security Assessment Exchange) requirements. This sample template is architected to meet VDA ISA and ENX Association standards.",
   category: "TISAX Compliance",
   framework: "TISAX",
   templateType: "policy",
@@ -2840,7 +2880,7 @@ This policy is architected to meet:
 - VDA ISA (Information Security Assessment)
 - ISO/IEC 27001 alignment
 - OEM-specific requirements`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. TISAX Assessment Scope",
@@ -2870,7 +2910,7 @@ This organization pursues labels for:
 | Prototype Security Manager | Prototype protection |
 | DPO | Data protection compliance |
 | Quality Manager | Assessment coordination |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Information Classification",
@@ -2897,7 +2937,7 @@ This organization pursues labels for:
 - Pricing and cost data
 - Contract terms
 - Business strategies`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Prototype Protection",
@@ -2923,7 +2963,7 @@ This organization pursues labels for:
 - Transport security
 - Testing location controls
 - Incident reporting for exposure`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "5. Policy Governance",
@@ -2942,15 +2982,16 @@ Reviewed annually or upon:
 - Supplier Security Standards
 - Information Classification Procedure
 - Third-Party Audit Procedure`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const tisaxPrototypeStandardTemplate: PolicyHierarchyTemplate = {
   id: "tisax-prototype-standard-001",
   name: "Prototype Protection Standards",
-  description: "Mandatory standards for protecting prototype vehicles, components, and related information in accordance with TISAX prototype protection requirements.",
+  description:
+    "Mandatory standards for protecting prototype vehicles, components, and related information in accordance with TISAX prototype protection requirements.",
   category: "TISAX Compliance",
   framework: "TISAX",
   templateType: "standard",
@@ -2975,7 +3016,7 @@ Prototype areas must have:
 | Indoor | Locked, access controlled, alarmed |
 | Outdoor | Covered, camouflaged, fenced, monitored |
 | Transport | Covered transport, escort if required |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Camouflage Requirements",
@@ -2995,7 +3036,7 @@ When testing prototypes:
 - Escort vehicle when required
 - Incident reporting for any exposure
 - Weather-appropriate precautions`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Digital Prototype Data",
@@ -3015,7 +3056,7 @@ When testing prototypes:
 | Prototype images | Watermarked, access logged |
 | Test videos | Encrypted, restricted distribution |
 | Marketing assets | Pre-cleared only |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Personnel Requirements",
@@ -3035,15 +3076,16 @@ All prototype-access personnel must:
 - Manager authorization
 - Project-specific approval
 - Regular access review`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const tisaxSupplierSecurityStandardTemplate: PolicyHierarchyTemplate = {
   id: "tisax-supplier-security-standard-001",
   name: "Supplier Security Standards",
-  description: "Mandatory standards for managing supplier and supply chain security in accordance with TISAX requirements for the automotive industry.",
+  description:
+    "Mandatory standards for managing supplier and supply chain security in accordance with TISAX requirements for the automotive industry.",
   category: "TISAX Compliance",
   framework: "TISAX",
   templateType: "standard",
@@ -3068,7 +3110,7 @@ Suppliers requiring TISAX labels:
 - Must hold appropriate assessment level
 - Label scope matches data access
 - Valid label maintained throughout engagement`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Supplier Assessment",
@@ -3089,7 +3131,7 @@ Before sharing confidential information:
 | AL 3 | TISAX AL 3 label |
 | AL 2 | TISAX AL 2/3 label |
 | Information security | ISO 27001, SOC 2, or questionnaire |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Contractual Requirements",
@@ -3110,7 +3152,7 @@ NDAs required before sharing:
 - Prototype information
 - Pre-announcement data
 - Strategic business information`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Ongoing Monitoring",
@@ -3130,15 +3172,16 @@ NDAs required before sharing:
 - Monitor label expiration dates
 - Request renewal evidence
 - Address expired labels immediately`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const tisaxClassificationProcedureTemplate: PolicyHierarchyTemplate = {
   id: "tisax-classification-procedure-001",
   name: "Information Classification Procedure",
-  description: "Step-by-step procedure for classifying automotive information according to TISAX requirements and OEM classification schemes.",
+  description:
+    "Step-by-step procedure for classifying automotive information according to TISAX requirements and OEM classification schemes.",
   category: "TISAX Compliance",
   framework: "TISAX",
   templateType: "procedure",
@@ -3163,7 +3206,7 @@ Consider:
 - OEM classification requirements
 - Contractual obligations
 - Regulatory requirements`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Apply Classification",
@@ -3184,7 +3227,7 @@ Consider:
 - Apply to all pages/slides
 - Include in file metadata
 - Apply watermarks where required`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Handle Classified Information",
@@ -3204,7 +3247,7 @@ Consider:
 - Apply encryption
 - Verify recipient authorization
 - Log transmission`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Review and Declassification",
@@ -3224,15 +3267,16 @@ When no longer needed:
 - Use approved destruction method
 - Document disposal
 - Certificate for prototypes`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const tisaxAuditProcedureTemplate: PolicyHierarchyTemplate = {
   id: "tisax-audit-procedure-001",
   name: "Third-Party Audit Procedure",
-  description: "Step-by-step procedure for preparing for and managing TISAX assessments conducted by ENX-approved audit providers.",
+  description:
+    "Step-by-step procedure for preparing for and managing TISAX assessments conducted by ENX-approved audit providers.",
   category: "TISAX Compliance",
   framework: "TISAX",
   templateType: "procedure",
@@ -3256,7 +3300,7 @@ Identify:
 - Verify auditor qualifications
 - Negotiate timeline and cost
 - Execute engagement letter`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Pre-Assessment Activities",
@@ -3276,7 +3320,7 @@ Organize documentation:
 - Technical configurations
 - Training records
 - Access lists and logs`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Assessment Execution",
@@ -3296,7 +3340,7 @@ Support auditor with:
 - Interview scheduling
 - Site access
 - Technical demonstrations`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Post-Assessment",
@@ -3317,9 +3361,9 @@ Upon successful assessment:
 - Share scope ID with customers
 - Monitor expiration (3 years)
 - Plan for renewal assessment`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 // ============================================================================
@@ -3333,35 +3377,35 @@ const allIndustryTemplates: PolicyHierarchyTemplate[] = [
   sox404EntityLevelStandardTemplate,
   sox404SoDProcedureTemplate,
   sox404AccessReviewProcedureTemplate,
-  
+
   // FedRAMP Templates
   fedRAMPPolicyTemplate,
   fedRAMPSSPStandardTemplate,
   fedRAMPConMonStandardTemplate,
   fedRAMPPOAMProcedureTemplate,
   fedRAMPEvidenceProcedureTemplate,
-  
+
   // CMMC 2.0 Templates
   cmmcPolicyTemplate,
   cmmcAccessControlStandardTemplate,
   cmmcIncidentResponseStandardTemplate,
   cmmcCUIHandlingProcedureTemplate,
   cmmcSecurityAssessmentProcedureTemplate,
-  
+
   // HITRUST CSF Templates
   hitrustPolicyTemplate,
   hitrustPHIProtectionStandardTemplate,
   hitrustThirdPartyStandardTemplate,
   hitrustRiskAssessmentProcedureTemplate,
   hitrustSecurityAwarenessProcedureTemplate,
-  
+
   // NERC CIP Templates
   nercCIPPolicyTemplate,
   nercCIPBCSStandardTemplate,
   nercCIPPhysicalSecurityStandardTemplate,
   nercCIPConfigMgmtProcedureTemplate,
   nercCIPPRAProcedureTemplate,
-  
+
   // TISAX Templates
   tisaxPolicyTemplate,
   tisaxPrototypeStandardTemplate,
@@ -3378,8 +3422,10 @@ export async function seedIndustryPolicyHierarchy(): Promise<{
   documents: { seeded: number; skipped: number };
   sections: { seeded: number; skipped: number };
 }> {
-  logger.info("[Seed] Starting Industry Policy Hierarchy seeding (SOX 404, FedRAMP, CMMC, HITRUST, NERC CIP, TISAX)...");
-  
+  logger.info(
+    "[Seed] Starting Industry Policy Hierarchy seeding (SOX 404, FedRAMP, CMMC, HITRUST, NERC CIP, TISAX)...",
+  );
+
   const results = {
     documents: { seeded: 0, skipped: 0 },
     sections: { seeded: 0, skipped: 0 },
@@ -3446,15 +3492,18 @@ export async function seedIndustryPolicyHierarchy(): Promise<{
       }
 
       logger.info(`[Seed] Created ${template.sections.length} sections for: ${template.name}`);
-
     } catch (error) {
       logger.error(`[Seed] Failed to seed template: ${template.name}`, error);
     }
   }
 
   logger.info("[Seed] Industry Policy Hierarchy seeding complete.");
-  logger.info(`[Seed] Documents: seeded=${results.documents.seeded}, skipped=${results.documents.skipped}`);
-  logger.info(`[Seed] Sections: seeded=${results.sections.seeded}, skipped=${results.sections.skipped}`);
+  logger.info(
+    `[Seed] Documents: seeded=${results.documents.seeded}, skipped=${results.documents.skipped}`,
+  );
+  logger.info(
+    `[Seed] Sections: seeded=${results.sections.seeded}, skipped=${results.sections.skipped}`,
+  );
 
   return results;
 }

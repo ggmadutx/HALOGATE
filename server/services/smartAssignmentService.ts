@@ -64,7 +64,10 @@ class SmartAssignmentService {
     }
   }
 
-  async updateWorkload(userId: string, updates: Partial<AgentWorkload>): Promise<AgentWorkload | null> {
+  async updateWorkload(
+    userId: string,
+    updates: Partial<AgentWorkload>,
+  ): Promise<AgentWorkload | null> {
     try {
       const existing = await db
         .select()
@@ -113,10 +116,7 @@ class SmartAssignmentService {
           .where(eq(agentWorkload.orgProfileId, orgProfileId))
           .orderBy(asc(agentWorkload.totalWorkloadScore));
       }
-      return await db
-        .select()
-        .from(agentWorkload)
-        .orderBy(asc(agentWorkload.totalWorkloadScore));
+      return await db.select().from(agentWorkload).orderBy(asc(agentWorkload.totalWorkloadScore));
     } catch (error) {
       logger.error("[SmartAssignment] Failed to get workload distribution:", error);
       return [];
@@ -125,7 +125,7 @@ class SmartAssignmentService {
 
   async suggestAssignment(
     entityType: string,
-    context?: { orgProfileId?: string; requiredSkills?: string[]; slaPriority?: string }
+    context?: { orgProfileId?: string; requiredSkills?: string[]; slaPriority?: string },
   ): Promise<AssignmentSuggestion | null> {
     try {
       const rules = await db
@@ -134,8 +134,8 @@ class SmartAssignmentService {
         .where(
           and(
             eq(smartAssignmentRules.entityType, entityType),
-            eq(smartAssignmentRules.isActive, true)
-          )
+            eq(smartAssignmentRules.isActive, true),
+          ),
         )
         .orderBy(asc(smartAssignmentRules.priority))
         .limit(1);
@@ -167,7 +167,7 @@ class SmartAssignmentService {
 
   private async findLeastLoaded(
     rule: SmartAssignmentRule,
-    context?: { orgProfileId?: string }
+    context?: { orgProfileId?: string },
   ): Promise<AssignmentSuggestion | null> {
     const conditions = [eq(agentWorkload.isAvailable, true)];
 
@@ -197,7 +197,7 @@ class SmartAssignmentService {
 
   private async findRoundRobin(
     rule: SmartAssignmentRule,
-    context?: { orgProfileId?: string }
+    context?: { orgProfileId?: string },
   ): Promise<AssignmentSuggestion | null> {
     const conditions = [eq(agentWorkload.isAvailable, true)];
 
@@ -233,7 +233,7 @@ class SmartAssignmentService {
 
   private async findSkillMatch(
     rule: SmartAssignmentRule,
-    context?: { requiredSkills?: string[]; orgProfileId?: string }
+    context?: { requiredSkills?: string[]; orgProfileId?: string },
   ): Promise<AssignmentSuggestion | null> {
     const conditions = [eq(agentWorkload.isAvailable, true)];
 
@@ -289,7 +289,7 @@ class SmartAssignmentService {
 
   private async findSlaPriority(
     rule: SmartAssignmentRule,
-    context?: { slaPriority?: string; orgProfileId?: string }
+    context?: { slaPriority?: string; orgProfileId?: string },
   ): Promise<AssignmentSuggestion | null> {
     const conditions = [eq(agentWorkload.isAvailable, true)];
 
@@ -310,7 +310,7 @@ class SmartAssignmentService {
 
     if (isUrgent) {
       const availableAgents = agents.filter(
-        (a) => (a.totalWorkloadScore || 0) < (a.maxCapacity || 20) * 0.8
+        (a) => (a.totalWorkloadScore || 0) < (a.maxCapacity || 20) * 0.8,
       );
       const agent = availableAgents.length > 0 ? availableAgents[0] : agents[0];
       return {
@@ -368,10 +368,7 @@ class SmartAssignmentService {
 
   async recalculateWorkloadScore(userId: string): Promise<number> {
     try {
-      const [agent] = await db
-        .select()
-        .from(agentWorkload)
-        .where(eq(agentWorkload.userId, userId));
+      const [agent] = await db.select().from(agentWorkload).where(eq(agentWorkload.userId, userId));
 
       if (!agent) return 0;
 

@@ -1,9 +1,11 @@
 # Workflow Automation Skill
 
 ## When to Use
+
 Activate when the user asks to build, extend, or review automated workflows, scheduled tasks, event-driven actions, or multi-step compliance processes. Halogate's value proposition is automation-first compliance — every manual process should have an automation path.
 
 ## Project Context
+
 - **Backend**: Express.js + TypeScript
 - **Database**: PostgreSQL (Drizzle ORM)
 - **Email**: AWS SES
@@ -14,6 +16,7 @@ Activate when the user asks to build, extend, or review automated workflows, sch
 ## Automation Categories
 
 ### 1. Scheduled Compliance Checks
+
 Periodic tasks that run on a cadence to verify ongoing compliance.
 
 ```typescript
@@ -39,20 +42,28 @@ interface ScheduledTask {
 ```
 
 ### 2. Event-Driven Workflows
+
 Actions triggered by system events or user actions.
 
 ```typescript
 interface WorkflowTrigger {
-  event: string;           // e.g., "breach.detected", "dsar.received", "control.failed"
-  conditions?: Record<string, any>;  // Optional filtering
+  event: string; // e.g., "breach.detected", "dsar.received", "control.failed"
+  conditions?: Record<string, any>; // Optional filtering
   actions: WorkflowAction[];
 }
 
 interface WorkflowAction {
-  type: "email" | "task" | "status_change" | "escalation" | "ai_analysis" | "notification" | "webhook";
+  type:
+    | "email"
+    | "task"
+    | "status_change"
+    | "escalation"
+    | "ai_analysis"
+    | "notification"
+    | "webhook";
   config: Record<string, any>;
-  delay?: number;          // Delay in minutes before executing
-  condition?: string;      // Optional condition to check before executing
+  delay?: number; // Delay in minutes before executing
+  condition?: string; // Optional condition to check before executing
 }
 ```
 
@@ -80,16 +91,16 @@ interface Workflow {
   steps: WorkflowStep[];
   currentStep: number;
   status: "active" | "paused" | "completed" | "failed";
-  context: Record<string, any>;  // Shared state between steps
+  context: Record<string, any>; // Shared state between steps
 }
 
 interface WorkflowStep {
   id: string;
   name: string;
   type: "manual" | "automated" | "approval" | "conditional" | "parallel";
-  handler?: string;                   // Function to execute for automated steps
-  assignee?: string;                  // User/role for manual/approval steps
-  timeout?: number;                   // Hours before escalation
+  handler?: string; // Function to execute for automated steps
+  assignee?: string; // User/role for manual/approval steps
+  timeout?: number; // Hours before escalation
   onTimeout: "escalate" | "skip" | "fail";
   nextStep: string | ConditionalNext;
 }
@@ -103,6 +114,7 @@ interface ConditionalNext {
 **Pre-Built Workflow Templates:**
 
 #### Breach Response Workflow
+
 ```
 1. [auto] Log incident details and start timer
 2. [auto] Classify severity (AI-assisted)
@@ -118,6 +130,7 @@ interface ConditionalNext {
 ```
 
 #### DSAR Processing Workflow
+
 ```
 1. [auto] Acknowledge receipt to data subject
 2. [auto] Verify identity of requestor
@@ -131,6 +144,7 @@ interface ConditionalNext {
 ```
 
 #### Vendor Onboarding Workflow
+
 ```
 1. [manual] Submit vendor details
 2. [auto] Run initial risk scoring
@@ -179,6 +193,7 @@ async function draftPolicy(framework: string, control: string): Promise<PolicyDr
 ## Automation Builder UI Pattern
 
 ### Visual Workflow Builder
+
 ```
 Trigger → Condition → Action → Condition → Action → End
 
@@ -192,6 +207,7 @@ Components:
 ```
 
 ### Automation Rules Engine
+
 ```typescript
 interface AutomationRule {
   id: string;
@@ -202,13 +218,13 @@ interface AutomationRule {
     conditions: RuleCondition[];
   };
   actions: RuleAction[];
-  cooldown?: number;     // Minutes between re-triggers
+  cooldown?: number; // Minutes between re-triggers
   runCount: number;
   lastTriggered: Date | null;
 }
 
 interface RuleCondition {
-  field: string;          // e.g., "severity", "framework", "score"
+  field: string; // e.g., "severity", "framework", "score"
   operator: "eq" | "neq" | "gt" | "lt" | "gte" | "lte" | "contains" | "in";
   value: any;
 }
@@ -221,6 +237,7 @@ interface RuleAction {
 ```
 
 ## Implementation Rules
+
 1. Every automated action must be logged with: what happened, when, why (trigger), and result
 2. All automations must have an enable/disable toggle — never force automation on users
 3. Email automations must respect rate limits and include unsubscribe for non-critical

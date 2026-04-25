@@ -3,11 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   AlertTriangle,
   Clock,
@@ -86,28 +82,39 @@ export interface ComplianceHealthPanelProps {
   onFixTopIssues?: () => void;
 }
 
-const priorityStyles: Record<PriorityLevel, { bg: string; border: string; text: string; badge: string }> = {
+const priorityStyles: Record<
+  PriorityLevel,
+  { bg: string; border: string; text: string; badge: string }
+> = {
   critical: {
     bg: "bg-red-500/5",
     border: "border-red-500/20",
     text: "text-red-500",
-    badge: "bg-red-500/10 text-red-500 border-red-500/20"
+    badge: "bg-red-500/10 text-red-500 border-red-500/20",
   },
   warning: {
     bg: "bg-amber-500/5",
     border: "border-amber-500/20",
     text: "text-amber-500",
-    badge: "bg-amber-500/10 text-amber-500 border-amber-500/20"
+    badge: "bg-amber-500/10 text-amber-500 border-amber-500/20",
   },
   info: {
     bg: "bg-blue-500/5",
     border: "border-blue-500/20",
     text: "text-blue-500",
-    badge: "bg-blue-500/10 text-blue-500 border-blue-500/20"
-  }
+    badge: "bg-blue-500/10 text-blue-500 border-blue-500/20",
+  },
 };
 
-function ComplianceScoreArc({ score, trend, size = "large" }: { score: number; trend: string; size?: "small" | "large" }) {
+function ComplianceScoreArc({
+  score,
+  trend,
+  size = "large",
+}: {
+  score: number;
+  trend: string;
+  size?: "small" | "large";
+}) {
   const isLarge = size === "large";
   const svgSize = isLarge ? 200 : 128;
   const radius = isLarge ? 86 : 54;
@@ -118,7 +125,8 @@ function ComplianceScoreArc({ score, trend, size = "large" }: { score: number; t
   const center = svgSize / 2;
 
   const getScoreColor = (s: number) => {
-    if (s >= 90) return { stroke: "stroke-emerald-500", text: "text-emerald-500", bg: "bg-emerald-500" };
+    if (s >= 90)
+      return { stroke: "stroke-emerald-500", text: "text-emerald-500", bg: "bg-emerald-500" };
     if (s >= 70) return { stroke: "stroke-amber-500", text: "text-amber-500", bg: "bg-amber-500" };
     return { stroke: "stroke-red-500", text: "text-red-500", bg: "bg-red-500" };
   };
@@ -151,7 +159,13 @@ function ComplianceScoreArc({ score, trend, size = "large" }: { score: number; t
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <div className={cn("font-bold", isLarge ? "text-5xl" : "text-3xl")}>{score}%</div>
-        <div className={cn("font-medium flex items-center gap-1", colors.text, isLarge ? "text-sm mt-1" : "text-xs")}>
+        <div
+          className={cn(
+            "font-medium flex items-center gap-1",
+            colors.text,
+            isLarge ? "text-sm mt-1" : "text-xs",
+          )}
+        >
           <TrendingUp className={isLarge ? "h-4 w-4" : "h-3 w-3"} />
           {trend}
         </div>
@@ -160,11 +174,16 @@ function ComplianceScoreArc({ score, trend, size = "large" }: { score: number; t
   );
 }
 
-function HeroPriorityCard({ action, isTopPriority = false }: { action: PriorityAction; isTopPriority?: boolean }) {
+function HeroPriorityCard({
+  action,
+  isTopPriority = false,
+}: {
+  action: PriorityAction;
+  isTopPriority?: boolean;
+}) {
   const [, setLocation] = useLocation();
-  const Icon = typeof action.icon === 'string' 
-    ? (iconMap[action.icon] || AlertTriangle) 
-    : action.icon;
+  const Icon =
+    typeof action.icon === "string" ? iconMap[action.icon] || AlertTriangle : action.icon;
   const styles = priorityStyles[action.priority];
 
   return (
@@ -172,7 +191,7 @@ function HeroPriorityCard({ action, isTopPriority = false }: { action: PriorityA
       className={cn(
         "hover-elevate cursor-pointer transition-all group",
         styles.border,
-        isTopPriority && "ring-2 ring-primary/20"
+        isTopPriority && "ring-2 ring-primary/20",
       )}
       onClick={() => setLocation(action.url)}
       data-testid={`card-priority-${action.id}`}
@@ -184,8 +203,15 @@ function HeroPriorityCard({ action, isTopPriority = false }: { action: PriorityA
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
-              <Badge variant="outline" className={cn("text-[10px] px-1.5 py-0 border", styles.badge)}>
-                {action.priority === "critical" ? "Critical" : action.priority === "warning" ? "Warning" : "Info"}
+              <Badge
+                variant="outline"
+                className={cn("text-[10px] px-1.5 py-0 border", styles.badge)}
+              >
+                {action.priority === "critical"
+                  ? "Critical"
+                  : action.priority === "warning"
+                    ? "Warning"
+                    : "Info"}
               </Badge>
               {action.dueDate && (
                 <span className={cn("text-[10px] font-medium", styles.text)}>{action.dueDate}</span>
@@ -196,12 +222,9 @@ function HeroPriorityCard({ action, isTopPriority = false }: { action: PriorityA
               {action.description}
             </div>
           </div>
-          <Button 
-            size="sm" 
-            className={cn(
-              "shrink-0 gap-1",
-              isTopPriority && "bg-primary"
-            )}
+          <Button
+            size="sm"
+            className={cn("shrink-0 gap-1", isTopPriority && "bg-primary")}
             onClick={(e) => {
               e.stopPropagation();
               setLocation(action.url);
@@ -233,11 +256,11 @@ export function ComplianceHealthPanel({
   const [, setLocation] = useLocation();
 
   useEffect(() => {
-    const savedProgram = localStorage.getItem('comprehensiveProgram');
+    const savedProgram = localStorage.getItem("comprehensiveProgram");
     setHasProgram(!!savedProgram);
   }, []);
 
-  const criticalCount = priorityActions.filter(a => a.priority === "critical").length;
+  const criticalCount = priorityActions.filter((a) => a.priority === "critical").length;
   const totalGaps = frameworks.reduce((sum, f) => sum + f.gaps, 0);
   const potentialScore = Math.min(100, score + totalGaps);
 
@@ -270,7 +293,10 @@ export function ComplianceHealthPanel({
           <div className="flex flex-col items-center text-center gap-4 relative z-10">
             <div className="relative">
               <ComplianceScoreArc score={100} trend="Perfect score" size="large" />
-              <div className="absolute inset-0 rounded-full border-2 border-emerald-500/30 animate-ping" style={{ animationDuration: '2s' }} />
+              <div
+                className="absolute inset-0 rounded-full border-2 border-emerald-500/30 animate-ping"
+                style={{ animationDuration: "2s" }}
+              />
             </div>
             <div>
               <div className="flex items-center justify-center gap-2 mb-2">
@@ -278,7 +304,8 @@ export function ComplianceHealthPanel({
                 <span className="font-semibold text-lg">All caught up</span>
               </div>
               <p className="text-muted-foreground max-w-md">
-                No priority actions at this time. Your compliance program is operating at peak performance.
+                No priority actions at this time. Your compliance program is operating at peak
+                performance.
               </p>
               <div className="text-xs text-muted-foreground mt-3 flex items-center justify-center gap-1">
                 <Clock className="h-3 w-3" />
@@ -305,14 +332,15 @@ export function ComplianceHealthPanel({
 
           <div className="flex-1 p-6 lg:p-8">
             <div className="mb-6">
-              <div className="text-sm text-muted-foreground uppercase tracking-wider mb-1">Your Top Priority</div>
+              <div className="text-sm text-muted-foreground uppercase tracking-wider mb-1">
+                Your Top Priority
+              </div>
               {topPriority && (
-                <h2 className="text-xl lg:text-2xl font-bold leading-tight">
-                  {topPriority.title}
-                </h2>
+                <h2 className="text-xl lg:text-2xl font-bold leading-tight">{topPriority.title}</h2>
               )}
               <p className="text-muted-foreground mt-1">
-                Resolve {priorityActions.length} {priorityActions.length === 1 ? "action" : "actions"} to reach{" "}
+                Resolve {priorityActions.length}{" "}
+                {priorityActions.length === 1 ? "action" : "actions"} to reach{" "}
                 <span className="text-emerald-500 font-semibold">{potentialScore}%</span>
               </p>
             </div>
@@ -331,7 +359,13 @@ export function ComplianceHealthPanel({
                 </Button>
               )}
               {onViewReport && (
-                <Button size="lg" variant="outline" onClick={onViewReport} className="gap-2" data-testid="button-view-report">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  onClick={onViewReport}
+                  className="gap-2"
+                  data-testid="button-view-report"
+                >
                   <BarChart3 className="h-4 w-4" />
                   View Full Report
                 </Button>
@@ -340,7 +374,7 @@ export function ComplianceHealthPanel({
                 <Button
                   size="lg"
                   variant="outline"
-                  onClick={() => setLocation('/comprehensive-program')}
+                  onClick={() => setLocation("/comprehensive-program")}
                   className="gap-2"
                   data-testid="button-view-program"
                 >
@@ -351,7 +385,7 @@ export function ComplianceHealthPanel({
                 <Button
                   size="lg"
                   variant="outline"
-                  onClick={() => setLocation('/security-questionnaire')}
+                  onClick={() => setLocation("/security-questionnaire")}
                   className="gap-2"
                   data-testid="button-build-program"
                 >
@@ -364,23 +398,26 @@ export function ComplianceHealthPanel({
             <div className="space-y-3">
               <div className="text-sm font-medium text-muted-foreground mb-2">Priority Actions</div>
               {top3Actions.map((action, idx) => (
-                <HeroPriorityCard 
-                  key={action.id} 
-                  action={action} 
-                  isTopPriority={idx === 0}
-                />
+                <HeroPriorityCard key={action.id} action={action} isTopPriority={idx === 0} />
               ))}
 
               {remainingActions.length > 0 && (
                 <Collapsible open={showAllActions} onOpenChange={setShowAllActions}>
-                  <CollapsibleTrigger asChild><Button
+                  <CollapsibleTrigger asChild>
+                    <Button
                       variant="ghost"
                       className="w-full justify-center gap-2 text-muted-foreground"
                       data-testid="button-view-all-actions"
                     >
                       {showAllActions ? "Hide" : `View all ${priorityActions.length} actions`}
-                      <ChevronDown className={cn("h-4 w-4 transition-transform", showAllActions && "rotate-180")} />
-                    </Button></CollapsibleTrigger>
+                      <ChevronDown
+                        className={cn(
+                          "h-4 w-4 transition-transform",
+                          showAllActions && "rotate-180",
+                        )}
+                      />
+                    </Button>
+                  </CollapsibleTrigger>
                   <CollapsibleContent className="space-y-3 mt-3">
                     {remainingActions.map((action) => (
                       <HeroPriorityCard key={action.id} action={action} />
@@ -394,7 +431,8 @@ export function ComplianceHealthPanel({
 
         <Collapsible open={showDetails} onOpenChange={setShowDetails}>
           <div className="border-t">
-            <CollapsibleTrigger asChild><Button
+            <CollapsibleTrigger asChild>
+              <Button
                 variant="ghost"
                 className="w-full justify-between px-6 py-4 h-auto rounded-none"
                 data-testid="button-toggle-details"
@@ -403,8 +441,11 @@ export function ComplianceHealthPanel({
                   <Settings2 className="h-4 w-4" />
                   Details & Framework Breakdown
                 </span>
-                <ChevronDown className={cn("h-4 w-4 transition-transform", showDetails && "rotate-180")} />
-              </Button></CollapsibleTrigger>
+                <ChevronDown
+                  className={cn("h-4 w-4 transition-transform", showDetails && "rotate-180")}
+                />
+              </Button>
+            </CollapsibleTrigger>
             <CollapsibleContent>
               <div className="px-6 pb-6 space-y-6">
                 {frameworks.length > 0 && (
@@ -437,7 +478,10 @@ export function ComplianceHealthPanel({
                     </div>
                     <div className="space-y-2">
                       {recommendations.slice(0, 3).map((rec, idx) => (
-                        <div key={rec.id} className="flex items-start gap-3 p-3 rounded-lg bg-purple-500/5 border border-purple-500/10">
+                        <div
+                          key={rec.id}
+                          className="flex items-start gap-3 p-3 rounded-lg bg-purple-500/5 border border-purple-500/10"
+                        >
                           <div className="font-medium text-sm text-muted-foreground shrink-0">
                             {idx + 1}.
                           </div>
@@ -482,7 +526,7 @@ export const useMockPriorityActions = (): PriorityAction[] => {
       dueDate: "Overdue",
       url: "/dsar?filter=overdue",
       icon: FileWarning,
-      category: "Rights"
+      category: "Rights",
     },
     {
       id: "cert-1",
@@ -492,7 +536,7 @@ export const useMockPriorityActions = (): PriorityAction[] => {
       dueDate: "Jan 18",
       url: "/audit-readiness",
       icon: CalendarClock,
-      category: "Audit"
+      category: "Audit",
     },
     {
       id: "control-1",
@@ -501,7 +545,7 @@ export const useMockPriorityActions = (): PriorityAction[] => {
       priority: "warning",
       url: "/enterprise-controls?status=gap",
       icon: ShieldAlert,
-      category: "Controls"
+      category: "Controls",
     },
     {
       id: "policy-1",
@@ -511,7 +555,7 @@ export const useMockPriorityActions = (): PriorityAction[] => {
       dueDate: "Jan 31",
       url: "/policy-workspace?filter=pending",
       icon: Clock,
-      category: "Policy"
+      category: "Policy",
     },
   ];
 };

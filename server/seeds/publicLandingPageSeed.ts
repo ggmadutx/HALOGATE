@@ -1,8 +1,8 @@
 /**
  * Public Landing Page Seed Data
- * 
+ *
  * Seeds comprehensive landing page content for Halogate's public-facing website.
- * 
+ *
  * Per our Authenticity & Integrity Policy:
  * - All mock data is clearly labeled as "(Sample)"
  * - No fake customer logos or testimonials
@@ -142,7 +142,8 @@ export const TRUST_CERTIFICATIONS: TrustCertification[] = [
     id: "cert-soc2",
     name: "SOC 2 Type II",
     status: "architected_to_meet",
-    description: "Platform architected to meet SOC 2 Trust Services Criteria. Formal audit planned for 2026. (Sample - Not Yet Certified)",
+    description:
+      "Platform architected to meet SOC 2 Trust Services Criteria. Formal audit planned for 2026. (Sample - Not Yet Certified)",
     targetDate: "Q2 2026",
     displayOrder: 1,
   },
@@ -150,7 +151,8 @@ export const TRUST_CERTIFICATIONS: TrustCertification[] = [
     id: "cert-iso27001",
     name: "ISO 27001:2022",
     status: "architected_to_meet",
-    description: "Information security management system designed to ISO 27001:2022 standards. Certification planned post-SOC 2. (Sample - Not Yet Certified)",
+    description:
+      "Information security management system designed to ISO 27001:2022 standards. Certification planned post-SOC 2. (Sample - Not Yet Certified)",
     targetDate: "Q4 2026",
     displayOrder: 2,
   },
@@ -158,7 +160,8 @@ export const TRUST_CERTIFICATIONS: TrustCertification[] = [
     id: "cert-iso27701",
     name: "ISO 27701:2019",
     status: "architected_to_meet",
-    description: "Privacy information management extension aligned with GDPR requirements. (Sample - Not Yet Certified)",
+    description:
+      "Privacy information management extension aligned with GDPR requirements. (Sample - Not Yet Certified)",
     targetDate: "2027",
     displayOrder: 3,
   },
@@ -166,7 +169,8 @@ export const TRUST_CERTIFICATIONS: TrustCertification[] = [
     id: "cert-gdpr",
     name: "GDPR Alignment",
     status: "in_progress",
-    description: "Privacy practices designed to meet GDPR requirements. DPA templates available. (Self-Assessment - Not Externally Validated)",
+    description:
+      "Privacy practices designed to meet GDPR requirements. DPA templates available. (Self-Assessment - Not Externally Validated)",
     targetDate: null,
     displayOrder: 4,
   },
@@ -174,7 +178,8 @@ export const TRUST_CERTIFICATIONS: TrustCertification[] = [
     id: "cert-mica",
     name: "MiCA Readiness",
     status: "in_progress",
-    description: "Platform features designed to help customers meet MiCA requirements. Halogate is not itself a regulated CASP. (Sample)",
+    description:
+      "Platform features designed to help customers meet MiCA requirements. Halogate is not itself a regulated CASP. (Sample)",
     targetDate: null,
     displayOrder: 5,
   },
@@ -216,42 +221,48 @@ export const SECURITY_MEASURES: SecurityMeasure[] = [
     id: "sec-encryption",
     category: "Data Protection",
     title: "Encryption at Rest & In Transit",
-    description: "AES-256 encryption for data at rest, TLS 1.3 for data in transit. Enterprise BYOK (Bring Your Own Key) available.",
+    description:
+      "AES-256 encryption for data at rest, TLS 1.3 for data in transit. Enterprise BYOK (Bring Your Own Key) available.",
     icon: "Shield",
   },
   {
     id: "sec-access",
     category: "Access Control",
     title: "Role-Based Access Control (RBAC)",
-    description: "Granular permissions with 10+ role types. MFA enforcement, session management, and audit logging.",
+    description:
+      "Granular permissions with 10+ role types. MFA enforcement, session management, and audit logging.",
     icon: "Lock",
   },
   {
     id: "sec-isolation",
     category: "Multi-Tenancy",
     title: "Tenant Data Isolation",
-    description: "Complete logical separation between customer tenants. No cross-tenant data leakage possible.",
+    description:
+      "Complete logical separation between customer tenants. No cross-tenant data leakage possible.",
     icon: "Database",
   },
   {
     id: "sec-audit",
     category: "Monitoring",
     title: "Comprehensive Audit Logging",
-    description: "Immutable audit trails for all system actions. 7-year retention for compliance evidence.",
+    description:
+      "Immutable audit trails for all system actions. 7-year retention for compliance evidence.",
     icon: "FileText",
   },
   {
     id: "sec-pentest",
     category: "Testing",
     title: "Security Testing (Roadmap)",
-    description: "Third-party penetration testing planned as part of SOC 2 preparation. Secure-by-design development practices in place.",
+    description:
+      "Third-party penetration testing planned as part of SOC 2 preparation. Secure-by-design development practices in place.",
     icon: "Search",
   },
   {
     id: "sec-incident",
     category: "Response",
     title: "Incident Response Program",
-    description: "Documented incident response procedures. Breach notification within GDPR Article 33 timelines.",
+    description:
+      "Documented incident response procedures. Breach notification within GDPR Article 33 timelines.",
     icon: "AlertTriangle",
   },
 ];
@@ -355,8 +366,10 @@ export const INCIDENT_HISTORY: IncidentHistoryEntry[] = [
     id: "incident-sample-1",
     date: "2026-01-01",
     type: "Sample Entry",
-    summary: "(Sample) No real incidents to report - Halogate is a new company with no production security incidents.",
-    resolution: "This is a placeholder demonstrating incident transparency. Real incidents will be documented here.",
+    summary:
+      "(Sample) No real incidents to report - Halogate is a new company with no production security incidents.",
+    resolution:
+      "This is a placeholder demonstrating incident transparency. Real incidents will be documented here.",
     isSample: true,
   },
 ];
@@ -370,7 +383,8 @@ export const BLOCKCHAIN_FEATURES: BlockchainFeature[] = [
     id: "bf-chain-evidence",
     category: "Chain Evidence Mesh",
     title: "Multi-Chain Evidence Collection",
-    description: "Automated compliance evidence collection from 30+ blockchain networks. Real-time transaction monitoring and regulatory reporting.",
+    description:
+      "Automated compliance evidence collection from 30+ blockchain networks. Real-time transaction monitoring and regulatory reporting.",
     capabilities: [
       "30+ supported blockchain networks",
       "Real-time transaction monitoring",
@@ -385,7 +399,8 @@ export const BLOCKCHAIN_FEATURES: BlockchainFeature[] = [
     id: "bf-crypto-shredding",
     category: "Crypto-Shredding",
     title: "GDPR-Compliant Data Deletion",
-    description: "Cryptographic key destruction for permanent data erasure. Enables GDPR Article 17 'right to erasure' compliance for blockchain-adjacent data.",
+    description:
+      "Cryptographic key destruction for permanent data erasure. Enables GDPR Article 17 'right to erasure' compliance for blockchain-adjacent data.",
     capabilities: [
       "Key destruction verification",
       "Audit-ready deletion certificates",
@@ -399,7 +414,8 @@ export const BLOCKCHAIN_FEATURES: BlockchainFeature[] = [
     id: "bf-travel-rule",
     category: "Travel Rule Compliance",
     title: "FATF Travel Rule Automation",
-    description: "Automated originator/beneficiary data exchange for virtual asset transfers. Supports major Travel Rule protocols and VASP directories.",
+    description:
+      "Automated originator/beneficiary data exchange for virtual asset transfers. Supports major Travel Rule protocols and VASP directories.",
     capabilities: [
       "Automated data exchange",
       "VASP directory integration",
@@ -413,7 +429,8 @@ export const BLOCKCHAIN_FEATURES: BlockchainFeature[] = [
     id: "bf-mica-dora",
     category: "EU Regulatory",
     title: "MiCA & DORA Compliance Suite",
-    description: "Comprehensive tooling for EU Markets in Crypto-Assets (MiCA) and Digital Operational Resilience Act (DORA) compliance.",
+    description:
+      "Comprehensive tooling for EU Markets in Crypto-Assets (MiCA) and Digital Operational Resilience Act (DORA) compliance.",
     capabilities: [
       "MiCA whitepaper requirements",
       "CASP licensing preparation",
@@ -427,7 +444,8 @@ export const BLOCKCHAIN_FEATURES: BlockchainFeature[] = [
     id: "bf-genius-act",
     category: "US Regulatory",
     title: "GENIUS Act Stablecoin Compliance",
-    description: "US stablecoin regulatory compliance framework with 68 dedicated controls for reserve requirements, disclosures, and consumer protection.",
+    description:
+      "US stablecoin regulatory compliance framework with 68 dedicated controls for reserve requirements, disclosures, and consumer protection.",
     capabilities: [
       "68 GENIUS Act controls",
       "Reserve proof requirements",
@@ -441,7 +459,8 @@ export const BLOCKCHAIN_FEATURES: BlockchainFeature[] = [
     id: "bf-smart-contract",
     category: "Smart Contract Security",
     title: "Smart Contract Controls",
-    description: "Security and compliance controls for smart contract development and deployment. Risk assessment and audit preparation.",
+    description:
+      "Security and compliance controls for smart contract development and deployment. Risk assessment and audit preparation.",
     capabilities: [
       "Pre-deployment checklists",
       "Security control mapping",
@@ -455,7 +474,8 @@ export const BLOCKCHAIN_FEATURES: BlockchainFeature[] = [
     id: "bf-dao-governance",
     category: "DAO Compliance",
     title: "DAO Governance Framework",
-    description: "Compliance framework for decentralized autonomous organizations. Voting transparency, treasury controls, and regulatory alignment.",
+    description:
+      "Compliance framework for decentralized autonomous organizations. Voting transparency, treasury controls, and regulatory alignment.",
     capabilities: [
       "Governance documentation",
       "Voting transparency logs",
@@ -608,7 +628,8 @@ export const PLATFORM_STATISTICS: PlatformStatistic[] = [
     value: "2,498",
     numericValue: 2498,
     isVerifiable: true,
-    source: "Controls library count (2,006 enterprise + 302 compliance + 68 GENIUS Act + 28 SOX + 94 additional)",
+    source:
+      "Controls library count (2,006 enterprise + 302 compliance + 68 GENIUS Act + 28 SOX + 94 additional)",
   },
   {
     id: "stat-frameworks",
@@ -645,7 +666,8 @@ export const CALL_TO_ACTIONS: CallToAction[] = [
     id: "cta-demo",
     type: "demo",
     title: "See Halogate in Action",
-    description: "Schedule a personalized demo to see how Halogate can streamline your crypto compliance program.",
+    description:
+      "Schedule a personalized demo to see how Halogate can streamline your crypto compliance program.",
     buttonText: "Request Demo",
     targetUrl: "/demo",
   },
@@ -653,7 +675,8 @@ export const CALL_TO_ACTIONS: CallToAction[] = [
     id: "cta-tour",
     type: "tour",
     title: "Self-Guided Product Tour",
-    description: "Explore Halogate's features at your own pace with our interactive product walkthrough.",
+    description:
+      "Explore Halogate's features at your own pace with our interactive product walkthrough.",
     buttonText: "Start Tour",
     targetUrl: "/tour",
   },
@@ -661,7 +684,8 @@ export const CALL_TO_ACTIONS: CallToAction[] = [
     id: "cta-calculator",
     type: "calculator",
     title: "Calculate Your Compliance ROI",
-    description: "Estimate the time and cost savings from automating your privacy and compliance operations.",
+    description:
+      "Estimate the time and cost savings from automating your privacy and compliance operations.",
     buttonText: "Calculate ROI",
     targetUrl: "/roi-calculator",
   },
@@ -755,7 +779,8 @@ export function getPublicLandingPageData(): PublicLandingPageData {
     metadata: {
       lastUpdated: new Date().toISOString(),
       version: "1.0.0",
-      sampleDataDisclaimer: "Some data on this page is marked as (Sample) per our Authenticity & Integrity Policy. We do not fabricate customer testimonials, metrics, or certifications. Items marked (Sample) are placeholders or illustrative examples only.",
+      sampleDataDisclaimer:
+        "Some data on this page is marked as (Sample) per our Authenticity & Integrity Policy. We do not fabricate customer testimonials, metrics, or certifications. Items marked (Sample) are placeholders or illustrative examples only.",
     },
   };
 }
@@ -769,13 +794,13 @@ export async function seedPublicLandingPage(): Promise<{
   data: PublicLandingPageData;
 }> {
   logger.info("[PublicLandingPage] Starting seed process...");
-  
+
   try {
     // This seed primarily exports in-memory data structures for API consumption
     // The data is comprehensive and follows our authenticity policy
-    
+
     const landingPageData = getPublicLandingPageData();
-    
+
     logger.info(`[PublicLandingPage] Seed complete:
   - Trust Certifications: ${landingPageData.trustCenter.certifications.length}
   - Compliance Frameworks: ${landingPageData.trustCenter.complianceCoverage.frameworkCount}

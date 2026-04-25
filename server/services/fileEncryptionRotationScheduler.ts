@@ -15,61 +15,61 @@
  * - ISO 27001 (cryptographic controls)
  */
 
-import { FileEncryptionKeyRotationService } from './fileEncryptionKeyRotationService';
-import { logger } from '../logger';
-import { registerScheduledJob, unifiedJobScheduler } from './unifiedJobScheduler';
+import { FileEncryptionKeyRotationService } from "./fileEncryptionKeyRotationService";
+import { logger } from "../logger";
+import { registerScheduledJob, unifiedJobScheduler } from "./unifiedJobScheduler";
 
-const ROTATION_SCHEDULE = process.env.FILE_ENCRYPTION_ROTATION_SCHEDULE || '0 2 1 * *';
-const ROTATION_ENABLED = process.env.FILE_ENCRYPTION_ROTATION_ENABLED !== 'false';
-const AUTO_APPROVE = process.env.FILE_ENCRYPTION_ROTATION_AUTO_APPROVE === 'true';
-const STATUS_CHECK_SCHEDULE = '0 * * * *';
+const ROTATION_SCHEDULE = process.env.FILE_ENCRYPTION_ROTATION_SCHEDULE || "0 2 1 * *";
+const ROTATION_ENABLED = process.env.FILE_ENCRYPTION_ROTATION_ENABLED !== "false";
+const AUTO_APPROVE = process.env.FILE_ENCRYPTION_ROTATION_AUTO_APPROVE === "true";
+const STATUS_CHECK_SCHEDULE = "0 * * * *";
 
 export async function runScheduledRotation(): Promise<void> {
   try {
     const stats = await FileEncryptionKeyRotationService.getRotationStats();
 
-    logger.info('[FileEncryptionRotation] Rotation statistics:', {
+    logger.info("[FileEncryptionRotation] Rotation statistics:", {
       currentVersion: stats.currentKeyVersion,
       filesInCurrentVersion: stats.filesInCurrentVersion,
       lastRotation: stats.lastRotation,
     });
 
     if (stats.filesInCurrentVersion === 0) {
-      logger.info('[FileEncryptionRotation] No files to rotate, skipping scheduled rotation');
+      logger.info("[FileEncryptionRotation] No files to rotate, skipping scheduled rotation");
       return;
     }
 
     if (!AUTO_APPROVE) {
       logger.warn(
-        '[FileEncryptionRotation] Scheduled rotation requires manual approval. ' +
-        'Set FILE_ENCRYPTION_ROTATION_AUTO_APPROVE=true to enable auto-rotation.'
+        "[FileEncryptionRotation] Scheduled rotation requires manual approval. " +
+          "Set FILE_ENCRYPTION_ROTATION_AUTO_APPROVE=true to enable auto-rotation.",
       );
 
       const rotationId = await FileEncryptionKeyRotationService.initiateRotation(
-        'system',
-        'scheduled'
+        "system",
+        "scheduled",
       );
 
       logger.info(
         `[FileEncryptionRotation] Created pending rotation ${rotationId} ` +
-        `for ${stats.filesInCurrentVersion} files. Manual approval required.`
+          `for ${stats.filesInCurrentVersion} files. Manual approval required.`,
       );
 
       return;
     }
 
     logger.info(
-      `[FileEncryptionRotation] Auto-executing scheduled rotation for ${stats.filesInCurrentVersion} files...`
+      `[FileEncryptionRotation] Auto-executing scheduled rotation for ${stats.filesInCurrentVersion} files...`,
     );
 
     const rotationId = await FileEncryptionKeyRotationService.initiateRotation(
-      'system',
-      'scheduled'
+      "system",
+      "scheduled",
     );
 
     const result = await FileEncryptionKeyRotationService.executeRotation(rotationId);
 
-    logger.info('[FileEncryptionRotation] Scheduled rotation completed:', {
+    logger.info("[FileEncryptionRotation] Scheduled rotation completed:", {
       rotationId,
       status: result.status,
       filesRotated: result.filesRotated,
@@ -77,25 +77,25 @@ export async function runScheduledRotation(): Promise<void> {
       progress: result.progress,
     });
 
-    if (result.status === 'completed') {
+    if (result.status === "completed") {
       logger.info(
         `[FileEncryptionRotation] Successfully rotated ${result.filesRotated} files ` +
-        `to key version ${stats.currentKeyVersion + 1}`
+          `to key version ${stats.currentKeyVersion + 1}`,
       );
 
       if (result.filesFailed > 0) {
         logger.warn(
           `[FileEncryptionRotation] ${result.filesFailed} files failed rotation. ` +
-          `Check error log for rotation ${rotationId}`
+            `Check error log for rotation ${rotationId}`,
         );
       }
     } else {
       logger.error(
-        `[FileEncryptionRotation] Rotation ${rotationId} completed with status: ${result.status}`
+        `[FileEncryptionRotation] Rotation ${rotationId} completed with status: ${result.status}`,
       );
     }
   } catch (error) {
-    logger.error('[FileEncryptionRotation] Scheduled rotation failed:', error);
+    logger.error("[FileEncryptionRotation] Scheduled rotation failed:", error);
     throw error;
   }
 }
@@ -105,16 +105,16 @@ export async function checkIncompleteRotations(): Promise<void> {
     const history = await FileEncryptionKeyRotationService.getRotationHistory(10);
 
     const inProgressRotations = history.filter(
-      (r: any) => r.rotationStatus === 'in_progress' || r.rotationStatus === 'pending'
+      (r: any) => r.rotationStatus === "in_progress" || r.rotationStatus === "pending",
     );
 
     if (inProgressRotations.length === 0) {
-      logger.debug('[FileEncryptionRotation] No incomplete rotations found');
+      logger.debug("[FileEncryptionRotation] No incomplete rotations found");
       return;
     }
 
     logger.warn(
-      `[FileEncryptionRotation] Found ${inProgressRotations.length} incomplete rotation(s)`
+      `[FileEncryptionRotation] Found ${inProgressRotations.length} incomplete rotation(s)`,
     );
 
     for (const rotation of inProgressRotations) {
@@ -127,7 +127,7 @@ export async function checkIncompleteRotations(): Promise<void> {
         if (hoursSinceStart > 24) {
           logger.error(
             `[FileEncryptionRotation] Rotation ${rotation.id} has been running for ${hoursSinceStart.toFixed(1)} hours. ` +
-            `Manual intervention required.`
+              `Manual intervention required.`,
           );
           continue;
         }
@@ -144,7 +144,7 @@ export async function checkIncompleteRotations(): Promise<void> {
       }
     }
   } catch (error) {
-    logger.error('[FileEncryptionRotation] Failed to check incomplete rotations:', error);
+    logger.error("[FileEncryptionRotation] Failed to check incomplete rotations:", error);
     throw error;
   }
 }
@@ -155,47 +155,49 @@ export class FileEncryptionRotationScheduler {
 
   static start(): void {
     if (!ROTATION_ENABLED) {
-      logger.info('File encryption key rotation disabled (FILE_ENCRYPTION_ROTATION_ENABLED=false)');
+      logger.info("File encryption key rotation disabled (FILE_ENCRYPTION_ROTATION_ENABLED=false)");
       return;
     }
 
-    logger.info('Registering file encryption key rotation jobs with unified scheduler...');
+    logger.info("Registering file encryption key rotation jobs with unified scheduler...");
 
     this.rotationJobId = registerScheduledJob(
-      'file-encryption-rotation',
+      "file-encryption-rotation",
       ROTATION_SCHEDULE,
       runScheduledRotation,
       {
-        id: 'file-encryption-rotation',
-        description: 'Monthly file encryption key rotation (GDPR Article 32, SOC 2 CC6.1)',
-        priority: 'high',
-        category: 'security',
+        id: "file-encryption-rotation",
+        description: "Monthly file encryption key rotation (GDPR Article 32, SOC 2 CC6.1)",
+        priority: "high",
+        category: "security",
         timeoutMs: 3600000,
         retryOnFailure: false,
-      }
+      },
     );
 
     this.statusCheckJobId = registerScheduledJob(
-      'file-encryption-rotation-status-check',
+      "file-encryption-rotation-status-check",
       STATUS_CHECK_SCHEDULE,
       checkIncompleteRotations,
       {
-        id: 'file-encryption-rotation-status-check',
-        description: 'Check for and resume incomplete key rotations',
-        priority: 'medium',
-        category: 'security',
+        id: "file-encryption-rotation-status-check",
+        description: "Check for and resume incomplete key rotations",
+        priority: "medium",
+        category: "security",
         timeoutMs: 300000,
-      }
+      },
     );
 
-    logger.info('File encryption key rotation jobs registered:');
+    logger.info("File encryption key rotation jobs registered:");
     logger.info(`  - Rotation schedule: ${ROTATION_SCHEDULE} (monthly at 2 AM on 1st)`);
-    logger.info(`  - Auto-approve: ${AUTO_APPROVE ? 'enabled' : 'disabled (requires manual approval)'}`);
+    logger.info(
+      `  - Auto-approve: ${AUTO_APPROVE ? "enabled" : "disabled (requires manual approval)"}`,
+    );
     logger.info(`  - Status checks: Every hour`);
   }
 
   static stop(): void {
-    logger.info('Stopping file encryption key rotation scheduler...');
+    logger.info("Stopping file encryption key rotation scheduler...");
 
     if (this.rotationJobId) {
       unifiedJobScheduler.disableJob(this.rotationJobId);
@@ -207,7 +209,7 @@ export class FileEncryptionRotationScheduler {
       this.statusCheckJobId = null;
     }
 
-    logger.info('File encryption key rotation scheduler stopped');
+    logger.info("File encryption key rotation scheduler stopped");
   }
 
   static getStatus(): {
@@ -220,7 +222,9 @@ export class FileEncryptionRotationScheduler {
     };
   } {
     const rotationJob = this.rotationJobId ? unifiedJobScheduler.getJob(this.rotationJobId) : null;
-    const statusCheckJob = this.statusCheckJobId ? unifiedJobScheduler.getJob(this.statusCheckJobId) : null;
+    const statusCheckJob = this.statusCheckJobId
+      ? unifiedJobScheduler.getJob(this.statusCheckJobId)
+      : null;
 
     return {
       enabled: ROTATION_ENABLED,
@@ -234,15 +238,15 @@ export class FileEncryptionRotationScheduler {
   }
 
   static async runImmediateRotation(
-    initiatedBy: string = 'manual',
-    rotationType: 'manual' | 'emergency' = 'manual'
+    initiatedBy: string = "manual",
+    rotationType: "manual" | "emergency" = "manual",
   ): Promise<string> {
     logger.info(`[FileEncryptionRotation] Running immediate ${rotationType} rotation...`);
 
     try {
       const rotationId = await FileEncryptionKeyRotationService.initiateRotation(
         initiatedBy,
-        rotationType
+        rotationType,
       );
 
       logger.info(`[FileEncryptionRotation] Initiated rotation ${rotationId}`);
@@ -258,7 +262,7 @@ export class FileEncryptionRotationScheduler {
 
       return rotationId;
     } catch (error) {
-      logger.error('[FileEncryptionRotation] Immediate rotation failed:', error);
+      logger.error("[FileEncryptionRotation] Immediate rotation failed:", error);
       throw error;
     }
   }
@@ -283,8 +287,8 @@ export class FileEncryptionRotationScheduler {
   }
 
   static async runTestRotation(
-    initiatedBy: string = 'test',
-    maxFiles: number = 10
+    initiatedBy: string = "test",
+    maxFiles: number = 10,
   ): Promise<string> {
     logger.info(`[FileEncryptionRotation] Running test rotation with max ${maxFiles} files...`);
 
@@ -294,7 +298,7 @@ export class FileEncryptionRotationScheduler {
 
       const rotationId = await FileEncryptionKeyRotationService.initiateRotation(
         initiatedBy,
-        'manual'
+        "manual",
       );
 
       const result = await FileEncryptionKeyRotationService.executeRotation(rotationId);
@@ -303,7 +307,7 @@ export class FileEncryptionRotationScheduler {
         process.env.FILE_ENCRYPTION_ROTATION_BATCH_SIZE = originalBatchSize;
       }
 
-      logger.info('[FileEncryptionRotation] Test rotation completed:', {
+      logger.info("[FileEncryptionRotation] Test rotation completed:", {
         rotationId,
         status: result.status,
         filesRotated: result.filesRotated,
@@ -312,7 +316,7 @@ export class FileEncryptionRotationScheduler {
 
       return rotationId;
     } catch (error) {
-      logger.error('[FileEncryptionRotation] Test rotation failed:', error);
+      logger.error("[FileEncryptionRotation] Test rotation failed:", error);
       throw error;
     }
   }

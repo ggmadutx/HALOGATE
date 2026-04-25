@@ -6,7 +6,7 @@ import { logger } from "./logger";
 
 const { Pool } = pg;
 
-// Default to a placeholder if DATABASE_URL is not set during initial build, 
+// Default to a placeholder if DATABASE_URL is not set during initial build,
 // though the tool should have set it.
 const connectionString = process.env.DATABASE_URL;
 
@@ -16,11 +16,11 @@ if (!connectionString) {
 
 // Optimized pool settings for Neon serverless database
 // Neon requires longer timeouts due to serverless cold starts and connection pooling
-const isProduction = process.env.NODE_ENV === 'production';
+const isProduction = process.env.NODE_ENV === "production";
 
-export const pool = new Pool({ 
+export const pool = new Pool({
   connectionString,
-  application_name: 'halogate-api',
+  application_name: "halogate-api",
   // Max connections
   max: isProduction ? 10 : 5,
   idleTimeoutMillis: 180000,
@@ -33,14 +33,14 @@ export const pool = new Pool({
 });
 
 // Pool event listeners for monitoring
-pool.on('error', (err, client) => {
-  logger.error('[Database] Unexpected error on idle client:', err.message);
+pool.on("error", (err, client) => {
+  logger.error("[Database] Unexpected error on idle client:", err.message);
   // Don't exit process on pool errors - let the app continue
 });
 
-pool.on('connect', (client) => {
-  if (process.env.NODE_ENV !== 'production') {
-    logger.info('New client connected to database pool');
+pool.on("connect", (client) => {
+  if (process.env.NODE_ENV !== "production") {
+    logger.info("New client connected to database pool");
   }
 });
 
@@ -48,10 +48,13 @@ pool.on('connect', (client) => {
 setInterval(async () => {
   try {
     const client = await pool.connect();
-    await client.query('SELECT 1');
+    await client.query("SELECT 1");
     client.release();
   } catch (err) {
-    logger.error('[Database] Pool health check failed:', err instanceof Error ? err.message : 'unknown');
+    logger.error(
+      "[Database] Pool health check failed:",
+      err instanceof Error ? err.message : "unknown",
+    );
   }
 }, 60000); // Check every minute
 
@@ -60,23 +63,26 @@ export async function testConnection(retries = 3): Promise<boolean> {
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
       const client = await pool.connect();
-      await client.query('SELECT 1');
+      await client.query("SELECT 1");
       client.release();
       logger.info(`[Database] Connection test successful (attempt ${attempt})`);
       return true;
     } catch (error: any) {
-      logger.error(`[Database] Connection test failed (attempt ${attempt}/${retries}):`, error.message);
+      logger.error(
+        `[Database] Connection test failed (attempt ${attempt}/${retries}):`,
+        error.message,
+      );
       if (attempt < retries) {
         // Wait before retry with exponential backoff
         const delay = Math.min(1000 * Math.pow(2, attempt - 1), 10000);
         logger.info(`[Database] Retrying in ${delay}ms...`);
-        await new Promise(resolve => setTimeout(resolve, delay));
+        await new Promise((resolve) => setTimeout(resolve, delay));
       }
     }
   }
-  
+
   // BYPASS FOR DEMO: Return true even if connection fails
-  logger.warn('[Database] FORCING SUCCESSFUL STATUS FOR DEMO (DATABASE IS OFFLINE)');
+  logger.warn("[Database] FORCING SUCCESSFUL STATUS FOR DEMO (DATABASE IS OFFLINE)");
   return true;
 }
 
@@ -91,7 +97,7 @@ export function getPoolStats(): PoolStats {
   return {
     totalCount: pool.totalCount,
     idleCount: pool.idleCount,
-    waitingCount: pool.waitingCount
+    waitingCount: pool.waitingCount,
   };
 }
 
@@ -99,19 +105,21 @@ export const db = drizzle(pool, { schema });
 
 /**
  * Executes a database transaction inherently shielded by unbypassable Row-Level Security.
- * This instructs the PostgreSQL connection to execute a `SET LOCAL app.current_org_id` 
- * within the transaction block. All queries within this callback will be mathematically 
+ * This instructs the PostgreSQL connection to execute a `SET LOCAL app.current_org_id`
+ * within the transaction block. All queries within this callback will be mathematically
  * isolated to the specified organization ID by the RLS policies on the actual tables.
  */
 export async function withTenantRLS<T>(
   orgProfileId: string | number | null,
   callback: (tx: any) => Promise<T>,
-  bypassRLS = false
+  bypassRLS = false,
 ): Promise<T> {
   if (!orgProfileId && !bypassRLS) {
-    throw new Error("Critical Security Violation: Execution attempted without an active organization ID.");
+    throw new Error(
+      "Critical Security Violation: Execution attempted without an active organization ID.",
+    );
   }
-  
+
   return await db.transaction(async (tx) => {
     if (bypassRLS) {
       // In bypass mode, we set a flag that the RLS policy will respect

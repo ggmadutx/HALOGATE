@@ -105,7 +105,8 @@ Be specific, concrete, and actionable. Every "should" must have a "how".`,
       maxTokens: 1500,
       modelName: "gpt-4o-2024-08-06",
       description: "Enhanced policy generator with specific citations and concrete details",
-      changeNotes: "v1.1.0: Added requirements for specific citations, concrete timelines, responsible parties, and industry-specific best practices. Eliminated generic language. Expected: -30% 'too_generic' feedback, +0.5 rating improvement.",
+      changeNotes:
+        "v1.1.0: Added requirements for specific citations, concrete timelines, responsible parties, and industry-specific best practices. Eliminated generic language. Expected: -30% 'too_generic' feedback, +0.5 rating improvement.",
       previousVersion: "1.0.0",
       status: "draft" as const,
       trafficPercentage: 0,
@@ -214,7 +215,8 @@ Be actionable and specific. A junior engineer should be able to implement this c
       maxTokens: 2000,
       modelName: "gpt-4o-2024-08-06",
       description: "Enhanced guidance with specific deliverables, tools, and success criteria",
-      changeNotes: "v1.1.0: Added requirements for specific deliverables per step, estimated effort in hours, concrete tool names, integration examples, and measurable success criteria. Expected: -25% 'missing_details' feedback, +0.4 rating improvement, maintain 88% cache hit rate.",
+      changeNotes:
+        "v1.1.0: Added requirements for specific deliverables per step, estimated effort in hours, concrete tool names, integration examples, and measurable success criteria. Expected: -25% 'missing_details' feedback, +0.4 rating improvement, maintain 88% cache hit rate.",
       previousVersion: "1.0.0",
       status: "draft" as const,
       trafficPercentage: 0,
@@ -336,7 +338,8 @@ Remember: Be CONSERVATIVE. An overconfident assessment that fails an audit is wo
       maxTokens: 1800,
       modelName: "gpt-4o-2024-08-06",
       description: "Enhanced assessment with conservative scoring and detailed gap analysis",
-      changeNotes: "v1.1.0: Added detailed confidence scoring guidelines with conservative bias, evidence strength criteria, specific evidence gap analysis, and actionable recommendations with effort estimates. Expected: ±15% alignment with expert ratings, -20% confidence overestimation, +0.3 rating improvement.",
+      changeNotes:
+        "v1.1.0: Added detailed confidence scoring guidelines with conservative bias, evidence strength criteria, specific evidence gap analysis, and actionable recommendations with effort estimates. Expected: ±15% alignment with expert ratings, -20% confidence overestimation, +0.3 rating improvement.",
       previousVersion: "1.0.0",
       status: "draft" as const,
       trafficPercentage: 0,
@@ -345,7 +348,7 @@ Remember: Be CONSERVATIVE. An overconfident assessment that fails an audit is wo
   ];
 
   // Calculate hashes and insert
-  const templatesWithHashes = templates.map(t => {
+  const templatesWithHashes = templates.map((t) => {
     const contentToHash = t.systemPrompt + t.userPromptTemplate + t.temperature + t.maxTokens;
     return {
       ...t,
@@ -359,7 +362,8 @@ Remember: Be CONSERVATIVE. An overconfident assessment that fails an audit is wo
       await db.insert(aiPromptTemplates).values(template);
       logger.info(`  ✓ Created template: ${template.templateName} v${template.version} (improved)`);
     } catch (error: any) {
-      if (error.code === "23505") { // Duplicate key
+      if (error.code === "23505") {
+        // Duplicate key
         logger.info(`  ⚠ Template ${template.templateName} v${template.version} already exists`);
       } else {
         throw error;

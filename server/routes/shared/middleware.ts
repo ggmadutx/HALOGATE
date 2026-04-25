@@ -1,5 +1,10 @@
 import type { Request, Response, NextFunction, RequestHandler } from "express";
-import { hasPermissionSection, PlatformPermissionSection, PlatformStaffRole, platformStaff } from "@shared/schema";
+import {
+  hasPermissionSection,
+  PlatformPermissionSection,
+  PlatformStaffRole,
+  platformStaff,
+} from "@shared/schema";
 import { db } from "../../db";
 import { eq, and } from "drizzle-orm";
 import { logger } from "../../logger";
@@ -34,11 +39,7 @@ export { isAuthenticated } from "../../replit_integrations/auth";
 // and support staff need to be able to view any customer-portal endpoint
 // (otherwise they get 403s on most "read" routes that only enumerate
 // customer-side roles like admin/compliance_officer/auditor).
-const PLATFORM_STAFF_ROLES = new Set([
-  "halogate_admin",
-  "halogate_support",
-  "halogate_staff"
-]);
+const PLATFORM_STAFF_ROLES = new Set(["halogate_admin", "halogate_support", "halogate_staff"]);
 
 /**
  * Step-up authentication middleware.
@@ -47,7 +48,10 @@ const PLATFORM_STAFF_ROLES = new Set([
  */
 export function requireStepUpAuth(maxAgeMinutes: number = 15): RequestHandler {
   return (req: Request, res: Response, next: NextFunction) => {
-    const authed = typeof req.isAuthenticated === "function" ? req.isAuthenticated() : Boolean((req as any).user);
+    const authed =
+      typeof req.isAuthenticated === "function"
+        ? req.isAuthenticated()
+        : Boolean((req as any).user);
     if (!authed) {
       return res.status(401).json({ message: "Authentication required" });
     }
@@ -76,7 +80,10 @@ export function requireStepUpAuth(maxAgeMinutes: number = 15): RequestHandler {
  * Read-side audit logging middleware factory.
  * Logs access to sensitive resources (PII, Vault, etc.) to the central audit log.
  */
-export function auditReadSide(resourceType: string, action: string = "SENSITIVE_READ"): RequestHandler {
+export function auditReadSide(
+  resourceType: string,
+  action: string = "SENSITIVE_READ",
+): RequestHandler {
   return async (req: Request, res: Response, next: NextFunction) => {
     // Only log successful reads (status < 400)
     res.on("finish", async () => {
@@ -84,14 +91,14 @@ export function auditReadSide(resourceType: string, action: string = "SENSITIVE_
         try {
           const user = req.user as AuthenticatedUser | undefined;
           const orgProfileId = user?.orgProfileId;
-          
+
           await AuditLogService.log({
             orgProfileId,
             userId: user?.id || user?.claims?.sub,
             userName: user?.email,
             action,
             resourceType,
-            resourceId: req.params.id || req.query.id as string || null,
+            resourceId: req.params.id || (req.query.id as string) || null,
             details: {
               path: req.path,
               method: req.method,
@@ -115,7 +122,8 @@ export function auditReadSide(resourceType: string, action: string = "SENSITIVE_
 
 export function requireRole(...roles: string[]): RequestHandler {
   return (req: Request, res: Response, next: NextFunction) => {
-    const isAuthFn = typeof req.isAuthenticated === "function" ? req.isAuthenticated.bind(req) : null;
+    const isAuthFn =
+      typeof req.isAuthenticated === "function" ? req.isAuthenticated.bind(req) : null;
     const authed = isAuthFn ? isAuthFn() : Boolean((req as any).user);
     if (!authed) {
       return res.status(401).json({ message: "Authentication required" });
@@ -133,42 +141,51 @@ export function requireRole(...roles: string[]): RequestHandler {
     if (role && isReadMethod && PLATFORM_STAFF_ROLES.has(role)) {
       return next();
     }
-    logger.warn(`[Middleware] Access denied - required one of [${roles.join(',')}], found [${role}]`, {
-      userId: user?.id,
-      path: req.path
-    });
+    logger.warn(
+      `[Middleware] Access denied - required one of [${roles.join(",")}], found [${role}]`,
+      {
+        userId: user?.id,
+        path: req.path,
+      },
+    );
     return res.status(403).json({ message: "Insufficient permissions" });
   };
 }
 
 export function requirePlatformRole(requiredRole?: string): RequestHandler {
   return (req: Request, res: Response, next: NextFunction) => {
-    const authed = typeof req.isAuthenticated === "function" ? req.isAuthenticated() : Boolean((req as any).user);
+    const authed =
+      typeof req.isAuthenticated === "function"
+        ? req.isAuthenticated()
+        : Boolean((req as any).user);
     if (!authed) {
       return res.status(401).json({ message: "Authentication required" });
     }
     const user = req.user as AuthenticatedUser;
     const platformRoles = ["halogate_admin", "halogate_support", "halogate_staff"];
-    
+
     if (!user?.role || !platformRoles.includes(user.role)) {
       return res.status(403).json({ message: "Platform role required" });
     }
-    
+
     if (requiredRole && user.role !== requiredRole) {
       return res.status(403).json({ message: `Role '${requiredRole}' required` });
     }
-    
+
     next();
   };
 }
 
 export function requirePlatformPermission(
   sectionId: PlatformPermissionSection,
-  requiredAccess: "read" | "full" = "read"
+  requiredAccess: "read" | "full" = "read",
 ): RequestHandler {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const authed = typeof req.isAuthenticated === "function" ? req.isAuthenticated() : Boolean((req as any).user);
+      const authed =
+        typeof req.isAuthenticated === "function"
+          ? req.isAuthenticated()
+          : Boolean((req as any).user);
       if (!authed) {
         return res.status(401).json({ message: "Authentication required" });
       }
@@ -239,11 +256,14 @@ export function requirePlatformPermission(
 }
 
 export function requirePlatformPermissions(
-  permissions: { sectionId: PlatformPermissionSection; access?: "read" | "full" }[]
+  permissions: { sectionId: PlatformPermissionSection; access?: "read" | "full" }[],
 ): RequestHandler {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const authed = typeof req.isAuthenticated === "function" ? req.isAuthenticated() : Boolean((req as any).user);
+      const authed =
+        typeof req.isAuthenticated === "function"
+          ? req.isAuthenticated()
+          : Boolean((req as any).user);
       if (!authed) {
         return res.status(401).json({ message: "Authentication required" });
       }
@@ -289,7 +309,7 @@ export function requirePlatformPermissions(
       // hasPermissionSection handles owner bypass and deprecated role
       // mapping internally via resolveEffectiveStaffRole.
       const allGranted = permissions.every((perm) =>
-        hasPermissionSection(role, perm.sectionId, perm.access || "read")
+        hasPermissionSection(role, perm.sectionId, perm.access || "read"),
       );
 
       if (!allGranted) {
@@ -299,7 +319,7 @@ export function requirePlatformPermissions(
             userId: user?.claims?.sub,
             role,
             requiredPermissions: permissions,
-          }
+          },
         );
         return res.status(403).json({
           message: "Insufficient permissions for one or more required sections",
@@ -325,19 +345,19 @@ export function rateLimit(maxRequests: number = RATE_LIMIT_MAX_REQUESTS): Reques
     const ip = req.ip || req.socket.remoteAddress || "unknown";
     const now = Date.now();
     const record = rateLimitMap.get(ip);
-    
+
     if (!record || now > record.resetAt) {
       rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
       return next();
     }
-    
+
     if (record.count >= maxRequests) {
-      return res.status(429).json({ 
+      return res.status(429).json({
         message: "Rate limit exceeded. Please try again later.",
-        retryAfter: Math.ceil((record.resetAt - now) / 1000)
+        retryAfter: Math.ceil((record.resetAt - now) / 1000),
       });
     }
-    
+
     record.count++;
     next();
   };
@@ -359,9 +379,9 @@ export function validateBody(schema: any): RequestHandler {
     try {
       const result = schema.safeParse(req.body);
       if (!result.success) {
-        return res.status(400).json({ 
+        return res.status(400).json({
           message: "Validation error",
-          errors: result.error.issues 
+          errors: result.error.issues,
         });
       }
       req.body = result.data;

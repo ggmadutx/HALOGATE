@@ -27,16 +27,16 @@
  *   BTC_STALL_HOURS           Hours before a pending anchor is flagged as stalled (default: 4)
  */
 
-import { registerScheduledJob } from '../services/unifiedJobScheduler';
-import { bitcoinAnchoringService } from '../services/bitcoinAnchoringService';
-import { BitcoinTransactionBuilder } from '../services/bitcoinTransactionBuilder';
-import { sendSlackNotification } from '../utils/notifications';
-import pagerDutyService from '../services/pagerDutyService';
-import { logger } from '../logger';
-import { db } from '../db';
-import { merkleTrees, anchoringCertificates } from '@shared/schema';
-import { eq, and } from 'drizzle-orm';
-import { ethers } from 'ethers';
+import { registerScheduledJob } from "../services/unifiedJobScheduler";
+import { bitcoinAnchoringService } from "../services/bitcoinAnchoringService";
+import { BitcoinTransactionBuilder } from "../services/bitcoinTransactionBuilder";
+import { sendSlackNotification } from "../utils/notifications";
+import pagerDutyService from "../services/pagerDutyService";
+import { logger } from "../logger";
+import { db } from "../db";
+import { merkleTrees, anchoringCertificates } from "@shared/schema";
+import { eq, and } from "drizzle-orm";
+import { ethers } from "ethers";
 
 function isEvmConfigured(): boolean {
   return !!(process.env.ETH_ANCHOR_PRIVATE_KEY && process.env.ETH_ANCHOR_RPC_URL);
@@ -44,13 +44,13 @@ function isEvmConfigured(): boolean {
 
 // Minimum BTC balance before firing a low-balance warning (in sats)
 // Default: 10,000 sats — covers ~7 monthly anchors at average fees
-const BTC_LOW_BALANCE_THRESHOLD = parseInt(process.env.BTC_LOW_BALANCE_SATS || '10000', 10);
+const BTC_LOW_BALANCE_THRESHOLD = parseInt(process.env.BTC_LOW_BALANCE_SATS || "10000", 10);
 
 // Minimum ETH balance before firing a low-balance warning (in wei)
-const ETH_LOW_BALANCE_THRESHOLD = ethers.parseEther(process.env.ETH_LOW_BALANCE_ETH || '0.005');
+const ETH_LOW_BALANCE_THRESHOLD = ethers.parseEther(process.env.ETH_LOW_BALANCE_ETH || "0.005");
 
-const STALL_HOURS = parseInt(process.env.BTC_STALL_HOURS || '4', 10);
-const DEDUP_KEY_PREFIX = 'bitcoin-anchoring';
+const STALL_HOURS = parseInt(process.env.BTC_STALL_HOURS || "4", 10);
+const DEDUP_KEY_PREFIX = "bitcoin-anchoring";
 
 // In-memory set of anchor IDs for which a stall alert has already been sent
 // this session — prevents repeated alerts every 15 min for the same anchor.
@@ -59,69 +59,76 @@ const stalledAlertsSent = new Set<number>();
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function isFeeCeilingError(err: Error): boolean {
-  return err.message.includes('Fee ceiling breached');
+  return err.message.includes("Fee ceiling breached");
 }
 
 function isInsufficientFundsError(err: Error): boolean {
-  return err.message.includes('Insufficient funds') || err.message.includes('No confirmed UTXOs');
+  return err.message.includes("Insufficient funds") || err.message.includes("No confirmed UTXOs");
 }
 
 async function slackAlert(
   text: string,
-  severity: 'info' | 'warning' | 'critical',
+  severity: "info" | "warning" | "critical",
   fields: Record<string, string | number | boolean> = {},
 ): Promise<void> {
-  const attachments = Object.keys(fields).length > 0
-    ? [{
-        color: severity === 'critical' ? 'danger' : severity === 'warning' ? 'warning' : 'good',
-        fields: Object.entries(fields).map(([title, value]) => ({
-          title,
-          value: String(value),
-          short: true,
-        })),
-      }]
-    : [];
+  const attachments =
+    Object.keys(fields).length > 0
+      ? [
+          {
+            color: severity === "critical" ? "danger" : severity === "warning" ? "warning" : "good",
+            fields: Object.entries(fields).map(([title, value]) => ({
+              title,
+              value: String(value),
+              short: true,
+            })),
+          },
+        ]
+      : [];
 
-  await sendSlackNotification({ text, severity, attachments }).catch(e =>
-    logger.warn('[BitcoinAnchoringJobs] Slack notification failed:', e)
+  await sendSlackNotification({ text, severity, attachments }).catch((e) =>
+    logger.warn("[BitcoinAnchoringJobs] Slack notification failed:", e),
   );
 }
 
 async function pagerDutyAlert(
   summary: string,
-  severity: 'critical' | 'error' | 'warning',
+  severity: "critical" | "error" | "warning",
   details: Record<string, any> = {},
 ): Promise<void> {
-  await pagerDutyService.triggerAlert({
-    title: summary,
-    description: summary,
-    severity,
-    source: 'bitcoin-anchoring',
-    component: 'BitcoinAnchoringService',
-    group: 'blockchain',
-    customDetails: {
-      network: process.env.BTC_NETWORK || 'mainnet',
-      mode: BitcoinTransactionBuilder.isConfigured() ? 'LIVE' : 'SIMULATION',
-      ...details,
-    },
-  }).catch(e => logger.warn('[BitcoinAnchoringJobs] PagerDuty alert failed:', e));
+  await pagerDutyService
+    .triggerAlert({
+      title: summary,
+      description: summary,
+      severity,
+      source: "bitcoin-anchoring",
+      component: "BitcoinAnchoringService",
+      group: "blockchain",
+      customDetails: {
+        network: process.env.BTC_NETWORK || "mainnet",
+        mode: BitcoinTransactionBuilder.isConfigured() ? "LIVE" : "SIMULATION",
+        ...details,
+      },
+    })
+    .catch((e) => logger.warn("[BitcoinAnchoringJobs] PagerDuty alert failed:", e));
 }
 
 // ─── Job 1: Monthly anchoring cycle ──────────────────────────────────────────
 
 async function runMonthlyAnchoringCycle(): Promise<void> {
-  const mode = BitcoinTransactionBuilder.isConfigured() ? 'LIVE' : 'SIMULATION';
-  const network = process.env.BTC_NETWORK || 'mainnet';
-  logger.info(`[BitcoinAnchoringJobs] Starting monthly anchoring cycle (mode=${mode}, network=${network})`);
+  const mode = BitcoinTransactionBuilder.isConfigured() ? "LIVE" : "SIMULATION";
+  const network = process.env.BTC_NETWORK || "mainnet";
+  logger.info(
+    `[BitcoinAnchoringJobs] Starting monthly anchoring cycle (mode=${mode}, network=${network})`,
+  );
 
   try {
     const result = await bitcoinAnchoringService.runAnchoringCycle();
 
     if (!result) {
-      logger.info('[BitcoinAnchoringJobs] Monthly cycle: no Merkle trees found, skipping');
+      logger.info("[BitcoinAnchoringJobs] Monthly cycle: no Merkle trees found, skipping");
       await slackAlert(
-        ':information_source: *Bitcoin Anchoring* — monthly cycle skipped: no Merkle trees found.',
-        'info',
+        ":information_source: *Bitcoin Anchoring* — monthly cycle skipped: no Merkle trees found.",
+        "info",
         { network, mode },
       );
       return;
@@ -129,24 +136,23 @@ async function runMonthlyAnchoringCycle(): Promise<void> {
 
     logger.info(
       `[BitcoinAnchoringJobs] Monthly cycle complete: anchorId=${result.anchorId}, ` +
-      `tenants=${result.tenantCount}, metaRoot=${result.metaRoot.slice(0, 16)}... mode=${mode}`
+        `tenants=${result.tenantCount}, metaRoot=${result.metaRoot.slice(0, 16)}... mode=${mode}`,
     );
 
     await slackAlert(
-      mode === 'LIVE'
+      mode === "LIVE"
         ? `:white_check_mark: *Bitcoin Anchoring* — monthly anchor broadcast successfully.`
         : `:white_check_mark: *Bitcoin Anchoring* — monthly cycle complete (SIMULATION mode).`,
-      'info',
+      "info",
       {
         network,
         mode,
         anchorId: result.anchorId,
         tenants: result.tenantCount,
         metaRoot: `${result.metaRoot.slice(0, 16)}...`,
-        status: mode === 'LIVE' ? 'pending confirmation' : 'simulated',
+        status: mode === "LIVE" ? "pending confirmation" : "simulated",
       },
     );
-
   } catch (err: any) {
     logger.error(`[BitcoinAnchoringJobs] Monthly cycle failed: ${err.message}`);
 
@@ -154,31 +160,31 @@ async function runMonthlyAnchoringCycle(): Promise<void> {
       // Fees too high — not critical, just deferred
       await slackAlert(
         `:warning: *Bitcoin Anchoring* — monthly anchor deferred: fee ceiling exceeded.`,
-        'warning',
+        "warning",
         {
           network,
           error: err.message,
-          action: 'Anchor will retry next month or trigger manually when fees normalise.',
+          action: "Anchor will retry next month or trigger manually when fees normalise.",
         },
       );
     } else if (isInsufficientFundsError(err)) {
       // Wallet needs topping up — critical
-      const summary = 'Bitcoin anchoring wallet has insufficient funds';
+      const summary = "Bitcoin anchoring wallet has insufficient funds";
       await slackAlert(
         `:rotating_light: *Bitcoin Anchoring* — CRITICAL: wallet insufficient funds. Top up required.`,
-        'critical',
-        { network, error: err.message, action: 'Top up the Bitcoin funding wallet immediately.' },
+        "critical",
+        { network, error: err.message, action: "Top up the Bitcoin funding wallet immediately." },
       );
-      await pagerDutyAlert(summary, 'critical', { error: err.message });
+      await pagerDutyAlert(summary, "critical", { error: err.message });
     } else {
       // Unknown failure — critical
       const summary = `Bitcoin monthly anchor cycle failed: ${err.message}`;
       await slackAlert(
         `:rotating_light: *Bitcoin Anchoring* — CRITICAL: monthly cycle failed.`,
-        'critical',
+        "critical",
         { network, mode, error: err.message },
       );
-      await pagerDutyAlert(summary, 'critical', { error: err.message, stack: err.stack });
+      await pagerDutyAlert(summary, "critical", { error: err.message, stack: err.stack });
     }
 
     throw err; // re-throw so the scheduler records the failure
@@ -197,8 +203,8 @@ async function runConfirmationPoller(): Promise<void> {
     logger.error(`[BitcoinAnchoringJobs] Confirmation poller error: ${err.message}`);
     await slackAlert(
       `:warning: *Bitcoin Anchoring* — confirmation poller encountered an error.`,
-      'warning',
-      { error: err.message, network: process.env.BTC_NETWORK || 'mainnet' },
+      "warning",
+      { error: err.message, network: process.env.BTC_NETWORK || "mainnet" },
     );
     return;
   }
@@ -214,7 +220,7 @@ async function runConfirmationPoller(): Promise<void> {
       stalledAlertsSent.add(anchor.id);
 
       const hoursElapsed = Math.round(
-        (Date.now() - new Date(anchor.createdAt).getTime()) / 3_600_000
+        (Date.now() - new Date(anchor.createdAt).getTime()) / 3_600_000,
       );
       const summary = `Bitcoin anchor #${anchor.id} stalled — pending ${hoursElapsed}h without confirmation`;
 
@@ -222,18 +228,19 @@ async function runConfirmationPoller(): Promise<void> {
 
       await slackAlert(
         `:warning: *Bitcoin Anchoring* — anchor stalled with ${anchor.confirmations}/6 confirmations.`,
-        'warning',
+        "warning",
         {
           anchorId: anchor.id,
           txId: `${anchor.bitcoinTxId.slice(0, 16)}...`,
           hoursPending: hoursElapsed,
           confirmations: `${anchor.confirmations}/6`,
-          network: process.env.BTC_NETWORK || 'mainnet',
-          action: 'Check mempool — tx may have been dropped. May need fee-bump or manual re-anchor.',
+          network: process.env.BTC_NETWORK || "mainnet",
+          action:
+            "Check mempool — tx may have been dropped. May need fee-bump or manual re-anchor.",
         },
       );
 
-      await pagerDutyAlert(summary, 'warning', {
+      await pagerDutyAlert(summary, "warning", {
         anchorId: anchor.id,
         txId: anchor.bitcoinTxId,
         hoursPending: hoursElapsed,
@@ -248,8 +255,8 @@ async function runConfirmationPoller(): Promise<void> {
 // ─── Job 3: Wallet balance pre-flight check (25th of each month) ─────────────
 
 async function runWalletBalanceCheck(): Promise<void> {
-  logger.info('[BitcoinAnchoringJobs] Running monthly wallet balance pre-flight check');
-  const network = process.env.BTC_NETWORK || 'mainnet';
+  logger.info("[BitcoinAnchoringJobs] Running monthly wallet balance pre-flight check");
+  const network = process.env.BTC_NETWORK || "mainnet";
 
   // ── Bitcoin ────────────────────────────────────────────────────────────────
   if (BitcoinTransactionBuilder.isConfigured()) {
@@ -260,30 +267,45 @@ async function runWalletBalanceCheck(): Promise<void> {
       if (balanceSats < BTC_LOW_BALANCE_THRESHOLD) {
         const msg = `Bitcoin anchoring wallet low balance: ${balanceSats} sats (threshold: ${BTC_LOW_BALANCE_THRESHOLD} sats). Top up before the 1st.`;
         logger.warn(`[BitcoinAnchoringJobs] ${msg}`);
-        await slackAlert(`:warning: *Bitcoin Anchoring* — wallet balance low ahead of monthly anchor.`, 'warning', {
-          network,
+        await slackAlert(
+          `:warning: *Bitcoin Anchoring* — wallet balance low ahead of monthly anchor.`,
+          "warning",
+          {
+            network,
+            balanceSats,
+            thresholdSats: BTC_LOW_BALANCE_THRESHOLD,
+            action: "Top up the Bitcoin funding wallet before the 1st of the month.",
+          },
+        );
+        await pagerDutyAlert(msg, "warning", {
           balanceSats,
           thresholdSats: BTC_LOW_BALANCE_THRESHOLD,
-          action: 'Top up the Bitcoin funding wallet before the 1st of the month.',
         });
-        await pagerDutyAlert(msg, 'warning', { balanceSats, thresholdSats: BTC_LOW_BALANCE_THRESHOLD });
       } else {
         logger.info(`[BitcoinAnchoringJobs] BTC wallet balance OK: ${balanceSats} sats`);
-        await slackAlert(`:white_check_mark: *Bitcoin Anchoring* — wallet balance pre-flight OK.`, 'info', {
-          network,
-          balanceSats,
-          thresholdSats: BTC_LOW_BALANCE_THRESHOLD,
-        });
+        await slackAlert(
+          `:white_check_mark: *Bitcoin Anchoring* — wallet balance pre-flight OK.`,
+          "info",
+          {
+            network,
+            balanceSats,
+            thresholdSats: BTC_LOW_BALANCE_THRESHOLD,
+          },
+        );
       }
     } catch (err: any) {
       logger.warn(`[BitcoinAnchoringJobs] BTC balance check failed: ${err.message}`);
-      await slackAlert(`:warning: *Bitcoin Anchoring* — could not fetch wallet balance.`, 'warning', {
-        network,
-        error: err.message,
-      });
+      await slackAlert(
+        `:warning: *Bitcoin Anchoring* — could not fetch wallet balance.`,
+        "warning",
+        {
+          network,
+          error: err.message,
+        },
+      );
     }
   } else {
-    logger.info('[BitcoinAnchoringJobs] BTC balance check skipped — simulation mode');
+    logger.info("[BitcoinAnchoringJobs] BTC balance check skipped — simulation mode");
   }
 
   // ── EVM ───────────────────────────────────────────────────────────────────
@@ -291,24 +313,26 @@ async function runWalletBalanceCheck(): Promise<void> {
     try {
       const provider = new ethers.JsonRpcProvider(process.env.ETH_ANCHOR_RPC_URL);
       const signer = new ethers.Wallet(
-        `0x${process.env.ETH_ANCHOR_PRIVATE_KEY!.replace(/^0x/, '')}`,
+        `0x${process.env.ETH_ANCHOR_PRIVATE_KEY!.replace(/^0x/, "")}`,
         provider,
       );
       const balanceWei = await provider.getBalance(signer.address);
-      const evmNetwork = process.env.ETH_ANCHOR_NETWORK || 'sepolia';
+      const evmNetwork = process.env.ETH_ANCHOR_NETWORK || "sepolia";
 
       if (balanceWei < ETH_LOW_BALANCE_THRESHOLD) {
         const balanceEth = ethers.formatEther(balanceWei);
         const msg = `EVM anchoring wallet low balance: ${balanceEth} ETH (threshold: ${ethers.formatEther(ETH_LOW_BALANCE_THRESHOLD)} ETH)`;
         logger.warn(`[BitcoinAnchoringJobs] ${msg}`);
-        await slackAlert(`:warning: *EVM Anchoring* — wallet balance low.`, 'warning', {
+        await slackAlert(`:warning: *EVM Anchoring* — wallet balance low.`, "warning", {
           network: evmNetwork,
           balanceEth,
           thresholdEth: ethers.formatEther(ETH_LOW_BALANCE_THRESHOLD),
-          action: 'Top up ETH_ANCHOR_PRIVATE_KEY wallet.',
+          action: "Top up ETH_ANCHOR_PRIVATE_KEY wallet.",
         });
       } else {
-        logger.info(`[BitcoinAnchoringJobs] EVM wallet balance OK: ${ethers.formatEther(balanceWei)} ETH`);
+        logger.info(
+          `[BitcoinAnchoringJobs] EVM wallet balance OK: ${ethers.formatEther(balanceWei)} ETH`,
+        );
       }
     } catch (err: any) {
       logger.warn(`[BitcoinAnchoringJobs] EVM balance check failed: ${err.message}`);
@@ -322,15 +346,14 @@ async function runEvmConfirmationPoller(): Promise<void> {
   if (!isEvmConfigured()) return;
 
   // Find merkle trees anchored on EVM but awaiting block confirmation
-  const pending = await db.select({
-    id: merkleTrees.id,
-    transactionHash: merkleTrees.transactionHash,
-    chain: merkleTrees.chain,
-  })
+  const pending = await db
+    .select({
+      id: merkleTrees.id,
+      transactionHash: merkleTrees.transactionHash,
+      chain: merkleTrees.chain,
+    })
     .from(merkleTrees)
-    .where(and(
-      eq(merkleTrees.blockNumber, 'pending'),
-    ));
+    .where(and(eq(merkleTrees.blockNumber, "pending")));
 
   if (pending.length === 0) return;
 
@@ -347,16 +370,17 @@ async function runEvmConfirmationPoller(): Promise<void> {
       const blockNumber = String(receipt.blockNumber);
 
       // Update the merkle tree
-      await db.update(merkleTrees)
-        .set({ blockNumber })
-        .where(eq(merkleTrees.id, tree.id));
+      await db.update(merkleTrees).set({ blockNumber }).where(eq(merkleTrees.id, tree.id));
 
       // Update any certificates linked to this tree
-      await db.update(anchoringCertificates)
+      await db
+        .update(anchoringCertificates)
         .set({ blockNumber })
         .where(eq(anchoringCertificates.treeId, tree.id));
 
-      logger.info(`[BitcoinAnchoringJobs] EVM tree ${tree.id} confirmed at block ${blockNumber} (${tree.transactionHash.slice(0, 16)}...)`);
+      logger.info(
+        `[BitcoinAnchoringJobs] EVM tree ${tree.id} confirmed at block ${blockNumber} (${tree.transactionHash.slice(0, 16)}...)`,
+      );
     } catch (err: any) {
       logger.warn(`[BitcoinAnchoringJobs] EVM poller failed for tree ${tree.id}: ${err.message}`);
     }
@@ -367,70 +391,52 @@ async function runEvmConfirmationPoller(): Promise<void> {
 
 export function registerBitcoinAnchoringJobs(): void {
   // Monthly anchoring: 1st of each month at 00:00 UTC
-  registerScheduledJob(
-    'Bitcoin Monthly Anchor',
-    '0 0 1 * *',
-    runMonthlyAnchoringCycle,
-    {
-      id: 'bitcoin-monthly-anchor',
-      description: 'Anchor the monthly meta Merkle root to Bitcoin via OP_RETURN',
-      priority: 'critical',
-      category: 'blockchain',
-      timeoutMs: 300_000,
-      retryOnFailure: true,
-      maxRetries: 2,
-    }
-  );
+  registerScheduledJob("Bitcoin Monthly Anchor", "0 0 1 * *", runMonthlyAnchoringCycle, {
+    id: "bitcoin-monthly-anchor",
+    description: "Anchor the monthly meta Merkle root to Bitcoin via OP_RETURN",
+    priority: "critical",
+    category: "blockchain",
+    timeoutMs: 300_000,
+    retryOnFailure: true,
+    maxRetries: 2,
+  });
 
   // Confirmation poller: every 15 minutes
-  registerScheduledJob(
-    'Bitcoin Confirmation Poller',
-    '*/15 * * * *',
-    runConfirmationPoller,
-    {
-      id: 'bitcoin-confirm-poller',
-      description: 'Poll Blockstream for pending Bitcoin anchor confirmations and detect stalls',
-      priority: 'high',
-      category: 'blockchain',
-      timeoutMs: 120_000,
-      retryOnFailure: false,
-    }
-  );
+  registerScheduledJob("Bitcoin Confirmation Poller", "*/15 * * * *", runConfirmationPoller, {
+    id: "bitcoin-confirm-poller",
+    description: "Poll Blockstream for pending Bitcoin anchor confirmations and detect stalls",
+    priority: "high",
+    category: "blockchain",
+    timeoutMs: 120_000,
+    retryOnFailure: false,
+  });
 
   // Wallet balance pre-flight: 25th of each month at 09:00 UTC
-  registerScheduledJob(
-    'Anchoring Wallet Balance Check',
-    '0 9 25 * *',
-    runWalletBalanceCheck,
-    {
-      id: 'anchoring-wallet-balance-check',
-      description: 'Check BTC and EVM wallet balances ahead of the monthly anchor on the 1st',
-      priority: 'high',
-      category: 'blockchain',
-      timeoutMs: 60_000,
-      retryOnFailure: false,
-    }
-  );
+  registerScheduledJob("Anchoring Wallet Balance Check", "0 9 25 * *", runWalletBalanceCheck, {
+    id: "anchoring-wallet-balance-check",
+    description: "Check BTC and EVM wallet balances ahead of the monthly anchor on the 1st",
+    priority: "high",
+    category: "blockchain",
+    timeoutMs: 60_000,
+    retryOnFailure: false,
+  });
 
   // EVM confirmation poller: every 15 minutes
-  registerScheduledJob(
-    'EVM Confirmation Poller',
-    '*/15 * * * *',
-    runEvmConfirmationPoller,
-    {
-      id: 'evm-confirm-poller',
-      description: 'Poll EVM provider for pending merkle tree transaction confirmations',
-      priority: 'high',
-      category: 'blockchain',
-      timeoutMs: 120_000,
-      retryOnFailure: false,
-    }
-  );
+  registerScheduledJob("EVM Confirmation Poller", "*/15 * * * *", runEvmConfirmationPoller, {
+    id: "evm-confirm-poller",
+    description: "Poll EVM provider for pending merkle tree transaction confirmations",
+    priority: "high",
+    category: "blockchain",
+    timeoutMs: 120_000,
+    retryOnFailure: false,
+  });
 
-  const mode = BitcoinTransactionBuilder.isConfigured() ? 'LIVE' : 'SIMULATION';
-  logger.info('[BitcoinAnchoringJobs] Registered:');
+  const mode = BitcoinTransactionBuilder.isConfigured() ? "LIVE" : "SIMULATION";
+  logger.info("[BitcoinAnchoringJobs] Registered:");
   logger.info(`  - Bitcoin Monthly Anchor:          0 0 1 * *   (mode=${mode})`);
-  logger.info(`  - Bitcoin Confirmation Poller:     */15 * * * * (stall threshold=${STALL_HOURS}h)`);
-  logger.info('  - Anchoring Wallet Balance Check:  0 9 25 * *');
-  logger.info('  - EVM Confirmation Poller:         */15 * * * *');
+  logger.info(
+    `  - Bitcoin Confirmation Poller:     */15 * * * * (stall threshold=${STALL_HOURS}h)`,
+  );
+  logger.info("  - Anchoring Wallet Balance Check:  0 9 25 * *");
+  logger.info("  - EVM Confirmation Poller:         */15 * * * *");
 }

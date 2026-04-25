@@ -13,8 +13,14 @@ export class ExtractionAgent {
   /**
    * Scans a cloud environment and extracts evidence for a specific control
    */
-  async extractEvidence(orgProfileId: string, controlId: string, provider: "aws" | "azure" | "neon" = "neon") {
-    logger.info(`[ExtractionAgent] Harvesting evidence for control ${controlId} from ${provider} for org ${orgProfileId}`);
+  async extractEvidence(
+    orgProfileId: string,
+    controlId: string,
+    provider: "aws" | "azure" | "neon" = "neon",
+  ) {
+    logger.info(
+      `[ExtractionAgent] Harvesting evidence for control ${controlId} from ${provider} for org ${orgProfileId}`,
+    );
 
     // Simulation of cloud-native evidence harvesting
     const evidenceItem = {
@@ -23,7 +29,7 @@ export class ExtractionAgent {
       description: `Cloud Config Snapshot: ${controlId} compliance proof`,
       integrityHash: `SHA-256-${crypto.randomBytes(8).toString("hex")}`,
       collectedBy: "ExtractionAgent",
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
 
     // 1. Persist the evidence to the control_evidence table (Value-Add: Real Persistence)
@@ -38,7 +44,7 @@ export class ExtractionAgent {
         status: "verified",
         notes: `Automatically harvested via HALOGATE ExtractionAgent. Hash: ${evidenceItem.integrityHash}`,
         collectedAt: new Date(),
-        metadata: evidenceItem
+        metadata: evidenceItem,
       });
       logger.info(`[ExtractionAgent] Evidence persisted for control ${controlId}`);
     } catch (err) {
@@ -51,14 +57,14 @@ export class ExtractionAgent {
       action: "EVIDENCE_EXTRACTION",
       actor: "ExtractionAgent",
       target: controlId,
-      metadata: { itemsFound: 1, provider, hash: evidenceItem.integrityHash }
+      metadata: { itemsFound: 1, provider, hash: evidenceItem.integrityHash },
     });
 
     return {
       success: true,
       controlId,
       evidenceItem,
-      message: "Cloud evidence successfully harvested and pinned to the immutable ledger."
+      message: "Cloud evidence successfully harvested and pinned to the immutable ledger.",
     };
   }
 
@@ -67,12 +73,12 @@ export class ExtractionAgent {
    */
   async seedSovereignEvidence(orgProfileId: string) {
     logger.info(`[ExtractionAgent] Seeding autonomous evidence for demo org ${orgProfileId}`);
-    
+
     const sampleControls = ["AC-1", "IA-2", "SC-7"]; // NIST 800-53 controls
     for (const ctrl of sampleControls) {
       await this.extractEvidence(orgProfileId, ctrl, "aws");
     }
-    
+
     return { success: true, seededCount: sampleControls.length };
   }
 }

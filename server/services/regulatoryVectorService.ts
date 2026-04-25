@@ -9,7 +9,10 @@ import { logger } from "../logger";
 let openai: OpenAI | null = null;
 function getOpenAI(): OpenAI {
   if (!openai) {
-    const apiKey = process.env.OPENAI_API_KEY || process.env.AI_INTEGRATIONS_OPENAI_API_KEY || "mock-key-for-initialization";
+    const apiKey =
+      process.env.OPENAI_API_KEY ||
+      process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
+      "mock-key-for-initialization";
     openai = new OpenAI({ apiKey });
   }
   return openai;
@@ -19,7 +22,7 @@ const EMBEDDING_MODEL = "text-embedding-3-small"; // 1536 dimensions
 
 /**
  * Regulatory Vector Service
- * 
+ *
  * Gap 4: Verifiable Citations.
  * Manages semantic storage and retrieval for primary legal texts.
  */
@@ -44,31 +47,28 @@ class RegulatoryVectorService {
    * Semantically retrieves relevant articles from the vault
    */
   public async findRelevantArticles(
-    query: string, 
-    regulationCode?: string, 
-    limit: number = 5
+    query: string,
+    regulationCode?: string,
+    limit: number = 5,
   ): Promise<any[]> {
     try {
       const queryEmbedding = await this.generateEmbedding(query);
-      
+
       // Calculate cosine distance using Drizzle's helper
       const similarity = sql`1 - (${cosineDistance(regulatoryVault.embedding, queryEmbedding)})`;
 
-      const results = await db.select({
-        id: regulatoryVault.id,
-        reference: regulatoryVault.reference,
-        content: regulatoryVault.content,
-        regulationCode: regulatoryVault.regulationCode,
-        similarity: similarity,
-      })
-      .from(regulatoryVault)
-      .where(
-        regulationCode 
-          ? and(eq(regulatoryVault.regulationCode, regulationCode)) 
-          : undefined
-      )
-      .orderBy((t) => desc(t.similarity))
-      .limit(limit);
+      const results = await db
+        .select({
+          id: regulatoryVault.id,
+          reference: regulatoryVault.reference,
+          content: regulatoryVault.content,
+          regulationCode: regulatoryVault.regulationCode,
+          similarity: similarity,
+        })
+        .from(regulatoryVault)
+        .where(regulationCode ? and(eq(regulatoryVault.regulationCode, regulationCode)) : undefined)
+        .orderBy((t) => desc(t.similarity))
+        .limit(limit);
 
       return results;
     } catch (err) {
@@ -89,23 +89,25 @@ class RegulatoryVectorService {
         .where(
           and(
             eq(regulatoryVault.regulationCode, entry.regulationCode),
-            eq(regulatoryVault.reference, entry.reference)
-          )
+            eq(regulatoryVault.reference, entry.reference),
+          ),
         )
         .limit(1);
 
       if (existing.length > 0) {
-        logger.info(`[RegulatoryVector] Chunk ${entry.regulationCode} ${entry.reference} already exists, skipping.`);
+        logger.info(
+          `[RegulatoryVector] Chunk ${entry.regulationCode} ${entry.reference} already exists, skipping.`,
+        );
         return;
       }
 
       const embedding = await this.generateEmbedding(entry.content);
-      
+
       await db.insert(regulatoryVault).values({
         ...entry,
-        embedding
+        embedding,
       });
-      
+
       logger.info(`[RegulatoryVector] Ingested ${entry.regulationCode} ${entry.reference}`);
     } catch (err) {
       logger.error(`[RegulatoryVector] Failed to ingest chunk ${entry.reference}`, err);

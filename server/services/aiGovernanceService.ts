@@ -1,14 +1,14 @@
 import { db } from "../db";
 import { eq, and, desc, sql } from "drizzle-orm";
-import { 
-  aiSystems, 
-  aiAssessments, 
-  biasTests, 
-  trainingDatasets, 
-  aiRiskAssessments, 
+import {
+  aiSystems,
+  aiAssessments,
+  biasTests,
+  trainingDatasets,
+  aiRiskAssessments,
   aiGovernancePolicies,
   aiSystemControlMappings,
-  users
+  users,
 } from "@shared/schema";
 import { logger } from "../logger";
 import { forensicLedgerService } from "./forensicLedgerService";
@@ -21,12 +21,20 @@ export class AiGovernanceService {
    */
   async getSystems(orgProfileId: string) {
     TenantEnforcement.requireTenant(orgProfileId);
-    return db.select().from(aiSystems).where(eq(aiSystems.orgProfileId, orgProfileId)).orderBy(desc(aiSystems.createdAt));
+    return db
+      .select()
+      .from(aiSystems)
+      .where(eq(aiSystems.orgProfileId, orgProfileId))
+      .orderBy(desc(aiSystems.createdAt));
   }
 
   async getSystemById(id: string, orgProfileId: string) {
     TenantEnforcement.requireTenant(orgProfileId);
-    const [system] = await db.select().from(aiSystems).where(and(eq(aiSystems.id, id), eq(aiSystems.orgProfileId, orgProfileId))).limit(1);
+    const [system] = await db
+      .select()
+      .from(aiSystems)
+      .where(and(eq(aiSystems.id, id), eq(aiSystems.orgProfileId, orgProfileId)))
+      .limit(1);
     return system;
   }
 
@@ -46,7 +54,8 @@ export class AiGovernanceService {
 
   async updateSystem(id: string, orgProfileId: string, role: string, data: any) {
     TenantEnforcement.validateContext(orgProfileId, role);
-    const [updated] = await db.update(aiSystems)
+    const [updated] = await db
+      .update(aiSystems)
       .set({ ...data, updatedAt: new Date() })
       .where(and(eq(aiSystems.id, id), eq(aiSystems.orgProfileId, orgProfileId)))
       .returning();
@@ -59,7 +68,7 @@ export class AiGovernanceService {
     if (!system) throw new Error("AI System not found");
 
     const updated = await this.updateSystem(id, orgProfileId, role, { status: "pending_review" });
-    
+
     // Trigger Notifications
     try {
       await this.notifyGovernanceTeam(orgProfileId, system);
@@ -70,7 +79,13 @@ export class AiGovernanceService {
     return updated;
   }
 
-  async approveSystem(id: string, orgProfileId: string, role: string, reviewerId: string, notes?: string) {
+  async approveSystem(
+    id: string,
+    orgProfileId: string,
+    role: string,
+    reviewerId: string,
+    notes?: string,
+  ) {
     TenantEnforcement.validateContext(orgProfileId, role);
     const system = await this.getSystemById(id, orgProfileId);
     if (!system) throw new Error("AI System not found");
@@ -81,28 +96,34 @@ export class AiGovernanceService {
       approvedAt: new Date(),
       reviewNotes: notes,
       rejectedBy: null,
-      rejectedAt: null
+      rejectedAt: null,
     });
 
     // Anchor the governance decision
     await forensicLedgerService.logAgentDecision(
       "mila-sentinel",
       "AI_SYSTEM_APPROVED",
-      { 
-        systemId: id, 
-        name: system.name, 
-        reviewerId, 
+      {
+        systemId: id,
+        name: system.name,
+        reviewerId,
         notes,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       },
       orgProfileId,
-      { confidence: 1.0, logicBranch: "governance-approval" }
+      { confidence: 1.0, logicBranch: "governance-approval" },
     );
 
     return updated;
   }
 
-  async rejectSystem(id: string, orgProfileId: string, role: string, reviewerId: string, notes: string) {
+  async rejectSystem(
+    id: string,
+    orgProfileId: string,
+    role: string,
+    reviewerId: string,
+    notes: string,
+  ) {
     TenantEnforcement.validateContext(orgProfileId, role);
     const system = await this.getSystemById(id, orgProfileId);
     if (!system) throw new Error("AI System not found");
@@ -113,22 +134,22 @@ export class AiGovernanceService {
       rejectedAt: new Date(),
       reviewNotes: notes,
       approvedBy: null,
-      approvedAt: null
+      approvedAt: null,
     });
 
     // Anchor the governance decision
     await forensicLedgerService.logAgentDecision(
       "mila-sentinel",
       "AI_SYSTEM_REJECTED",
-      { 
-        systemId: id, 
-        name: system.name, 
-        reviewerId, 
+      {
+        systemId: id,
+        name: system.name,
+        reviewerId,
         notes,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       },
       orgProfileId,
-      { confidence: 1.0, logicBranch: "governance-rejection" }
+      { confidence: 1.0, logicBranch: "governance-rejection" },
     );
 
     return updated;
@@ -139,12 +160,21 @@ export class AiGovernanceService {
    */
   async getAssessments(aiSystemId: string, orgProfileId: string) {
     TenantEnforcement.requireTenant(orgProfileId);
-    return db.select().from(aiAssessments).where(and(eq(aiAssessments.aiSystemId, aiSystemId), eq(aiAssessments.orgProfileId, orgProfileId))).orderBy(desc(aiAssessments.createdAt));
+    return db
+      .select()
+      .from(aiAssessments)
+      .where(
+        and(eq(aiAssessments.aiSystemId, aiSystemId), eq(aiAssessments.orgProfileId, orgProfileId)),
+      )
+      .orderBy(desc(aiAssessments.createdAt));
   }
 
   async createAssessment(orgProfileId: string, role: string, data: any) {
     TenantEnforcement.validateContext(orgProfileId, role);
-    const [assessment] = await db.insert(aiAssessments).values({ ...data, orgProfileId }).returning();
+    const [assessment] = await db
+      .insert(aiAssessments)
+      .values({ ...data, orgProfileId })
+      .returning();
     return assessment;
   }
 
@@ -153,12 +183,19 @@ export class AiGovernanceService {
    */
   async getBiasTests(aiSystemId: string, orgProfileId: string) {
     TenantEnforcement.requireTenant(orgProfileId);
-    return db.select().from(biasTests).where(and(eq(biasTests.aiSystemId, aiSystemId), eq(biasTests.orgProfileId, orgProfileId))).orderBy(desc(biasTests.createdAt));
+    return db
+      .select()
+      .from(biasTests)
+      .where(and(eq(biasTests.aiSystemId, aiSystemId), eq(biasTests.orgProfileId, orgProfileId)))
+      .orderBy(desc(biasTests.createdAt));
   }
 
   async createBiasTest(orgProfileId: string, role: string, data: any) {
     TenantEnforcement.validateContext(orgProfileId, role);
-    const [test] = await db.insert(biasTests).values({ ...data, orgProfileId }).returning();
+    const [test] = await db
+      .insert(biasTests)
+      .values({ ...data, orgProfileId })
+      .returning();
     return test;
   }
 
@@ -167,12 +204,24 @@ export class AiGovernanceService {
    */
   async getDatasets(aiSystemId: string, orgProfileId: string) {
     TenantEnforcement.requireTenant(orgProfileId);
-    return db.select().from(trainingDatasets).where(and(eq(trainingDatasets.aiSystemId, aiSystemId), eq(trainingDatasets.orgProfileId, orgProfileId))).orderBy(desc(trainingDatasets.createdAt));
+    return db
+      .select()
+      .from(trainingDatasets)
+      .where(
+        and(
+          eq(trainingDatasets.aiSystemId, aiSystemId),
+          eq(trainingDatasets.orgProfileId, orgProfileId),
+        ),
+      )
+      .orderBy(desc(trainingDatasets.createdAt));
   }
 
   async createDataset(orgProfileId: string, role: string, data: any) {
     TenantEnforcement.validateContext(orgProfileId, role);
-    const [dataset] = await db.insert(trainingDatasets).values({ ...data, orgProfileId }).returning();
+    const [dataset] = await db
+      .insert(trainingDatasets)
+      .values({ ...data, orgProfileId })
+      .returning();
     return dataset;
   }
 
@@ -181,27 +230,50 @@ export class AiGovernanceService {
    */
   async getRiskAssessments(aiSystemId: string, orgProfileId: string) {
     TenantEnforcement.requireTenant(orgProfileId);
-    return db.select().from(aiRiskAssessments).where(and(eq(aiRiskAssessments.aiSystemId, aiSystemId), eq(aiRiskAssessments.orgProfileId, orgProfileId))).orderBy(desc(aiRiskAssessments.createdAt));
+    return db
+      .select()
+      .from(aiRiskAssessments)
+      .where(
+        and(
+          eq(aiRiskAssessments.aiSystemId, aiSystemId),
+          eq(aiRiskAssessments.orgProfileId, orgProfileId),
+        ),
+      )
+      .orderBy(desc(aiRiskAssessments.createdAt));
   }
 
   async createRiskAssessment(orgProfileId: string, role: string, data: any) {
     TenantEnforcement.validateContext(orgProfileId, role);
-    const [assessment] = await db.insert(aiRiskAssessments).values({ ...data, orgProfileId }).returning();
+    const [assessment] = await db
+      .insert(aiRiskAssessments)
+      .values({ ...data, orgProfileId })
+      .returning();
     return assessment;
   }
 
   async updateRiskAssessment(id: string, orgProfileId: string, role: string, data: any) {
     TenantEnforcement.validateContext(orgProfileId, role);
-    const [updated] = await db.update(aiRiskAssessments)
+    const [updated] = await db
+      .update(aiRiskAssessments)
       .set({ ...data, updatedAt: new Date() })
       .where(and(eq(aiRiskAssessments.id, id), eq(aiRiskAssessments.orgProfileId, orgProfileId)))
       .returning();
     return updated;
   }
 
-  async approveRiskAssessment(id: string, orgProfileId: string, role: string, reviewerId: string, notes?: string) {
+  async approveRiskAssessment(
+    id: string,
+    orgProfileId: string,
+    role: string,
+    reviewerId: string,
+    notes?: string,
+  ) {
     TenantEnforcement.validateContext(orgProfileId, role);
-    const [assessment] = await db.select().from(aiRiskAssessments).where(and(eq(aiRiskAssessments.id, id), eq(aiRiskAssessments.orgProfileId, orgProfileId))).limit(1);
+    const [assessment] = await db
+      .select()
+      .from(aiRiskAssessments)
+      .where(and(eq(aiRiskAssessments.id, id), eq(aiRiskAssessments.orgProfileId, orgProfileId)))
+      .limit(1);
     if (!assessment) throw new Error("Risk Assessment not found");
 
     const updated = await this.updateRiskAssessment(id, orgProfileId, role, {
@@ -210,30 +282,40 @@ export class AiGovernanceService {
       approvedAt: new Date(),
       reviewNotes: notes,
       rejectedBy: null,
-      rejectedAt: null
+      rejectedAt: null,
     });
 
     // Anchor the governance decision
     await forensicLedgerService.logAgentDecision(
       "mila-sentinel",
       "AI_RISK_ASSESSMENT_APPROVED",
-      { 
-        assessmentId: id, 
-        systemId: assessment.aiSystemId, 
-        reviewerId, 
+      {
+        assessmentId: id,
+        systemId: assessment.aiSystemId,
+        reviewerId,
         notes,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       },
       orgProfileId,
-      { confidence: 1.0, logicBranch: "governance-approval" }
+      { confidence: 1.0, logicBranch: "governance-approval" },
     );
 
     return updated;
   }
 
-  async rejectRiskAssessment(id: string, orgProfileId: string, role: string, reviewerId: string, notes: string) {
+  async rejectRiskAssessment(
+    id: string,
+    orgProfileId: string,
+    role: string,
+    reviewerId: string,
+    notes: string,
+  ) {
     TenantEnforcement.validateContext(orgProfileId, role);
-    const [assessment] = await db.select().from(aiRiskAssessments).where(and(eq(aiRiskAssessments.id, id), eq(aiRiskAssessments.orgProfileId, orgProfileId))).limit(1);
+    const [assessment] = await db
+      .select()
+      .from(aiRiskAssessments)
+      .where(and(eq(aiRiskAssessments.id, id), eq(aiRiskAssessments.orgProfileId, orgProfileId)))
+      .limit(1);
     if (!assessment) throw new Error("Risk Assessment not found");
 
     const updated = await this.updateRiskAssessment(id, orgProfileId, role, {
@@ -242,22 +324,22 @@ export class AiGovernanceService {
       rejectedAt: new Date(),
       reviewNotes: notes,
       approvedBy: null,
-      approvedAt: null
+      approvedAt: null,
     });
 
     // Anchor the governance decision
     await forensicLedgerService.logAgentDecision(
       "mila-sentinel",
       "AI_RISK_ASSESSMENT_REJECTED",
-      { 
-        assessmentId: id, 
-        systemId: assessment.aiSystemId, 
-        reviewerId, 
+      {
+        assessmentId: id,
+        systemId: assessment.aiSystemId,
+        reviewerId,
         notes,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       },
       orgProfileId,
-      { confidence: 1.0, logicBranch: "governance-rejection" }
+      { confidence: 1.0, logicBranch: "governance-rejection" },
     );
 
     return updated;
@@ -268,27 +350,42 @@ export class AiGovernanceService {
    */
   async getPolicies(orgProfileId: string) {
     TenantEnforcement.requireTenant(orgProfileId);
-    return db.select().from(aiGovernancePolicies).where(eq(aiGovernancePolicies.orgProfileId, orgProfileId)).orderBy(desc(aiGovernancePolicies.createdAt));
+    return db
+      .select()
+      .from(aiGovernancePolicies)
+      .where(eq(aiGovernancePolicies.orgProfileId, orgProfileId))
+      .orderBy(desc(aiGovernancePolicies.createdAt));
   }
 
   async createPolicy(orgProfileId: string, role: string, data: any) {
     TenantEnforcement.validateContext(orgProfileId, role);
-    const [policy] = await db.insert(aiGovernancePolicies).values({ ...data, orgProfileId }).returning();
+    const [policy] = await db
+      .insert(aiGovernancePolicies)
+      .values({ ...data, orgProfileId })
+      .returning();
     return policy;
   }
 
   async updatePolicy(id: string, orgProfileId: string, role: string, data: any) {
     TenantEnforcement.validateContext(orgProfileId, role);
-    const [updated] = await db.update(aiGovernancePolicies)
+    const [updated] = await db
+      .update(aiGovernancePolicies)
       .set({ ...data, updatedAt: new Date() })
-      .where(and(eq(aiGovernancePolicies.id, id), eq(aiGovernancePolicies.orgProfileId, orgProfileId)))
+      .where(
+        and(eq(aiGovernancePolicies.id, id), eq(aiGovernancePolicies.orgProfileId, orgProfileId)),
+      )
       .returning();
     return updated;
   }
 
   async deletePolicy(id: string, orgProfileId: string, role: string) {
     TenantEnforcement.validateContext(orgProfileId, role);
-    return db.delete(aiGovernancePolicies).where(and(eq(aiGovernancePolicies.id, id), eq(aiGovernancePolicies.orgProfileId, orgProfileId))).returning();
+    return db
+      .delete(aiGovernancePolicies)
+      .where(
+        and(eq(aiGovernancePolicies.id, id), eq(aiGovernancePolicies.orgProfileId, orgProfileId)),
+      )
+      .returning();
   }
 
   /**
@@ -296,29 +393,38 @@ export class AiGovernanceService {
    */
   async getControlMappings(aiSystemId: string, orgProfileId: string) {
     TenantEnforcement.requireTenant(orgProfileId);
-    return db.select()
+    return db
+      .select()
       .from(aiSystemControlMappings)
-      .where(and(
-        eq(aiSystemControlMappings.aiSystemId, aiSystemId),
-        eq(aiSystemControlMappings.orgProfileId, orgProfileId)
-      ))
+      .where(
+        and(
+          eq(aiSystemControlMappings.aiSystemId, aiSystemId),
+          eq(aiSystemControlMappings.orgProfileId, orgProfileId),
+        ),
+      )
       .orderBy(aiSystemControlMappings.controlId);
   }
 
   async createControlMapping(orgProfileId: string, role: string, data: any) {
     TenantEnforcement.validateContext(orgProfileId, role);
-    const [mapping] = await db.insert(aiSystemControlMappings).values({ ...data, orgProfileId }).returning();
+    const [mapping] = await db
+      .insert(aiSystemControlMappings)
+      .values({ ...data, orgProfileId })
+      .returning();
     return mapping;
   }
 
   async updateControlMapping(id: string, orgProfileId: string, role: string, data: any) {
     TenantEnforcement.validateContext(orgProfileId, role);
-    const [updated] = await db.update(aiSystemControlMappings)
+    const [updated] = await db
+      .update(aiSystemControlMappings)
       .set({ ...data, updatedAt: new Date() })
-      .where(and(
-        eq(aiSystemControlMappings.id, id),
-        eq(aiSystemControlMappings.orgProfileId, orgProfileId)
-      ))
+      .where(
+        and(
+          eq(aiSystemControlMappings.id, id),
+          eq(aiSystemControlMappings.orgProfileId, orgProfileId),
+        ),
+      )
       .returning();
     return updated;
   }
@@ -329,59 +435,67 @@ export class AiGovernanceService {
   async getGovernanceReportSummary(orgProfileId: string) {
     TenantEnforcement.requireTenant(orgProfileId);
     // 1. Total Inventory
-    const [systemsCount] = await db.select({ count: sql<number>`count(*)::int` })
+    const [systemsCount] = await db
+      .select({ count: sql<number>`count(*)::int` })
       .from(aiSystems)
       .where(eq(aiSystems.orgProfileId, orgProfileId));
 
     // 2. Risk Distribution
-    const riskDistribution = await db.select({
-      category: aiSystems.riskCategory,
-      count: sql<number>`count(*)::int`
-    })
-    .from(aiSystems)
-    .where(eq(aiSystems.orgProfileId, orgProfileId))
-    .groupBy(aiSystems.riskCategory);
+    const riskDistribution = await db
+      .select({
+        category: aiSystems.riskCategory,
+        count: sql<number>`count(*)::int`,
+      })
+      .from(aiSystems)
+      .where(eq(aiSystems.orgProfileId, orgProfileId))
+      .groupBy(aiSystems.riskCategory);
 
     // 3. Status Distribution
-    const statusDistribution = await db.select({
-      status: aiSystems.status,
-      count: sql<number>`count(*)::int`
-    })
-    .from(aiSystems)
-    .where(eq(aiSystems.orgProfileId, orgProfileId))
-    .groupBy(aiSystems.status);
+    const statusDistribution = await db
+      .select({
+        status: aiSystems.status,
+        count: sql<number>`count(*)::int`,
+      })
+      .from(aiSystems)
+      .where(eq(aiSystems.orgProfileId, orgProfileId))
+      .groupBy(aiSystems.status);
 
     // 4. Compliance Average % (Aggregate implementation across all mappings)
-    const [mappingStats] = await db.select({
-      total: sql<number>`count(*)::int`,
-      implemented: sql<number>`count(*) filter (where implementation_status = 'implemented')::int`
-    })
-    .from(aiSystemControlMappings)
-    .where(eq(aiSystemControlMappings.orgProfileId, orgProfileId));
+    const [mappingStats] = await db
+      .select({
+        total: sql<number>`count(*)::int`,
+        implemented: sql<number>`count(*) filter (where implementation_status = 'implemented')::int`,
+      })
+      .from(aiSystemControlMappings)
+      .where(eq(aiSystemControlMappings.orgProfileId, orgProfileId));
 
-    const avgCompliance = mappingStats.total > 0 
-      ? Math.round((mappingStats.implemented / mappingStats.total) * 100) 
-      : 0;
+    const avgCompliance =
+      mappingStats.total > 0
+        ? Math.round((mappingStats.implemented / mappingStats.total) * 100)
+        : 0;
 
     // 5. Critical Gaps (High Risk + Low Compliance)
     const systems = await this.getSystems(orgProfileId);
-    const criticalSystems = systems.filter(s => 
-      (s.riskCategory === 'high' || s.riskCategory === 'unacceptable') && 
-      s.status !== 'approved'
-    ).slice(0, 5); // Just top 5 for the summary
+    const criticalSystems = systems
+      .filter(
+        (s) =>
+          (s.riskCategory === "high" || s.riskCategory === "unacceptable") &&
+          s.status !== "approved",
+      )
+      .slice(0, 5); // Just top 5 for the summary
 
     return {
       totalSystems: systemsCount.count,
       avgCompliance,
       riskDistribution: riskDistribution.reduce((acc: any, curr) => {
-        acc[curr.category || 'unknown'] = curr.count;
+        acc[curr.category || "unknown"] = curr.count;
         return acc;
       }, {}),
       statusDistribution: statusDistribution.reduce((acc: any, curr) => {
-        acc[curr.status || 'draft'] = curr.count;
+        acc[curr.status || "draft"] = curr.count;
         return acc;
       }, {}),
-      criticalSystems
+      criticalSystems,
     };
   }
 
@@ -393,19 +507,23 @@ export class AiGovernanceService {
     const type = aiType.toLowerCase();
 
     // UNACCEPTABLE (Prohibited)
-    if (p.includes("social scoring") || p.includes("manipulation") || p.includes("biometric identification") && p.includes("public")) {
+    if (
+      p.includes("social scoring") ||
+      p.includes("manipulation") ||
+      (p.includes("biometric identification") && p.includes("public"))
+    ) {
       return "unacceptable";
     }
 
     // HIGH RISK
     if (
-      p.includes("biometric") || 
-      p.includes("recruitment") || 
-      p.includes("hiring") || 
-      p.includes("health") || 
-      p.includes("infrastructure") || 
-      p.includes("law enforcement") || 
-      p.includes("credit") || 
+      p.includes("biometric") ||
+      p.includes("recruitment") ||
+      p.includes("hiring") ||
+      p.includes("health") ||
+      p.includes("infrastructure") ||
+      p.includes("law enforcement") ||
+      p.includes("credit") ||
       p.includes("migration") ||
       p.includes("education")
     ) {
@@ -413,7 +531,12 @@ export class AiGovernanceService {
     }
 
     // LIMITED RISK (Transparency obligations)
-    if (type.includes("generative") || type.includes("nlp") || type.includes("chatbot") || p.includes("interaction")) {
+    if (
+      type.includes("generative") ||
+      type.includes("nlp") ||
+      type.includes("chatbot") ||
+      p.includes("interaction")
+    ) {
       return "limited";
     }
 
@@ -423,14 +546,17 @@ export class AiGovernanceService {
 
   private async notifyGovernanceTeam(orgProfileId: string, system: any) {
     // Find all users with governance authority
-    const team = await db.select().from(users).where(
-      and(
-        eq(users.orgProfileId, orgProfileId),
-        sql`role IN ('admin', 'compliance_officer', 'dpo', 'privacy_manager')`
-      )
-    );
+    const team = await db
+      .select()
+      .from(users)
+      .where(
+        and(
+          eq(users.orgProfileId, orgProfileId),
+          sql`role IN ('admin', 'compliance_officer', 'dpo', 'privacy_manager')`,
+        ),
+      );
 
-    const emails = team.map(u => u.email).filter(Boolean);
+    const emails = team.map((u) => u.email).filter(Boolean);
     if (emails.length === 0) return;
 
     await awsSESService.sendComplianceAlert({
@@ -438,11 +564,14 @@ export class AiGovernanceService {
       alertType: "AI_GOVERNANCE_REVIEW_REQUIRED",
       framework: "MILA / EU AI Act",
       message: `A new AI system "${system.name}" has been submitted for governance review and is currently in "pending_review" state.`,
-      actionRequired: "Review the system risk classification and human oversight measures in the AI Governance dashboard.",
-      organizationId: orgProfileId
+      actionRequired:
+        "Review the system risk classification and human oversight measures in the AI Governance dashboard.",
+      organizationId: orgProfileId,
     });
 
-    logger.info(`[AiGovernanceService] Review notifications sent to ${emails.length} users for system ${system.id}`);
+    logger.info(
+      `[AiGovernanceService] Review notifications sent to ${emails.length} users for system ${system.id}`,
+    );
   }
 }
 

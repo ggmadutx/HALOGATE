@@ -87,7 +87,7 @@ export function DiagramCanvas({
       onNodesChange(changes);
       setHasUnsavedChanges(true);
     },
-    [isLocked, onNodesChange]
+    [isLocked, onNodesChange],
   );
 
   const handleEdgesChange = useCallback(
@@ -96,7 +96,7 @@ export function DiagramCanvas({
       onEdgesChange(changes);
       setHasUnsavedChanges(true);
     },
-    [isLocked, onEdgesChange]
+    [isLocked, onEdgesChange],
   );
 
   const onConnect: OnConnect = useCallback(
@@ -105,7 +105,7 @@ export function DiagramCanvas({
       setEdges((eds) => addEdge({ ...params, animated: true, type: "smoothstep" }, eds));
       setHasUnsavedChanges(true);
     },
-    [isLocked, setEdges]
+    [isLocked, setEdges],
   );
 
   const handleSave = useCallback(() => {
@@ -191,7 +191,13 @@ export function DiagramCanvas({
               </Button>
             )}
             {!isLocked && (
-              <Button size="icon" variant="ghost" onClick={handleDeleteSelected} data-testid="button-delete-selected" aria-label="Delete">
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={handleDeleteSelected}
+                data-testid="button-delete-selected"
+                aria-label="Delete"
+              >
                 <Trash2 className="h-3.5 w-3.5" />
               </Button>
             )}
@@ -203,16 +209,33 @@ export function DiagramCanvas({
             >
               {isLocked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
             </Button>
-            <Button size="icon" variant="ghost" onClick={handleFitView} data-testid="button-fit-view" aria-label="Maximize">
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={handleFitView}
+              data-testid="button-fit-view"
+              aria-label="Maximize"
+            >
               <Maximize2 className="h-3.5 w-3.5" />
             </Button>
             {onSave && !isLocked && (
-              <Button size="sm" variant="default" onClick={handleSave} data-testid="button-save-diagram">
+              <Button
+                size="sm"
+                variant="default"
+                onClick={handleSave}
+                data-testid="button-save-diagram"
+              >
                 <Save className="h-3.5 w-3.5 mr-1" />
                 Save
               </Button>
             )}
-            <Button size="icon" variant="ghost" onClick={handleExport} data-testid="button-export-diagram" aria-label="Download">
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={handleExport}
+              data-testid="button-export-diagram"
+              aria-label="Download"
+            >
               <Download className="h-3.5 w-3.5" />
             </Button>
             {toolbarExtra}

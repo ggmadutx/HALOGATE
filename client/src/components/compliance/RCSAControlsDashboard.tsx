@@ -1,12 +1,6 @@
 import { useState, useMemo, Fragment } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -26,15 +20,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  Cell,
-} from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import {
   Shield,
   AlertTriangle,
@@ -187,12 +173,8 @@ function StatCard({
         <Icon className={`h-4 w-4 ${variantStyles[variant]}`} />
       </CardHeader>
       <CardContent>
-        <div className={`text-2xl font-bold ${variantStyles[variant]}`}>
-          {value}
-        </div>
-        {description && (
-          <p className="text-xs text-muted-foreground">{description}</p>
-        )}
+        <div className={`text-2xl font-bold ${variantStyles[variant]}`}>{value}</div>
+        {description && <p className="text-xs text-muted-foreground">{description}</p>}
       </CardContent>
     </Card>
   );
@@ -207,11 +189,7 @@ function ControlTypeBadge({ type }: { type: RCSAControl["controlType"] }) {
   };
 
   return (
-    <Badge
-      variant="outline"
-      className={styles[type]}
-      data-testid={`badge-type-${type}`}
-    >
+    <Badge variant="outline" className={styles[type]} data-testid={`badge-type-${type}`}>
       {type.charAt(0).toUpperCase() + type.slice(1)}
     </Badge>
   );
@@ -236,11 +214,7 @@ function PriorityBadge({ priority }: { priority: RCSAControl["priority"] }) {
   );
 }
 
-function ImplementationStatusBadge({
-  status,
-}: {
-  status: OrgRCSAControl["implementationStatus"];
-}) {
+function ImplementationStatusBadge({ status }: { status: OrgRCSAControl["implementationStatus"] }) {
   const config = {
     not_started: {
       label: "Not Started",
@@ -267,11 +241,7 @@ function ImplementationStatusBadge({
   const { label, icon: StatusIcon, className } = config[status || "not_started"];
 
   return (
-    <Badge
-      variant="outline"
-      className={className}
-      data-testid={`badge-status-${status}`}
-    >
+    <Badge variant="outline" className={className} data-testid={`badge-status-${status}`}>
       <StatusIcon className="h-3 w-3 mr-1" />
       {label}
     </Badge>
@@ -366,17 +336,11 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
     queryKey: ["/api/rcsa/stats"],
   });
 
-  const {
-    data: frameworks,
-    isLoading: frameworksLoading,
-  } = useQuery<FrameworkItem[]>({
+  const { data: frameworks, isLoading: frameworksLoading } = useQuery<FrameworkItem[]>({
     queryKey: ["/api/rcsa/frameworks"],
   });
 
-  const {
-    data: orgControlsData,
-    refetch: refetchOrgControls,
-  } = useQuery<OrgControlsResponse>({
+  const { data: orgControlsData, refetch: refetchOrgControls } = useQuery<OrgControlsResponse>({
     queryKey: ["/api/orgs", orgProfileId, "rcsa-controls"],
     queryFn: async () => {
       const res = await fetch(`/api/orgs/${orgProfileId}/rcsa-controls`, {
@@ -498,17 +462,10 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
   }
 
   if (statsError) {
-    return (
-      <ErrorState
-        message={(statsError as Error).message}
-        onRetry={handleRefresh}
-      />
-    );
+    return <ErrorState message={(statsError as Error).message} onRetry={handleRefresh} />;
   }
 
-  const totalControls = stats
-    ? Object.values(stats.byFramework).reduce((a, b) => a + b, 0)
-    : 0;
+  const totalControls = stats ? Object.values(stats.byFramework).reduce((a, b) => a + b, 0) : 0;
   const frameworkCount = stats ? Object.keys(stats.byFramework).length : 0;
 
   const chartData = stats
@@ -521,18 +478,12 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
     <div className="space-y-6" data-testid="rcsa-controls-dashboard">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            RCSA Controls Dashboard
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight">RCSA Controls Dashboard</h1>
           <p className="text-muted-foreground">
             Risk Control Self-Assessment overview and management
           </p>
         </div>
-        <Button
-          variant="outline"
-          onClick={handleRefresh}
-          data-testid="button-refresh"
-        >
+        <Button variant="outline" onClick={handleRefresh} data-testid="button-refresh">
           <RefreshCw className="h-4 w-4 mr-2" />
           Refresh
         </Button>
@@ -592,12 +543,7 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} layout="vertical" margin={{ left: 10, right: 30 }}>
                   <XAxis type="number" tick={{ fontSize: 12 }} />
-                  <YAxis
-                    type="category"
-                    dataKey="name"
-                    tick={{ fontSize: 11 }}
-                    width={80}
-                  />
+                  <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} width={80} />
                   <Tooltip
                     content={({ active, payload }) => {
                       if (!active || !payload?.length) return null;
@@ -627,9 +573,7 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
         <Card data-testid="card-risk-summary">
           <CardHeader>
             <CardTitle className="text-lg">Risk Level Summary</CardTitle>
-            <CardDescription>
-              Distribution by residual risk score
-            </CardDescription>
+            <CardDescription>Distribution by residual risk score</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {stats?.riskLevels && (
@@ -701,9 +645,7 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <CardTitle className="text-lg">Controls Library</CardTitle>
-              <CardDescription>
-                Browse and filter RCSA controls
-              </CardDescription>
+              <CardDescription>Browse and filter RCSA controls</CardDescription>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
               {someSelected && (
@@ -731,10 +673,7 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
                   handleFilterChange();
                 }}
               >
-                <SelectTrigger
-                  className="w-[180px]"
-                  data-testid="select-framework"
-                >
+                <SelectTrigger className="w-[180px]" data-testid="select-framework">
                   <SelectValue placeholder="Framework" />
                 </SelectTrigger>
                 <SelectContent>
@@ -754,10 +693,7 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
                   handleFilterChange();
                 }}
               >
-                <SelectTrigger
-                  className="w-[140px]"
-                  data-testid="select-control-type"
-                >
+                <SelectTrigger className="w-[140px]" data-testid="select-control-type">
                   <SelectValue placeholder="Type" />
                 </SelectTrigger>
                 <SelectContent>
@@ -776,10 +712,7 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
                   handleFilterChange();
                 }}
               >
-                <SelectTrigger
-                  className="w-[130px]"
-                  data-testid="select-priority"
-                >
+                <SelectTrigger className="w-[130px]" data-testid="select-priority">
                   <SelectValue placeholder="Priority" />
                 </SelectTrigger>
                 <SelectContent>
@@ -801,10 +734,7 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
               ))}
             </div>
           ) : controlsError ? (
-            <ErrorState
-              message={(controlsError as Error).message}
-              onRetry={refetchControls}
-            />
+            <ErrorState message={(controlsError as Error).message} onRetry={refetchControls} />
           ) : (
             <>
               <Table>
@@ -834,12 +764,12 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
                   {controlsData?.controls?.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={11} className="p-0 border-none">
-                        <EmptyState 
-                           variant="inline"
-                           icon={Shield}
-                           title="No Controls Found"
-                           description="No RCSA controls match your current filter criteria."
-                           className="border-none shadow-none bg-transparent"
+                        <EmptyState
+                          variant="inline"
+                          icon={Shield}
+                          title="No Controls Found"
+                          description="No RCSA controls match your current filter criteria."
+                          className="border-none shadow-none bg-transparent"
                         />
                       </TableCell>
                     </TableRow>
@@ -855,137 +785,165 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
                       // Mapping heuristics based on title/category for Bridge Trace demo mapping
                       const getCrossBorderMapping = (c: RCSAControl) => {
                         const baseTitle = c.title.toLowerCase();
-                        let afr = "NDPR Art 2.1"; let eu = "GDPR Art 32"; let us = "NIST 800-53 SC-8";
+                        let afr = "NDPR Art 2.1";
+                        let eu = "GDPR Art 32";
+                        let us = "NIST 800-53 SC-8";
                         if (baseTitle.includes("access") || baseTitle.includes("auth")) {
-                            afr = "NDPR Art 4.1 (Access)"; eu = "GDPR Art 15"; us = "CCPA 1798.100";
+                          afr = "NDPR Art 4.1 (Access)";
+                          eu = "GDPR Art 15";
+                          us = "CCPA 1798.100";
                         } else if (baseTitle.includes("encrypt")) {
-                            afr = "PoPIA Cond 7 (19)"; eu = "GDPR Art 32(1)(a)"; us = "NIST AC-2";
+                          afr = "PoPIA Cond 7 (19)";
+                          eu = "GDPR Art 32(1)(a)";
+                          us = "NIST AC-2";
                         }
-                        return {afr, eu, us};
+                        return { afr, eu, us };
                       };
                       const traceMaps = getCrossBorderMapping(control);
 
                       return (
                         <Fragment key={control.controlId}>
-                        <TableRow
-                          data-testid={`row-control-${control.controlId}`}
-                          className={isCustomized ? "bg-muted/30" : ""}
-                        >
-                          <TableCell>
-                            <Checkbox
-                              checked={selectedControls.has(control.controlId)}
-                              onCheckedChange={(checked) =>
-                                handleSelectControl(control.controlId, !!checked)
-                              }
-                              aria-label={`Select ${control.controlId}`}
-                              data-testid={`checkbox-control-${control.controlId}`}
-                            />
-                          </TableCell>
-                          <TableCell className="font-mono text-sm">
-                            <div className="flex items-center gap-2">
-                              {control.controlId}
-                              {isCustomized && (
-                                <Settings className="h-3 w-3 text-muted-foreground" />
+                          <TableRow
+                            data-testid={`row-control-${control.controlId}`}
+                            className={isCustomized ? "bg-muted/30" : ""}
+                          >
+                            <TableCell>
+                              <Checkbox
+                                checked={selectedControls.has(control.controlId)}
+                                onCheckedChange={(checked) =>
+                                  handleSelectControl(control.controlId, !!checked)
+                                }
+                                aria-label={`Select ${control.controlId}`}
+                                data-testid={`checkbox-control-${control.controlId}`}
+                              />
+                            </TableCell>
+                            <TableCell className="font-mono text-sm">
+                              <div className="flex items-center gap-2">
+                                {control.controlId}
+                                {isCustomized && (
+                                  <Settings className="h-3 w-3 text-muted-foreground" />
+                                )}
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <div className="font-medium">{control.title}</div>
+                              <div className="text-xs text-muted-foreground truncate max-w-[300px]">
+                                {control.subcategory}
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <span className="text-sm">{control.framework}</span>
+                            </TableCell>
+                            <TableCell>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 items-center gap-1 group"
+                                onClick={() =>
+                                  setExpandedControlId(isExpanded ? null : control.controlId)
+                                }
+                              >
+                                <Network className="h-4 w-4 text-primary" />
+                                <span className="text-xs">Trace</span>
+                                {isExpanded ? (
+                                  <ChevronUp className="h-3 w-3" />
+                                ) : (
+                                  <ChevronDown className="h-3 w-3" />
+                                )}
+                              </Button>
+                            </TableCell>
+                            <TableCell>
+                              <ControlTypeBadge type={control.controlType} />
+                            </TableCell>
+                            <TableCell>
+                              <PriorityBadge priority={control.priority} />
+                            </TableCell>
+                            <TableCell>
+                              {isCustomized ? (
+                                <ImplementationStatusBadge
+                                  status={orgControl.implementationStatus}
+                                />
+                              ) : (
+                                <span className="text-xs text-muted-foreground">-</span>
                               )}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="font-medium">{control.title}</div>
-                            <div className="text-xs text-muted-foreground truncate max-w-[300px]">
-                              {control.subcategory}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <span className="text-sm">{control.framework}</span>
-                          </TableCell>
-                          <TableCell>
-                            <Button 
-                              variant="ghost" 
-                              size="sm" 
-                              className="h-8 items-center gap-1 group" 
-                              onClick={() => setExpandedControlId(isExpanded ? null : control.controlId)}
-                            >
-                              <Network className="h-4 w-4 text-primary" />
-                              <span className="text-xs">Trace</span>
-                              {isExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-                            </Button>
-                          </TableCell>
-                          <TableCell>
-                            <ControlTypeBadge type={control.controlType} />
-                          </TableCell>
-                          <TableCell>
-                            <PriorityBadge priority={control.priority} />
-                          </TableCell>
-                          <TableCell>
-                            {isCustomized ? (
-                              <ImplementationStatusBadge status={orgControl.implementationStatus} />
-                            ) : (
-                              <span className="text-xs text-muted-foreground">-</span>
-                            )}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            <RiskScoreBadge
-                              score={inherentScore}
-                              label={`inherent-${control.controlId}`}
-                            />
-                          </TableCell>
-                          <TableCell className="text-center">
-                            <RiskScoreBadge
-                              score={residualScore}
-                              label={`residual-${control.controlId}`}
-                            />
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <div className="flex items-center justify-end gap-1">
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => handleEditControl(control)}
-                                data-testid={`button-edit-${control.controlId}`}
-                              >
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => handleExportControl(control)}
-                                disabled={!isCustomized}
-                                data-testid={`button-export-${control.controlId}`}
-                              >
-                                <Download className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                        {isExpanded && (
-                          <TableRow className="bg-muted/10">
-                            <TableCell colSpan={11} className="p-0 border-b">
-                              <div className="p-4 flex flex-col gap-3 animate-in slide-in-from-top-2">
-                                <div className="flex items-center gap-2 mb-2">
-                                  <Network className="h-4 w-4 text-primary" />
-                                  <span className="font-medium text-sm">Cross-Border Compliance Trace</span>
-                                </div>
-                                <div className="grid grid-cols-3 gap-4">
-                                  <div className="space-y-1 p-3 rounded-md bg-background border">
-                                    <Badge className="bg-blue-500/15 text-blue-600 hover:bg-blue-500/20">EU Trace</Badge>
-                                    <p className="text-sm font-medium mt-2">{traceMaps.eu}</p>
-                                    <p className="text-xs text-muted-foreground">Mapped via Data Protection Core</p>
-                                  </div>
-                                  <div className="space-y-1 p-3 rounded-md bg-background border">
-                                    <Badge className="bg-orange-500/15 text-orange-600 hover:bg-orange-500/20">Africa Trace</Badge>
-                                    <p className="text-sm font-medium mt-2">{traceMaps.afr}</p>
-                                    <p className="text-xs text-muted-foreground">Mapped via Continental Harmonization</p>
-                                  </div>
-                                  <div className="space-y-1 p-3 rounded-md bg-background border">
-                                    <Badge className="bg-purple-500/15 text-purple-600 hover:bg-purple-500/20">US Trace</Badge>
-                                    <p className="text-sm font-medium mt-2">{traceMaps.us}</p>
-                                    <p className="text-xs text-muted-foreground">Mapped via Federal/State Matrix</p>
-                                  </div>
-                                </div>
+                            </TableCell>
+                            <TableCell className="text-center">
+                              <RiskScoreBadge
+                                score={inherentScore}
+                                label={`inherent-${control.controlId}`}
+                              />
+                            </TableCell>
+                            <TableCell className="text-center">
+                              <RiskScoreBadge
+                                score={residualScore}
+                                label={`residual-${control.controlId}`}
+                              />
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <div className="flex items-center justify-end gap-1">
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => handleEditControl(control)}
+                                  data-testid={`button-edit-${control.controlId}`}
+                                >
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => handleExportControl(control)}
+                                  disabled={!isCustomized}
+                                  data-testid={`button-export-${control.controlId}`}
+                                >
+                                  <Download className="h-4 w-4" />
+                                </Button>
                               </div>
                             </TableCell>
                           </TableRow>
-                        )}
+                          {isExpanded && (
+                            <TableRow className="bg-muted/10">
+                              <TableCell colSpan={11} className="p-0 border-b">
+                                <div className="p-4 flex flex-col gap-3 animate-in slide-in-from-top-2">
+                                  <div className="flex items-center gap-2 mb-2">
+                                    <Network className="h-4 w-4 text-primary" />
+                                    <span className="font-medium text-sm">
+                                      Cross-Border Compliance Trace
+                                    </span>
+                                  </div>
+                                  <div className="grid grid-cols-3 gap-4">
+                                    <div className="space-y-1 p-3 rounded-md bg-background border">
+                                      <Badge className="bg-blue-500/15 text-blue-600 hover:bg-blue-500/20">
+                                        EU Trace
+                                      </Badge>
+                                      <p className="text-sm font-medium mt-2">{traceMaps.eu}</p>
+                                      <p className="text-xs text-muted-foreground">
+                                        Mapped via Data Protection Core
+                                      </p>
+                                    </div>
+                                    <div className="space-y-1 p-3 rounded-md bg-background border">
+                                      <Badge className="bg-orange-500/15 text-orange-600 hover:bg-orange-500/20">
+                                        Africa Trace
+                                      </Badge>
+                                      <p className="text-sm font-medium mt-2">{traceMaps.afr}</p>
+                                      <p className="text-xs text-muted-foreground">
+                                        Mapped via Continental Harmonization
+                                      </p>
+                                    </div>
+                                    <div className="space-y-1 p-3 rounded-md bg-background border">
+                                      <Badge className="bg-purple-500/15 text-purple-600 hover:bg-purple-500/20">
+                                        US Trace
+                                      </Badge>
+                                      <p className="text-sm font-medium mt-2">{traceMaps.us}</p>
+                                      <p className="text-xs text-muted-foreground">
+                                        Mapped via Federal/State Matrix
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          )}
                         </Fragment>
                       );
                     })
@@ -996,9 +954,8 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
               {controlsData && controlsData.totalPages > 1 && (
                 <div className="flex items-center justify-between pt-4 border-t mt-4">
                   <p className="text-sm text-muted-foreground">
-                    Showing {(page - 1) * limit + 1} to{" "}
-                    {Math.min(page * limit, controlsData.total)} of{" "}
-                    {controlsData.total} controls
+                    Showing {(page - 1) * limit + 1} to {Math.min(page * limit, controlsData.total)}{" "}
+                    of {controlsData.total} controls
                   </p>
                   <div className="flex items-center gap-2">
                     <Button
@@ -1017,9 +974,7 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() =>
-                        setPage((p) => Math.min(controlsData.totalPages, p + 1))
-                      }
+                      onClick={() => setPage((p) => Math.min(controlsData.totalPages, p + 1))}
                       disabled={page >= controlsData.totalPages}
                       data-testid="button-next-page"
                     >

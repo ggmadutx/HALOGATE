@@ -28,7 +28,7 @@ const defaultOptions: TenantIsolationOptions = {
 };
 
 export function tenantIsolationMiddleware(
-  options: TenantIsolationOptions = {}
+  options: TenantIsolationOptions = {},
 ): (req: Request, res: Response, next: NextFunction) => void {
   const opts = { ...defaultOptions, ...options };
 
@@ -49,9 +49,9 @@ export function tenantIsolationMiddleware(
             userAgent: req.get("user-agent"),
           });
         }
-        return res.status(401).json({ 
+        return res.status(401).json({
           error: "Authentication required",
-          code: "AUTH_REQUIRED" 
+          code: "AUTH_REQUIRED",
         });
       }
 
@@ -95,20 +95,21 @@ export function tenantIsolationMiddleware(
     } catch (error) {
       logger.error("[TenantIsolation] Middleware error:", error);
       awsTenantContext.clearContext();
-      res.status(500).json({ 
+      res.status(500).json({
         error: "Internal server error",
-        code: "TENANT_ISOLATION_ERROR" 
+        code: "TENANT_ISOLATION_ERROR",
       });
     }
   };
 }
 
 export function validateTenantAccessMiddleware(
-  paramName: string = "organizationId"
+  paramName: string = "organizationId",
 ): (req: Request, res: Response, next: NextFunction) => void {
   return (req: Request, res: Response, next: NextFunction) => {
     try {
-      const requestedTenantId = req.params[paramName] || req.body[paramName] || req.query[paramName];
+      const requestedTenantId =
+        req.params[paramName] || req.body[paramName] || req.query[paramName];
 
       if (!requestedTenantId) {
         return next();
@@ -137,9 +138,9 @@ export function validateTenantAccessMiddleware(
       next();
     } catch (error) {
       logger.error("[TenantIsolation] Validation error:", error);
-      res.status(500).json({ 
+      res.status(500).json({
         error: "Internal server error",
-        code: "TENANT_VALIDATION_ERROR" 
+        code: "TENANT_VALIDATION_ERROR",
       });
     }
   };
@@ -148,7 +149,7 @@ export function validateTenantAccessMiddleware(
 export function requireTenantMiddleware(): (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => void {
   return (req: Request, res: Response, next: NextFunction) => {
     if (!req.tenantContext) {
@@ -164,7 +165,7 @@ export function requireTenantMiddleware(): (
 export function piiProtectionMiddleware(): (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => void {
   return (req: Request, res: Response, next: NextFunction) => {
     const originalJson = res.json.bind(res);
@@ -192,7 +193,7 @@ export function piiProtectionMiddleware(): (
 }
 
 export function dataClassificationMiddleware(
-  requiredClassification: TenantContext["dataClassification"]
+  requiredClassification: TenantContext["dataClassification"],
 ): (req: Request, res: Response, next: NextFunction) => void {
   const classificationLevels = ["public", "internal", "confidential", "restricted"];
 
@@ -223,6 +224,4 @@ export function dataClassificationMiddleware(
   };
 }
 
-export {
-  tenantIsolationMiddleware as default,
-};
+export { tenantIsolationMiddleware as default };

@@ -21,7 +21,9 @@ function SidebarFocusCollapser() {
   const { setOpen } = useSidebar();
   const setOpenRef = useRef(setOpen);
   setOpenRef.current = setOpen;
-  useEffect(() => { setOpenRef.current(!focusMode); }, [focusMode]);
+  useEffect(() => {
+    setOpenRef.current(!focusMode);
+  }, [focusMode]);
   return null;
 }
 
@@ -78,8 +80,12 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
                 <PortalSwitcher variant="header" />
               </span>
             )}
-            <span className="hidden sm:flex"><FocusModeToggle /></span>
-            <span className="hidden sm:flex"><ThemeToggle /></span>
+            <span className="hidden sm:flex">
+              <FocusModeToggle />
+            </span>
+            <span className="hidden sm:flex">
+              <ThemeToggle />
+            </span>
             <NotificationBell />
           </div>
         </header>
@@ -91,9 +97,7 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
         >
           {!focusMode && <RecentPagesBar portal="customer" />}
           <div className="animate-in fade-in duration-300 flex flex-col min-h-full">
-            <div className="flex-1 p-4 lg:p-6 max-w-[1600px] w-full mx-auto">
-              {children}
-            </div>
+            <div className="flex-1 p-4 lg:p-6 max-w-[1600px] w-full mx-auto">{children}</div>
           </div>
         </main>
       </div>

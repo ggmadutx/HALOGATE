@@ -12,22 +12,28 @@ export const GOVERNANCE_ROLES: UserRole[] = [
   "compliance_officer",
   "dpo",
   "security_architect",
-  "halogate_admin"
+  "halogate_admin",
 ];
 
 /**
  * requireGovernanceRole
  * Middleware to restrict administrative governance actions to authorized roles.
  */
-export const requireGovernanceRole: RequestHandler = (req: Request, res: Response, next: NextFunction) => {
+export const requireGovernanceRole: RequestHandler = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   const user = req.user as any;
   const role = user?.role || "viewer";
 
   if (!GOVERNANCE_ROLES.includes(role)) {
-    logger.warn(`[GovernanceGuard] Unauthorized Action Attempt - User: ${user?.id} Role: ${role} Path: ${req.path}`);
+    logger.warn(
+      `[GovernanceGuard] Unauthorized Action Attempt - User: ${user?.id} Role: ${role} Path: ${req.path}`,
+    );
     return res.status(403).json({
       error: "GOVERNANCE_UNAUTHORIZED",
-      message: "You do not have the required governance role to perform this action."
+      message: "You do not have the required governance role to perform this action.",
     });
   }
 
@@ -39,7 +45,11 @@ export const requireGovernanceRole: RequestHandler = (req: Request, res: Respons
  * Enforcement middleware that prevents non-governance users from accessing
  * AI systems that have not been explicitly approved.
  */
-export const aiGovernanceHardBlock: RequestHandler = async (req: Request, res: Response, next: NextFunction) => {
+export const aiGovernanceHardBlock: RequestHandler = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   const user = req.user as any;
   const role = user?.role || "viewer";
   const orgProfileId = user?.orgProfileId;
@@ -50,7 +60,7 @@ export const aiGovernanceHardBlock: RequestHandler = async (req: Request, res: R
   }
 
   // 2. Identify the target AI system
-  const systemId = req.params.systemId || req.body.aiSystemId || req.query.aiSystemId as string;
+  const systemId = req.params.systemId || req.body.aiSystemId || (req.query.aiSystemId as string);
 
   if (!systemId) {
     // If no specific system is targeted, we filter list results instead (handled in route)
@@ -68,11 +78,14 @@ export const aiGovernanceHardBlock: RequestHandler = async (req: Request, res: R
     const isApproved = system.status === "approved" || system.status === "active";
 
     if (!isApproved) {
-      logger.warn(`[GovernanceGuard] Hard Block Triggered - User: ${user?.id} Role: ${role} System: ${systemId} Status: ${system.status}`);
+      logger.warn(
+        `[GovernanceGuard] Hard Block Triggered - User: ${user?.id} Role: ${role} System: ${systemId} Status: ${system.status}`,
+      );
       return res.status(403).json({
         error: "AI_SYSTEM_UNAPPROVED",
-        message: "This AI system is currently under review or unapproved. Access is restricted to compliance administrators.",
-        status: system.status
+        message:
+          "This AI system is currently under review or unapproved. Access is restricted to compliance administrators.",
+        status: system.status,
       });
     }
 

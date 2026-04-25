@@ -1,6 +1,6 @@
 /**
  * Emerging Regulations RCSA-Enhanced Control Templates
- * 
+ *
  * This file contains 25+ Risk Control Self-Assessment (RCSA) enhanced controls
  * for emerging regulatory frameworks:
  * - EU AI Act (10 controls)
@@ -12,7 +12,7 @@ export type { RCSAEnhancedControl, RCSARiskScoring, RCSATestProcedure } from "./
 import type { RCSAEnhancedControl } from "./rcsa-types";
 
 function createEUAIActControl(
-  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">
+  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">,
 ): RCSAEnhancedControl {
   return {
     ...params,
@@ -22,7 +22,7 @@ function createEUAIActControl(
 }
 
 function createNIS2Control(
-  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">
+  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">,
 ): RCSAEnhancedControl {
   return {
     ...params,
@@ -32,7 +32,7 @@ function createNIS2Control(
 }
 
 function createWeb3PrivacyControl(
-  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">
+  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">,
 ): RCSAEnhancedControl {
   return {
     ...params,
@@ -62,8 +62,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Classification methodology documentation",
         "Risk assessment reports for each AI system",
         "Annex III high-risk system checklist completions",
-        "Classification review and approval records"
-      ]
+        "Classification review and approval records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -71,24 +71,26 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "EU-AI-Art.6-T1",
-        description: "Review AI system inventory for classification completeness against deployed systems",
+        description:
+          "Review AI system inventory for classification completeness against deployed systems",
         testType: "inspection",
         sampleSize: "100% of deployed AI systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "EU-AI-Art.6-T2",
-        description: "Validate classification decisions against Annex III criteria through sample testing",
+        description:
+          "Validate classification decisions against Annex III criteria through sample testing",
         testType: "reperformance",
         sampleSize: "25% of high-risk classified systems",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "EU-AI-Art.6-T3",
@@ -96,17 +98,29 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "5 product development leads",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["EU AI Act Art. 6", "EU AI Act Annex III", "GDPR Art. 22", "ISO/IEC 42001"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "manufacturing", "retail"],
+    regulationMappings: [
+      "EU AI Act Art. 6",
+      "EU AI Act Annex III",
+      "GDPR Art. 22",
+      "ISO/IEC 42001",
+    ],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "manufacturing",
+      "retail",
+    ],
     priority: "critical",
-    implementationGuidance: "Establish AI system registry integrated with CMDB. Create decision tree based on Annex III categories. Implement mandatory classification gate in AI development lifecycle. Train product teams on classification criteria.",
+    implementationGuidance:
+      "Establish AI system registry integrated with CMDB. Create decision tree based on Annex III categories. Implement mandatory classification gate in AI development lifecycle. Train product teams on classification criteria.",
     controlOwner: "AI Governance Officer",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 2. High-Risk AI Requirements (Art. 9)
@@ -125,8 +139,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Risk registers for each high-risk AI system",
         "Risk treatment plans with mitigation controls",
         "Periodic risk review reports",
-        "Residual risk acceptance documentation"
-      ]
+        "Residual risk acceptance documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -134,7 +148,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -143,7 +157,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of high-risk AI systems",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "EU-AI-Art.9-T2",
@@ -151,7 +165,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All AI-related incidents in period",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "EU-AI-Art.9-T3",
@@ -159,17 +173,18 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "observation",
         sampleSize: "2 risk review sessions",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["EU AI Act Art. 9", "ISO 31000", "ISO/IEC 23894", "NIST AI RMF"],
     industryRelevance: ["technology", "financial_services", "healthcare", "manufacturing"],
     priority: "critical",
-    implementationGuidance: "Implement AI-specific risk management framework extending enterprise ERM. Create risk taxonomy specific to AI harms (bias, accuracy, safety). Establish risk thresholds triggering escalation. Integrate with model governance processes.",
+    implementationGuidance:
+      "Implement AI-specific risk management framework extending enterprise ERM. Create risk taxonomy specific to AI harms (bias, accuracy, safety). Establish risk thresholds triggering escalation. Integrate with model governance processes.",
     controlOwner: "AI Risk Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 3. Data Governance (Art. 10)
@@ -188,8 +203,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Dataset documentation cards (datasheets)",
         "Bias assessment reports for training datasets",
         "Data quality metrics and thresholds",
-        "Data lineage and provenance records"
-      ]
+        "Data lineage and provenance records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -197,7 +212,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -206,7 +221,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All datasets for high-risk AI systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "EU-AI-Art.10-T2",
@@ -214,7 +229,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "3 high-risk AI system datasets",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "EU-AI-Art.10-T3",
@@ -222,17 +237,18 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "5 randomly selected data pipelines",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["EU AI Act Art. 10", "GDPR Art. 5", "ISO/IEC 5259", "NIST AI RMF MAP"],
     industryRelevance: ["technology", "financial_services", "healthcare", "retail"],
     priority: "high",
-    implementationGuidance: "Implement ML data management platform with lineage tracking. Adopt dataset documentation standards (e.g., Datasheets for Datasets). Deploy automated bias detection in data pipelines. Establish data quality SLAs for AI training data.",
+    implementationGuidance:
+      "Implement ML data management platform with lineage tracking. Adopt dataset documentation standards (e.g., Datasheets for Datasets). Deploy automated bias detection in data pipelines. Establish data quality SLAs for AI training data.",
     controlOwner: "Data Governance Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 4. Technical Documentation (Art. 11)
@@ -251,8 +267,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "System architecture diagrams and specifications",
         "Algorithm and model documentation",
         "Change logs and version control records",
-        "Documentation review and approval workflows"
-      ]
+        "Documentation review and approval workflows",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -260,7 +276,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -269,7 +285,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of high-risk AI systems",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "EU-AI-Art.11-T2",
@@ -277,17 +293,18 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "10 recently modified AI systems",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["EU AI Act Art. 11", "EU AI Act Annex IV", "ISO/IEC 42001", "IEEE 7001"],
     industryRelevance: ["technology", "financial_services", "healthcare", "manufacturing"],
     priority: "high",
-    implementationGuidance: "Create Annex IV-compliant documentation templates. Integrate documentation requirements into AI development lifecycle gates. Implement documentation management system with version control. Automate documentation completeness checking.",
+    implementationGuidance:
+      "Create Annex IV-compliant documentation templates. Integrate documentation requirements into AI development lifecycle gates. Implement documentation management system with version control. Automate documentation completeness checking.",
     controlOwner: "AI Development Lead",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 5. Record-Keeping (Art. 12)
@@ -306,8 +323,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Log retention policy and schedules",
         "Sample log exports demonstrating completeness",
         "Log integrity verification reports",
-        "Access control logs for audit trail systems"
-      ]
+        "Access control logs for audit trail systems",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -315,7 +332,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -324,7 +341,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All high-risk AI systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "EU-AI-Art.12-T2",
@@ -332,7 +349,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 AI systems with retention period samples",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "EU-AI-Art.12-T3",
@@ -340,17 +357,18 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "1000 randomly selected log entries",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["EU AI Act Art. 12", "GDPR Art. 30", "SOC2 CC7.2", "ISO27001 A.8.15"],
     industryRelevance: ["technology", "financial_services", "healthcare", "government"],
     priority: "high",
-    implementationGuidance: "Deploy centralized AI logging platform with immutable storage. Define logging schema capturing inputs, outputs, confidence scores, and timestamps. Implement log aggregation with searchability. Establish retention aligned with regulatory and business requirements.",
+    implementationGuidance:
+      "Deploy centralized AI logging platform with immutable storage. Define logging schema capturing inputs, outputs, confidence scores, and timestamps. Implement log aggregation with searchability. Establish retention aligned with regulatory and business requirements.",
     controlOwner: "AI Platform Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 6. Transparency (Art. 13)
@@ -369,8 +387,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Instructions for use documentation",
         "User acknowledgment of AI interaction",
         "Explainability feature documentation",
-        "User comprehension testing results"
-      ]
+        "User comprehension testing results",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -378,7 +396,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 3,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -387,7 +405,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All user-facing high-risk AI systems",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "EU-AI-Art.13-T2",
@@ -395,7 +413,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "20 representative users",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "EU-AI-Art.13-T3",
@@ -403,17 +421,23 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of high-risk AI system documentation",
         frequency: "annual",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["EU AI Act Art. 13", "EU AI Act Art. 52", "GDPR Art. 13-14", "ISO/IEC 42001"],
+    regulationMappings: [
+      "EU AI Act Art. 13",
+      "EU AI Act Art. 52",
+      "GDPR Art. 13-14",
+      "ISO/IEC 42001",
+    ],
     industryRelevance: ["technology", "financial_services", "healthcare", "retail", "government"],
     priority: "high",
-    implementationGuidance: "Design transparency into AI UX from inception. Create standardized disclosure templates. Implement explainability features (e.g., LIME, SHAP) for decision support systems. Conduct periodic user research on transparency effectiveness.",
+    implementationGuidance:
+      "Design transparency into AI UX from inception. Create standardized disclosure templates. Implement explainability features (e.g., LIME, SHAP) for decision support systems. Conduct periodic user research on transparency effectiveness.",
     controlOwner: "Product Manager",
     frequency: "quarterly",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 7. Human Oversight (Art. 14)
@@ -432,8 +456,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Override capability technical specifications",
         "Escalation workflow documentation",
         "Oversight personnel training records",
-        "Override and intervention logs"
-      ]
+        "Override and intervention logs",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -441,7 +465,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -450,7 +474,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All high-risk AI systems",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "EU-AI-Art.14-T2",
@@ -458,7 +482,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All escalation events in period",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "EU-AI-Art.14-T3",
@@ -466,17 +490,24 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All designated oversight personnel",
         frequency: "annual",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["EU AI Act Art. 14", "GDPR Art. 22", "ISO/IEC 42001", "IEEE 7007"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "government", "manufacturing"],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "government",
+      "manufacturing",
+    ],
     priority: "critical",
-    implementationGuidance: "Design human-in-the-loop controls for high-stakes decisions. Implement real-time monitoring dashboards with anomaly alerts. Create clear escalation paths with defined SLAs. Train oversight personnel on AI limitations and intervention procedures.",
+    implementationGuidance:
+      "Design human-in-the-loop controls for high-stakes decisions. Implement real-time monitoring dashboards with anomaly alerts. Create clear escalation paths with defined SLAs. Train oversight personnel on AI limitations and intervention procedures.",
     controlOwner: "AI Operations Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 8. Accuracy & Robustness (Art. 15)
@@ -495,8 +526,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Robustness testing reports (adversarial, edge cases)",
         "AI-specific security assessment reports",
         "Performance degradation monitoring alerts",
-        "Model drift detection reports"
-      ]
+        "Model drift detection reports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -504,7 +535,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -513,7 +544,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All high-risk AI systems",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "EU-AI-Art.15-T2",
@@ -521,7 +552,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "3 high-risk AI systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "EU-AI-Art.15-T3",
@@ -529,17 +560,24 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All externally-facing AI systems",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["EU AI Act Art. 15", "ISO/IEC 42001", "NIST AI RMF", "OWASP ML Security"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "manufacturing", "automotive"],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "manufacturing",
+      "automotive",
+    ],
     priority: "critical",
-    implementationGuidance: "Establish performance SLAs with accuracy thresholds. Implement automated model monitoring for drift detection. Conduct regular adversarial testing (evasion, poisoning attacks). Integrate AI security into DevSecOps pipelines.",
+    implementationGuidance:
+      "Establish performance SLAs with accuracy thresholds. Implement automated model monitoring for drift detection. Conduct regular adversarial testing (evasion, poisoning attacks). Integrate AI security into DevSecOps pipelines.",
     controlOwner: "AI Engineering Lead",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 9. Conformity Assessment (Art. 43)
@@ -558,8 +596,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "EU Declaration of Conformity",
         "CE marking documentation",
         "Notified body certificates (if applicable)",
-        "Quality management system certifications"
-      ]
+        "Quality management system certifications",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -567,16 +605,17 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "EU-AI-Art.43-T1",
-        description: "Verify conformity assessment completion for all deployed high-risk AI systems",
+        description:
+          "Verify conformity assessment completion for all deployed high-risk AI systems",
         testType: "inspection",
         sampleSize: "100% of high-risk AI systems",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "EU-AI-Art.43-T2",
@@ -584,7 +623,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Conformity assessment methodology documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "EU-AI-Art.43-T3",
@@ -592,17 +631,29 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All AI system modifications in period",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["EU AI Act Art. 43", "EU AI Act Annex VI", "EU AI Act Annex VII", "ISO 9001"],
-    industryRelevance: ["technology", "healthcare", "manufacturing", "automotive", "financial_services"],
+    regulationMappings: [
+      "EU AI Act Art. 43",
+      "EU AI Act Annex VI",
+      "EU AI Act Annex VII",
+      "ISO 9001",
+    ],
+    industryRelevance: [
+      "technology",
+      "healthcare",
+      "manufacturing",
+      "automotive",
+      "financial_services",
+    ],
     priority: "critical",
-    implementationGuidance: "Develop conformity assessment procedures aligned with Annex VI/VII. Establish relationships with notified bodies for high-risk categories requiring third-party assessment. Integrate conformity checks into release management. Maintain Declaration of Conformity register.",
+    implementationGuidance:
+      "Develop conformity assessment procedures aligned with Annex VI/VII. Establish relationships with notified bodies for high-risk categories requiring third-party assessment. Integrate conformity checks into release management. Maintain Declaration of Conformity register.",
     controlOwner: "Quality Assurance Manager",
     frequency: "as_needed",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 10. Post-Market Monitoring (Art. 61)
@@ -621,8 +672,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Performance monitoring dashboards and reports",
         "User feedback and complaint logs",
         "Trend analysis reports",
-        "Corrective action records"
-      ]
+        "Corrective action records",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -630,16 +681,17 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
         procedureId: "EU-AI-Art.61-T1",
-        description: "Verify post-market monitoring plan implementation for all high-risk AI systems",
+        description:
+          "Verify post-market monitoring plan implementation for all high-risk AI systems",
         testType: "inspection",
         sampleSize: "100% of high-risk AI systems",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "EU-AI-Art.61-T2",
@@ -647,7 +699,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All AI-related incidents in period",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "EU-AI-Art.61-T3",
@@ -655,17 +707,24 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 high-risk AI systems",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["EU AI Act Art. 61", "EU AI Act Art. 62", "ISO/IEC 42001", "MDR 2017/745"],
-    industryRelevance: ["technology", "healthcare", "financial_services", "manufacturing", "automotive"],
+    industryRelevance: [
+      "technology",
+      "healthcare",
+      "financial_services",
+      "manufacturing",
+      "automotive",
+    ],
     priority: "high",
-    implementationGuidance: "Implement centralized AI monitoring platform with alerting. Establish feedback loops from customer support to AI teams. Create systematic process for analyzing operational data. Define escalation criteria for serious incidents requiring notification.",
+    implementationGuidance:
+      "Implement centralized AI monitoring platform with alerting. Establish feedback loops from customer support to AI teams. Create systematic process for analyzing operational data. Define escalation criteria for serious incidents requiring notification.",
     controlOwner: "AI Product Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -688,8 +747,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Risk assessment reports",
         "Risk treatment plans",
         "Control implementation evidence",
-        "Annual risk review documentation"
-      ]
+        "Annual risk review documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -697,7 +756,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -706,7 +765,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Complete risk management documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "NIS2-Art.21-T2",
@@ -714,7 +773,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All critical system risk assessments",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NIS2-Art.21-T3",
@@ -722,17 +781,25 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "25% of implemented controls",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["NIS2 Art. 21", "ISO27001", "NIST CSF", "ENISA Guidelines"],
-    industryRelevance: ["critical_infrastructure", "technology", "financial_services", "healthcare", "energy", "transport"],
+    industryRelevance: [
+      "critical_infrastructure",
+      "technology",
+      "financial_services",
+      "healthcare",
+      "energy",
+      "transport",
+    ],
     priority: "critical",
-    implementationGuidance: "Adopt ISO 27001 or NIST CSF as baseline framework. Ensure all Art. 21(2) measures are addressed: policies, incident handling, BCM, supply chain, network security, HR security, access control, asset management, MFA, and encryption.",
+    implementationGuidance:
+      "Adopt ISO 27001 or NIST CSF as baseline framework. Ensure all Art. 21(2) measures are addressed: policies, incident handling, BCM, supply chain, network security, HR security, access control, asset management, MFA, and encryption.",
     controlOwner: "CISO",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 2. Incident Handling and Reporting (Art. 23)
@@ -751,8 +818,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Incident classification matrix",
         "Incident tracking system records",
         "Regulatory notification logs",
-        "Post-incident review reports"
-      ]
+        "Post-incident review reports",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -760,7 +827,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -769,7 +836,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Complete incident response documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "NIS2-Art.23-T2",
@@ -777,7 +844,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "observation",
         sampleSize: "1 tabletop exercise",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "NIS2-Art.23-T3",
@@ -785,17 +852,24 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All significant incidents in period",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["NIS2 Art. 23", "GDPR Art. 33-34", "DORA Art. 19", "ISO27001 A.5.24-5.28"],
-    industryRelevance: ["critical_infrastructure", "technology", "financial_services", "healthcare", "energy"],
+    industryRelevance: [
+      "critical_infrastructure",
+      "technology",
+      "financial_services",
+      "healthcare",
+      "energy",
+    ],
     priority: "critical",
-    implementationGuidance: "Establish 24/7 SOC capability. Create incident classification aligned with NIS2 significance criteria. Pre-define notification templates. Establish relationship with national CSIRT. Conduct regular incident response exercises.",
+    implementationGuidance:
+      "Establish 24/7 SOC capability. Create incident classification aligned with NIS2 significance criteria. Pre-define notification templates. Establish relationship with national CSIRT. Conduct regular incident response exercises.",
     controlOwner: "Incident Response Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 3. Business Continuity and Crisis Management
@@ -814,8 +888,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Disaster recovery procedures",
         "Backup configuration and test records",
         "BCP/DR test reports",
-        "Crisis management exercise documentation"
-      ]
+        "Crisis management exercise documentation",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -823,7 +897,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -832,7 +906,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All essential services",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "NIS2-BCM-01-T2",
@@ -840,7 +914,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 critical system backups",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NIS2-BCM-01-T3",
@@ -848,17 +922,29 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "observation",
         sampleSize: "1 crisis exercise",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["NIS2 Art. 21(2)(c)", "ISO22301", "ISO27001 A.5.29-5.30", "DORA Art. 11-12"],
-    industryRelevance: ["critical_infrastructure", "financial_services", "healthcare", "energy", "transport"],
+    regulationMappings: [
+      "NIS2 Art. 21(2)(c)",
+      "ISO22301",
+      "ISO27001 A.5.29-5.30",
+      "DORA Art. 11-12",
+    ],
+    industryRelevance: [
+      "critical_infrastructure",
+      "financial_services",
+      "healthcare",
+      "energy",
+      "transport",
+    ],
     priority: "critical",
-    implementationGuidance: "Conduct business impact analysis for all essential services. Define RTO/RPO targets. Implement automated backup with offsite replication. Establish crisis management team with defined roles. Test recovery procedures quarterly.",
+    implementationGuidance:
+      "Conduct business impact analysis for all essential services. Define RTO/RPO targets. Implement automated backup with offsite replication. Establish crisis management team with defined roles. Test recovery procedures quarterly.",
     controlOwner: "Business Continuity Manager",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 4. Supply Chain Security
@@ -877,8 +963,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Security clauses in vendor contracts",
         "Vendor risk ratings and monitoring reports",
         "Supply chain risk assessment documentation",
-        "Vendor incident notification records"
-      ]
+        "Vendor incident notification records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -886,7 +972,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 3,
       residualLikelihood: 3,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -895,7 +981,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of critical/essential service suppliers",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NIS2-SCM-01-T2",
@@ -903,7 +989,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 vendor contracts",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "NIS2-SCM-01-T3",
@@ -911,17 +997,28 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "5 critical vendors",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["NIS2 Art. 21(2)(d)", "ISO27001 A.5.19-5.23", "NIST CSF ID.SC", "DORA Art. 28-30"],
-    industryRelevance: ["critical_infrastructure", "technology", "financial_services", "manufacturing"],
+    regulationMappings: [
+      "NIS2 Art. 21(2)(d)",
+      "ISO27001 A.5.19-5.23",
+      "NIST CSF ID.SC",
+      "DORA Art. 28-30",
+    ],
+    industryRelevance: [
+      "critical_infrastructure",
+      "technology",
+      "financial_services",
+      "manufacturing",
+    ],
     priority: "high",
-    implementationGuidance: "Implement TPRM program covering security assessments, contractual requirements, and ongoing monitoring. Establish vendor tiering based on criticality. Require security certifications (SOC2, ISO27001) for critical vendors. Monitor vendor security posture continuously.",
+    implementationGuidance:
+      "Implement TPRM program covering security assessments, contractual requirements, and ongoing monitoring. Establish vendor tiering based on criticality. Require security certifications (SOC2, ISO27001) for critical vendors. Monitor vendor security posture continuously.",
     controlOwner: "Vendor Security Manager",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 5. Network and Information Systems Security
@@ -940,8 +1037,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Vulnerability scan reports",
         "Patch management records",
         "Security configuration baselines",
-        "Penetration test reports"
-      ]
+        "Penetration test reports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -949,7 +1046,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -958,7 +1055,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Network architecture for essential services",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "NIS2-NET-01-T2",
@@ -966,7 +1063,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All critical/high vulnerabilities in period",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NIS2-NET-01-T3",
@@ -974,17 +1071,24 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "Essential service network segments",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["NIS2 Art. 21(2)(e)", "ISO27001 A.8", "NIST CSF PR.IP", "CIS Controls"],
-    industryRelevance: ["critical_infrastructure", "technology", "financial_services", "healthcare", "energy"],
+    industryRelevance: [
+      "critical_infrastructure",
+      "technology",
+      "financial_services",
+      "healthcare",
+      "energy",
+    ],
     priority: "critical",
-    implementationGuidance: "Implement network segmentation isolating essential services. Deploy vulnerability scanning with continuous monitoring. Establish patch management SLAs (critical: 48hrs, high: 7 days). Conduct annual penetration testing. Maintain security baselines.",
+    implementationGuidance:
+      "Implement network segmentation isolating essential services. Deploy vulnerability scanning with continuous monitoring. Establish patch management SLAs (critical: 48hrs, high: 7 days). Conduct annual penetration testing. Maintain security baselines.",
     controlOwner: "Network Security Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 6. Cybersecurity Policies
@@ -1003,8 +1107,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Policy approval records",
         "Policy distribution and acknowledgment logs",
         "Policy compliance assessment reports",
-        "Risk analysis methodology documentation"
-      ]
+        "Risk analysis methodology documentation",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -1012,7 +1116,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1021,7 +1125,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All required policy areas",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NIS2-POL-01-T2",
@@ -1029,7 +1133,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All personnel acknowledgments",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NIS2-POL-01-T3",
@@ -1037,17 +1141,24 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10 key policy controls",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["NIS2 Art. 21(2)(a)", "ISO27001 A.5.1", "NIST CSF ID.GV", "SOC2 CC1.4"],
-    industryRelevance: ["critical_infrastructure", "technology", "financial_services", "healthcare", "government"],
+    industryRelevance: [
+      "critical_infrastructure",
+      "technology",
+      "financial_services",
+      "healthcare",
+      "government",
+    ],
     priority: "high",
-    implementationGuidance: "Develop comprehensive policy framework covering all NIS2 Art. 21(2) areas. Implement policy management platform with version control. Track acknowledgments through LMS. Conduct annual policy compliance assessments.",
+    implementationGuidance:
+      "Develop comprehensive policy framework covering all NIS2 Art. 21(2) areas. Implement policy management platform with version control. Track acknowledgments through LMS. Conduct annual policy compliance assessments.",
     controlOwner: "CISO",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 7. Vulnerability Handling
@@ -1066,8 +1177,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Vulnerability scan reports and trending",
         "Remediation tracking and SLA compliance",
         "Coordinated vulnerability disclosure procedures",
-        "Penetration test findings and remediation"
-      ]
+        "Penetration test findings and remediation",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1075,7 +1186,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1084,7 +1195,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Asset inventory vs scan coverage",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NIS2-VUL-01-T2",
@@ -1092,7 +1203,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All vulnerabilities closed in period",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NIS2-VUL-01-T3",
@@ -1100,17 +1211,23 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "1 disclosure simulation",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["NIS2 Art. 21(2)(e)", "ISO27001 A.8.8", "NIST CSF DE.CM-8", "ISO 29147"],
-    industryRelevance: ["critical_infrastructure", "technology", "financial_services", "healthcare"],
+    industryRelevance: [
+      "critical_infrastructure",
+      "technology",
+      "financial_services",
+      "healthcare",
+    ],
     priority: "high",
-    implementationGuidance: "Deploy automated vulnerability scanning with full asset coverage. Implement risk-based prioritization (CVSS + context). Define remediation SLAs by severity. Establish coordinated vulnerability disclosure policy. Track metrics: MTTR, age, coverage.",
+    implementationGuidance:
+      "Deploy automated vulnerability scanning with full asset coverage. Implement risk-based prioritization (CVSS + context). Define remediation SLAs by severity. Establish coordinated vulnerability disclosure policy. Track metrics: MTTR, age, coverage.",
     controlOwner: "Vulnerability Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 8. Security Training
@@ -1129,8 +1246,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Training completion records by role",
         "Phishing simulation results",
         "Management body security briefing records",
-        "Training effectiveness assessments"
-      ]
+        "Training effectiveness assessments",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1138,7 +1255,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 3,
       residualLikelihood: 3,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -1147,7 +1264,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All employees",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NIS2-TRN-01-T2",
@@ -1155,7 +1272,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All simulation campaigns",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NIS2-TRN-01-T3",
@@ -1163,17 +1280,29 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All management body members",
         frequency: "annual",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["NIS2 Art. 20(2)", "NIS2 Art. 21(2)(g)", "ISO27001 A.6.3", "NIST CSF PR.AT"],
-    industryRelevance: ["critical_infrastructure", "technology", "financial_services", "healthcare", "government"],
+    regulationMappings: [
+      "NIS2 Art. 20(2)",
+      "NIS2 Art. 21(2)(g)",
+      "ISO27001 A.6.3",
+      "NIST CSF PR.AT",
+    ],
+    industryRelevance: [
+      "critical_infrastructure",
+      "technology",
+      "financial_services",
+      "healthcare",
+      "government",
+    ],
     priority: "high",
-    implementationGuidance: "Implement LMS-based security awareness program. Create role-based training tracks (developers, admins, executives). Conduct monthly phishing simulations. Provide dedicated management body training on governance responsibilities. Track completion and effectiveness metrics.",
+    implementationGuidance:
+      "Implement LMS-based security awareness program. Create role-based training tracks (developers, admins, executives). Conduct monthly phishing simulations. Provide dedicated management body training on governance responsibilities. Track completion and effectiveness metrics.",
     controlOwner: "Security Awareness Manager",
     frequency: "annual",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -1196,8 +1325,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Key destruction procedures and audit logs",
         "Erasure request fulfillment records",
         "Key destruction certificates",
-        "Post-destruction verification reports"
-      ]
+        "Post-destruction verification reports",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -1205,7 +1334,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1214,7 +1343,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "3 test data subjects",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "WEB3-PRIV-01-T2",
@@ -1222,7 +1351,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All shredded keys in period",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "WEB3-PRIV-01-T3",
@@ -1230,17 +1359,18 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 destruction events",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 17", "CCPA 1798.105", "LGPD Art. 18", "UK GDPR Art. 17"],
     industryRelevance: ["web3", "defi", "technology", "financial_services", "blockchain"],
     priority: "critical",
-    implementationGuidance: "Implement hierarchical key management with per-user encryption keys. Store encrypted PII off-chain with on-chain references. Design key destruction workflow with multi-party authorization. Generate destruction certificates for audit trail. Test recovery impossibility post-destruction.",
+    implementationGuidance:
+      "Implement hierarchical key management with per-user encryption keys. Store encrypted PII off-chain with on-chain references. Design key destruction workflow with multi-party authorization. Generate destruction certificates for audit trail. Test recovery impossibility post-destruction.",
     controlOwner: "Blockchain Privacy Lead",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 2. On-Chain Data Classification
@@ -1259,8 +1389,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Smart contract data element inventory",
         "PII detection scan reports",
         "Data minimization assessment reports",
-        "Privacy impact assessments for smart contracts"
-      ]
+        "Privacy impact assessments for smart contracts",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1268,7 +1398,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1277,7 +1407,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of deployed smart contracts",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "WEB3-PRIV-02-T2",
@@ -1285,7 +1415,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10,000 recent transactions",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "WEB3-PRIV-02-T3",
@@ -1293,17 +1423,18 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All new smart contracts in period",
         frequency: "as_needed",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 4", "GDPR Art. 5(1)(c)", "CCPA 1798.140", "MiCA Art. 92"],
     industryRelevance: ["web3", "defi", "technology", "financial_services", "blockchain"],
     priority: "critical",
-    implementationGuidance: "Create data classification framework for blockchain contexts. Implement pre-deployment gate preventing PII on-chain storage. Use hashing for any necessary references. Deploy transaction monitoring for PII pattern detection. Maintain living inventory of on-chain data elements.",
+    implementationGuidance:
+      "Create data classification framework for blockchain contexts. Implement pre-deployment gate preventing PII on-chain storage. Use hashing for any necessary references. Deploy transaction monitoring for PII pattern detection. Maintain living inventory of on-chain data elements.",
     controlOwner: "Blockchain DPO",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 3. Zero-Knowledge Proof Controls
@@ -1322,8 +1453,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Circuit audit reports",
         "Proof generation and verification logs",
         "Trusted setup ceremony documentation (if applicable)",
-        "ZKP security assessment reports"
-      ]
+        "ZKP security assessment reports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1331,7 +1462,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1340,7 +1471,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All production ZKP circuits",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "WEB3-PRIV-03-T2",
@@ -1348,7 +1479,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "100 proof generation/verification cycles",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "WEB3-PRIV-03-T3",
@@ -1356,17 +1487,18 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "Statistical analysis of proof outputs",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 25", "GDPR Art. 5(1)(c)", "eIDAS2", "ISO/IEC 29100"],
     industryRelevance: ["web3", "defi", "financial_services", "identity", "blockchain"],
     priority: "high",
-    implementationGuidance: "Select appropriate ZKP system (zk-SNARKs, zk-STARKs, Bulletproofs) based on use case. Engage cryptography experts for circuit design. Conduct trusted setup ceremonies with multi-party computation (if required). Commission third-party cryptographic audits. Implement proof verification gas optimization.",
+    implementationGuidance:
+      "Select appropriate ZKP system (zk-SNARKs, zk-STARKs, Bulletproofs) based on use case. Engage cryptography experts for circuit design. Conduct trusted setup ceremonies with multi-party computation (if required). Commission third-party cryptographic audits. Implement proof verification gas optimization.",
     controlOwner: "Cryptography Lead",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 4. Smart Contract Privacy Audit
@@ -1385,8 +1517,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Static analysis tool outputs",
         "Access control matrix documentation",
         "Privacy pattern compliance checklist",
-        "Remediation tracking for findings"
-      ]
+        "Remediation tracking for findings",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1394,7 +1526,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1403,7 +1535,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of production smart contracts",
         frequency: "as_needed",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "WEB3-PRIV-04-T2",
@@ -1411,7 +1543,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All open audit findings",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "WEB3-PRIV-04-T3",
@@ -1419,17 +1551,18 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All access-controlled functions",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 25", "GDPR Art. 32", "MiCA Art. 68", "ISO27001 A.8.25-8.31"],
     industryRelevance: ["web3", "defi", "technology", "financial_services", "blockchain"],
     priority: "critical",
-    implementationGuidance: "Integrate privacy-focused static analysis in CI/CD pipeline. Create smart contract privacy checklist covering data minimization, access controls, event logging. Engage specialized Web3 auditors for pre-deployment review. Implement upgrade governance including privacy re-assessment.",
+    implementationGuidance:
+      "Integrate privacy-focused static analysis in CI/CD pipeline. Create smart contract privacy checklist covering data minimization, access controls, event logging. Engage specialized Web3 auditors for pre-deployment review. Implement upgrade governance including privacy re-assessment.",
     controlOwner: "Smart Contract Security Lead",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 5. Wallet Address Privacy
@@ -1448,8 +1581,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Access control policies for linkability data",
         "Re-identification risk assessments",
         "Linkability table access audit logs",
-        "Pseudonymization effectiveness testing reports"
-      ]
+        "Pseudonymization effectiveness testing reports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1457,7 +1590,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1466,7 +1599,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All linkability data access paths",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "WEB3-PRIV-05-T2",
@@ -1474,7 +1607,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "100 wallet addresses",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "WEB3-PRIV-05-T3",
@@ -1482,17 +1615,18 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All access events in period",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 4(5)", "GDPR Recital 26", "CCPA 1798.140(o)", "MiCA Art. 92"],
     industryRelevance: ["web3", "defi", "financial_services", "exchanges", "blockchain"],
     priority: "high",
-    implementationGuidance: "Implement strict separation between identity verification systems and wallet address databases. Encrypt linkability mappings with crypto-shredding capability. Apply need-to-know access controls. Monitor for on-chain re-identification patterns. Consider mixing services for high-value transfers.",
+    implementationGuidance:
+      "Implement strict separation between identity verification systems and wallet address databases. Encrypt linkability mappings with crypto-shredding capability. Apply need-to-know access controls. Monitor for on-chain re-identification patterns. Consider mixing services for high-value transfers.",
     controlOwner: "Identity Security Lead",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 6. Cross-Chain Data Transfers
@@ -1511,8 +1645,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Bridge security audit reports",
         "Cross-chain transfer logging records",
         "Data classification for bridged assets",
-        "Multi-chain governance documentation"
-      ]
+        "Multi-chain governance documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1520,7 +1654,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 3,
       residualLikelihood: 3,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1529,7 +1663,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All cross-chain bridges and protocols",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "WEB3-PRIV-06-T2",
@@ -1537,7 +1671,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "1000 cross-chain transactions",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "WEB3-PRIV-06-T3",
@@ -1545,17 +1679,18 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All bridge protocol specifications",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 44-49", "CCPA 1798.140", "MiCA Art. 92", "ISO27001 A.5.14"],
     industryRelevance: ["web3", "defi", "technology", "financial_services", "blockchain"],
     priority: "medium",
-    implementationGuidance: "Conduct privacy impact assessments before enabling cross-chain integrations. Implement message-layer data minimization. Ensure bridge security audits cover privacy aspects. Monitor cross-chain flows for data leakage. Establish governance for multi-chain data consistency.",
+    implementationGuidance:
+      "Conduct privacy impact assessments before enabling cross-chain integrations. Implement message-layer data minimization. Ensure bridge security audits cover privacy aspects. Monitor cross-chain flows for data leakage. Establish governance for multi-chain data consistency.",
     controlOwner: "Blockchain Integration Lead",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "developing"
+    maturityLevel: "developing",
   }),
 
   // 7. DeFi Protocol Privacy Assessment
@@ -1574,8 +1709,8 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Transaction privacy analysis documentation",
         "Data exposure risk matrices",
         "Regulatory compliance gap analysis",
-        "Integration approval records"
-      ]
+        "Integration approval records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1583,7 +1718,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 3,
       residualLikelihood: 3,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1592,7 +1727,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of integrated DeFi protocols",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "WEB3-PRIV-07-T2",
@@ -1600,7 +1735,7 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "5 high-volume DeFi integrations",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "WEB3-PRIV-07-T3",
@@ -1608,16 +1743,17 @@ export const EMERGING_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All DeFi protocol assessments",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 25", "MiCA", "DORA", "FATF Travel Rule", "AML5D"],
     industryRelevance: ["web3", "defi", "financial_services", "exchanges", "blockchain"],
     priority: "high",
-    implementationGuidance: "Create DeFi privacy assessment framework covering liquidity pools, lending protocols, DEXs, and yield aggregators. Analyze transaction graph exposure. Evaluate regulatory compliance for VASP requirements. Monitor protocol governance for privacy-impacting changes. Document risk acceptance for each integration.",
+    implementationGuidance:
+      "Create DeFi privacy assessment framework covering liquidity pools, lending protocols, DEXs, and yield aggregators. Analyze transaction graph exposure. Evaluate regulatory compliance for VASP requirements. Monitor protocol governance for privacy-impacting changes. Document risk acceptance for each integration.",
     controlOwner: "DeFi Compliance Lead",
     frequency: "quarterly",
     automationLevel: "manual",
-    maturityLevel: "developing"
-  })
+    maturityLevel: "developing",
+  }),
 ];

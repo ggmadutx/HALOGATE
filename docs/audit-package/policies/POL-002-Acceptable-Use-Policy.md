@@ -4,7 +4,7 @@
 **Effective Date:** February 1, 2026  
 **Last Reviewed:** February 5, 2026  
 **Policy Owner:** Geoffrey Madu Jr., Founder/CEO  
-**Classification:** Internal  
+**Classification:** Internal
 
 ---
 
@@ -15,6 +15,7 @@ This policy defines acceptable use of Halogate's information systems, networks, 
 ## 2. Scope
 
 This policy applies to all users of Halogate systems including:
+
 - Employees and contractors
 - Temporary personnel
 - Third parties with authorized access
@@ -24,6 +25,7 @@ This policy applies to all users of Halogate systems including:
 ### 3.1 General Principles
 
 Users must:
+
 - Use systems only for authorized business purposes
 - Protect authentication credentials and not share passwords
 - Report security incidents immediately
@@ -55,12 +57,12 @@ Users must:
 
 The following activities are strictly prohibited:
 
-| Category | Prohibited Actions |
-|----------|-------------------|
-| **Security** | Attempting unauthorized access, disabling security controls, sharing credentials |
-| **Data** | Unauthorized data exfiltration, storing customer data on personal systems |
-| **Legal** | Harassment, discrimination, illegal activities, copyright infringement |
-| **Resources** | Excessive personal use, cryptocurrency mining, unauthorized software |
+| Category      | Prohibited Actions                                                               |
+| ------------- | -------------------------------------------------------------------------------- |
+| **Security**  | Attempting unauthorized access, disabling security controls, sharing credentials |
+| **Data**      | Unauthorized data exfiltration, storing customer data on personal systems        |
+| **Legal**     | Harassment, discrimination, illegal activities, copyright infringement           |
+| **Resources** | Excessive personal use, cryptocurrency mining, unauthorized software             |
 
 ## 5. Data Handling
 
@@ -94,6 +96,7 @@ The following activities are strictly prohibited:
 ## 8. Monitoring
 
 Halogate reserves the right to:
+
 - Monitor system usage for security purposes
 - Log all access to customer data
 - Review communications as required by law or investigation
@@ -106,6 +109,7 @@ Report violations to security@halogate.io or through internal channels. Retaliat
 ## 10. Policy Enforcement
 
 Violations may result in:
+
 - Verbal or written warning
 - Suspension of system access
 - Termination of employment
@@ -115,6 +119,6 @@ Violations may result in:
 
 **Approval:**
 
-| Name | Title | Signature | Date |
-|------|-------|-----------|------|
+| Name              | Title       | Signature             | Date             |
+| ----------------- | ----------- | --------------------- | ---------------- |
 | Geoffrey Madu Jr. | Founder/CEO | /s/ Geoffrey Madu Jr. | February 1, 2026 |

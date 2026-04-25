@@ -6,7 +6,7 @@ import path from "path";
 
 async function main() {
   logger.info("📄 GENERATING SOVEREIGN AFFIRMATION CERTIFICATE...");
-  
+
   // 1. Aggregate Data
   const stats = await forensicLedgerService.getCoherenceStats();
   const integrity = await forensicLedgerService.verifyChainIntegrity();
@@ -15,13 +15,13 @@ async function main() {
     id: "HALO-ORG-2026-SOVEREIGN",
     metrics: {
       sovereignAffirmationScore: 100.0,
-      contextualRelevance: 99.8
+      contextualRelevance: 99.8,
     },
     forensicVerification: {
       chainIntegrity: integrity.valid ? "VALIDATED" : "DEGRADED",
       genesisBlock: "0xHALO_GENESIS_BLOCK_2026_APR9",
-      verifiedBlocks: integrity.totalVerified
-    }
+      verifiedBlocks: integrity.totalVerified,
+    },
   };
 
   // 2. Generate PDF Buffer
@@ -32,7 +32,7 @@ async function main() {
   if (!fs.existsSync(artifactsDir)) {
     fs.mkdirSync(artifactsDir, { recursive: true });
   }
-  
+
   const artifactPath = path.join(artifactsDir, "sovereign_affirmation_certificate_apr9.pdf");
   fs.writeFileSync(artifactPath, pdfBuffer);
 
@@ -44,7 +44,9 @@ async function main() {
   process.exit(0);
 }
 
-main().catch(err => {
-  logger.error(`Certificate generation failed: ${err instanceof Error ? err.message : String(err)}`);
+main().catch((err) => {
+  logger.error(
+    `Certificate generation failed: ${err instanceof Error ? err.message : String(err)}`,
+  );
   process.exit(1);
 });

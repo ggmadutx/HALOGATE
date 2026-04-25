@@ -11,9 +11,9 @@ import { logger } from "../logger";
  */
 
 export enum CircuitState {
-  CLOSED = "CLOSED",     // Normal operation
-  OPEN = "OPEN",         // Circuit is tripped, rejecting requests
-  HALF_OPEN = "HALF_OPEN" // Testing if service is back
+  CLOSED = "CLOSED", // Normal operation
+  OPEN = "OPEN", // Circuit is tripped, rejecting requests
+  HALF_OPEN = "HALF_OPEN", // Testing if service is back
 }
 
 export interface CircuitBreakerConfig {
@@ -52,10 +52,7 @@ export class CircuitBreaker {
   /**
    * Execute a function with circuit breaker protection
    */
-  async execute<T>(
-    fn: () => Promise<T>,
-    fallback?: () => T | Promise<T>
-  ): Promise<T> {
+  async execute<T>(fn: () => Promise<T>, fallback?: () => T | Promise<T>): Promise<T> {
     this.totalCalls++;
 
     // Check if circuit is open
@@ -67,7 +64,7 @@ export class CircuitBreaker {
           return await Promise.resolve(fallback());
         }
         throw new CircuitBreakerOpenError(
-          `Circuit breaker is OPEN for ${this.config.name}. Service temporarily unavailable.`
+          `Circuit breaker is OPEN for ${this.config.name}. Service temporarily unavailable.`,
         );
       } else {
         // Timeout elapsed, try half-open
@@ -169,7 +166,7 @@ export class CircuitBreaker {
       rejectedCalls: this.rejectedCalls,
       failureRate: this.totalCalls > 0 ? (this.failureCount / this.totalCalls) * 100 : 0,
       state: this.state,
-      lastStateChange: this.lastStateChange
+      lastStateChange: this.lastStateChange,
     };
   }
 
@@ -216,7 +213,7 @@ export class CircuitBreakerRegistry {
         timeout: 60000,
         volumeThreshold: 10,
         fallbackEnabled: true,
-        ...config
+        ...config,
       };
       this.breakers.set(name, new CircuitBreaker(defaultConfig));
     }
@@ -251,7 +248,7 @@ export const circuitBreakerRegistry = new CircuitBreakerRegistry();
 export async function withCircuitBreaker<T>(
   serviceName: string,
   fn: () => Promise<T>,
-  fallback?: () => T | Promise<T>
+  fallback?: () => T | Promise<T>,
 ): Promise<T> {
   const breaker = circuitBreakerRegistry.get(serviceName);
   return breaker.execute(fn, fallback);

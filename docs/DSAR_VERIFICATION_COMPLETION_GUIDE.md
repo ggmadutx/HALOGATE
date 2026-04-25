@@ -20,7 +20,9 @@ This guide provides complete implementations for the 3 remaining TODOs in the DS
 ## TODOs to Complete
 
 ### TODO 1: Retrieve TOTP Secret (Line 480)
+
 ### TODO 2: Retrieve Security Questions (Line 558)
+
 ### TODO 3: Check High-Value Account (Line 677)
 
 ---
@@ -36,7 +38,7 @@ This guide provides complete implementations for the 3 remaining TODOs in the DS
 Add to `shared/schema.ts`:
 
 ```typescript
-import { pgTable, varchar, timestamp, boolean } from 'drizzle-orm/pg-core';
+import { pgTable, varchar, timestamp, boolean } from "drizzle-orm/pg-core";
 
 // Add to users table
 export const users = pgTable("users", {
@@ -76,9 +78,9 @@ async function verifyTOTPCode(email: string, code: string): Promise<Verification
       return {
         success: false,
         verified: false,
-        method: 'TOTP_VERIFICATION',
+        method: "TOTP_VERIFICATION",
         timestamp: new Date(),
-        errors: ['User not found']
+        errors: ["User not found"],
       };
     }
 
@@ -86,9 +88,9 @@ async function verifyTOTPCode(email: string, code: string): Promise<Verification
       return {
         success: false,
         verified: false,
-        method: 'TOTP_VERIFICATION',
+        method: "TOTP_VERIFICATION",
         timestamp: new Date(),
-        errors: ['TOTP not enabled for this account']
+        errors: ["TOTP not enabled for this account"],
       };
     }
 
@@ -96,7 +98,7 @@ async function verifyTOTPCode(email: string, code: string): Promise<Verification
     const decryptedSecret = decryptTOTPSecret(user.totpSecret);
 
     // Verify TOTP code using otplib
-    const { authenticator } = await import('otplib');
+    const { authenticator } = await import("otplib");
 
     // Configure authenticator
     authenticator.options = {
@@ -105,7 +107,7 @@ async function verifyTOTPCode(email: string, code: string): Promise<Verification
 
     const isValid = authenticator.verify({
       token: code,
-      secret: decryptedSecret
+      secret: decryptedSecret,
     });
 
     if (!isValid) {
@@ -127,8 +129,8 @@ async function verifyTOTPCode(email: string, code: string): Promise<Verification
           return {
             success: true,
             verified: true,
-            method: 'TOTP_BACKUP_CODE',
-            timestamp: new Date()
+            method: "TOTP_BACKUP_CODE",
+            timestamp: new Date(),
           };
         }
       }
@@ -136,9 +138,9 @@ async function verifyTOTPCode(email: string, code: string): Promise<Verification
       return {
         success: false,
         verified: false,
-        method: 'TOTP_VERIFICATION',
+        method: "TOTP_VERIFICATION",
         timestamp: new Date(),
-        errors: ['Invalid TOTP code']
+        errors: ["Invalid TOTP code"],
       };
     }
 
@@ -147,18 +149,17 @@ async function verifyTOTPCode(email: string, code: string): Promise<Verification
     return {
       success: true,
       verified: true,
-      method: 'TOTP_VERIFIED',
-      timestamp: new Date()
+      method: "TOTP_VERIFIED",
+      timestamp: new Date(),
     };
-
   } catch (error) {
-    console.error('TOTP verification error:', error);
+    console.error("TOTP verification error:", error);
     return {
       success: false,
       verified: false,
-      method: 'TOTP_VERIFICATION',
+      method: "TOTP_VERIFICATION",
       timestamp: new Date(),
-      errors: [error instanceof Error ? error.message : String(error)]
+      errors: [error instanceof Error ? error.message : String(error)],
     };
   }
 }
@@ -168,14 +169,14 @@ async function verifyTOTPCode(email: string, code: string): Promise<Verification
  */
 function decryptTOTPSecret(encryptedSecret: string): string {
   // If using environment-based encryption
-  const algorithm = 'aes-256-gcm';
-  const key = Buffer.from(process.env.ENCRYPTION_KEY || '', 'hex');
+  const algorithm = "aes-256-gcm";
+  const key = Buffer.from(process.env.ENCRYPTION_KEY || "", "hex");
 
   try {
-    const parts = encryptedSecret.split(':');
-    const iv = Buffer.from(parts[0], 'hex');
-    const authTag = Buffer.from(parts[1], 'hex');
-    const encrypted = Buffer.from(parts[2], 'hex');
+    const parts = encryptedSecret.split(":");
+    const iv = Buffer.from(parts[0], "hex");
+    const authTag = Buffer.from(parts[1], "hex");
+    const encrypted = Buffer.from(parts[2], "hex");
 
     const decipher = crypto.createDecipheriv(algorithm, key, iv);
     decipher.setAuthTag(authTag);
@@ -183,10 +184,10 @@ function decryptTOTPSecret(encryptedSecret: string): string {
     let decrypted = decipher.update(encrypted);
     decrypted = Buffer.concat([decrypted, decipher.final()]);
 
-    return decrypted.toString('utf8');
+    return decrypted.toString("utf8");
   } catch (error) {
-    console.error('TOTP decryption failed:', error);
-    throw new Error('Failed to decrypt TOTP secret');
+    console.error("TOTP decryption failed:", error);
+    throw new Error("Failed to decrypt TOTP secret");
   }
 }
 
@@ -194,7 +195,7 @@ function decryptTOTPSecret(encryptedSecret: string): string {
  * Hash backup code for secure storage
  */
 function hashBackupCode(code: string): string {
-  return crypto.createHash('sha256').update(code).digest('hex');
+  return crypto.createHash("sha256").update(code).digest("hex");
 }
 ```
 
@@ -205,8 +206,8 @@ Add endpoint for users to enable TOTP:
 **File**: `server/routes.ts`
 
 ```typescript
-import { authenticator } from 'otplib';
-import QRCode from 'qrcode';
+import { authenticator } from "otplib";
+import QRCode from "qrcode";
 
 // Enable TOTP for user
 app.post("/api/user/totp/enable", isAuthenticated, async (req: Request, res: Response) => {
@@ -223,32 +224,29 @@ app.post("/api/user/totp/enable", isAuthenticated, async (req: Request, res: Res
     const secret = authenticator.generateSecret();
 
     // Generate QR code
-    const otpauthUrl = authenticator.keyuri(
-      dbUser.email,
-      'Halogate',
-      secret
-    );
+    const otpauthUrl = authenticator.keyuri(dbUser.email, "Halogate", secret);
 
     const qrCodeDataUrl = await QRCode.toDataURL(otpauthUrl);
 
     // Generate backup codes (10 codes)
     const backupCodes = [];
     for (let i = 0; i < 10; i++) {
-      const code = crypto.randomBytes(4).toString('hex').toUpperCase();
+      const code = crypto.randomBytes(4).toString("hex").toUpperCase();
       backupCodes.push(code);
     }
 
     // Hash backup codes for storage
-    const hashedBackupCodes = backupCodes.map(code => hashBackupCode(code));
+    const hashedBackupCodes = backupCodes.map((code) => hashBackupCode(code));
 
     // Encrypt and store TOTP secret
     const encryptedSecret = encryptTOTPSecret(secret);
 
-    await db.update(users)
+    await db
+      .update(users)
       .set({
         totpSecret: encryptedSecret,
         totpEnabled: false, // Not enabled until verified
-        totpBackupCodes: JSON.stringify(hashedBackupCodes)
+        totpBackupCodes: JSON.stringify(hashedBackupCodes),
       })
       .where(eq(users.id, dbUser.id));
 
@@ -257,7 +255,6 @@ app.post("/api/user/totp/enable", isAuthenticated, async (req: Request, res: Res
       qrCode: qrCodeDataUrl,
       backupCodes, // Show once - user must save these
     });
-
   } catch (error) {
     console.error("Error enabling TOTP:", error);
     res.status(500).json({ error: "Failed to enable TOTP" });
@@ -281,15 +278,12 @@ app.post("/api/user/totp/verify", isAuthenticated, async (req: Request, res: Res
 
     if (result.verified) {
       // Activate TOTP
-      await db.update(users)
-        .set({ totpEnabled: true })
-        .where(eq(users.id, dbUser.id));
+      await db.update(users).set({ totpEnabled: true }).where(eq(users.id, dbUser.id));
 
       res.json({ success: true, message: "TOTP enabled successfully" });
     } else {
       res.status(400).json({ error: "Invalid TOTP code" });
     }
-
   } catch (error) {
     console.error("Error verifying TOTP:", error);
     res.status(500).json({ error: "Failed to verify TOTP" });
@@ -297,19 +291,19 @@ app.post("/api/user/totp/verify", isAuthenticated, async (req: Request, res: Res
 });
 
 function encryptTOTPSecret(secret: string): string {
-  const algorithm = 'aes-256-gcm';
-  const key = Buffer.from(process.env.ENCRYPTION_KEY || '', 'hex');
+  const algorithm = "aes-256-gcm";
+  const key = Buffer.from(process.env.ENCRYPTION_KEY || "", "hex");
   const iv = crypto.randomBytes(16);
 
   const cipher = crypto.createCipheriv(algorithm, key, iv);
 
-  let encrypted = cipher.update(secret, 'utf8');
+  let encrypted = cipher.update(secret, "utf8");
   encrypted = Buffer.concat([encrypted, cipher.final()]);
 
   const authTag = cipher.getAuthTag();
 
   // Return IV:AuthTag:Encrypted
-  return `${iv.toString('hex')}:${authTag.toString('hex')}:${encrypted.toString('hex')}`;
+  return `${iv.toString("hex")}:${authTag.toString("hex")}:${encrypted.toString("hex")}`;
 }
 ```
 
@@ -349,7 +343,7 @@ Replace the TODO at line 558 with:
  */
 async function verifySecurityQuestions(
   email: string,
-  providedAnswers: Record<string, string>
+  providedAnswers: Record<string, string>,
 ): Promise<VerificationResult> {
   try {
     // Retrieve user's security questions
@@ -367,9 +361,9 @@ async function verifySecurityQuestions(
       return {
         success: false,
         verified: false,
-        method: 'SECURITY_QUESTIONS',
+        method: "SECURITY_QUESTIONS",
         timestamp: new Date(),
-        errors: ['User not found']
+        errors: ["User not found"],
       };
     }
 
@@ -377,9 +371,9 @@ async function verifySecurityQuestions(
       return {
         success: false,
         verified: false,
-        method: 'SECURITY_QUESTIONS',
+        method: "SECURITY_QUESTIONS",
         timestamp: new Date(),
-        errors: ['Security questions not configured']
+        errors: ["Security questions not configured"],
       };
     }
 
@@ -405,24 +399,25 @@ async function verifySecurityQuestions(
     const requiredCorrect = Math.ceil(totalQuestions * 0.67); // 67% threshold
     const verified = correctAnswers >= requiredCorrect;
 
-    console.log(`Security questions: ${correctAnswers}/${totalQuestions} correct (need ${requiredCorrect})`);
+    console.log(
+      `Security questions: ${correctAnswers}/${totalQuestions} correct (need ${requiredCorrect})`,
+    );
 
     return {
       success: true,
       verified,
-      method: 'SECURITY_QUESTIONS',
+      method: "SECURITY_QUESTIONS",
       timestamp: new Date(),
-      errors: verified ? undefined : ['Insufficient correct answers']
+      errors: verified ? undefined : ["Insufficient correct answers"],
     };
-
   } catch (error) {
-    console.error('Security questions verification error:', error);
+    console.error("Security questions verification error:", error);
     return {
       success: false,
       verified: false,
-      method: 'SECURITY_QUESTIONS',
+      method: "SECURITY_QUESTIONS",
       timestamp: new Date(),
-      errors: [error instanceof Error ? error.message : String(error)]
+      errors: [error instanceof Error ? error.message : String(error)],
     };
   }
 }
@@ -431,11 +426,8 @@ async function verifySecurityQuestions(
  * Hash security answer with salt
  */
 function hashSecurityAnswer(answer: string): string {
-  const salt = process.env.SECURITY_QUESTIONS_SALT || 'default-salt';
-  return crypto
-    .createHmac('sha256', salt)
-    .update(answer)
-    .digest('hex');
+  const salt = process.env.SECURITY_QUESTIONS_SALT || "default-salt";
+  return crypto.createHmac("sha256", salt).update(answer).digest("hex");
 }
 ```
 
@@ -489,16 +481,13 @@ app.post("/api/user/security-questions", isAuthenticated, async (req: Request, r
     // Hash answers
     const securityQuestions = questions.map((q: any) => ({
       question: q.question,
-      answerHash: hashSecurityAnswer(q.answer.toLowerCase().trim())
+      answerHash: hashSecurityAnswer(q.answer.toLowerCase().trim()),
     }));
 
     // Store hashed questions
-    await db.update(users)
-      .set({ securityQuestions })
-      .where(eq(users.id, dbUser.id));
+    await db.update(users).set({ securityQuestions }).where(eq(users.id, dbUser.id));
 
     res.json({ success: true, message: "Security questions configured" });
-
   } catch (error) {
     console.error("Error setting security questions:", error);
     res.status(500).json({ error: "Failed to set security questions" });
@@ -552,8 +541,8 @@ async function requiresAdditionalVerification(email: string): Promise<boolean> {
     const isNewAccount = daysSinceCreation < 90; // Less than 3 months
 
     // Risk Factor 2: High Permissions
-    const highPermissionRoles = ['admin', 'owner', 'compliance_officer'];
-    const hasHighPermissions = highPermissionRoles.includes(user.role || '');
+    const highPermissionRoles = ["admin", "owner", "compliance_officer"];
+    const hasHighPermissions = highPermissionRoles.includes(user.role || "");
 
     // Risk Factor 3: API Access
     let hasApiAccess = false;
@@ -592,9 +581,9 @@ async function requiresAdditionalVerification(email: string): Promise<boolean> {
       .where(
         and(
           eq(auditLog.entityId, user.id.toString()),
-          eq(auditLog.action, 'LOGIN_FAILED'),
-          sql`${auditLog.timestamp} > NOW() - INTERVAL '7 days'`
-        )
+          eq(auditLog.action, "LOGIN_FAILED"),
+          sql`${auditLog.timestamp} > NOW() - INTERVAL '7 days'`,
+        ),
       );
 
     hasSuspiciousActivity = (recentLoginAttempts[0]?.count || 0) > 5;
@@ -609,8 +598,8 @@ async function requiresAdditionalVerification(email: string): Promise<boolean> {
         .where(
           and(
             eq(blockchainTransactions.orgProfileId, user.orgProfileId),
-            sql`${blockchainTransactions.timestamp} > NOW() - INTERVAL '30 days'`
-          )
+            sql`${blockchainTransactions.timestamp} > NOW() - INTERVAL '30 days'`,
+          ),
         );
 
       hasHighTransactionValue = (transactions[0]?.total || 0) > 100000; // $100k+ in 30 days
@@ -632,14 +621,13 @@ async function requiresAdditionalVerification(email: string): Promise<boolean> {
         hasApiAccess,
         hasHighDataVolume,
         hasSuspiciousActivity,
-        hasHighTransactionValue
+        hasHighTransactionValue,
       });
     }
 
     return requiresAdditional;
-
   } catch (error) {
-    console.error('High-value account check error:', error);
+    console.error("High-value account check error:", error);
     // On error, default to requiring additional verification (fail secure)
     return true;
   }
@@ -671,111 +659,111 @@ HIGH_VALUE_DATA_THRESHOLD=100 # Number of evidence items
 ### Unit Tests
 
 ```typescript
-describe('DSAR Verification', () => {
-  describe('TOTP Verification', () => {
-    it('should verify valid TOTP code', async () => {
+describe("DSAR Verification", () => {
+  describe("TOTP Verification", () => {
+    it("should verify valid TOTP code", async () => {
       const user = await createTestUser({
-        totpSecret: encryptTOTPSecret('JBSWY3DPEHPK3PXP'),
-        totpEnabled: true
+        totpSecret: encryptTOTPSecret("JBSWY3DPEHPK3PXP"),
+        totpEnabled: true,
       });
 
-      const { authenticator } = await import('otplib');
-      const code = authenticator.generate('JBSWY3DPEHPK3PXP');
+      const { authenticator } = await import("otplib");
+      const code = authenticator.generate("JBSWY3DPEHPK3PXP");
 
       const result = await verifyTOTPCode(user.email, code);
 
       expect(result.verified).toBe(true);
-      expect(result.method).toBe('TOTP_VERIFIED');
+      expect(result.method).toBe("TOTP_VERIFIED");
     });
 
-    it('should reject invalid TOTP code', async () => {
+    it("should reject invalid TOTP code", async () => {
       const user = await createTestUser({
-        totpSecret: encryptTOTPSecret('JBSWY3DPEHPK3PXP'),
-        totpEnabled: true
+        totpSecret: encryptTOTPSecret("JBSWY3DPEHPK3PXP"),
+        totpEnabled: true,
       });
 
-      const result = await verifyTOTPCode(user.email, '000000');
+      const result = await verifyTOTPCode(user.email, "000000");
 
       expect(result.verified).toBe(false);
     });
 
-    it('should accept backup code', async () => {
-      const backupCode = 'ABCD1234';
+    it("should accept backup code", async () => {
+      const backupCode = "ABCD1234";
       const hashedCode = hashBackupCode(backupCode);
 
       const user = await createTestUser({
-        totpSecret: encryptTOTPSecret('JBSWY3DPEHPK3PXP'),
+        totpSecret: encryptTOTPSecret("JBSWY3DPEHPK3PXP"),
         totpEnabled: true,
-        totpBackupCodes: JSON.stringify([hashedCode])
+        totpBackupCodes: JSON.stringify([hashedCode]),
       });
 
       const result = await verifyTOTPCode(user.email, backupCode);
 
       expect(result.verified).toBe(true);
-      expect(result.method).toBe('TOTP_BACKUP_CODE');
+      expect(result.method).toBe("TOTP_BACKUP_CODE");
     });
   });
 
-  describe('Security Questions', () => {
-    it('should verify correct answers', async () => {
+  describe("Security Questions", () => {
+    it("should verify correct answers", async () => {
       const user = await createTestUser({
         securityQuestions: [
-          { question: 'First pet?', answerHash: hashSecurityAnswer('fluffy') },
-          { question: 'Birth city?', answerHash: hashSecurityAnswer('new york') },
-          { question: 'Maiden name?', answerHash: hashSecurityAnswer('smith') }
-        ]
+          { question: "First pet?", answerHash: hashSecurityAnswer("fluffy") },
+          { question: "Birth city?", answerHash: hashSecurityAnswer("new york") },
+          { question: "Maiden name?", answerHash: hashSecurityAnswer("smith") },
+        ],
       });
 
       const result = await verifySecurityQuestions(user.email, {
-        'First pet?': 'fluffy',
-        'Birth city?': 'New York', // Case insensitive
-        'Maiden name?': 'Smith'
+        "First pet?": "fluffy",
+        "Birth city?": "New York", // Case insensitive
+        "Maiden name?": "Smith",
       });
 
       expect(result.verified).toBe(true);
     });
 
-    it('should require 2 out of 3 correct', async () => {
+    it("should require 2 out of 3 correct", async () => {
       const user = await createTestUser({
         securityQuestions: [
-          { question: 'First pet?', answerHash: hashSecurityAnswer('fluffy') },
-          { question: 'Birth city?', answerHash: hashSecurityAnswer('new york') },
-          { question: 'Maiden name?', answerHash: hashSecurityAnswer('smith') }
-        ]
+          { question: "First pet?", answerHash: hashSecurityAnswer("fluffy") },
+          { question: "Birth city?", answerHash: hashSecurityAnswer("new york") },
+          { question: "Maiden name?", answerHash: hashSecurityAnswer("smith") },
+        ],
       });
 
       const result = await verifySecurityQuestions(user.email, {
-        'First pet?': 'fluffy',
-        'Birth city?': 'New York',
-        'Maiden name?': 'wrong answer'
+        "First pet?": "fluffy",
+        "Birth city?": "New York",
+        "Maiden name?": "wrong answer",
       });
 
       expect(result.verified).toBe(true); // 2 out of 3 correct
     });
 
-    it('should fail with insufficient correct answers', async () => {
+    it("should fail with insufficient correct answers", async () => {
       const user = await createTestUser({
         securityQuestions: [
-          { question: 'First pet?', answerHash: hashSecurityAnswer('fluffy') },
-          { question: 'Birth city?', answerHash: hashSecurityAnswer('new york') },
-          { question: 'Maiden name?', answerHash: hashSecurityAnswer('smith') }
-        ]
+          { question: "First pet?", answerHash: hashSecurityAnswer("fluffy") },
+          { question: "Birth city?", answerHash: hashSecurityAnswer("new york") },
+          { question: "Maiden name?", answerHash: hashSecurityAnswer("smith") },
+        ],
       });
 
       const result = await verifySecurityQuestions(user.email, {
-        'First pet?': 'wrong',
-        'Birth city?': 'wrong',
-        'Maiden name?': 'smith'
+        "First pet?": "wrong",
+        "Birth city?": "wrong",
+        "Maiden name?": "smith",
       });
 
       expect(result.verified).toBe(false); // Only 1 out of 3 correct
     });
   });
 
-  describe('High-Value Account Check', () => {
-    it('should flag new accounts', async () => {
+  describe("High-Value Account Check", () => {
+    it("should flag new accounts", async () => {
       const user = await createTestUser({
-        createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) // 30 days old
+        createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), // 30 days old
       });
 
       const result = await requiresAdditionalVerification(user.email);
@@ -783,10 +771,10 @@ describe('DSAR Verification', () => {
       expect(result).toBe(true);
     });
 
-    it('should flag admin accounts', async () => {
+    it("should flag admin accounts", async () => {
       const user = await createTestUser({
-        role: 'admin',
-        createdAt: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000) // 1 year old
+        role: "admin",
+        createdAt: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000), // 1 year old
       });
 
       const result = await requiresAdditionalVerification(user.email);
@@ -794,10 +782,10 @@ describe('DSAR Verification', () => {
       expect(result).toBe(true);
     });
 
-    it('should allow normal accounts', async () => {
+    it("should allow normal accounts", async () => {
       const user = await createTestUser({
-        role: 'viewer',
-        createdAt: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000) // 1 year old
+        role: "viewer",
+        createdAt: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000), // 1 year old
       });
 
       const result = await requiresAdditionalVerification(user.email);

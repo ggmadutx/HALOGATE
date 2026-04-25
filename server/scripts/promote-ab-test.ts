@@ -101,29 +101,34 @@ async function fetchAllVersions(templateName: string): Promise<TemplateVersion[]
 /**
  * Display current state and promotion plan
  */
-function displayPromotionPlan(
-  config: PromotionConfig,
-  allVersions: TemplateVersion[]
-) {
-  logger.info(`\n${colors.bright}${colors.green}═══════════════════════════════════════════════════════════${colors.reset}`);
-  logger.info(`${colors.bright}${colors.green}         A/B Test Promotion - Change Summary${colors.reset}`);
-  logger.info(`${colors.bright}${colors.green}═══════════════════════════════════════════════════════════${colors.reset}\n`);
+function displayPromotionPlan(config: PromotionConfig, allVersions: TemplateVersion[]) {
+  logger.info(
+    `\n${colors.bright}${colors.green}═══════════════════════════════════════════════════════════${colors.reset}`,
+  );
+  logger.info(
+    `${colors.bright}${colors.green}         A/B Test Promotion - Change Summary${colors.reset}`,
+  );
+  logger.info(
+    `${colors.bright}${colors.green}═══════════════════════════════════════════════════════════${colors.reset}\n`,
+  );
 
   logger.info(`${colors.bright}Template:${colors.reset} ${config.templateName}\n`);
 
   logger.info(`${colors.bright}Current State:${colors.reset}\n`);
   allVersions.forEach((v) => {
     const statusColor =
-      v.status === "active" ? colors.green :
-      v.status === "testing" ? colors.yellow :
-      colors.dim;
-    logger.info(`  v${v.version}: ${statusColor}${v.status.padEnd(10)}${colors.reset} ${v.trafficPercentage}% traffic`);
+      v.status === "active" ? colors.green : v.status === "testing" ? colors.yellow : colors.dim;
+    logger.info(
+      `  v${v.version}: ${statusColor}${v.status.padEnd(10)}${colors.reset} ${v.trafficPercentage}% traffic`,
+    );
   });
 
   logger.info(`\n${colors.bright}After Promotion:${colors.reset}\n`);
   allVersions.forEach((v) => {
     if (v.version === config.winningVersion) {
-      logger.info(`  v${v.version}: ${colors.green}${colors.bright}active     100% traffic ← PROMOTED${colors.reset}`);
+      logger.info(
+        `  v${v.version}: ${colors.green}${colors.bright}active     100% traffic ← PROMOTED${colors.reset}`,
+      );
     } else {
       logger.info(`  v${v.version}: ${colors.dim}archived   0% traffic${colors.reset}`);
     }
@@ -147,7 +152,7 @@ async function confirmPromotion(): Promise<boolean> {
       (answer) => {
         rl.close();
         resolve(answer.toLowerCase() === "yes");
-      }
+      },
     );
   });
 }
@@ -158,12 +163,14 @@ async function confirmPromotion(): Promise<boolean> {
 async function executePromotion(
   config: PromotionConfig,
   winningTemplate: TemplateVersion,
-  allVersions: TemplateVersion[]
+  allVersions: TemplateVersion[],
 ): Promise<void> {
   logger.info(`\n${colors.cyan}Executing promotion...${colors.reset}\n`);
 
   // Step 1: Promote winning version
-  logger.info(`  ${colors.bright}Step 1:${colors.reset} Promoting v${config.winningVersion} to 100%...`);
+  logger.info(
+    `  ${colors.bright}Step 1:${colors.reset} Promoting v${config.winningVersion} to 100%...`,
+  );
   await db
     .update(aiPromptTemplates)
     .set({
@@ -196,9 +203,7 @@ async function executePromotion(
 /**
  * Verify the promotion
  */
-async function verifyPromotion(
-  config: PromotionConfig
-): Promise<boolean> {
+async function verifyPromotion(config: PromotionConfig): Promise<boolean> {
   logger.info(`${colors.cyan}Verifying promotion...${colors.reset}\n`);
 
   const allVersions = await fetchAllVersions(config.templateName);
@@ -210,14 +215,18 @@ async function verifyPromotion(
       if (version.status === "active" && version.trafficPercentage === 100) {
         logger.info(`  ${colors.green}✓${colors.reset} v${version.version}: active at 100%`);
       } else {
-        logger.info(`  ${colors.red}✗${colors.reset} v${version.version}: VERIFICATION FAILED (status=${version.status}, traffic=${version.trafficPercentage}%)`);
+        logger.info(
+          `  ${colors.red}✗${colors.reset} v${version.version}: VERIFICATION FAILED (status=${version.status}, traffic=${version.trafficPercentage}%)`,
+        );
         success = false;
       }
     } else {
       if (version.status === "archived" && version.trafficPercentage === 0) {
         logger.info(`  ${colors.green}✓${colors.reset} v${version.version}: archived at 0%`);
       } else {
-        logger.info(`  ${colors.yellow}⚠${colors.reset} v${version.version}: status=${version.status}, traffic=${version.trafficPercentage}%`);
+        logger.info(
+          `  ${colors.yellow}⚠${colors.reset} v${version.version}: status=${version.status}, traffic=${version.trafficPercentage}%`,
+        );
       }
     }
   }
@@ -231,28 +240,36 @@ async function verifyPromotion(
  */
 function displayRollbackInstructions(
   config: PromotionConfig,
-  previousActiveVersion: string | null
+  previousActiveVersion: string | null,
 ) {
   logger.info(`${colors.bright}${colors.yellow}Rollback Instructions:${colors.reset}`);
   logger.info(`If issues arise, you can rollback to the previous version:\n`);
 
   if (previousActiveVersion) {
-    logger.info(`  ${colors.cyan}npx tsx server/scripts/promote-ab-test.ts ${config.templateName} ${previousActiveVersion}${colors.reset}\n`);
+    logger.info(
+      `  ${colors.cyan}npx tsx server/scripts/promote-ab-test.ts ${config.templateName} ${previousActiveVersion}${colors.reset}\n`,
+    );
   } else {
-    logger.info(`  ${colors.dim}No previous active version found. Use SQL to manually restore.${colors.reset}\n`);
+    logger.info(
+      `  ${colors.dim}No previous active version found. Use SQL to manually restore.${colors.reset}\n`,
+    );
   }
 
   logger.info(`Or manually execute SQL:\n`);
   logger.info(`  ${colors.cyan}-- Rollback winner to testing`);
   logger.info(`  UPDATE ai_prompt_templates`);
   logger.info(`  SET status = 'testing', traffic_percentage = 0`);
-  logger.info(`  WHERE template_name = '${config.templateName}' AND version = '${config.winningVersion}';`);
+  logger.info(
+    `  WHERE template_name = '${config.templateName}' AND version = '${config.winningVersion}';`,
+  );
   logger.info();
   logger.info(`  -- Restore previous version`);
   if (previousActiveVersion) {
     logger.info(`  UPDATE ai_prompt_templates`);
     logger.info(`  SET status = 'active', traffic_percentage = 100`);
-    logger.info(`  WHERE template_name = '${config.templateName}' AND version = '${previousActiveVersion}';${colors.reset}\n`);
+    logger.info(
+      `  WHERE template_name = '${config.templateName}' AND version = '${previousActiveVersion}';${colors.reset}\n`,
+    );
   } else {
     logger.info(`  -- (manually identify and restore previous version)${colors.reset}\n`);
   }
@@ -264,12 +281,18 @@ function displayRollbackInstructions(
 function displayNextSteps(config: PromotionConfig) {
   logger.info(`${colors.bright}${colors.green}Next Steps:${colors.reset}\n`);
   logger.info(`1. ${colors.bright}Monitor closely${colors.reset} for the next 24 hours`);
-  logger.info(`   • Watch dashboard: ${colors.cyan}https://app.company.com/admin/ai-monitoring${colors.reset}`);
-  logger.info(`   • Check daily quality logs: ${colors.cyan}/var/log/ai-quality/daily-check.log${colors.reset}`);
+  logger.info(
+    `   • Watch dashboard: ${colors.cyan}https://app.company.com/admin/ai-monitoring${colors.reset}`,
+  );
+  logger.info(
+    `   • Check daily quality logs: ${colors.cyan}/var/log/ai-quality/daily-check.log${colors.reset}`,
+  );
   logger.info(`   • Review user feedback for any issues\n`);
 
   logger.info(`2. ${colors.bright}Validate quality metrics${colors.reset} after 24 hours`);
-  logger.info(`   • Average rating should remain ≥ ${config.winningVersion === "1.1.0" ? "4.0" : "3.5"}`);
+  logger.info(
+    `   • Average rating should remain ≥ ${config.winningVersion === "1.1.0" ? "4.0" : "3.5"}`,
+  );
   logger.info(`   • Negative feedback should stay ≤ 30%`);
   logger.info(`   • Cost should not increase significantly\n`);
 
@@ -298,7 +321,9 @@ async function main() {
     const allVersions = await fetchAllVersions(config.templateName);
 
     if (allVersions.length === 0) {
-      logger.error(`${colors.red}${colors.bright}Error: No versions found for template "${config.templateName}"${colors.reset}\n`);
+      logger.error(
+        `${colors.red}${colors.bright}Error: No versions found for template "${config.templateName}"${colors.reset}\n`,
+      );
       process.exit(1);
     }
 
@@ -306,7 +331,9 @@ async function main() {
     const winningTemplate = allVersions.find((v) => v.version === config.winningVersion);
 
     if (!winningTemplate) {
-      logger.error(`${colors.red}${colors.bright}Error: Version ${config.winningVersion} not found${colors.reset}`);
+      logger.error(
+        `${colors.red}${colors.bright}Error: Version ${config.winningVersion} not found${colors.reset}`,
+      );
       logger.info(`\nAvailable versions:`);
       allVersions.forEach((v) => {
         logger.info(`  - v${v.version} (${v.status})`);
@@ -317,7 +344,7 @@ async function main() {
 
     // Find previous active version for rollback
     const previousActiveVersion = allVersions.find(
-      (v) => v.status === "active" && v.version !== config.winningVersion
+      (v) => v.status === "active" && v.version !== config.winningVersion,
     );
 
     // Display plan
@@ -339,7 +366,9 @@ async function main() {
 
     if (!verified) {
       logger.info(`${colors.red}${colors.bright}⚠️  Promotion verification failed!${colors.reset}`);
-      logger.info(`${colors.red}Please check the database and rollback if necessary.${colors.reset}\n`);
+      logger.info(
+        `${colors.red}Please check the database and rollback if necessary.${colors.reset}\n`,
+      );
       process.exit(1);
     }
 
@@ -352,9 +381,15 @@ async function main() {
     // Display next steps
     displayNextSteps(config);
 
-    logger.info(`${colors.bright}${colors.green}════════════════════════════════════════════════════════════${colors.reset}`);
-    logger.info(`${colors.bright}${colors.green}  ${config.templateName} v${config.winningVersion} is now LIVE at 100%${colors.reset}`);
-    logger.info(`${colors.bright}${colors.green}════════════════════════════════════════════════════════════${colors.reset}\n`);
+    logger.info(
+      `${colors.bright}${colors.green}════════════════════════════════════════════════════════════${colors.reset}`,
+    );
+    logger.info(
+      `${colors.bright}${colors.green}  ${config.templateName} v${config.winningVersion} is now LIVE at 100%${colors.reset}`,
+    );
+    logger.info(
+      `${colors.bright}${colors.green}════════════════════════════════════════════════════════════${colors.reset}\n`,
+    );
 
     process.exit(0);
   } catch (error) {

@@ -15,13 +15,12 @@ export function FocusModeToggle() {
           size="icon"
           onClick={toggleFocusMode}
           data-testid="button-focus-mode-toggle"
-          className={cn("h-8 w-8 transition-all duration-300", focusMode && "text-amber-600 dark:text-amber-400")}
-        >
-          {focusMode ? (
-            <EyeOff className="h-4 w-4" />
-          ) : (
-            <Eye className="h-4 w-4" />
+          className={cn(
+            "h-8 w-8 transition-all duration-300",
+            focusMode && "text-amber-600 dark:text-amber-400",
           )}
+        >
+          {focusMode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </Button>
       </TooltipTrigger>
       <TooltipContent>
@@ -44,7 +43,9 @@ export function FocusModeBanner() {
       <div className="flex items-center gap-2">
         <div className="w-1.5 h-1.5 rounded-full bg-amber-500 focus-breathe-indicator" />
         <span>Focus Mode Active</span>
-        <span className="text-amber-600/60 dark:text-amber-400/60">Low-stimulus palette, essential controls only</span>
+        <span className="text-amber-600/60 dark:text-amber-400/60">
+          Low-stimulus palette, essential controls only
+        </span>
       </div>
       <Button
         variant="ghost"

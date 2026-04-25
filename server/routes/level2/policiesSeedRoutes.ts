@@ -8,8 +8,16 @@ import type { Express, Request, Response } from "express";
 import { z } from "zod";
 import crypto from "crypto";
 import {
-  Document, Packer, Paragraph, TextRun, Table,
-  WidthType, AlignmentType, HeadingLevel, Header, Footer,
+  Document,
+  Packer,
+  Paragraph,
+  TextRun,
+  Table,
+  WidthType,
+  AlignmentType,
+  HeadingLevel,
+  Header,
+  Footer,
 } from "docx";
 import {
   insertPrivacyImpactAssessmentSchema,
@@ -23,26 +31,35 @@ import { logger } from "../../logger";
 import { asyncHandler } from "../../asyncHandler";
 
 export function registerPoliciesSeedRoutes(app: Express): void {
-// Policy Seeding Endpoint
-app.post("/api/policies/seed", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
-  try {
-    const existingPolicies = await storage.getPolicies();
-    if (existingPolicies.length > 0) {
-      return res.status(400).json({ error: "Policies already exist. Clear existing policies first or use individual creation." });
-    }
+  // Policy Seeding Endpoint
+  app.post(
+    "/api/policies/seed",
+    isAuthenticated,
+    requireRole("admin"),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const existingPolicies = await storage.getPolicies();
+        if (existingPolicies.length > 0) {
+          return res
+            .status(400)
+            .json({
+              error:
+                "Policies already exist. Clear existing policies first or use individual creation.",
+            });
+        }
 
-    const user = req.user as any;
-    const createdBy = user?.claims?.sub;
+        const user = req.user as any;
+        const createdBy = user?.claims?.sub;
 
-    const now = new Date();
-    const policyData = [
-      {
-        title: "Data Privacy Governance",
-        type: "governance",
-        version: "1.0",
-        status: "published" as const,
-        publishedAt: now,
-        content: `# Data Privacy Governance Policy
+        const now = new Date();
+        const policyData = [
+          {
+            title: "Data Privacy Governance",
+            type: "governance",
+            version: "1.0",
+            status: "published" as const,
+            publishedAt: now,
+            content: `# Data Privacy Governance Policy
 
 **Document Control**
 | Field | Value |
@@ -130,14 +147,14 @@ This policy shall be reviewed:
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Executive Officer | [CEO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Technology Officer | [CTO_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Data Minimization and Storage",
-        type: "data_handling",
-        version: "1.0",
-        status: "published" as const,
-        content: `# Data Minimization and Storage Policy
+            createdBy,
+          },
+          {
+            title: "Data Minimization and Storage",
+            type: "data_handling",
+            version: "1.0",
+            status: "published" as const,
+            content: `# Data Minimization and Storage Policy
 
 **Document Control**
 | Field | Value |
@@ -230,14 +247,14 @@ This policy shall be reviewed annually or upon significant changes to data proce
 |------|------|-----------|------|
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Information Security Officer | [CISO_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Cryptographic Key Management",
-        type: "security",
-        version: "1.0",
-        status: "published" as const,
-        content: `# Cryptographic Key Management Policy
+            createdBy,
+          },
+          {
+            title: "Cryptographic Key Management",
+            type: "security",
+            version: "1.0",
+            status: "published" as const,
+            content: `# Cryptographic Key Management Policy
 
 **Document Control**
 | Field | Value |
@@ -345,14 +362,14 @@ This policy shall be reviewed annually and after any key-related security incide
 | Chief Information Security Officer | [CISO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Technology Officer | [CTO_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Smart Contract Privacy Engineering",
-        type: "engineering",
-        version: "1.0",
-        status: "published" as const,
-        content: `# Smart Contract Privacy Engineering Policy
+            createdBy,
+          },
+          {
+            title: "Smart Contract Privacy Engineering",
+            type: "engineering",
+            version: "1.0",
+            status: "published" as const,
+            content: `# Smart Contract Privacy Engineering Policy
 
 **Document Control**
 | Field | Value |
@@ -464,14 +481,14 @@ This policy shall be reviewed annually and after any smart contract privacy inci
 | Chief Technology Officer | [CTO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Lead Smart Contract Engineer | [LEAD_ENGINEER_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "IAM and Access Control",
-        type: "access_control",
-        version: "1.0",
-        status: "published" as const,
-        content: `# Identity and Access Management (IAM) Policy
+            createdBy,
+          },
+          {
+            title: "IAM and Access Control",
+            type: "access_control",
+            version: "1.0",
+            status: "published" as const,
+            content: `# Identity and Access Management (IAM) Policy
 
 **Document Control**
 | Field | Value |
@@ -575,14 +592,14 @@ This policy shall be reviewed quarterly and after any access-related security in
 | Chief Information Security Officer | [CISO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | IT Director | [IT_DIRECTOR_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Geographic Data Residency",
-        type: "data_residency",
-        version: "1.0",
-        status: "published" as const,
-        content: `# Geographic Data Residency Policy
+            createdBy,
+          },
+          {
+            title: "Geographic Data Residency",
+            type: "data_residency",
+            version: "1.0",
+            status: "published" as const,
+            content: `# Geographic Data Residency Policy
 
 **Document Control**
 | Field | Value |
@@ -695,14 +712,14 @@ This policy shall be reviewed semi-annually and upon significant regulatory chan
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Legal Officer | [CLO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Technology Officer | [CTO_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Third-Party Vendor Privacy Assessment",
-        type: "vendor_management",
-        version: "1.0",
-        status: "published" as const,
-        content: `# Third-Party Vendor Privacy Assessment Policy
+            createdBy,
+          },
+          {
+            title: "Third-Party Vendor Privacy Assessment",
+            type: "vendor_management",
+            version: "1.0",
+            status: "published" as const,
+            content: `# Third-Party Vendor Privacy Assessment Policy
 
 **Document Control**
 | Field | Value |
@@ -797,14 +814,14 @@ This policy shall be reviewed annually and when onboarding new vendor categories
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Procurement Officer | [CPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Information Security Officer | [CISO_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "DSAR Fulfillment Protocol",
-        type: "operational_procedure",
-        version: "1.0",
-        status: "published" as const,
-        content: `# Data Subject Access Request (DSAR) Fulfillment Protocol
+            createdBy,
+          },
+          {
+            title: "DSAR Fulfillment Protocol",
+            type: "operational_procedure",
+            version: "1.0",
+            status: "published" as const,
+            content: `# Data Subject Access Request (DSAR) Fulfillment Protocol
 
 **Document Control**
 | Field | Value |
@@ -921,14 +938,14 @@ This SOP shall be reviewed semi-annually and after any regulatory guidance chang
 |------|------|-----------|------|
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Customer Support Lead | [SUPPORT_LEAD_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Biometric Data Protection (BIPA)",
-        type: "biometric",
-        version: "1.0",
-        status: "published" as const,
-        content: `# Biometric Data Protection Policy
+            createdBy,
+          },
+          {
+            title: "Biometric Data Protection (BIPA)",
+            type: "biometric",
+            version: "1.0",
+            status: "published" as const,
+            content: `# Biometric Data Protection Policy
 
 **Document Control**
 | Field | Value |
@@ -1051,14 +1068,14 @@ This policy shall be reviewed annually and upon any biometric privacy law change
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Information Security Officer | [CISO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Legal Officer | [CLO_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Cookie and Profiling Consent Policy",
-        type: "consent",
-        version: "1.0",
-        status: "published" as const,
-        content: `# Cookie and Profiling Consent Policy
+            createdBy,
+          },
+          {
+            title: "Cookie and Profiling Consent Policy",
+            type: "consent",
+            version: "1.0",
+            status: "published" as const,
+            content: `# Cookie and Profiling Consent Policy
 
 **Document Control**
 | Field | Value |
@@ -1171,14 +1188,14 @@ This policy shall be reviewed annually and upon regulatory guidance changes.
 |------|------|-----------|------|
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Marketing Officer | [CMO_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Incident Response and Breach Notification",
-        type: "incident_response",
-        version: "1.0",
-        status: "published" as const,
-        content: `# Incident Response and Breach Notification Policy
+            createdBy,
+          },
+          {
+            title: "Incident Response and Breach Notification",
+            type: "incident_response",
+            version: "1.0",
+            status: "published" as const,
+            content: `# Incident Response and Breach Notification Policy
 
 **Document Control**
 | Field | Value |
@@ -1289,14 +1306,14 @@ This policy shall be reviewed quarterly and after every P1/P2 incident.
 | Chief Information Security Officer | [CISO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Executive Officer | [CEO_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Cyber Insurance Attestation of Readiness",
-        type: "insurance",
-        version: "1.0",
-        status: "published" as const,
-        content: `# Cyber Insurance Attestation of Readiness
+            createdBy,
+          },
+          {
+            title: "Cyber Insurance Attestation of Readiness",
+            type: "insurance",
+            version: "1.0",
+            status: "published" as const,
+            content: `# Cyber Insurance Attestation of Readiness
 
 **Document Control**
 | Field | Value |
@@ -1414,14 +1431,14 @@ Available upon request:
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Information Security Officer | [CISO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Executive Officer | [CEO_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Data Subject Rights (DSR) Verification SOP",
-        type: "operational_procedure",
-        version: "1.0",
-        status: "published" as const,
-        content: `# Data Subject Rights (DSR) Verification SOP
+            createdBy,
+          },
+          {
+            title: "Data Subject Rights (DSR) Verification SOP",
+            type: "operational_procedure",
+            version: "1.0",
+            status: "published" as const,
+            content: `# Data Subject Rights (DSR) Verification SOP
 
 **Document Control**
 | Field | Value |
@@ -1535,14 +1552,14 @@ This SOP shall be reviewed semi-annually and after any social engineering incide
 |------|------|-----------|------|
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Customer Support Manager | [SUPPORT_MANAGER_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Data Retention & Crypto-Shredding Execution SOP",
-        type: "operational_procedure",
-        version: "1.0",
-        status: "published" as const,
-        content: `# Data Retention & Crypto-Shredding Execution SOP
+            createdBy,
+          },
+          {
+            title: "Data Retention & Crypto-Shredding Execution SOP",
+            type: "operational_procedure",
+            version: "1.0",
+            status: "published" as const,
+            content: `# Data Retention & Crypto-Shredding Execution SOP
 
 **Document Control**
 | Field | Value |
@@ -1672,14 +1689,14 @@ This SOP shall be reviewed annually and after any failed deletion operation.
 | Chief Information Security Officer | [CISO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Database Administrator Lead | [DBA_LEAD_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Privacy Training & Culture of Compliance Manual",
-        type: "training",
-        version: "1.0",
-        status: "published" as const,
-        content: `# Privacy Training & Culture of Compliance Manual
+            createdBy,
+          },
+          {
+            title: "Privacy Training & Culture of Compliance Manual",
+            type: "training",
+            version: "1.0",
+            status: "published" as const,
+            content: `# Privacy Training & Culture of Compliance Manual
 
 **Document Control**
 | Field | Value |
@@ -1811,14 +1828,14 @@ This manual shall be reviewed annually and upon significant regulatory changes.
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | HR Director | [HR_DIRECTOR_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Executive Officer | [CEO_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Cross-Functional Privacy Council Charter",
-        type: "governance",
-        version: "1.0",
-        status: "published" as const,
-        content: `# Cross-Functional Privacy Council Charter
+            createdBy,
+          },
+          {
+            title: "Cross-Functional Privacy Council Charter",
+            type: "governance",
+            version: "1.0",
+            status: "published" as const,
+            content: `# Cross-Functional Privacy Council Charter
 
 **Document Control**
 | Field | Value |
@@ -1935,14 +1952,14 @@ This charter shall be reviewed annually or upon significant organizational chang
 | Chief Executive Officer | [CEO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Technology Officer | [CTO_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Regulatory Horizon Scanning Process",
-        type: "governance",
-        version: "1.0",
-        status: "published" as const,
-        content: `# Regulatory Horizon Scanning Process
+            createdBy,
+          },
+          {
+            title: "Regulatory Horizon Scanning Process",
+            type: "governance",
+            version: "1.0",
+            status: "published" as const,
+            content: `# Regulatory Horizon Scanning Process
 
 **Document Control**
 | Field | Value |
@@ -2061,14 +2078,14 @@ This process shall be reviewed quarterly and upon any significant regulatory cha
 |------|------|-----------|------|
 | Chief Legal Officer | [CLO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "FATF Travel Rule Compliance SOP",
-        type: "regulatory",
-        version: "1.0",
-        status: "published" as const,
-        content: `# FATF Travel Rule Compliance SOP
+            createdBy,
+          },
+          {
+            title: "FATF Travel Rule Compliance SOP",
+            type: "regulatory",
+            version: "1.0",
+            status: "published" as const,
+            content: `# FATF Travel Rule Compliance SOP
 
 **Document Control**
 | Field | Value |
@@ -2196,14 +2213,14 @@ This SOP shall be reviewed semi-annually and upon FATF guidance updates.
 | Compliance Officer | [COMPLIANCE_OFFICER_NAME] | __________ | [EFFECTIVE_DATE] |
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Legal Officer | [CLO_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Certificate of Data Destruction Template",
-        type: "operational_procedure",
-        version: "1.0",
-        status: "published" as const,
-        content: `# Certificate of Data Destruction Template
+            createdBy,
+          },
+          {
+            title: "Certificate of Data Destruction Template",
+            type: "operational_procedure",
+            version: "1.0",
+            status: "published" as const,
+            content: `# Certificate of Data Destruction Template
 
 **Document Control**
 | Field | Value |
@@ -2349,14 +2366,14 @@ This destruction has been performed in accordance with:
 **Certificate Number**: [AUTO_GENERATED_ID]
 
 **Verification Hash**: [SHA256_HASH]`,
-        createdBy,
-      },
-      {
-        title: "Privacy Breach Tabletop Exercise Script",
-        type: "training",
-        version: "1.0",
-        status: "published" as const,
-        content: `# Privacy Breach Tabletop Exercise Script
+            createdBy,
+          },
+          {
+            title: "Privacy Breach Tabletop Exercise Script",
+            type: "training",
+            version: "1.0",
+            status: "published" as const,
+            content: `# Privacy Breach Tabletop Exercise Script
 
 **Document Control**
 | Field | Value |
@@ -2493,14 +2510,14 @@ This script shall be reviewed quarterly after each exercise and updated with new
 |------|------|-----------|------|
 | Chief Information Security Officer | [CISO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "MiCA Compliance Framework",
-        type: "regulatory",
-        version: "1.0",
-        status: "published" as const,
-        content: `# MiCA Compliance Framework
+            createdBy,
+          },
+          {
+            title: "MiCA Compliance Framework",
+            type: "regulatory",
+            version: "1.0",
+            status: "published" as const,
+            content: `# MiCA Compliance Framework
 
 **Document Control**
 | Field | Value |
@@ -2636,15 +2653,15 @@ This framework shall be reviewed semi-annually and upon MiCA regulatory guidance
 | Compliance Officer | [COMPLIANCE_OFFICER_NAME] | __________ | [EFFECTIVE_DATE] |
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Legal Officer | [CLO_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Global Privacy & Data Sovereignty Statement",
-        type: "public_policy",
-        version: "2026.1",
-        status: "published" as const,
-        publishedAt: now,
-        content: `# Global Privacy & Data Sovereignty Statement
+            createdBy,
+          },
+          {
+            title: "Global Privacy & Data Sovereignty Statement",
+            type: "public_policy",
+            version: "2026.1",
+            status: "published" as const,
+            publishedAt: now,
+            content: `# Global Privacy & Data Sovereignty Statement
 
 **Document Control**
 | Field | Value |
@@ -2745,15 +2762,15 @@ This statement shall be reviewed annually and upon regulatory changes.
 |------|------|-----------|------|
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Legal Officer | [CLO_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Cookie Transparency & Digital Fingerprinting Policy",
-        type: "public_policy",
-        version: "1.0",
-        status: "published" as const,
-        publishedAt: now,
-        content: `# Cookie Transparency & Digital Fingerprinting Policy
+            createdBy,
+          },
+          {
+            title: "Cookie Transparency & Digital Fingerprinting Policy",
+            type: "public_policy",
+            version: "1.0",
+            status: "published" as const,
+            publishedAt: now,
+            content: `# Cookie Transparency & Digital Fingerprinting Policy
 
 **Document Control**
 | Field | Value |
@@ -2854,15 +2871,15 @@ This policy shall be reviewed annually and upon regulatory guidance changes.
 |------|------|-----------|------|
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Marketing Officer | [CMO_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Privacy-First Marketing Guidelines",
-        type: "marketing",
-        version: "1.0",
-        status: "published" as const,
-        publishedAt: now,
-        content: `# Privacy-First Marketing Guidelines
+            createdBy,
+          },
+          {
+            title: "Privacy-First Marketing Guidelines",
+            type: "marketing",
+            version: "1.0",
+            status: "published" as const,
+            publishedAt: now,
+            content: `# Privacy-First Marketing Guidelines
 
 **Document Control**
 | Field | Value |
@@ -2986,15 +3003,15 @@ This policy shall be reviewed annually and upon regulatory changes affecting cry
 | Chief Marketing Officer | [CMO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Compliance Officer | [COMPLIANCE_OFFICER_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "On-Chain Growth Operations SOP",
-        type: "operational_procedure",
-        version: "1.0",
-        status: "published" as const,
-        publishedAt: now,
-        content: `# On-Chain Growth Operations SOP
+            createdBy,
+          },
+          {
+            title: "On-Chain Growth Operations SOP",
+            type: "operational_procedure",
+            version: "1.0",
+            status: "published" as const,
+            publishedAt: now,
+            content: `# On-Chain Growth Operations SOP
 
 **Document Control**
 | Field | Value |
@@ -3156,15 +3173,15 @@ This SOP shall be reviewed semi-annually and upon regulatory changes.
 |------|------|-----------|------|
 | Chief Marketing Officer | [CMO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Consent Management Framework SOP",
-        type: "consent",
-        version: "1.0",
-        status: "published" as const,
-        publishedAt: now,
-        content: `# Consent Management Framework SOP
+            createdBy,
+          },
+          {
+            title: "Consent Management Framework SOP",
+            type: "consent",
+            version: "1.0",
+            status: "published" as const,
+            publishedAt: now,
+            content: `# Consent Management Framework SOP
 
 **Document Control**
 | Field | Value |
@@ -3296,15 +3313,15 @@ This SOP shall be reviewed semi-annually and upon regulatory guidance changes.
 |------|------|-----------|------|
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Chief Technology Officer | [CTO_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Consent Preference Center UI/UX Specifications",
-        type: "ux_specification",
-        version: "1.0",
-        status: "published" as const,
-        publishedAt: now,
-        content: `# Consent Preference Center UI/UX Specifications
+            createdBy,
+          },
+          {
+            title: "Consent Preference Center UI/UX Specifications",
+            type: "ux_specification",
+            version: "1.0",
+            status: "published" as const,
+            publishedAt: now,
+            content: `# Consent Preference Center UI/UX Specifications
 
 **Document Control**
 | Field | Value |
@@ -3433,15 +3450,15 @@ This specification shall be reviewed annually and upon regulatory guidance chang
 |------|------|-----------|------|
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | UX Lead | [UX_LEAD_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Internal Consent Audit Protocol",
-        type: "audit",
-        version: "1.0",
-        status: "published" as const,
-        publishedAt: now,
-        content: `# Internal Consent Audit Protocol
+            createdBy,
+          },
+          {
+            title: "Internal Consent Audit Protocol",
+            type: "audit",
+            version: "1.0",
+            status: "published" as const,
+            publishedAt: now,
+            content: `# Internal Consent Audit Protocol
 
 **Document Control**
 | Field | Value |
@@ -3557,15 +3574,15 @@ This protocol shall be reviewed quarterly and after any consent-related incident
 |------|------|-----------|------|
 | Data Protection Officer | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |
 | Internal Audit Lead | [AUDIT_LEAD_NAME] | __________ | [EFFECTIVE_DATE] |`,
-        createdBy,
-      },
-      {
-        title: "Universal Consent Management Policy",
-        type: "consent",
-        version: "1.0",
-        status: "published" as const,
-        publishedAt: now,
-        content: `Focus: ISO 29100 (Privacy Framework) & NIST PR.PT-P (Consent and Choice)
+            createdBy,
+          },
+          {
+            title: "Universal Consent Management Policy",
+            type: "consent",
+            version: "1.0",
+            status: "published" as const,
+            publishedAt: now,
+            content: `Focus: ISO 29100 (Privacy Framework) & NIST PR.PT-P (Consent and Choice)
 
 1. PURPOSE
 This policy governs the lifecycle of user consent within the [Company Name] ecosystem. It ensures that every instance of data processing is backed by a valid, informed, and revocable consent record, maintaining the "Sovereignty of the User."
@@ -3645,15 +3662,15 @@ If processing data of users under 16 (or applicable local age):
 - Age-appropriate privacy notices
 - Enhanced data minimization
 - Prohibition on behavioral advertising`,
-        createdBy,
-      },
-      {
-        title: "Consent Orchestration SOP (Technical Implementation)",
-        type: "engineering",
-        version: "1.0",
-        status: "published" as const,
-        publishedAt: now,
-        content: `Focus: Technical Implementation Guide for Engineering Teams
+            createdBy,
+          },
+          {
+            title: "Consent Orchestration SOP (Technical Implementation)",
+            type: "engineering",
+            version: "1.0",
+            status: "published" as const,
+            publishedAt: now,
+            content: `Focus: Technical Implementation Guide for Engineering Teams
 
 CONTEXT
 This SOP defines how engineers must wire the Consent Management System to ensure compliance with GDPR, CCPA, and institutional standards (SOC 2, ISO 27701).
@@ -3821,15 +3838,15 @@ Alert thresholds:
 - API error rate > 1%: P3 alert
 - Propagation failure > 5%: P2 alert
 - Complete CMS failure: P1 alert`,
-        createdBy,
-      },
-      {
-        title: "Privacy-First Incident Response Plan (PIRP)",
-        type: "incident_response",
-        version: "1.0",
-        status: "published" as const,
-        publishedAt: now,
-        content: `Focus: NIST SP 800-61 Rev. 2 & GDPR Article 33
+            createdBy,
+          },
+          {
+            title: "Privacy-First Incident Response Plan (PIRP)",
+            type: "incident_response",
+            version: "1.0",
+            status: "published" as const,
+            publishedAt: now,
+            content: `Focus: NIST SP 800-61 Rev. 2 & GDPR Article 33
 
 1. PURPOSE & SCOPE
 
@@ -4045,15 +4062,15 @@ Version Control:
 - All changes tracked with date and author
 - Previous versions retained for 7 years
 - Staff acknowledgment required for major updates`,
-        createdBy,
-      },
-      {
-        title: "Privacy Breach Tabletop Exercise Script",
-        type: "training",
-        version: "1.0",
-        status: "published" as const,
-        publishedAt: now,
-        content: `Focus: NIST SP 800-61 & GDPR Compliance Testing
+            createdBy,
+          },
+          {
+            title: "Privacy Breach Tabletop Exercise Script",
+            type: "training",
+            version: "1.0",
+            status: "published" as const,
+            publishedAt: now,
+            content: `Focus: NIST SP 800-61 & GDPR Compliance Testing
 
 PURPOSE
 This Tabletop Exercise (TTX) is a simulation where your team "rehearses" their response to a crisis using the policies you've built. It tests the integration of all privacy controls and identifies gaps before a real incident occurs.
@@ -4231,17 +4248,18 @@ DOCUMENTATION RETENTION
 - AAR reports: 7 years
 - Attendance records: Duration of employment + 3 years
 - Improvement action tracking: Until completion + 2 years`,
-        createdBy,
-      },
-    ];
+            createdBy,
+          },
+        ];
 
-    const created = await storage.seedPolicies(policyData);
-    res.status(201).json({ message: "Policies seeded successfully", count: created.length });
-  } catch (error) {
-    logger.error("Error seeding policies:", error);
-    res.status(500).json({ error: "Failed to seed policies" });
-  }
-}));
+        const created = await storage.seedPolicies(policyData);
+        res.status(201).json({ message: "Policies seeded successfully", count: created.length });
+      } catch (error) {
+        logger.error("Error seeding policies:", error);
+        res.status(500).json({ error: "Failed to seed policies" });
+      }
+    }),
+  );
 
-// Get all destruction certificates
+  // Get all destruction certificates
 }

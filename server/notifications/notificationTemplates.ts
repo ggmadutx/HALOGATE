@@ -13,13 +13,13 @@ import { logger } from "../logger";
  * Each template supports merge fields for personalization and can be delivered via email and in-app notifications.
  */
 
-export type DeliveryChannel = 'email' | 'in-app' | 'both';
-export type PriorityLevel = 'low' | 'medium' | 'high' | 'critical';
+export type DeliveryChannel = "email" | "in-app" | "both";
+export type PriorityLevel = "low" | "medium" | "high" | "critical";
 
 export interface NotificationTemplate {
   id: string;
   name: string;
-  category: 'retention-alert';
+  category: "retention-alert";
   description: string;
   subject: string;
   body: string;
@@ -27,7 +27,7 @@ export interface NotificationTemplate {
   channels: DeliveryChannel[];
   mergeFields: string[];
   estimatedDeliveryDays?: number;
-  reminderFrequency?: 'once' | 'daily' | 'weekly';
+  reminderFrequency?: "once" | "daily" | "weekly";
 }
 
 export const retentionAlertTemplates: NotificationTemplate[] = [
@@ -35,11 +35,13 @@ export const retentionAlertTemplates: NotificationTemplate[] = [
   // LICENSE EXPIRATION REMINDERS (30/60/90 days)
   // ============================================
   {
-    id: 'nt-license-expiration-90days',
-    name: 'License Expiration - 90 Days Notice',
-    category: 'retention-alert',
-    description: 'Notification sent 90 days before a professional license expires, allowing ample time for renewal preparation.',
-    subject: '[ACTION REQUIRED] Professional License Expiring in 90 Days - {{licenseType}} ({{licenseNumber}})',
+    id: "nt-license-expiration-90days",
+    name: "License Expiration - 90 Days Notice",
+    category: "retention-alert",
+    description:
+      "Notification sent 90 days before a professional license expires, allowing ample time for renewal preparation.",
+    subject:
+      "[ACTION REQUIRED] Professional License Expiring in 90 Days - {{licenseType}} ({{licenseNumber}})",
     body: `Dear {{licenseeFirstName}} {{licenseeLastName}},
 
 This is an important notification that your {{licenseType}} license (License #{{licenseNumber}}) will expire on {{expirationDate}}.
@@ -71,32 +73,33 @@ Should you have any questions or need assistance, please don't hesitate to reach
 Best regards,
 Halogate Compliance & Licensing Support
 {{organizationName}}`,
-    priority: 'high',
-    channels: ['email', 'in-app'],
+    priority: "high",
+    channels: ["email", "in-app"],
     mergeFields: [
-      'licenseeFirstName',
-      'licenseeLastName',
-      'licenseType',
-      'licenseNumber',
-      'expirationDate',
-      'profession',
-      'jurisdiction',
-      'renewalDeadline',
-      'paymentDeadline',
-      'renewalLink',
-      'supportEmail',
-      'supportPhone',
-      'organizationName'
+      "licenseeFirstName",
+      "licenseeLastName",
+      "licenseType",
+      "licenseNumber",
+      "expirationDate",
+      "profession",
+      "jurisdiction",
+      "renewalDeadline",
+      "paymentDeadline",
+      "renewalLink",
+      "supportEmail",
+      "supportPhone",
+      "organizationName",
     ],
     estimatedDeliveryDays: 90,
-    reminderFrequency: 'once'
+    reminderFrequency: "once",
   },
   {
-    id: 'nt-license-expiration-60days',
-    name: 'License Expiration - 60 Days Notice',
-    category: 'retention-alert',
-    description: 'Second reminder sent 60 days before license expiration for those who haven\'t yet initiated renewal.',
-    subject: '[URGENT] Professional License Expiring Soon - {{licenseType}} ({{licenseNumber}})',
+    id: "nt-license-expiration-60days",
+    name: "License Expiration - 60 Days Notice",
+    category: "retention-alert",
+    description:
+      "Second reminder sent 60 days before license expiration for those who haven't yet initiated renewal.",
+    subject: "[URGENT] Professional License Expiring Soon - {{licenseType}} ({{licenseNumber}})",
     body: `Dear {{licenseeFirstName}} {{licenseeLastName}},
 
 This is a follow-up reminder that your {{licenseType}} license (License #{{licenseNumber}}) will expire on {{expirationDate}} - just 60 days away.
@@ -114,7 +117,7 @@ If you have not already begun the renewal process, please do so immediately to e
 Have you completed the following renewal requirements?
 ☐ Obtained continuing education credits ({{ceCreditsRequired}} credits required)
 ☐ Completed the renewal application form
-☐ Arranged payment of renewal fee (${{renewalFee}})
+☐ Arranged payment of renewal fee (${{ renewalFee }})
 ☐ Submitted all required documentation
 
 **Take Action Now:**
@@ -130,29 +133,30 @@ Please prioritize this renewal. Contact our support team if you encounter any ch
 Best regards,
 Halogate Compliance & Licensing Support
 {{organizationName}}`,
-    priority: 'high',
-    channels: ['email', 'in-app'],
+    priority: "high",
+    channels: ["email", "in-app"],
     mergeFields: [
-      'licenseeFirstName',
-      'licenseeLastName',
-      'licenseType',
-      'licenseNumber',
-      'expirationDate',
-      'jurisdiction',
-      'ceCreditsRequired',
-      'renewalFee',
-      'renewalLink',
-      'organizationName'
+      "licenseeFirstName",
+      "licenseeLastName",
+      "licenseType",
+      "licenseNumber",
+      "expirationDate",
+      "jurisdiction",
+      "ceCreditsRequired",
+      "renewalFee",
+      "renewalLink",
+      "organizationName",
     ],
     estimatedDeliveryDays: 60,
-    reminderFrequency: 'once'
+    reminderFrequency: "once",
   },
   {
-    id: 'nt-license-expiration-30days',
-    name: 'License Expiration - 30 Days Notice',
-    category: 'retention-alert',
-    description: 'Critical final reminder sent 30 days before license expiration when immediate action is required.',
-    subject: '[CRITICAL] Your {{licenseType}} License Expires in 30 Days - Renew Now',
+    id: "nt-license-expiration-30days",
+    name: "License Expiration - 30 Days Notice",
+    category: "retention-alert",
+    description:
+      "Critical final reminder sent 30 days before license expiration when immediate action is required.",
+    subject: "[CRITICAL] Your {{licenseType}} License Expires in 30 Days - Renew Now",
     body: `URGENT: {{licenseeFirstName}} {{licenseeLastName}},
 
 Your {{licenseType}} license (License #{{licenseNumber}}) will EXPIRE in just 30 DAYS on {{expirationDate}}.
@@ -195,39 +199,40 @@ Do not wait - renew your license today.
 
 Halogate Compliance & Licensing Support
 {{organizationName}}`,
-    priority: 'critical',
-    channels: ['email', 'in-app'],
+    priority: "critical",
+    channels: ["email", "in-app"],
     mergeFields: [
-      'licenseeFirstName',
-      'licenseeLastName',
-      'licenseType',
-      'licenseNumber',
-      'expirationDate',
-      'jurisdiction',
-      'profession',
-      'currentCECredits',
-      'ceCreditsRequired',
-      'applicationStatus',
-      'paymentStatus',
-      'renewalLink',
-      'supportPhone',
-      'supportEmail',
-      'supportHours',
-      'organizationName'
+      "licenseeFirstName",
+      "licenseeLastName",
+      "licenseType",
+      "licenseNumber",
+      "expirationDate",
+      "jurisdiction",
+      "profession",
+      "currentCECredits",
+      "ceCreditsRequired",
+      "applicationStatus",
+      "paymentStatus",
+      "renewalLink",
+      "supportPhone",
+      "supportEmail",
+      "supportHours",
+      "organizationName",
     ],
     estimatedDeliveryDays: 30,
-    reminderFrequency: 'once'
+    reminderFrequency: "once",
   },
 
   // ============================================
   // CE CREDIT DEADLINE ALERTS
   // ============================================
   {
-    id: 'nt-ce-credit-deadline-60days',
-    name: 'CE Credit Deadline - 60 Days Notice',
-    category: 'retention-alert',
-    description: 'Alert for professionals who need to complete continuing education credits within 60 days.',
-    subject: 'Continuing Education Credits Due - 60 Days Remaining (Deadline: {{dueDate}})',
+    id: "nt-ce-credit-deadline-60days",
+    name: "CE Credit Deadline - 60 Days Notice",
+    category: "retention-alert",
+    description:
+      "Alert for professionals who need to complete continuing education credits within 60 days.",
+    subject: "Continuing Education Credits Due - 60 Days Remaining (Deadline: {{dueDate}})",
     body: `Dear {{professionalName}},
 
 This is a reminder that your {{licenseType}} continuing education (CE) credits are due on {{dueDate}}.
@@ -273,32 +278,32 @@ Don't wait - start your continuing education today to maintain your professional
 Best regards,
 Halogate Compliance & Licensing Support
 {{organizationName}}`,
-    priority: 'high',
-    channels: ['email', 'in-app'],
+    priority: "high",
+    channels: ["email", "in-app"],
     mergeFields: [
-      'professionalName',
-      'licenseType',
-      'dueDate',
-      'ceCreditsRequired',
-      'licensingCycle',
-      'ceCreditsCompleted',
-      'ceCreditsRemaining',
-      'jurisdiction',
-      'approvedProvidersLink',
-      'cePortalLink',
-      'supportEmail',
-      'supportPhone',
-      'organizationName'
+      "professionalName",
+      "licenseType",
+      "dueDate",
+      "ceCreditsRequired",
+      "licensingCycle",
+      "ceCreditsCompleted",
+      "ceCreditsRemaining",
+      "jurisdiction",
+      "approvedProvidersLink",
+      "cePortalLink",
+      "supportEmail",
+      "supportPhone",
+      "organizationName",
     ],
     estimatedDeliveryDays: 60,
-    reminderFrequency: 'once'
+    reminderFrequency: "once",
   },
   {
-    id: 'nt-ce-credit-deadline-30days',
-    name: 'CE Credit Deadline - 30 Days Notice',
-    category: 'retention-alert',
-    description: 'Final urgent reminder with 30 days until CE credit deadline.',
-    subject: '[URGENT] CE Credits Due in 30 Days - Deadline: {{dueDate}}',
+    id: "nt-ce-credit-deadline-30days",
+    name: "CE Credit Deadline - 30 Days Notice",
+    category: "retention-alert",
+    description: "Final urgent reminder with 30 days until CE credit deadline.",
+    subject: "[URGENT] CE Credits Due in 30 Days - Deadline: {{dueDate}}",
     body: `URGENT: {{professionalName}},
 
 Your continuing education credits are due in just 30 DAYS on {{dueDate}}.
@@ -342,35 +347,36 @@ Time is running out - take action today.
 
 Halogate Compliance & Licensing Support
 {{organizationName}}`,
-    priority: 'critical',
-    channels: ['email', 'in-app'],
+    priority: "critical",
+    channels: ["email", "in-app"],
     mergeFields: [
-      'professionalName',
-      'dueDate',
-      'ceCreditsRemaining',
-      'licenseType',
-      'ceCreditsRequired',
-      'ceCreditsCompleted',
-      'jurisdiction',
-      'expeditedCoursesList',
-      'cePortalLink',
-      'supportPhone',
-      'supportEmail',
-      'organizationName'
+      "professionalName",
+      "dueDate",
+      "ceCreditsRemaining",
+      "licenseType",
+      "ceCreditsRequired",
+      "ceCreditsCompleted",
+      "jurisdiction",
+      "expeditedCoursesList",
+      "cePortalLink",
+      "supportPhone",
+      "supportEmail",
+      "organizationName",
     ],
     estimatedDeliveryDays: 30,
-    reminderFrequency: 'once'
+    reminderFrequency: "once",
   },
 
   // ============================================
   // DEA BIENNIAL INVENTORY REMINDER
   // ============================================
   {
-    id: 'nt-dea-inventory-reminder-90days',
-    name: 'DEA Biennial Inventory Reminder - 90 Days',
-    category: 'retention-alert',
-    description: 'Reminder to conduct or update DEA biennial controlled substance inventory 90 days before deadline.',
-    subject: 'DEA Biennial Inventory Due - 90 Days Remaining (Deadline: {{inventoryDeadline}})',
+    id: "nt-dea-inventory-reminder-90days",
+    name: "DEA Biennial Inventory Reminder - 90 Days",
+    category: "retention-alert",
+    description:
+      "Reminder to conduct or update DEA biennial controlled substance inventory 90 days before deadline.",
+    subject: "DEA Biennial Inventory Due - 90 Days Remaining (Deadline: {{inventoryDeadline}})",
     body: `Dear {{registrationName}},
 
 This is a reminder that your DEA biennial controlled substance inventory is due on {{inventoryDeadline}}.
@@ -426,32 +432,32 @@ Plan ahead to ensure compliance.
 Best regards,
 Halogate DEA Compliance Support
 {{organizationName}}`,
-    priority: 'high',
-    channels: ['email', 'in-app'],
+    priority: "high",
+    channels: ["email", "in-app"],
     mergeFields: [
-      'registrationName',
-      'inventoryDeadline',
-      'deaRegistrationNumber',
-      'lastInventoryDate',
-      'businessAddress',
-      'deaForm106Link',
-      'inventoryInstructionsLink',
-      'controlledSubstancesLink',
-      'deaPortalLink',
-      'supportEmail',
-      'supportPhone',
-      'supportReference',
-      'organizationName'
+      "registrationName",
+      "inventoryDeadline",
+      "deaRegistrationNumber",
+      "lastInventoryDate",
+      "businessAddress",
+      "deaForm106Link",
+      "inventoryInstructionsLink",
+      "controlledSubstancesLink",
+      "deaPortalLink",
+      "supportEmail",
+      "supportPhone",
+      "supportReference",
+      "organizationName",
     ],
     estimatedDeliveryDays: 90,
-    reminderFrequency: 'once'
+    reminderFrequency: "once",
   },
   {
-    id: 'nt-dea-inventory-reminder-30days',
-    name: 'DEA Biennial Inventory Reminder - 30 Days',
-    category: 'retention-alert',
-    description: 'Final urgent reminder for DEA biennial inventory with 30 days until deadline.',
-    subject: '[URGENT] DEA Biennial Inventory Due in 30 Days - Schedule Now',
+    id: "nt-dea-inventory-reminder-30days",
+    name: "DEA Biennial Inventory Reminder - 30 Days",
+    category: "retention-alert",
+    description: "Final urgent reminder for DEA biennial inventory with 30 days until deadline.",
+    subject: "[URGENT] DEA Biennial Inventory Due in 30 Days - Schedule Now",
     body: `URGENT: {{registrationName}},
 
 Your DEA biennial controlled substance inventory is due in just 30 DAYS on {{inventoryDeadline}}.
@@ -510,32 +516,34 @@ Do not delay - schedule your inventory immediately.
 
 Halogate DEA Compliance Support
 {{organizationName}}`,
-    priority: 'critical',
-    channels: ['email', 'in-app'],
+    priority: "critical",
+    channels: ["email", "in-app"],
     mergeFields: [
-      'registrationName',
-      'inventoryDeadline',
-      'deaRegistrationNumber',
-      'lastInventoryDate',
-      'deaForm106Link',
-      'supportPhone',
-      'supportEmail',
-      'supportHours',
-      'organizationName'
+      "registrationName",
+      "inventoryDeadline",
+      "deaRegistrationNumber",
+      "lastInventoryDate",
+      "deaForm106Link",
+      "supportPhone",
+      "supportEmail",
+      "supportHours",
+      "organizationName",
     ],
     estimatedDeliveryDays: 30,
-    reminderFrequency: 'once'
+    reminderFrequency: "once",
   },
 
   // ============================================
   // CONTROLLED SUBSTANCE RECONCILIATION OVERDUE
   // ============================================
   {
-    id: 'nt-substance-reconciliation-overdue',
-    name: 'Controlled Substance Reconciliation Overdue',
-    category: 'retention-alert',
-    description: 'Alert for overdue controlled substance reconciliation and variance documentation.',
-    subject: '[ACTION REQUIRED] Controlled Substance Reconciliation Overdue - {{daysOverdue}} Days Late',
+    id: "nt-substance-reconciliation-overdue",
+    name: "Controlled Substance Reconciliation Overdue",
+    category: "retention-alert",
+    description:
+      "Alert for overdue controlled substance reconciliation and variance documentation.",
+    subject:
+      "[ACTION REQUIRED] Controlled Substance Reconciliation Overdue - {{daysOverdue}} Days Late",
     body: `Dear {{registrationName}},
 
 Your controlled substance reconciliation is {{daysOverdue}} days overdue and requires immediate attention.
@@ -597,38 +605,39 @@ Complete your reconciliation immediately.
 
 Halogate Compliance & Controlled Substances Support
 {{organizationName}}`,
-    priority: 'critical',
-    channels: ['email', 'in-app'],
+    priority: "critical",
+    channels: ["email", "in-app"],
     mergeFields: [
-      'registrationName',
-      'daysOverdue',
-      'deaRegistrationNumber',
-      'scheduledDate',
-      'currentDate',
-      'reconciliationPeriod',
-      'submissionDeadline',
-      'reconciliationTemplateLink',
-      'instructionsLink',
-      'varianceFormLink',
-      'supportPhone',
-      'supportEmail',
-      'contactName',
-      'contactTitle',
-      'organizationName'
+      "registrationName",
+      "daysOverdue",
+      "deaRegistrationNumber",
+      "scheduledDate",
+      "currentDate",
+      "reconciliationPeriod",
+      "submissionDeadline",
+      "reconciliationTemplateLink",
+      "instructionsLink",
+      "varianceFormLink",
+      "supportPhone",
+      "supportEmail",
+      "contactName",
+      "contactTitle",
+      "organizationName",
     ],
     estimatedDeliveryDays: 0,
-    reminderFrequency: 'daily'
+    reminderFrequency: "daily",
   },
 
   // ============================================
   // CLIENT RECORD RETENTION PERIOD EXPIRATION
   // ============================================
   {
-    id: 'nt-client-record-retention-90days',
-    name: 'Client Record Retention Period - 90 Days Notice',
-    category: 'retention-alert',
-    description: 'Notification that client records retention period is expiring in 90 days and action may be required.',
-    subject: 'Client Record Retention Period Expires in 90 Days - {{clientName}} ({{clientId}})',
+    id: "nt-client-record-retention-90days",
+    name: "Client Record Retention Period - 90 Days Notice",
+    category: "retention-alert",
+    description:
+      "Notification that client records retention period is expiring in 90 days and action may be required.",
+    subject: "Client Record Retention Period Expires in 90 Days - {{clientName}} ({{clientId}})",
     body: `Dear {{practiceName}},
 
 This is a notification that the record retention period for {{clientName}} (Client ID: {{clientId}}) will expire on {{retentionExpirationDate}}.
@@ -698,39 +707,39 @@ Plan ahead to ensure proper handling of client records.
 Best regards,
 Halogate Record Management & Compliance
 {{organizationName}}`,
-    priority: 'medium',
-    channels: ['email', 'in-app'],
+    priority: "medium",
+    channels: ["email", "in-app"],
     mergeFields: [
-      'practiceName',
-      'clientName',
-      'clientId',
-      'retentionExpirationDate',
-      'serviceType',
-      'lastServiceDate',
-      'recordsLocation',
-      'recordTypes',
-      'federalRetention',
-      'stateRetention',
-      'professionalRetention',
-      'policyRetention',
-      'policyLink',
-      'disposalLink',
-      'archiveLink',
-      'destructionProviderLink',
-      'supportEmail',
-      'supportPhone',
-      'recordsManager',
-      'organizationName'
+      "practiceName",
+      "clientName",
+      "clientId",
+      "retentionExpirationDate",
+      "serviceType",
+      "lastServiceDate",
+      "recordsLocation",
+      "recordTypes",
+      "federalRetention",
+      "stateRetention",
+      "professionalRetention",
+      "policyRetention",
+      "policyLink",
+      "disposalLink",
+      "archiveLink",
+      "destructionProviderLink",
+      "supportEmail",
+      "supportPhone",
+      "recordsManager",
+      "organizationName",
     ],
     estimatedDeliveryDays: 90,
-    reminderFrequency: 'once'
+    reminderFrequency: "once",
   },
   {
-    id: 'nt-client-record-retention-30days',
-    name: 'Client Record Retention Period - 30 Days Notice',
-    category: 'retention-alert',
-    description: 'Final reminder with 30 days until client record retention period expires.',
-    subject: '[ACTION REQUIRED] Client Record Retention Expires in 30 Days - {{clientName}}',
+    id: "nt-client-record-retention-30days",
+    name: "Client Record Retention Period - 30 Days Notice",
+    category: "retention-alert",
+    description: "Final reminder with 30 days until client record retention period expires.",
+    subject: "[ACTION REQUIRED] Client Record Retention Expires in 30 Days - {{clientName}}",
     body: `IMPORTANT: {{practiceName}},
 
 Client records for {{clientName}} (Client ID: {{clientId}}) will expire on {{retentionExpirationDate}} - just 30 DAYS AWAY.
@@ -809,39 +818,41 @@ Do not wait - 30 days will pass quickly. Take action this week.
 
 Halogate Record Management Support
 {{organizationName}}`,
-    priority: 'high',
-    channels: ['email', 'in-app'],
+    priority: "high",
+    channels: ["email", "in-app"],
     mergeFields: [
-      'practiceName',
-      'clientName',
-      'clientId',
-      'retentionExpirationDate',
-      'serviceType',
-      'lastServiceDate',
-      'recordsLocation',
-      'actionDate1',
-      'actionDate2',
-      'actionDate3',
-      'archiveLink',
-      'destructionProviderLink',
-      'supportPhone',
-      'supportEmail',
-      'recordsManager',
-      'organizationName'
+      "practiceName",
+      "clientName",
+      "clientId",
+      "retentionExpirationDate",
+      "serviceType",
+      "lastServiceDate",
+      "recordsLocation",
+      "actionDate1",
+      "actionDate2",
+      "actionDate3",
+      "archiveLink",
+      "destructionProviderLink",
+      "supportPhone",
+      "supportEmail",
+      "recordsManager",
+      "organizationName",
     ],
     estimatedDeliveryDays: 30,
-    reminderFrequency: 'once'
+    reminderFrequency: "once",
   },
 
   // ============================================
   // VCPR RENEWAL NOTIFICATION
   // ============================================
   {
-    id: 'nt-vcpr-renewal-90days',
-    name: 'VCPR Renewal Needed - 90 Days Notice',
-    category: 'retention-alert',
-    description: 'Notification that Veterinarian-Client-Patient Relationship (VCPR) documentation needs renewal or update in 90 days.',
-    subject: 'VCPR Documentation Update Required - 90 Days to Renew (Expires: {{vcprExpirationDate}})',
+    id: "nt-vcpr-renewal-90days",
+    name: "VCPR Renewal Needed - 90 Days Notice",
+    category: "retention-alert",
+    description:
+      "Notification that Veterinarian-Client-Patient Relationship (VCPR) documentation needs renewal or update in 90 days.",
+    subject:
+      "VCPR Documentation Update Required - 90 Days to Renew (Expires: {{vcprExpirationDate}})",
     body: `Dear {{veterinarianName}},
 
 This is a reminder that your Veterinarian-Client-Patient Relationship (VCPR) documentation for {{clientName}} / {{accountName}} expires on {{vcprExpirationDate}}.
@@ -918,35 +929,35 @@ Plan ahead to ensure your VCPR remains current and compliant.
 Best regards,
 Halogate Veterinary Compliance Support
 {{organizationName}}`,
-    priority: 'high',
-    channels: ['email', 'in-app'],
+    priority: "high",
+    channels: ["email", "in-app"],
     mergeFields: [
-      'veterinarianName',
-      'clientName',
-      'accountName',
-      'licenseNumber',
-      'vcprExpirationDate',
-      'vcprStatus',
-      'lastVcprUpdateDate',
-      'jurisdiction',
-      'stateVcprLink',
-      'vcprTemplateLink',
-      'bestPracticesLink',
-      'pmsLink',
-      'supportEmail',
-      'supportPhone',
-      'complianceOfficer',
-      'organizationName'
+      "veterinarianName",
+      "clientName",
+      "accountName",
+      "licenseNumber",
+      "vcprExpirationDate",
+      "vcprStatus",
+      "lastVcprUpdateDate",
+      "jurisdiction",
+      "stateVcprLink",
+      "vcprTemplateLink",
+      "bestPracticesLink",
+      "pmsLink",
+      "supportEmail",
+      "supportPhone",
+      "complianceOfficer",
+      "organizationName",
     ],
     estimatedDeliveryDays: 90,
-    reminderFrequency: 'once'
+    reminderFrequency: "once",
   },
   {
-    id: 'nt-vcpr-renewal-30days',
-    name: 'VCPR Renewal Needed - 30 Days Notice',
-    category: 'retention-alert',
-    description: 'Final urgent reminder for VCPR renewal with 30 days until expiration.',
-    subject: '[URGENT] VCPR Expires in 30 Days - Renew Now ({{clientName}})',
+    id: "nt-vcpr-renewal-30days",
+    name: "VCPR Renewal Needed - 30 Days Notice",
+    category: "retention-alert",
+    description: "Final urgent reminder for VCPR renewal with 30 days until expiration.",
+    subject: "[URGENT] VCPR Expires in 30 Days - Renew Now ({{clientName}})",
     body: `URGENT: {{veterinarianName}},
 
 Your Veterinarian-Client-Patient Relationship (VCPR) for {{clientName}} / {{accountName}} expires in just 30 DAYS on {{vcprExpirationDate}}.
@@ -1027,52 +1038,56 @@ This is critical - do not wait. Renew your VCPR this week to avoid losing prescr
 
 Halogate Veterinary License Support
 {{organizationName}}`,
-    priority: 'critical',
-    channels: ['email', 'in-app'],
+    priority: "critical",
+    channels: ["email", "in-app"],
     mergeFields: [
-      'veterinarianName',
-      'clientName',
-      'accountName',
-      'licenseNumber',
-      'vcprExpirationDate',
-      'vcprStatus',
-      'lastExaminationDate',
-      'examRequired',
-      'stateLink',
-      'renewalFormLink',
-      'stateVcprLink',
-      'faqLink',
-      'pmsLink',
-      'supportPhone',
-      'supportEmail',
-      'licenseSpecialist',
-      'supportHours',
-      'organizationName'
+      "veterinarianName",
+      "clientName",
+      "accountName",
+      "licenseNumber",
+      "vcprExpirationDate",
+      "vcprStatus",
+      "lastExaminationDate",
+      "examRequired",
+      "stateLink",
+      "renewalFormLink",
+      "stateVcprLink",
+      "faqLink",
+      "pmsLink",
+      "supportPhone",
+      "supportEmail",
+      "licenseSpecialist",
+      "supportHours",
+      "organizationName",
     ],
     estimatedDeliveryDays: 30,
-    reminderFrequency: 'once'
-  }
+    reminderFrequency: "once",
+  },
 ];
 
 /**
  * Get a notification template by its ID
  */
 export function getNotificationTemplateById(id: string): NotificationTemplate | undefined {
-  return retentionAlertTemplates.find(template => template.id === id);
+  return retentionAlertTemplates.find((template) => template.id === id);
 }
 
 /**
  * Get all notification templates by priority level
  */
-export function getNotificationTemplatesByPriority(priority: PriorityLevel): NotificationTemplate[] {
-  return retentionAlertTemplates.filter(template => template.priority === priority);
+export function getNotificationTemplatesByPriority(
+  priority: PriorityLevel,
+): NotificationTemplate[] {
+  return retentionAlertTemplates.filter((template) => template.priority === priority);
 }
 
 /**
  * Get all notification templates by delivery channel
  */
-export function getNotificationTemplatesByChannel(channel: DeliveryChannel): NotificationTemplate[] {
-  return retentionAlertTemplates.filter(template => template.channels.includes(channel));
+export function getNotificationTemplatesByChannel(
+  channel: DeliveryChannel,
+): NotificationTemplate[] {
+  return retentionAlertTemplates.filter((template) => template.channels.includes(channel));
 }
 
 /**
@@ -1080,9 +1095,10 @@ export function getNotificationTemplatesByChannel(channel: DeliveryChannel): Not
  */
 export function searchNotificationTemplates(query: string): NotificationTemplate[] {
   const lowerQuery = query.toLowerCase();
-  return retentionAlertTemplates.filter(template =>
-    template.name.toLowerCase().includes(lowerQuery) ||
-    template.description.toLowerCase().includes(lowerQuery)
+  return retentionAlertTemplates.filter(
+    (template) =>
+      template.name.toLowerCase().includes(lowerQuery) ||
+      template.description.toLowerCase().includes(lowerQuery),
   );
 }
 
@@ -1090,9 +1106,13 @@ export function searchNotificationTemplates(query: string): NotificationTemplate
  * Get templates that need to be delivered on a specific day
  */
 export function getTemplatesByDeliveryDay(daysBeforeDeadline: number): NotificationTemplate[] {
-  return retentionAlertTemplates.filter(template =>
-    template.estimatedDeliveryDays === daysBeforeDeadline
+  return retentionAlertTemplates.filter(
+    (template) => template.estimatedDeliveryDays === daysBeforeDeadline,
   );
 }
 
-logger.info("[NotificationTemplates] Loaded", retentionAlertTemplates.length, "retention alert notification templates");
+logger.info(
+  "[NotificationTemplates] Loaded",
+  retentionAlertTemplates.length,
+  "retention alert notification templates",
+);

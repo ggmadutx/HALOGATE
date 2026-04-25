@@ -15,8 +15,8 @@ const classificationStyles: Record<Classification, string> = {
 
 export function ClassificationBadge({ classification }: ClassificationBadgeProps) {
   return (
-    <Badge 
-      variant="outline" 
+    <Badge
+      variant="outline"
       className={`${classificationStyles[classification]} border-0`}
       data-testid={`badge-classification-${classification}`}
     >

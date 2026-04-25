@@ -4,7 +4,9 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 export const doraIctRiskManagement = pgTable("dora_ict_risk_management", {
-  id: varchar("id", { length: 255 }).primaryKey().$defaultFn(() => sql`gen_random_uuid()`),
+  id: varchar("id", { length: 255 })
+    .primaryKey()
+    .$defaultFn(() => sql`gen_random_uuid()`),
   orgProfileId: text("org_profile_id").notNull(),
   frameworkName: text("framework_name").notNull(),
   governanceStructure: text("governance_structure"),
@@ -22,12 +24,18 @@ export const doraIctRiskManagement = pgTable("dora_ict_risk_management", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertDoraIctRiskManagementSchema = createInsertSchema(doraIctRiskManagement).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertDoraIctRiskManagementSchema = createInsertSchema(doraIctRiskManagement).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertDoraIctRiskManagement = z.infer<typeof insertDoraIctRiskManagementSchema>;
 export type DoraIctRiskManagement = typeof doraIctRiskManagement.$inferSelect;
 
 export const doraIncidentManagement = pgTable("dora_incident_management", {
-  id: varchar("id", { length: 255 }).primaryKey().$defaultFn(() => sql`gen_random_uuid()`),
+  id: varchar("id", { length: 255 })
+    .primaryKey()
+    .$defaultFn(() => sql`gen_random_uuid()`),
   orgProfileId: text("org_profile_id").notNull(),
   incidentClassification: text("incident_classification"),
   escalationProcedure: text("escalation_procedure"),
@@ -43,12 +51,18 @@ export const doraIncidentManagement = pgTable("dora_incident_management", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertDoraIncidentManagementSchema = createInsertSchema(doraIncidentManagement).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertDoraIncidentManagementSchema = createInsertSchema(doraIncidentManagement).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertDoraIncidentManagement = z.infer<typeof insertDoraIncidentManagementSchema>;
 export type DoraIncidentManagement = typeof doraIncidentManagement.$inferSelect;
 
 export const doraOversightRequirements = pgTable("dora_oversight_requirements", {
-  id: varchar("id", { length: 255 }).primaryKey().$defaultFn(() => sql`gen_random_uuid()`),
+  id: varchar("id", { length: 255 })
+    .primaryKey()
+    .$defaultFn(() => sql`gen_random_uuid()`),
   orgProfileId: text("org_profile_id").notNull(),
   requirementType: text("requirement_type"),
   description: text("description"),
@@ -63,12 +77,16 @@ export const doraOversightRequirements = pgTable("dora_oversight_requirements", 
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertDoraOversightRequirementsSchema = createInsertSchema(doraOversightRequirements).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertDoraOversightRequirementsSchema = createInsertSchema(
+  doraOversightRequirements,
+).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertDoraOversightRequirements = z.infer<typeof insertDoraOversightRequirementsSchema>;
 export type DoraOversightRequirements = typeof doraOversightRequirements.$inferSelect;
 
 export const doraInformationSharing = pgTable("dora_information_sharing", {
-  id: varchar("id", { length: 255 }).primaryKey().$defaultFn(() => sql`gen_random_uuid()`),
+  id: varchar("id", { length: 255 })
+    .primaryKey()
+    .$defaultFn(() => sql`gen_random_uuid()`),
   orgProfileId: text("org_profile_id").notNull(),
   sharingArrangementName: text("sharing_arrangement_name").notNull(),
   participatingEntities: text("participating_entities"),
@@ -83,6 +101,10 @@ export const doraInformationSharing = pgTable("dora_information_sharing", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertDoraInformationSharingSchema = createInsertSchema(doraInformationSharing).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertDoraInformationSharingSchema = createInsertSchema(doraInformationSharing).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertDoraInformationSharing = z.infer<typeof insertDoraInformationSharingSchema>;
 export type DoraInformationSharing = typeof doraInformationSharing.$inferSelect;

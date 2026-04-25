@@ -1,16 +1,16 @@
 // Enterprise Privacy Features - Seed Data
 // Legal hierarchy, cross-references, and breach notification requirements
 
-import type { 
-  InsertRegulatoryHierarchy, 
-  InsertRegulatoryCrossReference, 
+import type {
+  InsertRegulatoryHierarchy,
+  InsertRegulatoryCrossReference,
   InsertBreachNotificationRequirement,
   InsertThirdPartyVendor,
   InsertVendorAssessment,
   InsertVendorQuestionnaire,
   InsertAiSystem,
   InsertAiRiskAssessment,
-  InsertAiGovernancePolicy
+  InsertAiGovernancePolicy,
 } from "@shared/schema";
 import { dsarTemplateTypeEnum } from "@shared/schema";
 import { logger } from "../logger";
@@ -34,22 +34,27 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
       {
         article: "Article 8(1)",
         title: "Right to Private Life",
-        summary: "Everyone has the right to respect for private and family life, home and correspondence",
-        requirements: ["Protection of personal data", "Confidentiality of communications", "Respect for family life"]
+        summary:
+          "Everyone has the right to respect for private and family life, home and correspondence",
+        requirements: [
+          "Protection of personal data",
+          "Confidentiality of communications",
+          "Respect for family life",
+        ],
       },
       {
         article: "Article 8(2)",
         title: "Permissible Interference",
-        summary: "Interference only permitted in accordance with law, necessary in democratic society",
-        requirements: ["Lawful basis required", "Necessity test", "Proportionality assessment"]
-      }
-
+        summary:
+          "Interference only permitted in accordance with law, necessary in democratic society",
+        requirements: ["Lawful basis required", "Necessity test", "Proportionality assessment"],
+      },
     ],
     enforcementBody: "European Court of Human Rights",
     maxPenalty: "Binding judgments requiring remedy",
     isActive: true,
   },
-  
+
   // Constitutional Level - EU Charter
   {
     regulationCode: "EU_CHARTER_ART7_8",
@@ -63,16 +68,26 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
       {
         article: "Article 7",
         title: "Respect for Private Life",
-        summary: "Everyone has the right to respect for private and family life, home and communications",
-        requirements: ["Privacy protection", "Family life respect", "Communication confidentiality"]
+        summary:
+          "Everyone has the right to respect for private and family life, home and communications",
+        requirements: [
+          "Privacy protection",
+          "Family life respect",
+          "Communication confidentiality",
+        ],
       },
       {
         article: "Article 8",
         title: "Protection of Personal Data",
         summary: "Everyone has the right to protection of personal data concerning them",
-        requirements: ["Fair processing", "Specific purposes", "Consent or legitimate basis", "Subject access rights", "Independent oversight"]
-      }
-
+        requirements: [
+          "Fair processing",
+          "Specific purposes",
+          "Consent or legitimate basis",
+          "Subject access rights",
+          "Independent oversight",
+        ],
+      },
     ],
     enforcementBody: "Court of Justice of the European Union",
     maxPenalty: "Constitutional invalidation of conflicting laws",
@@ -93,34 +108,54 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
       {
         article: "Article 5",
         title: "Principles of Processing",
-        summary: "Lawfulness, fairness, transparency, purpose limitation, data minimization, accuracy, storage limitation, integrity, accountability",
-        requirements: ["Seven principles", "Controller accountability", "Documented compliance"]
+        summary:
+          "Lawfulness, fairness, transparency, purpose limitation, data minimization, accuracy, storage limitation, integrity, accountability",
+        requirements: ["Seven principles", "Controller accountability", "Documented compliance"],
       },
       {
         article: "Article 6",
         title: "Lawful Basis",
         summary: "Processing must have one of six legal bases",
-        requirements: ["Consent", "Contract", "Legal obligation", "Vital interests", "Public task", "Legitimate interests"]
+        requirements: [
+          "Consent",
+          "Contract",
+          "Legal obligation",
+          "Vital interests",
+          "Public task",
+          "Legitimate interests",
+        ],
       },
       {
         article: "Article 13-22",
         title: "Data Subject Rights",
-        summary: "Rights of access, rectification, erasure, portability, objection, automated decision-making",
-        requirements: ["Transparency", "Access", "Rectification", "Erasure", "Portability", "Objection"]
+        summary:
+          "Rights of access, rectification, erasure, portability, objection, automated decision-making",
+        requirements: [
+          "Transparency",
+          "Access",
+          "Rectification",
+          "Erasure",
+          "Portability",
+          "Objection",
+        ],
       },
       {
         article: "Article 25",
         title: "Data Protection by Design",
         summary: "Technical and organizational measures at design phase",
-        requirements: ["Privacy by design", "Privacy by default", "Pseudonymization", "Minimization"]
+        requirements: [
+          "Privacy by design",
+          "Privacy by default",
+          "Pseudonymization",
+          "Minimization",
+        ],
       },
       {
         article: "Article 35",
         title: "Data Protection Impact Assessment",
         summary: "DPIA required for high-risk processing",
-        requirements: ["Risk assessment", "Necessity analysis", "Proportionality", "Safeguards"]
-      }
-
+        requirements: ["Risk assessment", "Necessity analysis", "Proportionality", "Safeguards"],
+      },
     ],
     enforcementBody: "National Data Protection Authorities / EDPB",
     maxPenalty: "€20M or 4% global annual turnover",
@@ -142,15 +177,14 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Part 2",
         title: "General Processing",
         summary: "Supplements UK GDPR for general data processing",
-        requirements: ["GDPR alignment", "UK-specific derogations", "Research exemptions"]
+        requirements: ["GDPR alignment", "UK-specific derogations", "Research exemptions"],
       },
       {
         article: "Part 3",
         title: "Law Enforcement Processing",
         summary: "Rules for police and criminal justice data",
-        requirements: ["LED compliance", "Separate regime", "Public authority processing"]
-      }
-
+        requirements: ["LED compliance", "Separate regime", "Public authority processing"],
+      },
     ],
     enforcementBody: "Information Commissioner's Office (ICO)",
     maxPenalty: "£17.5M or 4% global annual turnover",
@@ -172,27 +206,26 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "§1798.100",
         title: "Right to Know",
         summary: "Right to know what personal information is collected",
-        requirements: ["Disclosure at collection", "Access requests", "Categories of data"]
+        requirements: ["Disclosure at collection", "Access requests", "Categories of data"],
       },
       {
         article: "§1798.105",
         title: "Right to Delete",
         summary: "Right to delete personal information",
-        requirements: ["Deletion requests", "Service provider notification", "Exceptions"]
+        requirements: ["Deletion requests", "Service provider notification", "Exceptions"],
       },
       {
         article: "§1798.120",
         title: "Right to Opt-Out",
         summary: "Right to opt-out of sale/sharing of personal information",
-        requirements: ["Do Not Sell link", "GPC signal honor", "Opt-out mechanisms"]
+        requirements: ["Do Not Sell link", "GPC signal honor", "Opt-out mechanisms"],
       },
       {
         article: "§1798.121",
         title: "Sensitive Personal Information",
         summary: "Right to limit use of sensitive personal information",
-        requirements: ["Limit use link", "Consent for sensitive data", "Purpose restrictions"]
-      }
-
+        requirements: ["Limit use link", "Consent for sensitive data", "Purpose restrictions"],
+      },
     ],
     enforcementBody: "California Privacy Protection Agency (CPPA)",
     maxPenalty: "$7,500 per intentional violation",
@@ -214,15 +247,31 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Article 7",
         title: "Legal Bases",
         summary: "Ten legal bases for processing personal data",
-        requirements: ["Consent", "Contract", "Legal obligation", "Research", "Public policy", "Health protection", "Legitimate interests", "Credit protection"]
+        requirements: [
+          "Consent",
+          "Contract",
+          "Legal obligation",
+          "Research",
+          "Public policy",
+          "Health protection",
+          "Legitimate interests",
+          "Credit protection",
+        ],
       },
       {
         article: "Article 18",
         title: "Data Subject Rights",
         summary: "Rights of the data subject",
-        requirements: ["Confirmation", "Access", "Correction", "Anonymization", "Portability", "Deletion", "Information on sharing"]
-      }
-
+        requirements: [
+          "Confirmation",
+          "Access",
+          "Correction",
+          "Anonymization",
+          "Portability",
+          "Deletion",
+          "Information on sharing",
+        ],
+      },
     ],
     enforcementBody: "ANPD (Autoridade Nacional de Proteção de Dados)",
     maxPenalty: "2% of revenue in Brazil, up to R$50M per violation",
@@ -244,21 +293,20 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Title II",
         title: "Crypto-Asset Service Providers",
         summary: "Authorization and prudential requirements for CASPs",
-        requirements: ["Authorization", "Capital requirements", "Governance", "Conduct rules"]
+        requirements: ["Authorization", "Capital requirements", "Governance", "Conduct rules"],
       },
       {
         article: "Title III",
         title: "Asset-Referenced Tokens",
         summary: "Rules for stablecoins backed by assets",
-        requirements: ["Reserve requirements", "Redemption rights", "Governance", "White paper"]
+        requirements: ["Reserve requirements", "Redemption rights", "Governance", "White paper"],
       },
       {
         article: "Article 91",
         title: "Data Protection",
         summary: "Interplay with GDPR requirements",
-        requirements: ["GDPR compliance", "AML data handling", "Privacy considerations"]
-      }
-
+        requirements: ["GDPR compliance", "AML data handling", "Privacy considerations"],
+      },
     ],
     enforcementBody: "National Competent Authorities / ESMA",
     maxPenalty: "€5M or 3-12.5% of annual turnover",
@@ -280,21 +328,25 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Chapter II",
         title: "ICT Risk Management",
         summary: "Comprehensive ICT risk management framework",
-        requirements: ["Risk framework", "Governance", "Business continuity", "Learning and evolving"]
+        requirements: [
+          "Risk framework",
+          "Governance",
+          "Business continuity",
+          "Learning and evolving",
+        ],
       },
       {
         article: "Chapter III",
         title: "Incident Reporting",
         summary: "ICT-related incident reporting requirements",
-        requirements: ["Classification", "Reporting", "Root cause analysis", "Communication"]
+        requirements: ["Classification", "Reporting", "Root cause analysis", "Communication"],
       },
       {
         article: "Chapter IV",
         title: "Resilience Testing",
         summary: "Digital operational resilience testing",
-        requirements: ["Testing program", "Threat-led penetration testing", "Third-party testing"]
-      }
-
+        requirements: ["Testing program", "Threat-led penetration testing", "Third-party testing"],
+      },
     ],
     enforcementBody: "National Competent Authorities / ESAs",
     maxPenalty: "Up to 1% of average daily turnover (for critical ICT providers)",
@@ -315,15 +367,14 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Consent Guidelines",
         title: "Guidelines on Consent",
         summary: "Interpretation of valid consent under GDPR",
-        requirements: ["Freely given", "Specific", "Informed", "Unambiguous", "Withdrawable"]
+        requirements: ["Freely given", "Specific", "Informed", "Unambiguous", "Withdrawable"],
       },
       {
         article: "SCCs Guidelines",
         title: "Standard Contractual Clauses",
         summary: "Guidance on international data transfers",
-        requirements: ["Transfer mechanisms", "Supplementary measures", "TIA assessment"]
-      }
-
+        requirements: ["Transfer mechanisms", "Supplementary measures", "TIA assessment"],
+      },
     ],
     enforcementBody: "EDPB / National DPAs",
     maxPenalty: "Guidance documents - no direct penalty",
@@ -344,15 +395,14 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Employment Practices Code",
         title: "Employment Data",
         summary: "Handling employee personal data",
-        requirements: ["Recruitment", "Employment records", "Monitoring", "Health information"]
+        requirements: ["Recruitment", "Employment records", "Monitoring", "Health information"],
       },
       {
         article: "Children's Code",
         title: "Age Appropriate Design",
         summary: "Standards for online services likely accessed by children",
-        requirements: ["Best interests", "Age verification", "Privacy settings", "Nudge reduction"]
-      }
-
+        requirements: ["Best interests", "Age verification", "Privacy settings", "Nudge reduction"],
+      },
     ],
     enforcementBody: "Information Commissioner's Office",
     maxPenalty: "Guidance - informs enforcement decisions",
@@ -374,24 +424,38 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Part III",
         title: "Data Protection Provisions",
         summary: "Core obligations for collection, use, and disclosure of personal data",
-        requirements: ["Consent obligation", "Purpose limitation", "Notification requirement", "Access and correction rights"]
+        requirements: [
+          "Consent obligation",
+          "Purpose limitation",
+          "Notification requirement",
+          "Access and correction rights",
+        ],
       },
       {
         article: "Part IV",
         title: "Collection, Use and Disclosure",
         summary: "Rules governing lawful processing of personal data",
-        requirements: ["Consent required", "Reasonable purposes", "Accuracy obligation", "Protection obligation"]
+        requirements: [
+          "Consent required",
+          "Reasonable purposes",
+          "Accuracy obligation",
+          "Protection obligation",
+        ],
       },
       {
         article: "Part VIA",
         title: "Data Breach Notification",
         summary: "Mandatory notification of notifiable data breaches",
-        requirements: ["3-day notification to PDPC", "Individual notification for significant harm", "Record keeping"]
-      }
-
+        requirements: [
+          "3-day notification to PDPC",
+          "Individual notification for significant harm",
+          "Record keeping",
+        ],
+      },
     ],
     enforcementBody: "Personal Data Protection Commission (PDPC)",
-    maxPenalty: "SGD 1 million per breach (increased to 10% annual turnover for larger organizations)",
+    maxPenalty:
+      "SGD 1 million per breach (increased to 10% annual turnover for larger organizations)",
     isActive: true,
   },
 
@@ -410,21 +474,30 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Chapter II",
         title: "Responsibilities of the State and Local Governments",
         summary: "Framework for government role in personal information protection",
-        requirements: ["Policy development", "Public awareness", "Complaint handling"]
+        requirements: ["Policy development", "Public awareness", "Complaint handling"],
       },
       {
         article: "Chapter IV Section 1",
         title: "Handling of Personal Information",
         summary: "Core rules for business operators handling personal information",
-        requirements: ["Purpose specification", "Proper acquisition", "Accurate data maintenance", "Security measures"]
+        requirements: [
+          "Purpose specification",
+          "Proper acquisition",
+          "Accurate data maintenance",
+          "Security measures",
+        ],
       },
       {
         article: "Chapter IV Section 2",
         title: "Individual Rights",
         summary: "Rights of individuals regarding their personal information",
-        requirements: ["Access rights", "Correction requests", "Usage cessation", "Third-party disclosure records"]
-      }
-
+        requirements: [
+          "Access rights",
+          "Correction requests",
+          "Usage cessation",
+          "Third-party disclosure records",
+        ],
+      },
     ],
     enforcementBody: "Personal Information Protection Commission (PPC)",
     maxPenalty: "JPY 100 million for corporations, imprisonment up to 1 year for individuals",
@@ -446,21 +519,41 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Schedule 1",
         title: "Ten Fair Information Principles",
         summary: "Foundation principles for private sector data protection",
-        requirements: ["Accountability", "Identifying purposes", "Consent", "Limiting collection", "Limiting use/disclosure", "Accuracy", "Safeguards", "Openness", "Individual access", "Challenging compliance"]
+        requirements: [
+          "Accountability",
+          "Identifying purposes",
+          "Consent",
+          "Limiting collection",
+          "Limiting use/disclosure",
+          "Accuracy",
+          "Safeguards",
+          "Openness",
+          "Individual access",
+          "Challenging compliance",
+        ],
       },
       {
         article: "Section 10",
         title: "Data Breach Notification",
         summary: "Requirements for reporting breaches of security safeguards",
-        requirements: ["Report to Commissioner", "Notify affected individuals", "Maintain records", "Risk assessment"]
+        requirements: [
+          "Report to Commissioner",
+          "Notify affected individuals",
+          "Maintain records",
+          "Risk assessment",
+        ],
       },
       {
         article: "Section 8",
         title: "Access to Personal Information",
         summary: "Individual rights to access and challenge personal information",
-        requirements: ["Access on request", "Correction rights", "Reasonable timeframes", "Fee limitations"]
-      }
-
+        requirements: [
+          "Access on request",
+          "Correction rights",
+          "Reasonable timeframes",
+          "Fee limitations",
+        ],
+      },
     ],
     enforcementBody: "Office of the Privacy Commissioner of Canada (OPC)",
     maxPenalty: "CAD 100,000 per violation (proposed increase to CAD 25 million under Bill C-27)",
@@ -482,21 +575,44 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Schedule 1 - APPs",
         title: "Australian Privacy Principles",
         summary: "13 principles governing personal information handling",
-        requirements: ["Open and transparent management", "Anonymity/pseudonymity option", "Collection limitations", "Unsolicited information handling", "Notification of collection", "Use and disclosure limits", "Direct marketing restrictions", "Cross-border disclosure", "Government identifiers", "Quality maintenance", "Security", "Access rights", "Correction rights"]
+        requirements: [
+          "Open and transparent management",
+          "Anonymity/pseudonymity option",
+          "Collection limitations",
+          "Unsolicited information handling",
+          "Notification of collection",
+          "Use and disclosure limits",
+          "Direct marketing restrictions",
+          "Cross-border disclosure",
+          "Government identifiers",
+          "Quality maintenance",
+          "Security",
+          "Access rights",
+          "Correction rights",
+        ],
       },
       {
         article: "Part IIIC",
         title: "Notifiable Data Breaches",
         summary: "Mandatory data breach notification scheme",
-        requirements: ["Assessment of eligible breaches", "30-day notification to OAIC", "Individual notification", "Statement requirements"]
+        requirements: [
+          "Assessment of eligible breaches",
+          "30-day notification to OAIC",
+          "Individual notification",
+          "Statement requirements",
+        ],
       },
       {
         article: "Part V",
         title: "Investigations and Enforcement",
         summary: "Commissioner powers and civil penalty provisions",
-        requirements: ["Investigation powers", "Enforceable undertakings", "Civil penalties", "Compensation orders"]
-      }
-
+        requirements: [
+          "Investigation powers",
+          "Enforceable undertakings",
+          "Civil penalties",
+          "Compensation orders",
+        ],
+      },
     ],
     enforcementBody: "Office of the Australian Information Commissioner (OAIC)",
     maxPenalty: "AUD 50 million or 3x benefit or 30% of adjusted turnover (2022 amendments)",
@@ -518,21 +634,36 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Chapter III",
         title: "Processing of Personal Information",
         summary: "Core principles for lawful processing of personal information",
-        requirements: ["Lawful basis required", "Purpose limitation", "Minimum collection", "Accuracy and integrity", "Security measures"]
+        requirements: [
+          "Lawful basis required",
+          "Purpose limitation",
+          "Minimum collection",
+          "Accuracy and integrity",
+          "Security measures",
+        ],
       },
       {
         article: "Chapter V",
         title: "Rights of Data Subjects",
         summary: "Individual rights regarding personal information",
-        requirements: ["Access rights", "Correction/deletion rights", "Processing suspension", "Right to explanation of automated decisions"]
+        requirements: [
+          "Access rights",
+          "Correction/deletion rights",
+          "Processing suspension",
+          "Right to explanation of automated decisions",
+        ],
       },
       {
         article: "Article 39-4",
         title: "Data Breach Notification",
         summary: "Mandatory notification for personal information breaches",
-        requirements: ["72-hour notification to PIPC", "Individual notification", "Remedial measures", "Damage prevention"]
-      }
-
+        requirements: [
+          "72-hour notification to PIPC",
+          "Individual notification",
+          "Remedial measures",
+          "Damage prevention",
+        ],
+      },
     ],
     enforcementBody: "Personal Information Protection Commission (PIPC)",
     maxPenalty: "KRW 500 million or 3% of related revenue (2023 amendments)",
@@ -554,21 +685,37 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Chapter II",
         title: "Obligations of Data Fiduciary",
         summary: "Core obligations for entities processing personal data",
-        requirements: ["Lawful processing", "Purpose limitation", "Data accuracy", "Storage limitation", "Security safeguards"]
+        requirements: [
+          "Lawful processing",
+          "Purpose limitation",
+          "Data accuracy",
+          "Storage limitation",
+          "Security safeguards",
+        ],
       },
       {
         article: "Chapter III",
         title: "Rights and Duties of Data Principal",
         summary: "Individual rights and corresponding responsibilities",
-        requirements: ["Right to access", "Right to correction/erasure", "Right to grievance redressal", "Right to nominate", "Duty to provide accurate information"]
+        requirements: [
+          "Right to access",
+          "Right to correction/erasure",
+          "Right to grievance redressal",
+          "Right to nominate",
+          "Duty to provide accurate information",
+        ],
       },
       {
         article: "Chapter V",
         title: "Additional Obligations for Significant Data Fiduciaries",
         summary: "Enhanced requirements for major data processors",
-        requirements: ["DPO appointment", "Independent data auditor", "DPIA requirements", "Algorithmic transparency"]
-      }
-
+        requirements: [
+          "DPO appointment",
+          "Independent data auditor",
+          "DPIA requirements",
+          "Algorithmic transparency",
+        ],
+      },
     ],
     enforcementBody: "Data Protection Board of India (DPB)",
     maxPenalty: "INR 250 crore (approx. USD 30 million) per violation",
@@ -590,21 +737,39 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Chapter 3",
         title: "Conditions for Lawful Processing",
         summary: "Eight conditions that must be satisfied for lawful processing",
-        requirements: ["Accountability", "Processing limitation", "Purpose specification", "Further processing limitation", "Information quality", "Openness", "Security safeguards", "Data subject participation"]
+        requirements: [
+          "Accountability",
+          "Processing limitation",
+          "Purpose specification",
+          "Further processing limitation",
+          "Information quality",
+          "Openness",
+          "Security safeguards",
+          "Data subject participation",
+        ],
       },
       {
         article: "Section 22",
         title: "Notification of Security Compromise",
         summary: "Mandatory breach notification requirements",
-        requirements: ["Notify Information Regulator", "Notify data subjects", "As soon as reasonably possible", "Content requirements"]
+        requirements: [
+          "Notify Information Regulator",
+          "Notify data subjects",
+          "As soon as reasonably possible",
+          "Content requirements",
+        ],
       },
       {
         article: "Section 72",
         title: "Transborder Information Flows",
         summary: "Requirements for cross-border transfer of personal information",
-        requirements: ["Adequate protection required", "Consent exception", "Contract exception", "Binding corporate rules"]
-      }
-
+        requirements: [
+          "Adequate protection required",
+          "Consent exception",
+          "Contract exception",
+          "Binding corporate rules",
+        ],
+      },
     ],
     enforcementBody: "Information Regulator",
     maxPenalty: "ZAR 10 million fine and/or imprisonment up to 10 years",
@@ -625,27 +790,47 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
       {
         article: "Part IV",
         title: "Rights of Data Subjects",
-        summary: "Comprehensive data subject rights including access, rectification, erasure, restriction, portability, and objection",
-        requirements: ["30-day response timeline", "Identity verification", "Machine-readable portability", "Documented refusal grounds"]
+        summary:
+          "Comprehensive data subject rights including access, rectification, erasure, restriction, portability, and objection",
+        requirements: [
+          "30-day response timeline",
+          "Identity verification",
+          "Machine-readable portability",
+          "Documented refusal grounds",
+        ],
       },
       {
         article: "Section 40",
         title: "Data Breach Notification",
         summary: "Mandatory breach notification within 72 hours to NDPC and affected data subjects",
-        requirements: ["72-hour NDPC notification", "Data subject notification without undue delay", "Breach register maintenance", "Post-breach analysis"]
+        requirements: [
+          "72-hour NDPC notification",
+          "Data subject notification without undue delay",
+          "Breach register maintenance",
+          "Post-breach analysis",
+        ],
       },
       {
         article: "Section 34",
         title: "Cross-Border Transfer of Personal Data",
         summary: "International transfer safeguards including adequacy, BCRs, and SCCs",
-        requirements: ["Adequacy assessment", "Standard contractual clauses", "Binding corporate rules", "Transfer impact assessment"]
+        requirements: [
+          "Adequacy assessment",
+          "Standard contractual clauses",
+          "Binding corporate rules",
+          "Transfer impact assessment",
+        ],
       },
       {
         article: "Section 29",
         title: "Data Protection Impact Assessment",
         summary: "DPIA required for high-risk processing activities",
-        requirements: ["Systematic assessment", "Risk identification and mitigation", "NDPC consultation for high residual risk"]
-      }
+        requirements: [
+          "Systematic assessment",
+          "Risk identification and mitigation",
+          "NDPC consultation for high residual risk",
+        ],
+      },
     ],
     enforcementBody: "Nigeria Data Protection Commission (NDPC)",
     maxPenalty: "NGN 10 million or 2% of annual gross revenue (whichever is greater)",
@@ -666,27 +851,48 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
       {
         article: "Sections 26-30",
         title: "Rights of Data Subjects",
-        summary: "Data subject rights including access, rectification, deletion, restriction, portability, and objection",
-        requirements: ["30-day response timeline", "Data portability in electronic format", "Objection to automated decisions"]
+        summary:
+          "Data subject rights including access, rectification, deletion, restriction, portability, and objection",
+        requirements: [
+          "30-day response timeline",
+          "Data portability in electronic format",
+          "Objection to automated decisions",
+        ],
       },
       {
         article: "Section 43",
         title: "Notification of Data Breach",
         summary: "Mandatory breach notification to ODPC within 72 hours",
-        requirements: ["72-hour ODPC notification", "Data subject notification", "Breach documentation", "Post-incident review"]
+        requirements: [
+          "72-hour ODPC notification",
+          "Data subject notification",
+          "Breach documentation",
+          "Post-incident review",
+        ],
       },
       {
         article: "Section 48",
         title: "Transfer of Personal Data Outside Kenya",
-        summary: "Cross-border transfer only to adequate jurisdictions or with appropriate safeguards",
-        requirements: ["Adequacy assessment", "ODPC approval where required", "Appropriate safeguards", "Annual review"]
+        summary:
+          "Cross-border transfer only to adequate jurisdictions or with appropriate safeguards",
+        requirements: [
+          "Adequacy assessment",
+          "ODPC approval where required",
+          "Appropriate safeguards",
+          "Annual review",
+        ],
       },
       {
         article: "Section 31",
         title: "Data Protection Impact Assessment",
-        summary: "DPIA required for high-risk processing including profiling and large-scale processing",
-        requirements: ["Necessity and proportionality assessment", "Risk analysis", "ODPC consultation for high residual risk"]
-      }
+        summary:
+          "DPIA required for high-risk processing including profiling and large-scale processing",
+        requirements: [
+          "Necessity and proportionality assessment",
+          "Risk analysis",
+          "ODPC consultation for high residual risk",
+        ],
+      },
     ],
     enforcementBody: "Office of the Data Protection Commissioner (ODPC)",
     maxPenalty: "KES 5 million or 1% of annual turnover (whichever is lower)",
@@ -707,21 +913,26 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
       {
         article: "Sections 17-23",
         title: "Data Protection Principles",
-        summary: "Eight principles: accountability, lawfulness, purpose specification, compatibility, quality, openness, security, participation",
-        requirements: ["Principle compliance", "Documentation", "Regular review"]
+        summary:
+          "Eight principles: accountability, lawfulness, purpose specification, compatibility, quality, openness, security, participation",
+        requirements: ["Principle compliance", "Documentation", "Regular review"],
       },
       {
         article: "Section 24",
         title: "Rights of Data Subjects",
         summary: "Access, correction, and objection rights",
-        requirements: ["Access requests", "Correction mechanisms", "Objection processing"]
+        requirements: ["Access requests", "Correction mechanisms", "Objection processing"],
       },
       {
         article: "Section 36",
         title: "Cross-Border Transfers",
         summary: "Transfer only to countries with comparable data protection",
-        requirements: ["Comparable protection assessment", "Commission approval", "Contractual safeguards"]
-      }
+        requirements: [
+          "Comparable protection assessment",
+          "Commission approval",
+          "Contractual safeguards",
+        ],
+      },
     ],
     enforcementBody: "Data Protection Commission (Ghana)",
     maxPenalty: "GHS 1,500–3,000 fine and/or imprisonment of 1-2 years",
@@ -747,21 +958,35 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Article 5",
         title: "Lawful Processing",
         summary: "Personal data must be processed lawfully, fairly, and transparently",
-        requirements: ["Consent or legal basis", "Purpose limitation", "Data minimization", "Accuracy"]
+        requirements: [
+          "Consent or legal basis",
+          "Purpose limitation",
+          "Data minimization",
+          "Accuracy",
+        ],
       },
       {
         article: "Article 8",
         title: "Data Subject Rights",
         summary: "Rights of individuals regarding their personal data",
-        requirements: ["Right to access", "Right to correction", "Right to erasure", "Right to restrict processing"]
+        requirements: [
+          "Right to access",
+          "Right to correction",
+          "Right to erasure",
+          "Right to restrict processing",
+        ],
       },
       {
         article: "Article 12",
         title: "Cross-Border Transfer",
         summary: "Requirements for transferring personal data outside the UAE",
-        requirements: ["Adequate protection level", "Approved safeguards", "Consent exception", "Contractual necessity"]
-      }
-
+        requirements: [
+          "Adequate protection level",
+          "Approved safeguards",
+          "Consent exception",
+          "Contractual necessity",
+        ],
+      },
     ],
     enforcementBody: "UAE Data Office",
     maxPenalty: "AED 5 million (approx. USD 1.36 million) per violation",
@@ -783,21 +1008,36 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Article 5",
         title: "Data Processing Principles",
         summary: "Core principles governing personal data processing",
-        requirements: ["Lawfulness", "Purpose limitation", "Transparency", "Accuracy", "Storage limitation"]
+        requirements: [
+          "Lawfulness",
+          "Purpose limitation",
+          "Transparency",
+          "Accuracy",
+          "Storage limitation",
+        ],
       },
       {
         article: "Article 4",
         title: "Consent Requirements",
         summary: "Consent as primary basis for processing",
-        requirements: ["Clear and explicit consent", "Specific purpose", "Freely given", "Withdrawable"]
+        requirements: [
+          "Clear and explicit consent",
+          "Specific purpose",
+          "Freely given",
+          "Withdrawable",
+        ],
       },
       {
         article: "Article 12",
         title: "Data Subject Rights",
         summary: "Rights of data subjects under the law",
-        requirements: ["Right to know", "Right to access", "Right to correction", "Right to destruction"]
-      }
-
+        requirements: [
+          "Right to know",
+          "Right to access",
+          "Right to correction",
+          "Right to destruction",
+        ],
+      },
     ],
     enforcementBody: "Saudi Data and Artificial Intelligence Authority (SDAIA)",
     maxPenalty: "SAR 5 million (approx. USD 1.33 million) plus imprisonment up to 2 years",
@@ -819,21 +1059,35 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Article 4",
         title: "Data Processing Principles",
         summary: "Fair and lawful processing requirements",
-        requirements: ["Fair collection", "Specified purposes", "Proportionate processing", "Accuracy maintenance"]
+        requirements: [
+          "Fair collection",
+          "Specified purposes",
+          "Proportionate processing",
+          "Accuracy maintenance",
+        ],
       },
       {
         article: "Article 5",
         title: "Sensitive Personal Data",
         summary: "Special protections for sensitive data categories",
-        requirements: ["Explicit consent required", "Health data protection", "Religious data restrictions", "Biometric safeguards"]
+        requirements: [
+          "Explicit consent required",
+          "Health data protection",
+          "Religious data restrictions",
+          "Biometric safeguards",
+        ],
       },
       {
         article: "Article 9",
         title: "Data Subject Rights",
         summary: "Individual rights regarding personal data",
-        requirements: ["Access rights", "Correction rights", "Objection rights", "Erasure under conditions"]
-      }
-
+        requirements: [
+          "Access rights",
+          "Correction rights",
+          "Objection rights",
+          "Erasure under conditions",
+        ],
+      },
     ],
     enforcementBody: "Personal Data Protection Authority (PDPA)",
     maxPenalty: "BHD 20,000 (approx. USD 53,000) plus imprisonment up to 1 year",
@@ -855,21 +1109,35 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Article 4",
         title: "Lawful Processing Conditions",
         summary: "Conditions for lawful processing of personal data",
-        requirements: ["Consent required", "Legal obligation", "Vital interests", "Public interest"]
+        requirements: [
+          "Consent required",
+          "Legal obligation",
+          "Vital interests",
+          "Public interest",
+        ],
       },
       {
         article: "Article 7",
         title: "Rights of Data Subject",
         summary: "Rights granted to individuals regarding their data",
-        requirements: ["Right to be informed", "Right of access", "Right to object", "Right to rectification"]
+        requirements: [
+          "Right to be informed",
+          "Right of access",
+          "Right to object",
+          "Right to rectification",
+        ],
       },
       {
         article: "Article 13",
         title: "Data Security",
         summary: "Security measures for personal data protection",
-        requirements: ["Technical safeguards", "Organizational measures", "Breach prevention", "Access controls"]
-      }
-
+        requirements: [
+          "Technical safeguards",
+          "Organizational measures",
+          "Breach prevention",
+          "Access controls",
+        ],
+      },
     ],
     enforcementBody: "Ministry of Transport and Communications (Compliance Department)",
     maxPenalty: "QAR 5 million (approx. USD 1.37 million) plus imprisonment up to 3 years",
@@ -891,21 +1159,32 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Article 2",
         title: "Data Processing Principles",
         summary: "Core principles for lawful data processing",
-        requirements: ["Lawfulness", "Fairness", "Transparency", "Purpose limitation", "Data minimization"]
+        requirements: [
+          "Lawfulness",
+          "Fairness",
+          "Transparency",
+          "Purpose limitation",
+          "Data minimization",
+        ],
       },
       {
         article: "Article 3",
         title: "Consent Requirements",
         summary: "Conditions for valid consent",
-        requirements: ["Explicit consent", "Freely given", "Specific purpose", "Informed decision"]
+        requirements: ["Explicit consent", "Freely given", "Specific purpose", "Informed decision"],
       },
       {
         article: "Article 4",
         title: "Data Subject Rights",
         summary: "Rights of individuals over their personal data",
-        requirements: ["Right to know", "Right to access", "Right to rectify", "Right to erase", "Right to restrict"]
-      }
-
+        requirements: [
+          "Right to know",
+          "Right to access",
+          "Right to rectify",
+          "Right to erase",
+          "Right to restrict",
+        ],
+      },
     ],
     enforcementBody: "Data Protection Center (under Ministry of Communications)",
     maxPenalty: "EGP 5 million (approx. USD 160,000) plus imprisonment up to 6 months",
@@ -925,27 +1204,45 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     jurisdiction: "Thailand",
     effectiveDate: new Date("2022-06-01"),
     derivedFrom: "Thai Constitution Section 32 (right to privacy), GDPR influence",
-    constitutionalBasis: "Constitutional right to privacy in personal data, family, and communications",
+    constitutionalBasis:
+      "Constitutional right to privacy in personal data, family, and communications",
     keyArticles: [
       {
         article: "Section 19",
         title: "Lawful Bases for Processing",
         summary: "Legal grounds for collecting and processing personal data",
-        requirements: ["Consent", "Contract necessity", "Vital interests", "Legal obligation", "Public task", "Legitimate interests"]
+        requirements: [
+          "Consent",
+          "Contract necessity",
+          "Vital interests",
+          "Legal obligation",
+          "Public task",
+          "Legitimate interests",
+        ],
       },
       {
         article: "Section 26",
         title: "Sensitive Data",
         summary: "Special categories requiring explicit consent",
-        requirements: ["Explicit consent", "Health data protections", "Biometric restrictions", "Criminal record safeguards"]
+        requirements: [
+          "Explicit consent",
+          "Health data protections",
+          "Biometric restrictions",
+          "Criminal record safeguards",
+        ],
       },
       {
         article: "Section 30-42",
         title: "Data Subject Rights",
         summary: "Comprehensive rights for data subjects",
-        requirements: ["Right to access", "Right to portability", "Right to erasure", "Right to object", "Right to rectification"]
-      }
-
+        requirements: [
+          "Right to access",
+          "Right to portability",
+          "Right to erasure",
+          "Right to object",
+          "Right to rectification",
+        ],
+      },
     ],
     enforcementBody: "Personal Data Protection Committee (PDPC)",
     maxPenalty: "THB 5 million (approx. USD 140,000) administrative fine plus criminal penalties",
@@ -961,27 +1258,43 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     jurisdiction: "Vietnam",
     effectiveDate: new Date("2023-07-01"),
     derivedFrom: "Vietnamese Constitution Article 21 (right to privacy), Cybersecurity Law",
-    constitutionalBasis: "Constitutional right to privacy of personal life and personal information",
+    constitutionalBasis:
+      "Constitutional right to privacy of personal life and personal information",
     keyArticles: [
       {
         article: "Article 9",
         title: "Consent Requirements",
         summary: "Conditions for lawful consent to data processing",
-        requirements: ["Clear and voluntary consent", "Purpose specificity", "Right to withdraw", "Parental consent for minors"]
+        requirements: [
+          "Clear and voluntary consent",
+          "Purpose specificity",
+          "Right to withdraw",
+          "Parental consent for minors",
+        ],
       },
       {
         article: "Article 11",
         title: "Data Subject Rights",
         summary: "Rights of data subjects regarding personal data",
-        requirements: ["Right to know", "Right to access", "Right to correction", "Right to deletion", "Right to restrict processing"]
+        requirements: [
+          "Right to know",
+          "Right to access",
+          "Right to correction",
+          "Right to deletion",
+          "Right to restrict processing",
+        ],
       },
       {
         article: "Article 25",
         title: "Cross-Border Transfer",
         summary: "Requirements for international data transfers",
-        requirements: ["Impact assessment", "Government notification", "Adequate protection", "Consent requirements"]
-      }
-
+        requirements: [
+          "Impact assessment",
+          "Government notification",
+          "Adequate protection",
+          "Consent requirements",
+        ],
+      },
     ],
     enforcementBody: "Ministry of Public Security (Department of Cybersecurity)",
     maxPenalty: "VND 100 million (approx. USD 4,000) administrative fine plus criminal liability",
@@ -1003,21 +1316,38 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Section 6",
         title: "Personal Data Protection Principles",
         summary: "Seven core principles governing data processing",
-        requirements: ["General Principle", "Notice and Choice", "Disclosure", "Security", "Retention", "Data Integrity", "Access"]
+        requirements: [
+          "General Principle",
+          "Notice and Choice",
+          "Disclosure",
+          "Security",
+          "Retention",
+          "Data Integrity",
+          "Access",
+        ],
       },
       {
         article: "Section 40",
         title: "Sensitive Personal Data",
         summary: "Enhanced protections for sensitive data categories",
-        requirements: ["Explicit consent", "Physical/mental health data", "Political opinions", "Religious beliefs"]
+        requirements: [
+          "Explicit consent",
+          "Physical/mental health data",
+          "Political opinions",
+          "Religious beliefs",
+        ],
       },
       {
         article: "Section 129",
         title: "Transborder Data Flow",
         summary: "Restrictions on cross-border data transfers",
-        requirements: ["Ministerial approval", "Adequate protection", "Consent exception", "Contractual necessity"]
-      }
-
+        requirements: [
+          "Ministerial approval",
+          "Adequate protection",
+          "Consent exception",
+          "Contractual necessity",
+        ],
+      },
     ],
     enforcementBody: "Personal Data Protection Department (PDPD)",
     maxPenalty: "MYR 500,000 (approx. USD 105,000) fine plus imprisonment up to 3 years",
@@ -1039,21 +1369,32 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Section 11",
         title: "General Data Privacy Principles",
         summary: "Core principles for processing personal information",
-        requirements: ["Transparency", "Legitimate purpose", "Proportionality"]
+        requirements: ["Transparency", "Legitimate purpose", "Proportionality"],
       },
       {
         article: "Section 16",
         title: "Rights of Data Subject",
         summary: "Comprehensive rights for individuals regarding their data",
-        requirements: ["Right to be informed", "Right to access", "Right to object", "Right to erasure", "Right to rectification", "Right to data portability"]
+        requirements: [
+          "Right to be informed",
+          "Right to access",
+          "Right to object",
+          "Right to erasure",
+          "Right to rectification",
+          "Right to data portability",
+        ],
       },
       {
         article: "Section 20",
         title: "Security Measures",
         summary: "Required security measures for personal information",
-        requirements: ["Organizational measures", "Physical safeguards", "Technical security", "Breach notification within 72 hours"]
-      }
-
+        requirements: [
+          "Organizational measures",
+          "Physical safeguards",
+          "Technical security",
+          "Breach notification within 72 hours",
+        ],
+      },
     ],
     enforcementBody: "National Privacy Commission (NPC)",
     maxPenalty: "PHP 5 million (approx. USD 90,000) plus imprisonment up to 6 years",
@@ -1075,24 +1416,43 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Article 16",
         title: "Data Processing Principles",
         summary: "Core principles for lawful and fair data processing",
-        requirements: ["Lawfulness", "Purpose limitation", "Accuracy", "Security", "Accountability"]
+        requirements: [
+          "Lawfulness",
+          "Purpose limitation",
+          "Accuracy",
+          "Security",
+          "Accountability",
+        ],
       },
       {
         article: "Article 5-15",
         title: "Data Subject Rights",
         summary: "Comprehensive rights of personal data subjects",
-        requirements: ["Right to information", "Right to access", "Right to rectification", "Right to erasure", "Right to withdraw consent", "Right to object", "Right to portability"]
+        requirements: [
+          "Right to information",
+          "Right to access",
+          "Right to rectification",
+          "Right to erasure",
+          "Right to withdraw consent",
+          "Right to object",
+          "Right to portability",
+        ],
       },
       {
         article: "Article 55",
         title: "Cross-Border Data Transfer",
         summary: "Requirements for transferring data outside Indonesia",
-        requirements: ["Equivalent protection level", "Binding contractual clauses", "Government coordination", "Adequacy assessment"]
-      }
-
+        requirements: [
+          "Equivalent protection level",
+          "Binding contractual clauses",
+          "Government coordination",
+          "Adequacy assessment",
+        ],
+      },
     ],
     enforcementBody: "Ministry of Communication and Informatics (Kominfo)",
-    maxPenalty: "IDR 6 billion (approx. USD 380,000) plus 2% annual revenue plus imprisonment up to 6 years",
+    maxPenalty:
+      "IDR 6 billion (approx. USD 380,000) plus 2% annual revenue plus imprisonment up to 6 years",
     isActive: true,
   },
 
@@ -1105,27 +1465,43 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     jurisdiction: "Taiwan",
     effectiveDate: new Date("2016-03-15"),
     derivedFrom: "ROC Constitution Article 22 (residual rights including privacy)",
-    constitutionalBasis: "Constitutional interpretation recognizing right to informational self-determination",
+    constitutionalBasis:
+      "Constitutional interpretation recognizing right to informational self-determination",
     keyArticles: [
       {
         article: "Article 5",
         title: "Collection and Processing Principles",
         summary: "Requirements for lawful data collection",
-        requirements: ["Purpose specification", "Proportionality", "Accuracy", "Necessary scope only"]
+        requirements: [
+          "Purpose specification",
+          "Proportionality",
+          "Accuracy",
+          "Necessary scope only",
+        ],
       },
       {
         article: "Article 6",
         title: "Sensitive Personal Data",
         summary: "Special categories requiring heightened protection",
-        requirements: ["Medical records", "Genetic data", "Criminal records", "Sexual life information"]
+        requirements: [
+          "Medical records",
+          "Genetic data",
+          "Criminal records",
+          "Sexual life information",
+        ],
       },
       {
         article: "Article 3",
         title: "Data Subject Rights",
         summary: "Rights of data subjects under the Act",
-        requirements: ["Right to review", "Right to copy", "Right to supplement/correct", "Right to stop processing", "Right to delete"]
-      }
-
+        requirements: [
+          "Right to review",
+          "Right to copy",
+          "Right to supplement/correct",
+          "Right to stop processing",
+          "Right to delete",
+        ],
+      },
     ],
     enforcementBody: "National Development Council (NDC) and sector-specific regulators",
     maxPenalty: "TWD 50 million (approx. USD 1.5 million) plus imprisonment up to 5 years",
@@ -1147,24 +1523,41 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Schedule 1",
         title: "Data Protection Principles",
         summary: "Six core data protection principles",
-        requirements: ["Collection purpose and manner", "Accuracy and retention", "Use limitation", "Security", "Openness", "Access and correction"]
+        requirements: [
+          "Collection purpose and manner",
+          "Accuracy and retention",
+          "Use limitation",
+          "Security",
+          "Openness",
+          "Access and correction",
+        ],
       },
       {
         article: "Section 33",
         title: "Cross-Border Transfer",
         summary: "Restrictions on transfer of personal data outside Hong Kong",
-        requirements: ["White list jurisdictions", "Contractual safeguards", "Consent exception", "Substantial public interest"]
+        requirements: [
+          "White list jurisdictions",
+          "Contractual safeguards",
+          "Consent exception",
+          "Substantial public interest",
+        ],
       },
       {
         article: "Section 64",
         title: "Doxxing Provisions",
         summary: "Criminal offenses for malicious disclosure of personal data",
-        requirements: ["Prohibition on doxxing", "Intent to cause harm", "Enhanced enforcement", "Cessation notices"]
-      }
-
+        requirements: [
+          "Prohibition on doxxing",
+          "Intent to cause harm",
+          "Enhanced enforcement",
+          "Cessation notices",
+        ],
+      },
     ],
     enforcementBody: "Office of the Privacy Commissioner for Personal Data (PCPD)",
-    maxPenalty: "HKD 1 million (approx. USD 128,000) fine plus imprisonment up to 5 years (for doxxing)",
+    maxPenalty:
+      "HKD 1 million (approx. USD 128,000) fine plus imprisonment up to 5 years (for doxxing)",
     isActive: true,
   },
 
@@ -1177,30 +1570,53 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     jurisdiction: "New Zealand",
     effectiveDate: new Date("2020-12-01"),
     derivedFrom: "New Zealand Bill of Rights Act 1990, OECD Privacy Guidelines",
-    constitutionalBasis: "NZBORA recognition of right to freedom from unreasonable search and privacy",
+    constitutionalBasis:
+      "NZBORA recognition of right to freedom from unreasonable search and privacy",
     keyArticles: [
       {
         article: "Part 3",
         title: "Information Privacy Principles",
         summary: "Thirteen principles governing personal information handling",
-        requirements: ["Purpose of collection", "Source of information", "Collection methods", "Storage security", "Access rights", "Correction rights", "Accuracy", "Retention limits", "Use limitations", "Disclosure limits", "Unique identifiers"]
+        requirements: [
+          "Purpose of collection",
+          "Source of information",
+          "Collection methods",
+          "Storage security",
+          "Access rights",
+          "Correction rights",
+          "Accuracy",
+          "Retention limits",
+          "Use limitations",
+          "Disclosure limits",
+          "Unique identifiers",
+        ],
       },
       {
         article: "Part 6",
         title: "Privacy Breaches",
         summary: "Mandatory breach notification requirements",
-        requirements: ["Notify Commissioner", "Notify affected individuals", "As soon as practicable", "Serious harm threshold"]
+        requirements: [
+          "Notify Commissioner",
+          "Notify affected individuals",
+          "As soon as practicable",
+          "Serious harm threshold",
+        ],
       },
       {
         article: "Part 7",
         title: "Compliance Notices",
         summary: "Enforcement powers and compliance mechanisms",
-        requirements: ["Binding compliance notices", "Access directions", "Investigation powers", "Appeals process"]
-      }
-
+        requirements: [
+          "Binding compliance notices",
+          "Access directions",
+          "Investigation powers",
+          "Appeals process",
+        ],
+      },
     ],
     enforcementBody: "Office of the Privacy Commissioner",
-    maxPenalty: "NZD 10,000 (approx. USD 6,000) per offense (focus on compliance notices over fines)",
+    maxPenalty:
+      "NZD 10,000 (approx. USD 6,000) per offense (focus on compliance notices over fines)",
     isActive: true,
   },
 
@@ -1216,37 +1632,60 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     hierarchyLevel: "national",
     jurisdiction: "Switzerland",
     effectiveDate: new Date("2023-09-01"),
-    derivedFrom: "Swiss Federal Constitution Article 13 (right to privacy), Council of Europe Convention 108+",
+    derivedFrom:
+      "Swiss Federal Constitution Article 13 (right to privacy), Council of Europe Convention 108+",
     constitutionalBasis: "Constitutional right to privacy and informational self-determination",
     keyArticles: [
       {
         article: "Article 6",
         title: "Data Processing Principles",
         summary: "Core principles for lawful processing of personal data",
-        requirements: ["Lawfulness", "Good faith", "Proportionality", "Purpose limitation", "Accuracy", "Storage limitation"]
+        requirements: [
+          "Lawfulness",
+          "Good faith",
+          "Proportionality",
+          "Purpose limitation",
+          "Accuracy",
+          "Storage limitation",
+        ],
       },
       {
         article: "Article 25-28",
         title: "Data Subject Rights",
         summary: "Rights of persons regarding their personal data",
-        requirements: ["Right to information", "Right to access", "Right to data portability", "Right to object to automated decisions"]
+        requirements: [
+          "Right to information",
+          "Right to access",
+          "Right to data portability",
+          "Right to object to automated decisions",
+        ],
       },
       {
         article: "Article 16-17",
         title: "Cross-Border Transfer",
         summary: "Requirements for international data transfers",
-        requirements: ["Adequate country list", "Standard contractual clauses", "Binding corporate rules", "Consent or necessity exceptions"]
+        requirements: [
+          "Adequate country list",
+          "Standard contractual clauses",
+          "Binding corporate rules",
+          "Consent or necessity exceptions",
+        ],
       },
       {
         article: "Article 22",
         title: "Data Protection Impact Assessment",
         summary: "DPIA requirements for high-risk processing",
-        requirements: ["Risk assessment", "Prior consultation with FDPIC", "Documentation", "Mitigation measures"]
-      }
-
+        requirements: [
+          "Risk assessment",
+          "Prior consultation with FDPIC",
+          "Documentation",
+          "Mitigation measures",
+        ],
+      },
     ],
     enforcementBody: "Federal Data Protection and Information Commissioner (FDPIC)",
-    maxPenalty: "CHF 250,000 (approx. USD 280,000) for individuals (no corporate fines, personal liability for executives)",
+    maxPenalty:
+      "CHF 250,000 (approx. USD 280,000) for individuals (no corporate fines, personal liability for executives)",
     isActive: true,
   },
 
@@ -1258,34 +1697,59 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     hierarchyLevel: "national",
     jurisdiction: "Turkey",
     effectiveDate: new Date("2016-04-07"),
-    derivedFrom: "Turkish Constitution Article 20 (right to privacy), EU Directive 95/46/EC influence",
+    derivedFrom:
+      "Turkish Constitution Article 20 (right to privacy), EU Directive 95/46/EC influence",
     constitutionalBasis: "Constitutional right to protection of personal data and private life",
     keyArticles: [
       {
         article: "Article 4",
         title: "General Principles",
         summary: "Core principles for personal data processing",
-        requirements: ["Lawfulness and fairness", "Accuracy", "Purpose limitation", "Relevance and proportionality", "Retention limitation"]
+        requirements: [
+          "Lawfulness and fairness",
+          "Accuracy",
+          "Purpose limitation",
+          "Relevance and proportionality",
+          "Retention limitation",
+        ],
       },
       {
         article: "Article 5-6",
         title: "Processing Conditions",
         summary: "Legal bases for processing personal and sensitive data",
-        requirements: ["Explicit consent", "Legal necessity", "Vital interests", "Legitimate interests", "Special category safeguards"]
+        requirements: [
+          "Explicit consent",
+          "Legal necessity",
+          "Vital interests",
+          "Legitimate interests",
+          "Special category safeguards",
+        ],
       },
       {
         article: "Article 11",
         title: "Rights of Data Subject",
         summary: "Individual rights regarding personal data",
-        requirements: ["Right to learn of processing", "Right to access", "Right to know purpose", "Right to know recipients", "Right to correction", "Right to deletion", "Right to object"]
+        requirements: [
+          "Right to learn of processing",
+          "Right to access",
+          "Right to know purpose",
+          "Right to know recipients",
+          "Right to correction",
+          "Right to deletion",
+          "Right to object",
+        ],
       },
       {
         article: "Article 9",
         title: "Cross-Border Transfer",
         summary: "Requirements for transferring data abroad",
-        requirements: ["Data Protection Board approval", "Adequate protection countries", "Binding commitments", "Explicit consent exception"]
-      }
-
+        requirements: [
+          "Data Protection Board approval",
+          "Adequate protection countries",
+          "Binding commitments",
+          "Explicit consent exception",
+        ],
+      },
     ],
     enforcementBody: "Personal Data Protection Authority (KVKK)",
     maxPenalty: "TRY 9.9 million (approx. USD 300,000) per violation category",
@@ -1305,27 +1769,45 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     jurisdiction: "US-VA",
     effectiveDate: new Date("2023-01-01"),
     derivedFrom: "Virginia Constitution Article I Section 11 (due process), GDPR influence",
-    constitutionalBasis: "State constitutional due process protections and legislative consumer protection authority",
+    constitutionalBasis:
+      "State constitutional due process protections and legislative consumer protection authority",
     keyArticles: [
       {
         article: "§59.1-578",
         title: "Consumer Rights",
         summary: "Rights to access, correct, delete, obtain copy, and opt out of processing",
-        requirements: ["Right to access", "Right to correction", "Right to deletion", "Right to data portability", "Right to opt out of targeted advertising"]
+        requirements: [
+          "Right to access",
+          "Right to correction",
+          "Right to deletion",
+          "Right to data portability",
+          "Right to opt out of targeted advertising",
+        ],
       },
       {
         article: "§59.1-579",
         title: "Controller Responsibilities",
-        summary: "Obligations for data controllers including purpose limitation and data minimization",
-        requirements: ["Purpose limitation", "Data minimization", "Security safeguards", "Non-discrimination", "Consent for sensitive data"]
+        summary:
+          "Obligations for data controllers including purpose limitation and data minimization",
+        requirements: [
+          "Purpose limitation",
+          "Data minimization",
+          "Security safeguards",
+          "Non-discrimination",
+          "Consent for sensitive data",
+        ],
       },
       {
         article: "§59.1-580",
         title: "Data Protection Assessments",
         summary: "Required assessments for high-risk processing activities",
-        requirements: ["Targeted advertising assessment", "Sale of personal data assessment", "Profiling assessment", "Sensitive data assessment"]
-      }
-
+        requirements: [
+          "Targeted advertising assessment",
+          "Sale of personal data assessment",
+          "Profiling assessment",
+          "Sensitive data assessment",
+        ],
+      },
     ],
     enforcementBody: "Virginia Attorney General",
     maxPenalty: "$7,500 per violation (exclusive AG enforcement, 30-day cure period)",
@@ -1346,25 +1828,43 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
       {
         article: "§6-1-1306",
         title: "Consumer Rights",
-        summary: "Comprehensive consumer rights including access, correction, deletion, and portability",
-        requirements: ["Right to access", "Right to correction", "Right to deletion", "Right to portability", "Right to opt out of targeted advertising and sale"]
+        summary:
+          "Comprehensive consumer rights including access, correction, deletion, and portability",
+        requirements: [
+          "Right to access",
+          "Right to correction",
+          "Right to deletion",
+          "Right to portability",
+          "Right to opt out of targeted advertising and sale",
+        ],
       },
       {
         article: "§6-1-1308",
         title: "Controller Duties",
         summary: "Transparency, purpose limitation, and security obligations for controllers",
-        requirements: ["Transparency", "Purpose limitation", "Data minimization", "Avoid secondary use", "Security measures"]
+        requirements: [
+          "Transparency",
+          "Purpose limitation",
+          "Data minimization",
+          "Avoid secondary use",
+          "Security measures",
+        ],
       },
       {
         article: "§6-1-1309",
         title: "Data Protection Assessments",
         summary: "Required assessments for processing presenting heightened risk",
-        requirements: ["Targeted advertising assessment", "Sale of data assessment", "Profiling assessment", "Sensitive data processing assessment"]
-      }
-
+        requirements: [
+          "Targeted advertising assessment",
+          "Sale of data assessment",
+          "Profiling assessment",
+          "Sensitive data processing assessment",
+        ],
+      },
     ],
     enforcementBody: "Colorado Attorney General",
-    maxPenalty: "$20,000 per violation under Colorado Consumer Protection Act (60-day cure period until 2025)",
+    maxPenalty:
+      "$20,000 per violation under Colorado Consumer Protection Act (60-day cure period until 2025)",
     isActive: true,
   },
 
@@ -1376,31 +1876,52 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     hierarchyLevel: "national",
     jurisdiction: "US-CT",
     effectiveDate: new Date("2023-07-01"),
-    derivedFrom: "Connecticut Constitution Article I Section 7 (due process), GDPR and state law influences",
-    constitutionalBasis: "State constitutional due process and legislative consumer protection framework",
+    derivedFrom:
+      "Connecticut Constitution Article I Section 7 (due process), GDPR and state law influences",
+    constitutionalBasis:
+      "State constitutional due process and legislative consumer protection framework",
     keyArticles: [
       {
         article: "§42-520",
         title: "Consumer Rights",
         summary: "Rights to access, correct, delete, obtain data, and opt out",
-        requirements: ["Right to confirm processing", "Right to access", "Right to correction", "Right to deletion", "Right to portability", "Right to opt out"]
+        requirements: [
+          "Right to confirm processing",
+          "Right to access",
+          "Right to correction",
+          "Right to deletion",
+          "Right to portability",
+          "Right to opt out",
+        ],
       },
       {
         article: "§42-521",
         title: "Controller Responsibilities",
         summary: "Data minimization, purpose limitation, and security requirements",
-        requirements: ["Purpose limitation", "Data minimization", "Reasonable security", "Non-discrimination", "Consent for sensitive data processing"]
+        requirements: [
+          "Purpose limitation",
+          "Data minimization",
+          "Reasonable security",
+          "Non-discrimination",
+          "Consent for sensitive data processing",
+        ],
       },
       {
         article: "§42-523",
         title: "Data Protection Assessments",
         summary: "Required assessments for processing activities with heightened risk",
-        requirements: ["Targeted advertising", "Sale of personal data", "Profiling", "Sensitive data", "Processing involving minors"]
-      }
-
+        requirements: [
+          "Targeted advertising",
+          "Sale of personal data",
+          "Profiling",
+          "Sensitive data",
+          "Processing involving minors",
+        ],
+      },
     ],
     enforcementBody: "Connecticut Attorney General",
-    maxPenalty: "$5,000 per violation (up to $25,000 for knowing violations, 60-day cure period until 2025)",
+    maxPenalty:
+      "$5,000 per violation (up to $25,000 for knowing violations, 60-day cure period until 2025)",
     isActive: true,
   },
 
@@ -1412,28 +1933,45 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     hierarchyLevel: "national",
     jurisdiction: "US-UT",
     effectiveDate: new Date("2023-12-31"),
-    derivedFrom: "Utah Constitution Article I Section 14 (privacy expectations), business-friendly privacy approach",
-    constitutionalBasis: "State constitutional privacy protections balanced with business interests",
+    derivedFrom:
+      "Utah Constitution Article I Section 14 (privacy expectations), business-friendly privacy approach",
+    constitutionalBasis:
+      "State constitutional privacy protections balanced with business interests",
     keyArticles: [
       {
         article: "§13-61-201",
         title: "Consumer Rights",
-        summary: "Rights to access, delete, portability, and opt out of sale and targeted advertising",
-        requirements: ["Right to access", "Right to deletion", "Right to portability", "Right to opt out of sale", "Right to opt out of targeted advertising"]
+        summary:
+          "Rights to access, delete, portability, and opt out of sale and targeted advertising",
+        requirements: [
+          "Right to access",
+          "Right to deletion",
+          "Right to portability",
+          "Right to opt out of sale",
+          "Right to opt out of targeted advertising",
+        ],
       },
       {
         article: "§13-61-302",
         title: "Controller Duties",
         summary: "Transparency and security obligations for data controllers",
-        requirements: ["Privacy notice", "Purpose specification", "Security measures", "Contract requirements for processors"]
+        requirements: [
+          "Privacy notice",
+          "Purpose specification",
+          "Security measures",
+          "Contract requirements for processors",
+        ],
       },
       {
         article: "§13-61-303",
         title: "Sensitive Data",
         summary: "Consent requirements for processing sensitive personal data",
-        requirements: ["Opt-in consent for sensitive data", "Consent for data concerning children", "Clear disclosure"]
-      }
-
+        requirements: [
+          "Opt-in consent for sensitive data",
+          "Consent for data concerning children",
+          "Clear disclosure",
+        ],
+      },
     ],
     enforcementBody: "Utah Attorney General (Division of Consumer Protection)",
     maxPenalty: "$7,500 per violation (30-day cure period, no private right of action)",
@@ -1448,28 +1986,47 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     hierarchyLevel: "national",
     jurisdiction: "US-TX",
     effectiveDate: new Date("2025-07-01"),
-    derivedFrom: "Texas Constitution Article I Section 9 (privacy of correspondence), comprehensive privacy framework",
-    constitutionalBasis: "State constitutional privacy protections and consumer protection authority",
+    derivedFrom:
+      "Texas Constitution Article I Section 9 (privacy of correspondence), comprehensive privacy framework",
+    constitutionalBasis:
+      "State constitutional privacy protections and consumer protection authority",
     keyArticles: [
       {
         article: "§541.101",
         title: "Consumer Rights",
         summary: "Rights to access, correct, delete, portability, and opt out",
-        requirements: ["Right to confirm processing", "Right to access", "Right to correction", "Right to deletion", "Right to portability", "Right to opt out of sale and targeted advertising"]
+        requirements: [
+          "Right to confirm processing",
+          "Right to access",
+          "Right to correction",
+          "Right to deletion",
+          "Right to portability",
+          "Right to opt out of sale and targeted advertising",
+        ],
       },
       {
         article: "§541.102",
         title: "Controller Responsibilities",
         summary: "Purpose limitation, data minimization, and security obligations",
-        requirements: ["Purpose limitation", "Data minimization", "Reasonable security practices", "Transparent privacy notice", "Non-discrimination"]
+        requirements: [
+          "Purpose limitation",
+          "Data minimization",
+          "Reasonable security practices",
+          "Transparent privacy notice",
+          "Non-discrimination",
+        ],
       },
       {
         article: "§541.107",
         title: "Data Protection Assessments",
         summary: "Required assessments for processing presenting heightened risk of harm",
-        requirements: ["Targeted advertising assessment", "Sale of personal data assessment", "Profiling assessment", "Sensitive data processing assessment"]
-      }
-
+        requirements: [
+          "Targeted advertising assessment",
+          "Sale of personal data assessment",
+          "Profiling assessment",
+          "Sensitive data processing assessment",
+        ],
+      },
     ],
     enforcementBody: "Texas Attorney General",
     maxPenalty: "$7,500 per violation (30-day cure period)",
@@ -1484,28 +2041,47 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     hierarchyLevel: "national",
     jurisdiction: "US-OR",
     effectiveDate: new Date("2025-07-01"),
-    derivedFrom: "Oregon Constitution Article I Section 9 (privacy), comprehensive consumer privacy framework",
-    constitutionalBasis: "State constitutional privacy protections and consumer protection legislation",
+    derivedFrom:
+      "Oregon Constitution Article I Section 9 (privacy), comprehensive consumer privacy framework",
+    constitutionalBasis:
+      "State constitutional privacy protections and consumer protection legislation",
     keyArticles: [
       {
         article: "Section 3",
         title: "Consumer Rights",
         summary: "Rights including access, correction, deletion, portability, and opt-out rights",
-        requirements: ["Right to confirm processing", "Right to access", "Right to correct", "Right to delete", "Right to obtain copy", "Right to opt out of sale, profiling, and targeted advertising"]
+        requirements: [
+          "Right to confirm processing",
+          "Right to access",
+          "Right to correct",
+          "Right to delete",
+          "Right to obtain copy",
+          "Right to opt out of sale, profiling, and targeted advertising",
+        ],
       },
       {
         article: "Section 4",
         title: "Controller Duties",
         summary: "Purpose limitation, data minimization, and transparency requirements",
-        requirements: ["Purpose limitation", "Data minimization", "Reasonable security", "Privacy notice requirements", "Non-discrimination"]
+        requirements: [
+          "Purpose limitation",
+          "Data minimization",
+          "Reasonable security",
+          "Privacy notice requirements",
+          "Non-discrimination",
+        ],
       },
       {
         article: "Section 5",
         title: "Sensitive Data and Children",
         summary: "Special protections for sensitive data and data concerning children",
-        requirements: ["Opt-in consent for sensitive data", "Known child protections", "Parental consent requirements", "Additional safeguards"]
-      }
-
+        requirements: [
+          "Opt-in consent for sensitive data",
+          "Known child protections",
+          "Parental consent requirements",
+          "Additional safeguards",
+        ],
+      },
     ],
     enforcementBody: "Oregon Attorney General",
     maxPenalty: "$7,500 per violation (cure period until 2026)",
@@ -1521,27 +2097,45 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     jurisdiction: "US-MT",
     effectiveDate: new Date("2025-10-01"),
     derivedFrom: "Montana Constitution Article II Section 10 (explicit right to privacy)",
-    constitutionalBasis: "Express constitutional right to individual privacy in Montana Constitution",
+    constitutionalBasis:
+      "Express constitutional right to individual privacy in Montana Constitution",
     keyArticles: [
       {
         article: "Section 4",
         title: "Consumer Rights",
         summary: "Comprehensive consumer rights over personal data",
-        requirements: ["Right to confirm processing", "Right to access", "Right to correct", "Right to delete", "Right to portability", "Right to opt out of sale and targeted advertising"]
+        requirements: [
+          "Right to confirm processing",
+          "Right to access",
+          "Right to correct",
+          "Right to delete",
+          "Right to portability",
+          "Right to opt out of sale and targeted advertising",
+        ],
       },
       {
         article: "Section 5",
         title: "Controller Responsibilities",
         summary: "Obligations for businesses processing personal data",
-        requirements: ["Purpose limitation", "Data minimization", "Security safeguards", "Transparency requirements", "Processor contracts"]
+        requirements: [
+          "Purpose limitation",
+          "Data minimization",
+          "Security safeguards",
+          "Transparency requirements",
+          "Processor contracts",
+        ],
       },
       {
         article: "Section 7",
         title: "Data Protection Assessments",
         summary: "Required assessments for high-risk processing activities",
-        requirements: ["Targeted advertising", "Sale of personal data", "Profiling for decisions with legal effects", "Sensitive data processing"]
-      }
-
+        requirements: [
+          "Targeted advertising",
+          "Sale of personal data",
+          "Profiling for decisions with legal effects",
+          "Sensitive data processing",
+        ],
+      },
     ],
     enforcementBody: "Montana Attorney General",
     maxPenalty: "$7,500 per violation (60-day cure period until April 2026)",
@@ -1556,28 +2150,46 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     hierarchyLevel: "national",
     jurisdiction: "US-DE",
     effectiveDate: new Date("2025-01-01"),
-    derivedFrom: "Delaware Constitution Article I Section 6 (due process), comprehensive privacy legislation",
-    constitutionalBasis: "State constitutional due process protections and consumer rights framework",
+    derivedFrom:
+      "Delaware Constitution Article I Section 6 (due process), comprehensive privacy legislation",
+    constitutionalBasis:
+      "State constitutional due process protections and consumer rights framework",
     keyArticles: [
       {
         article: "§12D-104",
         title: "Consumer Rights",
         summary: "Rights to access, correct, delete, obtain, and opt out of processing",
-        requirements: ["Right to confirm", "Right to access", "Right to correct", "Right to delete", "Right to portability", "Right to opt out of targeted advertising, sale, and profiling"]
+        requirements: [
+          "Right to confirm",
+          "Right to access",
+          "Right to correct",
+          "Right to delete",
+          "Right to portability",
+          "Right to opt out of targeted advertising, sale, and profiling",
+        ],
       },
       {
         article: "§12D-105",
         title: "Controller Duties",
         summary: "Purpose limitation, minimization, and security requirements",
-        requirements: ["Limit collection to necessary data", "Purpose limitation", "Reasonable security", "Non-discrimination", "Clear privacy notices"]
+        requirements: [
+          "Limit collection to necessary data",
+          "Purpose limitation",
+          "Reasonable security",
+          "Non-discrimination",
+          "Clear privacy notices",
+        ],
       },
       {
         article: "§12D-107",
         title: "Sensitive Data Protections",
         summary: "Enhanced requirements for sensitive personal data",
-        requirements: ["Consent required for sensitive data", "Consent for data concerning minors", "Special protections for health and biometric data"]
-      }
-
+        requirements: [
+          "Consent required for sensitive data",
+          "Consent for data concerning minors",
+          "Special protections for health and biometric data",
+        ],
+      },
     ],
     enforcementBody: "Delaware Department of Justice",
     maxPenalty: "$10,000 per violation (60-day cure period for first violation until 2026)",
@@ -1592,28 +2204,44 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     hierarchyLevel: "national",
     jurisdiction: "US-IA",
     effectiveDate: new Date("2025-01-01"),
-    derivedFrom: "Iowa Constitution Article I Section 8 (privacy of communications), consumer-friendly modifications",
+    derivedFrom:
+      "Iowa Constitution Article I Section 8 (privacy of communications), consumer-friendly modifications",
     constitutionalBasis: "State constitutional protections and consumer protection authority",
     keyArticles: [
       {
         article: "Section 4",
         title: "Consumer Rights",
         summary: "Rights to access, delete, portability, and opt-out",
-        requirements: ["Right to confirm processing", "Right to access", "Right to delete", "Right to portability", "Right to opt out of sale and targeted advertising"]
+        requirements: [
+          "Right to confirm processing",
+          "Right to access",
+          "Right to delete",
+          "Right to portability",
+          "Right to opt out of sale and targeted advertising",
+        ],
       },
       {
         article: "Section 5",
         title: "Controller Obligations",
         summary: "Transparency, purpose limitation, and security requirements",
-        requirements: ["Privacy notice", "Purpose limitation", "Data minimization", "Security safeguards", "Processor agreements"]
+        requirements: [
+          "Privacy notice",
+          "Purpose limitation",
+          "Data minimization",
+          "Security safeguards",
+          "Processor agreements",
+        ],
       },
       {
         article: "Section 6",
         title: "Sensitive Data",
         summary: "Consent requirements for sensitive personal data processing",
-        requirements: ["Opt-in consent for sensitive data", "Consent for children's data", "Biometric data protections"]
-      }
-
+        requirements: [
+          "Opt-in consent for sensitive data",
+          "Consent for children's data",
+          "Biometric data protections",
+        ],
+      },
     ],
     enforcementBody: "Iowa Attorney General",
     maxPenalty: "$7,500 per violation (90-day cure period)",
@@ -1628,37 +2256,64 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     hierarchyLevel: "national",
     jurisdiction: "US-NJ",
     effectiveDate: new Date("2025-01-15"),
-    derivedFrom: "New Jersey Constitution Article I Paragraph 7 (privacy expectations), comprehensive privacy framework",
-    constitutionalBasis: "State constitutional privacy protections and strong consumer protection tradition",
+    derivedFrom:
+      "New Jersey Constitution Article I Paragraph 7 (privacy expectations), comprehensive privacy framework",
+    constitutionalBasis:
+      "State constitutional privacy protections and strong consumer protection tradition",
     keyArticles: [
       {
         article: "Section 6",
         title: "Consumer Rights",
-        summary: "Comprehensive rights including access, correction, deletion, portability, and opt-out",
-        requirements: ["Right to confirm", "Right to access", "Right to correct", "Right to delete", "Right to portability", "Right to opt out of sale, targeted advertising, and profiling"]
+        summary:
+          "Comprehensive rights including access, correction, deletion, portability, and opt-out",
+        requirements: [
+          "Right to confirm",
+          "Right to access",
+          "Right to correct",
+          "Right to delete",
+          "Right to portability",
+          "Right to opt out of sale, targeted advertising, and profiling",
+        ],
       },
       {
         article: "Section 7",
         title: "Controller Responsibilities",
         summary: "Purpose limitation, data minimization, and security obligations",
-        requirements: ["Purpose limitation", "Data minimization", "Reasonable security", "Non-discrimination", "Transparency"]
+        requirements: [
+          "Purpose limitation",
+          "Data minimization",
+          "Reasonable security",
+          "Non-discrimination",
+          "Transparency",
+        ],
       },
       {
         article: "Section 9",
         title: "Data Protection Assessments",
         summary: "Required impact assessments for high-risk processing",
-        requirements: ["Targeted advertising", "Sale of personal data", "Profiling assessment", "Sensitive data processing", "Processing affecting minors"]
+        requirements: [
+          "Targeted advertising",
+          "Sale of personal data",
+          "Profiling assessment",
+          "Sensitive data processing",
+          "Processing affecting minors",
+        ],
       },
       {
         article: "Section 10",
         title: "Sensitive Data and Children",
         summary: "Enhanced protections for sensitive data and data concerning children",
-        requirements: ["Consent for sensitive data", "Known child protections", "Financial data safeguards", "Precise geolocation consent"]
-      }
-
+        requirements: [
+          "Consent for sensitive data",
+          "Known child protections",
+          "Financial data safeguards",
+          "Precise geolocation consent",
+        ],
+      },
     ],
     enforcementBody: "New Jersey Division of Consumer Affairs",
-    maxPenalty: "$10,000 per first violation, $20,000 for subsequent violations (no cure period for knowing violations)",
+    maxPenalty:
+      "$10,000 per first violation, $20,000 for subsequent violations (no cure period for knowing violations)",
     isActive: true,
   },
 
@@ -1674,31 +2329,49 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     hierarchyLevel: "national",
     jurisdiction: "Argentina",
     effectiveDate: new Date("2000-10-30"),
-    derivedFrom: "Argentine Constitution Article 43 (habeas data), EU Data Protection Directive 95/46/EC",
-    constitutionalBasis: "Constitutional right of habeas data and protection of personal data under Article 43",
+    derivedFrom:
+      "Argentine Constitution Article 43 (habeas data), EU Data Protection Directive 95/46/EC",
+    constitutionalBasis:
+      "Constitutional right of habeas data and protection of personal data under Article 43",
     keyArticles: [
       {
         article: "Article 4",
         title: "Data Quality Principles",
         summary: "Requirements for lawful and quality data processing",
-        requirements: ["Lawful collection", "Purpose specification", "Data accuracy", "Relevance and proportionality", "Retention limitation"]
+        requirements: [
+          "Lawful collection",
+          "Purpose specification",
+          "Data accuracy",
+          "Relevance and proportionality",
+          "Retention limitation",
+        ],
       },
       {
         article: "Article 5",
         title: "Consent Requirements",
         summary: "Free, express, and informed consent as basis for processing",
-        requirements: ["Express written consent", "Free and informed consent", "Revocable consent", "Purpose disclosure"]
+        requirements: [
+          "Express written consent",
+          "Free and informed consent",
+          "Revocable consent",
+          "Purpose disclosure",
+        ],
       },
       {
         article: "Article 14-16",
         title: "Data Subject Rights (Habeas Data)",
         summary: "Rights of access, rectification, suppression, and confidentiality",
-        requirements: ["Right to access", "Right to rectification", "Right to suppression", "Right to confidentiality"]
-      }
-
+        requirements: [
+          "Right to access",
+          "Right to rectification",
+          "Right to suppression",
+          "Right to confidentiality",
+        ],
+      },
     ],
     enforcementBody: "Agencia de Acceso a la Información Pública (AAIP)",
-    maxPenalty: "ARS 100,000 (approx. USD 115) per violation - currently under reform for increased penalties",
+    maxPenalty:
+      "ARS 100,000 (approx. USD 115) per violation - currently under reform for increased penalties",
     isActive: true,
   },
 
@@ -1711,29 +2384,45 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     jurisdiction: "Chile",
     effectiveDate: new Date("1999-08-28"),
     derivedFrom: "Chilean Constitution Article 19 No. 4 (right to privacy and data protection)",
-    constitutionalBasis: "Constitutional right to respect and protection of private life and personal data",
+    constitutionalBasis:
+      "Constitutional right to respect and protection of private life and personal data",
     keyArticles: [
       {
         article: "Article 4",
         title: "Processing Requirements",
         summary: "Authorization and lawful basis for personal data processing",
-        requirements: ["Data subject authorization", "Legal authorization", "Public source data exception", "Purpose limitation"]
+        requirements: [
+          "Data subject authorization",
+          "Legal authorization",
+          "Public source data exception",
+          "Purpose limitation",
+        ],
       },
       {
         article: "Article 10",
         title: "Sensitive Data",
         summary: "Heightened protections for sensitive personal data",
-        requirements: ["No processing of sensitive data without consent", "Health data protections", "Racial and ethnic data restrictions", "Political and religious data limitations"]
+        requirements: [
+          "No processing of sensitive data without consent",
+          "Health data protections",
+          "Racial and ethnic data restrictions",
+          "Political and religious data limitations",
+        ],
       },
       {
         article: "Article 12",
         title: "Data Subject Rights",
         summary: "Rights of access, modification, and deletion",
-        requirements: ["Right to information", "Right to modification", "Right to blocking", "Right to elimination"]
-      }
-
+        requirements: [
+          "Right to information",
+          "Right to modification",
+          "Right to blocking",
+          "Right to elimination",
+        ],
+      },
     ],
-    enforcementBody: "Currently courts; Agencia de Protección de Datos Personales (under reform Bill 11.144-07)",
+    enforcementBody:
+      "Currently courts; Agencia de Protección de Datos Personales (under reform Bill 11.144-07)",
     maxPenalty: "UTM 50-500 (approx. USD 4,000-40,000) - new law proposes up to 4% global revenue",
     isActive: true,
   },
@@ -1747,78 +2436,133 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     jurisdiction: "Colombia",
     effectiveDate: new Date("2012-10-17"),
     derivedFrom: "Colombian Constitution Article 15 (habeas data and privacy), Decree 1377 of 2013",
-    constitutionalBasis: "Constitutional right to know, update, and rectify personal data (habeas data)",
+    constitutionalBasis:
+      "Constitutional right to know, update, and rectify personal data (habeas data)",
     keyArticles: [
       {
         article: "Article 4",
         title: "Data Processing Principles",
         summary: "Core principles governing personal data processing",
-        requirements: ["Legality", "Purpose", "Freedom", "Truthfulness", "Transparency", "Access and circulation", "Security", "Confidentiality"]
+        requirements: [
+          "Legality",
+          "Purpose",
+          "Freedom",
+          "Truthfulness",
+          "Transparency",
+          "Access and circulation",
+          "Security",
+          "Confidentiality",
+        ],
       },
       {
         article: "Article 8",
         title: "Data Subject Rights",
         summary: "Rights of data owners regarding their personal information",
-        requirements: ["Right to know and access", "Right to update and rectify", "Right to proof of authorization", "Right to revoke authorization", "Right to file complaints"]
+        requirements: [
+          "Right to know and access",
+          "Right to update and rectify",
+          "Right to proof of authorization",
+          "Right to revoke authorization",
+          "Right to file complaints",
+        ],
       },
       {
         article: "Article 9",
         title: "Authorization Requirements",
         summary: "Requirements for obtaining valid data processing authorization",
-        requirements: ["Prior and express authorization", "Informed consent", "Written, oral, or conduct authorization", "Proof of authorization"]
+        requirements: [
+          "Prior and express authorization",
+          "Informed consent",
+          "Written, oral, or conduct authorization",
+          "Proof of authorization",
+        ],
       },
       {
         article: "Article 5-6",
         title: "Sensitive Data",
         summary: "Special category data requiring enhanced protections",
-        requirements: ["Explicit authorization required", "Health data protections", "Minors data protections", "Biometric data safeguards"]
-      }
-
+        requirements: [
+          "Explicit authorization required",
+          "Health data protections",
+          "Minors data protections",
+          "Biometric data safeguards",
+        ],
+      },
     ],
     enforcementBody: "Superintendencia de Industria y Comercio (SIC)",
-    maxPenalty: "Up to 2,000 SMMLV (approx. USD 530,000), temporary suspension, or database closure",
+    maxPenalty:
+      "Up to 2,000 SMMLV (approx. USD 530,000), temporary suspension, or database closure",
     isActive: true,
   },
 
   // National Level - Mexico LFPDPPP
   {
     regulationCode: "LFPDPPP_MX",
-    regulationName: "Mexico Federal Law on Protection of Personal Data Held by Private Parties (LFPDPPP)",
+    regulationName:
+      "Mexico Federal Law on Protection of Personal Data Held by Private Parties (LFPDPPP)",
     regulationType: "privacy",
     hierarchyLevel: "national",
     jurisdiction: "Mexico",
     effectiveDate: new Date("2010-07-06"),
-    derivedFrom: "Mexican Constitution Article 16 (right to protection of personal data), OECD Privacy Guidelines",
-    constitutionalBasis: "Constitutional right to protection of personal data with guarantees of access, rectification, cancellation, and opposition (ARCO)",
+    derivedFrom:
+      "Mexican Constitution Article 16 (right to protection of personal data), OECD Privacy Guidelines",
+    constitutionalBasis:
+      "Constitutional right to protection of personal data with guarantees of access, rectification, cancellation, and opposition (ARCO)",
     keyArticles: [
       {
         article: "Article 6-12",
         title: "Data Processing Principles",
         summary: "Eight core principles governing personal data processing",
-        requirements: ["Lawfulness", "Consent", "Information", "Quality", "Purpose", "Fidelity", "Proportionality", "Accountability"]
+        requirements: [
+          "Lawfulness",
+          "Consent",
+          "Information",
+          "Quality",
+          "Purpose",
+          "Fidelity",
+          "Proportionality",
+          "Accountability",
+        ],
       },
       {
         article: "Article 22-27",
         title: "ARCO Rights",
         summary: "Rights of Access, Rectification, Cancellation, and Opposition",
-        requirements: ["Right to access", "Right to rectification", "Right to cancellation", "Right to opposition", "20-day response requirement"]
+        requirements: [
+          "Right to access",
+          "Right to rectification",
+          "Right to cancellation",
+          "Right to opposition",
+          "20-day response requirement",
+        ],
       },
       {
         article: "Article 36-37",
         title: "International Transfers",
         summary: "Requirements for cross-border personal data transfers",
-        requirements: ["Data subject consent", "Contractual provisions", "Recipient country protections", "Privacy notice disclosure"]
+        requirements: [
+          "Data subject consent",
+          "Contractual provisions",
+          "Recipient country protections",
+          "Privacy notice disclosure",
+        ],
       },
       {
         article: "Article 63-68",
         title: "Infractions and Sanctions",
         summary: "Penalties for violations of data protection obligations",
-        requirements: ["Graduated penalties", "Intent consideration", "Repeat offense multipliers", "Systemic violation assessment"]
-      }
-
+        requirements: [
+          "Graduated penalties",
+          "Intent consideration",
+          "Repeat offense multipliers",
+          "Systemic violation assessment",
+        ],
+      },
     ],
-    enforcementBody: "Instituto Nacional de Transparencia, Acceso a la Información y Protección de Datos Personales (INAI)",
-    maxPenalty: "MXN 27,442,400 (approx. USD 1.5 million) for most serious violations; double for sensitive data violations",
+    enforcementBody:
+      "Instituto Nacional de Transparencia, Acceso a la Información y Protección de Datos Personales (INAI)",
+    maxPenalty:
+      "MXN 27,442,400 (approx. USD 1.5 million) for most serious violations; double for sensitive data violations",
     isActive: true,
   },
 
@@ -1840,22 +2584,39 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
       {
         article: "Clause 4-10",
         title: "ISMS Requirements",
-        summary: "Requirements for establishing, implementing, maintaining, and continually improving an ISMS",
-        requirements: ["Context of organization", "Leadership commitment", "Risk assessment", "Risk treatment", "Performance evaluation", "Continuous improvement"]
+        summary:
+          "Requirements for establishing, implementing, maintaining, and continually improving an ISMS",
+        requirements: [
+          "Context of organization",
+          "Leadership commitment",
+          "Risk assessment",
+          "Risk treatment",
+          "Performance evaluation",
+          "Continuous improvement",
+        ],
       },
       {
         article: "Annex A",
         title: "Information Security Controls",
         summary: "93 controls across 4 themes for managing information security risks",
-        requirements: ["Organizational controls", "People controls", "Physical controls", "Technological controls"]
+        requirements: [
+          "Organizational controls",
+          "People controls",
+          "Physical controls",
+          "Technological controls",
+        ],
       },
       {
         article: "Clause 6",
         title: "Planning",
         summary: "Risk assessment and treatment planning requirements",
-        requirements: ["Risk assessment process", "Risk treatment plan", "Information security objectives", "Planning of changes"]
-      }
-
+        requirements: [
+          "Risk assessment process",
+          "Risk treatment plan",
+          "Information security objectives",
+          "Planning of changes",
+        ],
+      },
     ],
     enforcementBody: "Accredited Certification Bodies (e.g., BSI, DNV, Bureau Veritas)",
     maxPenalty: "Certification loss, contractual penalties, reputational damage",
@@ -1877,21 +2638,35 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Clause 5",
         title: "PIMS Requirements",
         summary: "Privacy-specific requirements extending ISO 27001",
-        requirements: ["Privacy context", "Privacy leadership", "Privacy risk assessment", "Privacy controls integration"]
+        requirements: [
+          "Privacy context",
+          "Privacy leadership",
+          "Privacy risk assessment",
+          "Privacy controls integration",
+        ],
       },
       {
         article: "Clause 6",
         title: "PIMS Guidance for Controllers",
         summary: "Specific guidance for PII controllers",
-        requirements: ["Conditions for processing", "Purpose limitation", "Privacy by design", "PII disclosure to third parties"]
+        requirements: [
+          "Conditions for processing",
+          "Purpose limitation",
+          "Privacy by design",
+          "PII disclosure to third parties",
+        ],
       },
       {
         article: "Clause 7",
         title: "PIMS Guidance for Processors",
         summary: "Specific guidance for PII processors",
-        requirements: ["Processing agreements", "Sub-processor management", "Data return and deletion", "International transfers"]
-      }
-
+        requirements: [
+          "Processing agreements",
+          "Sub-processor management",
+          "Data return and deletion",
+          "International transfers",
+        ],
+      },
     ],
     enforcementBody: "Accredited Certification Bodies",
     maxPenalty: "Certification loss, inability to demonstrate GDPR compliance",
@@ -1912,22 +2687,43 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
       {
         article: "CC1-CC5",
         title: "Common Criteria (Security)",
-        summary: "Control environment, communication, risk assessment, monitoring, and control activities",
-        requirements: ["Integrity and ethical values", "Board oversight", "Organizational structure", "Competence commitment", "Accountability"]
+        summary:
+          "Control environment, communication, risk assessment, monitoring, and control activities",
+        requirements: [
+          "Integrity and ethical values",
+          "Board oversight",
+          "Organizational structure",
+          "Competence commitment",
+          "Accountability",
+        ],
       },
       {
         article: "CC6-CC9",
         title: "Additional Common Criteria",
-        summary: "Logical and physical access, system operations, change management, risk mitigation",
-        requirements: ["Access controls", "System operations", "Change management", "Risk mitigation activities"]
+        summary:
+          "Logical and physical access, system operations, change management, risk mitigation",
+        requirements: [
+          "Access controls",
+          "System operations",
+          "Change management",
+          "Risk mitigation activities",
+        ],
       },
       {
         article: "Privacy TSC",
         title: "Privacy Trust Services Criteria",
         summary: "Optional privacy criteria for personal information processing",
-        requirements: ["Notice", "Choice and consent", "Collection", "Use and retention", "Access", "Disclosure", "Quality", "Monitoring and enforcement"]
-      }
-
+        requirements: [
+          "Notice",
+          "Choice and consent",
+          "Collection",
+          "Use and retention",
+          "Access",
+          "Disclosure",
+          "Quality",
+          "Monitoring and enforcement",
+        ],
+      },
     ],
     enforcementBody: "Licensed CPA Firms (AICPA member firms)",
     maxPenalty: "Report qualification, loss of customer trust, contract termination",
@@ -1943,33 +2739,53 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     jurisdiction: "US-Federal",
     effectiveDate: new Date("2025-02-26"),
     derivedFrom: "Executive Order 13636, industry standards, international standards",
-    constitutionalBasis: "NIST statutory mandate for cybersecurity guidelines (Cybersecurity Enhancement Act of 2014)",
+    constitutionalBasis:
+      "NIST statutory mandate for cybersecurity guidelines (Cybersecurity Enhancement Act of 2014)",
     keyArticles: [
       {
         article: "Govern (GV)",
         title: "Governance Function",
-        summary: "Establish and monitor cybersecurity risk management strategy, expectations, and policy",
-        requirements: ["Organizational context", "Risk management strategy", "Roles and responsibilities", "Policy", "Oversight", "Cybersecurity supply chain risk management"]
+        summary:
+          "Establish and monitor cybersecurity risk management strategy, expectations, and policy",
+        requirements: [
+          "Organizational context",
+          "Risk management strategy",
+          "Roles and responsibilities",
+          "Policy",
+          "Oversight",
+          "Cybersecurity supply chain risk management",
+        ],
       },
       {
         article: "Identify (ID)",
         title: "Identify Function",
         summary: "Understand assets and cybersecurity risks to enable prioritization",
-        requirements: ["Asset management", "Risk assessment", "Improvement"]
+        requirements: ["Asset management", "Risk assessment", "Improvement"],
       },
       {
         article: "Protect (PR)",
         title: "Protect Function",
         summary: "Use safeguards to prevent or reduce cybersecurity risk",
-        requirements: ["Identity management and access control", "Awareness and training", "Data security", "Platform security", "Technology infrastructure resilience"]
+        requirements: [
+          "Identity management and access control",
+          "Awareness and training",
+          "Data security",
+          "Platform security",
+          "Technology infrastructure resilience",
+        ],
       },
       {
         article: "Detect/Respond/Recover",
         title: "Detection, Response, and Recovery Functions",
         summary: "Find, manage, and recover from cybersecurity incidents",
-        requirements: ["Continuous monitoring", "Incident analysis", "Incident management", "Recovery planning", "Communications"]
-      }
-
+        requirements: [
+          "Continuous monitoring",
+          "Incident analysis",
+          "Incident management",
+          "Recovery planning",
+          "Communications",
+        ],
+      },
     ],
     enforcementBody: "Voluntary framework; referenced by regulators and contracts",
     maxPenalty: "Not directly enforceable; referenced in regulatory requirements and contracts",
@@ -1991,27 +2807,40 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Identify-P",
         title: "Identify Function (Privacy)",
         summary: "Develop organizational understanding to manage privacy risk",
-        requirements: ["Inventory and mapping", "Business environment", "Risk assessment", "Data processing ecosystem risk management"]
+        requirements: [
+          "Inventory and mapping",
+          "Business environment",
+          "Risk assessment",
+          "Data processing ecosystem risk management",
+        ],
       },
       {
         article: "Govern-P",
         title: "Govern Function (Privacy)",
         summary: "Develop and implement organizational governance structure",
-        requirements: ["Governance policies", "Risk management strategy", "Awareness and training", "Monitoring and review"]
+        requirements: [
+          "Governance policies",
+          "Risk management strategy",
+          "Awareness and training",
+          "Monitoring and review",
+        ],
       },
       {
         article: "Control-P",
         title: "Control Function (Privacy)",
         summary: "Develop and implement activities for data processing management",
-        requirements: ["Data processing policies", "Data processing management", "Disassociated processing"]
+        requirements: [
+          "Data processing policies",
+          "Data processing management",
+          "Disassociated processing",
+        ],
       },
       {
         article: "Communicate-P",
         title: "Communicate Function (Privacy)",
         summary: "Enable dialogue about data processing and risk",
-        requirements: ["Communication policies", "Data processing awareness"]
-      }
-
+        requirements: ["Communication policies", "Data processing awareness"],
+      },
     ],
     enforcementBody: "Voluntary framework; referenced by privacy programs",
     maxPenalty: "Not directly enforceable; demonstrates privacy program maturity",
@@ -2033,30 +2862,53 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Requirements 1-2",
         title: "Network Security Controls",
         summary: "Install and maintain network security controls; apply secure configurations",
-        requirements: ["Firewall configuration", "Secure network architecture", "Secure system configurations", "Default password changes"]
+        requirements: [
+          "Firewall configuration",
+          "Secure network architecture",
+          "Secure system configurations",
+          "Default password changes",
+        ],
       },
       {
         article: "Requirements 3-4",
         title: "Protect Account Data",
         summary: "Protect stored cardholder data and protect cardholder data in transit",
-        requirements: ["Data retention policies", "Encryption at rest", "Encryption in transit", "Key management"]
+        requirements: [
+          "Data retention policies",
+          "Encryption at rest",
+          "Encryption in transit",
+          "Key management",
+        ],
       },
       {
         article: "Requirements 5-6",
         title: "Maintain Secure Systems",
         summary: "Protect against malicious software; develop and maintain secure systems",
-        requirements: ["Anti-malware programs", "Secure development lifecycle", "Security patches", "Vulnerability management"]
+        requirements: [
+          "Anti-malware programs",
+          "Secure development lifecycle",
+          "Security patches",
+          "Vulnerability management",
+        ],
       },
       {
         article: "Requirements 7-12",
         title: "Access Control and Monitoring",
-        summary: "Restrict access, identify users, restrict physical access, log activities, test security, maintain policies",
-        requirements: ["Access control", "User identification", "Physical security", "Logging and monitoring", "Security testing", "Information security policies"]
-      }
-
+        summary:
+          "Restrict access, identify users, restrict physical access, log activities, test security, maintain policies",
+        requirements: [
+          "Access control",
+          "User identification",
+          "Physical security",
+          "Logging and monitoring",
+          "Security testing",
+          "Information security policies",
+        ],
+      },
     ],
     enforcementBody: "PCI Security Standards Council / Qualified Security Assessors (QSAs)",
-    maxPenalty: "Fines up to $100,000/month, increased transaction fees, loss of card acceptance privileges",
+    maxPenalty:
+      "Fines up to $100,000/month, increased transaction fees, loss of card acceptance privileges",
     isActive: true,
   },
 
@@ -2078,25 +2930,43 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
       {
         article: "Privacy Rule (45 CFR 164.500-534)",
         title: "Standards for Privacy of PHI",
-        summary: "Establishes national standards for protection of individually identifiable health information",
-        requirements: ["Permitted uses and disclosures", "Minimum necessary standard", "Patient rights", "Privacy notices", "Administrative requirements"]
+        summary:
+          "Establishes national standards for protection of individually identifiable health information",
+        requirements: [
+          "Permitted uses and disclosures",
+          "Minimum necessary standard",
+          "Patient rights",
+          "Privacy notices",
+          "Administrative requirements",
+        ],
       },
       {
         article: "Security Rule (45 CFR 164.302-318)",
         title: "Security Standards for ePHI",
         summary: "Administrative, physical, and technical safeguards for electronic PHI",
-        requirements: ["Administrative safeguards", "Physical safeguards", "Technical safeguards", "Policies and procedures", "Documentation"]
+        requirements: [
+          "Administrative safeguards",
+          "Physical safeguards",
+          "Technical safeguards",
+          "Policies and procedures",
+          "Documentation",
+        ],
       },
       {
         article: "Breach Notification Rule (45 CFR 164.400-414)",
         title: "Breach Notification Requirements",
         summary: "Requirements for notifying individuals and HHS of breaches of unsecured PHI",
-        requirements: ["Individual notification within 60 days", "HHS notification", "Media notification for large breaches", "Business associate notification"]
-      }
-
+        requirements: [
+          "Individual notification within 60 days",
+          "HHS notification",
+          "Media notification for large breaches",
+          "Business associate notification",
+        ],
+      },
     ],
     enforcementBody: "HHS Office for Civil Rights (OCR)",
-    maxPenalty: "$1.9 million per violation category per year (adjusted annually); criminal penalties up to $250,000 and 10 years imprisonment",
+    maxPenalty:
+      "$1.9 million per violation category per year (adjusted annually); criminal penalties up to $250,000 and 10 years imprisonment",
     isActive: true,
   },
 
@@ -2115,24 +2985,39 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Subtitle D",
         title: "Privacy Enhancements",
         summary: "Strengthens HIPAA privacy and security provisions",
-        requirements: ["Business associate direct liability", "Enhanced enforcement", "Breach notification requirements", "Accounting of disclosures"]
+        requirements: [
+          "Business associate direct liability",
+          "Enhanced enforcement",
+          "Breach notification requirements",
+          "Accounting of disclosures",
+        ],
       },
       {
         article: "Section 13402",
         title: "Breach Notification",
         summary: "Mandatory breach notification for unsecured PHI",
-        requirements: ["60-day notification to individuals", "HHS notification", "Media notification for 500+ individuals", "Annual reporting"]
+        requirements: [
+          "60-day notification to individuals",
+          "HHS notification",
+          "Media notification for 500+ individuals",
+          "Annual reporting",
+        ],
       },
       {
         article: "Section 13410",
         title: "Enhanced Penalties",
         summary: "Tiered penalty structure based on culpability",
-        requirements: ["Willful neglect penalties", "Reasonable cause penalties", "Unknown violation penalties", "State AG enforcement"]
-      }
-
+        requirements: [
+          "Willful neglect penalties",
+          "Reasonable cause penalties",
+          "Unknown violation penalties",
+          "State AG enforcement",
+        ],
+      },
     ],
     enforcementBody: "HHS Office for Civil Rights (OCR), State Attorneys General",
-    maxPenalty: "$1.9 million per violation category per year; State AG civil penalties; criminal penalties",
+    maxPenalty:
+      "$1.9 million per violation category per year; State AG civil penalties; criminal penalties",
     isActive: true,
   },
 
@@ -2151,24 +3036,42 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "Privacy Rule (Regulation P)",
         title: "Privacy of Consumer Financial Information",
         summary: "Requirements for financial institutions to protect consumer NPI",
-        requirements: ["Privacy notices", "Opt-out rights", "Limits on disclosure", "Information sharing restrictions"]
+        requirements: [
+          "Privacy notices",
+          "Opt-out rights",
+          "Limits on disclosure",
+          "Information sharing restrictions",
+        ],
       },
       {
         article: "Safeguards Rule (16 CFR 314)",
         title: "Standards for Safeguarding Customer Information",
         summary: "Administrative, technical, and physical safeguards for customer information",
-        requirements: ["Written security program", "Risk assessment", "Access controls", "Encryption", "Incident response", "Vendor management"]
+        requirements: [
+          "Written security program",
+          "Risk assessment",
+          "Access controls",
+          "Encryption",
+          "Incident response",
+          "Vendor management",
+        ],
       },
       {
         article: "Pretexting Protection",
         title: "Protection Against Pretexting",
         summary: "Prohibits obtaining customer information through false pretenses",
-        requirements: ["Employee training", "Authentication procedures", "Fraud detection", "Customer verification"]
-      }
-
+        requirements: [
+          "Employee training",
+          "Authentication procedures",
+          "Fraud detection",
+          "Customer verification",
+        ],
+      },
     ],
-    enforcementBody: "FTC, Federal Banking Regulators (OCC, FDIC, Federal Reserve), State Insurance Commissioners",
-    maxPenalty: "$100,000 per violation (institutions); $10,000 per violation (individuals); criminal penalties up to $500,000 and 10 years imprisonment",
+    enforcementBody:
+      "FTC, Federal Banking Regulators (OCC, FDIC, Federal Reserve), State Insurance Commissioners",
+    maxPenalty:
+      "$100,000 per violation (institutions); $10,000 per violation (individuals); criminal penalties up to $500,000 and 10 years imprisonment",
     isActive: true,
   },
 
@@ -2187,21 +3090,35 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "34 CFR 99.10-12",
         title: "Right to Inspect Records",
         summary: "Parents and eligible students right to access education records",
-        requirements: ["Access within 45 days", "Right to request amendment", "Right to consent to disclosures", "Annual notification of rights"]
+        requirements: [
+          "Access within 45 days",
+          "Right to request amendment",
+          "Right to consent to disclosures",
+          "Annual notification of rights",
+        ],
       },
       {
         article: "34 CFR 99.30-39",
         title: "Disclosure Requirements",
         summary: "Conditions for disclosure of education records without consent",
-        requirements: ["Written consent generally required", "Directory information exceptions", "School official exception", "Health and safety emergency exception"]
+        requirements: [
+          "Written consent generally required",
+          "Directory information exceptions",
+          "School official exception",
+          "Health and safety emergency exception",
+        ],
       },
       {
         article: "34 CFR 99.5",
         title: "Institutional Responsibilities",
         summary: "Educational institution obligations for record protection",
-        requirements: ["Maintain records of disclosures", "Train employees", "Notify of rights annually", "Respond to complaints"]
-      }
-
+        requirements: [
+          "Maintain records of disclosures",
+          "Train employees",
+          "Notify of rights annually",
+          "Respond to complaints",
+        ],
+      },
     ],
     enforcementBody: "Department of Education - Family Policy Compliance Office",
     maxPenalty: "Loss of federal education funding; no private right of action",
@@ -2222,22 +3139,38 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
       {
         article: "16 CFR 312.3",
         title: "Verifiable Parental Consent",
-        summary: "Requirement to obtain verifiable parental consent before collecting children's data",
-        requirements: ["Direct notice to parents", "Verifiable consent methods", "Consent for material changes", "Renewal of consent"]
+        summary:
+          "Requirement to obtain verifiable parental consent before collecting children's data",
+        requirements: [
+          "Direct notice to parents",
+          "Verifiable consent methods",
+          "Consent for material changes",
+          "Renewal of consent",
+        ],
       },
       {
         article: "16 CFR 312.4",
         title: "Notice Requirements",
         summary: "Privacy policy and direct notice requirements for children's services",
-        requirements: ["Clear and prominent privacy policy", "Direct notice before collection", "Description of data practices", "Parental rights disclosure"]
+        requirements: [
+          "Clear and prominent privacy policy",
+          "Direct notice before collection",
+          "Description of data practices",
+          "Parental rights disclosure",
+        ],
       },
       {
         article: "16 CFR 312.5-8",
         title: "Parental Rights and Data Security",
         summary: "Rights of parents and operator obligations",
-        requirements: ["Parental access to data", "Right to delete", "Data minimization", "Reasonable security measures", "Data retention limits"]
-      }
-
+        requirements: [
+          "Parental access to data",
+          "Right to delete",
+          "Data minimization",
+          "Reasonable security measures",
+          "Data retention limits",
+        ],
+      },
     ],
     enforcementBody: "Federal Trade Commission (FTC)",
     maxPenalty: "$50,120 per violation (adjusted annually); FTC consent orders",
@@ -2247,7 +3180,8 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
   // US Sector - CAN-SPAM
   {
     regulationCode: "CAN_SPAM",
-    regulationName: "Controlling the Assault of Non-Solicited Pornography And Marketing Act of 2003",
+    regulationName:
+      "Controlling the Assault of Non-Solicited Pornography And Marketing Act of 2003",
     regulationType: "privacy",
     hierarchyLevel: "sectoral",
     jurisdiction: "US-Federal",
@@ -2259,24 +3193,40 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "15 USC 7704",
         title: "Prohibited Acts",
         summary: "Prohibitions on deceptive and misleading commercial email practices",
-        requirements: ["No false header information", "No deceptive subject lines", "No harvesting email addresses", "Honor opt-out requests within 10 days"]
+        requirements: [
+          "No false header information",
+          "No deceptive subject lines",
+          "No harvesting email addresses",
+          "Honor opt-out requests within 10 days",
+        ],
       },
       {
         article: "16 CFR 316",
         title: "Commercial Email Requirements",
         summary: "Requirements for legitimate commercial email",
-        requirements: ["Clear identification as advertisement", "Valid physical postal address", "Opt-out mechanism in every email", "Clear sender identification"]
+        requirements: [
+          "Clear identification as advertisement",
+          "Valid physical postal address",
+          "Opt-out mechanism in every email",
+          "Clear sender identification",
+        ],
       },
       {
         article: "15 USC 7706",
         title: "Enforcement",
         summary: "Enforcement provisions and penalties",
-        requirements: ["FTC enforcement", "State AG enforcement", "ISP civil actions", "Aggravated violations for certain practices"]
-      }
-
+        requirements: [
+          "FTC enforcement",
+          "State AG enforcement",
+          "ISP civil actions",
+          "Aggravated violations for certain practices",
+        ],
+      },
     ],
-    enforcementBody: "Federal Trade Commission (FTC), State Attorneys General, Internet Service Providers",
-    maxPenalty: "$50,120 per violation; aggravated violations up to $2 million; criminal penalties for fraud",
+    enforcementBody:
+      "Federal Trade Commission (FTC), State Attorneys General, Internet Service Providers",
+    maxPenalty:
+      "$50,120 per violation; aggravated violations up to $2 million; criminal penalties for fraud",
     isActive: true,
   },
 
@@ -2295,24 +3245,43 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
         article: "15 USC 1681b",
         title: "Permissible Purposes",
         summary: "Limits on who can access consumer reports and for what purposes",
-        requirements: ["Credit transactions", "Employment purposes", "Insurance underwriting", "Government licensing", "Legitimate business need", "Consumer consent"]
+        requirements: [
+          "Credit transactions",
+          "Employment purposes",
+          "Insurance underwriting",
+          "Government licensing",
+          "Legitimate business need",
+          "Consumer consent",
+        ],
       },
       {
         article: "15 USC 1681c",
         title: "Information in Consumer Reports",
         summary: "Requirements and prohibitions on reported information",
-        requirements: ["Seven-year limit on adverse information", "Ten-year limit on bankruptcies", "Obsolete information prohibitions", "Medical information restrictions"]
+        requirements: [
+          "Seven-year limit on adverse information",
+          "Ten-year limit on bankruptcies",
+          "Obsolete information prohibitions",
+          "Medical information restrictions",
+        ],
       },
       {
         article: "15 USC 1681e-i",
         title: "Consumer Rights",
         summary: "Consumer access, dispute, and correction rights",
-        requirements: ["Free annual credit report", "Dispute investigation within 30 days", "Accuracy requirements", "Adverse action notices", "Fraud alerts and credit freezes"]
-      }
-
+        requirements: [
+          "Free annual credit report",
+          "Dispute investigation within 30 days",
+          "Accuracy requirements",
+          "Adverse action notices",
+          "Fraud alerts and credit freezes",
+        ],
+      },
     ],
-    enforcementBody: "Consumer Financial Protection Bureau (CFPB), Federal Trade Commission (FTC), State Attorneys General",
-    maxPenalty: "$4,705 per willful violation (actual damages or $100-$1,000 statutory); class actions; punitive damages; attorney fees",
+    enforcementBody:
+      "Consumer Financial Protection Bureau (CFPB), Federal Trade Commission (FTC), State Attorneys General",
+    maxPenalty:
+      "$4,705 per willful violation (actual damages or $100-$1,000 statutory); class actions; punitive damages; attorney fees",
     isActive: true,
   },
 
@@ -2325,30 +3294,45 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     jurisdiction: "US-Federal",
     effectiveDate: new Date("1914-09-26"),
     derivedFrom: "US Constitution Commerce Clause, federal trade regulation authority",
-    constitutionalBasis: "Congressional authority to regulate interstate commerce and protect consumers",
+    constitutionalBasis:
+      "Congressional authority to regulate interstate commerce and protect consumers",
     keyArticles: [
       {
         article: "15 USC 45(a)",
         title: "Declaration of Unlawfulness",
         summary: "Prohibition on unfair or deceptive acts or practices in commerce",
-        requirements: ["No deceptive acts or practices", "No unfair acts or practices", "Applies to privacy representations", "Applies to data security practices"]
+        requirements: [
+          "No deceptive acts or practices",
+          "No unfair acts or practices",
+          "Applies to privacy representations",
+          "Applies to data security practices",
+        ],
       },
       {
         article: "15 USC 45(n)",
         title: "Unfairness Standard",
         summary: "Three-part test for determining unfair practices",
-        requirements: ["Substantial consumer injury", "Not reasonably avoidable", "Not outweighed by benefits to consumers or competition"]
+        requirements: [
+          "Substantial consumer injury",
+          "Not reasonably avoidable",
+          "Not outweighed by benefits to consumers or competition",
+        ],
       },
       {
         article: "FTC Privacy Enforcement",
         title: "Privacy and Security Enforcement",
         summary: "FTC application of Section 5 to privacy and data security",
-        requirements: ["Honor privacy promises", "Reasonable data security", "Transparent data practices", "Consent for material changes"]
-      }
-
+        requirements: [
+          "Honor privacy promises",
+          "Reasonable data security",
+          "Transparent data practices",
+          "Consent for material changes",
+        ],
+      },
     ],
     enforcementBody: "Federal Trade Commission (FTC)",
-    maxPenalty: "$50,120 per violation for consent order violations; injunctive relief; consumer redress; no direct monetary penalties for first violations",
+    maxPenalty:
+      "$50,120 per violation for consent order violations; injunctive relief; consumer redress; no direct monetary penalties for first violations",
     isActive: true,
   },
 ];
@@ -2364,15 +3348,20 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     sourceRegulation: "GDPR",
     sourceArticle: "Article 17",
     sourceRequirement: "Right to erasure ('right to be forgotten')",
-    sourceDescription: "Data subjects can request deletion of personal data when no longer necessary, consent withdrawn, or unlawfully processed",
+    sourceDescription:
+      "Data subjects can request deletion of personal data when no longer necessary, consent withdrawn, or unlawfully processed",
     targetRegulation: "CCPA",
     targetArticle: "§1798.105",
     targetRequirement: "Right to delete personal information",
-    targetDescription: "Consumers may request businesses delete personal information collected from them",
+    targetDescription:
+      "Consumers may request businesses delete personal information collected from them",
     equivalenceLevel: "substantial",
-    differences: "GDPR includes more exceptions (legal claims, public interest). CCPA applies to businesses meeting revenue/data thresholds only.",
-    additionalRequirements: "For CCPA: Must verify consumer identity. For GDPR: Must notify third parties.",
-    implementationGuidance: "Implement unified deletion workflow that satisfies both regulations. Document legal basis for any retained data.",
+    differences:
+      "GDPR includes more exceptions (legal claims, public interest). CCPA applies to businesses meeting revenue/data thresholds only.",
+    additionalRequirements:
+      "For CCPA: Must verify consumer identity. For GDPR: Must notify third parties.",
+    implementationGuidance:
+      "Implement unified deletion workflow that satisfies both regulations. Document legal basis for any retained data.",
   },
   {
     sourceRegulation: "GDPR",
@@ -2384,9 +3373,11 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRequirement: "Right to deletion of unnecessary data",
     targetDescription: "Right to deletion of personal data processed with consent",
     equivalenceLevel: "substantial",
-    differences: "LGPD right is narrower, focused on consent-based processing. GDPR covers all legal bases.",
+    differences:
+      "LGPD right is narrower, focused on consent-based processing. GDPR covers all legal bases.",
     additionalRequirements: "LGPD requires clear documentation of consent withdrawal process",
-    implementationGuidance: "Ensure deletion mechanisms cover both consent and non-consent scenarios",
+    implementationGuidance:
+      "Ensure deletion mechanisms cover both consent and non-consent scenarios",
   },
 
   // Right to Access
@@ -2398,11 +3389,15 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "CCPA",
     targetArticle: "§1798.100",
     targetRequirement: "Right to know about personal information collected",
-    targetDescription: "Right to request disclosure of categories and specific pieces of personal information",
+    targetDescription:
+      "Right to request disclosure of categories and specific pieces of personal information",
     equivalenceLevel: "substantial",
-    differences: "GDPR requires copy of data. CCPA requires disclosure of categories and sources. Response times differ (GDPR: 1 month, CCPA: 45 days)",
-    additionalRequirements: "CCPA requires disclosure of selling/sharing. GDPR requires info on safeguards for transfers.",
-    implementationGuidance: "Create comprehensive access request response that includes all elements from both regulations",
+    differences:
+      "GDPR requires copy of data. CCPA requires disclosure of categories and sources. Response times differ (GDPR: 1 month, CCPA: 45 days)",
+    additionalRequirements:
+      "CCPA requires disclosure of selling/sharing. GDPR requires info on safeguards for transfers.",
+    implementationGuidance:
+      "Create comprehensive access request response that includes all elements from both regulations",
   },
   {
     sourceRegulation: "GDPR",
@@ -2424,15 +3419,19 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     sourceRegulation: "GDPR",
     sourceArticle: "Article 20",
     sourceRequirement: "Right to data portability",
-    sourceDescription: "Right to receive data in structured, machine-readable format and transmit to another controller",
+    sourceDescription:
+      "Right to receive data in structured, machine-readable format and transmit to another controller",
     targetRegulation: "CCPA",
     targetArticle: "§1798.100(d)",
     targetRequirement: "Portable format disclosure",
     targetDescription: "Information must be provided in portable, readily usable format",
     equivalenceLevel: "partial",
-    differences: "GDPR includes right to direct transmission between controllers. CCPA only requires portable format.",
-    additionalRequirements: "GDPR portability applies only to consent/contract basis. Ensure direct transmission capability for GDPR.",
-    implementationGuidance: "Implement JSON/CSV export and controller-to-controller transmission API",
+    differences:
+      "GDPR includes right to direct transmission between controllers. CCPA only requires portable format.",
+    additionalRequirements:
+      "GDPR portability applies only to consent/contract basis. Ensure direct transmission capability for GDPR.",
+    implementationGuidance:
+      "Implement JSON/CSV export and controller-to-controller transmission API",
   },
 
   // Consent Requirements
@@ -2446,9 +3445,12 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRequirement: "Consent definition",
     targetDescription: "Freely given, specific, informed, and unambiguous indication of agreement",
     equivalenceLevel: "substantial",
-    differences: "CCPA consent mainly relevant for sale/sharing of minors' data. GDPR consent is a primary legal basis.",
-    additionalRequirements: "GDPR requires demonstrable consent. CCPA requires opt-in for minors under 16.",
-    implementationGuidance: "Implement granular consent mechanism with clear opt-in for each purpose",
+    differences:
+      "CCPA consent mainly relevant for sale/sharing of minors' data. GDPR consent is a primary legal basis.",
+    additionalRequirements:
+      "GDPR requires demonstrable consent. CCPA requires opt-in for minors under 16.",
+    implementationGuidance:
+      "Implement granular consent mechanism with clear opt-in for each purpose",
   },
 
   // Breach Notification
@@ -2456,15 +3458,19 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     sourceRegulation: "GDPR",
     sourceArticle: "Article 33",
     sourceRequirement: "Notification of breach to supervisory authority",
-    sourceDescription: "Notify authority within 72 hours of becoming aware of breach likely to risk rights",
+    sourceDescription:
+      "Notify authority within 72 hours of becoming aware of breach likely to risk rights",
     targetRegulation: "CCPA",
     targetArticle: "Cal. Civ. Code §1798.82",
     targetRequirement: "Security breach notification",
     targetDescription: "Expedient notification to affected California residents",
     equivalenceLevel: "partial",
-    differences: "GDPR: 72 hours to authority. CCPA: No specific timeline, 'expedient' to individuals. Different breach definitions.",
-    additionalRequirements: "GDPR requires risk assessment. CCPA focuses on specific data elements (SSN, financial, health).",
-    implementationGuidance: "Implement 72-hour breach response workflow that satisfies most stringent requirements",
+    differences:
+      "GDPR: 72 hours to authority. CCPA: No specific timeline, 'expedient' to individuals. Different breach definitions.",
+    additionalRequirements:
+      "GDPR requires risk assessment. CCPA focuses on specific data elements (SSN, financial, health).",
+    implementationGuidance:
+      "Implement 72-hour breach response workflow that satisfies most stringent requirements",
   },
 
   // Privacy by Design
@@ -2476,11 +3482,13 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "MiCA",
     targetArticle: "Article 91",
     targetRequirement: "Data protection requirements",
-    targetDescription: "CASPs must comply with GDPR and implement appropriate data protection measures",
+    targetDescription:
+      "CASPs must comply with GDPR and implement appropriate data protection measures",
     equivalenceLevel: "substantial",
     differences: "MiCA specifically addresses crypto-asset context. GDPR is broader.",
     additionalRequirements: "MiCA requires consideration of blockchain-specific privacy challenges",
-    implementationGuidance: "Apply privacy by design principles specifically to blockchain and wallet data handling",
+    implementationGuidance:
+      "Apply privacy by design principles specifically to blockchain and wallet data handling",
   },
 
   // Security Requirements
@@ -2495,8 +3503,10 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetDescription: "Comprehensive ICT risk management framework for financial entities",
     equivalenceLevel: "substantial",
     differences: "DORA is more prescriptive about ICT security measures. GDPR is risk-based.",
-    additionalRequirements: "DORA requires specific testing, incident classification, third-party management",
-    implementationGuidance: "Align security controls to satisfy both GDPR Article 32 and DORA Chapter II",
+    additionalRequirements:
+      "DORA requires specific testing, incident classification, third-party management",
+    implementationGuidance:
+      "Align security controls to satisfy both GDPR Article 32 and DORA Chapter II",
   },
 
   // International Transfers
@@ -2510,9 +3520,11 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRequirement: "International transfers",
     targetDescription: "Conditions for international transfer of personal data",
     equivalenceLevel: "substantial",
-    differences: "Both require adequacy or appropriate safeguards. LGPD has additional basis of cooperation agreements.",
+    differences:
+      "Both require adequacy or appropriate safeguards. LGPD has additional basis of cooperation agreements.",
     additionalRequirements: "LGPD requires ANPD notification for certain transfers",
-    implementationGuidance: "Use SCCs as common mechanism, conduct TIAs for both EU and Brazil transfers",
+    implementationGuidance:
+      "Use SCCs as common mechanism, conduct TIAs for both EU and Brazil transfers",
   },
 
   // Record of Processing Activities
@@ -2520,11 +3532,13 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     sourceRegulation: "GDPR",
     sourceArticle: "Article 30",
     sourceRequirement: "Records of processing activities",
-    sourceDescription: "Controllers must maintain records of processing activities under their responsibility",
+    sourceDescription:
+      "Controllers must maintain records of processing activities under their responsibility",
     targetRegulation: "LGPD",
     targetArticle: "Article 37",
     targetRequirement: "Records of processing operations",
-    targetDescription: "Controllers and processors must keep records of personal data processing operations",
+    targetDescription:
+      "Controllers and processors must keep records of personal data processing operations",
     equivalenceLevel: "exact",
     differences: "Substantially identical requirements",
     additionalRequirements: "Both require similar data elements in records",
@@ -2536,15 +3550,20 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     sourceRegulation: "GDPR",
     sourceArticle: "Article 16",
     sourceRequirement: "Right to rectification",
-    sourceDescription: "Data subjects have the right to obtain rectification of inaccurate personal data without undue delay",
+    sourceDescription:
+      "Data subjects have the right to obtain rectification of inaccurate personal data without undue delay",
     targetRegulation: "CCPA",
     targetArticle: "§1798.106",
     targetRequirement: "Right to correct inaccurate personal information",
-    targetDescription: "Consumers have the right to request correction of inaccurate personal information",
+    targetDescription:
+      "Consumers have the right to request correction of inaccurate personal information",
     equivalenceLevel: "substantial",
-    differences: "GDPR covers all inaccurate data. CCPA added correction right in CPRA amendments (2023). CCPA allows reasonable limits on correction methods.",
-    additionalRequirements: "GDPR requires completion of incomplete data. CCPA may require documentation of inaccuracy.",
-    implementationGuidance: "Implement unified correction workflow with identity verification and audit trail",
+    differences:
+      "GDPR covers all inaccurate data. CCPA added correction right in CPRA amendments (2023). CCPA allows reasonable limits on correction methods.",
+    additionalRequirements:
+      "GDPR requires completion of incomplete data. CCPA may require documentation of inaccuracy.",
+    implementationGuidance:
+      "Implement unified correction workflow with identity verification and audit trail",
   },
 
   // Right to Correction/Rectification - GDPR ↔ LGPD
@@ -2558,8 +3577,10 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRequirement: "Right to correction of incomplete, inaccurate or outdated data",
     targetDescription: "Data subjects can request correction of personal data",
     equivalenceLevel: "exact",
-    differences: "LGPD explicitly includes 'outdated' data in scope. Substantially equivalent requirements.",
-    additionalRequirements: "Both require notification to third parties of corrections where feasible",
+    differences:
+      "LGPD explicitly includes 'outdated' data in scope. Substantially equivalent requirements.",
+    additionalRequirements:
+      "Both require notification to third parties of corrections where feasible",
     implementationGuidance: "Single correction process satisfies both regulations",
   },
 
@@ -2572,10 +3593,13 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "PIPEDA",
     targetArticle: "Principle 9 / Section 8(4)",
     targetRequirement: "Individual access - Correction",
-    targetDescription: "Individuals have right to challenge accuracy and completeness of information and have it amended",
+    targetDescription:
+      "Individuals have right to challenge accuracy and completeness of information and have it amended",
     equivalenceLevel: "substantial",
-    differences: "PIPEDA uses 'challenge and amend' language. GDPR uses 'rectification'. Both achieve same outcome.",
-    additionalRequirements: "PIPEDA requires annotation if correction disputed. GDPR requires third-party notification.",
+    differences:
+      "PIPEDA uses 'challenge and amend' language. GDPR uses 'rectification'. Both achieve same outcome.",
+    additionalRequirements:
+      "PIPEDA requires annotation if correction disputed. GDPR requires third-party notification.",
     implementationGuidance: "Implement correction with annotation capability for disputed cases",
   },
 
@@ -2584,15 +3608,20 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     sourceRegulation: "GDPR",
     sourceArticle: "Article 18",
     sourceRequirement: "Right to restriction of processing",
-    sourceDescription: "Right to obtain restriction of processing in specific circumstances (accuracy contested, unlawful processing, no longer needed)",
+    sourceDescription:
+      "Right to obtain restriction of processing in specific circumstances (accuracy contested, unlawful processing, no longer needed)",
     targetRegulation: "PIPA_KR",
     targetArticle: "Article 37",
     targetRequirement: "Right to suspension of processing",
-    targetDescription: "Data subjects may request suspension of processing of their personal information",
+    targetDescription:
+      "Data subjects may request suspension of processing of their personal information",
     equivalenceLevel: "substantial",
-    differences: "GDPR restriction applies in 4 specific scenarios. Korea PIPA has broader suspension right.",
-    additionalRequirements: "GDPR requires notification before lifting restriction. PIPA requires response within 10 days.",
-    implementationGuidance: "Implement processing suspension with capability to mark data as restricted vs. fully suspended",
+    differences:
+      "GDPR restriction applies in 4 specific scenarios. Korea PIPA has broader suspension right.",
+    additionalRequirements:
+      "GDPR requires notification before lifting restriction. PIPA requires response within 10 days.",
+    implementationGuidance:
+      "Implement processing suspension with capability to mark data as restricted vs. fully suspended",
   },
 
   // Automated Decision Making - GDPR ↔ CCPA
@@ -2600,15 +3629,19 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     sourceRegulation: "GDPR",
     sourceArticle: "Article 22",
     sourceRequirement: "Automated individual decision-making, including profiling",
-    sourceDescription: "Right not to be subject to decisions based solely on automated processing with legal or significant effects",
+    sourceDescription:
+      "Right not to be subject to decisions based solely on automated processing with legal or significant effects",
     targetRegulation: "CCPA",
     targetArticle: "§1798.185(a)(16)",
     targetRequirement: "Automated decision-making technology",
     targetDescription: "Right to opt-out of automated decision-making technology and profiling",
     equivalenceLevel: "partial",
-    differences: "GDPR provides general prohibition with exceptions. CCPA creates opt-out right for profiling. Different scope and triggers.",
-    additionalRequirements: "GDPR requires human intervention on request. CCPA requires access to profiling logic.",
-    implementationGuidance: "Implement human review process and meaningful information about profiling logic",
+    differences:
+      "GDPR provides general prohibition with exceptions. CCPA creates opt-out right for profiling. Different scope and triggers.",
+    additionalRequirements:
+      "GDPR requires human intervention on request. CCPA requires access to profiling logic.",
+    implementationGuidance:
+      "Implement human review process and meaningful information about profiling logic",
   },
 
   // Automated Decision Making - GDPR ↔ LGPD
@@ -2620,11 +3653,15 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "LGPD",
     targetArticle: "Article 20",
     targetRequirement: "Review of automated decisions",
-    targetDescription: "Right to request review of decisions made solely based on automated processing",
+    targetDescription:
+      "Right to request review of decisions made solely based on automated processing",
     equivalenceLevel: "substantial",
-    differences: "GDPR: prohibition with exceptions. LGPD: right to review. Both require meaningful information about logic.",
-    additionalRequirements: "LGPD audit requirements for automated decisions affecting credit. GDPR requires human intervention.",
-    implementationGuidance: "Ensure review mechanism and explainability for all automated decisions affecting individuals",
+    differences:
+      "GDPR: prohibition with exceptions. LGPD: right to review. Both require meaningful information about logic.",
+    additionalRequirements:
+      "LGPD audit requirements for automated decisions affecting credit. GDPR requires human intervention.",
+    implementationGuidance:
+      "Ensure review mechanism and explainability for all automated decisions affecting individuals",
   },
 
   // Data Protection Officer Requirements
@@ -2632,15 +3669,19 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     sourceRegulation: "GDPR",
     sourceArticle: "Article 37",
     sourceRequirement: "Designation of data protection officer",
-    sourceDescription: "DPO mandatory for public authorities, large-scale processing of sensitive data, or systematic monitoring",
+    sourceDescription:
+      "DPO mandatory for public authorities, large-scale processing of sensitive data, or systematic monitoring",
     targetRegulation: "LGPD",
     targetArticle: "Article 41",
     targetRequirement: "Data Protection Officer (Encarregado)",
     targetDescription: "Controller must appoint DPO whose identity must be publicly disclosed",
     equivalenceLevel: "substantial",
-    differences: "GDPR has specific triggers for mandatory DPO. LGPD requires DPO for all controllers with limited exceptions.",
-    additionalRequirements: "GDPR DPO must be independent. LGPD DPO requirements less prescriptive about independence.",
-    implementationGuidance: "Appoint DPO meeting both standards - independent, expert, accessible to data subjects",
+    differences:
+      "GDPR has specific triggers for mandatory DPO. LGPD requires DPO for all controllers with limited exceptions.",
+    additionalRequirements:
+      "GDPR DPO must be independent. LGPD DPO requirements less prescriptive about independence.",
+    implementationGuidance:
+      "Appoint DPO meeting both standards - independent, expert, accessible to data subjects",
   },
 
   // Data Protection Officer - GDPR ↔ DPDPA India
@@ -2654,9 +3695,12 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRequirement: "Data Protection Officer appointment",
     targetDescription: "Significant Data Fiduciaries must appoint DPO based in India",
     equivalenceLevel: "partial",
-    differences: "GDPR applies to all controllers meeting criteria. India only Significant Data Fiduciaries. India requires local residency.",
-    additionalRequirements: "India DPO must represent fiduciary before Data Protection Board. GDPR DPO reports to highest management.",
-    implementationGuidance: "For India operations, ensure DPO is India-based. Consider separate DPOs for different jurisdictions.",
+    differences:
+      "GDPR applies to all controllers meeting criteria. India only Significant Data Fiduciaries. India requires local residency.",
+    additionalRequirements:
+      "India DPO must represent fiduciary before Data Protection Board. GDPR DPO reports to highest management.",
+    implementationGuidance:
+      "For India operations, ensure DPO is India-based. Consider separate DPOs for different jurisdictions.",
   },
 
   // Lawful Basis Requirements - GDPR ↔ LGPD
@@ -2664,15 +3708,20 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     sourceRegulation: "GDPR",
     sourceArticle: "Article 6",
     sourceRequirement: "Lawfulness of processing",
-    sourceDescription: "Six legal bases for processing: consent, contract, legal obligation, vital interests, public task, legitimate interests",
+    sourceDescription:
+      "Six legal bases for processing: consent, contract, legal obligation, vital interests, public task, legitimate interests",
     targetRegulation: "LGPD",
     targetArticle: "Article 7",
     targetRequirement: "Legal bases for processing",
-    targetDescription: "Ten legal bases including consent, contract, legal obligation, research, public policy, health, legitimate interests, credit protection",
+    targetDescription:
+      "Ten legal bases including consent, contract, legal obligation, research, public policy, health, legitimate interests, credit protection",
     equivalenceLevel: "substantial",
-    differences: "LGPD has 10 bases vs GDPR 6. LGPD includes specific bases for credit protection and health. Legitimate interests test similar.",
-    additionalRequirements: "LGPD requires specific consent for sensitive data (Article 11). GDPR consent requirements stricter overall.",
-    implementationGuidance: "Map processing activities to legal bases under both frameworks. Document legitimate interests assessments.",
+    differences:
+      "LGPD has 10 bases vs GDPR 6. LGPD includes specific bases for credit protection and health. Legitimate interests test similar.",
+    additionalRequirements:
+      "LGPD requires specific consent for sensitive data (Article 11). GDPR consent requirements stricter overall.",
+    implementationGuidance:
+      "Map processing activities to legal bases under both frameworks. Document legitimate interests assessments.",
   },
 
   // Cross-border Transfers - GDPR ↔ PIPL
@@ -2684,11 +3733,15 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "PIPL",
     targetArticle: "Articles 38-43",
     targetRequirement: "Cross-border provision of personal information",
-    targetDescription: "Security assessment, certification, SCCs, or passing CAC security review required",
+    targetDescription:
+      "Security assessment, certification, SCCs, or passing CAC security review required",
     equivalenceLevel: "partial",
-    differences: "PIPL more restrictive - security assessment mandatory for critical infrastructure. Both allow SCCs. PIPL has data localization requirements.",
-    additionalRequirements: "PIPL: Security assessment for critical data. Separate consent required. Must inform of foreign recipient details.",
-    implementationGuidance: "For China transfers: conduct security assessment, obtain separate consent, use China SCCs template",
+    differences:
+      "PIPL more restrictive - security assessment mandatory for critical infrastructure. Both allow SCCs. PIPL has data localization requirements.",
+    additionalRequirements:
+      "PIPL: Security assessment for critical data. Separate consent required. Must inform of foreign recipient details.",
+    implementationGuidance:
+      "For China transfers: conduct security assessment, obtain separate consent, use China SCCs template",
   },
 
   // Cross-border Transfers - GDPR ↔ CCPA
@@ -2700,11 +3753,15 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "CCPA",
     targetArticle: "§1798.100(a)",
     targetRequirement: "Disclosure of international transfers",
-    targetDescription: "Must disclose if personal information transferred outside US for business purposes",
+    targetDescription:
+      "Must disclose if personal information transferred outside US for business purposes",
     equivalenceLevel: "partial",
-    differences: "GDPR: Transfer restrictions with mechanisms. CCPA: Disclosure requirement only. CCPA does not restrict transfers.",
-    additionalRequirements: "GDPR requires SCCs/BCRs for US transfers. CCPA only requires transparency.",
-    implementationGuidance: "Disclose all international transfers in privacy notices. Use SCCs for EU-US transfers.",
+    differences:
+      "GDPR: Transfer restrictions with mechanisms. CCPA: Disclosure requirement only. CCPA does not restrict transfers.",
+    additionalRequirements:
+      "GDPR requires SCCs/BCRs for US transfers. CCPA only requires transparency.",
+    implementationGuidance:
+      "Disclose all international transfers in privacy notices. Use SCCs for EU-US transfers.",
   },
 
   // Cross-border Transfers - LGPD ↔ PIPL
@@ -2712,15 +3769,18 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     sourceRegulation: "LGPD",
     sourceArticle: "Article 33",
     sourceRequirement: "International transfer of personal data",
-    sourceDescription: "Transfer allowed to countries with adequate level, with guarantees, consent, or for cooperation",
+    sourceDescription:
+      "Transfer allowed to countries with adequate level, with guarantees, consent, or for cooperation",
     targetRegulation: "PIPL",
     targetArticle: "Articles 38-43",
     targetRequirement: "Cross-border data provision",
     targetDescription: "Security assessment, certification, or standard contract required",
     equivalenceLevel: "partial",
-    differences: "LGPD more flexible - allows transfer with consent alone. PIPL requires formal mechanisms plus consent.",
+    differences:
+      "LGPD more flexible - allows transfer with consent alone. PIPL requires formal mechanisms plus consent.",
     additionalRequirements: "PIPL: Must use China SCCs template. LGPD: May use adapted GDPR SCCs.",
-    implementationGuidance: "Use jurisdiction-specific SCCs. Conduct transfer impact assessments for both.",
+    implementationGuidance:
+      "Use jurisdiction-specific SCCs. Conduct transfer impact assessments for both.",
   },
 
   // Data Protection Officer - GDPR ↔ PDPA Singapore
@@ -2734,8 +3794,10 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRequirement: "Data Protection Officer",
     targetDescription: "Organizations must designate one or more DPOs",
     equivalenceLevel: "substantial",
-    differences: "Singapore PDPA requires all organizations to have DPO. GDPR only certain categories. Singapore allows multiple DPOs.",
-    additionalRequirements: "Singapore DPO business contact must be publicly available. GDPR DPO must be accessible to data subjects.",
+    differences:
+      "Singapore PDPA requires all organizations to have DPO. GDPR only certain categories. Singapore allows multiple DPOs.",
+    additionalRequirements:
+      "Singapore DPO business contact must be publicly available. GDPR DPO must be accessible to data subjects.",
     implementationGuidance: "Designate DPO for all operations to satisfy both requirements",
   },
 
@@ -2753,11 +3815,14 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "APPI",
     targetArticle: "Article 33",
     targetRequirement: "Disclosure of retained personal data",
-    targetDescription: "Individual may request disclosure of retained personal data held by operator",
+    targetDescription:
+      "Individual may request disclosure of retained personal data held by operator",
     equivalenceLevel: "substantial",
-    differences: "GDPR: 1 month response. APPI: Without delay (2 weeks typical). APPI allows refusal for business disruption.",
+    differences:
+      "GDPR: 1 month response. APPI: Without delay (2 weeks typical). APPI allows refusal for business disruption.",
     additionalRequirements: "APPI allows fees for disclosure. GDPR first copy must be free.",
-    implementationGuidance: "Implement access request handling within 2 weeks to satisfy both timelines",
+    implementationGuidance:
+      "Implement access request handling within 2 weeks to satisfy both timelines",
   },
 
   // Right to Access - GDPR ↔ POPIA South Africa
@@ -2769,9 +3834,11 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "POPIA",
     targetArticle: "Section 23",
     targetRequirement: "Access to personal information",
-    targetDescription: "Data subject entitled to request confirmation and access to personal information",
+    targetDescription:
+      "Data subject entitled to request confirmation and access to personal information",
     equivalenceLevel: "substantial",
-    differences: "POPIA requires response in reasonable time (PAIA: 30 days). GDPR: 1 month. Both allow fee for manifestly unfounded requests.",
+    differences:
+      "POPIA requires response in reasonable time (PAIA: 30 days). GDPR: 1 month. Both allow fee for manifestly unfounded requests.",
     additionalRequirements: "POPIA access requests may follow PAIA procedures for private bodies",
     implementationGuidance: "Align with 30-day response to satisfy both jurisdictions",
   },
@@ -2787,8 +3854,10 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRequirement: "Access to personal information",
     targetDescription: "Individual may request access to personal information held about them",
     equivalenceLevel: "substantial",
-    differences: "Australia: 30 days response. GDPR: 1 month. Australia allows refusal for commercial sensitivity.",
-    additionalRequirements: "Australia permits reasonable charges for access. GDPR first copy free.",
+    differences:
+      "Australia: 30 days response. GDPR: 1 month. Australia allows refusal for commercial sensitivity.",
+    additionalRequirements:
+      "Australia permits reasonable charges for access. GDPR first copy free.",
     implementationGuidance: "Implement 30-day access process with free first copy policy",
   },
 
@@ -2804,7 +3873,8 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRequirement: "Correction, addition, deletion",
     targetDescription: "Right to request deletion of retained personal data obtained improperly",
     equivalenceLevel: "partial",
-    differences: "GDPR broader erasure right. APPI deletion only for improper acquisition or when purpose achieved.",
+    differences:
+      "GDPR broader erasure right. APPI deletion only for improper acquisition or when purpose achieved.",
     additionalRequirements: "APPI requires notification to third parties of deletion",
     implementationGuidance: "Apply GDPR-standard erasure process to cover both jurisdictions",
   },
@@ -2818,10 +3888,13 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "POPIA",
     targetArticle: "Section 24",
     targetRequirement: "Correction or deletion of personal information",
-    targetDescription: "Data subject may request deletion of inaccurate, irrelevant, excessive, or unlawfully obtained data",
+    targetDescription:
+      "Data subject may request deletion of inaccurate, irrelevant, excessive, or unlawfully obtained data",
     equivalenceLevel: "substantial",
-    differences: "POPIA includes 'excessive' as ground for deletion. GDPR grounds more comprehensive.",
-    additionalRequirements: "POPIA requires response confirming action taken or reasons for refusal",
+    differences:
+      "POPIA includes 'excessive' as ground for deletion. GDPR grounds more comprehensive.",
+    additionalRequirements:
+      "POPIA requires response confirming action taken or reasons for refusal",
     implementationGuidance: "Implement deletion with confirmation response mechanism",
   },
 
@@ -2837,7 +3910,8 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRequirement: "Correction, addition, or deletion",
     targetDescription: "Right to request correction of inaccurate retained personal data",
     equivalenceLevel: "substantial",
-    differences: "Both require correction of inaccurate data. APPI also covers 'addition' of incomplete data.",
+    differences:
+      "Both require correction of inaccurate data. APPI also covers 'addition' of incomplete data.",
     additionalRequirements: "APPI requires notification to third parties of corrections made",
     implementationGuidance: "Implement correction with third-party notification capability",
   },
@@ -2869,7 +3943,8 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRequirement: "Right to access personal data",
     targetDescription: "Data subject may request access to personal data processed by controller",
     equivalenceLevel: "substantial",
-    differences: "NDPA: 30-day response. GDPR: 1 month. Both modeled on same GDPR framework. NDPA requires identity verification.",
+    differences:
+      "NDPA: 30-day response. GDPR: 1 month. Both modeled on same GDPR framework. NDPA requires identity verification.",
     additionalRequirements: "NDPA annual audit through licensed DPCO may cover access procedures",
     implementationGuidance: "Align with 30-day response to satisfy both GDPR and NDPA timelines",
   },
@@ -2883,11 +3958,15 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "NDPA",
     targetArticle: "Part IV",
     targetRequirement: "Right to deletion of personal data",
-    targetDescription: "Data subject may request erasure when data no longer necessary or consent withdrawn",
+    targetDescription:
+      "Data subject may request erasure when data no longer necessary or consent withdrawn",
     equivalenceLevel: "substantial",
-    differences: "NDPA closely mirrors GDPR erasure rights. NDPA adds data localization consideration — deletion must cover local copies.",
-    additionalRequirements: "NDPA deletion must include data stored under data localization requirements",
-    implementationGuidance: "Apply GDPR-standard erasure with additional verification of locally stored copies",
+    differences:
+      "NDPA closely mirrors GDPR erasure rights. NDPA adds data localization consideration — deletion must cover local copies.",
+    additionalRequirements:
+      "NDPA deletion must include data stored under data localization requirements",
+    implementationGuidance:
+      "Apply GDPR-standard erasure with additional verification of locally stored copies",
   },
 
   // Right to Correction - GDPR ↔ NDPA Nigeria
@@ -2903,7 +3982,8 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     equivalenceLevel: "exact",
     differences: "Substantially equivalent. Both require correction within response timeline.",
     additionalRequirements: "NDPA: Notify third parties of corrections",
-    implementationGuidance: "Single correction process with third-party notification satisfies both",
+    implementationGuidance:
+      "Single correction process with third-party notification satisfies both",
   },
 
   // Right to Access - GDPR ↔ Kenya DPA
@@ -2915,10 +3995,13 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "KE-DPA",
     targetArticle: "Section 26",
     targetRequirement: "Right to access personal data",
-    targetDescription: "Data subject entitled to request access to personal data held by controller",
+    targetDescription:
+      "Data subject entitled to request access to personal data held by controller",
     equivalenceLevel: "substantial",
-    differences: "Kenya DPA: 30-day response. GDPR: 1 month. Kenya DPA includes right to information about cross-border transfers.",
-    additionalRequirements: "Kenya DPA access response must include information about data recipients",
+    differences:
+      "Kenya DPA: 30-day response. GDPR: 1 month. Kenya DPA includes right to information about cross-border transfers.",
+    additionalRequirements:
+      "Kenya DPA access response must include information about data recipients",
     implementationGuidance: "30-day access process with recipient disclosure satisfies both",
   },
 
@@ -2931,9 +4014,11 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "KE-DPA",
     targetArticle: "Section 28",
     targetRequirement: "Right to deletion of personal data",
-    targetDescription: "Data subject may request deletion when data no longer necessary for original purpose",
+    targetDescription:
+      "Data subject may request deletion when data no longer necessary for original purpose",
     equivalenceLevel: "substantial",
-    differences: "Kenya DPA erasure grounds align closely with GDPR. Both include consent withdrawal and unlawful processing.",
+    differences:
+      "Kenya DPA erasure grounds align closely with GDPR. Both include consent withdrawal and unlawful processing.",
     additionalRequirements: "Kenya DPA: Controller must notify third parties of deletion",
     implementationGuidance: "Apply GDPR-standard erasure process to cover both jurisdictions",
   },
@@ -2947,7 +4032,8 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "KE-DPA",
     targetArticle: "Section 27",
     targetRequirement: "Right to correction of personal data",
-    targetDescription: "Data subject may request correction of inaccurate, misleading, or incomplete data",
+    targetDescription:
+      "Data subject may request correction of inaccurate, misleading, or incomplete data",
     equivalenceLevel: "exact",
     differences: "Kenya DPA includes 'misleading' as additional correction ground beyond GDPR.",
     additionalRequirements: "Kenya DPA: Notify third parties of corrections",
@@ -2963,11 +4049,15 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "Privacy Act (AU)",
     targetArticle: "APP 13",
     targetRequirement: "Correction of personal information",
-    targetDescription: "Right to request correction of inaccurate, incomplete, or outdated information",
+    targetDescription:
+      "Right to request correction of inaccurate, incomplete, or outdated information",
     equivalenceLevel: "substantial",
-    differences: "Australia includes outdated/incomplete. Both require correction within reasonable time.",
-    additionalRequirements: "Australia: 30 days to respond. May attach statement if correction refused.",
-    implementationGuidance: "Implement correction with 30-day response and statement attachment option",
+    differences:
+      "Australia includes outdated/incomplete. Both require correction within reasonable time.",
+    additionalRequirements:
+      "Australia: 30 days to respond. May attach statement if correction refused.",
+    implementationGuidance:
+      "Implement correction with 30-day response and statement attachment option",
   },
 
   // Automated Decision Making - New Jurisdictions
@@ -2976,13 +4066,16 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     sourceRegulation: "GDPR",
     sourceArticle: "Article 22",
     sourceRequirement: "Automated decision-making including profiling",
-    sourceDescription: "Right not to be subject to solely automated decisions with legal/significant effects",
+    sourceDescription:
+      "Right not to be subject to solely automated decisions with legal/significant effects",
     targetRegulation: "POPIA",
     targetArticle: "Section 71",
     targetRequirement: "Automated decision making",
-    targetDescription: "Data subject may not be subject to decisions based solely on automated processing",
+    targetDescription:
+      "Data subject may not be subject to decisions based solely on automated processing",
     equivalenceLevel: "substantial",
-    differences: "POPIA modeled on GDPR. Both require human intervention. POPIA specific to legal/similar effects.",
+    differences:
+      "POPIA modeled on GDPR. Both require human intervention. POPIA specific to legal/similar effects.",
     additionalRequirements: "Both require ability to express views and contest decision",
     implementationGuidance: "Implement human review process for automated decisions",
   },
@@ -2996,10 +4089,13 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "APPI",
     targetArticle: "Article 40",
     targetRequirement: "Automated individual decision-making",
-    targetDescription: "Profiling regulations apply to decisions significantly affecting individuals",
+    targetDescription:
+      "Profiling regulations apply to decisions significantly affecting individuals",
     equivalenceLevel: "partial",
-    differences: "APPI provisions less comprehensive. GDPR has explicit prohibition with exceptions.",
-    additionalRequirements: "APPI: Supplementary rules on profiling. GDPR: Human intervention required.",
+    differences:
+      "APPI provisions less comprehensive. GDPR has explicit prohibition with exceptions.",
+    additionalRequirements:
+      "APPI: Supplementary rules on profiling. GDPR: Human intervention required.",
     implementationGuidance: "Apply GDPR-standard human oversight for all automated decisions",
   },
 
@@ -3015,9 +4111,11 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRequirement: "Disclosure in accessible format",
     targetDescription: "Disclosure of retained personal data in writing or electronic format",
     equivalenceLevel: "partial",
-    differences: "GDPR includes right to transmit to another controller. APPI is disclosure-focused only.",
+    differences:
+      "GDPR includes right to transmit to another controller. APPI is disclosure-focused only.",
     additionalRequirements: "GDPR applies to consent/contract processing. APPI broader scope.",
-    implementationGuidance: "Implement JSON/CSV export with controller-to-controller transmission option",
+    implementationGuidance:
+      "Implement JSON/CSV export with controller-to-controller transmission option",
   },
 
   // Data Portability - GDPR ↔ LGPD Brazil
@@ -3029,10 +4127,13 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "LGPD",
     targetArticle: "Article 18(V)",
     targetRequirement: "Data portability",
-    targetDescription: "Portability of personal data to another service provider upon express request",
+    targetDescription:
+      "Portability of personal data to another service provider upon express request",
     equivalenceLevel: "substantial",
-    differences: "LGPD portability applies regardless of legal basis. GDPR limited to consent/contract.",
-    additionalRequirements: "LGPD: ANPD may issue standards for portability. GDPR: Machine-readable format.",
+    differences:
+      "LGPD portability applies regardless of legal basis. GDPR limited to consent/contract.",
+    additionalRequirements:
+      "LGPD: ANPD may issue standards for portability. GDPR: Machine-readable format.",
     implementationGuidance: "Implement broad portability covering all legal bases",
   },
 
@@ -3046,10 +4147,12 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "APPI",
     targetArticle: "Article 26",
     targetRequirement: "Person responsible for handling personal information",
-    targetDescription: "Organizations must designate person responsible for personal information handling",
+    targetDescription:
+      "Organizations must designate person responsible for personal information handling",
     equivalenceLevel: "partial",
     differences: "GDPR DPO has specific independence requirements. APPI role is less formalized.",
-    additionalRequirements: "APPI requires publication of responsible person. GDPR requires DPO contact details.",
+    additionalRequirements:
+      "APPI requires publication of responsible person. GDPR requires DPO contact details.",
     implementationGuidance: "Designate independent DPO to satisfy both requirements",
   },
 
@@ -3078,10 +4181,13 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "Privacy Act (AU)",
     targetArticle: "APP 1.4(c)",
     targetRequirement: "Privacy contact",
-    targetDescription: "Organizations should have clearly identified individual(s) for privacy inquiries",
+    targetDescription:
+      "Organizations should have clearly identified individual(s) for privacy inquiries",
     equivalenceLevel: "partial",
-    differences: "Australia privacy contact is best practice, not mandatory. GDPR DPO mandatory for certain orgs.",
-    additionalRequirements: "GDPR: DPO independence required. Australia: Good practice recommendation.",
+    differences:
+      "Australia privacy contact is best practice, not mandatory. GDPR DPO mandatory for certain orgs.",
+    additionalRequirements:
+      "GDPR: DPO independence required. Australia: Good practice recommendation.",
     implementationGuidance: "Appoint designated privacy contact meeting GDPR DPO standards",
   },
 
@@ -3095,10 +4201,13 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "POPIA",
     targetArticle: "Section 72",
     targetRequirement: "Transborder information flows",
-    targetDescription: "Cross-border transfer only to adequate countries or with consent/contract necessity",
+    targetDescription:
+      "Cross-border transfer only to adequate countries or with consent/contract necessity",
     equivalenceLevel: "substantial",
-    differences: "Both require adequacy determination or appropriate safeguards. POPIA includes consent option.",
-    additionalRequirements: "POPIA: Binding corporate rules or consent. GDPR: SCCs, BCRs, or adequacy.",
+    differences:
+      "Both require adequacy determination or appropriate safeguards. POPIA includes consent option.",
+    additionalRequirements:
+      "POPIA: Binding corporate rules or consent. GDPR: SCCs, BCRs, or adequacy.",
     implementationGuidance: "Use SCCs as common transfer mechanism for both jurisdictions",
   },
 
@@ -3111,9 +4220,11 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "Privacy Act (AU)",
     targetArticle: "APP 8",
     targetRequirement: "Cross-border disclosure",
-    targetDescription: "Disclosure to overseas recipient only if recipient subject to similar protections",
+    targetDescription:
+      "Disclosure to overseas recipient only if recipient subject to similar protections",
     equivalenceLevel: "substantial",
-    differences: "Australia: Similar protections required. GDPR: Adequacy or safeguards. Both accountable.",
+    differences:
+      "Australia: Similar protections required. GDPR: Adequacy or safeguards. Both accountable.",
     additionalRequirements: "Australia: Accountable for overseas recipient. GDPR: TIA required.",
     implementationGuidance: "Ensure recipient subject to binding enforceable standards",
   },
@@ -3128,11 +4239,15 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "POPIA",
     targetArticle: "Section 11",
     targetRequirement: "Justification for processing",
-    targetDescription: "Processing only with consent, contract, legal obligation, or legitimate interests",
+    targetDescription:
+      "Processing only with consent, contract, legal obligation, or legitimate interests",
     equivalenceLevel: "substantial",
-    differences: "POPIA has fewer explicit bases but covers similar grounds. Legitimate interests available.",
-    additionalRequirements: "Both require documentation of legal basis for each processing activity",
-    implementationGuidance: "Document legal basis under both frameworks for each processing activity",
+    differences:
+      "POPIA has fewer explicit bases but covers similar grounds. Legitimate interests available.",
+    additionalRequirements:
+      "Both require documentation of legal basis for each processing activity",
+    implementationGuidance:
+      "Document legal basis under both frameworks for each processing activity",
   },
 
   // Lawful Basis - GDPR ↔ APPI Japan
@@ -3144,10 +4259,13 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     targetRegulation: "APPI",
     targetArticle: "Article 17-18",
     targetRequirement: "Purpose specification and limitation",
-    targetDescription: "Processing limited to specified utilization purposes notified to individual",
+    targetDescription:
+      "Processing limited to specified utilization purposes notified to individual",
     equivalenceLevel: "partial",
-    differences: "APPI uses purpose limitation model rather than legal basis. No explicit 'legitimate interests'.",
-    additionalRequirements: "APPI: Purpose must be specified at acquisition. GDPR: Legal basis documented.",
+    differences:
+      "APPI uses purpose limitation model rather than legal basis. No explicit 'legitimate interests'.",
+    additionalRequirements:
+      "APPI: Purpose must be specified at acquisition. GDPR: Legal basis documented.",
     implementationGuidance: "Specify purposes at collection and document GDPR legal basis",
   },
 ];
@@ -3165,13 +4283,31 @@ export const breachNotificationRequirementsSeedData: InsertBreachNotificationReq
     individualNotificationHours: null, // "Without undue delay"
     extensionAllowed: false,
     extensionConditions: "Must justify any delay beyond 72 hours in notification",
-    notificationThreshold: "Personal data breach likely to result in risk to rights and freedoms of natural persons",
+    notificationThreshold:
+      "Personal data breach likely to result in risk to rights and freedoms of natural persons",
     riskAssessmentRequired: true,
     requiredContent: [
-      { field: "nature_of_breach", description: "Nature of the breach including categories and approximate number of data subjects", mandatory: true },
-      { field: "dpo_contact", description: "Name and contact details of DPO or other contact point", mandatory: true },
-      { field: "consequences", description: "Likely consequences of the personal data breach", mandatory: true },
-      { field: "measures_taken", description: "Measures taken or proposed to address the breach and mitigate effects", mandatory: true },
+      {
+        field: "nature_of_breach",
+        description:
+          "Nature of the breach including categories and approximate number of data subjects",
+        mandatory: true,
+      },
+      {
+        field: "dpo_contact",
+        description: "Name and contact details of DPO or other contact point",
+        mandatory: true,
+      },
+      {
+        field: "consequences",
+        description: "Likely consequences of the personal data breach",
+        mandatory: true,
+      },
+      {
+        field: "measures_taken",
+        description: "Measures taken or proposed to address the breach and mitigate effects",
+        mandatory: true,
+      },
     ],
     authorityName: "National Data Protection Authority",
     authorityUrl: "https://edpb.europa.eu/about-edpb/about-edpb/members_en",
@@ -3207,13 +4343,30 @@ A European fintech company discovered unauthorized access to their customer data
     individualNotificationHours: null,
     extensionAllowed: false,
     extensionConditions: "Must explain reasons for delay if notification exceeds 72 hours",
-    notificationThreshold: "Personal data breach likely to result in risk to rights and freedoms of individuals",
+    notificationThreshold:
+      "Personal data breach likely to result in risk to rights and freedoms of individuals",
     riskAssessmentRequired: true,
     requiredContent: [
-      { field: "breach_description", description: "Description of the nature of the breach", mandatory: true },
-      { field: "dpo_contact", description: "Contact details of DPO or other contact point", mandatory: true },
-      { field: "likely_consequences", description: "Likely consequences of the breach", mandatory: true },
-      { field: "mitigation_measures", description: "Measures taken to address and mitigate the breach", mandatory: true },
+      {
+        field: "breach_description",
+        description: "Description of the nature of the breach",
+        mandatory: true,
+      },
+      {
+        field: "dpo_contact",
+        description: "Contact details of DPO or other contact point",
+        mandatory: true,
+      },
+      {
+        field: "likely_consequences",
+        description: "Likely consequences of the breach",
+        mandatory: true,
+      },
+      {
+        field: "mitigation_measures",
+        description: "Measures taken to address and mitigate the breach",
+        mandatory: true,
+      },
     ],
     authorityName: "Information Commissioner's Office (ICO)",
     authorityUrl: "https://ico.org.uk/for-organisations/report-a-breach/",
@@ -3249,18 +4402,36 @@ A UK-based SaaS company providing HR management software discovered that a misco
     individualNotificationHours: null, // "Expedient" - generally interpreted as 72 hours
     extensionAllowed: true,
     extensionConditions: "Delay permitted for law enforcement investigation needs",
-    notificationThreshold: "Breach of unencrypted personal information as defined in §1798.82 (SSN, drivers license, financial account, medical info, etc.)",
+    notificationThreshold:
+      "Breach of unencrypted personal information as defined in §1798.82 (SSN, drivers license, financial account, medical info, etc.)",
     riskAssessmentRequired: false,
     requiredContent: [
-      { field: "breach_description", description: "General description of the incident", mandatory: true },
-      { field: "data_types", description: "Types of personal information involved", mandatory: true },
-      { field: "contact_info", description: "Contact information for the business", mandatory: true },
-      { field: "credit_services", description: "Information about credit monitoring services if SSN affected", mandatory: false },
+      {
+        field: "breach_description",
+        description: "General description of the incident",
+        mandatory: true,
+      },
+      {
+        field: "data_types",
+        description: "Types of personal information involved",
+        mandatory: true,
+      },
+      {
+        field: "contact_info",
+        description: "Contact information for the business",
+        mandatory: true,
+      },
+      {
+        field: "credit_services",
+        description: "Information about credit monitoring services if SSN affected",
+        mandatory: false,
+      },
     ],
     authorityName: "California Attorney General",
     authorityUrl: "https://oag.ca.gov/ecrime/databreach/reporting",
     notificationMethod: "online_portal",
-    penaltyForNonCompliance: "$100-750 per consumer per incident in civil action, plus actual damages",
+    penaltyForNonCompliance:
+      "$100-750 per consumer per incident in civil action, plus actual damages",
     incidentResponseProcedure: `INCIDENT RESPONSE PROCEDURE (CCPA/CPRA California Civil Code §1798.82):
 1. Detection and Initial Assessment (Hours 0-4): Immediately identify and contain the breach source. Determine if unencrypted personal information as defined in §1798.82 is involved (SSN, driver's license, financial account numbers, medical info, biometric data). Preserve all forensic evidence.
 2. Triage and Severity Classification (Hours 4-12): Assess scope by determining number of California residents affected. Identify specific data elements compromised. Evaluate whether data was encrypted or if encryption keys were also compromised.
@@ -3291,14 +4462,27 @@ A California-based retail company experienced a point-of-sale malware attack tha
     individualNotificationHours: null,
     extensionAllowed: true,
     extensionConditions: "Extension at ANPD discretion based on circumstances",
-    notificationThreshold: "Security incident that may create risk or relevant damage to data subjects",
+    notificationThreshold:
+      "Security incident that may create risk or relevant damage to data subjects",
     riskAssessmentRequired: true,
     requiredContent: [
       { field: "nature_of_data", description: "Nature of affected personal data", mandatory: true },
-      { field: "data_subjects", description: "Information about data subjects involved", mandatory: true },
-      { field: "security_measures", description: "Technical and security measures used", mandatory: true },
+      {
+        field: "data_subjects",
+        description: "Information about data subjects involved",
+        mandatory: true,
+      },
+      {
+        field: "security_measures",
+        description: "Technical and security measures used",
+        mandatory: true,
+      },
       { field: "risks", description: "Risks related to the incident", mandatory: true },
-      { field: "mitigation", description: "Measures adopted to reverse or mitigate effects", mandatory: true },
+      {
+        field: "mitigation",
+        description: "Measures adopted to reverse or mitigate effects",
+        mandatory: true,
+      },
     ],
     authorityName: "ANPD (Autoridade Nacional de Proteção de Dados)",
     authorityUrl: "https://www.gov.br/anpd/pt-br",
@@ -3340,7 +4524,11 @@ A Brazilian fintech company (instituição de pagamento) discovered a ransomware
       { field: "incident_cause", description: "Cause of the incident", mandatory: true },
       { field: "data_types", description: "Types of personal information leaked", mandatory: true },
       { field: "harm_assessment", description: "Possible harm that may result", mandatory: true },
-      { field: "remedial_measures", description: "Remedial measures already taken", mandatory: true },
+      {
+        field: "remedial_measures",
+        description: "Remedial measures already taken",
+        mandatory: true,
+      },
       { field: "contact_info", description: "Contact information for inquiries", mandatory: true },
     ],
     authorityName: "Cyberspace Administration of China (CAC)",
@@ -3381,9 +4569,17 @@ A technology company operating an e-commerce platform in China discovered unauth
     riskAssessmentRequired: false,
     requiredContent: [
       { field: "breach_description", description: "Description of the breach", mandatory: true },
-      { field: "data_elements", description: "Categories of personal information affected", mandatory: true },
+      {
+        field: "data_elements",
+        description: "Categories of personal information affected",
+        mandatory: true,
+      },
       { field: "contact_info", description: "Contact information", mandatory: true },
-      { field: "remediation_steps", description: "Steps taken to investigate and prevent future breaches", mandatory: true },
+      {
+        field: "remediation_steps",
+        description: "Steps taken to investigate and prevent future breaches",
+        mandatory: true,
+      },
     ],
     authorityName: "Virginia Attorney General",
     authorityUrl: "https://www.oag.state.va.us/",
@@ -3419,13 +4615,26 @@ A healthcare technology company based in Virginia discovered a ransomware attack
     individualNotificationHours: 720, // 30 days
     extensionAllowed: true,
     extensionConditions: "Delay for law enforcement needs or investigation",
-    notificationThreshold: "Breach of unencrypted personal information affecting 500+ Colorado residents",
+    notificationThreshold:
+      "Breach of unencrypted personal information affecting 500+ Colorado residents",
     riskAssessmentRequired: false,
     requiredContent: [
       { field: "date_of_breach", description: "Date of the breach", mandatory: true },
-      { field: "data_types", description: "Types of personal information affected", mandatory: true },
-      { field: "contact_info", description: "Contact information for the business", mandatory: true },
-      { field: "toll_free_number", description: "Toll-free telephone numbers for credit bureaus", mandatory: false },
+      {
+        field: "data_types",
+        description: "Types of personal information affected",
+        mandatory: true,
+      },
+      {
+        field: "contact_info",
+        description: "Contact information for the business",
+        mandatory: true,
+      },
+      {
+        field: "toll_free_number",
+        description: "Toll-free telephone numbers for credit bureaus",
+        mandatory: false,
+      },
     ],
     authorityName: "Colorado Attorney General",
     authorityUrl: "https://coag.gov/",
@@ -3461,19 +4670,29 @@ A Colorado-based software company providing project management tools discovered 
     individualNotificationHours: null, // As soon as practicable for significant harm
     extensionAllowed: false,
     extensionConditions: "No formal extension. Late notification requires explanation.",
-    notificationThreshold: "Notifiable data breach: significant harm to affected individuals OR significant scale (500+ individuals)",
+    notificationThreshold:
+      "Notifiable data breach: significant harm to affected individuals OR significant scale (500+ individuals)",
     riskAssessmentRequired: true,
     requiredContent: [
       { field: "circumstances", description: "Circumstances of the data breach", mandatory: true },
       { field: "personal_data", description: "Types of personal data affected", mandatory: true },
-      { field: "time_of_breach", description: "When the breach occurred or is believed to have occurred", mandatory: true },
-      { field: "remedial_actions", description: "Actions taken to address the breach", mandatory: true },
+      {
+        field: "time_of_breach",
+        description: "When the breach occurred or is believed to have occurred",
+        mandatory: true,
+      },
+      {
+        field: "remedial_actions",
+        description: "Actions taken to address the breach",
+        mandatory: true,
+      },
       { field: "number_affected", description: "Number of individuals affected", mandatory: true },
     ],
     authorityName: "Personal Data Protection Commission (PDPC)",
     authorityUrl: "https://www.pdpc.gov.sg/",
     notificationMethod: "online_portal",
-    penaltyForNonCompliance: "Up to SGD 1 million (up to 10% annual turnover for larger organizations)",
+    penaltyForNonCompliance:
+      "Up to SGD 1 million (up to 10% annual turnover for larger organizations)",
     incidentResponseProcedure: `INCIDENT RESPONSE PROCEDURE (PDPA Section 26C-26E):
 1. Detection and Initial Assessment (Hours 0-4): Immediately identify and contain the data breach. Assess if personal data of individuals in Singapore is affected. Document discovery timestamp as this triggers the 3 calendar day PDPC notification window. Preserve forensic evidence and logs.
 2. Triage and Severity Classification (Hours 4-12): Determine if breach is "notifiable" under PDPA: (a) significant harm likely to result, OR (b) 500+ individuals affected. Assess data types involved (NRIC, financial data, health information triggers significant harm assessment).
@@ -3504,20 +4723,34 @@ A Singapore-based fintech company operating a digital wallet discovered unauthor
     individualNotificationHours: null, // Promptly after becoming aware
     extensionAllowed: true,
     extensionConditions: "Extension for detailed report if circumstances warrant investigation",
-    notificationThreshold: "Leakage of personal data likely to harm individual rights and interests (includes sensitive data, financial data, or large-scale breaches)",
+    notificationThreshold:
+      "Leakage of personal data likely to harm individual rights and interests (includes sensitive data, financial data, or large-scale breaches)",
     riskAssessmentRequired: true,
     requiredContent: [
       { field: "overview", description: "Overview of the incident", mandatory: true },
-      { field: "data_items", description: "Items of personal data leaked or likely leaked", mandatory: true },
-      { field: "number_affected", description: "Number of persons whose data was leaked", mandatory: true },
+      {
+        field: "data_items",
+        description: "Items of personal data leaked or likely leaked",
+        mandatory: true,
+      },
+      {
+        field: "number_affected",
+        description: "Number of persons whose data was leaked",
+        mandatory: true,
+      },
       { field: "cause", description: "Cause of the leak", mandatory: true },
-      { field: "secondary_damage", description: "Presence or absence of secondary damage", mandatory: true },
+      {
+        field: "secondary_damage",
+        description: "Presence or absence of secondary damage",
+        mandatory: true,
+      },
       { field: "measures", description: "Measures taken to prevent recurrence", mandatory: true },
     ],
     authorityName: "Personal Information Protection Commission (PPC)",
     authorityUrl: "https://www.ppc.go.jp/en/",
     notificationMethod: "online_portal",
-    penaltyForNonCompliance: "Up to JPY 100 million for corporations, criminal penalties for individuals",
+    penaltyForNonCompliance:
+      "Up to JPY 100 million for corporations, criminal penalties for individuals",
     incidentResponseProcedure: `INCIDENT RESPONSE PROCEDURE (APPI 2022 Amendments):
 1. Detection and Initial Assessment (Hours 0-4): Immediately detect and contain the personal data leakage. Assess if "reportable events" under APPI are triggered (sensitive data, financial data, 1,000+ persons, or potential criminal use). Document discovery timestamp.
 2. Triage and Severity Classification (Hours 4-12): Classify incident based on PPC reporting thresholds. Determine if personal data items include "requiring care" information (health, criminal records, ethnicity). Estimate number of affected individuals (honninsu).
@@ -3547,14 +4780,28 @@ A Japanese healthcare technology company (iryou jouhou shori jigyousha) discover
     authorityNotificationHours: 720, // 30 days (assessment period) then notify as soon as practicable
     individualNotificationHours: null, // As soon as practicable after assessment
     extensionAllowed: true,
-    extensionConditions: "30-day assessment period to determine if breach is notifiable; must act expeditiously",
-    notificationThreshold: "Eligible data breach: unauthorized access/disclosure or loss likely to result in serious harm to affected individuals",
+    extensionConditions:
+      "30-day assessment period to determine if breach is notifiable; must act expeditiously",
+    notificationThreshold:
+      "Eligible data breach: unauthorized access/disclosure or loss likely to result in serious harm to affected individuals",
     riskAssessmentRequired: true,
     requiredContent: [
-      { field: "organization_identity", description: "Identity and contact details of the organization", mandatory: true },
-      { field: "breach_description", description: "Description of the eligible data breach", mandatory: true },
+      {
+        field: "organization_identity",
+        description: "Identity and contact details of the organization",
+        mandatory: true,
+      },
+      {
+        field: "breach_description",
+        description: "Description of the eligible data breach",
+        mandatory: true,
+      },
       { field: "information_types", description: "Kinds of information involved", mandatory: true },
-      { field: "recommendations", description: "Recommendations about steps individuals should take", mandatory: true },
+      {
+        field: "recommendations",
+        description: "Recommendations about steps individuals should take",
+        mandatory: true,
+      },
     ],
     authorityName: "Office of the Australian Information Commissioner (OAIC)",
     authorityUrl: "https://www.oaic.gov.au/privacy/notifiable-data-breaches",
@@ -3590,18 +4837,44 @@ An Australian retail company discovered a security breach affecting their e-comm
     individualNotificationHours: null, // "As soon as feasible" after determination
     extensionAllowed: true,
     extensionConditions: "Delay permitted if law enforcement requests to facilitate investigation",
-    notificationThreshold: "Breach of security safeguards involving personal information that poses real risk of significant harm to individuals",
+    notificationThreshold:
+      "Breach of security safeguards involving personal information that poses real risk of significant harm to individuals",
     riskAssessmentRequired: true,
     requiredContent: [
-      { field: "circumstances", description: "Description of circumstances of the breach", mandatory: true },
-      { field: "date_or_period", description: "Day or period on which breach occurred", mandatory: true },
-      { field: "personal_information", description: "Description of personal information involved", mandatory: true },
-      { field: "risk_assessment", description: "Assessment of risk of harm to affected individuals", mandatory: true },
-      { field: "mitigation_steps", description: "Steps taken to reduce risk of harm", mandatory: true },
-      { field: "contact_info", description: "Contact information for more information", mandatory: true },
+      {
+        field: "circumstances",
+        description: "Description of circumstances of the breach",
+        mandatory: true,
+      },
+      {
+        field: "date_or_period",
+        description: "Day or period on which breach occurred",
+        mandatory: true,
+      },
+      {
+        field: "personal_information",
+        description: "Description of personal information involved",
+        mandatory: true,
+      },
+      {
+        field: "risk_assessment",
+        description: "Assessment of risk of harm to affected individuals",
+        mandatory: true,
+      },
+      {
+        field: "mitigation_steps",
+        description: "Steps taken to reduce risk of harm",
+        mandatory: true,
+      },
+      {
+        field: "contact_info",
+        description: "Contact information for more information",
+        mandatory: true,
+      },
     ],
     authorityName: "Office of the Privacy Commissioner of Canada (OPC)",
-    authorityUrl: "https://www.priv.gc.ca/en/report-a-concern/report-a-privacy-breach-at-your-organization/",
+    authorityUrl:
+      "https://www.priv.gc.ca/en/report-a-concern/report-a-privacy-breach-at-your-organization/",
     notificationMethod: "online_portal",
     penaltyForNonCompliance: "Up to CAD 100,000 per violation (proposed increase under Bill C-27)",
     incidentResponseProcedure: `INCIDENT RESPONSE PROCEDURE (PIPEDA Breach of Security Safeguards Regulations):
@@ -3634,13 +4907,26 @@ A Canadian SaaS company providing accounting software discovered unauthorized ac
     individualNotificationHours: null, // To be specified in rules
     extensionAllowed: false,
     extensionConditions: "No extension mechanism specified in current legislation",
-    notificationThreshold: "Personal data breach as defined under the Act (details to be specified in rules)",
+    notificationThreshold:
+      "Personal data breach as defined under the Act (details to be specified in rules)",
     riskAssessmentRequired: true,
     requiredContent: [
-      { field: "breach_description", description: "Nature and circumstances of the breach", mandatory: true },
-      { field: "data_affected", description: "Personal data affected by the breach", mandatory: true },
+      {
+        field: "breach_description",
+        description: "Nature and circumstances of the breach",
+        mandatory: true,
+      },
+      {
+        field: "data_affected",
+        description: "Personal data affected by the breach",
+        mandatory: true,
+      },
       { field: "remedial_measures", description: "Remedial measures taken", mandatory: true },
-      { field: "data_principal_contact", description: "Contact for data principals seeking more information", mandatory: true },
+      {
+        field: "data_principal_contact",
+        description: "Contact for data principals seeking more information",
+        mandatory: true,
+      },
     ],
     authorityName: "Data Protection Board of India (DPB)",
     authorityUrl: "https://www.meity.gov.in/",
@@ -3676,19 +4962,41 @@ An Indian fintech company operating a digital lending platform discovered a secu
     individualNotificationHours: null,
     extensionAllowed: false,
     extensionConditions: "No extension — 72-hour deadline is absolute under Section 40 of the NDPA",
-    notificationThreshold: "Personal data breach that poses risk of harm to data subjects including risk to rights and freedoms",
+    notificationThreshold:
+      "Personal data breach that poses risk of harm to data subjects including risk to rights and freedoms",
     riskAssessmentRequired: true,
     requiredContent: [
-      { field: "breach_description", description: "Description of the nature of the personal data breach", mandatory: true },
-      { field: "dpo_contact", description: "Contact details of the Data Protection Officer", mandatory: true },
-      { field: "consequences", description: "Description of likely consequences of the breach", mandatory: true },
-      { field: "measures_taken", description: "Measures taken or proposed to address the breach and mitigate effects", mandatory: true },
-      { field: "data_categories", description: "Categories and approximate number of data subjects and records affected", mandatory: true },
+      {
+        field: "breach_description",
+        description: "Description of the nature of the personal data breach",
+        mandatory: true,
+      },
+      {
+        field: "dpo_contact",
+        description: "Contact details of the Data Protection Officer",
+        mandatory: true,
+      },
+      {
+        field: "consequences",
+        description: "Description of likely consequences of the breach",
+        mandatory: true,
+      },
+      {
+        field: "measures_taken",
+        description: "Measures taken or proposed to address the breach and mitigate effects",
+        mandatory: true,
+      },
+      {
+        field: "data_categories",
+        description: "Categories and approximate number of data subjects and records affected",
+        mandatory: true,
+      },
     ],
     authorityName: "Nigeria Data Protection Commission (NDPC)",
     authorityUrl: "https://ndpc.gov.ng/",
     notificationMethod: "online_portal",
-    penaltyForNonCompliance: "Up to NGN 10 million or 2% of annual gross revenue (whichever is greater)",
+    penaltyForNonCompliance:
+      "Up to NGN 10 million or 2% of annual gross revenue (whichever is greater)",
     incidentResponseProcedure: `INCIDENT RESPONSE PROCEDURE (NDPA Section 40):
 1. Detection and Initial Assessment (Hours 0-4): Immediately detect and contain the breach. Assess whether personal data of data subjects in Nigeria is affected. Document the exact discovery timestamp as this triggers the 72-hour NDPC notification window. Preserve all forensic evidence and system logs.
 2. Triage and Severity Classification (Hours 4-8): Classify breach severity based on data categories affected (sensitive personal data, financial data, identification documents). Assess the volume of data subjects affected and determine if data localization requirements mean locally stored data was compromised.
@@ -3719,14 +5027,32 @@ A Nigerian fintech company operating a digital wallet platform discovered a data
     individualNotificationHours: null,
     extensionAllowed: false,
     extensionConditions: "No extension — 72-hour deadline under Section 43 is mandatory",
-    notificationThreshold: "Personal data breach that is likely to result in risk to the rights and freedoms of a data subject",
+    notificationThreshold:
+      "Personal data breach that is likely to result in risk to the rights and freedoms of a data subject",
     riskAssessmentRequired: true,
     requiredContent: [
-      { field: "breach_description", description: "Nature of the personal data breach", mandatory: true },
-      { field: "dpo_contact", description: "Contact details of the Data Protection Officer or data controller contact point", mandatory: true },
+      {
+        field: "breach_description",
+        description: "Nature of the personal data breach",
+        mandatory: true,
+      },
+      {
+        field: "dpo_contact",
+        description:
+          "Contact details of the Data Protection Officer or data controller contact point",
+        mandatory: true,
+      },
       { field: "consequences", description: "Likely consequences of the breach", mandatory: true },
-      { field: "measures_taken", description: "Measures taken or proposed to address the breach", mandatory: true },
-      { field: "affected_count", description: "Approximate number of data subjects and records affected", mandatory: true },
+      {
+        field: "measures_taken",
+        description: "Measures taken or proposed to address the breach",
+        mandatory: true,
+      },
+      {
+        field: "affected_count",
+        description: "Approximate number of data subjects and records affected",
+        mandatory: true,
+      },
     ],
     authorityName: "Office of the Data Protection Commissioner (ODPC)",
     authorityUrl: "https://odpc.go.ke/",
@@ -3761,14 +5087,32 @@ A Kenyan mobile money platform integrated with cryptocurrency services discovere
     authorityNotificationHours: null,
     individualNotificationHours: null,
     extensionAllowed: true,
-    extensionConditions: "Notification timeline not prescriptively defined; must be as soon as practicable after discovery",
-    notificationThreshold: "Security compromise that affects the integrity or confidentiality of personal data",
+    extensionConditions:
+      "Notification timeline not prescriptively defined; must be as soon as practicable after discovery",
+    notificationThreshold:
+      "Security compromise that affects the integrity or confidentiality of personal data",
     riskAssessmentRequired: true,
     requiredContent: [
-      { field: "breach_description", description: "Description of the security compromise and data affected", mandatory: true },
-      { field: "contact_details", description: "Contact details of the data controller", mandatory: true },
-      { field: "measures_taken", description: "Steps taken to address the compromise and mitigate harm", mandatory: true },
-      { field: "recommendations", description: "Recommendations for data subjects to protect themselves", mandatory: false },
+      {
+        field: "breach_description",
+        description: "Description of the security compromise and data affected",
+        mandatory: true,
+      },
+      {
+        field: "contact_details",
+        description: "Contact details of the data controller",
+        mandatory: true,
+      },
+      {
+        field: "measures_taken",
+        description: "Steps taken to address the compromise and mitigate harm",
+        mandatory: true,
+      },
+      {
+        field: "recommendations",
+        description: "Recommendations for data subjects to protect themselves",
+        mandatory: false,
+      },
     ],
     authorityName: "Data Protection Commission (Ghana)",
     authorityUrl: "https://dataprotection.org.gh/",
@@ -3801,15 +5145,37 @@ A Ghanaian fintech company operating in mobile financial services discovered tha
     authorityNotificationHours: null, // "As soon as reasonably possible" after discovery
     individualNotificationHours: null, // "As soon as reasonably possible"
     extensionAllowed: true,
-    extensionConditions: "Delay allowed if police or Information Regulator requests to prevent prejudice to investigation",
-    notificationThreshold: "Reasonable grounds to believe unauthorized access or acquisition of personal information that may cause harm",
+    extensionConditions:
+      "Delay allowed if police or Information Regulator requests to prevent prejudice to investigation",
+    notificationThreshold:
+      "Reasonable grounds to believe unauthorized access or acquisition of personal information that may cause harm",
     riskAssessmentRequired: true,
     requiredContent: [
-      { field: "identity", description: "Identity and contact details of responsible party", mandatory: true },
-      { field: "compromise_description", description: "Description of the compromise", mandatory: true },
-      { field: "recommendations", description: "Recommendations for what data subjects can do to protect themselves", mandatory: true },
-      { field: "measures_taken", description: "Measures the responsible party intends to take to address the compromise", mandatory: true },
-      { field: "investigating_officer", description: "Whether the responsible party has notified a public body (if applicable)", mandatory: false },
+      {
+        field: "identity",
+        description: "Identity and contact details of responsible party",
+        mandatory: true,
+      },
+      {
+        field: "compromise_description",
+        description: "Description of the compromise",
+        mandatory: true,
+      },
+      {
+        field: "recommendations",
+        description: "Recommendations for what data subjects can do to protect themselves",
+        mandatory: true,
+      },
+      {
+        field: "measures_taken",
+        description: "Measures the responsible party intends to take to address the compromise",
+        mandatory: true,
+      },
+      {
+        field: "investigating_officer",
+        description: "Whether the responsible party has notified a public body (if applicable)",
+        mandatory: false,
+      },
     ],
     authorityName: "Information Regulator",
     authorityUrl: "https://inforegulator.org.za/",
@@ -3847,9 +5213,11 @@ export const defaultEnterpriseControlsSeedData = [
   {
     controlId: "CTRL-001",
     controlName: "Data Classification Policy",
-    controlDescription: "Implement a data classification scheme to categorize personal data by sensitivity level. This control establishes the foundation for risk-based protection measures across the organization, enabling appropriate security controls, access decisions, and compliance with data protection regulations.",
+    controlDescription:
+      "Implement a data classification scheme to categorize personal data by sensitivity level. This control establishes the foundation for risk-based protection measures across the organization, enabling appropriate security controls, access decisions, and compliance with data protection regulations.",
     controlCategory: "organizational",
-    controlObjective: "Ensure appropriate protection measures are applied based on data sensitivity, enabling risk-based security controls and compliance with data protection regulations including GDPR, CCPA, and industry standards.",
+    controlObjective:
+      "Ensure appropriate protection measures are applied based on data sensitivity, enabling risk-based security controls and compliance with data protection regulations including GDPR, CCPA, and industry standards.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define Classification Levels: Establish 4-5 levels (e.g., Public, Internal, Confidential, Restricted, Secret) with clear definitions and examples for each level
 2. Create Classification Criteria: Document specific criteria for each level based on regulatory requirements (GDPR special categories, CCPA sensitive PI), business impact, and data sensitivity
@@ -3879,23 +5247,53 @@ A fintech company implemented 4 classification levels: Public (marketing materia
 7. Compliance Mapping: Map each classification level to regulatory requirements (GDPR Art. 32, ISO 27001 A.8.2, CCPA §1798.150)
 8. Training Assessment: Review training completion rates (target: 100%) and quiz scores (target: 80%+ pass rate)`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "CCPA", article: "§1798.150", requirement: "Security procedures", coverageLevel: "partial" },
-      { regulation: "ISO 27001", article: "A.8.2", requirement: "Information classification", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC6.1", requirement: "Logical access controls", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "CCPA",
+        article: "§1798.150",
+        requirement: "Security procedures",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "ISO 27001",
+        article: "A.8.2",
+        requirement: "Information classification",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.1",
+        requirement: "Logical access controls",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.8.2.1", controlName: "Classification of information" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.8.2.1",
+        controlName: "Classification of information",
+      },
       { framework: "ISO 27701", controlRef: "6.3.2", controlName: "Classification of PII" },
-      { framework: "NIST CSF", controlRef: "ID.AM-5", controlName: "Resources are prioritized based on classification" },
+      {
+        framework: "NIST CSF",
+        controlRef: "ID.AM-5",
+        controlName: "Resources are prioritized based on classification",
+      },
     ],
   },
   {
     controlId: "CTRL-002",
     controlName: "Access Control Management",
-    controlDescription: "Implement role-based access control (RBAC) with least privilege principle to ensure that users can only access the personal data necessary for their job functions. This control is fundamental to preventing unauthorized data access, supporting audit requirements, and enabling granular access management across the organization.",
+    controlDescription:
+      "Implement role-based access control (RBAC) with least privilege principle to ensure that users can only access the personal data necessary for their job functions. This control is fundamental to preventing unauthorized data access, supporting audit requirements, and enabling granular access management across the organization.",
     controlCategory: "technical",
-    controlObjective: "Ensure only authorized personnel can access personal data based on legitimate business need, implementing the principle of least privilege to minimize the risk of unauthorized access, data breaches, and insider threats.",
+    controlObjective:
+      "Ensure only authorized personnel can access personal data based on legitimate business need, implementing the principle of least privilege to minimize the risk of unauthorized access, data breaches, and insider threats.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define Role Hierarchy: Create a comprehensive role matrix mapping job functions to data access requirements, including manager/supervisor roles with appropriate approval authority
 2. Implement Access Request Workflow: Deploy an automated access request system with multi-level approval (direct manager + data owner) and audit trail for all access grants
@@ -3926,24 +5324,59 @@ A healthcare SaaS provider implemented tiered RBAC across their EHR platform: Cl
 7. MFA Compliance Check: Verify MFA is enforced for all users accessing personal data with no unauthorized exceptions
 8. Access Log Analysis: Review access logs for anomalies including off-hours access, excessive data queries, or access to unusual data sets`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Ability to ensure confidentiality", coverageLevel: "full" },
-      { regulation: "GDPR", article: "Article 25", requirement: "Data protection by design", coverageLevel: "partial" },
-      { regulation: "CCPA", article: "§1798.150", requirement: "Security procedures", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.312(a)", requirement: "Access controls", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC6.1-6.3", requirement: "Logical and physical access", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Ability to ensure confidentiality",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "GDPR",
+        article: "Article 25",
+        requirement: "Data protection by design",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "CCPA",
+        article: "§1798.150",
+        requirement: "Security procedures",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.312(a)",
+        requirement: "Access controls",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.1-6.3",
+        requirement: "Logical and physical access",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.9.2", controlName: "User access management" },
-      { framework: "ISO 27701", controlRef: "6.6.2", controlName: "User access management for PII" },
-      { framework: "NIST CSF", controlRef: "PR.AC-1", controlName: "Identities and credentials managed" },
+      {
+        framework: "ISO 27701",
+        controlRef: "6.6.2",
+        controlName: "User access management for PII",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.AC-1",
+        controlName: "Identities and credentials managed",
+      },
     ],
   },
   {
     controlId: "CTRL-003",
     controlName: "Encryption at Rest",
-    controlDescription: "Encrypt all personal data stored in databases, file systems, and backups using industry-standard cryptographic algorithms. This control provides a critical defense layer ensuring that personal data remains protected even if physical storage media or backup systems are compromised, stolen, or improperly disposed of.",
+    controlDescription:
+      "Encrypt all personal data stored in databases, file systems, and backups using industry-standard cryptographic algorithms. This control provides a critical defense layer ensuring that personal data remains protected even if physical storage media or backup systems are compromised, stolen, or improperly disposed of.",
     controlCategory: "technical",
-    controlObjective: "Protect personal data from unauthorized access if storage media is compromised, meeting regulatory encryption requirements and providing defense-in-depth against data breaches from physical theft or improper disposal.",
+    controlObjective:
+      "Protect personal data from unauthorized access if storage media is compromised, meeting regulatory encryption requirements and providing defense-in-depth against data breaches from physical theft or improper disposal.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Inventory Data Stores: Identify all databases, file systems, object storage, and backup systems that contain personal data including cloud services
 2. Select Encryption Standards: Implement AES-256 encryption for all personal data at rest, ensuring algorithms are FIPS 140-2 compliant for regulated industries
@@ -3974,13 +5407,37 @@ A retail e-commerce company implemented a comprehensive encryption-at-rest strat
 7. Cloud Storage Audit: Review cloud storage encryption settings (S3, Azure Blob, GCS) and verify encryption is enforced
 8. Exception Review: Audit any encryption exceptions for valid business justification and appropriate compensating controls`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Encryption of personal data", coverageLevel: "full" },
-      { regulation: "CCPA", article: "§1798.150", requirement: "Security procedures", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 3", requirement: "Protect stored cardholder data", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.312(a)(2)(iv)", requirement: "Encryption and decryption", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Encryption of personal data",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "CCPA",
+        article: "§1798.150",
+        requirement: "Security procedures",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 3",
+        requirement: "Protect stored cardholder data",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.312(a)(2)(iv)",
+        requirement: "Encryption and decryption",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.10.1.1", controlName: "Policy on use of cryptographic controls" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.10.1.1",
+        controlName: "Policy on use of cryptographic controls",
+      },
       { framework: "ISO 27701", controlRef: "6.9.1.1", controlName: "PII encryption" },
       { framework: "NIST CSF", controlRef: "PR.DS-1", controlName: "Data-at-rest is protected" },
     ],
@@ -3988,9 +5445,11 @@ A retail e-commerce company implemented a comprehensive encryption-at-rest strat
   {
     controlId: "CTRL-004",
     controlName: "Encryption in Transit",
-    controlDescription: "Encrypt all personal data during transmission using TLS 1.2+ or higher to protect against eavesdropping, man-in-the-middle attacks, and data interception. This control ensures that personal data remains confidential and integrity-protected during all network communications including internal and external transmissions.",
+    controlDescription:
+      "Encrypt all personal data during transmission using TLS 1.2+ or higher to protect against eavesdropping, man-in-the-middle attacks, and data interception. This control ensures that personal data remains confidential and integrity-protected during all network communications including internal and external transmissions.",
     controlCategory: "technical",
-    controlObjective: "Protect personal data from interception, modification, and eavesdropping during transmission across networks, ensuring confidentiality and integrity of data in motion.",
+    controlObjective:
+      "Protect personal data from interception, modification, and eavesdropping during transmission across networks, ensuring confidentiality and integrity of data in motion.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Establish TLS Policy: Mandate TLS 1.2 minimum (TLS 1.3 preferred) for all systems transmitting personal data and document acceptable cipher suites
 2. Disable Legacy Protocols: Systematically disable SSLv2, SSLv3, TLS 1.0, and TLS 1.1 across all servers, load balancers, and applications
@@ -4021,21 +5480,42 @@ A SaaS company enforces TLS 1.3 for all customer-facing APIs and TLS 1.2 minimum
 7. Certificate Pinning Test: For mobile apps, attempt MITM with proxy certificate to verify pinning is enforced
 8. Expiration Monitoring: Verify certificate expiration monitoring is configured with appropriate alerting thresholds`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Encryption of personal data", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 4", requirement: "Encrypt transmission over open networks", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.312(e)(1)", requirement: "Transmission security", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Encryption of personal data",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 4",
+        requirement: "Encrypt transmission over open networks",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.312(e)(1)",
+        requirement: "Transmission security",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.13.2.1", controlName: "Information transfer policies" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.13.2.1",
+        controlName: "Information transfer policies",
+      },
       { framework: "NIST CSF", controlRef: "PR.DS-2", controlName: "Data-in-transit is protected" },
     ],
   },
   {
     controlId: "CTRL-005",
     controlName: "Privacy Notice Management",
-    controlDescription: "Maintain and publish clear, comprehensive privacy notices for data subjects that explain how their personal data is collected, processed, stored, and shared. This control is fundamental to transparency requirements across GDPR, CCPA, LGPD, and other privacy regulations, enabling informed consent and building trust with customers and users.",
+    controlDescription:
+      "Maintain and publish clear, comprehensive privacy notices for data subjects that explain how their personal data is collected, processed, stored, and shared. This control is fundamental to transparency requirements across GDPR, CCPA, LGPD, and other privacy regulations, enabling informed consent and building trust with customers and users.",
     controlCategory: "organizational",
-    controlObjective: "Ensure data subjects are informed about processing of their personal data through clear, accessible, and legally compliant privacy notices that meet transparency requirements under all applicable regulations.",
+    controlObjective:
+      "Ensure data subjects are informed about processing of their personal data through clear, accessible, and legally compliant privacy notices that meet transparency requirements under all applicable regulations.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Inventory Collection Points: Identify all touchpoints where personal data is collected (websites, apps, forms, call centers, in-store) and map to required notice elements
 2. Create Layered Notice Structure: Develop tiered privacy notices with short-form summaries (icons, key points) linking to comprehensive policy, supporting both quick understanding and legal completeness
@@ -4066,20 +5546,41 @@ A multi-channel retail company implemented a layered privacy notice strategy: Ho
 7. Version Control Review: Confirm versioning system maintains complete history with dates and change descriptions
 8. User Testing: Conduct usability testing with 5-10 representative users to verify notices are understandable and accessible`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Articles 13-14", requirement: "Information to be provided", coverageLevel: "full" },
-      { regulation: "CCPA", article: "§1798.100(b)", requirement: "Notice at collection", coverageLevel: "full" },
-      { regulation: "LGPD", article: "Article 9", requirement: "Access to information", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Articles 13-14",
+        requirement: "Information to be provided",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "CCPA",
+        article: "§1798.100(b)",
+        requirement: "Notice at collection",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "LGPD",
+        article: "Article 9",
+        requirement: "Access to information",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27701", controlRef: "7.3.2", controlName: "Providing info to PII principals" },
+      {
+        framework: "ISO 27701",
+        controlRef: "7.3.2",
+        controlName: "Providing info to PII principals",
+      },
     ],
   },
   {
     controlId: "CTRL-006",
     controlName: "Data Subject Rights Handling",
-    controlDescription: "Implement comprehensive processes to handle data subject access requests (DSARs), deletion requests, portability requests, and other privacy rights including objection to processing and restriction of processing. This control enables compliance with mandatory response timeframes (30 days GDPR, 45 days CCPA) and demonstrates respect for individual privacy rights.",
+    controlDescription:
+      "Implement comprehensive processes to handle data subject access requests (DSARs), deletion requests, portability requests, and other privacy rights including objection to processing and restriction of processing. This control enables compliance with mandatory response timeframes (30 days GDPR, 45 days CCPA) and demonstrates respect for individual privacy rights.",
     controlCategory: "organizational",
-    controlObjective: "Enable data subjects to exercise their privacy rights within regulatory timeframes, providing complete, accurate responses while maintaining identity verification and audit trails for compliance documentation.",
+    controlObjective:
+      "Enable data subjects to exercise their privacy rights within regulatory timeframes, providing complete, accurate responses while maintaining identity verification and audit trails for compliance documentation.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Deploy Intake Mechanisms: Implement multiple channels for rights requests (web form, email, phone, in-person) with centralized ticketing and acknowledgment within 24-48 hours
 2. Establish Identity Verification: Develop proportionate identity verification procedures based on request type and risk, balancing security with accessibility
@@ -4111,9 +5612,24 @@ A global e-commerce company implemented a unified DSAR portal supporting 15 lang
 7. Audit Trail Review: Verify complete audit logs exist for sample requests showing all processing steps
 8. Metrics Analysis: Review quarterly DSAR metrics for trends, bottlenecks, and compliance rates`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Articles 15-22", requirement: "Rights of data subjects", coverageLevel: "full" },
-      { regulation: "CCPA", article: "§1798.100-130", requirement: "Consumer rights", coverageLevel: "full" },
-      { regulation: "LGPD", article: "Article 18", requirement: "Rights of the holder", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Articles 15-22",
+        requirement: "Rights of data subjects",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "CCPA",
+        article: "§1798.100-130",
+        requirement: "Consumer rights",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "LGPD",
+        article: "Article 18",
+        requirement: "Rights of the holder",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27701", controlRef: "7.3.4-7.3.9", controlName: "PII principal rights" },
@@ -4122,9 +5638,11 @@ A global e-commerce company implemented a unified DSAR portal supporting 15 lang
   {
     controlId: "CTRL-007",
     controlName: "Vendor Risk Management",
-    controlDescription: "Assess and monitor privacy and security practices of third-party vendors, suppliers, and processors handling personal data throughout the vendor lifecycle. This control ensures that third parties maintain equivalent data protection standards and comply with contractual obligations under GDPR Article 28, managing supply chain risk across all processing relationships.",
+    controlDescription:
+      "Assess and monitor privacy and security practices of third-party vendors, suppliers, and processors handling personal data throughout the vendor lifecycle. This control ensures that third parties maintain equivalent data protection standards and comply with contractual obligations under GDPR Article 28, managing supply chain risk across all processing relationships.",
     controlCategory: "organizational",
-    controlObjective: "Ensure third parties provide adequate protection for personal data they process, meeting regulatory processor requirements and maintaining accountability across the supply chain through due diligence, contracts, and ongoing monitoring.",
+    controlObjective:
+      "Ensure third parties provide adequate protection for personal data they process, meeting regulatory processor requirements and maintaining accountability across the supply chain through due diligence, contracts, and ongoing monitoring.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Establish Vendor Inventory: Create a comprehensive register of all vendors processing personal data including sub-processors, with data types, volumes, and processing locations documented
 2. Develop Risk Assessment Framework: Create tiered assessment approach based on data sensitivity and processing scope (questionnaires, on-site audits, SOC 2 review) with scoring criteria
@@ -4156,21 +5674,42 @@ A healthcare technology company maintains a vendor risk management program cover
 7. Incident Notification Test: Simulate vendor security incident and verify notification procedures work correctly
 8. Termination Procedure Test: Review recently offboarded vendors and verify data deletion/return was completed and documented`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 28", requirement: "Processor requirements", coverageLevel: "full" },
-      { regulation: "DORA", article: "Chapter V", requirement: "Third-party risk management", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC9.2", requirement: "Vendor management", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 28",
+        requirement: "Processor requirements",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Chapter V",
+        requirement: "Third-party risk management",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC9.2",
+        requirement: "Vendor management",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.15.1", controlName: "Information security in supplier relationships" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.15.1",
+        controlName: "Information security in supplier relationships",
+      },
       { framework: "ISO 27701", controlRef: "8.3", controlName: "PII sharing and transfer" },
     ],
   },
   {
     controlId: "CTRL-008",
     controlName: "Data Retention and Deletion",
-    controlDescription: "Implement comprehensive data retention schedules and secure deletion procedures that align with regulatory requirements, legal holds, and business needs. This control ensures personal data is not kept longer than necessary (storage limitation principle) and is securely disposed of when retention periods expire, reducing breach impact and supporting data subject deletion requests.",
+    controlDescription:
+      "Implement comprehensive data retention schedules and secure deletion procedures that align with regulatory requirements, legal holds, and business needs. This control ensures personal data is not kept longer than necessary (storage limitation principle) and is securely disposed of when retention periods expire, reducing breach impact and supporting data subject deletion requests.",
     controlCategory: "organizational",
-    controlObjective: "Ensure personal data is not kept longer than necessary and is securely disposed of using methods that prevent recovery, meeting GDPR storage limitation requirements and enabling effective data subject deletion rights fulfillment.",
+    controlObjective:
+      "Ensure personal data is not kept longer than necessary and is securely disposed of using methods that prevent recovery, meeting GDPR storage limitation requirements and enabling effective data subject deletion rights fulfillment.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define Retention Schedule: Create comprehensive retention schedule mapping data categories to retention periods based on regulatory requirements (tax: 7 years, HIPAA: 6 years), contractual obligations, and business needs
 2. Identify Retention Triggers: Document what triggers retention periods (last transaction date, account closure, consent withdrawal) for each data category
@@ -4202,9 +5741,24 @@ A financial services firm maintains a retention matrix covering 47 data categori
 7. Certificate of Destruction Audit: Review destruction certificates for completeness (date, method, quantity, attestation)
 8. Exception Review: Audit any retention exceptions for valid justification and appropriate approval`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 5(1)(e)", requirement: "Storage limitation", coverageLevel: "full" },
-      { regulation: "GDPR", article: "Article 17", requirement: "Right to erasure", coverageLevel: "partial" },
-      { regulation: "CCPA", article: "§1798.105", requirement: "Right to delete", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 5(1)(e)",
+        requirement: "Storage limitation",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "GDPR",
+        article: "Article 17",
+        requirement: "Right to erasure",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "CCPA",
+        article: "§1798.105",
+        requirement: "Right to delete",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.3.2", controlName: "Disposal of media" },
@@ -4214,9 +5768,11 @@ A financial services firm maintains a retention matrix covering 47 data categori
   {
     controlId: "CTRL-009",
     controlName: "Incident Response Plan",
-    controlDescription: "Maintain and test comprehensive incident response plans including data breach notification procedures that meet the 72-hour GDPR notification requirement and other regulatory timelines. This control ensures the organization can rapidly detect, contain, and recover from security incidents while meeting legal obligations and minimizing harm to affected individuals.",
+    controlDescription:
+      "Maintain and test comprehensive incident response plans including data breach notification procedures that meet the 72-hour GDPR notification requirement and other regulatory timelines. This control ensures the organization can rapidly detect, contain, and recover from security incidents while meeting legal obligations and minimizing harm to affected individuals.",
     controlCategory: "organizational",
-    controlObjective: "Ensure rapid and effective response to data breaches and security incidents, meeting regulatory notification requirements (GDPR 72 hours, state laws 30-60 days) while minimizing harm and enabling forensic investigation and recovery.",
+    controlObjective:
+      "Ensure rapid and effective response to data breaches and security incidents, meeting regulatory notification requirements (GDPR 72 hours, state laws 30-60 days) while minimizing harm and enabling forensic investigation and recovery.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define Incident Classification: Create severity levels (P1-Critical to P4-Low) with clear criteria based on data types affected, volume, threat actor, and business impact
 2. Establish Incident Response Team: Designate and train cross-functional team including security, legal, privacy, communications, and executive sponsors with defined roles and escalation paths
@@ -4248,23 +5804,53 @@ A SaaS company maintains a tiered incident response program: P1 incidents (confi
 7. Evidence Preservation Review: Verify forensic procedures are documented and team is trained on evidence handling
 8. Post-Incident Analysis: Review 3 recent incidents for proper classification, timeline adherence, and documented lessons learned`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Articles 33-34", requirement: "Breach notification", coverageLevel: "full" },
-      { regulation: "DORA", article: "Chapter III", requirement: "ICT incident management", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.308(a)(6)", requirement: "Security incident procedures", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC7.4-7.5", requirement: "Incident response", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Articles 33-34",
+        requirement: "Breach notification",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Chapter III",
+        requirement: "ICT incident management",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.308(a)(6)",
+        requirement: "Security incident procedures",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC7.4-7.5",
+        requirement: "Incident response",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.16.1", controlName: "Management of information security incidents" },
-      { framework: "ISO 27701", controlRef: "6.13", controlName: "Information security incident management" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.16.1",
+        controlName: "Management of information security incidents",
+      },
+      {
+        framework: "ISO 27701",
+        controlRef: "6.13",
+        controlName: "Information security incident management",
+      },
       { framework: "NIST CSF", controlRef: "RS.RP-1", controlName: "Response plan is executed" },
     ],
   },
   {
     controlId: "CTRL-010",
     controlName: "Privacy Impact Assessments",
-    controlDescription: "Conduct Data Protection Impact Assessments (DPIAs) for new or changed processing activities that are likely to result in high risk to individuals' rights and freedoms. This control enables proactive identification and mitigation of privacy risks, supports regulatory consultation requirements (GDPR Article 36), and embeds privacy-by-design into business processes.",
+    controlDescription:
+      "Conduct Data Protection Impact Assessments (DPIAs) for new or changed processing activities that are likely to result in high risk to individuals' rights and freedoms. This control enables proactive identification and mitigation of privacy risks, supports regulatory consultation requirements (GDPR Article 36), and embeds privacy-by-design into business processes.",
     controlCategory: "organizational",
-    controlObjective: "Identify and mitigate privacy risks before implementing new processing activities, meeting GDPR Article 35 DPIA requirements and enabling informed decisions about high-risk processing through systematic risk assessment.",
+    controlObjective:
+      "Identify and mitigate privacy risks before implementing new processing activities, meeting GDPR Article 35 DPIA requirements and enabling informed decisions about high-risk processing through systematic risk assessment.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define DPIA Triggers: Document criteria requiring assessment including new technology, large-scale processing, systematic monitoring, sensitive data, automated decision-making, and cross-border transfers (reference EDPB guidelines)
 2. Create Screening Questionnaire: Develop initial screening tool to determine if full DPIA is required based on processing characteristics and risk indicators
@@ -4296,8 +5882,18 @@ A ride-sharing company conducts DPIAs for all new features involving location da
 7. Screening Questionnaire Accuracy: Test screening questionnaire with 5 sample scenarios to verify appropriate DPIA determination
 8. Prior Consultation Review: If applicable, review any prior consultation cases with supervisory authorities for proper documentation`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 35", requirement: "Data protection impact assessment", coverageLevel: "full" },
-      { regulation: "LGPD", article: "Article 38", requirement: "Impact assessment", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 35",
+        requirement: "Data protection impact assessment",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "LGPD",
+        article: "Article 38",
+        requirement: "Impact assessment",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27701", controlRef: "7.2.5", controlName: "Privacy impact assessment" },
@@ -4308,9 +5904,11 @@ A ride-sharing company conducts DPIAs for all new features involving location da
   {
     controlId: "CTRL-011",
     controlName: "Security Awareness Training",
-    controlDescription: "Implement mandatory security awareness training program for all personnel with access to personal data, covering threat identification, secure handling practices, incident reporting, and compliance obligations. This control creates a human firewall against social engineering, phishing, and insider threats while meeting regulatory training requirements.",
+    controlDescription:
+      "Implement mandatory security awareness training program for all personnel with access to personal data, covering threat identification, secure handling practices, incident reporting, and compliance obligations. This control creates a human firewall against social engineering, phishing, and insider threats while meeting regulatory training requirements.",
     controlCategory: "organizational",
-    controlObjective: "Ensure all personnel understand security responsibilities, can identify and report threats, and follow secure data handling practices, reducing human-factor risk and meeting regulatory training mandates.",
+    controlObjective:
+      "Ensure all personnel understand security responsibilities, can identify and report threats, and follow secure data handling practices, reducing human-factor risk and meeting regulatory training mandates.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Assess Training Needs: Conduct role-based risk assessment to identify training requirements for different job functions (executives, developers, customer service, HR, contractors)
 2. Develop Training Curriculum: Create modular training content covering phishing recognition, password security, clean desk policy, mobile device security, social engineering, and incident reporting
@@ -4342,23 +5940,57 @@ A retail company deploys security awareness training through KnowBe4, requiring 
 7. Role-Specific Training Verification: Confirm personnel in high-risk roles have completed specialized training modules
 8. Metrics Dashboard Review: Verify training metrics are tracked, reported to leadership, and used to drive program improvements`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 39(1)(b)", requirement: "Awareness raising and training", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.308(a)(5)", requirement: "Security awareness and training", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC1.4", requirement: "Security training", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 12.6", requirement: "Security awareness program", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 39(1)(b)",
+        requirement: "Awareness raising and training",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.308(a)(5)",
+        requirement: "Security awareness and training",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC1.4",
+        requirement: "Security training",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 12.6",
+        requirement: "Security awareness program",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.6.3", controlName: "Information security awareness, education and training" },
-      { framework: "NIST CSF", controlRef: "PR.AT-1", controlName: "All users are informed and trained" },
-      { framework: "NIST CSF", controlRef: "PR.AT-2", controlName: "Privileged users understand roles" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.6.3",
+        controlName: "Information security awareness, education and training",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.AT-1",
+        controlName: "All users are informed and trained",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.AT-2",
+        controlName: "Privileged users understand roles",
+      },
     ],
   },
   {
     controlId: "CTRL-012",
     controlName: "Privacy-Specific Training",
-    controlDescription: "Provide specialized privacy training covering data protection principles, individual rights, lawful processing bases, and regulatory requirements across GDPR, CCPA, LGPD, and other applicable frameworks. This control ensures personnel handling personal data understand their privacy obligations and can operationalize privacy principles in daily activities.",
+    controlDescription:
+      "Provide specialized privacy training covering data protection principles, individual rights, lawful processing bases, and regulatory requirements across GDPR, CCPA, LGPD, and other applicable frameworks. This control ensures personnel handling personal data understand their privacy obligations and can operationalize privacy principles in daily activities.",
     controlCategory: "organizational",
-    controlObjective: "Ensure personnel handling personal data understand privacy obligations, can identify lawful processing bases, respond appropriately to data subject rights requests, and implement privacy-by-design principles.",
+    controlObjective:
+      "Ensure personnel handling personal data understand privacy obligations, can identify lawful processing bases, respond appropriately to data subject rights requests, and implement privacy-by-design principles.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Identify Training Audiences: Map roles to privacy training requirements based on data access level and processing activities (general awareness vs. specialized training)
 2. Develop Core Privacy Curriculum: Create foundational modules covering data protection principles (GDPR Article 5), lawful processing bases, individual rights, and breach notification
@@ -4390,8 +6022,18 @@ A global software company maintains tiered privacy training: All employees compl
 7. Role-Based Training Audit: Sample 15 employees across different roles and verify completion of required role-specific modules
 8. Update Process Review: Verify training update process captures regulatory changes within 90-day target`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 47(2)(n)", requirement: "Training for staff", coverageLevel: "full" },
-      { regulation: "CCPA", article: "§1798.135(a)(3)", requirement: "Personnel training", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 47(2)(n)",
+        requirement: "Training for staff",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "CCPA",
+        article: "§1798.135(a)(3)",
+        requirement: "Personnel training",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27701", controlRef: "6.4.2.2", controlName: "PII training" },
@@ -4403,9 +6045,11 @@ A global software company maintains tiered privacy training: All employees compl
   {
     controlId: "CTRL-013",
     controlName: "Audit Logging",
-    controlDescription: "Implement comprehensive audit logging for all access to personal data and security-relevant events, maintaining complete, tamper-resistant records for forensic investigation, compliance evidence, and security monitoring. This control provides the evidentiary foundation for demonstrating accountability and detecting unauthorized access.",
+    controlDescription:
+      "Implement comprehensive audit logging for all access to personal data and security-relevant events, maintaining complete, tamper-resistant records for forensic investigation, compliance evidence, and security monitoring. This control provides the evidentiary foundation for demonstrating accountability and detecting unauthorized access.",
     controlCategory: "technical",
-    controlObjective: "Maintain complete audit trail for security investigations, compliance evidence, and accountability demonstration, capturing all access to personal data with sufficient detail to reconstruct events.",
+    controlObjective:
+      "Maintain complete audit trail for security investigations, compliance evidence, and accountability demonstration, capturing all access to personal data with sufficient detail to reconstruct events.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define Logging Requirements: Document events requiring logging including authentication, authorization, data access (read/write/delete), administrative actions, and security events
 2. Establish Log Content Standards: Specify required fields for each log event (timestamp, user ID, source IP, action type, resource accessed, success/failure, data categories affected)
@@ -4437,23 +6081,49 @@ A banking platform implements comprehensive audit logging across 200+ microservi
 7. Access Control Verification: Confirm only authorized personnel can access and administer log systems
 8. Log Completeness Test: Perform test activities (login, data access, admin action) and verify corresponding log entries are generated`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 5(2)", requirement: "Accountability", coverageLevel: "partial" },
-      { regulation: "HIPAA", article: "§164.312(b)", requirement: "Audit controls", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC7.2", requirement: "Security event monitoring", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 10", requirement: "Track and monitor access", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 5(2)",
+        requirement: "Accountability",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.312(b)",
+        requirement: "Audit controls",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC7.2",
+        requirement: "Security event monitoring",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 10",
+        requirement: "Track and monitor access",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.15", controlName: "Logging" },
       { framework: "NIST CSF", controlRef: "DE.CM-3", controlName: "Personnel activity monitored" },
-      { framework: "NIST CSF", controlRef: "PR.PT-1", controlName: "Audit records determined and documented" },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.PT-1",
+        controlName: "Audit records determined and documented",
+      },
     ],
   },
   {
     controlId: "CTRL-014",
     controlName: "Security Monitoring and SIEM",
-    controlDescription: "Implement security information and event management (SIEM) for real-time threat detection, correlation of security events across systems, and automated alerting on suspicious activities affecting personal data. This control enables rapid detection of breaches, supports forensic investigation, and provides visibility into security posture.",
+    controlDescription:
+      "Implement security information and event management (SIEM) for real-time threat detection, correlation of security events across systems, and automated alerting on suspicious activities affecting personal data. This control enables rapid detection of breaches, supports forensic investigation, and provides visibility into security posture.",
     controlCategory: "technical",
-    controlObjective: "Detect and respond to security threats in real-time to protect personal data, correlating events across systems to identify complex attack patterns and enabling rapid incident response.",
+    controlObjective:
+      "Detect and respond to security threats in real-time to protect personal data, correlating events across systems to identify complex attack patterns and enabling rapid incident response.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Select and Deploy SIEM Platform: Evaluate and implement SIEM solution (Splunk, Microsoft Sentinel, Elastic Security, IBM QRadar) based on scale, integration requirements, and budget
 2. Integrate Log Sources: Connect all critical log sources including firewalls, WAF, IDS/IPS, endpoints, cloud services, applications, databases, and identity systems
@@ -4485,9 +6155,24 @@ A healthcare organization deployed Microsoft Sentinel integrated with 47 log sou
 7. Dashboard Accuracy Verification: Verify dashboard metrics accurately reflect underlying data
 8. After-Hours Response Test: Trigger test alert during off-hours and verify MSSP or on-call response within SLA`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security monitoring", coverageLevel: "partial" },
-      { regulation: "DORA", article: "Article 10", requirement: "Detection capabilities", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC7.2-7.3", requirement: "Monitoring activities", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security monitoring",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 10",
+        requirement: "Detection capabilities",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC7.2-7.3",
+        requirement: "Monitoring activities",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.16", controlName: "Monitoring activities" },
@@ -4498,9 +6183,11 @@ A healthcare organization deployed Microsoft Sentinel integrated with 47 log sou
   {
     controlId: "CTRL-015",
     controlName: "Clock Synchronization",
-    controlDescription: "Synchronize system clocks across all systems processing personal data using authoritative time sources (NTP/PTP) to ensure accurate and consistent timestamping. This control is essential for correlating events across systems during forensic investigation, maintaining audit trail integrity, and meeting compliance requirements for accurate record-keeping.",
+    controlDescription:
+      "Synchronize system clocks across all systems processing personal data using authoritative time sources (NTP/PTP) to ensure accurate and consistent timestamping. This control is essential for correlating events across systems during forensic investigation, maintaining audit trail integrity, and meeting compliance requirements for accurate record-keeping.",
     controlCategory: "technical",
-    controlObjective: "Ensure accurate timestamping for audit trails and forensic investigations, enabling reliable event correlation across distributed systems and meeting regulatory requirements for time-accurate logging.",
+    controlObjective:
+      "Ensure accurate timestamping for audit trails and forensic investigations, enabling reliable event correlation across distributed systems and meeting regulatory requirements for time-accurate logging.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Establish Time Architecture: Design time synchronization hierarchy with stratum-1 servers or trusted cloud time sources (AWS Time Sync, Azure Time Service, Google Public NTP)
 2. Configure Primary NTP Servers: Deploy redundant internal NTP servers synchronized to multiple authoritative external sources for resilience
@@ -4532,8 +6219,18 @@ A financial services company maintains time synchronization infrastructure suppo
 7. New System Checklist Review: Verify NTP configuration is included in new system deployment procedures
 8. Stratum Verification: Confirm NTP hierarchy is configured correctly with appropriate stratum levels`,
     regulatoryMappings: [
-      { regulation: "PCI-DSS", article: "Req 10.4", requirement: "Clock synchronization", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC7.2", requirement: "Accurate time stamps", coverageLevel: "full" },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 10.4",
+        requirement: "Clock synchronization",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC7.2",
+        requirement: "Accurate time stamps",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.17", controlName: "Clock synchronization" },
@@ -4545,9 +6242,11 @@ A financial services company maintains time synchronization infrastructure suppo
   {
     controlId: "CTRL-016",
     controlName: "Vulnerability Scanning",
-    controlDescription: "Conduct regular vulnerability scanning of all systems processing personal data to identify security weaknesses before they can be exploited by attackers. This control supports proactive risk management and demonstrates technical due diligence for protecting personal data against known vulnerability exploitation.",
+    controlDescription:
+      "Conduct regular vulnerability scanning of all systems processing personal data to identify security weaknesses before they can be exploited by attackers. This control supports proactive risk management and demonstrates technical due diligence for protecting personal data against known vulnerability exploitation.",
     controlCategory: "technical",
-    controlObjective: "Identify and remediate security vulnerabilities before they can be exploited to compromise personal data, meeting regulatory requirements for technical security measures and enabling risk-based prioritization of remediation efforts.",
+    controlObjective:
+      "Identify and remediate security vulnerabilities before they can be exploited to compromise personal data, meeting regulatory requirements for technical security measures and enabling risk-based prioritization of remediation efforts.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Establish Scanning Inventory: Create comprehensive inventory of all systems in scope including servers, endpoints, network devices, containers, and cloud resources
 2. Select Scanning Tools: Implement enterprise vulnerability scanner (Qualys, Tenable, Rapid7) with authenticated scanning capabilities and container image scanning
@@ -4579,22 +6278,51 @@ A cloud-native SaaS company runs comprehensive vulnerability management: Tenable
 7. Prioritization Verification: Review how vulnerabilities are prioritized and verify data sensitivity is factored into risk scoring
 8. Trend Analysis Review: Verify vulnerability trend data is tracked and reported to demonstrate program effectiveness`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Technical measures", coverageLevel: "partial" },
-      { regulation: "PCI-DSS", article: "Req 11.2", requirement: "Vulnerability scans", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 25", requirement: "Vulnerability testing", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Technical measures",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 11.2",
+        requirement: "Vulnerability scans",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 25",
+        requirement: "Vulnerability testing",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.8.8", controlName: "Management of technical vulnerabilities" },
-      { framework: "NIST CSF", controlRef: "ID.RA-1", controlName: "Asset vulnerabilities identified" },
-      { framework: "NIST CSF", controlRef: "DE.CM-8", controlName: "Vulnerability scans performed" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.8.8",
+        controlName: "Management of technical vulnerabilities",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "ID.RA-1",
+        controlName: "Asset vulnerabilities identified",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "DE.CM-8",
+        controlName: "Vulnerability scans performed",
+      },
     ],
   },
   {
     controlId: "CTRL-017",
     controlName: "Penetration Testing",
-    controlDescription: "Conduct annual penetration testing by qualified third parties on systems processing personal data to simulate real-world attacks and validate the effectiveness of security controls. This control provides assurance beyond automated scanning by testing for complex attack chains, business logic vulnerabilities, and defense-in-depth effectiveness.",
+    controlDescription:
+      "Conduct annual penetration testing by qualified third parties on systems processing personal data to simulate real-world attacks and validate the effectiveness of security controls. This control provides assurance beyond automated scanning by testing for complex attack chains, business logic vulnerabilities, and defense-in-depth effectiveness.",
     controlCategory: "technical",
-    controlObjective: "Validate effectiveness of security controls through simulated attacks, identifying vulnerabilities that automated scanning may miss and testing the organization's ability to detect and respond to sophisticated threats.",
+    controlObjective:
+      "Validate effectiveness of security controls through simulated attacks, identifying vulnerabilities that automated scanning may miss and testing the organization's ability to detect and respond to sophisticated threats.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define Testing Scope: Identify in-scope systems, applications, and networks based on data sensitivity and risk, including all systems processing personal data
 2. Select Qualified Testing Firm: Engage CREST, OSCP, or similarly certified penetration testing firm with experience in your industry and technology stack
@@ -4626,21 +6354,46 @@ A payment processing company conducts comprehensive annual penetration testing: 
 7. Testing Frequency: Verify annual testing is conducted and additional testing occurs after significant changes
 8. Social Engineering Review: If included, review social engineering test results and subsequent training/awareness actions`,
     regulatoryMappings: [
-      { regulation: "PCI-DSS", article: "Req 11.3", requirement: "Penetration testing", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 26", requirement: "Threat-led penetration testing", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC4.1", requirement: "Security testing", coverageLevel: "partial" },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 11.3",
+        requirement: "Penetration testing",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 26",
+        requirement: "Threat-led penetration testing",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC4.1",
+        requirement: "Security testing",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.8.8", controlName: "Technical vulnerability management" },
-      { framework: "NIST CSF", controlRef: "PR.IP-12", controlName: "Vulnerability management plan" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.8.8",
+        controlName: "Technical vulnerability management",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.IP-12",
+        controlName: "Vulnerability management plan",
+      },
     ],
   },
   {
     controlId: "CTRL-018",
     controlName: "Patch Management",
-    controlDescription: "Implement timely patching of operating systems, applications, firmware, and third-party components to maintain current security configurations and reduce the attack surface. This control addresses the most common attack vector - exploitation of known vulnerabilities - by ensuring systems remain current with vendor security updates.",
+    controlDescription:
+      "Implement timely patching of operating systems, applications, firmware, and third-party components to maintain current security configurations and reduce the attack surface. This control addresses the most common attack vector - exploitation of known vulnerabilities - by ensuring systems remain current with vendor security updates.",
     controlCategory: "technical",
-    controlObjective: "Reduce attack surface by maintaining current security patches across all systems processing personal data, preventing exploitation of known vulnerabilities through timely and reliable patch deployment.",
+    controlObjective:
+      "Reduce attack surface by maintaining current security patches across all systems processing personal data, preventing exploitation of known vulnerabilities through timely and reliable patch deployment.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Establish Patch Policy: Document patching requirements including timelines by severity (Critical: 7-14 days, High: 30 days, Medium: 60 days) and exception process
 2. Implement Patch Inventory: Deploy tools to identify all software requiring patching including OS, applications, libraries, containers, and firmware
@@ -4672,13 +6425,36 @@ A retail company with 5,000 endpoints and 500 servers implements enterprise patc
 7. Third-Party Patching: Verify third-party applications (browsers, productivity software, libraries) are included in patch scope
 8. Exception Review: Audit patch exceptions for valid business justification and documented risk acceptance`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Technical measures", coverageLevel: "partial" },
-      { regulation: "PCI-DSS", article: "Req 6.3.3", requirement: "Install security patches", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 9", requirement: "ICT systems patching", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Technical measures",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 6.3.3",
+        requirement: "Install security patches",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 9",
+        requirement: "ICT systems patching",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.8.8", controlName: "Management of technical vulnerabilities" },
-      { framework: "NIST CSF", controlRef: "PR.IP-12", controlName: "Vulnerability management plan" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.8.8",
+        controlName: "Management of technical vulnerabilities",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.IP-12",
+        controlName: "Vulnerability management plan",
+      },
     ],
   },
 
@@ -4686,9 +6462,11 @@ A retail company with 5,000 endpoints and 500 servers implements enterprise patc
   {
     controlId: "CTRL-019",
     controlName: "Business Continuity Planning",
-    controlDescription: "Develop and maintain comprehensive business continuity plans (BCP) for systems processing personal data to ensure continued availability during disruptions including natural disasters, cyberattacks, and infrastructure failures. This control supports GDPR Article 32 requirements for resilience and the ability to restore availability and access to personal data.",
+    controlDescription:
+      "Develop and maintain comprehensive business continuity plans (BCP) for systems processing personal data to ensure continued availability during disruptions including natural disasters, cyberattacks, and infrastructure failures. This control supports GDPR Article 32 requirements for resilience and the ability to restore availability and access to personal data.",
     controlCategory: "organizational",
-    controlObjective: "Ensure continued availability of personal data processing during disruptions through documented recovery procedures, defined RTOs/RPOs, and regularly tested business continuity capabilities.",
+    controlObjective:
+      "Ensure continued availability of personal data processing during disruptions through documented recovery procedures, defined RTOs/RPOs, and regularly tested business continuity capabilities.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Conduct Business Impact Analysis: Identify critical business processes, dependencies, and impact of outages to establish recovery priorities
 2. Define Recovery Objectives: Set Recovery Time Objectives (RTO) and Recovery Point Objectives (RPO) for each critical system based on business impact and regulatory requirements
@@ -4720,22 +6498,47 @@ A healthcare technology company maintains BCPs for 15 critical systems processin
 7. Vendor Integration Review: Verify critical vendors are included in BCP with documented escalation procedures
 8. Plan Accessibility: Confirm BCP documentation is accessible during outages (not solely dependent on impacted systems)`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32(1)(c)", requirement: "Ability to restore availability", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 11", requirement: "Business continuity policy", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "A1.2", requirement: "Recovery planning", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 32(1)(c)",
+        requirement: "Ability to restore availability",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 11",
+        requirement: "Business continuity policy",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "A1.2",
+        requirement: "Recovery planning",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.5.29", controlName: "ICT readiness for business continuity" },
-      { framework: "ISO 27001", controlRef: "A.5.30", controlName: "ICT readiness for business continuity" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.5.29",
+        controlName: "ICT readiness for business continuity",
+      },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.5.30",
+        controlName: "ICT readiness for business continuity",
+      },
       { framework: "NIST CSF", controlRef: "PR.IP-9", controlName: "Response and recovery plans" },
     ],
   },
   {
     controlId: "CTRL-020",
     controlName: "Backup and Recovery",
-    controlDescription: "Implement secure backup and recovery procedures for personal data ensuring recoverability from data loss, corruption, ransomware, and disasters while maintaining confidentiality through encryption and access controls. This control directly supports GDPR Article 32(1)(c) requirements for the ability to restore availability and access to personal data in a timely manner.",
+    controlDescription:
+      "Implement secure backup and recovery procedures for personal data ensuring recoverability from data loss, corruption, ransomware, and disasters while maintaining confidentiality through encryption and access controls. This control directly supports GDPR Article 32(1)(c) requirements for the ability to restore availability and access to personal data in a timely manner.",
     controlCategory: "technical",
-    controlObjective: "Ensure recoverability of personal data while maintaining confidentiality, meeting defined RTOs and RPOs through reliable, encrypted, and regularly tested backup and recovery procedures.",
+    controlObjective:
+      "Ensure recoverability of personal data while maintaining confidentiality, meeting defined RTOs and RPOs through reliable, encrypted, and regularly tested backup and recovery procedures.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Implement 3-2-1 Strategy: Maintain 3 copies of data, on 2 different storage types, with 1 copy offsite/offline for ransomware protection
 2. Define Backup Scope: Identify all systems containing personal data and document backup requirements including frequency, retention, and recovery priority
@@ -4767,22 +6570,43 @@ A SaaS company protects customer data across 50+ databases and file storage syst
 7. Immutability Test: Attempt to modify or delete backup copies and verify immutability controls prevent changes
 8. Monitoring and Alerting Review: Verify backup monitoring is configured with appropriate alerting for failures and capacity issues`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32(1)(c)", requirement: "Restore availability and access", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.308(a)(7)", requirement: "Contingency plan", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "A1.2", requirement: "Recovery procedures", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 32(1)(c)",
+        requirement: "Restore availability and access",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.308(a)(7)",
+        requirement: "Contingency plan",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "A1.2",
+        requirement: "Recovery procedures",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.13", controlName: "Information backup" },
-      { framework: "NIST CSF", controlRef: "PR.IP-4", controlName: "Backups conducted and maintained" },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.IP-4",
+        controlName: "Backups conducted and maintained",
+      },
       { framework: "NIST CSF", controlRef: "RC.RP-1", controlName: "Recovery plan executed" },
     ],
   },
   {
     controlId: "CTRL-021",
     controlName: "Disaster Recovery Testing",
-    controlDescription: "Conduct regular disaster recovery testing to validate recovery capabilities for systems processing personal data. This control ensures that the organization can restore critical privacy operations within defined timeframes following a disaster, maintaining compliance with data protection obligations and minimizing data subject impact.",
+    controlDescription:
+      "Conduct regular disaster recovery testing to validate recovery capabilities for systems processing personal data. This control ensures that the organization can restore critical privacy operations within defined timeframes following a disaster, maintaining compliance with data protection obligations and minimizing data subject impact.",
     controlCategory: "organizational",
-    controlObjective: "Validate ability to recover personal data processing within defined timeframes, ensuring business continuity and regulatory compliance during disaster scenarios.",
+    controlObjective:
+      "Validate ability to recover personal data processing within defined timeframes, ensuring business continuity and regulatory compliance during disaster scenarios.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define DR Test Strategy: Develop comprehensive testing strategy covering full failover tests annually, component tests quarterly, and tabletop exercises monthly, with specific focus on personal data systems
 2. Establish Test Scenarios: Create realistic disaster scenarios including datacenter failure, ransomware attack, cloud provider outage, and regional disaster, each with documented recovery procedures
@@ -4814,11 +6638,25 @@ A healthcare technology company handling PHI for 50+ hospital clients implemente
 7. Runbook Currency: Review DR runbooks for accuracy and verify they reflect lessons learned from recent tests
 8. Compliance Mapping: Confirm DR testing addresses regulatory requirements (GDPR Art. 32, DORA Art. 11, HIPAA contingency planning)`,
     regulatoryMappings: [
-      { regulation: "DORA", article: "Article 11(6)", requirement: "BCP testing", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "A1.3", requirement: "Recovery testing", coverageLevel: "full" },
+      {
+        regulation: "DORA",
+        article: "Article 11(6)",
+        requirement: "BCP testing",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "A1.3",
+        requirement: "Recovery testing",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.5.29", controlName: "ICT readiness for business continuity" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.5.29",
+        controlName: "ICT readiness for business continuity",
+      },
       { framework: "NIST CSF", controlRef: "RC.RP-1", controlName: "Recovery plan executed" },
     ],
   },
@@ -4827,9 +6665,11 @@ A healthcare technology company handling PHI for 50+ hospital clients implemente
   {
     controlId: "CTRL-022",
     controlName: "Change Management Process",
-    controlDescription: "Implement formal change management for systems processing personal data to ensure that modifications do not introduce privacy or security risks. This control establishes structured workflows for evaluating, approving, and implementing changes while maintaining audit trails and rollback capabilities.",
+    controlDescription:
+      "Implement formal change management for systems processing personal data to ensure that modifications do not introduce privacy or security risks. This control establishes structured workflows for evaluating, approving, and implementing changes while maintaining audit trails and rollback capabilities.",
     controlCategory: "organizational",
-    controlObjective: "Ensure changes to personal data systems do not introduce privacy or security risks through structured evaluation, approval, and implementation processes.",
+    controlObjective:
+      "Ensure changes to personal data systems do not introduce privacy or security risks through structured evaluation, approval, and implementation processes.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Establish Change Classification: Define change categories (standard, normal, emergency) with specific criteria and approval requirements for each, with enhanced scrutiny for changes affecting personal data processing
 2. Implement Request Workflow: Deploy change management system (ServiceNow, Jira) requiring detailed change requests including scope, risk assessment, testing plan, and rollback procedure
@@ -4861,9 +6701,24 @@ A fintech company processing payment data for 2M+ merchants implemented a compre
 7. CAB Effectiveness: Review CAB meeting minutes and verify appropriate attendance and decision documentation
 8. Metrics Analysis: Review change success rates, failed change analysis, and trend data to assess process effectiveness`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Appropriate technical measures", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC8.1", requirement: "Change management", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 6.5.1", requirement: "Change control processes", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Appropriate technical measures",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC8.1",
+        requirement: "Change management",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 6.5.1",
+        requirement: "Change control processes",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.32", controlName: "Change management" },
@@ -4875,9 +6730,11 @@ A fintech company processing payment data for 2M+ merchants implemented a compre
   {
     controlId: "CTRL-023",
     controlName: "Physical Access Controls",
-    controlDescription: "Implement physical security controls for facilities housing personal data systems to prevent unauthorized physical access. This control establishes layered physical security including perimeter protection, access control systems, surveillance, and monitoring to safeguard infrastructure containing personal data.",
+    controlDescription:
+      "Implement physical security controls for facilities housing personal data systems to prevent unauthorized physical access. This control establishes layered physical security including perimeter protection, access control systems, surveillance, and monitoring to safeguard infrastructure containing personal data.",
     controlCategory: "physical",
-    controlObjective: "Prevent unauthorized physical access to systems processing personal data through comprehensive facility security measures and access management.",
+    controlObjective:
+      "Prevent unauthorized physical access to systems processing personal data through comprehensive facility security measures and access management.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define Security Zones: Establish physical security zones (public, restricted, sensitive, critical) with increasing protection levels based on data sensitivity and system criticality
 2. Deploy Access Control Systems: Implement electronic access control (badge readers, biometrics) for all restricted areas with centralized management and real-time monitoring
@@ -4909,22 +6766,43 @@ A retail company operating 200+ stores with centralized customer data processing
 7. Termination Testing: Verify sample of recent terminations had physical access revoked within 24 hours of separation
 8. Guard Tour Verification: For manned facilities, verify security rounds are completed and logged per schedule`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Physical security measures", coverageLevel: "partial" },
-      { regulation: "HIPAA", article: "§164.310", requirement: "Physical safeguards", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC6.4", requirement: "Physical access restrictions", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Physical security measures",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.310",
+        requirement: "Physical safeguards",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.4",
+        requirement: "Physical access restrictions",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.7.1", controlName: "Physical security perimeters" },
       { framework: "ISO 27001", controlRef: "A.7.2", controlName: "Physical entry" },
-      { framework: "NIST CSF", controlRef: "PR.AC-2", controlName: "Physical access to assets managed" },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.AC-2",
+        controlName: "Physical access to assets managed",
+      },
     ],
   },
   {
     controlId: "CTRL-024",
     controlName: "Equipment Security",
-    controlDescription: "Protect equipment containing personal data from theft, damage, and unauthorized access throughout its lifecycle. This control ensures physical security of all devices storing or processing personal data including servers, workstations, laptops, mobile devices, and removable media.",
+    controlDescription:
+      "Protect equipment containing personal data from theft, damage, and unauthorized access throughout its lifecycle. This control ensures physical security of all devices storing or processing personal data including servers, workstations, laptops, mobile devices, and removable media.",
     controlCategory: "physical",
-    controlObjective: "Ensure physical security of devices storing or processing personal data through comprehensive equipment protection, tracking, and secure disposal measures.",
+    controlObjective:
+      "Ensure physical security of devices storing or processing personal data through comprehensive equipment protection, tracking, and secure disposal measures.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Establish Equipment Classification: Categorize all equipment by data sensitivity level (public, internal, confidential, restricted) with corresponding security requirements for each tier
 2. Implement Secure Facilities: House servers and critical infrastructure in physically secured, access-controlled facilities with environmental controls (temperature, humidity, fire suppression)
@@ -4956,11 +6834,25 @@ A SaaS company with 500+ employees across 3 offices implemented comprehensive eq
 7. Anti-Theft Controls Verification: Inspect sample of workstations for cable locks; verify laptop tracking software is active on portable devices
 8. Incident Response Testing: Review recent equipment loss/theft incidents and verify response procedures were followed including remote wipe execution`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Physical security", coverageLevel: "partial" },
-      { regulation: "HIPAA", article: "§164.310(d)", requirement: "Device and media controls", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Physical security",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.310(d)",
+        requirement: "Device and media controls",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.7.3", controlName: "Securing offices, rooms, and facilities" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.7.3",
+        controlName: "Securing offices, rooms, and facilities",
+      },
       { framework: "ISO 27001", controlRef: "A.7.4", controlName: "Physical security monitoring" },
     ],
   },
@@ -4969,9 +6861,11 @@ A SaaS company with 500+ employees across 3 offices implemented comprehensive eq
   {
     controlId: "CTRL-025",
     controlName: "Asset Inventory",
-    controlDescription: "Maintain comprehensive inventory of all assets processing personal data including hardware, software, data stores, and cloud resources. This control provides the foundation for protecting personal data by ensuring complete visibility into all systems where personal data resides.",
+    controlDescription:
+      "Maintain comprehensive inventory of all assets processing personal data including hardware, software, data stores, and cloud resources. This control provides the foundation for protecting personal data by ensuring complete visibility into all systems where personal data resides.",
     controlCategory: "organizational",
-    controlObjective: "Know all systems, applications, and data stores containing personal data to enable comprehensive protection and regulatory compliance.",
+    controlObjective:
+      "Know all systems, applications, and data stores containing personal data to enable comprehensive protection and regulatory compliance.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define Asset Categories: Establish comprehensive taxonomy covering hardware (servers, endpoints, network), software (applications, databases, APIs), data stores, and cloud resources with personal data indicators
 2. Deploy Discovery Tools: Implement automated asset discovery using network scanning, agent-based discovery, and cloud API integration to continuously identify new assets
@@ -5003,23 +6897,52 @@ A healthcare organization managing 15 hospitals implemented a comprehensive pers
 7. Update Process Test: Trace recent asset deployments and decommissionings to verify inventory was updated appropriately
 8. Reconciliation Review: Examine last 3 reconciliation reports and verify discrepancies were investigated and resolved`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 30", requirement: "Records of processing activities", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC6.1", requirement: "Asset inventory", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 2.4", requirement: "Inventory of system components", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 30",
+        requirement: "Records of processing activities",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.1",
+        requirement: "Asset inventory",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 2.4",
+        requirement: "Inventory of system components",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.5.9", controlName: "Inventory of information and other associated assets" },
-      { framework: "ISO 27001", controlRef: "A.5.10", controlName: "Acceptable use of information" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.5.9",
+        controlName: "Inventory of information and other associated assets",
+      },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.5.10",
+        controlName: "Acceptable use of information",
+      },
       { framework: "NIST CSF", controlRef: "ID.AM-1", controlName: "Physical devices inventoried" },
-      { framework: "NIST CSF", controlRef: "ID.AM-2", controlName: "Software platforms inventoried" },
+      {
+        framework: "NIST CSF",
+        controlRef: "ID.AM-2",
+        controlName: "Software platforms inventoried",
+      },
     ],
   },
   {
     controlId: "CTRL-026",
     controlName: "Information Asset Ownership",
-    controlDescription: "Assign ownership and accountability for all personal data assets to ensure clear responsibility for data protection decisions. This control establishes a governance framework where designated individuals are accountable for the security, quality, and compliance of personal data throughout its lifecycle.",
+    controlDescription:
+      "Assign ownership and accountability for all personal data assets to ensure clear responsibility for data protection decisions. This control establishes a governance framework where designated individuals are accountable for the security, quality, and compliance of personal data throughout its lifecycle.",
     controlCategory: "organizational",
-    controlObjective: "Ensure clear accountability for protection of personal data through formal ownership assignments with defined responsibilities and authority.",
+    controlObjective:
+      "Ensure clear accountability for protection of personal data through formal ownership assignments with defined responsibilities and authority.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define Ownership Model: Establish data ownership hierarchy including Data Owners (business accountability), Data Stewards (day-to-day management), and Data Custodians (technical implementation)
 2. Document Owner Responsibilities: Create formal responsibility matrix including access approval authority, data quality accountability, retention decisions, and incident response participation
@@ -5051,14 +6974,32 @@ A retail banking institution implemented a three-tier data ownership model for c
 7. Escalation Path Testing: Confirm escalation procedures exist and function when primary owners are unavailable
 8. Annual Review Verification: Confirm annual ownership review was completed with documented updates and sign-off`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 24", requirement: "Controller responsibility", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC1.1", requirement: "Accountability", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 24",
+        requirement: "Controller responsibility",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC1.1",
+        requirement: "Accountability",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.5.11", controlName: "Return of assets" },
-      { framework: "ISO 27001", controlRef: "A.5.12", controlName: "Classification of information" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.5.12",
+        controlName: "Classification of information",
+      },
       { framework: "ISO 27001", controlRef: "A.5.13", controlName: "Labelling of information" },
-      { framework: "NIST CSF", controlRef: "ID.AM-6", controlName: "Cybersecurity roles established" },
+      {
+        framework: "NIST CSF",
+        controlRef: "ID.AM-6",
+        controlName: "Cybersecurity roles established",
+      },
     ],
   },
 
@@ -5066,9 +7007,11 @@ A retail banking institution implemented a three-tier data ownership model for c
   {
     controlId: "CTRL-027",
     controlName: "Pseudonymization",
-    controlDescription: "Implement pseudonymization techniques to protect personal data during processing by replacing direct identifiers with artificial identifiers. This control reduces privacy risk while maintaining data utility for analytics, research, and development purposes.",
+    controlDescription:
+      "Implement pseudonymization techniques to protect personal data during processing by replacing direct identifiers with artificial identifiers. This control reduces privacy risk while maintaining data utility for analytics, research, and development purposes.",
     controlCategory: "technical",
-    controlObjective: "Reduce privacy risk by separating identifying elements from personal data while maintaining ability to re-identify when necessary for legitimate purposes.",
+    controlObjective:
+      "Reduce privacy risk by separating identifying elements from personal data while maintaining ability to re-identify when necessary for legitimate purposes.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Identify Pseudonymization Candidates: Analyze data flows to identify where pseudonymization can be applied, prioritizing high-risk identifiers (SSN, email, phone, names) in analytics, development, and testing environments
 2. Select Pseudonymization Technique: Choose appropriate technique based on use case - tokenization for payment data, format-preserving encryption for testing, consistent hashing for analytics linkage
@@ -5100,9 +7043,24 @@ A fintech company processing 10M+ credit applications annually implemented compr
 7. Key Management Audit: Review HSM configuration and key access logs for pseudonymization encryption keys
 8. Re-identification Risk Assessment: Conduct privacy attack simulation to assess risk of re-identification without mapping access`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 4(5)", requirement: "Pseudonymization definition", coverageLevel: "full" },
-      { regulation: "GDPR", article: "Article 25(1)", requirement: "Data protection by design", coverageLevel: "full" },
-      { regulation: "GDPR", article: "Article 32(1)(a)", requirement: "Pseudonymization as security measure", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 4(5)",
+        requirement: "Pseudonymization definition",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "GDPR",
+        article: "Article 25(1)",
+        requirement: "Data protection by design",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "GDPR",
+        article: "Article 32(1)(a)",
+        requirement: "Pseudonymization as security measure",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27701", controlRef: "7.4.1", controlName: "Limit collection" },
@@ -5112,9 +7070,11 @@ A fintech company processing 10M+ credit applications annually implemented compr
   {
     controlId: "CTRL-028",
     controlName: "Anonymization",
-    controlDescription: "Implement irreversible anonymization techniques for data no longer requiring identification to remove personal data from regulatory scope. This control enables data use for research, analytics, and public reporting without privacy risk by ensuring data cannot be linked back to individuals.",
+    controlDescription:
+      "Implement irreversible anonymization techniques for data no longer requiring identification to remove personal data from regulatory scope. This control enables data use for research, analytics, and public reporting without privacy risk by ensuring data cannot be linked back to individuals.",
     controlCategory: "technical",
-    controlObjective: "Remove personal data risk through irreversible de-identification that renders data anonymous and outside the scope of data protection regulations.",
+    controlObjective:
+      "Remove personal data risk through irreversible de-identification that renders data anonymous and outside the scope of data protection regulations.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define Anonymization Use Cases: Identify datasets and processing purposes where anonymization is appropriate (historical analytics, public statistics, research datasets, ML training)
 2. Select Anonymization Techniques: Choose appropriate techniques based on data type and use case - k-anonymity for demographic data, l-diversity for sensitive attributes, differential privacy for aggregate queries
@@ -5146,21 +7106,42 @@ A healthcare research institution anonymizes patient data for clinical research 
 7. Residual Risk Assessment: Review formal re-identification risk assessment and verify risk is within acceptable threshold
 8. Release Process Audit: Confirm anonymized data releases followed approval workflow with privacy team sign-off`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Recital 26", requirement: "Anonymous information outside scope", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.514(b)", requirement: "De-identification standard", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "P3.2", requirement: "Privacy data handling", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Recital 26",
+        requirement: "Anonymous information outside scope",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.514(b)",
+        requirement: "De-identification standard",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "P3.2",
+        requirement: "Privacy data handling",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27701", controlRef: "7.4.6", controlName: "De-identification and deletion" },
+      {
+        framework: "ISO 27701",
+        controlRef: "7.4.6",
+        controlName: "De-identification and deletion",
+      },
       { framework: "NIST Privacy", controlRef: "CT.DP-P2", controlName: "Data de-identification" },
     ],
   },
   {
     controlId: "CTRL-029",
     controlName: "Data Minimization",
-    controlDescription: "Limit collection and retention of personal data to what is necessary for specified purposes, implementing the GDPR principle that personal data shall be adequate, relevant, and limited to what is necessary. This control reduces privacy risk exposure and breach impact by ensuring organizations only collect and retain essential data.",
+    controlDescription:
+      "Limit collection and retention of personal data to what is necessary for specified purposes, implementing the GDPR principle that personal data shall be adequate, relevant, and limited to what is necessary. This control reduces privacy risk exposure and breach impact by ensuring organizations only collect and retain essential data.",
     controlCategory: "organizational",
-    controlObjective: "Reduce privacy risk by minimizing personal data collected and stored to only what is strictly necessary for specified, legitimate purposes.",
+    controlObjective:
+      "Reduce privacy risk by minimizing personal data collected and stored to only what is strictly necessary for specified, legitimate purposes.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Inventory Collection Points: Map all data collection touchpoints (web forms, APIs, mobile apps, paper forms, call centers) and document each data element collected
 2. Conduct Necessity Assessment: For each data element, document the specific purpose, legal basis, and necessity justification - challenge collection of any element without clear purpose
@@ -5192,9 +7173,24 @@ A retail e-commerce company conducted comprehensive data minimization after GDPR
 7. Collection Metrics Analysis: Review data collection volumes and trends to identify potential over-collection
 8. Comparison Testing: Compare actual data collected against stated purposes in privacy notice to identify discrepancies`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 5(1)(c)", requirement: "Data minimization principle", coverageLevel: "full" },
-      { regulation: "LGPD", article: "Article 6(III)", requirement: "Necessity principle", coverageLevel: "full" },
-      { regulation: "PIPEDA", article: "Principle 4", requirement: "Limiting collection", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 5(1)(c)",
+        requirement: "Data minimization principle",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "LGPD",
+        article: "Article 6(III)",
+        requirement: "Necessity principle",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PIPEDA",
+        article: "Principle 4",
+        requirement: "Limiting collection",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27701", controlRef: "7.4.1", controlName: "Limit collection" },
@@ -5204,9 +7200,11 @@ A retail e-commerce company conducted comprehensive data minimization after GDPR
   {
     controlId: "CTRL-030",
     controlName: "Purpose Limitation",
-    controlDescription: "Ensure personal data is collected for specified, explicit, and legitimate purposes only, and not further processed in a manner incompatible with those purposes. This control prevents function creep and unauthorized secondary use of personal data beyond what data subjects were informed about.",
+    controlDescription:
+      "Ensure personal data is collected for specified, explicit, and legitimate purposes only, and not further processed in a manner incompatible with those purposes. This control prevents function creep and unauthorized secondary use of personal data beyond what data subjects were informed about.",
     controlCategory: "organizational",
-    controlObjective: "Prevent misuse of personal data beyond original collection purposes through documented purpose specifications, access restrictions, and approval workflows for any new uses.",
+    controlObjective:
+      "Prevent misuse of personal data beyond original collection purposes through documented purpose specifications, access restrictions, and approval workflows for any new uses.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Document Purpose Specifications: For each data collection activity, formally document the specific, explicit purposes in the Records of Processing Activities (RoPA) before collection begins
 2. Communicate Purposes to Data Subjects: Ensure privacy notices clearly communicate all purposes at the point of collection with granular consent where required for distinct purposes
@@ -5238,9 +7236,24 @@ A SaaS B2B platform serving 10,000+ enterprise customers implemented comprehensi
 7. Actual Usage Audit: Review sample of 25 data access events and verify each aligns with documented authorized purposes
 8. Secondary Use Investigation: Interview 5 business users about their data usage to identify any undocumented secondary uses`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 5(1)(b)", requirement: "Purpose limitation principle", coverageLevel: "full" },
-      { regulation: "LGPD", article: "Article 6(I)", requirement: "Purpose principle", coverageLevel: "full" },
-      { regulation: "PIPEDA", article: "Principle 2", requirement: "Identifying purposes", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 5(1)(b)",
+        requirement: "Purpose limitation principle",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "LGPD",
+        article: "Article 6(I)",
+        requirement: "Purpose principle",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PIPEDA",
+        article: "Principle 2",
+        requirement: "Identifying purposes",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27701", controlRef: "7.2.1", controlName: "Identify and document purpose" },
@@ -5250,9 +7263,11 @@ A SaaS B2B platform serving 10,000+ enterprise customers implemented comprehensi
   {
     controlId: "CTRL-031",
     controlName: "Consent Management",
-    controlDescription: "Implement mechanisms to collect, record, and manage data subject consent across all digital touchpoints. This control ensures consent is freely given, specific, informed, and unambiguous as required by GDPR, with clear mechanisms for withdrawal that are as easy as giving consent.",
+    controlDescription:
+      "Implement mechanisms to collect, record, and manage data subject consent across all digital touchpoints. This control ensures consent is freely given, specific, informed, and unambiguous as required by GDPR, with clear mechanisms for withdrawal that are as easy as giving consent.",
     controlCategory: "technical",
-    controlObjective: "Ensure valid consent is obtained and managed for consent-based processing with complete audit trails, granular preferences, and easy withdrawal mechanisms.",
+    controlObjective:
+      "Ensure valid consent is obtained and managed for consent-based processing with complete audit trails, granular preferences, and easy withdrawal mechanisms.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define Consent Requirements: Map all processing activities requiring consent, identify granularity needed (purpose-specific vs bundled), and document consent language requirements for each jurisdiction
 2. Design Consent Collection UX: Create consent collection interfaces that are clear, prominent, and require affirmative action (no pre-ticked boxes), with plain language explaining each purpose
@@ -5284,22 +7299,52 @@ A fintech lending platform implemented comprehensive consent management for mark
 7. Freely Given Assessment: Verify consent is not bundled with T&C acceptance and service not conditional on optional consent
 8. Age Verification Review: For services available to minors, verify appropriate age gates and parental consent mechanisms`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 7", requirement: "Conditions for consent", coverageLevel: "full" },
-      { regulation: "GDPR", article: "Article 8", requirement: "Child's consent", coverageLevel: "full" },
-      { regulation: "LGPD", article: "Article 8", requirement: "Consent requirements", coverageLevel: "full" },
-      { regulation: "CCPA", article: "§1798.120", requirement: "Opt-out consent", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 7",
+        requirement: "Conditions for consent",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "GDPR",
+        article: "Article 8",
+        requirement: "Child's consent",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "LGPD",
+        article: "Article 8",
+        requirement: "Consent requirements",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "CCPA",
+        article: "§1798.120",
+        requirement: "Opt-out consent",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27701", controlRef: "7.2.3", controlName: "Determining when consent is required" },
-      { framework: "ISO 27701", controlRef: "7.2.4", controlName: "Obtaining and recording consent" },
+      {
+        framework: "ISO 27701",
+        controlRef: "7.2.3",
+        controlName: "Determining when consent is required",
+      },
+      {
+        framework: "ISO 27701",
+        controlRef: "7.2.4",
+        controlName: "Obtaining and recording consent",
+      },
     ],
   },
   {
     controlId: "CTRL-032",
     controlName: "Cross-Border Transfer Controls",
-    controlDescription: "Implement appropriate safeguards for international transfers of personal data to ensure compliance with GDPR Chapter V, Schrems II requirements, and equivalent regulations worldwide. This control addresses data flows to third countries without adequacy decisions through SCCs, BCRs, and transfer impact assessments.",
+    controlDescription:
+      "Implement appropriate safeguards for international transfers of personal data to ensure compliance with GDPR Chapter V, Schrems II requirements, and equivalent regulations worldwide. This control addresses data flows to third countries without adequacy decisions through SCCs, BCRs, and transfer impact assessments.",
     controlCategory: "organizational",
-    controlObjective: "Ensure adequate protection for personal data transferred internationally through documented transfer mechanisms, impact assessments, and supplementary measures where required.",
+    controlObjective:
+      "Ensure adequate protection for personal data transferred internationally through documented transfer mechanisms, impact assessments, and supplementary measures where required.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Map International Data Flows: Inventory all data transfers to third countries including cloud providers, group companies, processors, and service providers with data location analysis
 2. Assess Destination Country Laws: Evaluate data protection laws in each destination country to identify adequacy status, government access risks, and legal conflicts
@@ -5331,9 +7376,24 @@ A healthcare technology company with EU customers and US-based cloud infrastruct
 7. Monitoring Process Review: Confirm ongoing monitoring process exists and recent changes triggered appropriate reassessment
 8. Regulatory Readiness Test: Conduct mock regulatory inquiry and verify all transfer documentation can be produced within 72 hours`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Chapter V", requirement: "International transfers", coverageLevel: "full" },
-      { regulation: "LGPD", article: "Article 33", requirement: "International data transfer", coverageLevel: "full" },
-      { regulation: "PIPL", article: "Articles 38-43", requirement: "Cross-border transfer", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Chapter V",
+        requirement: "International transfers",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "LGPD",
+        article: "Article 33",
+        requirement: "International data transfer",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PIPL",
+        article: "Articles 38-43",
+        requirement: "Cross-border transfer",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27701", controlRef: "8.5", controlName: "Cross-border transfers" },
@@ -5342,9 +7402,11 @@ A healthcare technology company with EU customers and US-based cloud infrastruct
   {
     controlId: "CTRL-033",
     controlName: "Records of Processing Activities",
-    controlDescription: "Maintain comprehensive records of all personal data processing activities as required by GDPR Article 30. This control documents the organization's complete data processing landscape including purposes, data categories, recipients, transfers, retention, and security measures for regulatory demonstration and internal governance.",
+    controlDescription:
+      "Maintain comprehensive records of all personal data processing activities as required by GDPR Article 30. This control documents the organization's complete data processing landscape including purposes, data categories, recipients, transfers, retention, and security measures for regulatory demonstration and internal governance.",
     controlCategory: "organizational",
-    controlObjective: "Demonstrate compliance and enable data subject rights through documented processing records containing all required elements in an accessible, current format.",
+    controlObjective:
+      "Demonstrate compliance and enable data subject rights through documented processing records containing all required elements in an accessible, current format.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Establish RoPA Template: Create standardized template capturing all Article 30 required elements for controllers and processors, including optional but recommended fields for enhanced governance
 2. Identify All Processing Activities: Conduct comprehensive data mapping to identify all personal data processing across business functions, systems, and third parties
@@ -5376,12 +7438,31 @@ A SaaS company providing HR software to 2,000+ enterprise customers implemented 
 7. Transfer Documentation: For activities involving transfers, verify recipient details and transfer mechanisms are documented
 8. Regulatory Readiness Test: Conduct timed test to produce complete RoPA for regulator request and verify response time meets SLA`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 30", requirement: "Records of processing activities", coverageLevel: "full" },
-      { regulation: "LGPD", article: "Article 37", requirement: "Processing records", coverageLevel: "full" },
-      { regulation: "PIPL", article: "Article 55", requirement: "Processing records", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 30",
+        requirement: "Records of processing activities",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "LGPD",
+        article: "Article 37",
+        requirement: "Processing records",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PIPL",
+        article: "Article 55",
+        requirement: "Processing records",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27701", controlRef: "7.2.8", controlName: "Records related to processing PII" },
+      {
+        framework: "ISO 27701",
+        controlRef: "7.2.8",
+        controlName: "Records related to processing PII",
+      },
     ],
   },
 
@@ -5389,9 +7470,11 @@ A SaaS company providing HR software to 2,000+ enterprise customers implemented 
   {
     controlId: "CTRL-034",
     controlName: "Secure Development Lifecycle",
-    controlDescription: "Integrate security and privacy into the software development lifecycle from design through deployment and maintenance. This control ensures applications processing personal data are built with security and privacy by design principles, reducing vulnerabilities and enabling compliance.",
+    controlDescription:
+      "Integrate security and privacy into the software development lifecycle from design through deployment and maintenance. This control ensures applications processing personal data are built with security and privacy by design principles, reducing vulnerabilities and enabling compliance.",
     controlCategory: "technical",
-    controlObjective: "Build security and privacy into applications from design through deployment by embedding security activities at each SDLC phase with clear gates and accountability.",
+    controlObjective:
+      "Build security and privacy into applications from design through deployment by embedding security activities at each SDLC phase with clear gates and accountability.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define SDLC Security Policy: Establish formal policy requiring security activities at each development phase (requirements, design, implementation, testing, deployment, maintenance) with defined exit criteria
 2. Implement Threat Modeling: Require threat modeling during design phase for all applications processing personal data, using STRIDE/PASTA methodology to identify risks and mitigations
@@ -5423,22 +7506,51 @@ A fintech payment processing company implemented comprehensive Secure SDLC for t
 7. Architecture Review Process: Confirm security architecture reviews are conducted for high-risk applications with documented approvals
 8. Vulnerability Remediation Audit: Review sample of 20 vulnerabilities and verify remediation met SLA or has documented exception`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 25", requirement: "Data protection by design", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 6", requirement: "Secure systems and applications", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC8.1", requirement: "Secure development", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 25",
+        requirement: "Data protection by design",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 6",
+        requirement: "Secure systems and applications",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC8.1",
+        requirement: "Secure development",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.8.25", controlName: "Secure development life cycle" },
-      { framework: "ISO 27001", controlRef: "A.8.26", controlName: "Application security requirements" },
-      { framework: "NIST CSF", controlRef: "PR.DS-7", controlName: "Development and testing separate from production" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.8.25",
+        controlName: "Secure development life cycle",
+      },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.8.26",
+        controlName: "Application security requirements",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.DS-7",
+        controlName: "Development and testing separate from production",
+      },
     ],
   },
   {
     controlId: "CTRL-035",
     controlName: "Code Review and Testing",
-    controlDescription: "Implement mandatory code review and comprehensive security testing for all applications processing personal data. This control ensures vulnerabilities are identified and remediated before production deployment through peer review, static analysis, dynamic testing, and dependency scanning.",
+    controlDescription:
+      "Implement mandatory code review and comprehensive security testing for all applications processing personal data. This control ensures vulnerabilities are identified and remediated before production deployment through peer review, static analysis, dynamic testing, and dependency scanning.",
     controlCategory: "technical",
-    controlObjective: "Identify and remediate security vulnerabilities before production deployment through multi-layered code review and testing processes.",
+    controlObjective:
+      "Identify and remediate security vulnerabilities before production deployment through multi-layered code review and testing processes.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Establish Code Review Requirements: Define mandatory peer review for all code changes with security-focused checklist covering authentication, authorization, input validation, and data protection
 2. Configure Branch Protection: Implement branch protection rules requiring approved reviews before merge, with additional approval from security-trained reviewers for sensitive code paths
@@ -5470,11 +7582,25 @@ A healthcare SaaS company processing PHI implemented comprehensive code review a
 7. Remediation SLA Compliance: Sample 20 vulnerabilities and verify remediation met defined SLAs by severity
 8. Metrics Accuracy: Verify reported security testing metrics are accurate by comparing against source systems`,
     regulatoryMappings: [
-      { regulation: "PCI-DSS", article: "Req 6.3", requirement: "Develop secure applications", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC8.1", requirement: "Change testing", coverageLevel: "full" },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 6.3",
+        requirement: "Develop secure applications",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC8.1",
+        requirement: "Change testing",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.8.27", controlName: "Secure system architecture and engineering" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.8.27",
+        controlName: "Secure system architecture and engineering",
+      },
       { framework: "ISO 27001", controlRef: "A.8.28", controlName: "Secure coding" },
     ],
   },
@@ -5483,9 +7609,11 @@ A healthcare SaaS company processing PHI implemented comprehensive code review a
   {
     controlId: "CTRL-036",
     controlName: "Network Segmentation",
-    controlDescription: "Segment networks to isolate systems processing personal data from less sensitive systems and limit lateral movement in case of breach. This control implements defense-in-depth by creating security zones with controlled traffic flows between segments.",
+    controlDescription:
+      "Segment networks to isolate systems processing personal data from less sensitive systems and limit lateral movement in case of breach. This control implements defense-in-depth by creating security zones with controlled traffic flows between segments.",
     controlCategory: "technical",
-    controlObjective: "Limit lateral movement and contain breaches through network isolation, ensuring personal data systems are protected by segmentation controls.",
+    controlObjective:
+      "Limit lateral movement and contain breaches through network isolation, ensuring personal data systems are protected by segmentation controls.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define Security Zones: Establish network zones based on data sensitivity and function (public DMZ, internal corporate, PII processing, database tier, management) with documented zone purposes
 2. Design Segmentation Architecture: Create network architecture with segments for each zone using VLANs, subnets, and virtual networks with clear boundaries
@@ -5517,9 +7645,24 @@ A retail company with 500 stores and e-commerce platform implemented comprehensi
 7. Monitoring Coverage: Verify network monitoring covers all segment boundaries with alerts for anomalous traffic
 8. Bypass Detection: Attempt common segmentation bypass techniques (DNS tunneling, allowed protocols) and verify detection`,
     regulatoryMappings: [
-      { regulation: "PCI-DSS", article: "Req 1", requirement: "Network security controls", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.312(e)", requirement: "Transmission security", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC6.6", requirement: "Network security", coverageLevel: "full" },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 1",
+        requirement: "Network security controls",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.312(e)",
+        requirement: "Transmission security",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.6",
+        requirement: "Network security",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.20", controlName: "Network security" },
@@ -5530,9 +7673,11 @@ A retail company with 500 stores and e-commerce platform implemented comprehensi
   {
     controlId: "CTRL-037",
     controlName: "Intrusion Detection and Prevention",
-    controlDescription: "Deploy intrusion detection and prevention systems (IDS/IPS) to identify and block network-based attacks targeting systems processing personal data. This control provides real-time threat detection and automated blocking of malicious traffic at network boundaries and critical internal segments.",
+    controlDescription:
+      "Deploy intrusion detection and prevention systems (IDS/IPS) to identify and block network-based attacks targeting systems processing personal data. This control provides real-time threat detection and automated blocking of malicious traffic at network boundaries and critical internal segments.",
     controlCategory: "technical",
-    controlObjective: "Detect and block network-based attacks targeting personal data systems through signature-based and behavioral detection with automated response capabilities.",
+    controlObjective:
+      "Detect and block network-based attacks targeting personal data systems through signature-based and behavioral detection with automated response capabilities.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define Detection Requirements: Identify network segments requiring IDS/IPS protection, prioritizing boundaries around personal data processing systems and external-facing services
 2. Select and Deploy IDS/IPS: Deploy network IDS/IPS appliances at internet boundaries, segment boundaries, and inline for critical personal data systems with appropriate capacity
@@ -5565,7 +7710,12 @@ A fintech company processing consumer loan applications deployed comprehensive I
 8. Efficacy Metrics: Review detection efficacy metrics from recent security testing and verify target thresholds met`,
     regulatoryMappings: [
       { regulation: "PCI-DSS", article: "Req 11.4", requirement: "IDS/IPS", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC7.2", requirement: "Security monitoring", coverageLevel: "partial" },
+      {
+        regulation: "SOC 2",
+        article: "CC7.2",
+        requirement: "Security monitoring",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.22", controlName: "Segregation of networks" },
@@ -5577,9 +7727,11 @@ A fintech company processing consumer loan applications deployed comprehensive I
   {
     controlId: "CTRL-038",
     controlName: "Malware Protection",
-    controlDescription: "Implement comprehensive anti-malware controls on all systems processing personal data including endpoints, servers, and cloud workloads. This control provides defense against ransomware, trojans, spyware, and other malicious software that could compromise personal data confidentiality and availability.",
+    controlDescription:
+      "Implement comprehensive anti-malware controls on all systems processing personal data including endpoints, servers, and cloud workloads. This control provides defense against ransomware, trojans, spyware, and other malicious software that could compromise personal data confidentiality and availability.",
     controlCategory: "technical",
-    controlObjective: "Protect systems from malware that could compromise personal data through layered endpoint protection, real-time detection, and automated response capabilities.",
+    controlObjective:
+      "Protect systems from malware that could compromise personal data through layered endpoint protection, real-time detection, and automated response capabilities.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define Protection Requirements: Identify all systems requiring malware protection including workstations, servers, mobile devices, and cloud instances processing personal data
 2. Select and Deploy EDR/EPP: Deploy enterprise endpoint detection and response (EDR) solution with real-time protection, behavioral analysis, and automated response capabilities
@@ -5611,9 +7763,24 @@ A healthcare organization with 5,000 endpoints deployed CrowdStrike Falcon EDR t
 7. SIEM Integration Verification: Confirm detection events appear in SIEM with appropriate context
 8. Application Control Testing: On systems with execution controls, attempt to run unsigned binary and verify block`,
     regulatoryMappings: [
-      { regulation: "PCI-DSS", article: "Req 5", requirement: "Anti-malware software", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.308(a)(5)", requirement: "Malicious software protection", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC6.8", requirement: "Malware prevention", coverageLevel: "full" },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 5",
+        requirement: "Anti-malware software",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.308(a)(5)",
+        requirement: "Malicious software protection",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.8",
+        requirement: "Malware prevention",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.7", controlName: "Protection against malware" },
@@ -5625,9 +7792,11 @@ A healthcare organization with 5,000 endpoints deployed CrowdStrike Falcon EDR t
   {
     controlId: "CTRL-039",
     controlName: "Cryptographic Key Management",
-    controlDescription: "Implement secure key management for all cryptographic operations protecting personal data throughout the key lifecycle. This control ensures encryption keys are generated, stored, distributed, rotated, and destroyed using industry best practices to maintain data confidentiality.",
+    controlDescription:
+      "Implement secure key management for all cryptographic operations protecting personal data throughout the key lifecycle. This control ensures encryption keys are generated, stored, distributed, rotated, and destroyed using industry best practices to maintain data confidentiality.",
     controlCategory: "technical",
-    controlObjective: "Ensure cryptographic keys are protected throughout their lifecycle from generation through destruction, maintaining the security of encrypted personal data.",
+    controlObjective:
+      "Ensure cryptographic keys are protected throughout their lifecycle from generation through destruction, maintaining the security of encrypted personal data.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Establish Key Management Policy: Define policy covering key types, algorithms, lengths, purposes, rotation periods, and destruction requirements aligned with NIST 800-57 guidelines
 2. Deploy Hardware Security Modules: Implement FIPS 140-2 Level 3 (or higher) HSMs for generation and storage of master keys and high-value encryption keys
@@ -5659,10 +7828,30 @@ A SaaS company encrypting customer data at rest implemented comprehensive key ma
 7. Destruction Audit: Review key destruction certificates for recent customer offboardings and verify completeness
 8. Access Logging Review: Examine key access logs and verify all operations are logged with alerting for anomalies`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Encryption measures", coverageLevel: "partial" },
-      { regulation: "PCI-DSS", article: "Req 3.6", requirement: "Key management procedures", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC6.1", requirement: "Cryptographic key protection", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC6.7", requirement: "Transmission encryption", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Encryption measures",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 3.6",
+        requirement: "Key management procedures",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.1",
+        requirement: "Cryptographic key protection",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.7",
+        requirement: "Transmission encryption",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.24", controlName: "Use of cryptography" },
@@ -5673,9 +7862,11 @@ A SaaS company encrypting customer data at rest implemented comprehensive key ma
   {
     controlId: "CTRL-040",
     controlName: "Crypto-Shredding for Blockchain",
-    controlDescription: "Implement crypto-shredding to achieve deletion of personal data in immutable systems like blockchain and append-only databases. This control enables GDPR right to erasure compliance by destroying encryption keys rather than deleting encrypted data, rendering personal data permanently inaccessible.",
+    controlDescription:
+      "Implement crypto-shredding to achieve deletion of personal data in immutable systems like blockchain and append-only databases. This control enables GDPR right to erasure compliance by destroying encryption keys rather than deleting encrypted data, rendering personal data permanently inaccessible.",
     controlCategory: "technical",
-    controlObjective: "Enable data subject deletion rights in blockchain and immutable storage systems through cryptographic key destruction that renders personal data irrecoverable.",
+    controlObjective:
+      "Enable data subject deletion rights in blockchain and immutable storage systems through cryptographic key destruction that renders personal data irrecoverable.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Design Privacy-Preserving Architecture: Architect blockchain/immutable systems to store personal data encrypted with unique per-subject or per-record encryption keys, never storing plaintext PII on-chain
 2. Implement Key-Per-Subject Model: Generate unique Data Encryption Keys (DEKs) for each data subject, mapping subject identifiers to their DEKs in secure key management system
@@ -5707,18 +7898,32 @@ A fintech company using blockchain for trade finance document verification imple
 7. Irrecoverability Test: After key destruction, attempt to decrypt sample records and verify decryption fails permanently
 8. Audit Trail Completeness: Review crypto-shredding audit logs and verify all required elements are captured for compliance`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 17", requirement: "Right to erasure", coverageLevel: "full" },
-      { regulation: "CCPA", article: "§1798.105", requirement: "Right to delete", coverageLevel: "full" },
-      { regulation: "MiCA", article: "Article 91", requirement: "GDPR compliance", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 17",
+        requirement: "Right to erasure",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "CCPA",
+        article: "§1798.105",
+        requirement: "Right to delete",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "MiCA",
+        article: "Article 91",
+        requirement: "GDPR compliance",
+        coverageLevel: "partial",
+      },
     ],
-    isoMappings: [
-      { framework: "ISO 27701", controlRef: "7.4.5", controlName: "PII disposal" },
-    ],
+    isoMappings: [{ framework: "ISO 27701", controlRef: "7.4.5", controlName: "PII disposal" }],
   },
   {
     controlId: "CTRL-041",
     controlName: "Multi-Factor Authentication",
-    controlDescription: "Require multi-factor authentication for all access to systems containing personal data",
+    controlDescription:
+      "Require multi-factor authentication for all access to systems containing personal data",
     controlCategory: "technical",
     controlObjective: "Prevent unauthorized access through compromised credentials",
     implementationGuidance: `IMPLEMENTATION STEPS:
@@ -5752,19 +7957,39 @@ A healthcare organization with 5,000 employees implemented comprehensive MFA to 
 7. Session Security: Test that MFA is required for new sessions and re-authentication occurs for sensitive operations
 8. Logging Validation: Confirm authentication logs capture MFA method used, success/failure status, and sufficient detail for security investigations`,
     regulatoryMappings: [
-      { regulation: "PCI-DSS", article: "Req 8.4", requirement: "MFA implementation", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.312(d)", requirement: "Person or entity authentication", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC6.1", requirement: "Authentication mechanisms", coverageLevel: "full" },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 8.4",
+        requirement: "MFA implementation",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.312(d)",
+        requirement: "Person or entity authentication",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.1",
+        requirement: "Authentication mechanisms",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.5", controlName: "Secure authentication" },
-      { framework: "NIST CSF", controlRef: "PR.AC-1", controlName: "Identities and credentials managed" },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.AC-1",
+        controlName: "Identities and credentials managed",
+      },
     ],
   },
   {
     controlId: "CTRL-042",
     controlName: "Session Management",
-    controlDescription: "Implement secure session management for applications processing personal data",
+    controlDescription:
+      "Implement secure session management for applications processing personal data",
     controlCategory: "technical",
     controlObjective: "Prevent session hijacking and unauthorized access through active sessions",
     implementationGuidance: `IMPLEMENTATION STEPS:
@@ -5797,13 +8022,32 @@ A SaaS company processing customer personal data implemented comprehensive sessi
 7. Cross-Site Session Testing: Attempt to replay session token from different IP/user-agent and verify session binding controls
 8. Logging Verification: Review session logs to confirm creation, termination, and security events are properly captured with sufficient detail`,
     regulatoryMappings: [
-      { regulation: "PCI-DSS", article: "Req 8.2.8", requirement: "Session idle timeout", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC6.1", requirement: "Logical access security", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC6.2", requirement: "Authentication mechanisms", coverageLevel: "full" },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 8.2.8",
+        requirement: "Session idle timeout",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.1",
+        requirement: "Logical access security",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.2",
+        requirement: "Authentication mechanisms",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.5", controlName: "Secure authentication" },
-      { framework: "ISO 27001", controlRef: "A.8.3", controlName: "Information access restriction" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.8.3",
+        controlName: "Information access restriction",
+      },
       { framework: "NIST CSF", controlRef: "PR.AC-4", controlName: "Access permissions managed" },
     ],
   },
@@ -5844,17 +8088,27 @@ A retail e-commerce platform with 2 million customers implemented privacy by def
 7. Retention Default Review: Verify system applies minimum retention periods by default and extended retention requires justification
 8. Developer Guideline Testing: Review recent feature releases to confirm privacy by default principles were followed in implementation`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 25(2)", requirement: "Data protection by default", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 25(2)",
+        requirement: "Data protection by default",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27701", controlRef: "7.4.2", controlName: "Limit processing" },
-      { framework: "NIST Privacy", controlRef: "CT.DM-P2", controlName: "Data minimization by default" },
+      {
+        framework: "NIST Privacy",
+        controlRef: "CT.DM-P2",
+        controlName: "Data minimization by default",
+      },
     ],
   },
   {
     controlId: "CTRL-044",
     controlName: "Legitimate Interest Assessment",
-    controlDescription: "Conduct and document legitimate interest assessments for processing based on this legal basis",
+    controlDescription:
+      "Conduct and document legitimate interest assessments for processing based on this legal basis",
     controlCategory: "organizational",
     controlObjective: "Ensure legitimate interest processing is lawful and documented",
     implementationGuidance: `IMPLEMENTATION STEPS:
@@ -5888,8 +8142,18 @@ A fintech company processing customer transaction data for fraud detection condu
 7. Privacy Notice Alignment: Verify privacy notices accurately reflect legitimate interest processing described in LIAs
 8. Review Currency: Check that LIAs have been reviewed within required timeframe and remain valid for current processing practices`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 6(1)(f)", requirement: "Legitimate interests basis", coverageLevel: "full" },
-      { regulation: "LGPD", article: "Article 10", requirement: "Legitimate interest requirements", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 6(1)(f)",
+        requirement: "Legitimate interests basis",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "LGPD",
+        article: "Article 10",
+        requirement: "Legitimate interest requirements",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27701", controlRef: "7.2.2", controlName: "Identify lawful basis" },
@@ -5898,7 +8162,8 @@ A fintech company processing customer transaction data for fraud detection condu
   {
     controlId: "CTRL-045",
     controlName: "Data Accuracy Controls",
-    controlDescription: "Implement controls to ensure personal data remains accurate and up-to-date",
+    controlDescription:
+      "Implement controls to ensure personal data remains accurate and up-to-date",
     controlCategory: "organizational",
     controlObjective: "Maintain accuracy of personal data throughout its lifecycle",
     implementationGuidance: `IMPLEMENTATION STEPS:
@@ -5932,12 +8197,31 @@ A healthcare organization managing patient records for 500,000 patients implemen
 7. Periodic Review Evidence: Review documentation of most recent data accuracy audit and verify findings were addressed
 8. Training Verification: Confirm staff with data processing responsibilities have completed required data accuracy training`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 5(1)(d)", requirement: "Accuracy principle", coverageLevel: "full" },
-      { regulation: "LGPD", article: "Article 6(V)", requirement: "Quality principle", coverageLevel: "full" },
-      { regulation: "PIPEDA", article: "Principle 6", requirement: "Accuracy", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 5(1)(d)",
+        requirement: "Accuracy principle",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "LGPD",
+        article: "Article 6(V)",
+        requirement: "Quality principle",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PIPEDA",
+        article: "Principle 6",
+        requirement: "Accuracy",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27701", controlRef: "7.3.6", controlName: "PII correction and rectification" },
+      {
+        framework: "ISO 27701",
+        controlRef: "7.3.6",
+        controlName: "PII correction and rectification",
+      },
     ],
   },
 
@@ -5947,9 +8231,11 @@ A healthcare organization managing patient records for 500,000 patients implemen
   {
     controlId: "CTRL-046",
     controlName: "Firewall Management",
-    controlDescription: "Implement and maintain network perimeter and internal firewall rules to control traffic flow and protect personal data systems",
+    controlDescription:
+      "Implement and maintain network perimeter and internal firewall rules to control traffic flow and protect personal data systems",
     controlCategory: "technical",
-    controlObjective: "Prevent unauthorized network access to systems containing personal data through structured firewall policies",
+    controlObjective:
+      "Prevent unauthorized network access to systems containing personal data through structured firewall policies",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Conduct Network Assessment: Map all network segments, identify systems containing personal data, document traffic flows, and determine security zones requiring firewall protection
 2. Deploy Next-Generation Firewalls: Implement NGFW with stateful inspection, application awareness, intrusion prevention, and SSL/TLS inspection at network perimeter and between security zones
@@ -5981,25 +8267,60 @@ A payment processor handling 50 million card transactions annually implemented e
 7. Documentation Review: Sample firewall rules and verify documentation is complete, accurate, and includes current business owner contact
 8. Rule Recertification: Verify quarterly rule reviews are occurring and business owners have attested to continued need for their rules`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "PCI-DSS", article: "Req 1", requirement: "Install and maintain network security controls", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.312(e)", requirement: "Transmission security", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC6.6", requirement: "Boundary protection", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 9", requirement: "ICT systems protection", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 1",
+        requirement: "Install and maintain network security controls",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.312(e)",
+        requirement: "Transmission security",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.6",
+        requirement: "Boundary protection",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 9",
+        requirement: "ICT systems protection",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.20", controlName: "Networks security" },
       { framework: "ISO 27001", controlRef: "A.8.21", controlName: "Security of network services" },
-      { framework: "NIST CSF", controlRef: "PR.AC-5", controlName: "Network integrity is protected" },
-      { framework: "NIST CSF", controlRef: "PR.PT-4", controlName: "Communications and control networks protected" },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.AC-5",
+        controlName: "Network integrity is protected",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.PT-4",
+        controlName: "Communications and control networks protected",
+      },
     ],
   },
   {
     controlId: "CTRL-047",
     controlName: "Virtual Private Network (VPN)",
-    controlDescription: "Implement secure VPN solutions for remote access to systems containing personal data",
+    controlDescription:
+      "Implement secure VPN solutions for remote access to systems containing personal data",
     controlCategory: "technical",
-    controlObjective: "Ensure secure encrypted remote access to organizational networks and personal data systems",
+    controlObjective:
+      "Ensure secure encrypted remote access to organizational networks and personal data systems",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Select VPN Architecture: Choose between traditional IPSec VPN, SSL/TLS VPN, or Zero Trust Network Access (ZTNA) based on security requirements, user population, and applications requiring remote access
 2. Deploy VPN Infrastructure: Implement highly available VPN concentrators/gateways with AES-256 encryption, TLS 1.3 minimum, and perfect forward secrecy; size for peak concurrent connections
@@ -6031,11 +8352,36 @@ A global consulting firm with 8,000 remote consultants accessing client data imp
 7. Logging Verification: Review VPN logs and confirm all connections are logged with user identity, timestamps, and source information
 8. Failover Testing: Simulate primary VPN concentrator failure and verify seamless failover to secondary with maintained connections`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "PCI-DSS", article: "Req 4.1", requirement: "Strong cryptography for transmission", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.312(e)(1)", requirement: "Transmission security", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC6.7", requirement: "Transmission protection", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 9", requirement: "ICT systems security", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 4.1",
+        requirement: "Strong cryptography for transmission",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.312(e)(1)",
+        requirement: "Transmission security",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.7",
+        requirement: "Transmission protection",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 9",
+        requirement: "ICT systems security",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.20", controlName: "Networks security" },
@@ -6047,9 +8393,11 @@ A global consulting firm with 8,000 remote consultants accessing client data imp
   {
     controlId: "CTRL-048",
     controlName: "Web Application Firewall (WAF)",
-    controlDescription: "Deploy web application firewalls to protect web applications processing personal data from common attacks",
+    controlDescription:
+      "Deploy web application firewalls to protect web applications processing personal data from common attacks",
     controlCategory: "technical",
-    controlObjective: "Protect web applications from OWASP Top 10 and other web-based attacks that could compromise personal data",
+    controlObjective:
+      "Protect web applications from OWASP Top 10 and other web-based attacks that could compromise personal data",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Inventory Web Applications: Identify all public-facing web applications and APIs processing personal data, documenting technology stacks, traffic patterns, and criticality levels
 2. Select WAF Deployment Mode: Choose between cloud WAF (Cloudflare, AWS WAF), on-premises appliance, or hybrid based on application architecture, traffic volume, and latency requirements
@@ -6081,24 +8429,58 @@ An e-commerce platform processing 2 million customer accounts and handling PCI c
 7. Logging and Alerting: Trigger test attacks and verify logs are captured correctly and alerts fire per configuration
 8. Failover Testing: Test WAF high availability by simulating primary node failure and verify traffic continues to be protected`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "PCI-DSS", article: "Req 6.4", requirement: "Web application security", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC6.6", requirement: "Boundary protection", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 9", requirement: "Protection of ICT systems", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 6.4",
+        requirement: "Web application security",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.6",
+        requirement: "Boundary protection",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 9",
+        requirement: "Protection of ICT systems",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.20", controlName: "Networks security" },
-      { framework: "ISO 27001", controlRef: "A.8.26", controlName: "Application security requirements" },
-      { framework: "NIST CSF", controlRef: "PR.DS-5", controlName: "Protections against data leaks implemented" },
-      { framework: "NIST CSF", controlRef: "DE.CM-1", controlName: "Network monitored to detect cybersecurity events" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.8.26",
+        controlName: "Application security requirements",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.DS-5",
+        controlName: "Protections against data leaks implemented",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "DE.CM-1",
+        controlName: "Network monitored to detect cybersecurity events",
+      },
     ],
   },
   {
     controlId: "CTRL-049",
     controlName: "DNS Security",
-    controlDescription: "Implement DNS security controls including DNSSEC validation and DNS filtering to protect against DNS-based attacks",
+    controlDescription:
+      "Implement DNS security controls including DNSSEC validation and DNS filtering to protect against DNS-based attacks",
     controlCategory: "technical",
-    controlObjective: "Prevent DNS-based attacks including spoofing, cache poisoning, and malicious domain access",
+    controlObjective:
+      "Prevent DNS-based attacks including spoofing, cache poisoning, and malicious domain access",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Implement DNSSEC: Enable DNSSEC signing for all organization-owned domains to prevent DNS spoofing and cache poisoning; configure DNSSEC validation on recursive resolvers
 2. Deploy Protective DNS: Implement DNS filtering service (Cisco Umbrella, Cloudflare Gateway, Infoblox BloxOne) to block access to known malicious, phishing, and command-and-control domains
@@ -6130,10 +8512,30 @@ A financial services firm with 15,000 employees implemented comprehensive DNS se
 7. Anomaly Detection: Simulate DNS tunneling or high-volume queries and verify SIEM detection rules trigger alerts
 8. Response Testing: Execute tabletop exercise for DNS-based incident and verify response procedures are followed`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "PCI-DSS", article: "Req 1", requirement: "Network security controls", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC6.6", requirement: "Boundary protection", coverageLevel: "partial" },
-      { regulation: "DORA", article: "Article 9", requirement: "ICT network security", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 1",
+        requirement: "Network security controls",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.6",
+        requirement: "Boundary protection",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 9",
+        requirement: "ICT network security",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.20", controlName: "Networks security" },
@@ -6149,9 +8551,11 @@ A financial services firm with 15,000 employees implemented comprehensive DNS se
   {
     controlId: "CTRL-050",
     controlName: "Single Sign-On (SSO)",
-    controlDescription: "Implement centralized single sign-on for unified identity management and access to systems containing personal data",
+    controlDescription:
+      "Implement centralized single sign-on for unified identity management and access to systems containing personal data",
     controlCategory: "technical",
-    controlObjective: "Provide secure centralized authentication reducing password fatigue and enabling consistent access controls",
+    controlObjective:
+      "Provide secure centralized authentication reducing password fatigue and enabling consistent access controls",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Select Identity Provider: Evaluate and deploy enterprise identity provider (Okta, Azure AD, Ping Identity) supporting SAML 2.0 and OIDC protocols with capacity for all users and applications
 2. Inventory Applications: Create comprehensive inventory of all applications requiring SSO integration, prioritizing those processing personal data and documenting integration requirements
@@ -6183,24 +8587,54 @@ A healthcare technology company with 1,200 employees and 85 SaaS applications im
 7. Failover Testing: Simulate primary identity provider failure and verify seamless failover maintains authentication services
 8. Logging Verification: Review authentication logs and verify all login attempts (success and failure) are captured with sufficient detail`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC6.1", requirement: "Logical access security", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.312(d)", requirement: "Person or entity authentication", coverageLevel: "partial" },
-      { regulation: "DORA", article: "Article 9", requirement: "Access control policies", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.1",
+        requirement: "Logical access security",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.312(d)",
+        requirement: "Person or entity authentication",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 9",
+        requirement: "Access control policies",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.5", controlName: "Secure authentication" },
       { framework: "ISO 27001", controlRef: "A.5.16", controlName: "Identity management" },
-      { framework: "NIST CSF", controlRef: "PR.AC-1", controlName: "Identities and credentials managed" },
-      { framework: "NIST CSF", controlRef: "PR.AC-7", controlName: "Users, devices, and assets authenticated" },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.AC-1",
+        controlName: "Identities and credentials managed",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.AC-7",
+        controlName: "Users, devices, and assets authenticated",
+      },
     ],
   },
   {
     controlId: "CTRL-051",
     controlName: "Privileged Access Management (PAM)",
-    controlDescription: "Implement privileged access management to control and monitor administrative access to personal data systems",
+    controlDescription:
+      "Implement privileged access management to control and monitor administrative access to personal data systems",
     controlCategory: "technical",
-    controlObjective: "Secure privileged accounts that have elevated access to personal data and critical systems",
+    controlObjective:
+      "Secure privileged accounts that have elevated access to personal data and critical systems",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Inventory Privileged Accounts: Discover and catalog all privileged accounts across systems, applications, databases, network devices, and cloud environments including local admin, service accounts, and emergency accounts
 2. Deploy PAM Platform: Implement enterprise PAM solution (CyberArk, BeyondTrust, Delinea) with secure vault for credential storage, session management, and privileged access workflows
@@ -6232,25 +8666,56 @@ A retail bank with 200 database administrators and system engineers implemented 
 7. Account Segregation Testing: Verify privileged accounts cannot be used for non-administrative activities and standard accounts cannot access privileged functions
 8. Monitoring Verification: Perform test privileged access during off-hours or with unusual patterns and verify alerts are generated appropriately`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 8.6", requirement: "Privileged access management", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC6.1", requirement: "Logical access controls", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.312(a)(1)", requirement: "Access controls", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 9", requirement: "Access rights management", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 8.6",
+        requirement: "Privileged access management",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.1",
+        requirement: "Logical access controls",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.312(a)(1)",
+        requirement: "Access controls",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 9",
+        requirement: "Access rights management",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.2", controlName: "Privileged access rights" },
       { framework: "ISO 27001", controlRef: "A.8.5", controlName: "Secure authentication" },
       { framework: "NIST CSF", controlRef: "PR.AC-4", controlName: "Access permissions managed" },
-      { framework: "NIST CSF", controlRef: "PR.AT-2", controlName: "Privileged users understand responsibilities" },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.AT-2",
+        controlName: "Privileged users understand responsibilities",
+      },
     ],
   },
   {
     controlId: "CTRL-052",
     controlName: "Identity Lifecycle Management",
-    controlDescription: "Implement joiner/mover/leaver processes for identity and access management throughout employment lifecycle",
+    controlDescription:
+      "Implement joiner/mover/leaver processes for identity and access management throughout employment lifecycle",
     controlCategory: "organizational",
-    controlObjective: "Ensure appropriate access provisioning and de-provisioning as personnel roles change",
+    controlObjective:
+      "Ensure appropriate access provisioning and de-provisioning as personnel roles change",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define Role-Based Access Model: Create role definitions mapping job functions to required system access, establishing baseline entitlements for each role in the organization
 2. Integrate HR Systems: Connect identity management platform to HR system (Workday, SAP SuccessFactors, BambooHR) to receive real-time triggers for hire, transfer, and termination events
@@ -6282,25 +8747,64 @@ A pharmaceutical company with 12,000 employees implemented comprehensive identit
 7. Audit Trail Testing: Query identity lifecycle logs and verify all events (create, modify, disable) are captured with complete metadata
 8. Orphaned Account Detection: Run report to identify any accounts without corresponding active HR record and verify cleanup process`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC6.2", requirement: "Access provisioning", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC6.3", requirement: "Access removal", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.308(a)(3)", requirement: "Workforce security", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 8.2", requirement: "User identification management", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.2",
+        requirement: "Access provisioning",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.3",
+        requirement: "Access removal",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.308(a)(3)",
+        requirement: "Workforce security",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 8.2",
+        requirement: "User identification management",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.6.1", controlName: "Screening" },
-      { framework: "ISO 27001", controlRef: "A.6.2", controlName: "Terms and conditions of employment" },
-      { framework: "ISO 27001", controlRef: "A.6.5", controlName: "Responsibilities after termination" },
-      { framework: "NIST CSF", controlRef: "PR.AC-1", controlName: "Identities and credentials managed" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.6.2",
+        controlName: "Terms and conditions of employment",
+      },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.6.5",
+        controlName: "Responsibilities after termination",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.AC-1",
+        controlName: "Identities and credentials managed",
+      },
     ],
   },
   {
     controlId: "CTRL-053",
     controlName: "Service Account Management",
-    controlDescription: "Implement controls for non-human identity and service account management in systems processing personal data",
+    controlDescription:
+      "Implement controls for non-human identity and service account management in systems processing personal data",
     controlCategory: "technical",
-    controlObjective: "Secure and govern service accounts and machine identities with access to personal data",
+    controlObjective:
+      "Secure and govern service accounts and machine identities with access to personal data",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Discover Service Accounts: Scan all systems, applications, and cloud environments to identify service accounts, API keys, and machine identities, including undocumented and orphaned accounts
 2. Assign Ownership: Designate accountable owner (human) for each service account responsible for access reviews, credential management, and decommissioning when no longer needed
@@ -6332,15 +8836,39 @@ A SaaS provider with 450 microservices implemented comprehensive service account
 7. Interactive Login Testing: Attempt interactive login using service account credentials and verify it is blocked and generates alert
 8. Dormant Account Detection: Identify service accounts with no authentication events in 90+ days and verify review/decommissioning process`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "PCI-DSS", article: "Req 8.6", requirement: "Authentication management", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC6.1", requirement: "Logical access security", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 9", requirement: "Access control management", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 8.6",
+        requirement: "Authentication management",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.1",
+        requirement: "Logical access security",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 9",
+        requirement: "Access control management",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.2", controlName: "Privileged access rights" },
       { framework: "ISO 27001", controlRef: "A.5.16", controlName: "Identity management" },
-      { framework: "NIST CSF", controlRef: "PR.AC-1", controlName: "Identities and credentials managed" },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.AC-1",
+        controlName: "Identities and credentials managed",
+      },
       { framework: "NIST CSF", controlRef: "PR.AC-4", controlName: "Access permissions managed" },
     ],
   },
@@ -6351,9 +8879,11 @@ A SaaS provider with 450 microservices implemented comprehensive service account
   {
     controlId: "CTRL-054",
     controlName: "Endpoint Detection and Response (EDR)",
-    controlDescription: "Deploy advanced endpoint detection and response capabilities on all endpoints accessing personal data",
+    controlDescription:
+      "Deploy advanced endpoint detection and response capabilities on all endpoints accessing personal data",
     controlCategory: "technical",
-    controlObjective: "Detect, investigate, and respond to advanced threats targeting endpoints with personal data access",
+    controlObjective:
+      "Detect, investigate, and respond to advanced threats targeting endpoints with personal data access",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Inventory Endpoints: Catalog all endpoints (workstations, laptops, servers) that access personal data systems, establishing complete deployment scope for EDR coverage
 2. Deploy EDR Agents: Install EDR solution (CrowdStrike Falcon, Microsoft Defender for Endpoint, SentinelOne) on all endpoints with centralized management console for policy deployment
@@ -6385,25 +8915,56 @@ A healthcare network with 8,500 endpoints across 45 facilities deployed enterpri
 7. Threat Intelligence Testing: Verify EDR is receiving and applying current threat intelligence feeds with recent indicators of compromise
 8. Threat Hunting Verification: Review recent threat hunting activities and verify proactive investigation is occurring with documented findings`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "PCI-DSS", article: "Req 5", requirement: "Protect against malware", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.308(a)(5)", requirement: "Security awareness and training", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC6.8", requirement: "Malware prevention", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 10", requirement: "Detection of anomalous activities", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 5",
+        requirement: "Protect against malware",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.308(a)(5)",
+        requirement: "Security awareness and training",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.8",
+        requirement: "Malware prevention",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 10",
+        requirement: "Detection of anomalous activities",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.7", controlName: "Protection against malware" },
       { framework: "NIST CSF", controlRef: "DE.CM-4", controlName: "Malicious code is detected" },
       { framework: "NIST CSF", controlRef: "DE.AE-2", controlName: "Detected events are analyzed" },
-      { framework: "NIST CSF", controlRef: "RS.AN-1", controlName: "Notifications from detection systems investigated" },
+      {
+        framework: "NIST CSF",
+        controlRef: "RS.AN-1",
+        controlName: "Notifications from detection systems investigated",
+      },
     ],
   },
   {
     controlId: "CTRL-055",
     controlName: "Device Hardening",
-    controlDescription: "Implement secure baseline configurations for all devices accessing personal data",
+    controlDescription:
+      "Implement secure baseline configurations for all devices accessing personal data",
     controlCategory: "technical",
-    controlObjective: "Reduce attack surface through standardized secure configurations on endpoints",
+    controlObjective:
+      "Reduce attack surface through standardized secure configurations on endpoints",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define Security Baselines: Develop secure configuration standards based on CIS Benchmarks, DISA STIGs, or vendor security guides for each operating system and device type in the environment
 2. Document Configuration Standards: Create detailed configuration documentation specifying required settings, prohibited configurations, and rationale for each security requirement
@@ -6435,25 +8996,64 @@ A financial services firm with 6,000 Windows endpoints implemented comprehensive
 7. Remediation Process Testing: Simulate configuration drift and verify remediation workflow is triggered and SLA is met
 8. Penetration Testing: Include configuration hardening bypass attempts in penetration test scope to validate hardening effectiveness`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "PCI-DSS", article: "Req 2", requirement: "Secure system configurations", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.312(c)", requirement: "Integrity controls", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC6.1", requirement: "System security", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 9", requirement: "ICT security policies", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 2",
+        requirement: "Secure system configurations",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.312(c)",
+        requirement: "Integrity controls",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.1",
+        requirement: "System security",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 9",
+        requirement: "ICT security policies",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.9", controlName: "Configuration management" },
-      { framework: "ISO 27001", controlRef: "A.8.19", controlName: "Installation of software on operational systems" },
-      { framework: "NIST CSF", controlRef: "PR.IP-1", controlName: "Baseline configuration created and maintained" },
-      { framework: "NIST CSF", controlRef: "PR.IP-3", controlName: "Configuration change control in place" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.8.19",
+        controlName: "Installation of software on operational systems",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.IP-1",
+        controlName: "Baseline configuration created and maintained",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.IP-3",
+        controlName: "Configuration change control in place",
+      },
     ],
   },
   {
     controlId: "CTRL-056",
     controlName: "Mobile Device Management (MDM)",
-    controlDescription: "Implement mobile device management for BYOD and corporate devices accessing personal data",
+    controlDescription:
+      "Implement mobile device management for BYOD and corporate devices accessing personal data",
     controlCategory: "technical",
-    controlObjective: "Secure mobile devices with access to personal data through centralized management and policy enforcement",
+    controlObjective:
+      "Secure mobile devices with access to personal data through centralized management and policy enforcement",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define Device Strategy: Establish policies for corporate-owned vs. BYOD devices, determining security requirements, supported platforms (iOS, Android), and acceptable use policies for each category
 2. Deploy MDM Platform: Implement enterprise MDM/UEM solution (Microsoft Intune, VMware Workspace ONE, Jamf) with enrollment capacity for all devices accessing corporate resources
@@ -6485,14 +9085,38 @@ A healthcare system with 4,500 clinicians using mobile devices to access patient
 7. Conditional Access Testing: Attempt to access protected resources from non-enrolled or non-compliant device and verify access is blocked
 8. Compliance Reporting: Review compliance dashboard and verify accurate reporting of device status with alerts for non-compliance`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "HIPAA", article: "§164.312(d)", requirement: "Device and media controls", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC6.7", requirement: "Mobile device security", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 2.3", requirement: "Secure wireless environments", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.312(d)",
+        requirement: "Device and media controls",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.7",
+        requirement: "Mobile device security",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 2.3",
+        requirement: "Secure wireless environments",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.1", controlName: "User endpoint devices" },
-      { framework: "ISO 27001", controlRef: "A.7.9", controlName: "Security of assets off-premises" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.7.9",
+        controlName: "Security of assets off-premises",
+      },
       { framework: "NIST CSF", controlRef: "PR.AC-3", controlName: "Remote access is managed" },
       { framework: "NIST CSF", controlRef: "PR.DS-1", controlName: "Data-at-rest is protected" },
     ],
@@ -6500,7 +9124,8 @@ A healthcare system with 4,500 clinicians using mobile devices to access patient
   {
     controlId: "CTRL-057",
     controlName: "Removable Media Controls",
-    controlDescription: "Implement controls for USB devices and external storage to prevent unauthorized data transfer",
+    controlDescription:
+      "Implement controls for USB devices and external storage to prevent unauthorized data transfer",
     controlCategory: "technical",
     controlObjective: "Prevent data exfiltration and malware introduction through removable media",
     implementationGuidance: `IMPLEMENTATION STEPS:
@@ -6534,24 +9159,50 @@ A law firm with 800 attorneys and staff handling confidential client data implem
 7. Alternative Solutions Testing: Verify secure file transfer alternatives are functional and accessible to users with legitimate transfer needs
 8. Bypass Testing: Attempt to bypass USB controls through various methods (phone storage, camera) and verify controls address common evasion techniques`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "PCI-DSS", article: "Req 9.6", requirement: "Media controls", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.310(d)", requirement: "Device and media controls", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC6.7", requirement: "Media protection", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 9.6",
+        requirement: "Media controls",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.310(d)",
+        requirement: "Device and media controls",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.7",
+        requirement: "Media protection",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.7.10", controlName: "Storage media" },
       { framework: "ISO 27001", controlRef: "A.8.12", controlName: "Data leakage prevention" },
-      { framework: "NIST CSF", controlRef: "PR.DS-5", controlName: "Protections against data leaks" },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.DS-5",
+        controlName: "Protections against data leaks",
+      },
       { framework: "NIST CSF", controlRef: "PR.PT-2", controlName: "Removable media is protected" },
     ],
   },
   {
     controlId: "CTRL-058",
     controlName: "Host-based Firewall",
-    controlDescription: "Implement host-based firewalls on all endpoints to control network traffic at the device level",
+    controlDescription:
+      "Implement host-based firewalls on all endpoints to control network traffic at the device level",
     controlCategory: "technical",
-    controlObjective: "Provide defense-in-depth network protection at the endpoint level for personal data systems",
+    controlObjective:
+      "Provide defense-in-depth network protection at the endpoint level for personal data systems",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Assess Current State: Inventory all endpoints and evaluate current host firewall configurations, identifying gaps in coverage and inconsistent policies across the fleet
 2. Define Firewall Baseline: Establish standard firewall rule sets for different device roles (workstations, servers, laptops) with default-deny for inbound connections and controlled outbound access
@@ -6583,10 +9234,30 @@ A retail chain with 2,500 POS terminals and 1,200 back-office workstations imple
 7. Network Profile Testing: Connect endpoint to different network types and verify appropriate firewall profile activates automatically
 8. Compliance Monitoring Testing: Disable firewall on test endpoint and verify compliance system detects and reports the non-compliance`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "PCI-DSS", article: "Req 1.4", requirement: "Personal firewall software", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC6.6", requirement: "System boundary protection", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.312(e)", requirement: "Transmission security", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 1.4",
+        requirement: "Personal firewall software",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.6",
+        requirement: "System boundary protection",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.312(e)",
+        requirement: "Transmission security",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.20", controlName: "Networks security" },
@@ -6602,9 +9273,11 @@ A retail chain with 2,500 POS terminals and 1,200 back-office workstations imple
   {
     controlId: "CTRL-059",
     controlName: "Cloud Security Posture Management (CSPM)",
-    controlDescription: "Implement continuous cloud security posture monitoring to detect misconfigurations affecting personal data",
+    controlDescription:
+      "Implement continuous cloud security posture monitoring to detect misconfigurations affecting personal data",
     controlCategory: "technical",
-    controlObjective: "Identify and remediate cloud misconfigurations that could expose personal data",
+    controlObjective:
+      "Identify and remediate cloud misconfigurations that could expose personal data",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Inventory Cloud Environments: Document all cloud accounts across providers (AWS, Azure, GCP), identifying those containing personal data and establishing CSPM coverage scope
 2. Deploy CSPM Platform: Implement CSPM solution (Prisma Cloud, Wiz, Orca, or cloud-native tools) with read access to all cloud accounts for continuous security assessment
@@ -6636,24 +9309,58 @@ A fintech company with 85 AWS accounts and 12 Azure subscriptions processing fin
 7. Change Monitoring Testing: Make security-relevant change to cloud resource and verify CSPM detects and alerts on the change in real-time
 8. False Positive Review: Sample recent findings and verify accuracy, documenting any false positives and tuning required`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC6.1", requirement: "System security configurations", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 2", requirement: "Secure configurations", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 9", requirement: "ICT security", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.1",
+        requirement: "System security configurations",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 2",
+        requirement: "Secure configurations",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 9",
+        requirement: "ICT security",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.9", controlName: "Configuration management" },
-      { framework: "ISO 27001", controlRef: "A.5.23", controlName: "Information security for cloud services" },
-      { framework: "NIST CSF", controlRef: "ID.RA-1", controlName: "Asset vulnerabilities identified" },
-      { framework: "NIST CSF", controlRef: "PR.IP-1", controlName: "Baseline configuration maintained" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.5.23",
+        controlName: "Information security for cloud services",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "ID.RA-1",
+        controlName: "Asset vulnerabilities identified",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.IP-1",
+        controlName: "Baseline configuration maintained",
+      },
     ],
   },
   {
     controlId: "CTRL-060",
     controlName: "Container Security",
-    controlDescription: "Implement security controls for Docker containers and Kubernetes environments processing personal data",
+    controlDescription:
+      "Implement security controls for Docker containers and Kubernetes environments processing personal data",
     controlCategory: "technical",
-    controlObjective: "Secure containerized applications and orchestration platforms that handle personal data",
+    controlObjective:
+      "Secure containerized applications and orchestration platforms that handle personal data",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Secure Base Images: Establish approved base image catalog using minimal images (distroless, Alpine), scan for vulnerabilities, and require all workloads to use approved bases
 2. Integrate Image Scanning: Deploy container image scanning in CI/CD pipeline (Trivy, Snyk Container, Aqua) with policy gates blocking deployment of images with critical/high vulnerabilities
@@ -6685,24 +9392,58 @@ A digital banking platform running 340 microservices on Kubernetes implemented c
 7. Registry Security Testing: Attempt to pull image from unauthorized registry and verify deployment is blocked
 8. Secrets Management Testing: Verify secrets are injected at runtime and not embedded in container images or environment variables`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC6.1", requirement: "System security", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 6", requirement: "Secure systems development", coverageLevel: "partial" },
-      { regulation: "DORA", article: "Article 9", requirement: "ICT system security", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.1",
+        requirement: "System security",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 6",
+        requirement: "Secure systems development",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 9",
+        requirement: "ICT system security",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.8.25", controlName: "Secure development life cycle" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.8.25",
+        controlName: "Secure development life cycle",
+      },
       { framework: "ISO 27001", controlRef: "A.8.31", controlName: "Separation of environments" },
-      { framework: "NIST CSF", controlRef: "PR.DS-6", controlName: "Integrity checking mechanisms" },
-      { framework: "NIST CSF", controlRef: "PR.IP-2", controlName: "System development life cycle implemented" },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.DS-6",
+        controlName: "Integrity checking mechanisms",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.IP-2",
+        controlName: "System development life cycle implemented",
+      },
     ],
   },
   {
     controlId: "CTRL-061",
     controlName: "Infrastructure as Code Security",
-    controlDescription: "Implement security scanning for Terraform, CloudFormation, and other IaC templates defining personal data infrastructure",
+    controlDescription:
+      "Implement security scanning for Terraform, CloudFormation, and other IaC templates defining personal data infrastructure",
     controlCategory: "technical",
-    controlObjective: "Prevent insecure infrastructure deployments through automated IaC security scanning",
+    controlObjective:
+      "Prevent insecure infrastructure deployments through automated IaC security scanning",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Select IaC Scanning Tools: Deploy static analysis tools like Checkov, tfsec, or Terrascan that support your IaC languages (Terraform, CloudFormation, Pulumi, Ansible)
 2. Integrate into CI/CD Pipeline: Add IaC scanning as mandatory stage in deployment pipelines with fail-fast configuration for critical findings before any infrastructure provisioning occurs
@@ -6734,24 +9475,54 @@ A healthcare SaaS platform managing 2.3 million patient records across 340 Terra
 7. False Positive Assessment: Analyze last 100 scan findings and verify false positive rate is below acceptable threshold (target: under 10%)
 8. Remediation Tracking: Verify all high/critical IaC findings are tracked in issue management system with defined remediation timelines and closure verification`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 25", requirement: "Data protection by design", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC8.1", requirement: "Change management", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 6.3", requirement: "Secure development", coverageLevel: "partial" },
-      { regulation: "DORA", article: "Article 9", requirement: "ICT change management", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 25",
+        requirement: "Data protection by design",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC8.1",
+        requirement: "Change management",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 6.3",
+        requirement: "Secure development",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 9",
+        requirement: "ICT change management",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.8.25", controlName: "Secure development life cycle" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.8.25",
+        controlName: "Secure development life cycle",
+      },
       { framework: "ISO 27001", controlRef: "A.8.32", controlName: "Change management" },
       { framework: "NIST CSF", controlRef: "PR.IP-3", controlName: "Configuration change control" },
-      { framework: "NIST CSF", controlRef: "DE.CM-8", controlName: "Vulnerability scans performed" },
+      {
+        framework: "NIST CSF",
+        controlRef: "DE.CM-8",
+        controlName: "Vulnerability scans performed",
+      },
     ],
   },
   {
     controlId: "CTRL-062",
     controlName: "Cloud Access Security Broker (CASB)",
-    controlDescription: "Implement CASB to control shadow IT and protect personal data in cloud applications",
+    controlDescription:
+      "Implement CASB to control shadow IT and protect personal data in cloud applications",
     controlCategory: "technical",
-    controlObjective: "Gain visibility and control over cloud application usage and personal data exposure",
+    controlObjective:
+      "Gain visibility and control over cloud application usage and personal data exposure",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Deploy CASB Solution: Select and implement CASB (Microsoft Defender for Cloud Apps, Netskope, or Zscaler) in inline mode for real-time control or API mode for sanctioned application monitoring
 2. Discover Cloud Applications: Enable cloud discovery to identify all cloud services accessed by employees, categorizing them by risk level, compliance certifications, and data handling practices
@@ -6783,22 +9554,55 @@ A retail conglomerate with 12,000 employees and 340 retail locations deployed Ne
 7. Shadow IT Reporting: Review shadow IT reports for accuracy and completeness, verifying high-risk applications are identified and tracked
 8. Incident Response Testing: Trigger test DLP violation and verify incident is logged, alert is generated, and response playbook executes correctly`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC6.7", requirement: "Data protection", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 4", requirement: "Protect transmitted data", coverageLevel: "partial" },
-      { regulation: "HIPAA", article: "§164.312(e)", requirement: "Transmission security", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.7",
+        requirement: "Data protection",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 4",
+        requirement: "Protect transmitted data",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.312(e)",
+        requirement: "Transmission security",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.5.23", controlName: "Information security for cloud services" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.5.23",
+        controlName: "Information security for cloud services",
+      },
       { framework: "ISO 27001", controlRef: "A.8.12", controlName: "Data leakage prevention" },
-      { framework: "NIST CSF", controlRef: "PR.DS-5", controlName: "Protections against data leaks" },
-      { framework: "NIST CSF", controlRef: "ID.AM-2", controlName: "Software platforms inventoried" },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.DS-5",
+        controlName: "Protections against data leaks",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "ID.AM-2",
+        controlName: "Software platforms inventoried",
+      },
     ],
   },
   {
     controlId: "CTRL-063",
     controlName: "Serverless Security",
-    controlDescription: "Implement security controls for Lambda functions and serverless architectures processing personal data",
+    controlDescription:
+      "Implement security controls for Lambda functions and serverless architectures processing personal data",
     controlCategory: "technical",
     controlObjective: "Secure serverless functions that process or access personal data",
     implementationGuidance: `IMPLEMENTATION STEPS:
@@ -6832,16 +9636,44 @@ A fintech startup processing 2.4 million loan applications annually through 67 A
 7. Monitoring Validation: Process test personal data through functions and verify access is logged with appropriate detail for audit requirements
 8. Input Validation Testing: Send malformed requests with injection payloads to function endpoints and verify validation rejects malicious inputs`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC6.1", requirement: "Logical access controls", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 6", requirement: "Secure systems development", coverageLevel: "partial" },
-      { regulation: "DORA", article: "Article 9", requirement: "ICT system security", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.1",
+        requirement: "Logical access controls",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 6",
+        requirement: "Secure systems development",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 9",
+        requirement: "ICT system security",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.8.25", controlName: "Secure development life cycle" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.8.25",
+        controlName: "Secure development life cycle",
+      },
       { framework: "ISO 27001", controlRef: "A.8.9", controlName: "Configuration management" },
       { framework: "NIST CSF", controlRef: "PR.AC-4", controlName: "Access permissions managed" },
-      { framework: "NIST CSF", controlRef: "PR.DS-6", controlName: "Integrity checking implemented" },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.DS-6",
+        controlName: "Integrity checking implemented",
+      },
     ],
   },
 
@@ -6851,9 +9683,11 @@ A fintech startup processing 2.4 million loan applications annually through 67 A
   {
     controlId: "CTRL-064",
     controlName: "Static Application Security Testing (SAST)",
-    controlDescription: "Implement static code analysis to identify security vulnerabilities in source code handling personal data",
+    controlDescription:
+      "Implement static code analysis to identify security vulnerabilities in source code handling personal data",
     controlCategory: "technical",
-    controlObjective: "Identify and remediate security vulnerabilities in application code before deployment",
+    controlObjective:
+      "Identify and remediate security vulnerabilities in application code before deployment",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Select SAST Tooling: Deploy enterprise SAST solution (SonarQube, Checkmarx, Veracode, or Semgrep) supporting all languages in use with focus on personal data handling patterns
 2. Integrate into CI/CD Pipeline: Add SAST scanning as mandatory stage in all build pipelines with fail-fast configuration for critical vulnerabilities, running on every commit and pull request
@@ -6885,24 +9719,58 @@ A SaaS platform processing customer data for 4,200 enterprise clients deployed S
 7. Remediation Workflow Testing: Verify vulnerability findings create tickets in issue tracker with correct severity, assignment, and SLA
 8. False Positive Analysis: Review sample of 50 recent findings to verify false positive rate is acceptable (target: under 15%) and tuning is effective`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 25", requirement: "Data protection by design", coverageLevel: "partial" },
-      { regulation: "PCI-DSS", article: "Req 6.3", requirement: "Secure software development", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC8.1", requirement: "Secure development", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 9", requirement: "ICT security", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 25",
+        requirement: "Data protection by design",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 6.3",
+        requirement: "Secure software development",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC8.1",
+        requirement: "Secure development",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 9",
+        requirement: "ICT security",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.8.25", controlName: "Secure development life cycle" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.8.25",
+        controlName: "Secure development life cycle",
+      },
       { framework: "ISO 27001", controlRef: "A.8.28", controlName: "Secure coding" },
-      { framework: "NIST CSF", controlRef: "PR.DS-6", controlName: "Integrity checking mechanisms" },
-      { framework: "NIST CSF", controlRef: "DE.CM-8", controlName: "Vulnerability scans performed" },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.DS-6",
+        controlName: "Integrity checking mechanisms",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "DE.CM-8",
+        controlName: "Vulnerability scans performed",
+      },
     ],
   },
   {
     controlId: "CTRL-065",
     controlName: "Dynamic Application Security Testing (DAST)",
-    controlDescription: "Implement runtime security testing of applications processing personal data",
+    controlDescription:
+      "Implement runtime security testing of applications processing personal data",
     controlCategory: "technical",
-    controlObjective: "Identify runtime vulnerabilities in deployed applications that could expose personal data",
+    controlObjective:
+      "Identify runtime vulnerabilities in deployed applications that could expose personal data",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Deploy DAST Platform: Implement enterprise DAST solution (OWASP ZAP, Burp Suite Enterprise, or HCL AppScan) configured for web application and API testing
 2. Configure Authenticated Scanning: Set up authenticated scans using service accounts with appropriate access levels to test functionality behind login, ensuring coverage of protected personal data endpoints
@@ -6934,24 +9802,58 @@ A healthcare technology company protecting 8.7 million patient records across 23
 7. Correlation Analysis: Compare sample of 20 DAST findings with SAST results to verify correlation process accurately maps related vulnerabilities
 8. Remediation Verification: Select 5 previously-identified vulnerabilities and verify fixes were implemented and confirmed through re-scan`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security testing", coverageLevel: "partial" },
-      { regulation: "PCI-DSS", article: "Req 6.3", requirement: "Application testing", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC8.1", requirement: "System testing", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 25", requirement: "ICT system testing", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security testing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 6.3",
+        requirement: "Application testing",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC8.1",
+        requirement: "System testing",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 25",
+        requirement: "ICT system testing",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.8.29", controlName: "Security testing in development and acceptance" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.8.29",
+        controlName: "Security testing in development and acceptance",
+      },
       { framework: "ISO 27001", controlRef: "A.8.27", controlName: "Secure system architecture" },
-      { framework: "NIST CSF", controlRef: "DE.CM-8", controlName: "Vulnerability scans performed" },
-      { framework: "NIST CSF", controlRef: "PR.IP-12", controlName: "Vulnerability management plan developed" },
+      {
+        framework: "NIST CSF",
+        controlRef: "DE.CM-8",
+        controlName: "Vulnerability scans performed",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.IP-12",
+        controlName: "Vulnerability management plan developed",
+      },
     ],
   },
   {
     controlId: "CTRL-066",
     controlName: "Software Composition Analysis (SCA)",
-    controlDescription: "Implement third-party library and dependency scanning to identify vulnerable components in applications processing personal data",
+    controlDescription:
+      "Implement third-party library and dependency scanning to identify vulnerable components in applications processing personal data",
     controlCategory: "technical",
-    controlObjective: "Identify and remediate vulnerabilities in third-party dependencies that could compromise personal data",
+    controlObjective:
+      "Identify and remediate vulnerabilities in third-party dependencies that could compromise personal data",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Deploy SCA Platform: Implement enterprise SCA solution (Snyk, Mend/WhiteSource, or Black Duck) integrated across all development environments and supporting all package managers in use
 2. Integrate into Build Pipeline: Add SCA scanning to CI/CD pipelines executing during build phase to detect vulnerable dependencies before artifacts are created
@@ -6983,24 +9885,54 @@ A digital banking platform with 89 microservices and 4,200 npm/Maven dependencie
 7. Automated Upgrade Testing: Verify automated PR creation for vulnerable dependencies with appropriate testing and approval workflows
 8. Inventory Accuracy Testing: Compare SCA dependency inventory with manual package manifest review to verify completeness and accuracy`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "PCI-DSS", article: "Req 6.3", requirement: "Secure development", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC8.1", requirement: "Third-party software security", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 28", requirement: "Third-party ICT risk", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 6.3",
+        requirement: "Secure development",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC8.1",
+        requirement: "Third-party software security",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 28",
+        requirement: "Third-party ICT risk",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.8.8", controlName: "Management of technical vulnerabilities" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.8.8",
+        controlName: "Management of technical vulnerabilities",
+      },
       { framework: "ISO 27001", controlRef: "A.8.30", controlName: "Outsourced development" },
-      { framework: "NIST CSF", controlRef: "ID.RA-1", controlName: "Asset vulnerabilities identified" },
+      {
+        framework: "NIST CSF",
+        controlRef: "ID.RA-1",
+        controlName: "Asset vulnerabilities identified",
+      },
       { framework: "NIST CSF", controlRef: "ID.SC-2", controlName: "Supply chain risk managed" },
     ],
   },
   {
     controlId: "CTRL-067",
     controlName: "API Security",
-    controlDescription: "Implement API gateway and security controls to protect APIs processing personal data",
+    controlDescription:
+      "Implement API gateway and security controls to protect APIs processing personal data",
     controlCategory: "technical",
-    controlObjective: "Secure API endpoints that expose or process personal data from unauthorized access and abuse",
+    controlObjective:
+      "Secure API endpoints that expose or process personal data from unauthorized access and abuse",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Deploy API Gateway: Implement centralized API gateway (Kong, AWS API Gateway, or Apigee) as single entry point for all external-facing APIs with built-in security controls
 2. Implement OAuth 2.0/OIDC: Configure OAuth 2.0 authorization with PKCE for public clients and client credentials for service-to-service, using OIDC for user authentication
@@ -7032,24 +9964,54 @@ A fintech payment platform processing 45 million API calls daily across 78 endpo
 7. API Documentation Review: Verify OpenAPI documentation does not expose sensitive information like internal endpoints, debug parameters, or security tokens
 8. Version Deprecation Testing: Verify deprecated API versions return appropriate warnings and sunset dates are communicated correctly`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "PCI-DSS", article: "Req 6.4", requirement: "Protect against attacks", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC6.1", requirement: "Access controls", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.312(a)(1)", requirement: "Access controls", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 6.4",
+        requirement: "Protect against attacks",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.1",
+        requirement: "Access controls",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.312(a)(1)",
+        requirement: "Access controls",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.8.26", controlName: "Application security requirements" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.8.26",
+        controlName: "Application security requirements",
+      },
       { framework: "ISO 27001", controlRef: "A.8.5", controlName: "Secure authentication" },
       { framework: "NIST CSF", controlRef: "PR.AC-4", controlName: "Access permissions managed" },
-      { framework: "NIST CSF", controlRef: "PR.DS-5", controlName: "Protections against data leaks" },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.DS-5",
+        controlName: "Protections against data leaks",
+      },
     ],
   },
   {
     controlId: "CTRL-068",
     controlName: "Software Bill of Materials (SBOM)",
-    controlDescription: "Maintain comprehensive inventory of all software components in applications processing personal data",
+    controlDescription:
+      "Maintain comprehensive inventory of all software components in applications processing personal data",
     controlCategory: "organizational",
-    controlObjective: "Enable rapid vulnerability response through complete software component visibility",
+    controlObjective:
+      "Enable rapid vulnerability response through complete software component visibility",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Select SBOM Format: Choose industry-standard SBOM format (CycloneDX or SPDX) based on customer requirements and tooling compatibility
 2. Automate SBOM Generation: Integrate SBOM generation into CI/CD pipeline using tools like Syft, CycloneDX CLI, or SPDX-SBOM-Generator to create SBOMs for every build
@@ -7081,16 +10043,52 @@ A government contractor providing healthcare data analytics to federal agencies 
 7. Incident Response Testing: Conduct tabletop exercise simulating critical vulnerability disclosure and verify SBOM enables rapid impact assessment
 8. Version Tracking Testing: Compare SBOMs between two application versions and verify changes in components are accurately identified`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC6.1", requirement: "Asset inventory", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 28", requirement: "Third-party ICT risk", coverageLevel: "partial" },
-      { regulation: "PCI-DSS", article: "Req 6", requirement: "Secure systems", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.1",
+        requirement: "Asset inventory",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 28",
+        requirement: "Third-party ICT risk",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 6",
+        requirement: "Secure systems",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.5.9", controlName: "Inventory of information and associated assets" },
-      { framework: "ISO 27001", controlRef: "A.8.8", controlName: "Management of technical vulnerabilities" },
-      { framework: "NIST CSF", controlRef: "ID.AM-2", controlName: "Software platforms inventoried" },
-      { framework: "NIST CSF", controlRef: "ID.SC-4", controlName: "Suppliers and partners assessed" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.5.9",
+        controlName: "Inventory of information and associated assets",
+      },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.8.8",
+        controlName: "Management of technical vulnerabilities",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "ID.AM-2",
+        controlName: "Software platforms inventoried",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "ID.SC-4",
+        controlName: "Suppliers and partners assessed",
+      },
     ],
   },
 
@@ -7100,9 +10098,11 @@ A government contractor providing healthcare data analytics to federal agencies 
   {
     controlId: "CTRL-069",
     controlName: "Security Operations Center (SOC)",
-    controlDescription: "Establish 24/7 security operations center for monitoring and protecting personal data systems",
+    controlDescription:
+      "Establish 24/7 security operations center for monitoring and protecting personal data systems",
     controlCategory: "organizational",
-    controlObjective: "Provide continuous security monitoring and incident response for personal data protection",
+    controlObjective:
+      "Provide continuous security monitoring and incident response for personal data protection",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define SOC Operating Model: Determine in-house, hybrid, or managed SOC model based on organization size, risk profile, and budget with clear responsibilities and coverage requirements
 2. Establish 24/7 Coverage: Implement follow-the-sun model or shift rotations ensuring continuous monitoring with defined response SLAs for different incident severities
@@ -7134,23 +10134,61 @@ A regional healthcare network with 12 hospitals and 3.4 million patient records 
 7. Metrics Validation: Review SOC metrics collection and verify dashboards accurately reflect operational performance with data integrity
 8. Exercise Effectiveness: Review last 2 purple team exercises and verify findings were addressed and detection capabilities improved`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security monitoring", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC7.2", requirement: "Monitoring activities", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 10.6", requirement: "Review security events", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 10", requirement: "Detection capability", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.308(a)(1)", requirement: "Security management", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security monitoring",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC7.2",
+        requirement: "Monitoring activities",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 10.6",
+        requirement: "Review security events",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 10",
+        requirement: "Detection capability",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.308(a)(1)",
+        requirement: "Security management",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.16", controlName: "Monitoring activities" },
-      { framework: "ISO 27001", controlRef: "A.5.24", controlName: "Information security incident management" },
-      { framework: "NIST CSF", controlRef: "DE.AE-5", controlName: "Incident alert thresholds established" },
-      { framework: "NIST CSF", controlRef: "RS.CO-1", controlName: "Personnel know their roles and order of operations" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.5.24",
+        controlName: "Information security incident management",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "DE.AE-5",
+        controlName: "Incident alert thresholds established",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "RS.CO-1",
+        controlName: "Personnel know their roles and order of operations",
+      },
     ],
   },
   {
     controlId: "CTRL-070",
     controlName: "Threat Intelligence",
-    controlDescription: "Implement threat intelligence program to proactively identify threats to personal data",
+    controlDescription:
+      "Implement threat intelligence program to proactively identify threats to personal data",
     controlCategory: "organizational",
     controlObjective: "Enhance detection and prevention through contextual threat intelligence",
     implementationGuidance: `IMPLEMENTATION STEPS:
@@ -7184,24 +10222,58 @@ A multinational insurance company protecting 8.9 million policyholder records im
 7. Defense Update Verification: Select 5 recent detection rules or policy updates and verify they were driven by specific threat intelligence
 8. Metrics Accuracy Testing: Verify intelligence program metrics are accurately calculated and demonstrate measurable security improvement`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC7.2", requirement: "Threat identification", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 13", requirement: "Cyber threat intelligence", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 12.10", requirement: "Incident response planning", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC7.2",
+        requirement: "Threat identification",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 13",
+        requirement: "Cyber threat intelligence",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 12.10",
+        requirement: "Incident response planning",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.5.7", controlName: "Threat intelligence" },
-      { framework: "NIST CSF", controlRef: "ID.RA-2", controlName: "Threat and vulnerability intelligence received" },
-      { framework: "NIST CSF", controlRef: "DE.AE-3", controlName: "Event data aggregated and correlated" },
-      { framework: "COBIT", controlRef: "DSS02", controlName: "Manage Service Requests and Incidents" },
+      {
+        framework: "NIST CSF",
+        controlRef: "ID.RA-2",
+        controlName: "Threat and vulnerability intelligence received",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "DE.AE-3",
+        controlName: "Event data aggregated and correlated",
+      },
+      {
+        framework: "COBIT",
+        controlRef: "DSS02",
+        controlName: "Manage Service Requests and Incidents",
+      },
     ],
   },
   {
     controlId: "CTRL-071",
     controlName: "Digital Forensics and Incident Response (DFIR)",
-    controlDescription: "Establish digital forensics and incident response capabilities for personal data breach investigation",
+    controlDescription:
+      "Establish digital forensics and incident response capabilities for personal data breach investigation",
     controlCategory: "organizational",
-    controlObjective: "Enable effective investigation and evidence preservation for incidents involving personal data",
+    controlObjective:
+      "Enable effective investigation and evidence preservation for incidents involving personal data",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Establish Forensic Procedures: Document comprehensive forensic investigation procedures covering evidence identification, collection, preservation, analysis, and reporting for personal data incidents
 2. Deploy Forensic Toolkits: Acquire and maintain forensic tools (EnCase, FTK, Autopsy) for disk imaging, memory analysis, network forensics, and cloud forensic collection
@@ -7233,14 +10305,43 @@ A payment processor handling 2.8 billion transactions annually established compr
 7. Lab Environment Testing: Verify forensic lab is properly isolated, tools are functional, and evidence storage meets security requirements
 8. Post-Incident Process Testing: Review last 3 investigation reports and verify lessons learned were documented and procedural improvements implemented`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 33", requirement: "Breach notification and investigation", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC7.4", requirement: "Incident response", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 17", requirement: "ICT incident root cause analysis", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.308(a)(6)", requirement: "Security incident procedures", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 12.10", requirement: "Incident response", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 33",
+        requirement: "Breach notification and investigation",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC7.4",
+        requirement: "Incident response",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 17",
+        requirement: "ICT incident root cause analysis",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.308(a)(6)",
+        requirement: "Security incident procedures",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 12.10",
+        requirement: "Incident response",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.5.26", controlName: "Response to information security incidents" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.5.26",
+        controlName: "Response to information security incidents",
+      },
       { framework: "ISO 27001", controlRef: "A.5.28", controlName: "Collection of evidence" },
       { framework: "NIST CSF", controlRef: "RS.AN-3", controlName: "Forensics are performed" },
       { framework: "NIST CSF", controlRef: "RS.AN-4", controlName: "Incidents categorized" },
@@ -7249,9 +10350,11 @@ A payment processor handling 2.8 billion transactions annually established compr
   {
     controlId: "CTRL-072",
     controlName: "Red Team and Blue Team Exercises",
-    controlDescription: "Conduct adversarial security exercises to test defenses protecting personal data",
+    controlDescription:
+      "Conduct adversarial security exercises to test defenses protecting personal data",
     controlCategory: "organizational",
-    controlObjective: "Validate security control effectiveness through realistic attack simulations",
+    controlObjective:
+      "Validate security control effectiveness through realistic attack simulations",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define Exercise Program: Establish annual red team exercise calendar with scope covering personal data systems, realistic threat scenarios, and clear rules of engagement
 2. Engage Red Team Resources: Contract specialized red team providers or develop internal capability with trained offensive security professionals using realistic adversary TTPs
@@ -7283,14 +10386,42 @@ A pharmaceutical company protecting 4.7 million clinical trial participant recor
 7. Purple Team Integration: Verify purple team or collaborative exercises were conducted to validate remediation and transfer knowledge to blue team
 8. Executive Reporting Testing: Verify exercise results were communicated to appropriate leadership and governance bodies`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security testing", coverageLevel: "partial" },
-      { regulation: "DORA", article: "Article 26", requirement: "Threat-led penetration testing", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC7.2", requirement: "Security testing", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 11.4", requirement: "Penetration testing", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security testing",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 26",
+        requirement: "Threat-led penetration testing",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC7.2",
+        requirement: "Security testing",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 11.4",
+        requirement: "Penetration testing",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.8.8", controlName: "Management of technical vulnerabilities" },
-      { framework: "NIST CSF", controlRef: "PR.IP-12", controlName: "Vulnerability management plan" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.8.8",
+        controlName: "Management of technical vulnerabilities",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.IP-12",
+        controlName: "Vulnerability management plan",
+      },
       { framework: "NIST CSF", controlRef: "DE.DP-3", controlName: "Detection processes tested" },
       { framework: "COBIT", controlRef: "DSS05", controlName: "Manage Security Services" },
     ],
@@ -7298,9 +10429,11 @@ A pharmaceutical company protecting 4.7 million clinical trial participant recor
   {
     controlId: "CTRL-073",
     controlName: "Security Automation (SOAR)",
-    controlDescription: "Implement security orchestration and automated response playbooks for personal data incidents",
+    controlDescription:
+      "Implement security orchestration and automated response playbooks for personal data incidents",
     controlCategory: "technical",
-    controlObjective: "Accelerate incident response and reduce human error through automated security workflows",
+    controlObjective:
+      "Accelerate incident response and reduce human error through automated security workflows",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Deploy SOAR Platform: Implement SOAR solution (Splunk SOAR, Palo Alto XSOAR, or Microsoft Sentinel) integrated with existing SIEM and security tools
 2. Identify Automation Candidates: Analyze incident types and identify high-volume, repeatable scenarios suitable for automation including alert triage, enrichment, and containment
@@ -7332,14 +10465,42 @@ A global e-commerce platform processing 12 million customer transactions daily d
 7. Error Handling Testing: Introduce failure condition (unavailable integration) and verify playbook handles error gracefully with appropriate alerting
 8. Performance Testing: Execute multiple concurrent playbooks and verify platform handles load without degradation or missed automation`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 33", requirement: "Breach notification timeliness", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC7.4", requirement: "Incident response", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 11", requirement: "ICT incident response", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 12.10", requirement: "Incident response", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 33",
+        requirement: "Breach notification timeliness",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC7.4",
+        requirement: "Incident response",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 11",
+        requirement: "ICT incident response",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 12.10",
+        requirement: "Incident response",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.5.25", controlName: "Assessment and decision on security events" },
-      { framework: "ISO 27001", controlRef: "A.5.26", controlName: "Response to information security incidents" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.5.25",
+        controlName: "Assessment and decision on security events",
+      },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.5.26",
+        controlName: "Response to information security incidents",
+      },
       { framework: "NIST CSF", controlRef: "RS.RP-1", controlName: "Response plan executed" },
       { framework: "NIST CSF", controlRef: "RS.MI-1", controlName: "Incidents are contained" },
     ],
@@ -7351,9 +10512,11 @@ A global e-commerce platform processing 12 million customer transactions daily d
   {
     controlId: "CTRL-074",
     controlName: "Information Security Policy Framework",
-    controlDescription: "Establish comprehensive information security policy framework governing personal data protection",
+    controlDescription:
+      "Establish comprehensive information security policy framework governing personal data protection",
     controlCategory: "organizational",
-    controlObjective: "Provide authoritative guidance for protecting personal data through documented policies",
+    controlObjective:
+      "Provide authoritative guidance for protecting personal data through documented policies",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Develop Master Security Policy: Create overarching information security policy signed by executive leadership establishing security governance, responsibilities, and commitment to personal data protection
 2. Create Domain-Specific Policies: Develop supporting policies for key domains including access control, data classification, acceptable use, incident response, and privacy-specific requirements
@@ -7385,25 +10548,68 @@ A financial services firm with 2,400 employees managing $4.2 billion in customer
 7. Policy Currency Testing: Verify all policies have been reviewed within past 12 months with documented review records and version history
 8. Awareness Testing: Conduct sample employee interviews to verify understanding of key policies relevant to their role`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 24", requirement: "Controller responsibility", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC1.1", requirement: "Control environment", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.308(a)(1)", requirement: "Security management process", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 12.1", requirement: "Security policy", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 5", requirement: "ICT governance", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 24",
+        requirement: "Controller responsibility",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC1.1",
+        requirement: "Control environment",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.308(a)(1)",
+        requirement: "Security management process",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 12.1",
+        requirement: "Security policy",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 5",
+        requirement: "ICT governance",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.5.1", controlName: "Policies for information security" },
-      { framework: "ISO 27001", controlRef: "A.5.2", controlName: "Information security roles and responsibilities" },
-      { framework: "ISO 27701", controlRef: "5.2.1", controlName: "Understanding the organization" },
-      { framework: "NIST CSF", controlRef: "ID.GV-1", controlName: "Organizational information security policy established" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.5.1",
+        controlName: "Policies for information security",
+      },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.5.2",
+        controlName: "Information security roles and responsibilities",
+      },
+      {
+        framework: "ISO 27701",
+        controlRef: "5.2.1",
+        controlName: "Understanding the organization",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "ID.GV-1",
+        controlName: "Organizational information security policy established",
+      },
     ],
   },
   {
     controlId: "CTRL-075",
     controlName: "Risk Assessment Process",
-    controlDescription: "Implement ongoing risk assessment process to identify and treat risks to personal data",
+    controlDescription:
+      "Implement ongoing risk assessment process to identify and treat risks to personal data",
     controlCategory: "organizational",
-    controlObjective: "Systematically identify, assess, and treat risks to personal data confidentiality, integrity, and availability",
+    controlObjective:
+      "Systematically identify, assess, and treat risks to personal data confidentiality, integrity, and availability",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Establish Risk Methodology: Define risk assessment methodology including threat identification, vulnerability assessment, likelihood/impact scoring, and risk calculation aligned with frameworks like ISO 27005 or NIST RMF
 2. Create Risk Assessment Templates: Develop standardized templates for comprehensive and targeted risk assessments with consistent criteria and scoring scales
@@ -7435,25 +10641,64 @@ A healthcare technology company processing data for 340 hospitals implemented co
 7. Treatment Plan Testing: Select 5 high-risk items and verify treatment plans exist with defined timelines, ownership, and progress tracking
 8. Governance Reporting Testing: Verify risk reports were delivered to governance bodies within past quarter with appropriate content and analysis`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Risk assessment for security", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC3.1", requirement: "Risk assessment", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.308(a)(1)(ii)(A)", requirement: "Risk analysis", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 12.2", requirement: "Risk assessment", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 6", requirement: "ICT risk management framework", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Risk assessment for security",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC3.1",
+        requirement: "Risk assessment",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.308(a)(1)(ii)(A)",
+        requirement: "Risk analysis",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 12.2",
+        requirement: "Risk assessment",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 6",
+        requirement: "ICT risk management framework",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.5.3", controlName: "Segregation of duties" },
-      { framework: "ISO 27001", controlRef: "A.5.8", controlName: "Information security in project management" },
-      { framework: "NIST CSF", controlRef: "ID.RA-3", controlName: "Threats both internal and external identified" },
-      { framework: "NIST CSF", controlRef: "ID.RA-5", controlName: "Threats, vulnerabilities, likelihoods, impacts used to determine risk" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.5.8",
+        controlName: "Information security in project management",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "ID.RA-3",
+        controlName: "Threats both internal and external identified",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "ID.RA-5",
+        controlName: "Threats, vulnerabilities, likelihoods, impacts used to determine risk",
+      },
     ],
   },
   {
     controlId: "CTRL-076",
     controlName: "Security Metrics and Reporting",
-    controlDescription: "Establish security metrics program to measure and report on personal data protection effectiveness",
+    controlDescription:
+      "Establish security metrics program to measure and report on personal data protection effectiveness",
     controlCategory: "organizational",
-    controlObjective: "Enable data-driven security decisions through measurable KPIs and executive reporting",
+    controlObjective:
+      "Enable data-driven security decisions through measurable KPIs and executive reporting",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define Metrics Framework: Establish security metrics aligned with business objectives and regulatory requirements covering prevention, detection, response, and governance domains
 2. Identify Key Performance Indicators: Select measurable KPIs including MTTD, MTTR, vulnerability remediation time, policy compliance rate, training completion, and incident frequency
@@ -7485,22 +10730,55 @@ A retail chain with 1,200 stores and 45,000 employees protecting customer paymen
 7. Benchmarking Validation: Verify benchmarking data is current and comparisons are meaningful against appropriate peer groups
 8. Improvement Tracking Testing: Verify metrics have been used to identify and justify specific improvement initiatives with documented outcomes`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 5(2)", requirement: "Accountability", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC4.2", requirement: "Evaluation and communication", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 5", requirement: "ICT governance and reporting", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 12.4", requirement: "Executive responsibility", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 5(2)",
+        requirement: "Accountability",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC4.2",
+        requirement: "Evaluation and communication",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 5",
+        requirement: "ICT governance and reporting",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 12.4",
+        requirement: "Executive responsibility",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "9.1", controlName: "Monitoring, measurement, analysis and evaluation" },
+      {
+        framework: "ISO 27001",
+        controlRef: "9.1",
+        controlName: "Monitoring, measurement, analysis and evaluation",
+      },
       { framework: "ISO 27001", controlRef: "9.3", controlName: "Management review" },
-      { framework: "NIST CSF", controlRef: "ID.GV-4", controlName: "Governance and risk management processes address cybersecurity risks" },
-      { framework: "COBIT", controlRef: "MEA01", controlName: "Monitor, Evaluate and Assess Performance" },
+      {
+        framework: "NIST CSF",
+        controlRef: "ID.GV-4",
+        controlName: "Governance and risk management processes address cybersecurity risks",
+      },
+      {
+        framework: "COBIT",
+        controlRef: "MEA01",
+        controlName: "Monitor, Evaluate and Assess Performance",
+      },
     ],
   },
   {
     controlId: "CTRL-077",
     controlName: "Regulatory Compliance Monitoring",
-    controlDescription: "Implement continuous compliance monitoring for regulations governing personal data protection",
+    controlDescription:
+      "Implement continuous compliance monitoring for regulations governing personal data protection",
     controlCategory: "organizational",
     controlObjective: "Ensure ongoing compliance with applicable privacy and security regulations",
     implementationGuidance: `IMPLEMENTATION STEPS:
@@ -7534,23 +10812,65 @@ A multinational SaaS company operating in 23 countries implemented comprehensive
 7. Examination Readiness Testing: Conduct mock examination exercise and verify preparation procedures enable efficient response to regulatory inquiries
 8. Governance Reporting Testing: Verify compliance reports were delivered to governance bodies on schedule with accurate status and trend information`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 5(2)", requirement: "Accountability and compliance", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC1.3", requirement: "Management oversight", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.308(a)(8)", requirement: "Evaluation", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 12.4", requirement: "Responsibility for security", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 5", requirement: "ICT risk management oversight", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 5(2)",
+        requirement: "Accountability and compliance",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC1.3",
+        requirement: "Management oversight",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.308(a)(8)",
+        requirement: "Evaluation",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 12.4",
+        requirement: "Responsibility for security",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 5",
+        requirement: "ICT risk management oversight",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.5.31", controlName: "Legal, statutory, regulatory and contractual requirements" },
-      { framework: "ISO 27001", controlRef: "A.5.36", controlName: "Compliance with policies, rules and standards" },
-      { framework: "NIST CSF", controlRef: "ID.GV-3", controlName: "Legal and regulatory requirements understood" },
-      { framework: "COBIT", controlRef: "MEA03", controlName: "Monitor, Evaluate and Assess Compliance" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.5.31",
+        controlName: "Legal, statutory, regulatory and contractual requirements",
+      },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.5.36",
+        controlName: "Compliance with policies, rules and standards",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "ID.GV-3",
+        controlName: "Legal and regulatory requirements understood",
+      },
+      {
+        framework: "COBIT",
+        controlRef: "MEA03",
+        controlName: "Monitor, Evaluate and Assess Compliance",
+      },
     ],
   },
   {
     controlId: "CTRL-078",
     controlName: "Security Exception Management",
-    controlDescription: "Implement formal process for managing security exceptions and risk acceptances for personal data systems",
+    controlDescription:
+      "Implement formal process for managing security exceptions and risk acceptances for personal data systems",
     controlCategory: "organizational",
     controlObjective: "Ensure security exceptions are formally documented, approved, and tracked",
     implementationGuidance: `IMPLEMENTATION STEPS:
@@ -7584,15 +10904,43 @@ A pharmaceutical manufacturer with legacy systems processing clinical trial data
 7. Periodic Review Testing: Verify quarterly exception reviews were conducted with documented assessment of ongoing validity and compensating control effectiveness
 8. Governance Reporting Testing: Verify exception reports were delivered to governance bodies on schedule with appropriate content and trend analysis`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Risk-based security", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC3.3", requirement: "Risk mitigation", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 12.3", requirement: "Risk assessment for non-compliant situations", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 6", requirement: "ICT risk acceptance", coverageLevel: "full" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Risk-based security",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC3.3",
+        requirement: "Risk mitigation",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 12.3",
+        requirement: "Risk assessment for non-compliant situations",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 6",
+        requirement: "ICT risk acceptance",
+        coverageLevel: "full",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "6.1.3", controlName: "Information security risk treatment" },
+      {
+        framework: "ISO 27001",
+        controlRef: "6.1.3",
+        controlName: "Information security risk treatment",
+      },
       { framework: "ISO 27001", controlRef: "A.5.36", controlName: "Compliance with policies" },
-      { framework: "NIST CSF", controlRef: "ID.RM-1", controlName: "Risk management processes established" },
+      {
+        framework: "NIST CSF",
+        controlRef: "ID.RM-1",
+        controlName: "Risk management processes established",
+      },
       { framework: "COBIT", controlRef: "APO12", controlName: "Manage Risk" },
     ],
   },
@@ -7603,7 +10951,8 @@ A pharmaceutical manufacturer with legacy systems processing clinical trial data
   {
     controlId: "CTRL-079",
     controlName: "Business Continuity Planning",
-    controlDescription: "Develop and maintain business continuity plans for systems processing personal data",
+    controlDescription:
+      "Develop and maintain business continuity plans for systems processing personal data",
     controlCategory: "organizational",
     controlObjective: "Ensure continued availability of personal data systems during disruptions",
     implementationGuidance: `IMPLEMENTATION STEPS:
@@ -7637,23 +10986,61 @@ A healthcare claims processor handling 890,000 patient records daily implemented
 7. Exercise Documentation Review: Verify annual exercises were conducted with documented recovery metrics compared against objectives
 8. Plan Maintenance Testing: Verify plans have been reviewed and updated within past 12 months with documented change history`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32(1)(c)", requirement: "Ability to restore availability", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "A1.2", requirement: "Business continuity", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 11", requirement: "ICT business continuity", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.308(a)(7)", requirement: "Contingency plan", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 12.10", requirement: "Incident response plan", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32(1)(c)",
+        requirement: "Ability to restore availability",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "A1.2",
+        requirement: "Business continuity",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 11",
+        requirement: "ICT business continuity",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.308(a)(7)",
+        requirement: "Contingency plan",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 12.10",
+        requirement: "Incident response plan",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
-      { framework: "ISO 27001", controlRef: "A.5.29", controlName: "Information security during disruption" },
-      { framework: "ISO 27001", controlRef: "A.5.30", controlName: "ICT readiness for business continuity" },
-      { framework: "NIST CSF", controlRef: "PR.IP-9", controlName: "Response and recovery plans in place" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.5.29",
+        controlName: "Information security during disruption",
+      },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.5.30",
+        controlName: "ICT readiness for business continuity",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.IP-9",
+        controlName: "Response and recovery plans in place",
+      },
       { framework: "NIST CSF", controlRef: "RC.RP-1", controlName: "Recovery plan executed" },
     ],
   },
   {
     controlId: "CTRL-080",
     controlName: "Disaster Recovery",
-    controlDescription: "Implement disaster recovery capabilities for personal data systems and backups",
+    controlDescription:
+      "Implement disaster recovery capabilities for personal data systems and backups",
     controlCategory: "technical",
     controlObjective: "Enable recovery of personal data and systems following catastrophic events",
     implementationGuidance: `IMPLEMENTATION STEPS:
@@ -7687,25 +11074,60 @@ A fintech company processing $3.4 billion in daily transactions implemented comp
 7. Backup Integrity Validation: Verify automated backup integrity checks are configured and review last 30 days of verification results for failures
 8. Documentation Currency Testing: Verify recovery documentation was reviewed within past 12 months and reflects current system architecture`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32(1)(c)", requirement: "Restore availability and access", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "A1.3", requirement: "Recovery testing", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 12", requirement: "Backup and recovery policies", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.308(a)(7)", requirement: "Data backup plan", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 9.5", requirement: "Backup media security", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32(1)(c)",
+        requirement: "Restore availability and access",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "A1.3",
+        requirement: "Recovery testing",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 12",
+        requirement: "Backup and recovery policies",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.308(a)(7)",
+        requirement: "Data backup plan",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 9.5",
+        requirement: "Backup media security",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.13", controlName: "Information backup" },
-      { framework: "ISO 27001", controlRef: "A.8.14", controlName: "Redundancy of information processing facilities" },
-      { framework: "NIST CSF", controlRef: "PR.IP-4", controlName: "Backups of information conducted" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.8.14",
+        controlName: "Redundancy of information processing facilities",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.IP-4",
+        controlName: "Backups of information conducted",
+      },
       { framework: "NIST CSF", controlRef: "RC.RP-1", controlName: "Recovery plan executed" },
     ],
   },
   {
     controlId: "CTRL-081",
     controlName: "Physical Security Controls",
-    controlDescription: "Implement physical security measures to protect facilities housing personal data systems",
+    controlDescription:
+      "Implement physical security measures to protect facilities housing personal data systems",
     controlCategory: "physical",
-    controlObjective: "Prevent unauthorized physical access to systems and media containing personal data",
+    controlObjective:
+      "Prevent unauthorized physical access to systems and media containing personal data",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Implement Access Control Systems: Deploy electronic access control (badge/biometric) for facilities housing personal data systems with defined access levels based on job function
 2. Deploy CCTV Surveillance: Install camera systems covering all entry points, server rooms, and sensitive areas with retention meeting regulatory requirements
@@ -7737,25 +11159,60 @@ A data center operator hosting personal data for 1,200 enterprise customers impl
 7. Training Verification: Verify physical security training records demonstrate coverage of all personnel with access to sensitive facilities
 8. Access Log Review: Sample physical access logs and verify completeness, retention compliance, and evidence of regular access review`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Physical security", coverageLevel: "partial" },
-      { regulation: "SOC 2", article: "CC6.4", requirement: "Physical access controls", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.310", requirement: "Physical safeguards", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 9", requirement: "Restrict physical access", coverageLevel: "full" },
-      { regulation: "DORA", article: "Article 9", requirement: "Physical security", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Physical security",
+        coverageLevel: "partial",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.4",
+        requirement: "Physical access controls",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.310",
+        requirement: "Physical safeguards",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 9",
+        requirement: "Restrict physical access",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "DORA",
+        article: "Article 9",
+        requirement: "Physical security",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.7.1", controlName: "Physical security perimeters" },
       { framework: "ISO 27001", controlRef: "A.7.2", controlName: "Physical entry" },
-      { framework: "ISO 27001", controlRef: "A.7.3", controlName: "Securing offices, rooms and facilities" },
-      { framework: "NIST CSF", controlRef: "PR.AC-2", controlName: "Physical access to assets managed" },
+      {
+        framework: "ISO 27001",
+        controlRef: "A.7.3",
+        controlName: "Securing offices, rooms and facilities",
+      },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.AC-2",
+        controlName: "Physical access to assets managed",
+      },
     ],
   },
   {
     controlId: "CTRL-082",
     controlName: "Data Loss Prevention (DLP)",
-    controlDescription: "Implement data loss prevention controls to detect and prevent unauthorized personal data transfers",
+    controlDescription:
+      "Implement data loss prevention controls to detect and prevent unauthorized personal data transfers",
     controlCategory: "technical",
-    controlObjective: "Prevent unauthorized exfiltration of personal data through technical controls",
+    controlObjective:
+      "Prevent unauthorized exfiltration of personal data through technical controls",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Deploy Comprehensive DLP: Implement enterprise DLP solution (Microsoft Purview, Symantec DLP, or Digital Guardian) covering network, endpoint, and cloud data channels
 2. Define Data Classification Policies: Create DLP policies based on data classification identifying personal data patterns including PII, PHI, payment data, and organization-specific sensitive data
@@ -7787,17 +11244,46 @@ An insurance company protecting 6.8 million policyholder records implemented com
 7. False Positive Analysis: Review false positive rate metrics and verify tuning activities have been conducted to optimize detection accuracy
 8. User Awareness Testing: Verify users receive appropriate notifications on policy violations and understand acceptable data handling procedures`,
     regulatoryMappings: [
-      { regulation: "GDPR", article: "Article 32", requirement: "Security of processing", coverageLevel: "full" },
-      { regulation: "CCPA", article: "§1798.150", requirement: "Security procedures", coverageLevel: "full" },
-      { regulation: "SOC 2", article: "CC6.7", requirement: "Data protection", coverageLevel: "full" },
-      { regulation: "HIPAA", article: "§164.312(e)", requirement: "Transmission security", coverageLevel: "full" },
-      { regulation: "PCI-DSS", article: "Req 3", requirement: "Protect stored account data", coverageLevel: "partial" },
+      {
+        regulation: "GDPR",
+        article: "Article 32",
+        requirement: "Security of processing",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "CCPA",
+        article: "§1798.150",
+        requirement: "Security procedures",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "SOC 2",
+        article: "CC6.7",
+        requirement: "Data protection",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "HIPAA",
+        article: "§164.312(e)",
+        requirement: "Transmission security",
+        coverageLevel: "full",
+      },
+      {
+        regulation: "PCI-DSS",
+        article: "Req 3",
+        requirement: "Protect stored account data",
+        coverageLevel: "partial",
+      },
     ],
     isoMappings: [
       { framework: "ISO 27001", controlRef: "A.8.12", controlName: "Data leakage prevention" },
       { framework: "ISO 27001", controlRef: "A.8.11", controlName: "Data masking" },
       { framework: "ISO 27701", controlRef: "8.4.3", controlName: "PII transmission controls" },
-      { framework: "NIST CSF", controlRef: "PR.DS-5", controlName: "Protections against data leaks implemented" },
+      {
+        framework: "NIST CSF",
+        controlRef: "PR.DS-5",
+        controlName: "Protections against data leaks implemented",
+      },
     ],
   },
 ];
@@ -7806,14 +11292,14 @@ An insurance company protecting 6.8 million policyholder records implemented com
 // LEGAL BASIS JUSTIFICATION REFERENCE TEMPLATES
 // GDPR Article 6 Legal Bases with Templates
 // ==========================================
-// 
-// NOTE: These are UI REFERENCE TEMPLATES for users to populate forms - 
+//
+// NOTE: These are UI REFERENCE TEMPLATES for users to populate forms -
 // they are NOT meant for direct database insertion into the legalBasisJustifications table.
 // They provide:
 // - Pre-written justification text with placeholders like [ORGANIZATION], [DATA CATEGORIES]
 // - Guidance on when to use each legal basis
 // - Documentation requirements for compliance
-// 
+//
 // The frontend can use these templates to help users fill in actual database records.
 // To insert actual justifications, use the legalBasisJustifications schema from shared/schema.ts.
 // ==========================================
@@ -7824,7 +11310,8 @@ export const legalBasisReferenceTemplates = [
     legalBasis: "consent",
     legalBasisCode: "GDPR_ART6_1A",
     legalBasisName: "Consent - GDPR Article 6(1)(a)",
-    description: "The data subject has given consent to the processing of their personal data for one or more specific purposes",
+    description:
+      "The data subject has given consent to the processing of their personal data for one or more specific purposes",
     gdprArticle: "Article 6(1)(a)",
     requirements: [
       "Consent must be freely given",
@@ -7832,27 +11319,28 @@ export const legalBasisReferenceTemplates = [
       "Data subject must be informed before giving consent",
       "Consent must be an unambiguous indication (clear affirmative action)",
       "Consent must be as easy to withdraw as to give",
-      "Controller must be able to demonstrate consent was given"
+      "Controller must be able to demonstrate consent was given",
     ],
     whenToUse: [
       "Marketing communications and newsletters",
       "Non-essential cookies and tracking",
       "Optional services or features",
       "Processing not covered by other legal bases",
-      "Special category data (along with Article 9 condition)"
+      "Special category data (along with Article 9 condition)",
     ],
     whenNotToUse: [
       "When there is a power imbalance (e.g., employee data)",
       "When processing is a condition of service",
       "When another legal basis is more appropriate",
-      "When consent cannot be freely given"
+      "When consent cannot be freely given",
     ],
-    templateJustification: "Processing is based on the freely given, specific, informed, and unambiguous consent of the data subject. Prior to collection, the data subject was provided with clear information about [PROCESSING PURPOSES] and actively opted in through [CONSENT MECHANISM]. The data subject can withdraw consent at any time via [WITHDRAWAL MECHANISM], and withdrawal is as easy as giving consent. Records of consent are maintained including [WHAT/WHEN/HOW].",
+    templateJustification:
+      "Processing is based on the freely given, specific, informed, and unambiguous consent of the data subject. Prior to collection, the data subject was provided with clear information about [PROCESSING PURPOSES] and actively opted in through [CONSENT MECHANISM]. The data subject can withdraw consent at any time via [WITHDRAWAL MECHANISM], and withdrawal is as easy as giving consent. Records of consent are maintained including [WHAT/WHEN/HOW].",
     documentationRequired: [
       "Consent records (who, what, when, how)",
       "Privacy notice provided at time of consent",
       "Consent mechanism screenshot/description",
-      "Withdrawal process documentation"
+      "Withdrawal process documentation",
     ],
     riskLevel: "medium",
     liaRequired: false,
@@ -7863,33 +11351,35 @@ export const legalBasisReferenceTemplates = [
     legalBasis: "contract",
     legalBasisCode: "GDPR_ART6_1B",
     legalBasisName: "Contract Performance - GDPR Article 6(1)(b)",
-    description: "Processing is necessary for the performance of a contract to which the data subject is party or to take steps at the request of the data subject prior to entering into a contract",
+    description:
+      "Processing is necessary for the performance of a contract to which the data subject is party or to take steps at the request of the data subject prior to entering into a contract",
     gdprArticle: "Article 6(1)(b)",
     requirements: [
       "A valid contract exists or is about to be entered into",
       "Data subject is a party to the contract",
       "Processing is objectively necessary for contract performance",
-      "Processing relates directly to the contractual service"
+      "Processing relates directly to the contractual service",
     ],
     whenToUse: [
       "Fulfilling orders and providing paid services",
       "Delivering products to customers",
       "Processing payments",
       "Customer support for contracted services",
-      "Pre-contractual steps (quotes, proposals)"
+      "Pre-contractual steps (quotes, proposals)",
     ],
     whenNotToUse: [
       "Processing for purposes unrelated to the contract",
       "Marketing or analytics (unless essential to service)",
       "When processing is optional rather than necessary",
-      "When data subject is not party to contract"
+      "When data subject is not party to contract",
     ],
-    templateJustification: "Processing is necessary for the performance of the contract between [ORGANIZATION] and the data subject for [CONTRACT DESCRIPTION]. The personal data processed ([DATA CATEGORIES]) is objectively necessary to [SPECIFIC CONTRACTUAL PURPOSE]. Without this processing, we would be unable to fulfill our contractual obligations. The processing is limited to what is strictly necessary for contract performance.",
+    templateJustification:
+      "Processing is necessary for the performance of the contract between [ORGANIZATION] and the data subject for [CONTRACT DESCRIPTION]. The personal data processed ([DATA CATEGORIES]) is objectively necessary to [SPECIFIC CONTRACTUAL PURPOSE]. Without this processing, we would be unable to fulfill our contractual obligations. The processing is limited to what is strictly necessary for contract performance.",
     documentationRequired: [
       "Contract or terms of service",
       "Mapping of data processing to contractual services",
       "Analysis of why processing is necessary (not just useful)",
-      "Evidence data subject is party to contract"
+      "Evidence data subject is party to contract",
     ],
     riskLevel: "low",
     liaRequired: false,
@@ -7900,33 +11390,35 @@ export const legalBasisReferenceTemplates = [
     legalBasis: "legal_obligation",
     legalBasisCode: "GDPR_ART6_1C",
     legalBasisName: "Legal Obligation - GDPR Article 6(1)(c)",
-    description: "Processing is necessary for compliance with a legal obligation to which the controller is subject",
+    description:
+      "Processing is necessary for compliance with a legal obligation to which the controller is subject",
     gdprArticle: "Article 6(1)(c)",
     requirements: [
       "Legal obligation must be set down in law (EU or Member State)",
       "Obligation must be binding on the controller",
       "Processing must be necessary to comply with the obligation",
-      "Contractual obligations alone are not sufficient"
+      "Contractual obligations alone are not sufficient",
     ],
     whenToUse: [
       "Tax and financial reporting requirements",
       "Employment law obligations (payroll, records)",
       "Anti-money laundering (AML) and KYC requirements",
       "Health and safety record-keeping",
-      "Regulatory reporting to supervisory authorities"
+      "Regulatory reporting to supervisory authorities",
     ],
     whenNotToUse: [
       "Contractual obligations (use contract basis instead)",
       "Voluntary compliance with industry standards",
       "Processing beyond what the law requires",
-      "When law permits but does not require processing"
+      "When law permits but does not require processing",
     ],
-    templateJustification: "Processing is necessary to comply with [LEGAL OBLIGATION/REGULATION] which requires [ORGANIZATION] to [SPECIFIC LEGAL REQUIREMENT]. This obligation is set out in [LAW/REGULATION CITATION] which applies to organizations in [JURISDICTION/SECTOR]. The processing of [DATA CATEGORIES] is limited to what is necessary to comply with this legal requirement.",
+    templateJustification:
+      "Processing is necessary to comply with [LEGAL OBLIGATION/REGULATION] which requires [ORGANIZATION] to [SPECIFIC LEGAL REQUIREMENT]. This obligation is set out in [LAW/REGULATION CITATION] which applies to organizations in [JURISDICTION/SECTOR]. The processing of [DATA CATEGORIES] is limited to what is necessary to comply with this legal requirement.",
     documentationRequired: [
       "Citation of relevant law or regulation",
       "Analysis of specific requirements",
       "Mapping of processing to legal requirements",
-      "Evidence of how long data must be retained"
+      "Evidence of how long data must be retained",
     ],
     riskLevel: "low",
     liaRequired: false,
@@ -7937,32 +11429,34 @@ export const legalBasisReferenceTemplates = [
     legalBasis: "vital_interests",
     legalBasisCode: "GDPR_ART6_1D",
     legalBasisName: "Vital Interests - GDPR Article 6(1)(d)",
-    description: "Processing is necessary to protect the vital interests of the data subject or of another natural person",
+    description:
+      "Processing is necessary to protect the vital interests of the data subject or of another natural person",
     gdprArticle: "Article 6(1)(d)",
     requirements: [
       "Life-threatening emergency exists",
       "No other legal basis can be relied upon",
       "Data subject cannot give consent (e.g., unconscious)",
-      "Processing is necessary to protect life"
+      "Processing is necessary to protect life",
     ],
     whenToUse: [
       "Medical emergencies when subject cannot consent",
       "Disaster relief situations",
       "Safeguarding vulnerable individuals",
-      "Emergency contact notification"
+      "Emergency contact notification",
     ],
     whenNotToUse: [
       "Routine medical processing (use consent or legal obligation)",
       "When consent can be obtained",
       "For non-life-threatening situations",
-      "As a general basis for health data processing"
+      "As a general basis for health data processing",
     ],
-    templateJustification: "Processing was necessary to protect the vital interests of [DATA SUBJECT/ANOTHER PERSON] in an emergency situation where [DESCRIPTION OF EMERGENCY]. The data subject was unable to provide consent because [REASON]. Processing was limited to [DATA CATEGORIES] necessary to [SPECIFIC PROTECTIVE ACTION]. This basis should only be relied upon in emergency situations where no other basis applies.",
+    templateJustification:
+      "Processing was necessary to protect the vital interests of [DATA SUBJECT/ANOTHER PERSON] in an emergency situation where [DESCRIPTION OF EMERGENCY]. The data subject was unable to provide consent because [REASON]. Processing was limited to [DATA CATEGORIES] necessary to [SPECIFIC PROTECTIVE ACTION]. This basis should only be relied upon in emergency situations where no other basis applies.",
     documentationRequired: [
       "Description of emergency situation",
       "Explanation of why consent could not be obtained",
       "Records of what data was processed",
-      "Evidence of protective action taken"
+      "Evidence of protective action taken",
     ],
     riskLevel: "high",
     liaRequired: false,
@@ -7973,33 +11467,35 @@ export const legalBasisReferenceTemplates = [
     legalBasis: "public_task",
     legalBasisCode: "GDPR_ART6_1E",
     legalBasisName: "Public Task - GDPR Article 6(1)(e)",
-    description: "Processing is necessary for the performance of a task carried out in the public interest or in the exercise of official authority vested in the controller",
+    description:
+      "Processing is necessary for the performance of a task carried out in the public interest or in the exercise of official authority vested in the controller",
     gdprArticle: "Article 6(1)(e)",
     requirements: [
       "Task must be laid down in law (EU or Member State)",
       "Controller must have official authority for the task",
       "Processing must be necessary for the specific task",
-      "Data subject has right to object"
+      "Data subject has right to object",
     ],
     whenToUse: [
       "Government and public authority functions",
       "Statutory regulatory duties",
       "Public health protection",
       "Research in the public interest",
-      "Archiving in the public interest"
+      "Archiving in the public interest",
     ],
     whenNotToUse: [
       "Private sector commercial activities",
       "When no public interest mandate exists",
       "Processing beyond the scope of official authority",
-      "When another basis is more appropriate"
+      "When another basis is more appropriate",
     ],
-    templateJustification: "Processing is necessary for the performance of [PUBLIC TASK DESCRIPTION], which is carried out in the public interest under [LEGAL BASIS/STATUTORY AUTHORITY]. [ORGANIZATION] has official authority to perform this task under [LEGAL CITATION]. Processing of [DATA CATEGORIES] is necessary and proportionate to [SPECIFIC PUBLIC INTEREST OBJECTIVE]. Data subjects are informed of their right to object to this processing.",
+    templateJustification:
+      "Processing is necessary for the performance of [PUBLIC TASK DESCRIPTION], which is carried out in the public interest under [LEGAL BASIS/STATUTORY AUTHORITY]. [ORGANIZATION] has official authority to perform this task under [LEGAL CITATION]. Processing of [DATA CATEGORIES] is necessary and proportionate to [SPECIFIC PUBLIC INTEREST OBJECTIVE]. Data subjects are informed of their right to object to this processing.",
     documentationRequired: [
       "Legal basis establishing public task",
       "Evidence of official authority",
       "Analysis of necessity and proportionality",
-      "Process for handling objections"
+      "Process for handling objections",
     ],
     riskLevel: "medium",
     liaRequired: false,
@@ -8010,7 +11506,8 @@ export const legalBasisReferenceTemplates = [
     legalBasis: "legitimate_interests",
     legalBasisCode: "GDPR_ART6_1F",
     legalBasisName: "Legitimate Interests - GDPR Article 6(1)(f)",
-    description: "Processing is necessary for the purposes of the legitimate interests pursued by the controller or by a third party, except where such interests are overridden by the interests or fundamental rights and freedoms of the data subject",
+    description:
+      "Processing is necessary for the purposes of the legitimate interests pursued by the controller or by a third party, except where such interests are overridden by the interests or fundamental rights and freedoms of the data subject",
     gdprArticle: "Article 6(1)(f)",
     requirements: [
       "Identify a legitimate interest (commercial, societal, etc.)",
@@ -8018,29 +11515,30 @@ export const legalBasisReferenceTemplates = [
       "Conduct balancing test against data subject rights",
       "Implement safeguards to protect data subjects",
       "Document the assessment (LIA)",
-      "Not available to public authorities for core tasks"
+      "Not available to public authorities for core tasks",
     ],
     whenToUse: [
       "Fraud prevention and security",
       "Direct marketing (with opt-out)",
       "Internal administrative purposes",
       "Network and information security",
-      "Intra-group transfers for admin purposes"
+      "Intra-group transfers for admin purposes",
     ],
     whenNotToUse: [
       "When data subject would not reasonably expect processing",
       "When processing children's data",
       "When processing sensitive data (special categories)",
-      "Public authorities for their core public functions"
+      "Public authorities for their core public functions",
     ],
-    templateJustification: "Processing is based on the legitimate interests of [CONTROLLER/THIRD PARTY] to [LEGITIMATE INTEREST DESCRIPTION]. A Legitimate Interest Assessment has been conducted (LIA ID: [ID]) which demonstrates: (1) Purpose test: [INTEREST IS LEGITIMATE], (2) Necessity test: [PROCESSING IS NECESSARY], (3) Balancing test: [DATA SUBJECT INTERESTS DO NOT OVERRIDE]. Safeguards implemented include [SAFEGUARDS]. Data subjects are informed of the right to object.",
+    templateJustification:
+      "Processing is based on the legitimate interests of [CONTROLLER/THIRD PARTY] to [LEGITIMATE INTEREST DESCRIPTION]. A Legitimate Interest Assessment has been conducted (LIA ID: [ID]) which demonstrates: (1) Purpose test: [INTEREST IS LEGITIMATE], (2) Necessity test: [PROCESSING IS NECESSARY], (3) Balancing test: [DATA SUBJECT INTERESTS DO NOT OVERRIDE]. Safeguards implemented include [SAFEGUARDS]. Data subjects are informed of the right to object.",
     documentationRequired: [
       "Legitimate Interest Assessment (LIA)",
       "Purpose identification",
       "Necessity analysis",
       "Balancing test results",
       "Safeguards documentation",
-      "Objection handling process"
+      "Objection handling process",
     ],
     riskLevel: "medium",
     liaRequired: true,
@@ -8051,14 +11549,14 @@ export const legalBasisReferenceTemplates = [
 // LEGITIMATE INTEREST ASSESSMENT REFERENCE TEMPLATES
 // For GDPR Article 6(1)(f) Processing
 // ==========================================
-// 
+//
 // NOTE: These are UI REFERENCE TEMPLATES for users to create LIA assessments -
 // they are NOT meant for direct database insertion into the legitimateInterestAssessments table.
 // They provide:
 // - Pre-structured templates for common LIA scenarios (fraud prevention, marketing, etc.)
 // - Purpose, necessity, and balancing test templates with placeholder guidance
 // - Risk level indicators and approval requirements
-// 
+//
 // The frontend can use these templates to help users complete actual LIA assessments.
 // To insert actual LIAs, use the legitimateInterestAssessments schema from shared/schema.ts.
 // ==========================================
@@ -8068,24 +11566,47 @@ export const liaReferenceTemplates = [
     templateId: "LIA_FRAUD_PREVENTION",
     templateName: "Fraud Prevention LIA Template",
     purposeCategory: "security",
-    applicableScenarios: ["Transaction monitoring", "Identity verification", "Suspicious activity detection", "Account security"],
+    applicableScenarios: [
+      "Transaction monitoring",
+      "Identity verification",
+      "Suspicious activity detection",
+      "Account security",
+    ],
     templateSections: {
       purposeTest: {
-        interestDescription: "Prevention of fraud and financial crime to protect [ORGANIZATION] and its customers from financial loss and harm",
-        legitimacyBasis: "Fraud prevention is recognized as a legitimate interest in GDPR Recital 47",
+        interestDescription:
+          "Prevention of fraud and financial crime to protect [ORGANIZATION] and its customers from financial loss and harm",
+        legitimacyBasis:
+          "Fraud prevention is recognized as a legitimate interest in GDPR Recital 47",
         beneficiaries: ["Organization", "Customers", "Financial system integrity"],
       },
       necessityTest: {
-        whyProcessingNecessary: "Processing of [DATA CATEGORIES] is necessary because fraud detection requires analysis of transaction patterns, device information, and behavioral signals that cannot be achieved through less intrusive means",
-        alternativesConsidered: ["Manual review only - insufficient for real-time detection", "Consent-based approach - would alert fraudsters"],
-        minimizationMeasures: ["Only data relevant to fraud signals processed", "Automated systems with human review for decisions", "Retention limited to fraud investigation periods"],
+        whyProcessingNecessary:
+          "Processing of [DATA CATEGORIES] is necessary because fraud detection requires analysis of transaction patterns, device information, and behavioral signals that cannot be achieved through less intrusive means",
+        alternativesConsidered: [
+          "Manual review only - insufficient for real-time detection",
+          "Consent-based approach - would alert fraudsters",
+        ],
+        minimizationMeasures: [
+          "Only data relevant to fraud signals processed",
+          "Automated systems with human review for decisions",
+          "Retention limited to fraud investigation periods",
+        ],
       },
       balancingTest: {
-        dataSubjectExpectations: "Reasonable expectation that financial service providers will take measures to prevent fraud and protect accounts",
-        impactOnDataSubjects: "Low - processing is for protective purposes; may result in temporary holds pending verification",
+        dataSubjectExpectations:
+          "Reasonable expectation that financial service providers will take measures to prevent fraud and protect accounts",
+        impactOnDataSubjects:
+          "Low - processing is for protective purposes; may result in temporary holds pending verification",
         vulnerableGroups: "Standard protections applied; no specific vulnerable groups identified",
-        safeguards: ["Transparency in privacy notice", "Human review of adverse decisions", "Right to contest fraud determinations", "Secure processing environment"],
-        balancingConclusion: "Data subject interests do not override as processing protects rather than harms, with appropriate safeguards in place",
+        safeguards: [
+          "Transparency in privacy notice",
+          "Human review of adverse decisions",
+          "Right to contest fraud determinations",
+          "Secure processing environment",
+        ],
+        balancingConclusion:
+          "Data subject interests do not override as processing protects rather than harms, with appropriate safeguards in place",
       },
     },
     riskLevel: "low",
@@ -8095,24 +11616,51 @@ export const liaReferenceTemplates = [
     templateId: "LIA_DIRECT_MARKETING",
     templateName: "Direct Marketing LIA Template",
     purposeCategory: "marketing",
-    applicableScenarios: ["Email marketing to existing customers", "Personalized product recommendations", "Loyalty program communications"],
+    applicableScenarios: [
+      "Email marketing to existing customers",
+      "Personalized product recommendations",
+      "Loyalty program communications",
+    ],
     templateSections: {
       purposeTest: {
-        interestDescription: "Communicating relevant products and services to existing customers to maintain customer relationships and grow business",
-        legitimacyBasis: "Marketing to existing customers is recognized in GDPR Recital 47 as potentially legitimate",
-        beneficiaries: ["Organization (revenue)", "Customers (relevant offers)", "Economy (commerce)"],
+        interestDescription:
+          "Communicating relevant products and services to existing customers to maintain customer relationships and grow business",
+        legitimacyBasis:
+          "Marketing to existing customers is recognized in GDPR Recital 47 as potentially legitimate",
+        beneficiaries: [
+          "Organization (revenue)",
+          "Customers (relevant offers)",
+          "Economy (commerce)",
+        ],
       },
       necessityTest: {
-        whyProcessingNecessary: "Processing of purchase history and preferences is necessary to send relevant, targeted communications rather than generic mass marketing",
-        alternativesConsidered: ["Consent-only approach - lower engagement, missed relevant offers", "No personalization - less relevant, more intrusive marketing"],
-        minimizationMeasures: ["Only purchase history and stated preferences used", "Frequency limits on communications", "Easy opt-out in every communication"],
+        whyProcessingNecessary:
+          "Processing of purchase history and preferences is necessary to send relevant, targeted communications rather than generic mass marketing",
+        alternativesConsidered: [
+          "Consent-only approach - lower engagement, missed relevant offers",
+          "No personalization - less relevant, more intrusive marketing",
+        ],
+        minimizationMeasures: [
+          "Only purchase history and stated preferences used",
+          "Frequency limits on communications",
+          "Easy opt-out in every communication",
+        ],
       },
       balancingTest: {
-        dataSubjectExpectations: "Existing customers reasonably expect some marketing from companies they have relationships with",
-        impactOnDataSubjects: "Low - unwanted communications can be easily stopped; no significant harm from receiving marketing",
-        vulnerableGroups: "Marketing excludes children's data; careful with financial product marketing",
-        safeguards: ["Clear privacy notice about marketing use", "Prominent opt-out in every message", "Preference center for communication control", "No sensitive data used for targeting"],
-        balancingConclusion: "With strong opt-out mechanisms and relevance targeting, data subject interests are balanced against organizational interests",
+        dataSubjectExpectations:
+          "Existing customers reasonably expect some marketing from companies they have relationships with",
+        impactOnDataSubjects:
+          "Low - unwanted communications can be easily stopped; no significant harm from receiving marketing",
+        vulnerableGroups:
+          "Marketing excludes children's data; careful with financial product marketing",
+        safeguards: [
+          "Clear privacy notice about marketing use",
+          "Prominent opt-out in every message",
+          "Preference center for communication control",
+          "No sensitive data used for targeting",
+        ],
+        balancingConclusion:
+          "With strong opt-out mechanisms and relevance targeting, data subject interests are balanced against organizational interests",
       },
     },
     riskLevel: "medium",
@@ -8122,24 +11670,52 @@ export const liaReferenceTemplates = [
     templateId: "LIA_NETWORK_SECURITY",
     templateName: "Network and Information Security LIA Template",
     purposeCategory: "security",
-    applicableScenarios: ["Intrusion detection", "DDoS protection", "Security logging", "Threat intelligence"],
+    applicableScenarios: [
+      "Intrusion detection",
+      "DDoS protection",
+      "Security logging",
+      "Threat intelligence",
+    ],
     templateSections: {
       purposeTest: {
-        interestDescription: "Ensuring security of network and information systems, protecting against cyber threats and unauthorized access",
-        legitimacyBasis: "Network security is explicitly recognized in GDPR Recital 49 as a legitimate interest",
-        beneficiaries: ["Organization", "All data subjects whose data is protected", "Employees", "Business partners"],
+        interestDescription:
+          "Ensuring security of network and information systems, protecting against cyber threats and unauthorized access",
+        legitimacyBasis:
+          "Network security is explicitly recognized in GDPR Recital 49 as a legitimate interest",
+        beneficiaries: [
+          "Organization",
+          "All data subjects whose data is protected",
+          "Employees",
+          "Business partners",
+        ],
       },
       necessityTest: {
-        whyProcessingNecessary: "Security monitoring requires processing of IP addresses, access logs, and system events to detect and respond to threats",
-        alternativesConsidered: ["No monitoring - unacceptable security risk", "Anonymized only - insufficient for incident investigation"],
-        minimizationMeasures: ["Automated processing with human review for incidents only", "Retention limited to security investigation periods", "Access restricted to security team"],
+        whyProcessingNecessary:
+          "Security monitoring requires processing of IP addresses, access logs, and system events to detect and respond to threats",
+        alternativesConsidered: [
+          "No monitoring - unacceptable security risk",
+          "Anonymized only - insufficient for incident investigation",
+        ],
+        minimizationMeasures: [
+          "Automated processing with human review for incidents only",
+          "Retention limited to security investigation periods",
+          "Access restricted to security team",
+        ],
       },
       balancingTest: {
-        dataSubjectExpectations: "Users expect organizations to maintain secure systems; security processing is implicit in digital service use",
-        impactOnDataSubjects: "Minimal - processing is technical in nature; data subjects benefit from enhanced security",
+        dataSubjectExpectations:
+          "Users expect organizations to maintain secure systems; security processing is implicit in digital service use",
+        impactOnDataSubjects:
+          "Minimal - processing is technical in nature; data subjects benefit from enhanced security",
         vulnerableGroups: "No specific impact on vulnerable groups",
-        safeguards: ["Security logs access-controlled", "Retention limits enforced", "Processing limited to security purposes", "Transparency in privacy notice"],
-        balancingConclusion: "Strong legitimate interest with minimal data subject impact and significant protective benefit",
+        safeguards: [
+          "Security logs access-controlled",
+          "Retention limits enforced",
+          "Processing limited to security purposes",
+          "Transparency in privacy notice",
+        ],
+        balancingConclusion:
+          "Strong legitimate interest with minimal data subject impact and significant protective benefit",
       },
     },
     riskLevel: "low",
@@ -8149,24 +11725,53 @@ export const liaReferenceTemplates = [
     templateId: "LIA_ANALYTICS",
     templateName: "Analytics and Improvement LIA Template",
     purposeCategory: "business_operations",
-    applicableScenarios: ["Service improvement", "Usage analytics", "Performance optimization", "A/B testing"],
+    applicableScenarios: [
+      "Service improvement",
+      "Usage analytics",
+      "Performance optimization",
+      "A/B testing",
+    ],
     templateSections: {
       purposeTest: {
-        interestDescription: "Understanding how services are used to improve user experience and optimize service delivery",
-        legitimacyBasis: "Business improvement is a legitimate commercial interest; benefits users through improved services",
-        beneficiaries: ["Organization (efficiency)", "Users (better experience)", "Product development"],
+        interestDescription:
+          "Understanding how services are used to improve user experience and optimize service delivery",
+        legitimacyBasis:
+          "Business improvement is a legitimate commercial interest; benefits users through improved services",
+        beneficiaries: [
+          "Organization (efficiency)",
+          "Users (better experience)",
+          "Product development",
+        ],
       },
       necessityTest: {
-        whyProcessingNecessary: "Aggregated usage data alone is insufficient; individual-level data needed for journey analysis and issue identification",
-        alternativesConsidered: ["Consent-only - selection bias in opt-in population", "Fully anonymized - insufficient for session reconstruction"],
-        minimizationMeasures: ["Pseudonymization of user identifiers", "Short retention periods", "Aggregation for reporting", "No sensitive data in analytics"],
+        whyProcessingNecessary:
+          "Aggregated usage data alone is insufficient; individual-level data needed for journey analysis and issue identification",
+        alternativesConsidered: [
+          "Consent-only - selection bias in opt-in population",
+          "Fully anonymized - insufficient for session reconstruction",
+        ],
+        minimizationMeasures: [
+          "Pseudonymization of user identifiers",
+          "Short retention periods",
+          "Aggregation for reporting",
+          "No sensitive data in analytics",
+        ],
       },
       balancingTest: {
-        dataSubjectExpectations: "Users generally expect services to analyze usage for improvements; common practice disclosed in privacy notices",
-        impactOnDataSubjects: "Low - pseudonymized data, no individual decisions made, improvements benefit all users",
+        dataSubjectExpectations:
+          "Users generally expect services to analyze usage for improvements; common practice disclosed in privacy notices",
+        impactOnDataSubjects:
+          "Low - pseudonymized data, no individual decisions made, improvements benefit all users",
         vulnerableGroups: "Analytics applied equally; no profiling for adverse decisions",
-        safeguards: ["Privacy notice disclosure", "Opt-out mechanism available", "Pseudonymization applied", "Access restricted to analytics team", "No cross-service tracking without consent"],
-        balancingConclusion: "With pseudonymization, opt-out, and purpose limitation, legitimate interest is balanced",
+        safeguards: [
+          "Privacy notice disclosure",
+          "Opt-out mechanism available",
+          "Pseudonymization applied",
+          "Access restricted to analytics team",
+          "No cross-service tracking without consent",
+        ],
+        balancingConclusion:
+          "With pseudonymization, opt-out, and purpose limitation, legitimate interest is balanced",
       },
     },
     riskLevel: "medium",
@@ -8176,24 +11781,48 @@ export const liaReferenceTemplates = [
     templateId: "LIA_INTRAGROUP_TRANSFER",
     templateName: "Intra-Group Data Transfer LIA Template",
     purposeCategory: "business_operations",
-    applicableScenarios: ["Shared services", "Group-wide HR systems", "Centralized IT", "Group reporting"],
+    applicableScenarios: [
+      "Shared services",
+      "Group-wide HR systems",
+      "Centralized IT",
+      "Group reporting",
+    ],
     templateSections: {
       purposeTest: {
-        interestDescription: "Efficient administration across group entities through centralized processing and shared services",
-        legitimacyBasis: "Intra-group transfers for internal admin purposes are specifically mentioned in GDPR Recital 48",
+        interestDescription:
+          "Efficient administration across group entities through centralized processing and shared services",
+        legitimacyBasis:
+          "Intra-group transfers for internal admin purposes are specifically mentioned in GDPR Recital 48",
         beneficiaries: ["Group efficiency", "Cost optimization", "Consistent service delivery"],
       },
       necessityTest: {
-        whyProcessingNecessary: "Centralized processing avoids duplication, ensures consistency, and enables efficient group-wide operations",
-        alternativesConsidered: ["Fully local processing - inefficient, inconsistent", "Consent-based - impractical for employment data"],
-        minimizationMeasures: ["Transfer only data necessary for specific purpose", "Group DPA in place", "Access limited to relevant group personnel"],
+        whyProcessingNecessary:
+          "Centralized processing avoids duplication, ensures consistency, and enables efficient group-wide operations",
+        alternativesConsidered: [
+          "Fully local processing - inefficient, inconsistent",
+          "Consent-based - impractical for employment data",
+        ],
+        minimizationMeasures: [
+          "Transfer only data necessary for specific purpose",
+          "Group DPA in place",
+          "Access limited to relevant group personnel",
+        ],
       },
       balancingTest: {
-        dataSubjectExpectations: "Employees and customers expect related group companies to share necessary data for service delivery",
-        impactOnDataSubjects: "Low when appropriate safeguards in place; seamless service experience",
+        dataSubjectExpectations:
+          "Employees and customers expect related group companies to share necessary data for service delivery",
+        impactOnDataSubjects:
+          "Low when appropriate safeguards in place; seamless service experience",
         vulnerableGroups: "Employee data transfers require employment law compliance",
-        safeguards: ["Intra-group data protection agreement", "BCRs or SCCs for international transfers", "Purpose limitation", "Access controls", "Audit trail"],
-        balancingConclusion: "With appropriate agreements and safeguards, group efficiency interest is balanced against individual rights",
+        safeguards: [
+          "Intra-group data protection agreement",
+          "BCRs or SCCs for international transfers",
+          "Purpose limitation",
+          "Access controls",
+          "Audit trail",
+        ],
+        balancingConclusion:
+          "With appropriate agreements and safeguards, group efficiency interest is balanced against individual rights",
       },
     },
     riskLevel: "low",
@@ -8204,7 +11833,7 @@ export const liaReferenceTemplates = [
 // ==========================================
 // CONSENT PURPOSE TYPES FOR PREFERENCE CENTER
 // ==========================================
-// 
+//
 // NOTE: These are REFERENCE DATA for consent purpose types commonly used in preference centers.
 // They can be used as seed data or templates for organizations to customize.
 // Each entry defines a specific consent purpose with associated metadata.
@@ -8214,7 +11843,8 @@ export const consentPurposeTypesReferenceData = [
   {
     purposeCode: "MARKETING_EMAIL",
     purposeName: "Email Marketing Communications",
-    purposeDescription: "Receive promotional emails, newsletters, and special offers about our products and services",
+    purposeDescription:
+      "Receive promotional emails, newsletters, and special offers about our products and services",
     legalBasis: "consent",
     dataCategories: ["email", "name", "preferences"],
     retentionPeriod: "Until consent withdrawn",
@@ -8238,7 +11868,8 @@ export const consentPurposeTypesReferenceData = [
   {
     purposeCode: "ANALYTICS_COOKIES",
     purposeName: "Analytics and Performance Cookies",
-    purposeDescription: "Allow us to analyze website usage to improve our services and user experience",
+    purposeDescription:
+      "Allow us to analyze website usage to improve our services and user experience",
     legalBasis: "consent",
     dataCategories: ["device_id", "usage_data", "ip_address"],
     retentionPeriod: "13 months",
@@ -8251,7 +11882,8 @@ export const consentPurposeTypesReferenceData = [
   {
     purposeCode: "ADVERTISING_COOKIES",
     purposeName: "Advertising and Targeting Cookies",
-    purposeDescription: "Enable personalized advertising based on your interests and browsing behavior",
+    purposeDescription:
+      "Enable personalized advertising based on your interests and browsing behavior",
     legalBasis: "consent",
     dataCategories: ["device_id", "browsing_history", "interests"],
     retentionPeriod: "13 months",
@@ -8263,7 +11895,8 @@ export const consentPurposeTypesReferenceData = [
   {
     purposeCode: "PROFILING",
     purposeName: "Profiling and Personalization",
-    purposeDescription: "Create a profile of your preferences to personalize content and recommendations",
+    purposeDescription:
+      "Create a profile of your preferences to personalize content and recommendations",
     legalBasis: "consent",
     dataCategories: ["preferences", "behavior", "purchase_history"],
     retentionPeriod: "Until consent withdrawn or account deletion",
@@ -8315,7 +11948,7 @@ export const consentPurposeTypesReferenceData = [
 // ==========================================
 // TRANSFER IMPACT ASSESSMENT (TIA) REFERENCE DATA
 // ==========================================
-// 
+//
 // NOTE: This is reference data for Transfer Impact Assessments following EDPB
 // Recommendations 01/2020 on supplementary measures for international transfers.
 // Includes country risk profiles, EU adequacy decisions, SCC modules, and
@@ -8479,7 +12112,12 @@ export const countryRiskProfilesReferenceData = [
     lawEnforcementAccess: true,
     nationalSecurityExceptions: true,
     massiveSurveillancePrograms: true,
-    recommendedMeasures: ["Strong encryption", "Pseudonymization", "Contractual restrictions", "DPF certification verification"],
+    recommendedMeasures: [
+      "Strong encryption",
+      "Pseudonymization",
+      "Contractual restrictions",
+      "DPF certification verification",
+    ],
     edpbAssessment: "Requires supplementary measures unless DPF-certified importer",
     lastUpdated: "2025-01-15",
   },
@@ -8492,12 +12130,22 @@ export const countryRiskProfilesReferenceData = [
     independentDPA: false,
     dpaName: "Cyberspace Administration of China (CAC)",
     judicialRedress: false,
-    governmentAccessLaws: ["National Security Law", "Cybersecurity Law", "Data Security Law", "Intelligence Law"],
+    governmentAccessLaws: [
+      "National Security Law",
+      "Cybersecurity Law",
+      "Data Security Law",
+      "Intelligence Law",
+    ],
     governmentAccessRisk: "very_high",
     lawEnforcementAccess: true,
     nationalSecurityExceptions: true,
     massiveSurveillancePrograms: true,
-    recommendedMeasures: ["Avoid transfer if possible", "Strong encryption with EU-held keys", "Data minimization", "Pseudonymization"],
+    recommendedMeasures: [
+      "Avoid transfer if possible",
+      "Strong encryption with EU-held keys",
+      "Data minimization",
+      "Pseudonymization",
+    ],
     edpbAssessment: "Very high risk - transfer only with robust supplementary measures",
     lastUpdated: "2025-01-15",
   },
@@ -8668,7 +12316,11 @@ export const sccModulesReferenceData = [
       "Assistance with data subject requests",
       "Data return/deletion",
     ],
-    annexes: ["Annex I: Details of processing", "Annex II: Technical/organizational measures", "Annex III: Sub-processors"],
+    annexes: [
+      "Annex I: Details of processing",
+      "Annex II: Technical/organizational measures",
+      "Annex III: Sub-processors",
+    ],
     reference: "Commission Implementing Decision 2021/914, Module 2",
   },
   {
@@ -8716,8 +12368,10 @@ export const supplementaryMeasuresTemplatesReferenceData = [
   {
     measureType: "technical",
     measureName: "End-to-End Encryption",
-    measureDescription: "Data encrypted before transfer with keys held exclusively by EU data exporter. Decryption only possible in EU or by EU-based personnel.",
-    implementationGuidance: "Use AES-256 or equivalent. Implement key management with EU-held keys. Ensure importer cannot access decryption keys.",
+    measureDescription:
+      "Data encrypted before transfer with keys held exclusively by EU data exporter. Decryption only possible in EU or by EU-based personnel.",
+    implementationGuidance:
+      "Use AES-256 or equivalent. Implement key management with EU-held keys. Ensure importer cannot access decryption keys.",
     effectivenessLevel: "high",
     applicableRiskLevels: ["medium", "high", "very_high"],
     edpbReference: "EDPB Recommendations 01/2020, Use Case 1",
@@ -8726,18 +12380,23 @@ export const supplementaryMeasuresTemplatesReferenceData = [
   {
     measureType: "technical",
     measureName: "Pseudonymization with EU-held Mapping",
-    measureDescription: "Personal data pseudonymized before transfer. Re-identification mapping held exclusively in EU with access controls.",
-    implementationGuidance: "Replace direct identifiers with tokens. Store mapping securely in EU. Implement strict access controls on mapping data.",
+    measureDescription:
+      "Personal data pseudonymized before transfer. Re-identification mapping held exclusively in EU with access controls.",
+    implementationGuidance:
+      "Replace direct identifiers with tokens. Store mapping securely in EU. Implement strict access controls on mapping data.",
     effectivenessLevel: "high",
     applicableRiskLevels: ["medium", "high"],
     edpbReference: "EDPB Recommendations 01/2020, Use Case 2",
-    legalRequirements: "Re-identification must be impossible without access to additional information held in EU",
+    legalRequirements:
+      "Re-identification must be impossible without access to additional information held in EU",
   },
   {
     measureType: "technical",
     measureName: "Split Processing",
-    measureDescription: "Processing split between multiple jurisdictions so no single entity has access to complete personal data.",
-    implementationGuidance: "Design architecture to separate sensitive elements. Ensure combination is only possible in EU. Document data flows.",
+    measureDescription:
+      "Processing split between multiple jurisdictions so no single entity has access to complete personal data.",
+    implementationGuidance:
+      "Design architecture to separate sensitive elements. Ensure combination is only possible in EU. Document data flows.",
     effectivenessLevel: "medium",
     applicableRiskLevels: ["medium", "high"],
     edpbReference: "EDPB Recommendations 01/2020, Use Case 3",
@@ -8746,8 +12405,10 @@ export const supplementaryMeasuresTemplatesReferenceData = [
   {
     measureType: "technical",
     measureName: "Transport Layer Encryption",
-    measureDescription: "All data in transit encrypted using TLS 1.3 or equivalent with strong cipher suites.",
-    implementationGuidance: "Implement TLS 1.3. Disable weak ciphers. Use certificate pinning where appropriate. Monitor for downgrade attacks.",
+    measureDescription:
+      "All data in transit encrypted using TLS 1.3 or equivalent with strong cipher suites.",
+    implementationGuidance:
+      "Implement TLS 1.3. Disable weak ciphers. Use certificate pinning where appropriate. Monitor for downgrade attacks.",
     effectivenessLevel: "low",
     applicableRiskLevels: ["low", "medium"],
     edpbReference: "EDPB Recommendations 01/2020, General Recommendation",
@@ -8757,8 +12418,10 @@ export const supplementaryMeasuresTemplatesReferenceData = [
   {
     measureType: "organizational",
     measureName: "Transparency Reports",
-    measureDescription: "Importer commits to publishing transparency reports on government access requests and legal challenges.",
-    implementationGuidance: "Include contractual requirement for annual transparency reports. Specify content requirements. Establish review process.",
+    measureDescription:
+      "Importer commits to publishing transparency reports on government access requests and legal challenges.",
+    implementationGuidance:
+      "Include contractual requirement for annual transparency reports. Specify content requirements. Establish review process.",
     effectivenessLevel: "low",
     applicableRiskLevels: ["low", "medium"],
     edpbReference: "EDPB Recommendations 01/2020, Organizational Measure",
@@ -8767,8 +12430,10 @@ export const supplementaryMeasuresTemplatesReferenceData = [
   {
     measureType: "organizational",
     measureName: "Internal Policies Against Mass Access",
-    measureDescription: "Importer implements strict internal policies prohibiting compliance with disproportionate access requests.",
-    implementationGuidance: "Develop policy framework. Train staff. Document decision-making process for access requests. Establish legal challenge procedures.",
+    measureDescription:
+      "Importer implements strict internal policies prohibiting compliance with disproportionate access requests.",
+    implementationGuidance:
+      "Develop policy framework. Train staff. Document decision-making process for access requests. Establish legal challenge procedures.",
     effectivenessLevel: "medium",
     applicableRiskLevels: ["medium", "high"],
     edpbReference: "EDPB Recommendations 01/2020, Organizational Measure",
@@ -8777,8 +12442,10 @@ export const supplementaryMeasuresTemplatesReferenceData = [
   {
     measureType: "organizational",
     measureName: "Data Minimization Protocols",
-    measureDescription: "Strict data minimization ensuring only necessary data is transferred, with regular review of data scope.",
-    implementationGuidance: "Define minimum necessary data sets. Implement regular audits. Remove unnecessary data before transfer. Document justification.",
+    measureDescription:
+      "Strict data minimization ensuring only necessary data is transferred, with regular review of data scope.",
+    implementationGuidance:
+      "Define minimum necessary data sets. Implement regular audits. Remove unnecessary data before transfer. Document justification.",
     effectivenessLevel: "medium",
     applicableRiskLevels: ["low", "medium", "high"],
     edpbReference: "GDPR Article 5(1)(c), EDPB Recommendations",
@@ -8788,8 +12455,10 @@ export const supplementaryMeasuresTemplatesReferenceData = [
   {
     measureType: "contractual",
     measureName: "Government Access Notification",
-    measureDescription: "Contractual commitment to notify exporter of any legally binding access request, where legally permitted.",
-    implementationGuidance: "Include in SCC Annex. Specify notification timeline. Define escalation procedures. Address gag order scenarios.",
+    measureDescription:
+      "Contractual commitment to notify exporter of any legally binding access request, where legally permitted.",
+    implementationGuidance:
+      "Include in SCC Annex. Specify notification timeline. Define escalation procedures. Address gag order scenarios.",
     effectivenessLevel: "low",
     applicableRiskLevels: ["low", "medium", "high"],
     edpbReference: "EDPB Recommendations 01/2020, Contractual Measure",
@@ -8798,8 +12467,10 @@ export const supplementaryMeasuresTemplatesReferenceData = [
   {
     measureType: "contractual",
     measureName: "Enhanced Audit Rights",
-    measureDescription: "Extended audit rights including unannounced audits and third-party certifications (SOC 2, ISO 27001).",
-    implementationGuidance: "Include comprehensive audit clause. Specify scope and frequency. Require certifications. Define remediation timelines.",
+    measureDescription:
+      "Extended audit rights including unannounced audits and third-party certifications (SOC 2, ISO 27001).",
+    implementationGuidance:
+      "Include comprehensive audit clause. Specify scope and frequency. Require certifications. Define remediation timelines.",
     effectivenessLevel: "medium",
     applicableRiskLevels: ["medium", "high"],
     edpbReference: "EDPB Recommendations 01/2020, Contractual Measure",
@@ -8808,8 +12479,10 @@ export const supplementaryMeasuresTemplatesReferenceData = [
   {
     measureType: "contractual",
     measureName: "Legal Challenge Commitment",
-    measureDescription: "Importer commits to challenge disproportionate access requests through available legal channels.",
-    implementationGuidance: "Include specific commitment in contract. Define scope of challenges. Specify legal support arrangements. Document challenge procedures.",
+    measureDescription:
+      "Importer commits to challenge disproportionate access requests through available legal channels.",
+    implementationGuidance:
+      "Include specific commitment in contract. Define scope of challenges. Specify legal support arrangements. Document challenge procedures.",
     effectivenessLevel: "medium",
     applicableRiskLevels: ["high", "very_high"],
     edpbReference: "EDPB Recommendations 01/2020, Contractual Measure",
@@ -8818,8 +12491,10 @@ export const supplementaryMeasuresTemplatesReferenceData = [
   {
     measureType: "contractual",
     measureName: "Suspension and Termination Rights",
-    measureDescription: "Right to suspend or terminate transfer if importer can no longer comply with SCCs or supplementary measures.",
-    implementationGuidance: "Include clear suspension triggers. Define termination process. Specify data return/deletion requirements. Address transition period.",
+    measureDescription:
+      "Right to suspend or terminate transfer if importer can no longer comply with SCCs or supplementary measures.",
+    implementationGuidance:
+      "Include clear suspension triggers. Define termination process. Specify data return/deletion requirements. Address transition period.",
     effectivenessLevel: "high",
     applicableRiskLevels: ["medium", "high", "very_high"],
     edpbReference: "SCC Clause 16, EDPB Recommendations",
@@ -8838,13 +12513,15 @@ export const tiaAssessmentQuestionsReferenceData = [
       {
         id: "Q1.1",
         question: "What types of personal data are being transferred?",
-        guidance: "Identify all categories: identifiers, contact details, financial data, special categories, etc.",
+        guidance:
+          "Identify all categories: identifiers, contact details, financial data, special categories, etc.",
         required: true,
       },
       {
         id: "Q1.2",
         question: "What is the purpose of the transfer?",
-        guidance: "Document the specific business purpose and necessity for the international transfer.",
+        guidance:
+          "Document the specific business purpose and necessity for the international transfer.",
         required: true,
       },
       {
@@ -9029,8 +12706,10 @@ export const lawEnforcementProceduresSeedData = [
     requestType: "subpoena",
     jurisdiction: "United States",
     legalBasis: "Federal Rules of Civil Procedure, State Civil Procedure Rules",
-    description: "Procedure for responding to civil and criminal subpoenas requesting user data or business records.",
-    responseTimeframe: "Typically 30 days for civil, varies for criminal (often immediate to 14 days)",
+    description:
+      "Procedure for responding to civil and criminal subpoenas requesting user data or business records.",
+    responseTimeframe:
+      "Typically 30 days for civil, varies for criminal (often immediate to 14 days)",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Receipt and Logging: Log subpoena immediately upon receipt with unique tracking number, date received, issuing court, case number, and requesting party. Route to Legal team within 4 hours.
 2. Validity Assessment: Legal team reviews within 24 hours for proper service, court jurisdiction, specificity of request, and facial validity. Document assessment in case file.
@@ -9061,7 +12740,12 @@ A SaaS company receives 150+ subpoenas annually. Their legal operations team use
 6. Privilege Review Quality: Sample 3 productions and verify appropriate privilege review was conducted and documented
 7. Documentation Completeness: Verify all required documentation is present and properly retained for 5 randomly selected cases
 8. Escalation Path Test: Simulate emergency subpoena requiring expedited response and verify escalation procedures work correctly`,
-    regulatoryMappings: ["GDPR Article 48", "CCPA §1798.145(a)", "CLOUD Act", "Stored Communications Act 18 USC 2701-2712"],
+    regulatoryMappings: [
+      "GDPR Article 48",
+      "CCPA §1798.145(a)",
+      "CLOUD Act",
+      "Stored Communications Act 18 USC 2701-2712",
+    ],
     riskLevel: "medium",
     isActive: true,
   },
@@ -9070,9 +12754,12 @@ A SaaS company receives 150+ subpoenas annually. Their legal operations team use
     procedureName: "Search Warrant Response Procedure",
     requestType: "warrant",
     jurisdiction: "United States",
-    legalBasis: "Fourth Amendment, Federal Rules of Criminal Procedure Rule 41, State Criminal Procedure Rules",
-    description: "Procedure for responding to criminal search warrants requiring immediate disclosure of user data.",
-    responseTimeframe: "Immediate execution unless stayed by court; typically same-day compliance required",
+    legalBasis:
+      "Fourth Amendment, Federal Rules of Criminal Procedure Rule 41, State Criminal Procedure Rules",
+    description:
+      "Procedure for responding to criminal search warrants requiring immediate disclosure of user data.",
+    responseTimeframe:
+      "Immediate execution unless stayed by court; typically same-day compliance required",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Immediate Escalation: Upon warrant receipt, escalate immediately to General Counsel and VP of Security. Page on-call legal counsel outside business hours. Document receipt timestamp precisely.
 2. Warrant Verification: Verify warrant validity: judge signature, probable cause affidavit (if attached), specificity of items to be seized, valid execution period. Contact issuing agency to verify authenticity.
@@ -9113,7 +12800,8 @@ A fintech company maintains 24/7 legal on-call rotation for warrant response. Th
     requestType: "nsl",
     jurisdiction: "United States",
     legalBasis: "18 USC 2709, 50 USC 3162, 12 USC 3414, 15 USC 1681u-v",
-    description: "Procedure for responding to National Security Letters issued by FBI for subscriber information and transaction records in national security investigations.",
+    description:
+      "Procedure for responding to National Security Letters issued by FBI for subscriber information and transaction records in national security investigations.",
     responseTimeframe: "As specified in NSL, typically 30 days; may request extension",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Restricted Receipt: NSL must be received and handled only by pre-authorized personnel (typically General Counsel and designated backup). Log receipt securely in compartmented system.
@@ -9145,7 +12833,12 @@ A telecommunications provider receives NSLs under their Security and Law Enforce
 6. Gag Order Tracking: Verify mechanism for tracking gag order duration and expiration notification
 7. External Counsel Engagement: Verify process for engaging national security counsel when challenge is considered
 8. Documentation Completeness: Audit compartmented files for required documentation presence (with appropriate authorization)`,
-    regulatoryMappings: ["18 USC 2709", "USA PATRIOT Act", "GDPR Article 48 (for EU data)", "USA FREEDOM Act amendments"],
+    regulatoryMappings: [
+      "18 USC 2709",
+      "USA PATRIOT Act",
+      "GDPR Article 48 (for EU data)",
+      "USA FREEDOM Act amendments",
+    ],
     riskLevel: "critical",
     isActive: true,
   },
@@ -9155,8 +12848,10 @@ A telecommunications provider receives NSLs under their Security and Law Enforce
     requestType: "court_order",
     jurisdiction: "Global",
     legalBasis: "Varies by jurisdiction - court authority to compel disclosure",
-    description: "Procedure for responding to court orders compelling production of data, including civil discovery orders, criminal production orders, and foreign court orders.",
-    responseTimeframe: "As specified in order; typically 14-30 days with extension requests possible",
+    description:
+      "Procedure for responding to court orders compelling production of data, including civil discovery orders, criminal production orders, and foreign court orders.",
+    responseTimeframe:
+      "As specified in order; typically 14-30 days with extension requests possible",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Order Receipt and Classification: Log court order with issuing court, case number, judge, and deadline. Classify by type (civil discovery, criminal, foreign, domestic) and urgency. Route to appropriate Legal team.
 2. Jurisdictional Analysis: For foreign court orders, analyze whether order has force in your jurisdiction. Assess blocking statutes (EU GDPR Art. 48, China PIPL), treaty obligations (Hague Convention, MLATs), and conflict of laws.
@@ -9187,7 +12882,12 @@ A global cloud provider receives court orders from 40+ jurisdictions. Their cent
 6. Data Production Quality: Review chain of custody and production documentation for 3 completed productions
 7. Conflict Resolution: Review any orders with conflicting obligations and verify proper conflict resolution process
 8. Metrics Review: Verify tracking and reporting of order volumes, compliance rates, and challenge outcomes`,
-    regulatoryMappings: ["GDPR Article 48", "Hague Evidence Convention", "CLOUD Act", "Mutual Legal Assistance Treaties"],
+    regulatoryMappings: [
+      "GDPR Article 48",
+      "Hague Evidence Convention",
+      "CLOUD Act",
+      "Mutual Legal Assistance Treaties",
+    ],
     riskLevel: "high",
     isActive: true,
   },
@@ -9197,7 +12897,8 @@ A global cloud provider receives court orders from 40+ jurisdictions. Their cent
     requestType: "informal_request",
     jurisdiction: "Global",
     legalBasis: "Voluntary cooperation - no legal compulsion",
-    description: "Procedure for evaluating and responding to informal data requests from government agencies that are not backed by legal process.",
+    description:
+      "Procedure for evaluating and responding to informal data requests from government agencies that are not backed by legal process.",
     responseTimeframe: "No legal deadline; internal SLA of 10 business days for response",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Request Receipt and Verification: Log request with requesting agency, stated purpose, and scope. Verify requestor identity through agency verification (call back on official number, verify credentials).
@@ -9229,7 +12930,11 @@ A social media company receives numerous informal requests from government agenc
 6. User Notification: Verify post-disclosure user notification was completed for any informal disclosures
 7. Documentation Quality: Audit 5 informal request files for complete documentation of decision rationale
 8. Transparency Reporting: Verify informal request statistics are included in public transparency reports`,
-    regulatoryMappings: ["GDPR Article 6", "CCPA Privacy Principles", "Corporate transparency commitments"],
+    regulatoryMappings: [
+      "GDPR Article 6",
+      "CCPA Privacy Principles",
+      "Corporate transparency commitments",
+    ],
     riskLevel: "low",
     isActive: true,
   },
@@ -9239,7 +12944,8 @@ A social media company receives numerous informal requests from government agenc
     requestType: "foreign_order",
     jurisdiction: "EU/EEA",
     legalBasis: "GDPR Article 48, EDPB Recommendations",
-    description: "Procedure for handling requests from third-country courts or authorities that conflict with GDPR data transfer restrictions.",
+    description:
+      "Procedure for handling requests from third-country courts or authorities that conflict with GDPR data transfer restrictions.",
     responseTimeframe: "Depends on foreign order deadline; immediate escalation required",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. GDPR Conflict Identification: Immediately identify if request from non-EU authority would require transfer of personal data protected under GDPR. Escalate to DPO within 24 hours.
@@ -9271,7 +12977,12 @@ A European payment processor receives US court subpoena for European customer tr
 6. Data Subject Notification: Verify EU data subjects were notified of foreign requests affecting their data
 7. Channel Redirect Success: Track success rate of redirecting requests to proper MLAT/treaty channels
 8. DPA Consultation: Verify process for DPA consultation is documented and used for complex cases`,
-    regulatoryMappings: ["GDPR Article 48", "GDPR Article 49", "CLOUD Act comity provisions", "EDPB Recommendations 02/2018"],
+    regulatoryMappings: [
+      "GDPR Article 48",
+      "GDPR Article 49",
+      "CLOUD Act comity provisions",
+      "EDPB Recommendations 02/2018",
+    ],
     riskLevel: "high",
     isActive: true,
   },
@@ -9281,7 +12992,8 @@ A European payment processor receives US court subpoena for European customer tr
     requestType: "preservation_request",
     jurisdiction: "Global",
     legalBasis: "Voluntary preservation in anticipation of legal process",
-    description: "Procedure for responding to government requests to preserve data pending formal legal process.",
+    description:
+      "Procedure for responding to government requests to preserve data pending formal legal process.",
     responseTimeframe: "Typically 90 days preservation; extension requests common",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Request Intake: Log preservation request with requesting agency, scope of data to preserve, preservation period, and any extension provisions. Assign tracking number.
@@ -9323,7 +13035,8 @@ A cloud storage provider receives 500+ preservation requests annually. Their pre
     requestType: "transparency",
     jurisdiction: "Global",
     legalBasis: "Voluntary commitment to transparency; some jurisdictions require reporting",
-    description: "Procedure for preparing and publishing transparency reports on government data requests.",
+    description:
+      "Procedure for preparing and publishing transparency reports on government data requests.",
     responseTimeframe: "Semi-annual or annual publication cycle",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Data Collection: Aggregate all law enforcement request data for reporting period. Categories: subpoenas, court orders, warrants, NSLs (bands), informal requests, emergency disclosures, foreign requests.
@@ -9355,7 +13068,11 @@ A major technology company publishes semi-annual transparency reports covering a
 6. Executive Approval: Verify appropriate executive approvals are documented
 7. Publication Accessibility: Verify report is accessible on website in promised formats
 8. Stakeholder Engagement: Document stakeholder briefings and feedback incorporation`,
-    regulatoryMappings: ["DOJ NSL Reporting Guidelines", "EU Digital Services Act transparency requirements", "Corporate transparency commitments"],
+    regulatoryMappings: [
+      "DOJ NSL Reporting Guidelines",
+      "EU Digital Services Act transparency requirements",
+      "Corporate transparency commitments",
+    ],
     riskLevel: "low",
     isActive: true,
   },
@@ -10209,649 +13926,654 @@ NEXT ASSESSMENT DUE: 2025-01-01`,
 // Comprehensive assessment records with scores and findings
 // ==========================================
 
-export const vendorAssessmentsSeedData: Omit<InsertVendorAssessment, "vendorId" | "assessorId">[] = [
-  // AWS Assessment
-  {
-    assessmentType: "periodic",
-    assessmentDate: new Date("2025-09-15"),
-    overallScore: 92,
-    dataSecurityScore: 95,
-    privacyComplianceScore: 90,
-    contractualScore: 91,
-    findings: [
-      {
-        category: "Data Transfer",
-        severity: "medium",
-        description: "Cross-region replication includes US regions which may trigger GDPR Chapter V requirements",
-        remediation: "Implement region-specific replication policies to ensure EU data stays within EU regions unless explicitly configured otherwise"
-      },
-      {
-        category: "Sub-processor Management",
-        severity: "low",
-        description: "AWS sub-processor list updated quarterly; notification mechanism could be more proactive",
-        remediation: "Subscribe to AWS sub-processor notification service and integrate with vendor management system for automated alerts"
-      },
-      {
-        category: "Access Logging",
-        severity: "low",
-        description: "CloudTrail logs stored for 90 days by default, may not meet 7-year retention for some compliance requirements",
-        remediation: "Configure CloudTrail log archival to S3 with Glacier transition for long-term retention"
-      }
-
-    ],
-    recommendations: [
-      {
-        priority: "high",
-        recommendation: "Implement AWS Config rules to enforce data residency requirements",
-        dueDate: "2025-12-31"
-      },
-      {
-        priority: "medium",
-        recommendation: "Enable AWS Macie for automated PII discovery in S3 buckets",
-        dueDate: "2025-03-31"
-      },
-      {
-        priority: "low",
-        recommendation: "Consider AWS Backup with cross-region replication disabled for sensitive workloads",
-        dueDate: "2025-06-30"
-      }
-
-    ],
-    status: "completed",
-  },
-  // Azure Assessment
-  {
-    assessmentType: "periodic",
-    assessmentDate: new Date("2025-07-22"),
-    overallScore: 89,
-    dataSecurityScore: 91,
-    privacyComplianceScore: 87,
-    contractualScore: 89,
-    findings: [
-      {
-        category: "Identity Management",
-        severity: "medium",
-        description: "Azure AD tenant contains global user data including US-based employees, creating data transfer complexity",
-        remediation: "Evaluate Azure AD data residency options for EU Multi-Geo capabilities or consider separate tenant architecture"
-      },
-      {
-        category: "Conditional Access",
-        severity: "low",
-        description: "Some legacy applications not yet migrated to modern authentication with MFA",
-        remediation: "Complete migration of legacy apps to MSAL and enforce MFA through Conditional Access policies"
-      }
-
-    ],
-    recommendations: [
-      {
-        priority: "high",
-        recommendation: "Implement Azure AD data boundary controls for EU user data",
-        dueDate: "2025-01-31"
-      },
-      {
-        priority: "medium",
-        recommendation: "Enable Microsoft Defender for Cloud across all subscriptions",
-        dueDate: "2025-02-28"
-      }
-
-    ],
-    status: "completed",
-  },
-  // GCP Assessment
-  {
-    assessmentType: "periodic",
-    assessmentDate: new Date("2025-08-10"),
-    overallScore: 91,
-    dataSecurityScore: 93,
-    privacyComplianceScore: 89,
-    contractualScore: 91,
-    findings: [
-      {
-        category: "AI/ML Data Handling",
-        severity: "medium",
-        description: "Vertex AI training data retention policies not clearly defined in DPA",
-        remediation: "Request clarification from Google Cloud on model training data lifecycle and implement data deletion procedures"
-      },
-      {
-        category: "Data Analytics",
-        severity: "low",
-        description: "BigQuery ML models may retain patterns learned from training data indefinitely",
-        remediation: "Document model lifecycle policy and implement periodic model retraining with fresh data"
-      }
-
-    ],
-    recommendations: [
-      {
-        priority: "high",
-        recommendation: "Complete DPIA for Vertex AI implementations before production use",
-        dueDate: "2025-11-30"
-      },
-      {
-        priority: "medium",
-        recommendation: "Implement VPC Service Controls for all projects processing sensitive data",
-        dueDate: "2025-02-28"
-      }
-
-    ],
-    status: "completed",
-  },
-  // Stripe Assessment
-  {
-    assessmentType: "periodic",
-    assessmentDate: new Date("2025-06-15"),
-    overallScore: 96,
-    dataSecurityScore: 98,
-    privacyComplianceScore: 94,
-    contractualScore: 96,
-    findings: [
-      {
-        category: "PCI Compliance",
-        severity: "low",
-        description: "PCI DSS 4.0 transition in progress; some requirements have extended timelines",
-        remediation: "Monitor Stripe PCI 4.0 compliance timeline and validate alignment with our compliance calendar"
-      },
-      {
-        category: "Fraud Detection",
-        severity: "low",
-        description: "Stripe Radar uses transaction data for machine learning model improvement across merchants",
-        remediation: "Review Radar data sharing settings and consider opting out if cross-merchant data sharing raises concerns"
-      }
-
-    ],
-    recommendations: [
-      {
-        priority: "medium",
-        recommendation: "Review Stripe Connect settings for marketplace payment flows",
-        dueDate: "2025-09-30"
-      },
-      {
-        priority: "low",
-        recommendation: "Evaluate Stripe Data Pipeline for enhanced reporting without additional data exposure",
-        dueDate: "2025-03-31"
-      }
-
-    ],
-    status: "approved",
-  },
-  // PayPal Assessment
-  {
-    assessmentType: "periodic",
-    assessmentDate: new Date("2025-05-20"),
-    overallScore: 88,
-    dataSecurityScore: 90,
-    privacyComplianceScore: 85,
-    contractualScore: 89,
-    findings: [
-      {
-        category: "Cryptocurrency",
-        severity: "medium",
-        description: "PayPal crypto services may trigger additional AML/KYC data sharing requirements",
-        remediation: "Review crypto payment flow documentation and ensure AML compliance procedures are aligned"
-      },
-      {
-        category: "Dispute Resolution",
-        severity: "medium",
-        description: "PayPal dispute process may require sharing customer data with counterparties",
-        remediation: "Document data disclosure scenarios in privacy notice and ensure customers are informed"
-      }
-
-    ],
-    recommendations: [
-      {
-        priority: "high",
-        recommendation: "Complete AML impact assessment for PayPal crypto integration",
-        dueDate: "2025-08-31"
-      },
-      {
-        priority: "medium",
-        recommendation: "Update privacy notice to include PayPal dispute data sharing disclosures",
-        dueDate: "2025-10-31"
-      }
-
-    ],
-    status: "completed",
-  },
-  // Google Analytics Assessment
-  {
-    assessmentType: "incident_triggered",
-    assessmentDate: new Date("2025-04-01"),
-    overallScore: 78,
-    dataSecurityScore: 82,
-    privacyComplianceScore: 72,
-    contractualScore: 80,
-    findings: [
-      {
-        category: "Data Transfers",
-        severity: "high",
-        description: "Following NOYB complaints and DPA decisions, GA4 data transfers to US require enhanced scrutiny",
-        remediation: "Implement server-side tagging with EU-only data processing, evaluate alternative analytics solutions"
-      },
-      {
-        category: "Consent Integration",
-        severity: "medium",
-        description: "Consent Mode v2 implementation not fully validated for all cookie categories",
-        remediation: "Complete consent mode testing and validation with CMP provider"
-      },
-      {
-        category: "Data Minimization",
-        severity: "medium",
-        description: "Default GA4 configuration collects more data than strictly necessary for analytics",
-        remediation: "Review and disable unnecessary data collection features, enable enhanced privacy settings"
-      }
-
-    ],
-    recommendations: [
-      {
-        priority: "critical",
-        recommendation: "Implement server-side Google Tag Manager with EU data processing only",
-        dueDate: "2025-06-30"
-      },
-      {
-        priority: "high",
-        recommendation: "Evaluate Plausible or Matomo as GDPR-compliant alternatives",
-        dueDate: "2025-08-31"
-      },
-      {
-        priority: "high",
-        recommendation: "Complete Transfer Impact Assessment for remaining GA4 data flows",
-        dueDate: "2025-07-31"
-      }
-
-    ],
-    status: "completed",
-  },
-  // Mixpanel Assessment
-  {
-    assessmentType: "periodic",
-    assessmentDate: new Date("2025-03-15"),
-    overallScore: 90,
-    dataSecurityScore: 89,
-    privacyComplianceScore: 91,
-    contractualScore: 90,
-    findings: [
-      {
-        category: "Data Residency",
-        severity: "low",
-        description: "EU data residency configuration verified and functioning correctly",
-        remediation: "Continue monitoring and include in regular validation checks"
-      },
-      {
-        category: "User Deletion",
-        severity: "low",
-        description: "User deletion API tested successfully with 24-hour propagation time",
-        remediation: "Document deletion timeline in DSAR procedures"
-      }
-
-    ],
-    recommendations: [
-      {
-        priority: "low",
-        recommendation: "Automate Mixpanel user deletion as part of DSAR workflow",
-        dueDate: "2025-09-30"
-      },
-      {
-        priority: "low",
-        recommendation: "Review event taxonomy quarterly for PII exposure",
-        dueDate: "2025-06-30"
-      }
-
-    ],
-    status: "approved",
-  },
-  // Amplitude Assessment
-  {
-    assessmentType: "initial",
-    assessmentDate: new Date("2025-02-28"),
-    overallScore: 88,
-    dataSecurityScore: 87,
-    privacyComplianceScore: 89,
-    contractualScore: 88,
-    findings: [
-      {
-        category: "Session Replay",
-        severity: "medium",
-        description: "Session replay feature available but currently disabled per our requirements",
-        remediation: "Maintain disabled status and document in configuration standards"
-      },
-      {
-        category: "Experimentation",
-        severity: "medium",
-        description: "A/B testing framework requires review for potential discriminatory outcomes",
-        remediation: "Implement experiment review process to assess fairness and bias before launch"
-      }
-
-    ],
-    recommendations: [
-      {
-        priority: "medium",
-        recommendation: "Create experimentation governance policy with bias review requirements",
-        dueDate: "2025-06-30"
-      },
-      {
-        priority: "low",
-        recommendation: "Document session replay disabled status in security controls",
-        dueDate: "2025-04-30"
-      }
-
-    ],
-    status: "approved",
-  },
-  // Mailchimp Assessment
-  {
-    assessmentType: "periodic",
-    assessmentDate: new Date("2025-01-20"),
-    overallScore: 85,
-    dataSecurityScore: 84,
-    privacyComplianceScore: 86,
-    contractualScore: 85,
-    findings: [
-      {
-        category: "Consent Records",
-        severity: "low",
-        description: "Double opt-in functioning correctly with timestamp capture",
-        remediation: "Continue current configuration; no changes required"
-      },
-      {
-        category: "Integration",
-        severity: "medium",
-        description: "Intuit acquisition resulted in updated DPA requiring review",
-        remediation: "Complete review of new Intuit/Mailchimp DPA terms"
-      }
-
-    ],
-    recommendations: [
-      {
-        priority: "medium",
-        recommendation: "Complete Intuit DPA review and update vendor records",
-        dueDate: "2025-04-30"
-      },
-      {
-        priority: "low",
-        recommendation: "Implement automated list hygiene for bounced emails",
-        dueDate: "2025-06-30"
-      }
-
-    ],
-    status: "completed",
-  },
-  // HubSpot Assessment
-  {
-    assessmentType: "periodic",
-    assessmentDate: new Date("2025-04-10"),
-    overallScore: 87,
-    dataSecurityScore: 86,
-    privacyComplianceScore: 88,
-    contractualScore: 87,
-    findings: [
-      {
-        category: "CRM Data Access",
-        severity: "medium",
-        description: "Broad sales team access to contact records may exceed principle of least privilege",
-        remediation: "Implement role-based access controls with record-level permissions"
-      },
-      {
-        category: "Marketing Automation",
-        severity: "low",
-        description: "Workflow enrollment requires consent verification before adding contacts",
-        remediation: "Add consent check step to all marketing automation workflows"
-      }
-
-    ],
-    recommendations: [
-      {
-        priority: "high",
-        recommendation: "Implement HubSpot teams and permissions for least privilege access",
-        dueDate: "2025-07-31"
-      },
-      {
-        priority: "medium",
-        recommendation: "Add consent verification to all marketing workflows",
-        dueDate: "2025-08-31"
-      }
-
-    ],
-    status: "completed",
-  },
-  // Cloudflare Assessment
-  {
-    assessmentType: "periodic",
-    assessmentDate: new Date("2025-05-01"),
-    overallScore: 93,
-    dataSecurityScore: 95,
-    privacyComplianceScore: 91,
-    contractualScore: 93,
-    findings: [
-      {
-        category: "Traffic Inspection",
-        severity: "low",
-        description: "WAF inspection of request bodies is necessary for security but creates data access",
-        remediation: "Document data access in processing records and privacy notice"
-      },
-      {
-        category: "Edge Logging",
-        severity: "low",
-        description: "Edge logs retained 72 hours with limited PII exposure",
-        remediation: "Acceptable retention period; document in data inventory"
-      }
-
-    ],
-    recommendations: [
-      {
-        priority: "low",
-        recommendation: "Review Cloudflare log retention settings annually",
-        dueDate: "2025-05-01"
-      },
-      {
-        priority: "low",
-        recommendation: "Document WAF data processing in privacy notice",
-        dueDate: "2025-08-31"
-      }
-
-    ],
-    status: "approved",
-  },
-  // Okta Assessment
-  {
-    assessmentType: "incident_triggered",
-    assessmentDate: new Date("2025-03-01"),
-    overallScore: 84,
-    dataSecurityScore: 82,
-    privacyComplianceScore: 86,
-    contractualScore: 84,
-    findings: [
-      {
-        category: "Incident Response",
-        severity: "high",
-        description: "2023 support system incident raised concerns about customer data exposure",
-        remediation: "Implement enhanced monitoring of Okta security bulletins and immediate response procedures"
-      },
-      {
-        category: "Admin Access",
-        severity: "medium",
-        description: "Okta admin accounts require phishing-resistant MFA upgrade",
-        remediation: "Migrate all admin accounts to hardware security keys (FIDO2)"
-      },
-      {
-        category: "Session Management",
-        severity: "medium",
-        description: "Session token theft risk highlighted by industry incidents",
-        remediation: "Implement session binding and anomaly detection for admin sessions"
-      }
-
-    ],
-    recommendations: [
-      {
-        priority: "critical",
-        recommendation: "Deploy FIDO2 hardware keys for all Okta administrators",
-        dueDate: "2025-04-30"
-      },
-      {
-        priority: "high",
-        recommendation: "Implement ThreatInsight and suspicious activity alerts",
-        dueDate: "2025-05-31"
-      },
-      {
-        priority: "high",
-        recommendation: "Establish Okta security bulletin monitoring and response SLA",
-        dueDate: "2025-04-15"
-      }
-
-    ],
-    status: "completed",
-  },
-  // MongoDB Atlas Assessment
-  {
-    assessmentType: "periodic",
-    assessmentDate: new Date("2025-02-15"),
-    overallScore: 90,
-    dataSecurityScore: 92,
-    privacyComplianceScore: 88,
-    contractualScore: 90,
-    findings: [
-      {
-        category: "Encryption",
-        severity: "low",
-        description: "Field-level encryption implemented for high-sensitivity fields",
-        remediation: "Continue current implementation; expand to additional fields as identified"
-      },
-      {
-        category: "Backup Security",
-        severity: "low",
-        description: "Backup snapshots encrypted and retained within EU region",
-        remediation: "Document backup procedures in data protection records"
-      }
-
-    ],
-    recommendations: [
-      {
-        priority: "low",
-        recommendation: "Test backup restoration procedures quarterly",
-        dueDate: "2025-05-31"
-      },
-      {
-        priority: "low",
-        recommendation: "Review field-level encryption coverage semi-annually",
-        dueDate: "2025-08-31"
-      }
-
-    ],
-    status: "approved",
-  },
-  // Snowflake Assessment
-  {
-    assessmentType: "periodic",
-    assessmentDate: new Date("2025-04-20"),
-    overallScore: 91,
-    dataSecurityScore: 93,
-    privacyComplianceScore: 89,
-    contractualScore: 91,
-    findings: [
-      {
-        category: "Dynamic Masking",
-        severity: "low",
-        description: "Dynamic data masking implemented for PII columns",
-        remediation: "Continue current implementation; review masking policies quarterly"
-      },
-      {
-        category: "Access Control",
-        severity: "medium",
-        description: "Some analyst roles have broader access than necessary for their function",
-        remediation: "Implement row-level security and review role permissions"
-      }
-
-    ],
-    recommendations: [
-      {
-        priority: "medium",
-        recommendation: "Implement row-level security for multi-tenant data access",
-        dueDate: "2025-07-31"
-      },
-      {
-        priority: "low",
-        recommendation: "Quarterly review of Snowflake role permissions",
-        dueDate: "2025-07-31"
-      }
-
-    ],
-    status: "approved",
-  },
-  // Slack Assessment
-  {
-    assessmentType: "periodic",
-    assessmentDate: new Date("2025-03-10"),
-    overallScore: 86,
-    dataSecurityScore: 85,
-    privacyComplianceScore: 87,
-    contractualScore: 86,
-    findings: [
-      {
-        category: "Data Loss Prevention",
-        severity: "medium",
-        description: "DLP policies not yet fully configured for all sensitive data patterns",
-        remediation: "Complete DLP policy configuration for PII, financial data, and credentials"
-      },
-      {
-        category: "External Sharing",
-        severity: "medium",
-        description: "Slack Connect external channels enabled without formal governance",
-        remediation: "Implement Slack Connect governance policy with approval workflow"
-      }
-
-    ],
-    recommendations: [
-      {
-        priority: "high",
-        recommendation: "Configure comprehensive DLP policies for sensitive data",
-        dueDate: "2025-06-30"
-      },
-      {
-        priority: "medium",
-        recommendation: "Create Slack Connect governance and approval process",
-        dueDate: "2025-07-31"
-      }
-
-    ],
-    status: "completed",
-  },
-  // Twilio Assessment
-  {
-    assessmentType: "periodic",
-    assessmentDate: new Date("2025-05-15"),
-    overallScore: 87,
-    dataSecurityScore: 88,
-    privacyComplianceScore: 86,
-    contractualScore: 87,
-    findings: [
-      {
-        category: "Message Content",
-        severity: "medium",
-        description: "SMS message logs retained 12 months including message content",
-        remediation: "Review message retention requirements and reduce if possible"
-      },
-      {
-        category: "Call Recording",
-        severity: "low",
-        description: "Call recording consent notice implemented and functioning",
-        remediation: "Continue current implementation; test annually"
-      }
-
-    ],
-    recommendations: [
-      {
-        priority: "medium",
-        recommendation: "Evaluate reducing SMS message log retention period",
-        dueDate: "2025-08-31"
-      },
-      {
-        priority: "low",
-        recommendation: "Annual call recording consent notice audit",
-        dueDate: "2025-05-15"
-      }
-
-    ],
-    status: "approved",
-  },
-];
+export const vendorAssessmentsSeedData: Omit<InsertVendorAssessment, "vendorId" | "assessorId">[] =
+  [
+    // AWS Assessment
+    {
+      assessmentType: "periodic",
+      assessmentDate: new Date("2025-09-15"),
+      overallScore: 92,
+      dataSecurityScore: 95,
+      privacyComplianceScore: 90,
+      contractualScore: 91,
+      findings: [
+        {
+          category: "Data Transfer",
+          severity: "medium",
+          description:
+            "Cross-region replication includes US regions which may trigger GDPR Chapter V requirements",
+          remediation:
+            "Implement region-specific replication policies to ensure EU data stays within EU regions unless explicitly configured otherwise",
+        },
+        {
+          category: "Sub-processor Management",
+          severity: "low",
+          description:
+            "AWS sub-processor list updated quarterly; notification mechanism could be more proactive",
+          remediation:
+            "Subscribe to AWS sub-processor notification service and integrate with vendor management system for automated alerts",
+        },
+        {
+          category: "Access Logging",
+          severity: "low",
+          description:
+            "CloudTrail logs stored for 90 days by default, may not meet 7-year retention for some compliance requirements",
+          remediation:
+            "Configure CloudTrail log archival to S3 with Glacier transition for long-term retention",
+        },
+      ],
+      recommendations: [
+        {
+          priority: "high",
+          recommendation: "Implement AWS Config rules to enforce data residency requirements",
+          dueDate: "2025-12-31",
+        },
+        {
+          priority: "medium",
+          recommendation: "Enable AWS Macie for automated PII discovery in S3 buckets",
+          dueDate: "2025-03-31",
+        },
+        {
+          priority: "low",
+          recommendation:
+            "Consider AWS Backup with cross-region replication disabled for sensitive workloads",
+          dueDate: "2025-06-30",
+        },
+      ],
+      status: "completed",
+    },
+    // Azure Assessment
+    {
+      assessmentType: "periodic",
+      assessmentDate: new Date("2025-07-22"),
+      overallScore: 89,
+      dataSecurityScore: 91,
+      privacyComplianceScore: 87,
+      contractualScore: 89,
+      findings: [
+        {
+          category: "Identity Management",
+          severity: "medium",
+          description:
+            "Azure AD tenant contains global user data including US-based employees, creating data transfer complexity",
+          remediation:
+            "Evaluate Azure AD data residency options for EU Multi-Geo capabilities or consider separate tenant architecture",
+        },
+        {
+          category: "Conditional Access",
+          severity: "low",
+          description:
+            "Some legacy applications not yet migrated to modern authentication with MFA",
+          remediation:
+            "Complete migration of legacy apps to MSAL and enforce MFA through Conditional Access policies",
+        },
+      ],
+      recommendations: [
+        {
+          priority: "high",
+          recommendation: "Implement Azure AD data boundary controls for EU user data",
+          dueDate: "2025-01-31",
+        },
+        {
+          priority: "medium",
+          recommendation: "Enable Microsoft Defender for Cloud across all subscriptions",
+          dueDate: "2025-02-28",
+        },
+      ],
+      status: "completed",
+    },
+    // GCP Assessment
+    {
+      assessmentType: "periodic",
+      assessmentDate: new Date("2025-08-10"),
+      overallScore: 91,
+      dataSecurityScore: 93,
+      privacyComplianceScore: 89,
+      contractualScore: 91,
+      findings: [
+        {
+          category: "AI/ML Data Handling",
+          severity: "medium",
+          description: "Vertex AI training data retention policies not clearly defined in DPA",
+          remediation:
+            "Request clarification from Google Cloud on model training data lifecycle and implement data deletion procedures",
+        },
+        {
+          category: "Data Analytics",
+          severity: "low",
+          description:
+            "BigQuery ML models may retain patterns learned from training data indefinitely",
+          remediation:
+            "Document model lifecycle policy and implement periodic model retraining with fresh data",
+        },
+      ],
+      recommendations: [
+        {
+          priority: "high",
+          recommendation: "Complete DPIA for Vertex AI implementations before production use",
+          dueDate: "2025-11-30",
+        },
+        {
+          priority: "medium",
+          recommendation:
+            "Implement VPC Service Controls for all projects processing sensitive data",
+          dueDate: "2025-02-28",
+        },
+      ],
+      status: "completed",
+    },
+    // Stripe Assessment
+    {
+      assessmentType: "periodic",
+      assessmentDate: new Date("2025-06-15"),
+      overallScore: 96,
+      dataSecurityScore: 98,
+      privacyComplianceScore: 94,
+      contractualScore: 96,
+      findings: [
+        {
+          category: "PCI Compliance",
+          severity: "low",
+          description:
+            "PCI DSS 4.0 transition in progress; some requirements have extended timelines",
+          remediation:
+            "Monitor Stripe PCI 4.0 compliance timeline and validate alignment with our compliance calendar",
+        },
+        {
+          category: "Fraud Detection",
+          severity: "low",
+          description:
+            "Stripe Radar uses transaction data for machine learning model improvement across merchants",
+          remediation:
+            "Review Radar data sharing settings and consider opting out if cross-merchant data sharing raises concerns",
+        },
+      ],
+      recommendations: [
+        {
+          priority: "medium",
+          recommendation: "Review Stripe Connect settings for marketplace payment flows",
+          dueDate: "2025-09-30",
+        },
+        {
+          priority: "low",
+          recommendation:
+            "Evaluate Stripe Data Pipeline for enhanced reporting without additional data exposure",
+          dueDate: "2025-03-31",
+        },
+      ],
+      status: "approved",
+    },
+    // PayPal Assessment
+    {
+      assessmentType: "periodic",
+      assessmentDate: new Date("2025-05-20"),
+      overallScore: 88,
+      dataSecurityScore: 90,
+      privacyComplianceScore: 85,
+      contractualScore: 89,
+      findings: [
+        {
+          category: "Cryptocurrency",
+          severity: "medium",
+          description:
+            "PayPal crypto services may trigger additional AML/KYC data sharing requirements",
+          remediation:
+            "Review crypto payment flow documentation and ensure AML compliance procedures are aligned",
+        },
+        {
+          category: "Dispute Resolution",
+          severity: "medium",
+          description:
+            "PayPal dispute process may require sharing customer data with counterparties",
+          remediation:
+            "Document data disclosure scenarios in privacy notice and ensure customers are informed",
+        },
+      ],
+      recommendations: [
+        {
+          priority: "high",
+          recommendation: "Complete AML impact assessment for PayPal crypto integration",
+          dueDate: "2025-08-31",
+        },
+        {
+          priority: "medium",
+          recommendation:
+            "Update privacy notice to include PayPal dispute data sharing disclosures",
+          dueDate: "2025-10-31",
+        },
+      ],
+      status: "completed",
+    },
+    // Google Analytics Assessment
+    {
+      assessmentType: "incident_triggered",
+      assessmentDate: new Date("2025-04-01"),
+      overallScore: 78,
+      dataSecurityScore: 82,
+      privacyComplianceScore: 72,
+      contractualScore: 80,
+      findings: [
+        {
+          category: "Data Transfers",
+          severity: "high",
+          description:
+            "Following NOYB complaints and DPA decisions, GA4 data transfers to US require enhanced scrutiny",
+          remediation:
+            "Implement server-side tagging with EU-only data processing, evaluate alternative analytics solutions",
+        },
+        {
+          category: "Consent Integration",
+          severity: "medium",
+          description:
+            "Consent Mode v2 implementation not fully validated for all cookie categories",
+          remediation: "Complete consent mode testing and validation with CMP provider",
+        },
+        {
+          category: "Data Minimization",
+          severity: "medium",
+          description:
+            "Default GA4 configuration collects more data than strictly necessary for analytics",
+          remediation:
+            "Review and disable unnecessary data collection features, enable enhanced privacy settings",
+        },
+      ],
+      recommendations: [
+        {
+          priority: "critical",
+          recommendation: "Implement server-side Google Tag Manager with EU data processing only",
+          dueDate: "2025-06-30",
+        },
+        {
+          priority: "high",
+          recommendation: "Evaluate Plausible or Matomo as GDPR-compliant alternatives",
+          dueDate: "2025-08-31",
+        },
+        {
+          priority: "high",
+          recommendation: "Complete Transfer Impact Assessment for remaining GA4 data flows",
+          dueDate: "2025-07-31",
+        },
+      ],
+      status: "completed",
+    },
+    // Mixpanel Assessment
+    {
+      assessmentType: "periodic",
+      assessmentDate: new Date("2025-03-15"),
+      overallScore: 90,
+      dataSecurityScore: 89,
+      privacyComplianceScore: 91,
+      contractualScore: 90,
+      findings: [
+        {
+          category: "Data Residency",
+          severity: "low",
+          description: "EU data residency configuration verified and functioning correctly",
+          remediation: "Continue monitoring and include in regular validation checks",
+        },
+        {
+          category: "User Deletion",
+          severity: "low",
+          description: "User deletion API tested successfully with 24-hour propagation time",
+          remediation: "Document deletion timeline in DSAR procedures",
+        },
+      ],
+      recommendations: [
+        {
+          priority: "low",
+          recommendation: "Automate Mixpanel user deletion as part of DSAR workflow",
+          dueDate: "2025-09-30",
+        },
+        {
+          priority: "low",
+          recommendation: "Review event taxonomy quarterly for PII exposure",
+          dueDate: "2025-06-30",
+        },
+      ],
+      status: "approved",
+    },
+    // Amplitude Assessment
+    {
+      assessmentType: "initial",
+      assessmentDate: new Date("2025-02-28"),
+      overallScore: 88,
+      dataSecurityScore: 87,
+      privacyComplianceScore: 89,
+      contractualScore: 88,
+      findings: [
+        {
+          category: "Session Replay",
+          severity: "medium",
+          description:
+            "Session replay feature available but currently disabled per our requirements",
+          remediation: "Maintain disabled status and document in configuration standards",
+        },
+        {
+          category: "Experimentation",
+          severity: "medium",
+          description:
+            "A/B testing framework requires review for potential discriminatory outcomes",
+          remediation:
+            "Implement experiment review process to assess fairness and bias before launch",
+        },
+      ],
+      recommendations: [
+        {
+          priority: "medium",
+          recommendation: "Create experimentation governance policy with bias review requirements",
+          dueDate: "2025-06-30",
+        },
+        {
+          priority: "low",
+          recommendation: "Document session replay disabled status in security controls",
+          dueDate: "2025-04-30",
+        },
+      ],
+      status: "approved",
+    },
+    // Mailchimp Assessment
+    {
+      assessmentType: "periodic",
+      assessmentDate: new Date("2025-01-20"),
+      overallScore: 85,
+      dataSecurityScore: 84,
+      privacyComplianceScore: 86,
+      contractualScore: 85,
+      findings: [
+        {
+          category: "Consent Records",
+          severity: "low",
+          description: "Double opt-in functioning correctly with timestamp capture",
+          remediation: "Continue current configuration; no changes required",
+        },
+        {
+          category: "Integration",
+          severity: "medium",
+          description: "Intuit acquisition resulted in updated DPA requiring review",
+          remediation: "Complete review of new Intuit/Mailchimp DPA terms",
+        },
+      ],
+      recommendations: [
+        {
+          priority: "medium",
+          recommendation: "Complete Intuit DPA review and update vendor records",
+          dueDate: "2025-04-30",
+        },
+        {
+          priority: "low",
+          recommendation: "Implement automated list hygiene for bounced emails",
+          dueDate: "2025-06-30",
+        },
+      ],
+      status: "completed",
+    },
+    // HubSpot Assessment
+    {
+      assessmentType: "periodic",
+      assessmentDate: new Date("2025-04-10"),
+      overallScore: 87,
+      dataSecurityScore: 86,
+      privacyComplianceScore: 88,
+      contractualScore: 87,
+      findings: [
+        {
+          category: "CRM Data Access",
+          severity: "medium",
+          description:
+            "Broad sales team access to contact records may exceed principle of least privilege",
+          remediation: "Implement role-based access controls with record-level permissions",
+        },
+        {
+          category: "Marketing Automation",
+          severity: "low",
+          description: "Workflow enrollment requires consent verification before adding contacts",
+          remediation: "Add consent check step to all marketing automation workflows",
+        },
+      ],
+      recommendations: [
+        {
+          priority: "high",
+          recommendation: "Implement HubSpot teams and permissions for least privilege access",
+          dueDate: "2025-07-31",
+        },
+        {
+          priority: "medium",
+          recommendation: "Add consent verification to all marketing workflows",
+          dueDate: "2025-08-31",
+        },
+      ],
+      status: "completed",
+    },
+    // Cloudflare Assessment
+    {
+      assessmentType: "periodic",
+      assessmentDate: new Date("2025-05-01"),
+      overallScore: 93,
+      dataSecurityScore: 95,
+      privacyComplianceScore: 91,
+      contractualScore: 93,
+      findings: [
+        {
+          category: "Traffic Inspection",
+          severity: "low",
+          description:
+            "WAF inspection of request bodies is necessary for security but creates data access",
+          remediation: "Document data access in processing records and privacy notice",
+        },
+        {
+          category: "Edge Logging",
+          severity: "low",
+          description: "Edge logs retained 72 hours with limited PII exposure",
+          remediation: "Acceptable retention period; document in data inventory",
+        },
+      ],
+      recommendations: [
+        {
+          priority: "low",
+          recommendation: "Review Cloudflare log retention settings annually",
+          dueDate: "2025-05-01",
+        },
+        {
+          priority: "low",
+          recommendation: "Document WAF data processing in privacy notice",
+          dueDate: "2025-08-31",
+        },
+      ],
+      status: "approved",
+    },
+    // Okta Assessment
+    {
+      assessmentType: "incident_triggered",
+      assessmentDate: new Date("2025-03-01"),
+      overallScore: 84,
+      dataSecurityScore: 82,
+      privacyComplianceScore: 86,
+      contractualScore: 84,
+      findings: [
+        {
+          category: "Incident Response",
+          severity: "high",
+          description: "2023 support system incident raised concerns about customer data exposure",
+          remediation:
+            "Implement enhanced monitoring of Okta security bulletins and immediate response procedures",
+        },
+        {
+          category: "Admin Access",
+          severity: "medium",
+          description: "Okta admin accounts require phishing-resistant MFA upgrade",
+          remediation: "Migrate all admin accounts to hardware security keys (FIDO2)",
+        },
+        {
+          category: "Session Management",
+          severity: "medium",
+          description: "Session token theft risk highlighted by industry incidents",
+          remediation: "Implement session binding and anomaly detection for admin sessions",
+        },
+      ],
+      recommendations: [
+        {
+          priority: "critical",
+          recommendation: "Deploy FIDO2 hardware keys for all Okta administrators",
+          dueDate: "2025-04-30",
+        },
+        {
+          priority: "high",
+          recommendation: "Implement ThreatInsight and suspicious activity alerts",
+          dueDate: "2025-05-31",
+        },
+        {
+          priority: "high",
+          recommendation: "Establish Okta security bulletin monitoring and response SLA",
+          dueDate: "2025-04-15",
+        },
+      ],
+      status: "completed",
+    },
+    // MongoDB Atlas Assessment
+    {
+      assessmentType: "periodic",
+      assessmentDate: new Date("2025-02-15"),
+      overallScore: 90,
+      dataSecurityScore: 92,
+      privacyComplianceScore: 88,
+      contractualScore: 90,
+      findings: [
+        {
+          category: "Encryption",
+          severity: "low",
+          description: "Field-level encryption implemented for high-sensitivity fields",
+          remediation: "Continue current implementation; expand to additional fields as identified",
+        },
+        {
+          category: "Backup Security",
+          severity: "low",
+          description: "Backup snapshots encrypted and retained within EU region",
+          remediation: "Document backup procedures in data protection records",
+        },
+      ],
+      recommendations: [
+        {
+          priority: "low",
+          recommendation: "Test backup restoration procedures quarterly",
+          dueDate: "2025-05-31",
+        },
+        {
+          priority: "low",
+          recommendation: "Review field-level encryption coverage semi-annually",
+          dueDate: "2025-08-31",
+        },
+      ],
+      status: "approved",
+    },
+    // Snowflake Assessment
+    {
+      assessmentType: "periodic",
+      assessmentDate: new Date("2025-04-20"),
+      overallScore: 91,
+      dataSecurityScore: 93,
+      privacyComplianceScore: 89,
+      contractualScore: 91,
+      findings: [
+        {
+          category: "Dynamic Masking",
+          severity: "low",
+          description: "Dynamic data masking implemented for PII columns",
+          remediation: "Continue current implementation; review masking policies quarterly",
+        },
+        {
+          category: "Access Control",
+          severity: "medium",
+          description: "Some analyst roles have broader access than necessary for their function",
+          remediation: "Implement row-level security and review role permissions",
+        },
+      ],
+      recommendations: [
+        {
+          priority: "medium",
+          recommendation: "Implement row-level security for multi-tenant data access",
+          dueDate: "2025-07-31",
+        },
+        {
+          priority: "low",
+          recommendation: "Quarterly review of Snowflake role permissions",
+          dueDate: "2025-07-31",
+        },
+      ],
+      status: "approved",
+    },
+    // Slack Assessment
+    {
+      assessmentType: "periodic",
+      assessmentDate: new Date("2025-03-10"),
+      overallScore: 86,
+      dataSecurityScore: 85,
+      privacyComplianceScore: 87,
+      contractualScore: 86,
+      findings: [
+        {
+          category: "Data Loss Prevention",
+          severity: "medium",
+          description: "DLP policies not yet fully configured for all sensitive data patterns",
+          remediation: "Complete DLP policy configuration for PII, financial data, and credentials",
+        },
+        {
+          category: "External Sharing",
+          severity: "medium",
+          description: "Slack Connect external channels enabled without formal governance",
+          remediation: "Implement Slack Connect governance policy with approval workflow",
+        },
+      ],
+      recommendations: [
+        {
+          priority: "high",
+          recommendation: "Configure comprehensive DLP policies for sensitive data",
+          dueDate: "2025-06-30",
+        },
+        {
+          priority: "medium",
+          recommendation: "Create Slack Connect governance and approval process",
+          dueDate: "2025-07-31",
+        },
+      ],
+      status: "completed",
+    },
+    // Twilio Assessment
+    {
+      assessmentType: "periodic",
+      assessmentDate: new Date("2025-05-15"),
+      overallScore: 87,
+      dataSecurityScore: 88,
+      privacyComplianceScore: 86,
+      contractualScore: 87,
+      findings: [
+        {
+          category: "Message Content",
+          severity: "medium",
+          description: "SMS message logs retained 12 months including message content",
+          remediation: "Review message retention requirements and reduce if possible",
+        },
+        {
+          category: "Call Recording",
+          severity: "low",
+          description: "Call recording consent notice implemented and functioning",
+          remediation: "Continue current implementation; test annually",
+        },
+      ],
+      recommendations: [
+        {
+          priority: "medium",
+          recommendation: "Evaluate reducing SMS message log retention period",
+          dueDate: "2025-08-31",
+        },
+        {
+          priority: "low",
+          recommendation: "Annual call recording consent notice audit",
+          dueDate: "2025-05-15",
+        },
+      ],
+      status: "approved",
+    },
+  ];
 
 // ==========================================
 // VENDOR QUESTIONNAIRE TEMPLATES SEED DATA
@@ -10863,28 +14585,160 @@ export const vendorQuestionnairesSeedData: Omit<InsertVendorQuestionnaire, "vend
   {
     templateName: "Standard Security Assessment",
     questions: [
-      { id: "SEC-001", question: "Does your organization maintain SOC 2 Type II certification? If yes, please provide the most recent report date and auditor name.", category: "Certifications", required: true },
-      { id: "SEC-002", question: "Does your organization maintain ISO 27001 certification? If yes, please provide certificate number and expiration date.", category: "Certifications", required: true },
-      { id: "SEC-003", question: "Describe your data encryption practices for data at rest. Include encryption algorithm, key length, and key management approach.", category: "Encryption", required: true },
-      { id: "SEC-004", question: "Describe your data encryption practices for data in transit. Include TLS version requirements and certificate management.", category: "Encryption", required: true },
-      { id: "SEC-005", question: "Do you support customer-managed encryption keys (BYOK/CMEK)? If yes, describe the implementation.", category: "Encryption", required: false },
-      { id: "SEC-006", question: "Describe your access control model (RBAC, ABAC, etc.) and how you enforce the principle of least privilege.", category: "Access Control", required: true },
-      { id: "SEC-007", question: "What multi-factor authentication methods do you support for administrative access? Are hardware security keys supported?", category: "Access Control", required: true },
-      { id: "SEC-008", question: "How do you manage privileged access and administrator accounts? Describe PAM controls if applicable.", category: "Access Control", required: true },
-      { id: "SEC-009", question: "Describe your vulnerability management program including scanning frequency, remediation SLAs, and penetration testing schedule.", category: "Security Operations", required: true },
-      { id: "SEC-010", question: "Describe your security incident response process including detection capabilities, response times, and customer notification procedures.", category: "Security Operations", required: true },
-      { id: "SEC-011", question: "What security monitoring and logging capabilities are in place? Describe SIEM implementation and log retention periods.", category: "Security Operations", required: true },
-      { id: "SEC-012", question: "Describe your change management process for production systems including approval requirements and rollback procedures.", category: "Security Operations", required: true },
-      { id: "SEC-013", question: "Do you conduct regular security awareness training for all employees? Describe frequency and topics covered.", category: "Personnel Security", required: true },
-      { id: "SEC-014", question: "Describe your employee background check process for personnel with access to customer data.", category: "Personnel Security", required: true },
-      { id: "SEC-015", question: "What is your process for revoking access upon employee termination or role change?", category: "Personnel Security", required: true },
-      { id: "SEC-016", question: "Describe your physical security controls for data centers and office locations where customer data may be accessed.", category: "Physical Security", required: true },
-      { id: "SEC-017", question: "Describe your disaster recovery and business continuity capabilities including RTO/RPO targets and testing frequency.", category: "Business Continuity", required: true },
-      { id: "SEC-018", question: "Describe your secure software development lifecycle (SSDLC) including code review, security testing, and deployment practices.", category: "Application Security", required: true },
-      { id: "SEC-019", question: "How do you manage third-party libraries and dependencies? Describe vulnerability scanning and update processes.", category: "Application Security", required: true },
-      { id: "SEC-020", question: "Have you experienced any security breaches or incidents involving customer data in the past 3 years? If yes, provide details.", category: "Incident History", required: true },
-      { id: "SEC-021", question: "Describe your network security architecture including segmentation, firewall policies, and intrusion detection/prevention.", category: "Network Security", required: true },
-      { id: "SEC-022", question: "Do you perform regular red team exercises or adversarial security testing? Describe frequency and scope.", category: "Security Testing", required: false },
+      {
+        id: "SEC-001",
+        question:
+          "Does your organization maintain SOC 2 Type II certification? If yes, please provide the most recent report date and auditor name.",
+        category: "Certifications",
+        required: true,
+      },
+      {
+        id: "SEC-002",
+        question:
+          "Does your organization maintain ISO 27001 certification? If yes, please provide certificate number and expiration date.",
+        category: "Certifications",
+        required: true,
+      },
+      {
+        id: "SEC-003",
+        question:
+          "Describe your data encryption practices for data at rest. Include encryption algorithm, key length, and key management approach.",
+        category: "Encryption",
+        required: true,
+      },
+      {
+        id: "SEC-004",
+        question:
+          "Describe your data encryption practices for data in transit. Include TLS version requirements and certificate management.",
+        category: "Encryption",
+        required: true,
+      },
+      {
+        id: "SEC-005",
+        question:
+          "Do you support customer-managed encryption keys (BYOK/CMEK)? If yes, describe the implementation.",
+        category: "Encryption",
+        required: false,
+      },
+      {
+        id: "SEC-006",
+        question:
+          "Describe your access control model (RBAC, ABAC, etc.) and how you enforce the principle of least privilege.",
+        category: "Access Control",
+        required: true,
+      },
+      {
+        id: "SEC-007",
+        question:
+          "What multi-factor authentication methods do you support for administrative access? Are hardware security keys supported?",
+        category: "Access Control",
+        required: true,
+      },
+      {
+        id: "SEC-008",
+        question:
+          "How do you manage privileged access and administrator accounts? Describe PAM controls if applicable.",
+        category: "Access Control",
+        required: true,
+      },
+      {
+        id: "SEC-009",
+        question:
+          "Describe your vulnerability management program including scanning frequency, remediation SLAs, and penetration testing schedule.",
+        category: "Security Operations",
+        required: true,
+      },
+      {
+        id: "SEC-010",
+        question:
+          "Describe your security incident response process including detection capabilities, response times, and customer notification procedures.",
+        category: "Security Operations",
+        required: true,
+      },
+      {
+        id: "SEC-011",
+        question:
+          "What security monitoring and logging capabilities are in place? Describe SIEM implementation and log retention periods.",
+        category: "Security Operations",
+        required: true,
+      },
+      {
+        id: "SEC-012",
+        question:
+          "Describe your change management process for production systems including approval requirements and rollback procedures.",
+        category: "Security Operations",
+        required: true,
+      },
+      {
+        id: "SEC-013",
+        question:
+          "Do you conduct regular security awareness training for all employees? Describe frequency and topics covered.",
+        category: "Personnel Security",
+        required: true,
+      },
+      {
+        id: "SEC-014",
+        question:
+          "Describe your employee background check process for personnel with access to customer data.",
+        category: "Personnel Security",
+        required: true,
+      },
+      {
+        id: "SEC-015",
+        question:
+          "What is your process for revoking access upon employee termination or role change?",
+        category: "Personnel Security",
+        required: true,
+      },
+      {
+        id: "SEC-016",
+        question:
+          "Describe your physical security controls for data centers and office locations where customer data may be accessed.",
+        category: "Physical Security",
+        required: true,
+      },
+      {
+        id: "SEC-017",
+        question:
+          "Describe your disaster recovery and business continuity capabilities including RTO/RPO targets and testing frequency.",
+        category: "Business Continuity",
+        required: true,
+      },
+      {
+        id: "SEC-018",
+        question:
+          "Describe your secure software development lifecycle (SSDLC) including code review, security testing, and deployment practices.",
+        category: "Application Security",
+        required: true,
+      },
+      {
+        id: "SEC-019",
+        question:
+          "How do you manage third-party libraries and dependencies? Describe vulnerability scanning and update processes.",
+        category: "Application Security",
+        required: true,
+      },
+      {
+        id: "SEC-020",
+        question:
+          "Have you experienced any security breaches or incidents involving customer data in the past 3 years? If yes, provide details.",
+        category: "Incident History",
+        required: true,
+      },
+      {
+        id: "SEC-021",
+        question:
+          "Describe your network security architecture including segmentation, firewall policies, and intrusion detection/prevention.",
+        category: "Network Security",
+        required: true,
+      },
+      {
+        id: "SEC-022",
+        question:
+          "Do you perform regular red team exercises or adversarial security testing? Describe frequency and scope.",
+        category: "Security Testing",
+        required: false,
+      },
     ],
     responses: [],
     status: "sent",
@@ -10893,23 +14747,125 @@ export const vendorQuestionnairesSeedData: Omit<InsertVendorQuestionnaire, "vend
   {
     templateName: "Privacy Compliance Assessment",
     questions: [
-      { id: "PRIV-001", question: "What personal data elements do you collect, process, or store on behalf of customers? Provide a comprehensive data inventory.", category: "Data Inventory", required: true },
-      { id: "PRIV-002", question: "Where is personal data stored geographically? List all data center locations and any cross-border data transfers.", category: "Data Residency", required: true },
-      { id: "PRIV-003", question: "Do you offer data residency options to restrict processing to specific regions (e.g., EU-only)? Describe available options.", category: "Data Residency", required: true },
-      { id: "PRIV-004", question: "What is your lawful basis for processing personal data under GDPR? Do you act as a controller or processor?", category: "Legal Basis", required: true },
-      { id: "PRIV-005", question: "Describe your data retention policies. How long is customer data retained and what triggers deletion?", category: "Data Retention", required: true },
-      { id: "PRIV-006", question: "Do you support data subject rights requests (access, deletion, portability)? Describe your process and response timelines.", category: "Data Subject Rights", required: true },
-      { id: "PRIV-007", question: "How do you handle data deletion requests? Describe the deletion process including backups and verification.", category: "Data Subject Rights", required: true },
-      { id: "PRIV-008", question: "Provide a list of all sub-processors who may access customer personal data. Include location, function, and data access scope.", category: "Sub-processors", required: true },
-      { id: "PRIV-009", question: "How do you notify customers of sub-processor changes? What is the notice period and objection process?", category: "Sub-processors", required: true },
-      { id: "PRIV-010", question: "Describe your Data Processing Agreement (DPA) or equivalent contractual protections for customer data.", category: "Contractual", required: true },
-      { id: "PRIV-011", question: "What mechanisms do you use for international data transfers (SCCs, adequacy decisions, BCRs)? Provide documentation.", category: "Data Transfers", required: true },
-      { id: "PRIV-012", question: "Have you conducted Transfer Impact Assessments for data transfers to third countries? Summarize supplementary measures.", category: "Data Transfers", required: true },
-      { id: "PRIV-013", question: "Describe your privacy breach notification process including detection, assessment, and notification timelines.", category: "Breach Notification", required: true },
-      { id: "PRIV-014", question: "Do you have a Data Protection Officer (DPO) or equivalent role? Provide contact information.", category: "Governance", required: true },
-      { id: "PRIV-015", question: "Describe any privacy certifications or frameworks you adhere to (ISO 27701, Privacy Shield successor, etc.).", category: "Certifications", required: true },
-      { id: "PRIV-016", question: "How do you ensure privacy by design is incorporated into product development and new features?", category: "Privacy by Design", required: true },
-      { id: "PRIV-017", question: "Do you conduct Data Protection Impact Assessments (DPIAs) for high-risk processing? Describe your process.", category: "Risk Assessment", required: true },
+      {
+        id: "PRIV-001",
+        question:
+          "What personal data elements do you collect, process, or store on behalf of customers? Provide a comprehensive data inventory.",
+        category: "Data Inventory",
+        required: true,
+      },
+      {
+        id: "PRIV-002",
+        question:
+          "Where is personal data stored geographically? List all data center locations and any cross-border data transfers.",
+        category: "Data Residency",
+        required: true,
+      },
+      {
+        id: "PRIV-003",
+        question:
+          "Do you offer data residency options to restrict processing to specific regions (e.g., EU-only)? Describe available options.",
+        category: "Data Residency",
+        required: true,
+      },
+      {
+        id: "PRIV-004",
+        question:
+          "What is your lawful basis for processing personal data under GDPR? Do you act as a controller or processor?",
+        category: "Legal Basis",
+        required: true,
+      },
+      {
+        id: "PRIV-005",
+        question:
+          "Describe your data retention policies. How long is customer data retained and what triggers deletion?",
+        category: "Data Retention",
+        required: true,
+      },
+      {
+        id: "PRIV-006",
+        question:
+          "Do you support data subject rights requests (access, deletion, portability)? Describe your process and response timelines.",
+        category: "Data Subject Rights",
+        required: true,
+      },
+      {
+        id: "PRIV-007",
+        question:
+          "How do you handle data deletion requests? Describe the deletion process including backups and verification.",
+        category: "Data Subject Rights",
+        required: true,
+      },
+      {
+        id: "PRIV-008",
+        question:
+          "Provide a list of all sub-processors who may access customer personal data. Include location, function, and data access scope.",
+        category: "Sub-processors",
+        required: true,
+      },
+      {
+        id: "PRIV-009",
+        question:
+          "How do you notify customers of sub-processor changes? What is the notice period and objection process?",
+        category: "Sub-processors",
+        required: true,
+      },
+      {
+        id: "PRIV-010",
+        question:
+          "Describe your Data Processing Agreement (DPA) or equivalent contractual protections for customer data.",
+        category: "Contractual",
+        required: true,
+      },
+      {
+        id: "PRIV-011",
+        question:
+          "What mechanisms do you use for international data transfers (SCCs, adequacy decisions, BCRs)? Provide documentation.",
+        category: "Data Transfers",
+        required: true,
+      },
+      {
+        id: "PRIV-012",
+        question:
+          "Have you conducted Transfer Impact Assessments for data transfers to third countries? Summarize supplementary measures.",
+        category: "Data Transfers",
+        required: true,
+      },
+      {
+        id: "PRIV-013",
+        question:
+          "Describe your privacy breach notification process including detection, assessment, and notification timelines.",
+        category: "Breach Notification",
+        required: true,
+      },
+      {
+        id: "PRIV-014",
+        question:
+          "Do you have a Data Protection Officer (DPO) or equivalent role? Provide contact information.",
+        category: "Governance",
+        required: true,
+      },
+      {
+        id: "PRIV-015",
+        question:
+          "Describe any privacy certifications or frameworks you adhere to (ISO 27701, Privacy Shield successor, etc.).",
+        category: "Certifications",
+        required: true,
+      },
+      {
+        id: "PRIV-016",
+        question:
+          "How do you ensure privacy by design is incorporated into product development and new features?",
+        category: "Privacy by Design",
+        required: true,
+      },
+      {
+        id: "PRIV-017",
+        question:
+          "Do you conduct Data Protection Impact Assessments (DPIAs) for high-risk processing? Describe your process.",
+        category: "Risk Assessment",
+        required: true,
+      },
     ],
     responses: [],
     status: "sent",
@@ -10918,20 +14874,104 @@ export const vendorQuestionnairesSeedData: Omit<InsertVendorQuestionnaire, "vend
   {
     templateName: "Sub-processor Due Diligence",
     questions: [
-      { id: "SUB-001", question: "What specific services or functions do you perform that require access to personal data from the primary processor?", category: "Scope", required: true },
-      { id: "SUB-002", question: "What categories of personal data will you access, process, or store? Provide specific data element examples.", category: "Scope", required: true },
-      { id: "SUB-003", question: "How long will you retain personal data and what triggers its deletion upon service termination?", category: "Data Retention", required: true },
-      { id: "SUB-004", question: "In which geographic locations will personal data be processed and stored? List all data center locations.", category: "Data Residency", required: true },
-      { id: "SUB-005", question: "Do you engage any further sub-processors (sub-sub-processors)? If yes, provide complete list with locations and functions.", category: "Sub-processors", required: true },
-      { id: "SUB-006", question: "What security certifications does your organization maintain (SOC 2, ISO 27001, etc.)? Provide current certificates.", category: "Security", required: true },
-      { id: "SUB-007", question: "Describe your encryption practices for data at rest and in transit when handling personal data.", category: "Security", required: true },
-      { id: "SUB-008", question: "Describe your access control practices for personnel who may access personal data.", category: "Security", required: true },
-      { id: "SUB-009", question: "Have you executed appropriate Data Processing Agreement terms with the primary processor?", category: "Contractual", required: true },
-      { id: "SUB-010", question: "Describe your process for responding to data subject access and deletion requests.", category: "Data Subject Rights", required: true },
-      { id: "SUB-011", question: "What is your security incident notification process and timeline for informing the primary processor?", category: "Incident Response", required: true },
-      { id: "SUB-012", question: "Have you experienced any security breaches or privacy incidents in the past 24 months? Provide details.", category: "Incident History", required: true },
-      { id: "SUB-013", question: "Describe your employee training program for privacy and data protection awareness.", category: "Personnel", required: true },
-      { id: "SUB-014", question: "How do you ensure secure data deletion/destruction at end of service or upon request?", category: "Data Deletion", required: true },
+      {
+        id: "SUB-001",
+        question:
+          "What specific services or functions do you perform that require access to personal data from the primary processor?",
+        category: "Scope",
+        required: true,
+      },
+      {
+        id: "SUB-002",
+        question:
+          "What categories of personal data will you access, process, or store? Provide specific data element examples.",
+        category: "Scope",
+        required: true,
+      },
+      {
+        id: "SUB-003",
+        question:
+          "How long will you retain personal data and what triggers its deletion upon service termination?",
+        category: "Data Retention",
+        required: true,
+      },
+      {
+        id: "SUB-004",
+        question:
+          "In which geographic locations will personal data be processed and stored? List all data center locations.",
+        category: "Data Residency",
+        required: true,
+      },
+      {
+        id: "SUB-005",
+        question:
+          "Do you engage any further sub-processors (sub-sub-processors)? If yes, provide complete list with locations and functions.",
+        category: "Sub-processors",
+        required: true,
+      },
+      {
+        id: "SUB-006",
+        question:
+          "What security certifications does your organization maintain (SOC 2, ISO 27001, etc.)? Provide current certificates.",
+        category: "Security",
+        required: true,
+      },
+      {
+        id: "SUB-007",
+        question:
+          "Describe your encryption practices for data at rest and in transit when handling personal data.",
+        category: "Security",
+        required: true,
+      },
+      {
+        id: "SUB-008",
+        question:
+          "Describe your access control practices for personnel who may access personal data.",
+        category: "Security",
+        required: true,
+      },
+      {
+        id: "SUB-009",
+        question:
+          "Have you executed appropriate Data Processing Agreement terms with the primary processor?",
+        category: "Contractual",
+        required: true,
+      },
+      {
+        id: "SUB-010",
+        question:
+          "Describe your process for responding to data subject access and deletion requests.",
+        category: "Data Subject Rights",
+        required: true,
+      },
+      {
+        id: "SUB-011",
+        question:
+          "What is your security incident notification process and timeline for informing the primary processor?",
+        category: "Incident Response",
+        required: true,
+      },
+      {
+        id: "SUB-012",
+        question:
+          "Have you experienced any security breaches or privacy incidents in the past 24 months? Provide details.",
+        category: "Incident History",
+        required: true,
+      },
+      {
+        id: "SUB-013",
+        question:
+          "Describe your employee training program for privacy and data protection awareness.",
+        category: "Personnel",
+        required: true,
+      },
+      {
+        id: "SUB-014",
+        question:
+          "How do you ensure secure data deletion/destruction at end of service or upon request?",
+        category: "Data Deletion",
+        required: true,
+      },
     ],
     responses: [],
     status: "sent",
@@ -10940,34 +14980,200 @@ export const vendorQuestionnairesSeedData: Omit<InsertVendorQuestionnaire, "vend
   {
     templateName: "Critical Vendor Deep Dive Assessment",
     questions: [
-      { id: "CRIT-001", question: "Provide a complete data flow diagram showing how customer data enters, is processed within, and exits your systems.", category: "Data Flow", required: true },
-      { id: "CRIT-002", question: "Describe your multi-tenant architecture and how customer data isolation is achieved and maintained.", category: "Architecture", required: true },
-      { id: "CRIT-003", question: "Provide your complete SOC 2 Type II report including any exceptions or qualifications noted by auditors.", category: "Audit Reports", required: true },
-      { id: "CRIT-004", question: "Provide your ISO 27001 Statement of Applicability and most recent surveillance audit results.", category: "Audit Reports", required: true },
-      { id: "CRIT-005", question: "Describe your key management system including key generation, rotation, and destruction procedures.", category: "Encryption", required: true },
-      { id: "CRIT-006", question: "Do you support Hardware Security Modules (HSMs) for key storage? If yes, describe the implementation.", category: "Encryption", required: true },
-      { id: "CRIT-007", question: "Describe your identity and access management (IAM) architecture including federation, SSO, and MFA capabilities.", category: "Access Control", required: true },
-      { id: "CRIT-008", question: "Provide your privileged access management (PAM) policy including just-in-time access and session recording.", category: "Access Control", required: true },
-      { id: "CRIT-009", question: "How often do you conduct external penetration testing? Provide executive summary of most recent assessment.", category: "Security Testing", required: true },
-      { id: "CRIT-010", question: "Describe your bug bounty program if applicable, including scope and response processes.", category: "Security Testing", required: true },
-      { id: "CRIT-011", question: "Provide your vulnerability management SLAs including critical, high, medium, and low severity remediation timelines.", category: "Vulnerability Management", required: true },
-      { id: "CRIT-012", question: "Describe your security operations center (SOC) capabilities including 24/7 monitoring and incident response.", category: "Security Operations", required: true },
-      { id: "CRIT-013", question: "Provide your incident response plan including escalation procedures, communication protocols, and post-incident review.", category: "Incident Response", required: true },
-      { id: "CRIT-014", question: "Describe your disaster recovery capabilities including RTO/RPO, geographic redundancy, and testing frequency.", category: "Business Continuity", required: true },
-      { id: "CRIT-015", question: "Provide evidence of your most recent disaster recovery test including test scenario and results.", category: "Business Continuity", required: true },
-      { id: "CRIT-016", question: "Describe your secure software development lifecycle (SSDLC) including threat modeling, code review, and security testing.", category: "Application Security", required: true },
-      { id: "CRIT-017", question: "How do you manage open source and third-party components? Describe your software composition analysis (SCA) process.", category: "Application Security", required: true },
-      { id: "CRIT-018", question: "Describe your container and infrastructure-as-code security practices including image scanning and configuration management.", category: "Application Security", required: true },
-      { id: "CRIT-019", question: "Provide complete list of all sub-processors with data access, including locations, data types accessed, and security certifications.", category: "Sub-processors", required: true },
-      { id: "CRIT-020", question: "Describe your sub-processor security assessment process and ongoing monitoring requirements.", category: "Sub-processors", required: true },
-      { id: "CRIT-021", question: "Provide your privacy notice and data processing agreement template for review.", category: "Privacy", required: true },
-      { id: "CRIT-022", question: "Describe your data subject request handling process including automation, timelines, and verification procedures.", category: "Privacy", required: true },
-      { id: "CRIT-023", question: "Have you undergone any regulatory investigations or enforcement actions related to privacy or security? Provide details.", category: "Regulatory", required: true },
-      { id: "CRIT-024", question: "Describe your employee background check, security clearance, and ongoing monitoring practices.", category: "Personnel Security", required: true },
-      { id: "CRIT-025", question: "Provide evidence of recent security awareness training completion rates and phishing simulation results.", category: "Personnel Security", required: true },
-      { id: "CRIT-026", question: "Describe your customer audit rights and how you facilitate customer security assessments.", category: "Audit Rights", required: true },
-      { id: "CRIT-027", question: "What contractual commitments do you make regarding data breach notification timelines?", category: "Contractual", required: true },
-      { id: "CRIT-028", question: "Describe your data return and deletion procedures upon contract termination.", category: "Contractual", required: true },
+      {
+        id: "CRIT-001",
+        question:
+          "Provide a complete data flow diagram showing how customer data enters, is processed within, and exits your systems.",
+        category: "Data Flow",
+        required: true,
+      },
+      {
+        id: "CRIT-002",
+        question:
+          "Describe your multi-tenant architecture and how customer data isolation is achieved and maintained.",
+        category: "Architecture",
+        required: true,
+      },
+      {
+        id: "CRIT-003",
+        question:
+          "Provide your complete SOC 2 Type II report including any exceptions or qualifications noted by auditors.",
+        category: "Audit Reports",
+        required: true,
+      },
+      {
+        id: "CRIT-004",
+        question:
+          "Provide your ISO 27001 Statement of Applicability and most recent surveillance audit results.",
+        category: "Audit Reports",
+        required: true,
+      },
+      {
+        id: "CRIT-005",
+        question:
+          "Describe your key management system including key generation, rotation, and destruction procedures.",
+        category: "Encryption",
+        required: true,
+      },
+      {
+        id: "CRIT-006",
+        question:
+          "Do you support Hardware Security Modules (HSMs) for key storage? If yes, describe the implementation.",
+        category: "Encryption",
+        required: true,
+      },
+      {
+        id: "CRIT-007",
+        question:
+          "Describe your identity and access management (IAM) architecture including federation, SSO, and MFA capabilities.",
+        category: "Access Control",
+        required: true,
+      },
+      {
+        id: "CRIT-008",
+        question:
+          "Provide your privileged access management (PAM) policy including just-in-time access and session recording.",
+        category: "Access Control",
+        required: true,
+      },
+      {
+        id: "CRIT-009",
+        question:
+          "How often do you conduct external penetration testing? Provide executive summary of most recent assessment.",
+        category: "Security Testing",
+        required: true,
+      },
+      {
+        id: "CRIT-010",
+        question:
+          "Describe your bug bounty program if applicable, including scope and response processes.",
+        category: "Security Testing",
+        required: true,
+      },
+      {
+        id: "CRIT-011",
+        question:
+          "Provide your vulnerability management SLAs including critical, high, medium, and low severity remediation timelines.",
+        category: "Vulnerability Management",
+        required: true,
+      },
+      {
+        id: "CRIT-012",
+        question:
+          "Describe your security operations center (SOC) capabilities including 24/7 monitoring and incident response.",
+        category: "Security Operations",
+        required: true,
+      },
+      {
+        id: "CRIT-013",
+        question:
+          "Provide your incident response plan including escalation procedures, communication protocols, and post-incident review.",
+        category: "Incident Response",
+        required: true,
+      },
+      {
+        id: "CRIT-014",
+        question:
+          "Describe your disaster recovery capabilities including RTO/RPO, geographic redundancy, and testing frequency.",
+        category: "Business Continuity",
+        required: true,
+      },
+      {
+        id: "CRIT-015",
+        question:
+          "Provide evidence of your most recent disaster recovery test including test scenario and results.",
+        category: "Business Continuity",
+        required: true,
+      },
+      {
+        id: "CRIT-016",
+        question:
+          "Describe your secure software development lifecycle (SSDLC) including threat modeling, code review, and security testing.",
+        category: "Application Security",
+        required: true,
+      },
+      {
+        id: "CRIT-017",
+        question:
+          "How do you manage open source and third-party components? Describe your software composition analysis (SCA) process.",
+        category: "Application Security",
+        required: true,
+      },
+      {
+        id: "CRIT-018",
+        question:
+          "Describe your container and infrastructure-as-code security practices including image scanning and configuration management.",
+        category: "Application Security",
+        required: true,
+      },
+      {
+        id: "CRIT-019",
+        question:
+          "Provide complete list of all sub-processors with data access, including locations, data types accessed, and security certifications.",
+        category: "Sub-processors",
+        required: true,
+      },
+      {
+        id: "CRIT-020",
+        question:
+          "Describe your sub-processor security assessment process and ongoing monitoring requirements.",
+        category: "Sub-processors",
+        required: true,
+      },
+      {
+        id: "CRIT-021",
+        question: "Provide your privacy notice and data processing agreement template for review.",
+        category: "Privacy",
+        required: true,
+      },
+      {
+        id: "CRIT-022",
+        question:
+          "Describe your data subject request handling process including automation, timelines, and verification procedures.",
+        category: "Privacy",
+        required: true,
+      },
+      {
+        id: "CRIT-023",
+        question:
+          "Have you undergone any regulatory investigations or enforcement actions related to privacy or security? Provide details.",
+        category: "Regulatory",
+        required: true,
+      },
+      {
+        id: "CRIT-024",
+        question:
+          "Describe your employee background check, security clearance, and ongoing monitoring practices.",
+        category: "Personnel Security",
+        required: true,
+      },
+      {
+        id: "CRIT-025",
+        question:
+          "Provide evidence of recent security awareness training completion rates and phishing simulation results.",
+        category: "Personnel Security",
+        required: true,
+      },
+      {
+        id: "CRIT-026",
+        question:
+          "Describe your customer audit rights and how you facilitate customer security assessments.",
+        category: "Audit Rights",
+        required: true,
+      },
+      {
+        id: "CRIT-027",
+        question:
+          "What contractual commitments do you make regarding data breach notification timelines?",
+        category: "Contractual",
+        required: true,
+      },
+      {
+        id: "CRIT-028",
+        question: "Describe your data return and deletion procedures upon contract termination.",
+        category: "Contractual",
+        required: true,
+      },
     ],
     responses: [],
     status: "sent",
@@ -10994,8 +15200,22 @@ export const aiSystemsSeedData: Omit<InsertAiSystem, "orgProfileId">[] = [
     status: "active",
     dataInputTypes: ["text", "chat_history", "customer_profile"],
     outputTypes: ["text_response", "routing_decision", "sentiment_score"],
-    dataInputs: ["Customer messages", "Account information", "Transaction history", "Previous interaction logs", "Customer preferences", "Language settings"],
-    dataOutputs: ["Response text", "Confidence scores", "Escalation recommendations", "Sentiment analysis", "Topic classification", "Customer satisfaction predictions"],
+    dataInputs: [
+      "Customer messages",
+      "Account information",
+      "Transaction history",
+      "Previous interaction logs",
+      "Customer preferences",
+      "Language settings",
+    ],
+    dataOutputs: [
+      "Response text",
+      "Confidence scores",
+      "Escalation recommendations",
+      "Sentiment analysis",
+      "Topic classification",
+      "Customer satisfaction predictions",
+    ],
     humanOversight: true,
     humanOversightDescription: `Human oversight is implemented through multiple layers: (1) Real-time monitoring dashboard where supervisors can observe active conversations and intervene when confidence scores fall below 70%; (2) Automatic escalation triggers for sensitive topics including complaints, legal matters, or expressions of distress; (3) Daily review of randomly sampled conversations by quality assurance team; (4) Weekly calibration sessions where edge cases are reviewed and model fine-tuning decisions are made collaboratively; (5) Monthly bias audits examining response patterns across demographic groups; (6) Human agents have override capability to take control of any conversation at any time.`,
     transparencyMeasures: `Technical Documentation: The system is built on a fine-tuned LLM with 7B parameters, trained on proprietary customer service transcripts spanning 3 years (15M conversations). The architecture includes intent classification (98.2% accuracy on test set), entity extraction (F1 score 0.94), and response generation with controllable formality levels. Model cards are maintained documenting training data sources, known limitations, and performance benchmarks across customer segments. API documentation includes rate limits, response formats, and error handling. Customers are informed they are interacting with an AI system at the start of each conversation with clear option to request human agent.`,
@@ -11013,10 +15233,34 @@ export const aiSystemsSeedData: Omit<InsertAiSystem, "orgProfileId">[] = [
     isThirdParty: false,
     deploymentDate: new Date("2022-03-01"),
     status: "active",
-    dataInputTypes: ["transaction_data", "device_fingerprint", "behavioral_patterns", "network_analysis"],
+    dataInputTypes: [
+      "transaction_data",
+      "device_fingerprint",
+      "behavioral_patterns",
+      "network_analysis",
+    ],
     outputTypes: ["risk_score", "fraud_category", "recommended_action", "evidence_package"],
-    dataInputs: ["Transaction amount and currency", "Merchant category codes", "Geographic location", "Device identifiers", "IP addresses", "Behavioral biometrics", "Account history", "Velocity patterns", "Network relationships", "Time of transaction"],
-    dataOutputs: ["Fraud risk score (0-1000)", "Fraud type classification", "Recommended action (approve/challenge/block)", "Explanation factors", "Similar case references", "Confidence intervals", "Appeal information"],
+    dataInputs: [
+      "Transaction amount and currency",
+      "Merchant category codes",
+      "Geographic location",
+      "Device identifiers",
+      "IP addresses",
+      "Behavioral biometrics",
+      "Account history",
+      "Velocity patterns",
+      "Network relationships",
+      "Time of transaction",
+    ],
+    dataOutputs: [
+      "Fraud risk score (0-1000)",
+      "Fraud type classification",
+      "Recommended action (approve/challenge/block)",
+      "Explanation factors",
+      "Similar case references",
+      "Confidence intervals",
+      "Appeal information",
+    ],
     humanOversight: true,
     humanOversightDescription: `Given the high-risk classification and potential for significant customer impact, robust human oversight mechanisms are in place: (1) Fraud analysts review all transactions blocked with risk scores between 600-800 within 4 hours; (2) Dedicated appeals team handles customer challenges with authority to override system decisions; (3) Model risk management team conducts quarterly model validation including fairness assessments; (4) Real-time alerting when block rates exceed statistical thresholds indicating potential model drift; (5) Cross-functional governance committee meets monthly to review performance metrics and approve threshold changes; (6) Annual independent audit by external specialists; (7) Customer notification within 24 hours of any adverse action with clear explanation and appeal rights.`,
     transparencyMeasures: `Technical Documentation: The fraud detection engine uses an ensemble of 12 models including XGBoost classifiers, isolation forests, and graph neural networks analyzing transaction networks. Feature engineering pipeline processes 847 features including temporal patterns, behavioral signatures, and network centrality measures. Models are retrained weekly on rolling 90-day windows with champion-challenger testing before production deployment. Performance is continuously monitored against key metrics: TPR, FPR, precision at top-k, and demographic parity across protected attributes. Complete model cards document training data composition, performance benchmarks, known weaknesses, and recommended use cases. Customers receive simplified explanations of block reasons referencing specific factors (unusual location, velocity, etc.) without exposing detection logic.`,
@@ -11034,10 +15278,31 @@ export const aiSystemsSeedData: Omit<InsertAiSystem, "orgProfileId">[] = [
     isThirdParty: true,
     deploymentDate: new Date("2023-01-20"),
     status: "active",
-    dataInputTypes: ["credit_bureau_data", "application_data", "alternative_data", "bank_statements"],
+    dataInputTypes: [
+      "credit_bureau_data",
+      "application_data",
+      "alternative_data",
+      "bank_statements",
+    ],
     outputTypes: ["credit_score", "approval_decision", "loan_terms", "adverse_action_reasons"],
-    dataInputs: ["Credit bureau reports (Equifax, Experian, TransUnion)", "Application information (income, employment, purpose)", "Bank transaction data (with consent)", "Alternative data signals (rent payments, utility history)", "Property valuations", "Existing relationship data"],
-    dataOutputs: ["Proprietary credit score (300-850)", "Approval/decline/refer decision", "Recommended loan amount", "Suggested interest rate", "Adverse action reason codes (up to 4)", "Risk segment classification", "Probability of default", "Explanation narratives"],
+    dataInputs: [
+      "Credit bureau reports (Equifax, Experian, TransUnion)",
+      "Application information (income, employment, purpose)",
+      "Bank transaction data (with consent)",
+      "Alternative data signals (rent payments, utility history)",
+      "Property valuations",
+      "Existing relationship data",
+    ],
+    dataOutputs: [
+      "Proprietary credit score (300-850)",
+      "Approval/decline/refer decision",
+      "Recommended loan amount",
+      "Suggested interest rate",
+      "Adverse action reason codes (up to 4)",
+      "Risk segment classification",
+      "Probability of default",
+      "Explanation narratives",
+    ],
     humanOversight: true,
     humanOversightDescription: `Due to the high-risk nature and significant impact on fundamental rights (access to credit), comprehensive human oversight is mandated: (1) Human underwriters review all applications in the 'refer' band (approximately 20% of volume) before final decision; (2) Any adverse decision can be appealed for human review within 60 days per regulatory requirements; (3) Fair lending officers conduct monthly disparate impact analyses across protected classes; (4) Model risk management conducts semi-annual model validation including stress testing under adverse economic scenarios; (5) External fair lending audit annually with published findings; (6) Clear documentation of model limitations shared with underwriters; (7) Ability to fully explain any decision to customers in plain language; (8) Board-level reporting on model performance and fairness metrics quarterly.`,
     transparencyMeasures: `Technical Documentation: The credit model is an ensemble combining logistic regression (for interpretability and regulatory compliance), gradient boosting (for predictive accuracy), and neural network (for alternative data integration). Training dataset comprises 5 years of lending history with 2.3M observations, balanced for outcome and demographic representation. Features undergo rigorous selection process eliminating proxies for protected characteristics. Model produces SHAP values for each decision enabling individualized explanations. Adverse action reason codes map directly to specific model factors. Comprehensive model card documents: training data source and vintage, performance metrics across segments, known limitations (performs less well for thin-file applicants with <2 years history), and prohibited use cases. Customers receive written adverse action notices within 7 days including specific reasons, score used, and dispute rights.`,
@@ -11055,10 +15320,31 @@ export const aiSystemsSeedData: Omit<InsertAiSystem, "orgProfileId">[] = [
     isThirdParty: true,
     deploymentDate: new Date("2023-09-01"),
     status: "active",
-    dataInputTypes: ["customer_profile", "behavioral_data", "product_catalog", "transaction_history"],
+    dataInputTypes: [
+      "customer_profile",
+      "behavioral_data",
+      "product_catalog",
+      "transaction_history",
+    ],
     outputTypes: ["product_recommendations", "content_recommendations", "personalized_offers"],
-    dataInputs: ["Customer demographics", "Product holdings", "Website/app behavior", "Email engagement", "Transaction patterns", "Stated preferences", "Life events", "Financial goals survey responses"],
-    dataOutputs: ["Ranked product recommendations", "Personalized offer terms", "Content suggestions", "Optimal contact timing", "Channel preferences", "Predicted conversion probability"],
+    dataInputs: [
+      "Customer demographics",
+      "Product holdings",
+      "Website/app behavior",
+      "Email engagement",
+      "Transaction patterns",
+      "Stated preferences",
+      "Life events",
+      "Financial goals survey responses",
+    ],
+    dataOutputs: [
+      "Ranked product recommendations",
+      "Personalized offer terms",
+      "Content suggestions",
+      "Optimal contact timing",
+      "Channel preferences",
+      "Predicted conversion probability",
+    ],
     humanOversight: true,
     humanOversightDescription: `Human oversight ensures recommendations remain appropriate and aligned with customer interests: (1) Marketing compliance team reviews recommendation logic for each product category before deployment; (2) Weekly sampling review of recommendations across customer segments to identify potential issues; (3) Customer feedback loop allows flagging inappropriate recommendations for investigation; (4) Suitability rules engine enforces hard constraints that override ML recommendations (e.g., risk-rated investment products only shown to eligible customers); (5) Monthly review of recommendation patterns across demographic groups to identify potential disparate treatment; (6) Easy opt-out mechanism for customers who prefer not to receive personalized recommendations.`,
     transparencyMeasures: `Technical Documentation: The recommendation system uses a hybrid approach combining matrix factorization for collaborative signals, content embeddings for product similarity, and contextual bandits for exploration/exploitation balance. Training uses 2 years of interaction data with 50M customer-product interactions. Cold start problem addressed through demographic-based initial recommendations with rapid adaptation. System maintains diversity constraints to prevent filter bubbles. Privacy-preserving techniques include differential privacy for aggregate analytics and on-device processing for sensitive signals where possible. Customer-facing transparency includes "Why this recommendation" explanations available on hover/tap, preference center for controlling recommendation inputs, and clear labeling of personalized vs. promotional content.`,
@@ -11077,9 +15363,29 @@ export const aiSystemsSeedData: Omit<InsertAiSystem, "orgProfileId">[] = [
     deploymentDate: new Date("2022-11-10"),
     status: "active",
     dataInputTypes: ["scanned_documents", "pdf_files", "images", "email_attachments"],
-    outputTypes: ["extracted_data_fields", "document_classification", "confidence_scores", "validation_flags"],
-    dataInputs: ["Identity documents (passports, driver's licenses, national IDs)", "Financial statements (bank statements, tax returns)", "Proof of address documents", "Contracts and agreements", "Medical documentation", "Correspondence"],
-    dataOutputs: ["Extracted field values", "Document type classification", "Per-field confidence scores", "Authenticity indicators", "Fraud warning flags", "Processing exceptions", "Structured JSON output"],
+    outputTypes: [
+      "extracted_data_fields",
+      "document_classification",
+      "confidence_scores",
+      "validation_flags",
+    ],
+    dataInputs: [
+      "Identity documents (passports, driver's licenses, national IDs)",
+      "Financial statements (bank statements, tax returns)",
+      "Proof of address documents",
+      "Contracts and agreements",
+      "Medical documentation",
+      "Correspondence",
+    ],
+    dataOutputs: [
+      "Extracted field values",
+      "Document type classification",
+      "Per-field confidence scores",
+      "Authenticity indicators",
+      "Fraud warning flags",
+      "Processing exceptions",
+      "Structured JSON output",
+    ],
     humanOversight: true,
     humanOversightDescription: `Human oversight balances efficiency with accuracy requirements: (1) All extractions below 95% confidence threshold are routed for human verification; (2) Identity documents always receive human spot-check review for regulatory compliance (1-in-10 sampling plus risk-based triggers); (3) Fraud indicators automatically escalate to specialized investigation team; (4) Weekly quality assurance review of extraction accuracy with feedback loop to model improvement; (5) Document-specific confidence thresholds calibrated based on regulatory criticality (stricter for KYC than for marketing preferences); (6) Clear escalation path when system encounters document types outside training distribution.`,
     transparencyMeasures: `Technical Documentation: OCR pipeline uses convolutional neural networks for text detection and transformer-based language models for extraction and normalization. Document classification model trained on 500K labeled documents across 47 document types. Identity document verification includes template matching, security feature detection, and MRZ validation. System performance documented across document types, image qualities, and languages supported. Known limitations include reduced accuracy on handwritten text (<90%), damaged documents, and languages with limited training data (currently optimized for English, Spanish, French, German, Portuguese). Processing logs maintained for audit purposes with complete traceability from input to output.`,
@@ -11097,10 +15403,32 @@ export const aiSystemsSeedData: Omit<InsertAiSystem, "orgProfileId">[] = [
     isThirdParty: false,
     deploymentDate: new Date("2023-04-01"),
     status: "active",
-    dataInputTypes: ["transaction_data", "engagement_metrics", "customer_service_interactions", "demographic_data"],
+    dataInputTypes: [
+      "transaction_data",
+      "engagement_metrics",
+      "customer_service_interactions",
+      "demographic_data",
+    ],
     outputTypes: ["churn_probability", "churn_drivers", "intervention_recommendations"],
-    dataInputs: ["Transaction frequency and recency", "Product usage patterns", "Customer service contact history", "Complaint records", "Account balance trends", "Website/app engagement", "Email response rates", "Competitive product inquiries", "Life event indicators"],
-    dataOutputs: ["Churn probability score (0-100)", "Time-to-churn estimate", "Top 5 churn drivers", "Recommended retention actions", "Customer lifetime value impact", "Response propensity by intervention type"],
+    dataInputs: [
+      "Transaction frequency and recency",
+      "Product usage patterns",
+      "Customer service contact history",
+      "Complaint records",
+      "Account balance trends",
+      "Website/app engagement",
+      "Email response rates",
+      "Competitive product inquiries",
+      "Life event indicators",
+    ],
+    dataOutputs: [
+      "Churn probability score (0-100)",
+      "Time-to-churn estimate",
+      "Top 5 churn drivers",
+      "Recommended retention actions",
+      "Customer lifetime value impact",
+      "Response propensity by intervention type",
+    ],
     humanOversight: true,
     humanOversightDescription: `Human oversight focuses on appropriate use and avoiding over-aggressive retention tactics: (1) Retention offers must be approved by marketing compliance before being associated with model scores; (2) Relationship managers receive churn scores as decision support, not mandates, and can override recommendations; (3) Limits on contact frequency prevent harassment of customers flagged as at-risk; (4) Quarterly review of retention campaign effectiveness and customer feedback; (5) Model updates require business stakeholder sign-off on threshold changes; (6) Regular review to ensure predictions don't correlate with protected characteristics in ways that could disadvantage certain customer groups.`,
     transparencyMeasures: `Technical Documentation: Churn model uses survival analysis combined with gradient boosting on 180+ engineered features. Training data spans 4 years with careful treatment of censored observations. Model validated using time-split holdout with walk-forward testing. Feature importance documented and shared with business users. Known limitations: less accurate for new customers (<6 months), may overweight recent negative events, and predictions are probabilistic (not deterministic). Churn scores are internal decision-support tools not shared directly with customers. Model performance metrics published internally: AUC-ROC 0.82, precision@20 0.45, recall@20 0.62.`,
@@ -11120,8 +15448,24 @@ export const aiSystemsSeedData: Omit<InsertAiSystem, "orgProfileId">[] = [
     status: "active",
     dataInputTypes: ["call_transcripts", "chat_logs", "emails", "survey_responses", "social_media"],
     outputTypes: ["sentiment_scores", "emotion_classification", "topic_extraction", "agent_scores"],
-    dataInputs: ["Voice recordings (transcribed)", "Chat conversation text", "Email content", "Survey free-text responses", "Social media posts and comments", "Online reviews"],
-    dataOutputs: ["Sentiment polarity (-1 to +1)", "Emotion classification (frustration, satisfaction, confusion, etc.)", "Customer effort score", "Topic tags", "Key phrase extraction", "Agent performance scores", "Escalation alerts", "Trend reports"],
+    dataInputs: [
+      "Voice recordings (transcribed)",
+      "Chat conversation text",
+      "Email content",
+      "Survey free-text responses",
+      "Social media posts and comments",
+      "Online reviews",
+    ],
+    dataOutputs: [
+      "Sentiment polarity (-1 to +1)",
+      "Emotion classification (frustration, satisfaction, confusion, etc.)",
+      "Customer effort score",
+      "Topic tags",
+      "Key phrase extraction",
+      "Agent performance scores",
+      "Escalation alerts",
+      "Trend reports",
+    ],
     humanOversight: true,
     humanOversightDescription: `Human oversight ensures ethical use and accuracy: (1) Sentiment scores used for aggregate analytics and coaching, not punitive individual agent actions without context review; (2) Escalation alerts reviewed by supervisors before intervention to avoid false positives; (3) Agent quality scores are one input to performance evaluation, not sole determinant; (4) Sample review of sentiment classifications to monitor accuracy and cultural sensitivity; (5) Employee council consulted on uses of voice analytics in performance management; (6) Regular bias audits to ensure fair treatment across customer demographics and agent characteristics; (7) Clear disclosure to customers that calls are recorded and may be analyzed.`,
     transparencyMeasures: `Technical Documentation: Sentiment analysis uses fine-tuned BERT models for text and Wav2Vec for speech emotion detection. Training data includes 2M labeled interactions with human-annotated sentiment and emotion. Multi-lingual models trained on native data, not translation. Topic modeling uses BERTopic with domain-specific vocabulary. Known limitations: sarcasm detection remains challenging (estimated 78% accuracy), cultural differences in expression affect cross-regional comparisons, and background noise reduces speech emotion detection accuracy. Accuracy metrics by language and use case documented. Employee access to their own analytics scores with explanation of factors.`,
@@ -11140,9 +15484,29 @@ export const aiSystemsSeedData: Omit<InsertAiSystem, "orgProfileId">[] = [
     deploymentDate: new Date("2021-09-01"),
     status: "active",
     dataInputTypes: ["selfie_images", "identity_documents", "liveness_video", "device_metadata"],
-    outputTypes: ["verification_decision", "match_confidence", "fraud_indicators", "extracted_document_data"],
-    dataInputs: ["Selfie photograph", "Identity document images (front and back)", "Liveness challenge video", "Device information", "IP geolocation", "Metadata timestamps"],
-    dataOutputs: ["Verification decision (verified/rejected/manual review)", "Face match confidence score", "Document authenticity score", "Liveness confidence score", "Extracted document data (name, DOB, document number)", "Fraud indicator flags", "Similarity to known fraud patterns"],
+    outputTypes: [
+      "verification_decision",
+      "match_confidence",
+      "fraud_indicators",
+      "extracted_document_data",
+    ],
+    dataInputs: [
+      "Selfie photograph",
+      "Identity document images (front and back)",
+      "Liveness challenge video",
+      "Device information",
+      "IP geolocation",
+      "Metadata timestamps",
+    ],
+    dataOutputs: [
+      "Verification decision (verified/rejected/manual review)",
+      "Face match confidence score",
+      "Document authenticity score",
+      "Liveness confidence score",
+      "Extracted document data (name, DOB, document number)",
+      "Fraud indicator flags",
+      "Similarity to known fraud patterns",
+    ],
     humanOversight: true,
     humanOversightDescription: `Due to high-risk classification and biometric processing, extensive human oversight is required: (1) All rejections reviewed by human agents within 24 hours with appeal path offered to customers; (2) Borderline cases (confidence 85-95%) automatically routed for human review before decision; (3) Dedicated fraud investigation team reviews flagged cases with access to additional verification methods; (4) Regular bias testing across demographic groups with published results; (5) External fairness audit annually per regulatory guidance; (6) Customer support pathway for those unable to complete biometric verification (alternative methods available); (7) Data protection impact assessment reviewed annually; (8) Biometric data retention minimized with deletion after verification completion per policy.`,
     transparencyMeasures: `Technical Documentation: Face matching uses deep metric learning with 512-dimensional embeddings. Liveness detection combines 3D depth analysis, micro-expression detection, and challenge-response protocols. Document verification uses template matching, security feature analysis, and OCR with cross-validation. Models tested across demographics with published performance by ISO/IEC 19795 standards. Known limitations: reduced accuracy in extreme lighting conditions, certain head coverings may require alternative verification, and document damage affects authenticity checks. Privacy impact assessment documents data flows, retention periods, and subject rights. Customers informed of biometric processing with separate consent, explanation of data use, and alternative non-biometric options where regulatory permits.`,
@@ -11160,10 +15524,39 @@ export const aiSystemsSeedData: Omit<InsertAiSystem, "orgProfileId">[] = [
     isThirdParty: true,
     deploymentDate: new Date("2020-06-01"),
     status: "active",
-    dataInputTypes: ["transaction_data", "customer_profile", "relationship_networks", "external_intelligence"],
-    outputTypes: ["risk_alerts", "investigation_packages", "sar_recommendations", "network_visualizations"],
-    dataInputs: ["All customer transactions", "Account opening information", "Customer due diligence records", "Beneficial ownership data", "Transaction counterparties", "Geographic data", "Sanctions lists", "Adverse media", "Law enforcement requests", "Industry typologies"],
-    dataOutputs: ["Risk-scored alerts", "Case investigation packages", "Network analysis visualizations", "SAR narrative drafts", "Enhanced due diligence triggers", "Periodic review recommendations", "Trend and typology reports"],
+    dataInputTypes: [
+      "transaction_data",
+      "customer_profile",
+      "relationship_networks",
+      "external_intelligence",
+    ],
+    outputTypes: [
+      "risk_alerts",
+      "investigation_packages",
+      "sar_recommendations",
+      "network_visualizations",
+    ],
+    dataInputs: [
+      "All customer transactions",
+      "Account opening information",
+      "Customer due diligence records",
+      "Beneficial ownership data",
+      "Transaction counterparties",
+      "Geographic data",
+      "Sanctions lists",
+      "Adverse media",
+      "Law enforcement requests",
+      "Industry typologies",
+    ],
+    dataOutputs: [
+      "Risk-scored alerts",
+      "Case investigation packages",
+      "Network analysis visualizations",
+      "SAR narrative drafts",
+      "Enhanced due diligence triggers",
+      "Periodic review recommendations",
+      "Trend and typology reports",
+    ],
     humanOversight: true,
     humanOversightDescription: `Regulatory requirements and serious consequences of AML decisions mandate robust human oversight: (1) All alerts reviewed by trained AML investigators before any customer action or regulatory filing; (2) SAR filing decisions made by certified BSA/AML officers, never automated; (3) Account closure or restriction decisions require senior management approval; (4) Multi-level quality assurance with sample review of closed alerts; (5) Regular regulatory examination and external audit of AML program; (6) Model validation by independent model risk management; (7) Documented escalation procedures for complex cases; (8) Annual training for all personnel involved in AML decisions; (9) Clear audit trail of all decisions with rationale documentation.`,
     transparencyMeasures: `Technical Documentation: AML detection combines 200+ rules for known typologies with ML models for anomaly detection and network analysis. ML components use gradient boosting for risk scoring and graph neural networks for relationship analysis. Training data includes historical alerts, SARs, and confirmed cases with careful attention to class imbalance. Model performance measured by alert efficiency (actionable alert rate) and coverage (detection of known cases). Limitations documented: novel typologies require rules updates, certain jurisdictions have limited data coverage, and legitimate unusual activity may generate alerts. Due to tipping-off prohibitions, specific detection logic not disclosed to customers, but privacy notices inform of transaction monitoring. Regulatory examiners receive full documentation of methodology and validation results.`,
@@ -11183,8 +15576,22 @@ export const aiSystemsSeedData: Omit<InsertAiSystem, "orgProfileId">[] = [
     status: "active",
     dataInputTypes: ["structured_inputs", "templates", "reference_documents", "user_instructions"],
     outputTypes: ["draft_documents", "text_suggestions", "formatting_recommendations"],
-    dataInputs: ["Case facts and data points", "Document type selection", "Regulatory framework requirements", "Approved prior examples", "User instructions and parameters", "Style guidelines"],
-    dataOutputs: ["Draft document text", "Section-by-section content", "Regulatory citation suggestions", "Formatting recommendations", "Confidence indicators", "Areas requiring human expertise flagged"],
+    dataInputs: [
+      "Case facts and data points",
+      "Document type selection",
+      "Regulatory framework requirements",
+      "Approved prior examples",
+      "User instructions and parameters",
+      "Style guidelines",
+    ],
+    dataOutputs: [
+      "Draft document text",
+      "Section-by-section content",
+      "Regulatory citation suggestions",
+      "Formatting recommendations",
+      "Confidence indicators",
+      "Areas requiring human expertise flagged",
+    ],
     humanOversight: true,
     humanOversightDescription: `Generative AI outputs require mandatory human review before any use: (1) All generated content marked as AI-draft requiring human review and approval; (2) Trained compliance professionals review every output for accuracy, completeness, and appropriateness; (3) Document workflow system enforces review gate before finalization; (4) Prohibited uses include direct regulatory filing without human review or customer-facing communications; (5) Regular sampling review of edits made to drafts to identify systematic issues; (6) User training on appropriate use, limitations, and review responsibilities; (7) Feedback mechanism for reporting quality issues or hallucinations; (8) Version control distinguishing AI-generated from human-authored content.`,
     transparencyMeasures: `Technical Documentation: System uses Claude 3 Sonnet via API with carefully engineered system prompts and few-shot examples. Retrieval-augmented generation incorporates relevant prior documents and current regulations. Outputs include confidence indicators and flags for sections requiring expert review. Known limitations: may generate plausible but incorrect regulatory citations (human verification required), performance varies by document type and complexity, and cannot replace expert judgment on nuanced regulatory interpretation. All outputs watermarked as AI-generated drafts. Users trained on limitations and review requirements. No claim of legal or regulatory advice - human professionals bear responsibility for final content.`,
@@ -11204,8 +15611,22 @@ export const aiSystemsSeedData: Omit<InsertAiSystem, "orgProfileId">[] = [
     status: "active",
     dataInputTypes: ["document_images", "document_metadata", "submission_context"],
     outputTypes: ["authenticity_score", "manipulation_indicators", "fraud_type_classification"],
-    dataInputs: ["Document images (various formats)", "EXIF and metadata", "Submission timestamp and method", "Device information", "Historical document submissions", "Known genuine document templates"],
-    dataOutputs: ["Authenticity confidence score", "Manipulation type indicators (cut-paste, digital alteration, font inconsistency, etc.)", "Specific regions of concern highlighted", "Comparison to genuine templates", "Fraud pattern matches", "Recommended action (accept/review/reject)"],
+    dataInputs: [
+      "Document images (various formats)",
+      "EXIF and metadata",
+      "Submission timestamp and method",
+      "Device information",
+      "Historical document submissions",
+      "Known genuine document templates",
+    ],
+    dataOutputs: [
+      "Authenticity confidence score",
+      "Manipulation type indicators (cut-paste, digital alteration, font inconsistency, etc.)",
+      "Specific regions of concern highlighted",
+      "Comparison to genuine templates",
+      "Fraud pattern matches",
+      "Recommended action (accept/review/reject)",
+    ],
     humanOversight: true,
     humanOversightDescription: `Human expertise validates system findings: (1) Fraud investigators review all documents flagged as potentially fraudulent before adverse action; (2) Customers informed of document issues and given opportunity to provide alternative documentation; (3) Low-confidence flags reviewed by specialists to refine detection models; (4) Cross-functional review of false positive rate to balance fraud prevention with customer experience; (5) Regular adversarial testing with new manipulation techniques to assess and improve detection; (6) Clear escalation path for contested findings with senior fraud specialist review.`,
     transparencyMeasures: `Technical Documentation: Detection uses ensemble of convolutional neural networks trained on 50K+ fraudulent and genuine documents. Features include pixel-level anomaly detection, font consistency analysis, compression artifact analysis, and template deviation scoring. Model performance: 94% detection rate on known fraud types, 2% false positive rate. Known limitations: novel manipulation techniques may evade detection until model update, very high-quality forgeries remain challenging, and document damage can trigger false flags. Decision explanations provided to reviewers highlighting specific concerns. Customers receive explanation of document issues and appeal path but not detection methodology to prevent evasion.`,
@@ -11223,10 +15644,37 @@ export const aiSystemsSeedData: Omit<InsertAiSystem, "orgProfileId">[] = [
     isThirdParty: true,
     deploymentDate: new Date("2022-04-01"),
     status: "active",
-    dataInputTypes: ["regulatory_texts", "business_process_maps", "current_controls", "organizational_data"],
-    outputTypes: ["regulatory_alerts", "impact_assessments", "implementation_plans", "gap_analyses"],
-    dataInputs: ["Regulatory publications and proposed rules", "Regulatory guidance and FAQs", "Industry association commentary", "Business process documentation", "Current policy and procedure inventory", "System and control documentation", "Organizational structure"],
-    dataOutputs: ["Filtered regulatory alerts", "Relevance scoring", "Impact assessment reports", "Affected process mapping", "Gap analysis", "Implementation task lists", "Compliance timeline recommendations", "Conflict identification"],
+    dataInputTypes: [
+      "regulatory_texts",
+      "business_process_maps",
+      "current_controls",
+      "organizational_data",
+    ],
+    outputTypes: [
+      "regulatory_alerts",
+      "impact_assessments",
+      "implementation_plans",
+      "gap_analyses",
+    ],
+    dataInputs: [
+      "Regulatory publications and proposed rules",
+      "Regulatory guidance and FAQs",
+      "Industry association commentary",
+      "Business process documentation",
+      "Current policy and procedure inventory",
+      "System and control documentation",
+      "Organizational structure",
+    ],
+    dataOutputs: [
+      "Filtered regulatory alerts",
+      "Relevance scoring",
+      "Impact assessment reports",
+      "Affected process mapping",
+      "Gap analysis",
+      "Implementation task lists",
+      "Compliance timeline recommendations",
+      "Conflict identification",
+    ],
     humanOversight: true,
     humanOversightDescription: `Human expertise interprets regulatory requirements: (1) Regulatory affairs professionals review and validate automated impact assessments; (2) Legal counsel provides interpretation guidance on ambiguous requirements; (3) Business stakeholders validate process mapping and confirm implementation feasibility; (4) System outputs are recommendations requiring human approval before action; (5) Regular feedback on assessment accuracy to improve models; (6) Compliance officers retain authority over prioritization and resource allocation.`,
     transparencyMeasures: `Technical Documentation: Regulatory text analysis uses legal-domain fine-tuned language models for entity extraction, obligation identification, and relevance classification. Impact assessment uses knowledge graphs mapping regulations to business processes. Change detection algorithms identify material differences between versions. System performance measured by alert precision (relevant regulations surfaced) and recall (regulations not missed). Known limitations: highly novel regulatory frameworks require manual interpretation, nuanced legal language may be misclassified, and business process mappings require maintenance. All automated assessments clearly labeled as AI-generated requiring human validation.`,
@@ -11238,7 +15686,10 @@ export const aiSystemsSeedData: Omit<InsertAiSystem, "orgProfileId">[] = [
 // Comprehensive risk assessments for each AI system
 // ==========================================
 
-export const aiRiskAssessmentsSeedData: Omit<InsertAiRiskAssessment, "aiSystemId" | "assessorId">[] = [
+export const aiRiskAssessmentsSeedData: Omit<
+  InsertAiRiskAssessment,
+  "aiSystemId" | "assessorId"
+>[] = [
   // Assessment for CustomerCare Virtual Assistant
   {
     assessmentDate: new Date("2025-01-15"),
@@ -11251,15 +15702,46 @@ export const aiRiskAssessmentsSeedData: Omit<InsertAiRiskAssessment, "aiSystemId
     dataGovernanceScore: 75,
     robustnessScore: 70,
     findings: [
-      { category: "Transparency", finding: "Customers are clearly informed they are interacting with an AI system", severity: "info" },
-      { category: "Bias", finding: "Minor variations in response quality detected across language preferences", severity: "medium" },
-      { category: "Data Handling", finding: "Conversation logs retained beyond necessary period in some cases", severity: "low" },
-      { category: "Escalation", finding: "Escalation triggers working correctly for sensitive topics", severity: "info" }
+      {
+        category: "Transparency",
+        finding: "Customers are clearly informed they are interacting with an AI system",
+        severity: "info",
+      },
+      {
+        category: "Bias",
+        finding: "Minor variations in response quality detected across language preferences",
+        severity: "medium",
+      },
+      {
+        category: "Data Handling",
+        finding: "Conversation logs retained beyond necessary period in some cases",
+        severity: "low",
+      },
+      {
+        category: "Escalation",
+        finding: "Escalation triggers working correctly for sensitive topics",
+        severity: "info",
+      },
     ],
     mitigationMeasures: [
-      { risk: "Language bias in responses", measure: "Implement multi-lingual quality parity testing program", deadline: "2025-06-30", status: "in_progress" },
-      { risk: "Data retention", measure: "Implement automated conversation log purging after 90 days", deadline: "2025-04-15", status: "completed" },
-      { risk: "Edge case handling", measure: "Expand training data for uncommon query types", deadline: "2025-07-31", status: "pending" }
+      {
+        risk: "Language bias in responses",
+        measure: "Implement multi-lingual quality parity testing program",
+        deadline: "2025-06-30",
+        status: "in_progress",
+      },
+      {
+        risk: "Data retention",
+        measure: "Implement automated conversation log purging after 90 days",
+        deadline: "2025-04-15",
+        status: "completed",
+      },
+      {
+        risk: "Edge case handling",
+        measure: "Expand training data for uncommon query types",
+        deadline: "2025-07-31",
+        status: "pending",
+      },
     ],
     status: "approved",
   },
@@ -11276,16 +15758,52 @@ export const aiRiskAssessmentsSeedData: Omit<InsertAiRiskAssessment, "aiSystemId
     dataGovernanceScore: 80,
     robustnessScore: 75,
     findings: [
-      { category: "Fundamental Rights", finding: "System can block legitimate transactions impacting customer access to funds", severity: "high" },
-      { category: "Discrimination", finding: "Potential for geographic bias in fraud scoring requires ongoing monitoring", severity: "medium" },
-      { category: "Transparency", finding: "Explanation of block reasons to customers could be more detailed", severity: "medium" },
-      { category: "Oversight", finding: "Robust human review process for blocked transactions in place", severity: "info" }
+      {
+        category: "Fundamental Rights",
+        finding: "System can block legitimate transactions impacting customer access to funds",
+        severity: "high",
+      },
+      {
+        category: "Discrimination",
+        finding: "Potential for geographic bias in fraud scoring requires ongoing monitoring",
+        severity: "medium",
+      },
+      {
+        category: "Transparency",
+        finding: "Explanation of block reasons to customers could be more detailed",
+        severity: "medium",
+      },
+      {
+        category: "Oversight",
+        finding: "Robust human review process for blocked transactions in place",
+        severity: "info",
+      },
     ],
     mitigationMeasures: [
-      { risk: "False positive impact on customers", measure: "Implement 4-hour review SLA for all blocks with customer contact", deadline: "2025-03-31", status: "completed" },
-      { risk: "Geographic bias", measure: "Monthly fairness audits across regions and customer segments", deadline: "2025-12-31", status: "in_progress" },
-      { risk: "Limited transparency", measure: "Develop enhanced explanation framework for block reasons", deadline: "2025-05-31", status: "in_progress" },
-      { risk: "Model drift", measure: "Implement continuous monitoring with automatic alerting", deadline: "2025-04-30", status: "completed" }
+      {
+        risk: "False positive impact on customers",
+        measure: "Implement 4-hour review SLA for all blocks with customer contact",
+        deadline: "2025-03-31",
+        status: "completed",
+      },
+      {
+        risk: "Geographic bias",
+        measure: "Monthly fairness audits across regions and customer segments",
+        deadline: "2025-12-31",
+        status: "in_progress",
+      },
+      {
+        risk: "Limited transparency",
+        measure: "Develop enhanced explanation framework for block reasons",
+        deadline: "2025-05-31",
+        status: "in_progress",
+      },
+      {
+        risk: "Model drift",
+        measure: "Implement continuous monitoring with automatic alerting",
+        deadline: "2025-04-30",
+        status: "completed",
+      },
     ],
     status: "approved",
   },
@@ -11302,17 +15820,58 @@ export const aiRiskAssessmentsSeedData: Omit<InsertAiRiskAssessment, "aiSystemId
     dataGovernanceScore: 85,
     robustnessScore: 80,
     findings: [
-      { category: "Fundamental Rights", finding: "Credit decisions directly impact access to financial services - high stakes", severity: "high" },
-      { category: "Discrimination", finding: "Fair lending analysis shows acceptable disparate impact ratios but requires ongoing monitoring", severity: "medium" },
-      { category: "Transparency", finding: "Adverse action reasons meet regulatory requirements but could be clearer", severity: "low" },
-      { category: "Oversight", finding: "Human underwriter review for edge cases functioning as designed", severity: "info" },
-      { category: "Data Quality", finding: "Alternative data sources require additional validation", severity: "medium" }
+      {
+        category: "Fundamental Rights",
+        finding: "Credit decisions directly impact access to financial services - high stakes",
+        severity: "high",
+      },
+      {
+        category: "Discrimination",
+        finding:
+          "Fair lending analysis shows acceptable disparate impact ratios but requires ongoing monitoring",
+        severity: "medium",
+      },
+      {
+        category: "Transparency",
+        finding: "Adverse action reasons meet regulatory requirements but could be clearer",
+        severity: "low",
+      },
+      {
+        category: "Oversight",
+        finding: "Human underwriter review for edge cases functioning as designed",
+        severity: "info",
+      },
+      {
+        category: "Data Quality",
+        finding: "Alternative data sources require additional validation",
+        severity: "medium",
+      },
     ],
     mitigationMeasures: [
-      { risk: "Fair lending compliance", measure: "Semi-annual disparate impact analysis with external audit", deadline: "2025-06-30", status: "in_progress" },
-      { risk: "Model explainability", measure: "Implement enhanced adverse action narratives with plain language", deadline: "2025-05-15", status: "completed" },
-      { risk: "Alternative data quality", measure: "Establish data quality monitoring for all alternative data sources", deadline: "2025-04-30", status: "in_progress" },
-      { risk: "Thin file accuracy", measure: "Develop specialized model for customers with limited credit history", deadline: "2025-09-30", status: "pending" }
+      {
+        risk: "Fair lending compliance",
+        measure: "Semi-annual disparate impact analysis with external audit",
+        deadline: "2025-06-30",
+        status: "in_progress",
+      },
+      {
+        risk: "Model explainability",
+        measure: "Implement enhanced adverse action narratives with plain language",
+        deadline: "2025-05-15",
+        status: "completed",
+      },
+      {
+        risk: "Alternative data quality",
+        measure: "Establish data quality monitoring for all alternative data sources",
+        deadline: "2025-04-30",
+        status: "in_progress",
+      },
+      {
+        risk: "Thin file accuracy",
+        measure: "Develop specialized model for customers with limited credit history",
+        deadline: "2025-09-30",
+        status: "pending",
+      },
     ],
     status: "approved",
   },
@@ -11329,15 +15888,46 @@ export const aiRiskAssessmentsSeedData: Omit<InsertAiRiskAssessment, "aiSystemId
     dataGovernanceScore: 70,
     robustnessScore: 75,
     findings: [
-      { category: "Privacy", finding: "Extensive behavioral tracking raises privacy considerations", severity: "low" },
-      { category: "Fairness", finding: "Product recommendations should be reviewed for potential steering", severity: "medium" },
-      { category: "Transparency", finding: "Why this recommendation feature available but underutilized", severity: "low" },
-      { category: "User Control", finding: "Preference center allows customers to control recommendations", severity: "info" }
+      {
+        category: "Privacy",
+        finding: "Extensive behavioral tracking raises privacy considerations",
+        severity: "low",
+      },
+      {
+        category: "Fairness",
+        finding: "Product recommendations should be reviewed for potential steering",
+        severity: "medium",
+      },
+      {
+        category: "Transparency",
+        finding: "Why this recommendation feature available but underutilized",
+        severity: "low",
+      },
+      {
+        category: "User Control",
+        finding: "Preference center allows customers to control recommendations",
+        severity: "info",
+      },
     ],
     mitigationMeasures: [
-      { risk: "Product steering", measure: "Quarterly audit of recommendation patterns across demographics", deadline: "2025-06-30", status: "in_progress" },
-      { risk: "Privacy concerns", measure: "Implement differential privacy for recommendation analytics", deadline: "2025-08-31", status: "pending" },
-      { risk: "Low transparency feature adoption", measure: "Promote explanation feature in user interface", deadline: "2025-04-30", status: "completed" }
+      {
+        risk: "Product steering",
+        measure: "Quarterly audit of recommendation patterns across demographics",
+        deadline: "2025-06-30",
+        status: "in_progress",
+      },
+      {
+        risk: "Privacy concerns",
+        measure: "Implement differential privacy for recommendation analytics",
+        deadline: "2025-08-31",
+        status: "pending",
+      },
+      {
+        risk: "Low transparency feature adoption",
+        measure: "Promote explanation feature in user interface",
+        deadline: "2025-04-30",
+        status: "completed",
+      },
     ],
     status: "approved",
   },
@@ -11354,15 +15944,47 @@ export const aiRiskAssessmentsSeedData: Omit<InsertAiRiskAssessment, "aiSystemId
     dataGovernanceScore: 85,
     robustnessScore: 70,
     findings: [
-      { category: "Accuracy", finding: "High accuracy on standard documents but reduced performance on certain document types", severity: "medium" },
-      { category: "Fairness", finding: "Potential accuracy variance across document languages and formats", severity: "medium" },
-      { category: "Data Handling", finding: "Document images properly encrypted and access controlled", severity: "info" },
-      { category: "Oversight", finding: "Human verification process for low-confidence extractions effective", severity: "info" }
+      {
+        category: "Accuracy",
+        finding:
+          "High accuracy on standard documents but reduced performance on certain document types",
+        severity: "medium",
+      },
+      {
+        category: "Fairness",
+        finding: "Potential accuracy variance across document languages and formats",
+        severity: "medium",
+      },
+      {
+        category: "Data Handling",
+        finding: "Document images properly encrypted and access controlled",
+        severity: "info",
+      },
+      {
+        category: "Oversight",
+        finding: "Human verification process for low-confidence extractions effective",
+        severity: "info",
+      },
     ],
     mitigationMeasures: [
-      { risk: "Document type coverage gaps", measure: "Expand training data for underperforming document types", deadline: "2025-07-31", status: "in_progress" },
-      { risk: "Multi-language accuracy", measure: "Add specialized models for high-volume non-English documents", deadline: "2025-09-30", status: "pending" },
-      { risk: "Handwriting recognition", measure: "Deploy enhanced handwriting recognition module", deadline: "2025-06-30", status: "in_progress" }
+      {
+        risk: "Document type coverage gaps",
+        measure: "Expand training data for underperforming document types",
+        deadline: "2025-07-31",
+        status: "in_progress",
+      },
+      {
+        risk: "Multi-language accuracy",
+        measure: "Add specialized models for high-volume non-English documents",
+        deadline: "2025-09-30",
+        status: "pending",
+      },
+      {
+        risk: "Handwriting recognition",
+        measure: "Deploy enhanced handwriting recognition module",
+        deadline: "2025-06-30",
+        status: "in_progress",
+      },
     ],
     status: "approved",
   },
@@ -11379,14 +16001,40 @@ export const aiRiskAssessmentsSeedData: Omit<InsertAiRiskAssessment, "aiSystemId
     dataGovernanceScore: 75,
     robustnessScore: 75,
     findings: [
-      { category: "Fairness", finding: "Churn predictions should not correlate with protected characteristics", severity: "low" },
-      { category: "Customer Impact", finding: "Retention interventions generally benefit customers", severity: "info" },
-      { category: "Transparency", finding: "Internal use only - customers not directly impacted by scores", severity: "info" },
-      { category: "Data Use", finding: "Behavioral data use aligned with privacy notice", severity: "info" }
+      {
+        category: "Fairness",
+        finding: "Churn predictions should not correlate with protected characteristics",
+        severity: "low",
+      },
+      {
+        category: "Customer Impact",
+        finding: "Retention interventions generally benefit customers",
+        severity: "info",
+      },
+      {
+        category: "Transparency",
+        finding: "Internal use only - customers not directly impacted by scores",
+        severity: "info",
+      },
+      {
+        category: "Data Use",
+        finding: "Behavioral data use aligned with privacy notice",
+        severity: "info",
+      },
     ],
     mitigationMeasures: [
-      { risk: "Demographic correlation", measure: "Monthly fairness checks for protected attribute correlation", deadline: "2025-12-31", status: "in_progress" },
-      { risk: "Over-contact risk", measure: "Implement contact frequency limits for at-risk customers", deadline: "2025-04-15", status: "completed" }
+      {
+        risk: "Demographic correlation",
+        measure: "Monthly fairness checks for protected attribute correlation",
+        deadline: "2025-12-31",
+        status: "in_progress",
+      },
+      {
+        risk: "Over-contact risk",
+        measure: "Implement contact frequency limits for at-risk customers",
+        deadline: "2025-04-15",
+        status: "completed",
+      },
     ],
     status: "approved",
   },
@@ -11403,16 +16051,52 @@ export const aiRiskAssessmentsSeedData: Omit<InsertAiRiskAssessment, "aiSystemId
     dataGovernanceScore: 80,
     robustnessScore: 70,
     findings: [
-      { category: "Employee Rights", finding: "Use in performance management requires careful governance", severity: "medium" },
-      { category: "Fairness", finding: "Sentiment detection accuracy may vary across accents and dialects", severity: "medium" },
-      { category: "Privacy", finding: "Voice data processing requires specific consent and safeguards", severity: "medium" },
-      { category: "Cultural Sensitivity", finding: "Emotion detection trained primarily on Western expression patterns", severity: "medium" }
+      {
+        category: "Employee Rights",
+        finding: "Use in performance management requires careful governance",
+        severity: "medium",
+      },
+      {
+        category: "Fairness",
+        finding: "Sentiment detection accuracy may vary across accents and dialects",
+        severity: "medium",
+      },
+      {
+        category: "Privacy",
+        finding: "Voice data processing requires specific consent and safeguards",
+        severity: "medium",
+      },
+      {
+        category: "Cultural Sensitivity",
+        finding: "Emotion detection trained primarily on Western expression patterns",
+        severity: "medium",
+      },
     ],
     mitigationMeasures: [
-      { risk: "Employee impact", measure: "Establish clear policy that sentiment scores are one input, not sole factor", deadline: "2025-03-31", status: "completed" },
-      { risk: "Accent bias", measure: "Expand training data diversity and conduct accent-specific testing", deadline: "2025-08-31", status: "in_progress" },
-      { risk: "Cultural bias", measure: "Partner with cultural experts to improve cross-cultural accuracy", deadline: "2025-10-31", status: "pending" },
-      { risk: "Customer consent", measure: "Review and update call recording disclosures", deadline: "2025-04-30", status: "completed" }
+      {
+        risk: "Employee impact",
+        measure: "Establish clear policy that sentiment scores are one input, not sole factor",
+        deadline: "2025-03-31",
+        status: "completed",
+      },
+      {
+        risk: "Accent bias",
+        measure: "Expand training data diversity and conduct accent-specific testing",
+        deadline: "2025-08-31",
+        status: "in_progress",
+      },
+      {
+        risk: "Cultural bias",
+        measure: "Partner with cultural experts to improve cross-cultural accuracy",
+        deadline: "2025-10-31",
+        status: "pending",
+      },
+      {
+        risk: "Customer consent",
+        measure: "Review and update call recording disclosures",
+        deadline: "2025-04-30",
+        status: "completed",
+      },
     ],
     status: "approved",
   },
@@ -11429,17 +16113,58 @@ export const aiRiskAssessmentsSeedData: Omit<InsertAiRiskAssessment, "aiSystemId
     dataGovernanceScore: 90,
     robustnessScore: 80,
     findings: [
-      { category: "Biometric Data", finding: "Special category data processing requires enhanced safeguards", severity: "high" },
-      { category: "Fairness", finding: "Facial recognition accuracy varies across demographic groups - requires monitoring", severity: "high" },
-      { category: "Accessibility", finding: "Some customers unable to complete biometric verification", severity: "medium" },
-      { category: "Data Minimization", finding: "Biometric data properly deleted after verification", severity: "info" },
-      { category: "Oversight", finding: "Human review for rejections and appeals functioning well", severity: "info" }
+      {
+        category: "Biometric Data",
+        finding: "Special category data processing requires enhanced safeguards",
+        severity: "high",
+      },
+      {
+        category: "Fairness",
+        finding:
+          "Facial recognition accuracy varies across demographic groups - requires monitoring",
+        severity: "high",
+      },
+      {
+        category: "Accessibility",
+        finding: "Some customers unable to complete biometric verification",
+        severity: "medium",
+      },
+      {
+        category: "Data Minimization",
+        finding: "Biometric data properly deleted after verification",
+        severity: "info",
+      },
+      {
+        category: "Oversight",
+        finding: "Human review for rejections and appeals functioning well",
+        severity: "info",
+      },
     ],
     mitigationMeasures: [
-      { risk: "Demographic accuracy disparity", measure: "Quarterly demographic parity testing with published results", deadline: "2025-06-30", status: "in_progress" },
-      { risk: "Accessibility gaps", measure: "Provide alternative verification methods for all customers", deadline: "2025-03-31", status: "completed" },
-      { risk: "Biometric data protection", measure: "Annual penetration testing of biometric data storage", deadline: "2025-05-31", status: "in_progress" },
-      { risk: "Deepfake threats", measure: "Deploy enhanced liveness detection with anti-deepfake capabilities", deadline: "2025-07-31", status: "pending" }
+      {
+        risk: "Demographic accuracy disparity",
+        measure: "Quarterly demographic parity testing with published results",
+        deadline: "2025-06-30",
+        status: "in_progress",
+      },
+      {
+        risk: "Accessibility gaps",
+        measure: "Provide alternative verification methods for all customers",
+        deadline: "2025-03-31",
+        status: "completed",
+      },
+      {
+        risk: "Biometric data protection",
+        measure: "Annual penetration testing of biometric data storage",
+        deadline: "2025-05-31",
+        status: "in_progress",
+      },
+      {
+        risk: "Deepfake threats",
+        measure: "Deploy enhanced liveness detection with anti-deepfake capabilities",
+        deadline: "2025-07-31",
+        status: "pending",
+      },
     ],
     status: "approved",
   },
@@ -11456,16 +16181,51 @@ export const aiRiskAssessmentsSeedData: Omit<InsertAiRiskAssessment, "aiSystemId
     dataGovernanceScore: 90,
     robustnessScore: 85,
     findings: [
-      { category: "Due Process", finding: "Alerts can trigger account restrictions impacting customer rights", severity: "high" },
-      { category: "Geographic Risk", finding: "Country risk ratings may have disparate impact on certain populations", severity: "medium" },
-      { category: "Transparency", finding: "Tipping-off prohibitions limit transparency to customers", severity: "medium" },
-      { category: "Oversight", finding: "All alerts reviewed by trained investigators - excellent human oversight", severity: "info" },
-      { category: "Regulatory", finding: "System meets regulatory detection requirements", severity: "info" }
+      {
+        category: "Due Process",
+        finding: "Alerts can trigger account restrictions impacting customer rights",
+        severity: "high",
+      },
+      {
+        category: "Geographic Risk",
+        finding: "Country risk ratings may have disparate impact on certain populations",
+        severity: "medium",
+      },
+      {
+        category: "Transparency",
+        finding: "Tipping-off prohibitions limit transparency to customers",
+        severity: "medium",
+      },
+      {
+        category: "Oversight",
+        finding: "All alerts reviewed by trained investigators - excellent human oversight",
+        severity: "info",
+      },
+      {
+        category: "Regulatory",
+        finding: "System meets regulatory detection requirements",
+        severity: "info",
+      },
     ],
     mitigationMeasures: [
-      { risk: "False positive customer impact", measure: "Implement customer impact review for extended investigations", deadline: "2025-04-30", status: "in_progress" },
-      { risk: "Geographic bias", measure: "Review country risk ratings for disparate impact", deadline: "2025-06-30", status: "pending" },
-      { risk: "Alert fatigue", measure: "Continue ML optimization to reduce false positives while maintaining coverage", deadline: "2025-12-31", status: "in_progress" }
+      {
+        risk: "False positive customer impact",
+        measure: "Implement customer impact review for extended investigations",
+        deadline: "2025-04-30",
+        status: "in_progress",
+      },
+      {
+        risk: "Geographic bias",
+        measure: "Review country risk ratings for disparate impact",
+        deadline: "2025-06-30",
+        status: "pending",
+      },
+      {
+        risk: "Alert fatigue",
+        measure: "Continue ML optimization to reduce false positives while maintaining coverage",
+        deadline: "2025-12-31",
+        status: "in_progress",
+      },
     ],
     status: "approved",
   },
@@ -11482,15 +16242,46 @@ export const aiRiskAssessmentsSeedData: Omit<InsertAiRiskAssessment, "aiSystemId
     dataGovernanceScore: 80,
     robustnessScore: 65,
     findings: [
-      { category: "Accuracy", finding: "Generative AI may produce plausible but incorrect content - hallucination risk", severity: "medium" },
-      { category: "Oversight", finding: "Mandatory human review before any output use - excellent safeguard", severity: "info" },
-      { category: "Data Handling", finding: "Sensitive case data processed through third-party API", severity: "medium" },
-      { category: "Attribution", finding: "AI-generated content clearly labeled as draft", severity: "info" }
+      {
+        category: "Accuracy",
+        finding: "Generative AI may produce plausible but incorrect content - hallucination risk",
+        severity: "medium",
+      },
+      {
+        category: "Oversight",
+        finding: "Mandatory human review before any output use - excellent safeguard",
+        severity: "info",
+      },
+      {
+        category: "Data Handling",
+        finding: "Sensitive case data processed through third-party API",
+        severity: "medium",
+      },
+      {
+        category: "Attribution",
+        finding: "AI-generated content clearly labeled as draft",
+        severity: "info",
+      },
     ],
     mitigationMeasures: [
-      { risk: "Hallucination", measure: "Implement fact-checking layer for regulatory citations", deadline: "2025-05-31", status: "in_progress" },
-      { risk: "Third-party data exposure", measure: "Evaluate on-premise or private cloud deployment options", deadline: "2025-08-31", status: "pending" },
-      { risk: "Over-reliance", measure: "Provide user training on limitations and review requirements", deadline: "2025-04-15", status: "completed" }
+      {
+        risk: "Hallucination",
+        measure: "Implement fact-checking layer for regulatory citations",
+        deadline: "2025-05-31",
+        status: "in_progress",
+      },
+      {
+        risk: "Third-party data exposure",
+        measure: "Evaluate on-premise or private cloud deployment options",
+        deadline: "2025-08-31",
+        status: "pending",
+      },
+      {
+        risk: "Over-reliance",
+        measure: "Provide user training on limitations and review requirements",
+        deadline: "2025-04-15",
+        status: "completed",
+      },
     ],
     status: "approved",
   },
@@ -11507,15 +16298,46 @@ export const aiRiskAssessmentsSeedData: Omit<InsertAiRiskAssessment, "aiSystemId
     dataGovernanceScore: 80,
     robustnessScore: 75,
     findings: [
-      { category: "False Positives", finding: "Legitimate documents may be flagged as fraudulent", severity: "medium" },
-      { category: "Fairness", finding: "Document types common in certain regions may have different accuracy", severity: "medium" },
-      { category: "Oversight", finding: "All fraud flags reviewed by specialists before adverse action", severity: "info" },
-      { category: "Evolving Threats", finding: "AI-generated documents pose emerging challenge", severity: "medium" }
+      {
+        category: "False Positives",
+        finding: "Legitimate documents may be flagged as fraudulent",
+        severity: "medium",
+      },
+      {
+        category: "Fairness",
+        finding: "Document types common in certain regions may have different accuracy",
+        severity: "medium",
+      },
+      {
+        category: "Oversight",
+        finding: "All fraud flags reviewed by specialists before adverse action",
+        severity: "info",
+      },
+      {
+        category: "Evolving Threats",
+        finding: "AI-generated documents pose emerging challenge",
+        severity: "medium",
+      },
     ],
     mitigationMeasures: [
-      { risk: "False positive customer impact", measure: "Clear appeals process with alternative documentation options", deadline: "2025-03-31", status: "completed" },
-      { risk: "Document type bias", measure: "Expand training for underrepresented document types", deadline: "2025-07-31", status: "in_progress" },
-      { risk: "AI-generated documents", measure: "Develop AI-generated document detection capabilities", deadline: "2025-09-30", status: "pending" }
+      {
+        risk: "False positive customer impact",
+        measure: "Clear appeals process with alternative documentation options",
+        deadline: "2025-03-31",
+        status: "completed",
+      },
+      {
+        risk: "Document type bias",
+        measure: "Expand training for underrepresented document types",
+        deadline: "2025-07-31",
+        status: "in_progress",
+      },
+      {
+        risk: "AI-generated documents",
+        measure: "Develop AI-generated document detection capabilities",
+        deadline: "2025-09-30",
+        status: "pending",
+      },
     ],
     status: "approved",
   },
@@ -11532,14 +16354,40 @@ export const aiRiskAssessmentsSeedData: Omit<InsertAiRiskAssessment, "aiSystemId
     dataGovernanceScore: 85,
     robustnessScore: 80,
     findings: [
-      { category: "Decision Support", finding: "System provides recommendations, not final decisions - appropriate use", severity: "info" },
-      { category: "Accuracy", finding: "Novel regulatory frameworks may be misclassified", severity: "low" },
-      { category: "Coverage", finding: "Good coverage of major jurisdictions, gaps in emerging markets", severity: "low" },
-      { category: "Oversight", finding: "All impact assessments validated by regulatory affairs team", severity: "info" }
+      {
+        category: "Decision Support",
+        finding: "System provides recommendations, not final decisions - appropriate use",
+        severity: "info",
+      },
+      {
+        category: "Accuracy",
+        finding: "Novel regulatory frameworks may be misclassified",
+        severity: "low",
+      },
+      {
+        category: "Coverage",
+        finding: "Good coverage of major jurisdictions, gaps in emerging markets",
+        severity: "low",
+      },
+      {
+        category: "Oversight",
+        finding: "All impact assessments validated by regulatory affairs team",
+        severity: "info",
+      },
     ],
     mitigationMeasures: [
-      { risk: "Classification accuracy", measure: "Expand training data for emerging regulatory areas", deadline: "2025-06-30", status: "in_progress" },
-      { risk: "Jurisdiction coverage", measure: "Add monitoring for additional emerging market regulators", deadline: "2025-09-30", status: "pending" }
+      {
+        risk: "Classification accuracy",
+        measure: "Expand training data for emerging regulatory areas",
+        deadline: "2025-06-30",
+        status: "in_progress",
+      },
+      {
+        risk: "Jurisdiction coverage",
+        measure: "Add monitoring for additional emerging market regulators",
+        deadline: "2025-09-30",
+        status: "pending",
+      },
     ],
     status: "approved",
   },
@@ -11550,7 +16398,10 @@ export const aiRiskAssessmentsSeedData: Omit<InsertAiRiskAssessment, "aiSystemId
 // Comprehensive AI governance framework policies
 // ==========================================
 
-export const aiGovernancePoliciesSeedData: Omit<InsertAiGovernancePolicy, "orgProfileId" | "createdBy">[] = [
+export const aiGovernancePoliciesSeedData: Omit<
+  InsertAiGovernancePolicy,
+  "orgProfileId" | "createdBy"
+>[] = [
   // AI Ethics Policy
   {
     policyName: "AI Ethics and Responsible Use Policy",
@@ -14196,7 +19047,8 @@ For sensitive data, consent must be EXPLICIT:
   },
   {
     title: "AI and Privacy Compliance",
-    description: "Understanding EU AI Act requirements, algorithmic fairness, and transparency obligations",
+    description:
+      "Understanding EU AI Act requirements, algorithmic fairness, and transparency obligations",
     content: `# AI and Privacy Compliance
 
 ## Learning Objectives
@@ -14687,7 +19539,8 @@ export const regulatoryUpdatesSeedData = [
     category: "legislation",
     publishDate: new Date("2025-08-01"),
     impactLevel: "critical",
-    summary: "The EU AI Act officially entered into force, establishing the world's first comprehensive AI regulation framework with a phased implementation timeline.",
+    summary:
+      "The EU AI Act officially entered into force, establishing the world's first comprehensive AI regulation framework with a phased implementation timeline.",
     fullContent: `The EU Artificial Intelligence Act (Regulation 2025/1689) has entered into force following publication in the Official Journal. This landmark regulation establishes a risk-based framework for AI systems in the EU market.
 
 Key Implementation Dates:
@@ -14705,7 +19558,13 @@ Immediate Actions Required:
 5. Establish AI governance framework
 
 Organizations using AI for hiring, credit scoring, or other high-risk applications must begin preparing comprehensive compliance programs now.`,
-    affectedIndustries: ["All Industries", "Technology", "Financial Services", "Healthcare", "Retail"],
+    affectedIndustries: [
+      "All Industries",
+      "Technology",
+      "Financial Services",
+      "Healthcare",
+      "Retail",
+    ],
     actionRequired: true,
     actionDeadline: new Date("2025-08-01"),
     sourceUrl: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32025R1689",
@@ -14716,7 +19575,8 @@ Organizations using AI for hiring, credit scoring, or other high-risk applicatio
     category: "enforcement",
     publishDate: new Date("2025-05-22"),
     impactLevel: "high",
-    summary: "The Irish Data Protection Commission issued a record €1.2 billion fine to Meta for transferring EU user data to the United States without adequate safeguards.",
+    summary:
+      "The Irish Data Protection Commission issued a record €1.2 billion fine to Meta for transferring EU user data to the United States without adequate safeguards.",
     fullContent: `The Irish DPC issued a landmark fine against Meta Platforms Ireland Limited for GDPR violations related to EU-US data transfers.
 
 Key Findings:
@@ -14740,7 +19600,8 @@ Action Items:
     affectedIndustries: ["Technology", "Financial Services", "All Industries"],
     actionRequired: true,
     actionDeadline: new Date("2025-12-31"),
-    sourceUrl: "https://www.dataprotection.ie/en/news-media/data-protection-commission-announces-conclusion-inquiry-meta-ireland",
+    sourceUrl:
+      "https://www.dataprotection.ie/en/news-media/data-protection-commission-announces-conclusion-inquiry-meta-ireland",
   },
   {
     title: "Texas Data Privacy and Security Act (TDPSA) Takes Effect",
@@ -14748,7 +19609,8 @@ Action Items:
     category: "legislation",
     publishDate: new Date("2025-07-01"),
     impactLevel: "high",
-    summary: "Texas became the latest US state to enact comprehensive consumer privacy legislation, affecting businesses serving Texas residents.",
+    summary:
+      "Texas became the latest US state to enact comprehensive consumer privacy legislation, affecting businesses serving Texas residents.",
     fullContent: `The Texas Data Privacy and Security Act (HB 4) went into effect, adding Texas to the growing list of US states with comprehensive privacy laws.
 
 Key Requirements:
@@ -14785,7 +19647,8 @@ Action Required for Affected Businesses:
     category: "guidance",
     publishDate: new Date("2025-12-15"),
     impactLevel: "high",
-    summary: "Public companies must include cybersecurity risk management, strategy, and governance disclosures in annual reports filed after December 15, 2025.",
+    summary:
+      "Public companies must include cybersecurity risk management, strategy, and governance disclosures in annual reports filed after December 15, 2025.",
     fullContent: `The SEC's cybersecurity disclosure rules (adopted July 2023) reach their first annual disclosure deadline for most companies.
 
 Annual Report Requirements (Form 10-K):
@@ -14823,7 +19686,8 @@ Practical Steps:
     category: "legislation",
     publishDate: new Date("2025-11-15"),
     impactLevel: "critical",
-    summary: "The Digital Operational Resilience Act (DORA) applies from January 17, 2025, requiring comprehensive ICT risk management for financial entities.",
+    summary:
+      "The Digital Operational Resilience Act (DORA) applies from January 17, 2025, requiring comprehensive ICT risk management for financial entities.",
     fullContent: `The Digital Operational Resilience Act (Regulation 2022/2554) applies from January 17, 2025, imposing significant ICT requirements on financial entities.
 
 Scope:
@@ -14860,7 +19724,8 @@ RTS and ITS covering specific requirements are being finalized by EBA, ESMA, and
     category: "legislation",
     publishDate: new Date("2025-06-30"),
     impactLevel: "critical",
-    summary: "The Markets in Crypto-Assets Regulation Phase 1 provisions for stablecoins are now in effect, with full application from December 2025.",
+    summary:
+      "The Markets in Crypto-Assets Regulation Phase 1 provisions for stablecoins are now in effect, with full application from December 2025.",
     fullContent: `The Markets in Crypto-Assets Regulation (MiCA) is being implemented in phases, with significant implications for crypto-asset service providers and issuers.
 
 Implementation Timeline:
@@ -14906,7 +19771,8 @@ Compliance Roadmap:
     category: "standard",
     publishDate: new Date("2025-10-01"),
     impactLevel: "critical",
-    summary: "Organizations must complete migration from PCI DSS 3.2.1 to 4.0 by March 31, 2025, with new requirements becoming mandatory.",
+    summary:
+      "Organizations must complete migration from PCI DSS 3.2.1 to 4.0 by March 31, 2025, with new requirements becoming mandatory.",
     fullContent: `PCI DSS version 4.0 becomes mandatory on March 31, 2025, retiring version 3.2.1. Organizations must ensure compliance with all new requirements.
 
 Key Changes in PCI DSS 4.0:
@@ -14947,7 +19813,8 @@ Common Gaps Observed:
     category: "guidance",
     publishDate: new Date("2025-09-15"),
     impactLevel: "high",
-    summary: "The Ministry of Electronics and IT published draft rules under the Digital Personal Data Protection Act 2023, clarifying implementation requirements.",
+    summary:
+      "The Ministry of Electronics and IT published draft rules under the Digital Personal Data Protection Act 2023, clarifying implementation requirements.",
     fullContent: `Draft Digital Personal Data Protection Rules have been published for public consultation, providing clarity on implementing India's new data protection law.
 
 Key Draft Rule Provisions:
@@ -14992,7 +19859,8 @@ Action Items:
     category: "standard",
     publishDate: new Date("2025-02-26"),
     impactLevel: "medium",
-    summary: "NIST released CSF 2.0 with significant updates including a new Govern function and expanded supply chain guidance.",
+    summary:
+      "NIST released CSF 2.0 with significant updates including a new Govern function and expanded supply chain guidance.",
     fullContent: `NIST published the Cybersecurity Framework 2.0, the first major update since 2014, with significant structural and content changes.
 
 Major Changes:
@@ -15032,7 +19900,8 @@ Migration Steps:
     category: "legislation",
     publishDate: new Date("2025-10-12"),
     impactLevel: "medium",
-    summary: "The UK Extension to the EU-US Data Privacy Framework is now operational, facilitating UK-US personal data transfers.",
+    summary:
+      "The UK Extension to the EU-US Data Privacy Framework is now operational, facilitating UK-US personal data transfers.",
     fullContent: `The UK Extension to the EU-US Data Privacy Framework entered into force, providing a streamlined mechanism for UK-US data transfers.
 
 Key Points:
@@ -15062,7 +19931,8 @@ Action Items for Organizations:
     affectedIndustries: ["All Industries", "Technology", "Financial Services"],
     actionRequired: false,
     actionDeadline: null,
-    sourceUrl: "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/international-transfers/international-data-transfer-agreement-and-guidance/",
+    sourceUrl:
+      "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/international-transfers/international-data-transfer-agreement-and-guidance/",
   },
 ];
 
@@ -15076,7 +19946,8 @@ export const complianceArtifactsSeedData = [
   {
     title: "Data Protection Policy",
     type: "policy_document",
-    description: "Organization-wide data protection policy covering GDPR, CCPA, and other applicable regulations",
+    description:
+      "Organization-wide data protection policy covering GDPR, CCPA, and other applicable regulations",
     version: "2.1",
     status: "published",
     effectiveDate: new Date("2025-01-01"),
@@ -15089,7 +19960,8 @@ export const complianceArtifactsSeedData = [
   {
     title: "Information Security Policy",
     type: "policy_document",
-    description: "Comprehensive information security policy aligned with ISO 27001:2022 and SOC 2 requirements",
+    description:
+      "Comprehensive information security policy aligned with ISO 27001:2022 and SOC 2 requirements",
     version: "3.0",
     status: "published",
     effectiveDate: new Date("2025-03-01"),
@@ -15196,7 +20068,8 @@ export const complianceArtifactsSeedData = [
   {
     title: "SOC 2 Type II Report",
     type: "audit_report",
-    description: "Service Organization Controls report covering Security, Availability, and Confidentiality",
+    description:
+      "Service Organization Controls report covering Security, Availability, and Confidentiality",
     version: "2025",
     status: "published",
     effectiveDate: new Date("2025-01-01"),
@@ -15250,7 +20123,8 @@ export const complianceArtifactsSeedData = [
   {
     title: "Data Processing Agreement Template",
     type: "policy_document",
-    description: "Standard DPA template for processor engagements including GDPR Article 28 clauses",
+    description:
+      "Standard DPA template for processor engagements including GDPR Article 28 clauses",
     version: "2.5",
     status: "published",
     effectiveDate: new Date("2025-01-01"),
@@ -15351,7 +20225,8 @@ export const privacyControlsSeedData = [
     controlId: "NIST-PF-ID.DE-P1",
     domain: "governance" as const,
     title: "Data Processing Ecosystem Risk Management",
-    description: "Implement comprehensive risk management for the organization's data processing ecosystem including internal and external stakeholders.",
+    description:
+      "Implement comprehensive risk management for the organization's data processing ecosystem including internal and external stakeholders.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Identify all data processing activities and data flows within the organization
 2. Map all internal and external stakeholders involved in data processing
@@ -15361,8 +20236,15 @@ export const privacyControlsSeedData = [
 6. Establish ongoing monitoring and review processes
 7. Create incident response procedures for privacy events
 8. Document and communicate risk management decisions`,
-    evidenceRequirements: ["Data flow diagrams", "Risk assessment documentation", "Stakeholder registry", "Risk acceptance records", "Monitoring reports"],
-    testingProcedure: "Review data flow documentation for completeness. Verify risk assessments are current (within 12 months). Interview stakeholders to confirm awareness of roles. Test incident response procedures through tabletop exercise.",
+    evidenceRequirements: [
+      "Data flow diagrams",
+      "Risk assessment documentation",
+      "Stakeholder registry",
+      "Risk acceptance records",
+      "Monitoring reports",
+    ],
+    testingProcedure:
+      "Review data flow documentation for completeness. Verify risk assessments are current (within 12 months). Interview stakeholders to confirm awareness of roles. Test incident response procedures through tabletop exercise.",
     frameworks: ["NIST Privacy Framework", "ISO 27701"],
     frequency: "annually" as const,
     status: "not_implemented" as const,
@@ -15371,7 +20253,8 @@ export const privacyControlsSeedData = [
     controlId: "NIST-PF-GV.PO-P1",
     domain: "governance" as const,
     title: "Privacy Policies and Procedures",
-    description: "Establish and maintain policies and procedures that address the organization's privacy obligations.",
+    description:
+      "Establish and maintain policies and procedures that address the organization's privacy obligations.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Conduct regulatory landscape analysis to identify all privacy obligations
 2. Draft comprehensive privacy policy covering all applicable regulations
@@ -15381,8 +20264,15 @@ export const privacyControlsSeedData = [
 6. Implement policy acknowledgment tracking
 7. Create policy exception process with documentation
 8. Schedule regular policy reviews (minimum annual)`,
-    evidenceRequirements: ["Privacy policy document", "Procedure documents", "Employee acknowledgment records", "Policy review logs", "Exception records"],
-    testingProcedure: "Review policy currency and completeness. Verify employee acknowledgments are current. Test procedure execution against documented steps. Review exception handling records.",
+    evidenceRequirements: [
+      "Privacy policy document",
+      "Procedure documents",
+      "Employee acknowledgment records",
+      "Policy review logs",
+      "Exception records",
+    ],
+    testingProcedure:
+      "Review policy currency and completeness. Verify employee acknowledgments are current. Test procedure execution against documented steps. Review exception handling records.",
     frameworks: ["NIST Privacy Framework", "GDPR Article 24", "ISO 27701"],
     frequency: "annually" as const,
     status: "not_implemented" as const,
@@ -15391,7 +20281,8 @@ export const privacyControlsSeedData = [
     controlId: "NIST-PF-GV.AT-P1",
     domain: "governance" as const,
     title: "Privacy Awareness and Training",
-    description: "Personnel with privacy responsibilities understand their roles and responsibilities.",
+    description:
+      "Personnel with privacy responsibilities understand their roles and responsibilities.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Identify all roles with privacy responsibilities
 2. Develop role-based training curricula
@@ -15401,8 +20292,15 @@ export const privacyControlsSeedData = [
 6. Schedule refresher training annually
 7. Include privacy training in onboarding process
 8. Document and assess training effectiveness`,
-    evidenceRequirements: ["Training curricula", "Training completion records", "Role-based training matrix", "Effectiveness assessments", "Onboarding records"],
-    testingProcedure: "Review training completion rates. Test employee knowledge through quizzes or interviews. Verify new hire training completion. Assess training content currency.",
+    evidenceRequirements: [
+      "Training curricula",
+      "Training completion records",
+      "Role-based training matrix",
+      "Effectiveness assessments",
+      "Onboarding records",
+    ],
+    testingProcedure:
+      "Review training completion rates. Test employee knowledge through quizzes or interviews. Verify new hire training completion. Assess training content currency.",
     frameworks: ["NIST Privacy Framework", "GDPR Article 39", "ISO 27701"],
     frequency: "annually" as const,
     status: "not_implemented" as const,
@@ -15411,7 +20309,8 @@ export const privacyControlsSeedData = [
     controlId: "NIST-PF-ID.RA-P1",
     domain: "governance" as const,
     title: "Privacy Impact Assessment",
-    description: "Conduct privacy impact assessments for systems, products, or services that process personal data.",
+    description:
+      "Conduct privacy impact assessments for systems, products, or services that process personal data.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Define PIA/DPIA triggers and thresholds
 2. Create standardized assessment templates
@@ -15421,8 +20320,15 @@ export const privacyControlsSeedData = [
 6. Document risk mitigation measures
 7. Obtain DPO/privacy team sign-off
 8. Implement periodic reassessment schedule`,
-    evidenceRequirements: ["PIA/DPIA templates", "Completed assessments", "Risk mitigation plans", "Approval records", "Reassessment schedule"],
-    testingProcedure: "Review sample of completed PIAs for completeness. Verify high-risk processing has current DPIAs. Test trigger identification in new projects. Review mitigation implementation.",
+    evidenceRequirements: [
+      "PIA/DPIA templates",
+      "Completed assessments",
+      "Risk mitigation plans",
+      "Approval records",
+      "Reassessment schedule",
+    ],
+    testingProcedure:
+      "Review sample of completed PIAs for completeness. Verify high-risk processing has current DPIAs. Test trigger identification in new projects. Review mitigation implementation.",
     frameworks: ["NIST Privacy Framework", "GDPR Article 35", "ISO 27701"],
     frequency: "continuous" as const,
     status: "not_implemented" as const,
@@ -15432,7 +20338,8 @@ export const privacyControlsSeedData = [
     controlId: "ISO-27701-7.2.5",
     domain: "technical_privacy" as const,
     title: "Privacy by Design and Default",
-    description: "Implement data protection by design and by default in all systems processing personal data.",
+    description:
+      "Implement data protection by design and by default in all systems processing personal data.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Embed privacy requirements in project methodology
 2. Include privacy review gates in development lifecycle
@@ -15442,8 +20349,15 @@ export const privacyControlsSeedData = [
 6. Document privacy design decisions
 7. Conduct privacy testing before deployment
 8. Maintain ongoing privacy-focused monitoring`,
-    evidenceRequirements: ["Privacy requirements in SDLC", "Design decision documentation", "Default configuration audit", "Privacy testing results", "Deployment checklists"],
-    testingProcedure: "Review project documentation for privacy requirements. Audit default configurations for privacy protection. Test data collection against minimization principles. Review design decision rationale.",
+    evidenceRequirements: [
+      "Privacy requirements in SDLC",
+      "Design decision documentation",
+      "Default configuration audit",
+      "Privacy testing results",
+      "Deployment checklists",
+    ],
+    testingProcedure:
+      "Review project documentation for privacy requirements. Audit default configurations for privacy protection. Test data collection against minimization principles. Review design decision rationale.",
     frameworks: ["ISO 27701", "GDPR Article 25"],
     frequency: "continuous" as const,
     status: "not_implemented" as const,
@@ -15452,7 +20366,8 @@ export const privacyControlsSeedData = [
     controlId: "ISO-27701-7.3.2",
     domain: "individual_rights" as const,
     title: "Privacy Notice Requirements",
-    description: "Provide clear and accessible information about personal data processing to data subjects.",
+    description:
+      "Provide clear and accessible information about personal data processing to data subjects.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Identify all collection points requiring notices
 2. Draft notices covering all GDPR Article 13/14 requirements
@@ -15462,8 +20377,15 @@ export const privacyControlsSeedData = [
 6. Enable just-in-time notices for specific processing
 7. Document notice version history
 8. Review and update notices when processing changes`,
-    evidenceRequirements: ["Privacy notices", "Collection point inventory", "Notice version history", "Translation records", "Update logs"],
-    testingProcedure: "Review notices for regulatory completeness. Verify notices are provided at all collection points. Test accessibility of notices. Confirm just-in-time notices function correctly.",
+    evidenceRequirements: [
+      "Privacy notices",
+      "Collection point inventory",
+      "Notice version history",
+      "Translation records",
+      "Update logs",
+    ],
+    testingProcedure:
+      "Review notices for regulatory completeness. Verify notices are provided at all collection points. Test accessibility of notices. Confirm just-in-time notices function correctly.",
     frameworks: ["ISO 27701", "GDPR Articles 13-14"],
     frequency: "quarterly" as const,
     status: "not_implemented" as const,
@@ -15472,7 +20394,8 @@ export const privacyControlsSeedData = [
     controlId: "ISO-27701-7.3.6",
     domain: "individual_rights" as const,
     title: "Subject Access Rights Procedures",
-    description: "Implement procedures to enable data subjects to exercise their rights regarding personal data.",
+    description:
+      "Implement procedures to enable data subjects to exercise their rights regarding personal data.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Create intake procedures for each right type
 2. Establish identity verification processes
@@ -15482,8 +20405,15 @@ export const privacyControlsSeedData = [
 6. Train staff on rights fulfillment
 7. Create escalation procedures
 8. Document all request handling`,
-    evidenceRequirements: ["Request handling procedures", "Identity verification protocols", "Response templates", "SLA monitoring reports", "Training records"],
-    testingProcedure: "Submit test requests and track handling. Verify response times meet SLAs. Review identity verification process. Test template accuracy and completeness.",
+    evidenceRequirements: [
+      "Request handling procedures",
+      "Identity verification protocols",
+      "Response templates",
+      "SLA monitoring reports",
+      "Training records",
+    ],
+    testingProcedure:
+      "Submit test requests and track handling. Verify response times meet SLAs. Review identity verification process. Test template accuracy and completeness.",
     frameworks: ["ISO 27701", "GDPR Articles 15-22"],
     frequency: "continuous" as const,
     status: "not_implemented" as const,
@@ -15503,8 +20433,15 @@ export const privacyControlsSeedData = [
 6. Notify users of material changes
 7. Maintain policy version history
 8. Archive superseded versions`,
-    evidenceRequirements: ["Published privacy policy", "Website accessibility evidence", "Change notification records", "Version history", "Archive records"],
-    testingProcedure: "Verify policy accessibility from all entry points. Review policy for required content. Check change notification process. Confirm archive maintenance.",
+    evidenceRequirements: [
+      "Published privacy policy",
+      "Website accessibility evidence",
+      "Change notification records",
+      "Version history",
+      "Archive records",
+    ],
+    testingProcedure:
+      "Verify policy accessibility from all entry points. Review policy for required content. Check change notification process. Confirm archive maintenance.",
     frameworks: ["SOC 2 Privacy", "CCPA"],
     frequency: "annually" as const,
     status: "not_implemented" as const,
@@ -15513,7 +20450,8 @@ export const privacyControlsSeedData = [
     controlId: "SOC2-P2.1",
     domain: "individual_rights" as const,
     title: "Choice and Consent",
-    description: "The entity describes the choices available to the individual and obtains consent before collecting personal data.",
+    description:
+      "The entity describes the choices available to the individual and obtains consent before collecting personal data.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Identify all processing requiring consent
 2. Implement consent capture mechanisms
@@ -15523,8 +20461,15 @@ export const privacyControlsSeedData = [
 6. Do not bundle consent with service terms
 7. Refresh consent periodically
 8. Honor universal opt-out signals`,
-    evidenceRequirements: ["Consent mechanisms", "Consent records", "Withdrawal functionality", "Opt-out signal handling", "Consent refresh logs"],
-    testingProcedure: "Test consent capture and recording. Verify withdrawal functionality. Check opt-out signal handling. Review consent record completeness.",
+    evidenceRequirements: [
+      "Consent mechanisms",
+      "Consent records",
+      "Withdrawal functionality",
+      "Opt-out signal handling",
+      "Consent refresh logs",
+    ],
+    testingProcedure:
+      "Test consent capture and recording. Verify withdrawal functionality. Check opt-out signal handling. Review consent record completeness.",
     frameworks: ["SOC 2 Privacy", "GDPR Article 7", "CCPA"],
     frequency: "continuous" as const,
     status: "not_implemented" as const,
@@ -15543,8 +20488,15 @@ export const privacyControlsSeedData = [
 6. Challenge new data collection requests
 7. Delete data no longer needed
 8. Document minimization decisions`,
-    evidenceRequirements: ["Data mapping documentation", "Purpose limitation records", "Collection review logs", "Deletion records", "Decision documentation"],
-    testingProcedure: "Review data collection forms against stated purposes. Verify data mapping accuracy. Test collection validation. Check deletion implementation.",
+    evidenceRequirements: [
+      "Data mapping documentation",
+      "Purpose limitation records",
+      "Collection review logs",
+      "Deletion records",
+      "Decision documentation",
+    ],
+    testingProcedure:
+      "Review data collection forms against stated purposes. Verify data mapping accuracy. Test collection validation. Check deletion implementation.",
     frameworks: ["SOC 2 Privacy", "GDPR Article 5(1)(c)"],
     frequency: "quarterly" as const,
     status: "not_implemented" as const,
@@ -15554,7 +20506,8 @@ export const privacyControlsSeedData = [
     controlId: "BC-001",
     domain: "technical_privacy" as const,
     title: "On-Chain Data Minimization",
-    description: "Ensure minimal personal data is recorded on blockchain while maintaining functionality.",
+    description:
+      "Ensure minimal personal data is recorded on blockchain while maintaining functionality.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Inventory all data types stored on-chain
 2. Classify each data type for personal data presence
@@ -15564,8 +20517,15 @@ export const privacyControlsSeedData = [
 6. Document technical architecture decisions
 7. Implement access controls for off-chain data
 8. Create procedures for data subject requests`,
-    evidenceRequirements: ["On-chain data inventory", "Architecture documentation", "Hash implementation evidence", "Off-chain storage controls", "Request handling procedures"],
-    testingProcedure: "Audit on-chain data for PII presence. Verify hash-only implementation. Test off-chain storage security. Execute sample DSAR against blockchain data.",
+    evidenceRequirements: [
+      "On-chain data inventory",
+      "Architecture documentation",
+      "Hash implementation evidence",
+      "Off-chain storage controls",
+      "Request handling procedures",
+    ],
+    testingProcedure:
+      "Audit on-chain data for PII presence. Verify hash-only implementation. Test off-chain storage security. Execute sample DSAR against blockchain data.",
     frameworks: ["Blockchain-Specific", "GDPR Article 5"],
     frequency: "quarterly" as const,
     status: "not_implemented" as const,
@@ -15574,7 +20534,8 @@ export const privacyControlsSeedData = [
     controlId: "BC-002",
     domain: "technical_privacy" as const,
     title: "Crypto-Shredding Implementation",
-    description: "Implement cryptographic erasure capability to achieve effective deletion for blockchain-linked data.",
+    description:
+      "Implement cryptographic erasure capability to achieve effective deletion for blockchain-linked data.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Design encryption key architecture per data subject
 2. Implement envelope encryption with individual DEKs
@@ -15584,8 +20545,15 @@ export const privacyControlsSeedData = [
 6. Implement key destruction logging
 7. Verify data becomes unreadable after key destruction
 8. Create audit trail for erasure compliance`,
-    evidenceRequirements: ["Key architecture documentation", "KMS configuration", "Key destruction procedures", "Destruction logs", "Verification test results"],
-    testingProcedure: "Test key destruction process. Verify data unreadability after destruction. Review key management security. Audit destruction logging.",
+    evidenceRequirements: [
+      "Key architecture documentation",
+      "KMS configuration",
+      "Key destruction procedures",
+      "Destruction logs",
+      "Verification test results",
+    ],
+    testingProcedure:
+      "Test key destruction process. Verify data unreadability after destruction. Review key management security. Audit destruction logging.",
     frameworks: ["Blockchain-Specific", "GDPR Article 17"],
     frequency: "annually" as const,
     status: "not_implemented" as const,
@@ -15594,7 +20562,8 @@ export const privacyControlsSeedData = [
     controlId: "BC-003",
     domain: "technical_privacy" as const,
     title: "Wallet-Identity Separation",
-    description: "Maintain strict separation between blockchain wallet addresses and personal identity information.",
+    description:
+      "Maintain strict separation between blockchain wallet addresses and personal identity information.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Identify all wallet-identity linking data
 2. Store linking data in segregated secure environment
@@ -15604,8 +20573,15 @@ export const privacyControlsSeedData = [
 6. Implement address reuse prevention where feasible
 7. Document all linking/de-linking actions
 8. Regular audit of separation effectiveness`,
-    evidenceRequirements: ["Data segregation architecture", "Access control configuration", "De-linking procedures", "Monitoring logs", "Audit reports"],
-    testingProcedure: "Verify data segregation implementation. Test access controls. Execute de-linking procedure. Review monitoring effectiveness.",
+    evidenceRequirements: [
+      "Data segregation architecture",
+      "Access control configuration",
+      "De-linking procedures",
+      "Monitoring logs",
+      "Audit reports",
+    ],
+    testingProcedure:
+      "Verify data segregation implementation. Test access controls. Execute de-linking procedure. Review monitoring effectiveness.",
     frameworks: ["Blockchain-Specific", "GDPR Pseudonymization"],
     frequency: "quarterly" as const,
     status: "not_implemented" as const,
@@ -15615,7 +20591,8 @@ export const privacyControlsSeedData = [
     controlId: "GDPR-32-1",
     domain: "access_control" as const,
     title: "Pseudonymization and Encryption",
-    description: "Implement pseudonymization and encryption of personal data as appropriate security measures.",
+    description:
+      "Implement pseudonymization and encryption of personal data as appropriate security measures.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Identify all personal data requiring protection
 2. Implement encryption at rest (AES-256 minimum)
@@ -15625,8 +20602,15 @@ export const privacyControlsSeedData = [
 6. Document encryption and pseudonymization scope
 7. Implement regular key rotation
 8. Test recovery procedures`,
-    evidenceRequirements: ["Encryption configuration", "Key management documentation", "Pseudonymization procedures", "Key rotation logs", "Recovery test results"],
-    testingProcedure: "Audit encryption implementation. Verify key management security. Test pseudonymization effectiveness. Conduct recovery testing.",
+    evidenceRequirements: [
+      "Encryption configuration",
+      "Key management documentation",
+      "Pseudonymization procedures",
+      "Key rotation logs",
+      "Recovery test results",
+    ],
+    testingProcedure:
+      "Audit encryption implementation. Verify key management security. Test pseudonymization effectiveness. Conduct recovery testing.",
     frameworks: ["GDPR Article 32", "ISO 27001"],
     frequency: "annually" as const,
     status: "not_implemented" as const,
@@ -15635,7 +20619,8 @@ export const privacyControlsSeedData = [
     controlId: "GDPR-32-2",
     domain: "access_control" as const,
     title: "System Resilience",
-    description: "Ensure ongoing confidentiality, integrity, availability, and resilience of processing systems.",
+    description:
+      "Ensure ongoing confidentiality, integrity, availability, and resilience of processing systems.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Implement redundancy for critical systems
 2. Deploy intrusion detection and prevention
@@ -15645,8 +20630,15 @@ export const privacyControlsSeedData = [
 6. Apply security patches promptly
 7. Monitor system performance and security
 8. Document business continuity plans`,
-    evidenceRequirements: ["Redundancy architecture", "Security monitoring logs", "Backup test results", "Vulnerability scan reports", "BCP documentation"],
-    testingProcedure: "Test failover procedures. Review security monitoring. Conduct vulnerability scan. Test backup restoration.",
+    evidenceRequirements: [
+      "Redundancy architecture",
+      "Security monitoring logs",
+      "Backup test results",
+      "Vulnerability scan reports",
+      "BCP documentation",
+    ],
+    testingProcedure:
+      "Test failover procedures. Review security monitoring. Conduct vulnerability scan. Test backup restoration.",
     frameworks: ["GDPR Article 32", "SOC 2"],
     frequency: "continuously" as const,
     status: "not_implemented" as const,
@@ -15666,8 +20658,15 @@ export const privacyControlsSeedData = [
 6. Log all deletion actions
 7. Verify deletion completeness
 8. Report on retention compliance`,
-    evidenceRequirements: ["Retention schedule", "Automation configuration", "Deletion logs", "Legal hold records", "Compliance reports"],
-    testingProcedure: "Verify retention tagging accuracy. Test automated deletion. Review legal hold implementation. Audit deletion completeness.",
+    evidenceRequirements: [
+      "Retention schedule",
+      "Automation configuration",
+      "Deletion logs",
+      "Legal hold records",
+      "Compliance reports",
+    ],
+    testingProcedure:
+      "Verify retention tagging accuracy. Test automated deletion. Review legal hold implementation. Audit deletion completeness.",
     frameworks: ["GDPR Article 5", "CCPA", "ISO 27001"],
     frequency: "monthly" as const,
     status: "not_implemented" as const,
@@ -15686,8 +20685,15 @@ export const privacyControlsSeedData = [
 6. Verify international transfer mechanisms
 7. Negotiate appropriate contract terms
 8. Document due diligence findings`,
-    evidenceRequirements: ["Vendor assessment questionnaires", "Certification reviews", "Contract terms", "Sub-processor lists", "Due diligence reports"],
-    testingProcedure: "Review sample vendor assessments. Verify certification currency. Audit contract terms. Check sub-processor management.",
+    evidenceRequirements: [
+      "Vendor assessment questionnaires",
+      "Certification reviews",
+      "Contract terms",
+      "Sub-processor lists",
+      "Due diligence reports",
+    ],
+    testingProcedure:
+      "Review sample vendor assessments. Verify certification currency. Audit contract terms. Check sub-processor management.",
     frameworks: ["GDPR Article 28", "SOC 2", "ISO 27701"],
     frequency: "annually" as const,
     status: "not_implemented" as const,
@@ -15696,7 +20702,8 @@ export const privacyControlsSeedData = [
     controlId: "CTRL-BR-001",
     domain: "security_incident" as const,
     title: "Breach Notification Readiness",
-    description: "Maintain capability to notify authorities and individuals within regulatory timeframes.",
+    description:
+      "Maintain capability to notify authorities and individuals within regulatory timeframes.",
     implementationGuidance: `IMPLEMENTATION STEPS:
 1. Document notification requirements by jurisdiction
 2. Create pre-approved notification templates
@@ -15706,8 +20713,15 @@ export const privacyControlsSeedData = [
 6. Create individual notification distribution capability
 7. Conduct notification drills
 8. Document all notification activities`,
-    evidenceRequirements: ["Notification procedures", "Template library", "Contact registry", "Drill records", "Notification logs"],
-    testingProcedure: "Conduct tabletop notification exercise. Test notification distribution. Verify template accuracy. Review escalation effectiveness.",
+    evidenceRequirements: [
+      "Notification procedures",
+      "Template library",
+      "Contact registry",
+      "Drill records",
+      "Notification logs",
+    ],
+    testingProcedure:
+      "Conduct tabletop notification exercise. Test notification distribution. Verify template accuracy. Review escalation effectiveness.",
     frameworks: ["GDPR Article 33-34", "CCPA", "HIPAA"],
     frequency: "annually" as const,
     status: "not_implemented" as const,
@@ -15719,36 +20733,45 @@ export const privacyControlsSeedData = [
 // Seeds all enterprise data for a new organization after onboarding
 // ==========================================
 
-export async function seedDataForOrg(orgProfileId: string, userId: string | null, storage: any): Promise<void> {
+export async function seedDataForOrg(
+  orgProfileId: string,
+  userId: string | null,
+  storage: any,
+): Promise<void> {
   logger.info(`[Seeding] Starting data seed for org: ${orgProfileId}`);
-  
+
   try {
     // Seed regulatory hierarchy
     for (const item of regulatoryHierarchySeedData) {
       await storage.createRegulatoryHierarchy({ ...item, orgProfileId });
     }
 
-    logger.info(`[Seeding] Created ${regulatoryHierarchySeedData.length} regulatory hierarchy items`);
+    logger.info(
+      `[Seeding] Created ${regulatoryHierarchySeedData.length} regulatory hierarchy items`,
+    );
 
     // Seed cross-references
-    if (typeof regulatoryCrossReferenceSeedData !== 'undefined' && regulatoryCrossReferenceSeedData.length > 0) {
+    if (
+      typeof regulatoryCrossReferenceSeedData !== "undefined" &&
+      regulatoryCrossReferenceSeedData.length > 0
+    ) {
       for (const item of regulatoryCrossReferenceSeedData) {
         await storage.createRegulatoryCrossReference({ ...item, orgProfileId });
       }
 
-      logger.info(`[Seeding] Created ${regulatoryCrossReferenceSeedData.length} regulatory cross-reference items`);
+      logger.info(
+        `[Seeding] Created ${regulatoryCrossReferenceSeedData.length} regulatory cross-reference items`,
+      );
     }
 
-
     // Seed third party vendors
-    if (typeof thirdPartyVendorsSeedData !== 'undefined' && thirdPartyVendorsSeedData.length > 0) {
+    if (typeof thirdPartyVendorsSeedData !== "undefined" && thirdPartyVendorsSeedData.length > 0) {
       for (const item of thirdPartyVendorsSeedData) {
         await storage.createThirdPartyVendor({ ...item, orgProfileId });
       }
 
       logger.info(`[Seeding] Created ${thirdPartyVendorsSeedData.length} third party vendor items`);
     }
-
 
     // Seed module vendors (for Vendor Risk Management module)
     const moduleVendorsSeed = [
@@ -15857,7 +20880,7 @@ export async function seedDataForOrg(orgProfileId: string, userId: string | null
     logger.info(`[Seeding] Created ${moduleVendorsSeed.length} module vendor items`);
 
     // Seed AI systems
-    if (typeof aiSystemsSeedData !== 'undefined' && aiSystemsSeedData.length > 0) {
+    if (typeof aiSystemsSeedData !== "undefined" && aiSystemsSeedData.length > 0) {
       for (const item of aiSystemsSeedData) {
         await storage.createAiSystem({ ...item, orgProfileId });
       }
@@ -15865,19 +20888,22 @@ export async function seedDataForOrg(orgProfileId: string, userId: string | null
       logger.info(`[Seeding] Created ${aiSystemsSeedData.length} AI system items`);
     }
 
-
     // Seed AI governance policies
-    if (typeof aiGovernancePoliciesSeedData !== 'undefined' && aiGovernancePoliciesSeedData.length > 0) {
+    if (
+      typeof aiGovernancePoliciesSeedData !== "undefined" &&
+      aiGovernancePoliciesSeedData.length > 0
+    ) {
       for (const item of aiGovernancePoliciesSeedData) {
         await storage.createAiGovernancePolicy({ ...item, orgProfileId, createdBy: userId });
       }
 
-      logger.info(`[Seeding] Created ${aiGovernancePoliciesSeedData.length} AI governance policy items`);
+      logger.info(
+        `[Seeding] Created ${aiGovernancePoliciesSeedData.length} AI governance policy items`,
+      );
     }
 
-
     // Seed data inventory items
-    if (typeof dataInventorySeedData !== 'undefined' && dataInventorySeedData.length > 0) {
+    if (typeof dataInventorySeedData !== "undefined" && dataInventorySeedData.length > 0) {
       for (const item of dataInventorySeedData) {
         await storage.createDataInventoryItem({ ...item, orgProfileId });
       }
@@ -15885,22 +20911,31 @@ export async function seedDataForOrg(orgProfileId: string, userId: string | null
       logger.info(`[Seeding] Created ${dataInventorySeedData.length} data inventory items`);
     }
 
-
     // Seed DSAR response templates
-    if (typeof dsarResponseTemplatesSeedData !== 'undefined' && dsarResponseTemplatesSeedData.length > 0) {
+    if (
+      typeof dsarResponseTemplatesSeedData !== "undefined" &&
+      dsarResponseTemplatesSeedData.length > 0
+    ) {
       // Use enum values from schema for type validation
       const validTypes = dsarTemplateTypeEnum.enumValues;
       let dsarCreated = 0;
       for (const item of dsarResponseTemplatesSeedData) {
         // Validate required fields to prevent null constraint errors
         if (!item.name || !item.type || !item.content) {
-          logger.warn('[Seeding] Skipping invalid DSAR template - missing required fields:', { name: item.name, type: item.type });
+          logger.warn("[Seeding] Skipping invalid DSAR template - missing required fields:", {
+            name: item.name,
+            type: item.type,
+          });
           continue;
         }
 
         // Validate type is a valid enum value from schema
         if (!validTypes.includes(item.type as any)) {
-          logger.warn('[Seeding] Skipping DSAR template with invalid type:', { name: item.name, type: item.type, validTypes });
+          logger.warn("[Seeding] Skipping DSAR template with invalid type:", {
+            name: item.name,
+            type: item.type,
+            validTypes,
+          });
           continue;
         }
 
@@ -15908,18 +20943,25 @@ export async function seedDataForOrg(orgProfileId: string, userId: string | null
           await storage.createDsarResponseTemplate({ ...item, orgProfileId });
           dsarCreated++;
         } catch (templateError) {
-          logger.error('[Seeding] Failed to create DSAR template "' + item.name + '":', templateError);
+          logger.error(
+            '[Seeding] Failed to create DSAR template "' + item.name + '":',
+            templateError,
+          );
         }
-
       }
-      logger.info('[Seeding] Created ' + dsarCreated + '/' + dsarResponseTemplatesSeedData.length + ' DSAR response template items');
+      logger.info(
+        "[Seeding] Created " +
+          dsarCreated +
+          "/" +
+          dsarResponseTemplatesSeedData.length +
+          " DSAR response template items",
+      );
     }
 
-
     // Seed training modules (with duplicate prevention)
-    if (typeof trainingModulesSeedData !== 'undefined' && trainingModulesSeedData.length > 0) {
+    if (typeof trainingModulesSeedData !== "undefined" && trainingModulesSeedData.length > 0) {
       const existingModules = await storage.getTrainingModules();
-      const existingTitles = new Set(existingModules.map(m => m.title));
+      const existingTitles = new Set(existingModules.map((m) => m.title));
       let created = 0;
       for (const item of trainingModulesSeedData) {
         if (!existingTitles.has(item.title)) {
@@ -15927,23 +20969,28 @@ export async function seedDataForOrg(orgProfileId: string, userId: string | null
           existingTitles.add(item.title);
           created++;
         }
-
       }
-      logger.info(`[Seeding] Created ${created}/${trainingModulesSeedData.length} training module items (${trainingModulesSeedData.length - created} already existed)`);
+      logger.info(
+        `[Seeding] Created ${created}/${trainingModulesSeedData.length} training module items (${trainingModulesSeedData.length - created} already existed)`,
+      );
     }
 
     // Seed compliance artifacts
-    if (typeof complianceArtifactsSeedData !== 'undefined' && complianceArtifactsSeedData.length > 0) {
+    if (
+      typeof complianceArtifactsSeedData !== "undefined" &&
+      complianceArtifactsSeedData.length > 0
+    ) {
       for (const item of complianceArtifactsSeedData) {
         await storage.createComplianceArtifact({ ...item, orgProfileId });
       }
 
-      logger.info(`[Seeding] Created ${complianceArtifactsSeedData.length} compliance artifact items`);
+      logger.info(
+        `[Seeding] Created ${complianceArtifactsSeedData.length} compliance artifact items`,
+      );
     }
 
-
     // Seed privacy controls
-    if (typeof privacyControlsSeedData !== 'undefined' && privacyControlsSeedData.length > 0) {
+    if (typeof privacyControlsSeedData !== "undefined" && privacyControlsSeedData.length > 0) {
       for (const item of privacyControlsSeedData) {
         await storage.createPrivacyControl({ ...item, orgProfileId });
       }
@@ -15951,16 +20998,19 @@ export async function seedDataForOrg(orgProfileId: string, userId: string | null
       logger.info(`[Seeding] Created ${privacyControlsSeedData.length} privacy control items`);
     }
 
-
     // Seed enterprise controls
-    if (typeof defaultEnterpriseControlsSeedData !== 'undefined' && defaultEnterpriseControlsSeedData.length > 0) {
+    if (
+      typeof defaultEnterpriseControlsSeedData !== "undefined" &&
+      defaultEnterpriseControlsSeedData.length > 0
+    ) {
       for (const control of defaultEnterpriseControlsSeedData) {
         await storage.createEnterpriseControl({ ...control, orgProfileId });
       }
 
-      logger.info(`[Seeding] Created ${defaultEnterpriseControlsSeedData.length} enterprise control items`);
+      logger.info(
+        `[Seeding] Created ${defaultEnterpriseControlsSeedData.length} enterprise control items`,
+      );
     }
-
 
     logger.info(`[Seeding] Completed data seed for org: ${orgProfileId}`);
   } catch (error) {

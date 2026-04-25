@@ -128,7 +128,13 @@ import { storage } from "../storage";
 import { isAuthenticated, requireRole, validateBody } from "./shared/middleware";
 import { requirePermission } from "../middleware/rbacMiddleware";
 import { createRateLimit } from "../middleware/rateLimit";
-import { dsarRequests, dsarResponseTemplates, insertDsarRequestSchema, insertDsarResponseTemplateSchema, auditLogs } from "@shared/schema";
+import {
+  dsarRequests,
+  dsarResponseTemplates,
+  insertDsarRequestSchema,
+  insertDsarResponseTemplateSchema,
+  auditLogs,
+} from "@shared/schema";
 import { db } from "../db";
 import { logger } from "../logger";
 import { paginateArray, createPaginatedResponse } from "../security/inputValidation";
@@ -142,7 +148,7 @@ async function logAuditEvent(
   resourceType: string,
   resourceId?: string | null,
   resourceName?: string | null,
-  details?: unknown
+  details?: unknown,
 ) {
   try {
     const user = req.user as any;
@@ -155,7 +161,7 @@ async function logAuditEvent(
       userId: userId || undefined,
       details: details ? JSON.stringify(details) : undefined,
       ipAddress: req.ip || undefined,
-      userAgent: req.get('user-agent') || undefined,
+      userAgent: req.get("user-agent") || undefined,
     });
   } catch (err) {
     logger.error("Audit log error:", err);
@@ -188,98 +194,106 @@ const publicDsarSchema = z.object({
   blockchainDisclosure: z.boolean().default(false),
 });
 
-router.post("/public", publicDsarRateLimit, validateBody(publicDsarSchema), asyncHandler(async (req: Request, res: Response) => {
-  try {
-    const data = req.body;
+router.post(
+  "/public",
+  publicDsarRateLimit,
+  validateBody(publicDsarSchema),
+  asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const data = req.body;
 
-    // Generate unique ticket number
-    const year = new Date().getFullYear();
-    const sequence = nanoid(6).toUpperCase();
-    const ticketNumber = `DSAR-${year}-${sequence}`;
+      // Generate unique ticket number
+      const year = new Date().getFullYear();
+      const sequence = nanoid(6).toUpperCase();
+      const ticketNumber = `DSAR-${year}-${sequence}`;
 
-    // Determine jurisdiction-based deadline (default: GDPR 30 days)
-    const jurisdiction = "gdpr"; // Can be detected from IP or user selection
-    const deadlineDays = 30; // GDPR default
-    const deadlineDate = addDays(new Date(), deadlineDays);
+      // Determine jurisdiction-based deadline (default: GDPR 30 days)
+      const jurisdiction = "gdpr"; // Can be detected from IP or user selection
+      const deadlineDays = 30; // GDPR default
+      const deadlineDate = addDays(new Date(), deadlineDays);
 
-    // Create DSAR request
-    const dsarRequest = await storage.createDsarRequest({
-      ticketNumber,
-      type: data.type,
-      requesterName: data.requesterName,
-      requesterEmail: data.requesterEmail,
-      walletAddress: data.walletAddress,
-      description: data.description,
-      blockchainDisclosure: data.blockchainDisclosure,
-      jurisdiction,
-      deadlineDate,
-      status: "pending",
-      slaStatus: "on_track",
-    });
+      // Create DSAR request
+      const dsarRequest = await storage.createDsarRequest({
+        ticketNumber,
+        type: data.type,
+        requesterName: data.requesterName,
+        requesterEmail: data.requesterEmail,
+        walletAddress: data.walletAddress,
+        description: data.description,
+        blockchainDisclosure: data.blockchainDisclosure,
+        jurisdiction,
+        deadlineDate,
+        status: "pending",
+        slaStatus: "on_track",
+      });
 
-    // Send email verification (async - don't wait)
-    sendEmailVerification(data.requesterEmail, ticketNumber, data.requesterName).catch(err => {
-      logger.error("Failed to send verification email:", err);
-    });
+      // Send email verification (async - don't wait)
+      sendEmailVerification(data.requesterEmail, ticketNumber, data.requesterName).catch((err) => {
+        logger.error("Failed to send verification email:", err);
+      });
 
-    // Send email notification to privacy team
-    notifyPrivacyTeam(dsarRequest).catch(err => {
-      logger.error("Failed to notify privacy team:", err);
-    });
+      // Send email notification to privacy team
+      notifyPrivacyTeam(dsarRequest).catch((err) => {
+        logger.error("Failed to notify privacy team:", err);
+      });
 
-    // Log submission
-    await logAuditEvent(
-      req,
-      "CREATE",
-      "dsar_request",
-      dsarRequest.id,
-      `Public DSAR submission: ${ticketNumber}`
-    );
+      // Log submission
+      await logAuditEvent(
+        req,
+        "CREATE",
+        "dsar_request",
+        dsarRequest.id,
+        `Public DSAR submission: ${ticketNumber}`,
+      );
 
-    res.status(201).json({
-      success: true,
-      ticketNumber,
-      message: "Your request has been received. A verification email has been sent.",
-    });
-  } catch (error) {
-    logger.error("Error creating public DSAR request:", error);
-    res.status(500).json({
-      error: "An error occurred while processing your request. Please try again.",
-    });
-  }
-}));
+      res.status(201).json({
+        success: true,
+        ticketNumber,
+        message: "Your request has been received. A verification email has been sent.",
+      });
+    } catch (error) {
+      logger.error("Error creating public DSAR request:", error);
+      res.status(500).json({
+        error: "An error occurred while processing your request. Please try again.",
+      });
+    }
+  }),
+);
 
 /**
  * GET /api/dsar/public/track/:ticketNumber
  * Track DSAR request status (unauthenticated)
  */
-router.get("/public/track/:ticketNumber", asyncHandler(async (req: Request, res: Response) => {
-  try {
-    const { ticketNumber } = req.params;
+router.get(
+  "/public/track/:ticketNumber",
+  asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const { ticketNumber } = req.params;
 
-    const requests = await storage.getDsarRequests();
-    const request = requests.find(r => r.ticketNumber === ticketNumber);
+      const requests = await storage.getDsarRequests();
+      const request = requests.find((r) => r.ticketNumber === ticketNumber);
 
-    if (!request) {
-      return res.status(404).json({
-        error: "No DSAR request found with this ticket number",
+      if (!request) {
+        return res.status(404).json({
+          error: "No DSAR request found with this ticket number",
+        });
+      }
+
+      // Return limited public information
+      res.json({
+        ticketNumber: request.ticketNumber,
+        type: request.type,
+        status: request.status,
+        createdAt: request.createdAt,
+        deadlineDate: request.deadlineDate,
+        isExtended: request.isExtended,
       });
+    } catch (error) {
+      logger.error("Error tracking DSAR request:", error);
+      res.status(500).json({ error: "Failed to track request" });
     }
-
-    // Return limited public information
-    res.json({
-      ticketNumber: request.ticketNumber,
-      type: request.type,
-      status: request.status,
-      createdAt: request.createdAt,
-      deadlineDate: request.deadlineDate,
-      isExtended: request.isExtended,
-    });
-  } catch (error) {
-    logger.error("Error tracking DSAR request:", error);
-    res.status(500).json({ error: "Failed to track request" });
-  }
-}));
+  }),
+);
 
 // ============================================================================
 // INTERNAL DSAR MANAGEMENT (Authenticated)
@@ -289,51 +303,56 @@ router.get("/public/track/:ticketNumber", asyncHandler(async (req: Request, res:
  * GET /api/dsar
  * Get all DSAR requests (with multi-tenant filtering)
  */
-router.get("/", isAuthenticated, requirePermission("dsar_engine"), async (req: Request, res: Response) => {
-  try {
-    // SECURITY FIX: Add multi-tenant filtering based on user's organization
-    const user = req.user as any;
-    const userId = user?.claims?.sub;
+router.get(
+  "/",
+  isAuthenticated,
+  requirePermission("dsar_engine"),
+  async (req: Request, res: Response) => {
+    try {
+      // SECURITY FIX: Add multi-tenant filtering based on user's organization
+      const user = req.user as any;
+      const userId = user?.claims?.sub;
 
-    if (!userId) {
-      return res.status(401).json({ error: "User not authenticated" });
+      if (!userId) {
+        return res.status(401).json({ error: "User not authenticated" });
+      }
+
+      // Get user's organization for tenant scoping
+      const dbUser = await storage.getUser(userId);
+      const orgProfileId = dbUser?.orgProfileId;
+
+      if (!orgProfileId && !req.tenantContext?.isPlatformAdmin) {
+        return res.status(403).json({ error: "No organization associated with user" });
+      }
+
+      // Platform admins can see all DSARs, regular users only see their org's DSARs
+      const requests = await storage.getDsarRequests(
+        req.tenantContext?.isPlatformAdmin ? undefined : orgProfileId,
+      );
+
+      // Calculate SLA information for each request
+      const requestsWithSla = requests.map((request) => {
+        const slaInfo = calculateSlaInfo(request);
+        return {
+          ...request,
+          ...slaInfo,
+        };
+      });
+
+      if (req.query.page !== undefined) {
+        const page = Math.max(1, parseInt(req.query.page as string) || 1);
+        const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
+        const { paginatedItems, totalCount } = paginateArray(requestsWithSla, page, limit);
+        return res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
+      }
+
+      res.json(requestsWithSla);
+    } catch (error) {
+      logger.error("Error fetching DSAR requests:", error);
+      res.status(500).json({ error: "Failed to fetch DSAR requests" });
     }
-
-    // Get user's organization for tenant scoping
-    const dbUser = await storage.getUser(userId);
-    const orgProfileId = dbUser?.orgProfileId;
-
-    if (!orgProfileId && !req.tenantContext?.isPlatformAdmin) {
-      return res.status(403).json({ error: "No organization associated with user" });
-    }
-
-    // Platform admins can see all DSARs, regular users only see their org's DSARs
-    const requests = await storage.getDsarRequests(
-      req.tenantContext?.isPlatformAdmin ? undefined : orgProfileId
-    );
-
-    // Calculate SLA information for each request
-    const requestsWithSla = requests.map(request => {
-      const slaInfo = calculateSlaInfo(request);
-      return {
-        ...request,
-        ...slaInfo,
-      };
-    });
-
-    if (req.query.page !== undefined) {
-      const page = Math.max(1, parseInt(req.query.page as string) || 1);
-      const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
-      const { paginatedItems, totalCount } = paginateArray(requestsWithSla, page, limit);
-      return res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
-    }
-
-    res.json(requestsWithSla);
-  } catch (error) {
-    logger.error("Error fetching DSAR requests:", error);
-    res.status(500).json({ error: "Failed to fetch DSAR requests" });
-  }
-});
+  },
+);
 
 /**
  * GET /api/dsar/:id
@@ -360,7 +379,7 @@ router.get("/:id", isAuthenticated, async (req: Request, res: Response) => {
     // Platform admins can access any DSAR, regular users only their org's DSARs
     const request = await storage.getDsarRequest(
       req.params.id,
-      req.tenantContext?.isPlatformAdmin ? undefined : orgProfileId
+      req.tenantContext?.isPlatformAdmin ? undefined : orgProfileId,
     );
 
     if (!request) {
@@ -426,7 +445,7 @@ router.post(
         "CREATE",
         "dsar_request",
         dsarRequest.id,
-        `Created DSAR request: ${ticketNumber}`
+        `Created DSAR request: ${ticketNumber}`,
       );
 
       res.status(201).json(dsarRequest);
@@ -434,7 +453,7 @@ router.post(
       logger.error("Error creating DSAR request:", error);
       res.status(500).json({ error: "Failed to create DSAR request" });
     }
-  }
+  },
 );
 
 /**
@@ -472,7 +491,7 @@ router.patch(
           const createdAt = new Date(request.createdAt);
           const completedAt = new Date();
           const responseDays = Math.floor(
-            (completedAt.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24)
+            (completedAt.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24),
           );
           updates.responseTime = responseDays;
         }
@@ -486,7 +505,8 @@ router.patch(
         const request = await storage.getDsarRequest(id);
         if (request && request.createdAt) {
           const jurisdiction = updates.jurisdiction || request.jurisdiction || "gdpr";
-          const isExtended = updates.isExtended !== undefined ? updates.isExtended : request.isExtended;
+          const isExtended =
+            updates.isExtended !== undefined ? updates.isExtended : request.isExtended;
           const deadlineDays = getJurisdictionDeadlineDays(jurisdiction, isExtended);
           updates.deadlineDate = addDays(new Date(request.createdAt), deadlineDays);
         }
@@ -503,7 +523,7 @@ router.patch(
         "UPDATE",
         "dsar_request",
         id,
-        `Updated DSAR request: ${updated.ticketNumber} - Status: ${updates.status || "no change"}`
+        `Updated DSAR request: ${updated.ticketNumber} - Status: ${updates.status || "no change"}`,
       );
 
       if (updates.status === "completed" && updated.orgProfileId) {
@@ -516,7 +536,7 @@ router.patch(
           jurisdiction: updated.jurisdiction || "gdpr",
           responseDays: updates.responseTime ?? 0,
           fulfilledBy: (req as any).user?.email,
-        }).catch(err => logger.warn("[EvidenceCapture] DSAR evidence capture failed:", err));
+        }).catch((err) => logger.warn("[EvidenceCapture] DSAR evidence capture failed:", err));
       }
 
       res.json(updated);
@@ -524,7 +544,7 @@ router.patch(
       logger.error("Error updating DSAR request:", error);
       res.status(500).json({ error: "Failed to update DSAR request" });
     }
-  }
+  },
 );
 
 /**
@@ -535,9 +555,11 @@ router.post(
   "/:id/export",
   isAuthenticated,
   requirePermission("dsar_engine"),
-  validateBody(z.object({
-    format: z.enum(["json", "csv"]).optional().default("json"),
-  })),
+  validateBody(
+    z.object({
+      format: z.enum(["json", "csv"]).optional().default("json"),
+    }),
+  ),
   async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
@@ -560,7 +582,7 @@ router.post(
 
       const request = await storage.getDsarRequest(
         id,
-        req.tenantContext?.isPlatformAdmin ? undefined : orgProfileId
+        req.tenantContext?.isPlatformAdmin ? undefined : orgProfileId,
       );
       if (!request) {
         return res.status(404).json({ error: "DSAR request not found" });
@@ -605,7 +627,10 @@ router.post(
           logger.warn("[DSAR] AWS S3 not configured - serving export directly (degraded mode)");
         }
       } catch (s3Error) {
-        logger.warn("[DSAR] S3 upload failed, falling back to direct serve:", s3Error instanceof Error ? s3Error.message : "Unknown error");
+        logger.warn(
+          "[DSAR] S3 upload failed, falling back to direct serve:",
+          s3Error instanceof Error ? s3Error.message : "Unknown error",
+        );
       }
 
       await logAuditEvent(
@@ -613,7 +638,7 @@ router.post(
         "EXPORT",
         "dsar_request",
         id,
-        `Exported DSAR data: ${request.ticketNumber} (format: ${format})${s3Url ? " [S3]" : " [direct]"}`
+        `Exported DSAR data: ${request.ticketNumber} (format: ${format})${s3Url ? " [S3]" : " [direct]"}`,
       );
 
       // If S3 upload succeeded, return URL; otherwise serve file directly
@@ -635,7 +660,7 @@ router.post(
       logger.error("Error exporting DSAR data:", error);
       res.status(500).json({ error: "Failed to export DSAR data" });
     }
-  }
+  },
 );
 
 /**
@@ -660,7 +685,7 @@ router.get("/sla-status", isAuthenticated, async (req: Request, res: Response) =
     }
 
     const requests = await storage.getDsarRequests(
-      req.tenantContext?.isPlatformAdmin ? undefined : orgProfileId
+      req.tenantContext?.isPlatformAdmin ? undefined : orgProfileId,
     );
 
     const summary = {
@@ -676,7 +701,7 @@ router.get("/sla-status", isAuthenticated, async (req: Request, res: Response) =
     let totalResponseDays = 0;
     let completedCount = 0;
 
-    requests.forEach(request => {
+    requests.forEach((request) => {
       const slaInfo = calculateSlaInfo(request);
 
       if (request.status === "completed") {
@@ -702,9 +727,7 @@ router.get("/sla-status", isAuthenticated, async (req: Request, res: Response) =
       }
     });
 
-    const avgResponseDays = completedCount > 0
-      ? Math.round(totalResponseDays / completedCount)
-      : 0;
+    const avgResponseDays = completedCount > 0 ? Math.round(totalResponseDays / completedCount) : 0;
 
     res.json({
       summary,
@@ -754,7 +777,7 @@ router.post(
         "CREATE",
         "dsar_template",
         template.id,
-        `Created DSAR template: ${template.name}`
+        `Created DSAR template: ${template.name}`,
       );
 
       res.status(201).json(template);
@@ -762,7 +785,7 @@ router.post(
       logger.error("Error creating DSAR template:", error);
       res.status(500).json({ error: "Failed to create template" });
     }
-  }
+  },
 );
 
 /**
@@ -787,7 +810,7 @@ router.patch(
         "UPDATE",
         "dsar_template",
         req.params.id,
-        `Updated DSAR template: ${updated.name}`
+        `Updated DSAR template: ${updated.name}`,
       );
 
       res.json(updated);
@@ -795,7 +818,7 @@ router.patch(
       logger.error("Error updating DSAR template:", error);
       res.status(500).json({ error: "Failed to update template" });
     }
-  }
+  },
 );
 
 /**
@@ -810,20 +833,14 @@ router.delete(
     try {
       await storage.deleteDsarResponseTemplate(req.params.id);
 
-      await logAuditEvent(
-        req,
-        "DELETE",
-        "dsar_template",
-        req.params.id,
-        "Deleted DSAR template"
-      );
+      await logAuditEvent(req, "DELETE", "dsar_template", req.params.id, "Deleted DSAR template");
 
       res.json({ success: true });
     } catch (error) {
       logger.error("Error deleting DSAR template:", error);
       res.status(500).json({ error: "Failed to delete template" });
     }
-  }
+  },
 );
 
 // ============================================================================
@@ -903,7 +920,7 @@ function getJurisdictionDeadlineDays(jurisdiction: string, isExtended: boolean =
   };
 
   const days = baseDays[jurisdiction.toLowerCase()] || 30;
-  return isExtended ? (extensionDays[jurisdiction.toLowerCase()] || days * 2) : days;
+  return isExtended ? extensionDays[jurisdiction.toLowerCase()] || days * 2 : days;
 }
 
 /**
@@ -912,7 +929,7 @@ function getJurisdictionDeadlineDays(jurisdiction: string, isExtended: boolean =
 async function sendEmailVerification(
   email: string,
   ticketNumber: string,
-  requesterName?: string
+  requesterName?: string,
 ): Promise<void> {
   try {
     const { sendDsarVerification } = await import("../services/emailService");
@@ -1008,11 +1025,11 @@ async function generateDataExport(request: DsarRequest): Promise<any> {
       // Consent records
       try {
         const cookieConsents = await storage.getCookieConsents();
-        const userConsents = cookieConsents.filter(c => c.userEmail === user.email);
+        const userConsents = cookieConsents.filter((c) => c.userEmail === user.email);
         if (userConsents.length > 0) {
-          exportData.data_collected.consent_records = userConsents.map(c => ({
+          exportData.data_collected.consent_records = userConsents.map((c) => ({
             consent_id: c.id,
-            consent_type: 'cookie',
+            consent_type: "cookie",
             granted: c.consented,
             granted_at: c.consentedAt,
             ip_address: c.ipAddress,
@@ -1026,9 +1043,9 @@ async function generateDataExport(request: DsarRequest): Promise<any> {
       // Audit logs (user activity)
       try {
         const auditLogs = await storage.getAuditLogs(100);
-        const userLogs = auditLogs.filter(log => log.userId === user.id);
+        const userLogs = auditLogs.filter((log) => log.userId === user.id);
         if (userLogs.length > 0) {
-          exportData.data_collected.activity_logs = userLogs.map(log => ({
+          exportData.data_collected.activity_logs = userLogs.map((log) => ({
             action: log.action,
             resource_type: log.resourceType,
             resource_id: log.resourceId,
@@ -1045,7 +1062,7 @@ async function generateDataExport(request: DsarRequest): Promise<any> {
       try {
         const trainingProgress = await storage.getTrainingProgressByUser(user.id);
         if (trainingProgress.length > 0) {
-          exportData.data_collected.training_records = trainingProgress.map(tp => ({
+          exportData.data_collected.training_records = trainingProgress.map((tp) => ({
             module_id: tp.moduleId,
             status: tp.status,
             started_at: tp.startedAt,
@@ -1060,10 +1077,11 @@ async function generateDataExport(request: DsarRequest): Promise<any> {
       // DSAR requests (previous ones)
       try {
         const previousDsars = await storage.getDsarRequestsByEmail(request.requesterEmail);
-        if (previousDsars.length > 1) { // More than the current one
+        if (previousDsars.length > 1) {
+          // More than the current one
           exportData.data_collected.previous_privacy_requests = previousDsars
-            .filter(d => d.ticketNumber !== request.ticketNumber)
-            .map(d => ({
+            .filter((d) => d.ticketNumber !== request.ticketNumber)
+            .map((d) => ({
               ticket_number: d.ticketNumber,
               type: d.type,
               status: d.status,
@@ -1076,7 +1094,8 @@ async function generateDataExport(request: DsarRequest): Promise<any> {
       }
     } else {
       logger.info(`[DSAR] User not found in system by email: ${request.requesterEmail}`);
-      exportData.data_collected.note = "No personal data found in our systems for this email address";
+      exportData.data_collected.note =
+        "No personal data found in our systems for this email address";
     }
 
     // Blockchain disclosure (if applicable)
@@ -1084,7 +1103,8 @@ async function generateDataExport(request: DsarRequest): Promise<any> {
       exportData.blockchain_disclosure = {
         wallet_address: request.walletAddress,
         disclosure_note: request.blockchainDisclosure,
-        blockchain_data_note: "Blockchain transactions are publicly available and immutable. We cannot delete or modify on-chain data.",
+        blockchain_data_note:
+          "Blockchain transactions are publicly available and immutable. We cannot delete or modify on-chain data.",
       };
     }
 
@@ -1095,9 +1115,10 @@ async function generateDataExport(request: DsarRequest): Promise<any> {
       user_found_in_system: !!user,
     };
 
-    logger.info(`[DSAR] Data export generated: ${Object.keys(exportData.data_collected).length} categories`);
+    logger.info(
+      `[DSAR] Data export generated: ${Object.keys(exportData.data_collected).length} categories`,
+    );
     return exportData;
-
   } catch (error) {
     logger.error("[DSAR] Error generating data export:", error);
     throw error;
@@ -1110,9 +1131,9 @@ async function generateDataExport(request: DsarRequest): Promise<any> {
 function convertToCSV(data: any): string {
   // Simple CSV conversion for basic data
   const headers = Object.keys(data).join(",");
-  const values = Object.values(data).map(v =>
-    typeof v === "object" ? JSON.stringify(v) : v
-  ).join(",");
+  const values = Object.values(data)
+    .map((v) => (typeof v === "object" ? JSON.stringify(v) : v))
+    .join(",");
 
   return `${headers}\n${values}`;
 }

@@ -32,23 +32,27 @@ By participating in this project, you agree to maintain a respectful, inclusive,
 ### Initial Setup
 
 1. **Clone the repository:**
+
    ```bash
    git clone https://github.com/your-org/halogate.git
    cd halogate
    ```
 
 2. **Install dependencies:**
+
    ```bash
    npm install
    ```
 
 3. **Set up environment variables:**
+
    ```bash
    cp .env.example .env
    # Edit .env with your configuration
    ```
 
 4. **Set up the database:**
+
    ```bash
    npm run db:push
    ```
@@ -98,6 +102,7 @@ git checkout -b feature/your-feature-name
 ### Pre-commit Hooks
 
 Pre-commit hooks are automatically set up via Husky and will:
+
 - Run ESLint to check for code issues
 - Run Prettier to format code
 - Ensure TypeScript compiles
@@ -202,15 +207,15 @@ npm run test:coverage
 - Follow AAA pattern: Arrange, Act, Assert
 
 ```typescript
-import { describe, it, expect } from 'vitest';
-import { validateDsarRequest } from './dsar-validator';
+import { describe, it, expect } from "vitest";
+import { validateDsarRequest } from "./dsar-validator";
 
-describe('DSAR Validator', () => {
-  it('should validate a valid DSAR request', () => {
+describe("DSAR Validator", () => {
+  it("should validate a valid DSAR request", () => {
     // Arrange
     const request = {
-      requesterId: 'user@example.com',
-      type: 'access',
+      requesterId: "user@example.com",
+      type: "access",
       createdAt: new Date(),
     };
 
@@ -221,12 +226,12 @@ describe('DSAR Validator', () => {
     expect(result).toBe(true);
   });
 
-  it('should reject DSAR request past 30-day SLA', () => {
+  it("should reject DSAR request past 30-day SLA", () => {
     // Arrange
     const request = {
-      requesterId: 'user@example.com',
-      type: 'access',
-      createdAt: new Date('2024-01-01'),
+      requesterId: "user@example.com",
+      type: "access",
+      createdAt: new Date("2024-01-01"),
     };
 
     // Act
@@ -262,20 +267,24 @@ describe('DSAR Validator', () => {
 
 ```markdown
 ## Description
+
 Brief description of what this PR does and why.
 
 ## Type of Change
+
 - [ ] Bug fix
 - [ ] New feature
 - [ ] Breaking change
 - [ ] Documentation update
 
 ## Testing
+
 - [ ] Unit tests added/updated
 - [ ] Integration tests added/updated
 - [ ] Manual testing completed
 
 ## Checklist
+
 - [ ] Code follows style guidelines
 - [ ] Self-review completed
 - [ ] Comments added for complex logic
@@ -285,9 +294,11 @@ Brief description of what this PR does and why.
 - [ ] Dependent changes merged
 
 ## Screenshots (if applicable)
+
 Add screenshots for UI changes.
 
 ## Related Issues
+
 Closes #123
 ```
 
@@ -348,6 +359,7 @@ BREAKING CHANGE: API v1 endpoints have been removed. Migrate to v2."
 ### Auto-generated Footer
 
 All commits made through the application include:
+
 ```
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

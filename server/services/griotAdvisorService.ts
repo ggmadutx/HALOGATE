@@ -18,7 +18,7 @@ import { burnInTelemetryService } from "./burnInTelemetryService";
 
 /**
  * Griot Advisor Service
- * 
+ *
  * Generates proactive, jurisdictional recommendations for empty dashboards.
  * Ensures the platform feels "Audit-Ready" and "Active" from Day 1.
  */
@@ -30,14 +30,17 @@ class GriotAdvisorService {
     try {
       const [profile] = await db.select().from(orgProfiles).where(eq(orgProfiles.id, orgProfileId));
       const region = profile?.regionScope || "GLOBAL";
-      
+
       // Attempt to pull from real remediation gaps first
-      const [remediation] = await db.select()
+      const [remediation] = await db
+        .select()
         .from(remediationPlans)
-        .where(and(
-          eq(remediationPlans.orgProfileId, orgProfileId),
-          eq(remediationPlans.status, "draft")
-        ))
+        .where(
+          and(
+            eq(remediationPlans.orgProfileId, orgProfileId),
+            eq(remediationPlans.status, "draft"),
+          ),
+        )
         .orderBy(desc(remediationPlans.priorityScore))
         .limit(1);
 
@@ -51,7 +54,7 @@ class GriotAdvisorService {
           advice: `The Griot identifies a critical ${remediation.riskRating} gap in ${remediation.sourceFramework}. ${remediation.description}`,
           priority: (remediation.riskRating as any) || "medium",
           steps: (remediation.implementationSteps as string[]) || [],
-          ctaHref: "/audit/remediation"
+          ctaHref: "/audit/remediation",
         };
       } else {
         // Attempt LLM-generated advice grounded in org context
@@ -59,17 +62,19 @@ class GriotAdvisorService {
           agentType: "griot_advisor",
           orgProfileId,
           orgContext: `Region: ${region}. Module: ${module}. No active remediation plans — provide proactive baseline guidance.`,
-          findings: [{
-            module,
-            region,
-            requestType: "proactive_advisor",
-            orgId: orgProfileId,
-          }]
+          findings: [
+            {
+              module,
+              region,
+              requestType: "proactive_advisor",
+              orgId: orgProfileId,
+            },
+          ],
         });
 
         const llmAdvice = llmResult.llmUsed ? llmResult.enrichedFindings[0] : null;
 
-        const stableId = Buffer.from(`${orgProfileId}-${module}`).toString('hex').substring(0, 8);
+        const stableId = Buffer.from(`${orgProfileId}-${module}`).toString("hex").substring(0, 8);
 
         if (llmAdvice?.analysis) {
           const ctaMap: Record<string, string> = {
@@ -98,16 +103,22 @@ class GriotAdvisorService {
             },
             risk: {
               title: "Predictive Risk Intelligence",
-              advice: "Cross-jurisdictional logic drift detected in isolation controls. Standardize Merkle proof frequency to close the gap.",
+              advice:
+                "Cross-jurisdictional logic drift detected in isolation controls. Standardize Merkle proof frequency to close the gap.",
               priority: "medium",
               steps: ["Analyze Drift Trends", "Enforce BYOK Lockdown", "Snapshot Risk Register"],
               ctaHref: "/rcsa",
             },
             audit: {
               title: "Forensic Hardening: Evidence Anchoring",
-              advice: "MiCA compliance requires quarterly evidence anchoring. No active audit blocks detected for current period.",
+              advice:
+                "MiCA compliance requires quarterly evidence anchoring. No active audit blocks detected for current period.",
               priority: "critical",
-              steps: ["Initiate Evidence Collection", "Run Model Armor Drill", "Sign Affirmation Log"],
+              steps: [
+                "Initiate Evidence Collection",
+                "Run Model Armor Drill",
+                "Sign Affirmation Log",
+              ],
               ctaHref: "/evidence-hub",
             },
           };
@@ -119,27 +130,27 @@ class GriotAdvisorService {
       // Record to Burn-in Telemetry (Black Box)
       await burnInTelemetryService.logEvent({
         orgProfileId,
-        type: 'logic_trace',
+        type: "logic_trace",
         event: `Griot Advisor: Generated proactive advice for ${module}`,
         metadata: {
           adviceId: result.id,
           title: result.title,
           priority: result.priority,
-          engine: 'GriotAdvisor_v1'
-        }
+          engine: "GriotAdvisor_v1",
+        },
       });
 
       return result;
     } catch (err) {
-//...
-//...
+      //...
+      //...
       return {
         id: "GAV-FALLBACK",
         module,
         title: "Griot Intelligence Offline",
         advice: "System is warming up. Autonomous reasoning will resume momentarily.",
         priority: "low",
-        steps: ["Refresh platform state", "Check telemetry heartbeat"]
+        steps: ["Refresh platform state", "Check telemetry heartbeat"],
       };
     }
   }

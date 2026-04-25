@@ -1,9 +1,11 @@
 # Data Visualization Skill
 
 ## When to Use
+
 Activate when the user asks to create, improve, or review charts, graphs, gauges, or any data visualization in the application. Use for compliance dashboards, risk heat maps, trend analysis, audit scoring, and framework coverage displays.
 
 ## Project Context
+
 - **Charting library**: Recharts (already installed)
 - **Styling**: Tailwind CSS with CSS custom properties from `index.css`
 - **Theme**: Supports dark/light mode — all charts must work in both
@@ -11,21 +13,22 @@ Activate when the user asks to create, improve, or review charts, graphs, gauges
 
 ## Chart Type Selection Guide
 
-| Data Type | Best Chart | When to Use |
-|-----------|-----------|-------------|
-| Score/percentage | Radial gauge or progress ring | Compliance scores, readiness percentages |
-| Trend over time | Line chart or area chart | Compliance score history, incident trends |
-| Category comparison | Bar chart (horizontal for many categories) | Framework coverage, control status counts |
-| Part of whole | Donut chart (not pie) | Risk distribution, status breakdown |
-| Two-variable relationship | Scatter plot | Risk vs. impact, effort vs. value |
-| Hierarchical data | Treemap | Control library coverage, asset inventory |
-| Risk assessment | Heat map (custom grid) | Risk matrices, gap analysis |
-| Progress tracking | Stacked bar or bullet chart | Remediation progress, audit completion |
-| Geographic | Choropleth map (custom SVG) | Regulatory jurisdiction coverage |
+| Data Type                 | Best Chart                                 | When to Use                               |
+| ------------------------- | ------------------------------------------ | ----------------------------------------- |
+| Score/percentage          | Radial gauge or progress ring              | Compliance scores, readiness percentages  |
+| Trend over time           | Line chart or area chart                   | Compliance score history, incident trends |
+| Category comparison       | Bar chart (horizontal for many categories) | Framework coverage, control status counts |
+| Part of whole             | Donut chart (not pie)                      | Risk distribution, status breakdown       |
+| Two-variable relationship | Scatter plot                               | Risk vs. impact, effort vs. value         |
+| Hierarchical data         | Treemap                                    | Control library coverage, asset inventory |
+| Risk assessment           | Heat map (custom grid)                     | Risk matrices, gap analysis               |
+| Progress tracking         | Stacked bar or bullet chart                | Remediation progress, audit completion    |
+| Geographic                | Choropleth map (custom SVG)                | Regulatory jurisdiction coverage          |
 
 ## Recharts Patterns
 
 ### Consistent Color Palette
+
 ```tsx
 const CHART_COLORS = {
   primary: "hsl(var(--primary))",
@@ -45,6 +48,7 @@ const STATUS_COLORS = {
 ```
 
 ### Responsive Container
+
 ```tsx
 <ResponsiveContainer width="100%" height={300}>
   <LineChart data={data} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
@@ -59,30 +63,40 @@ const STATUS_COLORS = {
         color: "hsl(var(--card-foreground))",
       }}
     />
-    <Line type="monotone" dataKey="value" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
+    <Line
+      type="monotone"
+      dataKey="value"
+      stroke="hsl(var(--primary))"
+      strokeWidth={2}
+      dot={false}
+    />
   </LineChart>
 </ResponsiveContainer>
 ```
 
 ### Compliance Score Gauge (Custom)
+
 ```tsx
 function ComplianceGauge({ score, label }: { score: number; label: string }) {
-  const color = score >= 80 ? STATUS_COLORS.compliant 
-    : score >= 60 ? STATUS_COLORS.partial 
-    : STATUS_COLORS.nonCompliant;
-  
+  const color =
+    score >= 80
+      ? STATUS_COLORS.compliant
+      : score >= 60
+        ? STATUS_COLORS.partial
+        : STATUS_COLORS.nonCompliant;
+
   return (
     <div className="flex flex-col items-center gap-2">
       <ResponsiveContainer width={120} height={120}>
         <PieChart>
           <Pie
-            data={[
-              { value: score },
-              { value: 100 - score },
-            ]}
-            cx="50%" cy="50%"
-            innerRadius={40} outerRadius={52}
-            startAngle={90} endAngle={-270}
+            data={[{ value: score }, { value: 100 - score }]}
+            cx="50%"
+            cy="50%"
+            innerRadius={40}
+            outerRadius={52}
+            startAngle={90}
+            endAngle={-270}
             dataKey="value"
           >
             <Cell fill={color} />
@@ -98,6 +112,7 @@ function ComplianceGauge({ score, label }: { score: number; label: string }) {
 ```
 
 ### Risk Heat Map (Custom Grid)
+
 ```tsx
 function RiskHeatMap({ data }: { data: { likelihood: number; impact: number; label: string }[] }) {
   const getColor = (likelihood: number, impact: number) => {
@@ -114,6 +129,7 @@ function RiskHeatMap({ data }: { data: { likelihood: number; impact: number; lab
 ## Design Rules
 
 ### Do
+
 - Use consistent colors across all charts (pull from CSS variables)
 - Include data labels or tooltips — never leave users guessing values
 - Add context: "78% — up from 65% last quarter"
@@ -123,6 +139,7 @@ function RiskHeatMap({ data }: { data: { likelihood: number; impact: number; lab
 - Use horizontal bar charts when category labels are long
 
 ### Don't
+
 - No 3D effects
 - No pie charts (use donut charts instead — the center can display a key metric)
 - No rainbow color schemes — use a deliberate, limited palette
@@ -132,6 +149,7 @@ function RiskHeatMap({ data }: { data: { likelihood: number; impact: number; lab
 - Don't exceed 7 data series per chart — simplify or split
 
 ### Accessibility
+
 - Include `aria-label` on chart containers describing the data
 - Provide a text-based data table alternative for screen readers
 - Don't rely solely on color — use patterns or labels alongside colors

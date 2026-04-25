@@ -1,6 +1,6 @@
 /**
  * Continuous Monitoring System
- * 
+ *
  * Provides:
  * - Automated evidence capture from connected systems
  * - Compliance drift detection
@@ -14,7 +14,13 @@
 
 import { storage } from "../storage";
 import { db } from "../db";
-import { trainingProgress, vendorAssessments, bcdrPlans, evidenceItems, policies } from "@shared/schema";
+import {
+  trainingProgress,
+  vendorAssessments,
+  bcdrPlans,
+  evidenceItems,
+  policies,
+} from "@shared/schema";
 import { count, eq as drizzleEq } from "drizzle-orm";
 import { triggerAutomation, AUTOMATION_EVENTS } from "../automation/automation";
 
@@ -69,11 +75,11 @@ export interface ComplianceScoreBreakdown {
 }
 
 export type ValidationFrequency = "real_time" | "hourly" | "daily" | "weekly" | "monthly";
-export type ControlCategory = 
-  | "access_control" 
-  | "encryption" 
-  | "audit_logging" 
-  | "backup" 
+export type ControlCategory =
+  | "access_control"
+  | "encryption"
+  | "audit_logging"
+  | "backup"
   | "vulnerability_management"
   | "data_protection"
   | "incident_response"
@@ -131,7 +137,12 @@ export interface ComplianceAnomaly {
   id: string;
   controlId: string;
   controlTitle: string;
-  anomalyType: "sudden_drop" | "trend_decline" | "validation_failure" | "missing_evidence" | "configuration_drift";
+  anomalyType:
+    | "sudden_drop"
+    | "trend_decline"
+    | "validation_failure"
+    | "missing_evidence"
+    | "configuration_drift";
   severity: "low" | "medium" | "high" | "critical";
   detectedAt: Date;
   currentState: Record<string, any>;
@@ -201,12 +212,15 @@ const STATUS_SCORES: Record<string, number> = {
   not_applicable: 100,
 };
 
-export const CONTROL_CATEGORY_VALIDATORS: Record<ControlCategory, {
-  validationFn: string;
-  defaultFrequency: ValidationFrequency;
-  requiredSources: string[];
-  automationCapable: boolean;
-}> = {
+export const CONTROL_CATEGORY_VALIDATORS: Record<
+  ControlCategory,
+  {
+    validationFn: string;
+    defaultFrequency: ValidationFrequency;
+    requiredSources: string[];
+    automationCapable: boolean;
+  }
+> = {
   access_control: {
     validationFn: "validateAccessControl",
     defaultFrequency: "real_time",
@@ -316,7 +330,7 @@ export const VALIDATION_FREQUENCIES: Record<ValidationFrequency, number> = {
 export const CONFIDENCE_THRESHOLDS = {
   full_automation: 0.95,
   partial_automation: 0.75,
-  requires_review: 0.50,
+  requires_review: 0.5,
   manual_only: 0.25,
 };
 
@@ -326,7 +340,9 @@ const evidenceSchedules: Map<string, EvidenceSchedule> = new Map();
 const activeMonitors: Map<string, NodeJS.Timeout> = new Map();
 const pendingAlerts: Map<string, ComplianceAlert> = new Map();
 
-export async function validateAccessControl(integrationData: IntegrationData): Promise<ValidationResult> {
+export async function validateAccessControl(
+  integrationData: IntegrationData,
+): Promise<ValidationResult> {
   const findings: ValidationFinding[] = [];
   let passCount = 0;
   let totalChecks = 0;
@@ -437,7 +453,8 @@ export async function validateAccessControl(integrationData: IntegrationData): P
       code: "AC-PWD-001",
       message: "Password policy exists but does not meet best practices",
       severity: "medium",
-      remediation: "Increase minimum password length to 12 characters and enable complexity requirements",
+      remediation:
+        "Increase minimum password length to 12 characters and enable complexity requirements",
     });
   } else {
     findings.push({
@@ -445,7 +462,8 @@ export async function validateAccessControl(integrationData: IntegrationData): P
       code: "AC-PWD-001",
       message: "Weak or no password policy configured",
       severity: "high",
-      remediation: "Implement strong password policy with minimum 12 characters and complexity requirements",
+      remediation:
+        "Implement strong password policy with minimum 12 characters and complexity requirements",
     });
   }
 
@@ -466,12 +484,18 @@ export async function validateAccessControl(integrationData: IntegrationData): P
       checksPassed: passCount,
       rawData: integrationData.data,
     },
-    automationLevel: confidence >= CONFIDENCE_THRESHOLDS.full_automation ? "full" : 
-                     confidence >= CONFIDENCE_THRESHOLDS.partial_automation ? "partial" : "manual",
+    automationLevel:
+      confidence >= CONFIDENCE_THRESHOLDS.full_automation
+        ? "full"
+        : confidence >= CONFIDENCE_THRESHOLDS.partial_automation
+          ? "partial"
+          : "manual",
   };
 }
 
-export async function validateEncryption(integrationData: IntegrationData): Promise<ValidationResult> {
+export async function validateEncryption(
+  integrationData: IntegrationData,
+): Promise<ValidationResult> {
   const findings: ValidationFinding[] = [];
   let passCount = 0;
   let totalChecks = 0;
@@ -619,8 +643,12 @@ export async function validateEncryption(integrationData: IntegrationData): Prom
       checksPassed: passCount,
       rawData: integrationData.data,
     },
-    automationLevel: confidence >= CONFIDENCE_THRESHOLDS.full_automation ? "full" : 
-                     confidence >= CONFIDENCE_THRESHOLDS.partial_automation ? "partial" : "manual",
+    automationLevel:
+      confidence >= CONFIDENCE_THRESHOLDS.full_automation
+        ? "full"
+        : confidence >= CONFIDENCE_THRESHOLDS.partial_automation
+          ? "partial"
+          : "manual",
   };
 }
 
@@ -754,8 +782,12 @@ export async function validateLogging(integrationData: IntegrationData): Promise
       checksPassed: passCount,
       rawData: integrationData.data,
     },
-    automationLevel: confidence >= CONFIDENCE_THRESHOLDS.full_automation ? "full" : 
-                     confidence >= CONFIDENCE_THRESHOLDS.partial_automation ? "partial" : "manual",
+    automationLevel:
+      confidence >= CONFIDENCE_THRESHOLDS.full_automation
+        ? "full"
+        : confidence >= CONFIDENCE_THRESHOLDS.partial_automation
+          ? "partial"
+          : "manual",
   };
 }
 
@@ -883,7 +915,9 @@ export async function validateBackups(integrationData: IntegrationData): Promise
   const lastTestDate = integrationData.data.lastBackupTestDate;
   totalChecks++;
   if (lastTestDate) {
-    const daysSinceTest = Math.floor((Date.now() - new Date(lastTestDate).getTime()) / (24 * 60 * 60 * 1000));
+    const daysSinceTest = Math.floor(
+      (Date.now() - new Date(lastTestDate).getTime()) / (24 * 60 * 60 * 1000),
+    );
     if (daysSinceTest <= 90) {
       passCount++;
       findings.push({
@@ -928,12 +962,18 @@ export async function validateBackups(integrationData: IntegrationData): Promise
       checksPassed: passCount,
       rawData: integrationData.data,
     },
-    automationLevel: confidence >= CONFIDENCE_THRESHOLDS.full_automation ? "full" : 
-                     confidence >= CONFIDENCE_THRESHOLDS.partial_automation ? "partial" : "manual",
+    automationLevel:
+      confidence >= CONFIDENCE_THRESHOLDS.full_automation
+        ? "full"
+        : confidence >= CONFIDENCE_THRESHOLDS.partial_automation
+          ? "partial"
+          : "manual",
   };
 }
 
-export async function validateVulnerabilities(integrationData: IntegrationData): Promise<ValidationResult> {
+export async function validateVulnerabilities(
+  integrationData: IntegrationData,
+): Promise<ValidationResult> {
   const findings: ValidationFinding[] = [];
   let passCount = 0;
   let totalChecks = 0;
@@ -1013,7 +1053,10 @@ export async function validateVulnerabilities(integrationData: IntegrationData):
     findings.push({
       type: highVulns === 0 ? "pass" : "warning",
       code: "VULN-HIGH-001",
-      message: highVulns === 0 ? "No high-severity vulnerabilities" : `${highVulns} high-severity vulnerabilities (acceptable threshold)`,
+      message:
+        highVulns === 0
+          ? "No high-severity vulnerabilities"
+          : `${highVulns} high-severity vulnerabilities (acceptable threshold)`,
       severity: highVulns === 0 ? "low" : "medium",
     });
   } else {
@@ -1091,12 +1134,18 @@ export async function validateVulnerabilities(integrationData: IntegrationData):
       checksPassed: passCount,
       rawData: integrationData.data,
     },
-    automationLevel: confidence >= CONFIDENCE_THRESHOLDS.full_automation ? "full" : 
-                     confidence >= CONFIDENCE_THRESHOLDS.partial_automation ? "partial" : "manual",
+    automationLevel:
+      confidence >= CONFIDENCE_THRESHOLDS.full_automation
+        ? "full"
+        : confidence >= CONFIDENCE_THRESHOLDS.partial_automation
+          ? "partial"
+          : "manual",
   };
 }
 
-export async function validateDataClassification(integrationData: IntegrationData): Promise<ValidationResult> {
+export async function validateDataClassification(
+  integrationData: IntegrationData,
+): Promise<ValidationResult> {
   const findings: ValidationFinding[] = [];
   let passCount = 0;
   let totalChecks = 0;
@@ -1226,12 +1275,18 @@ export async function validateDataClassification(integrationData: IntegrationDat
       checksPassed: passCount,
       rawData: integrationData.data,
     },
-    automationLevel: confidence >= CONFIDENCE_THRESHOLDS.full_automation ? "full" : 
-                     confidence >= CONFIDENCE_THRESHOLDS.partial_automation ? "partial" : "manual",
+    automationLevel:
+      confidence >= CONFIDENCE_THRESHOLDS.full_automation
+        ? "full"
+        : confidence >= CONFIDENCE_THRESHOLDS.partial_automation
+          ? "partial"
+          : "manual",
   };
 }
 
-export async function validateChangeManagement(integrationData: IntegrationData): Promise<ValidationResult> {
+export async function validateChangeManagement(
+  integrationData: IntegrationData,
+): Promise<ValidationResult> {
   const findings: ValidationFinding[] = [];
   let passCount = 0;
   let totalChecks = 0;
@@ -1381,12 +1436,18 @@ export async function validateChangeManagement(integrationData: IntegrationData)
       checksPassed: passCount,
       rawData: integrationData.data,
     },
-    automationLevel: confidence >= CONFIDENCE_THRESHOLDS.full_automation ? "full" : 
-                     confidence >= CONFIDENCE_THRESHOLDS.partial_automation ? "partial" : "manual",
+    automationLevel:
+      confidence >= CONFIDENCE_THRESHOLDS.full_automation
+        ? "full"
+        : confidence >= CONFIDENCE_THRESHOLDS.partial_automation
+          ? "partial"
+          : "manual",
   };
 }
 
-export async function validateIncidentResponse(integrationData: IntegrationData): Promise<ValidationResult> {
+export async function validateIncidentResponse(
+  integrationData: IntegrationData,
+): Promise<ValidationResult> {
   const findings: ValidationFinding[] = [];
   let passCount = 0;
   let totalChecks = 0;
@@ -1467,7 +1528,8 @@ export async function validateIncidentResponse(integrationData: IntegrationData)
       code: "IR-SLA-001",
       message: `Response time SLA of ${responseTimeSLA} minutes may be slow`,
       severity: "medium",
-      remediation: "Consider reducing response time SLA to 15 minutes or less for critical incidents",
+      remediation:
+        "Consider reducing response time SLA to 15 minutes or less for critical incidents",
     });
   } else {
     findings.push({
@@ -1536,12 +1598,18 @@ export async function validateIncidentResponse(integrationData: IntegrationData)
       checksPassed: passCount,
       rawData: integrationData.data,
     },
-    automationLevel: confidence >= CONFIDENCE_THRESHOLDS.full_automation ? "full" : 
-                     confidence >= CONFIDENCE_THRESHOLDS.partial_automation ? "partial" : "manual",
+    automationLevel:
+      confidence >= CONFIDENCE_THRESHOLDS.full_automation
+        ? "full"
+        : confidence >= CONFIDENCE_THRESHOLDS.partial_automation
+          ? "partial"
+          : "manual",
   };
 }
 
-export async function validateVendorSecurity(integrationData: IntegrationData): Promise<ValidationResult> {
+export async function validateVendorSecurity(
+  integrationData: IntegrationData,
+): Promise<ValidationResult> {
   const findings: ValidationFinding[] = [];
   let passCount = 0;
   let totalChecks = 0;
@@ -1671,12 +1739,18 @@ export async function validateVendorSecurity(integrationData: IntegrationData): 
       checksPassed: passCount,
       rawData: integrationData.data,
     },
-    automationLevel: confidence >= CONFIDENCE_THRESHOLDS.full_automation ? "full" : 
-                     confidence >= CONFIDENCE_THRESHOLDS.partial_automation ? "partial" : "manual",
+    automationLevel:
+      confidence >= CONFIDENCE_THRESHOLDS.full_automation
+        ? "full"
+        : confidence >= CONFIDENCE_THRESHOLDS.partial_automation
+          ? "partial"
+          : "manual",
   };
 }
 
-export async function validatePrivacyControls(integrationData: IntegrationData): Promise<ValidationResult> {
+export async function validatePrivacyControls(
+  integrationData: IntegrationData,
+): Promise<ValidationResult> {
   const findings: ValidationFinding[] = [];
   let passCount = 0;
   let totalChecks = 0;
@@ -1697,7 +1771,8 @@ export async function validatePrivacyControls(integrationData: IntegrationData):
       code: "PC-CONSENT-001",
       message: "Consent mechanisms are not active",
       severity: "critical",
-      remediation: "Implement and activate consent collection mechanisms for all personal data processing",
+      remediation:
+        "Implement and activate consent collection mechanisms for all personal data processing",
     });
   }
 
@@ -1826,12 +1901,18 @@ export async function validatePrivacyControls(integrationData: IntegrationData):
       checksPassed: passCount,
       rawData: integrationData.data,
     },
-    automationLevel: confidence >= CONFIDENCE_THRESHOLDS.full_automation ? "full" : 
-                     confidence >= CONFIDENCE_THRESHOLDS.partial_automation ? "partial" : "manual",
+    automationLevel:
+      confidence >= CONFIDENCE_THRESHOLDS.full_automation
+        ? "full"
+        : confidence >= CONFIDENCE_THRESHOLDS.partial_automation
+          ? "partial"
+          : "manual",
   };
 }
 
-export async function validateNetworkSecurity(integrationData: IntegrationData): Promise<ValidationResult> {
+export async function validateNetworkSecurity(
+  integrationData: IntegrationData,
+): Promise<ValidationResult> {
   const findings: ValidationFinding[] = [];
   let passCount = 0;
   let totalChecks = 0;
@@ -1973,12 +2054,18 @@ export async function validateNetworkSecurity(integrationData: IntegrationData):
       checksPassed: passCount,
       rawData: integrationData.data,
     },
-    automationLevel: confidence >= CONFIDENCE_THRESHOLDS.full_automation ? "full" : 
-                     confidence >= CONFIDENCE_THRESHOLDS.partial_automation ? "partial" : "manual",
+    automationLevel:
+      confidence >= CONFIDENCE_THRESHOLDS.full_automation
+        ? "full"
+        : confidence >= CONFIDENCE_THRESHOLDS.partial_automation
+          ? "partial"
+          : "manual",
   };
 }
 
-export async function validateIdentityGovernance(integrationData: IntegrationData): Promise<ValidationResult> {
+export async function validateIdentityGovernance(
+  integrationData: IntegrationData,
+): Promise<ValidationResult> {
   const findings: ValidationFinding[] = [];
   let passCount = 0;
   let totalChecks = 0;
@@ -2120,12 +2207,18 @@ export async function validateIdentityGovernance(integrationData: IntegrationDat
       checksPassed: passCount,
       rawData: integrationData.data,
     },
-    automationLevel: confidence >= CONFIDENCE_THRESHOLDS.full_automation ? "full" : 
-                     confidence >= CONFIDENCE_THRESHOLDS.partial_automation ? "partial" : "manual",
+    automationLevel:
+      confidence >= CONFIDENCE_THRESHOLDS.full_automation
+        ? "full"
+        : confidence >= CONFIDENCE_THRESHOLDS.partial_automation
+          ? "partial"
+          : "manual",
   };
 }
 
-export async function validateSecurityAwareness(integrationData: IntegrationData): Promise<ValidationResult> {
+export async function validateSecurityAwareness(
+  integrationData: IntegrationData,
+): Promise<ValidationResult> {
   const findings: ValidationFinding[] = [];
   let passCount = 0;
   let totalChecks = 0;
@@ -2186,7 +2279,8 @@ export async function validateSecurityAwareness(integrationData: IntegrationData
     });
   }
 
-  const policyAcknowledgementsComplete = integrationData.data.policyAcknowledgementsComplete ?? false;
+  const policyAcknowledgementsComplete =
+    integrationData.data.policyAcknowledgementsComplete ?? false;
   totalChecks++;
   if (policyAcknowledgementsComplete) {
     passCount++;
@@ -2283,14 +2377,18 @@ export async function validateSecurityAwareness(integrationData: IntegrationData
       checksPassed: passCount,
       rawData: integrationData.data,
     },
-    automationLevel: confidence >= CONFIDENCE_THRESHOLDS.full_automation ? "full" : 
-                     confidence >= CONFIDENCE_THRESHOLDS.partial_automation ? "partial" : "manual",
+    automationLevel:
+      confidence >= CONFIDENCE_THRESHOLDS.full_automation
+        ? "full"
+        : confidence >= CONFIDENCE_THRESHOLDS.partial_automation
+          ? "partial"
+          : "manual",
   };
 }
 
 export async function autoUpdateControlStatus(
-  controlId: string, 
-  validationResult: ValidationResult
+  controlId: string,
+  validationResult: ValidationResult,
 ): Promise<{
   updated: boolean;
   previousStatus: string;
@@ -2298,8 +2396,8 @@ export async function autoUpdateControlStatus(
   reason: string;
 }> {
   const controls = await storage.getPrivacyControls();
-  const control = controls.find(c => c.id === controlId);
-  
+  const control = controls.find((c) => c.id === controlId);
+
   if (!control) {
     return {
       updated: false,
@@ -2321,7 +2419,10 @@ export async function autoUpdateControlStatus(
   }
 
   let newStatus: string;
-  if (validationResult.status === "passed" && validationResult.confidence >= CONFIDENCE_THRESHOLDS.full_automation) {
+  if (
+    validationResult.status === "passed" &&
+    validationResult.confidence >= CONFIDENCE_THRESHOLDS.full_automation
+  ) {
     newStatus = "verified";
   } else if (validationResult.status === "passed") {
     newStatus = "implemented";
@@ -2355,7 +2456,9 @@ export async function autoUpdateControlStatus(
     if (history.length > 100) history.shift();
     validationHistory.set(controlId, history);
 
-    logger.info(`[auto-validation] Control ${controlId} status updated: ${previousStatus} -> ${newStatus}`);
+    logger.info(
+      `[auto-validation] Control ${controlId} status updated: ${previousStatus} -> ${newStatus}`,
+    );
   }
 
   return {
@@ -2367,10 +2470,10 @@ export async function autoUpdateControlStatus(
 }
 
 export function scheduleControlValidation(
-  controlId: string, 
+  controlId: string,
   frequency: ValidationFrequency,
   validatorType: ControlCategory,
-  source: string
+  source: string,
 ): ControlValidationSchedule {
   const intervalMs = VALIDATION_FREQUENCIES[frequency];
   const nextRun = new Date(Date.now() + intervalMs);
@@ -2386,7 +2489,9 @@ export function scheduleControlValidation(
 
   validationSchedules.set(controlId, schedule);
 
-  logger.info(`[scheduler] Validation scheduled for control ${controlId}: ${frequency} (next run: ${nextRun.toISOString()})`);
+  logger.info(
+    `[scheduler] Validation scheduled for control ${controlId}: ${frequency} (next run: ${nextRun.toISOString()})`,
+  );
 
   return schedule;
 }
@@ -2395,12 +2500,14 @@ export function getControlValidationHistory(controlId: string): ValidationHistor
   return validationHistory.get(controlId) || [];
 }
 
-export async function monitorControlCompliance(controlIds: string[]): Promise<Map<string, ValidationResult>> {
+export async function monitorControlCompliance(
+  controlIds: string[],
+): Promise<Map<string, ValidationResult>> {
   const results = new Map<string, ValidationResult>();
 
   for (const controlId of controlIds) {
     const schedule = validationSchedules.get(controlId);
-    
+
     if (!schedule || !schedule.enabled) {
       continue;
     }
@@ -2408,7 +2515,7 @@ export async function monitorControlCompliance(controlIds: string[]): Promise<Ma
     const now = new Date();
     if (schedule.nextRun <= now) {
       const categoryConfig = CONTROL_CATEGORY_VALIDATORS[schedule.validatorType];
-      
+
       if (categoryConfig && categoryConfig.automationCapable) {
         const mockIntegrationData: IntegrationData = {
           source: schedule.source,
@@ -2416,10 +2523,13 @@ export async function monitorControlCompliance(controlIds: string[]): Promise<Ma
           data: await getLatestIntegrationData(schedule.source, schedule.validatorType),
         };
 
-        const resilienceResult = await runValidationWithResilience(schedule.validatorType, mockIntegrationData);
-        
+        const resilienceResult = await runValidationWithResilience(
+          schedule.validatorType,
+          mockIntegrationData,
+        );
+
         let validationResult: ValidationResult;
-        
+
         if (resilienceResult.success && resilienceResult.result) {
           validationResult = resilienceResult.result;
         } else {
@@ -2431,12 +2541,16 @@ export async function monitorControlCompliance(controlIds: string[]): Promise<Ma
             confidence: 0,
             validatedAt: new Date(),
             source: schedule.source,
-            findings: [{
-              type: "info",
-              code: resilienceResult.circuitBreakerState === 'open' ? "VAL-CB-OPEN" : "VAL-FAIL-001",
-              message: resilienceResult.error || `Validation failed for ${schedule.validatorType}`,
-              severity: "medium",
-            }],
+            findings: [
+              {
+                type: "info",
+                code:
+                  resilienceResult.circuitBreakerState === "open" ? "VAL-CB-OPEN" : "VAL-FAIL-001",
+                message:
+                  resilienceResult.error || `Validation failed for ${schedule.validatorType}`,
+                severity: "medium",
+              },
+            ],
             metadata: {
               circuitBreakerState: resilienceResult.circuitBreakerState,
               degraded: resilienceResult.degraded,
@@ -2461,7 +2575,10 @@ export async function monitorControlCompliance(controlIds: string[]): Promise<Ma
   return results;
 }
 
-async function getLatestIntegrationData(source: string, category: ControlCategory): Promise<Record<string, any>> {
+async function getLatestIntegrationData(
+  source: string,
+  category: ControlCategory,
+): Promise<Record<string, any>> {
   try {
     if (category === "security_awareness") {
       const allProgress = await db.select().from(trainingProgress);
@@ -2482,7 +2599,9 @@ async function getLatestIntegrationData(source: string, category: ControlCategor
       const allAssessments = await db.select().from(vendorAssessments);
       const completed = allAssessments.filter((a) => a.status === "completed").length;
       const hasScores = allAssessments.some((a) => a.overallScore != null);
-      const overdueCount = allAssessments.filter((a) => a.status === "draft" || a.status === "in_progress").length;
+      const overdueCount = allAssessments.filter(
+        (a) => a.status === "draft" || a.status === "in_progress",
+      ).length;
       return {
         vendorAssessmentsCurrent: completed > 0 && overdueCount === 0,
         riskRatingsAssigned: hasScores,
@@ -2518,9 +2637,10 @@ async function getLatestIntegrationData(source: string, category: ControlCategor
     }
 
     if (category === "incident_response") {
-      const irPolicies = await db.select().from(policies).where(
-        drizzleEq(policies.policyType, "incident_response")
-      );
+      const irPolicies = await db
+        .select()
+        .from(policies)
+        .where(drizzleEq(policies.policyType, "incident_response"));
       const hasPlaybooks = irPolicies.length > 0;
       return {
         playbooksDefined: hasPlaybooks,
@@ -2619,22 +2739,23 @@ async function getLatestIntegrationData(source: string, category: ControlCategor
 }
 
 export async function detectComplianceAnomaly(
-  controlId: string, 
-  currentState: Record<string, any>
+  controlId: string,
+  currentState: Record<string, any>,
 ): Promise<ComplianceAnomaly | null> {
   const history = validationHistory.get(controlId) || [];
-  
+
   if (history.length < 2) {
     return null;
   }
 
   const recentResults = history.slice(-5);
-  const avgConfidence = recentResults.reduce((sum, h) => sum + h.result.confidence, 0) / recentResults.length;
+  const avgConfidence =
+    recentResults.reduce((sum, h) => sum + h.result.confidence, 0) / recentResults.length;
   const currentConfidence = currentState.confidence ?? avgConfidence;
 
   if (currentConfidence < avgConfidence - 0.2) {
     const controls = await storage.getPrivacyControls();
-    const control = controls.find(c => c.id === controlId);
+    const control = controls.find((c) => c.id === controlId);
 
     const anomaly: ComplianceAnomaly = {
       id: `anomaly_${controlId}_${Date.now()}`,
@@ -2652,10 +2773,10 @@ export async function detectComplianceAnomaly(
     return anomaly;
   }
 
-  const failureCount = recentResults.filter(h => h.result.status === "failed").length;
+  const failureCount = recentResults.filter((h) => h.result.status === "failed").length;
   if (failureCount >= 3) {
     const controls = await storage.getPrivacyControls();
-    const control = controls.find(c => c.id === controlId);
+    const control = controls.find((c) => c.id === controlId);
 
     return {
       id: `anomaly_${controlId}_${Date.now()}`,
@@ -2674,12 +2795,19 @@ export async function detectComplianceAnomaly(
   return null;
 }
 
-export async function generateComplianceAlert(anomaly: ComplianceAnomaly): Promise<ComplianceAlert> {
+export async function generateComplianceAlert(
+  anomaly: ComplianceAnomaly,
+): Promise<ComplianceAlert> {
   const alertId = `alert_${anomaly.id}`;
-  
-  const priority = anomaly.severity === "critical" ? "urgent" : 
-                   anomaly.severity === "high" ? "high" : 
-                   anomaly.severity === "medium" ? "normal" : "low";
+
+  const priority =
+    anomaly.severity === "critical"
+      ? "urgent"
+      : anomaly.severity === "high"
+        ? "high"
+        : anomaly.severity === "medium"
+          ? "normal"
+          : "low";
 
   const alert: ComplianceAlert = {
     id: alertId,
@@ -2703,7 +2831,7 @@ export async function generateComplianceAlert(anomaly: ComplianceAnomaly): Promi
         description: anomaly.description,
         anomalyType: anomaly.anomalyType,
       },
-      {}
+      {},
     );
 
     alert.status = "sent";
@@ -2716,11 +2844,11 @@ export async function generateComplianceAlert(anomaly: ComplianceAnomaly): Promi
 }
 
 export async function captureEvidenceFromSystem(
-  systemType: string, 
-  controlCategory: ControlCategory
+  systemType: string,
+  controlCategory: ControlCategory,
 ): Promise<EvidenceCapture> {
   const evidenceData = await getLatestIntegrationData(systemType, controlCategory);
-  
+
   const capture: EvidenceCapture = {
     sourceSystem: systemType,
     evidenceType: `${controlCategory}_evidence`,
@@ -2745,9 +2873,9 @@ export async function captureEvidenceFromSystem(
 }
 
 export function scheduleEvidenceCapture(
-  controlId: string, 
-  source: string, 
-  frequency: ValidationFrequency
+  controlId: string,
+  source: string,
+  frequency: ValidationFrequency,
 ): EvidenceSchedule {
   const intervalMs = VALIDATION_FREQUENCIES[frequency];
   const nextCapture = new Date(Date.now() + intervalMs);
@@ -2767,18 +2895,20 @@ export function scheduleEvidenceCapture(
 
   evidenceSchedules.set(schedule.id, schedule);
 
-  logger.info(`[scheduler] Evidence capture scheduled for control ${controlId} from ${source}: ${frequency}`);
+  logger.info(
+    `[scheduler] Evidence capture scheduled for control ${controlId} from ${source}: ${frequency}`,
+  );
 
   return schedule;
 }
 
 export function validateCapturedEvidence(
-  evidence: EvidenceCapture, 
+  evidence: EvidenceCapture,
   controlRequirements: {
     requiredFields: string[];
     maxAgeDays: number;
     minDataPoints: number;
-  }
+  },
 ): EvidenceValidation {
   const issues: string[] = [];
   const recommendations: string[] = [];
@@ -2787,23 +2917,26 @@ export function validateCapturedEvidence(
   let relevance = 0;
 
   const presentFields = controlRequirements.requiredFields.filter(
-    field => evidence.data[field] !== undefined
+    (field) => evidence.data[field] !== undefined,
   );
   completeness = presentFields.length / controlRequirements.requiredFields.length;
 
   if (completeness < 1) {
     const missingFields = controlRequirements.requiredFields.filter(
-      field => evidence.data[field] === undefined
+      (field) => evidence.data[field] === undefined,
     );
     issues.push(`Missing required fields: ${missingFields.join(", ")}`);
     recommendations.push("Ensure all required evidence fields are captured");
   }
 
-  const evidenceAge = (Date.now() - new Date(evidence.capturedAt).getTime()) / (24 * 60 * 60 * 1000);
-  freshness = Math.max(0, 1 - (evidenceAge / controlRequirements.maxAgeDays));
+  const evidenceAge =
+    (Date.now() - new Date(evidence.capturedAt).getTime()) / (24 * 60 * 60 * 1000);
+  freshness = Math.max(0, 1 - evidenceAge / controlRequirements.maxAgeDays);
 
   if (freshness < 0.5) {
-    issues.push(`Evidence is ${Math.floor(evidenceAge)} days old (max: ${controlRequirements.maxAgeDays} days)`);
+    issues.push(
+      `Evidence is ${Math.floor(evidenceAge)} days old (max: ${controlRequirements.maxAgeDays} days)`,
+    );
     recommendations.push("Capture fresh evidence to meet recency requirements");
   }
 
@@ -2811,11 +2944,13 @@ export function validateCapturedEvidence(
   relevance = Math.min(1, dataPoints / controlRequirements.minDataPoints);
 
   if (relevance < 0.7) {
-    issues.push(`Only ${dataPoints} data points captured (minimum: ${controlRequirements.minDataPoints})`);
+    issues.push(
+      `Only ${dataPoints} data points captured (minimum: ${controlRequirements.minDataPoints})`,
+    );
     recommendations.push("Expand evidence collection to include more relevant data points");
   }
 
-  const overallScore = (completeness * 0.4 + freshness * 0.35 + relevance * 0.25);
+  const overallScore = completeness * 0.4 + freshness * 0.35 + relevance * 0.25;
 
   return {
     isValid: overallScore >= 0.7 && completeness >= 0.8,
@@ -2836,7 +2971,7 @@ export function getAllEvidenceSchedules(): EvidenceSchedule[] {
 }
 
 export function getPendingAlerts(): ComplianceAlert[] {
-  return Array.from(pendingAlerts.values()).filter(a => a.status === "pending");
+  return Array.from(pendingAlerts.values()).filter((a) => a.status === "pending");
 }
 
 export async function runScheduledValidations(): Promise<{
@@ -2876,17 +3011,21 @@ export async function runScheduledValidations(): Promise<{
     }
   }
 
-  logger.info(`[scheduler] Run complete - Validations: ${validationsRun}, Updated: ${controlsUpdated}, Anomalies: ${anomaliesDetected}, Alerts: ${alertsGenerated}`);
+  logger.info(
+    `[scheduler] Run complete - Validations: ${validationsRun}, Updated: ${controlsUpdated}, Anomalies: ${anomaliesDetected}, Alerts: ${alertsGenerated}`,
+  );
 
   return { validationsRun, controlsUpdated, anomaliesDetected, alertsGenerated };
 }
 
-export async function calculateComplianceScore(orgProfileId: string): Promise<ComplianceScoreBreakdown> {
+export async function calculateComplianceScore(
+  orgProfileId: string,
+): Promise<ComplianceScoreBreakdown> {
   // SECURITY FIX: Filter data by organization
   const controls = await storage.getPrivacyControls();
   const training = await storage.getAllTrainingProgress(orgProfileId);
   const policies = await storage.getPolicies();
-  
+
   const categoryScores: Record<string, number> = {};
   const categoryTotals: Record<string, { score: number; weight: number; count: number }> = {};
 
@@ -2914,14 +3053,14 @@ export async function calculateComplianceScore(orgProfileId: string): Promise<Co
     }
   }
 
-  const completedTraining = training.filter(t => t.status === "completed").length;
+  const completedTraining = training.filter((t) => t.status === "completed").length;
   const totalTraining = training.length || 1;
   const trainingScore = Math.round((completedTraining / totalTraining) * 100);
   categoryScores["training"] = trainingScore;
   totalWeightedScore += trainingScore * CONTROL_WEIGHTS.training;
   totalWeight += CONTROL_WEIGHTS.training;
 
-  const approvedPolicies = policies.filter(p => p.status === "published").length;
+  const approvedPolicies = policies.filter((p) => p.status === "published").length;
   const totalPolicies = policies.length || 1;
   const policyScore = Math.round((approvedPolicies / totalPolicies) * 100);
   categoryScores["policy"] = policyScore;
@@ -2938,20 +3077,18 @@ export async function calculateComplianceScore(orgProfileId: string): Promise<Co
       riskAreas.push(category);
       recommendations.push(`Improve ${category} controls - current score: ${score}%`);
     } else if (score < 75) {
-      recommendations.push(`Consider strengthening ${category} controls to achieve full compliance`);
+      recommendations.push(
+        `Consider strengthening ${category} controls to achieve full compliance`,
+      );
     }
   }
 
-  await storage.upsertComplianceScore(
-    orgProfileId,
-    "general",
-    {
-      framework: "general",
-      overallScore,
-      categoryScores,
-      calculatedAt: new Date(),
-    }
-  );
+  await storage.upsertComplianceScore(orgProfileId, "general", {
+    framework: "general",
+    overallScore,
+    categoryScores,
+    calculatedAt: new Date(),
+  });
 
   return {
     overallScore,
@@ -2964,19 +3101,26 @@ export async function calculateComplianceScore(orgProfileId: string): Promise<Co
 
 export async function detectComplianceDrift(orgProfileId: string): Promise<ComplianceDriftEvent[]> {
   const driftEvents: ComplianceDriftEvent[] = [];
-  
+
   const controls = await storage.getPrivacyControls();
 
   for (const control of controls) {
     const assessments = await storage.getControlAssessments(control.id, orgProfileId);
-    const controlAssessments = assessments
-      .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+    const controlAssessments = assessments.sort(
+      (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime(),
+    );
 
     if (controlAssessments.length >= 2) {
       const latest = controlAssessments[0];
       const previous = controlAssessments[1];
-      
-      const statusScoreMap: Record<string, number> = { verified: 100, implemented: 90, in_progress: 50, not_implemented: 25, failed: 0 };
+
+      const statusScoreMap: Record<string, number> = {
+        verified: 100,
+        implemented: 90,
+        in_progress: 50,
+        not_implemented: 25,
+        failed: 0,
+      };
       const latestScore = statusScoreMap[latest.status] || 0;
       const previousScore = statusScoreMap[previous.status] || 0;
 
@@ -2997,8 +3141,11 @@ export async function detectComplianceDrift(orgProfileId: string): Promise<Compl
 
     if (control.status === "not_implemented" || control.status === "in_progress") {
       const lastAssessment = controlAssessments[0];
-      const daysSinceAssessment = lastAssessment 
-        ? Math.floor((Date.now() - new Date(lastAssessment.createdAt || 0).getTime()) / (24 * 60 * 60 * 1000))
+      const daysSinceAssessment = lastAssessment
+        ? Math.floor(
+            (Date.now() - new Date(lastAssessment.createdAt || 0).getTime()) /
+              (24 * 60 * 60 * 1000),
+          )
         : 999;
 
       if (daysSinceAssessment > 90) {
@@ -3017,7 +3164,9 @@ export async function detectComplianceDrift(orgProfileId: string): Promise<Compl
   }
 
   if (driftEvents.length > 0) {
-    const criticalDrifts = driftEvents.filter(d => d.severity === "critical" || d.severity === "high");
+    const criticalDrifts = driftEvents.filter(
+      (d) => d.severity === "critical" || d.severity === "high",
+    );
     if (criticalDrifts.length > 0) {
       for (const drift of criticalDrifts) {
         await storage.createLifecycleTask({
@@ -3037,12 +3186,12 @@ export async function detectComplianceDrift(orgProfileId: string): Promise<Compl
 
       await triggerAutomation(
         AUTOMATION_EVENTS.INCIDENT_CREATED,
-        { 
+        {
           driftCount: criticalDrifts.length,
           severity: "high",
           title: `${criticalDrifts.length} critical compliance drifts detected`,
         },
-        { orgProfileId }
+        { orgProfileId },
       );
     }
   }
@@ -3050,7 +3199,10 @@ export async function detectComplianceDrift(orgProfileId: string): Promise<Compl
   return driftEvents;
 }
 
-function determineDriftSeverity(previousScore: number, currentScore: number): "low" | "medium" | "high" | "critical" {
+function determineDriftSeverity(
+  previousScore: number,
+  currentScore: number,
+): "low" | "medium" | "high" | "critical" {
   const drop = previousScore - currentScore;
   if (drop >= 40 || currentScore < 30) return "critical";
   if (drop >= 25 || currentScore < 50) return "high";
@@ -3070,7 +3222,8 @@ function generateRemediationAction(control: any, severity: string): string {
   };
 
   const domain = control.domain || "general";
-  const baseAction = baseActions[domain] || "Review control implementation and update documentation.";
+  const baseAction =
+    baseActions[domain] || "Review control implementation and update documentation.";
 
   if (severity === "critical") {
     return `URGENT: ${baseAction} Escalate to compliance officer.`;
@@ -3081,7 +3234,7 @@ function generateRemediationAction(control: any, severity: string): string {
 export async function captureEvidence(
   controlId: string,
   sourceSystem: string,
-  evidenceData: Record<string, any>
+  evidenceData: Record<string, any>,
 ): Promise<EvidenceCapture> {
   const capture: EvidenceCapture = {
     sourceSystem,
@@ -3093,7 +3246,9 @@ export async function captureEvidence(
   };
 
   const requirements = await storage.getEvidenceRequirements();
-  const matchingReq = requirements.find(r => r.requirementCode === controlId || r.regulation === controlId);
+  const matchingReq = requirements.find(
+    (r) => r.requirementCode === controlId || r.regulation === controlId,
+  );
 
   if (matchingReq) {
     await storage.updateEvidenceRequirement(matchingReq.id, {
@@ -3113,29 +3268,39 @@ export async function runComplianceCheck(orgProfileId: string): Promise<{
 }> {
   const score = await calculateComplianceScore(orgProfileId);
   const driftEvents = await detectComplianceDrift(orgProfileId);
-  const tasksCreated = driftEvents.filter(d => d.severity === "critical" || d.severity === "high").length;
+  const tasksCreated = driftEvents.filter(
+    (d) => d.severity === "critical" || d.severity === "high",
+  ).length;
 
-  logger.info(`[monitoring] Compliance check complete - Score: ${score.overallScore}%, Drifts: ${driftEvents.length}`);
+  logger.info(
+    `[monitoring] Compliance check complete - Score: ${score.overallScore}%, Drifts: ${driftEvents.length}`,
+  );
 
   return { score, driftEvents, tasksCreated };
 }
 
-export async function getComplianceTrend(orgProfileId: string, days: number = 30): Promise<{
+export async function getComplianceTrend(
+  orgProfileId: string,
+  days: number = 30,
+): Promise<{
   trend: "improving" | "stable" | "declining";
   changePercent: number;
   dataPoints: { date: Date; score: number }[];
 }> {
   const allScores = await storage.getComplianceScores(orgProfileId);
   const cutoffDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-  const scores = allScores.filter((s: { calculatedAt: Date | null }) => 
-    s.calculatedAt && new Date(s.calculatedAt) >= cutoffDate
+  const scores = allScores.filter(
+    (s: { calculatedAt: Date | null }) => s.calculatedAt && new Date(s.calculatedAt) >= cutoffDate,
   );
-  
+
   if (scores.length < 2) {
     return {
       trend: "stable",
       changePercent: 0,
-      dataPoints: scores.map((s: { calculatedAt: Date | null; overallScore: number | null }) => ({ date: s.calculatedAt || new Date(), score: s.overallScore || 0 })),
+      dataPoints: scores.map((s: { calculatedAt: Date | null; overallScore: number | null }) => ({
+        date: s.calculatedAt || new Date(),
+        score: s.overallScore || 0,
+      })),
     };
   }
 
@@ -3151,7 +3316,10 @@ export async function getComplianceTrend(orgProfileId: string, days: number = 30
   return {
     trend,
     changePercent,
-    dataPoints: scores.map((s: { calculatedAt: Date | null; overallScore: number | null }) => ({ date: s.calculatedAt || new Date(), score: s.overallScore || 0 })),
+    dataPoints: scores.map((s: { calculatedAt: Date | null; overallScore: number | null }) => ({
+      date: s.calculatedAt || new Date(),
+      score: s.overallScore || 0,
+    })),
   };
 }
 
@@ -3172,52 +3340,50 @@ const FAILURE_THRESHOLD_FOR_DEGRADATION = 5;
 export async function executeValidatorWithResilience(
   validatorName: string,
   validatorFn: ValidatorFunction,
-  integrationData: IntegrationData
+  integrationData: IntegrationData,
 ): Promise<ValidatorResilienceResult> {
   const correlationId = generateCorrelationId();
   const circuitBreakerId = `validator_${validatorName}`;
   const startTime = Date.now();
-  
+
   const circuitBreakerStatus = getCircuitBreakerStatus(circuitBreakerId);
   const degradationState = getDegradationState(validatorName);
-  
-  if (circuitBreakerStatus && circuitBreakerStatus.state === 'open') {
+
+  if (circuitBreakerStatus && circuitBreakerStatus.state === "open") {
     logAutomationEvent({
-      eventType: 'validation_skip',
-      category: 'failure',
-      severity: 'warning',
-      systemId: 'continuous-monitoring',
+      eventType: "validation_skip",
+      category: "failure",
+      severity: "warning",
+      systemId: "continuous-monitoring",
       operation: `validate:${validatorName}`,
-      status: 'skipped',
+      status: "skipped",
       metadata: {
         validatorName,
         correlationId,
-        circuitBreakerState: 'open',
+        circuitBreakerState: "open",
       },
     });
-    
+
     return {
       success: false,
-      circuitBreakerState: 'open',
+      circuitBreakerState: "open",
       correlationId,
       error: `Circuit breaker is open for validator ${validatorName}`,
     };
   }
-  
-  if (degradationState && degradationState.mode !== 'normal') {
-    const degradedResult = handleDegradedOperation(
-      validatorName,
-      `validate:${validatorName}`,
-      { integrationData }
-    );
-    
+
+  if (degradationState && degradationState.mode !== "normal") {
+    const degradedResult = handleDegradedOperation(validatorName, `validate:${validatorName}`, {
+      integrationData,
+    });
+
     logAutomationEvent({
-      eventType: 'validation_skip',
-      category: 'failure',
-      severity: 'warning',
-      systemId: 'continuous-monitoring',
+      eventType: "validation_skip",
+      category: "failure",
+      severity: "warning",
+      systemId: "continuous-monitoring",
       operation: `validate:${validatorName}`,
-      status: 'skipped',
+      status: "skipped",
       metadata: {
         validatorName,
         correlationId,
@@ -3225,7 +3391,7 @@ export async function executeValidatorWithResilience(
         action: degradedResult.action,
       },
     });
-    
+
     return {
       success: false,
       degraded: true,
@@ -3233,20 +3399,20 @@ export async function executeValidatorWithResilience(
       error: `Validator ${validatorName} is in ${degradationState.mode} mode. ${degradedResult.message}`,
     };
   }
-  
+
   try {
     const result = await executeWithCircuitBreaker(circuitBreakerId, async () => {
       return await validatorFn(integrationData);
     });
-    
+
     const duration = Date.now() - startTime;
-    
+
     recordHealthCheck(validatorName, true, duration);
-    
+
     validatorFailureCounts.delete(validatorName);
-    
+
     logSuccess(
-      'continuous-monitoring',
+      "continuous-monitoring",
       `validate:${validatorName}`,
       duration,
       {
@@ -3261,30 +3427,29 @@ export async function executeValidatorWithResilience(
         validatorName,
         correlationId,
         source: integrationData.source,
-      }
+      },
     );
-    
+
     return {
       result,
       success: true,
-      circuitBreakerState: 'closed',
+      circuitBreakerState: "closed",
       correlationId,
     };
-    
   } catch (error) {
     const duration = Date.now() - startTime;
     const errorMessage = error instanceof Error ? error.message : String(error);
-    
+
     recordHealthCheck(validatorName, false, duration, errorMessage);
-    
+
     const currentFailures = (validatorFailureCounts.get(validatorName) || 0) + 1;
     validatorFailureCounts.set(validatorName, currentFailures);
-    
+
     logFailure(
-      'continuous-monitoring',
+      "continuous-monitoring",
       `validate:${validatorName}`,
       {
-        code: 'VALIDATION_ERROR',
+        code: "VALIDATION_ERROR",
         message: errorMessage,
         stack: error instanceof Error ? error.stack : undefined,
       },
@@ -3293,19 +3458,22 @@ export async function executeValidatorWithResilience(
         correlationId,
         source: integrationData.source,
         consecutiveFailures: currentFailures,
-      }
+      },
     );
-    
+
     if (currentFailures >= FAILURE_THRESHOLD_FOR_DEGRADATION) {
-      enterDegradedMode(validatorName, `Validator failed ${currentFailures} consecutive times: ${errorMessage}`);
-      
+      enterDegradedMode(
+        validatorName,
+        `Validator failed ${currentFailures} consecutive times: ${errorMessage}`,
+      );
+
       logAutomationEvent({
-        eventType: 'degraded_mode_enter',
-        category: 'failure',
-        severity: 'warning',
-        systemId: 'continuous-monitoring',
+        eventType: "degraded_mode_enter",
+        category: "failure",
+        severity: "warning",
+        systemId: "continuous-monitoring",
         operation: `degradation:${validatorName}`,
-        status: 'success',
+        status: "success",
         metadata: {
           validatorName,
           correlationId,
@@ -3313,12 +3481,12 @@ export async function executeValidatorWithResilience(
         },
       });
     }
-    
+
     const updatedCircuitStatus = getCircuitBreakerStatus(circuitBreakerId);
-    
+
     return {
       success: false,
-      circuitBreakerState: updatedCircuitStatus?.state || 'unknown',
+      circuitBreakerState: updatedCircuitStatus?.state || "unknown",
       correlationId,
       error: errorMessage,
     };
@@ -3328,42 +3496,44 @@ export async function executeValidatorWithResilience(
 let monitoringResilienceInitialized = false;
 
 const VALIDATOR_NAMES: ControlCategory[] = [
-  'access_control',
-  'encryption',
-  'audit_logging',
-  'backup',
-  'vulnerability_management',
-  'data_protection',
-  'incident_response',
-  'identity_management',
-  'network_security',
-  'endpoint_security',
-  'data_classification',
-  'change_management',
-  'vendor_security',
-  'privacy_controls',
-  'identity_governance',
-  'security_awareness',
+  "access_control",
+  "encryption",
+  "audit_logging",
+  "backup",
+  "vulnerability_management",
+  "data_protection",
+  "incident_response",
+  "identity_management",
+  "network_security",
+  "endpoint_security",
+  "data_classification",
+  "change_management",
+  "vendor_security",
+  "privacy_controls",
+  "identity_governance",
+  "security_awareness",
 ];
 
 export function initializeMonitoringResilience(): void {
   if (monitoringResilienceInitialized) {
-    logger.info('[ContinuousMonitoring] Monitoring resilience already initialized');
+    logger.info("[ContinuousMonitoring] Monitoring resilience already initialized");
     return;
   }
-  
-  logger.info('[ContinuousMonitoring] Initializing monitoring resilience system...');
-  
-  initializeDegradationState('continuous-monitoring', 'Continuous Monitoring', 'validator');
-  
+
+  logger.info("[ContinuousMonitoring] Initializing monitoring resilience system...");
+
+  initializeDegradationState("continuous-monitoring", "Continuous Monitoring", "validator");
+
   for (const validatorName of VALIDATOR_NAMES) {
-    initializeDegradationState(validatorName, `${validatorName} Validator`, 'validator');
+    initializeDegradationState(validatorName, `${validatorName} Validator`, "validator");
   }
-  
+
   monitoringResilienceInitialized = true;
-  
-  logger.info(`[ContinuousMonitoring] Initialized degradation states for ${VALIDATOR_NAMES.length + 1} validators`);
-  logger.info('[ContinuousMonitoring] Monitoring resilience system ready');
+
+  logger.info(
+    `[ContinuousMonitoring] Initialized degradation states for ${VALIDATOR_NAMES.length + 1} validators`,
+  );
+  logger.info("[ContinuousMonitoring] Monitoring resilience system ready");
 }
 
 export function getMonitoringResilienceStatus(): {
@@ -3375,18 +3545,18 @@ export function getMonitoringResilienceStatus(): {
     consecutiveFailures: number;
   }>;
 } {
-  const validatorStates = VALIDATOR_NAMES.map(validatorName => {
+  const validatorStates = VALIDATOR_NAMES.map((validatorName) => {
     const cbStatus = getCircuitBreakerStatus(`validator_${validatorName}`);
     const degradation = getDegradationState(validatorName);
-    
+
     return {
       validatorName,
       circuitBreakerState: cbStatus?.state || null,
-      isDegraded: degradation ? degradation.mode !== 'normal' : false,
+      isDegraded: degradation ? degradation.mode !== "normal" : false,
       consecutiveFailures: validatorFailureCounts.get(validatorName) || 0,
     };
   });
-  
+
   return {
     initialized: monitoringResilienceInitialized,
     validatorStates,
@@ -3395,7 +3565,7 @@ export function getMonitoringResilienceStatus(): {
 
 export async function runValidationWithResilience(
   validatorCategory: ControlCategory,
-  integrationData: IntegrationData
+  integrationData: IntegrationData,
 ): Promise<ValidatorResilienceResult> {
   const validatorMap: Record<ControlCategory, ValidatorFunction> = {
     access_control: validateAccessControl,
@@ -3415,9 +3585,9 @@ export async function runValidationWithResilience(
     identity_governance: validateIdentityGovernance,
     security_awareness: validateSecurityAwareness,
   };
-  
+
   const validatorFn = validatorMap[validatorCategory];
-  
+
   if (!validatorFn) {
     return {
       success: false,
@@ -3425,6 +3595,6 @@ export async function runValidationWithResilience(
       error: `Unknown validator category: ${validatorCategory}`,
     };
   }
-  
+
   return executeValidatorWithResilience(validatorCategory, validatorFn, integrationData);
 }

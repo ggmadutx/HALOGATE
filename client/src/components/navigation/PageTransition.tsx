@@ -197,8 +197,14 @@ export function PageTransition({ children }: PageTransitionProps) {
               animate={{ opacity: [0, 1, 1, 0] }}
               transition={{ duration: GATE_DURATION_S, times: [0, 0.3, 0.7, 1] }}
             >
-              <div className="w-12 h-px ml-auto" style={{ backgroundColor: "rgba(100,255,218,0.5)" }} />
-              <div className="w-px h-12 ml-auto" style={{ backgroundColor: "rgba(100,255,218,0.5)" }} />
+              <div
+                className="w-12 h-px ml-auto"
+                style={{ backgroundColor: "rgba(100,255,218,0.5)" }}
+              />
+              <div
+                className="w-px h-12 ml-auto"
+                style={{ backgroundColor: "rgba(100,255,218,0.5)" }}
+              />
             </motion.div>
 
             <motion.div
@@ -217,8 +223,14 @@ export function PageTransition({ children }: PageTransitionProps) {
               animate={{ opacity: [0, 1, 1, 0] }}
               transition={{ duration: GATE_DURATION_S, times: [0, 0.3, 0.7, 1] }}
             >
-              <div className="w-px h-12 ml-auto" style={{ backgroundColor: "rgba(100,255,218,0.5)" }} />
-              <div className="w-12 h-px ml-auto" style={{ backgroundColor: "rgba(100,255,218,0.5)" }} />
+              <div
+                className="w-px h-12 ml-auto"
+                style={{ backgroundColor: "rgba(100,255,218,0.5)" }}
+              />
+              <div
+                className="w-12 h-px ml-auto"
+                style={{ backgroundColor: "rgba(100,255,218,0.5)" }}
+              />
             </motion.div>
           </motion.div>
         )}

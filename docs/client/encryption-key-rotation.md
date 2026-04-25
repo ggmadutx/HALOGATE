@@ -11,12 +11,14 @@ Encryption key rotation is the process of regularly changing the cryptographic k
 ### Why We Rotate Keys
 
 **Security Best Practices:**
+
 - Limits exposure if a key is ever compromised
 - Reduces the amount of data encrypted with any single key
 - Meets compliance requirements (GDPR, SOC 2, ISO 27001)
 - Industry standard recommended by NIST and other security organizations
 
 **Compliance Requirements:**
+
 - ✅ GDPR Article 32: State-of-the-art encryption measures
 - ✅ SOC 2: Logical and physical access controls
 - ✅ ISO 27001: Cryptographic key management
@@ -54,12 +56,14 @@ Halogate automatically rotates your encryption keys on the **1st of every month 
 ### Zero Impact on Your Workflow
 
 **During key rotation:**
+
 - ✅ All files remain accessible
 - ✅ No downtime or service interruption
 - ✅ Upload and download operations continue normally
 - ✅ No action required from your team
 
 **Performance:**
+
 - Average rotation time: 45 minutes for 10,000 files
 - Processing speed: ~50 small files per second
 - Scheduled during off-peak hours to minimize impact
@@ -108,6 +112,7 @@ You may want to manually rotate encryption keys in these scenarios:
 ### How to Manually Rotate Keys
 
 **Prerequisites:**
+
 - Admin role in Halogate
 - Multi-factor authentication enabled
 - System health check passed
@@ -139,7 +144,7 @@ You may want to manually rotate encryption keys in these scenarios:
 **Typical Timeline:**
 
 | File Count | Average Duration |
-|------------|------------------|
+| ---------- | ---------------- |
 | 1,000      | 5-10 minutes     |
 | 10,000     | 45-60 minutes    |
 | 100,000    | 5-6 hours        |
@@ -149,12 +154,14 @@ You may want to manually rotate encryption keys in these scenarios:
 ### Encryption Standards
 
 **Algorithm:** AES-256-GCM (Advanced Encryption Standard)
+
 - Industry-standard encryption used by banks and governments
 - 256-bit key size (340,282,366,920,938,463,463,374,607,431,768,211,456 possible keys)
 - Authenticated encryption (detects tampering)
 - FIPS 140-2 approved
 
 **Key Generation:**
+
 - Cryptographically secure random number generator
 - Unique initialization vector (IV) per file
 - Authentication tag for integrity verification
@@ -165,18 +172,21 @@ You may want to manually rotate encryption keys in these scenarios:
 Your organization can access the following compliance evidence:
 
 **Audit Trail:**
+
 - Complete rotation history with timestamps
 - User who initiated each rotation
 - Success/failure status for each file
 - Verification results
 
 **Compliance Reports:**
+
 - SOC 2 attestation (CC6.1 - Encryption Key Management)
 - ISO 27001 evidence (A.10.1.1 - Cryptographic Controls)
 - GDPR Article 32 documentation
 - Annual penetration test results
 
 **Export Options:**
+
 - CSV export of rotation history
 - PDF compliance report
 - API access for SIEM integration
@@ -184,11 +194,13 @@ Your organization can access the following compliance evidence:
 ### Data Retention
 
 **Old Encryption Keys:**
+
 - Retained for **90 days** after rotation
 - Enables backup restoration if needed
 - Securely deleted after retention period
 
 **Rotation Backups:**
+
 - Full backup created before each rotation
 - Stored in separate location from production files
 - Encrypted with same security standards
@@ -217,6 +229,7 @@ If rotation fails mid-process:
 **Standard Plan:** Monthly rotation at 2:00 AM (fixed schedule)
 
 **Enterprise Plan:** Custom rotation schedule options:
+
 - Weekly, bi-weekly, monthly, quarterly
 - Custom time window (e.g., Sundays at 3:00 AM)
 - Manual-only rotation (no automated schedule)
@@ -281,16 +294,19 @@ Halogate's automated rotation ensures continuous compliance.
 ### Support Resources
 
 **Documentation:**
+
 - Technical Guide: `/docs/encryption-key-rotation`
 - API Reference: `/docs/api/encryption`
 - Compliance Evidence: `/docs/compliance/encryption`
 
 **Contact Support:**
+
 - Email: support@halogate.io
 - Live Chat: Available in dashboard (bottom right)
 - Phone: +1 (555) 123-4567 (Enterprise only)
 
 **Emergency Rotation:**
+
 - For security incidents requiring immediate rotation
 - Contact: security@halogate.io
 - 24/7 response for Enterprise customers
@@ -298,6 +314,7 @@ Halogate's automated rotation ensures continuous compliance.
 ### Best Practices
 
 **For Admins:**
+
 1. ✅ Monitor rotation history quarterly
 2. ✅ Review failed rotations promptly
 3. ✅ Test manual rotation procedure annually
@@ -305,6 +322,7 @@ Halogate's automated rotation ensures continuous compliance.
 5. ✅ Document custom rotation schedules (if applicable)
 
 **For Security Teams:**
+
 1. ✅ Verify rotation completion notifications
 2. ✅ Export audit trail for SIEM integration
 3. ✅ Include rotation metrics in security dashboards

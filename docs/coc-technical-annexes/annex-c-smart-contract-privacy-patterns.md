@@ -128,6 +128,7 @@ contract PrivateNFT {
 ```
 
 **Privacy Properties**:
+
 - ✅ Owner addresses not publicly visible
 - ✅ Ownership verifiable by owner (via salt reveal)
 - ✅ Transfer history private
@@ -217,6 +218,7 @@ contract PrivacyEmergency is Pausable, AccessControl {
 ```
 
 **Privacy Properties**:
+
 - ✅ Emergency stop for privacy breaches
 - ✅ Role-based authorization (multi-sig recommended)
 - ✅ Audit trail of privacy incidents
@@ -278,6 +280,7 @@ contract MinimalEvents {
 ```
 
 **Privacy Properties**:
+
 - ✅ No PII in events
 - ✅ Events remain useful for indexing
 - ✅ GDPR erasure compatible (delete off-chain data)
@@ -378,6 +381,7 @@ contract PrivacyAccessControl is AccessControl {
 ```
 
 **Privacy Properties**:
+
 - ✅ Role-based access control (RBAC)
 - ✅ Purpose logging for accountability
 - ✅ Data subject self-service
@@ -487,6 +491,7 @@ contract PrivacyUpgradeable is UUPSUpgradeable, OwnableUpgradeable {
 ```
 
 **Privacy Properties**:
+
 - ✅ Bug fixes possible (unlike immutable contracts)
 - ✅ Transparency (upgrade events logged)
 - ✅ Governance (multi-sig recommended for upgrades)
@@ -597,12 +602,14 @@ contract ZKPrivacyVerification {
 ```
 
 **Privacy Properties**:
+
 - ✅ Maximum privacy (zero knowledge)
 - ✅ No personal data stored
 - ✅ Trustless verification
 - ✅ Composable (use across contracts)
 
 **Circom Circuit** (off-chain, generates proof):
+
 ```circom
 pragma circom 2.0.0;
 
@@ -750,6 +757,7 @@ contract GDPRCompliant is IGDPR {
 ```
 
 **Privacy Properties**:
+
 - ✅ Standardized GDPR rights interface
 - ✅ Self-service for data subjects
 - ✅ Audit trail of rights exercises
@@ -812,13 +820,13 @@ describe("MinimalEvents Privacy Tests", function () {
     const receipt = await tx.wait();
 
     // Get event
-    const event = receipt.events.find(e => e.event === "UserRegistered");
+    const event = receipt.events.find((e) => e.event === "UserRegistered");
 
     // Assert: Only hash emitted, no PII
     expect(event.args.profileHash).to.equal(profileHash);
-    expect(event.args.user).to.be.properAddress;  // Address OK
-    expect(event.args).to.not.have.property("name");  // No name!
-    expect(event.args).to.not.have.property("email");  // No email!
+    expect(event.args.user).to.be.properAddress; // Address OK
+    expect(event.args).to.not.have.property("name"); // No name!
+    expect(event.args).to.not.have.property("email"); // No email!
   });
 
   it("Should support data erasure", async function () {
@@ -869,9 +877,7 @@ describe("End-to-End Privacy Tests", function () {
     await contract.connect(user).eraseMyData();
 
     // 7. Verify erasure
-    await expect(
-      contract.connect(user).getMyData()
-    ).to.be.revertedWith("Data has been erased");
+    await expect(contract.connect(user).getMyData()).to.be.revertedWith("Data has been erased");
   });
 });
 ```
@@ -886,24 +892,28 @@ describe("End-to-End Privacy Tests", function () {
 ## Smart Contract Privacy Review Checklist
 
 ### Data Storage
+
 - [ ] No unencrypted PII in contract storage
 - [ ] Minimal on-chain personal data
 - [ ] Off-chain storage references only (hashes, pointers)
 - [ ] Storage slots documented with privacy impact
 
 ### Events
+
 - [ ] No PII in event parameters
 - [ ] Events use identifiers/hashes only
 - [ ] Event indexing strategy documented
 - [ ] Block explorer exposure considered
 
 ### Access Controls
+
 - [ ] Sensitive functions restricted
 - [ ] Role-based access control implemented
 - [ ] Data subject can access own data
 - [ ] Audit logs for sensitive operations
 
 ### GDPR Rights
+
 - [ ] Access interface implemented (Article 15)
 - [ ] Rectification supported (Article 16)
 - [ ] Erasure mechanism present (Article 17)
@@ -911,12 +921,14 @@ describe("End-to-End Privacy Tests", function () {
 - [ ] Objection mechanism (Article 21)
 
 ### Emergency Controls
+
 - [ ] Pause mechanism for privacy incidents
 - [ ] Upgrade path for privacy bugs
 - [ ] Emergency contact designated
 - [ ] Incident response procedures documented
 
 ### Testing
+
 - [ ] Privacy unit tests written
 - [ ] Integration tests cover GDPR rights
 - [ ] Event emission tested (no PII)
@@ -924,6 +936,7 @@ describe("End-to-End Privacy Tests", function () {
 - [ ] Gas costs analyzed (on-chain storage expensive)
 
 ### Documentation
+
 - [ ] DPIA completed
 - [ ] Privacy notice updated
 - [ ] ROPA entry created
@@ -962,6 +975,7 @@ describe("End-to-End Privacy Tests", function () {
 ---
 
 **Document Control**:
+
 - Version: 1.0
 - Date: January 2026
 - Author: Halogate Smart Contract Team

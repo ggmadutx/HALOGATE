@@ -85,12 +85,8 @@ export async function writeSystemInventorySnapshot(): Promise<void> {
     const lines: string[] = [];
     lines.push("# Halogate Live System Inventory");
     lines.push("");
-    lines.push(
-      "_Auto-generated at server boot by `server/lib/inventorySnapshot.ts`._",
-    );
-    lines.push(
-      "_Source of truth for what is **actually seeded in the database** right now._",
-    );
+    lines.push("_Auto-generated at server boot by `server/lib/inventorySnapshot.ts`._");
+    lines.push("_Source of truth for what is **actually seeded in the database** right now._");
     lines.push("_Do not edit by hand — overwritten on every boot._");
     lines.push("");
     lines.push(`Generated: ${new Date().toISOString()}`);
@@ -100,9 +96,7 @@ export async function writeSystemInventorySnapshot(): Promise<void> {
     lines.push(
       `- **Total compliance frameworks (rows):** ${frameworks.length} (active: ${active.length}, inactive: ${inactive.length})`,
     );
-    lines.push(
-      `- **Total compliance_controls rows (across all frameworks):** ${totalControls}`,
-    );
+    lines.push(`- **Total compliance_controls rows (across all frameworks):** ${totalControls}`);
     lines.push("");
 
     if (dupes.length) {
@@ -125,13 +119,10 @@ export async function writeSystemInventorySnapshot(): Promise<void> {
       const items = byJurisdiction.get(j) ?? [];
       lines.push(`### ${j} (${items.length})`);
       lines.push("");
-      items.sort((a, b) =>
-        (a.shortCode ?? a.name).localeCompare(b.shortCode ?? b.name),
-      );
+      items.sort((a, b) => (a.shortCode ?? a.name).localeCompare(b.shortCode ?? b.name));
       for (const it of items) {
         const code = it.shortCode ? `\`${it.shortCode}\`` : "—";
-        const ct =
-          typeof it.controlCount === "number" ? ` · ${it.controlCount} ctrls` : "";
+        const ct = typeof it.controlCount === "number" ? ` · ${it.controlCount} ctrls` : "";
         lines.push(`- ${code} — ${it.name}${ct}`);
       }
       lines.push("");

@@ -17,55 +17,56 @@ export interface TimelineEvent {
 
 /**
  * Forensic Timeline Service
- * 
- * Orchestrates the "Time-Travel" audit experience by interleaving 
+ *
+ * Orchestrates the "Time-Travel" audit experience by interleaving
  * agentic reasoning traces with cryptographically anchored evidence.
  */
 class ForensicTimelineService {
-  
   /**
    * Retrieves a unified timeline for a specific org profile
    */
   public async getTimeline(
-    orgProfileId: string, 
-    options: { limit?: number; start?: Date; end?: Date } = {}
+    orgProfileId: string,
+    options: { limit?: number; start?: Date; end?: Date } = {},
   ): Promise<TimelineEvent[]> {
     const { limit = 50, start, end } = options;
-    
+
     logger.info(`[ForensicTimeline] Fetching history for Org [${orgProfileId}]`);
 
     // 1. Fetch Agent Decisions (Forensic Blocks)
-    const reasoningLogs = await db.select()
+    const reasoningLogs = await db
+      .select()
       .from(auditLogs)
       .where(
         and(
           eq(auditLogs.orgProfileId, orgProfileId),
           eq(auditLogs.resourceType, "AGENTIC_AUTONOMY"),
           start ? gte(auditLogs.createdAt, start) : undefined,
-          end ? lte(auditLogs.createdAt, end) : undefined
-        )
+          end ? lte(auditLogs.createdAt, end) : undefined,
+        ),
       )
       .orderBy(desc(auditLogs.createdAt))
       .limit(limit);
 
     // 2. Fetch Evidence Milestones (Anchored Packs)
-    // Note: auditEvidencePackages.orgProfileId is an integer in some schemas, 
+    // Note: auditEvidencePackages.orgProfileId is an integer in some schemas,
     // but varchar context is used in others. Handling cautiously.
-    const evidencePacks = await db.select()
+    const evidencePacks = await db
+      .select()
       .from(auditEvidencePackages)
       .where(
         and(
           eq(sql`${auditEvidencePackages.orgProfileId}::text`, orgProfileId),
           start ? gte(auditEvidencePackages.generatedAt, start) : undefined,
-          end ? lte(auditEvidencePackages.generatedAt, end) : undefined
-        )
+          end ? lte(auditEvidencePackages.generatedAt, end) : undefined,
+        ),
       )
       .orderBy(desc(auditEvidencePackages.generatedAt))
       .limit(limit);
 
     // 3. Map and Interleave
     const timeline: TimelineEvent[] = [
-      ...reasoningLogs.map(log => ({
+      ...reasoningLogs.map((log) => ({
         id: log.id,
         type: "REASONING_BLOCK" as const,
         timestamp: log.createdAt!,
@@ -76,10 +77,10 @@ class ForensicTimelineService {
         previousHash: log.previousHash,
         metadata: {
           agentId: log.resourceId,
-          userName: log.userName
-        }
+          userName: log.userName,
+        },
       })),
-      ...evidencePacks.map(pack => ({
+      ...evidencePacks.map((pack) => ({
         id: pack.id,
         type: "EVIDENCE_ANCHOR" as const,
         timestamp: pack.generatedAt!,
@@ -88,14 +89,14 @@ class ForensicTimelineService {
         details: {
           totalItems: pack.totalEvidenceItems,
           merkleRoot: pack.merkleRoot,
-          txHash: pack.blockchainTxHash
+          txHash: pack.blockchainTxHash,
         },
         integrityHash: pack.integrityHash,
         metadata: {
           frameworks: pack.frameworkScope,
-          status: pack.status
-        }
-      }))
+          status: pack.status,
+        },
+      })),
     ];
 
     // Final Sort and return
@@ -106,17 +107,13 @@ class ForensicTimelineService {
    * Retrieves a specific "Point in Time" summary
    */
   public async getSnapshotAt(orgProfileId: string, timestamp: Date) {
-    // In a real implementation, this would reconstruct the DB state 
+    // In a real implementation, this would reconstruct the DB state
     // using the audit log's before/after states.
     // For the Sovereign Scrubber, we return the closest reasoning trace.
-    const [log] = await db.select()
+    const [log] = await db
+      .select()
       .from(auditLogs)
-      .where(
-        and(
-          eq(auditLogs.orgProfileId, orgProfileId),
-          lte(auditLogs.createdAt, timestamp)
-        )
-      )
+      .where(and(eq(auditLogs.orgProfileId, orgProfileId), lte(auditLogs.createdAt, timestamp)))
       .orderBy(desc(auditLogs.createdAt))
       .limit(1);
 

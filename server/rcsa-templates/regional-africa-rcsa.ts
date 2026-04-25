@@ -1,7 +1,7 @@
 import type { RCSAEnhancedControl } from "./emerging-rcsa";
 
 function createNGSECControl(
-  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">
+  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">,
 ): RCSAEnhancedControl {
   return {
     ...params,
@@ -11,7 +11,7 @@ function createNGSECControl(
 }
 
 function createKEVASPControl(
-  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">
+  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">,
 ): RCSAEnhancedControl {
   return {
     ...params,
@@ -21,7 +21,7 @@ function createKEVASPControl(
 }
 
 function createZAFSCAControl(
-  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">
+  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">,
 ): RCSAEnhancedControl {
   return {
     ...params,
@@ -50,8 +50,8 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Capital adequacy documentation (NGN 30M minimum)",
         "Sponsored individual registration records",
         "Annual compliance attestation submissions",
-        "Material change notifications to SEC"
-      ]
+        "Material change notifications to SEC",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -59,16 +59,17 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 5
+      residualImpact: 5,
     },
     testProcedures: [
       {
         procedureId: "NG-SEC-LIC-001-T1",
-        description: "Verify current SEC ARIP registration validity and authorized activities scope",
+        description:
+          "Verify current SEC ARIP registration validity and authorized activities scope",
         testType: "inspection",
         sampleSize: "100% of licenses held",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NG-SEC-LIC-001-T2",
@@ -76,7 +77,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "Monthly capital statements",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NG-SEC-LIC-001-T3",
@@ -84,17 +85,22 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All sponsored individuals",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["SEC Nigeria ARIP Rules", "Investments and Securities Act 2007", "SEC Digital Assets Rules 2022"],
+    regulationMappings: [
+      "SEC Nigeria ARIP Rules",
+      "Investments and Securities Act 2007",
+      "SEC Digital Assets Rules 2022",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "financial_services", "fintech"],
     priority: "critical",
-    implementationGuidance: "Establish dedicated SEC compliance function. Maintain capital adequacy monitoring dashboard with daily checks. Create sponsored individual tracking system. Implement automated monthly SEC reporting pipeline.",
+    implementationGuidance:
+      "Establish dedicated SEC compliance function. Maintain capital adequacy monitoring dashboard with daily checks. Create sponsored individual tracking system. Implement automated monthly SEC reporting pipeline.",
     controlOwner: "Chief Compliance Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createNGSECControl({
@@ -112,8 +118,8 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Customer risk assessment methodology",
         "Transaction monitoring rules and NFIU thresholds",
         "STR filing records via goAML platform",
-        "CBN banking compliance documentation"
-      ]
+        "CBN banking compliance documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -121,7 +127,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -130,15 +136,16 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Complete AML program",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "NG-SEC-AML-001-T2",
-        description: "Test transaction monitoring system effectiveness and NFIU threshold compliance",
+        description:
+          "Test transaction monitoring system effectiveness and NFIU threshold compliance",
         testType: "reperformance",
         sampleSize: "50 high-risk transactions",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NG-SEC-AML-001-T3",
@@ -146,17 +153,22 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All STRs filed in period",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["Money Laundering (Prevention and Prohibition) Act 2022", "CBN AML/CFT Regulations 2013", "NFIU Act 2018"],
+    regulationMappings: [
+      "Money Laundering (Prevention and Prohibition) Act 2022",
+      "CBN AML/CFT Regulations 2013",
+      "NFIU Act 2018",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Integrate with NFIU goAML reporting platform. Maintain CBN-compliant banking relationships. Implement travel rule compliance for transactions above NFIU thresholds. Train staff on Nigeria-specific AML typologies.",
+    implementationGuidance:
+      "Integrate with NFIU goAML reporting platform. Maintain CBN-compliant banking relationships. Implement travel rule compliance for transactions above NFIU thresholds. Train staff on Nigeria-specific AML typologies.",
     controlOwner: "Money Laundering Reporting Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createNGSECControl({
@@ -174,8 +186,8 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Transaction volume summaries with reconciliation",
         "Capital adequacy reports",
         "Incident reports submitted within required timelines",
-        "Quarterly compliance attestation"
-      ]
+        "Quarterly compliance attestation",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -183,7 +195,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -192,7 +204,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All monthly reports in period",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NG-SEC-RPT-001-T2",
@@ -200,17 +212,18 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "3 months of data",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SEC ARIP Reporting Requirements", "SEC Digital Assets Rules 2022"],
     industryRelevance: ["cryptocurrency", "digital_assets"],
     priority: "high",
-    implementationGuidance: "Build automated reporting pipeline from trading systems to SEC format. Implement data reconciliation checks before submission. Maintain audit trail of all submissions and SEC acknowledgments.",
+    implementationGuidance:
+      "Build automated reporting pipeline from trading systems to SEC format. Implement data reconciliation checks before submission. Maintain audit trail of all submissions and SEC acknowledgments.",
     controlOwner: "Head of Compliance",
     frequency: "monthly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createNGSECControl({
@@ -228,8 +241,8 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Counterparty VASP verification records",
         "Transaction data with originator/beneficiary information",
         "Failed transfer handling procedures",
-        "Threshold monitoring configuration"
-      ]
+        "Threshold monitoring configuration",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -237,7 +250,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 3,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -246,7 +259,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "30 qualifying transactions",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NG-SEC-TR-001-T2",
@@ -254,17 +267,22 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "walkthrough",
         sampleSize: "10 counterparty interactions",
         frequency: "semi-annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["FATF Recommendation 16", "NFIU Travel Rule Guidance", "SEC ARIP Travel Rule Conditions"],
+    regulationMappings: [
+      "FATF Recommendation 16",
+      "NFIU Travel Rule Guidance",
+      "SEC ARIP Travel Rule Conditions",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets"],
     priority: "high",
-    implementationGuidance: "Deploy TRISA or OpenVASP protocol integration. Implement counterparty VASP directory. Build sunrise rule handling for non-compliant jurisdictions. Create unhosted wallet risk assessment process.",
+    implementationGuidance:
+      "Deploy TRISA or OpenVASP protocol integration. Implement counterparty VASP directory. Build sunrise rule handling for non-compliant jurisdictions. Create unhosted wallet risk assessment process.",
     controlOwner: "Head of Compliance Technology",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createNGSECControl({
@@ -282,8 +300,8 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Cold storage wallet configurations with multi-sig setup",
         "Monthly proof-of-reserves attestation reports",
         "Insurance coverage documentation for custodied assets",
-        "Reconciliation records between on-chain and off-chain records"
-      ]
+        "Reconciliation records between on-chain and off-chain records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -291,7 +309,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 5
+      residualImpact: 5,
     },
     testProcedures: [
       {
@@ -300,7 +318,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All custody wallets",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NG-SEC-CUS-001-T2",
@@ -308,17 +326,18 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All cold storage wallets",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SEC ARIP Custody Requirements", "SEC Digital Assets Custody Rules 2022"],
     industryRelevance: ["cryptocurrency", "digital_assets", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Implement multi-sig cold storage with minimum 3-of-5 signing requirement. Deploy automated proof-of-reserves with Merkle tree attestation. Maintain insurance coverage meeting SEC minimum requirements.",
+    implementationGuidance:
+      "Implement multi-sig cold storage with minimum 3-of-5 signing requirement. Deploy automated proof-of-reserves with Merkle tree attestation. Maintain insurance coverage meeting SEC minimum requirements.",
     controlOwner: "Head of Operations",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -340,8 +359,8 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "CMA authorization documents",
         "Local entity incorporation certificate",
         "AML officer appointment documentation",
-        "Annual compliance reports to both regulators"
-      ]
+        "Annual compliance reports to both regulators",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -349,7 +368,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 5
+      residualImpact: 5,
     },
     testProcedures: [
       {
@@ -358,7 +377,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All registrations held",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "KE-VASP-LIC-001-T2",
@@ -366,17 +385,18 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All corporate records",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["Kenya VASP Act 2025", "Central Bank of Kenya Act", "Capital Markets Act"],
     industryRelevance: ["cryptocurrency", "digital_assets", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Establish local entity in Kenya. Engage local legal counsel familiar with both CBK and CMA requirements. Create dual-regulator compliance calendar. Implement automated renewal tracking for both registrations.",
+    implementationGuidance:
+      "Establish local entity in Kenya. Engage local legal counsel familiar with both CBK and CMA requirements. Create dual-regulator compliance calendar. Implement automated renewal tracking for both registrations.",
     controlOwner: "Chief Compliance Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createKEVASPControl({
@@ -394,8 +414,8 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "KRA iTax filing confirmations",
         "Payment receipts for duty remittance",
         "Reconciliation records between fees collected and duties remitted",
-        "Quarterly excise duty audit reports"
-      ]
+        "Quarterly excise duty audit reports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -403,7 +423,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -412,7 +432,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "100 transactions per month",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "KE-VASP-TAX-001-T2",
@@ -420,17 +440,22 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All monthly filings",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["Excise Duty Act 2015 (Amended)", "Kenya VASP Act 2025 Tax Provisions", "KRA Administration Act"],
+    regulationMappings: [
+      "Excise Duty Act 2015 (Amended)",
+      "Kenya VASP Act 2025 Tax Provisions",
+      "KRA Administration Act",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "fintech"],
     priority: "high",
-    implementationGuidance: "Build automated excise duty calculation into transaction processing pipeline. Integrate with KRA iTax platform for automated filing. Implement reconciliation dashboard showing collected vs remitted duties.",
+    implementationGuidance:
+      "Build automated excise duty calculation into transaction processing pipeline. Integrate with KRA iTax platform for automated filing. Implement reconciliation dashboard showing collected vs remitted duties.",
     controlOwner: "Head of Finance",
     frequency: "monthly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createKEVASPControl({
@@ -448,8 +473,8 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "CDD/EDD records for all customers",
         "Transaction monitoring rules and FRC thresholds",
         "STR filing records via goAML",
-        "AML training completion records"
-      ]
+        "AML training completion records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -457,7 +482,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 3,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -466,7 +491,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Complete AML program",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "KE-VASP-AML-001-T2",
@@ -474,17 +499,22 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "50 high-risk transactions",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["Proceeds of Crime and Anti-Money Laundering Act (POCAMLA)", "FRC Guidance Notes", "Kenya VASP Act 2025"],
+    regulationMappings: [
+      "Proceeds of Crime and Anti-Money Laundering Act (POCAMLA)",
+      "FRC Guidance Notes",
+      "Kenya VASP Act 2025",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets"],
     priority: "critical",
-    implementationGuidance: "Integrate with Kenya FRC goAML platform. Implement POCAMLA-aligned CDD procedures. Build enhanced monitoring for politically exposed persons (PEPs) and high-risk jurisdictions.",
+    implementationGuidance:
+      "Integrate with Kenya FRC goAML platform. Implement POCAMLA-aligned CDD procedures. Build enhanced monitoring for politically exposed persons (PEPs) and high-risk jurisdictions.",
     controlOwner: "Money Laundering Reporting Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createKEVASPControl({
@@ -502,8 +532,8 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Director appointments with residency documentation",
         "Registered office lease agreement",
         "Company secretary engagement letter",
-        "Annual returns filed with Registrar of Companies"
-      ]
+        "Annual returns filed with Registrar of Companies",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -511,7 +541,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 5
+      residualImpact: 5,
     },
     testProcedures: [
       {
@@ -520,17 +550,21 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All corporate records",
         frequency: "annual",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["Companies Act 2015 (Kenya)", "Kenya VASP Act 2025 Local Presence Requirements"],
+    regulationMappings: [
+      "Companies Act 2015 (Kenya)",
+      "Kenya VASP Act 2025 Local Presence Requirements",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets"],
     priority: "high",
-    implementationGuidance: "Engage Kenya-based corporate services firm. Ensure minimum two resident directors. Maintain physical office meeting regulatory requirements. File annual returns and maintain statutory registers.",
+    implementationGuidance:
+      "Engage Kenya-based corporate services firm. Ensure minimum two resident directors. Maintain physical office meeting regulatory requirements. File annual returns and maintain statutory registers.",
     controlOwner: "Company Secretary",
     frequency: "annual",
     automationLevel: "minimal",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createKEVASPControl({
@@ -548,8 +582,8 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Customer acknowledgment records",
         "Fee transparency dashboard screenshots",
         "Complaints register with resolution records",
-        "Investor education material and distribution logs"
-      ]
+        "Investor education material and distribution logs",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -557,7 +591,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -566,7 +600,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100 customer onboarding records",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "KE-VASP-CP-001-T2",
@@ -574,17 +608,21 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All complaints in period",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["Kenya VASP Act 2025 Consumer Protection Provisions", "CMA Investor Protection Guidelines"],
+    regulationMappings: [
+      "Kenya VASP Act 2025 Consumer Protection Provisions",
+      "CMA Investor Protection Guidelines",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "fintech"],
     priority: "high",
-    implementationGuidance: "Design multi-language risk warnings (English and Swahili). Build transparent fee calculator. Implement formal complaints procedure with CMA escalation. Create investor education program with assessment.",
+    implementationGuidance:
+      "Design multi-language risk warnings (English and Swahili). Build transparent fee calculator. Implement formal complaints procedure with CMA escalation. Create investor education program with assessment.",
     controlOwner: "Head of Customer Experience",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ============================================================================
@@ -606,8 +644,8 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Fit and proper declarations for key individuals",
         "Annual compliance report submissions",
         "FAIS Act conduct compliance documentation",
-        "Key individual and representative registration records"
-      ]
+        "Key individual and representative registration records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -615,7 +653,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 5
+      residualImpact: 5,
     },
     testProcedures: [
       {
@@ -624,7 +662,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All FSP licenses held",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ZA-FSCA-LIC-001-T2",
@@ -632,17 +670,22 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All key individuals",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["FAIS Act 37 of 2002", "FSCA Declaration of Crypto Assets 2022", "Fit and Proper Requirements 2017"],
+    regulationMappings: [
+      "FAIS Act 37 of 2002",
+      "FSCA Declaration of Crypto Assets 2022",
+      "Fit and Proper Requirements 2017",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Engage FAIS Act specialist. Ensure all key individuals meet fit and proper requirements. Implement CPD tracking for key individuals. Create FSCA compliance reporting calendar.",
+    implementationGuidance:
+      "Engage FAIS Act specialist. Ensure all key individuals meet fit and proper requirements. Implement CPD tracking for key individuals. Create FSCA compliance reporting calendar.",
     controlOwner: "Chief Compliance Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createZAFSCAControl({
@@ -660,8 +703,8 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Beneficial ownership verification records via CIPC",
         "Travel rule compliance for transactions above ZAR 25K",
         "FIC suspicious transaction reports",
-        "FATF greylisting action plan progress documentation"
-      ]
+        "FATF greylisting action plan progress documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -669,7 +712,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 3,
       residualLikelihood: 3,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -678,7 +721,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Complete AML program",
         frequency: "semi-annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ZA-FSCA-AML-001-T2",
@@ -686,7 +729,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "50 qualifying transactions",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ZA-FSCA-AML-001-T3",
@@ -694,17 +737,22 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "30 entity customers",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["FIC Act 38 of 2001", "FATF Mutual Evaluation 2021", "FIC Guidance Note 7A (Crypto)"],
+    regulationMappings: [
+      "FIC Act 38 of 2001",
+      "FATF Mutual Evaluation 2021",
+      "FIC Guidance Note 7A (Crypto)",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Implement enhanced CDD addressing FATF findings. Integrate with CIPC for beneficial ownership verification. Deploy travel rule solution at ZAR 25K threshold. Monitor FATF South Africa progress reports for action plan updates.",
+    implementationGuidance:
+      "Implement enhanced CDD addressing FATF findings. Integrate with CIPC for beneficial ownership verification. Deploy travel rule solution at ZAR 25K threshold. Monitor FATF South Africa progress reports for action plan updates.",
     controlOwner: "Money Laundering Reporting Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createZAFSCAControl({
@@ -722,8 +770,8 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "TCF outcome monitoring dashboard and reports",
         "Customer satisfaction survey results",
         "Complaints handling statistics and resolution rates",
-        "Product suitability assessment records"
-      ]
+        "Product suitability assessment records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -731,7 +779,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -740,7 +788,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All TCF metrics",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ZA-FSCA-TCF-001-T2",
@@ -748,17 +796,22 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All complaints in period",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["FAIS Act TCF Framework", "FSCA Conduct Standards", "Financial Sector Conduct Authority Regulatory Strategy"],
+    regulationMappings: [
+      "FAIS Act TCF Framework",
+      "FSCA Conduct Standards",
+      "Financial Sector Conduct Authority Regulatory Strategy",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "financial_services"],
     priority: "high",
-    implementationGuidance: "Map all crypto products against six FSCA TCF outcomes. Implement customer outcome monitoring. Create accessible complaints mechanism with FAIS Ombud escalation. Conduct regular product suitability reviews.",
+    implementationGuidance:
+      "Map all crypto products against six FSCA TCF outcomes. Implement customer outcome monitoring. Create accessible complaints mechanism with FAIS Ombud escalation. Conduct regular product suitability reviews.",
     controlOwner: "Head of Customer Experience",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createZAFSCAControl({
@@ -776,8 +829,8 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "CTR filing records via goAML",
         "STR filing records with FIC acknowledgment",
         "Annual FIC compliance return submissions",
-        "Risk Management and Compliance Programme (RMCP)"
-      ]
+        "Risk Management and Compliance Programme (RMCP)",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -785,7 +838,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -794,7 +847,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All registration records",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ZA-FSCA-FIC-001-T2",
@@ -802,17 +855,18 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All filings in period",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["FIC Act 38 of 2001", "FIC Guidance Note 7A", "FIC Regulations 2024"],
     industryRelevance: ["cryptocurrency", "digital_assets", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Register with FIC as accountable institution under Schedule 1. Integrate with FIC goAML platform. Implement automated CTR threshold detection. Create STR filing workflow with quality review. Submit RMCP for FIC approval.",
+    implementationGuidance:
+      "Register with FIC as accountable institution under Schedule 1. Integrate with FIC goAML platform. Implement automated CTR threshold detection. Create STR filing workflow with quality review. Submit RMCP for FIC approval.",
     controlOwner: "Money Laundering Reporting Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createZAFSCAControl({
@@ -830,8 +884,8 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Cold storage wallet audit reports",
         "Monthly proof-of-reserves attestation",
         "Client asset reconciliation records",
-        "Insurance coverage for custodied assets"
-      ]
+        "Insurance coverage for custodied assets",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -839,7 +893,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 5
+      residualImpact: 5,
     },
     testProcedures: [
       {
@@ -848,7 +902,7 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All custody wallets",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ZA-FSCA-CUST-001-T2",
@@ -856,16 +910,21 @@ export const REGIONAL_AFRICA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All insurance policies",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["FAIS Act Client Asset Requirements", "FSCA Crypto Asset Declaration 2022", "King IV Governance Requirements"],
+    regulationMappings: [
+      "FAIS Act Client Asset Requirements",
+      "FSCA Crypto Asset Declaration 2022",
+      "King IV Governance Requirements",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Deploy segregated wallet architecture with on-chain verification. Implement automated proof-of-reserves attestation. Maintain comprehensive insurance coverage. Create FSCA-aligned record keeping for all client asset movements.",
+    implementationGuidance:
+      "Deploy segregated wallet architecture with on-chain verification. Implement automated proof-of-reserves attestation. Maintain comprehensive insurance coverage. Create FSCA-aligned record keeping for all client asset movements.",
     controlOwner: "Head of Operations",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 ];

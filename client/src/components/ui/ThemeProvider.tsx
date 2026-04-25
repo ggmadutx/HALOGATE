@@ -86,14 +86,17 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   }, [theme]);
 
-  const setTheme = useCallback((newTheme: Theme) => {
-    setThemeState(newTheme);
-    setStoredTheme(newTheme);
+  const setTheme = useCallback(
+    (newTheme: Theme) => {
+      setThemeState(newTheme);
+      setStoredTheme(newTheme);
 
-    if (isAuthenticated) {
-      updatePreferencesMutation.mutate(newTheme);
-    }
-  }, [isAuthenticated, updatePreferencesMutation]);
+      if (isAuthenticated) {
+        updatePreferencesMutation.mutate(newTheme);
+      }
+    },
+    [isAuthenticated, updatePreferencesMutation],
+  );
 
   const toggleTheme = useCallback(() => {
     const newTheme = theme === "light" ? "dark" : "light";

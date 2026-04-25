@@ -8,16 +8,16 @@ import { logger } from "../logger";
 
 /**
  * Institutional Audit Exporter
- * 
- * Generates the "Auditor's Golden Package": A cryptographically sealed ZIP 
+ *
+ * Generates the "Auditor's Golden Package": A cryptographically sealed ZIP
  * containing all forensic evidence for institutional verification.
  */
 class InstitutionalAuditExporter {
   /**
    * Generates a streaming ZIP package for an organization
    */
-  public async generateForensicPackage(orgProfileId: string): Promise<{ 
-    archive: archiver.Archiver; 
+  public async generateForensicPackage(orgProfileId: string): Promise<{
+    archive: archiver.Archiver;
     filename: string;
   }> {
     logger.info(`[AuditExporter] Initializing institutional package for Org: ${orgProfileId}`);
@@ -28,7 +28,7 @@ class InstitutionalAuditExporter {
 
     // 1. Fetch Certification Data
     const certRecord = await sovereignAuditService.getCertificationRecord(orgProfileId);
-    
+
     // 2. Add Affirmation Certificate (PDF)
     const pdfBuffer = await sovereignReportPdfService.generateAffirmationCertificate(certRecord);
     archive.append(pdfBuffer, { name: "AFFIRMATION_CERTIFICATE.pdf" });
@@ -38,18 +38,21 @@ class InstitutionalAuditExporter {
       where: eq(burnInTelemetry.orgProfileId, orgProfileId),
       orderBy: [desc(burnInTelemetry.timestamp)],
     });
-    
-    const logicTraces = telemetry.filter(t => t.type === 'logic_trace');
+
+    const logicTraces = telemetry.filter((t) => t.type === "logic_trace");
     archive.append(JSON.stringify(logicTraces, null, 2), { name: "DATA/LOGIC_TRACES_RAW.json" });
 
     // 4. Add Blockchain Anchoring Manifest
     const [anchors] = await Promise.all([
-      db.select()
+      db
+        .select()
         .from(evidenceChainEntries)
-        .where(and(
-          eq(evidenceChainEntries.sourceId, orgProfileId), // Or linked source IDs
-          eq(evidenceChainEntries.anchoredToBlockchain, true)
-        ))
+        .where(
+          and(
+            eq(evidenceChainEntries.sourceId, orgProfileId), // Or linked source IDs
+            eq(evidenceChainEntries.anchoredToBlockchain, true),
+          ),
+        ),
     ]);
 
     const manifest = {
@@ -58,14 +61,16 @@ class InstitutionalAuditExporter {
       exportedAt: new Date().toISOString(),
       integrityHash: certRecord.integrityHash,
       forensicVerification: certRecord.forensicVerification,
-      anchoringProofs: certRecord.keyResolutions.filter(r => r.isAnchored).map(r => ({
-        eventId: r.id,
-        timestamp: r.timestamp,
-        event: r.event,
-        bitcoinTxId: r.anchorTxId
-      }))
+      anchoringProofs: certRecord.keyResolutions
+        .filter((r) => r.isAnchored)
+        .map((r) => ({
+          eventId: r.id,
+          timestamp: r.timestamp,
+          event: r.event,
+          bitcoinTxId: r.anchorTxId,
+        })),
     };
-    
+
     archive.append(JSON.stringify(manifest, null, 2), { name: "FORENSIC_MANIFEST.json" });
 
     // 5. Add Audit Support Instructions

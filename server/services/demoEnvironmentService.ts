@@ -5,16 +5,8 @@
 
 import { db } from "../db";
 import { eq, and, desc, sql, lt } from "drizzle-orm";
-import {
-  orgProfiles,
-  resellerPartners,
-  demoEnvironments,
-  demoAccessShares,
-} from "@shared/schema";
-import type {
-  DemoEnvironment,
-  DemoAccessShare,
-} from "@shared/schema-partner-extensions";
+import { orgProfiles, resellerPartners, demoEnvironments, demoAccessShares } from "@shared/schema";
+import type { DemoEnvironment, DemoAccessShare } from "@shared/schema-partner-extensions";
 import { sendEmail } from "./emailService";
 import { nanoid } from "nanoid";
 import { logger } from "../logger";
@@ -246,9 +238,7 @@ export const SCENARIO_TEMPLATES: Record<
 // CREATE DEMO ENVIRONMENT
 // ============================================================================
 
-export async function createDemoEnvironment(
-  input: CreateDemoInput
-): Promise<DemoEnvironment> {
+export async function createDemoEnvironment(input: CreateDemoInput): Promise<DemoEnvironment> {
   const template = SCENARIO_TEMPLATES[input.scenario];
   const expirationDays = input.expirationDays || 90;
 
@@ -312,7 +302,7 @@ async function seedDemoData(orgProfileId: string, scenario: DemoScenario) {
     for (const frameworkName of template.sampleData.frameworks) {
       await db.execute(sql`
         INSERT INTO compliance_frameworks (id, org_profile_id, name, description, status, created_at)
-        VALUES (${nanoid()}, ${orgProfileId}, ${frameworkName}, ${'Demo framework for ' + frameworkName}, 'active', NOW())
+        VALUES (${nanoid()}, ${orgProfileId}, ${frameworkName}, ${"Demo framework for " + frameworkName}, 'active', NOW())
         ON CONFLICT DO NOTHING
       `);
       itemsCreated++;
@@ -328,7 +318,7 @@ async function seedDemoData(orgProfileId: string, scenario: DemoScenario) {
     }
 
     for (let i = 0; i < template.sampleData.risks; i++) {
-      const severity = ['low', 'medium', 'high', 'critical'][i % 4];
+      const severity = ["low", "medium", "high", "critical"][i % 4];
       await db.execute(sql`
         INSERT INTO risk_register (id, org_profile_id, title, severity, status, created_at)
         VALUES (${nanoid()}, ${orgProfileId}, ${`${template.name} Risk ${i + 1}`}, ${severity}, 'identified', NOW())
@@ -362,9 +352,7 @@ async function seedDemoData(orgProfileId: string, scenario: DemoScenario) {
 // RESET DEMO ENVIRONMENT
 // ============================================================================
 
-export async function resetDemoEnvironment(
-  demoEnvironmentId: string
-): Promise<DemoEnvironment> {
+export async function resetDemoEnvironment(demoEnvironmentId: string): Promise<DemoEnvironment> {
   // Get demo environment
   const demos = await db
     .select()
@@ -405,9 +393,7 @@ export async function resetDemoEnvironment(
 // SHARE DEMO WITH PROSPECT
 // ============================================================================
 
-export async function shareDemoWithProspect(
-  input: ShareDemoInput
-): Promise<DemoAccessShare> {
+export async function shareDemoWithProspect(input: ShareDemoInput): Promise<DemoAccessShare> {
   // Get demo environment
   const demos = await db
     .select()
@@ -544,7 +530,7 @@ function getDaysUntilExpiration(expiresAt: Date | string): number {
 
 export async function trackDemoAccess(
   demoEnvironmentId: string,
-  accessToken?: string
+  accessToken?: string,
 ): Promise<void> {
   // Update view count
   await db
@@ -583,7 +569,7 @@ export async function trackDemoAccess(
 export async function trackFeatureAccess(
   demoEnvironmentId: string,
   feature: string,
-  accessToken?: string
+  accessToken?: string,
 ): Promise<void> {
   // Get current features accessed
   const demos = await db
@@ -628,9 +614,7 @@ export async function trackFeatureAccess(
   }
 }
 
-export async function getDemoAnalytics(
-  demoEnvironmentId: string
-): Promise<DemoAnalytics> {
+export async function getDemoAnalytics(demoEnvironmentId: string): Promise<DemoAnalytics> {
   const demos = await db
     .select()
     .from(demoEnvironments)
@@ -673,9 +657,7 @@ export async function getDemosByPartner(partnerId: string): Promise<DemoEnvironm
     .orderBy(desc(demoEnvironments.createdAt));
 }
 
-export async function getDemoShares(
-  demoEnvironmentId: string
-): Promise<DemoAccessShare[]> {
+export async function getDemoShares(demoEnvironmentId: string): Promise<DemoAccessShare[]> {
   return await db
     .select()
     .from(demoAccessShares)
@@ -695,7 +677,7 @@ export async function revokeDemoAccess(shareId: string): Promise<void> {
 
 export async function extendDemoExpiration(
   demoEnvironmentId: string,
-  additionalDays: number
+  additionalDays: number,
 ): Promise<DemoEnvironment> {
   const demos = await db
     .select()
@@ -709,7 +691,7 @@ export async function extendDemoExpiration(
 
   const currentExpiration = new Date(demos[0].expiresAt);
   const newExpiration = new Date(
-    currentExpiration.getTime() + additionalDays * 24 * 60 * 60 * 1000
+    currentExpiration.getTime() + additionalDays * 24 * 60 * 60 * 1000,
   );
 
   const [updated] = await db

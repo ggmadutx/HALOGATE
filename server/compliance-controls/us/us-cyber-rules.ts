@@ -99,10 +99,7 @@ export const CIRCIA_CONTROLS: ComplianceControl[] = [
       "Maintain a register of incidents reported under SEC Item 1.05, NCUA, OCC, FinCEN SAR, NYDFS 500.17(a), or other regimes; cross-reference whenever invoking the exception. Verify the relevant CISA agreement is in force.",
     testingProcedure:
       "Inspect the cross-reporting register and confirm at least one tabletop validates the carve-out logic.",
-    evidenceRequired: [
-      "Cross-reporting register",
-      "List of in-force CISA inter-agency agreements",
-    ],
+    evidenceRequired: ["Cross-reporting register", "List of in-force CISA inter-agency agreements"],
   },
   {
     id: "circia-005",
@@ -115,12 +112,8 @@ export const CIRCIA_CONTROLS: ComplianceControl[] = [
     domain: "Recordkeeping",
     implementationGuidance:
       "Configure the incident-response evidence vault to apply a minimum 2-year retention to all CIRCIA-covered incident artefacts (logs, forensic images, communications, ransom-payment records, screening evidence).",
-    testingProcedure:
-      "Inspect retention policy and sample evidence-vault retention tags.",
-    evidenceRequired: [
-      "Retention policy",
-      "Sample retention tag from incident vault",
-    ],
+    testingProcedure: "Inspect retention policy and sample evidence-vault retention tags.",
+    evidenceRequired: ["Retention policy", "Sample retention tag from incident vault"],
   },
   {
     id: "circia-006",
@@ -134,11 +127,7 @@ export const CIRCIA_CONTROLS: ComplianceControl[] = [
     implementationGuidance:
       "Use scenarios that include cross-reporting overlap (SEC, FinCEN, state DFS) and a ransom-payment branch. Document gaps and remediation actions.",
     testingProcedure: "Inspect the most recent exercise after-action report.",
-    evidenceRequired: [
-      "Exercise plan",
-      "After-action report",
-      "Remediation tracker",
-    ],
+    evidenceRequired: ["Exercise plan", "After-action report", "Remediation tracker"],
   },
   {
     id: "circia-007",
@@ -168,10 +157,7 @@ export const CIRCIA_CONTROLS: ComplianceControl[] = [
       "Have Legal review the CIRCIA submission workflow; confirm reports are filed only via the official CISA portal and that internal distribution of the report is limited to maintain privilege/confidentiality protections.",
     testingProcedure:
       "Inspect Legal sign-off on the workflow and the internal access list for filed reports.",
-    evidenceRequired: [
-      "Legal opinion / sign-off",
-      "Access control list for filed reports",
-    ],
+    evidenceRequired: ["Legal opinion / sign-off", "Access control list for filed reports"],
   },
   {
     id: "circia-009",
@@ -184,8 +170,7 @@ export const CIRCIA_CONTROLS: ComplianceControl[] = [
     domain: "Sector Coordination",
     implementationGuidance:
       "Maintain SRMA contact list; participate in sector ISACs (FS-ISAC for financial services); rehearse SRMA notification alongside CISA reporting.",
-    testingProcedure:
-      "Inspect SRMA contact list and ISAC membership confirmation.",
+    testingProcedure: "Inspect SRMA contact list and ISAC membership confirmation.",
     evidenceRequired: ["SRMA contact list", "ISAC membership letter"],
   },
   {
@@ -292,10 +277,7 @@ export const SEC_REGSK_ITEM_105_CONTROLS: ComplianceControl[] = [
       "Map the security operations escalation path into the SOX 302/404 control framework; certify quarterly that no material cyber events have been omitted from disclosure.",
     testingProcedure:
       "Inspect the most recent SOX 302 sub-certification covering cyber escalation.",
-    evidenceRequired: [
-      "Updated DCP narrative",
-      "Quarterly sub-certification covering cyber",
-    ],
+    evidenceRequired: ["Updated DCP narrative", "Quarterly sub-certification covering cyber"],
   },
   {
     id: "regsk-105-006",
@@ -309,10 +291,7 @@ export const SEC_REGSK_ITEM_105_CONTROLS: ComplianceControl[] = [
     implementationGuidance:
       "Maintain incident clustering logic in the IR system; periodically review related incidents (same threat actor, same vulnerability, same affected system class) for cumulative materiality.",
     testingProcedure: "Inspect clustering logic and a sample aggregation review.",
-    evidenceRequired: [
-      "Clustering logic documentation",
-      "Sample aggregation review memo",
-    ],
+    evidenceRequired: ["Clustering logic documentation", "Sample aggregation review memo"],
   },
   {
     id: "regsk-105-007",
@@ -325,8 +304,7 @@ export const SEC_REGSK_ITEM_105_CONTROLS: ComplianceControl[] = [
     domain: "Reg FD Compliance",
     implementationGuidance:
       "Brief Investor Relations and the executive team that no cyber-incident commentary may be made externally until Item 1.05 is filed (or appropriate Reg FD safe harbour applies).",
-    testingProcedure:
-      "Inspect IR / executive communication policy referencing cyber incidents.",
+    testingProcedure: "Inspect IR / executive communication policy referencing cyber incidents.",
     evidenceRequired: ["IR communication policy", "Trading window memo"],
   },
   {
@@ -389,8 +367,7 @@ export const SEC_REG_SP_2024_CONTROLS: ComplianceControl[] = [
     domain: "Scope & Applicability",
     implementationGuidance:
       "Document SEC registration status and confirm applicability of the 2024 amendments. Identify compliance date tier (large entity: 3 Dec 2025; smaller entity: 3 Jun 2026).",
-    testingProcedure:
-      "Inspect determination memo and registration confirmation.",
+    testingProcedure: "Inspect determination memo and registration confirmation.",
     evidenceRequired: ["Determination memo", "SEC registration confirmation"],
   },
   {
@@ -404,8 +381,7 @@ export const SEC_REG_SP_2024_CONTROLS: ComplianceControl[] = [
     domain: "Incident Response",
     implementationGuidance:
       "Program must include: (i) procedures to assess the nature and scope of any incident, (ii) procedures to take steps to contain and control the incident, (iii) procedures for notification of affected individuals, and (iv) procedures for board / senior management oversight.",
-    testingProcedure:
-      "Inspect the written IR program document and approval signature page.",
+    testingProcedure: "Inspect the written IR program document and approval signature page.",
     evidenceRequired: ["Written IR program", "Board/senior approval record"],
   },
   {
@@ -438,12 +414,8 @@ export const SEC_REG_SP_2024_CONTROLS: ComplianceControl[] = [
     domain: "Data Inventory",
     implementationGuidance:
       "Tag SSNs, account numbers, biometrics, government-issued IDs, online credentials, and other sensitive data elements in the data inventory; ensure scoping aligns with the SCI definition.",
-    testingProcedure:
-      "Inspect the data inventory and confirm SCI tagging coverage.",
-    evidenceRequired: [
-      "Data inventory export",
-      "SCI tagging methodology",
-    ],
+    testingProcedure: "Inspect the data inventory and confirm SCI tagging coverage.",
+    evidenceRequired: ["Data inventory export", "SCI tagging methodology"],
   },
   {
     id: "regsp-005",
@@ -456,8 +428,7 @@ export const SEC_REG_SP_2024_CONTROLS: ComplianceControl[] = [
     domain: "Vendor Management",
     implementationGuidance:
       "Update vendor contracts to require 72-hour breach notification; perform initial and periodic due diligence on service-provider security; maintain register.",
-    testingProcedure:
-      "Inspect a sample of vendor contracts and confirm 72-hour clause.",
+    testingProcedure: "Inspect a sample of vendor contracts and confirm 72-hour clause.",
     evidenceRequired: [
       "Updated vendor contract template",
       "Vendor register with notification clause flag",
@@ -516,8 +487,7 @@ export const SEC_REG_SP_2024_CONTROLS: ComplianceControl[] = [
     domain: "Privacy Notices",
     implementationGuidance:
       "Implement and document the opt-out mechanism (online form + phone + written response). Suppress sharing during the opt-out window.",
-    testingProcedure:
-      "Inspect opt-out workflow and a sample suppression record.",
+    testingProcedure: "Inspect opt-out workflow and a sample suppression record.",
     evidenceRequired: ["Opt-out workflow", "Sample suppression log"],
   },
   {
@@ -560,10 +530,7 @@ export const SEC_REG_SP_2024_CONTROLS: ComplianceControl[] = [
     implementationGuidance:
       "Maintain a state breach-notification matrix referenced from the IR runbook; default to the shortest applicable deadline.",
     testingProcedure: "Inspect state matrix and IR runbook reference.",
-    evidenceRequired: [
-      "State breach-notification matrix",
-      "IR runbook cross-reference",
-    ],
+    evidenceRequired: ["State breach-notification matrix", "IR runbook cross-reference"],
   },
 ];
 

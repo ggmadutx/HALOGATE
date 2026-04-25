@@ -1,6 +1,6 @@
 /**
  * AI Policy Gap Resolution System
- * 
+ *
  * Provides:
  * - Intelligent gap detection across regulations
  * - One-click remediation with AI-generated policy content
@@ -23,7 +23,11 @@ import {
 import { cache, CacheKeys, CacheTTL, hashContent } from "../lib/cache";
 import awsBedrockService from "../aws/awsBedrockService";
 import { logger } from "../logger";
-import { validatePolicyContent, validateAIOutput, type ValidationResult } from "../services/aiOutputValidationService";
+import {
+  validatePolicyContent,
+  validateAIOutput,
+  type ValidationResult,
+} from "../services/aiOutputValidationService";
 
 // Lazy-initialize OpenAI to avoid crash when API key is missing
 let openai: OpenAI | null = null;
@@ -58,7 +62,7 @@ async function invokeAI(options: {
   // Try Bedrock first (Claude 3.5 Sonnet on AWS)
   if (awsBedrockService.hasCredentials() && awsBedrockService.isInitialized()) {
     try {
-      logger.info('[aiPolicyGap] Using AWS Bedrock Claude 3.5 Sonnet (primary)');
+      logger.info("[aiPolicyGap] Using AWS Bedrock Claude 3.5 Sonnet (primary)");
 
       // Combine system and user prompts for Bedrock
       const combinedPrompt = `${systemPrompt}\n\n${userPrompt}`;
@@ -70,10 +74,10 @@ async function invokeAI(options: {
 
       return response.content;
     } catch (error) {
-      logger.warn('[aiPolicyGap] Bedrock failed, falling back to OpenAI:', error);
+      logger.warn("[aiPolicyGap] Bedrock failed, falling back to OpenAI:", error);
     }
   } else {
-    logger.info('[aiPolicyGap] Bedrock not configured, using OpenAI');
+    logger.info("[aiPolicyGap] Bedrock not configured, using OpenAI");
   }
 
   // Fallback to OpenAI
@@ -147,7 +151,11 @@ export interface EvidenceValidationResult {
 
 export interface ControlAssessment {
   controlId: string;
-  implementationStatus: "implemented" | "partially_implemented" | "not_implemented" | "not_applicable";
+  implementationStatus:
+    | "implemented"
+    | "partially_implemented"
+    | "not_implemented"
+    | "not_applicable";
   confidenceScore: number;
   evidenceStrength: "strong" | "adequate" | "weak" | "none";
   findings: string[];
@@ -174,115 +182,567 @@ export interface ControlGapPrediction {
   preventiveActions: string[];
 }
 
-export const REGULATION_REQUIREMENTS: Record<string, { code: string; description: string; policyType: string; evidenceRequired?: string[] }[]> = {
+export const REGULATION_REQUIREMENTS: Record<
+  string,
+  { code: string; description: string; policyType: string; evidenceRequired?: string[] }[]
+> = {
   GDPR: [
-    { code: "Art5", description: "Data processing principles", policyType: "data_processing", evidenceRequired: ["Processing records", "Lawful basis documentation"] },
-    { code: "Art6", description: "Lawful basis for processing", policyType: "privacy_policy", evidenceRequired: ["Legal basis assessment", "Consent records"] },
-    { code: "Art7", description: "Consent requirements", policyType: "consent_policy", evidenceRequired: ["Consent forms", "Withdrawal mechanism proof"] },
-    { code: "Art12-14", description: "Transparency obligations", policyType: "privacy_notice", evidenceRequired: ["Privacy notice", "Data collection notices"] },
-    { code: "Art15-22", description: "Data subject rights", policyType: "data_subject_rights", evidenceRequired: ["DSAR procedures", "Response time logs"] },
-    { code: "Art25", description: "Data protection by design", policyType: "privacy_by_design", evidenceRequired: ["Design documentation", "PIA records"] },
-    { code: "Art30", description: "Records of processing", policyType: "data_inventory", evidenceRequired: ["ROPA", "Data flow diagrams"] },
-    { code: "Art32", description: "Security measures", policyType: "information_security", evidenceRequired: ["Security controls documentation", "Encryption evidence"] },
-    { code: "Art33-34", description: "Breach notification", policyType: "incident_response", evidenceRequired: ["Breach response plan", "Notification templates"] },
-    { code: "Art35", description: "Data protection impact assessments", policyType: "dpia", evidenceRequired: ["DPIA templates", "Completed DPIAs"] },
+    {
+      code: "Art5",
+      description: "Data processing principles",
+      policyType: "data_processing",
+      evidenceRequired: ["Processing records", "Lawful basis documentation"],
+    },
+    {
+      code: "Art6",
+      description: "Lawful basis for processing",
+      policyType: "privacy_policy",
+      evidenceRequired: ["Legal basis assessment", "Consent records"],
+    },
+    {
+      code: "Art7",
+      description: "Consent requirements",
+      policyType: "consent_policy",
+      evidenceRequired: ["Consent forms", "Withdrawal mechanism proof"],
+    },
+    {
+      code: "Art12-14",
+      description: "Transparency obligations",
+      policyType: "privacy_notice",
+      evidenceRequired: ["Privacy notice", "Data collection notices"],
+    },
+    {
+      code: "Art15-22",
+      description: "Data subject rights",
+      policyType: "data_subject_rights",
+      evidenceRequired: ["DSAR procedures", "Response time logs"],
+    },
+    {
+      code: "Art25",
+      description: "Data protection by design",
+      policyType: "privacy_by_design",
+      evidenceRequired: ["Design documentation", "PIA records"],
+    },
+    {
+      code: "Art30",
+      description: "Records of processing",
+      policyType: "data_inventory",
+      evidenceRequired: ["ROPA", "Data flow diagrams"],
+    },
+    {
+      code: "Art32",
+      description: "Security measures",
+      policyType: "information_security",
+      evidenceRequired: ["Security controls documentation", "Encryption evidence"],
+    },
+    {
+      code: "Art33-34",
+      description: "Breach notification",
+      policyType: "incident_response",
+      evidenceRequired: ["Breach response plan", "Notification templates"],
+    },
+    {
+      code: "Art35",
+      description: "Data protection impact assessments",
+      policyType: "dpia",
+      evidenceRequired: ["DPIA templates", "Completed DPIAs"],
+    },
   ],
   CCPA: [
-    { code: "1798.100", description: "Consumer right to know", policyType: "privacy_policy", evidenceRequired: ["Disclosure procedures", "Consumer request logs"] },
-    { code: "1798.105", description: "Consumer right to delete", policyType: "data_subject_rights", evidenceRequired: ["Deletion procedures", "Deletion confirmation records"] },
-    { code: "1798.110", description: "Consumer right to disclosure", policyType: "privacy_notice", evidenceRequired: ["Disclosure templates", "Response procedures"] },
-    { code: "1798.115", description: "Sale opt-out right", policyType: "consent_policy", evidenceRequired: ["Opt-out mechanism", "Sale tracking records"] },
-    { code: "1798.120", description: "Opt-out of sale", policyType: "do_not_sell", evidenceRequired: ["Do Not Sell link implementation", "Opt-out records"] },
-    { code: "1798.125", description: "Non-discrimination", policyType: "privacy_policy", evidenceRequired: ["Non-discrimination policy", "Service parity documentation"] },
+    {
+      code: "1798.100",
+      description: "Consumer right to know",
+      policyType: "privacy_policy",
+      evidenceRequired: ["Disclosure procedures", "Consumer request logs"],
+    },
+    {
+      code: "1798.105",
+      description: "Consumer right to delete",
+      policyType: "data_subject_rights",
+      evidenceRequired: ["Deletion procedures", "Deletion confirmation records"],
+    },
+    {
+      code: "1798.110",
+      description: "Consumer right to disclosure",
+      policyType: "privacy_notice",
+      evidenceRequired: ["Disclosure templates", "Response procedures"],
+    },
+    {
+      code: "1798.115",
+      description: "Sale opt-out right",
+      policyType: "consent_policy",
+      evidenceRequired: ["Opt-out mechanism", "Sale tracking records"],
+    },
+    {
+      code: "1798.120",
+      description: "Opt-out of sale",
+      policyType: "do_not_sell",
+      evidenceRequired: ["Do Not Sell link implementation", "Opt-out records"],
+    },
+    {
+      code: "1798.125",
+      description: "Non-discrimination",
+      policyType: "privacy_policy",
+      evidenceRequired: ["Non-discrimination policy", "Service parity documentation"],
+    },
   ],
   HIPAA: [
-    { code: "164.502", description: "Use and disclosure rules", policyType: "data_processing", evidenceRequired: ["Minimum necessary policies", "PHI handling procedures"] },
-    { code: "164.514", description: "De-identification standards", policyType: "data_protection", evidenceRequired: ["De-identification methodology", "Expert determination records"] },
-    { code: "164.524", description: "Access rights", policyType: "data_subject_rights", evidenceRequired: ["Patient access procedures", "Response time tracking"] },
-    { code: "164.308", description: "Administrative safeguards", policyType: "information_security", evidenceRequired: ["Risk analysis", "Workforce training records"] },
-    { code: "164.310", description: "Physical safeguards", policyType: "information_security", evidenceRequired: ["Facility access controls", "Workstation security"] },
-    { code: "164.312", description: "Technical safeguards", policyType: "information_security", evidenceRequired: ["Access controls", "Audit controls", "Encryption"] },
-    { code: "164.530", description: "Privacy notice requirements", policyType: "privacy_notice", evidenceRequired: ["NPP", "Acknowledgment forms"] },
+    {
+      code: "164.502",
+      description: "Use and disclosure rules",
+      policyType: "data_processing",
+      evidenceRequired: ["Minimum necessary policies", "PHI handling procedures"],
+    },
+    {
+      code: "164.514",
+      description: "De-identification standards",
+      policyType: "data_protection",
+      evidenceRequired: ["De-identification methodology", "Expert determination records"],
+    },
+    {
+      code: "164.524",
+      description: "Access rights",
+      policyType: "data_subject_rights",
+      evidenceRequired: ["Patient access procedures", "Response time tracking"],
+    },
+    {
+      code: "164.308",
+      description: "Administrative safeguards",
+      policyType: "information_security",
+      evidenceRequired: ["Risk analysis", "Workforce training records"],
+    },
+    {
+      code: "164.310",
+      description: "Physical safeguards",
+      policyType: "information_security",
+      evidenceRequired: ["Facility access controls", "Workstation security"],
+    },
+    {
+      code: "164.312",
+      description: "Technical safeguards",
+      policyType: "information_security",
+      evidenceRequired: ["Access controls", "Audit controls", "Encryption"],
+    },
+    {
+      code: "164.530",
+      description: "Privacy notice requirements",
+      policyType: "privacy_notice",
+      evidenceRequired: ["NPP", "Acknowledgment forms"],
+    },
   ],
   SOC2: [
-    { code: "CC1", description: "Control environment", policyType: "information_security", evidenceRequired: ["Org chart", "Code of conduct", "Board oversight documentation"] },
-    { code: "CC2", description: "Communication and information", policyType: "data_governance", evidenceRequired: ["Communication policies", "Information quality procedures"] },
-    { code: "CC3", description: "Risk assessment", policyType: "risk_management", evidenceRequired: ["Risk register", "Risk assessment methodology"] },
-    { code: "CC6", description: "Logical and physical access", policyType: "access_control", evidenceRequired: ["Access provisioning records", "Authentication logs"] },
-    { code: "CC7", description: "System operations", policyType: "operations", evidenceRequired: ["Monitoring procedures", "Incident logs"] },
-    { code: "CC8", description: "Change management", policyType: "change_management", evidenceRequired: ["Change tickets", "Approval workflows"] },
-    { code: "CC9", description: "Risk mitigation", policyType: "risk_management", evidenceRequired: ["Risk treatment plans", "Vendor assessments"] },
+    {
+      code: "CC1",
+      description: "Control environment",
+      policyType: "information_security",
+      evidenceRequired: ["Org chart", "Code of conduct", "Board oversight documentation"],
+    },
+    {
+      code: "CC2",
+      description: "Communication and information",
+      policyType: "data_governance",
+      evidenceRequired: ["Communication policies", "Information quality procedures"],
+    },
+    {
+      code: "CC3",
+      description: "Risk assessment",
+      policyType: "risk_management",
+      evidenceRequired: ["Risk register", "Risk assessment methodology"],
+    },
+    {
+      code: "CC6",
+      description: "Logical and physical access",
+      policyType: "access_control",
+      evidenceRequired: ["Access provisioning records", "Authentication logs"],
+    },
+    {
+      code: "CC7",
+      description: "System operations",
+      policyType: "operations",
+      evidenceRequired: ["Monitoring procedures", "Incident logs"],
+    },
+    {
+      code: "CC8",
+      description: "Change management",
+      policyType: "change_management",
+      evidenceRequired: ["Change tickets", "Approval workflows"],
+    },
+    {
+      code: "CC9",
+      description: "Risk mitigation",
+      policyType: "risk_management",
+      evidenceRequired: ["Risk treatment plans", "Vendor assessments"],
+    },
   ],
   MiCA: [
-    { code: "Art4", description: "Crypto-asset classification", policyType: "asset_classification", evidenceRequired: ["Asset taxonomy", "Classification methodology"] },
-    { code: "Art62", description: "Service provider authorization", policyType: "licensing", evidenceRequired: ["Authorization application", "Regulatory approvals"] },
-    { code: "Art67", description: "Safeguarding client assets", policyType: "asset_protection", evidenceRequired: ["Segregation procedures", "Custody arrangements"] },
-    { code: "Art68", description: "Prudential requirements", policyType: "capital_adequacy", evidenceRequired: ["Capital calculations", "Financial statements"] },
-    { code: "Art76", description: "AML/CTF compliance", policyType: "aml_policy", evidenceRequired: ["AML procedures", "Transaction monitoring evidence"] },
+    {
+      code: "Art4",
+      description: "Crypto-asset classification",
+      policyType: "asset_classification",
+      evidenceRequired: ["Asset taxonomy", "Classification methodology"],
+    },
+    {
+      code: "Art62",
+      description: "Service provider authorization",
+      policyType: "licensing",
+      evidenceRequired: ["Authorization application", "Regulatory approvals"],
+    },
+    {
+      code: "Art67",
+      description: "Safeguarding client assets",
+      policyType: "asset_protection",
+      evidenceRequired: ["Segregation procedures", "Custody arrangements"],
+    },
+    {
+      code: "Art68",
+      description: "Prudential requirements",
+      policyType: "capital_adequacy",
+      evidenceRequired: ["Capital calculations", "Financial statements"],
+    },
+    {
+      code: "Art76",
+      description: "AML/CTF compliance",
+      policyType: "aml_policy",
+      evidenceRequired: ["AML procedures", "Transaction monitoring evidence"],
+    },
   ],
   DORA: [
-    { code: "Art5", description: "ICT risk management framework", policyType: "risk_management", evidenceRequired: ["ICT risk framework", "Risk appetite statement"] },
-    { code: "Art11", description: "ICT business continuity", policyType: "business_continuity", evidenceRequired: ["BCP", "Recovery procedures", "Test results"] },
-    { code: "Art17", description: "Incident classification", policyType: "incident_response", evidenceRequired: ["Classification criteria", "Incident taxonomy"] },
-    { code: "Art19", description: "Incident reporting", policyType: "incident_response", evidenceRequired: ["Reporting templates", "Escalation procedures"] },
-    { code: "Art24", description: "Threat-led penetration testing", policyType: "security_testing", evidenceRequired: ["TLPT scope", "Test reports"] },
-    { code: "Art28", description: "Third-party risk management", policyType: "vendor_management", evidenceRequired: ["Vendor register", "Due diligence records"] },
+    {
+      code: "Art5",
+      description: "ICT risk management framework",
+      policyType: "risk_management",
+      evidenceRequired: ["ICT risk framework", "Risk appetite statement"],
+    },
+    {
+      code: "Art11",
+      description: "ICT business continuity",
+      policyType: "business_continuity",
+      evidenceRequired: ["BCP", "Recovery procedures", "Test results"],
+    },
+    {
+      code: "Art17",
+      description: "Incident classification",
+      policyType: "incident_response",
+      evidenceRequired: ["Classification criteria", "Incident taxonomy"],
+    },
+    {
+      code: "Art19",
+      description: "Incident reporting",
+      policyType: "incident_response",
+      evidenceRequired: ["Reporting templates", "Escalation procedures"],
+    },
+    {
+      code: "Art24",
+      description: "Threat-led penetration testing",
+      policyType: "security_testing",
+      evidenceRequired: ["TLPT scope", "Test reports"],
+    },
+    {
+      code: "Art28",
+      description: "Third-party risk management",
+      policyType: "vendor_management",
+      evidenceRequired: ["Vendor register", "Due diligence records"],
+    },
   ],
   NIS2: [
-    { code: "Art21.1", description: "Cybersecurity risk management measures", policyType: "risk_management", evidenceRequired: ["Risk management policy", "Risk assessments"] },
-    { code: "Art21.2a", description: "Policies on risk analysis and information system security", policyType: "information_security", evidenceRequired: ["Security policies", "Risk analysis reports"] },
-    { code: "Art21.2b", description: "Incident handling", policyType: "incident_response", evidenceRequired: ["Incident response plan", "Incident logs"] },
-    { code: "Art21.2c", description: "Business continuity and crisis management", policyType: "business_continuity", evidenceRequired: ["BCP", "Crisis management plan", "Backup procedures"] },
-    { code: "Art21.2d", description: "Supply chain security", policyType: "vendor_management", evidenceRequired: ["Supplier security requirements", "Third-party assessments"] },
-    { code: "Art21.2e", description: "Security in network and information systems acquisition", policyType: "change_management", evidenceRequired: ["Secure development procedures", "Vulnerability handling"] },
-    { code: "Art21.2f", description: "Policies for assessing effectiveness of cybersecurity measures", policyType: "security_testing", evidenceRequired: ["Security testing procedures", "Audit reports"] },
-    { code: "Art21.2g", description: "Basic cyber hygiene practices and cybersecurity training", policyType: "training", evidenceRequired: ["Training records", "Awareness materials"] },
-    { code: "Art21.2h", description: "Policies on cryptography and encryption", policyType: "data_protection", evidenceRequired: ["Encryption policy", "Key management procedures"] },
-    { code: "Art21.2i", description: "Human resources security and access control policies", policyType: "access_control", evidenceRequired: ["Access control policy", "HR security procedures"] },
-    { code: "Art21.2j", description: "Multi-factor authentication and secure communications", policyType: "access_control", evidenceRequired: ["MFA implementation", "Secure communication procedures"] },
-    { code: "Art23", description: "Incident notification obligations", policyType: "incident_response", evidenceRequired: ["Notification procedures", "Authority contact list"] },
+    {
+      code: "Art21.1",
+      description: "Cybersecurity risk management measures",
+      policyType: "risk_management",
+      evidenceRequired: ["Risk management policy", "Risk assessments"],
+    },
+    {
+      code: "Art21.2a",
+      description: "Policies on risk analysis and information system security",
+      policyType: "information_security",
+      evidenceRequired: ["Security policies", "Risk analysis reports"],
+    },
+    {
+      code: "Art21.2b",
+      description: "Incident handling",
+      policyType: "incident_response",
+      evidenceRequired: ["Incident response plan", "Incident logs"],
+    },
+    {
+      code: "Art21.2c",
+      description: "Business continuity and crisis management",
+      policyType: "business_continuity",
+      evidenceRequired: ["BCP", "Crisis management plan", "Backup procedures"],
+    },
+    {
+      code: "Art21.2d",
+      description: "Supply chain security",
+      policyType: "vendor_management",
+      evidenceRequired: ["Supplier security requirements", "Third-party assessments"],
+    },
+    {
+      code: "Art21.2e",
+      description: "Security in network and information systems acquisition",
+      policyType: "change_management",
+      evidenceRequired: ["Secure development procedures", "Vulnerability handling"],
+    },
+    {
+      code: "Art21.2f",
+      description: "Policies for assessing effectiveness of cybersecurity measures",
+      policyType: "security_testing",
+      evidenceRequired: ["Security testing procedures", "Audit reports"],
+    },
+    {
+      code: "Art21.2g",
+      description: "Basic cyber hygiene practices and cybersecurity training",
+      policyType: "training",
+      evidenceRequired: ["Training records", "Awareness materials"],
+    },
+    {
+      code: "Art21.2h",
+      description: "Policies on cryptography and encryption",
+      policyType: "data_protection",
+      evidenceRequired: ["Encryption policy", "Key management procedures"],
+    },
+    {
+      code: "Art21.2i",
+      description: "Human resources security and access control policies",
+      policyType: "access_control",
+      evidenceRequired: ["Access control policy", "HR security procedures"],
+    },
+    {
+      code: "Art21.2j",
+      description: "Multi-factor authentication and secure communications",
+      policyType: "access_control",
+      evidenceRequired: ["MFA implementation", "Secure communication procedures"],
+    },
+    {
+      code: "Art23",
+      description: "Incident notification obligations",
+      policyType: "incident_response",
+      evidenceRequired: ["Notification procedures", "Authority contact list"],
+    },
   ],
-  "EU_AI_Act": [
-    { code: "Art6", description: "Classification of high-risk AI systems", policyType: "ai_governance", evidenceRequired: ["AI system inventory", "Risk classification methodology"] },
-    { code: "Art9", description: "Risk management system for high-risk AI", policyType: "risk_management", evidenceRequired: ["AI risk management framework", "Risk mitigation measures"] },
-    { code: "Art10", description: "Data and data governance", policyType: "data_governance", evidenceRequired: ["Training data governance", "Data quality measures"] },
-    { code: "Art11", description: "Technical documentation", policyType: "documentation", evidenceRequired: ["AI system documentation", "Design specifications"] },
-    { code: "Art12", description: "Record-keeping and logging", policyType: "operations", evidenceRequired: ["AI logging procedures", "Audit trail configurations"] },
-    { code: "Art13", description: "Transparency and provision of information", policyType: "ai_transparency", evidenceRequired: ["User instructions", "AI capability disclosures"] },
-    { code: "Art14", description: "Human oversight", policyType: "ai_governance", evidenceRequired: ["Human oversight procedures", "Override mechanisms"] },
-    { code: "Art15", description: "Accuracy, robustness and cybersecurity", policyType: "information_security", evidenceRequired: ["Accuracy metrics", "Robustness testing", "Security measures"] },
-    { code: "Art17", description: "Quality management system", policyType: "quality_management", evidenceRequired: ["QMS documentation", "Compliance procedures"] },
-    { code: "Art52", description: "Transparency obligations for certain AI systems", policyType: "ai_transparency", evidenceRequired: ["AI disclosure notices", "Deepfake labeling procedures"] },
+  EU_AI_Act: [
+    {
+      code: "Art6",
+      description: "Classification of high-risk AI systems",
+      policyType: "ai_governance",
+      evidenceRequired: ["AI system inventory", "Risk classification methodology"],
+    },
+    {
+      code: "Art9",
+      description: "Risk management system for high-risk AI",
+      policyType: "risk_management",
+      evidenceRequired: ["AI risk management framework", "Risk mitigation measures"],
+    },
+    {
+      code: "Art10",
+      description: "Data and data governance",
+      policyType: "data_governance",
+      evidenceRequired: ["Training data governance", "Data quality measures"],
+    },
+    {
+      code: "Art11",
+      description: "Technical documentation",
+      policyType: "documentation",
+      evidenceRequired: ["AI system documentation", "Design specifications"],
+    },
+    {
+      code: "Art12",
+      description: "Record-keeping and logging",
+      policyType: "operations",
+      evidenceRequired: ["AI logging procedures", "Audit trail configurations"],
+    },
+    {
+      code: "Art13",
+      description: "Transparency and provision of information",
+      policyType: "ai_transparency",
+      evidenceRequired: ["User instructions", "AI capability disclosures"],
+    },
+    {
+      code: "Art14",
+      description: "Human oversight",
+      policyType: "ai_governance",
+      evidenceRequired: ["Human oversight procedures", "Override mechanisms"],
+    },
+    {
+      code: "Art15",
+      description: "Accuracy, robustness and cybersecurity",
+      policyType: "information_security",
+      evidenceRequired: ["Accuracy metrics", "Robustness testing", "Security measures"],
+    },
+    {
+      code: "Art17",
+      description: "Quality management system",
+      policyType: "quality_management",
+      evidenceRequired: ["QMS documentation", "Compliance procedures"],
+    },
+    {
+      code: "Art52",
+      description: "Transparency obligations for certain AI systems",
+      policyType: "ai_transparency",
+      evidenceRequired: ["AI disclosure notices", "Deepfake labeling procedures"],
+    },
   ],
   ISO27001: [
-    { code: "A.5", description: "Information security policies", policyType: "information_security", evidenceRequired: ["ISMS policy", "Management commitment"] },
-    { code: "A.6", description: "Organization of information security", policyType: "data_governance", evidenceRequired: ["Roles and responsibilities", "Contact with authorities"] },
-    { code: "A.7", description: "Human resource security", policyType: "hr_security", evidenceRequired: ["Background checks", "Terms of employment", "Termination procedures"] },
-    { code: "A.8", description: "Asset management", policyType: "asset_management", evidenceRequired: ["Asset inventory", "Acceptable use policy", "Classification guidelines"] },
-    { code: "A.9", description: "Access control", policyType: "access_control", evidenceRequired: ["Access control policy", "User registration", "Privilege management"] },
-    { code: "A.10", description: "Cryptography", policyType: "data_protection", evidenceRequired: ["Cryptographic policy", "Key management procedures"] },
-    { code: "A.11", description: "Physical and environmental security", policyType: "physical_security", evidenceRequired: ["Physical security perimeters", "Entry controls", "Equipment security"] },
-    { code: "A.12", description: "Operations security", policyType: "operations", evidenceRequired: ["Operational procedures", "Change management", "Capacity management"] },
-    { code: "A.13", description: "Communications security", policyType: "network_security", evidenceRequired: ["Network controls", "Information transfer policies"] },
-    { code: "A.14", description: "System acquisition, development and maintenance", policyType: "change_management", evidenceRequired: ["Security requirements", "Secure development policy"] },
-    { code: "A.15", description: "Supplier relationships", policyType: "vendor_management", evidenceRequired: ["Supplier security policy", "Service delivery monitoring"] },
-    { code: "A.16", description: "Information security incident management", policyType: "incident_response", evidenceRequired: ["Incident management procedures", "Incident reporting"] },
-    { code: "A.17", description: "Business continuity management", policyType: "business_continuity", evidenceRequired: ["BCP", "Continuity plans verification"] },
-    { code: "A.18", description: "Compliance", policyType: "compliance", evidenceRequired: ["Legal requirements identification", "Compliance reviews"] },
+    {
+      code: "A.5",
+      description: "Information security policies",
+      policyType: "information_security",
+      evidenceRequired: ["ISMS policy", "Management commitment"],
+    },
+    {
+      code: "A.6",
+      description: "Organization of information security",
+      policyType: "data_governance",
+      evidenceRequired: ["Roles and responsibilities", "Contact with authorities"],
+    },
+    {
+      code: "A.7",
+      description: "Human resource security",
+      policyType: "hr_security",
+      evidenceRequired: ["Background checks", "Terms of employment", "Termination procedures"],
+    },
+    {
+      code: "A.8",
+      description: "Asset management",
+      policyType: "asset_management",
+      evidenceRequired: ["Asset inventory", "Acceptable use policy", "Classification guidelines"],
+    },
+    {
+      code: "A.9",
+      description: "Access control",
+      policyType: "access_control",
+      evidenceRequired: ["Access control policy", "User registration", "Privilege management"],
+    },
+    {
+      code: "A.10",
+      description: "Cryptography",
+      policyType: "data_protection",
+      evidenceRequired: ["Cryptographic policy", "Key management procedures"],
+    },
+    {
+      code: "A.11",
+      description: "Physical and environmental security",
+      policyType: "physical_security",
+      evidenceRequired: ["Physical security perimeters", "Entry controls", "Equipment security"],
+    },
+    {
+      code: "A.12",
+      description: "Operations security",
+      policyType: "operations",
+      evidenceRequired: ["Operational procedures", "Change management", "Capacity management"],
+    },
+    {
+      code: "A.13",
+      description: "Communications security",
+      policyType: "network_security",
+      evidenceRequired: ["Network controls", "Information transfer policies"],
+    },
+    {
+      code: "A.14",
+      description: "System acquisition, development and maintenance",
+      policyType: "change_management",
+      evidenceRequired: ["Security requirements", "Secure development policy"],
+    },
+    {
+      code: "A.15",
+      description: "Supplier relationships",
+      policyType: "vendor_management",
+      evidenceRequired: ["Supplier security policy", "Service delivery monitoring"],
+    },
+    {
+      code: "A.16",
+      description: "Information security incident management",
+      policyType: "incident_response",
+      evidenceRequired: ["Incident management procedures", "Incident reporting"],
+    },
+    {
+      code: "A.17",
+      description: "Business continuity management",
+      policyType: "business_continuity",
+      evidenceRequired: ["BCP", "Continuity plans verification"],
+    },
+    {
+      code: "A.18",
+      description: "Compliance",
+      policyType: "compliance",
+      evidenceRequired: ["Legal requirements identification", "Compliance reviews"],
+    },
   ],
   "PCI-DSS": [
-    { code: "Req1", description: "Install and maintain network security controls", policyType: "network_security", evidenceRequired: ["Firewall configurations", "Network diagrams", "Security policies"] },
-    { code: "Req2", description: "Apply secure configurations to system components", policyType: "configuration_management", evidenceRequired: ["Hardening standards", "Configuration baselines"] },
-    { code: "Req3", description: "Protect stored account data", policyType: "data_protection", evidenceRequired: ["Encryption procedures", "Key management", "Data retention policy"] },
-    { code: "Req4", description: "Protect cardholder data with strong cryptography during transmission", policyType: "data_protection", evidenceRequired: ["Transmission encryption", "Certificate management"] },
-    { code: "Req5", description: "Protect all systems and networks from malicious software", policyType: "information_security", evidenceRequired: ["Anti-malware deployment", "Signature updates"] },
-    { code: "Req6", description: "Develop and maintain secure systems and software", policyType: "change_management", evidenceRequired: ["SDLC procedures", "Code review records", "Vulnerability management"] },
-    { code: "Req7", description: "Restrict access to system components and cardholder data", policyType: "access_control", evidenceRequired: ["Access control policy", "Role definitions", "Access reviews"] },
-    { code: "Req8", description: "Identify users and authenticate access", policyType: "access_control", evidenceRequired: ["Authentication policy", "Password standards", "MFA implementation"] },
-    { code: "Req9", description: "Restrict physical access to cardholder data", policyType: "physical_security", evidenceRequired: ["Physical access controls", "Visitor logs", "Media handling"] },
-    { code: "Req10", description: "Log and monitor all access to system components and cardholder data", policyType: "operations", evidenceRequired: ["Logging standards", "Log review procedures", "Audit trails"] },
-    { code: "Req11", description: "Test security of systems and networks regularly", policyType: "security_testing", evidenceRequired: ["Vulnerability scans", "Penetration test reports", "IDS/IPS configuration"] },
-    { code: "Req12", description: "Support information security with organizational policies and programs", policyType: "information_security", evidenceRequired: ["Security policy", "Risk assessment", "Awareness training"] },
+    {
+      code: "Req1",
+      description: "Install and maintain network security controls",
+      policyType: "network_security",
+      evidenceRequired: ["Firewall configurations", "Network diagrams", "Security policies"],
+    },
+    {
+      code: "Req2",
+      description: "Apply secure configurations to system components",
+      policyType: "configuration_management",
+      evidenceRequired: ["Hardening standards", "Configuration baselines"],
+    },
+    {
+      code: "Req3",
+      description: "Protect stored account data",
+      policyType: "data_protection",
+      evidenceRequired: ["Encryption procedures", "Key management", "Data retention policy"],
+    },
+    {
+      code: "Req4",
+      description: "Protect cardholder data with strong cryptography during transmission",
+      policyType: "data_protection",
+      evidenceRequired: ["Transmission encryption", "Certificate management"],
+    },
+    {
+      code: "Req5",
+      description: "Protect all systems and networks from malicious software",
+      policyType: "information_security",
+      evidenceRequired: ["Anti-malware deployment", "Signature updates"],
+    },
+    {
+      code: "Req6",
+      description: "Develop and maintain secure systems and software",
+      policyType: "change_management",
+      evidenceRequired: ["SDLC procedures", "Code review records", "Vulnerability management"],
+    },
+    {
+      code: "Req7",
+      description: "Restrict access to system components and cardholder data",
+      policyType: "access_control",
+      evidenceRequired: ["Access control policy", "Role definitions", "Access reviews"],
+    },
+    {
+      code: "Req8",
+      description: "Identify users and authenticate access",
+      policyType: "access_control",
+      evidenceRequired: ["Authentication policy", "Password standards", "MFA implementation"],
+    },
+    {
+      code: "Req9",
+      description: "Restrict physical access to cardholder data",
+      policyType: "physical_security",
+      evidenceRequired: ["Physical access controls", "Visitor logs", "Media handling"],
+    },
+    {
+      code: "Req10",
+      description: "Log and monitor all access to system components and cardholder data",
+      policyType: "operations",
+      evidenceRequired: ["Logging standards", "Log review procedures", "Audit trails"],
+    },
+    {
+      code: "Req11",
+      description: "Test security of systems and networks regularly",
+      policyType: "security_testing",
+      evidenceRequired: [
+        "Vulnerability scans",
+        "Penetration test reports",
+        "IDS/IPS configuration",
+      ],
+    },
+    {
+      code: "Req12",
+      description: "Support information security with organizational policies and programs",
+      policyType: "information_security",
+      evidenceRequired: ["Security policy", "Risk assessment", "Awareness training"],
+    },
   ],
 };
 
@@ -325,17 +785,72 @@ export const POLICY_TYPE_TEMPLATES: Record<string, string> = {
   capital_adequacy: "Capital adequacy and prudential requirements",
 };
 
-export const FRAMEWORK_METADATA: { key: string; label: string; description: string; category: string }[] = [
-  { key: "GDPR", label: "GDPR", description: "EU General Data Protection Regulation", category: "Privacy" },
-  { key: "CCPA", label: "CCPA/CPRA", description: "California Consumer Privacy Act", category: "Privacy" },
-  { key: "HIPAA", label: "HIPAA", description: "Health Insurance Portability and Accountability Act", category: "Privacy" },
-  { key: "SOC2", label: "SOC 2 Type II", description: "Service Organization Control", category: "Security" },
-  { key: "MiCA", label: "MiCA", description: "Markets in Crypto-Assets Regulation", category: "Blockchain" },
-  { key: "DORA", label: "DORA", description: "Digital Operational Resilience Act", category: "Blockchain" },
-  { key: "NIS2", label: "NIS2", description: "Network and Information Security Directive", category: "Security" },
-  { key: "EU_AI_Act", label: "EU AI Act", description: "EU Artificial Intelligence Act", category: "AI Governance" },
-  { key: "ISO27001", label: "ISO 27001", description: "Information Security Management System", category: "Security" },
-  { key: "PCI-DSS", label: "PCI DSS v4.0", description: "Payment Card Industry Data Security Standard", category: "Security" },
+export const FRAMEWORK_METADATA: {
+  key: string;
+  label: string;
+  description: string;
+  category: string;
+}[] = [
+  {
+    key: "GDPR",
+    label: "GDPR",
+    description: "EU General Data Protection Regulation",
+    category: "Privacy",
+  },
+  {
+    key: "CCPA",
+    label: "CCPA/CPRA",
+    description: "California Consumer Privacy Act",
+    category: "Privacy",
+  },
+  {
+    key: "HIPAA",
+    label: "HIPAA",
+    description: "Health Insurance Portability and Accountability Act",
+    category: "Privacy",
+  },
+  {
+    key: "SOC2",
+    label: "SOC 2 Type II",
+    description: "Service Organization Control",
+    category: "Security",
+  },
+  {
+    key: "MiCA",
+    label: "MiCA",
+    description: "Markets in Crypto-Assets Regulation",
+    category: "Blockchain",
+  },
+  {
+    key: "DORA",
+    label: "DORA",
+    description: "Digital Operational Resilience Act",
+    category: "Blockchain",
+  },
+  {
+    key: "NIS2",
+    label: "NIS2",
+    description: "Network and Information Security Directive",
+    category: "Security",
+  },
+  {
+    key: "EU_AI_Act",
+    label: "EU AI Act",
+    description: "EU Artificial Intelligence Act",
+    category: "AI Governance",
+  },
+  {
+    key: "ISO27001",
+    label: "ISO 27001",
+    description: "Information Security Management System",
+    category: "Security",
+  },
+  {
+    key: "PCI-DSS",
+    label: "PCI DSS v4.0",
+    description: "Payment Card Industry Data Security Standard",
+    category: "Security",
+  },
 ];
 
 export interface UnifiedGapResult {
@@ -344,7 +859,13 @@ export interface UnifiedGapResult {
   totalCovered: number;
   coveragePercent: number;
   gaps: UnifiedGap[];
-  frameworkSummaries: { framework: string; label: string; totalRequired: number; totalCovered: number; coveragePercent: number }[];
+  frameworkSummaries: {
+    framework: string;
+    label: string;
+    totalRequired: number;
+    totalCovered: number;
+    coveragePercent: number;
+  }[];
   analyzedAt: string;
 }
 
@@ -362,19 +883,29 @@ export interface UnifiedGap {
   coveragePercent: number;
 }
 
-export async function analyzeMultiFrameworkGaps(frameworkKeys: string[]): Promise<UnifiedGapResult> {
+export async function analyzeMultiFrameworkGaps(
+  frameworkKeys: string[],
+): Promise<UnifiedGapResult> {
   const { storage } = await import("../storage");
   const policies = await storage.getPolicies();
-  const policyTitles = policies.map(p => (p.title || '').toLowerCase());
-  const policyTypes = policies.map(p => p.type || '');
+  const policyTitles = policies.map((p) => (p.title || "").toLowerCase());
+  const policyTypes = policies.map((p) => p.type || "");
 
-  const validKeys = frameworkKeys.filter(k => REGULATION_REQUIREMENTS[k]);
+  const validKeys = frameworkKeys.filter((k) => REGULATION_REQUIREMENTS[k]);
   if (validKeys.length === 0) {
-    return { frameworks: [], totalRequired: 0, totalCovered: 0, coveragePercent: 0, gaps: [], frameworkSummaries: [], analyzedAt: new Date().toISOString() };
+    return {
+      frameworks: [],
+      totalRequired: 0,
+      totalCovered: 0,
+      coveragePercent: 0,
+      gaps: [],
+      frameworkSummaries: [],
+      analyzedAt: new Date().toISOString(),
+    };
   }
 
   const allGaps: UnifiedGap[] = [];
-  const frameworkSummaries: UnifiedGapResult['frameworkSummaries'] = [];
+  const frameworkSummaries: UnifiedGapResult["frameworkSummaries"] = [];
   let grandTotalRequired = 0;
   let grandTotalCovered = 0;
 
@@ -401,7 +932,7 @@ export async function analyzeMultiFrameworkGaps(frameworkKeys: string[]): Promis
 
   for (const fwKey of validKeys) {
     const requirements = REGULATION_REQUIREMENTS[fwKey];
-    const meta = FRAMEWORK_METADATA.find(m => m.key === fwKey);
+    const meta = FRAMEWORK_METADATA.find((m) => m.key === fwKey);
     let fwRequired = 0;
     let fwCovered = 0;
 
@@ -409,9 +940,12 @@ export async function analyzeMultiFrameworkGaps(frameworkKeys: string[]): Promis
       fwRequired++;
       grandTotalRequired++;
 
-      const normalizedType = req.policyType.replace(/_/g, ' ');
-      const exists = policyTypes.includes(req.policyType) ||
-        policyTitles.some(t => t.includes(normalizedType) || normalizedType.includes(t.replace(' policy', '')));
+      const normalizedType = req.policyType.replace(/_/g, " ");
+      const exists =
+        policyTypes.includes(req.policyType) ||
+        policyTitles.some(
+          (t) => t.includes(normalizedType) || normalizedType.includes(t.replace(" policy", "")),
+        );
 
       if (exists) {
         fwCovered++;
@@ -422,7 +956,7 @@ export async function analyzeMultiFrameworkGaps(frameworkKeys: string[]): Promis
           id: `${fwKey}-${req.code}`,
           framework: fwKey,
           code: req.code,
-          category: req.policyType.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+          category: req.policyType.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
           policyType: req.policyType,
           requiredPolicy: `${templateDesc} (${req.code})`,
           description: req.description,
@@ -447,7 +981,8 @@ export async function analyzeMultiFrameworkGaps(frameworkKeys: string[]): Promis
     frameworks: validKeys,
     totalRequired: grandTotalRequired,
     totalCovered: grandTotalCovered,
-    coveragePercent: grandTotalRequired > 0 ? Math.round((grandTotalCovered / grandTotalRequired) * 100) : 0,
+    coveragePercent:
+      grandTotalRequired > 0 ? Math.round((grandTotalCovered / grandTotalRequired) * 100) : 0,
     gaps: allGaps,
     frameworkSummaries,
     analyzedAt: new Date().toISOString(),
@@ -463,20 +998,24 @@ const EVIDENCE_TYPE_DESCRIPTIONS: Record<string, string> = {
   report: "Audit report, assessment report, or test results",
 };
 
-export async function detectPolicyGaps(orgProfileId: string, targetRegulations?: string[]): Promise<PolicyGap[]> {
+export async function detectPolicyGaps(
+  orgProfileId: string,
+  targetRegulations?: string[],
+): Promise<PolicyGap[]> {
   const policies = await storage.getPolicies();
   const orgProfile = await storage.getOrgProfile(orgProfileId);
-  
+
   const regulations = targetRegulations || ["GDPR", "CCPA"];
   const gaps: PolicyGap[] = [];
 
   for (const regulation of regulations) {
     const requirements = REGULATION_REQUIREMENTS[regulation] || [];
-    
+
     for (const req of requirements) {
-      const matchingPolicy = policies.find(p => 
-        p.type === req.policyType || 
-        p.title?.toLowerCase().includes(req.policyType.replace(/_/g, " "))
+      const matchingPolicy = policies.find(
+        (p) =>
+          p.type === req.policyType ||
+          p.title?.toLowerCase().includes(req.policyType.replace(/_/g, " ")),
       );
 
       if (!matchingPolicy) {
@@ -522,16 +1061,47 @@ export async function detectPolicyGaps(orgProfileId: string, targetRegulations?:
   });
 }
 
-function determineSeverity(regulation: string, code: string): "critical" | "high" | "medium" | "low" {
+function determineSeverity(
+  regulation: string,
+  code: string,
+): "critical" | "high" | "medium" | "low" {
   const criticalCodes = [
-    "Art33-34", "Art32", "164.308", "164.312", "Art17", "Art19", "CC6",
-    "Art21.2b", "Art23", "Art9", "Art15", "A.16", "Req3", "Req4", "Req10"
+    "Art33-34",
+    "Art32",
+    "164.308",
+    "164.312",
+    "Art17",
+    "Art19",
+    "CC6",
+    "Art21.2b",
+    "Art23",
+    "Art9",
+    "Art15",
+    "A.16",
+    "Req3",
+    "Req4",
+    "Req10",
   ];
   const highCodes = [
-    "Art5", "Art6", "Art25", "Art35", "164.502", "1798.100", "Art5", "Art28",
-    "Art21.1", "Art21.2a", "Art6", "Art14", "A.5", "A.9", "Req1", "Req7", "Req8"
+    "Art5",
+    "Art6",
+    "Art25",
+    "Art35",
+    "164.502",
+    "1798.100",
+    "Art5",
+    "Art28",
+    "Art21.1",
+    "Art21.2a",
+    "Art6",
+    "Art14",
+    "A.5",
+    "A.9",
+    "Req1",
+    "Req7",
+    "Req8",
   ];
-  
+
   if (criticalCodes.includes(code)) return "critical";
   if (highCodes.includes(code)) return "high";
   return "medium";
@@ -553,7 +1123,7 @@ function formatAge(date: Date | null): string {
 
 export async function generatePolicySuggestion(
   gap: PolicyGap,
-  orgProfile: { companyName?: string; industry?: string } | null
+  orgProfile: { companyName?: string; industry?: string } | null,
 ): Promise<string> {
   // Check cache first (policy suggestions for specific gaps)
   const orgId = orgProfile?.companyName || "default";
@@ -571,21 +1141,22 @@ export async function generatePolicySuggestion(
   const industry = orgProfile?.industry || "general";
 
   // Check if any AI provider is available
-  const hasAnyAI = awsBedrockService.hasCredentials() ||
-                   process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
-                   process.env.OPENAI_API_KEY;
+  const hasAnyAI =
+    awsBedrockService.hasCredentials() ||
+    process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
+    process.env.OPENAI_API_KEY;
 
   if (!hasAnyAI) {
     return generateFallbackContent(gap, companyName, policyType);
   }
 
-  if (!isAIServiceAvailable('ai-policy-gap')) {
-    logger.info('[aiPolicyGap] AI service unavailable, using fallback');
+  if (!isAIServiceAvailable("ai-policy-gap")) {
+    logger.info("[aiPolicyGap] AI service unavailable, using fallback");
     return generateFallbackContent(gap, companyName, policyType);
   }
 
   const result = await executeAICallWithResilience(
-    'ai-policy-gap',
+    "ai-policy-gap",
     async () => {
       // Use unified AI provider (Bedrock primary, OpenAI fallback)
       const content = await invokeAI({
@@ -610,7 +1181,7 @@ Keep it concise but comprehensive.`,
       });
       return content;
     },
-    () => generateFallbackContent(gap, companyName, policyType)
+    () => generateFallbackContent(gap, companyName, policyType),
   );
 
   let policyContent: string;
@@ -618,7 +1189,7 @@ Keep it concise but comprehensive.`,
   if (result.success && result.data) {
     policyContent = result.data;
   } else if (result.fallback && result.data) {
-    logger.info('[aiPolicyGap] Using fallback content due to:', result.error);
+    logger.info("[aiPolicyGap] Using fallback content due to:", result.error);
     policyContent = result.data;
   } else {
     policyContent = generateFallbackContent(gap, companyName, policyType);
@@ -627,16 +1198,18 @@ Keep it concise but comprehensive.`,
   // Validate AI-generated policy content
   try {
     const validation = await validatePolicyContent(policyContent, {
-      aiService: 'aiPolicyGap',
-      contentType: 'policy_suggestion',
+      aiService: "aiPolicyGap",
+      contentType: "policy_suggestion",
       contentId: gap.id,
       minWordCount: 100,
     });
-    if (validation.status === 'failed') {
-      logger.warn(`[aiPolicyGap] Policy suggestion validation failed for ${gap.id}: score=${validation.overallScore}`);
+    if (validation.status === "failed") {
+      logger.warn(
+        `[aiPolicyGap] Policy suggestion validation failed for ${gap.id}: score=${validation.overallScore}`,
+      );
     }
   } catch (err) {
-    logger.error('[aiPolicyGap] Validation error (non-blocking):', err);
+    logger.error("[aiPolicyGap] Validation error (non-blocking):", err);
   }
 
   // Cache for 1 day (AI_MEDIUM) - org-specific policy content
@@ -647,8 +1220,8 @@ Keep it concise but comprehensive.`,
 }
 
 function generateFallbackContent(gap: PolicyGap, companyName: string, policyType: string): string {
-  const title = policyType.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase());
-  
+  const title = policyType.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
+
   return `# ${title} Policy
 
 ## Purpose
@@ -684,10 +1257,10 @@ function extractPolicyType(requirement: string): string {
 
 export async function oneClickRemediation(
   orgProfileId: string,
-  gapId: string
+  gapId: string,
 ): Promise<{ success: boolean; policyId?: string; message: string }> {
   const gaps = await detectPolicyGaps(orgProfileId);
-  const gap = gaps.find(g => g.id === gapId);
+  const gap = gaps.find((g) => g.id === gapId);
 
   if (!gap) {
     return { success: false, message: "Gap not found" };
@@ -695,9 +1268,9 @@ export async function oneClickRemediation(
 
   const orgProfile = await storage.getOrgProfile(orgProfileId);
   const suggestedContent = await generatePolicySuggestion(gap, orgProfile || null);
-  
+
   const policyType = extractPolicyType(gap.requirement);
-  const title = `${policyType.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())} - ${gap.regulation}`;
+  const title = `${policyType.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())} - ${gap.regulation}`;
 
   if (gap.currentStatus === "missing") {
     const newPolicy = await storage.createPolicy({
@@ -729,7 +1302,7 @@ export async function oneClickRemediation(
     };
   } else if (gap.currentStatus === "partial" && gap.affectedPolicies.length > 0) {
     const policyId = gap.affectedPolicies[0];
-    
+
     await storage.createLifecycleTask({
       orgProfileId,
       title: `Complete policy to address ${gap.regulation} ${gap.requirement}`,
@@ -751,7 +1324,7 @@ export async function oneClickRemediation(
     };
   } else if (gap.currentStatus === "outdated" && gap.affectedPolicies.length > 0) {
     const policyId = gap.affectedPolicies[0];
-    
+
     await storage.createLifecycleTask({
       orgProfileId,
       title: `Update policy for ${gap.regulation} compliance`,
@@ -778,7 +1351,7 @@ export async function oneClickRemediation(
 
 export async function generateComplianceRoadmap(
   orgProfileId: string,
-  targetRegulations: string[]
+  targetRegulations: string[],
 ): Promise<{
   totalGaps: number;
   criticalGaps: number;
@@ -786,18 +1359,38 @@ export async function generateComplianceRoadmap(
   phases: { phase: number; title: string; gaps: PolicyGap[]; estimatedWeeks: number }[];
 }> {
   const gaps = await detectPolicyGaps(orgProfileId, targetRegulations);
-  
-  const criticalGaps = gaps.filter(g => g.severity === "critical");
-  const highGaps = gaps.filter(g => g.severity === "high");
-  const mediumGaps = gaps.filter(g => g.severity === "medium");
-  const lowGaps = gaps.filter(g => g.severity === "low");
+
+  const criticalGaps = gaps.filter((g) => g.severity === "critical");
+  const highGaps = gaps.filter((g) => g.severity === "high");
+  const mediumGaps = gaps.filter((g) => g.severity === "medium");
+  const lowGaps = gaps.filter((g) => g.severity === "low");
 
   const phases = [
-    { phase: 1, title: "Critical Compliance Gaps", gaps: criticalGaps, estimatedWeeks: Math.ceil(criticalGaps.length * 0.5) },
-    { phase: 2, title: "High Priority Gaps", gaps: highGaps, estimatedWeeks: Math.ceil(highGaps.length * 0.5) },
-    { phase: 3, title: "Medium Priority Gaps", gaps: mediumGaps, estimatedWeeks: Math.ceil(mediumGaps.length * 0.3) },
-    { phase: 4, title: "Low Priority & Optimization", gaps: lowGaps, estimatedWeeks: Math.ceil(lowGaps.length * 0.2) },
-  ].filter(p => p.gaps.length > 0);
+    {
+      phase: 1,
+      title: "Critical Compliance Gaps",
+      gaps: criticalGaps,
+      estimatedWeeks: Math.ceil(criticalGaps.length * 0.5),
+    },
+    {
+      phase: 2,
+      title: "High Priority Gaps",
+      gaps: highGaps,
+      estimatedWeeks: Math.ceil(highGaps.length * 0.5),
+    },
+    {
+      phase: 3,
+      title: "Medium Priority Gaps",
+      gaps: mediumGaps,
+      estimatedWeeks: Math.ceil(mediumGaps.length * 0.3),
+    },
+    {
+      phase: 4,
+      title: "Low Priority & Optimization",
+      gaps: lowGaps,
+      estimatedWeeks: Math.ceil(lowGaps.length * 0.2),
+    },
+  ].filter((p) => p.gaps.length > 0);
 
   const estimatedCompletionWeeks = phases.reduce((sum, p) => sum + p.estimatedWeeks, 0);
 
@@ -820,13 +1413,14 @@ export async function generateEvidenceFromIntegration(
     dataType: string;
     rawData: Record<string, unknown>;
     collectedAt?: Date;
-  }
+  },
 ): Promise<EvidenceItem> {
   const evidenceId = `ev-${crypto.randomUUID()}`;
 
-  const hasAnyAI = awsBedrockService.hasCredentials() ||
-                   process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
-                   process.env.OPENAI_API_KEY;
+  const hasAnyAI =
+    awsBedrockService.hasCredentials() ||
+    process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
+    process.env.OPENAI_API_KEY;
 
   if (!hasAnyAI) {
     return generateFallbackEvidence(controlId, integrationData, evidenceId);
@@ -853,7 +1447,12 @@ Format the response as JSON with keys: title, description, content, compliancePo
       temperature: 0.3,
     });
 
-    let parsed: { title?: string; description?: string; content?: string; compliancePoints?: string[] };
+    let parsed: {
+      title?: string;
+      description?: string;
+      content?: string;
+      compliancePoints?: string[];
+    };
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -866,17 +1465,19 @@ Format the response as JSON with keys: title, description, content, compliancePo
     try {
       const evidenceContent = parsed.content || JSON.stringify(integrationData.rawData);
       const validation = await validateAIOutput(evidenceContent, {
-        aiService: 'aiPolicyGap',
-        contentType: 'evidence_generation',
+        aiService: "aiPolicyGap",
+        contentType: "evidence_generation",
         contentId: controlId,
         minWordCount: 50,
-        contentCategory: 'regulatory',
+        contentCategory: "regulatory",
       });
-      if (validation.status === 'failed') {
-        logger.warn(`[aiPolicyGap] Evidence validation failed for ${controlId}: score=${validation.overallScore}`);
+      if (validation.status === "failed") {
+        logger.warn(
+          `[aiPolicyGap] Evidence validation failed for ${controlId}: score=${validation.overallScore}`,
+        );
       }
     } catch (err) {
-      logger.error('[aiPolicyGap] Evidence validation error (non-blocking):', err);
+      logger.error("[aiPolicyGap] Evidence validation error (non-blocking):", err);
     }
 
     return {
@@ -884,7 +1485,9 @@ Format the response as JSON with keys: title, description, content, compliancePo
       controlId,
       type: determineEvidenceType(integrationData.dataType),
       title: parsed.title || `${integrationData.source} Evidence - ${controlId}`,
-      description: parsed.description || `Evidence collected from ${integrationData.source} for control ${controlId}`,
+      description:
+        parsed.description ||
+        `Evidence collected from ${integrationData.source} for control ${controlId}`,
       content: parsed.content || JSON.stringify(integrationData.rawData, null, 2),
       source: integrationData.source,
       collectedAt: integrationData.collectedAt || new Date(),
@@ -898,8 +1501,13 @@ Format the response as JSON with keys: title, description, content, compliancePo
 
 function generateFallbackEvidence(
   controlId: string,
-  integrationData: { source: string; dataType: string; rawData: Record<string, unknown>; collectedAt?: Date },
-  evidenceId: string
+  integrationData: {
+    source: string;
+    dataType: string;
+    rawData: Record<string, unknown>;
+    collectedAt?: Date;
+  },
+  evidenceId: string,
 ): EvidenceItem {
   return {
     id: evidenceId,
@@ -914,7 +1522,9 @@ function generateFallbackEvidence(
 **Collection Date:** ${new Date().toISOString()}
 
 ### Data Points
-${Object.entries(integrationData.rawData).map(([key, value]) => `- **${key}:** ${JSON.stringify(value)}`).join('\n')}
+${Object.entries(integrationData.rawData)
+  .map(([key, value]) => `- **${key}:** ${JSON.stringify(value)}`)
+  .join("\n")}
 
 ### Compliance Relevance
 This evidence demonstrates the organization's implementation of controls related to ${controlId}. The data was automatically collected from the ${integrationData.source} integration and should be reviewed for completeness.`,
@@ -940,17 +1550,18 @@ function determineEvidenceType(dataType: string): EvidenceItem["type"] {
     attestation: "attestation",
     certification: "attestation",
   };
-  
+
   return typeMapping[dataType.toLowerCase()] || "document";
 }
 
 export async function validateEvidenceCompleteness(
   evidence: EvidenceItem[],
-  controlRequirements: string[]
+  controlRequirements: string[],
 ): Promise<EvidenceValidationResult> {
-  const hasAnyAI = awsBedrockService.hasCredentials() ||
-                   process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
-                   process.env.OPENAI_API_KEY;
+  const hasAnyAI =
+    awsBedrockService.hasCredentials() ||
+    process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
+    process.env.OPENAI_API_KEY;
 
   if (!hasAnyAI) {
     return generateFallbackValidation(evidence, controlRequirements);
@@ -962,15 +1573,19 @@ export async function validateEvidenceCompleteness(
       userPrompt: `Evaluate the completeness of this evidence against the control requirements:
 
 Control Requirements:
-${controlRequirements.map((req, i) => `${i + 1}. ${req}`).join('\n')}
+${controlRequirements.map((req, i) => `${i + 1}. ${req}`).join("\n")}
 
 Collected Evidence:
-${evidence.map(e => `
+${evidence
+  .map(
+    (e) => `
 - Title: ${e.title}
 - Type: ${e.type}
 - Description: ${e.description}
 - Source: ${e.source}
-`).join('\n')}
+`,
+  )
+  .join("\n")}
 
 Provide your assessment as JSON with:
 - isComplete (boolean): Does the evidence fully satisfy all requirements?
@@ -995,16 +1610,18 @@ Provide your assessment as JSON with:
     try {
       const assessmentText = JSON.stringify(parsed);
       const validation = await validateAIOutput(assessmentText, {
-        aiService: 'aiPolicyGap',
-        contentType: 'evidence_validation',
+        aiService: "aiPolicyGap",
+        contentType: "evidence_validation",
         minWordCount: 20,
-        contentCategory: 'regulatory',
+        contentCategory: "regulatory",
       });
-      if (validation.status === 'failed') {
-        logger.warn(`[aiPolicyGap] Evidence completeness validation failed: score=${validation.overallScore}`);
+      if (validation.status === "failed") {
+        logger.warn(
+          `[aiPolicyGap] Evidence completeness validation failed: score=${validation.overallScore}`,
+        );
       }
     } catch (err) {
-      logger.error('[aiPolicyGap] Assessment validation error (non-blocking):', err);
+      logger.error("[aiPolicyGap] Assessment validation error (non-blocking):", err);
     }
 
     return {
@@ -1012,7 +1629,8 @@ Provide your assessment as JSON with:
       completenessScore: parsed.completenessScore ?? 0,
       missingElements: parsed.missingElements ?? ["Unable to determine missing elements"],
       recommendations: parsed.recommendations ?? ["Review evidence manually"],
-      strengthAssessment: (parsed.strengthAssessment as EvidenceValidationResult["strengthAssessment"]) ?? "weak",
+      strengthAssessment:
+        (parsed.strengthAssessment as EvidenceValidationResult["strengthAssessment"]) ?? "weak",
     };
   } catch (error) {
     logger.error("AI error in validateEvidenceCompleteness:", error);
@@ -1022,44 +1640,58 @@ Provide your assessment as JSON with:
 
 function generateFallbackValidation(
   evidence: EvidenceItem[],
-  controlRequirements: string[]
+  controlRequirements: string[],
 ): EvidenceValidationResult {
-  const coverageEstimate = Math.min(100, (evidence.length / Math.max(1, controlRequirements.length)) * 100);
-  
+  const coverageEstimate = Math.min(
+    100,
+    (evidence.length / Math.max(1, controlRequirements.length)) * 100,
+  );
+
   return {
     isComplete: coverageEstimate >= 80,
     completenessScore: Math.round(coverageEstimate),
-    missingElements: controlRequirements.length > evidence.length 
-      ? [`Additional evidence may be needed - ${controlRequirements.length} requirements vs ${evidence.length} evidence items`]
-      : [],
+    missingElements:
+      controlRequirements.length > evidence.length
+        ? [
+            `Additional evidence may be needed - ${controlRequirements.length} requirements vs ${evidence.length} evidence items`,
+          ]
+        : [],
     recommendations: [
       "Review each evidence item against specific requirements",
       "Ensure evidence is current and properly dated",
       "Verify evidence sources are authoritative",
     ],
-    strengthAssessment: coverageEstimate >= 80 ? "adequate" : coverageEstimate >= 50 ? "weak" : "insufficient",
+    strengthAssessment:
+      coverageEstimate >= 80 ? "adequate" : coverageEstimate >= 50 ? "weak" : "insufficient",
   };
 }
 
 export async function suggestMissingEvidence(controlId: string): Promise<{
   controlId: string;
-  requiredEvidence: { type: string; description: string; priority: "required" | "recommended" | "optional" }[];
+  requiredEvidence: {
+    type: string;
+    description: string;
+    priority: "required" | "recommended" | "optional";
+  }[];
   suggestedSources: string[];
   automationOpportunities: string[];
 }> {
   const allRequirements = Object.entries(REGULATION_REQUIREMENTS).flatMap(([reg, reqs]) =>
-    reqs.filter(r => r.code === controlId || r.policyType.includes(controlId.toLowerCase())).map(r => ({
-      regulation: reg,
-      ...r,
-    }))
+    reqs
+      .filter((r) => r.code === controlId || r.policyType.includes(controlId.toLowerCase()))
+      .map((r) => ({
+        regulation: reg,
+        ...r,
+      })),
   );
 
-  const evidenceTypes = allRequirements.flatMap(r => r.evidenceRequired || []);
+  const evidenceTypes = allRequirements.flatMap((r) => r.evidenceRequired || []);
   const uniqueEvidence = Array.from(new Set(evidenceTypes));
 
-  const hasAnyAI = awsBedrockService.hasCredentials() ||
-                   process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
-                   process.env.OPENAI_API_KEY;
+  const hasAnyAI =
+    awsBedrockService.hasCredentials() ||
+    process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
+    process.env.OPENAI_API_KEY;
 
   if (!hasAnyAI) {
     return {
@@ -1089,7 +1721,7 @@ export async function suggestMissingEvidence(controlId: string): Promise<{
       userPrompt: `For control ${controlId}, recommend evidence that should be collected.
 
 Known requirements from regulations:
-${uniqueEvidence.map(e => `- ${e}`).join('\n')}
+${uniqueEvidence.map((e) => `- ${e}`).join("\n")}
 
 Provide JSON with:
 - requiredEvidence: Array of {type, description, priority: "required"|"recommended"|"optional"}
@@ -1099,7 +1731,11 @@ Provide JSON with:
       temperature: 0.5,
     });
 
-    let parsed: { requiredEvidence?: { type: string; description: string; priority: string }[]; suggestedSources?: string[]; automationOpportunities?: string[] };
+    let parsed: {
+      requiredEvidence?: { type: string; description: string; priority: string }[];
+      suggestedSources?: string[];
+      automationOpportunities?: string[];
+    };
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -1110,13 +1746,21 @@ Provide JSON with:
 
     return {
       controlId,
-      requiredEvidence: (parsed.requiredEvidence || []).map(e => ({
+      requiredEvidence: (parsed.requiredEvidence || []).map((e) => ({
         type: e.type,
         description: e.description,
         priority: (e.priority as "required" | "recommended" | "optional") || "recommended",
       })),
-      suggestedSources: parsed.suggestedSources || ["Security tools", "Access systems", "Document repositories"],
-      automationOpportunities: parsed.automationOpportunities || ["API integrations", "Scheduled exports", "Event webhooks"],
+      suggestedSources: parsed.suggestedSources || [
+        "Security tools",
+        "Access systems",
+        "Document repositories",
+      ],
+      automationOpportunities: parsed.automationOpportunities || [
+        "API integrations",
+        "Scheduled exports",
+        "Event webhooks",
+      ],
     };
   } catch (error) {
     logger.error("AI error in suggestMissingEvidence:", error);
@@ -1139,7 +1783,7 @@ Provide JSON with:
 
 export async function autoFillPolicySection(
   policyType: string,
-  orgContext: OrgContext
+  orgContext: OrgContext,
 ): Promise<{
   title: string;
   sections: { heading: string; content: string }[];
@@ -1162,12 +1806,13 @@ export async function autoFillPolicySection(
   const template = POLICY_TYPE_TEMPLATES[policyType] || "General policy content";
 
   const applicableRegulations = Object.entries(REGULATION_REQUIREMENTS)
-    .filter(([_, reqs]) => reqs.some(r => r.policyType === policyType))
+    .filter(([_, reqs]) => reqs.some((r) => r.policyType === policyType))
     .map(([reg]) => reg);
 
-  const hasAnyAI = awsBedrockService.hasCredentials() ||
-                   process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
-                   process.env.OPENAI_API_KEY;
+  const hasAnyAI =
+    awsBedrockService.hasCredentials() ||
+    process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
+    process.env.OPENAI_API_KEY;
 
   if (!hasAnyAI) {
     return generateFallbackPolicyFill(policyType, orgContext, applicableRegulations);
@@ -1197,7 +1842,11 @@ Provide JSON with:
       temperature: 0.6,
     });
 
-    let parsed: { title?: string; sections?: { heading: string; content: string }[]; customizationNotes?: string[] };
+    let parsed: {
+      title?: string;
+      sections?: { heading: string; content: string }[];
+      customizationNotes?: string[];
+    };
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -1207,7 +1856,9 @@ Provide JSON with:
     }
 
     const policyFillResult = {
-      title: parsed.title || `${policyType.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())} Policy`,
+      title:
+        parsed.title ||
+        `${policyType.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())} Policy`,
       sections: parsed.sections || generateDefaultSections(policyType, orgContext),
       applicableRegulations,
       customizationNotes: parsed.customizationNotes || ["Policy generated with default structure"],
@@ -1215,19 +1866,23 @@ Provide JSON with:
 
     // Validate AI-generated policy fill content
     try {
-      const fullContent = policyFillResult.sections.map(s => `${s.heading}\n${s.content}`).join('\n\n');
+      const fullContent = policyFillResult.sections
+        .map((s) => `${s.heading}\n${s.content}`)
+        .join("\n\n");
       const validation = await validatePolicyContent(fullContent, {
-        aiService: 'aiPolicyGap',
-        contentType: 'policy_auto_fill',
+        aiService: "aiPolicyGap",
+        contentType: "policy_auto_fill",
         contentId: policyType,
         minWordCount: 200,
-        expectedSections: policyFillResult.sections.map(s => s.heading),
+        expectedSections: policyFillResult.sections.map((s) => s.heading),
       });
-      if (validation.status === 'failed') {
-        logger.warn(`[aiPolicyGap] Policy fill validation failed for ${policyType}: score=${validation.overallScore}`);
+      if (validation.status === "failed") {
+        logger.warn(
+          `[aiPolicyGap] Policy fill validation failed for ${policyType}: score=${validation.overallScore}`,
+        );
       }
     } catch (err) {
-      logger.error('[aiPolicyGap] Policy fill validation error (non-blocking):', err);
+      logger.error("[aiPolicyGap] Policy fill validation error (non-blocking):", err);
     }
 
     // Cache for 1 hour (AI_SHORT) - org context may change
@@ -1244,7 +1899,7 @@ Provide JSON with:
 function generateFallbackPolicyFill(
   policyType: string,
   orgContext: OrgContext,
-  applicableRegulations: string[]
+  applicableRegulations: string[],
 ): {
   title: string;
   sections: { heading: string; content: string }[];
@@ -1252,7 +1907,7 @@ function generateFallbackPolicyFill(
   customizationNotes: string[];
 } {
   return {
-    title: `${policyType.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())} Policy`,
+    title: `${policyType.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())} Policy`,
     sections: generateDefaultSections(policyType, orgContext),
     applicableRegulations,
     customizationNotes: [
@@ -1263,9 +1918,12 @@ function generateFallbackPolicyFill(
   };
 }
 
-function generateDefaultSections(policyType: string, orgContext: OrgContext): { heading: string; content: string }[] {
-  const titleCase = policyType.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase());
-  
+function generateDefaultSections(
+  policyType: string,
+  orgContext: OrgContext,
+): { heading: string; content: string }[] {
+  const titleCase = policyType.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
+
   return [
     {
       heading: "Purpose",
@@ -1294,13 +1952,17 @@ function generateDefaultSections(policyType: string, orgContext: OrgContext): { 
   ];
 }
 
-export async function generateControlImplementationGuidance(
-  controlId: string
-): Promise<{
+export async function generateControlImplementationGuidance(controlId: string): Promise<{
   controlId: string;
   title: string;
   overview: string;
-  implementationSteps: { step: number; title: string; description: string; estimatedEffort: string; artifacts: string[] }[];
+  implementationSteps: {
+    step: number;
+    title: string;
+    description: string;
+    estimatedEffort: string;
+    artifacts: string[];
+  }[];
   technicalConsiderations: string[];
   commonPitfalls: string[];
   successCriteria: string[];
@@ -1311,7 +1973,13 @@ export async function generateControlImplementationGuidance(
     controlId: string;
     title: string;
     overview: string;
-    implementationSteps: { step: number; title: string; description: string; estimatedEffort: string; artifacts: string[] }[];
+    implementationSteps: {
+      step: number;
+      title: string;
+      description: string;
+      estimatedEffort: string;
+      artifacts: string[];
+    }[];
     technicalConsiderations: string[];
     commonPitfalls: string[];
     successCriteria: string[];
@@ -1322,12 +1990,13 @@ export async function generateControlImplementationGuidance(
   }
 
   const matchingRequirements = Object.entries(REGULATION_REQUIREMENTS).flatMap(([reg, reqs]) =>
-    reqs.filter(r => r.code === controlId).map(r => ({ regulation: reg, ...r }))
+    reqs.filter((r) => r.code === controlId).map((r) => ({ regulation: reg, ...r })),
   );
 
-  const hasAnyAI = awsBedrockService.hasCredentials() ||
-                   process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
-                   process.env.OPENAI_API_KEY;
+  const hasAnyAI =
+    awsBedrockService.hasCredentials() ||
+    process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
+    process.env.OPENAI_API_KEY;
 
   if (!hasAnyAI) {
     return generateFallbackGuidance(controlId, matchingRequirements);
@@ -1338,9 +2007,13 @@ export async function generateControlImplementationGuidance(
       systemPrompt: `You are a compliance implementation consultant. Provide practical, step-by-step guidance for implementing security and privacy controls. Focus on actionable steps with clear deliverables.`,
       userPrompt: `Generate implementation guidance for control: ${controlId}
 
-${matchingRequirements.length > 0 ? `Related requirements:
-${matchingRequirements.map(r => `- ${r.regulation} ${r.code}: ${r.description}`).join('\n')}
-Required evidence: ${matchingRequirements.flatMap(r => r.evidenceRequired || []).join(", ")}` : ""}
+${
+  matchingRequirements.length > 0
+    ? `Related requirements:
+${matchingRequirements.map((r) => `- ${r.regulation} ${r.code}: ${r.description}`).join("\n")}
+Required evidence: ${matchingRequirements.flatMap((r) => r.evidenceRequired || []).join(", ")}`
+    : ""
+}
 
 Provide JSON with:
 - title: Control title
@@ -1353,7 +2026,20 @@ Provide JSON with:
       temperature: 0.5,
     });
 
-    let parsed: { title?: string; overview?: string; implementationSteps?: { step: number; title: string; description: string; estimatedEffort: string; artifacts: string[] }[]; technicalConsiderations?: string[]; commonPitfalls?: string[]; successCriteria?: string[] };
+    let parsed: {
+      title?: string;
+      overview?: string;
+      implementationSteps?: {
+        step: number;
+        title: string;
+        description: string;
+        estimatedEffort: string;
+        artifacts: string[];
+      }[];
+      technicalConsiderations?: string[];
+      commonPitfalls?: string[];
+      successCriteria?: string[];
+    };
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -1367,9 +2053,19 @@ Provide JSON with:
       title: parsed.title || controlId,
       overview: parsed.overview || `Implementation guidance for ${controlId}`,
       implementationSteps: parsed.implementationSteps || generateDefaultSteps(controlId),
-      technicalConsiderations: parsed.technicalConsiderations || ["Assess current infrastructure", "Plan for integration points"],
-      commonPitfalls: parsed.commonPitfalls || ["Insufficient documentation", "Skipping testing phase"],
-      successCriteria: parsed.successCriteria || ["Control fully operational", "Evidence collected", "Staff trained"],
+      technicalConsiderations: parsed.technicalConsiderations || [
+        "Assess current infrastructure",
+        "Plan for integration points",
+      ],
+      commonPitfalls: parsed.commonPitfalls || [
+        "Insufficient documentation",
+        "Skipping testing phase",
+      ],
+      successCriteria: parsed.successCriteria || [
+        "Control fully operational",
+        "Evidence collected",
+        "Staff trained",
+      ],
     };
 
     // Cache for 7 days (AI_LONG) - control guidance is static
@@ -1385,12 +2081,24 @@ Provide JSON with:
 
 function generateFallbackGuidance(
   controlId: string,
-  matchingRequirements: { regulation: string; code: string; description: string; policyType: string; evidenceRequired?: string[] }[]
+  matchingRequirements: {
+    regulation: string;
+    code: string;
+    description: string;
+    policyType: string;
+    evidenceRequired?: string[];
+  }[],
 ): {
   controlId: string;
   title: string;
   overview: string;
-  implementationSteps: { step: number; title: string; description: string; estimatedEffort: string; artifacts: string[] }[];
+  implementationSteps: {
+    step: number;
+    title: string;
+    description: string;
+    estimatedEffort: string;
+    artifacts: string[];
+  }[];
   technicalConsiderations: string[];
   commonPitfalls: string[];
   successCriteria: string[];
@@ -1398,7 +2106,7 @@ function generateFallbackGuidance(
   return {
     controlId,
     title: matchingRequirements[0]?.description || controlId,
-    overview: `This control addresses ${matchingRequirements.map(r => r.regulation).join(", ")} requirements for ${matchingRequirements[0]?.description || "compliance"}.`,
+    overview: `This control addresses ${matchingRequirements.map((r) => r.regulation).join(", ")} requirements for ${matchingRequirements[0]?.description || "compliance"}.`,
     implementationSteps: generateDefaultSteps(controlId),
     technicalConsiderations: [
       "Evaluate existing tools and infrastructure",
@@ -1421,7 +2129,15 @@ function generateFallbackGuidance(
   };
 }
 
-function generateDefaultSteps(controlId: string): { step: number; title: string; description: string; estimatedEffort: string; artifacts: string[] }[] {
+function generateDefaultSteps(
+  controlId: string,
+): {
+  step: number;
+  title: string;
+  description: string;
+  estimatedEffort: string;
+  artifacts: string[];
+}[] {
   return [
     {
       step: 1,
@@ -1470,7 +2186,7 @@ function generateDefaultSteps(controlId: string): { step: number; title: string;
 
 export async function adaptPolicyToRegulation(
   policyContent: string,
-  targetRegulation: string
+  targetRegulation: string,
 ): Promise<{
   adaptedContent: string;
   addedSections: string[];
@@ -1480,9 +2196,10 @@ export async function adaptPolicyToRegulation(
 }> {
   const regulationReqs = REGULATION_REQUIREMENTS[targetRegulation] || [];
 
-  const hasAnyAI = awsBedrockService.hasCredentials() ||
-                   process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
-                   process.env.OPENAI_API_KEY;
+  const hasAnyAI =
+    awsBedrockService.hasCredentials() ||
+    process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
+    process.env.OPENAI_API_KEY;
 
   if (!hasAnyAI) {
     return generateFallbackAdaptation(policyContent, targetRegulation, regulationReqs);
@@ -1497,7 +2214,7 @@ Current Policy:
 ${policyContent.substring(0, 3000)}
 
 ${targetRegulation} Requirements:
-${regulationReqs.map(r => `- ${r.code}: ${r.description}`).join('\n')}
+${regulationReqs.map((r) => `- ${r.code}: ${r.description}`).join("\n")}
 
 Provide JSON with:
 - adaptedContent: The updated policy content
@@ -1509,7 +2226,13 @@ Provide JSON with:
       temperature: 0.5,
     });
 
-    let parsed: { adaptedContent?: string; addedSections?: string[]; modifiedSections?: string[]; regulationSpecificNotes?: string[]; complianceMapping?: { requirement: string; addressedBy: string }[] };
+    let parsed: {
+      adaptedContent?: string;
+      addedSections?: string[];
+      modifiedSections?: string[];
+      regulationSpecificNotes?: string[];
+      complianceMapping?: { requirement: string; addressedBy: string }[];
+    };
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -1522,7 +2245,9 @@ Provide JSON with:
       adaptedContent: parsed.adaptedContent || policyContent,
       addedSections: parsed.addedSections || [],
       modifiedSections: parsed.modifiedSections || [],
-      regulationSpecificNotes: parsed.regulationSpecificNotes || [`Adapted for ${targetRegulation} compliance`],
+      regulationSpecificNotes: parsed.regulationSpecificNotes || [
+        `Adapted for ${targetRegulation} compliance`,
+      ],
       complianceMapping: parsed.complianceMapping || [],
     };
   } catch (error) {
@@ -1534,7 +2259,7 @@ Provide JSON with:
 function generateFallbackAdaptation(
   policyContent: string,
   targetRegulation: string,
-  regulationReqs: { code: string; description: string; policyType: string }[]
+  regulationReqs: { code: string; description: string; policyType: string }[],
 ): {
   adaptedContent: string;
   addedSections: string[];
@@ -1548,18 +2273,22 @@ function generateFallbackAdaptation(
 
 This policy has been reviewed and updated to address ${targetRegulation} requirements:
 
-${regulationReqs.map(r => `### ${r.code}: ${r.description}
-This requirement is addressed through the procedures and controls defined in this policy.`).join('\n\n')}
+${regulationReqs
+  .map(
+    (r) => `### ${r.code}: ${r.description}
+This requirement is addressed through the procedures and controls defined in this policy.`,
+  )
+  .join("\n\n")}
 
-**Review Date:** ${new Date().toISOString().split('T')[0]}
+**Review Date:** ${new Date().toISOString().split("T")[0]}
 `;
 
   return {
     adaptedContent: policyContent + additionalSection,
     addedSections: [`${targetRegulation} Compliance Addendum`],
     modifiedSections: [],
-    regulationSpecificNotes: regulationReqs.map(r => `${r.code}: ${r.description}`),
-    complianceMapping: regulationReqs.map(r => ({
+    regulationSpecificNotes: regulationReqs.map((r) => `${r.code}: ${r.description}`),
+    complianceMapping: regulationReqs.map((r) => ({
       requirement: `${r.code}: ${r.description}`,
       addressedBy: "Policy procedures and controls",
     })),
@@ -1572,10 +2301,10 @@ This requirement is addressed through the procedures and controls defined in thi
 
 export async function assessControlImplementation(
   controlId: string,
-  evidenceList: EvidenceItem[]
+  evidenceList: EvidenceItem[],
 ): Promise<ControlAssessment> {
   // Check cache first (assessment based on evidence hash)
-  const evidenceHash = hashContent(JSON.stringify(evidenceList.map(e => e.id).sort()));
+  const evidenceHash = hashContent(JSON.stringify(evidenceList.map((e) => e.id).sort()));
   const cacheKey = CacheKeys.aiControlAssessment(controlId, evidenceHash);
   const cached = await cache.get<ControlAssessment>(cacheKey);
   if (cached) {
@@ -1584,12 +2313,13 @@ export async function assessControlImplementation(
   }
 
   const matchingRequirements = Object.entries(REGULATION_REQUIREMENTS).flatMap(([reg, reqs]) =>
-    reqs.filter(r => r.code === controlId).map(r => ({ regulation: reg, ...r }))
+    reqs.filter((r) => r.code === controlId).map((r) => ({ regulation: reg, ...r })),
   );
 
-  const hasAnyAI = awsBedrockService.hasCredentials() ||
-                   process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
-                   process.env.OPENAI_API_KEY;
+  const hasAnyAI =
+    awsBedrockService.hasCredentials() ||
+    process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
+    process.env.OPENAI_API_KEY;
 
   if (!hasAnyAI) {
     return generateFallbackAssessment(controlId, evidenceList, matchingRequirements);
@@ -1601,12 +2331,20 @@ export async function assessControlImplementation(
       userPrompt: `Assess the implementation status of control ${controlId}:
 
 Control Requirements:
-${matchingRequirements.map(r => `- ${r.regulation} ${r.code}: ${r.description}
-  Evidence needed: ${(r.evidenceRequired || []).join(", ")}`).join('\n')}
+${matchingRequirements
+  .map(
+    (r) => `- ${r.regulation} ${r.code}: ${r.description}
+  Evidence needed: ${(r.evidenceRequired || []).join(", ")}`,
+  )
+  .join("\n")}
 
 Provided Evidence:
-${evidenceList.map(e => `- ${e.title} (${e.type}): ${e.description}
-  Source: ${e.source}, Status: ${e.status}`).join('\n')}
+${evidenceList
+  .map(
+    (e) => `- ${e.title} (${e.type}): ${e.description}
+  Source: ${e.source}, Status: ${e.status}`,
+  )
+  .join("\n")}
 
 Provide JSON with:
 - implementationStatus: "implemented" | "partially_implemented" | "not_implemented" | "not_applicable"
@@ -1619,7 +2357,7 @@ Provide JSON with:
       temperature: 0.3,
     });
     let parsed: Partial<ControlAssessment>;
-    
+
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
       parsed = jsonMatch ? JSON.parse(jsonMatch[0]) : {};
@@ -1629,12 +2367,19 @@ Provide JSON with:
 
     const assessmentResult: ControlAssessment = {
       controlId,
-      implementationStatus: (parsed.implementationStatus as ControlAssessment["implementationStatus"]) || "partially_implemented",
+      implementationStatus:
+        (parsed.implementationStatus as ControlAssessment["implementationStatus"]) ||
+        "partially_implemented",
       confidenceScore: parsed.confidenceScore ?? 50,
-      evidenceStrength: (parsed.evidenceStrength as ControlAssessment["evidenceStrength"]) || "weak",
+      evidenceStrength:
+        (parsed.evidenceStrength as ControlAssessment["evidenceStrength"]) || "weak",
       findings: parsed.findings || ["Assessment completed with available evidence"],
-      recommendations: parsed.recommendations || ["Gather additional evidence for higher confidence"],
-      narrative: parsed.narrative || `Control ${controlId} has been assessed based on ${evidenceList.length} evidence items.`,
+      recommendations: parsed.recommendations || [
+        "Gather additional evidence for higher confidence",
+      ],
+      narrative:
+        parsed.narrative ||
+        `Control ${controlId} has been assessed based on ${evidenceList.length} evidence items.`,
     };
 
     // Cache for 1 day (AI_MEDIUM) - assessments change with evidence
@@ -1651,12 +2396,18 @@ Provide JSON with:
 function generateFallbackAssessment(
   controlId: string,
   evidenceList: EvidenceItem[],
-  matchingRequirements: { regulation: string; code: string; description: string; evidenceRequired?: string[] }[]
+  matchingRequirements: {
+    regulation: string;
+    code: string;
+    description: string;
+    evidenceRequired?: string[];
+  }[],
 ): ControlAssessment {
-  const requiredEvidence = matchingRequirements.flatMap(r => r.evidenceRequired || []);
+  const requiredEvidence = matchingRequirements.flatMap((r) => r.evidenceRequired || []);
   const hasEvidence = evidenceList.length > 0;
-  const evidenceRatio = requiredEvidence.length > 0 ? evidenceList.length / requiredEvidence.length : 0;
-  
+  const evidenceRatio =
+    requiredEvidence.length > 0 ? evidenceList.length / requiredEvidence.length : 0;
+
   let status: ControlAssessment["implementationStatus"] = "not_implemented";
   let strength: ControlAssessment["evidenceStrength"] = "none";
   let confidence = 30;
@@ -1682,20 +2433,22 @@ function generateFallbackAssessment(
     evidenceStrength: strength,
     findings: [
       `${evidenceList.length} evidence items provided for ${requiredEvidence.length} requirements`,
-      hasEvidence ? "Some evidence of control implementation exists" : "No evidence of control implementation found",
+      hasEvidence
+        ? "Some evidence of control implementation exists"
+        : "No evidence of control implementation found",
     ],
     recommendations: [
       ...(!hasEvidence ? ["Collect and document evidence of control implementation"] : []),
-      ...(evidenceRatio < 0.8 ? ["Gather additional evidence to demonstrate full implementation"] : []),
+      ...(evidenceRatio < 0.8
+        ? ["Gather additional evidence to demonstrate full implementation"]
+        : []),
       "Ensure evidence is current and properly maintained",
     ],
     narrative: `Control ${controlId} has been assessed based on ${evidenceList.length} evidence items. ${status === "implemented" ? "The control appears to be fully implemented with adequate evidence." : status === "partially_implemented" ? "The control shows partial implementation; additional evidence or implementation work may be needed." : "The control does not appear to be implemented based on available evidence."}`,
   };
 }
 
-export async function generateComplianceNarrative(
-  controlId: string
-): Promise<{
+export async function generateComplianceNarrative(controlId: string): Promise<{
   controlId: string;
   executiveSummary: string;
   detailedNarrative: string;
@@ -1717,12 +2470,13 @@ export async function generateComplianceNarrative(
   }
 
   const matchingRequirements = Object.entries(REGULATION_REQUIREMENTS).flatMap(([reg, reqs]) =>
-    reqs.filter(r => r.code === controlId).map(r => ({ regulation: reg, ...r }))
+    reqs.filter((r) => r.code === controlId).map((r) => ({ regulation: reg, ...r })),
   );
 
-  const hasAnyAI = awsBedrockService.hasCredentials() ||
-                   process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
-                   process.env.OPENAI_API_KEY;
+  const hasAnyAI =
+    awsBedrockService.hasCredentials() ||
+    process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
+    process.env.OPENAI_API_KEY;
 
   if (!hasAnyAI) {
     return generateFallbackNarrative(controlId, matchingRequirements);
@@ -1734,7 +2488,7 @@ export async function generateComplianceNarrative(
       userPrompt: `Generate an audit-ready compliance narrative for control ${controlId}:
 
 Applicable Requirements:
-${matchingRequirements.map(r => `- ${r.regulation} ${r.code}: ${r.description}`).join('\n')}
+${matchingRequirements.map((r) => `- ${r.regulation} ${r.code}: ${r.description}`).join("\n")}
 
 Provide JSON with:
 - executiveSummary: 2-3 sentence summary for executives
@@ -1745,7 +2499,12 @@ Provide JSON with:
       temperature: 0.5,
     });
 
-    let parsed: { executiveSummary?: string; detailedNarrative?: string; keyPoints?: string[]; auditReferences?: string[] };
+    let parsed: {
+      executiveSummary?: string;
+      detailedNarrative?: string;
+      keyPoints?: string[];
+      auditReferences?: string[];
+    };
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -1756,10 +2515,14 @@ Provide JSON with:
 
     const narrativeResult = {
       controlId,
-      executiveSummary: parsed.executiveSummary || `Control ${controlId} addresses key compliance requirements.`,
-      detailedNarrative: parsed.detailedNarrative || `This control implements measures to meet regulatory requirements as defined in ${matchingRequirements.map(r => r.regulation).join(", ")}.`,
-      keyPoints: parsed.keyPoints || matchingRequirements.map(r => r.description),
-      auditReferences: parsed.auditReferences || matchingRequirements.map(r => `${r.regulation} ${r.code}`),
+      executiveSummary:
+        parsed.executiveSummary || `Control ${controlId} addresses key compliance requirements.`,
+      detailedNarrative:
+        parsed.detailedNarrative ||
+        `This control implements measures to meet regulatory requirements as defined in ${matchingRequirements.map((r) => r.regulation).join(", ")}.`,
+      keyPoints: parsed.keyPoints || matchingRequirements.map((r) => r.description),
+      auditReferences:
+        parsed.auditReferences || matchingRequirements.map((r) => `${r.regulation} ${r.code}`),
     };
 
     // Cache for 7 days (AI_LONG) - compliance narratives are static
@@ -1775,7 +2538,7 @@ Provide JSON with:
 
 function generateFallbackNarrative(
   controlId: string,
-  matchingRequirements: { regulation: string; code: string; description: string }[]
+  matchingRequirements: { regulation: string; code: string; description: string }[],
 ): {
   controlId: string;
   executiveSummary: string;
@@ -1783,43 +2546,46 @@ function generateFallbackNarrative(
   keyPoints: string[];
   auditReferences: string[];
 } {
-  const regulations = Array.from(new Set(matchingRequirements.map(r => r.regulation)));
-  
+  const regulations = Array.from(new Set(matchingRequirements.map((r) => r.regulation)));
+
   return {
     controlId,
     executiveSummary: `Control ${controlId} implements measures to address ${regulations.join(", ")} requirements. The control provides comprehensive coverage of ${matchingRequirements[0]?.description || "compliance requirements"}.`,
     detailedNarrative: `This control has been implemented to meet regulatory requirements across ${regulations.join(", ")} frameworks. The implementation includes documented procedures, technical controls, and ongoing monitoring to ensure continued compliance.
 
-The control specifically addresses: ${matchingRequirements.map(r => `${r.code} (${r.description})`).join("; ")}. Evidence of implementation is maintained and available for audit review.
+The control specifically addresses: ${matchingRequirements.map((r) => `${r.code} (${r.description})`).join("; ")}. Evidence of implementation is maintained and available for audit review.
 
 Regular assessments are conducted to verify control effectiveness and identify opportunities for improvement. Any deficiencies are tracked and remediated according to established procedures.`,
-    keyPoints: matchingRequirements.map(r => `${r.regulation} ${r.code}: ${r.description}`),
+    keyPoints: matchingRequirements.map((r) => `${r.regulation} ${r.code}: ${r.description}`),
     auditReferences: [
-      ...matchingRequirements.map(r => `${r.regulation} ${r.code}`),
+      ...matchingRequirements.map((r) => `${r.regulation} ${r.code}`),
       "Internal Audit Procedures",
       "Evidence Repository",
     ],
   };
 }
 
-export async function predictControlGaps(
-  orgProfile: OrgContext
-): Promise<ControlGapPrediction[]> {
+export async function predictControlGaps(orgProfile: OrgContext): Promise<ControlGapPrediction[]> {
   const predictions: ControlGapPrediction[] = [];
-  
+
   const relevantRegulations = determineRelevantRegulations(orgProfile);
-  
+
   for (const regulation of relevantRegulations) {
     const requirements = REGULATION_REQUIREMENTS[regulation] || [];
-    
+
     for (const req of requirements) {
       const riskFactors = assessRiskFactors(req, orgProfile);
-      
+
       if (riskFactors.probability > 0.3) {
         predictions.push({
           controlId: `${regulation}-${req.code}`,
           controlTitle: req.description,
-          riskLevel: riskFactors.probability > 0.7 ? "critical" : riskFactors.probability > 0.5 ? "high" : "medium",
+          riskLevel:
+            riskFactors.probability > 0.7
+              ? "critical"
+              : riskFactors.probability > 0.5
+                ? "high"
+                : "medium",
           predictedGapProbability: riskFactors.probability,
           reasoning: riskFactors.reasoning,
           preventiveActions: riskFactors.preventiveActions,
@@ -1827,13 +2593,16 @@ export async function predictControlGaps(
       }
     }
   }
-  
-  const hasAnyAI = awsBedrockService.hasCredentials() ||
-                   process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
-                   process.env.OPENAI_API_KEY;
+
+  const hasAnyAI =
+    awsBedrockService.hasCredentials() ||
+    process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
+    process.env.OPENAI_API_KEY;
 
   if (!hasAnyAI || predictions.length > 0) {
-    return predictions.sort((a, b) => b.predictedGapProbability - a.predictedGapProbability).slice(0, 10);
+    return predictions
+      .sort((a, b) => b.predictedGapProbability - a.predictedGapProbability)
+      .slice(0, 10);
   }
 
   try {
@@ -1880,11 +2649,11 @@ Provide JSON array with top 10 predictions, each containing:
 
 function determineRelevantRegulations(orgProfile: OrgContext): string[] {
   const regulations: string[] = [];
-  
-  if (orgProfile.geographies.some(g => ["EU", "Europe", "Germany", "France", "UK"].includes(g))) {
+
+  if (orgProfile.geographies.some((g) => ["EU", "Europe", "Germany", "France", "UK"].includes(g))) {
     regulations.push("GDPR", "NIS2");
   }
-  if (orgProfile.geographies.some(g => ["US", "California", "USA"].includes(g))) {
+  if (orgProfile.geographies.some((g) => ["US", "California", "USA"].includes(g))) {
     regulations.push("CCPA");
   }
   if (orgProfile.industry === "healthcare" || orgProfile.dataTypes.includes("health")) {
@@ -1899,17 +2668,17 @@ function determineRelevantRegulations(orgProfile: OrgContext): string[] {
   if (orgProfile.dataTypes.includes("AI") || orgProfile.industry === "AI") {
     regulations.push("EU_AI_Act");
   }
-  
+
   if (regulations.length === 0) {
     regulations.push("GDPR", "SOC2");
   }
-  
+
   return Array.from(new Set(regulations));
 }
 
 function assessRiskFactors(
   req: { code: string; description: string; policyType: string; evidenceRequired?: string[] },
-  orgProfile: OrgContext
+  orgProfile: OrgContext,
 ): { probability: number; reasoning: string; preventiveActions: string[] } {
   let probability = 0.3;
   const reasoningParts: string[] = [];
@@ -1933,7 +2702,12 @@ function assessRiskFactors(
     preventiveActions.push("Balance risk appetite with regulatory requirements");
   }
 
-  const complexPolicyTypes = ["incident_response", "security_testing", "business_continuity", "vendor_management"];
+  const complexPolicyTypes = [
+    "incident_response",
+    "security_testing",
+    "business_continuity",
+    "vendor_management",
+  ];
   if (complexPolicyTypes.includes(req.policyType)) {
     probability += 0.1;
     reasoningParts.push("Complex control requiring significant resources");
@@ -1949,7 +2723,7 @@ function assessRiskFactors(
   return {
     probability: Math.min(0.95, probability),
     reasoning: reasoningParts.join(". ") || "Standard compliance risk factors apply",
-    preventiveActions: preventiveActions.length > 0 ? preventiveActions : ["Conduct regular compliance reviews"],
+    preventiveActions:
+      preventiveActions.length > 0 ? preventiveActions : ["Conduct regular compliance reviews"],
   };
 }
-

@@ -17,26 +17,30 @@ let redirectTimeout: ReturnType<typeof setTimeout> | null = null;
 
 function handle401Redirect() {
   if (is401RedirectPending) return;
-  
+
   is401RedirectPending = true;
   clearCsrfToken();
-  
+
   const currentPath = window.location.pathname;
-  const isOnPublicPage = currentPath === "/" || currentPath === "/login" || currentPath.startsWith("/public");
-  
+  const isOnPublicPage =
+    currentPath === "/" || currentPath === "/login" || currentPath.startsWith("/public");
+
   if (!isOnPublicPage) {
-    sessionStorage.setItem("halogate_return_to", currentPath + window.location.search + window.location.hash);
+    sessionStorage.setItem(
+      "halogate_return_to",
+      currentPath + window.location.search + window.location.hash,
+    );
     toast({
       title: "Session Expired",
       description: "Your session has expired. Please log in again.",
       variant: "destructive",
     });
   }
-  
+
   if (redirectTimeout) {
     clearTimeout(redirectTimeout);
   }
-  
+
   redirectTimeout = setTimeout(() => {
     if (!isOnPublicPage) {
       window.location.href = "/";
@@ -48,9 +52,9 @@ function handle401Redirect() {
 
 export async function getCsrfToken(): Promise<string | null> {
   if (csrfToken) return csrfToken;
-  
+
   if (csrfFetchPromise) return csrfFetchPromise;
-  
+
   csrfFetchPromise = (async () => {
     try {
       const res = await fetch("/api/csrf-token", { credentials: "include" });
@@ -69,7 +73,7 @@ export async function getCsrfToken(): Promise<string | null> {
     }
     return null;
   })();
-  
+
   return csrfFetchPromise;
 }
 
@@ -122,7 +126,11 @@ export async function apiRequest(
   // missing on the first call (race with session bootstrap).
   if (isMutation && res.status === 403) {
     let body = "";
-    try { body = await res.clone().text(); } catch { /* ignore */ }
+    try {
+      body = await res.clone().text();
+    } catch {
+      /* ignore */
+    }
     if (/CSRF/i.test(body)) {
       clearCsrfToken();
       res = await buildRequest();
@@ -134,9 +142,7 @@ export async function apiRequest(
 }
 
 type UnauthorizedBehavior = "returnNull" | "throw";
-export const getQueryFn: <T>(options: {
-  on401: UnauthorizedBehavior;
-}) => QueryFunction<T> =
+export const getQueryFn: <T>(options: { on401: UnauthorizedBehavior }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
     const res = await fetch(queryKey.join("/") as string, {
@@ -156,11 +162,11 @@ function handleQueryError(error: Error) {
     handle401Redirect();
     return;
   }
-  
+
   if (is401RedirectPending) return;
-  
+
   if (error.message.startsWith("429:")) return;
-  
+
   toast({
     title: "Error",
     description: error.message || "An error occurred. Please try again.",
@@ -172,16 +178,16 @@ export const queryClient = new QueryClient({
   mutationCache: new MutationCache({
     onError: (error, _variables, _context, mutation) => {
       if (mutation.options.onError) return;
-      
+
       const errorMessage = error instanceof Error ? error.message : "";
       if (errorMessage.startsWith("401:")) {
         handle401Redirect();
         return;
       }
-      
+
       if (is401RedirectPending) return;
       if (errorMessage.startsWith("429:")) return;
-      
+
       toast({
         title: "Operation Failed",
         description: errorMessage || "An unexpected error occurred. Please try again.",

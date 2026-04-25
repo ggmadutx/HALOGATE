@@ -1,17 +1,17 @@
 # Security Exception Management Policy
 
-| Field | Detail |
-|---|---|
-| **Document ID** | GOV-006 |
-| **Version** | 1.0 |
-| **Classification** | Internal |
-| **Effective Date** | March 10, 2026 |
-| **Next Review Date** | March 10, 2027 |
-| **Author** | CEO / Founder |
-| **Approver** | CEO / Founder |
-| **Owner** | Security Governance Committee |
+| Field                         | Detail                                                                                                                                                                                                                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Document ID**               | GOV-006                                                                                                                                                                                                                                                             |
+| **Version**                   | 1.0                                                                                                                                                                                                                                                                 |
+| **Classification**            | Internal                                                                                                                                                                                                                                                            |
+| **Effective Date**            | March 10, 2026                                                                                                                                                                                                                                                      |
+| **Next Review Date**          | March 10, 2027                                                                                                                                                                                                                                                      |
+| **Author**                    | CEO / Founder                                                                                                                                                                                                                                                       |
+| **Approver**                  | CEO / Founder                                                                                                                                                                                                                                                       |
+| **Owner**                     | Security Governance Committee                                                                                                                                                                                                                                       |
 | **ISO 27001:2022 References** | Clause 5.1 (Leadership and commitment), Clause 6.1 (Actions to address risks and opportunities), Clause 8.1 (Operational planning and control), Clause 10.1 (Continual improvement), A.5.1 (Policies for information security), A.5.4 (Management responsibilities) |
-| **ISO 27701:2019 References** | Clause 5.3.1 (Leadership and commitment), Clause 5.4.1 (Actions to address risks and opportunities), Clause 5.6.1 (Monitoring, measurement, analysis and evaluation) |
+| **ISO 27701:2019 References** | Clause 5.3.1 (Leadership and commitment), Clause 5.4.1 (Actions to address risks and opportunities), Clause 5.6.1 (Monitoring, measurement, analysis and evaluation)                                                                                                |
 
 ---
 
@@ -39,14 +39,14 @@ This policy does not apply to:
 
 ## 3. Key Definitions
 
-| Term | Definition |
-|---|---|
-| **Security Exception** | A formal, documented, time-bounded approval to deviate from an established security policy, standard, or control requirement |
-| **Compensating Control** | An alternative control measure that provides equivalent or acceptable risk mitigation when the primary control cannot be implemented |
-| **Exception Owner** | The team member responsible for the activity or system requiring the exception, and accountable for implementing compensating controls |
-| **Approval Authority** | The individual or body authorized to approve exceptions based on the risk rating (see Section 6) |
-| **Exception Register** | The centralized log of all active, expired, and revoked security exceptions |
-| **Residual Risk** | The level of risk remaining after compensating controls are applied |
+| Term                     | Definition                                                                                                                             |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **Security Exception**   | A formal, documented, time-bounded approval to deviate from an established security policy, standard, or control requirement           |
+| **Compensating Control** | An alternative control measure that provides equivalent or acceptable risk mitigation when the primary control cannot be implemented   |
+| **Exception Owner**      | The team member responsible for the activity or system requiring the exception, and accountable for implementing compensating controls |
+| **Approval Authority**   | The individual or body authorized to approve exceptions based on the risk rating (see Section 6)                                       |
+| **Exception Register**   | The centralized log of all active, expired, and revoked security exceptions                                                            |
+| **Residual Risk**        | The level of risk remaining after compensating controls are applied                                                                    |
 
 ## 4. Exception Request Process
 
@@ -75,13 +75,13 @@ Any team member may submit a security exception request. Requests must be submit
 
 ### 4.3 Exception Request Review Timeline
 
-| Action | Timeline |
-|---|---|
+| Action                                       | Timeline                             |
+| -------------------------------------------- | ------------------------------------ |
 | Initial review and acknowledgment of request | Within 2 business days of submission |
-| Risk assessment completed | Within 5 business days of submission |
-| Approval decision communicated | Within 7 business days of submission |
-| Compensating controls implemented | Before exception becomes active |
-| Exception registered in Exception Register | Within 1 business day of approval |
+| Risk assessment completed                    | Within 5 business days of submission |
+| Approval decision communicated               | Within 7 business days of submission |
+| Compensating controls implemented            | Before exception becomes active      |
+| Exception registered in Exception Register   | Within 1 business day of approval    |
 
 For urgent exceptions (related to active business-critical needs), the Committee Chair (CEO) may authorize an expedited review within 24 hours, provided that the full risk assessment is completed within 5 business days retroactively.
 
@@ -104,15 +104,15 @@ Risk scoring follows the 5x5 Risk Assessment Matrix defined in the Risk Appetite
 
 The following controls and requirements cannot be subject to exception under any circumstances:
 
-| Control Area | Rationale |
-|---|---|
-| **Multi-tenant data isolation** | Cross-tenant data access is an existential risk; the architectural boundary protecting customer data from other tenants cannot be weakened |
-| **Encryption of customer data at rest** | Customer data must always be encrypted at rest using AES-256 or equivalent; no exception can remove this protection |
-| **BYOK key management integrity** | Customer-managed encryption keys (AWS KMS) must remain under customer control; no exception can compromise key sovereignty |
-| **Audit log integrity** | Security and compliance audit logs must be tamper-resistant and cannot be disabled, deleted, or modified |
-| **Regulatory breach notification obligations** | Legal requirements for breach notification (GDPR Article 33/34, CCPA, etc.) cannot be excepted |
-| **Authentication for production systems** | All access to production systems must require authentication; anonymous or unauthenticated access is not exceptionable |
-| **Intentional misrepresentation of security posture** | Exceptions cannot authorize the misrepresentation of certifications, audit results, or control effectiveness |
+| Control Area                                          | Rationale                                                                                                                                  |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Multi-tenant data isolation**                       | Cross-tenant data access is an existential risk; the architectural boundary protecting customer data from other tenants cannot be weakened |
+| **Encryption of customer data at rest**               | Customer data must always be encrypted at rest using AES-256 or equivalent; no exception can remove this protection                        |
+| **BYOK key management integrity**                     | Customer-managed encryption keys (AWS KMS) must remain under customer control; no exception can compromise key sovereignty                 |
+| **Audit log integrity**                               | Security and compliance audit logs must be tamper-resistant and cannot be disabled, deleted, or modified                                   |
+| **Regulatory breach notification obligations**        | Legal requirements for breach notification (GDPR Article 33/34, CCPA, etc.) cannot be excepted                                             |
+| **Authentication for production systems**             | All access to production systems must require authentication; anonymous or unauthenticated access is not exceptionable                     |
+| **Intentional misrepresentation of security posture** | Exceptions cannot authorize the misrepresentation of certifications, audit results, or control effectiveness                               |
 
 ### 5.3 Risk Assessment Documentation
 
@@ -132,12 +132,12 @@ The risk assessment must be documented using the Exception Risk Assessment secti
 
 Approval authority is determined by the residual risk rating of the exception after compensating controls are considered:
 
-| Residual Risk Rating | Approval Authority | Additional Requirements |
-|---|---|---|
-| **Critical (20-25)** | Not approvable | Exceptions resulting in Critical residual risk are not permitted. The exception must be redesigned to reduce residual risk, or the request must be denied. |
-| **High (10-16)** | Committee Chair (CEO) only | Full Committee notification required. Compensating controls must be independently verified. Maximum duration: 30 days (shorter than standard 90-day maximum). Mandatory 14-day review checkpoint. |
-| **Medium (5-9)** | Committee Chair (CEO) or designated Committee member with CEO notification | Compensating controls documented and implemented before exception activation. Standard 90-day maximum duration. |
-| **Low (1-4)** | Any Committee member | Documented in Exception Register. Standard 90-day maximum duration. CEO notification within 5 business days. |
+| Residual Risk Rating | Approval Authority                                                         | Additional Requirements                                                                                                                                                                           |
+| -------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Critical (20-25)** | Not approvable                                                             | Exceptions resulting in Critical residual risk are not permitted. The exception must be redesigned to reduce residual risk, or the request must be denied.                                        |
+| **High (10-16)**     | Committee Chair (CEO) only                                                 | Full Committee notification required. Compensating controls must be independently verified. Maximum duration: 30 days (shorter than standard 90-day maximum). Mandatory 14-day review checkpoint. |
+| **Medium (5-9)**     | Committee Chair (CEO) or designated Committee member with CEO notification | Compensating controls documented and implemented before exception activation. Standard 90-day maximum duration.                                                                                   |
+| **Low (1-4)**        | Any Committee member                                                       | Documented in Exception Register. Standard 90-day maximum duration. CEO notification within 5 business days.                                                                                      |
 
 ### 6.2 Approval Decision Options
 
@@ -199,24 +199,24 @@ Upon expiration:
 
 All active exceptions are subject to ongoing monitoring:
 
-| Activity | Frequency | Responsible Party |
-|---|---|---|
-| Verify compensating controls remain effective | Monthly | Exception Owner |
-| Review active exceptions for continued business justification | Monthly | Security Governance Committee |
-| Assess aggregation risk across all active exceptions | Monthly | Committee Chair (CEO) |
-| Confirm remediation plan progress | At each renewal or monthly, whichever is sooner | Exception Owner |
+| Activity                                                      | Frequency                                       | Responsible Party             |
+| ------------------------------------------------------------- | ----------------------------------------------- | ----------------------------- |
+| Verify compensating controls remain effective                 | Monthly                                         | Exception Owner               |
+| Review active exceptions for continued business justification | Monthly                                         | Security Governance Committee |
+| Assess aggregation risk across all active exceptions          | Monthly                                         | Committee Chair (CEO)         |
+| Confirm remediation plan progress                             | At each renewal or monthly, whichever is sooner | Exception Owner               |
 
 ### 8.2 Exception Metrics
 
 The following metrics are tracked and reported as part of the Security Metrics & KPI Framework (GOV-003):
 
-| Metric | Target | Reporting Frequency |
-|---|---|---|
-| Total active exceptions | Minimize; target < 5 at any time for current team size | Monthly |
-| Exceptions expired without renewal | ≥ 80% of total exceptions (indicates successful remediation) | Quarterly |
-| Average exception duration | < 60 days (indicates proactive remediation) | Quarterly |
-| Exceptions renewed more than once | < 10% of total exceptions | Quarterly |
-| High-risk exceptions active | 0 preferred; maximum 1 at any time | Monthly |
+| Metric                             | Target                                                       | Reporting Frequency |
+| ---------------------------------- | ------------------------------------------------------------ | ------------------- |
+| Total active exceptions            | Minimize; target < 5 at any time for current team size       | Monthly             |
+| Exceptions expired without renewal | ≥ 80% of total exceptions (indicates successful remediation) | Quarterly           |
+| Average exception duration         | < 60 days (indicates proactive remediation)                  | Quarterly           |
+| Exceptions renewed more than once  | < 10% of total exceptions                                    | Quarterly           |
+| High-risk exceptions active        | 0 preferred; maximum 1 at any time                           | Monthly             |
 
 ### 8.3 Annual Exception Review
 
@@ -246,26 +246,26 @@ Every security exception must have the following documentation retained in the g
 
 The Exception Register is the centralized record of all security exceptions. It contains:
 
-| Field | Description |
-|---|---|
-| Exception ID | Unique identifier (format: EXC-YYYY-NNN, e.g., EXC-2026-001) |
-| Request Date | Date the exception was formally submitted |
-| Requestor | Name and role of the person requesting the exception |
-| Policy/Control Reference | Specific policy, standard, or control excepted |
-| Description | Brief description of the deviation |
-| Business Justification | Summary of the business need |
-| Risk Rating (Inherent) | Risk rating before compensating controls |
-| Compensating Controls | Summary of compensating controls implemented |
-| Risk Rating (Residual) | Risk rating after compensating controls |
-| Approval Authority | Name and role of the approver |
-| Approval Date | Date the exception was approved |
-| Activation Date | Date the exception becomes effective |
-| Expiration Date | Date the exception expires |
-| Status | Active, Expired, Closed — Resolved, Closed — Denied, Revoked |
-| Renewal Count | Number of times the exception has been renewed |
-| Last Review Date | Date of the most recent compensating control verification |
-| Closure Date | Date the exception was closed |
-| Closure Reason | Resolution details (remediation completed, risk accepted, policy changed, etc.) |
+| Field                    | Description                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| Exception ID             | Unique identifier (format: EXC-YYYY-NNN, e.g., EXC-2026-001)                    |
+| Request Date             | Date the exception was formally submitted                                       |
+| Requestor                | Name and role of the person requesting the exception                            |
+| Policy/Control Reference | Specific policy, standard, or control excepted                                  |
+| Description              | Brief description of the deviation                                              |
+| Business Justification   | Summary of the business need                                                    |
+| Risk Rating (Inherent)   | Risk rating before compensating controls                                        |
+| Compensating Controls    | Summary of compensating controls implemented                                    |
+| Risk Rating (Residual)   | Risk rating after compensating controls                                         |
+| Approval Authority       | Name and role of the approver                                                   |
+| Approval Date            | Date the exception was approved                                                 |
+| Activation Date          | Date the exception becomes effective                                            |
+| Expiration Date          | Date the exception expires                                                      |
+| Status                   | Active, Expired, Closed — Resolved, Closed — Denied, Revoked                    |
+| Renewal Count            | Number of times the exception has been renewed                                  |
+| Last Review Date         | Date of the most recent compensating control verification                       |
+| Closure Date             | Date the exception was closed                                                   |
+| Closure Reason           | Resolution details (remediation completed, risk accepted, policy changed, etc.) |
 
 ### 9.3 Record Retention
 
@@ -275,96 +275,96 @@ All exception documentation is retained for a minimum of 3 years after the excep
 
 ### Section A: Request Information
 
-| Field | Detail |
-|---|---|
-| **Exception ID** | EXC-__________ (assigned upon submission) |
-| **Request Date** | _________________________________ |
-| **Requestor Name** | _________________________________ |
-| **Requestor Role** | _________________________________ |
+| Field              | Detail                                      |
+| ------------------ | ------------------------------------------- |
+| **Exception ID**   | EXC-****\_\_**** (assigned upon submission) |
+| **Request Date**   | ****************\_****************          |
+| **Requestor Name** | ****************\_****************          |
+| **Requestor Role** | ****************\_****************          |
 
 ### Section B: Exception Details
 
-| Field | Detail |
-|---|---|
-| **Policy/Control Reference** | Document ID: __________ Section: __________ |
-| **Control Description** | _________________________________ |
-| **Exception Description** | _________________________________ |
-| **Systems/Environments Affected** | _________________________________ |
-| **Data Types Affected** | _________________________________ |
-| **Personnel Affected** | _________________________________ |
+| Field                             | Detail                                          |
+| --------------------------------- | ----------------------------------------------- |
+| **Policy/Control Reference**      | Document ID: ****\_\_**** Section: ****\_\_**** |
+| **Control Description**           | ****************\_****************              |
+| **Exception Description**         | ****************\_****************              |
+| **Systems/Environments Affected** | ****************\_****************              |
+| **Data Types Affected**           | ****************\_****************              |
+| **Personnel Affected**            | ****************\_****************              |
 
 ### Section C: Business Justification
 
-| Field | Detail |
-|---|---|
-| **Business Need** | _________________________________ |
-| **Impact of Full Compliance** | _________________________________ |
-| **Duration Requested** | Start: __________ End: __________ (max 90 days) |
+| Field                         | Detail                                              |
+| ----------------------------- | --------------------------------------------------- |
+| **Business Need**             | ****************\_****************                  |
+| **Impact of Full Compliance** | ****************\_****************                  |
+| **Duration Requested**        | Start: ****\_\_**** End: ****\_\_**** (max 90 days) |
 
 ### Section D: Compensating Controls
 
-| Control # | Compensating Control Description | Implementation Date | Verified By |
-|---|---|---|---|
-| CC-1 | _________________________________ | __________ | __________ |
-| CC-2 | _________________________________ | __________ | __________ |
-| CC-3 | _________________________________ | __________ | __________ |
+| Control # | Compensating Control Description   | Implementation Date | Verified By  |
+| --------- | ---------------------------------- | ------------------- | ------------ |
+| CC-1      | ****************\_**************** | ****\_\_****        | ****\_\_**** |
+| CC-2      | ****************\_**************** | ****\_\_****        | ****\_\_**** |
+| CC-3      | ****************\_**************** | ****\_\_****        | ****\_\_**** |
 
 ### Section E: Remediation Plan
 
-| Milestone | Description | Target Date | Owner |
-|---|---|---|---|
-| 1 | _________________________________ | __________ | __________ |
-| 2 | _________________________________ | __________ | __________ |
-| 3 | _________________________________ | __________ | __________ |
+| Milestone | Description                        | Target Date  | Owner        |
+| --------- | ---------------------------------- | ------------ | ------------ |
+| 1         | ****************\_**************** | ****\_\_**** | ****\_\_**** |
+| 2         | ****************\_**************** | ****\_\_**** | ****\_\_**** |
+| 3         | ****************\_**************** | ****\_\_**** | ****\_\_**** |
 
 ### Section F: Risk Assessment
 
-| Field | Detail |
-|---|---|
-| **Risk Category** | _________________________________ |
-| **Likelihood Score (1-5)** | __________ |
-| **Impact Score (1-5)** | __________ |
-| **Inherent Risk Rating** | __________ (Likelihood x Impact) |
-| **Compensating Control Effectiveness** | Full / Substantial / Partial / Minimal |
-| **Residual Risk Rating** | __________ |
-| **Aggregation Risk Assessment** | _________________________________ |
-| **Customer Data Impact** | Yes / No — If yes, describe: _________________________________ |
-| **Compliance Impact** | Yes / No — If yes, describe: _________________________________ |
-| **Assessed By** | _________________________________ |
-| **Assessment Date** | _________________________________ |
+| Field                                  | Detail                                                          |
+| -------------------------------------- | --------------------------------------------------------------- |
+| **Risk Category**                      | ****************\_****************                              |
+| **Likelihood Score (1-5)**             | ****\_\_****                                                    |
+| **Impact Score (1-5)**                 | ****\_\_****                                                    |
+| **Inherent Risk Rating**               | ****\_\_**** (Likelihood x Impact)                              |
+| **Compensating Control Effectiveness** | Full / Substantial / Partial / Minimal                          |
+| **Residual Risk Rating**               | ****\_\_****                                                    |
+| **Aggregation Risk Assessment**        | ****************\_****************                              |
+| **Customer Data Impact**               | Yes / No — If yes, describe: ****************\_**************** |
+| **Compliance Impact**                  | Yes / No — If yes, describe: ****************\_**************** |
+| **Assessed By**                        | ****************\_****************                              |
+| **Assessment Date**                    | ****************\_****************                              |
 
 ### Section G: Approval Decision
 
-| Field | Detail |
-|---|---|
-| **Decision** | Approved / Approved with Modifications / Deferred / Denied |
-| **Conditions (if applicable)** | _________________________________ |
-| **Decision Rationale** | _________________________________ |
-| **Approval Authority Name** | _________________________________ |
-| **Approval Authority Title** | _________________________________ |
-| **Signature** | _________________________________ |
-| **Date** | _________________________________ |
+| Field                          | Detail                                                     |
+| ------------------------------ | ---------------------------------------------------------- |
+| **Decision**                   | Approved / Approved with Modifications / Deferred / Denied |
+| **Conditions (if applicable)** | ****************\_****************                         |
+| **Decision Rationale**         | ****************\_****************                         |
+| **Approval Authority Name**    | ****************\_****************                         |
+| **Approval Authority Title**   | ****************\_****************                         |
+| **Signature**                  | ****************\_****************                         |
+| **Date**                       | ****************\_****************                         |
 
 ### Section H: Closure
 
-| Field | Detail |
-|---|---|
-| **Closure Date** | _________________________________ |
-| **Closure Reason** | Remediation completed / Exception expired / Policy changed / Revoked |
-| **Resolution Summary** | _________________________________ |
-| **Closed By** | _________________________________ |
-| **Verified By** | _________________________________ |
+| Field                  | Detail                                                               |
+| ---------------------- | -------------------------------------------------------------------- |
+| **Closure Date**       | ****************\_****************                                   |
+| **Closure Reason**     | Remediation completed / Exception expired / Policy changed / Revoked |
+| **Resolution Summary** | ****************\_****************                                   |
+| **Closed By**          | ****************\_****************                                   |
+| **Verified By**        | ****************\_****************                                   |
 
 ## 11. Related Documents
 
-| Document ID | Document Title |
-|---|---|
-| GOV-001 | Security Governance Committee Charter |
-| GOV-002 | Risk Appetite Statement |
-| GOV-003 | Security Metrics & KPI Framework |
-| GOV-004 | Security Budget Allocation |
-| GOV-005 | Management Responsibilities Acknowledgment |
-| POL-001 | Information Security Policy |
+| Document ID | Document Title                             |
+| ----------- | ------------------------------------------ |
+| GOV-001     | Security Governance Committee Charter      |
+| GOV-002     | Risk Appetite Statement                    |
+| GOV-003     | Security Metrics & KPI Framework           |
+| GOV-004     | Security Budget Allocation                 |
+| GOV-005     | Management Responsibilities Acknowledgment |
+| POL-001     | Information Security Policy                |
 
 ---
 
@@ -374,17 +374,17 @@ All exception documentation is retained for a minimum of 3 years after the excep
 
 I, the undersigned, as CEO and Founder of Halogate, hereby approve this Security Exception Management Policy. I affirm my commitment to maintaining a controlled, transparent process for managing deviations from established security and privacy controls, and I accept responsibility for ensuring that all exceptions are risk-assessed, time-bounded, and properly documented.
 
-| Field | Detail |
-|---|---|
-| **Name** | Geoffrey Madu Jr. |
-| **Title** | CEO / Founder, Halogate |
-| **Signature** | Geoffrey Madu Jr. |
-| **Date** | March 10, 2026 |
+| Field         | Detail                  |
+| ------------- | ----------------------- |
+| **Name**      | Geoffrey Madu Jr.       |
+| **Title**     | CEO / Founder, Halogate |
+| **Signature** | Geoffrey Madu Jr.       |
+| **Date**      | March 10, 2026          |
 
 ---
 
 ## Version History
 
-| Version | Date | Author | Changes |
-|---|---|---|---|
-| 1.0 | March 10, 2026 | CEO / Founder | Initial security exception management policy |
+| Version | Date           | Author        | Changes                                      |
+| ------- | -------------- | ------------- | -------------------------------------------- |
+| 1.0     | March 10, 2026 | CEO / Founder | Initial security exception management policy |

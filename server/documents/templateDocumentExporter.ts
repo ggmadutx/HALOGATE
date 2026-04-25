@@ -1,16 +1,41 @@
 /**
  * Template Document Exporter Service
- * 
+ *
  * Exports template documents to DOCX and PDF formats with professional formatting.
  * Supports placeholder replacement with organization profile data.
  */
 
-import { Document, Packer, Paragraph, TextRun, HeadingLevel, TableOfContents, Header, Footer, AlignmentType, PageNumber, NumberFormat, Tab, TabStopPosition, TabStopType, BorderStyle, convertInchesToTwip, LevelFormat, UnderlineType, PageBreak } from "docx";
+import {
+  Document,
+  Packer,
+  Paragraph,
+  TextRun,
+  HeadingLevel,
+  TableOfContents,
+  Header,
+  Footer,
+  AlignmentType,
+  PageNumber,
+  NumberFormat,
+  Tab,
+  TabStopPosition,
+  TabStopType,
+  BorderStyle,
+  convertInchesToTwip,
+  LevelFormat,
+  UnderlineType,
+  PageBreak,
+} from "docx";
 import PDFDocument from "pdfkit";
 import { db } from "../db";
 import { templateExportAudit, InsertTemplateExportAudit, OrgProfile } from "@shared/schema";
 import { getTemplateDocumentById, DocumentWithSections } from "./templateContentGenerator";
-import { drawHalogateHeader, drawCertificateBorder, drawCertificateFooter, HALOGATE_COLORS } from "./pdfBranding";
+import {
+  drawHalogateHeader,
+  drawCertificateBorder,
+  drawCertificateFooter,
+  HALOGATE_COLORS,
+} from "./pdfBranding";
 
 interface PlaceholderMap {
   "[Organization Name]": string;
@@ -30,18 +55,18 @@ interface PlaceholderMap {
 
 function createPlaceholderMap(orgProfile?: OrgProfile): PlaceholderMap {
   const today = new Date();
-  const formattedDate = today.toLocaleDateString('en-US', { 
-    year: 'numeric', 
-    month: 'long', 
-    day: 'numeric' 
+  const formattedDate = today.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
   });
-  
+
   const nextReviewDate = new Date(today);
   nextReviewDate.setFullYear(nextReviewDate.getFullYear() + 1);
-  const formattedNextReview = nextReviewDate.toLocaleDateString('en-US', { 
-    year: 'numeric', 
-    month: 'long', 
-    day: 'numeric' 
+  const formattedNextReview = nextReviewDate.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
   });
 
   return {
@@ -49,8 +74,12 @@ function createPlaceholderMap(orgProfile?: OrgProfile): PlaceholderMap {
     "[Effective Date]": formattedDate,
     "[DPO Contact]": orgProfile ? `${orgProfile.name} Privacy Team` : "[DPO Contact]",
     "[Legal Entity Name]": orgProfile?.name || "[Legal Entity Name]",
-    "[Data Protection Officer Email]": orgProfile ? `privacy@${orgProfile.orgSlug || 'company'}.com` : "[Data Protection Officer Email]",
-    "[Privacy Team Contact]": orgProfile ? `privacy@${orgProfile.orgSlug || 'company'}.com` : "[Privacy Team Contact]",
+    "[Data Protection Officer Email]": orgProfile
+      ? `privacy@${orgProfile.orgSlug || "company"}.com`
+      : "[Data Protection Officer Email]",
+    "[Privacy Team Contact]": orgProfile
+      ? `privacy@${orgProfile.orgSlug || "company"}.com`
+      : "[Privacy Team Contact]",
     "[Company Address]": orgProfile?.headquarters || "[Company Address]",
     "[Last Review Date]": formattedDate,
     "[Next Review Date]": formattedNextReview,
@@ -63,7 +92,7 @@ function createPlaceholderMap(orgProfile?: OrgProfile): PlaceholderMap {
 function replacePlaceholders(content: string, placeholderMap: PlaceholderMap): string {
   let result = content;
   for (const [placeholder, value] of Object.entries(placeholderMap)) {
-    result = result.replace(new RegExp(placeholder.replace(/[[\]]/g, '\\$&'), 'g'), value);
+    result = result.replace(new RegExp(placeholder.replace(/[[\]]/g, "\\$&"), "g"), value);
   }
   return result;
 }
@@ -119,25 +148,28 @@ function parseMarkdownInline(text: string): ParsedTextRun[] {
 
 function createTextRuns(text: string): TextRun[] {
   const parsed = parseMarkdownInline(text);
-  return parsed.map(run => new TextRun({
-    text: run.text,
-    bold: run.bold,
-    italics: run.italics,
-    underline: run.underline ? { type: UnderlineType.SINGLE } : undefined,
-    font: "Calibri",
-    size: 24,
-  }));
+  return parsed.map(
+    (run) =>
+      new TextRun({
+        text: run.text,
+        bold: run.bold,
+        italics: run.italics,
+        underline: run.underline ? { type: UnderlineType.SINGLE } : undefined,
+        font: "Calibri",
+        size: 24,
+      }),
+  );
 }
 
 function contentToParagraphs(content: string): Paragraph[] {
   const paragraphs: Paragraph[] = [];
-  const lines = content.split('\n');
+  const lines = content.split("\n");
   let inList = false;
   const listLevel = 0;
 
   for (const line of lines) {
     const trimmedLine = line.trim();
-    
+
     if (!trimmedLine) {
       paragraphs.push(new Paragraph({ spacing: { after: 120 } }));
       continue;
@@ -147,55 +179,65 @@ function contentToParagraphs(content: string): Paragraph[] {
     if (headerMatch) {
       inList = false;
       const level = headerMatch[1].length;
-      const headingLevel = level <= 1 ? HeadingLevel.HEADING_1 : level === 2 ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_3;
+      const headingLevel =
+        level <= 1
+          ? HeadingLevel.HEADING_1
+          : level === 2
+            ? HeadingLevel.HEADING_2
+            : HeadingLevel.HEADING_3;
       const spacingBefore = level <= 1 ? 480 : level === 2 ? 360 : 240;
       const spacingAfter = level <= 1 ? 200 : level === 2 ? 160 : 120;
-      paragraphs.push(new Paragraph({
-        text: headerMatch[2],
-        heading: headingLevel,
-        spacing: { before: spacingBefore, after: spacingAfter },
-      }));
+      paragraphs.push(
+        new Paragraph({
+          text: headerMatch[2],
+          heading: headingLevel,
+          spacing: { before: spacingBefore, after: spacingAfter },
+        }),
+      );
       continue;
     }
 
     const bulletMatch = trimmedLine.match(/^[-*•]\s+(.*)$/);
     if (bulletMatch) {
       inList = true;
-      paragraphs.push(new Paragraph({
-        children: createTextRuns(bulletMatch[1]),
-        bullet: { level: 0 },
-        spacing: { after: 80 },
-      }));
+      paragraphs.push(
+        new Paragraph({
+          children: createTextRuns(bulletMatch[1]),
+          bullet: { level: 0 },
+          spacing: { after: 80 },
+        }),
+      );
       continue;
     }
 
     const numberedMatch = trimmedLine.match(/^\d+\.\s+(.*)$/);
     if (numberedMatch) {
       inList = true;
-      paragraphs.push(new Paragraph({
-        children: createTextRuns(numberedMatch[1]),
-        numbering: { reference: "default-numbering", level: 0 },
-        spacing: { after: 80 },
-      }));
+      paragraphs.push(
+        new Paragraph({
+          children: createTextRuns(numberedMatch[1]),
+          numbering: { reference: "default-numbering", level: 0 },
+          spacing: { after: 80 },
+        }),
+      );
       continue;
     }
 
     inList = false;
-    paragraphs.push(new Paragraph({
-      children: createTextRuns(trimmedLine),
-      spacing: { after: 160 },
-    }));
+    paragraphs.push(
+      new Paragraph({
+        children: createTextRuns(trimmedLine),
+        spacing: { after: 160 },
+      }),
+    );
   }
 
   return paragraphs;
 }
 
-export async function exportToDocx(
-  documentId: string,
-  orgProfile?: OrgProfile
-): Promise<Buffer> {
+export async function exportToDocx(documentId: string, orgProfile?: OrgProfile): Promise<Buffer> {
   const docData = await getTemplateDocumentById(documentId);
-  
+
   if (!docData) {
     throw new Error(`Document not found: ${documentId}`);
   }
@@ -203,7 +245,7 @@ export async function exportToDocx(
   const placeholderMap = createPlaceholderMap(orgProfile);
   const { document: templateDoc, sections } = docData;
 
-  const title = replacePlaceholders(templateDoc.title || 'Untitled Document', placeholderMap);
+  const title = replacePlaceholders(templateDoc.title || "Untitled Document", placeholderMap);
   const version = `Version ${templateDoc.version || 1}.0`;
   const effectiveDate = placeholderMap["[Effective Date]"];
   const orgName = placeholderMap["[Organization Name]"];
@@ -217,11 +259,13 @@ export async function exportToDocx(
   );
 
   if (orgProfile?.customBrandingLogo) {
-    docSections.push(new Paragraph({
-      text: "[Company Logo]",
-      alignment: AlignmentType.CENTER,
-      spacing: { after: 480 },
-    }));
+    docSections.push(
+      new Paragraph({
+        text: "[Company Logo]",
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 480 },
+      }),
+    );
   }
 
   docSections.push(
@@ -241,12 +285,26 @@ export async function exportToDocx(
       spacing: { after: 160 },
     }),
     new Paragraph({
-      children: [new TextRun({ text: `Effective: ${effectiveDate}`, size: 24, font: "Calibri", color: "666666" })],
+      children: [
+        new TextRun({
+          text: `Effective: ${effectiveDate}`,
+          size: 24,
+          font: "Calibri",
+          color: "666666",
+        }),
+      ],
       alignment: AlignmentType.CENTER,
       spacing: { after: 160 },
     }),
     new Paragraph({
-      children: [new TextRun({ text: templateDoc.framework || "Enterprise Compliance", size: 24, font: "Calibri", color: "888888" })],
+      children: [
+        new TextRun({
+          text: templateDoc.framework || "Enterprise Compliance",
+          size: 24,
+          font: "Calibri",
+          color: "888888",
+        }),
+      ],
       alignment: AlignmentType.CENTER,
       spacing: { after: 2400 },
     }),
@@ -254,24 +312,36 @@ export async function exportToDocx(
 
   docSections.push(
     new Paragraph({
-      children: [new TextRun({ text: "CONFIDENTIAL", bold: true, size: 20, font: "Calibri", color: "CC0000" })],
+      children: [
+        new TextRun({
+          text: "CONFIDENTIAL",
+          bold: true,
+          size: 20,
+          font: "Calibri",
+          color: "CC0000",
+        }),
+      ],
       alignment: AlignmentType.CENTER,
       spacing: { after: 160 },
     }),
     new Paragraph({
-      children: [new TextRun({ 
-        text: "This document contains proprietary information and is intended solely for authorized personnel.", 
-        size: 18, 
-        font: "Calibri", 
-        color: "666666" 
-      })],
+      children: [
+        new TextRun({
+          text: "This document contains proprietary information and is intended solely for authorized personnel.",
+          size: 18,
+          font: "Calibri",
+          color: "666666",
+        }),
+      ],
       alignment: AlignmentType.CENTER,
     }),
   );
 
-  docSections.push(new Paragraph({
-    children: [new PageBreak()],
-  }));
+  docSections.push(
+    new Paragraph({
+      children: [new PageBreak()],
+    }),
+  );
 
   docSections.push(
     new Paragraph({
@@ -284,32 +354,38 @@ export async function exportToDocx(
   for (let i = 0; i < sections.length; i++) {
     const section = sections[i];
     const heading = replacePlaceholders(section.heading, placeholderMap);
-    docSections.push(new Paragraph({
-      children: [
-        new TextRun({ text: `${i + 1}. `, bold: true }),
-        new TextRun({ text: heading }),
-        new TextRun({ text: "\t" }),
-        new TextRun({ text: `${i + 3}`, color: "666666" }),
-      ],
-      spacing: { after: 120 },
-      tabStops: [{ type: TabStopType.RIGHT, position: TabStopPosition.MAX }],
-    }));
+    docSections.push(
+      new Paragraph({
+        children: [
+          new TextRun({ text: `${i + 1}. `, bold: true }),
+          new TextRun({ text: heading }),
+          new TextRun({ text: "\t" }),
+          new TextRun({ text: `${i + 3}`, color: "666666" }),
+        ],
+        spacing: { after: 120 },
+        tabStops: [{ type: TabStopType.RIGHT, position: TabStopPosition.MAX }],
+      }),
+    );
   }
 
-  docSections.push(new Paragraph({
-    children: [new PageBreak()],
-  }));
+  docSections.push(
+    new Paragraph({
+      children: [new PageBreak()],
+    }),
+  );
 
   for (let i = 0; i < sections.length; i++) {
     const section = sections[i];
     const heading = replacePlaceholders(section.heading, placeholderMap);
     const content = replacePlaceholders(section.content, placeholderMap);
 
-    docSections.push(new Paragraph({
-      text: `${i + 1}. ${heading}`,
-      heading: HeadingLevel.HEADING_1,
-      spacing: { before: 480, after: 240 },
-    }));
+    docSections.push(
+      new Paragraph({
+        text: `${i + 1}. ${heading}`,
+        heading: HeadingLevel.HEADING_1,
+        spacing: { before: 480, after: 240 },
+      }),
+    );
 
     const contentParagraphs = contentToParagraphs(content);
     docSections.push(...contentParagraphs);
@@ -322,13 +398,15 @@ export async function exportToDocx(
   docSections.push(
     new Paragraph({ spacing: { after: 480 } }),
     new Paragraph({
-      children: [new TextRun({ 
-        text: "--- END OF DOCUMENT ---", 
-        bold: true, 
-        size: 20, 
-        font: "Calibri",
-        color: "888888"
-      })],
+      children: [
+        new TextRun({
+          text: "--- END OF DOCUMENT ---",
+          bold: true,
+          size: 20,
+          font: "Calibri",
+          color: "888888",
+        }),
+      ],
       alignment: AlignmentType.CENTER,
     }),
   );
@@ -411,7 +489,12 @@ export async function exportToDocx(
                 children: [
                   new TextRun({ text: "CONFIDENTIAL", size: 16, font: "Calibri", color: "CC0000" }),
                   new TextRun({ text: "\t" }),
-                  new TextRun({ text: `${version} | ${effectiveDate}`, size: 16, font: "Calibri", color: "888888" }),
+                  new TextRun({
+                    text: `${version} | ${effectiveDate}`,
+                    size: 16,
+                    font: "Calibri",
+                    color: "888888",
+                  }),
                   new TextRun({ text: "\t" }),
                   new TextRun({ text: "Page " }),
                   new TextRun({ children: [PageNumber.CURRENT] }),
@@ -439,10 +522,7 @@ export async function exportToDocx(
   return buffer;
 }
 
-export async function exportToPdf(
-  documentId: string,
-  orgProfile?: OrgProfile
-): Promise<Buffer> {
+export async function exportToPdf(documentId: string, orgProfile?: OrgProfile): Promise<Buffer> {
   const {
     createProfessionalPdf,
     drawCoverPage,
@@ -457,7 +537,7 @@ export async function exportToPdf(
   } = await import("../lib/pdfUtils");
 
   const docData = await getTemplateDocumentById(documentId);
-  
+
   if (!docData) {
     throw new Error(`Document not found: ${documentId}`);
   }
@@ -465,7 +545,7 @@ export async function exportToPdf(
   const placeholderMap = createPlaceholderMap(orgProfile);
   const { document: templateDoc, sections } = docData;
 
-  const title = replacePlaceholders(templateDoc.title || 'Untitled Document', placeholderMap);
+  const title = replacePlaceholders(templateDoc.title || "Untitled Document", placeholderMap);
   const version = `v${templateDoc.version || 1}.0`;
   const effectiveDate = placeholderMap["[Effective Date]"];
   const orgName = placeholderMap["[Organization Name]"];
@@ -475,9 +555,9 @@ export async function exportToPdf(
     orgName,
     version,
     effectiveDate,
-    framework: templateDoc.framework || 'Enterprise Compliance',
-    classification: 'confidential',
-    size: 'LETTER',
+    framework: templateDoc.framework || "Enterprise Compliance",
+    classification: "confidential",
+    size: "LETTER",
   });
 
   drawCoverPage(ctx, {
@@ -486,17 +566,19 @@ export async function exportToPdf(
     orgName,
     version,
     effectiveDate,
-    framework: templateDoc.framework || 'Enterprise Compliance',
+    framework: templateDoc.framework || "Enterprise Compliance",
   });
 
   if (sections.length > 5) {
     newPage(ctx);
-    drawSectionHeading(ctx, 'TABLE OF CONTENTS', 1);
+    drawSectionHeading(ctx, "TABLE OF CONTENTS", 1);
     ctx.y += 4;
     for (let i = 0; i < sections.length; i++) {
       const heading = replacePlaceholders(sections[i].heading, placeholderMap);
-      ctx.doc.font('Helvetica').fontSize(8).fillColor(PDF_COLORS.textDark);
-      safeText(ctx, `${i + 1}.  ${heading}`, ctx.leftMargin + 10, ctx.y, { width: ctx.contentWidth - 10 });
+      ctx.doc.font("Helvetica").fontSize(8).fillColor(PDF_COLORS.textDark);
+      safeText(ctx, `${i + 1}.  ${heading}`, ctx.leftMargin + 10, ctx.y, {
+        width: ctx.contentWidth - 10,
+      });
       ctx.y += 12;
     }
   }
@@ -520,8 +602,11 @@ export async function exportToPdf(
   checkPageBreak(ctx, 20);
   ctx.y += 8;
   drawHorizontalRule(ctx);
-  ctx.doc.font('Helvetica-Bold').fontSize(8).fillColor(PDF_COLORS.textMedium);
-  safeText(ctx, '--- END OF DOCUMENT ---', ctx.leftMargin, ctx.y, { width: ctx.contentWidth, align: 'center' });
+  ctx.doc.font("Helvetica-Bold").fontSize(8).fillColor(PDF_COLORS.textMedium);
+  safeText(ctx, "--- END OF DOCUMENT ---", ctx.leftMargin, ctx.y, {
+    width: ctx.contentWidth,
+    align: "center",
+  });
 
   finalizePdf(ctx);
   return promise;
@@ -529,18 +614,18 @@ export async function exportToPdf(
 
 function parseAndRenderPdfText(text: string): string {
   return text
-    .replace(/\*\*(.+?)\*\*/g, '$1')
-    .replace(/\*(.+?)\*/g, '$1')
-    .replace(/__(.+?)__/g, '$1')
-    .replace(/^#{1,6}\s+/gm, '');
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/\*(.+?)\*/g, "$1")
+    .replace(/__(.+?)__/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "");
 }
 
 export async function recordExport(
   documentId: string,
   templateId: string,
-  format: 'docx' | 'pdf',
+  format: "docx" | "pdf",
   userId?: string,
-  orgProfileId?: string
+  orgProfileId?: string,
 ): Promise<void> {
   const exportData: InsertTemplateExportAudit = {
     documentId,
@@ -563,12 +648,12 @@ export interface ExportResult {
 
 export async function exportDocument(
   documentId: string,
-  format: 'docx' | 'pdf',
+  format: "docx" | "pdf",
   orgProfile?: OrgProfile,
-  userId?: string
+  userId?: string,
 ): Promise<ExportResult> {
   const docData = await getTemplateDocumentById(documentId);
-  
+
   if (!docData) {
     throw new Error(`Document not found: ${documentId}`);
   }
@@ -579,31 +664,25 @@ export async function exportDocument(
   let mimeType: string;
   let extension: string;
 
-  if (format === 'docx') {
+  if (format === "docx") {
     buffer = await exportToDocx(documentId, orgProfile);
-    mimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-    extension = 'docx';
+    mimeType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    extension = "docx";
   } else {
     buffer = await exportToPdf(documentId, orgProfile);
-    mimeType = 'application/pdf';
-    extension = 'pdf';
+    mimeType = "application/pdf";
+    extension = "pdf";
   }
 
   const safeTitle = templateDoc.title
-    .replace(/[^a-zA-Z0-9\s-]/g, '')
-    .replace(/\s+/g, '_')
+    .replace(/[^a-zA-Z0-9\s-]/g, "")
+    .replace(/\s+/g, "_")
     .substring(0, 50);
-  
+
   const timestamp = new Date().toISOString().slice(0, 10);
   const filename = `${safeTitle}_v${templateDoc.version}_${timestamp}.${extension}`;
 
-  await recordExport(
-    documentId,
-    templateDoc.templateId,
-    format,
-    userId,
-    orgProfile?.id
-  );
+  await recordExport(documentId, templateDoc.templateId, format, userId, orgProfile?.id);
 
   return {
     buffer,

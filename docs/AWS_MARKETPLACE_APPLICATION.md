@@ -9,12 +9,15 @@
 ## 🎯 Listing Strategy
 
 ### Product Positioning
+
 **Category**: Security & Identity
 **Subcategory**: Compliance & Risk Management
 **Target Buyers**: Crypto/Blockchain companies, Financial Services, FinTech
 
 ### Pricing Model
+
 **SaaS Contract with AWS Marketplace Metering** (Recommended)
+
 - Customers commit to monthly/annual contracts
 - AWS handles billing and collections
 - You get paid monthly (net 30 from AWS)
@@ -33,16 +36,19 @@
 ### Step 2: Product Information
 
 #### **Product Title** (80 characters max)
+
 ```
 Halogate - Crypto Compliance Automation Platform for MiCA, DORA & Travel Rule
 ```
 
 #### **Short Description** (250 characters max)
+
 ```
 Automate crypto compliance with AI-powered policy generation, continuous monitoring, and audit-ready documentation. Built for MiCA, DORA, Travel Rule, and 40+ global regulations. AWS-native with pre-built integrations.
 ```
 
 #### **Long Description** (8,000 characters max)
+
 ```
 # Halogate: Enterprise Compliance Automation for Crypto & Blockchain
 
@@ -240,15 +246,18 @@ Subscribe now → https://aws.amazon.com/marketplace/pp/[product-id]
 ```
 
 #### **Product Logo**
+
 - **Requirements**: 110x110 pixels, PNG with transparent background
 - **Recommendation**: Upload your Halogate logo (clean, simple, recognizable)
 
 #### **Product Categories** (Choose 3)
+
 1. Security, Identity & Compliance > Compliance & Risk Management
 2. Business Applications > Enterprise Resource Planning (ERP)
 3. Financial Services > RegTech
 
 #### **Keywords** (10 max, for SEO)
+
 ```
 1. crypto compliance
 2. MiCA compliance
@@ -267,14 +276,17 @@ Subscribe now → https://aws.amazon.com/marketplace/pp/[product-id]
 ### Step 3: Pricing Configuration
 
 #### **Pricing Model Selection**
+
 ✅ **SaaS Contract** (Recommended)
 
 #### **Contract Duration Options**
+
 - ✅ Monthly ($333/month for Starter, $1,000/month for Pro, $3,333/month for Enterprise)
 - ✅ Annual ($4,000/year for Starter, $12,000/year for Pro, $40,000/year for Enterprise)
 - ✅ Multi-year (10% discount: $7,200 for 2 years Pro, $14,000 for 3 years)
 
 #### **Dimensions for Metering** (Optional - for usage-based pricing)
+
 ```
 - Controls Monitored (per control per month): $0.50
 - Policies Generated (per policy): $50
@@ -283,6 +295,7 @@ Subscribe now → https://aws.amazon.com/marketplace/pp/[product-id]
 ```
 
 #### **Free Trial**
+
 - ✅ Enable free trial
 - Duration: 14 days
 - Requires credit card: ❌ No
@@ -292,28 +305,34 @@ Subscribe now → https://aws.amazon.com/marketplace/pp/[product-id]
 ### Step 4: Product Fulfillment (Technical Integration)
 
 #### **Fulfillment URL** (SaaS Registration)
+
 ```
 https://app.halogate.io/aws-marketplace/register
 ```
 
 **This URL will receive POST requests from AWS Marketplace when:**
+
 - Customer subscribes
 - Subscription changes
 - Customer unsubscribes
 
 #### **Required Implementation** (You already have this!)
+
 You have AWS Marketplace integration at `/server/services/awsMarketplaceService.ts` - it already handles:
+
 - ✅ Subscription registration
 - ✅ Entitlement validation
 - ✅ Usage metering
 - ✅ Subscription management
 
 #### **Webhook SNS Topic** (for subscription events)
+
 ```
 arn:aws:sns:us-east-1:[YOUR_ACCOUNT_ID]:HalogateMarketplaceEvents
 ```
 
 **Setup:**
+
 1. Create SNS topic in AWS console
 2. Subscribe your webhook endpoint to the topic
 3. Provide ARN to AWS Marketplace
@@ -323,11 +342,13 @@ arn:aws:sns:us-east-1:[YOUR_ACCOUNT_ID]:HalogateMarketplaceEvents
 ### Step 5: Product Support Information
 
 #### **Support Email**
+
 ```
 support@halogate.io
 ```
 
 #### **Support Description**
+
 ```
 Professional Support (included in all plans):
 - Email support: support@halogate.io
@@ -344,6 +365,7 @@ Enterprise customers receive:
 ```
 
 #### **Refund Policy**
+
 ```
 14-day money-back guarantee on first purchase.
 No refunds after 14 days, but customers can cancel anytime.
@@ -355,6 +377,7 @@ Cancellation takes effect at end of current billing period.
 ### Step 6: Legal & Compliance Documents
 
 #### **End User License Agreement (EULA)**
+
 Upload your standard EULA or use this template:
 
 ```
@@ -362,6 +385,7 @@ https://halogate.io/legal/eula
 ```
 
 **Key sections to include:**
+
 - License grant (non-exclusive, non-transferable)
 - Acceptable use policy
 - Data privacy and security
@@ -369,21 +393,25 @@ https://halogate.io/legal/eula
 - Termination rights
 
 #### **Privacy Policy**
+
 ```
 https://halogate.io/legal/privacy
 ```
 
 **Must comply with:**
+
 - GDPR (if EU customers)
 - CCPA (if California customers)
 - AWS Marketplace requirements
 
 #### **Service Level Agreement (SLA)** (Optional but recommended)
+
 ```
 https://halogate.io/legal/sla
 ```
 
 **Recommended SLA:**
+
 - **Uptime**: 99.5% (Starter/Pro), 99.9% (Enterprise), 99.95% (Enterprise Plus)
 - **Support response**: 24h (Starter/Pro), 4h (Enterprise), 1h (Enterprise Plus)
 - **Credits**: 10% credit for <99.5%, 25% for <99%, 50% for <98%
@@ -393,6 +421,7 @@ https://halogate.io/legal/sla
 ### Step 7: Product Assets
 
 #### **Screenshots** (5-10 required)
+
 1. **Dashboard**: Compliance health score dashboard
 2. **Policy Generator**: AI-powered policy creation
 3. **Continuous Monitoring**: Real-time violation detection
@@ -403,18 +432,21 @@ https://halogate.io/legal/sla
 8. **Control Library**: 1,200+ controls across frameworks
 
 **Requirements:**
+
 - Size: 1280x720 pixels minimum
 - Format: PNG or JPG
 - No borders or watermarks
 - Show actual product UI (not mockups)
 
 #### **Product Video** (Optional but highly recommended)
+
 - **Length**: 60-90 seconds
 - **Content**: Problem → Solution → Demo → CTA
 - **Host**: YouTube, Vimeo, or AWS S3
 - **Link**: https://youtube.com/watch?v=[video-id]
 
 **Video script:**
+
 ```
 0:00-0:15: Problem (Compliance is manual, expensive, error-prone)
 0:15-0:30: Solution (Halogate automates 80% with AI + AWS)
@@ -423,6 +455,7 @@ https://halogate.io/legal/sla
 ```
 
 #### **Product Brochure** (PDF, optional)
+
 - 2-4 pages
 - Product overview, features, pricing, ROI
 - Upload to https://halogate.io/brochure.pdf
@@ -432,24 +465,29 @@ https://halogate.io/legal/sla
 ### Step 8: AWS Marketplace Seller Profile
 
 #### **Company Name**
+
 ```
 Halogate (or your legal entity name)
 ```
 
 #### **Company Logo**
+
 - 120x120 pixels, PNG with transparent background
 
 #### **Company Description** (500 characters)
+
 ```
 Halogate is a compliance automation platform purpose-built for crypto, blockchain, and digital asset companies. We help organizations achieve MiCA, DORA, and Travel Rule compliance 10x faster using AI-powered policy generation, continuous monitoring, and AWS-native integrations. Founded by former compliance officers and AWS architects, we're on a mission to make compliance accessible for every crypto company.
 ```
 
 #### **Website**
+
 ```
 https://halogate.io
 ```
 
 #### **Social Media** (Optional)
+
 - LinkedIn: https://linkedin.com/company/halogate
 - Twitter: https://twitter.com/halogate
 
@@ -475,21 +513,25 @@ Before submitting your AWS Marketplace listing, verify:
 ## 📅 Timeline
 
 ### Week 1 (This Week - Jan 30-Feb 5)
+
 - **Day 1**: Complete product listing form (2-3 hours)
 - **Day 2**: Upload screenshots and video
 - **Day 3**: Review and submit for AWS approval
 
 ### Week 2-3 (Feb 6-20)
+
 - AWS Marketplace review (10-15 business days typical)
 - May request additional information or changes
 - Respond within 24 hours to speed up approval
 
 ### Week 4 (Feb 21-27)
+
 - Approval received ✅
 - Product goes live on AWS Marketplace
 - Start co-sell application (for AWS sales team support)
 
 ### Month 2 (March)
+
 - First customers via Marketplace
 - Monitor metrics, optimize listing
 - Apply for AWS ISV Accelerate (co-sell program)
@@ -499,6 +541,7 @@ Before submitting your AWS Marketplace listing, verify:
 ## 💰 Revenue Projections
 
 ### Conservative (Month 6)
+
 - **Marketplace customers**: 5-8
 - **Average deal size**: $12K-15K/year
 - **Total ARR**: $60K-120K
@@ -506,6 +549,7 @@ Before submitting your AWS Marketplace listing, verify:
 - **Net ARR**: $58.2K-116.4K
 
 ### Aggressive (Month 12)
+
 - **Marketplace customers**: 30-40
 - **Average deal size**: $15K-20K/year (higher due to AWS budget)
 - **Total ARR**: $450K-800K
@@ -519,16 +563,19 @@ Before submitting your AWS Marketplace listing, verify:
 ## 🎯 Post-Launch Optimization
 
 ### Month 1
+
 - Monitor conversion funnel (impressions → trials → subscriptions)
 - A/B test description, screenshots
 - Respond to all customer reviews within 24 hours
 
 ### Month 2-3
+
 - Apply for AWS ISV Accelerate (co-sell program)
 - Get featured in AWS Marketplace newsletter
 - Launch AWS Marketplace badge on website
 
 ### Month 4-6
+
 - Optimize pricing based on customer feedback
 - Add usage-based pricing dimensions if needed
 - Expand to AWS Marketplace (GovCloud) for government customers

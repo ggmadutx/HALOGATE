@@ -22,7 +22,9 @@ export const isoInternalAuditEvidence = pgTable("iso_internal_audit_evidence", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertIsoInternalAuditEvidenceSchema = createInsertSchema(isoInternalAuditEvidence).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertIsoInternalAuditEvidenceSchema = createInsertSchema(
+  isoInternalAuditEvidence,
+).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertIsoInternalAuditEvidence = z.infer<typeof insertIsoInternalAuditEvidenceSchema>;
 export type IsoInternalAuditEvidence = typeof isoInternalAuditEvidence.$inferSelect;
 
@@ -45,7 +47,9 @@ export const isoRiskTreatmentEvidence = pgTable("iso_risk_treatment_evidence", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertIsoRiskTreatmentEvidenceSchema = createInsertSchema(isoRiskTreatmentEvidence).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertIsoRiskTreatmentEvidenceSchema = createInsertSchema(
+  isoRiskTreatmentEvidence,
+).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertIsoRiskTreatmentEvidence = z.infer<typeof insertIsoRiskTreatmentEvidenceSchema>;
 export type IsoRiskTreatmentEvidence = typeof isoRiskTreatmentEvidence.$inferSelect;
 
@@ -66,6 +70,8 @@ export const isoPerformanceEvaluation = pgTable("iso_performance_evaluation", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertIsoPerformanceEvaluationSchema = createInsertSchema(isoPerformanceEvaluation).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertIsoPerformanceEvaluationSchema = createInsertSchema(
+  isoPerformanceEvaluation,
+).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertIsoPerformanceEvaluation = z.infer<typeof insertIsoPerformanceEvaluationSchema>;
 export type IsoPerformanceEvaluation = typeof isoPerformanceEvaluation.$inferSelect;

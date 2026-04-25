@@ -26,7 +26,7 @@ interface TooltipPosition {
 
 function calculateTooltipPosition(
   targetRect: DOMRect,
-  position: TourStep["position"] = "bottom"
+  position: TourStep["position"] = "bottom",
 ): TooltipPosition {
   const tooltipWidth = 320;
   const tooltipHeight = 180;
@@ -96,7 +96,7 @@ export function GuidedTour({
       const rect = target.getBoundingClientRect();
       setTargetRect(rect);
       setTooltipPosition(calculateTooltipPosition(rect, currentStepData.position));
-      
+
       // Scroll element into view if needed
       target.scrollIntoView({ behavior: "smooth", block: "center" });
     } else {
@@ -109,7 +109,7 @@ export function GuidedTour({
     if (isActive && currentStepData) {
       // Initial position calculation with delay to allow DOM to settle
       const timer = setTimeout(updatePosition, 100);
-      
+
       // Update on scroll/resize
       window.addEventListener("scroll", updatePosition, true);
       window.addEventListener("resize", updatePosition);
@@ -124,7 +124,7 @@ export function GuidedTour({
 
   // Early exit if tour is not active
   if (!isActive) return null;
-  
+
   // Also exit if we don't have valid step data
   if (!currentStepData) return null;
 
@@ -133,10 +133,7 @@ export function GuidedTour({
   return createPortal(
     <div className="fixed inset-0 z-[9999]" data-testid="guided-tour-overlay">
       {/* Overlay with spotlight cutout */}
-      <svg
-        className="absolute inset-0 w-full h-full pointer-events-none"
-        style={{ zIndex: 9998 }}
-      >
+      <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 9998 }}>
         <defs>
           <mask id="spotlight-mask">
             <rect x="0" y="0" width="100%" height="100%" fill="white" />
@@ -210,15 +207,14 @@ export function GuidedTour({
                 onClick={onEnd}
                 className="shrink-0"
                 data-testid="tour-close-button"
-               aria-label="Close">
+                aria-label="Close"
+              >
                 <X className="w-4 h-4" />
               </Button>
             </div>
 
             {/* Description */}
-            <p className="text-sm text-muted-foreground mb-4">
-              {currentStepData.description}
-            </p>
+            <p className="text-sm text-muted-foreground mb-4">{currentStepData.description}</p>
 
             {/* Progress bar */}
             <div className="w-full bg-muted rounded-full h-1 mb-4">
@@ -231,12 +227,7 @@ export function GuidedTour({
 
             {/* Actions */}
             <div className="flex items-center justify-between gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={onSkip}
-                data-testid="tour-skip-button"
-              >
+              <Button variant="ghost" size="sm" onClick={onSkip} data-testid="tour-skip-button">
                 Skip Tour
               </Button>
               <div className="flex items-center gap-2">
@@ -250,11 +241,7 @@ export function GuidedTour({
                   <ChevronLeft className="w-4 h-4" />
                   Back
                 </Button>
-                <Button
-                  size="sm"
-                  onClick={onNext}
-                  data-testid="tour-next-button"
-                >
+                <Button size="sm" onClick={onNext} data-testid="tour-next-button">
                   {currentStep === totalSteps - 1 ? "Finish" : "Next"}
                   {currentStep < totalSteps - 1 && <ChevronRight className="w-4 h-4" />}
                 </Button>
@@ -270,24 +257,24 @@ export function GuidedTour({
         style={{ zIndex: 9997 }}
         onClick={(e) => {
           const clickedElement = e.target as HTMLElement;
-          
+
           // Allow clicks on tooltip buttons (they handle their own events)
           if (clickedElement.closest('[data-testid^="tour-"]')) {
             return;
           }
-          
+
           // Allow clicks on the target element
           const target = document.querySelector(currentStepData?.targetSelector || "");
           if (target && target.contains(clickedElement)) {
             return;
           }
-          
+
           e.stopPropagation();
           e.preventDefault();
         }}
       />
     </div>,
-    document.body
+    document.body,
   );
 }
 

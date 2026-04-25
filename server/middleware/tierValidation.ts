@@ -12,7 +12,12 @@
 
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import { getOrCreateSubscription } from "../operations/entitlements";
-import { isRoleAvailableForTier, getMinimumTierForRole, type SubscriptionTier, type UserRole } from "@shared/schema";
+import {
+  isRoleAvailableForTier,
+  getMinimumTierForRole,
+  type SubscriptionTier,
+  type UserRole,
+} from "@shared/schema";
 import { logger } from "../logger";
 
 /**
@@ -29,7 +34,7 @@ export function requireTierForRole(): RequestHandler {
     }
 
     // Skip for platform admins (they can access all tiers)
-    if (dbUser.role === 'halogate_admin' || dbUser.role === 'halogate_support') {
+    if (dbUser.role === "halogate_admin" || dbUser.role === "halogate_support") {
       return next();
     }
 
@@ -46,7 +51,7 @@ export function requireTierForRole(): RequestHandler {
           upgradeRequired: true,
           currentTier: tier,
           minimumTier: getMinimumTierForRole(userRole),
-          upgradeUrl: "/billing/upgrade"
+          upgradeUrl: "/billing/upgrade",
         });
       }
 

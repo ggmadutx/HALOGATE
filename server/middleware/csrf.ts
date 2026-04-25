@@ -64,25 +64,25 @@ export function validateCsrfToken(): RequestHandler {
       "/api/login",
       "/api/callback",
       "/api/logout",
-      
+
       // Webhook receivers from external services - no browser origin, rate-limited instead
       "/api/webhook",
       "/api/stripe/webhook",
       "/api/integrations/webhook/",
-      
+
       // Public form submissions - open to public, rate-limited instead of CSRF
       "/api/demo-requests",
       "/api/consultation-requests",
       "/api/waitlist",
       "/api/partner-applications",
       "/api/public",
-      
+
       // Internal automation routes - scheduler access only, token-based auth
       "/api/security/scheduler",
-      
+
       // Demo access entry - token-based auth, rate-limited instead of CSRF
       "/api/demo-access/enter",
-      
+
       // Public demo routes - no auth required, rate-limited instead of CSRF
       "/api/demos",
       "/api/mica-readiness-demo",
@@ -95,12 +95,12 @@ export function validateCsrfToken(): RequestHandler {
       "/api/smart-contract-audit-demo",
       "/api/dao-governance-demo",
       "/api/testnet-anchor/demo",
-      
+
       // Public endpoints - external access via tokens/slugs, rate-limited instead of CSRF
       "/api/esign/sign/",
       "/api/esign/decline/",
       "/api/dsar/public",
-      
+
       // Replit auth special route
       "/__replauth",
 
@@ -113,7 +113,7 @@ export function validateCsrfToken(): RequestHandler {
       // Client-side error reporting (temporary debug)
       "/api/client-error",
     ];
-    
+
     const ripSecret = req.header("x-request-rip-secret") || req.header("x-rip-secret");
     const isRipAuthorized = process.env.RIP_SECRET && ripSecret === process.env.RIP_SECRET;
     const isTestAuth = process.env.NODE_ENV === "test" && req.header("x-test-auth") === "enabled";
@@ -124,7 +124,7 @@ export function validateCsrfToken(): RequestHandler {
       return next();
     }
 
-    if (safeRoutes.some(route => req.path.startsWith(route))) {
+    if (safeRoutes.some((route) => req.path.startsWith(route))) {
       return next();
     }
 
@@ -134,9 +134,9 @@ export function validateCsrfToken(): RequestHandler {
         method: req.method,
         ipHash: hashIp(req.ip),
       });
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "CSRF validation failed",
-        code: "CSRF_NO_SESSION"
+        code: "CSRF_NO_SESSION",
       });
     }
 
@@ -154,9 +154,9 @@ export function validateCsrfToken(): RequestHandler {
         hasSessionToken: !!sessionToken,
         ipHash: hashIp(req.ip),
       });
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "CSRF validation failed",
-        code: "CSRF_TOKEN_MISSING"
+        code: "CSRF_TOKEN_MISSING",
       });
     }
 
@@ -166,9 +166,9 @@ export function validateCsrfToken(): RequestHandler {
         method: req.method,
         ipHash: hashIp(req.ip),
       });
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "CSRF validation failed",
-        code: "CSRF_TOKEN_INVALID"
+        code: "CSRF_TOKEN_INVALID",
       });
     }
 
@@ -178,9 +178,9 @@ export function validateCsrfToken(): RequestHandler {
         method: req.method,
         ipHash: hashIp(req.ip),
       });
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "CSRF validation failed",
-        code: "CSRF_TOKEN_INVALID"
+        code: "CSRF_TOKEN_INVALID",
       });
     }
 

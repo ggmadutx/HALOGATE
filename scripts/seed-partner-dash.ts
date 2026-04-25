@@ -18,16 +18,26 @@ async function seedPartnerDash() {
 
   try {
     // 1. Create a Reseller User
-    const [partnerUser] = await db.insert(schema.users).values({
-      username: "partner_alpha",
-      email: "alpha@halogate.partners",
-      password: "hashed_password_placeholder", // Not used for direct login in this context
-      role: "reseller",
-      orgProfileId: "org_partner_alpha_root",
-      status: "active",
-    }).onConflictDoNothing().returning();
+    const [partnerUser] = await db
+      .insert(schema.users)
+      .values({
+        username: "partner_alpha",
+        email: "alpha@halogate.partners",
+        password: "hashed_password_placeholder", // Not used for direct login in this context
+        role: "reseller",
+        orgProfileId: "org_partner_alpha_root",
+        status: "active",
+      })
+      .onConflictDoNothing()
+      .returning();
 
-    const userId = partnerUser?.id || (await db.query.users.findFirst({ where: (u, { eq }) => eq(u.email, "alpha@halogate.partners") }))?.id;
+    const userId =
+      partnerUser?.id ||
+      (
+        await db.query.users.findFirst({
+          where: (u, { eq }) => eq(u.email, "alpha@halogate.partners"),
+        })
+      )?.id;
 
     if (!userId) {
       logger.error("❌ Failed to create or find partner user.");
@@ -36,27 +46,37 @@ async function seedPartnerDash() {
 
     // 2. Create the Reseller Partner Profile
     const partnerCode = "HG-ALPHA-2026";
-    const [partner] = await db.insert(schema.resellerPartners).values({
-      userId,
-      companyName: "Halogate Alpha Partners",
-      partnerCode,
-      isCertifiedPartner: true,
-      commissionRate: 0.25, // 25% for Emerald Tier
-      contactName: "Alpha One",
-      contactEmail: "alpha@halogate.partners",
-      website: "https://alpha.partners",
-      companyType: "Managed Security Provider",
-      country: "Switzerland",
-      isActive: true,
-      totalRevenue: 45000000, // $450,000.00
-      activeSeats: 1250,
-    }).onConflictDoNothing().returning();
+    const [partner] = await db
+      .insert(schema.resellerPartners)
+      .values({
+        userId,
+        companyName: "Halogate Alpha Partners",
+        partnerCode,
+        isCertifiedPartner: true,
+        commissionRate: 0.25, // 25% for Emerald Tier
+        contactName: "Alpha One",
+        contactEmail: "alpha@halogate.partners",
+        website: "https://alpha.partners",
+        companyType: "Managed Security Provider",
+        country: "Switzerland",
+        isActive: true,
+        totalRevenue: 45000000, // $450,000.00
+        activeSeats: 1250,
+      })
+      .onConflictDoNothing()
+      .returning();
 
-    const partnerId = partner?.id || (await db.query.resellerPartners.findFirst({ where: (p, { eq }) => eq(p.partnerCode, partnerCode) }))?.id;
+    const partnerId =
+      partner?.id ||
+      (
+        await db.query.resellerPartners.findFirst({
+          where: (p, { eq }) => eq(p.partnerCode, partnerCode),
+        })
+      )?.id;
 
     if (!partnerId) {
-       logger.error("❌ Failed to create or find partner profile.");
-       return;
+      logger.error("❌ Failed to create or find partner profile.");
+      return;
     }
 
     logger.info(`✅ Partner Profile: ${partnerCode} (ID: ${partnerId})`);
@@ -110,18 +130,18 @@ async function seedPartnerDash() {
 
     // 5. Seed Performance Snapshots (6 Months)
     for (let i = 0; i < 6; i++) {
-       const date = subMonths(startOfMonth(new Date()), i);
-       await db.insert(schema.partnerPerformanceSnapshots).values({
-         partnerId,
-         partnerCode,
-         snapshotMonth: date.getMonth() + 1,
-         snapshotYear: date.getFullYear(),
-         newArr: 500000 + (Math.random() * 200000),
-         totalArr: 40000000 - (i * 5000000),
-         activeClients: 15 - i,
-         commissionsEarned: 125000 + (Math.random() * 50000),
-         tier: "platinum",
-       });
+      const date = subMonths(startOfMonth(new Date()), i);
+      await db.insert(schema.partnerPerformanceSnapshots).values({
+        partnerId,
+        partnerCode,
+        snapshotMonth: date.getMonth() + 1,
+        snapshotYear: date.getFullYear(),
+        newArr: 500000 + Math.random() * 200000,
+        totalArr: 40000000 - i * 5000000,
+        activeClients: 15 - i,
+        commissionsEarned: 125000 + Math.random() * 50000,
+        tier: "platinum",
+      });
     }
     logger.info("✅ Generated 6-month performance audit trail.");
 
@@ -133,28 +153,32 @@ async function seedPartnerDash() {
     ];
 
     for (const c of clients) {
-        // Need to find or create managed clients first to link health
-        const [managedClient] = await db.insert(schema.resellerManagedClients).values({
-            resellerId: partnerId,
-            companyName: c.name,
-            clientOrgId: `org_${c.name.toLowerCase().replace(/ /g, "_")}`,
-            subscriptionTier: "business_global",
-            status: "active",
-        }).onConflictDoNothing().returning();
+      // Need to find or create managed clients first to link health
+      const [managedClient] = await db
+        .insert(schema.resellerManagedClients)
+        .values({
+          resellerId: partnerId,
+          companyName: c.name,
+          clientOrgId: `org_${c.name.toLowerCase().replace(/ /g, "_")}`,
+          subscriptionTier: "business_global",
+          status: "active",
+        })
+        .onConflictDoNothing()
+        .returning();
 
-        if (managedClient) {
-            await db.insert(schema.resellerClientHealthSnapshots).values({
-                clientId: managedClient.id,
-                resellerId: partnerId,
-                overallScore: c.score,
-                controlImplementation: c.score - 5,
-                policyCompliance: c.score + 3,
-                trainingCompletion: 100,
-                metrics: {
-                    lastAudit: addDays(new Date(), -10).toISOString(),
-                }
-            });
-        }
+      if (managedClient) {
+        await db.insert(schema.resellerClientHealthSnapshots).values({
+          clientId: managedClient.id,
+          resellerId: partnerId,
+          overallScore: c.score,
+          controlImplementation: c.score - 5,
+          policyCompliance: c.score + 3,
+          trainingCompletion: 100,
+          metrics: {
+            lastAudit: addDays(new Date(), -10).toISOString(),
+          },
+        });
+      }
     }
     logger.info("✅ Established managed client health telemetry.");
 

@@ -1,6 +1,6 @@
 /**
  * AWS SES Email Service
- * 
+ *
  * Production-grade email service using AWS SES v2
  * - Transactional emails (DSAR confirmations, breach notifications)
  * - Compliance notifications and alerts
@@ -112,7 +112,9 @@ class AWSSESService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.info(`[AWSSESService] Auto-initialized from environment variables (region: ${region})`);
+      logger.info(
+        `[AWSSESService] Auto-initialized from environment variables (region: ${region})`,
+      );
     } else {
       logger.info("[AWSSESService] Waiting for configuration - missing AWS credentials");
     }
@@ -164,7 +166,7 @@ class AWSSESService {
     recipient: string | undefined,
     success: boolean,
     errorMessage?: string,
-    metadata: Record<string, unknown> = {}
+    metadata: Record<string, unknown> = {},
   ): void {
     const audit: SESOperationAudit = {
       id: nanoid(),
@@ -277,16 +279,27 @@ class AWSSESService {
           error: r.Error || "Unknown error",
         }));
 
-      this.logOperation("SendBulkEmail", `${params.destinations.length} recipients`, true, undefined, {
-        successful,
-        failed,
-        templateName: params.templateName,
-      });
+      this.logOperation(
+        "SendBulkEmail",
+        `${params.destinations.length} recipients`,
+        true,
+        undefined,
+        {
+          successful,
+          failed,
+          templateName: params.templateName,
+        },
+      );
 
       return { successful, failed, errors };
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation("SendBulkEmail", `${params.destinations.length} recipients`, false, errorMessage);
+      this.logOperation(
+        "SendBulkEmail",
+        `${params.destinations.length} recipients`,
+        false,
+        errorMessage,
+      );
       throw error;
     }
   }
@@ -534,11 +547,13 @@ class AWSSESService {
   }
 
   // Suppression List
-  async getSuppressedDestinations(): Promise<{
-    email: string;
-    reason: string;
-    lastUpdateTime: Date;
-  }[]> {
+  async getSuppressedDestinations(): Promise<
+    {
+      email: string;
+      reason: string;
+      lastUpdateTime: Date;
+    }[]
+  > {
     if (!this.sesClient) throw new Error("AWS SES not initialized");
 
     try {
@@ -694,14 +709,22 @@ class AWSSESService {
     criticalGaps: number;
   }): Promise<string> {
     const riskRows = Object.entries(params.riskDistribution)
-      .map(([risk, count]) => `
+      .map(
+        ([risk, count]) => `
         <tr>
           <td style="padding: 8px; border-bottom: 1px solid #E2E8F0; text-transform: capitalize;">${risk}</td>
           <td style="padding: 8px; border-bottom: 1px solid #E2E8F0; font-weight: bold;">${count}</td>
         </tr>
-      `).join("");
+      `,
+      )
+      .join("");
 
-    const scoreColor = params.complianceScore >= 80 ? "#10B981" : params.complianceScore >= 50 ? "#F59E0B" : "#EF4444";
+    const scoreColor =
+      params.complianceScore >= 80
+        ? "#10B981"
+        : params.complianceScore >= 50
+          ? "#F59E0B"
+          : "#EF4444";
 
     return this.sendEmail({
       to: params.to,
@@ -746,7 +769,7 @@ class AWSSESService {
             </div>
 
             <div style="text-align: center;">
-              <a href="${process.env.VITE_APP_URL || 'https://app.halogate.io'}/audit/readiness" 
+              <a href="${process.env.VITE_APP_URL || "https://app.halogate.io"}/audit/readiness" 
                  style="display: inline-block; background-color: #10B981; color: #FFFFFF; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">
                  Review Full Governance Dashboard
               </a>

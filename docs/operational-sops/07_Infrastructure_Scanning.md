@@ -18,6 +18,7 @@ This document establishes procedures for automated infrastructure vulnerability 
 ## Scope
 
 ### In Scope
+
 - Cloud infrastructure (Replit, AWS services)
 - Application dependencies (npm packages)
 - Container images (if applicable)
@@ -27,6 +28,7 @@ This document establishes procedures for automated infrastructure vulnerability 
 - DNS configurations
 
 ### Out of Scope
+
 - Penetration testing (separate annual engagement)
 - Physical security (N/A - cloud-native)
 - Third-party vendor infrastructure (covered by vendor assessments)
@@ -35,14 +37,14 @@ This document establishes procedures for automated infrastructure vulnerability 
 
 ## Scanning Types and Frequency
 
-| Scan Type | Frequency | Tool | Owner |
-|-----------|-----------|------|-------|
-| Dependency vulnerability scan | Every commit (CI/CD) | npm audit, Snyk | Engineering |
-| SAST (Static Analysis) | Every commit (CI/CD) | ESLint security rules | Engineering |
-| SSL/TLS configuration | Weekly (automated) | SSL Labs API / testssl.sh | Engineering |
-| Cloud configuration review | Monthly | AWS Config, manual checklist | Engineering |
-| Container image scan | On build (if applicable) | Trivy, Snyk | Engineering |
-| External attack surface | Monthly | Nuclei, nmap (limited) | Security Lead |
+| Scan Type                     | Frequency                | Tool                         | Owner         |
+| ----------------------------- | ------------------------ | ---------------------------- | ------------- |
+| Dependency vulnerability scan | Every commit (CI/CD)     | npm audit, Snyk              | Engineering   |
+| SAST (Static Analysis)        | Every commit (CI/CD)     | ESLint security rules        | Engineering   |
+| SSL/TLS configuration         | Weekly (automated)       | SSL Labs API / testssl.sh    | Engineering   |
+| Cloud configuration review    | Monthly                  | AWS Config, manual checklist | Engineering   |
+| Container image scan          | On build (if applicable) | Trivy, Snyk                  | Engineering   |
+| External attack surface       | Monthly                  | Nuclei, nmap (limited)       | Security Lead |
 
 ---
 
@@ -53,12 +55,14 @@ This document establishes procedures for automated infrastructure vulnerability 
 **Trigger:** Every pull request and merge to main branch
 
 **Process:**
+
 1. `npm audit` runs automatically in CI pipeline
 2. Critical/High vulnerabilities block merge
 3. Medium/Low vulnerabilities generate warnings
 4. Weekly scheduled full audit of all dependencies
 
 **GitHub Actions / CI Configuration:**
+
 ```yaml
 # Example CI step for dependency scanning
 - name: Security Audit
@@ -70,18 +74,19 @@ This document establishes procedures for automated infrastructure vulnerability 
 
 ### Remediation SLAs
 
-| Severity | CVSS Score | Remediation SLA | Escalation |
-|----------|------------|-----------------|------------|
-| Critical | 9.0-10.0 | 24 hours | CEO immediately |
-| High | 7.0-8.9 | 7 days | Engineering Lead |
-| Medium | 4.0-6.9 | 30 days | Sprint backlog |
-| Low | 0.1-3.9 | 90 days | Backlog |
+| Severity | CVSS Score | Remediation SLA | Escalation       |
+| -------- | ---------- | --------------- | ---------------- |
+| Critical | 9.0-10.0   | 24 hours        | CEO immediately  |
+| High     | 7.0-8.9    | 7 days          | Engineering Lead |
+| Medium   | 4.0-6.9    | 30 days         | Sprint backlog   |
+| Low      | 0.1-3.9    | 90 days         | Backlog          |
 
 ### Weekly Audit Report
 
 **Schedule:** Every Monday at 9:00 AM UTC (automated)
 
 **Report Contents:**
+
 - New vulnerabilities discovered
 - Vulnerabilities remediated
 - Outstanding vulnerabilities by severity
@@ -97,6 +102,7 @@ This document establishes procedures for automated infrastructure vulnerability 
 ### ESLint Security Rules
 
 **Active Rules:**
+
 - `no-eval` - Prevent eval() usage
 - `no-implied-eval` - Prevent implied eval
 - `security/detect-object-injection` - Detect object injection
@@ -111,6 +117,7 @@ This document establishes procedures for automated infrastructure vulnerability 
 ### Code Review Security Checklist
 
 In addition to automated scanning, code reviewers verify:
+
 - [ ] No hardcoded secrets or API keys
 - [ ] Input validation on all user inputs
 - [ ] Output encoding for XSS prevention
@@ -128,6 +135,7 @@ In addition to automated scanning, code reviewers verify:
 **Schedule:** Every Sunday at 2:00 AM UTC
 
 **Checks Performed:**
+
 1. Certificate expiration (alert if <30 days)
 2. Protocol versions (TLS 1.2+ only)
 3. Cipher suite strength
@@ -147,6 +155,7 @@ In addition to automated scanning, code reviewers verify:
 ### Manual Quarterly Review
 
 **Quarterly SSL/TLS Checklist:**
+
 - [ ] Verify all endpoints use TLS 1.2+
 - [ ] Confirm HSTS headers with appropriate max-age
 - [ ] Review cipher suites for deprecated algorithms
@@ -161,6 +170,7 @@ In addition to automated scanning, code reviewers verify:
 ### Monthly AWS Security Checklist
 
 **IAM Security:**
+
 - [ ] No root account usage (last 30 days)
 - [ ] MFA enabled on all IAM users
 - [ ] Access keys rotated within policy period
@@ -168,6 +178,7 @@ In addition to automated scanning, code reviewers verify:
 - [ ] IAM policies follow least privilege
 
 **Data Protection:**
+
 - [ ] S3 buckets not publicly accessible (unless intended)
 - [ ] S3 bucket encryption enabled
 - [ ] RDS encryption at rest enabled
@@ -175,12 +186,14 @@ In addition to automated scanning, code reviewers verify:
 - [ ] Secrets Manager secrets rotated
 
 **Network Security:**
+
 - [ ] Security groups follow least privilege
 - [ ] No 0.0.0.0/0 ingress on sensitive ports
 - [ ] VPC flow logs enabled
 - [ ] CloudTrail enabled and logging
 
 **Monitoring:**
+
 - [ ] CloudWatch alarms configured
 - [ ] GuardDuty enabled and findings reviewed
 - [ ] Security Hub findings addressed
@@ -188,6 +201,7 @@ In addition to automated scanning, code reviewers verify:
 ### AWS Config Rules (Automated)
 
 **Active Rules:**
+
 - `s3-bucket-public-read-prohibited`
 - `s3-bucket-ssl-requests-only`
 - `iam-root-access-key-check`
@@ -205,12 +219,14 @@ In addition to automated scanning, code reviewers verify:
 **Schedule:** First Sunday of each month at 3:00 AM UTC
 
 **Scope:**
+
 - Primary domain (halogate.io)
 - Application endpoints (app.halogate.io)
 - API endpoints
 - Any public-facing services
 
 **Scan Types:**
+
 1. Port scanning (limited, authorized)
 2. Service enumeration
 3. Common vulnerability checks (Nuclei templates)
@@ -218,6 +234,7 @@ In addition to automated scanning, code reviewers verify:
 5. DNS configuration review
 
 **Safe Harbor:**
+
 - Scans performed from authorized IP addresses only
 - Rate-limited to prevent service impact
 - No exploitation attempts
@@ -278,27 +295,33 @@ In addition to automated scanning, code reviewers verify:
 **SLA Deadline:** [Date based on severity]
 
 ### Affected Component
+
 - Component: [Package/Service/Configuration]
 - Version: [Current version]
 - Location: [File path/Service name]
 
 ### Description
+
 [Detailed description of vulnerability]
 
 ### Impact
+
 [Potential impact if exploited]
 
 ### Remediation
+
 - [ ] [Step 1]
 - [ ] [Step 2]
 - [ ] [Step 3]
 
 ### Verification
+
 - [ ] Remediation applied
 - [ ] Rescan confirms fix
 - [ ] No regression introduced
 
 ### References
+
 - CVE: [CVE-XXXX-XXXXX]
 - Advisory: [Link]
 - Fix documentation: [Link]
@@ -314,6 +337,7 @@ In addition to automated scanning, code reviewers verify:
 **Recipients:** Engineering team, CEO
 
 **Contents:**
+
 1. Executive Summary
    - New vulnerabilities this week
    - Vulnerabilities remediated
@@ -331,21 +355,22 @@ In addition to automated scanning, code reviewers verify:
 
 ### Monthly Security Metrics Dashboard
 
-| Metric | Target | Current | Trend |
-|--------|--------|---------|-------|
-| Critical vulns open >24h | 0 | - | - |
-| High vulns open >7d | 0 | - | - |
-| Medium vulns open >30d | <5 | - | - |
-| Mean time to remediate (Critical) | <24h | - | - |
-| Mean time to remediate (High) | <5d | - | - |
-| Dependency scan coverage | 100% | - | - |
-| SSL grade | A+ | - | - |
+| Metric                            | Target | Current | Trend |
+| --------------------------------- | ------ | ------- | ----- |
+| Critical vulns open >24h          | 0      | -       | -     |
+| High vulns open >7d               | 0      | -       | -     |
+| Medium vulns open >30d            | <5     | -       | -     |
+| Mean time to remediate (Critical) | <24h   | -       | -     |
+| Mean time to remediate (High)     | <5d    | -       | -     |
+| Dependency scan coverage          | 100%   | -       | -     |
+| SSL grade                         | A+     | -       | -     |
 
 ---
 
 ## Evidence for SOC 2 Audits
 
 ### Documentation to Provide
+
 1. Scanning tool configurations
 2. Scan schedules and execution logs
 3. Vulnerability reports (weekly/monthly)
@@ -355,6 +380,7 @@ In addition to automated scanning, code reviewers verify:
 7. Trend analysis over audit period
 
 ### Sample Evidence Package
+
 ```
 /evidence/vulnerability-scanning/
 ├── configurations/
@@ -383,12 +409,14 @@ In addition to automated scanning, code reviewers verify:
 ## Exception Process
 
 ### When Exceptions Are Allowed
+
 - False positive confirmed by analysis
 - Compensating control in place
 - Fix causes breaking change requiring delay
 - Vendor patch not yet available
 
 ### Exception Request Template
+
 ```markdown
 ## Vulnerability Exception Request
 
@@ -398,29 +426,33 @@ In addition to automated scanning, code reviewers verify:
 **Requested Duration:** [Days/Until patch available]
 
 ### Justification
+
 [Detailed reason why remediation cannot occur within SLA]
 
 ### Compensating Controls
+
 [Controls in place to reduce risk]
 
 ### Risk Acceptance
+
 [Residual risk after compensating controls]
 
 ### Approval
+
 - [ ] Security Lead approval
 - [ ] CEO approval (for Critical/High)
 
-**Approved By:** _________________
-**Approval Date:** _________________
-**Review Date:** _________________
+**Approved By:** ********\_********
+**Approval Date:** ********\_********
+**Review Date:** ********\_********
 ```
 
 ---
 
 ## Document Control
 
-| Version | Date | Author | Changes |
-|---------|------|--------|---------|
-| 1.0 | February 5, 2026 | Geoffrey Madu Jr. | Initial release |
+| Version | Date             | Author            | Changes         |
+| ------- | ---------------- | ----------------- | --------------- |
+| 1.0     | February 5, 2026 | Geoffrey Madu Jr. | Initial release |
 
 **Next Review:** May 2026

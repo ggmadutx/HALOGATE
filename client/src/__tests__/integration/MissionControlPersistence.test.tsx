@@ -20,7 +20,7 @@ describe("Mission Control - Integration Tests", () => {
     const testFavorite = "test-feature-id";
     localStorage.setItem(
       "halogate_mission_control_prefs",
-      JSON.stringify({ favorites: [testFavorite] })
+      JSON.stringify({ favorites: [testFavorite] }),
     );
 
     // Unmount and remount to simulate page reload
@@ -45,7 +45,7 @@ describe("Mission Control - Integration Tests", () => {
     const testFeatureId = "test-feature";
     localStorage.setItem(
       "halogate_mission_control_prefs",
-      JSON.stringify({ recent: [testFeatureId] })
+      JSON.stringify({ recent: [testFeatureId] }),
     );
 
     const stored = localStorage.getItem("halogate_mission_control_prefs");
@@ -77,7 +77,7 @@ describe("Mission Control - Integration Tests", () => {
           const parsed = JSON.parse(stored!);
           expect(parsed.welcomeBannerDismissed).toBe(true);
         },
-        { timeout: 500 }
+        { timeout: 500 },
       );
     }
   });
@@ -101,7 +101,7 @@ describe("Mission Control - Integration Tests", () => {
         quickStartTasks: {
           "crypto-exchange": tasks,
         },
-      })
+      }),
     );
 
     const stored = localStorage.getItem("halogate_mission_control_prefs");
@@ -119,10 +119,7 @@ describe("Mission Control - Integration Tests", () => {
 
     // Set expanded domains
     const expandedDomains = ["blockchain_web3"];
-    localStorage.setItem(
-      "halogate_mission_control_prefs",
-      JSON.stringify({ expandedDomains })
-    );
+    localStorage.setItem("halogate_mission_control_prefs", JSON.stringify({ expandedDomains }));
 
     const stored = localStorage.getItem("halogate_mission_control_prefs");
     const parsed = JSON.parse(stored!);

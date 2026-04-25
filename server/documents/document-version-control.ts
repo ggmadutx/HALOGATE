@@ -94,7 +94,7 @@ export class DocumentVersionControlService {
     changeDescription: string,
     content: string,
     createdBy: string,
-    requiresReacceptance: boolean = false
+    requiresReacceptance: boolean = false,
   ): Promise<DocumentVersion> {
     const previousVersion = this.getLatestVersion(documentId);
 
@@ -113,7 +113,7 @@ export class DocumentVersionControlService {
       requiresReacceptance,
       notificationSent: false,
       content,
-      checksum: await this.calculateChecksum(content)
+      checksum: await this.calculateChecksum(content),
     };
 
     // Store version
@@ -159,7 +159,7 @@ export class DocumentVersionControlService {
     ipAddress: string,
     userAgent: string,
     acceptanceContext?: string,
-    signatureData?: string
+    signatureData?: string,
   ): Promise<DocumentAcceptance> {
     const version = this.findVersionById(documentVersionId);
     if (!version) {
@@ -180,12 +180,14 @@ export class DocumentVersionControlService {
       userAgent,
       acceptanceContext,
       signatureData,
-      verified: true
+      verified: true,
     };
 
     this.acceptances.push(acceptance);
 
-    logger.info(`[Version Control] User ${userId} accepted ${version.documentName} v${version.version}`);
+    logger.info(
+      `[Version Control] User ${userId} accepted ${version.documentName} v${version.version}`,
+    );
 
     return acceptance;
   }
@@ -193,7 +195,10 @@ export class DocumentVersionControlService {
   /**
    * Get user's acceptance status for a document
    */
-  getUserAcceptanceStatus(userId: string, documentId: string): {
+  getUserAcceptanceStatus(
+    userId: string,
+    documentId: string,
+  ): {
     hasAccepted: boolean;
     currentVersion: string | null;
     acceptedVersion: string | null;
@@ -207,13 +212,13 @@ export class DocumentVersionControlService {
         currentVersion: null,
         acceptedVersion: null,
         requiresReacceptance: false,
-        lastAcceptanceDate: null
+        lastAcceptanceDate: null,
       };
     }
 
     // Find user's most recent acceptance for this document
     const userAcceptances = this.acceptances
-      .filter(a => a.userId === userId && a.documentId === documentId)
+      .filter((a) => a.userId === userId && a.documentId === documentId)
       .sort((a, b) => b.acceptanceDate.getTime() - a.acceptanceDate.getTime());
 
     const latestAcceptance = userAcceptances[0];
@@ -224,7 +229,7 @@ export class DocumentVersionControlService {
         currentVersion: currentVersion.version,
         acceptedVersion: null,
         requiresReacceptance: true,
-        lastAcceptanceDate: null
+        lastAcceptanceDate: null,
       };
     }
 
@@ -236,7 +241,7 @@ export class DocumentVersionControlService {
       currentVersion: currentVersion.version,
       acceptedVersion: latestAcceptance.version,
       requiresReacceptance,
-      lastAcceptanceDate: latestAcceptance.acceptanceDate
+      lastAcceptanceDate: latestAcceptance.acceptanceDate,
     };
   }
 
@@ -250,14 +255,12 @@ export class DocumentVersionControlService {
     }
 
     // Get all users who have accepted any version of this document
-    const uniqueUserIds = [...new Set(
-      this.acceptances
-        .filter(a => a.documentId === documentId)
-        .map(a => a.userId)
-    )];
+    const uniqueUserIds = [
+      ...new Set(this.acceptances.filter((a) => a.documentId === documentId).map((a) => a.userId)),
+    ];
 
     // Filter to those who haven't accepted current version
-    return uniqueUserIds.filter(userId => {
+    return uniqueUserIds.filter((userId) => {
       const status = this.getUserAcceptanceStatus(userId, documentId);
       return status.requiresReacceptance;
     });
@@ -274,7 +277,7 @@ export class DocumentVersionControlService {
     changedSections: string[],
     summary: string,
     detailedChanges: string,
-    author: string
+    author: string,
   ): Promise<ChangeLogEntry> {
     const changeLog: ChangeLogEntry = {
       id: `changelog-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`,
@@ -289,7 +292,7 @@ export class DocumentVersionControlService {
       modifiedSections: changedSections,
       summary,
       detailedChanges,
-      author
+      author,
     };
 
     this.changeLogs.push(changeLog);
@@ -302,7 +305,7 @@ export class DocumentVersionControlService {
    */
   getChangeLog(documentId: string): ChangeLogEntry[] {
     return this.changeLogs
-      .filter(log => log.documentId === documentId)
+      .filter((log) => log.documentId === documentId)
       .sort((a, b) => b.changeDate.getTime() - a.changeDate.getTime());
   }
 
@@ -310,8 +313,9 @@ export class DocumentVersionControlService {
    * Get version history for a document
    */
   getVersionHistory(documentId: string): DocumentVersion[] {
-    return (this.versions.get(documentId) || [])
-      .sort((a, b) => b.createdDate.getTime() - a.createdDate.getTime());
+    return (this.versions.get(documentId) || []).sort(
+      (a, b) => b.createdDate.getTime() - a.createdDate.getTime(),
+    );
   }
 
   /**
@@ -319,8 +323,7 @@ export class DocumentVersionControlService {
    */
   getLatestVersion(documentId: string): DocumentVersion | undefined {
     const versions = this.versions.get(documentId) || [];
-    return versions
-      .sort((a, b) => b.createdDate.getTime() - a.createdDate.getTime())[0];
+    return versions.sort((a, b) => b.createdDate.getTime() - a.createdDate.getTime())[0];
   }
 
   /**
@@ -329,7 +332,7 @@ export class DocumentVersionControlService {
   getLatestPublishedVersion(documentId: string): DocumentVersion | undefined {
     const versions = this.versions.get(documentId) || [];
     return versions
-      .filter(v => v.status === "published")
+      .filter((v) => v.status === "published")
       .sort((a, b) => b.effectiveDate.getTime() - a.effectiveDate.getTime())[0];
   }
 
@@ -338,7 +341,7 @@ export class DocumentVersionControlService {
    */
   private findVersionById(versionId: string): DocumentVersion | undefined {
     for (const versions of this.versions.values()) {
-      const version = versions.find(v => v.id === versionId);
+      const version = versions.find((v) => v.id === versionId);
       if (version) return version;
     }
     return undefined;
@@ -348,23 +351,25 @@ export class DocumentVersionControlService {
    * Calculate SHA-256 checksum for content
    */
   private async calculateChecksum(content: string): Promise<string> {
-    if (typeof crypto !== 'undefined' && crypto.subtle) {
+    if (typeof crypto !== "undefined" && crypto.subtle) {
       const encoder = new TextEncoder();
       const data = encoder.encode(content);
-      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
       const hashArray = Array.from(new Uint8Array(hashBuffer));
-      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
     }
     // Fallback for Node.js environment
-    const crypto = await import('crypto');
-    return crypto.createHash('sha256').update(content).digest('hex');
+    const crypto = await import("crypto");
+    return crypto.createHash("sha256").update(content).digest("hex");
   }
 
   /**
    * Notify users of document changes requiring reacceptance
    */
   private async notifyUsersOfChange(version: DocumentVersion): Promise<void> {
-    logger.info(`[Version Control] Sending notifications for ${version.documentName} v${version.version}`);
+    logger.info(
+      `[Version Control] Sending notifications for ${version.documentName} v${version.version}`,
+    );
 
     // In production, this would:
     // 1. Query database for all users who need to reaccept
@@ -380,7 +385,7 @@ export class DocumentVersionControlService {
    * Generate acceptance certificate (for audit/compliance purposes)
    */
   generateAcceptanceCertificate(acceptanceId: string): string {
-    const acceptance = this.acceptances.find(a => a.id === acceptanceId);
+    const acceptance = this.acceptances.find((a) => a.id === acceptanceId);
     if (!acceptance) {
       throw new Error(`Acceptance ${acceptanceId} not found`);
     }
@@ -401,12 +406,12 @@ Document ID:     ${acceptance.documentId}
 Checksum:        ${version.checksum}
 
 Accepted By:     User ID ${acceptance.userId}
-${acceptance.organizationId ? `Organization:    ${acceptance.organizationId}` : ''}
+${acceptance.organizationId ? `Organization:    ${acceptance.organizationId}` : ""}
 Acceptance Date: ${acceptance.acceptanceDate.toISOString()}
 Method:          ${acceptance.acceptanceMethod}
 IP Address:      ${acceptance.ipAddress}
 User Agent:      ${acceptance.userAgent}
-${acceptance.acceptanceContext ? `Context:         ${acceptance.acceptanceContext}` : ''}
+${acceptance.acceptanceContext ? `Context:         ${acceptance.acceptanceContext}` : ""}
 
 Acceptance ID:   ${acceptance.id}
 Certificate ID:  CERT-${acceptance.id}-${Date.now()}
@@ -423,7 +428,10 @@ Generated: ${new Date().toISOString()}
   /**
    * Audit report: All acceptances for a time period
    */
-  getAcceptanceAuditReport(startDate: Date, endDate: Date): {
+  getAcceptanceAuditReport(
+    startDate: Date,
+    endDate: Date,
+  ): {
     totalAcceptances: number;
     acceptancesByDocument: Map<string, number>;
     acceptancesByMethod: Map<string, number>;
@@ -431,14 +439,14 @@ Generated: ${new Date().toISOString()}
     acceptances: DocumentAcceptance[];
   } {
     const acceptances = this.acceptances.filter(
-      a => a.acceptanceDate >= startDate && a.acceptanceDate <= endDate
+      (a) => a.acceptanceDate >= startDate && a.acceptanceDate <= endDate,
     );
 
     const byDocument = new Map<string, number>();
     const byMethod = new Map<string, number>();
     const byUser = new Map<string, number>();
 
-    acceptances.forEach(a => {
+    acceptances.forEach((a) => {
       byDocument.set(a.documentName, (byDocument.get(a.documentName) || 0) + 1);
       byMethod.set(a.acceptanceMethod, (byMethod.get(a.acceptanceMethod) || 0) + 1);
       byUser.set(a.userId, (byUser.get(a.userId) || 0) + 1);
@@ -449,7 +457,7 @@ Generated: ${new Date().toISOString()}
       acceptancesByDocument: byDocument,
       acceptancesByMethod: byMethod,
       acceptancesByUser: byUser,
-      acceptances
+      acceptances,
     };
   }
 }

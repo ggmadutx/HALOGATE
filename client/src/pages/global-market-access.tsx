@@ -24,18 +24,14 @@ import {
   Compass,
   X,
   Plus,
-  Minus
+  Minus,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   Select,
   SelectContent,
@@ -68,7 +64,11 @@ import { cn } from "@/lib/utils";
 // Sub-components
 // ---------------------------------------------------------------------------
 
-function JurisdictionCard({ jurisdiction, onClick, selected }: {
+function JurisdictionCard({
+  jurisdiction,
+  onClick,
+  selected,
+}: {
   jurisdiction: JurisdictionDisplay;
   onClick: () => void;
   selected?: boolean;
@@ -93,7 +93,7 @@ function JurisdictionCard({ jurisdiction, onClick, selected }: {
       className={cn(
         "w-full text-left rounded-xl border-2 p-4 transition-all hover:shadow-md",
         selected ? "ring-2 ring-primary ring-offset-2" : "",
-        bridgeColors[jurisdiction.bridgeRole] || "border-border"
+        bridgeColors[jurisdiction.bridgeRole] || "border-border",
       )}
     >
       <div className="flex items-center justify-between mb-2">
@@ -121,8 +121,11 @@ function JurisdictionCard({ jurisdiction, onClick, selected }: {
           <div
             className={cn(
               "h-2 w-2 rounded-full",
-              jurisdiction.fatfStatus === "compliant" ? "bg-emerald-500" :
-              jurisdiction.fatfStatus === "grey" ? "bg-amber-500" : "bg-red-500"
+              jurisdiction.fatfStatus === "compliant"
+                ? "bg-emerald-500"
+                : jurisdiction.fatfStatus === "grey"
+                  ? "bg-amber-500"
+                  : "bg-red-500",
             )}
           />
           <span>FATF {jurisdiction.fatfStatus}</span>
@@ -132,10 +135,7 @@ function JurisdictionCard({ jurisdiction, onClick, selected }: {
   );
 }
 
-function PathwayCard({ pathway, onClick }: {
-  pathway: PathwaySummary;
-  onClick: () => void;
-}) {
+function PathwayCard({ pathway, onClick }: { pathway: PathwaySummary; onClick: () => void }) {
   const [, navigate] = useLocation();
   const originFlags: Record<string, string> = { us: "🇺🇸", eu: "🇪🇺", africa: "🌍" };
   const complexityColors = {
@@ -146,10 +146,13 @@ function PathwayCard({ pathway, onClick }: {
 
   const regionMap: Record<string, string> = { us: "US", eu: "EU", africa: "Africa" };
   const sourceRegion = regionMap[pathway.originRegion] || "Africa";
-  const targetRegion = pathway.targetMarket.includes("EU") ? "EU"
-    : pathway.targetMarket.includes("US") ? "US"
-    : pathway.targetMarket.includes("Africa") ? "Africa"
-    : "International";
+  const targetRegion = pathway.targetMarket.includes("EU")
+    ? "EU"
+    : pathway.targetMarket.includes("US")
+      ? "US"
+      : pathway.targetMarket.includes("Africa")
+        ? "Africa"
+        : "International";
 
   const handleBridgeAnalysis = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -213,7 +216,9 @@ function PathwayCard({ pathway, onClick }: {
   );
 }
 
-function MeshTopologyDiagram({ onSelectJurisdiction }: {
+function MeshTopologyDiagram({
+  onSelectJurisdiction,
+}: {
   onSelectJurisdiction: (id: string) => void;
 }) {
   const nodes = [
@@ -248,30 +253,57 @@ function MeshTopologyDiagram({ onSelectJurisdiction }: {
   };
 
   return (
-    <div className="relative w-full aspect-[16/9] bg-muted/30 rounded-xl border overflow-hidden" data-testid="mesh-topology-diagram">
+    <div
+      className="relative w-full aspect-[16/9] bg-muted/30 rounded-xl border overflow-hidden"
+      data-testid="mesh-topology-diagram"
+    >
       <div className="absolute top-2 left-2 bg-primary/10 backdrop-blur rounded-md px-2 py-1 text-[9px] font-medium text-primary border border-primary/20">
         AFRICA BRIDGE MESH
       </div>
       <svg viewBox="0 0 100 60" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
         <defs>
           <filter id="glow">
-            <feGaussianBlur stdDeviation="0.5" result="coloredBlur"/>
+            <feGaussianBlur stdDeviation="0.5" result="coloredBlur" />
             <feMerge>
-              <feMergeNode in="coloredBlur"/>
-              <feMergeNode in="SourceGraphic"/>
+              <feMergeNode in="coloredBlur" />
+              <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
         </defs>
-        <rect x="25%" y="8%" width="55%" height="82%" rx="3" ry="3" fill="none" stroke="#10B981" strokeWidth="0.15" strokeDasharray="1.5,1" opacity="0.4" />
-        <text x="52%" y="6%" textAnchor="middle" fontSize="1.6" fill="#10B981" opacity="0.6" fontWeight="600">AFRICA</text>
+        <rect
+          x="25%"
+          y="8%"
+          width="55%"
+          height="82%"
+          rx="3"
+          ry="3"
+          fill="none"
+          stroke="#10B981"
+          strokeWidth="0.15"
+          strokeDasharray="1.5,1"
+          opacity="0.4"
+        />
+        <text
+          x="52%"
+          y="6%"
+          textAnchor="middle"
+          fontSize="1.6"
+          fill="#10B981"
+          opacity="0.6"
+          fontWeight="600"
+        >
+          AFRICA
+        </text>
         {edges.map((edge, i) => {
-          const from = nodes.find(n => n.id === edge.from)!;
-          const to = nodes.find(n => n.id === edge.to)!;
+          const from = nodes.find((n) => n.id === edge.from)!;
+          const to = nodes.find((n) => n.id === edge.to)!;
           return (
             <g key={i}>
               <line
-                x1={`${from.x}%`} y1={`${from.y}%`}
-                x2={`${to.x}%`} y2={`${to.y}%`}
+                x1={`${from.x}%`}
+                y1={`${from.y}%`}
+                x2={`${to.x}%`}
+                y2={`${to.y}%`}
                 stroke={strengthStyle[edge.strength]}
                 strokeWidth={edge.strength === "direct" ? "0.6" : "0.35"}
                 strokeDasharray={edge.strength === "nascent" ? "1,1" : undefined}
@@ -280,7 +312,7 @@ function MeshTopologyDiagram({ onSelectJurisdiction }: {
             </g>
           );
         })}
-        {nodes.map(node => (
+        {nodes.map((node) => (
           <g
             key={node.id}
             style={{ cursor: "pointer" }}
@@ -290,7 +322,13 @@ function MeshTopologyDiagram({ onSelectJurisdiction }: {
             <circle
               cx={`${node.x}%`}
               cy={`${node.y}%`}
-              r={node.id === "US" || node.id === "EU" ? "5" : node.id === "MU" || node.id === "ZA" ? "4.5" : "3.8"}
+              r={
+                node.id === "US" || node.id === "EU"
+                  ? "5"
+                  : node.id === "MU" || node.id === "ZA"
+                    ? "4.5"
+                    : "3.8"
+              }
               fill="white"
               stroke={node.color}
               strokeWidth="0.8"
@@ -373,16 +411,17 @@ function ValuePropositionCard({ target }: { target: "us" | "eu" | "africa" | "ha
 // "Where Do You Operate?" Interactive Entry (front door)
 // ---------------------------------------------------------------------------
 
-function WhereDoYouOperate({ onNavigateTab, onSelectPathway }: {
+function WhereDoYouOperate({
+  onNavigateTab,
+  onSelectPathway,
+}: {
   onNavigateTab: (tab: string) => void;
   onSelectPathway: (p: PathwaySummary) => void;
 }) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const toggleJurisdiction = (id: string) => {
-    setSelectedIds(prev =>
-      prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
-    );
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
   };
 
   const frameworkData = useMemo(() => getFrameworksForJurisdictions(selectedIds), [selectedIds]);
@@ -392,12 +431,15 @@ function WhereDoYouOperate({ onNavigateTab, onSelectPathway }: {
 
   const totalFrameworks = useMemo(() => {
     const all = new Set<string>();
-    frameworkData.forEach(j => j.frameworks.forEach(f => all.add(f)));
+    frameworkData.forEach((j) => j.frameworks.forEach((f) => all.add(f)));
     return all.size;
   }, [frameworkData]);
 
   return (
-    <Card className="border-2 border-primary/30 bg-gradient-to-br from-primary/[0.03] to-primary/[0.08]" data-testid="card-where-operate">
+    <Card
+      className="border-2 border-primary/30 bg-gradient-to-br from-primary/[0.03] to-primary/[0.08]"
+      data-testid="card-where-operate"
+    >
       <CardHeader className="pb-3">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -406,14 +448,15 @@ function WhereDoYouOperate({ onNavigateTab, onSelectPathway }: {
           <div>
             <CardTitle className="text-lg">Where does your company operate?</CardTitle>
             <CardDescription className="text-sm">
-              Select every jurisdiction you operate in or plan to expand to. We'll show exactly which frameworks apply.
+              Select every jurisdiction you operate in or plan to expand to. We'll show exactly
+              which frameworks apply.
             </CardDescription>
           </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex flex-wrap gap-2">
-          {JURISDICTION_DISPLAY.map(j => {
+          {JURISDICTION_DISPLAY.map((j) => {
             const isSelected = selectedIds.includes(j.id);
             const roleColors: Record<string, string> = {
               primary_bridge: "border-emerald-300 dark:border-emerald-700",
@@ -429,7 +472,10 @@ function WhereDoYouOperate({ onNavigateTab, onSelectPathway }: {
                   "flex items-center gap-2 px-3 py-2.5 rounded-xl border-2 text-sm font-medium transition-all",
                   isSelected
                     ? "border-primary bg-primary/10 text-primary shadow-sm"
-                    : cn("hover:border-primary/50 text-muted-foreground hover:text-foreground bg-background", roleColors[j.bridgeRole])
+                    : cn(
+                        "hover:border-primary/50 text-muted-foreground hover:text-foreground bg-background",
+                        roleColors[j.bridgeRole],
+                      ),
                 )}
                 data-testid={`jurisdiction-toggle-${j.id}`}
               >
@@ -459,20 +505,21 @@ function WhereDoYouOperate({ onNavigateTab, onSelectPathway }: {
             </div>
 
             <div className="space-y-3">
-              {frameworkData.map(j => (
+              {frameworkData.map((j) => (
                 <div key={j.jurisdictionId} className="rounded-lg border bg-background p-3">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-base">{j.flag}</span>
                     <span className="font-semibold text-sm">{j.jurisdictionName}</span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
-                    {j.frameworks.map(f => (
+                    {j.frameworks.map((f) => (
                       <Badge
                         key={f}
                         variant="outline"
                         className={cn(
                           "text-xs",
-                          overlapping.includes(f) && "bg-emerald-50 border-emerald-300 text-emerald-700 dark:bg-emerald-950 dark:border-emerald-700 dark:text-emerald-400"
+                          overlapping.includes(f) &&
+                            "bg-emerald-50 border-emerald-300 text-emerald-700 dark:bg-emerald-950 dark:border-emerald-700 dark:text-emerald-400",
                         )}
                       >
                         {f}
@@ -486,12 +533,22 @@ function WhereDoYouOperate({ onNavigateTab, onSelectPathway }: {
 
             {relevantEdges.length > 0 && (
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Cross-Border Connections</h4>
+                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  Cross-Border Connections
+                </h4>
                 <div className="grid sm:grid-cols-2 gap-2">
-                  {relevantEdges.map(edge => (
-                    <div key={edge.id} className="flex items-center gap-2 rounded-lg border bg-background p-2 text-xs">
-                      <div className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: getStrengthColor(edge.strength) }} />
-                      <span className="font-medium">{edge.fromName} → {edge.toName}</span>
+                  {relevantEdges.map((edge) => (
+                    <div
+                      key={edge.id}
+                      className="flex items-center gap-2 rounded-lg border bg-background p-2 text-xs"
+                    >
+                      <div
+                        className="h-2 w-2 rounded-full shrink-0"
+                        style={{ backgroundColor: getStrengthColor(edge.strength) }}
+                      />
+                      <span className="font-medium">
+                        {edge.fromName} → {edge.toName}
+                      </span>
                       <span className="text-muted-foreground truncate">{edge.edgeType}</span>
                     </div>
                   ))}
@@ -501,12 +558,17 @@ function WhereDoYouOperate({ onNavigateTab, onSelectPathway }: {
 
             {applicablePathways.length > 0 && (
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Recommended Expansion Pathways</h4>
+                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  Recommended Expansion Pathways
+                </h4>
                 <div className="grid sm:grid-cols-2 gap-2">
-                  {applicablePathways.slice(0, 4).map(p => (
+                  {applicablePathways.slice(0, 4).map((p) => (
                     <button
                       key={p.id}
-                      onClick={() => { onSelectPathway(p); onNavigateTab("pathways"); }}
+                      onClick={() => {
+                        onSelectPathway(p);
+                        onNavigateTab("pathways");
+                      }}
                       className="text-left p-3 rounded-lg border bg-background hover:border-primary/50 hover:bg-accent/30 transition-all"
                       data-testid={`pathway-suggestion-${p.id}`}
                     >
@@ -515,12 +577,15 @@ function WhereDoYouOperate({ onNavigateTab, onSelectPathway }: {
                         <span className="flex items-center gap-1">
                           <Clock className="h-3 w-3" /> ~{p.totalEstimatedWeeks}w
                         </span>
-                        <Badge variant="outline" className={cn(
-                          "text-[10px] capitalize h-4",
-                          p.complexity === "low" && "text-emerald-600 border-emerald-200",
-                          p.complexity === "medium" && "text-amber-600 border-amber-200",
-                          p.complexity === "high" && "text-red-600 border-red-200",
-                        )}>
+                        <Badge
+                          variant="outline"
+                          className={cn(
+                            "text-[10px] capitalize h-4",
+                            p.complexity === "low" && "text-emerald-600 border-emerald-200",
+                            p.complexity === "medium" && "text-amber-600 border-amber-200",
+                            p.complexity === "high" && "text-red-600 border-red-200",
+                          )}
+                        >
                           {p.complexity}
                         </Badge>
                       </div>
@@ -568,7 +633,10 @@ function WhereDoYouOperate({ onNavigateTab, onSelectPathway }: {
 // Guided Entry (T005 — "I want to expand from X to Y")
 // ---------------------------------------------------------------------------
 
-function GuidedEntry({ onSelectPathway, onNavigateTab }: {
+function GuidedEntry({
+  onSelectPathway,
+  onNavigateTab,
+}: {
   onSelectPathway: (p: PathwaySummary) => void;
   onNavigateTab: (tab: string) => void;
 }) {
@@ -578,8 +646,9 @@ function GuidedEntry({ onSelectPathway, onNavigateTab }: {
 
   const filtered = useMemo(() => {
     let results = [...PATHWAY_SUMMARIES];
-    if (originFilter !== "all") results = results.filter(p => p.originRegion === originFilter);
-    if (complexityFilter !== "all") results = results.filter(p => p.complexity === complexityFilter);
+    if (originFilter !== "all") results = results.filter((p) => p.originRegion === originFilter);
+    if (complexityFilter !== "all")
+      results = results.filter((p) => p.complexity === complexityFilter);
     if (sortBy === "weeks") results.sort((a, b) => a.totalEstimatedWeeks - b.totalEstimatedWeeks);
     else if (sortBy === "complexity") {
       const order = { low: 0, medium: 1, high: 2 };
@@ -620,7 +689,10 @@ function GuidedEntry({ onSelectPathway, onNavigateTab }: {
           <div className="space-y-1">
             <label className="text-xs text-muted-foreground font-medium">Complexity</label>
             <Select value={complexityFilter} onValueChange={setComplexityFilter}>
-              <SelectTrigger className="w-[140px] h-8 text-xs" data-testid="select-complexity-filter">
+              <SelectTrigger
+                className="w-[140px] h-8 text-xs"
+                data-testid="select-complexity-filter"
+              >
                 <SelectValue placeholder="Any" />
               </SelectTrigger>
               <SelectContent>
@@ -647,13 +719,18 @@ function GuidedEntry({ onSelectPathway, onNavigateTab }: {
         </div>
 
         {filtered.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-4">No pathways match your criteria. Try broadening your filters.</p>
+          <p className="text-sm text-muted-foreground text-center py-4">
+            No pathways match your criteria. Try broadening your filters.
+          </p>
         ) : (
           <div className="grid sm:grid-cols-2 gap-2">
-            {filtered.map(p => (
+            {filtered.map((p) => (
               <button
                 key={p.id}
-                onClick={() => { onSelectPathway(p); onNavigateTab("pathways"); }}
+                onClick={() => {
+                  onSelectPathway(p);
+                  onNavigateTab("pathways");
+                }}
                 className="text-left p-3 rounded-lg border hover:border-primary/50 hover:bg-accent/50 transition-all"
                 data-testid={`guided-pathway-${p.id}`}
               >
@@ -670,12 +747,15 @@ function GuidedEntry({ onSelectPathway, onNavigateTab }: {
                   <span className="flex items-center gap-1">
                     <FileCheck className="h-3 w-3" /> {p.stepCount} steps
                   </span>
-                  <Badge variant="outline" className={cn(
-                    "text-[10px] capitalize h-4",
-                    p.complexity === "low" && "text-emerald-600 border-emerald-200",
-                    p.complexity === "medium" && "text-amber-600 border-amber-200",
-                    p.complexity === "high" && "text-red-600 border-red-200",
-                  )}>
+                  <Badge
+                    variant="outline"
+                    className={cn(
+                      "text-[10px] capitalize h-4",
+                      p.complexity === "low" && "text-emerald-600 border-emerald-200",
+                      p.complexity === "medium" && "text-amber-600 border-amber-200",
+                      p.complexity === "high" && "text-red-600 border-red-200",
+                    )}
+                  >
                     {p.complexity}
                   </Badge>
                 </div>
@@ -696,41 +776,64 @@ function PathwayComparisonTab() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const togglePathway = (id: string) => {
-    setSelectedIds(prev =>
-      prev.includes(id) ? prev.filter(i => i !== id) : prev.length < 4 ? [...prev, id] : prev
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : prev.length < 4 ? [...prev, id] : prev,
     );
   };
 
   const selected = selectedIds
-    .map(id => PATHWAY_SUMMARIES.find(p => p.id === id))
+    .map((id) => PATHWAY_SUMMARIES.find((p) => p.id === id))
     .filter(Boolean) as PathwaySummary[];
 
   const originFlags: Record<string, string> = { us: "🇺🇸", eu: "🇪🇺", africa: "🌍" };
   const complexityScore: Record<string, number> = { low: 1, medium: 2, high: 3 };
 
-  const comparisonRows: { label: string; getValue: (p: PathwaySummary) => string; highlight?: "lower-better" | "higher-better" }[] = [
-    { label: "Target Market", getValue: p => p.targetMarket },
-    { label: "Origin", getValue: p => `${originFlags[p.originRegion]} ${getRegionLabel(p.originRegion)}` },
-    { label: "Bridge Jurisdictions", getValue: p => p.bridgeJurisdictions.length > 0 ? p.bridgeJurisdictions.join(", ") : "Direct (no bridge)" },
-    { label: "Estimated Timeline", getValue: p => `~${p.totalEstimatedWeeks} weeks`, highlight: "lower-better" },
-    { label: "Complexity", getValue: p => p.complexity.charAt(0).toUpperCase() + p.complexity.slice(1), highlight: "lower-better" },
-    { label: "Steps Required", getValue: p => `${p.stepCount} steps`, highlight: "lower-better" },
-    { label: "Value for Your Firm", getValue: p => p.valueForOriginFirm },
-    { label: "Value for Target Market", getValue: p => p.valueForTargetMarket },
+  const comparisonRows: {
+    label: string;
+    getValue: (p: PathwaySummary) => string;
+    highlight?: "lower-better" | "higher-better";
+  }[] = [
+    { label: "Target Market", getValue: (p) => p.targetMarket },
+    {
+      label: "Origin",
+      getValue: (p) => `${originFlags[p.originRegion]} ${getRegionLabel(p.originRegion)}`,
+    },
+    {
+      label: "Bridge Jurisdictions",
+      getValue: (p) =>
+        p.bridgeJurisdictions.length > 0 ? p.bridgeJurisdictions.join(", ") : "Direct (no bridge)",
+    },
+    {
+      label: "Estimated Timeline",
+      getValue: (p) => `~${p.totalEstimatedWeeks} weeks`,
+      highlight: "lower-better",
+    },
+    {
+      label: "Complexity",
+      getValue: (p) => p.complexity.charAt(0).toUpperCase() + p.complexity.slice(1),
+      highlight: "lower-better",
+    },
+    { label: "Steps Required", getValue: (p) => `${p.stepCount} steps`, highlight: "lower-better" },
+    { label: "Value for Your Firm", getValue: (p) => p.valueForOriginFirm },
+    { label: "Value for Target Market", getValue: (p) => p.valueForTargetMarket },
   ];
 
-  const getBestValue = (row: typeof comparisonRows[0]) => {
+  const getBestValue = (row: (typeof comparisonRows)[0]) => {
     if (!row.highlight || selected.length < 2) return -1;
     const values = selected.map((p, i) => ({
       index: i,
-      numeric: row.label === "Estimated Timeline" ? p.totalEstimatedWeeks
-        : row.label === "Complexity" ? complexityScore[p.complexity]
-        : row.label === "Steps Required" ? p.stepCount
-        : 0,
+      numeric:
+        row.label === "Estimated Timeline"
+          ? p.totalEstimatedWeeks
+          : row.label === "Complexity"
+            ? complexityScore[p.complexity]
+            : row.label === "Steps Required"
+              ? p.stepCount
+              : 0,
     }));
     if (row.highlight === "lower-better") {
-      const min = Math.min(...values.map(v => v.numeric));
-      return values.find(v => v.numeric === min)?.index ?? -1;
+      const min = Math.min(...values.map((v) => v.numeric));
+      return values.find((v) => v.numeric === min)?.index ?? -1;
     }
     return -1;
   };
@@ -743,7 +846,7 @@ function PathwayComparisonTab() {
           Select Pathways to Compare (up to 4)
         </h3>
         <div className="flex flex-wrap gap-2">
-          {PATHWAY_SUMMARIES.map(p => {
+          {PATHWAY_SUMMARIES.map((p) => {
             const isSelected = selectedIds.includes(p.id);
             return (
               <button
@@ -753,7 +856,7 @@ function PathwayComparisonTab() {
                   "flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium transition-all",
                   isSelected
                     ? "border-primary bg-primary/10 text-primary"
-                    : "border-border hover:border-primary/50 text-muted-foreground hover:text-foreground"
+                    : "border-border hover:border-primary/50 text-muted-foreground hover:text-foreground",
                 )}
                 data-testid={`compare-toggle-${p.id}`}
               >
@@ -770,7 +873,9 @@ function PathwayComparisonTab() {
         <Card className="py-12">
           <CardContent className="flex flex-col items-center justify-center text-center text-muted-foreground">
             <BarChart3 className="h-8 w-8 opacity-30 mb-2" />
-            <p className="text-sm">Select at least 2 pathways above to see a side-by-side comparison</p>
+            <p className="text-sm">
+              Select at least 2 pathways above to see a side-by-side comparison
+            </p>
           </CardContent>
         </Card>
       ) : (
@@ -779,8 +884,10 @@ function PathwayComparisonTab() {
             <table className="w-full text-xs" data-testid="comparison-table">
               <thead>
                 <tr className="border-b">
-                  <th className="text-left p-3 font-semibold text-muted-foreground w-40 sticky left-0 bg-card">Criteria</th>
-                  {selected.map(p => (
+                  <th className="text-left p-3 font-semibold text-muted-foreground w-40 sticky left-0 bg-card">
+                    Criteria
+                  </th>
+                  {selected.map((p) => (
                     <th key={p.id} className="text-left p-3 font-semibold min-w-[200px]">
                       <div className="flex items-center gap-1.5">
                         <span>{originFlags[p.originRegion]}</span>
@@ -795,14 +902,23 @@ function PathwayComparisonTab() {
                   const bestIdx = getBestValue(row);
                   return (
                     <tr key={row.label} className="border-b last:border-0 hover:bg-muted/30">
-                      <td className="p-3 font-medium text-muted-foreground sticky left-0 bg-card">{row.label}</td>
+                      <td className="p-3 font-medium text-muted-foreground sticky left-0 bg-card">
+                        {row.label}
+                      </td>
                       {selected.map((p, i) => (
                         <td
                           key={p.id}
                           className={cn("p-3", bestIdx === i && "text-emerald-600 font-semibold")}
                         >
                           {row.getValue(p)}
-                          {bestIdx === i && <Badge variant="outline" className="ml-1.5 text-[9px] h-4 text-emerald-600 border-emerald-200">Best</Badge>}
+                          {bestIdx === i && (
+                            <Badge
+                              variant="outline"
+                              className="ml-1.5 text-[9px] h-4 text-emerald-600 border-emerald-200"
+                            >
+                              Best
+                            </Badge>
+                          )}
                         </td>
                       ))}
                     </tr>
@@ -822,7 +938,11 @@ function PathwayComparisonTab() {
 // ---------------------------------------------------------------------------
 
 function exportPathwayAsText(pathway: PathwaySummary) {
-  const originLabels: Record<string, string> = { us: "United States", eu: "European Union", africa: "Africa" };
+  const originLabels: Record<string, string> = {
+    us: "United States",
+    eu: "European Union",
+    africa: "Africa",
+  };
   const lines = [
     `PATHWAY: ${pathway.name}`,
     `${"=".repeat(60)}`,
@@ -876,14 +996,14 @@ export default function GlobalMarketAccessPage() {
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [selectedJurisdiction, setSelectedJurisdiction] = useState<string | null>(null);
   const [selectedPathway, setSelectedPathway] = useState<PathwaySummary | null>(
-    defaultPathwayId ? PATHWAY_SUMMARIES.find(p => p.id === defaultPathwayId) || null : null
+    defaultPathwayId ? PATHWAY_SUMMARIES.find((p) => p.id === defaultPathwayId) || null : null,
   );
   const [startedPathways, setStartedPathways] = useState<string[]>([]);
   const { toast } = useToast();
 
   const { data: meshReadiness } = useQuery({
     queryKey: ["/api/compliance/mesh-readiness"],
-    queryFn: () => apiRequest("GET", "/api/compliance/mesh-readiness").then(res => res.json()),
+    queryFn: () => apiRequest("GET", "/api/compliance/mesh-readiness").then((res) => res.json()),
   });
 
   const readinessScore = meshReadiness?.scores?.overallMesh || 0;
@@ -894,17 +1014,17 @@ export default function GlobalMarketAccessPage() {
     const pathwayId = params.get("pathway") || null;
     if (validTabs.includes(tab) && tab !== activeTab) setActiveTab(tab);
     if (pathwayId) {
-      const p = PATHWAY_SUMMARIES.find(pw => pw.id === pathwayId);
+      const p = PATHWAY_SUMMARIES.find((pw) => pw.id === pathwayId);
       if (p) setSelectedPathway(p);
     }
   }, [location]);
 
   const selectedJ = selectedJurisdiction
-    ? JURISDICTION_DISPLAY.find(j => j.id === selectedJurisdiction)
+    ? JURISDICTION_DISPLAY.find((j) => j.id === selectedJurisdiction)
     : null;
 
   const handleStartPathway = (pathway: PathwaySummary) => {
-    setStartedPathways(prev => [...prev, pathway.id]);
+    setStartedPathways((prev) => [...prev, pathway.id]);
     toast({
       title: "Pathway Started",
       description: `"${pathway.name}" has been added to your compliance roadmap. Track progress in your Action Items.`,
@@ -926,14 +1046,17 @@ export default function GlobalMarketAccessPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Globe2 className="h-6 w-6 text-primary" />
-            <h1 className="text-2xl font-bold" data-testid="text-page-title">Jurisdiction Mapper</h1>
+            <h1 className="text-2xl font-bold" data-testid="text-page-title">
+              Jurisdiction Mapper
+            </h1>
             <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300">
               {readinessScore}% Mesh Readiness
             </Badge>
           </div>
           <p className="text-muted-foreground text-sm max-w-2xl">
-            Your company crosses borders. Select where you operate — we show exactly which frameworks apply,
-            where they overlap, and the fastest path to compliance across every jurisdiction.
+            Your company crosses borders. Select where you operate — we show exactly which
+            frameworks apply, where they overlap, and the fastest path to compliance across every
+            jurisdiction.
           </p>
         </div>
       </div>
@@ -972,10 +1095,7 @@ export default function GlobalMarketAccessPage() {
 
         {/* ── Overview Tab ──────────────────────────────────────────────────── */}
         <TabsContent value="overview" className="space-y-4">
-          <WhereDoYouOperate
-            onNavigateTab={setActiveTab}
-            onSelectPathway={setSelectedPathway}
-          />
+          <WhereDoYouOperate onNavigateTab={setActiveTab} onSelectPathway={setSelectedPathway} />
 
           <div className="grid lg:grid-cols-2 gap-6">
             <div className="space-y-3">
@@ -985,7 +1105,8 @@ export default function GlobalMarketAccessPage() {
               </h3>
               <MeshTopologyDiagram onSelectJurisdiction={setSelectedJurisdiction} />
               <p className="text-xs text-muted-foreground text-center">
-                Click a jurisdiction to explore details. 7 jurisdictions mapped across US, EU, and Africa.
+                Click a jurisdiction to explore details. 7 jurisdictions mapped across US, EU, and
+                Africa.
               </p>
             </div>
 
@@ -1006,12 +1127,16 @@ export default function GlobalMarketAccessPage() {
                   </CardHeader>
                   <CardContent className="space-y-3 text-sm">
                     <div>
-                      <p className="font-medium text-xs text-muted-foreground uppercase tracking-wide mb-1">EU Relationship</p>
+                      <p className="font-medium text-xs text-muted-foreground uppercase tracking-wide mb-1">
+                        EU Relationship
+                      </p>
                       <p className="text-xs">{selectedJ.euRelationshipNote}</p>
                     </div>
                     <Separator />
                     <div>
-                      <p className="font-medium text-xs text-muted-foreground uppercase tracking-wide mb-1">Strategic Value</p>
+                      <p className="font-medium text-xs text-muted-foreground uppercase tracking-wide mb-1">
+                        Strategic Value
+                      </p>
                       <p className="text-xs">{selectedJ.strategicValue}</p>
                     </div>
                     <Separator />
@@ -1025,16 +1150,22 @@ export default function GlobalMarketAccessPage() {
                         <span>GDPR {selectedJ.gdprAdequacy ? "Adequate" : "SCCs Required"}</span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <div className={cn(
-                          "h-2 w-2 rounded-full",
-                          selectedJ.fatfStatus === "compliant" ? "bg-emerald-500" : "bg-amber-500"
-                        )} />
+                        <div
+                          className={cn(
+                            "h-2 w-2 rounded-full",
+                            selectedJ.fatfStatus === "compliant"
+                              ? "bg-emerald-500"
+                              : "bg-amber-500",
+                          )}
+                        />
                         <span>FATF {selectedJ.fatfStatus}</span>
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-1">
-                      {selectedJ.frameworks.map(f => (
-                        <Badge key={f} variant="outline" className="text-xs">{f}</Badge>
+                      {selectedJ.frameworks.map((f) => (
+                        <Badge key={f} variant="outline" className="text-xs">
+                          {f}
+                        </Badge>
                       ))}
                     </div>
                   </CardContent>
@@ -1051,19 +1182,33 @@ export default function GlobalMarketAccessPage() {
                       <ul className="space-y-2 text-xs text-muted-foreground list-none">
                         <li className="flex items-start gap-2">
                           <span className="text-blue-500 mt-0.5">🇺🇸</span>
-                          <span><strong className="text-foreground">US wants in</strong> — but has no EU licensing knowledge or entity. African bridge solves this.</span>
+                          <span>
+                            <strong className="text-foreground">US wants in</strong> — but has no EU
+                            licensing knowledge or entity. African bridge solves this.
+                          </span>
                         </li>
                         <li className="flex items-start gap-2">
                           <span className="text-purple-500 mt-0.5">🇪🇺</span>
-                          <span><strong className="text-foreground">EU wants US marketing</strong> — MiCA-licensed CASPs have product but lack US distribution reach.</span>
+                          <span>
+                            <strong className="text-foreground">EU wants US marketing</strong> —
+                            MiCA-licensed CASPs have product but lack US distribution reach.
+                          </span>
                         </li>
                         <li className="flex items-start gap-2">
                           <span className="text-emerald-500 mt-0.5">🌍</span>
-                          <span><strong className="text-foreground">Africa has the bridge</strong> — Mauritius GDPR adequacy + VAITOS-MiCA alignment = the fastest EU licensing path from outside the EU.</span>
+                          <span>
+                            <strong className="text-foreground">Africa has the bridge</strong> —
+                            Mauritius GDPR adequacy + VAITOS-MiCA alignment = the fastest EU
+                            licensing path from outside the EU.
+                          </span>
                         </li>
                         <li className="flex items-start gap-2">
                           <span className="text-yellow-500 mt-0.5">⚡</span>
-                          <span><strong className="text-foreground">Africa gains US notoriety</strong> — African VASPs listed on Halogate become sought-after partners commanding higher valuations.</span>
+                          <span>
+                            <strong className="text-foreground">Africa gains US notoriety</strong> —
+                            African VASPs listed on Halogate become sought-after partners commanding
+                            higher valuations.
+                          </span>
                         </li>
                       </ul>
                     </CardContent>
@@ -1082,11 +1227,14 @@ export default function GlobalMarketAccessPage() {
               Featured Pathways
             </h3>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {PATHWAY_SUMMARIES.map(p => (
+              {PATHWAY_SUMMARIES.map((p) => (
                 <PathwayCard
                   key={p.id}
                   pathway={p}
-                  onClick={() => { setSelectedPathway(p); setActiveTab("pathways"); }}
+                  onClick={() => {
+                    setSelectedPathway(p);
+                    setActiveTab("pathways");
+                  }}
                 />
               ))}
             </div>
@@ -1103,11 +1251,13 @@ export default function GlobalMarketAccessPage() {
             <div className="space-y-3">
               <h3 className="font-semibold text-sm">Jurisdictions</h3>
               <div className="space-y-2">
-                {JURISDICTION_DISPLAY.map(j => (
+                {JURISDICTION_DISPLAY.map((j) => (
                   <JurisdictionCard
                     key={j.id}
                     jurisdiction={j}
-                    onClick={() => setSelectedJurisdiction(j.id === selectedJurisdiction ? null : j.id)}
+                    onClick={() =>
+                      setSelectedJurisdiction(j.id === selectedJurisdiction ? null : j.id)
+                    }
                     selected={selectedJurisdiction === j.id}
                   />
                 ))}
@@ -1118,15 +1268,17 @@ export default function GlobalMarketAccessPage() {
           <div>
             <h3 className="font-semibold text-sm mb-3">Licensing Edges</h3>
             <div className="grid sm:grid-cols-2 gap-2">
-              {MESH_EDGES.map(edge => (
+              {MESH_EDGES.map((edge) => (
                 <Card key={edge.id} className="text-xs">
                   <CardContent className="pt-3 pb-3 space-y-1">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5 font-medium">
-                        <span>{JURISDICTION_DISPLAY.find(j => j.id === edge.fromId)?.flag}</span>
+                        <span>{JURISDICTION_DISPLAY.find((j) => j.id === edge.fromId)?.flag}</span>
                         <ArrowRight className="h-3 w-3" />
-                        <span>{JURISDICTION_DISPLAY.find(j => j.id === edge.toId)?.flag}</span>
-                        <span className="text-muted-foreground">{edge.fromName} → {edge.toName}</span>
+                        <span>{JURISDICTION_DISPLAY.find((j) => j.id === edge.toId)?.flag}</span>
+                        <span className="text-muted-foreground">
+                          {edge.fromName} → {edge.toName}
+                        </span>
                       </div>
                       <div
                         className="h-2 w-2 rounded-full"
@@ -1148,12 +1300,8 @@ export default function GlobalMarketAccessPage() {
             <div className="space-y-3">
               <h3 className="font-semibold text-sm">All Pathways</h3>
               <div className="space-y-2">
-                {PATHWAY_SUMMARIES.map(p => (
-                  <PathwayCard
-                    key={p.id}
-                    pathway={p}
-                    onClick={() => setSelectedPathway(p)}
-                  />
+                {PATHWAY_SUMMARIES.map((p) => (
+                  <PathwayCard key={p.id} pathway={p} onClick={() => setSelectedPathway(p)} />
                 ))}
               </div>
             </div>
@@ -1168,8 +1316,7 @@ export default function GlobalMarketAccessPage() {
                       </div>
                       <div className="flex gap-2">
                         <Badge variant="outline" className="text-xs">
-                          <Clock className="h-3 w-3 mr-1" />
-                          ~{selectedPathway.totalEstimatedWeeks}w
+                          <Clock className="h-3 w-3 mr-1" />~{selectedPathway.totalEstimatedWeeks}w
                         </Badge>
                         <Badge
                           variant="outline"
@@ -1187,29 +1334,41 @@ export default function GlobalMarketAccessPage() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div>
-                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Why This Path</p>
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
+                        Why This Path
+                      </p>
                       <p className="text-sm">{selectedPathway.rationale}</p>
                     </div>
                     <Separator />
                     <div>
-                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Value Proposition</p>
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+                        Value Proposition
+                      </p>
                       <div className="space-y-2 text-sm">
                         <div className="flex gap-2">
-                          <span className="text-muted-foreground text-xs w-24 shrink-0">Origin firm:</span>
+                          <span className="text-muted-foreground text-xs w-24 shrink-0">
+                            Origin firm:
+                          </span>
                           <span className="text-xs">{selectedPathway.valueForOriginFirm}</span>
                         </div>
                         {selectedPathway.valueForBridgeFirm && (
                           <div className="flex gap-2">
-                            <span className="text-muted-foreground text-xs w-24 shrink-0">Bridge firm:</span>
+                            <span className="text-muted-foreground text-xs w-24 shrink-0">
+                              Bridge firm:
+                            </span>
                             <span className="text-xs">{selectedPathway.valueForBridgeFirm}</span>
                           </div>
                         )}
                         <div className="flex gap-2">
-                          <span className="text-muted-foreground text-xs w-24 shrink-0">Target market:</span>
+                          <span className="text-muted-foreground text-xs w-24 shrink-0">
+                            Target market:
+                          </span>
                           <span className="text-xs">{selectedPathway.valueForTargetMarket}</span>
                         </div>
                         <div className="flex gap-2">
-                          <span className="text-muted-foreground text-xs w-24 shrink-0">Halogate:</span>
+                          <span className="text-muted-foreground text-xs w-24 shrink-0">
+                            Halogate:
+                          </span>
                           <span className="text-xs">{selectedPathway.valueForHalogate}</span>
                         </div>
                       </div>
@@ -1217,7 +1376,13 @@ export default function GlobalMarketAccessPage() {
                     <Separator />
                     <div className="flex gap-2">
                       {startedPathways.includes(selectedPathway.id) ? (
-                        <Button size="sm" className="flex-1" variant="outline" disabled data-testid="button-pathway-started">
+                        <Button
+                          size="sm"
+                          className="flex-1"
+                          variant="outline"
+                          disabled
+                          data-testid="button-pathway-started"
+                        >
                           <CheckCircle2 className="h-3 w-3 mr-1 text-emerald-500" />
                           In Progress
                         </Button>
@@ -1243,11 +1408,22 @@ export default function GlobalMarketAccessPage() {
                       </Button>
                     </div>
                     <div className="flex gap-2">
-                      <Button size="sm" variant="outline" className="flex-1" onClick={() => setActiveTab("compare")} data-testid="button-compare-pathway">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="flex-1"
+                        onClick={() => setActiveTab("compare")}
+                        data-testid="button-compare-pathway"
+                      >
                         <BarChart3 className="h-3 w-3 mr-1" />
                         Compare Pathways
                       </Button>
-                      <Button size="sm" variant="outline" className="flex-1" data-testid="button-view-controls">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="flex-1"
+                        data-testid="button-view-controls"
+                      >
                         <Shield className="h-3 w-3 mr-1" />
                         View Controls
                       </Button>
@@ -1275,20 +1451,53 @@ export default function GlobalMarketAccessPage() {
         <TabsContent value="africa-bridge" className="space-y-4">
           <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
             {[
-              { label: "Mauritius", flag: "🇲🇺", role: "Primary Bridge", color: "emerald", note: "GDPR Adequate · VAITOS · IOSCO" },
-              { label: "South Africa", flag: "🇿🇦", role: "Primary Bridge", color: "amber", note: "138+ CASP licences · G20 · POPIA" },
-              { label: "Kenya", flag: "🇰🇪", role: "Secondary Bridge", color: "blue", note: "VASP Act 2025 · Dual-regulator · DPA" },
-              { label: "Nigeria", flag: "🇳🇬", role: "Secondary Bridge", color: "cyan", note: "NDPA/GAID · SEC VASP · Largest market" },
-              { label: "Rwanda", flag: "🇷🇼", role: "Secondary Bridge", color: "violet", note: "KIFC · Innovation hub · Pro-business" },
+              {
+                label: "Mauritius",
+                flag: "🇲🇺",
+                role: "Primary Bridge",
+                color: "emerald",
+                note: "GDPR Adequate · VAITOS · IOSCO",
+              },
+              {
+                label: "South Africa",
+                flag: "🇿🇦",
+                role: "Primary Bridge",
+                color: "amber",
+                note: "138+ CASP licences · G20 · POPIA",
+              },
+              {
+                label: "Kenya",
+                flag: "🇰🇪",
+                role: "Secondary Bridge",
+                color: "blue",
+                note: "VASP Act 2025 · Dual-regulator · DPA",
+              },
+              {
+                label: "Nigeria",
+                flag: "🇳🇬",
+                role: "Secondary Bridge",
+                color: "cyan",
+                note: "NDPA/GAID · SEC VASP · Largest market",
+              },
+              {
+                label: "Rwanda",
+                flag: "🇷🇼",
+                role: "Secondary Bridge",
+                color: "violet",
+                note: "KIFC · Innovation hub · Pro-business",
+              },
             ].map(({ label, flag, role, color, note }) => (
-              <Card key={label} className={cn(
-                "border-l-4",
-                color === "emerald" && "border-l-emerald-500",
-                color === "amber" && "border-l-amber-500",
-                color === "blue" && "border-l-blue-500",
-                color === "cyan" && "border-l-cyan-500",
-                color === "violet" && "border-l-violet-500",
-              )}>
+              <Card
+                key={label}
+                className={cn(
+                  "border-l-4",
+                  color === "emerald" && "border-l-emerald-500",
+                  color === "amber" && "border-l-amber-500",
+                  color === "blue" && "border-l-blue-500",
+                  color === "cyan" && "border-l-cyan-500",
+                  color === "violet" && "border-l-violet-500",
+                )}
+              >
                 <CardContent className="pt-4 pb-4">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-xl">{flag}</span>
@@ -1316,13 +1525,41 @@ export default function GlobalMarketAccessPage() {
               <CardContent className="space-y-3 text-sm">
                 <div className="space-y-1.5">
                   {[
-                    { icon: CheckCircle2, color: "text-emerald-500", text: "EU GDPR adequacy decision — free EU↔Mauritius data flows" },
-                    { icon: CheckCircle2, color: "text-emerald-500", text: "VAITOS Act controls structurally aligned with MiCA Articles 59-79" },
-                    { icon: CheckCircle2, color: "text-emerald-500", text: "FSC bilateral MoU with EU NCAs (AMF, BaFin, MFSA)" },
-                    { icon: CheckCircle2, color: "text-emerald-500", text: "IOSCO MMoU signatory — US SEC cooperation" },
-                    { icon: CheckCircle2, color: "text-emerald-500", text: "FATF-compliant (removed from grey list 2021)" },
-                    { icon: CheckCircle2, color: "text-emerald-500", text: "English common law jurisdiction familiar to US/UK counsel" },
-                    { icon: Info, color: "text-blue-500", text: "Formal ESMA equivalence decision pending (expected 2025-2026)" },
+                    {
+                      icon: CheckCircle2,
+                      color: "text-emerald-500",
+                      text: "EU GDPR adequacy decision — free EU↔Mauritius data flows",
+                    },
+                    {
+                      icon: CheckCircle2,
+                      color: "text-emerald-500",
+                      text: "VAITOS Act controls structurally aligned with MiCA Articles 59-79",
+                    },
+                    {
+                      icon: CheckCircle2,
+                      color: "text-emerald-500",
+                      text: "FSC bilateral MoU with EU NCAs (AMF, BaFin, MFSA)",
+                    },
+                    {
+                      icon: CheckCircle2,
+                      color: "text-emerald-500",
+                      text: "IOSCO MMoU signatory — US SEC cooperation",
+                    },
+                    {
+                      icon: CheckCircle2,
+                      color: "text-emerald-500",
+                      text: "FATF-compliant (removed from grey list 2021)",
+                    },
+                    {
+                      icon: CheckCircle2,
+                      color: "text-emerald-500",
+                      text: "English common law jurisdiction familiar to US/UK counsel",
+                    },
+                    {
+                      icon: Info,
+                      color: "text-blue-500",
+                      text: "Formal ESMA equivalence decision pending (expected 2025-2026)",
+                    },
                   ].map(({ icon: Icon, color, text }) => (
                     <div key={text} className="flex items-start gap-2 text-xs">
                       <Icon className={cn("h-3.5 w-3.5 shrink-0 mt-0.5", color)} />
@@ -1346,11 +1583,36 @@ export default function GlobalMarketAccessPage() {
               <CardContent>
                 <ol className="space-y-3">
                   {[
-                    { step: "1", title: "US firm establishes or partners with Mauritius FSC-licensed VASP", detail: "Genuine substance required — office, local director, MLRO. US provides technology and liquidity." },
-                    { step: "2", title: "Mauritius entity completes MiCA alignment on Halogate", detail: "Governance, prudential, custody, ICT controls mapped to MiCA Articles 59-79." },
-                    { step: "3", title: "MiCA Article 60 application to EU NCA", detail: "Mauritius FSC licence + control matrix + equivalence assessment submitted to target EU NCA." },
-                    { step: "4", title: "ESMA registration & EU NCA notifications", detail: "Register on ESMA third-country CASP register. Notify each EU member state 30 days before commencing services." },
-                    { step: "5", title: "EU operations begin", detail: "Mauritius entity serves EU professional clients. US firm drives marketing and technology. Both managed on Halogate." },
+                    {
+                      step: "1",
+                      title: "US firm establishes or partners with Mauritius FSC-licensed VASP",
+                      detail:
+                        "Genuine substance required — office, local director, MLRO. US provides technology and liquidity.",
+                    },
+                    {
+                      step: "2",
+                      title: "Mauritius entity completes MiCA alignment on Halogate",
+                      detail:
+                        "Governance, prudential, custody, ICT controls mapped to MiCA Articles 59-79.",
+                    },
+                    {
+                      step: "3",
+                      title: "MiCA Article 60 application to EU NCA",
+                      detail:
+                        "Mauritius FSC licence + control matrix + equivalence assessment submitted to target EU NCA.",
+                    },
+                    {
+                      step: "4",
+                      title: "ESMA registration & EU NCA notifications",
+                      detail:
+                        "Register on ESMA third-country CASP register. Notify each EU member state 30 days before commencing services.",
+                    },
+                    {
+                      step: "5",
+                      title: "EU operations begin",
+                      detail:
+                        "Mauritius entity serves EU professional clients. US firm drives marketing and technology. Both managed on Halogate.",
+                    },
                   ].map(({ step, title, detail }) => (
                     <li key={step} className="flex gap-3 text-xs">
                       <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-[10px] font-bold">

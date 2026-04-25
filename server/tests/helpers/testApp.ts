@@ -5,10 +5,10 @@
  * with authentication mocking and test database setup.
  */
 
-import express, { type Express } from 'express';
-import { createServer } from 'http';
-import { registerRoutes } from '../../routes';
-import { testAuthMiddleware } from './testAuthMiddleware';
+import express, { type Express } from "express";
+import { createServer } from "http";
+import { registerRoutes } from "../../routes";
+import { testAuthMiddleware } from "./testAuthMiddleware";
 
 /**
  * Creates an Express app configured for testing
@@ -35,20 +35,20 @@ export async function createTestApp(): Promise<Express> {
  * Mock user for testing
  */
 export const mockUser = {
-  id: 'test-user-123',
-  email: 'test@example.com',
-  firstName: 'Test',
-  lastName: 'User',
-  role: 'admin',
-  status: 'active',
-  orgProfileId: 'test-org-123',
+  id: "test-user-123",
+  email: "test@example.com",
+  firstName: "Test",
+  lastName: "User",
+  role: "admin",
+  status: "active",
+  orgProfileId: "test-org-123",
 };
 
 /**
  * Mock organization for testing
  */
 export const mockOrg = {
-  id: 'test-org-123',
-  name: 'Test Organization',
-  status: 'active',
+  id: "test-org-123",
+  name: "Test Organization",
+  status: "active",
 };

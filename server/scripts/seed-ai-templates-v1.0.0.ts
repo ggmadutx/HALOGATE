@@ -245,7 +245,7 @@ Identify specific gaps and provide prioritized recommendations.`,
   ];
 
   // Calculate hashes
-  const templatesWithHashes = templates.map(t => {
+  const templatesWithHashes = templates.map((t) => {
     const contentToHash = t.systemPrompt + t.userPromptTemplate + t.temperature + t.maxTokens;
     return {
       ...t,
@@ -265,7 +265,7 @@ Identify specific gaps and provide prioritized recommendations.`,
       const existing = await db.query.aiPromptTemplates.findFirst({
         where: and(
           eq(aiPromptTemplates.templateName, template.templateName),
-          eq(aiPromptTemplates.version, template.version)
+          eq(aiPromptTemplates.version, template.version),
         ),
       });
 
@@ -286,7 +286,10 @@ Identify specific gaps and provide prioritized recommendations.`,
   log("\n" + "=".repeat(80), colors.cyan);
   log(`  Summary:`, colors.cyan);
   log(`  Created: ${created} templates`, created > 0 ? colors.green : colors.reset);
-  log(`  Skipped: ${skipped} templates (already exist)`, skipped > 0 ? colors.yellow : colors.reset);
+  log(
+    `  Skipped: ${skipped} templates (already exist)`,
+    skipped > 0 ? colors.yellow : colors.reset,
+  );
   log(`  Errors:  ${errors} templates`, errors > 0 ? colors.red : colors.reset);
   log("=".repeat(80) + "\n", colors.cyan);
 
@@ -301,7 +304,10 @@ Identify specific gaps and provide prioritized recommendations.`,
     log(`  Found ${allTemplates.length} v1.0.0 templates in database`, colors.green);
 
     for (const template of allTemplates) {
-      log(`    - ${template.templateName} v${template.version} (${template.status}, ${template.trafficPercentage}% traffic)`, colors.reset);
+      log(
+        `    - ${template.templateName} v${template.version} (${template.status}, ${template.trafficPercentage}% traffic)`,
+        colors.reset,
+      );
     }
   }
 

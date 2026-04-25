@@ -50,18 +50,25 @@ export default function PartnerRevenue() {
     queryKey: ["/api/my-partner/info"],
   });
 
-  const { data: commissions = [], isLoading: isLoadingCommissions } = useQuery<Array<{ status: string; amount: number; commissionType: string }>>({
+  const { data: commissions = [], isLoading: isLoadingCommissions } = useQuery<
+    Array<{ status: string; amount: number; commissionType: string }>
+  >({
     queryKey: ["/api/my-partner/commissions"],
   });
 
-  const pendingTotal = commissions.filter(c => c.status === "pending").reduce((s, c) => s + c.amount, 0);
-  const paidYTD = commissions.filter(c => c.status === "paid").reduce((s, c) => s + c.amount, 0);
+  const pendingTotal = commissions
+    .filter((c) => c.status === "pending")
+    .reduce((s, c) => s + c.amount, 0);
+  const paidYTD = commissions.filter((c) => c.status === "paid").reduce((s, c) => s + c.amount, 0);
   const bountyRate = TIER_BOUNTY_RATE[partnerInfo?.tier ?? "Registered"] ?? 15;
 
   return (
     <div className="flex flex-col flex-1 min-h-0" data-testid="page-partner-revenue">
       {/* Financial summary — Stripe-style KPI strip */}
-      <div className="mx-4 lg:mx-6 mt-4 border border-border rounded-lg overflow-hidden bg-card shrink-0" data-testid="revenue-kpi-strip">
+      <div
+        className="mx-4 lg:mx-6 mt-4 border border-border rounded-lg overflow-hidden bg-card shrink-0"
+        data-testid="revenue-kpi-strip"
+      >
         <div className="px-4 py-2 border-b border-border bg-muted/20 flex items-center justify-between">
           <p className="text-[11px] font-medium text-muted-foreground">Revenue Overview</p>
           <div className="flex items-center gap-1 text-[11px] text-emerald-500 font-medium">
@@ -71,28 +78,38 @@ export default function PartnerRevenue() {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border">
           <div className="px-4 py-3">
-            <p className="text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase mb-1">Total ARR</p>
+            <p className="text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase mb-1">
+              Total ARR
+            </p>
             <p className="text-2xl font-bold tabular-nums text-foreground leading-tight">
               {isLoadingPartner ? "—" : formatRevenue(partnerInfo?.totalRevenue)}
             </p>
             <p className="text-[11px] text-muted-foreground leading-tight">book of business</p>
           </div>
           <div className="px-4 py-3">
-            <p className="text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase mb-1">Paid YTD</p>
+            <p className="text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase mb-1">
+              Paid YTD
+            </p>
             <p className="text-2xl font-bold tabular-nums text-emerald-500 leading-tight">
               {isLoadingCommissions ? "—" : formatRevenue(paidYTD)}
             </p>
             <p className="text-[11px] text-muted-foreground leading-tight">commissions earned</p>
           </div>
           <div className="px-4 py-3">
-            <p className="text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase mb-1">Pipeline</p>
-            <p className={`text-2xl font-bold tabular-nums leading-tight ${pendingTotal > 0 ? "text-amber-500" : "text-muted-foreground"}`}>
+            <p className="text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase mb-1">
+              Pipeline
+            </p>
+            <p
+              className={`text-2xl font-bold tabular-nums leading-tight ${pendingTotal > 0 ? "text-amber-500" : "text-muted-foreground"}`}
+            >
               {isLoadingCommissions ? "—" : formatRevenue(pendingTotal)}
             </p>
             <p className="text-[11px] text-muted-foreground leading-tight">pending approval</p>
           </div>
           <div className="px-4 py-3">
-            <p className="text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase mb-1">Bounty Rate</p>
+            <p className="text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase mb-1">
+              Bounty Rate
+            </p>
             <p className="text-2xl font-bold tabular-nums text-foreground leading-tight">
               {isLoadingPartner ? "—" : `${bountyRate}%`}
             </p>

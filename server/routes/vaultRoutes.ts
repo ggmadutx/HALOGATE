@@ -1,4 +1,3 @@
-
 import { Request, Response, Express } from "express";
 import { regulatoryRAGService } from "../services/regulatoryRAGService";
 import { isAuthenticated, auditReadSide } from "./shared/middleware";
@@ -7,7 +6,7 @@ import { logger } from "../logger";
 
 /**
  * Regulatory Vault Routes
- * 
+ *
  * Exposes the RAG-powered "Ask the Vault" capability to the customer portal.
  */
 export function registerVaultRoutes(app: Express): void {
@@ -25,18 +24,18 @@ export function registerVaultRoutes(app: Express): void {
     async (req: Request, res: Response) => {
       try {
         const { query, regulationCode } = req.body;
-        
+
         if (!query) {
           return res.status(400).json({ error: "Query is required" });
         }
 
         const result = await regulatoryRAGService.getVerifiableAdvice(query, regulationCode);
-        
+
         res.json(result);
       } catch (error) {
         logger.error("[VaultRoutes] Vault query failed:", error);
         res.status(500).json({ error: "Internal server error" });
       }
-    }
+    },
   );
 }

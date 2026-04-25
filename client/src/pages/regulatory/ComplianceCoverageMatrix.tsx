@@ -3,7 +3,12 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { REGULATORY_FRAMEWORKS, type Framework, type FrameworkRegion, type BusinessType } from "@shared/regulatoryData";
+import {
+  REGULATORY_FRAMEWORKS,
+  type Framework,
+  type FrameworkRegion,
+  type BusinessType,
+} from "@shared/regulatoryData";
 import { Search, X, ChevronDown, ChevronUp, Star, Circle, CircleDot } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -96,42 +101,57 @@ const BUSINESS_TYPE_LABELS: Record<BusinessType, string> = {
 };
 
 const DIGITAL_ASSET_TYPES: BusinessType[] = [
-  "crypto_exchange", "custodian", "defi_protocol",
-  "stablecoin_issuer", "payment_processor", "fintech"
+  "crypto_exchange",
+  "custodian",
+  "defi_protocol",
+  "stablecoin_issuer",
+  "payment_processor",
+  "fintech",
 ];
 
 function CoveragePill({ level }: { level: CoverageLevel }) {
-  if (level === "full") return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-cyan-600 dark:text-cyan-400" data-testid="coverage-full">
-            <Star className="h-3.5 w-3.5 fill-cyan-500 text-cyan-500" />
-            Covered
-          </span>
-        </TooltipTrigger>
-        <TooltipContent>Halogate fully addresses this framework today</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
-  );
-  if (level === "partial") return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-400" data-testid="coverage-partial">
-            <CircleDot className="h-3.5 w-3.5 text-amber-500" />
-            Partial
-          </span>
-        </TooltipTrigger>
-        <TooltipContent>Halogate partially addresses this framework</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
-  );
+  if (level === "full")
+    return (
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span
+              className="inline-flex items-center gap-1 text-xs font-semibold text-cyan-600 dark:text-cyan-400"
+              data-testid="coverage-full"
+            >
+              <Star className="h-3.5 w-3.5 fill-cyan-500 text-cyan-500" />
+              Covered
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>Halogate fully addresses this framework today</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
+  if (level === "partial")
+    return (
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span
+              className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-400"
+              data-testid="coverage-partial"
+            >
+              <CircleDot className="h-3.5 w-3.5 text-amber-500" />
+              Partial
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>Halogate partially addresses this framework</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
   return (
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground" data-testid="coverage-roadmap">
+          <span
+            className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground"
+            data-testid="coverage-roadmap"
+          >
             <Circle className="h-3.5 w-3.5" />
             Roadmap
           </span>
@@ -143,20 +163,31 @@ function CoveragePill({ level }: { level: CoverageLevel }) {
 }
 
 function StatusPill({ status }: { status: FrameworkStatus }) {
-  if (status === "in_effect") return (
-    <span className="inline-flex items-center gap-1 text-xs font-medium" data-testid="status-in-effect">
-      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-      <span className="text-emerald-700 dark:text-emerald-400">In Effect</span>
-    </span>
-  );
-  if (status === "future") return (
-    <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-600 dark:text-amber-400" data-testid="status-future">
-      <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-      Upcoming
-    </span>
-  );
+  if (status === "in_effect")
+    return (
+      <span
+        className="inline-flex items-center gap-1 text-xs font-medium"
+        data-testid="status-in-effect"
+      >
+        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+        <span className="text-emerald-700 dark:text-emerald-400">In Effect</span>
+      </span>
+    );
+  if (status === "future")
+    return (
+      <span
+        className="inline-flex items-center gap-1 text-xs font-medium text-amber-600 dark:text-amber-400"
+        data-testid="status-future"
+      >
+        <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+        Upcoming
+      </span>
+    );
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500" data-testid="status-bill">
+    <span
+      className="inline-flex items-center gap-1 text-xs font-medium text-slate-500"
+      data-testid="status-bill"
+    >
       <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />
       Active Bill
     </span>
@@ -169,11 +200,15 @@ function ExpandedRow({ fw }: { fw: Framework }) {
       <td colSpan={7} className="px-6 pb-4 pt-2">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <p className="text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Description</p>
+            <p className="text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">
+              Description
+            </p>
             <p className="text-sm text-foreground leading-relaxed">{fw.description}</p>
           </div>
           <div>
-            <p className="text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Key Requirements</p>
+            <p className="text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">
+              Key Requirements
+            </p>
             <ul className="space-y-1">
               {fw.keyRequirements.slice(0, 5).map((req, i) => (
                 <li key={i} className="text-xs text-foreground flex items-start gap-1.5">
@@ -182,19 +217,27 @@ function ExpandedRow({ fw }: { fw: Framework }) {
                 </li>
               ))}
               {fw.keyRequirements.length > 5 && (
-                <li className="text-xs text-muted-foreground pl-2.5">+{fw.keyRequirements.length - 5} more</li>
+                <li className="text-xs text-muted-foreground pl-2.5">
+                  +{fw.keyRequirements.length - 5} more
+                </li>
               )}
             </ul>
           </div>
         </div>
         {fw.maxPenalty && (
           <div className="mt-3 pt-3 border-t border-border/50 flex items-center gap-2">
-            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Max Penalty:</span>
-            <span className="text-xs font-medium text-red-600 dark:text-red-400">{fw.maxPenalty}</span>
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+              Max Penalty:
+            </span>
+            <span className="text-xs font-medium text-red-600 dark:text-red-400">
+              {fw.maxPenalty}
+            </span>
             {fw.enforcementBody && (
               <>
                 <span className="text-muted-foreground">·</span>
-                <span className="text-xs text-muted-foreground">Enforced by {fw.enforcementBody}</span>
+                <span className="text-xs text-muted-foreground">
+                  Enforced by {fw.enforcementBody}
+                </span>
               </>
             )}
           </div>
@@ -204,8 +247,25 @@ function ExpandedRow({ fw }: { fw: Framework }) {
   );
 }
 
-const ALL_REGIONS: Array<FrameworkRegion | "all"> = ["all", "global", "us", "us-state", "eu", "africa", "uk", "apac"];
-const ALL_CATEGORIES = ["all", "security", "privacy", "blockchain", "financial", "ai", "healthcare"] as const;
+const ALL_REGIONS: Array<FrameworkRegion | "all"> = [
+  "all",
+  "global",
+  "us",
+  "us-state",
+  "eu",
+  "africa",
+  "uk",
+  "apac",
+];
+const ALL_CATEGORIES = [
+  "all",
+  "security",
+  "privacy",
+  "blockchain",
+  "financial",
+  "ai",
+  "healthcare",
+] as const;
 const ALL_COVERAGE: Array<CoverageLevel | "all"> = ["all", "full", "partial", "roadmap"];
 const ALL_STATUSES: Array<FrameworkStatus | "all"> = ["all", "in_effect", "future", "bill"];
 
@@ -218,33 +278,59 @@ export default function ComplianceCoverageMatrix() {
   const [activityFilter, setActivityFilter] = useState<BusinessType | "all">("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  const enriched = useMemo(() => REGULATORY_FRAMEWORKS.map(fw => ({
-    ...fw,
-    status: getStatus(fw),
-    coverage: getCoverage(fw.id),
-  })), []);
+  const enriched = useMemo(
+    () =>
+      REGULATORY_FRAMEWORKS.map((fw) => ({
+        ...fw,
+        status: getStatus(fw),
+        coverage: getCoverage(fw.id),
+      })),
+    [],
+  );
 
-  const filtered = useMemo(() => enriched.filter(fw => {
-    if (regionFilter !== "all" && fw.region !== regionFilter) return false;
-    if (categoryFilter !== "all" && fw.category !== categoryFilter) return false;
-    if (coverageFilter !== "all" && fw.coverage !== coverageFilter) return false;
-    if (statusFilter !== "all" && fw.status !== statusFilter) return false;
-    if (activityFilter !== "all" && !fw.applicableBusinessTypes.includes(activityFilter as BusinessType)) return false;
-    if (search) {
-      const q = search.toLowerCase();
-      if (!fw.name.toLowerCase().includes(q) && !fw.shortName.toLowerCase().includes(q) && !fw.description.toLowerCase().includes(q)) return false;
-    }
-    return true;
-  }), [enriched, regionFilter, categoryFilter, coverageFilter, statusFilter, activityFilter, search]);
+  const filtered = useMemo(
+    () =>
+      enriched.filter((fw) => {
+        if (regionFilter !== "all" && fw.region !== regionFilter) return false;
+        if (categoryFilter !== "all" && fw.category !== categoryFilter) return false;
+        if (coverageFilter !== "all" && fw.coverage !== coverageFilter) return false;
+        if (statusFilter !== "all" && fw.status !== statusFilter) return false;
+        if (
+          activityFilter !== "all" &&
+          !fw.applicableBusinessTypes.includes(activityFilter as BusinessType)
+        )
+          return false;
+        if (search) {
+          const q = search.toLowerCase();
+          if (
+            !fw.name.toLowerCase().includes(q) &&
+            !fw.shortName.toLowerCase().includes(q) &&
+            !fw.description.toLowerCase().includes(q)
+          )
+            return false;
+        }
+        return true;
+      }),
+    [enriched, regionFilter, categoryFilter, coverageFilter, statusFilter, activityFilter, search],
+  );
 
-  const stats = useMemo(() => ({
-    total: enriched.length,
-    inEffect: enriched.filter(f => f.status === "in_effect").length,
-    fullCoverage: enriched.filter(f => f.coverage === "full").length,
-    jurisdictions: new Set(enriched.map(f => f.region)).size,
-  }), [enriched]);
+  const stats = useMemo(
+    () => ({
+      total: enriched.length,
+      inEffect: enriched.filter((f) => f.status === "in_effect").length,
+      fullCoverage: enriched.filter((f) => f.coverage === "full").length,
+      jurisdictions: new Set(enriched.map((f) => f.region)).size,
+    }),
+    [enriched],
+  );
 
-  const hasActiveFilters = regionFilter !== "all" || categoryFilter !== "all" || coverageFilter !== "all" || statusFilter !== "all" || activityFilter !== "all" || search !== "";
+  const hasActiveFilters =
+    regionFilter !== "all" ||
+    categoryFilter !== "all" ||
+    coverageFilter !== "all" ||
+    statusFilter !== "all" ||
+    activityFilter !== "all" ||
+    search !== "";
 
   function resetFilters() {
     setRegionFilter("all");
@@ -261,10 +347,15 @@ export default function ComplianceCoverageMatrix() {
         <CardContent className="p-5 space-y-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Regulatory coverage</p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">Halogate AI Law Matrix</h2>
+              <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
+                Regulatory coverage
+              </p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">
+                Halogate AI Law Matrix
+              </h2>
               <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-                Real-time coverage map across jurisdictions, law status, and Halogate’s current product support.
+                Real-time coverage map across jurisdictions, law status, and Halogate’s current
+                product support.
               </p>
             </div>
             <div className="rounded-2xl border bg-muted/40 px-4 py-3 text-right">
@@ -275,25 +366,33 @@ export default function ComplianceCoverageMatrix() {
 
           {/* Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[
-          { label: "Frameworks Tracked", value: stats.total },
-          { label: "In Effect Now", value: stats.inEffect },
-          { label: "Fully Covered", value: stats.fullCoverage },
-          { label: "Jurisdictions", value: stats.jurisdictions },
-        ].map(s => (
-            <div key={s.label} className="rounded-2xl border bg-background/80 p-4 shadow-sm">
-              <p className="text-3xl font-semibold tracking-tight text-foreground">{s.value}</p>
-              <p className="text-xs text-muted-foreground mt-1 uppercase tracking-wide">{s.label}</p>
-            </div>
-          ))}
+            {[
+              { label: "Frameworks Tracked", value: stats.total },
+              { label: "In Effect Now", value: stats.inEffect },
+              { label: "Fully Covered", value: stats.fullCoverage },
+              { label: "Jurisdictions", value: stats.jurisdictions },
+            ].map((s) => (
+              <div key={s.label} className="rounded-2xl border bg-background/80 p-4 shadow-sm">
+                <p className="text-3xl font-semibold tracking-tight text-foreground">{s.value}</p>
+                <p className="text-xs text-muted-foreground mt-1 uppercase tracking-wide">
+                  {s.label}
+                </p>
+              </div>
+            ))}
           </div>
 
           {/* Legend */}
           <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
             <span className="font-semibold text-foreground">Coverage:</span>
-            <span className="inline-flex items-center gap-1"><Star className="h-3 w-3 fill-cyan-500 text-cyan-500" /> Halogate addresses this today</span>
-            <span className="inline-flex items-center gap-1"><CircleDot className="h-3 w-3 text-amber-500" /> Partially addressed</span>
-            <span className="inline-flex items-center gap-1"><Circle className="h-3 w-3 text-muted-foreground" /> Planned roadmap feature</span>
+            <span className="inline-flex items-center gap-1">
+              <Star className="h-3 w-3 fill-cyan-500 text-cyan-500" /> Halogate addresses this today
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <CircleDot className="h-3 w-3 text-amber-500" /> Partially addressed
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Circle className="h-3 w-3 text-muted-foreground" /> Planned roadmap feature
+            </span>
           </div>
         </CardContent>
       </Card>
@@ -306,7 +405,7 @@ export default function ComplianceCoverageMatrix() {
           <Input
             placeholder="Search frameworks, regulations, jurisdictions..."
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
             data-testid="input-matrix-search"
           />
@@ -316,7 +415,7 @@ export default function ComplianceCoverageMatrix() {
         <div className="flex flex-wrap gap-2">
           {/* Region */}
           <div className="flex flex-wrap gap-1">
-            {ALL_REGIONS.map(r => (
+            {ALL_REGIONS.map((r) => (
               <button
                 key={r}
                 data-testid={`filter-region-${r}`}
@@ -325,7 +424,7 @@ export default function ComplianceCoverageMatrix() {
                   "px-2.5 py-1 rounded-md text-xs font-medium border transition-colors",
                   regionFilter === r
                     ? "bg-cyan-500 text-white border-cyan-500"
-                    : "bg-background text-muted-foreground border-border hover:border-cyan-500/50"
+                    : "bg-background text-muted-foreground border-border hover:border-cyan-500/50",
                 )}
               >
                 {r === "all" ? "All Regions" : REGION_LABELS[r as FrameworkRegion]}
@@ -337,7 +436,7 @@ export default function ComplianceCoverageMatrix() {
 
           {/* Category */}
           <div className="flex flex-wrap gap-1">
-            {ALL_CATEGORIES.map(c => (
+            {ALL_CATEGORIES.map((c) => (
               <button
                 key={c}
                 data-testid={`filter-category-${c}`}
@@ -346,7 +445,7 @@ export default function ComplianceCoverageMatrix() {
                   "px-2.5 py-1 rounded-md text-xs font-medium border transition-colors capitalize",
                   categoryFilter === c
                     ? "bg-cyan-500 text-white border-cyan-500"
-                    : "bg-background text-muted-foreground border-border hover:border-cyan-500/50"
+                    : "bg-background text-muted-foreground border-border hover:border-cyan-500/50",
                 )}
               >
                 {c === "all" ? "All Types" : c === "blockchain" ? "Crypto/Blockchain" : c}
@@ -358,7 +457,7 @@ export default function ComplianceCoverageMatrix() {
 
           {/* Coverage */}
           <div className="flex flex-wrap gap-1">
-            {ALL_COVERAGE.map(c => (
+            {ALL_COVERAGE.map((c) => (
               <button
                 key={c}
                 data-testid={`filter-coverage-${c}`}
@@ -367,7 +466,7 @@ export default function ComplianceCoverageMatrix() {
                   "px-2.5 py-1 rounded-md text-xs font-medium border transition-colors capitalize",
                   coverageFilter === c
                     ? "bg-cyan-500 text-white border-cyan-500"
-                    : "bg-background text-muted-foreground border-border hover:border-cyan-500/50"
+                    : "bg-background text-muted-foreground border-border hover:border-cyan-500/50",
                 )}
               >
                 {c === "all" ? "All Coverage" : c}
@@ -379,7 +478,7 @@ export default function ComplianceCoverageMatrix() {
 
           {/* Status */}
           <div className="flex flex-wrap gap-1">
-            {ALL_STATUSES.map(s => (
+            {ALL_STATUSES.map((s) => (
               <button
                 key={s}
                 data-testid={`filter-status-${s}`}
@@ -388,10 +487,16 @@ export default function ComplianceCoverageMatrix() {
                   "px-2.5 py-1 rounded-md text-xs font-medium border transition-colors",
                   statusFilter === s
                     ? "bg-cyan-500 text-white border-cyan-500"
-                    : "bg-background text-muted-foreground border-border hover:border-cyan-500/50"
+                    : "bg-background text-muted-foreground border-border hover:border-cyan-500/50",
                 )}
               >
-                {s === "all" ? "All Status" : s === "in_effect" ? "In Effect" : s === "future" ? "Upcoming" : "Active Bill"}
+                {s === "all"
+                  ? "All Status"
+                  : s === "in_effect"
+                    ? "In Effect"
+                    : s === "future"
+                      ? "Upcoming"
+                      : "Active Bill"}
               </button>
             ))}
           </div>
@@ -407,12 +512,12 @@ export default function ComplianceCoverageMatrix() {
                 "px-2.5 py-1 rounded-md text-xs font-medium border transition-colors",
                 activityFilter === "all"
                   ? "bg-cyan-500 text-white border-cyan-500"
-                  : "bg-background text-muted-foreground border-border hover:border-cyan-500/50"
+                  : "bg-background text-muted-foreground border-border hover:border-cyan-500/50",
               )}
             >
               All Activities
             </button>
-            {DIGITAL_ASSET_TYPES.map(t => (
+            {DIGITAL_ASSET_TYPES.map((t) => (
               <button
                 key={t}
                 data-testid={`filter-activity-${t}`}
@@ -421,7 +526,7 @@ export default function ComplianceCoverageMatrix() {
                   "px-2.5 py-1 rounded-md text-xs font-medium border transition-colors",
                   activityFilter === t
                     ? "bg-cyan-500 text-white border-cyan-500"
-                    : "bg-background text-muted-foreground border-border hover:border-cyan-500/50"
+                    : "bg-background text-muted-foreground border-border hover:border-cyan-500/50",
                 )}
               >
                 {BUSINESS_TYPE_LABELS[t]}
@@ -430,7 +535,13 @@ export default function ComplianceCoverageMatrix() {
           </div>
 
           {hasActiveFilters && (
-            <Button variant="ghost" size="sm" onClick={resetFilters} className="h-7 gap-1 text-xs text-muted-foreground" data-testid="button-reset-filters">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={resetFilters}
+              className="h-7 gap-1 text-xs text-muted-foreground"
+              data-testid="button-reset-filters"
+            >
               <X className="h-3.5 w-3.5" />
               Reset
             </Button>
@@ -438,7 +549,8 @@ export default function ComplianceCoverageMatrix() {
         </div>
 
         <p className="text-xs text-muted-foreground">
-          Showing <span className="font-semibold text-foreground">{filtered.length}</span> of {enriched.length} frameworks
+          Showing <span className="font-semibold text-foreground">{filtered.length}</span> of{" "}
+          {enriched.length} frameworks
         </p>
       </div>
 
@@ -448,12 +560,24 @@ export default function ComplianceCoverageMatrix() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b bg-muted/60">
-                <th className="text-left px-4 py-3 font-semibold text-xs text-muted-foreground uppercase tracking-wide w-32">Jurisdiction</th>
-                <th className="text-left px-4 py-3 font-semibold text-xs text-muted-foreground uppercase tracking-wide">Framework / Law</th>
-                <th className="text-left px-4 py-3 font-semibold text-xs text-muted-foreground uppercase tracking-wide w-28">Status</th>
-                <th className="text-left px-4 py-3 font-semibold text-xs text-muted-foreground uppercase tracking-wide w-28">Coverage</th>
-                <th className="text-left px-4 py-3 font-semibold text-xs text-muted-foreground uppercase tracking-wide w-36">Category</th>
-                <th className="text-left px-4 py-3 font-semibold text-xs text-muted-foreground uppercase tracking-wide">Activity Types</th>
+                <th className="text-left px-4 py-3 font-semibold text-xs text-muted-foreground uppercase tracking-wide w-32">
+                  Jurisdiction
+                </th>
+                <th className="text-left px-4 py-3 font-semibold text-xs text-muted-foreground uppercase tracking-wide">
+                  Framework / Law
+                </th>
+                <th className="text-left px-4 py-3 font-semibold text-xs text-muted-foreground uppercase tracking-wide w-28">
+                  Status
+                </th>
+                <th className="text-left px-4 py-3 font-semibold text-xs text-muted-foreground uppercase tracking-wide w-28">
+                  Coverage
+                </th>
+                <th className="text-left px-4 py-3 font-semibold text-xs text-muted-foreground uppercase tracking-wide w-36">
+                  Category
+                </th>
+                <th className="text-left px-4 py-3 font-semibold text-xs text-muted-foreground uppercase tracking-wide">
+                  Activity Types
+                </th>
                 <th className="text-left px-4 py-3 font-semibold text-xs text-muted-foreground uppercase tracking-wide w-10" />
               </tr>
             </thead>
@@ -474,16 +598,19 @@ export default function ComplianceCoverageMatrix() {
                     className={cn(
                       "border-b transition-colors cursor-pointer",
                       i % 2 === 0 ? "bg-background" : "bg-muted/20",
-                      isExpanded ? "bg-cyan-500/5 dark:bg-cyan-500/10" : "hover:bg-muted/40"
+                      isExpanded ? "bg-cyan-500/5 dark:bg-cyan-500/10" : "hover:bg-muted/40",
                     )}
                     onClick={() => setExpandedId(isExpanded ? null : fw.id)}
                   >
                     {/* Jurisdiction */}
                     <td className="px-4 py-3">
-                      <span className={cn(
-                        "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border",
-                        REGION_COLORS[fw.region]
-                      )} data-testid={`badge-region-${fw.id}`}>
+                      <span
+                        className={cn(
+                          "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border",
+                          REGION_COLORS[fw.region],
+                        )}
+                        data-testid={`badge-region-${fw.id}`}
+                      >
                         {REGION_LABELS[fw.region]}
                       </span>
                     </td>
@@ -492,10 +619,14 @@ export default function ComplianceCoverageMatrix() {
                     <td className="px-4 py-3">
                       <div>
                         <span className="font-semibold text-foreground">{fw.shortName}</span>
-                        <span className="text-muted-foreground ml-2 text-xs hidden lg:inline">{fw.name}</span>
+                        <span className="text-muted-foreground ml-2 text-xs hidden lg:inline">
+                          {fw.name}
+                        </span>
                       </div>
                       {fw.enforcementBody && (
-                        <p className="text-xs text-muted-foreground mt-0.5 truncate max-w-[280px]">{fw.enforcementBody}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5 truncate max-w-[280px]">
+                          {fw.enforcementBody}
+                        </p>
                       )}
                     </td>
 
@@ -511,10 +642,14 @@ export default function ComplianceCoverageMatrix() {
 
                     {/* Category */}
                     <td className="px-4 py-3">
-                      <span className={cn(
-                        "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border capitalize",
-                        CATEGORY_COLORS[fw.category] ?? "bg-muted text-muted-foreground border-border"
-                      )} data-testid={`badge-category-${fw.id}`}>
+                      <span
+                        className={cn(
+                          "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border capitalize",
+                          CATEGORY_COLORS[fw.category] ??
+                            "bg-muted text-muted-foreground border-border",
+                        )}
+                        data-testid={`badge-category-${fw.id}`}
+                      >
                         {fw.category === "blockchain" ? "Crypto/Blockchain" : fw.category}
                       </span>
                     </td>
@@ -523,16 +658,23 @@ export default function ComplianceCoverageMatrix() {
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-1">
                         {fw.applicableBusinessTypes
-                          .filter(t => DIGITAL_ASSET_TYPES.includes(t))
+                          .filter((t) => DIGITAL_ASSET_TYPES.includes(t))
                           .slice(0, 3)
-                          .map(t => (
-                            <span key={t} className="text-xs px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                          .map((t) => (
+                            <span
+                              key={t}
+                              className="text-xs px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border"
+                            >
                               {BUSINESS_TYPE_LABELS[t]}
                             </span>
                           ))}
-                        {fw.applicableBusinessTypes.filter(t => DIGITAL_ASSET_TYPES.includes(t)).length > 3 && (
+                        {fw.applicableBusinessTypes.filter((t) => DIGITAL_ASSET_TYPES.includes(t))
+                          .length > 3 && (
                           <span className="text-xs px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
-                            +{fw.applicableBusinessTypes.filter(t => DIGITAL_ASSET_TYPES.includes(t)).length - 3}
+                            +
+                            {fw.applicableBusinessTypes.filter((t) =>
+                              DIGITAL_ASSET_TYPES.includes(t),
+                            ).length - 3}
                           </span>
                         )}
                       </div>
@@ -540,13 +682,14 @@ export default function ComplianceCoverageMatrix() {
 
                     {/* Expand */}
                     <td className="px-4 py-3">
-                      {isExpanded
-                        ? <ChevronUp className="h-4 w-4 text-muted-foreground" />
-                        : <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                      }
+                      {isExpanded ? (
+                        <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                      )}
                     </td>
                   </tr>,
-                  isExpanded && <ExpandedRow key={`${fw.id}-expanded`} fw={fw} />
+                  isExpanded && <ExpandedRow key={`${fw.id}-expanded`} fw={fw} />,
                 ];
               })}
             </tbody>
@@ -555,7 +698,8 @@ export default function ComplianceCoverageMatrix() {
       </div>
 
       <p className="text-xs text-muted-foreground text-center pb-2">
-        Coverage reflects Halogate platform capabilities as of April 2026. Regulatory data sourced from official government publications.
+        Coverage reflects Halogate platform capabilities as of April 2026. Regulatory data sourced
+        from official government publications.
       </p>
     </div>
   );

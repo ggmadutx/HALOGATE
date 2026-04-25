@@ -1,10 +1,19 @@
-import { logger } from '../logger';
+import { logger } from "../logger";
 
 const SENSITIVE_KEYS = [
-  'DATABASE_URL', 'PGPASSWORD', 'SESSION_SECRET', 'FILE_ENCRYPTION_KEY',
-  'AWS_SECRET_ACCESS_KEY', 'AWS_ACCESS_KEY_ID', 'REDIS_URL',
-  'TESTNET_WALLET_PRIVATE_KEY', 'OPENAI_API_KEY', 'ANTHROPIC_API_KEY',
-  'SIGNNOW_CLIENT_SECRET', 'AUTH0_CLIENT_SECRET', 'SENTRY_DSN'
+  "DATABASE_URL",
+  "PGPASSWORD",
+  "SESSION_SECRET",
+  "FILE_ENCRYPTION_KEY",
+  "AWS_SECRET_ACCESS_KEY",
+  "AWS_ACCESS_KEY_ID",
+  "REDIS_URL",
+  "TESTNET_WALLET_PRIVATE_KEY",
+  "OPENAI_API_KEY",
+  "ANTHROPIC_API_KEY",
+  "SIGNNOW_CLIENT_SECRET",
+  "AUTH0_CLIENT_SECRET",
+  "SENTRY_DSN",
 ];
 
 interface ConfigVar {
@@ -16,64 +25,84 @@ interface ConfigVar {
 }
 
 const AWS_REGIONS = [
-  'us-east-1', 'us-east-2', 'us-west-1', 'us-west-2',
-  'af-south-1', 'ap-east-1', 'ap-south-1', 'ap-south-2',
-  'ap-southeast-1', 'ap-southeast-2', 'ap-southeast-3', 'ap-southeast-4',
-  'ap-northeast-1', 'ap-northeast-2', 'ap-northeast-3',
-  'ca-central-1', 'ca-west-1',
-  'eu-central-1', 'eu-central-2', 'eu-west-1', 'eu-west-2', 'eu-west-3',
-  'eu-south-1', 'eu-south-2', 'eu-north-1',
-  'il-central-1', 'me-south-1', 'me-central-1',
-  'sa-east-1',
+  "us-east-1",
+  "us-east-2",
+  "us-west-1",
+  "us-west-2",
+  "af-south-1",
+  "ap-east-1",
+  "ap-south-1",
+  "ap-south-2",
+  "ap-southeast-1",
+  "ap-southeast-2",
+  "ap-southeast-3",
+  "ap-southeast-4",
+  "ap-northeast-1",
+  "ap-northeast-2",
+  "ap-northeast-3",
+  "ca-central-1",
+  "ca-west-1",
+  "eu-central-1",
+  "eu-central-2",
+  "eu-west-1",
+  "eu-west-2",
+  "eu-west-3",
+  "eu-south-1",
+  "eu-south-2",
+  "eu-north-1",
+  "il-central-1",
+  "me-south-1",
+  "me-central-1",
+  "sa-east-1",
 ];
 
 const CONFIG_VARS: ConfigVar[] = [
-  { name: 'DATABASE_URL', category: 'Core', required: true },
-  { name: 'SESSION_SECRET', category: 'Core', required: true },
-  { name: 'REDIS_URL', category: 'Core', required: false },
+  { name: "DATABASE_URL", category: "Core", required: true },
+  { name: "SESSION_SECRET", category: "Core", required: true },
+  { name: "REDIS_URL", category: "Core", required: false },
 
-  { name: 'AWS_ACCESS_KEY_ID', category: 'AWS', required: true },
-  { name: 'AWS_SECRET_ACCESS_KEY', category: 'AWS', required: true },
+  { name: "AWS_ACCESS_KEY_ID", category: "AWS", required: true },
+  { name: "AWS_SECRET_ACCESS_KEY", category: "AWS", required: true },
   {
-    name: 'AWS_REGION',
-    category: 'AWS',
+    name: "AWS_REGION",
+    category: "AWS",
     required: true,
     validate: (value: string) => AWS_REGIONS.includes(value) || /^[a-z]{2}-[a-z]+-\d+$/.test(value),
-    formatHint: 'Must be a valid AWS region (e.g., us-east-1)',
+    formatHint: "Must be a valid AWS region (e.g., us-east-1)",
   },
 
   // NOTE: FILE_ENCRYPTION_KEY should be moved from environment variables to the Replit Secrets tab
   {
-    name: 'FILE_ENCRYPTION_KEY',
-    category: 'Encryption',
+    name: "FILE_ENCRYPTION_KEY",
+    category: "Encryption",
     required: true,
     validate: (value: string) => /^[0-9a-fA-F]{64}$/.test(value),
-    formatHint: 'Must be a 64-character hex string',
+    formatHint: "Must be a 64-character hex string",
   },
 
-  { name: 'SENTRY_DSN', category: 'Optional', required: false },
-  { name: 'APP_URL', category: 'Optional', required: false },
-  { name: 'SIGNNOW_CLIENT_ID', category: 'Optional', required: false },
-  { name: 'SIGNNOW_CLIENT_SECRET', category: 'Optional', required: false },
-  { name: 'TESTNET_WALLET_PRIVATE_KEY', category: 'Optional', required: false },
+  { name: "SENTRY_DSN", category: "Optional", required: false },
+  { name: "APP_URL", category: "Optional", required: false },
+  { name: "SIGNNOW_CLIENT_ID", category: "Optional", required: false },
+  { name: "SIGNNOW_CLIENT_SECRET", category: "Optional", required: false },
+  { name: "TESTNET_WALLET_PRIVATE_KEY", category: "Optional", required: false },
 ];
 
 function maskValue(key: string, value: string | undefined): string {
   if (!value) {
-    return '(not set)';
+    return "(not set)";
   }
   if (value.length <= 4) {
-    return '****' + ' (set)';
+    return "****" + " (set)";
   }
-  return '****' + value.slice(-4) + ' (set)';
+  return "****" + value.slice(-4) + " (set)";
 }
 
 export function validateProductionConfig(): void {
-  const isProduction = process.env.NODE_ENV === 'production';
+  const isProduction = process.env.NODE_ENV === "production";
   const missing: string[] = [];
   const invalid: { name: string; hint: string }[] = [];
 
-  logger.info('[ConfigValidator] Validating configuration...');
+  logger.info("[ConfigValidator] Validating configuration...");
 
   const categories = new Map<string, ConfigVar[]>();
   for (const configVar of CONFIG_VARS) {
@@ -87,17 +116,17 @@ export function validateProductionConfig(): void {
     for (const configVar of vars) {
       const value = process.env[configVar.name];
       const masked = maskValue(configVar.name, value);
-      const status = value ? 'present' : 'MISSING';
+      const status = value ? "present" : "MISSING";
 
       logger.info(`[ConfigValidator] [${category}] ${configVar.name}: ${masked}`);
 
-      if (configVar.required && (!value || value.trim() === '')) {
+      if (configVar.required && (!value || value.trim() === "")) {
         missing.push(configVar.name);
         continue;
       }
 
       if (value && configVar.validate && !configVar.validate(value)) {
-        invalid.push({ name: configVar.name, hint: configVar.formatHint || 'Invalid format' });
+        invalid.push({ name: configVar.name, hint: configVar.formatHint || "Invalid format" });
       }
     }
   }
@@ -114,7 +143,7 @@ export function validateProductionConfig(): void {
   }
 
   if (missing.length > 0) {
-    const errorMsg = `Missing required environment variables: ${missing.join(', ')}`;
+    const errorMsg = `Missing required environment variables: ${missing.join(", ")}`;
     if (isProduction) {
       logger.error(`[ConfigValidator] FATAL: ${errorMsg}`);
       throw new Error(`[ConfigValidator] ${errorMsg}`);
@@ -124,11 +153,11 @@ export function validateProductionConfig(): void {
   }
 
   if (invalid.length > 0 && isProduction) {
-    const errorMsg = `Invalid environment variables: ${invalid.map(i => i.name).join(', ')}`;
+    const errorMsg = `Invalid environment variables: ${invalid.map((i) => i.name).join(", ")}`;
     throw new Error(`[ConfigValidator] ${errorMsg}`);
   }
 
-  logger.info('[ConfigValidator] Configuration validation complete');
+  logger.info("[ConfigValidator] Configuration validation complete");
 }
 
 export function getConfigSummary(): Record<string, { status: string; category: string }> {
@@ -136,13 +165,13 @@ export function getConfigSummary(): Record<string, { status: string; category: s
 
   for (const configVar of CONFIG_VARS) {
     const value = process.env[configVar.name];
-    let status = 'missing';
+    let status = "missing";
 
-    if (value && value.trim() !== '') {
+    if (value && value.trim() !== "") {
       if (configVar.validate) {
-        status = configVar.validate(value) ? 'valid' : 'invalid_format';
+        status = configVar.validate(value) ? "valid" : "invalid_format";
       } else {
-        status = 'set';
+        status = "set";
       }
     }
 
@@ -153,28 +182,33 @@ export function getConfigSummary(): Record<string, { status: string; category: s
 }
 
 export function sanitizeForLogging(obj: Record<string, any>): Record<string, any> {
-  const sensitivePatterns = SENSITIVE_KEYS.map(key => key.toLowerCase());
+  const sensitivePatterns = SENSITIVE_KEYS.map((key) => key.toLowerCase());
 
   function redact(input: any, currentKey?: string): any {
     if (currentKey) {
       const lowerKey = currentKey.toLowerCase();
       for (const pattern of sensitivePatterns) {
         if (lowerKey.includes(pattern.toLowerCase()) || pattern.toLowerCase().includes(lowerKey)) {
-          return '[REDACTED]';
+          return "[REDACTED]";
         }
       }
-      if (lowerKey.includes('secret') || lowerKey.includes('password') ||
-          lowerKey.includes('token') || lowerKey.includes('key') ||
-          lowerKey.includes('credential') || lowerKey.includes('auth')) {
-        return '[REDACTED]';
+      if (
+        lowerKey.includes("secret") ||
+        lowerKey.includes("password") ||
+        lowerKey.includes("token") ||
+        lowerKey.includes("key") ||
+        lowerKey.includes("credential") ||
+        lowerKey.includes("auth")
+      ) {
+        return "[REDACTED]";
       }
     }
 
     if (Array.isArray(input)) {
-      return input.map(item => redact(item));
+      return input.map((item) => redact(item));
     }
 
-    if (input !== null && typeof input === 'object') {
+    if (input !== null && typeof input === "object") {
       const result: Record<string, any> = {};
       for (const [key, value] of Object.entries(input)) {
         result[key] = redact(value, key);

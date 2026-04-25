@@ -34,16 +34,16 @@ export async function sendSlackNotification(notification: SlackNotification): Pr
     channel: notification.channel || "#alerts",
     text: notification.text,
     icon_emoji: getEmojiForSeverity(notification.severity || "info"),
-    attachments: notification.attachments || []
+    attachments: notification.attachments || [],
   };
 
   try {
     const response = await fetch(webhookUrl, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     });
 
     if (!response.ok) {
@@ -76,7 +76,7 @@ function getEmojiForSeverity(severity: string): string {
 export async function sendEmailNotification(notification: EmailNotification): Promise<void> {
   try {
     // Import email service dynamically to avoid circular dependencies
-    const { sendEmail } = await import('../services/emailService');
+    const { sendEmail } = await import("../services/emailService");
 
     const result = await sendEmail({
       to: notification.to,
@@ -86,13 +86,13 @@ export async function sendEmailNotification(notification: EmailNotification): Pr
     });
 
     if (!result.success) {
-      logger.error('Email notification failed:', result.error);
+      logger.error("Email notification failed:", result.error);
       throw new Error(result.error);
     }
 
-    logger.info('Email notification sent successfully:', result.id);
+    logger.info("Email notification sent successfully:", result.id);
   } catch (error) {
-    logger.error('Failed to send email notification:', error);
+    logger.error("Failed to send email notification:", error);
     throw error;
   }
 }
@@ -120,17 +120,17 @@ export async function sendPagerDutyAlert(payload: {
       summary: payload.summary,
       severity: payload.severity,
       source: payload.source,
-      custom_details: payload.details || {}
-    }
+      custom_details: payload.details || {},
+    },
   };
 
   try {
     const response = await fetch("https://events.pagerduty.com/v2/enqueue", {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
-      body: JSON.stringify(event)
+      body: JSON.stringify(event),
     });
 
     if (!response.ok) {

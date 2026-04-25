@@ -7,12 +7,14 @@ The Control Mapping Validation System is an enterprise-grade solution that addre
 ### Key Value Proposition
 
 **Traditional Consultants:**
+
 - Manually map controls to 5-10 frameworks
 - Expensive hourly rates
 - No transparency into reasoning
 - Cannot scale beyond a few frameworks
 
 **Halogate with Validation System:**
+
 - AI-assisted mapping to 55+ compliance frameworks
 - Expert validation for critical decisions
 - Full transparency with confidence scores and reasoning
@@ -198,6 +200,7 @@ npx tsx server/scripts/initializeValidationSystem.ts
 ```
 
 This will:
+
 - Seed 18 major framework versions (ISO 27001, SOC 2, NIST CSF, etc.)
 - Create default validation configuration (85% auto-approval threshold)
 - Display system status and next steps
@@ -220,6 +223,7 @@ curl -X POST https://your-domain.com/api/experts/credentials \
 ```
 
 **Supported Certifications:**
+
 - CISSP - Certified Information Systems Security Professional
 - CISA - Certified Information Systems Auditor
 - CISM - Certified Information Security Manager
@@ -255,6 +259,7 @@ curl -X POST https://your-domain.com/api/controls/import/csv \
 ```
 
 **CSV Format:**
+
 ```csv
 control_name,control_description,control_objective
 "Access Control Policy","Define and enforce access control requirements","Ensure only authorized users can access data"
@@ -262,6 +267,7 @@ control_name,control_description,control_objective
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -356,6 +362,7 @@ GET /api/controls/mappings/statistics
 ```
 
 **Response:**
+
 ```json
 {
   "byStatus": [
@@ -385,6 +392,7 @@ GET /api/controls/reviews/statistics
 ```
 
 **Response:**
+
 ```json
 {
   "byDecision": [
@@ -408,6 +416,7 @@ GET /api/frameworks/alerts/critical
 ```
 
 **Response:**
+
 ```json
 [
   {
@@ -433,6 +442,7 @@ GET /api/frameworks/alerts/critical
 ## Audit Trail
 
 Every mapping has a complete audit trail showing:
+
 - Initial AI confidence score and reasoning
 - Expert reviews and decisions
 - Corrections applied
@@ -440,6 +450,7 @@ Every mapping has a complete audit trail showing:
 - Timestamps and performers
 
 **Example Audit Log:**
+
 ```json
 {
   "mapping": {
@@ -497,6 +508,7 @@ Every mapping has a complete audit trail showing:
 **Symptom**: Most mappings require expert review
 
 **Solutions:**
+
 - Review AI-generated confidence scores
 - Check if critical framework list is too broad
 - Consider lowering threshold for non-critical frameworks
@@ -507,6 +519,7 @@ Every mapping has a complete audit trail showing:
 **Symptom**: Critical alerts for framework licenses
 
 **Solutions:**
+
 - Purchase/renew official framework documentation
 - Update license status via API
 - Document license expiration in risk register
@@ -516,6 +529,7 @@ Every mapping has a complete audit trail showing:
 **Symptom**: Many mappings pending review
 
 **Solutions:**
+
 - Add more certified experts
 - Increase auto-approval threshold for low-risk frameworks
 - Remove less critical frameworks from "always review" list
@@ -532,6 +546,7 @@ Every mapping has a complete audit trail showing:
 ## Compliance Alignment
 
 This validation system aligns with:
+
 - **SOC 2 CC7.2**: System monitoring and control activities
 - **ISO 27001 A.12.4**: Logging and monitoring
 - **NIST CSF PR.IP-3**: Configuration change control processes
@@ -541,6 +556,7 @@ This validation system aligns with:
 ## Support and Feedback
 
 For questions, issues, or feedback:
+
 - Technical Support: [Your support channel]
 - Feature Requests: [Your GitHub/feedback system]
 - Documentation: [Your docs site]

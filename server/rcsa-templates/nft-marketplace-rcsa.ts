@@ -1,6 +1,6 @@
 /**
  * NFT Marketplace Compliance RCSA-Enhanced Control Templates
- * 
+ *
  * This file contains 15 Risk Control Self-Assessment (RCSA) enhanced controls
  * for NFT marketplace regulatory frameworks:
  * - Creator and Seller Verification (4 controls)
@@ -12,7 +12,7 @@
 import type { RCSAEnhancedControl, RCSARiskScoring, RCSATestProcedure } from "./emerging-rcsa";
 
 function createNFTControl(
-  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">
+  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">,
 ): RCSAEnhancedControl {
   return {
     ...params,
@@ -43,8 +43,8 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Identity document storage and retention logs",
         "Sanctions screening results and PEP checks",
         "Verification tier assignment documentation",
-        "Periodic re-verification schedules and completions"
-      ]
+        "Periodic re-verification schedules and completions",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -52,24 +52,26 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "NFT-CREATOR-001-T1",
-        description: "Review sample of creator onboarding records to verify KYC completion and document retention",
+        description:
+          "Review sample of creator onboarding records to verify KYC completion and document retention",
         testType: "inspection",
         sampleSize: "25 creator accounts across verification tiers",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NFT-CREATOR-001-T2",
-        description: "Reperform sanctions screening on sample of verified creators to confirm accuracy",
+        description:
+          "Reperform sanctions screening on sample of verified creators to confirm accuracy",
         testType: "reperformance",
         sampleSize: "50 randomly selected verified creators",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NFT-CREATOR-001-T3",
@@ -77,23 +79,30 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "3 compliance team members",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: [
       "MiCA Art. 68 (CASP Requirements)",
       "FATF Recommendation 10 (Customer Due Diligence)",
       "5AMLD Art. 13",
       "FinCEN AML Requirements",
-      "EU AI Act Art. 52 (Transparency)"
+      "EU AI Act Art. 52 (Transparency)",
     ],
-    industryRelevance: ["nft_marketplace", "art_market", "gaming", "collectibles", "digital_assets"],
+    industryRelevance: [
+      "nft_marketplace",
+      "art_market",
+      "gaming",
+      "collectibles",
+      "digital_assets",
+    ],
     priority: "critical",
-    implementationGuidance: "Implement tiered KYC based on creator volume and value thresholds. Integrate with identity verification providers (Jumio, Onfido). Establish risk-based re-verification cycles. Create escalation paths for high-risk creators including enhanced due diligence.",
+    implementationGuidance:
+      "Implement tiered KYC based on creator volume and value thresholds. Integrate with identity verification providers (Jumio, Onfido). Establish risk-based re-verification cycles. Create escalation paths for high-risk creators including enhanced due diligence.",
     controlOwner: "Chief Compliance Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 2. Seller Wallet Verification
@@ -112,8 +121,8 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Wallet-to-identity mapping records",
         "Blockchain analytics risk reports for connected wallets",
         "Multi-wallet approval documentation",
-        "Wallet change audit trail"
-      ]
+        "Wallet change audit trail",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -121,16 +130,17 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
         procedureId: "NFT-SELLER-002-T1",
-        description: "Verify wallet signature validation is enforced for all connected seller wallets",
+        description:
+          "Verify wallet signature validation is enforced for all connected seller wallets",
         testType: "reperformance",
         sampleSize: "30 seller wallet connections",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NFT-SELLER-002-T2",
@@ -138,22 +148,29 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All wallets flagged as medium or high risk",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: [
       "MiCA Art. 76 (Transfer of Crypto-Assets)",
       "Travel Rule (FATF Recommendation 16)",
       "OFAC Sanctions Compliance",
-      "UK FCA Crypto Registration"
+      "UK FCA Crypto Registration",
     ],
-    industryRelevance: ["nft_marketplace", "art_market", "gaming", "collectibles", "cryptocurrency"],
+    industryRelevance: [
+      "nft_marketplace",
+      "art_market",
+      "gaming",
+      "collectibles",
+      "cryptocurrency",
+    ],
     priority: "high",
-    implementationGuidance: "Implement EIP-4361 (Sign-In with Ethereum) or equivalent for wallet verification. Integrate blockchain analytics (Chainalysis, Elliptic) for wallet risk scoring. Establish wallet risk thresholds triggering enhanced review. Maintain immutable audit log of wallet-identity linkages.",
+    implementationGuidance:
+      "Implement EIP-4361 (Sign-In with Ethereum) or equivalent for wallet verification. Integrate blockchain analytics (Chainalysis, Elliptic) for wallet risk scoring. Establish wallet risk thresholds triggering enhanced review. Maintain immutable audit log of wallet-identity linkages.",
     controlOwner: "Platform Security Lead",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 3. Verified Creator Badge Program
@@ -172,8 +189,8 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Badge award and revocation decision records",
         "Creator compliance score calculations",
         "Badge status change audit logs",
-        "Appeal and reinstatement process records"
-      ]
+        "Appeal and reinstatement process records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -181,7 +198,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -190,7 +207,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "20 recently verified creators",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "NFT-VERIFY-003-T2",
@@ -198,22 +215,23 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All badge revocations in period",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: [
       "FTC Act Section 5 (Unfair or Deceptive Acts)",
       "EU Consumer Rights Directive",
       "Digital Services Act Art. 26 (Trader Traceability)",
-      "California Consumer Legal Remedies Act"
+      "California Consumer Legal Remedies Act",
     ],
     industryRelevance: ["nft_marketplace", "art_market", "collectibles", "social_platforms"],
     priority: "medium",
-    implementationGuidance: "Design clear badge tiers (verified, top creator, etc.) with transparent criteria. Implement automated monitoring for compliance violations. Create appeal process with defined SLAs. Display verification status prominently in marketplace UI.",
+    implementationGuidance:
+      "Design clear badge tiers (verified, top creator, etc.) with transparent criteria. Implement automated monitoring for compliance violations. Create appeal process with defined SLAs. Display verification status prominently in marketplace UI.",
     controlOwner: "Trust and Safety Director",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 4. Royalty Rights Verification and Enforcement
@@ -232,8 +250,8 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Secondary sale royalty payment logs",
         "Royalty payment reconciliation reports",
         "Royalty dispute case files and resolutions",
-        "Smart contract royalty parameter audit logs"
-      ]
+        "Smart contract royalty parameter audit logs",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -241,16 +259,17 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 3,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
         procedureId: "NFT-ROYALTY-004-T1",
-        description: "Reconcile royalty payments against secondary sale records for sample collections",
+        description:
+          "Reconcile royalty payments against secondary sale records for sample collections",
         testType: "reperformance",
         sampleSize: "15 high-volume collections",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NFT-ROYALTY-004-T2",
@@ -258,22 +277,23 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All royalty disputes in period",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: [
       "EU Copyright Directive Art. 18 (Transparency Obligation)",
       "Berne Convention for the Protection of Literary and Artistic Works",
       "WIPO Copyright Treaty",
-      "California Resale Royalty Act"
+      "California Resale Royalty Act",
     ],
     industryRelevance: ["nft_marketplace", "art_market", "gaming", "music", "collectibles"],
     priority: "high",
-    implementationGuidance: "Implement ERC-2981 royalty standard or marketplace-level enforcement. Create transparent royalty disclosure in listing UI. Build automated royalty distribution system. Establish clear dispute resolution process with escrow capabilities.",
+    implementationGuidance:
+      "Implement ERC-2981 royalty standard or marketplace-level enforcement. Create transparent royalty disclosure in listing UI. Build automated royalty distribution system. Establish clear dispute resolution process with escrow capabilities.",
     controlOwner: "Product Lead - Creator Economy",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -297,8 +317,8 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Counter-notice records and restoration decisions",
         "Repeat infringer strike tracking",
         "Account termination records for repeat infringers",
-        "DMCA policy publication on platform"
-      ]
+        "DMCA policy publication on platform",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -306,7 +326,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -315,7 +335,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All takedown notices in period",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NFT-DMCA-005-T2",
@@ -323,7 +343,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All accounts with 3+ strikes",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NFT-DMCA-005-T3",
@@ -331,22 +351,29 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Registration record",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: [
       "DMCA 17 U.S.C. § 512",
       "EU Copyright Directive Art. 17",
       "Digital Services Act Art. 16 (Notice and Action)",
-      "UK Copyright, Designs and Patents Act 1988"
+      "UK Copyright, Designs and Patents Act 1988",
     ],
-    industryRelevance: ["nft_marketplace", "art_market", "gaming", "collectibles", "content_platforms"],
+    industryRelevance: [
+      "nft_marketplace",
+      "art_market",
+      "gaming",
+      "collectibles",
+      "content_platforms",
+    ],
     priority: "critical",
-    implementationGuidance: "Register designated DMCA agent with Copyright Office. Implement standardized takedown notice form. Create automated workflow for notice processing within 24-48 hours. Build repeat infringer database with automatic strike tracking. Train moderation team on DMCA requirements.",
+    implementationGuidance:
+      "Register designated DMCA agent with Copyright Office. Implement standardized takedown notice form. Create automated workflow for notice processing within 24-48 hours. Build repeat infringer database with automatic strike tracking. Train moderation team on DMCA requirements.",
     controlOwner: "General Counsel",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 6. Counterfeit NFT Detection
@@ -365,8 +392,8 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Detection algorithm performance metrics (precision/recall)",
         "Flagged and removed counterfeit listing logs",
         "False positive review and appeal records",
-        "Collection verification status records"
-      ]
+        "Collection verification status records",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -374,7 +401,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 3,
       residualLikelihood: 3,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -383,7 +410,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "50 known counterfeit NFT submissions",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NFT-COUNTERFEIT-006-T2",
@@ -391,22 +418,23 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All counterfeit appeals in period",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: [
       "FTC Act Section 5 (Deceptive Practices)",
       "Lanham Act 15 U.S.C. § 1125",
       "EU Trademark Regulation",
-      "Digital Services Act Art. 14 (Illegal Content)"
+      "Digital Services Act Art. 14 (Illegal Content)",
     ],
     industryRelevance: ["nft_marketplace", "art_market", "collectibles", "luxury_goods", "gaming"],
     priority: "critical",
-    implementationGuidance: "Implement perceptual hashing for image similarity detection. Build collection verification workflow with creator attestation. Deploy ML models trained on known counterfeit patterns. Create rapid response team for high-value collection protection.",
+    implementationGuidance:
+      "Implement perceptual hashing for image similarity detection. Build collection verification workflow with creator attestation. Deploy ML models trained on known counterfeit patterns. Create rapid response team for high-value collection protection.",
     controlOwner: "Trust and Safety Director",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 7. Prohibited Content Screening
@@ -426,8 +454,8 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Human moderation queue records and decisions",
         "Content removal and account action logs",
         "Appeal review records",
-        "Moderator training completion records"
-      ]
+        "Moderator training completion records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -435,7 +463,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -444,7 +472,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "100 test samples across content categories",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NFT-CONTENT-007-T2",
@@ -452,7 +480,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "50 moderation decisions",
         frequency: "monthly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "NFT-CONTENT-007-T3",
@@ -460,22 +488,29 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All active moderators",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: [
       "Digital Services Act Art. 14-16 (Content Moderation)",
       "18 U.S.C. § 2256 (CSAM)",
       "UK Online Safety Act",
-      "German NetzDG"
+      "German NetzDG",
     ],
-    industryRelevance: ["nft_marketplace", "art_market", "gaming", "social_platforms", "collectibles"],
+    industryRelevance: [
+      "nft_marketplace",
+      "art_market",
+      "gaming",
+      "social_platforms",
+      "collectibles",
+    ],
     priority: "critical",
-    implementationGuidance: "Deploy multi-modal content classification (image, video, text). Implement age-appropriate content gating. Create tiered moderation queue with priority scoring. Establish 24/7 emergency response for severe violations. Partner with NCMEC for CSAM hash matching.",
+    implementationGuidance:
+      "Deploy multi-modal content classification (image, video, text). Implement age-appropriate content gating. Create tiered moderation queue with priority scoring. Establish 24/7 emergency response for severe violations. Partner with NCMEC for CSAM hash matching.",
     controlOwner: "Head of Trust and Safety",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 8. IP Rights Dispute Resolution
@@ -495,8 +530,8 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Evidence submission and review records",
         "Resolution decisions with rationale",
         "Appeal records and outcomes",
-        "Dispute resolution timeline metrics"
-      ]
+        "Dispute resolution timeline metrics",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -504,7 +539,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 3,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -513,7 +548,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "20 closed IP disputes",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "NFT-DISPUTE-008-T2",
@@ -521,22 +556,23 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All disputes closed in period",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: [
       "WIPO Arbitration and Mediation Center Rules",
       "ICANN UDRP",
       "Digital Services Act Art. 21 (Out-of-Court Dispute Resolution)",
-      "EU Directive on Representative Actions"
+      "EU Directive on Representative Actions",
     ],
     industryRelevance: ["nft_marketplace", "art_market", "collectibles", "gaming", "entertainment"],
     priority: "high",
-    implementationGuidance: "Create online dispute resolution portal with secure evidence upload. Develop decision framework with clear IP ownership criteria. Partner with arbitration provider for complex cases. Implement escrow for disputed sales proceeds.",
+    implementationGuidance:
+      "Create online dispute resolution portal with secure evidence upload. Develop decision framework with clear IP ownership criteria. Partner with arbitration provider for complex cases. Implement escrow for disputed sales proceeds.",
     controlOwner: "Legal Operations Manager",
     frequency: "as_needed",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ============================================================================
@@ -560,8 +596,8 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Investigation case files for high-value transactions",
         "SAR filing records and acknowledgments",
         "Transaction monitoring system configuration records",
-        "Threshold calibration analysis"
-      ]
+        "Threshold calibration analysis",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -569,7 +605,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -578,7 +614,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "50 synthetic suspicious transaction scenarios",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NFT-AML-009-T2",
@@ -586,7 +622,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "30 high-value transaction alerts",
         frequency: "monthly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "NFT-AML-009-T3",
@@ -594,23 +630,30 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All SARs filed in period",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: [
       "MiCA Art. 76-77 (Transfer Requirements)",
       "Bank Secrecy Act / FinCEN Requirements",
       "FATF Recommendation 20 (Suspicious Transaction Reporting)",
       "5AMLD/6AMLD",
-      "UK Money Laundering Regulations"
+      "UK Money Laundering Regulations",
     ],
-    industryRelevance: ["nft_marketplace", "art_market", "collectibles", "cryptocurrency", "financial_services"],
+    industryRelevance: [
+      "nft_marketplace",
+      "art_market",
+      "collectibles",
+      "cryptocurrency",
+      "financial_services",
+    ],
     priority: "critical",
-    implementationGuidance: "Define risk-based thresholds (e.g., $10K+ transactions for enhanced review). Integrate Chainalysis/Elliptic for blockchain analytics. Build case management system for investigations. Establish SAR filing workflow with legal review. Implement CTR-equivalent reporting where required.",
+    implementationGuidance:
+      "Define risk-based thresholds (e.g., $10K+ transactions for enhanced review). Integrate Chainalysis/Elliptic for blockchain analytics. Build case management system for investigations. Establish SAR filing workflow with legal review. Implement CTR-equivalent reporting where required.",
     controlOwner: "Chief AML Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 10. Wash Trading Detection
@@ -630,8 +673,8 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Flagged wash trading incident logs",
         "Investigation and enforcement action records",
         "Trading data exclusion from public metrics",
-        "Account suspension records for wash trading"
-      ]
+        "Account suspension records for wash trading",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -639,7 +682,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 3,
       residualLikelihood: 3,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -648,7 +691,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "25 synthetic wash trading scenarios",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NFT-WASH-010-T2",
@@ -656,22 +699,29 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All wash trading cases in period",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: [
       "MiCA Art. 91 (Market Abuse Provisions)",
       "Securities Exchange Act Section 9(a)(2)",
       "FTC Act Section 5 (Unfair Practices)",
-      "EU Market Abuse Regulation Art. 12"
+      "EU Market Abuse Regulation Art. 12",
     ],
-    industryRelevance: ["nft_marketplace", "art_market", "collectibles", "cryptocurrency", "gaming"],
+    industryRelevance: [
+      "nft_marketplace",
+      "art_market",
+      "collectibles",
+      "cryptocurrency",
+      "gaming",
+    ],
     priority: "high",
-    implementationGuidance: "Implement graph-based wallet clustering algorithms. Detect circular transaction patterns within time windows. Flag transactions between wallets with common ownership indicators. Exclude identified wash trades from volume metrics. Establish graduated penalties from warnings to permanent bans.",
+    implementationGuidance:
+      "Implement graph-based wallet clustering algorithms. Detect circular transaction patterns within time windows. Flag transactions between wallets with common ownership indicators. Exclude identified wash trades from volume metrics. Establish graduated penalties from warnings to permanent bans.",
     controlOwner: "Head of Market Surveillance",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 11. Sanctions Screening
@@ -691,8 +741,8 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Positive match alert logs and disposition",
         "Blocked user and wallet records",
         "Sanctions list update implementation logs",
-        "False positive review documentation"
-      ]
+        "False positive review documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -700,7 +750,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 1,
-      residualImpact: 5
+      residualImpact: 5,
     },
     testProcedures: [
       {
@@ -709,7 +759,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "25 known sanctioned wallet addresses",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NFT-SANCTIONS-011-T2",
@@ -717,7 +767,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All list updates in period",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NFT-SANCTIONS-011-T3",
@@ -725,22 +775,29 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All positive matches in period",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: [
       "OFAC Regulations 31 CFR Part 500",
       "EU Council Regulations (Sanctions)",
       "UK Sanctions and Anti-Money Laundering Act 2018",
-      "MiCA Art. 68 (CASP Authorization Requirements)"
+      "MiCA Art. 68 (CASP Authorization Requirements)",
     ],
-    industryRelevance: ["nft_marketplace", "cryptocurrency", "financial_services", "art_market", "collectibles"],
+    industryRelevance: [
+      "nft_marketplace",
+      "cryptocurrency",
+      "financial_services",
+      "art_market",
+      "collectibles",
+    ],
     priority: "critical",
-    implementationGuidance: "Integrate OFAC SDN, Consolidated Sanctions lists, and blockchain-specific sanctions addresses (e.g., Tornado Cash). Implement real-time API screening at transaction time. Block sanctioned jurisdiction IPs. Update screening lists within 24 hours of publication. Create escalation path for potential matches.",
+    implementationGuidance:
+      "Integrate OFAC SDN, Consolidated Sanctions lists, and blockchain-specific sanctions addresses (e.g., Tornado Cash). Implement real-time API screening at transaction time. Block sanctioned jurisdiction IPs. Update screening lists within 24 hours of publication. Create escalation path for potential matches.",
     controlOwner: "Chief Compliance Officer",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 12. Transaction Pattern Analysis
@@ -760,8 +817,8 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Anomaly detection alert logs",
         "Pattern-triggered investigation records",
         "Model performance and tuning records",
-        "Typology update and enhancement logs"
-      ]
+        "Typology update and enhancement logs",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -769,7 +826,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 3,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -778,7 +835,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "20 synthetic ML pattern scenarios",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NFT-PATTERN-012-T2",
@@ -786,22 +843,29 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "50 pattern-triggered alerts",
         frequency: "monthly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: [
       "FATF Guidance on Virtual Assets and VASPs",
       "FinCEN Advisory on NFTs",
       "5AMLD/6AMLD Risk-Based Approach",
-      "MiCA Art. 76-77"
+      "MiCA Art. 76-77",
     ],
-    industryRelevance: ["nft_marketplace", "art_market", "collectibles", "cryptocurrency", "financial_services"],
+    industryRelevance: [
+      "nft_marketplace",
+      "art_market",
+      "collectibles",
+      "cryptocurrency",
+      "financial_services",
+    ],
     priority: "high",
-    implementationGuidance: "Document NFT-specific ML typologies (rapid flipping, pricing anomalies, mixer interactions). Deploy ML models for anomaly detection. Implement velocity rules for rapid transaction sequences. Create alert correlation to link related suspicious activities. Update typologies based on regulatory guidance and industry trends.",
+    implementationGuidance:
+      "Document NFT-specific ML typologies (rapid flipping, pricing anomalies, mixer interactions). Deploy ML models for anomaly detection. Implement velocity rules for rapid transaction sequences. Create alert correlation to link related suspicious activities. Update typologies based on regulatory guidance and industry trends.",
     controlOwner: "AML Analytics Lead",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ============================================================================
@@ -825,8 +889,8 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Fee schedule documentation and version history",
         "Gas estimation accuracy analysis",
         "Consumer complaint records related to pricing",
-        "A/B testing records for disclosure clarity"
-      ]
+        "A/B testing records for disclosure clarity",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -834,7 +898,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -843,7 +907,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "observation",
         sampleSize: "Full purchase flow across 5 transaction types",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "NFT-PRICE-013-T2",
@@ -851,7 +915,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "100 completed transactions",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NFT-PRICE-013-T3",
@@ -859,23 +923,24 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All pricing-related complaints",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: [
       "FTC Act Section 5 (Unfair or Deceptive Acts)",
       "EU Consumer Rights Directive Art. 6",
       "Digital Services Act Art. 26",
       "California Consumer Protection Act",
-      "MiCA Art. 68 (Fair Treatment)"
+      "MiCA Art. 68 (Fair Treatment)",
     ],
     industryRelevance: ["nft_marketplace", "art_market", "gaming", "collectibles", "e-commerce"],
     priority: "high",
-    implementationGuidance: "Display all-in pricing prominently. Show fee breakdown (platform fee, creator royalty, gas estimate). Provide gas price selector with cost implications. Implement pre-transaction cost confirmation. Track and reduce drip pricing complaints.",
+    implementationGuidance:
+      "Display all-in pricing prominently. Show fee breakdown (platform fee, creator royalty, gas estimate). Provide gas price selector with cost implications. Implement pre-transaction cost confirmation. Track and reduce drip pricing complaints.",
     controlOwner: "Head of Product",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 14. Buyer Rights and Refund Policy
@@ -895,8 +960,8 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Cancellation and refund policy documentation",
         "Dispute resolution case records",
         "Consumer acknowledgment logs",
-        "Help center documentation coverage"
-      ]
+        "Help center documentation coverage",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -904,7 +969,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 3,
       residualLikelihood: 2,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -913,7 +978,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All buyer-facing legal documents",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "NFT-BUYER-014-T2",
@@ -921,23 +986,24 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 buyer disputes",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: [
       "EU Consumer Rights Directive Art. 5-6",
       "FTC Cooling-Off Rule",
       "California Consumer Legal Remedies Act",
       "Digital Services Act Art. 21",
-      "MiCA Art. 68 (Consumer Protection)"
+      "MiCA Art. 68 (Consumer Protection)",
     ],
     industryRelevance: ["nft_marketplace", "art_market", "gaming", "collectibles", "e-commerce"],
     priority: "medium",
-    implementationGuidance: "Create plain-language buyer rights summary. Implement click-to-accept for key disclosures. Build accessible dispute resolution portal. Define refund eligibility criteria (fraudulent listings, failed transactions). Track buyer satisfaction with dispute outcomes.",
+    implementationGuidance:
+      "Create plain-language buyer rights summary. Implement click-to-accept for key disclosures. Build accessible dispute resolution portal. Define refund eligibility criteria (fraudulent listings, failed transactions). Track buyer satisfaction with dispute outcomes.",
     controlOwner: "General Counsel",
     frequency: "annual",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 15. NFT Authenticity and Provenance Disclosure
@@ -957,8 +1023,8 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Creator verification status accuracy audits",
         "Consumer research on disclosure effectiveness",
         "Smart contract audit availability records",
-        "Ownership history display accuracy testing"
-      ]
+        "Ownership history display accuracy testing",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -966,7 +1032,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -975,7 +1041,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "50 NFT listings across collections",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NFT-AUTHENTIC-015-T2",
@@ -983,7 +1049,7 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "30 verified creator listings",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "NFT-AUTHENTIC-015-T3",
@@ -991,23 +1057,23 @@ export const NFT_MARKETPLACE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "20 platform users",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: [
       "FTC Guides for Jewelry and Precious Metals (by analogy)",
       "UCC Article 2 (Merchantability)",
       "EU Consumer Rights Directive",
       "Art Market Principles and Best Practices",
-      "MiCA Art. 68 (Information Requirements)"
+      "MiCA Art. 68 (Information Requirements)",
     ],
     industryRelevance: ["nft_marketplace", "art_market", "collectibles", "luxury_goods", "gaming"],
     priority: "high",
-    implementationGuidance: "Display complete ownership history with blockchain links. Show creator verification tier prominently. Provide smart contract address and verification status. Implement provenance certificates for high-value NFTs. Link to external contract audits where available.",
+    implementationGuidance:
+      "Display complete ownership history with blockchain links. Show creator verification tier prominently. Provide smart contract address and verification status. Implement provenance certificates for high-value NFTs. Link to external contract audits where available.",
     controlOwner: "Head of Product",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
-  })
+    maturityLevel: "managed",
+  }),
 ];
-

@@ -6,16 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Workflow,
-  Zap,
-  ArrowDown,
-  Play,
-  Pause,
-  CheckCircle,
-  XCircle,
-  Clock,
-} from "lucide-react";
+import { Workflow, Zap, ArrowDown, Play, Pause, CheckCircle, XCircle, Clock } from "lucide-react";
 
 interface CascadeStep {
   name: string;
@@ -57,7 +48,10 @@ function timeAgo(dateStr: string): string {
   return `${Math.floor(hours / 24)}d ago`;
 }
 
-const executionStatusStyles: Record<string, { variant: "success" | "default" | "destructive" | "secondary"; pulse?: boolean }> = {
+const executionStatusStyles: Record<
+  string,
+  { variant: "success" | "default" | "destructive" | "secondary"; pulse?: boolean }
+> = {
   completed: { variant: "success" },
   running: { variant: "default", pulse: true },
   failed: { variant: "destructive" },
@@ -98,8 +92,12 @@ export default function CascadeWorkflowPanel() {
       <CardContent>
         <Tabs defaultValue="definitions">
           <TabsList>
-            <TabsTrigger value="definitions" data-testid="tab-definitions">Cascade Definitions</TabsTrigger>
-            <TabsTrigger value="executions" data-testid="tab-executions">Execution History</TabsTrigger>
+            <TabsTrigger value="definitions" data-testid="tab-definitions">
+              Cascade Definitions
+            </TabsTrigger>
+            <TabsTrigger value="executions" data-testid="tab-executions">
+              Execution History
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="definitions">
@@ -139,7 +137,10 @@ export default function CascadeWorkflowPanel() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="text-sm font-semibold">{def.name}</span>
-                            <Badge variant={def.isActive ? "success" : "secondary"} className="no-default-hover-elevate">
+                            <Badge
+                              variant={def.isActive ? "success" : "secondary"}
+                              className="no-default-hover-elevate"
+                            >
                               {def.isActive ? "Active" : "Inactive"}
                             </Badge>
                           </div>
@@ -162,7 +163,7 @@ export default function CascadeWorkflowPanel() {
                           <Zap className="h-3 w-3" />
                           Trigger: {def.triggerEventType}
                         </span>
-                        <span>{(def.steps?.length ?? 0)} steps</span>
+                        <span>{def.steps?.length ?? 0} steps</span>
                         <span>{def.executionCount} executions</span>
                         {def.lastExecutedAt && (
                           <span className="flex items-center gap-1">
@@ -183,7 +184,10 @@ export default function CascadeWorkflowPanel() {
                             .map((step, idx) => (
                               <div key={idx} className="flex items-center gap-1">
                                 <ArrowDown className="h-3 w-3 text-muted-foreground" />
-                                <Badge variant="secondary" className="no-default-hover-elevate text-xs">
+                                <Badge
+                                  variant="secondary"
+                                  className="no-default-hover-elevate text-xs"
+                                >
                                   {step.name || step.action}
                                 </Badge>
                               </div>
@@ -216,17 +220,26 @@ export default function CascadeWorkflowPanel() {
               <ScrollArea className="h-[500px]">
                 <div className="space-y-2 pr-3">
                   {executions.map((exec) => {
-                    const style = executionStatusStyles[exec.status] || executionStatusStyles.pending;
+                    const style =
+                      executionStatusStyles[exec.status] || executionStatusStyles.pending;
                     return (
                       <div
                         key={exec.id}
                         className="rounded-md border p-3 flex items-center gap-3 flex-wrap"
                         data-testid={`execution-${exec.id}`}
                       >
-                        {exec.status === "completed" && <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />}
-                        {exec.status === "failed" && <XCircle className="h-4 w-4 text-red-500 shrink-0" />}
-                        {exec.status === "running" && <Play className="h-4 w-4 text-blue-500 shrink-0 animate-pulse" />}
-                        {exec.status === "pending" && <Pause className="h-4 w-4 text-gray-400 shrink-0" />}
+                        {exec.status === "completed" && (
+                          <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />
+                        )}
+                        {exec.status === "failed" && (
+                          <XCircle className="h-4 w-4 text-red-500 shrink-0" />
+                        )}
+                        {exec.status === "running" && (
+                          <Play className="h-4 w-4 text-blue-500 shrink-0 animate-pulse" />
+                        )}
+                        {exec.status === "pending" && (
+                          <Pause className="h-4 w-4 text-gray-400 shrink-0" />
+                        )}
 
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
@@ -242,7 +255,9 @@ export default function CascadeWorkflowPanel() {
                         </div>
 
                         <div className="flex items-center gap-3 text-xs text-muted-foreground shrink-0 flex-wrap">
-                          <span>{exec.stepsCompleted}/{exec.stepsTotal} steps</span>
+                          <span>
+                            {exec.stepsCompleted}/{exec.stepsTotal} steps
+                          </span>
                           {exec.duration != null && <span>{exec.duration}ms</span>}
                           <span className="flex items-center gap-1">
                             <Clock className="h-3 w-3" />

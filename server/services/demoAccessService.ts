@@ -61,8 +61,8 @@ export async function validateDemoToken(token: string): Promise<DemoAccessLink |
         eq(demoAccessLinks.token, token),
         eq(demoAccessLinks.isActive, true),
         isNull(demoAccessLinks.revokedAt),
-        gt(demoAccessLinks.expiresAt, new Date())
-      )
+        gt(demoAccessLinks.expiresAt, new Date()),
+      ),
     )
     .limit(1);
 
@@ -82,9 +82,7 @@ export async function validateDemoToken(token: string): Promise<DemoAccessLink |
 }
 
 export async function listDemoLinks(createdByUserId?: string) {
-  const conditions = createdByUserId
-    ? [eq(demoAccessLinks.createdByUserId, createdByUserId)]
-    : [];
+  const conditions = createdByUserId ? [eq(demoAccessLinks.createdByUserId, createdByUserId)] : [];
 
   const links = await db
     .select()
@@ -95,10 +93,7 @@ export async function listDemoLinks(createdByUserId?: string) {
   const now = new Date();
   return links.map((link) => ({
     ...link,
-    isValid:
-      link.isActive === true &&
-      link.revokedAt === null &&
-      link.expiresAt > now,
+    isValid: link.isActive === true && link.revokedAt === null && link.expiresAt > now,
   }));
 }
 
@@ -143,10 +138,7 @@ export async function getDemoLinkStats(linkId: string) {
     expiresAt: link.expiresAt,
     isActive: link.isActive,
     revokedAt: link.revokedAt,
-    isValid:
-      link.isActive === true &&
-      link.revokedAt === null &&
-      link.expiresAt > now,
+    isValid: link.isActive === true && link.revokedAt === null && link.expiresAt > now,
   };
 }
 

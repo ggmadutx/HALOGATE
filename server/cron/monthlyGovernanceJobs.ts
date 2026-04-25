@@ -22,21 +22,21 @@
  *   - ISO 27001 Clause 9.3 (management review)
  */
 
-import crypto from 'crypto';
-import { db } from '../db';
-import { sql, eq, gte, and, count } from 'drizzle-orm';
-import { logger } from '../logger';
-import { registerScheduledJob } from '../services/unifiedJobScheduler';
-import { MandatoryRulesChecker } from '../services/mandatoryRulesChecker';
-import type { MandatoryRulesReport } from '../services/mandatoryRulesChecker';
-import { calculateAuditReadiness } from '../services/auditReadinessCalculator';
-import { notifyOrg, notifyAllOrgs } from '../services/complianceNotificationService';
-import { sendSlackNotification } from '../utils/notifications';
-import { orgProfiles, evidenceItems } from '@shared/schema';
-import { tenantStorage, createTenantContext } from '../lib/asyncTenantContext';
+import crypto from "crypto";
+import { db } from "../db";
+import { sql, eq, gte, and, count } from "drizzle-orm";
+import { logger } from "../logger";
+import { registerScheduledJob } from "../services/unifiedJobScheduler";
+import { MandatoryRulesChecker } from "../services/mandatoryRulesChecker";
+import type { MandatoryRulesReport } from "../services/mandatoryRulesChecker";
+import { calculateAuditReadiness } from "../services/auditReadinessCalculator";
+import { notifyOrg, notifyAllOrgs } from "../services/complianceNotificationService";
+import { sendSlackNotification } from "../utils/notifications";
+import { orgProfiles, evidenceItems } from "@shared/schema";
+import { tenantStorage, createTenantContext } from "../lib/asyncTenantContext";
 
-const MONTHLY_GOVERNANCE_SCHEDULE = process.env.MONTHLY_GOVERNANCE_SCHEDULE || '0 7 1 * *';
-const MONTHLY_GOVERNANCE_ENABLED = process.env.MONTHLY_GOVERNANCE_ENABLED !== 'false';
+const MONTHLY_GOVERNANCE_SCHEDULE = process.env.MONTHLY_GOVERNANCE_SCHEDULE || "0 7 1 * *";
+const MONTHLY_GOVERNANCE_ENABLED = process.env.MONTHLY_GOVERNANCE_ENABLED !== "false";
 
 interface MonthlyEvidenceSummary {
   totalCollected: number;
@@ -85,8 +85,18 @@ interface MonthlyGovernanceReport {
 }
 
 const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 
 function getReportPeriod(): { label: string; startDate: Date; endDate: Date } {
@@ -97,14 +107,21 @@ function getReportPeriod(): { label: string; startDate: Date; endDate: Date } {
   return { label, startDate, endDate };
 }
 
-function getReportPeriodForMonth(year: number, month: number): { label: string; startDate: Date; endDate: Date } {
+function getReportPeriodForMonth(
+  year: number,
+  month: number,
+): { label: string; startDate: Date; endDate: Date } {
   const startDate = new Date(year, month, 1);
   const endDate = new Date(year, month + 1, 0, 23, 59, 59, 999);
   const label = `${MONTH_NAMES[month]} ${year}`;
   return { label, startDate, endDate };
 }
 
-async function getEvidenceSummary(orgProfileId: string, startDate: Date, endDate: Date): Promise<MonthlyEvidenceSummary> {
+async function getEvidenceSummary(
+  orgProfileId: string,
+  startDate: Date,
+  endDate: Date,
+): Promise<MonthlyEvidenceSummary> {
   try {
     const collected = await db.execute(
       sql`SELECT document_type, COUNT(*)::int as cnt
@@ -112,14 +129,14 @@ async function getEvidenceSummary(orgProfileId: string, startDate: Date, endDate
           WHERE org_profile_id = ${orgProfileId}
             AND created_at >= ${startDate}
             AND created_at <= ${endDate}
-          GROUP BY document_type`
+          GROUP BY document_type`,
     );
 
     const rows = Array.isArray(collected) ? collected : (collected as any).rows || [];
     const byType: Record<string, number> = {};
     let totalCollected = 0;
     for (const row of rows) {
-      const docType = (row as any).document_type || 'unknown';
+      const docType = (row as any).document_type || "unknown";
       const cnt = parseInt((row as any).cnt, 10) || 0;
       byType[docType] = cnt;
       totalCollected += cnt;
@@ -130,9 +147,11 @@ async function getEvidenceSummary(orgProfileId: string, startDate: Date, endDate
           WHERE org_profile_id = ${orgProfileId}
             AND created_at >= ${startDate}
             AND created_at <= ${endDate}
-            AND attestation_status IN ('anchored', 'attested')`
+            AND attestation_status IN ('anchored', 'attested')`,
     );
-    const attestedRows = Array.isArray(attestedResult) ? attestedResult : (attestedResult as any).rows || [];
+    const attestedRows = Array.isArray(attestedResult)
+      ? attestedResult
+      : (attestedResult as any).rows || [];
     const attestedCount = parseInt((attestedRows[0] as any)?.cnt, 10) || 0;
 
     const expiredResult = await db.execute(
@@ -140,19 +159,26 @@ async function getEvidenceSummary(orgProfileId: string, startDate: Date, endDate
           WHERE org_profile_id = ${orgProfileId}
             AND status = 'expired'
             AND updated_at >= ${startDate}
-            AND updated_at <= ${endDate}`
+            AND updated_at <= ${endDate}`,
     );
-    const expiredRows = Array.isArray(expiredResult) ? expiredResult : (expiredResult as any).rows || [];
+    const expiredRows = Array.isArray(expiredResult)
+      ? expiredResult
+      : (expiredResult as any).rows || [];
     const expiredCount = parseInt((expiredRows[0] as any)?.cnt, 10) || 0;
 
     return { totalCollected, byType, attestedCount, expiredCount };
   } catch (err) {
-    logger.warn(`[MonthlyGovernance] Evidence summary failed for org ${orgProfileId}`, { error: err });
+    logger.warn(`[MonthlyGovernance] Evidence summary failed for org ${orgProfileId}`, {
+      error: err,
+    });
     return { totalCollected: 0, byType: {}, attestedCount: 0, expiredCount: 0 };
   }
 }
 
-async function getComplianceJobsSummary(startDate: Date, endDate: Date): Promise<{ totalRuns: number; successfulRuns: number; failedRuns: number }> {
+async function getComplianceJobsSummary(
+  startDate: Date,
+  endDate: Date,
+): Promise<{ totalRuns: number; successfulRuns: number; failedRuns: number }> {
   try {
     const result = await db.execute(
       sql`SELECT
@@ -161,7 +187,7 @@ async function getComplianceJobsSummary(startDate: Date, endDate: Date): Promise
             COUNT(*) FILTER (WHERE failed > 0)::int as with_failures
           FROM mandatory_rules_runs
           WHERE created_at >= ${startDate}
-            AND created_at <= ${endDate}`
+            AND created_at <= ${endDate}`,
     );
     const rows = Array.isArray(result) ? result : (result as any).rows || [];
     const row = rows[0] as any;
@@ -171,12 +197,14 @@ async function getComplianceJobsSummary(startDate: Date, endDate: Date): Promise
       failedRuns: parseInt(row?.with_failures, 10) || 0,
     };
   } catch (err) {
-    logger.warn('[MonthlyGovernance] Compliance jobs summary failed', { error: err });
+    logger.warn("[MonthlyGovernance] Compliance jobs summary failed", { error: err });
     return { totalRuns: 0, successfulRuns: 0, failedRuns: 0 };
   }
 }
 
-async function getCertificateStatus(orgProfileId: string): Promise<{ active: number; expiringSoon: number; expired: number }> {
+async function getCertificateStatus(
+  orgProfileId: string,
+): Promise<{ active: number; expiringSoon: number; expired: number }> {
   try {
     const now = new Date();
     const thirtyDaysOut = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
@@ -186,7 +214,7 @@ async function getCertificateStatus(orgProfileId: string): Promise<{ active: num
             COUNT(*) FILTER (WHERE status = 'active' AND expiry_date <= ${thirtyDaysOut} AND expiry_date > ${now})::int as expiring_soon,
             COUNT(*) FILTER (WHERE status = 'expired' OR (expiry_date IS NOT NULL AND expiry_date <= ${now}))::int as expired
           FROM audit_certifications
-          WHERE org_profile_id = ${orgProfileId}`
+          WHERE org_profile_id = ${orgProfileId}`,
     );
     const rows = Array.isArray(result) ? result : (result as any).rows || [];
     const row = rows[0] as any;
@@ -196,12 +224,16 @@ async function getCertificateStatus(orgProfileId: string): Promise<{ active: num
       expired: parseInt(row?.expired, 10) || 0,
     };
   } catch (err) {
-    logger.warn(`[MonthlyGovernance] Certificate status check failed for org ${orgProfileId}`, { error: err });
+    logger.warn(`[MonthlyGovernance] Certificate status check failed for org ${orgProfileId}`, {
+      error: err,
+    });
     return { active: 0, expiringSoon: 0, expired: 0 };
   }
 }
 
-async function getOpenFindings(orgProfileId: string): Promise<{ critical: number; high: number; medium: number; low: number }> {
+async function getOpenFindings(
+  orgProfileId: string,
+): Promise<{ critical: number; high: number; medium: number; low: number }> {
   try {
     const result = await db.execute(
       sql`SELECT
@@ -211,7 +243,7 @@ async function getOpenFindings(orgProfileId: string): Promise<{ critical: number
             COUNT(*) FILTER (WHERE severity = 'low')::int as low
           FROM audit_findings
           WHERE org_profile_id = ${orgProfileId}
-            AND status IN ('identified', 'acknowledged', 'remediation_planned', 'in_remediation')`
+            AND status IN ('identified', 'acknowledged', 'remediation_planned', 'in_remediation')`,
     );
     const rows = Array.isArray(result) ? result : (result as any).rows || [];
     const row = rows[0] as any;
@@ -222,21 +254,30 @@ async function getOpenFindings(orgProfileId: string): Promise<{ critical: number
       low: parseInt(row?.low, 10) || 0,
     };
   } catch (err) {
-    logger.warn(`[MonthlyGovernance] Open findings query failed for org ${orgProfileId}`, { error: err });
+    logger.warn(`[MonthlyGovernance] Open findings query failed for org ${orgProfileId}`, {
+      error: err,
+    });
     return { critical: 0, high: 0, medium: 0, low: 0 };
   }
 }
 
 function buildReportMarkdown(report: MonthlyGovernanceReport): string {
-  const { mandatoryRules, auditReadiness, evidenceSummary, complianceJobsSummary, certificateStatus, openFindings } = report;
+  const {
+    mandatoryRules,
+    auditReadiness,
+    evidenceSummary,
+    complianceJobsSummary,
+    certificateStatus,
+    openFindings,
+  } = report;
 
   const categoryRows = Object.entries(auditReadiness.categoryScores)
     .map(([cat, info]) => `| ${cat} | ${info.percentage}% | ${info.status} |`)
-    .join('\n');
+    .join("\n");
 
   const evidenceTypeRows = Object.entries(evidenceSummary.byType)
     .map(([type, cnt]) => `| ${type} | ${cnt} |`)
-    .join('\n');
+    .join("\n");
 
   return `# Monthly Governance Report
 **Report ID:** ${report.reportId}
@@ -257,9 +298,11 @@ function buildReportMarkdown(report: MonthlyGovernanceReport): string {
 | Failed | ${mandatoryRules.failed} |
 | Warnings | ${mandatoryRules.warnings} |
 
-${mandatoryRules.criticalFailures.length > 0
-    ? `### Critical Failures\n${mandatoryRules.criticalFailures.map(f => `- ❌ ${f}`).join('\n')}`
-    : '✅ **No critical failures detected.**'}
+${
+  mandatoryRules.criticalFailures.length > 0
+    ? `### Critical Failures\n${mandatoryRules.criticalFailures.map((f) => `- ❌ ${f}`).join("\n")}`
+    : "✅ **No critical failures detected.**"
+}
 
 ---
 
@@ -291,7 +334,7 @@ ${categoryRows}
 
 | Type | Count |
 |------|-------|
-${evidenceTypeRows || '| (none) | 0 |'}
+${evidenceTypeRows || "| (none) | 0 |"}
 
 ---
 
@@ -341,19 +384,27 @@ ${evidenceTypeRows || '| (none) | 0 |'}
 `;
 }
 
-async function generateOrgReport(orgProfileId: string, orgName: string, periodOverride?: { label: string; startDate: Date; endDate: Date }): Promise<MonthlyGovernanceReport | null> {
+async function generateOrgReport(
+  orgProfileId: string,
+  orgName: string,
+  periodOverride?: { label: string; startDate: Date; endDate: Date },
+): Promise<MonthlyGovernanceReport | null> {
   const { label: reportPeriod, startDate, endDate } = periodOverride || getReportPeriod();
-  const reportId = `GOV-RPT-${reportPeriod.replace(/\s/g, '-').toUpperCase()}-${orgProfileId.slice(0, 8)}`;
+  const reportId = `GOV-RPT-${reportPeriod.replace(/\s/g, "-").toUpperCase()}-${orgProfileId.slice(0, 8)}`;
   const generatedAt = new Date().toISOString();
 
-  logger.info(`[MonthlyGovernance] Generating report for org "${orgName}" (${orgProfileId}), period: ${reportPeriod}`);
+  logger.info(
+    `[MonthlyGovernance] Generating report for org "${orgName}" (${orgProfileId}), period: ${reportPeriod}`,
+  );
 
   let mandatoryRulesData: MandatoryRulesReport;
   try {
     const checker = new MandatoryRulesChecker();
     mandatoryRulesData = await checker.runAllChecks(orgProfileId);
   } catch (err) {
-    logger.error(`[MonthlyGovernance] Mandatory rules check failed for org ${orgProfileId}`, { error: err });
+    logger.error(`[MonthlyGovernance] Mandatory rules check failed for org ${orgProfileId}`, {
+      error: err,
+    });
     return null;
   }
 
@@ -361,21 +412,27 @@ async function generateOrgReport(orgProfileId: string, orgName: string, periodOv
   try {
     auditReadinessData = await calculateAuditReadiness(orgProfileId as unknown as number);
   } catch (err) {
-    logger.warn(`[MonthlyGovernance] Audit readiness calculation failed for org ${orgProfileId}`, { error: err });
+    logger.warn(`[MonthlyGovernance] Audit readiness calculation failed for org ${orgProfileId}`, {
+      error: err,
+    });
     auditReadinessData = null;
   }
 
-  const [evidenceSummary, complianceJobsSummary, certificateStatus, openFindings] = await Promise.all([
-    getEvidenceSummary(orgProfileId, startDate, endDate),
-    getComplianceJobsSummary(startDate, endDate),
-    getCertificateStatus(orgProfileId),
-    getOpenFindings(orgProfileId),
-  ]);
+  const [evidenceSummary, complianceJobsSummary, certificateStatus, openFindings] =
+    await Promise.all([
+      getEvidenceSummary(orgProfileId, startDate, endDate),
+      getComplianceJobsSummary(startDate, endDate),
+      getCertificateStatus(orgProfileId),
+      getOpenFindings(orgProfileId),
+    ]);
 
   const categoryScores: Record<string, { percentage: number; status: string }> = {};
   if (auditReadinessData?.categories) {
     for (const [key, val] of Object.entries(auditReadinessData.categories)) {
-      categoryScores[key] = { percentage: (val as any).percentage || 0, status: (val as any).status || 'unknown' };
+      categoryScores[key] = {
+        percentage: (val as any).percentage || 0,
+        status: (val as any).status || "unknown",
+      };
     }
   }
 
@@ -390,11 +447,11 @@ async function generateOrgReport(orgProfileId: string, orgName: string, periodOv
       passed: mandatoryRulesData.passed,
       failed: mandatoryRulesData.failed,
       warnings: mandatoryRulesData.warnings,
-      criticalFailures: mandatoryRulesData.criticalFailures.map(f => f.ruleName),
+      criticalFailures: mandatoryRulesData.criticalFailures.map((f) => f.ruleName),
     },
     auditReadiness: {
       overallScore: auditReadinessData?.overallScore ?? 0,
-      overallStatus: auditReadinessData?.overallStatus ?? 'unknown',
+      overallStatus: auditReadinessData?.overallStatus ?? "unknown",
       categoryScores,
       blockerCount: auditReadinessData?.blockers?.length ?? 0,
     },
@@ -402,46 +459,64 @@ async function generateOrgReport(orgProfileId: string, orgName: string, periodOv
     complianceJobsSummary,
     certificateStatus,
     openFindings,
-    reportHash: '',
+    reportHash: "",
   };
 
   const reportJson = JSON.stringify(report);
-  report.reportHash = crypto.createHash('sha256').update(reportJson).digest('hex');
+  report.reportHash = crypto.createHash("sha256").update(reportJson).digest("hex");
 
   return report;
 }
 
-async function persistReportAsEvidence(report: MonthlyGovernanceReport, reportMarkdown: string): Promise<void> {
+async function persistReportAsEvidence(
+  report: MonthlyGovernanceReport,
+  reportMarkdown: string,
+): Promise<void> {
   try {
-    const contentHash = crypto.createHash('sha256').update(reportMarkdown).digest('hex');
+    const contentHash = crypto.createHash("sha256").update(reportMarkdown).digest("hex");
 
     const existing = await db.execute(
       sql`SELECT id FROM evidence_items
           WHERE org_profile_id = ${report.orgProfileId}
             AND content_hash = ${contentHash}
-          LIMIT 1`
+          LIMIT 1`,
     );
     const existingRows = Array.isArray(existing) ? existing : (existing as any).rows || [];
     if (existingRows.length > 0) {
-      logger.info(`[MonthlyGovernance] Report already exists for org ${report.orgProfileId}, period ${report.reportPeriod} — skipping duplicate`);
+      logger.info(
+        `[MonthlyGovernance] Report already exists for org ${report.orgProfileId}, period ${report.reportPeriod} — skipping duplicate`,
+      );
       return;
     }
 
-    await db.insert(evidenceItems).values({
-      orgProfileId: report.orgProfileId,
-      title: `Monthly Governance Report — ${report.reportPeriod}`,
-      description: `Automated monthly governance report covering mandatory rules compliance (${report.mandatoryRules.overallCompliance}%), audit readiness (${report.auditReadiness.overallScore}%), evidence collection, and open findings. Generated for SOC 2 Type I audit trail.`,
-      documentType: 'audit_report',
-      status: 'active',
-      contentHash,
-      hashAlgorithm: 'sha256',
-      tags: ['monthly-governance', 'automated', 'soc2-type1', report.reportPeriod.toLowerCase().replace(/\s/g, '-')],
-      expirationDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
-    }).onConflictDoNothing();
+    await db
+      .insert(evidenceItems)
+      .values({
+        orgProfileId: report.orgProfileId,
+        title: `Monthly Governance Report — ${report.reportPeriod}`,
+        description: `Automated monthly governance report covering mandatory rules compliance (${report.mandatoryRules.overallCompliance}%), audit readiness (${report.auditReadiness.overallScore}%), evidence collection, and open findings. Generated for SOC 2 Type I audit trail.`,
+        documentType: "audit_report",
+        status: "active",
+        contentHash,
+        hashAlgorithm: "sha256",
+        tags: [
+          "monthly-governance",
+          "automated",
+          "soc2-type1",
+          report.reportPeriod.toLowerCase().replace(/\s/g, "-"),
+        ],
+        expirationDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+      })
+      .onConflictDoNothing();
 
-    logger.info(`[MonthlyGovernance] Report persisted as evidence item for org ${report.orgProfileId}`);
+    logger.info(
+      `[MonthlyGovernance] Report persisted as evidence item for org ${report.orgProfileId}`,
+    );
   } catch (err) {
-    logger.error(`[MonthlyGovernance] Failed to persist report as evidence for org ${report.orgProfileId}`, { error: err });
+    logger.error(
+      `[MonthlyGovernance] Failed to persist report as evidence for org ${report.orgProfileId}`,
+      { error: err },
+    );
   }
 }
 
@@ -458,18 +533,22 @@ async function persistReportRun(report: MonthlyGovernanceReport): Promise<void> 
             ${report.mandatoryRules.warnings},
             ${JSON.stringify(report.mandatoryRules.criticalFailures)},
             ${JSON.stringify(report)},
-            ${'monthly-governance'},
+            ${"monthly-governance"},
             ${0}
-          )`
+          )`,
     );
   } catch (err) {
-    logger.warn('[MonthlyGovernance] Failed to persist run to mandatory_rules_runs', { error: err });
+    logger.warn("[MonthlyGovernance] Failed to persist run to mandatory_rules_runs", {
+      error: err,
+    });
   }
 }
 
 async function runMonthlyGovernanceReports(): Promise<void> {
   if (!MONTHLY_GOVERNANCE_ENABLED) {
-    logger.info('[MonthlyGovernance] Monthly governance reports are disabled via MONTHLY_GOVERNANCE_ENABLED=false');
+    logger.info(
+      "[MonthlyGovernance] Monthly governance reports are disabled via MONTHLY_GOVERNANCE_ENABLED=false",
+    );
     return;
   }
 
@@ -483,17 +562,17 @@ async function runMonthlyGovernanceReports(): Promise<void> {
   let orgs: { id: string; companyName: string | null }[];
   try {
     const orgResult = await db.execute(
-      sql`SELECT id, org_name FROM org_profiles WHERE is_demo = false`
+      sql`SELECT id, org_name FROM org_profiles WHERE is_demo = false`,
     );
     const orgRows = Array.isArray(orgResult) ? orgResult : (orgResult as any).rows || [];
     orgs = orgRows.map((r: any) => ({ id: r.id, companyName: r.org_name }));
   } catch (err) {
-    logger.error('[MonthlyGovernance] Failed to fetch organisations', { error: err });
+    logger.error("[MonthlyGovernance] Failed to fetch organisations", { error: err });
     return;
   }
 
   if (orgs.length === 0) {
-    logger.info('[MonthlyGovernance] No organisations found — skipping report generation');
+    logger.info("[MonthlyGovernance] No organisations found — skipping report generation");
     return;
   }
 
@@ -504,43 +583,50 @@ async function runMonthlyGovernanceReports(): Promise<void> {
   const orgSummaries: string[] = [];
 
   for (const org of orgs) {
-    await tenantStorage.run(createTenantContext(org.id, { userId: 'SYSTEM_GOVERNANCE_JOB' }), async () => {
-      try {
-        const report = await generateOrgReport(org.id, org.companyName || 'Unknown');
-        if (!report) {
+    await tenantStorage.run(
+      createTenantContext(org.id, { userId: "SYSTEM_GOVERNANCE_JOB" }),
+      async () => {
+        try {
+          const report = await generateOrgReport(org.id, org.companyName || "Unknown");
+          if (!report) {
+            failCount++;
+            return;
+          }
+
+          const reportMarkdown = buildReportMarkdown(report);
+
+          await Promise.all([
+            persistReportAsEvidence(report, reportMarkdown),
+            persistReportRun(report),
+          ]);
+
+          await notifyOrg({
+            orgProfileId: org.id,
+            type: "system",
+            title: `Monthly Governance Report — ${reportPeriod}`,
+            message: `Your automated monthly governance report is ready. Mandatory rules compliance: ${report.mandatoryRules.overallCompliance}%, audit readiness: ${report.auditReadiness.overallScore}%. Review in the Evidence Hub.`,
+            link: "/audit/evidence-hub",
+            priority: report.mandatoryRules.failed > 0 ? "high" : "normal",
+          });
+
+          const statusEmoji = report.mandatoryRules.overallCompliance === 100 ? "✅" : "⚠️";
+          orgSummaries.push(
+            `${statusEmoji} ${org.companyName || org.id}: Rules ${report.mandatoryRules.overallCompliance}% | Readiness ${report.auditReadiness.overallScore}% | Evidence ${report.evidenceSummary.totalCollected} items`,
+          );
+
+          successCount++;
+          logger.info(
+            `[MonthlyGovernance] ✅ Report complete for "${org.companyName}" — compliance: ${report.mandatoryRules.overallCompliance}%, readiness: ${report.auditReadiness.overallScore}%`,
+          );
+        } catch (err) {
           failCount++;
-          return;
+          logger.error(`[MonthlyGovernance] ❌ Report generation failed for org ${org.id}`, {
+            error: err,
+          });
+          orgSummaries.push(`❌ ${org.companyName || org.id}: Report generation failed`);
         }
-
-        const reportMarkdown = buildReportMarkdown(report);
-
-        await Promise.all([
-          persistReportAsEvidence(report, reportMarkdown),
-          persistReportRun(report),
-        ]);
-
-        await notifyOrg({
-          orgProfileId: org.id,
-          type: 'system',
-          title: `Monthly Governance Report — ${reportPeriod}`,
-          message: `Your automated monthly governance report is ready. Mandatory rules compliance: ${report.mandatoryRules.overallCompliance}%, audit readiness: ${report.auditReadiness.overallScore}%. Review in the Evidence Hub.`,
-          link: '/audit/evidence-hub',
-          priority: report.mandatoryRules.failed > 0 ? 'high' : 'normal',
-        });
-
-        const statusEmoji = report.mandatoryRules.overallCompliance === 100 ? '✅' : '⚠️';
-        orgSummaries.push(
-          `${statusEmoji} ${org.companyName || org.id}: Rules ${report.mandatoryRules.overallCompliance}% | Readiness ${report.auditReadiness.overallScore}% | Evidence ${report.evidenceSummary.totalCollected} items`
-        );
-
-        successCount++;
-        logger.info(`[MonthlyGovernance] ✅ Report complete for "${org.companyName}" — compliance: ${report.mandatoryRules.overallCompliance}%, readiness: ${report.auditReadiness.overallScore}%`);
-      } catch (err) {
-        failCount++;
-        logger.error(`[MonthlyGovernance] ❌ Report generation failed for org ${org.id}`, { error: err });
-        orgSummaries.push(`❌ ${org.companyName || org.id}: Report generation failed`);
-      }
-    });
+      },
+    );
   }
 
   const durationMs = Date.now() - startTime;
@@ -558,43 +644,51 @@ async function runMonthlyGovernanceReports(): Promise<void> {
     await sendSlackNotification({
       text: [
         `📊 *Monthly Governance Report — ${reportPeriod}*`,
-        '',
+        "",
         `Processed ${orgs.length} organisation(s) in ${(durationMs / 1000).toFixed(1)}s`,
         `✅ Successful: ${successCount} | ❌ Failed: ${failCount}`,
-        '',
+        "",
         ...orgSummaries,
-      ].join('\n'),
-      severity: failCount > 0 ? 'warning' : 'info',
+      ].join("\n"),
+      severity: failCount > 0 ? "warning" : "info",
     });
   } catch (slackErr) {
-    logger.warn('[MonthlyGovernance] Slack notification failed (non-fatal)', { error: slackErr });
+    logger.warn("[MonthlyGovernance] Slack notification failed (non-fatal)", { error: slackErr });
   }
 }
 
 export function registerMonthlyGovernanceJobs(): void {
-  logger.info('[MonthlyGovernance] Registering monthly governance automation jobs...');
+  logger.info("[MonthlyGovernance] Registering monthly governance automation jobs...");
 
   registerScheduledJob(
-    'monthly-governance-report',
+    "monthly-governance-report",
     MONTHLY_GOVERNANCE_SCHEDULE,
     runMonthlyGovernanceReports,
     {
-      id: 'monthly-governance-report',
-      description: 'Generate comprehensive monthly governance report per org (SOC 2 Type I evidence)',
-      priority: 'critical',
-      category: 'governance',
+      id: "monthly-governance-report",
+      description:
+        "Generate comprehensive monthly governance report per org (SOC 2 Type I evidence)",
+      priority: "critical",
+      category: "governance",
       timeoutMs: 300000,
       retryOnFailure: true,
       maxRetries: 2,
-    }
+    },
   );
 
   logger.info(`[MonthlyGovernance] Jobs registered:`);
-  logger.info(`  - Monthly Governance Report:  ${MONTHLY_GOVERNANCE_SCHEDULE}  (1st of month, 07:00 UTC)`);
+  logger.info(
+    `  - Monthly Governance Report:  ${MONTHLY_GOVERNANCE_SCHEDULE}  (1st of month, 07:00 UTC)`,
+  );
 }
 
-export async function backfillMonthlyGovernanceReports(months: Array<{ year: number; month: number }>, options?: { batchLimit?: number; orgId?: string }): Promise<{ generated: number; skipped: number; failed: number; details: string[] }> {
-  logger.info(`[MonthlyGovernance:Backfill] Starting backfill for ${months.length} month(s)${options?.orgId ? ` (org: ${options.orgId})` : ' (all orgs)'}`);
+export async function backfillMonthlyGovernanceReports(
+  months: Array<{ year: number; month: number }>,
+  options?: { batchLimit?: number; orgId?: string },
+): Promise<{ generated: number; skipped: number; failed: number; details: string[] }> {
+  logger.info(
+    `[MonthlyGovernance:Backfill] Starting backfill for ${months.length} month(s)${options?.orgId ? ` (org: ${options.orgId})` : " (all orgs)"}`,
+  );
 
   let orgs: { id: string; companyName: string | null }[];
   try {
@@ -605,12 +699,12 @@ export async function backfillMonthlyGovernanceReports(months: Array<{ year: num
     const orgRows = Array.isArray(orgResult) ? orgResult : (orgResult as any).rows || [];
     orgs = orgRows.map((r: any) => ({ id: r.id, companyName: r.org_name }));
     if (orgs.length === 0) {
-      return { generated: 0, skipped: 0, failed: 0, details: ['No matching organisations found'] };
+      return { generated: 0, skipped: 0, failed: 0, details: ["No matching organisations found"] };
     }
     logger.info(`[MonthlyGovernance:Backfill] Processing ${orgs.length} org(s)`);
   } catch (err) {
-    logger.error('[MonthlyGovernance:Backfill] Failed to fetch organisations', { error: err });
-    return { generated: 0, skipped: 0, failed: 0, details: ['Failed to fetch organisations'] };
+    logger.error("[MonthlyGovernance:Backfill] Failed to fetch organisations", { error: err });
+    return { generated: 0, skipped: 0, failed: 0, details: ["Failed to fetch organisations"] };
   }
 
   let generated = 0;
@@ -637,19 +731,25 @@ export async function backfillMonthlyGovernanceReports(months: Array<{ year: num
               WHERE org_profile_id = ${org.id}
                 AND title = ${`Monthly Governance Report — ${period.label}`}
                 AND document_type = 'audit_report'
-              LIMIT 1`
+              LIMIT 1`,
         );
-        const existingRows = Array.isArray(existingCheck) ? existingCheck : (existingCheck as any).rows || [];
+        const existingRows = Array.isArray(existingCheck)
+          ? existingCheck
+          : (existingCheck as any).rows || [];
         if (existingRows.length > 0) {
           skipped++;
-          details.push(`⏭️ ${period.label} / ${org.companyName || org.id}: Already exists — skipped`);
+          details.push(
+            `⏭️ ${period.label} / ${org.companyName || org.id}: Already exists — skipped`,
+          );
           continue;
         }
 
-        const report = await generateOrgReport(org.id, org.companyName || 'Unknown', period);
+        const report = await generateOrgReport(org.id, org.companyName || "Unknown", period);
         if (!report) {
           failed++;
-          details.push(`❌ ${period.label} / ${org.companyName || org.id}: Report generation returned null`);
+          details.push(
+            `❌ ${period.label} / ${org.companyName || org.id}: Report generation returned null`,
+          );
           continue;
         }
 
@@ -661,31 +761,43 @@ export async function backfillMonthlyGovernanceReports(months: Array<{ year: num
 
         generated++;
         processedCount++;
-        details.push(`✅ ${period.label} / ${org.companyName || org.id}: Rules ${report.mandatoryRules.overallCompliance}% | Readiness ${report.auditReadiness.overallScore}% | Evidence ${report.evidenceSummary.totalCollected}`);
-        logger.info(`[MonthlyGovernance:Backfill] ✅ ${period.label} for "${org.companyName}" complete`);
+        details.push(
+          `✅ ${period.label} / ${org.companyName || org.id}: Rules ${report.mandatoryRules.overallCompliance}% | Readiness ${report.auditReadiness.overallScore}% | Evidence ${report.evidenceSummary.totalCollected}`,
+        );
+        logger.info(
+          `[MonthlyGovernance:Backfill] ✅ ${period.label} for "${org.companyName}" complete`,
+        );
       } catch (err) {
         failed++;
         processedCount++;
-        details.push(`❌ ${period.label} / ${org.companyName || org.id}: ${(err as Error).message}`);
-        logger.error(`[MonthlyGovernance:Backfill] Failed for ${period.label} / org ${org.id}`, { error: err });
+        details.push(
+          `❌ ${period.label} / ${org.companyName || org.id}: ${(err as Error).message}`,
+        );
+        logger.error(`[MonthlyGovernance:Backfill] Failed for ${period.label} / org ${org.id}`, {
+          error: err,
+        });
       }
     }
   }
 
-  logger.info(`[MonthlyGovernance:Backfill] Complete — generated: ${generated}, skipped: ${skipped}, failed: ${failed}`);
+  logger.info(
+    `[MonthlyGovernance:Backfill] Complete — generated: ${generated}, skipped: ${skipped}, failed: ${failed}`,
+  );
 
   try {
     await sendSlackNotification({
       text: [
         `📊 *Monthly Governance Backfill Complete*`,
-        '',
-        `Months processed: ${months.map(m => `${MONTH_NAMES[m.month]} ${m.year}`).join(', ')}`,
+        "",
+        `Months processed: ${months.map((m) => `${MONTH_NAMES[m.month]} ${m.year}`).join(", ")}`,
         `✅ Generated: ${generated} | ⏭️ Skipped: ${skipped} | ❌ Failed: ${failed}`,
-      ].join('\n'),
-      severity: failed > 0 ? 'warning' : 'info',
+      ].join("\n"),
+      severity: failed > 0 ? "warning" : "info",
     });
   } catch (slackErr) {
-    logger.warn('[MonthlyGovernance:Backfill] Slack notification failed (non-fatal)', { error: slackErr });
+    logger.warn("[MonthlyGovernance:Backfill] Slack notification failed (non-fatal)", {
+      error: slackErr,
+    });
   }
 
   return { generated, skipped, failed, details };

@@ -24,6 +24,7 @@ The Halogate API provides comprehensive endpoints for privacy compliance, blockc
 ## Authentication
 
 ### Login
+
 ```http
 GET /api/login
 ```
@@ -31,6 +32,7 @@ GET /api/login
 Initiates the OpenID Connect login flow.
 
 ### Get Current User
+
 ```http
 GET /api/auth/user
 ```
@@ -38,6 +40,7 @@ GET /api/auth/user
 Returns the currently authenticated user's profile.
 
 **Response:**
+
 ```json
 {
   "id": 1,
@@ -49,6 +52,7 @@ Returns the currently authenticated user's profile.
 ```
 
 ### Logout
+
 ```http
 GET /api/logout
 ```
@@ -60,6 +64,7 @@ Logs out the current user and clears the session.
 ## Health Checks
 
 ### Basic Health Check
+
 ```http
 GET /health
 ```
@@ -67,6 +72,7 @@ GET /health
 Returns a simple 200 OK if the server is running.
 
 **Response:**
+
 ```json
 {
   "status": "ok"
@@ -74,6 +80,7 @@ Returns a simple 200 OK if the server is running.
 ```
 
 ### Readiness Probe
+
 ```http
 GET /health/ready
 ```
@@ -81,6 +88,7 @@ GET /health/ready
 Checks if the application is ready to serve traffic (database connectivity, etc.).
 
 **Response:**
+
 ```json
 {
   "status": "healthy",
@@ -102,6 +110,7 @@ Checks if the application is ready to serve traffic (database connectivity, etc.
 ```
 
 ### Detailed Status
+
 ```http
 GET /health/status
 ```
@@ -115,16 +124,19 @@ Provides comprehensive health information for monitoring dashboards.
 ### Data Subject Access Requests (DSARs)
 
 #### List DSARs
+
 ```http
 GET /api/dsars?page=1&limit=20
 ```
 
 **Query Parameters:**
+
 - `page` (optional): Page number (default: 1)
 - `limit` (optional): Items per page (default: 20, max: 100)
 - `status` (optional): Filter by status (pending, in_progress, completed, rejected)
 
 **Response:**
+
 ```json
 {
   "data": [
@@ -147,12 +159,14 @@ GET /api/dsars?page=1&limit=20
 ```
 
 #### Create DSAR
+
 ```http
 POST /api/dsars
 Content-Type: application/json
 ```
 
 **Request Body:**
+
 ```json
 {
   "requesterId": "user@example.com",
@@ -165,16 +179,19 @@ Content-Type: application/json
 ### Policies
 
 #### List Policies
+
 ```http
 GET /api/policies?category=privacy
 ```
 
 **Query Parameters:**
+
 - `category` (optional): Filter by category
 - `framework` (optional): Filter by compliance framework
 - `status` (optional): Filter by status (draft, active, archived)
 
 #### Get Policy by ID
+
 ```http
 GET /api/policies/:id
 ```
@@ -182,21 +199,25 @@ GET /api/policies/:id
 ### Compliance Controls
 
 #### List Controls
+
 ```http
 GET /api/controls?framework=GDPR
 ```
 
 **Query Parameters:**
+
 - `framework` (optional): Filter by framework (GDPR, HIPAA, SOC2, ISO27001, etc.)
 - `status` (optional): Filter by implementation status
 
 #### Update Control Status
+
 ```http
 PATCH /api/controls/:id
 Content-Type: application/json
 ```
 
 **Request Body:**
+
 ```json
 {
   "status": "implemented",
@@ -207,6 +228,7 @@ Content-Type: application/json
 ### Compliance Scoring
 
 #### Get Compliance Score
+
 ```http
 GET /api/compliance-scores/:framework
 ```
@@ -214,6 +236,7 @@ GET /api/compliance-scores/:framework
 Returns real-time compliance score for a specific framework.
 
 **Response:**
+
 ```json
 {
   "framework": "GDPR",
@@ -232,17 +255,20 @@ Returns real-time compliance score for a specific framework.
 ### Blockchain Integration
 
 #### List Travel Rule Transfers
+
 ```http
 GET /api/blockchain/travel-rule/transfers
 ```
 
 #### Create Travel Rule Message
+
 ```http
 POST /api/blockchain/travel-rule/messages
 Content-Type: application/json
 ```
 
 **Request Body:**
+
 ```json
 {
   "originatorVasp": "VASP001",
@@ -259,12 +285,14 @@ Content-Type: application/json
 ### Crypto-Shredding
 
 #### Create Encryption Vault
+
 ```http
 POST /api/crypto-shredding/vaults
 Content-Type: application/json
 ```
 
 #### Destroy Keys
+
 ```http
 DELETE /api/crypto-shredding/vaults/:vaultId/keys
 ```
@@ -282,6 +310,7 @@ All API endpoints are rate-limited to prevent abuse:
 - **Critical operations:** 10 requests per minute per user
 
 Rate limit headers are included in all responses:
+
 ```
 X-RateLimit-Limit: 1000
 X-RateLimit-Remaining: 950
@@ -328,10 +357,12 @@ All errors follow a consistent format:
 All list endpoints support pagination:
 
 **Query Parameters:**
+
 - `page` (default: 1): Page number
 - `limit` (default: 20, max: 100): Items per page
 
 **Response Format:**
+
 ```json
 {
   "data": [...],
@@ -358,6 +389,7 @@ Content-Type: application/json
 ```
 
 **Request Body:**
+
 ```json
 {
   "url": "https://your-domain.com/webhook",
@@ -367,6 +399,7 @@ Content-Type: application/json
 ```
 
 **Supported Events:**
+
 - `dsar.created`, `dsar.completed`
 - `policy.created`, `policy.updated`
 - `incident.created`, `incident.resolved`
@@ -378,6 +411,7 @@ Content-Type: application/json
 ## SDKs and Tools
 
 ### Official SDKs
+
 - **Node.js:** `npm install @halogate/sdk`
 - **Python:** `pip install halogate-sdk`
 - **Go:** `go get github.com/halogate/sdk-go`
@@ -385,21 +419,21 @@ Content-Type: application/json
 ### Example Usage (Node.js)
 
 ```javascript
-const Halogate = require('@halogate/sdk');
+const Halogate = require("@halogate/sdk");
 
 const client = new Halogate({
   apiKey: process.env.HALOGATE_API_KEY,
-  baseUrl: 'https://api.halogate.io'
+  baseUrl: "https://api.halogate.io",
 });
 
 // Create a DSAR
 const dsar = await client.dsars.create({
-  requesterId: 'user@example.com',
-  type: 'access'
+  requesterId: "user@example.com",
+  type: "access",
 });
 
 // Get compliance score
-const score = await client.compliance.getScore('GDPR');
+const score = await client.compliance.getScore("GDPR");
 console.log(`GDPR Compliance: ${score.score}%`);
 ```
 
@@ -429,6 +463,7 @@ Import this into tools like Postman, Insomnia, or Swagger UI for interactive API
 ## Changelog
 
 ### Version 1.0.0 (2025-01-05)
+
 - Initial API release
 - 1,661 endpoints across all modules
 - Support for GDPR, HIPAA, SOC2, ISO27001, MiCA, DORA

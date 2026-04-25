@@ -16,7 +16,7 @@ export async function createIncidentFromBlockchainAlert(
   severity: string,
   description: string,
   chainNetwork?: string,
-  alertData?: Record<string, unknown>
+  alertData?: Record<string, unknown>,
 ): Promise<{ incidentId: string } | null> {
   try {
     const [incident] = await db
@@ -53,13 +53,19 @@ export async function createIncidentFromBlockchainAlert(
         success: true,
       });
     } catch (logError) {
-      logger.warn("[BlockchainIncidentService] Failed to log incident to automation_logs", { logError });
+      logger.warn("[BlockchainIncidentService] Failed to log incident to automation_logs", {
+        logError,
+      });
     }
 
-    logger.info(`[BlockchainIncidentService] Created incident ${incident.id} for ${alertType} alert`);
+    logger.info(
+      `[BlockchainIncidentService] Created incident ${incident.id} for ${alertType} alert`,
+    );
     return { incidentId: incident.id };
   } catch (error) {
-    logger.error("[BlockchainIncidentService] Failed to create incident from blockchain alert", { error });
+    logger.error("[BlockchainIncidentService] Failed to create incident from blockchain alert", {
+      error,
+    });
     return null;
   }
 }

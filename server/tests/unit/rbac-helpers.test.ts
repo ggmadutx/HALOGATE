@@ -25,7 +25,7 @@ function getOrgAndRole(req: any): { orgProfileId: string; role: string } {
   };
 }
 
-const mkReq = (user: any) => ({ user } as unknown as Request);
+const mkReq = (user: any) => ({ user }) as unknown as Request;
 
 describe("RBAC: isAdmin gate", () => {
   it("admin role → true", () => {

@@ -17,13 +17,13 @@ The blockchain & web3 module represents **15% of total platform features** (52/3
 
 ### Impact Assessment
 
-| Risk Category | Severity | Status | Impact |
-|---------------|----------|--------|--------|
-| **Tenant Isolation** | 🔴 CRITICAL | BROKEN | Cross-tenant data access possible |
-| **Data Integrity** | 🔴 CRITICAL | BROKEN | Schema column mismatches cause failures |
-| **Authentication** | 🔴 HIGH | INCOMPLETE | Demo endpoints lack authentication |
-| **Authorization** | 🟡 MEDIUM | INCONSISTENT | Some endpoints bypass org validation |
-| **Data Validation** | 🟢 LOW | ADEQUATE | Input validation present |
+| Risk Category        | Severity    | Status       | Impact                                  |
+| -------------------- | ----------- | ------------ | --------------------------------------- |
+| **Tenant Isolation** | 🔴 CRITICAL | BROKEN       | Cross-tenant data access possible       |
+| **Data Integrity**   | 🔴 CRITICAL | BROKEN       | Schema column mismatches cause failures |
+| **Authentication**   | 🔴 HIGH     | INCOMPLETE   | Demo endpoints lack authentication      |
+| **Authorization**    | 🟡 MEDIUM   | INCONSISTENT | Some endpoints bypass org validation    |
+| **Data Validation**  | 🟢 LOW      | ADEQUATE     | Input validation present                |
 
 ### Business Impact
 
@@ -76,33 +76,39 @@ The DeFi and NFT tables use column name `orgId` in the database schema, but the 
 #### Affected Code
 
 **Schema** (shared/schema.ts:11047-11120):
+
 ```typescript
 export const defiProtocolsMonitored = pgTable("defi_protocols_monitored", {
   id: serial("id").primaryKey(),
-  orgId: integer("org_id"),  // ❌ Column is named "orgId"
+  orgId: integer("org_id"), // ❌ Column is named "orgId"
   // ...
 });
 
 export const nftCollectionsMonitored = pgTable("nft_collections_monitored", {
   id: serial("id").primaryKey(),
-  orgId: integer("org_id"),  // ❌ Column is named "orgId"
+  orgId: integer("org_id"), // ❌ Column is named "orgId"
   // ...
 });
 ```
 
 **Routes** (server/routes.ts:40487-40563):
+
 ```typescript
 // ❌ WRONG: Queries non-existent column "orgProfileId"
 app.get("/api/defi/protocols", isAuthenticated, async (req: Request, res: Response) => {
   const orgId = (req as any).tenantContext?.orgId;
-  const protocols = await db.select().from(defiProtocolsMonitored)
+  const protocols = await db
+    .select()
+    .from(defiProtocolsMonitored)
     .where(orgId ? eq(defiProtocolsMonitored.orgProfileId, orgId) : undefined);
   // ^ This column doesn't exist! Should be .orgId not .orgProfileId
 });
 
 app.get("/api/nft/collections", isAuthenticated, async (req: Request, res: Response) => {
   const orgId = (req as any).tenantContext?.orgId;
-  const collections = await db.select().from(nftCollectionsMonitored)
+  const collections = await db
+    .select()
+    .from(nftCollectionsMonitored)
     .where(orgId ? eq(nftCollectionsMonitored.orgProfileId, orgId) : undefined);
   // ^ This column doesn't exist! Should be .orgId not .orgProfileId
 });
@@ -143,20 +149,24 @@ Authorization: Bearer <org-a-token>
 **IMMEDIATE ACTION REQUIRED:**
 
 1. **Option A - Rename schema columns** (RECOMMENDED):
+
 ```typescript
 // Change schema to use orgProfileId consistently
 export const defiProtocolsMonitored = pgTable("defi_protocols_monitored", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),  // ✅ Rename to orgProfileId
+  orgProfileId: integer("org_profile_id"), // ✅ Rename to orgProfileId
   // ...
 });
 ```
 
 2. **Option B - Fix route queries**:
+
 ```typescript
 // Fix routes to use correct column name
-const protocols = await db.select().from(defiProtocolsMonitored)
-  .where(orgId ? eq(defiProtocolsMonitored.orgId, orgId) : undefined);  // ✅ Use .orgId
+const protocols = await db
+  .select()
+  .from(defiProtocolsMonitored)
+  .where(orgId ? eq(defiProtocolsMonitored.orgId, orgId) : undefined); // ✅ Use .orgId
 ```
 
 3. **Add database migration** to rename columns
@@ -181,6 +191,7 @@ The Chain Evidence system (17+ endpoints) provides blockchain proof-of-complianc
 #### Vulnerability Details
 
 **1. Public Endpoints - No Authentication** (Lines 20-327):
+
 ```typescript
 // ❌ NO AUTHENTICATION - Anyone can access
 app.get("/api/chain-evidence/health", async (_req, res) => { ... });
@@ -193,12 +204,16 @@ app.post("/api/chain-evidence/crypto-shred", async (req, res) => { ... });
 ```
 
 **2. Customer Endpoints - No Org Filtering** (Lines 459-1075):
+
 ```typescript
 // ❌ HAS AUTHENTICATION but NO orgProfileId filtering
 app.get("/api/customer/chain-evidence/dashboard", isAuthenticated, async (req, res) => {
   // Gets ALL evidence from ALL customers - no tenant filtering!
   const recentEvidence = await chainEvidenceIntegration.getRecentEvidence(50);
-  const auditTrailEvidence = await chainEvidenceIntegration.getEvidenceByComplianceUse("audit_trail", 20);
+  const auditTrailEvidence = await chainEvidenceIntegration.getEvidenceByComplianceUse(
+    "audit_trail",
+    20,
+  );
   // ❌ No filtering by orgProfileId - returns shared data
 });
 
@@ -240,12 +255,14 @@ Authorization: Bearer <exchange-a-token>
 **IMMEDIATE ACTION REQUIRED:**
 
 1. **Add orgProfileId to chainEvidence table**:
+
 ```sql
 ALTER TABLE chain_evidence ADD COLUMN org_profile_id INTEGER;
 CREATE INDEX idx_chain_evidence_org ON chain_evidence(org_profile_id);
 ```
 
 2. **Update chainEvidenceIntegration service** to filter by orgProfileId:
+
 ```typescript
 async getRecentEvidence(orgProfileId: string, limit: number) {
   return db.select().from(chainEvidence)
@@ -255,6 +272,7 @@ async getRecentEvidence(orgProfileId: string, limit: number) {
 ```
 
 3. **Update all customer endpoints** to pass orgProfileId:
+
 ```typescript
 app.get("/api/customer/chain-evidence/dashboard", isAuthenticated, async (req, res) => {
   const user = req.user as any;
@@ -285,6 +303,7 @@ The MiCA-DORA compliance endpoints accept `orgProfileId` as a query parameter bu
 #### Affected Code
 
 **server/routes.ts:22515-22528** - Get Obligation by ID:
+
 ```typescript
 // ❌ NO TENANT VALIDATION
 app.get("/api/mica-dora/obligations/:id", isAuthenticated, async (req, res) => {
@@ -299,10 +318,11 @@ app.get("/api/mica-dora/obligations/:id", isAuthenticated, async (req, res) => {
 ```
 
 **server/routes.ts:22500-22513** - List Obligations:
+
 ```typescript
 // ❌ ACCEPTS orgProfileId FROM QUERY STRING - NOT VALIDATED
 app.get("/api/mica-dora/obligations", isAuthenticated, async (req, res) => {
-  const orgProfileId = req.query.orgProfileId as string;  // ❌ User-controlled
+  const orgProfileId = req.query.orgProfileId as string; // ❌ User-controlled
   if (!orgProfileId) {
     return res.status(400).json({ error: "orgProfileId is required" });
   }
@@ -315,6 +335,7 @@ app.get("/api/mica-dora/obligations", isAuthenticated, async (req, res) => {
 #### Exploitation Scenario
 
 **Scenario 1: ID Enumeration Attack**
+
 ```http
 # Attacker from Org A enumerates MiCA obligations from Org B
 GET /api/mica-dora/obligations/1 HTTP/1.1
@@ -324,6 +345,7 @@ GET /api/mica-dora/obligations/3 HTTP/1.1
 ```
 
 **Scenario 2: Query Parameter Manipulation**
+
 ```http
 # Attacker from Org A (orgProfileId=123) queries Org B (orgProfileId=456)
 GET /api/mica-dora/obligations?orgProfileId=456 HTTP/1.1
@@ -351,6 +373,7 @@ Authorization: Bearer <org-a-token>
 **IMMEDIATE ACTION REQUIRED:**
 
 1. **Add tenant validation to all endpoints**:
+
 ```typescript
 app.get("/api/mica-dora/obligations/:id", isAuthenticated, async (req, res) => {
   const { id } = req.params;
@@ -366,7 +389,9 @@ app.get("/api/mica-dora/obligations/:id", isAuthenticated, async (req, res) => {
 
   // ✅ Validate ownership
   if (obligation.orgProfileId !== userOrgId && !req.tenantContext?.isPlatformAdmin) {
-    console.warn(`[Security] Cross-tenant access attempt: user org ${userOrgId} tried to access obligation ${id} from org ${obligation.orgProfileId}`);
+    console.warn(
+      `[Security] Cross-tenant access attempt: user org ${userOrgId} tried to access obligation ${id} from org ${obligation.orgProfileId}`,
+    );
     return res.status(403).json({ error: "Access denied" });
   }
 
@@ -375,18 +400,19 @@ app.get("/api/mica-dora/obligations/:id", isAuthenticated, async (req, res) => {
 ```
 
 2. **Use user's org from database, not query parameter**:
+
 ```typescript
 app.get("/api/mica-dora/obligations", isAuthenticated, async (req, res) => {
   const user = req.user as any;
   const dbUser = await storage.getUser(user?.claims?.sub);
-  const orgProfileId = dbUser?.orgProfileId;  // ✅ From authenticated user
+  const orgProfileId = dbUser?.orgProfileId; // ✅ From authenticated user
 
   if (!orgProfileId && !req.tenantContext?.isPlatformAdmin) {
     return res.status(403).json({ error: "No organization" });
   }
 
   const obligations = await storage.getMicaObligations(
-    req.tenantContext?.isPlatformAdmin ? undefined : orgProfileId
+    req.tenantContext?.isPlatformAdmin ? undefined : orgProfileId,
   );
   res.json(obligations);
 });
@@ -407,6 +433,7 @@ app.get("/api/mica-dora/obligations", isAuthenticated, async (req, res) => {
 #### Affected Endpoints
 
 **MiCA Readiness Demo** (routes.ts:6140-6828):
+
 - `POST /api/mica-readiness-demo/start`
 - `POST /api/mica-readiness-demo/eligibility`
 - `POST /api/mica-readiness-demo/gap-analysis`
@@ -417,17 +444,21 @@ app.get("/api/mica-dora/obligations", isAuthenticated, async (req, res) => {
 - `POST /api/mica-readiness-demo/generate-certificate`
 
 **Travel Rule Demo** (routes.ts:6828-7598):
+
 - `POST /api/travel-rule-demo/*` (15 endpoints)
 - `POST /api/demos/travel-rule/*` (12 endpoints)
 
 **Stablecoin Reserve Demo** (routes.ts:7981-8463):
+
 - `POST /api/stablecoin-reserve-demo/*` (7 endpoints)
 - `POST /api/demos/stablecoin/*` (9 endpoints)
 
 **Smart Contract Audit Demo** (routes.ts:5856-7342):
+
 - `POST /api/smart-contract-audit-demo/*` (6 endpoints)
 
 **DAO Governance Demo** (routes.ts:1139-1206):
+
 - `POST /api/dao-governance-demo/*` (6 endpoints)
 
 #### Exploitation Scenario
@@ -450,6 +481,7 @@ done
 #### Remediation
 
 **Option A - Add Authentication** (RECOMMENDED):
+
 ```typescript
 app.post("/api/mica-readiness-demo/start",
   isAuthenticated,  // ✅ Add auth middleware
@@ -459,13 +491,15 @@ app.post("/api/mica-readiness-demo/start",
 ```
 
 **Option B - Move to Separate Demo Subdomain**:
+
 - Move demos to `demo.example.com` with separate infrastructure
 - Apply aggressive rate limiting
 - Add CAPTCHA for abuse prevention
 
 **Option C - Disable in Production**:
+
 ```typescript
-if (process.env.NODE_ENV === 'production' && !process.env.ENABLE_DEMOS) {
+if (process.env.NODE_ENV === "production" && !process.env.ENABLE_DEMOS) {
   // Skip demo route registration
 } else {
   // Register demo routes
@@ -508,6 +542,7 @@ async createSession(entityType: string, entityName?: string): Promise<MicaAssess
 #### Remediation
 
 Add `orgProfileId` parameter and track it:
+
 ```typescript
 async createSession(
   entityType: string,
@@ -604,6 +639,7 @@ Routes use inconsistent methods to access organization ID:
 #### Recommendation
 
 Standardize on Pattern 3 (most secure):
+
 ```typescript
 const user = req.user as any;
 const dbUser = await storage.getUser(user?.claims?.sub);
@@ -629,6 +665,7 @@ const protocols = await db.select().from(defiProtocolsMonitored)
 #### Recommendation
 
 Always require orgProfileId or return 403:
+
 ```typescript
 if (!orgProfileId && !req.tenantContext?.isPlatformAdmin) {
   return res.status(403).json({ error: "No organization" });
@@ -641,16 +678,16 @@ if (!orgProfileId && !req.tenantContext?.isPlatformAdmin) {
 
 ### Implemented Features (with issues)
 
-| Feature Category | Routes | Status | Tenant Isolation |
-|-----------------|--------|--------|------------------|
-| **MiCA Compliance** | 20+ | ⚠️ Partial | ❌ Has validation bypass |
-| **Travel Rule** | 25+ | ⚠️ Partial | ⚠️ Demo only |
-| **Smart Contract Audits** | 10+ | ⚠️ Partial | ⚠️ Demo only |
-| **DeFi Monitoring** | 3 | 🔴 Broken | 🔴 Schema mismatch |
-| **NFT Compliance** | 3 | 🔴 Broken | 🔴 Schema mismatch |
-| **Stablecoin Reserves** | 15+ | ⚠️ Partial | ⚠️ Demo only |
-| **Chain Evidence** | 35+ | 🔴 Broken | 🔴 No isolation |
-| **DAO Governance** | 6 | ⚠️ Partial | ⚠️ Demo only |
+| Feature Category          | Routes | Status     | Tenant Isolation         |
+| ------------------------- | ------ | ---------- | ------------------------ |
+| **MiCA Compliance**       | 20+    | ⚠️ Partial | ❌ Has validation bypass |
+| **Travel Rule**           | 25+    | ⚠️ Partial | ⚠️ Demo only             |
+| **Smart Contract Audits** | 10+    | ⚠️ Partial | ⚠️ Demo only             |
+| **DeFi Monitoring**       | 3      | 🔴 Broken  | 🔴 Schema mismatch       |
+| **NFT Compliance**        | 3      | 🔴 Broken  | 🔴 Schema mismatch       |
+| **Stablecoin Reserves**   | 15+    | ⚠️ Partial | ⚠️ Demo only             |
+| **Chain Evidence**        | 35+    | 🔴 Broken  | 🔴 No isolation          |
+| **DAO Governance**        | 6      | ⚠️ Partial | ⚠️ Demo only             |
 
 ### Not Implemented
 
@@ -779,27 +816,30 @@ These features from the inventory have **NO backend implementation found**:
 
 ### Regulatory Framework Impact
 
-| Framework | Requirement | Status | Risk |
-|-----------|-------------|--------|------|
-| **GDPR Article 32** | Organizational & technical measures | ❌ FAIL | 🔴 Fines up to €20M |
-| **SOC 2 CC6.1** | Logical access controls | ❌ FAIL | 🔴 Audit failure |
-| **ISO 27001 A.9.4.1** | Information access restriction | ❌ FAIL | 🔴 Certification loss |
-| **MiCA Title II** | Organizational requirements | ⚠️ PARTIAL | 🟡 Compliance gaps |
-| **DORA Article 5** | ICT risk management | ⚠️ PARTIAL | 🟡 Incomplete controls |
+| Framework             | Requirement                         | Status     | Risk                   |
+| --------------------- | ----------------------------------- | ---------- | ---------------------- |
+| **GDPR Article 32**   | Organizational & technical measures | ❌ FAIL    | 🔴 Fines up to €20M    |
+| **SOC 2 CC6.1**       | Logical access controls             | ❌ FAIL    | 🔴 Audit failure       |
+| **ISO 27001 A.9.4.1** | Information access restriction      | ❌ FAIL    | 🔴 Certification loss  |
+| **MiCA Title II**     | Organizational requirements         | ⚠️ PARTIAL | 🟡 Compliance gaps     |
+| **DORA Article 5**    | ICT risk management                 | ⚠️ PARTIAL | 🟡 Incomplete controls |
 
 ### Audit Findings for Certifications
 
 **SOC 2 Type II**:
+
 - ❌ **Control CC6.1 Failed**: Users can access data from other organizations
 - ❌ **Control CC6.2 Failed**: Prior-period access controls ineffective
 - ❌ **Control CC7.2 Failed**: System monitoring does not detect cross-tenant access
 
 **ISO 27001**:
+
 - ❌ **A.9.2.1 Failed**: User registration process doesn't enforce separation
 - ❌ **A.9.4.1 Failed**: Information access not restricted by organization
 - ❌ **A.12.4.1 Failed**: Event logging incomplete
 
 **MiCA Compliance**:
+
 - ⚠️ **Article 59-76 (CASP)**: Compliance tools present but security gaps in data handling
 - ⚠️ **Article 48-58 (EMI)**: E-money token tracking has schema errors
 - ⚠️ **Article 16-47 (ART)**: Asset-referenced token features partially implemented
@@ -906,6 +946,7 @@ Despite critical issues, some good practices were found:
 **Why**: Critical vulnerabilities block production deployment of 15% of platform features
 
 **Decision Needed**:
+
 1. ✅ **RECOMMENDED**: Fix Critical-1 through Critical-4 before any blockchain feature goes to production (8-12 days effort)
 2. ⚠️ **Alternative**: Disable entire blockchain module until security fixes complete
 3. ❌ **NOT RECOMMENDED**: Deploy with known vulnerabilities (regulatory and reputation risk)
@@ -960,6 +1001,7 @@ The blockchain & web3 module contains powerful compliance features for crypto-as
 ### Appendix A: All Affected Files
 
 **Services** (15 files):
+
 - server/services/micaComplianceService.ts
 - server/services/travelRuleService.ts
 - server/services/stablecoinReserveService.ts
@@ -972,11 +1014,13 @@ The blockchain & web3 module contains powerful compliance features for crypto-as
 - server/services/cryptoShreddingService.ts
 
 **Routes** (3 files):
+
 - server/routes.ts (40,000+ lines, 264 blockchain endpoints)
 - server/routes/chainEvidenceRoutes.ts (1,075 lines)
 - server/routes/chainConnector.ts
 
 **Schema** (1 file):
+
 - shared/schema.ts (30+ blockchain-related tables)
 
 ### Appendix B: Endpoint Inventory
@@ -984,6 +1028,7 @@ The blockchain & web3 module contains powerful compliance features for crypto-as
 **Total Blockchain Endpoints**: 264+
 
 **By Category**:
+
 - MiCA Compliance: 28 endpoints
 - Travel Rule: 37 endpoints
 - Stablecoin Reserves: 16 endpoints
@@ -1006,17 +1051,20 @@ The blockchain & web3 module contains powerful compliance features for crypto-as
 ### Appendix D: Testing Recommendations
 
 **Unit Tests Needed**:
+
 - Tenant isolation validation helpers
 - Schema column existence checks
 - Cross-tenant access prevention
 
 **Integration Tests Needed**:
+
 - End-to-end MiCA assessment flow
 - Travel Rule transaction flow
 - Stablecoin attestation flow
 - Chain evidence generation
 
 **Security Tests Needed**:
+
 - Cross-tenant access attempts
 - ID enumeration attacks
 - Query parameter manipulation

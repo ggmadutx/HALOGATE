@@ -20,7 +20,9 @@ export const PLATFORM_ORG_ID = "platform";
 /**
  * Creates a standard system/platform context for background jobs
  */
-export function createSystemContext(options?: Partial<TenantContext> & { jobName?: string }): TenantContext {
+export function createSystemContext(
+  options?: Partial<TenantContext> & { jobName?: string },
+): TenantContext {
   const { jobName, ...rest } = options || {};
   return createTenantContext(PLATFORM_ORG_ID, {
     userId: SYSTEM_ADMIN_ID,
@@ -38,37 +40,31 @@ export function getTenantContext(): TenantContext | undefined {
 export function requireTenantContext(): TenantContext {
   const context = tenantStorage.getStore();
   if (!context) {
-    throw new Error(
-      "Tenant context required but not set. Multi-tenant isolation violation."
-    );
+    throw new Error("Tenant context required but not set. Multi-tenant isolation violation.");
   }
   return context;
 }
 
-export function runWithTenantContext<T>(
-  context: TenantContext,
-  fn: () => T
-): T {
+export function runWithTenantContext<T>(context: TenantContext, fn: () => T): T {
   return tenantStorage.run(context, fn);
 }
 
 export async function runWithTenantContextAsync<T>(
   context: TenantContext,
-  fn: () => Promise<T>
+  fn: () => Promise<T>,
 ): Promise<T> {
   return tenantStorage.run(context, fn);
 }
 
 export function createTenantContext(
   organizationId: string,
-  options?: Partial<TenantContext>
+  options?: Partial<TenantContext>,
 ): TenantContext {
   return {
     organizationId,
     tenantId: organizationId,
     dataClassification: "confidential",
-    environment:
-      (process.env.NODE_ENV as TenantContext["environment"]) || "development",
+    environment: (process.env.NODE_ENV as TenantContext["environment"]) || "development",
     ...options,
   };
 }

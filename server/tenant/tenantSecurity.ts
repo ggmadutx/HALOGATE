@@ -2,7 +2,11 @@ import type { Request, Response, NextFunction, RequestHandler } from "express";
 import { storage } from "../storage";
 import { awsTenantContext, type TenantContext as AWSTenantContext } from "../aws/awsTenantContext";
 import { piiProtectionService } from "../services/piiProtectionService";
-import { tenantStorage, createTenantContext as createAsyncTenantContext, type TenantContext as AsyncTenantContext } from "../lib/asyncTenantContext";
+import {
+  tenantStorage,
+  createTenantContext as createAsyncTenantContext,
+  type TenantContext as AsyncTenantContext,
+} from "../lib/asyncTenantContext";
 
 export interface TenantContext {
   userId: string;
@@ -34,7 +38,7 @@ export function requireTenantContext(req: Request): TenantContext {
 export const tenantContextMiddleware: RequestHandler = async (req, res, next) => {
   try {
     const user = req.user as any;
-    
+
     // Skip resolution if already set by test/bypass middleware (Rule 6 alignment)
     const isTestAuth = process.env.NODE_ENV === "test" && req.header("x-test-auth") === "enabled";
     if ((isTestAuth || req.header("x-rip-secret")) && req.tenantContext) {
@@ -49,7 +53,7 @@ export const tenantContextMiddleware: RequestHandler = async (req, res, next) =>
     const userId = user.claims.sub;
     const orgProfileId = user.claims.metadata?.orgProfileId || user.orgProfileId;
     const dbUser = orgProfileId ? await storage.getUser(userId, orgProfileId) : null;
-    
+
     if (!dbUser) {
       req.tenantContext = undefined;
       return next();
@@ -57,12 +61,12 @@ export const tenantContextMiddleware: RequestHandler = async (req, res, next) =>
 
     const role = dbUser.role || null;
     const isPlatformAdmin = role === "halogate_admin" || role === "halogate_support";
-    
+
     req.tenantContext = {
       userId: dbUser.id,
       orgProfileId: dbUser.orgProfileId || null,
       role,
-      isPlatformAdmin
+      isPlatformAdmin,
     };
 
     if (dbUser.orgProfileId) {
@@ -92,66 +96,68 @@ export const tenantContextMiddleware: RequestHandler = async (req, res, next) =>
 export function requireOrgMembership(): RequestHandler {
   return async (req: Request, res: Response, next: NextFunction) => {
     const ctx = req.tenantContext;
-    
+
     if (!ctx) {
       return res.status(401).json({ error: "Authentication required" });
     }
-    
+
     if (ctx.isPlatformAdmin) {
       return next();
     }
-    
+
     if (!ctx.orgProfileId) {
       const { logger } = await import("../logger");
       logger.warn("[TenantSecurity] BLOCKED: Organization membership required", {
         userId: ctx.userId,
         role: ctx.role,
-        path: req.path
+        path: req.path,
       });
       return res.status(403).json({ error: "Organization membership required" });
     }
-    
+
     next();
   };
 }
 
-export function requireOrgOwnership(getOrgIdFromRequest: (req: Request) => number | string | null): RequestHandler {
+export function requireOrgOwnership(
+  getOrgIdFromRequest: (req: Request) => number | string | null,
+): RequestHandler {
   return async (req: Request, res: Response, next: NextFunction) => {
     const ctx = req.tenantContext;
-    
+
     if (!ctx) {
       return res.status(401).json({ error: "Authentication required" });
     }
-    
+
     if (ctx.isPlatformAdmin) {
       return next();
     }
-    
+
     const requestedOrgId = getOrgIdFromRequest(req);
     if (!requestedOrgId) {
       return res.status(400).json({ error: "Organization ID required" });
     }
-    
+
     const requestedOrgIdStr = String(requestedOrgId);
-    
+
     if (ctx.orgProfileId !== requestedOrgIdStr) {
       const { logger } = await import("../logger");
       logger.warn("[TenantSecurity] BLOCKED: Organization ownership mismatch", {
         userId: ctx.userId,
         userOrgId: ctx.orgProfileId,
         requestedOrgId: requestedOrgIdStr,
-        path: req.path
+        path: req.path,
       });
       return res.status(403).json({ error: "Access denied to this organization's resources" });
     }
-    
+
     next();
   };
 }
 
 export function scopeQueryToTenant<T extends { orgProfileId?: string | null }>(
   ctx: TenantContext,
-  query: T
+  query: T,
 ): T & { orgProfileId: string } {
   if (ctx.isPlatformAdmin) {
     if (!query.orgProfileId) {
@@ -159,14 +165,14 @@ export function scopeQueryToTenant<T extends { orgProfileId?: string | null }>(
     }
     return query as T & { orgProfileId: string };
   }
-  
+
   if (!ctx.orgProfileId) {
     throw new Error("User does not belong to an organization");
   }
-  
+
   return {
     ...query,
-    orgProfileId: ctx.orgProfileId
+    orgProfileId: ctx.orgProfileId,
   };
 }
 
@@ -179,17 +185,17 @@ export function validateOrgAccess(ctx: TenantContext, targetOrgId: string | numb
 
 export function filterResultsByTenant<T extends { orgProfileId?: string | number | null }>(
   ctx: TenantContext,
-  results: T[]
+  results: T[],
 ): T[] {
   if (ctx.isPlatformAdmin) {
     return results;
   }
-  
+
   if (!ctx.orgProfileId) {
     return [];
   }
-  
-  return results.filter(r => String(r.orgProfileId) === ctx.orgProfileId);
+
+  return results.filter((r) => String(r.orgProfileId) === ctx.orgProfileId);
 }
 
 export function auditTenantAccess(
@@ -198,7 +204,7 @@ export function auditTenantAccess(
   resourceType: string,
   resourceId: string | number,
   success: boolean,
-  reason?: string
+  reason?: string,
 ): void {
   const logEntry = {
     timestamp: new Date().toISOString(),
@@ -209,9 +215,9 @@ export function auditTenantAccess(
     resourceType,
     resourceId,
     success,
-    reason: reason || (success ? "Access granted" : "Access denied")
+    reason: reason || (success ? "Access granted" : "Access denied"),
   };
-  
+
   if (!success) {
     (async () => {
       const { logger } = await import("../logger");
@@ -222,7 +228,7 @@ export function auditTenantAccess(
 
 export function sanitizeErrorForTenant(error: any): { error: string } {
   const message = error?.message || "An error occurred";
-  
+
   const sensitivePatterns = [
     /orgProfileId/gi,
     /userId/gi,
@@ -231,9 +237,9 @@ export function sanitizeErrorForTenant(error: any): { error: string } {
     /token/gi,
     /key/gi,
     /database/gi,
-    /sql/gi
+    /sql/gi,
   ];
-  
+
   let sanitized = message;
   for (const pattern of sensitivePatterns) {
     if (pattern.test(sanitized)) {
@@ -241,7 +247,7 @@ export function sanitizeErrorForTenant(error: any): { error: string } {
       break;
     }
   }
-  
+
   return { error: sanitized };
 }
 
@@ -250,8 +256,8 @@ export const TENANT_SECURITY_HEADERS = {
   "X-Frame-Options": "DENY",
   "X-XSS-Protection": "1; mode=block",
   "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
-  "Pragma": "no-cache",
-  "Expires": "0"
+  Pragma: "no-cache",
+  Expires: "0",
 };
 
 export function applySecurityHeaders(): RequestHandler {

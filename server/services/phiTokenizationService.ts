@@ -41,7 +41,7 @@ export const SAFE_HARBOR_18_IDENTIFIERS = [
   { id: "unique_identifier", label: "Any other unique identifying numbers or codes" },
 ] as const;
 
-export type SafeHarborIdentifierId = typeof SAFE_HARBOR_18_IDENTIFIERS[number]["id"];
+export type SafeHarborIdentifierId = (typeof SAFE_HARBOR_18_IDENTIFIERS)[number]["id"];
 
 export interface ReidentificationLogEntry {
   requestId: string;
@@ -84,7 +84,12 @@ export class PhiTokenizationService {
     const [system] = await db
       .select()
       .from(ephiSystems)
-      .where(and(eq(ephiSystems.id, params.ephiSystemId), eq(ephiSystems.orgProfileId, params.orgProfileId)))
+      .where(
+        and(
+          eq(ephiSystems.id, params.ephiSystemId),
+          eq(ephiSystems.orgProfileId, params.orgProfileId),
+        ),
+      )
       .limit(1);
 
     if (!system) {
@@ -95,22 +100,27 @@ export class PhiTokenizationService {
     const safeType = params.originalDataType.toLowerCase().replace(/[^a-z0-9]/g, "_");
     const token = `phi_${safeType}_${nanoid(32)}`;
 
-    const [created] = await db.insert(phiTokenVault).values({
-      orgProfileId: params.orgProfileId,
-      token,
-      originalDataType: params.originalDataType,
-      ephiSystemId: params.ephiSystemId,
-      ephiSystemName: system.name,
-      deidentificationMethod: params.deidentificationMethod,
-      safeHarborIdentifiersRemoved: params.safeHarborIdentifiersRemoved || [],
-      expertDeterminationBasis: params.expertDeterminationBasis || null,
-      createdBy: params.createdBy,
-      reidentificationLog: [],
-      isActive: true,
-      hipaaControlRef: "HIPAA-164.502.6",
-    }).returning();
+    const [created] = await db
+      .insert(phiTokenVault)
+      .values({
+        orgProfileId: params.orgProfileId,
+        token,
+        originalDataType: params.originalDataType,
+        ephiSystemId: params.ephiSystemId,
+        ephiSystemName: system.name,
+        deidentificationMethod: params.deidentificationMethod,
+        safeHarborIdentifiersRemoved: params.safeHarborIdentifiersRemoved || [],
+        expertDeterminationBasis: params.expertDeterminationBasis || null,
+        createdBy: params.createdBy,
+        reidentificationLog: [],
+        isActive: true,
+        hipaaControlRef: "HIPAA-164.502.6",
+      })
+      .returning();
 
-    logger.info(`[PhiTokenization] Token generated for org ${params.orgProfileId}, system ${system.name}, type ${params.originalDataType}, method ${params.deidentificationMethod}`);
+    logger.info(
+      `[PhiTokenization] Token generated for org ${params.orgProfileId}, system ${system.name}, type ${params.originalDataType}, method ${params.deidentificationMethod}`,
+    );
 
     return created;
   }
@@ -127,7 +137,7 @@ export class PhiTokenizationService {
     expertDeterminationBasis?: string;
     createdBy: string;
     count: number;
-  }): Promise<typeof phiTokenVault.$inferSelect[]> {
+  }): Promise<(typeof phiTokenVault.$inferSelect)[]> {
     const results = [];
     for (let i = 0; i < params.count; i++) {
       const token = await this.generateToken({
@@ -150,16 +160,17 @@ export class PhiTokenizationService {
    */
   static async listTokens(
     orgProfileId: string,
-    filters?: { ephiSystemId?: number; isActive?: boolean; dataType?: string }
-  ): Promise<typeof phiTokenVault.$inferSelect[]> {
+    filters?: { ephiSystemId?: number; isActive?: boolean; dataType?: string },
+  ): Promise<(typeof phiTokenVault.$inferSelect)[]> {
     const tokens = await db
       .select()
       .from(phiTokenVault)
       .where(eq(phiTokenVault.orgProfileId, orgProfileId))
       .orderBy(phiTokenVault.createdAt);
 
-    return tokens.filter(t => {
-      if (filters?.ephiSystemId !== undefined && t.ephiSystemId !== filters.ephiSystemId) return false;
+    return tokens.filter((t) => {
+      if (filters?.ephiSystemId !== undefined && t.ephiSystemId !== filters.ephiSystemId)
+        return false;
       if (filters?.isActive !== undefined && t.isActive !== filters.isActive) return false;
       if (filters?.dataType && t.originalDataType !== filters.dataType) return false;
       return true;
@@ -186,7 +197,12 @@ export class PhiTokenizationService {
     const [tokenRecord] = await db
       .select()
       .from(phiTokenVault)
-      .where(and(eq(phiTokenVault.id, params.tokenId), eq(phiTokenVault.orgProfileId, params.orgProfileId)))
+      .where(
+        and(
+          eq(phiTokenVault.id, params.tokenId),
+          eq(phiTokenVault.orgProfileId, params.orgProfileId),
+        ),
+      )
       .limit(1);
 
     if (!tokenRecord) {
@@ -224,7 +240,9 @@ export class PhiTokenizationService {
       })
       .where(eq(phiTokenVault.id, params.tokenId));
 
-    logger.info(`[PhiTokenization] Re-identification request ${requestId} logged for token ${params.tokenId} by ${params.requestedBy}`);
+    logger.info(
+      `[PhiTokenization] Re-identification request ${requestId} logged for token ${params.tokenId} by ${params.requestedBy}`,
+    );
 
     return {
       requestId,
@@ -241,7 +259,7 @@ export class PhiTokenizationService {
   static async deactivateToken(
     tokenId: number,
     orgProfileId: string,
-    requestedBy: string
+    requestedBy: string,
   ): Promise<void> {
     const [tokenRecord] = await db
       .select()
@@ -258,7 +276,9 @@ export class PhiTokenizationService {
       .set({ isActive: false, updatedAt: new Date() })
       .where(eq(phiTokenVault.id, tokenId));
 
-    logger.info(`[PhiTokenization] Token ${tokenId} deactivated by ${requestedBy} for org ${orgProfileId}`);
+    logger.info(
+      `[PhiTokenization] Token ${tokenId} deactivated by ${requestedBy} for org ${orgProfileId}`,
+    );
   }
 
   /**
@@ -266,7 +286,7 @@ export class PhiTokenizationService {
    */
   static async getTokenAuditLog(
     tokenId: number,
-    orgProfileId: string
+    orgProfileId: string,
   ): Promise<ReidentificationLogEntry[]> {
     const [tokenRecord] = await db
       .select()
@@ -287,35 +307,37 @@ export class PhiTokenizationService {
   static async getCoverageStats(orgProfileId: string): Promise<TokenCoverageStats> {
     const [allSystems, allTokens] = await Promise.all([
       db.select().from(ephiSystems).where(eq(ephiSystems.orgProfileId, orgProfileId)),
-      db.select().from(phiTokenVault).where(
-        and(eq(phiTokenVault.orgProfileId, orgProfileId), eq(phiTokenVault.isActive, true))
-      ),
+      db
+        .select()
+        .from(phiTokenVault)
+        .where(and(eq(phiTokenVault.orgProfileId, orgProfileId), eq(phiTokenVault.isActive, true))),
     ]);
 
-    const systemIdsWithTokens = new Set(allTokens.map(t => t.ephiSystemId).filter(Boolean));
+    const systemIdsWithTokens = new Set(allTokens.map((t) => t.ephiSystemId).filter(Boolean));
 
     const tokensByDataType: Record<string, number> = {};
     const coveredIdentifiers = new Set<string>();
     let safeHarborCount = 0;
     let expertCount = 0;
 
-    allTokens.forEach(t => {
+    allTokens.forEach((t) => {
       tokensByDataType[t.originalDataType] = (tokensByDataType[t.originalDataType] || 0) + 1;
       coveredIdentifiers.add(t.originalDataType);
       if (t.deidentificationMethod === "safe_harbor") safeHarborCount++;
       else expertCount++;
     });
 
-    const allIdentifierIds = SAFE_HARBOR_18_IDENTIFIERS.map(i => i.id);
-    const identifiersCovered = allIdentifierIds.filter(id => coveredIdentifiers.has(id));
-    const identifiersMissing = allIdentifierIds.filter(id => !coveredIdentifiers.has(id));
+    const allIdentifierIds = SAFE_HARBOR_18_IDENTIFIERS.map((i) => i.id);
+    const identifiersCovered = allIdentifierIds.filter((id) => coveredIdentifiers.has(id));
+    const identifiersMissing = allIdentifierIds.filter((id) => !coveredIdentifiers.has(id));
 
     return {
       totalEphiSystems: allSystems.length,
       systemsWithTokens: systemIdsWithTokens.size,
-      coveragePercent: allSystems.length > 0
-        ? Math.round((systemIdsWithTokens.size / allSystems.length) * 100)
-        : 0,
+      coveragePercent:
+        allSystems.length > 0
+          ? Math.round((systemIdsWithTokens.size / allSystems.length) * 100)
+          : 0,
       totalActiveTokens: allTokens.length,
       tokensByDataType,
       tokensByMethod: { safe_harbor: safeHarborCount, expert_determination: expertCount },

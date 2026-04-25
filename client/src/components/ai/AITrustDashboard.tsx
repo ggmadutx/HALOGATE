@@ -7,8 +7,22 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import {
   Table,
@@ -101,7 +115,11 @@ interface TrustDashboardData {
     avgScore: number;
     highHallucinationRisk: number;
   };
-  providerBreakdown?: Array<{ vendor: string; agentCount: number; riskLevels: Record<string, number> }>;
+  providerBreakdown?: Array<{
+    vendor: string;
+    agentCount: number;
+    riskLevels: Record<string, number>;
+  }>;
   platformTrustScore?: number;
   totalAgents?: number;
   totalOrganizations?: number;
@@ -168,16 +186,36 @@ function TrustScoreRing({ score }: { score: number }) {
     <div className="flex flex-col items-center justify-center" data-testid="trust-score-ring">
       <div className="relative">
         <svg width="140" height="140" viewBox="0 0 128 128">
-          <circle cx="64" cy="64" r={radius} fill="none" stroke="currentColor" strokeWidth="10" className="text-muted/30" />
           <circle
-            cx="64" cy="64" r={radius} fill="none" strokeWidth="10" strokeLinecap="round"
-            strokeDasharray={circumference} strokeDashoffset={offset}
-            className={getScoreRingColor(score)} transform="rotate(-90 64 64)"
+            cx="64"
+            cy="64"
+            r={radius}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="10"
+            className="text-muted/30"
+          />
+          <circle
+            cx="64"
+            cy="64"
+            r={radius}
+            fill="none"
+            strokeWidth="10"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={offset}
+            className={getScoreRingColor(score)}
+            transform="rotate(-90 64 64)"
             style={{ transition: "stroke-dashoffset 0.6s ease" }}
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className={`text-3xl font-bold ${getScoreColor(score)}`} data-testid="text-trust-score">{score}</span>
+          <span
+            className={`text-3xl font-bold ${getScoreColor(score)}`}
+            data-testid="text-trust-score"
+          >
+            {score}
+          </span>
           <span className="text-xs text-muted-foreground">/ 100</span>
         </div>
       </div>
@@ -211,7 +249,11 @@ function ErrorState({ message }: { message: string }) {
   );
 }
 
-function AuditEventDetailPanel({ event }: { event: TrustDashboardData["recentAuditEvents"][number] }) {
+function AuditEventDetailPanel({
+  event,
+}: {
+  event: TrustDashboardData["recentAuditEvents"][number];
+}) {
   const hasInput = event.inputData && Object.keys(event.inputData).length > 0;
   const hasOutput = event.outputData && Object.keys(event.outputData).length > 0;
   const hasDataAccessed = event.dataAccessed && event.dataAccessed.length > 0;
@@ -220,34 +262,48 @@ function AuditEventDetailPanel({ event }: { event: TrustDashboardData["recentAud
     <div className="px-4 py-3 bg-muted/30 space-y-3" data-testid={`detail-panel-${event.id}`}>
       <p className="text-sm text-foreground">{event.description}</p>
       {event.accountableUser && (
-        <p className="text-xs text-muted-foreground">Accountable: <span className="font-medium text-foreground">{event.accountableUser}</span></p>
+        <p className="text-xs text-muted-foreground">
+          Accountable: <span className="font-medium text-foreground">{event.accountableUser}</span>
+        </p>
       )}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {hasInput && (
-          <div className="rounded-md border bg-background p-3" data-testid={`input-data-${event.id}`}>
+          <div
+            className="rounded-md border bg-background p-3"
+            data-testid={`input-data-${event.id}`}
+          >
             <div className="flex items-center gap-1.5 mb-2 text-xs font-medium text-muted-foreground">
-              <FileInput className="w-3.5 h-3.5" />Input Data
+              <FileInput className="w-3.5 h-3.5" />
+              Input Data
             </div>
             <dl className="space-y-1">
               {Object.entries(event.inputData!).map(([key, val]) => (
                 <div key={key} className="flex items-start gap-2 text-xs">
                   <dt className="text-muted-foreground shrink-0 min-w-[100px]">{key}:</dt>
-                  <dd className="font-mono text-foreground break-all">{typeof val === "object" ? JSON.stringify(val) : String(val)}</dd>
+                  <dd className="font-mono text-foreground break-all">
+                    {typeof val === "object" ? JSON.stringify(val) : String(val)}
+                  </dd>
                 </div>
               ))}
             </dl>
           </div>
         )}
         {hasOutput && (
-          <div className="rounded-md border bg-background p-3" data-testid={`output-data-${event.id}`}>
+          <div
+            className="rounded-md border bg-background p-3"
+            data-testid={`output-data-${event.id}`}
+          >
             <div className="flex items-center gap-1.5 mb-2 text-xs font-medium text-muted-foreground">
-              <FileOutput className="w-3.5 h-3.5" />Output Data
+              <FileOutput className="w-3.5 h-3.5" />
+              Output Data
             </div>
             <dl className="space-y-1">
               {Object.entries(event.outputData!).map(([key, val]) => (
                 <div key={key} className="flex items-start gap-2 text-xs">
                   <dt className="text-muted-foreground shrink-0 min-w-[100px]">{key}:</dt>
-                  <dd className="font-mono text-foreground break-all">{typeof val === "object" ? JSON.stringify(val) : String(val)}</dd>
+                  <dd className="font-mono text-foreground break-all">
+                    {typeof val === "object" ? JSON.stringify(val) : String(val)}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -289,7 +345,11 @@ function RegisterAgentDialog({ onSuccess }: { onSuccess: () => void }) {
 
   const handleSubmit = async () => {
     if (!form.name.trim()) {
-      toast({ title: "Name required", description: "Please enter an agent name.", variant: "destructive" });
+      toast({
+        title: "Name required",
+        description: "Please enter an agent name.",
+        variant: "destructive",
+      });
       return;
     }
     setSubmitting(true);
@@ -307,12 +367,27 @@ function RegisterAgentDialog({ onSuccess }: { onSuccess: () => void }) {
         controlsImplemented: 0,
         controlsTotal: 0,
       });
-      toast({ title: "Agent registered", description: `${form.name} has been added to the registry.` });
-      setForm({ name: "", agentType: "copilot", riskLevel: "medium", accessScope: "function_specific", vendor: "", version: "", description: "" });
+      toast({
+        title: "Agent registered",
+        description: `${form.name} has been added to the registry.`,
+      });
+      setForm({
+        name: "",
+        agentType: "copilot",
+        riskLevel: "medium",
+        accessScope: "function_specific",
+        vendor: "",
+        version: "",
+        description: "",
+      });
       setOpen(false);
       onSuccess();
     } catch {
-      toast({ title: "Registration failed", description: "Could not register the agent. Please try again.", variant: "destructive" });
+      toast({
+        title: "Registration failed",
+        description: "Could not register the agent. Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setSubmitting(false);
     }
@@ -320,24 +395,40 @@ function RegisterAgentDialog({ onSuccess }: { onSuccess: () => void }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild><Button size="sm" data-testid="btn-register-agent">
-          <Plus className="w-4 h-4 mr-1" />Register Agent
-        </Button></DialogTrigger>
+      <DialogTrigger asChild>
+        <Button size="sm" data-testid="btn-register-agent">
+          <Plus className="w-4 h-4 mr-1" />
+          Register Agent
+        </Button>
+      </DialogTrigger>
       <DialogContent className="sm:max-w-[500px]" data-testid="dialog-register-agent">
         <DialogHeader>
           <DialogTitle>Register AI Agent</DialogTitle>
-          <DialogDescription>Add a new AI agent to your governance registry for tracking and compliance.</DialogDescription>
+          <DialogDescription>
+            Add a new AI agent to your governance registry for tracking and compliance.
+          </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-2">
           <div className="grid gap-2">
             <Label htmlFor="agent-name">Name *</Label>
-            <Input id="agent-name" placeholder="e.g., Griot" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} data-testid="input-agent-name" />
+            <Input
+              id="agent-name"
+              placeholder="e.g., Griot"
+              value={form.name}
+              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+              data-testid="input-agent-name"
+            />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-2">
               <Label>Agent Type</Label>
-              <Select value={form.agentType} onValueChange={v => setForm(f => ({ ...f, agentType: v }))}>
-                <SelectTrigger data-testid="select-agent-type"><SelectValue /></SelectTrigger>
+              <Select
+                value={form.agentType}
+                onValueChange={(v) => setForm((f) => ({ ...f, agentType: v }))}
+              >
+                <SelectTrigger data-testid="select-agent-type">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="autonomous">Autonomous</SelectItem>
                   <SelectItem value="semi_autonomous">Semi-Autonomous</SelectItem>
@@ -349,8 +440,13 @@ function RegisterAgentDialog({ onSuccess }: { onSuccess: () => void }) {
             </div>
             <div className="grid gap-2">
               <Label>Risk Level</Label>
-              <Select value={form.riskLevel} onValueChange={v => setForm(f => ({ ...f, riskLevel: v }))}>
-                <SelectTrigger data-testid="select-risk-level"><SelectValue /></SelectTrigger>
+              <Select
+                value={form.riskLevel}
+                onValueChange={(v) => setForm((f) => ({ ...f, riskLevel: v }))}
+              >
+                <SelectTrigger data-testid="select-risk-level">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="critical">Critical</SelectItem>
                   <SelectItem value="high">High</SelectItem>
@@ -364,8 +460,13 @@ function RegisterAgentDialog({ onSuccess }: { onSuccess: () => void }) {
           <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-2">
               <Label>Access Scope</Label>
-              <Select value={form.accessScope} onValueChange={v => setForm(f => ({ ...f, accessScope: v }))}>
-                <SelectTrigger data-testid="select-access-scope"><SelectValue /></SelectTrigger>
+              <Select
+                value={form.accessScope}
+                onValueChange={(v) => setForm((f) => ({ ...f, accessScope: v }))}
+              >
+                <SelectTrigger data-testid="select-access-scope">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="full_system">Full System</SelectItem>
                   <SelectItem value="department">Department</SelectItem>
@@ -377,20 +478,44 @@ function RegisterAgentDialog({ onSuccess }: { onSuccess: () => void }) {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="agent-vendor">Vendor / Provider</Label>
-              <Input id="agent-vendor" placeholder="e.g., OpenAI, Anthropic" value={form.vendor} onChange={e => setForm(f => ({ ...f, vendor: e.target.value }))} data-testid="input-agent-vendor" />
+              <Input
+                id="agent-vendor"
+                placeholder="e.g., OpenAI, Anthropic"
+                value={form.vendor}
+                onChange={(e) => setForm((f) => ({ ...f, vendor: e.target.value }))}
+                data-testid="input-agent-vendor"
+              />
             </div>
           </div>
           <div className="grid gap-2">
             <Label htmlFor="agent-version">Version</Label>
-            <Input id="agent-version" placeholder="e.g., 1.0.0" value={form.version} onChange={e => setForm(f => ({ ...f, version: e.target.value }))} data-testid="input-agent-version" />
+            <Input
+              id="agent-version"
+              placeholder="e.g., 1.0.0"
+              value={form.version}
+              onChange={(e) => setForm((f) => ({ ...f, version: e.target.value }))}
+              data-testid="input-agent-version"
+            />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="agent-description">Description</Label>
-            <Input id="agent-description" placeholder="What does this agent do?" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} data-testid="input-agent-description" />
+            <Input
+              id="agent-description"
+              placeholder="What does this agent do?"
+              value={form.description}
+              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+              data-testid="input-agent-description"
+            />
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)} data-testid="btn-cancel-register">Cancel</Button>
+          <Button
+            variant="outline"
+            onClick={() => setOpen(false)}
+            data-testid="btn-cancel-register"
+          >
+            Cancel
+          </Button>
           <Button onClick={handleSubmit} disabled={submitting} data-testid="btn-submit-register">
             {submitting && <Loader2 className="w-4 h-4 mr-1 animate-spin" />}
             Register Agent
@@ -401,7 +526,15 @@ function RegisterAgentDialog({ onSuccess }: { onSuccess: () => void }) {
   );
 }
 
-function MapControlDialog({ agentId, agentName, onSuccess }: { agentId: string; agentName: string; onSuccess: () => void }) {
+function MapControlDialog({
+  agentId,
+  agentName,
+  onSuccess,
+}: {
+  agentId: string;
+  agentName: string;
+  onSuccess: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const { toast } = useToast();
@@ -415,7 +548,11 @@ function MapControlDialog({ agentId, agentName, onSuccess }: { agentId: string; 
 
   const handleSubmit = async () => {
     if (!form.controlId.trim() || !form.controlTitle.trim()) {
-      toast({ title: "Missing fields", description: "Control ID and title are required.", variant: "destructive" });
+      toast({
+        title: "Missing fields",
+        description: "Control ID and title are required.",
+        variant: "destructive",
+      });
       return;
     }
     setSubmitting(true);
@@ -429,11 +566,21 @@ function MapControlDialog({ agentId, agentName, onSuccess }: { agentId: string; 
         implementationStatus: form.implementationStatus,
       });
       toast({ title: "Control mapped", description: `${form.controlId} mapped to ${agentName}.` });
-      setForm({ framework: "ISO 42001", controlId: "", controlTitle: "", agentImplementation: "", implementationStatus: "in_progress" });
+      setForm({
+        framework: "ISO 42001",
+        controlId: "",
+        controlTitle: "",
+        agentImplementation: "",
+        implementationStatus: "in_progress",
+      });
       setOpen(false);
       onSuccess();
     } catch {
-      toast({ title: "Mapping failed", description: "Could not create control mapping. Please try again.", variant: "destructive" });
+      toast({
+        title: "Mapping failed",
+        description: "Could not create control mapping. Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setSubmitting(false);
     }
@@ -441,19 +588,34 @@ function MapControlDialog({ agentId, agentName, onSuccess }: { agentId: string; 
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild><Button size="sm" variant="outline" data-testid={`btn-map-control-${agentId}`} title="Map a compliance control">
-          <LinkIcon className="w-3 h-3 mr-1" />Map Control
-        </Button></DialogTrigger>
+      <DialogTrigger asChild>
+        <Button
+          size="sm"
+          variant="outline"
+          data-testid={`btn-map-control-${agentId}`}
+          title="Map a compliance control"
+        >
+          <LinkIcon className="w-3 h-3 mr-1" />
+          Map Control
+        </Button>
+      </DialogTrigger>
       <DialogContent className="sm:max-w-[480px]" data-testid="dialog-map-control">
         <DialogHeader>
           <DialogTitle>Map Control to {agentName}</DialogTitle>
-          <DialogDescription>Link a compliance framework control to this agent's governance scope.</DialogDescription>
+          <DialogDescription>
+            Link a compliance framework control to this agent's governance scope.
+          </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-2">
           <div className="grid gap-2">
             <Label>Framework</Label>
-            <Select value={form.framework} onValueChange={v => setForm(f => ({ ...f, framework: v }))}>
-              <SelectTrigger data-testid="select-control-framework"><SelectValue /></SelectTrigger>
+            <Select
+              value={form.framework}
+              onValueChange={(v) => setForm((f) => ({ ...f, framework: v }))}
+            >
+              <SelectTrigger data-testid="select-control-framework">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="ISO 42001">ISO 42001</SelectItem>
                 <SelectItem value="EU AI Act">EU AI Act</SelectItem>
@@ -469,12 +631,23 @@ function MapControlDialog({ agentId, agentName, onSuccess }: { agentId: string; 
           <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-2">
               <Label htmlFor="control-id">Control ID *</Label>
-              <Input id="control-id" placeholder="e.g., A.6.2.1" value={form.controlId} onChange={e => setForm(f => ({ ...f, controlId: e.target.value }))} data-testid="input-control-id" />
+              <Input
+                id="control-id"
+                placeholder="e.g., A.6.2.1"
+                value={form.controlId}
+                onChange={(e) => setForm((f) => ({ ...f, controlId: e.target.value }))}
+                data-testid="input-control-id"
+              />
             </div>
             <div className="grid gap-2">
               <Label>Status</Label>
-              <Select value={form.implementationStatus} onValueChange={v => setForm(f => ({ ...f, implementationStatus: v }))}>
-                <SelectTrigger data-testid="select-impl-status"><SelectValue /></SelectTrigger>
+              <Select
+                value={form.implementationStatus}
+                onValueChange={(v) => setForm((f) => ({ ...f, implementationStatus: v }))}
+              >
+                <SelectTrigger data-testid="select-impl-status">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="implemented">Implemented</SelectItem>
                   <SelectItem value="in_progress">In Progress</SelectItem>
@@ -486,15 +659,29 @@ function MapControlDialog({ agentId, agentName, onSuccess }: { agentId: string; 
           </div>
           <div className="grid gap-2">
             <Label htmlFor="control-title">Control Title *</Label>
-            <Input id="control-title" placeholder="e.g., AI System Risk Assessment" value={form.controlTitle} onChange={e => setForm(f => ({ ...f, controlTitle: e.target.value }))} data-testid="input-control-title" />
+            <Input
+              id="control-title"
+              placeholder="e.g., AI System Risk Assessment"
+              value={form.controlTitle}
+              onChange={(e) => setForm((f) => ({ ...f, controlTitle: e.target.value }))}
+              data-testid="input-control-title"
+            />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="agent-impl">How the Agent Implements This</Label>
-            <Input id="agent-impl" placeholder="Describe the agent's implementation approach" value={form.agentImplementation} onChange={e => setForm(f => ({ ...f, agentImplementation: e.target.value }))} data-testid="input-agent-implementation" />
+            <Input
+              id="agent-impl"
+              placeholder="Describe the agent's implementation approach"
+              value={form.agentImplementation}
+              onChange={(e) => setForm((f) => ({ ...f, agentImplementation: e.target.value }))}
+              data-testid="input-agent-implementation"
+            />
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)} data-testid="btn-cancel-mapping">Cancel</Button>
+          <Button variant="outline" onClick={() => setOpen(false)} data-testid="btn-cancel-mapping">
+            Cancel
+          </Button>
           <Button onClick={handleSubmit} disabled={submitting} data-testid="btn-submit-mapping">
             {submitting && <Loader2 className="w-4 h-4 mr-1 animate-spin" />}
             Map Control
@@ -516,9 +703,9 @@ function InternalGovernancePanel() {
     try {
       const res = await apiRequest("POST", "/api/audit/run-internal-inventory", {});
       const data = await res.json();
-      toast({ 
-        title: "Inventory Complete", 
-        description: `Indexed ${data.totalAssets} digital assets (Agents: ${data.agentsCount}, Capabilities: ${data.capabilitiesCount}).` 
+      toast({
+        title: "Inventory Complete",
+        description: `Indexed ${data.totalAssets} digital assets (Agents: ${data.agentsCount}, Capabilities: ${data.capabilitiesCount}).`,
       });
     } catch (err: any) {
       toast({ title: "Inventory Failed", description: err.message, variant: "destructive" });
@@ -532,9 +719,9 @@ function InternalGovernancePanel() {
     try {
       const res = await apiRequest("POST", "/api/audit/generate-internal-soc2", {});
       const data = await res.json();
-      toast({ 
-        title: "Proof Generated", 
-        description: `Internal SOC 2 pack signed. Tracking ID: ${data.id.substring(0, 8)}...` 
+      toast({
+        title: "Proof Generated",
+        description: `Internal SOC 2 pack signed. Tracking ID: ${data.id.substring(0, 8)}...`,
       });
     } catch (err: any) {
       toast({ title: "Generation Failed", description: err.message, variant: "destructive" });
@@ -561,16 +748,22 @@ function InternalGovernancePanel() {
             <CardTitle className="text-sm font-semibold flex items-center gap-2 text-primary">
               <Zap className="w-4 h-4" /> Platform Self-Inventory
             </CardTitle>
-            <CardDescription>Scan HALOGATE codebase to index internal agents and capabilities.</CardDescription>
+            <CardDescription>
+              Scan HALOGATE codebase to index internal agents and capabilities.
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <Button 
-              className="w-full" 
-              onClick={runInventory} 
+            <Button
+              className="w-full"
+              onClick={runInventory}
               disabled={runningInventory}
               data-testid="btn-run-self-inventory"
             >
-              {runningInventory ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Database className="w-4 h-4 mr-2" />}
+              {runningInventory ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Database className="w-4 h-4 mr-2" />
+              )}
               Update Asset Registry
             </Button>
           </CardContent>
@@ -581,17 +774,23 @@ function InternalGovernancePanel() {
             <CardTitle className="text-sm font-semibold flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
               <ShieldCheck className="w-4 h-4" /> Sovereign Proof Engine
             </CardTitle>
-            <CardDescription>Generate cryptographically signed SOC 2 evidence via Ghost Auditor.</CardDescription>
+            <CardDescription>
+              Generate cryptographically signed SOC 2 evidence via Ghost Auditor.
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <Button 
-              variant="outline" 
-              className="w-full border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10" 
-              onClick={generatePack} 
+            <Button
+              variant="outline"
+              className="w-full border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10"
+              onClick={generatePack}
               disabled={generatingPack}
               data-testid="btn-generate-internal-soc2"
             >
-              {generatingPack ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Lock className="w-4 h-4 mr-2" />}
+              {generatingPack ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Lock className="w-4 h-4 mr-2" />
+              )}
               Produce Signed SOC 2 Pack
             </Button>
           </CardContent>
@@ -617,7 +816,9 @@ function InternalGovernancePanel() {
           ) : (
             <div className="flex flex-col items-center justify-center py-8 text-muted-foreground border border-dashed rounded-md">
               <ClipboardCheck className="w-8 h-8 mb-2 opacity-20" />
-              <p className="text-xs">No formal description loaded. Load to view 2026 Sovereign Logic.</p>
+              <p className="text-xs">
+                No formal description loaded. Load to view 2026 Sovereign Logic.
+              </p>
             </div>
           )}
         </CardContent>
@@ -639,18 +840,20 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
   });
 
   const agentMutation = useMutation({
-    mutationFn: ({ id, body }: { id: string; body: Record<string, unknown> }) => patchAgent(id, body),
+    mutationFn: ({ id, body }: { id: string; body: Record<string, unknown> }) =>
+      patchAgent(id, body),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [endpointPath] }),
   });
 
   const eventMutation = useMutation({
-    mutationFn: ({ id, reviewStatus }: { id: string; reviewStatus: string }) => patchAuditEvent(id, reviewStatus),
+    mutationFn: ({ id, reviewStatus }: { id: string; reviewStatus: string }) =>
+      patchAuditEvent(id, reviewStatus),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [endpointPath] }),
   });
 
   const bulkReviewMutation = useMutation({
     mutationFn: async ({ ids, reviewStatus }: { ids: string[]; reviewStatus: string }) => {
-      await Promise.all(ids.map(id => patchAuditEvent(id, reviewStatus)));
+      await Promise.all(ids.map((id) => patchAuditEvent(id, reviewStatus)));
       return ids.length;
     },
     onSuccess: (count) => {
@@ -661,7 +864,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
   });
 
   const toggleEvent = (id: string) => {
-    setExpandedEvents(prev => {
+    setExpandedEvents((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
@@ -670,7 +873,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
   };
 
   const toggleSelectEvent = (id: string) => {
-    setSelectedEvents(prev => {
+    setSelectedEvents((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
@@ -683,7 +886,8 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
   };
 
   if (isLoading) return <LoadingSkeleton />;
-  if (isError || !data) return <ErrorState message="Failed to load AI Trust Dashboard data. Please try again later." />;
+  if (isError || !data)
+    return <ErrorState message="Failed to load AI Trust Dashboard data. Please try again later." />;
 
   const trustScore = data.trustScore ?? data.platformTrustScore ?? data.partnerTrustScore ?? 0;
   const agentCount = data.agentCount ?? data.totalAgents ?? 0;
@@ -694,7 +898,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
   const recentEvents = data.recentAuditEvents || [];
   const guardrailStatus = data.guardrailStatus || [];
 
-  const activeCount = (statusCounts.active || 0);
+  const activeCount = statusCounts.active || 0;
   const suspendedCount = (statusCounts.quarantined || 0) + (statusCounts.under_review || 0);
   const retiredCount = (statusCounts.deprecated || 0) + (statusCounts.inactive || 0);
   const pendingReviewCount = data.pendingReviewCount ?? 0;
@@ -707,14 +911,22 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
     pct: counts.total > 0 ? Math.round((counts.implemented / counts.total) * 100) : 0,
   }));
 
-  const agentsWithGaps = guardrailStatus.filter(gs => gs.hasGaps);
-  const quarantinedAgents = guardrailStatus.filter(gs => gs.status === "quarantined");
-  const pendingEvents = recentEvents.filter(e => (e.reviewStatus || "pending") === "pending");
-  const highRiskEvents = recentEvents.filter(e => e.riskScore !== null && e.riskScore >= 80);
-  const hasAttentionItems = agentsWithGaps.length > 0 || quarantinedAgents.length > 0 || pendingEvents.length > 0 || highRiskEvents.length > 0;
+  const agentsWithGaps = guardrailStatus.filter((gs) => gs.hasGaps);
+  const quarantinedAgents = guardrailStatus.filter((gs) => gs.status === "quarantined");
+  const pendingEvents = recentEvents.filter((e) => (e.reviewStatus || "pending") === "pending");
+  const highRiskEvents = recentEvents.filter((e) => e.riskScore !== null && e.riskScore >= 80);
+  const hasAttentionItems =
+    agentsWithGaps.length > 0 ||
+    quarantinedAgents.length > 0 ||
+    pendingEvents.length > 0 ||
+    highRiskEvents.length > 0;
 
-  const selectablePendingEvents = recentEvents.filter(e => (e.reviewStatus || "pending") === "pending");
-  const allPendingSelected = selectablePendingEvents.length > 0 && selectablePendingEvents.every(e => selectedEvents.has(e.id));
+  const selectablePendingEvents = recentEvents.filter(
+    (e) => (e.reviewStatus || "pending") === "pending",
+  );
+  const allPendingSelected =
+    selectablePendingEvents.length > 0 &&
+    selectablePendingEvents.every((e) => selectedEvents.has(e.id));
 
   return (
     <div className="space-y-6" data-testid="ai-trust-dashboard">
@@ -730,14 +942,19 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
       {mode === "tenant" && (
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <h2 className="text-lg font-semibold" data-testid="text-dashboard-title">AI Trust & Governance</h2>
-            <p className="text-sm text-muted-foreground">Monitor, govern, and take action on your AI agents</p>
+            <h2 className="text-lg font-semibold" data-testid="text-dashboard-title">
+              AI Trust & Governance
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Monitor, govern, and take action on your AI agents
+            </p>
           </div>
           <div className="flex items-center gap-2">
             <RegisterAgentDialog onSuccess={handleRefreshData} />
             <Link href="/ai-agent-governance">
               <Button size="sm" variant="outline" data-testid="btn-full-governance">
-                <ExternalLink className="w-4 h-4 mr-1" />Full Registry
+                <ExternalLink className="w-4 h-4 mr-1" />
+                Full Registry
               </Button>
             </Link>
           </div>
@@ -751,19 +968,31 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
               <AlertTriangle className="w-4 h-4 text-yellow-500" />
               Needs Attention
             </CardTitle>
-            <CardDescription>Items requiring your action to maintain governance compliance</CardDescription>
+            <CardDescription>
+              Items requiring your action to maintain governance compliance
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
               {highRiskEvents.length > 0 && (
-                <div className="flex items-center justify-between gap-4 p-3 rounded-md bg-red-500/10 border border-red-500/20" data-testid="attention-high-risk-events">
+                <div
+                  className="flex items-center justify-between gap-4 p-3 rounded-md bg-red-500/10 border border-red-500/20"
+                  data-testid="attention-high-risk-events"
+                >
                   <div className="flex items-center gap-2">
                     <AlertOctagon className="w-4 h-4 text-red-500 shrink-0" />
-                    <span className="text-sm"><span className="font-semibold">{highRiskEvents.length}</span> high-risk event{highRiskEvents.length !== 1 ? "s" : ""} need review</span>
+                    <span className="text-sm">
+                      <span className="font-semibold">{highRiskEvents.length}</span> high-risk event
+                      {highRiskEvents.length !== 1 ? "s" : ""} need review
+                    </span>
                   </div>
-                  <Button size="sm" variant="destructive"
+                  <Button
+                    size="sm"
+                    variant="destructive"
                     onClick={() => {
-                      const eventEl = document.querySelector('[data-testid="card-recent-audit-events"]');
+                      const eventEl = document.querySelector(
+                        '[data-testid="card-recent-audit-events"]',
+                      );
                       eventEl?.scrollIntoView({ behavior: "smooth" });
                     }}
                     data-testid="btn-goto-high-risk-events"
@@ -773,14 +1002,24 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                 </div>
               )}
               {pendingEvents.length > 0 && highRiskEvents.length === 0 && (
-                <div className="flex items-center justify-between gap-4 p-3 rounded-md bg-yellow-500/10 border border-yellow-500/20" data-testid="attention-pending-reviews">
+                <div
+                  className="flex items-center justify-between gap-4 p-3 rounded-md bg-yellow-500/10 border border-yellow-500/20"
+                  data-testid="attention-pending-reviews"
+                >
                   <div className="flex items-center gap-2">
                     <ClipboardList className="w-4 h-4 text-yellow-500 shrink-0" />
-                    <span className="text-sm"><span className="font-semibold">{pendingEvents.length}</span> event{pendingEvents.length !== 1 ? "s" : ""} pending review</span>
+                    <span className="text-sm">
+                      <span className="font-semibold">{pendingEvents.length}</span> event
+                      {pendingEvents.length !== 1 ? "s" : ""} pending review
+                    </span>
                   </div>
-                  <Button size="sm" variant="outline"
+                  <Button
+                    size="sm"
+                    variant="outline"
                     onClick={() => {
-                      const eventEl = document.querySelector('[data-testid="card-recent-audit-events"]');
+                      const eventEl = document.querySelector(
+                        '[data-testid="card-recent-audit-events"]',
+                      );
                       eventEl?.scrollIntoView({ behavior: "smooth" });
                     }}
                     data-testid="btn-goto-pending-events"
@@ -790,12 +1029,20 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                 </div>
               )}
               {agentsWithGaps.length > 0 && (
-                <div className="flex items-center justify-between gap-4 p-3 rounded-md bg-yellow-500/10 border border-yellow-500/20" data-testid="attention-control-gaps">
+                <div
+                  className="flex items-center justify-between gap-4 p-3 rounded-md bg-yellow-500/10 border border-yellow-500/20"
+                  data-testid="attention-control-gaps"
+                >
                   <div className="flex items-center gap-2">
                     <ShieldAlert className="w-4 h-4 text-yellow-500 shrink-0" />
-                    <span className="text-sm"><span className="font-semibold">{agentsWithGaps.length}</span> agent{agentsWithGaps.length !== 1 ? "s" : ""} with control mapping gaps</span>
+                    <span className="text-sm">
+                      <span className="font-semibold">{agentsWithGaps.length}</span> agent
+                      {agentsWithGaps.length !== 1 ? "s" : ""} with control mapping gaps
+                    </span>
                   </div>
-                  <Button size="sm" variant="outline"
+                  <Button
+                    size="sm"
+                    variant="outline"
                     onClick={() => {
                       const el = document.querySelector('[data-testid="card-guardrail-status"]');
                       el?.scrollIntoView({ behavior: "smooth" });
@@ -807,12 +1054,20 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                 </div>
               )}
               {quarantinedAgents.length > 0 && (
-                <div className="flex items-center justify-between gap-4 p-3 rounded-md bg-orange-500/10 border border-orange-500/20" data-testid="attention-quarantined">
+                <div
+                  className="flex items-center justify-between gap-4 p-3 rounded-md bg-orange-500/10 border border-orange-500/20"
+                  data-testid="attention-quarantined"
+                >
                   <div className="flex items-center gap-2">
                     <Lock className="w-4 h-4 text-orange-500 shrink-0" />
-                    <span className="text-sm"><span className="font-semibold">{quarantinedAgents.length}</span> agent{quarantinedAgents.length !== 1 ? "s" : ""} quarantined — awaiting decision</span>
+                    <span className="text-sm">
+                      <span className="font-semibold">{quarantinedAgents.length}</span> agent
+                      {quarantinedAgents.length !== 1 ? "s" : ""} quarantined — awaiting decision
+                    </span>
                   </div>
-                  <Button size="sm" variant="outline"
+                  <Button
+                    size="sm"
+                    variant="outline"
                     onClick={() => {
                       const el = document.querySelector('[data-testid="card-guardrail-status"]');
                       el?.scrollIntoView({ behavior: "smooth" });
@@ -844,8 +1099,12 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-sm font-medium text-muted-foreground">Agent Registry Summary</CardTitle>
-                <CardDescription>{agentCount} total agents across {modeLabel.toLowerCase()}</CardDescription>
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  Agent Registry Summary
+                </CardTitle>
+                <CardDescription>
+                  {agentCount} total agents across {modeLabel.toLowerCase()}
+                </CardDescription>
               </div>
               {mode === "tenant" && agentCount === 0 && (
                 <RegisterAgentDialog onSuccess={handleRefreshData} />
@@ -855,39 +1114,60 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
           <CardContent>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               <div className="space-y-1" data-testid="stat-active-agents">
-                <div className="flex items-center gap-2 text-muted-foreground text-xs"><Activity className="w-3.5 h-3.5" />Active</div>
+                <div className="flex items-center gap-2 text-muted-foreground text-xs">
+                  <Activity className="w-3.5 h-3.5" />
+                  Active
+                </div>
                 <p className="text-2xl font-bold">{activeCount}</p>
               </div>
               <div className="space-y-1" data-testid="stat-suspended-agents">
-                <div className="flex items-center gap-2 text-muted-foreground text-xs"><AlertTriangle className="w-3.5 h-3.5" />Under Review</div>
+                <div className="flex items-center gap-2 text-muted-foreground text-xs">
+                  <AlertTriangle className="w-3.5 h-3.5" />
+                  Under Review
+                </div>
                 <p className="text-2xl font-bold">{suspendedCount}</p>
               </div>
               <div className="space-y-1" data-testid="stat-retired-agents">
-                <div className="flex items-center gap-2 text-muted-foreground text-xs"><Archive className="w-3.5 h-3.5" />Retired / Inactive</div>
+                <div className="flex items-center gap-2 text-muted-foreground text-xs">
+                  <Archive className="w-3.5 h-3.5" />
+                  Retired / Inactive
+                </div>
                 <p className="text-2xl font-bold">{retiredCount}</p>
               </div>
             </div>
             <div className="mt-4 pt-4 border-t">
               <p className="text-xs text-muted-foreground mb-2">Risk Distribution</p>
               <div className="flex items-center gap-3 flex-wrap">
-                <Badge className={RISK_BADGE_CLASSES.critical}>{riskCounts.critical || 0} Critical</Badge>
+                <Badge className={RISK_BADGE_CLASSES.critical}>
+                  {riskCounts.critical || 0} Critical
+                </Badge>
                 <Badge className={RISK_BADGE_CLASSES.high}>{riskCounts.high || 0} High</Badge>
                 <Badge className={RISK_BADGE_CLASSES.medium}>{riskCounts.medium || 0} Medium</Badge>
-                <Badge className={RISK_BADGE_CLASSES.low}>{(riskCounts.low || 0) + (riskCounts.minimal || 0)} Low/Minimal</Badge>
+                <Badge className={RISK_BADGE_CLASSES.low}>
+                  {(riskCounts.low || 0) + (riskCounts.minimal || 0)} Low/Minimal
+                </Badge>
               </div>
             </div>
             {(pendingReviewCount > 0 || highRiskEventCount > 0) && (
               <div className="mt-3 pt-3 border-t flex items-center gap-4 flex-wrap">
                 {pendingReviewCount > 0 && (
-                  <div className="flex items-center gap-1.5 text-xs text-yellow-600 dark:text-yellow-400" data-testid="stat-pending-reviews">
+                  <div
+                    className="flex items-center gap-1.5 text-xs text-yellow-600 dark:text-yellow-400"
+                    data-testid="stat-pending-reviews"
+                  >
                     <ClipboardList className="w-3.5 h-3.5" />
-                    <span className="font-semibold">{pendingReviewCount}</span> event{pendingReviewCount !== 1 ? "s" : ""} pending review
+                    <span className="font-semibold">{pendingReviewCount}</span> event
+                    {pendingReviewCount !== 1 ? "s" : ""} pending review
                   </div>
                 )}
                 {highRiskEventCount > 0 && (
-                  <div className="flex items-center gap-1.5 text-xs text-red-600 dark:text-red-400" data-testid="stat-high-risk-events">
+                  <div
+                    className="flex items-center gap-1.5 text-xs text-red-600 dark:text-red-400"
+                    data-testid="stat-high-risk-events"
+                  >
                     <AlertTriangle className="w-3.5 h-3.5" />
-                    <span className="font-semibold">{highRiskEventCount}</span> high-risk event{highRiskEventCount !== 1 ? "s" : ""}
+                    <span className="font-semibold">{highRiskEventCount}</span> high-risk event
+                    {highRiskEventCount !== 1 ? "s" : ""}
                   </div>
                 )}
               </div>
@@ -898,15 +1178,22 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
 
       <Card data-testid="card-framework-coverage">
         <CardHeader className="pb-2">
-          <CardTitle className="text-base flex items-center gap-2"><Shield className="w-4 h-4" />Framework Coverage</CardTitle>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Shield className="w-4 h-4" />
+            Framework Coverage
+          </CardTitle>
           <CardDescription>Control implementation progress by compliance framework</CardDescription>
         </CardHeader>
         <CardContent>
           {frameworkEntries.length === 0 ? (
             <div className="text-center py-6" data-testid="text-no-frameworks">
-              <p className="text-sm text-muted-foreground mb-3">No framework control mappings found.</p>
+              <p className="text-sm text-muted-foreground mb-3">
+                No framework control mappings found.
+              </p>
               {mode === "tenant" && (
-                <p className="text-xs text-muted-foreground">Register an agent and map controls to start tracking coverage.</p>
+                <p className="text-xs text-muted-foreground">
+                  Register an agent and map controls to start tracking coverage.
+                </p>
               )}
             </div>
           ) : (
@@ -915,7 +1202,9 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                 <div key={fc.framework} data-testid={`framework-row-${fc.framework}`}>
                   <div className="flex items-center justify-between gap-4 mb-1">
                     <span className="text-sm font-medium">{fc.framework}</span>
-                    <span className="text-xs text-muted-foreground">{fc.implemented}/{fc.total} controls ({fc.pct}%)</span>
+                    <span className="text-xs text-muted-foreground">
+                      {fc.implemented}/{fc.total} controls ({fc.pct}%)
+                    </span>
                   </div>
                   <Progress value={fc.pct} className="h-2" />
                 </div>
@@ -929,25 +1218,46 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="text-base flex items-center gap-2"><Clock className="w-4 h-4" />Recent Audit Events</CardTitle>
+              <CardTitle className="text-base flex items-center gap-2">
+                <Clock className="w-4 h-4" />
+                Recent Audit Events
+              </CardTitle>
               <CardDescription>Last {recentEvents.length} events across all agents</CardDescription>
             </div>
             {mode === "tenant" && selectedEvents.size > 0 && (
               <div className="flex items-center gap-2" data-testid="bulk-actions-bar">
-                <span className="text-xs text-muted-foreground">{selectedEvents.size} selected</span>
-                <Button size="sm" variant="outline"
+                <span className="text-xs text-muted-foreground">
+                  {selectedEvents.size} selected
+                </span>
+                <Button
+                  size="sm"
+                  variant="outline"
                   disabled={bulkReviewMutation.isPending}
-                  onClick={() => bulkReviewMutation.mutate({ ids: Array.from(selectedEvents), reviewStatus: "reviewed" })}
+                  onClick={() =>
+                    bulkReviewMutation.mutate({
+                      ids: Array.from(selectedEvents),
+                      reviewStatus: "reviewed",
+                    })
+                  }
                   data-testid="btn-bulk-review"
                 >
-                  <ClipboardCheck className="w-3 h-3 mr-1" />Mark Reviewed
+                  <ClipboardCheck className="w-3 h-3 mr-1" />
+                  Mark Reviewed
                 </Button>
-                <Button size="sm" variant="outline"
+                <Button
+                  size="sm"
+                  variant="outline"
                   disabled={bulkReviewMutation.isPending}
-                  onClick={() => bulkReviewMutation.mutate({ ids: Array.from(selectedEvents), reviewStatus: "flagged" })}
+                  onClick={() =>
+                    bulkReviewMutation.mutate({
+                      ids: Array.from(selectedEvents),
+                      reviewStatus: "flagged",
+                    })
+                  }
                   data-testid="btn-bulk-flag"
                 >
-                  <Flag className="w-3 h-3 mr-1" />Flag All
+                  <Flag className="w-3 h-3 mr-1" />
+                  Flag All
                 </Button>
               </div>
             )}
@@ -955,7 +1265,12 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
         </CardHeader>
         <CardContent>
           {recentEvents.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-4 text-center" data-testid="text-no-events">No audit events recorded yet.</p>
+            <p
+              className="text-sm text-muted-foreground py-4 text-center"
+              data-testid="text-no-events"
+            >
+              No audit events recorded yet.
+            </p>
           ) : (
             <Table data-testid="table-audit-events">
               <TableHeader>
@@ -963,16 +1278,21 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                   {mode === "tenant" && (
                     <TableHead className="w-8 px-2">
                       <Button
-                        variant="ghost" size="icon"
+                        variant="ghost"
+                        size="icon"
                         className="w-6 h-6"
                         onClick={() => {
                           if (allPendingSelected) setSelectedEvents(new Set());
-                          else setSelectedEvents(new Set(selectablePendingEvents.map(e => e.id)));
+                          else setSelectedEvents(new Set(selectablePendingEvents.map((e) => e.id)));
                         }}
                         data-testid="btn-select-all-events"
                         title="Select all pending events"
                       >
-                        {allPendingSelected && selectablePendingEvents.length > 0 ? <CheckSquare className="w-3.5 h-3.5 text-primary" /> : <Square className="w-3.5 h-3.5 text-muted-foreground" />}
+                        {allPendingSelected && selectablePendingEvents.length > 0 ? (
+                          <CheckSquare className="w-3.5 h-3.5 text-primary" />
+                        ) : (
+                          <Square className="w-3.5 h-3.5 text-muted-foreground" />
+                        )}
                       </Button>
                     </TableHead>
                   )}
@@ -992,7 +1312,8 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                   const hasDetail = event.inputData || event.outputData || event.dataAccessed;
                   const reviewStatus = event.reviewStatus || "pending";
                   const isPending = reviewStatus === "pending";
-                  const isMutating = eventMutation.isPending && eventMutation.variables?.id === event.id;
+                  const isMutating =
+                    eventMutation.isPending && eventMutation.variables?.id === event.id;
                   const isSelected = selectedEvents.has(event.id);
                   const colSpan = mode === "tenant" ? 9 : 7;
                   return (
@@ -1005,39 +1326,80 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                         {mode === "tenant" && (
                           <TableCell className="w-8 px-2" onClick={(e) => e.stopPropagation()}>
                             {isPending && (
-                              <Button variant="ghost" size="icon" className="w-6 h-6" aria-label="Stop" onClick={() => toggleSelectEvent(event.id)} data-testid={`btn-select-event-${event.id}`}>
-                                {isSelected ? <CheckSquare className="w-3.5 h-3.5 text-primary" /> : <Square className="w-3.5 h-3.5 text-muted-foreground" />}
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="w-6 h-6"
+                                aria-label="Stop"
+                                onClick={() => toggleSelectEvent(event.id)}
+                                data-testid={`btn-select-event-${event.id}`}
+                              >
+                                {isSelected ? (
+                                  <CheckSquare className="w-3.5 h-3.5 text-primary" />
+                                ) : (
+                                  <Square className="w-3.5 h-3.5 text-muted-foreground" />
+                                )}
                               </Button>
                             )}
                           </TableCell>
                         )}
                         <TableCell className="w-8 px-2">
                           {hasDetail && (
-                            <span className="p-0.5 rounded inline-flex" data-testid={`btn-expand-${event.id}`}>
-                              {isExpanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                            <span
+                              className="p-0.5 rounded inline-flex"
+                              data-testid={`btn-expand-${event.id}`}
+                            >
+                              {isExpanded ? (
+                                <ChevronDown className="w-3.5 h-3.5" />
+                              ) : (
+                                <ChevronRight className="w-3.5 h-3.5" />
+                              )}
                             </span>
                           )}
                         </TableCell>
                         <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
-                          {event.timestamp ? format(new Date(event.timestamp), "MMM dd, HH:mm") : "N/A"}
+                          {event.timestamp
+                            ? format(new Date(event.timestamp), "MMM dd, HH:mm")
+                            : "N/A"}
                         </TableCell>
-                        <TableCell className="text-sm font-medium">{event.agentName || "Unknown"}</TableCell>
+                        <TableCell className="text-sm font-medium">
+                          {event.agentName || "Unknown"}
+                        </TableCell>
                         <TableCell>
-                          <Badge variant="outline" className="text-xs" data-testid={`badge-event-type-${event.id}`}>
+                          <Badge
+                            variant="outline"
+                            className="text-xs"
+                            data-testid={`badge-event-type-${event.id}`}
+                          >
                             {event.eventType.replace(/_/g, " ")}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-sm max-w-[300px] truncate">{event.description}</TableCell>
+                        <TableCell className="text-sm max-w-[300px] truncate">
+                          {event.description}
+                        </TableCell>
                         <TableCell>
                           {event.riskScore !== null && event.riskScore !== undefined ? (
-                            <span className={`text-xs font-medium ${event.riskScore >= 80 ? "text-red-600 dark:text-red-400" : event.riskScore >= 50 ? "text-yellow-600 dark:text-yellow-400" : "text-green-600 dark:text-green-400"}`} data-testid={`text-risk-score-${event.id}`}>{event.riskScore}</span>
+                            <span
+                              className={`text-xs font-medium ${event.riskScore >= 80 ? "text-red-600 dark:text-red-400" : event.riskScore >= 50 ? "text-yellow-600 dark:text-yellow-400" : "text-green-600 dark:text-green-400"}`}
+                              data-testid={`text-risk-score-${event.id}`}
+                            >
+                              {event.riskScore}
+                            </span>
                           ) : (
                             <span className="text-xs text-muted-foreground">--</span>
                           )}
                         </TableCell>
                         <TableCell>
                           <Badge
-                            className={reviewStatus === "reviewed" ? "bg-green-500/15 text-green-700 dark:text-green-400 border-0 text-xs" : reviewStatus === "flagged" ? "bg-orange-500/15 text-orange-700 dark:text-orange-400 border-0 text-xs" : reviewStatus === "escalated" ? "bg-red-500/15 text-red-700 dark:text-red-400 border-0 text-xs" : "bg-muted text-muted-foreground border-0 text-xs"}
+                            className={
+                              reviewStatus === "reviewed"
+                                ? "bg-green-500/15 text-green-700 dark:text-green-400 border-0 text-xs"
+                                : reviewStatus === "flagged"
+                                  ? "bg-orange-500/15 text-orange-700 dark:text-orange-400 border-0 text-xs"
+                                  : reviewStatus === "escalated"
+                                    ? "bg-red-500/15 text-red-700 dark:text-red-400 border-0 text-xs"
+                                    : "bg-muted text-muted-foreground border-0 text-xs"
+                            }
                             data-testid={`badge-review-status-${event.id}`}
                           >
                             {reviewStatus.replace(/_/g, " ")}
@@ -1049,27 +1411,45 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                               {isPending && (
                                 <>
                                   <Button
-                                    size="icon" variant="ghost"
+                                    size="icon"
+                                    variant="ghost"
                                     disabled={isMutating}
-                                    onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "reviewed" })}
+                                    onClick={() =>
+                                      eventMutation.mutate({
+                                        id: event.id,
+                                        reviewStatus: "reviewed",
+                                      })
+                                    }
                                     data-testid={`btn-review-${event.id}`}
                                     title="Mark as reviewed"
                                   >
                                     <ClipboardCheck className="w-3.5 h-3.5" />
                                   </Button>
                                   <Button
-                                    size="icon" variant="ghost"
+                                    size="icon"
+                                    variant="ghost"
                                     disabled={isMutating}
-                                    onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "flagged" })}
+                                    onClick={() =>
+                                      eventMutation.mutate({
+                                        id: event.id,
+                                        reviewStatus: "flagged",
+                                      })
+                                    }
                                     data-testid={`btn-flag-${event.id}`}
                                     title="Flag for follow-up"
                                   >
                                     <Flag className="w-3.5 h-3.5" />
                                   </Button>
                                   <Button
-                                    size="icon" variant="ghost"
+                                    size="icon"
+                                    variant="ghost"
                                     disabled={isMutating}
-                                    onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "escalated" })}
+                                    onClick={() =>
+                                      eventMutation.mutate({
+                                        id: event.id,
+                                        reviewStatus: "escalated",
+                                      })
+                                    }
                                     data-testid={`btn-escalate-${event.id}`}
                                     title="Escalate"
                                   >
@@ -1099,16 +1479,19 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
 
       <Card data-testid="card-guardrail-status">
         <CardHeader className="pb-2">
-          <CardTitle className="text-base flex items-center gap-2"><ShieldCheck className="w-4 h-4" />Guardrail Status</CardTitle>
-          <CardDescription>Control mapping completeness and enforcement actions per agent</CardDescription>
+          <CardTitle className="text-base flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4" />
+            Guardrail Status
+          </CardTitle>
+          <CardDescription>
+            Control mapping completeness and enforcement actions per agent
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {guardrailStatus.length === 0 ? (
             <div className="text-center py-6" data-testid="text-no-agents">
               <p className="text-sm text-muted-foreground mb-3">No agents registered.</p>
-              {mode === "tenant" && (
-                <RegisterAgentDialog onSuccess={handleRefreshData} />
-              )}
+              {mode === "tenant" && <RegisterAgentDialog onSuccess={handleRefreshData} />}
             </div>
           ) : (
             <div className="space-y-3">
@@ -1116,67 +1499,115 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                 const isActive = gs.status === "active";
                 const isQuarantined = gs.status === "quarantined";
                 const isUnderReview = gs.status === "under_review";
-                const isMutating = agentMutation.isPending && (agentMutation.variables as { id: string } | undefined)?.id === gs.agentId;
+                const isMutating =
+                  agentMutation.isPending &&
+                  (agentMutation.variables as { id: string } | undefined)?.id === gs.agentId;
                 return (
-                  <div key={gs.agentId} className="flex items-center justify-between gap-4 flex-wrap p-3 rounded-md border" data-testid={`guardrail-row-${gs.agentId}`}>
+                  <div
+                    key={gs.agentId}
+                    className="flex items-center justify-between gap-4 flex-wrap p-3 rounded-md border"
+                    data-testid={`guardrail-row-${gs.agentId}`}
+                  >
                     <div className="flex items-center gap-3 min-w-0">
                       <Bot className="w-4 h-4 shrink-0 text-muted-foreground" />
                       <div className="min-w-0">
-                        <p className="text-sm font-medium truncate" data-testid={`text-agent-name-${gs.agentId}`}>{gs.agentName}</p>
+                        <p
+                          className="text-sm font-medium truncate"
+                          data-testid={`text-agent-name-${gs.agentId}`}
+                        >
+                          {gs.agentName}
+                        </p>
                         <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                          <Badge className={STATUS_BADGE_CLASSES[gs.status || "active"]}>{(gs.status || "active").replace(/_/g, " ")}</Badge>
-                          <Badge className={RISK_BADGE_CLASSES[gs.riskLevel || "medium"]}>{gs.riskLevel || "medium"}</Badge>
+                          <Badge className={STATUS_BADGE_CLASSES[gs.status || "active"]}>
+                            {(gs.status || "active").replace(/_/g, " ")}
+                          </Badge>
+                          <Badge className={RISK_BADGE_CLASSES[gs.riskLevel || "medium"]}>
+                            {gs.riskLevel || "medium"}
+                          </Badge>
                         </div>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="text-right">
                         <p className="text-xs text-muted-foreground">Controls</p>
-                        <p className="text-sm font-medium">{gs.controlsImplemented}/{gs.controlsTotal}</p>
+                        <p className="text-sm font-medium">
+                          {gs.controlsImplemented}/{gs.controlsTotal}
+                        </p>
                       </div>
                       {gs.controlsTotal > 0 ? (
                         gs.hasGaps ? (
-                          <ShieldAlert className="w-5 h-5 text-yellow-500" data-testid={`icon-gaps-${gs.agentId}`} />
+                          <ShieldAlert
+                            className="w-5 h-5 text-yellow-500"
+                            data-testid={`icon-gaps-${gs.agentId}`}
+                          />
                         ) : (
-                          <CheckCircle2 className="w-5 h-5 text-emerald-500" data-testid={`icon-complete-${gs.agentId}`} />
+                          <CheckCircle2
+                            className="w-5 h-5 text-emerald-500"
+                            data-testid={`icon-complete-${gs.agentId}`}
+                          />
                         )
                       ) : (
-                        <AlertTriangle className="w-5 h-5 text-muted-foreground" data-testid={`icon-no-mappings-${gs.agentId}`} />
+                        <AlertTriangle
+                          className="w-5 h-5 text-muted-foreground"
+                          data-testid={`icon-no-mappings-${gs.agentId}`}
+                        />
                       )}
                       {mode === "tenant" && (
                         <div className="flex items-center gap-1 ml-1">
-                          <MapControlDialog agentId={gs.agentId} agentName={gs.agentName} onSuccess={handleRefreshData} />
+                          <MapControlDialog
+                            agentId={gs.agentId}
+                            agentName={gs.agentName}
+                            onSuccess={handleRefreshData}
+                          />
                           {isActive && (
                             <Button
-                              size="sm" variant="outline"
+                              size="sm"
+                              variant="outline"
                               disabled={isMutating}
-                              onClick={() => agentMutation.mutate({ id: gs.agentId, body: { status: "under_review" } })}
+                              onClick={() =>
+                                agentMutation.mutate({
+                                  id: gs.agentId,
+                                  body: { status: "under_review" },
+                                })
+                              }
                               data-testid={`btn-review-agent-${gs.agentId}`}
                               title="Put under review"
                             >
-                              <Flag className="w-3 h-3 mr-1" />Review
+                              <Flag className="w-3 h-3 mr-1" />
+                              Review
                             </Button>
                           )}
                           {(isActive || isUnderReview) && (
                             <Button
-                              size="sm" variant="destructive"
+                              size="sm"
+                              variant="destructive"
                               disabled={isMutating}
-                              onClick={() => agentMutation.mutate({ id: gs.agentId, body: { status: "quarantined" } })}
+                              onClick={() =>
+                                agentMutation.mutate({
+                                  id: gs.agentId,
+                                  body: { status: "quarantined" },
+                                })
+                              }
                               data-testid={`btn-quarantine-agent-${gs.agentId}`}
                               title="Quarantine agent"
                             >
-                              <Lock className="w-3 h-3 mr-1" />Quarantine
+                              <Lock className="w-3 h-3 mr-1" />
+                              Quarantine
                             </Button>
                           )}
                           {(isQuarantined || isUnderReview) && (
                             <Button
-                              size="sm" variant="outline"
+                              size="sm"
+                              variant="outline"
                               disabled={isMutating}
-                              onClick={() => agentMutation.mutate({ id: gs.agentId, body: { status: "active" } })}
+                              onClick={() =>
+                                agentMutation.mutate({ id: gs.agentId, body: { status: "active" } })
+                              }
                               data-testid={`btn-reactivate-agent-${gs.agentId}`}
                               title="Reactivate agent"
                             >
-                              <RotateCcw className="w-3 h-3 mr-1" />Reactivate
+                              <RotateCcw className="w-3 h-3 mr-1" />
+                              Reactivate
                             </Button>
                           )}
                         </div>
@@ -1193,42 +1624,91 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
       {data.validationSummary && data.validationSummary.total > 0 && (
         <Card data-testid="card-validation-signals">
           <CardHeader className="pb-2">
-            <CardTitle className="text-base flex items-center gap-2"><Zap className="w-4 h-4" />Output Validation Signals</CardTitle>
-            <CardDescription>AI output quality and hallucination risk — last 30 days ({data.validationSummary.total} validations)</CardDescription>
+            <CardTitle className="text-base flex items-center gap-2">
+              <Zap className="w-4 h-4" />
+              Output Validation Signals
+            </CardTitle>
+            <CardDescription>
+              AI output quality and hallucination risk — last 30 days (
+              {data.validationSummary.total} validations)
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
               <div data-testid="stat-validations-passed">
-                <p className="text-xs text-muted-foreground mb-1 flex items-center gap-1"><CheckCircle2 className="w-3 h-3 text-emerald-500" />Passed</p>
-                <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">{data.validationSummary.passed}</p>
+                <p className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                  Passed
+                </p>
+                <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
+                  {data.validationSummary.passed}
+                </p>
               </div>
               <div data-testid="stat-validations-warnings">
-                <p className="text-xs text-muted-foreground mb-1 flex items-center gap-1"><AlertTriangle className="w-3 h-3 text-yellow-500" />Warnings</p>
-                <p className="text-xl font-bold text-yellow-600 dark:text-yellow-400">{data.validationSummary.warnings}</p>
+                <p className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
+                  <AlertTriangle className="w-3 h-3 text-yellow-500" />
+                  Warnings
+                </p>
+                <p className="text-xl font-bold text-yellow-600 dark:text-yellow-400">
+                  {data.validationSummary.warnings}
+                </p>
               </div>
               <div data-testid="stat-validations-failed">
-                <p className="text-xs text-muted-foreground mb-1 flex items-center gap-1"><XCircle className="w-3 h-3 text-red-500" />Failed</p>
-                <p className="text-xl font-bold text-red-600 dark:text-red-400">{data.validationSummary.failed}</p>
+                <p className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
+                  <XCircle className="w-3 h-3 text-red-500" />
+                  Failed
+                </p>
+                <p className="text-xl font-bold text-red-600 dark:text-red-400">
+                  {data.validationSummary.failed}
+                </p>
               </div>
               <div data-testid="stat-validations-avg-score">
-                <p className="text-xs text-muted-foreground mb-1 flex items-center gap-1"><TrendingUp className="w-3 h-3" />Avg Score</p>
-                <p className={`text-xl font-bold ${getScoreColor(data.validationSummary.avgScore)}`}>{data.validationSummary.avgScore}</p>
+                <p className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
+                  <TrendingUp className="w-3 h-3" />
+                  Avg Score
+                </p>
+                <p
+                  className={`text-xl font-bold ${getScoreColor(data.validationSummary.avgScore)}`}
+                >
+                  {data.validationSummary.avgScore}
+                </p>
               </div>
             </div>
             {data.validationSummary.highHallucinationRisk > 0 && (
-              <div className="flex items-center gap-2 p-3 rounded-md bg-orange-500/10 border border-orange-500/20" data-testid="alert-hallucination-risk">
+              <div
+                className="flex items-center gap-2 p-3 rounded-md bg-orange-500/10 border border-orange-500/20"
+                data-testid="alert-hallucination-risk"
+              >
                 <AlertOctagon className="w-4 h-4 text-orange-500 shrink-0" />
                 <p className="text-sm text-orange-700 dark:text-orange-400">
-                  <span className="font-semibold">{data.validationSummary.highHallucinationRisk}</span> output{data.validationSummary.highHallucinationRisk !== 1 ? "s" : ""} flagged with medium/high hallucination risk in the last 30 days
+                  <span className="font-semibold">
+                    {data.validationSummary.highHallucinationRisk}
+                  </span>{" "}
+                  output{data.validationSummary.highHallucinationRisk !== 1 ? "s" : ""} flagged with
+                  medium/high hallucination risk in the last 30 days
                 </p>
               </div>
             )}
             <div className="mt-4">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs text-muted-foreground">Pass rate</span>
-                <span className="text-xs font-medium">{data.validationSummary.total > 0 ? Math.round((data.validationSummary.passed / data.validationSummary.total) * 100) : 0}%</span>
+                <span className="text-xs font-medium">
+                  {data.validationSummary.total > 0
+                    ? Math.round(
+                        (data.validationSummary.passed / data.validationSummary.total) * 100,
+                      )
+                    : 0}
+                  %
+                </span>
               </div>
-              <Progress value={data.validationSummary.total > 0 ? (data.validationSummary.passed / data.validationSummary.total) * 100 : 0} className="h-2" />
+              <Progress
+                value={
+                  data.validationSummary.total > 0
+                    ? (data.validationSummary.passed / data.validationSummary.total) * 100
+                    : 0
+                }
+                className="h-2"
+              />
             </div>
           </CardContent>
         </Card>
@@ -1237,13 +1717,20 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
       {data.providerBreakdown && data.providerBreakdown.length > 0 && (
         <Card data-testid="card-provider-breakdown">
           <CardHeader className="pb-2">
-            <CardTitle className="text-base flex items-center gap-2"><Cpu className="w-4 h-4" />AI Providers in Use</CardTitle>
+            <CardTitle className="text-base flex items-center gap-2">
+              <Cpu className="w-4 h-4" />
+              AI Providers in Use
+            </CardTitle>
             <CardDescription>Agent distribution across model providers</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
               {data.providerBreakdown.map((p) => (
-                <div key={p.vendor} className="flex items-center justify-between gap-4 p-3 rounded-md border" data-testid={`provider-row-${p.vendor}`}>
+                <div
+                  key={p.vendor}
+                  className="flex items-center justify-between gap-4 p-3 rounded-md border"
+                  data-testid={`provider-row-${p.vendor}`}
+                >
                   <div className="flex items-center gap-2 min-w-0">
                     <Bot className="w-4 h-4 shrink-0 text-muted-foreground" />
                     <span className="text-sm font-medium truncate">{p.vendor}</span>
@@ -1251,12 +1738,17 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                   <div className="flex items-center gap-3 shrink-0">
                     <div className="flex items-center gap-1 flex-wrap justify-end">
                       {Object.entries(p.riskLevels).map(([risk, cnt]) => (
-                        <Badge key={risk} className={`${RISK_BADGE_CLASSES[risk] || "bg-muted text-muted-foreground border-0"} text-xs`}>
+                        <Badge
+                          key={risk}
+                          className={`${RISK_BADGE_CLASSES[risk] || "bg-muted text-muted-foreground border-0"} text-xs`}
+                        >
                           {cnt} {risk}
                         </Badge>
                       ))}
                     </div>
-                    <span className="text-xs text-muted-foreground">{p.agentCount} agent{p.agentCount !== 1 ? "s" : ""}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {p.agentCount} agent{p.agentCount !== 1 ? "s" : ""}
+                    </span>
                   </div>
                 </div>
               ))}
@@ -1268,7 +1760,10 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
       {mode === "admin" && data.totalOrganizations !== undefined && (
         <Card data-testid="card-platform-overview">
           <CardHeader className="pb-2">
-            <CardTitle className="text-base flex items-center gap-2"><Activity className="w-4 h-4" />Platform Overview</CardTitle>
+            <CardTitle className="text-base flex items-center gap-2">
+              <Activity className="w-4 h-4" />
+              Platform Overview
+            </CardTitle>
             <CardDescription>Aggregate platform statistics</CardDescription>
           </CardHeader>
           <CardContent>

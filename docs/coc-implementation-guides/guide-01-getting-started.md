@@ -19,6 +19,7 @@ This guide walks you through implementing the GDPR Article 40 Code of Conduct fo
 **Objective**: Secure leadership buy-in for CoC implementation
 
 **Actions**:
+
 1. Present CoC business case to executive team:
    - Regulatory clarity and reduced enforcement risk
    - Competitive differentiation through privacy certification
@@ -35,6 +36,7 @@ This guide walks you through implementing the GDPR Article 40 Code of Conduct fo
    - Responsibilities: Resource allocation, escalation, board reporting
 
 **Deliverables**:
+
 - [ ] Executive approval memo
 - [ ] Budget allocation
 - [ ] Executive sponsor designated
@@ -44,18 +46,21 @@ This guide walks you through implementing the GDPR Article 40 Code of Conduct fo
 **Objective**: Assemble cross-functional CoC implementation team
 
 **Core Team** (minimum):
+
 - Privacy/Compliance Lead (1 FTE) - Project manager
 - Engineering Lead (0.5 FTE) - Technical implementation
 - Legal Counsel (0.3 FTE) - Legal review and advice
 - Product Manager (0.3 FTE) - User-facing privacy features
 
 **Extended Team** (as needed):
+
 - Security Engineer - Crypto-shredding implementation
 - Smart Contract Developer - Privacy pattern implementation
 - Technical Writer - Documentation
 - Customer Success - User communication
 
 **Roles & Responsibilities**:
+
 ```
 Privacy Lead:
 - Overall project management
@@ -83,6 +88,7 @@ Product Manager:
 ```
 
 **Deliverables**:
+
 - [ ] Team roster with roles
 - [ ] Weekly meeting schedule
 - [ ] Project charter
@@ -171,6 +177,7 @@ Product Manager:
    ```
 
 **Deliverables**:
+
 - [ ] Completed self-assessment checklist
 - [ ] Gap analysis report with priorities
 - [ ] Risk assessment for high-priority gaps
@@ -214,6 +221,7 @@ Month 5-6: Testing & Audit
 | ... | ... | ... | ... |
 
 **Deliverables**:
+
 - [ ] Detailed implementation roadmap (Gantt chart)
 - [ ] Resource allocation plan
 - [ ] Budget breakdown
@@ -226,6 +234,7 @@ Month 5-6: Testing & Audit
 ### Step 2.1: Designate Data Protection Officer (CoC 1.5)
 
 **Requirements**:
+
 - Independent position
 - Expert knowledge of GDPR and blockchain technology
 - Adequate resources to perform duties
@@ -234,6 +243,7 @@ Month 5-6: Testing & Audit
 **Implementation**:
 
 1. **If Internal DPO**:
+
    ```
    Job Description:
    - Title: Data Protection Officer
@@ -262,6 +272,7 @@ Month 5-6: Testing & Audit
    - Monitoring body notification
 
 **Deliverables**:
+
 - [ ] DPO designation letter
 - [ ] DPO contact published
 - [ ] DPO training completed (blockchain-specific)
@@ -270,19 +281,21 @@ Month 5-6: Testing & Audit
 
 **Template**: ROPA Spreadsheet
 
-| Processing Activity | Purpose | Legal Basis | Data Categories | Data Subjects | Recipients | Transfers | Retention | Deletion Method |
-|---------------------|---------|-------------|-----------------|---------------|------------|-----------|-----------|-----------------|
-| KYC Verification | AML compliance | Legal obligation (5AMLD) | Name, DOB, ID docs | Customers | None | None | 5 years | Crypto-shredding |
-| Wallet Address Linking | Service provision | Contract necessity | Wallet address, email | Users | Analytics provider | US (SCCs) | Until account closure | Soft delete + key destruction |
-| Transaction Monitoring | AML compliance | Legal obligation | Wallet, amounts, counterparties | All users | Regulator (if required) | None | 5 years | Immutable on-chain |
-| ... | ... | ... | ... | ... | ... | ... | ... | ... |
+| Processing Activity    | Purpose           | Legal Basis              | Data Categories                 | Data Subjects | Recipients              | Transfers | Retention             | Deletion Method               |
+| ---------------------- | ----------------- | ------------------------ | ------------------------------- | ------------- | ----------------------- | --------- | --------------------- | ----------------------------- |
+| KYC Verification       | AML compliance    | Legal obligation (5AMLD) | Name, DOB, ID docs              | Customers     | None                    | None      | 5 years               | Crypto-shredding              |
+| Wallet Address Linking | Service provision | Contract necessity       | Wallet address, email           | Users         | Analytics provider      | US (SCCs) | Until account closure | Soft delete + key destruction |
+| Transaction Monitoring | AML compliance    | Legal obligation         | Wallet, amounts, counterparties | All users     | Regulator (if required) | None      | 5 years               | Immutable on-chain            |
+| ...                    | ...               | ...                      | ...                             | ...           | ...                     | ...       | ...                   | ...                           |
 
 **Key Distinctions**:
+
 - On-chain vs off-chain processing
 - Controller vs processor roles
 - Blockchain-specific data categories
 
 **Deliverables**:
+
 - [ ] Complete ROPA document
 - [ ] Quarterly review schedule
 - [ ] Management sign-off
@@ -297,29 +310,33 @@ Month 5-6: Testing & Audit
 ## Personal Data Inventory
 
 ### On-Chain Data
-| Data Element | Personal Data? | Justification | Deletion Method |
-|--------------|----------------|---------------|-----------------|
-| Wallet Address | Yes (when KYC-linked) | Linkable to natural person | Cannot delete (immutable) |
-| Transaction Hash | No | Not personally identifiable | N/A |
-| Token Transfer Amount | Potentially | May reveal financial info | Cannot delete (immutable) |
+
+| Data Element          | Personal Data?              | Justification               | Deletion Method           |
+| --------------------- | --------------------------- | --------------------------- | ------------------------- |
+| Wallet Address        | Yes (when KYC-linked)       | Linkable to natural person  | Cannot delete (immutable) |
+| Transaction Hash      | No                          | Not personally identifiable | N/A                       |
+| Token Transfer Amount | Potentially                 | May reveal financial info   | Cannot delete (immutable) |
 | Smart Contract Events | Yes (if contains user data) | Depends on event parameters | Cannot delete (immutable) |
 
 ### Off-Chain Data
-| Data Element | Personal Data? | Storage | Encryption | Retention | Deletion |
-|--------------|----------------|---------|------------|-----------|----------|
-| Full Name | Yes | PostgreSQL | AES-256 | 5 years | Crypto-shredding |
-| Email | Yes | PostgreSQL | AES-256 | Until account closure | Crypto-shredding |
-| Passport Scan | Yes (Special Category) | S3 | AES-256 | 5 years | Crypto-shredding |
-| Risk Score | Yes | PostgreSQL | AES-256 | 1 year | Crypto-shredding |
+
+| Data Element  | Personal Data?         | Storage    | Encryption | Retention             | Deletion         |
+| ------------- | ---------------------- | ---------- | ---------- | --------------------- | ---------------- |
+| Full Name     | Yes                    | PostgreSQL | AES-256    | 5 years               | Crypto-shredding |
+| Email         | Yes                    | PostgreSQL | AES-256    | Until account closure | Crypto-shredding |
+| Passport Scan | Yes (Special Category) | S3         | AES-256    | 5 years               | Crypto-shredding |
+| Risk Score    | Yes                    | PostgreSQL | AES-256    | 1 year                | Crypto-shredding |
 ```
 
 **Classification** (CoC 4.1):
+
 - **Tier 1 (High-Risk)**: Never on-chain (ID docs, biometrics)
 - **Tier 2 (Moderate-Risk)**: Minimize on-chain (names, emails)
 - **Tier 3 (Low-Risk)**: May be on-chain with controls (wallet addresses)
 - **Tier 4 (Anonymous)**: Safe on-chain (aggregate statistics)
 
 **Deliverables**:
+
 - [ ] Complete data inventory
 - [ ] Data flow diagrams (on-chain + off-chain)
 - [ ] Classification per tier
@@ -332,30 +349,36 @@ Month 5-6: Testing & Audit
 ## Blockchain-Specific Privacy Notice Sections
 
 ### Data Immutability
+
 "Some data processed by our platform is stored on public blockchains.
 Blockchain data is permanent and cannot be deleted due to the technology's
 fundamental design. We minimize on-chain personal data and use privacy-
 enhancing technologies where possible."
 
 ### Wallet Address Processing
+
 "Your cryptocurrency wallet address is processed as personal data when
 linked to your identity (e.g., during KYC). We analyze wallet addresses
 for fraud prevention, compliance, and service improvement. You can object
 to profiling activities."
 
 ### Crypto-Shredding
+
 "For off-chain personal data, we implement 'crypto-shredding' to satisfy
 your right to erasure. This involves destroying encryption keys, rendering
 your data permanently inaccessible."
 
 ### Cross-Chain Processing
+
 "Our platform supports multiple blockchain networks. Your wallet activity
 across different chains may be aggregated for fraud detection. This
 constitutes personal data processing."
 
 ### Data Subject Rights Limitations
+
 "Due to blockchain immutability, we cannot fully delete on-chain data.
 However, we:
+
 - Delete all off-chain personal data
 - Remove wallet address linkages
 - Implement crypto-shredding for encrypted data
@@ -363,6 +386,7 @@ However, we:
 ```
 
 **Deliverables**:
+
 - [ ] Updated privacy notice with blockchain sections
 - [ ] Multi-language versions (if serving non-English users)
 - [ ] User acknowledgment mechanism (checkbox)
@@ -378,6 +402,7 @@ However, we:
 **Quick Start**:
 
 1. **Set Up HSM** (Week 1):
+
    ```
    Option A: AWS CloudHSM
    - Create CloudHSM cluster
@@ -395,6 +420,7 @@ However, we:
    ```
 
 2. **Implement Key Architecture** (Week 2):
+
    ```python
    # Pseudocode
    class KeyManager:
@@ -436,6 +462,7 @@ However, we:
    ```
 
 3. **Encrypt Existing Data** (Week 3-4):
+
    ```python
    # Migration script
    def migrate_to_encrypted_storage():
@@ -463,6 +490,7 @@ However, we:
    ```
 
 **Deliverables**:
+
 - [ ] HSM provisioned and configured
 - [ ] Key hierarchy implemented
 - [ ] Encryption/decryption functions
@@ -511,54 +539,55 @@ However, we:
 
 ```typescript
 // Express.js routes
-app.post('/api/dsar/access', authenticateUser, async (req, res) => {
-    // Generate export of all user data
-    const userData = await collectUserData(req.user.id);
+app.post("/api/dsar/access", authenticateUser, async (req, res) => {
+  // Generate export of all user data
+  const userData = await collectUserData(req.user.id);
 
-    // Create export package (JSON + PDF)
-    const exportPackage = await generateExportPackage(userData);
+  // Create export package (JSON + PDF)
+  const exportPackage = await generateExportPackage(userData);
 
-    // Log DSAR
-    await logDSAR({
-        userId: req.user.id,
-        type: 'ACCESS',
-        timestamp: new Date()
-    });
+  // Log DSAR
+  await logDSAR({
+    userId: req.user.id,
+    type: "ACCESS",
+    timestamp: new Date(),
+  });
 
-    res.json({ downloadUrl: exportPackage.url });
+  res.json({ downloadUrl: exportPackage.url });
 });
 
-app.post('/api/dsar/erasure', authenticateUser, async (req, res) => {
-    // Confirm user intent
-    if (!req.body.confirmed) {
-        return res.status(400).json({
-            error: 'Confirmation required'
-        });
-    }
-
-    // Trigger crypto-shredding
-    const cert = await keyManager.destroy_dek(req.user.id);
-
-    // Soft delete in smart contracts
-    await smartContract.eraseMyData({ from: req.user.wallet });
-
-    // Log DSAR
-    await logDSAR({
-        userId: req.user.id,
-        type: 'ERASURE',
-        timestamp: new Date(),
-        certificate: cert
+app.post("/api/dsar/erasure", authenticateUser, async (req, res) => {
+  // Confirm user intent
+  if (!req.body.confirmed) {
+    return res.status(400).json({
+      error: "Confirmation required",
     });
+  }
 
-    res.json({
-        success: true,
-        certificate: cert,
-        message: 'Your data has been erased via crypto-shredding'
-    });
+  // Trigger crypto-shredding
+  const cert = await keyManager.destroy_dek(req.user.id);
+
+  // Soft delete in smart contracts
+  await smartContract.eraseMyData({ from: req.user.wallet });
+
+  // Log DSAR
+  await logDSAR({
+    userId: req.user.id,
+    type: "ERASURE",
+    timestamp: new Date(),
+    certificate: cert,
+  });
+
+  res.json({
+    success: true,
+    certificate: cert,
+    message: "Your data has been erased via crypto-shredding",
+  });
 });
 ```
 
 **Deliverables**:
+
 - [ ] DSAR portal UI
 - [ ] API endpoints for all rights
 - [ ] Identity verification (wallet signature)
@@ -570,11 +599,13 @@ app.post('/api/dsar/erasure', authenticateUser, async (req, res) => {
 **Choose Patterns** from Annex C:
 
 For NFT Platform:
+
 - Use Pattern 1: Private Ownership
 - Use Pattern 3: Minimal Events
 - Use Pattern 5: Upgradeable Contracts
 
 For DeFi Platform:
+
 - Use Pattern 4: Access Controls
 - Use Pattern 2: Pausable
 - Use Pattern 6: ZK Proof Integration
@@ -621,6 +652,7 @@ contract GoodNFT is ERC721 {
 ```
 
 **Deliverables**:
+
 - [ ] Smart contract DPIAs (one per contract)
 - [ ] Privacy pattern implementation
 - [ ] Third-party audit report
@@ -635,6 +667,7 @@ contract GoodNFT is ERC721 {
 **Test Plan**:
 
 1. **Crypto-Shredding Test**:
+
    ```
    1. Create test user
    2. Encrypt test data with DEK
@@ -645,6 +678,7 @@ contract GoodNFT is ERC721 {
    ```
 
 2. **DSAR Test**:
+
    ```
    1. Submit access request → Receive complete export <30 days
    2. Submit rectification → Data updated
@@ -663,6 +697,7 @@ contract GoodNFT is ERC721 {
    ```
 
 **Deliverables**:
+
 - [ ] Test results documented
 - [ ] Issues identified and fixed
 - [ ] Regression testing passed
@@ -670,12 +705,14 @@ contract GoodNFT is ERC721 {
 ### Step 4.2: Third-Party Audit (CoC 3.6, 6.2)
 
 **Audit Scope**:
+
 - Crypto-shredding implementation
 - Smart contract privacy
 - DSAR procedures
 - GDPR compliance
 
 **Auditor Selection**:
+
 - CISA/CISSP certified
 - GDPR + blockchain expertise
 - Independent (no conflicts)
@@ -683,6 +720,7 @@ contract GoodNFT is ERC721 {
 **Cost**: $15K-25K
 
 **Deliverables**:
+
 - [ ] Audit report
 - [ ] Remediation of findings
 - [ ] Re-audit confirmation
@@ -690,6 +728,7 @@ contract GoodNFT is ERC721 {
 ### Step 4.3: Monitoring Body Application
 
 **Process**:
+
 1. Select monitoring body (Bureau Veritas, AFNOR, LNE)
 2. Submit application with evidence package
 3. Undergo assessment
@@ -697,6 +736,7 @@ contract GoodNFT is ERC721 {
 5. Receive approval
 
 **Evidence Package**:
+
 - Self-assessment checklist (complete)
 - All 45 requirement implementations
 - Technical documentation
@@ -709,6 +749,7 @@ contract GoodNFT is ERC721 {
 **Cost**: $25K-50K setup + $20K-30K/year
 
 **Deliverables**:
+
 - [ ] Monitoring body selected
 - [ ] Application submitted
 - [ ] Assessment passed
@@ -736,6 +777,7 @@ contract GoodNFT is ERC721 {
    - Engineering: privacy by design
 
 **Deliverables**:
+
 - [ ] Public announcement
 - [ ] User communications sent
 - [ ] Training completed
@@ -743,16 +785,19 @@ contract GoodNFT is ERC721 {
 ### Step 5.2: Ongoing Compliance
 
 **Monthly**:
+
 - [ ] Review DSAR requests (respond within 30 days)
 - [ ] Monitor privacy incidents
 - [ ] Update ROPA for changes
 
 **Quarterly**:
+
 - [ ] Privacy team meeting
 - [ ] Compliance metrics report
 - [ ] Board privacy update
 
 **Annually**:
+
 - [ ] Third-party audit
 - [ ] Monitoring body assessment
 - [ ] CoC review and update
@@ -774,16 +819,19 @@ contract GoodNFT is ERC721 {
 ## Resources
 
 **Documentation**:
+
 - CoC Full Document: `docs/gdpr-article-40-code-of-conduct.md`
 - Technical Annexes: `docs/coc-technical-annexes/`
 - Smart Contract Examples: `docs/coc-smart-contract-examples/`
 
 **Tools**:
+
 - Self-Assessment Checklist: Appendix B of CoC
 - DPIA Template: Appendix E of CoC
 - Privacy Notice Template: Appendix D of CoC
 
 **Support**:
+
 - Halogate Platform: Full CoC implementation support
 - Email: coc@halogate.io
 - Community: [TBD]

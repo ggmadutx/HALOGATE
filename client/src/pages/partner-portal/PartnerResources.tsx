@@ -24,32 +24,32 @@ import {
   ExternalLink,
   ArrowRight,
   Code,
-  Wrench
+  Wrench,
 } from "lucide-react";
 import { Link } from "wouter";
 
 interface ResourceItem {
- id: string;
- title: string;
- description: string;
- icon: React.ElementType;
- fileType?: string;
- actionLabel: string;
- actionType: "download" | "link" | "request" | "apply";
- href?: string;
- downloadContent?: string;
+  id: string;
+  title: string;
+  description: string;
+  icon: React.ElementType;
+  fileType?: string;
+  actionLabel: string;
+  actionType: "download" | "link" | "request" | "apply";
+  href?: string;
+  downloadContent?: string;
 }
 
 const marketingMaterials: ResourceItem[] = [
- {
- id: "product-overview",
- title: "Halogate Product Overview",
- description: "overview of Halogate's blockchain privacy compliance platform and",
- icon: FileText,
- fileType: "TXT",
- actionLabel: "Download",
- actionType: "download",
- downloadContent: `HALOGATE — PRODUCT OVERVIEW
+  {
+    id: "product-overview",
+    title: "Halogate Product Overview",
+    description: "overview of Halogate's blockchain privacy compliance platform and",
+    icon: FileText,
+    fileType: "TXT",
+    actionLabel: "Download",
+    actionType: "download",
+    downloadContent: `HALOGATE — PRODUCT OVERVIEW
 The Compliance Operating System for Digital Asset Service Providers
 
 ─────────────────────────────────────
@@ -116,48 +116,53 @@ CONTACT
 ─────────────────────────────────────
 
 Partner inquiries: partners@halogate.io
-Website: halogate.io`},
- {
- id: "sales-deck",
- title: "Partner Sales Deck",
- description: "Ready-to-use presentation deck for client meetings and sales",
- icon: Presentation,
- fileType: "PPTX",
- actionLabel: "Download",
- actionType: "download"},
- {
- id: "case-studies",
- title: "Customer Case Studies",
- description: "Success stories and implementation examples from enterprise clients",
- icon: FolderOpen,
- fileType: "PDF",
- actionLabel: "Download",
- actionType: "download"},
- {
- id: "brand-assets",
- title: "Logo & Brand Assets",
- description: "Official Halogate logos, icons, and brand guidelines for",
- icon: ImageIcon,
- fileType: "ZIP",
- actionLabel: "Download",
- actionType: "download"},
- {
- id: "screenshots",
- title: "Product Screenshots",
- description: "High-resolution screenshots of key platform features and dashboards",
- icon: Monitor,
- fileType: "ZIP",
- actionLabel: "Download",
- actionType: "download"},
- {
- id: "competitive-guide",
- title: "Competitive Comparison Guide",
- description: "Detailed comparison of Halogate vs",
- icon: BarChart3,
- fileType: "TXT",
- actionLabel: "Download",
- actionType: "download",
- downloadContent: `HALOGATE COMPETITIVE COMPARISON GUIDE
+Website: halogate.io`,
+  },
+  {
+    id: "sales-deck",
+    title: "Partner Sales Deck",
+    description: "Ready-to-use presentation deck for client meetings and sales",
+    icon: Presentation,
+    fileType: "PPTX",
+    actionLabel: "Download",
+    actionType: "download",
+  },
+  {
+    id: "case-studies",
+    title: "Customer Case Studies",
+    description: "Success stories and implementation examples from enterprise clients",
+    icon: FolderOpen,
+    fileType: "PDF",
+    actionLabel: "Download",
+    actionType: "download",
+  },
+  {
+    id: "brand-assets",
+    title: "Logo & Brand Assets",
+    description: "Official Halogate logos, icons, and brand guidelines for",
+    icon: ImageIcon,
+    fileType: "ZIP",
+    actionLabel: "Download",
+    actionType: "download",
+  },
+  {
+    id: "screenshots",
+    title: "Product Screenshots",
+    description: "High-resolution screenshots of key platform features and dashboards",
+    icon: Monitor,
+    fileType: "ZIP",
+    actionLabel: "Download",
+    actionType: "download",
+  },
+  {
+    id: "competitive-guide",
+    title: "Competitive Comparison Guide",
+    description: "Detailed comparison of Halogate vs",
+    icon: BarChart3,
+    fileType: "TXT",
+    actionLabel: "Download",
+    actionType: "download",
+    downloadContent: `HALOGATE COMPETITIVE COMPARISON GUIDE
 Partner Reference — Confidential
 
 ─────────────────────────────────────
@@ -237,34 +242,37 @@ UNIVERSAL DIFFERENTIATORS
 5. AI embedded at every tier — Griot compliance co-pilot, not a bolt-on
 6. Flat annual pricing — no billing surprises, no consulting markup
 
-Contact: partners@halogate.io`},
+Contact: partners@halogate.io`,
+  },
 ];
 
 const salesTools: ResourceItem[] = [
- {
- id: "pricing-calculator",
- title: "Pricing Calculator",
- description: "Interactive ROI calculator to demonstrate value to prospective",
- icon: Calculator,
- actionLabel: "Open Calculator",
- actionType: "link",
- href: "/roi-calculator"},
- {
- id: "demo-access",
- title: "Demo Environment Access",
- description: "Request access to a fully functional demo environment",
- icon: Monitor,
- actionLabel: "Request Access",
- actionType: "request"},
- {
- id: "objection-guide",
- title: "Objection Handling Guide",
- description: "Common objections and proven responses for sales conversations",
- icon: Shield,
- fileType: "TXT",
- actionLabel: "Download",
- actionType: "download",
- downloadContent: `OBJECTION HANDLING GUIDE
+  {
+    id: "pricing-calculator",
+    title: "Pricing Calculator",
+    description: "Interactive ROI calculator to demonstrate value to prospective",
+    icon: Calculator,
+    actionLabel: "Open Calculator",
+    actionType: "link",
+    href: "/roi-calculator",
+  },
+  {
+    id: "demo-access",
+    title: "Demo Environment Access",
+    description: "Request access to a fully functional demo environment",
+    icon: Monitor,
+    actionLabel: "Request Access",
+    actionType: "request",
+  },
+  {
+    id: "objection-guide",
+    title: "Objection Handling Guide",
+    description: "Common objections and proven responses for sales conversations",
+    icon: Shield,
+    fileType: "TXT",
+    actionLabel: "Download",
+    actionType: "download",
+    downloadContent: `OBJECTION HANDLING GUIDE
 Halogate Partner Sales Reference
 
 ─────────────────────────────────────
@@ -317,16 +325,17 @@ OBJECTION: "Can we see it first?"
 ─────────────────────────────────────
 Response: "Absolutely. I can set up a live demo or a sandbox environment so you can explore the platform hands-on. What's your primary compliance challenge right now — DSARs, a specific regulation, or an upcoming audit?"
 
-Contact: partners@halogate.io`},
- {
- id: "technical-requirements",
- title: "Technical Requirements Doc",
- description: "System requirements, integration specifications, and deployment options",
- icon: FileCheck,
- fileType: "TXT",
- actionLabel: "Download",
- actionType: "download",
- downloadContent: `TECHNICAL REQUIREMENTS DOCUMENT
+Contact: partners@halogate.io`,
+  },
+  {
+    id: "technical-requirements",
+    title: "Technical Requirements Doc",
+    description: "System requirements, integration specifications, and deployment options",
+    icon: FileCheck,
+    fileType: "TXT",
+    actionLabel: "Download",
+    actionType: "download",
+    downloadContent: `TECHNICAL REQUIREMENTS DOCUMENT
 Halogate Platform — Partner Reference
 
 ─────────────────────────────────────
@@ -422,16 +431,17 @@ SUPPORT
 
 Technical questions: partners@halogate.io
 SLA: Business hours Mon–Fri 9am–6pm CST
-Enterprise/Global: after-hours critical support line included`},
- {
- id: "sales-battlecard",
- title: "Sales Battlecard",
- description: "Quick reference guide with key differentiators and competitive",
- icon: BarChart3,
- fileType: "TXT",
- actionLabel: "Download",
- actionType: "download",
- downloadContent: `HALOGATE SALES BATTLECARD
+Enterprise/Global: after-hours critical support line included`,
+  },
+  {
+    id: "sales-battlecard",
+    title: "Sales Battlecard",
+    description: "Quick reference guide with key differentiators and competitive",
+    icon: BarChart3,
+    fileType: "TXT",
+    actionLabel: "Download",
+    actionType: "download",
+    downloadContent: `HALOGATE SALES BATTLECARD
 Partner Quick Reference — Keep Confidential
 
 ─────────────────────────────────────
@@ -505,16 +515,17 @@ PRICING OBJECTION RESPONSES
 CONTACT
 ─────────────────────────────────────
 
-Support & partner inquiries: partners@halogate.io`},
- {
- id: "enterprise-integration-sheet",
- title: "Enterprise Integration Datasheet",
- description: "Overview of 54+ connectors, workflow automation, and controls",
- icon: FileText,
- fileType: "TXT",
- actionLabel: "Download",
- actionType: "download",
- downloadContent: `ENTERPRISE INTEGRATION DATASHEET
+Support & partner inquiries: partners@halogate.io`,
+  },
+  {
+    id: "enterprise-integration-sheet",
+    title: "Enterprise Integration Datasheet",
+    description: "Overview of 54+ connectors, workflow automation, and controls",
+    icon: FileText,
+    fileType: "TXT",
+    actionLabel: "Download",
+    actionType: "download",
+    downloadContent: `ENTERPRISE INTEGRATION DATASHEET
 Halogate Platform — 54+ Connectors
 
 ─────────────────────────────────────
@@ -621,70 +632,77 @@ CUSTOM INTEGRATIONS
 • SIEM log forwarding
 • Custom connector development available (Enterprise tier)
 
-Contact: partners@halogate.io`},
+Contact: partners@halogate.io`,
+  },
 ];
 
 const technicalDocs: ResourceItem[] = [
- {
- id: "api-documentation",
- title: "API Documentation",
- description: "Complete API reference with endpoints, authentication, and code",
- icon: FileText,
- actionLabel: "View Docs",
- actionType: "link",
- href: "/api-documentation"},
- {
- id: "integration-guide",
- title: "Integration Implementation Guide",
- description: "Step-by-step guide for implementing Halogate with client systems",
- icon: BookOpen,
- fileType: "PDF",
- actionLabel: "Download",
- actionType: "download"},
- {
- id: "connector-catalog",
- title: "Connector Catalog",
- description: "Complete list of 54+ enterprise connectors with configuration",
- icon: FileCheck,
- fileType: "PDF",
- actionLabel: "Download",
- actionType: "download"},
- {
- id: "event-system-guide",
- title: "Event System Architecture Guide",
- description: "Technical documentation for platform events and notification webhooks",
- icon: FileCheck,
- fileType: "PDF",
- actionLabel: "Download",
- actionType: "download"},
- {
- id: "health-monitoring-setup",
- title: "Health Monitoring Setup Guide",
- description: "Configure tenant health dashboards, alerts, and operational metrics",
- icon: Monitor,
- fileType: "PDF",
- actionLabel: "Download",
- actionType: "download"},
- {
- id: "controls-library-reference",
- title: "Controls Library Reference",
- description: "Complete reference of 1,390 privacy controls with implementation",
- icon: Shield,
- fileType: "PDF",
- actionLabel: "Download",
- actionType: "download"},
+  {
+    id: "api-documentation",
+    title: "API Documentation",
+    description: "Complete API reference with endpoints, authentication, and code",
+    icon: FileText,
+    actionLabel: "View Docs",
+    actionType: "link",
+    href: "/api-documentation",
+  },
+  {
+    id: "integration-guide",
+    title: "Integration Implementation Guide",
+    description: "Step-by-step guide for implementing Halogate with client systems",
+    icon: BookOpen,
+    fileType: "PDF",
+    actionLabel: "Download",
+    actionType: "download",
+  },
+  {
+    id: "connector-catalog",
+    title: "Connector Catalog",
+    description: "Complete list of 54+ enterprise connectors with configuration",
+    icon: FileCheck,
+    fileType: "PDF",
+    actionLabel: "Download",
+    actionType: "download",
+  },
+  {
+    id: "event-system-guide",
+    title: "Event System Architecture Guide",
+    description: "Technical documentation for platform events and notification webhooks",
+    icon: FileCheck,
+    fileType: "PDF",
+    actionLabel: "Download",
+    actionType: "download",
+  },
+  {
+    id: "health-monitoring-setup",
+    title: "Health Monitoring Setup Guide",
+    description: "Configure tenant health dashboards, alerts, and operational metrics",
+    icon: Monitor,
+    fileType: "PDF",
+    actionLabel: "Download",
+    actionType: "download",
+  },
+  {
+    id: "controls-library-reference",
+    title: "Controls Library Reference",
+    description: "Complete reference of 1,390 privacy controls with implementation",
+    icon: Shield,
+    fileType: "PDF",
+    actionLabel: "Download",
+    actionType: "download",
+  },
 ];
 
 const implementationGuides: ResourceItem[] = [
- {
- id: "quickstart-guide",
- title: "Partner Quickstart Guide",
- description: "Get clients up and running with Halogate in",
- icon: BookOpen,
- fileType: "TXT",
- actionLabel: "Download",
- actionType: "download",
- downloadContent: `PARTNER QUICKSTART GUIDE
+  {
+    id: "quickstart-guide",
+    title: "Partner Quickstart Guide",
+    description: "Get clients up and running with Halogate in",
+    icon: BookOpen,
+    fileType: "TXT",
+    actionLabel: "Download",
+    actionType: "download",
+    downloadContent: `PARTNER QUICKSTART GUIDE
 Get Clients Live in Under 30 Minutes
 
 ─────────────────────────────────────
@@ -760,16 +778,17 @@ DONE — WHAT NEXT?
 • Set up health monitoring alerts
 • Schedule first QBR at 90 days
 
-Support: partners@halogate.io`},
- {
- id: "deployment-playbook",
- title: "Deployment Playbook",
- description: "Enterprise deployment patterns, scaling strategies, and best practices",
- icon: FileCheck,
- fileType: "TXT",
- actionLabel: "Download",
- actionType: "download",
- downloadContent: `DEPLOYMENT PLAYBOOK
+Support: partners@halogate.io`,
+  },
+  {
+    id: "deployment-playbook",
+    title: "Deployment Playbook",
+    description: "Enterprise deployment patterns, scaling strategies, and best practices",
+    icon: FileCheck,
+    fileType: "TXT",
+    actionLabel: "Download",
+    actionType: "download",
+    downloadContent: `DEPLOYMENT PLAYBOOK
 Enterprise Deployment Patterns for Halogate Partners
 
 ─────────────────────────────────────
@@ -832,16 +851,17 @@ ROLLBACK PLAN
 • Org can be paused (data retained) — contact partners@halogate.io
 • Data export available at any time in Settings → Data Export
 
-Contact for enterprise deployments: partners@halogate.io`},
- {
- id: "day2-operations-guide",
- title: "Day 2 Operations Guide",
- description: "Ongoing operations, maintenance procedures, and client success strategies",
- icon: FileText,
- fileType: "TXT",
- actionLabel: "Download",
- actionType: "download",
- downloadContent: `DAY 2 OPERATIONS GUIDE
+Contact for enterprise deployments: partners@halogate.io`,
+  },
+  {
+    id: "day2-operations-guide",
+    title: "Day 2 Operations Guide",
+    description: "Ongoing operations, maintenance procedures, and client success strategies",
+    icon: FileText,
+    fileType: "TXT",
+    actionLabel: "Download",
+    actionType: "download",
+    downloadContent: `DAY 2 OPERATIONS GUIDE
 Keeping Clients Healthy and Renewing
 
 ─────────────────────────────────────
@@ -929,27 +949,29 @@ Escalate to partners@halogate.io (Tier 2):
 • Platform performance degradation
 • Any active regulatory inquiry or data breach
 
-Include with escalation: Tenant ID, issue description, steps taken, urgency level.`},
- {
- id: "migration-toolkit",
- title: "Migration Toolkit",
- description: "Tools and checklists for migrating clients from legacy",
- icon: FolderOpen,
- fileType: "ZIP",
- actionLabel: "Download",
- actionType: "download"},
+Include with escalation: Tenant ID, issue description, steps taken, urgency level.`,
+  },
+  {
+    id: "migration-toolkit",
+    title: "Migration Toolkit",
+    description: "Tools and checklists for migrating clients from legacy",
+    icon: FolderOpen,
+    fileType: "ZIP",
+    actionLabel: "Download",
+    actionType: "download",
+  },
 ];
 
 const campaignTemplates: ResourceItem[] = [
- {
- id: "email-templates",
- title: "Email Templates",
- description: "Pre-written email sequences for prospect outreach and nurturing",
- icon: Mail,
- fileType: "TXT",
- actionLabel: "Download",
- actionType: "download",
- downloadContent: `EMAIL TEMPLATES — PARTNER OUTREACH SEQUENCES
+  {
+    id: "email-templates",
+    title: "Email Templates",
+    description: "Pre-written email sequences for prospect outreach and nurturing",
+    icon: Mail,
+    fileType: "TXT",
+    actionLabel: "Download",
+    actionType: "download",
+    downloadContent: `EMAIL TEMPLATES — PARTNER OUTREACH SEQUENCES
 Halogate Partner Marketing Resource
 
 ─────────────────────────────────────
@@ -1045,24 +1067,26 @@ Can we find 30 minutes in the next two weeks?
 CONTACT
 ─────────────────────────────────────
 
-For co-marketing campaign support: partners@halogate.io`},
- {
- id: "social-media",
- title: "Social Media Posts",
- description: "Ready-to-publish LinkedIn and Twitter content with images",
- icon: Share2,
- fileType: "ZIP",
- actionLabel: "Download",
- actionType: "download"},
- {
- id: "blog-templates",
- title: "Blog Content Templates",
- description: "SEO-optimized blog post templates on privacy compliance topics",
- icon: BookOpen,
- fileType: "TXT",
- actionLabel: "Download",
- actionType: "download",
- downloadContent: `BLOG CONTENT TEMPLATES
+For co-marketing campaign support: partners@halogate.io`,
+  },
+  {
+    id: "social-media",
+    title: "Social Media Posts",
+    description: "Ready-to-publish LinkedIn and Twitter content with images",
+    icon: Share2,
+    fileType: "ZIP",
+    actionLabel: "Download",
+    actionType: "download",
+  },
+  {
+    id: "blog-templates",
+    title: "Blog Content Templates",
+    description: "SEO-optimized blog post templates on privacy compliance topics",
+    icon: BookOpen,
+    fileType: "TXT",
+    actionLabel: "Download",
+    actionType: "download",
+    downloadContent: `BLOG CONTENT TEMPLATES
 Halogate Partner Marketing Resource
 
 ─────────────────────────────────────
@@ -1138,173 +1162,286 @@ CTA: [Your company] specializes in blockchain compliance. [Contact / book demo]
 CONTACT
 ─────────────────────────────────────
 
-For co-marketing support and content review: partners@halogate.io`},
- {
- id: "webinar-deck",
- title: "Webinar Presentation Deck",
- description: "Complete slide deck for hosting privacy compliance webinars",
- icon: Video,
- fileType: "PPTX",
- actionLabel: "Download",
- actionType: "download"},
+For co-marketing support and content review: partners@halogate.io`,
+  },
+  {
+    id: "webinar-deck",
+    title: "Webinar Presentation Deck",
+    description: "Complete slide deck for hosting privacy compliance webinars",
+    icon: Video,
+    fileType: "PPTX",
+    actionLabel: "Download",
+    actionType: "download",
+  },
 ];
 
 const coMarketingPrograms: ResourceItem[] = [
- {
- id: "joint-webinar",
- title: "Joint Webinar Program",
- description: "Co-host educational webinars with Halogate marketing support and",
- icon: Users,
- actionLabel: "Apply",
- actionType: "apply"},
- {
- id: "case-study-dev",
- title: "Case Study Development",
- description: "Collaborate on customer success stories featuring your clients",
- icon: Award,
- actionLabel: "Apply",
- actionType: "apply"},
- {
- id: "event-sponsorship",
- title: "Event Sponsorship",
- description: "Joint booth presence and sponsorship at industry conferences",
- icon: Calendar,
- actionLabel: "Apply",
- actionType: "apply"},
- {
- id: "content-syndication",
- title: "Content Syndication",
- description: "Cross-promote content",
- icon: Megaphone,
- actionLabel: "Apply",
- actionType: "apply"},
+  {
+    id: "joint-webinar",
+    title: "Joint Webinar Program",
+    description: "Co-host educational webinars with Halogate marketing support and",
+    icon: Users,
+    actionLabel: "Apply",
+    actionType: "apply",
+  },
+  {
+    id: "case-study-dev",
+    title: "Case Study Development",
+    description: "Collaborate on customer success stories featuring your clients",
+    icon: Award,
+    actionLabel: "Apply",
+    actionType: "apply",
+  },
+  {
+    id: "event-sponsorship",
+    title: "Event Sponsorship",
+    description: "Joint booth presence and sponsorship at industry conferences",
+    icon: Calendar,
+    actionLabel: "Apply",
+    actionType: "apply",
+  },
+  {
+    id: "content-syndication",
+    title: "Content Syndication",
+    description: "Cross-promote content",
+    icon: Megaphone,
+    actionLabel: "Apply",
+    actionType: "apply",
+  },
 ];
 
 function ResourceCard({ item }: { item: ResourceItem }) {
- const Icon = item.icon;
- const { toast } = useToast();
+  const Icon = item.icon;
+  const { toast } = useToast();
 
- const renderAction = () => {
- if (item.actionType === "link" && item.href) {
- return (
- <Button asChild size="sm" data-testid={`button-${item.id}`}><Link href={item.href}> {item.actionLabel}
- <ExternalLink className="ml-1 h-3 w-3" /> </Link></Button> );
- }
+  const renderAction = () => {
+    if (item.actionType === "link" && item.href) {
+      return (
+        <Button asChild size="sm" data-testid={`button-${item.id}`}>
+          <Link href={item.href}>
+            {" "}
+            {item.actionLabel}
+            <ExternalLink className="ml-1 h-3 w-3" />{" "}
+          </Link>
+        </Button>
+      );
+    }
 
- if (item.actionType === "download") {
- return (
- <Button
- size="sm"
- onClick={() => {
- if (item.downloadContent) {
- const blob = new Blob([item.downloadContent], { type: "text/plain" });
- const url = URL.createObjectURL(blob);
- const a = document.createElement("a");
- a.href = url;
- a.download = `halogate-${item.id}.txt`;
- document.body.appendChild(a);
- a.click();
- document.body.removeChild(a);
- URL.revokeObjectURL(url);
- toast({ title: "Downloaded", description: `${item.title}saved to your downloads folder` });
- } else {
- toast({ title: item.title, description: "This asset requires design/binary files" });
- }
- }}
- data-testid={`button-download-${item.id}`}
- > <Download className="mr-1 h-3 w-3" /> {item.actionLabel}
- </Button> );
- }
+    if (item.actionType === "download") {
+      return (
+        <Button
+          size="sm"
+          onClick={() => {
+            if (item.downloadContent) {
+              const blob = new Blob([item.downloadContent], { type: "text/plain" });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `halogate-${item.id}.txt`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+              toast({
+                title: "Downloaded",
+                description: `${item.title}saved to your downloads folder`,
+              });
+            } else {
+              toast({ title: item.title, description: "This asset requires design/binary files" });
+            }
+          }}
+          data-testid={`button-download-${item.id}`}
+        >
+          {" "}
+          <Download className="mr-1 h-3 w-3" /> {item.actionLabel}
+        </Button>
+      );
+    }
 
- if (item.actionType === "request") {
- return (
- <Button
- size="sm"
- variant="secondary"
- onClick={() => window.open("mailto:partners@halogate.io?subject=Partner%20Demo%20Environment%20Request", "_blank")}
- data-testid={`button-request-${item.id}`}
- > {item.actionLabel}
- <ArrowRight className="ml-1 h-3 w-3" /> </Button> );
- }
+    if (item.actionType === "request") {
+      return (
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() =>
+            window.open(
+              "mailto:partners@halogate.io?subject=Partner%20Demo%20Environment%20Request",
+              "_blank",
+            )
+          }
+          data-testid={`button-request-${item.id}`}
+        >
+          {" "}
+          {item.actionLabel}
+          <ArrowRight className="ml-1 h-3 w-3" />{" "}
+        </Button>
+      );
+    }
 
- if (item.actionType === "apply") {
- return (
- <Button
- size="sm"
- onClick={() => window.open(`mailto:partners@halogate.io?subject=Co-Marketing%20Application%20—%20${encodeURIComponent(item.title)}`, "_blank")}
- data-testid={`button-apply-${item.id}`}
- > {item.actionLabel}
- <ArrowRight className="ml-1 h-3 w-3" /> </Button> );
- }
+    if (item.actionType === "apply") {
+      return (
+        <Button
+          size="sm"
+          onClick={() =>
+            window.open(
+              `mailto:partners@halogate.io?subject=Co-Marketing%20Application%20—%20${encodeURIComponent(item.title)}`,
+              "_blank",
+            )
+          }
+          data-testid={`button-apply-${item.id}`}
+        >
+          {" "}
+          {item.actionLabel}
+          <ArrowRight className="ml-1 h-3 w-3" />{" "}
+        </Button>
+      );
+    }
 
- return null;
- };
+    return null;
+  };
 
- return (
- <Card data-testid={`card-resource-${item.id}`}> <CardContent className="p-4"> <div className="flex items-start gap-4"> <div className="p-2 rounded-lg bg-primary/10 shrink-0"> <Icon className="h-5 w-5 text-primary" /> </div> <div className="flex-1 min-w-0 space-y-2"> <div className="flex items-start justify-between gap-2 flex-wrap"> <div className="space-y-1"> <h3 className="font-medium leading-tight" data-testid={`text-title-${item.id}`}> {item.title}
- </h3> {item.fileType && (
- <Badge variant="secondary" className="text-xs" data-testid={`badge-filetype-${item.id}`}> {item.fileType}
- </Badge> )}
- </div> </div> <p className="text-sm text-muted-foreground" data-testid={`text-description-${item.id}`}> {item.description}
- </p> <div className="pt-1">{renderAction()}</div> </div> </div> </CardContent> </Card> );
+  return (
+    <Card data-testid={`card-resource-${item.id}`}>
+      {" "}
+      <CardContent className="p-4">
+        {" "}
+        <div className="flex items-start gap-4">
+          {" "}
+          <div className="p-2 rounded-lg bg-primary/10 shrink-0">
+            {" "}
+            <Icon className="h-5 w-5 text-primary" />{" "}
+          </div>{" "}
+          <div className="flex-1 min-w-0 space-y-2">
+            {" "}
+            <div className="flex items-start justify-between gap-2 flex-wrap">
+              {" "}
+              <div className="space-y-1">
+                {" "}
+                <h3 className="font-medium leading-tight" data-testid={`text-title-${item.id}`}>
+                  {" "}
+                  {item.title}
+                </h3>{" "}
+                {item.fileType && (
+                  <Badge
+                    variant="secondary"
+                    className="text-xs"
+                    data-testid={`badge-filetype-${item.id}`}
+                  >
+                    {" "}
+                    {item.fileType}
+                  </Badge>
+                )}
+              </div>{" "}
+            </div>{" "}
+            <p
+              className="text-sm text-muted-foreground"
+              data-testid={`text-description-${item.id}`}
+            >
+              {" "}
+              {item.description}
+            </p>{" "}
+            <div className="pt-1">{renderAction()}</div>{" "}
+          </div>{" "}
+        </div>{" "}
+      </CardContent>{" "}
+    </Card>
+  );
 }
 
 function ResourceSection({
- title,
- description,
- items,
- icon: SectionIcon,
- testId}: {
- title: string;
- description: string;
- items: ResourceItem[];
- icon: React.ElementType;
- testId: string;
+  title,
+  description,
+  items,
+  icon: SectionIcon,
+  testId,
+}: {
+  title: string;
+  description: string;
+  items: ResourceItem[];
+  icon: React.ElementType;
+  testId: string;
 }) {
- return (
- <section className="space-y-4" data-testid={testId}> <div className="flex items-center gap-3"> <div className="p-2 rounded-lg bg-primary/10"> <SectionIcon className="h-5 w-5 text-primary" /> </div> <div> <h2 className="text-lg font-semibold">{title}</h2> <p className="text-sm text-muted-foreground">{description}</p> </div> </div> <div className="grid gap-4 md:grid-cols-2"> {items.map((item) => (
- <ResourceCard key={item.id} item={item} /> ))}
- </div> </section> );
+  return (
+    <section className="space-y-4" data-testid={testId}>
+      {" "}
+      <div className="flex items-center gap-3">
+        {" "}
+        <div className="p-2 rounded-lg bg-primary/10">
+          {" "}
+          <SectionIcon className="h-5 w-5 text-primary" />{" "}
+        </div>{" "}
+        <div>
+          {" "}
+          <h2 className="text-lg font-semibold">{title}</h2>{" "}
+          <p className="text-sm text-muted-foreground">{description}</p>{" "}
+        </div>{" "}
+      </div>{" "}
+      <div className="grid gap-4 md:grid-cols-2">
+        {" "}
+        {items.map((item) => (
+          <ResourceCard key={item.id} item={item} />
+        ))}
+      </div>{" "}
+    </section>
+  );
 }
 
 export default function PartnerResources() {
- return (
- <div className="space-y-8"> <div data-testid="section-header"> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-page-title"> Partner Resources
- </h1> <p className="text-muted-foreground" data-testid="text-page-subtitle">Marketing materials, sales tools, and resources</p> </div> <ResourceSection
- title="Marketing Materials"
- description="Downloadable resources for marketing"
- items={marketingMaterials}
- icon={FolderOpen}
- testId="section-marketing-materials"
- /> <ResourceSection
- title="Sales Tools"
- description="Tools and resources to support your sales process"
- items={salesTools}
- icon={BarChart3}
- testId="section-sales-tools"
- /> <ResourceSection
- title="Technical Documentation"
- description="API guides, integration docs, and technical references"
- items={technicalDocs}
- icon={Code}
- testId="section-technical-docs"
- /> <ResourceSection
- title="Implementation Guides"
- description="Step-by-step guides for client deployments"
- items={implementationGuides}
- icon={Wrench}
- testId="section-implementation-guides"
- /> <ResourceSection
- title="Campaign Templates"
- description="Ready-to-use templates for marketing campaigns"
- items={campaignTemplates}
- icon={Mail}
- testId="section-campaign-templates"
- /> <ResourceSection
- title="Co-Marketing Programs"
- description="Partnership opportunities to amplify your reach"
- items={coMarketingPrograms}
- icon={Users}
- testId="section-co-marketing"
- /> </div> );
+  return (
+    <div className="space-y-8">
+      {" "}
+      <div data-testid="section-header">
+        {" "}
+        <h1 className="text-2xl font-bold tracking-tight" data-testid="text-page-title">
+          {" "}
+          Partner Resources
+        </h1>{" "}
+        <p className="text-muted-foreground" data-testid="text-page-subtitle">
+          Marketing materials, sales tools, and resources
+        </p>{" "}
+      </div>{" "}
+      <ResourceSection
+        title="Marketing Materials"
+        description="Downloadable resources for marketing"
+        items={marketingMaterials}
+        icon={FolderOpen}
+        testId="section-marketing-materials"
+      />{" "}
+      <ResourceSection
+        title="Sales Tools"
+        description="Tools and resources to support your sales process"
+        items={salesTools}
+        icon={BarChart3}
+        testId="section-sales-tools"
+      />{" "}
+      <ResourceSection
+        title="Technical Documentation"
+        description="API guides, integration docs, and technical references"
+        items={technicalDocs}
+        icon={Code}
+        testId="section-technical-docs"
+      />{" "}
+      <ResourceSection
+        title="Implementation Guides"
+        description="Step-by-step guides for client deployments"
+        items={implementationGuides}
+        icon={Wrench}
+        testId="section-implementation-guides"
+      />{" "}
+      <ResourceSection
+        title="Campaign Templates"
+        description="Ready-to-use templates for marketing campaigns"
+        items={campaignTemplates}
+        icon={Mail}
+        testId="section-campaign-templates"
+      />{" "}
+      <ResourceSection
+        title="Co-Marketing Programs"
+        description="Partnership opportunities to amplify your reach"
+        items={coMarketingPrograms}
+        icon={Users}
+        testId="section-co-marketing"
+      />{" "}
+    </div>
+  );
 }

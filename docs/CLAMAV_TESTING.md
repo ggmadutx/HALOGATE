@@ -11,12 +11,14 @@
 ## Test Results Summary
 
 ### 1. ClamAV Installation
+
 ```bash
 $ clamscan --version
 ClamAV 1.3.1
 ```
 
 ### 2. Virus Definition Database
+
 - **Location**: `/tmp/clamav/db`
 - **Files**:
   - `main.cvd` (85M) - 3,287,027 signatures
@@ -28,13 +30,16 @@ ClamAV 1.3.1
 ### 3. EICAR Test Virus Detection
 
 **Standalone Scanner (`clamscan`):**
+
 ```bash
 $ clamscan --database=/tmp/clamav/db --no-summary /tmp/eicar-proper.txt
 /tmp/eicar-proper.txt: Eicar-Test-Signature FOUND
 ```
+
 ✅ **Result**: Successfully detected
 
 **Service Integration Test:**
+
 ```
 Testing MalwareScanService...
 
@@ -44,6 +49,7 @@ Testing MalwareScanService...
 ```
 
 ### 4. Quarantine Functionality
+
 - **Quarantine Directory**: `/tmp/quarantine` (or configured path)
 - **Infected files**: Automatically moved to quarantine
 - **Naming format**: `YYYY-MM-DDTHH-MM-SS-MSZ-virusname-originalname.ext`
@@ -52,6 +58,7 @@ Testing MalwareScanService...
 ## Configuration
 
 ### Environment Variables
+
 ```bash
 MALWARE_SCAN_ENABLED=true
 MALWARE_SCAN_TIMEOUT=30000
@@ -61,6 +68,7 @@ QUARANTINE_DIR=/home/runner/workspace/quarantine
 ```
 
 ### Scanner Implementation
+
 - **Method**: Direct `clamscan` command execution
 - **Reason**: Better compatibility on Replit platform
 - **Performance**: ~10 seconds per file scan
@@ -69,6 +77,7 @@ QUARANTINE_DIR=/home/runner/workspace/quarantine
 ## API Endpoints
 
 ### Health Check
+
 ```bash
 GET /api/malware/health
 Authorization: Required (user session)
@@ -82,6 +91,7 @@ Response:
 ```
 
 ### File Upload with Malware Scan
+
 All file uploads through the encrypted storage system are automatically scanned:
 
 ```bash
@@ -100,6 +110,7 @@ Content-Type: multipart/form-data
 ## Manual Testing Steps
 
 ### Test 1: Health Check
+
 ```bash
 # Login first to get session cookie
 curl -X POST http://localhost:5000/api/auth/login \
@@ -112,6 +123,7 @@ curl -b cookies.txt http://localhost:5000/api/malware/health
 ```
 
 ### Test 2: Upload Clean File
+
 ```bash
 # Create a clean test file
 echo "This is a clean test file" > clean.txt
@@ -124,6 +136,7 @@ curl -b cookies.txt \
 ```
 
 ### Test 3: Upload EICAR Test Virus (Should be Rejected)
+
 ```bash
 # Create EICAR test file
 cat > eicar.txt << 'EOF'
@@ -146,6 +159,7 @@ curl -b cookies.txt \
 ## Performance Characteristics
 
 ### Scan Times (Approximate)
+
 - Small files (< 1MB): 10-15 seconds
 - Medium files (1-10MB): 15-30 seconds
 - Large files (> 10MB): 30+ seconds
@@ -153,6 +167,7 @@ curl -b cookies.txt \
 **Note**: Scanning is performed before encryption and storage, so infected files never enter the encrypted storage system.
 
 ### Resource Usage
+
 - **Memory**: ~200MB for virus database
 - **Disk**: ~110MB for signature files
 - **CPU**: Minimal when idle, spikes during scans
@@ -160,25 +175,33 @@ curl -b cookies.txt \
 ## Troubleshooting
 
 ### Issue: "ClamAV not available"
+
 **Solution**: Run the setup script
+
 ```bash
 nix-shell -p clamav --run "./scripts/setup-clamav.sh"
 ```
 
 ### Issue: "Database not found"
+
 **Solution**: Update virus definitions
+
 ```bash
 nix-shell -p clamav --run "freshclam --config-file=/tmp/clamav/freshclam.conf --datadir=/tmp/clamav/db"
 ```
 
 ### Issue: "Scan timeout"
+
 **Solution**: Increase timeout in environment
+
 ```bash
 MALWARE_SCAN_TIMEOUT=60000  # 60 seconds
 ```
 
 ### Issue: Quarantine directory permission denied
+
 **Solution**: Ensure directory exists and is writable
+
 ```bash
 mkdir -p /tmp/quarantine
 chmod 700 /tmp/quarantine
@@ -187,16 +210,19 @@ chmod 700 /tmp/quarantine
 ## Production Recommendations
 
 1. **Regular Updates**: Schedule daily virus definition updates via cron
+
    ```bash
    0 3 * * * freshclam --config-file=/tmp/clamav/freshclam.conf
    ```
 
 2. **Monitoring**: Monitor quarantine directory for infected files
+
    ```bash
    ls -lh /tmp/quarantine
    ```
 
 3. **Logging**: Enable detailed malware scan logging
+
    ```bash
    MALWARE_SCAN_LOG_LEVEL=debug
    ```
@@ -223,6 +249,7 @@ chmod 700 /tmp/quarantine
 ## Compliance Support
 
 This malware scanning implementation supports:
+
 - **SOC 2**: File integrity and malware prevention controls
 - **ISO 27001**: Information security management
 - **HIPAA**: Technical safeguards for protected health information

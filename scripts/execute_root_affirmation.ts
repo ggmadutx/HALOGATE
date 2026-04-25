@@ -3,17 +3,17 @@ import { logger } from "../server/logger";
 
 /**
  * Phase 10: Sovereign Root Affirmation
- * 
+ *
  * THE FINAL SEAL: Cryptographically anchors the platform governance state.
  */
 async function affirmRoot() {
   console.log("--- [AFFIRMATION] INITIATING ROOT GOVERNANCE LOCK ---");
-  
+
   const NEXUS_ORG_ID = "F4R5_VnJ6rP3JqF97g8_k";
 
   try {
     const result = await sovereignAffirmationService.executeRootAffirmation(NEXUS_ORG_ID);
-    
+
     if (result.success) {
       console.log("SUCCESS: Sovereign Root Affirmed.");
       console.log(`GOVERNANCE HASH: ${result.hash}`);

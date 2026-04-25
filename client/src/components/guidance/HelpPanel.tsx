@@ -11,15 +11,15 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { 
-  HelpCircle, 
+import {
+  HelpCircle,
   Lightbulb,
   ExternalLink,
   BookOpen,
   ArrowRight,
   MessageCircle,
   PlayCircle,
-  Star
+  Star,
 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -74,9 +74,7 @@ export function ContextualHelpPanel({ pageKey }: HelpPanelProps) {
           <HelpCircle className="w-5 h-5 text-primary" />
           <CardTitle className="text-base">{helpData.title}</CardTitle>
         </div>
-        <CardDescription className="text-sm">
-          {helpData.overview}
-        </CardDescription>
+        <CardDescription className="text-sm">{helpData.overview}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {helpData.whyItMatters && (
@@ -161,22 +159,18 @@ export function HelpButton({ pageKey }: HelpPanelProps) {
 
   return (
     <Sheet>
-      <SheetTrigger asChild><Button 
-          variant="ghost" 
-          size="icon"
-          data-testid="button-help"
-         aria-label="Help">
+      <SheetTrigger asChild>
+        <Button variant="ghost" size="icon" data-testid="button-help" aria-label="Help">
           <HelpCircle className="w-5 h-5" />
-        </Button></SheetTrigger>
+        </Button>
+      </SheetTrigger>
       <SheetContent>
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <HelpCircle className="w-5 h-5 text-primary" />
             {helpData.title}
           </SheetTitle>
-          <SheetDescription>
-            {helpData.overview}
-          </SheetDescription>
+          <SheetDescription>{helpData.overview}</SheetDescription>
         </SheetHeader>
         <ScrollArea className="h-[calc(100vh-120px)] mt-4">
           <div className="space-y-6 pr-4">
@@ -263,10 +257,12 @@ export function HelpButton({ pageKey }: HelpPanelProps) {
             )}
 
             <div className="pt-4 border-t">
-              <Button asChild variant="outline" className="w-full"><Link href="/support">
+              <Button asChild variant="outline" className="w-full">
+                <Link href="/support">
                   <MessageCircle className="w-4 h-4 mr-2" />
                   Contact Support
-                </Link></Button>
+                </Link>
+              </Button>
             </div>
           </div>
         </ScrollArea>

@@ -1,16 +1,18 @@
 import { db } from "../db";
 import { logger } from "../logger";
-import {
-  micaComplaintsHandling,
-  micaGovernanceContinuity,
-} from "@shared/schema-mica-governance";
+import { micaComplaintsHandling, micaGovernanceContinuity } from "@shared/schema-mica-governance";
 import { sql, eq } from "drizzle-orm";
 
 export async function seedMicaGovernanceData(orgProfileId: string = "1"): Promise<void> {
   try {
-    const existing = await db.select({ count: sql<number>`count(*)` }).from(micaComplaintsHandling).where(eq(micaComplaintsHandling.orgProfileId, orgProfileId));
+    const existing = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(micaComplaintsHandling)
+      .where(eq(micaComplaintsHandling.orgProfileId, orgProfileId));
     if (Number(existing[0]?.count) > 0) {
-      logger.info(`[MiCA Governance Seed] Data already exists for org ${orgProfileId}, skipping seed`);
+      logger.info(
+        `[MiCA Governance Seed] Data already exists for org ${orgProfileId}, skipping seed`,
+      );
       return;
     }
 
@@ -28,7 +30,8 @@ export async function seedMicaGovernanceData(orgProfileId: string = "1"): Promis
         publicationDate: sixtyDaysAgo,
         complaintChannels: ["portal", "email", "phone"],
         responseTimelineDays: 15,
-        escalationProcedure: "Tier 1: Customer Support (48h) -> Tier 2: Compliance Officer (72h) -> Tier 3: Board Escalation (120h)",
+        escalationProcedure:
+          "Tier 1: Customer Support (48h) -> Tier 2: Compliance Officer (72h) -> Tier 3: Board Escalation (120h)",
         freeOfCharge: true,
         recordRetentionYears: 5,
         ncaReportingEnabled: true,
@@ -46,7 +49,8 @@ export async function seedMicaGovernanceData(orgProfileId: string = "1"): Promis
         publicationDate: ninetyDaysAgo,
         complaintChannels: ["email", "portal"],
         responseTimelineDays: 10,
-        escalationProcedure: "Direct to Senior Compliance Officer -> Head of Institutional Relations -> Board Committee",
+        escalationProcedure:
+          "Direct to Senior Compliance Officer -> Head of Institutional Relations -> Board Committee",
         freeOfCharge: true,
         recordRetentionYears: 7,
         ncaReportingEnabled: true,
@@ -64,7 +68,8 @@ export async function seedMicaGovernanceData(orgProfileId: string = "1"): Promis
         publicationDate: sixtyDaysAgo,
         complaintChannels: ["email", "portal", "phone"],
         responseTimelineDays: 5,
-        escalationProcedure: "Immediate escalation to MLRO -> NCA notification within 24h -> Board notification within 48h",
+        escalationProcedure:
+          "Immediate escalation to MLRO -> NCA notification within 24h -> Board notification within 48h",
         freeOfCharge: true,
         recordRetentionYears: 10,
         ncaReportingEnabled: true,
@@ -82,7 +87,8 @@ export async function seedMicaGovernanceData(orgProfileId: string = "1"): Promis
         orgProfileId,
         requirementTitle: "Board Oversight Structure",
         category: "governance_arrangement",
-        description: "Establishment of board-level oversight for crypto-asset services including quarterly review of compliance metrics and strategic risk appetite.",
+        description:
+          "Establishment of board-level oversight for crypto-asset services including quarterly review of compliance metrics and strategic risk appetite.",
         responsibleRole: "Board of Directors",
         implementationStatus: "verified",
         evidenceDocumentRef: "GOV-001-Board-Charter-v3.pdf",
@@ -97,7 +103,8 @@ export async function seedMicaGovernanceData(orgProfileId: string = "1"): Promis
         orgProfileId,
         requirementTitle: "Management Body Suitability",
         category: "governance_arrangement",
-        description: "Fit and proper assessment for all management body members covering knowledge, skills, experience, reputation, and time commitment.",
+        description:
+          "Fit and proper assessment for all management body members covering knowledge, skills, experience, reputation, and time commitment.",
         responsibleRole: "Chief Compliance Officer",
         implementationStatus: "implemented",
         evidenceDocumentRef: "GOV-002-FitProper-Assessments.pdf",
@@ -112,7 +119,8 @@ export async function seedMicaGovernanceData(orgProfileId: string = "1"): Promis
         orgProfileId,
         requirementTitle: "Internal Audit Function",
         category: "internal_control",
-        description: "Independent internal audit function with direct reporting line to the board audit committee, covering all crypto-asset service operations.",
+        description:
+          "Independent internal audit function with direct reporting line to the board audit committee, covering all crypto-asset service operations.",
         responsibleRole: "Head of Internal Audit",
         implementationStatus: "verified",
         evidenceDocumentRef: "GOV-003-InternalAudit-Charter.pdf",
@@ -127,7 +135,8 @@ export async function seedMicaGovernanceData(orgProfileId: string = "1"): Promis
         orgProfileId,
         requirementTitle: "Risk Management Framework",
         category: "risk_management",
-        description: "Comprehensive risk management framework covering operational, market, credit, liquidity, and ICT risks specific to crypto-asset services.",
+        description:
+          "Comprehensive risk management framework covering operational, market, credit, liquidity, and ICT risks specific to crypto-asset services.",
         responsibleRole: "Chief Risk Officer",
         implementationStatus: "implemented",
         evidenceDocumentRef: "GOV-004-RiskFramework-v2.pdf",
@@ -142,7 +151,8 @@ export async function seedMicaGovernanceData(orgProfileId: string = "1"): Promis
         orgProfileId,
         requirementTitle: "Business Continuity Plan",
         category: "business_continuity",
-        description: "Business continuity and disaster recovery plan ensuring continuity of crypto-asset services including custody, trading, and transfer operations.",
+        description:
+          "Business continuity and disaster recovery plan ensuring continuity of crypto-asset services including custody, trading, and transfer operations.",
         responsibleRole: "Chief Operations Officer",
         implementationStatus: "verified",
         evidenceDocumentRef: "GOV-005-BCP-DRP-v4.pdf",
@@ -157,7 +167,8 @@ export async function seedMicaGovernanceData(orgProfileId: string = "1"): Promis
         orgProfileId,
         requirementTitle: "Outsourcing Governance",
         category: "outsourcing_oversight",
-        description: "Outsourcing policy and oversight procedures for critical or important functions related to crypto-asset services, including cloud infrastructure and custody sub-delegation.",
+        description:
+          "Outsourcing policy and oversight procedures for critical or important functions related to crypto-asset services, including cloud infrastructure and custody sub-delegation.",
         responsibleRole: "Chief Operations Officer",
         implementationStatus: "implemented",
         evidenceDocumentRef: "GOV-006-Outsourcing-Policy.pdf",
@@ -172,7 +183,8 @@ export async function seedMicaGovernanceData(orgProfileId: string = "1"): Promis
         orgProfileId,
         requirementTitle: "Record Keeping Procedures",
         category: "record_keeping",
-        description: "Record keeping procedures ensuring all crypto-asset service transactions and client records are maintained for the prescribed retention period.",
+        description:
+          "Record keeping procedures ensuring all crypto-asset service transactions and client records are maintained for the prescribed retention period.",
         responsibleRole: "Chief Compliance Officer",
         implementationStatus: "verified",
         evidenceDocumentRef: "GOV-007-RecordKeeping-v2.pdf",
@@ -187,7 +199,8 @@ export async function seedMicaGovernanceData(orgProfileId: string = "1"): Promis
         orgProfileId,
         requirementTitle: "Conflict of Interest Policy",
         category: "internal_control",
-        description: "Policy for identifying, preventing, managing, and disclosing conflicts of interest arising from crypto-asset services.",
+        description:
+          "Policy for identifying, preventing, managing, and disclosing conflicts of interest arising from crypto-asset services.",
         responsibleRole: "Chief Compliance Officer",
         implementationStatus: "implemented",
         evidenceDocumentRef: "GOV-008-COI-Policy-v3.pdf",
@@ -202,7 +215,8 @@ export async function seedMicaGovernanceData(orgProfileId: string = "1"): Promis
         orgProfileId,
         requirementTitle: "Remuneration Policy",
         category: "governance_arrangement",
-        description: "Remuneration policy ensuring compensation does not incentivize excessive risk-taking in crypto-asset services and is aligned with sound risk management.",
+        description:
+          "Remuneration policy ensuring compensation does not incentivize excessive risk-taking in crypto-asset services and is aligned with sound risk management.",
         responsibleRole: "Head of Human Resources",
         implementationStatus: "implemented",
         evidenceDocumentRef: "GOV-009-Remuneration-v2.pdf",
@@ -217,7 +231,8 @@ export async function seedMicaGovernanceData(orgProfileId: string = "1"): Promis
         orgProfileId,
         requirementTitle: "Regulatory Reporting Procedures",
         category: "record_keeping",
-        description: "Procedures for timely and accurate regulatory reporting to NCAs including transaction reporting, suspicious activity reports, and periodic compliance returns.",
+        description:
+          "Procedures for timely and accurate regulatory reporting to NCAs including transaction reporting, suspicious activity reports, and periodic compliance returns.",
         responsibleRole: "Head of Regulatory Reporting",
         implementationStatus: "verified",
         evidenceDocumentRef: "GOV-010-RegReporting-v2.pdf",
@@ -230,7 +245,9 @@ export async function seedMicaGovernanceData(orgProfileId: string = "1"): Promis
       },
     ]);
 
-    logger.info(`[MiCA Governance Seed] Successfully seeded complaints handling and governance continuity data for org ${orgProfileId}`);
+    logger.info(
+      `[MiCA Governance Seed] Successfully seeded complaints handling and governance continuity data for org ${orgProfileId}`,
+    );
   } catch (error) {
     logger.error("[MiCA Governance Seed] Failed to seed data:", error);
   }

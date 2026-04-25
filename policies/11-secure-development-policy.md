@@ -16,6 +16,7 @@ This policy establishes secure coding practices and development lifecycle requir
 ## 2. Scope
 
 This policy applies to:
+
 - All application code (frontend, backend, mobile)
 - APIs and integrations
 - Database schemas and queries
@@ -27,18 +28,19 @@ This policy applies to:
 
 ### 3.1 SDLC Phases
 
-| Phase | Security Activities |
-|-------|---------------------|
+| Phase            | Security Activities                               |
+| ---------------- | ------------------------------------------------- |
 | **Requirements** | Security requirements identified, threat modeling |
-| **Design** | Security architecture review, data flow analysis |
-| **Development** | Secure coding practices, code review |
-| **Testing** | Security testing, vulnerability scanning |
-| **Deployment** | Secure configuration, deployment approval |
-| **Maintenance** | Patch management, security monitoring |
+| **Design**       | Security architecture review, data flow analysis  |
+| **Development**  | Secure coding practices, code review              |
+| **Testing**      | Security testing, vulnerability scanning          |
+| **Deployment**   | Secure configuration, deployment approval         |
+| **Maintenance**  | Patch management, security monitoring             |
 
 ### 3.2 Security Gates
 
 Code cannot progress to production without:
+
 - [ ] Code review approval
 - [ ] All tests passing (unit, integration, security)
 - [ ] No critical or high vulnerabilities
@@ -50,12 +52,14 @@ Code cannot progress to production without:
 ### 4.1 Input Validation
 
 **Required:**
+
 - Validate all user input (whitelisting preferred)
 - Sanitize input before processing
 - Reject invalid input rather than attempting to fix
 - Validate data type, length, format, range
 
 **Prohibited:**
+
 - Trusting user input
 - Client-side validation only
 - Blacklisting approaches
@@ -63,6 +67,7 @@ Code cannot progress to production without:
 ### 4.2 Output Encoding
 
 **Required:**
+
 - Encode output based on context (HTML, JavaScript, SQL, URL)
 - Use framework-provided encoding functions
 - Apply encoding at point of output, not input
@@ -71,6 +76,7 @@ Code cannot progress to production without:
 ### 4.3 Authentication and Authorization
 
 **Required:**
+
 - Use framework authentication (Replit Auth)
 - Enforce authorization at server side
 - Check permissions for every operation
@@ -78,6 +84,7 @@ Code cannot progress to production without:
 - Implement proper session management
 
 **Prohibited:**
+
 - Rolling your own authentication
 - Client-side only authorization
 - Trusting user-provided identity claims
@@ -85,6 +92,7 @@ Code cannot progress to production without:
 ### 4.4 Cryptography
 
 **Required:**
+
 - Use established cryptographic libraries (no custom crypto)
 - TLS 1.2+ for all data in transit
 - AES-256 for data at rest
@@ -92,6 +100,7 @@ Code cannot progress to production without:
 - Hash passwords with bcrypt/scrypt/Argon2
 
 **Prohibited:**
+
 - Custom cryptographic algorithms
 - Weak ciphers (DES, RC4, MD5, SHA-1 for security)
 - Hard-coded cryptographic keys
@@ -99,12 +108,14 @@ Code cannot progress to production without:
 ### 4.5 Error Handling and Logging
 
 **Required:**
+
 - Implement graceful error handling
 - Log security-relevant events
 - Mask PII in logs (use PII protection service)
 - Return generic error messages to users
 
 **Prohibited:**
+
 - Exposing stack traces to users
 - Logging sensitive data (passwords, tokens, credit cards)
 - Ignoring exceptions
@@ -112,12 +123,14 @@ Code cannot progress to production without:
 ### 4.6 Database Security
 
 **Required:**
+
 - Use parameterized queries (prepared statements)
 - Apply principle of least privilege to database accounts
 - Scope queries to tenant context (multi-tenant isolation)
 - Encrypt sensitive fields at application layer if needed
 
 **Prohibited:**
+
 - String concatenation for SQL queries
 - Dynamic SQL from user input
 - Database accounts with excessive permissions
@@ -127,6 +140,7 @@ Code cannot progress to production without:
 ### 5.1 Mandatory Code Review
 
 All production code changes require:
+
 - At least one peer review
 - Focus on security, logic, and maintainability
 - Automated checks passing before review
@@ -134,6 +148,7 @@ All production code changes require:
 ### 5.2 Security Review Checklist
 
 Reviewers must verify:
+
 - [ ] Input validation implemented
 - [ ] Output encoding appropriate for context
 - [ ] Authentication/authorization enforced
@@ -148,6 +163,7 @@ Reviewers must verify:
 ### 5.3 Automated Code Review
 
 Automated tools check for:
+
 - Static application security testing (SAST)
 - Dependency vulnerability scanning
 - Secret detection
@@ -158,17 +174,18 @@ Automated tools check for:
 
 ### 6.1 Testing Types
 
-| Test Type | Frequency | Responsibility |
-|-----------|-----------|----------------|
-| Unit tests (security scenarios) | Every commit | Developers |
-| Static analysis (SAST) | Every commit | CI/CD pipeline |
-| Dependency scanning | Daily | CI/CD pipeline |
-| Integration security tests | Every deployment | Developers |
-| Manual penetration test | Annually | Third-party |
+| Test Type                       | Frequency        | Responsibility |
+| ------------------------------- | ---------------- | -------------- |
+| Unit tests (security scenarios) | Every commit     | Developers     |
+| Static analysis (SAST)          | Every commit     | CI/CD pipeline |
+| Dependency scanning             | Daily            | CI/CD pipeline |
+| Integration security tests      | Every deployment | Developers     |
+| Manual penetration test         | Annually         | Third-party    |
 
 ### 6.2 Testing Coverage
 
 Security tests must cover:
+
 - Authentication bypass attempts
 - Authorization boundary tests
 - Input validation edge cases
@@ -183,6 +200,7 @@ Security tests must cover:
 ### 7.1 Dependency Management
 
 **Required:**
+
 - Document all third-party dependencies
 - Review licenses for compatibility
 - Keep dependencies updated
@@ -190,6 +208,7 @@ Security tests must cover:
 - Remove unused dependencies
 
 **Dependency Selection Criteria:**
+
 - Actively maintained
 - Good security track record
 - Minimal permissions required
@@ -198,12 +217,14 @@ Security tests must cover:
 ### 7.2 Vulnerability Management
 
 For vulnerable dependencies:
+
 - **Critical:** Patch within 24 hours
 - **High:** Patch within 7 days
 - **Medium:** Patch within 30 days
 - **Low:** Patch in next release cycle
 
 If patch unavailable:
+
 - Assess exploitability and impact
 - Implement compensating controls
 - Consider alternative dependency
@@ -214,6 +235,7 @@ If patch unavailable:
 ### 8.1 Secrets Handling
 
 **Required:**
+
 - Store secrets in Replit Secrets or environment variables
 - Rotate secrets periodically
 - Use separate secrets for dev/staging/prod
@@ -221,6 +243,7 @@ If patch unavailable:
 - Audit secret access
 
 **Prohibited:**
+
 - Committing secrets to version control
 - Hard-coding secrets in application code
 - Sharing secrets via insecure channels (email, chat)
@@ -238,6 +261,7 @@ If patch unavailable:
 ### 9.1 Secure Configuration
 
 **Production Configuration:**
+
 - Disable debug mode and verbose error messages
 - Remove development/test accounts and endpoints
 - Configure security headers (CSP, HSTS, X-Frame-Options)
@@ -265,6 +289,7 @@ If patch unavailable:
 ### 10.2 Security Training
 
 Developers receive training on:
+
 - OWASP Top 10
 - Secure coding practices
 - Common vulnerability patterns
@@ -276,6 +301,7 @@ Developers receive training on:
 ### 11.1 Security Bug Response
 
 For security vulnerabilities discovered:
+
 1. Report to Founder/CEO immediately
 2. Assess severity and exploitability
 3. Develop and test fix
@@ -286,6 +312,7 @@ For security vulnerabilities discovered:
 ### 11.2 Responsible Disclosure
 
 External researchers who find vulnerabilities:
+
 - Report to security@halogate.io
 - Reasonable time to fix before disclosure
 - Acknowledgment provided
@@ -294,6 +321,7 @@ External researchers who find vulnerabilities:
 ## 12. Compliance Requirements
 
 This policy supports:
+
 - **SOC 2 CC6:** Logical and physical access controls
 - **SOC 2 CC7:** System monitoring and change management
 - **ISO 27001 A.14:** System acquisition, development and maintenance
@@ -311,13 +339,14 @@ This policy supports:
 
 **Approval:**
 
-| Role | Name | Date |
-|------|------|------|
+| Role        | Name              | Date      |
+| ----------- | ----------------- | --------- |
 | Founder/CEO | GEOFFREY MADU JR. | 1/30/2026 |
 
 ## Contact
 
 For questions about this policy:
+
 - **Policy Owner:** Founder/CEO
 - **Email:** security@halogate.io
 - **Location:** Dallas, Texas 75228
@@ -325,4 +354,4 @@ For questions about this policy:
 
 ---
 
-*Document Control: This policy was generated for Halogate's internal compliance program.*
+_Document Control: This policy was generated for Halogate's internal compliance program._

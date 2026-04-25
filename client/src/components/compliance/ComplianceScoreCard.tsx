@@ -82,12 +82,20 @@ function getStatusIcon(status: string) {
 
 function TrendIndicator({ trend, change }: { trend: string; change: number }) {
   const Icon = trend === "improving" ? TrendingUp : trend === "declining" ? TrendingDown : Minus;
-  const color = trend === "improving" ? "text-emerald-500" : trend === "declining" ? "text-red-500" : "text-muted-foreground";
-  
+  const color =
+    trend === "improving"
+      ? "text-emerald-500"
+      : trend === "declining"
+        ? "text-red-500"
+        : "text-muted-foreground";
+
   return (
     <div className={`flex items-center gap-1 text-sm ${color}`}>
       <Icon className="w-4 h-4" />
-      <span>{change > 0 ? "+" : ""}{change}%</span>
+      <span>
+        {change > 0 ? "+" : ""}
+        {change}%
+      </span>
     </div>
   );
 }
@@ -173,7 +181,10 @@ export function ComplianceScoreCard() {
   const scoreChange = data.overallScore - data.previousScore;
 
   return (
-    <Card className="overflow-hidden rounded-2xl border-none shadow-sm bg-gradient-to-br from-card to-card/50" data-testid="card-compliance-score">
+    <Card
+      className="overflow-hidden rounded-2xl border-none shadow-sm bg-gradient-to-br from-card to-card/50"
+      data-testid="card-compliance-score"
+    >
       <CardHeader className="pb-2 border-b">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <CardTitle className="text-lg font-bold flex items-center gap-2 tracking-tight">
@@ -181,7 +192,10 @@ export function ComplianceScoreCard() {
             Compliance Health Score
           </CardTitle>
           <div className="flex items-center gap-3">
-            <Badge variant="outline" className={`rounded-full px-4 py-0.5 font-bold uppercase tracking-widest text-[10px] ${getRiskLevelColor(data.riskLevel)}`}>
+            <Badge
+              variant="outline"
+              className={`rounded-full px-4 py-0.5 font-bold uppercase tracking-widest text-[10px] ${getRiskLevelColor(data.riskLevel)}`}
+            >
               {data.riskLevel.charAt(0).toUpperCase() + data.riskLevel.slice(1)} Risk
             </Badge>
             <TrendIndicator trend={data.trend} change={scoreChange} />
@@ -200,7 +214,9 @@ export function ComplianceScoreCard() {
           <div className="flex-1 space-y-8">
             <div>
               <div className="flex items-center justify-between mb-4">
-                <h4 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Regulation Breakdown</h4>
+                <h4 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
+                  Regulation Breakdown
+                </h4>
               </div>
               <div className="grid gap-3">
                 {data.regulations.map((reg) => (
@@ -217,12 +233,12 @@ export function ComplianceScoreCard() {
                     </div>
                     <div className="flex items-center gap-4">
                       <div className="w-24 hidden sm:block">
-                        <Progress 
-                          value={reg.score} 
-                          className="h-2 rounded-full"
-                        />
+                        <Progress value={reg.score} className="h-2 rounded-full" />
                       </div>
-                      <Badge variant="outline" className={`rounded-full font-black text-xs min-w-[50px] justify-center ${getScoreColor(reg.score)}`}>
+                      <Badge
+                        variant="outline"
+                        className={`rounded-full font-black text-xs min-w-[50px] justify-center ${getScoreColor(reg.score)}`}
+                      >
                         {reg.score}%
                       </Badge>
                     </div>
@@ -232,7 +248,9 @@ export function ComplianceScoreCard() {
             </div>
 
             <div className="pt-4 border-t border-border/50">
-              <h4 className="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-4">Score Components</h4>
+              <h4 className="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-4">
+                Score Components
+              </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {data.components.map((comp) => (
                   <div
@@ -241,11 +259,17 @@ export function ComplianceScoreCard() {
                     data-testid={`row-component-${comp.name.toLowerCase().replace(/\s+/g, "-")}`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{comp.name}</span>
-                      <span className={`text-sm font-black ${getScoreColor(comp.score)}`}>{comp.score}%</span>
+                      <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                        {comp.name}
+                      </span>
+                      <span className={`text-sm font-black ${getScoreColor(comp.score)}`}>
+                        {comp.score}%
+                      </span>
                     </div>
                     <Progress value={comp.score} className="h-1 rounded-full" />
-                    <span className="text-[10px] text-muted-foreground mt-1">Weight: {comp.weight}%</span>
+                    <span className="text-[10px] text-muted-foreground mt-1">
+                      Weight: {comp.weight}%
+                    </span>
                   </div>
                 ))}
               </div>

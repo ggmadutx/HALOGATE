@@ -3,6 +3,7 @@
 ## Overview
 
 This guide covers deploying Halogate with full production features on Replit, including:
+
 - ✅ ClamAV malware scanning
 - ✅ Automated encrypted backups
 - ✅ File encryption (AES-256-GCM)
@@ -35,6 +36,7 @@ The `replit.nix` file has been created with ClamAV dependency:
 **Action Required:** Restart your Repl to install ClamAV.
 
 ### How to Restart Repl:
+
 1. Click the **Stop** button (red square icon)
 2. Wait for the Repl to fully stop
 3. Click the **Run** button (green play icon)
@@ -51,6 +53,7 @@ After the Repl restarts with ClamAV installed:
 ```
 
 This script will:
+
 1. ✅ Verify ClamAV installation
 2. ✅ Create necessary directories
 3. ✅ Configure ClamAV daemon
@@ -60,6 +63,7 @@ This script will:
 7. ✅ Update `.env` with ClamAV settings
 
 **Expected output:**
+
 ```
 🦠 Halogate ClamAV Setup Script
 ================================
@@ -110,6 +114,7 @@ grep QUARANTINE .env
 ```
 
 **Expected output:**
+
 ```bash
 MALWARE_SCAN_ENABLED=true
 MALWARE_SCAN_TIMEOUT=30000
@@ -139,6 +144,7 @@ NODE_ENV=production
 ```
 
 To add secrets in Replit:
+
 1. Click the **Lock icon** (Secrets) in the left sidebar
 2. Add each environment variable as a key-value pair
 3. Click **Add secret** for each
@@ -166,6 +172,7 @@ curl -X GET http://localhost:5000/api/malware/health
 ```
 
 **Expected response:**
+
 ```json
 {
   "success": true,
@@ -190,6 +197,7 @@ curl -X POST http://localhost:5000/api/files/upload \
 ```
 
 **Expected response:**
+
 ```json
 {
   "success": true,
@@ -213,6 +221,7 @@ curl -X POST http://localhost:5000/api/backups/create \
 ```
 
 **Expected response:**
+
 ```json
 {
   "success": true,
@@ -240,6 +249,7 @@ pgrep -fl clamd
 ```
 
 **Expected output:**
+
 ```
 12345 clamd --config-file=/tmp/clamav/clamd.conf
 ```
@@ -286,6 +296,7 @@ args = "bash -c 'if [ -f scripts/setup-clamav.sh ]; then ./scripts/setup-clamav.
 **Persistence:** Backed up with Replit storage (persists across restarts)
 
 **Cloud Backup:** For production, configure external backup storage:
+
 - Replit Database backups (automatic)
 - AWS S3 (recommended for long-term)
 - Azure Blob Storage
@@ -295,6 +306,7 @@ args = "bash -c 'if [ -f scripts/setup-clamav.sh ]; then ./scripts/setup-clamav.
 **Frequency:** Update definitions daily for best protection
 
 **Manual update:**
+
 ```bash
 freshclam --config-file=/tmp/clamav/freshclam.conf
 ```
@@ -326,6 +338,7 @@ freshclam --config-file=/tmp/clamav/freshclam.conf
 **Cause:** Replit.nix not loaded or syntax error
 
 **Solution:**
+
 1. Check `replit.nix` syntax is correct
 2. Force stop and restart Repl
 3. Check Repl console for errors
@@ -335,6 +348,7 @@ freshclam --config-file=/tmp/clamav/freshclam.conf
 **Cause:** Port already in use or permission issue
 
 **Solution:**
+
 ```bash
 # Kill existing daemon
 pkill clamd
@@ -351,6 +365,7 @@ clamd --config-file=/tmp/clamav/clamd.conf &
 **Cause:** Large files or slow virus definition database
 
 **Solution:**
+
 - Increase timeout: `MALWARE_SCAN_TIMEOUT=60000` (60 seconds)
 - Check ClamAV logs: `tail /tmp/clamav/clamd.log`
 
@@ -359,6 +374,7 @@ clamd --config-file=/tmp/clamav/clamd.conf &
 **Cause:** ClamAV servers rate-limit frequent updates
 
 **Solution:**
+
 - Wait 1-2 hours before retrying
 - Use existing virus definitions (daemon can still work)
 - Update once daily max
@@ -368,6 +384,7 @@ clamd --config-file=/tmp/clamav/clamd.conf &
 **Cause:** Insufficient disk space or database connection issue
 
 **Solution:**
+
 ```bash
 # Check disk space
 df -h
@@ -405,6 +422,7 @@ build = ["npm", "run", "build"]
 ```
 
 **Deploy command:**
+
 ```bash
 replit deploy
 ```
@@ -414,17 +432,20 @@ replit deploy
 ## Support
 
 ### Documentation
+
 - **ClamAV Testing Guide:** `CLAMAV_TESTING.md` - Comprehensive malware scanning test procedures
 - **Encrypted File Storage:** `ENCRYPTED_FILE_STORAGE.md`
 - **Production Hardening:** `PRODUCTION_HARDENING.md`
 - **Implementation Summary:** `IMPLEMENTATION_SUMMARY.md`
 
 ### Replit Resources
+
 - [Replit Docs - Nix Packages](https://docs.replit.com/programming-ide/configuring-repl)
 - [Replit Deployments](https://docs.replit.com/hosting/deployments/about-deployments)
 - [Replit Database](https://docs.replit.com/hosting/databases/postgresql)
 
 ### Halogate Support
+
 - **Email:** support@halogate.io
 - **GitHub Issues:** https://github.com/yourusername/halogate/issues
 

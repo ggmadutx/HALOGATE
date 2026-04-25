@@ -18,15 +18,15 @@ import {
   ProgramItem,
   BASE_TEMPLATE_REGISTRY,
   SERVICE_MODULE_REGISTRY,
-} from '../documents/comprehensiveProgramTemplates';
-import { ALL_CONTROLS } from '../compliance-controls/index';
-import type { ControlDefinition } from '../compliance-controls/types';
+} from "../documents/comprehensiveProgramTemplates";
+import { ALL_CONTROLS } from "../compliance-controls/index";
+import type { ControlDefinition } from "../compliance-controls/types";
 import {
   CORRIDOR_RULES,
   getCorridorRules,
   isMauritiusBridgeRecommended,
   type CorridorTransferability,
-} from '../lib/corridorTransferability';
+} from "../lib/corridorTransferability";
 
 export interface QuestionnaireResponses {
   org_industry?: string;
@@ -47,7 +47,7 @@ export interface QuestionnaireResponses {
 export interface GeneratedProgram {
   title: string;
   description: string;
-  mode: 'template' | 'framework-driven' | 'gap-closure';
+  mode: "template" | "framework-driven" | "gap-closure";
   targetFrameworks?: string[];
   existingFrameworks?: string[];
   /** Combined overlap score across all applicable corridors (0–100). */
@@ -77,29 +77,29 @@ export interface GeneratedProgram {
 // Domain → priority mappings per framework
 // ---------------------------------------------------------------------------
 
-const FRAMEWORK_DOMAIN_PRIORITY: Record<string, Record<string, 'critical' | 'high' | 'medium'>> = {
+const FRAMEWORK_DOMAIN_PRIORITY: Record<string, Record<string, "critical" | "high" | "medium">> = {
   HIPAA: {
     "Administrative Safeguards": "high",
     "Physical Safeguards": "medium",
     "Technical Safeguards": "critical",
     "Organizational Requirements": "high",
     "Policies and Procedures": "medium",
-    "Documentation": "medium",
+    Documentation: "medium",
   },
   SOC2: {
     "Control Environment": "critical",
-    "Communication": "high",
+    Communication: "high",
     "Risk Assessment": "critical",
-    "Monitoring": "high",
+    Monitoring: "high",
     "Control Activities": "critical",
     "Access Controls": "critical",
-    "Authentication": "critical",
+    Authentication: "critical",
     "System Operations": "high",
     "Change Management": "high",
-    "Availability": "high",
-    "Confidentiality": "high",
+    Availability: "high",
+    Confidentiality: "high",
     "Processing Integrity": "high",
-    "Privacy": "medium",
+    Privacy: "medium",
     "Audit Trail": "high",
     "Application Security": "critical",
     "Backup and Recovery": "high",
@@ -122,7 +122,7 @@ const FRAMEWORK_DOMAIN_PRIORITY: Record<string, Record<string, 'critical' | 'hig
     "Human Resource Security": "medium",
     "Asset Management": "high",
     "Access Control": "critical",
-    "Cryptography": "critical",
+    Cryptography: "critical",
     "Physical and Environmental Security": "medium",
     "Operations Security": "critical",
     "Communications Security": "high",
@@ -130,7 +130,7 @@ const FRAMEWORK_DOMAIN_PRIORITY: Record<string, Record<string, 'critical' | 'hig
     "Supplier Relationships": "high",
     "Information Security Incident Management": "critical",
     "Business Continuity Management": "high",
-    "Compliance": "high",
+    Compliance: "high",
   },
   GDPR: {
     "Lawfulness of Processing": "critical",
@@ -142,49 +142,55 @@ const FRAMEWORK_DOMAIN_PRIORITY: Record<string, Record<string, 'critical' | 'hig
     "Controller and Processor": "high",
     "Data Breach Notification": "critical",
     "Records of Processing": "high",
-    "Accountability": "high",
-    "Consent": "critical",
+    Accountability: "high",
+    Consent: "critical",
     "Children's Data": "high",
     "Automated Decision Making": "high",
   },
   "NIST-CSF": {
-    "Identify": "high",
-    "Protect": "critical",
-    "Detect": "critical",
-    "Respond": "critical",
-    "Recover": "high",
-    "Govern": "high",
+    Identify: "high",
+    Protect: "critical",
+    Detect: "critical",
+    Respond: "critical",
+    Recover: "high",
+    Govern: "high",
   },
 };
 
 // Fallback priority when domain not in the map
-function domainToPriority(
-  frameworkId: string,
-  domain: string,
-): 'critical' | 'high' | 'medium' {
+function domainToPriority(frameworkId: string, domain: string): "critical" | "high" | "medium" {
   const map = FRAMEWORK_DOMAIN_PRIORITY[frameworkId] ?? FRAMEWORK_DOMAIN_PRIORITY["SOC2"];
-  return map[domain] ?? 'medium';
+  return map[domain] ?? "medium";
 }
 
 // Map ControlDefinition.category to ProgramItem.category
 function controlCategoryToProgramCategory(
-  cat: ControlDefinition['category'],
-): ProgramItem['category'] {
+  cat: ControlDefinition["category"],
+): ProgramItem["category"] {
   switch (cat) {
-    case 'technical': return 'technical_controls';
-    case 'physical': return 'operations';
-    case 'contractual': return 'legal';
-    case 'procedural': return 'policies';
-    case 'organizational': return 'governance';
-    default: return 'policies';
+    case "technical":
+      return "technical_controls";
+    case "physical":
+      return "operations";
+    case "contractual":
+      return "legal";
+    case "procedural":
+      return "policies";
+    case "organizational":
+      return "governance";
+    default:
+      return "policies";
   }
 }
 
-function priorityToEffort(priority: 'critical' | 'high' | 'medium'): string {
+function priorityToEffort(priority: "critical" | "high" | "medium"): string {
   switch (priority) {
-    case 'critical': return '1–3 weeks';
-    case 'high': return '3–7 days';
-    case 'medium': return '1–3 days';
+    case "critical":
+      return "1–3 weeks";
+    case "high":
+      return "3–7 days";
+    case "medium":
+      return "1–3 days";
   }
 }
 
@@ -206,9 +212,10 @@ function applyTransferability(
         return {
           ...item,
           transferabilityStatus: rule.transferability,
-          creditedFrom: corridor.sourceFrameworks
-            .filter((sf) => existingFrameworkNames.includes(sf))
-            .join(', ') || corridor.sourceFrameworks[0],
+          creditedFrom:
+            corridor.sourceFrameworks
+              .filter((sf) => existingFrameworkNames.includes(sf))
+              .join(", ") || corridor.sourceFrameworks[0],
           transferabilityNote: rule.note,
         };
       }
@@ -218,7 +225,7 @@ function applyTransferability(
       if (titleLower.includes(gap.pattern.toLowerCase())) {
         return {
           ...item,
-          transferabilityStatus: 'gap',
+          transferabilityStatus: "gap",
           transferabilityNote: gap.description,
         };
       }
@@ -231,9 +238,7 @@ function applyTransferability(
 // Framework-driven program generation
 // ---------------------------------------------------------------------------
 
-function generateFrameworkDrivenProgram(
-  responses: QuestionnaireResponses,
-): GeneratedProgram {
+function generateFrameworkDrivenProgram(responses: QuestionnaireResponses): GeneratedProgram {
   const { frameworkIds = [], existingFrameworks = [] } = responses;
 
   // Resolve applicable corridors
@@ -247,9 +252,7 @@ function generateFrameworkDrivenProgram(
 
   const isGapClosure = existingFrameworks.length > 0;
   const overlapPercent = corridors.length
-    ? Math.round(
-        corridors.reduce((sum, c) => sum + c.overlapPercent, 0) / corridors.length,
-      )
+    ? Math.round(corridors.reduce((sum, c) => sum + c.overlapPercent, 0) / corridors.length)
     : undefined;
 
   const mauritiusBridge = isMauritiusBridgeRecommended(existingFrameworks, frameworkIds);
@@ -257,9 +260,10 @@ function generateFrameworkDrivenProgram(
   let allItems: ProgramItem[] = [];
 
   for (const frameworkId of frameworkIds) {
-    const controls: ControlDefinition[] = (ALL_CONTROLS[frameworkId] as unknown as ControlDefinition[]) ?? [];
+    const controls: ControlDefinition[] =
+      (ALL_CONTROLS[frameworkId] as unknown as ControlDefinition[]) ?? [];
     for (const control of controls) {
-      const priority = domainToPriority(frameworkId, control.domain ?? '');
+      const priority = domainToPriority(frameworkId, control.domain ?? "");
       let item: ProgramItem = {
         id: `${frameworkId}-${control.id}`,
         title: control.name,
@@ -268,7 +272,7 @@ function generateFrameworkDrivenProgram(
         category: controlCategoryToProgramCategory(control.category),
         estimatedEffort: priorityToEffort(priority),
         frameworks: [frameworkId],
-        automatable: control.category === 'technical',
+        automatable: control.category === "technical",
         controlRef: (control as any).ref,
         domain: control.domain,
       };
@@ -294,7 +298,7 @@ function generateFrameworkDrivenProgram(
   return buildGeneratedProgram(
     allItems,
     responses,
-    isGapClosure ? 'gap-closure' : 'framework-driven',
+    isGapClosure ? "gap-closure" : "framework-driven",
     frameworkIds,
     existingFrameworks,
     overlapPercent,
@@ -309,7 +313,7 @@ function generateFrameworkDrivenProgram(
 function buildGeneratedProgram(
   allItems: ProgramItem[],
   responses: QuestionnaireResponses,
-  mode: GeneratedProgram['mode'],
+  mode: GeneratedProgram["mode"],
   targetFrameworks?: string[],
   existingFrameworks?: string[],
   corridorOverlapPercent?: number,
@@ -331,9 +335,9 @@ function buildGeneratedProgram(
     return pd !== 0 ? pd : (categoryOrder[a.category] ?? 9) - (categoryOrder[b.category] ?? 9);
   });
 
-  const criticalCount = sorted.filter((i) => i.priority === 'critical').length;
-  const highCount = sorted.filter((i) => i.priority === 'high').length;
-  const mediumCount = sorted.filter((i) => i.priority === 'medium').length;
+  const criticalCount = sorted.filter((i) => i.priority === "critical").length;
+  const highCount = sorted.filter((i) => i.priority === "high").length;
+  const mediumCount = sorted.filter((i) => i.priority === "medium").length;
 
   const itemsByCategory = sorted.reduce(
     (acc, item) => {
@@ -345,9 +349,9 @@ function buildGeneratedProgram(
   );
 
   const itemsByPriority = {
-    critical: sorted.filter((i) => i.priority === 'critical'),
-    high: sorted.filter((i) => i.priority === 'high'),
-    medium: sorted.filter((i) => i.priority === 'medium'),
+    critical: sorted.filter((i) => i.priority === "critical"),
+    high: sorted.filter((i) => i.priority === "high"),
+    medium: sorted.filter((i) => i.priority === "medium"),
   };
 
   const roadmap = {
@@ -362,38 +366,36 @@ function buildGeneratedProgram(
 
   // Gap-closure split
   const creditedItems = sorted.filter(
-    (i) => i.transferabilityStatus === 'full' || i.transferabilityStatus === 'partial',
+    (i) => i.transferabilityStatus === "full" || i.transferabilityStatus === "partial",
   );
   const gapItems = sorted.filter(
-    (i) => i.transferabilityStatus === 'gap' || !i.transferabilityStatus,
+    (i) => i.transferabilityStatus === "gap" || !i.transferabilityStatus,
   );
 
   const title = targetFrameworks?.length
-    ? `${targetFrameworks.join(' + ')} Compliance Program`
+    ? `${targetFrameworks.join(" + ")} Compliance Program`
     : buildTemplateTitle(responses);
 
   const descParts: string[] = [];
   if (existingFrameworks?.length) {
-    descParts.push(
-      `Gap-closure program starting from ${existingFrameworks.join(', ')} compliance`,
-    );
+    descParts.push(`Gap-closure program starting from ${existingFrameworks.join(", ")} compliance`);
     if (corridorOverlapPercent) {
       descParts.push(`(~${corridorOverlapPercent}% controls already satisfied)`);
     }
   } else if (targetFrameworks?.length) {
-    descParts.push(`Framework-driven compliance program targeting ${targetFrameworks.join(', ')}`);
+    descParts.push(`Framework-driven compliance program targeting ${targetFrameworks.join(", ")}`);
   } else {
-    descParts.push('Comprehensive compliance program');
+    descParts.push("Comprehensive compliance program");
   }
   if (mauritiusBridgeRecommended) {
     descParts.push(
-      '• Mauritius VAITOS bridge recommended — 82% EU overlap, GDPR adequacy status shortens your path to GDPR/MiCA compliance.',
+      "• Mauritius VAITOS bridge recommended — 82% EU overlap, GDPR adequacy status shortens your path to GDPR/MiCA compliance.",
     );
   }
 
   return {
     title,
-    description: descParts.join(' '),
+    description: descParts.join(" "),
     mode,
     ...(targetFrameworks?.length ? { targetFrameworks } : {}),
     ...(existingFrameworks?.length ? { existingFrameworks } : {}),
@@ -408,21 +410,20 @@ function buildGeneratedProgram(
     itemsByCategory,
     itemsByPriority,
     roadmap,
-    ...(mode === 'gap-closure'
-      ? { creditedItems, gapItems }
-      : {}),
+    ...(mode === "gap-closure" ? { creditedItems, gapItems } : {}),
   };
 }
 
 function buildTemplateTitle(responses: QuestionnaireResponses): string {
-  const primaryIndustry = mapLegacyIndustryValue(responses.org_industry || 'other');
+  const primaryIndustry = mapLegacyIndustryValue(responses.org_industry || "other");
   const baseTemplate = BASE_TEMPLATE_REGISTRY[primaryIndustry];
-  const serviceModuleNames = responses.additional_services
-    ?.filter((s) => s !== 'none')
-    .map((s) => SERVICE_MODULE_REGISTRY[s]?.name)
-    .filter(Boolean) ?? [];
+  const serviceModuleNames =
+    responses.additional_services
+      ?.filter((s) => s !== "none")
+      .map((s) => SERVICE_MODULE_REGISTRY[s]?.name)
+      .filter(Boolean) ?? [];
   return serviceModuleNames.length > 0
-    ? `${baseTemplate?.name ?? primaryIndustry} + ${serviceModuleNames.join(', ')}`
+    ? `${baseTemplate?.name ?? primaryIndustry} + ${serviceModuleNames.join(", ")}`
     : (baseTemplate?.name ?? primaryIndustry);
 }
 
@@ -432,18 +433,18 @@ function buildTemplateTitle(responses: QuestionnaireResponses): string {
 
 function mapLegacyIndustryValue(industry: string): string {
   const legacyMapping: Record<string, string> = {
-    defi: 'defi_other',
-    nft: 'nft_other',
-    exchange: 'cex',
-    wallet: 'custody_wallet',
-    gaming: 'gaming_metaverse',
-    infrastructure: 'infrastructure_other',
+    defi: "defi_other",
+    nft: "nft_other",
+    exchange: "cex",
+    wallet: "custody_wallet",
+    gaming: "gaming_metaverse",
+    infrastructure: "infrastructure_other",
   };
   return legacyMapping[industry] || industry;
 }
 
 function generateTemplateProgram(responses: QuestionnaireResponses): GeneratedProgram {
-  const primaryIndustry = mapLegacyIndustryValue(responses.org_industry || 'other');
+  const primaryIndustry = mapLegacyIndustryValue(responses.org_industry || "other");
   const baseTemplate = BASE_TEMPLATE_REGISTRY[primaryIndustry];
   if (!baseTemplate) {
     throw new Error(`No template found for industry: ${primaryIndustry}`);
@@ -452,10 +453,11 @@ function generateTemplateProgram(responses: QuestionnaireResponses): GeneratedPr
   let allItems: ProgramItem[] = [...baseTemplate.items];
 
   if (responses.blockchain_focused && responses.additional_services) {
-    const validServices = (Array.isArray(responses.additional_services)
-      ? responses.additional_services
-      : [responses.additional_services]
-    ).filter((s) => s !== 'none');
+    const validServices = (
+      Array.isArray(responses.additional_services)
+        ? responses.additional_services
+        : [responses.additional_services]
+    ).filter((s) => s !== "none");
 
     for (const serviceId of validServices) {
       const serviceModule = SERVICE_MODULE_REGISTRY[serviceId];
@@ -474,7 +476,7 @@ function generateTemplateProgram(responses: QuestionnaireResponses): GeneratedPr
     return acc;
   }, [] as ProgramItem[]);
 
-  return buildGeneratedProgram(allItems, responses, 'template');
+  return buildGeneratedProgram(allItems, responses, "template");
 }
 
 // ---------------------------------------------------------------------------
@@ -486,9 +488,7 @@ function generateTemplateProgram(responses: QuestionnaireResponses): GeneratedPr
  * generator uses real control definitions (framework-driven / gap-closure mode).
  * Otherwise it falls back to the original industry-template approach.
  */
-export function generateComprehensiveProgram(
-  responses: QuestionnaireResponses,
-): GeneratedProgram {
+export function generateComprehensiveProgram(responses: QuestionnaireResponses): GeneratedProgram {
   if (responses.frameworkIds && responses.frameworkIds.length > 0) {
     return generateFrameworkDrivenProgram(responses);
   }
@@ -515,7 +515,7 @@ export function getProgramPreview(
       return sum + controls.length;
     }, 0);
     return {
-      baseTemplate: frameworkIds.join(' + '),
+      baseTemplate: frameworkIds.join(" + "),
       modules: [],
       estimatedItems: totalControls,
       frameworks: frameworkIds,
@@ -525,10 +525,10 @@ export function getProgramPreview(
   const mappedIndustry = mapLegacyIndustryValue(industry);
   const baseTemplate = BASE_TEMPLATE_REGISTRY[mappedIndustry];
   if (!baseTemplate) {
-    return { baseTemplate: 'Unknown', modules: [], estimatedItems: 0 };
+    return { baseTemplate: "Unknown", modules: [], estimatedItems: 0 };
   }
 
-  const validServices = additionalServices.filter((s) => s !== 'none');
+  const validServices = additionalServices.filter((s) => s !== "none");
   const modules = validServices
     .map((s) => SERVICE_MODULE_REGISTRY[s]?.name)
     .filter(Boolean) as string[];
@@ -550,9 +550,16 @@ export function getProgramPreview(
 
 export function exportProgramToCSV(program: GeneratedProgram): string {
   const headers = [
-    'Priority', 'Category', 'Title', 'Description',
-    'Estimated Effort', 'Frameworks', 'Automatable', 'Dependencies',
-    'Transfer Status', 'Credited From',
+    "Priority",
+    "Category",
+    "Title",
+    "Description",
+    "Estimated Effort",
+    "Frameworks",
+    "Automatable",
+    "Dependencies",
+    "Transfer Status",
+    "Credited From",
   ];
   const rows = program.items.map((item) => [
     item.priority,
@@ -560,16 +567,16 @@ export function exportProgramToCSV(program: GeneratedProgram): string {
     item.title,
     item.description,
     item.estimatedEffort,
-    item.frameworks.join('; '),
-    item.automatable ? 'Yes' : 'No',
-    item.dependencies?.join('; ') || '',
-    item.transferabilityStatus || '',
-    item.creditedFrom || '',
+    item.frameworks.join("; "),
+    item.automatable ? "Yes" : "No",
+    item.dependencies?.join("; ") || "",
+    item.transferabilityStatus || "",
+    item.creditedFrom || "",
   ]);
   return [
-    headers.join(','),
-    ...rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')),
-  ].join('\n');
+    headers.join(","),
+    ...rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")),
+  ].join("\n");
 }
 
 export function exportProgramToJSON(program: GeneratedProgram): string {
@@ -591,22 +598,17 @@ export function calculateComplianceHealth(
   progressPercentage: number;
 } {
   const completedSet = new Set(completedItemIds);
-  const criticalComplete = program.itemsByPriority.critical.filter(
-    (i) => completedSet.has(i.id),
+  const criticalComplete = program.itemsByPriority.critical.filter((i) =>
+    completedSet.has(i.id),
   ).length;
-  const highComplete = program.itemsByPriority.high.filter(
-    (i) => completedSet.has(i.id),
-  ).length;
-  const mediumComplete = program.itemsByPriority.medium.filter(
-    (i) => completedSet.has(i.id),
+  const highComplete = program.itemsByPriority.high.filter((i) => completedSet.has(i.id)).length;
+  const mediumComplete = program.itemsByPriority.medium.filter((i) =>
+    completedSet.has(i.id),
   ).length;
 
   const criticalScore =
-    program.criticalCount > 0
-      ? (criticalComplete / program.criticalCount) * 0.5 * 100
-      : 50;
-  const highScore =
-    program.highCount > 0 ? (highComplete / program.highCount) * 0.3 * 100 : 30;
+    program.criticalCount > 0 ? (criticalComplete / program.criticalCount) * 0.5 * 100 : 50;
+  const highScore = program.highCount > 0 ? (highComplete / program.highCount) * 0.3 * 100 : 30;
   const mediumScore =
     program.mediumCount > 0 ? (mediumComplete / program.mediumCount) * 0.2 * 100 : 20;
 
@@ -615,7 +617,9 @@ export function calculateComplianceHealth(
     criticalComplete,
     highComplete,
     mediumComplete,
-    progressPercentage: Math.round((completedItemIds.length / Math.max(program.totalItems, 1)) * 100),
+    progressPercentage: Math.round(
+      (completedItemIds.length / Math.max(program.totalItems, 1)) * 100,
+    ),
   };
 }
 
@@ -628,7 +632,7 @@ export function getNextRecommendedActions(
   return program.items
     .filter((item) => {
       if (completedSet.has(item.id)) return false;
-      if (item.transferabilityStatus === 'full') return false; // already satisfied
+      if (item.transferabilityStatus === "full") return false; // already satisfied
       if (item.dependencies?.length) {
         return item.dependencies.every((dep) => completedSet.has(dep));
       }

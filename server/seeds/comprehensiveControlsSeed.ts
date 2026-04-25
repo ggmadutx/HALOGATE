@@ -11,10 +11,7 @@ import {
   BLOCKCHAIN_PRIVACY_CONTROLS,
   type ComprehensiveControl,
 } from "../compliance-data/comprehensive-controls-library";
-import {
-  NIST_AI_RMF_CONTROLS,
-  ISO_42001_CONTROLS,
-} from "../ai/ai-framework-controls";
+import { NIST_AI_RMF_CONTROLS, ISO_42001_CONTROLS } from "../ai/ai-framework-controls";
 import { IAM_ACCESS_REVIEW_CONTROLS } from "../compliance-data/iam-access-review-controls";
 
 /**
@@ -203,10 +200,7 @@ function mapPriorityToSeverity(priority: string | undefined): string {
   }
 }
 
-function controlToRow(
-  control: ComprehensiveControl,
-  frameworkShortCode: string,
-) {
+function controlToRow(control: ComprehensiveControl, frameworkShortCode: string) {
   return {
     controlId: control.controlId,
     name: control.title,
@@ -220,9 +214,7 @@ function controlToRow(
       : null,
     severity: mapPriorityToSeverity(control.priority),
     implementationStatus: "not_started",
-    evidence: control.evidenceRequired
-      ? JSON.stringify(control.evidenceRequired)
-      : null,
+    evidence: control.evidenceRequired ? JSON.stringify(control.evidenceRequired) : null,
     notes: JSON.stringify({
       frameworkVersion: control.frameworkVersion,
       frequency: control.frequency,
@@ -234,9 +226,7 @@ function controlToRow(
 }
 
 export async function seedComprehensiveControlsLibrary() {
-  logger.info(
-    "📚 Wiring comprehensive-controls-library.ts into compliance_controls table...",
-  );
+  logger.info("📚 Wiring comprehensive-controls-library.ts into compliance_controls table...");
 
   // 1) Ensure framework rows exist for any new frameworks.
   let frameworkRowsInserted = 0;
@@ -278,9 +268,7 @@ export async function seedComprehensiveControlsLibrary() {
   const perSetCounts: Record<string, number> = {};
 
   for (const entry of CONTROL_SETS) {
-    const records = entry.controls.map((c) =>
-      controlToRow(c, entry.fw.shortCode),
-    );
+    const records = entry.controls.map((c) => controlToRow(c, entry.fw.shortCode));
     let setInserted = 0;
     for (const r of records) {
       const result: any = await db.execute(sql`
@@ -310,7 +298,5 @@ export async function seedComprehensiveControlsLibrary() {
   for (const [code, count] of Object.entries(perSetCounts)) {
     logger.info(`    - ${code}: +${count} controls`);
   }
-  logger.info(
-    `  ✅ Comprehensive controls library wired: +${totalInserted} controls total`,
-  );
+  logger.info(`  ✅ Comprehensive controls library wired: +${totalInserted} controls total`);
 }

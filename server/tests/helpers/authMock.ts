@@ -4,8 +4,8 @@
  * Provides utilities for mocking authentication in integration tests
  */
 
-import { vi } from 'vitest';
-import type { Request } from 'express';
+import { vi } from "vitest";
+import type { Request } from "express";
 
 /**
  * Mock authenticated user data
@@ -23,7 +23,10 @@ export interface MockUser {
 /**
  * Creates a mock authenticated request
  */
-export function mockAuthenticatedRequest(user: MockUser, req: Partial<Request> = {}): Partial<Request> {
+export function mockAuthenticatedRequest(
+  user: MockUser,
+  req: Partial<Request> = {},
+): Partial<Request> {
   return {
     ...req,
     isAuthenticated: vi.fn().mockReturnValue(true),
@@ -40,7 +43,7 @@ export function mockAuthenticatedRequest(user: MockUser, req: Partial<Request> =
       resetMaxAge: vi.fn(),
       save: vi.fn((cb) => cb()),
       touch: vi.fn(),
-      id: 'test-session-id',
+      id: "test-session-id",
     } as any,
   };
 }
@@ -67,7 +70,7 @@ export function createMockSession(userId: string) {
       maxAge: 86400000,
       httpOnly: true,
       secure: true,
-      sameSite: 'lax' as const,
+      sameSite: "lax" as const,
     },
     regenerate: vi.fn((cb) => cb()),
     destroy: vi.fn((cb) => cb()),
@@ -81,8 +84,8 @@ export function createMockSession(userId: string) {
 /**
  * Creates a mock authentication cookie string
  */
-export function createAuthCookie(sessionId: string = 'test-session'): string {
+export function createAuthCookie(sessionId: string = "test-session"): string {
   // In a real scenario, this would be a signed cookie
   // For testing, we'll use a simple format
-  return `connect.sid=s%3A${sessionId}.${Buffer.from(sessionId).toString('base64')}`;
+  return `connect.sid=s%3A${sessionId}.${Buffer.from(sessionId).toString("base64")}`;
 }

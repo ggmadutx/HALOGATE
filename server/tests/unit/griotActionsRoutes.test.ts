@@ -2,29 +2,26 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import express from "express";
 import request from "supertest";
 
-const {
-  mockGetSecureOrgProfileId,
-  mockCacheGet,
-  mockCacheSet,
-  mockCallWithFailover,
-} = vi.hoisted(() => ({
-  mockGetSecureOrgProfileId: vi.fn().mockResolvedValue("test-org-123"),
-  mockCacheGet: vi.fn().mockResolvedValue(null),
-  mockCacheSet: vi.fn().mockResolvedValue(undefined),
-  mockCallWithFailover: vi.fn().mockResolvedValue({
-    text: JSON.stringify({
-      title: "Test result",
-      summary: "Test summary",
-      sections: [],
-      bullets: [],
-      citations: [],
-      severity: "info",
+const { mockGetSecureOrgProfileId, mockCacheGet, mockCacheSet, mockCallWithFailover } = vi.hoisted(
+  () => ({
+    mockGetSecureOrgProfileId: vi.fn().mockResolvedValue("test-org-123"),
+    mockCacheGet: vi.fn().mockResolvedValue(null),
+    mockCacheSet: vi.fn().mockResolvedValue(undefined),
+    mockCallWithFailover: vi.fn().mockResolvedValue({
+      text: JSON.stringify({
+        title: "Test result",
+        summary: "Test summary",
+        sections: [],
+        bullets: [],
+        citations: [],
+        severity: "info",
+      }),
+      provider: "test-provider",
+      model: "test-model",
+      usedFallback: false,
     }),
-    provider: "test-provider",
-    model: "test-model",
-    usedFallback: false,
   }),
-}));
+);
 
 vi.mock("../../replit_integrations/auth", () => ({
   isAuthenticated: (_req: unknown, _res: unknown, next: () => void) => next(),
@@ -73,7 +70,10 @@ function buildApp() {
   const app = express();
   app.use(express.json());
   app.use((req, _res, next) => {
-    (req as unknown as Record<string, unknown>).user = { id: "test-user-123", claims: { sub: "test-user-123" } };
+    (req as unknown as Record<string, unknown>).user = {
+      id: "test-user-123",
+      claims: { sub: "test-user-123" },
+    };
     next();
   });
   registerGriotActionRoutes(app);
@@ -125,9 +125,7 @@ describe("griotActionsRoutes", () => {
   describe("POST /api/griot/actions/:actionId", () => {
     it("returns 404 for an unknown action id", async () => {
       const app = buildApp();
-      const res = await request(app)
-        .post("/api/griot/actions/unknown.action")
-        .send({});
+      const res = await request(app).post("/api/griot/actions/unknown.action").send({});
       expect(res.status).toBe(404);
       expect(res.body.error).toBe("unknown_action");
     });
@@ -154,14 +152,18 @@ describe("griotActionsRoutes", () => {
 
     it("returns cached result when cache hit", async () => {
       mockCacheGet.mockResolvedValueOnce({
-        result: { title: "Cached", summary: "From cache", sections: [], bullets: [], citations: [] },
+        result: {
+          title: "Cached",
+          summary: "From cache",
+          sections: [],
+          bullets: [],
+          citations: [],
+        },
         provider: "cache-provider",
         model: "cache-model",
       });
       const app = buildApp();
-      const res = await request(app)
-        .post("/api/griot/actions/policy.draft")
-        .send({});
+      const res = await request(app).post("/api/griot/actions/policy.draft").send({});
       expect(res.status).toBe(200);
       expect(res.body.fromCache).toBe(true);
       expect(res.body.result.title).toBe("Cached");
@@ -170,9 +172,7 @@ describe("griotActionsRoutes", () => {
     it("returns 403 when no tenant context", async () => {
       mockGetSecureOrgProfileId.mockResolvedValueOnce(null);
       const app = buildApp();
-      const res = await request(app)
-        .post("/api/griot/actions/policy.draft")
-        .send({});
+      const res = await request(app).post("/api/griot/actions/policy.draft").send({});
       expect(res.status).toBe(403);
       expect(res.body.error).toBe("no_tenant_context");
     });

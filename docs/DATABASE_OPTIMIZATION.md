@@ -175,6 +175,7 @@ SET log_min_duration_statement = 100;
 #### 1. Pagination (Use Cursor-Based Instead of Offset)
 
 **Bad (offset-based):**
+
 ```sql
 SELECT * FROM dsars
 WHERE org_id = 123
@@ -183,6 +184,7 @@ LIMIT 20 OFFSET 1000;  -- Slow for large offsets
 ```
 
 **Good (cursor-based):**
+
 ```sql
 SELECT * FROM dsars
 WHERE org_id = 123
@@ -194,11 +196,13 @@ LIMIT 20;
 #### 2. Counting with Filters
 
 **Bad:**
+
 ```sql
 SELECT COUNT(*) FROM dsars WHERE org_id = 123;  -- Full table scan
 ```
 
 **Good:**
+
 ```sql
 -- For approximate counts
 SELECT reltuples::bigint AS estimate
@@ -213,17 +217,17 @@ WHERE org_id = 123 AND status = 'pending';  -- Uses idx_dsars_org_status
 #### 3. N+1 Query Problem
 
 **Bad:**
+
 ```typescript
 // Fetches organizations, then makes N queries for policies
 const orgs = await db.select().from(organizations);
 for (const org of orgs) {
-  const policies = await db.select()
-    .from(policies)
-    .where(eq(policies.orgId, org.id));
+  const policies = await db.select().from(policies).where(eq(policies.orgId, org.id));
 }
 ```
 
 **Good:**
+
 ```typescript
 // Single query with JOIN
 const orgsWithPolicies = await db
@@ -240,15 +244,15 @@ const orgsWithPolicies = await db
 
 ```typescript
 // server/db.ts
-import { Pool } from 'pg';
+import { Pool } from "pg";
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  max: 20,                      // Max connections (adjust based on workload)
-  min: 5,                       // Min connections to keep alive
-  idleTimeoutMillis: 30000,     // Close idle connections after 30s
+  max: 20, // Max connections (adjust based on workload)
+  min: 5, // Min connections to keep alive
+  idleTimeoutMillis: 30000, // Close idle connections after 30s
   connectionTimeoutMillis: 2000, // Timeout for acquiring connection
-  maxUses: 7500,                // Close connection after 7500 uses
+  maxUses: 7500, // Close connection after 7500 uses
 });
 ```
 
@@ -299,15 +303,15 @@ COPY audit_log_archive TO '/backup/audit_log_archive_2023.csv' CSV HEADER;
 
 ### Recommended Retention Policies
 
-| Table | Retention | Action |
-|-------|-----------|--------|
-| audit_log | 2 years | Archive to cold storage |
-| activity_log | 1 year | Archive to cold storage |
-| notifications | 90 days | Delete after read |
-| dsars (completed) | 7 years | Archive (legal requirement) |
-| policies (old versions) | 3 years | Keep latest 3 versions |
-| incidents (resolved) | 5 years | Archive |
-| training_progress | Indefinite | Keep (regulatory) |
+| Table                   | Retention  | Action                      |
+| ----------------------- | ---------- | --------------------------- |
+| audit_log               | 2 years    | Archive to cold storage     |
+| activity_log            | 1 year     | Archive to cold storage     |
+| notifications           | 90 days    | Delete after read           |
+| dsars (completed)       | 7 years    | Archive (legal requirement) |
+| policies (old versions) | 3 years    | Keep latest 3 versions      |
+| incidents (resolved)    | 5 years    | Archive                     |
+| training_progress       | Indefinite | Keep (regulatory)           |
 
 ---
 
@@ -413,10 +417,9 @@ const readPool = new Pool({
 
 // Use for heavy queries
 async function getComplianceReport(orgId: number) {
-  const result = await readPool.query(
-    'SELECT * FROM compliance_reports WHERE org_id = $1',
-    [orgId]
-  );
+  const result = await readPool.query("SELECT * FROM compliance_reports WHERE org_id = $1", [
+    orgId,
+  ]);
   return result.rows;
 }
 ```
@@ -453,5 +456,6 @@ async function getComplianceReport(orgId: number) {
 6. Set up automated archival jobs
 
 **See also:**
+
 - PostgreSQL Performance Tuning: https://wiki.postgresql.org/wiki/Performance_Optimization
 - Drizzle ORM Best Practices: https://orm.drizzle.team/docs/performance

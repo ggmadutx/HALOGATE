@@ -1,13 +1,13 @@
 /**
  * International Readiness Paths Seed Data - APAC Markets
- * 
+ *
  * Creates readiness paths for:
  * - Singapore MAS/PDPA (Crypto businesses seeking Singapore licensing)
  * - UAE VARA/ADGM (Crypto businesses seeking UAE licensing)
  * - Hong Kong SFC/PDPO (Licensed virtual asset service providers)
  * - Japan FSA/APPI (Crypto exchanges operating in Japan)
  * - Multi-Jurisdiction APAC Expansion (Companies expanding across APAC)
- * 
+ *
  * All sample data is labeled with (Sample) for authenticity compliance.
  * Uses existing database tables: readiness_paths, playbook_scenarios, playbook_phases,
  * playbook_milestones, playbook_action_items
@@ -38,17 +38,24 @@ const singaporeMasReadinessPath: InsertReadinessPath = {
   frameworkId: 1, // Will be dynamically set
   businessType: "crypto_exchange",
   name: "Singapore MAS/PDPA Crypto Licensing Readiness Path (Sample)",
-  description: "Comprehensive 9-month readiness path for crypto businesses seeking MAS Payment Services Act licensing and PDPA compliance in Singapore. Covers DPT service licensing, AML/CFT requirements under PSN02, technology risk management per MAS TRM Guidelines, and Personal Data Protection Act compliance. Sample path aligned with MAS regulatory requirements for digital payment token services.",
+  description:
+    "Comprehensive 9-month readiness path for crypto businesses seeking MAS Payment Services Act licensing and PDPA compliance in Singapore. Covers DPT service licensing, AML/CFT requirements under PSN02, technology risk management per MAS TRM Guidelines, and Personal Data Protection Act compliance. Sample path aligned with MAS regulatory requirements for digital payment token services.",
   totalEstimatedDays: 270,
   difficulty: "advanced",
-  prerequisites: ["Singapore legal entity established or planned", "Business operations defined", "Compliance team designated", "Adequate capital reserves identified"],
+  prerequisites: [
+    "Singapore legal entity established or planned",
+    "Business operations defined",
+    "Compliance team designated",
+    "Adequate capital reserves identified",
+  ],
   isActive: true,
 };
 
 const singaporeMasScenario = {
   id: "singapore-mas-pdpa-readiness-001",
   name: "Singapore MAS/PDPA Licensing Playbook (Sample)",
-  description: "Step-by-step playbook for obtaining MAS Payment Services Act license for DPT services and achieving PDPA compliance. Covers license application, AML/CFT program development, technology risk management, and personal data protection implementation.",
+  description:
+    "Step-by-step playbook for obtaining MAS Payment Services Act license for DPT services and achieving PDPA compliance. Covers license application, AML/CFT program development, technology risk management, and personal data protection implementation.",
   companyType: "crypto_exchange",
   userCount: 50,
   durationMonths: 9,
@@ -62,7 +69,8 @@ const singaporeMasPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "singapore-mas-pdpa-readiness-001",
     name: "Pre-Application Assessment",
     codename: "ASSESS",
-    description: "Conduct readiness assessment, determine license type (SPI/MPI), and prepare application strategy.",
+    description:
+      "Conduct readiness assessment, determine license type (SPI/MPI), and prepare application strategy.",
     focus: "License type determination and gap analysis",
     monthStart: 1,
     monthEnd: 2,
@@ -73,7 +81,8 @@ const singaporeMasPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "singapore-mas-pdpa-readiness-001",
     name: "AML/CFT Program Development",
     codename: "AML",
-    description: "Develop comprehensive AML/CFT framework per MAS Notice PSN02 including CDD, transaction monitoring, and STR procedures.",
+    description:
+      "Develop comprehensive AML/CFT framework per MAS Notice PSN02 including CDD, transaction monitoring, and STR procedures.",
     focus: "Anti-money laundering controls and suspicious transaction reporting",
     monthStart: 2,
     monthEnd: 4,
@@ -84,7 +93,8 @@ const singaporeMasPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "singapore-mas-pdpa-readiness-001",
     name: "Technology Risk Management",
     codename: "TRM",
-    description: "Implement technology risk management controls per MAS TRM Guidelines covering IT governance, security, and resilience.",
+    description:
+      "Implement technology risk management controls per MAS TRM Guidelines covering IT governance, security, and resilience.",
     focus: "Technology controls and cybersecurity",
     monthStart: 3,
     monthEnd: 5,
@@ -95,7 +105,8 @@ const singaporeMasPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "singapore-mas-pdpa-readiness-001",
     name: "PDPA Compliance Implementation",
     codename: "PDPA",
-    description: "Implement Personal Data Protection Act requirements including consent management, data protection policies, and DPO appointment.",
+    description:
+      "Implement Personal Data Protection Act requirements including consent management, data protection policies, and DPO appointment.",
     focus: "Personal data protection and privacy",
     monthStart: 4,
     monthEnd: 6,
@@ -106,7 +117,8 @@ const singaporeMasPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "singapore-mas-pdpa-readiness-001",
     name: "License Application",
     codename: "APPLY",
-    description: "Prepare and submit MAS license application via MASNET with all required documentation and fit & proper assessments.",
+    description:
+      "Prepare and submit MAS license application via MASNET with all required documentation and fit & proper assessments.",
     focus: "Regulatory application and approval",
     monthStart: 6,
     monthEnd: 9,
@@ -123,22 +135,34 @@ const uaeVaraReadinessPath: InsertReadinessPath = {
   frameworkId: 2, // Will be dynamically set
   businessType: "crypto_exchange",
   name: "UAE VARA/ADGM Crypto Licensing Readiness Path (Sample)",
-  description: "Comprehensive 12-month readiness path for crypto businesses seeking licensing in the UAE. Covers Dubai VARA (Virtual Assets Regulatory Authority) registration and Abu Dhabi ADGM (Abu Dhabi Global Market) FSRA licensing. Sample path includes VASP registration, prudential requirements, operational compliance, and AML/CFT implementation per UAE regulatory requirements.",
+  description:
+    "Comprehensive 12-month readiness path for crypto businesses seeking licensing in the UAE. Covers Dubai VARA (Virtual Assets Regulatory Authority) registration and Abu Dhabi ADGM (Abu Dhabi Global Market) FSRA licensing. Sample path includes VASP registration, prudential requirements, operational compliance, and AML/CFT implementation per UAE regulatory requirements.",
   totalEstimatedDays: 365,
   difficulty: "advanced",
-  prerequisites: ["UAE legal entity or free zone presence", "Defined crypto business activities", "Adequate capital for prudential requirements", "Compliance and legal team established"],
+  prerequisites: [
+    "UAE legal entity or free zone presence",
+    "Defined crypto business activities",
+    "Adequate capital for prudential requirements",
+    "Compliance and legal team established",
+  ],
   isActive: true,
 };
 
 const uaeVaraScenario = {
   id: "uae-vara-adgm-readiness-001",
   name: "UAE VARA/ADGM Licensing Playbook (Sample)",
-  description: "Step-by-step playbook for obtaining VARA registration in Dubai or FSRA licensing in ADGM. Covers regulatory engagement, prudential requirements, operational controls, custody arrangements, and ongoing compliance obligations.",
+  description:
+    "Step-by-step playbook for obtaining VARA registration in Dubai or FSRA licensing in ADGM. Covers regulatory engagement, prudential requirements, operational controls, custody arrangements, and ongoing compliance obligations.",
   companyType: "crypto_exchange",
   userCount: 75,
   durationMonths: 12,
   targetMarkets: ["UAE", "Middle East", "GCC"],
-  currentChallenges: ["vara-registration", "adgm-licensing", "prudential-requirements", "aml-cft-uae"],
+  currentChallenges: [
+    "vara-registration",
+    "adgm-licensing",
+    "prudential-requirements",
+    "aml-cft-uae",
+  ],
   status: "not_started",
 };
 
@@ -147,7 +171,8 @@ const uaeVaraPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "uae-vara-adgm-readiness-001",
     name: "Jurisdiction & Structure Planning",
     codename: "PLAN",
-    description: "Evaluate VARA vs ADGM licensing pathways, determine optimal jurisdiction, and establish legal entity structure.",
+    description:
+      "Evaluate VARA vs ADGM licensing pathways, determine optimal jurisdiction, and establish legal entity structure.",
     focus: "Regulatory pathway selection and entity setup",
     monthStart: 1,
     monthEnd: 2,
@@ -158,7 +183,8 @@ const uaeVaraPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "uae-vara-adgm-readiness-001",
     name: "Prudential Framework",
     codename: "PRUDENTIAL",
-    description: "Implement prudential requirements including capital adequacy, liquidity management, and financial reporting frameworks.",
+    description:
+      "Implement prudential requirements including capital adequacy, liquidity management, and financial reporting frameworks.",
     focus: "Financial controls and capital requirements",
     monthStart: 2,
     monthEnd: 5,
@@ -169,7 +195,8 @@ const uaeVaraPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "uae-vara-adgm-readiness-001",
     name: "AML/CFT & Sanctions Compliance",
     codename: "AML",
-    description: "Develop AML/CFT program per UAE CBUAE and FATF requirements including CDD, transaction monitoring, and sanctions screening.",
+    description:
+      "Develop AML/CFT program per UAE CBUAE and FATF requirements including CDD, transaction monitoring, and sanctions screening.",
     focus: "Anti-money laundering and counter-terrorism financing",
     monthStart: 3,
     monthEnd: 6,
@@ -180,7 +207,8 @@ const uaeVaraPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "uae-vara-adgm-readiness-001",
     name: "Custody & Asset Protection",
     codename: "CUSTODY",
-    description: "Implement customer asset safeguarding controls including segregation, custody arrangements, and insurance requirements.",
+    description:
+      "Implement customer asset safeguarding controls including segregation, custody arrangements, and insurance requirements.",
     focus: "Asset protection and custody controls",
     monthStart: 5,
     monthEnd: 8,
@@ -191,7 +219,8 @@ const uaeVaraPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "uae-vara-adgm-readiness-001",
     name: "Operational Compliance",
     codename: "OPS",
-    description: "Implement operational controls for market conduct, consumer protection, and business continuity per VARA/ADGM requirements.",
+    description:
+      "Implement operational controls for market conduct, consumer protection, and business continuity per VARA/ADGM requirements.",
     focus: "Operational risk and consumer protection",
     monthStart: 7,
     monthEnd: 10,
@@ -202,7 +231,8 @@ const uaeVaraPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "uae-vara-adgm-readiness-001",
     name: "License Application & Approval",
     codename: "LICENSE",
-    description: "Submit license application, engage with regulators, and complete approval process including on-site assessments.",
+    description:
+      "Submit license application, engage with regulators, and complete approval process including on-site assessments.",
     focus: "Regulatory approval and license grant",
     monthStart: 9,
     monthEnd: 12,
@@ -219,17 +249,24 @@ const hongKongSfcReadinessPath: InsertReadinessPath = {
   frameworkId: 3, // Will be dynamically set
   businessType: "crypto_exchange",
   name: "Hong Kong SFC/PDPO Virtual Asset Licensing Readiness Path (Sample)",
-  description: "Comprehensive 12-month readiness path for virtual asset service providers seeking SFC licensing in Hong Kong. Covers VATP (Virtual Asset Trading Platform) license requirements, Type 1/7 licensing for securities tokens, custody requirements, and PDPO (Personal Data Privacy Ordinance) compliance. Sample path aligned with SFC licensing requirements and Guidelines for Virtual Asset Trading Platform Operators.",
+  description:
+    "Comprehensive 12-month readiness path for virtual asset service providers seeking SFC licensing in Hong Kong. Covers VATP (Virtual Asset Trading Platform) license requirements, Type 1/7 licensing for securities tokens, custody requirements, and PDPO (Personal Data Privacy Ordinance) compliance. Sample path aligned with SFC licensing requirements and Guidelines for Virtual Asset Trading Platform Operators.",
   totalEstimatedDays: 365,
   difficulty: "expert",
-  prerequisites: ["Hong Kong legal entity established", "Minimum HK$5M paid-up capital", "Responsible Officers identified", "Technology infrastructure operational"],
+  prerequisites: [
+    "Hong Kong legal entity established",
+    "Minimum HK$5M paid-up capital",
+    "Responsible Officers identified",
+    "Technology infrastructure operational",
+  ],
   isActive: true,
 };
 
 const hongKongSfcScenario = {
   id: "hong-kong-sfc-pdpo-readiness-001",
   name: "Hong Kong SFC/PDPO Licensing Playbook (Sample)",
-  description: "Step-by-step playbook for obtaining SFC VATP license and achieving PDPO compliance in Hong Kong. Covers Type 1/7 licensing, investor suitability requirements, custody controls, technology standards, and personal data protection implementation.",
+  description:
+    "Step-by-step playbook for obtaining SFC VATP license and achieving PDPO compliance in Hong Kong. Covers Type 1/7 licensing, investor suitability requirements, custody controls, technology standards, and personal data protection implementation.",
   companyType: "crypto_exchange",
   userCount: 100,
   durationMonths: 12,
@@ -243,7 +280,8 @@ const hongKongSfcPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "hong-kong-sfc-pdpo-readiness-001",
     name: "License Strategy & Preparation",
     codename: "PREP",
-    description: "Determine license type requirements (VATP, Type 1, Type 7, Type 9), prepare application strategy, and identify Responsible Officers.",
+    description:
+      "Determine license type requirements (VATP, Type 1, Type 7, Type 9), prepare application strategy, and identify Responsible Officers.",
     focus: "License pathway and RO preparation",
     monthStart: 1,
     monthEnd: 2,
@@ -254,7 +292,8 @@ const hongKongSfcPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "hong-kong-sfc-pdpo-readiness-001",
     name: "Investor Protection Framework",
     codename: "INVESTOR",
-    description: "Implement investor suitability assessment, professional investor classification, and concentration limits per SFC requirements.",
+    description:
+      "Implement investor suitability assessment, professional investor classification, and concentration limits per SFC requirements.",
     focus: "Consumer protection and suitability",
     monthStart: 2,
     monthEnd: 4,
@@ -265,7 +304,8 @@ const hongKongSfcPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "hong-kong-sfc-pdpo-readiness-001",
     name: "Custody & Asset Safeguarding",
     codename: "CUSTODY",
-    description: "Implement custody requirements including asset segregation, cold storage, multi-signature controls, and insurance coverage.",
+    description:
+      "Implement custody requirements including asset segregation, cold storage, multi-signature controls, and insurance coverage.",
     focus: "Client asset protection",
     monthStart: 3,
     monthEnd: 6,
@@ -276,7 +316,8 @@ const hongKongSfcPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "hong-kong-sfc-pdpo-readiness-001",
     name: "Technology & Cybersecurity",
     codename: "TECH",
-    description: "Implement technology controls per SFC requirements including cybersecurity, system reliability, and surveillance systems.",
+    description:
+      "Implement technology controls per SFC requirements including cybersecurity, system reliability, and surveillance systems.",
     focus: "Technology infrastructure and security",
     monthStart: 4,
     monthEnd: 7,
@@ -287,7 +328,8 @@ const hongKongSfcPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "hong-kong-sfc-pdpo-readiness-001",
     name: "PDPO Compliance",
     codename: "PDPO",
-    description: "Implement Personal Data Privacy Ordinance requirements including data protection policies, consent mechanisms, and cross-border transfer controls.",
+    description:
+      "Implement Personal Data Privacy Ordinance requirements including data protection policies, consent mechanisms, and cross-border transfer controls.",
     focus: "Privacy and data protection",
     monthStart: 6,
     monthEnd: 9,
@@ -298,7 +340,8 @@ const hongKongSfcPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "hong-kong-sfc-pdpo-readiness-001",
     name: "SFC Application & Approval",
     codename: "APPLY",
-    description: "Submit SFC license application via WINGS portal, support regulatory review, and complete approval process.",
+    description:
+      "Submit SFC license application via WINGS portal, support regulatory review, and complete approval process.",
     focus: "License application and regulatory engagement",
     monthStart: 9,
     monthEnd: 12,
@@ -315,22 +358,34 @@ const japanFsaReadinessPath: InsertReadinessPath = {
   frameworkId: 4, // Will be dynamically set
   businessType: "crypto_exchange",
   name: "Japan FSA/APPI Crypto Exchange Readiness Path (Sample)",
-  description: "Comprehensive 15-month readiness path for crypto exchanges seeking FSA registration in Japan. Covers JFSA (Japan Financial Services Agency) registration requirements, JVCEA (Japan Virtual Currency Exchange Association) membership, custody controls, and APPI (Act on Protection of Personal Information) compliance. Sample path aligned with Payment Services Act and Financial Instruments and Exchange Act requirements.",
+  description:
+    "Comprehensive 15-month readiness path for crypto exchanges seeking FSA registration in Japan. Covers JFSA (Japan Financial Services Agency) registration requirements, JVCEA (Japan Virtual Currency Exchange Association) membership, custody controls, and APPI (Act on Protection of Personal Information) compliance. Sample path aligned with Payment Services Act and Financial Instruments and Exchange Act requirements.",
   totalEstimatedDays: 450,
   difficulty: "expert",
-  prerequisites: ["Japan legal entity (K.K. or G.K.) established", "Minimum capital of JPY 10M", "Representative director in Japan", "Internal control systems planned"],
+  prerequisites: [
+    "Japan legal entity (K.K. or G.K.) established",
+    "Minimum capital of JPY 10M",
+    "Representative director in Japan",
+    "Internal control systems planned",
+  ],
   isActive: true,
 };
 
 const japanFsaScenario = {
   id: "japan-fsa-appi-readiness-001",
   name: "Japan FSA/APPI Registration Playbook (Sample)",
-  description: "Step-by-step playbook for achieving FSA registration and JVCEA membership for crypto exchange operations in Japan. Covers regulatory registration, self-regulatory organization membership, internal controls, and personal information protection requirements.",
+  description:
+    "Step-by-step playbook for achieving FSA registration and JVCEA membership for crypto exchange operations in Japan. Covers regulatory registration, self-regulatory organization membership, internal controls, and personal information protection requirements.",
   companyType: "crypto_exchange",
   userCount: 100,
   durationMonths: 15,
   targetMarkets: ["Japan", "Asia Pacific"],
-  currentChallenges: ["fsa-registration", "jvcea-membership", "appi-compliance", "internal-controls"],
+  currentChallenges: [
+    "fsa-registration",
+    "jvcea-membership",
+    "appi-compliance",
+    "internal-controls",
+  ],
   status: "not_started",
 };
 
@@ -339,7 +394,8 @@ const japanFsaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "japan-fsa-appi-readiness-001",
     name: "Entity Establishment & Strategy",
     codename: "ENTITY",
-    description: "Establish Japan legal entity, define business scope, and develop regulatory engagement strategy with FSA and JVCEA.",
+    description:
+      "Establish Japan legal entity, define business scope, and develop regulatory engagement strategy with FSA and JVCEA.",
     focus: "Legal entity and regulatory strategy",
     monthStart: 1,
     monthEnd: 3,
@@ -350,7 +406,8 @@ const japanFsaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "japan-fsa-appi-readiness-001",
     name: "Internal Control Systems",
     codename: "CONTROLS",
-    description: "Develop internal control systems including governance structure, risk management, compliance function, and audit procedures.",
+    description:
+      "Develop internal control systems including governance structure, risk management, compliance function, and audit procedures.",
     focus: "Governance and internal controls",
     monthStart: 3,
     monthEnd: 6,
@@ -361,7 +418,8 @@ const japanFsaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "japan-fsa-appi-readiness-001",
     name: "AML/CFT & Sanctions",
     codename: "AML",
-    description: "Implement AML/CFT controls per JAFIC guidelines including CDD, transaction monitoring, and suspicious transaction reporting.",
+    description:
+      "Implement AML/CFT controls per JAFIC guidelines including CDD, transaction monitoring, and suspicious transaction reporting.",
     focus: "Anti-money laundering compliance",
     monthStart: 4,
     monthEnd: 7,
@@ -372,7 +430,8 @@ const japanFsaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "japan-fsa-appi-readiness-001",
     name: "JVCEA Membership",
     codename: "JVCEA",
-    description: "Prepare and submit JVCEA membership application, comply with self-regulatory rules, and achieve membership status.",
+    description:
+      "Prepare and submit JVCEA membership application, comply with self-regulatory rules, and achieve membership status.",
     focus: "Self-regulatory organization membership",
     monthStart: 6,
     monthEnd: 10,
@@ -383,7 +442,8 @@ const japanFsaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "japan-fsa-appi-readiness-001",
     name: "APPI Compliance",
     codename: "APPI",
-    description: "Implement Act on Protection of Personal Information requirements including privacy policies, consent management, and cross-border transfer controls.",
+    description:
+      "Implement Act on Protection of Personal Information requirements including privacy policies, consent management, and cross-border transfer controls.",
     focus: "Personal information protection",
     monthStart: 8,
     monthEnd: 11,
@@ -394,7 +454,8 @@ const japanFsaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "japan-fsa-appi-readiness-001",
     name: "FSA Registration",
     codename: "FSA",
-    description: "Submit FSA registration application, support regulatory review process, and achieve registration as crypto-asset exchange service provider.",
+    description:
+      "Submit FSA registration application, support regulatory review process, and achieve registration as crypto-asset exchange service provider.",
     focus: "Regulatory registration and approval",
     monthStart: 11,
     monthEnd: 15,
@@ -411,22 +472,34 @@ const apacExpansionReadinessPath: InsertReadinessPath = {
   frameworkId: 5, // Will be dynamically set to a combined framework
   businessType: "crypto_exchange",
   name: "Multi-Jurisdiction APAC Expansion Readiness Path (Sample)",
-  description: "Comprehensive 18-month readiness path for established crypto companies expanding across APAC markets. Covers coordinated licensing strategy for Singapore, Hong Kong, Japan, and Australia. Sample path includes regional compliance harmonization, staged licensing approach, unified AML/CFT framework, and cross-border operational compliance.",
+  description:
+    "Comprehensive 18-month readiness path for established crypto companies expanding across APAC markets. Covers coordinated licensing strategy for Singapore, Hong Kong, Japan, and Australia. Sample path includes regional compliance harmonization, staged licensing approach, unified AML/CFT framework, and cross-border operational compliance.",
   totalEstimatedDays: 540,
   difficulty: "expert",
-  prerequisites: ["Established crypto business with operational track record", "Adequate capital for multi-jurisdiction licensing", "Regional leadership team identified", "Existing compliance infrastructure"],
+  prerequisites: [
+    "Established crypto business with operational track record",
+    "Adequate capital for multi-jurisdiction licensing",
+    "Regional leadership team identified",
+    "Existing compliance infrastructure",
+  ],
   isActive: true,
 };
 
 const apacExpansionScenario = {
   id: "apac-expansion-readiness-001",
   name: "Multi-Jurisdiction APAC Expansion Playbook (Sample)",
-  description: "Step-by-step playbook for coordinated expansion across major APAC crypto markets. Covers regional strategy development, staged licensing prioritization, unified compliance framework, and ongoing multi-jurisdiction regulatory management.",
+  description:
+    "Step-by-step playbook for coordinated expansion across major APAC crypto markets. Covers regional strategy development, staged licensing prioritization, unified compliance framework, and ongoing multi-jurisdiction regulatory management.",
   companyType: "crypto_exchange",
   userCount: 200,
   durationMonths: 18,
   targetMarkets: ["Singapore", "Hong Kong", "Japan", "Australia", "Asia Pacific"],
-  currentChallenges: ["multi-jurisdiction-licensing", "regional-expansion", "compliance-harmonization", "cross-border-operations"],
+  currentChallenges: [
+    "multi-jurisdiction-licensing",
+    "regional-expansion",
+    "compliance-harmonization",
+    "cross-border-operations",
+  ],
   status: "not_started",
 };
 
@@ -435,7 +508,8 @@ const apacExpansionPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "apac-expansion-readiness-001",
     name: "Regional Strategy Development",
     codename: "STRATEGY",
-    description: "Develop comprehensive APAC expansion strategy including market prioritization, licensing sequence, and resource allocation.",
+    description:
+      "Develop comprehensive APAC expansion strategy including market prioritization, licensing sequence, and resource allocation.",
     focus: "Strategic planning and prioritization",
     monthStart: 1,
     monthEnd: 3,
@@ -446,7 +520,8 @@ const apacExpansionPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "apac-expansion-readiness-001",
     name: "Unified Compliance Framework",
     codename: "FRAMEWORK",
-    description: "Develop harmonized compliance framework that satisfies requirements across Singapore, Hong Kong, Japan, and Australia.",
+    description:
+      "Develop harmonized compliance framework that satisfies requirements across Singapore, Hong Kong, Japan, and Australia.",
     focus: "Cross-jurisdiction compliance architecture",
     monthStart: 2,
     monthEnd: 6,
@@ -457,7 +532,8 @@ const apacExpansionPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "apac-expansion-readiness-001",
     name: "Primary Market Licensing",
     codename: "PRIMARY",
-    description: "Complete licensing in priority market (typically Singapore or Hong Kong) as foundation for regional expansion.",
+    description:
+      "Complete licensing in priority market (typically Singapore or Hong Kong) as foundation for regional expansion.",
     focus: "First market license achievement",
     monthStart: 4,
     monthEnd: 10,
@@ -468,7 +544,8 @@ const apacExpansionPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "apac-expansion-readiness-001",
     name: "Secondary Markets Entry",
     codename: "SECONDARY",
-    description: "Initiate licensing processes in secondary markets (Japan, Australia) leveraging established compliance infrastructure.",
+    description:
+      "Initiate licensing processes in secondary markets (Japan, Australia) leveraging established compliance infrastructure.",
     focus: "Parallel licensing execution",
     monthStart: 8,
     monthEnd: 14,
@@ -479,7 +556,8 @@ const apacExpansionPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "apac-expansion-readiness-001",
     name: "Cross-Border Operations",
     codename: "CROSSBORDER",
-    description: "Implement cross-border operational compliance including data transfer mechanisms, regulatory reporting, and information sharing.",
+    description:
+      "Implement cross-border operational compliance including data transfer mechanisms, regulatory reporting, and information sharing.",
     focus: "Multi-jurisdiction operational compliance",
     monthStart: 12,
     monthEnd: 16,
@@ -490,7 +568,8 @@ const apacExpansionPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "apac-expansion-readiness-001",
     name: "Regional Governance & Optimization",
     codename: "GOVERN",
-    description: "Establish ongoing regional governance structure, optimize compliance operations, and prepare for regulatory evolution.",
+    description:
+      "Establish ongoing regional governance structure, optimize compliance operations, and prepare for regulatory evolution.",
     focus: "Sustainable regional compliance",
     monthStart: 15,
     monthEnd: 18,
@@ -503,13 +582,18 @@ const apacExpansionPhases: Omit<InsertPlaybookPhase, "id">[] = [
 // MILESTONE GENERATORS
 // ============================================
 
-const generateSingaporeMasMilestones = (phaseId: string, phaseIndex: number): Omit<InsertPlaybookMilestone, "id">[] => {
+const generateSingaporeMasMilestones = (
+  phaseId: string,
+  phaseIndex: number,
+): Omit<InsertPlaybookMilestone, "id">[] => {
   const milestonesByPhase: Record<number, Omit<InsertPlaybookMilestone, "id">[]> = {
-    1: [ // Pre-Application Assessment
+    1: [
+      // Pre-Application Assessment
       {
         phaseId,
         name: "Determine License Type",
-        description: "Assess monthly transaction volumes to determine SPI (<$3M) or MPI (>$3M) license requirement.",
+        description:
+          "Assess monthly transaction volumes to determine SPI (<$3M) or MPI (>$3M) license requirement.",
         expectedOutcome: "License type determination with supporting analysis",
         linkedFeature: "/apac-compliance",
         orderIndex: 1,
@@ -518,7 +602,8 @@ const generateSingaporeMasMilestones = (phaseId: string, phaseIndex: number): Om
       {
         phaseId,
         name: "Complete Gap Analysis",
-        description: "Conduct comprehensive gap analysis against MAS PS Act and PSN02 requirements.",
+        description:
+          "Conduct comprehensive gap analysis against MAS PS Act and PSN02 requirements.",
         expectedOutcome: "Gap analysis report with remediation roadmap",
         linkedFeature: "/compliance-gap-assessment",
         orderIndex: 2,
@@ -527,18 +612,21 @@ const generateSingaporeMasMilestones = (phaseId: string, phaseIndex: number): Om
       {
         phaseId,
         name: "Identify Fit & Proper Persons",
-        description: "Identify and prepare directors/CEOs for MAS fit & proper assessment requirements.",
+        description:
+          "Identify and prepare directors/CEOs for MAS fit & proper assessment requirements.",
         expectedOutcome: "F&P candidates identified with background documentation",
         linkedFeature: "/apac-compliance",
         orderIndex: 3,
         status: "not_started",
       },
     ],
-    2: [ // AML/CFT Program Development
+    2: [
+      // AML/CFT Program Development
       {
         phaseId,
         name: "Develop AML/CFT Policy",
-        description: "Create comprehensive AML/CFT policy aligned with MAS Notice PSN02 requirements.",
+        description:
+          "Create comprehensive AML/CFT policy aligned with MAS Notice PSN02 requirements.",
         expectedOutcome: "Board-approved AML/CFT policy document",
         linkedFeature: "/policies",
         orderIndex: 1,
@@ -547,7 +635,8 @@ const generateSingaporeMasMilestones = (phaseId: string, phaseIndex: number): Om
       {
         phaseId,
         name: "Implement CDD Procedures",
-        description: "Design and implement customer due diligence procedures including EDD for higher-risk customers.",
+        description:
+          "Design and implement customer due diligence procedures including EDD for higher-risk customers.",
         expectedOutcome: "CDD procedures documented and operationalized",
         linkedFeature: "/apac-compliance",
         orderIndex: 2,
@@ -556,7 +645,8 @@ const generateSingaporeMasMilestones = (phaseId: string, phaseIndex: number): Om
       {
         phaseId,
         name: "Deploy Transaction Monitoring",
-        description: "Implement transaction monitoring system with rules aligned to DPT service typologies.",
+        description:
+          "Implement transaction monitoring system with rules aligned to DPT service typologies.",
         expectedOutcome: "TM system operational with documented rules",
         linkedFeature: "/blockchain-analytics",
         orderIndex: 3,
@@ -572,11 +662,13 @@ const generateSingaporeMasMilestones = (phaseId: string, phaseIndex: number): Om
         status: "not_started",
       },
     ],
-    3: [ // Technology Risk Management
+    3: [
+      // Technology Risk Management
       {
         phaseId,
         name: "Establish IT Governance",
-        description: "Implement IT governance framework with board oversight per MAS TRM Guidelines.",
+        description:
+          "Implement IT governance framework with board oversight per MAS TRM Guidelines.",
         expectedOutcome: "IT governance framework with defined responsibilities",
         linkedFeature: "/security-posture",
         orderIndex: 1,
@@ -585,7 +677,8 @@ const generateSingaporeMasMilestones = (phaseId: string, phaseIndex: number): Om
       {
         phaseId,
         name: "Implement Access Controls",
-        description: "Deploy access management and privileged access controls per TRM requirements.",
+        description:
+          "Deploy access management and privileged access controls per TRM requirements.",
         expectedOutcome: "Access control systems operational",
         linkedFeature: "/access-control",
         orderIndex: 2,
@@ -601,7 +694,8 @@ const generateSingaporeMasMilestones = (phaseId: string, phaseIndex: number): Om
         status: "not_started",
       },
     ],
-    4: [ // PDPA Compliance Implementation
+    4: [
+      // PDPA Compliance Implementation
       {
         phaseId,
         name: "Appoint Data Protection Officer",
@@ -623,18 +717,21 @@ const generateSingaporeMasMilestones = (phaseId: string, phaseIndex: number): Om
       {
         phaseId,
         name: "Develop Data Protection Policies",
-        description: "Create comprehensive data protection policies covering collection, use, and disclosure.",
+        description:
+          "Create comprehensive data protection policies covering collection, use, and disclosure.",
         expectedOutcome: "PDPA-compliant data protection policies",
         linkedFeature: "/policies",
         orderIndex: 3,
         status: "not_started",
       },
     ],
-    5: [ // License Application
+    5: [
+      // License Application
       {
         phaseId,
         name: "Prepare Application Package",
-        description: "Compile complete license application package with all required documentation.",
+        description:
+          "Compile complete license application package with all required documentation.",
         expectedOutcome: "Application package ready for submission",
         linkedFeature: "/apac-compliance",
         orderIndex: 1,
@@ -672,13 +769,18 @@ const generateSingaporeMasMilestones = (phaseId: string, phaseIndex: number): Om
   return milestonesByPhase[phaseIndex] || [];
 };
 
-const generateUaeVaraMilestones = (phaseId: string, phaseIndex: number): Omit<InsertPlaybookMilestone, "id">[] => {
+const generateUaeVaraMilestones = (
+  phaseId: string,
+  phaseIndex: number,
+): Omit<InsertPlaybookMilestone, "id">[] => {
   const milestonesByPhase: Record<number, Omit<InsertPlaybookMilestone, "id">[]> = {
-    1: [ // Jurisdiction & Structure Planning
+    1: [
+      // Jurisdiction & Structure Planning
       {
         phaseId,
         name: "Evaluate VARA vs ADGM",
-        description: "Compare VARA (Dubai) and ADGM (Abu Dhabi) licensing requirements, costs, and strategic fit.",
+        description:
+          "Compare VARA (Dubai) and ADGM (Abu Dhabi) licensing requirements, costs, and strategic fit.",
         expectedOutcome: "Jurisdiction selection decision documented",
         linkedFeature: "/apac-compliance",
         orderIndex: 1,
@@ -696,18 +798,21 @@ const generateUaeVaraMilestones = (phaseId: string, phaseIndex: number): Omit<In
       {
         phaseId,
         name: "Define Business Activities",
-        description: "Determine specific VA activities requiring licensing (exchange, custody, advisory, etc.).",
+        description:
+          "Determine specific VA activities requiring licensing (exchange, custody, advisory, etc.).",
         expectedOutcome: "Business activities scope documented",
         linkedFeature: "/apac-compliance",
         orderIndex: 3,
         status: "not_started",
       },
     ],
-    2: [ // Prudential Framework
+    2: [
+      // Prudential Framework
       {
         phaseId,
         name: "Calculate Capital Requirements",
-        description: "Determine minimum capital requirements based on licensed activities and risk profile.",
+        description:
+          "Determine minimum capital requirements based on licensed activities and risk profile.",
         expectedOutcome: "Capital adequacy calculation and funding plan",
         linkedFeature: "/apac-compliance",
         orderIndex: 1,
@@ -732,7 +837,8 @@ const generateUaeVaraMilestones = (phaseId: string, phaseIndex: number): Omit<In
         status: "not_started",
       },
     ],
-    3: [ // AML/CFT & Sanctions Compliance
+    3: [
+      // AML/CFT & Sanctions Compliance
       {
         phaseId,
         name: "Develop AML/CFT Framework",
@@ -745,7 +851,8 @@ const generateUaeVaraMilestones = (phaseId: string, phaseIndex: number): Omit<In
       {
         phaseId,
         name: "Implement Sanctions Screening",
-        description: "Deploy sanctions screening against UAE, UN, OFAC, and relevant sanctions lists.",
+        description:
+          "Deploy sanctions screening against UAE, UN, OFAC, and relevant sanctions lists.",
         expectedOutcome: "Sanctions screening integrated into onboarding and monitoring",
         linkedFeature: "/blockchain-analytics",
         orderIndex: 2,
@@ -761,11 +868,13 @@ const generateUaeVaraMilestones = (phaseId: string, phaseIndex: number): Omit<In
         status: "not_started",
       },
     ],
-    4: [ // Custody & Asset Protection
+    4: [
+      // Custody & Asset Protection
       {
         phaseId,
         name: "Implement Asset Segregation",
-        description: "Establish customer asset segregation with documented controls and audit trail.",
+        description:
+          "Establish customer asset segregation with documented controls and audit trail.",
         expectedOutcome: "Asset segregation controls operational",
         linkedFeature: "/apac-compliance",
         orderIndex: 1,
@@ -774,7 +883,8 @@ const generateUaeVaraMilestones = (phaseId: string, phaseIndex: number): Omit<In
       {
         phaseId,
         name: "Deploy Custody Controls",
-        description: "Implement custody controls including cold storage, multi-sig, and access controls.",
+        description:
+          "Implement custody controls including cold storage, multi-sig, and access controls.",
         expectedOutcome: "Custody infrastructure operational",
         linkedFeature: "/blockchain-hub",
         orderIndex: 2,
@@ -790,7 +900,8 @@ const generateUaeVaraMilestones = (phaseId: string, phaseIndex: number): Omit<In
         status: "not_started",
       },
     ],
-    5: [ // Operational Compliance
+    5: [
+      // Operational Compliance
       {
         phaseId,
         name: "Implement Market Conduct Rules",
@@ -803,7 +914,8 @@ const generateUaeVaraMilestones = (phaseId: string, phaseIndex: number): Omit<In
       {
         phaseId,
         name: "Develop Consumer Protection",
-        description: "Implement consumer protection measures including disclosures and dispute resolution.",
+        description:
+          "Implement consumer protection measures including disclosures and dispute resolution.",
         expectedOutcome: "Consumer protection framework operational",
         linkedFeature: "/apac-compliance",
         orderIndex: 2,
@@ -819,7 +931,8 @@ const generateUaeVaraMilestones = (phaseId: string, phaseIndex: number): Omit<In
         status: "not_started",
       },
     ],
-    6: [ // License Application & Approval
+    6: [
+      // License Application & Approval
       {
         phaseId,
         name: "Submit License Application",
@@ -832,7 +945,8 @@ const generateUaeVaraMilestones = (phaseId: string, phaseIndex: number): Omit<In
       {
         phaseId,
         name: "Complete Regulatory Engagement",
-        description: "Participate in regulatory meetings, respond to queries, and support assessment.",
+        description:
+          "Participate in regulatory meetings, respond to queries, and support assessment.",
         expectedOutcome: "Regulatory review process completed",
         linkedFeature: "/apac-compliance",
         orderIndex: 2,
@@ -841,7 +955,8 @@ const generateUaeVaraMilestones = (phaseId: string, phaseIndex: number): Omit<In
       {
         phaseId,
         name: "Achieve License Grant",
-        description: "Obtain final license approval with conditions and commence licensed operations.",
+        description:
+          "Obtain final license approval with conditions and commence licensed operations.",
         expectedOutcome: "License granted and operations launched",
         linkedFeature: "/certification-tracking",
         orderIndex: 3,
@@ -852,13 +967,18 @@ const generateUaeVaraMilestones = (phaseId: string, phaseIndex: number): Omit<In
   return milestonesByPhase[phaseIndex] || [];
 };
 
-const generateHongKongSfcMilestones = (phaseId: string, phaseIndex: number): Omit<InsertPlaybookMilestone, "id">[] => {
+const generateHongKongSfcMilestones = (
+  phaseId: string,
+  phaseIndex: number,
+): Omit<InsertPlaybookMilestone, "id">[] => {
   const milestonesByPhase: Record<number, Omit<InsertPlaybookMilestone, "id">[]> = {
-    1: [ // License Strategy & Preparation
+    1: [
+      // License Strategy & Preparation
       {
         phaseId,
         name: "Determine License Requirements",
-        description: "Assess which licenses required: VATP, Type 1 (dealing), Type 7 (automated trading), Type 9 (asset management).",
+        description:
+          "Assess which licenses required: VATP, Type 1 (dealing), Type 7 (automated trading), Type 9 (asset management).",
         expectedOutcome: "License type matrix with justification",
         linkedFeature: "/apac-compliance",
         orderIndex: 1,
@@ -883,7 +1003,8 @@ const generateHongKongSfcMilestones = (phaseId: string, phaseIndex: number): Omi
         status: "not_started",
       },
     ],
-    2: [ // Investor Protection Framework
+    2: [
+      // Investor Protection Framework
       {
         phaseId,
         name: "Develop Suitability Assessment",
@@ -912,7 +1033,8 @@ const generateHongKongSfcMilestones = (phaseId: string, phaseIndex: number): Omi
         status: "not_started",
       },
     ],
-    3: [ // Custody & Asset Safeguarding
+    3: [
+      // Custody & Asset Safeguarding
       {
         phaseId,
         name: "Implement Segregation Controls",
@@ -950,11 +1072,13 @@ const generateHongKongSfcMilestones = (phaseId: string, phaseIndex: number): Omi
         status: "not_started",
       },
     ],
-    4: [ // Technology & Cybersecurity
+    4: [
+      // Technology & Cybersecurity
       {
         phaseId,
         name: "Implement Cybersecurity Controls",
-        description: "Deploy cybersecurity controls per SFC requirements including DDoS protection.",
+        description:
+          "Deploy cybersecurity controls per SFC requirements including DDoS protection.",
         expectedOutcome: "Cybersecurity infrastructure operational",
         linkedFeature: "/security-posture",
         orderIndex: 1,
@@ -979,7 +1103,8 @@ const generateHongKongSfcMilestones = (phaseId: string, phaseIndex: number): Omi
         status: "not_started",
       },
     ],
-    5: [ // PDPO Compliance
+    5: [
+      // PDPO Compliance
       {
         phaseId,
         name: "Develop Privacy Policies",
@@ -1008,7 +1133,8 @@ const generateHongKongSfcMilestones = (phaseId: string, phaseIndex: number): Omi
         status: "not_started",
       },
     ],
-    6: [ // SFC Application & Approval
+    6: [
+      // SFC Application & Approval
       {
         phaseId,
         name: "Submit WINGS Application",
@@ -1050,13 +1176,18 @@ const generateHongKongSfcMilestones = (phaseId: string, phaseIndex: number): Omi
   return milestonesByPhase[phaseIndex] || [];
 };
 
-const generateJapanFsaMilestones = (phaseId: string, phaseIndex: number): Omit<InsertPlaybookMilestone, "id">[] => {
+const generateJapanFsaMilestones = (
+  phaseId: string,
+  phaseIndex: number,
+): Omit<InsertPlaybookMilestone, "id">[] => {
   const milestonesByPhase: Record<number, Omit<InsertPlaybookMilestone, "id">[]> = {
-    1: [ // Entity Establishment & Strategy
+    1: [
+      // Entity Establishment & Strategy
       {
         phaseId,
         name: "Establish Japan Legal Entity",
-        description: "Register Kabushiki Kaisha (K.K.) or Godo Kaisha (G.K.) with appropriate capital.",
+        description:
+          "Register Kabushiki Kaisha (K.K.) or Godo Kaisha (G.K.) with appropriate capital.",
         expectedOutcome: "Japan legal entity registered with commercial registry",
         linkedFeature: "/apac-compliance",
         orderIndex: 1,
@@ -1065,7 +1196,8 @@ const generateJapanFsaMilestones = (phaseId: string, phaseIndex: number): Omit<I
       {
         phaseId,
         name: "Appoint Representative Director",
-        description: "Appoint Japan-resident representative director per Companies Act requirements.",
+        description:
+          "Appoint Japan-resident representative director per Companies Act requirements.",
         expectedOutcome: "Representative director appointed and registered",
         linkedFeature: "/apac-compliance",
         orderIndex: 2,
@@ -1081,11 +1213,13 @@ const generateJapanFsaMilestones = (phaseId: string, phaseIndex: number): Omit<I
         status: "not_started",
       },
     ],
-    2: [ // Internal Control Systems
+    2: [
+      // Internal Control Systems
       {
         phaseId,
         name: "Establish Governance Structure",
-        description: "Implement governance structure with board oversight and internal audit function.",
+        description:
+          "Implement governance structure with board oversight and internal audit function.",
         expectedOutcome: "Governance framework documented and operational",
         linkedFeature: "/apac-compliance",
         orderIndex: 1,
@@ -1119,7 +1253,8 @@ const generateJapanFsaMilestones = (phaseId: string, phaseIndex: number): Omit<I
         status: "not_started",
       },
     ],
-    3: [ // AML/CFT & Sanctions
+    3: [
+      // AML/CFT & Sanctions
       {
         phaseId,
         name: "Develop AML/CFT Program",
@@ -1148,7 +1283,8 @@ const generateJapanFsaMilestones = (phaseId: string, phaseIndex: number): Omit<I
         status: "not_started",
       },
     ],
-    4: [ // JVCEA Membership
+    4: [
+      // JVCEA Membership
       {
         phaseId,
         name: "Prepare JVCEA Application",
@@ -1161,7 +1297,8 @@ const generateJapanFsaMilestones = (phaseId: string, phaseIndex: number): Omit<I
       {
         phaseId,
         name: "Submit JVCEA Application",
-        description: "Submit membership application to Japan Virtual Currency Exchange Association.",
+        description:
+          "Submit membership application to Japan Virtual Currency Exchange Association.",
         expectedOutcome: "Application submitted and acknowledged",
         linkedFeature: "/regulator-submissions",
         orderIndex: 2,
@@ -1170,7 +1307,8 @@ const generateJapanFsaMilestones = (phaseId: string, phaseIndex: number): Omit<I
       {
         phaseId,
         name: "Comply with Self-Regulatory Rules",
-        description: "Implement controls to comply with JVCEA self-regulatory rules and guidelines.",
+        description:
+          "Implement controls to comply with JVCEA self-regulatory rules and guidelines.",
         expectedOutcome: "Self-regulatory compliance demonstrated",
         linkedFeature: "/apac-compliance",
         orderIndex: 3,
@@ -1186,7 +1324,8 @@ const generateJapanFsaMilestones = (phaseId: string, phaseIndex: number): Omit<I
         status: "not_started",
       },
     ],
-    5: [ // APPI Compliance
+    5: [
+      // APPI Compliance
       {
         phaseId,
         name: "Develop Privacy Policy",
@@ -1215,11 +1354,13 @@ const generateJapanFsaMilestones = (phaseId: string, phaseIndex: number): Omit<I
         status: "not_started",
       },
     ],
-    6: [ // FSA Registration
+    6: [
+      // FSA Registration
       {
         phaseId,
         name: "Prepare FSA Application",
-        description: "Compile comprehensive FSA registration application with all required documentation.",
+        description:
+          "Compile comprehensive FSA registration application with all required documentation.",
         expectedOutcome: "Application package complete and reviewed",
         linkedFeature: "/apac-compliance",
         orderIndex: 1,
@@ -1257,13 +1398,18 @@ const generateJapanFsaMilestones = (phaseId: string, phaseIndex: number): Omit<I
   return milestonesByPhase[phaseIndex] || [];
 };
 
-const generateApacExpansionMilestones = (phaseId: string, phaseIndex: number): Omit<InsertPlaybookMilestone, "id">[] => {
+const generateApacExpansionMilestones = (
+  phaseId: string,
+  phaseIndex: number,
+): Omit<InsertPlaybookMilestone, "id">[] => {
   const milestonesByPhase: Record<number, Omit<InsertPlaybookMilestone, "id">[]> = {
-    1: [ // Regional Strategy Development
+    1: [
+      // Regional Strategy Development
       {
         phaseId,
         name: "Market Prioritization Analysis",
-        description: "Analyze APAC markets based on regulatory environment, market size, and strategic fit.",
+        description:
+          "Analyze APAC markets based on regulatory environment, market size, and strategic fit.",
         expectedOutcome: "Market priority ranking with rationale",
         linkedFeature: "/apac-compliance",
         orderIndex: 1,
@@ -1281,18 +1427,21 @@ const generateApacExpansionMilestones = (phaseId: string, phaseIndex: number): O
       {
         phaseId,
         name: "Resource Allocation Plan",
-        description: "Determine resource requirements including capital, personnel, and infrastructure.",
+        description:
+          "Determine resource requirements including capital, personnel, and infrastructure.",
         expectedOutcome: "Resource allocation plan with budget",
         linkedFeature: "/apac-compliance",
         orderIndex: 3,
         status: "not_started",
       },
     ],
-    2: [ // Unified Compliance Framework
+    2: [
+      // Unified Compliance Framework
       {
         phaseId,
         name: "Map Cross-Jurisdiction Requirements",
-        description: "Create comprehensive mapping of regulatory requirements across target jurisdictions.",
+        description:
+          "Create comprehensive mapping of regulatory requirements across target jurisdictions.",
         expectedOutcome: "Regulatory requirements matrix",
         linkedFeature: "/regulatory-cross-reference",
         orderIndex: 1,
@@ -1301,7 +1450,8 @@ const generateApacExpansionMilestones = (phaseId: string, phaseIndex: number): O
       {
         phaseId,
         name: "Design Harmonized Policies",
-        description: "Develop policy framework that satisfies highest common standard across jurisdictions.",
+        description:
+          "Develop policy framework that satisfies highest common standard across jurisdictions.",
         expectedOutcome: "Harmonized policy suite",
         linkedFeature: "/policies",
         orderIndex: 2,
@@ -1310,7 +1460,8 @@ const generateApacExpansionMilestones = (phaseId: string, phaseIndex: number): O
       {
         phaseId,
         name: "Implement Unified AML/CFT",
-        description: "Create unified AML/CFT framework meeting requirements across all target markets.",
+        description:
+          "Create unified AML/CFT framework meeting requirements across all target markets.",
         expectedOutcome: "Cross-jurisdiction AML/CFT framework",
         linkedFeature: "/apac-compliance",
         orderIndex: 3,
@@ -1326,7 +1477,8 @@ const generateApacExpansionMilestones = (phaseId: string, phaseIndex: number): O
         status: "not_started",
       },
     ],
-    3: [ // Primary Market Licensing
+    3: [
+      // Primary Market Licensing
       {
         phaseId,
         name: "Establish Primary Entity",
@@ -1355,7 +1507,8 @@ const generateApacExpansionMilestones = (phaseId: string, phaseIndex: number): O
         status: "not_started",
       },
     ],
-    4: [ // Secondary Markets Entry
+    4: [
+      // Secondary Markets Entry
       {
         phaseId,
         name: "Establish Secondary Entities",
@@ -1393,11 +1546,13 @@ const generateApacExpansionMilestones = (phaseId: string, phaseIndex: number): O
         status: "not_started",
       },
     ],
-    5: [ // Cross-Border Operations
+    5: [
+      // Cross-Border Operations
       {
         phaseId,
         name: "Implement Data Transfer Mechanisms",
-        description: "Establish cross-border data transfer mechanisms compliant with all jurisdictions.",
+        description:
+          "Establish cross-border data transfer mechanisms compliant with all jurisdictions.",
         expectedOutcome: "Data transfer framework operational",
         linkedFeature: "/cross-border-transfers",
         orderIndex: 1,
@@ -1422,7 +1577,8 @@ const generateApacExpansionMilestones = (phaseId: string, phaseIndex: number): O
         status: "not_started",
       },
     ],
-    6: [ // Regional Governance & Optimization
+    6: [
+      // Regional Governance & Optimization
       {
         phaseId,
         name: "Establish Regional Governance",
@@ -1465,7 +1621,8 @@ const generateActionItems = (milestoneId: string): Omit<InsertPlaybookActionItem
       milestoneId,
       title: "Review milestone requirements and success criteria",
       description: "Ensure all milestone requirements are understood and resources are allocated.",
-      instructions: "Review milestone description and expected outcomes. Confirm team assignments and timeline.",
+      instructions:
+        "Review milestone description and expected outcomes. Confirm team assignments and timeline.",
       priority: "high",
       estimatedHours: 2,
       orderIndex: 1,
@@ -1474,8 +1631,10 @@ const generateActionItems = (milestoneId: string): Omit<InsertPlaybookActionItem
     {
       milestoneId,
       title: "Document activities and maintain evidence",
-      description: "Maintain detailed documentation of all activities with timestamps and approvals.",
-      instructions: "Use evidence management features to capture screenshots, exports, and sign-offs.",
+      description:
+        "Maintain detailed documentation of all activities with timestamps and approvals.",
+      instructions:
+        "Use evidence management features to capture screenshots, exports, and sign-offs.",
       priority: "high",
       estimatedHours: 4,
       orderIndex: 2,
@@ -1485,7 +1644,8 @@ const generateActionItems = (milestoneId: string): Omit<InsertPlaybookActionItem
       milestoneId,
       title: "Verify completion and obtain sign-off",
       description: "Confirm milestone completion with appropriate stakeholder approval.",
-      instructions: "Review all deliverables against expected outcomes. Obtain sign-off from designated authority.",
+      instructions:
+        "Review all deliverables against expected outcomes. Obtain sign-off from designated authority.",
       priority: "medium",
       estimatedHours: 1,
       orderIndex: 3,
@@ -1502,17 +1662,24 @@ const nigeriaNdpaReadinessPath: InsertReadinessPath = {
   frameworkId: 1,
   businessType: "crypto_exchange",
   name: "Nigeria SEC ARIP + NDPA Crypto Licensing Readiness Path (Sample)",
-  description: "Comprehensive 9-month readiness path for crypto businesses seeking SEC Nigeria VASP registration under the ARIP Rules 2024 and NDPA data protection compliance. Covers SEC licensing, NFIU AML/CFT requirements, NDPC data protection registration, and technology infrastructure audits. Sample path aligned with Nigerian regulatory requirements for virtual asset service providers.",
+  description:
+    "Comprehensive 9-month readiness path for crypto businesses seeking SEC Nigeria VASP registration under the ARIP Rules 2024 and NDPA data protection compliance. Covers SEC licensing, NFIU AML/CFT requirements, NDPC data protection registration, and technology infrastructure audits. Sample path aligned with Nigerian regulatory requirements for virtual asset service providers.",
   totalEstimatedDays: 270,
   difficulty: "advanced",
-  prerequisites: ["Nigerian CAC-registered entity", "Business operations defined", "Compliance team designated", "Minimum NGN 500M capital identified"],
+  prerequisites: [
+    "Nigerian CAC-registered entity",
+    "Business operations defined",
+    "Compliance team designated",
+    "Minimum NGN 500M capital identified",
+  ],
   isActive: true,
 };
 
 const nigeriaNdpaScenario = {
   id: "nigeria-sec-ndpa-readiness-001",
   name: "Nigeria SEC ARIP + NDPA Licensing Playbook (Sample)",
-  description: "Step-by-step playbook for obtaining SEC Nigeria VASP registration and achieving NDPA compliance. Covers ARIP application, AML/CFT program development, NDPC registration, and technology infrastructure audit.",
+  description:
+    "Step-by-step playbook for obtaining SEC Nigeria VASP registration and achieving NDPA compliance. Covers ARIP application, AML/CFT program development, NDPC registration, and technology infrastructure audit.",
   companyType: "crypto_exchange",
   userCount: 30,
   durationMonths: 9,
@@ -1526,7 +1693,8 @@ const nigeriaNdpaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "nigeria-sec-ndpa-readiness-001",
     name: "Pre-Application Assessment & Entity Setup",
     codename: "ASSESS",
-    description: "Conduct readiness assessment, confirm CAC registration, and determine VASP license category under SEC ARIP Rules.",
+    description:
+      "Conduct readiness assessment, confirm CAC registration, and determine VASP license category under SEC ARIP Rules.",
     focus: "Entity readiness and regulatory gap analysis",
     monthStart: 1,
     monthEnd: 2,
@@ -1537,7 +1705,8 @@ const nigeriaNdpaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "nigeria-sec-ndpa-readiness-001",
     name: "AML/CFT Program Development (NFIU)",
     codename: "AML",
-    description: "Develop comprehensive AML/CFT framework per NFIU requirements including CDD, transaction monitoring, STR filing, and travel rule implementation.",
+    description:
+      "Develop comprehensive AML/CFT framework per NFIU requirements including CDD, transaction monitoring, STR filing, and travel rule implementation.",
     focus: "Anti-money laundering controls and NFIU compliance",
     monthStart: 2,
     monthEnd: 4,
@@ -1548,7 +1717,8 @@ const nigeriaNdpaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "nigeria-sec-ndpa-readiness-001",
     name: "NDPA Data Protection Compliance",
     codename: "NDPA",
-    description: "Implement Nigeria Data Protection Act requirements including NDPC registration, consent management, data subject rights procedures, and breach notification framework.",
+    description:
+      "Implement Nigeria Data Protection Act requirements including NDPC registration, consent management, data subject rights procedures, and breach notification framework.",
     focus: "Data protection and NDPC registration",
     monthStart: 3,
     monthEnd: 5,
@@ -1559,7 +1729,8 @@ const nigeriaNdpaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "nigeria-sec-ndpa-readiness-001",
     name: "Technology Infrastructure & Security Audit",
     codename: "TECH",
-    description: "Prepare technology infrastructure for SEC audit requirements including cybersecurity framework, custody systems, and infrastructure resilience testing.",
+    description:
+      "Prepare technology infrastructure for SEC audit requirements including cybersecurity framework, custody systems, and infrastructure resilience testing.",
     focus: "Technology audit readiness and cybersecurity",
     monthStart: 5,
     monthEnd: 7,
@@ -1570,7 +1741,8 @@ const nigeriaNdpaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "nigeria-sec-ndpa-readiness-001",
     name: "SEC ARIP Application & Submission",
     codename: "SUBMIT",
-    description: "Compile and submit complete SEC ARIP application with supporting documentation, capital adequacy proof, insurance bonds, and board resolutions.",
+    description:
+      "Compile and submit complete SEC ARIP application with supporting documentation, capital adequacy proof, insurance bonds, and board resolutions.",
     focus: "Application compilation and SEC submission",
     monthStart: 7,
     monthEnd: 9,
@@ -1579,30 +1751,149 @@ const nigeriaNdpaPhases: Omit<InsertPlaybookPhase, "id">[] = [
   },
 ];
 
-const generateNigeriaNdpaMilestones = (phaseId: string, phaseIndex: number): Omit<InsertPlaybookMilestone, "id">[] => {
+const generateNigeriaNdpaMilestones = (
+  phaseId: string,
+  phaseIndex: number,
+): Omit<InsertPlaybookMilestone, "id">[] => {
   const milestonesByPhase: Record<number, Omit<InsertPlaybookMilestone, "id">[]> = {
     1: [
-      { phaseId, name: "Confirm CAC Registration Status", description: "Verify Company registration with Corporate Affairs Commission and ensure compliance with SEC entity requirements.", expectedOutcome: "Confirmed CAC registration with required share capital structure", linkedFeature: "/regional-compliance", orderIndex: 1, status: "not_started" },
-      { phaseId, name: "Complete ARIP Gap Analysis", description: "Conduct gap analysis against SEC ARIP Rules 2024 requirements for VASP registration.", expectedOutcome: "Gap analysis report with prioritized remediation roadmap", linkedFeature: "/compliance-gap-assessment", orderIndex: 2, status: "not_started" },
-      { phaseId, name: "Capital Adequacy Assessment", description: "Verify minimum NGN 500M capital requirement and prepare proof of funds documentation.", expectedOutcome: "Capital adequacy documentation package ready", linkedFeature: "/regional-compliance", orderIndex: 3, status: "not_started" },
+      {
+        phaseId,
+        name: "Confirm CAC Registration Status",
+        description:
+          "Verify Company registration with Corporate Affairs Commission and ensure compliance with SEC entity requirements.",
+        expectedOutcome: "Confirmed CAC registration with required share capital structure",
+        linkedFeature: "/regional-compliance",
+        orderIndex: 1,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "Complete ARIP Gap Analysis",
+        description:
+          "Conduct gap analysis against SEC ARIP Rules 2024 requirements for VASP registration.",
+        expectedOutcome: "Gap analysis report with prioritized remediation roadmap",
+        linkedFeature: "/compliance-gap-assessment",
+        orderIndex: 2,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "Capital Adequacy Assessment",
+        description:
+          "Verify minimum NGN 500M capital requirement and prepare proof of funds documentation.",
+        expectedOutcome: "Capital adequacy documentation package ready",
+        linkedFeature: "/regional-compliance",
+        orderIndex: 3,
+        status: "not_started",
+      },
     ],
     2: [
-      { phaseId, name: "Develop AML/CFT Policy (NFIU)", description: "Create AML/CFT policy aligned with NFIU requirements and SEC ARIP anti-money laundering provisions.", expectedOutcome: "Board-approved AML/CFT policy document", linkedFeature: "/policies", orderIndex: 1, status: "not_started" },
-      { phaseId, name: "Implement CDD/KYC Procedures", description: "Design customer due diligence and Know Your Customer procedures per NFIU and SEC requirements.", expectedOutcome: "CDD/KYC procedures documented and operationalized", linkedFeature: "/regional-compliance", orderIndex: 2, status: "not_started" },
-      { phaseId, name: "Set Up Transaction Monitoring", description: "Implement transaction monitoring and STR filing infrastructure for NFIU compliance.", expectedOutcome: "Transaction monitoring system operational with STR workflow", linkedFeature: "/blockchain", orderIndex: 3, status: "not_started" },
+      {
+        phaseId,
+        name: "Develop AML/CFT Policy (NFIU)",
+        description:
+          "Create AML/CFT policy aligned with NFIU requirements and SEC ARIP anti-money laundering provisions.",
+        expectedOutcome: "Board-approved AML/CFT policy document",
+        linkedFeature: "/policies",
+        orderIndex: 1,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "Implement CDD/KYC Procedures",
+        description:
+          "Design customer due diligence and Know Your Customer procedures per NFIU and SEC requirements.",
+        expectedOutcome: "CDD/KYC procedures documented and operationalized",
+        linkedFeature: "/regional-compliance",
+        orderIndex: 2,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "Set Up Transaction Monitoring",
+        description:
+          "Implement transaction monitoring and STR filing infrastructure for NFIU compliance.",
+        expectedOutcome: "Transaction monitoring system operational with STR workflow",
+        linkedFeature: "/blockchain",
+        orderIndex: 3,
+        status: "not_started",
+      },
     ],
     3: [
-      { phaseId, name: "Register with NDPC", description: "Complete registration with Nigeria Data Protection Commission as data controller.", expectedOutcome: "NDPC registration certificate obtained", linkedFeature: "/regional-compliance", orderIndex: 1, status: "not_started" },
-      { phaseId, name: "Implement Consent Management", description: "Deploy consent management framework for user data collection per NDPA requirements.", expectedOutcome: "Consent management system with audit trail", linkedFeature: "/consent-management", orderIndex: 2, status: "not_started" },
-      { phaseId, name: "Establish Breach Notification Process", description: "Create 72-hour breach notification procedure per NDPA Article 40 requirements.", expectedOutcome: "Breach notification SOP with contact templates", linkedFeature: "/breach-management", orderIndex: 3, status: "not_started" },
+      {
+        phaseId,
+        name: "Register with NDPC",
+        description:
+          "Complete registration with Nigeria Data Protection Commission as data controller.",
+        expectedOutcome: "NDPC registration certificate obtained",
+        linkedFeature: "/regional-compliance",
+        orderIndex: 1,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "Implement Consent Management",
+        description:
+          "Deploy consent management framework for user data collection per NDPA requirements.",
+        expectedOutcome: "Consent management system with audit trail",
+        linkedFeature: "/consent-management",
+        orderIndex: 2,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "Establish Breach Notification Process",
+        description:
+          "Create 72-hour breach notification procedure per NDPA Article 40 requirements.",
+        expectedOutcome: "Breach notification SOP with contact templates",
+        linkedFeature: "/breach-management",
+        orderIndex: 3,
+        status: "not_started",
+      },
     ],
     4: [
-      { phaseId, name: "Cybersecurity Framework Implementation", description: "Implement cybersecurity controls per SEC technology audit requirements.", expectedOutcome: "Documented cybersecurity framework with evidence", linkedFeature: "/evidence", orderIndex: 1, status: "not_started" },
-      { phaseId, name: "Custody System Audit Preparation", description: "Prepare custody and asset segregation systems for SEC technology infrastructure audit.", expectedOutcome: "Custody system documentation and test results", linkedFeature: "/regional-compliance", orderIndex: 2, status: "not_started" },
+      {
+        phaseId,
+        name: "Cybersecurity Framework Implementation",
+        description: "Implement cybersecurity controls per SEC technology audit requirements.",
+        expectedOutcome: "Documented cybersecurity framework with evidence",
+        linkedFeature: "/evidence",
+        orderIndex: 1,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "Custody System Audit Preparation",
+        description:
+          "Prepare custody and asset segregation systems for SEC technology infrastructure audit.",
+        expectedOutcome: "Custody system documentation and test results",
+        linkedFeature: "/regional-compliance",
+        orderIndex: 2,
+        status: "not_started",
+      },
     ],
     5: [
-      { phaseId, name: "Compile Application Package", description: "Assemble all required documents including business plan, compliance policies, and financial statements for SEC submission.", expectedOutcome: "Complete ARIP application package ready for submission", linkedFeature: "/regional-compliance", orderIndex: 1, status: "not_started" },
-      { phaseId, name: "Board Resolution & Final Sign-off", description: "Obtain board resolution approving VASP registration application and designating compliance officers.", expectedOutcome: "Signed board resolution and authorized signatory documentation", linkedFeature: "/policies", orderIndex: 2, status: "not_started" },
+      {
+        phaseId,
+        name: "Compile Application Package",
+        description:
+          "Assemble all required documents including business plan, compliance policies, and financial statements for SEC submission.",
+        expectedOutcome: "Complete ARIP application package ready for submission",
+        linkedFeature: "/regional-compliance",
+        orderIndex: 1,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "Board Resolution & Final Sign-off",
+        description:
+          "Obtain board resolution approving VASP registration application and designating compliance officers.",
+        expectedOutcome: "Signed board resolution and authorized signatory documentation",
+        linkedFeature: "/policies",
+        orderIndex: 2,
+        status: "not_started",
+      },
     ],
   };
   return milestonesByPhase[phaseIndex] || [];
@@ -1616,17 +1907,24 @@ const southAfricaFscaReadinessPath: InsertReadinessPath = {
   frameworkId: 1,
   businessType: "crypto_exchange",
   name: "South Africa FSCA + POPIA Crypto Licensing Readiness Path (Sample)",
-  description: "Comprehensive 6-month readiness path for crypto businesses seeking FSCA FAIS license for crypto asset services and POPIA compliance in South Africa. Covers FAIS licensing, FIC Act AML requirements, POPIA data protection, and Information Regulator registration. Sample path aligned with FSCA regulatory requirements.",
+  description:
+    "Comprehensive 6-month readiness path for crypto businesses seeking FSCA FAIS license for crypto asset services and POPIA compliance in South Africa. Covers FAIS licensing, FIC Act AML requirements, POPIA data protection, and Information Regulator registration. Sample path aligned with FSCA regulatory requirements.",
   totalEstimatedDays: 180,
   difficulty: "intermediate",
-  prerequisites: ["South African CIPC-registered entity", "Key Individual identified for RE exam", "Minimum ZAR 1M capital available", "Professional indemnity insurance arranged"],
+  prerequisites: [
+    "South African CIPC-registered entity",
+    "Key Individual identified for RE exam",
+    "Minimum ZAR 1M capital available",
+    "Professional indemnity insurance arranged",
+  ],
   isActive: true,
 };
 
 const southAfricaFscaScenario = {
   id: "south-africa-fsca-popia-readiness-001",
   name: "South Africa FSCA + POPIA Licensing Playbook (Sample)",
-  description: "Step-by-step playbook for obtaining FSCA FAIS license for crypto asset services and achieving POPIA compliance. Covers FAIS application, FIC Act AML program, POPIA implementation, and Information Regulator registration.",
+  description:
+    "Step-by-step playbook for obtaining FSCA FAIS license for crypto asset services and achieving POPIA compliance. Covers FAIS application, FIC Act AML program, POPIA implementation, and Information Regulator registration.",
   companyType: "crypto_exchange",
   userCount: 25,
   durationMonths: 6,
@@ -1640,7 +1938,8 @@ const southAfricaFscaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "south-africa-fsca-popia-readiness-001",
     name: "Key Individual Preparation & RE Exam",
     codename: "KI-PREP",
-    description: "Prepare Key Individual for Regulatory Examination (RE) and confirm FAIS license category requirements.",
+    description:
+      "Prepare Key Individual for Regulatory Examination (RE) and confirm FAIS license category requirements.",
     focus: "Key Individual qualification and license category determination",
     monthStart: 1,
     monthEnd: 2,
@@ -1651,7 +1950,8 @@ const southAfricaFscaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "south-africa-fsca-popia-readiness-001",
     name: "FIC Act AML/CFT Program",
     codename: "FIC",
-    description: "Develop FIC Act-compliant AML/CFT program including risk management, CDD procedures, and STR filing processes.",
+    description:
+      "Develop FIC Act-compliant AML/CFT program including risk management, CDD procedures, and STR filing processes.",
     focus: "FIC Act compliance and AML controls",
     monthStart: 2,
     monthEnd: 3,
@@ -1662,7 +1962,8 @@ const southAfricaFscaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "south-africa-fsca-popia-readiness-001",
     name: "POPIA Implementation",
     codename: "POPIA",
-    description: "Implement POPIA requirements including Information Officer registration, consent management, and data subject participation mechanisms.",
+    description:
+      "Implement POPIA requirements including Information Officer registration, consent management, and data subject participation mechanisms.",
     focus: "Data protection and Information Regulator compliance",
     monthStart: 2,
     monthEnd: 4,
@@ -1673,7 +1974,8 @@ const southAfricaFscaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "south-africa-fsca-popia-readiness-001",
     name: "FAIS License Application",
     codename: "FAIS",
-    description: "Compile and submit FAIS Category I license application for crypto asset services with all supporting documentation.",
+    description:
+      "Compile and submit FAIS Category I license application for crypto asset services with all supporting documentation.",
     focus: "License application and FSCA submission",
     monthStart: 4,
     monthEnd: 6,
@@ -1682,24 +1984,108 @@ const southAfricaFscaPhases: Omit<InsertPlaybookPhase, "id">[] = [
   },
 ];
 
-const generateSouthAfricaFscaMilestones = (phaseId: string, phaseIndex: number): Omit<InsertPlaybookMilestone, "id">[] => {
+const generateSouthAfricaFscaMilestones = (
+  phaseId: string,
+  phaseIndex: number,
+): Omit<InsertPlaybookMilestone, "id">[] => {
   const milestonesByPhase: Record<number, Omit<InsertPlaybookMilestone, "id">[]> = {
     1: [
-      { phaseId, name: "RE Exam Registration & Study", description: "Register Key Individual for FSCA Regulatory Examination and begin study program.", expectedOutcome: "RE exam scheduled with structured study plan", linkedFeature: "/regional-compliance", orderIndex: 1, status: "not_started" },
-      { phaseId, name: "Determine FAIS License Category", description: "Confirm Category I license requirements for crypto asset advisory and intermediary services.", expectedOutcome: "License category confirmed with requirements checklist", linkedFeature: "/compliance-gap-assessment", orderIndex: 2, status: "not_started" },
+      {
+        phaseId,
+        name: "RE Exam Registration & Study",
+        description:
+          "Register Key Individual for FSCA Regulatory Examination and begin study program.",
+        expectedOutcome: "RE exam scheduled with structured study plan",
+        linkedFeature: "/regional-compliance",
+        orderIndex: 1,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "Determine FAIS License Category",
+        description:
+          "Confirm Category I license requirements for crypto asset advisory and intermediary services.",
+        expectedOutcome: "License category confirmed with requirements checklist",
+        linkedFeature: "/compliance-gap-assessment",
+        orderIndex: 2,
+        status: "not_started",
+      },
     ],
     2: [
-      { phaseId, name: "Develop FIC Act Risk Program", description: "Create Risk Management and Compliance Programme (RMCP) per FIC Act requirements.", expectedOutcome: "Board-approved RMCP document filed with FIC", linkedFeature: "/policies", orderIndex: 1, status: "not_started" },
-      { phaseId, name: "Implement Travel Rule (ZAR 25K)", description: "Set up travel rule compliance for transactions exceeding ZAR 25,000 threshold per FIC Act.", expectedOutcome: "Travel rule system operational with threshold monitoring", linkedFeature: "/blockchain", orderIndex: 2, status: "not_started" },
+      {
+        phaseId,
+        name: "Develop FIC Act Risk Program",
+        description:
+          "Create Risk Management and Compliance Programme (RMCP) per FIC Act requirements.",
+        expectedOutcome: "Board-approved RMCP document filed with FIC",
+        linkedFeature: "/policies",
+        orderIndex: 1,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "Implement Travel Rule (ZAR 25K)",
+        description:
+          "Set up travel rule compliance for transactions exceeding ZAR 25,000 threshold per FIC Act.",
+        expectedOutcome: "Travel rule system operational with threshold monitoring",
+        linkedFeature: "/blockchain",
+        orderIndex: 2,
+        status: "not_started",
+      },
     ],
     3: [
-      { phaseId, name: "Register Information Officer", description: "Register Information Officer with Information Regulator as required by POPIA Section 55.", expectedOutcome: "Information Officer registration confirmed", linkedFeature: "/regional-compliance", orderIndex: 1, status: "not_started" },
-      { phaseId, name: "Implement Data Subject Rights", description: "Deploy data subject access request handling per POPIA Section 23 participation rights.", expectedOutcome: "DSAR handling process with SLA tracking", linkedFeature: "/dsar-management", orderIndex: 2, status: "not_started" },
-      { phaseId, name: "POPIA Breach Notification Setup", description: "Establish breach notification process to Information Regulator and affected data subjects.", expectedOutcome: "Breach notification SOP with IR contact details", linkedFeature: "/breach-management", orderIndex: 3, status: "not_started" },
+      {
+        phaseId,
+        name: "Register Information Officer",
+        description:
+          "Register Information Officer with Information Regulator as required by POPIA Section 55.",
+        expectedOutcome: "Information Officer registration confirmed",
+        linkedFeature: "/regional-compliance",
+        orderIndex: 1,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "Implement Data Subject Rights",
+        description:
+          "Deploy data subject access request handling per POPIA Section 23 participation rights.",
+        expectedOutcome: "DSAR handling process with SLA tracking",
+        linkedFeature: "/dsar-management",
+        orderIndex: 2,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "POPIA Breach Notification Setup",
+        description:
+          "Establish breach notification process to Information Regulator and affected data subjects.",
+        expectedOutcome: "Breach notification SOP with IR contact details",
+        linkedFeature: "/breach-management",
+        orderIndex: 3,
+        status: "not_started",
+      },
     ],
     4: [
-      { phaseId, name: "Compile FAIS Application", description: "Assemble complete FAIS license application with financial statements, PI insurance, and compliance documentation.", expectedOutcome: "Complete FAIS application package submitted to FSCA", linkedFeature: "/regional-compliance", orderIndex: 1, status: "not_started" },
-      { phaseId, name: "CPD Program Setup", description: "Establish Continuous Professional Development program for Key Individual and representatives.", expectedOutcome: "CPD tracking system with annual hour requirements documented", linkedFeature: "/training", orderIndex: 2, status: "not_started" },
+      {
+        phaseId,
+        name: "Compile FAIS Application",
+        description:
+          "Assemble complete FAIS license application with financial statements, PI insurance, and compliance documentation.",
+        expectedOutcome: "Complete FAIS application package submitted to FSCA",
+        linkedFeature: "/regional-compliance",
+        orderIndex: 1,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "CPD Program Setup",
+        description:
+          "Establish Continuous Professional Development program for Key Individual and representatives.",
+        expectedOutcome: "CPD tracking system with annual hour requirements documented",
+        linkedFeature: "/training",
+        orderIndex: 2,
+        status: "not_started",
+      },
     ],
   };
   return milestonesByPhase[phaseIndex] || [];
@@ -1713,17 +2099,24 @@ const kenyaDpaReadinessPath: InsertReadinessPath = {
   frameworkId: 1,
   businessType: "crypto_exchange",
   name: "Kenya VASP Act + DPA Crypto Licensing Readiness Path (Sample)",
-  description: "Comprehensive 6-month readiness path for crypto businesses seeking licensing under Kenya's VASP Act 2025 and DPA 2019 compliance. Covers CBK/CMA registration, POCAMLA AML requirements, ODPC data protection registration, and the 10% excise duty on crypto transaction fees. Sample path aligned with Kenyan regulatory requirements.",
+  description:
+    "Comprehensive 6-month readiness path for crypto businesses seeking licensing under Kenya's VASP Act 2025 and DPA 2019 compliance. Covers CBK/CMA registration, POCAMLA AML requirements, ODPC data protection registration, and the 10% excise duty on crypto transaction fees. Sample path aligned with Kenyan regulatory requirements.",
   totalEstimatedDays: 180,
   difficulty: "intermediate",
-  prerequisites: ["Kenyan registered entity", "Compliance officer designated", "Capital adequacy confirmed", "Legal counsel engaged"],
+  prerequisites: [
+    "Kenyan registered entity",
+    "Compliance officer designated",
+    "Capital adequacy confirmed",
+    "Legal counsel engaged",
+  ],
   isActive: true,
 };
 
 const kenyaDpaScenario = {
   id: "kenya-vasp-dpa-readiness-001",
   name: "Kenya VASP Act + DPA Licensing Playbook (Sample)",
-  description: "Step-by-step playbook for obtaining VASP license under Kenya's regulatory framework and achieving DPA 2019 compliance. Covers VASP registration, POCAMLA AML program, ODPC registration, and excise duty implementation.",
+  description:
+    "Step-by-step playbook for obtaining VASP license under Kenya's regulatory framework and achieving DPA 2019 compliance. Covers VASP registration, POCAMLA AML program, ODPC registration, and excise duty implementation.",
   companyType: "crypto_exchange",
   userCount: 20,
   durationMonths: 6,
@@ -1737,7 +2130,8 @@ const kenyaDpaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "kenya-vasp-dpa-readiness-001",
     name: "Regulatory Assessment & Entity Review",
     codename: "ASSESS",
-    description: "Conduct readiness assessment, confirm entity registration requirements, and determine VASP license category under the VASP Act 2025.",
+    description:
+      "Conduct readiness assessment, confirm entity registration requirements, and determine VASP license category under the VASP Act 2025.",
     focus: "Regulatory gap analysis and entity compliance",
     monthStart: 1,
     monthEnd: 2,
@@ -1748,7 +2142,8 @@ const kenyaDpaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "kenya-vasp-dpa-readiness-001",
     name: "POCAMLA AML/CFT Program",
     codename: "AML",
-    description: "Develop AML/CFT program compliant with POCAMLA 2009 including CDD, transaction monitoring, and FRC reporting.",
+    description:
+      "Develop AML/CFT program compliant with POCAMLA 2009 including CDD, transaction monitoring, and FRC reporting.",
     focus: "Anti-money laundering and FRC compliance",
     monthStart: 2,
     monthEnd: 3,
@@ -1759,7 +2154,8 @@ const kenyaDpaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "kenya-vasp-dpa-readiness-001",
     name: "DPA 2019 Compliance & ODPC Registration",
     codename: "DPA",
-    description: "Implement Kenya DPA 2019 requirements including ODPC registration, consent management, and data protection officer appointment.",
+    description:
+      "Implement Kenya DPA 2019 requirements including ODPC registration, consent management, and data protection officer appointment.",
     focus: "Data protection and ODPC compliance",
     monthStart: 3,
     monthEnd: 4,
@@ -1770,7 +2166,8 @@ const kenyaDpaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "kenya-vasp-dpa-readiness-001",
     name: "VASP License Application & Excise Duty",
     codename: "LICENSE",
-    description: "Submit VASP license application and implement 10% excise duty collection on crypto transaction fees per Finance Act provisions.",
+    description:
+      "Submit VASP license application and implement 10% excise duty collection on crypto transaction fees per Finance Act provisions.",
     focus: "License submission and tax compliance",
     monthStart: 4,
     monthEnd: 6,
@@ -1779,23 +2176,96 @@ const kenyaDpaPhases: Omit<InsertPlaybookPhase, "id">[] = [
   },
 ];
 
-const generateKenyaDpaMilestones = (phaseId: string, phaseIndex: number): Omit<InsertPlaybookMilestone, "id">[] => {
+const generateKenyaDpaMilestones = (
+  phaseId: string,
+  phaseIndex: number,
+): Omit<InsertPlaybookMilestone, "id">[] => {
   const milestonesByPhase: Record<number, Omit<InsertPlaybookMilestone, "id">[]> = {
     1: [
-      { phaseId, name: "VASP Act Gap Analysis", description: "Conduct comprehensive gap analysis against VASP Act 2025 licensing requirements.", expectedOutcome: "Gap analysis report with remediation plan", linkedFeature: "/compliance-gap-assessment", orderIndex: 1, status: "not_started" },
-      { phaseId, name: "Fit & Proper Assessment", description: "Prepare directors for fit and proper declarations required by CBK/CMA.", expectedOutcome: "Director declarations and Certificates of Good Conduct obtained", linkedFeature: "/regional-compliance", orderIndex: 2, status: "not_started" },
+      {
+        phaseId,
+        name: "VASP Act Gap Analysis",
+        description:
+          "Conduct comprehensive gap analysis against VASP Act 2025 licensing requirements.",
+        expectedOutcome: "Gap analysis report with remediation plan",
+        linkedFeature: "/compliance-gap-assessment",
+        orderIndex: 1,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "Fit & Proper Assessment",
+        description: "Prepare directors for fit and proper declarations required by CBK/CMA.",
+        expectedOutcome: "Director declarations and Certificates of Good Conduct obtained",
+        linkedFeature: "/regional-compliance",
+        orderIndex: 2,
+        status: "not_started",
+      },
     ],
     2: [
-      { phaseId, name: "POCAMLA AML Policy", description: "Create AML/CFT policy aligned with POCAMLA 2009 and FRC reporting requirements.", expectedOutcome: "Board-approved AML/CFT policy with FRC filing procedures", linkedFeature: "/policies", orderIndex: 1, status: "not_started" },
-      { phaseId, name: "Travel Rule Implementation", description: "Implement travel rule compliance for all virtual asset transfers per FRC guidance.", expectedOutcome: "Travel rule system with originator/beneficiary data collection", linkedFeature: "/blockchain", orderIndex: 2, status: "not_started" },
+      {
+        phaseId,
+        name: "POCAMLA AML Policy",
+        description:
+          "Create AML/CFT policy aligned with POCAMLA 2009 and FRC reporting requirements.",
+        expectedOutcome: "Board-approved AML/CFT policy with FRC filing procedures",
+        linkedFeature: "/policies",
+        orderIndex: 1,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "Travel Rule Implementation",
+        description:
+          "Implement travel rule compliance for all virtual asset transfers per FRC guidance.",
+        expectedOutcome: "Travel rule system with originator/beneficiary data collection",
+        linkedFeature: "/blockchain",
+        orderIndex: 2,
+        status: "not_started",
+      },
     ],
     3: [
-      { phaseId, name: "ODPC Registration", description: "Register as data controller/processor with the Office of the Data Protection Commissioner.", expectedOutcome: "ODPC registration certificate obtained", linkedFeature: "/regional-compliance", orderIndex: 1, status: "not_started" },
-      { phaseId, name: "DPA Consent Framework", description: "Implement consent management per DPA 2019 requirements for user data collection.", expectedOutcome: "Consent management system operational", linkedFeature: "/consent-management", orderIndex: 2, status: "not_started" },
+      {
+        phaseId,
+        name: "ODPC Registration",
+        description:
+          "Register as data controller/processor with the Office of the Data Protection Commissioner.",
+        expectedOutcome: "ODPC registration certificate obtained",
+        linkedFeature: "/regional-compliance",
+        orderIndex: 1,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "DPA Consent Framework",
+        description:
+          "Implement consent management per DPA 2019 requirements for user data collection.",
+        expectedOutcome: "Consent management system operational",
+        linkedFeature: "/consent-management",
+        orderIndex: 2,
+        status: "not_started",
+      },
     ],
     4: [
-      { phaseId, name: "VASP License Submission", description: "Compile and submit complete VASP license application to CBK/CMA.", expectedOutcome: "License application submitted with acknowledgment received", linkedFeature: "/regional-compliance", orderIndex: 1, status: "not_started" },
-      { phaseId, name: "Excise Duty Integration", description: "Implement 10% excise duty calculation and collection on crypto transaction fees per Finance Act.", expectedOutcome: "Excise duty collection system with KRA reporting", linkedFeature: "/regional-compliance", orderIndex: 2, status: "not_started" },
+      {
+        phaseId,
+        name: "VASP License Submission",
+        description: "Compile and submit complete VASP license application to CBK/CMA.",
+        expectedOutcome: "License application submitted with acknowledgment received",
+        linkedFeature: "/regional-compliance",
+        orderIndex: 1,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "Excise Duty Integration",
+        description:
+          "Implement 10% excise duty calculation and collection on crypto transaction fees per Finance Act.",
+        expectedOutcome: "Excise duty collection system with KRA reporting",
+        linkedFeature: "/regional-compliance",
+        orderIndex: 2,
+        status: "not_started",
+      },
     ],
   };
   return milestonesByPhase[phaseIndex] || [];
@@ -1809,17 +2279,24 @@ const ghanaDpaReadinessPath: InsertReadinessPath = {
   frameworkId: 1,
   businessType: "crypto_exchange",
   name: "Ghana SEC/BoG + DPA 2012 Crypto Licensing Readiness Path (Sample)",
-  description: "Comprehensive 6-month readiness path for crypto businesses seeking licensing under Ghana's SEC Digital Asset Guidelines and Bank of Ghana Electronic Money Issuers Rules. Covers SEC registration, FIC Ghana AML requirements, Data Protection Commission registration under DPA 2012, and BoG no-objection processes. Sample path aligned with Ghanaian regulatory requirements.",
+  description:
+    "Comprehensive 6-month readiness path for crypto businesses seeking licensing under Ghana's SEC Digital Asset Guidelines and Bank of Ghana Electronic Money Issuers Rules. Covers SEC registration, FIC Ghana AML requirements, Data Protection Commission registration under DPA 2012, and BoG no-objection processes. Sample path aligned with Ghanaian regulatory requirements.",
   totalEstimatedDays: 180,
   difficulty: "intermediate",
-  prerequisites: ["Ghana-registered entity (Registrar General)", "Compliance officer designated", "Capital adequacy confirmed (GHS 2M minimum)", "Legal counsel with SEC Ghana experience engaged"],
+  prerequisites: [
+    "Ghana-registered entity (Registrar General)",
+    "Compliance officer designated",
+    "Capital adequacy confirmed (GHS 2M minimum)",
+    "Legal counsel with SEC Ghana experience engaged",
+  ],
   isActive: true,
 };
 
 const ghanaDpaScenario = {
   id: "ghana-sec-dpa-readiness-001",
   name: "Ghana SEC/BoG + DPA Licensing Playbook (Sample)",
-  description: "Step-by-step playbook for obtaining digital asset exchange license under Ghana's SEC Guidelines and achieving DPA 2012 compliance. Covers SEC registration, Bank of Ghana no-objection, FIC Ghana AML program, and Data Protection Commission registration.",
+  description:
+    "Step-by-step playbook for obtaining digital asset exchange license under Ghana's SEC Guidelines and achieving DPA 2012 compliance. Covers SEC registration, Bank of Ghana no-objection, FIC Ghana AML program, and Data Protection Commission registration.",
   companyType: "crypto_exchange",
   userCount: 15,
   durationMonths: 6,
@@ -1833,7 +2310,8 @@ const ghanaDpaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "ghana-sec-dpa-readiness-001",
     name: "Regulatory Landscape Assessment & Entity Review",
     codename: "ASSESS",
-    description: "Conduct gap analysis against SEC Ghana Digital Asset Guidelines and Bank of Ghana requirements. Confirm entity registration and capital adequacy.",
+    description:
+      "Conduct gap analysis against SEC Ghana Digital Asset Guidelines and Bank of Ghana requirements. Confirm entity registration and capital adequacy.",
     focus: "Regulatory gap analysis and entity compliance",
     monthStart: 1,
     monthEnd: 2,
@@ -1844,7 +2322,8 @@ const ghanaDpaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "ghana-sec-dpa-readiness-001",
     name: "FIC Ghana AML/CFT Program",
     codename: "AML",
-    description: "Develop AML/CFT program compliant with Anti-Money Laundering Act 2020 including CDD, transaction monitoring, and FIC Ghana STR filing.",
+    description:
+      "Develop AML/CFT program compliant with Anti-Money Laundering Act 2020 including CDD, transaction monitoring, and FIC Ghana STR filing.",
     focus: "Anti-money laundering and FIC Ghana compliance",
     monthStart: 2,
     monthEnd: 3,
@@ -1855,7 +2334,8 @@ const ghanaDpaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "ghana-sec-dpa-readiness-001",
     name: "DPA 2012 Compliance & Data Protection Commission Registration",
     codename: "DPA",
-    description: "Implement Ghana Data Protection Act 2012 requirements including Data Protection Commission registration, consent management, and data controller obligations.",
+    description:
+      "Implement Ghana Data Protection Act 2012 requirements including Data Protection Commission registration, consent management, and data controller obligations.",
     focus: "Data protection and DPC registration",
     monthStart: 3,
     monthEnd: 4,
@@ -1866,7 +2346,8 @@ const ghanaDpaPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "ghana-sec-dpa-readiness-001",
     name: "SEC License Application & BoG No-Objection",
     codename: "LICENSE",
-    description: "Compile and submit SEC Ghana digital asset exchange license application and obtain Bank of Ghana no-objection letter.",
+    description:
+      "Compile and submit SEC Ghana digital asset exchange license application and obtain Bank of Ghana no-objection letter.",
     focus: "License submission and BoG coordination",
     monthStart: 4,
     monthEnd: 6,
@@ -1875,23 +2356,101 @@ const ghanaDpaPhases: Omit<InsertPlaybookPhase, "id">[] = [
   },
 ];
 
-const generateGhanaDpaMilestones = (phaseId: string, phaseIndex: number): Omit<InsertPlaybookMilestone, "id">[] => {
+const generateGhanaDpaMilestones = (
+  phaseId: string,
+  phaseIndex: number,
+): Omit<InsertPlaybookMilestone, "id">[] => {
   const milestonesByPhase: Record<number, Omit<InsertPlaybookMilestone, "id">[]> = {
     1: [
-      { phaseId, name: "SEC Ghana Gap Analysis", description: "Conduct comprehensive gap analysis against SEC Digital Asset Guidelines and BoG Electronic Money Issuers Rules.", expectedOutcome: "Gap analysis report with remediation plan covering SEC and BoG requirements", linkedFeature: "/compliance-gap-assessment", orderIndex: 1, status: "not_started" },
-      { phaseId, name: "Fit & Proper Assessment", description: "Prepare directors for fit and proper declarations required by SEC Ghana and BoG.", expectedOutcome: "Director declarations and Ghana Police Service clearance certificates obtained", linkedFeature: "/regional-compliance", orderIndex: 2, status: "not_started" },
+      {
+        phaseId,
+        name: "SEC Ghana Gap Analysis",
+        description:
+          "Conduct comprehensive gap analysis against SEC Digital Asset Guidelines and BoG Electronic Money Issuers Rules.",
+        expectedOutcome:
+          "Gap analysis report with remediation plan covering SEC and BoG requirements",
+        linkedFeature: "/compliance-gap-assessment",
+        orderIndex: 1,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "Fit & Proper Assessment",
+        description:
+          "Prepare directors for fit and proper declarations required by SEC Ghana and BoG.",
+        expectedOutcome:
+          "Director declarations and Ghana Police Service clearance certificates obtained",
+        linkedFeature: "/regional-compliance",
+        orderIndex: 2,
+        status: "not_started",
+      },
     ],
     2: [
-      { phaseId, name: "FIC Ghana AML Policy", description: "Create AML/CFT policy aligned with Anti-Money Laundering Act 2020 and FIC Ghana reporting requirements.", expectedOutcome: "Board-approved AML/CFT policy with FIC Ghana STR filing procedures", linkedFeature: "/policies", orderIndex: 1, status: "not_started" },
-      { phaseId, name: "Travel Rule Implementation", description: "Implement travel rule compliance for all virtual asset transfers per FIC Ghana guidance — no de minimis threshold.", expectedOutcome: "Travel rule system with originator/beneficiary data collection for all transfers", linkedFeature: "/blockchain", orderIndex: 2, status: "not_started" },
+      {
+        phaseId,
+        name: "FIC Ghana AML Policy",
+        description:
+          "Create AML/CFT policy aligned with Anti-Money Laundering Act 2020 and FIC Ghana reporting requirements.",
+        expectedOutcome: "Board-approved AML/CFT policy with FIC Ghana STR filing procedures",
+        linkedFeature: "/policies",
+        orderIndex: 1,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "Travel Rule Implementation",
+        description:
+          "Implement travel rule compliance for all virtual asset transfers per FIC Ghana guidance — no de minimis threshold.",
+        expectedOutcome:
+          "Travel rule system with originator/beneficiary data collection for all transfers",
+        linkedFeature: "/blockchain",
+        orderIndex: 2,
+        status: "not_started",
+      },
     ],
     3: [
-      { phaseId, name: "Data Protection Commission Registration", description: "Register as data controller with the Data Protection Commission under DPA 2012.", expectedOutcome: "DPC registration certificate obtained", linkedFeature: "/regional-compliance", orderIndex: 1, status: "not_started" },
-      { phaseId, name: "DPA 2012 Consent Framework", description: "Implement consent management per DPA 2012 requirements for user data collection on the exchange platform.", expectedOutcome: "Consent management system with DPA 2012 compliant notices operational", linkedFeature: "/consent-management", orderIndex: 2, status: "not_started" },
+      {
+        phaseId,
+        name: "Data Protection Commission Registration",
+        description:
+          "Register as data controller with the Data Protection Commission under DPA 2012.",
+        expectedOutcome: "DPC registration certificate obtained",
+        linkedFeature: "/regional-compliance",
+        orderIndex: 1,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "DPA 2012 Consent Framework",
+        description:
+          "Implement consent management per DPA 2012 requirements for user data collection on the exchange platform.",
+        expectedOutcome: "Consent management system with DPA 2012 compliant notices operational",
+        linkedFeature: "/consent-management",
+        orderIndex: 2,
+        status: "not_started",
+      },
     ],
     4: [
-      { phaseId, name: "SEC Ghana License Submission", description: "Compile and submit complete digital asset exchange license application to SEC Ghana.", expectedOutcome: "License application submitted with acknowledgment received from SEC", linkedFeature: "/regional-compliance", orderIndex: 1, status: "not_started" },
-      { phaseId, name: "Bank of Ghana No-Objection", description: "Coordinate with BoG to obtain no-objection letter required for digital asset operations involving GHS.", expectedOutcome: "BoG no-objection letter obtained and filed with SEC application", linkedFeature: "/regional-compliance", orderIndex: 2, status: "not_started" },
+      {
+        phaseId,
+        name: "SEC Ghana License Submission",
+        description:
+          "Compile and submit complete digital asset exchange license application to SEC Ghana.",
+        expectedOutcome: "License application submitted with acknowledgment received from SEC",
+        linkedFeature: "/regional-compliance",
+        orderIndex: 1,
+        status: "not_started",
+      },
+      {
+        phaseId,
+        name: "Bank of Ghana No-Objection",
+        description:
+          "Coordinate with BoG to obtain no-objection letter required for digital asset operations involving GHS.",
+        expectedOutcome: "BoG no-objection letter obtained and filed with SEC application",
+        linkedFeature: "/regional-compliance",
+        orderIndex: 2,
+        status: "not_started",
+      },
     ],
   };
   return milestonesByPhase[phaseIndex] || [];
@@ -1902,34 +2461,37 @@ const generateGhanaDpaMilestones = (phaseId: string, phaseIndex: number): Omit<I
 // ============================================
 
 async function getOrCreateFramework(
-  shortCode: string, 
-  name: string, 
-  category: "security" | "privacy" | "financial" | "blockchain_specific" | "general", 
-  description: string, 
-  jurisdiction: string, 
-  estimatedMonths: number, 
-  controlCount: number
+  shortCode: string,
+  name: string,
+  category: "security" | "privacy" | "financial" | "blockchain_specific" | "general",
+  description: string,
+  jurisdiction: string,
+  estimatedMonths: number,
+  controlCount: number,
 ): Promise<number> {
   const existing = await db.query.complianceFrameworks.findFirst({
     where: eq(complianceFrameworks.shortCode, shortCode),
   });
-  
+
   if (existing) {
     return existing.id;
   }
-  
-  const [newFramework] = await db.insert(complianceFrameworks).values({
-    name,
-    shortCode,
-    category,
-    description,
-    jurisdiction,
-    blockchainRelevant: true,
-    estimatedMonths,
-    controlCount,
-    isActive: true,
-  }).returning();
-  
+
+  const [newFramework] = await db
+    .insert(complianceFrameworks)
+    .values({
+      name,
+      shortCode,
+      category,
+      description,
+      jurisdiction,
+      blockchainRelevant: true,
+      estimatedMonths,
+      controlCount,
+      isActive: true,
+    })
+    .returning();
+
   return newFramework.id;
 }
 
@@ -1949,7 +2511,7 @@ export async function seedInternationalReadinessPaths(): Promise<void> {
       "Singapore regulatory framework combining MAS Payment Services Act for DPT licensing and Personal Data Protection Act for privacy compliance.",
       "Singapore",
       9,
-      95
+      95,
     );
 
     const uaeFrameworkId = await getOrCreateFramework(
@@ -1959,7 +2521,7 @@ export async function seedInternationalReadinessPaths(): Promise<void> {
       "UAE regulatory framework combining Dubai VARA requirements and Abu Dhabi ADGM FSRA regulations for virtual asset service providers.",
       "United Arab Emirates",
       12,
-      110
+      110,
     );
 
     const hongKongFrameworkId = await getOrCreateFramework(
@@ -1969,7 +2531,7 @@ export async function seedInternationalReadinessPaths(): Promise<void> {
       "Hong Kong regulatory framework combining SFC Virtual Asset Trading Platform licensing and Personal Data Privacy Ordinance compliance.",
       "Hong Kong",
       12,
-      125
+      125,
     );
 
     const japanFrameworkId = await getOrCreateFramework(
@@ -1979,7 +2541,7 @@ export async function seedInternationalReadinessPaths(): Promise<void> {
       "Japan regulatory framework combining FSA crypto-asset exchange registration, JVCEA self-regulation, and Act on Protection of Personal Information.",
       "Japan",
       15,
-      140
+      140,
     );
 
     const apacCombinedFrameworkId = await getOrCreateFramework(
@@ -1989,10 +2551,12 @@ export async function seedInternationalReadinessPaths(): Promise<void> {
       "Combined APAC regulatory framework covering Singapore, Hong Kong, Japan, and Australia for regional crypto business expansion.",
       "Asia Pacific",
       18,
-      200
+      200,
     );
 
-    logger.info(`[Seed] Framework IDs - Singapore: ${singaporeFrameworkId}, UAE: ${uaeFrameworkId}, Hong Kong: ${hongKongFrameworkId}, Japan: ${japanFrameworkId}, APAC Combined: ${apacCombinedFrameworkId}`);
+    logger.info(
+      `[Seed] Framework IDs - Singapore: ${singaporeFrameworkId}, UAE: ${uaeFrameworkId}, Hong Kong: ${hongKongFrameworkId}, Japan: ${japanFrameworkId}, APAC Combined: ${apacCombinedFrameworkId}`,
+    );
 
     const nigeriaFrameworkId = await getOrCreateFramework(
       "NG-SEC-NDPA",
@@ -2001,7 +2565,7 @@ export async function seedInternationalReadinessPaths(): Promise<void> {
       "Nigerian regulatory framework combining SEC ARIP Rules 2024 for VASP registration and Nigeria Data Protection Act 2023 compliance.",
       "Nigeria",
       9,
-      80
+      80,
     );
 
     const southAfricaFrameworkId = await getOrCreateFramework(
@@ -2011,7 +2575,7 @@ export async function seedInternationalReadinessPaths(): Promise<void> {
       "South African regulatory framework combining FSCA FAIS licensing for crypto asset services and Protection of Personal Information Act compliance.",
       "South Africa",
       6,
-      82
+      82,
     );
 
     const kenyaFrameworkId = await getOrCreateFramework(
@@ -2021,7 +2585,7 @@ export async function seedInternationalReadinessPaths(): Promise<void> {
       "Kenyan regulatory framework combining VASP Act 2025 licensing requirements and Data Protection Act 2019 compliance for crypto businesses.",
       "Kenya",
       6,
-      68
+      68,
     );
 
     const ghanaFrameworkId = await getOrCreateFramework(
@@ -2031,68 +2595,70 @@ export async function seedInternationalReadinessPaths(): Promise<void> {
       "Ghanaian regulatory framework combining SEC Digital Asset Guidelines, Bank of Ghana Electronic Money Issuers Rules, and Data Protection Act 2012 compliance.",
       "Ghana",
       6,
-      65
+      65,
     );
 
-    logger.info(`[Seed] African Framework IDs - Nigeria: ${nigeriaFrameworkId}, South Africa: ${southAfricaFrameworkId}, Kenya: ${kenyaFrameworkId}, Ghana: ${ghanaFrameworkId}`);
+    logger.info(
+      `[Seed] African Framework IDs - Nigeria: ${nigeriaFrameworkId}, South Africa: ${southAfricaFrameworkId}, Kenya: ${kenyaFrameworkId}, Ghana: ${ghanaFrameworkId}`,
+    );
 
     // ============================================
     // SEED READINESS PATHS
     // ============================================
     const pathsData = [
-      { 
-        path: { ...singaporeMasReadinessPath, frameworkId: singaporeFrameworkId }, 
-        scenario: singaporeMasScenario, 
-        phases: singaporeMasPhases, 
-        milestoneGenerator: generateSingaporeMasMilestones 
+      {
+        path: { ...singaporeMasReadinessPath, frameworkId: singaporeFrameworkId },
+        scenario: singaporeMasScenario,
+        phases: singaporeMasPhases,
+        milestoneGenerator: generateSingaporeMasMilestones,
       },
-      { 
-        path: { ...uaeVaraReadinessPath, frameworkId: uaeFrameworkId }, 
-        scenario: uaeVaraScenario, 
-        phases: uaeVaraPhases, 
-        milestoneGenerator: generateUaeVaraMilestones 
+      {
+        path: { ...uaeVaraReadinessPath, frameworkId: uaeFrameworkId },
+        scenario: uaeVaraScenario,
+        phases: uaeVaraPhases,
+        milestoneGenerator: generateUaeVaraMilestones,
       },
-      { 
-        path: { ...hongKongSfcReadinessPath, frameworkId: hongKongFrameworkId }, 
-        scenario: hongKongSfcScenario, 
-        phases: hongKongSfcPhases, 
-        milestoneGenerator: generateHongKongSfcMilestones 
+      {
+        path: { ...hongKongSfcReadinessPath, frameworkId: hongKongFrameworkId },
+        scenario: hongKongSfcScenario,
+        phases: hongKongSfcPhases,
+        milestoneGenerator: generateHongKongSfcMilestones,
       },
-      { 
-        path: { ...japanFsaReadinessPath, frameworkId: japanFrameworkId }, 
-        scenario: japanFsaScenario, 
-        phases: japanFsaPhases, 
-        milestoneGenerator: generateJapanFsaMilestones 
+      {
+        path: { ...japanFsaReadinessPath, frameworkId: japanFrameworkId },
+        scenario: japanFsaScenario,
+        phases: japanFsaPhases,
+        milestoneGenerator: generateJapanFsaMilestones,
       },
-      { 
-        path: { ...apacExpansionReadinessPath, frameworkId: apacCombinedFrameworkId }, 
-        scenario: apacExpansionScenario, 
-        phases: apacExpansionPhases, 
-        milestoneGenerator: generateApacExpansionMilestones 
+      {
+        path: { ...apacExpansionReadinessPath, frameworkId: apacCombinedFrameworkId },
+        scenario: apacExpansionScenario,
+        phases: apacExpansionPhases,
+        milestoneGenerator: generateApacExpansionMilestones,
       },
-      { 
-        path: { ...nigeriaNdpaReadinessPath, frameworkId: nigeriaFrameworkId }, 
-        scenario: nigeriaNdpaScenario, 
-        phases: nigeriaNdpaPhases, 
-        milestoneGenerator: generateNigeriaNdpaMilestones 
+      {
+        path: { ...nigeriaNdpaReadinessPath, frameworkId: nigeriaFrameworkId },
+        scenario: nigeriaNdpaScenario,
+        phases: nigeriaNdpaPhases,
+        milestoneGenerator: generateNigeriaNdpaMilestones,
       },
-      { 
-        path: { ...southAfricaFscaReadinessPath, frameworkId: southAfricaFrameworkId }, 
-        scenario: southAfricaFscaScenario, 
-        phases: southAfricaFscaPhases, 
-        milestoneGenerator: generateSouthAfricaFscaMilestones 
+      {
+        path: { ...southAfricaFscaReadinessPath, frameworkId: southAfricaFrameworkId },
+        scenario: southAfricaFscaScenario,
+        phases: southAfricaFscaPhases,
+        milestoneGenerator: generateSouthAfricaFscaMilestones,
       },
-      { 
-        path: { ...kenyaDpaReadinessPath, frameworkId: kenyaFrameworkId }, 
-        scenario: kenyaDpaScenario, 
-        phases: kenyaDpaPhases, 
-        milestoneGenerator: generateKenyaDpaMilestones 
+      {
+        path: { ...kenyaDpaReadinessPath, frameworkId: kenyaFrameworkId },
+        scenario: kenyaDpaScenario,
+        phases: kenyaDpaPhases,
+        milestoneGenerator: generateKenyaDpaMilestones,
       },
-      { 
-        path: { ...ghanaDpaReadinessPath, frameworkId: ghanaFrameworkId }, 
-        scenario: ghanaDpaScenario, 
-        phases: ghanaDpaPhases, 
-        milestoneGenerator: generateGhanaDpaMilestones 
+      {
+        path: { ...ghanaDpaReadinessPath, frameworkId: ghanaFrameworkId },
+        scenario: ghanaDpaScenario,
+        phases: ghanaDpaPhases,
+        milestoneGenerator: generateGhanaDpaMilestones,
       },
     ];
 

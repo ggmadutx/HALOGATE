@@ -13,7 +13,7 @@ async function testSovereigntyFirewall() {
   logger.info("[Scenario A] Verified Residency: NG data on NG Node");
   const resultA = await sovereigntyPulseAgent.verifySovereignty(TEST_ORG_ID, "NG", "NG-LAGOS-01");
   logger.info(`Result A: Compliant=${resultA.compliant}`);
-  
+
   if (!resultA.compliant) {
     logger.error("FAILURE: Compliant routing flagged as violation.");
     process.exit(1);
@@ -22,7 +22,9 @@ async function testSovereigntyFirewall() {
   // Scenario B: Prohibited Cross-Border Flow (NG to US)
   logger.info("[Scenario B] Residency Violation: NG data on US Node");
   const resultB = await sovereigntyPulseAgent.verifySovereignty(TEST_ORG_ID, "NG", "US-EAST-01");
-  logger.info(`Result B: Compliant=${resultB.compliant}, Error=${resultB.error}, HealedNode=${resultB.healedNode}`);
+  logger.info(
+    `Result B: Compliant=${resultB.compliant}, Error=${resultB.error}, HealedNode=${resultB.healedNode}`,
+  );
 
   if (resultB.compliant) {
     logger.error("FAILURE: Prohibited flow permitted by firewall.");
@@ -36,19 +38,29 @@ async function testSovereigntyFirewall() {
 
   // Scenario C: Compliance Drill (EU to US)
   logger.info("[Scenario C] Compliance Drill: EU data on US Node");
-  const resultC = await sovereigntyPulseAgent.verifySovereignty(TEST_ORG_ID, "EU", "US-EAST-01", true);
+  const resultC = await sovereigntyPulseAgent.verifySovereignty(
+    TEST_ORG_ID,
+    "EU",
+    "US-EAST-01",
+    true,
+  );
   logger.info(`Result C (Drill): Compliant=${resultC.compliant}`);
   // Drill mode still returns compliant = false, but shouldn't block (handled by caller)
   // Our agent logic returns false if not in compliant list regardless of drill mode
 
   // Scenario D: Verify Telemetry Recording
   logger.info("[Scenario D] Verifying Forensic Audit Trail...");
-  const [lastTrace] = await db.select().from(burnInTelemetry).where(
-    and(
-      eq(burnInTelemetry.orgProfileId, TEST_ORG_ID),
-      eq(burnInTelemetry.event, 'SOVEREIGNTY_RESIDENCY_AFFIRMATION')
+  const [lastTrace] = await db
+    .select()
+    .from(burnInTelemetry)
+    .where(
+      and(
+        eq(burnInTelemetry.orgProfileId, TEST_ORG_ID),
+        eq(burnInTelemetry.event, "SOVEREIGNTY_RESIDENCY_AFFIRMATION"),
+      ),
     )
-  ).orderBy(desc(burnInTelemetry.timestamp)).limit(1);
+    .orderBy(desc(burnInTelemetry.timestamp))
+    .limit(1);
 
   if (lastTrace) {
     logger.info("SUCCESS: Sovereignty affirmation trace recorded in Forensic Ledger.");
@@ -62,7 +74,7 @@ async function testSovereigntyFirewall() {
   process.exit(0);
 }
 
-testSovereigntyFirewall().catch(err => {
+testSovereigntyFirewall().catch((err) => {
   logger.error("Test failed with error:", err);
   process.exit(1);
 });

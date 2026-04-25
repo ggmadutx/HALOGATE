@@ -23,8 +23,12 @@ import { orgProfiles } from "./schema";
 export const ismsRoleDescriptions = pgTable(
   "isms_role_descriptions",
   {
-    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-    orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
+    id: varchar("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    orgProfileId: varchar("org_profile_id")
+      .references(() => orgProfiles.id)
+      .notNull(),
 
     // Role Definition
     roleTitle: varchar("role_title").notNull(), // e.g. "Chief Information Security Officer"
@@ -51,18 +55,16 @@ export const ismsRoleDescriptions = pgTable(
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
-  (table) => [
-    index("isms_role_descriptions_org_profile_id_idx").on(table.orgProfileId),
-  ]
+  (table) => [index("isms_role_descriptions_org_profile_id_idx").on(table.orgProfileId)],
 );
 
-export const insertIsmsRoleDescriptionSchema = createInsertSchema(
-  ismsRoleDescriptions
-).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertIsmsRoleDescriptionSchema = createInsertSchema(ismsRoleDescriptions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 
-export type InsertIsmsRoleDescription = z.infer<
-  typeof insertIsmsRoleDescriptionSchema
->;
+export type InsertIsmsRoleDescription = z.infer<typeof insertIsmsRoleDescriptionSchema>;
 export type IsmsRoleDescription = typeof ismsRoleDescriptions.$inferSelect;
 
 /**
@@ -74,8 +76,12 @@ export type IsmsRoleDescription = typeof ismsRoleDescriptions.$inferSelect;
 export const orgChartArtifacts = pgTable(
   "org_chart_artifacts",
   {
-    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-    orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
+    id: varchar("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    orgProfileId: varchar("org_profile_id")
+      .references(() => orgProfiles.id)
+      .notNull(),
 
     // Metadata
     title: varchar("title").notNull(), // e.g. "Halogate Security Governance Org Chart"
@@ -99,18 +105,16 @@ export const orgChartArtifacts = pgTable(
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
-  (table) => [
-    index("org_chart_artifacts_org_profile_id_idx").on(table.orgProfileId),
-  ]
+  (table) => [index("org_chart_artifacts_org_profile_id_idx").on(table.orgProfileId)],
 );
 
-export const insertOrgChartArtifactSchema = createInsertSchema(
-  orgChartArtifacts
-).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertOrgChartArtifactSchema = createInsertSchema(orgChartArtifacts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 
-export type InsertOrgChartArtifact = z.infer<
-  typeof insertOrgChartArtifactSchema
->;
+export type InsertOrgChartArtifact = z.infer<typeof insertOrgChartArtifactSchema>;
 export type OrgChartArtifact = typeof orgChartArtifacts.$inferSelect;
 
 /**
@@ -122,8 +126,12 @@ export type OrgChartArtifact = typeof orgChartArtifacts.$inferSelect;
 export const backgroundChecks = pgTable(
   "background_checks",
   {
-    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-    orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
+    id: varchar("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    orgProfileId: varchar("org_profile_id")
+      .references(() => orgProfiles.id)
+      .notNull(),
 
     // Employee Information
     userId: varchar("user_id"),
@@ -152,14 +160,14 @@ export const backgroundChecks = pgTable(
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
-  (table) => [
-    index("background_checks_org_profile_id_idx").on(table.orgProfileId),
-  ]
+  (table) => [index("background_checks_org_profile_id_idx").on(table.orgProfileId)],
 );
 
-export const insertBackgroundCheckSchema = createInsertSchema(
-  backgroundChecks
-).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertBackgroundCheckSchema = createInsertSchema(backgroundChecks).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 
 export type InsertBackgroundCheck = z.infer<typeof insertBackgroundCheckSchema>;
 export type BackgroundCheck = typeof backgroundChecks.$inferSelect;

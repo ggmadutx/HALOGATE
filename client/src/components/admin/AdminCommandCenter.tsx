@@ -98,7 +98,11 @@ const intentGroups: IntentGroup[] = [
       { title: "Mandatory Rules", url: "/halogate-admin/mandatory-rules", icon: ListChecks },
       { title: "Audit Package", url: "/halogate-admin/audit-package", icon: FileText },
       { title: "Findings", url: "/halogate-admin/findings", icon: AlertTriangle },
-      { title: "Governance Sign-Off", url: "/halogate-admin/governance-signoff", icon: ShieldCheck },
+      {
+        title: "Governance Sign-Off",
+        url: "/halogate-admin/governance-signoff",
+        icon: ShieldCheck,
+      },
       { title: "Statement of Applicability", url: "/halogate-admin/soa", icon: ClipboardCheck },
       { title: "Change Management", url: "/halogate-admin/change-management", icon: ClipboardList },
     ],
@@ -147,8 +151,16 @@ const intentGroups: IntentGroup[] = [
     label: "Partners & Revenue",
     items: [
       { title: "Partners", url: "/halogate-admin/partners", icon: Handshake },
-      { title: "Partner Applications", url: "/halogate-admin/partner-applications", icon: UserPlus },
-      { title: "Partner Submissions", url: "/halogate-admin/partner-submissions", icon: ClipboardList },
+      {
+        title: "Partner Applications",
+        url: "/halogate-admin/partner-applications",
+        icon: UserPlus,
+      },
+      {
+        title: "Partner Submissions",
+        url: "/halogate-admin/partner-submissions",
+        icon: ClipboardList,
+      },
       { title: "Resellers", url: "/halogate-admin/resellers", icon: Building2 },
       { title: "Partner Analytics", url: "/halogate-admin/partner-analytics", icon: TrendingUp },
       { title: "Commissions", url: "/halogate-admin/commissions", icon: DollarSign },
@@ -160,7 +172,11 @@ const intentGroups: IntentGroup[] = [
     label: "AI & Griot",
     items: [
       { title: "Griot Monitor", url: "/halogate-admin/ai-monitoring", icon: Bot },
-      { title: "AI Trust Governance", url: "/halogate-admin/ai-trust-governance", icon: ShieldCheck },
+      {
+        title: "AI Trust Governance",
+        url: "/halogate-admin/ai-trust-governance",
+        icon: ShieldCheck,
+      },
       { title: "Regulatory Ingestion", url: "/halogate-admin/regulatory-ingestion", icon: Radio },
     ],
   },
@@ -204,11 +220,31 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
   }>({ queryKey: ["/api/admin/quick-actions/summary"] });
 
   const criticalStrip = [
-    { label: "Partner Applications", count: criticalItems?.pendingPartnerApplications ?? 0, href: "/halogate-admin/partner-applications", urgency: "amber" },
-    { label: "Demo Requests", count: criticalItems?.pendingDemoRequests ?? 0, href: "/halogate-admin/demo-requests", urgency: "blue" },
-    { label: "Commissions", count: criticalItems?.pendingCommissions ?? 0, href: "/halogate-admin/commissions", urgency: "amber" },
-    { label: "MDF Claims", count: criticalItems?.pendingMdfRequests ?? 0, href: "/halogate-admin/partners", urgency: "blue" },
-  ].filter(item => item.count > 0);
+    {
+      label: "Partner Applications",
+      count: criticalItems?.pendingPartnerApplications ?? 0,
+      href: "/halogate-admin/partner-applications",
+      urgency: "amber",
+    },
+    {
+      label: "Demo Requests",
+      count: criticalItems?.pendingDemoRequests ?? 0,
+      href: "/halogate-admin/demo-requests",
+      urgency: "blue",
+    },
+    {
+      label: "Commissions",
+      count: criticalItems?.pendingCommissions ?? 0,
+      href: "/halogate-admin/commissions",
+      urgency: "amber",
+    },
+    {
+      label: "MDF Claims",
+      count: criticalItems?.pendingMdfRequests ?? 0,
+      href: "/halogate-admin/partners",
+      urgency: "blue",
+    },
+  ].filter((item) => item.count > 0);
 
   const isReadOnlyStaff = user?.role === "halogate_support";
 
@@ -253,8 +289,14 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
         <div className="flex items-center justify-between px-4 lg:px-6 h-12">
           <div className="flex items-center gap-3">
             <Link href="/halogate-admin" className="flex items-center gap-2.5">
-              <img src={halogateLogoUrl} className="h-7 w-7 rounded-md object-cover" alt="Halogate" />
-              <span className="hidden sm:block text-sm font-semibold text-slate-100 tracking-tight">Admin</span>
+              <img
+                src={halogateLogoUrl}
+                className="h-7 w-7 rounded-md object-cover"
+                alt="Halogate"
+              />
+              <span className="hidden sm:block text-sm font-semibold text-slate-100 tracking-tight">
+                Admin
+              </span>
             </Link>
           </div>
 
@@ -290,7 +332,11 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
             <div className="h-5 w-px bg-slate-700 mx-1" />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-8 w-8 p-0 rounded-full hover:bg-slate-800" data-testid="button-admin-user-menu">
+                <Button
+                  variant="ghost"
+                  className="h-8 w-8 p-0 rounded-full hover:bg-slate-800"
+                  data-testid="button-admin-user-menu"
+                >
                   <Avatar className="h-7 w-7 border border-slate-700">
                     <AvatarFallback className="text-[10px] bg-slate-800 text-slate-300">
                       {getInitials(user?.firstName, user?.lastName)}
@@ -301,11 +347,23 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel>Admin Control</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild><Link href="/halogate-admin/profile">Profile</Link></DropdownMenuItem>
-                <DropdownMenuItem asChild><Link href="/dashboard">Customer Portal</Link></DropdownMenuItem>
-                <DropdownMenuItem asChild><Link href="/partners/portal">Partner Portal</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/halogate-admin/profile">Profile</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard">Customer Portal</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/partners/portal">Partner Portal</Link>
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => window.location.href = "/api/logout"} className="text-destructive" data-testid="button-admin-sign-out">End Session</DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => (window.location.href = "/api/logout")}
+                  className="text-destructive"
+                  data-testid="button-admin-sign-out"
+                >
+                  End Session
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -319,9 +377,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
               onClick={() => toggleGroup(group.id)}
               className={cn(
                 "px-3.5 py-2 text-[13px] font-medium transition-colors whitespace-nowrap relative",
-                activeGroup === group.id
-                  ? "text-white"
-                  : "text-slate-400 hover:text-slate-200"
+                activeGroup === group.id ? "text-white" : "text-slate-400 hover:text-slate-200",
               )}
               data-testid={`nav-group-${group.id}`}
             >
@@ -342,12 +398,14 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
           <div className="h-3 w-px bg-rose-500/20 shrink-0" />
           {criticalStrip.map((item) => (
             <Link key={item.href} href={item.href}>
-              <span className={cn(
-                "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer transition-colors whitespace-nowrap",
-                item.urgency === "amber"
-                  ? "bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20"
-                  : "bg-blue-500/10 border-blue-500/30 text-blue-700 dark:text-blue-400 hover:bg-blue-500/20"
-              )}>
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer transition-colors whitespace-nowrap",
+                  item.urgency === "amber"
+                    ? "bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20"
+                    : "bg-blue-500/10 border-blue-500/30 text-blue-700 dark:text-blue-400 hover:bg-blue-500/20",
+                )}
+              >
                 <span className="font-bold tabular-nums">{item.count}</span>
                 {item.label}
               </span>
@@ -365,7 +423,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
               <Link
                 key={item.title}
                 href={item.url}
-                data-testid={`nav-item-${item.title.toLowerCase().replace(/\s+/g, '-')}`}
+                data-testid={`nav-item-${item.title.toLowerCase().replace(/\s+/g, "-")}`}
               >
                 <Button
                   variant={isActive ? "default" : "ghost"}
@@ -374,7 +432,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
                     "h-8 gap-2 text-xs whitespace-nowrap",
                     isActive
                       ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
+                      : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -390,9 +448,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
         <div className="p-4 lg:p-6 max-w-[1600px] mx-auto">
           <AdminPageTracker />
           <PageNavigation className="mb-4 text-sm text-muted-foreground" />
-          <div className="animate-in fade-in duration-300">
-            {children}
-          </div>
+          <div className="animate-in fade-in duration-300">{children}</div>
         </div>
       </main>
     </div>

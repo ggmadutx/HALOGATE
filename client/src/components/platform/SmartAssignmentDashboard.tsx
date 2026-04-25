@@ -76,7 +76,8 @@ export default function SmartAssignmentDashboard() {
   });
 
   const toggleRuleMutation = useMutation({
-    mutationFn: (id: number | string) => apiRequest("PATCH", `/api/smart-assignment/rules/${id}/toggle`),
+    mutationFn: (id: number | string) =>
+      apiRequest("PATCH", `/api/smart-assignment/rules/${id}/toggle`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/smart-assignment/rules"] });
     },
@@ -146,9 +147,16 @@ export default function SmartAssignmentDashboard() {
             ) : (
               <div className="space-y-4">
                 {workloads.map((agent) => {
-                  const percent = agent.maxCapacity > 0 ? Math.round((agent.totalScore / agent.maxCapacity) * 100) : 0;
+                  const percent =
+                    agent.maxCapacity > 0
+                      ? Math.round((agent.totalScore / agent.maxCapacity) * 100)
+                      : 0;
                   return (
-                    <div key={agent.id} className="space-y-1" data-testid={`workload-agent-${agent.id}`}>
+                    <div
+                      key={agent.id}
+                      className="space-y-1"
+                      data-testid={`workload-agent-${agent.id}`}
+                    >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-sm font-medium">{agent.agentName}</span>
                         <span className={`text-sm font-semibold ${getWorkloadTextColor(percent)}`}>
@@ -217,7 +225,10 @@ export default function SmartAssignmentDashboard() {
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm font-medium">{rule.name}</span>
-                        <Badge variant={rule.isActive ? "success" : "secondary"} className="no-default-hover-elevate">
+                        <Badge
+                          variant={rule.isActive ? "success" : "secondary"}
+                          className="no-default-hover-elevate"
+                        >
                           {rule.isActive ? "Active" : "Inactive"}
                         </Badge>
                       </div>
@@ -280,7 +291,9 @@ export default function SmartAssignmentDashboard() {
               <div className="flex items-center gap-3 flex-wrap">
                 <UserCheck className="h-8 w-8 text-green-500" />
                 <div className="flex-1">
-                  <p className="text-sm font-semibold" data-testid="text-suggested-assignee">{suggestion.assignee}</p>
+                  <p className="text-sm font-semibold" data-testid="text-suggested-assignee">
+                    {suggestion.assignee}
+                  </p>
                   <p className="text-xs text-muted-foreground">{suggestion.reason}</p>
                 </div>
                 <div className="text-right">
@@ -289,7 +302,11 @@ export default function SmartAssignmentDashboard() {
                   </p>
                   <p className="text-xs text-muted-foreground">Current Load</p>
                   <Progress
-                    value={suggestion.maxCapacity > 0 ? (suggestion.currentWorkload / suggestion.maxCapacity) * 100 : 0}
+                    value={
+                      suggestion.maxCapacity > 0
+                        ? (suggestion.currentWorkload / suggestion.maxCapacity) * 100
+                        : 0
+                    }
                     className="h-2 w-24 mt-1"
                   />
                 </div>

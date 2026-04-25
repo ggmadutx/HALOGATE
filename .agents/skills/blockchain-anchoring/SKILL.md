@@ -6,9 +6,11 @@ description: Bitcoin and blockchain anchoring for tamper-proof compliance eviden
 # Blockchain Anchoring Skill
 
 ## Purpose
+
 Anchor compliance evidence to the Bitcoin blockchain using Merkle trees and OP_RETURN transactions, providing cryptographic proof that evidence existed at a specific point in time and has not been tampered with. This is Halogate's core differentiator — immutable, independently verifiable compliance proofs.
 
 ## When to Use
+
 - Building or extending the Bitcoin anchoring pipeline
 - Implementing Merkle tree construction for evidence batching
 - Configuring anchoring schedules and monitoring
@@ -19,6 +21,7 @@ Anchor compliance evidence to the Bitcoin blockchain using Merkle trees and OP_R
 ## Halogate Anchoring Architecture
 
 ### Core Files
+
 - **Anchoring jobs**: `server/cron/bitcoinAnchoringJobs.ts`
 - **Anchoring service**: `server/services/bitcoinAnchoringService.ts`
 - **Transaction builder**: `server/services/bitcoinTransactionBuilder.ts`
@@ -95,11 +98,11 @@ assert current == root_hash  // Proof valid
 
 ### Signing Modes
 
-| Mode | Env Var | Security Level | Use Case |
-|------|---------|---------------|----------|
-| **HSM (AWS KMS)** | `BTC_KMS_KEY_ID` | Highest | Production — key never leaves HSM |
-| **WIF (local)** | `BTC_WALLET_WIF` | Medium | Testnet/development |
-| **Simulation** | Neither set | N/A | Demo/development — no real broadcast |
+| Mode              | Env Var          | Security Level | Use Case                             |
+| ----------------- | ---------------- | -------------- | ------------------------------------ |
+| **HSM (AWS KMS)** | `BTC_KMS_KEY_ID` | Highest        | Production — key never leaves HSM    |
+| **WIF (local)**   | `BTC_WALLET_WIF` | Medium         | Testnet/development                  |
+| **Simulation**    | Neither set      | N/A            | Demo/development — no real broadcast |
 
 ### Transaction Format
 
@@ -114,14 +117,14 @@ Bitcoin OP_RETURN Transaction:
 
 ### Monitoring & Alerts
 
-| Event | Channel | Severity |
-|-------|---------|----------|
-| Anchor broadcast success | Slack | Info |
-| Anchor confirmed (6+) | Slack | Info |
-| Anchor stalled (>4 hours) | Slack + PagerDuty | Warning |
-| Broadcast failure | Slack + PagerDuty | Critical |
-| Low wallet balance | Slack | Warning |
-| Insufficient funds | PagerDuty | Critical |
+| Event                     | Channel           | Severity |
+| ------------------------- | ----------------- | -------- |
+| Anchor broadcast success  | Slack             | Info     |
+| Anchor confirmed (6+)     | Slack             | Info     |
+| Anchor stalled (>4 hours) | Slack + PagerDuty | Warning  |
+| Broadcast failure         | Slack + PagerDuty | Critical |
+| Low wallet balance        | Slack             | Warning  |
+| Insufficient funds        | PagerDuty         | Critical |
 
 ### Anchoring Certificate
 
@@ -145,6 +148,7 @@ Bitcoin OP_RETURN Transaction:
 ### Independent Verification
 
 Anyone can verify an anchoring certificate:
+
 1. Hash the original evidence → `evidence_hash`
 2. Walk the Merkle proof → should produce `merkle_root`
 3. Look up `bitcoin_txid` on any block explorer
@@ -154,22 +158,22 @@ Anyone can verify an anchoring certificate:
 
 ## Environment Variables
 
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `BTC_KMS_KEY_ID` | AWS KMS key ARN for HSM signing | Prod only |
-| `BTC_WALLET_WIF` | Bitcoin wallet WIF (fallback) | Dev/test |
-| `BTC_NETWORK` | `mainnet` or `testnet` | Yes |
-| `BTC_LOW_BALANCE_SATS` | Low balance alert threshold (default: 10000) | No |
-| `BTC_STALL_HOURS` | Hours before stall alert (default: 4) | No |
-| `SLACK_WEBHOOK_URL` | Slack alerts channel | Recommended |
-| `PAGERDUTY_ROUTING_KEY` | PagerDuty for critical alerts | Recommended |
+| Variable                | Description                                  | Required    |
+| ----------------------- | -------------------------------------------- | ----------- |
+| `BTC_KMS_KEY_ID`        | AWS KMS key ARN for HSM signing              | Prod only   |
+| `BTC_WALLET_WIF`        | Bitcoin wallet WIF (fallback)                | Dev/test    |
+| `BTC_NETWORK`           | `mainnet` or `testnet`                       | Yes         |
+| `BTC_LOW_BALANCE_SATS`  | Low balance alert threshold (default: 10000) | No          |
+| `BTC_STALL_HOURS`       | Hours before stall alert (default: 4)        | No          |
+| `SLACK_WEBHOOK_URL`     | Slack alerts channel                         | Recommended |
+| `PAGERDUTY_ROUTING_KEY` | PagerDuty for critical alerts                | Recommended |
 
 ## Compliance Value
 
-| Claim | How Anchoring Proves It |
-|-------|------------------------|
-| Evidence integrity | SHA-256 hash locked in Bitcoin blockchain |
-| Existence timestamp | Block timestamp proves "existed before" |
-| Non-repudiation | Bitcoin's immutability prevents after-the-fact changes |
-| Independent verifiability | Any auditor can verify without Halogate's cooperation |
-| Chain of custody | Merkle proof links specific evidence to specific anchor |
+| Claim                     | How Anchoring Proves It                                 |
+| ------------------------- | ------------------------------------------------------- |
+| Evidence integrity        | SHA-256 hash locked in Bitcoin blockchain               |
+| Existence timestamp       | Block timestamp proves "existed before"                 |
+| Non-repudiation           | Bitcoin's immutability prevents after-the-fact changes  |
+| Independent verifiability | Any auditor can verify without Halogate's cooperation   |
+| Chain of custody          | Merkle proof links specific evidence to specific anchor |

@@ -5,7 +5,16 @@
  * text rather than string references. Powers the defense narrative service.
  */
 
-import { pgTable, serial, varchar, text, boolean, timestamp, jsonb, index } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  serial,
+  varchar,
+  text,
+  boolean,
+  timestamp,
+  jsonb,
+  index,
+} from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -14,7 +23,7 @@ export const statutes = pgTable(
   {
     id: serial("id").primaryKey(),
     jurisdiction: varchar("jurisdiction", { length: 64 }).notNull(), // "NG", "EU", "US-HHS", "KE", "ZA"
-    frameworkId: varchar("framework_id", { length: 64 }).notNull(),  // "NDPA", "GDPR", "HIPAA", "KE-DPA"
+    frameworkId: varchar("framework_id", { length: 64 }).notNull(), // "NDPA", "GDPR", "HIPAA", "KE-DPA"
     statuteCode: varchar("statute_code", { length: 128 }).notNull(), // "NDPA 2023", "GDPR 2016/679", "45 CFR 164"
     sectionNumber: varchar("section_number", { length: 128 }).notNull(), // "§25(1)(a)", "Art. 6(1)(a)", "§164.308(a)(1)"
     sectionTitle: varchar("section_title", { length: 512 }),
@@ -35,6 +44,10 @@ export const statutes = pgTable(
   }),
 );
 
-export const insertStatuteSchema = createInsertSchema(statutes).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertStatuteSchema = createInsertSchema(statutes).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertStatute = z.infer<typeof insertStatuteSchema>;
 export type Statute = typeof statutes.$inferSelect;

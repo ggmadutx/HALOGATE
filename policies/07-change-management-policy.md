@@ -16,6 +16,7 @@ This policy establishes procedures for managing changes to Halogate's systems, a
 ## 2. Scope
 
 This policy applies to changes to:
+
 - Production application code and configuration
 - Database schemas and data
 - Infrastructure and hosting configuration
@@ -26,15 +27,16 @@ This policy applies to changes to:
 
 ### 3.1 Change Types
 
-| Type | Definition | Approval | Examples |
-|------|------------|----------|----------|
-| **Standard** | Low-risk, routine changes | Pre-approved | Dependency updates, minor UI fixes |
-| **Normal** | Moderate risk, planned changes | Peer review | New features, API changes |
-| **Emergency** | Urgent fixes for critical issues | Post-hoc review | Security patches, outage fixes |
+| Type          | Definition                       | Approval        | Examples                           |
+| ------------- | -------------------------------- | --------------- | ---------------------------------- |
+| **Standard**  | Low-risk, routine changes        | Pre-approved    | Dependency updates, minor UI fixes |
+| **Normal**    | Moderate risk, planned changes   | Peer review     | New features, API changes          |
+| **Emergency** | Urgent fixes for critical issues | Post-hoc review | Security patches, outage fixes     |
 
 ### 3.2 Risk Assessment
 
 Changes are assessed based on:
+
 - Impact on customers and data
 - Complexity and scope
 - Reversibility
@@ -77,18 +79,19 @@ Changes are assessed based on:
 
 ## 5. Approval Requirements
 
-| Change Type | Approval Required |
-|-------------|-------------------|
-| Standard | Automated (CI/CD checks) |
-| Normal | Peer review (1 approval minimum) |
-| Emergency | Any team member (post-hoc CEO review) |
-| Database schema | Founder/CEO |
-| Security controls | Founder/CEO |
-| Infrastructure | Founder/CEO |
+| Change Type       | Approval Required                     |
+| ----------------- | ------------------------------------- |
+| Standard          | Automated (CI/CD checks)              |
+| Normal            | Peer review (1 approval minimum)      |
+| Emergency         | Any team member (post-hoc CEO review) |
+| Database schema   | Founder/CEO                           |
+| Security controls | Founder/CEO                           |
+| Infrastructure    | Founder/CEO                           |
 
 ## 6. Code Review Requirements
 
 All production code changes require:
+
 - Automated tests passing
 - Code review by at least one other team member
 - No security vulnerabilities introduced
@@ -123,6 +126,7 @@ All production code changes require:
 ### 7.3 Rollback Procedures
 
 For each deployment:
+
 - Know how to rollback quickly
 - Test rollback procedure for major changes
 - Maintain previous working version
@@ -142,6 +146,7 @@ Database schema changes require additional care:
 ### 9.1 Change Records
 
 All normal and emergency changes documented with:
+
 - Date and time
 - Description of change
 - Requester and approver
@@ -159,6 +164,7 @@ All normal and emergency changes documented with:
 ## 10. Post-Implementation Review
 
 For significant changes:
+
 - Verify expected behavior
 - Monitor error rates and performance
 - Gather user feedback if applicable
@@ -174,13 +180,14 @@ For significant changes:
 
 **Approval:**
 
-| Role | Name | Date |
-|------|------|------|
+| Role        | Name              | Date      |
+| ----------- | ----------------- | --------- |
 | Founder/CEO | GEOFFREY MADU JR. | 1/10/2026 |
 
 ## Contact
 
 For questions about this policy:
+
 - **Policy Owner:** Founder/CEO
 - **Email:** compliance@halogate.io
 - **Location:** Dallas, Texas 75228
@@ -188,4 +195,4 @@ For questions about this policy:
 
 ---
 
-*Document Control: This policy was generated for Halogate's internal compliance program.*
+_Document Control: This policy was generated for Halogate's internal compliance program._

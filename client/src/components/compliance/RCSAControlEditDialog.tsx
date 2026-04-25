@@ -115,9 +115,12 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 function getRiskLabel(score: number): { label: string; color: string } {
-  if (score <= 5) return { label: "Low", color: "bg-green-500/10 text-green-600 dark:text-green-400" };
-  if (score <= 10) return { label: "Medium", color: "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400" };
-  if (score <= 15) return { label: "High", color: "bg-orange-500/10 text-orange-600 dark:text-orange-400" };
+  if (score <= 5)
+    return { label: "Low", color: "bg-green-500/10 text-green-600 dark:text-green-400" };
+  if (score <= 10)
+    return { label: "Medium", color: "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400" };
+  if (score <= 15)
+    return { label: "High", color: "bg-orange-500/10 text-orange-600 dark:text-orange-400" };
   return { label: "Critical", color: "bg-red-500/10 text-red-600 dark:text-red-400" };
 }
 
@@ -160,7 +163,7 @@ export default function RCSAControlEditDialog({
     if (open) {
       const riskScoring = orgControl?.riskScoring || control.riskScoring;
       const statement = orgControl?.controlStatement || control.controlStatement;
-      
+
       form.reset({
         controlOwner: orgControl?.controlOwner || control.controlOwner || "",
         controlStatementWho: statement?.who || "",
@@ -241,7 +244,11 @@ export default function RCSAControlEditDialog({
         notes: data.notes,
         changeReason: data.changeReason,
       };
-      const res = await apiRequest("PATCH", `/api/orgs/${orgProfileId}/rcsa-controls/${orgControl?.id}`, payload);
+      const res = await apiRequest(
+        "PATCH",
+        `/api/orgs/${orgProfileId}/rcsa-controls/${orgControl?.id}`,
+        payload,
+      );
       return res.json();
     },
     onSuccess: () => {
@@ -272,7 +279,10 @@ export default function RCSAControlEditDialog({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-xl overflow-hidden flex flex-col" data-testid="rcsa-control-edit-sheet">
+      <SheetContent
+        className="sm:max-w-xl overflow-hidden flex flex-col"
+        data-testid="rcsa-control-edit-sheet"
+      >
         <SheetHeader>
           <SheetTitle data-testid="sheet-title">
             {isEditing ? "Edit Control" : "Customize Control"}
@@ -286,10 +296,14 @@ export default function RCSAControlEditDialog({
 
         <ScrollArea className="flex-1 -mx-6 px-6">
           <Form {...form}>
-            <form id="rcsa-control-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 py-4">
+            <form
+              id="rcsa-control-form"
+              onSubmit={form.handleSubmit(onSubmit)}
+              className="space-y-6 py-4"
+            >
               <div className="space-y-4">
                 <h4 className="text-sm font-medium">Control Details</h4>
-                
+
                 <FormField
                   control={form.control}
                   name="controlOwner"
@@ -444,9 +458,7 @@ export default function RCSAControlEditDialog({
                           data-testid="input-statement-evidence"
                         />
                       </FormControl>
-                      <FormDescription>
-                        Enter each evidence item on a separate line
-                      </FormDescription>
+                      <FormDescription>Enter each evidence item on a separate line</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}

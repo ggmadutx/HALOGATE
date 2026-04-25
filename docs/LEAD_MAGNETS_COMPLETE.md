@@ -17,12 +17,15 @@
 ## Lead Magnet #1: MiCA Compliance Checklist
 
 ### Title
+
 **"The Complete MiCA Compliance Checklist: 67 Controls CASPs Must Implement by January 2025"**
 
 ### Description
+
 A comprehensive checklist covering all MiCA requirements for Crypto-Asset Service Providers, organized by timeline and priority.
 
 ### Target Audience
+
 - Crypto exchanges
 - Wallet providers
 - CASP applicants
@@ -31,12 +34,14 @@ A comprehensive checklist covering all MiCA requirements for Crypto-Asset Servic
 ### Content Outline (12 pages)
 
 **Page 1: Cover**
+
 - Title
 - Subtitle: "Your Step-by-Step Guide to MiCA Authorization"
 - Halogate branding
 - Date: January 2026
 
 **Page 2-3: Introduction**
+
 - What is MiCA?
 - Who needs to comply?
 - Timeline: January 2025 (in force), December 2026 (full compliance)
@@ -120,6 +125,7 @@ A comprehensive checklist covering all MiCA requirements for Crypto-Asset Servic
 ☐ White paper disclosure (for issuers)
 
 **Page 13: Next Steps & Resources**
+
 - Self-assessment scoring guide
 - Priority ranking (Critical → Important → Nice-to-Have)
 - Timeline for implementation
@@ -128,6 +134,7 @@ A comprehensive checklist covering all MiCA requirements for Crypto-Asset Servic
 - CTA: "Book a Free MiCA Readiness Assessment"
 
 ### Design Notes
+
 - Professional PDF design (clean, modern)
 - Checkboxes next to each control (printable)
 - Color-coded by priority (red = critical, orange = important, green = standard)
@@ -135,6 +142,7 @@ A comprehensive checklist covering all MiCA requirements for Crypto-Asset Servic
 - Footer with contact info and website
 
 ### File Details
+
 - Format: PDF
 - Pages: 13
 - File size: < 2MB
@@ -145,12 +153,15 @@ A comprehensive checklist covering all MiCA requirements for Crypto-Asset Servic
 ## Lead Magnet #2: DORA Readiness Assessment
 
 ### Title
+
 **"Are You DORA-Ready? 30-Point ICT Risk Management Assessment for Financial Institutions"**
 
 ### Description
+
 Self-assessment tool to evaluate DORA compliance readiness across 5 pillars: ICT Risk Management, Incident Reporting, Testing, Third-Party Risk, and Information Sharing.
 
 ### Target Audience
+
 - Banks
 - Payment institutions
 - Investment firms
@@ -160,12 +171,14 @@ Self-assessment tool to evaluate DORA compliance readiness across 5 pillars: ICT
 ### Content Outline (10 pages)
 
 **Page 1: Cover**
+
 - Title
 - Subtitle: "Evaluate Your DORA Compliance Gap"
 - Effective date: January 17, 2025
 - Halogate branding
 
 **Page 2: What is DORA?**
+
 - Digital Operational Resilience Act (EU)
 - Applies to: 20,000+ financial institutions
 - Effective: January 17, 2025
@@ -224,10 +237,12 @@ Self-assessment tool to evaluate DORA compliance readiness across 5 pillars: ICT
 **Page 9: Your DORA Readiness Score**
 
 **Total Score Calculation**:
+
 - Add up points from all 5 pillars
 - Maximum possible: 80 points
 
 **Score Bands**:
+
 - **70-80 points (87-100%)**: DORA-Ready 🟢
   - You're in excellent shape. Focus on continuous improvement.
 - **50-69 points (62-86%)**: Partially Ready 🟡
@@ -238,18 +253,21 @@ Self-assessment tool to evaluate DORA compliance readiness across 5 pillars: ICT
   - You're exposed to significant regulatory penalties. Immediate remediation needed.
 
 **Page 10: Next Steps**
+
 - Download your full DORA compliance guide
 - Priority roadmap based on your score
 - Link to Halogate demo: "Automate DORA Evidence Collection"
 - CTA: "Book a Free DORA Gap Analysis Call"
 
 ### Design Notes
+
 - Interactive checklist format
 - Self-scoring worksheet
 - Color-coded risk levels
 - Halogate branding
 
 ### File Details
+
 - Format: PDF
 - Pages: 10
 - File size: < 1.5MB
@@ -260,12 +278,15 @@ Self-assessment tool to evaluate DORA compliance readiness across 5 pillars: ICT
 ## Lead Magnet #3: Travel Rule Implementation Guide
 
 ### Title
+
 **"The Travel Rule Implementation Playbook: FATF Compliance for Crypto Transactions"**
 
 ### Description
+
 Step-by-step guide to implementing Travel Rule Protocol (TRP) for VASPs, covering technical integration, compliance workflows, and best practices.
 
 ### Target Audience
+
 - Crypto exchanges
 - VASPs (Virtual Asset Service Providers)
 - Compliance officers
@@ -276,6 +297,7 @@ Step-by-step guide to implementing Travel Rule Protocol (TRP) for VASPs, coverin
 **Page 1: Cover**
 
 **Page 2-3: What is the Travel Rule?**
+
 - FATF Recommendation 16
 - Applies to crypto transfers >$1,000 / €1,000
 - Required information: Originator name, account number, address, beneficiary details
@@ -283,6 +305,7 @@ Step-by-step guide to implementing Travel Rule Protocol (TRP) for VASPs, coverin
 - Penalties: License revocation, fines, criminal charges
 
 **Page 4-5: Technical Architecture**
+
 - TRP solution providers (Notabene, Sygna Bridge, CipherTrace)
 - IVMS 101 message format
 - Peer-to-peer data exchange
@@ -324,6 +347,7 @@ Step-by-step guide to implementing Travel Rule Protocol (TRP) for VASPs, coverin
 **Page 8-9: Compliance Workflows**
 
 **Scenario 1: VASP-to-VASP Transfer (Both on TRP)**
+
 1. Customer initiates withdrawal
 2. System checks: Is recipient VASP on TRP network? (Yes)
 3. Retrieve originator data from KYC system
@@ -333,6 +357,7 @@ Step-by-step guide to implementing Travel Rule Protocol (TRP) for VASPs, coverin
 7. Log transaction for audit trail
 
 **Scenario 2: VASP-to-Unhosted Wallet (Self-Custody)**
+
 1. Customer initiates withdrawal to personal wallet
 2. System prompts: "Is this wallet owned by you?" (Self-declaration)
 3. Customer confirms ownership
@@ -340,6 +365,7 @@ Step-by-step guide to implementing Travel Rule Protocol (TRP) for VASPs, coverin
 5. Log transaction + self-declaration
 
 **Scenario 3: VASP-to-Non-Compliant VASP**
+
 1. Customer initiates withdrawal
 2. System checks: Is recipient VASP on TRP network? (No)
 3. Fallback: Manual process (email, secure portal)
@@ -362,6 +388,7 @@ Step-by-step guide to implementing Travel Rule Protocol (TRP) for VASPs, coverin
 ✅ **Solution**: Define cutoff date, communicate to customers
 
 **Page 12-13: Best Practices**
+
 - **Automate everything**: Manual Travel Rule = compliance failure risk
 - **Test thoroughly**: Run 100+ test transactions in sandbox before go-live
 - **Train your team**: Customer support must understand Travel Rule requirements
@@ -383,6 +410,7 @@ Step-by-step guide to implementing Travel Rule Protocol (TRP) for VASPs, coverin
 □ Quarterly compliance review scheduled
 
 **Page 15: Next Steps & Resources**
+
 - TRP solution provider comparison chart
 - FATF Recommendation 16 full text (link)
 - IVMS 101 specification (link)
@@ -390,11 +418,13 @@ Step-by-step guide to implementing Travel Rule Protocol (TRP) for VASPs, coverin
 - CTA: "Book a Free Travel Rule Implementation Consultation"
 
 ### Design Notes
+
 - Technical diagrams (TRP message flow)
 - Decision trees for compliance scenarios
 - Checklist format for implementation steps
 
 ### File Details
+
 - Format: PDF
 - Pages: 15
 - File size: < 2.5MB
@@ -405,12 +435,15 @@ Step-by-step guide to implementing Travel Rule Protocol (TRP) for VASPs, coverin
 ## Lead Magnet #4: CISO Liability Self-Assessment
 
 ### Title
+
 **"The CISO Liability Assessment: 15 Questions That Determine Your Personal Criminal Risk"**
 
 ### Description
+
 Self-assessment based on Sullivan Precedent analysis, helping CISOs evaluate their exposure to criminal prosecution under "willful blindness" doctrine.
 
 ### Target Audience
+
 - CISOs
 - Chief Security Officers
 - VP Security
@@ -419,11 +452,13 @@ Self-assessment based on Sullivan Precedent analysis, helping CISOs evaluate the
 ### Content Outline (8 pages)
 
 **Page 1: Cover**
+
 - Title
 - Subtitle: "Based on United States v. Sullivan (2022) Legal Analysis"
 - Halogate branding
 
 **Page 2: The Sullivan Precedent**
+
 - Joe Sullivan conviction (October 2022)
 - First CISO criminally convicted
 - Charges: Obstruction + misprision
@@ -456,6 +491,7 @@ Self-assessment based on Sullivan Precedent analysis, helping CISOs evaluate the
 □ Do you audit vendors at least annually?
 
 **Scoring**:
+
 - 12-15 Yes: Low Risk 🟢 (You're prepared)
 - 8-11 Yes: Moderate Risk 🟡 (Close gaps soon)
 - 4-7 Yes: High Risk 🟠 (Urgent action needed)
@@ -471,6 +507,7 @@ You have gaps that prosecutors could exploit. Priority: Implement cryptographic 
 
 **High Risk (4-7)**
 You're vulnerable to "willful blindness" claims. Immediate actions:
+
 1. Implement continuous evidence collection
 2. Review and update incident response plan
 3. Consult personal legal counsel
@@ -478,29 +515,34 @@ You're vulnerable to "willful blindness" claims. Immediate actions:
 
 **Extreme Risk (0-3)**
 Your exposure to criminal prosecution is significant. Take immediate action:
+
 1. Book emergency consultation with legal counsel
 2. Implement cryptographic proof system within 30 days
 3. Document everything from today forward
 4. Consider personal liability insurance
 
 **Page 7: The Sullivan Defense (What He Couldn't Prove)**
+
 - Continuous monitoring (he relied on quarterly reports)
 - Timestamped evidence (no cryptographic proof)
 - When he knew (prosecutors reconstructed timeline from emails)
 - What would have saved him: Cryptographic proof of security controls
 
 **Page 8: Next Steps**
+
 - Download full Sullivan Precedent whitepaper
 - See cryptographic proof in action (interactive demo)
 - Take CISO Liability Deep-Dive Assessment (30 questions)
 - CTA: "Book a Free Personal Liability Consultation"
 
 ### Design Notes
+
 - Legal gravitas (serious tone, professional design)
 - Risk color-coding (red = extreme, green = low)
 - Sullivan case photos/imagery
 
 ### File Details
+
 - Format: PDF
 - Pages: 8
 - File size: < 1MB
@@ -511,15 +553,18 @@ Your exposure to criminal prosecution is significant. Take immediate action:
 ## Lead Magnet #5: Blog Post PDF Exports
 
 ### Strategy
+
 Convert each blog post to a professionally designed PDF for download (gated behind email capture).
 
 ### Blog Posts to Convert:
+
 1. **MiCA Authorization: The €15M License Nobody's Ready For** (PDF: 12 pages)
 2. **DORA Compliance: Your ICT Risk Management Framework** (PDF: 10 pages)
 3. **Travel Rule for VASPs: Implementation Guide** (PDF: 15 pages)
 4. **DAO Compliance Under MiCA** (PDF: 8 pages)
 
 ### PDF Design Template:
+
 - Cover page with blog post title + Halogate branding
 - Table of contents
 - Body content (reformatted for print/PDF reading)
@@ -528,6 +573,7 @@ Convert each blog post to a professionally designed PDF for download (gated behi
 - Final page: CTA ("Want to automate this?" + demo link)
 
 ### File Naming Convention:
+
 - `Halogate_Blog_[Topic]_[Year].pdf`
 - Example: `Halogate_Blog_MiCA_Authorization_2026.pdf`
 
@@ -536,6 +582,7 @@ Convert each blog post to a professionally designed PDF for download (gated behi
 ## Lead Magnet #6: Compliance Templates Library
 
 ### Title
+
 **"Compliance Templates Pack: 12 Ready-to-Use Policies & Procedures for MiCA/DORA"**
 
 ### Contents (ZIP file with 12 Word docs):
@@ -554,12 +601,14 @@ Convert each blog post to a professionally designed PDF for download (gated behi
 12. **Risk Register Template** (Excel spreadsheet)
 
 ### Delivery:
+
 - ZIP file download
 - Includes README with instructions
 - Each template has [FILL IN] sections highlighted
 - Microsoft Word format (editable)
 
 ### File Details:
+
 - Format: ZIP (contains 12 .docx + 1 .xlsx)
 - Total size: < 5MB
 - Filename: `Halogate_Compliance_Templates_Pack_2026.zip`
@@ -569,6 +618,7 @@ Convert each blog post to a professionally designed PDF for download (gated behi
 ## Implementation Checklist
 
 ### Design & Production:
+
 - [ ] Hire designer (Fiverr, Upwork) or use Canva Pro
 - [ ] Create brand style guide (fonts, colors, logo placement)
 - [ ] Design lead magnet #1 (MiCA Checklist)
@@ -579,6 +629,7 @@ Convert each blog post to a professionally designed PDF for download (gated behi
 - [ ] Create templates pack (Word docs)
 
 ### Website Integration:
+
 - [ ] Create download landing pages for each lead magnet
 - [ ] Add email capture forms (name, email, company, role)
 - [ ] Integrate with SendGrid (auto-send PDF after signup)
@@ -586,6 +637,7 @@ Convert each blog post to a professionally designed PDF for download (gated behi
 - [ ] Add download CTAs to LinkedIn posts
 
 ### Lead Capture Flow:
+
 - [ ] User clicks "Download [Lead Magnet]"
 - [ ] Landing page with preview + benefits
 - [ ] Email capture form (required fields)
@@ -594,6 +646,7 @@ Convert each blog post to a professionally designed PDF for download (gated behi
 - [ ] Trigger nurture sequence (3-4 emails)
 
 ### Analytics & Tracking:
+
 - [ ] Track download page visits (GA4)
 - [ ] Track form submissions (conversion rate)
 - [ ] Track email opens (SendGrid)
@@ -603,17 +656,18 @@ Convert each blog post to a professionally designed PDF for download (gated behi
 
 ## Lead Magnet Performance Targets
 
-| Lead Magnet | Monthly Downloads | Email Capture Rate | Demo Conversion |
-|-------------|-------------------|-------------------|-----------------|
-| MiCA Checklist | 150-200 | 35% | 15% |
-| DORA Assessment | 100-150 | 40% | 20% |
-| Travel Rule Guide | 80-120 | 30% | 10% |
-| CISO Liability | 200-300 | 45% | 25% |
-| Blog Post PDFs | 100-200 | 30% | 8% |
-| Templates Pack | 60-100 | 50% | 30% |
-| **Total** | **690-1,070/mo** | **38% avg** | **18% avg** |
+| Lead Magnet       | Monthly Downloads | Email Capture Rate | Demo Conversion |
+| ----------------- | ----------------- | ------------------ | --------------- |
+| MiCA Checklist    | 150-200           | 35%                | 15%             |
+| DORA Assessment   | 100-150           | 40%                | 20%             |
+| Travel Rule Guide | 80-120            | 30%                | 10%             |
+| CISO Liability    | 200-300           | 45%                | 25%             |
+| Blog Post PDFs    | 100-200           | 30%                | 8%              |
+| Templates Pack    | 60-100            | 50%                | 30%             |
+| **Total**         | **690-1,070/mo**  | **38% avg**        | **18% avg**     |
 
 **Expected Results**:
+
 - 690-1,070 downloads/month = 690-1,070 leads captured
 - 18% demo conversion = 124-193 demo bookings/month from lead magnets
 
@@ -622,6 +676,7 @@ Convert each blog post to a professionally designed PDF for download (gated behi
 ## File Deliverables
 
 **Created Files**:
+
 1. `/docs/lead-magnets/MiCA_Compliance_Checklist_OUTLINE.md`
 2. `/docs/lead-magnets/DORA_Readiness_Assessment_OUTLINE.md`
 3. `/docs/lead-magnets/Travel_Rule_Implementation_Guide_OUTLINE.md`
@@ -630,6 +685,7 @@ Convert each blog post to a professionally designed PDF for download (gated behi
 6. `/docs/lead-magnets/Compliance_Templates_Pack_LIST.md`
 
 **Design Files** (to be created by designer):
+
 - `/assets/lead-magnets/MiCA_Checklist.pdf`
 - `/assets/lead-magnets/DORA_Assessment.pdf`
 - `/assets/lead-magnets/Travel_Rule_Guide.pdf`

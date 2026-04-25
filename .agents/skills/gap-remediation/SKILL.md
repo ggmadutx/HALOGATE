@@ -6,9 +6,11 @@ description: AI-generated step-by-step remediation plans for compliance gaps wit
 # Gap Remediation Skill
 
 ## Purpose
+
 Take existing compliance gaps from gap analysis results and generate detailed, actionable remediation plans with step-by-step implementation guidance, effort estimates, resource requirements, and priority ordering specific to the organization's tech stack and operational context.
 
 ## When to Use
+
 - User has gap analysis results and needs remediation plans
 - Building or extending gap remediation workflows
 - Prioritizing gaps by risk and effort
@@ -18,6 +20,7 @@ Take existing compliance gaps from gap analysis results and generate detailed, a
 ## Remediation Pipeline
 
 ### Step 1: Gap Intake
+
 Pull from Halogate's existing gap analysis data:
 
 ```
@@ -36,7 +39,7 @@ For each gap:
 ### Step 2: Priority Scoring
 
 ```
-Priority Score = (Risk Impact × 0.35) + (Regulatory Urgency × 0.25) + 
+Priority Score = (Risk Impact × 0.35) + (Regulatory Urgency × 0.25) +
                  (Audit Deadline Proximity × 0.20) + (Quick Win Factor × 0.20)
 
 Risk Impact (0-100):
@@ -63,8 +66,9 @@ Quick Win Factor (0-100):
 ### Step 3: Remediation Plan Generation
 
 AI System Prompt:
+
 ```
-You are a compliance implementation specialist. Generate a detailed remediation 
+You are a compliance implementation specialist. Generate a detailed remediation
 plan for the following compliance gap.
 
 Organization context:
@@ -108,13 +112,13 @@ Rules:
 
 ### Step 4: Effort Estimation Framework
 
-| Complexity | Effort Range | Examples |
-|------------|-------------|---------|
-| **Quick Win** | 1-4 hours | Enable MFA, update a policy document, configure a setting |
-| **Simple** | 1-3 days | Write a new policy, implement a logging rule, add access review process |
-| **Moderate** | 1-2 weeks | Deploy a new tool, implement encryption, build a workflow |
-| **Complex** | 2-6 weeks | Architecture change, new system integration, process redesign |
-| **Major** | 1-3 months | Platform migration, comprehensive program build-out, org restructure |
+| Complexity    | Effort Range | Examples                                                                |
+| ------------- | ------------ | ----------------------------------------------------------------------- |
+| **Quick Win** | 1-4 hours    | Enable MFA, update a policy document, configure a setting               |
+| **Simple**    | 1-3 days     | Write a new policy, implement a logging rule, add access review process |
+| **Moderate**  | 1-2 weeks    | Deploy a new tool, implement encryption, build a workflow               |
+| **Complex**   | 2-6 weeks    | Architecture change, new system integration, process redesign           |
+| **Major**     | 1-3 months   | Platform migration, comprehensive program build-out, org restructure    |
 
 ### Step 5: Output Format
 
@@ -122,53 +126,67 @@ Rules:
 ## Remediation Plan
 
 ### Gap: [Control ID] — [Control Title]
+
 ### Framework: [Framework Name]
+
 ### Priority: [P1/P2/P3/P4] — Score: [X/100]
+
 ### Risk: [Critical/High/Medium/Low]
+
 ### Estimated Effort: [X days] | Complexity: [Quick Win/Simple/Moderate/Complex/Major]
+
 ### Target Completion: [Date]
 
 ### Objective
+
 [Specific, measurable description of what "remediated" looks like]
 
 ### Prerequisites
+
 - [ ] [Prerequisite 1]
 - [ ] [Prerequisite 2]
 
 ### Implementation Steps
 
 #### Phase 1: [Phase Name] (Days 1-X)
-| Step | Action | Role | Effort | Deliverable |
-|------|--------|------|--------|-------------|
-| 1.1 | [Action] | [Role] | [Hours] | [Output] |
-| 1.2 | [Action] | [Role] | [Hours] | [Output] |
+
+| Step | Action   | Role   | Effort  | Deliverable |
+| ---- | -------- | ------ | ------- | ----------- |
+| 1.1  | [Action] | [Role] | [Hours] | [Output]    |
+| 1.2  | [Action] | [Role] | [Hours] | [Output]    |
 
 #### Phase 2: [Phase Name] (Days X-Y)
-| Step | Action | Role | Effort | Deliverable |
-|------|--------|------|--------|-------------|
-| 2.1 | [Action] | [Role] | [Hours] | [Output] |
+
+| Step | Action   | Role   | Effort  | Deliverable |
+| ---- | -------- | ------ | ------- | ----------- |
+| 2.1  | [Action] | [Role] | [Hours] | [Output]    |
 
 ### Evidence Requirements
-| Evidence Type | Description | Control Reference |
-|--------------|-------------|-------------------|
-| [Type] | [What to capture] | [Control ID] |
+
+| Evidence Type | Description       | Control Reference |
+| ------------- | ----------------- | ----------------- |
+| [Type]        | [What to capture] | [Control ID]      |
 
 ### Validation Criteria
+
 - [ ] [Testable criterion 1]
 - [ ] [Testable criterion 2]
 
 ### Ongoing Maintenance
-| Activity | Frequency | Responsible |
-|----------|-----------|-------------|
-| [Activity] | [Monthly/Quarterly/Annual] | [Role] |
+
+| Activity   | Frequency                  | Responsible |
+| ---------- | -------------------------- | ----------- |
+| [Activity] | [Monthly/Quarterly/Annual] | [Role]      |
 
 ### Dependencies
+
 - [Control/System] — [Why it's needed]
 
 ### Implementation Risks
-| Risk | Likelihood | Mitigation |
-|------|-----------|------------|
-| [Risk] | [H/M/L] | [Action] |
+
+| Risk   | Likelihood | Mitigation |
+| ------ | ---------- | ---------- |
+| [Risk] | [H/M/L]    | [Action]   |
 ```
 
 ### Batch Remediation Plan (Multiple Gaps)
@@ -177,37 +195,46 @@ Rules:
 ## Remediation Roadmap
 
 ### Summary
+
 - Total gaps: [N]
 - Critical: [N] | High: [N] | Medium: [N] | Low: [N]
 - Estimated total effort: [X person-days]
 - Recommended timeline: [X weeks/months]
 
 ### Priority Order
-| # | Gap ID | Control | Framework | Risk | Effort | Dependencies |
-|---|--------|---------|-----------|------|--------|-------------|
-| 1 | [ID] | [Title] | [FW] | Critical | 2 days | None |
-| 2 | [ID] | [Title] | [FW] | High | 1 week | Gap #1 |
+
+| #   | Gap ID | Control | Framework | Risk     | Effort | Dependencies |
+| --- | ------ | ------- | --------- | -------- | ------ | ------------ |
+| 1   | [ID]   | [Title] | [FW]      | Critical | 2 days | None         |
+| 2   | [ID]   | [Title] | [FW]      | High     | 1 week | Gap #1       |
 
 ### Remediation Waves
+
 #### Wave 1: Quick Wins (Week 1-2)
+
 [Gaps that can be closed fast with minimal resources]
 
 #### Wave 2: Foundation (Week 3-6)
+
 [Core controls that enable other remediations]
 
 #### Wave 3: Build-Out (Week 7-12)
+
 [Complex controls requiring more effort]
 
 #### Wave 4: Optimization (Week 13+)
+
 [Maturity improvements and fine-tuning]
 
 ### Resource Requirements
-| Role | Wave 1 | Wave 2 | Wave 3 | Wave 4 |
-|------|--------|--------|--------|--------|
+
+| Role   | Wave 1 | Wave 2 | Wave 3 | Wave 4 |
+| ------ | ------ | ------ | ------ | ------ |
 | [Role] | [Days] | [Days] | [Days] | [Days] |
 ```
 
 ## Integration Points
+
 - **Gap Analysis**: Pull gaps directly from maturity assessments and certification readiness
 - **Compliance Calendar**: Auto-create tasks with deadlines from remediation plans
 - **Control Library**: Link remediation steps to control implementation status
@@ -217,6 +244,7 @@ Rules:
 - **Resource Planning**: Aggregate effort estimates for capacity planning
 
 ## Halogate-Specific Notes
+
 - AI integrations: OpenAI or Anthropic (both installed)
 - Pull gap data from `complianceStorage` (maturity assessments, certification gaps)
 - Pull audit findings from `auditStorage`

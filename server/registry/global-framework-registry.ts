@@ -221,7 +221,8 @@ export const CROSS_BORDER_MAP: CrossBorderControl[] = [
       NG: {
         framework: "VASP",
         controlId: "ng-sec-vasp",
-        citation: "Nigeria SEC Rules on Issuance, Offering and Custody of Digital Assets (2022) and SEC Accelerated Regulatory Incubation Programme (ARIP, 2024)",
+        citation:
+          "Nigeria SEC Rules on Issuance, Offering and Custody of Digital Assets (2022) and SEC Accelerated Regulatory Incubation Programme (ARIP, 2024)",
         summary:
           "Virtual Asset Service Providers must register with the Nigerian SEC; banks may now provide accounts to licensed VASPs following the December 2023 CBN circular.",
       },
@@ -243,9 +244,7 @@ export const CROSS_BORDER_MAP: CrossBorderControl[] = [
  * Returns the full CrossBorderControl record if the control participates
  * in a known cross-border area, or null if it does not.
  */
-export function lookupCrossBorderMapping(
-  controlId: string
-): CrossBorderControl | null {
+export function lookupCrossBorderMapping(controlId: string): CrossBorderControl | null {
   for (const entry of CROSS_BORDER_MAP) {
     for (const j of Object.keys(entry.mappings) as Jurisdiction[]) {
       if (entry.mappings[j].controlId === controlId) return entry;
@@ -265,7 +264,7 @@ export function lookupCrossBorderMapping(
  */
 export function computeJurisdictionConvergence(
   declaredJurisdictions: Jurisdiction[],
-  satisfiedControlIds: Set<string>
+  satisfiedControlIds: Set<string>,
 ): { score: number; areas: { area: string; covered: Jurisdiction[]; missing: Jurisdiction[] }[] } {
   if (declaredJurisdictions.length === 0) return { score: 0, areas: [] };
   const areas = CROSS_BORDER_MAP.map((entry) => {

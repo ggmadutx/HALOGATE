@@ -1,4 +1,5 @@
 # Crypto Law Firm Alliance Outreach
+
 **Target:** Anderson Kill, Debevoise, Reed Smith, MME, Eversheds Sutherland
 
 ---
@@ -18,12 +19,14 @@ I'm [Your Name] from Halogate – we build compliance automation for crypto comp
 **What if** we gave your clients both: your legal expertise + our automation platform?
 
 **Example:**
+
 - You advise on MiCA authorization strategy
 - We provide the compliance control plane to execute
 - Client gets both guidance + tooling in one engagement
 - You earn referral fees on recurring subscriptions
 
 **Value for your practice:**
+
 - Expand service offering without hiring GRC staff
 - Differentiate from firms that only provide legal memos
 - Recurring revenue stream (vs. billable hours cap)
@@ -45,12 +48,14 @@ Hi [First Name],
 Following up on my note about partnering on crypto compliance.
 
 **Specific proposal:** Co-author a comprehensive MiCA implementation guide:
+
 - **Your contribution:** Legal interpretation, authorization process, regulatory strategy
 - **Our contribution:** Technical controls, evidence templates, automation workflow
 - **Format:** 30-page PDF, gated lead magnet for both firms
 - **Distribution:** Your client base + our network + LinkedIn promotion
 
 **Why this works:**
+
 - Positions both firms as MiCA thought leaders
 - Generates qualified leads for both sides
 - Demonstrates end-to-end capability (legal + technical)
@@ -90,17 +95,20 @@ As discussed on our call, here's the proposed referral program structure:
    - Example: 10 referrals/year = $90K+ in recurring revenue
 
 **Attribution Model:**
+
 - **Direct referral** (you send intro): 15% recurring
 - **Co-sell** (joint engagement): 10% recurring
 - **Client mentions your firm**: 5% courtesy fee
 
 **What We Provide:**
+
 - Co-branded sales collateral for your BD team
 - Dedicated partner success manager
 - Quarterly co-marketing content (webinar, blog, etc.)
 - Your logo on halogate.io/partners
 
 **Next Steps:**
+
 1. Review draft partnership agreement (attached)
 2. Identify 2-3 pilot clients for Q1
 3. Co-author first thought leadership piece
@@ -124,12 +132,14 @@ Now that our partnership is live, let's launch a co-marketing initiative that dr
 **Proposal: MiCA Monthly Webinar Series**
 
 **Format:**
+
 - Monthly 60-min webinar (Jan-Jun 2026)
 - You present legal updates, we demo technical implementation
 - Q&A with both teams
 - Recording gated as lead magnet
 
 **Topics:**
+
 1. Jan: MiCA Authorization Process End-to-End
 2. Feb: DORA Compliance for Crypto Exchanges
 3. Mar: Travel Rule Implementation Workshop
@@ -138,17 +148,20 @@ Now that our partnership is live, let's launch a co-marketing initiative that dr
 6. Jun: MiCA Enforcement: What We're Seeing
 
 **Lead Gen:**
+
 - Target: 100-150 attendees per webinar
 - Email registration (shared lead list)
 - Recording + slides as gated content
 - LinkedIn promotion from both firms
 
 **Cost Split:**
+
 - Webinar platform: $200/month (split 50/50)
 - Promotion: In-kind (both teams promote)
 - Speakers: No cost (our teams)
 
 **Expected ROI:**
+
 - 600+ qualified leads over 6 months
 - 30-50 sales conversations
 - 5-10 closed deals (split between firms)
@@ -169,15 +182,18 @@ Hi [First Name],
 Quick update on our partnership – we're seeing strong results with your client referrals.
 
 **Recent Success: [Client Name]**
+
 - **Challenge:** Needed MiCA CASP authorization in 6 months
 - **Your Role:** Legal strategy, application prep, regulatory liaison
 - **Our Role:** Compliance platform, evidence collection, control automation
 - **Result:** Application submitted on time, 80% of evidence automated
 
 **Client Feedback:**
+
 > "[Law Firm] provided excellent legal guidance, and Halogate gave us the tools to execute. We couldn't have done it without both partners working together."
 
 **Opportunity:** Turn this into a case study?
+
 - Joint blog post (500 words)
 - Client interview/quotes (we'll handle)
 - Distribution via both firms
@@ -204,20 +220,24 @@ Best,
 | Client mention | 5% one-time | First year only |
 
 **Minimum Payout:**
+
 - Quarterly payments if balance >$1,000
 - Annual true-up for smaller amounts
 - Net 30 payment terms
 
 **Obligations:**
+
 - **Law Firm:** Provide legal advisory, refer technical implementation, co-market (1x/quarter minimum)
 - **Halogate:** Provide platform, training, revenue reporting, co-market (1x/quarter minimum)
 
 **Term:**
+
 - 2 years initial
 - Auto-renews annually
 - 60-day termination notice
 
 **Non-Compete:**
+
 - Law firm remains free to recommend other compliance tools
 - Halogate remains free to partner with other law firms
 - No exclusivity on either side
@@ -226,40 +246,45 @@ Best,
 
 ## Co-Marketing Calendar (6 Months)
 
-| Month | Activity | Lead Owner | Deliverable |
-|-------|----------|------------|-------------|
-| **Jan** | Partnership announcement | Both | Press release, LinkedIn posts |
-| **Feb** | Co-authored blog post | Halogate | "MiCA Implementation: Legal + Technical Roadmap" |
-| **Mar** | Webinar #1 | Law Firm | "MiCA Authorization Process" |
-| **Apr** | Case study | Halogate | Joint client success story |
-| **May** | Webinar #2 | Law Firm | "DORA for Crypto Companies" |
-| **Jun** | Whitepaper | Both | "The Complete MiCA Compliance Guide" |
+| Month   | Activity                 | Lead Owner | Deliverable                                      |
+| ------- | ------------------------ | ---------- | ------------------------------------------------ |
+| **Jan** | Partnership announcement | Both       | Press release, LinkedIn posts                    |
+| **Feb** | Co-authored blog post    | Halogate   | "MiCA Implementation: Legal + Technical Roadmap" |
+| **Mar** | Webinar #1               | Law Firm   | "MiCA Authorization Process"                     |
+| **Apr** | Case study               | Halogate   | Joint client success story                       |
+| **May** | Webinar #2               | Law Firm   | "DORA for Crypto Companies"                      |
+| **Jun** | Whitepaper               | Both       | "The Complete MiCA Compliance Guide"             |
 
 ---
 
 ## Target Law Firm Details
 
 ### **Anderson Kill (Stephen Palley)**
+
 - **Focus:** Crypto litigation, regulatory defense
 - **Angle:** Your clients are getting sued/investigated. We help them show compliance posture.
 - **Entry:** Thought leadership collaboration (Stephen has strong Twitter presence)
 
 ### **Debevoise & Plimpton**
+
 - **Focus:** Enterprise crypto clients (banks, large funds)
 - **Angle:** White-glove compliance for institutional players
 - **Entry:** Through Digital Assets Group partnership program
 
 ### **Reed Smith**
+
 - **Focus:** FinTech + Digital Assets practice
 - **Angle:** Co-author MiCA implementation content
 - **Entry:** Regulatory webinar series
 
 ### **MME (Switzerland)**
+
 - **Focus:** Crypto Valley, Swiss/EU regulatory bridge
 - **Angle:** Swiss entities expanding to EU (MiCA compliance)
 - **Entry:** Founder outreach (smaller firm, more agile)
 
 ### **Eversheds Sutherland**
+
 - **Focus:** Blockchain & Digital Assets, DORA expertise
 - **Angle:** DORA implementation guide for crypto firms
 - **Entry:** London office (EU regulatory focus)
@@ -269,6 +294,7 @@ Best,
 ## Success Metrics
 
 **Target (6 Months):**
+
 - Discovery calls with law firms: 5
 - Partnership agreements signed: 2-3
 - Client referrals received: 8-12
@@ -287,6 +313,7 @@ Best,
 ---
 
 **Next Steps:**
+
 1. Send Email 1 to all 5 firms (this week)
 2. Follow up with Email 2 after 5-7 days
 3. Schedule discovery calls with interested firms

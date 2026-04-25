@@ -10,7 +10,7 @@ import { eq, and } from "drizzle-orm";
 
 /**
  * DSAR Execution Agent (2026 Edition)
- * 
+ *
  * Automates the full lifecycle of Data Subject Access Requests (DSAR).
  * Functions as a "Killer Feature" for jurisdictional compliance (NDPA/GDPR/CCPA).
  */
@@ -38,8 +38,10 @@ class DSARAgent {
     // In production, we'd iterate through all tables in the data inventory.
     // Here we simulate a platform-wide scan using the PII Protection Service.
     const findings = await piiProtectionService.scanByEmail(orgId, email);
-    
-    logger.info(`[DSARAgent] Discovery complete. Found ${findings.length} data assets for [${email}]`);
+
+    logger.info(
+      `[DSARAgent] Discovery complete. Found ${findings.length} data assets for [${email}]`,
+    );
     return findings;
   }
 
@@ -51,20 +53,20 @@ class DSARAgent {
 
     const request = await db.query.dsarRequests.findFirst({
       where: eq(dsarRequests.id, requestId),
-      with: { orgProfile: true }
+      with: { orgProfile: true },
     });
 
     if (!request) throw new Error(`DSAR request [${requestId}] not found.`);
 
     // 1. Determine Jurisdiction via Sovereignty Pulse
     const jurisdiction = sovereigntyPulseAgent.mapOrgToJurisdiction(request.orgProfile);
-    
+
     // 2. Fetch the correct response template
     const template = await db.query.dsarResponseTemplates.findFirst({
       where: and(
         eq(dsarResponseTemplates.orgProfileId, request.orgProfileId),
-        eq(dsarResponseTemplates.jurisdiction, jurisdiction.toLowerCase())
-      )
+        eq(dsarResponseTemplates.jurisdiction, jurisdiction.toLowerCase()),
+      ),
     });
 
     if (!template) {

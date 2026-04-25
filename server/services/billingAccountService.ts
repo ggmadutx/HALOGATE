@@ -4,11 +4,14 @@ import { eq } from "drizzle-orm";
 import { logger } from "../logger";
 
 // Tier-based billing account settings
-const TIER_BILLING_CONFIG: Record<string, {
-  paymentTerms: "net_15" | "net_30" | "net_45" | "net_60" | "due_on_receipt";
-  billingCycleFrequency: "monthly" | "quarterly" | "annual";
-  creditLimit: string;
-}> = {
+const TIER_BILLING_CONFIG: Record<
+  string,
+  {
+    paymentTerms: "net_15" | "net_30" | "net_45" | "net_60" | "due_on_receipt";
+    billingCycleFrequency: "monthly" | "quarterly" | "annual";
+    creditLimit: string;
+  }
+> = {
   diy: {
     paymentTerms: "net_15",
     billingCycleFrequency: "monthly",
@@ -39,7 +42,7 @@ const TIER_BILLING_CONFIG: Record<string, {
 /**
  * Creates a billing account for an organization based on its subscription tier.
  * This function is idempotent - if a billing account already exists, it returns the existing one.
- * 
+ *
  * @param orgProfileId - The organization profile ID
  * @param tier - The subscription tier (diy, starter, professional, enterprise, custom)
  * @param orgName - The organization name (optional, used for billing name)
@@ -48,7 +51,7 @@ const TIER_BILLING_CONFIG: Record<string, {
 export async function createBillingAccountForOrg(
   orgProfileId: string,
   tier: string | null | undefined,
-  orgName?: string | null
+  orgName?: string | null,
 ): Promise<{ billingAccount: any; created: boolean }> {
   // Check if billing account already exists (idempotent)
   const existingAccounts = await db
@@ -86,7 +89,9 @@ export async function createBillingAccountForOrg(
     })
     .returning();
 
-  logger.info(`[BillingAccount] Created billing account ${newAccount.id} for org ${orgProfileId} (tier: ${effectiveTier})`);
+  logger.info(
+    `[BillingAccount] Created billing account ${newAccount.id} for org ${orgProfileId} (tier: ${effectiveTier})`,
+  );
 
   return { billingAccount: newAccount, created: true };
 }
@@ -94,15 +99,14 @@ export async function createBillingAccountForOrg(
 /**
  * Ensures an organization has a billing account.
  * Creates one if it doesn't exist.
- * 
+ *
  * @param orgProfileId - The organization profile ID
  */
-export async function ensureBillingAccountExists(orgProfileId: string): Promise<{ billingAccount: any; created: boolean }> {
+export async function ensureBillingAccountExists(
+  orgProfileId: string,
+): Promise<{ billingAccount: any; created: boolean }> {
   // Get org profile to determine tier
-  const [org] = await db
-    .select()
-    .from(orgProfiles)
-    .where(eq(orgProfiles.id, orgProfileId));
+  const [org] = await db.select().from(orgProfiles).where(eq(orgProfiles.id, orgProfileId));
 
   if (!org) {
     throw new Error(`Organization ${orgProfileId} not found`);
@@ -113,7 +117,7 @@ export async function ensureBillingAccountExists(orgProfileId: string): Promise<
 
 /**
  * Checks if a billing account exists for an organization.
- * 
+ *
  * @param orgProfileId - The organization profile ID
  * @returns True if billing account exists, false otherwise
  */

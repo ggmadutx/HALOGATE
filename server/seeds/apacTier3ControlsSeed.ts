@@ -35,15 +35,18 @@ export async function seedApacTier3ControlsToComplianceControls() {
 
   // Combine all APAC Tier 3 controls with framework identification
   const allApacTier3Controls = [
-    ...chinaPIPLControls.map(control => ({ ...control, frameworkName: "China PIPL" })),
-    ...indiaDPDPAControls.map(control => ({ ...control, frameworkName: "India DPDPA" })),
-    ...thailandPDPAControls.map(control => ({ ...control, frameworkName: "Thailand PDPA" })),
-    ...australiaASICControls.map(control => ({ ...control, frameworkName: "Australia ASIC" })),
-    ...australiaPrivacyActControls.map(control => ({ ...control, frameworkName: "Australia Privacy Act" })),
+    ...chinaPIPLControls.map((control) => ({ ...control, frameworkName: "China PIPL" })),
+    ...indiaDPDPAControls.map((control) => ({ ...control, frameworkName: "India DPDPA" })),
+    ...thailandPDPAControls.map((control) => ({ ...control, frameworkName: "Thailand PDPA" })),
+    ...australiaASICControls.map((control) => ({ ...control, frameworkName: "Australia ASIC" })),
+    ...australiaPrivacyActControls.map((control) => ({
+      ...control,
+      frameworkName: "Australia Privacy Act",
+    })),
   ];
 
   // Transform to compliance_controls table schema
-  const complianceControlRecords = allApacTier3Controls.map(control => ({
+  const complianceControlRecords = allApacTier3Controls.map((control) => ({
     controlId: control.id,
     name: control.name,
     description: control.description || null,
@@ -52,13 +55,20 @@ export async function seedApacTier3ControlsToComplianceControls() {
     domain: control.domain || null,
     framework: control.framework || control.frameworkName,
     regulatoryReference: null,
-    severity: control.priority === "critical" ? "critical" : control.priority === "high" ? "high" : "medium",
+    severity:
+      control.priority === "critical"
+        ? "critical"
+        : control.priority === "high"
+          ? "high"
+          : "medium",
     implementationStatus: "not_started",
     evidence: control.evidenceRequired ? JSON.stringify(control.evidenceRequired) : null,
-    notes: control.testingProcedure ? JSON.stringify({
-      testingProcedure: control.testingProcedure,
-      implementationGuidance: control.implementationGuidance,
-    }) : null,
+    notes: control.testingProcedure
+      ? JSON.stringify({
+          testingProcedure: control.testingProcedure,
+          implementationGuidance: control.implementationGuidance,
+        })
+      : null,
   }));
 
   // Insert controls into compliance_controls table in batches
@@ -68,12 +78,16 @@ export async function seedApacTier3ControlsToComplianceControls() {
     await db.insert(complianceControls).values(batch).onConflictDoNothing();
   }
 
-  logger.info(`  ✅ Seeded ${complianceControlRecords.length} APAC Tier 3 controls to compliance_controls table`);
+  logger.info(
+    `  ✅ Seeded ${complianceControlRecords.length} APAC Tier 3 controls to compliance_controls table`,
+  );
   logger.info(`    China PIPL: ${APAC_TIER3_CONTROL_SUMMARY.byFramework["CN-PIPL"]} controls`);
   logger.info(`    India DPDPA: ${APAC_TIER3_CONTROL_SUMMARY.byFramework["IN-DPDPA"]} controls`);
   logger.info(`    Thailand PDPA: ${APAC_TIER3_CONTROL_SUMMARY.byFramework["TH-PDPA"]} controls`);
   logger.info(`    Australia ASIC: ${APAC_TIER3_CONTROL_SUMMARY.byFramework["AU-ASIC"]} controls`);
-  logger.info(`    Australia Privacy Act: ${APAC_TIER3_CONTROL_SUMMARY.byFramework["AU-PrivacyAct"]} controls`);
+  logger.info(
+    `    Australia Privacy Act: ${APAC_TIER3_CONTROL_SUMMARY.byFramework["AU-PrivacyAct"]} controls`,
+  );
   logger.info(`    Total: ${APAC_TIER3_CONTROL_SUMMARY.totalControls} controls`);
 }
 

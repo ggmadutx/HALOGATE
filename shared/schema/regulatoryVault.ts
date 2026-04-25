@@ -4,7 +4,7 @@ import { z } from "zod";
 
 /**
  * Regulatory Vault (The Source of Truth)
- * 
+ *
  * Stores immutable chunks of primary legal text (MiCA, DORA, GDPR, etc.).
  * Includes embeddings for semantic RAG search.
  */
@@ -19,7 +19,10 @@ export const regulatoryVault = pgTable("regulatory_vault", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const insertRegulatoryVaultSchema = createInsertSchema(regulatoryVault).omit({ id: true, createdAt: true });
+export const insertRegulatoryVaultSchema = createInsertSchema(regulatoryVault).omit({
+  id: true,
+  createdAt: true,
+});
 export const selectRegulatoryVaultSchema = createSelectSchema(regulatoryVault);
 export type RegulatoryVaultEntry = typeof regulatoryVault.$inferSelect;
 export type InsertRegulatoryVaultEntry = z.infer<typeof insertRegulatoryVaultSchema>;

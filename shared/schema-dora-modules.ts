@@ -21,7 +21,9 @@ export const doraIctThirdPartyRegister = pgTable("dora_ict_third_party_register"
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertDoraIctThirdPartyRegisterSchema = createInsertSchema(doraIctThirdPartyRegister).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertDoraIctThirdPartyRegisterSchema = createInsertSchema(
+  doraIctThirdPartyRegister,
+).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertDoraIctThirdPartyRegister = z.infer<typeof insertDoraIctThirdPartyRegisterSchema>;
 export type DoraIctThirdPartyRegister = typeof doraIctThirdPartyRegister.$inferSelect;
 
@@ -45,7 +47,11 @@ export const doraIctIncidentReports = pgTable("dora_ict_incident_reports", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertDoraIctIncidentReportSchema = createInsertSchema(doraIctIncidentReports).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertDoraIctIncidentReportSchema = createInsertSchema(doraIctIncidentReports).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertDoraIctIncidentReport = z.infer<typeof insertDoraIctIncidentReportSchema>;
 export type DoraIctIncidentReport = typeof doraIctIncidentReports.$inferSelect;
 
@@ -67,6 +73,8 @@ export const doraResilienceTestResults = pgTable("dora_resilience_test_results",
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertDoraResilienceTestResultSchema = createInsertSchema(doraResilienceTestResults).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertDoraResilienceTestResultSchema = createInsertSchema(
+  doraResilienceTestResults,
+).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertDoraResilienceTestResult = z.infer<typeof insertDoraResilienceTestResultSchema>;
 export type DoraResilienceTestResult = typeof doraResilienceTestResults.$inferSelect;

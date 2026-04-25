@@ -10,11 +10,7 @@
  */
 
 import { db } from "../db";
-import {
-  complianceControls,
-  crossFrameworkMappings,
-  controlMappingAuditLog,
-} from "@shared/schema";
+import { complianceControls, crossFrameworkMappings, controlMappingAuditLog } from "@shared/schema";
 import { eq, and, inArray, sql } from "drizzle-orm";
 import { logger } from "../logger";
 import { forensicLedgerService } from "./forensicLedgerService";
@@ -38,9 +34,11 @@ export class ControlInheritanceService {
     orgProfileId: string,
     sourceControlId: string, // The human-readable ID like 'CC6.1'
     sourceFramework: string,
-    performedBy: number
+    performedBy: number,
   ): Promise<InheritanceResult> {
-    logger.info(`[ControlInheritance] Starting legacy inheritance from ${sourceFramework}:${sourceControlId} for org ${orgProfileId}`);
+    logger.info(
+      `[ControlInheritance] Starting legacy inheritance from ${sourceFramework}:${sourceControlId} for org ${orgProfileId}`,
+    );
 
     const result: InheritanceResult = {
       sourceControlId,
@@ -57,71 +55,76 @@ export class ControlInheritanceService {
           and(
             eq(crossFrameworkMappings.sourceFramework, sourceFramework),
             eq(crossFrameworkMappings.sourceControlId, sourceControlId),
-            eq(crossFrameworkMappings.isActive, true)
-          )
+            eq(crossFrameworkMappings.isActive, true),
+          ),
         );
 
       if (mappings.length === 0) {
-        logger.debug(`[ControlInheritance] No mappings found for ${sourceFramework}:${sourceControlId}`);
+        logger.debug(
+          `[ControlInheritance] No mappings found for ${sourceFramework}:${sourceControlId}`,
+        );
         return result;
       }
 
       // 2. Identify target frameworks/controls
-      const targets = mappings.map(m => ({
+      const targets = mappings.map((m) => ({
         framework: m.targetFramework,
         controlId: m.targetControlId,
         strength: m.mappingStrength,
       }));
 
-        // CONFLICT RESOLVER: If mapping is a conflict, we do NOT propagate 'implemented' status.
-        if (target.strength === 'conflict') {
-          logger.warn(`[ControlInheritance] Mapping CONFLICT detected for ${sourceFramework}:${sourceControlId} -> ${target.framework}:${target.controlId}. Skipping auto-inheritance.`);
-          
-          // [Forensic Anchoring] Log the CONFLICT in the forensic ledger
-          await forensicLedgerService.logAgentDecision(
-            "inheritance-engine",
-            "CONFLICT_DETECTED",
-            {
-              source: `${sourceFramework}:${sourceControlId}`,
-              target: `${target.framework}:${target.controlId}`,
-              reason: "Jurisdictional Clash",
-              citations: [
-                `Conflict: ${sourceFramework} vs ${target.framework}`,
-                `Rule: NG-NDPA Data Privacy vs EU-MiCA Compliance`
-              ]
-            },
-            orgProfileId,
-            { confidence: 1.0, logicBranch: "conflict-handler" }
-          );
+      // CONFLICT RESOLVER: If mapping is a conflict, we do NOT propagate 'implemented' status.
+      if (target.strength === "conflict") {
+        logger.warn(
+          `[ControlInheritance] Mapping CONFLICT detected for ${sourceFramework}:${sourceControlId} -> ${target.framework}:${target.controlId}. Skipping auto-inheritance.`,
+        );
 
-          await db.update(complianceControls)
-            .set({
-              implementationStatus: 'in_progress', // Flag for follow-up
-              notes: sql`COALESCE(notes, '') || '\n[System] INHERITANCE CONFLICT: Manual remediation required due to jurisdictional clash between ' || ${sourceFramework} || ' and ' || ${target.framework}`
-            })
-            .where(
-              and(
-                eq(complianceControls.orgProfileId, orgProfileId),
-                eq(complianceControls.framework, target.framework),
-                eq(complianceControls.controlId, target.controlId)
-              )
-            );
-          continue;
+        // [Forensic Anchoring] Log the CONFLICT in the forensic ledger
+        await forensicLedgerService.logAgentDecision(
+          "inheritance-engine",
+          "CONFLICT_DETECTED",
+          {
+            source: `${sourceFramework}:${sourceControlId}`,
+            target: `${target.framework}:${target.controlId}`,
+            reason: "Jurisdictional Clash",
+            citations: [
+              `Conflict: ${sourceFramework} vs ${target.framework}`,
+              `Rule: NG-NDPA Data Privacy vs EU-MiCA Compliance`,
+            ],
+          },
+          orgProfileId,
+          { confidence: 1.0, logicBranch: "conflict-handler" },
+        );
 
-        const [updated] = await db
+        await db
           .update(complianceControls)
           .set({
-            implementationStatus: 'implemented',
-            updatedAt: new Date(),
-            notes: sql`COALESCE(notes, '') || '\n[System] Inherited status from ' || ${sourceFramework} || ':' || ${sourceControlId} || ' (Mapping strength: ' || ${target.strength} || ')'`
+            implementationStatus: "in_progress", // Flag for follow-up
+            notes: sql`COALESCE(notes, '') || '\n[System] INHERITANCE CONFLICT: Manual remediation required due to jurisdictional clash between ' || ${sourceFramework} || ' and ' || ${target.framework}`,
           })
           .where(
             and(
               eq(complianceControls.orgProfileId, orgProfileId),
               eq(complianceControls.framework, target.framework),
               eq(complianceControls.controlId, target.controlId),
-              sql`implementation_status != 'implemented'`
-            )
+            ),
+          );
+        continue;
+
+        const [updated] = await db
+          .update(complianceControls)
+          .set({
+            implementationStatus: "implemented",
+            updatedAt: new Date(),
+            notes: sql`COALESCE(notes, '') || '\n[System] Inherited status from ' || ${sourceFramework} || ':' || ${sourceControlId} || ' (Mapping strength: ' || ${target.strength} || ')'`,
+          })
+          .where(
+            and(
+              eq(complianceControls.orgProfileId, orgProfileId),
+              eq(complianceControls.framework, target.framework),
+              eq(complianceControls.controlId, target.controlId),
+              sql`implementation_status != 'implemented'`,
+            ),
           )
           .returning();
 
@@ -129,7 +132,7 @@ export class ControlInheritanceService {
           result.propagatedTo.push({
             targetControlId: target.controlId,
             targetFramework: target.framework,
-            status: 'implemented',
+            status: "implemented",
           });
 
           // [Forensic Anchoring] Log the inheritance in the forensic ledger for Sovereign V&V
@@ -142,21 +145,24 @@ export class ControlInheritanceService {
               strength: target.strength,
               citations: [
                 `Mapping: ${sourceFramework} -> ${target.framework}`,
-                `Authoritative Source: shared/regulatoryData.ts`
-              ]
+                `Authoritative Source: shared/regulatoryData.ts`,
+              ],
             },
             orgProfileId,
-            { confidence: target.strength === 'strong' ? 1.0 : target.strength === 'moderate' ? 0.8 : 0.6 }
+            {
+              confidence:
+                target.strength === "strong" ? 1.0 : target.strength === "moderate" ? 0.8 : 0.6,
+            },
           );
 
           // Log the inheritance in the audit log
           await db.insert(controlMappingAuditLog).values({
-            mappingId: 'inheritance-engine',
-            action: 'auto_approved',
+            mappingId: "inheritance-engine",
+            action: "auto_approved",
             performedBy,
-            performedByType: 'system',
-            previousStatus: 'not_started',
-            newStatus: 'implemented',
+            performedByType: "system",
+            previousStatus: "not_started",
+            newStatus: "implemented",
             reason: `Automated inheritance from ${sourceFramework}:${sourceControlId}`,
             changeDetails: {
               sourceFramework,
@@ -169,9 +175,10 @@ export class ControlInheritanceService {
         }
       }
 
-      logger.info(`[ControlInheritance] Successfully propagated status from ${sourceFramework}:${sourceControlId} to ${result.propagatedTo.length} target controls`);
+      logger.info(
+        `[ControlInheritance] Successfully propagated status from ${sourceFramework}:${sourceControlId} to ${result.propagatedTo.length} target controls`,
+      );
       return result;
-
     } catch (error) {
       logger.error(`[ControlInheritance] Error during inheritance loop:`, error);
       throw error;
@@ -182,12 +189,9 @@ export class ControlInheritanceService {
    * Bulk inheritance loop for an entire organization.
    * Useful during onboarding or framework additions.
    */
-  static async runFullInheritanceLoop(
-    orgProfileId: string,
-    performedBy: number
-  ): Promise<number> {
+  static async runFullInheritanceLoop(orgProfileId: string, performedBy: number): Promise<number> {
     logger.info(`[ControlInheritance] Running full inheritance loop for org ${orgProfileId}`);
-    
+
     // 1. Find all implemented controls
     const implementedControls = await db
       .select()
@@ -195,8 +199,8 @@ export class ControlInheritanceService {
       .where(
         and(
           eq(complianceControls.orgProfileId, orgProfileId),
-          eq(complianceControls.implementationStatus, 'implemented')
-        )
+          eq(complianceControls.implementationStatus, "implemented"),
+        ),
       );
 
     let totalPropagated = 0;
@@ -207,12 +211,14 @@ export class ControlInheritanceService {
         orgProfileId,
         control.controlId,
         control.framework,
-        performedBy
+        performedBy,
       );
       totalPropagated += result.propagatedTo.length;
     }
 
-    logger.info(`[ControlInheritance] Full loop complete. Total controls propagated: ${totalPropagated}`);
+    logger.info(
+      `[ControlInheritance] Full loop complete. Total controls propagated: ${totalPropagated}`,
+    );
     return totalPropagated;
   }
 }

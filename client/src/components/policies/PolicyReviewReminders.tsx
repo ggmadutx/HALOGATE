@@ -40,7 +40,10 @@ interface PolicyReviewRemindersProps {
   onPolicySelect?: (policy: Policy) => void;
 }
 
-export function PolicyReviewReminders({ compact = false, onPolicySelect }: PolicyReviewRemindersProps) {
+export function PolicyReviewReminders({
+  compact = false,
+  onPolicySelect,
+}: PolicyReviewRemindersProps) {
   const { toast } = useToast();
 
   const { data: reviewStatus, isLoading } = useQuery<PolicyReviewStatus>({
@@ -56,7 +59,8 @@ export function PolicyReviewReminders({ compact = false, onPolicySelect }: Polic
       queryClient.invalidateQueries({ queryKey: ["/api/policies"] });
       toast({
         title: "Policy Reviewed",
-        description: "The policy has been marked as reviewed and the next review date has been set.",
+        description:
+          "The policy has been marked as reviewed and the next review date has been set.",
       });
     },
     onError: () => {
@@ -82,7 +86,21 @@ export function PolicyReviewReminders({ compact = false, onPolicySelect }: Polic
     );
   }
 
-  const { summary, overdue = [], dueSoon = [] } = reviewStatus || { summary: { overdueCount: 0, dueSoonCount: 0, upcomingCount: 0, noReviewDateCount: 0, totalPolicies: 0 }, overdue: [], dueSoon: [] };
+  const {
+    summary,
+    overdue = [],
+    dueSoon = [],
+  } = reviewStatus || {
+    summary: {
+      overdueCount: 0,
+      dueSoonCount: 0,
+      upcomingCount: 0,
+      noReviewDateCount: 0,
+      totalPolicies: 0,
+    },
+    overdue: [],
+    dueSoon: [],
+  };
   const hasReminders = summary.overdueCount > 0 || summary.dueSoonCount > 0;
 
   if (compact) {
@@ -107,18 +125,20 @@ export function PolicyReviewReminders({ compact = false, onPolicySelect }: Polic
                   )}
                   {summary.overdueCount > 0 && summary.dueSoonCount > 0 && " and "}
                   {summary.dueSoonCount > 0 && (
-                    <span className="text-amber-600 dark:text-amber-400">{summary.dueSoonCount} due soon</span>
+                    <span className="text-amber-600 dark:text-amber-400">
+                      {summary.dueSoonCount} due soon
+                    </span>
                   )}
                 </p>
-                <p className="text-xs text-muted-foreground">
-                  Policy reviews require attention
-                </p>
+                <p className="text-xs text-muted-foreground">Policy reviews require attention</p>
               </div>
             </div>
-            <Button asChild variant="outline" size="sm" data-testid="button-view-reviews"><Link href="/policies?tab=reviews">
+            <Button asChild variant="outline" size="sm" data-testid="button-view-reviews">
+              <Link href="/policies?tab=reviews">
                 View Reviews
                 <ChevronRight className="h-4 w-4 ml-1" />
-              </Link></Button>
+              </Link>
+            </Button>
           </div>
         </CardContent>
       </Card>
@@ -155,7 +175,13 @@ export function PolicyReviewReminders({ compact = false, onPolicySelect }: Polic
               )}
               {daysUntil !== null && (
                 <Badge
-                  variant={status === "overdue" ? "destructive" : status === "due_soon" ? "secondary" : "outline"}
+                  variant={
+                    status === "overdue"
+                      ? "destructive"
+                      : status === "due_soon"
+                        ? "secondary"
+                        : "outline"
+                  }
                   className="text-xs"
                 >
                   {status === "overdue"
@@ -163,9 +189,7 @@ export function PolicyReviewReminders({ compact = false, onPolicySelect }: Polic
                     : `${daysUntil} days`}
                 </Badge>
               )}
-              {policy.version && (
-                <span className="text-muted-foreground">v{policy.version}</span>
-              )}
+              {policy.version && <span className="text-muted-foreground">v{policy.version}</span>}
             </div>
           </div>
         </div>
@@ -203,7 +227,11 @@ export function PolicyReviewReminders({ compact = false, onPolicySelect }: Polic
               </Badge>
             )}
             {summary.dueSoonCount > 0 && (
-              <Badge variant="secondary" className="bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200" data-testid="badge-due-soon-count">
+              <Badge
+                variant="secondary"
+                className="bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
+                data-testid="badge-due-soon-count"
+              >
                 {summary.dueSoonCount} Due Soon
               </Badge>
             )}
@@ -222,11 +250,7 @@ export function PolicyReviewReminders({ compact = false, onPolicySelect }: Polic
         ) : (
           <Tabs defaultValue={summary.overdueCount > 0 ? "overdue" : "due_soon"}>
             <TabsList className="grid w-full grid-cols-3 mb-4">
-              <TabsTrigger
-                value="overdue"
-                className="relative"
-                data-testid="tab-overdue"
-              >
+              <TabsTrigger value="overdue" className="relative" data-testid="tab-overdue">
                 Overdue
                 {summary.overdueCount > 0 && (
                   <span className="ml-1 text-xs bg-destructive text-destructive-foreground rounded-full px-1.5">
@@ -234,10 +258,7 @@ export function PolicyReviewReminders({ compact = false, onPolicySelect }: Polic
                   </span>
                 )}
               </TabsTrigger>
-              <TabsTrigger
-                value="due_soon"
-                data-testid="tab-due-soon"
-              >
+              <TabsTrigger value="due_soon" data-testid="tab-due-soon">
                 Due Soon
                 {summary.dueSoonCount > 0 && (
                   <span className="ml-1 text-xs bg-amber-500 text-white rounded-full px-1.5">
@@ -245,10 +266,7 @@ export function PolicyReviewReminders({ compact = false, onPolicySelect }: Polic
                   </span>
                 )}
               </TabsTrigger>
-              <TabsTrigger
-                value="timeline"
-                data-testid="tab-timeline"
-              >
+              <TabsTrigger value="timeline" data-testid="tab-timeline">
                 Timeline
               </TabsTrigger>
             </TabsList>
@@ -294,7 +312,9 @@ export function PolicyReviewReminders({ compact = false, onPolicySelect }: Polic
             <div className="flex items-center gap-2 text-sm">
               <RefreshCw className="h-4 w-4 text-muted-foreground" />
               <span className="text-muted-foreground">
-                {summary.noReviewDateCount} {summary.noReviewDateCount === 1 ? "policy has" : "policies have"} no scheduled review date
+                {summary.noReviewDateCount}{" "}
+                {summary.noReviewDateCount === 1 ? "policy has" : "policies have"} no scheduled
+                review date
               </span>
             </div>
           </div>
@@ -309,9 +329,9 @@ function PolicyReviewTimeline({ reviewStatus }: { reviewStatus?: PolicyReviewSta
 
   const { overdue, dueSoon, upcoming } = reviewStatus;
   const allPolicies = [
-    ...overdue.map(p => ({ ...p, category: "overdue" as const })),
-    ...dueSoon.map(p => ({ ...p, category: "due_soon" as const })),
-    ...upcoming.slice(0, 5).map(p => ({ ...p, category: "upcoming" as const })),
+    ...overdue.map((p) => ({ ...p, category: "overdue" as const })),
+    ...dueSoon.map((p) => ({ ...p, category: "due_soon" as const })),
+    ...upcoming.slice(0, 5).map((p) => ({ ...p, category: "upcoming" as const })),
   ].sort((a, b) => {
     const dateA = a.nextReviewDate ? new Date(a.nextReviewDate).getTime() : 0;
     const dateB = b.nextReviewDate ? new Date(b.nextReviewDate).getTime() : 0;
@@ -344,11 +364,7 @@ function PolicyReviewTimeline({ reviewStatus }: { reviewStatus?: PolicyReviewSta
             >
               <div
                 className={`absolute left-2.5 w-3 h-3 rounded-full ring-4 ring-background ${
-                  isOverdue
-                    ? "bg-destructive"
-                    : isDueSoon
-                    ? "bg-amber-500"
-                    : "bg-muted-foreground"
+                  isOverdue ? "bg-destructive" : isDueSoon ? "bg-amber-500" : "bg-muted-foreground"
                 }`}
               />
               <div className="flex-1 min-w-0">
@@ -404,12 +420,16 @@ export function PolicyReviewBanner() {
         <div>
           <p className="font-medium text-sm">
             {summary.overdueCount > 0 && (
-              <span>{summary.overdueCount} policy {summary.overdueCount === 1 ? "is" : "are"} overdue for review</span>
+              <span>
+                {summary.overdueCount} policy {summary.overdueCount === 1 ? "is" : "are"} overdue
+                for review
+              </span>
             )}
             {summary.overdueCount > 0 && summary.dueSoonCount > 0 && " and "}
             {summary.dueSoonCount > 0 && summary.overdueCount === 0 && (
               <span className="text-amber-700 dark:text-amber-300">
-                {summary.dueSoonCount} policy {summary.dueSoonCount === 1 ? "review is" : "reviews are"} due soon
+                {summary.dueSoonCount} policy{" "}
+                {summary.dueSoonCount === 1 ? "review is" : "reviews are"} due soon
               </span>
             )}
             {summary.dueSoonCount > 0 && summary.overdueCount > 0 && (
@@ -420,9 +440,9 @@ export function PolicyReviewBanner() {
           </p>
         </div>
       </div>
-      <Button asChild variant="outline" size="sm" data-testid="button-review-policies"><Link href="/policies?tab=reviews">
-          Review Now
-        </Link></Button>
+      <Button asChild variant="outline" size="sm" data-testid="button-review-policies">
+        <Link href="/policies?tab=reviews">Review Now</Link>
+      </Button>
     </div>
   );
 }

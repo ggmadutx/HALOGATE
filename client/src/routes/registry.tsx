@@ -35,7 +35,12 @@ import {
 } from "./index";
 import type { RouteConfig } from "./index";
 import type { AdminRouteConfig } from "./adminRoutes";
-import type { PremiumFeature, PlatformStaff, PlatformPermissionSection, PlatformStaffRole } from "@shared/schema";
+import type {
+  PremiumFeature,
+  PlatformStaff,
+  PlatformPermissionSection,
+  PlatformStaffRole,
+} from "@shared/schema";
 import { hasPermissionSection } from "@shared/schema";
 
 function PageLoader() {
@@ -51,9 +56,7 @@ function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
   usePageTitle();
   return (
     <MissionControlLayout>
-      <ErrorBoundary>
-        {children}
-      </ErrorBoundary>
+      <ErrorBoundary>{children}</ErrorBoundary>
     </MissionControlLayout>
   );
 }
@@ -62,18 +65,15 @@ function PlatformAdminLayout({ children }: { children: React.ReactNode }) {
   usePageTitle();
   return (
     <AdminCommandCenter>
-      <ErrorBoundary>
-        {children}
-      </ErrorBoundary>
+      <ErrorBoundary>{children}</ErrorBoundary>
     </AdminCommandCenter>
   );
 }
 
-
 function OnboardingGuard({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
   const [location] = useLocation();
-  
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-screen">
@@ -84,7 +84,7 @@ function OnboardingGuard({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
-  
+
   if (user?.isDemo) {
     return <>{children}</>;
   }
@@ -92,7 +92,7 @@ function OnboardingGuard({ children }: { children: React.ReactNode }) {
   if (!user?.orgProfileId && !location.startsWith("/lifecycle/onboarding")) {
     return <Redirect to="/lifecycle/onboarding" />;
   }
-  
+
   return <>{children}</>;
 }
 
@@ -106,7 +106,7 @@ function renderRoute(route: RouteConfig) {
   }
 
   const Component = route.component;
-  
+
   if (route.premiumFeature) {
     return (
       <Route key={route.path} path={route.path}>
@@ -118,7 +118,7 @@ function renderRoute(route: RouteConfig) {
       </Route>
     );
   }
-  
+
   if (route.auditDisclaimer) {
     return (
       <Route key={route.path} path={route.path}>
@@ -130,55 +130,55 @@ function renderRoute(route: RouteConfig) {
       </Route>
     );
   }
-  
+
   return <Route key={route.path} path={route.path} component={Component} />;
 }
 
 export function PublicRouter() {
   return (
     <ErrorBoundary>
-    <Suspense fallback={<PageLoader />}>
-      <Switch>
-        {publicRoutes.map(renderRoute)}
-        {protectedRedirectPaths.map((path) => (
-          <Route key={path} path={path}>
+      <Suspense fallback={<PageLoader />}>
+        <Switch>
+          {publicRoutes.map(renderRoute)}
+          {protectedRedirectPaths.map((path) => (
+            <Route key={path} path={path}>
+              {() => {
+                sessionStorage.setItem("halogate_return_to", path);
+                window.location.href = "/login";
+                return null;
+              }}
+            </Route>
+          ))}
+          <Route path="/guides">
             {() => {
-              sessionStorage.setItem("halogate_return_to", path);
+              window.location.href = "/guidance";
+              return null;
+            }}
+          </Route>
+          <Route path="/guidance/:topic">
+            {() => {
+              sessionStorage.setItem("halogate_return_to", window.location.pathname);
               window.location.href = "/login";
               return null;
             }}
           </Route>
-        ))}
-        <Route path="/guides">
-          {() => {
-            window.location.href = "/guidance";
-            return null;
-          }}
-        </Route>
-        <Route path="/guidance/:topic">
-          {() => {
-            sessionStorage.setItem("halogate_return_to", window.location.pathname);
-            window.location.href = "/login";
-            return null;
-          }}
-        </Route>
-        <Route path="/partners/portal">
-          {() => {
-            sessionStorage.setItem("halogate_return_to", "/partners/portal");
-            window.location.href = "/login";
-            return null;
-          }}
-        </Route>
-        <Route path="/partners/:rest*">
-          {() => {
-            sessionStorage.setItem("halogate_return_to", window.location.pathname);
-            window.location.href = "/login";
-            return null;
-          }}
-        </Route>
-        <Route component={NotFound} />
-      </Switch>
-    </Suspense>
+          <Route path="/partners/portal">
+            {() => {
+              sessionStorage.setItem("halogate_return_to", "/partners/portal");
+              window.location.href = "/login";
+              return null;
+            }}
+          </Route>
+          <Route path="/partners/:rest*">
+            {() => {
+              sessionStorage.setItem("halogate_return_to", window.location.pathname);
+              window.location.href = "/login";
+              return null;
+            }}
+          </Route>
+          <Route component={NotFound} />
+        </Switch>
+      </Suspense>
     </ErrorBoundary>
   );
 }
@@ -195,7 +195,6 @@ export function AuthenticatedRouter() {
             <Route component={NotFound} />
           </Switch>
         </Suspense>
-
       </AuthenticatedLayout>
     </OnboardingGuard>
   );
@@ -230,7 +229,9 @@ function AdminPermissionGuard({
       <div className="flex flex-col items-center justify-center h-64 gap-3 text-muted-foreground">
         <ShieldOff className="h-10 w-10" />
         <p className="text-sm font-medium">You don't have permission to access this section.</p>
-        <p className="text-xs">Required: {requiredPermission.sectionId} ({requiredPermission.access})</p>
+        <p className="text-xs">
+          Required: {requiredPermission.sectionId} ({requiredPermission.access})
+        </p>
       </div>
     );
   }
@@ -270,8 +271,16 @@ export function PlatformAdminRouter() {
       <Suspense fallback={<PageLoader />}>
         <Switch>
           {adminRoutes.map(renderAdminRoute)}
-          <Route path="/halogate-admin" component={adminRoutes.find(r => r.path === "/halogate-admin")?.component || adminRoutes[0].component} />
-          <Route><Redirect to="/halogate-admin" /></Route>
+          <Route
+            path="/halogate-admin"
+            component={
+              adminRoutes.find((r) => r.path === "/halogate-admin")?.component ||
+              adminRoutes[0].component
+            }
+          />
+          <Route>
+            <Redirect to="/halogate-admin" />
+          </Route>
         </Switch>
       </Suspense>
     </PlatformAdminLayout>
@@ -284,8 +293,12 @@ export function PartnerRouter() {
       <Suspense fallback={<PageLoader />}>
         <Switch>
           {partnerRoutes.map(renderRoute)}
-          <Route path="/partners"><Redirect to="/partners/portal" /></Route>
-          <Route><Redirect to="/partners/portal" /></Route>
+          <Route path="/partners">
+            <Redirect to="/partners/portal" />
+          </Route>
+          <Route>
+            <Redirect to="/partners/portal" />
+          </Route>
         </Switch>
       </Suspense>
     </PartnerLayout>

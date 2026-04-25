@@ -37,7 +37,9 @@ import { orgProfiles } from "./enterprise-org";
 export const registersOfInformation = pgTable(
   "registers_of_information",
   {
-    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    id: varchar("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
     orgProfileId: varchar("org_profile_id")
       .references(() => orgProfiles.id)
       .notNull(),
@@ -46,9 +48,7 @@ export const registersOfInformation = pgTable(
     // The reporter's own LEI (must match an entity row of type=reporting).
     reportingEntityLei: varchar("reporting_entity_lei", { length: 20 }),
     // draft | submitted | accepted | rejected
-    submissionStatus: varchar("submission_status", { length: 20 })
-      .notNull()
-      .default("draft"),
+    submissionStatus: varchar("submission_status", { length: 20 }).notNull().default("draft"),
     // Free-text notes for the compliance team.
     notes: text("notes"),
     createdAt: timestamp("created_at").defaultNow(),
@@ -78,7 +78,9 @@ export const registersOfInformation = pgTable(
 export const roiEntities = pgTable(
   "roi_entities",
   {
-    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    id: varchar("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
     orgProfileId: varchar("org_profile_id")
       .references(() => orgProfiles.id)
       .notNull(),
@@ -127,7 +129,9 @@ export const roiEntities = pgTable(
 export const roiContracts = pgTable(
   "roi_contracts",
   {
-    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    id: varchar("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
     orgProfileId: varchar("org_profile_id")
       .references(() => orgProfiles.id)
       .notNull(),
@@ -148,9 +152,7 @@ export const roiContracts = pgTable(
     functionDescription: text("function_description"),
     // Whether the contract supports a critical-or-important function (CIF).
     // Drives the RTS materiality fields and triggers tighter notification rules.
-    isCriticalOrImportant: boolean("is_critical_or_important")
-      .notNull()
-      .default(false),
+    isCriticalOrImportant: boolean("is_critical_or_important").notNull().default(false),
     effectiveDate: timestamp("effective_date").notNull(),
     terminationDate: timestamp("termination_date"),
     noticePeriodDays: integer("notice_period_days"),
@@ -199,7 +201,9 @@ export type RoiContract = typeof roiContracts.$inferSelect;
 export const roiIctProviders = pgTable(
   "roi_ict_providers",
   {
-    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    id: varchar("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
     orgProfileId: varchar("org_profile_id")
       .references(() => orgProfiles.id)
       .notNull(),
@@ -252,7 +256,9 @@ export type RoiIctProvider = typeof roiIctProviders.$inferSelect;
 export const roiServices = pgTable(
   "roi_services",
   {
-    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    id: varchar("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
     orgProfileId: varchar("org_profile_id")
       .references(() => orgProfiles.id)
       .notNull(),
@@ -303,7 +309,9 @@ export type RoiService = typeof roiServices.$inferSelect;
 export const roiPendingCorrections = pgTable(
   "roi_pending_corrections",
   {
-    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    id: varchar("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
     orgProfileId: varchar("org_profile_id")
       .references(() => orgProfiles.id)
       .notNull(),
@@ -336,20 +344,19 @@ export const roiPendingCorrections = pgTable(
   }),
 );
 
-export const insertRoiPendingCorrectionSchema = createInsertSchema(
-  roiPendingCorrections,
-).omit({ id: true, createdAt: true });
-export type InsertRoiPendingCorrection = z.infer<
-  typeof insertRoiPendingCorrectionSchema
->;
+export const insertRoiPendingCorrectionSchema = createInsertSchema(roiPendingCorrections).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertRoiPendingCorrection = z.infer<typeof insertRoiPendingCorrectionSchema>;
 export type RoiPendingCorrection = typeof roiPendingCorrections.$inferSelect;
 
-export const insertRegisterOfInformationSchema = createInsertSchema(
-  registersOfInformation,
-).omit({ id: true, createdAt: true, updatedAt: true });
-export type InsertRegisterOfInformation = z.infer<
-  typeof insertRegisterOfInformationSchema
->;
+export const insertRegisterOfInformationSchema = createInsertSchema(registersOfInformation).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertRegisterOfInformation = z.infer<typeof insertRegisterOfInformationSchema>;
 export type RegisterOfInformation = typeof registersOfInformation.$inferSelect;
 
 export const insertRoiEntitySchema = createInsertSchema(roiEntities).omit({

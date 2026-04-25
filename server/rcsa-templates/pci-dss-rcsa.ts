@@ -1,9 +1,9 @@
 /**
  * PCI DSS v4.0 RCSA-Enhanced Control Templates
- * 
+ *
  * This file contains 53 Risk Control Self-Assessment (RCSA) enhanced controls
  * mapped to the PCI DSS v4.0 Requirements:
- * 
+ *
  * Requirement 1: Network Security Controls (5 controls)
  * Requirement 2: Secure Configurations (4 controls)
  * Requirement 3: Stored Data Protection (5 controls)
@@ -21,7 +21,7 @@
 import type { RCSAEnhancedControl } from "./rcsa-types";
 
 export function createPCIDSSControl(
-  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">
+  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">,
 ): RCSAEnhancedControl {
   return {
     ...params,
@@ -50,8 +50,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Current network diagrams showing CDE boundaries",
         "Cardholder data flow diagrams",
         "Firewall/router configuration standards",
-        "Annual policy review sign-off records"
-      ]
+        "Annual policy review sign-off records",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -59,42 +59,52 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "PCI-R1.1-T1",
-        description: "Review network security policy for completeness against PCI DSS v4.0 requirements",
+        description:
+          "Review network security policy for completeness against PCI DSS v4.0 requirements",
         testType: "inspection",
         sampleSize: "100% of network security documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R1.1-T2",
-        description: "Verify network diagrams accurately reflect current CDE topology via comparison with live configuration",
+        description:
+          "Verify network diagrams accurately reflect current CDE topology via comparison with live configuration",
         testType: "reperformance",
         sampleSize: "All CDE network segments",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R1.1-T3",
-        description: "Confirm cardholder data flow diagrams include all transmission and storage points",
+        description:
+          "Confirm cardholder data flow diagrams include all transmission and storage points",
         testType: "inspection",
         sampleSize: "All data flow diagrams",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO27001 A.13.1", "NIST CSF PR.AC-5", "SOC2 CC6.6", "GDPR Art. 32"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "hospitality"],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "hospitality",
+    ],
     priority: "critical",
-    implementationGuidance: "Maintain current network diagrams using automated topology discovery tools. Implement change management procedures that require diagram updates before firewall changes are approved. Review data flow diagrams with business stakeholders to ensure accuracy.",
+    implementationGuidance:
+      "Maintain current network diagrams using automated topology discovery tools. Implement change management procedures that require diagram updates before firewall changes are approved. Review data flow diagrams with business stakeholders to ensure accuracy.",
     controlOwner: "Network Security Manager",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createPCIDSSControl({
@@ -112,8 +122,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Semi-annual rule review sign-off documentation",
         "Default deny configuration evidence",
         "Removed/disabled obsolete rule records",
-        "Change tickets for rule modifications"
-      ]
+        "Change tickets for rule modifications",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -121,7 +131,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -130,33 +140,36 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of CDE perimeter firewalls",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R1.2-T2",
-        description: "Review semi-annual firewall rule base cleanup documentation for rule removal justification",
+        description:
+          "Review semi-annual firewall rule base cleanup documentation for rule removal justification",
         testType: "inspection",
         sampleSize: "All firewall rule reviews in period",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R1.2-T3",
-        description: "Test outbound traffic restrictions by attempting unauthorized egress connections from CDE",
+        description:
+          "Test outbound traffic restrictions by attempting unauthorized egress connections from CDE",
         testType: "reperformance",
         sampleSize: "10 unauthorized destination tests",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO27001 A.13.1.1", "NIST CSF PR.AC-5", "SOC2 CC6.6", "DORA Art. 9"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Implement automated firewall rule analysis tools to identify unused, shadowed, or overly permissive rules. Document business justification for every allow rule. Use firewall management platforms for centralized policy enforcement.",
+    implementationGuidance:
+      "Implement automated firewall rule analysis tools to identify unused, shadowed, or overly permissive rules. Document business justification for every allow rule. Use firewall management platforms for centralized policy enforcement.",
     controlOwner: "Firewall Administrator",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -174,8 +187,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "VLAN configuration exports showing CDE isolation",
         "DMZ configuration evidence",
         "Annual segmentation penetration test reports",
-        "Remediation records for segmentation test findings"
-      ]
+        "Remediation records for segmentation test findings",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -183,7 +196,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -192,25 +205,27 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All CDE boundary points",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R1.3-T2",
-        description: "Validate segmentation effectiveness through penetration testing from non-CDE segments",
+        description:
+          "Validate segmentation effectiveness through penetration testing from non-CDE segments",
         testType: "reperformance",
         sampleSize: "All segmentation boundaries",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO27001 A.13.1.3", "NIST CSF PR.AC-5", "SOC2 CC6.1"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Use microsegmentation where possible to limit lateral movement. Conduct segmentation penetration tests annually or after significant network changes. Document scope-reduction benefits of segmentation.",
+    implementationGuidance:
+      "Use microsegmentation where possible to limit lateral movement. Conduct segmentation penetration tests annually or after significant network changes. Document scope-reduction benefits of segmentation.",
     controlOwner: "Network Architect",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createPCIDSSControl({
@@ -228,8 +243,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Wireless network architecture diagrams",
         "Quarterly wireless survey and rogue AP detection reports",
         "WPA3/WPA2-Enterprise configuration evidence",
-        "Wireless traffic restriction verification records"
-      ]
+        "Wireless traffic restriction verification records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -237,16 +252,17 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "PCI-R1.4-T1",
-        description: "Verify NSC rules restrict wireless-to-CDE traffic to only necessary connections",
+        description:
+          "Verify NSC rules restrict wireless-to-CDE traffic to only necessary connections",
         testType: "inspection",
         sampleSize: "All wireless-to-CDE firewall rules",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R1.4-T2",
@@ -254,25 +270,27 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All physical locations with CDE presence",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R1.4-T3",
-        description: "Test wireless network isolation by attempting CDE access from wireless segment",
+        description:
+          "Test wireless network isolation by attempting CDE access from wireless segment",
         testType: "reperformance",
         sampleSize: "3 wireless access points",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO27001 A.13.1.1", "NIST CSF PR.AC-5", "SOC2 CC6.6"],
     industryRelevance: ["retail", "hospitality", "payment_processing", "healthcare"],
     priority: "critical",
-    implementationGuidance: "Treat all wireless networks as untrusted by default. Deploy WIDS/WIPS for continuous monitoring. Implement 802.1X authentication for all authorized wireless access. Segment wireless networks using dedicated VLANs.",
+    implementationGuidance:
+      "Treat all wireless networks as untrusted by default. Deploy WIDS/WIPS for continuous monitoring. Implement 802.1X authentication for all authorized wireless access. Segment wireless networks using dedicated VLANs.",
     controlOwner: "Network Security Manager",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -290,8 +308,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "EDR deployment coverage reports",
         "VPN configuration standards",
         "Device compliance scan results",
-        "Non-compliant device remediation records"
-      ]
+        "Non-compliant device remediation records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -299,7 +317,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -308,7 +326,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 randomly selected endpoints",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R1.5-T2",
@@ -316,17 +334,18 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 test devices",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO27001 A.6.2.1", "NIST CSF PR.AC-3", "SOC2 CC6.7"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "high",
-    implementationGuidance: "Deploy MDM/UEM solution for centralized endpoint management. Enforce always-on VPN for remote CDE access. Implement network access control (NAC) to verify device compliance before granting access.",
+    implementationGuidance:
+      "Deploy MDM/UEM solution for centralized endpoint management. Enforce always-on VPN for remote CDE access. Implement network access control (NAC) to verify device compliance before granting access.",
     controlOwner: "Endpoint Security Manager",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -348,8 +367,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "CIS Benchmark or STIG compliance scan reports",
         "Configuration deviation exception records with approvals",
         "Annual hardening standard review documentation",
-        "New system deployment hardening checklists"
-      ]
+        "New system deployment hardening checklists",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -357,7 +376,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -366,7 +385,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All platform-specific hardening standards",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R2.1-T2",
@@ -374,17 +393,29 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of CDE systems",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["ISO27001 A.12.6", "NIST CSF PR.IP-1", "SOC2 CC6.1", "HIPAA 164.312(a)(1)"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "hospitality"],
+    regulationMappings: [
+      "ISO27001 A.12.6",
+      "NIST CSF PR.IP-1",
+      "SOC2 CC6.1",
+      "HIPAA 164.312(a)(1)",
+    ],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "hospitality",
+    ],
     priority: "high",
-    implementationGuidance: "Adopt CIS Benchmarks Level 1 as minimum baseline. Use configuration management tools (Ansible, Chef, Puppet) for automated enforcement. Implement continuous compliance monitoring with automated scanning.",
+    implementationGuidance:
+      "Adopt CIS Benchmarks Level 1 as minimum baseline. Use configuration management tools (Ansible, Chef, Puppet) for automated enforcement. Implement continuous compliance monitoring with automated scanning.",
     controlOwner: "IT Security Manager",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createPCIDSSControl({
@@ -402,8 +433,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Automated hardening script repositories",
         "Post-deployment compliance scan results",
         "Unnecessary service removal records",
-        "Default account removal/modification records"
-      ]
+        "Default account removal/modification records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -411,16 +442,17 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
         procedureId: "PCI-R2.2-T1",
-        description: "Verify only necessary services, protocols, and daemons are enabled on CDE systems",
+        description:
+          "Verify only necessary services, protocols, and daemons are enabled on CDE systems",
         testType: "inspection",
         sampleSize: "15 randomly selected CDE servers",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R2.2-T2",
@@ -428,17 +460,18 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10 CDE system components",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO27001 A.12.6.1", "NIST CSF PR.IP-1", "SOC2 CC6.1"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "high",
-    implementationGuidance: "Build hardened golden images for each platform type. Use infrastructure-as-code for repeatable deployments. Implement drift detection to identify unauthorized configuration changes.",
+    implementationGuidance:
+      "Build hardened golden images for each platform type. Use infrastructure-as-code for repeatable deployments. Implement drift detection to identify unauthorized configuration changes.",
     controlOwner: "Systems Engineering Lead",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -456,8 +489,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "WPA3/WPA2-Enterprise configuration evidence",
         "Quarterly wireless survey reports",
         "Rogue AP detection scan results",
-        "Vendor default credential change records"
-      ]
+        "Vendor default credential change records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -465,7 +498,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -474,7 +507,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All wireless access points in CDE vicinity",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R2.3-T2",
@@ -482,17 +515,18 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All CDE physical locations",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO27001 A.13.1.1", "NIST CSF PR.AC-5", "SOC2 CC6.6"],
     industryRelevance: ["retail", "hospitality", "healthcare", "payment_processing"],
     priority: "high",
-    implementationGuidance: "Deploy enterprise-grade wireless with 802.1X authentication. Implement WIDS/WIPS for continuous rogue AP detection. Segment wireless networks from CDE using firewall controls.",
+    implementationGuidance:
+      "Deploy enterprise-grade wireless with 802.1X authentication. Implement WIDS/WIPS for continuous rogue AP detection. Segment wireless networks from CDE using firewall controls.",
     controlOwner: "Network Security Manager",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createPCIDSSControl({
@@ -510,8 +544,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "PAM system configuration and coverage reports",
         "Deployment checklists with default credential change verification",
         "Quarterly default credential discovery scan results",
-        "Remediation records for discovered defaults"
-      ]
+        "Remediation records for discovered defaults",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -519,7 +553,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -528,7 +562,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "100% of CDE system components",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R2.4-T2",
@@ -536,17 +570,24 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "10 recently deployed systems",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO27001 A.9.2.4", "NIST CSF PR.AC-1", "SOC2 CC6.1", "HIPAA 164.312(d)"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "hospitality"],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "hospitality",
+    ],
     priority: "critical",
-    implementationGuidance: "Integrate default credential scanning into CI/CD pipelines. Use PAM solutions for automated credential rotation. Maintain a database of known vendor default credentials for discovery scanning.",
+    implementationGuidance:
+      "Integrate default credential scanning into CI/CD pipelines. Use PAM solutions for automated credential rotation. Maintain a database of known vendor default credentials for discovery scanning.",
     controlOwner: "IT Operations Manager",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -568,8 +609,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Data classification matrix for cardholder data types",
         "Quarterly PAN discovery scan reports",
         "Data disposal certificates and records",
-        "Retention schedule with legal hold exceptions"
-      ]
+        "Retention schedule with legal hold exceptions",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -577,24 +618,26 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "PCI-R3.1-T1",
-        description: "Review data retention policy for completeness and alignment with PCI DSS requirements",
+        description:
+          "Review data retention policy for completeness and alignment with PCI DSS requirements",
         testType: "inspection",
         sampleSize: "100% of data protection policies",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R3.1-T2",
-        description: "Verify quarterly PAN discovery scans cover all known and potential storage locations",
+        description:
+          "Verify quarterly PAN discovery scans cover all known and potential storage locations",
         testType: "inspection",
         sampleSize: "All quarterly scan reports",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R3.1-T3",
@@ -602,17 +645,30 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "15 disposal records",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["GDPR Art. 5(1)(e)", "ISO27001 A.8.2", "NIST CSF PR.DS-1", "SOC2 C1.1", "HIPAA 164.310(d)(2)"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "hospitality"],
+    regulationMappings: [
+      "GDPR Art. 5(1)(e)",
+      "ISO27001 A.8.2",
+      "NIST CSF PR.DS-1",
+      "SOC2 C1.1",
+      "HIPAA 164.310(d)(2)",
+    ],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "hospitality",
+    ],
     priority: "critical",
-    implementationGuidance: "Deploy DLP and data discovery tools specifically configured for PAN pattern detection. Implement automated data purging for records exceeding retention periods. Use tokenization to reduce stored PAN footprint.",
+    implementationGuidance:
+      "Deploy DLP and data discovery tools specifically configured for PAN pattern detection. Implement automated data purging for records exceeding retention periods. Use tokenization to reduce stored PAN footprint.",
     controlOwner: "Data Protection Officer",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -630,8 +686,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Automated SAD purge process documentation",
         "Data discovery scan results for SAD patterns",
         "Database schema reviews showing no SAD columns",
-        "Transaction processing flow documentation"
-      ]
+        "Transaction processing flow documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -639,16 +695,17 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 5
+      residualImpact: 5,
     },
     testProcedures: [
       {
         procedureId: "PCI-R3.3-T1",
-        description: "Scan databases and file systems for SAD patterns (track data, CVV, PIN blocks)",
+        description:
+          "Scan databases and file systems for SAD patterns (track data, CVV, PIN blocks)",
         testType: "reperformance",
         sampleSize: "100% of CDE storage systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R3.3-T2",
@@ -656,7 +713,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All payment processing modules",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R3.3-T3",
@@ -664,17 +721,18 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "50 transaction log entries",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO27001 A.10.1", "NIST CSF PR.DS-1", "SOC2 C1.2"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Implement application-layer controls to purge SAD immediately after authorization response. Use tokenization gateways to prevent SAD from entering the environment. Include SAD detection in SAST/DAST pipeline.",
+    implementationGuidance:
+      "Implement application-layer controls to purge SAD immediately after authorization response. Use tokenization gateways to prevent SAD from entering the environment. Include SAD detection in SAST/DAST pipeline.",
     controlOwner: "Application Security Lead",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -692,8 +750,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Application masking implementation evidence",
         "Role-based unmasking authorization matrix",
         "UI screenshot evidence of masking in all displays",
-        "Exception approvals for full PAN display"
-      ]
+        "Exception approvals for full PAN display",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -701,7 +759,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -710,7 +768,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "observation",
         sampleSize: "All application screens displaying PAN",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R3.4-T2",
@@ -718,17 +776,24 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All roles with unmasking access",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 25", "ISO27001 A.8.2.3", "NIST CSF PR.DS-5", "SOC2 C1.1"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "hospitality"],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "hospitality",
+    ],
     priority: "high",
-    implementationGuidance: "Implement centralized PAN masking library used by all applications. Default to masked display with explicit unmasking requiring documented business justification and manager approval.",
+    implementationGuidance:
+      "Implement centralized PAN masking library used by all applications. Default to masked display with explicit unmasking requiring documented business justification and manager approval.",
     controlOwner: "Application Development Lead",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -746,8 +811,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "HSM deployment and configuration records",
         "Key management procedure documentation",
         "Encryption coverage scan reports",
-        "Key rotation execution records"
-      ]
+        "Key rotation execution records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -755,24 +820,26 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "PCI-R3.5-T1",
-        description: "Verify PAN encryption using AES-256 or equivalent across all storage locations",
+        description:
+          "Verify PAN encryption using AES-256 or equivalent across all storage locations",
         testType: "inspection",
         sampleSize: "100% of PAN storage locations",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R3.5-T2",
-        description: "Confirm HSM key management processes including split knowledge and dual control",
+        description:
+          "Confirm HSM key management processes including split knowledge and dual control",
         testType: "inspection",
         sampleSize: "100% of key management procedures",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R3.5-T3",
@@ -780,17 +847,24 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All active encryption keys",
         frequency: "annual",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["GDPR Art. 32", "ISO27001 A.10.1.1", "NIST CSF PR.DS-1", "SOC2 C1.2", "HIPAA 164.312(a)(2)(iv)"],
+    regulationMappings: [
+      "GDPR Art. 32",
+      "ISO27001 A.10.1.1",
+      "NIST CSF PR.DS-1",
+      "SOC2 C1.2",
+      "HIPAA 164.312(a)(2)(iv)",
+    ],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Prefer tokenization over encryption where possible to reduce CDE scope. Use HSMs for key storage. Implement automated key rotation with dual-control ceremonies. Document cryptographic architecture including key hierarchy.",
+    implementationGuidance:
+      "Prefer tokenization over encryption where possible to reduce CDE scope. Use HSMs for key storage. Implement automated key rotation with dual-control ceremonies. Document cryptographic architecture including key hierarchy.",
     controlOwner: "Security Engineering Lead",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -808,8 +882,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Key ceremony logs with dual-control attestation",
         "Key inventory with lifecycle status tracking",
         "Key rotation schedule and execution records",
-        "Key destruction certificates"
-      ]
+        "Key destruction certificates",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -817,16 +891,17 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "PCI-R3.6-T1",
-        description: "Review key ceremony documentation for split knowledge and dual control compliance",
+        description:
+          "Review key ceremony documentation for split knowledge and dual control compliance",
         testType: "inspection",
         sampleSize: "All key ceremonies in period",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R3.6-T2",
@@ -834,7 +909,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All key custodians",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R3.6-T3",
@@ -842,17 +917,18 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All retired keys in period",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO27001 A.10.1.2", "NIST CSF PR.DS-1", "SOC2 C1.2", "NIST SP 800-57"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Use FIPS 140-2 Level 3 HSMs for key generation and storage. Implement automated cryptoperiod tracking with alerts. Maintain chain-of-custody documentation for all key operations.",
+    implementationGuidance:
+      "Use FIPS 140-2 Level 3 HSMs for key generation and storage. Implement automated cryptoperiod tracking with alerts. Maintain chain-of-custody documentation for all key operations.",
     controlOwner: "Key Management Officer",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ============================================================================
@@ -874,8 +950,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Approved TLS versions and cipher suites list",
         "TLS configuration scan results for all endpoints",
         "Certificate inventory with expiration tracking",
-        "Transmission security assessment reports"
-      ]
+        "Transmission security assessment reports",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -883,7 +959,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -892,7 +968,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "100% of CDE endpoints",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R4.1-T2",
@@ -900,17 +976,18 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All CDE web servers and APIs",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "ISO27001 A.13.2.1", "NIST CSF PR.DS-2", "SOC2 CC6.7"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Enforce TLS 1.2 minimum with TLS 1.3 preferred. Disable all SSL versions. Use automated certificate management (ACME/Let's Encrypt) to prevent expiration. Scan quarterly with SSL Labs or equivalent.",
+    implementationGuidance:
+      "Enforce TLS 1.2 minimum with TLS 1.3 preferred. Disable all SSL versions. Use automated certificate management (ACME/Let's Encrypt) to prevent expiration. Scan quarterly with SSL Labs or equivalent.",
     controlOwner: "Security Engineering Lead",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -928,8 +1005,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "API gateway TLS enforcement configuration",
         "Network traffic capture analysis (encrypted vs. unencrypted)",
         "mTLS certificate configuration for API integrations",
-        "Quarterly transmission security test results"
-      ]
+        "Quarterly transmission security test results",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -937,16 +1014,17 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "PCI-R4.2-T1",
-        description: "Capture and analyze network traffic to verify PAN is never transmitted in cleartext",
+        description:
+          "Capture and analyze network traffic to verify PAN is never transmitted in cleartext",
         testType: "reperformance",
         sampleSize: "5 transaction flows across different channels",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R4.2-T2",
@@ -954,17 +1032,18 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All API integrations transmitting PAN",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "ISO27001 A.10.1.1", "NIST CSF PR.DS-2", "SOC2 CC6.7"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Implement point-to-point encryption (P2PE) where possible. Use mutual TLS for all system-to-system PAN transmissions. Deploy network DLP to detect cleartext PAN in transit.",
+    implementationGuidance:
+      "Implement point-to-point encryption (P2PE) where possible. Use mutual TLS for all system-to-system PAN transmissions. Deploy network DLP to detect cleartext PAN in transit.",
     controlOwner: "Security Engineering Lead",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -982,8 +1061,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Automated certificate monitoring platform configuration",
         "OCSP/CRL validation configuration evidence",
         "Certificate expiration alert records and remediation",
-        "Certificate renewal/replacement records"
-      ]
+        "Certificate renewal/replacement records",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -991,7 +1070,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1000,7 +1079,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of CDE certificates",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R4.3-T2",
@@ -1008,17 +1087,18 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All CDE web servers",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO27001 A.10.1.2", "NIST CSF PR.DS-2", "SOC2 CC6.7"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "high",
-    implementationGuidance: "Deploy automated certificate management platform (e.g., Venafi, Certbot). Implement 30/14/7-day expiration alerts. Use certificate transparency logs for monitoring unauthorized certificate issuance.",
+    implementationGuidance:
+      "Deploy automated certificate management platform (e.g., Venafi, Certbot). Implement 30/14/7-day expiration alerts. Use certificate transparency logs for monitoring unauthorized certificate issuance.",
     controlOwner: "PKI Administrator",
     frequency: "monthly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -1036,8 +1116,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "DLP incident reports showing PAN detection/blocking",
         "Secure messaging platform deployment evidence",
         "User awareness training on PAN handling via messaging",
-        "Policy exception records with approvals"
-      ]
+        "Policy exception records with approvals",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1045,7 +1125,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1054,7 +1134,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 test scenarios across different channels",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R4.4-T2",
@@ -1062,17 +1142,24 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All DLP incidents in quarter",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "ISO27001 A.13.2.3", "NIST CSF PR.DS-5", "SOC2 C1.1"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "hospitality"],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "hospitality",
+    ],
     priority: "high",
-    implementationGuidance: "Deploy DLP on all email gateways and messaging platforms with PAN regex patterns. Provide secure alternatives for sharing payment information. Conduct regular awareness training on PAN handling.",
+    implementationGuidance:
+      "Deploy DLP on all email gateways and messaging platforms with PAN regex patterns. Provide secure alternatives for sharing payment information. Conduct regular awareness training on PAN handling.",
     controlOwner: "DLP Administrator",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -1094,8 +1181,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "System component inventory with malware risk classification",
         "Exception documentation for systems not requiring anti-malware",
         "Program effectiveness metrics reports",
-        "Annual program review documentation"
-      ]
+        "Annual program review documentation",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -1103,7 +1190,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1112,25 +1199,38 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of anti-malware documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R5.1-T2",
-        description: "Verify exception reviews are conducted periodically for systems without anti-malware",
+        description:
+          "Verify exception reviews are conducted periodically for systems without anti-malware",
         testType: "inspection",
         sampleSize: "All exception records",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["ISO27001 A.12.2.1", "NIST CSF DE.CM-4", "SOC2 CC6.8", "HIPAA 164.308(a)(5)(ii)(B)"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "hospitality"],
+    regulationMappings: [
+      "ISO27001 A.12.2.1",
+      "NIST CSF DE.CM-4",
+      "SOC2 CC6.8",
+      "HIPAA 164.308(a)(5)(ii)(B)",
+    ],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "hospitality",
+    ],
     priority: "high",
-    implementationGuidance: "Document risk assessment justification for any systems exempted from anti-malware. Re-evaluate exceptions annually as threat landscape evolves. Include container and serverless environments in scope assessment.",
+    implementationGuidance:
+      "Document risk assessment justification for any systems exempted from anti-malware. Re-evaluate exceptions annually as threat landscape evolves. Include container and serverless environments in scope assessment.",
     controlOwner: "Endpoint Security Manager",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createPCIDSSControl({
@@ -1148,8 +1248,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Signature update status reports",
         "Scan schedule configuration and completion records",
         "Quarantine and remediation records",
-        "Detection event reports with response documentation"
-      ]
+        "Detection event reports with response documentation",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1157,7 +1257,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1166,7 +1266,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of CDE systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R5.2-T2",
@@ -1174,7 +1274,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 randomly selected systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R5.2-T3",
@@ -1182,17 +1282,18 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 CDE systems",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO27001 A.12.2.1", "NIST CSF DE.CM-4", "SOC2 CC6.8"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Deploy next-gen EDR with behavioral analysis capabilities. Implement centralized management console with real-time visibility. Ensure anti-malware cannot be disabled by end users.",
+    implementationGuidance:
+      "Deploy next-gen EDR with behavioral analysis capabilities. Implement centralized management console with real-time visibility. Ensure anti-malware cannot be disabled by end users.",
     controlOwner: "Endpoint Security Manager",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -1210,8 +1311,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Admin privilege configuration for anti-malware management",
         "Compliance monitoring reports for anti-malware status",
         "Exception approval records with time-limited scope",
-        "Alert records for tamper attempts"
-      ]
+        "Alert records for tamper attempts",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1219,7 +1320,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1228,7 +1329,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 CDE endpoints",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R5.3-T2",
@@ -1236,17 +1337,18 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All exceptions in period",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO27001 A.12.2.1", "NIST CSF PR.PT-1", "SOC2 CC6.8"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "high",
-    implementationGuidance: "Enable tamper protection features in EDR platform. Restrict anti-malware management to security team administrators only. Alert on any tamper attempts or agent status changes.",
+    implementationGuidance:
+      "Enable tamper protection features in EDR platform. Restrict anti-malware management to security team administrators only. Alert on any tamper attempts or agent status changes.",
     controlOwner: "Endpoint Security Manager",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -1264,8 +1366,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "DMARC/DKIM/SPF deployment records",
         "Phishing simulation campaign results",
         "Anti-phishing awareness training completion records",
-        "Reported phishing incident response records"
-      ]
+        "Reported phishing incident response records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1273,7 +1375,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 3,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1282,7 +1384,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All simulation campaigns in quarter",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R5.4-T2",
@@ -1290,17 +1392,29 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10 test phishing scenarios",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["ISO27001 A.7.2.2", "NIST CSF PR.AT-01", "SOC2 CC1.4", "HIPAA 164.308(a)(5)"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "hospitality"],
+    regulationMappings: [
+      "ISO27001 A.7.2.2",
+      "NIST CSF PR.AT-01",
+      "SOC2 CC1.4",
+      "HIPAA 164.308(a)(5)",
+    ],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "hospitality",
+    ],
     priority: "high",
-    implementationGuidance: "Deploy advanced email security with ML-based phishing detection. Implement DMARC at enforcement level (p=reject). Run monthly phishing simulations with targeted training for repeat clickers.",
+    implementationGuidance:
+      "Deploy advanced email security with ML-based phishing detection. Implement DMARC at enforcement level (p=reject). Run monthly phishing simulations with targeted training for repeat clickers.",
     controlOwner: "Security Awareness Manager",
     frequency: "monthly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -1322,8 +1436,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Security requirements templates for development projects",
         "Threat modeling documentation per application",
         "Security testing gate criteria and results",
-        "Pre-production security sign-off records"
-      ]
+        "Pre-production security sign-off records",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -1331,7 +1445,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1340,7 +1454,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of SSDLC documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R6.1-T2",
@@ -1348,17 +1462,24 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "5 recent CDE application changes",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO27001 A.14.2", "NIST CSF PR.IP-2", "SOC2 CC8.1", "DORA Art. 7"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "technology"],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "technology",
+    ],
     priority: "critical",
-    implementationGuidance: "Implement security gates at each SDLC phase. Require threat modeling for all new applications and major changes. Integrate SAST/DAST into CI/CD pipelines with blocking for critical findings.",
+    implementationGuidance:
+      "Implement security gates at each SDLC phase. Require threat modeling for all new applications and major changes. Integrate SAST/DAST into CI/CD pipelines with blocking for critical findings.",
     controlOwner: "Application Security Lead",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createPCIDSSControl({
@@ -1376,8 +1497,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Training completion records for all developers",
         "Knowledge assessment results",
         "Workshop attendance records",
-        "Training content update records for new vulnerabilities"
-      ]
+        "Training content update records for new vulnerabilities",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1385,16 +1506,17 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 3,
       residualLikelihood: 3,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
         procedureId: "PCI-R6.2-T1",
-        description: "Verify annual secure coding training completion for all developers with CDE access",
+        description:
+          "Verify annual secure coding training completion for all developers with CDE access",
         testType: "inspection",
         sampleSize: "All developers in scope",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R6.2-T2",
@@ -1402,17 +1524,24 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of training curriculum",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO27001 A.14.2.7", "NIST CSF PR.AT-02", "SOC2 CC1.4"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "technology"],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "technology",
+    ],
     priority: "high",
-    implementationGuidance: "Use interactive platforms (HackEDU, Secure Code Warrior) for hands-on training. Cover OWASP Top 10, API security, and PCI-specific data handling. Require knowledge assessment with minimum passing score.",
+    implementationGuidance:
+      "Use interactive platforms (HackEDU, Secure Code Warrior) for hands-on training. Cover OWASP Top 10, API security, and PCI-specific data handling. Require knowledge assessment with minimum passing score.",
     controlOwner: "Application Security Lead",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createPCIDSSControl({
@@ -1430,8 +1559,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Vulnerability scan reports with risk rankings",
         "Patch deployment records with installation dates",
         "Critical patch compliance reports (30-day SLA)",
-        "Exception records for delayed patching with compensating controls"
-      ]
+        "Exception records for delayed patching with compensating controls",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -1439,7 +1568,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1448,7 +1577,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All critical patches released in quarter",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R6.3-T2",
@@ -1456,25 +1585,38 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "15 recently discovered vulnerabilities",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R6.3-T3",
-        description: "Confirm compensating controls for delayed patches are documented and effective",
+        description:
+          "Confirm compensating controls for delayed patches are documented and effective",
         testType: "inspection",
         sampleSize: "All patch exceptions",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["ISO27001 A.12.6.1", "NIST CSF ID.RA-01", "SOC2 CC7.1", "HIPAA 164.308(a)(5)(ii)(B)"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "hospitality"],
+    regulationMappings: [
+      "ISO27001 A.12.6.1",
+      "NIST CSF ID.RA-01",
+      "SOC2 CC7.1",
+      "HIPAA 164.308(a)(5)(ii)(B)",
+    ],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "hospitality",
+    ],
     priority: "critical",
-    implementationGuidance: "Subscribe to vendor security advisories and US-CERT alerts. Implement automated patch management with phased deployment (test → stage → production). Use CVSS scoring with business context for prioritization.",
+    implementationGuidance:
+      "Subscribe to vendor security advisories and US-CERT alerts. Implement automated patch management with phased deployment (test → stage → production). Use CVSS scoring with business context for prioritization.",
     controlOwner: "Vulnerability Management Lead",
     frequency: "monthly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -1492,8 +1634,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Code review records with security findings",
         "SCA dependency scan results",
         "WAF deployment and rule configuration evidence",
-        "Remediation records for identified vulnerabilities"
-      ]
+        "Remediation records for identified vulnerabilities",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1501,16 +1643,17 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "PCI-R6.4-T1",
-        description: "Verify SAST/DAST integration in CI/CD pipeline with blocking for critical findings",
+        description:
+          "Verify SAST/DAST integration in CI/CD pipeline with blocking for critical findings",
         testType: "inspection",
         sampleSize: "All CDE application CI/CD pipelines",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R6.4-T2",
@@ -1518,7 +1661,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "20 recent code reviews for CDE applications",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R6.4-T3",
@@ -1526,17 +1669,24 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All public-facing CDE applications",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO27001 A.14.2.1", "NIST CSF PR.IP-2", "SOC2 CC8.1", "DORA Art. 7"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "technology"],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "technology",
+    ],
     priority: "critical",
-    implementationGuidance: "Enforce SAST scanning as blocking CI/CD gate. Deploy WAF with OWASP Core Rule Set. Require manual security code review for all payment processing logic. Use SCA to track vulnerable third-party libraries.",
+    implementationGuidance:
+      "Enforce SAST scanning as blocking CI/CD gate. Deploy WAF with OWASP Core Rule Set. Require manual security code review for all payment processing logic. Use SCA to track vulnerable third-party libraries.",
     controlOwner: "Application Security Lead",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -1554,8 +1704,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Change request tickets with impact assessments",
         "CAB meeting minutes and approval records",
         "Test results for changes before production deployment",
-        "Post-implementation review documentation"
-      ]
+        "Post-implementation review documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1563,16 +1713,17 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
         procedureId: "PCI-R6.5-T1",
-        description: "Review change tickets for proper approval and impact assessment documentation",
+        description:
+          "Review change tickets for proper approval and impact assessment documentation",
         testType: "inspection",
         sampleSize: "25 recent CDE changes",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R6.5-T2",
@@ -1580,7 +1731,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All CDE environment configurations",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R6.5-T3",
@@ -1588,17 +1739,23 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All emergency changes in period",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["ISO27001 A.12.1.2", "NIST CSF PR.IP-3", "SOC2 CC8.1", "HIPAA 164.312(e)(2)"],
+    regulationMappings: [
+      "ISO27001 A.12.1.2",
+      "NIST CSF PR.IP-3",
+      "SOC2 CC8.1",
+      "HIPAA 164.312(e)(2)",
+    ],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "high",
-    implementationGuidance: "Implement ITSM platform for change tracking. Enforce separation of duties between development and production deployment. Require rollback plans for all significant changes.",
+    implementationGuidance:
+      "Implement ITSM platform for change tracking. Enforce separation of duties between development and production deployment. Require rollback plans for all significant changes.",
     controlOwner: "Change Manager",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -1620,8 +1777,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Role-to-access mapping matrix for CDE systems",
         "Access request and approval workflow records",
         "Semi-annual access certification campaign results",
-        "Removed access records for failed certifications"
-      ]
+        "Removed access records for failed certifications",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -1629,7 +1786,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1638,7 +1795,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of access control documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R7.1-T2",
@@ -1646,17 +1803,30 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All access certification results",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["GDPR Art. 25", "ISO27001 A.9.1", "NIST CSF PR.AC-4", "SOC2 CC6.3", "HIPAA 164.312(a)(1)"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "hospitality"],
+    regulationMappings: [
+      "GDPR Art. 25",
+      "ISO27001 A.9.1",
+      "NIST CSF PR.AC-4",
+      "SOC2 CC6.3",
+      "HIPAA 164.312(a)(1)",
+    ],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "hospitality",
+    ],
     priority: "critical",
-    implementationGuidance: "Implement identity governance platform for automated access certifications. Define RBAC model with CDE-specific roles. Enforce default-deny access policy with documented exceptions.",
+    implementationGuidance:
+      "Implement identity governance platform for automated access certifications. Define RBAC model with CDE-specific roles. Enforce default-deny access policy with documented exceptions.",
     controlOwner: "IAM Manager",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -1674,8 +1844,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "User-to-role assignment reports",
         "Default-deny configuration evidence",
         "Role mining and optimization reports",
-        "Segregation of duties conflict reports"
-      ]
+        "Segregation of duties conflict reports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1683,7 +1853,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1692,7 +1862,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All CDE systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R7.2-T2",
@@ -1700,17 +1870,23 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "30 randomly selected users with CDE access",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["ISO27001 A.9.2.3", "NIST CSF PR.AC-4", "SOC2 CC6.3", "HIPAA 164.312(a)(1)"],
+    regulationMappings: [
+      "ISO27001 A.9.2.3",
+      "NIST CSF PR.AC-4",
+      "SOC2 CC6.3",
+      "HIPAA 164.312(a)(1)",
+    ],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Implement RBAC using identity governance platform. Conduct role mining to identify optimal role structure. Enforce segregation of duties for high-risk role combinations.",
+    implementationGuidance:
+      "Implement RBAC using identity governance platform. Conduct role mining to identify optimal role structure. Enforce segregation of duties for high-risk role combinations.",
     controlOwner: "IAM Manager",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -1728,8 +1904,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Application access control configuration documentation",
         "Access enforcement testing results",
         "Compliance verification scan reports",
-        "Unauthorized access attempt logs and investigation records"
-      ]
+        "Unauthorized access attempt logs and investigation records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1737,7 +1913,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1746,7 +1922,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10 unauthorized access scenarios",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R7.3-T2",
@@ -1754,17 +1930,18 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "15 CDE system components",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO27001 A.9.4", "NIST CSF PR.AC-4", "SOC2 CC6.3"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Use centralized identity provider (IdP) for all CDE system access. Implement group-based access control aligned with RBAC model. Deploy privileged access management for administrative access.",
+    implementationGuidance:
+      "Use centralized identity provider (IdP) for all CDE system access. Implement group-based access control aligned with RBAC model. Deploy privileged access management for administrative access.",
     controlOwner: "IAM Manager",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -1782,8 +1959,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Manager attestation completion records",
         "Revoked access records from certification findings",
         "Orphaned account detection and remediation records",
-        "Access change documentation for role transitions"
-      ]
+        "Access change documentation for role transitions",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1791,7 +1968,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1800,7 +1977,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of certification results",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R7.5-T2",
@@ -1808,17 +1985,18 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All revocation actions",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 25", "ISO27001 A.9.2.5", "NIST CSF PR.AC-1", "SOC2 CC6.2"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "high",
-    implementationGuidance: "Deploy identity governance platform with automated certification campaigns. Implement escalation for non-responsive managers. Auto-revoke access for certifications not completed within SLA.",
+    implementationGuidance:
+      "Deploy identity governance platform with automated certification campaigns. Implement escalation for non-responsive managers. Auto-revoke access for certifications not completed within SLA.",
     controlOwner: "IAM Manager",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -1840,8 +2018,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Account provisioning workflow records",
         "Account modification audit trails",
         "Terminated user account disabling records with timestamps",
-        "Shared/generic account inventory with business justification"
-      ]
+        "Shared/generic account inventory with business justification",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1849,7 +2027,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1858,7 +2036,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All CDE user accounts",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R8.1-T2",
@@ -1866,17 +2044,30 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All terminations in period",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["GDPR Art. 5(1)(f)", "ISO27001 A.9.2.1", "NIST CSF PR.AC-1", "SOC2 CC6.1", "HIPAA 164.312(a)(2)(i)"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "hospitality"],
+    regulationMappings: [
+      "GDPR Art. 5(1)(f)",
+      "ISO27001 A.9.2.1",
+      "NIST CSF PR.AC-1",
+      "SOC2 CC6.1",
+      "HIPAA 164.312(a)(2)(i)",
+    ],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "hospitality",
+    ],
     priority: "high",
-    implementationGuidance: "Integrate account lifecycle management with HR systems for automated provisioning and deprovisioning. Prohibit shared accounts with documented exceptions requiring compensating controls.",
+    implementationGuidance:
+      "Integrate account lifecycle management with HR systems for automated provisioning and deprovisioning. Prohibit shared accounts with documented exceptions requiring compensating controls.",
     controlOwner: "IAM Manager",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -1894,8 +2085,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Password history settings (minimum 4 previous passwords)",
         "Account lockout configuration (lockout after 10 attempts)",
         "Session timeout settings (idle timeout 15 minutes)",
-        "Password strength testing results"
-      ]
+        "Password strength testing results",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1903,7 +2094,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1912,7 +2103,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All CDE authentication systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R8.3-T2",
@@ -1920,7 +2111,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 CDE systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R8.3-T3",
@@ -1928,17 +2119,24 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 CDE applications",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO27001 A.9.4.3", "NIST CSF PR.AC-7", "SOC2 CC6.1", "HIPAA 164.312(d)"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "hospitality"],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "hospitality",
+    ],
     priority: "critical",
-    implementationGuidance: "Enforce minimum 12-character passwords with complexity. Implement account lockout with exponential backoff. Consider passwordless authentication for enhanced security.",
+    implementationGuidance:
+      "Enforce minimum 12-character passwords with complexity. Implement account lockout with exponential backoff. Consider passwordless authentication for enhanced security.",
     controlOwner: "IAM Manager",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -1956,8 +2154,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "MFA enrollment completion reports",
         "MFA technology deployment documentation",
         "CDE access logs showing MFA challenge completion",
-        "MFA exception records with compensating controls"
-      ]
+        "MFA exception records with compensating controls",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1965,7 +2163,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1974,7 +2172,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All CDE access methods (VPN, web, SSH, RDP)",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R8.4-T2",
@@ -1982,7 +2180,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All CDE users",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R8.4-T3",
@@ -1990,17 +2188,30 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 CDE access scenarios",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["GDPR Art. 32", "ISO27001 A.9.4.2", "NIST CSF PR.AC-7", "SOC2 CC6.1", "HIPAA 164.312(d)"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "hospitality"],
+    regulationMappings: [
+      "GDPR Art. 32",
+      "ISO27001 A.9.4.2",
+      "NIST CSF PR.AC-7",
+      "SOC2 CC6.1",
+      "HIPAA 164.312(d)",
+    ],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "hospitality",
+    ],
     priority: "critical",
-    implementationGuidance: "Prefer phishing-resistant MFA (FIDO2/WebAuthn) over SMS-based MFA. Implement adaptive MFA for risk-based step-up authentication. Ensure MFA covers all access vectors including API access.",
+    implementationGuidance:
+      "Prefer phishing-resistant MFA (FIDO2/WebAuthn) over SMS-based MFA. Implement adaptive MFA for risk-based step-up authentication. Ensure MFA covers all access vectors including API access.",
     controlOwner: "IAM Manager",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -2018,8 +2229,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Breached password detection tool configuration",
         "Password reset procedure documentation",
         "User awareness training on password security",
-        "Compromised credential response records"
-      ]
+        "Compromised credential response records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -2027,16 +2238,17 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
         procedureId: "PCI-R8.5-T1",
-        description: "Verify password complexity requirements are enforced (minimum 12 chars, mixed case, numbers, special)",
+        description:
+          "Verify password complexity requirements are enforced (minimum 12 chars, mixed case, numbers, special)",
         testType: "reperformance",
         sampleSize: "All CDE authentication systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R8.5-T2",
@@ -2044,17 +2256,18 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "3 password reset scenarios",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO27001 A.9.4.3", "NIST CSF PR.AC-1", "SOC2 CC6.1"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "high",
-    implementationGuidance: "Implement breached password checking against Have I Been Pwned or equivalent database. Encourage password managers for complex, unique passwords. Consider moving to passwordless authentication.",
+    implementationGuidance:
+      "Implement breached password checking against Have I Been Pwned or equivalent database. Encourage password managers for complex, unique passwords. Consider moving to passwordless authentication.",
     controlOwner: "IAM Manager",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -2072,8 +2285,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "PAM configuration for service account management",
         "Interactive login restriction configuration",
         "Automated credential rotation records",
-        "Service account activity monitoring reports"
-      ]
+        "Service account activity monitoring reports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -2081,7 +2294,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -2090,7 +2303,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All CDE service accounts",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R8.6-T2",
@@ -2098,17 +2311,18 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All CDE service accounts",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO27001 A.9.2.4", "NIST CSF PR.AC-1", "SOC2 CC6.1"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Deploy PAM solution for centralized service account management. Implement automated credential rotation (at least every 90 days). Restrict service accounts to non-interactive authentication only.",
+    implementationGuidance:
+      "Deploy PAM solution for centralized service account management. Implement automated credential rotation (at least every 90 days). Restrict service accounts to non-interactive authentication only.",
     controlOwner: "IT Operations Manager",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -2130,8 +2344,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Physical access control system configuration",
         "Visitor management procedure documentation",
         "Security guard post orders",
-        "Annual physical security assessment reports"
-      ]
+        "Annual physical security assessment reports",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -2139,16 +2353,17 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "PCI-R9.1-T1",
-        description: "Review physical security policy for CDE area identification and access requirements",
+        description:
+          "Review physical security policy for CDE area identification and access requirements",
         testType: "inspection",
         sampleSize: "100% of physical security documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R9.1-T2",
@@ -2156,17 +2371,23 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "observation",
         sampleSize: "3 visitor scenarios",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["ISO27001 A.11.1", "NIST CSF PR.AC-2", "SOC2 CC6.4", "HIPAA 164.310(a)(1)"],
+    regulationMappings: [
+      "ISO27001 A.11.1",
+      "NIST CSF PR.AC-2",
+      "SOC2 CC6.4",
+      "HIPAA 164.310(a)(1)",
+    ],
     industryRelevance: ["payment_processing", "retail", "financial_services", "data_centers"],
     priority: "high",
-    implementationGuidance: "Implement layered physical security with increasing controls closer to CDE areas. Use badge readers with audit logging. Require visitor escorts in CDE areas at all times.",
+    implementationGuidance:
+      "Implement layered physical security with increasing controls closer to CDE areas. Use badge readers with audit logging. Require visitor escorts in CDE areas at all times.",
     controlOwner: "Physical Security Manager",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createPCIDSSControl({
@@ -2184,8 +2405,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "CCTV camera placement maps and retention settings",
         "Badge access logs for CDE entry points",
         "Visitor log records with escort assignments",
-        "Quarterly badge access review documentation"
-      ]
+        "Quarterly badge access review documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -2193,7 +2414,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -2202,7 +2423,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "observation",
         sampleSize: "All CDE physical entry points",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R9.2-T2",
@@ -2210,7 +2431,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All CDE surveillance systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R9.2-T3",
@@ -2218,17 +2439,23 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "30 visitor entries from past quarter",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["ISO27001 A.11.1.2", "NIST CSF PR.AC-2", "SOC2 CC6.4", "HIPAA 164.310(a)(2)(ii)"],
+    regulationMappings: [
+      "ISO27001 A.11.1.2",
+      "NIST CSF PR.AC-2",
+      "SOC2 CC6.4",
+      "HIPAA 164.310(a)(2)(ii)",
+    ],
     industryRelevance: ["payment_processing", "retail", "financial_services", "data_centers"],
     priority: "critical",
-    implementationGuidance: "Deploy multi-factor physical access (badge + PIN or biometric) for CDE areas. Install CCTV at all entry/exit points with minimum 90-day retention. Implement anti-tailgating measures at CDE entrances.",
+    implementationGuidance:
+      "Deploy multi-factor physical access (badge + PIN or biometric) for CDE areas. Install CCTV at all entry/exit points with minimum 90-day retention. Implement anti-tailgating measures at CDE entrances.",
     controlOwner: "Physical Security Manager",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -2246,8 +2473,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Chain-of-custody logs for media movement",
         "Secure media storage access logs",
         "Media destruction certificates",
-        "Quarterly media inventory reconciliation reports"
-      ]
+        "Quarterly media inventory reconciliation reports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -2255,7 +2482,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -2264,7 +2491,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All tracked media items",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R9.4-T2",
@@ -2272,17 +2499,24 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All destruction records in period",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["GDPR Art. 5(1)(e)", "ISO27001 A.8.3", "NIST CSF PR.DS-3", "SOC2 C1.2", "HIPAA 164.310(d)(2)(i)"],
+    regulationMappings: [
+      "GDPR Art. 5(1)(e)",
+      "ISO27001 A.8.3",
+      "NIST CSF PR.DS-3",
+      "SOC2 C1.2",
+      "HIPAA 164.310(d)(2)(i)",
+    ],
     industryRelevance: ["payment_processing", "retail", "financial_services", "data_centers"],
     priority: "high",
-    implementationGuidance: "Implement media tracking system with barcode or RFID. Use NIST SP 800-88 media sanitization guidelines. Contract with certified destruction vendors providing destruction certificates.",
+    implementationGuidance:
+      "Implement media tracking system with barcode or RFID. Use NIST SP 800-88 media sanitization guidelines. Contract with certified destruction vendors providing destruction certificates.",
     controlOwner: "Data Protection Officer",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createPCIDSSControl({
@@ -2300,8 +2534,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Quarterly device inspection records",
         "Tamper-evident seal application and verification records",
         "Employee training records on device tampering awareness",
-        "Incident reports for suspected device tampering"
-      ]
+        "Incident reports for suspected device tampering",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -2309,7 +2543,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 3,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -2318,7 +2552,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "observation",
         sampleSize: "25 randomly selected POI devices",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R9.5-T2",
@@ -2326,25 +2560,27 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All inspection records in quarter",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R9.5-T3",
-        description: "Interview frontline staff on POI tampering awareness and reporting procedures",
+        description:
+          "Interview frontline staff on POI tampering awareness and reporting procedures",
         testType: "inquiry",
         sampleSize: "10 randomly selected staff",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO27001 A.11.2", "NIST CSF PR.AC-2", "SOC2 CC6.4"],
     industryRelevance: ["retail", "hospitality", "payment_processing", "restaurants"],
     priority: "critical",
-    implementationGuidance: "Train frontline staff to identify signs of tampering (overlay skimmers, loose components). Maintain photographic baseline of device appearance. Use tamper-evident security seals on devices.",
+    implementationGuidance:
+      "Train frontline staff to identify signs of tampering (overlay skimmers, loose components). Maintain photographic baseline of device appearance. Use tamper-evident security seals on devices.",
     controlOwner: "POS Operations Manager",
     frequency: "quarterly",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ============================================================================
@@ -2366,8 +2602,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Logging standards specifying required event types",
         "SIEM deployment architecture documentation",
         "Log review procedures and schedules",
-        "Alert management and escalation procedures"
-      ]
+        "Alert management and escalation procedures",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -2375,7 +2611,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -2384,7 +2620,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of logging documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R10.1-T2",
@@ -2392,17 +2628,24 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All CDE system components",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO27001 A.12.4", "NIST CSF DE.AE-3", "SOC2 CC7.2", "HIPAA 164.312(b)"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "hospitality"],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "hospitality",
+    ],
     priority: "critical",
-    implementationGuidance: "Define comprehensive logging standards covering authentication events, access to cardholder data, admin actions, and security events. Deploy centralized SIEM with correlation rules for CDE-specific use cases.",
+    implementationGuidance:
+      "Define comprehensive logging standards covering authentication events, access to cardholder data, admin actions, and security events. Deploy centralized SIEM with correlation rules for CDE-specific use cases.",
     controlOwner: "SOC Manager",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createPCIDSSControl({
@@ -2420,8 +2663,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Log collection agent deployment records",
         "Sample audit logs showing required event types",
         "Log completeness verification reports",
-        "Log format standardization documentation"
-      ]
+        "Log format standardization documentation",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -2429,7 +2672,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -2438,15 +2681,16 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "15 randomly selected CDE systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R10.2-T2",
-        description: "Confirm audit log entries include required fields (user ID, event type, date/time, success/failure, origin, component)",
+        description:
+          "Confirm audit log entries include required fields (user ID, event type, date/time, success/failure, origin, component)",
         testType: "inspection",
         sampleSize: "50 sample log entries across systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R10.2-T3",
@@ -2454,17 +2698,18 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 event types across 3 systems",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO27001 A.12.4.1", "NIST CSF DE.AE-3", "SOC2 CC7.2", "HIPAA 164.312(b)"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Standardize on structured log format (JSON/CEF). Deploy lightweight log collection agents on all CDE systems. Implement log gap detection to identify missing or delayed log streams.",
+    implementationGuidance:
+      "Standardize on structured log format (JSON/CEF). Deploy lightweight log collection agents on all CDE systems. Implement log gap detection to identify missing or delayed log streams.",
     controlOwner: "Security Engineering Lead",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -2482,8 +2727,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "File integrity monitoring (FIM) deployment for log files",
         "Write-once/immutable storage configuration",
         "Log backup procedure and verification records",
-        "Log access audit trail records"
-      ]
+        "Log access audit trail records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -2491,16 +2736,17 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "PCI-R10.3-T1",
-        description: "Attempt to modify audit logs as non-privileged user to verify access controls",
+        description:
+          "Attempt to modify audit logs as non-privileged user to verify access controls",
         testType: "reperformance",
         sampleSize: "5 CDE systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R10.3-T2",
@@ -2508,17 +2754,18 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All CDE log storage locations",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO27001 A.12.4.2", "NIST CSF PR.PT-1", "SOC2 CC7.2"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Implement immutable log storage (WORM). Deploy FIM on all log directories. Restrict log management access to dedicated security administrators with MFA. Implement log signing for non-repudiation.",
+    implementationGuidance:
+      "Implement immutable log storage (WORM). Deploy FIM on all log directories. Restrict log management access to dedicated security administrators with MFA. Implement log signing for non-repudiation.",
     controlOwner: "Security Engineering Lead",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -2536,8 +2783,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Daily log review completion records",
         "Automated alert reports and investigation records",
         "Exception investigation documentation",
-        "Monthly log review effectiveness metrics"
-      ]
+        "Monthly log review effectiveness metrics",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -2545,7 +2792,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -2554,7 +2801,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "30 days of review records",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R10.4-T2",
@@ -2562,7 +2809,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10 test scenarios",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R10.4-T3",
@@ -2570,17 +2817,18 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All exceptions in quarter",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO27001 A.12.4.1", "NIST CSF DE.AE-2", "SOC2 CC7.2", "HIPAA 164.312(b)"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Implement tiered log review: automated SIEM for real-time detection, daily analyst review of high-priority alerts, weekly trend analysis. Deploy UEBA for advanced anomaly detection.",
+    implementationGuidance:
+      "Implement tiered log review: automated SIEM for real-time detection, daily analyst review of high-priority alerts, weekly trend analysis. Deploy UEBA for advanced anomaly detection.",
     controlOwner: "SOC Manager",
     frequency: "daily",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -2602,8 +2850,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Testing methodology and standards documents",
         "Qualified tester requirements and certifications",
         "Annual testing schedule with completion tracking",
-        "Results management and remediation procedures"
-      ]
+        "Results management and remediation procedures",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -2611,16 +2859,17 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "PCI-R11.1-T1",
-        description: "Review security testing policy for coverage of all PCI DSS testing requirements",
+        description:
+          "Review security testing policy for coverage of all PCI DSS testing requirements",
         testType: "inspection",
         sampleSize: "100% of testing documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R11.1-T2",
@@ -2628,17 +2877,18 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All scheduled tests in period",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO27001 A.18.2", "NIST CSF DE.DP-4", "SOC2 CC4.1", "DORA Art. 26"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "high",
-    implementationGuidance: "Develop comprehensive security testing program covering all PCI DSS testing requirements. Require PCI QSA or CREST-certified testers for external assessments. Maintain testing calendar with automated reminders.",
+    implementationGuidance:
+      "Develop comprehensive security testing program covering all PCI DSS testing requirements. Require PCI QSA or CREST-certified testers for external assessments. Maintain testing calendar with automated reminders.",
     controlOwner: "Security Testing Manager",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createPCIDSSControl({
@@ -2656,8 +2906,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "ASV quarterly external scan reports with passing status",
         "Vulnerability remediation tracking records",
         "Rescan reports confirming remediation effectiveness",
-        "Post-change vulnerability scan results"
-      ]
+        "Post-change vulnerability scan results",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -2665,16 +2915,17 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "PCI-R11.3-T1",
-        description: "Verify quarterly internal vulnerability scans were completed with passing results",
+        description:
+          "Verify quarterly internal vulnerability scans were completed with passing results",
         testType: "inspection",
         sampleSize: "All quarterly scan reports",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R11.3-T2",
@@ -2682,7 +2933,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All ASV scan reports",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R11.3-T3",
@@ -2690,17 +2941,29 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All high/critical findings",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["ISO27001 A.12.6.1", "NIST CSF DE.CM-8", "SOC2 CC7.1", "HIPAA 164.308(a)(8)"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "hospitality"],
+    regulationMappings: [
+      "ISO27001 A.12.6.1",
+      "NIST CSF DE.CM-8",
+      "SOC2 CC7.1",
+      "HIPAA 164.308(a)(8)",
+    ],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "hospitality",
+    ],
     priority: "critical",
-    implementationGuidance: "Deploy enterprise vulnerability scanner with authenticated scanning capability. Engage PCI-approved ASV for quarterly external scans. Implement 30-day SLA for critical/high vulnerability remediation.",
+    implementationGuidance:
+      "Deploy enterprise vulnerability scanner with authenticated scanning capability. Engage PCI-approved ASV for quarterly external scans. Implement 30-day SLA for critical/high vulnerability remediation.",
     controlOwner: "Vulnerability Management Lead",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -2718,8 +2981,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Penetration tester qualifications and certifications",
         "Remediation records for penetration test findings",
         "Segmentation penetration test results",
-        "Post-change penetration test results"
-      ]
+        "Post-change penetration test results",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -2727,7 +2990,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -2736,7 +2999,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All penetration test reports",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R11.4-T2",
@@ -2744,25 +3007,27 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All tester credentials",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R11.4-T3",
-        description: "Review remediation completion for all critical and high penetration test findings",
+        description:
+          "Review remediation completion for all critical and high penetration test findings",
         testType: "inspection",
         sampleSize: "All critical/high findings",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO27001 A.18.2.3", "NIST CSF DE.DP-4", "SOC2 CC4.1", "DORA Art. 26"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Engage CREST or PCI-qualified penetration testers annually. Include social engineering testing. Require retesting of critical findings before closure. Conduct segmentation testing after any network architecture changes.",
+    implementationGuidance:
+      "Engage CREST or PCI-qualified penetration testers annually. Include social engineering testing. Require retesting of critical findings before closure. Conduct segmentation testing after any network architecture changes.",
     controlOwner: "Security Testing Manager",
     frequency: "annual",
     automationLevel: "manual",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -2780,8 +3045,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "IDS/IPS alert reports and investigation records",
         "FIM deployment coverage documentation",
         "FIM alert reports for detected changes",
-        "Weekly FIM comparison reports"
-      ]
+        "Weekly FIM comparison reports",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -2789,7 +3054,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -2798,15 +3063,16 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All CDE network segments",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R11.5-T2",
-        description: "Test FIM detection by modifying a monitored file and verifying alert generation",
+        description:
+          "Test FIM detection by modifying a monitored file and verifying alert generation",
         testType: "reperformance",
         sampleSize: "5 CDE systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R11.5-T3",
@@ -2814,17 +3080,18 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "20 alerts from past quarter",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO27001 A.12.4", "NIST CSF DE.CM-1", "SOC2 CC7.2", "HIPAA 164.312(b)"],
     industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Deploy IPS in inline mode at CDE perimeter. Implement FIM on payment application files, system executables, and configuration files. Integrate alerts with SIEM for correlation and automated response.",
+    implementationGuidance:
+      "Deploy IPS in inline mode at CDE perimeter. Implement FIM on payment application files, system executables, and configuration files. Integrate alerts with SIEM for correlation and automated response.",
     controlOwner: "Security Operations Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -2846,8 +3113,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Policy review and update records",
         "Executive approval signatures",
         "Policy distribution and acknowledgment records",
-        "Annual policy gap analysis against PCI DSS"
-      ]
+        "Annual policy gap analysis against PCI DSS",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -2855,7 +3122,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 1,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -2864,7 +3131,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of policy documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R12.1-T2",
@@ -2872,17 +3139,30 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All policy review records",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["GDPR Art. 24", "ISO27001 A.5.1", "NIST CSF GV.PO-01", "SOC2 CC1.1", "HIPAA 164.316(a)"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "hospitality"],
+    regulationMappings: [
+      "GDPR Art. 24",
+      "ISO27001 A.5.1",
+      "NIST CSF GV.PO-01",
+      "SOC2 CC1.1",
+      "HIPAA 164.316(a)",
+    ],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "hospitality",
+    ],
     priority: "high",
-    implementationGuidance: "Create modular policy structure allowing targeted updates. Map each policy section to PCI DSS requirements. Implement policy management platform for version control and distribution tracking.",
+    implementationGuidance:
+      "Create modular policy structure allowing targeted updates. Map each policy section to PCI DSS requirements. Implement policy management platform for version control and distribution tracking.",
     controlOwner: "CISO",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createPCIDSSControl({
@@ -2900,8 +3180,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Annual risk assessment report with findings",
         "Risk register with current ratings and owners",
         "Risk treatment plans for identified risks",
-        "Post-change risk assessment records"
-      ]
+        "Post-change risk assessment records",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -2909,7 +3189,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -2918,7 +3198,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of risk assessment documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R12.3-T2",
@@ -2926,17 +3206,30 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All high/critical risks",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["GDPR Art. 35", "ISO27001 A.8.2", "NIST CSF ID.RA-05", "SOC2 CC3.2", "HIPAA 164.308(a)(1)"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "hospitality"],
+    regulationMappings: [
+      "GDPR Art. 35",
+      "ISO27001 A.8.2",
+      "NIST CSF ID.RA-05",
+      "SOC2 CC3.2",
+      "HIPAA 164.308(a)(1)",
+    ],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "hospitality",
+    ],
     priority: "critical",
-    implementationGuidance: "Use quantitative risk assessment methodology (FAIR) for critical assets. Integrate with vulnerability management and threat intelligence for data-driven risk analysis. Present results to executive leadership.",
+    implementationGuidance:
+      "Use quantitative risk assessment methodology (FAIR) for critical assets. Integrate with vulnerability management and threat intelligence for data-driven risk analysis. Present results to executive leadership.",
     controlOwner: "CRO",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -2954,8 +3247,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Training completion records for all personnel",
         "Knowledge assessment results",
         "Phishing simulation campaign results and metrics",
-        "Role-specific CDE training completion records"
-      ]
+        "Role-specific CDE training completion records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -2963,7 +3256,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 3,
       residualLikelihood: 3,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -2972,15 +3265,16 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "System-wide completion report",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R12.6-T2",
-        description: "Review training content for PCI DSS-specific topics and cardholder data handling",
+        description:
+          "Review training content for PCI DSS-specific topics and cardholder data handling",
         testType: "inspection",
         sampleSize: "100% of training content",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R12.6-T3",
@@ -2988,17 +3282,30 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "20 recent new hires",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["GDPR Art. 39", "ISO27001 A.7.2.2", "NIST CSF PR.AT-01", "SOC2 CC1.4", "HIPAA 164.308(a)(5)"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "hospitality"],
+    regulationMappings: [
+      "GDPR Art. 39",
+      "ISO27001 A.7.2.2",
+      "NIST CSF PR.AT-01",
+      "SOC2 CC1.4",
+      "HIPAA 164.308(a)(5)",
+    ],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "hospitality",
+    ],
     priority: "high",
-    implementationGuidance: "Deliver engaging, interactive training with real-world scenarios. Include PCI-specific modules on PAN handling, social engineering, and incident reporting. Target 100% completion with automated reminders.",
+    implementationGuidance:
+      "Deliver engaging, interactive training with real-world scenarios. Include PCI-specific modules on PAN handling, social engineering, and incident reporting. Target 100% completion with automated reminders.",
     controlOwner: "Security Awareness Manager",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createPCIDSSControl({
@@ -3016,8 +3323,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "PCI DSS compliance verification (AOC, ROC, SAQ) for each provider",
         "Contractual agreements with security requirements",
         "Written service provider responsibility acknowledgments",
-        "Annual service provider reassessment records"
-      ]
+        "Annual service provider reassessment records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -3025,7 +3332,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -3034,15 +3341,16 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All service providers in inventory",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R12.8-T2",
-        description: "Confirm current PCI DSS compliance evidence (AOC/ROC/SAQ) for each service provider",
+        description:
+          "Confirm current PCI DSS compliance evidence (AOC/ROC/SAQ) for each service provider",
         testType: "inspection",
         sampleSize: "All PCI-scope service providers",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-R12.8-T3",
@@ -3050,17 +3358,30 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "10 service provider contracts",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["GDPR Art. 28", "ISO27001 A.15.1", "NIST CSF GV.SC-01", "SOC2 CC9.2", "HIPAA 164.308(b)"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "hospitality"],
+    regulationMappings: [
+      "GDPR Art. 28",
+      "ISO27001 A.15.1",
+      "NIST CSF GV.SC-01",
+      "SOC2 CC9.2",
+      "HIPAA 164.308(b)",
+    ],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "hospitality",
+    ],
     priority: "critical",
-    implementationGuidance: "Maintain centralized service provider inventory with PCI scope flags. Require AOC from all PCI-scope providers. Include PCI-specific security clauses in all contracts. Track AOC expiration dates for timely renewal.",
+    implementationGuidance:
+      "Maintain centralized service provider inventory with PCI scope flags. Require AOC from all PCI-scope providers. Include PCI-specific security clauses in all contracts. Track AOC expiration dates for timely renewal.",
     controlOwner: "Vendor Management Director",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createPCIDSSControl({
@@ -3078,8 +3399,8 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Annual tabletop exercise documentation and results",
         "Incident response team roster with contact information",
         "Post-incident review reports with lessons learned",
-        "Plan update records based on exercise and incident findings"
-      ]
+        "Plan update records based on exercise and incident findings",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -3087,16 +3408,17 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "PCI-R12.10-T1",
-        description: "Review incident response plan for PCI-specific breach scenarios and notification requirements",
+        description:
+          "Review incident response plan for PCI-specific breach scenarios and notification requirements",
         testType: "inspection",
         sampleSize: "100% of IRP documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R12.10-T2",
@@ -3104,7 +3426,7 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All exercise documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-R12.10-T3",
@@ -3112,17 +3434,30 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All IR team members",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["GDPR Art. 33-34", "ISO27001 A.16.1", "NIST CSF RS.RP-1", "SOC2 CC7.4", "HIPAA 164.308(a)(6)"],
-    industryRelevance: ["payment_processing", "retail", "e_commerce", "financial_services", "hospitality"],
+    regulationMappings: [
+      "GDPR Art. 33-34",
+      "ISO27001 A.16.1",
+      "NIST CSF RS.RP-1",
+      "SOC2 CC7.4",
+      "HIPAA 164.308(a)(6)",
+    ],
+    industryRelevance: [
+      "payment_processing",
+      "retail",
+      "e_commerce",
+      "financial_services",
+      "hospitality",
+    ],
     priority: "critical",
-    implementationGuidance: "Include PCI-specific breach scenarios (PAN compromise, skimming, insider theft) in IRP. Document payment brand notification requirements. Conduct annual tabletop with executive participation. Maintain 24/7 incident hotline.",
+    implementationGuidance:
+      "Include PCI-specific breach scenarios (PAN compromise, skimming, insider theft) in IRP. Document payment brand notification requirements. Conduct annual tabletop with executive participation. Maintain 24/7 incident hotline.",
     controlOwner: "Incident Response Lead",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 ];
 

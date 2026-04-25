@@ -1,14 +1,14 @@
 import { db } from "../db";
-import { 
-  invoices, 
-  invoiceLineItems, 
-  payments, 
-  billingAccounts, 
+import {
+  invoices,
+  invoiceLineItems,
+  payments,
+  billingAccounts,
   orgProfiles,
   invoiceReminders,
   Invoice,
   Payment,
-  BillingAccount
+  BillingAccount,
 } from "@shared/schema";
 import { eq, desc, and, sql, lte, isNull, inArray } from "drizzle-orm";
 import { generateInvoicePDF } from "../documents/invoiceGenerator";
@@ -21,32 +21,66 @@ import { getTenantContext } from "../lib/asyncTenantContext";
 
 // TRADITIONAL TRACK - Standard Compliance
 // Annual-only contracts. Monthly figures are for installment billing only.
-const TRADITIONAL_TIER_PRICING: Record<string, { monthly: number; annual: number; name: string; paymentTerms: string }> = {
-  essentials:     { monthly: 1667,  annual: 20000,  name: "Essentials",  paymentTerms: "net_30" },
-  professional:   { monthly: 4500,  annual: 54000,  name: "Professional", paymentTerms: "net_30" },
-  business:       { monthly: 9000,  annual: 108000, name: "Business",     paymentTerms: "net_30" },
-  enterprise:     { monthly: 18000, annual: 216000, name: "Enterprise",   paymentTerms: "net_30" },
+const TRADITIONAL_TIER_PRICING: Record<
+  string,
+  { monthly: number; annual: number; name: string; paymentTerms: string }
+> = {
+  essentials: { monthly: 1667, annual: 20000, name: "Essentials", paymentTerms: "net_30" },
+  professional: { monthly: 4500, annual: 54000, name: "Professional", paymentTerms: "net_30" },
+  business: { monthly: 9000, annual: 108000, name: "Business", paymentTerms: "net_30" },
+  enterprise: { monthly: 18000, annual: 216000, name: "Enterprise", paymentTerms: "net_30" },
   // Legacy/internal tiers — kept for existing contracts
-  diy:            { monthly: 799,   annual: 9588,   name: "DIY",          paymentTerms: "net_30" },
-  starter:        { monthly: 1499,  annual: 17988,  name: "Starter (Legacy)", paymentTerms: "net_30" },
-  enterprise_plus: { monthly: 11999, annual: 143988, name: "Enterprise Plus (Legacy)", paymentTerms: "net_30" },
-  custom:         { monthly: 18999, annual: 227988, name: "Custom",       paymentTerms: "net_60" },
+  diy: { monthly: 799, annual: 9588, name: "DIY", paymentTerms: "net_30" },
+  starter: { monthly: 1499, annual: 17988, name: "Starter (Legacy)", paymentTerms: "net_30" },
+  enterprise_plus: {
+    monthly: 11999,
+    annual: 143988,
+    name: "Enterprise Plus (Legacy)",
+    paymentTerms: "net_30",
+  },
+  custom: { monthly: 18999, annual: 227988, name: "Custom", paymentTerms: "net_60" },
 };
 
 // BLOCKCHAIN TRACK - Crypto & Web3 Compliance
-const WEB3_TIER_PRICING: Record<string, { monthly: number; annual: number; name: string; paymentTerms: string }> = {
-  protocol:  { monthly: 6250,  annual: 75000,  name: "Protocol",  paymentTerms: "net_15" },
-  exchange:  { monthly: 12500, annual: 150000, name: "Exchange",  paymentTerms: "net_15" },
-  global:    { monthly: 25000, annual: 300000, name: "Global",    paymentTerms: "net_15" },
+const WEB3_TIER_PRICING: Record<
+  string,
+  { monthly: number; annual: number; name: string; paymentTerms: string }
+> = {
+  protocol: { monthly: 6250, annual: 75000, name: "Protocol", paymentTerms: "net_15" },
+  exchange: { monthly: 12500, annual: 150000, name: "Exchange", paymentTerms: "net_15" },
+  global: { monthly: 25000, annual: 300000, name: "Global", paymentTerms: "net_15" },
   // Legacy blockchain tiers — kept for existing contracts
-  web3_professional:  { monthly: 14999,  annual: 179988,  name: "Web3 Professional (Legacy)",  paymentTerms: "net_15" },
-  web3_enterprise:    { monthly: 39999,  annual: 479988,  name: "Web3 Enterprise (Legacy)",    paymentTerms: "net_15" },
-  web3_enterprise_plus: { monthly: 69999, annual: 839988, name: "Web3 Enterprise Plus (Legacy)", paymentTerms: "net_15" },
-  web3_ultimate:      { monthly: 120000, annual: 1440000, name: "Web3 Ultimate (Legacy)",      paymentTerms: "net_15" },
+  web3_professional: {
+    monthly: 14999,
+    annual: 179988,
+    name: "Web3 Professional (Legacy)",
+    paymentTerms: "net_15",
+  },
+  web3_enterprise: {
+    monthly: 39999,
+    annual: 479988,
+    name: "Web3 Enterprise (Legacy)",
+    paymentTerms: "net_15",
+  },
+  web3_enterprise_plus: {
+    monthly: 69999,
+    annual: 839988,
+    name: "Web3 Enterprise Plus (Legacy)",
+    paymentTerms: "net_15",
+  },
+  web3_ultimate: {
+    monthly: 120000,
+    annual: 1440000,
+    name: "Web3 Ultimate (Legacy)",
+    paymentTerms: "net_15",
+  },
 };
 
 // Combined pricing lookup
-const TIER_PRICING: Record<string, { monthly: number; annual: number; name: string; paymentTerms?: string }> = {
+const TIER_PRICING: Record<
+  string,
+  { monthly: number; annual: number; name: string; paymentTerms?: string }
+> = {
   ...TRADITIONAL_TIER_PRICING,
   ...WEB3_TIER_PRICING,
 };
@@ -62,70 +96,70 @@ const PAYMENT_TERMS_DAYS: Record<string, number> = {
 // Tax rates by state abbreviation and country (for US states with SaaS tax)
 const US_STATE_TAX_RATES: Record<string, number> = {
   // US States with SaaS tax (using standard 2-letter abbreviations)
-  "TX": 0.0625,  // Texas
-  "NY": 0.08,    // New York
-  "PA": 0.06,    // Pennsylvania
-  "OH": 0.0575,  // Ohio
-  "WA": 0.065,   // Washington
-  "AZ": 0.056,   // Arizona
-  "CT": 0.0635,  // Connecticut
-  "HI": 0.04,    // Hawaii
-  "NM": 0.05125, // New Mexico
-  "SD": 0.045,   // South Dakota
-  "TN": 0.07,    // Tennessee
-  "UT": 0.0485,  // Utah
-  "WV": 0.06,    // West Virginia
+  TX: 0.0625, // Texas
+  NY: 0.08, // New York
+  PA: 0.06, // Pennsylvania
+  OH: 0.0575, // Ohio
+  WA: 0.065, // Washington
+  AZ: 0.056, // Arizona
+  CT: 0.0635, // Connecticut
+  HI: 0.04, // Hawaii
+  NM: 0.05125, // New Mexico
+  SD: 0.045, // South Dakota
+  TN: 0.07, // Tennessee
+  UT: 0.0485, // Utah
+  WV: 0.06, // West Virginia
 };
 
 // Country tax rates (EU VAT, UK VAT, etc.)
 const COUNTRY_TAX_RATES: Record<string, number> = {
   // EU countries (20% standard VAT rate approximation)
-  "Germany": 0.19,
-  "France": 0.20,
-  "Italy": 0.22,
-  "Spain": 0.21,
-  "Netherlands": 0.21,
-  "Belgium": 0.21,
-  "Austria": 0.20,
-  "Ireland": 0.23,
-  "Portugal": 0.23,
-  "Sweden": 0.25,
-  "Finland": 0.24,
-  "Denmark": 0.25,
-  "Poland": 0.23,
+  Germany: 0.19,
+  France: 0.2,
+  Italy: 0.22,
+  Spain: 0.21,
+  Netherlands: 0.21,
+  Belgium: 0.21,
+  Austria: 0.2,
+  Ireland: 0.23,
+  Portugal: 0.23,
+  Sweden: 0.25,
+  Finland: 0.24,
+  Denmark: 0.25,
+  Poland: 0.23,
   "Czech Republic": 0.21,
-  "Greece": 0.24,
-  "Romania": 0.19,
-  "Hungary": 0.27,
-  "Luxembourg": 0.17,
-  "Estonia": 0.22,
-  "Latvia": 0.21,
-  "Lithuania": 0.21,
-  "Slovenia": 0.22,
-  "Slovakia": 0.20,
-  "Croatia": 0.25,
-  "Bulgaria": 0.20,
-  "Cyprus": 0.19,
-  "Malta": 0.18,
+  Greece: 0.24,
+  Romania: 0.19,
+  Hungary: 0.27,
+  Luxembourg: 0.17,
+  Estonia: 0.22,
+  Latvia: 0.21,
+  Lithuania: 0.21,
+  Slovenia: 0.22,
+  Slovakia: 0.2,
+  Croatia: 0.25,
+  Bulgaria: 0.2,
+  Cyprus: 0.19,
+  Malta: 0.18,
   // Non-EU European
-  "United Kingdom": 0.20,
-  "Switzerland": 0.081,
-  "Norway": 0.25,
+  "United Kingdom": 0.2,
+  Switzerland: 0.081,
+  Norway: 0.25,
   // Other countries (no tax for B2B SaaS by default)
-  "United States": 0,  // US tax handled by state rates
-  "Canada": 0,         // GST/HST handled differently
-  "Australia": 0.10,   // GST
-  "Singapore": 0.09,   // GST
-  "Japan": 0.10,       // Consumption tax
+  "United States": 0, // US tax handled by state rates
+  Canada: 0, // GST/HST handled differently
+  Australia: 0.1, // GST
+  Singapore: 0.09, // GST
+  Japan: 0.1, // Consumption tax
 };
 
 // STRIPE TAX INTEGRATION (Phase 7)
 // Automatically calculate tax via Stripe Tax API for Sovereign Enclave customers
 async function calculateStripeTax(
-  amount: number, 
-  currency: string, 
-  location: string | null | undefined, 
-  taxExempt: boolean | null | undefined
+  amount: number,
+  currency: string,
+  location: string | null | undefined,
+  taxExempt: boolean | null | undefined,
 ): Promise<number> {
   if (taxExempt) return 0;
   if (!location || location === "NONE") return 0;
@@ -140,7 +174,9 @@ async function calculateStripeTax(
     // Stripe Tax returns amount in cents
     return (calculation as any).tax_amount / 100;
   } catch (error: any) {
-    logger.error("[Billing] Stripe Tax calculation failed, falling back to manual rates", { error: error.message });
+    logger.error("[Billing] Stripe Tax calculation failed, falling back to manual rates", {
+      error: error.message,
+    });
     return -1; // Indicator to use fallback
   }
 }
@@ -168,15 +204,12 @@ export async function createSubscriptionInvoice(
       unitPrice: number;
       lineType?: "subscription" | "overage" | "one_time" | "adjustment" | "discount";
     }>;
-  }
+  },
 ): Promise<{ invoice: Invoice; lineItems: any[] }> {
   const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
   if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
 
-  const [org] = await db
-    .select()
-    .from(orgProfiles)
-    .where(eq(orgProfiles.id, resolvedOrgId));
+  const [org] = await db.select().from(orgProfiles).where(eq(orgProfiles.id, resolvedOrgId));
 
   if (!org) {
     throw new Error("Organization not found");
@@ -199,7 +232,7 @@ export async function createSubscriptionInvoice(
   const now = new Date();
   const periodStart = options?.periodStart || startOfMonth(now);
   const periodEnd = options?.periodEnd || endOfMonth(now);
-  
+
   const paymentTermDays = PAYMENT_TERMS_DAYS[billingAccount.paymentTerms || "net_30"] || 30;
   const dueDate = addDays(now, paymentTermDays);
 
@@ -237,27 +270,37 @@ export async function createSubscriptionInvoice(
   }
 
   const subtotal = lineItemsToCreate.reduce((sum, item) => sum + parseFloat(item.amount), 0);
-  
+
   // Modernized Tax Calculation (Phase 7): Use Stripe Tax for Enclave/Sovereign customers
   let taxAmount = 0;
   if (billingAccount.enclaveLocation && billingAccount.enclaveLocation !== "NONE") {
     const stripeTax = await calculateStripeTax(
-      subtotal, 
-      "usd", 
-      billingAccount.enclaveLocation, 
-      billingAccount.taxExempt
+      subtotal,
+      "usd",
+      billingAccount.enclaveLocation,
+      billingAccount.taxExempt,
     );
-    
+
     if (stripeTax !== -1) {
       taxAmount = stripeTax;
-      logger.info(`[Billing] Stripe Tax calculated: $${taxAmount.toFixed(2)} for ${billingAccount.enclaveLocation}`);
+      logger.info(
+        `[Billing] Stripe Tax calculated: $${taxAmount.toFixed(2)} for ${billingAccount.enclaveLocation}`,
+      );
     } else {
       // Fallback to manual if Stripe fails
-      const taxRate = getTaxRate(billingAccount.billingState, billingAccount.billingCountry, billingAccount.taxExempt);
+      const taxRate = getTaxRate(
+        billingAccount.billingState,
+        billingAccount.billingCountry,
+        billingAccount.taxExempt,
+      );
       taxAmount = subtotal * taxRate;
     }
   } else {
-    const taxRate = getTaxRate(billingAccount.billingState, billingAccount.billingCountry, billingAccount.taxExempt);
+    const taxRate = getTaxRate(
+      billingAccount.billingState,
+      billingAccount.billingCountry,
+      billingAccount.taxExempt,
+    );
     taxAmount = subtotal * taxRate;
   }
 
@@ -297,7 +340,9 @@ export async function createSubscriptionInvoice(
     createdLineItems.push(lineItem);
   }
 
-  logger.info(`[Billing] Created invoice ${invoice.invoiceNumber} for org ${resolvedOrgId} - Total: $${total.toFixed(2)}`);
+  logger.info(
+    `[Billing] Created invoice ${invoice.invoiceNumber} for org ${resolvedOrgId} - Total: $${total.toFixed(2)}`,
+  );
 
   return { invoice, lineItems: createdLineItems };
 }
@@ -305,7 +350,7 @@ export async function createSubscriptionInvoice(
 export async function finalizeInvoice(invoiceId: string): Promise<Invoice> {
   const [updated] = await db
     .update(invoices)
-    .set({ 
+    .set({
       status: "pending",
       sentAt: new Date(),
       updatedAt: new Date(),
@@ -320,10 +365,7 @@ export async function finalizeInvoice(invoiceId: string): Promise<Invoice> {
 }
 
 async function scheduleInvoiceReminders(invoiceId: string): Promise<void> {
-  const [invoice] = await db
-    .select()
-    .from(invoices)
-    .where(eq(invoices.id, invoiceId));
+  const [invoice] = await db.select().from(invoices).where(eq(invoices.id, invoiceId));
 
   if (!invoice || !invoice.dueDate) return;
 
@@ -356,12 +398,9 @@ export async function recordPayment(
     achTraceNumber?: string;
     notes?: string;
     processedAt?: Date;
-  }
+  },
 ): Promise<{ payment: Payment; invoice: Invoice }> {
-  const [invoice] = await db
-    .select()
-    .from(invoices)
-    .where(eq(invoices.id, invoiceId));
+  const [invoice] = await db.select().from(invoices).where(eq(invoices.id, invoiceId));
 
   if (!invoice) {
     throw new Error("Invoice not found");
@@ -389,7 +428,14 @@ export async function recordPayment(
   const totalAmount = parseFloat(invoice.totalAmount || "0");
   const newAmountDue = Math.max(0, totalAmount - newPaid);
 
-  let newStatus: "draft" | "pending" | "paid" | "partially_paid" | "overdue" | "cancelled" | "refunded" = invoice.status as any;
+  let newStatus:
+    | "draft"
+    | "pending"
+    | "paid"
+    | "partially_paid"
+    | "overdue"
+    | "cancelled"
+    | "refunded" = invoice.status as any;
   if (newAmountDue <= 0) {
     newStatus = "paid";
   } else if (newPaid > 0) {
@@ -412,13 +458,12 @@ export async function recordPayment(
     await db
       .update(invoiceReminders)
       .set({ cancelled: true })
-      .where(and(
-        eq(invoiceReminders.invoiceId, invoiceId),
-        isNull(invoiceReminders.sentAt)
-      ));
+      .where(and(eq(invoiceReminders.invoiceId, invoiceId), isNull(invoiceReminders.sentAt)));
   }
 
-  logger.info(`[Billing] Recorded payment ${payment.receiptNumber} of $${paymentData.amount.toFixed(2)} for invoice ${invoice.invoiceNumber}`);
+  logger.info(
+    `[Billing] Recorded payment ${payment.receiptNumber} of $${paymentData.amount.toFixed(2)} for invoice ${invoice.invoiceNumber}`,
+  );
 
   return { payment, invoice: updatedInvoice };
 }
@@ -430,7 +475,7 @@ export async function getInvoicesForOrg(
     limit?: number;
     offset?: number;
     page?: number;
-  }
+  },
 ): Promise<{
   data: Invoice[];
   pagination: {
@@ -453,7 +498,7 @@ export async function getInvoicesForOrg(
 
   let filtered = allInvoices;
   if (options?.status) {
-    filtered = allInvoices.filter(inv => inv.status === options.status);
+    filtered = allInvoices.filter((inv) => inv.status === options.status);
   }
 
   const limit = Math.min(100, Math.max(1, options?.limit || 50));
@@ -483,10 +528,7 @@ export async function getInvoiceWithDetails(invoiceId: string): Promise<{
   billingAccount: BillingAccount;
   organizationName: string;
 } | null> {
-  const [invoice] = await db
-    .select()
-    .from(invoices)
-    .where(eq(invoices.id, invoiceId));
+  const [invoice] = await db.select().from(invoices).where(eq(invoices.id, invoiceId));
 
   if (!invoice) return null;
 
@@ -507,10 +549,7 @@ export async function getInvoiceWithDetails(invoiceId: string): Promise<{
     .from(billingAccounts)
     .where(eq(billingAccounts.id, invoice.billingAccountId));
 
-  const [org] = await db
-    .select()
-    .from(orgProfiles)
-    .where(eq(orgProfiles.id, invoice.orgProfileId));
+  const [org] = await db.select().from(orgProfiles).where(eq(orgProfiles.id, invoice.orgProfileId));
 
   return {
     invoice,
@@ -537,7 +576,7 @@ export async function generateInvoicePDFForDownload(invoiceId: string): Promise<
 
 export async function getPaymentHistory(
   orgProfileId?: string,
-  options?: { limit?: number; offset?: number; page?: number }
+  options?: { limit?: number; offset?: number; page?: number },
 ): Promise<{
   data: Payment[];
   pagination: {
@@ -628,14 +667,12 @@ export async function getBillingAccountSummary(orgProfileId?: string): Promise<{
     .where(eq(invoices.orgProfileId, resolvedOrgId));
 
   const outstandingBalance = orgInvoices
-    .filter(inv => inv.status !== "paid" && inv.status !== "cancelled")
+    .filter((inv) => inv.status !== "paid" && inv.status !== "cancelled")
     .reduce((sum, inv) => sum + parseFloat(inv.amountDue || "0"), 0);
 
-  const totalPaid = orgInvoices
-    .reduce((sum, inv) => sum + parseFloat(inv.amountPaid || "0"), 0);
+  const totalPaid = orgInvoices.reduce((sum, inv) => sum + parseFloat(inv.amountPaid || "0"), 0);
 
-  const overdueCount = orgInvoices
-    .filter(inv => inv.status === "overdue").length;
+  const overdueCount = orgInvoices.filter((inv) => inv.status === "overdue").length;
 
   return {
     account,
@@ -694,7 +731,7 @@ export async function getAllInvoicesAdmin(options?: {
     .orderBy(desc(invoices.issueDate));
 
   if (options?.status) {
-    allInvoices = allInvoices.filter(row => row.invoice.status === options.status);
+    allInvoices = allInvoices.filter((row) => row.invoice.status === options.status);
   }
 
   const limit = Math.min(100, Math.max(1, options?.limit || 50));
@@ -705,7 +742,7 @@ export async function getAllInvoicesAdmin(options?: {
   const totalPages = Math.ceil(totalCount / limit);
 
   return {
-    data: paginatedInvoices.map(row => ({
+    data: paginatedInvoices.map((row) => ({
       ...row.invoice,
       organizationName: row.orgName || row.billingName || "Unknown",
     })),
@@ -722,17 +759,14 @@ export async function getAllInvoicesAdmin(options?: {
 
 export async function checkOverdueInvoices(): Promise<number> {
   const now = new Date();
-  
+
   const result = await db
     .update(invoices)
     .set({
       status: "overdue",
       updatedAt: now,
     })
-    .where(and(
-      inArray(invoices.status, ["pending", "partially_paid"]),
-      lte(invoices.dueDate, now)
-    ))
+    .where(and(inArray(invoices.status, ["pending", "partially_paid"]), lte(invoices.dueDate, now)))
     .returning();
 
   if (result.length > 0) {
@@ -749,7 +783,7 @@ export async function processPaymentReminders(): Promise<{
   overdue: number;
 }> {
   const now = new Date();
-  
+
   const pendingReminders = await db
     .select({
       reminder: invoiceReminders,
@@ -759,12 +793,14 @@ export async function processPaymentReminders(): Promise<{
     .from(invoiceReminders)
     .innerJoin(invoices, eq(invoiceReminders.invoiceId, invoices.id))
     .innerJoin(billingAccounts, eq(invoices.billingAccountId, billingAccounts.id))
-    .where(and(
-      isNull(invoiceReminders.sentAt),
-      eq(invoiceReminders.cancelled, false),
-      lte(invoiceReminders.scheduledFor, now),
-      inArray(invoices.status, ["pending", "partially_paid", "overdue"])
-    ));
+    .where(
+      and(
+        isNull(invoiceReminders.sentAt),
+        eq(invoiceReminders.cancelled, false),
+        lte(invoiceReminders.scheduledFor, now),
+        inArray(invoices.status, ["pending", "partially_paid", "overdue"]),
+      ),
+    );
 
   const results = {
     processed: 0,
@@ -786,17 +822,23 @@ export async function processPaymentReminders(): Promise<{
     switch (reminder.reminderType) {
       case "upcoming":
         results.upcoming++;
-        logger.info(`[Billing] Upcoming payment reminder: Invoice ${invoice.invoiceNumber} due ${format(invoice.dueDate!, "MMM d, yyyy")} - Amount: $${invoice.amountDue}`);
+        logger.info(
+          `[Billing] Upcoming payment reminder: Invoice ${invoice.invoiceNumber} due ${format(invoice.dueDate!, "MMM d, yyyy")} - Amount: $${invoice.amountDue}`,
+        );
         break;
       case "due_date":
         results.dueToday++;
-        logger.info(`[Billing] Payment due today: Invoice ${invoice.invoiceNumber} - Amount: $${invoice.amountDue} - Email: ${account.billingEmail}`);
+        logger.info(
+          `[Billing] Payment due today: Invoice ${invoice.invoiceNumber} - Amount: $${invoice.amountDue} - Email: ${account.billingEmail}`,
+        );
         break;
       case "overdue_7":
       case "overdue_14":
       case "overdue_30":
         results.overdue++;
-        logger.info(`[Billing] Overdue reminder (${reminder.reminderType}): Invoice ${invoice.invoiceNumber} - Amount: $${invoice.amountDue}`);
+        logger.info(
+          `[Billing] Overdue reminder (${reminder.reminderType}): Invoice ${invoice.invoiceNumber} - Amount: $${invoice.amountDue}`,
+        );
         break;
     }
 
@@ -809,7 +851,9 @@ export async function processPaymentReminders(): Promise<{
   }
 
   if (results.processed > 0) {
-    logger.info(`[Billing] Processed ${results.processed} payment reminders: ${results.upcoming} upcoming, ${results.dueToday} due today, ${results.overdue} overdue`);
+    logger.info(
+      `[Billing] Processed ${results.processed} payment reminders: ${results.upcoming} upcoming, ${results.dueToday} due today, ${results.overdue} overdue`,
+    );
   }
 
   return results;
@@ -817,12 +861,14 @@ export async function processPaymentReminders(): Promise<{
 
 export async function runBillingAutomation(): Promise<void> {
   logger.info("[Billing] Running billing automation cycle...");
-  
+
   // Verify Stripe Tax is active for jurisdiction-based invoice calculation
   try {
     const isTaxActive = await StripeService.confirmTaxActivation();
     if (!isTaxActive) {
-      logger.warn("[Billing] WARNING: Stripe Tax is not active — automated global compliance tax may be degraded.");
+      logger.warn(
+        "[Billing] WARNING: Stripe Tax is not active — automated global compliance tax may be degraded.",
+      );
     }
   } catch (err) {
     logger.debug("[Billing] Stripe Tax check skipped during automation.");
@@ -830,21 +876,26 @@ export async function runBillingAutomation(): Promise<void> {
 
   let overdueCount = 0;
   let reminders = { processed: 0 };
-  
+
   try {
     overdueCount = await checkOverdueInvoices();
   } catch (error) {
-    logger.error("[Billing] Error checking overdue invoices (non-critical):", (error as Error).message);
+    logger.error(
+      "[Billing] Error checking overdue invoices (non-critical):",
+      (error as Error).message,
+    );
   }
-  
+
   try {
     reminders = await processPaymentReminders();
   } catch (error) {
     const errMsg = (error as Error).message || String(error) || "unknown error";
     logger.debug(`[Billing] Payment reminders skipped (non-critical): ${errMsg}`);
   }
-  
-  logger.info(`[Billing] Automation complete: ${overdueCount} invoices marked overdue, ${reminders.processed} reminders processed`);
+
+  logger.info(
+    `[Billing] Automation complete: ${overdueCount} invoices marked overdue, ${reminders.processed} reminders processed`,
+  );
 }
 
 export async function getAllBillingAccountsAdmin(): Promise<any[]> {
@@ -856,7 +907,7 @@ export async function getAllBillingAccountsAdmin(): Promise<any[]> {
     .from(billingAccounts)
     .leftJoin(orgProfiles, eq(billingAccounts.orgProfileId, orgProfiles.id));
 
-  return accounts.map(row => ({
+  return accounts.map((row) => ({
     id: row.account.id,
     orgProfileId: row.account.orgProfileId,
     billingName: row.account.billingName,
@@ -881,19 +932,29 @@ export async function getBillingOverviewAdmin(): Promise<{
 }> {
   const allInvoices = await db.select().from(invoices);
   const allPayments = await db.select().from(payments);
-  const allAccounts = await db.select().from(billingAccounts).where(eq(billingAccounts.status, "active"));
+  const allAccounts = await db
+    .select()
+    .from(billingAccounts)
+    .where(eq(billingAccounts.status, "active"));
 
   const now = new Date();
   const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
-  const pendingInvoices = allInvoices.filter(i => i.status === "pending" || i.status === "partially_paid");
-  const overdueInvoices = allInvoices.filter(i => i.status === "overdue");
-  const paidThisMonth = allPayments.filter(p => {
-    const processedDate = p.processedAt ? new Date(p.processedAt) : (p.createdAt ? new Date(p.createdAt) : new Date());
+  const pendingInvoices = allInvoices.filter(
+    (i) => i.status === "pending" || i.status === "partially_paid",
+  );
+  const overdueInvoices = allInvoices.filter((i) => i.status === "overdue");
+  const paidThisMonth = allPayments.filter((p) => {
+    const processedDate = p.processedAt
+      ? new Date(p.processedAt)
+      : p.createdAt
+        ? new Date(p.createdAt)
+        : new Date();
     return processedDate >= firstOfMonth;
   });
 
-  const totalOutstanding = pendingInvoices.reduce((sum, inv) => sum + parseFloat(inv.amountDue || "0"), 0) +
+  const totalOutstanding =
+    pendingInvoices.reduce((sum, inv) => sum + parseFloat(inv.amountDue || "0"), 0) +
     overdueInvoices.reduce((sum, inv) => sum + parseFloat(inv.amountDue || "0"), 0);
   const totalPaid = allPayments.reduce((sum, p) => sum + parseFloat(p.amount || "0"), 0);
   const monthlyRevenue = paidThisMonth.reduce((sum, p) => sum + parseFloat(p.amount || "0"), 0);
@@ -920,7 +981,7 @@ export async function getAllPaymentsAdmin(): Promise<any[]> {
     .leftJoin(orgProfiles, eq(invoices.orgProfileId, orgProfiles.id))
     .orderBy(desc(payments.createdAt));
 
-  return allPayments.map(row => ({
+  return allPayments.map((row) => ({
     ...row.payment,
     invoiceNumber: row.invoice?.invoiceNumber,
     orgName: row.orgName || "Unknown",
@@ -941,7 +1002,7 @@ export async function convertTrialToPaid(
     billingCountry?: string;
     billingPostalCode?: string;
     taxExempt?: boolean;
-  }
+  },
 ): Promise<{ success: boolean; billingAccount: any; firstInvoice: Invoice }> {
   // Validate tier
   const tier = selectedTier || "essentials";
@@ -1013,7 +1074,11 @@ export async function convertTrialToPaid(
 
   // ── Stripe: ensure customer record + create subscription ──────────────────
   try {
-    const [org] = await db.select().from(orgProfiles).where(eq(orgProfiles.id, resolvedOrgId)).limit(1);
+    const [org] = await db
+      .select()
+      .from(orgProfiles)
+      .where(eq(orgProfiles.id, resolvedOrgId))
+      .limit(1);
     const customerId = await StripeService.ensureCustomer({
       orgProfileId: resolvedOrgId,
       email: billingDetails?.billingEmail || account.billingEmail || "",
@@ -1035,7 +1100,9 @@ export async function convertTrialToPaid(
       enclaveLocation: account.enclaveLocation || undefined,
     });
 
-    logger.info(`[Billing] Stripe subscription created for org ${resolvedOrgId}: ${stripeResult.subscriptionId}`);
+    logger.info(
+      `[Billing] Stripe subscription created for org ${resolvedOrgId}: ${stripeResult.subscriptionId}`,
+    );
   } catch (stripeErr: any) {
     // Stripe subscription creation is non-fatal: local invoice flow continues
     logger.error(`[Billing] Stripe subscription creation failed (non-fatal): ${stripeErr.message}`);
@@ -1045,7 +1112,9 @@ export async function convertTrialToPaid(
   const { invoice } = await createSubscriptionInvoice(resolvedOrgId);
   await finalizeInvoice(invoice.id);
 
-  logger.info(`[Billing] Trial converted to paid: org ${resolvedOrgId}, tier ${tier}, invoice ${invoice.invoiceNumber}`);
+  logger.info(
+    `[Billing] Trial converted to paid: org ${resolvedOrgId}, tier ${tier}, invoice ${invoice.invoiceNumber}`,
+  );
 
   return {
     success: true,
@@ -1058,12 +1127,9 @@ export async function processRefund(
   paymentId: string,
   amount: number,
   reason: string,
-  refundMethod?: "original" | "ach" | "check"
+  refundMethod?: "original" | "ach" | "check",
 ): Promise<{ success: boolean; refund: any; invoice: Invoice }> {
-  const [payment] = await db
-    .select()
-    .from(payments)
-    .where(eq(payments.id, paymentId));
+  const [payment] = await db.select().from(payments).where(eq(payments.id, paymentId));
 
   if (!payment) {
     throw new Error("Payment not found");
@@ -1091,10 +1157,7 @@ export async function processRefund(
     .returning();
 
   // Update invoice amounts
-  const [invoice] = await db
-    .select()
-    .from(invoices)
-    .where(eq(invoices.id, payment.invoiceId));
+  const [invoice] = await db.select().from(invoices).where(eq(invoices.id, payment.invoiceId));
 
   if (invoice) {
     const currentPaid = parseFloat(invoice.amountPaid || "0");
@@ -1102,8 +1165,14 @@ export async function processRefund(
     const totalAmount = parseFloat(invoice.totalAmount || "0");
     const newAmountDue = totalAmount - newPaid;
 
-    const newStatus: "draft" | "pending" | "paid" | "partially_paid" | "overdue" | "cancelled" | "refunded" =
-      newPaid <= 0 ? "refunded" : newPaid < totalAmount ? "partially_paid" : "paid";
+    const newStatus:
+      | "draft"
+      | "pending"
+      | "paid"
+      | "partially_paid"
+      | "overdue"
+      | "cancelled"
+      | "refunded" = newPaid <= 0 ? "refunded" : newPaid < totalAmount ? "partially_paid" : "paid";
 
     const [updatedInvoice] = await db
       .update(invoices)
@@ -1116,7 +1185,9 @@ export async function processRefund(
       .where(eq(invoices.id, invoice.id))
       .returning();
 
-    logger.info(`[Billing] Refund processed: $${amount.toFixed(2)} for payment ${payment.receiptNumber}, invoice ${invoice.invoiceNumber}`);
+    logger.info(
+      `[Billing] Refund processed: $${amount.toFixed(2)} for payment ${payment.receiptNumber}, invoice ${invoice.invoiceNumber}`,
+    );
 
     return { success: true, refund, invoice: updatedInvoice };
   }
@@ -1128,7 +1199,7 @@ export async function cancelSubscription(
   orgProfileId?: string,
   reason: string,
   effectiveDate?: Date,
-  issueRefund?: boolean
+  issueRefund?: boolean,
 ): Promise<{ success: boolean; message: string }> {
   const effective = effectiveDate || new Date();
 
@@ -1161,10 +1232,9 @@ export async function cancelSubscription(
       notes: `Subscription cancelled: ${reason}`,
       updatedAt: new Date(),
     })
-    .where(and(
-      eq(invoices.orgProfileId, resolvedOrgId),
-      inArray(invoices.status, ["draft", "pending"])
-    ));
+    .where(
+      and(eq(invoices.orgProfileId, resolvedOrgId), inArray(invoices.status, ["draft", "pending"])),
+    );
 
   // Cancel Stripe subscription if one exists
   try {
@@ -1186,7 +1256,7 @@ export async function cancelSubscription(
 
   return {
     success: true,
-    message: `Subscription cancelled effective ${effective.toISOString()}. ${issueRefund ? 'Refund will be processed separately.' : ''}`,
+    message: `Subscription cancelled effective ${effective.toISOString()}. ${issueRefund ? "Refund will be processed separately." : ""}`,
   };
 }
 
@@ -1194,7 +1264,7 @@ export async function calculateProration(
   orgProfileId?: string,
   oldTier: string,
   newTier: string,
-  changeDate: Date
+  changeDate: Date,
 ): Promise<{
   creditAmount: number;
   chargeAmount: number;
@@ -1229,7 +1299,9 @@ export async function calculateProration(
   const now = changeDate;
   const periodStart = startOfMonth(now);
   const periodEnd = endOfMonth(now);
-  const daysInCycle = Math.ceil((periodEnd.getTime() - periodStart.getTime()) / (1000 * 60 * 60 * 24));
+  const daysInCycle = Math.ceil(
+    (periodEnd.getTime() - periodStart.getTime()) / (1000 * 60 * 60 * 24),
+  );
   const daysElapsed = Math.ceil((now.getTime() - periodStart.getTime()) / (1000 * 60 * 60 * 24));
   const daysRemaining = daysInCycle - daysElapsed;
 
@@ -1241,9 +1313,10 @@ export async function calculateProration(
   const chargeAmount = dailyNewRate * daysRemaining; // Charge for new tier for remaining days
   const netAmount = chargeAmount - creditAmount;
 
-  const description = netAmount >= 0
-    ? `Upgrade from ${oldPricing.name} to ${newPricing.name}: Credit $${creditAmount.toFixed(2)}, Charge $${chargeAmount.toFixed(2)}`
-    : `Downgrade from ${oldPricing.name} to ${newPricing.name}: Credit $${creditAmount.toFixed(2)}, Refund $${Math.abs(netAmount).toFixed(2)}`;
+  const description =
+    netAmount >= 0
+      ? `Upgrade from ${oldPricing.name} to ${newPricing.name}: Credit $${creditAmount.toFixed(2)}, Charge $${chargeAmount.toFixed(2)}`
+      : `Downgrade from ${oldPricing.name} to ${newPricing.name}: Credit $${creditAmount.toFixed(2)}, Refund $${Math.abs(netAmount).toFixed(2)}`;
 
   return {
     creditAmount,
@@ -1257,7 +1330,7 @@ export async function calculateProration(
 export async function applyProrationToInvoice(
   orgProfileId?: string,
   oldTier: string,
-  newTier: string
+  newTier: string,
 ): Promise<{ invoice: Invoice; prorationApplied: boolean }> {
   const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
   if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
@@ -1287,7 +1360,10 @@ export async function applyProrationToInvoice(
   // Update Stripe subscription to the new tier
   try {
     const [account] = await db
-      .select({ stripeSubscriptionId: billingAccounts.stripeSubscriptionId, billingCycleFrequency: billingAccounts.billingCycleFrequency })
+      .select({
+        stripeSubscriptionId: billingAccounts.stripeSubscriptionId,
+        billingCycleFrequency: billingAccounts.billingCycleFrequency,
+      })
       .from(billingAccounts)
       .where(eq(billingAccounts.orgProfileId, resolvedOrgId))
       .limit(1);
@@ -1301,7 +1377,9 @@ export async function applyProrationToInvoice(
     logger.error(`[Billing] Stripe tier update failed (non-fatal): ${stripeErr.message}`);
   }
 
-  logger.info(`[Billing] Proration applied: ${proration.description}, net: $${proration.netAmount.toFixed(2)}`);
+  logger.info(
+    `[Billing] Proration applied: ${proration.description}, net: $${proration.netAmount.toFixed(2)}`,
+  );
 
   return { invoice, prorationApplied: true };
 }
@@ -1312,14 +1390,11 @@ export async function calculateSeatOverages(orgProfileId: string): Promise<{
   totalOverageCharge: number;
   details: Array<{ role: string; used: number; allowed: number; overage: number; charge: number }>;
 }> {
-  const SPECIALIST_OVERAGE_RATE = 150.00; // $150/month per additional specialist seat
-  const DATASTEWARD_OVERAGE_RATE = 75.00; // $75/month per additional data steward seat
+  const SPECIALIST_OVERAGE_RATE = 150.0; // $150/month per additional specialist seat
+  const DATASTEWARD_OVERAGE_RATE = 75.0; // $75/month per additional data steward seat
 
   // Get org profile to determine tier
-  const [org] = await db
-    .select()
-    .from(orgProfiles)
-    .where(eq(orgProfiles.id, orgProfileId));
+  const [org] = await db.select().from(orgProfiles).where(eq(orgProfiles.id, orgProfileId));
 
   if (!org) {
     throw new Error("Organization not found");
@@ -1327,19 +1402,23 @@ export async function calculateSeatOverages(orgProfileId: string): Promise<{
 
   // Import TIER_SEAT_CONFIG from schema
   const { TIER_SEAT_CONFIG } = await import("@shared/schema");
-  const tierConfig = TIER_SEAT_CONFIG[org.subscriptionTier as keyof typeof TIER_SEAT_CONFIG] || TIER_SEAT_CONFIG.starter;
+  const tierConfig =
+    TIER_SEAT_CONFIG[org.subscriptionTier as keyof typeof TIER_SEAT_CONFIG] ||
+    TIER_SEAT_CONFIG.starter;
 
   // Count actual specialist and data steward roles in use
   const allUsers = await db
     .select()
-    .from(await import("@shared/schema").then(m => m.users))
-    .where(eq((await import("@shared/schema").then(m => m.users)).orgProfileId, orgProfileId));
+    .from(await import("@shared/schema").then((m) => m.users))
+    .where(eq((await import("@shared/schema").then((m) => m.users)).orgProfileId, orgProfileId));
 
   const specialistRoles = ["dpo", "privacy_manager", "security_architect", "executive_sponsor"];
   const datastewardRoles = ["data_steward"];
 
-  const specialistsUsed = allUsers.filter(u => specialistRoles.includes(u.role as string)).length;
-  const datastewardsUsed = allUsers.filter(u => datastewardRoles.includes(u.role as string)).length;
+  const specialistsUsed = allUsers.filter((u) => specialistRoles.includes(u.role as string)).length;
+  const datastewardsUsed = allUsers.filter((u) =>
+    datastewardRoles.includes(u.role as string),
+  ).length;
 
   const specialistOverages = Math.max(0, specialistsUsed - tierConfig.specialistSeats);
   const datastewardOverages = Math.max(0, datastewardsUsed - tierConfig.datastewardSeats);
@@ -1380,7 +1459,7 @@ export async function calculateSeatOverages(orgProfileId: string): Promise<{
 
 export async function addSeatOveragesToInvoice(
   orgProfileId: string,
-  invoiceId?: string
+  invoiceId?: string,
 ): Promise<{ invoice: Invoice; seatOveragesAdded: boolean; overage: any }> {
   const overage = await calculateSeatOverages(orgProfileId);
 
@@ -1394,7 +1473,7 @@ export async function addSeatOveragesToInvoice(
   }
 
   // Add seat overage line items to invoice
-  const additionalLineItems = overage.details.map(detail => ({
+  const additionalLineItems = overage.details.map((detail) => ({
     description: `${detail.role} Overage: ${detail.overage} seat(s) over limit`,
     quantity: detail.overage,
     unitPrice: detail.charge / detail.overage,
@@ -1405,10 +1484,7 @@ export async function addSeatOveragesToInvoice(
 
   if (invoiceId) {
     // Add to existing invoice
-    [invoice] = await db
-      .select()
-      .from(invoices)
-      .where(eq(invoices.id, invoiceId));
+    [invoice] = await db.select().from(invoices).where(eq(invoices.id, invoiceId));
 
     if (!invoice) {
       throw new Error("Invoice not found");
@@ -1442,7 +1518,7 @@ export async function addSeatOveragesToInvoice(
     const taxRate = getTaxRate(
       billingAccount?.billingState,
       billingAccount?.billingCountry,
-      billingAccount?.taxExempt
+      billingAccount?.taxExempt,
     );
     const taxAmount = subtotal * taxRate;
     const total = subtotal + taxAmount;
@@ -1468,8 +1544,8 @@ export async function addSeatOveragesToInvoice(
 
   logger.info(
     `[Billing] Seat overages added to invoice ${invoice.invoiceNumber}: ` +
-    `${overage.specialistOverages} specialist(s), ${overage.datastewardOverages} data steward(s), ` +
-    `total charge: $${overage.totalOverageCharge.toFixed(2)}`
+      `${overage.specialistOverages} specialist(s), ${overage.datastewardOverages} data steward(s), ` +
+      `total charge: $${overage.totalOverageCharge.toFixed(2)}`,
   );
 
   return {
@@ -1481,7 +1557,7 @@ export async function addSeatOveragesToInvoice(
 
 /**
  * Gets a billing account for an organization.
- * 
+ *
  * @param orgProfileId - The organization profile ID
  * @returns The billing account or undefined if not found
  */
@@ -1497,14 +1573,14 @@ export async function getBillingAccount(orgProfileId: string): Promise<BillingAc
 /**
  * Updates a billing account for an organization.
  * Maintains RLS-compliance by using the orgProfileId for scoping.
- * 
+ *
  * @param orgProfileId - The organization profile ID
  * @param data - The billing account data to update
  * @returns The updated billing account
  */
 export async function updateBillingAccount(
   orgProfileId: string,
-  data: Partial<BillingAccount>
+  data: Partial<BillingAccount>,
 ): Promise<BillingAccount> {
   const [existing] = await db
     .select()
@@ -1523,7 +1599,7 @@ export async function updateBillingAccount(
       })
       .where(eq(billingAccounts.id, billingAccount.id))
       .returning();
-    
+
     logger.info(`[Billing] Created and updated billing account for org ${orgProfileId}`);
     return updated;
   }
@@ -1567,17 +1643,31 @@ export async function getAgingReport(): Promise<{
     .where(sql`${invoices.status} IN ('pending', 'partially_paid', 'overdue')`);
 
   const buckets = { current: 0, thirtyDays: 0, sixtyDays: 0, ninetyPlusDays: 0 };
-  const byOrg: Record<string, { orgId: string; orgName: string; current: number; thirtyDays: number; sixtyDays: number; ninetyPlusDays: number }> = {};
+  const byOrg: Record<
+    string,
+    {
+      orgId: string;
+      orgName: string;
+      current: number;
+      thirtyDays: number;
+      sixtyDays: number;
+      ninetyPlusDays: number;
+    }
+  > = {};
 
   for (const row of allInvoices) {
     const inv = row.invoice;
     const amount = parseFloat(inv.amountDue || "0");
     const dueDate = inv.dueDate ? new Date(inv.dueDate) : new Date(inv.createdAt || now);
-    const daysOverdue = Math.max(0, Math.floor((now.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24)));
+    const daysOverdue = Math.max(
+      0,
+      Math.floor((now.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24)),
+    );
 
     const orgId = row.orgId || inv.orgProfileId || "unknown";
     const orgName = row.orgName || "Unknown";
-    if (!byOrg[orgId]) byOrg[orgId] = { orgId, orgName, current: 0, thirtyDays: 0, sixtyDays: 0, ninetyPlusDays: 0 };
+    if (!byOrg[orgId])
+      byOrg[orgId] = { orgId, orgName, current: 0, thirtyDays: 0, sixtyDays: 0, ninetyPlusDays: 0 };
 
     if (daysOverdue === 0) {
       buckets.current += amount;
@@ -1594,16 +1684,19 @@ export async function getAgingReport(): Promise<{
     }
   }
 
-  const totalOutstanding = buckets.current + buckets.thirtyDays + buckets.sixtyDays + buckets.ninetyPlusDays;
+  const totalOutstanding =
+    buckets.current + buckets.thirtyDays + buckets.sixtyDays + buckets.ninetyPlusDays;
   const accountsBreakdown = Object.values(byOrg)
-    .map(a => ({ ...a, total: a.current + a.thirtyDays + a.sixtyDays + a.ninetyPlusDays }))
-    .filter(a => a.total > 0)
+    .map((a) => ({ ...a, total: a.current + a.thirtyDays + a.sixtyDays + a.ninetyPlusDays }))
+    .filter((a) => a.total > 0)
     .sort((a, b) => b.total - a.total);
 
   return { ...buckets, totalOutstanding, accountsBreakdown };
 }
 
-export async function getMonthlyRevenue(): Promise<Array<{ month: string; revenue: number; invoiced: number }>> {
+export async function getMonthlyRevenue(): Promise<
+  Array<{ month: string; revenue: number; invoiced: number }>
+> {
   const allPayments = await db.select().from(payments).orderBy(desc(payments.createdAt));
   const allInvoices = await db.select().from(invoices).orderBy(desc(invoices.issueDate));
 
@@ -1616,7 +1709,7 @@ export async function getMonthlyRevenue(): Promise<Array<{ month: string; revenu
   }
 
   for (const p of allPayments) {
-    const d = p.processedAt ? new Date(p.processedAt) : (p.createdAt ? new Date(p.createdAt) : null);
+    const d = p.processedAt ? new Date(p.processedAt) : p.createdAt ? new Date(p.createdAt) : null;
     if (!d) continue;
     const key = format(d, "MMM yyyy");
     if (key in monthMap) monthMap[key].revenue += parseFloat(p.amount || "0");
@@ -1632,7 +1725,9 @@ export async function getMonthlyRevenue(): Promise<Array<{ month: string; revenu
   return Object.entries(monthMap).map(([month, vals]) => ({ month, ...vals }));
 }
 
-export async function getPaymentMethodBreakdown(): Promise<Array<{ method: string; count: number; total: number }>> {
+export async function getPaymentMethodBreakdown(): Promise<
+  Array<{ method: string; count: number; total: number }>
+> {
   const allPayments = await db.select().from(payments);
   const methodMap: Record<string, { count: number; total: number }> = {};
   for (const p of allPayments) {
@@ -1646,7 +1741,7 @@ export async function getPaymentMethodBreakdown(): Promise<Array<{ method: strin
 
 export async function updateBillingAccountAdmin(
   accountId: string,
-  data: { paymentTerms?: string; billingCycle?: string; status?: string }
+  data: { paymentTerms?: string; billingCycle?: string; status?: string },
 ): Promise<any> {
   const updateData: Record<string, any> = { updatedAt: new Date() };
   if (data.paymentTerms) updateData.paymentTerms = data.paymentTerms;
@@ -1664,7 +1759,9 @@ export async function updateBillingAccountAdmin(
   return updated;
 }
 
-export async function batchSendInvoices(invoiceIds: string[]): Promise<{ success: string[]; failed: string[] }> {
+export async function batchSendInvoices(
+  invoiceIds: string[],
+): Promise<{ success: string[]; failed: string[] }> {
   const success: string[] = [];
   const failed: string[] = [];
   for (const id of invoiceIds) {
@@ -1678,14 +1775,19 @@ export async function batchSendInvoices(invoiceIds: string[]): Promise<{ success
   return { success, failed };
 }
 
-export async function batchMarkInvoicesPaid(invoiceIds: string[]): Promise<{ success: string[]; failed: string[] }> {
+export async function batchMarkInvoicesPaid(
+  invoiceIds: string[],
+): Promise<{ success: string[]; failed: string[] }> {
   const success: string[] = [];
   const failed: string[] = [];
   const now = new Date();
   for (const id of invoiceIds) {
     try {
       const [inv] = await db.select().from(invoices).where(eq(invoices.id, id)).limit(1);
-      if (!inv) { failed.push(id); continue; }
+      if (!inv) {
+        failed.push(id);
+        continue;
+      }
       await db.update(invoices).set({ status: "paid", updatedAt: now }).where(eq(invoices.id, id));
       success.push(id);
     } catch {
@@ -1703,7 +1805,7 @@ export async function exportInvoicesCSV(invoiceIds: string[]): Promise<string> {
     .where(inArray(invoices.id, invoiceIds));
 
   const header = "Invoice Number,Organization,Issue Date,Due Date,Amount,Status";
-  const lines = rows.map(r => {
+  const lines = rows.map((r) => {
     const inv = r.invoice;
     return [
       inv.invoiceNumber || "",
@@ -1719,4 +1821,3 @@ export async function exportInvoicesCSV(invoiceIds: string[]): Promise<string> {
 }
 
 logger.info("[BillingService] Invoice-based billing service initialized");
-

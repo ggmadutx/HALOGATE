@@ -13,10 +13,10 @@
  * - Trigger manually via admin endpoint
  */
 
-import { cache } from './cache';
-import { db } from '../db';
-import { orgProfiles } from '@shared/schema';
-import { storage } from '../storage';
+import { cache } from "./cache";
+import { db } from "../db";
+import { orgProfiles } from "@shared/schema";
+import { storage } from "../storage";
 import { logger } from "../logger";
 
 /**
@@ -38,12 +38,12 @@ interface CacheWarmingConfig {
 }
 
 const config: CacheWarmingConfig = {
-  enabled: process.env.CACHE_WARMING_ENABLED !== 'false',
-  maxOrgs: parseInt(process.env.CACHE_WARMING_MAX_ORGS || '20'),
-  warmOnStartup: process.env.CACHE_WARMING_ON_STARTUP !== 'false',
-  verbose: process.env.CACHE_WARMING_VERBOSE === 'true',
-  lazy: process.env.CACHE_WARMING_LAZY !== 'false',
-  lazyEagerCount: parseInt(process.env.CACHE_WARMING_EAGER_COUNT || '5'),
+  enabled: process.env.CACHE_WARMING_ENABLED !== "false",
+  maxOrgs: parseInt(process.env.CACHE_WARMING_MAX_ORGS || "20"),
+  warmOnStartup: process.env.CACHE_WARMING_ON_STARTUP !== "false",
+  verbose: process.env.CACHE_WARMING_VERBOSE === "true",
+  lazy: process.env.CACHE_WARMING_LAZY !== "false",
+  lazyEagerCount: parseInt(process.env.CACHE_WARMING_EAGER_COUNT || "5"),
 };
 
 /**
@@ -94,8 +94,8 @@ async function warmDashboardStats(orgProfileId: string): Promise<boolean> {
       roadmapCount: roadmapTasks.length,
       summary: {
         totalDsars: dsars.length,
-        openIncidents: incidents.filter((i: any) => i.status === 'open').length,
-        activeUsers: users.filter((u: any) => u.status === 'active').length,
+        openIncidents: incidents.filter((i: any) => i.status === "open").length,
+        activeUsers: users.filter((u: any) => u.status === "active").length,
       },
     };
 
@@ -140,11 +140,11 @@ async function warmExecutiveSummary(orgProfileId: string): Promise<boolean> {
     const summary = {
       overview: {
         totalDsars: dsars.length,
-        pendingDsars: dsars.filter((d: any) => d.status === 'pending').length,
+        pendingDsars: dsars.filter((d: any) => d.status === "pending").length,
         totalIncidents: incidents.length,
-        openIncidents: incidents.filter((i: any) => i.status === 'open').length,
+        openIncidents: incidents.filter((i: any) => i.status === "open").length,
         totalVendors: vendors.length,
-        highRiskVendors: vendors.filter((v: any) => v.riskLevel === 'high').length,
+        highRiskVendors: vendors.filter((v: any) => v.riskLevel === "high").length,
       },
       compliance: scores,
       metrics: metrics,
@@ -322,32 +322,32 @@ async function warmGlobalCaches(): Promise<number> {
     // Falls back to in-memory cache instead. Consider caching only policy count/summary if needed.
 
     // Training modules (global)
-    const trainingKey = 'training:modules';
+    const trainingKey = "training:modules";
     const existingTraining = await cache.get(trainingKey);
     if (!existingTraining) {
       const modules = await storage.getTrainingModules();
       await cache.set(trainingKey, modules, { ttl: 1800 }); // 30 min TTL
       warmed++;
       if (config.verbose) {
-        logger.info('[Cache Warming] Warmed training modules (global)');
+        logger.info("[Cache Warming] Warmed training modules (global)");
       }
     }
 
     // RCSA frameworks (global)
-    const frameworksKey = 'rcsa:frameworks';
+    const frameworksKey = "rcsa:frameworks";
     const existingFrameworks = await cache.get(frameworksKey);
     if (!existingFrameworks) {
       // Dynamic import to avoid circular dependency
-      const { getRCSAFrameworks } = await import('../rcsa-templates');
+      const { getRCSAFrameworks } = await import("../rcsa-templates");
       const frameworks = getRCSAFrameworks();
       await cache.set(frameworksKey, frameworks, { ttl: 3600 }); // 1 hour TTL
       warmed++;
       if (config.verbose) {
-        logger.info('[Cache Warming] Warmed RCSA frameworks (global)');
+        logger.info("[Cache Warming] Warmed RCSA frameworks (global)");
       }
     }
   } catch (error) {
-    logger.error('[Cache Warming] Error warming global caches:', error);
+    logger.error("[Cache Warming] Error warming global caches:", error);
   }
 
   return warmed;
@@ -387,7 +387,7 @@ const warmingInFlight = new Map<string, Promise<number>>();
  */
 async function getOrganizationsToWarm(maxOrgs: number): Promise<string[]> {
   try {
-    const { desc } = await import('drizzle-orm');
+    const { desc } = await import("drizzle-orm");
     const orderCol = orgProfiles.updatedAt || orgProfiles.createdAt;
     const orgs = await db
       .select({ id: orgProfiles.id })
@@ -395,9 +395,9 @@ async function getOrganizationsToWarm(maxOrgs: number): Promise<string[]> {
       .orderBy(desc(orderCol))
       .limit(maxOrgs);
 
-    return orgs.map(org => org.id);
+    return orgs.map((org) => org.id);
   } catch (error) {
-    logger.error('[Cache Warming] Error fetching organizations:', error);
+    logger.error("[Cache Warming] Error fetching organizations:", error);
     return [];
   }
 }
@@ -405,57 +405,61 @@ async function getOrganizationsToWarm(maxOrgs: number): Promise<string[]> {
 /**
  * Warm caches for critical endpoints across multiple organizations
  */
-export async function warmCriticalCaches(options: {
-  orgIds?: string[];
-  maxOrgs?: number;
-  includeGlobal?: boolean;
-} = {}): Promise<WarmingStats> {
+export async function warmCriticalCaches(
+  options: {
+    orgIds?: string[];
+    maxOrgs?: number;
+    includeGlobal?: boolean;
+  } = {},
+): Promise<WarmingStats> {
   const stats: WarmingStats = {
     startTime: new Date(),
     orgsWarmed: 0,
     cachesWarmed: 0,
     errors: 0,
     cachesByType: {
-      'dashboard-stats': 0,
-      'executive-summary': 0,
-      'compliance-scores': 0,
-      'vendors-list': 0,
-      'data-inventory': 0,
-      'privacy-risks': 0,
-      'privacy-controls': 0,
-      'global': 0,
+      "dashboard-stats": 0,
+      "executive-summary": 0,
+      "compliance-scores": 0,
+      "vendors-list": 0,
+      "data-inventory": 0,
+      "privacy-risks": 0,
+      "privacy-controls": 0,
+      global: 0,
     },
   };
 
   if (!config.enabled) {
-    logger.info('[Cache Warming] Cache warming is disabled');
+    logger.info("[Cache Warming] Cache warming is disabled");
     return stats;
   }
 
-  logger.info('[Cache Warming] Starting cache warming...');
+  logger.info("[Cache Warming] Starting cache warming...");
 
   try {
     if (options.includeGlobal !== false) {
       const globalWarmed = await warmGlobalCaches();
       stats.cachesWarmed += globalWarmed;
-      stats.cachesByType['global'] = globalWarmed;
+      stats.cachesByType["global"] = globalWarmed;
     }
 
     const effectiveMaxOrgs = config.lazy
       ? config.lazyEagerCount
-      : (options.maxOrgs || config.maxOrgs);
+      : options.maxOrgs || config.maxOrgs;
 
-    const orgIds = options.orgIds || await getOrganizationsToWarm(effectiveMaxOrgs);
+    const orgIds = options.orgIds || (await getOrganizationsToWarm(effectiveMaxOrgs));
 
     if (orgIds.length === 0) {
-      logger.info('[Cache Warming] No organizations to warm');
+      logger.info("[Cache Warming] No organizations to warm");
       stats.endTime = new Date();
       stats.duration = stats.endTime.getTime() - stats.startTime.getTime();
       return stats;
     }
 
     if (config.lazy) {
-      logger.info(`[Cache Warming] Lazy mode: eagerly warming top ${orgIds.length} most-active orgs (others warmed on first access)`);
+      logger.info(
+        `[Cache Warming] Lazy mode: eagerly warming top ${orgIds.length} most-active orgs (others warmed on first access)`,
+      );
     } else {
       logger.info(`[Cache Warming] Warming caches for ${orgIds.length} organizations...`);
     }
@@ -473,35 +477,37 @@ export async function warmCriticalCaches(options: {
             stats.orgsWarmed++;
             stats.cachesWarmed += orgCachesWarmed;
 
-            stats.cachesByType['dashboard-stats']++;
-            stats.cachesByType['executive-summary']++;
-            stats.cachesByType['compliance-scores']++;
-            stats.cachesByType['vendors-list']++;
-            stats.cachesByType['data-inventory']++;
-            stats.cachesByType['privacy-risks']++;
-            stats.cachesByType['privacy-controls']++;
+            stats.cachesByType["dashboard-stats"]++;
+            stats.cachesByType["executive-summary"]++;
+            stats.cachesByType["compliance-scores"]++;
+            stats.cachesByType["vendors-list"]++;
+            stats.cachesByType["data-inventory"]++;
+            stats.cachesByType["privacy-risks"]++;
+            stats.cachesByType["privacy-controls"]++;
             return orgCachesWarmed;
           } catch (error) {
             logger.error(`[Cache Warming] Error warming caches for org ${orgId}:`, error);
             stats.errors++;
             return 0;
           }
-        })
+        }),
       );
 
       if (i + BATCH_SIZE < orgIds.length) {
-        await new Promise(resolve => setTimeout(resolve, 500));
+        await new Promise((resolve) => setTimeout(resolve, 500));
       }
     }
 
     stats.endTime = new Date();
     stats.duration = stats.endTime.getTime() - stats.startTime.getTime();
 
-    logger.info(`[Cache Warming] Complete: ${stats.orgsWarmed} orgs, ${stats.cachesWarmed} caches in ${stats.duration}ms`);
+    logger.info(
+      `[Cache Warming] Complete: ${stats.orgsWarmed} orgs, ${stats.cachesWarmed} caches in ${stats.duration}ms`,
+    );
 
     return stats;
   } catch (error) {
-    logger.error('[Cache Warming] Fatal error during cache warming:', error);
+    logger.error("[Cache Warming] Fatal error during cache warming:", error);
     stats.endTime = new Date();
     stats.duration = stats.endTime.getTime() - stats.startTime.getTime();
     stats.errors++;
@@ -514,7 +520,10 @@ export async function warmCriticalCaches(options: {
  * In lazy mode, skips if already warmed (unless force=true).
  * Deduplicates concurrent calls for the same org.
  */
-export async function warmOrganizationCache(orgId: string, options?: { force?: boolean }): Promise<number> {
+export async function warmOrganizationCache(
+  orgId: string,
+  options?: { force?: boolean },
+): Promise<number> {
   if (!config.enabled) {
     return 0;
   }
@@ -534,7 +543,9 @@ export async function warmOrganizationCache(orgId: string, options?: { force?: b
   const warmPromise = (async () => {
     try {
       if (config.verbose) {
-        logger.info(`[Cache Warming] ${warmedOrgs.has(orgId) ? 'Re-warming' : 'Lazy-warming'} caches for org ${orgId}...`);
+        logger.info(
+          `[Cache Warming] ${warmedOrgs.has(orgId) ? "Re-warming" : "Lazy-warming"} caches for org ${orgId}...`,
+        );
       }
       const warmed = await warmOrganizationCaches(orgId);
       const WARMER_COUNT = 7;
@@ -562,7 +573,7 @@ export function ensureOrgCacheWarmed(orgId: string): void {
     return;
   }
 
-  warmOrganizationCache(orgId).catch(error => {
+  warmOrganizationCache(orgId).catch((error) => {
     logger.error(`[Cache Warming] Lazy warming failed for org ${orgId}:`, error);
   });
 }
@@ -575,20 +586,20 @@ export async function warmCachesOnStartup(): Promise<void> {
     return;
   }
 
-  logger.info('[Cache Warming] Starting cache warming on application startup...');
+  logger.info("[Cache Warming] Starting cache warming on application startup...");
 
   // Run warming in background to not delay startup
   warmCriticalCaches({ includeGlobal: true })
-    .then(stats => {
-      logger.info('[Cache Warming] Startup warming complete:', {
+    .then((stats) => {
+      logger.info("[Cache Warming] Startup warming complete:", {
         orgsWarmed: stats.orgsWarmed,
         cachesWarmed: stats.cachesWarmed,
         duration: stats.duration,
         errors: stats.errors,
       });
     })
-    .catch(error => {
-      logger.error('[Cache Warming] Startup warming failed:', error);
+    .catch((error) => {
+      logger.error("[Cache Warming] Startup warming failed:", error);
     });
 }
 

@@ -1,6 +1,6 @@
 /**
  * Template Content Generator Service
- * 
+ *
  * Generates production-ready compliance document content using OpenAI.
  * Creates professional, legally-sound policy and assessment documents
  * with proper sections and customizable placeholders.
@@ -8,14 +8,14 @@
 
 import OpenAI from "openai";
 import { db } from "../db";
-import { 
-  templateDocuments, 
+import {
+  templateDocuments,
   templateSections,
   templateGenerationJobs,
   InsertTemplateDocument,
   InsertTemplateSection,
   TemplateDocument,
-  TemplateSection
+  TemplateSection,
 } from "@shared/schema";
 import { eq, and, asc, inArray } from "drizzle-orm";
 import { policyTemplates, PolicyTemplate } from "../templateLibrary/policyTemplates";
@@ -27,7 +27,10 @@ import {
   isAIServiceAvailable,
   createFallbackTemplateSection,
 } from "../ai/aiServiceResilience";
-import { validatePolicyContent, type ValidationResult } from "../services/aiOutputValidationService";
+import {
+  validatePolicyContent,
+  type ValidationResult,
+} from "../services/aiOutputValidationService";
 
 // Lazy-initialize OpenAI to avoid crash when API key is missing
 let openai: OpenAI | null = null;
@@ -168,20 +171,20 @@ Return ONLY valid JSON with this exact structure (no markdown, no explanations):
 }`;
 
 function getPolicyTemplate(templateId: string): PolicyTemplate | undefined {
-  return policyTemplates.find(t => t.id === templateId);
+  return policyTemplates.find((t) => t.id === templateId);
 }
 
 function getAssessmentTemplate(templateId: string): AssessmentTemplate | undefined {
-  return assessmentTemplates.find(t => t.id === templateId);
+  return assessmentTemplates.find((t) => t.id === templateId);
 }
 
 function generateSectionHeadings(template: PolicyTemplate): string[] {
   // Document type-specific base sections
-  const documentType = template.documentType || 'policy';
-  
+  const documentType = template.documentType || "policy";
+
   let baseSections: string[];
   switch (documentType) {
-    case 'guideline':
+    case "guideline":
       baseSections = [
         "Purpose and Scope",
         "Guiding Principles",
@@ -189,7 +192,7 @@ function generateSectionHeadings(template: PolicyTemplate): string[] {
         "Key Recommendations",
       ];
       break;
-    case 'work_instruction':
+    case "work_instruction":
       baseSections = [
         "Task Overview",
         "Prerequisites",
@@ -197,7 +200,7 @@ function generateSectionHeadings(template: PolicyTemplate): string[] {
         "Step-by-Step Instructions",
       ];
       break;
-    case 'standard':
+    case "standard":
       baseSections = [
         "Purpose and Scope",
         "Standard Requirements",
@@ -205,13 +208,8 @@ function generateSectionHeadings(template: PolicyTemplate): string[] {
         "Technical Specifications",
       ];
       break;
-    case 'procedure':
-      baseSections = [
-        "Purpose and Scope",
-        "Prerequisites",
-        "Responsibilities",
-        "Procedure Steps",
-      ];
+    case "procedure":
+      baseSections = ["Purpose and Scope", "Prerequisites", "Responsibilities", "Procedure Steps"];
       break;
     default: // policy
       baseSections = [
@@ -221,7 +219,7 @@ function generateSectionHeadings(template: PolicyTemplate): string[] {
         "Roles and Responsibilities",
       ];
   }
-  
+
   const categorySections: Record<string, string[]> = {
     "Privacy Notices": [
       "Information Collection",
@@ -231,7 +229,7 @@ function generateSectionHeadings(template: PolicyTemplate): string[] {
       "Data Retention",
       "Security Measures",
       "Contact Information",
-      "Policy Updates"
+      "Policy Updates",
     ],
     "Cookie Policies": [
       "What Are Cookies",
@@ -240,7 +238,7 @@ function generateSectionHeadings(template: PolicyTemplate): string[] {
       "Third-Party Cookies",
       "Managing Cookie Preferences",
       "Consent Mechanisms",
-      "Updates to Cookie Policy"
+      "Updates to Cookie Policy",
     ],
     "Data Lifecycle": [
       "Data Classification",
@@ -248,16 +246,16 @@ function generateSectionHeadings(template: PolicyTemplate): string[] {
       "Legal Hold Requirements",
       "Data Destruction Procedures",
       "Retention Schedule Management",
-      "Exceptions and Approvals"
+      "Exceptions and Approvals",
     ],
-    "Security": [
+    Security: [
       "Technical Controls",
       "Administrative Safeguards",
       "Physical Security",
       "Access Management",
       "Incident Response",
       "Monitoring and Audit",
-      "Third-Party Security"
+      "Third-Party Security",
     ],
     "Incident Management": [
       "Incident Detection",
@@ -266,7 +264,7 @@ function generateSectionHeadings(template: PolicyTemplate): string[] {
       "Containment and Mitigation",
       "Notification Requirements",
       "Documentation and Reporting",
-      "Post-Incident Review"
+      "Post-Incident Review",
     ],
     "Third-Party Management": [
       "Vendor Selection Criteria",
@@ -274,7 +272,7 @@ function generateSectionHeadings(template: PolicyTemplate): string[] {
       "Contractual Protections",
       "Ongoing Monitoring",
       "Subprocessor Management",
-      "Termination Procedures"
+      "Termination Procedures",
     ],
     "International Transfers": [
       "Transfer Mechanisms",
@@ -282,7 +280,7 @@ function generateSectionHeadings(template: PolicyTemplate): string[] {
       "Standard Contractual Clauses",
       "Binding Corporate Rules",
       "Transfer Impact Assessments",
-      "Derogations"
+      "Derogations",
     ],
     "HR Privacy": [
       "Recruitment Data",
@@ -290,52 +288,52 @@ function generateSectionHeadings(template: PolicyTemplate): string[] {
       "Workplace Monitoring",
       "Benefits Administration",
       "Employee Rights",
-      "Post-Employment Retention"
+      "Post-Employment Retention",
     ],
     "Data Governance": [
       "Classification Levels",
       "Handling Requirements",
       "Labeling Standards",
       "Access Controls",
-      "Review Procedures"
-    ]
+      "Review Procedures",
+    ],
   };
 
   // Document type-specific middle sections - each type gets its own appropriate structure
   let specificSections: string[];
   switch (documentType) {
-    case 'guideline':
+    case "guideline":
       specificSections = [
         "Implementation Guidance",
         "Success Criteria",
         "Risk Considerations",
-        "Integration with Existing Processes"
+        "Integration with Existing Processes",
       ];
       break;
-    case 'work_instruction':
+    case "work_instruction":
       specificSections = [
         "Detailed Execution Steps",
         "Decision Points",
         "Record Keeping",
-        "Verification Steps"
+        "Verification Steps",
       ];
       break;
-    case 'standard':
+    case "standard":
       // Standards get control and specification-focused sections
       specificSections = [
         "Baseline Requirements",
         "Control Specifications",
         "Technical Criteria",
-        "Performance Metrics"
+        "Performance Metrics",
       ];
       break;
-    case 'procedure':
+    case "procedure":
       // Procedures get process-focused sections
       specificSections = [
         "Trigger Events and Initiation",
         "Detailed Process Steps",
         "Inputs and Outputs",
-        "Validation and Approval"
+        "Validation and Approval",
       ];
       break;
     default: // policy - uses subcategory mapping for policy-specific content
@@ -343,43 +341,43 @@ function generateSectionHeadings(template: PolicyTemplate): string[] {
         "Implementation Requirements",
         "Compliance Monitoring",
         "Training Requirements",
-        "Documentation Standards"
+        "Documentation Standards",
       ];
   }
 
   // Document type-specific end sections
   let endSections: string[];
   switch (documentType) {
-    case 'guideline':
+    case "guideline":
       endSections = [
         "Best Practices Summary",
         "Common Pitfalls to Avoid",
         "References and Resources",
-        "Version History"
+        "Version History",
       ];
       break;
-    case 'work_instruction':
+    case "work_instruction":
       endSections = [
         "Quality Checks",
         "Troubleshooting",
         "Escalation Path",
-        "Related Work Instructions"
+        "Related Work Instructions",
       ];
       break;
-    case 'standard':
+    case "standard":
       endSections = [
         "Compliance Verification",
         "Exceptions Process",
         "Review Schedule",
-        "Related Standards"
+        "Related Standards",
       ];
       break;
-    case 'procedure':
+    case "procedure":
       endSections = [
         "Quality Assurance",
         "Exception Handling",
         "Documentation Requirements",
-        "Related Procedures"
+        "Related Procedures",
       ];
       break;
     default: // policy
@@ -387,7 +385,7 @@ function generateSectionHeadings(template: PolicyTemplate): string[] {
         "Exceptions and Waivers",
         "Enforcement and Sanctions",
         "Review and Updates",
-        "Related Documents"
+        "Related Documents",
       ];
   }
 
@@ -397,31 +395,31 @@ function generateSectionHeadings(template: PolicyTemplate): string[] {
 async function generateSectionContent(
   sectionHeading: string,
   template: PolicyTemplate | AssessmentTemplate,
-  templateType: 'policy' | 'assessment',
+  templateType: "policy" | "assessment",
   sectionIndex: number,
-  totalSections: number
+  totalSections: number,
 ): Promise<GeneratedSection> {
-  const isPolicy = templateType === 'policy';
+  const isPolicy = templateType === "policy";
   const systemPrompt = isPolicy ? POLICY_CONTENT_PROMPT : ASSESSMENT_CONTENT_PROMPT;
-  
+
   const policyTemplate = template as PolicyTemplate;
-  const documentType = policyTemplate.documentType || 'policy';
-  const documentTypeLabel = documentType.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
-  
-  const templateContext = isPolicy 
+  const documentType = policyTemplate.documentType || "policy";
+  const documentTypeLabel = documentType.replace("_", " ").replace(/\b\w/g, (l) => l.toUpperCase());
+
+  const templateContext = isPolicy
     ? `Document Type: ${documentTypeLabel}
 Title: ${policyTemplate.name}
 Category: ${policyTemplate.category}
 Subcategory: ${policyTemplate.subcategory}
 Framework: ${policyTemplate.framework}
 Description: ${template.description}
-Required For: ${policyTemplate.requiredFor.join(', ')}
-Tags: ${policyTemplate.tags.join(', ')}`
+Required For: ${policyTemplate.requiredFor.join(", ")}
+Tags: ${policyTemplate.tags.join(", ")}`
     : `Assessment: ${(template as AssessmentTemplate).name}
 Category: ${(template as AssessmentTemplate).category}
 Framework: ${(template as AssessmentTemplate).framework}
 Description: ${template.description}
-Regulatory Alignment: ${(template as AssessmentTemplate).regulatoryAlignment.join(', ')}`;
+Regulatory Alignment: ${(template as AssessmentTemplate).regulatoryAlignment.join(", ")}`;
 
   const userPrompt = `Generate content for Section ${sectionIndex + 1} of ${totalSections}:
 
@@ -435,26 +433,26 @@ ${sectionIndex === totalSections - 1 ? "This is the FINAL section - include appr
 
 Generate professional, comprehensive content for this section following the guidelines provided.`;
 
-  if (!isAIServiceAvailable('ai-template-generator')) {
-    logger.info('[templateContentGenerator] AI service unavailable, using fallback');
+  if (!isAIServiceAvailable("ai-template-generator")) {
+    logger.info("[templateContentGenerator] AI service unavailable, using fallback");
     const fallback = createFallbackTemplateSection(sectionHeading, template.name);
     return {
       heading: sectionHeading,
       content: fallback.content,
-      wordCount: fallback.content.split(/\s+/).filter(w => w.length > 0).length,
+      wordCount: fallback.content.split(/\s+/).filter((w) => w.length > 0).length,
       placeholders: fallback.placeholders,
       guidance: fallback.guidance,
     };
   }
 
   const result = await executeAICallWithResilience(
-    'ai-template-generator',
+    "ai-template-generator",
     async () => {
       const response = await getOpenAI()!.chat.completions.create({
         model: "gpt-4o",
         messages: [
           { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt }
+          { role: "user", content: userPrompt },
         ],
         temperature: 0.7,
         max_tokens: 2000,
@@ -462,55 +460,60 @@ Generate professional, comprehensive content for this section following the guid
       return response.choices[0]?.message?.content || "";
     },
     // Fallback returns JSON string to match the main function's return type
-    () => JSON.stringify(createFallbackTemplateSection(sectionHeading, template.name))
+    () => JSON.stringify(createFallbackTemplateSection(sectionHeading, template.name)),
   );
 
   // Handle fallback or failure cases
-  if (result.fallback || !result.success || typeof result.data !== 'string') {
-    const errorReason = result.error || (!result.success ? 'AI call failed' : 'Unknown');
-    logger.info('[templateContentGenerator] Using fallback content due to:', errorReason);
+  if (result.fallback || !result.success || typeof result.data !== "string") {
+    const errorReason = result.error || (!result.success ? "AI call failed" : "Unknown");
+    logger.info("[templateContentGenerator] Using fallback content due to:", errorReason);
     const fallback = createFallbackTemplateSection(sectionHeading, template.name);
     return {
       heading: sectionHeading,
       content: fallback.content,
-      wordCount: fallback.content.split(/\s+/).filter(w => w.length > 0).length,
+      wordCount: fallback.content.split(/\s+/).filter((w) => w.length > 0).length,
       placeholders: fallback.placeholders,
       guidance: fallback.guidance,
     };
   }
 
   const content = result.data;
-  
+
   let parsed: { content: string; guidance: string; placeholders: string[] };
   try {
-    const cleanedContent = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+    const cleanedContent = content
+      .replace(/```json\n?/g, "")
+      .replace(/```\n?/g, "")
+      .trim();
     parsed = JSON.parse(cleanedContent);
   } catch {
     parsed = {
       content: content,
       guidance: `Review and customize this ${sectionHeading} section for your organization.`,
-      placeholders: COMMON_PLACEHOLDERS.filter(p => content.includes(p))
+      placeholders: COMMON_PLACEHOLDERS.filter((p) => content.includes(p)),
     };
   }
 
-  const wordCount = parsed.content.split(/\s+/).filter(w => w.length > 0).length;
+  const wordCount = parsed.content.split(/\s+/).filter((w) => w.length > 0).length;
 
   // Validate generated section content
   let sectionValidation: ValidationResult | undefined;
   try {
     sectionValidation = await validatePolicyContent(parsed.content, {
-      aiService: 'templateContentGenerator',
-      contentType: templateType === 'policy' ? 'policy_section' : 'assessment_section',
+      aiService: "templateContentGenerator",
+      contentType: templateType === "policy" ? "policy_section" : "assessment_section",
       contentId: `${(template as any).id || template.name}-section-${sectionIndex}`,
       minWordCount: 100,
       expectedSections: [],
     });
-    
-    if (sectionValidation.status === 'failed') {
-      logger.warn(`[TemplateGenerator] Section "${sectionHeading}" validation failed: score=${sectionValidation.overallScore}`);
+
+    if (sectionValidation.status === "failed") {
+      logger.warn(
+        `[TemplateGenerator] Section "${sectionHeading}" validation failed: score=${sectionValidation.overallScore}`,
+      );
     }
   } catch (err) {
-    logger.error('[TemplateGenerator] Validation error (non-blocking):', err);
+    logger.error("[TemplateGenerator] Validation error (non-blocking):", err);
   }
 
   return {
@@ -518,7 +521,9 @@ Generate professional, comprehensive content for this section following the guid
     content: parsed.content,
     wordCount,
     placeholders: parsed.placeholders || [],
-    guidance: parsed.guidance || `Customize this ${sectionHeading} section for your organization's specific requirements.`
+    guidance:
+      parsed.guidance ||
+      `Customize this ${sectionHeading} section for your organization's specific requirements.`,
   };
 }
 
@@ -527,12 +532,11 @@ Generate professional, comprehensive content for this section following the guid
  */
 export async function generateTemplateContent(
   templateId: string,
-  templateType: 'policy' | 'assessment'
+  templateType: "policy" | "assessment",
 ): Promise<GenerationResult> {
   try {
-    const template = templateType === 'policy' 
-      ? getPolicyTemplate(templateId)
-      : getAssessmentTemplate(templateId);
+    const template =
+      templateType === "policy" ? getPolicyTemplate(templateId) : getAssessmentTemplate(templateId);
 
     if (!template) {
       return {
@@ -541,13 +545,14 @@ export async function generateTemplateContent(
         templateType,
         sectionsGenerated: 0,
         totalWordCount: 0,
-        error: `Template not found: ${templateId}`
+        error: `Template not found: ${templateId}`,
       };
     }
 
-    const sectionHeadings = templateType === 'policy'
-      ? generateSectionHeadings(template as PolicyTemplate)
-      : (template as AssessmentTemplate).sectionsList;
+    const sectionHeadings =
+      templateType === "policy"
+        ? generateSectionHeadings(template as PolicyTemplate)
+        : (template as AssessmentTemplate).sectionsList;
 
     const sections: GeneratedSection[] = [];
     let totalWordCount = 0;
@@ -559,29 +564,31 @@ export async function generateTemplateContent(
         template,
         templateType,
         i,
-        sectionHeadings.length
+        sectionHeadings.length,
       );
       sections.push(section);
       totalWordCount += section.wordCount;
     }
 
     // Validate overall document quality
-    const fullContent = sections.map(s => `## ${s.heading}\n${s.content}`).join('\n\n');
+    const fullContent = sections.map((s) => `## ${s.heading}\n${s.content}`).join("\n\n");
     let documentValidation: ValidationResult | undefined;
     try {
       documentValidation = await validatePolicyContent(fullContent, {
-        aiService: 'templateContentGenerator',
-        contentType: templateType === 'policy' ? 'policy_document' : 'assessment_document',
+        aiService: "templateContentGenerator",
+        contentType: templateType === "policy" ? "policy_document" : "assessment_document",
         contentId: templateId,
         minWordCount: 500,
         expectedSections: sectionHeadings,
       });
-      
-      if (documentValidation.status === 'failed') {
-        logger.warn(`[TemplateGenerator] Document "${template.name}" validation failed: score=${documentValidation.overallScore}`);
+
+      if (documentValidation.status === "failed") {
+        logger.warn(
+          `[TemplateGenerator] Document "${template.name}" validation failed: score=${documentValidation.overallScore}`,
+        );
       }
     } catch (err) {
-      logger.error('[TemplateGenerator] Document validation error (non-blocking):', err);
+      logger.error("[TemplateGenerator] Document validation error (non-blocking):", err);
     }
 
     const estimatedReadTime = Math.ceil(totalWordCount / 200);
@@ -596,7 +603,7 @@ export async function generateTemplateContent(
       source: "ai_generated",
       title: template.name,
       description: template.description,
-      category: templateType === 'policy' ? policyTemplate.category : assessmentTemplate.category,
+      category: templateType === "policy" ? policyTemplate.category : assessmentTemplate.category,
       framework: template.framework,
       totalWordCount,
       estimatedReadTime,
@@ -606,9 +613,14 @@ export async function generateTemplateContent(
     // Use transaction to atomically delete existing and insert new
     const insertedDoc = await db.transaction(async (tx) => {
       // Delete existing documents for this template (within transaction)
-      const existingDocs = await tx.select().from(templateDocuments).where(eq(templateDocuments.templateId, templateId));
+      const existingDocs = await tx
+        .select()
+        .from(templateDocuments)
+        .where(eq(templateDocuments.templateId, templateId));
       if (existingDocs.length > 0) {
-        logger.info(`[TemplateGenerator] Found ${existingDocs.length} existing document(s) for ${templateId}, replacing...`);
+        logger.info(
+          `[TemplateGenerator] Found ${existingDocs.length} existing document(s) for ${templateId}, replacing...`,
+        );
         for (const doc of existingDocs) {
           await tx.delete(templateSections).where(eq(templateSections.documentId, doc.id));
           await tx.delete(templateDocuments).where(eq(templateDocuments.id, doc.id));
@@ -653,7 +665,7 @@ export async function generateTemplateContent(
       templateType,
       sectionsGenerated: 0,
       totalWordCount: 0,
-      error: error instanceof Error ? error.message : "Unknown error occurred"
+      error: error instanceof Error ? error.message : "Unknown error occurred",
     };
   }
 }
@@ -664,19 +676,22 @@ export async function generateTemplateContent(
  */
 export async function generateBulkContent(
   templateIds: string[],
-  templateType: 'policy' | 'assessment'
+  templateType: "policy" | "assessment",
 ): Promise<{
   jobId: string;
 }> {
-  const [job] = await db.insert(templateGenerationJobs).values({
-    jobType: "bulk",
-    status: "processing",
-    totalTemplates: templateIds.length,
-    processedCount: 0,
-    successCount: 0,
-    failedCount: 0,
-    startedAt: new Date(),
-  }).returning();
+  const [job] = await db
+    .insert(templateGenerationJobs)
+    .values({
+      jobType: "bulk",
+      status: "processing",
+      totalTemplates: templateIds.length,
+      processedCount: 0,
+      successCount: 0,
+      failedCount: 0,
+      startedAt: new Date(),
+    })
+    .returning();
 
   // Run generation in background (don't await)
   runBulkGenerationInBackground(job.id, templateIds, templateType);
@@ -691,10 +706,12 @@ export async function generateBulkContent(
 async function runBulkGenerationInBackground(
   jobId: string,
   templateIds: string[],
-  templateType: 'policy' | 'assessment'
+  templateType: "policy" | "assessment",
 ): Promise<void> {
-  logger.info(`[BulkGeneration] Starting background job ${jobId} for ${templateIds.length} templates`);
-  
+  logger.info(
+    `[BulkGeneration] Starting background job ${jobId} for ${templateIds.length} templates`,
+  );
+
   let successCount = 0;
   let failedCount = 0;
   const failedTemplates: { templateId: string; error: string }[] = [];
@@ -702,13 +719,17 @@ async function runBulkGenerationInBackground(
   try {
     for (let i = 0; i < templateIds.length; i++) {
       const templateId = templateIds[i];
-      logger.info(`[BulkGeneration] Job ${jobId}: Processing ${i + 1}/${templateIds.length} - ${templateId}`);
-      
+      logger.info(
+        `[BulkGeneration] Job ${jobId}: Processing ${i + 1}/${templateIds.length} - ${templateId}`,
+      );
+
       const result = await generateTemplateContent(templateId, templateType);
 
       if (result.success) {
         successCount++;
-        logger.info(`[BulkGeneration] Job ${jobId}: Success - ${templateId} (${result.totalWordCount} words)`);
+        logger.info(
+          `[BulkGeneration] Job ${jobId}: Success - ${templateId} (${result.totalWordCount} words)`,
+        );
       } else {
         failedCount++;
         failedTemplates.push({ templateId, error: result.error || "Unknown error" });
@@ -716,7 +737,8 @@ async function runBulkGenerationInBackground(
       }
 
       // Update progress in database
-      await db.update(templateGenerationJobs)
+      await db
+        .update(templateGenerationJobs)
         .set({
           processedCount: i + 1,
           successCount,
@@ -727,17 +749,21 @@ async function runBulkGenerationInBackground(
     }
 
     // Mark job as completed
-    await db.update(templateGenerationJobs)
+    await db
+      .update(templateGenerationJobs)
       .set({
-        status: failedCount === 0 ? "completed" : (successCount === 0 ? "failed" : "completed"),
+        status: failedCount === 0 ? "completed" : successCount === 0 ? "failed" : "completed",
         completedAt: new Date(),
       })
       .where(eq(templateGenerationJobs.id, jobId));
 
-    logger.info(`[BulkGeneration] Job ${jobId} completed: ${successCount} success, ${failedCount} failed`);
+    logger.info(
+      `[BulkGeneration] Job ${jobId} completed: ${successCount} success, ${failedCount} failed`,
+    );
   } catch (error) {
     logger.error(`[BulkGeneration] Job ${jobId} crashed:`, error);
-    await db.update(templateGenerationJobs)
+    await db
+      .update(templateGenerationJobs)
       .set({
         status: "failed",
         completedAt: new Date(),
@@ -750,9 +776,10 @@ async function runBulkGenerationInBackground(
  * Retrieve a generated document with all its sections
  */
 export async function getTemplateDocument(
-  templateId: string
+  templateId: string,
 ): Promise<DocumentWithSections | null> {
-  const documents = await db.select()
+  const documents = await db
+    .select()
     .from(templateDocuments)
     .where(eq(templateDocuments.templateId, templateId))
     .orderBy(templateDocuments.version)
@@ -763,7 +790,8 @@ export async function getTemplateDocument(
   }
 
   const document = documents[0];
-  const sections = await db.select()
+  const sections = await db
+    .select()
     .from(templateSections)
     .where(eq(templateSections.documentId, document.id))
     .orderBy(asc(templateSections.position));
@@ -778,9 +806,10 @@ export async function getTemplateDocument(
  * Get a document by its ID
  */
 export async function getTemplateDocumentById(
-  documentId: string
+  documentId: string,
 ): Promise<DocumentWithSections | null> {
-  const documents = await db.select()
+  const documents = await db
+    .select()
     .from(templateDocuments)
     .where(eq(templateDocuments.id, documentId));
 
@@ -789,7 +818,8 @@ export async function getTemplateDocumentById(
   }
 
   const document = documents[0];
-  const sections = await db.select()
+  const sections = await db
+    .select()
     .from(templateSections)
     .where(eq(templateSections.documentId, document.id))
     .orderBy(asc(templateSections.position));
@@ -806,9 +836,9 @@ export async function getTemplateDocumentById(
  */
 export async function updateDocumentStatus(
   documentId: string,
-  status: 'draft' | 'pending_review' | 'approved' | 'rejected' | 'archived',
+  status: "draft" | "pending_review" | "approved" | "rejected" | "archived",
   reviewNotes?: string,
-  reviewedBy?: string
+  reviewedBy?: string,
 ): Promise<TemplateDocument | null> {
   const updateData: Partial<TemplateDocument> = {
     status,
@@ -824,11 +854,12 @@ export async function updateDocumentStatus(
     updateData.reviewedAt = new Date();
   }
 
-  if (status === 'approved') {
+  if (status === "approved") {
     updateData.publishedAt = new Date();
   }
 
-  const [updated] = await db.update(templateDocuments)
+  const [updated] = await db
+    .update(templateDocuments)
     .set(updateData)
     .where(eq(templateDocuments.id, documentId))
     .returning();
@@ -840,10 +871,10 @@ export async function updateDocumentStatus(
  * Bulk update document status (for accept all / reject all)
  */
 export async function bulkUpdateDocumentStatus(
-  status: 'approved' | 'rejected',
+  status: "approved" | "rejected",
   reviewNotes?: string,
   reviewedBy?: string,
-  filter?: { statusIn?: string[] }
+  filter?: { statusIn?: string[] },
 ): Promise<{ updatedCount: number; updatedIds: string[] }> {
   const updateData: Partial<TemplateDocument> = {
     status,
@@ -859,20 +890,21 @@ export async function bulkUpdateDocumentStatus(
     updateData.reviewedAt = new Date();
   }
 
-  if (status === 'approved') {
+  if (status === "approved") {
     updateData.publishedAt = new Date();
   }
 
-  const statusesToUpdate = filter?.statusIn || ['draft', 'pending_review'];
-  
-  const updated = await db.update(templateDocuments)
+  const statusesToUpdate = filter?.statusIn || ["draft", "pending_review"];
+
+  const updated = await db
+    .update(templateDocuments)
     .set(updateData)
     .where(inArray(templateDocuments.status, statusesToUpdate as any))
     .returning({ id: templateDocuments.id });
 
   return {
     updatedCount: updated.length,
-    updatedIds: updated.map(d => d.id)
+    updatedIds: updated.map((d) => d.id),
   };
 }
 
@@ -880,8 +912,8 @@ export async function bulkUpdateDocumentStatus(
  * List all generated documents with optional filters
  */
 export async function listTemplateDocuments(filters?: {
-  templateType?: 'policy' | 'assessment';
-  status?: 'draft' | 'pending_review' | 'approved' | 'rejected' | 'archived';
+  templateType?: "policy" | "assessment";
+  status?: "draft" | "pending_review" | "approved" | "rejected" | "archived";
   category?: string;
 }): Promise<TemplateDocument[]> {
   let query = db.select().from(templateDocuments);
@@ -920,7 +952,7 @@ export async function deleteTemplateDocument(documentId: string): Promise<boolea
  */
 export async function regenerateSection(
   documentId: string,
-  sectionId: string
+  sectionId: string,
 ): Promise<TemplateSection | null> {
   const document = await getTemplateDocumentById(documentId);
   if (!document) {
@@ -932,9 +964,10 @@ export async function regenerateSection(
     return null;
   }
 
-  const template = document.document.templateType === 'policy'
-    ? getPolicyTemplate(document.document.templateId)
-    : getAssessmentTemplate(document.document.templateId);
+  const template =
+    document.document.templateType === "policy"
+      ? getPolicyTemplate(document.document.templateId)
+      : getAssessmentTemplate(document.document.templateId);
 
   if (!template) {
     return null;
@@ -943,12 +976,13 @@ export async function regenerateSection(
   const newContent = await generateSectionContent(
     existingSection.heading,
     template,
-    document.document.templateType as 'policy' | 'assessment',
+    document.document.templateType as "policy" | "assessment",
     existingSection.position - 1,
-    document.sections.length
+    document.sections.length,
   );
 
-  const [updated] = await db.update(templateSections)
+  const [updated] = await db
+    .update(templateSections)
     .set({
       content: newContent.content,
       wordCount: newContent.wordCount,
@@ -959,10 +993,14 @@ export async function regenerateSection(
     .where(eq(templateSections.id, sectionId))
     .returning();
 
-  const newTotalWordCount = document.sections
-    .reduce((sum: number, s: TemplateSection) => sum + (s.id === sectionId ? newContent.wordCount : (s.wordCount || 0)), 0);
-  
-  await db.update(templateDocuments)
+  const newTotalWordCount = document.sections.reduce(
+    (sum: number, s: TemplateSection) =>
+      sum + (s.id === sectionId ? newContent.wordCount : s.wordCount || 0),
+    0,
+  );
+
+  await db
+    .update(templateDocuments)
     .set({
       totalWordCount: newTotalWordCount,
       estimatedReadTime: Math.ceil(newTotalWordCount / 200),
@@ -977,7 +1015,8 @@ export async function regenerateSection(
  * Get generation job status
  */
 export async function getGenerationJobStatus(jobId: string) {
-  const jobs = await db.select()
+  const jobs = await db
+    .select()
     .from(templateGenerationJobs)
     .where(eq(templateGenerationJobs.id, jobId));
 
@@ -989,38 +1028,38 @@ export async function getGenerationJobStatus(jobId: string) {
  */
 export function exportDocumentAsText(doc: DocumentWithSections): string {
   const lines: string[] = [];
-  
+
   lines.push(`# ${doc.document.title}`);
-  lines.push('');
+  lines.push("");
   lines.push(`**Version:** ${doc.document.version}`);
   lines.push(`**Status:** ${doc.document.status}`);
   lines.push(`**Framework:** ${doc.document.framework}`);
   lines.push(`**Category:** ${doc.document.category}`);
-  lines.push('');
-  lines.push('---');
-  lines.push('');
-  
+  lines.push("");
+  lines.push("---");
+  lines.push("");
+
   if (doc.document.description) {
     lines.push(`*${doc.document.description}*`);
-    lines.push('');
+    lines.push("");
   }
 
   for (const section of doc.sections) {
     lines.push(`## ${section.position}. ${section.heading}`);
-    lines.push('');
+    lines.push("");
     if (section.subheading) {
       lines.push(`### ${section.subheading}`);
-      lines.push('');
+      lines.push("");
     }
     lines.push(section.content);
-    lines.push('');
+    lines.push("");
   }
 
-  lines.push('---');
-  lines.push('');
-  lines.push(`*Document generated on ${new Date().toISOString().split('T')[0]}*`);
+  lines.push("---");
+  lines.push("");
+  lines.push(`*Document generated on ${new Date().toISOString().split("T")[0]}*`);
   lines.push(`*Total word count: ${doc.document.totalWordCount}*`);
   lines.push(`*Estimated read time: ${doc.document.estimatedReadTime} minutes*`);
 
-  return lines.join('\n');
+  return lines.join("\n");
 }

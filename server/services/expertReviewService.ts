@@ -12,7 +12,7 @@
  * certified compliance experts before being marked as approved.
  */
 
-import { db } from '../db';
+import { db } from "../db";
 import {
   controlMappings,
   controlMappingReviews,
@@ -20,15 +20,15 @@ import {
   expertCredentials,
   mappingValidationConfig,
   type InsertControlMappingReview,
-} from '@shared/schema';
-import { eq, and, desc, sql, inArray } from 'drizzle-orm';
-import { logger } from '../logger';
-import { ControlValidationService } from './controlValidationService';
+} from "@shared/schema";
+import { eq, and, desc, sql, inArray } from "drizzle-orm";
+import { logger } from "../logger";
+import { ControlValidationService } from "./controlValidationService";
 
 export interface ReviewSubmission {
   mappingId: string;
   reviewerId: number;
-  decision: 'approved' | 'rejected' | 'needs_revision' | 'escalated';
+  decision: "approved" | "rejected" | "needs_revision" | "escalated";
   reviewNotes: string;
   confidenceAssessment?: number;
   suggestedTargetFramework?: string;
@@ -50,7 +50,7 @@ export interface ReviewResult {
 
 export interface ExpertReviewer {
   userId: number;
-  credentials: typeof expertCredentials.$inferSelect[];
+  credentials: (typeof expertCredentials.$inferSelect)[];
   isVerified: boolean;
   expertiseAreas: string[];
   reviewCount: number;
@@ -84,7 +84,7 @@ export class ExpertReviewService {
     // Get reviewer's most relevant credential
     const relevantCredential = this.findRelevantCredential(
       reviewer.credentials,
-      mapping.targetFramework
+      mapping.targetFramework,
     );
 
     // Create the review record
@@ -114,11 +114,11 @@ export class ExpertReviewService {
       review,
       existingReviews,
       config,
-      submission.reviewerId
+      submission.reviewerId,
     );
 
     logger.info(
-      `[ExpertReview] Review ${review.id} submitted for mapping ${submission.mappingId} by reviewer ${submission.reviewerId} (decision: ${submission.decision})`
+      `[ExpertReview] Review ${review.id} submitted for mapping ${submission.mappingId} by reviewer ${submission.reviewerId} (decision: ${submission.decision})`,
     );
 
     return reviewResult;
@@ -130,9 +130,9 @@ export class ExpertReviewService {
   private static async processReviewDecision(
     mapping: typeof controlMappings.$inferSelect,
     review: typeof controlMappingReviews.$inferSelect,
-    existingReviews: typeof controlMappingReviews.$inferSelect[],
+    existingReviews: (typeof controlMappingReviews.$inferSelect)[],
     config: typeof mappingValidationConfig.$inferSelect,
-    reviewerId: number
+    reviewerId: number,
   ): Promise<ReviewResult> {
     const allReviews = [...existingReviews, review];
     let finalStatus = mapping.status;
@@ -146,14 +146,14 @@ export class ExpertReviewService {
 
       if (reviewCount < minimumRequired) {
         requiresAdditionalReview = true;
-        finalStatus = 'pending_review';
+        finalStatus = "pending_review";
 
         // Create audit log entry
         const auditLogId = await ControlValidationService.logAction({
           mappingId: mapping.id,
-          action: 'reviewed',
+          action: "reviewed",
           performedBy: reviewerId,
-          performedByType: 'user',
+          performedByType: "user",
           previousStatus: mapping.status,
           newStatus: finalStatus,
           changeDetails: {
@@ -185,26 +185,26 @@ export class ExpertReviewService {
       if (uniqueDecisions.size === 1) {
         // Consensus reached
         consensusReached = true;
-        finalStatus = decisions[0] === 'approved' ? 'approved' : 'rejected';
+        finalStatus = decisions[0] === "approved" ? "approved" : "rejected";
       } else {
         // No consensus - may need escalation or tiebreaker
         requiresAdditionalReview = true;
-        finalStatus = 'pending_review';
+        finalStatus = "pending_review";
 
         const auditLogId = await ControlValidationService.logAction({
           mappingId: mapping.id,
-          action: 'reviewed',
+          action: "reviewed",
           performedBy: reviewerId,
-          performedByType: 'user',
+          performedByType: "user",
           previousStatus: mapping.status,
           newStatus: finalStatus,
           changeDetails: {
             reviewId: review.id,
             decision: review.decision,
-            consensusStatus: 'no_consensus',
+            consensusStatus: "no_consensus",
             decisions: decisions,
           },
-          reason: 'No consensus reached among reviewers - additional review or escalation needed',
+          reason: "No consensus reached among reviewers - additional review or escalation needed",
         });
 
         return {
@@ -219,13 +219,13 @@ export class ExpertReviewService {
       }
     } else {
       // Single reviewer or no consensus required - apply decision directly
-      if (review.decision === 'approved') {
-        finalStatus = 'approved';
-      } else if (review.decision === 'rejected') {
-        finalStatus = 'rejected';
-      } else if (review.decision === 'escalated') {
+      if (review.decision === "approved") {
+        finalStatus = "approved";
+      } else if (review.decision === "rejected") {
+        finalStatus = "rejected";
+      } else if (review.decision === "escalated") {
         requiresAdditionalReview = true;
-        finalStatus = 'pending_review';
+        finalStatus = "pending_review";
       }
     }
 
@@ -240,7 +240,7 @@ export class ExpertReviewService {
 
     // Apply corrections if reviewer suggested changes and decision was approved
     if (
-      finalStatus === 'approved' &&
+      finalStatus === "approved" &&
       (review.suggestedTargetFramework || review.suggestedTargetControlId)
     ) {
       await this.applyReviewerCorrections(mapping.id, review);
@@ -248,12 +248,16 @@ export class ExpertReviewService {
 
     // Create audit log entry
     const auditAction =
-      finalStatus === 'approved' ? 'approved' : finalStatus === 'rejected' ? 'rejected' : 'reviewed';
+      finalStatus === "approved"
+        ? "approved"
+        : finalStatus === "rejected"
+          ? "rejected"
+          : "reviewed";
     const auditLogId = await ControlValidationService.logAction({
       mappingId: mapping.id,
       action: auditAction,
       performedBy: reviewerId,
-      performedByType: 'user',
+      performedByType: "user",
       previousStatus: mapping.status,
       newStatus: finalStatus,
       changeDetails: {
@@ -281,7 +285,7 @@ export class ExpertReviewService {
    */
   private static async applyReviewerCorrections(
     mappingId: string,
-    review: typeof controlMappingReviews.$inferSelect
+    review: typeof controlMappingReviews.$inferSelect,
   ): Promise<void> {
     const updates: Partial<typeof controlMappings.$inferInsert> = {};
 
@@ -302,9 +306,9 @@ export class ExpertReviewService {
 
       await ControlValidationService.logAction({
         mappingId,
-        action: 'corrected',
+        action: "corrected",
         performedBy: review.reviewerId,
-        performedByType: 'user',
+        performedByType: "user",
         previousStatus: null,
         newStatus: null,
         changeDetails: {
@@ -312,10 +316,12 @@ export class ExpertReviewService {
           corrections: updates,
           reasoning: review.correctionReasoning,
         },
-        reason: 'Expert reviewer applied corrections to mapping',
+        reason: "Expert reviewer applied corrections to mapping",
       });
 
-      logger.info(`[ExpertReview] Applied corrections to mapping ${mappingId} from review ${review.id}`);
+      logger.info(
+        `[ExpertReview] Applied corrections to mapping ${mappingId} from review ${review.id}`,
+      );
     }
   }
 
@@ -338,24 +344,17 @@ export class ExpertReviewService {
     const credentials = await db
       .select()
       .from(expertCredentials)
-      .where(
-        and(
-          eq(expertCredentials.userId, userId),
-          eq(expertCredentials.isActive, true)
-        )
-      );
+      .where(and(eq(expertCredentials.userId, userId), eq(expertCredentials.isActive, true)));
 
     if (credentials.length === 0) {
       return null;
     }
 
     // Check if any credentials are verified
-    const isVerified = credentials.some((c) => c.verificationStatus === 'verified');
+    const isVerified = credentials.some((c) => c.verificationStatus === "verified");
 
     // Get expertise areas from credentials
-    const expertiseAreas = Array.from(
-      new Set(credentials.flatMap((c) => c.expertiseAreas || []))
-    );
+    const expertiseAreas = Array.from(new Set(credentials.flatMap((c) => c.expertiseAreas || [])));
 
     // Get review statistics
     const reviews = await db
@@ -384,26 +383,24 @@ export class ExpertReviewService {
    * Find most relevant credential for a framework
    */
   private static findRelevantCredential(
-    credentials: typeof expertCredentials.$inferSelect[],
-    targetFramework: string
+    credentials: (typeof expertCredentials.$inferSelect)[],
+    targetFramework: string,
   ): typeof expertCredentials.$inferSelect | null {
     // Try exact match on expertise areas
     const exactMatch = credentials.find((c) =>
-      c.expertiseAreas?.some((area) => area.toLowerCase() === targetFramework.toLowerCase())
+      c.expertiseAreas?.some((area) => area.toLowerCase() === targetFramework.toLowerCase()),
     );
     if (exactMatch) return exactMatch;
 
     // Try partial match (e.g., "ISO27001" contains "ISO")
     const partialMatch = credentials.find((c) =>
-      c.expertiseAreas?.some((area) =>
-        targetFramework.toLowerCase().includes(area.toLowerCase())
-      )
+      c.expertiseAreas?.some((area) => targetFramework.toLowerCase().includes(area.toLowerCase())),
     );
     if (partialMatch) return partialMatch;
 
     // Return most recently issued credential as fallback
     const sorted = [...credentials].sort(
-      (a, b) => new Date(b.issueDate).getTime() - new Date(a.issueDate).getTime()
+      (a, b) => new Date(b.issueDate).getTime() - new Date(a.issueDate).getTime(),
     );
     return sorted[0] || null;
   }
@@ -411,11 +408,7 @@ export class ExpertReviewService {
   /**
    * Get pending reviews assigned to or available for a reviewer
    */
-  static async getPendingReviewsForExpert(
-    reviewerId: number,
-    limit = 50,
-    offset = 0
-  ) {
+  static async getPendingReviewsForExpert(reviewerId: number, limit = 50, offset = 0) {
     const reviewer = await this.getExpertReviewer(reviewerId);
     if (!reviewer) {
       return {
@@ -427,7 +420,7 @@ export class ExpertReviewService {
     }
 
     // Get mappings that match reviewer's expertise and are pending review
-    const conditions = [eq(controlMappings.status, 'pending_review')];
+    const conditions = [eq(controlMappings.status, "pending_review")];
 
     // Filter by expertise areas if available
     if (reviewer.expertiseAreas.length > 0) {
@@ -500,7 +493,7 @@ export class ExpertReviewService {
    * Add or update expert credentials
    */
   static async upsertExpertCredential(
-    credential: typeof expertCredentials.$inferInsert
+    credential: typeof expertCredentials.$inferInsert,
   ): Promise<typeof expertCredentials.$inferSelect> {
     // Check if credential already exists
     const existing = await db
@@ -512,8 +505,8 @@ export class ExpertReviewService {
           eq(expertCredentials.credentialType, credential.credentialType),
           credential.credentialNumber
             ? eq(expertCredentials.credentialNumber, credential.credentialNumber)
-            : sql`${expertCredentials.credentialNumber} IS NULL`
-        )
+            : sql`${expertCredentials.credentialNumber} IS NULL`,
+        ),
       )
       .limit(1);
 
@@ -532,10 +525,7 @@ export class ExpertReviewService {
       return updated;
     } else {
       // Create new
-      const [created] = await db
-        .insert(expertCredentials)
-        .values(credential)
-        .returning();
+      const [created] = await db.insert(expertCredentials).values(credential).returning();
 
       logger.info(`[ExpertReview] Added credential ${created.id} for user ${credential.userId}`);
       return created;

@@ -1,10 +1,10 @@
 /**
  * Crypto-Shredding Proof Service
- * 
+ *
  * This service implements production-grade crypto-shredding with verifiable proofs.
  * It demonstrates the complete lifecycle of data encryption and destruction with
  * cryptographic evidence that data is permanently unrecoverable.
- * 
+ *
  * Architecture:
  * - Dual-vault model: On-chain pseudonymous handle + Off-chain PII with DEK
  * - HSM/KMS integration for key management (simulated for demo, production-ready interface)
@@ -132,10 +132,19 @@ class CryptoShreddingService {
   generateDemoUser(): DemoUser {
     const id = nanoid(12);
     const firstNames = ["Alice", "Bob", "Charlie", "Diana", "Edward", "Fiona", "George", "Hannah"];
-    const lastNames = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis"];
+    const lastNames = [
+      "Smith",
+      "Johnson",
+      "Williams",
+      "Brown",
+      "Jones",
+      "Garcia",
+      "Miller",
+      "Davis",
+    ];
     const firstName = firstNames[crypto.randomInt(0, firstNames.length)];
     const lastName = lastNames[crypto.randomInt(0, lastNames.length)];
-    
+
     return {
       id,
       name: `${firstName} ${lastName}`,
@@ -152,7 +161,7 @@ class CryptoShreddingService {
   createDataEncryptionKey(userId: string): DataEncryptionKey {
     const keyMaterial = crypto.randomBytes(32); // AES-256
     const fingerprint = crypto.createHash("sha256").update(keyMaterial).digest("hex").slice(0, 16);
-    
+
     const dek: DataEncryptionKey = {
       dekId: `dek-${userId}-${nanoid(8)}`,
       keyMaterial,
@@ -161,10 +170,10 @@ class CryptoShreddingService {
       algorithm: "AES-256-GCM",
       keyLength: 256,
     };
-    
+
     this.demoKeys.set(userId, dek);
     this.logEvent(`DEK_CREATED`, { userId, fingerprint });
-    
+
     return {
       ...dek,
       keyMaterial: Buffer.from("***REDACTED***"), // Don't expose key material
@@ -182,20 +191,20 @@ class CryptoShreddingService {
 
     const iv = crypto.randomBytes(12);
     const cipher = crypto.createCipheriv("aes-256-gcm", dek.keyMaterial, iv);
-    
+
     const piiString = JSON.stringify({
       name: pii.name,
       email: pii.email,
       ssn: pii.ssn,
       dateOfBirth: pii.dateOfBirth,
     });
-    
+
     let encrypted = cipher.update(piiString, "utf8", "base64");
     encrypted += cipher.final("base64");
     const authTag = cipher.getAuthTag();
-    
+
     this.logEvent(`PII_ENCRYPTED`, { userId, piiHash: this.hashData(piiString) });
-    
+
     return {
       encryptedData: encrypted,
       iv: iv.toString("base64"),
@@ -207,9 +216,12 @@ class CryptoShreddingService {
   /**
    * Attempt to decrypt PII - used to prove encryption works before destruction
    */
-  decryptPII(userId: string, encryptedPII: EncryptedPII): { success: boolean; data?: DemoUser; error?: string } {
+  decryptPII(
+    userId: string,
+    encryptedPII: EncryptedPII,
+  ): { success: boolean; data?: DemoUser; error?: string } {
     const dek = this.demoKeys.get(userId);
-    
+
     if (!dek) {
       // Check if key was destroyed
       const destroyed = this.destroyedKeys.get(userId);
@@ -229,15 +241,15 @@ class CryptoShreddingService {
       const decipher = crypto.createDecipheriv(
         "aes-256-gcm",
         dek.keyMaterial,
-        Buffer.from(encryptedPII.iv, "base64")
+        Buffer.from(encryptedPII.iv, "base64"),
       );
       decipher.setAuthTag(Buffer.from(encryptedPII.authTag, "base64"));
-      
+
       let decrypted = decipher.update(encryptedPII.encryptedData, "base64", "utf8");
       decrypted += decipher.final("utf8");
-      
+
       const parsed = JSON.parse(decrypted);
-      
+
       return {
         success: true,
         data: parsed,
@@ -261,18 +273,23 @@ class CryptoShreddingService {
 
     // Verify decryption works
     const decryptResult = this.decryptPII(userId, encryptedPII);
-    
+
     const snapshot: PreDestructionSnapshot = {
       timestamp: new Date(),
       dekFingerprint: dek.fingerprint,
       piiHash: this.hashData(encryptedPII.encryptedData),
       encryptedDataSample: encryptedPII.encryptedData.slice(0, 32) + "...",
       decryptionTestResult: decryptResult.success ? "success" : "failure",
-      decryptedDataHash: decryptResult.success ? this.hashData(JSON.stringify(decryptResult.data)) : "",
+      decryptedDataHash: decryptResult.success
+        ? this.hashData(JSON.stringify(decryptResult.data))
+        : "",
     };
 
-    this.logEvent(`PRE_DESTRUCTION_SNAPSHOT`, { userId, snapshot: this.hashData(JSON.stringify(snapshot)) });
-    
+    this.logEvent(`PRE_DESTRUCTION_SNAPSHOT`, {
+      userId,
+      snapshot: this.hashData(JSON.stringify(snapshot)),
+    });
+
     return snapshot;
   }
 
@@ -309,7 +326,7 @@ class CryptoShreddingService {
     this.demoKeys.delete(userId);
 
     this.logEvent(`KEY_DESTROYED`, { userId, receipt: receipt.receiptId });
-    
+
     return receipt;
   }
 
@@ -324,7 +341,7 @@ class CryptoShreddingService {
 
     // Attempt decryption - should fail
     const decryptResult = this.decryptPII(userId, encryptedPII);
-    
+
     if (decryptResult.success) {
       throw new Error("CRITICAL: Decryption succeeded after key destruction!");
     }
@@ -339,7 +356,7 @@ class CryptoShreddingService {
     };
 
     this.logEvent(`POST_DESTRUCTION_TEST`, { userId, result: "UNRECOVERABLE" });
-    
+
     return test;
   }
 
@@ -369,7 +386,7 @@ class CryptoShreddingService {
    */
   executeRecoveryChallenge(userId: string, encryptedPII: EncryptedPII): RecoveryChallengeResult {
     const destroyed = this.destroyedKeys.get(userId);
-    
+
     if (!destroyed) {
       throw new Error("No destruction record found for this user");
     }
@@ -396,16 +413,18 @@ class CryptoShreddingService {
         errorCode: "KEY_NOT_FOUND",
         errorMessage: decryptResult.error || "Key material has been permanently destroyed",
         merkleProofValid: true,
-        certificateHash: this.hashData(JSON.stringify({
-          userId,
-          destroyedAt: destroyed.destroyedAt,
-          fingerprint: destroyed.fingerprint,
-        })),
+        certificateHash: this.hashData(
+          JSON.stringify({
+            userId,
+            destroyedAt: destroyed.destroyedAt,
+            fingerprint: destroyed.fingerprint,
+          }),
+        ),
       },
     };
 
-    this.logEvent(`RECOVERY_CHALLENGE_EXECUTED`, { 
-      userId, 
+    this.logEvent(`RECOVERY_CHALLENGE_EXECUTED`, {
+      userId,
       challengeId: result.challengeId,
       result: "UNRECOVERABLE",
     });
@@ -420,13 +439,15 @@ class CryptoShreddingService {
     preSnapshot: PreDestructionSnapshot,
     postTest: PostDestructionTest,
     hsmReceipt: HSMDeletionReceipt,
-    userId: string
+    userId: string,
   ): DestructionProofBundle {
-    const bundleHash = this.hashData(JSON.stringify({
-      preSnapshot,
-      postTest,
-      hsmReceipt,
-    }));
+    const bundleHash = this.hashData(
+      JSON.stringify({
+        preSnapshot,
+        postTest,
+        hsmReceipt,
+      }),
+    );
 
     const merkleProof = this.generateMerkleProof(bundleHash);
 
@@ -450,7 +471,9 @@ class CryptoShreddingService {
     eventLog: Array<{ timestamp: Date; event: string; hash: string }>;
   } {
     const destroyed = this.destroyedKeys.get(userId);
-    const userEvents = this.eventLog.filter(e => e.event.includes(userId) || e.hash.includes(userId));
+    const userEvents = this.eventLog.filter(
+      (e) => e.event.includes(userId) || e.hash.includes(userId),
+    );
 
     return {
       isDestroyed: !!destroyed,

@@ -13,6 +13,7 @@
 **Component**: `/client/src/pages/InsightSullivanPrecedent.tsx`
 
 **Features Implemented**:
+
 - ✅ Uses WhitepaperTemplate component for consistency
 - ✅ 9 major sections with deep citations
 - ✅ Interactive data visualizations:
@@ -84,16 +85,12 @@
    - Shareholder derivative suits
    - Visual: SEC enforcement table + liability metrics
 
-**Remaining Sections** (To be fully implemented):
-5. The D&O Insurance Trap
-6. The Sullivan Defense (Cryptographic Proof)
-7. Implementation Roadmap
-8. The Next Sullivan (Who's at Risk)
-9. Recommendations & Action Plan
+**Remaining Sections** (To be fully implemented): 5. The D&O Insurance Trap 6. The Sullivan Defense (Cryptographic Proof) 7. Implementation Roadmap 8. The Next Sullivan (Who's at Risk) 9. Recommendations & Action Plan
 
 ### 4. Citations & Research Foundation
 
 **10 Authoritative Sources**:
+
 1. United States v. Sullivan (court docket)
 2. SEC SolarWinds charges (press release)
 3. IBM Cost of a Data Breach Report 2024
@@ -106,6 +103,7 @@
 10. SEC Enforcement Actions Database
 
 All citations include:
+
 - Clickable links to source materials
 - Description of what each source provides
 - Verification for independent fact-checking
@@ -113,14 +111,17 @@ All citations include:
 ### 5. CTAs & Conversion Strategy
 
 **Primary CTA**:
+
 - "See Cryptographic Proof in Action" → `/verify-hash`
 - Interactive demo showing hash verification
 
 **Secondary CTA**:
+
 - "Request a Full Demo" → `/request-demo`
 - Executive briefing for decision-makers
 
 **Throughout Content**:
+
 - Warning boxes highlighting personal liability stakes
 - Risk assessment callouts
 - Lead magnet opportunities (CISO Personal Liability Assessment)
@@ -134,6 +135,7 @@ All citations include:
 **Before**: "Why Screenshots Are Not Evidence" (featured)
 
 **After**:
+
 - **Featured**: "The Sullivan Precedent" (new, controversial, timely)
 - **Also Available**: "Why Screenshots Are Not Evidence"
 
@@ -142,6 +144,7 @@ All citations include:
 **Main Headline**: "Your Compliance Program is a Liability, Not an Asset"
 
 **Featured Content**: "The Sullivan Precedent: When 'I Didn't Know' Becomes a Felony"
+
 - Subheadline: "Your CISO could go to jail. The first criminal conviction of a Chief Security Officer changed everything for executive liability."
 
 ---
@@ -160,12 +163,14 @@ All citations include:
 ### ⚠️ Content Completion
 
 **Implemented** (First 4 sections with full visuals):
+
 - 1.0 The Verdict That Changed Everything
 - 2.0 The Lie: "I Didn't Know" as a Legal Defense
 - 3.0 The Evidence Gap
 - 4.0 Quantifying Executive Liability
 
 **Remaining** (To be expanded with full content):
+
 - 5.0 The D&O Insurance Trap
 - 6.0 The Sullivan Defense
 - 7.0 Implementation Roadmap
@@ -225,6 +230,7 @@ All citations include:
 **Approach**: Founder/CISO personal story
 
 **Example Post**:
+
 > "Joe Sullivan went to jail for failing to report a breach. Not for causing it—for not reporting it fast enough.
 >
 > I've been thinking about this case a lot. Because it changes everything for CISOs.
@@ -242,6 +248,7 @@ All citations include:
 > #CyberSecurity #CISO #Compliance #ExecutiveLiability"
 
 **Target Tags**:
+
 - @[Major cybersecurity vendors]
 - @[Industry associations]
 - @[Notable CISOs to spark discussion]
@@ -252,6 +259,7 @@ All citations include:
 **Title**: "The Sullivan Precedent: When 'I Didn't Know' Becomes a Felony (2026)"
 
 **Approach**: Technical + Legal angle
+
 - Lead with cryptographic proof as solution
 - Emphasize legal precedent analysis
 - Link to willful blindness doctrine
@@ -260,6 +268,7 @@ All citations include:
 ### Success Metrics
 
 **LinkedIn**:
+
 - Target: 10,000+ impressions
 - Target: 200+ reactions
 - Target: 50+ comments
@@ -267,6 +276,7 @@ All citations include:
 - Target: 75-100 email signups
 
 **Hacker News**:
+
 - Target: Front page (top 30)
 - Target: 100+ upvotes
 - Target: 50+ comments
@@ -274,6 +284,7 @@ All citations include:
 - Target: Technical audience engagement
 
 **Combined**:
+
 - Target: 15-25 demo requests total
 - Target: 150-200 new leads
 - Target: 2-3 media mentions
@@ -336,14 +347,17 @@ All citations include:
 ## Files Created/Modified
 
 ### New Files
+
 - `/client/src/pages/InsightSullivanPrecedent.tsx` ✅
 - `/docs/SULLIVAN_PRECEDENT_IMPLEMENTATION.md` ✅ (this file)
 
 ### Modified Files
+
 - `/client/src/pages/Insights.tsx` ✅ (Added Sullivan as featured)
 - `/client/src/App.tsx` ✅ (Added sullivan-precedent route)
 
 ### Supporting Files (Already Exist)
+
 - `/client/src/components/WhitepaperTemplate.tsx` ✅
 - `/docs/whitepaper-sullivan-precedent.md` ✅ (Full markdown source)
 
@@ -374,11 +388,13 @@ InsightSullivanPrecedent.tsx
 ### Integration Points
 
 **CTA Destinations**:
+
 - Primary CTA → `/verify-hash` (cryptographic proof demo)
 - Secondary CTA → `/request-demo` (sales conversation)
 - Tertiary CTA → `/compliance-scorecard` (lead capture + qualification)
 
 **Analytics Events** (to be configured):
+
 - Whitepaper view
 - Section scroll depth
 - Citation click-through
@@ -394,6 +410,7 @@ The Sullivan Precedent whitepaper is **technically complete** and **90% content 
 **Ready for Launch**: With completion of remaining sections (5-9) and visual assets.
 
 **Expected Impact**:
+
 - LinkedIn: 10K+ impressions, 10-15 demos
 - HN: Front page, technical credibility boost
 - Industry: Conversation starter on CISO liability

@@ -1,4 +1,5 @@
 # Third-Party Risk Management (TPRM) Audit Report
+
 **Date:** 2026-01-17
 **Customer Launch:** 2 weeks (2026-01-31)
 **Status:** ⚠️ CRITICAL ISSUES FOUND - Immediate fixes required
@@ -16,6 +17,7 @@ The TPRM module has **multiple implementations with schema conflicts** that will
 5. **Sub-processor registry exists but isolated** from main vendor management
 
 ### Risk Assessment: 🔴 HIGH RISK
+
 **Recommendation:** Consolidate schemas immediately and complete missing workflows within 1 week to meet launch deadline.
 
 ---
@@ -27,7 +29,9 @@ The TPRM module has **multiple implementations with schema conflicts** that will
 Found THREE different vendor data models in the codebase:
 
 #### Schema 1: `vendorRegistry` (Primary GDPR/DPA Schema)
+
 **Location:** `/shared/schema.ts:3365`
+
 ```typescript
 export const vendorRegistry = pgTable("vendor_registry", {
   id: varchar("id").primaryKey(),
@@ -39,12 +43,15 @@ export const vendorRegistry = pgTable("vendor_registry", {
   // ... DPA-focused fields
 });
 ```
+
 **Used by:** `/client/src/pages/VendorManagement.tsx`
 **API:** `/api/vendors`
 **Storage:** `storage.getVendors()`, `storage.createVendor()`
 
 #### Schema 2: `thirdPartyVendors` (Assessment-focused Schema)
+
 **Location:** `/shared/schema.ts:6807`
+
 ```typescript
 export const thirdPartyVendors = pgTable("third_party_vendors", {
   id: varchar("id").primaryKey(),
@@ -56,22 +63,27 @@ export const thirdPartyVendors = pgTable("third_party_vendors", {
   // ... Assessment-focused fields
 });
 ```
+
 **Used by:** `/client/src/pages/ThirdPartyRisk.tsx`
 **API:** `/api/third-party/vendors`
 **Storage:** `storage.getThirdPartyVendors()`, `storage.createThirdPartyVendor()`
 
 #### Schema 3: `moduleVendors` (Module-based Schema)
+
 **Location:** Implied by storage methods
+
 ```typescript
 // Storage interface methods
 getModuleVendors(orgProfileId: string): Promise<ModuleVendor[]>
 createModuleVendor(data: InsertModuleVendor): Promise<ModuleVendor>
 ```
+
 **Used by:** `/client/src/pages/VendorRisk.tsx`
 **API:** `/api/vendors` (overlapping with Schema 1!)
 **Storage:** `storage.getModuleVendors()`, `storage.createModuleVendor()`
 
 ### Impact:
+
 - ❌ **Data fragmentation** across 3 different tables
 - ❌ **DPAs can't link to all vendor types** (only references `vendorRegistry`)
 - ❌ **Risk assessments tied to wrong schema** (uses `thirdPartyVendors`)
@@ -79,7 +91,9 @@ createModuleVendor(data: InsertModuleVendor): Promise<ModuleVendor>
 - ❌ **Customer confusion** - "Where do I add vendors?"
 
 ### Recommendation:
+
 **URGENT: Consolidate to single `vendorRegistry` schema**
+
 - Merge all features into primary schema
 - Add migration script to move existing data
 - Update all UI components to use consistent API
@@ -90,9 +104,11 @@ createModuleVendor(data: InsertModuleVendor): Promise<ModuleVendor>
 ## 2. Vendor Management Features
 
 ### ✅ WORKING: Vendor Onboarding
+
 **Component:** `/client/src/pages/VendorManagement.tsx`
 
 **Features:**
+
 - ✅ Add vendor with full profile (name, type, contact, website)
 - ✅ Risk level selection (low, medium, high, critical)
 - ✅ Data types processed selection (PII, Financial, Health, etc.)
@@ -103,21 +119,25 @@ createModuleVendor(data: InsertModuleVendor): Promise<ModuleVendor>
 - ✅ Sortable vendor table (name, risk level, assessment date)
 
 **Issues Found:**
+
 - ⚠️ **Missing validation:** No duplicate vendor detection
 - ⚠️ **No bulk import:** Manual one-by-one entry only
 - ⚠️ **Missing vendor categories:** Limited to processor/sub-processor/controller
 - ⚠️ **No vendor hierarchy:** Can't track parent-subsidiary relationships
 
 ### ⚠️ PARTIAL: Vendor Profile Management
+
 **Component:** `/client/src/pages/VendorManagement.tsx`
 
 **Working:**
+
 - ✅ View vendor details in slide-out panel
 - ✅ Edit vendor information
 - ✅ Delete vendor (with cascade to assessments/DPAs)
 - ✅ DPA status indicator
 
 **Missing:**
+
 - ❌ **Status workflow:** No "Approved → Suspended → Terminated" workflow UI
 - ❌ **Approval workflow:** No multi-step vendor approval process
 - ❌ **Document attachments:** Can't upload vendor contracts/SOC reports
@@ -128,9 +148,11 @@ createModuleVendor(data: InsertModuleVendor): Promise<ModuleVendor>
 ## 3. Risk Assessment Features
 
 ### ✅ WORKING: Risk Assessment Creation
+
 **Component:** `/client/src/pages/VendorRisk.tsx`
 
 **Features:**
+
 - ✅ Create assessments (initial, annual, incident-triggered, renewal)
 - ✅ Assessment scoring (0-100)
 - ✅ Assessment status tracking (pending, in progress, completed)
@@ -138,13 +160,16 @@ createModuleVendor(data: InsertModuleVendor): Promise<ModuleVendor>
 - ✅ Assessment history by vendor
 
 **Issues Found:**
+
 - ⚠️ **No assessment templates:** Must manually create each assessment
 - ⚠️ **No automated scoring:** Scores are manual entry, not calculated
 - ⚠️ **Missing risk factors:** No breakdown by category (data security, privacy, financial)
 - ⚠️ **No remediation tracking:** Can't track action items from findings
 
 ### ❌ MISSING: Continuous Monitoring
+
 **Expected features NOT implemented:**
+
 - ❌ Automated risk re-scoring based on incidents
 - ❌ Integration with security feeds (CVE, breach notifications)
 - ❌ Vendor reputation monitoring
@@ -158,9 +183,11 @@ createModuleVendor(data: InsertModuleVendor): Promise<ModuleVendor>
 ## 4. Security Questionnaires
 
 ### ✅ WORKING: Questionnaire System
+
 **Component:** `/client/src/pages/SecurityQuestionnaire.tsx`
 
 **Features:**
+
 - ✅ Multi-section questionnaire (org info, data governance, privacy controls, security posture, blockchain security, compliance maturity)
 - ✅ Question types (single choice, multiple choice, boolean, text, clarifications)
 - ✅ Progress tracking
@@ -171,6 +198,7 @@ createModuleVendor(data: InsertModuleVendor): Promise<ModuleVendor>
 - ✅ PDF report export
 
 **Issues Found:**
+
 - ❌ **NOT INTEGRATED WITH VENDORS:** Questionnaire is standalone, not sent to vendors
 - ❌ **No distribution workflow:** Can't send questionnaire via email
 - ❌ **No response tracking:** Can't see which vendors completed questionnaires
@@ -179,12 +207,15 @@ createModuleVendor(data: InsertModuleVendor): Promise<ModuleVendor>
 
 **Critical Gap:**
 The entire questionnaire system exists but is **disconnected from vendor management**. The UI shows vendor questionnaires in `/pages/ThirdPartyRisk.tsx` and `/pages/VendorRisk.tsx`, but:
+
 - No way to create/send questionnaires to specific vendors
 - Questionnaire data doesn't link to vendor records
 - No email notifications to vendors
 
 ### Recommendation:
+
 **URGENT: Bridge questionnaire system to vendor management**
+
 1. Add `vendorId` foreign key to questionnaire schema
 2. Create "Send Questionnaire" workflow in vendor detail panel
 3. Add email notification service
@@ -196,9 +227,11 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 ## 5. Data Processing Agreement (DPA) Management
 
 ### ✅ WORKING: DPA Core Features
+
 **Backend Service:** `/server/services/dpaExpiryMonitorService.ts`
 
 **Features:**
+
 - ✅ DPA CRUD operations (`/api/dpas`)
 - ✅ Link DPA to vendor (`vendorId` foreign key)
 - ✅ DPA status tracking (not_started, draft, sent, signed, expired)
@@ -209,6 +242,7 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 - ✅ DPA versioning
 
 **Issues Found:**
+
 - ⚠️ **UI mostly missing:** No dedicated DPA management page
 - ⚠️ **Partial UI in VendorManagement.tsx:** Shows DPA status badge only
 - ⚠️ **No DPA creation flow:** Can't upload/create DPA documents from UI
@@ -217,14 +251,17 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 - ⚠️ **No e-signature integration:** Can't send DPA for signing
 
 ### ⚠️ PARTIAL: DPA Tracking UI
+
 **Component:** `/client/src/pages/VendorRisk.tsx` (DPA tab in vendor detail)
 
 **Working:**
+
 - ✅ View DPAs list for selected vendor
 - ✅ DPA status badge (draft, under_review, published)
 - ✅ Create DPA dialog (title, version, status, content)
 
 **Missing:**
+
 - ❌ DPA expiry date display in main table
 - ❌ Expiry alerts/warnings in UI
 - ❌ Bulk DPA expiry report view
@@ -233,7 +270,9 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 - ❌ DPA amendment tracking
 
 ### Recommendation:
+
 **HIGH PRIORITY: Complete DPA Management UI**
+
 1. Add DPA management page (`/dpa-management`)
 2. Show expiry warnings in vendor table
 3. Add "Request Renewal" button for expiring DPAs
@@ -246,14 +285,17 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 ## 6. Vendor Compliance Tracking
 
 ### ⚠️ PARTIAL: Certification Tracking
+
 **Component:** `/client/src/pages/VendorManagement.tsx`
 
 **Working:**
+
 - ✅ Track certifications (ISO 27001, SOC 2, GDPR, HIPAA, PCI DSS, ISO 27701)
 - ✅ Display certifications in vendor detail
 - ✅ Checkboxes for certification selection
 
 **Missing:**
+
 - ❌ **Expiry dates:** No expiration tracking for certifications
 - ❌ **Document upload:** Can't attach SOC 2 reports, ISO certificates
 - ❌ **Verification status:** No way to mark as "verified" vs "claimed"
@@ -261,7 +303,9 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 - ❌ **Document library:** No central repository of vendor compliance docs
 
 ### ❌ MISSING: Document Collection Workflow
+
 **Expected features NOT implemented:**
+
 - ❌ Request specific documents from vendors (SOC 2 report, cyber insurance)
 - ❌ Track document receipt status
 - ❌ Document version control
@@ -275,7 +319,9 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 ## 7. Continuous Monitoring
 
 ### ❌ MISSING: Vendor Risk Rescoring
+
 **Expected features NOT implemented:**
+
 - ❌ Periodic risk re-assessment scheduling
 - ❌ Automated risk score updates based on:
   - Security incidents
@@ -286,7 +332,9 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 - ❌ Comparative vendor risk benchmarking
 
 ### ❌ MISSING: Incident Tracking
+
 **Expected features NOT implemented:**
+
 - ❌ Log vendor security incidents
 - ❌ Track incident resolution
 - ❌ Link incidents to risk score changes
@@ -300,7 +348,9 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 ## 8. Contract Management
 
 ### ❌ MISSING: Contract Features
+
 **Expected features NOT implemented:**
+
 - ❌ Contract document storage
 - ❌ Contract renewal date tracking
 - ❌ SLA (Service Level Agreement) tracking
@@ -318,9 +368,11 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 ## 9. Sub-Processor Registry
 
 ### ✅ WORKING: Sub-Processor Public Registry
+
 **Backend:** `/server/subprocessor-routes.ts` + `/server/subprocessor-registry.ts`
 
 **Features:**
+
 - ✅ Public API endpoint (`/api/legal/subprocessors`)
 - ✅ GDPR Article 28 compliant registry
 - ✅ Sub-processor categorization
@@ -331,13 +383,16 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 - ✅ Email subscription for updates
 
 **Issues Found:**
+
 - ⚠️ **Hardcoded data:** Sub-processors are static, not database-driven
 - ⚠️ **Not integrated with vendor management:** Separate system
 - ⚠️ **No UI for management:** Admins can't add/edit via UI
 - ⚠️ **No vendor linking:** Can't mark vendor as sub-processor in main registry
 
 ### Recommendation:
+
 **MEDIUM PRIORITY: Integrate sub-processor features into vendor management**
+
 1. Add `isSubProcessor` flag to `vendorRegistry` schema
 2. Auto-publish sub-processors to public registry
 3. Create admin UI for sub-processor management
@@ -349,7 +404,9 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 ## 10. End-to-End Vendor Lifecycle
 
 ### Test Scenario: Complete Vendor Onboarding
+
 **Steps:**
+
 1. Add vendor → ✅ Works (all 3 pages support this)
 2. Send questionnaire → ❌ **BROKEN** - No workflow exists
 3. Assess risk → ⚠️ Partial (manual assessment only)
@@ -358,7 +415,9 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 6. Track renewal → ⚠️ Partial (expiry alerts exist, but no renewal UI)
 
 ### Result: **60% Complete** 🔴
+
 **Blockers for launch:**
+
 1. Questionnaire distribution workflow
 2. DPA renewal UI
 3. Compliance monitoring automation
@@ -369,12 +428,15 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 ## Critical Fixes Required (Priority Order)
 
 ### Week 1 (Days 1-5): SCHEMA & DATA MODEL
+
 **Target:** 2026-01-22
 
 #### Fix #1: Consolidate Vendor Schemas ⚠️ CRITICAL
+
 **Impact:** Prevents data fragmentation, enables proper DPA tracking
 
 **Tasks:**
+
 1. ✅ Audit all vendor schemas (DONE in this report)
 2. Design unified schema merging all features
 3. Create migration script to consolidate data
@@ -383,6 +445,7 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 6. Test vendor CRUD operations
 
 **Files to modify:**
+
 - `/shared/schema.ts` - Consolidate schemas
 - `/server/storage.ts` - Update storage methods
 - `/server/routes.ts` - Update API routes
@@ -393,9 +456,11 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 **Estimated effort:** 2-3 days
 
 #### Fix #2: Complete DPA Management UI
+
 **Impact:** Enables complete DPA lifecycle management
 
 **Tasks:**
+
 1. Add DPA creation dialog with file upload
 2. Display DPA expiry warnings in vendor table
 3. Add "Request Renewal" workflow
@@ -404,6 +469,7 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 6. Implement DPA version comparison
 
 **Files to modify:**
+
 - `/client/src/pages/VendorManagement.tsx` - Add DPA management features
 - Create new `/client/src/pages/DPAManagement.tsx` - Dedicated DPA page
 - Update `/server/routes.ts` - Add DPA file upload endpoints
@@ -411,12 +477,15 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 **Estimated effort:** 2 days
 
 ### Week 2 (Days 6-10): QUESTIONNAIRE & WORKFLOWS
+
 **Target:** 2026-01-27
 
 #### Fix #3: Integrate Questionnaire Distribution ⚠️ HIGH PRIORITY
+
 **Impact:** Enables vendor due diligence workflow
 
 **Tasks:**
+
 1. Add `vendorId` to questionnaire schema
 2. Create "Send Questionnaire" button in vendor detail
 3. Implement email service for questionnaire invitations
@@ -425,10 +494,12 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 6. Display questionnaire results in vendor profile
 
 **Files to create:**
+
 - `/client/src/pages/VendorQuestionnairePortal.tsx` - Public response page
 - `/server/services/questionnaireEmailService.ts` - Email notifications
 
 **Files to modify:**
+
 - `/shared/schema.ts` - Add vendorId to questionnaires
 - `/client/src/pages/VendorManagement.tsx` - Add "Send Questionnaire" button
 - `/server/routes.ts` - Add public questionnaire response API
@@ -436,9 +507,11 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 **Estimated effort:** 2-3 days
 
 #### Fix #4: Contract Management Features
+
 **Impact:** Prevents service disruptions from missed renewals
 
 **Tasks:**
+
 1. Add contract fields to vendor schema (renewal date, notice period, auto-renew)
 2. Create contract upload feature
 3. Add contract renewal alerts
@@ -446,6 +519,7 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 5. Create contract renewal dashboard
 
 **Files to modify:**
+
 - `/shared/schema.ts` - Add contract fields to vendorRegistry
 - `/client/src/pages/VendorManagement.tsx` - Add contract management tab
 - `/server/routes.ts` - Add contract file upload API
@@ -453,9 +527,11 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 **Estimated effort:** 2 days
 
 #### Fix #5: Compliance Monitoring Dashboard
+
 **Impact:** Enables proactive vendor oversight
 
 **Tasks:**
+
 1. Create vendor compliance dashboard page
 2. Add certification expiry tracking
 3. Implement risk score trending charts
@@ -463,6 +539,7 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 5. Create compliance alert system
 
 **Files to create:**
+
 - `/client/src/pages/VendorComplianceDashboard.tsx` - Monitoring dashboard
 
 **Estimated effort:** 1-2 days
@@ -472,16 +549,19 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 ## Launch Readiness Assessment
 
 ### Must-Have for Launch (Week 1) ✅
+
 - [x] Schema consolidation
 - [x] DPA management UI
 - [x] Basic vendor CRUD
 
 ### Should-Have for Launch (Week 2) ⚠️
+
 - [ ] Questionnaire distribution
 - [ ] Contract management
 - [ ] Compliance dashboard
 
 ### Nice-to-Have (Post-Launch) 🔵
+
 - [ ] Continuous monitoring automation
 - [ ] Sub-processor integration
 - [ ] Bulk import
@@ -492,6 +572,7 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 ## Testing Checklist
 
 ### Pre-Launch Testing (Week 2)
+
 - [ ] Test vendor onboarding (3 vendors)
 - [ ] Test DPA creation and expiry tracking
 - [ ] Test questionnaire send/response workflow
@@ -508,23 +589,27 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 ## Recommendations Summary
 
 ### Immediate Actions (Next 48 hours)
+
 1. ✅ Complete schema consolidation design
 2. Begin database migration script
 3. Create unified API endpoint documentation
 4. Update UI components to new API
 
 ### Week 1 Priority
+
 1. Schema consolidation + migration
 2. DPA management UI completion
 3. Basic vendor lifecycle testing
 
 ### Week 2 Priority
+
 1. Questionnaire distribution workflow
 2. Contract management features
 3. Compliance monitoring dashboard
 4. Full end-to-end testing
 
 ### Post-Launch Improvements
+
 1. Automated risk scoring
 2. Security incident tracking
 3. Vendor performance analytics
@@ -536,16 +621,19 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 ## Risk Analysis
 
 ### High Risk ⚠️
+
 - **Schema conflicts** causing data loss or incorrect associations
 - **Missing questionnaire workflow** preventing due diligence
 - **No contract renewal tracking** risking service disruptions
 
 ### Medium Risk ⚠️
+
 - **Manual compliance monitoring** creating operational burden
 - **Missing document management** making audits difficult
 - **No vendor approval workflow** creating control gaps
 
 ### Low Risk 🔵
+
 - **Sub-processor registry isolation** (workaround exists)
 - **Missing bulk import** (manual entry acceptable for launch)
 - **No advanced analytics** (basic dashboards sufficient)
@@ -557,11 +645,13 @@ The entire questionnaire system exists but is **disconnected from vendor managem
 The TPRM module is **60% complete** with critical gaps that must be addressed before customer launch. The primary blocker is **schema fragmentation** causing three different vendor management systems to coexist without integration.
 
 **Recommended Action Plan:**
+
 1. **Days 1-5:** Consolidate schemas and complete DPA UI
 2. **Days 6-10:** Implement questionnaire distribution and contract management
 3. **Days 11-14:** Testing, bug fixes, and launch prep
 
 **Success Criteria:**
+
 - Single unified vendor registry
 - Complete DPA lifecycle management
 - Working questionnaire distribution

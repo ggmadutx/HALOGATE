@@ -13,7 +13,7 @@
  * - Automatic clearing of related cache groups
  */
 
-import { cache } from './cache';
+import { cache } from "./cache";
 import { logger } from "../logger";
 
 /**
@@ -27,8 +27,8 @@ interface InvalidationConfig {
 }
 
 const config: InvalidationConfig = {
-  enabled: process.env.CACHE_INVALIDATION_ENABLED !== 'false',
-  verbose: process.env.CACHE_INVALIDATION_VERBOSE === 'true',
+  enabled: process.env.CACHE_INVALIDATION_ENABLED !== "false",
+  verbose: process.env.CACHE_INVALIDATION_VERBOSE === "true",
 };
 
 /**
@@ -122,12 +122,8 @@ export async function invalidateIncidentCaches(orgId?: string): Promise<void> {
     await invalidateDashboardCaches(orgId);
   } else {
     // If no orgId, clear all dashboard caches (rare case)
-    logInvalidation('Invalidating all incident-related caches');
-    await clearPatterns([
-      'dashboard:stats:*',
-      'executive:summary:*',
-      'executive:risks:*',
-    ]);
+    logInvalidation("Invalidating all incident-related caches");
+    await clearPatterns(["dashboard:stats:*", "executive:summary:*", "executive:risks:*"]);
   }
 }
 
@@ -159,10 +155,7 @@ export async function invalidateComplianceCaches(orgId: string): Promise<void> {
 
   logInvalidation(`Invalidating compliance caches for org ${orgId}`);
 
-  const patterns = [
-    `compliance:scores:${orgId}`,
-    `executive:summary:${orgId}`,
-  ];
+  const patterns = [`compliance:scores:${orgId}`, `executive:summary:${orgId}`];
 
   await clearPatterns(patterns);
 }
@@ -176,9 +169,7 @@ export async function invalidateSmartPathCaches(orgId: string | number): Promise
 
   logInvalidation(`Invalidating smart path caches for org ${orgId}`);
 
-  const patterns = [
-    `smart-path:plans:${orgId}`,
-  ];
+  const patterns = [`smart-path:plans:${orgId}`];
 
   await clearPatterns(patterns);
 }
@@ -190,11 +181,9 @@ export async function invalidateSmartPathCaches(orgId: string | number): Promise
 export async function invalidateTrainingCaches(): Promise<void> {
   if (!config.enabled) return;
 
-  logInvalidation('Invalidating training module caches (global)');
+  logInvalidation("Invalidating training module caches (global)");
 
-  const patterns = [
-    'training:modules',
-  ];
+  const patterns = ["training:modules"];
 
   await clearPatterns(patterns);
 }
@@ -211,16 +200,11 @@ export async function invalidatePolicyCaches(orgId?: string): Promise<void> {
     // Policies affect dashboard stats
     await invalidateDashboardCaches(orgId);
     // Also clear policies list cache
-    await clearPatterns([
-      'policies:list:all',
-    ]);
+    await clearPatterns(["policies:list:all"]);
   } else {
     // If no orgId, clear all policy-related caches
-    logInvalidation('Invalidating all policy-related caches');
-    await clearPatterns([
-      'dashboard:stats:*',
-      'policies:list:all',
-    ]);
+    logInvalidation("Invalidating all policy-related caches");
+    await clearPatterns(["dashboard:stats:*", "policies:list:all"]);
   }
 }
 
@@ -235,7 +219,7 @@ export async function invalidateDataInventoryCaches(orgId: string): Promise<void
 
   await clearPatterns([
     `data-inventory:list:${orgId}`,
-    'dashboard:stats:*',  // Data inventory may affect dashboard stats
+    "dashboard:stats:*", // Data inventory may affect dashboard stats
   ]);
 }
 
@@ -261,9 +245,7 @@ export async function invalidateUserPreferencesCaches(userId: string): Promise<v
 
   logInvalidation(`Invalidating user preferences cache for user ${userId}`);
 
-  await clearPatterns([
-    `user:preferences:${userId}`,
-  ]);
+  await clearPatterns([`user:preferences:${userId}`]);
 }
 
 /**
@@ -277,8 +259,8 @@ export async function invalidatePrivacyRiskCaches(orgId: string): Promise<void> 
 
   await clearPatterns([
     `privacy-risks:list:${orgId}`,
-    'dashboard:stats:*',  // Privacy risks may affect dashboard stats
-    'executive:risks:*',  // Privacy risks affect executive dashboard
+    "dashboard:stats:*", // Privacy risks may affect dashboard stats
+    "executive:risks:*", // Privacy risks affect executive dashboard
   ]);
 }
 
@@ -293,8 +275,8 @@ export async function invalidatePrivacyControlCaches(orgId: string): Promise<voi
 
   await clearPatterns([
     `privacy-controls:list:${orgId}`,
-    'dashboard:stats:*',  // Privacy controls may affect dashboard stats
-    'executive:summary:*',  // Controls affect compliance summary
+    "dashboard:stats:*", // Privacy controls may affect dashboard stats
+    "executive:summary:*", // Controls affect compliance summary
   ]);
 }
 
@@ -302,14 +284,15 @@ export async function invalidatePrivacyControlCaches(orgId: string): Promise<voi
  * Invalidate evidence library caches
  * Use when: Evidence control links are created or deleted
  */
-export async function invalidateEvidenceLibraryCaches(controlId: string, orgId: string): Promise<void> {
+export async function invalidateEvidenceLibraryCaches(
+  controlId: string,
+  orgId: string,
+): Promise<void> {
   if (!config.enabled) return;
 
   logInvalidation(`Invalidating evidence library cache for control ${controlId} in org ${orgId}`);
 
-  await clearPatterns([
-    `evidence-library:control:${controlId}:${orgId}`,
-  ]);
+  await clearPatterns([`evidence-library:control:${controlId}:${orgId}`]);
 }
 
 /**
@@ -340,13 +323,13 @@ export async function invalidateAllOrgCaches(orgId: string): Promise<void> {
 export async function invalidateAllCaches(): Promise<void> {
   if (!config.enabled) return;
 
-  logInvalidation('Invalidating ALL caches (global)');
+  logInvalidation("Invalidating ALL caches (global)");
 
   try {
     await cache.clear();
-    logInvalidation('All caches cleared successfully');
+    logInvalidation("All caches cleared successfully");
   } catch (error) {
-    logger.error('[Cache Invalidation] Error clearing all caches:', error);
+    logger.error("[Cache Invalidation] Error clearing all caches:", error);
   }
 }
 
@@ -357,11 +340,9 @@ export async function invalidateAllCaches(): Promise<void> {
 export async function invalidateFrameworkCaches(): Promise<void> {
   if (!config.enabled) return;
 
-  logInvalidation('Invalidating framework caches (global)');
+  logInvalidation("Invalidating framework caches (global)");
 
-  const patterns = [
-    'rcsa:frameworks',
-  ];
+  const patterns = ["rcsa:frameworks"];
 
   await clearPatterns(patterns);
 }
@@ -373,45 +354,45 @@ export async function invalidateFrameworkCaches(): Promise<void> {
 export async function invalidateCachesByEntity(
   entityType: string,
   orgId: string,
-  operation: 'create' | 'update' | 'delete'
+  operation: "create" | "update" | "delete",
 ): Promise<void> {
   if (!config.enabled) return;
 
   logInvalidation(`Smart invalidation: ${entityType} ${operation} for org ${orgId}`);
 
   switch (entityType.toLowerCase()) {
-    case 'dsar':
-    case 'dsar_request':
+    case "dsar":
+    case "dsar_request":
       await invalidateDsarCaches(orgId);
       break;
 
-    case 'incident':
-    case 'security_incident':
+    case "incident":
+    case "security_incident":
       await invalidateIncidentCaches(orgId);
       break;
 
-    case 'vendor':
-    case 'module_vendor':
+    case "vendor":
+    case "module_vendor":
       await invalidateVendorCaches(orgId);
       break;
 
-    case 'compliance':
-    case 'compliance_score':
+    case "compliance":
+    case "compliance_score":
       await invalidateComplianceCaches(orgId);
       break;
 
-    case 'smart_path':
-    case 'smart_path_plan':
-    case 'smart_path_item':
+    case "smart_path":
+    case "smart_path_plan":
+    case "smart_path_item":
       await invalidateSmartPathCaches(orgId);
       break;
 
-    case 'policy':
-    case 'policy_template':
+    case "policy":
+    case "policy_template":
       await invalidatePolicyCaches(orgId);
       break;
 
-    case 'user':
+    case "user":
       await invalidateUserCaches(orgId);
       break;
 
@@ -428,7 +409,7 @@ export async function invalidateCachesByEntity(
  */
 export async function invalidateCachesBatch(
   orgIds: string[],
-  cacheType: 'dashboard' | 'vendor' | 'compliance' | 'all' = 'dashboard'
+  cacheType: "dashboard" | "vendor" | "compliance" | "all" = "dashboard",
 ): Promise<InvalidationStats> {
   if (!config.enabled) {
     return { patternsCleared: 0, errors: 0, duration: 0 };
@@ -443,19 +424,19 @@ export async function invalidateCachesBatch(
   for (const orgId of orgIds) {
     try {
       switch (cacheType) {
-        case 'dashboard':
+        case "dashboard":
           await invalidateDashboardCaches(orgId);
           totalPatterns += 3; // dashboard:stats, executive:summary, executive:risks
           break;
-        case 'vendor':
+        case "vendor":
           await invalidateVendorCaches(orgId);
           totalPatterns += 4;
           break;
-        case 'compliance':
+        case "compliance":
           await invalidateComplianceCaches(orgId);
           totalPatterns += 2;
           break;
-        case 'all':
+        case "all":
           await invalidateAllOrgCaches(orgId);
           totalPatterns += 6;
           break;
@@ -468,7 +449,9 @@ export async function invalidateCachesBatch(
 
   const duration = Date.now() - startTime;
 
-  logInvalidation(`Batch invalidation complete: ${totalPatterns} patterns, ${totalErrors} errors, ${duration}ms`);
+  logInvalidation(
+    `Batch invalidation complete: ${totalPatterns} patterns, ${totalErrors} errors, ${duration}ms`,
+  );
 
   return {
     patternsCleared: totalPatterns,

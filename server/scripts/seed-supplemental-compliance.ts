@@ -16,7 +16,10 @@ async function run() {
 
     const userResult = await db.execute(sql`SELECT id FROM users WHERE role = 'admin' LIMIT 1;`);
     const userRows = (userResult as any).rows || userResult;
-    activeUserId = userRows.length > 0 ? userRows[0].id : (await db.execute(sql`SELECT id FROM users LIMIT 1;`) as any).rows?.[0]?.id || uuidv4();
+    activeUserId =
+      userRows.length > 0
+        ? userRows[0].id
+        : ((await db.execute(sql`SELECT id FROM users LIMIT 1;`)) as any).rows?.[0]?.id || uuidv4();
 
     logger.info(`Using OrgProfileId: ${activeOrgId}`);
     logger.info(`Using UserId: ${activeUserId}`);
@@ -29,7 +32,7 @@ async function run() {
   // 1. audit_logs
   try {
     const res = await db.execute(sql`SELECT COUNT(*) as c FROM audit_logs`);
-    const count = parseInt((res as any).rows?.[0]?.c || '0');
+    const count = parseInt((res as any).rows?.[0]?.c || "0");
     if (count === 0) {
       logger.info("Seeding audit_logs...");
       await db.execute(sql`
@@ -41,12 +44,14 @@ async function run() {
       `);
       logger.info("  ✅ audit_logs seeded.");
     }
-  } catch (e: any) { logger.error(`  ❌ audit_logs: ${e.message}`); }
+  } catch (e: any) {
+    logger.error(`  ❌ audit_logs: ${e.message}`);
+  }
 
   // 2. incidents
   try {
     const res = await db.execute(sql`SELECT COUNT(*) as c FROM incidents`);
-    const count = parseInt((res as any).rows?.[0]?.c || '0');
+    const count = parseInt((res as any).rows?.[0]?.c || "0");
     if (count === 0) {
       logger.info("Seeding incidents...");
       await db.execute(sql`
@@ -57,12 +62,14 @@ async function run() {
       `);
       logger.info("  ✅ incidents seeded.");
     }
-  } catch (e: any) { logger.error(`  ❌ incidents: ${e.message}`); }
+  } catch (e: any) {
+    logger.error(`  ❌ incidents: ${e.message}`);
+  }
 
   // 3. bcdr_plans
   try {
     const res = await db.execute(sql`SELECT COUNT(*) as c FROM bcdr_plans`);
-    const count = parseInt((res as any).rows?.[0]?.c || '0');
+    const count = parseInt((res as any).rows?.[0]?.c || "0");
     if (count === 0) {
       logger.info("Seeding bcdr_plans...");
       await db.execute(sql`
@@ -73,12 +80,14 @@ async function run() {
       `);
       logger.info("  ✅ bcdr_plans seeded.");
     }
-  } catch (e: any) { logger.error(`  ❌ bcdr_plans: ${e.message}`); }
+  } catch (e: any) {
+    logger.error(`  ❌ bcdr_plans: ${e.message}`);
+  }
 
   // 4. document_versions
   try {
     const res = await db.execute(sql`SELECT COUNT(*) as c FROM document_versions`);
-    const count = parseInt((res as any).rows?.[0]?.c || '0');
+    const count = parseInt((res as any).rows?.[0]?.c || "0");
     if (count === 0) {
       logger.info("Seeding document_versions...");
       await db.execute(sql`
@@ -89,12 +98,14 @@ async function run() {
       `);
       logger.info("  ✅ document_versions seeded.");
     }
-  } catch (e: any) { logger.error(`  ❌ document_versions: ${e.message}`); }
+  } catch (e: any) {
+    logger.error(`  ❌ document_versions: ${e.message}`);
+  }
 
   // 5. consent_records (biometric_consents & cookie_consents)
   try {
     const res = await db.execute(sql`SELECT COUNT(*) as c FROM biometric_consents`);
-    const count = parseInt((res as any).rows?.[0]?.c || '0');
+    const count = parseInt((res as any).rows?.[0]?.c || "0");
     if (count === 0) {
       logger.info("Seeding biometric_consents...");
       await db.execute(sql`
@@ -103,12 +114,16 @@ async function run() {
       `);
       logger.info("  ✅ biometric_consents seeded.");
     }
-  } catch (e: any) { logger.error(`  ❌ biometric_consents: ${e.message}`); }
+  } catch (e: any) {
+    logger.error(`  ❌ biometric_consents: ${e.message}`);
+  }
 
   // 6. privacy_notices (stored in policies with specific category)
   try {
-    const res = await db.execute(sql`SELECT COUNT(*) as c FROM policies WHERE category = 'Privacy'`);
-    const count = parseInt((res as any).rows?.[0]?.c || '0');
+    const res = await db.execute(
+      sql`SELECT COUNT(*) as c FROM policies WHERE category = 'Privacy'`,
+    );
+    const count = parseInt((res as any).rows?.[0]?.c || "0");
     if (count === 0) {
       logger.info("Seeding privacy_notices (policies)...");
       await db.execute(sql`
@@ -119,7 +134,9 @@ async function run() {
       `);
       logger.info("  ✅ privacy_notices seeded.");
     }
-  } catch (e: any) { logger.error(`  ❌ privacy_notices: ${e.message}`); }
+  } catch (e: any) {
+    logger.error(`  ❌ privacy_notices: ${e.message}`);
+  }
 
   logger.info("\n✅ Supplemental Data Seeding Complete.");
   process.exit(0);

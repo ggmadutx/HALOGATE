@@ -75,9 +75,9 @@ export function registerWorkItemsRoutes(app: Express): void {
   app.get("/api/work-items", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const portalParam = (req.query.portal as string) || "customer";
-      const portal = (VALID_PORTALS.includes(portalParam as WorkItemPortal)
-        ? portalParam
-        : "customer") as WorkItemPortal;
+      const portal = (
+        VALID_PORTALS.includes(portalParam as WorkItemPortal) ? portalParam : "customer"
+      ) as WorkItemPortal;
 
       const scopeParam = (req.query.scope as string) === "team" ? "team" : "mine";
       const scope: WorkItemScope = scopeParam;
@@ -94,8 +94,12 @@ export function registerWorkItemsRoutes(app: Express): void {
 
       let partnerId: string | undefined;
       if (portal === "partner" && userId) {
-        const s = storage as unknown as { getPartnerByUserId?: (id: string) => Promise<{ id?: string } | undefined> };
-        const partner = s.getPartnerByUserId ? await s.getPartnerByUserId(userId).catch(() => undefined) : undefined;
+        const s = storage as unknown as {
+          getPartnerByUserId?: (id: string) => Promise<{ id?: string } | undefined>;
+        };
+        const partner = s.getPartnerByUserId
+          ? await s.getPartnerByUserId(userId).catch(() => undefined)
+          : undefined;
         partnerId = partner?.id;
       }
 
@@ -105,7 +109,13 @@ export function registerWorkItemsRoutes(app: Express): void {
         : undefined;
 
       const result = await aggregateWorkItems({
-        orgProfileId, portal, partnerId, userId, scope, isPlatformStaff, sourceFilter,
+        orgProfileId,
+        portal,
+        partnerId,
+        userId,
+        scope,
+        isPlatformStaff,
+        sourceFilter,
       });
       res.json(result);
     } catch (e) {
@@ -118,9 +128,9 @@ export function registerWorkItemsRoutes(app: Express): void {
   app.get("/api/work-items/export.csv", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const portalParam = (req.query.portal as string) || "customer";
-      const portal = (VALID_PORTALS.includes(portalParam as WorkItemPortal)
-        ? portalParam
-        : "customer") as WorkItemPortal;
+      const portal = (
+        VALID_PORTALS.includes(portalParam as WorkItemPortal) ? portalParam : "customer"
+      ) as WorkItemPortal;
       const scope: WorkItemScope = (req.query.scope as string) === "team" ? "team" : "mine";
       const isPlatformStaff = isPlatformStaffReq(req);
       if (portal === "admin" && !isPlatformStaff) {
@@ -132,23 +142,52 @@ export function registerWorkItemsRoutes(app: Express): void {
       const idsParam = (req.query.ids as string | undefined)?.trim();
       const idFilter = idsParam ? new Set(idsParam.split(",").filter(Boolean)) : null;
       const allItems = await listWorkItemsForExport({
-        orgProfileId, portal, userId, scope, isPlatformStaff,
+        orgProfileId,
+        portal,
+        userId,
+        scope,
+        isPlatformStaff,
       });
       // Selection-aware export: when the bulk action bar passes ids, narrow
       // the CSV to just those rows (still tenant-scoped because we filter
       // a list that was already org-scoped above).
-      const items = idFilter ? allItems.filter(i => idFilter.has(i.id)) : allItems;
-      const header = ["id", "source", "title", "priority", "urgencyBand", "dueAt", "owner", "assignedTo", "badge", "description"];
+      const items = idFilter ? allItems.filter((i) => idFilter.has(i.id)) : allItems;
+      const header = [
+        "id",
+        "source",
+        "title",
+        "priority",
+        "urgencyBand",
+        "dueAt",
+        "owner",
+        "assignedTo",
+        "badge",
+        "description",
+      ];
       const lines = [header.join(",")];
       for (const it of items) {
-        lines.push([
-          it.id, it.source, it.title, it.priority, it.urgencyBand,
-          it.dueAt ?? "", it.ownerUserId ?? "", it.assignedTo ?? "",
-          it.badge ?? "", it.description ?? "",
-        ].map(csvEscape).join(","));
+        lines.push(
+          [
+            it.id,
+            it.source,
+            it.title,
+            it.priority,
+            it.urgencyBand,
+            it.dueAt ?? "",
+            it.ownerUserId ?? "",
+            it.assignedTo ?? "",
+            it.badge ?? "",
+            it.description ?? "",
+          ]
+            .map(csvEscape)
+            .join(","),
+        );
       }
       res.setHeader("Content-Type", "text/csv");
-      res.setHeader("Content-Disposition", `attachment; filename="work-items-${portal}-${Date.now()}.csv"`);
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="work-items-${portal}-${Date.now()}.csv"`,
+      );
       res.send(lines.join("\n"));
     } catch (e) {
       logger.error(`[workItems] export failed: ${(e as Error).message}`);
@@ -157,35 +196,42 @@ export function registerWorkItemsRoutes(app: Express): void {
   });
 
   // ----- POST /api/work-items/:itemId/actions/:action -----
-  app.post("/api/work-items/:itemId/actions/:action", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const { itemId, action } = req.params;
-      if (!VALID_ACTIONS.includes(action as WorkItemAction)) {
-        return res.status(400).json({ error: "Invalid action" });
-      }
-      const userId = getUser(req)?.id;
-      if (!userId) return res.status(401).json({ error: "No user context" });
-      const orgProfileId = await getSecureOrgProfileId(req);
-      if (!orgProfileId) return res.status(401).json({ error: "No organization context" });
+  app.post(
+    "/api/work-items/:itemId/actions/:action",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const { itemId, action } = req.params;
+        if (!VALID_ACTIONS.includes(action as WorkItemAction)) {
+          return res.status(400).json({ error: "Invalid action" });
+        }
+        const userId = getUser(req)?.id;
+        if (!userId) return res.status(401).json({ error: "No user context" });
+        const orgProfileId = await getSecureOrgProfileId(req);
+        if (!orgProfileId) return res.status(401).json({ error: "No organization context" });
 
-      const ctx = buildActionCtx(req, orgProfileId, userId);
-      const result = await dispatchAction(itemId, action as WorkItemAction, req.body || {}, ctx);
-      if (!result.ok) {
-        return res.status(result.error === "forbidden" ? 403 : 400).json(result);
+        const ctx = buildActionCtx(req, orgProfileId, userId);
+        const result = await dispatchAction(itemId, action as WorkItemAction, req.body || {}, ctx);
+        if (!result.ok) {
+          return res.status(result.error === "forbidden" ? 403 : 400).json(result);
+        }
+        res.json(result);
+      } catch (e) {
+        logger.error(`[workItems] action failed: ${(e as Error).message}`);
+        res.status(500).json({ error: "Action failed" });
       }
-      res.json(result);
-    } catch (e) {
-      logger.error(`[workItems] action failed: ${(e as Error).message}`);
-      res.status(500).json({ error: "Action failed" });
-    }
-  });
+    },
+  );
 
   // ----- POST /api/work-items/bulk -----
   app.post("/api/work-items/bulk", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { itemIds, action, snoozeUntil, reason, assignTo } = req.body as {
-        itemIds: string[]; action: WorkItemAction;
-        snoozeUntil?: string; reason?: string; assignTo?: string;
+        itemIds: string[];
+        action: WorkItemAction;
+        snoozeUntil?: string;
+        reason?: string;
+        assignTo?: string;
       };
       if (!Array.isArray(itemIds) || itemIds.length === 0) {
         return res.status(400).json({ error: "itemIds required" });
@@ -204,8 +250,10 @@ export function registerWorkItemsRoutes(app: Express): void {
         const r = await dispatchAction(id, action, { snoozeUntil, reason, assignTo }, ctx);
         results.push({ itemId: id, ok: r.ok, error: r.error });
       }
-      const successCount = results.filter(r => r.ok).length;
-      logger.info(`[workItems] bulk ${action} by ${userId}: ${successCount}/${results.length} succeeded`);
+      const successCount = results.filter((r) => r.ok).length;
+      logger.info(
+        `[workItems] bulk ${action} by ${userId}: ${successCount}/${results.length} succeeded`,
+      );
       res.json({ results, successCount, totalCount: results.length });
     } catch (e) {
       logger.error(`[workItems] bulk failed: ${(e as Error).message}`);

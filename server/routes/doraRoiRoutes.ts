@@ -55,11 +55,7 @@ function getOrgProfileId(req: Request): string | null {
 }
 
 function getUserId(req: Request): string {
-  return (
-    (req as any).user?.claims?.sub ||
-    (req as any).user?.id ||
-    "system"
-  );
+  return (req as any).user?.claims?.sub || (req as any).user?.id || "system";
 }
 
 const createRegisterSchema = z.object({
@@ -373,11 +369,7 @@ export function registerDoraRoiRoutes(app: Express): void {
     asyncHandler(async (req: Request, res: Response) => {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
-      const status = req.query.status as
-        | "open"
-        | "resolved"
-        | "suppressed"
-        | undefined;
+      const status = req.query.status as "open" | "resolved" | "suppressed" | undefined;
       const rows = await listPendingCorrections(orgProfileId, req.params.id, status);
       return sendSuccess(res, rows);
     }),
@@ -415,15 +407,9 @@ export function registerDoraRoiRoutes(app: Express): void {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
       try {
-        const { filename, stream } = await exportRegisterToZip(
-          orgProfileId,
-          req.params.id,
-        );
+        const { filename, stream } = await exportRegisterToZip(orgProfileId, req.params.id);
         res.setHeader("Content-Type", "application/zip");
-        res.setHeader(
-          "Content-Disposition",
-          `attachment; filename="${filename}"`,
-        );
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
         // If the zip pipeline errors mid-stream, close the response so
         // the client doesn't hang on a partial body. Headers are
         // already flushed so we cannot send a JSON error.

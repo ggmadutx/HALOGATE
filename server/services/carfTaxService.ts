@@ -1,50 +1,168 @@
 import crypto from "crypto";
 import { storage } from "../storage";
-import type { CarfReport, CarfTransaction, CarfTaxObligation, CarfReportableUser, InsertCarfTaxObligation, InsertCarfReportableUser } from "@shared/schema";
+import type {
+  CarfReport,
+  CarfTransaction,
+  CarfTaxObligation,
+  CarfReportableUser,
+  InsertCarfTaxObligation,
+  InsertCarfReportableUser,
+} from "@shared/schema";
 import { logger } from "../logger";
 import { TenantEnforcement } from "../security/tenantEnforcement";
 
-const TAX_RATES: Record<string, { capitalGains: { shortTerm: number; longTerm: number }; income: number; currency: string }> = {
+const TAX_RATES: Record<
+  string,
+  { capitalGains: { shortTerm: number; longTerm: number }; income: number; currency: string }
+> = {
   DE: { capitalGains: { shortTerm: 0.25, longTerm: 0 }, income: 0.42, currency: "EUR" },
-  FR: { capitalGains: { shortTerm: 0.30, longTerm: 0.30 }, income: 0.45, currency: "EUR" },
+  FR: { capitalGains: { shortTerm: 0.3, longTerm: 0.3 }, income: 0.45, currency: "EUR" },
   IT: { capitalGains: { shortTerm: 0.26, longTerm: 0.26 }, income: 0.43, currency: "EUR" },
   ES: { capitalGains: { shortTerm: 0.23, longTerm: 0.23 }, income: 0.47, currency: "EUR" },
   NL: { capitalGains: { shortTerm: 0.31, longTerm: 0.31 }, income: 0.495, currency: "EUR" },
   AT: { capitalGains: { shortTerm: 0.275, longTerm: 0.275 }, income: 0.55, currency: "EUR" },
-  BE: { capitalGains: { shortTerm: 0.33, longTerm: 0.33 }, income: 0.50, currency: "EUR" },
-  LU: { capitalGains: { shortTerm: 0.20, longTerm: 0 }, income: 0.42, currency: "EUR" },
-  IE: { capitalGains: { shortTerm: 0.33, longTerm: 0.33 }, income: 0.40, currency: "EUR" },
+  BE: { capitalGains: { shortTerm: 0.33, longTerm: 0.33 }, income: 0.5, currency: "EUR" },
+  LU: { capitalGains: { shortTerm: 0.2, longTerm: 0 }, income: 0.42, currency: "EUR" },
+  IE: { capitalGains: { shortTerm: 0.33, longTerm: 0.33 }, income: 0.4, currency: "EUR" },
   PT: { capitalGains: { shortTerm: 0.28, longTerm: 0.28 }, income: 0.48, currency: "EUR" },
   PL: { capitalGains: { shortTerm: 0.19, longTerm: 0.19 }, income: 0.32, currency: "PLN" },
   CZ: { capitalGains: { shortTerm: 0.15, longTerm: 0 }, income: 0.23, currency: "CZK" },
-  SE: { capitalGains: { shortTerm: 0.30, longTerm: 0.30 }, income: 0.52, currency: "SEK" },
+  SE: { capitalGains: { shortTerm: 0.3, longTerm: 0.3 }, income: 0.52, currency: "SEK" },
   DK: { capitalGains: { shortTerm: 0.42, longTerm: 0.42 }, income: 0.56, currency: "DKK" },
-  FI: { capitalGains: { shortTerm: 0.30, longTerm: 0.34 }, income: 0.51, currency: "EUR" },
+  FI: { capitalGains: { shortTerm: 0.3, longTerm: 0.34 }, income: 0.51, currency: "EUR" },
 };
 
-const JURISDICTION_DETAILS: Record<string, { 
-  name: string; 
-  authority: string; 
-  reportFormat: string; 
-  filingFrequency: string;
-  deadline2026: string;
-  dac8Compliant: boolean;
-}> = {
-  DE: { name: "Germany", authority: "BZSt", reportFormat: "DAC8-XML", filingFrequency: "Annual", deadline2026: "2026-03-31", dac8Compliant: true },
-  FR: { name: "France", authority: "DGFiP", reportFormat: "DAC8-XML", filingFrequency: "Annual", deadline2026: "2026-03-31", dac8Compliant: true },
-  IT: { name: "Italy", authority: "Agenzia delle Entrate", reportFormat: "DAC8-XML", filingFrequency: "Annual", deadline2026: "2026-04-30", dac8Compliant: true },
-  ES: { name: "Spain", authority: "AEAT", reportFormat: "DAC8-XML", filingFrequency: "Annual", deadline2026: "2026-03-31", dac8Compliant: true },
-  NL: { name: "Netherlands", authority: "Belastingdienst", reportFormat: "DAC8-XML", filingFrequency: "Annual", deadline2026: "2026-02-28", dac8Compliant: true },
-  AT: { name: "Austria", authority: "BMF", reportFormat: "DAC8-XML", filingFrequency: "Annual", deadline2026: "2026-03-31", dac8Compliant: true },
-  BE: { name: "Belgium", authority: "SPF Finances", reportFormat: "DAC8-XML", filingFrequency: "Annual", deadline2026: "2026-03-31", dac8Compliant: true },
-  LU: { name: "Luxembourg", authority: "ACD", reportFormat: "DAC8-XML", filingFrequency: "Annual", deadline2026: "2026-03-31", dac8Compliant: true },
-  IE: { name: "Ireland", authority: "Revenue Commissioners", reportFormat: "DAC8-XML", filingFrequency: "Annual", deadline2026: "2026-03-31", dac8Compliant: true },
-  PT: { name: "Portugal", authority: "AT", reportFormat: "DAC8-XML", filingFrequency: "Annual", deadline2026: "2026-04-30", dac8Compliant: true },
-  PL: { name: "Poland", authority: "KAS", reportFormat: "DAC8-XML", filingFrequency: "Annual", deadline2026: "2026-04-30", dac8Compliant: true },
-  CZ: { name: "Czech Republic", authority: "FS CR", reportFormat: "DAC8-XML", filingFrequency: "Annual", deadline2026: "2026-03-31", dac8Compliant: true },
-  SE: { name: "Sweden", authority: "Skatteverket", reportFormat: "DAC8-XML", filingFrequency: "Annual", deadline2026: "2026-02-28", dac8Compliant: true },
-  DK: { name: "Denmark", authority: "Skattestyrelsen", reportFormat: "DAC8-XML", filingFrequency: "Annual", deadline2026: "2026-02-28", dac8Compliant: true },
-  FI: { name: "Finland", authority: "Vero", reportFormat: "DAC8-XML", filingFrequency: "Annual", deadline2026: "2026-02-28", dac8Compliant: true },
+const JURISDICTION_DETAILS: Record<
+  string,
+  {
+    name: string;
+    authority: string;
+    reportFormat: string;
+    filingFrequency: string;
+    deadline2026: string;
+    dac8Compliant: boolean;
+  }
+> = {
+  DE: {
+    name: "Germany",
+    authority: "BZSt",
+    reportFormat: "DAC8-XML",
+    filingFrequency: "Annual",
+    deadline2026: "2026-03-31",
+    dac8Compliant: true,
+  },
+  FR: {
+    name: "France",
+    authority: "DGFiP",
+    reportFormat: "DAC8-XML",
+    filingFrequency: "Annual",
+    deadline2026: "2026-03-31",
+    dac8Compliant: true,
+  },
+  IT: {
+    name: "Italy",
+    authority: "Agenzia delle Entrate",
+    reportFormat: "DAC8-XML",
+    filingFrequency: "Annual",
+    deadline2026: "2026-04-30",
+    dac8Compliant: true,
+  },
+  ES: {
+    name: "Spain",
+    authority: "AEAT",
+    reportFormat: "DAC8-XML",
+    filingFrequency: "Annual",
+    deadline2026: "2026-03-31",
+    dac8Compliant: true,
+  },
+  NL: {
+    name: "Netherlands",
+    authority: "Belastingdienst",
+    reportFormat: "DAC8-XML",
+    filingFrequency: "Annual",
+    deadline2026: "2026-02-28",
+    dac8Compliant: true,
+  },
+  AT: {
+    name: "Austria",
+    authority: "BMF",
+    reportFormat: "DAC8-XML",
+    filingFrequency: "Annual",
+    deadline2026: "2026-03-31",
+    dac8Compliant: true,
+  },
+  BE: {
+    name: "Belgium",
+    authority: "SPF Finances",
+    reportFormat: "DAC8-XML",
+    filingFrequency: "Annual",
+    deadline2026: "2026-03-31",
+    dac8Compliant: true,
+  },
+  LU: {
+    name: "Luxembourg",
+    authority: "ACD",
+    reportFormat: "DAC8-XML",
+    filingFrequency: "Annual",
+    deadline2026: "2026-03-31",
+    dac8Compliant: true,
+  },
+  IE: {
+    name: "Ireland",
+    authority: "Revenue Commissioners",
+    reportFormat: "DAC8-XML",
+    filingFrequency: "Annual",
+    deadline2026: "2026-03-31",
+    dac8Compliant: true,
+  },
+  PT: {
+    name: "Portugal",
+    authority: "AT",
+    reportFormat: "DAC8-XML",
+    filingFrequency: "Annual",
+    deadline2026: "2026-04-30",
+    dac8Compliant: true,
+  },
+  PL: {
+    name: "Poland",
+    authority: "KAS",
+    reportFormat: "DAC8-XML",
+    filingFrequency: "Annual",
+    deadline2026: "2026-04-30",
+    dac8Compliant: true,
+  },
+  CZ: {
+    name: "Czech Republic",
+    authority: "FS CR",
+    reportFormat: "DAC8-XML",
+    filingFrequency: "Annual",
+    deadline2026: "2026-03-31",
+    dac8Compliant: true,
+  },
+  SE: {
+    name: "Sweden",
+    authority: "Skatteverket",
+    reportFormat: "DAC8-XML",
+    filingFrequency: "Annual",
+    deadline2026: "2026-02-28",
+    dac8Compliant: true,
+  },
+  DK: {
+    name: "Denmark",
+    authority: "Skattestyrelsen",
+    reportFormat: "DAC8-XML",
+    filingFrequency: "Annual",
+    deadline2026: "2026-02-28",
+    dac8Compliant: true,
+  },
+  FI: {
+    name: "Finland",
+    authority: "Vero",
+    reportFormat: "DAC8-XML",
+    filingFrequency: "Annual",
+    deadline2026: "2026-02-28",
+    dac8Compliant: true,
+  },
 };
 
 export interface Dac8ComplianceResult {
@@ -108,7 +226,11 @@ function generateSubmissionRef(): string {
 }
 
 export const carfTaxService = {
-  async calculateTaxableEvents(orgProfileId: string, role: string, reportId: string): Promise<TaxCalculationResult> {
+  async calculateTaxableEvents(
+    orgProfileId: string,
+    role: string,
+    reportId: string,
+  ): Promise<TaxCalculationResult> {
     // CRITICAL: Rule 6 Hard-Fail + Auditor check
     TenantEnforcement.validateContext(orgProfileId, role, "Calculate CARF Taxable Events");
 
@@ -129,13 +251,16 @@ export const carfTaxService = {
     let miningIncome = 0;
     let taxableEventCount = 0;
 
-    const userAggregation = new Map<string, {
-      count: number;
-      totalValue: number;
-      totalGains: number;
-      totalLosses: number;
-      country: string;
-    }>();
+    const userAggregation = new Map<
+      string,
+      {
+        count: number;
+        totalValue: number;
+        totalGains: number;
+        totalLosses: number;
+        country: string;
+      }
+    >();
 
     for (const tx of transactions) {
       if (!tx.reportable) continue;
@@ -145,8 +270,12 @@ export const carfTaxService = {
       const isLongTerm = tx.holdingPeriod === "long-term";
 
       const userKey = tx.counterpartyWallet || "unknown";
-      const currentUser = userAggregation.get(userKey) || { 
-        count: 0, totalValue: 0, totalGains: 0, totalLosses: 0, country: report.jurisdiction 
+      const currentUser = userAggregation.get(userKey) || {
+        count: 0,
+        totalValue: 0,
+        totalGains: 0,
+        totalLosses: 0,
+        country: report.jurisdiction,
       };
       currentUser.count++;
       currentUser.totalValue += fiatValue;
@@ -248,7 +377,7 @@ export const carfTaxService = {
       userAggregations.push({
         reportId,
         orgProfileId, // Rule 6 Requirement
-        userId: `USR-${String(userIndex).padStart(4, '0')}`,
+        userId: `USR-${String(userIndex).padStart(4, "0")}`,
         residenceCountry: data.country,
         transactionCount: data.count,
         totalValue: data.totalValue.toFixed(2),
@@ -269,7 +398,10 @@ export const carfTaxService = {
       await storage.createCarfReportableUsers(orgProfileId, userAggregations);
     }
 
-    const totalVolume = transactions.reduce((sum, tx) => sum + parseFloat(tx.fiatValue?.toString() || "0"), 0);
+    const totalVolume = transactions.reduce(
+      (sum, tx) => sum + parseFloat(tx.fiatValue?.toString() || "0"),
+      0,
+    );
     await storage.updateCarfReport(orgProfileId, reportId, {
       status: "ready",
       totalTransactions: transactions.length,
@@ -308,7 +440,9 @@ export const carfTaxService = {
     const timestamp = new Date().toISOString();
     const messageRefId = `CARF-${orgProfileId.slice(0, 8)}-${Date.now()}`;
 
-    const userRecords = reportableUsers.map(user => `
+    const userRecords = reportableUsers
+      .map(
+        (user) => `
         <crf:ReportableUser>
           <crf:UserId>${escapeXml(user.userId)}</crf:UserId>
           <crf:TIN>${user.tinNumber ? escapeXml(user.tinNumber) : "PENDING"}</crf:TIN>
@@ -319,11 +453,14 @@ export const carfTaxService = {
           <crf:TotalGains currCode="${TAX_RATES[report.jurisdiction]?.currency || "EUR"}">${user.totalGains}</crf:TotalGains>
           <crf:TotalLosses currCode="${TAX_RATES[report.jurisdiction]?.currency || "EUR"}">${user.totalLosses}</crf:TotalLosses>
           <crf:TaxStatus>${user.taxStatus}</crf:TaxStatus>
-        </crf:ReportableUser>`).join("\n");
+        </crf:ReportableUser>`,
+      )
+      .join("\n");
 
     const transactionRecords = transactions
-      .filter(tx => tx.reportable)
-      .map(tx => `
+      .filter((tx) => tx.reportable)
+      .map(
+        (tx) => `
         <crf:CryptoAssetTransRecord>
           <crf:TransactionHash>${escapeXml(tx.transactionHash || "N/A")}</crf:TransactionHash>
           <crf:TransactionType>${tx.transactionType}</crf:TransactionType>
@@ -335,10 +472,13 @@ export const carfTaxService = {
           <crf:GainLoss currCode="${tx.fiatCurrency}">${tx.gainLoss || "0"}</crf:GainLoss>
           <crf:HoldingPeriod>${tx.holdingPeriod || "short-term"}</crf:HoldingPeriod>
           ${tx.counterpartyVasp ? `<crf:CounterpartyVASP>${escapeXml(tx.counterpartyVasp)}</crf:CounterpartyVASP>` : ""}
-        </crf:CryptoAssetTransRecord>`)
+        </crf:CryptoAssetTransRecord>`,
+      )
       .join("\n");
 
-    const obligationRecords = obligations.map(ob => `
+    const obligationRecords = obligations
+      .map(
+        (ob) => `
         <crf:TaxObligation>
           <crf:ObligationType>${ob.obligationType}</crf:ObligationType>
           <crf:TaxableAmount currCode="${ob.currency}">${ob.taxableAmount}</crf:TaxableAmount>
@@ -346,7 +486,9 @@ export const carfTaxService = {
           <crf:TaxDue currCode="${ob.currency}">${ob.amount}</crf:TaxDue>
           <crf:DueDate>${ob.dueDate?.toISOString().split("T")[0]}</crf:DueDate>
           <crf:Status>${ob.status}</crf:Status>
-        </crf:TaxObligation>`).join("\n");
+        </crf:TaxObligation>`,
+      )
+      .join("\n");
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <crf:CRFBody xmlns:crf="urn:oecd:ties:carf:v1" xmlns:stf="urn:oecd:ties:crftypes:v1" xmlns:dac8="urn:eu:taxud:dac8" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.0">
@@ -388,7 +530,10 @@ export const carfTaxService = {
     return xml;
   },
 
-  async validateDac8Compliance(orgProfileId: string, reportId: string): Promise<Dac8ComplianceResult> {
+  async validateDac8Compliance(
+    orgProfileId: string,
+    reportId: string,
+  ): Promise<Dac8ComplianceResult> {
     // CRITICAL: Rule 6 Hard-Fail
     TenantEnforcement.requireTenant(orgProfileId, "Validate DAC8 Compliance");
 
@@ -414,7 +559,9 @@ export const carfTaxService = {
       score -= 30;
     }
 
-    const usersWithoutTin = reportableUsers.filter(u => !u.tinNumber || u.taxStatus === "pending_tin");
+    const usersWithoutTin = reportableUsers.filter(
+      (u) => !u.tinNumber || u.taxStatus === "pending_tin",
+    );
     if (usersWithoutTin.length > 0) {
       issues.push({
         code: "DAC8-002",
@@ -427,7 +574,9 @@ export const carfTaxService = {
       recommendations.push("Collect TINs from all reportable users before submission deadline");
     }
 
-    const usersWithoutResidency = reportableUsers.filter(u => u.taxStatus === "pending_residency");
+    const usersWithoutResidency = reportableUsers.filter(
+      (u) => u.taxStatus === "pending_residency",
+    );
     if (usersWithoutResidency.length > 0) {
       issues.push({
         code: "DAC8-003",
@@ -440,7 +589,7 @@ export const carfTaxService = {
       recommendations.push("Verify tax residency for all pending users");
     }
 
-    const transactionsWithoutHash = transactions.filter(t => !t.transactionHash);
+    const transactionsWithoutHash = transactions.filter((t) => !t.transactionHash);
     if (transactionsWithoutHash.length > 0) {
       issues.push({
         code: "DAC8-004",
@@ -453,7 +602,7 @@ export const carfTaxService = {
     }
 
     const transactionsWithoutCostBasis = transactions.filter(
-      t => (t.transactionType === "sell" || t.transactionType === "swap") && !t.costBasis
+      (t) => (t.transactionType === "sell" || t.transactionType === "swap") && !t.costBasis,
     );
     if (transactionsWithoutCostBasis.length > 0) {
       issues.push({
@@ -485,17 +634,23 @@ export const carfTaxService = {
       recommendations.push("Set the filing deadline based on jurisdiction requirements");
     }
 
-    const completeUsers = reportableUsers.filter(u => u.taxStatus === "complete" || u.taxStatus === "ready").length;
-    const pendingTinUsers = reportableUsers.filter(u => u.taxStatus === "pending_tin").length;
-    const pendingResidencyUsers = reportableUsers.filter(u => u.taxStatus === "pending_residency").length;
-    const reportableTransactions = transactions.filter(t => t.reportable).length;
+    const completeUsers = reportableUsers.filter(
+      (u) => u.taxStatus === "complete" || u.taxStatus === "ready",
+    ).length;
+    const pendingTinUsers = reportableUsers.filter((u) => u.taxStatus === "pending_tin").length;
+    const pendingResidencyUsers = reportableUsers.filter(
+      (u) => u.taxStatus === "pending_residency",
+    ).length;
+    const reportableTransactions = transactions.filter((t) => t.reportable).length;
 
-    if (issues.filter(i => i.severity === "error").length === 0 && score >= 80) {
-      recommendations.push("Report appears ready for submission - verify all data before final submission");
+    if (issues.filter((i) => i.severity === "error").length === 0 && score >= 80) {
+      recommendations.push(
+        "Report appears ready for submission - verify all data before final submission",
+      );
     }
 
     return {
-      isCompliant: issues.filter(i => i.severity === "error").length === 0 && score >= 70,
+      isCompliant: issues.filter((i) => i.severity === "error").length === 0 && score >= 70,
       score: Math.max(0, score),
       issues,
       recommendations,
@@ -510,7 +665,12 @@ export const carfTaxService = {
     };
   },
 
-  async submitToTaxAuthority(orgProfileId: string, role: string, reportId: string, jurisdiction: string): Promise<{ success: boolean; submissionRef: string; message: string }> {
+  async submitToTaxAuthority(
+    orgProfileId: string,
+    role: string,
+    reportId: string,
+    jurisdiction: string,
+  ): Promise<{ success: boolean; submissionRef: string; message: string }> {
     // CRITICAL: Rule 6 Hard-Fail + Auditor check
     TenantEnforcement.validateContext(orgProfileId, role, "Submit CARF Report");
 
@@ -524,7 +684,9 @@ export const carfTaxService = {
     }
 
     if (report.status !== "ready") {
-      throw new Error(`Report must be in 'ready' status to submit. Current status: ${report.status}`);
+      throw new Error(
+        `Report must be in 'ready' status to submit. Current status: ${report.status}`,
+      );
     }
 
     const jurisdictionInfo = JURISDICTION_DETAILS[jurisdiction];
@@ -560,30 +722,32 @@ export const carfTaxService = {
 
   getJurisdictionDeadlines(): JurisdictionDeadline[] {
     const now = new Date();
-    
-    return Object.entries(JURISDICTION_DETAILS).map(([code, info]) => {
-      const deadline = new Date(info.deadline2026);
-      const diffTime = deadline.getTime() - now.getTime();
-      const daysUntilDeadline = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-      
-      let status: "upcoming" | "imminent" | "overdue";
-      if (daysUntilDeadline < 0) {
-        status = "overdue";
-      } else if (daysUntilDeadline <= 30) {
-        status = "imminent";
-      } else {
-        status = "upcoming";
-      }
 
-      return {
-        jurisdiction: code,
-        name: info.name,
-        authority: info.authority,
-        deadline: info.deadline2026,
-        daysUntilDeadline,
-        status,
-      };
-    }).sort((a, b) => a.daysUntilDeadline - b.daysUntilDeadline);
+    return Object.entries(JURISDICTION_DETAILS)
+      .map(([code, info]) => {
+        const deadline = new Date(info.deadline2026);
+        const diffTime = deadline.getTime() - now.getTime();
+        const daysUntilDeadline = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+        let status: "upcoming" | "imminent" | "overdue";
+        if (daysUntilDeadline < 0) {
+          status = "overdue";
+        } else if (daysUntilDeadline <= 30) {
+          status = "imminent";
+        } else {
+          status = "upcoming";
+        }
+
+        return {
+          jurisdiction: code,
+          name: info.name,
+          authority: info.authority,
+          deadline: info.deadline2026,
+          daysUntilDeadline,
+          status,
+        };
+      })
+      .sort((a, b) => a.daysUntilDeadline - b.daysUntilDeadline);
   },
 
   getSupportedJurisdictions() {

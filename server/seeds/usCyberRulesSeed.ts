@@ -59,12 +59,8 @@ const US_CYBER_RULE_FRAMEWORKS = [
 export async function seedUsCyberRulesFrameworks() {
   logger.info("🇺🇸 US federal cyber-rules framework summary:");
   logger.info(`    - CIRCIA: ${US_CYBER_RULES_SUMMARY.circia} controls`);
-  logger.info(
-    `    - SEC Reg S-K Item 1.05: ${US_CYBER_RULES_SUMMARY.regSkItem105} controls`,
-  );
-  logger.info(
-    `    - SEC Reg S-P (2024): ${US_CYBER_RULES_SUMMARY.regSp2024} controls`,
-  );
+  logger.info(`    - SEC Reg S-K Item 1.05: ${US_CYBER_RULES_SUMMARY.regSkItem105} controls`);
+  logger.info(`    - SEC Reg S-P (2024): ${US_CYBER_RULES_SUMMARY.regSp2024} controls`);
   logger.info(`    - Total: ${US_CYBER_RULES_SUMMARY.total} controls`);
 
   for (const fw of US_CYBER_RULE_FRAMEWORKS) {
@@ -100,9 +96,7 @@ const FRAMEWORK_LABEL_TO_SHORTCODE: Record<string, string> = {
 };
 
 export async function seedUsCyberRulesControlsToComplianceControls() {
-  logger.info(
-    "🇺🇸 Seeding US federal cyber-rules controls to compliance_controls table...",
-  );
+  logger.info("🇺🇸 Seeding US federal cyber-rules controls to compliance_controls table...");
 
   const records = ALL_US_CYBER_RULE_CONTROLS.map((control) => ({
     controlId: control.id,
@@ -123,9 +117,7 @@ export async function seedUsCyberRulesControlsToComplianceControls() {
           ? "high"
           : "medium",
     implementationStatus: "not_started",
-    evidence: control.evidenceRequired
-      ? JSON.stringify(control.evidenceRequired)
-      : null,
+    evidence: control.evidenceRequired ? JSON.stringify(control.evidenceRequired) : null,
     notes: control.testingProcedure
       ? JSON.stringify({
           testingProcedure: control.testingProcedure,

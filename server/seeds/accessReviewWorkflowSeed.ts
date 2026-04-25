@@ -1,6 +1,6 @@
 /**
  * Access Review Workflow Definitions Seed
- * 
+ *
  * Workflow templates for automated access review campaign management including:
  * - Campaign scheduling and initiation
  * - Reminder and escalation sequences
@@ -35,7 +35,23 @@ interface WorkflowStep {
 interface AccessReviewWorkflow {
   name: string;
   description: string;
-  category: "compliance" | "vendor" | "dsar" | "breach" | "audit" | "training" | "consent" | "client_lifecycle" | "document_management" | "legal_signoff" | "incident_response" | "reseller_portal" | "billing" | "admin_operations" | "compliance_monitoring" | "vendor_management";
+  category:
+    | "compliance"
+    | "vendor"
+    | "dsar"
+    | "breach"
+    | "audit"
+    | "training"
+    | "consent"
+    | "client_lifecycle"
+    | "document_management"
+    | "legal_signoff"
+    | "incident_response"
+    | "reseller_portal"
+    | "billing"
+    | "admin_operations"
+    | "compliance_monitoring"
+    | "vendor_management";
   triggerType: "scheduled" | "manual" | "event";
   triggerConfig: Record<string, unknown>;
   steps: WorkflowStep[];
@@ -51,12 +67,13 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
   // ============================================================================
   {
     name: "Quarterly User Access Review Campaign",
-    description: "Automated workflow for quarterly user access certification campaigns. Initiates reviews, sends reminders, tracks completion, and escalates non-compliance.",
+    description:
+      "Automated workflow for quarterly user access certification campaigns. Initiates reviews, sends reminders, tracks completion, and escalates non-compliance.",
     category: "compliance",
     triggerType: "scheduled",
     triggerConfig: {
       schedule: "0 9 1 */3 *", // 9 AM on 1st day of every quarter
-      timezone: "UTC"
+      timezone: "UTC",
     },
     steps: [
       {
@@ -66,11 +83,22 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         assignee: "iam_team",
         slaHours: 4,
         automationLevel: "full",
-        description: "Automatically create access review campaign, synchronize user data, and assign certifiers",
+        description:
+          "Automatically create access review campaign, synchronize user data, and assign certifiers",
         actions: [
-          { type: "call_api", config: { endpoint: "/api/access-reviews/campaigns", method: "POST", body: { type: "quarterly", scope: "all_users" } } },
-          { type: "send_notification", config: { template: "campaign_initiated", recipients: ["iam_team", "compliance"] } }
-        ]
+          {
+            type: "call_api",
+            config: {
+              endpoint: "/api/access-reviews/campaigns",
+              method: "POST",
+              body: { type: "quarterly", scope: "all_users" },
+            },
+          },
+          {
+            type: "send_notification",
+            config: { template: "campaign_initiated", recipients: ["iam_team", "compliance"] },
+          },
+        ],
       },
       {
         id: "qar-2",
@@ -80,8 +108,11 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         automationLevel: "full",
         description: "Send campaign kick-off notifications to all assigned certifiers (managers)",
         actions: [
-          { type: "send_notification", config: { template: "certification_kickoff", recipients: ["all_certifiers"] } }
-        ]
+          {
+            type: "send_notification",
+            config: { template: "certification_kickoff", recipients: ["all_certifiers"] },
+          },
+        ],
       },
       {
         id: "qar-3",
@@ -90,12 +121,13 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         slaHours: 72,
         automationLevel: "full",
         description: "Send first reminder to certifiers who have not started",
-        conditions: [
-          { field: "certifier.completion_percentage", operator: "equals", value: 0 }
-        ],
+        conditions: [{ field: "certifier.completion_percentage", operator: "equals", value: 0 }],
         actions: [
-          { type: "send_notification", config: { template: "first_reminder", recipients: ["non_starters"] } }
-        ]
+          {
+            type: "send_notification",
+            config: { template: "first_reminder", recipients: ["non_starters"] },
+          },
+        ],
       },
       {
         id: "qar-4",
@@ -105,11 +137,14 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         automationLevel: "full",
         description: "Send mid-campaign reminder to certifiers below 50% completion",
         conditions: [
-          { field: "certifier.completion_percentage", operator: "less_than", value: 50 }
+          { field: "certifier.completion_percentage", operator: "less_than", value: 50 },
         ],
         actions: [
-          { type: "send_notification", config: { template: "mid_campaign_reminder", recipients: ["below_threshold"] } }
-        ]
+          {
+            type: "send_notification",
+            config: { template: "mid_campaign_reminder", recipients: ["below_threshold"] },
+          },
+        ],
       },
       {
         id: "qar-5",
@@ -119,12 +154,18 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         automationLevel: "full",
         description: "Send escalation warning and notify department heads",
         conditions: [
-          { field: "certifier.completion_percentage", operator: "less_than", value: 75 }
+          { field: "certifier.completion_percentage", operator: "less_than", value: 75 },
         ],
         actions: [
-          { type: "send_notification", config: { template: "escalation_warning", recipients: ["incomplete_certifiers"] } },
-          { type: "send_notification", config: { template: "department_escalation", recipients: ["department_heads"] } }
-        ]
+          {
+            type: "send_notification",
+            config: { template: "escalation_warning", recipients: ["incomplete_certifiers"] },
+          },
+          {
+            type: "send_notification",
+            config: { template: "department_escalation", recipients: ["department_heads"] },
+          },
+        ],
       },
       {
         id: "qar-6",
@@ -134,12 +175,22 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         automationLevel: "partial",
         description: "Final deadline - escalate to executive sponsor for incomplete certifications",
         conditions: [
-          { field: "certifier.completion_percentage", operator: "less_than", value: 100 }
+          { field: "certifier.completion_percentage", operator: "less_than", value: 100 },
         ],
         actions: [
-          { type: "send_notification", config: { template: "executive_escalation", recipients: ["executive_sponsor", "ciso"] } },
-          { type: "create_task", config: { title: "Resolve Incomplete Certifications", assignee: "executive_sponsor", priority: "high" } }
-        ]
+          {
+            type: "send_notification",
+            config: { template: "executive_escalation", recipients: ["executive_sponsor", "ciso"] },
+          },
+          {
+            type: "create_task",
+            config: {
+              title: "Resolve Incomplete Certifications",
+              assignee: "executive_sponsor",
+              priority: "high",
+            },
+          },
+        ],
       },
       {
         id: "qar-7",
@@ -150,8 +201,8 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         automationLevel: "partial",
         description: "Execute access revocations identified during certification",
         actions: [
-          { type: "trigger_workflow", config: { workflow: "access_revocation_execution" } }
-        ]
+          { type: "trigger_workflow", config: { workflow: "access_revocation_execution" } },
+        ],
       },
       {
         id: "qar-8",
@@ -161,15 +212,21 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         automationLevel: "full",
         description: "Generate campaign completion report and audit evidence",
         actions: [
-          { type: "call_api", config: { endpoint: "/api/access-reviews/campaigns/{id}/report", method: "POST" } },
-          { type: "send_notification", config: { template: "campaign_complete", recipients: ["compliance", "audit", "ciso"] } }
-        ]
-      }
+          {
+            type: "call_api",
+            config: { endpoint: "/api/access-reviews/campaigns/{id}/report", method: "POST" },
+          },
+          {
+            type: "send_notification",
+            config: { template: "campaign_complete", recipients: ["compliance", "audit", "ciso"] },
+          },
+        ],
+      },
     ],
     estimatedDuration: "2-3 weeks",
     slaHours: 504, // 21 days
     framework: ["SOC 2 CC6.1", "SOC 2 CC6.2", "ISO 27001 A.9.2.5"],
-    isAutomationFirst: true
+    isAutomationFirst: true,
   },
 
   // ============================================================================
@@ -177,12 +234,13 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
   // ============================================================================
   {
     name: "Semi-Annual Privileged Access Review",
-    description: "Comprehensive review of all privileged access accounts with multi-level approval workflow. Targets system admins, database admins, and security personnel.",
+    description:
+      "Comprehensive review of all privileged access accounts with multi-level approval workflow. Targets system admins, database admins, and security personnel.",
     category: "compliance",
     triggerType: "scheduled",
     triggerConfig: {
       schedule: "0 9 1 1,7 *", // 9 AM on Jan 1 and Jul 1
-      timezone: "UTC"
+      timezone: "UTC",
     },
     steps: [
       {
@@ -191,10 +249,14 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         type: "integration",
         slaHours: 4,
         automationLevel: "full",
-        description: "Automatically extract privileged accounts from PAM, AD, cloud IAM, and databases",
+        description:
+          "Automatically extract privileged accounts from PAM, AD, cloud IAM, and databases",
         actions: [
-          { type: "call_api", config: { endpoint: "/api/privileged-accounts/inventory", method: "POST" } }
-        ]
+          {
+            type: "call_api",
+            config: { endpoint: "/api/privileged-accounts/inventory", method: "POST" },
+          },
+        ],
       },
       {
         id: "par-2",
@@ -205,8 +267,11 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         automationLevel: "partial",
         description: "Validate account ownership and assign review tasks to account owners",
         actions: [
-          { type: "send_notification", config: { template: "privileged_review_assigned", recipients: ["account_owners"] } }
-        ]
+          {
+            type: "send_notification",
+            config: { template: "privileged_review_assigned", recipients: ["account_owners"] },
+          },
+        ],
       },
       {
         id: "par-3",
@@ -215,7 +280,7 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         assignee: "account_owner",
         slaHours: 120, // 5 days
         automationLevel: "manual",
-        description: "Account owner certifies business need and provides justification"
+        description: "Account owner certifies business need and provides justification",
       },
       {
         id: "par-4",
@@ -224,7 +289,7 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         assignee: "department_head",
         slaHours: 72, // 3 days
         automationLevel: "manual",
-        description: "Department head reviews and approves owner certification"
+        description: "Department head reviews and approves owner certification",
       },
       {
         id: "par-5",
@@ -233,7 +298,7 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         assignee: "ciso",
         slaHours: 48, // 2 days
         automationLevel: "manual",
-        description: "CISO provides final approval for privileged access retention"
+        description: "CISO provides final approval for privileged access retention",
       },
       {
         id: "par-6",
@@ -244,8 +309,8 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         automationLevel: "partial",
         description: "Execute revocations and permission reductions identified during review",
         actions: [
-          { type: "trigger_workflow", config: { workflow: "privileged_access_remediation" } }
-        ]
+          { type: "trigger_workflow", config: { workflow: "privileged_access_remediation" } },
+        ],
       },
       {
         id: "par-7",
@@ -255,15 +320,24 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         automationLevel: "full",
         description: "Generate comprehensive privileged access review report for audit",
         actions: [
-          { type: "call_api", config: { endpoint: "/api/access-reviews/privileged/report", method: "POST" } },
-          { type: "send_notification", config: { template: "privileged_review_complete", recipients: ["audit_committee", "ciso"] } }
-        ]
-      }
+          {
+            type: "call_api",
+            config: { endpoint: "/api/access-reviews/privileged/report", method: "POST" },
+          },
+          {
+            type: "send_notification",
+            config: {
+              template: "privileged_review_complete",
+              recipients: ["audit_committee", "ciso"],
+            },
+          },
+        ],
+      },
     ],
     estimatedDuration: "2 weeks",
     slaHours: 336, // 14 days
     framework: ["SOC 2 CC6.1", "SOC 2 CC6.3", "ISO 27001 A.9.2.3", "DORA Article 9"],
-    isAutomationFirst: true
+    isAutomationFirst: true,
   },
 
   // ============================================================================
@@ -271,12 +345,13 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
   // ============================================================================
   {
     name: "User Termination Access Revocation",
-    description: "Immediate access revocation workflow triggered by employee termination. Ensures complete access removal within SLA across all systems.",
+    description:
+      "Immediate access revocation workflow triggered by employee termination. Ensures complete access removal within SLA across all systems.",
     category: "client_lifecycle",
     triggerType: "event",
     triggerConfig: {
       eventType: "hr_termination",
-      source: "hr_system"
+      source: "hr_system",
     },
     steps: [
       {
@@ -287,8 +362,11 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         automationLevel: "full",
         description: "Receive termination notification from HR system and validate user identity",
         actions: [
-          { type: "send_notification", config: { template: "termination_received", recipients: ["iam_team", "security"] } }
-        ]
+          {
+            type: "send_notification",
+            config: { template: "termination_received", recipients: ["iam_team", "security"] },
+          },
+        ],
       },
       {
         id: "term-2",
@@ -298,8 +376,8 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         automationLevel: "full",
         description: "Immediately disable AD/LDAP account and invalidate active sessions",
         actions: [
-          { type: "call_api", config: { endpoint: "/api/identity/disable", method: "POST" } }
-        ]
+          { type: "call_api", config: { endpoint: "/api/identity/disable", method: "POST" } },
+        ],
       },
       {
         id: "term-3",
@@ -310,8 +388,8 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         description: "Revoke SSO tokens and disable VPN access",
         actions: [
           { type: "call_api", config: { endpoint: "/api/sso/revoke", method: "POST" } },
-          { type: "call_api", config: { endpoint: "/api/vpn/disable", method: "POST" } }
-        ]
+          { type: "call_api", config: { endpoint: "/api/vpn/disable", method: "POST" } },
+        ],
       },
       {
         id: "term-4",
@@ -322,8 +400,11 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         automationLevel: "partial",
         description: "Remove access from all integrated applications",
         actions: [
-          { type: "call_api", config: { endpoint: "/api/applications/deprovision", method: "POST" } }
-        ]
+          {
+            type: "call_api",
+            config: { endpoint: "/api/applications/deprovision", method: "POST" },
+          },
+        ],
       },
       {
         id: "term-5",
@@ -333,8 +414,11 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         automationLevel: "full",
         description: "Disable badge/keycard access in physical security system",
         actions: [
-          { type: "call_api", config: { endpoint: "/api/physical-access/disable", method: "POST" } }
-        ]
+          {
+            type: "call_api",
+            config: { endpoint: "/api/physical-access/disable", method: "POST" },
+          },
+        ],
       },
       {
         id: "term-6",
@@ -343,7 +427,7 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         assignee: "iam_team",
         slaHours: 4,
         automationLevel: "partial",
-        description: "Remove access from vendor and partner systems"
+        description: "Remove access from vendor and partner systems",
       },
       {
         id: "term-7",
@@ -354,8 +438,11 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         automationLevel: "partial",
         description: "Run access verification script and confirm no remaining access",
         actions: [
-          { type: "call_api", config: { endpoint: "/api/access/verify-revocation", method: "POST" } }
-        ]
+          {
+            type: "call_api",
+            config: { endpoint: "/api/access/verify-revocation", method: "POST" },
+          },
+        ],
       },
       {
         id: "term-8",
@@ -366,14 +453,17 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         description: "Generate offboarding report and close workflow",
         actions: [
           { type: "call_api", config: { endpoint: "/api/offboarding/complete", method: "POST" } },
-          { type: "send_notification", config: { template: "offboarding_complete", recipients: ["hr", "manager", "iam_team"] } }
-        ]
-      }
+          {
+            type: "send_notification",
+            config: { template: "offboarding_complete", recipients: ["hr", "manager", "iam_team"] },
+          },
+        ],
+      },
     ],
     estimatedDuration: "4 hours",
     slaHours: 4,
     framework: ["SOC 2 CC6.2", "SOC 2 CC6.3", "ISO 27001 A.9.2.6", "GDPR Article 32"],
-    isAutomationFirst: true
+    isAutomationFirst: true,
   },
 
   // ============================================================================
@@ -381,12 +471,13 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
   // ============================================================================
   {
     name: "Segregation of Duties Conflict Resolution",
-    description: "Workflow for evaluating and resolving newly detected segregation of duties conflicts with appropriate approvals and compensating controls.",
+    description:
+      "Workflow for evaluating and resolving newly detected segregation of duties conflicts with appropriate approvals and compensating controls.",
     category: "compliance_monitoring",
     triggerType: "event",
     triggerConfig: {
       eventType: "sod_conflict_detected",
-      source: "access_analytics"
+      source: "access_analytics",
     },
     steps: [
       {
@@ -397,8 +488,11 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         automationLevel: "full",
         description: "Log new SoD conflict with details and risk classification",
         actions: [
-          { type: "send_notification", config: { template: "sod_conflict_detected", recipients: ["iam_team", "compliance"] } }
-        ]
+          {
+            type: "send_notification",
+            config: { template: "sod_conflict_detected", recipients: ["iam_team", "compliance"] },
+          },
+        ],
       },
       {
         id: "sod-2",
@@ -407,7 +501,7 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         assignee: "iam_team",
         slaHours: 4,
         automationLevel: "partial",
-        description: "Assign conflict to appropriate process owner for resolution"
+        description: "Assign conflict to appropriate process owner for resolution",
       },
       {
         id: "sod-3",
@@ -416,7 +510,7 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         assignee: "process_owner",
         slaHours: 24,
         automationLevel: "manual",
-        description: "Evaluate whether conflict can be eliminated or requires exception"
+        description: "Evaluate whether conflict can be eliminated or requires exception",
       },
       {
         id: "sod-4",
@@ -425,10 +519,9 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         assignee: "process_owner",
         slaHours: 8,
         automationLevel: "manual",
-        description: "If exception needed, document business justification and compensating controls",
-        conditions: [
-          { field: "resolution_type", operator: "equals", value: "exception" }
-        ]
+        description:
+          "If exception needed, document business justification and compensating controls",
+        conditions: [{ field: "resolution_type", operator: "equals", value: "exception" }],
       },
       {
         id: "sod-5",
@@ -437,7 +530,7 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         assignee: "risk_management",
         slaHours: 24,
         automationLevel: "manual",
-        description: "Risk management reviews and approves exception request"
+        description: "Risk management reviews and approves exception request",
       },
       {
         id: "sod-6",
@@ -447,9 +540,7 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         slaHours: 24,
         automationLevel: "manual",
         description: "CISO approval required for critical SoD conflicts",
-        conditions: [
-          { field: "risk_level", operator: "equals", value: "critical" }
-        ]
+        conditions: [{ field: "risk_level", operator: "equals", value: "critical" }],
       },
       {
         id: "sod-7",
@@ -458,7 +549,8 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         assignee: "iam_team",
         slaHours: 48,
         automationLevel: "partial",
-        description: "Implement approved resolution (role change, exception, or compensating control)"
+        description:
+          "Implement approved resolution (role change, exception, or compensating control)",
       },
       {
         id: "sod-8",
@@ -468,14 +560,17 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         automationLevel: "partial",
         description: "Verify conflict resolved or exception properly documented with expiration",
         actions: [
-          { type: "send_notification", config: { template: "sod_conflict_resolved", recipients: ["compliance", "audit"] } }
-        ]
-      }
+          {
+            type: "send_notification",
+            config: { template: "sod_conflict_resolved", recipients: ["compliance", "audit"] },
+          },
+        ],
+      },
     ],
     estimatedDuration: "3-5 days",
     slaHours: 120,
     framework: ["SOX Section 404", "SOC 2 CC5.3", "SOC 2 CC6.1", "ISO 27001 A.6.1.2"],
-    isAutomationFirst: true
+    isAutomationFirst: true,
   },
 
   // ============================================================================
@@ -483,12 +578,13 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
   // ============================================================================
   {
     name: "Quarterly Third-Party Access Review",
-    description: "Quarterly review of all vendor and contractor access to ensure external access remains necessary and appropriately scoped.",
+    description:
+      "Quarterly review of all vendor and contractor access to ensure external access remains necessary and appropriately scoped.",
     category: "vendor_management",
     triggerType: "scheduled",
     triggerConfig: {
       schedule: "0 9 15 */3 *", // 9 AM on 15th day of every quarter
-      timezone: "UTC"
+      timezone: "UTC",
     },
     steps: [
       {
@@ -499,8 +595,11 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         automationLevel: "full",
         description: "Extract all vendor and contractor access from identity systems",
         actions: [
-          { type: "call_api", config: { endpoint: "/api/third-party-access/inventory", method: "POST" } }
-        ]
+          {
+            type: "call_api",
+            config: { endpoint: "/api/third-party-access/inventory", method: "POST" },
+          },
+        ],
       },
       {
         id: "tpar-2",
@@ -509,7 +608,7 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         assignee: "vendor_management",
         slaHours: 48,
         automationLevel: "partial",
-        description: "Verify active contracts and access scope alignment"
+        description: "Verify active contracts and access scope alignment",
       },
       {
         id: "tpar-3",
@@ -519,8 +618,14 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         automationLevel: "full",
         description: "Assign review tasks to vendor relationship owners",
         actions: [
-          { type: "send_notification", config: { template: "third_party_review_assigned", recipients: ["relationship_owners"] } }
-        ]
+          {
+            type: "send_notification",
+            config: {
+              template: "third_party_review_assigned",
+              recipients: ["relationship_owners"],
+            },
+          },
+        ],
       },
       {
         id: "tpar-4",
@@ -529,7 +634,7 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         assignee: "relationship_owner",
         slaHours: 120,
         automationLevel: "manual",
-        description: "Relationship owner certifies continued need and access scope"
+        description: "Relationship owner certifies continued need and access scope",
       },
       {
         id: "tpar-5",
@@ -538,7 +643,7 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         assignee: "security_team",
         slaHours: 48,
         automationLevel: "partial",
-        description: "Security team reviews high-risk third-party access"
+        description: "Security team reviews high-risk third-party access",
       },
       {
         id: "tpar-6",
@@ -547,7 +652,7 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         assignee: "iam_team",
         slaHours: 24,
         automationLevel: "partial",
-        description: "Revoke access for expired contracts and denied certifications"
+        description: "Revoke access for expired contracts and denied certifications",
       },
       {
         id: "tpar-7",
@@ -557,21 +662,30 @@ const accessReviewWorkflows: AccessReviewWorkflow[] = [
         automationLevel: "full",
         description: "Generate third-party access review report",
         actions: [
-          { type: "call_api", config: { endpoint: "/api/third-party-access/report", method: "POST" } },
-          { type: "send_notification", config: { template: "third_party_review_complete", recipients: ["compliance", "vendor_management"] } }
-        ]
-      }
+          {
+            type: "call_api",
+            config: { endpoint: "/api/third-party-access/report", method: "POST" },
+          },
+          {
+            type: "send_notification",
+            config: {
+              template: "third_party_review_complete",
+              recipients: ["compliance", "vendor_management"],
+            },
+          },
+        ],
+      },
     ],
     estimatedDuration: "1-2 weeks",
     slaHours: 240,
     framework: ["SOC 2 CC6.1", "SOC 2 CC9.2", "ISO 27001 A.15.1.1", "DORA Article 28"],
-    isAutomationFirst: true
-  }
+    isAutomationFirst: true,
+  },
 ];
 
 export async function seedAccessReviewWorkflows(): Promise<void> {
   logger.info("[Access Review Workflows] Starting seed process...");
-  
+
   let seeded = 0;
   let skipped = 0;
 
@@ -584,8 +698,8 @@ export async function seedAccessReviewWorkflows(): Promise<void> {
         .where(
           and(
             eq(workflowDefinitions.name, workflow.name),
-            eq(workflowDefinitions.isTemplate, true)
-          )
+            eq(workflowDefinitions.isTemplate, true),
+          ),
         )
         .limit(1);
 

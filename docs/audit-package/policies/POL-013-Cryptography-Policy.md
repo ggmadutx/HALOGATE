@@ -4,7 +4,7 @@
 **Effective Date:** February 1, 2026  
 **Last Reviewed:** February 5, 2026  
 **Policy Owner:** Geoffrey Madu Jr., Founder/CEO  
-**Classification:** Internal  
+**Classification:** Internal
 
 ---
 
@@ -15,6 +15,7 @@ This policy establishes requirements for the use of cryptography to protect Halo
 ## 2. Scope
 
 This policy applies to:
+
 - All data encryption (at rest and in transit)
 - All cryptographic key management
 - All digital signatures and certificates
@@ -24,15 +25,15 @@ This policy applies to:
 
 ### 3.1 Approved Algorithms
 
-| Purpose | Algorithm | Minimum Key Size |
-|---------|-----------|------------------|
-| Symmetric Encryption | AES | 256 bits |
-| Asymmetric Encryption | RSA | 2048 bits |
-| Asymmetric Encryption | ECDSA | P-256 |
-| Key Exchange | ECDH | P-256 |
-| Hashing | SHA-256, SHA-384, SHA-512 | N/A |
-| Password Hashing | bcrypt, scrypt, Argon2 | Work factor 10+ |
-| HMAC | HMAC-SHA-256 | 256 bits |
+| Purpose               | Algorithm                 | Minimum Key Size |
+| --------------------- | ------------------------- | ---------------- |
+| Symmetric Encryption  | AES                       | 256 bits         |
+| Asymmetric Encryption | RSA                       | 2048 bits        |
+| Asymmetric Encryption | ECDSA                     | P-256            |
+| Key Exchange          | ECDH                      | P-256            |
+| Hashing               | SHA-256, SHA-384, SHA-512 | N/A              |
+| Password Hashing      | bcrypt, scrypt, Argon2    | Work factor 10+  |
+| HMAC                  | HMAC-SHA-256              | 256 bits         |
 
 ### 3.2 Prohibited Algorithms
 
@@ -46,14 +47,14 @@ This policy applies to:
 
 ### 4.1 Requirements
 
-| Data Type | Encryption Required | Algorithm |
-|-----------|-------------------|-----------|
-| Customer PII | Mandatory | AES-256 |
-| Credentials/secrets | Mandatory | AES-256 |
-| Database | Mandatory | AES-256 |
-| Backups | Mandatory | AES-256 |
-| Logs | If containing PII | AES-256 |
-| Device storage | Mandatory | Full disk encryption |
+| Data Type           | Encryption Required | Algorithm            |
+| ------------------- | ------------------- | -------------------- |
+| Customer PII        | Mandatory           | AES-256              |
+| Credentials/secrets | Mandatory           | AES-256              |
+| Database            | Mandatory           | AES-256              |
+| Backups             | Mandatory           | AES-256              |
+| Logs                | If containing PII   | AES-256              |
+| Device storage      | Mandatory           | Full disk encryption |
 
 ### 4.2 Database Encryption
 
@@ -66,12 +67,12 @@ This policy applies to:
 
 ### 5.1 TLS Requirements
 
-| Component | Minimum Version | Cipher Suites |
-|-----------|----------------|---------------|
-| Web traffic | TLS 1.2 | ECDHE + AES-GCM |
-| API calls | TLS 1.2 | ECDHE + AES-GCM |
-| Database connections | TLS 1.2 | ECDHE + AES-GCM |
-| Internal services | TLS 1.2 | ECDHE + AES-GCM |
+| Component            | Minimum Version | Cipher Suites   |
+| -------------------- | --------------- | --------------- |
+| Web traffic          | TLS 1.2         | ECDHE + AES-GCM |
+| API calls            | TLS 1.2         | ECDHE + AES-GCM |
+| Database connections | TLS 1.2         | ECDHE + AES-GCM |
+| Internal services    | TLS 1.2         | ECDHE + AES-GCM |
 
 ### 5.2 Certificate Requirements
 
@@ -85,34 +86,34 @@ This policy applies to:
 
 ### 6.1 Key Lifecycle
 
-| Phase | Requirements |
-|-------|-------------|
-| Generation | Cryptographically secure RNG |
-| Distribution | Encrypted channels only |
-| Storage | Hardware Security Module or approved vault |
-| Usage | Logged and audited |
-| Rotation | Per rotation schedule |
-| Destruction | Secure deletion, logged |
+| Phase        | Requirements                               |
+| ------------ | ------------------------------------------ |
+| Generation   | Cryptographically secure RNG               |
+| Distribution | Encrypted channels only                    |
+| Storage      | Hardware Security Module or approved vault |
+| Usage        | Logged and audited                         |
+| Rotation     | Per rotation schedule                      |
+| Destruction  | Secure deletion, logged                    |
 
 ### 6.2 Key Storage
 
-| Key Type | Storage Location |
-|----------|-----------------|
-| Master keys | AWS KMS / HSM |
+| Key Type             | Storage Location          |
+| -------------------- | ------------------------- |
+| Master keys          | AWS KMS / HSM             |
 | Data encryption keys | Encrypted with master key |
-| TLS certificates | Secrets manager |
-| API keys | Environment variables |
-| Service credentials | Secrets manager |
+| TLS certificates     | Secrets manager           |
+| API keys             | Environment variables     |
+| Service credentials  | Secrets manager           |
 
 ### 6.3 Key Rotation
 
-| Key Type | Rotation Frequency |
-|----------|-------------------|
-| Master encryption keys | Annually |
-| Data encryption keys | Annually |
-| TLS certificates | Before expiration (auto) |
-| API keys | 90 days |
-| Service accounts | 90 days |
+| Key Type               | Rotation Frequency       |
+| ---------------------- | ------------------------ |
+| Master encryption keys | Annually                 |
+| Data encryption keys   | Annually                 |
+| TLS certificates       | Before expiration (auto) |
+| API keys               | 90 days                  |
+| Service accounts       | 90 days                  |
 
 ### 6.4 Key Access
 
@@ -132,12 +133,12 @@ This policy applies to:
 
 ### 7.2 Password Requirements
 
-| Requirement | Standard |
-|-------------|----------|
-| Minimum length | 12 characters |
-| Complexity | Upper, lower, number, special |
-| History | Last 12 prohibited |
-| Maximum age | 90 days (admin), 180 days (user) |
+| Requirement    | Standard                         |
+| -------------- | -------------------------------- |
+| Minimum length | 12 characters                    |
+| Complexity     | Upper, lower, number, special    |
+| History        | Last 12 prohibited               |
+| Maximum age    | 90 days (admin), 180 days (user) |
 
 ## 8. Digital Signatures
 
@@ -188,6 +189,6 @@ Render data irrecoverable by destroying encryption keys.
 
 **Approval:**
 
-| Name | Title | Signature | Date |
-|------|-------|-----------|------|
+| Name              | Title       | Signature             | Date             |
+| ----------------- | ----------- | --------------------- | ---------------- |
 | Geoffrey Madu Jr. | Founder/CEO | /s/ Geoffrey Madu Jr. | February 1, 2026 |

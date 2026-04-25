@@ -12,11 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   Clock,
   AlertTriangle,
@@ -110,46 +106,61 @@ export function DSARSLATracker({ compact = false, onDsarClick }: DSARSLATrackerP
         <CardContent>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <Tooltip>
-              <TooltipTrigger asChild><div className="text-center p-3 rounded-md bg-green-500/10" data-testid="stat-on-track">
+              <TooltipTrigger asChild>
+                <div
+                  className="text-center p-3 rounded-md bg-green-500/10"
+                  data-testid="stat-on-track"
+                >
                   <div className="text-2xl font-bold text-green-600 dark:text-green-400">
                     {summary.onTrack}
                   </div>
                   <div className="text-xs text-muted-foreground">On Track</div>
-                </div></TooltipTrigger>
+                </div>
+              </TooltipTrigger>
               <TooltipContent>DSARs with more than 3 days remaining</TooltipContent>
             </Tooltip>
-            
+
             <Tooltip>
-              <TooltipTrigger asChild><div className="text-center p-3 rounded-md bg-amber-500/10" data-testid="stat-at-risk">
+              <TooltipTrigger asChild>
+                <div
+                  className="text-center p-3 rounded-md bg-amber-500/10"
+                  data-testid="stat-at-risk"
+                >
                   <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
                     {summary.atRisk}
                   </div>
                   <div className="text-xs text-muted-foreground">At Risk</div>
-                </div></TooltipTrigger>
+                </div>
+              </TooltipTrigger>
               <TooltipContent>DSARs with 3 or fewer days remaining</TooltipContent>
             </Tooltip>
-            
+
             <Tooltip>
-              <TooltipTrigger asChild><div className="text-center p-3 rounded-md bg-red-500/10" data-testid="stat-breached">
+              <TooltipTrigger asChild>
+                <div
+                  className="text-center p-3 rounded-md bg-red-500/10"
+                  data-testid="stat-breached"
+                >
                   <div className="text-2xl font-bold text-red-600 dark:text-red-400">
                     {summary.breached}
                   </div>
                   <div className="text-xs text-muted-foreground">Breached</div>
-                </div></TooltipTrigger>
+                </div>
+              </TooltipTrigger>
               <TooltipContent>DSARs past their deadline</TooltipContent>
             </Tooltip>
-            
+
             <Tooltip>
-              <TooltipTrigger asChild><div className="text-center p-3 rounded-md bg-muted" data-testid="stat-completed">
-                  <div className="text-2xl font-bold">
-                    {summary.completed}
-                  </div>
+              <TooltipTrigger asChild>
+                <div className="text-center p-3 rounded-md bg-muted" data-testid="stat-completed">
+                  <div className="text-2xl font-bold">{summary.completed}</div>
                   <div className="text-xs text-muted-foreground">Completed</div>
-                </div></TooltipTrigger>
+                </div>
+              </TooltipTrigger>
               <TooltipContent>Successfully closed DSARs</TooltipContent>
             </Tooltip>
           </div>
-          
+
           {(atRiskDsars.length > 0 || breachedDsars.length > 0) && (
             <div className="mt-4 pt-4 border-t">
               <div className="text-sm font-medium mb-2 flex items-center gap-1.5">
@@ -214,8 +225,11 @@ export function DSARSLATracker({ compact = false, onDsarClick }: DSARSLATrackerP
               {summary.total} total, {summary.completed} completed
             </div>
           </div>
-          
-          <div className="p-4 rounded-md bg-green-500/10 border border-green-500/20" data-testid="stat-on-track-full">
+
+          <div
+            className="p-4 rounded-md bg-green-500/10 border border-green-500/20"
+            data-testid="stat-on-track-full"
+          >
             <div className="flex items-center gap-2 mb-2">
               <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400" />
               <span className="text-sm text-green-600 dark:text-green-400">On Track</span>
@@ -224,8 +238,11 @@ export function DSARSLATracker({ compact = false, onDsarClick }: DSARSLATrackerP
               {summary.onTrack}
             </div>
           </div>
-          
-          <div className="p-4 rounded-md bg-amber-500/10 border border-amber-500/20" data-testid="stat-at-risk-full">
+
+          <div
+            className="p-4 rounded-md bg-amber-500/10 border border-amber-500/20"
+            data-testid="stat-at-risk-full"
+          >
             <div className="flex items-center gap-2 mb-2">
               <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
               <span className="text-sm text-amber-600 dark:text-amber-400">At Risk</span>
@@ -234,8 +251,11 @@ export function DSARSLATracker({ compact = false, onDsarClick }: DSARSLATrackerP
               {summary.atRisk}
             </div>
           </div>
-          
-          <div className="p-4 rounded-md bg-red-500/10 border border-red-500/20" data-testid="stat-breached-full">
+
+          <div
+            className="p-4 rounded-md bg-red-500/10 border border-red-500/20"
+            data-testid="stat-breached-full"
+          >
             <div className="flex items-center gap-2 mb-2">
               <XOctagon className="h-4 w-4 text-red-600 dark:text-red-400" />
               <span className="text-sm text-red-600 dark:text-red-400">Breached</span>
@@ -244,7 +264,7 @@ export function DSARSLATracker({ compact = false, onDsarClick }: DSARSLATrackerP
               {summary.breached}
             </div>
           </div>
-          
+
           <div className="p-4 rounded-md border" data-testid="stat-avg-response">
             <div className="flex items-center gap-2 mb-2">
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
@@ -285,7 +305,8 @@ export function DSARSLATracker({ compact = false, onDsarClick }: DSARSLATrackerP
                 </TableHeader>
                 <TableBody>
                   {breachedDsars.map((dsar) => {
-                    const jurisdiction = JURISDICTION_CONFIG[(dsar.jurisdiction || "gdpr").toLowerCase()];
+                    const jurisdiction =
+                      JURISDICTION_CONFIG[(dsar.jurisdiction || "gdpr").toLowerCase()];
                     return (
                       <TableRow
                         key={dsar.id}
@@ -296,7 +317,9 @@ export function DSARSLATracker({ compact = false, onDsarClick }: DSARSLATrackerP
                         <TableCell className="font-medium">{dsar.ticketNumber}</TableCell>
                         <TableCell className="capitalize">{dsar.type}</TableCell>
                         <TableCell>
-                          <Badge variant="outline">{jurisdiction?.label || dsar.jurisdiction}</Badge>
+                          <Badge variant="outline">
+                            {jurisdiction?.label || dsar.jurisdiction}
+                          </Badge>
                         </TableCell>
                         <TableCell>
                           <span className="text-red-600 dark:text-red-400 font-medium">
@@ -338,7 +361,8 @@ export function DSARSLATracker({ compact = false, onDsarClick }: DSARSLATrackerP
                 </TableHeader>
                 <TableBody>
                   {atRiskDsars.map((dsar) => {
-                    const jurisdiction = JURISDICTION_CONFIG[(dsar.jurisdiction || "gdpr").toLowerCase()];
+                    const jurisdiction =
+                      JURISDICTION_CONFIG[(dsar.jurisdiction || "gdpr").toLowerCase()];
                     return (
                       <TableRow
                         key={dsar.id}
@@ -349,7 +373,9 @@ export function DSARSLATracker({ compact = false, onDsarClick }: DSARSLATrackerP
                         <TableCell className="font-medium">{dsar.ticketNumber}</TableCell>
                         <TableCell className="capitalize">{dsar.type}</TableCell>
                         <TableCell>
-                          <Badge variant="outline">{jurisdiction?.label || dsar.jurisdiction}</Badge>
+                          <Badge variant="outline">
+                            {jurisdiction?.label || dsar.jurisdiction}
+                          </Badge>
                         </TableCell>
                         <TableCell>
                           <span className="text-amber-600 dark:text-amber-400 font-medium">

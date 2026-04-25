@@ -8,11 +8,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
@@ -131,8 +127,8 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
   });
 
   const handleToggleFramework = (key: string) => {
-    setSelectedFrameworks(prev =>
-      prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]
+    setSelectedFrameworks((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
     );
   };
 
@@ -140,17 +136,17 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
     if (selectedFrameworks.length === frameworks.length) {
       setSelectedFrameworks([]);
     } else {
-      setSelectedFrameworks(frameworks.map(f => f.key));
+      setSelectedFrameworks(frameworks.map((f) => f.key));
     }
   };
 
   const handleSelectCategory = (category: string) => {
-    const catKeys = frameworksByCategory[category]?.map(f => f.key) || [];
-    const allSelected = catKeys.every(k => selectedFrameworks.includes(k));
+    const catKeys = frameworksByCategory[category]?.map((f) => f.key) || [];
+    const allSelected = catKeys.every((k) => selectedFrameworks.includes(k));
     if (allSelected) {
-      setSelectedFrameworks(prev => prev.filter(k => !catKeys.includes(k)));
+      setSelectedFrameworks((prev) => prev.filter((k) => !catKeys.includes(k)));
     } else {
-      setSelectedFrameworks(prev => [...new Set([...prev, ...catKeys])]);
+      setSelectedFrameworks((prev) => [...new Set([...prev, ...catKeys])]);
     }
   };
 
@@ -164,12 +160,14 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
     if (!analysisResult) return [];
     let gaps = analysisResult.gaps;
     if (severityFilter !== "all") {
-      gaps = gaps.filter(g => g.severity === severityFilter);
+      gaps = gaps.filter((g) => g.severity === severityFilter);
     }
     if (categoryFilter !== "all") {
-      gaps = gaps.filter(g => g.framework === categoryFilter);
+      gaps = gaps.filter((g) => g.framework === categoryFilter);
     }
-    return gaps.sort((a, b) => (SEVERITY_ORDER[a.severity] ?? 3) - (SEVERITY_ORDER[b.severity] ?? 3));
+    return gaps.sort(
+      (a, b) => (SEVERITY_ORDER[a.severity] ?? 3) - (SEVERITY_ORDER[b.severity] ?? 3),
+    );
   }, [analysisResult, severityFilter, categoryFilter]);
 
   const severityCounts = useMemo(() => {
@@ -209,7 +207,7 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
   };
 
   const getFrameworkLabel = (key: string) => {
-    return frameworks.find(f => f.key === key)?.label || key;
+    return frameworks.find((f) => f.key === key)?.label || key;
   };
 
   return (
@@ -225,7 +223,8 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
 
         <div className="space-y-3">
           <Popover open={frameworkPickerOpen} onOpenChange={setFrameworkPickerOpen}>
-            <PopoverTrigger asChild><Button
+            <PopoverTrigger asChild>
+              <Button
                 variant="outline"
                 className="w-full justify-between text-left font-normal"
                 data-testid="select-frameworks"
@@ -234,11 +233,12 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
                   {selectedFrameworks.length === 0
                     ? "Select frameworks to analyze..."
                     : selectedFrameworks.length === frameworks.length
-                    ? "All frameworks selected"
-                    : `${selectedFrameworks.length} framework${selectedFrameworks.length > 1 ? "s" : ""} selected`}
+                      ? "All frameworks selected"
+                      : `${selectedFrameworks.length} framework${selectedFrameworks.length > 1 ? "s" : ""} selected`}
                 </span>
                 <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
-              </Button></PopoverTrigger>
+              </Button>
+            </PopoverTrigger>
             <PopoverContent className="w-[380px] p-0" align="start">
               <div className="p-3 border-b">
                 <div className="flex items-center justify-between">
@@ -250,7 +250,9 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
                     className="h-7 text-xs"
                     data-testid="button-select-all"
                   >
-                    {selectedFrameworks.length === frameworks.length ? "Deselect All" : "Select All"}
+                    {selectedFrameworks.length === frameworks.length
+                      ? "Deselect All"
+                      : "Select All"}
                   </Button>
                 </div>
               </div>
@@ -263,15 +265,19 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
                         onClick={() => handleSelectCategory(category)}
                         data-testid={`category-toggle-${category}`}
                       >
-                        <Badge variant="secondary" className={`text-xs ${CATEGORY_COLORS[category] || ""}`}>
+                        <Badge
+                          variant="secondary"
+                          className={`text-xs ${CATEGORY_COLORS[category] || ""}`}
+                        >
                           {category}
                         </Badge>
                         <span className="text-xs text-muted-foreground ml-auto">
-                          {fws.filter(f => selectedFrameworks.includes(f.key)).length}/{fws.length}
+                          {fws.filter((f) => selectedFrameworks.includes(f.key)).length}/
+                          {fws.length}
                         </span>
                       </button>
                       <div className="mt-1 space-y-0.5">
-                        {fws.map(fw => (
+                        {fws.map((fw) => (
                           <label
                             key={fw.key}
                             className="flex items-center gap-3 px-3 py-1.5 rounded-md hover:bg-muted/50 cursor-pointer"
@@ -283,7 +289,9 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
                             />
                             <div className="flex-1 min-w-0">
                               <span className="text-sm font-medium">{fw.label}</span>
-                              <span className="text-xs text-muted-foreground ml-2">{fw.description}</span>
+                              <span className="text-xs text-muted-foreground ml-2">
+                                {fw.description}
+                              </span>
                             </div>
                           </label>
                         ))}
@@ -297,7 +305,7 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
 
           {selectedFrameworks.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
-              {selectedFrameworks.map(key => (
+              {selectedFrameworks.map((key) => (
                 <Badge
                   key={key}
                   variant="secondary"
@@ -321,12 +329,16 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
             {analyzeGapsMutation.isPending ? (
               <>
                 <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                Analyzing {selectedFrameworks.length} framework{selectedFrameworks.length > 1 ? "s" : ""}...
+                Analyzing {selectedFrameworks.length} framework
+                {selectedFrameworks.length > 1 ? "s" : ""}...
               </>
             ) : (
               <>
                 <Wand2 className="h-4 w-4 mr-2" />
-                Analyze {selectedFrameworks.length > 0 ? `${selectedFrameworks.length} Framework${selectedFrameworks.length > 1 ? "s" : ""}` : "Gaps"}
+                Analyze{" "}
+                {selectedFrameworks.length > 0
+                  ? `${selectedFrameworks.length} Framework${selectedFrameworks.length > 1 ? "s" : ""}`
+                  : "Gaps"}
               </>
             )}
           </Button>
@@ -353,8 +365,12 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
                 AI will compare your policies against {frameworks.length} regulatory frameworks
               </p>
               <div className="flex flex-wrap gap-2 justify-center mt-4">
-                {Object.keys(frameworksByCategory).map(cat => (
-                  <Badge key={cat} variant="outline" className={`text-xs ${CATEGORY_COLORS[cat] || ""}`}>
+                {Object.keys(frameworksByCategory).map((cat) => (
+                  <Badge
+                    key={cat}
+                    variant="outline"
+                    className={`text-xs ${CATEGORY_COLORS[cat] || ""}`}
+                  >
                     {cat}
                   </Badge>
                 ))}
@@ -369,7 +385,9 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
                   <div>
                     <h3 className="font-medium">Overall Compliance Coverage</h3>
                     <p className="text-xs text-muted-foreground">
-                      {analysisResult.totalCovered} of {analysisResult.totalRequired} requirements covered across {analysisResult.frameworks.length} framework{analysisResult.frameworks.length > 1 ? "s" : ""}
+                      {analysisResult.totalCovered} of {analysisResult.totalRequired} requirements
+                      covered across {analysisResult.frameworks.length} framework
+                      {analysisResult.frameworks.length > 1 ? "s" : ""}
                     </p>
                   </div>
                   <div className="text-right">
@@ -389,7 +407,7 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
                     Per-Framework Coverage
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {analysisResult.frameworkSummaries.map(summary => (
+                    {analysisResult.frameworkSummaries.map((summary) => (
                       <div
                         key={summary.framework}
                         className="p-3 rounded-md border bg-card"
@@ -418,7 +436,7 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
                     </div>
 
                     <div className="flex gap-1">
-                      {(["all", "critical", "high", "medium", "low"] as const).map(sev => (
+                      {(["all", "critical", "high", "medium", "low"] as const).map((sev) => (
                         <Button
                           key={sev}
                           variant={severityFilter === sev ? "default" : "outline"}
@@ -437,13 +455,18 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
 
                     {analysisResult.frameworks.length > 1 && (
                       <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                        <SelectTrigger className="w-[150px] h-7 text-xs" data-testid="filter-framework">
+                        <SelectTrigger
+                          className="w-[150px] h-7 text-xs"
+                          data-testid="filter-framework"
+                        >
                           <SelectValue placeholder="Framework" />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="all">All Frameworks</SelectItem>
-                          {analysisResult.frameworks.map(fw => (
-                            <SelectItem key={fw} value={fw}>{getFrameworkLabel(fw)}</SelectItem>
+                          {analysisResult.frameworks.map((fw) => (
+                            <SelectItem key={fw} value={fw}>
+                              {getFrameworkLabel(fw)}
+                            </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -453,10 +476,14 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
                   <div className="space-y-3">
                     <h3 className="text-sm font-medium flex items-center gap-2">
                       <AlertTriangle className="h-4 w-4 text-amber-500" />
-                      Identified Gaps ({filteredGaps.length}{filteredGaps.length !== analysisResult.gaps.length ? ` of ${analysisResult.gaps.length}` : ""})
+                      Identified Gaps ({filteredGaps.length}
+                      {filteredGaps.length !== analysisResult.gaps.length
+                        ? ` of ${analysisResult.gaps.length}`
+                        : ""}
+                      )
                     </h3>
 
-                    {filteredGaps.map(gap => {
+                    {filteredGaps.map((gap) => {
                       const isExpanded = expandedGap === gap.id;
                       return (
                         <div
@@ -487,7 +514,9 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
                                   </Badge>
                                 </div>
                               </div>
-                              <ArrowRight className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform ${isExpanded ? "rotate-90" : ""}`} />
+                              <ArrowRight
+                                className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform ${isExpanded ? "rotate-90" : ""}`}
+                              />
                             </div>
                           </div>
 
@@ -507,7 +536,11 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
                                     <span className="font-medium">Evidence Required: </span>
                                     <div className="flex flex-wrap gap-1 mt-1">
                                       {gap.evidenceRequired.map((ev, idx) => (
-                                        <Badge key={idx} variant="outline" className="text-xs font-normal">
+                                        <Badge
+                                          key={idx}
+                                          variant="outline"
+                                          className="text-xs font-normal"
+                                        >
                                           {ev}
                                         </Badge>
                                       ))}
@@ -535,7 +568,9 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
                 <div className="text-center py-6 text-muted-foreground">
                   <CheckCircle className="h-12 w-12 mx-auto mb-3 text-green-500" />
                   <p className="text-sm font-medium text-foreground">Full Coverage</p>
-                  <p className="text-xs mt-1">All requirements are covered across selected frameworks</p>
+                  <p className="text-xs mt-1">
+                    All requirements are covered across selected frameworks
+                  </p>
                 </div>
               )}
 

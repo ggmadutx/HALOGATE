@@ -29,14 +29,14 @@ export async function seedApacMenaControlsToComplianceControls() {
 
   // Combine all APAC-MENA controls with framework identification
   const allApacMenaControls = [
-    ...SINGAPORE_MAS_CONTROLS.map(control => ({ ...control, frameworkName: "MAS PSA" })),
-    ...SINGAPORE_PDPA_CONTROLS.map(control => ({ ...control, frameworkName: "Singapore PDPA" })),
-    ...UAE_VARA_CONTROLS.map(control => ({ ...control, frameworkName: "UAE VARA" })),
-    ...ADGM_FSRA_CONTROLS.map(control => ({ ...control, frameworkName: "ADGM FSRA" })),
+    ...SINGAPORE_MAS_CONTROLS.map((control) => ({ ...control, frameworkName: "MAS PSA" })),
+    ...SINGAPORE_PDPA_CONTROLS.map((control) => ({ ...control, frameworkName: "Singapore PDPA" })),
+    ...UAE_VARA_CONTROLS.map((control) => ({ ...control, frameworkName: "UAE VARA" })),
+    ...ADGM_FSRA_CONTROLS.map((control) => ({ ...control, frameworkName: "ADGM FSRA" })),
   ];
 
   // Transform to compliance_controls table schema
-  const complianceControlRecords = allApacMenaControls.map(control => ({
+  const complianceControlRecords = allApacMenaControls.map((control) => ({
     controlId: control.id,
     name: control.name,
     description: control.description || null,
@@ -45,13 +45,20 @@ export async function seedApacMenaControlsToComplianceControls() {
     domain: control.domain || null,
     framework: control.framework || control.frameworkName,
     regulatoryReference: null,
-    severity: control.priority === "critical" ? "critical" : control.priority === "high" ? "high" : "medium",
+    severity:
+      control.priority === "critical"
+        ? "critical"
+        : control.priority === "high"
+          ? "high"
+          : "medium",
     implementationStatus: "not_started",
     evidence: control.evidenceRequired ? JSON.stringify(control.evidenceRequired) : null,
-    notes: control.testingProcedure ? JSON.stringify({
-      testingProcedure: control.testingProcedure,
-      implementationGuidance: control.implementationGuidance,
-    }) : null,
+    notes: control.testingProcedure
+      ? JSON.stringify({
+          testingProcedure: control.testingProcedure,
+          implementationGuidance: control.implementationGuidance,
+        })
+      : null,
   }));
 
   // Insert controls into compliance_controls table in batches
@@ -61,7 +68,9 @@ export async function seedApacMenaControlsToComplianceControls() {
     await db.insert(complianceControls).values(batch).onConflictDoNothing();
   }
 
-  logger.info(`  ✅ Seeded ${complianceControlRecords.length} APAC-MENA controls to compliance_controls table`);
+  logger.info(
+    `  ✅ Seeded ${complianceControlRecords.length} APAC-MENA controls to compliance_controls table`,
+  );
   logger.info(`    Singapore:`);
   logger.info(`      - MAS PSA: ${APAC_MENA_CONTROL_SUMMARY.singapore.mas} controls`);
   logger.info(`      - PDPA: ${APAC_MENA_CONTROL_SUMMARY.singapore.pdpa} controls`);

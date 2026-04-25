@@ -1,9 +1,9 @@
 /**
  * AWS SECRETS MANAGER SERVICE
- * 
+ *
  * Production-grade secrets management for API keys, credentials, and sensitive configuration.
  * Provides automatic rotation, versioning, and tenant-isolated secret storage.
- * 
+ *
  * FEATURES:
  * - Secret creation and management
  * - Automatic rotation with Lambda
@@ -122,7 +122,9 @@ class AWSSecretsManagerService {
       this.initialized = true;
       logger.info("[AWSSecretsManagerService] Initialized with AWS credentials");
     } else {
-      logger.info("[AWSSecretsManagerService] Running in demo mode - AWS credentials not configured");
+      logger.info(
+        "[AWSSecretsManagerService] Running in demo mode - AWS credentials not configured",
+      );
       this.initialized = false;
     }
   }
@@ -205,7 +207,7 @@ class AWSSecretsManagerService {
   public async getSecretValue(
     secretId: string,
     versionId?: string,
-    versionStage?: string
+    versionStage?: string,
   ): Promise<SecretValue> {
     const fullName = this.getFullSecretName(secretId);
 
@@ -241,7 +243,7 @@ class AWSSecretsManagerService {
     secretId: string,
     secretString?: string,
     secretBinary?: Uint8Array,
-    versionStages?: string[]
+    versionStages?: string[],
   ): Promise<{ versionId: string }> {
     const fullName = this.getFullSecretName(secretId);
 
@@ -281,7 +283,7 @@ class AWSSecretsManagerService {
       kmsKeyId?: string;
       secretString?: string;
       secretBinary?: Uint8Array;
-    }
+    },
   ): Promise<SecretInfo> {
     const fullName = this.getFullSecretName(secretId);
 
@@ -317,13 +319,17 @@ class AWSSecretsManagerService {
   public async deleteSecret(
     secretId: string,
     recoveryWindowInDays?: number,
-    forceDeleteWithoutRecovery?: boolean
+    forceDeleteWithoutRecovery?: boolean,
   ): Promise<{ deletionDate?: Date }> {
     const fullName = this.getFullSecretName(secretId);
 
     if (!this.client) {
       this.secretCache.delete(fullName);
-      return { deletionDate: forceDeleteWithoutRecovery ? undefined : new Date(Date.now() + (recoveryWindowInDays || 30) * 24 * 60 * 60 * 1000) };
+      return {
+        deletionDate: forceDeleteWithoutRecovery
+          ? undefined
+          : new Date(Date.now() + (recoveryWindowInDays || 30) * 24 * 60 * 60 * 1000),
+      };
     }
 
     try {
@@ -369,7 +375,7 @@ class AWSSecretsManagerService {
     try {
       const command = new DescribeSecretCommand({ SecretId: fullName });
       const response = await this.client.send(command);
-      
+
       const tags: Record<string, string> = {};
       (response.Tags || []).forEach((t) => {
         if (t.Key && t.Value) tags[t.Key] = t.Value;
@@ -409,7 +415,7 @@ class AWSSecretsManagerService {
 
   public async listSecrets(
     filters?: Array<{ key: string; values: string[] }>,
-    maxResults?: number
+    maxResults?: number,
   ): Promise<SecretInfo[]> {
     if (!this.client) {
       const tenantPrefix = this.getTenantPrefix();
@@ -462,7 +468,10 @@ class AWSSecretsManagerService {
 
   // ==================== ROTATION ====================
 
-  public async rotateSecret(secretId: string, config?: RotationConfig): Promise<{ versionId: string }> {
+  public async rotateSecret(
+    secretId: string,
+    config?: RotationConfig,
+  ): Promise<{ versionId: string }> {
     const fullName = this.getFullSecretName(secretId);
 
     if (!this.client) {
@@ -532,7 +541,11 @@ class AWSSecretsManagerService {
     }
   }
 
-  public async putResourcePolicy(secretId: string, policy: string, blockPublicPolicy?: boolean): Promise<void> {
+  public async putResourcePolicy(
+    secretId: string,
+    policy: string,
+    blockPublicPolicy?: boolean,
+  ): Promise<void> {
     const fullName = this.getFullSecretName(secretId);
 
     if (!this.client) return;
@@ -564,7 +577,10 @@ class AWSSecretsManagerService {
     }
   }
 
-  public async validateResourcePolicy(policy: string, secretId?: string): Promise<{ isValid: boolean; messages: string[] }> {
+  public async validateResourcePolicy(
+    policy: string,
+    secretId?: string,
+  ): Promise<{ isValid: boolean; messages: string[] }> {
     if (!this.client) {
       try {
         JSON.parse(policy);
@@ -678,7 +694,7 @@ class AWSSecretsManagerService {
     tenantId: string,
     secretName: string,
     secretValue: string,
-    description?: string
+    description?: string,
   ): Promise<SecretInfo> {
     // Validate tenant context for tenant-scoped operations
     const context = requireTenantContext();
@@ -741,12 +757,14 @@ class AWSSecretsManagerService {
 
   // ==================== COMPLIANCE HELPERS ====================
 
-  public async getSecretsAudit(): Promise<Array<{
-    name: string;
-    rotationEnabled: boolean;
-    daysSinceRotation: number | null;
-    daysSinceChange: number | null;
-  }>> {
+  public async getSecretsAudit(): Promise<
+    Array<{
+      name: string;
+      rotationEnabled: boolean;
+      daysSinceRotation: number | null;
+      daysSinceChange: number | null;
+    }>
+  > {
     const secrets = await this.listSecrets();
     const now = new Date();
 
@@ -771,7 +789,9 @@ class AWSSecretsManagerService {
         violations.push(`Secret ${secret.name} does not have rotation enabled`);
       }
       if (secret.daysSinceRotation !== null && secret.daysSinceRotation > maxDaysWithoutRotation) {
-        violations.push(`Secret ${secret.name} has not been rotated in ${secret.daysSinceRotation} days`);
+        violations.push(
+          `Secret ${secret.name} has not been rotated in ${secret.daysSinceRotation} days`,
+        );
       }
     }
 

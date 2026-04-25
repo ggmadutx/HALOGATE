@@ -18,11 +18,11 @@
  *   - 30-second keepalive ping prevents proxy timeouts
  */
 
-import { WebSocketServer, WebSocket } from 'ws';
-import type { Server as HttpServer } from 'http';
-import type { IncomingMessage } from 'http';
-import { platformEvents, PLATFORM_EVENTS } from '../events/events';
-import { logger } from '../logger';
+import { WebSocketServer, WebSocket } from "ws";
+import type { Server as HttpServer } from "http";
+import type { IncomingMessage } from "http";
+import { platformEvents, PLATFORM_EVENTS } from "../events/events";
+import { logger } from "../logger";
 
 interface AnchorClient {
   ws: WebSocket;
@@ -34,8 +34,8 @@ const clients = new Map<WebSocket, AnchorClient>();
 
 function parseOrgId(req: IncomingMessage): string | null {
   try {
-    const url = new URL(req.url || '', `http://${req.headers.host}`);
-    return url.searchParams.get('orgId') || null;
+    const url = new URL(req.url || "", `http://${req.headers.host}`);
+    return url.searchParams.get("orgId") || null;
   } catch {
     return null;
   }
@@ -63,13 +63,13 @@ function broadcastAll(message: object): void {
 }
 
 export function initAnchorWebSocketServer(httpServer: HttpServer): void {
-  const wss = new WebSocketServer({ server: httpServer, path: '/ws/anchors' });
+  const wss = new WebSocketServer({ server: httpServer, path: "/ws/anchors" });
 
-  wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
+  wss.on("connection", (ws: WebSocket, req: IncomingMessage) => {
     const orgId = parseOrgId(req);
 
     if (!orgId) {
-      ws.close(4001, 'orgId required');
+      ws.close(4001, "orgId required");
       return;
     }
 
@@ -79,14 +79,14 @@ export function initAnchorWebSocketServer(httpServer: HttpServer): void {
     logger.info(`[AnchorWS] Client connected: org=${orgId}, total=${clients.size}`);
 
     // Send current connection ack
-    ws.send(JSON.stringify({ type: 'connected', orgId, timestamp: new Date().toISOString() }));
+    ws.send(JSON.stringify({ type: "connected", orgId, timestamp: new Date().toISOString() }));
 
-    ws.on('close', () => {
+    ws.on("close", () => {
       clients.delete(ws);
       logger.info(`[AnchorWS] Client disconnected: org=${orgId}, remaining=${clients.size}`);
     });
 
-    ws.on('error', (err) => {
+    ws.on("error", (err) => {
       logger.warn(`[AnchorWS] Client error org=${orgId}: ${err.message}`);
       clients.delete(ws);
     });
@@ -96,40 +96,40 @@ export function initAnchorWebSocketServer(httpServer: HttpServer): void {
   const pingInterval = setInterval(() => {
     for (const [ws, client] of clients.entries()) {
       if (ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({ type: 'ping' }));
+        ws.send(JSON.stringify({ type: "ping" }));
       } else {
         clients.delete(ws);
       }
     }
   }, 30_000);
 
-  wss.on('close', () => clearInterval(pingInterval));
+  wss.on("close", () => clearInterval(pingInterval));
 
   // ── Platform event listeners ──────────────────────────────────────────────
 
   // Push to the specific tenant that was confirmed
   platformEvents.on(PLATFORM_EVENTS.BITCOIN_ANCHOR_CONFIRMED, (event) => {
-    if (event.orgId === 'platform') {
+    if (event.orgId === "platform") {
       // Platform-level event — broadcast to all connected clients
       broadcastAll({
-        type: 'anchor.confirmed',
+        type: "anchor.confirmed",
         payload: event.data,
         timestamp: new Date().toISOString(),
       });
     } else {
       broadcast(event.orgId, {
-        type: 'anchor.confirmed',
+        type: "anchor.confirmed",
         payload: event.data,
         timestamp: new Date().toISOString(),
       });
     }
   });
 
-  logger.info('[AnchorWS] WebSocket server listening at /ws/anchors');
+  logger.info("[AnchorWS] WebSocket server listening at /ws/anchors");
 }
 
 /** Returns connected client count — useful for admin dashboards. */
 export function getAnchorWsStats(): { connected: number; orgs: string[] } {
-  const orgs = [...new Set([...clients.values()].map(c => c.orgId))];
+  const orgs = [...new Set([...clients.values()].map((c) => c.orgId))];
   return { connected: clients.size, orgs };
 }

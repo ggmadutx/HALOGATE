@@ -41,7 +41,7 @@ export async function seedFedrampControlsToComplianceControls() {
   logger.info("🏛️  Seeding FedRAMP controls to compliance_controls table...");
 
   // Transform the FedRAMP control library format to match the compliance_controls table schema
-  const complianceControlRecords = fedrampControls.map(control => ({
+  const complianceControlRecords = fedrampControls.map((control) => ({
     controlId: control.id,
     name: control.name,
     description: control.description || null,
@@ -50,13 +50,20 @@ export async function seedFedrampControlsToComplianceControls() {
     domain: control.domain || null,
     framework: control.framework || "FedRAMP",
     regulatoryReference: null,
-    severity: control.priority === "critical" ? "critical" : control.priority === "high" ? "high" : "medium",
+    severity:
+      control.priority === "critical"
+        ? "critical"
+        : control.priority === "high"
+          ? "high"
+          : "medium",
     implementationStatus: "not_started",
     evidence: control.evidenceRequired ? JSON.stringify(control.evidenceRequired) : null,
-    notes: control.testingProcedure ? JSON.stringify({
-      testingProcedure: control.testingProcedure,
-      implementationGuidance: control.implementationGuidance,
-    }) : null,
+    notes: control.testingProcedure
+      ? JSON.stringify({
+          testingProcedure: control.testingProcedure,
+          implementationGuidance: control.implementationGuidance,
+        })
+      : null,
   }));
 
   // Insert controls into compliance_controls table in batches
@@ -66,6 +73,7 @@ export async function seedFedrampControlsToComplianceControls() {
     await db.insert(complianceControls).values(batch).onConflictDoNothing();
   }
 
-  logger.info(`  ✅ Seeded ${complianceControlRecords.length} FedRAMP controls to compliance_controls table`);
+  logger.info(
+    `  ✅ Seeded ${complianceControlRecords.length} FedRAMP controls to compliance_controls table`,
+  );
 }
-

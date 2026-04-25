@@ -8,10 +8,10 @@
  * Implements reverse charge logic for B2B SaaS transactions.
  */
 
-import axios from 'axios';
-import { logger } from '../lib/logger';
-import { parseString } from 'xml2js';
-import { promisify } from 'util';
+import axios from "axios";
+import { logger } from "../lib/logger";
+import { parseString } from "xml2js";
+import { promisify } from "util";
 
 const parseXML = promisify(parseString);
 
@@ -39,7 +39,7 @@ export interface TaxCalculation {
  * Handles VAT ID validation and tax calculation for international B2B SaaS
  */
 export class VATValidationService {
-  private readonly COMPANY_COUNTRY = process.env.COMPANY_COUNTRY || 'US';
+  private readonly COMPANY_COUNTRY = process.env.COMPANY_COUNTRY || "US";
   private readonly VIES_TIMEOUT = 10000; // 10 seconds
   private readonly HMRC_TIMEOUT = 10000;
 
@@ -55,7 +55,7 @@ export class VATValidationService {
     try {
       const cleanVatNumber = this.cleanVATNumber(vatNumber, countryCode);
 
-      logger.info('Validating EU VAT via VIES', {
+      logger.info("Validating EU VAT via VIES", {
         countryCode,
         vatNumber: cleanVatNumber,
       });
@@ -63,20 +63,20 @@ export class VATValidationService {
       // Call VIES SOAP API
       const soapRequest = this.buildVIESRequest(countryCode, cleanVatNumber);
       const response = await axios.post(
-        'https://ec.europa.eu/taxation_customs/vies/services/checkVatService',
+        "https://ec.europa.eu/taxation_customs/vies/services/checkVatService",
         soapRequest,
         {
           headers: {
-            'Content-Type': 'text/xml; charset=utf-8',
-            'SOAPAction': '',
+            "Content-Type": "text/xml; charset=utf-8",
+            SOAPAction: "",
           },
           timeout: this.VIES_TIMEOUT,
-        }
+        },
       );
 
       const result = await this.parseVIESResponse(response.data);
 
-      logger.info('VIES validation completed', {
+      logger.info("VIES validation completed", {
         countryCode,
         vatNumber: cleanVatNumber,
         valid: result.valid,
@@ -91,9 +91,8 @@ export class VATValidationService {
         validatedAt: new Date(),
         rawResponse: result,
       };
-
     } catch (error: any) {
-      logger.error('VIES validation failed', {
+      logger.error("VIES validation failed", {
         countryCode,
         vatNumber,
         error: error.message,
@@ -107,7 +106,7 @@ export class VATValidationService {
         vatNumber,
         validatedAt: new Date(),
         rawResponse: null,
-        error: error.message || 'VIES service unavailable',
+        error: error.message || "VIES service unavailable",
       };
     }
   }
@@ -123,9 +122,9 @@ export class VATValidationService {
    */
   async validateUKVAT(vatNumber: string): Promise<VATValidationResult> {
     try {
-      const cleanVatNumber = this.cleanVATNumber(vatNumber, 'GB');
+      const cleanVatNumber = this.cleanVATNumber(vatNumber, "GB");
 
-      logger.info('Validating UK VAT via HMRC', {
+      logger.info("Validating UK VAT via HMRC", {
         vatNumber: cleanVatNumber,
       });
 
@@ -135,39 +134,38 @@ export class VATValidationService {
         {
           timeout: this.HMRC_TIMEOUT,
           validateStatus: (status) => status === 200 || status === 404,
-        }
+        },
       );
 
       const valid = response.status === 200 && response.data?.target;
 
-      logger.info('HMRC validation completed', {
+      logger.info("HMRC validation completed", {
         vatNumber: cleanVatNumber,
         valid,
       });
 
       return {
         valid,
-        countryCode: 'GB',
+        countryCode: "GB",
         vatNumber: cleanVatNumber,
         companyName: response.data?.target?.name,
         companyAddress: response.data?.target?.address?.line1,
         validatedAt: new Date(),
         rawResponse: response.data,
       };
-
     } catch (error: any) {
-      logger.error('HMRC validation failed', {
+      logger.error("HMRC validation failed", {
         vatNumber,
         error: error.message,
       });
 
       return {
         valid: false,
-        countryCode: 'GB',
+        countryCode: "GB",
         vatNumber,
         validatedAt: new Date(),
         rawResponse: null,
-        error: error.message || 'HMRC service unavailable',
+        error: error.message || "HMRC service unavailable",
       };
     }
   }
@@ -189,7 +187,7 @@ export class VATValidationService {
     sellerCountry: string,
     buyerCountry: string,
     vatIdValid: boolean,
-    isBusinessCustomer: boolean
+    isBusinessCustomer: boolean,
   ): boolean {
     // Reverse charge only applies to B2B with valid VAT ID
     if (!isBusinessCustomer || !vatIdValid) {
@@ -211,16 +209,16 @@ export class VATValidationService {
     }
 
     // Rule 3: UK cross-border (treat UK separately post-Brexit)
-    if (sellerCountry === 'GB' && buyerInEU) {
+    if (sellerCountry === "GB" && buyerInEU) {
       return true; // UK → EU B2B reverse charge
     }
 
-    if (sellerInEU && buyerCountry === 'GB') {
+    if (sellerInEU && buyerCountry === "GB") {
       return true; // EU → UK B2B reverse charge
     }
 
     // Non-EU seller → UK business
-    if (!sellerInEU && !euCountries.includes(sellerCountry) && buyerCountry === 'GB') {
+    if (!sellerInEU && !euCountries.includes(sellerCountry) && buyerCountry === "GB") {
       return true;
     }
 
@@ -249,7 +247,7 @@ export class VATValidationService {
       params.sellerCountry,
       params.buyerCountry,
       params.buyerVATValid,
-      params.isBusinessCustomer
+      params.isBusinessCustomer,
     );
 
     // Reverse charge: Customer self-accounts for VAT
@@ -264,14 +262,14 @@ export class VATValidationService {
 
     const euCountries = this.getEUCountries();
     const buyerInEU = euCountries.includes(params.buyerCountry);
-    const buyerIsUK = params.buyerCountry === 'GB';
+    const buyerIsUK = params.buyerCountry === "GB";
 
     // EU consumer or business with invalid VAT = charge VAT
     if (buyerInEU && (!params.buyerVATValid || !params.isBusinessCustomer)) {
       const vatRate = this.getVATRate(params.buyerCountry);
       return {
         taxRate: vatRate,
-        taxAmount: parseFloat((params.amount * vatRate / 100).toFixed(2)),
+        taxAmount: parseFloat(((params.amount * vatRate) / 100).toFixed(2)),
         reverseCharge: false,
         taxNote: `${params.buyerCountry} VAT at ${vatRate}%`,
       };
@@ -282,7 +280,7 @@ export class VATValidationService {
       const ukVatRate = 20; // UK standard rate
       return {
         taxRate: ukVatRate,
-        taxAmount: parseFloat((params.amount * ukVatRate / 100).toFixed(2)),
+        taxAmount: parseFloat(((params.amount * ukVatRate) / 100).toFixed(2)),
         reverseCharge: false,
         taxNote: `UK VAT at ${ukVatRate}%`,
       };
@@ -305,16 +303,20 @@ export class VATValidationService {
     const isEU = euCountries.includes(buyerCountry);
 
     if (isEU) {
-      return 'VAT Reverse Charge Applies - Article 44 of EU VAT Directive 2006/112/EC. ' +
-             'The customer is responsible for accounting for VAT in their jurisdiction pursuant to the reverse charge mechanism.';
+      return (
+        "VAT Reverse Charge Applies - Article 44 of EU VAT Directive 2006/112/EC. " +
+        "The customer is responsible for accounting for VAT in their jurisdiction pursuant to the reverse charge mechanism."
+      );
     }
 
-    if (buyerCountry === 'GB') {
-      return 'VAT Reverse Charge Applies - UK VAT Act 1994, Section 7A. ' +
-             'The customer is responsible for accounting for VAT in the United Kingdom pursuant to the reverse charge mechanism.';
+    if (buyerCountry === "GB") {
+      return (
+        "VAT Reverse Charge Applies - UK VAT Act 1994, Section 7A. " +
+        "The customer is responsible for accounting for VAT in the United Kingdom pursuant to the reverse charge mechanism."
+      );
     }
 
-    return 'VAT Reverse Charge Applies. The customer is responsible for accounting for VAT in their jurisdiction.';
+    return "VAT Reverse Charge Applies. The customer is responsible for accounting for VAT in their jurisdiction.";
   }
 
   /**
@@ -325,7 +327,7 @@ export class VATValidationService {
    * @returns Cleaned VAT number (no spaces, dashes, or country prefix)
    */
   private cleanVATNumber(vatNumber: string, countryCode: string): string {
-    let clean = vatNumber.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    let clean = vatNumber.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
     // Remove country prefix if present (e.g., "DE123456789" → "123456789")
     if (clean.startsWith(countryCode)) {
@@ -360,21 +362,21 @@ export class VATValidationService {
     try {
       const result: any = await parseXML(xml, { explicitArray: false });
 
-      const body = result?.['soap:Envelope']?.['soap:Body'];
-      const checkVatResponse = body?.['ns2:checkVatResponse'] || body?.['checkVatResponse'];
+      const body = result?.["soap:Envelope"]?.["soap:Body"];
+      const checkVatResponse = body?.["ns2:checkVatResponse"] || body?.["checkVatResponse"];
 
       if (!checkVatResponse) {
-        throw new Error('Invalid VIES response structure');
+        throw new Error("Invalid VIES response structure");
       }
 
       return {
-        valid: checkVatResponse.valid === 'true',
+        valid: checkVatResponse.valid === "true",
         name: checkVatResponse.name || undefined,
         address: checkVatResponse.address || undefined,
         requestDate: checkVatResponse.requestDate,
       };
     } catch (error) {
-      logger.error('Failed to parse VIES response', { error, xml });
+      logger.error("Failed to parse VIES response", { error, xml });
       throw error;
     }
   }
@@ -386,33 +388,33 @@ export class VATValidationService {
    */
   private getEUCountries(): string[] {
     return [
-      'AT', // Austria
-      'BE', // Belgium
-      'BG', // Bulgaria
-      'HR', // Croatia
-      'CY', // Cyprus
-      'CZ', // Czech Republic
-      'DK', // Denmark
-      'EE', // Estonia
-      'FI', // Finland
-      'FR', // France
-      'DE', // Germany
-      'GR', // Greece
-      'HU', // Hungary
-      'IE', // Ireland
-      'IT', // Italy
-      'LV', // Latvia
-      'LT', // Lithuania
-      'LU', // Luxembourg
-      'MT', // Malta
-      'NL', // Netherlands
-      'PL', // Poland
-      'PT', // Portugal
-      'RO', // Romania
-      'SK', // Slovakia
-      'SI', // Slovenia
-      'ES', // Spain
-      'SE', // Sweden
+      "AT", // Austria
+      "BE", // Belgium
+      "BG", // Bulgaria
+      "HR", // Croatia
+      "CY", // Cyprus
+      "CZ", // Czech Republic
+      "DK", // Denmark
+      "EE", // Estonia
+      "FI", // Finland
+      "FR", // France
+      "DE", // Germany
+      "GR", // Greece
+      "HU", // Hungary
+      "IE", // Ireland
+      "IT", // Italy
+      "LV", // Latvia
+      "LT", // Lithuania
+      "LU", // Luxembourg
+      "MT", // Malta
+      "NL", // Netherlands
+      "PL", // Poland
+      "PT", // Portugal
+      "RO", // Romania
+      "SK", // Slovakia
+      "SI", // Slovenia
+      "ES", // Spain
+      "SE", // Sweden
     ];
   }
 
@@ -425,41 +427,41 @@ export class VATValidationService {
   private getVATRate(countryCode: string): number {
     const rates: Record<string, number> = {
       // EU Countries
-      'AT': 20, // Austria
-      'BE': 21, // Belgium
-      'BG': 20, // Bulgaria
-      'HR': 25, // Croatia
-      'CY': 19, // Cyprus
-      'CZ': 21, // Czech Republic
-      'DK': 25, // Denmark
-      'EE': 20, // Estonia (changed from 22% to 20% in 2024)
-      'FI': 24, // Finland (changed from 25.5% to 24% in 2024)
-      'FR': 20, // France
-      'DE': 19, // Germany
-      'GR': 24, // Greece
-      'HU': 27, // Hungary (highest in EU)
-      'IE': 23, // Ireland
-      'IT': 22, // Italy
-      'LV': 21, // Latvia
-      'LT': 21, // Lithuania
-      'LU': 17, // Luxembourg (lowest in EU)
-      'MT': 18, // Malta
-      'NL': 21, // Netherlands
-      'PL': 23, // Poland
-      'PT': 23, // Portugal
-      'RO': 19, // Romania
-      'SK': 20, // Slovakia
-      'SI': 22, // Slovenia
-      'ES': 21, // Spain
-      'SE': 25, // Sweden
+      AT: 20, // Austria
+      BE: 21, // Belgium
+      BG: 20, // Bulgaria
+      HR: 25, // Croatia
+      CY: 19, // Cyprus
+      CZ: 21, // Czech Republic
+      DK: 25, // Denmark
+      EE: 20, // Estonia (changed from 22% to 20% in 2024)
+      FI: 24, // Finland (changed from 25.5% to 24% in 2024)
+      FR: 20, // France
+      DE: 19, // Germany
+      GR: 24, // Greece
+      HU: 27, // Hungary (highest in EU)
+      IE: 23, // Ireland
+      IT: 22, // Italy
+      LV: 21, // Latvia
+      LT: 21, // Lithuania
+      LU: 17, // Luxembourg (lowest in EU)
+      MT: 18, // Malta
+      NL: 21, // Netherlands
+      PL: 23, // Poland
+      PT: 23, // Portugal
+      RO: 19, // Romania
+      SK: 20, // Slovakia
+      SI: 22, // Slovenia
+      ES: 21, // Spain
+      SE: 25, // Sweden
 
       // UK (post-Brexit)
-      'GB': 20, // United Kingdom
+      GB: 20, // United Kingdom
 
       // Non-EU countries with VAT-like systems
-      'CH': 7.7, // Switzerland (low rate)
-      'NO': 25,  // Norway
-      'IS': 24,  // Iceland
+      CH: 7.7, // Switzerland (low rate)
+      NO: 25, // Norway
+      IS: 24, // Iceland
     };
 
     return rates[countryCode] || 0;

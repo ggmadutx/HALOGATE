@@ -1,9 +1,9 @@
 /**
  * Halogate Legal Collision Resolver
- * 
+ *
  * Detects and resolves conflicts between global privacy regulations when
  * a user's location, citizenship, or data processing spans multiple jurisdictions.
- * 
+ *
  * Key Collision Types:
  * - GDPR Art 17 (Right to be Forgotten) vs PIPL Art 40 (Data Localization)
  * - CCPA (Do Not Sell) vs PIPL (State Access)
@@ -14,7 +14,14 @@ export interface RegulationRule {
   id: string;
   regulation: string;
   article: string;
-  action: "DELETE" | "RETAIN" | "RETAIN_LOCAL" | "ANONYMIZE" | "RESTRICT_TRANSFER" | "CONSENT_REQUIRED" | "NOTIFY";
+  action:
+    | "DELETE"
+    | "RETAIN"
+    | "RETAIN_LOCAL"
+    | "ANONYMIZE"
+    | "RESTRICT_TRANSFER"
+    | "CONSENT_REQUIRED"
+    | "NOTIFY";
   priority: number;
   region: string;
   description: string;
@@ -177,8 +184,13 @@ export const HARD_CONFLICTS: Array<{
     resolution: {
       name: "Halogate Bridge Sharding",
       description: "Implement geo-partitioned data with region-specific key management",
-      technicalApproach: "Create separate data vaults per jurisdiction with independent encryption keys. EU data uses GDPR-compliant crypto-shredding, CN data maintains local copy with state-access provisions.",
-      controls: ["P-03 Crypto-Shredder", "Regional Vault Sharding", "Cross-Border Transfer Gateway"],
+      technicalApproach:
+        "Create separate data vaults per jurisdiction with independent encryption keys. EU data uses GDPR-compliant crypto-shredding, CN data maintains local copy with state-access provisions.",
+      controls: [
+        "P-03 Crypto-Shredder",
+        "Regional Vault Sharding",
+        "Cross-Border Transfer Gateway",
+      ],
       implementationSteps: [
         "Deploy CN Regional Vault Node for PIPL-40 compliance",
         "Implement Crypto-Shredder for EU data instances",
@@ -190,7 +202,8 @@ export const HARD_CONFLICTS: Array<{
         {
           type: "terraform",
           name: "Multi-Region AWS KMS Setup",
-          description: "Terraform configuration for EU and China data islands with region-specific encryption keys",
+          description:
+            "Terraform configuration for EU and China data islands with region-specific encryption keys",
           code: `provider "aws" {
   alias  = "eu_west"
   region = "eu-central-1" # Germany (GDPR Compliance)
@@ -227,7 +240,8 @@ resource "aws_kms_replica_key" "halogate_cn" {
         {
           type: "kubernetes",
           name: "Sovereignty Gate Network Policy",
-          description: "Kubernetes NetworkPolicy ensuring China Node data never routes to EU logging servers",
+          description:
+            "Kubernetes NetworkPolicy ensuring China Node data never routes to EU logging servers",
           code: `apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -252,7 +266,8 @@ spec:
         {
           type: "policy",
           name: "Cross-Border Data Flow Policy",
-          description: "Data flow mechanisms and privacy enforcement rules for cross-border transfers",
+          description:
+            "Data flow mechanisms and privacy enforcement rules for cross-border transfers",
           code: `# Halogate Cross-Border Data Flow Policy
 
 ## Traffic Routing
@@ -274,11 +289,13 @@ spec:
     ruleA: "GDPR-44",
     ruleB: "PIPL-38",
     riskLevel: "HIGH",
-    description: "Both regulations restrict cross-border transfers with different consent requirements",
+    description:
+      "Both regulations restrict cross-border transfers with different consent requirements",
     resolution: {
       name: "Dual Consent Gateway",
       description: "Implement jurisdiction-aware consent collection with separate flows",
-      technicalApproach: "Prior-blocking consent gates that satisfy both GDPR SCCs and PIPL separate consent requirements",
+      technicalApproach:
+        "Prior-blocking consent gates that satisfy both GDPR SCCs and PIPL separate consent requirements",
       controls: ["Consent Gate", "Privacy Ledger", "Transfer Impact Assessment"],
       implementationSteps: [
         "Create separate consent flows for EU→CN and CN→EU transfers",
@@ -296,7 +313,8 @@ spec:
     resolution: {
       name: "Citizenship-Based Routing",
       description: "Route data based on citizenship with appropriate compliance controls",
-      technicalApproach: "Implement citizenship detection at ingestion with jurisdiction-specific processing paths",
+      technicalApproach:
+        "Implement citizenship detection at ingestion with jurisdiction-specific processing paths",
       controls: ["Data Classification Engine", "Consent Gate (GPC)", "CN Regional Vault"],
       implementationSteps: [
         "Add citizenship field to data subject profile",
@@ -310,7 +328,35 @@ spec:
 
 // Region mappings for detection
 const REGION_MAPPINGS: Record<string, string[]> = {
-  EU: ["DE", "FR", "IT", "ES", "NL", "BE", "AT", "PL", "SE", "DK", "FI", "IE", "PT", "GR", "CZ", "HU", "RO", "BG", "SK", "SI", "HR", "LT", "LV", "EE", "CY", "MT", "LU"],
+  EU: [
+    "DE",
+    "FR",
+    "IT",
+    "ES",
+    "NL",
+    "BE",
+    "AT",
+    "PL",
+    "SE",
+    "DK",
+    "FI",
+    "IE",
+    "PT",
+    "GR",
+    "CZ",
+    "HU",
+    "RO",
+    "BG",
+    "SK",
+    "SI",
+    "HR",
+    "LT",
+    "LV",
+    "EE",
+    "CY",
+    "MT",
+    "LU",
+  ],
   UK: ["GB"],
   CN: ["CN"],
   US: ["US"],
@@ -353,7 +399,7 @@ export class HalogateCollisionResolver {
    */
   private getApplicableRules(regions: string[]): RegulationRule[] {
     return Object.values(this.rulesRegistry).filter((rule) =>
-      regions.some((r) => r === rule.region || this.getRegulatorRegion(r).includes(rule.region))
+      regions.some((r) => r === rule.region || this.getRegulatorRegion(r).includes(rule.region)),
     );
   }
 
@@ -362,15 +408,15 @@ export class HalogateCollisionResolver {
    */
   analyzeCollision(context: UserContext): CollisionResult {
     const allRegions = new Set<string>();
-    
+
     // Add user region
     this.getRegulatorRegion(context.userRegion).forEach((r) => allRegions.add(r));
-    
+
     // Add citizenship region if different
     if (context.userCitizenship) {
       this.getRegulatorRegion(context.userCitizenship).forEach((r) => allRegions.add(r));
     }
-    
+
     // Add data location regions
     context.dataLocations.forEach((loc) => {
       this.getRegulatorRegion(loc).forEach((r) => allRegions.add(r));
@@ -400,7 +446,9 @@ export class HalogateCollisionResolver {
 
     // Check for potential conflicts (different DELETE/RETAIN actions)
     const deleteRules = applicableRules.filter((r) => r.action === "DELETE");
-    const retainRules = applicableRules.filter((r) => r.action === "RETAIN" || r.action === "RETAIN_LOCAL");
+    const retainRules = applicableRules.filter(
+      (r) => r.action === "RETAIN" || r.action === "RETAIN_LOCAL",
+    );
 
     if (deleteRules.length > 0 && retainRules.length > 0) {
       return {

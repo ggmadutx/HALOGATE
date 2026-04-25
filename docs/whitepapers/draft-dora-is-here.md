@@ -8,6 +8,7 @@
 ---
 
 ## Pre-Publication Checklist
+
 - [ ] All statistics verified with linked sources
 - [ ] Regulatory citations link to official EU sources
 - [ ] No fabricated testimonials or case studies
@@ -33,6 +34,7 @@ DORA doesn't ask if you have an incident response plan. It asks if you can prove
 ### The Lie: "We Have Policies, So We're Compliant"
 
 The traditional approach to operational resilience focused on documentation:
+
 - Written business continuity plans
 - Incident response procedures
 - Annual tabletop exercises
@@ -47,30 +49,35 @@ DORA fundamentally rejects this approach. The regulation requires **demonstrable
 DORA ([Regulation (EU) 2022/2554](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554)) establishes five core pillars:
 
 **1. ICT Risk Management (Articles 5-16)**
+
 - Comprehensive ICT risk management framework
 - Identification and classification of all ICT-supported business functions
 - Continuous monitoring and detection capabilities
 - Protection and prevention measures
 
 **2. ICT-Related Incident Management (Articles 17-23)**
+
 - Classification and reporting of ICT-related incidents
 - Major incident reporting to competent authorities within specified timeframes
 - Root cause analysis and remediation tracking
 - Post-incident reviews and lessons learned
 
 **3. Digital Operational Resilience Testing (Articles 24-27)**
+
 - Regular testing of ICT systems and tools
 - Threat-led penetration testing (TLPT) for significant entities
 - Testing of business continuity and recovery plans
 - Independent testing and validation
 
 **4. ICT Third-Party Risk Management (Articles 28-44)**
+
 - Due diligence on ICT third-party service providers
 - Contractual requirements for critical ICT services
 - Exit strategies and transition plans
 - Oversight of critical third-party providers
 
 **5. Information Sharing (Articles 45-49)**
+
 - Arrangements for sharing cyber threat information
 - Participation in information-sharing arrangements
 - Notification of participation to competent authorities
@@ -78,6 +85,7 @@ DORA ([Regulation (EU) 2022/2554](https://eur-lex.europa.eu/legal-content/EN/TXT
 **Who Is In Scope?**
 
 DORA applies to virtually all EU financial sector entities, including:
+
 - Credit institutions (banks)
 - Investment firms
 - Insurance and reinsurance undertakings
@@ -92,6 +100,7 @@ DORA applies to virtually all EU financial sector entities, including:
 DORA Article 24 requires entities to establish and maintain "a sound and comprehensive digital operational resilience testing programme."
 
 This includes:
+
 - Vulnerability assessments and scans
 - Open source analyses
 - Network security assessments
@@ -111,6 +120,7 @@ For significant entities, Article 26 mandates **threat-led penetration testing (
 **Enforcement Powers**
 
 National competent authorities under DORA have powers to:
+
 - Request information and documentation
 - Conduct on-site inspections
 - Require remediation of deficiencies
@@ -123,6 +133,7 @@ The [European Supervisory Authorities (ESAs)](https://www.esma.europa.eu/policy-
 DORA creates a new oversight framework for "critical ICT third-party service providers"—cloud platforms, data providers, and technology vendors designated as critical to financial sector stability.
 
 These providers face:
+
 - Direct oversight by Lead Overseers (ESAs)
 - Binding recommendations that can become instructions
 - Penalties for non-compliance that can include withdrawal of authorization
@@ -131,15 +142,17 @@ If you're an ICT service provider to EU financial institutions, you may be subje
 
 **Illustrative Scenario: The Audit That Fails**
 
-*Note: This is a composite example illustrating common challenges, not a specific case.*
+_Note: This is a composite example illustrating common challenges, not a specific case._
 
 A mid-size asset manager faces its first DORA compliance examination. The examiner requests:
+
 - Evidence of continuous ICT risk monitoring (not point-in-time assessments)
 - Records of all ICT incidents over the past 12 months, with classification and response documentation
 - Results of digital operational resilience tests, including scope, methodology, and remediation tracking
 - Third-party risk assessments for all ICT service providers, including exit strategies
 
 The firm produces:
+
 - An annual risk assessment (12 months old)
 - Incident tickets from their help desk (without formal classification)
 - A penetration test report from 18 months ago
@@ -153,16 +166,17 @@ DORA compliance requires building resilience into technical architecture, not ju
 
 **Continuous vs. Periodic**
 
-| DORA Requirement | Policy Approach | Architecture Approach |
-|------------------|-----------------|----------------------|
-| ICT risk management | Annual risk assessment | Continuous monitoring and automated risk scoring |
+| DORA Requirement    | Policy Approach            | Architecture Approach                                 |
+| ------------------- | -------------------------- | ----------------------------------------------------- |
+| ICT risk management | Annual risk assessment     | Continuous monitoring and automated risk scoring      |
 | Incident management | Incident response playbook | Automated detection, classification, and notification |
-| Resilience testing | Annual penetration test | Continuous vulnerability scanning, automated testing |
-| Third-party risk | Vendor questionnaires | Real-time monitoring of vendor security posture |
+| Resilience testing  | Annual penetration test    | Continuous vulnerability scanning, automated testing  |
+| Third-party risk    | Vendor questionnaires      | Real-time monitoring of vendor security posture       |
 
 **The "Inherent Resilience" Standard**
 
 DORA's concept of "digital operational resilience" (Article 3) means the ability to:
+
 - **Build** systems that resist disruption
 - **Absorb** impact when disruptions occur
 - **Adapt** to changing threat conditions
@@ -173,6 +187,7 @@ This requires systems that are resilient by design, not systems that hope to bec
 **Evidence of Resilience**
 
 Examiners will ask for evidence that resilience is real:
+
 - Automated monitoring logs showing continuous operation
 - Test results demonstrating recovery capabilities
 - Incident records showing classification and response timelines
@@ -210,12 +225,12 @@ The result: when DORA examiners ask for evidence of continuous resilience, you h
 
 ## Sources & Citations
 
-| Claim | Source | Link |
-|-------|--------|------|
-| DORA Full Text (Regulation 2022/2554) | EUR-Lex | https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554 |
-| European Commission DORA Overview | European Commission | https://finance.ec.europa.eu/digital-finance/digital-operational-resilience-act-dora_en |
-| ESMA DORA Implementation | ESMA | https://www.esma.europa.eu/policy-activities/digital-finance-and-innovation/digital-operational-resilience-act-dora |
-| DORA Application Date (Jan 17, 2025) | EUR-Lex Article 64 | https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554 |
+| Claim                                 | Source              | Link                                                                                                                |
+| ------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| DORA Full Text (Regulation 2022/2554) | EUR-Lex             | https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554                                                |
+| European Commission DORA Overview     | European Commission | https://finance.ec.europa.eu/digital-finance/digital-operational-resilience-act-dora_en                             |
+| ESMA DORA Implementation              | ESMA                | https://www.esma.europa.eu/policy-activities/digital-finance-and-innovation/digital-operational-resilience-act-dora |
+| DORA Application Date (Jan 17, 2025)  | EUR-Lex Article 64  | https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554                                                |
 
 ---
 

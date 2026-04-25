@@ -17,7 +17,13 @@ import {
 } from "@shared/schema";
 import { sql, count, eq, isNull, and, lt } from "drizzle-orm";
 
-type FindingCategory = "operations" | "functionality" | "gap" | "improvement" | "security" | "performance";
+type FindingCategory =
+  | "operations"
+  | "functionality"
+  | "gap"
+  | "improvement"
+  | "security"
+  | "performance";
 type FindingSeverity = "critical" | "high" | "medium" | "low" | "info";
 
 interface CheckFinding {
@@ -40,7 +46,7 @@ interface CheckResult {
 export class EcosystemSyncOrchestrator {
   async startSync(triggeredBy: string, triggeredById?: string): Promise<EcosystemSyncRun> {
     const startTime = Date.now();
-    
+
     const syncRun = await storage.createEcosystemSyncRun({
       triggeredBy,
       triggeredById,
@@ -50,26 +56,32 @@ export class EcosystemSyncOrchestrator {
 
     try {
       const results = await this.runAllChecks(syncRun.id);
-      
+
       const completedAt = new Date();
       const durationMs = Date.now() - startTime;
 
       const checksRun = results.length;
-      const checksPassed = results.filter(r => r.passed).length;
-      const checksFailed = results.filter(r => !r.passed && r.findings.some(f => f.severity === "critical" || f.severity === "high")).length;
+      const checksPassed = results.filter((r) => r.passed).length;
+      const checksFailed = results.filter(
+        (r) =>
+          !r.passed && r.findings.some((f) => f.severity === "critical" || f.severity === "high"),
+      ).length;
       const checksWarning = checksRun - checksPassed - checksFailed;
 
-      const allFindings = results.flatMap(r => r.findings);
-      
-      const operationsFindings = allFindings.filter(f => f.category === "operations").length;
-      const functionalityFindings = allFindings.filter(f => f.category === "functionality").length;
-      const gapFindings = allFindings.filter(f => f.category === "gap").length;
-      const improvementFindings = allFindings.filter(f => f.category === "improvement").length;
+      const allFindings = results.flatMap((r) => r.findings);
+
+      const operationsFindings = allFindings.filter((f) => f.category === "operations").length;
+      const functionalityFindings = allFindings.filter(
+        (f) => f.category === "functionality",
+      ).length;
+      const gapFindings = allFindings.filter((f) => f.category === "gap").length;
+      const improvementFindings = allFindings.filter((f) => f.category === "improvement").length;
 
       const healthScore = this.calculateHealthScore(allFindings);
 
       const previousRun = await storage.getLatestEcosystemSyncRun();
-      const previousHealthScore = previousRun?.id !== syncRun.id ? previousRun?.healthScore : undefined;
+      const previousHealthScore =
+        previousRun?.id !== syncRun.id ? previousRun?.healthScore : undefined;
 
       const updatedRun = await storage.updateEcosystemSyncRun(syncRun.id, {
         status: checksFailed > 0 ? "partial" : "completed",
@@ -90,7 +102,7 @@ export class EcosystemSyncOrchestrator {
       return updatedRun || syncRun;
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error during sync";
-      
+
       await storage.updateEcosystemSyncRun(syncRun.id, {
         status: "failed",
         completedAt: new Date(),
@@ -164,7 +176,7 @@ export class EcosystemSyncOrchestrator {
 
     try {
       const result = await db.execute(sql`SELECT 1 as connected`);
-      
+
       if (!result || result.rows.length === 0) {
         passed = false;
         findings.push({
@@ -184,7 +196,7 @@ export class EcosystemSyncOrchestrator {
         WHERE table_schema = 'public' 
         LIMIT 1
       `);
-      
+
       if (!tableCheck || tableCheck.rows.length === 0) {
         passed = false;
         findings.push({
@@ -227,7 +239,7 @@ export class EcosystemSyncOrchestrator {
       `);
 
       const exists = sessionTableExists.rows[0]?.exists;
-      
+
       if (!exists) {
         findings.push({
           category: "functionality",
@@ -241,7 +253,7 @@ export class EcosystemSyncOrchestrator {
       }
 
       const [userCount] = await db.select({ count: count() }).from(users);
-      
+
       if (!userCount || userCount.count === 0) {
         findings.push({
           category: "gap",
@@ -319,7 +331,7 @@ export class EcosystemSyncOrchestrator {
 
     try {
       const [dsarCount] = await db.select({ count: count() }).from(dsarRequests);
-      
+
       if (dsarCount && dsarCount.count > 0) {
         const orphanedDsars = await db.execute(sql`
           SELECT dr.id 
@@ -337,14 +349,15 @@ export class EcosystemSyncOrchestrator {
             description: `Found ${orphanedDsars.rows.length}+ DSAR requests referencing non-existent users`,
             component: "dsar",
             checkName: "checkDataIntegrity",
-            suggestedAction: "Review and clean up orphaned DSAR records or restore missing user references",
-            metadata: { orphanedIds: orphanedDsars.rows.map(r => r.id) },
+            suggestedAction:
+              "Review and clean up orphaned DSAR records or restore missing user references",
+            metadata: { orphanedIds: orphanedDsars.rows.map((r) => r.id) },
           });
         }
       }
 
       const [incidentCount] = await db.select({ count: count() }).from(incidents);
-      
+
       if (incidentCount && incidentCount.count > 0) {
         const unresolvedOld = await db.execute(sql`
           SELECT id, title 
@@ -393,7 +406,8 @@ export class EcosystemSyncOrchestrator {
           category: "gap",
           severity: "medium",
           title: "No privacy policies configured",
-          description: "The system has no privacy policies defined. Policies are essential for compliance.",
+          description:
+            "The system has no privacy policies defined. Policies are essential for compliance.",
           component: "policies",
           checkName: "identifyGaps",
           suggestedAction: "Create initial privacy policies using the Policy Templates feature",
@@ -459,26 +473,25 @@ export class EcosystemSyncOrchestrator {
 
     try {
       const [auditLogCount] = await db.select({ count: count() }).from(auditLogs);
-      
+
       if (!auditLogCount || auditLogCount.count < 10) {
         findings.push({
           category: "improvement",
           severity: "info",
           title: "Limited audit trail",
-          description: "Consider enabling comprehensive audit logging for better compliance tracking",
+          description:
+            "Consider enabling comprehensive audit logging for better compliance tracking",
           component: "audit",
           checkName: "suggestImprovements",
           suggestedAction: "Enable audit logging across all major operations",
         });
       }
 
-      const [dsarWithoutAssignee] = await db.select({ count: count() })
+      const [dsarWithoutAssignee] = await db
+        .select({ count: count() })
         .from(dsarRequests)
-        .where(and(
-          isNull(dsarRequests.assignedTo),
-          eq(dsarRequests.status, "pending")
-        ));
-      
+        .where(and(isNull(dsarRequests.assignedTo), eq(dsarRequests.status, "pending")));
+
       if (dsarWithoutAssignee && dsarWithoutAssignee.count > 0) {
         findings.push({
           category: "improvement",
@@ -496,7 +509,8 @@ export class EcosystemSyncOrchestrator {
         category: "improvement",
         severity: "info",
         title: "Regular sync monitoring",
-        description: "Ecosystem sync completed successfully. Consider scheduling regular automated syncs.",
+        description:
+          "Ecosystem sync completed successfully. Consider scheduling regular automated syncs.",
         component: "ecosystem-sync",
         checkName: "suggestImprovements",
         suggestedAction: "Configure scheduled sync runs for continuous health monitoring",
@@ -526,7 +540,7 @@ export class EcosystemSyncOrchestrator {
     };
 
     let penalty = 0;
-    
+
     for (const finding of findings) {
       penalty += severityWeights[finding.severity];
     }

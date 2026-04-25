@@ -9,13 +9,29 @@ function detectPortal(path: string): Portal {
   if (path.startsWith("/halogate-admin")) return "admin";
   if (path.startsWith("/partners")) return "partner";
   const publicPrefixes = [
-    "/login", "/register", "/trust-center", "/verify", "/pricing",
-    "/about", "/blog", "/insights", "/contact", "/request-demo",
-    "/features", "/security-posture", "/compliance-scorecard",
-    "/roi-calculator", "/product-tour", "/competitive-comparison",
-    "/industry", "/demo", "/careers", "/terms", "/privacy-policy",
+    "/login",
+    "/register",
+    "/trust-center",
+    "/verify",
+    "/pricing",
+    "/about",
+    "/blog",
+    "/insights",
+    "/contact",
+    "/request-demo",
+    "/features",
+    "/security-posture",
+    "/compliance-scorecard",
+    "/roi-calculator",
+    "/product-tour",
+    "/competitive-comparison",
+    "/industry",
+    "/demo",
+    "/careers",
+    "/terms",
+    "/privacy-policy",
   ];
-  if (publicPrefixes.some(p => path.startsWith(p))) return "public";
+  if (publicPrefixes.some((p) => path.startsWith(p))) return "public";
   return "customer";
 }
 
@@ -29,10 +45,10 @@ const portalLabels: Record<Portal, string> = {
 function findPageTitle(path: string): string | null {
   const basePath = path.split("?")[0];
 
-  const feature = featureRegistry.find(f => f.url === basePath);
+  const feature = featureRegistry.find((f) => f.url === basePath);
   if (feature) return feature.title;
 
-  const page = ALL_PAGES.find(p => p.path === basePath);
+  const page = ALL_PAGES.find((p) => p.path === basePath);
   if (page) return page.title;
 
   return null;
@@ -40,7 +56,7 @@ function findPageTitle(path: string): string | null {
 
 function findPageDescription(path: string): string | null {
   const basePath = path.split("?")[0];
-  const page = ALL_PAGES.find(p => p.path === basePath);
+  const page = ALL_PAGES.find((p) => p.path === basePath);
   return page?.description || null;
 }
 

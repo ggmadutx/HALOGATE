@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,21 +17,21 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { 
-  Pen, 
-  FileCheck, 
-  User, 
-  Mail, 
-  Building2, 
-  Clock, 
-  CheckCircle2, 
-  AlertCircle, 
+import {
+  Pen,
+  FileCheck,
+  User,
+  Mail,
+  Building2,
+  Clock,
+  CheckCircle2,
+  AlertCircle,
   FileText,
   Shield,
   Hash,
   Plus,
   X,
-  Send
+  Send,
 } from "lucide-react";
 
 interface Signatory {
@@ -53,22 +60,22 @@ export function ESignModal({
   documentContent,
   documentTemplateId,
   customizations,
-  onSuccess
+  onSuccess,
 }: ESignModalProps) {
   const { toast } = useToast();
   const [signatories, setSignatories] = useState<Signatory[]>([
-    { name: "", email: "", title: "", company: "", role: "signer", signingOrder: 1 }
+    { name: "", email: "", title: "", company: "", role: "signer", signingOrder: 1 },
   ]);
   const [expiresInDays, setExpiresInDays] = useState(30);
 
   const createRequestMutation = useMutation({
-    mutationFn: async (data: { 
-      documentName: string; 
-      documentContent: string; 
+    mutationFn: async (data: {
+      documentName: string;
+      documentContent: string;
       documentTemplateId?: string;
       customizations?: Record<string, string>;
-      signatories: Signatory[]; 
-      expiresInDays: number 
+      signatories: Signatory[];
+      expiresInDays: number;
     }) => {
       const response = await apiRequest("POST", "/api/esign/requests", data);
       return response.json();
@@ -94,14 +101,23 @@ export function ESignModal({
   });
 
   const resetForm = () => {
-    setSignatories([{ name: "", email: "", title: "", company: "", role: "signer", signingOrder: 1 }]);
+    setSignatories([
+      { name: "", email: "", title: "", company: "", role: "signer", signingOrder: 1 },
+    ]);
     setExpiresInDays(30);
   };
 
   const addSignatory = () => {
     setSignatories([
       ...signatories,
-      { name: "", email: "", title: "", company: "", role: "signer", signingOrder: signatories.length + 1 }
+      {
+        name: "",
+        email: "",
+        title: "",
+        company: "",
+        role: "signer",
+        signingOrder: signatories.length + 1,
+      },
     ]);
   };
 
@@ -118,7 +134,9 @@ export function ESignModal({
     setSignatories(updated);
   };
 
-  const isValid = signatories.every(s => s.name.trim() && s.email.trim() && s.email.includes("@"));
+  const isValid = signatories.every(
+    (s) => s.name.trim() && s.email.trim() && s.email.includes("@"),
+  );
 
   const handleSubmit = () => {
     if (!isValid) {
@@ -149,7 +167,8 @@ export function ESignModal({
             Request E-Signatures
           </DialogTitle>
           <DialogDescription>
-            Send this document for electronic signature. Each signatory will receive a unique signing link.
+            Send this document for electronic signature. Each signatory will receive a unique
+            signing link.
           </DialogDescription>
         </DialogHeader>
 
@@ -159,7 +178,9 @@ export function ESignModal({
               <div className="flex items-start gap-3">
                 <FileText className="w-5 h-5 text-muted-foreground mt-0.5" />
                 <div className="flex-1 min-w-0">
-                  <h4 className="font-medium text-sm" data-testid="text-document-name">{documentName}</h4>
+                  <h4 className="font-medium text-sm" data-testid="text-document-name">
+                    {documentName}
+                  </h4>
                   <p className="text-xs text-muted-foreground mt-1">
                     Document will be sent for signature with hash verification
                   </p>
@@ -180,10 +201,10 @@ export function ESignModal({
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <Label className="text-sm font-medium">Signatories</Label>
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  size="sm" 
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={addSignatory}
                   data-testid="button-add-signatory"
                 >
@@ -297,8 +318,9 @@ export function ESignModal({
                 <div>
                   <h4 className="font-medium text-sm">Legal Compliance</h4>
                   <p className="text-xs text-muted-foreground mt-1">
-                    This e-signature process complies with ESIGN Act (US), eIDAS (EU), and common law 
-                    requirements. All signatures include timestamp, IP address, and cryptographic verification.
+                    This e-signature process complies with ESIGN Act (US), eIDAS (EU), and common
+                    law requirements. All signatures include timestamp, IP address, and
+                    cryptographic verification.
                   </p>
                 </div>
               </div>
@@ -307,14 +329,14 @@ export function ESignModal({
         </ScrollArea>
 
         <DialogFooter className="gap-2">
-          <Button 
-            variant="outline" 
+          <Button
+            variant="outline"
             onClick={() => onOpenChange(false)}
             data-testid="button-cancel-esign"
           >
             Cancel
           </Button>
-          <Button 
+          <Button
             onClick={handleSubmit}
             disabled={!isValid || createRequestMutation.isPending}
             data-testid="button-send-for-signature"
@@ -403,9 +425,7 @@ export function SigningPanel({ accessToken, onComplete }: SigningPanelProps) {
       <div className="text-center space-y-2">
         <FileCheck className="w-12 h-12 text-primary mx-auto" />
         <h2 className="text-xl font-semibold">Sign Document</h2>
-        <p className="text-sm text-muted-foreground">
-          Please review and sign the document below
-        </p>
+        <p className="text-sm text-muted-foreground">Please review and sign the document below</p>
       </div>
 
       <div className="space-y-4">
@@ -424,9 +444,7 @@ export function SigningPanel({ accessToken, onComplete }: SigningPanelProps) {
               <p className="text-2xl" style={{ fontFamily: "'Brush Script MT', cursive" }}>
                 {typedName}
               </p>
-              <p className="text-xs text-muted-foreground mt-2">
-                Signature preview
-              </p>
+              <p className="text-xs text-muted-foreground mt-2">Signature preview</p>
             </div>
           )}
         </div>
@@ -439,8 +457,8 @@ export function SigningPanel({ accessToken, onComplete }: SigningPanelProps) {
             data-testid="checkbox-agree-terms"
           />
           <Label htmlFor="agree" className="text-sm text-muted-foreground leading-relaxed">
-            I agree that my typed name above constitutes my legally binding electronic signature.
-            I understand that this signature will be recorded with my IP address and timestamp.
+            I agree that my typed name above constitutes my legally binding electronic signature. I
+            understand that this signature will be recorded with my IP address and timestamp.
           </Label>
         </div>
       </div>
@@ -461,7 +479,9 @@ export function SigningPanel({ accessToken, onComplete }: SigningPanelProps) {
           disabled={!agreed || !typedName.trim() || signMutation.isPending}
           data-testid="button-submit-signature"
         >
-          {signMutation.isPending ? "Signing..." : (
+          {signMutation.isPending ? (
+            "Signing..."
+          ) : (
             <>
               <CheckCircle2 className="w-4 h-4 mr-2" />
               Sign Document

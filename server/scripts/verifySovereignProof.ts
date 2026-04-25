@@ -1,4 +1,3 @@
-
 import { forensicLedgerService } from "../services/forensicLedgerService";
 import { autoAnchoringService } from "../services/autoAnchoringService";
 import { logger } from "../logger";
@@ -8,7 +7,7 @@ import { desc, sql } from "drizzle-orm";
 
 /**
  * SOVEREIGN PROOF VERIFICATION SCRIPT
- * 
+ *
  * Validates the entire V&V pipeline:
  * 1. Forensic Chain Integrity
  * 2. Governance Citation Density
@@ -30,13 +29,17 @@ async function verifySovereignProof() {
   logger.info("[2/3] Verifying Governance Citation Density...");
   const decisions = await forensicLedgerService.getGlobalDecisions(50);
   const decisionCount = decisions.length;
-  const citedDecisions = decisions.filter(d => (d.details as any)?.citations?.length > 0);
-  
+  const citedDecisions = decisions.filter((d) => (d.details as any)?.citations?.length > 0);
+
   const density = decisionCount > 0 ? (citedDecisions.length / decisionCount) * 100 : 100;
-  logger.info(`📊 Citation Density: ${density.toFixed(1)}% (${citedDecisions.length}/${decisionCount})`);
-  
+  logger.info(
+    `📊 Citation Density: ${density.toFixed(1)}% (${citedDecisions.length}/${decisionCount})`,
+  );
+
   if (density < 90) {
-    logger.warn("⚠️ Citation density is below 'Sovereign' threshold (90%). Check automated engines.");
+    logger.warn(
+      "⚠️ Citation density is below 'Sovereign' threshold (90%). Check automated engines.",
+    );
   } else {
     logger.info("✅ Citation Density within target parameters.");
   }
@@ -48,13 +51,14 @@ async function verifySovereignProof() {
   logger.info(`⚓ Confirmed: ${anchoringStats.confirmed}`);
   logger.info(`⚓ Pending: ${anchoringStats.pending}`);
 
-  const criticalPending = decisions.filter(d => 
-    d.action?.includes("CONFLICT") && 
-    !(d.details as any)?.isAnchored
+  const criticalPending = decisions.filter(
+    (d) => d.action?.includes("CONFLICT") && !(d.details as any)?.isAnchored,
   );
 
   if (criticalPending.length > 0) {
-    logger.warn(`⚠️ ${criticalPending.length} critical decisions are awaiting blockchain confirmation.`);
+    logger.warn(
+      `⚠️ ${criticalPending.length} critical decisions are awaiting blockchain confirmation.`,
+    );
   } else {
     logger.info("✅ All critical governance decisions are anchored or pending sync.");
   }
@@ -62,7 +66,7 @@ async function verifySovereignProof() {
   logger.info("--- [HALOGATE] Sovereign Proof Verification Complete ---");
 }
 
-verifySovereignProof().catch(err => {
+verifySovereignProof().catch((err) => {
   logger.error("Verification failed unexpectedly", err);
   process.exit(1);
 });

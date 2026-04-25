@@ -1,4 +1,5 @@
 # AI Phase 3 - Sprint 2 Execution Guide
+
 **First A/B Test: policy_suggestion v1.0.0 vs v1.1.0**
 
 **Sprint:** Sprint 2 - First A/B Test (Week 2-4)
@@ -25,14 +26,17 @@
 ## Sprint Overview
 
 ### Goal
+
 Run the first production A/B test comparing policy_suggestion v1.0.0 (baseline) against v1.1.0 (improved) to validate the prompt improvement infrastructure.
 
 ### Timeline
+
 - **Week 1:** Activation and initial monitoring (Days 1-7)
 - **Week 2:** Continued monitoring and data collection (Days 8-14)
 - **Week 3:** Analysis and decision (Day 15+)
 
 ### Success Criteria
+
 - ✅ Collect ≥1,000 generations per version
 - ✅ Run for minimum 7 days
 - ✅ Achieve statistical significance
@@ -40,7 +44,9 @@ Run the first production A/B test comparing policy_suggestion v1.0.0 (baseline) 
 - ✅ Clear promotion decision made
 
 ### Expected Improvements (v1.1.0)
+
 Based on prompt engineering changes:
+
 - **Rating:** +0.3 to +0.5 improvement (target: 4.0+)
 - **Generic content:** -10% to -15% reduction
 - **Specificity:** More policy citations, concrete examples
@@ -51,7 +57,9 @@ Based on prompt engineering changes:
 ## Prerequisites
 
 ### 1. Deployment Complete ✅
+
 All Sprint 1 tasks must be completed:
+
 - [x] Database migration applied
 - [x] v1.0.0 templates seeded (100% active)
 - [x] v1.1.0 templates seeded (0% draft)
@@ -60,6 +68,7 @@ All Sprint 1 tasks must be completed:
 - [x] Alert configuration loaded
 
 ### 2. Verify System Health
+
 Run these commands before starting:
 
 ```bash
@@ -96,6 +105,7 @@ curl -I https://app.company.com/admin/ai-monitoring
 ```
 
 ### 3. Team Readiness
+
 - [ ] **AI Quality Lead** assigned and briefed
 - [ ] **On-Call Engineer** identified for quick response
 - [ ] **Prompt Engineer** available for consultation
@@ -103,6 +113,7 @@ curl -I https://app.company.com/admin/ai-monitoring
 - [ ] **Communication channel** setup (#ai-ab-test-policy-suggestion)
 
 ### 4. Monitoring Setup
+
 - [ ] Dashboard bookmarked: https://app.company.com/admin/ai-monitoring
 - [ ] Slack notifications enabled: #ai-quality-alerts
 - [ ] Email alerts configured
@@ -117,6 +128,7 @@ curl -I https://app.company.com/admin/ai-monitoring
 **Recommended:** 80/20 split (80% v1.0.0, 20% v1.1.0)
 
 **Rationale:**
+
 - Conservative approach for first A/B test
 - Limits risk exposure to 20% of users
 - Still collects 200-300 test generations per day (based on 1,000 daily total)
@@ -140,6 +152,7 @@ npx tsx server/scripts/activate-ab-test.ts policy_suggestion 1.0.0 1.1.0 20
 ```
 
 **Expected Output:**
+
 ```
 ═══════════════════════════════════════════════════════════
          A/B Test Activation - Change Summary
@@ -222,10 +235,12 @@ npx tsx server/scripts/monitor-ab-test.ts policy_suggestion 1
 ```
 
 **Go/No-Go Decision (After 1 Hour):**
+
 - ✅ **GO:** Both versions working, no errors → Continue to Phase 2
 - ❌ **NO-GO:** Critical issues detected → Immediate rollback
 
 **Rollback command (if needed):**
+
 ```bash
 npx tsx server/scripts/rollback-ab-test.ts policy_suggestion 1.1.0
 ```
@@ -271,6 +286,7 @@ npx tsx server/scripts/monitor-ab-test.ts policy_suggestion > logs/ab-test-day-$
 ```
 
 **Sample Output:**
+
 ```
 ═══════════════════════════════════════════════════════════
         A/B Test Daily Monitor - policy_suggestion
@@ -339,6 +355,7 @@ Recommendation:
 Navigate to: `https://app.company.com/admin/ai-monitoring`
 
 **Key Metrics to Review:**
+
 1. **Overview Panel**
    - Total generations (should be growing daily)
    - Average rating trend
@@ -400,6 +417,7 @@ psql -d your_database -c "
 ### Step 2.5: Daily Status Update
 
 **If metrics look good:**
+
 ```
 📊 Day 3 A/B Test Update: policy_suggestion
 
@@ -412,6 +430,7 @@ No issues detected. Continuing monitoring.
 ```
 
 **If issues detected:**
+
 ```
 ⚠️ Day 3 A/B Test Update: policy_suggestion
 
@@ -433,6 +452,7 @@ npx tsx server/scripts/monitor-ab-test.ts policy_suggestion 7 > reports/ab-test-
 ```
 
 **Summary Template:**
+
 ```
 Week 1 Summary: policy_suggestion A/B Test
 
@@ -459,6 +479,7 @@ Test version v1.1.0 shows promising improvement in rating and feedback.
 ## Phase 3: Analysis & Decision
 
 **When to Analyze:**
+
 - ✅ After minimum 7 days
 - ✅ After 1,000+ samples per version
 - ✅ When monitoring script shows "READY FOR ANALYSIS"
@@ -474,6 +495,7 @@ npx tsx server/scripts/analyze-ab-test.ts policy_suggestion 1.0.0 1.1.0 > report
 ```
 
 **Sample Analysis Output:**
+
 ```
 ═══════════════════════════════════════════════════════════
       A/B Test Comprehensive Analysis
@@ -566,6 +588,7 @@ Final Recommendation:
 ### Step 3.2: Interpret Results
 
 **Promotion Criteria:**
+
 1. **Weighted Score > +5** ✅
 2. **Sample Size Adequate** (1,000+ per version) ✅
 3. **Duration ≥7 days** ✅
@@ -574,17 +597,18 @@ Final Recommendation:
 
 **Decision Matrix:**
 
-| Score | Sample Size | Duration | Decision |
-|-------|------------|----------|----------|
-| > +5 | ≥1000 | ≥7 days | **PROMOTE** (high confidence) |
-| +3 to +5 | ≥1000 | ≥7 days | **PROMOTE** (medium confidence) |
-| -5 to +5 | ≥1000 | ≥7 days | **KEEP CONTROL** (inconclusive) |
-| < -5 | ≥1000 | ≥7 days | **ROLLBACK** (high confidence) |
-| Any | <1000 | <7 days | **CONTINUE** (insufficient data) |
+| Score    | Sample Size | Duration | Decision                         |
+| -------- | ----------- | -------- | -------------------------------- |
+| > +5     | ≥1000       | ≥7 days  | **PROMOTE** (high confidence)    |
+| +3 to +5 | ≥1000       | ≥7 days  | **PROMOTE** (medium confidence)  |
+| -5 to +5 | ≥1000       | ≥7 days  | **KEEP CONTROL** (inconclusive)  |
+| < -5     | ≥1000       | ≥7 days  | **ROLLBACK** (high confidence)   |
+| Any      | <1000       | <7 days  | **CONTINUE** (insufficient data) |
 
 ### Step 3.3: Review with Team
 
 **Meeting Agenda:**
+
 1. Present analysis results (15 min)
 2. Review qualitative feedback (10 min)
 3. Discuss trade-offs (cost vs quality) (10 min)
@@ -592,12 +616,14 @@ Final Recommendation:
 5. Plan next steps (5 min)
 
 **Discussion Points:**
+
 - Is the +0.26 rating improvement worth +7% cost?
 - Are users noticeably happier with v1.1.0?
 - Any concerns about latency increase?
 - Risk assessment for promotion
 
 **Decision Documentation:**
+
 ```markdown
 ## A/B Test Decision: policy_suggestion v1.0.0 vs v1.1.0
 
@@ -606,6 +632,7 @@ Final Recommendation:
 **Decision:** PROMOTE v1.1.0
 
 **Rationale:**
+
 - Weighted score +6.16 (clear winner threshold: +5)
 - Rating improved +0.26 (7% increase)
 - Positive feedback +8.9%, negative feedback -6.3%
@@ -615,6 +642,7 @@ Final Recommendation:
 **Dissenting Opinions:** None
 
 **Rollback Plan:**
+
 - Monitor for 24 hours post-promotion
 - Rollback if rating drops below 3.8 or negative feedback >25%
 - Command: `npx tsx server/scripts/rollback-ab-test.ts policy_suggestion 1.1.0`
@@ -629,6 +657,7 @@ Final Recommendation:
 ### Scenario A: PROMOTE (Most Likely)
 
 #### Step 4A.1: Pre-Promotion Checklist
+
 - [ ] Analysis shows weighted score > +5
 - [ ] Team decision documented
 - [ ] On-call engineer notified
@@ -651,6 +680,7 @@ npx tsx server/scripts/promote-ab-test.ts policy_suggestion 1.1.0
 ```
 
 **Expected Output:**
+
 ```
 ═══════════════════════════════════════════════════════════
          A/B Test Promotion - Change Summary
@@ -694,6 +724,7 @@ If issues arise, you can rollback to the previous version:
 #### Step 4A.3: Post-Promotion Monitoring (24 Hours)
 
 **Hour 1-4: Intensive Monitoring**
+
 ```bash
 # Check every 30 minutes
 watch -n 1800 "npx tsx server/scripts/monitor-ab-test.ts policy_suggestion 1"
@@ -706,6 +737,7 @@ watch -n 1800 "npx tsx server/scripts/monitor-ab-test.ts policy_suggestion 1"
 ```
 
 **Hour 4-24: Normal Monitoring**
+
 ```bash
 # Check every 4 hours
 # Review dashboard regularly
@@ -713,10 +745,12 @@ watch -n 1800 "npx tsx server/scripts/monitor-ab-test.ts policy_suggestion 1"
 ```
 
 **Go/No-Go Decision (After 4 Hours):**
+
 - ✅ **Continue:** No issues detected, metrics stable
 - ❌ **Rollback:** Critical issues, significant metric degradation
 
 **Rollback command (if needed):**
+
 ```bash
 npx tsx server/scripts/rollback-ab-test.ts policy_suggestion 1.1.0
 # This restores v1.0.0 to 100% immediately
@@ -751,6 +785,7 @@ Congratulations to the team! 🎉
 #### Step 4B.1: Identify Failure
 
 Reasons for rollback:
+
 - Weighted score < -5 (test underperforms)
 - Critical quality alerts triggered
 - User complaints spike
@@ -786,6 +821,7 @@ npx tsx server/scripts/monitor-ab-test.ts policy_suggestion 1
 #### Step 4B.4: Root Cause Analysis
 
 **Analyze Failure:**
+
 ```bash
 # Generate failure report
 psql -d your_database -c "
@@ -821,6 +857,7 @@ psql -d your_database -c "
 ```
 
 **Document Lessons Learned:**
+
 ```markdown
 ## A/B Test Failure Report: policy_suggestion v1.1.0
 
@@ -829,22 +866,26 @@ psql -d your_database -c "
 **Decision:** ROLLBACK
 
 **What Went Wrong:**
+
 - v1.1.0 increased prompt length by 40%, causing cost spike (+25%)
 - Added citation requirements confused model, reduced coherence
 - Latency increased 35% (unacceptable for UX)
 
 **Root Cause:**
+
 - Prompt engineering over-specified requirements
 - Did not test latency impact in staging
 - Underestimated token increase
 
 **Lessons Learned:**
+
 1. Always test cost/latency impact before A/B test
 2. Incremental changes are better than dramatic rewrites
 3. Balance specificity with model comprehension
 4. Consider token budget in prompt design
 
 **Next Steps:**
+
 1. Create v1.1.1 with more conservative changes
 2. Focus on ONE improvement at a time (citations OR examples, not both)
 3. Test in staging first
@@ -863,11 +904,13 @@ psql -d your_database -c "
 **Symptom:** After 7 days, test version has <1,000 samples
 
 **Causes:**
+
 - Traffic split too low (e.g., 10%)
 - Overall usage declined
 - Technical issue preventing routing
 
 **Solutions:**
+
 ```bash
 # Increase test traffic to 30%
 npx tsx server/scripts/activate-ab-test.ts policy_suggestion 1.0.0 1.1.0 30
@@ -881,6 +924,7 @@ npx tsx server/scripts/activate-ab-test.ts policy_suggestion 1.0.0 1.1.0 30
 **Symptom:** v1.1.0 generating errors or failures
 
 **Investigation:**
+
 ```bash
 # Check error logs
 psql -d your_database -c "
@@ -900,6 +944,7 @@ tail -f /var/log/application.log | grep "policy_suggestion.*1.1.0"
 ```
 
 **Action:**
+
 ```bash
 # If critical: Immediate rollback
 npx tsx server/scripts/rollback-ab-test.ts policy_suggestion 1.1.0
@@ -912,6 +957,7 @@ npx tsx server/scripts/rollback-ab-test.ts policy_suggestion 1.1.0
 **Symptom:** Test version cost significantly higher than expected
 
 **Investigation:**
+
 ```bash
 # Compare token usage
 psql -d your_database -c "
@@ -941,6 +987,7 @@ psql -d your_database -c "
 **Symptom:** Test version latency significantly higher
 
 **Investigation:**
+
 ```bash
 # Check latency percentiles
 psql -d your_database -c "
@@ -958,9 +1005,10 @@ psql -d your_database -c "
 ```
 
 **Thresholds:**
+
 - <20% increase: Acceptable
 - 20-50% increase: Monitor closely, consider optimization
-- >50% increase: Rollback and optimize
+- > 50% increase: Rollback and optimize
 
 ### Issue 5: Inconclusive Results
 
@@ -969,18 +1017,21 @@ psql -d your_database -c "
 **Options:**
 
 **Option A: Keep Control** (Recommended)
+
 ```bash
 # No clear benefit, avoid change risk
 npx tsx server/scripts/rollback-ab-test.ts policy_suggestion 1.1.0
 ```
 
 **Option B: Extend Test**
+
 ```bash
 # Run for another 7 days if trending positive (score +2 to +5)
 # Continue current 80/20 split
 ```
 
 **Option C: Increase Test Traffic**
+
 ```bash
 # Try 50/50 split for faster signal
 npx tsx server/scripts/activate-ab-test.ts policy_suggestion 1.0.0 1.1.0 50
@@ -997,6 +1048,7 @@ npx tsx server/scripts/activate-ab-test.ts policy_suggestion 1.0.0 1.1.0 50
 **Primary Goal: Execute First A/B Test** ✅
 
 **Success Metrics:**
+
 1. ✅ A/B test activated successfully
 2. ✅ Ran for minimum 7 days
 3. ✅ Collected 1,000+ samples per version
@@ -1006,6 +1058,7 @@ npx tsx server/scripts/activate-ab-test.ts policy_suggestion 1.0.0 1.1.0 50
 7. ✅ Lessons documented
 
 **Sprint 2 Complete When:**
+
 - Final decision made (promote or rollback)
 - Changes deployed to production
 - System stable for 24 hours
@@ -1015,18 +1068,21 @@ npx tsx server/scripts/activate-ab-test.ts policy_suggestion 1.0.0 1.1.0 50
 ### Expected Outcomes
 
 **Scenario 1: Successful Promotion (70% probability)**
+
 - v1.1.0 promoted to 100%
 - Rating improved +0.3 to +0.5
 - Team gains confidence in A/B testing process
 - Ready for next template optimization (Sprint 3)
 
 **Scenario 2: Inconclusive (20% probability)**
+
 - Keep v1.0.0 at 100%
 - Lessons learned for v1.1.1 iteration
 - Process validated, prompt needs refinement
 - Plan improved v1.2.0 for next test
 
 **Scenario 3: Rollback (10% probability)**
+
 - v1.0.0 restored to 100%
 - Root cause identified and documented
 - Process still validated (system worked as designed)
@@ -1039,17 +1095,20 @@ npx tsx server/scripts/activate-ab-test.ts policy_suggestion 1.0.0 1.1.0 50
 ## Next Steps After Sprint 2
 
 ### Immediate (Week 3)
+
 1. Sprint 2 retrospective meeting
 2. Update Phase 3 progress tracker
 3. Document lessons learned
 4. Update prompt engineering guide
 
 ### Short-term (Week 4-6)
+
 1. **Sprint 3:** Second A/B test (control_implementation_guidance)
 2. Incorporate Sprint 2 learnings
 3. Refine monitoring and analysis process
 
 ### Long-term (Month 2-3)
+
 1. **Sprint 4:** Third A/B test (control_assessment)
 2. Scale to remaining templates
 3. Optimize based on accumulated data
@@ -1063,6 +1122,6 @@ npx tsx server/scripts/activate-ab-test.ts policy_suggestion 1.0.0 1.1.0 50
 
 ---
 
-*Last Updated: January 6, 2026*
-*Next Review: After Sprint 2 completion*
-*Owner: AI Quality Lead*
+_Last Updated: January 6, 2026_
+_Next Review: After Sprint 2 completion_
+_Owner: AI Quality Lead_

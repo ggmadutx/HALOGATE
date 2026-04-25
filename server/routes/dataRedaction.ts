@@ -14,7 +14,7 @@ async function logAuditEvent(
   resourceType: string,
   resourceId?: string | null,
   resourceName?: string | null,
-  details?: unknown
+  details?: unknown,
 ) {
   try {
     const user = req.user as any;
@@ -23,7 +23,9 @@ async function logAuditEvent(
 
     if (userId) {
       const dbUser = await storage.getUser(userId);
-      userName = dbUser ? `${dbUser.firstName || ''} ${dbUser.lastName || ''}`.trim() || dbUser.email || null : null;
+      userName = dbUser
+        ? `${dbUser.firstName || ""} ${dbUser.lastName || ""}`.trim() || dbUser.email || null
+        : null;
     }
 
     await storage.createAuditLog({
@@ -34,8 +36,8 @@ async function logAuditEvent(
       resourceId: resourceId || null,
       resourceName: resourceName || null,
       details: details || null,
-      ipAddress: req.ip || req.headers['x-forwarded-for']?.toString().split(',')[0] || null,
-      userAgent: req.headers['user-agent'] || null,
+      ipAddress: req.ip || req.headers["x-forwarded-for"]?.toString().split(",")[0] || null,
+      userAgent: req.headers["user-agent"] || null,
     });
   } catch (error) {
     logger.error("Error logging audit event:", error);
@@ -43,12 +45,13 @@ async function logAuditEvent(
 }
 
 export function registerDataRedactionRoutes(app: Express): void {
-
   app.get("/api/data-redaction/profiles", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const orgProfileId = (req as any).orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "Tenant context required" });
-      const profiles = await db.select().from(dataRedactionProfiles)
+      const profiles = await db
+        .select()
+        .from(dataRedactionProfiles)
         .where(eq(dataRedactionProfiles.orgProfileId, orgProfileId));
       res.json(profiles);
     } catch (error) {
@@ -57,29 +60,45 @@ export function registerDataRedactionRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/data-redaction/profiles", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager"), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const orgProfileId = (req as any).orgProfileId;
-      if (!orgProfileId) return res.status(403).json({ error: "Tenant context required" });
-      const { name, rules } = req.body;
-      const [profile] = await db.insert(dataRedactionProfiles).values({
-        orgProfileId,
-        name,
-        rules: rules || [],
-      }).returning();
-      await logAuditEvent(req, "CREATE", "redaction_profile", profile.id, `Created redaction profile: ${name}`);
-      res.status(201).json(profile);
-    } catch (error) {
-      logger.error("Error creating redaction profile:", error);
-      res.status(500).json({ error: "Failed to create redaction profile" });
-    }
-  }));
+  app.post(
+    "/api/data-redaction/profiles",
+    isAuthenticated,
+    requireRole("admin", "compliance_officer", "dpo", "privacy_manager"),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const orgProfileId = (req as any).orgProfileId;
+        if (!orgProfileId) return res.status(403).json({ error: "Tenant context required" });
+        const { name, rules } = req.body;
+        const [profile] = await db
+          .insert(dataRedactionProfiles)
+          .values({
+            orgProfileId,
+            name,
+            rules: rules || [],
+          })
+          .returning();
+        await logAuditEvent(
+          req,
+          "CREATE",
+          "redaction_profile",
+          profile.id,
+          `Created redaction profile: ${name}`,
+        );
+        res.status(201).json(profile);
+      } catch (error) {
+        logger.error("Error creating redaction profile:", error);
+        res.status(500).json({ error: "Failed to create redaction profile" });
+      }
+    }),
+  );
 
   app.get("/api/data-redaction/logs", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const orgProfileId = (req as any).orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "Tenant context required" });
-      const logs = await db.select().from(dataRedactionLogs)
+      const logs = await db
+        .select()
+        .from(dataRedactionLogs)
         .where(eq(dataRedactionLogs.orgProfileId, orgProfileId));
       res.json(logs);
     } catch (error) {

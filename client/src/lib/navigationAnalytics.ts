@@ -50,7 +50,7 @@ class NavigationAnalyticsService {
     domain: string,
     clicks: number,
     userId?: string,
-    role?: string
+    role?: string,
   ): void {
     const event: NavigationEvent = {
       featureId,
@@ -119,14 +119,12 @@ class NavigationAnalyticsService {
       const recent = JSON.parse(localStorage.getItem("recentlyAccessedFeatures") || "[]");
       const features = JSON.parse(localStorage.getItem("featureTitles") || "{}");
 
-      return recent
-        .slice(0, limit)
-        .map((item: any) => ({
-          id: item.id,
-          title: features[item.id] || item.id,
-          path: item.path,
-          timestamp: item.timestamp,
-        }));
+      return recent.slice(0, limit).map((item: any) => ({
+        id: item.id,
+        title: features[item.id] || item.id,
+        path: item.path,
+        timestamp: item.timestamp,
+      }));
     } catch (e) {
       console.error("Failed to get recently accessed features:", e);
       return [];
@@ -161,12 +159,12 @@ class NavigationAnalyticsService {
 
       const totalAccesses = Object.values(usage).reduce(
         (sum: number, count: any) => sum + count,
-        0
+        0,
       ) as number;
 
       const totalClicks = Object.values(clicks).reduce(
         (sum: number, count: any) => sum + count,
-        0
+        0,
       ) as number;
 
       const averageClicks = totalAccesses > 0 ? totalClicks / totalAccesses : 0;
@@ -295,8 +293,7 @@ class NavigationAnalyticsService {
       existingStats.accessCount++;
       existingStats.lastAccessed = event.timestamp;
       existingStats.averageClicksToAccess =
-        (existingStats.averageClicksToAccess * (existingStats.accessCount - 1) +
-          event.clicks) /
+        (existingStats.averageClicksToAccess * (existingStats.accessCount - 1) + event.clicks) /
         existingStats.accessCount;
 
       if (!existingStats.domains.includes(event.domain)) {

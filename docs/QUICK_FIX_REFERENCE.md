@@ -5,12 +5,14 @@
 ## 🔴 CRITICAL PRIORITY FIXES (Deploy in 1-2 days)
 
 ### Fix #1: Policy GET Endpoint Cross-Tenant Access
+
 **File:** `server/routes.ts`
 **Line:** 9575-9587
 **Issue:** No tenant validation on policy access by ID
 **Exploit:** User from Org A can read policies from Org B by guessing policy IDs
 
 **Find and replace:**
+
 ```bash
 # Find the vulnerable function
 grep -n 'app.get("/api/policies/:id"' server/routes.ts
@@ -23,12 +25,14 @@ grep -n 'app.get("/api/policies/:id"' server/routes.ts
 ---
 
 ### Fix #2: Achievements Endpoint Data Leakage
+
 **File:** `server/routes.ts`
 **Line:** 38215-38222
 **Issue:** Loads DSARs, policies, controls from ALL organizations
 **Exploit:** Achievement calculations expose count/metadata of all tenant data
 
 **Find vulnerable queries:**
+
 ```bash
 grep -n "const dsars = await storage.getDsarRequests()" server/routes.ts
 grep -n "const policies = await storage.getPolicies()" server/routes.ts
@@ -40,12 +44,14 @@ grep -n "const controlsData = await db.select().from(controls)" server/routes.ts
 ---
 
 ### Fix #3: getAllUsers() Exposes All Tenants
+
 **File:** `server/storage.ts`
 **Line:** 2058-2060
 **Issue:** Returns users from ALL organizations without filtering
 **Exploit:** Any query calling getAllUsers() leaks cross-tenant user data
 
 **Find:**
+
 ```bash
 grep -n "async getAllUsers():" server/storage.ts
 ```
@@ -53,6 +59,7 @@ grep -n "async getAllUsers():" server/storage.ts
 **Patch:** See `TENANT_ISOLATION_CODE_FIXES.ts` lines 240-270
 
 **Call sites to update:**
+
 ```bash
 # Find all places that call getAllUsers()
 grep -rn "getAllUsers()" server/
@@ -61,12 +68,14 @@ grep -rn "getAllUsers()" server/
 ---
 
 ### Fix #4: getAllTrainingProgress() Cross-Tenant Leak
+
 **File:** `server/storage.ts`
 **Line:** 2276-2278
 **Issue:** Returns training progress from ALL organizations
 **Exploit:** Exposes training completion data across tenants
 
 **Find:**
+
 ```bash
 grep -n "async getAllTrainingProgress():" server/storage.ts
 ```
@@ -78,11 +87,13 @@ grep -n "async getAllTrainingProgress():" server/storage.ts
 ## 🟠 HIGH PRIORITY FIXES (Deploy in 2-3 days)
 
 ### Fix #5: Training Report SQL Injection Risk
+
 **File:** `server/routes.ts`
 **Line:** ~40507
 **Issue:** Raw SQL with user IDs array (potential SQL injection)
 
 **Find:**
+
 ```bash
 grep -n "sql\`\${trainingProgress.userId} = ANY" server/routes.ts
 ```
@@ -92,11 +103,13 @@ grep -n "sql\`\${trainingProgress.userId} = ANY" server/routes.ts
 ---
 
 ### Fix #6: Policy Deployments Missing Error Handling
+
 **File:** `server/routes.ts`
 **Line:** 9515-9520
 **Issue:** Silent failure when orgProfile is null
 
 **Find:**
+
 ```bash
 grep -n "getOrgProfileByUser" server/routes.ts | grep -A5 "library-templates"
 ```
@@ -129,6 +142,7 @@ grep -n "GET /api/auditor-cert/training" server/routes.ts
 ## 📋 TESTING COMMANDS
 
 ### Run Tenant Isolation Tests
+
 ```bash
 # After implementing fixes, run these tests
 npm test -- tenant-isolation.test.ts
@@ -144,6 +158,7 @@ curl -H "Authorization: Bearer $ORG_A_TOKEN" \
 ```
 
 ### Database Query Audit
+
 ```bash
 # Find all db.select() without .where()
 grep -rn "db.select().from" server/ | grep -v ".where"
@@ -158,6 +173,7 @@ grep -rn "storage\.get[A-Z]" server/ | grep -v "orgProfileId"
 ## 🚀 DEPLOYMENT SEQUENCE
 
 ### Phase 1: CRITICAL (Days 1-2)
+
 ```bash
 # 1. Create feature branch
 git checkout -b security/tenant-isolation-fixes
@@ -196,6 +212,7 @@ gh pr create --title "CRITICAL: Tenant Isolation Security Fixes" \
 ```
 
 ### Phase 2: HIGH (Days 3-4)
+
 ```bash
 # Apply Fix #5: SQL injection
 # Edit server/routes.ts line ~40507
@@ -207,6 +224,7 @@ git commit -m "fix(security): high priority tenant isolation improvements"
 ```
 
 ### Phase 3: Documentation (Days 5-6)
+
 ```bash
 # Add security comments to shared endpoints
 # Apply Fix #7

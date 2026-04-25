@@ -49,7 +49,13 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
     country: "Germany",
     countryCode: "DE",
     processingDays: 90,
-    requiredDocuments: ["Business Plan", "AML Policy", "Whitepaper", "Proof of Capital", "Fit & Proper Documentation"],
+    requiredDocuments: [
+      "Business Plan",
+      "AML Policy",
+      "Whitepaper",
+      "Proof of Capital",
+      "Fit & Proper Documentation",
+    ],
     fees: { application: 25000, annual: 15000 },
     contactEmail: "crypto@bafin.de",
     website: "https://www.bafin.de",
@@ -62,12 +68,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Upload all required documents in PDF format",
       "Submit application fee via bank transfer to BaFin",
       "Receive confirmation email with reference number",
-      "Monitor portal for status updates and information requests"
+      "Monitor portal for status updates and information requests",
     ],
     acceptedFormats: ["PDF", "XML", "XBRL", "ZIP"],
     oamCode: "DE_BUNDESANZEIGER",
     oamName: "Bundesanzeiger Verlag",
-    oamSubmissionUrl: "https://publikations-plattform.de/esef/"
+    oamSubmissionUrl: "https://publikations-plattform.de/esef/",
   },
   {
     ncaCode: "AMF",
@@ -75,7 +81,13 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
     country: "France",
     countryCode: "FR",
     processingDays: 120,
-    requiredDocuments: ["Business Plan", "AML Policy", "Whitepaper", "Capital Requirements", "Governance Structure"],
+    requiredDocuments: [
+      "Business Plan",
+      "AML Policy",
+      "Whitepaper",
+      "Capital Requirements",
+      "Governance Structure",
+    ],
     fees: { application: 30000, annual: 20000 },
     contactEmail: "contact@amf-france.org",
     website: "https://www.amf-france.org",
@@ -88,12 +100,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Upload documents via secure upload interface",
       "Pay application fees through GECO payment module",
       "Submit application and await acknowledgment",
-      "Respond to AMF queries within specified deadlines"
+      "Respond to AMF queries within specified deadlines",
     ],
     acceptedFormats: ["PDF", "XHTML", "iXBRL", "ZIP"],
     oamCode: "FR_OAM",
     oamName: "Info-financiere.fr",
-    oamSubmissionUrl: "https://www.info-financiere.fr/"
+    oamSubmissionUrl: "https://www.info-financiere.fr/",
   },
   {
     ncaCode: "CNMV",
@@ -101,7 +113,13 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
     country: "Spain",
     countryCode: "ES",
     processingDays: 90,
-    requiredDocuments: ["Business Plan", "AML Policy", "Whitepaper", "Proof of Capital", "Insurance Documentation"],
+    requiredDocuments: [
+      "Business Plan",
+      "AML Policy",
+      "Whitepaper",
+      "Proof of Capital",
+      "Insurance Documentation",
+    ],
     fees: { application: 20000, annual: 12000 },
     contactEmail: "informacion@cnmv.es",
     website: "https://www.cnmv.es",
@@ -114,12 +132,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Complete online application form in Spanish",
       "Upload required documentation digitally signed",
       "Generate payment order and complete bank transfer",
-      "Track application status via CNMV portal"
+      "Track application status via CNMV portal",
     ],
     acceptedFormats: ["PDF", "XBRL", "ZIP"],
     oamCode: "ES_CNMV",
     oamName: "CNMV Official Registry",
-    oamSubmissionUrl: "https://www.cnmv.es/ipps/"
+    oamSubmissionUrl: "https://www.cnmv.es/ipps/",
   },
   {
     ncaCode: "CONSOB",
@@ -127,7 +145,13 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
     country: "Italy",
     countryCode: "IT",
     processingDays: 100,
-    requiredDocuments: ["Business Plan", "AML Policy", "Whitepaper", "Capital Requirements", "Corporate Structure"],
+    requiredDocuments: [
+      "Business Plan",
+      "AML Policy",
+      "Whitepaper",
+      "Capital Requirements",
+      "Corporate Structure",
+    ],
     fees: { application: 22000, annual: 14000 },
     contactEmail: "consob@consob.it",
     website: "https://www.consob.it",
@@ -140,12 +164,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Upload all required documents with digital signature",
       "Submit application fee via PagoPA system",
       "Receive PEC confirmation with protocol number",
-      "Monitor status and respond to requests via PEC"
+      "Monitor status and respond to requests via PEC",
     ],
     acceptedFormats: ["PDF", "XBRL", "iXBRL", "XML"],
     oamCode: "IT_CONSOB",
     oamName: "CONSOB Storage Mechanism",
-    oamSubmissionUrl: "https://www.consob.it/web/consob/esef"
+    oamSubmissionUrl: "https://www.consob.it/web/consob/esef",
   },
   {
     ncaCode: "AFM",
@@ -166,12 +190,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Complete structured application form",
       "Upload supporting documents in required format",
       "Submit application fee via iDEAL or bank transfer",
-      "Track status through portal notifications"
+      "Track status through portal notifications",
     ],
     acceptedFormats: ["PDF", "XBRL", "XML", "ZIP"],
     oamCode: "NL_AFM",
     oamName: "AFM Regulated Information",
-    oamSubmissionUrl: "https://www.afm.nl/en/professionals/registers/gereglementeerde-informatie"
+    oamSubmissionUrl: "https://www.afm.nl/en/professionals/registers/gereglementeerde-informatie",
   },
   {
     ncaCode: "FSMA",
@@ -179,7 +203,13 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
     country: "Belgium",
     countryCode: "BE",
     processingDays: 90,
-    requiredDocuments: ["Business Plan", "AML Policy", "Whitepaper", "Capital Requirements", "Governance Documentation"],
+    requiredDocuments: [
+      "Business Plan",
+      "AML Policy",
+      "Whitepaper",
+      "Capital Requirements",
+      "Governance Documentation",
+    ],
     fees: { application: 20000, annual: 12000 },
     contactEmail: "info@fsma.be",
     website: "https://www.fsma.be",
@@ -192,12 +222,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Complete application questionnaire",
       "Upload documents via secure upload",
       "Pay fees via wire transfer",
-      "Monitor email for status updates"
+      "Monitor email for status updates",
     ],
     acceptedFormats: ["PDF", "XBRL", "ZIP"],
     oamCode: "BE_STORI",
     oamName: "STORI (Storage of Regulated Information)",
-    oamSubmissionUrl: "https://www.fsma.be/en/stori"
+    oamSubmissionUrl: "https://www.fsma.be/en/stori",
   },
   {
     ncaCode: "FMA",
@@ -218,12 +248,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Complete online application form",
       "Upload required documents",
       "Pay application fee via bank transfer",
-      "Track application via EAP portal"
+      "Track application via EAP portal",
     ],
     acceptedFormats: ["PDF", "XML", "ZIP"],
     oamCode: "AT_OeKB",
     oamName: "Oesterreichische Kontrollbank",
-    oamSubmissionUrl: "https://issuerinfo.oekb.at/"
+    oamSubmissionUrl: "https://issuerinfo.oekb.at/",
   },
   {
     ncaCode: "CBI",
@@ -231,12 +261,19 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
     country: "Ireland",
     countryCode: "IE",
     processingDays: 120,
-    requiredDocuments: ["Business Plan", "AML Policy", "Whitepaper", "Capital Requirements", "Fitness & Probity"],
+    requiredDocuments: [
+      "Business Plan",
+      "AML Policy",
+      "Whitepaper",
+      "Capital Requirements",
+      "Fitness & Probity",
+    ],
     fees: { application: 35000, annual: 25000 },
     contactEmail: "enquiries@centralbank.ie",
     website: "https://www.centralbank.ie",
     submissionMethod: "portal",
-    submissionPortalUrl: "https://www.centralbank.ie/regulation/industry-market-sectors/virtual-asset-service-providers",
+    submissionPortalUrl:
+      "https://www.centralbank.ie/regulation/industry-market-sectors/virtual-asset-service-providers",
     submissionInstructions: [
       "Register for Central Bank Online Reporting System (ONR)",
       "Complete Fitness & Probity pre-approval applications",
@@ -244,12 +281,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Complete detailed application questionnaire",
       "Upload all supporting documentation",
       "Submit application fee via EFT",
-      "Engage with CBI during assessment process"
+      "Engage with CBI during assessment process",
     ],
     acceptedFormats: ["PDF", "XBRL", "iXBRL", "XML"],
     oamCode: "IE_ISE",
     oamName: "Irish Stock Exchange OAM",
-    oamSubmissionUrl: "https://www.ise.ie/oam/"
+    oamSubmissionUrl: "https://www.ise.ie/oam/",
   },
   {
     ncaCode: "CMVM",
@@ -270,12 +307,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Complete application forms in Portuguese",
       "Upload certified documents",
       "Pay via Multibanco or bank transfer",
-      "Monitor CMVM portal for updates"
+      "Monitor CMVM portal for updates",
     ],
     acceptedFormats: ["PDF", "XBRL", "ZIP"],
     oamCode: "PT_CMVM",
     oamName: "CMVM Information System",
-    oamSubmissionUrl: "https://web3.cmvm.pt/sdi/"
+    oamSubmissionUrl: "https://web3.cmvm.pt/sdi/",
   },
   {
     ncaCode: "HCMC",
@@ -296,12 +333,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Transfer application fee to HCMC account",
       "Receive protocol number confirmation",
       "Respond to information requests via email",
-      "Await HCMC decision notification"
+      "Await HCMC decision notification",
     ],
     acceptedFormats: ["PDF", "ZIP"],
     oamCode: "GR_ATHEX",
     oamName: "Athens Exchange OAM",
-    oamSubmissionUrl: "https://www.athexgroup.gr/oam"
+    oamSubmissionUrl: "https://www.athexgroup.gr/oam",
   },
   {
     ncaCode: "KNF",
@@ -309,7 +346,13 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
     country: "Poland",
     countryCode: "PL",
     processingDays: 90,
-    requiredDocuments: ["Business Plan", "AML Policy", "Whitepaper", "Proof of Capital", "IT Security Assessment"],
+    requiredDocuments: [
+      "Business Plan",
+      "AML Policy",
+      "Whitepaper",
+      "Proof of Capital",
+      "IT Security Assessment",
+    ],
     fees: { application: 8000, annual: 5000 },
     contactEmail: "knf@knf.gov.pl",
     website: "https://www.knf.gov.pl",
@@ -322,12 +365,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Complete application in Polish language",
       "Upload required documents with qualified signature",
       "Pay via Polish payment system",
-      "Monitor ESP for status updates"
+      "Monitor ESP for status updates",
     ],
     acceptedFormats: ["PDF", "XBRL", "XML"],
     oamCode: "PL_ESPI",
     oamName: "ESPI Information System",
-    oamSubmissionUrl: "https://www.knf.gov.pl/dla_rynku/ESPI"
+    oamSubmissionUrl: "https://www.knf.gov.pl/dla_rynku/ESPI",
   },
   {
     ncaCode: "CNB",
@@ -348,12 +391,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Complete structured application",
       "Upload documents in Czech",
       "Pay administrative fee",
-      "Track via CNB portal"
+      "Track via CNB portal",
     ],
     acceptedFormats: ["PDF", "XML", "ZIP"],
     oamCode: "CZ_CNB",
     oamName: "CNB OAM",
-    oamSubmissionUrl: "https://oam.cnb.cz/"
+    oamSubmissionUrl: "https://oam.cnb.cz/",
   },
   {
     ncaCode: "MNB",
@@ -374,12 +417,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Complete Hungarian language forms",
       "Upload required documents",
       "Pay fee via bank transfer",
-      "Await MNB decision"
+      "Await MNB decision",
     ],
     acceptedFormats: ["PDF", "XBRL", "ZIP"],
     oamCode: "HU_MNB",
     oamName: "MNB OAM",
-    oamSubmissionUrl: "https://kozzetetelek.mnb.hu/"
+    oamSubmissionUrl: "https://kozzetetelek.mnb.hu/",
   },
   {
     ncaCode: "FSA_DK",
@@ -387,7 +430,13 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
     country: "Denmark",
     countryCode: "DK",
     processingDays: 60,
-    requiredDocuments: ["Business Plan", "AML Policy", "Whitepaper", "Capital Requirements", "Governance Structure"],
+    requiredDocuments: [
+      "Business Plan",
+      "AML Policy",
+      "Whitepaper",
+      "Capital Requirements",
+      "Governance Structure",
+    ],
     fees: { application: 20000, annual: 12000 },
     contactEmail: "finanstilsynet@ftnet.dk",
     website: "https://www.dfsa.dk",
@@ -400,12 +449,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Upload documentation in Danish/English",
       "Pay via Danish payment systems",
       "Monitor Virk.dk for updates",
-      "Respond to DFSA queries"
+      "Respond to DFSA queries",
     ],
     acceptedFormats: ["PDF", "XBRL", "iXBRL", "XML"],
     oamCode: "DK_CVR",
     oamName: "CVR Business Registry",
-    oamSubmissionUrl: "https://datacvr.virk.dk/"
+    oamSubmissionUrl: "https://datacvr.virk.dk/",
   },
   {
     ncaCode: "FIN_FSA",
@@ -426,12 +475,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Upload supporting documents",
       "Pay fee via Finnish banking",
       "Track application status online",
-      "Respond to FIN-FSA requests"
+      "Respond to FIN-FSA requests",
     ],
     acceptedFormats: ["PDF", "XBRL", "XML"],
     oamCode: "FI_NSM",
     oamName: "Nasdaq Nordic OAM",
-    oamSubmissionUrl: "https://www.nasdaq.com/solutions/nordic-oam"
+    oamSubmissionUrl: "https://www.nasdaq.com/solutions/nordic-oam",
   },
   {
     ncaCode: "FI_SE",
@@ -439,7 +488,13 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
     country: "Sweden",
     countryCode: "SE",
     processingDays: 90,
-    requiredDocuments: ["Business Plan", "AML Policy", "Whitepaper", "Capital Requirements", "IT Security"],
+    requiredDocuments: [
+      "Business Plan",
+      "AML Policy",
+      "Whitepaper",
+      "Capital Requirements",
+      "IT Security",
+    ],
     fees: { application: 22000, annual: 14000 },
     contactEmail: "finansinspektionen@fi.se",
     website: "https://www.fi.se",
@@ -452,12 +507,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Upload required documentation",
       "Pay application fee online",
       "Monitor e-Services for status",
-      "Engage with FI during review"
+      "Engage with FI during review",
     ],
     acceptedFormats: ["PDF", "XBRL", "iXBRL", "XML"],
     oamCode: "SE_NSM",
     oamName: "Nasdaq Stockholm OAM",
-    oamSubmissionUrl: "https://www.nasdaq.com/solutions/nordic-oam"
+    oamSubmissionUrl: "https://www.nasdaq.com/solutions/nordic-oam",
   },
   {
     ncaCode: "CSSF",
@@ -465,7 +520,13 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
     country: "Luxembourg",
     countryCode: "LU",
     processingDays: 60,
-    requiredDocuments: ["Business Plan", "AML Policy", "Whitepaper", "Proof of Capital", "Governance"],
+    requiredDocuments: [
+      "Business Plan",
+      "AML Policy",
+      "Whitepaper",
+      "Proof of Capital",
+      "Governance",
+    ],
     fees: { application: 30000, annual: 18000 },
     contactEmail: "direction@cssf.lu",
     website: "https://www.cssf.lu",
@@ -478,12 +539,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Complete comprehensive application",
       "Upload documents via secure upload",
       "Pay fees through Luxembourg banking",
-      "Track via eDesk notifications"
+      "Track via eDesk notifications",
     ],
     acceptedFormats: ["PDF", "XBRL", "iXBRL", "ZIP"],
     oamCode: "LU_OAM",
     oamName: "Luxembourg OAM",
-    oamSubmissionUrl: "https://www.oam.lu/"
+    oamSubmissionUrl: "https://www.oam.lu/",
   },
   {
     ncaCode: "MFSA",
@@ -491,7 +552,13 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
     country: "Malta",
     countryCode: "MT",
     processingDays: 90,
-    requiredDocuments: ["Business Plan", "AML Policy", "Whitepaper", "Capital Requirements", "Technology Audit"],
+    requiredDocuments: [
+      "Business Plan",
+      "AML Policy",
+      "Whitepaper",
+      "Capital Requirements",
+      "Technology Audit",
+    ],
     fees: { application: 25000, annual: 15000 },
     contactEmail: "communications@mfsa.mt",
     website: "https://www.mfsa.mt",
@@ -505,12 +572,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Upload all required documentation",
       "Pay application fee via bank transfer",
       "Respond to MFSA clarification requests",
-      "Attend scheduled MFSA meetings if required"
+      "Attend scheduled MFSA meetings if required",
     ],
     acceptedFormats: ["PDF", "XBRL", "XML", "ZIP"],
     oamCode: "MT_MSE",
     oamName: "Malta Stock Exchange OAM",
-    oamSubmissionUrl: "https://www.borzamalta.com.mt/oam"
+    oamSubmissionUrl: "https://www.borzamalta.com.mt/oam",
   },
   {
     ncaCode: "CYSEC",
@@ -518,7 +585,13 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
     country: "Cyprus",
     countryCode: "CY",
     processingDays: 75,
-    requiredDocuments: ["Business Plan", "AML Policy", "Whitepaper", "Proof of Capital", "Due Diligence"],
+    requiredDocuments: [
+      "Business Plan",
+      "AML Policy",
+      "Whitepaper",
+      "Proof of Capital",
+      "Due Diligence",
+    ],
     fees: { application: 20000, annual: 12000 },
     contactEmail: "info@cysec.gov.cy",
     website: "https://www.cysec.gov.cy",
@@ -532,12 +605,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Upload certified documents",
       "Submit fee via Cyprus banking system",
       "Attend CySEC interview if requested",
-      "Monitor portal for decision"
+      "Monitor portal for decision",
     ],
     acceptedFormats: ["PDF", "XBRL", "ZIP"],
     oamCode: "CY_CSE",
     oamName: "Cyprus Stock Exchange OAM",
-    oamSubmissionUrl: "https://www.cse.com.cy/en-GB/oam/"
+    oamSubmissionUrl: "https://www.cse.com.cy/en-GB/oam/",
   },
   {
     ncaCode: "FKTK",
@@ -558,12 +631,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Upload documents in Latvian",
       "Pay via Latvian banking",
       "Track application online",
-      "Respond to FKTK requests"
+      "Respond to FKTK requests",
     ],
     acceptedFormats: ["PDF", "XML", "ZIP"],
     oamCode: "LV_NSM",
     oamName: "Nasdaq Riga OAM",
-    oamSubmissionUrl: "https://www.nasdaqbaltic.com/"
+    oamSubmissionUrl: "https://www.nasdaqbaltic.com/",
   },
   {
     ncaCode: "LB",
@@ -584,12 +657,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Complete application in English/Lithuanian",
       "Upload required documents",
       "Pay via Lithuanian banking",
-      "Track status and respond to queries"
+      "Track status and respond to queries",
     ],
     acceptedFormats: ["PDF", "XBRL", "ZIP"],
     oamCode: "LT_NSM",
     oamName: "Nasdaq Vilnius OAM",
-    oamSubmissionUrl: "https://www.nasdaqbaltic.com/"
+    oamSubmissionUrl: "https://www.nasdaqbaltic.com/",
   },
   {
     ncaCode: "EFSA",
@@ -597,7 +670,13 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
     country: "Estonia",
     countryCode: "EE",
     processingDays: 60,
-    requiredDocuments: ["Business Plan", "AML Policy", "Whitepaper", "Capital Requirements", "IT Infrastructure"],
+    requiredDocuments: [
+      "Business Plan",
+      "AML Policy",
+      "Whitepaper",
+      "Capital Requirements",
+      "IT Infrastructure",
+    ],
     fees: { application: 12000, annual: 7000 },
     contactEmail: "info@fi.ee",
     website: "https://www.fi.ee",
@@ -609,12 +688,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Upload all required documentation",
       "Pay application fee online",
       "Respond to EFSA information requests",
-      "Await decision notification"
+      "Await decision notification",
     ],
     acceptedFormats: ["PDF", "XBRL", "XML"],
     oamCode: "EE_NSM",
     oamName: "Nasdaq Tallinn OAM",
-    oamSubmissionUrl: "https://www.nasdaqbaltic.com/"
+    oamSubmissionUrl: "https://www.nasdaqbaltic.com/",
   },
   {
     ncaCode: "ASF",
@@ -635,12 +714,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Pay fee to ASF bank account",
       "Receive protocol registration",
       "Respond to ASF queries via email",
-      "Await ASF decision"
+      "Await ASF decision",
     ],
     acceptedFormats: ["PDF", "ZIP"],
     oamCode: "RO_BVB",
     oamName: "Bucharest Stock Exchange OAM",
-    oamSubmissionUrl: "https://www.bvb.ro/OAM"
+    oamSubmissionUrl: "https://www.bvb.ro/OAM",
   },
   {
     ncaCode: "FSC_BG",
@@ -661,12 +740,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Complete Bulgarian language forms",
       "Upload certified documents",
       "Pay via Bulgarian banking",
-      "Monitor for FSC decision"
+      "Monitor for FSC decision",
     ],
     acceptedFormats: ["PDF", "XML", "ZIP"],
     oamCode: "BG_BSE",
     oamName: "Bulgarian Stock Exchange OAM",
-    oamSubmissionUrl: "https://www.bse-sofia.bg/?page=OfficiallyAppointedMechanism"
+    oamSubmissionUrl: "https://www.bse-sofia.bg/?page=OfficiallyAppointedMechanism",
   },
   {
     ncaCode: "HANFA",
@@ -687,12 +766,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Complete Croatian language application",
       "Upload required documentation",
       "Pay application fee",
-      "Await HANFA decision"
+      "Await HANFA decision",
     ],
     acceptedFormats: ["PDF", "XML", "ZIP"],
     oamCode: "HR_ZSE",
     oamName: "Zagreb Stock Exchange OAM",
-    oamSubmissionUrl: "https://www.zse.hr/oam/"
+    oamSubmissionUrl: "https://www.zse.hr/oam/",
   },
   {
     ncaCode: "NBS",
@@ -713,12 +792,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Complete Slovak language forms",
       "Upload certified documents",
       "Pay via Slovak banking",
-      "Track application status"
+      "Track application status",
     ],
     acceptedFormats: ["PDF", "XBRL", "ZIP"],
     oamCode: "SK_BSSE",
     oamName: "Bratislava Stock Exchange OAM",
-    oamSubmissionUrl: "https://www.bsse.sk/oam/"
+    oamSubmissionUrl: "https://www.bsse.sk/oam/",
   },
   {
     ncaCode: "ATVP",
@@ -739,12 +818,12 @@ export const EU_NCA_SEED_DATA: InsertNcaRequirement[] = [
       "Pay application fee online",
       "Track application status",
       "Respond to ATVP queries",
-      "Await decision notification"
+      "Await decision notification",
     ],
     acceptedFormats: ["PDF", "XML", "ZIP"],
     oamCode: "SI_LJSE",
     oamName: "Ljubljana Stock Exchange OAM",
-    oamSubmissionUrl: "https://www.ljse.si/en/oam"
+    oamSubmissionUrl: "https://www.ljse.si/en/oam",
   },
 ];
 
@@ -757,7 +836,9 @@ class NcaPassportService {
     return await storage.getNcaRequirementByCode(ncaCode);
   }
 
-  async validateApplication(application: Partial<InsertNcaPassportApplication>): Promise<ValidationResult> {
+  async validateApplication(
+    application: Partial<InsertNcaPassportApplication>,
+  ): Promise<ValidationResult> {
     const errors: string[] = [];
     const warnings: string[] = [];
 
@@ -834,7 +915,7 @@ class NcaPassportService {
     fromNca: string,
     toNca: string,
     notificationType: "submission" | "acknowledgment" | "query" | "approval" | "rejection",
-    content: Record<string, unknown> = {}
+    content: Record<string, unknown> = {},
   ): Promise<NcaPassportNotification> {
     const notification: InsertNcaPassportNotification = {
       applicationId,
@@ -876,7 +957,7 @@ class NcaPassportService {
         message: "Passport application submitted for review",
         hostNcas: application.hostNcas,
         serviceTypes: application.serviceTypes,
-      }
+      },
     );
 
     return updated;
@@ -905,7 +986,7 @@ class NcaPassportService {
       if (app.status === "approved") {
         activePassports++;
         for (const hostNca of app.hostNcas || []) {
-          const nca = allNcas.find(n => n.ncaCode === hostNca);
+          const nca = allNcas.find((n) => n.ncaCode === hostNca);
           if (nca) {
             coveredCountryCodes.add(nca.countryCode);
           }
@@ -913,7 +994,7 @@ class NcaPassportService {
 
         if (app.expiryDate) {
           const daysRemaining = Math.ceil(
-            (new Date(app.expiryDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+            (new Date(app.expiryDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
           );
           if (daysRemaining <= 90 && daysRemaining > 0) {
             upcomingExpirations.push({
@@ -928,11 +1009,11 @@ class NcaPassportService {
 
       if (app.status === "submitted" || app.status === "under_review") {
         const notifications = await storage.getNcaPassportNotifications(app.id);
-        pendingNotifications += notifications.filter(n => !n.respondedAt).length;
+        pendingNotifications += notifications.filter((n) => !n.respondedAt).length;
       }
     }
 
-    const coverageByCountry = allNcas.map(nca => ({
+    const coverageByCountry = allNcas.map((nca) => ({
       country: nca.country,
       countryCode: nca.countryCode,
       status: coveredCountryCodes.has(nca.countryCode) ? "covered" : "not_covered",

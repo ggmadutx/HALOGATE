@@ -5,7 +5,13 @@
 
 import { storage } from "../storage";
 import OpenAI from "openai";
-import type { OrgProfile, InsertPolicy, InsertDataInventoryItem, InsertPrivacyImpactAssessment, InsertLifecycleTask } from "@shared/schema";
+import type {
+  OrgProfile,
+  InsertPolicy,
+  InsertDataInventoryItem,
+  InsertPrivacyImpactAssessment,
+  InsertLifecycleTask,
+} from "@shared/schema";
 
 function getOpenAIClient(): OpenAI | null {
   if (process.env.OPENAI_API_KEY) {
@@ -16,22 +22,26 @@ function getOpenAIClient(): OpenAI | null {
 
 // Global Privacy Regulations with Halogate Pivot Challenges
 // These define the specific technical compliance requirements for each law
-export const GLOBAL_REGULATIONS: Record<string, {
-  name: string;
-  region: string;
-  scope: string;
-  halogateChallenge: string;
-  consentModel: "opt_in" | "opt_out";
-  dataLocalization: "low" | "medium" | "high" | "very_high";
-  breachWindow: number; // hours
-  shredRequired: boolean;
-}> = {
+export const GLOBAL_REGULATIONS: Record<
+  string,
+  {
+    name: string;
+    region: string;
+    scope: string;
+    halogateChallenge: string;
+    consentModel: "opt_in" | "opt_out";
+    dataLocalization: "low" | "medium" | "high" | "very_high";
+    breachWindow: number; // hours
+    shredRequired: boolean;
+  }
+> = {
   // European "Gold Standards"
   GDPR: {
     name: "General Data Protection Regulation",
     region: "Europe",
     scope: "Protects all residents in the EEA and UK",
-    halogateChallenge: "Right to Erasure: Forces the use of the Crypto-Shredder for wallet-identity link destruction",
+    halogateChallenge:
+      "Right to Erasure: Forces the use of the Crypto-Shredder for wallet-identity link destruction",
     consentModel: "opt_in",
     dataLocalization: "low",
     breachWindow: 72,
@@ -41,7 +51,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "EU Artificial Intelligence Act",
     region: "Europe",
     scope: "Regulates AI models and high-risk algorithmic scoring",
-    halogateChallenge: "Algorithmic Transparency: Requires explainability for automated data processing decisions",
+    halogateChallenge:
+      "Algorithmic Transparency: Requires explainability for automated data processing decisions",
     consentModel: "opt_in",
     dataLocalization: "low",
     breachWindow: 72,
@@ -72,7 +83,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "California Consumer Privacy Act / CPRA",
     region: "Americas",
     scope: "Broadest US rights; includes Do Not Sell/Share",
-    halogateChallenge: "Opt-Out Rights: Requires Global Privacy Control signal detection in browser",
+    halogateChallenge:
+      "Opt-Out Rights: Requires Global Privacy Control signal detection in browser",
     consentModel: "opt_out",
     dataLocalization: "low",
     breachWindow: 72,
@@ -92,7 +104,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "Quebec Law 25",
     region: "Americas",
     scope: "Mandatory Privacy Impact Assessments for Quebec",
-    halogateChallenge: "Automation: Requires Intelligence Engine to generate PIA reports automatically",
+    halogateChallenge:
+      "Automation: Requires Intelligence Engine to generate PIA reports automatically",
     consentModel: "opt_in",
     dataLocalization: "medium",
     breachWindow: 72,
@@ -102,7 +115,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "Lei Geral de Proteção de Dados (Brazil)",
     region: "Americas",
     scope: "Modeled on GDPR but with distinct DPO requirements",
-    halogateChallenge: "Local Representation: Requires a named Data Officer in the Brazil jurisdiction",
+    halogateChallenge:
+      "Local Representation: Requires a named Data Officer in the Brazil jurisdiction",
     consentModel: "opt_in",
     dataLocalization: "medium",
     breachWindow: 72,
@@ -123,7 +137,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "Digital Personal Data Protection Act (India)",
     region: "Asia-Pacific",
     scope: "Heavy penalties; focuses on Data Fiduciaries (2025)",
-    halogateChallenge: "Strict Notification: Mandatory 72-hour reporting for any breach, even low-impact",
+    halogateChallenge:
+      "Strict Notification: Mandatory 72-hour reporting for any breach, even low-impact",
     consentModel: "opt_in",
     dataLocalization: "medium",
     breachWindow: 72,
@@ -133,7 +148,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "Act on Protection of Personal Information (Japan)",
     region: "Asia-Pacific",
     scope: "Focuses on pseudonymized information",
-    halogateChallenge: "Tier 2 Vaulting: Heavily relies on Salted Hashing to meet Japanese standards",
+    halogateChallenge:
+      "Tier 2 Vaulting: Heavily relies on Salted Hashing to meet Japanese standards",
     consentModel: "opt_in",
     dataLocalization: "low",
     breachWindow: 72,
@@ -154,7 +170,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "Protection of Personal Information Act (South Africa)",
     region: "Africa",
     scope: "Focuses on the Responsible Party, similar to GDPR",
-    halogateChallenge: "Direct Marketing Rules: Unique consent requirements for marketing communications",
+    halogateChallenge:
+      "Direct Marketing Rules: Unique consent requirements for marketing communications",
     consentModel: "opt_in",
     dataLocalization: "medium",
     breachWindow: 72,
@@ -164,7 +181,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "Nigeria Data Protection Act 2023",
     region: "Africa",
     scope: "Protects Nigerian citizens regardless of where data is processed",
-    halogateChallenge: "Extraterritorial Reach: Must track data subjects by citizenship not location",
+    halogateChallenge:
+      "Extraterritorial Reach: Must track data subjects by citizenship not location",
     consentModel: "opt_in",
     dataLocalization: "medium",
     breachWindow: 72,
@@ -174,7 +192,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "Personal Data Protection Law (Saudi Arabia/Qatar)",
     region: "Middle East",
     scope: "Significant focus on data localization and national interest",
-    halogateChallenge: "Data Localization: National interest exemptions require careful data routing",
+    halogateChallenge:
+      "Data Localization: National interest exemptions require careful data routing",
     consentModel: "opt_in",
     dataLocalization: "very_high",
     breachWindow: 48,
@@ -216,7 +235,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "UK General Data Protection Regulation",
     region: "Europe",
     scope: "Post-Brexit UK data protection framework mirroring EU GDPR",
-    halogateChallenge: "Dual Compliance: Requires parallel EU/UK data handling for cross-border operations",
+    halogateChallenge:
+      "Dual Compliance: Requires parallel EU/UK data handling for cross-border operations",
     consentModel: "opt_in",
     dataLocalization: "low",
     breachWindow: 72,
@@ -226,7 +246,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "Swiss Federal Act on Data Protection (2023)",
     region: "Europe",
     scope: "Swiss data protection law updated to align with GDPR standards",
-    halogateChallenge: "Adequacy Bridge: Switzerland requires explicit consent mechanisms despite adequacy status",
+    halogateChallenge:
+      "Adequacy Bridge: Switzerland requires explicit consent mechanisms despite adequacy status",
     consentModel: "opt_in",
     dataLocalization: "low",
     breachWindow: 72,
@@ -246,7 +267,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "Digital Operational Resilience Act",
     region: "Europe",
     scope: "EU financial sector ICT risk management and incident reporting",
-    halogateChallenge: "Resilience Testing: Mandatory threat-led penetration testing for crypto platforms",
+    halogateChallenge:
+      "Resilience Testing: Mandatory threat-led penetration testing for crypto platforms",
     consentModel: "opt_in",
     dataLocalization: "low",
     breachWindow: 24,
@@ -257,7 +279,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "Virginia Consumer Data Protection Act",
     region: "Americas",
     scope: "Virginia residents with opt-out rights for data sales/targeted advertising",
-    halogateChallenge: "Opt-Out Mechanism: Requires 45-day response window with opt-out preference signals",
+    halogateChallenge:
+      "Opt-Out Mechanism: Requires 45-day response window with opt-out preference signals",
     consentModel: "opt_out",
     dataLocalization: "low",
     breachWindow: 72,
@@ -277,7 +300,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "Connecticut Data Privacy Act",
     region: "Americas",
     scope: "Connecticut residents with data minimization requirements",
-    halogateChallenge: "Data Minimization: Strict purpose limitation requires granular consent collection",
+    halogateChallenge:
+      "Data Minimization: Strict purpose limitation requires granular consent collection",
     consentModel: "opt_out",
     dataLocalization: "low",
     breachWindow: 72,
@@ -337,7 +361,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "Delaware Personal Data Privacy Act",
     region: "Americas",
     scope: "Delaware residents with corporate-friendly provisions (effective 2025)",
-    halogateChallenge: "Corporate Hub: High volume of incorporated entities requires scaled compliance",
+    halogateChallenge:
+      "Corporate Hub: High volume of incorporated entities requires scaled compliance",
     consentModel: "opt_out",
     dataLocalization: "low",
     breachWindow: 72,
@@ -348,7 +373,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "Singapore Personal Data Protection Act",
     region: "Asia-Pacific",
     scope: "Singapore-based data collection with DNC registry requirements",
-    halogateChallenge: "DNC Registry: Must integrate with national Do Not Call registry for marketing",
+    halogateChallenge:
+      "DNC Registry: Must integrate with national Do Not Call registry for marketing",
     consentModel: "opt_in",
     dataLocalization: "medium",
     breachWindow: 72,
@@ -419,7 +445,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "Nigeria Data Protection Act 2023",
     region: "Africa",
     scope: "Nigerian citizens with NDPC oversight (supersedes former NDPR)",
-    halogateChallenge: "NDPC Registration: Requires registration with Nigeria Data Protection Commission",
+    halogateChallenge:
+      "NDPC Registration: Requires registration with Nigeria Data Protection Commission",
     consentModel: "opt_in",
     dataLocalization: "medium",
     breachWindow: 72,
@@ -439,7 +466,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "Morocco Law 09-08 on Personal Data Protection",
     region: "Africa",
     scope: "Moroccan residents with CNDP authorization requirements",
-    halogateChallenge: "CNDP Authorization: Prior authorization required for sensitive data processing",
+    halogateChallenge:
+      "CNDP Authorization: Prior authorization required for sensitive data processing",
     consentModel: "opt_in",
     dataLocalization: "medium",
     breachWindow: 48,
@@ -449,7 +477,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "Egypt Personal Data Protection Law",
     region: "Africa",
     scope: "Egyptian residents with strict localization for sensitive data",
-    halogateChallenge: "Sensitive Data Localization: Biometric and financial data must stay in Egypt",
+    halogateChallenge:
+      "Sensitive Data Localization: Biometric and financial data must stay in Egypt",
     consentModel: "opt_in",
     dataLocalization: "high",
     breachWindow: 72,
@@ -470,7 +499,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "Bahrain Personal Data Protection Law",
     region: "Middle East",
     scope: "Bahraini residents with PDPA oversight",
-    halogateChallenge: "Cross-Border Controls: Requires adequacy assessment for international transfers",
+    halogateChallenge:
+      "Cross-Border Controls: Requires adequacy assessment for international transfers",
     consentModel: "opt_in",
     dataLocalization: "medium",
     breachWindow: 72,
@@ -532,7 +562,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "ISO/IEC 29100 Privacy Framework",
     region: "Global",
     scope: "International standard with 11 privacy principles",
-    halogateChallenge: "Principle Alignment: Must map controls to 11 standardized privacy principles",
+    halogateChallenge:
+      "Principle Alignment: Must map controls to 11 standardized privacy principles",
     consentModel: "opt_in",
     dataLocalization: "low",
     breachWindow: 72,
@@ -542,7 +573,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     name: "CIS Controls Version 8.1",
     region: "Global",
     scope: "18 security control categories with implementation groups",
-    halogateChallenge: "Implementation Groups: Must assess maturity level (IG1/IG2/IG3) for prioritization",
+    halogateChallenge:
+      "Implementation Groups: Must assess maturity level (IG1/IG2/IG3) for prioritization",
     consentModel: "opt_in",
     dataLocalization: "low",
     breachWindow: 72,
@@ -555,32 +587,112 @@ const POLICY_TEMPLATES: Record<string, { title: string; type: string; regulation
   // Core/Baseline Documents (always included)
   Core: [
     { title: "Privacy Program Charter", type: "governance", regulations: ["ISO 27701", "NIST"] },
-    { title: "Privacy Roles and Responsibilities Matrix", type: "governance", regulations: ["ISO 27701", "GDPR"] },
-    { title: "Data Classification Standard", type: "governance", regulations: ["ISO 27001", "SOC2"] },
-    { title: "Privacy by Design Checklist", type: "governance", regulations: ["GDPR", "ISO 27701"] },
-    { title: "Data Retention Schedule Template", type: "governance", regulations: ["GDPR", "CCPA"] },
-    { title: "Annual Privacy Report Template", type: "governance", regulations: ["ISO 27701", "SOC2"] },
+    {
+      title: "Privacy Roles and Responsibilities Matrix",
+      type: "governance",
+      regulations: ["ISO 27701", "GDPR"],
+    },
+    {
+      title: "Data Classification Standard",
+      type: "governance",
+      regulations: ["ISO 27001", "SOC2"],
+    },
+    {
+      title: "Privacy by Design Checklist",
+      type: "governance",
+      regulations: ["GDPR", "ISO 27701"],
+    },
+    {
+      title: "Data Retention Schedule Template",
+      type: "governance",
+      regulations: ["GDPR", "CCPA"],
+    },
+    {
+      title: "Annual Privacy Report Template",
+      type: "governance",
+      regulations: ["ISO 27701", "SOC2"],
+    },
     { title: "Data Processing Agreement Template", type: "governance", regulations: ["GDPR"] },
-    { title: "Vendor Privacy Risk Assessment Questionnaire", type: "governance", regulations: ["ISO 27001", "SOC2"] },
+    {
+      title: "Vendor Privacy Risk Assessment Questionnaire",
+      type: "governance",
+      regulations: ["ISO 27001", "SOC2"],
+    },
     { title: "Privacy Audit Checklist", type: "governance", regulations: ["ISO 27701", "SOC2"] },
-    { title: "Compliance Self-Assessment Questionnaire", type: "governance", regulations: ["GDPR", "CCPA", "SOC2"] },
-    { title: "On-Chain Data Assessment Checklist", type: "governance", regulations: ["GDPR", "MiCA"] },
-    { title: "Smart Contract Privacy Review Template", type: "governance", regulations: ["GDPR", "MiCA"] },
-    { title: "Data Protection Committee Terms of Reference", type: "governance", regulations: ["ISO 27701", "GDPR"] },
-    { title: "Privacy Maturity Assessment Framework", type: "governance", regulations: ["ISO 27701", "NIST"] },
-    { title: "Access Request Escalation Procedure", type: "operational_sop", regulations: ["GDPR", "CCPA"] },
-    { title: "Privacy Exception Request Process", type: "operational_sop", regulations: ["ISO 27701", "SOC2"] },
+    {
+      title: "Compliance Self-Assessment Questionnaire",
+      type: "governance",
+      regulations: ["GDPR", "CCPA", "SOC2"],
+    },
+    {
+      title: "On-Chain Data Assessment Checklist",
+      type: "governance",
+      regulations: ["GDPR", "MiCA"],
+    },
+    {
+      title: "Smart Contract Privacy Review Template",
+      type: "governance",
+      regulations: ["GDPR", "MiCA"],
+    },
+    {
+      title: "Data Protection Committee Terms of Reference",
+      type: "governance",
+      regulations: ["ISO 27701", "GDPR"],
+    },
+    {
+      title: "Privacy Maturity Assessment Framework",
+      type: "governance",
+      regulations: ["ISO 27701", "NIST"],
+    },
+    {
+      title: "Access Request Escalation Procedure",
+      type: "operational_sop",
+      regulations: ["GDPR", "CCPA"],
+    },
+    {
+      title: "Privacy Exception Request Process",
+      type: "operational_sop",
+      regulations: ["ISO 27701", "SOC2"],
+    },
     { title: "Sub-processor Register Template", type: "vendor_management", regulations: ["GDPR"] },
-    { title: "Standard Contractual Clauses Addendum", type: "vendor_management", regulations: ["GDPR"] },
-    { title: "Data Flow Diagram Template", type: "technical_documentation", regulations: ["GDPR", "ISO 27701"] },
-    { title: "Privacy Architecture Documentation", type: "technical_documentation", regulations: ["ISO 27001", "NIST"] },
-    { title: "API Privacy Specification", type: "technical_documentation", regulations: ["GDPR", "CCPA"] },
-    { title: "Encryption Standards Reference", type: "technical_documentation", regulations: ["NIST", "ISO 27001"] },
-    { title: "Evidence Collection Guide", type: "audit_compliance", regulations: ["SOC2", "ISO 27001"] },
+    {
+      title: "Standard Contractual Clauses Addendum",
+      type: "vendor_management",
+      regulations: ["GDPR"],
+    },
+    {
+      title: "Data Flow Diagram Template",
+      type: "technical_documentation",
+      regulations: ["GDPR", "ISO 27701"],
+    },
+    {
+      title: "Privacy Architecture Documentation",
+      type: "technical_documentation",
+      regulations: ["ISO 27001", "NIST"],
+    },
+    {
+      title: "API Privacy Specification",
+      type: "technical_documentation",
+      regulations: ["GDPR", "CCPA"],
+    },
+    {
+      title: "Encryption Standards Reference",
+      type: "technical_documentation",
+      regulations: ["NIST", "ISO 27001"],
+    },
+    {
+      title: "Evidence Collection Guide",
+      type: "audit_compliance",
+      regulations: ["SOC2", "ISO 27001"],
+    },
   ],
   // European Regulations
   GDPR: [
-    { title: "Data Privacy Governance Policy", type: "internal_data_protection", regulations: ["GDPR"] },
+    {
+      title: "Data Privacy Governance Policy",
+      type: "internal_data_protection",
+      regulations: ["GDPR"],
+    },
     { title: "Data Subject Rights Procedure", type: "external_privacy", regulations: ["GDPR"] },
     { title: "Data Breach Notification Policy", type: "incident_response", regulations: ["GDPR"] },
     { title: "Cross-Border Data Transfer Policy", type: "data_retention", regulations: ["GDPR"] },
@@ -588,54 +700,126 @@ const POLICY_TEMPLATES: Record<string, { title: string; type: string; regulation
     { title: "Crypto-Shredding Execution Policy", type: "data_retention", regulations: ["GDPR"] },
   ],
   "EU AI Act": [
-    { title: "AI System Transparency Policy", type: "external_privacy", regulations: ["EU AI Act"] },
-    { title: "Algorithmic Impact Assessment Procedure", type: "internal_data_protection", regulations: ["EU AI Act"] },
-    { title: "Automated Decision-Making Policy", type: "external_privacy", regulations: ["EU AI Act"] },
+    {
+      title: "AI System Transparency Policy",
+      type: "external_privacy",
+      regulations: ["EU AI Act"],
+    },
+    {
+      title: "Algorithmic Impact Assessment Procedure",
+      type: "internal_data_protection",
+      regulations: ["EU AI Act"],
+    },
+    {
+      title: "Automated Decision-Making Policy",
+      type: "external_privacy",
+      regulations: ["EU AI Act"],
+    },
   ],
   "DMA/DSA": [
     { title: "Platform Interoperability Policy", type: "acceptable_use", regulations: ["DMA/DSA"] },
-    { title: "Dark Pattern Prevention Guidelines", type: "external_privacy", regulations: ["DMA/DSA"] },
+    {
+      title: "Dark Pattern Prevention Guidelines",
+      type: "external_privacy",
+      regulations: ["DMA/DSA"],
+    },
   ],
   ePrivacy: [
-    { title: "Cookie and Tracker Consent Policy", type: "external_privacy", regulations: ["ePrivacy"] },
-    { title: "Metadata Processing Policy", type: "internal_data_protection", regulations: ["ePrivacy"] },
+    {
+      title: "Cookie and Tracker Consent Policy",
+      type: "external_privacy",
+      regulations: ["ePrivacy"],
+    },
+    {
+      title: "Metadata Processing Policy",
+      type: "internal_data_protection",
+      regulations: ["ePrivacy"],
+    },
   ],
   // Americas Regulations
   CCPA: [
-    { title: "California Consumer Privacy Notice", type: "external_privacy", regulations: ["CCPA"] },
+    {
+      title: "California Consumer Privacy Notice",
+      type: "external_privacy",
+      regulations: ["CCPA"],
+    },
     { title: "Do Not Sell My Information Policy", type: "external_privacy", regulations: ["CCPA"] },
-    { title: "Global Privacy Control Implementation", type: "internal_data_protection", regulations: ["CCPA"] },
+    {
+      title: "Global Privacy Control Implementation",
+      type: "internal_data_protection",
+      regulations: ["CCPA"],
+    },
   ],
   MODPA: [
-    { title: "Sensitive Data Handling Policy", type: "internal_data_protection", regulations: ["MODPA"] },
+    {
+      title: "Sensitive Data Handling Policy",
+      type: "internal_data_protection",
+      regulations: ["MODPA"],
+    },
     { title: "Vault Isolation Procedure", type: "data_retention", regulations: ["MODPA"] },
   ],
   "Law 25": [
-    { title: "Quebec Privacy Impact Assessment Policy", type: "internal_data_protection", regulations: ["Law 25"] },
+    {
+      title: "Quebec Privacy Impact Assessment Policy",
+      type: "internal_data_protection",
+      regulations: ["Law 25"],
+    },
     { title: "Quebec Data Handling Notice", type: "external_privacy", regulations: ["Law 25"] },
   ],
   LGPD: [
     { title: "Brazil Data Protection Notice", type: "external_privacy", regulations: ["LGPD"] },
-    { title: "Data Protection Officer Designation", type: "internal_data_protection", regulations: ["LGPD"] },
-    { title: "Brazil Data Subject Rights Procedure", type: "external_privacy", regulations: ["LGPD"] },
+    {
+      title: "Data Protection Officer Designation",
+      type: "internal_data_protection",
+      regulations: ["LGPD"],
+    },
+    {
+      title: "Brazil Data Subject Rights Procedure",
+      type: "external_privacy",
+      regulations: ["LGPD"],
+    },
   ],
   // Asia-Pacific Regulations
   PIPL: [
     { title: "China Data Localization Policy", type: "data_retention", regulations: ["PIPL"] },
-    { title: "Cross-Border Transfer Assessment", type: "internal_data_protection", regulations: ["PIPL"] },
+    {
+      title: "Cross-Border Transfer Assessment",
+      type: "internal_data_protection",
+      regulations: ["PIPL"],
+    },
     { title: "PIPL Data Subject Rights Notice", type: "external_privacy", regulations: ["PIPL"] },
   ],
   DPDPA: [
-    { title: "India Data Fiduciary Obligations", type: "internal_data_protection", regulations: ["DPDPA"] },
-    { title: "Mandatory Breach Notification Procedure", type: "incident_response", regulations: ["DPDPA"] },
+    {
+      title: "India Data Fiduciary Obligations",
+      type: "internal_data_protection",
+      regulations: ["DPDPA"],
+    },
+    {
+      title: "Mandatory Breach Notification Procedure",
+      type: "incident_response",
+      regulations: ["DPDPA"],
+    },
   ],
   APPI: [
-    { title: "Japan Pseudonymization Policy", type: "internal_data_protection", regulations: ["APPI"] },
+    {
+      title: "Japan Pseudonymization Policy",
+      type: "internal_data_protection",
+      regulations: ["APPI"],
+    },
     { title: "APPI Data Subject Rights Notice", type: "external_privacy", regulations: ["APPI"] },
   ],
   "Privacy Act AU": [
-    { title: "Australia Privacy Notice", type: "external_privacy", regulations: ["Privacy Act AU"] },
-    { title: "DSAR Management Procedure", type: "internal_data_protection", regulations: ["Privacy Act AU"] },
+    {
+      title: "Australia Privacy Notice",
+      type: "external_privacy",
+      regulations: ["Privacy Act AU"],
+    },
+    {
+      title: "DSAR Management Procedure",
+      type: "internal_data_protection",
+      regulations: ["Privacy Act AU"],
+    },
   ],
   // Africa & Middle East
   POPIA: [
@@ -644,15 +828,31 @@ const POLICY_TEMPLATES: Record<string, { title: string; type: string; regulation
   ],
   NDPA: [
     { title: "Nigeria Data Protection Notice", type: "external_privacy", regulations: ["NDPA"] },
-    { title: "Nigerian Citizen Data Handling", type: "internal_data_protection", regulations: ["NDPA"] },
+    {
+      title: "Nigerian Citizen Data Handling",
+      type: "internal_data_protection",
+      regulations: ["NDPA"],
+    },
   ],
   PDPL: [
-    { title: "Middle East Data Localization Policy", type: "data_retention", regulations: ["PDPL"] },
-    { title: "National Interest Exemption Procedure", type: "internal_data_protection", regulations: ["PDPL"] },
+    {
+      title: "Middle East Data Localization Policy",
+      type: "data_retention",
+      regulations: ["PDPL"],
+    },
+    {
+      title: "National Interest Exemption Procedure",
+      type: "internal_data_protection",
+      regulations: ["PDPL"],
+    },
   ],
   // Frameworks
   SOC2: [
-    { title: "Information Security Policy", type: "internal_data_protection", regulations: ["SOC2"] },
+    {
+      title: "Information Security Policy",
+      type: "internal_data_protection",
+      regulations: ["SOC2"],
+    },
     { title: "Access Control Policy", type: "internal_data_protection", regulations: ["SOC2"] },
     { title: "Incident Response Plan", type: "incident_response", regulations: ["SOC2"] },
     { title: "Change Management Policy", type: "acceptable_use", regulations: ["SOC2"] },
@@ -666,7 +866,11 @@ const POLICY_TEMPLATES: Record<string, { title: string; type: string; regulation
   MiCA: [
     { title: "Crypto Asset Privacy Policy", type: "external_privacy", regulations: ["MiCA"] },
     { title: "Wallet Data Handling Policy", type: "data_retention", regulations: ["MiCA"] },
-    { title: "Self-Hosted Wallet Due Diligence", type: "internal_data_protection", regulations: ["MiCA"] },
+    {
+      title: "Self-Hosted Wallet Due Diligence",
+      type: "internal_data_protection",
+      regulations: ["MiCA"],
+    },
   ],
 };
 
@@ -786,9 +990,21 @@ const DATA_INVENTORY_TEMPLATES: Record<string, Partial<InsertDataInventoryItem>>
 
 // Playbook mapping based on company type - all 12 playbooks
 const PLAYBOOK_MAPPING: Record<string, string[]> = {
-  defi_protocol: ["chainlinkage", "consent-gate", "smart-contract-privacy", "defi-compliance", "zkp-kyc"],
+  defi_protocol: [
+    "chainlinkage",
+    "consent-gate",
+    "smart-contract-privacy",
+    "defi-compliance",
+    "zkp-kyc",
+  ],
   nft_marketplace: ["consent-gate", "privacy-analytics", "smart-contract-privacy"],
-  custody_provider: ["chainlinkage", "breach-response", "ma-due-diligence", "tradfi-onramp", "post-quantum"],
+  custody_provider: [
+    "chainlinkage",
+    "breach-response",
+    "ma-due-diligence",
+    "tradfi-onramp",
+    "post-quantum",
+  ],
   exchange: ["chainlinkage", "breach-response", "consent-gate", "zkp-kyc", "defi-compliance"],
   payment_processor: ["consent-gate", "privacy-analytics", "breach-response", "tradfi-onramp"],
   infrastructure: ["smart-contract-privacy", "privacy-analytics", "post-quantum", "agentic-ai"],
@@ -857,36 +1073,36 @@ export function getMostStringentCompliance(regulations: string[]): {
   breachWindowHours: number;
   shredRequired: boolean;
   dataLocalization: "low" | "medium" | "high" | "very_high";
-  applicableRegulations: typeof GLOBAL_REGULATIONS[string][];
+  applicableRegulations: (typeof GLOBAL_REGULATIONS)[string][];
 } {
   let consentModel: "opt_in" | "opt_out" = "opt_out";
   let breachWindowHours = 72;
   let shredRequired = false;
   let dataLocalization: "low" | "medium" | "high" | "very_high" = "low";
-  const applicableRegulations: typeof GLOBAL_REGULATIONS[string][] = [];
-  
+  const applicableRegulations: (typeof GLOBAL_REGULATIONS)[string][] = [];
+
   const localizationOrder = ["low", "medium", "high", "very_high"];
-  
+
   for (const reg of regulations) {
     const regData = GLOBAL_REGULATIONS[reg];
     if (regData) {
       applicableRegulations.push(regData);
-      
+
       // If any law requires opt-in, use opt-in globally
       if (regData.consentModel === "opt_in") {
         consentModel = "opt_in";
       }
-      
+
       // Use the shortest breach window
       if (regData.breachWindow < breachWindowHours) {
         breachWindowHours = regData.breachWindow;
       }
-      
+
       // If any law requires shredding, apply globally
       if (regData.shredRequired) {
         shredRequired = true;
       }
-      
+
       // Use the most stringent data localization requirement
       const currentIdx = localizationOrder.indexOf(dataLocalization);
       const newIdx = localizationOrder.indexOf(regData.dataLocalization);
@@ -895,7 +1111,7 @@ export function getMostStringentCompliance(regulations: string[]): {
       }
     }
   }
-  
+
   return {
     consentModel,
     breachWindowHours,
@@ -944,7 +1160,9 @@ export interface GenerationManifest {
 /**
  * Generate a complete privacy program based on onboarding data
  */
-export async function generatePrivacyProgram(profile: OrgProfile): Promise<ProgramGenerationResult> {
+export async function generatePrivacyProgram(
+  profile: OrgProfile,
+): Promise<ProgramGenerationResult> {
   const manifest: GenerationManifest = {
     generatedAt: new Date(),
     orgProfileId: profile.id,
@@ -1036,7 +1254,7 @@ async function generateAIPolicyContent(
   orgName: string,
   companyType: string,
   regulations: string[],
-  _dataCategories: string[]
+  _dataCategories: string[],
 ): Promise<string> {
   // Use pre-filled templates directly - they provide industry-standard content
   // without requiring AI API calls, making the system more reliable and cost-effective
@@ -7173,7 +7391,7 @@ Provides [ORGANIZATION_NAME] with procedures for collecting audit evidence (SOC 
 
 | Role | Name | Signature | Date |
 |------|------|-----------|------|
-| DPO | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |`
+| DPO | [DPO_NAME] | __________ | [EFFECTIVE_DATE] |`,
 };
 
 // Function to substitute organization-specific values into templates
@@ -7182,30 +7400,32 @@ function substituteTemplateValues(
   orgName: string,
   companyType: string,
   regulations: string[],
-  additionalValues: Record<string, string> = {}
+  additionalValues: Record<string, string> = {},
 ): string {
   const today = new Date();
   const reviewDate = new Date(today);
   reviewDate.setFullYear(reviewDate.getFullYear() + 1);
-  
+
   const defaultValues: Record<string, string> = {
     "[ORGANIZATION_NAME]": orgName,
     "[ORGANIZATION_NAME]'s": `${orgName}'s`,
     "[COMPANY_TYPE]": companyType,
-    "[EFFECTIVE_DATE]": today.toISOString().split('T')[0],
-    "[REVIEW_DATE]": reviewDate.toISOString().split('T')[0],
+    "[EFFECTIVE_DATE]": today.toISOString().split("T")[0],
+    "[REVIEW_DATE]": reviewDate.toISOString().split("T")[0],
     "[DPO_NAME]": "[To be assigned - Data Protection Officer]",
-    "[DPO_EMAIL]": "dpo@" + orgName.toLowerCase().replace(/[^a-z0-9]/g, '') + ".com",
+    "[DPO_EMAIL]": "dpo@" + orgName.toLowerCase().replace(/[^a-z0-9]/g, "") + ".com",
     "[CEO_NAME]": "[To be assigned - Chief Executive Officer]",
     "[CISO_NAME]": "[To be assigned - Chief Information Security Officer]",
-    "[PRIVACY_EMAIL]": "privacy@" + orgName.toLowerCase().replace(/[^a-z0-9]/g, '') + ".com",
-    "[SECURITY_EMAIL]": "security@" + orgName.toLowerCase().replace(/[^a-z0-9]/g, '') + ".com",
-    "[LEGAL_EMAIL]": "legal@" + orgName.toLowerCase().replace(/[^a-z0-9]/g, '') + ".com",
-    "[EXEC_EMAIL]": "executive@" + orgName.toLowerCase().replace(/[^a-z0-9]/g, '') + ".com",
-    "[DSAR_PORTAL_URL]": "https://" + orgName.toLowerCase().replace(/[^a-z0-9]/g, '') + ".com/privacy/requests",
+    "[PRIVACY_EMAIL]": "privacy@" + orgName.toLowerCase().replace(/[^a-z0-9]/g, "") + ".com",
+    "[SECURITY_EMAIL]": "security@" + orgName.toLowerCase().replace(/[^a-z0-9]/g, "") + ".com",
+    "[LEGAL_EMAIL]": "legal@" + orgName.toLowerCase().replace(/[^a-z0-9]/g, "") + ".com",
+    "[EXEC_EMAIL]": "executive@" + orgName.toLowerCase().replace(/[^a-z0-9]/g, "") + ".com",
+    "[DSAR_PORTAL_URL]":
+      "https://" + orgName.toLowerCase().replace(/[^a-z0-9]/g, "") + ".com/privacy/requests",
     "[MAILING_ADDRESS]": "[Organization Address - To be completed]",
     "[PHONE_NUMBER]": "[Organization Phone - To be completed]",
-    "[ADDITIONAL_REGULATIONS]": regulations.filter(r => !["GDPR", "CCPA"].includes(r)).join(", ") || "None additional",
+    "[ADDITIONAL_REGULATIONS]":
+      regulations.filter((r) => !["GDPR", "CCPA"].includes(r)).join(", ") || "None additional",
     "[FREQUENCY]": "quarterly",
     "[AUDIT_FREQUENCY]": "annually",
     "[RETENTION_PERIOD]": "7",
@@ -7217,14 +7437,14 @@ function substituteTemplateValues(
     "[OTHER_SERVICES]": "[Additional third-party services]",
     "[PURPOSES]": "[Service purposes]",
     "[PRIVACY_URLS]": "[Third-party privacy policy URLs]",
-    ...additionalValues
+    ...additionalValues,
   };
-  
+
   let result = template;
   for (const [placeholder, value] of Object.entries(defaultValues)) {
     result = result.split(placeholder).join(value);
   }
-  
+
   return result;
 }
 
@@ -7232,14 +7452,14 @@ export function getPrefilledPolicyContent(
   policyTitle: string,
   orgName: string,
   companyType: string,
-  regulations: string[]
+  regulations: string[],
 ): string {
   const template = POLICY_CONTENT_TEMPLATES[policyTitle];
-  
+
   if (template) {
     return substituteTemplateValues(template, orgName, companyType, regulations);
   }
-  
+
   // Fall back to generic template for policies not yet fully templated
   return getGenericPolicyContent(policyTitle, orgName, companyType, regulations);
 }
@@ -7248,12 +7468,12 @@ function getGenericPolicyContent(
   policyTitle: string,
   orgName: string,
   companyType: string,
-  regulations: string[]
+  regulations: string[],
 ): string {
-  const today = new Date().toISOString().split('T')[0];
+  const today = new Date().toISOString().split("T")[0];
   const reviewDate = new Date();
   reviewDate.setFullYear(reviewDate.getFullYear() + 1);
-  
+
   return `# ${policyTitle}
 
 **Document Control**
@@ -7264,7 +7484,7 @@ function getGenericPolicyContent(
 | Classification | Internal |
 | Owner | Data Protection Officer |
 | Effective Date | ${today} |
-| Review Date | ${reviewDate.toISOString().split('T')[0]} |
+| Review Date | ${reviewDate.toISOString().split("T")[0]} |
 
 ## 1. Purpose and Scope
 
@@ -7280,7 +7500,7 @@ This policy applies to:
 
 ### 1.3 Regulatory Framework
 This policy supports compliance with:
-${regulations.map(r => `- ${r}`).join('\n')}
+${regulations.map((r) => `- ${r}`).join("\n")}
 
 ## 2. Policy Statement
 
@@ -7375,14 +7595,14 @@ This policy will be reviewed:
 | DPO | [To be assigned] | __________ | ${today} |
 | CEO | [To be assigned] | __________ | ${today} |
 
-*This policy was automatically generated based on ${orgName}'s compliance requirements for ${regulations.join(', ')}. Review and customize placeholders marked with [ ] before finalizing.*`;
+*This policy was automatically generated based on ${orgName}'s compliance requirements for ${regulations.join(", ")}. Review and customize placeholders marked with [ ] before finalizing.*`;
 }
 
 async function generatePolicies(profile: OrgProfile, manifest: GenerationManifest): Promise<any[]> {
   const regulations = (profile.regulations as string[]) || [];
   const companyType = profile.companyType || "blockchain company";
   const orgName = profile.name || "Organization";
-  
+
   const policiesToCreate: Set<string> = new Set();
   const policyDetails: { title: string; type: string; reason: string }[] = [];
 
@@ -7423,7 +7643,7 @@ async function generatePolicies(profile: OrgProfile, manifest: GenerationManifes
         policy.title,
         orgName,
         companyType,
-        regulations
+        regulations,
       );
 
       const newPolicy = await storage.createPolicy({
@@ -7448,7 +7668,10 @@ async function generatePolicies(profile: OrgProfile, manifest: GenerationManifes
   return created;
 }
 
-async function generateDataInventory(profile: OrgProfile, manifest: GenerationManifest): Promise<any[]> {
+async function generateDataInventory(
+  profile: OrgProfile,
+  manifest: GenerationManifest,
+): Promise<any[]> {
   const dataCategories = (profile.dataCategories as string[]) || [];
   const created: any[] = [];
 
@@ -7483,27 +7706,41 @@ async function generateDataInventory(profile: OrgProfile, manifest: GenerationMa
   return created;
 }
 
-function getPIATemplateContent(activityType: string, orgName: string, crossBorder: boolean = false): Partial<InsertPrivacyImpactAssessment> {
-  const activityDisplayName = DATA_INVENTORY_TEMPLATES[activityType]?.dataType || activityType.replace(/_/g, " ");
-  const isBlockchainRelated = ["wallet_addresses", "transaction_hashes", "private_keys", "seed_phrases"].includes(activityType);
+function getPIATemplateContent(
+  activityType: string,
+  orgName: string,
+  crossBorder: boolean = false,
+): Partial<InsertPrivacyImpactAssessment> {
+  const activityDisplayName =
+    DATA_INVENTORY_TEMPLATES[activityType]?.dataType || activityType.replace(/_/g, " ");
+  const isBlockchainRelated = [
+    "wallet_addresses",
+    "transaction_hashes",
+    "private_keys",
+    "seed_phrases",
+  ].includes(activityType);
   const isKycRelated = ["kyc_data", "biometric_data"].includes(activityType);
-  
-  const blockchainGuidance = isBlockchainRelated ? `
+
+  const blockchainGuidance = isBlockchainRelated
+    ? `
 ### Blockchain-Specific Considerations
 - **On-Chain vs Off-Chain Separation**: Document which data elements are stored on-chain (immutable) vs off-chain (deletable)
 - **Wallet-to-Identity Linkability**: Assess the risk of correlating wallet addresses to real-world identities through transaction patterns or third-party services
 - **Immutability Impact**: Blockchain data cannot be modified or deleted; ensure no PII is written directly to the ledger
 - **Smart Contract Data Emission**: Review smart contract events and logs for unintended PII exposure
 - **Crypto-Shredding Readiness**: Confirm off-chain data is encrypted with keys that can be destroyed to achieve cryptographic erasure
-` : "";
+`
+    : "";
 
-  const kycGuidance = isKycRelated ? `
+  const kycGuidance = isKycRelated
+    ? `
 ### KYC/AML Compliance Considerations
 - **Regulatory Retention Requirements**: Balance GDPR erasure rights with AML record-keeping obligations (typically 5-7 years)
 - **Identity Document Handling**: Assess storage and transmission security for identity verification documents
 - **Third-Party KYC Providers**: Document data sharing with identity verification vendors and their sub-processors
 - **Biometric Template Storage**: If applicable, document biometric template generation, storage, and deletion procedures
-` : "";
+`
+    : "";
 
   return {
     projectDescription: `## 1. Purpose and Scope
@@ -7783,39 +8020,48 @@ Since on-chain data is immutable, crypto-shredding is the primary erasure mechan
       {
         risk: "Unauthorized access to personal data",
         impact: "High",
-        mitigation: "Implement role-based access control (RBAC), multi-factor authentication, and access logging per ISO 27001 Annex A.9"
+        mitigation:
+          "Implement role-based access control (RBAC), multi-factor authentication, and access logging per ISO 27001 Annex A.9",
       },
       {
-        risk: isBlockchainRelated ? "Wallet-to-identity correlation attack" : "Personal data breach through external attack",
+        risk: isBlockchainRelated
+          ? "Wallet-to-identity correlation attack"
+          : "Personal data breach through external attack",
         impact: "High",
-        mitigation: isBlockchainRelated 
+        mitigation: isBlockchainRelated
           ? "Implement address rotation, privacy-preserving transaction techniques, and minimize on-chain linkable data"
-          : "Deploy defense-in-depth security controls, encryption at rest and in transit, and intrusion detection systems"
+          : "Deploy defense-in-depth security controls, encryption at rest and in transit, and intrusion detection systems",
       },
       {
-        risk: isBlockchainRelated ? "Immutable PII exposure on blockchain" : "Excessive data retention beyond necessity",
+        risk: isBlockchainRelated
+          ? "Immutable PII exposure on blockchain"
+          : "Excessive data retention beyond necessity",
         impact: isBlockchainRelated ? "Critical" : "Medium",
         mitigation: isBlockchainRelated
           ? "Pre-deployment smart contract audit, event emission review, and mandatory crypto-shredding architecture for off-chain data"
-          : "Implement automated retention policies with data lifecycle management and scheduled deletion jobs"
+          : "Implement automated retention policies with data lifecycle management and scheduled deletion jobs",
       },
       {
         risk: "Third-party vendor data exposure",
         impact: "Medium",
-        mitigation: "Conduct vendor privacy assessments, require DPAs with sub-processor clauses, and implement data processing audit rights"
+        mitigation:
+          "Conduct vendor privacy assessments, require DPAs with sub-processor clauses, and implement data processing audit rights",
       },
       {
-        risk: crossBorder ? "Cross-border transfer compliance failure" : "Inadequate consent management",
+        risk: crossBorder
+          ? "Cross-border transfer compliance failure"
+          : "Inadequate consent management",
         impact: "Medium",
         mitigation: crossBorder
           ? "Implement Standard Contractual Clauses (SCCs), Transfer Impact Assessments, and data localization where required"
-          : "Deploy granular consent management system with version control and withdrawal mechanisms"
+          : "Deploy granular consent management system with version control and withdrawal mechanisms",
       },
       {
         risk: "DSAR fulfillment failure",
         impact: "Medium",
-        mitigation: "Implement automated DSAR workflow with 30-day SLA tracking, data mapping for complete response, and verification procedures"
-      }
+        mitigation:
+          "Implement automated DSAR workflow with 30-day SLA tracking, data mapping for complete response, and verification procedures",
+      },
     ],
 
     dataLifecycleMapping: [
@@ -7824,23 +8070,33 @@ Since on-chain data is immutable, crypto-shredding is the primary erasure mechan
         type: DATA_INVENTORY_TEMPLATES[activityType]?.classification || "confidential",
         source: `${orgName} - Direct collection`,
         storageLocation: DATA_INVENTORY_TEMPLATES[activityType]?.storageLocation || "off_chain",
-        retentionPeriod: DATA_INVENTORY_TEMPLATES[activityType]?.retentionPeriod || "To be determined per regulatory requirements"
+        retentionPeriod:
+          DATA_INVENTORY_TEMPLATES[activityType]?.retentionPeriod ||
+          "To be determined per regulatory requirements",
       },
-      ...(isBlockchainRelated ? [{
-        dataElement: "Transaction References",
-        type: "internal",
-        source: "Blockchain Protocol",
-        storageLocation: "on_chain",
-        retentionPeriod: "Immutable - on-chain data cannot be deleted"
-      }] : []),
-      ...(isKycRelated ? [{
-        dataElement: "Identity Verification Records",
-        type: "confidential",
-        source: "KYC Provider / Direct Upload",
-        storageLocation: "off_chain",
-        retentionPeriod: "5-7 years per AML regulations, then crypto-shredded"
-      }] : [])
-    ]
+      ...(isBlockchainRelated
+        ? [
+            {
+              dataElement: "Transaction References",
+              type: "internal",
+              source: "Blockchain Protocol",
+              storageLocation: "on_chain",
+              retentionPeriod: "Immutable - on-chain data cannot be deleted",
+            },
+          ]
+        : []),
+      ...(isKycRelated
+        ? [
+            {
+              dataElement: "Identity Verification Records",
+              type: "confidential",
+              source: "KYC Provider / Direct Upload",
+              storageLocation: "off_chain",
+              retentionPeriod: "5-7 years per AML regulations, then crypto-shredded",
+            },
+          ]
+        : []),
+    ],
   };
 }
 
@@ -7862,12 +8118,13 @@ async function generatePIAs(profile: OrgProfile, manifest: GenerationManifest): 
   let piaCounter = 1;
 
   for (const activity of uniquePias) {
-    const title = activity === "general_processing" 
-      ? "General Data Processing Assessment" 
-      : `${DATA_INVENTORY_TEMPLATES[activity]?.dataType || activity} Processing Assessment`;
+    const title =
+      activity === "general_processing"
+        ? "General Data Processing Assessment"
+        : `${DATA_INVENTORY_TEMPLATES[activity]?.dataType || activity} Processing Assessment`;
 
     const year = new Date().getFullYear();
-    const assessmentNumber = `PIA-${year}-${String(piaCounter).padStart(3, '0')}`;
+    const assessmentNumber = `PIA-${year}-${String(piaCounter).padStart(3, "0")}`;
 
     const templateContent = getPIATemplateContent(activity, orgName, crossBorder);
 
@@ -7896,19 +8153,22 @@ async function generatePIAs(profile: OrgProfile, manifest: GenerationManifest): 
   return created;
 }
 
-async function spawnPlaybooks(profile: OrgProfile, manifest: GenerationManifest): Promise<string[]> {
+async function spawnPlaybooks(
+  profile: OrgProfile,
+  manifest: GenerationManifest,
+): Promise<string[]> {
   const companyType = profile.companyType || "other";
   const regulations = (profile.regulations as string[]) || [];
-  
+
   // Merge recommendations from company type AND regulations (intelligent automation)
   const companyPlaybooks = PLAYBOOK_MAPPING[companyType] || ["consent-gate"];
   const regulationPlaybooks: string[] = [];
-  
+
   for (const reg of regulations) {
     const regBooks = REGULATION_PLAYBOOK_MAPPING[reg] || [];
     regulationPlaybooks.push(...regBooks);
   }
-  
+
   // Deduplicate and merge - company type first, then regulation-based
   const allPlaybooks = Array.from(new Set([...companyPlaybooks, ...regulationPlaybooks]));
   const spawned: string[] = [];
@@ -7917,13 +8177,15 @@ async function spawnPlaybooks(profile: OrgProfile, manifest: GenerationManifest)
     try {
       let scenario;
       let reason = `Recommended for ${companyType} organizations`;
-      
+
       // Determine reason based on source
-      const fromRegulation = regulations.find(r => REGULATION_PLAYBOOK_MAPPING[r]?.includes(playbookType));
+      const fromRegulation = regulations.find((r) =>
+        REGULATION_PLAYBOOK_MAPPING[r]?.includes(playbookType),
+      );
       if (fromRegulation && !companyPlaybooks.includes(playbookType)) {
         reason = `Required for ${fromRegulation} compliance`;
       }
-      
+
       switch (playbookType) {
         case "chainlinkage":
           scenario = await storage.seedChainLinkageScenario();
@@ -7984,9 +8246,12 @@ async function spawnPlaybooks(profile: OrgProfile, manifest: GenerationManifest)
   return spawned;
 }
 
-async function generatePrivacyControls(profile: OrgProfile, manifest: GenerationManifest): Promise<number> {
+async function generatePrivacyControls(
+  profile: OrgProfile,
+  manifest: GenerationManifest,
+): Promise<number> {
   const regulations = (profile.regulations as string[]) || [];
-  
+
   // Check if privacy controls exist, they are seeded via API route
   try {
     const existing = await storage.getPrivacyControls();
@@ -8012,7 +8277,10 @@ async function generatePrivacyControls(profile: OrgProfile, manifest: Generation
   }
 }
 
-async function generateTraining(profile: OrgProfile, manifest: GenerationManifest): Promise<number> {
+async function generateTraining(
+  profile: OrgProfile,
+  manifest: GenerationManifest,
+): Promise<number> {
   try {
     const existing = await storage.getTrainingModules();
     if (existing.length === 0) {
@@ -8036,7 +8304,10 @@ async function generateTraining(profile: OrgProfile, manifest: GenerationManifes
   }
 }
 
-async function generateLifecycleTasks(profile: OrgProfile, manifest: GenerationManifest): Promise<any[]> {
+async function generateLifecycleTasks(
+  profile: OrgProfile,
+  manifest: GenerationManifest,
+): Promise<any[]> {
   const priorityAreas = (profile.priorityAreas as string[]) || [];
   const tasks: InsertLifecycleTask[] = [];
 
@@ -8178,17 +8449,20 @@ async function generateLifecycleTasks(profile: OrgProfile, manifest: GenerationM
 // ============================================
 
 // RoPA Templates - Records of Processing Activities based on data categories
-const ROPA_TEMPLATES: Record<string, {
-  processingActivityName: string;
-  department: string;
-  categoriesOfDataSubjects: string[];
-  categoriesOfPersonalData: string[];
-  processingPurposes: string[];
-  legalBasis: string;
-  retentionPeriod: string;
-  technicalMeasures: string[];
-  organizationalMeasures: string[];
-}> = {
+const ROPA_TEMPLATES: Record<
+  string,
+  {
+    processingActivityName: string;
+    department: string;
+    categoriesOfDataSubjects: string[];
+    categoriesOfPersonalData: string[];
+    processingPurposes: string[];
+    legalBasis: string;
+    retentionPeriod: string;
+    technicalMeasures: string[];
+    organizationalMeasures: string[];
+  }
+> = {
   wallet_addresses: {
     processingActivityName: "Wallet Address Processing",
     department: "Platform Operations",
@@ -8208,7 +8482,12 @@ const ROPA_TEMPLATES: Record<string, {
     processingPurposes: ["identity_verification", "aml_compliance", "regulatory_reporting"],
     legalBasis: "legal_obligation",
     retentionPeriod: "5-7 years after account closure (per AML requirements)",
-    technicalMeasures: ["encryption_at_rest", "encryption_in_transit", "secure_vault", "access_control"],
+    technicalMeasures: [
+      "encryption_at_rest",
+      "encryption_in_transit",
+      "secure_vault",
+      "access_control",
+    ],
     organizationalMeasures: ["need_to_know_access", "background_checks", "compliance_training"],
   },
   biometric_data: {
@@ -8246,7 +8525,10 @@ const ROPA_TEMPLATES: Record<string, {
   },
 };
 
-async function generateRopaRecords(profile: OrgProfile, manifest: GenerationManifest): Promise<any[]> {
+async function generateRopaRecords(
+  profile: OrgProfile,
+  manifest: GenerationManifest,
+): Promise<any[]> {
   const dataCategories = (profile.dataCategories as string[]) || [];
   const created: any[] = [];
 
@@ -8256,7 +8538,7 @@ async function generateRopaRecords(profile: OrgProfile, manifest: GenerationMani
       try {
         const record = await storage.createRopaRecord({
           processingActivityName: template.processingActivityName,
-          description: `Processing of ${category} for ${profile.name || 'Organization'}`,
+          description: `Processing of ${category} for ${profile.name || "Organization"}`,
           department: template.department,
           role: "controller",
           controllerName: profile.name || "Organization",
@@ -8292,14 +8574,16 @@ async function generateRopaRecords(profile: OrgProfile, manifest: GenerationMani
 const COOKIE_CATEGORY_TEMPLATES = [
   {
     name: "necessary",
-    description: "Essential cookies required for the website to function. These cannot be disabled.",
+    description:
+      "Essential cookies required for the website to function. These cannot be disabled.",
     isRequired: true,
     defaultEnabled: true,
     cookies: ["session_id", "csrf_token", "auth_token", "cookie_consent"],
   },
   {
     name: "functional",
-    description: "Cookies that enable enhanced functionality and personalization, such as language preferences.",
+    description:
+      "Cookies that enable enhanced functionality and personalization, such as language preferences.",
     isRequired: false,
     defaultEnabled: false,
     cookies: ["language_preference", "theme_preference", "timezone"],
@@ -8313,7 +8597,8 @@ const COOKIE_CATEGORY_TEMPLATES = [
   },
   {
     name: "marketing",
-    description: "Cookies used to deliver relevant advertisements and track ad campaign performance.",
+    description:
+      "Cookies used to deliver relevant advertisements and track ad campaign performance.",
     isRequired: false,
     defaultEnabled: false,
     cookies: ["_fbp", "ads_tracking", "remarketing_tag"],
@@ -8348,15 +8633,18 @@ async function generateCookieCategories(manifest: GenerationManifest): Promise<a
 }
 
 // Vendor Templates based on company type
-const VENDOR_TEMPLATES: Record<string, {
-  name: string;
-  description: string;
-  vendorType: string;
-  headquartersCountry: string;
-  dataTypesProcessed: string[];
-  processingPurposes: string[];
-  certifications: string[];
-}[]> = {
+const VENDOR_TEMPLATES: Record<
+  string,
+  {
+    name: string;
+    description: string;
+    vendorType: string;
+    headquartersCountry: string;
+    dataTypesProcessed: string[];
+    processingPurposes: string[];
+    certifications: string[];
+  }[]
+> = {
   defi_protocol: [
     {
       name: "Chain Analytics Provider",
@@ -8439,7 +8727,10 @@ const VENDOR_TEMPLATES: Record<string, {
   ],
 };
 
-async function generateVendorTemplates(profile: OrgProfile, manifest: GenerationManifest): Promise<any[]> {
+async function generateVendorTemplates(
+  profile: OrgProfile,
+  manifest: GenerationManifest,
+): Promise<any[]> {
   const companyType = profile.companyType || "other";
   const templates = VENDOR_TEMPLATES[companyType] || [];
   const created: any[] = [];
@@ -8473,31 +8764,48 @@ async function generateVendorTemplates(profile: OrgProfile, manifest: Generation
 }
 
 // Privacy Risk Templates based on data categories and regulations
-const PRIVACY_RISK_TEMPLATES: Record<string, {
-  title: string;
-  description: string;
-  category: "data_breach" | "non_compliance" | "consent_failure" | "vendor_risk" | "cross_border_transfer" | "unauthorized_access" | "transparency_failure" | "rights_violation" | "data_quality" | "retention_violation";
-  likelihoodScore: number;
-  impactScore: number;
-  mitigationPlan: string;
-  mitigationControls: string[];
-}> = {
+const PRIVACY_RISK_TEMPLATES: Record<
+  string,
+  {
+    title: string;
+    description: string;
+    category:
+      | "data_breach"
+      | "non_compliance"
+      | "consent_failure"
+      | "vendor_risk"
+      | "cross_border_transfer"
+      | "unauthorized_access"
+      | "transparency_failure"
+      | "rights_violation"
+      | "data_quality"
+      | "retention_violation";
+    likelihoodScore: number;
+    impactScore: number;
+    mitigationPlan: string;
+    mitigationControls: string[];
+  }
+> = {
   wallet_addresses: {
     title: "Wallet-Identity Linkage Risk",
-    description: "Risk of unintended correlation between wallet addresses and personal identity, violating privacy expectations",
+    description:
+      "Risk of unintended correlation between wallet addresses and personal identity, violating privacy expectations",
     category: "transparency_failure",
     likelihoodScore: 3,
     impactScore: 4,
-    mitigationPlan: "Implement Crypto-Shredder to break wallet-identity links when erasure is requested",
+    mitigationPlan:
+      "Implement Crypto-Shredder to break wallet-identity links when erasure is requested",
     mitigationControls: ["PC-02", "PC-03"],
   },
   kyc_data: {
     title: "KYC Data Breach Risk",
-    description: "High-value target for attackers due to concentration of identity documents and PII",
+    description:
+      "High-value target for attackers due to concentration of identity documents and PII",
     category: "data_breach",
     likelihoodScore: 3,
     impactScore: 5,
-    mitigationPlan: "Implement tiered data vault with encryption at rest, strict access controls, and continuous monitoring",
+    mitigationPlan:
+      "Implement tiered data vault with encryption at rest, strict access controls, and continuous monitoring",
     mitigationControls: ["PC-03", "PC-05", "CIS-3.6"],
   },
   biometric_data: {
@@ -8506,16 +8814,19 @@ const PRIVACY_RISK_TEMPLATES: Record<string, {
     category: "data_breach",
     likelihoodScore: 2,
     impactScore: 5,
-    mitigationPlan: "Process biometrics on-device only, store only hashes, implement liveness detection",
+    mitigationPlan:
+      "Process biometrics on-device only, store only hashes, implement liveness detection",
     mitigationControls: ["PC-03", "PC-05"],
   },
   transaction_data: {
     title: "On-Chain Data Immutability Risk",
-    description: "Transaction data on public blockchains cannot be deleted, creating GDPR erasure challenges",
+    description:
+      "Transaction data on public blockchains cannot be deleted, creating GDPR erasure challenges",
     category: "rights_violation",
     likelihoodScore: 4,
     impactScore: 3,
-    mitigationPlan: "Minimize on-chain PII, use off-chain storage with on-chain hashes, implement Crypto-Shredder",
+    mitigationPlan:
+      "Minimize on-chain PII, use off-chain storage with on-chain hashes, implement Crypto-Shredder",
     mitigationControls: ["PC-02", "PC-04"],
   },
   cross_border_general: {
@@ -8524,12 +8835,16 @@ const PRIVACY_RISK_TEMPLATES: Record<string, {
     category: "cross_border_transfer",
     likelihoodScore: 3,
     impactScore: 4,
-    mitigationPlan: "Conduct Transfer Impact Assessments, implement supplementary measures, use EU-based processors where possible",
+    mitigationPlan:
+      "Conduct Transfer Impact Assessments, implement supplementary measures, use EU-based processors where possible",
     mitigationControls: ["PC-01", "PC-06"],
   },
 };
 
-async function generatePrivacyRisks(profile: OrgProfile, manifest: GenerationManifest): Promise<any[]> {
+async function generatePrivacyRisks(
+  profile: OrgProfile,
+  manifest: GenerationManifest,
+): Promise<any[]> {
   const dataCategories = (profile.dataCategories as string[]) || [];
   const crossBorder = profile.crossBorderTransfers || false;
   const created: any[] = [];
@@ -8540,7 +8855,7 @@ async function generatePrivacyRisks(profile: OrgProfile, manifest: GenerationMan
     if (template) {
       try {
         const risk = await storage.createPrivacyRisk({
-          riskId: `PR-${String(riskCounter).padStart(3, '0')}`,
+          riskId: `PR-${String(riskCounter).padStart(3, "0")}`,
           title: template.title,
           description: template.description,
           category: template.category,
@@ -8549,9 +8864,14 @@ async function generatePrivacyRisks(profile: OrgProfile, manifest: GenerationMan
           likelihoodScore: template.likelihoodScore,
           impactScore: template.impactScore,
           inherentRiskScore: template.likelihoodScore * template.impactScore,
-          inherentRiskLevel: template.likelihoodScore * template.impactScore >= 15 ? "critical" :
-                            template.likelihoodScore * template.impactScore >= 10 ? "high" :
-                            template.likelihoodScore * template.impactScore >= 5 ? "medium" : "low",
+          inherentRiskLevel:
+            template.likelihoodScore * template.impactScore >= 15
+              ? "critical"
+              : template.likelihoodScore * template.impactScore >= 10
+                ? "high"
+                : template.likelihoodScore * template.impactScore >= 5
+                  ? "medium"
+                  : "low",
           treatmentStrategy: "mitigate",
           mitigationPlan: template.mitigationPlan,
           mitigationControls: template.mitigationControls,
@@ -8578,7 +8898,7 @@ async function generatePrivacyRisks(profile: OrgProfile, manifest: GenerationMan
     const cbTemplate = PRIVACY_RISK_TEMPLATES.cross_border_general;
     try {
       const risk = await storage.createPrivacyRisk({
-        riskId: `PR-${String(riskCounter).padStart(3, '0')}`,
+        riskId: `PR-${String(riskCounter).padStart(3, "0")}`,
         title: cbTemplate.title,
         description: cbTemplate.description,
         category: cbTemplate.category,

@@ -13,10 +13,7 @@ import {
 import { ArrowRight, Sparkles, X, CheckCircle2 } from "lucide-react";
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
-import {
-  type AdminArchetypeId,
-  ADMIN_ARCHETYPES,
-} from "@/lib/adminArchetypes";
+import { type AdminArchetypeId, ADMIN_ARCHETYPES } from "@/lib/adminArchetypes";
 import { useAdminArchetype, useAdminJourneyProgress } from "@/hooks/useAdminArchetype";
 
 export function AdminArchetypeSelectorDialog({
@@ -33,9 +30,12 @@ export function AdminArchetypeSelectorDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle data-testid="text-admin-archetype-dialog-title">Select Your Admin Role</DialogTitle>
+          <DialogTitle data-testid="text-admin-archetype-dialog-title">
+            Select Your Admin Role
+          </DialogTitle>
           <DialogDescription>
-            Choose your primary function to personalize navigation, quick actions, and workflow guidance.
+            Choose your primary function to personalize navigation, quick actions, and workflow
+            guidance.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-3 mt-2">
@@ -59,7 +59,9 @@ export function AdminArchetypeSelectorDialog({
                     {arch.name}
                   </h3>
                   <p className="text-xs text-muted-foreground mt-0.5">{arch.tagline}</p>
-                  <p className="text-xs text-muted-foreground/70 mt-1 line-clamp-2">{arch.description}</p>
+                  <p className="text-xs text-muted-foreground/70 mt-1 line-clamp-2">
+                    {arch.description}
+                  </p>
                 </div>
                 <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity mt-1 shrink-0" />
               </button>
@@ -81,7 +83,10 @@ export function AdminArchetypeBanner() {
 
   return (
     <>
-      <Card className="border-primary/20 bg-gradient-to-r from-primary/5 to-transparent" data-testid="card-admin-archetype-banner">
+      <Card
+        className="border-primary/20 bg-gradient-to-r from-primary/5 to-transparent"
+        data-testid="card-admin-archetype-banner"
+      >
         <CardContent className="p-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
@@ -89,7 +94,9 @@ export function AdminArchetypeBanner() {
                 <Icon className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <h3 className="font-semibold text-sm" data-testid="text-admin-archetype-name">{archetype.name}</h3>
+                <h3 className="font-semibold text-sm" data-testid="text-admin-archetype-name">
+                  {archetype.name}
+                </h3>
                 <p className="text-xs text-muted-foreground truncate">{archetype.tagline}</p>
               </div>
             </div>
@@ -131,11 +138,14 @@ export function AdminQuickActions() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {archetype.quickActions.map((action) => (
             <Link key={action.href} href={action.href}>
-              <button className="w-full p-3 rounded-lg border border-border hover:border-primary/40 hover:bg-primary/5 transition-all text-left"
+              <button
+                className="w-full p-3 rounded-lg border border-border hover:border-primary/40 hover:bg-primary/5 transition-all text-left"
                 data-testid={`button-admin-quick-action-${action.label.toLowerCase().replace(/\s+/g, "-")}`}
               >
                 <p className="text-xs font-medium truncate">{action.label}</p>
-                <p className="text-[10px] text-muted-foreground mt-0.5 truncate">{action.description}</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5 truncate">
+                  {action.description}
+                </p>
               </button>
             </Link>
           ))}
@@ -153,7 +163,10 @@ export function AdminOnboardingPrompt() {
 
   return (
     <>
-      <Card className="border-dashed border-2 border-primary/30 bg-primary/5" data-testid="card-admin-archetype-prompt">
+      <Card
+        className="border-dashed border-2 border-primary/30 bg-primary/5"
+        data-testid="card-admin-archetype-prompt"
+      >
         <CardContent className="p-5">
           <div className="flex items-center gap-4">
             <div className="p-3 rounded-xl bg-primary/10">
@@ -162,7 +175,8 @@ export function AdminOnboardingPrompt() {
             <div className="flex-1">
               <h3 className="font-semibold text-sm">Personalize your admin view</h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Select your admin role to see relevant tools, recommended workflows, and a tailored navigation experience.
+                Select your admin role to see relevant tools, recommended workflows, and a tailored
+                navigation experience.
               </p>
             </div>
             <Button
@@ -198,7 +212,11 @@ export function AdminJourneyProgressWidget() {
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
-        <Progress value={overallProgress.percentage} className="h-2" data-testid="progress-admin-overall" />
+        <Progress
+          value={overallProgress.percentage}
+          className="h-2"
+          data-testid="progress-admin-overall"
+        />
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {phaseProgress.map((phase) => (
             <div
@@ -233,7 +251,9 @@ export function AdminJourneyCompact() {
   return (
     <div className="px-3 py-2" data-testid="admin-journey-compact">
       <div className="flex items-center justify-between mb-1">
-        <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Journey</span>
+        <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+          Journey
+        </span>
         <span className="text-[10px] text-muted-foreground">{overallProgress.percentage}%</span>
       </div>
       <Progress value={overallProgress.percentage} className="h-1" />

@@ -35,11 +35,11 @@ async function main() {
         logger.info("                    Migration Summary");
         logger.info("═══════════════════════════════════════════════════════════");
         logger.info(`Total migrations: ${results.length}`);
-        logger.info(`Successful: ${results.filter(r => r.success).length}`);
-        logger.info(`Failed: ${results.filter(r => !r.success).length}`);
+        logger.info(`Successful: ${results.filter((r) => r.success).length}`);
+        logger.info(`Failed: ${results.filter((r) => !r.success).length}`);
         logger.info("");
 
-        if (results.some(r => !r.success)) {
+        if (results.some((r) => !r.success)) {
           logger.error("❌ Some migrations failed");
           process.exit(1);
         } else {
@@ -90,12 +90,14 @@ async function main() {
         if (history.length === 0) {
           logger.info("No migrations have been applied yet");
         } else {
-          console.table(history.map(h => ({
-            ID: h.migration_id,
-            Filename: h.filename,
-            "Applied At": new Date(h.applied_at).toLocaleString(),
-            "Duration (ms)": h.execution_time_ms
-          })));
+          console.table(
+            history.map((h) => ({
+              ID: h.migration_id,
+              Filename: h.filename,
+              "Applied At": new Date(h.applied_at).toLocaleString(),
+              "Duration (ms)": h.execution_time_ms,
+            })),
+          );
         }
         break;
 

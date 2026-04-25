@@ -12,9 +12,7 @@ import { eq, and, ne, sql } from "drizzle-orm";
 import { isAuthenticated, requireRole } from "./shared/middleware";
 import { sendSuccess, sendError, sendBadRequest } from "../services/responseHelpers";
 import { logger } from "../logger";
-import {
-  runPredictiveAnalyticsForOrg,
-} from "../services/predictiveAnalyticsService";
+import { runPredictiveAnalyticsForOrg } from "../services/predictiveAnalyticsService";
 import { predictiveComplianceAgent } from "../services/predictiveComplianceAgent";
 import { asyncHandler } from "../asyncHandler";
 
@@ -57,7 +55,7 @@ export function registerPredictiveRoutes(app: Express): void {
         logger.error("[PredictiveRoutes] Failed to fetch alerts:", error);
         return sendError(res, "Failed to retrieve predictive alerts");
       }
-    })
+    }),
   );
 
   /**
@@ -81,7 +79,7 @@ export function registerPredictiveRoutes(app: Express): void {
         logger.error("[PredictiveRoutes] Failed to fetch stats:", error);
         return sendError(res, "Failed to retrieve predictive engine stats");
       }
-    })
+    }),
   );
 
   /**
@@ -107,7 +105,7 @@ export function registerPredictiveRoutes(app: Express): void {
       } catch (error) {
         return sendError(res, "Failed to acknowledge alert");
       }
-    })
+    }),
   );
 
   /**
@@ -126,16 +124,22 @@ export function registerPredictiveRoutes(app: Express): void {
         const userId = (req as any).user?.id || "unknown";
 
         if (!orgProfileId) return sendBadRequest(res, "Org required");
-        if (typeof isCorrect !== 'boolean') return sendBadRequest(res, "isCorrect (boolean) required");
+        if (typeof isCorrect !== "boolean")
+          return sendBadRequest(res, "isCorrect (boolean) required");
 
-        const updated = await predictiveComplianceAgent.resolveAlert(id, orgProfileId, isCorrect, userId);
+        const updated = await predictiveComplianceAgent.resolveAlert(
+          id,
+          orgProfileId,
+          isCorrect,
+          userId,
+        );
         if (!updated) return sendError(res, "Alert not found", 404);
 
         return sendSuccess(res, updated);
       } catch (error) {
         return sendError(res, "Failed to resolve alert");
       }
-    })
+    }),
   );
 
   /**
@@ -157,7 +161,10 @@ export function registerPredictiveRoutes(app: Express): void {
 
         const categoryParam = req.query.category as string | undefined;
         const categoryFilter = categoryParam
-          ? categoryParam.split(",").map(c => c.trim()).filter(Boolean)
+          ? categoryParam
+              .split(",")
+              .map((c) => c.trim())
+              .filter(Boolean)
           : null;
 
         const allTasks = await db
@@ -167,8 +174,8 @@ export function registerPredictiveRoutes(app: Express): void {
             and(
               eq(lifecycleTasks.orgProfileId, orgProfileId),
               eq(lifecycleTasks.sourceModule, "predictive_analytics"),
-              ne(lifecycleTasks.status, "completed")
-            )
+              ne(lifecycleTasks.status, "completed"),
+            ),
           )
           .orderBy(
             sql`CASE ${lifecycleTasks.priority}
@@ -177,11 +184,11 @@ export function registerPredictiveRoutes(app: Express): void {
               WHEN 'medium'   THEN 3
               ELSE 4
             END`,
-            lifecycleTasks.dueDate
+            lifecycleTasks.dueDate,
           );
 
         const tasks = categoryFilter
-          ? allTasks.filter(t => categoryFilter.includes(t.sourceEntityType ?? ""))
+          ? allTasks.filter((t) => categoryFilter.includes(t.sourceEntityType ?? ""))
           : allTasks;
 
         // Summary counts by sourceEntityType across all open tasks (unfiltered)
@@ -196,7 +203,7 @@ export function registerPredictiveRoutes(app: Express): void {
         logger.error("[PredictiveRoutes] Failed to fetch insights:", error);
         return sendError(res, "Failed to retrieve predictive insights");
       }
-    })
+    }),
   );
 
   /**
@@ -215,9 +222,7 @@ export function registerPredictiveRoutes(app: Express): void {
           return sendBadRequest(res, "Organization profile ID required");
         }
 
-        logger.info(
-          `[PredictiveRoutes] Manual run triggered for org ${orgProfileId}`
-        );
+        logger.info(`[PredictiveRoutes] Manual run triggered for org ${orgProfileId}`);
 
         const summary = await runPredictiveAnalyticsForOrg(orgProfileId);
 
@@ -236,6 +241,6 @@ export function registerPredictiveRoutes(app: Express): void {
         logger.error("[PredictiveRoutes] Manual run failed:", error);
         return sendError(res, "Failed to run predictive analytics");
       }
-    })
+    }),
   );
 }

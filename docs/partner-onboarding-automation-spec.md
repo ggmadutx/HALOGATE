@@ -1,4 +1,5 @@
 # Partner Onboarding Automation Specification
+
 ## Automated Workflows for New Partner Activation
 
 **Version:** 1.0
@@ -32,6 +33,7 @@ interface PartnerApprovedEvent {
 ```
 
 **Automation Flow:**
+
 1. Generate unique partner code (if not already exists)
 2. Create partner portal user account
 3. Provision demo environment (sandbox tenant)
@@ -49,22 +51,24 @@ interface PartnerApprovedEvent {
 **Format:** `[COMPANY_ABBREVIATION]-[SEQUENTIAL_NUMBER]`
 
 **Examples:**
+
 - Merkle Science → `MRKS-001`
 - Notabene → `NTBN-002`
 - ChainSafe → `CHSF-003`
 
 **Algorithm:**
+
 ```typescript
 function generatePartnerCode(companyName: string): string {
   // Extract first 4 characters of each word (uppercase, letters only)
   const words = companyName
-    .replace(/[^a-zA-Z\s]/g, '') // Remove non-letters
-    .split(' ')
-    .filter(w => w.length > 0);
+    .replace(/[^a-zA-Z\s]/g, "") // Remove non-letters
+    .split(" ")
+    .filter((w) => w.length > 0);
 
   const abbreviation = words
-    .map(w => w.substring(0, Math.min(4, w.length)))
-    .join('')
+    .map((w) => w.substring(0, Math.min(4, w.length)))
+    .join("")
     .substring(0, 4)
     .toUpperCase();
 
@@ -78,11 +82,11 @@ function generatePartnerCode(companyName: string): string {
   let nextNumber = 1;
   if (existingCodes.length > 0) {
     const lastCode = existingCodes[0].partnerCode;
-    const lastNumber = parseInt(lastCode.split('-')[1]);
+    const lastNumber = parseInt(lastCode.split("-")[1]);
     nextNumber = lastNumber + 1;
   }
 
-  return `${abbreviation}-${String(nextNumber).padStart(3, '0')}`;
+  return `${abbreviation}-${String(nextNumber).padStart(3, "0")}`;
 }
 
 // Examples:
@@ -92,6 +96,7 @@ function generatePartnerCode(companyName: string): string {
 ```
 
 **Storage:**
+
 - Update `resellerPartners.partnerCode` with generated code
 - Code is permanent (does not change)
 
@@ -143,6 +148,7 @@ await db
 ```
 
 **Portal Access:**
+
 - Partner logs in with email/password
 - Role: `reseller` grants access to Partner Portal (`/partners/*`)
 - Dashboard defaults to Partner Portal landing page
@@ -189,12 +195,14 @@ await db.insert(users).values({
 ```
 
 **Demo Environment Features:**
+
 - Pre-populated with sample compliance data
 - Partner can use for prospect demos
 - Resets monthly (data cleared, repopulated)
 - 6-month expiration (renewable)
 
 **Partner Access:**
+
 - Demo credentials provided in welcome email
 - Partner Portal shows "Demo Environment" card with login link
 - Partner can impersonate demo admin to show prospects
@@ -210,6 +218,7 @@ await db.insert(users).values({
 **Subject:** Welcome to the Halogate Partner Program!
 
 **Body:**
+
 ```
 Hi [Partner Name],
 
@@ -258,6 +267,7 @@ Halogate Partner Success Team
 **Subject:** Complete your partner training - unlock Silver tier
 
 **Body:**
+
 ```
 Hi [Partner Name],
 
@@ -291,6 +301,7 @@ Halogate Partner Team
 **Subject:** Ready to submit your first client?
 
 **Body:**
+
 ```
 Hi [Partner Name],
 
@@ -326,6 +337,7 @@ Halogate Partner Team
 **Subject:** Reminder: Your Halogate onboarding call tomorrow
 
 **Body:**
+
 ```
 Hi [Partner Name],
 
@@ -384,7 +396,8 @@ const onboardingTasks: Omit<PartnerOnboardingTask, "id" | "partnerId">[] = [
   },
   {
     taskTitle: "Complete partner profile",
-    taskDescription: "Fill in company details, logo, contact information in Partner Portal settings.",
+    taskDescription:
+      "Fill in company details, logo, contact information in Partner Portal settings.",
     status: "pending",
     priority: "high",
     category: "setup",
@@ -418,7 +431,8 @@ const onboardingTasks: Omit<PartnerOnboardingTask, "id" | "partnerId">[] = [
   },
   {
     taskTitle: "Complete Use Case Demo Scripts training",
-    taskDescription: "45-minute training on delivering demos to crypto exchanges, DeFi, and stablecoins.",
+    taskDescription:
+      "45-minute training on delivering demos to crypto exchanges, DeFi, and stablecoins.",
     status: "pending",
     priority: "medium",
     category: "training",
@@ -428,7 +442,8 @@ const onboardingTasks: Omit<PartnerOnboardingTask, "id" | "partnerId">[] = [
   // Sales Tasks (Week 2-4)
   {
     taskTitle: "Download sales materials",
-    taskDescription: "Access partner sales deck, battle cards, and ROI calculator from Partner Resources.",
+    taskDescription:
+      "Access partner sales deck, battle cards, and ROI calculator from Partner Resources.",
     status: "pending",
     priority: "medium",
     category: "sales",
@@ -474,6 +489,7 @@ for (const task of onboardingTasks) {
 ```
 
 **Partner Portal Display:**
+
 - Onboarding Checklist widget on Partner Portal dashboard
 - Progress bar: "8/10 tasks completed (80%)"
 - Next up: "Complete Compliance Frameworks Primer"
@@ -486,6 +502,7 @@ for (const task of onboardingTasks) {
 ### Auto-Schedule Kickoff Call
 
 **Options:**
+
 1. **Calendly Integration:**
    - Send partner Calendly link for self-scheduling
    - Calendly: "Book Your Partner Onboarding Call"
@@ -497,6 +514,7 @@ for (const task of onboardingTasks) {
    - Send calendar invite to partner + PSM
 
 **Onboarding Call Agenda (60 min):**
+
 1. Welcome & Introductions (5 min)
 2. Partner Portal Walkthrough (15 min)
 3. Demo Environment Training (20 min)
@@ -557,8 +575,12 @@ const partnerPermissions = {
 
 ```typescript
 export const partnerOnboardingStatus = pgTable("partner_onboarding_status", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  partnerId: varchar("partner_id").notNull().references(() => resellerPartners.id),
+  id: varchar("id")
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  partnerId: varchar("partner_id")
+    .notNull()
+    .references(() => resellerPartners.id),
 
   // Automation Steps Completed
   partnerCodeGenerated: boolean("partner_code_generated").default(false),

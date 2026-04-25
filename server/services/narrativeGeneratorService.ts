@@ -18,8 +18,7 @@ import { AI_MODELS, DEFAULT_TEMPERATURE, isProduction } from "./aiModelConfig";
  *   - Adds the previously-missing generateChainOfProof method that
  *     notificationPulseService has been calling.
  */
-const apiKey =
-  process.env.ANTHROPIC_API_KEY || process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY;
+const apiKey = process.env.ANTHROPIC_API_KEY || process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY;
 const anthropic = apiKey ? new Anthropic({ apiKey }) : null;
 
 const MODEL = AI_MODELS.anthropic.sonnet;
@@ -189,8 +188,7 @@ Produce the JSON object as specified.`;
       };
     }
     return {
-      narrative:
-        `${parsed.requirement}. ${parsed.evidencePulse} ${parsed.reasoningTrace} (Conclusion: ${parsed.conclusion}.)`,
+      narrative: `${parsed.requirement}. ${parsed.evidencePulse} ${parsed.reasoningTrace} (Conclusion: ${parsed.conclusion}.)`,
       conclusion: parsed.conclusion,
       confidence: parsed.confidence,
       synthetic: false,

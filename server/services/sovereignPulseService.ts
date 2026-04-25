@@ -10,11 +10,11 @@ import { registerScheduledJob } from "./unifiedJobScheduler";
 
 /**
  * Sovereign Pulse Service
- * 
+ *
  * The central heartbeat of HALOGATE's autonomous compliance engine.
- * Orchestrates periodic checks across GhostAuditor, AssetIndexing, and 
+ * Orchestrates periodic checks across GhostAuditor, AssetIndexing, and
  * Jurisdictional Sovereignty verification.
- * 
+ *
  * SOC 2 / GDPR / NDPA Compliance
  */
 export class SovereignPulseService {
@@ -34,12 +34,12 @@ export class SovereignPulseService {
 
   private initialize() {
     logger.info("[SovereignPulse] Initializing Orchestrator...");
-    
+
     // Register the pulse with the Unified Scheduler
     // Production: Every 4 hours (0 */4 * * *)
     // Local/Dev: Every 5 minutes (*/5 * * * *)
-    const schedule = process.env.NODE_ENV === 'production' ? "0 */4 * * *" : "*/5 * * * *";
-    
+    const schedule = process.env.NODE_ENV === "production" ? "0 */4 * * *" : "*/5 * * * *";
+
     registerScheduledJob(
       "SOVEREIGN_PULSE_HEARTBEAT",
       schedule,
@@ -50,8 +50,8 @@ export class SovereignPulseService {
         description: "Orchestrates periodic compliance monitoring and RLS stress-testing.",
         priority: "high",
         category: "compliance",
-        retryOnFailure: true
-      }
+        retryOnFailure: true,
+      },
     );
 
     logger.info(`[SovereignPulse] Heartbeat registered with schedule: ${schedule}`);
@@ -83,8 +83,12 @@ export class SovereignPulseService {
       // 3. Sovereignty Check: Jurisdictional Residency Verification
       // Iterate over active orgs and verify residency nodes
       logger.info("[SovereignPulse] Verifying Jurisdictional Sovereignty...");
-      const activeOrgs = await db.select().from(orgProfiles).where(eq(orgProfiles.onboardingCompleted, true)).limit(10);
-      
+      const activeOrgs = await db
+        .select()
+        .from(orgProfiles)
+        .where(eq(orgProfiles.onboardingCompleted, true))
+        .limit(10);
+
       for (const org of activeOrgs) {
         const jurisdiction = sovereigntyPulseAgent.mapOrgToJurisdiction(org);
         // Simulate checking against current "logical" node
@@ -104,15 +108,15 @@ export class SovereignPulseService {
           pulseId,
           timestamp: new Date().toISOString(),
           status: "healthy",
-          verifiedOrgs: activeOrgs.length
+          verifiedOrgs: activeOrgs.length,
         } as any,
-        resourceName: "Sovereign Compliance Heartbeat"
+        resourceName: "Sovereign Compliance Heartbeat",
       });
 
       logger.info(`[SovereignPulse] Heartbeat Pulse [${pulseId}] COMPLETED successfully.`);
     } catch (error) {
       logger.error(`[SovereignPulse] Heartbeat Pulse [${pulseId}] FAILED:`, error);
-      
+
       await db.insert(auditLogs).values({
         orgProfileId: "SYSTEM_ADMIN",
         action: "SOVEREIGN_PULSE_FAILURE",
@@ -122,9 +126,9 @@ export class SovereignPulseService {
         details: {
           pulseId,
           error: error instanceof Error ? error.message : "Unknown error",
-          timestamp: new Date().toISOString()
+          timestamp: new Date().toISOString(),
         } as any,
-        resourceName: "Sovereign Compliance Heartbeat"
+        resourceName: "Sovereign Compliance Heartbeat",
       });
     } finally {
       this.isPulseRunning = false;

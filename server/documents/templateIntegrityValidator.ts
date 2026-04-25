@@ -1,6 +1,6 @@
 /**
  * Template Integrity Validator and Auto-Generator
- * 
+ *
  * Validates that all relatedTemplates references point to existing templates.
  * When missing references are found, auto-generates placeholder templates
  * and triggers AI content generation.
@@ -45,7 +45,9 @@ export interface GeneratedPlaceholderTemplate {
   relatedTemplates: string[];
 }
 
-function inferDocumentType(refId: string): "standard" | "procedure" | "guideline" | "work_instruction" {
+function inferDocumentType(
+  refId: string,
+): "standard" | "procedure" | "guideline" | "work_instruction" {
   if (refId.startsWith("std-")) return "standard";
   if (refId.startsWith("proc-")) return "procedure";
   if (refId.startsWith("guide-")) return "guideline";
@@ -56,14 +58,19 @@ function inferDocumentType(refId: string): "standard" | "procedure" | "guideline
 }
 
 function inferCategory(refId: string): string {
-  if (refId.includes("privacy") || refId.includes("consent") || refId.includes("dsar")) return "Privacy";
-  if (refId.includes("security") || refId.includes("access") || refId.includes("incident")) return "Security";
+  if (refId.includes("privacy") || refId.includes("consent") || refId.includes("dsar"))
+    return "Privacy";
+  if (refId.includes("security") || refId.includes("access") || refId.includes("incident"))
+    return "Security";
   if (refId.includes("vendor") || refId.includes("third-party")) return "Vendor Management";
   if (refId.includes("hr") || refId.includes("employee")) return "HR & Employee";
   if (refId.includes("data") || refId.includes("classification")) return "Data Governance";
-  if (refId.includes("blockchain") || refId.includes("crypto") || refId.includes("wallet")) return "Blockchain/Web3";
-  if (refId.includes("healthcare") || refId.includes("hipaa") || refId.includes("phi")) return "Healthcare";
-  if (refId.includes("financial") || refId.includes("pci") || refId.includes("sox")) return "Financial";
+  if (refId.includes("blockchain") || refId.includes("crypto") || refId.includes("wallet"))
+    return "Blockchain/Web3";
+  if (refId.includes("healthcare") || refId.includes("hipaa") || refId.includes("phi"))
+    return "Healthcare";
+  if (refId.includes("financial") || refId.includes("pci") || refId.includes("sox"))
+    return "Financial";
   return "General Compliance";
 }
 
@@ -86,19 +93,24 @@ function generateReadableName(refId: string): string {
     .replace(/^(std-|proc-|guide-|wi-|pol-)/, "")
     .replace(/-\d+$/, "")
     .split("-")
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
-  
+
   const docType = inferDocumentType(refId);
-  const typeLabel = docType === "standard" ? "Standard" : 
-                    docType === "procedure" ? "Procedure" : 
-                    docType === "guideline" ? "Guideline" : "Work Instruction";
-  
+  const typeLabel =
+    docType === "standard"
+      ? "Standard"
+      : docType === "procedure"
+        ? "Procedure"
+        : docType === "guideline"
+          ? "Guideline"
+          : "Work Instruction";
+
   return `${cleanId} ${typeLabel}`;
 }
 
 export async function validateTemplateIntegrity(): Promise<IntegrityReport> {
-  const allTemplateIds = new Set(policyTemplates.map(t => t.id));
+  const allTemplateIds = new Set(policyTemplates.map((t) => t.id));
   const missingReferences: MissingReference[] = [];
   let validRefs = 0;
   let templatesWithRelations = 0;
@@ -106,7 +118,7 @@ export async function validateTemplateIntegrity(): Promise<IntegrityReport> {
   for (const template of policyTemplates) {
     if (template.relatedTemplates && template.relatedTemplates.length > 0) {
       templatesWithRelations++;
-      
+
       for (const refId of template.relatedTemplates) {
         if (allTemplateIds.has(refId)) {
           validRefs++;
@@ -152,7 +164,9 @@ Return ONLY valid JSON with this structure:
   "requiredFor": ["regulation1", "regulation2"]
 }`;
 
-export async function generateMissingTemplate(missingRef: MissingReference): Promise<GeneratedPlaceholderTemplate | null> {
+export async function generateMissingTemplate(
+  missingRef: MissingReference,
+): Promise<GeneratedPlaceholderTemplate | null> {
   try {
     const prompt = `${TEMPLATE_GENERATION_PROMPT}
 
@@ -168,15 +182,22 @@ Generate the template metadata now.`;
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
-        { role: "system", content: "You are an expert compliance template generator. Always respond with valid JSON only, no markdown." },
-        { role: "user", content: prompt }
+        {
+          role: "system",
+          content:
+            "You are an expert compliance template generator. Always respond with valid JSON only, no markdown.",
+        },
+        { role: "user", content: prompt },
       ],
       temperature: 0.5,
       max_tokens: 500,
     });
 
     const content = response.choices[0]?.message?.content || "{}";
-    const cleanedContent = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+    const cleanedContent = content
+      .replace(/```json\n?/g, "")
+      .replace(/```\n?/g, "")
+      .trim();
     const metadata = JSON.parse(cleanedContent);
 
     return {
@@ -185,7 +206,9 @@ Generate the template metadata now.`;
       category: metadata.category || inferCategory(missingRef.missingRefId),
       framework: metadata.framework || inferFramework(missingRef.missingRefId),
       documentType: missingRef.suggestedDocumentType,
-      description: metadata.description || `Supporting ${missingRef.suggestedDocumentType} for ${missingRef.sourceTemplateName}`,
+      description:
+        metadata.description ||
+        `Supporting ${missingRef.suggestedDocumentType} for ${missingRef.sourceTemplateName}`,
       complexity: metadata.complexity || "intermediate",
       relatedTemplates: [missingRef.sourceTemplateId],
     };
@@ -204,17 +227,21 @@ Generate the template metadata now.`;
   }
 }
 
-export async function generateAndAddMissingTemplates(report: IntegrityReport): Promise<IntegrityReport> {
+export async function generateAndAddMissingTemplates(
+  report: IntegrityReport,
+): Promise<IntegrityReport> {
   const updatedReport = { ...report };
   const uniqueMissingRefs = new Map<string, MissingReference>();
-  
+
   for (const ref of report.missingReferences) {
     if (!uniqueMissingRefs.has(ref.missingRefId)) {
       uniqueMissingRefs.set(ref.missingRefId, ref);
     }
   }
 
-  logger.info(`[TemplateIntegrity] Found ${uniqueMissingRefs.size} unique missing templates to generate`);
+  logger.info(
+    `[TemplateIntegrity] Found ${uniqueMissingRefs.size} unique missing templates to generate`,
+  );
 
   const generatedTemplates: PolicyTemplate[] = [];
 
@@ -222,7 +249,7 @@ export async function generateAndAddMissingTemplates(report: IntegrityReport): P
     try {
       logger.info(`[TemplateIntegrity] Generating template: ${refId}`);
       const generated = await generateMissingTemplate(missingRef);
-      
+
       if (generated) {
         const newTemplate: PolicyTemplate = {
           id: generated.id,
@@ -232,7 +259,7 @@ export async function generateAndAddMissingTemplates(report: IntegrityReport): P
           jurisdiction: "Global",
           framework: generated.framework,
           version: "1.0",
-          lastUpdated: new Date().toISOString().split('T')[0],
+          lastUpdated: new Date().toISOString().split("T")[0],
           sections: 8,
           wordCount: 0,
           complexity: generated.complexity,
@@ -251,23 +278,27 @@ export async function generateAndAddMissingTemplates(report: IntegrityReport): P
         logger.info(`[TemplateIntegrity] Generated: ${generated.name}`);
       }
     } catch (error) {
-      const errorMsg = `Failed to generate ${refId}: ${error instanceof Error ? error.message : 'Unknown error'}`;
+      const errorMsg = `Failed to generate ${refId}: ${error instanceof Error ? error.message : "Unknown error"}`;
       updatedReport.errors.push(errorMsg);
       logger.error(`[TemplateIntegrity] ${errorMsg}`);
     }
   }
 
   if (generatedTemplates.length > 0) {
-    logger.info(`[TemplateIntegrity] Adding ${generatedTemplates.length} templates to in-memory library...`);
-    
+    logger.info(
+      `[TemplateIntegrity] Adding ${generatedTemplates.length} templates to in-memory library...`,
+    );
+
     // Add to in-memory array so API immediately sees them
     for (const template of generatedTemplates) {
       policyTemplates.push(template);
     }
-    
-    logger.info(`[TemplateIntegrity] Saving ${generatedTemplates.length} new templates to database...`);
+
+    logger.info(
+      `[TemplateIntegrity] Saving ${generatedTemplates.length} new templates to database...`,
+    );
     await saveTemplatesToDatabase(generatedTemplates);
-    
+
     logger.info(`[TemplateIntegrity] Triggering content generation for new templates...`);
     for (const template of generatedTemplates) {
       try {
@@ -305,23 +336,23 @@ async function saveTemplatesToDatabase(newTemplates: PolicyTemplate[]): Promise<
 }
 
 export async function runIntegrityCheckAndFix(): Promise<IntegrityReport> {
-  logger.info('[TemplateIntegrity] Starting integrity validation...');
-  
+  logger.info("[TemplateIntegrity] Starting integrity validation...");
+
   const report = await validateTemplateIntegrity();
-  
+
   logger.info(`[TemplateIntegrity] Validation complete:`, {
     totalTemplates: report.totalTemplates,
     templatesWithRelations: report.templatesWithRelations,
     validReferences: report.validReferences,
-    missingReferences: report.missingReferences.length
+    missingReferences: report.missingReferences.length,
   });
 
   if (report.missingReferences.length > 0) {
-    logger.info('[TemplateIntegrity] Auto-generating missing templates...');
+    logger.info("[TemplateIntegrity] Auto-generating missing templates...");
     return await generateAndAddMissingTemplates(report);
   }
 
-  logger.info('[TemplateIntegrity] All references valid. No action needed.');
+  logger.info("[TemplateIntegrity] All references valid. No action needed.");
   return report;
 }
 
@@ -332,10 +363,10 @@ export async function runIntegrityCheckAndFix(): Promise<IntegrityReport> {
 export async function generateSingleMissingTemplate(
   missingRefId: string,
   sourceTemplateId?: string,
-  sourceTemplateName?: string
+  sourceTemplateName?: string,
 ): Promise<PolicyTemplate | null> {
   // Check if template already exists
-  const existing = policyTemplates.find(t => t.id === missingRefId);
+  const existing = policyTemplates.find((t) => t.id === missingRefId);
   if (existing) {
     logger.info(`[TemplateIntegrity] Template ${missingRefId} already exists`);
     return existing;
@@ -349,10 +380,10 @@ export async function generateSingleMissingTemplate(
   };
 
   logger.info(`[TemplateIntegrity] Generating single template: ${missingRefId}`);
-  
+
   try {
     const generated = await generateMissingTemplate(missingRef);
-    
+
     if (!generated) {
       logger.error(`[TemplateIntegrity] Failed to generate: ${missingRefId}`);
       return null;
@@ -366,7 +397,7 @@ export async function generateSingleMissingTemplate(
       jurisdiction: "Global",
       framework: generated.framework,
       version: "1.0",
-      lastUpdated: new Date().toISOString().split('T')[0],
+      lastUpdated: new Date().toISOString().split("T")[0],
       sections: 8,
       wordCount: 0,
       complexity: generated.complexity,
@@ -385,12 +416,12 @@ export async function generateSingleMissingTemplate(
     logger.info(`[TemplateIntegrity] Added to library: ${newTemplate.name}`);
 
     // Save to database (async, non-blocking)
-    saveTemplatesToDatabase([newTemplate]).catch(err => {
+    saveTemplatesToDatabase([newTemplate]).catch((err) => {
       logger.error(`[TemplateIntegrity] DB save failed`, { error: err });
     });
 
     // Trigger content generation (async, non-blocking)
-    generateTemplateContent(newTemplate.id, "policy").catch(err => {
+    generateTemplateContent(newTemplate.id, "policy").catch((err) => {
       logger.error(`[TemplateIntegrity] Content gen failed`, { error: err });
     });
 
@@ -400,4 +431,3 @@ export async function generateSingleMissingTemplate(
     return null;
   }
 }
-

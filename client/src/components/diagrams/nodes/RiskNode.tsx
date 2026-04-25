@@ -2,7 +2,14 @@ import { memo } from "react";
 import { Handle, Position, type NodeProps, type Node } from "@xyflow/react";
 import { Badge } from "@/components/ui/badge";
 import {
-  AlertTriangle, Shield, Target, Activity, ShieldAlert, ShieldCheck, Bug, Flame,
+  AlertTriangle,
+  Shield,
+  Target,
+  Activity,
+  ShieldAlert,
+  ShieldCheck,
+  Bug,
+  Flame,
 } from "lucide-react";
 
 type RiskNodeData = {
@@ -60,7 +67,12 @@ export const RiskNode = memo(({ data, selected }: NodeProps<RiskNodeType>) => {
       data-testid={`node-risk-${data.nodeType}`}
     >
       <Handle type="target" position={Position.Top} className="!bg-primary !w-2.5 !h-2.5" />
-      <Handle type="target" position={Position.Left} id="left" className="!bg-primary !w-2.5 !h-2.5" />
+      <Handle
+        type="target"
+        position={Position.Left}
+        id="left"
+        className="!bg-primary !w-2.5 !h-2.5"
+      />
 
       <div className={`flex items-center gap-2 px-3 py-2 rounded-t-md ${headerColor}`}>
         <Icon className="h-4 w-4 shrink-0" />
@@ -73,7 +85,10 @@ export const RiskNode = memo(({ data, selected }: NodeProps<RiskNodeType>) => {
         )}
         <div className="flex items-center gap-1 flex-wrap">
           {data.severity && (
-            <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${severityColors[data.severity] || ""}`}>
+            <Badge
+              variant="outline"
+              className={`text-[10px] px-1.5 py-0 ${severityColors[data.severity] || ""}`}
+            >
               {data.severity}
             </Badge>
           )}
@@ -86,7 +101,12 @@ export const RiskNode = memo(({ data, selected }: NodeProps<RiskNodeType>) => {
       </div>
 
       <Handle type="source" position={Position.Bottom} className="!bg-primary !w-2.5 !h-2.5" />
-      <Handle type="source" position={Position.Right} id="right" className="!bg-primary !w-2.5 !h-2.5" />
+      <Handle
+        type="source"
+        position={Position.Right}
+        id="right"
+        className="!bg-primary !w-2.5 !h-2.5"
+      />
     </div>
   );
 });

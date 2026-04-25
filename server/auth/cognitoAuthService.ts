@@ -38,9 +38,9 @@ import {
   AdminCreateUserCommand,
   AdminSetUserPasswordCommand,
   type AuthFlowType,
-} from '@aws-sdk/client-cognito-identity-provider';
-import { CognitoJwtVerifier } from 'aws-jwt-verify';
-import { logger } from '../logger';
+} from "@aws-sdk/client-cognito-identity-provider";
+import { CognitoJwtVerifier } from "aws-jwt-verify";
+import { logger } from "../logger";
 
 export interface CognitoAuthConfig {
   region: string;
@@ -88,14 +88,16 @@ export class CognitoAuthService {
   constructor(config?: CognitoAuthConfig) {
     // Auto-initialize from environment variables
     this.config = config || {
-      region: process.env.AWS_REGION || process.env.COGNITO_REGION || 'us-east-2',
+      region: process.env.AWS_REGION || process.env.COGNITO_REGION || "us-east-2",
       userPoolId: process.env.COGNITO_USER_POOL_ID!,
       clientId: process.env.COGNITO_CLIENT_ID!,
       clientSecret: process.env.COGNITO_CLIENT_SECRET,
     };
 
     if (!this.config.userPoolId || !this.config.clientId) {
-      logger.warn('[CognitoAuth] Missing COGNITO_USER_POOL_ID or COGNITO_CLIENT_ID - auth will not work');
+      logger.warn(
+        "[CognitoAuth] Missing COGNITO_USER_POOL_ID or COGNITO_CLIENT_ID - auth will not work",
+      );
     }
 
     this.client = new CognitoIdentityProviderClient({
@@ -110,17 +112,19 @@ export class CognitoAuthService {
     if (this.config.userPoolId && this.config.clientId) {
       this.accessTokenVerifier = CognitoJwtVerifier.create({
         userPoolId: this.config.userPoolId,
-        tokenUse: 'access',
+        tokenUse: "access",
         clientId: this.config.clientId,
       });
 
       this.idTokenVerifier = CognitoJwtVerifier.create({
         userPoolId: this.config.userPoolId,
-        tokenUse: 'id',
+        tokenUse: "id",
         clientId: this.config.clientId,
       });
 
-      logger.info('[CognitoAuth] Initialized for user pool', { userPoolId: this.config.userPoolId });
+      logger.info("[CognitoAuth] Initialized for user pool", {
+        userPoolId: this.config.userPoolId,
+      });
     }
   }
 
@@ -130,7 +134,7 @@ export class CognitoAuthService {
   async login(credentials: LoginCredentials): Promise<AuthTokens> {
     try {
       const command = new InitiateAuthCommand({
-        AuthFlow: 'USER_PASSWORD_AUTH' as AuthFlowType,
+        AuthFlow: "USER_PASSWORD_AUTH" as AuthFlowType,
         ClientId: this.config.clientId,
         AuthParameters: {
           USERNAME: credentials.email,
@@ -145,10 +149,10 @@ export class CognitoAuthService {
       }
 
       if (!response.AuthenticationResult) {
-        throw new Error('No authentication result returned');
+        throw new Error("No authentication result returned");
       }
 
-      logger.info('[CognitoAuth] User logged in successfully', { email: credentials.email });
+      logger.info("[CognitoAuth] User logged in successfully", { email: credentials.email });
 
       return {
         accessToken: response.AuthenticationResult.AccessToken!,
@@ -157,7 +161,10 @@ export class CognitoAuthService {
         expiresIn: response.AuthenticationResult.ExpiresIn || 3600,
       };
     } catch (error: any) {
-      logger.error('[CognitoAuth] Login failed', { email: credentials.email, error: error.message });
+      logger.error("[CognitoAuth] Login failed", {
+        email: credentials.email,
+        error: error.message,
+      });
       throw error;
     }
   }
@@ -168,7 +175,7 @@ export class CognitoAuthService {
   async refreshToken(refreshToken: string): Promise<AuthTokens> {
     try {
       const command = new InitiateAuthCommand({
-        AuthFlow: 'REFRESH_TOKEN_AUTH' as AuthFlowType,
+        AuthFlow: "REFRESH_TOKEN_AUTH" as AuthFlowType,
         ClientId: this.config.clientId,
         AuthParameters: {
           REFRESH_TOKEN: refreshToken,
@@ -178,10 +185,10 @@ export class CognitoAuthService {
       const response = await this.client.send(command);
 
       if (!response.AuthenticationResult) {
-        throw new Error('No authentication result returned');
+        throw new Error("No authentication result returned");
       }
 
-      logger.info('[CognitoAuth] Token refreshed successfully');
+      logger.info("[CognitoAuth] Token refreshed successfully");
 
       return {
         accessToken: response.AuthenticationResult.AccessToken!,
@@ -190,7 +197,7 @@ export class CognitoAuthService {
         expiresIn: response.AuthenticationResult.ExpiresIn || 3600,
       };
     } catch (error: any) {
-      logger.error('[CognitoAuth] Token refresh failed', { error: error.message });
+      logger.error("[CognitoAuth] Token refresh failed", { error: error.message });
       throw error;
     }
   }
@@ -200,18 +207,16 @@ export class CognitoAuthService {
    */
   async signup(data: SignupData): Promise<{ userId: string; confirmationRequired: boolean }> {
     try {
-      const userAttributes = [
-        { Name: 'email', Value: data.email },
-      ];
+      const userAttributes = [{ Name: "email", Value: data.email }];
 
       if (data.firstName) {
-        userAttributes.push({ Name: 'given_name', Value: data.firstName });
+        userAttributes.push({ Name: "given_name", Value: data.firstName });
       }
       if (data.lastName) {
-        userAttributes.push({ Name: 'family_name', Value: data.lastName });
+        userAttributes.push({ Name: "family_name", Value: data.lastName });
       }
       if (data.orgProfileId) {
-        userAttributes.push({ Name: 'custom:orgProfileId', Value: data.orgProfileId });
+        userAttributes.push({ Name: "custom:orgProfileId", Value: data.orgProfileId });
       }
 
       const command = new SignUpCommand({
@@ -223,14 +228,14 @@ export class CognitoAuthService {
 
       const response = await this.client.send(command);
 
-      logger.info('[CognitoAuth] User signed up', { email: data.email, userId: response.UserSub });
+      logger.info("[CognitoAuth] User signed up", { email: data.email, userId: response.UserSub });
 
       return {
         userId: response.UserSub!,
         confirmationRequired: !response.UserConfirmed,
       };
     } catch (error: any) {
-      logger.error('[CognitoAuth] Signup failed', { email: data.email, error: error.message });
+      logger.error("[CognitoAuth] Signup failed", { email: data.email, error: error.message });
       throw error;
     }
   }
@@ -248,9 +253,9 @@ export class CognitoAuthService {
 
       await this.client.send(command);
 
-      logger.info('[CognitoAuth] Signup confirmed', { email });
+      logger.info("[CognitoAuth] Signup confirmed", { email });
     } catch (error: any) {
-      logger.error('[CognitoAuth] Signup confirmation failed', { email, error: error.message });
+      logger.error("[CognitoAuth] Signup confirmation failed", { email, error: error.message });
       throw error;
     }
   }
@@ -267,9 +272,9 @@ export class CognitoAuthService {
 
       await this.client.send(command);
 
-      logger.info('[CognitoAuth] Password reset initiated', { email });
+      logger.info("[CognitoAuth] Password reset initiated", { email });
     } catch (error: any) {
-      logger.error('[CognitoAuth] Forgot password failed', { email, error: error.message });
+      logger.error("[CognitoAuth] Forgot password failed", { email, error: error.message });
       throw error;
     }
   }
@@ -288,9 +293,12 @@ export class CognitoAuthService {
 
       await this.client.send(command);
 
-      logger.info('[CognitoAuth] Password reset confirmed', { email });
+      logger.info("[CognitoAuth] Password reset confirmed", { email });
     } catch (error: any) {
-      logger.error('[CognitoAuth] Password reset confirmation failed', { email, error: error.message });
+      logger.error("[CognitoAuth] Password reset confirmation failed", {
+        email,
+        error: error.message,
+      });
       throw error;
     }
   }
@@ -303,8 +311,8 @@ export class CognitoAuthService {
       const payload = await this.accessTokenVerifier.verify(token);
       return payload;
     } catch (error: any) {
-      logger.error('[CognitoAuth] Access token verification failed', { error: error.message });
-      throw new Error('Invalid access token');
+      logger.error("[CognitoAuth] Access token verification failed", { error: error.message });
+      throw new Error("Invalid access token");
     }
   }
 
@@ -316,8 +324,8 @@ export class CognitoAuthService {
       const payload = await this.idTokenVerifier.verify(token);
       return payload;
     } catch (error: any) {
-      logger.error('[CognitoAuth] ID token verification failed', { error: error.message });
-      throw new Error('Invalid ID token');
+      logger.error("[CognitoAuth] ID token verification failed", { error: error.message });
+      throw new Error("Invalid ID token");
     }
   }
 
@@ -334,21 +342,21 @@ export class CognitoAuthService {
 
       // Extract attributes
       const attributes: Record<string, string> = {};
-      response.UserAttributes?.forEach(attr => {
+      response.UserAttributes?.forEach((attr) => {
         attributes[attr.Name] = attr.Value!;
       });
 
       return {
         id: response.Username!, // This is the sub
-        email: attributes['email'],
-        emailVerified: attributes['email_verified'] === 'true',
-        firstName: attributes['given_name'],
-        lastName: attributes['family_name'],
-        orgProfileId: attributes['custom:orgProfileId'],
-        role: attributes['custom:role'],
+        email: attributes["email"],
+        emailVerified: attributes["email_verified"] === "true",
+        firstName: attributes["given_name"],
+        lastName: attributes["family_name"],
+        orgProfileId: attributes["custom:orgProfileId"],
+        role: attributes["custom:role"],
       };
     } catch (error: any) {
-      logger.error('[CognitoAuth] Get user failed', { error: error.message });
+      logger.error("[CognitoAuth] Get user failed", { error: error.message });
       throw error;
     }
   }
@@ -364,9 +372,9 @@ export class CognitoAuthService {
 
       await this.client.send(command);
 
-      logger.info('[CognitoAuth] User signed out globally');
+      logger.info("[CognitoAuth] User signed out globally");
     } catch (error: any) {
-      logger.error('[CognitoAuth] Sign out failed', { error: error.message });
+      logger.error("[CognitoAuth] Sign out failed", { error: error.message });
       throw error;
     }
   }
@@ -397,19 +405,19 @@ export class CognitoAuthService {
       });
 
       return {
-        id: attributes['sub'] || '',
-        email: attributes['email'] || email,
-        emailVerified: attributes['email_verified'] === 'true',
-        firstName: attributes['given_name'],
-        lastName: attributes['family_name'],
-        orgProfileId: attributes['custom:orgProfileId'],
-        role: attributes['custom:role'],
+        id: attributes["sub"] || "",
+        email: attributes["email"] || email,
+        emailVerified: attributes["email_verified"] === "true",
+        firstName: attributes["given_name"],
+        lastName: attributes["family_name"],
+        orgProfileId: attributes["custom:orgProfileId"],
+        role: attributes["custom:role"],
       };
     } catch (error: any) {
-      if (error.name === 'UserNotFoundException') {
+      if (error.name === "UserNotFoundException") {
         return null;
       }
-      logger.error('[CognitoAuth] Failed to get user by email', { error: error.message });
+      logger.error("[CognitoAuth] Failed to get user by email", { error: error.message });
       throw error;
     }
   }
@@ -428,21 +436,21 @@ export class CognitoAuthService {
   }): Promise<string> {
     try {
       const userAttributes = [
-        { Name: 'email', Value: data.email },
-        { Name: 'email_verified', Value: data.emailVerified ? 'true' : 'false' },
+        { Name: "email", Value: data.email },
+        { Name: "email_verified", Value: data.emailVerified ? "true" : "false" },
       ];
 
       if (data.firstName) {
-        userAttributes.push({ Name: 'given_name', Value: data.firstName });
+        userAttributes.push({ Name: "given_name", Value: data.firstName });
       }
       if (data.lastName) {
-        userAttributes.push({ Name: 'family_name', Value: data.lastName });
+        userAttributes.push({ Name: "family_name", Value: data.lastName });
       }
       if (data.orgProfileId) {
-        userAttributes.push({ Name: 'custom:orgProfileId', Value: data.orgProfileId });
+        userAttributes.push({ Name: "custom:orgProfileId", Value: data.orgProfileId });
       }
       if (data.role) {
-        userAttributes.push({ Name: 'custom:role', Value: data.role });
+        userAttributes.push({ Name: "custom:role", Value: data.role });
       }
 
       const command = new AdminCreateUserCommand({
@@ -450,16 +458,19 @@ export class CognitoAuthService {
         Username: data.email,
         UserAttributes: userAttributes,
         TemporaryPassword: data.temporaryPassword,
-        MessageAction: data.temporaryPassword ? 'SUPPRESS' : 'RESEND', // Don't send email if temp password provided
+        MessageAction: data.temporaryPassword ? "SUPPRESS" : "RESEND", // Don't send email if temp password provided
       });
 
       const response = await this.client.send(command);
 
-      logger.info('[CognitoAuth] Admin created user', { email: data.email });
+      logger.info("[CognitoAuth] Admin created user", { email: data.email });
 
       return response.User!.Username!;
     } catch (error: any) {
-      logger.error('[CognitoAuth] Admin create user failed', { email: data.email, error: error.message });
+      logger.error("[CognitoAuth] Admin create user failed", {
+        email: data.email,
+        error: error.message,
+      });
       throw error;
     }
   }
@@ -467,7 +478,11 @@ export class CognitoAuthService {
   /**
    * Admin: Set user password permanently
    */
-  async adminSetUserPassword(email: string, password: string, permanent: boolean = true): Promise<void> {
+  async adminSetUserPassword(
+    email: string,
+    password: string,
+    permanent: boolean = true,
+  ): Promise<void> {
     try {
       const command = new AdminSetUserPasswordCommand({
         UserPoolId: this.config.userPoolId,
@@ -478,9 +493,9 @@ export class CognitoAuthService {
 
       await this.client.send(command);
 
-      logger.info('[CognitoAuth] Admin set user password', { email, permanent });
+      logger.info("[CognitoAuth] Admin set user password", { email, permanent });
     } catch (error: any) {
-      logger.error('[CognitoAuth] Admin set password failed', { email, error: error.message });
+      logger.error("[CognitoAuth] Admin set password failed", { email, error: error.message });
       throw error;
     }
   }
@@ -490,7 +505,7 @@ export class CognitoAuthService {
    */
   async adminInitiateAuth(params: {
     username: string;
-    authFlow: 'ADMIN_NO_SRP_AUTH' | 'ADMIN_USER_PASSWORD_AUTH';
+    authFlow: "ADMIN_NO_SRP_AUTH" | "ADMIN_USER_PASSWORD_AUTH";
     password?: string;
   }): Promise<AuthTokens> {
     try {
@@ -512,10 +527,10 @@ export class CognitoAuthService {
       const response = await this.client.send(command);
 
       if (!response.AuthenticationResult) {
-        throw new Error('No authentication result returned');
+        throw new Error("No authentication result returned");
       }
 
-      logger.info('[CognitoAuth] Admin authentication successful', {
+      logger.info("[CognitoAuth] Admin authentication successful", {
         username: params.username,
       });
 
@@ -526,7 +541,7 @@ export class CognitoAuthService {
         expiresIn: response.AuthenticationResult.ExpiresIn || 3600,
       };
     } catch (error: any) {
-      logger.error('[CognitoAuth] Admin authentication failed', {
+      logger.error("[CognitoAuth] Admin authentication failed", {
         username: params.username,
         error: error.message,
       });

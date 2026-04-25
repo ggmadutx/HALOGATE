@@ -16,6 +16,7 @@ This policy establishes security requirements throughout the employee lifecycleâ
 ## 2. Scope
 
 This policy applies to:
+
 - All employees
 - Independent contractors
 - Temporary staff
@@ -28,6 +29,7 @@ This policy applies to:
 ### 3.1 Background Checks
 
 For roles with access to customer data or sensitive systems:
+
 - **Identity verification:** Confirm identity with government-issued ID
 - **Employment history:** Verify previous employment (2 most recent roles)
 - **Criminal background check:** As permitted by local law and role requirements
@@ -35,12 +37,12 @@ For roles with access to customer data or sensitive systems:
 
 ### 3.2 Screening Standards
 
-| Access Level | Screening Requirement |
-|--------------|----------------------|
-| Production systems | Full background check |
-| Customer data | Full background check |
-| Internal systems only | Identity + employment verification |
-| Limited/no system access | Identity verification |
+| Access Level             | Screening Requirement              |
+| ------------------------ | ---------------------------------- |
+| Production systems       | Full background check              |
+| Customer data            | Full background check              |
+| Internal systems only    | Identity + employment verification |
+| Limited/no system access | Identity verification              |
 
 ### 3.3 Compliance
 
@@ -54,6 +56,7 @@ For roles with access to customer data or sensitive systems:
 ### 4.1 Security Orientation
 
 New team members complete security orientation within first week:
+
 - Information Security Policy (POL-001) review
 - Acceptable Use Policy (POL-002) acknowledgment
 - Access Control Policy (POL-003) training
@@ -64,6 +67,7 @@ New team members complete security orientation within first week:
 ### 4.2 Confidentiality Agreements
 
 All team members sign:
+
 - **Confidentiality Agreement:** Protects company and customer confidential information
 - **Acceptable Use Acknowledgment:** Confirms understanding of acceptable use requirements
 - **Code of Conduct:** Commits to ethical business practices
@@ -87,16 +91,17 @@ All team members sign:
 
 ### 5.1 Security Awareness Training
 
-| Training Type | Frequency | Format |
-|--------------|-----------|--------|
-| General security awareness | Annual | Self-paced online |
-| Phishing simulation | Quarterly | Live simulation |
-| Role-specific training | As needed | Guided/documented |
-| Policy updates | As released | Email + acknowledgment |
+| Training Type              | Frequency   | Format                 |
+| -------------------------- | ----------- | ---------------------- |
+| General security awareness | Annual      | Self-paced online      |
+| Phishing simulation        | Quarterly   | Live simulation        |
+| Role-specific training     | As needed   | Guided/documented      |
+| Policy updates             | As released | Email + acknowledgment |
 
 ### 5.2 Training Topics
 
 Annual training covers:
+
 - Password and authentication best practices
 - Phishing and social engineering
 - Data handling and classification
@@ -108,6 +113,7 @@ Annual training covers:
 ### 5.3 Training Records
 
 Maintain records of:
+
 - Training completion dates
 - Assessment scores (if applicable)
 - Acknowledgment of policy updates
@@ -117,11 +123,11 @@ Maintain records of:
 
 ### 6.1 Periodic Access Reviews
 
-| Review Type | Frequency | Scope |
-|-------------|-----------|-------|
-| Privileged access | Quarterly | Admin accounts, production access |
-| All user access | Semi-annually | All system and data access |
-| Role changes | As needed | Triggered by job change |
+| Review Type       | Frequency     | Scope                             |
+| ----------------- | ------------- | --------------------------------- |
+| Privileged access | Quarterly     | Admin accounts, production access |
+| All user access   | Semi-annually | All system and data access        |
+| Role changes      | As needed     | Triggered by job change           |
 
 ### 6.2 Access Adjustment
 
@@ -135,6 +141,7 @@ Maintain records of:
 ### 7.1 Role Changes
 
 When team member changes roles:
+
 - Review and adjust system access
 - Provide role-specific training
 - Update access documentation
@@ -143,6 +150,7 @@ When team member changes roles:
 ### 7.2 Leave of Absence
 
 For extended leave (> 2 weeks):
+
 - Access may be suspended during leave
 - Critical access transferred to backup
 - Manager notified of access status
@@ -153,6 +161,7 @@ For extended leave (> 2 weeks):
 ### 8.1 Offboarding Checklist
 
 Within 24 hours of departure notification:
+
 - [ ] Revoke all system access and credentials
 - [ ] Disable email and communication accounts
 - [ ] Remove from group memberships and distribution lists
@@ -164,6 +173,7 @@ Within 24 hours of departure notification:
 ### 8.2 Knowledge Transfer
 
 Before departure:
+
 - Document critical knowledge
 - Transfer ownership of projects/tasks
 - Handoff customer relationships
@@ -181,6 +191,7 @@ Before departure:
 ### 9.1 Confidential Information
 
 Team members must protect:
+
 - Customer data and business information
 - Proprietary technology and source code
 - Business strategies and plans
@@ -200,6 +211,7 @@ Team members must protect:
 ### 10.1 Expected Conduct
 
 Team members are expected to:
+
 - Act with integrity and honesty
 - Comply with all policies and legal requirements
 - Report suspected violations or concerns
@@ -209,6 +221,7 @@ Team members are expected to:
 ### 10.2 Prohibited Conduct
 
 Team members must not:
+
 - Violate security policies or controls
 - Misuse company resources
 - Engage in harassment or discrimination
@@ -220,6 +233,7 @@ Team members must not:
 ### 11.1 Violation Response
 
 Policy violations may result in:
+
 - Verbal or written warning
 - Mandatory retraining
 - Access restriction or revocation
@@ -229,6 +243,7 @@ Policy violations may result in:
 ### 11.2 Investigation Process
 
 For suspected violations:
+
 1. Report to Founder/CEO
 2. Conduct investigation
 3. Preserve evidence
@@ -242,6 +257,7 @@ For suspected violations:
 ### 12.1 Remote Work Requirements
 
 For remote team members:
+
 - Use secure, private networks (no public WiFi without VPN)
 - Maintain physical security of devices
 - Ensure private workspace for sensitive calls
@@ -251,6 +267,7 @@ For remote team members:
 ### 12.2 BYOD (Bring Your Own Device)
 
 If personal devices used for work:
+
 - Device must have screen lock enabled (6-digit PIN minimum)
 - Device must be kept updated with security patches
 - Company data must be separable and remotely wipeable
@@ -259,6 +276,7 @@ If personal devices used for work:
 ## 13. Reporting Concerns
 
 Team members should report:
+
 - Security incidents or concerns
 - Policy violations
 - Suspicious activity
@@ -266,6 +284,7 @@ Team members should report:
 - Harassment or discrimination
 
 **Reporting Methods:**
+
 - Direct to Founder/CEO
 - Email: security@halogate.io
 - Anonymous reporting (if available)
@@ -283,13 +302,14 @@ No retaliation for good-faith reporting.
 
 **Approval:**
 
-| Role | Name | Date |
-|------|------|------|
+| Role        | Name              | Date      |
+| ----------- | ----------------- | --------- |
 | Founder/CEO | GEOFFREY MADU JR. | 1/30/2026 |
 
 ## Contact
 
 For questions about this policy:
+
 - **Policy Owner:** Founder/CEO
 - **Email:** security@halogate.io
 - **Location:** Dallas, Texas 75228
@@ -297,4 +317,4 @@ For questions about this policy:
 
 ---
 
-*Document Control: This policy was generated for Halogate's internal compliance program.*
+_Document Control: This policy was generated for Halogate's internal compliance program._

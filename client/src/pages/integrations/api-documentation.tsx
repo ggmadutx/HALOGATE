@@ -8,7 +8,7 @@ import {
   Accordion,
   AccordionContent,
   AccordionItem,
-  AccordionTrigger
+  AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -31,7 +31,7 @@ import {
   ShieldCheck,
   Layers,
   RefreshCw,
-  Network
+  Network,
 } from "lucide-react";
 import { API_CATEGORIES, METHOD_COLORS } from "./api-documentation-data";
 import type { HttpMethod, Endpoint, ApiCategory } from "./api-documentation-data";
@@ -52,20 +52,19 @@ function CodeBlock({ code, title }: { code: string; title?: string }) {
   const { toast } = useToast();
 
   const handleCopy = () => {
-    const baseUrl = typeof window !== "undefined" ? window.location.origin : "https://api.halogate.io";
+    const baseUrl =
+      typeof window !== "undefined" ? window.location.origin : "https://api.halogate.io";
     const codeWithBaseUrl = code.replace(/{baseUrl}/g, baseUrl);
     navigator.clipboard.writeText(codeWithBaseUrl);
     toast({
       title: "Copied to clipboard",
-      description: "Code snippet copied successfully"
+      description: "Code snippet copied successfully",
     });
   };
 
   return (
     <div className="relative group">
-      {title && (
-        <div className="text-xs text-muted-foreground mb-1 font-medium">{title}</div>
-      )}
+      {title && <div className="text-xs text-muted-foreground mb-1 font-medium">{title}</div>}
       <div className="relative">
         <pre className="bg-muted/50 p-4 rounded-lg overflow-x-auto text-sm font-mono border">
           <code>{code}</code>
@@ -75,7 +74,7 @@ function CodeBlock({ code, title }: { code: string; title?: string }) {
           size="icon"
           className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
           onClick={handleCopy}
-          data-testid={`button-copy-${title?.toLowerCase().replace(/\s+/g, '-') || 'code'}`}
+          data-testid={`button-copy-${title?.toLowerCase().replace(/\s+/g, "-") || "code"}`}
           aria-label="Copy"
         >
           <Copy className="w-4 h-4" />
@@ -87,7 +86,10 @@ function CodeBlock({ code, title }: { code: string; title?: string }) {
 
 function EndpointCard({ endpoint }: { endpoint: Endpoint }) {
   return (
-    <div className="p-4 border rounded-lg space-y-4" data-testid={`endpoint-${endpoint.method.toLowerCase()}-${endpoint.path.replace(/[/:]/g, '-')}`}>
+    <div
+      className="p-4 border rounded-lg space-y-4"
+      data-testid={`endpoint-${endpoint.method.toLowerCase()}-${endpoint.path.replace(/[/:]/g, "-")}`}
+    >
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-3">
           <MethodBadge method={endpoint.method} />
@@ -100,9 +102,7 @@ function EndpointCard({ endpoint }: { endpoint: Endpoint }) {
       </div>
       <p className="text-sm text-muted-foreground">{endpoint.description}</p>
       <div className="space-y-4">
-        {endpoint.requestSchema && (
-          <CodeBlock code={endpoint.requestSchema} title="Request Body" />
-        )}
+        {endpoint.requestSchema && <CodeBlock code={endpoint.requestSchema} title="Request Body" />}
         <CodeBlock code={endpoint.responseSchema} title="Response" />
         <CodeBlock code={endpoint.curlExample} title="cURL Example" />
       </div>
@@ -113,7 +113,7 @@ function EndpointCard({ endpoint }: { endpoint: Endpoint }) {
 function SidebarNav({
   categories,
   activeSection,
-  onSectionClick
+  onSectionClick,
 }: {
   categories: ApiCategory[];
   activeSection: string;
@@ -130,7 +130,9 @@ function SidebarNav({
             <button
               onClick={() => onSectionClick("overview")}
               className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors hover-elevate ${
-                activeSection === "overview" ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground"
+                activeSection === "overview"
+                  ? "bg-primary/10 text-primary font-medium"
+                  : "text-muted-foreground"
               }`}
               data-testid="nav-overview"
             >
@@ -139,7 +141,9 @@ function SidebarNav({
             <button
               onClick={() => onSectionClick("api-explorer")}
               className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors hover-elevate flex items-center gap-2 ${
-                activeSection === "api-explorer" ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground"
+                activeSection === "api-explorer"
+                  ? "bg-primary/10 text-primary font-medium"
+                  : "text-muted-foreground"
               }`}
               data-testid="nav-api-explorer"
             >
@@ -149,7 +153,9 @@ function SidebarNav({
             <button
               onClick={() => onSectionClick("code-samples")}
               className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors hover-elevate flex items-center gap-2 ${
-                activeSection === "code-samples" ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground"
+                activeSection === "code-samples"
+                  ? "bg-primary/10 text-primary font-medium"
+                  : "text-muted-foreground"
               }`}
               data-testid="nav-code-samples"
             >
@@ -159,7 +165,9 @@ function SidebarNav({
             <button
               onClick={() => onSectionClick("rate-limiting")}
               className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors hover-elevate flex items-center gap-2 ${
-                activeSection === "rate-limiting" ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground"
+                activeSection === "rate-limiting"
+                  ? "bg-primary/10 text-primary font-medium"
+                  : "text-muted-foreground"
               }`}
               data-testid="nav-rate-limiting"
             >
@@ -169,7 +177,9 @@ function SidebarNav({
             <button
               onClick={() => onSectionClick("webhook-events")}
               className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors hover-elevate flex items-center gap-2 ${
-                activeSection === "webhook-events" ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground"
+                activeSection === "webhook-events"
+                  ? "bg-primary/10 text-primary font-medium"
+                  : "text-muted-foreground"
               }`}
               data-testid="nav-webhook-events"
             >
@@ -177,11 +187,15 @@ function SidebarNav({
               Webhook Events
             </button>
             <div className="my-2 border-t" />
-            <div className="text-xs font-medium text-muted-foreground px-3 py-1 uppercase tracking-wider">Enterprise</div>
+            <div className="text-xs font-medium text-muted-foreground px-3 py-1 uppercase tracking-wider">
+              Enterprise
+            </div>
             <button
               onClick={() => onSectionClick("enterprise-integration")}
               className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors hover-elevate flex items-center gap-2 ${
-                activeSection === "enterprise-integration" ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground"
+                activeSection === "enterprise-integration"
+                  ? "bg-primary/10 text-primary font-medium"
+                  : "text-muted-foreground"
               }`}
               data-testid="nav-enterprise-integration"
             >
@@ -191,7 +205,9 @@ function SidebarNav({
             <button
               onClick={() => onSectionClick("regional-endpoints")}
               className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors hover-elevate flex items-center gap-2 ${
-                activeSection === "regional-endpoints" ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground"
+                activeSection === "regional-endpoints"
+                  ? "bg-primary/10 text-primary font-medium"
+                  : "text-muted-foreground"
               }`}
               data-testid="nav-regional-endpoints"
             >
@@ -201,7 +217,9 @@ function SidebarNav({
             <button
               onClick={() => onSectionClick("security-features")}
               className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors hover-elevate flex items-center gap-2 ${
-                activeSection === "security-features" ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground"
+                activeSection === "security-features"
+                  ? "bg-primary/10 text-primary font-medium"
+                  : "text-muted-foreground"
               }`}
               data-testid="nav-security-features"
             >
@@ -214,7 +232,9 @@ function SidebarNav({
                 key={category.id}
                 onClick={() => onSectionClick(category.id)}
                 className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors hover-elevate flex items-center gap-2 ${
-                  activeSection === category.id ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground"
+                  activeSection === category.id
+                    ? "bg-primary/10 text-primary font-medium"
+                    : "text-muted-foreground"
                 }`}
                 data-testid={`nav-${category.id}`}
               >
@@ -230,7 +250,8 @@ function SidebarNav({
 }
 
 function OverviewSection() {
-  const baseUrl = typeof window !== "undefined" ? window.location.origin : "https://api.halogate.io";
+  const baseUrl =
+    typeof window !== "undefined" ? window.location.origin : "https://api.halogate.io";
 
   return (
     <div className="space-y-6" id="overview" data-testid="section-overview">
@@ -249,7 +270,10 @@ function OverviewSection() {
                 <Server className="w-4 h-4 text-primary" />
                 <span className="font-medium">Base URL</span>
               </div>
-              <code className="text-sm bg-muted px-2 py-1 rounded font-mono" data-testid="text-base-url">
+              <code
+                className="text-sm bg-muted px-2 py-1 rounded font-mono"
+                data-testid="text-base-url"
+              >
                 {baseUrl}
               </code>
             </div>
@@ -259,7 +283,8 @@ function OverviewSection() {
                 <span className="font-medium">Authentication</span>
               </div>
               <p className="text-sm text-muted-foreground">
-                API Key via <code className="bg-muted px-1 rounded">X-API-Key</code> header or Bearer token
+                API Key via <code className="bg-muted px-1 rounded">X-API-Key</code> header or
+                Bearer token
               </p>
             </div>
             <div className="p-4 rounded-lg border">
@@ -281,50 +306,64 @@ function OverviewSection() {
                   <Key className="w-4 h-4" />
                   <span className="font-medium">API Key Authentication</span>
                 </div>
-                <p className="text-sm text-muted-foreground mb-3">Include your API key in the X-API-Key header</p>
-                <CodeBlock code={`curl -X GET "${baseUrl}/api/dsars" \\
-  -H "X-API-Key: hg_live_your_api_key_here"`} />
+                <p className="text-sm text-muted-foreground mb-3">
+                  Include your API key in the X-API-Key header
+                </p>
+                <CodeBlock
+                  code={`curl -X GET "${baseUrl}/api/dsars" \\
+  -H "X-API-Key: hg_live_your_api_key_here"`}
+                />
               </div>
               <div className="p-4 rounded-lg bg-muted/30 border">
                 <div className="flex items-center gap-2 mb-2">
                   <Shield className="w-4 h-4" />
                   <span className="font-medium">Bearer Token Authentication</span>
                 </div>
-                <p className="text-sm text-muted-foreground mb-3">Use a Bearer token in the Authorization header</p>
-                <CodeBlock code={`curl -X GET "${baseUrl}/api/dsars" \\
-  -H "Authorization: Bearer your_access_token_here"`} />
+                <p className="text-sm text-muted-foreground mb-3">
+                  Use a Bearer token in the Authorization header
+                </p>
+                <CodeBlock
+                  code={`curl -X GET "${baseUrl}/api/dsars" \\
+  -H "Authorization: Bearer your_access_token_here"`}
+                />
               </div>
             </div>
           </div>
 
           <div className="space-y-4">
             <h3 className="font-semibold">Response Format</h3>
-            <p className="text-sm text-muted-foreground">All API responses are returned in JSON format</p>
+            <p className="text-sm text-muted-foreground">
+              All API responses are returned in JSON format
+            </p>
             <div className="grid gap-4 md:grid-cols-2">
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <CheckCircle className="w-4 h-4 text-green-500" />
                   <span className="text-sm font-medium">Success Response</span>
                 </div>
-                <CodeBlock code={`{
+                <CodeBlock
+                  code={`{
   "data": { ... },
   "meta": {
     "requestId": "req_abc123"
   }
-}`} />
+}`}
+                />
               </div>
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <AlertTriangle className="w-4 h-4 text-red-500" />
                   <span className="text-sm font-medium">Error Response</span>
                 </div>
-                <CodeBlock code={`{
+                <CodeBlock
+                  code={`{
   "error": {
     "code": "VALIDATION_ERROR",
     "message": "Invalid request body",
     "details": []
   }
-}`} />
+}`}
+                />
               </div>
             </div>
           </div>
@@ -355,7 +394,7 @@ const EXPLORER_ENDPOINTS = [
   "total": 156,
   "page": 1,
   "limit": 20
-}`
+}`,
   },
   {
     id: "frameworks",
@@ -382,7 +421,7 @@ const EXPLORER_ENDPOINTS = [
       "complianceScore": 89.2
     }
   ]
-}`
+}`,
   },
   {
     id: "compliance-check",
@@ -401,7 +440,7 @@ const EXPLORER_ENDPOINTS = [
   "frameworks": ["gdpr", "soc2"],
   "startedAt": "2026-01-15T10:00:00Z",
   "estimatedCompletion": "2026-01-15T10:15:00Z"
-}`
+}`,
   },
   {
     id: "chain-evidence",
@@ -424,8 +463,8 @@ const EXPLORER_ENDPOINTS = [
     }
   ],
   "totalRecords": 1247
-}`
-  }
+}`,
+  },
 ];
 
 const CODE_SAMPLES = {
@@ -471,14 +510,14 @@ func main() {
   resp, _ := client.Do(req)
   body, _ := ioutil.ReadAll(resp.Body)
   fmt.Println(string(body))
-}`
+}`,
 };
 
 const RATE_LIMIT_TIERS = [
   { tier: "DIY", limit: "100/min", color: "text-muted-foreground" },
   { tier: "Professional", limit: "500/min", color: "text-blue-500" },
   { tier: "Enterprise", limit: "2000/min", color: "text-primary" },
-  { tier: "Institutional", limit: "Unlimited", color: "text-amber-500" }
+  { tier: "Institutional", limit: "Unlimited", color: "text-amber-500" },
 ];
 
 const WEBHOOK_EVENTS = [
@@ -496,7 +535,7 @@ const WEBHOOK_EVENTS = [
     "score": 98.5,
     "updatedBy": "user@company.com"
   }
-}`
+}`,
   },
   {
     event: "control.failed",
@@ -512,7 +551,7 @@ const WEBHOOK_EVENTS = [
     "dueDate": "2026-01-14T23:59:59Z",
     "severity": "high"
   }
-}`
+}`,
   },
   {
     event: "breach.detected",
@@ -528,7 +567,7 @@ const WEBHOOK_EVENTS = [
     "estimatedRecords": 1500,
     "autoContainment": true
   }
-}`
+}`,
   },
   {
     event: "dsar.received",
@@ -544,13 +583,13 @@ const WEBHOOK_EVENTS = [
     "deadline": "2026-02-14T11:20:00Z",
     "priority": "normal"
   }
-}`
-  }
+}`,
+  },
 ];
 
 function InteractiveApiExplorer() {
   const [activeEndpoint, setActiveEndpoint] = useState("controls");
-  const endpoint = EXPLORER_ENDPOINTS.find(e => e.id === activeEndpoint)!;
+  const endpoint = EXPLORER_ENDPOINTS.find((e) => e.id === activeEndpoint)!;
 
   return (
     <div className="space-y-6" id="api-explorer" data-testid="section-api-explorer">
@@ -568,7 +607,10 @@ function InteractiveApiExplorer() {
         </CardHeader>
         <CardContent>
           <Tabs value={activeEndpoint} onValueChange={setActiveEndpoint} className="w-full">
-            <TabsList className="grid w-full grid-cols-2 lg:grid-cols-4 mb-6" data-testid="tabs-api-explorer">
+            <TabsList
+              className="grid w-full grid-cols-2 lg:grid-cols-4 mb-6"
+              data-testid="tabs-api-explorer"
+            >
               <TabsTrigger value="controls" data-testid="tab-controls">
                 <span className="hidden sm:inline">GET</span> /controls
               </TabsTrigger>
@@ -583,10 +625,17 @@ function InteractiveApiExplorer() {
               </TabsTrigger>
             </TabsList>
             {EXPLORER_ENDPOINTS.map((ep) => (
-              <TabsContent key={ep.id} value={ep.id} className="space-y-4" data-testid={`content-${ep.id}`}>
+              <TabsContent
+                key={ep.id}
+                value={ep.id}
+                className="space-y-4"
+                data-testid={`content-${ep.id}`}
+              >
                 <div className="flex items-center gap-3 flex-wrap">
                   <MethodBadge method={ep.method} />
-                  <code className="text-sm font-mono font-medium bg-muted px-2 py-1 rounded">{ep.path}</code>
+                  <code className="text-sm font-mono font-medium bg-muted px-2 py-1 rounded">
+                    {ep.path}
+                  </code>
                 </div>
                 <p className="text-sm text-muted-foreground">{ep.description}</p>
                 <div className="grid gap-4 lg:grid-cols-2">
@@ -645,7 +694,12 @@ function CodeSamplesSection() {
             </div>
             <div className="rounded-lg border bg-muted/30 p-4">
               <div className="flex items-center gap-2 mb-3">
-                <Badge variant="outline" className="bg-green-500/15 text-green-600 dark:text-green-400 border-green-500/30 font-mono text-xs">GET</Badge>
+                <Badge
+                  variant="outline"
+                  className="bg-green-500/15 text-green-600 dark:text-green-400 border-green-500/30 font-mono text-xs"
+                >
+                  GET
+                </Badge>
                 <code className="text-sm font-mono">/api/controls</code>
                 <span className="text-xs text-muted-foreground ml-auto">List all controls</span>
               </div>
@@ -678,7 +732,11 @@ function RateLimitingSection() {
             <h4 className="font-medium mb-4">Rate Limits by Tier</h4>
             <div className="grid gap-4 md:grid-cols-4">
               {RATE_LIMIT_TIERS.map((tier) => (
-                <div key={tier.tier} className="p-4 rounded-lg border text-center" data-testid={`tier-${tier.tier.toLowerCase()}`}>
+                <div
+                  key={tier.tier}
+                  className="p-4 rounded-lg border text-center"
+                  data-testid={`tier-${tier.tier.toLowerCase()}`}
+                >
                   <div className="text-sm text-muted-foreground mb-1">{tier.tier}</div>
                   <div className={`text-2xl font-bold font-mono ${tier.color}`}>{tier.limit}</div>
                 </div>
@@ -690,31 +748,45 @@ function RateLimitingSection() {
             <div className="space-y-3">
               <div className="p-3 rounded-lg border bg-muted/30">
                 <div className="flex items-start gap-3">
-                  <code className="font-mono text-sm bg-muted px-2 py-1 rounded whitespace-nowrap">X-RateLimit-Limit</code>
-                  <p className="text-sm text-muted-foreground">Maximum number of requests allowed per minute</p>
+                  <code className="font-mono text-sm bg-muted px-2 py-1 rounded whitespace-nowrap">
+                    X-RateLimit-Limit
+                  </code>
+                  <p className="text-sm text-muted-foreground">
+                    Maximum number of requests allowed per minute
+                  </p>
                 </div>
               </div>
               <div className="p-3 rounded-lg border bg-muted/30">
                 <div className="flex items-start gap-3">
-                  <code className="font-mono text-sm bg-muted px-2 py-1 rounded whitespace-nowrap">X-RateLimit-Remaining</code>
-                  <p className="text-sm text-muted-foreground">Number of requests remaining in the current window</p>
+                  <code className="font-mono text-sm bg-muted px-2 py-1 rounded whitespace-nowrap">
+                    X-RateLimit-Remaining
+                  </code>
+                  <p className="text-sm text-muted-foreground">
+                    Number of requests remaining in the current window
+                  </p>
                 </div>
               </div>
               <div className="p-3 rounded-lg border bg-muted/30">
                 <div className="flex items-start gap-3">
-                  <code className="font-mono text-sm bg-muted px-2 py-1 rounded whitespace-nowrap">X-RateLimit-Reset</code>
-                  <p className="text-sm text-muted-foreground">Unix timestamp when the rate limit window resets</p>
+                  <code className="font-mono text-sm bg-muted px-2 py-1 rounded whitespace-nowrap">
+                    X-RateLimit-Reset
+                  </code>
+                  <p className="text-sm text-muted-foreground">
+                    Unix timestamp when the rate limit window resets
+                  </p>
                 </div>
               </div>
             </div>
           </div>
           <div>
             <h4 className="font-medium mb-4">Example Response Headers</h4>
-            <CodeBlock code={`HTTP/1.1 200 OK
+            <CodeBlock
+              code={`HTTP/1.1 200 OK
 X-RateLimit-Limit: 500
 X-RateLimit-Remaining: 487
 X-RateLimit-Reset: 1705330800
-Content-Type: application/json`} />
+Content-Type: application/json`}
+            />
           </div>
         </CardContent>
       </Card>
@@ -738,18 +810,36 @@ function WebhookEventsSection() {
           </div>
         </CardHeader>
         <CardContent>
-          <Accordion type="single" collapsible className="w-full" data-testid="accordion-webhook-events">
+          <Accordion
+            type="single"
+            collapsible
+            className="w-full"
+            data-testid="accordion-webhook-events"
+          >
             {WEBHOOK_EVENTS.map((webhookEvent, index) => (
-              <AccordionItem key={webhookEvent.event} value={webhookEvent.event} data-testid={`webhook-item-${index}`}>
-                <AccordionTrigger className="hover:no-underline" data-testid={`webhook-trigger-${webhookEvent.event}`}>
+              <AccordionItem
+                key={webhookEvent.event}
+                value={webhookEvent.event}
+                data-testid={`webhook-item-${index}`}
+              >
+                <AccordionTrigger
+                  className="hover:no-underline"
+                  data-testid={`webhook-trigger-${webhookEvent.event}`}
+                >
                   <div className="flex items-center gap-3 text-left">
-                    <Badge variant="outline" className="font-mono text-xs">{webhookEvent.event}</Badge>
-                    <span className="text-sm text-muted-foreground hidden sm:inline">{webhookEvent.description}</span>
+                    <Badge variant="outline" className="font-mono text-xs">
+                      {webhookEvent.event}
+                    </Badge>
+                    <span className="text-sm text-muted-foreground hidden sm:inline">
+                      {webhookEvent.description}
+                    </span>
                   </div>
                 </AccordionTrigger>
                 <AccordionContent>
                   <div className="space-y-4 pt-2">
-                    <p className="text-sm text-muted-foreground sm:hidden">{webhookEvent.description}</p>
+                    <p className="text-sm text-muted-foreground sm:hidden">
+                      {webhookEvent.description}
+                    </p>
                     <CodeBlock code={webhookEvent.payload} title="Sample Payload" />
                   </div>
                 </AccordionContent>
@@ -764,7 +854,11 @@ function WebhookEventsSection() {
 
 function EnterpriseIntegrationSection() {
   return (
-    <div className="space-y-6" id="enterprise-integration" data-testid="section-enterprise-integration">
+    <div
+      className="space-y-6"
+      id="enterprise-integration"
+      data-testid="section-enterprise-integration"
+    >
       <Card>
         <CardHeader>
           <div className="flex items-center gap-3">
@@ -788,24 +882,36 @@ function EnterpriseIntegrationSection() {
                   <Key className="w-4 h-4 text-primary" />
                   <span className="font-medium">API Key</span>
                 </div>
-                <p className="text-sm text-muted-foreground mb-3">Simple key-based authentication for server-to-server communication</p>
-                <Badge variant="outline" className="text-xs">All Tiers</Badge>
+                <p className="text-sm text-muted-foreground mb-3">
+                  Simple key-based authentication for server-to-server communication
+                </p>
+                <Badge variant="outline" className="text-xs">
+                  All Tiers
+                </Badge>
               </div>
               <div className="p-4 rounded-lg border" data-testid="auth-method-oauth">
                 <div className="flex items-center gap-2 mb-2">
                   <Shield className="w-4 h-4 text-primary" />
                   <span className="font-medium">OAuth 2.0</span>
                 </div>
-                <p className="text-sm text-muted-foreground mb-3">Industry-standard OAuth 2.0 with authorization code grant</p>
-                <Badge variant="outline" className="text-xs">Professional+</Badge>
+                <p className="text-sm text-muted-foreground mb-3">
+                  Industry-standard OAuth 2.0 with authorization code grant
+                </p>
+                <Badge variant="outline" className="text-xs">
+                  Professional+
+                </Badge>
               </div>
               <div className="p-4 rounded-lg border" data-testid="auth-method-mtls">
                 <div className="flex items-center gap-2 mb-2">
                   <Lock className="w-4 h-4 text-primary" />
                   <span className="font-medium">mTLS</span>
                 </div>
-                <p className="text-sm text-muted-foreground mb-3">Mutual TLS for the highest level of connection security</p>
-                <Badge variant="outline" className="text-xs">Institutional</Badge>
+                <p className="text-sm text-muted-foreground mb-3">
+                  Mutual TLS for the highest level of connection security
+                </p>
+                <Badge variant="outline" className="text-xs">
+                  Institutional
+                </Badge>
               </div>
             </div>
           </div>
@@ -836,25 +942,35 @@ function SecurityFeaturesSection() {
               <h4 className="font-medium flex items-center gap-2">
                 <Lock className="w-4 h-4 text-primary" /> Request Signing
               </h4>
-              <p className="text-sm text-muted-foreground">Optional HMAC-SHA256 request signing for all data mutation operations (POST, PUT, PATCH, DELETE).</p>
+              <p className="text-sm text-muted-foreground">
+                Optional HMAC-SHA256 request signing for all data mutation operations (POST, PUT,
+                PATCH, DELETE).
+              </p>
             </div>
             <div className="space-y-2">
               <h4 className="font-medium flex items-center gap-2">
                 <Shield className="w-4 h-4 text-primary" /> IP Whitelisting
               </h4>
-              <p className="text-sm text-muted-foreground">Restrict API access to specific CIDR ranges for your infrastructure.</p>
+              <p className="text-sm text-muted-foreground">
+                Restrict API access to specific CIDR ranges for your infrastructure.
+              </p>
             </div>
             <div className="space-y-2">
               <h4 className="font-medium flex items-center gap-2">
                 <Clock className="w-4 h-4 text-primary" /> Key Rotation
               </h4>
-              <p className="text-sm text-muted-foreground">Automatic or programmatic API key rotation without service interruption.</p>
+              <p className="text-sm text-muted-foreground">
+                Automatic or programmatic API key rotation without service interruption.
+              </p>
             </div>
             <div className="space-y-2">
               <h4 className="font-medium flex items-center gap-2">
                 <Network className="w-4 h-4 text-primary" /> Private Link
               </h4>
-              <p className="text-sm text-muted-foreground">Direct connection via AWS PrivateLink or GCP Service Directory for zero public transit.</p>
+              <p className="text-sm text-muted-foreground">
+                Direct connection via AWS PrivateLink or GCP Service Directory for zero public
+                transit.
+              </p>
             </div>
           </div>
         </CardContent>
@@ -878,7 +994,7 @@ export default function ApiDocumentation() {
 
       window.scrollTo({
         top: offsetPosition,
-        behavior: "smooth"
+        behavior: "smooth",
       });
     }
   };
@@ -903,7 +1019,12 @@ export default function ApiDocumentation() {
           <SecurityFeaturesSection />
 
           {API_CATEGORIES.map((category) => (
-            <div key={category.id} id={category.id} className="space-y-6 pt-6" data-testid={`section-${category.id}`}>
+            <div
+              key={category.id}
+              id={category.id}
+              className="space-y-6 pt-6"
+              data-testid={`section-${category.id}`}
+            >
               <div className="flex items-center gap-3 mb-6">
                 <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-primary/10">
                   <category.icon className="w-6 h-6 text-primary" />

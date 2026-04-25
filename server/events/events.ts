@@ -71,7 +71,7 @@ export const PLATFORM_EVENTS = {
   LOGIC_TRACE_RECORDED: "logic_trace.recorded",
 } as const;
 
-export type PlatformEventType = typeof PLATFORM_EVENTS[keyof typeof PLATFORM_EVENTS];
+export type PlatformEventType = (typeof PLATFORM_EVENTS)[keyof typeof PLATFORM_EVENTS];
 
 export interface PlatformEventData {
   type: PlatformEventType;
@@ -435,7 +435,13 @@ class PlatformEventEmitter extends EventEmitter {
     return true;
   }
 
-  getStats(): Array<{ id: number; type: string; stats: HandlerStats; inFlight: number; queued: number }> {
+  getStats(): Array<{
+    id: number;
+    type: string;
+    stats: HandlerStats;
+    inFlight: number;
+    queued: number;
+  }> {
     return Array.from(this.handlers.values()).map((h) => ({
       id: h.id,
       type: h.type,
@@ -581,7 +587,13 @@ export function offPlatformEvent(
  * subscriber pressure and slow handlers. No PII; safe to expose.
  */
 export function getEventBusStats(): {
-  handlers: Array<{ id: number; type: string; stats: HandlerStats; inFlight: number; queued: number }>;
+  handlers: Array<{
+    id: number;
+    type: string;
+    stats: HandlerStats;
+    inFlight: number;
+    queued: number;
+  }>;
   pendingCoalesced: number;
 } {
   return {

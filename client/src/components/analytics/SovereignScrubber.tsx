@@ -2,9 +2,17 @@ import { useState, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  History, Clock, Bot, Anchor, ShieldCheck, 
-  Hash, Terminal, Maximize2, Database, AlertTriangle
+import {
+  History,
+  Clock,
+  Bot,
+  Anchor,
+  ShieldCheck,
+  Hash,
+  Terminal,
+  Maximize2,
+  Database,
+  AlertTriangle,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,7 +29,11 @@ export function SovereignScrubber({ orgProfileId }: SovereignScrubberProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const { data: timeline, isLoading, error } = useQuery<TimelineEvent[]>({
+  const {
+    data: timeline,
+    isLoading,
+    error,
+  } = useQuery<TimelineEvent[]>({
     queryKey: ["/api/admin/history/timeline", orgProfileId],
     queryFn: async () => {
       const res = await fetch(`/api/admin/history/timeline?orgProfileId=${orgProfileId}`);
@@ -67,7 +79,10 @@ export function SovereignScrubber({ orgProfileId }: SovereignScrubberProps) {
               Forensic Timeline Scrubber
             </CardTitle>
             <div className="flex items-center gap-2">
-              <Badge variant="outline" className="text-[10px] bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+              <Badge
+                variant="outline"
+                className="text-[10px] bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
+              >
                 <ShieldCheck className="w-3 h-3 mr-1" />
                 Chain Integrity Verified
               </Badge>
@@ -77,7 +92,7 @@ export function SovereignScrubber({ orgProfileId }: SovereignScrubberProps) {
         <CardContent className="p-0">
           <div className="relative h-24 bg-muted/20 overflow-hidden">
             {/* Scrubber Bar */}
-            <div 
+            <div
               ref={containerRef}
               className="absolute inset-0 flex items-center px-[200px] overflow-x-auto no-scrollbar scroll-smooth"
             >
@@ -88,24 +103,43 @@ export function SovereignScrubber({ orgProfileId }: SovereignScrubberProps) {
                     onClick={() => setSelectedIndex(idx)}
                     className={cn(
                       "relative group transition-all duration-300",
-                      selectedIndex === idx ? "scale-125" : "scale-100 opacity-40 hover:opacity-100"
+                      selectedIndex === idx
+                        ? "scale-125"
+                        : "scale-100 opacity-40 hover:opacity-100",
                     )}
                   >
                     {/* Tick Mark */}
-                    <div className={cn(
-                      "w-0.5 h-4 bg-muted-foreground/30 absolute -bottom-6 left-1/2 -translate-x-1/2 group-hover:bg-primary/50",
-                      selectedIndex === idx && "h-8 bg-primary shadow-[0_0_15px_rgba(var(--primary),0.5)]"
-                    )} />
-                    
+                    <div
+                      className={cn(
+                        "w-0.5 h-4 bg-muted-foreground/30 absolute -bottom-6 left-1/2 -translate-x-1/2 group-hover:bg-primary/50",
+                        selectedIndex === idx &&
+                          "h-8 bg-primary shadow-[0_0_15px_rgba(var(--primary),0.5)]",
+                      )}
+                    />
+
                     {/* Event Icon */}
-                    <div className={cn(
-                      "w-10 h-10 rounded-xl flex items-center justify-center border bg-card shadow-sm transition-all",
-                      selectedIndex === idx ? "border-primary bg-primary/5 ring-4 ring-primary/10" : "group-hover:border-primary/50"
-                    )}>
+                    <div
+                      className={cn(
+                        "w-10 h-10 rounded-xl flex items-center justify-center border bg-card shadow-sm transition-all",
+                        selectedIndex === idx
+                          ? "border-primary bg-primary/5 ring-4 ring-primary/10"
+                          : "group-hover:border-primary/50",
+                      )}
+                    >
                       {event.type === "REASONING_BLOCK" ? (
-                        <Bot className={cn("w-5 h-5", selectedIndex === idx ? "text-primary" : "text-muted-foreground")} />
+                        <Bot
+                          className={cn(
+                            "w-5 h-5",
+                            selectedIndex === idx ? "text-primary" : "text-muted-foreground",
+                          )}
+                        />
                       ) : (
-                        <Anchor className={cn("w-5 h-5", selectedIndex === idx ? "text-blue-500" : "text-muted-foreground")} />
+                        <Anchor
+                          className={cn(
+                            "w-5 h-5",
+                            selectedIndex === idx ? "text-blue-500" : "text-muted-foreground",
+                          )}
+                        />
                       )}
                     </div>
 
@@ -117,7 +151,7 @@ export function SovereignScrubber({ orgProfileId }: SovereignScrubberProps) {
                 ))}
               </div>
             </div>
-            
+
             {/* Center Focus Ring */}
             <div className="absolute inset-0 pointer-events-none border-x-[200px] border-background/20" />
             <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 border-2 border-primary/50 rounded-2xl shadow-[0_0_40px_rgba(var(--primary),0.2)]" />
@@ -145,22 +179,32 @@ export function SovereignScrubber({ orgProfileId }: SovereignScrubberProps) {
                 </CardHeader>
                 <CardContent className="space-y-4 pt-6">
                   <div className="space-y-1">
-                    <p className="text-[10px] text-muted-foreground uppercase font-bold">Event Type</p>
+                    <p className="text-[10px] text-muted-foreground uppercase font-bold">
+                      Event Type
+                    </p>
                     <div className="flex items-center gap-2">
                       {selectedEvent.type === "REASONING_BLOCK" ? (
-                        <Badge variant="outline" className="bg-violet-50 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400">
+                        <Badge
+                          variant="outline"
+                          className="bg-violet-50 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400"
+                        >
                           Agentic Reasoning
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
+                        <Badge
+                          variant="outline"
+                          className="bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
+                        >
                           Evidence Anchor
                         </Badge>
                       )}
                     </div>
                   </div>
-                  
+
                   <div className="space-y-1">
-                    <p className="text-[10px] text-muted-foreground uppercase font-bold">Forensic Timestamp</p>
+                    <p className="text-[10px] text-muted-foreground uppercase font-bold">
+                      Forensic Timestamp
+                    </p>
                     <p className="text-sm font-medium flex items-center gap-2">
                       <Clock className="w-3.5 h-3.5 text-primary" />
                       {format(new Date(selectedEvent.timestamp), "MMM dd, yyyy HH:mm:ss.SSS")}
@@ -168,7 +212,9 @@ export function SovereignScrubber({ orgProfileId }: SovereignScrubberProps) {
                   </div>
 
                   <div className="space-y-1">
-                    <p className="text-[10px] text-muted-foreground uppercase font-bold">Integrity Hash</p>
+                    <p className="text-[10px] text-muted-foreground uppercase font-bold">
+                      Integrity Hash
+                    </p>
                     <div className="flex items-center gap-2 p-2 bg-muted/50 rounded-lg border font-mono text-[10px] break-all">
                       <Hash className="w-3 h-3 shrink-0" />
                       {selectedEvent.integrityHash?.substring(0, 32)}...
@@ -176,7 +222,9 @@ export function SovereignScrubber({ orgProfileId }: SovereignScrubberProps) {
                   </div>
 
                   <div className="space-y-1">
-                    <p className="text-[10px] text-muted-foreground uppercase font-bold">Previous Block</p>
+                    <p className="text-[10px] text-muted-foreground uppercase font-bold">
+                      Previous Block
+                    </p>
                     <div className="flex items-center gap-2 p-2 bg-muted/30 rounded-lg border border-dashed font-mono text-[10px] opacity-60">
                       <History className="w-3 h-3 shrink-0" />
                       {selectedEvent.previousHash?.substring(0, 32)}...
@@ -205,16 +253,20 @@ export function SovereignScrubber({ orgProfileId }: SovereignScrubberProps) {
                         <div key={key} className="space-y-1">
                           <span className="text-primary font-bold">{key}:</span>
                           <pre className="whitespace-pre-wrap text-[10px] text-muted-foreground">
-                            {typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value)}
+                            {typeof value === "object"
+                              ? JSON.stringify(value, null, 2)
+                              : String(value)}
                           </pre>
                         </div>
                       ))}
                       {!selectedEvent.details && (
-                        <p className="text-muted-foreground italic">No detailed reasoning captured in this block.</p>
+                        <p className="text-muted-foreground italic">
+                          No detailed reasoning captured in this block.
+                        </p>
                       )}
                     </div>
                   </ScrollArea>
-                  
+
                   <div className="mt-4 flex items-center justify-between">
                     <div className="flex items-center gap-4">
                       <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">

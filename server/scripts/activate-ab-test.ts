@@ -87,12 +87,16 @@ This will route 80% traffic to v1.0.0 (control) and 20% to v1.1.0 (test)
 
   // Validation
   if (isNaN(testTrafficPercentage) || testTrafficPercentage < 0 || testTrafficPercentage > 100) {
-    logger.error(`${colors.red}Error: test_traffic_percentage must be between 0 and 100${colors.reset}`);
+    logger.error(
+      `${colors.red}Error: test_traffic_percentage must be between 0 and 100${colors.reset}`,
+    );
     process.exit(1);
   }
 
   if (controlVersion === testVersion) {
-    logger.error(`${colors.red}Error: control_version and test_version must be different${colors.reset}`);
+    logger.error(
+      `${colors.red}Error: control_version and test_version must be different${colors.reset}`,
+    );
     process.exit(1);
   }
 
@@ -112,7 +116,7 @@ This will route 80% traffic to v1.0.0 (control) and 20% to v1.1.0 (test)
  */
 async function fetchTemplateStatus(
   templateName: string,
-  version: string
+  version: string,
 ): Promise<TemplateStatus | null> {
   const [template] = await db
     .select({
@@ -125,10 +129,7 @@ async function fetchTemplateStatus(
     })
     .from(aiPromptTemplates)
     .where(
-      and(
-        eq(aiPromptTemplates.templateName, templateName),
-        eq(aiPromptTemplates.version, version)
-      )
+      and(eq(aiPromptTemplates.templateName, templateName), eq(aiPromptTemplates.version, version)),
     )
     .limit(1);
 
@@ -141,19 +142,29 @@ async function fetchTemplateStatus(
 function displayChangeSummary(
   config: ABTestConfig,
   controlBefore: TemplateStatus | null,
-  testBefore: TemplateStatus | null
+  testBefore: TemplateStatus | null,
 ) {
-  logger.info(`\n${colors.bright}${colors.cyan}═══════════════════════════════════════════════════════════${colors.reset}`);
-  logger.info(`${colors.bright}${colors.cyan}         A/B Test Activation - Change Summary${colors.reset}`);
-  logger.info(`${colors.bright}${colors.cyan}═══════════════════════════════════════════════════════════${colors.reset}\n`);
+  logger.info(
+    `\n${colors.bright}${colors.cyan}═══════════════════════════════════════════════════════════${colors.reset}`,
+  );
+  logger.info(
+    `${colors.bright}${colors.cyan}         A/B Test Activation - Change Summary${colors.reset}`,
+  );
+  logger.info(
+    `${colors.bright}${colors.cyan}═══════════════════════════════════════════════════════════${colors.reset}\n`,
+  );
 
   logger.info(`${colors.bright}Template:${colors.reset} ${config.templateName}\n`);
 
   // Control version
   logger.info(`${colors.bright}Control Version (${config.controlVersion}):${colors.reset}`);
   if (controlBefore) {
-    logger.info(`  Current Status:   ${colors.yellow}${controlBefore.status}${colors.reset} → ${colors.green}active${colors.reset}`);
-    logger.info(`  Current Traffic:  ${colors.yellow}${controlBefore.trafficPercentage}%${colors.reset} → ${colors.green}${config.controlTrafficPercentage}%${colors.reset}`);
+    logger.info(
+      `  Current Status:   ${colors.yellow}${controlBefore.status}${colors.reset} → ${colors.green}active${colors.reset}`,
+    );
+    logger.info(
+      `  Current Traffic:  ${colors.yellow}${controlBefore.trafficPercentage}%${colors.reset} → ${colors.green}${config.controlTrafficPercentage}%${colors.reset}`,
+    );
   } else {
     logger.info(`  ${colors.red}❌ Template not found${colors.reset}`);
   }
@@ -163,14 +174,20 @@ function displayChangeSummary(
   // Test version
   logger.info(`${colors.bright}Test Version (${config.testVersion}):${colors.reset}`);
   if (testBefore) {
-    logger.info(`  Current Status:   ${colors.yellow}${testBefore.status}${colors.reset} → ${colors.green}testing${colors.reset}`);
-    logger.info(`  Current Traffic:  ${colors.yellow}${testBefore.trafficPercentage}%${colors.reset} → ${colors.green}${config.testTrafficPercentage}%${colors.reset}`);
+    logger.info(
+      `  Current Status:   ${colors.yellow}${testBefore.status}${colors.reset} → ${colors.green}testing${colors.reset}`,
+    );
+    logger.info(
+      `  Current Traffic:  ${colors.yellow}${testBefore.trafficPercentage}%${colors.reset} → ${colors.green}${config.testTrafficPercentage}%${colors.reset}`,
+    );
   } else {
     logger.info(`  ${colors.red}❌ Template not found${colors.reset}`);
   }
 
   logger.info();
-  logger.info(`${colors.bright}Traffic Split:${colors.reset} ${config.controlTrafficPercentage}% control / ${config.testTrafficPercentage}% test`);
+  logger.info(
+    `${colors.bright}Traffic Split:${colors.reset} ${config.controlTrafficPercentage}% control / ${config.testTrafficPercentage}% test`,
+  );
   logger.info();
 }
 
@@ -189,7 +206,7 @@ async function confirmActivation(): Promise<boolean> {
       (answer) => {
         rl.close();
         resolve(answer.toLowerCase() === "yes");
-      }
+      },
     );
   });
 }
@@ -200,7 +217,7 @@ async function confirmActivation(): Promise<boolean> {
 async function activateABTest(
   config: ABTestConfig,
   controlTemplate: TemplateStatus,
-  testTemplate: TemplateStatus
+  testTemplate: TemplateStatus,
 ): Promise<void> {
   logger.info(`\n${colors.cyan}Activating A/B test...${colors.reset}\n`);
 
@@ -247,9 +264,13 @@ async function verifyActivation(config: ABTestConfig): Promise<boolean> {
     controlAfter?.status === "active" &&
     controlAfter?.trafficPercentage === config.controlTrafficPercentage
   ) {
-    logger.info(`  ${colors.green}✓${colors.reset} Control version ${config.controlVersion}: active at ${config.controlTrafficPercentage}%`);
+    logger.info(
+      `  ${colors.green}✓${colors.reset} Control version ${config.controlVersion}: active at ${config.controlTrafficPercentage}%`,
+    );
   } else {
-    logger.info(`  ${colors.red}✗${colors.reset} Control version ${config.controlVersion}: VERIFICATION FAILED`);
+    logger.info(
+      `  ${colors.red}✗${colors.reset} Control version ${config.controlVersion}: VERIFICATION FAILED`,
+    );
     success = false;
   }
 
@@ -258,9 +279,13 @@ async function verifyActivation(config: ABTestConfig): Promise<boolean> {
     testAfter?.status === "testing" &&
     testAfter?.trafficPercentage === config.testTrafficPercentage
   ) {
-    logger.info(`  ${colors.green}✓${colors.reset} Test version ${config.testVersion}: testing at ${config.testTrafficPercentage}%`);
+    logger.info(
+      `  ${colors.green}✓${colors.reset} Test version ${config.testVersion}: testing at ${config.testTrafficPercentage}%`,
+    );
   } else {
-    logger.info(`  ${colors.red}✗${colors.reset} Test version ${config.testVersion}: VERIFICATION FAILED`);
+    logger.info(
+      `  ${colors.red}✗${colors.reset} Test version ${config.testVersion}: VERIFICATION FAILED`,
+    );
     success = false;
   }
 
@@ -269,7 +294,9 @@ async function verifyActivation(config: ABTestConfig): Promise<boolean> {
   if (totalTraffic === 100) {
     logger.info(`  ${colors.green}✓${colors.reset} Total traffic allocation: 100%`);
   } else {
-    logger.info(`  ${colors.red}✗${colors.reset} Total traffic allocation: ${totalTraffic}% (should be 100%)`);
+    logger.info(
+      `  ${colors.red}✗${colors.reset} Total traffic allocation: ${totalTraffic}% (should be 100%)`,
+    );
     success = false;
   }
 
@@ -283,15 +310,21 @@ async function verifyActivation(config: ABTestConfig): Promise<boolean> {
 function displayRollbackInstructions(config: ABTestConfig) {
   logger.info(`${colors.bright}${colors.yellow}Rollback Instructions:${colors.reset}`);
   logger.info(`If you need to rollback this A/B test, run:\n`);
-  logger.info(`  ${colors.cyan}npx tsx server/scripts/rollback-ab-test.ts ${config.templateName} ${config.testVersion}${colors.reset}\n`);
+  logger.info(
+    `  ${colors.cyan}npx tsx server/scripts/rollback-ab-test.ts ${config.templateName} ${config.testVersion}${colors.reset}\n`,
+  );
   logger.info(`Or manually execute SQL:\n`);
   logger.info(`  ${colors.cyan}UPDATE ai_prompt_templates`);
   logger.info(`  SET status = 'active', traffic_percentage = 100`);
-  logger.info(`  WHERE template_name = '${config.templateName}' AND version = '${config.controlVersion}';`);
+  logger.info(
+    `  WHERE template_name = '${config.templateName}' AND version = '${config.controlVersion}';`,
+  );
   logger.info();
   logger.info(`  UPDATE ai_prompt_templates`);
   logger.info(`  SET status = 'draft', traffic_percentage = 0`);
-  logger.info(`  WHERE template_name = '${config.templateName}' AND version = '${config.testVersion}';${colors.reset}\n`);
+  logger.info(
+    `  WHERE template_name = '${config.templateName}' AND version = '${config.testVersion}';${colors.reset}\n`,
+  );
 }
 
 /**
@@ -300,12 +333,20 @@ function displayRollbackInstructions(config: ABTestConfig) {
 function displayNextSteps(config: ABTestConfig) {
   logger.info(`${colors.bright}${colors.green}Next Steps:${colors.reset}\n`);
   logger.info(`1. Monitor the A/B test daily using:`);
-  logger.info(`   ${colors.cyan}npx tsx server/scripts/monitor-ab-test.ts ${config.templateName}${colors.reset}\n`);
+  logger.info(
+    `   ${colors.cyan}npx tsx server/scripts/monitor-ab-test.ts ${config.templateName}${colors.reset}\n`,
+  );
   logger.info(`2. Collect at least 1,000 generations over 7+ days\n`);
   logger.info(`3. Run analysis when ready:`);
-  logger.info(`   ${colors.cyan}npx tsx server/scripts/analyze-ab-test.ts ${config.templateName} ${config.controlVersion} ${config.testVersion}${colors.reset}\n`);
-  logger.info(`4. Monitor the dashboard: ${colors.cyan}https://app.company.com/admin/ai-monitoring${colors.reset}\n`);
-  logger.info(`5. Review daily quality reports in ${colors.cyan}/var/log/ai-quality/daily-check.log${colors.reset}\n`);
+  logger.info(
+    `   ${colors.cyan}npx tsx server/scripts/analyze-ab-test.ts ${config.templateName} ${config.controlVersion} ${config.testVersion}${colors.reset}\n`,
+  );
+  logger.info(
+    `4. Monitor the dashboard: ${colors.cyan}https://app.company.com/admin/ai-monitoring${colors.reset}\n`,
+  );
+  logger.info(
+    `5. Review daily quality reports in ${colors.cyan}/var/log/ai-quality/daily-check.log${colors.reset}\n`,
+  );
 }
 
 /**
@@ -325,14 +366,18 @@ async function main() {
 
     // Validate templates exist
     if (!controlBefore) {
-      logger.error(`${colors.red}${colors.bright}Error: Control version ${config.controlVersion} not found${colors.reset}`);
+      logger.error(
+        `${colors.red}${colors.bright}Error: Control version ${config.controlVersion} not found${colors.reset}`,
+      );
       logger.info(`\nRun the seed script first:`);
       logger.info(`  npx tsx server/scripts/seed-ai-templates-v1.0.0.ts\n`);
       process.exit(1);
     }
 
     if (!testBefore) {
-      logger.error(`${colors.red}${colors.bright}Error: Test version ${config.testVersion} not found${colors.reset}`);
+      logger.error(
+        `${colors.red}${colors.bright}Error: Test version ${config.testVersion} not found${colors.reset}`,
+      );
       logger.info(`\nRun the seed script first:`);
       logger.info(`  npx tsx server/scripts/seed-ai-templates-v1.1.0.ts\n`);
       process.exit(1);
@@ -356,13 +401,19 @@ async function main() {
     const verified = await verifyActivation(config);
 
     if (!verified) {
-      logger.info(`${colors.red}${colors.bright}⚠️  Activation verification failed!${colors.reset}`);
-      logger.info(`${colors.red}Please check the database and rollback if necessary.${colors.reset}\n`);
+      logger.info(
+        `${colors.red}${colors.bright}⚠️  Activation verification failed!${colors.reset}`,
+      );
+      logger.info(
+        `${colors.red}Please check the database and rollback if necessary.${colors.reset}\n`,
+      );
       process.exit(1);
     }
 
     // Success!
-    logger.info(`${colors.green}${colors.bright}✅ A/B Test Activated Successfully!${colors.reset}\n`);
+    logger.info(
+      `${colors.green}${colors.bright}✅ A/B Test Activated Successfully!${colors.reset}\n`,
+    );
 
     // Display rollback instructions
     displayRollbackInstructions(config);
@@ -370,10 +421,18 @@ async function main() {
     // Display next steps
     displayNextSteps(config);
 
-    logger.info(`${colors.bright}${colors.green}════════════════════════════════════════════════════════════${colors.reset}`);
-    logger.info(`${colors.bright}${colors.green}  A/B Test "${config.templateName}" is now LIVE${colors.reset}`);
-    logger.info(`${colors.bright}${colors.green}  ${config.controlTrafficPercentage}% v${config.controlVersion} (control) | ${config.testTrafficPercentage}% v${config.testVersion} (test)${colors.reset}`);
-    logger.info(`${colors.bright}${colors.green}════════════════════════════════════════════════════════════${colors.reset}\n`);
+    logger.info(
+      `${colors.bright}${colors.green}════════════════════════════════════════════════════════════${colors.reset}`,
+    );
+    logger.info(
+      `${colors.bright}${colors.green}  A/B Test "${config.templateName}" is now LIVE${colors.reset}`,
+    );
+    logger.info(
+      `${colors.bright}${colors.green}  ${config.controlTrafficPercentage}% v${config.controlVersion} (control) | ${config.testTrafficPercentage}% v${config.testVersion} (test)${colors.reset}`,
+    );
+    logger.info(
+      `${colors.bright}${colors.green}════════════════════════════════════════════════════════════${colors.reset}\n`,
+    );
 
     process.exit(0);
   } catch (error) {

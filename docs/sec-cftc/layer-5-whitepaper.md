@@ -44,7 +44,7 @@ This belief is half right, and the half that is wrong can destroy a company.
 
 The governance patterns that underpin modern compliance programs — risk assessments, control frameworks, evidence chains, audit trails — are genuinely portable. A SOC 2 Type II evidence package generated in Delaware translates structurally to an ISO 27001 control set reviewed in Frankfurt. An immutable audit log anchored on Ethereum Sepolia carries the same cryptographic guarantees whether it's examined by the SEC or ESMA. The technical layer of compliance has achieved a degree of universality that would have been unthinkable a decade ago.
 
-> **The Core Thesis:** *"A stack can travel; a business model may not."*
+> **The Core Thesis:** _"A stack can travel; a business model may not."_
 >
 > Governance patterns and evidence systems are portable across jurisdictions. But market access is constrained by licensing pathways, local supervisory expectations, and enforcement asymmetries that no amount of technical excellence can abstract away.
 
@@ -58,13 +58,13 @@ This paper examines that divergence from a US-centric viewpoint. It is written f
 
 To understand where portability breaks down, it helps to decompose the compliance stack into five distinct layers. Each layer has different portability characteristics, and the failure to distinguish between them is the source of most transatlantic compliance miscalculations.
 
-| Layer | Name | Description | Portability |
-|-------|------|-------------|-------------|
-| **Layer 1** | Technical Controls | Encryption, access management, logging, monitoring, vulnerability scanning | **Portable** |
-| **Layer 2** | Evidence Systems | Audit trails, blockchain-anchored evidence, cryptographic proof chains, tamper-proof logs | **Portable** |
-| **Layer 3** | Governance Patterns | Risk assessment frameworks, control mapping, policy libraries, training programs | **Portable** |
-| **Layer 4** | Regulatory Mapping | Framework-specific control alignment (SOC 2 → ISO 27001, CCPA → GDPR), obligation registers | **Partially Portable** |
-| **Layer 5** | Legal Perimeter | Licensing requirements, supervisory relationships, enforcement expectations, market access conditions | **Non-Portable** |
+| Layer       | Name                | Description                                                                                           | Portability            |
+| ----------- | ------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------- |
+| **Layer 1** | Technical Controls  | Encryption, access management, logging, monitoring, vulnerability scanning                            | **Portable**           |
+| **Layer 2** | Evidence Systems    | Audit trails, blockchain-anchored evidence, cryptographic proof chains, tamper-proof logs             | **Portable**           |
+| **Layer 3** | Governance Patterns | Risk assessment frameworks, control mapping, policy libraries, training programs                      | **Portable**           |
+| **Layer 4** | Regulatory Mapping  | Framework-specific control alignment (SOC 2 → ISO 27001, CCPA → GDPR), obligation registers           | **Partially Portable** |
+| **Layer 5** | Legal Perimeter     | Licensing requirements, supervisory relationships, enforcement expectations, market access conditions | **Non-Portable**       |
 
 Layers 1 through 3 travel well. A well-architected compliance platform can generate evidence, enforce controls, and implement governance patterns that satisfy auditors in any jurisdiction. Layer 4 requires translation but not reinvention — the structural similarity between SOC 2 Trust Service Criteria and ISO 27001 Annex A controls means that mapping exercises are conceptually straightforward. But "straightforward" is not "simple": the real work at Layer 4 is labour-intensive in evidence production, control ownership assignment, and audit-ready traceability. The mapping is not hard to understand; it is hard to operationalize with the rigour that auditors require.
 
@@ -79,6 +79,7 @@ The legal perimeter is where jurisdiction meets commerce. It determines not what
 These two systems share almost no structural DNA. They were designed by different institutions, under different legal traditions, in response to different market failures, and they produce radically different compliance obligations — not at the control level, but at the market access level.
 
 **US Legal Perimeter:**
+
 - No unified federal crypto licensing regime
 - SEC/CFTC jurisdictional overlap unresolved
 - State-by-state MTL requirements (50+ jurisdictions)
@@ -86,6 +87,7 @@ These two systems share almost no structural DNA. They were designed by differen
 - OCC trust charter pathway available for crypto-native firms
 
 **EU Legal Perimeter:**
+
 - MiCA: single harmonized CASP licensing regime
 - Passporting rights across 27 member states + EEA
 - DORA mandates operational resilience for CASPs
@@ -102,14 +104,14 @@ For a US-based digital asset company contemplating European market entry, the li
 
 ### Licensing Pathway Comparison
 
-| Dimension | United States | European Union |
-|-----------|--------------|----------------|
-| **Primary regime** | Patchwork (SEC, CFTC, state MTLs) | MiCA (harmonized, ESMA-coordinated) |
-| **License scope** | Activity-specific, state-by-state | Service-class based, single passport |
-| **Timeline** | 6-24 months (per state); uncertain federally | 3-12 months (NCA dependent) |
-| **Capital requirements** | Variable; bonding requirements differ by state | EUR 50K-150K depending on CASP class |
-| **Governance requirements** | Implicit (enforcement-derived standards) | Explicit (MiCA Art. 68, DORA Art. 5-6) |
-| **Cross-border access** | No passporting; per-state authorization | Full EEA passporting from single NCA |
+| Dimension                   | United States                                  | European Union                         |
+| --------------------------- | ---------------------------------------------- | -------------------------------------- |
+| **Primary regime**          | Patchwork (SEC, CFTC, state MTLs)              | MiCA (harmonized, ESMA-coordinated)    |
+| **License scope**           | Activity-specific, state-by-state              | Service-class based, single passport   |
+| **Timeline**                | 6-24 months (per state); uncertain federally   | 3-12 months (NCA dependent)            |
+| **Capital requirements**    | Variable; bonding requirements differ by state | EUR 50K-150K depending on CASP class   |
+| **Governance requirements** | Implicit (enforcement-derived standards)       | Explicit (MiCA Art. 68, DORA Art. 5-6) |
+| **Cross-border access**     | No passporting; per-state authorization        | Full EEA passporting from single NCA   |
 
 The practical implication is stark. A US firm with a comprehensive compliance program — SOC 2 Type II certified, blockchain-anchored evidence, automated control monitoring — still cannot offer services in Europe without MiCA authorization. The compliance stack earns you nothing at the border. It may accelerate your NCA application (good evidence systems are a competitive advantage in the authorization process), but it does not substitute for it.
 
@@ -125,14 +127,14 @@ Both the US and the EU suffer from supervisory fragmentation, but the shape of t
 
 In the US, fragmentation is **horizontal**: multiple federal agencies with overlapping mandates compete for jurisdiction over the same activities.
 
-| Agency | Focus | Current Status |
-|--------|-------|----------------|
-| **SEC** | Securities (Howey Test) | Active enforcement |
-| **CFTC** | Commodities & derivatives | Active enforcement |
-| **FinCEN** | AML/BSA compliance | Active rulemaking |
-| **OCC** | National bank charters | Trust charter pathway |
-| **FDIC** | Deposit insurance | Crypto caution letters |
-| **State regulators** | MTLs, BitLicense | 50+ jurisdictions |
+| Agency               | Focus                     | Current Status         |
+| -------------------- | ------------------------- | ---------------------- |
+| **SEC**              | Securities (Howey Test)   | Active enforcement     |
+| **CFTC**             | Commodities & derivatives | Active enforcement     |
+| **FinCEN**           | AML/BSA compliance        | Active rulemaking      |
+| **OCC**              | National bank charters    | Trust charter pathway  |
+| **FDIC**             | Deposit insurance         | Crypto caution letters |
+| **State regulators** | MTLs, BitLicense          | 50+ jurisdictions      |
 
 ### EU Supervisory Fragmentation
 
@@ -169,7 +171,7 @@ A European firm entering the US encounters **less regulatory clarity but more ex
 - State MTL process: 12-24 months, $500K-$2M in legal and bonding costs
 - SAB 121 implications for custodial services
 
-The directional asymmetry has a practical consequence: US firms tend to *overestimate* the difficulty of EU market entry (because they project US ambiguity onto EU structures) while *underestimating* the operational cost (because they assume their existing compliance stack covers more than it does). European firms tend to *underestimate* the difficulty of US market entry (because they expect structural clarity that doesn't exist) while *overestimating* the value of their existing authorization (because a MiCA license carries no weight with US regulators).
+The directional asymmetry has a practical consequence: US firms tend to _overestimate_ the difficulty of EU market entry (because they project US ambiguity onto EU structures) while _underestimating_ the operational cost (because they assume their existing compliance stack covers more than it does). European firms tend to _underestimate_ the difficulty of US market entry (because they expect structural clarity that doesn't exist) while _overestimating_ the value of their existing authorization (because a MiCA license carries no weight with US regulators).
 
 ---
 
@@ -203,14 +205,14 @@ The distinction between market access and market presence is where Layer 5 most 
 
 ### The Market Access Stack (for US Firms Entering the EU)
 
-| Step | Component | Description | Estimated Cost | Timeline |
-|------|-----------|-------------|----------------|----------|
-| 1 | **EU Legal Entity** | Establish a subsidiary or branch in an EU/EEA member state | EUR 15K-50K setup + ongoing | 1-3 months |
-| 2 | **NCA Selection** | Choose home member state NCA for MiCA authorization — jurisdiction shopping is real and strategic | Advisory EUR 30K-100K | 1-2 months |
-| 3 | **CASP Authorization** | File MiCA authorization application with governance, capital, prudential, and conduct-of-business documentation | EUR 100K-500K (legal + prep) | 3-12 months |
-| 4 | **Operational Infrastructure** | EU-based data processing (GDPR), local banking relationships, fiat on/off-ramp partners | EUR 50K-200K annual | 2-6 months |
-| 5 | **DORA Compliance** | ICT risk management framework, third-party oversight, incident reporting capabilities | EUR 50K-150K implementation | 3-6 months |
-| 6 | **Ongoing Supervision** | Periodic reporting, NCA inspections, annual fitness-and-propriety assessments | EUR 100K-300K annual | Continuous |
+| Step | Component                      | Description                                                                                                     | Estimated Cost               | Timeline    |
+| ---- | ------------------------------ | --------------------------------------------------------------------------------------------------------------- | ---------------------------- | ----------- |
+| 1    | **EU Legal Entity**            | Establish a subsidiary or branch in an EU/EEA member state                                                      | EUR 15K-50K setup + ongoing  | 1-3 months  |
+| 2    | **NCA Selection**              | Choose home member state NCA for MiCA authorization — jurisdiction shopping is real and strategic               | Advisory EUR 30K-100K        | 1-2 months  |
+| 3    | **CASP Authorization**         | File MiCA authorization application with governance, capital, prudential, and conduct-of-business documentation | EUR 100K-500K (legal + prep) | 3-12 months |
+| 4    | **Operational Infrastructure** | EU-based data processing (GDPR), local banking relationships, fiat on/off-ramp partners                         | EUR 50K-200K annual          | 2-6 months  |
+| 5    | **DORA Compliance**            | ICT risk management framework, third-party oversight, incident reporting capabilities                           | EUR 50K-150K implementation  | 3-6 months  |
+| 6    | **Ongoing Supervision**        | Periodic reporting, NCA inspections, annual fitness-and-propriety assessments                                   | EUR 100K-300K annual         | Continuous  |
 
 > **Total estimated cost for EU market entry: EUR 350K - 1.3M in Year 1, excluding personnel.** This is the price of Layer 5 — and no compliance platform can reduce it to zero.
 
@@ -218,12 +220,12 @@ The distinction between market access and market presence is where Layer 5 most 
 
 The EUR 350K-1.3M range reflects four primary cost drivers that vary by CASP profile:
 
-| Cost Driver | Low End | High End |
-|-------------|---------|----------|
-| **Service class** | Non-custody (exchange, advisory) | Custody services (higher capital, governance burden) |
-| **EU entity status** | Existing EU subsidiary or branch | Greenfield EU entity formation required |
-| **Infrastructure model** | Cloud-native, outsourced ops | On-premises, in-house compliance team |
-| **Banking & on-ramp** | Partner/white-label fiat rails | Direct banking relationships, own on-ramp |
+| Cost Driver              | Low End                          | High End                                             |
+| ------------------------ | -------------------------------- | ---------------------------------------------------- |
+| **Service class**        | Non-custody (exchange, advisory) | Custody services (higher capital, governance burden) |
+| **EU entity status**     | Existing EU subsidiary or branch | Greenfield EU entity formation required              |
+| **Infrastructure model** | Cloud-native, outsourced ops     | On-premises, in-house compliance team                |
+| **Banking & on-ramp**    | Partner/white-label fiat rails   | Direct banking relationships, own on-ramp            |
 
 Market presence requires additional investment that compliance tooling cannot automate: local language support, EU-based customer service, relationships with European banking partners, integration with SEPA payment infrastructure, and — critically — an understanding of European consumer expectations around data privacy that goes beyond GDPR technical compliance. European consumers are culturally predisposed to view data protection as a fundamental right, not a regulatory obligation. That distinction shapes product design, marketing, and customer relationships in ways that American firms consistently underestimate.
 
@@ -311,7 +313,7 @@ Layer 5 — the legal perimeter — is the layer that compliance platforms canno
 
 The firms that will succeed in transatlantic digital asset markets are those that invest equally in Layers 1-3 (technical controls, evidence systems, governance patterns) and Layer 5 (legal entity structure, regulatory authorization, supervisory relationships). The stack gives you speed. Layer 5 gives you permission. You need both.
 
-*A stack can travel. A business model must be rebuilt. The companies that understand this distinction will define the next decade of transatlantic digital asset markets. The companies that don't will learn it the expensive way.*
+_A stack can travel. A business model must be rebuilt. The companies that understand this distinction will define the next decade of transatlantic digital asset markets. The companies that don't will learn it the expensive way._
 
 ---
 
@@ -355,6 +357,6 @@ This paper was inspired by a conversation with **Antonio A. Batalla** (Structure
 
 ---
 
-*Halogate | Dallas, Texas | halogate.io*
+_Halogate | Dallas, Texas | halogate.io_
 
-*Geoffrey Madu Jr., Founder & CEO*
+_Geoffrey Madu Jr., Founder & CEO_

@@ -14,11 +14,7 @@ import {
   SimulationProvider,
   LLMProvider,
 } from "./aiProviders";
-import {
-  AI_MODELS,
-  DEFAULT_TEMPERATURE,
-  isProduction,
-} from "./aiModelConfig";
+import { AI_MODELS, DEFAULT_TEMPERATURE, isProduction } from "./aiModelConfig";
 
 let _anthropicProvider: AnthropicProvider | null = null;
 let _vertexProvider: VertexAIProvider | null = null;
@@ -40,8 +36,7 @@ function getGeminiProvider(): GeminiProvider | null {
 
 function getAnthropicProvider(): AnthropicProvider | null {
   if (_anthropicProvider) return _anthropicProvider;
-  const key =
-    process.env.ANTHROPIC_API_KEY || process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY;
+  const key = process.env.ANTHROPIC_API_KEY || process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY;
   if (!key) return null;
   try {
     _anthropicProvider = new AnthropicProvider(key);
@@ -137,10 +132,7 @@ const usageStats: UsageStats = {
 function refillBucket(bucket: Bucket): void {
   const now = Date.now();
   const elapsed = (now - bucket.lastRefill) / 60_000;
-  bucket.tokens = Math.min(
-    BUCKET_CAPACITY,
-    bucket.tokens + elapsed * REFILL_RATE_PER_MIN,
-  );
+  bucket.tokens = Math.min(BUCKET_CAPACITY, bucket.tokens + elapsed * REFILL_RATE_PER_MIN);
   bucket.lastRefill = now;
 }
 
@@ -163,15 +155,8 @@ function consumeToken(tenantKey: string): boolean {
  * tenants never share LLM-cached output. Uses SHA-256 (collision-resistant)
  * instead of the previous custom 32-bit hash.
  */
-function buildCacheKey(
-  agentType: string,
-  orgProfileId: string,
-  payload: unknown,
-): string {
-  const digest = crypto
-    .createHash("sha256")
-    .update(JSON.stringify(payload))
-    .digest("hex");
+function buildCacheKey(agentType: string, orgProfileId: string, payload: unknown): string {
+  const digest = crypto.createHash("sha256").update(JSON.stringify(payload)).digest("hex");
   return `${agentType}:${orgProfileId}:${digest}`;
 }
 
@@ -431,9 +416,7 @@ export interface AnalysisResult {
   providerUsed?: string;
 }
 
-export async function analyzeFindings(
-  request: AnalysisRequest,
-): Promise<AnalysisResult> {
+export async function analyzeFindings(request: AnalysisRequest): Promise<AnalysisResult> {
   usageStats.totalCalls++;
   usageStats.lastCallAt = new Date();
 
@@ -495,9 +478,7 @@ export function buildProviderChain(): ProviderCallContext {
   const anthropic = getAnthropicProvider();
   const gemini = getGeminiProvider();
   // Order: real providers in preference (vertex, anthropic, gemini), then simulation.
-  const realChain = [vertex, anthropic, gemini].filter(
-    (p): p is LLMProvider => p !== null,
-  );
+  const realChain = [vertex, anthropic, gemini].filter((p): p is LLMProvider => p !== null);
   return {
     primary: realChain[0] ?? null,
     secondary: realChain[1] ?? null,
@@ -578,9 +559,7 @@ export async function callWithFailover(
       }
     }
     if (chain.tertiary) {
-      logger.warn(
-        `[AgentLLM] Secondary unavailable/failed, switching to ${chain.tertiary.name}`,
-      );
+      logger.warn(`[AgentLLM] Secondary unavailable/failed, switching to ${chain.tertiary.name}`);
       try {
         const r = await chain.tertiary.generate(prompt, {
           systemPrompt: options.systemPrompt,
@@ -736,9 +715,7 @@ export async function analyzeRegulatoryContent(
   }
 }
 
-async function analyzeFindingsInternal(
-  request: AnalysisRequest,
-): Promise<AnalysisResult> {
+async function analyzeFindingsInternal(request: AnalysisRequest): Promise<AnalysisResult> {
   const cacheKey = buildCacheKey(request.agentType, request.orgProfileId, {
     findings: request.findings,
     orgContext: request.orgContext ?? null,
@@ -766,31 +743,22 @@ async function analyzeFindingsInternal(
 
   if (!consumeToken(request.orgProfileId)) {
     usageStats.rateLimited++;
-    logger.warn(`[AgentLLM] Rate limited for ${request.agentType} (tenant ${request.orgProfileId})`);
-    return refuseOrFallback(
-      request,
-      "rate_limited",
-      "Per-tenant token bucket exhausted",
+    logger.warn(
+      `[AgentLLM] Rate limited for ${request.agentType} (tenant ${request.orgProfileId})`,
     );
+    return refuseOrFallback(request, "rate_limited", "Per-tenant token bucket exhausted");
   }
 
   const chain = buildProviderChain();
   if (!chain.primary && !chain.fallback) {
     logger.error(`[AgentLLM] No provider available for ${request.agentType}.`);
-    return refuseOrFallback(
-      request,
-      "no_provider",
-      "No LLM provider configured",
-    );
+    return refuseOrFallback(request, "no_provider", "No LLM provider configured");
   }
 
   const isHeavyTask = ["risk_assessment", "policy_monitor", "vendor_risk"].includes(
     request.agentType,
   );
-  const primaryModel = pickPrimaryModel(
-    chain.primary?.name,
-    isHeavyTask ? "pro" : "flash",
-  );
+  const primaryModel = pickPrimaryModel(chain.primary?.name, isHeavyTask ? "pro" : "flash");
 
   try {
     const findingsText = request.findings
@@ -857,13 +825,9 @@ Return ONLY the JSON array, no other text.`;
     const enrichedFindings: EnrichedFinding[] = request.findings.map((_, i) => {
       const match = parsed.find((p) => p.index === i);
       const rawSeverity = match?.suggestedSeverity?.toLowerCase();
-      const mappedSeverity = rawSeverity
-        ? SEVERITY_MAP[rawSeverity] || rawSeverity
-        : undefined;
+      const mappedSeverity = rawSeverity ? SEVERITY_MAP[rawSeverity] || rawSeverity : undefined;
       const validatedSeverity =
-        mappedSeverity && VALID_SEVERITIES.includes(mappedSeverity)
-          ? mappedSeverity
-          : undefined;
+        mappedSeverity && VALID_SEVERITIES.includes(mappedSeverity) ? mappedSeverity : undefined;
       return {
         originalIndex: i,
         analysis: match?.analysis || "",
@@ -926,11 +890,7 @@ Return ONLY the JSON array, no other text.`;
       },
     });
 
-    return refuseOrFallback(
-      request,
-      "llm_call_threw",
-      msg,
-    );
+    return refuseOrFallback(request, "llm_call_threw", msg);
   }
 }
 
@@ -955,17 +915,19 @@ function refuseOrFallback(
     logger.error(
       `[AgentLLM] REFUSED synthetic fallback in production: agent=${request.agentType} reason=${reason} detail=${detail}`,
     );
-    void burnInTelemetryService.logEvent({
-      orgProfileId: request.orgProfileId,
-      type: "logic_trace",
-      event: `Griot Analysis Refused: ${request.agentType}`,
-      metadata: {
-        agentType: request.agentType,
-        reason,
-        detail,
-        status: "refused_in_production",
-      },
-    }).catch(() => undefined);
+    void burnInTelemetryService
+      .logEvent({
+        orgProfileId: request.orgProfileId,
+        type: "logic_trace",
+        event: `Griot Analysis Refused: ${request.agentType}`,
+        metadata: {
+          agentType: request.agentType,
+          reason,
+          detail,
+          status: "refused_in_production",
+        },
+      })
+      .catch(() => undefined);
     return {
       enrichedFindings: [],
       fromCache: false,

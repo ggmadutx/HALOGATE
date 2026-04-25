@@ -185,16 +185,33 @@ export class AuditPackageExporter {
       const now = new Date();
       const genDate = fmtDateFull(now);
 
-      const controlsData = options.includeControls ? await this.fetchControls(options.framework) : [];
-      const controlLinks = (options.includeControls || options.includeEvidence) ? await this.fetchControlEvidenceLinks() : [];
-      const evidenceData = options.includeEvidence ? await this.fetchEvidence(orgIdVariants, options.framework) : [];
-      const policyData = options.includePolicies ? await this.fetchPolicies(orgIdVariants, options.framework) : [];
-      const findingsData = options.includeFindings ? await this.fetchFindings(orgIdVariants, options.framework) : [];
+      const controlsData = options.includeControls
+        ? await this.fetchControls(options.framework)
+        : [];
+      const controlLinks =
+        options.includeControls || options.includeEvidence
+          ? await this.fetchControlEvidenceLinks()
+          : [];
+      const evidenceData = options.includeEvidence
+        ? await this.fetchEvidence(orgIdVariants, options.framework)
+        : [];
+      const policyData = options.includePolicies
+        ? await this.fetchPolicies(orgIdVariants, options.framework)
+        : [];
+      const findingsData = options.includeFindings
+        ? await this.fetchFindings(orgIdVariants, options.framework)
+        : [];
       const trainingData = options.includeTraining ? await this.fetchTraining(orgIdVariants) : [];
       const vendorData = options.includeVendors ? await this.fetchVendors(orgIdVariants) : [];
-      const signoffData = options.includeGovernance !== false ? await this.fetchGovernanceSignoffs(orgIdVariants) : [];
+      const signoffData =
+        options.includeGovernance !== false
+          ? await this.fetchGovernanceSignoffs(orgIdVariants)
+          : [];
       const riskData = options.includeRisks !== false ? await this.fetchRisks(orgIdVariants) : [];
-      const resilienceData = options.includeResilienceMesh !== false ? await this.fetchResilienceMesh(options.orgId) : null;
+      const resilienceData =
+        options.includeResilienceMesh !== false
+          ? await this.fetchResilienceMesh(options.orgId)
+          : null;
 
       const readmePdf = await this.generateReadmePdf(orgName, options, genDate, {
         controls: controlsData.length,
@@ -210,7 +227,13 @@ export class AuditPackageExporter {
       addFile(readmePdf, "00_INDEX/README.pdf", "PDF", "Index");
 
       if (options.includeControls && controlsData.length > 0) {
-        const matrixXlsx = await this.generateControlMatrixXlsx(controlsData, controlLinks, evidenceData, orgName, genDate);
+        const matrixXlsx = await this.generateControlMatrixXlsx(
+          controlsData,
+          controlLinks,
+          evidenceData,
+          orgName,
+          genDate,
+        );
         addFile(matrixXlsx, "00_INDEX/Control-Evidence-Matrix.xlsx", "XLSX", "Index");
         metadata.sections.push({ name: "Index", count: 2 });
       }
@@ -220,7 +243,10 @@ export class AuditPackageExporter {
         const policyNameCounts = new Map<string, number>();
         for (const policy of policyData.slice(0, MAX_POLICY_PDFS)) {
           const policyPdf = await this.generatePolicyPdf(policy, orgName);
-          const safeName = sanitize(policy.title).replace(/[^a-zA-Z0-9_\- ]/g, "").substring(0, 50).trim();
+          const safeName = sanitize(policy.title)
+            .replace(/[^a-zA-Z0-9_\- ]/g, "")
+            .substring(0, 50)
+            .trim();
           const baseKey = `${safeName}_v${policy.version || "1.0"}`;
           const count = (policyNameCounts.get(baseKey) || 0) + 1;
           policyNameCounts.set(baseKey, count);
@@ -230,7 +256,10 @@ export class AuditPackageExporter {
         }
         const policyIndexXlsx = await this.generatePolicyIndexXlsx(policyData, orgName, genDate);
         addFile(policyIndexXlsx, "01_Policies/_Policy-Index.xlsx", "XLSX", "Policies");
-        metadata.sections.push({ name: "Policies", count: Math.min(policyData.length, MAX_POLICY_PDFS) + 1 });
+        metadata.sections.push({
+          name: "Policies",
+          count: Math.min(policyData.length, MAX_POLICY_PDFS) + 1,
+        });
       }
 
       if (options.includeControls && controlsData.length > 0) {
@@ -240,7 +269,12 @@ export class AuditPackageExporter {
       }
 
       if (options.includeEvidence && evidenceData.length > 0) {
-        const evidenceXlsx = await this.generateEvidenceIndexXlsx(evidenceData, controlLinks, orgName, genDate);
+        const evidenceXlsx = await this.generateEvidenceIndexXlsx(
+          evidenceData,
+          controlLinks,
+          orgName,
+          genDate,
+        );
         addFile(evidenceXlsx, "03_Evidence/_Evidence-Index.xlsx", "XLSX", "Evidence");
 
         const byControl = this.groupEvidenceByControl(evidenceData, controlLinks, controlsData);
@@ -252,14 +286,20 @@ export class AuditPackageExporter {
           for (const item of items) {
             if (evidencePdfCount >= MAX_EVIDENCE_PDFS) break;
             const summaryPdf = await this.generateEvidenceItemPdf(item, controlId, orgName);
-            const safeTitle = sanitize(item.title).replace(/[^a-zA-Z0-9_\- ]/g, "").substring(0, 40).trim();
+            const safeTitle = sanitize(item.title)
+              .replace(/[^a-zA-Z0-9_\- ]/g, "")
+              .substring(0, 40)
+              .trim();
             const fileName = `03_Evidence/${safeCid}/${safeTitle}_${item.id}.pdf`;
             addFile(summaryPdf, fileName, "PDF", "Evidence");
             evidencePdfCount++;
           }
           if (evidencePdfCount >= MAX_EVIDENCE_PDFS) break;
         }
-        metadata.sections.push({ name: "Evidence", count: fileIndex.filter(f => f.section === "Evidence").length });
+        metadata.sections.push({
+          name: "Evidence",
+          count: fileIndex.filter((f) => f.section === "Evidence").length,
+        });
       }
 
       if (options.includeTraining && trainingData.length > 0) {
@@ -282,15 +322,26 @@ export class AuditPackageExporter {
 
       if (options.includeGovernance !== false && signoffData.length > 0) {
         const signoffXlsx = await this.generateGovernanceXlsx(signoffData, orgName, genDate);
-        addFile(signoffXlsx, "07_Governance/Governance-Signoff-Register.xlsx", "XLSX", "Governance");
+        addFile(
+          signoffXlsx,
+          "07_Governance/Governance-Signoff-Register.xlsx",
+          "XLSX",
+          "Governance",
+        );
 
         for (const signoff of signoffData.slice(0, 20)) {
           const certPdf = await this.generateSignoffCertificatePdf(signoff, orgName);
-          const safeTitle = sanitize(signoff.documentTitle).replace(/[^a-zA-Z0-9_\- ]/g, "").substring(0, 40).trim();
+          const safeTitle = sanitize(signoff.documentTitle)
+            .replace(/[^a-zA-Z0-9_\- ]/g, "")
+            .substring(0, 40)
+            .trim();
           const fileName = `07_Governance/Certificates/${safeTitle}_${signoff.id}.pdf`;
           addFile(certPdf, fileName, "PDF", "Governance");
         }
-        metadata.sections.push({ name: "Governance", count: fileIndex.filter(f => f.section === "Governance").length });
+        metadata.sections.push({
+          name: "Governance",
+          count: fileIndex.filter((f) => f.section === "Governance").length,
+        });
       }
 
       if (options.includeRisks !== false && riskData.length > 0) {
@@ -300,8 +351,17 @@ export class AuditPackageExporter {
       }
 
       if (options.includeResilienceMesh !== false && resilienceData) {
-        const resilienceXlsx = await this.generateResilienceMeshXlsx(resilienceData, orgName, genDate);
-        addFile(resilienceXlsx, "09_Resilience/Continuous-Monitoring-Snapshot.xlsx", "XLSX", "Resilience");
+        const resilienceXlsx = await this.generateResilienceMeshXlsx(
+          resilienceData,
+          orgName,
+          genDate,
+        );
+        addFile(
+          resilienceXlsx,
+          "09_Resilience/Continuous-Monitoring-Snapshot.xlsx",
+          "XLSX",
+          "Resilience",
+        );
         metadata.sections.push({ name: "Resilience", count: 1 });
       }
 
@@ -312,17 +372,19 @@ export class AuditPackageExporter {
       const manifestHash = computeSha256(manifestStr);
       metadata.attestationSignature = manifestHash; // Simple fingerprint for this version
       const finalManifestStr = JSON.stringify(metadata, null, 2);
-      
+
       archive.append(finalManifestStr, { name: "00_INDEX/MANIFEST.json" });
-      fileIndex.push({ 
-        path: "00_INDEX/MANIFEST.json", 
-        size: Buffer.from(finalManifestStr).length, 
-        format: "JSON", 
+      fileIndex.push({
+        path: "00_INDEX/MANIFEST.json",
+        size: Buffer.from(finalManifestStr).length,
+        format: "JSON",
         section: "Index",
-        sha256: computeSha256(finalManifestStr)
+        sha256: computeSha256(finalManifestStr),
       });
 
-      logger.info(`[AuditPackageExporter] Package generated with ${metadata.fileCount} files across ${metadata.sections.length} sections`);
+      logger.info(
+        `[AuditPackageExporter] Package generated with ${metadata.fileCount} files across ${metadata.sections.length} sections`,
+      );
 
       return { stream: archive, metadata };
     } catch (error) {
@@ -341,14 +403,33 @@ export class AuditPackageExporter {
     const orgIdVariants = [String(options.orgId)];
     const framework = options.framework || "all";
 
-    const [controlsData, evidenceData, policyData, findingsData, trainingData, vendorData, signoffData, riskData] = await Promise.all([
-      options.includeControls !== false ? this.fetchControls(options.framework) : Promise.resolve([]),
-      options.includeEvidence !== false ? this.fetchEvidence(orgIdVariants, options.framework) : Promise.resolve([]),
-      options.includePolicies !== false ? this.fetchPolicies(orgIdVariants, options.framework) : Promise.resolve([]),
-      options.includeFindings !== false ? this.fetchFindings(orgIdVariants, options.framework) : Promise.resolve([]),
+    const [
+      controlsData,
+      evidenceData,
+      policyData,
+      findingsData,
+      trainingData,
+      vendorData,
+      signoffData,
+      riskData,
+    ] = await Promise.all([
+      options.includeControls !== false
+        ? this.fetchControls(options.framework)
+        : Promise.resolve([]),
+      options.includeEvidence !== false
+        ? this.fetchEvidence(orgIdVariants, options.framework)
+        : Promise.resolve([]),
+      options.includePolicies !== false
+        ? this.fetchPolicies(orgIdVariants, options.framework)
+        : Promise.resolve([]),
+      options.includeFindings !== false
+        ? this.fetchFindings(orgIdVariants, options.framework)
+        : Promise.resolve([]),
       options.includeTraining !== false ? this.fetchTraining(orgIdVariants) : Promise.resolve([]),
       options.includeVendors !== false ? this.fetchVendors(orgIdVariants) : Promise.resolve([]),
-      options.includeGovernance !== false ? this.fetchGovernanceSignoffs(orgIdVariants) : Promise.resolve([]),
+      options.includeGovernance !== false
+        ? this.fetchGovernanceSignoffs(orgIdVariants)
+        : Promise.resolve([]),
       options.includeRisks !== false ? this.fetchRisks(orgIdVariants) : Promise.resolve([]),
     ]);
 
@@ -383,7 +464,11 @@ export class AuditPackageExporter {
     }
     if (signoffData.length > 0) {
       const certCount = Math.min(signoffData.length, 20);
-      sections.push({ name: "Governance", count: signoffData.length, fileFormats: ["PDF", "XLSX"] });
+      sections.push({
+        name: "Governance",
+        count: signoffData.length,
+        fileFormats: ["PDF", "XLSX"],
+      });
       estimatedFileCount += certCount + 1;
     }
     if (riskData.length > 0) {
@@ -398,7 +483,7 @@ export class AuditPackageExporter {
     orgName: string,
     options: AuditPackageOptions,
     genDate: string,
-    counts: Record<string, number>
+    counts: Record<string, number>,
   ): Promise<Buffer> {
     const { ctx, promise } = createProfessionalPdf({
       title: "SOC 2 Type I Audit Evidence Package",
@@ -427,33 +512,71 @@ export class AuditPackageExporter {
     drawSectionHeading(ctx, "Package Contents", 2);
     const sectionTable = [
       ["00_INDEX/", "Package index, control-evidence matrix (XLSX), manifest"],
-      ["01_Policies/", `${counts.policies} governance policies as individual PDFs with version history`],
+      [
+        "01_Policies/",
+        `${counts.policies} governance policies as individual PDFs with version history`,
+      ],
       ["02_Controls/", `${counts.controls} control implementations register (XLSX)`],
       ["03_Evidence/", `${counts.evidence} evidence items organized by control, individual PDFs`],
       ["04_Training/", `${counts.training} training completion records (XLSX roster)`],
       ["05_Vendors/", `${counts.vendors} third-party vendor risk assessments (XLSX)`],
       ["06_Findings/", `${counts.findings} audit findings with remediation tracking (XLSX)`],
-      ["07_Governance/", `${counts.signoffs} governance sign-off certificates (PDF) + register (XLSX)`],
-      ["08_Risks/", `${counts.risks ?? 0} risk register entries with treatment status and scores (XLSX)`],
-      ["09_Resilience/", `${counts.resilience > 0 ? "Continuous monitoring snapshot" : "N/A"} (XLSX)`],
+      [
+        "07_Governance/",
+        `${counts.signoffs} governance sign-off certificates (PDF) + register (XLSX)`,
+      ],
+      [
+        "08_Risks/",
+        `${counts.risks ?? 0} risk register entries with treatment status and scores (XLSX)`,
+      ],
+      [
+        "09_Resilience/",
+        `${counts.resilience > 0 ? "Continuous monitoring snapshot" : "N/A"} (XLSX)`,
+      ],
     ];
     drawTable(ctx, ["Folder", "Contents"], sectionTable, [120, 392]);
     ctx.y += 12;
 
     drawSectionHeading(ctx, "How to Navigate This Package", 2);
-    drawNumberedItem(ctx, "1", "Start with 00_INDEX/Control-Evidence-Matrix.xlsx — this maps every control to its supporting evidence.");
-    drawNumberedItem(ctx, "2", "Review policies in 01_Policies/ — each is a standalone signed PDF with version, status, and approval date.");
-    drawNumberedItem(ctx, "3", "Evidence is organized by control in 03_Evidence/{ControlID}/ — each item includes content hash and blockchain attestation status.");
-    drawNumberedItem(ctx, "4", "Governance attestation certificates in 07_Governance/Certificates/ include signer details and HMAC-SHA256 signatures.");
-    drawNumberedItem(ctx, "5", "Continuous monitoring integrity is documented in 09_Resilience/ — this proves real-time alignment between global shifts and internal controls.");
+    drawNumberedItem(
+      ctx,
+      "1",
+      "Start with 00_INDEX/Control-Evidence-Matrix.xlsx — this maps every control to its supporting evidence.",
+    );
+    drawNumberedItem(
+      ctx,
+      "2",
+      "Review policies in 01_Policies/ — each is a standalone signed PDF with version, status, and approval date.",
+    );
+    drawNumberedItem(
+      ctx,
+      "3",
+      "Evidence is organized by control in 03_Evidence/{ControlID}/ — each item includes content hash and blockchain attestation status.",
+    );
+    drawNumberedItem(
+      ctx,
+      "4",
+      "Governance attestation certificates in 07_Governance/Certificates/ include signer details and HMAC-SHA256 signatures.",
+    );
+    drawNumberedItem(
+      ctx,
+      "5",
+      "Continuous monitoring integrity is documented in 09_Resilience/ — this proves real-time alignment between global shifts and internal controls.",
+    );
     ctx.y += 8;
 
     drawSectionHeading(ctx, "Integrity & Tamper Detection", 2);
-    drawParagraph(ctx, "Every evidence item includes a SHA-256 content hash for tamper detection. Items with blockchain attestation include Bitcoin transaction hashes for independent on-chain verification. Governance sign-offs are cryptographically signed with HMAC-SHA256.");
+    drawParagraph(
+      ctx,
+      "Every evidence item includes a SHA-256 content hash for tamper detection. Items with blockchain attestation include Bitcoin transaction hashes for independent on-chain verification. Governance sign-offs are cryptographically signed with HMAC-SHA256.",
+    );
     ctx.y += 8;
 
     drawSectionHeading(ctx, "Confidentiality Notice", 2);
-    drawParagraph(ctx, "This package contains confidential compliance documentation. Distribution is restricted to authorized auditors, regulators, and designated internal personnel. Protect accordingly and do not redistribute without written consent.");
+    drawParagraph(
+      ctx,
+      "This package contains confidential compliance documentation. Distribution is restricted to authorized auditors, regulators, and designated internal personnel. Protect accordingly and do not redistribute without written consent.",
+    );
 
     finalizePdf(ctx);
     return promise;
@@ -464,17 +587,17 @@ export class AuditPackageExporter {
     links: any[],
     evidence: any[],
     orgName: string,
-    genDate: string
+    genDate: string,
   ): Promise<Buffer> {
     const wb = new ExcelJS.Workbook();
     wb.creator = "Halogate Audit Package";
     wb.created = new Date();
 
     const evidenceMap = new Map<string, any>();
-    evidence.forEach(e => evidenceMap.set(e.id, e));
+    evidence.forEach((e) => evidenceMap.set(e.id, e));
 
     const linksByControl = new Map<string, any[]>();
-    links.forEach(link => {
+    links.forEach((link) => {
       const cid = link.controlId;
       if (!linksByControl.has(cid)) linksByControl.set(cid, []);
       linksByControl.get(cid)!.push(link);
@@ -503,15 +626,19 @@ export class AuditPackageExporter {
       const primary = cLinks.filter((l: any) => l.linkType === "primary");
       const supporting = cLinks.filter((l: any) => l.linkType === "supporting");
 
-      const primaryNames = primary.map((l: any) => {
-        const ev = evidenceMap.get(l.evidenceId);
-        return ev ? ev.title : l.evidenceId;
-      }).join("; ");
+      const primaryNames = primary
+        .map((l: any) => {
+          const ev = evidenceMap.get(l.evidenceId);
+          return ev ? ev.title : l.evidenceId;
+        })
+        .join("; ");
 
-      const supportingNames = supporting.map((l: any) => {
-        const ev = evidenceMap.get(l.evidenceId);
-        return ev ? ev.title : l.evidenceId;
-      }).join("; ");
+      const supportingNames = supporting
+        .map((l: any) => {
+          const ev = evidenceMap.get(l.evidenceId);
+          return ev ? ev.title : l.evidenceId;
+        })
+        .join("; ");
 
       ws.addRow({
         controlId: control.controlId || "",
@@ -537,12 +664,15 @@ export class AuditPackageExporter {
       { header: "Metric", key: "metric", width: 35 },
       { header: "Value", key: "value", width: 20 },
     ];
-    const implemented = controls.filter(c => c.implementationStatus === "implemented").length;
+    const implemented = controls.filter((c) => c.implementationStatus === "implemented").length;
     summaryWs.addRow({ metric: "Organization", value: orgName });
     summaryWs.addRow({ metric: "Generated", value: genDate });
     summaryWs.addRow({ metric: "Total Controls", value: controls.length });
     summaryWs.addRow({ metric: "Implemented", value: implemented });
-    summaryWs.addRow({ metric: "Coverage %", value: `${controls.length > 0 ? Math.round(implemented / controls.length * 100) : 0}%` });
+    summaryWs.addRow({
+      metric: "Coverage %",
+      value: `${controls.length > 0 ? Math.round((implemented / controls.length) * 100) : 0}%`,
+    });
     summaryWs.addRow({ metric: "Total Evidence Items", value: evidence.length });
     summaryWs.addRow({ metric: "Control-Evidence Links", value: links.length });
     styleXlsxSheet(summaryWs);
@@ -585,7 +715,11 @@ export class AuditPackageExporter {
     return promise;
   }
 
-  private async generatePolicyIndexXlsx(policyData: any[], orgName: string, genDate: string): Promise<Buffer> {
+  private async generatePolicyIndexXlsx(
+    policyData: any[],
+    orgName: string,
+    genDate: string,
+  ): Promise<Buffer> {
     const wb = new ExcelJS.Workbook();
     wb.creator = "Halogate Audit Package";
     const ws = wb.addWorksheet("Policy Index");
@@ -615,7 +749,11 @@ export class AuditPackageExporter {
     return Buffer.from(buf);
   }
 
-  private async generateControlsDetailXlsx(controls: any[], orgName: string, genDate: string): Promise<Buffer> {
+  private async generateControlsDetailXlsx(
+    controls: any[],
+    orgName: string,
+    genDate: string,
+  ): Promise<Buffer> {
     const wb = new ExcelJS.Workbook();
     wb.creator = "Halogate Audit Package";
     const ws = wb.addWorksheet("Controls Register");
@@ -645,14 +783,14 @@ export class AuditPackageExporter {
     evidence: any[],
     links: any[],
     orgName: string,
-    genDate: string
+    genDate: string,
   ): Promise<Buffer> {
     const wb = new ExcelJS.Workbook();
     wb.creator = "Halogate Audit Package";
     const ws = wb.addWorksheet("Evidence Index");
 
     const linksByEvidence = new Map<string, string[]>();
-    links.forEach(l => {
+    links.forEach((l) => {
       if (!linksByEvidence.has(l.evidenceId)) linksByEvidence.set(l.evidenceId, []);
       linksByEvidence.get(l.evidenceId)!.push(l.controlId);
     });
@@ -691,10 +829,10 @@ export class AuditPackageExporter {
   private groupEvidenceByControl(
     evidence: any[],
     links: any[],
-    controls: any[]
+    controls: any[],
   ): Record<string, any[]> {
     const evidenceMap = new Map<string, any>();
-    evidence.forEach(e => evidenceMap.set(e.id, e));
+    evidence.forEach((e) => evidenceMap.set(e.id, e));
 
     const result: Record<string, any[]> = {};
     const unlinked: any[] = [];
@@ -723,7 +861,11 @@ export class AuditPackageExporter {
     return result;
   }
 
-  private async generateEvidenceItemPdf(item: any, controlId: string, orgName: string): Promise<Buffer> {
+  private async generateEvidenceItemPdf(
+    item: any,
+    controlId: string,
+    orgName: string,
+  ): Promise<Buffer> {
     const { ctx, promise } = createProfessionalPdf({
       title: sanitize(item.title),
       orgName,
@@ -749,7 +891,11 @@ export class AuditPackageExporter {
     return promise;
   }
 
-  private async generateTrainingXlsx(training: any[], orgName: string, genDate: string): Promise<Buffer> {
+  private async generateTrainingXlsx(
+    training: any[],
+    orgName: string,
+    genDate: string,
+  ): Promise<Buffer> {
     const wb = new ExcelJS.Workbook();
     wb.creator = "Halogate Audit Package";
     const ws = wb.addWorksheet("Training Roster");
@@ -775,7 +921,11 @@ export class AuditPackageExporter {
     return Buffer.from(buf);
   }
 
-  private async generateVendorXlsx(vendors: any[], orgName: string, genDate: string): Promise<Buffer> {
+  private async generateVendorXlsx(
+    vendors: any[],
+    orgName: string,
+    genDate: string,
+  ): Promise<Buffer> {
     const wb = new ExcelJS.Workbook();
     wb.creator = "Halogate Audit Package";
     const ws = wb.addWorksheet("Vendor Risk Register");
@@ -801,7 +951,11 @@ export class AuditPackageExporter {
     return Buffer.from(buf);
   }
 
-  private async generateFindingsXlsx(findings: any[], orgName: string, genDate: string): Promise<Buffer> {
+  private async generateFindingsXlsx(
+    findings: any[],
+    orgName: string,
+    genDate: string,
+  ): Promise<Buffer> {
     const wb = new ExcelJS.Workbook();
     wb.creator = "Halogate Audit Package";
     const ws = wb.addWorksheet("Findings Tracker");
@@ -825,7 +979,11 @@ export class AuditPackageExporter {
     return Buffer.from(buf);
   }
 
-  private async generateGovernanceXlsx(signoffs: any[], orgName: string, genDate: string): Promise<Buffer> {
+  private async generateGovernanceXlsx(
+    signoffs: any[],
+    orgName: string,
+    genDate: string,
+  ): Promise<Buffer> {
     const wb = new ExcelJS.Workbook();
     wb.creator = "Halogate Audit Package";
     const ws = wb.addWorksheet("Governance Sign-off Register");
@@ -866,7 +1024,10 @@ export class AuditPackageExporter {
       { label: "Signer", value: sanitize(signoff.signerName) },
       { label: "Role", value: sanitize(signoff.signerRole) },
       { label: "Date", value: fmtDateFull(signoff.signedAt) },
-      { label: "Signature Hash", value: signoff.signatureHash ? String(signoff.signatureHash).substring(0, 64) : "—" },
+      {
+        label: "Signature Hash",
+        value: signoff.signatureHash ? String(signoff.signatureHash).substring(0, 64) : "—",
+      },
     ]);
 
     finalizePdf(ctx);
@@ -923,13 +1084,21 @@ export class AuditPackageExporter {
   private async fetchResilienceMesh(orgId: string) {
     try {
       // Aggregate mesh data (simplified version of governanceService)
-      const alerts = await db.select().from(regulatoryAlerts).orderBy(desc(regulatoryAlerts.createdAt)).limit(10);
-      const orgPolicies = await db.select().from(policies).where(eq(policies.orgProfileId, orgId)).limit(20);
-      
+      const alerts = await db
+        .select()
+        .from(regulatoryAlerts)
+        .orderBy(desc(regulatoryAlerts.createdAt))
+        .limit(10);
+      const orgPolicies = await db
+        .select()
+        .from(policies)
+        .where(eq(policies.orgProfileId, orgId))
+        .limit(20);
+
       return {
         alerts,
         policies: orgPolicies,
-        timestamp: new Date()
+        timestamp: new Date(),
       };
     } catch (err) {
       logger.error("[AuditPackageExporter] Failed to fetch resilience mesh:", err);
@@ -937,10 +1106,14 @@ export class AuditPackageExporter {
     }
   }
 
-  private async generateResilienceMeshXlsx(data: any, orgName: string, genDate: string): Promise<Buffer> {
+  private async generateResilienceMeshXlsx(
+    data: any,
+    orgName: string,
+    genDate: string,
+  ): Promise<Buffer> {
     const wb = new ExcelJS.Workbook();
     wb.creator = "Halogate Audit Package";
-    
+
     // 1. Alerts Sheet
     const alertWs = wb.addWorksheet("Regulatory Signals");
     alertWs.columns = [
@@ -956,7 +1129,7 @@ export class AuditPackageExporter {
         title: a.title,
         impact: a.impactLevel,
         articles: Array.isArray(a.affectedArticles) ? a.affectedArticles.join(", ") : "",
-        date: fmtDate(a.createdAt)
+        date: fmtDate(a.createdAt),
       });
     });
     styleXlsxSheet(alertWs);
@@ -975,7 +1148,7 @@ export class AuditPackageExporter {
         title: p.title,
         status: p.status,
         version: p.version,
-        updated: fmtDate(p.updatedAt)
+        updated: fmtDate(p.updatedAt),
       });
     });
     styleXlsxSheet(policyWs);
@@ -988,7 +1161,10 @@ export class AuditPackageExporter {
   private async fetchControls(framework?: string) {
     try {
       if (framework && framework !== "all") {
-        return db.select().from(complianceControls).where(eq(complianceControls.framework, framework));
+        return db
+          .select()
+          .from(complianceControls)
+          .where(eq(complianceControls.framework, framework));
       }
       return db.select().from(complianceControls);
     } catch (e) {
@@ -1010,7 +1186,10 @@ export class AuditPackageExporter {
     try {
       const allFindings: any[] = [];
       for (const orgId of orgIds) {
-        const findings = await db.select().from(auditFindings).where(eq(auditFindings.orgProfileId, orgId));
+        const findings = await db
+          .select()
+          .from(auditFindings)
+          .where(eq(auditFindings.orgProfileId, orgId));
         allFindings.push(...findings);
       }
       return allFindings;
@@ -1022,7 +1201,11 @@ export class AuditPackageExporter {
 
   private async fetchTraining(orgIds: string[]) {
     try {
-      return db.select().from(trainingProgress).innerJoin(users, eq(trainingProgress.userId, users.id)).where(inArray(users.orgProfileId, orgIds));
+      return db
+        .select()
+        .from(trainingProgress)
+        .innerJoin(users, eq(trainingProgress.userId, users.id))
+        .where(inArray(users.orgProfileId, orgIds));
     } catch (e) {
       logger.warn("[AuditPackageExporter] Could not fetch training:", e);
       return [];
@@ -1033,7 +1216,10 @@ export class AuditPackageExporter {
     try {
       const allVendors: any[] = [];
       for (const orgId of orgIds) {
-        const vendors = await db.select().from(vendorRegistry).where(eq(vendorRegistry.orgProfileId, orgId));
+        const vendors = await db
+          .select()
+          .from(vendorRegistry)
+          .where(eq(vendorRegistry.orgProfileId, orgId));
         allVendors.push(...vendors);
       }
       return allVendors;
@@ -1047,7 +1233,15 @@ export class AuditPackageExporter {
     try {
       const allSignoffs: any[] = [];
       for (const orgId of orgIds) {
-        const signoffs = await db.select().from(governanceSignoffs).where(and(eq(governanceSignoffs.orgProfileId, orgId), eq(governanceSignoffs.status, "signed")));
+        const signoffs = await db
+          .select()
+          .from(governanceSignoffs)
+          .where(
+            and(
+              eq(governanceSignoffs.orgProfileId, orgId),
+              eq(governanceSignoffs.status, "signed"),
+            ),
+          );
         allSignoffs.push(...signoffs);
       }
       return allSignoffs;
@@ -1061,7 +1255,10 @@ export class AuditPackageExporter {
     try {
       const allRisks: any[] = [];
       for (const orgId of orgIds) {
-        const risks = await db.select().from(riskRegister).where(eq(riskRegister.orgProfileId, orgId));
+        const risks = await db
+          .select()
+          .from(riskRegister)
+          .where(eq(riskRegister.orgProfileId, orgId));
         allRisks.push(...risks);
       }
       return allRisks;

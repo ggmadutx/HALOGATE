@@ -15,14 +15,18 @@ export async function seedIncidentResponseData(orgProfileId: string): Promise<vo
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
   const fourHoursFromNow = new Date(now.getTime() + 4 * 60 * 60 * 1000);
   const twentyFourHoursFromNow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-  const seventyTwoHoursFromDetection = (detected: Date) => new Date(detected.getTime() + 72 * 60 * 60 * 1000);
+  const seventyTwoHoursFromDetection = (detected: Date) =>
+    new Date(detected.getTime() + 72 * 60 * 60 * 1000);
 
-  const existing = await db.select({ id: incidentRecords.id })
+  const existing = await db
+    .select({ id: incidentRecords.id })
     .from(incidentRecords)
     .where(eq(incidentRecords.orgProfileId, orgProfileId));
 
   if (existing.length > 0) {
-    logger.info(`[IncidentResponseSeed] Data already exists for org ${orgProfileId} (${existing.length} incidents). Skipping.`);
+    logger.info(
+      `[IncidentResponseSeed] Data already exists for org ${orgProfileId} (${existing.length} incidents). Skipping.`,
+    );
     return;
   }
 
@@ -32,7 +36,8 @@ export async function seedIncidentResponseData(orgProfileId: string): Promise<vo
     {
       orgProfileId,
       title: "Customer Wallet Data Exposure",
-      description: "Customer wallet addresses and transaction metadata were inadvertently exposed through an improperly configured API endpoint. The endpoint was returning full wallet details instead of masked data in the public-facing compliance dashboard.",
+      description:
+        "Customer wallet addresses and transaction metadata were inadvertently exposed through an improperly configured API endpoint. The endpoint was returning full wallet details instead of masked data in the public-facing compliance dashboard.",
       severity: "critical",
       status: "contained",
       category: "data_breach",
@@ -49,7 +54,8 @@ export async function seedIncidentResponseData(orgProfileId: string): Promise<vo
     {
       orgProfileId,
       title: "Unauthorized API Access Attempt",
-      description: "Multiple failed authentication attempts detected against the administrative API endpoints from a suspicious IP range. The attacker attempted credential stuffing using leaked credentials from an unrelated breach.",
+      description:
+        "Multiple failed authentication attempts detected against the administrative API endpoints from a suspicious IP range. The attacker attempted credential stuffing using leaked credentials from an unrelated breach.",
       severity: "critical",
       status: "detected",
       category: "unauthorized_access",
@@ -63,11 +69,16 @@ export async function seedIncidentResponseData(orgProfileId: string): Promise<vo
     {
       orgProfileId,
       title: "Smart Contract Vulnerability Detected",
-      description: "Static analysis tooling flagged a reentrancy vulnerability in the privacy-preserving audit trail smart contract deployed on Sepolia testnet. The vulnerability could allow unauthorized modification of anchored compliance records.",
+      description:
+        "Static analysis tooling flagged a reentrancy vulnerability in the privacy-preserving audit trail smart contract deployed on Sepolia testnet. The vulnerability could allow unauthorized modification of anchored compliance records.",
       severity: "high",
       status: "eradicated",
       category: "vulnerability",
-      affectedSystems: ["Blockchain Anchoring Service", "Smart Contract v2.1", "Sepolia Testnet Deployment"],
+      affectedSystems: [
+        "Blockchain Anchoring Service",
+        "Smart Contract v2.1",
+        "Sepolia Testnet Deployment",
+      ],
       detectedAt: threeDaysAgo,
       containedAt: new Date(threeDaysAgo.getTime() + 2 * 60 * 60 * 1000),
       eradicatedAt: oneDayAgo,
@@ -75,12 +86,14 @@ export async function seedIncidentResponseData(orgProfileId: string): Promise<vo
       assignedTo: "blockchain-team@halogate.io",
       escalationLevel: 1,
       isDataBreach: false,
-      rootCause: "Missing reentrancy guard in the updateAuditRecord function of the ComplianceAnchor contract",
+      rootCause:
+        "Missing reentrancy guard in the updateAuditRecord function of the ComplianceAnchor contract",
     },
     {
       orgProfileId,
       title: "Phishing Attack on Employee Credentials",
-      description: "Three employees received sophisticated spear-phishing emails impersonating the compliance team, requesting MFA token resets. One employee clicked the link but was blocked by the email security gateway before credential submission.",
+      description:
+        "Three employees received sophisticated spear-phishing emails impersonating the compliance team, requesting MFA token resets. One employee clicked the link but was blocked by the email security gateway before credential submission.",
       severity: "high",
       status: "recovered",
       category: "social_engineering",
@@ -93,16 +106,22 @@ export async function seedIncidentResponseData(orgProfileId: string): Promise<vo
       assignedTo: "it-security@halogate.io",
       escalationLevel: 1,
       isDataBreach: false,
-      rootCause: "Attacker obtained employee names and roles from public LinkedIn profiles and crafted targeted phishing emails",
+      rootCause:
+        "Attacker obtained employee names and roles from public LinkedIn profiles and crafted targeted phishing emails",
     },
     {
       orgProfileId,
       title: "KYC Document Processing Service Outage",
-      description: "The KYC document verification pipeline experienced a service disruption due to an expired TLS certificate on the document processing microservice, causing all identity verification requests to fail for approximately 45 minutes.",
+      description:
+        "The KYC document verification pipeline experienced a service disruption due to an expired TLS certificate on the document processing microservice, causing all identity verification requests to fail for approximately 45 minutes.",
       severity: "medium",
       status: "closed",
       category: "service_disruption",
-      affectedSystems: ["KYC Processing Pipeline", "Document OCR Service", "Identity Verification API"],
+      affectedSystems: [
+        "KYC Processing Pipeline",
+        "Document OCR Service",
+        "Identity Verification API",
+      ],
       detectedAt: twentyDaysAgo,
       containedAt: new Date(twentyDaysAgo.getTime() + 30 * 60 * 1000),
       eradicatedAt: new Date(twentyDaysAgo.getTime() + 45 * 60 * 1000),
@@ -112,15 +131,19 @@ export async function seedIncidentResponseData(orgProfileId: string): Promise<vo
       assignedTo: "devops@halogate.io",
       escalationLevel: 0,
       isDataBreach: false,
-      rootCause: "TLS certificate auto-renewal failed due to DNS propagation delay after infrastructure migration",
-      lessonsLearned: "Implemented certificate expiration monitoring with 30-day advance alerts. Added redundant certificate renewal pathways and manual renewal runbook.",
-      preventiveMeasures: "Deployed cert-manager with dual ACME providers. Added Datadog monitors for certificate expiry. Updated incident response playbook for TLS-related outages.",
+      rootCause:
+        "TLS certificate auto-renewal failed due to DNS propagation delay after infrastructure migration",
+      lessonsLearned:
+        "Implemented certificate expiration monitoring with 30-day advance alerts. Added redundant certificate renewal pathways and manual renewal runbook.",
+      preventiveMeasures:
+        "Deployed cert-manager with dual ACME providers. Added Datadog monitors for certificate expiry. Updated incident response playbook for TLS-related outages.",
       postMortemCompleted: true,
     },
     {
       orgProfileId,
       title: "Privacy Policy Consent Database Corruption",
-      description: "A failed database migration caused partial corruption of consent records in the consent management system. Approximately 340 consent records had their timestamp fields zeroed out, affecting consent validity tracking for GDPR compliance.",
+      description:
+        "A failed database migration caused partial corruption of consent records in the consent management system. Approximately 340 consent records had their timestamp fields zeroed out, affecting consent validity tracking for GDPR compliance.",
       severity: "medium",
       status: "closed",
       category: "data_integrity",
@@ -138,15 +161,19 @@ export async function seedIncidentResponseData(orgProfileId: string): Promise<vo
       breachNotificationDeadline: seventyTwoHoursFromDetection(thirtyDaysAgo),
       dataSubjectsAffected: 340,
       regulatoryBodyNotified: "ICO (UK Information Commissioner's Office)",
-      rootCause: "Migration script lacked proper transaction boundaries and rollback logic, causing partial writes during a timeout",
-      lessonsLearned: "All database migrations must be wrapped in explicit transactions with rollback on failure. Pre-migration snapshots are now mandatory. Consent records require integrity checksums.",
-      preventiveMeasures: "Implemented migration dry-run mode, added pre/post migration integrity checks, created automated backup before every migration, added consent record checksum validation.",
+      rootCause:
+        "Migration script lacked proper transaction boundaries and rollback logic, causing partial writes during a timeout",
+      lessonsLearned:
+        "All database migrations must be wrapped in explicit transactions with rollback on failure. Pre-migration snapshots are now mandatory. Consent records require integrity checksums.",
+      preventiveMeasures:
+        "Implemented migration dry-run mode, added pre/post migration integrity checks, created automated backup before every migration, added consent record checksum validation.",
       postMortemCompleted: true,
     },
     {
       orgProfileId,
       title: "DeFi Protocol Integration Monitoring Alert",
-      description: "Anomalous transaction patterns detected on the DeFi protocol integration layer, with unusual gas fee spikes and failed transaction retries suggesting potential front-running or MEV extraction attempts against the compliance oracle.",
+      description:
+        "Anomalous transaction patterns detected on the DeFi protocol integration layer, with unusual gas fee spikes and failed transaction retries suggesting potential front-running or MEV extraction attempts against the compliance oracle.",
       severity: "low",
       status: "detected",
       category: "anomaly_detection",
@@ -160,11 +187,17 @@ export async function seedIncidentResponseData(orgProfileId: string): Promise<vo
     {
       orgProfileId,
       title: "Vendor Data Processing Agreement Violation",
-      description: "Routine audit of blockchain analytics vendor (Chainalysis) revealed data processing beyond the scope authorized in the Data Processing Agreement. Vendor was retaining transaction metadata for 18 months vs. contractual 12-month maximum. Affects approximately 4,200 customer transaction records processed through the vendor's sanctions screening API.",
+      description:
+        "Routine audit of blockchain analytics vendor (Chainalysis) revealed data processing beyond the scope authorized in the Data Processing Agreement. Vendor was retaining transaction metadata for 18 months vs. contractual 12-month maximum. Affects approximately 4,200 customer transaction records processed through the vendor's sanctions screening API.",
       severity: "high",
       status: "contained",
       category: "data_breach",
-      affectedSystems: ["Vendor Management System", "Chainalysis Integration", "Transaction Screening Pipeline", "DPA Contract Management"],
+      affectedSystems: [
+        "Vendor Management System",
+        "Chainalysis Integration",
+        "Transaction Screening Pipeline",
+        "DPA Contract Management",
+      ],
       detectedAt: threeDaysAgo,
       containedAt: oneDayAgo,
       slaDueAt: new Date(threeDaysAgo.getTime() + 72 * 60 * 60 * 1000),
@@ -173,31 +206,44 @@ export async function seedIncidentResponseData(orgProfileId: string): Promise<vo
       isDataBreach: true,
       breachNotificationDeadline: seventyTwoHoursFromDetection(threeDaysAgo),
       dataSubjectsAffected: 4200,
-      rootCause: "Vendor updated their data retention policy without notifying data controllers as required by DPA Section 8.3. Internal vendor monitoring did not detect the retention change during quarterly review.",
+      rootCause:
+        "Vendor updated their data retention policy without notifying data controllers as required by DPA Section 8.3. Internal vendor monitoring did not detect the retention change during quarterly review.",
     },
     {
       orgProfileId,
       title: "DORA ICT Third-Party Concentration Risk Alert",
-      description: "Automated monitoring triggered DORA Article 28 concentration risk alert. Single cloud provider (AWS) now hosts 87% of critical ICT infrastructure, exceeding the 80% threshold defined in the ICT risk management framework. Multi-cloud migration timeline needs acceleration.",
+      description:
+        "Automated monitoring triggered DORA Article 28 concentration risk alert. Single cloud provider (AWS) now hosts 87% of critical ICT infrastructure, exceeding the 80% threshold defined in the ICT risk management framework. Multi-cloud migration timeline needs acceleration.",
       severity: "medium",
       status: "detected",
       category: "compliance_violation",
-      affectedSystems: ["Cloud Infrastructure", "ICT Risk Register", "DORA Reporting Module", "BCP Planning"],
+      affectedSystems: [
+        "Cloud Infrastructure",
+        "ICT Risk Register",
+        "DORA Reporting Module",
+        "BCP Planning",
+      ],
       detectedAt: fiveDaysAgo,
       slaDueAt: new Date(fiveDaysAgo.getTime() + 72 * 60 * 60 * 1000),
       assignedTo: "infrastructure@halogate.io",
       escalationLevel: 1,
       isDataBreach: false,
-      rootCause: "Organic infrastructure growth without corresponding multi-cloud rebalancing. Concentration risk monitoring was set to monthly instead of real-time per DORA requirements.",
+      rootCause:
+        "Organic infrastructure growth without corresponding multi-cloud rebalancing. Concentration risk monitoring was set to monthly instead of real-time per DORA requirements.",
     },
     {
       orgProfileId,
       title: "MiCA White Paper Disclosure Deficiency",
-      description: "Quality assurance review identified that the published crypto-asset white paper for the platform's governance token does not include the environmental impact assessment required by MiCA Article 6(1)(h). Competent authority notification may be required if the deficiency is material.",
+      description:
+        "Quality assurance review identified that the published crypto-asset white paper for the platform's governance token does not include the environmental impact assessment required by MiCA Article 6(1)(h). Competent authority notification may be required if the deficiency is material.",
       severity: "medium",
       status: "closed",
       category: "compliance_violation",
-      affectedSystems: ["Regulatory Compliance Portal", "White Paper Publishing System", "MiCA Authorization Package"],
+      affectedSystems: [
+        "Regulatory Compliance Portal",
+        "White Paper Publishing System",
+        "MiCA Authorization Package",
+      ],
       detectedAt: tenDaysAgo,
       containedAt: new Date(tenDaysAgo.getTime() + 4 * 60 * 60 * 1000),
       eradicatedAt: fiveDaysAgo,
@@ -207,16 +253,21 @@ export async function seedIncidentResponseData(orgProfileId: string): Promise<vo
       assignedTo: "regulatory@halogate.io",
       escalationLevel: 1,
       isDataBreach: false,
-      rootCause: "Environmental impact assessment section was drafted but accidentally omitted during final PDF compilation. Template version control gap in the publishing workflow.",
-      lessonsLearned: "Implemented mandatory checklist validation against MiCA Article 6 requirements before white paper publication. Added automated section-presence validation in the publishing pipeline.",
-      preventiveMeasures: "Created MiCA white paper validation checklist with 23 mandatory fields. Added pre-publication automated checks. Assigned dedicated white paper reviewer role.",
+      rootCause:
+        "Environmental impact assessment section was drafted but accidentally omitted during final PDF compilation. Template version control gap in the publishing workflow.",
+      lessonsLearned:
+        "Implemented mandatory checklist validation against MiCA Article 6 requirements before white paper publication. Added automated section-presence validation in the publishing pipeline.",
+      preventiveMeasures:
+        "Created MiCA white paper validation checklist with 23 mandatory fields. Added pre-publication automated checks. Assigned dedicated white paper reviewer role.",
       postMortemCompleted: true,
     },
   ];
 
   await db.insert(incidentRecords).values(incidentData);
   logger.info(`[IncidentResponseSeed] Inserted ${incidentData.length} incident records.`);
-  logger.info(`[IncidentResponseSeed] Completed seeding incident response data for org ${orgProfileId}.`);
+  logger.info(
+    `[IncidentResponseSeed] Completed seeding incident response data for org ${orgProfileId}.`,
+  );
 }
 
 export async function seedIncidentResponse(): Promise<void> {

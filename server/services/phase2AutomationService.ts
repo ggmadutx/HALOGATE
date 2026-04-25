@@ -1,6 +1,6 @@
 /**
  * Phase 2 Automation Service
- * 
+ *
  * Provides automation functions for:
  * - Creating remediation tasks from audit findings
  * - Creating evidence records for training completions
@@ -18,7 +18,7 @@ import { logger } from "../logger";
 async function openTaskExists(
   sourceModule: string,
   sourceEntityId: string,
-  sourceEntityType: string
+  sourceEntityType: string,
 ): Promise<boolean> {
   const [existing] = await db
     .select({ id: lifecycleTasks.id })
@@ -28,8 +28,8 @@ async function openTaskExists(
         eq(lifecycleTasks.sourceModule, sourceModule),
         eq(lifecycleTasks.sourceEntityId, sourceEntityId),
         eq(lifecycleTasks.sourceEntityType, sourceEntityType),
-        ne(lifecycleTasks.status, "completed")
-      )
+        ne(lifecycleTasks.status, "completed"),
+      ),
     )
     .limit(1);
   return !!existing;
@@ -52,7 +52,9 @@ export async function createRemediationTaskFromFinding(finding: AuditFinding) {
 
   try {
     if (await openTaskExists("audit_finding", finding.id, "remediation")) {
-      logger.info(`[Phase2Automation] Skipping duplicate remediation task for finding ${finding.id}`);
+      logger.info(
+        `[Phase2Automation] Skipping duplicate remediation task for finding ${finding.id}`,
+      );
       return null;
     }
 
@@ -82,7 +84,9 @@ export async function createRemediationTaskFromFinding(finding: AuditFinding) {
       })
       .returning();
 
-    logger.info(`[Phase2Automation] Created remediation task ${task.id} for finding ${finding.findingNumber}`);
+    logger.info(
+      `[Phase2Automation] Created remediation task ${task.id} for finding ${finding.findingNumber}`,
+    );
     return task;
   } catch (error) {
     logger.error("[Phase2Automation] Failed to create remediation task:", error);
@@ -96,7 +100,7 @@ export async function createTrainingEvidenceRecord(
   userId: string,
   score: number,
   orgId: number,
-  linkedControlIds?: string[] | null
+  linkedControlIds?: string[] | null,
 ) {
   if (!moduleId || !moduleName || !userId || !orgId) {
     logger.error("[Phase2Automation] Missing required parameters for createTrainingEvidenceRecord");
@@ -127,17 +131,21 @@ export async function createTrainingEvidenceRecord(
     // Wire: Training → Controls — create evidenceControlLinks for each control
     // the training module is configured to satisfy.
     if (linkedControlIds && linkedControlIds.length > 0) {
-      const links = linkedControlIds.map(controlId => ({
+      const links = linkedControlIds.map((controlId) => ({
         evidenceId: evidenceRecord.id,
         controlId,
         linkType: "supporting" as const,
         linkedBy: userId,
       }));
       await db.insert(evidenceControlLinks).values(links).onConflictDoNothing();
-      logger.info(`[Phase2Automation] Linked training evidence ${evidenceRecord.id} to ${links.length} control(s)`);
+      logger.info(
+        `[Phase2Automation] Linked training evidence ${evidenceRecord.id} to ${links.length} control(s)`,
+      );
     }
 
-    logger.info(`[Phase2Automation] Created training evidence record ${evidenceRecord.id} for module ${moduleId}`);
+    logger.info(
+      `[Phase2Automation] Created training evidence record ${evidenceRecord.id} for module ${moduleId}`,
+    );
     return evidenceRecord;
   } catch (error) {
     logger.error("[Phase2Automation] Failed to create training evidence record:", error);
@@ -196,7 +204,7 @@ export async function generateDpaForVendor(vendor: VendorRegistryEntry) {
 
 export async function createCapaFromBcdrFailure(
   test: { id: string; testName: string; planId: string; failureDetails?: string | null },
-  plan: { id: string; planName: string; orgProfileId?: string | null }
+  plan: { id: string; planName: string; orgProfileId?: string | null },
 ) {
   try {
     if (await openTaskExists("bcdr_test", test.id, "bcdr_failure")) {
@@ -245,7 +253,9 @@ export async function createCriticalIncidentEscalationTask(incident: {
 }) {
   try {
     if (await openTaskExists("incident", incident.id, "critical_escalation")) {
-      logger.info(`[Phase2Automation] Skipping duplicate escalation task for incident ${incident.id}`);
+      logger.info(
+        `[Phase2Automation] Skipping duplicate escalation task for incident ${incident.id}`,
+      );
       return null;
     }
 
@@ -271,7 +281,9 @@ export async function createCriticalIncidentEscalationTask(incident: {
       })
       .returning();
 
-    logger.info(`[Phase2Automation] Created critical escalation task ${task.id} for incident ${incident.id}`);
+    logger.info(
+      `[Phase2Automation] Created critical escalation task ${task.id} for incident ${incident.id}`,
+    );
     return task;
   } catch (error) {
     logger.error("[Phase2Automation] Failed to create critical incident escalation task:", error);
@@ -303,7 +315,9 @@ export async function createIncidentClosureEvidence(incident: {
       })
       .returning();
 
-    logger.info(`[Phase2Automation] Created incident closure evidence ${evidence.id} for incident ${incident.id}`);
+    logger.info(
+      `[Phase2Automation] Created incident closure evidence ${evidence.id} for incident ${incident.id}`,
+    );
     return evidence;
   } catch (error) {
     logger.error("[Phase2Automation] Failed to create incident closure evidence:", error);
@@ -335,7 +349,9 @@ export async function createCapaClosureEvidence(capa: {
       })
       .returning();
 
-    logger.info(`[Phase2Automation] Created CAPA closure evidence ${evidence.id} for CAPA ${capa.capaNumber}`);
+    logger.info(
+      `[Phase2Automation] Created CAPA closure evidence ${evidence.id} for CAPA ${capa.capaNumber}`,
+    );
     return evidence;
   } catch (error) {
     logger.error("[Phase2Automation] Failed to create CAPA closure evidence:", error);
@@ -378,7 +394,9 @@ export async function createVendorRiskReviewTask(vendor: {
       })
       .returning();
 
-    logger.info(`[Phase2Automation] Created vendor risk review task ${task.id} for vendor ${vendor.name}`);
+    logger.info(
+      `[Phase2Automation] Created vendor risk review task ${task.id} for vendor ${vendor.name}`,
+    );
     return task;
   } catch (error) {
     logger.error("[Phase2Automation] Failed to create vendor risk review task:", error);
@@ -391,13 +409,15 @@ export async function createVendorRiskReviewTask(vendor: {
 export async function createTrainingFailureEscalationTask(
   userId: string,
   moduleId: string,
-  moduleName: string
+  moduleName: string,
 ) {
   try {
     // Dedup key combines userId + moduleId to prevent duplicates per user per module
     const dedupeId = `${userId}::${moduleId}`;
     if (await openTaskExists("training", dedupeId, "failure_escalation")) {
-      logger.info(`[Phase2Automation] Skipping duplicate training failure task for user ${userId} module ${moduleId}`);
+      logger.info(
+        `[Phase2Automation] Skipping duplicate training failure task for user ${userId} module ${moduleId}`,
+      );
       return null;
     }
 
@@ -422,7 +442,9 @@ export async function createTrainingFailureEscalationTask(
       })
       .returning();
 
-    logger.info(`[Phase2Automation] Created training failure escalation task ${task.id} for module ${moduleId}`);
+    logger.info(
+      `[Phase2Automation] Created training failure escalation task ${task.id} for module ${moduleId}`,
+    );
     return task;
   } catch (error) {
     logger.error("[Phase2Automation] Failed to create training failure escalation task:", error);
@@ -434,11 +456,13 @@ export async function createTrainingFailureEscalationTask(
 
 export async function setPolicyReviewSchedule(
   policy: { id: string; title: string },
-  orgProfileId: string
+  orgProfileId: string,
 ) {
   try {
     if (await openTaskExists("policy_hub", policy.id, "annual_review")) {
-      logger.info(`[Phase2Automation] Skipping duplicate annual review task for policy ${policy.id}`);
+      logger.info(
+        `[Phase2Automation] Skipping duplicate annual review task for policy ${policy.id}`,
+      );
       return null;
     }
 
@@ -473,12 +497,17 @@ export async function setPolicyReviewSchedule(
 
 // ─── Incident: Post-Recovery Review ───────────────────────────────────────────
 
-export async function createPostIncidentReviewTask(
-  incident: { id: string; title: string; severity: string; orgProfileId?: string | null }
-) {
+export async function createPostIncidentReviewTask(incident: {
+  id: string;
+  title: string;
+  severity: string;
+  orgProfileId?: string | null;
+}) {
   try {
     if (await openTaskExists("incident_response", incident.id, "post_incident_review")) {
-      logger.info(`[Phase2Automation] Skipping duplicate post-incident review task for incident ${incident.id}`);
+      logger.info(
+        `[Phase2Automation] Skipping duplicate post-incident review task for incident ${incident.id}`,
+      );
       return null;
     }
 
@@ -496,14 +525,17 @@ export async function createPostIncidentReviewTask(
         sourceModule: "incident_response",
         sourceEntityId: incident.id,
         sourceEntityType: "post_incident_review",
-        priority: incident.severity === "critical" || incident.severity === "high" ? "high" : "medium",
+        priority:
+          incident.severity === "critical" || incident.severity === "high" ? "high" : "medium",
         dueDate,
         status: "not_started",
         automatedTask: true,
       })
       .returning();
 
-    logger.info(`[Phase2Automation] Created post-incident review task ${task.id} for incident ${incident.id}`);
+    logger.info(
+      `[Phase2Automation] Created post-incident review task ${task.id} for incident ${incident.id}`,
+    );
     return task;
   } catch (error) {
     logger.error("[Phase2Automation] Failed to create post-incident review task:", error);
@@ -514,8 +546,15 @@ export async function createPostIncidentReviewTask(
 // ─── Lifecycle: Task Completion Evidence ──────────────────────────────────────
 
 export async function createLifecycleCompletionEvidence(
-  task: { id: string; title: string; priority: string; lifecycleStage: string; taskType?: string | null; orgProfileId?: string | null },
-  userId: string
+  task: {
+    id: string;
+    title: string;
+    priority: string;
+    lifecycleStage: string;
+    taskType?: string | null;
+    orgProfileId?: string | null;
+  },
+  userId: string,
 ) {
   try {
     const [evidence] = await db
@@ -532,7 +571,9 @@ export async function createLifecycleCompletionEvidence(
       })
       .returning();
 
-    logger.info(`[Phase2Automation] Created completion evidence ${evidence.id} for task ${task.id}`);
+    logger.info(
+      `[Phase2Automation] Created completion evidence ${evidence.id} for task ${task.id}`,
+    );
     return evidence;
   } catch (error) {
     logger.error("[Phase2Automation] Failed to create lifecycle completion evidence:", error);
@@ -557,21 +598,26 @@ export async function createDsarSlaBreachEscalationTask(dsar: {
     }
     const dueDate = new Date();
     dueDate.setDate(dueDate.getDate() + 3);
-    const [task] = await db.insert(lifecycleTasks).values({
-      orgProfileId: dsar.orgProfileId ?? undefined,
-      title: `CRITICAL: DSAR SLA Breached — ${dsar.ticketNumber}`,
-      description: `DSAR request ${dsar.ticketNumber}${dsar.requesterEmail ? ` (${dsar.requesterEmail})` : ""} has exceeded the 30-day statutory response deadline. Immediate action required to avoid regulatory penalty under GDPR Article 12.`,
-      taskType: "audit",
-      lifecycleStage: "implementation",
-      sourceModule: "dsar",
-      sourceEntityId: dsar.id,
-      sourceEntityType: "sla_breach_escalation",
-      priority: "critical",
-      dueDate,
-      status: "not_started",
-      automatedTask: true,
-    }).returning();
-    logger.info(`[Phase2Automation] Created DSAR SLA breach escalation task ${task.id} for ${dsar.ticketNumber}`);
+    const [task] = await db
+      .insert(lifecycleTasks)
+      .values({
+        orgProfileId: dsar.orgProfileId ?? undefined,
+        title: `CRITICAL: DSAR SLA Breached — ${dsar.ticketNumber}`,
+        description: `DSAR request ${dsar.ticketNumber}${dsar.requesterEmail ? ` (${dsar.requesterEmail})` : ""} has exceeded the 30-day statutory response deadline. Immediate action required to avoid regulatory penalty under GDPR Article 12.`,
+        taskType: "audit",
+        lifecycleStage: "implementation",
+        sourceModule: "dsar",
+        sourceEntityId: dsar.id,
+        sourceEntityType: "sla_breach_escalation",
+        priority: "critical",
+        dueDate,
+        status: "not_started",
+        automatedTask: true,
+      })
+      .returning();
+    logger.info(
+      `[Phase2Automation] Created DSAR SLA breach escalation task ${task.id} for ${dsar.ticketNumber}`,
+    );
     return task;
   } catch (error) {
     logger.error("[Phase2Automation] Failed to create DSAR SLA breach task:", error);
@@ -593,21 +639,26 @@ export async function createEvidenceRenewalTask(evidence: {
     }
     const dueDate = new Date();
     dueDate.setDate(dueDate.getDate() + 14);
-    const [task] = await db.insert(lifecycleTasks).values({
-      orgProfileId: evidence.orgProfileId ?? undefined,
-      title: `Evidence Expired — Renewal Required: ${evidence.title}`,
-      description: `Evidence item "${evidence.title}" expired on ${evidence.expirationDate.toISOString().split("T")[0]}. The item has been archived. A renewed or replacement document must be uploaded within 14 days to maintain audit readiness.`,
-      taskType: "audit",
-      lifecycleStage: "monitoring",
-      sourceModule: "evidence_library",
-      sourceEntityId: evidence.id,
-      sourceEntityType: "renewal_required",
-      priority: "high",
-      dueDate,
-      status: "not_started",
-      automatedTask: true,
-    }).returning();
-    logger.info(`[Phase2Automation] Created evidence renewal task ${task.id} for evidence ${evidence.id}`);
+    const [task] = await db
+      .insert(lifecycleTasks)
+      .values({
+        orgProfileId: evidence.orgProfileId ?? undefined,
+        title: `Evidence Expired — Renewal Required: ${evidence.title}`,
+        description: `Evidence item "${evidence.title}" expired on ${evidence.expirationDate.toISOString().split("T")[0]}. The item has been archived. A renewed or replacement document must be uploaded within 14 days to maintain audit readiness.`,
+        taskType: "audit",
+        lifecycleStage: "monitoring",
+        sourceModule: "evidence_library",
+        sourceEntityId: evidence.id,
+        sourceEntityType: "renewal_required",
+        priority: "high",
+        dueDate,
+        status: "not_started",
+        automatedTask: true,
+      })
+      .returning();
+    logger.info(
+      `[Phase2Automation] Created evidence renewal task ${task.id} for evidence ${evidence.id}`,
+    );
     return task;
   } catch (error) {
     logger.error("[Phase2Automation] Failed to create evidence renewal task:", error);
@@ -629,21 +680,26 @@ export async function createVendorCertExpiryTask(vendor: {
     }
     const dueDate = new Date();
     dueDate.setDate(dueDate.getDate() + 14);
-    const [task] = await db.insert(lifecycleTasks).values({
-      orgProfileId: vendor.orgProfileId ?? undefined,
-      title: `Vendor Certification Expired: ${vendor.name}`,
-      description: `Vendor "${vendor.name}" had certification(s) expire on ${vendor.certificationExpiryDate.toISOString().split("T")[0]}. Obtain updated audit reports or certifications (ISO 27001, SOC 2, etc.) within 14 days to maintain supply chain compliance.`,
-      taskType: "audit",
-      lifecycleStage: "monitoring",
-      sourceModule: "vendor_management",
-      sourceEntityId: vendor.id,
-      sourceEntityType: "cert_expiry_escalation",
-      priority: "high",
-      dueDate,
-      status: "not_started",
-      automatedTask: true,
-    }).returning();
-    logger.info(`[Phase2Automation] Created vendor cert expiry task ${task.id} for vendor ${vendor.name}`);
+    const [task] = await db
+      .insert(lifecycleTasks)
+      .values({
+        orgProfileId: vendor.orgProfileId ?? undefined,
+        title: `Vendor Certification Expired: ${vendor.name}`,
+        description: `Vendor "${vendor.name}" had certification(s) expire on ${vendor.certificationExpiryDate.toISOString().split("T")[0]}. Obtain updated audit reports or certifications (ISO 27001, SOC 2, etc.) within 14 days to maintain supply chain compliance.`,
+        taskType: "audit",
+        lifecycleStage: "monitoring",
+        sourceModule: "vendor_management",
+        sourceEntityId: vendor.id,
+        sourceEntityType: "cert_expiry_escalation",
+        priority: "high",
+        dueDate,
+        status: "not_started",
+        automatedTask: true,
+      })
+      .returning();
+    logger.info(
+      `[Phase2Automation] Created vendor cert expiry task ${task.id} for vendor ${vendor.name}`,
+    );
     return task;
   } catch (error) {
     logger.error("[Phase2Automation] Failed to create vendor cert expiry task:", error);
@@ -656,31 +712,38 @@ export async function createTrainingOverdueManagerEscalationTask(
   userId: string,
   moduleId: string,
   moduleName: string,
-  daysOverdue: number
+  daysOverdue: number,
 ) {
   try {
     const dedupeId = `${userId}::${moduleId}`;
     if (await openTaskExists("training", dedupeId, "overdue_manager_escalation")) {
-      logger.info(`[Phase2Automation] Skipping duplicate overdue escalation for user ${userId} module ${moduleId}`);
+      logger.info(
+        `[Phase2Automation] Skipping duplicate overdue escalation for user ${userId} module ${moduleId}`,
+      );
       return null;
     }
     const dueDate = new Date();
     dueDate.setDate(dueDate.getDate() + 7);
-    const [task] = await db.insert(lifecycleTasks).values({
-      title: `Training Overdue ${daysOverdue}d: ${moduleName} — Manager Action Required`,
-      description: `User has not completed "${moduleName}" and is ${daysOverdue} days past the due date. Manager must review within 7 days: re-assign, extend deadline, or grant an exemption.`,
-      taskType: "audit",
-      lifecycleStage: "implementation",
-      sourceModule: "training",
-      sourceEntityId: dedupeId,
-      sourceEntityType: "overdue_manager_escalation",
-      priority: "medium",
-      dueDate,
-      assignedTo: userId,
-      status: "not_started",
-      automatedTask: true,
-    }).returning();
-    logger.info(`[Phase2Automation] Created training overdue escalation task ${task.id} for ${dedupeId}`);
+    const [task] = await db
+      .insert(lifecycleTasks)
+      .values({
+        title: `Training Overdue ${daysOverdue}d: ${moduleName} — Manager Action Required`,
+        description: `User has not completed "${moduleName}" and is ${daysOverdue} days past the due date. Manager must review within 7 days: re-assign, extend deadline, or grant an exemption.`,
+        taskType: "audit",
+        lifecycleStage: "implementation",
+        sourceModule: "training",
+        sourceEntityId: dedupeId,
+        sourceEntityType: "overdue_manager_escalation",
+        priority: "medium",
+        dueDate,
+        assignedTo: userId,
+        status: "not_started",
+        automatedTask: true,
+      })
+      .returning();
+    logger.info(
+      `[Phase2Automation] Created training overdue escalation task ${task.id} for ${dedupeId}`,
+    );
     return task;
   } catch (error) {
     logger.error("[Phase2Automation] Failed to create training overdue escalation task:", error);
@@ -699,28 +762,36 @@ export async function createIncidentStalledEscalationTask(incident: {
 }) {
   try {
     if (await openTaskExists("incident_response", incident.id, "stalled_escalation")) {
-      logger.info(`[Phase2Automation] Skipping duplicate stalled escalation for incident ${incident.id}`);
+      logger.info(
+        `[Phase2Automation] Skipping duplicate stalled escalation for incident ${incident.id}`,
+      );
       return null;
     }
     const daysOpen = Math.ceil((Date.now() - incident.detectedAt.getTime()) / 86_400_000);
     const dueDate = new Date();
     dueDate.setDate(dueDate.getDate() + 5);
-    const [task] = await db.insert(lifecycleTasks).values({
-      orgProfileId: incident.orgProfileId ?? undefined,
-      title: `Incident Stalled ${daysOpen}d Without Resolution: ${incident.title}`,
-      description: `Incident "${incident.title}" (severity: ${incident.severity}) has been open for ${daysOpen} days without reaching "recovered" or "closed" status. Immediate escalation to management is required.`,
-      taskType: "audit",
-      lifecycleStage: "implementation",
-      sourceModule: "incident_response",
-      sourceEntityId: incident.id,
-      sourceEntityType: "stalled_escalation",
-      priority: incident.severity === "critical" || incident.severity === "high" ? "critical" : "high",
-      dueDate,
-      assignedTo: incident.assignedTo ?? undefined,
-      status: "not_started",
-      automatedTask: true,
-    }).returning();
-    logger.info(`[Phase2Automation] Created stalled incident escalation task ${task.id} for incident ${incident.id}`);
+    const [task] = await db
+      .insert(lifecycleTasks)
+      .values({
+        orgProfileId: incident.orgProfileId ?? undefined,
+        title: `Incident Stalled ${daysOpen}d Without Resolution: ${incident.title}`,
+        description: `Incident "${incident.title}" (severity: ${incident.severity}) has been open for ${daysOpen} days without reaching "recovered" or "closed" status. Immediate escalation to management is required.`,
+        taskType: "audit",
+        lifecycleStage: "implementation",
+        sourceModule: "incident_response",
+        sourceEntityId: incident.id,
+        sourceEntityType: "stalled_escalation",
+        priority:
+          incident.severity === "critical" || incident.severity === "high" ? "critical" : "high",
+        dueDate,
+        assignedTo: incident.assignedTo ?? undefined,
+        status: "not_started",
+        automatedTask: true,
+      })
+      .returning();
+    logger.info(
+      `[Phase2Automation] Created stalled incident escalation task ${task.id} for incident ${incident.id}`,
+    );
     return task;
   } catch (error) {
     logger.error("[Phase2Automation] Failed to create stalled incident escalation task:", error);
@@ -744,21 +815,26 @@ export async function createStalledControlEscalationTask(control: {
     }
     const dueDate = new Date();
     dueDate.setDate(dueDate.getDate() + 30);
-    const [task] = await db.insert(lifecycleTasks).values({
-      orgProfileId: control.orgProfileId ?? undefined,
-      title: `Control Stalled ${control.daysSinceUpdate}d: ${control.controlId} — ${control.name}`,
-      description: `Compliance control "${control.name}" (${control.framework} — ${control.controlId}) has not progressed in ${control.daysSinceUpdate} days. Assign an owner and update implementation status within 30 days.`,
-      taskType: "audit",
-      lifecycleStage: "implementation",
-      sourceModule: "compliance_controls",
-      sourceEntityId: control.id,
-      sourceEntityType: "stalled_control",
-      priority: "medium",
-      dueDate,
-      status: "not_started",
-      automatedTask: true,
-    }).returning();
-    logger.info(`[Phase2Automation] Created stalled control escalation task ${task.id} for control ${control.controlId}`);
+    const [task] = await db
+      .insert(lifecycleTasks)
+      .values({
+        orgProfileId: control.orgProfileId ?? undefined,
+        title: `Control Stalled ${control.daysSinceUpdate}d: ${control.controlId} — ${control.name}`,
+        description: `Compliance control "${control.name}" (${control.framework} — ${control.controlId}) has not progressed in ${control.daysSinceUpdate} days. Assign an owner and update implementation status within 30 days.`,
+        taskType: "audit",
+        lifecycleStage: "implementation",
+        sourceModule: "compliance_controls",
+        sourceEntityId: control.id,
+        sourceEntityType: "stalled_control",
+        priority: "medium",
+        dueDate,
+        status: "not_started",
+        automatedTask: true,
+      })
+      .returning();
+    logger.info(
+      `[Phase2Automation] Created stalled control escalation task ${task.id} for control ${control.controlId}`,
+    );
     return task;
   } catch (error) {
     logger.error("[Phase2Automation] Failed to create stalled control escalation task:", error);
@@ -784,24 +860,35 @@ export async function createDsarSubmissionTask(dsar: {
       return null;
     }
 
-    const dueDate = dsar.deadlineDate ?? (() => { const d = new Date(); d.setDate(d.getDate() + 30); return d; })();
+    const dueDate =
+      dsar.deadlineDate ??
+      (() => {
+        const d = new Date();
+        d.setDate(d.getDate() + 30);
+        return d;
+      })();
 
-    const [task] = await db.insert(lifecycleTasks).values({
-      orgProfileId: dsar.orgProfileId ?? undefined,
-      title: `Process DSAR — ${dsar.ticketNumber} (${dsar.type})`,
-      description: `A new Data Subject Access Request has been submitted${dsar.requesterEmail ? ` by ${dsar.requesterEmail}` : ""}. Process and respond by the 30-day GDPR deadline. Ticket: ${dsar.ticketNumber}.`,
-      taskType: "dsar",
-      lifecycleStage: "implementation",
-      sourceModule: "dsar",
-      sourceEntityId: dsar.id,
-      sourceEntityType: "submission_processing",
-      priority: "high",
-      dueDate,
-      status: "not_started",
-      automatedTask: true,
-    }).returning();
+    const [task] = await db
+      .insert(lifecycleTasks)
+      .values({
+        orgProfileId: dsar.orgProfileId ?? undefined,
+        title: `Process DSAR — ${dsar.ticketNumber} (${dsar.type})`,
+        description: `A new Data Subject Access Request has been submitted${dsar.requesterEmail ? ` by ${dsar.requesterEmail}` : ""}. Process and respond by the 30-day GDPR deadline. Ticket: ${dsar.ticketNumber}.`,
+        taskType: "dsar",
+        lifecycleStage: "implementation",
+        sourceModule: "dsar",
+        sourceEntityId: dsar.id,
+        sourceEntityType: "submission_processing",
+        priority: "high",
+        dueDate,
+        status: "not_started",
+        automatedTask: true,
+      })
+      .returning();
 
-    logger.info(`[Phase2Automation] Created DSAR submission processing task ${task.id} for ${dsar.ticketNumber}`);
+    logger.info(
+      `[Phase2Automation] Created DSAR submission processing task ${task.id} for ${dsar.ticketNumber}`,
+    );
     return task;
   } catch (error) {
     logger.error("[Phase2Automation] Failed to create DSAR submission task:", error);
@@ -823,7 +910,9 @@ export async function createBreachNotificationTask(incident: {
 }) {
   try {
     if (await openTaskExists("incident", incident.id, "breach_notification")) {
-      logger.info(`[Phase2Automation] Skipping duplicate breach notification task for incident ${incident.id}`);
+      logger.info(
+        `[Phase2Automation] Skipping duplicate breach notification task for incident ${incident.id}`,
+      );
       return null;
     }
 
@@ -834,23 +923,28 @@ export async function createBreachNotificationTask(incident: {
       ? ` Approx. ${incident.dataSubjectsAffected.toLocaleString()} data subjects affected.`
       : "";
 
-    const [task] = await db.insert(lifecycleTasks).values({
-      orgProfileId: incident.orgProfileId ?? undefined,
-      title: `BREACH: Notify Supervisory Authority — ${incident.title}`,
-      description: `Incident "${incident.title}" has been classified as a personal data breach. GDPR Article 33 requires notification to the supervisory authority within 72 hours of becoming aware.${subjectsNote} Document the breach details, assess risk to data subjects, and file notification immediately.`,
-      taskType: "incident",
-      lifecycleStage: "implementation",
-      sourceModule: "incident",
-      sourceEntityId: incident.id,
-      sourceEntityType: "breach_notification",
-      priority: "critical",
-      dueDate,
-      assignedTo: incident.assignedTo ?? undefined,
-      status: "not_started",
-      automatedTask: true,
-    }).returning();
+    const [task] = await db
+      .insert(lifecycleTasks)
+      .values({
+        orgProfileId: incident.orgProfileId ?? undefined,
+        title: `BREACH: Notify Supervisory Authority — ${incident.title}`,
+        description: `Incident "${incident.title}" has been classified as a personal data breach. GDPR Article 33 requires notification to the supervisory authority within 72 hours of becoming aware.${subjectsNote} Document the breach details, assess risk to data subjects, and file notification immediately.`,
+        taskType: "incident",
+        lifecycleStage: "implementation",
+        sourceModule: "incident",
+        sourceEntityId: incident.id,
+        sourceEntityType: "breach_notification",
+        priority: "critical",
+        dueDate,
+        assignedTo: incident.assignedTo ?? undefined,
+        status: "not_started",
+        automatedTask: true,
+      })
+      .returning();
 
-    logger.info(`[Phase2Automation] Created breach notification task ${task.id} for incident ${incident.id}`);
+    logger.info(
+      `[Phase2Automation] Created breach notification task ${task.id} for incident ${incident.id}`,
+    );
     return task;
   } catch (error) {
     logger.error("[Phase2Automation] Failed to create breach notification task:", error);
@@ -878,13 +972,15 @@ export async function createVendorRiskRegisterEntry(vendor: {
       .where(
         and(
           eq(riskRegister.orgProfileId, vendor.orgProfileId ?? ""),
-          eq(riskRegister.title, `Third-Party Vendor Risk: ${vendor.name}`)
-        )
+          eq(riskRegister.title, `Third-Party Vendor Risk: ${vendor.name}`),
+        ),
       )
       .limit(1);
 
     if (existingEntry.length > 0) {
-      logger.info(`[Phase2Automation] Risk register entry already exists for vendor ${vendor.name}`);
+      logger.info(
+        `[Phase2Automation] Risk register entry already exists for vendor ${vendor.name}`,
+      );
       return existingEntry[0];
     }
 
@@ -900,26 +996,32 @@ export async function createVendorRiskRegisterEntry(vendor: {
     const treatmentDueDate = new Date();
     treatmentDueDate.setDate(treatmentDueDate.getDate() + 30);
 
-    const [entry] = await db.insert(riskRegister).values({
-      orgProfileId: vendor.orgProfileId ?? undefined,
-      title: `Third-Party Vendor Risk: ${vendor.name}`,
-      description: `Supply chain / third-party processing risk introduced by vendor "${vendor.name}" (category: ${vendor.category ?? "unclassified"}, risk level: ${vendor.riskLevel}).`,
-      assetOrProcess: "Third-Party Vendor Management",
-      threatSource: `Third-party vendor: ${vendor.name}`,
-      vulnerability: "Data processing dependency; potential supply-chain compromise or subprocessor breach",
-      category: "vendor",
-      likelihood,
-      impact,
-      inherentRiskScore: likelihood * impact,
-      treatmentOption: "mitigate",
-      treatmentPlan: `1. Complete full vendor security assessment. 2. Obtain up-to-date certifications (ISO 27001, SOC 2 or equivalent). 3. Execute / update Data Processing Agreement. 4. Schedule quarterly risk reviews.`,
-      treatmentDueDate,
-      treatmentStatus: "planned",
-      reviewFrequency: vendor.riskLevel === "critical" ? "monthly" : "quarterly",
-      status: "open",
-    }).returning();
+    const [entry] = await db
+      .insert(riskRegister)
+      .values({
+        orgProfileId: vendor.orgProfileId ?? undefined,
+        title: `Third-Party Vendor Risk: ${vendor.name}`,
+        description: `Supply chain / third-party processing risk introduced by vendor "${vendor.name}" (category: ${vendor.category ?? "unclassified"}, risk level: ${vendor.riskLevel}).`,
+        assetOrProcess: "Third-Party Vendor Management",
+        threatSource: `Third-party vendor: ${vendor.name}`,
+        vulnerability:
+          "Data processing dependency; potential supply-chain compromise or subprocessor breach",
+        category: "vendor",
+        likelihood,
+        impact,
+        inherentRiskScore: likelihood * impact,
+        treatmentOption: "mitigate",
+        treatmentPlan: `1. Complete full vendor security assessment. 2. Obtain up-to-date certifications (ISO 27001, SOC 2 or equivalent). 3. Execute / update Data Processing Agreement. 4. Schedule quarterly risk reviews.`,
+        treatmentDueDate,
+        treatmentStatus: "planned",
+        reviewFrequency: vendor.riskLevel === "critical" ? "monthly" : "quarterly",
+        status: "open",
+      })
+      .returning();
 
-    logger.info(`[Phase2Automation] Created risk register entry ${entry.id} for vendor ${vendor.name}`);
+    logger.info(
+      `[Phase2Automation] Created risk register entry ${entry.id} for vendor ${vendor.name}`,
+    );
     return entry;
   } catch (error) {
     logger.error("[Phase2Automation] Failed to create vendor risk register entry:", error);

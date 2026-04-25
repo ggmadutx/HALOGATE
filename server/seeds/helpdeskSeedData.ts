@@ -194,9 +194,27 @@ export interface SupportTicketSeedData {
   ticketNumber: string;
   subject: string;
   description: string;
-  category: "technical_issue" | "feature_request" | "compliance_question" | "billing_inquiry" | "account_access" | "data_request" | "integration_help" | "training_support" | "security_concern" | "general_inquiry";
+  category:
+    | "technical_issue"
+    | "feature_request"
+    | "compliance_question"
+    | "billing_inquiry"
+    | "account_access"
+    | "data_request"
+    | "integration_help"
+    | "training_support"
+    | "security_concern"
+    | "general_inquiry";
   priority: "low" | "medium" | "high" | "critical" | "urgent";
-  status?: "open" | "in_progress" | "pending_customer" | "pending_internal" | "escalated" | "resolved" | "closed" | "reopened";
+  status?:
+    | "open"
+    | "in_progress"
+    | "pending_customer"
+    | "pending_internal"
+    | "escalated"
+    | "resolved"
+    | "closed"
+    | "reopened";
   currentTier?: "tier_1" | "tier_2" | "tier_3" | "management";
   orgProfileId: string;
   createdByUserId: string | null;
@@ -215,7 +233,10 @@ export interface SupportTicketSeedData {
   createdAt?: Date;
 }
 
-export function generateSupportTicketsSeedData(orgProfileId: string, userId: string | null): SupportTicketSeedData[] {
+export function generateSupportTicketsSeedData(
+  orgProfileId: string,
+  userId: string | null,
+): SupportTicketSeedData[] {
   const now = new Date();
   const hoursAgo = (hours: number) => new Date(now.getTime() - hours * 60 * 60 * 1000);
   const daysAgo = (days: number) => new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
@@ -224,7 +245,8 @@ export function generateSupportTicketsSeedData(orgProfileId: string, userId: str
     {
       ticketNumber: generateTicketNumber(),
       subject: "Unable to generate DPIA report",
-      description: "When trying to generate a Data Protection Impact Assessment report for our new marketing system, the export fails with a timeout error. This is blocking our compliance review process.",
+      description:
+        "When trying to generate a Data Protection Impact Assessment report for our new marketing system, the export fails with a timeout error. This is blocking our compliance review process.",
       category: "technical_issue",
       priority: "high",
       status: "in_progress",
@@ -241,7 +263,8 @@ export function generateSupportTicketsSeedData(orgProfileId: string, userId: str
     {
       ticketNumber: generateTicketNumber(),
       subject: "Question about GDPR compliance for new data transfer",
-      description: "We are planning to transfer customer data to a third-party vendor in Brazil. What documentation and legal basis do we need to establish for this transfer under GDPR?",
+      description:
+        "We are planning to transfer customer data to a third-party vendor in Brazil. What documentation and legal basis do we need to establish for this transfer under GDPR?",
       category: "compliance_question",
       priority: "medium",
       status: "pending_customer",
@@ -257,7 +280,8 @@ export function generateSupportTicketsSeedData(orgProfileId: string, userId: str
     {
       ticketNumber: generateTicketNumber(),
       subject: "Integration with Salesforce not syncing",
-      description: "The Salesforce integration was working fine until yesterday. Now it shows 'Connection Error' and data is not syncing. Our sales team needs this for their pipeline reports.",
+      description:
+        "The Salesforce integration was working fine until yesterday. Now it shows 'Connection Error' and data is not syncing. Our sales team needs this for their pipeline reports.",
       category: "integration_help",
       priority: "urgent",
       status: "open",
@@ -274,7 +298,8 @@ export function generateSupportTicketsSeedData(orgProfileId: string, userId: str
     {
       ticketNumber: generateTicketNumber(),
       subject: "Request: Bulk import for data inventory",
-      description: "We have over 500 data assets to add to our inventory. Is there a way to bulk import from a CSV file? Currently adding them one by one is very time-consuming.",
+      description:
+        "We have over 500 data assets to add to our inventory. Is there a way to bulk import from a CSV file? Currently adding them one by one is very time-consuming.",
       category: "feature_request",
       priority: "low",
       status: "open",
@@ -290,7 +315,8 @@ export function generateSupportTicketsSeedData(orgProfileId: string, userId: str
     {
       ticketNumber: generateTicketNumber(),
       subject: "Billing discrepancy on last invoice",
-      description: "Our November invoice shows charges for 25 users but we only have 20 active users. Please review and adjust the billing accordingly.",
+      description:
+        "Our November invoice shows charges for 25 users but we only have 20 active users. Please review and adjust the billing accordingly.",
       category: "billing_inquiry",
       priority: "medium",
       status: "resolved",
@@ -309,7 +335,8 @@ export function generateSupportTicketsSeedData(orgProfileId: string, userId: str
     {
       ticketNumber: generateTicketNumber(),
       subject: "Critical: DSAR portal returning 500 errors",
-      description: "Our public DSAR submission portal is completely down. Data subjects cannot submit requests. This is a critical compliance issue as we have a 30-day response deadline.",
+      description:
+        "Our public DSAR submission portal is completely down. Data subjects cannot submit requests. This is a critical compliance issue as we have a 30-day response deadline.",
       category: "technical_issue",
       priority: "critical",
       status: "escalated",
@@ -330,7 +357,8 @@ export function generateSupportTicketsSeedData(orgProfileId: string, userId: str
     {
       ticketNumber: generateTicketNumber(),
       subject: "Need help configuring SSO with Okta",
-      description: "We want to set up single sign-on using our Okta instance. I followed the documentation but getting 'Invalid redirect URI' error. Can someone walk me through the correct configuration?",
+      description:
+        "We want to set up single sign-on using our Okta instance. I followed the documentation but getting 'Invalid redirect URI' error. Can someone walk me through the correct configuration?",
       category: "integration_help",
       priority: "medium",
       status: "resolved",
@@ -350,7 +378,8 @@ export function generateSupportTicketsSeedData(orgProfileId: string, userId: str
     {
       ticketNumber: generateTicketNumber(),
       subject: "Security concern: unusual login activity detected",
-      description: "We noticed login attempts from IP addresses in countries where we don't have employees. Please investigate if there has been any unauthorized access to our account.",
+      description:
+        "We noticed login attempts from IP addresses in countries where we don't have employees. Please investigate if there has been any unauthorized access to our account.",
       category: "security_concern",
       priority: "high",
       status: "in_progress",
@@ -369,7 +398,7 @@ export function generateSupportTicketsSeedData(orgProfileId: string, userId: str
 
 export async function seedHelpdeskData(storage: any): Promise<void> {
   logger.info(`[Helpdesk Seeding] Starting helpdesk seed data...`);
-  
+
   try {
     for (const policy of slaPoliciesSeedData) {
       await storage.createSlaPolicy(policy);
@@ -388,16 +417,22 @@ export async function seedHelpdeskData(storage: any): Promise<void> {
   }
 }
 
-export async function seedSupportTicketsForOrg(orgProfileId: string, userId: string | null, storage: any): Promise<void> {
+export async function seedSupportTicketsForOrg(
+  orgProfileId: string,
+  userId: string | null,
+  storage: any,
+): Promise<void> {
   logger.info(`[Support Seeding] Starting support ticket seed for org: ${orgProfileId}`);
-  
+
   try {
     const tickets = generateSupportTicketsSeedData(orgProfileId, userId);
-    
+
     for (const ticket of tickets) {
       await storage.createSupportTicket(ticket as any);
     }
-    logger.info(`[Support Seeding] Created ${tickets.length} support tickets for org: ${orgProfileId}`);
+    logger.info(
+      `[Support Seeding] Created ${tickets.length} support tickets for org: ${orgProfileId}`,
+    );
   } catch (error) {
     logger.error(`[Support Seeding] Error seeding support tickets for org ${orgProfileId}:`, error);
   }
@@ -405,7 +440,7 @@ export async function seedSupportTicketsForOrg(orgProfileId: string, userId: str
 
 export async function seedSupportTicketsOnStartup(storage: any): Promise<void> {
   logger.info(`[Support Seeding] Checking if support tickets need seeding...`);
-  
+
   try {
     // Check if tickets already exist (per-org Rule 6 compliance)
     const allOrgs = await storage.getOrgProfiles();
@@ -413,28 +448,32 @@ export async function seedSupportTicketsOnStartup(storage: any): Promise<void> {
       logger.info(`[Support Seeding] No organizations found, skipping ticket seeding`);
       return;
     }
-    const existingTickets = (await Promise.all(
-      allOrgs.map((o: any) => storage.getSupportTickets({ orgProfileId: o.id }).catch(() => []))
-    )).flat();
+    const existingTickets = (
+      await Promise.all(
+        allOrgs.map((o: any) => storage.getSupportTickets({ orgProfileId: o.id }).catch(() => [])),
+      )
+    ).flat();
     if (existingTickets && existingTickets.length > 0) {
-      logger.info(`[Support Seeding] ${existingTickets.length} tickets already exist, skipping seed`);
+      logger.info(
+        `[Support Seeding] ${existingTickets.length} tickets already exist, skipping seed`,
+      );
       return;
     }
-    
+
     // Get some orgs with users to seed tickets for
     const orgs = await storage.getOrgProfiles();
     if (!orgs || orgs.length === 0) {
       logger.info(`[Support Seeding] No organizations found, skipping ticket seeding`);
       return;
     }
-    
+
     // Seed tickets for the first 3 organizations
     let ticketsCreated = 0;
     for (let i = 0; i < Math.min(3, orgs.length); i++) {
       const org = orgs[i];
       const users = await storage.getUsersByOrgProfile(org.id);
       const userId = users && users.length > 0 ? users[0].id : null;
-      
+
       const tickets = generateSupportTicketsSeedData(org.id, userId);
       for (const ticket of tickets) {
         try {
@@ -445,7 +484,7 @@ export async function seedSupportTicketsOnStartup(storage: any): Promise<void> {
         }
       }
     }
-    
+
     logger.info(`[Support Seeding] Created ${ticketsCreated} support tickets across organizations`);
   } catch (error) {
     logger.error(`[Support Seeding] Error seeding support tickets:`, error);

@@ -1,7 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import {
-  Building2, Scale, Shield, GraduationCap, Globe2,
-} from "lucide-react";
+import { Building2, Scale, Shield, GraduationCap, Globe2 } from "lucide-react";
 
 export type PartnerArchetypeId =
   | "compliance_consultancy"
@@ -42,7 +40,8 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
     id: "compliance_consultancy",
     name: "Compliance Consultancy",
     tagline: "Help clients achieve and maintain regulatory compliance",
-    description: "You guide organizations through privacy, security, and regulatory frameworks. Your focus is governance setup, gap analysis, and audit readiness across multiple clients.",
+    description:
+      "You guide organizations through privacy, security, and regulatory frameworks. Your focus is governance setup, gap analysis, and audit readiness across multiple clients.",
     icon: Shield,
     color: "text-blue-600 dark:text-blue-400",
     sidebarGroups: ["Overview", "Client Management", "Enablement", "Earnings"],
@@ -63,7 +62,11 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
         id: "onboard_clients",
         name: "Client Onboarding",
         description: "Set up new clients with proper governance foundations",
-        features: ["/partners/client-health", "/partners/submit-client", "/partners/governance-builder"],
+        features: [
+          "/partners/client-health",
+          "/partners/submit-client",
+          "/partners/governance-builder",
+        ],
       },
       {
         id: "deliver_compliance",
@@ -85,10 +88,26 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
       },
     ],
     quickActions: [
-      { label: "Client Health Check", href: "/partners/client-health", description: "Review compliance status, onboarding, and auditor access in one hub" },
-      { label: "Governance Builder", href: "/partners/governance-builder", description: "Build governance frameworks for clients" },
-      { label: "HIPAA Readiness", href: "/partners/hipaa-readiness", description: "Healthcare client readiness assessment" },
-      { label: "Evidence Anchoring", href: "/partners/evidence-anchoring", description: "Blockchain-verified compliance evidence" },
+      {
+        label: "Client Health Check",
+        href: "/partners/client-health",
+        description: "Review compliance status, onboarding, and auditor access in one hub",
+      },
+      {
+        label: "Governance Builder",
+        href: "/partners/governance-builder",
+        description: "Build governance frameworks for clients",
+      },
+      {
+        label: "HIPAA Readiness",
+        href: "/partners/hipaa-readiness",
+        description: "Healthcare client readiness assessment",
+      },
+      {
+        label: "Evidence Anchoring",
+        href: "/partners/evidence-anchoring",
+        description: "Blockchain-verified compliance evidence",
+      },
     ],
   },
 
@@ -96,7 +115,8 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
     id: "it_msp",
     name: "IT / MSP Partner",
     tagline: "Bundle compliance into your managed services offering",
-    description: "You provide managed IT and security services. Griot adds compliance-as-a-service to your stack, helping you increase ARPU and reduce client churn.",
+    description:
+      "You provide managed IT and security services. Griot adds compliance-as-a-service to your stack, helping you increase ARPU and reduce client churn.",
     icon: Building2,
     color: "text-purple-600 dark:text-purple-400",
     sidebarGroups: ["Overview", "Client Management", "Sales", "Earnings"],
@@ -108,10 +128,7 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
       "/partners/demo-sandbox",
       "/partners/client-health",
     ],
-    secondaryFeatures: [
-      "/partners/demo-access",
-      "/partners/commissions",
-    ],
+    secondaryFeatures: ["/partners/demo-access", "/partners/commissions"],
     journeyPhases: [
       {
         id: "learn_platform",
@@ -139,10 +156,26 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
       },
     ],
     quickActions: [
-      { label: "Demo Sandbox", href: "/partners/demo-sandbox", description: "Spin up client demos instantly" },
-      { label: "Register a Deal", href: "/partners/deals", description: "Protect your pipeline opportunities" },
-      { label: "Path to Profitability", href: "/partners/profitability", description: "See your revenue trajectory" },
-      { label: "Managed Services", href: "/partners/managed-services", description: "Configure service packages" },
+      {
+        label: "Demo Sandbox",
+        href: "/partners/demo-sandbox",
+        description: "Spin up client demos instantly",
+      },
+      {
+        label: "Register a Deal",
+        href: "/partners/deals",
+        description: "Protect your pipeline opportunities",
+      },
+      {
+        label: "Path to Profitability",
+        href: "/partners/profitability",
+        description: "See your revenue trajectory",
+      },
+      {
+        label: "Managed Services",
+        href: "/partners/managed-services",
+        description: "Configure service packages",
+      },
     ],
   },
 
@@ -150,7 +183,8 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
     id: "legal_advisory",
     name: "Legal / DPO Advisory",
     tagline: "Provide data protection and regulatory guidance at scale",
-    description: "You serve as external DPO or legal counsel for data protection. You need evidence trails, policy workspaces, and audit-ready documentation for your clients.",
+    description:
+      "You serve as external DPO or legal counsel for data protection. You need evidence trails, policy workspaces, and audit-ready documentation for your clients.",
     icon: Scale,
     color: "text-emerald-600 dark:text-emerald-400",
     sidebarGroups: ["Overview", "Client Management", "Enablement", "Legal"],
@@ -161,11 +195,7 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
       "/partners/hipaa-readiness",
       "/partners/client-health",
     ],
-    secondaryFeatures: [
-      "/partners/docs",
-      "/partners/training",
-      "/partners/certification",
-    ],
+    secondaryFeatures: ["/partners/docs", "/partners/training", "/partners/certification"],
     journeyPhases: [
       {
         id: "setup_practice",
@@ -183,7 +213,11 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
         id: "evidence_documentation",
         name: "Evidence & Documentation",
         description: "Maintain audit trails and regulatory evidence",
-        features: ["/partners/evidence-anchoring", "/partners/client-health", "/partners/hipaa-readiness"],
+        features: [
+          "/partners/evidence-anchoring",
+          "/partners/client-health",
+          "/partners/hipaa-readiness",
+        ],
       },
       {
         id: "scale_advisory",
@@ -193,10 +227,26 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
       },
     ],
     quickActions: [
-      { label: "Legal Agreements", href: "/partners/legal", description: "Review contracts and documents" },
-      { label: "Evidence Anchoring", href: "/partners/evidence-anchoring", description: "Blockchain-verified evidence" },
-      { label: "Governance Builder", href: "/partners/governance-builder", description: "Build governance frameworks" },
-      { label: "HIPAA Readiness", href: "/partners/hipaa-readiness", description: "Healthcare compliance assessment" },
+      {
+        label: "Legal Agreements",
+        href: "/partners/legal",
+        description: "Review contracts and documents",
+      },
+      {
+        label: "Evidence Anchoring",
+        href: "/partners/evidence-anchoring",
+        description: "Blockchain-verified evidence",
+      },
+      {
+        label: "Governance Builder",
+        href: "/partners/governance-builder",
+        description: "Build governance frameworks",
+      },
+      {
+        label: "HIPAA Readiness",
+        href: "/partners/hipaa-readiness",
+        description: "Healthcare compliance assessment",
+      },
     ],
   },
 
@@ -204,7 +254,8 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
     id: "audit_firm",
     name: "Audit Firm",
     tagline: "Streamline audit workflows with verifiable evidence",
-    description: "You conduct compliance audits (ISO, SOC 2, HIPAA, etc.). The platform gives you verifiable evidence, audit workspaces, and client readiness scoring.",
+    description:
+      "You conduct compliance audits (ISO, SOC 2, HIPAA, etc.). The platform gives you verifiable evidence, audit workspaces, and client readiness scoring.",
     icon: GraduationCap,
     color: "text-amber-600 dark:text-amber-400",
     sidebarGroups: ["Overview", "Client Management", "Enablement", "Support"],
@@ -215,11 +266,7 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
       "/partners/governance-builder",
       "/partners/certification",
     ],
-    secondaryFeatures: [
-      "/partners/docs",
-      "/partners/training",
-      "/partners/legal",
-    ],
+    secondaryFeatures: ["/partners/docs", "/partners/training", "/partners/legal"],
     journeyPhases: [
       {
         id: "platform_training",
@@ -231,7 +278,11 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
         id: "client_readiness",
         name: "Client Readiness",
         description: "Assess client compliance posture before audit",
-        features: ["/partners/client-health", "/partners/hipaa-readiness", "/partners/governance-builder"],
+        features: [
+          "/partners/client-health",
+          "/partners/hipaa-readiness",
+          "/partners/governance-builder",
+        ],
       },
       {
         id: "audit_execution",
@@ -247,10 +298,26 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
       },
     ],
     quickActions: [
-      { label: "Client Readiness & Auditor Workspace", href: "/partners/client-health", description: "Pre-audit readiness and audit environment access" },
-      { label: "Evidence Verification", href: "/partners/evidence-anchoring", description: "Verify blockchain-anchored evidence" },
-      { label: "HIPAA Readiness", href: "/partners/hipaa-readiness", description: "Healthcare audit assessments" },
-      { label: "Certifications", href: "/partners/certification", description: "Your audit certifications" },
+      {
+        label: "Client Readiness & Auditor Workspace",
+        href: "/partners/client-health",
+        description: "Pre-audit readiness and audit environment access",
+      },
+      {
+        label: "Evidence Verification",
+        href: "/partners/evidence-anchoring",
+        description: "Verify blockchain-anchored evidence",
+      },
+      {
+        label: "HIPAA Readiness",
+        href: "/partners/hipaa-readiness",
+        description: "Healthcare audit assessments",
+      },
+      {
+        label: "Certifications",
+        href: "/partners/certification",
+        description: "Your audit certifications",
+      },
     ],
   },
 
@@ -258,7 +325,8 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
     id: "regional_reseller",
     name: "Regional Reseller",
     tagline: "Bring enterprise compliance to your market",
-    description: "You resell Griot in a specific geography or vertical. Your focus is pipeline, demos, deal registration, and maximizing partner economics.",
+    description:
+      "You resell Griot in a specific geography or vertical. Your focus is pipeline, demos, deal registration, and maximizing partner economics.",
     icon: Globe2,
     color: "text-cyan-600 dark:text-cyan-400",
     sidebarGroups: ["Overview", "Sales", "Enablement", "Earnings"],
@@ -298,21 +366,38 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
         id: "scale_territory",
         name: "Scale Territory",
         description: "Maximize revenue and earn higher tier benefits",
-        features: ["/partners/profitability", "/partners/commissions", "/partners/tier", "/partners/qbr"],
+        features: [
+          "/partners/profitability",
+          "/partners/commissions",
+          "/partners/tier",
+          "/partners/qbr",
+        ],
       },
     ],
     quickActions: [
-      { label: "Register a Deal", href: "/partners/deals", description: "Protect your pipeline and access sales battlecards" },
+      {
+        label: "Register a Deal",
+        href: "/partners/deals",
+        description: "Protect your pipeline and access sales battlecards",
+      },
       { label: "Demo Sandbox", href: "/partners/demo-sandbox", description: "Quick client demos" },
-      { label: "Marketing Resources", href: "/partners/resources", description: "Sales collateral and competitive positioning" },
-      { label: "Submit Client", href: "/partners/submit-client", description: "Start client onboarding" },
+      {
+        label: "Marketing Resources",
+        href: "/partners/resources",
+        description: "Sales collateral and competitive positioning",
+      },
+      {
+        label: "Submit Client",
+        href: "/partners/submit-client",
+        description: "Start client onboarding",
+      },
     ],
   },
 };
 
 export function isPartnerSidebarGroupRelevant(
   groupName: string,
-  archetypeId: PartnerArchetypeId | null
+  archetypeId: PartnerArchetypeId | null,
 ): boolean {
   if (!archetypeId) return true;
   const archetype = PARTNER_ARCHETYPES[archetypeId];
@@ -322,7 +407,8 @@ export function isPartnerSidebarGroupRelevant(
 
 export function getPartnerArchetypeFeatures(archetypeId: PartnerArchetypeId) {
   const archetype = PARTNER_ARCHETYPES[archetypeId];
-  if (!archetype) return { primary: [] as string[], secondary: [] as string[], all: [] as string[] };
+  if (!archetype)
+    return { primary: [] as string[], secondary: [] as string[], all: [] as string[] };
   return {
     primary: archetype.primaryFeatures,
     secondary: archetype.secondaryFeatures,
@@ -332,7 +418,7 @@ export function getPartnerArchetypeFeatures(archetypeId: PartnerArchetypeId) {
 
 export function getPartnerJourneyProgress(
   archetypeId: PartnerArchetypeId,
-  visitedPaths: Set<string>
+  visitedPaths: Set<string>,
 ) {
   const archetype = PARTNER_ARCHETYPES[archetypeId];
   if (!archetype) return [];
@@ -342,14 +428,15 @@ export function getPartnerJourneyProgress(
       ...phase,
       completed,
       total: phase.features.length,
-      percentage: phase.features.length > 0 ? Math.round((completed / phase.features.length) * 100) : 0,
+      percentage:
+        phase.features.length > 0 ? Math.round((completed / phase.features.length) * 100) : 0,
     };
   });
 }
 
 export function getPartnerOverallProgress(
   archetypeId: PartnerArchetypeId,
-  visitedPaths: Set<string>
+  visitedPaths: Set<string>,
 ) {
   const archetype = PARTNER_ARCHETYPES[archetypeId];
   if (!archetype) return { completed: 0, total: 0, percentage: 0 };

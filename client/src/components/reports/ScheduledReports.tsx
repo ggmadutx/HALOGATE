@@ -61,11 +61,7 @@ import {
   FormMessage,
   FormDescription,
 } from "@/components/ui/form";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { ScheduledReport, ReportRunHistory } from "@shared/schema";
@@ -93,7 +89,13 @@ const formatOptions = [
 
 const scheduledReportSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  reportType: z.enum(["compliance_summary", "dsar_status", "training_progress", "incident_report", "audit_log"]),
+  reportType: z.enum([
+    "compliance_summary",
+    "dsar_status",
+    "training_progress",
+    "incident_report",
+    "audit_log",
+  ]),
   schedule: z.enum(["daily", "weekly", "monthly", "quarterly"]),
   recipients: z.string().min(1, "At least one recipient email is required"),
   format: z.enum(["pdf", "csv", "excel"]),
@@ -135,7 +137,7 @@ function StatusBadge({ status }: { status: string | null }) {
 }
 
 function ReportTypeIcon({ type }: { type: string }) {
-  const reportType = reportTypes.find(r => r.value === type);
+  const reportType = reportTypes.find((r) => r.value === type);
   if (!reportType) return <FileText className="w-5 h-5" />;
   const Icon = reportType.icon;
   return <Icon className="w-5 h-5" />;
@@ -155,17 +157,16 @@ function RunHistoryPanel({ scheduledReportId }: { scheduledReportId: number }) {
   }
 
   if (!history || history.length === 0) {
-    return (
-      <div className="p-4 text-center text-muted-foreground text-sm">
-        No run history yet
-      </div>
-    );
+    return <div className="p-4 text-center text-muted-foreground text-sm">No run history yet</div>;
   }
 
   return (
     <div className="p-4 space-y-2">
       {history.slice(0, 5).map((run) => (
-        <div key={run.id} className="flex items-center justify-between text-sm p-2 bg-muted/50 rounded">
+        <div
+          key={run.id}
+          className="flex items-center justify-between text-sm p-2 bg-muted/50 rounded"
+        >
           <div className="flex items-center gap-2">
             <StatusBadge status={run.status} />
             {run.startedAt && (
@@ -192,7 +193,9 @@ export default function ScheduledReports() {
   const { data: scheduledReportsRaw, isLoading } = useQuery<any>({
     queryKey: ["/api/reports/scheduled"],
   });
-  const scheduledReports: ScheduledReport[] = Array.isArray(scheduledReportsRaw) ? scheduledReportsRaw : (scheduledReportsRaw?.data ?? []);
+  const scheduledReports: ScheduledReport[] = Array.isArray(scheduledReportsRaw)
+    ? scheduledReportsRaw
+    : (scheduledReportsRaw?.data ?? []);
 
   const form = useForm<ScheduledReportFormValues>({
     resolver: zodResolver(scheduledReportSchema),
@@ -209,7 +212,10 @@ export default function ScheduledReports() {
     mutationFn: async (data: ScheduledReportFormValues) => {
       const payload = {
         ...data,
-        recipients: data.recipients.split(",").map(e => e.trim()).filter(Boolean),
+        recipients: data.recipients
+          .split(",")
+          .map((e) => e.trim())
+          .filter(Boolean),
       };
       if (editingReport) {
         return apiRequest("PATCH", `/api/reports/scheduled/${editingReport.id}`, payload);
@@ -329,19 +335,22 @@ export default function ScheduledReports() {
             Automate report generation on daily, weekly, monthly, or quarterly basis
           </p>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={(open) => {
-          setIsDialogOpen(open);
-          if (!open) {
-            setEditingReport(null);
-            form.reset();
-          }
-        }}>
-          <DialogTrigger asChild><Button
-              data-testid="button-add-schedule"
-            >
+        <Dialog
+          open={isDialogOpen}
+          onOpenChange={(open) => {
+            setIsDialogOpen(open);
+            if (!open) {
+              setEditingReport(null);
+              form.reset();
+            }
+          }}
+        >
+          <DialogTrigger asChild>
+            <Button data-testid="button-add-schedule">
               <Plus className="w-4 h-4 mr-2" />
               Add Schedule
-            </Button></DialogTrigger>
+            </Button>
+          </DialogTrigger>
           <DialogContent className="max-w-lg">
             <DialogHeader>
               <DialogTitle>
@@ -464,9 +473,7 @@ export default function ScheduledReports() {
                           data-testid="input-recipients"
                         />
                       </FormControl>
-                      <FormDescription>
-                        Separate multiple emails with commas
-                      </FormDescription>
+                      <FormDescription>Separate multiple emails with commas</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -478,9 +485,7 @@ export default function ScheduledReports() {
                     disabled={createMutation.isPending}
                     data-testid="button-save-schedule"
                   >
-                    {createMutation.isPending && (
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    )}
+                    {createMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                     {editingReport ? "Update Schedule" : "Create Schedule"}
                   </Button>
                 </DialogFooter>
@@ -496,9 +501,7 @@ export default function ScheduledReports() {
             <Calendar className="w-5 h-5" />
             Active Schedules
           </CardTitle>
-          <CardDescription>
-            Manage your automated report generation schedules
-          </CardDescription>
+          <CardDescription>Manage your automated report generation schedules</CardDescription>
         </CardHeader>
         <CardContent>
           {!scheduledReports || scheduledReports.length === 0 ? (
@@ -523,10 +526,10 @@ export default function ScheduledReports() {
                           <div className="flex items-center gap-2 flex-wrap">
                             <p className="font-medium truncate">{report.name}</p>
                             <Badge size="sm" variant="outline">
-                              {reportTypes.find(r => r.value === report.reportType)?.label}
+                              {reportTypes.find((r) => r.value === report.reportType)?.label}
                             </Badge>
                             <Badge size="sm" variant="secondary">
-                              {scheduleOptions.find(s => s.value === report.schedule)?.label}
+                              {scheduleOptions.find((s) => s.value === report.schedule)?.label}
                             </Badge>
                           </div>
                           <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1 flex-wrap">
@@ -557,13 +560,16 @@ export default function ScheduledReports() {
                           }
                           data-testid={`switch-active-${report.id}`}
                         />
-                        <CollapsibleTrigger asChild><Button
+                        <CollapsibleTrigger asChild>
+                          <Button
                             size="icon"
                             variant="ghost"
                             data-testid={`button-history-${report.id}`}
-                           aria-label="Action">
+                            aria-label="Action"
+                          >
                             <History className="w-4 h-4" />
-                          </Button></CollapsibleTrigger>
+                          </Button>
+                        </CollapsibleTrigger>
                         <Button
                           size="icon"
                           variant="ghost"

@@ -80,7 +80,8 @@ const demoEscalations: Escalation[] = [
     endpointUrl: "/api/compliance/reports",
     incidentTimestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
     errorMessage: "500 Internal Server Error - Database connection timeout",
-    stepsToReproduce: "1. Log into tenant dashboard\n2. Navigate to Compliance Reports\n3. Click 'Generate Annual Report'\n4. Error appears after 30 seconds",
+    stepsToReproduce:
+      "1. Log into tenant dashboard\n2. Navigate to Compliance Reports\n3. Click 'Generate Annual Report'\n4. Error appears after 30 seconds",
     signedBy: "John Smith, Acme Support Lead",
     signedAt: new Date(Date.now() - 90 * 60 * 1000),
     assignedTo: "platform-ops",
@@ -108,7 +109,8 @@ const demoEscalations: Escalation[] = [
     endpointUrl: "/api/dsar/export",
     incidentTimestamp: new Date(Date.now() - 5 * 60 * 60 * 1000),
     errorMessage: "DSAR export fails with 'File too large' error",
-    stepsToReproduce: "1. Open DSAR request #4521\n2. Click 'Export All Data'\n3. Processing starts but fails after 2 minutes",
+    stepsToReproduce:
+      "1. Open DSAR request #4521\n2. Click 'Export All Data'\n3. Processing starts but fails after 2 minutes",
     signedBy: "Sarah Lee, TechCorp Tier 1",
     signedAt: new Date(Date.now() - 4 * 60 * 60 * 1000),
     assignedTo: null,
@@ -127,12 +129,22 @@ const createEscalationSchema = z.object({
   resellerId: z.string().min(1, "Reseller ID is required"),
   resellerPartnerCode: z.string().min(1, "Partner code is required"),
   subTenantId: z.string().min(1, "Sub-tenant ID is required"),
-  severity: z.enum(["p1_critical", "p2_high", "p3_medium"], { errorMap: () => ({ message: "Invalid severity level" }) }),
+  severity: z.enum(["p1_critical", "p2_high", "p3_medium"], {
+    errorMap: () => ({ message: "Invalid severity level" }),
+  }),
   internalCaseNumber: z.string().min(1, "Internal case number is required"),
-  verifiedConnectivity: z.literal(true, { errorMap: () => ({ message: "Must verify connectivity before escalating" }) }),
-  verifiedBrowser: z.literal(true, { errorMap: () => ({ message: "Must verify browser/incognito before escalating" }) }),
-  attemptedReproduction: z.literal(true, { errorMap: () => ({ message: "Must attempt reproduction before escalating" }) }),
-  checkedStatusPage: z.literal(true, { errorMap: () => ({ message: "Must check status page before escalating" }) }),
+  verifiedConnectivity: z.literal(true, {
+    errorMap: () => ({ message: "Must verify connectivity before escalating" }),
+  }),
+  verifiedBrowser: z.literal(true, {
+    errorMap: () => ({ message: "Must verify browser/incognito before escalating" }),
+  }),
+  attemptedReproduction: z.literal(true, {
+    errorMap: () => ({ message: "Must attempt reproduction before escalating" }),
+  }),
+  checkedStatusPage: z.literal(true, {
+    errorMap: () => ({ message: "Must check status page before escalating" }),
+  }),
   endpointUrl: z.string().optional(),
   incidentTimestamp: z.string().or(z.date()),
   errorMessage: z.string().min(1, "Error message is required"),
@@ -141,309 +153,409 @@ const createEscalationSchema = z.object({
   signedAt: z.string().or(z.date()),
 });
 
-const updateEscalationStatusSchema = z.object({
-  status: z.enum(["submitted", "in_review", "investigating", "resolved", "rejected", "closed"], { 
-    errorMap: () => ({ message: "Invalid status value" }) 
-  }),
-  resolutionNotes: z.string().optional(),
-  rootCauseAnalysis: z.string().optional(),
-}).refine(
-  (data) => {
-    if ((data.status === "resolved" || data.status === "closed") && !data.resolutionNotes) {
-      return false;
-    }
-    return true;
-  },
-  { message: "Resolution notes required when closing/resolving an escalation" }
-);
+const updateEscalationStatusSchema = z
+  .object({
+    status: z.enum(["submitted", "in_review", "investigating", "resolved", "rejected", "closed"], {
+      errorMap: () => ({ message: "Invalid status value" }),
+    }),
+    resolutionNotes: z.string().optional(),
+    rootCauseAnalysis: z.string().optional(),
+  })
+  .refine(
+    (data) => {
+      if ((data.status === "resolved" || data.status === "closed") && !data.resolutionNotes) {
+        return false;
+      }
+      return true;
+    },
+    { message: "Resolution notes required when closing/resolving an escalation" },
+  );
 
 export function registerPlatformOnboardingEscalationRoutes(app: Express) {
-  app.get("/api/platform/onboarding/phases", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const phases = clientOnboardingService.getPhases();
-      res.json(phases);
-    } catch (error) {
-      logger.error("Error fetching onboarding phases:", error);
-      res.status(500).json({ error: "Failed to fetch onboarding phases" });
-    }
-  }));
-
-  app.get("/api/platform/onboarding/sla-tiers", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const tiers = clientOnboardingService.getSlaTiers();
-      res.json(tiers);
-    } catch (error) {
-      logger.error("Error fetching SLA tiers:", error);
-      res.status(500).json({ error: "Failed to fetch SLA tiers" });
-    }
-  }));
-
-  app.get("/api/platform/onboarding/regions", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const regions = clientOnboardingService.getRegions();
-      res.json(regions);
-    } catch (error) {
-      logger.error("Error fetching regions:", error);
-      res.status(500).json({ error: "Failed to fetch regions" });
-    }
-  }));
-
-  app.get("/api/platform/onboarding/stats", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const stats = clientOnboardingService.getStats();
-      res.json(stats);
-    } catch (error) {
-      logger.error("Error fetching onboarding stats:", error);
-      res.status(500).json({ error: "Failed to fetch onboarding stats" });
-    }
-  }));
-
-  app.get("/api/platform/onboarding/clients", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const onboardings = clientOnboardingService.getAllOnboardings();
-      res.json(onboardings);
-    } catch (error) {
-      logger.error("Error fetching onboardings:", error);
-      res.status(500).json({ error: "Failed to fetch onboardings" });
-    }
-  }));
-
-  app.get("/api/platform/onboarding/clients/:id", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const onboarding = clientOnboardingService.getOnboarding(req.params.id);
-      if (!onboarding) {
-        return res.status(404).json({ error: "Onboarding not found" });
+  app.get(
+    "/api/platform/onboarding/phases",
+    isAuthenticated,
+    requirePlatformRole(),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const phases = clientOnboardingService.getPhases();
+        res.json(phases);
+      } catch (error) {
+        logger.error("Error fetching onboarding phases:", error);
+        res.status(500).json({ error: "Failed to fetch onboarding phases" });
       }
-      res.json(onboarding);
-    } catch (error) {
-      logger.error("Error fetching onboarding:", error);
-      res.status(500).json({ error: "Failed to fetch onboarding" });
-    }
-  }));
+    }),
+  );
 
-  app.post("/api/platform/onboarding/clients", isAuthenticated, requirePlatformRole(), validateBody(onboardingClientSchema), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const user = req.user as any;
-      const onboarding = clientOnboardingService.createOnboarding({
-        ...req.body,
-        assignedTo: user?.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : "Platform Admin",
-      });
-      res.status(201).json(onboarding);
-    } catch (error) {
-      logger.error("Error creating onboarding:", error);
-      res.status(500).json({ error: "Failed to create onboarding" });
-    }
-  }));
-
-  app.patch("/api/platform/onboarding/clients/:id/tasks/:taskId", isAuthenticated, requirePlatformRole(), validateBody(onboardingTaskUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const { completed, notes } = req.body;
-      const user = req.user as any;
-      const completedBy = user?.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : "Platform Admin";
-      
-      const onboarding = clientOnboardingService.updateTaskStatus(
-        req.params.id,
-        req.params.taskId,
-        completed,
-        completedBy,
-        notes
-      );
-      
-      if (!onboarding) {
-        return res.status(404).json({ error: "Onboarding not found" });
+  app.get(
+    "/api/platform/onboarding/sla-tiers",
+    isAuthenticated,
+    requirePlatformRole(),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const tiers = clientOnboardingService.getSlaTiers();
+        res.json(tiers);
+      } catch (error) {
+        logger.error("Error fetching SLA tiers:", error);
+        res.status(500).json({ error: "Failed to fetch SLA tiers" });
       }
-      res.json(onboarding);
-    } catch (error) {
-      logger.error("Error updating task:", error);
-      res.status(500).json({ error: "Failed to update task" });
-    }
-  }));
+    }),
+  );
 
-  app.post("/api/platform/onboarding/clients/:id/tasks/:taskId/automate", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const user = req.user as any;
-      const executedBy = user?.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : "Platform Admin";
-      
-      const result = clientOnboardingService.runAutomation(
-        req.params.id,
-        req.params.taskId,
-        executedBy
-      );
-      
-      if (!result.onboarding) {
-        return res.status(404).json({ error: result.output });
+  app.get(
+    "/api/platform/onboarding/regions",
+    isAuthenticated,
+    requirePlatformRole(),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const regions = clientOnboardingService.getRegions();
+        res.json(regions);
+      } catch (error) {
+        logger.error("Error fetching regions:", error);
+        res.status(500).json({ error: "Failed to fetch regions" });
       }
-      res.json(result);
-    } catch (error) {
-      logger.error("Error running automation:", error);
-      res.status(500).json({ error: "Failed to run automation" });
-    }
-  }));
+    }),
+  );
 
-  app.patch("/api/platform/onboarding/clients/:id/status", isAuthenticated, requirePlatformRole(), validateBody(onboardingStatusSchema), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const { status } = req.body;
-      const onboarding = clientOnboardingService.updateOnboardingStatus(req.params.id, status);
-      
-      if (!onboarding) {
-        return res.status(404).json({ error: "Onboarding not found" });
+  app.get(
+    "/api/platform/onboarding/stats",
+    isAuthenticated,
+    requirePlatformRole(),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const stats = clientOnboardingService.getStats();
+        res.json(stats);
+      } catch (error) {
+        logger.error("Error fetching onboarding stats:", error);
+        res.status(500).json({ error: "Failed to fetch onboarding stats" });
       }
-      res.json(onboarding);
-    } catch (error) {
-      logger.error("Error updating onboarding status:", error);
-      res.status(500).json({ error: "Failed to update onboarding status" });
-    }
-  }));
+    }),
+  );
 
-  app.post("/api/platform/onboarding/clients/:id/post-mortem", isAuthenticated, requirePlatformRole(), validateBody(postMortemSchema), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const onboarding = clientOnboardingService.completePostMortem(req.params.id, req.body);
-      
-      if (!onboarding) {
-        return res.status(404).json({ error: "Onboarding not found" });
+  app.get(
+    "/api/platform/onboarding/clients",
+    isAuthenticated,
+    requirePlatformRole(),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const onboardings = clientOnboardingService.getAllOnboardings();
+        res.json(onboardings);
+      } catch (error) {
+        logger.error("Error fetching onboardings:", error);
+        res.status(500).json({ error: "Failed to fetch onboardings" });
       }
-      res.json(onboarding);
-    } catch (error) {
-      logger.error("Error completing post-mortem:", error);
-      res.status(500).json({ error: "Failed to complete post-mortem" });
-    }
-  }));
+    }),
+  );
 
-  app.get("/api/platform/onboarding/clients/:id/script", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const script = clientOnboardingService.generateProvisioningScript(req.params.id);
-      if (!script) {
-        return res.status(404).json({ error: "Onboarding not found" });
+  app.get(
+    "/api/platform/onboarding/clients/:id",
+    isAuthenticated,
+    requirePlatformRole(),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const onboarding = clientOnboardingService.getOnboarding(req.params.id);
+        if (!onboarding) {
+          return res.status(404).json({ error: "Onboarding not found" });
+        }
+        res.json(onboarding);
+      } catch (error) {
+        logger.error("Error fetching onboarding:", error);
+        res.status(500).json({ error: "Failed to fetch onboarding" });
       }
-      res.setHeader("Content-Type", "text/plain");
-      res.setHeader("Content-Disposition", `attachment; filename="provision_tenant_${req.params.id}.py"`);
-      res.send(script);
-    } catch (error) {
-      logger.error("Error generating script:", error);
-      res.status(500).json({ error: "Failed to generate script" });
-    }
-  }));
+    }),
+  );
 
-  app.get("/api/platform/reseller-escalations", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const { status, severity, resellerId } = req.query;
-      let filtered = [...demoEscalations];
-      
-      if (status) {
-        filtered = filtered.filter(e => e.status === status);
-      }
-      if (severity) {
-        filtered = filtered.filter(e => e.severity === severity);
-      }
-      if (resellerId) {
-        filtered = filtered.filter(e => e.resellerId === resellerId);
-      }
-      
-      res.json(filtered);
-    } catch (error) {
-      logger.error("Error fetching escalations:", error);
-      res.status(500).json({ error: "Failed to fetch escalations" });
-    }
-  }));
-
-  app.get("/api/platform/reseller-escalations/stats", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      res.json({
-        total: 47,
-        open: 8,
-        resolved: 36,
-        rejected: 3,
-        avgResolutionTime: "4.2 hours",
-        slaCompliance: 94.5,
-      });
-    } catch (error) {
-      logger.error("Error fetching escalation stats:", error);
-      res.status(500).json({ error: "Failed to fetch escalation stats" });
-    }
-  }));
-
-  app.get("/api/platform/reseller-escalations/:id", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const escalation = demoEscalations.find(e => e.id === req.params.id);
-      if (!escalation) {
-        return res.status(404).json({ error: "Escalation not found" });
-      }
-      res.json(escalation);
-    } catch (error) {
-      logger.error("Error fetching escalation:", error);
-      res.status(500).json({ error: "Failed to fetch escalation" });
-    }
-  }));
-
-  app.post("/api/platform/reseller-escalations", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const validationResult = createEscalationSchema.safeParse(req.body);
-      
-      if (!validationResult.success) {
-        const errors = validationResult.error.flatten();
-        return res.status(400).json({ 
-          error: "Tier 1 verification incomplete or invalid data",
-          details: errors.fieldErrors
+  app.post(
+    "/api/platform/onboarding/clients",
+    isAuthenticated,
+    requirePlatformRole(),
+    validateBody(onboardingClientSchema),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const user = req.user as any;
+        const onboarding = clientOnboardingService.createOnboarding({
+          ...req.body,
+          assignedTo: user?.firstName
+            ? `${user.firstName} ${user.lastName || ""}`.trim()
+            : "Platform Admin",
         });
+        res.status(201).json(onboarding);
+      } catch (error) {
+        logger.error("Error creating onboarding:", error);
+        res.status(500).json({ error: "Failed to create onboarding" });
       }
+    }),
+  );
 
-      const validated = validationResult.data;
-      
-      const newEscalation = {
-        id: `esc-${Date.now()}`,
-        ...validated,
-        status: "submitted",
-        assignedTo: null,
-        resolvedBy: null,
-        resolvedAt: null,
-        resolutionNotes: null,
-        rootCauseAnalysis: null,
-        slaStartedAt: new Date(),
-        slaBreached: false,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-      demoEscalations.push(newEscalation);
-      res.status(201).json(newEscalation);
-    } catch (error) {
-      logger.error("Error creating escalation:", error);
-      res.status(500).json({ error: "Failed to create escalation" });
-    }
-  }));
+  app.patch(
+    "/api/platform/onboarding/clients/:id/tasks/:taskId",
+    isAuthenticated,
+    requirePlatformRole(),
+    validateBody(onboardingTaskUpdateSchema),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const { completed, notes } = req.body;
+        const user = req.user as any;
+        const completedBy = user?.firstName
+          ? `${user.firstName} ${user.lastName || ""}`.trim()
+          : "Platform Admin";
 
-  app.patch("/api/platform/reseller-escalations/:id/status", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const validationResult = updateEscalationStatusSchema.safeParse(req.body);
-      
-      if (!validationResult.success) {
-        const errors = validationResult.error.flatten();
-        return res.status(400).json({ 
-          error: "Invalid status update",
-          details: errors.fieldErrors,
-          message: errors.formErrors.length > 0 ? errors.formErrors[0] : undefined
+        const onboarding = clientOnboardingService.updateTaskStatus(
+          req.params.id,
+          req.params.taskId,
+          completed,
+          completedBy,
+          notes,
+        );
+
+        if (!onboarding) {
+          return res.status(404).json({ error: "Onboarding not found" });
+        }
+        res.json(onboarding);
+      } catch (error) {
+        logger.error("Error updating task:", error);
+        res.status(500).json({ error: "Failed to update task" });
+      }
+    }),
+  );
+
+  app.post(
+    "/api/platform/onboarding/clients/:id/tasks/:taskId/automate",
+    isAuthenticated,
+    requirePlatformRole(),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const user = req.user as any;
+        const executedBy = user?.firstName
+          ? `${user.firstName} ${user.lastName || ""}`.trim()
+          : "Platform Admin";
+
+        const result = clientOnboardingService.runAutomation(
+          req.params.id,
+          req.params.taskId,
+          executedBy,
+        );
+
+        if (!result.onboarding) {
+          return res.status(404).json({ error: result.output });
+        }
+        res.json(result);
+      } catch (error) {
+        logger.error("Error running automation:", error);
+        res.status(500).json({ error: "Failed to run automation" });
+      }
+    }),
+  );
+
+  app.patch(
+    "/api/platform/onboarding/clients/:id/status",
+    isAuthenticated,
+    requirePlatformRole(),
+    validateBody(onboardingStatusSchema),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const { status } = req.body;
+        const onboarding = clientOnboardingService.updateOnboardingStatus(req.params.id, status);
+
+        if (!onboarding) {
+          return res.status(404).json({ error: "Onboarding not found" });
+        }
+        res.json(onboarding);
+      } catch (error) {
+        logger.error("Error updating onboarding status:", error);
+        res.status(500).json({ error: "Failed to update onboarding status" });
+      }
+    }),
+  );
+
+  app.post(
+    "/api/platform/onboarding/clients/:id/post-mortem",
+    isAuthenticated,
+    requirePlatformRole(),
+    validateBody(postMortemSchema),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const onboarding = clientOnboardingService.completePostMortem(req.params.id, req.body);
+
+        if (!onboarding) {
+          return res.status(404).json({ error: "Onboarding not found" });
+        }
+        res.json(onboarding);
+      } catch (error) {
+        logger.error("Error completing post-mortem:", error);
+        res.status(500).json({ error: "Failed to complete post-mortem" });
+      }
+    }),
+  );
+
+  app.get(
+    "/api/platform/onboarding/clients/:id/script",
+    isAuthenticated,
+    requirePlatformRole(),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const script = clientOnboardingService.generateProvisioningScript(req.params.id);
+        if (!script) {
+          return res.status(404).json({ error: "Onboarding not found" });
+        }
+        res.setHeader("Content-Type", "text/plain");
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename="provision_tenant_${req.params.id}.py"`,
+        );
+        res.send(script);
+      } catch (error) {
+        logger.error("Error generating script:", error);
+        res.status(500).json({ error: "Failed to generate script" });
+      }
+    }),
+  );
+
+  app.get(
+    "/api/platform/reseller-escalations",
+    isAuthenticated,
+    requirePlatformRole(),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const { status, severity, resellerId } = req.query;
+        let filtered = [...demoEscalations];
+
+        if (status) {
+          filtered = filtered.filter((e) => e.status === status);
+        }
+        if (severity) {
+          filtered = filtered.filter((e) => e.severity === severity);
+        }
+        if (resellerId) {
+          filtered = filtered.filter((e) => e.resellerId === resellerId);
+        }
+
+        res.json(filtered);
+      } catch (error) {
+        logger.error("Error fetching escalations:", error);
+        res.status(500).json({ error: "Failed to fetch escalations" });
+      }
+    }),
+  );
+
+  app.get(
+    "/api/platform/reseller-escalations/stats",
+    isAuthenticated,
+    requirePlatformRole(),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        res.json({
+          total: 47,
+          open: 8,
+          resolved: 36,
+          rejected: 3,
+          avgResolutionTime: "4.2 hours",
+          slaCompliance: 94.5,
         });
+      } catch (error) {
+        logger.error("Error fetching escalation stats:", error);
+        res.status(500).json({ error: "Failed to fetch escalation stats" });
       }
+    }),
+  );
 
-      const { status, resolutionNotes, rootCauseAnalysis } = validationResult.data;
-      const escalation = demoEscalations.find(e => e.id === req.params.id);
-      if (!escalation) {
-        return res.status(404).json({ error: "Escalation not found" });
+  app.get(
+    "/api/platform/reseller-escalations/:id",
+    isAuthenticated,
+    requirePlatformRole(),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const escalation = demoEscalations.find((e) => e.id === req.params.id);
+        if (!escalation) {
+          return res.status(404).json({ error: "Escalation not found" });
+        }
+        res.json(escalation);
+      } catch (error) {
+        logger.error("Error fetching escalation:", error);
+        res.status(500).json({ error: "Failed to fetch escalation" });
       }
-      
-      escalation.status = status;
-      escalation.updatedAt = new Date();
-      
-      if (status === "resolved" || status === "closed") {
-        escalation.resolvedAt = new Date();
-        escalation.resolvedBy = "Platform Admin";
-        if (resolutionNotes) escalation.resolutionNotes = resolutionNotes;
-        if (rootCauseAnalysis) escalation.rootCauseAnalysis = rootCauseAnalysis;
+    }),
+  );
+
+  app.post(
+    "/api/platform/reseller-escalations",
+    isAuthenticated,
+    requirePlatformRole(),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const validationResult = createEscalationSchema.safeParse(req.body);
+
+        if (!validationResult.success) {
+          const errors = validationResult.error.flatten();
+          return res.status(400).json({
+            error: "Tier 1 verification incomplete or invalid data",
+            details: errors.fieldErrors,
+          });
+        }
+
+        const validated = validationResult.data;
+
+        const newEscalation = {
+          id: `esc-${Date.now()}`,
+          ...validated,
+          status: "submitted",
+          assignedTo: null,
+          resolvedBy: null,
+          resolvedAt: null,
+          resolutionNotes: null,
+          rootCauseAnalysis: null,
+          slaStartedAt: new Date(),
+          slaBreached: false,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        };
+        demoEscalations.push(newEscalation);
+        res.status(201).json(newEscalation);
+      } catch (error) {
+        logger.error("Error creating escalation:", error);
+        res.status(500).json({ error: "Failed to create escalation" });
       }
-      
-      res.json(escalation);
-    } catch (error) {
-      logger.error("Error updating escalation:", error);
-      res.status(500).json({ error: "Failed to update escalation" });
-    }
-  }));
+    }),
+  );
+
+  app.patch(
+    "/api/platform/reseller-escalations/:id/status",
+    isAuthenticated,
+    requirePlatformRole("halogate_admin"),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const validationResult = updateEscalationStatusSchema.safeParse(req.body);
+
+        if (!validationResult.success) {
+          const errors = validationResult.error.flatten();
+          return res.status(400).json({
+            error: "Invalid status update",
+            details: errors.fieldErrors,
+            message: errors.formErrors.length > 0 ? errors.formErrors[0] : undefined,
+          });
+        }
+
+        const { status, resolutionNotes, rootCauseAnalysis } = validationResult.data;
+        const escalation = demoEscalations.find((e) => e.id === req.params.id);
+        if (!escalation) {
+          return res.status(404).json({ error: "Escalation not found" });
+        }
+
+        escalation.status = status;
+        escalation.updatedAt = new Date();
+
+        if (status === "resolved" || status === "closed") {
+          escalation.resolvedAt = new Date();
+          escalation.resolvedBy = "Platform Admin";
+          if (resolutionNotes) escalation.resolutionNotes = resolutionNotes;
+          if (rootCauseAnalysis) escalation.rootCauseAnalysis = rootCauseAnalysis;
+        }
+
+        res.json(escalation);
+      } catch (error) {
+        logger.error("Error updating escalation:", error);
+        res.status(500).json({ error: "Failed to update escalation" });
+      }
+    }),
+  );
 }

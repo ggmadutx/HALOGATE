@@ -1,6 +1,6 @@
 /**
  * Blockchain Dominance Routes
- * 
+ *
  * Handles blockchain-specific compliance features including MiCA white papers,
  * travel rule gateway, CASP licensing, market abuse surveillance, blockchain
  * analytics, NFT compliance, stablecoin reserves, multi-chain networks,
@@ -16,37 +16,70 @@ import { isAuthenticated, requireRole } from "./shared/middleware";
 import { storage } from "../storage";
 import { db } from "../db";
 import {
-  micaWhitePapers, micaMarketingReviews, travelRuleTransfers, travelRuleVaspConnections,
-  caspLicenses, caspFitProper, marketAbuseAlerts, insiderLists, sarFilings,
-  analyticsProviders, aggregatedWalletScores,
-  nftCollectionsMonitored, nftHighValueTransactions,
-  stablecoinReserves, stablecoinReserveAssets, stablecoinAlerts, multiChainNetworks,
-  sandboxApplications, sandboxEngagements,
-  daoGovernanceTracked, daoProposals, cryptoTaxReports, userTaxRecords,
-  copilotConversations, copilotRecommendations, regulatoryPredictions, legislativeTrends,
-  evidenceCollectors, automatedEvidence, consortiumMembership, consortiumThreatIntel,
-  certifiedAuditors, auditorTrainingModules, regulatoryLiaisons, regulatoryEngagements,
-  trainingProgress, users, navigationEvents,
-  insertMicaWhitePaperSchema, insertMicaMarketingReviewSchema,
-  insertTravelRuleTransferSchema, insertTravelRuleVaspConnectionSchema,
-  insertCaspLicenseSchema, insertCaspFitProperSchema,
-  insertMarketAbuseAlertSchema, insertInsiderListSchema, insertSarFilingSchema,
-  insertAnalyticsProviderSchema, insertAggregatedWalletScoreSchema,
+  micaWhitePapers,
+  micaMarketingReviews,
+  travelRuleTransfers,
+  travelRuleVaspConnections,
+  caspLicenses,
+  caspFitProper,
+  marketAbuseAlerts,
+  insiderLists,
+  sarFilings,
+  analyticsProviders,
+  aggregatedWalletScores,
+  nftCollectionsMonitored,
+  nftHighValueTransactions,
+  stablecoinReserves,
+  stablecoinReserveAssets,
+  stablecoinAlerts,
+  multiChainNetworks,
+  sandboxApplications,
+  sandboxEngagements,
+  daoGovernanceTracked,
+  daoProposals,
+  cryptoTaxReports,
+  userTaxRecords,
+  copilotConversations,
+  copilotRecommendations,
+  regulatoryPredictions,
+  legislativeTrends,
+  evidenceCollectors,
+  automatedEvidence,
+  consortiumMembership,
+  consortiumThreatIntel,
+  certifiedAuditors,
+  auditorTrainingModules,
+  regulatoryLiaisons,
+  regulatoryEngagements,
+  trainingProgress,
+  users,
+  navigationEvents,
+  insertMicaWhitePaperSchema,
+  insertMicaMarketingReviewSchema,
+  insertTravelRuleTransferSchema,
+  insertTravelRuleVaspConnectionSchema,
+  insertCaspLicenseSchema,
+  insertCaspFitProperSchema,
+  insertMarketAbuseAlertSchema,
+  insertInsiderListSchema,
+  insertSarFilingSchema,
+  insertAnalyticsProviderSchema,
+  insertAggregatedWalletScoreSchema,
   insertNftCollectionMonitoredSchema,
-  insertStablecoinReserveSchema, insertMultiChainNetworkSchema,
+  insertStablecoinReserveSchema,
+  insertMultiChainNetworkSchema,
   insertSandboxApplicationSchema,
-  insertDaoGovernanceTrackedSchema, insertDaoProposalSchema,
+  insertDaoGovernanceTrackedSchema,
+  insertDaoProposalSchema,
   insertCryptoTaxReportSchema,
   insertCopilotConversationSchema,
   insertEvidenceCollectorSchema,
-  insertConsortiumMembershipSchema, insertConsortiumThreatIntelSchema,
+  insertConsortiumMembershipSchema,
+  insertConsortiumThreatIntelSchema,
   insertRegulatoryLiaisonSchema,
 } from "@shared/schema";
 import { travelRuleService } from "../services/travelRuleService";
-import {
-  paginateArray,
-  createPaginatedResponse,
-} from "../security/inputValidation";
+import { paginateArray, createPaginatedResponse } from "../security/inputValidation";
 import { asyncHandler } from "../asyncHandler";
 
 export function registerBlockchainDominanceRoutes(app: Express): void {
@@ -67,7 +100,10 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const papers = await db.select().from(micaWhitePapers).where(eq(micaWhitePapers.orgProfileId, orgId));
+      const papers = await db
+        .select()
+        .from(micaWhitePapers)
+        .where(eq(micaWhitePapers.orgProfileId, orgId));
       res.json({ papers, total: papers.length });
     } catch (error) {
       logger.error("Error fetching MiCA white papers:", error);
@@ -80,7 +116,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
     try {
       const orgId = (req as any).tenantContext?.orgId;
       const validated = insertMicaWhitePaperSchema.parse({ ...req.body, orgProfileId: orgId });
-      const [paper] = await db.insert(micaWhitePapers).values(validated).returning()
+      const [paper] = await db.insert(micaWhitePapers).values(validated).returning();
       res.status(201).json(paper);
     } catch (error) {
       logger.error("Error creating MiCA white paper:", error);
@@ -95,7 +131,10 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const reviews = await db.select().from(micaMarketingReviews).where(eq(micaMarketingReviews.orgProfileId, orgId));
+      const reviews = await db
+        .select()
+        .from(micaMarketingReviews)
+        .where(eq(micaMarketingReviews.orgProfileId, orgId));
       res.json({ reviews, total: reviews.length });
     } catch (error) {
       logger.error("Error fetching MiCA marketing reviews:", error);
@@ -108,7 +147,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
     try {
       const orgId = (req as any).tenantContext?.orgId;
       const validated = insertMicaMarketingReviewSchema.parse({ ...req.body, orgProfileId: orgId });
-      const [review] = await db.insert(micaMarketingReviews).values(validated).returning()
+      const [review] = await db.insert(micaMarketingReviews).values(validated).returning();
       res.status(201).json(review);
     } catch (error) {
       logger.error("Error creating MiCA marketing review:", error);
@@ -127,7 +166,10 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const transfers = await db.select().from(travelRuleTransfers).where(eq(travelRuleTransfers.orgProfileId, orgId));
+      const transfers = await db
+        .select()
+        .from(travelRuleTransfers)
+        .where(eq(travelRuleTransfers.orgProfileId, orgId));
       res.json({ transfers, total: transfers.length });
     } catch (error) {
       logger.error("Error fetching travel rule transfers:", error);
@@ -140,7 +182,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
     try {
       const orgId = (req as any).tenantContext?.orgId;
       const validated = insertTravelRuleTransferSchema.parse({ ...req.body, orgProfileId: orgId });
-      const [transfer] = await db.insert(travelRuleTransfers).values(validated).returning()
+      const [transfer] = await db.insert(travelRuleTransfers).values(validated).returning();
       res.status(201).json(transfer);
     } catch (error) {
       logger.error("Error creating travel rule transfer:", error);
@@ -149,50 +191,69 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   });
 
   // GET /api/travel-rule/vasp-connections - List VASP connections
-  app.get("/api/travel-rule/vasp-connections", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const orgId = (req as any).tenantContext?.orgId;
-      if (!orgId) {
-        return res.status(403).json({ error: "Organization context required" });
+  app.get(
+    "/api/travel-rule/vasp-connections",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const orgId = (req as any).tenantContext?.orgId;
+        if (!orgId) {
+          return res.status(403).json({ error: "Organization context required" });
+        }
+        const connections = await db
+          .select()
+          .from(travelRuleVaspConnections)
+          .where(eq(travelRuleVaspConnections.orgProfileId, orgId));
+        res.json({ connections, total: connections.length });
+      } catch (error) {
+        logger.error("Error fetching VASP connections:", error);
+        res.status(500).json({ error: "Failed to fetch VASP connections" });
       }
-      const connections = await db.select().from(travelRuleVaspConnections).where(eq(travelRuleVaspConnections.orgProfileId, orgId));
-      res.json({ connections, total: connections.length });
-    } catch (error) {
-      logger.error("Error fetching VASP connections:", error);
-      res.status(500).json({ error: "Failed to fetch VASP connections" });
-    }
-  });
+    },
+  );
 
   // POST /api/travel-rule/vasp-connections - Create VASP connection
-  app.post("/api/travel-rule/vasp-connections", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const orgId = (req as any).tenantContext?.orgId;
-      const validated = insertTravelRuleVaspConnectionSchema.parse({ ...req.body, orgProfileId: orgId });
-      const [connection] = await db.insert(travelRuleVaspConnections).values(validated).returning()
-      res.status(201).json(connection);
-    } catch (error) {
-      logger.error("Error creating VASP connection:", error);
-      res.status(500).json({ error: "Failed to create VASP connection" });
-    }
-  });
+  app.post(
+    "/api/travel-rule/vasp-connections",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const orgId = (req as any).tenantContext?.orgId;
+        const validated = insertTravelRuleVaspConnectionSchema.parse({
+          ...req.body,
+          orgProfileId: orgId,
+        });
+        const [connection] = await db
+          .insert(travelRuleVaspConnections)
+          .values(validated)
+          .returning();
+        res.status(201).json(connection);
+      } catch (error) {
+        logger.error("Error creating VASP connection:", error);
+        res.status(500).json({ error: "Failed to create VASP connection" });
+      }
+    },
+  );
 
   // GET /api/travel-rule/protocols - List available protocols with stats
   app.get("/api/travel-rule/protocols", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const protocols = travelRuleService.getAvailableProtocols();
       const stats = await storage.getTravelRuleProtocolStats();
-      
-      const protocolsWithStats = protocols.map(protocol => {
-        const stat = stats.find(s => s.protocol === protocol.id);
+
+      const protocolsWithStats = protocols.map((protocol) => {
+        const stat = stats.find((s) => s.protocol === protocol.id);
         return {
           ...protocol,
-          stats: stat ? {
-            messagesOut: stat.messagesOut,
-            messagesIn: stat.messagesIn,
-            successRate: stat.successRate,
-            avgResponseTime: stat.avgResponseTime,
-            lastUpdated: stat.lastUpdated,
-          } : null,
+          stats: stat
+            ? {
+                messagesOut: stat.messagesOut,
+                messagesIn: stat.messagesIn,
+                successRate: stat.successRate,
+                avgResponseTime: stat.avgResponseTime,
+                lastUpdated: stat.lastUpdated,
+              }
+            : null,
         };
       });
 
@@ -204,49 +265,65 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   });
 
   // GET /api/travel-rule/vasp-directory - Search VASPs by name/LEI
-  app.get("/api/travel-rule/vasp-directory", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const search = (req.query.search as string) || "";
-      const vasps = travelRuleService.getVaspDirectory(search);
-      res.json({ vasps, total: vasps.length });
-    } catch (error) {
-      logger.error("Error searching VASP directory:", error);
-      res.status(500).json({ error: "Failed to search VASP directory" });
-    }
-  });
+  app.get(
+    "/api/travel-rule/vasp-directory",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const search = (req.query.search as string) || "";
+        const vasps = travelRuleService.getVaspDirectory(search);
+        res.json({ vasps, total: vasps.length });
+      } catch (error) {
+        logger.error("Error searching VASP directory:", error);
+        res.status(500).json({ error: "Failed to search VASP directory" });
+      }
+    },
+  );
 
   // GET /api/travel-rule/interoperability-matrix - Protocol compatibility matrix
-  app.get("/api/travel-rule/interoperability-matrix", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const matrix = travelRuleService.getInteroperabilityMatrix();
-      res.json(matrix);
-    } catch (error) {
-      logger.error("Error fetching interoperability matrix:", error);
-      res.status(500).json({ error: "Failed to fetch interoperability matrix" });
-    }
-  });
+  app.get(
+    "/api/travel-rule/interoperability-matrix",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const matrix = travelRuleService.getInteroperabilityMatrix();
+        res.json(matrix);
+      } catch (error) {
+        logger.error("Error fetching interoperability matrix:", error);
+        res.status(500).json({ error: "Failed to fetch interoperability matrix" });
+      }
+    },
+  );
 
   // GET /api/travel-rule/compliance-stats - Aggregate compliance statistics
-  app.get("/api/travel-rule/compliance-stats", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const stats = travelRuleService.calculateComplianceStats();
-      res.json(stats);
-    } catch (error) {
-      logger.error("Error calculating compliance stats:", error);
-      res.status(500).json({ error: "Failed to calculate compliance stats" });
-    }
-  });
+  app.get(
+    "/api/travel-rule/compliance-stats",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const stats = travelRuleService.calculateComplianceStats();
+        res.json(stats);
+      } catch (error) {
+        logger.error("Error calculating compliance stats:", error);
+        res.status(500).json({ error: "Failed to calculate compliance stats" });
+      }
+    },
+  );
 
   // GET /api/travel-rule/protocol-compatibility - Get protocol compatibility matrix
-  app.get("/api/travel-rule/protocol-compatibility", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const compatibility = travelRuleService.getProtocolCompatibility();
-      res.json(compatibility);
-    } catch (error) {
-      logger.error("Error fetching protocol compatibility:", error);
-      res.status(500).json({ error: "Failed to fetch protocol compatibility" });
-    }
-  });
+  app.get(
+    "/api/travel-rule/protocol-compatibility",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const compatibility = travelRuleService.getProtocolCompatibility();
+        res.json(compatibility);
+      } catch (error) {
+        logger.error("Error fetching protocol compatibility:", error);
+        res.status(500).json({ error: "Failed to fetch protocol compatibility" });
+      }
+    },
+  );
 
   // ---------------------------------------------------------------------------
   // TIER 1: CASP Licensing
@@ -259,7 +336,10 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const licenses = await db.select().from(caspLicenses).where(eq(caspLicenses.orgProfileId, orgId));
+      const licenses = await db
+        .select()
+        .from(caspLicenses)
+        .where(eq(caspLicenses.orgProfileId, orgId));
       res.json({ licenses, total: licenses.length });
     } catch (error) {
       logger.error("Error fetching CASP licenses:", error);
@@ -272,7 +352,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
     try {
       const orgId = (req as any).tenantContext?.orgId;
       const validated = insertCaspLicenseSchema.parse({ ...req.body, orgProfileId: orgId });
-      const [license] = await db.insert(caspLicenses).values(validated).returning()
+      const [license] = await db.insert(caspLicenses).values(validated).returning();
       res.status(201).json(license);
     } catch (error) {
       logger.error("Error creating CASP license:", error);
@@ -287,7 +367,9 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) return res.status(403).json({ error: "Organization context required" });
       const id = parseInt(req.params.id);
       const { orgProfileId: _o, id: _i, ...updates } = req.body;
-      const [updated] = await db.update(caspLicenses).set(updates)
+      const [updated] = await db
+        .update(caspLicenses)
+        .set(updates)
         .where(and(eq(caspLicenses.id, id), eq(caspLicenses.orgProfileId, orgId)))
         .returning();
       if (!updated) return res.status(404).json({ error: "License not found" });
@@ -304,7 +386,8 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       const orgId = (req as any).tenantContext?.orgId;
       if (!orgId) return res.status(403).json({ error: "Organization context required" });
       const id = parseInt(req.params.id);
-      const [deleted] = await db.delete(caspLicenses)
+      const [deleted] = await db
+        .delete(caspLicenses)
         .where(and(eq(caspLicenses.id, id), eq(caspLicenses.orgProfileId, orgId)))
         .returning();
       if (!deleted) return res.status(404).json({ error: "License not found" });
@@ -322,7 +405,10 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const assessments = await db.select().from(caspFitProper).where(eq(caspFitProper.orgProfileId, orgId));
+      const assessments = await db
+        .select()
+        .from(caspFitProper)
+        .where(eq(caspFitProper.orgProfileId, orgId));
       res.json({ assessments, total: assessments.length });
     } catch (error) {
       logger.error("Error fetching fit & proper assessments:", error);
@@ -335,7 +421,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
     try {
       const orgId = (req as any).tenantContext?.orgId;
       const validated = insertCaspFitProperSchema.parse({ ...req.body, orgProfileId: orgId });
-      const [assessment] = await db.insert(caspFitProper).values(validated).returning()
+      const [assessment] = await db.insert(caspFitProper).values(validated).returning();
       res.status(201).json(assessment);
     } catch (error) {
       logger.error("Error creating fit & proper assessment:", error);
@@ -353,14 +439,20 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const registrations = await db.select().from(caspLicenses)
+      const registrations = await db
+        .select()
+        .from(caspLicenses)
         .where(and(eq(caspLicenses.orgProfileId, orgId), eq(caspLicenses.jurisdiction, "US")))
         .orderBy(desc(caspLicenses.id));
       const stats = {
         total: registrations.length,
-        cftc_active: registrations.filter(r => r.licenseType?.includes("CFTC") && r.applicationStatus === "approved").length,
-        sec_active: registrations.filter(r => r.licenseType?.includes("SEC") && r.applicationStatus === "approved").length,
-        provisional: registrations.filter(r => r.applicationStatus === "provisional").length,
+        cftc_active: registrations.filter(
+          (r) => r.licenseType?.includes("CFTC") && r.applicationStatus === "approved",
+        ).length,
+        sec_active: registrations.filter(
+          (r) => r.licenseType?.includes("SEC") && r.applicationStatus === "approved",
+        ).length,
+        provisional: registrations.filter((r) => r.applicationStatus === "provisional").length,
         days_remaining: 90,
       };
       res.json({ registrations, stats });
@@ -382,13 +474,17 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       }
       // Use blockchain customer connections as the KYC customer register
       const { blockchainCustomerConnections } = await import("@shared/schema");
-      const customers = await db.select().from(blockchainCustomerConnections)
+      const customers = await db
+        .select()
+        .from(blockchainCustomerConnections)
         .where(eq(blockchainCustomerConnections.orgProfileId, String(orgId)))
         .orderBy(desc(blockchainCustomerConnections.createdAt));
       const stats = {
         total: customers.length,
-        high_risk: customers.filter(c => (c as any).riskLevel === "high" || (c as any).riskLevel === "critical").length,
-        pending_kyc: customers.filter(c => c.status === "pending_setup").length,
+        high_risk: customers.filter(
+          (c) => (c as any).riskLevel === "high" || (c as any).riskLevel === "critical",
+        ).length,
+        pending_kyc: customers.filter((c) => c.status === "pending_setup").length,
         pep_flagged: 0,
         sanctions_hits: 0,
       };
@@ -405,14 +501,19 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const filings = await db.select().from(sarFilings)
+      const filings = await db
+        .select()
+        .from(sarFilings)
         .where(eq(sarFilings.orgProfileId, orgId))
         .orderBy(desc(sarFilings.id));
       const stats = {
         total: filings.length,
-        pending: filings.filter(f => f.filingStatus === "draft" || f.filingStatus === "pending").length,
-        submitted: filings.filter(f => f.filingStatus === "submitted" || f.filingStatus === "acknowledged").length,
-        overdue: filings.filter(f => f.filingStatus === "overdue").length,
+        pending: filings.filter((f) => f.filingStatus === "draft" || f.filingStatus === "pending")
+          .length,
+        submitted: filings.filter(
+          (f) => f.filingStatus === "submitted" || f.filingStatus === "acknowledged",
+        ).length,
+        overdue: filings.filter((f) => f.filingStatus === "overdue").length,
       };
       res.json({ filings, stats });
     } catch (error) {
@@ -428,14 +529,22 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
         return res.status(403).json({ error: "Organization context required" });
       }
       // Market abuse alerts flagged as sanctions-related
-      const alerts = await db.select().from(marketAbuseAlerts)
-        .where(and(eq(marketAbuseAlerts.orgProfileId, orgId), eq(marketAbuseAlerts.alertType, "sanctions_hit")))
+      const alerts = await db
+        .select()
+        .from(marketAbuseAlerts)
+        .where(
+          and(
+            eq(marketAbuseAlerts.orgProfileId, orgId),
+            eq(marketAbuseAlerts.alertType, "sanctions_hit"),
+          ),
+        )
         .orderBy(desc(marketAbuseAlerts.id));
       const stats = {
         total_screened: alerts.length,
-        confirmed_matches: alerts.filter(a => a.status === "confirmed").length,
-        false_positives: alerts.filter(a => a.status === "dismissed").length,
-        pending_review: alerts.filter(a => a.status === "open" || a.status === "under_review").length,
+        confirmed_matches: alerts.filter((a) => a.status === "confirmed").length,
+        false_positives: alerts.filter((a) => a.status === "dismissed").length,
+        pending_review: alerts.filter((a) => a.status === "open" || a.status === "under_review")
+          .length,
       };
       res.json({ results: alerts, stats });
     } catch (error) {
@@ -444,59 +553,128 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
     }
   });
 
-  app.get("/api/bsa-aml/program-documents", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const orgId = (req as any).tenantContext?.orgId;
-      const orgProfileId = (req as any).user?.claims?.metadata?.orgProfileId || (req as any).user?.orgProfileId;
-      const id = orgProfileId || String(orgId || "");
-      if (!id) {
-        return res.status(403).json({ error: "Organization context required" });
+  app.get(
+    "/api/bsa-aml/program-documents",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const orgId = (req as any).tenantContext?.orgId;
+        const orgProfileId =
+          (req as any).user?.claims?.metadata?.orgProfileId || (req as any).user?.orgProfileId;
+        const id = orgProfileId || String(orgId || "");
+        if (!id) {
+          return res.status(403).json({ error: "Organization context required" });
+        }
+        const { evidenceItems } = await import("@shared/schema");
+        const { sql: sqlExpr } = await import("drizzle-orm");
+        const documents = await db
+          .select()
+          .from(evidenceItems)
+          .where(
+            and(
+              eq(evidenceItems.orgProfileId, id),
+              sqlExpr`${evidenceItems.tags}::text ilike '%aml%' or ${evidenceItems.tags}::text ilike '%bsa%' or ${evidenceItems.tags}::text ilike '%kyc%'`,
+            ),
+          )
+          .orderBy(desc(evidenceItems.createdAt))
+          .limit(50);
+        res.json({ documents });
+      } catch (error) {
+        logger.error("Error fetching program documents:", error);
+        res.status(500).json({ error: "Failed to fetch program documents" });
       }
-      const { evidenceItems } = await import("@shared/schema");
-      const { sql: sqlExpr } = await import("drizzle-orm");
-      const documents = await db.select().from(evidenceItems)
-        .where(and(
-          eq(evidenceItems.orgProfileId, id),
-          sqlExpr`${evidenceItems.tags}::text ilike '%aml%' or ${evidenceItems.tags}::text ilike '%bsa%' or ${evidenceItems.tags}::text ilike '%kyc%'`
-        ))
-        .orderBy(desc(evidenceItems.createdAt))
-        .limit(50);
-      res.json({ documents });
-    } catch (error) {
-      logger.error("Error fetching program documents:", error);
-      res.status(500).json({ error: "Failed to fetch program documents" });
-    }
-  });
+    },
+  );
 
   // ---------------------------------------------------------------------------
   // CLARITY Act: Blockchain Maturity Assessment
   // ---------------------------------------------------------------------------
 
-  app.get("/api/token-launch/maturity-assessment", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const orgId = (req as any).tenantContext?.orgId;
-      if (!orgId) {
-        return res.status(403).json({ error: "Organization context required" });
+  app.get(
+    "/api/token-launch/maturity-assessment",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const orgId = (req as any).tenantContext?.orgId;
+        if (!orgId) {
+          return res.status(403).json({ error: "Organization context required" });
+        }
+        res.json({
+          criteria: [
+            {
+              id: "gov_1",
+              category: "Decentralized Governance",
+              criterion: "No single entity controls >20% governance power",
+              description: "Governance token distribution is sufficiently decentralized",
+              met: false,
+              weight: 20,
+              evidence: "",
+            },
+            {
+              id: "gov_2",
+              category: "Decentralized Governance",
+              criterion: "On-chain governance mechanism operational",
+              description: "Token holders can propose and vote on protocol changes",
+              met: false,
+              weight: 15,
+              evidence: "",
+            },
+            {
+              id: "gov_3",
+              category: "Decentralized Governance",
+              criterion: "Governance participation rate >5%",
+              description: "Active governance engagement from token holder community",
+              met: false,
+              weight: 10,
+              evidence: "",
+            },
+            {
+              id: "net_1",
+              category: "Network Decentralization",
+              criterion: "No single entity operates >33% of validators/nodes",
+              description: "Network consensus is not controlled by a single party",
+              met: false,
+              weight: 20,
+              evidence: "",
+            },
+            {
+              id: "net_2",
+              category: "Network Decentralization",
+              criterion: "Transparent and permissionless consensus",
+              description: "Anyone can participate in block production or validation",
+              met: false,
+              weight: 15,
+              evidence: "",
+            },
+            {
+              id: "fn_1",
+              category: "Functional Maturity",
+              criterion: "Network operational >12 months",
+              description: "The blockchain has been running continuously for at least one year",
+              met: false,
+              weight: 10,
+              evidence: "",
+            },
+            {
+              id: "fn_2",
+              category: "Functional Maturity",
+              criterion: "Primary use is not investment/speculation",
+              description: "The token has demonstrable utility beyond price appreciation",
+              met: false,
+              weight: 10,
+              evidence: "",
+            },
+          ],
+          overallStatus: "non_mature",
+          score: 0,
+          exemptionPath: "SEC registration required",
+        });
+      } catch (error) {
+        logger.error("Error fetching maturity assessment:", error);
+        res.status(500).json({ error: "Failed to fetch maturity assessment" });
       }
-      res.json({
-        criteria: [
-          { id: "gov_1", category: "Decentralized Governance", criterion: "No single entity controls >20% governance power", description: "Governance token distribution is sufficiently decentralized", met: false, weight: 20, evidence: "" },
-          { id: "gov_2", category: "Decentralized Governance", criterion: "On-chain governance mechanism operational", description: "Token holders can propose and vote on protocol changes", met: false, weight: 15, evidence: "" },
-          { id: "gov_3", category: "Decentralized Governance", criterion: "Governance participation rate >5%", description: "Active governance engagement from token holder community", met: false, weight: 10, evidence: "" },
-          { id: "net_1", category: "Network Decentralization", criterion: "No single entity operates >33% of validators/nodes", description: "Network consensus is not controlled by a single party", met: false, weight: 20, evidence: "" },
-          { id: "net_2", category: "Network Decentralization", criterion: "Transparent and permissionless consensus", description: "Anyone can participate in block production or validation", met: false, weight: 15, evidence: "" },
-          { id: "fn_1", category: "Functional Maturity", criterion: "Network operational >12 months", description: "The blockchain has been running continuously for at least one year", met: false, weight: 10, evidence: "" },
-          { id: "fn_2", category: "Functional Maturity", criterion: "Primary use is not investment/speculation", description: "The token has demonstrable utility beyond price appreciation", met: false, weight: 10, evidence: "" },
-        ],
-        overallStatus: "non_mature",
-        score: 0,
-        exemptionPath: "SEC registration required",
-      });
-    } catch (error) {
-      logger.error("Error fetching maturity assessment:", error);
-      res.status(500).json({ error: "Failed to fetch maturity assessment" });
-    }
-  });
+    },
+  );
 
   // ---------------------------------------------------------------------------
   // TIER 1: Market Abuse Surveillance
@@ -509,7 +687,10 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const alerts = await db.select().from(marketAbuseAlerts).where(eq(marketAbuseAlerts.orgProfileId, orgId));
+      const alerts = await db
+        .select()
+        .from(marketAbuseAlerts)
+        .where(eq(marketAbuseAlerts.orgProfileId, orgId));
       res.json({ alerts, total: alerts.length });
     } catch (error) {
       logger.error("Error fetching market abuse alerts:", error);
@@ -522,7 +703,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
     try {
       const orgId = (req as any).tenantContext?.orgId;
       const validated = insertMarketAbuseAlertSchema.parse({ ...req.body, orgProfileId: orgId });
-      const [alert] = await db.insert(marketAbuseAlerts).values(validated).returning()
+      const [alert] = await db.insert(marketAbuseAlerts).values(validated).returning();
       res.status(201).json(alert);
     } catch (error) {
       logger.error("Error creating market abuse alert:", error);
@@ -531,32 +712,43 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   });
 
   // GET /api/market-abuse/insider-list - List insider list entries
-  app.get("/api/market-abuse/insider-list", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const orgId = (req as any).tenantContext?.orgId;
-      if (!orgId) {
-        return res.status(403).json({ error: "Organization context required" });
+  app.get(
+    "/api/market-abuse/insider-list",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const orgId = (req as any).tenantContext?.orgId;
+        if (!orgId) {
+          return res.status(403).json({ error: "Organization context required" });
+        }
+        const entries = await db
+          .select()
+          .from(insiderLists)
+          .where(eq(insiderLists.orgProfileId, orgId));
+        res.json({ entries, total: entries.length });
+      } catch (error) {
+        logger.error("Error fetching insider list:", error);
+        res.status(500).json({ error: "Failed to fetch insider list" });
       }
-      const entries = await db.select().from(insiderLists).where(eq(insiderLists.orgProfileId, orgId));
-      res.json({ entries, total: entries.length });
-    } catch (error) {
-      logger.error("Error fetching insider list:", error);
-      res.status(500).json({ error: "Failed to fetch insider list" });
-    }
-  });
+    },
+  );
 
   // POST /api/market-abuse/insider-list - Create insider list entry
-  app.post("/api/market-abuse/insider-list", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const orgId = (req as any).tenantContext?.orgId;
-      const validated = insertInsiderListSchema.parse({ ...req.body, orgProfileId: orgId });
-      const [entry] = await db.insert(insiderLists).values(validated).returning()
-      res.status(201).json(entry);
-    } catch (error) {
-      logger.error("Error creating insider list entry:", error);
-      res.status(500).json({ error: "Failed to create insider list entry" });
-    }
-  });
+  app.post(
+    "/api/market-abuse/insider-list",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const orgId = (req as any).tenantContext?.orgId;
+        const validated = insertInsiderListSchema.parse({ ...req.body, orgProfileId: orgId });
+        const [entry] = await db.insert(insiderLists).values(validated).returning();
+        res.status(201).json(entry);
+      } catch (error) {
+        logger.error("Error creating insider list entry:", error);
+        res.status(500).json({ error: "Failed to create insider list entry" });
+      }
+    },
+  );
 
   // GET /api/market-abuse/sar - List SAR filings
   app.get("/api/market-abuse/sar", isAuthenticated, async (req: Request, res: Response) => {
@@ -578,7 +770,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
     try {
       const orgId = (req as any).tenantContext?.orgId;
       const validated = insertSarFilingSchema.parse({ ...req.body, orgProfileId: orgId });
-      const [filing] = await db.insert(sarFilings).values(validated).returning()
+      const [filing] = await db.insert(sarFilings).values(validated).returning();
       res.status(201).json(filing);
     } catch (error) {
       logger.error("Error creating SAR filing:", error);
@@ -605,7 +797,10 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
     try {
       const orgId = (req as any).tenantContext?.orgId;
       const { marketAbuseService } = await import("../services/marketAbuseService");
-      const pattern = await marketAbuseService.createPattern({ ...req.body, organizationId: orgId });
+      const pattern = await marketAbuseService.createPattern({
+        ...req.body,
+        organizationId: orgId,
+      });
       res.status(201).json(pattern);
     } catch (error) {
       logger.error("Error creating market abuse pattern:", error);
@@ -614,48 +809,60 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   });
 
   // GET /api/market-abuse/investigations - List investigations
-  app.get("/api/market-abuse/investigations", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const orgId = (req as any).tenantContext?.orgId;
-      const { marketAbuseService } = await import("../services/marketAbuseService");
-      const investigations = await marketAbuseService.getInvestigations(orgId);
-      res.json(investigations);
-    } catch (error) {
-      logger.error("Error fetching investigations:", error);
-      res.status(500).json({ error: "Failed to fetch investigations" });
-    }
-  });
+  app.get(
+    "/api/market-abuse/investigations",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const orgId = (req as any).tenantContext?.orgId;
+        const { marketAbuseService } = await import("../services/marketAbuseService");
+        const investigations = await marketAbuseService.getInvestigations(orgId);
+        res.json(investigations);
+      } catch (error) {
+        logger.error("Error fetching investigations:", error);
+        res.status(500).json({ error: "Failed to fetch investigations" });
+      }
+    },
+  );
 
   // POST /api/market-abuse/investigations - Open investigation
-  app.post("/api/market-abuse/investigations", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const { marketAbuseService } = await import("../services/marketAbuseService");
-      const investigation = await marketAbuseService.createInvestigation(req.body);
-      res.status(201).json(investigation);
-    } catch (error) {
-      logger.error("Error creating investigation:", error);
-      res.status(500).json({ error: "Failed to create investigation" });
-    }
-  });
+  app.post(
+    "/api/market-abuse/investigations",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const { marketAbuseService } = await import("../services/marketAbuseService");
+        const investigation = await marketAbuseService.createInvestigation(req.body);
+        res.status(201).json(investigation);
+      } catch (error) {
+        logger.error("Error creating investigation:", error);
+        res.status(500).json({ error: "Failed to create investigation" });
+      }
+    },
+  );
 
   // PATCH /api/market-abuse/investigations/:id - Update investigation
-  app.patch("/api/market-abuse/investigations/:id", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const id = parseInt(req.params.id);
-      if (isNaN(id)) {
-        return res.status(400).json({ error: "Invalid investigation ID" });
+  app.patch(
+    "/api/market-abuse/investigations/:id",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const id = parseInt(req.params.id);
+        if (isNaN(id)) {
+          return res.status(400).json({ error: "Invalid investigation ID" });
+        }
+        const { marketAbuseService } = await import("../services/marketAbuseService");
+        const investigation = await marketAbuseService.updateInvestigation(id, req.body);
+        if (!investigation) {
+          return res.status(404).json({ error: "Investigation not found" });
+        }
+        res.json(investigation);
+      } catch (error) {
+        logger.error("Error updating investigation:", error);
+        res.status(500).json({ error: "Failed to update investigation" });
       }
-      const { marketAbuseService } = await import("../services/marketAbuseService");
-      const investigation = await marketAbuseService.updateInvestigation(id, req.body);
-      if (!investigation) {
-        return res.status(404).json({ error: "Investigation not found" });
-      }
-      res.json(investigation);
-    } catch (error) {
-      logger.error("Error updating investigation:", error);
-      res.status(500).json({ error: "Failed to update investigation" });
-    }
-  });
+    },
+  );
 
   // GET /api/market-abuse/dashboard - Aggregate surveillance metrics
   app.get("/api/market-abuse/dashboard", isAuthenticated, async (req: Request, res: Response) => {
@@ -684,20 +891,24 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   });
 
   // POST /api/market-abuse/sar-report/:alertId - Generate SAR report
-  app.post("/api/market-abuse/sar-report/:alertId", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const alertId = parseInt(req.params.alertId);
-      if (isNaN(alertId)) {
-        return res.status(400).json({ error: "Invalid alert ID" });
+  app.post(
+    "/api/market-abuse/sar-report/:alertId",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const alertId = parseInt(req.params.alertId);
+        if (isNaN(alertId)) {
+          return res.status(400).json({ error: "Invalid alert ID" });
+        }
+        const { marketAbuseService } = await import("../services/marketAbuseService");
+        const report = await marketAbuseService.generateSARReport(alertId);
+        res.json(report);
+      } catch (error) {
+        logger.error("Error generating SAR report:", error);
+        res.status(500).json({ error: "Failed to generate SAR report" });
       }
-      const { marketAbuseService } = await import("../services/marketAbuseService");
-      const report = await marketAbuseService.generateSARReport(alertId);
-      res.json(report);
-    } catch (error) {
-      logger.error("Error generating SAR report:", error);
-      res.status(500).json({ error: "Failed to generate SAR report" });
-    }
-  });
+    },
+  );
 
   // POST /api/market-abuse/seed - Seed default patterns and sample data
   app.post("/api/market-abuse/seed", isAuthenticated, async (req: Request, res: Response) => {
@@ -722,11 +933,14 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       const page = Math.max(1, parseInt(req.query.page as string) || 1);
       const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 50));
       const orgId = (req as any).tenantContext?.orgId;
-      
+
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const allProviders = await db.select().from(analyticsProviders).where(eq(analyticsProviders.orgProfileId, orgId));
+      const allProviders = await db
+        .select()
+        .from(analyticsProviders)
+        .where(eq(analyticsProviders.orgProfileId, orgId));
       const { paginatedItems, totalCount } = paginateArray(allProviders, page, limit);
       res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
     } catch (error) {
@@ -740,7 +954,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
     try {
       const orgId = (req as any).tenantContext?.orgId;
       const validated = insertAnalyticsProviderSchema.parse({ ...req.body, orgProfileId: orgId });
-      const [provider] = await db.insert(analyticsProviders).values(validated).returning()
+      const [provider] = await db.insert(analyticsProviders).values(validated).returning();
       res.status(201).json(provider);
     } catch (error) {
       logger.error("Error creating analytics provider:", error);
@@ -754,11 +968,14 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       const page = Math.max(1, parseInt(req.query.page as string) || 1);
       const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 50));
       const orgId = (req as any).tenantContext?.orgId;
-      
+
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const allScores = await db.select().from(aggregatedWalletScores).where(eq(aggregatedWalletScores.orgProfileId, orgId));
+      const allScores = await db
+        .select()
+        .from(aggregatedWalletScores)
+        .where(eq(aggregatedWalletScores.orgProfileId, orgId));
       const { paginatedItems, totalCount } = paginateArray(allScores, page, limit);
       res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
     } catch (error) {
@@ -771,8 +988,11 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   app.post("/api/analytics/wallet-scores", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const orgId = (req as any).tenantContext?.orgId;
-      const validated = insertAggregatedWalletScoreSchema.parse({ ...req.body, orgProfileId: orgId });
-      const [score] = await db.insert(aggregatedWalletScores).values(validated).returning()
+      const validated = insertAggregatedWalletScoreSchema.parse({
+        ...req.body,
+        orgProfileId: orgId,
+      });
+      const [score] = await db.insert(aggregatedWalletScores).values(validated).returning();
       res.status(201).json(score);
     } catch (error) {
       logger.error("Error creating wallet score:", error);
@@ -781,66 +1001,81 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   });
 
   // POST /api/analytics/wallet-scores/scan - Scan wallet address for risk scores
-  app.post("/api/analytics/wallet-scores/scan", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const { address } = req.body;
-      if (!address) {
-        return res.status(400).json({ error: "Wallet address is required" });
-      }
-      const orgId = (req as any).tenantContext?.orgId;
+  app.post(
+    "/api/analytics/wallet-scores/scan",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const { address } = req.body;
+        if (!address) {
+          return res.status(400).json({ error: "Wallet address is required" });
+        }
+        const orgId = (req as any).tenantContext?.orgId;
 
-      // Check DB for existing stored score for this wallet address
-      const existing = await db.select().from(aggregatedWalletScores)
-        .where(eq(aggregatedWalletScores.walletAddress, address))
-        .limit(1);
+        // Check DB for existing stored score for this wallet address
+        const existing = await db
+          .select()
+          .from(aggregatedWalletScores)
+          .where(eq(aggregatedWalletScores.walletAddress, address))
+          .limit(1);
 
-      if (existing.length > 0) {
-        const stored = existing[0];
-        const score = Number(stored.aggregatedRiskScore) || 15;
-        const providerScores = (stored.providerScores as any[]) || [
-          { provider: "Chainalysis", score, riskLevel: score > 70 ? "high" : score > 40 ? "medium" : "low", sanctionsMatch: stored.sanctionsMatch || false, lastUpdated: stored.lastAssessedAt?.toISOString() || new Date().toISOString() },
-        ];
-        return res.json({
+        if (existing.length > 0) {
+          const stored = existing[0];
+          const score = Number(stored.aggregatedRiskScore) || 15;
+          const providerScores = (stored.providerScores as any[]) || [
+            {
+              provider: "Chainalysis",
+              score,
+              riskLevel: score > 70 ? "high" : score > 40 ? "medium" : "low",
+              sanctionsMatch: stored.sanctionsMatch || false,
+              lastUpdated: stored.lastAssessedAt?.toISOString() || new Date().toISOString(),
+            },
+          ];
+          return res.json({
+            address,
+            unifiedScore: score,
+            riskCategory: score > 70 ? "high" : score > 40 ? "medium" : "low",
+            sanctionsFlag: stored.sanctionsMatch || false,
+            darknetExposure: (stored.riskCategories || []).includes("darknet"),
+            mixerExposure: (stored.riskCategories || []).includes("mixer"),
+            ransomwareExposure: (stored.riskCategories || []).includes("ransomware"),
+            providerScores,
+            scannedAt:
+              stored.lastAssessedAt?.toISOString() ||
+              stored.createdAt?.toISOString() ||
+              new Date().toISOString(),
+          });
+        }
+
+        // No stored data — return neutral assessment (external provider APIs not integrated)
+        const providers = ["Chainalysis", "Elliptic", "TRM Labs", "Scorechain"];
+        const providerScores = providers.map((provider) => ({
+          provider,
+          score: 15,
+          riskLevel: "low",
+          sanctionsMatch: false,
+          lastUpdated: new Date().toISOString(),
+        }));
+
+        const result = {
           address,
-          unifiedScore: score,
-          riskCategory: score > 70 ? "high" : score > 40 ? "medium" : "low",
-          sanctionsFlag: stored.sanctionsMatch || false,
-          darknetExposure: (stored.riskCategories || []).includes("darknet"),
-          mixerExposure: (stored.riskCategories || []).includes("mixer"),
-          ransomwareExposure: (stored.riskCategories || []).includes("ransomware"),
+          unifiedScore: 15,
+          riskCategory: "low",
+          sanctionsFlag: false,
+          darknetExposure: false,
+          mixerExposure: false,
+          ransomwareExposure: false,
           providerScores,
-          scannedAt: stored.lastAssessedAt?.toISOString() || stored.createdAt?.toISOString() || new Date().toISOString(),
-        });
+          scannedAt: new Date().toISOString(),
+        };
+
+        res.json(result);
+      } catch (error) {
+        logger.error("Error scanning wallet:", error);
+        res.status(500).json({ error: "Failed to scan wallet" });
       }
-
-      // No stored data — return neutral assessment (external provider APIs not integrated)
-      const providers = ["Chainalysis", "Elliptic", "TRM Labs", "Scorechain"];
-      const providerScores = providers.map(provider => ({
-        provider,
-        score: 15,
-        riskLevel: "low",
-        sanctionsMatch: false,
-        lastUpdated: new Date().toISOString()
-      }));
-
-      const result = {
-        address,
-        unifiedScore: 15,
-        riskCategory: "low",
-        sanctionsFlag: false,
-        darknetExposure: false,
-        mixerExposure: false,
-        ransomwareExposure: false,
-        providerScores,
-        scannedAt: new Date().toISOString()
-      };
-
-      res.json(result);
-    } catch (error) {
-      logger.error("Error scanning wallet:", error);
-      res.status(500).json({ error: "Failed to scan wallet" });
-    }
-  });
+    },
+  );
 
   // POST /api/analytics/navigation - Track navigation analytics events
   app.post("/api/analytics/navigation", isAuthenticated, async (req: Request, res: Response) => {
@@ -861,7 +1096,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
           userId: userId || null,
           orgProfileId: orgProfileId || null,
           eventType: event.type || null,
-          path: event.path || '/',
+          path: event.path || "/",
           durationMs: event.duration || null,
           metadata: event.metadata || null,
           occurredAt: event.timestamp ? new Date(event.timestamp) : new Date(),
@@ -872,14 +1107,13 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       res.json({
         success: true,
         eventsProcessed: events.length,
-        message: "Navigation events received"
+        message: "Navigation events received",
       });
     } catch (error) {
       logger.error("Navigation analytics error:", error);
       res.status(500).json({ error: "Failed to process navigation analytics" });
     }
   });
-
 
   // ---------------------------------------------------------------------------
   // TIER 2: NFT Marketplace Compliance
@@ -897,8 +1131,14 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
         return res.status(403).json({ error: "No organization" });
       }
 
-      const collections = await db.select().from(nftCollectionsMonitored)
-        .where(req.tenantContext?.isPlatformAdmin ? undefined : eq(nftCollectionsMonitored.orgProfileId, orgProfileId));
+      const collections = await db
+        .select()
+        .from(nftCollectionsMonitored)
+        .where(
+          req.tenantContext?.isPlatformAdmin
+            ? undefined
+            : eq(nftCollectionsMonitored.orgProfileId, orgProfileId),
+        );
       res.json({ collections, total: collections.length });
     } catch (error) {
       logger.error("Error fetching NFT collections:", error);
@@ -919,7 +1159,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       }
 
       const validated = insertNftCollectionMonitoredSchema.parse({ ...req.body, orgProfileId });
-      const [collection] = await db.insert(nftCollectionsMonitored).values(validated).returning()
+      const [collection] = await db.insert(nftCollectionsMonitored).values(validated).returning();
       res.status(201).json(collection);
     } catch (error) {
       logger.error("Error creating NFT collection:", error);
@@ -928,25 +1168,35 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   });
 
   // GET /api/nft/high-value-transactions - List high value transactions
-  app.get("/api/nft/high-value-transactions", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const user = req.user as any;
-      const userId = user?.claims?.sub;
-      const dbUser = await storage.getUser(userId);
-      const orgProfileId = dbUser?.orgProfileId;
+  app.get(
+    "/api/nft/high-value-transactions",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const user = req.user as any;
+        const userId = user?.claims?.sub;
+        const dbUser = await storage.getUser(userId);
+        const orgProfileId = dbUser?.orgProfileId;
 
-      if (!orgProfileId && !req.tenantContext?.isPlatformAdmin) {
-        return res.status(403).json({ error: "No organization" });
+        if (!orgProfileId && !req.tenantContext?.isPlatformAdmin) {
+          return res.status(403).json({ error: "No organization" });
+        }
+
+        const transactions = await db
+          .select()
+          .from(nftHighValueTransactions)
+          .where(
+            req.tenantContext?.isPlatformAdmin
+              ? undefined
+              : eq(nftHighValueTransactions.orgProfileId, orgProfileId),
+          );
+        res.json({ transactions, total: transactions.length });
+      } catch (error) {
+        logger.error("Error fetching NFT high value transactions:", error);
+        res.status(500).json({ error: "Failed to fetch transactions" });
       }
-
-      const transactions = await db.select().from(nftHighValueTransactions)
-        .where(req.tenantContext?.isPlatformAdmin ? undefined : eq(nftHighValueTransactions.orgProfileId, orgProfileId));
-      res.json({ transactions, total: transactions.length });
-    } catch (error) {
-      logger.error("Error fetching NFT high value transactions:", error);
-      res.status(500).json({ error: "Failed to fetch transactions" });
-    }
-  });
+    },
+  );
 
   // ---------------------------------------------------------------------------
   // TIER 2: Stablecoin Reserve
@@ -964,8 +1214,14 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
         return res.status(403).json({ error: "No organization" });
       }
 
-      const reserves = await db.select().from(stablecoinReserves)
-        .where(req.tenantContext?.isPlatformAdmin ? undefined : eq(stablecoinReserves.orgProfileId, orgProfileId));
+      const reserves = await db
+        .select()
+        .from(stablecoinReserves)
+        .where(
+          req.tenantContext?.isPlatformAdmin
+            ? undefined
+            : eq(stablecoinReserves.orgProfileId, orgProfileId),
+        );
       res.json({ reserves, total: reserves.length });
     } catch (error) {
       logger.error("Error fetching stablecoin reserves:", error);
@@ -987,7 +1243,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
 
       const orgId = orgProfileId;
       const validated = insertStablecoinReserveSchema.parse({ ...req.body, orgProfileId: orgId });
-      const [reserve] = await db.insert(stablecoinReserves).values(validated).returning()
+      const [reserve] = await db.insert(stablecoinReserves).values(validated).returning();
       res.status(201).json(reserve);
     } catch (error) {
       logger.error("Error creating stablecoin reserve:", error);
@@ -996,67 +1252,88 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   });
 
   // PATCH /api/stablecoin/reserves/:id - Update reserve
-  app.patch("/api/stablecoin/reserves/:id", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const user = req.user as any;
-      const userId = user?.claims?.sub;
-      const dbUser = await storage.getUser(userId);
-      const orgProfileId = dbUser?.orgProfileId;
-      if (!orgProfileId) return res.status(403).json({ error: "No organization" });
+  app.patch(
+    "/api/stablecoin/reserves/:id",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const user = req.user as any;
+        const userId = user?.claims?.sub;
+        const dbUser = await storage.getUser(userId);
+        const orgProfileId = dbUser?.orgProfileId;
+        if (!orgProfileId) return res.status(403).json({ error: "No organization" });
 
-      const id = parseInt(req.params.id);
-      const { orgProfileId: _o, id: _i, ...updates } = req.body;
-      const [updated] = await db.update(stablecoinReserves).set({ ...updates, updatedAt: new Date() })
-        .where(and(eq(stablecoinReserves.id, id), eq(stablecoinReserves.orgProfileId, orgProfileId)))
-        .returning();
-      if (!updated) return res.status(404).json({ error: "Reserve not found" });
-      res.json(updated);
-    } catch (error) {
-      logger.error("Error updating stablecoin reserve:", error);
-      res.status(500).json({ error: "Failed to update reserve" });
-    }
-  });
+        const id = parseInt(req.params.id);
+        const { orgProfileId: _o, id: _i, ...updates } = req.body;
+        const [updated] = await db
+          .update(stablecoinReserves)
+          .set({ ...updates, updatedAt: new Date() })
+          .where(
+            and(eq(stablecoinReserves.id, id), eq(stablecoinReserves.orgProfileId, orgProfileId)),
+          )
+          .returning();
+        if (!updated) return res.status(404).json({ error: "Reserve not found" });
+        res.json(updated);
+      } catch (error) {
+        logger.error("Error updating stablecoin reserve:", error);
+        res.status(500).json({ error: "Failed to update reserve" });
+      }
+    },
+  );
 
   // DELETE /api/stablecoin/reserves/:id - Delete reserve
-  app.delete("/api/stablecoin/reserves/:id", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const user = req.user as any;
-      const userId = user?.claims?.sub;
-      const dbUser = await storage.getUser(userId);
-      const orgProfileId = dbUser?.orgProfileId;
-      if (!orgProfileId) return res.status(403).json({ error: "No organization" });
+  app.delete(
+    "/api/stablecoin/reserves/:id",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const user = req.user as any;
+        const userId = user?.claims?.sub;
+        const dbUser = await storage.getUser(userId);
+        const orgProfileId = dbUser?.orgProfileId;
+        if (!orgProfileId) return res.status(403).json({ error: "No organization" });
 
-      const id = parseInt(req.params.id);
-      const [deleted] = await db.delete(stablecoinReserves)
-        .where(and(eq(stablecoinReserves.id, id), eq(stablecoinReserves.orgProfileId, orgProfileId)))
-        .returning();
-      if (!deleted) return res.status(404).json({ error: "Reserve not found" });
-      res.json({ success: true });
-    } catch (error) {
-      logger.error("Error deleting stablecoin reserve:", error);
-      res.status(500).json({ error: "Failed to delete reserve" });
-    }
-  });
+        const id = parseInt(req.params.id);
+        const [deleted] = await db
+          .delete(stablecoinReserves)
+          .where(
+            and(eq(stablecoinReserves.id, id), eq(stablecoinReserves.orgProfileId, orgProfileId)),
+          )
+          .returning();
+        if (!deleted) return res.status(404).json({ error: "Reserve not found" });
+        res.json({ success: true });
+      } catch (error) {
+        logger.error("Error deleting stablecoin reserve:", error);
+        res.status(500).json({ error: "Failed to delete reserve" });
+      }
+    },
+  );
 
   // PATCH /api/stablecoin/alerts/:id/acknowledge - Acknowledge alert
-  app.patch("/api/stablecoin/alerts/:id/acknowledge", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const id = parseInt(req.params.id);
-      if (isNaN(id)) return res.status(400).json({ error: "Invalid alert ID" });
-      const orgProfileId = (req as any).tenantContext?.orgId;
-      const whereClause = orgProfileId
-        ? and(eq(stablecoinAlerts.id, id), eq(stablecoinAlerts.orgProfileId, orgProfileId))
-        : eq(stablecoinAlerts.id, id);
-      const [updated] = await db.update(stablecoinAlerts).set({ resolvedAt: new Date() })
-        .where(whereClause)
-        .returning();
-      if (!updated) return res.status(404).json({ error: "Alert not found" });
-      res.json(updated);
-    } catch (error) {
-      logger.error("Error acknowledging stablecoin alert:", error);
-      res.status(500).json({ error: "Failed to acknowledge alert" });
-    }
-  });
+  app.patch(
+    "/api/stablecoin/alerts/:id/acknowledge",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const id = parseInt(req.params.id);
+        if (isNaN(id)) return res.status(400).json({ error: "Invalid alert ID" });
+        const orgProfileId = (req as any).tenantContext?.orgId;
+        const whereClause = orgProfileId
+          ? and(eq(stablecoinAlerts.id, id), eq(stablecoinAlerts.orgProfileId, orgProfileId))
+          : eq(stablecoinAlerts.id, id);
+        const [updated] = await db
+          .update(stablecoinAlerts)
+          .set({ resolvedAt: new Date() })
+          .where(whereClause)
+          .returning();
+        if (!updated) return res.status(404).json({ error: "Alert not found" });
+        res.json(updated);
+      } catch (error) {
+        logger.error("Error acknowledging stablecoin alert:", error);
+        res.status(500).json({ error: "Failed to acknowledge alert" });
+      }
+    },
+  );
 
   // GET /api/stablecoin/assets - List reserve assets
   app.get("/api/stablecoin/assets", isAuthenticated, async (req: Request, res: Response) => {
@@ -1064,11 +1341,18 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       const orgProfileId = (req as any).tenantContext?.orgId;
       let assets;
       if (orgProfileId) {
-        const orgReserves = await db.select({ id: stablecoinReserves.id }).from(stablecoinReserves).where(eq(stablecoinReserves.orgProfileId, orgProfileId));
-        const reserveIds = orgReserves.map(r => r.id);
-        assets = reserveIds.length > 0
-          ? await db.select().from(stablecoinReserveAssets).where(inArray(stablecoinReserveAssets.reserveId, reserveIds))
-          : [];
+        const orgReserves = await db
+          .select({ id: stablecoinReserves.id })
+          .from(stablecoinReserves)
+          .where(eq(stablecoinReserves.orgProfileId, orgProfileId));
+        const reserveIds = orgReserves.map((r) => r.id);
+        assets =
+          reserveIds.length > 0
+            ? await db
+                .select()
+                .from(stablecoinReserveAssets)
+                .where(inArray(stablecoinReserveAssets.reserveId, reserveIds))
+            : [];
       } else {
         assets = await db.select().from(stablecoinReserveAssets);
       }
@@ -1086,7 +1370,9 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       const whereClause = orgProfileId
         ? and(eq(stablecoinAlerts.orgProfileId, orgProfileId), isNull(stablecoinAlerts.resolvedAt))
         : isNull(stablecoinAlerts.resolvedAt);
-      const alerts = await db.select().from(stablecoinAlerts)
+      const alerts = await db
+        .select()
+        .from(stablecoinAlerts)
         .where(whereClause)
         .orderBy(desc(stablecoinAlerts.createdAt))
         .limit(50);
@@ -1108,7 +1394,10 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const networks = await db.select().from(multiChainNetworks).where(eq(multiChainNetworks.orgProfileId, orgId));
+      const networks = await db
+        .select()
+        .from(multiChainNetworks)
+        .where(eq(multiChainNetworks.orgProfileId, orgId));
       res.json({ networks, total: networks.length });
     } catch (error) {
       logger.error("Error fetching multi-chain networks:", error);
@@ -1121,7 +1410,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
     try {
       const orgId = (req as any).tenantContext?.orgId;
       const validated = insertMultiChainNetworkSchema.parse({ ...req.body, orgProfileId: orgId });
-      const [network] = await db.insert(multiChainNetworks).values(validated).returning()
+      const [network] = await db.insert(multiChainNetworks).values(validated).returning();
       res.status(201).json(network);
     } catch (error) {
       logger.error("Error creating multi-chain network:", error);
@@ -1140,7 +1429,10 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const applications = await db.select().from(sandboxApplications).where(eq(sandboxApplications.orgProfileId, orgId));
+      const applications = await db
+        .select()
+        .from(sandboxApplications)
+        .where(eq(sandboxApplications.orgProfileId, orgId));
       res.json({ applications, total: applications.length });
     } catch (error) {
       logger.error("Error fetching sandbox applications:", error);
@@ -1153,7 +1445,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
     try {
       const orgId = (req as any).tenantContext?.orgId;
       const validated = insertSandboxApplicationSchema.parse({ ...req.body, orgProfileId: orgId });
-      const [application] = await db.insert(sandboxApplications).values(validated).returning()
+      const [application] = await db.insert(sandboxApplications).values(validated).returning();
       res.status(201).json(application);
     } catch (error) {
       logger.error("Error creating sandbox application:", error);
@@ -1183,7 +1475,10 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const organizations = await db.select().from(daoGovernanceTracked).where(eq(daoGovernanceTracked.orgProfileId, orgId));
+      const organizations = await db
+        .select()
+        .from(daoGovernanceTracked)
+        .where(eq(daoGovernanceTracked.orgProfileId, orgId));
       res.json({ organizations, total: organizations.length });
     } catch (error) {
       logger.error("Error fetching DAO organizations:", error);
@@ -1195,8 +1490,11 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   app.post("/api/dao/organizations", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const orgId = (req as any).tenantContext?.orgId;
-      const validated = insertDaoGovernanceTrackedSchema.parse({ ...req.body, orgProfileId: orgId });
-      const [organization] = await db.insert(daoGovernanceTracked).values(validated).returning()
+      const validated = insertDaoGovernanceTrackedSchema.parse({
+        ...req.body,
+        orgProfileId: orgId,
+      });
+      const [organization] = await db.insert(daoGovernanceTracked).values(validated).returning();
       res.status(201).json(organization);
     } catch (error) {
       logger.error("Error creating DAO organization:", error);
@@ -1219,7 +1517,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   app.post("/api/dao/proposals", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const validated = insertDaoProposalSchema.parse(req.body);
-      const [proposal] = await db.insert(daoProposals).values(validated).returning()
+      const [proposal] = await db.insert(daoProposals).values(validated).returning();
       res.status(201).json(proposal);
     } catch (error) {
       logger.error("Error creating DAO proposal:", error);
@@ -1238,7 +1536,10 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const reports = await db.select().from(cryptoTaxReports).where(eq(cryptoTaxReports.orgProfileId, orgId));
+      const reports = await db
+        .select()
+        .from(cryptoTaxReports)
+        .where(eq(cryptoTaxReports.orgProfileId, orgId));
       res.json({ reports, total: reports.length });
     } catch (error) {
       logger.error("Error fetching tax reports:", error);
@@ -1251,7 +1552,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
     try {
       const orgId = (req as any).tenantContext?.orgId;
       const validated = insertCryptoTaxReportSchema.parse({ ...req.body, orgProfileId: orgId });
-      const [report] = await db.insert(cryptoTaxReports).values(validated).returning()
+      const [report] = await db.insert(cryptoTaxReports).values(validated).returning();
       res.status(201).json(report);
     } catch (error) {
       logger.error("Error creating tax report:", error);
@@ -1266,7 +1567,9 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) return res.status(403).json({ error: "Organization context required" });
       const id = parseInt(req.params.id);
       const { orgProfileId: _o, id: _i, ...updates } = req.body;
-      const [updated] = await db.update(cryptoTaxReports).set(updates)
+      const [updated] = await db
+        .update(cryptoTaxReports)
+        .set(updates)
         .where(and(eq(cryptoTaxReports.id, id), eq(cryptoTaxReports.orgProfileId, orgId)))
         .returning();
       if (!updated) return res.status(404).json({ error: "Report not found" });
@@ -1299,7 +1602,10 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const conversations = await db.select().from(copilotConversations).where(eq(copilotConversations.orgProfileId, orgId));
+      const conversations = await db
+        .select()
+        .from(copilotConversations)
+        .where(eq(copilotConversations.orgProfileId, orgId));
       res.json({ conversations, total: conversations.length });
     } catch (error) {
       logger.error("Error fetching copilot conversations:", error);
@@ -1312,7 +1618,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
     try {
       const orgId = (req as any).tenantContext?.orgId;
       const validated = insertCopilotConversationSchema.parse({ ...req.body, orgProfileId: orgId });
-      const [conversation] = await db.insert(copilotConversations).values(validated).returning()
+      const [conversation] = await db.insert(copilotConversations).values(validated).returning();
       res.status(201).json(conversation);
     } catch (error) {
       logger.error("Error creating copilot conversation:", error);
@@ -1327,7 +1633,10 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const recommendations = await db.select().from(copilotRecommendations).where(eq(copilotRecommendations.orgProfileId, orgId));
+      const recommendations = await db
+        .select()
+        .from(copilotRecommendations)
+        .where(eq(copilotRecommendations.orgProfileId, orgId));
       res.json({ recommendations, total: recommendations.length });
     } catch (error) {
       logger.error("Error fetching copilot recommendations:", error);
@@ -1372,27 +1681,34 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const collectors = await db.select().from(evidenceCollectors).where(eq(evidenceCollectors.orgProfileId, orgId));
+      const collectors = await db
+        .select()
+        .from(evidenceCollectors)
+        .where(eq(evidenceCollectors.orgProfileId, orgId));
 
       // Get evidence items for stats
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const items = await db.select().from(automatedEvidence).where(eq(automatedEvidence.orgProfileId, orgId));
+      const items = await db
+        .select()
+        .from(automatedEvidence)
+        .where(eq(automatedEvidence.orgProfileId, orgId));
 
       // Calculate stats
-      const activeCollectors = collectors.filter(c => c.status === 'active').length;
+      const activeCollectors = collectors.filter((c) => c.status === "active").length;
       const totalEvidenceItems = items.length;
-      const verifiedItems = items.filter(i => i.verificationStatus === 'verified').length;
-      const verificationRate = totalEvidenceItems > 0 ? Math.round((verifiedItems / totalEvidenceItems) * 100) : 0;
+      const verifiedItems = items.filter((i) => i.verificationStatus === "verified").length;
+      const verificationRate =
+        totalEvidenceItems > 0 ? Math.round((verifiedItems / totalEvidenceItems) * 100) : 0;
 
       res.json({
         collectors,
         stats: {
           activeCollectors,
           totalEvidenceItems,
-          verificationRate
-        }
+          verificationRate,
+        },
       });
     } catch (error) {
       logger.error("Error fetching evidence collectors:", error);
@@ -1405,7 +1721,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
     try {
       const orgId = (req as any).tenantContext?.orgId;
       const validated = insertEvidenceCollectorSchema.parse({ ...req.body, orgProfileId: orgId });
-      const [collector] = await db.insert(evidenceCollectors).values(validated).returning()
+      const [collector] = await db.insert(evidenceCollectors).values(validated).returning();
       res.status(201).json(collector);
     } catch (error) {
       logger.error("Error creating evidence collector:", error);
@@ -1420,7 +1736,10 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const items = await db.select().from(automatedEvidence).where(eq(automatedEvidence.orgProfileId, orgId));
+      const items = await db
+        .select()
+        .from(automatedEvidence)
+        .where(eq(automatedEvidence.orgProfileId, orgId));
       res.json({ items, total: items.length });
     } catch (error) {
       logger.error("Error fetching evidence items:", error);
@@ -1439,7 +1758,10 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const memberships = await db.select().from(consortiumMembership).where(eq(consortiumMembership.orgProfileId, orgId));
+      const memberships = await db
+        .select()
+        .from(consortiumMembership)
+        .where(eq(consortiumMembership.orgProfileId, orgId));
       res.json({ memberships, total: memberships.length });
     } catch (error) {
       logger.error("Error fetching consortium memberships:", error);
@@ -1451,8 +1773,11 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   app.post("/api/consortium/membership", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const orgId = (req as any).tenantContext?.orgId;
-      const validated = insertConsortiumMembershipSchema.parse({ ...req.body, orgProfileId: orgId });
-      const [membership] = await db.insert(consortiumMembership).values(validated).returning()
+      const validated = insertConsortiumMembershipSchema.parse({
+        ...req.body,
+        orgProfileId: orgId,
+      });
+      const [membership] = await db.insert(consortiumMembership).values(validated).returning();
       res.status(201).json(membership);
     } catch (error) {
       logger.error("Error creating consortium membership:", error);
@@ -1475,7 +1800,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   app.post("/api/consortium/threats", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const validated = insertConsortiumThreatIntelSchema.parse(req.body);
-      const [threat] = await db.insert(consortiumThreatIntel).values(validated).returning()
+      const [threat] = await db.insert(consortiumThreatIntel).values(validated).returning();
       res.status(201).json(threat);
     } catch (error) {
       logger.error("Error creating consortium threat:", error);
@@ -1493,11 +1818,16 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   // GET /api/consortium/alerts - List threat alerts formatted for UI
   app.get("/api/consortium/alerts", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const threats = await db.select().from(consortiumThreatIntel).orderBy(desc(consortiumThreatIntel.createdAt));
+      const threats = await db
+        .select()
+        .from(consortiumThreatIntel)
+        .orderBy(desc(consortiumThreatIntel.createdAt));
       const alerts = threats.map((t) => ({
         id: String(t.id),
         severity: (t.severity as "critical" | "high" | "medium" | "low") ?? "medium",
-        threatType: (t.threatType as "wallet" | "contract" | "domain" | "ip" | "phishing" | "exploit") ?? "wallet",
+        threatType:
+          (t.threatType as "wallet" | "contract" | "domain" | "ip" | "phishing" | "exploit") ??
+          "wallet",
         title: t.title,
         description: t.description ?? "",
         source: t.reportedBy ?? "Consortium",
@@ -1520,26 +1850,35 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   });
 
   // PATCH /api/consortium/alerts/:id/acknowledge - Acknowledge an alert
-  app.patch("/api/consortium/alerts/:id/acknowledge", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const id = parseInt(req.params.id, 10);
-      if (isNaN(id)) return res.status(400).json({ error: "Invalid alert ID" });
-      acknowledgedAlerts.add(id);
-      res.json({ success: true, id, status: "acknowledged" });
-    } catch (error) {
-      logger.error("Error acknowledging consortium alert:", error);
-      res.status(500).json({ error: "Failed to acknowledge alert" });
-    }
-  });
+  app.patch(
+    "/api/consortium/alerts/:id/acknowledge",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const id = parseInt(req.params.id, 10);
+        if (isNaN(id)) return res.status(400).json({ error: "Invalid alert ID" });
+        acknowledgedAlerts.add(id);
+        res.json({ success: true, id, status: "acknowledged" });
+      } catch (error) {
+        logger.error("Error acknowledging consortium alert:", error);
+        res.status(500).json({ error: "Failed to acknowledge alert" });
+      }
+    },
+  );
 
   // GET /api/consortium/members - List consortium members formatted for UI
   app.get("/api/consortium/members", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const memberships = await db.select().from(consortiumMembership).orderBy(desc(consortiumMembership.createdAt));
+      const memberships = await db
+        .select()
+        .from(consortiumMembership)
+        .orderBy(desc(consortiumMembership.createdAt));
       const members = memberships.map((m) => ({
         id: String(m.id),
         organizationName: m.consortiumName,
-        memberSince: m.joinedAt ? m.joinedAt.toISOString().split("T")[0] : (m.createdAt?.toISOString().split("T")[0] ?? ""),
+        memberSince: m.joinedAt
+          ? m.joinedAt.toISOString().split("T")[0]
+          : (m.createdAt?.toISOString().split("T")[0] ?? ""),
         tier: (m.membershipType as "observer" | "member" | "contributor" | "founding") ?? "member",
         alertsShared: 0,
         alertsAcknowledged: 0,
@@ -1580,109 +1919,117 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   });
 
   // GET /api/training/completion-report - Audit-ready training completion report
-  app.get("/api/training/completion-report", isAuthenticated, requireRole("admin", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const user = req.user as any;
-      const dbUser = await storage.getUser(user?.claims?.sub);
-      const orgProfileId = dbUser?.orgProfileId;
+  app.get(
+    "/api/training/completion-report",
+    isAuthenticated,
+    requireRole("admin", "compliance_officer", "dpo"),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const user = req.user as any;
+        const dbUser = await storage.getUser(user?.claims?.sub);
+        const orgProfileId = dbUser?.orgProfileId;
 
-      if (!orgProfileId) {
-        return res.status(400).json({ error: "Organization profile ID required" });
-      }
+        if (!orgProfileId) {
+          return res.status(400).json({ error: "Organization profile ID required" });
+        }
 
-      // Get all users in organization
-      const orgUsers = await db.select({
-        id: users.id,
-        email: users.email,
-        firstName: users.firstName,
-        lastName: users.lastName,
-        role: users.role,
-        status: users.status,
-        createdAt: users.createdAt,
-      })
-      .from(users)
-      .where(eq(users.orgProfileId, orgProfileId));
+        // Get all users in organization
+        const orgUsers = await db
+          .select({
+            id: users.id,
+            email: users.email,
+            firstName: users.firstName,
+            lastName: users.lastName,
+            role: users.role,
+            status: users.status,
+            createdAt: users.createdAt,
+          })
+          .from(users)
+          .where(eq(users.orgProfileId, orgProfileId));
 
-      // Get all training progress for org users
-      const userIds = orgUsers.map(u => u.id);
+        // Get all training progress for org users
+        const userIds = orgUsers.map((u) => u.id);
 
-      // SECURITY FIX: Use inArray instead of raw SQL to prevent SQL injection
-      const trainingData = await db.select({
-        userId: trainingProgress.userId,
-        moduleId: trainingProgress.moduleId,
-        status: trainingProgress.status,
-        score: trainingProgress.score,
-        completedAt: trainingProgress.completedAt,
-        dueDate: trainingProgress.dueDate,
-        moduleTitle: trainingModules.title,
-        moduleCategory: trainingModules.category,
-      })
-      .from(trainingProgress)
-      .leftJoin(trainingModules, eq(trainingProgress.moduleId, trainingModules.id))
-      .where(inArray(trainingProgress.userId, userIds));
+        // SECURITY FIX: Use inArray instead of raw SQL to prevent SQL injection
+        const trainingData = await db
+          .select({
+            userId: trainingProgress.userId,
+            moduleId: trainingProgress.moduleId,
+            status: trainingProgress.status,
+            score: trainingProgress.score,
+            completedAt: trainingProgress.completedAt,
+            dueDate: trainingProgress.dueDate,
+            moduleTitle: trainingModules.title,
+            moduleCategory: trainingModules.category,
+          })
+          .from(trainingProgress)
+          .leftJoin(trainingModules, eq(trainingProgress.moduleId, trainingModules.id))
+          .where(inArray(trainingProgress.userId, userIds));
 
-      // Calculate completion metrics
-      const totalAssignments = trainingData.length;
-      const completedAssignments = trainingData.filter(t => t.status === 'completed').length;
-      const overdueAssignments = trainingData.filter(t =>
-        t.status !== 'completed' && t.dueDate && new Date(t.dueDate) < new Date()
-      ).length;
-      const completionRate = totalAssignments > 0 ? Math.round((completedAssignments / totalAssignments) * 100) : 0;
-
-      // Build user completion summary
-      const userSummary = orgUsers.map(user => {
-        const userTraining = trainingData.filter(t => t.userId === user.id);
-        const completed = userTraining.filter(t => t.status === 'completed').length;
-        const total = userTraining.length;
-        const overdue = userTraining.filter(t =>
-          t.status !== 'completed' && t.dueDate && new Date(t.dueDate) < new Date()
+        // Calculate completion metrics
+        const totalAssignments = trainingData.length;
+        const completedAssignments = trainingData.filter((t) => t.status === "completed").length;
+        const overdueAssignments = trainingData.filter(
+          (t) => t.status !== "completed" && t.dueDate && new Date(t.dueDate) < new Date(),
         ).length;
+        const completionRate =
+          totalAssignments > 0 ? Math.round((completedAssignments / totalAssignments) * 100) : 0;
 
-        return {
-          userId: user.id,
-          userEmail: user.email,
-          userName: `${user.firstName} ${user.lastName}`,
-          userRole: user.role,
-          userStatus: user.status,
-          totalAssignments: total,
-          completedAssignments: completed,
-          overdueAssignments: overdue,
-          completionRate: total > 0 ? Math.round((completed / total) * 100) : 0,
-          trainingRecords: userTraining.map(t => ({
-            moduleTitle: t.moduleTitle,
-            category: t.moduleCategory,
-            status: t.status,
-            score: t.score,
-            completedAt: t.completedAt,
-            dueDate: t.dueDate,
-            isOverdue: t.status !== 'completed' && t.dueDate && new Date(t.dueDate) < new Date(),
-          })),
-        };
-      });
+        // Build user completion summary
+        const userSummary = orgUsers.map((user) => {
+          const userTraining = trainingData.filter((t) => t.userId === user.id);
+          const completed = userTraining.filter((t) => t.status === "completed").length;
+          const total = userTraining.length;
+          const overdue = userTraining.filter(
+            (t) => t.status !== "completed" && t.dueDate && new Date(t.dueDate) < new Date(),
+          ).length;
 
-      // Sort by completion rate (lowest first - shows who needs attention)
-      userSummary.sort((a, b) => a.completionRate - b.completionRate);
+          return {
+            userId: user.id,
+            userEmail: user.email,
+            userName: `${user.firstName} ${user.lastName}`,
+            userRole: user.role,
+            userStatus: user.status,
+            totalAssignments: total,
+            completedAssignments: completed,
+            overdueAssignments: overdue,
+            completionRate: total > 0 ? Math.round((completed / total) * 100) : 0,
+            trainingRecords: userTraining.map((t) => ({
+              moduleTitle: t.moduleTitle,
+              category: t.moduleCategory,
+              status: t.status,
+              score: t.score,
+              completedAt: t.completedAt,
+              dueDate: t.dueDate,
+              isOverdue: t.status !== "completed" && t.dueDate && new Date(t.dueDate) < new Date(),
+            })),
+          };
+        });
 
-      res.json({
-        reportDate: new Date().toISOString(),
-        orgProfileId,
-        summary: {
-          totalUsers: orgUsers.length,
-          activeUsers: orgUsers.filter(u => u.status === 'active').length,
-          totalAssignments,
-          completedAssignments,
-          overdueAssignments,
-          completionRate,
-        },
-        userCompletionDetails: userSummary,
-        auditNote: "This report demonstrates SOC 2 CC6.1 compliance for user training and awareness. All training completions are tracked with timestamps and scores for audit evidence.",
-      });
+        // Sort by completion rate (lowest first - shows who needs attention)
+        userSummary.sort((a, b) => a.completionRate - b.completionRate);
 
-    } catch (error) {
-      logger.error("Error generating training completion report:", error);
-      res.status(500).json({ error: "Failed to generate training completion report" });
-    }
-  }));
+        res.json({
+          reportDate: new Date().toISOString(),
+          orgProfileId,
+          summary: {
+            totalUsers: orgUsers.length,
+            activeUsers: orgUsers.filter((u) => u.status === "active").length,
+            totalAssignments,
+            completedAssignments,
+            overdueAssignments,
+            completionRate,
+          },
+          userCompletionDetails: userSummary,
+          auditNote:
+            "This report demonstrates SOC 2 CC6.1 compliance for user training and awareness. All training completions are tracked with timestamps and scores for audit evidence.",
+        });
+      } catch (error) {
+        logger.error("Error generating training completion report:", error);
+        res.status(500).json({ error: "Failed to generate training completion report" });
+      }
+    }),
+  );
 
   // ---------------------------------------------------------------------------
   // TIER 5: Regulatory Liaison
@@ -1695,7 +2042,10 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const regulators = await db.select().from(regulatoryLiaisons).where(eq(regulatoryLiaisons.orgProfileId, orgId));
+      const regulators = await db
+        .select()
+        .from(regulatoryLiaisons)
+        .where(eq(regulatoryLiaisons.orgProfileId, orgId));
       res.json({ regulators, total: regulators.length });
     } catch (error) {
       logger.error("Error fetching regulatory liaisons:", error);
@@ -1708,7 +2058,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
     try {
       const orgId = (req as any).tenantContext?.orgId;
       const validated = insertRegulatoryLiaisonSchema.parse({ ...req.body, orgProfileId: orgId });
-      const [regulator] = await db.insert(regulatoryLiaisons).values(validated).returning()
+      const [regulator] = await db.insert(regulatoryLiaisons).values(validated).returning();
       res.status(201).json(regulator);
     } catch (error) {
       logger.error("Error creating regulatory liaison:", error);
@@ -1723,7 +2073,10 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const engagements = await db.select().from(regulatoryEngagements).where(eq(regulatoryEngagements.orgProfileId, orgId));
+      const engagements = await db
+        .select()
+        .from(regulatoryEngagements)
+        .where(eq(regulatoryEngagements.orgProfileId, orgId));
       res.json({ engagements, total: engagements.length });
     } catch (error) {
       logger.error("Error fetching regulatory engagements:", error);

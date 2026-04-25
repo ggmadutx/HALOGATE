@@ -158,9 +158,7 @@ export default function AIRecommendationsWidget() {
           </div>
           {insights.auditReadinessScore !== undefined && (
             <div className="text-center">
-              <div className="text-2xl font-bold text-primary">
-                {insights.auditReadinessScore}%
-              </div>
+              <div className="text-2xl font-bold text-primary">{insights.auditReadinessScore}%</div>
               <div className="text-xs text-muted-foreground">Audit Ready</div>
             </div>
           )}
@@ -220,9 +218,7 @@ export default function AIRecommendationsWidget() {
                     {getSeverityIcon(rec.type)}
                     <AlertTitle className="text-sm">{rec.title}</AlertTitle>
                   </div>
-                  <AlertDescription className="text-xs">
-                    {rec.description}
-                  </AlertDescription>
+                  <AlertDescription className="text-xs">{rec.description}</AlertDescription>
                   <div className="flex items-center gap-2 flex-wrap">
                     <Badge variant={getSeverityColor(rec.type)} className="text-xs">
                       {rec.type}
@@ -235,11 +231,7 @@ export default function AIRecommendationsWidget() {
                     </span>
                   </div>
                   <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      onClick={() => navigate(rec.action.url)}
-                      className="h-8"
-                    >
+                    <Button size="sm" onClick={() => navigate(rec.action.url)} className="h-8">
                       {rec.action.label}
                       <ArrowRight className="h-3 w-3 ml-1" />
                     </Button>

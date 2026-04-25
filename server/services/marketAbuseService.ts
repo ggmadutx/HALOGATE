@@ -1,15 +1,15 @@
 import crypto from "crypto";
 import { db } from "../db";
-import { 
-  marketAbuseAlerts, 
-  marketAbusePatterns, 
+import {
+  marketAbuseAlerts,
+  marketAbusePatterns,
   marketAbuseInvestigations,
   type InsertMarketAbuseAlert,
   type MarketAbuseAlert,
   type InsertMarketAbusePattern,
   type MarketAbusePattern,
   type InsertMarketAbuseInvestigation,
-  type MarketAbuseInvestigation
+  type MarketAbuseInvestigation,
 } from "@shared/schema";
 import { eq, and, desc, count, sql } from "drizzle-orm";
 
@@ -97,20 +97,25 @@ function simulateWalletAddress(): string {
 }
 
 export const marketAbuseService = {
-  async detectWashTrading(orgId?: number, threshold: number = 0.75): Promise<WashTradingIndicator[]> {
+  async detectWashTrading(
+    orgId?: number,
+    threshold: number = 0.75,
+  ): Promise<WashTradingIndicator[]> {
     const s = orgSeed(orgId);
     const shouldDetect = s % 3 === 0; // deterministic: detect for ~33% of orgs
     if (!shouldDetect) return [];
     const confidenceScore = 0.82;
     if (confidenceScore < threshold) return [];
-    return [{
-      walletA: `0x${"a1b2c3d4".repeat(5)}`,
-      walletB: `0x${"e5f6a7b8".repeat(5)}`,
-      tradeCount: 28 + s % 20,
-      volumeUSD: 125000 + s * 1000,
-      circularPattern: true,
-      confidenceScore,
-    }];
+    return [
+      {
+        walletA: `0x${"a1b2c3d4".repeat(5)}`,
+        walletB: `0x${"e5f6a7b8".repeat(5)}`,
+        tradeCount: 28 + (s % 20),
+        volumeUSD: 125000 + s * 1000,
+        circularPattern: true,
+        confidenceScore,
+      },
+    ];
   },
 
   async detectSpoofing(orgId?: number, threshold: number = 0.75): Promise<SpoofingIndicator[]> {
@@ -119,14 +124,16 @@ export const marketAbuseService = {
     if (!shouldDetect) return [];
     const confidenceScore = 0.79;
     if (confidenceScore < threshold) return [];
-    return [{
-      wallet: `0x${"c9d0e1f2".repeat(5)}`,
-      orderPlaceCount: 65 + s % 30,
-      orderCancelCount: 55 + s % 25,
-      cancelRatio: 0.847,
-      timeWindowSeconds: 180 + s % 120,
-      confidenceScore,
-    }];
+    return [
+      {
+        wallet: `0x${"c9d0e1f2".repeat(5)}`,
+        orderPlaceCount: 65 + (s % 30),
+        orderCancelCount: 55 + (s % 25),
+        cancelRatio: 0.847,
+        timeWindowSeconds: 180 + (s % 120),
+        confidenceScore,
+      },
+    ];
   },
 
   async detectLayering(orgId?: number, threshold: number = 0.75): Promise<LayeringIndicator[]> {
@@ -135,12 +142,14 @@ export const marketAbuseService = {
     if (!shouldDetect) return [];
     const confidenceScore = 0.76;
     if (confidenceScore < threshold) return [];
-    return [{
-      wallet: `0x${"f3a4b5c6".repeat(5)}`,
-      orderLevels: 6 + s % 5,
-      priceManipulation: true,
-      confidenceScore,
-    }];
+    return [
+      {
+        wallet: `0x${"f3a4b5c6".repeat(5)}`,
+        orderLevels: 6 + (s % 5),
+        priceManipulation: true,
+        confidenceScore,
+      },
+    ];
   },
 
   async detectPumpDump(orgId?: number, threshold: number = 0.75): Promise<PumpDumpIndicator[]> {
@@ -150,72 +159,88 @@ export const marketAbuseService = {
     const confidenceScore = 0.81;
     if (confidenceScore < threshold) return [];
     const assets = ["BTC", "ETH", "SOL", "AVAX", "MATIC", "ARB"];
-    return [{
-      asset: assets[s % assets.length],
-      priceIncreasePct: 127.5,
-      volumeSpike: 8.2,
-      timeToDropMinutes: 35,
-      confidenceScore,
-    }];
+    return [
+      {
+        asset: assets[s % assets.length],
+        priceIncreasePct: 127.5,
+        volumeSpike: 8.2,
+        timeToDropMinutes: 35,
+        confidenceScore,
+      },
+    ];
   },
 
-  async detectFrontRunning(orgId?: number, threshold: number = 0.75): Promise<FrontRunningIndicator[]> {
+  async detectFrontRunning(
+    orgId?: number,
+    threshold: number = 0.75,
+  ): Promise<FrontRunningIndicator[]> {
     const s = orgSeed(orgId);
     const shouldDetect = s % 8 === 4; // detect for ~12.5% of orgs
     if (!shouldDetect) return [];
     const confidenceScore = 0.88;
     if (confidenceScore < threshold) return [];
-    return [{
-      suspectedWallet: `0x${"d7e8f9a0".repeat(5)}`,
-      victimTransaction: `0x${generateHash(64)}`,
-      profitEstimateUSD: 2750.00,
-      blockDifference: 2,
-      confidenceScore,
-    }];
+    return [
+      {
+        suspectedWallet: `0x${"d7e8f9a0".repeat(5)}`,
+        victimTransaction: `0x${generateHash(64)}`,
+        profitEstimateUSD: 2750.0,
+        blockDifference: 2,
+        confidenceScore,
+      },
+    ];
   },
 
   async runSurveillanceScan(orgId: number): Promise<ScanResult> {
     if (!orgId) {
       throw new Error("orgId is required to run surveillance scan");
     }
-    const patterns = await db.select()
+    const patterns = await db
+      .select()
       .from(marketAbusePatterns)
-      .where(and(eq(marketAbusePatterns.organizationId, orgId), eq(marketAbusePatterns.isActive, true)));
-    
-    const activePatternTypes = patterns.length > 0 
-      ? patterns.map(p => p.patternType) 
-      : ["wash_trading", "spoofing", "layering", "pump_dump", "front_running"];
-    
+      .where(
+        and(eq(marketAbusePatterns.organizationId, orgId), eq(marketAbusePatterns.isActive, true)),
+      );
+
+    const activePatternTypes =
+      patterns.length > 0
+        ? patterns.map((p) => p.patternType)
+        : ["wash_trading", "spoofing", "layering", "pump_dump", "front_running"];
+
     const thresholds: Record<string, number> = {};
-    patterns.forEach(p => {
+    patterns.forEach((p) => {
       thresholds[p.patternType] = parseFloat(p.detectionThreshold as string) || 0.75;
     });
-    
+
     const findings = {
-      washTrading: activePatternTypes.includes("wash_trading") 
-        ? await this.detectWashTrading(orgId, thresholds["wash_trading"] || 0.75) 
+      washTrading: activePatternTypes.includes("wash_trading")
+        ? await this.detectWashTrading(orgId, thresholds["wash_trading"] || 0.75)
         : [],
-      spoofing: activePatternTypes.includes("spoofing") 
-        ? await this.detectSpoofing(orgId, thresholds["spoofing"] || 0.75) 
+      spoofing: activePatternTypes.includes("spoofing")
+        ? await this.detectSpoofing(orgId, thresholds["spoofing"] || 0.75)
         : [],
-      layering: activePatternTypes.includes("layering") 
-        ? await this.detectLayering(orgId, thresholds["layering"] || 0.75) 
+      layering: activePatternTypes.includes("layering")
+        ? await this.detectLayering(orgId, thresholds["layering"] || 0.75)
         : [],
-      pumpDump: activePatternTypes.includes("pump_dump") 
-        ? await this.detectPumpDump(orgId, thresholds["pump_dump"] || 0.75) 
+      pumpDump: activePatternTypes.includes("pump_dump")
+        ? await this.detectPumpDump(orgId, thresholds["pump_dump"] || 0.75)
         : [],
-      frontRunning: activePatternTypes.includes("front_running") 
-        ? await this.detectFrontRunning(orgId, thresholds["front_running"] || 0.75) 
+      frontRunning: activePatternTypes.includes("front_running")
+        ? await this.detectFrontRunning(orgId, thresholds["front_running"] || 0.75)
         : [],
     };
-    
+
     let alertsGenerated = 0;
-    
+
     for (const indicator of findings.washTrading) {
       await db.insert(marketAbuseAlerts).values({
         orgId,
         alertType: "wash_trading",
-        severity: indicator.confidenceScore > 0.9 ? "critical" : indicator.confidenceScore > 0.8 ? "high" : "medium",
+        severity:
+          indicator.confidenceScore > 0.9
+            ? "critical"
+            : indicator.confidenceScore > 0.8
+              ? "high"
+              : "medium",
         detectedPattern: `Circular trading between ${indicator.walletA.slice(0, 10)}... and ${indicator.walletB.slice(0, 10)}...`,
         involvedWallets: [indicator.walletA, indicator.walletB],
         tradeVolume: indicator.volumeUSD.toString(),
@@ -224,7 +249,7 @@ export const marketAbuseService = {
       });
       alertsGenerated++;
     }
-    
+
     for (const indicator of findings.spoofing) {
       await db.insert(marketAbuseAlerts).values({
         orgId,
@@ -237,7 +262,7 @@ export const marketAbuseService = {
       });
       alertsGenerated++;
     }
-    
+
     for (const indicator of findings.frontRunning) {
       await db.insert(marketAbuseAlerts).values({
         orgId,
@@ -250,25 +275,24 @@ export const marketAbuseService = {
       });
       alertsGenerated++;
     }
-    
-    const triggeredPatterns = Object.keys(findings).filter(
-      k => (findings as any)[k].length > 0
-    );
-    
+
+    const triggeredPatterns = Object.keys(findings).filter((k) => (findings as any)[k].length > 0);
+
     if (triggeredPatterns.length > 0 && patterns.length > 0) {
       for (const pattern of patterns) {
         const patternKey = pattern.patternType.replace("_", "");
-        const findingKey = Object.keys(findings).find(k => 
-          k.toLowerCase().replace("_", "") === patternKey.toLowerCase()
+        const findingKey = Object.keys(findings).find(
+          (k) => k.toLowerCase().replace("_", "") === patternKey.toLowerCase(),
         );
         if (findingKey && (findings as any)[findingKey].length > 0) {
-          await db.update(marketAbusePatterns)
+          await db
+            .update(marketAbusePatterns)
             .set({ lastTriggered: new Date() })
             .where(eq(marketAbusePatterns.id, pattern.id));
         }
       }
     }
-    
+
     return {
       scanId: generateScanId(),
       timestamp: new Date().toISOString(),
@@ -282,47 +306,54 @@ export const marketAbuseService = {
     if (!orgId) {
       throw new Error("orgId is required to get surveillance metrics");
     }
-    const alertsQuery = db.select().from(marketAbuseAlerts).where(eq(marketAbuseAlerts.orgId, orgId));
-    
+    const alertsQuery = db
+      .select()
+      .from(marketAbuseAlerts)
+      .where(eq(marketAbuseAlerts.orgId, orgId));
+
     const alerts = await alertsQuery.orderBy(desc(marketAbuseAlerts.createdAt));
-    
-    const investigationsQuery = db.select().from(marketAbuseInvestigations).where(eq(marketAbuseInvestigations.orgId, orgId));
-    
+
+    const investigationsQuery = db
+      .select()
+      .from(marketAbuseInvestigations)
+      .where(eq(marketAbuseInvestigations.orgId, orgId));
+
     const investigations = await investigationsQuery;
-    
-    const patternsQuery = db.select().from(marketAbusePatterns).where(
-      and(eq(marketAbusePatterns.organizationId, orgId), eq(marketAbusePatterns.isActive, true))
-    );
-    
+
+    const patternsQuery = db
+      .select()
+      .from(marketAbusePatterns)
+      .where(
+        and(eq(marketAbusePatterns.organizationId, orgId), eq(marketAbusePatterns.isActive, true)),
+      );
+
     const activePatterns = await patternsQuery;
-    
+
     const alertsByStatus: Record<string, number> = {};
     const alertsBySeverity: Record<string, number> = {};
     const alertsByType: Record<string, number> = {};
-    
+
     for (const alert of alerts) {
       const status = alert.status || "unknown";
       const severity = alert.severity || "unknown";
       const type = alert.alertType || "unknown";
-      
+
       alertsByStatus[status] = (alertsByStatus[status] || 0) + 1;
       alertsBySeverity[severity] = (alertsBySeverity[severity] || 0) + 1;
       alertsByType[type] = (alertsByType[type] || 0) + 1;
     }
-    
+
     const openInvestigations = investigations.filter(
-      i => i.status === "open" || i.status === "in_progress"
+      (i) => i.status === "open" || i.status === "in_progress",
     ).length;
-    
+
     const closedInvestigations = investigations.filter(
-      i => i.status === "closed_confirmed" || i.status === "closed_false_positive"
+      (i) => i.status === "closed_confirmed" || i.status === "closed_false_positive",
     ).length;
-    
-    const confirmedCount = investigations.filter(i => i.status === "closed_confirmed").length;
-    const confirmedAbuseRate = closedInvestigations > 0 
-      ? confirmedCount / closedInvestigations 
-      : 0;
-    
+
+    const confirmedCount = investigations.filter((i) => i.status === "closed_confirmed").length;
+    const confirmedAbuseRate = closedInvestigations > 0 ? confirmedCount / closedInvestigations : 0;
+
     return {
       totalAlerts: alerts.length,
       alertsByStatus,
@@ -336,7 +367,10 @@ export const marketAbuseService = {
     };
   },
 
-  async generateSARReport(alertId: number, orgId: number): Promise<{
+  async generateSARReport(
+    alertId: number,
+    orgId: number,
+  ): Promise<{
     reportId: string;
     filingReference: string;
     alertDetails: MarketAbuseAlert | null;
@@ -348,10 +382,11 @@ export const marketAbuseService = {
     if (!orgId) {
       throw new Error("orgId is required to generate SAR report");
     }
-    const [alert] = await db.select()
+    const [alert] = await db
+      .select()
       .from(marketAbuseAlerts)
       .where(and(eq(marketAbuseAlerts.id, alertId), eq(marketAbuseAlerts.orgId, orgId)));
-    
+
     if (!alert) {
       return {
         reportId: "",
@@ -363,15 +398,16 @@ export const marketAbuseService = {
         requiredFields: {},
       };
     }
-    
+
     const filingReference = `SAR-${new Date().getFullYear()}-${String(crypto.randomBytes(3).readUIntBE(0, 3) % 100000).padStart(6, "0")}`;
-    
-    const narrativeSummary = `Suspicious activity detected: ${alert.alertType?.replace("_", " ").toUpperCase()}. ` +
+
+    const narrativeSummary =
+      `Suspicious activity detected: ${alert.alertType?.replace("_", " ").toUpperCase()}. ` +
       `Pattern: ${alert.detectedPattern || "N/A"}. ` +
       `Confidence score: ${alert.confidenceScore || "N/A"}. ` +
       `Severity: ${alert.severity || "medium"}. ` +
       `Involved wallets: ${alert.involvedWallets?.join(", ") || "N/A"}.`;
-    
+
     const requiredFields: Record<string, string> = {
       filingType: "SAR",
       jurisdiction: "US-FinCEN",
@@ -382,11 +418,12 @@ export const marketAbuseService = {
       subjectIdentifier: alert.involvedWallets?.[0] || "Unknown",
       narrativeRequired: "true",
     };
-    
-    await db.update(marketAbuseAlerts)
+
+    await db
+      .update(marketAbuseAlerts)
       .set({ sarReference: filingReference })
       .where(and(eq(marketAbuseAlerts.id, alertId), eq(marketAbuseAlerts.orgId, orgId)));
-    
+
     return {
       reportId: `rpt-${generateHash(16)}`,
       filingReference,
@@ -402,16 +439,15 @@ export const marketAbuseService = {
     if (!orgId) {
       throw new Error("orgId is required to get patterns");
     }
-    return db.select()
+    return db
+      .select()
       .from(marketAbusePatterns)
       .where(eq(marketAbusePatterns.organizationId, orgId))
       .orderBy(desc(marketAbusePatterns.createdAt));
   },
 
   async createPattern(data: InsertMarketAbusePattern): Promise<MarketAbusePattern> {
-    const [pattern] = await db.insert(marketAbusePatterns).returning()
-      .values(data)
-      .returning();
+    const [pattern] = await db.insert(marketAbusePatterns).returning().values(data).returning();
     return pattern;
   },
 
@@ -419,34 +455,44 @@ export const marketAbuseService = {
     if (!orgId) {
       throw new Error("orgId is required to get investigations");
     }
-    return db.select()
+    return db
+      .select()
       .from(marketAbuseInvestigations)
       .where(eq(marketAbuseInvestigations.orgId, orgId))
       .orderBy(desc(marketAbuseInvestigations.createdAt));
   },
 
-  async createInvestigation(data: InsertMarketAbuseInvestigation): Promise<MarketAbuseInvestigation> {
-    const [investigation] = await db.insert(marketAbuseInvestigations).returning()
+  async createInvestigation(
+    data: InsertMarketAbuseInvestigation,
+  ): Promise<MarketAbuseInvestigation> {
+    const [investigation] = await db
+      .insert(marketAbuseInvestigations)
+      .returning()
       .values(data)
       .returning();
     return investigation;
   },
 
-  async updateInvestigation(id: number, data: Partial<InsertMarketAbuseInvestigation>, orgId: number): Promise<MarketAbuseInvestigation | null> {
+  async updateInvestigation(
+    id: number,
+    data: Partial<InsertMarketAbuseInvestigation>,
+    orgId: number,
+  ): Promise<MarketAbuseInvestigation | null> {
     if (!orgId) {
       throw new Error("orgId is required to update investigation");
     }
     const updateData: any = { ...data };
-    
+
     if (data.status === "closed_confirmed" || data.status === "closed_false_positive") {
       updateData.closedAt = new Date();
     }
-    
-    const [investigation] = await db.update(marketAbuseInvestigations)
+
+    const [investigation] = await db
+      .update(marketAbuseInvestigations)
       .set(updateData)
       .where(and(eq(marketAbuseInvestigations.id, id), eq(marketAbuseInvestigations.orgId, orgId)))
       .returning();
-    
+
     return investigation || null;
   },
 
@@ -491,19 +537,22 @@ export const marketAbuseService = {
 
     const results: MarketAbusePattern[] = [];
     for (const pattern of defaultPatterns) {
-      const existing = await db.select()
+      const existing = await db
+        .select()
         .from(marketAbusePatterns)
         .where(
           orgId
             ? and(
                 eq(marketAbusePatterns.organizationId, orgId),
-                eq(marketAbusePatterns.patternType, pattern.patternType)
+                eq(marketAbusePatterns.patternType, pattern.patternType),
               )
-            : eq(marketAbusePatterns.patternType, pattern.patternType)
+            : eq(marketAbusePatterns.patternType, pattern.patternType),
         );
-      
+
       if (existing.length === 0) {
-        const [created] = await db.insert(marketAbusePatterns).returning()
+        const [created] = await db
+          .insert(marketAbusePatterns)
+          .returning()
           .values(pattern)
           .returning();
         results.push(created);
@@ -511,19 +560,17 @@ export const marketAbuseService = {
         results.push(existing[0]);
       }
     }
-    
+
     return results;
   },
 
   async seedSampleInvestigations(): Promise<MarketAbuseInvestigation[]> {
-    const alerts = await db.select()
-      .from(marketAbuseAlerts)
-      .limit(5);
-    
+    const alerts = await db.select().from(marketAbuseAlerts).limit(5);
+
     if (alerts.length === 0) {
       return [];
     }
-    
+
     const sampleInvestigations: InsertMarketAbuseInvestigation[] = [
       {
         alertId: alerts[0]?.id || 1,
@@ -543,25 +590,29 @@ export const marketAbuseService = {
         alertId: alerts[2]?.id || 3,
         investigatorId: 1,
         status: "closed_confirmed",
-        findings: "Confirmed wash trading pattern between related wallets. Volume manipulation detected.",
+        findings:
+          "Confirmed wash trading pattern between related wallets. Volume manipulation detected.",
         recommendedAction: "File SAR with FinCEN. Block wallet addresses from platform.",
       },
     ];
 
     const results: MarketAbuseInvestigation[] = [];
     for (const inv of sampleInvestigations) {
-      const existing = await db.select()
+      const existing = await db
+        .select()
         .from(marketAbuseInvestigations)
         .where(eq(marketAbuseInvestigations.alertId, inv.alertId));
-      
+
       if (existing.length === 0) {
-        const [created] = await db.insert(marketAbuseInvestigations).returning()
+        const [created] = await db
+          .insert(marketAbuseInvestigations)
+          .returning()
           .values(inv)
           .returning();
         results.push(created);
       }
     }
-    
+
     return results;
   },
 };

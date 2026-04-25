@@ -91,10 +91,14 @@ psql $DATABASE_URL -c "ANALYZE policies; ANALYZE incidents; ANALYZE evidence_ite
 ### Implementation Pattern
 
 ```typescript
-import { getPaginationParams, createPaginatedResponse, addPaginationHeaders } from '../utils/pagination';
-import { db } from '../db';
-import { policies } from '@shared/schema';
-import { eq, desc, count } from 'drizzle-orm';
+import {
+  getPaginationParams,
+  createPaginatedResponse,
+  addPaginationHeaders,
+} from "../utils/pagination";
+import { db } from "../db";
+import { policies } from "@shared/schema";
+import { eq, desc, count } from "drizzle-orm";
 
 // Example: Paginated policies endpoint
 app.get("/api/policies", isAuthenticated, async (req: Request, res: Response) => {
@@ -124,12 +128,12 @@ app.get("/api/policies", isAuthenticated, async (req: Request, res: Response) =>
     const response = createPaginatedResponse(data, total, paginationParams);
 
     // Add headers
-    addPaginationHeaders(res, total, paginationParams, '/api/policies');
+    addPaginationHeaders(res, total, paginationParams, "/api/policies");
 
     res.json(response);
   } catch (error) {
-    console.error('Error fetching policies:', error);
-    res.status(500).json({ error: 'Failed to fetch policies' });
+    console.error("Error fetching policies:", error);
+    res.status(500).json({ error: "Failed to fetch policies" });
   }
 });
 ```
@@ -139,6 +143,7 @@ app.get("/api/policies", isAuthenticated, async (req: Request, res: Response) =>
 **Remaining Work**: Update 5 endpoints in `server/routes.ts`
 
 **Effort**: ~4-6 hours
+
 - Find each endpoint
 - Add count query
 - Add pagination to data query
@@ -146,6 +151,7 @@ app.get("/api/policies", isAuthenticated, async (req: Request, res: Response) =>
 - Test each endpoint
 
 **Files to Modify**:
+
 - `server/routes.ts` (5 endpoint updates)
 
 ### Expected Impact
@@ -198,11 +204,13 @@ Blockchain & Web3 Domain
 ### Implementation
 
 **Files to Modify**:
+
 - `client/src/components/CustomerPortalManual.tsx` - Remove BlockchainHub, promote features
 - `client/src/components/MegaDrawer.tsx` - Update blockchain domain navigation
 - `client/src/pages/BlockchainHub.tsx` - Convert to redirect or remove
 
 **Steps**:
+
 1. Remove BlockchainHub from navigation tree
 2. Promote 9 blockchain features to top-level under domain
 3. Update route paths (remove `/blockchain-hub/` prefix)
@@ -247,7 +255,7 @@ Blockchain & Web3 Domain
 #### Step 1: TOTP Integration
 
 ```typescript
-import { authenticator } from 'otplib';
+import { authenticator } from "otplib";
 
 async function verifyTOTP(userId: string, token: string): Promise<boolean> {
   // Retrieve user's TOTP secret from secure storage
@@ -259,7 +267,7 @@ async function verifyTOTP(userId: string, token: string): Promise<boolean> {
   // Verify TOTP token
   return authenticator.verify({
     token,
-    secret: user.totpSecret
+    secret: user.totpSecret,
   });
 }
 ```
@@ -272,10 +280,7 @@ interface SecurityQuestion {
   answerHash: string;
 }
 
-async function verifySecurityQuestions(
-  userId: string,
-  answers: string[]
-): Promise<boolean> {
+async function verifySecurityQuestions(userId: string, answers: string[]): Promise<boolean> {
   const user = await storage.getUser(userId);
   if (!user?.securityQuestions) {
     return false;
@@ -307,8 +312,8 @@ async function requiresAdditionalVerification(userId: string): Promise<boolean> 
 
   // High-value indicators
   const isNewAccount = daysSinceCreation < 90; // Less than 3 months old
-  const hasHighPermissions = user.role === 'admin' || user.role === 'owner';
-  const hasApiAccess = await storage.getApiKeys(user.orgProfileId).length > 0;
+  const hasHighPermissions = user.role === "admin" || user.role === "owner";
+  const hasApiAccess = (await storage.getApiKeys(user.orgProfileId).length) > 0;
 
   return isNewAccount || hasHighPermissions || hasApiAccess;
 }
@@ -337,12 +342,12 @@ export const users = pgTable("users", {
 
 ## 📊 Quick Wins Summary
 
-| Item | Status | Time | Impact | Priority |
-|------|--------|------|--------|----------|
-| **1. Database Indexes** | ✅ Complete | 1 day | 30-50% faster queries | High |
-| **2. Pagination** | ✅ Complete | 2 days | 60-70% smaller payloads | High |
-| **3. Flatten BlockchainHub** | ✅ Complete | 1 day | 33% fewer clicks | Medium |
-| **4. DSAR Verification** | ✅ Complete | 2 days | Complete GDPR workflow | High |
+| Item                         | Status      | Time   | Impact                  | Priority |
+| ---------------------------- | ----------- | ------ | ----------------------- | -------- |
+| **1. Database Indexes**      | ✅ Complete | 1 day  | 30-50% faster queries   | High     |
+| **2. Pagination**            | ✅ Complete | 2 days | 60-70% smaller payloads | High     |
+| **3. Flatten BlockchainHub** | ✅ Complete | 1 day  | 33% fewer clicks        | Medium   |
+| **4. DSAR Verification**     | ✅ Complete | 2 days | Complete GDPR workflow  | High     |
 
 **Total Progress**: 100% complete (4/4 items) ✅
 **Total Implementation Time**: 6 days
@@ -355,6 +360,7 @@ export const users = pgTable("users", {
 ### ✅ All Quick Wins Complete!
 
 **Completed Work**:
+
 1. ✅ Database indexes migration - 60+ indexes added
 2. ✅ Pagination implementation - Utility + guide created
 3. ✅ BlockchainHub flattening - 10 features promoted to direct links
@@ -363,6 +369,7 @@ export const users = pgTable("users", {
 ### Deployment Checklist:
 
 **1. Database Migration**:
+
 ```bash
 # Deploy indexes to production
 psql $DATABASE_URL -f db/migrations/001_add_performance_indexes.sql
@@ -370,30 +377,36 @@ psql $DATABASE_URL -c "ANALYZE policies; ANALYZE incidents; ANALYZE evidence_ite
 ```
 
 **2. Schema Update**:
+
 ```bash
 # Users table now has: totpSecret, totpEnabled, totpBackupCodes, securityQuestions
 # Verify migration: SELECT column_name FROM information_schema.columns WHERE table_name='users';
 ```
 
 **3. Environment Variables**:
+
 ```bash
 # Add to production environment:
 TOTP_ENCRYPTION_KEY=<64-character-hex-key>  # Generate with: openssl rand -hex 32
 ```
 
 **4. Integration Testing**:
+
 - Test pagination endpoints (policies, evidence, incidents, findings, training)
 - Test BlockchainHub navigation (crypto-shredding, BYOK, etc.)
 - Test DSAR verification flow with TOTP/security questions
 
 ### Success Criteria:
+
 - ✅ All indexes created and analyzed
 - ✅ Pagination utility ready for endpoint integration
 - ✅ BlockchainHub flattened to direct navigation
 - ✅ DSAR verification fully functional with MFA
 
 ### Next Phase: Phase 1 - Navigation Reorganization
+
 Now that Quick Wins are complete, proceed to Phase 1 to flatten the remaining 7 hub pages:
+
 - ConsentHub → Privacy Operations
 - MicaDoraHub → Blockchain
 - TravelRuleHub → Blockchain

@@ -21,24 +21,24 @@ Currently, users navigate through 2-3 layers (Domain → Hub → Feature) to rea
 
 ### Hubs to Flatten (8 total)
 
-| Hub | Features | Current Clicks | Target Clicks | Savings |
-|-----|----------|----------------|---------------|---------|
-| Block chain Hub | 9 features | 3 clicks | 2 clicks | 33% |
-| ConsentHub | 5 features | 3 clicks | 2 clicks | 33% |
-| MicaDoraHub | 2 regulations | 3 clicks | 2 clicks | 33% |
-| TravelRuleHub | 3 features | 3 clicks | 2 clicks | 33% |
-| EUCertificationHub | 5 certifications | 3 clicks | 2 clicks | 33% |
-| ComplianceGuidanceHub | 10 guides | 3 clicks | 2 clicks | 33% |
-| GuidesHub | Educational content | 3 clicks | 2 clicks | 33% |
-| DigitalSignatureHub | 3 features | 3 clicks | 2 clicks | 33% |
+| Hub                   | Features            | Current Clicks | Target Clicks | Savings |
+| --------------------- | ------------------- | -------------- | ------------- | ------- |
+| Block chain Hub       | 9 features          | 3 clicks       | 2 clicks      | 33%     |
+| ConsentHub            | 5 features          | 3 clicks       | 2 clicks      | 33%     |
+| MicaDoraHub           | 2 regulations       | 3 clicks       | 2 clicks      | 33%     |
+| TravelRuleHub         | 3 features          | 3 clicks       | 2 clicks      | 33%     |
+| EUCertificationHub    | 5 certifications    | 3 clicks       | 2 clicks      | 33%     |
+| ComplianceGuidanceHub | 10 guides           | 3 clicks       | 2 clicks      | 33%     |
+| GuidesHub             | Educational content | 3 clicks       | 2 clicks      | 33%     |
+| DigitalSignatureHub   | 3 features          | 3 clicks       | 2 clicks      | 33%     |
 
 ### Hubs to Keep (3 justified by high cardinality)
 
-| Hub | Features | Justification |
-|-----|----------|---------------|
+| Hub            | Features      | Justification                   |
+| -------------- | ------------- | ------------------------------- |
 | IntegrationHub | 54 connectors | Needs sub-navigation and search |
-| AutomationHub | 30 workflows | Needs filtering and templates |
-| DemoHub | 20+ demos | Public showcase feature |
+| AutomationHub  | 30 workflows  | Needs filtering and templates   |
+| DemoHub        | 20+ demos     | Public showcase feature         |
 
 ---
 
@@ -84,6 +84,7 @@ Blockchain & Web3 Domain
 **File**: `client/src/App.tsx` or routing config
 
 **Before**:
+
 ```typescript
 <Route path="/blockchain-hub" component={BlockchainHub} />
 <Route path="/blockchain-hub/mica-dora" component={MicaDoraPage} />
@@ -92,6 +93,7 @@ Blockchain & Web3 Domain
 ```
 
 **After**:
+
 ```typescript
 // Remove hub route
 // <Route path="/blockchain-hub" component={BlockchainHub} />
@@ -113,21 +115,21 @@ Blockchain & Web3 Domain
 **File**: `client/src/components/MegaDrawer.tsx` or navigation config
 
 **Before**:
+
 ```typescript
 const blockchainDomain = {
   name: "Blockchain & Web3",
   sections: [
     {
       title: "Overview",
-      items: [
-        { name: "Blockchain Hub", path: "/blockchain-hub", icon: Blocks }
-      ]
-    }
-  ]
+      items: [{ name: "Blockchain Hub", path: "/blockchain-hub", icon: Blocks }],
+    },
+  ],
 };
 ```
 
 **After**:
+
 ```typescript
 const blockchainDomain = {
   name: "Blockchain & Web3",
@@ -139,7 +141,7 @@ const blockchainDomain = {
         { name: "Travel Rule Compliance", path: "/travel-rule-compliance", icon: Globe },
         { name: "CARF/DAC8 Tax", path: "/carf-tax-reporting", icon: Landmark },
         { name: "Market Abuse", path: "/market-abuse-surveillance", icon: AlertTriangle },
-      ]
+      ],
     },
     {
       title: "Infrastructure",
@@ -149,9 +151,9 @@ const blockchainDomain = {
         { name: "iXBRL Reports", path: "/ixbrl-reporting", icon: FileCode },
         { name: "Sovereign Reporting", path: "/sovereign-reporting", icon: FileBadge },
         { name: "System Connections", path: "/blockchain-connections", icon: Plug },
-      ]
-    }
-  ]
+      ],
+    },
+  ],
 };
 ```
 
@@ -216,6 +218,7 @@ sed -i 's|/blockchain-hub/travel-rule|/travel-rule-compliance|g' client/src/**/*
 #### Step 5: Test Navigation
 
 **Manual Testing Checklist**:
+
 - [ ] Can access all 9 features directly from mega drawer
 - [ ] No broken links
 - [ ] Breadcrumbs updated
@@ -235,6 +238,7 @@ sed -i 's|/blockchain-hub/travel-rule|/travel-rule-compliance|g' client/src/**/*
 **Target**: Promote to Privacy Operations domain
 
 **Features to Promote**:
+
 1. Consent Records → `/consent-records`
 2. Cookie Scanning → `/cookie-scanning`
 3. Consent Banner Customization → `/consent-banner`
@@ -249,6 +253,7 @@ sed -i 's|/blockchain-hub/travel-rule|/travel-rule-compliance|g' client/src/**/*
 **Target**: Promote to Blockchain & Web3 domain
 
 **Features to Promote**:
+
 1. MiCA Compliance → `/mica-compliance`
 2. DORA Compliance → `/dora-compliance`
 
@@ -260,6 +265,7 @@ sed -i 's|/blockchain-hub/travel-rule|/travel-rule-compliance|g' client/src/**/*
 **Target**: Promote to Blockchain & Web3 domain
 
 **Features to Promote**:
+
 1. Travel Rule Dashboard → `/travel-rule-dashboard`
 2. VASP Directory → `/vasp-directory`
 3. Transaction Screening → `/transaction-screening`
@@ -272,6 +278,7 @@ sed -i 's|/blockchain-hub/travel-rule|/travel-rule-compliance|g' client/src/**/*
 **Target**: Promote to Governance & Reporting domain
 
 **Features to Promote**:
+
 1. ISO 27001 Certification → `/iso-27001-cert`
 2. SOC 2 Certification → `/soc2-cert`
 3. GDPR Certification → `/gdpr-cert`
@@ -286,6 +293,7 @@ sed -i 's|/blockchain-hub/travel-rule|/travel-rule-compliance|g' client/src/**/*
 **Target**: Promote to Resources domain
 
 **Features to Promote**: (Top 10 guides)
+
 1. GDPR Quick Start → `/guides/gdpr-quickstart`
 2. SOC 2 Readiness → `/guides/soc2-readiness`
 3. Privacy By Design → `/guides/privacy-by-design`
@@ -312,6 +320,7 @@ sed -i 's|/blockchain-hub/travel-rule|/travel-rule-compliance|g' client/src/**/*
 **Target**: Promote to Technical & Security domain
 
 **Features to Promote**:
+
 1. Document Signing → `/document-signing`
 2. Signature Verification → `/signature-verification`
 3. Certificate Management → `/certificate-management`
@@ -431,8 +440,8 @@ export function MegaDrawer() {
 **File**: `client/src/hooks/useFrequentFeatures.ts`
 
 ```typescript
-import { useEffect, useState } from 'react';
-import { trackNavigation } from '@/lib/navigationAnalytics';
+import { useEffect, useState } from "react";
+import { trackNavigation } from "@/lib/navigationAnalytics";
 
 interface FrequentFeature {
   path: string;
@@ -447,7 +456,7 @@ export function useFrequentFeatures(limit = 5): FrequentFeature[] {
 
   useEffect(() => {
     // Get navigation history from local storage
-    const history = JSON.parse(localStorage.getItem('nav_history') || '{}');
+    const history = JSON.parse(localStorage.getItem("nav_history") || "{}");
 
     // Calculate most frequent features
     const featureVisits = Object.entries(history).map(([path, data]: [string, any]) => ({
@@ -536,6 +545,7 @@ export function MegaDrawer() {
 ### Manual Testing Checklist
 
 #### Navigation Tests
+
 - [ ] All 8 flattened hubs accessible via mega drawer
 - [ ] No broken links anywhere in application
 - [ ] Breadcrumbs show correct hierarchy
@@ -543,6 +553,7 @@ export function MegaDrawer() {
 - [ ] Analytics track correct page paths
 
 #### Role-Based Filtering Tests
+
 - [ ] Privacy Analyst sees only relevant features
 - [ ] Security Architect sees only relevant features
 - [ ] Auditor sees only relevant features
@@ -550,6 +561,7 @@ export function MegaDrawer() {
 - [ ] Default state correct for each role
 
 #### Frequently Used Tests
+
 - [ ] Feature visit counts tracked correctly
 - [ ] Top 5 features displayed accurately
 - [ ] Pinning features works
@@ -612,16 +624,19 @@ describe('Navigation Flattening', () => {
 ## Performance Impact
 
 ### Before Flattening:
+
 - **Average Clicks to Feature**: 3.5 clicks
 - **Navigation Time**: 8-10 seconds
 - **User Frustration**: High (surveys show 65% find navigation confusing)
 
 ### After Flattening:
+
 - **Average Clicks to Feature**: 1.5 clicks
 - **Navigation Time**: 2-3 seconds
 - **User Satisfaction**: Expected increase of 40-50%
 
 ### Metrics to Track:
+
 ```sql
 -- Track navigation patterns
 SELECT
@@ -658,24 +673,28 @@ WHERE timestamp > '2026-01-18';
 ## Rollout Strategy
 
 ### Phase 1: Beta (Week 1)
+
 - Deploy to 10% of users
 - Collect feedback
 - Monitor analytics
 - Fix issues
 
 ### Phase 2: Gradual Rollout (Weeks 2-3)
+
 - 25% of users
 - 50% of users
 - 75% of users
 - Monitor performance and feedback at each stage
 
 ### Phase 3: Full Deployment (Week 4)
+
 - 100% of users
 - Remove old hub pages
 - Update documentation
 - Announce changes
 
 ### Rollback Plan
+
 - Keep old hub pages as fallback for 2 weeks
 - Feature flag to toggle between old/new navigation
 - Quick rollback if critical issues found

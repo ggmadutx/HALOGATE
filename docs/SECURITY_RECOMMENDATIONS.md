@@ -24,6 +24,7 @@ FILE_ENCRYPTION_KEY=<newly-generated-key>
 ### 2. Verify Environment Variables in Production
 
 **Checklist:**
+
 - [ ] `SESSION_SECRET` is a strong random value (min 32 chars)
 - [ ] `DATABASE_URL` uses SSL connection (`?sslmode=require`)
 - [ ] `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` are set
@@ -33,6 +34,7 @@ FILE_ENCRYPTION_KEY=<newly-generated-key>
 - [ ] `FRONTEND_URL` is set correctly for CORS
 
 **Generate strong secrets:**
+
 ```bash
 # Session secret (64 chars)
 openssl rand -base64 48
@@ -48,11 +50,13 @@ openssl rand -base64 48
 **Current Status:** HSTS headers are already configured but only enabled in production mode.
 
 **Action Required:**
+
 - Ensure application runs behind HTTPS load balancer/proxy
 - Verify `NODE_ENV=production` is set
 - Test HSTS headers are present
 
 **Verification:**
+
 ```bash
 curl -I https://yourdomain.com | grep -i strict-transport-security
 # Should return: Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
@@ -72,24 +76,24 @@ curl -I https://yourdomain.com | grep -i strict-transport-security
 // server/middleware/errorHandler.ts
 export function sanitizeErrors(err: any, req: Request, res: Response, next: NextFunction) {
   // Log full error internally
-  logger.error('Request failed', {
+  logger.error("Request failed", {
     error: err,
     stack: err.stack,
     path: req.path,
     method: req.method,
     userId: (req as any).user?.id,
-    requestId: req.headers['x-request-id'],
+    requestId: req.headers["x-request-id"],
   });
 
   // Return sanitized error to client
   const statusCode = err.status || err.statusCode || 500;
-  const message = err.message || 'Internal Server Error';
+  const message = err.message || "Internal Server Error";
 
-  if (process.env.NODE_ENV === 'production') {
+  if (process.env.NODE_ENV === "production") {
     // Never expose stack traces in production
     res.status(statusCode).json({
-      error: statusCode >= 500 ? 'Internal Server Error' : message,
-      requestId: req.headers['x-request-id'],
+      error: statusCode >= 500 ? "Internal Server Error" : message,
+      requestId: req.headers["x-request-id"],
       timestamp: new Date().toISOString(),
     });
   } else {
@@ -97,7 +101,7 @@ export function sanitizeErrors(err: any, req: Request, res: Response, next: Next
     res.status(statusCode).json({
       error: message,
       stack: err.stack,
-      requestId: req.headers['x-request-id'],
+      requestId: req.headers["x-request-id"],
     });
   }
 }
@@ -115,6 +119,7 @@ app.use(sanitizeErrors);
 **Current State:** Crypto-shredding service has KMS integration ready but may be using demo/mock mode.
 
 **Recommendation:**
+
 1. Create KMS Customer Master Key (CMK) in AWS
 2. Set up IAM role with KMS permissions
 3. Configure application to use real KMS
@@ -150,9 +155,7 @@ const client = new SecretsManagerClient({ region: process.env.AWS_REGION });
 
 export async function getSecret(secretName: string): Promise<string> {
   try {
-    const response = await client.send(
-      new GetSecretValueCommand({ SecretId: secretName })
-    );
+    const response = await client.send(new GetSecretValueCommand({ SecretId: secretName }));
     return response.SecretString!;
   } catch (error) {
     console.error(`Failed to retrieve secret ${secretName}:`, error);
@@ -161,11 +164,12 @@ export async function getSecret(secretName: string): Promise<string> {
 }
 
 // Usage
-const dbPassword = await getSecret('prod/db/password');
-const apiKey = await getSecret('prod/openai/api-key');
+const dbPassword = await getSecret("prod/db/password");
+const apiKey = await getSecret("prod/openai/api-key");
 ```
 
 **Benefits:**
+
 - Automatic secret rotation
 - Audit trail for secret access
 - Encrypted at rest with KMS
@@ -183,12 +187,12 @@ const apiKey = await getSecret('prod/openai/api-key');
 
 ```typescript
 // server/middleware/requestId.ts
-import { nanoid } from 'nanoid';
+import { nanoid } from "nanoid";
 
 export function requestIdMiddleware(req: Request, res: Response, next: NextFunction) {
-  const requestId = req.headers['x-request-id'] as string || nanoid();
-  req.headers['x-request-id'] = requestId;
-  res.setHeader('X-Request-ID', requestId);
+  const requestId = (req.headers["x-request-id"] as string) || nanoid();
+  req.headers["x-request-id"] = requestId;
+  res.setHeader("X-Request-ID", requestId);
   next();
 }
 
@@ -196,13 +200,14 @@ export function requestIdMiddleware(req: Request, res: Response, next: NextFunct
 app.use(requestIdMiddleware);
 
 // Use in all logs
-logger.info('Processing request', {
-  requestId: req.headers['x-request-id'],
+logger.info("Processing request", {
+  requestId: req.headers["x-request-id"],
   path: req.path,
 });
 ```
 
 **Benefits:**
+
 - Trace requests across services
 - Easier debugging
 - Better customer support (share request ID with users)
@@ -231,12 +236,12 @@ export function checkSecurityThresholds() {
   // Check failed auth attempts
   const failedAuthCount = getFailedAuthCount(1); // last 1 hour
   if (failedAuthCount > ALERT_THRESHOLDS.FAILED_AUTH_ATTEMPTS) {
-    sendAlert('security', 'High failed authentication rate', {
+    sendAlert("security", "High failed authentication rate", {
       count: failedAuthCount,
       threshold: ALERT_THRESHOLDS.FAILED_AUTH_ATTEMPTS,
     });
   }
-  
+
   // Similar checks for other metrics
 }
 
@@ -253,6 +258,7 @@ setInterval(checkSecurityThresholds, 5 * 60 * 1000);
 **Current State:** Sentry is integrated but needs production DSN.
 
 **Action Required:**
+
 1. Create Sentry project at https://sentry.io
 2. Add DSN to environment variables
 3. Verify error reporting
@@ -308,11 +314,13 @@ echo "=== Security Check Complete ==="
 **Recommendation:** Conduct lightweight pen-testing monthly:
 
 **Tools:**
+
 - OWASP ZAP (automated scanning)
 - Burp Suite (manual testing)
 - SQLMap (SQL injection testing)
 
 **Focus Areas:**
+
 - Authentication bypass attempts
 - Authorization flaws
 - SQL injection
@@ -334,14 +342,12 @@ echo "=== Security Check Complete ==="
 
 ```typescript
 // server/db.ts
-export const pool = new Pool({ 
+export const pool = new Pool({
   connectionString,
-  ssl: process.env.NODE_ENV === 'production' 
-    ? { rejectUnauthorized: true } 
-    : false,
+  ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: true } : false,
   max: 10,
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 2000
+  connectionTimeoutMillis: 2000,
 });
 ```
 
@@ -355,16 +361,16 @@ export const pool = new Pool({
 
 ```typescript
 // server/db.ts
-pool.on('connect', (client) => {
-  client.on('query', (query) => {
+pool.on("connect", (client) => {
+  client.on("query", (query) => {
     const startTime = Date.now();
-    
-    client.on('queryEnd', () => {
+
+    client.on("queryEnd", () => {
       const duration = Date.now() - startTime;
-      
+
       // Log slow queries (> 1 second)
       if (duration > 1000) {
-        logger.warn('Slow query detected', {
+        logger.warn("Slow query detected", {
           query: query.text,
           duration,
         });
@@ -437,29 +443,29 @@ echo "Backup complete: $BACKUP_FILE"
 ```typescript
 // server/middleware/ipAllowlist.ts
 const ADMIN_IPS = [
-  '1.2.3.4',  // Office IP
-  '5.6.7.8',  // VPN IP
+  "1.2.3.4", // Office IP
+  "5.6.7.8", // VPN IP
 ];
 
 export function requireAdminIP(req: Request, res: Response, next: NextFunction) {
   const clientIP = req.ip || req.socket.remoteAddress;
-  
+
   if (!ADMIN_IPS.includes(clientIP)) {
-    logger.warn('Admin access denied - IP not allowlisted', {
+    logger.warn("Admin access denied - IP not allowlisted", {
       ip: clientIP,
       path: req.path,
     });
     return res.status(403).json({
-      error: 'Access denied',
-      message: 'Admin access restricted',
+      error: "Access denied",
+      message: "Admin access restricted",
     });
   }
-  
+
   next();
 }
 
 // Apply to admin routes
-app.use('/api/admin', requireAdminIP);
+app.use("/api/admin", requireAdminIP);
 ```
 
 **Priority:** LOW (if no admin routes exposed)
@@ -502,24 +508,28 @@ app.use('/api/admin', requireAdminIP);
 ## Summary of Priorities
 
 ### Critical (Complete Before Launch)
+
 1. ✅ Rotate FILE_ENCRYPTION_KEY
 2. ✅ Verify all environment variables set correctly
 3. ✅ Enable HTTPS/HSTS in production
 4. Set up Sentry for error monitoring
 
 ### High Priority (Within 30 Days)
+
 5. Configure AWS KMS for production
 6. Enable PostgreSQL SSL connections
 7. Implement automated database backups
 8. Set up security event monitoring
 
 ### Medium Priority (Within 90 Days)
+
 9. Migrate secrets to AWS Secrets Manager
 10. Implement global error sanitization
 11. Set up monthly penetration testing
 12. Conduct disaster recovery test
 
 ### Low Priority (Nice to Have)
+
 13. Add request ID tracking
 14. Implement database query monitoring
 15. Add IP allowlisting for admin routes

@@ -16,19 +16,19 @@ Comprehensive integration test suite to verify tenant isolation across all major
 
 ### 11 Test Categories
 
-| Category | Tests | Purpose |
-|----------|-------|---------|
-| **1. Policy Tenant Isolation** | 4 tests | Verify policy queries filtered by org |
-| **2. Breach Incident Isolation** | 3 tests | Ensure incidents isolated per tenant |
-| **3. Vendor Registry Isolation** | 4 tests | Verify vendor tenant filtering |
-| **4. DSAR Request Isolation** | 3 tests | Validate DSAR tenant scoping |
-| **5. Training Progress Isolation** | 2 tests | Ensure training data isolated |
-| **6. User Management Isolation** | 3 tests | Verify user queries filtered |
-| **7. Query Parameter Prevention** | 2 tests | Test CRITICAL-3 fix |
-| **8. Platform Admin Controls** | 4 tests | Validate admin access |
-| **9. Blockchain Isolation (MiCA-DORA)** | 3 tests | Test blockchain security fixes |
-| **10. Database-Level Verification** | 3 tests | Verify schema/indexes/FKs |
-| **11. Cross-Tenant Leakage Prevention** | 3 tests | Ultimate security validation |
+| Category                                | Tests   | Purpose                               |
+| --------------------------------------- | ------- | ------------------------------------- |
+| **1. Policy Tenant Isolation**          | 4 tests | Verify policy queries filtered by org |
+| **2. Breach Incident Isolation**        | 3 tests | Ensure incidents isolated per tenant  |
+| **3. Vendor Registry Isolation**        | 4 tests | Verify vendor tenant filtering        |
+| **4. DSAR Request Isolation**           | 3 tests | Validate DSAR tenant scoping          |
+| **5. Training Progress Isolation**      | 2 tests | Ensure training data isolated         |
+| **6. User Management Isolation**        | 3 tests | Verify user queries filtered          |
+| **7. Query Parameter Prevention**       | 2 tests | Test CRITICAL-3 fix                   |
+| **8. Platform Admin Controls**          | 4 tests | Validate admin access                 |
+| **9. Blockchain Isolation (MiCA-DORA)** | 3 tests | Test blockchain security fixes        |
+| **10. Database-Level Verification**     | 3 tests | Verify schema/indexes/FKs             |
+| **11. Cross-Tenant Leakage Prevention** | 3 tests | Ultimate security validation          |
 
 **Total Tests**: 34 comprehensive security tests
 
@@ -37,21 +37,25 @@ Comprehensive integration test suite to verify tenant isolation across all major
 ## 🔒 Security Vulnerabilities Tested
 
 ### CRITICAL-1: Schema Column Mismatch
+
 - ✅ Verifies all tables use correct `orgProfileId` column
 - ✅ Tests database schema via information_schema queries
 - ✅ Validates foreign key constraints exist
 
 ### CRITICAL-2: Chain Evidence Tenant Isolation
+
 - ✅ Verifies blockchain endpoints filter by orgProfileId
 - ✅ Tests MiCA obligations, artifacts, ICT controls
 
 ### CRITICAL-3: Query Parameter Manipulation
+
 - ✅ **PRIMARY TEST**: Verifies orgProfileId NOT trusted from query params
 - ✅ Simulates malicious user trying to access other org data
 - ✅ Validates direct ID access requires ownership check
 - ✅ Tests MiCA-DORA artifact/control endpoints
 
 ### SQL Injection Prevention
+
 - ✅ Tests malicious orgProfileId values
 - ✅ Verifies parameterized queries protect against injection
 
@@ -60,15 +64,18 @@ Comprehensive integration test suite to verify tenant isolation across all major
 ## 🧪 Test Data Structure
 
 ### Organizations Created
+
 - **Org A** (`test-org-a-isolation`) - Technology, 50-200 employees
 - **Org B** (`test-org-b-isolation`) - Finance, 200-500 employees
 
 ### Users Created
+
 - **User A** - Admin in Org A
 - **User B** - Admin in Org B
 - **Platform Admin** - Halogate admin (no org)
 
 ### Test Resources Per Org
+
 - 1 Policy
 - 1 Breach Incident
 - 1 Vendor
@@ -159,6 +166,7 @@ Duration  ~5-10s
 **Purpose**: Verify policy queries are properly scoped to organization
 
 **Tests**:
+
 - User A sees only Org A policies
 - User B sees only Org B policies
 - Platform admin sees all policies
@@ -173,6 +181,7 @@ Duration  ~5-10s
 **Purpose**: Ensure incident data cannot leak between tenants
 
 **Tests**:
+
 - Incidents filtered by orgProfileId
 - Cross-tenant ID access prevented
 - Incident counts isolated per org
@@ -186,6 +195,7 @@ Duration  ~5-10s
 **Purpose**: Verify vendor data properly scoped to tenant
 
 **Tests**:
+
 - Vendor queries filtered by org
 - Direct vendor access blocked across tenants
 - NO vendors with NULL orgProfileId exist
@@ -199,6 +209,7 @@ Duration  ~5-10s
 **Purpose**: Validate DSAR privacy request isolation
 
 **Tests**:
+
 - DSAR requests filtered by org
 - Direct ID access shows org mismatch
 - Query filtering prevents cross-tenant access
@@ -212,6 +223,7 @@ Duration  ~5-10s
 **Purpose**: Ensure training data doesn't leak between orgs
 
 **Tests**:
+
 - Training progress scoped to org
 - No overlap in user IDs between orgs
 
@@ -224,6 +236,7 @@ Duration  ~5-10s
 **Purpose**: Verify user queries respect tenant boundaries
 
 **Tests**:
+
 - User lists filtered by org
 - Cross-tenant user access prevented
 - Platform admin sees all users
@@ -237,6 +250,7 @@ Duration  ~5-10s
 **Purpose**: **TEST CRITICAL-3 FIX** - Verify orgProfileId not trusted from query params
 
 **Tests**:
+
 - Simulates malicious query parameter manipulation
 - Verifies policies completely isolated
 - Validates resource ownership on direct ID access
@@ -244,6 +258,7 @@ Duration  ~5-10s
 **Critical**: Primary test for blockchain security vulnerability fix
 
 **Attack Scenario Tested**:
+
 ```http
 # Malicious user from Org A tries to access Org B data
 GET /api/mica-dora/artifacts?orgProfileId=org-b-id HTTP/1.1
@@ -259,6 +274,7 @@ Authorization: Bearer <org-a-token>
 **Purpose**: Verify platform admins can access all organizations
 
 **Tests**:
+
 - Admin sees all policies
 - Admin sees all vendors
 - Admin sees all DSAR requests
@@ -273,6 +289,7 @@ Authorization: Bearer <org-a-token>
 **Purpose**: **TEST BLOCKCHAIN SECURITY FIXES** - Verify MiCA/DORA endpoints secure
 
 **Tests**:
+
 - MiCA obligations filtered by org
 - Compliance artifacts isolated per tenant
 - ICT controls scoped to organization
@@ -280,6 +297,7 @@ Authorization: Bearer <org-a-token>
 **Critical**: Tests fix for CRITICAL-3 blockchain vulnerability
 
 **Vulnerabilities Fixed**:
+
 - Query parameter bypass in `/api/mica-dora/artifacts`
 - Query parameter bypass in `/api/mica-dora/ict-controls`
 
@@ -290,6 +308,7 @@ Authorization: Bearer <org-a-token>
 **Purpose**: Verify database schema properly supports tenant isolation
 
 **Tests**:
+
 - All major tables have orgProfileId column
 - Indexes exist for tenant filtering performance
 - Foreign key constraints enforce data integrity
@@ -297,6 +316,7 @@ Authorization: Bearer <org-a-token>
 **Critical**: Validates database migration completed successfully
 
 **Tables Verified**:
+
 - policies
 - breach_incidents
 - vendor_registry
@@ -311,6 +331,7 @@ Authorization: Bearer <org-a-token>
 **Purpose**: **ULTIMATE SECURITY TEST** - Zero data leakage validation
 
 **Tests**:
+
 - Absolute zero overlap in resource IDs between orgs
 - SQL injection prevention via orgProfileId
 - Audit logging for cross-tenant attempts
@@ -318,13 +339,14 @@ Authorization: Bearer <org-a-token>
 **Critical**: Final validation that tenant isolation is 100% effective
 
 **Verification**:
+
 ```typescript
 // Get all data for both orgs
 const dataOrgA = await getAllData(orgA.id);
 const dataOrgB = await getAllData(orgB.id);
 
 // Verify ZERO overlap
-const overlap = dataOrgA.filter(id => dataOrgB.includes(id));
+const overlap = dataOrgA.filter((id) => dataOrgB.includes(id));
 expect(overlap.length).toBe(0); // MUST BE ZERO
 ```
 
@@ -335,12 +357,14 @@ expect(overlap.length).toBe(0); // MUST BE ZERO
 ### When to Run
 
 **Required**:
+
 - ✅ Before every production deployment
 - ✅ After any security-related code change
 - ✅ After database schema changes
 - ✅ After adding new API endpoints
 
 **Recommended**:
+
 - ✅ In CI/CD pipeline (automatic)
 - ✅ Weekly security regression testing
 - ✅ After dependency updates
@@ -348,12 +372,14 @@ expect(overlap.length).toBe(0); // MUST BE ZERO
 ### Updating Tests
 
 **Add new tests when**:
+
 1. New features with multi-tenant data added
 2. New API endpoints created
 3. New database tables added
 4. Security vulnerabilities discovered
 
 **Update existing tests when**:
+
 1. Schema changes (column renames, etc.)
 2. Storage method signatures change
 3. Access control logic modified
@@ -365,6 +391,7 @@ expect(overlap.length).toBe(0); // MUST BE ZERO
 ### If Tests Fail
 
 **Policy Isolation Failure**:
+
 ```
 ❌ should return only Org A policies for Org A user
 Expected: [policies with orgProfileId = org-a]
@@ -372,11 +399,13 @@ Received: [policies with mixed orgProfileIds]
 ```
 
 **Action**:
+
 1. Check `storage.getPolicies()` filters by orgProfileId
 2. Verify endpoint passes correct orgProfileId
 3. Check for query parameter manipulation
 
 **Cross-Tenant Leakage Detected**:
+
 ```
 ❌ should have ZERO records accessible across tenants
 Expected: 0 overlapping IDs
@@ -384,6 +413,7 @@ Received: 3 policies accessible by both orgs
 ```
 
 **Action**:
+
 1. **CRITICAL SECURITY ISSUE** - Immediate investigation required
 2. Check storage methods for missing orgProfileId filters
 3. Review recent code changes
@@ -391,6 +421,7 @@ Received: 3 policies accessible by both orgs
 5. DO NOT DEPLOY until fixed
 
 **Query Parameter Bypass**:
+
 ```
 ❌ should NOT trust orgProfileId from query parameters
 Expected: Data filtered by authenticated user's org
@@ -398,6 +429,7 @@ Received: Data filtered by query parameter
 ```
 
 **Action**:
+
 1. This is CRITICAL-3 vulnerability regression
 2. Verify endpoint gets orgProfileId from `req.user` not `req.query`
 3. Check authentication middleware
@@ -426,8 +458,7 @@ const orgProfileId = dbUser?.orgProfileId;
 const policies = await db.select().from(policies);
 
 // ✅ CORRECT - Filtered by organization
-const policies = await db.select().from(policies)
-  .where(eq(policies.orgProfileId, orgProfileId));
+const policies = await db.select().from(policies).where(eq(policies.orgProfileId, orgProfileId));
 ```
 
 ### 3. Validate Resource Ownership
@@ -446,9 +477,7 @@ if (resource.orgProfileId !== user.orgProfileId && !isAdmin) {
 
 ```typescript
 // ✅ Allow admins to see all data
-const data = await getData(
-  req.tenantContext?.isPlatformAdmin ? undefined : orgProfileId
-);
+const data = await getData(req.tenantContext?.isPlatformAdmin ? undefined : orgProfileId);
 ```
 
 ---
@@ -469,6 +498,7 @@ const data = await getData(
 ### Future Coverage
 
 Add tests for:
+
 - [ ] Assessment workflows
 - [ ] Risk registers
 - [ ] Audit findings
@@ -497,6 +527,7 @@ Add tests for:
 ### Production Deployment Approval
 
 **Required**:
+
 - ✅ All 34 tenant isolation tests passing
 - ✅ Zero security test failures
 - ✅ Code review completed
@@ -518,6 +549,7 @@ Add tests for:
 **Status**: ✅ **COMPREHENSIVE TEST SUITE CREATED**
 
 This test suite provides:
+
 - ✅ **Complete tenant isolation validation**
 - ✅ **34 comprehensive security tests**
 - ✅ **Tests for all CRITICAL vulnerabilities**

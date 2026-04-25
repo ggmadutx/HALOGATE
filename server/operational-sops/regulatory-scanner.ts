@@ -7,9 +7,9 @@
  * Reference: COMPLIANCE-SOP-005
  */
 
-import Parser from 'rss-parser';
-import { db } from '../db';
-import { auditLog } from '../db/schema';
+import Parser from "rss-parser";
+import { db } from "../db";
+import { auditLog } from "../db/schema";
 import { logger } from "../logger";
 
 const parser = new Parser();
@@ -18,7 +18,7 @@ interface RSSFeed {
   url: string;
   name: string;
   jurisdiction: string;
-  priority: 'CRITICAL' | 'HIGH' | 'MEDIUM';
+  priority: "CRITICAL" | "HIGH" | "MEDIUM";
 }
 
 interface RegulatoryAlert {
@@ -29,7 +29,7 @@ interface RegulatoryAlert {
   link: string;
   published: Date;
   snippet: string;
-  priority: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+  priority: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
   keywords: string[];
 }
 
@@ -37,10 +37,10 @@ interface RegulatoryAlert {
 const RSS_FEEDS: RSSFeed[] = [
   // EU Regulators
   {
-    url: 'https://edpb.europa.eu/rss.xml',
-    name: 'European Data Protection Board',
-    jurisdiction: 'EU',
-    priority: 'CRITICAL'
+    url: "https://edpb.europa.eu/rss.xml",
+    name: "European Data Protection Board",
+    jurisdiction: "EU",
+    priority: "CRITICAL",
   },
   // Add more feeds as needed
   // Note: Some feeds may require actual working URLs
@@ -48,15 +48,33 @@ const RSS_FEEDS: RSSFeed[] = [
 
 // Privacy and blockchain keywords for filtering
 const PRIVACY_KEYWORDS = [
-  'privacy', 'GDPR', 'CCPA', 'data protection', 'personal data',
-  'consent', 'data breach', 'right to erasure', 'DSAR',
-  'data subject', 'controller', 'processor'
+  "privacy",
+  "GDPR",
+  "CCPA",
+  "data protection",
+  "personal data",
+  "consent",
+  "data breach",
+  "right to erasure",
+  "DSAR",
+  "data subject",
+  "controller",
+  "processor",
 ];
 
 const BLOCKCHAIN_KEYWORDS = [
-  'blockchain', 'cryptocurrency', 'virtual asset', 'VASP',
-  'travel rule', 'MiCA', 'stablecoin', 'DeFi', 'NFT',
-  'crypto', 'digital asset', 'smart contract'
+  "blockchain",
+  "cryptocurrency",
+  "virtual asset",
+  "VASP",
+  "travel rule",
+  "MiCA",
+  "stablecoin",
+  "DeFi",
+  "NFT",
+  "crypto",
+  "digital asset",
+  "smart contract",
 ];
 
 const ALL_KEYWORDS = [...PRIVACY_KEYWORDS, ...BLOCKCHAIN_KEYWORDS];
@@ -65,7 +83,7 @@ const ALL_KEYWORDS = [...PRIVACY_KEYWORDS, ...BLOCKCHAIN_KEYWORDS];
  * Main scanning function - run daily via cron
  */
 export async function scanRegulatoryFeeds(): Promise<RegulatoryAlert[]> {
-  logger.info('🔍 Starting regulatory horizon scan...');
+  logger.info("🔍 Starting regulatory horizon scan...");
 
   const alerts: RegulatoryAlert[] = [];
 
@@ -79,15 +97,15 @@ export async function scanRegulatoryFeeds(): Promise<RegulatoryAlert[]> {
 
       // Log failure for monitoring
       await db.insert(auditLog).values({
-        action: 'REGULATORY_SCAN_FAILED',
-        entityType: 'system',
+        action: "REGULATORY_SCAN_FAILED",
+        entityType: "system",
         entityId: feed.url,
-        userId: 'SYSTEM',
+        userId: "SYSTEM",
         details: {
           feedName: feed.name,
-          error: error instanceof Error ? error.message : String(error)
+          error: error instanceof Error ? error.message : String(error),
         },
-        createdAt: new Date()
+        createdAt: new Date(),
       });
     }
   }
@@ -115,19 +133,19 @@ async function scanSingleFeed(feed: RSSFeed): Promise<RegulatoryAlert[]> {
     const parsedFeed = await parser.parseURL(feed.url);
 
     for (const item of parsedFeed.items) {
-      const relevanceCheck = checkRelevance(item.title || '', item.content || '');
+      const relevanceCheck = checkRelevance(item.title || "", item.content || "");
 
       if (relevanceCheck.isRelevant) {
         const alert: RegulatoryAlert = {
-          id: generateAlertId(feed.name, item.pubDate || ''),
+          id: generateAlertId(feed.name, item.pubDate || ""),
           source: feed.name,
           jurisdiction: feed.jurisdiction,
-          title: item.title || 'Untitled',
-          link: item.link || '',
+          title: item.title || "Untitled",
+          link: item.link || "",
           published: new Date(item.pubDate || Date.now()),
-          snippet: extractSnippet(item.content || ''),
-          priority: determineAlertPriority(item.title || '', item.content || '', feed.priority),
-          keywords: relevanceCheck.matchedKeywords
+          snippet: extractSnippet(item.content || ""),
+          priority: determineAlertPriority(item.title || "", item.content || "", feed.priority),
+          keywords: relevanceCheck.matchedKeywords,
         };
 
         alerts.push(alert);
@@ -143,7 +161,10 @@ async function scanSingleFeed(feed: RSSFeed): Promise<RegulatoryAlert[]> {
 /**
  * Check if content is relevant based on keywords
  */
-function checkRelevance(title: string, content: string): {
+function checkRelevance(
+  title: string,
+  content: string,
+): {
   isRelevant: boolean;
   matchedKeywords: string[];
 } {
@@ -158,7 +179,7 @@ function checkRelevance(title: string, content: string): {
 
   return {
     isRelevant: matchedKeywords.length > 0,
-    matchedKeywords
+    matchedKeywords,
   };
 }
 
@@ -168,41 +189,52 @@ function checkRelevance(title: string, content: string): {
 function determineAlertPriority(
   title: string,
   content: string,
-  feedPriority: 'CRITICAL' | 'HIGH' | 'MEDIUM'
-): 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' {
+  feedPriority: "CRITICAL" | "HIGH" | "MEDIUM",
+): "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" {
   const text = `${title} ${content}`.toLowerCase();
 
   // Critical indicators
   const criticalIndicators = [
-    'enforcement', 'fine', 'penalty', 'violation',
-    'deadline', 'immediate', 'urgent', 'required by',
-    'effective date', 'must comply'
+    "enforcement",
+    "fine",
+    "penalty",
+    "violation",
+    "deadline",
+    "immediate",
+    "urgent",
+    "required by",
+    "effective date",
+    "must comply",
   ];
 
   // High priority indicators
   const highIndicators = [
-    'new regulation', 'amendment', 'guidance',
-    'interpretation', 'clarification', 'update'
+    "new regulation",
+    "amendment",
+    "guidance",
+    "interpretation",
+    "clarification",
+    "update",
   ];
 
   // Check for critical indicators
   for (const indicator of criticalIndicators) {
     if (text.includes(indicator)) {
-      return 'CRITICAL';
+      return "CRITICAL";
     }
   }
 
   // Check for high priority indicators
   for (const indicator of highIndicators) {
     if (text.includes(indicator)) {
-      return 'HIGH';
+      return "HIGH";
     }
   }
 
   // Default to feed's base priority, or downgrade by one level
-  if (feedPriority === 'CRITICAL') return 'HIGH';
-  if (feedPriority === 'HIGH') return 'MEDIUM';
-  return 'LOW';
+  if (feedPriority === "CRITICAL") return "HIGH";
+  if (feedPriority === "HIGH") return "MEDIUM";
+  return "LOW";
 }
 
 /**
@@ -210,24 +242,24 @@ function determineAlertPriority(
  */
 function extractSnippet(content: string, maxLength: number = 300): string {
   // Strip HTML tags
-  const text = content.replace(/<[^>]*>/g, '');
+  const text = content.replace(/<[^>]*>/g, "");
 
   // Trim to max length
   if (text.length <= maxLength) {
     return text;
   }
 
-  return text.substring(0, maxLength) + '...';
+  return text.substring(0, maxLength) + "...";
 }
 
 /**
  * Generate unique alert ID
  */
 function generateAlertId(source: string, date: string): string {
-  const hash = require('crypto')
-    .createHash('sha256')
+  const hash = require("crypto")
+    .createHash("sha256")
     .update(`${source}-${date}`)
-    .digest('hex')
+    .digest("hex")
     .substring(0, 8);
 
   return `REG-${hash}`;
@@ -237,19 +269,19 @@ function generateAlertId(source: string, date: string): string {
  * Send digest email to legal team
  */
 async function sendAlertDigest(alerts: RegulatoryAlert[]): Promise<void> {
-  const criticalAlerts = alerts.filter(a => a.priority === 'CRITICAL');
-  const highAlerts = alerts.filter(a => a.priority === 'HIGH');
+  const criticalAlerts = alerts.filter((a) => a.priority === "CRITICAL");
+  const highAlerts = alerts.filter((a) => a.priority === "HIGH");
 
-  logger.info('📧 Sending regulatory alert digest to legal team');
+  logger.info("📧 Sending regulatory alert digest to legal team");
   logger.info(`   Critical: ${criticalAlerts.length}, High: ${highAlerts.length}`);
 
   // Sprint 2.1: Email service integration
   try {
-    const { sendEmail } = await import('../services/emailService');
+    const { sendEmail } = await import("../services/emailService");
 
     // Get legal team emails from environment or config
-    const legalTeamEmail = process.env.LEGAL_TEAM_EMAIL || 'legal@company.com';
-    const dpoEmail = process.env.DPO_EMAIL || 'dpo@company.com';
+    const legalTeamEmail = process.env.LEGAL_TEAM_EMAIL || "legal@company.com";
+    const dpoEmail = process.env.DPO_EMAIL || "dpo@company.com";
 
     // Generate HTML email content
     const htmlContent = generateAlertDigestHtml(alerts, criticalAlerts, highAlerts);
@@ -260,12 +292,12 @@ async function sendAlertDigest(alerts: RegulatoryAlert[]): Promise<void> {
       cc: dpoEmail,
       subject: `Regulatory Horizon Scan: ${criticalAlerts.length} Critical, ${highAlerts.length} High Priority Alerts`,
       html: htmlContent,
-      text: textContent
+      text: textContent,
     });
 
     logger.info(`✅ Regulatory alert digest sent to ${legalTeamEmail}`);
   } catch (error) {
-    logger.error('Failed to send regulatory alert digest:', error);
+    logger.error("Failed to send regulatory alert digest:", error);
     // Don't throw - continue with Slack alerts even if email fails
   }
 
@@ -281,15 +313,19 @@ async function sendAlertDigest(alerts: RegulatoryAlert[]): Promise<void> {
 function generateAlertDigestHtml(
   all: RegulatoryAlert[],
   critical: RegulatoryAlert[],
-  high: RegulatoryAlert[]
+  high: RegulatoryAlert[],
 ): string {
   const formatAlert = (alert: RegulatoryAlert) => `
     <div style="background: #f9f9f9; padding: 15px; margin: 10px 0; border-left: 4px solid ${
-      alert.priority === 'CRITICAL' ? '#dc2626' : alert.priority === 'HIGH' ? '#ea580c' : '#6b7280'
+      alert.priority === "CRITICAL" ? "#dc2626" : alert.priority === "HIGH" ? "#ea580c" : "#6b7280"
     };">
       <h3 style="margin: 0 0 10px 0; color: #1a1a2e;">
         <span style="background: ${
-          alert.priority === 'CRITICAL' ? '#dc2626' : alert.priority === 'HIGH' ? '#ea580c' : '#6b7280'
+          alert.priority === "CRITICAL"
+            ? "#dc2626"
+            : alert.priority === "HIGH"
+              ? "#ea580c"
+              : "#6b7280"
         }; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-right: 10px;">
           ${alert.priority}
         </span>
@@ -300,7 +336,7 @@ function generateAlertDigestHtml(
       </p>
       <p style="margin: 10px 0 0 0; color: #333;">${alert.snippet}</p>
       <div style="margin-top: 10px;">
-        ${alert.keywords.map(k => `<span style="background: #e5e7eb; padding: 2px 6px; border-radius: 3px; font-size: 11px; margin-right: 5px;">${k}</span>`).join('')}
+        ${alert.keywords.map((k) => `<span style="background: #e5e7eb; padding: 2px 6px; border-radius: 3px; font-size: 11px; margin-right: 5px;">${k}</span>`).join("")}
       </div>
       <p style="margin: 10px 0 0 0;">
         <a href="${alert.link}" style="color: #1a1a2e; text-decoration: underline;">Read Full Article →</a>
@@ -312,7 +348,7 @@ function generateAlertDigestHtml(
     <div style="font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto;">
       <div style="background: #1a1a2e; color: white; padding: 20px; border-radius: 8px 8px 0 0;">
         <h1 style="margin: 0;">Regulatory Horizon Scan Report</h1>
-        <p style="margin: 10px 0 0 0; opacity: 0.9;">${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+        <p style="margin: 10px 0 0 0; opacity: 0.9;">${new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</p>
       </div>
 
       <div style="background: white; padding: 20px; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 8px 8px;">
@@ -336,19 +372,27 @@ function generateAlertDigestHtml(
           </div>
         </div>
 
-        ${critical.length > 0 ? `
+        ${
+          critical.length > 0
+            ? `
           <h2 style="color: #dc2626; border-bottom: 2px solid #dc2626; padding-bottom: 10px;">
             🚨 Critical Alerts
           </h2>
-          ${critical.map(formatAlert).join('')}
-        ` : ''}
+          ${critical.map(formatAlert).join("")}
+        `
+            : ""
+        }
 
-        ${high.length > 0 ? `
+        ${
+          high.length > 0
+            ? `
           <h2 style="color: #ea580c; border-bottom: 2px solid #ea580c; padding-bottom: 10px; margin-top: 30px;">
             ⚠️ High Priority Alerts
           </h2>
-          ${high.map(formatAlert).join('')}
-        ` : ''}
+          ${high.map(formatAlert).join("")}
+        `
+            : ""
+        }
 
         <div style="margin-top: 40px; padding: 20px; background: #f9fafb; border-radius: 8px;">
           <p style="margin: 0; color: #6b7280; font-size: 14px;">
@@ -372,20 +416,20 @@ function generateAlertDigestHtml(
 function generateAlertDigestText(
   all: RegulatoryAlert[],
   critical: RegulatoryAlert[],
-  high: RegulatoryAlert[]
+  high: RegulatoryAlert[],
 ): string {
   const formatAlert = (alert: RegulatoryAlert) => `
 [${alert.priority}] ${alert.title}
 Source: ${alert.source} | Jurisdiction: ${alert.jurisdiction} | Date: ${alert.published.toLocaleDateString()}
 ${alert.snippet}
-Keywords: ${alert.keywords.join(', ')}
+Keywords: ${alert.keywords.join(", ")}
 Link: ${alert.link}
 ---
 `;
 
   return `
 REGULATORY HORIZON SCAN REPORT
-${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+${new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
 
 SUMMARY
 ========
@@ -393,17 +437,25 @@ Critical Alerts: ${critical.length}
 High Priority Alerts: ${high.length}
 Total Alerts: ${all.length}
 
-${critical.length > 0 ? `
+${
+  critical.length > 0
+    ? `
 CRITICAL ALERTS
 ================
-${critical.map(formatAlert).join('\n')}
-` : ''}
+${critical.map(formatAlert).join("\n")}
+`
+    : ""
+}
 
-${high.length > 0 ? `
+${
+  high.length > 0
+    ? `
 HIGH PRIORITY ALERTS
 ====================
-${high.map(formatAlert).join('\n')}
-` : ''}
+${high.map(formatAlert).join("\n")}
+`
+    : ""
+}
 
 Next Steps: Review critical alerts immediately and assess impact on compliance posture.
 High priority alerts should be reviewed within 72 hours.
@@ -418,13 +470,13 @@ For questions or to update scan parameters, contact your privacy team
  * Send Slack alert for critical regulatory changes
  */
 async function sendSlackAlert(alerts: RegulatoryAlert[]): Promise<void> {
-  logger.info('💬 Sending Slack alert for critical regulatory changes');
+  logger.info("💬 Sending Slack alert for critical regulatory changes");
 
   // Sprint 2.1: Slack webhook integration
   const webhookUrl = process.env.SLACK_WEBHOOK_URL;
 
   if (!webhookUrl) {
-    logger.warn('⚠️  SLACK_WEBHOOK_URL not configured, skipping Slack notification');
+    logger.warn("⚠️  SLACK_WEBHOOK_URL not configured, skipping Slack notification");
     return;
   }
 
@@ -432,57 +484,58 @@ async function sendSlackAlert(alerts: RegulatoryAlert[]): Promise<void> {
     // Build Slack blocks message with rich formatting
     const blocks = [
       {
-        type: 'header',
+        type: "header",
         text: {
-          type: 'plain_text',
-          text: `🚨 ${alerts.length} Critical Regulatory Alert${alerts.length > 1 ? 's' : ''}`,
-          emoji: true
-        }
+          type: "plain_text",
+          text: `🚨 ${alerts.length} Critical Regulatory Alert${alerts.length > 1 ? "s" : ""}`,
+          emoji: true,
+        },
       },
       {
-        type: 'section',
+        type: "section",
         text: {
-          type: 'mrkdwn',
-          text: `*Date:* ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`
-        }
+          type: "mrkdwn",
+          text: `*Date:* ${new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}`,
+        },
       },
       {
-        type: 'divider'
-      }
+        type: "divider",
+      },
     ];
 
     // Add each alert as a formatted block
-    for (const alert of alerts.slice(0, 10)) { // Limit to 10 to avoid Slack API limits
+    for (const alert of alerts.slice(0, 10)) {
+      // Limit to 10 to avoid Slack API limits
       blocks.push({
-        type: 'section',
+        type: "section",
         text: {
-          type: 'mrkdwn',
-          text: `*${alert.title}*\n\n${alert.snippet}\n\n*Source:* ${alert.source}\n*Jurisdiction:* ${alert.jurisdiction}\n*Keywords:* ${alert.keywords.slice(0, 5).join(', ')}\n\n<${alert.link}|Read Full Article →>`
-        }
+          type: "mrkdwn",
+          text: `*${alert.title}*\n\n${alert.snippet}\n\n*Source:* ${alert.source}\n*Jurisdiction:* ${alert.jurisdiction}\n*Keywords:* ${alert.keywords.slice(0, 5).join(", ")}\n\n<${alert.link}|Read Full Article →>`,
+        },
       });
 
       blocks.push({
-        type: 'divider'
+        type: "divider",
       });
     }
 
     // Add footer with action items
     blocks.push({
-      type: 'section',
+      type: "section",
       text: {
-        type: 'mrkdwn',
-        text: '*Next Steps:*\n• Review all critical alerts immediately\n• Assess impact on current compliance posture\n• Update internal policies if needed\n• Brief legal team on significant changes'
-      }
+        type: "mrkdwn",
+        text: "*Next Steps:*\n• Review all critical alerts immediately\n• Assess impact on current compliance posture\n• Update internal policies if needed\n• Brief legal team on significant changes",
+      },
     });
 
     // Send to Slack
     const response = await fetch(webhookUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         text: `🚨 ${alerts.length} Critical Regulatory Alerts Detected`,
-        blocks: blocks
-      })
+        blocks: blocks,
+      }),
     });
 
     if (!response.ok) {
@@ -491,18 +544,18 @@ async function sendSlackAlert(alerts: RegulatoryAlert[]): Promise<void> {
 
     logger.info(`✅ Slack alert sent successfully (${alerts.length} critical alerts)`);
   } catch (error) {
-    logger.error('Failed to send Slack alert:', error);
+    logger.error("Failed to send Slack alert:", error);
     // Log failure but don't throw - alerting is best-effort
     await db.insert(auditLog).values({
-      action: 'SLACK_ALERT_FAILED',
-      entityType: 'system',
-      entityId: 'regulatory-scanner',
-      userId: 'SYSTEM',
+      action: "SLACK_ALERT_FAILED",
+      entityType: "system",
+      entityId: "regulatory-scanner",
+      userId: "SYSTEM",
       details: {
         error: error instanceof Error ? error.message : String(error),
-        alertCount: alerts.length
+        alertCount: alerts.length,
       },
-      createdAt: new Date()
+      createdAt: new Date(),
     });
   }
 }
@@ -514,19 +567,19 @@ async function storeAlerts(alerts: RegulatoryAlert[]): Promise<void> {
   for (const alert of alerts) {
     try {
       await db.insert(auditLog).values({
-        action: 'REGULATORY_ALERT_DETECTED',
-        entityType: 'regulatory_change',
+        action: "REGULATORY_ALERT_DETECTED",
+        entityType: "regulatory_change",
         entityId: alert.id,
-        userId: 'SYSTEM',
+        userId: "SYSTEM",
         details: {
           source: alert.source,
           jurisdiction: alert.jurisdiction,
           title: alert.title,
           link: alert.link,
           priority: alert.priority,
-          keywords: alert.keywords
+          keywords: alert.keywords,
         },
-        createdAt: new Date()
+        createdAt: new Date(),
       });
     } catch (error) {
       logger.error(`Failed to store alert ${alert.id}:`, error);
@@ -539,7 +592,7 @@ async function storeAlerts(alerts: RegulatoryAlert[]): Promise<void> {
  * Run quarterly to generate enforcement report
  */
 export async function analyzeEnforcementTrends(): Promise<void> {
-  logger.info('📊 Analyzing enforcement trends...');
+  logger.info("📊 Analyzing enforcement trends...");
 
   // Sprint 2.1: Enforcement database query and report generation
   const currentYear = new Date().getFullYear();
@@ -553,38 +606,40 @@ export async function analyzeEnforcementTrends(): Promise<void> {
 
     // Aggregate fine data from regulatory alerts marked as enforcement
     const enforcementActions = await db.query.auditLog.findMany({
-      where: (auditLog, { and, gte, lte, like }) => and(
-        gte(auditLog.createdAt, quarterStart),
-        lte(auditLog.createdAt, quarterEnd),
-        like(auditLog.action, '%ENFORCEMENT%')
-      ),
-      orderBy: (auditLog, { desc }) => [desc(auditLog.createdAt)]
+      where: (auditLog, { and, gte, lte, like }) =>
+        and(
+          gte(auditLog.createdAt, quarterStart),
+          lte(auditLog.createdAt, quarterEnd),
+          like(auditLog.action, "%ENFORCEMENT%"),
+        ),
+      orderBy: (auditLog, { desc }) => [desc(auditLog.createdAt)],
     });
 
     // Aggregate regulatory alerts for enforcement trends
     const regulatoryAlerts = await db.query.auditLog.findMany({
-      where: (auditLog, { and, gte, lte, eq }) => and(
-        gte(auditLog.createdAt, quarterStart),
-        lte(auditLog.createdAt, quarterEnd),
-        eq(auditLog.action, 'REGULATORY_ALERT_DETECTED')
-      )
+      where: (auditLog, { and, gte, lte, eq }) =>
+        and(
+          gte(auditLog.createdAt, quarterStart),
+          lte(auditLog.createdAt, quarterEnd),
+          eq(auditLog.action, "REGULATORY_ALERT_DETECTED"),
+        ),
     });
 
     // Extract enforcement data from alert details
     const fineData = regulatoryAlerts
-      .filter(alert => {
+      .filter((alert) => {
         const details = alert.details as any;
         return details?.keywords?.some((k: string) =>
-          ['fine', 'penalty', 'enforcement', 'violation'].includes(k.toLowerCase())
+          ["fine", "penalty", "enforcement", "violation"].includes(k.toLowerCase()),
         );
       })
-      .map(alert => {
+      .map((alert) => {
         const details = alert.details as any;
         return {
-          title: details?.title || 'Unknown',
-          jurisdiction: details?.jurisdiction || 'Unknown',
-          priority: details?.priority || 'MEDIUM',
-          link: details?.link || ''
+          title: details?.title || "Unknown",
+          jurisdiction: details?.jurisdiction || "Unknown",
+          priority: details?.priority || "MEDIUM",
+          link: details?.link || "",
         };
       });
 
@@ -595,7 +650,7 @@ export async function analyzeEnforcementTrends(): Promise<void> {
 
     // Identify top violation categories (from keywords)
     const violationKeywords = new Map<string, number>();
-    regulatoryAlerts.forEach(alert => {
+    regulatoryAlerts.forEach((alert) => {
       const details = alert.details as any;
       if (details?.keywords) {
         details.keywords.forEach((keyword: string) => {
@@ -612,19 +667,19 @@ export async function analyzeEnforcementTrends(): Promise<void> {
 
     // Notable cases (critical priority alerts)
     const notableCases = regulatoryAlerts
-      .filter(alert => {
+      .filter((alert) => {
         const details = alert.details as any;
-        return details?.priority === 'CRITICAL';
+        return details?.priority === "CRITICAL";
       })
       .slice(0, 5)
-      .map(alert => {
+      .map((alert) => {
         const details = alert.details as any;
         return {
-          title: details?.title || 'Unknown',
-          source: details?.source || 'Unknown',
-          jurisdiction: details?.jurisdiction || 'Unknown',
+          title: details?.title || "Unknown",
+          source: details?.source || "Unknown",
+          jurisdiction: details?.jurisdiction || "Unknown",
           date: alert.createdAt,
-          link: details?.link || ''
+          link: details?.link || "",
         };
       });
 
@@ -632,30 +687,30 @@ export async function analyzeEnforcementTrends(): Promise<void> {
     const recommendations: string[] = [];
 
     if (totalFineAlerts > 5) {
-      recommendations.push('High enforcement activity detected - review compliance controls');
+      recommendations.push("High enforcement activity detected - review compliance controls");
     }
 
-    if (violationKeywords.has('GDPR') || violationKeywords.has('privacy')) {
-      recommendations.push('Increase focus on GDPR compliance and privacy controls');
+    if (violationKeywords.has("GDPR") || violationKeywords.has("privacy")) {
+      recommendations.push("Increase focus on GDPR compliance and privacy controls");
     }
 
-    if (violationKeywords.has('blockchain') || violationKeywords.has('crypto')) {
-      recommendations.push('Monitor MiCA and crypto regulatory developments closely');
+    if (violationKeywords.has("blockchain") || violationKeywords.has("crypto")) {
+      recommendations.push("Monitor MiCA and crypto regulatory developments closely");
     }
 
     if (totalEnforcementActions === 0 && totalRegulatoryAlerts > 10) {
-      recommendations.push('Consider implementing proactive compliance monitoring');
+      recommendations.push("Consider implementing proactive compliance monitoring");
     }
 
     if (recommendations.length === 0) {
-      recommendations.push('Continue current compliance monitoring practices');
+      recommendations.push("Continue current compliance monitoring practices");
     }
 
     // Build comprehensive report
     const report = {
       period,
-      quarterStart: quarterStart.toISOString().split('T')[0],
-      quarterEnd: quarterEnd.toISOString().split('T')[0],
+      quarterStart: quarterStart.toISOString().split("T")[0],
+      quarterEnd: quarterEnd.toISOString().split("T")[0],
       totalEnforcementActions,
       totalRegulatoryAlerts,
       totalFineAlerts,
@@ -663,23 +718,23 @@ export async function analyzeEnforcementTrends(): Promise<void> {
       topViolations,
       notableCases,
       recommendations,
-      generatedAt: new Date()
+      generatedAt: new Date(),
     };
 
-    logger.info('Enforcement Trends Report:', report);
+    logger.info("Enforcement Trends Report:", report);
     logger.info(`  Total Enforcement Actions: ${totalEnforcementActions}`);
     logger.info(`  Total Regulatory Alerts: ${totalRegulatoryAlerts}`);
     logger.info(`  Fine-Related Alerts: ${totalFineAlerts}`);
-    logger.info(`  Top Violations: ${topViolations.slice(0, 3).join(', ')}`);
+    logger.info(`  Top Violations: ${topViolations.slice(0, 3).join(", ")}`);
 
     // Store report in audit log
     await db.insert(auditLog).values({
-      action: 'ENFORCEMENT_TRENDS_REPORT',
-      entityType: 'system',
+      action: "ENFORCEMENT_TRENDS_REPORT",
+      entityType: "system",
       entityId: `ENFORCEMENT-${period}`,
-      userId: 'SYSTEM',
+      userId: "SYSTEM",
       details: report,
-      createdAt: new Date()
+      createdAt: new Date(),
     });
 
     // Send report email to compliance team
@@ -687,7 +742,7 @@ export async function analyzeEnforcementTrends(): Promise<void> {
 
     logger.info(`✅ Enforcement trends report generated for ${period}`);
   } catch (error) {
-    logger.error('Failed to analyze enforcement trends:', error);
+    logger.error("Failed to analyze enforcement trends:", error);
     throw error;
   }
 }
@@ -697,9 +752,9 @@ export async function analyzeEnforcementTrends(): Promise<void> {
  */
 async function sendEnforcementReportEmail(report: any): Promise<void> {
   try {
-    const { sendEmail } = await import('../services/emailService');
+    const { sendEmail } = await import("../services/emailService");
 
-    const complianceEmail = process.env.COMPLIANCE_TEAM_EMAIL || 'compliance@company.com';
+    const complianceEmail = process.env.COMPLIANCE_TEAM_EMAIL || "compliance@company.com";
 
     const htmlContent = `
       <div style="font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto;">
@@ -733,25 +788,33 @@ async function sendEnforcementReportEmail(report: any): Promise<void> {
 
           <h2 style="color: #1a1a2e; border-bottom: 2px solid #1a1a2e; padding-bottom: 10px; margin-top: 30px;">Top Violation Categories</h2>
           <ul style="color: #333; line-height: 1.8;">
-            ${report.topViolations.map((v: string) => `<li>${v}</li>`).join('')}
+            ${report.topViolations.map((v: string) => `<li>${v}</li>`).join("")}
           </ul>
 
-          ${report.notableCases.length > 0 ? `
+          ${
+            report.notableCases.length > 0
+              ? `
             <h2 style="color: #1a1a2e; border-bottom: 2px solid #1a1a2e; padding-bottom: 10px; margin-top: 30px;">Notable Cases</h2>
-            ${report.notableCases.map((c: any) => `
+            ${report.notableCases
+              .map(
+                (c: any) => `
               <div style="background: #f9f9f9; padding: 15px; margin: 10px 0; border-left: 4px solid #dc2626;">
                 <h3 style="margin: 0 0 10px 0; color: #1a1a2e;">${c.title}</h3>
                 <p style="margin: 5px 0; color: #666; font-size: 14px;">
                   <strong>${c.source}</strong> • ${c.jurisdiction} • ${new Date(c.date).toLocaleDateString()}
                 </p>
-                ${c.link ? `<p><a href="${c.link}" style="color: #1a1a2e;">Read More →</a></p>` : ''}
+                ${c.link ? `<p><a href="${c.link}" style="color: #1a1a2e;">Read More →</a></p>` : ""}
               </div>
-            `).join('')}
-          ` : ''}
+            `,
+              )
+              .join("")}
+          `
+              : ""
+          }
 
           <h2 style="color: #1a1a2e; border-bottom: 2px solid #1a1a2e; padding-bottom: 10px; margin-top: 30px;">Recommendations</h2>
           <ul style="color: #333; line-height: 1.8;">
-            ${report.recommendations.map((r: string) => `<li>${r}</li>`).join('')}
+            ${report.recommendations.map((r: string) => `<li>${r}</li>`).join("")}
           </ul>
 
           <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb; text-align: center; color: #9ca3af; font-size: 12px;">
@@ -766,12 +829,12 @@ async function sendEnforcementReportEmail(report: any): Promise<void> {
       to: complianceEmail,
       subject: `Quarterly Enforcement Trends Report - ${report.period}`,
       html: htmlContent,
-      text: `Enforcement Trends Report - ${report.period}\n\nTotal Enforcement Actions: ${report.totalEnforcementActions}\nTotal Regulatory Alerts: ${report.totalRegulatoryAlerts}\nFine-Related Alerts: ${report.totalFineAlerts}\n\nTop Violations:\n${report.topViolations.join('\n')}\n\nRecommendations:\n${report.recommendations.join('\n')}`
+      text: `Enforcement Trends Report - ${report.period}\n\nTotal Enforcement Actions: ${report.totalEnforcementActions}\nTotal Regulatory Alerts: ${report.totalRegulatoryAlerts}\nFine-Related Alerts: ${report.totalFineAlerts}\n\nTop Violations:\n${report.topViolations.join("\n")}\n\nRecommendations:\n${report.recommendations.join("\n")}`,
     });
 
     logger.info(`✅ Enforcement trends report emailed to ${complianceEmail}`);
   } catch (error) {
-    logger.error('Failed to send enforcement trends report email:', error);
+    logger.error("Failed to send enforcement trends report email:", error);
     // Don't throw - report generation succeeded even if email fails
   }
 }
@@ -780,9 +843,7 @@ async function sendEnforcementReportEmail(report: any): Promise<void> {
  * Check for updates to specific regulations
  * Useful for monitoring known important laws
  */
-export async function checkSpecificRegulation(
-  regulationName: string
-): Promise<RegulatoryAlert[]> {
+export async function checkSpecificRegulation(regulationName: string): Promise<RegulatoryAlert[]> {
   logger.info(`🔍 Checking for updates to: ${regulationName}`);
 
   // Build keyword list from the regulation name (e.g. "GDPR" → ["gdpr"],
@@ -790,7 +851,7 @@ export async function checkSpecificRegulation(
   const keywords = regulationName
     .toLowerCase()
     .split(/[\s\-_/]+/)
-    .filter(k => k.length > 2);
+    .filter((k) => k.length > 2);
 
   const results: RegulatoryAlert[] = [];
 
@@ -799,19 +860,19 @@ export async function checkSpecificRegulation(
       const parsedFeed = await parser.parseURL(feed.url);
 
       for (const item of parsedFeed.items) {
-        const text = `${item.title || ''} ${item.content || ''}`.toLowerCase();
-        const matched = keywords.filter(k => text.includes(k));
+        const text = `${item.title || ""} ${item.content || ""}`.toLowerCase();
+        const matched = keywords.filter((k) => text.includes(k));
 
         if (matched.length > 0) {
           results.push({
-            id: generateAlertId(feed.name, item.pubDate || ''),
+            id: generateAlertId(feed.name, item.pubDate || ""),
             source: feed.name,
             jurisdiction: feed.jurisdiction,
-            title: item.title || 'Untitled',
-            link: item.link || '',
+            title: item.title || "Untitled",
+            link: item.link || "",
             published: new Date(item.pubDate || Date.now()),
-            snippet: extractSnippet(item.content || ''),
-            priority: determineAlertPriority(item.title || '', item.content || '', feed.priority),
+            snippet: extractSnippet(item.content || ""),
+            priority: determineAlertPriority(item.title || "", item.content || "", feed.priority),
             keywords: matched,
           });
         }
@@ -829,5 +890,5 @@ export async function checkSpecificRegulation(
 export default {
   scanRegulatoryFeeds,
   analyzeEnforcementTrends,
-  checkSpecificRegulation
+  checkSpecificRegulation,
 };

@@ -8,6 +8,7 @@
 ---
 
 ## Pre-Publication Checklist
+
 - [ ] All statistics verified with linked sources
 - [ ] Legal cases cited with court documents or credible reporting
 - [ ] No fabricated testimonials or case studies
@@ -41,6 +42,7 @@ This is no longer true.
 In October 2022, Joe Sullivan, former Chief Security Officer of Uber, was [convicted on federal charges](https://www.justice.gov/usao-ndca/pr/former-chief-security-officer-uber-convicted-federal-charges-covering-data-breach) of obstruction of justice and misprision (concealment) of a felony. The charges stemmed from his handling of a 2016 data breach affecting 57 million users.
 
 Key facts from the DOJ case:
+
 - Sullivan learned of the breach while Uber was under FTC investigation for a prior breach
 - He arranged payment to the attackers ($100,000 in Bitcoin) disguised as a "bug bounty"
 - He did not disclose the breach to the FTC or Uber's legal team handling the investigation
@@ -59,6 +61,7 @@ The Securities and Exchange Commission has explicitly signaled increased focus o
 **The "Mudge" Whistleblower Effect**
 
 In August 2022, former Twitter security chief Peiter Zatko ("Mudge") filed a [whistleblower complaint with the SEC](https://www.washingtonpost.com/technology/interactive/2022/twitter-whistleblower-sec-spam/) alleging:
+
 - Twitter executives misled the board about security vulnerabilities
 - The company violated FTC consent decrees
 - Security practices did not match public representations
@@ -79,6 +82,7 @@ Courts and regulators are applying a higher standard to executive oversight of s
 **D&O Insurance Gaps**
 
 Directors & Officers insurance policies typically exclude:
+
 - Criminal acts and intentional misconduct
 - Regulatory fines in many jurisdictions
 - Claims arising from prior known circumstances
@@ -93,16 +97,19 @@ The Sullivan case hinged on intent—did the executive deliberately conceal the 
 Cryptographic proof systems eliminate this gap by creating:
 
 **1. Autonomous, Non-Human Logging**
+
 - Evidence collection happens automatically, without human intervention
 - Timestamps are cryptographically signed at creation, not after the fact
 - No opportunity to "edit" or "stage" evidence before disclosure
 
 **2. Immutable Audit Trails**
+
 - [RFC 3161](https://datatracker.ietf.org/doc/html/rfc3161) timestamping proves when events occurred
 - Chain of custody is mathematically verifiable
 - Third-party Time Stamping Authorities provide independent verification
 
 **3. Duty of Care Documentation**
+
 - Automated evidence of control effectiveness
 - Continuous monitoring logs that prove ongoing diligence
 - Real-time compliance status that can't be retrospectively altered
@@ -132,14 +139,14 @@ When regulators or prosecutors ask "what did you know and when did you know it?"
 
 ## Sources & Citations
 
-| Claim | Source | Link |
-|-------|--------|------|
-| Sullivan conviction details | DOJ Press Release | https://www.justice.gov/usao-ndca/pr/former-chief-security-officer-uber-convicted-federal-charges-covering-data-breach |
-| Sullivan sentencing | Reuters | https://www.reuters.com/legal/former-uber-security-chief-gets-probation-covering-up-data-breach-2023-05-04/ |
-| SEC charges SolarWinds/CISO | SEC Press Release | https://www.sec.gov/news/press-release/2023-227 |
-| Mudge whistleblower complaint | Washington Post | https://www.washingtonpost.com/technology/interactive/2022/twitter-whistleblower-sec-spam/ |
-| D&O cyber risk trends | Marsh & McLennan | https://www.marsh.com/us/insights/risk-in-context/cyber-risk-directors-officers.html |
-| RFC 3161 timestamping | IETF | https://datatracker.ietf.org/doc/html/rfc3161 |
+| Claim                         | Source            | Link                                                                                                                   |
+| ----------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Sullivan conviction details   | DOJ Press Release | https://www.justice.gov/usao-ndca/pr/former-chief-security-officer-uber-convicted-federal-charges-covering-data-breach |
+| Sullivan sentencing           | Reuters           | https://www.reuters.com/legal/former-uber-security-chief-gets-probation-covering-up-data-breach-2023-05-04/            |
+| SEC charges SolarWinds/CISO   | SEC Press Release | https://www.sec.gov/news/press-release/2023-227                                                                        |
+| Mudge whistleblower complaint | Washington Post   | https://www.washingtonpost.com/technology/interactive/2022/twitter-whistleblower-sec-spam/                             |
+| D&O cyber risk trends         | Marsh & McLennan  | https://www.marsh.com/us/insights/risk-in-context/cyber-risk-directors-officers.html                                   |
+| RFC 3161 timestamping         | IETF              | https://datatracker.ietf.org/doc/html/rfc3161                                                                          |
 
 ---
 

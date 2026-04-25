@@ -46,9 +46,18 @@ export function useRoleBasedRedirect(): void {
 
     if (location === "/" && !hasRedirectedRef.current) {
       hasRedirectedRef.current = true;
-      if (isPlatformStaff(user)) { setLocation("/halogate-admin"); return; }
-      if (isReseller(user)) { setLocation("/partners/portal"); return; }
-      if (!isOnboardingComplete) { setLocation("/guided-tour"); return; }
+      if (isPlatformStaff(user)) {
+        setLocation("/halogate-admin");
+        return;
+      }
+      if (isReseller(user)) {
+        setLocation("/partners/portal");
+        return;
+      }
+      if (!isOnboardingComplete) {
+        setLocation("/guided-tour");
+        return;
+      }
       setLocation("/dashboard");
     }
   }, [isAuthenticated, user, location, setLocation, isOnboardingComplete, shouldRedirectToTour]);

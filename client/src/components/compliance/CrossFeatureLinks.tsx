@@ -2,9 +2,18 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "wouter";
-import { 
-  Shield, Target, AlertTriangle, FileSearch, BarChart3, Layers, 
-  ArrowRight, CheckCircle2, Clock, Scale, Bell
+import {
+  Shield,
+  Target,
+  AlertTriangle,
+  FileSearch,
+  BarChart3,
+  Layers,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Scale,
+  Bell,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -49,22 +58,26 @@ export function CrossFeatureLinks({ links, title = "Related Workflows" }: CrossF
     <div className="mt-8 pt-6 border-t" data-testid="cross-feature-links">
       <div className="flex items-center gap-2 mb-4">
         <Layers className="h-4 w-4 text-muted-foreground" />
-        <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">{title}</h3>
+        <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+          {title}
+        </h3>
       </div>
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
         {links.map((link) => {
           const count = link.countKey && counts ? counts[link.countKey] : undefined;
           const variant = link.variant || "default";
-          
+
           return (
             <Link key={link.href} href={link.href}>
-              <Card 
+              <Card
                 className={`cursor-pointer transition-all duration-200 hover-elevate ${variantStyles[variant]}`}
-                data-testid={`link-feature-${link.title.toLowerCase().replace(/\s+/g, '-')}`}
+                data-testid={`link-feature-${link.title.toLowerCase().replace(/\s+/g, "-")}`}
               >
                 <CardContent className="p-4">
                   <div className="flex items-start gap-3">
-                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${iconVariantStyles[variant]}`}>
+                    <div
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${iconVariantStyles[variant]}`}
+                    >
                       <link.icon className="h-4 w-4" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -72,10 +85,16 @@ export function CrossFeatureLinks({ links, title = "Related Workflows" }: CrossF
                         <span className="text-sm font-medium truncate">{link.title}</span>
                         <ArrowRight className="h-3 w-3 text-muted-foreground shrink-0" />
                       </div>
-                      <p className="text-xs text-muted-foreground line-clamp-2">{link.description}</p>
+                      <p className="text-xs text-muted-foreground line-clamp-2">
+                        {link.description}
+                      </p>
                       {count !== undefined && count > 0 && (
-                        <Badge variant="secondary" className="mt-2 text-xs" data-testid={`badge-count-${link.countKey}`}>
-                          {count} {link.countLabel || 'items'}
+                        <Badge
+                          variant="secondary"
+                          className="mt-2 text-xs"
+                          data-testid={`badge-count-${link.countKey}`}
+                        >
+                          {count} {link.countLabel || "items"}
                         </Badge>
                       )}
                     </div>
@@ -99,7 +118,7 @@ export const FEATURE_LINKS = {
     countKey: "openRisks",
     countLabel: "open risks",
   } as CrossFeatureLink,
-  
+
   controlsLibrary: {
     title: "Controls Library",
     description: "Browse and manage compliance controls across all frameworks",
@@ -108,7 +127,7 @@ export const FEATURE_LINKS = {
     countKey: "totalControls",
     countLabel: "controls",
   } as CrossFeatureLink,
-  
+
   incidentResponse: {
     title: "Incident Response",
     description: "Track security incidents and breach notifications",
@@ -118,7 +137,7 @@ export const FEATURE_LINKS = {
     countLabel: "open incidents",
     variant: "warning" as const,
   } as CrossFeatureLink,
-  
+
   dsarManagement: {
     title: "DSAR Management",
     description: "Manage data subject access requests and SLA tracking",
@@ -127,7 +146,7 @@ export const FEATURE_LINKS = {
     countKey: "activeDsars",
     countLabel: "active requests",
   } as CrossFeatureLink,
-  
+
   maturityAssessment: {
     title: "Maturity Assessment",
     description: "Evaluate organizational privacy maturity across domains",
@@ -136,7 +155,7 @@ export const FEATURE_LINKS = {
     countKey: "maturityScore",
     countLabel: "overall score",
   } as CrossFeatureLink,
-  
+
   gapAssessment: {
     title: "Gap Assessment",
     description: "Run compliance gap analysis wizard for your organization",
@@ -146,7 +165,7 @@ export const FEATURE_LINKS = {
     countLabel: "gaps identified",
     variant: "info" as const,
   } as CrossFeatureLink,
-  
+
   aiCopilot: {
     title: "Griot",
     description: "Griot AI: deep regulatory analysis with citations",
@@ -154,7 +173,7 @@ export const FEATURE_LINKS = {
     icon: CheckCircle2,
     variant: "info" as const,
   } as CrossFeatureLink,
-  
+
   policyWorkspace: {
     title: "Policy Workspace",
     description: "Manage compliance policies with versioning and approvals",
@@ -163,7 +182,7 @@ export const FEATURE_LINKS = {
     countKey: "draftPolicies",
     countLabel: "draft policies",
   } as CrossFeatureLink,
-  
+
   vendorManagement: {
     title: "Vendor Management",
     description: "Third-party risk management and vendor assessments",
@@ -172,7 +191,7 @@ export const FEATURE_LINKS = {
     countKey: "vendorsNeedingReview",
     countLabel: "need review",
   } as CrossFeatureLink,
-  
+
   complianceCalendar: {
     title: "Compliance Calendar",
     description: "Track regulatory deadlines and compliance events",

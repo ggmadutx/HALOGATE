@@ -16,6 +16,7 @@ This policy establishes procedures for detecting, responding to, and recovering 
 ## 2. Scope
 
 This policy covers all security incidents affecting:
+
 - Halogate infrastructure and applications
 - Customer data
 - Company data and systems
@@ -26,6 +27,7 @@ This policy covers all security incidents affecting:
 ### 3.1 Security Incident
 
 Any event that threatens the confidentiality, integrity, or availability of information systems or data, including:
+
 - Unauthorized access to systems or data
 - Data breaches or leaks
 - Malware or ransomware
@@ -36,22 +38,22 @@ Any event that threatens the confidentiality, integrity, or availability of info
 
 ### 3.2 Incident Severity Levels
 
-| Severity | Definition | Examples | Response Time |
-|----------|------------|----------|---------------|
-| **Critical** | Active breach, customer data at risk | Data exfiltration, production down | Immediate (within 1 hour) |
-| **High** | Significant threat, potential impact | Vulnerability exploited, credential leak | Within 4 hours |
-| **Medium** | Contained threat, limited impact | Phishing attempt blocked, anomaly detected | Within 24 hours |
-| **Low** | Minor issue, no data impact | Failed login attempts, policy violation | Within 72 hours |
+| Severity     | Definition                           | Examples                                   | Response Time             |
+| ------------ | ------------------------------------ | ------------------------------------------ | ------------------------- |
+| **Critical** | Active breach, customer data at risk | Data exfiltration, production down         | Immediate (within 1 hour) |
+| **High**     | Significant threat, potential impact | Vulnerability exploited, credential leak   | Within 4 hours            |
+| **Medium**   | Contained threat, limited impact     | Phishing attempt blocked, anomaly detected | Within 24 hours           |
+| **Low**      | Minor issue, no data impact          | Failed login attempts, policy violation    | Within 72 hours           |
 
 ## 4. Incident Response Team
 
 ### 4.1 Team Structure
 
-| Role | Primary | Responsibilities |
-|------|---------|------------------|
-| Incident Commander | Founder/CEO | Overall coordination, customer communication |
-| Technical Lead | Senior Developer | Technical investigation and remediation |
-| Communications | Designated Team Member | Internal/external communications |
+| Role               | Primary                | Responsibilities                             |
+| ------------------ | ---------------------- | -------------------------------------------- |
+| Incident Commander | Founder/CEO            | Overall coordination, customer communication |
+| Technical Lead     | Senior Developer       | Technical investigation and remediation      |
+| Communications     | Designated Team Member | Internal/external communications             |
 
 ### 4.2 Contact Information
 
@@ -64,6 +66,7 @@ Maintained in secure internal documentation. All team members have 24/7 contact 
 **Objective:** Recognize and confirm security incidents
 
 **Actions:**
+
 - Monitor security alerts and logs
 - Receive reports from team members or customers
 - Validate incident authenticity
@@ -77,6 +80,7 @@ Maintained in secure internal documentation. All team members have 24/7 contact 
 **Objective:** Limit incident scope and prevent further damage
 
 **Actions:**
+
 - Isolate affected systems if needed
 - Block malicious access
 - Preserve evidence (logs, snapshots)
@@ -90,6 +94,7 @@ Maintained in secure internal documentation. All team members have 24/7 contact 
 **Objective:** Remove threat and close attack vectors
 
 **Actions:**
+
 - Identify root cause
 - Remove malware/unauthorized access
 - Patch vulnerabilities
@@ -103,6 +108,7 @@ Maintained in secure internal documentation. All team members have 24/7 contact 
 **Objective:** Restore normal operations securely
 
 **Actions:**
+
 - Restore systems from clean backups if needed
 - Verify system integrity
 - Implement additional monitoring
@@ -116,6 +122,7 @@ Maintained in secure internal documentation. All team members have 24/7 contact 
 **Objective:** Improve future response
 
 **Actions:**
+
 - Conduct post-incident review
 - Document lessons learned
 - Update procedures as needed
@@ -128,12 +135,12 @@ Maintained in secure internal documentation. All team members have 24/7 contact 
 
 ### 6.1 Internal Notification
 
-| Severity | Notification | Timing |
-|----------|--------------|--------|
-| Critical | All team members | Immediate |
-| High | Founder/CEO + affected teams | Within 4 hours |
-| Medium | Relevant team members | Within 24 hours |
-| Low | Document in incident log | Within 72 hours |
+| Severity | Notification                 | Timing          |
+| -------- | ---------------------------- | --------------- |
+| Critical | All team members             | Immediate       |
+| High     | Founder/CEO + affected teams | Within 4 hours  |
+| Medium   | Relevant team members        | Within 24 hours |
+| Low      | Document in incident log     | Within 72 hours |
 
 ### 6.2 Customer Notification
 
@@ -147,12 +154,14 @@ For incidents affecting customer data:
 ### 6.3 Regulatory Notification
 
 Support customers with their regulatory notification obligations:
+
 - GDPR: 72-hour supervisory authority notification
 - Other regulations: As applicable
 
 ## 7. Evidence Preservation
 
 For all incidents:
+
 - Capture system logs before any changes
 - Document timeline of events
 - Preserve network traffic data if available
@@ -162,6 +171,7 @@ For all incidents:
 ## 8. Communication Templates
 
 Pre-approved communication templates maintained for:
+
 - Initial customer notification
 - Status updates
 - Resolution notification
@@ -170,6 +180,7 @@ Pre-approved communication templates maintained for:
 ## 9. Incident Documentation
 
 All incidents documented with:
+
 - Incident ID and date/time
 - Detection method
 - Classification and severity
@@ -195,13 +206,14 @@ All incidents documented with:
 
 **Approval:**
 
-| Role | Name | Date |
-|------|------|------|
+| Role        | Name              | Date      |
+| ----------- | ----------------- | --------- |
 | Founder/CEO | GEOFFREY MADU JR. | 1/10/2026 |
 
 ## Contact
 
 For questions about this policy:
+
 - **Policy Owner:** Founder/CEO
 - **Email:** security@halogate.io
 - **Location:** Dallas, Texas 75228
@@ -209,4 +221,4 @@ For questions about this policy:
 
 ---
 
-*Document Control: This policy was generated for Halogate's internal compliance program.*
+_Document Control: This policy was generated for Halogate's internal compliance program._

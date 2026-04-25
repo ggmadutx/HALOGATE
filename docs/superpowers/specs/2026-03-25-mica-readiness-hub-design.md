@@ -1,4 +1,5 @@
 # MiCA Readiness Hub — Design Specification
+
 **Date:** 2026-03-25
 **Author:** Geoffrey Madu, Founder & CEO, Halogate
 **Status:** Approved for implementation
@@ -17,14 +18,14 @@ Halogate already has deep MiCA infrastructure: NCA Passport Tracker, White Paper
 2. **Free MiCA Assessment Wizard** (`/mica-assessment`) — 8-question interactive scorecard, no auth required
 3. **Smart Onboarding Bridge** — assessment answers pre-populate the in-app MiCA Mission Control
 
-Additionally:
-4. **Homepage hero update** — add a MiCA-specific CTA alongside the existing hero
+Additionally: 4. **Homepage hero update** — add a MiCA-specific CTA alongside the existing hero
 
 ---
 
 ## 2. Scope
 
 ### In scope
+
 - New public page: `/mica-readiness` (landing page)
 - New public page: `/mica-assessment` (assessment wizard + results)
 - Downloadable PDF scorecard from assessment results
@@ -33,6 +34,7 @@ Additionally:
 - Nav link addition: "MiCA Readiness" in the public navigation
 
 ### Out of scope
+
 - Changes to authenticated MiCA/DORA Hub (MicaDoraHub.tsx) — this is Phase 2
 - Backend persistence of assessment results (client-side only in Phase 1)
 - AI-generated gap analysis (Phase 2)
@@ -43,11 +45,13 @@ Additionally:
 ## 3. Piece 1 — MiCA Readiness Landing Page (`/mica-readiness`)
 
 ### Purpose
+
 A purpose-built conversion page for compliance officers, legal counsel, and crypto company founders/CTOs who are MiCA-aware and actively looking for solutions. The page speaks peer-to-peer — no explanations of what MiCA is.
 
 ### Page Sections (top to bottom)
 
 #### 3.1 Hero
+
 - **Headline:** "MiCA is in force. Where does your business stand?"
 - **Sub-headline:** "Find out in 8 minutes — free MiCA readiness assessment with gap analysis and a branded scorecard you can share with your board."
 - **Primary CTA button:** "Take the Free Assessment →" → links to `/mica-assessment`
@@ -55,14 +59,18 @@ A purpose-built conversion page for compliance officers, legal counsel, and cryp
 - **Visual treatment:** Dark, authoritative. EU flag motif or regulatory document aesthetic. No stock photos of people shaking hands.
 
 #### 3.2 Authority Strip (full-width bar below hero)
+
 Compact credential row:
+
 - Covers all 9 Titles of Regulation (EU) 2023/1114
 - Entity types: CASP · ART Issuer · EMT Issuer
 - 27 EU member state NCA jurisdictions
 - Fully applicable: December 30, 2024
 
 #### 3.3 What the Assessment Measures
+
 Five cards, one per assessment category:
+
 1. **Governance & Organisational Setup** — Management body, conflicts of interest, remuneration policy (MiCA Title III/V/VI)
 2. **White Paper Obligations** — Drafting, NCA notification, liability, ongoing updates (MiCA Title II)
 3. **ICT & DORA Resilience** — ICT risk framework, incident classification, 24h NCA notification, resilience testing
@@ -72,19 +80,21 @@ Five cards, one per assessment category:
 Each card shows: category name, 2-3 representative MiCA articles, a short description.
 
 #### 3.4 The MiCA Lifecycle Halogate Owns
+
 A horizontal three-phase timeline:
 
-| Pre-Authorization | Authorization | Ongoing Compliance |
-|---|---|---|
-| Gap Assessment | CASP Licensing Workflow | NCA Passport (27 states) |
-| White Paper Generator | Capital & PI Insurance Tracker | 24h Incident Notification |
-| Governance Framework | Custody Arrangements | Travel Rule Gateway |
-| NCA Application Prep | Safeguarding Proof | Reserve Monitoring |
-| Executive Liability Setup | | Annual White Paper Updates |
+| Pre-Authorization         | Authorization                  | Ongoing Compliance         |
+| ------------------------- | ------------------------------ | -------------------------- |
+| Gap Assessment            | CASP Licensing Workflow        | NCA Passport (27 states)   |
+| White Paper Generator     | Capital & PI Insurance Tracker | 24h Incident Notification  |
+| Governance Framework      | Custody Arrangements           | Travel Rule Gateway        |
+| NCA Application Prep      | Safeguarding Proof             | Reserve Monitoring         |
+| Executive Liability Setup |                                | Annual White Paper Updates |
 
 Each phase item links to its corresponding in-app feature (visible after signup).
 
 #### 3.5 What You Receive from the Assessment
+
 - Readiness score out of 100, broken down by category
 - Identified gaps with severity (Critical / High / Medium)
 - Prioritised action list (top 5 immediate steps)
@@ -92,6 +102,7 @@ Each phase item links to its corresponding in-app feature (visible after signup)
 - "When you're ready: your results pre-configure your MiCA Mission Control inside Halogate"
 
 #### 3.6 Closing CTA
+
 - Headline: "Your MiCA authorisation journey starts here."
 - Button: "Take the Free Assessment →"
 - Subtext: "No account required. Results in 8 minutes."
@@ -101,11 +112,13 @@ Each phase item links to its corresponding in-app feature (visible after signup)
 ## 4. Piece 2 — MiCA Assessment Wizard (`/mica-assessment`)
 
 ### Purpose
+
 An 8-question interactive assessment that collects enough information to produce a meaningful, personalised readiness score. No authentication required. Results shown immediately on completion.
 
 ### Assessment Flow
 
 **Step 0 — Intro screen**
+
 - Title: "MiCA Readiness Assessment"
 - What it covers, how long it takes (8 minutes), what they'll receive
 - Company name field (used in PDF, stored in LocalStorage only)
@@ -113,16 +126,16 @@ An 8-question interactive assessment that collects enough information to produce
 
 **Steps 1–8 — Questions**
 
-| # | Question | Type | Maps to Category |
-|---|---|---|---|
-| 1 | What best describes your entity? | Single choice: CASP / ART Issuer / EMT Issuer / Multiple | Governance |
-| 2 | Which EU member states do you operate in or intend to operate in? | Multi-select (27 options + "Not yet determined") | Governance |
-| 3 | Have you prepared and published a MiCA-compliant crypto-asset white paper? | Single choice: Yes / In progress / Not started | White Paper |
-| 4 | Do you have a documented ICT risk management framework aligned to DORA? | Single choice: Yes / Partial / No | ICT/DORA |
-| 5 | Can your organisation detect, classify, and notify the NCA of a major ICT incident within 24 hours? | Single choice: Yes / Partially / No | ICT/DORA |
-| 6 | Do you have Travel Rule (TFR) compliance processes for crypto-asset transfers? | Single choice: Yes / In progress / No | AML/CFT |
-| 7 | Have you assessed your capital adequacy and PI insurance requirements under MiCA? | Single choice: Yes / Partially / No | Prudential |
-| 8 | Do you have a documented governance framework including management body requirements and conflicts of interest policy? | Single choice: Yes / Partially / No | Governance |
+| #   | Question                                                                                                               | Type                                                     | Maps to Category |
+| --- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ---------------- |
+| 1   | What best describes your entity?                                                                                       | Single choice: CASP / ART Issuer / EMT Issuer / Multiple | Governance       |
+| 2   | Which EU member states do you operate in or intend to operate in?                                                      | Multi-select (27 options + "Not yet determined")         | Governance       |
+| 3   | Have you prepared and published a MiCA-compliant crypto-asset white paper?                                             | Single choice: Yes / In progress / Not started           | White Paper      |
+| 4   | Do you have a documented ICT risk management framework aligned to DORA?                                                | Single choice: Yes / Partial / No                        | ICT/DORA         |
+| 5   | Can your organisation detect, classify, and notify the NCA of a major ICT incident within 24 hours?                    | Single choice: Yes / Partially / No                      | ICT/DORA         |
+| 6   | Do you have Travel Rule (TFR) compliance processes for crypto-asset transfers?                                         | Single choice: Yes / In progress / No                    | AML/CFT          |
+| 7   | Have you assessed your capital adequacy and PI insurance requirements under MiCA?                                      | Single choice: Yes / Partially / No                      | Prudential       |
+| 8   | Do you have a documented governance framework including management body requirements and conflicts of interest policy? | Single choice: Yes / Partially / No                      | Governance       |
 
 **Results Screen**
 
@@ -142,6 +155,7 @@ Each question maps to one or more categories. Answers score 0 (Not started/No), 
 Entity type (Question 1) modifies which questions are weighted — ART/EMT issuers get Prudential weighted higher (25%), CASPs get AML/CFT weighted higher (20%).
 
 ### LocalStorage Bridge
+
 On completion, assessment answers and scores are saved to `localStorage['halogate_mica_assessment']`. When the user subsequently signs up, the onboarding flow reads this key and pre-configures their entity type, jurisdiction list, and surfaces their top gaps as the first action items in their MiCA Mission Control dashboard.
 
 ---
@@ -153,6 +167,7 @@ On completion, assessment answers and scores are saved to `localStorage['halogat
 Current hero has: "Get Started" / "Book Demo"
 
 **Add:** A MiCA-specific contextual CTA below or beside the existing buttons:
+
 > "MiCA authorisation required? [Take the free readiness assessment →]"
 
 This targets visitors who arrive via MiCA-related search terms or referrals and immediately signals Halogate's specific expertise.
@@ -164,18 +179,22 @@ Also add "MiCA Readiness" to the public navigation bar as a distinct link, posit
 ## 6. Technical Architecture
 
 ### New Files
+
 - `client/src/pages/public/MicaReadinessLanding.tsx` — landing page
 - `client/src/pages/public/MicaAssessment.tsx` — wizard + results
 - `client/src/lib/micaScoring.ts` — scoring logic (pure functions, easily testable)
 
 ### Route Additions (publicRoutes.ts)
+
 - `{ path: "/mica-readiness", component: MicaReadinessLanding, category: "public" }`
 - `{ path: "/mica-assessment", component: MicaAssessment, category: "public" }`
 
 ### PDF Generation
+
 Use `window.print()` with a print-specific CSS stylesheet scoped to the results component. No external PDF library needed. The print stylesheet hides navigation, shows only the scorecard content with Halogate branding.
 
 ### No Backend Required (Phase 1)
+
 Assessment is entirely client-side. No API calls, no authentication, no database writes. This keeps the entry path frictionless and the build scope tight.
 
 ---

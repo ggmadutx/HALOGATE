@@ -1,143 +1,161 @@
-import { useState, useRef, useEffect } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { X, Send, MessageSquare, Zap, Shield, Globe, Loader2, Copy, Check, Sparkles } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { apiRequest } from "@/lib/queryClient"
-import { cn } from "@/lib/utils"
-import ReactMarkdown from "react-markdown"
-import remarkGfm from "remark-gfm"
+import { useState, useRef, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  X,
+  Send,
+  MessageSquare,
+  Zap,
+  Shield,
+  Globe,
+  Loader2,
+  Copy,
+  Check,
+  Sparkles,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { cn } from "@/lib/utils";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 interface GriotSideSheetProps {
-  open: boolean
-  onClose: () => void
-  corridorId?: string | null
-  corridorLabel?: string
+  open: boolean;
+  onClose: () => void;
+  corridorId?: string | null;
+  corridorLabel?: string;
 }
 
 interface Message {
-  id: number
-  role: "user" | "assistant"
-  content: string
-  createdAt: string
+  id: number;
+  role: "user" | "assistant";
+  content: string;
+  createdAt: string;
 }
 
 interface Conversation {
-  id: number
-  title: string
+  id: number;
+  title: string;
 }
 
 export function GriotSideSheet({ open, onClose, corridorId, corridorLabel }: GriotSideSheetProps) {
-  const [input, setInput] = useState("")
-  const [conversationId, setConversationId] = useState<number | null>(null)
-  const [localMessages, setLocalMessages] = useState<Message[]>([])
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const queryClient = useQueryClient()
+  const [input, setInput] = useState("");
+  const [conversationId, setConversationId] = useState<number | null>(null);
+  const [localMessages, setLocalMessages] = useState<Message[]>([]);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const queryClient = useQueryClient();
 
   const { data: messages } = useQuery<Message[]>({
     queryKey: ["/api/ai-assistant/conversations", conversationId, "messages"],
     enabled: !!conversationId,
     refetchInterval: false,
-  })
+  });
 
-  const displayMessages = conversationId ? (messages ?? localMessages) : localMessages
+  const displayMessages = conversationId ? (messages ?? localMessages) : localMessages;
 
   const createConversation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("POST", "/api/ai-assistant/conversations", {
-        title: "Griot Chat"
-      })
-      return res.json()
+        title: "Griot Chat",
+      });
+      return res.json();
     },
     onSuccess: (data) => {
-      setConversationId(data.id)
-    }
-  })
+      setConversationId(data.id);
+    },
+  });
 
   const sendMessage = useMutation({
     mutationFn: async ({ message, convId }: { message: string; convId: number | null }) => {
       const res = await apiRequest("POST", "/api/ai-assistant/chat", {
         message,
         conversationId: convId,
-      })
-      return res.json()
+      });
+      return res.json();
     },
     onSuccess: (data) => {
       if (data?.conversationId && !conversationId) {
-        setConversationId(data.conversationId)
+        setConversationId(data.conversationId);
       }
-      const targetConvId = data?.conversationId || conversationId
+      const targetConvId = data?.conversationId || conversationId;
       if (targetConvId) {
         queryClient.invalidateQueries({
-          queryKey: ["/api/ai-assistant/conversations", targetConvId, "messages"]
-        })
+          queryKey: ["/api/ai-assistant/conversations", targetConvId, "messages"],
+        });
       }
     },
     onError: () => {
-      setLocalMessages(prev => [...prev, {
-        id: Date.now() + 2,
-        role: "assistant",
-        content: "I'm having trouble reaching the AI service right now. Please try again in a moment, or check that your session is still active.",
-        createdAt: new Date().toISOString()
-      }])
-    }
-  })
+      setLocalMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now() + 2,
+          role: "assistant",
+          content:
+            "I'm having trouble reaching the AI service right now. Please try again in a moment, or check that your session is still active.",
+          createdAt: new Date().toISOString(),
+        },
+      ]);
+    },
+  });
 
   useEffect(() => {
     if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [displayMessages, sendMessage.isPending])
+  }, [displayMessages, sendMessage.isPending]);
 
   useEffect(() => {
     if (open && textareaRef.current) {
-      setTimeout(() => textareaRef.current?.focus(), 300)
+      setTimeout(() => textareaRef.current?.focus(), 300);
     }
-  }, [open])
+  }, [open]);
 
   const handleSend = async (text?: string) => {
-    const msg = (text || input).trim()
-    if (!msg || sendMessage.isPending) return
+    const msg = (text || input).trim();
+    if (!msg || sendMessage.isPending) return;
 
     const userMsg: Message = {
       id: Date.now(),
       role: "user",
       content: msg,
-      createdAt: new Date().toISOString()
-    }
-    setLocalMessages(prev => [...prev, userMsg])
-    setInput("")
+      createdAt: new Date().toISOString(),
+    };
+    setLocalMessages((prev) => [...prev, userMsg]);
+    setInput("");
 
-    let activeConvId = conversationId
+    let activeConvId = conversationId;
     if (!activeConvId) {
       try {
         const res = await apiRequest("POST", "/api/ai-assistant/conversations", {
-          title: msg.slice(0, 50)
-        })
-        const data = await res.json()
-        activeConvId = data.id
-        setConversationId(data.id)
+          title: msg.slice(0, 50),
+        });
+        const data = await res.json();
+        activeConvId = data.id;
+        setConversationId(data.id);
       } catch {
-        setLocalMessages(prev => [...prev, {
-          id: Date.now() + 1,
-          role: "assistant",
-          content: "I'm having trouble connecting right now. Please try again in a moment.",
-          createdAt: new Date().toISOString()
-        }])
-        return
+        setLocalMessages((prev) => [
+          ...prev,
+          {
+            id: Date.now() + 1,
+            role: "assistant",
+            content: "I'm having trouble connecting right now. Please try again in a moment.",
+            createdAt: new Date().toISOString(),
+          },
+        ]);
+        return;
       }
     }
 
-    sendMessage.mutate({ message: msg, convId: activeConvId! })
-  }
+    sendMessage.mutate({ message: msg, convId: activeConvId! });
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault()
-      handleSend()
+      e.preventDefault();
+      handleSend();
     }
-  }
+  };
 
   const handleQuickAction = (label: string) => {
     const corridor = corridorId && corridorLabel ? corridorLabel : null;
@@ -154,11 +172,11 @@ export function GriotSideSheet({ open, onClose, corridorId, corridorLabel }: Gri
       "Audit Prep": corridor
         ? `Help me prepare for my next audit on the ${corridor} corridor — what are the top priorities?`
         : "Help me prepare for my next audit — what are the top priorities I should focus on?",
-    }
-    handleSend(prompts[label] || `Tell me about ${label}`)
-  }
+    };
+    handleSend(prompts[label] || `Tell me about ${label}`);
+  };
 
-  const hasMessages = displayMessages.length > 0
+  const hasMessages = displayMessages.length > 0;
 
   return (
     <AnimatePresence>
@@ -184,11 +202,19 @@ export function GriotSideSheet({ open, onClose, corridorId, corridorLabel }: Gri
                 <div className="leading-tight">
                   <h2 className="text-sm font-semibold tracking-tight">Griot</h2>
                   <p className="text-[11px] text-muted-foreground">
-                    {corridorId && corridorLabel ? `${corridorLabel} corridor` : "Compliance assistant"}
+                    {corridorId && corridorLabel
+                      ? `${corridorLabel} corridor`
+                      : "Compliance assistant"}
                   </p>
                 </div>
               </div>
-              <Button variant="ghost" size="icon" onClick={onClose} className="rounded-full h-8 w-8" data-testid="button-griot-close">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onClose}
+                className="rounded-full h-8 w-8"
+                data-testid="button-griot-close"
+              >
                 <X className="h-4 w-4" />
               </Button>
             </div>
@@ -199,17 +225,35 @@ export function GriotSideSheet({ open, onClose, corridorId, corridorLabel }: Gri
                   <div className="h-12 w-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-4">
                     <Sparkles className="h-5 w-5 text-amber-500" />
                   </div>
-                  <h3 className="text-base font-semibold tracking-tight mb-1.5">How can I help today?</h3>
+                  <h3 className="text-base font-semibold tracking-tight mb-1.5">
+                    How can I help today?
+                  </h3>
                   <p className="text-[13px] text-muted-foreground leading-relaxed max-w-[320px] mb-6">
                     {corridorId && corridorLabel
                       ? `Ask about frameworks, evidence gaps, or regulatory deadlines for the ${corridorLabel} corridor.`
                       : "Ask about your frameworks, evidence gaps, or any regulatory deadlines you need to plan around."}
                   </p>
                   <div className="w-full grid grid-cols-2 gap-2">
-                    <SuggestionChip icon={Zap} label="Risk profile" onClick={() => handleQuickAction("Risk Profile")} />
-                    <SuggestionChip icon={Shield} label="Evidence gaps" onClick={() => handleQuickAction("Evidence Gaps")} />
-                    <SuggestionChip icon={Globe} label="Corridor status" onClick={() => handleQuickAction("Corridor Status")} />
-                    <SuggestionChip icon={MessageSquare} label="Audit prep" onClick={() => handleQuickAction("Audit Prep")} />
+                    <SuggestionChip
+                      icon={Zap}
+                      label="Risk profile"
+                      onClick={() => handleQuickAction("Risk Profile")}
+                    />
+                    <SuggestionChip
+                      icon={Shield}
+                      label="Evidence gaps"
+                      onClick={() => handleQuickAction("Evidence Gaps")}
+                    />
+                    <SuggestionChip
+                      icon={Globe}
+                      label="Corridor status"
+                      onClick={() => handleQuickAction("Corridor Status")}
+                    />
+                    <SuggestionChip
+                      icon={MessageSquare}
+                      label="Audit prep"
+                      onClick={() => handleQuickAction("Audit Prep")}
+                    />
                   </div>
                 </div>
               ) : (
@@ -250,12 +294,16 @@ export function GriotSideSheet({ open, onClose, corridorId, corridorLabel }: Gri
                     "absolute bottom-2 right-2 h-8 w-8 flex items-center justify-center rounded-lg transition-all",
                     input.trim() && !sendMessage.isPending
                       ? "bg-amber-500 text-black hover:bg-amber-400 shadow-sm"
-                      : "bg-muted text-muted-foreground/50 cursor-not-allowed"
+                      : "bg-muted text-muted-foreground/50 cursor-not-allowed",
                   )}
                   data-testid="button-griot-send"
                   aria-label="Send message"
                 >
-                  {sendMessage.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+                  {sendMessage.isPending ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Send className="h-3.5 w-3.5" />
+                  )}
                 </button>
               </div>
               <p className="text-[10.5px] text-muted-foreground/70 text-center mt-2 leading-tight">
@@ -266,7 +314,7 @@ export function GriotSideSheet({ open, onClose, corridorId, corridorLabel }: Gri
         </>
       )}
     </AnimatePresence>
-  )
+  );
 }
 
 function GriotAvatar() {
@@ -281,7 +329,7 @@ function GriotAvatar() {
       </svg>
       <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 bg-amber-500 rounded-full border-2 border-background" />
     </div>
-  )
+  );
 }
 
 function GriotInlineAvatar() {
@@ -289,10 +337,18 @@ function GriotInlineAvatar() {
     <div className="h-7 w-7 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
       <Sparkles className="h-3.5 w-3.5 text-amber-500" />
     </div>
-  )
+  );
 }
 
-function SuggestionChip({ icon: Icon, label, onClick }: { icon: any; label: string; onClick: () => void }) {
+function SuggestionChip({
+  icon: Icon,
+  label,
+  onClick,
+}: {
+  icon: any;
+  label: string;
+  onClick: () => void;
+}) {
   return (
     <button
       onClick={onClick}
@@ -300,23 +356,29 @@ function SuggestionChip({ icon: Icon, label, onClick }: { icon: any; label: stri
       data-testid={`button-griot-suggestion-${label.toLowerCase().replace(/\s/g, "-")}`}
     >
       <Icon className="h-3.5 w-3.5 text-muted-foreground/60 group-hover:text-amber-500 transition-colors shrink-0" />
-      <span className="text-[12.5px] font-medium text-foreground/80 group-hover:text-foreground transition-colors truncate">{label}</span>
+      <span className="text-[12.5px] font-medium text-foreground/80 group-hover:text-foreground transition-colors truncate">
+        {label}
+      </span>
     </button>
-  )
+  );
 }
 
-function MessageRow({ message }: { message: { id: number; role: "user" | "assistant"; content: string } }) {
-  const [copied, setCopied] = useState(false)
+function MessageRow({
+  message,
+}: {
+  message: { id: number; role: "user" | "assistant"; content: string };
+}) {
+  const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(message.content)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1500)
+      await navigator.clipboard.writeText(message.content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
     } catch {
       // ignore clipboard failures (insecure context, etc.)
     }
-  }
+  };
 
   if (message.role === "user") {
     return (
@@ -325,7 +387,7 @@ function MessageRow({ message }: { message: { id: number; role: "user" | "assist
           {message.content}
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -360,5 +422,5 @@ function MessageRow({ message }: { message: { id: number; role: "user" | "assist
         </div>
       </div>
     </div>
-  )
+  );
 }

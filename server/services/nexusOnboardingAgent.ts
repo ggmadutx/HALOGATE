@@ -3,7 +3,7 @@ import { crossPortalEventService } from "./crossPortalEventService";
 
 /**
  * Nexus Agent (Customer Success & Onboarding)
- * 
+ *
  * Automates the resolution of onboarding bottlenecks and identifies churn signals.
  * Monitors PII scanner usage and evidence collection velocity.
  */
@@ -14,11 +14,17 @@ class NexusOnboardingAgent {
 
   private initialize() {
     logger.info("[Nexus] Customer Success Orchestrator active.");
-    
+
     // Subscribe to triggers
-    crossPortalEventService.subscribe("lifecycle.stage_changed", (payload) => this.handleStageChange(payload));
-    crossPortalEventService.subscribe("evidence.collected", (payload) => this.handleEvidenceCollection(payload));
-    crossPortalEventService.subscribe("customer.activity", (payload) => this.handleActivitySignal(payload));
+    crossPortalEventService.subscribe("lifecycle.stage_changed", (payload) =>
+      this.handleStageChange(payload),
+    );
+    crossPortalEventService.subscribe("evidence.collected", (payload) =>
+      this.handleEvidenceCollection(payload),
+    );
+    crossPortalEventService.subscribe("customer.activity", (payload) =>
+      this.handleActivitySignal(payload),
+    );
   }
 
   private async handleStageChange(payload: any) {
@@ -41,17 +47,23 @@ class NexusOnboardingAgent {
    */
   private async handleActivitySignal(payload: any) {
     const { orgId, activityType, volume } = payload;
-    
+
     // 2026 Trend: Drop in PII Scanner usage is a high-confidence churn signal
     if (activityType === "PII_SCAN" && volume < 5) {
-      logger.warn(`[Nexus] CHURN SIGNAL DETECTED for org [${orgId}]. Initiating proactive Reseller alert.`);
-      
-      await crossPortalEventService.publishEvent("customer.churn_risk_changed", {
-        orgId,
-        riskLevel: "high",
-        reason: "Significant drop in core privacy tool engagement (PII Scanner)",
-        suggestedAction: "Proactive outreach: Offer configuration health-check."
-      }, { sourceUserId: "AGENT:nexus", sourcePortal: "customer-success" });
+      logger.warn(
+        `[Nexus] CHURN SIGNAL DETECTED for org [${orgId}]. Initiating proactive Reseller alert.`,
+      );
+
+      await crossPortalEventService.publishEvent(
+        "customer.churn_risk_changed",
+        {
+          orgId,
+          riskLevel: "high",
+          reason: "Significant drop in core privacy tool engagement (PII Scanner)",
+          suggestedAction: "Proactive outreach: Offer configuration health-check.",
+        },
+        { sourceUserId: "AGENT:nexus", sourcePortal: "customer-success" },
+      );
     }
   }
 

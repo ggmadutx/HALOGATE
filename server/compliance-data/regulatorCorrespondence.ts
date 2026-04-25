@@ -1,6 +1,6 @@
 /**
  * Regulator Correspondence Automation System
- * 
+ *
  * Automates regulator communications including:
  * - Template-based response drafting
  * - Submission tracking and deadlines
@@ -12,7 +12,7 @@
 import { nanoid } from "nanoid";
 import { logger } from "../logger";
 
-export type CorrespondenceType = 
+export type CorrespondenceType =
   | "inquiry_response"
   | "breach_notification"
   | "audit_request"
@@ -22,7 +22,7 @@ export type CorrespondenceType =
   | "penalty_appeal"
   | "voluntary_disclosure";
 
-export type CorrespondenceStatus = 
+export type CorrespondenceStatus =
   | "draft"
   | "pending_review"
   | "approved"
@@ -102,91 +102,114 @@ export interface ResponseTemplate {
 
 // Pre-built regulator profiles
 const regulatorProfiles: Map<string, RegulatorProfile> = new Map([
-  ["gdpr_lead_dpa", {
-    id: "gdpr_lead_dpa",
-    name: "GDPR Lead Supervisory Authority",
-    type: "eu_dpa",
-    jurisdiction: "European Union",
-    responseDeadlineDays: 30,
-    escalationThresholdDays: 7,
-    preferredFormat: "portal",
-    templates: ["breach_72hr", "dsar_response", "audit_cooperation"]
-  }],
-  ["ico_uk", {
-    id: "ico_uk",
-    name: "UK Information Commissioner's Office",
-    type: "ico",
-    jurisdiction: "United Kingdom",
-    contactEmail: "casework@ico.org.uk",
-    portalUrl: "https://ico.org.uk/for-organisations/report-a-breach/",
-    responseDeadlineDays: 72, // hours for breach, but we track in days
-    escalationThresholdDays: 1,
-    preferredFormat: "portal",
-    templates: ["breach_72hr", "dsar_response", "audit_cooperation"]
-  }],
-  ["ftc_us", {
-    id: "ftc_us",
-    name: "Federal Trade Commission",
-    type: "ftc",
-    jurisdiction: "United States",
-    portalUrl: "https://www.ftc.gov/",
-    responseDeadlineDays: 30,
-    escalationThresholdDays: 10,
-    preferredFormat: "portal",
-    templates: ["consent_decree", "voluntary_disclosure", "audit_response"]
-  }],
-  ["ccpa_ag", {
-    id: "ccpa_ag",
-    name: "California Attorney General",
-    type: "state_ag",
-    jurisdiction: "California, USA",
-    responseDeadlineDays: 30,
-    escalationThresholdDays: 7,
-    preferredFormat: "email",
-    templates: ["ccpa_inquiry", "cure_notice_response", "audit_cooperation"]
-  }],
-  ["cnil_france", {
-    id: "cnil_france",
-    name: "Commission Nationale de l'Informatique et des Libertés",
-    type: "cnil",
-    jurisdiction: "France",
-    portalUrl: "https://www.cnil.fr/",
-    responseDeadlineDays: 30,
-    escalationThresholdDays: 7,
-    preferredFormat: "portal",
-    templates: ["breach_72hr", "dsar_response", "audit_cooperation"]
-  }],
-  ["bfdi_germany", {
-    id: "bfdi_germany",
-    name: "Bundesbeauftragte für den Datenschutz",
-    type: "bfdi",
-    jurisdiction: "Germany",
-    responseDeadlineDays: 30,
-    escalationThresholdDays: 7,
-    preferredFormat: "portal",
-    templates: ["breach_72hr", "dsar_response", "audit_cooperation"]
-  }],
-  ["sec_us", {
-    id: "sec_us",
-    name: "Securities and Exchange Commission",
-    type: "sec",
-    jurisdiction: "United States",
-    responseDeadlineDays: 14,
-    escalationThresholdDays: 3,
-    preferredFormat: "portal",
-    templates: ["cyber_disclosure", "material_breach", "audit_response"]
-  }]
+  [
+    "gdpr_lead_dpa",
+    {
+      id: "gdpr_lead_dpa",
+      name: "GDPR Lead Supervisory Authority",
+      type: "eu_dpa",
+      jurisdiction: "European Union",
+      responseDeadlineDays: 30,
+      escalationThresholdDays: 7,
+      preferredFormat: "portal",
+      templates: ["breach_72hr", "dsar_response", "audit_cooperation"],
+    },
+  ],
+  [
+    "ico_uk",
+    {
+      id: "ico_uk",
+      name: "UK Information Commissioner's Office",
+      type: "ico",
+      jurisdiction: "United Kingdom",
+      contactEmail: "casework@ico.org.uk",
+      portalUrl: "https://ico.org.uk/for-organisations/report-a-breach/",
+      responseDeadlineDays: 72, // hours for breach, but we track in days
+      escalationThresholdDays: 1,
+      preferredFormat: "portal",
+      templates: ["breach_72hr", "dsar_response", "audit_cooperation"],
+    },
+  ],
+  [
+    "ftc_us",
+    {
+      id: "ftc_us",
+      name: "Federal Trade Commission",
+      type: "ftc",
+      jurisdiction: "United States",
+      portalUrl: "https://www.ftc.gov/",
+      responseDeadlineDays: 30,
+      escalationThresholdDays: 10,
+      preferredFormat: "portal",
+      templates: ["consent_decree", "voluntary_disclosure", "audit_response"],
+    },
+  ],
+  [
+    "ccpa_ag",
+    {
+      id: "ccpa_ag",
+      name: "California Attorney General",
+      type: "state_ag",
+      jurisdiction: "California, USA",
+      responseDeadlineDays: 30,
+      escalationThresholdDays: 7,
+      preferredFormat: "email",
+      templates: ["ccpa_inquiry", "cure_notice_response", "audit_cooperation"],
+    },
+  ],
+  [
+    "cnil_france",
+    {
+      id: "cnil_france",
+      name: "Commission Nationale de l'Informatique et des Libertés",
+      type: "cnil",
+      jurisdiction: "France",
+      portalUrl: "https://www.cnil.fr/",
+      responseDeadlineDays: 30,
+      escalationThresholdDays: 7,
+      preferredFormat: "portal",
+      templates: ["breach_72hr", "dsar_response", "audit_cooperation"],
+    },
+  ],
+  [
+    "bfdi_germany",
+    {
+      id: "bfdi_germany",
+      name: "Bundesbeauftragte für den Datenschutz",
+      type: "bfdi",
+      jurisdiction: "Germany",
+      responseDeadlineDays: 30,
+      escalationThresholdDays: 7,
+      preferredFormat: "portal",
+      templates: ["breach_72hr", "dsar_response", "audit_cooperation"],
+    },
+  ],
+  [
+    "sec_us",
+    {
+      id: "sec_us",
+      name: "Securities and Exchange Commission",
+      type: "sec",
+      jurisdiction: "United States",
+      responseDeadlineDays: 14,
+      escalationThresholdDays: 3,
+      preferredFormat: "portal",
+      templates: ["cyber_disclosure", "material_breach", "audit_response"],
+    },
+  ],
 ]);
 
 // Response templates with automation levels
 const responseTemplates: Map<string, ResponseTemplate> = new Map([
-  ["breach_72hr", {
-    id: "breach_72hr",
-    name: "72-Hour Breach Notification",
-    type: "breach_notification",
-    regulatorTypes: ["eu_dpa", "ico", "cnil", "bfdi"],
-    subject: "Data Breach Notification - {{ORGANIZATION_NAME}} - {{INCIDENT_DATE}}",
-    body: `Dear {{REGULATOR_NAME}},
+  [
+    "breach_72hr",
+    {
+      id: "breach_72hr",
+      name: "72-Hour Breach Notification",
+      type: "breach_notification",
+      regulatorTypes: ["eu_dpa", "ico", "cnil", "bfdi"],
+      subject: "Data Breach Notification - {{ORGANIZATION_NAME}} - {{INCIDENT_DATE}}",
+      body: `Dear {{REGULATOR_NAME}},
 
 Pursuant to Article 33 of the General Data Protection Regulation, {{ORGANIZATION_NAME}} hereby notifies your authority of a personal data breach.
 
@@ -213,17 +236,31 @@ We will provide supplementary information as our investigation progresses.
 Respectfully,
 {{SIGNATORY_NAME}}
 {{SIGNATORY_TITLE}}`,
-    requiredFields: ["ORGANIZATION_NAME", "INCIDENT_DATE", "DISCOVERY_DATE", "BREACH_TYPE", "DATA_CATEGORIES", "AFFECTED_COUNT", "CONSEQUENCES", "REMEDIATION_MEASURES", "DPO_NAME", "DPO_EMAIL"],
-    automationLevel: "partial",
-    estimatedResponseTime: 15
-  }],
-  ["dsar_response", {
-    id: "dsar_response",
-    name: "DSAR Response to Regulator",
-    type: "data_subject_request",
-    regulatorTypes: ["eu_dpa", "ico", "cnil", "bfdi", "state_ag"],
-    subject: "Response to Data Subject Access Request Inquiry - Ref: {{REFERENCE_NUMBER}}",
-    body: `Dear {{REGULATOR_NAME}},
+      requiredFields: [
+        "ORGANIZATION_NAME",
+        "INCIDENT_DATE",
+        "DISCOVERY_DATE",
+        "BREACH_TYPE",
+        "DATA_CATEGORIES",
+        "AFFECTED_COUNT",
+        "CONSEQUENCES",
+        "REMEDIATION_MEASURES",
+        "DPO_NAME",
+        "DPO_EMAIL",
+      ],
+      automationLevel: "partial",
+      estimatedResponseTime: 15,
+    },
+  ],
+  [
+    "dsar_response",
+    {
+      id: "dsar_response",
+      name: "DSAR Response to Regulator",
+      type: "data_subject_request",
+      regulatorTypes: ["eu_dpa", "ico", "cnil", "bfdi", "state_ag"],
+      subject: "Response to Data Subject Access Request Inquiry - Ref: {{REFERENCE_NUMBER}}",
+      body: `Dear {{REGULATOR_NAME}},
 
 We acknowledge receipt of your inquiry regarding the data subject access request submitted by {{DATA_SUBJECT_IDENTIFIER}}.
 
@@ -246,17 +283,26 @@ We confirm our compliance with the applicable data protection regulations and re
 Respectfully,
 {{SIGNATORY_NAME}}
 {{SIGNATORY_TITLE}}`,
-    requiredFields: ["REFERENCE_NUMBER", "DATA_SUBJECT_IDENTIFIER", "REQUEST_DATE", "RESPONSE_DATE", "RESPONSE_SUMMARY"],
-    automationLevel: "full",
-    estimatedResponseTime: 10
-  }],
-  ["audit_cooperation", {
-    id: "audit_cooperation",
-    name: "Audit Cooperation Response",
-    type: "audit_request",
-    regulatorTypes: ["eu_dpa", "ico", "cnil", "bfdi", "ftc", "state_ag", "sec"],
-    subject: "Response to Audit Request - {{ORGANIZATION_NAME}} - Ref: {{REFERENCE_NUMBER}}",
-    body: `Dear {{REGULATOR_NAME}},
+      requiredFields: [
+        "REFERENCE_NUMBER",
+        "DATA_SUBJECT_IDENTIFIER",
+        "REQUEST_DATE",
+        "RESPONSE_DATE",
+        "RESPONSE_SUMMARY",
+      ],
+      automationLevel: "full",
+      estimatedResponseTime: 10,
+    },
+  ],
+  [
+    "audit_cooperation",
+    {
+      id: "audit_cooperation",
+      name: "Audit Cooperation Response",
+      type: "audit_request",
+      regulatorTypes: ["eu_dpa", "ico", "cnil", "bfdi", "ftc", "state_ag", "sec"],
+      subject: "Response to Audit Request - {{ORGANIZATION_NAME}} - Ref: {{REFERENCE_NUMBER}}",
+      body: `Dear {{REGULATOR_NAME}},
 
 We acknowledge receipt of your audit request dated {{REQUEST_DATE}} and confirm our full cooperation with your investigation.
 
@@ -283,17 +329,26 @@ We look forward to working with your office and ensuring a thorough review.
 Respectfully,
 {{SIGNATORY_NAME}}
 {{SIGNATORY_TITLE}}`,
-    requiredFields: ["REFERENCE_NUMBER", "REQUEST_DATE", "CONTACT_NAME", "CONTACT_EMAIL", "DOCUMENT_LIST"],
-    automationLevel: "partial",
-    estimatedResponseTime: 30
-  }],
-  ["voluntary_disclosure", {
-    id: "voluntary_disclosure",
-    name: "Voluntary Disclosure",
-    type: "voluntary_disclosure",
-    regulatorTypes: ["ftc", "sec", "state_ag"],
-    subject: "Voluntary Disclosure - {{ORGANIZATION_NAME}}",
-    body: `Dear {{REGULATOR_NAME}},
+      requiredFields: [
+        "REFERENCE_NUMBER",
+        "REQUEST_DATE",
+        "CONTACT_NAME",
+        "CONTACT_EMAIL",
+        "DOCUMENT_LIST",
+      ],
+      automationLevel: "partial",
+      estimatedResponseTime: 30,
+    },
+  ],
+  [
+    "voluntary_disclosure",
+    {
+      id: "voluntary_disclosure",
+      name: "Voluntary Disclosure",
+      type: "voluntary_disclosure",
+      regulatorTypes: ["ftc", "sec", "state_ag"],
+      subject: "Voluntary Disclosure - {{ORGANIZATION_NAME}}",
+      body: `Dear {{REGULATOR_NAME}},
 
 {{ORGANIZATION_NAME}} voluntarily discloses the following matter for your consideration:
 
@@ -322,17 +377,25 @@ We are committed to full transparency and cooperation with any inquiry your offi
 Respectfully,
 {{SIGNATORY_NAME}}
 {{SIGNATORY_TITLE}}`,
-    requiredFields: ["DISCLOSURE_TYPE", "DISCOVERY_DATE", "DISCLOSURE_DESCRIPTION", "REMEDIAL_ACTIONS"],
-    automationLevel: "partial",
-    estimatedResponseTime: 45
-  }],
-  ["ccpa_inquiry", {
-    id: "ccpa_inquiry",
-    name: "CCPA Inquiry Response",
-    type: "inquiry_response",
-    regulatorTypes: ["state_ag"],
-    subject: "Response to CCPA Inquiry - {{ORGANIZATION_NAME}} - Ref: {{REFERENCE_NUMBER}}",
-    body: `Dear {{REGULATOR_NAME}},
+      requiredFields: [
+        "DISCLOSURE_TYPE",
+        "DISCOVERY_DATE",
+        "DISCLOSURE_DESCRIPTION",
+        "REMEDIAL_ACTIONS",
+      ],
+      automationLevel: "partial",
+      estimatedResponseTime: 45,
+    },
+  ],
+  [
+    "ccpa_inquiry",
+    {
+      id: "ccpa_inquiry",
+      name: "CCPA Inquiry Response",
+      type: "inquiry_response",
+      regulatorTypes: ["state_ag"],
+      subject: "Response to CCPA Inquiry - {{ORGANIZATION_NAME}} - Ref: {{REFERENCE_NUMBER}}",
+      body: `Dear {{REGULATOR_NAME}},
 
 We acknowledge receipt of your inquiry dated {{INQUIRY_DATE}} regarding {{ORGANIZATION_NAME}}'s compliance with the California Consumer Privacy Act.
 
@@ -358,17 +421,20 @@ We remain committed to consumer privacy and welcome any further questions.
 Respectfully,
 {{SIGNATORY_NAME}}
 {{SIGNATORY_TITLE}}`,
-    requiredFields: ["REFERENCE_NUMBER", "INQUIRY_DATE", "PRIVACY_PROGRAM_SUMMARY"],
-    automationLevel: "full",
-    estimatedResponseTime: 20
-  }],
-  ["cyber_disclosure", {
-    id: "cyber_disclosure",
-    name: "SEC Cybersecurity Disclosure",
-    type: "breach_notification",
-    regulatorTypes: ["sec"],
-    subject: "Form 8-K Cybersecurity Incident Disclosure - {{ORGANIZATION_NAME}}",
-    body: `UNITED STATES SECURITIES AND EXCHANGE COMMISSION
+      requiredFields: ["REFERENCE_NUMBER", "INQUIRY_DATE", "PRIVACY_PROGRAM_SUMMARY"],
+      automationLevel: "full",
+      estimatedResponseTime: 20,
+    },
+  ],
+  [
+    "cyber_disclosure",
+    {
+      id: "cyber_disclosure",
+      name: "SEC Cybersecurity Disclosure",
+      type: "breach_notification",
+      regulatorTypes: ["sec"],
+      subject: "Form 8-K Cybersecurity Incident Disclosure - {{ORGANIZATION_NAME}}",
+      body: `UNITED STATES SECURITIES AND EXCHANGE COMMISSION
 
 FORM 8-K - CURRENT REPORT
 
@@ -396,10 +462,16 @@ Filed pursuant to SEC cybersecurity disclosure requirements.
 {{SIGNATORY_NAME}}
 {{SIGNATORY_TITLE}}
 {{FILING_DATE}}`,
-    requiredFields: ["DISCOVERY_DATE", "INCIDENT_DESCRIPTION", "MATERIALITY_ASSESSMENT", "REMEDIATION_STATUS"],
-    automationLevel: "partial",
-    estimatedResponseTime: 60
-  }]
+      requiredFields: [
+        "DISCOVERY_DATE",
+        "INCIDENT_DESCRIPTION",
+        "MATERIALITY_ASSESSMENT",
+        "REMEDIATION_STATUS",
+      ],
+      automationLevel: "partial",
+      estimatedResponseTime: 60,
+    },
+  ],
 ]);
 
 // In-memory storage for correspondence records
@@ -433,8 +505,8 @@ export function getResponseTemplate(id: string): ResponseTemplate | undefined {
 }
 
 export function getTemplatesForRegulator(regulatorType: RegulatorType): ResponseTemplate[] {
-  return Array.from(responseTemplates.values()).filter(t => 
-    t.regulatorTypes.includes(regulatorType)
+  return Array.from(responseTemplates.values()).filter((t) =>
+    t.regulatorTypes.includes(regulatorType),
   );
 }
 
@@ -452,29 +524,32 @@ export interface DraftCorrespondenceParams {
 export function draftCorrespondence(params: DraftCorrespondenceParams): CorrespondenceRecord {
   const regulator = regulatorProfiles.get(params.regulatorId);
   const template = params.templateId ? responseTemplates.get(params.templateId) : undefined;
-  
+
   let content = "";
   let subject = "";
-  
+
   if (template) {
     content = template.body;
     subject = template.subject;
-    
+
     // Auto-fill available fields
     if (params.fieldValues) {
       for (const [key, value] of Object.entries(params.fieldValues)) {
         const placeholder = `{{${key}}}`;
-        content = content.replace(new RegExp(placeholder, 'g'), value);
-        subject = subject.replace(new RegExp(placeholder, 'g'), value);
+        content = content.replace(new RegExp(placeholder, "g"), value);
+        subject = subject.replace(new RegExp(placeholder, "g"), value);
       }
     }
   }
-  
+
   const now = new Date();
-  const dueDate = params.receivedDate && regulator
-    ? new Date(params.receivedDate.getTime() + regulator.responseDeadlineDays * 24 * 60 * 60 * 1000)
-    : undefined;
-  
+  const dueDate =
+    params.receivedDate && regulator
+      ? new Date(
+          params.receivedDate.getTime() + regulator.responseDeadlineDays * 24 * 60 * 60 * 1000,
+        )
+      : undefined;
+
   const record: CorrespondenceRecord = {
     id: nanoid(),
     orgProfileId: params.orgProfileId,
@@ -490,47 +565,57 @@ export function draftCorrespondence(params: DraftCorrespondenceParams): Correspo
     dueDate,
     assignedTo: params.assignedTo,
     attachments: [],
-    auditTrail: [{
-      timestamp: now,
-      action: "created",
-      actor: "system",
-      details: template ? `Draft created from template: ${template.name}` : "Manual draft created"
-    }],
+    auditTrail: [
+      {
+        timestamp: now,
+        action: "created",
+        actor: "system",
+        details: template
+          ? `Draft created from template: ${template.name}`
+          : "Manual draft created",
+      },
+    ],
     metadata: {},
     createdAt: now,
-    updatedAt: now
+    updatedAt: now,
   };
-  
+
   correspondenceRecords.set(record.id, record);
-  
+
   // Set up deadline tracking if we have a due date
   if (dueDate && regulator) {
-    const escalationDate = new Date(dueDate.getTime() - regulator.escalationThresholdDays * 24 * 60 * 60 * 1000);
+    const escalationDate = new Date(
+      dueDate.getTime() - regulator.escalationThresholdDays * 24 * 60 * 60 * 1000,
+    );
     deadlineTrackers.set(record.id, {
       correspondenceId: record.id,
       dueDate,
       escalationDate,
       notificationsSent: 0,
-      escalated: false
+      escalated: false,
     });
   }
-  
-  logger.info(`[RegulatorCorrespondence] Created ${params.type} draft for regulator ${params.regulatorId}`);
-  
+
+  logger.info(
+    `[RegulatorCorrespondence] Created ${params.type} draft for regulator ${params.regulatorId}`,
+  );
+
   return record;
 }
 
 export function updateCorrespondence(
-  id: string, 
-  updates: Partial<Pick<CorrespondenceRecord, "subject" | "content" | "status" | "assignedTo" | "escalatedTo">>,
-  actor: string
+  id: string,
+  updates: Partial<
+    Pick<CorrespondenceRecord, "subject" | "content" | "status" | "assignedTo" | "escalatedTo">
+  >,
+  actor: string,
 ): CorrespondenceRecord | undefined {
   const record = correspondenceRecords.get(id);
   if (!record) return undefined;
-  
+
   const now = new Date();
   const changes: string[] = [];
-  
+
   if (updates.subject && updates.subject !== record.subject) {
     changes.push(`Subject updated`);
     record.subject = updates.subject;
@@ -542,7 +627,7 @@ export function updateCorrespondence(
   if (updates.status && updates.status !== record.status) {
     changes.push(`Status changed from ${record.status} to ${updates.status}`);
     record.status = updates.status;
-    
+
     if (updates.status === "submitted") {
       record.submittedDate = now;
     } else if (updates.status === "acknowledged") {
@@ -558,17 +643,17 @@ export function updateCorrespondence(
     record.escalatedTo = updates.escalatedTo;
     record.status = "escalated";
   }
-  
+
   if (changes.length > 0) {
     record.auditTrail.push({
       timestamp: now,
       action: "updated",
       actor,
-      details: changes.join("; ")
+      details: changes.join("; "),
     });
     record.updatedAt = now;
   }
-  
+
   return record;
 }
 
@@ -578,26 +663,31 @@ export function getCorrespondence(id: string): CorrespondenceRecord | undefined 
 
 export function getCorrespondenceByOrg(orgProfileId: number): CorrespondenceRecord[] {
   return Array.from(correspondenceRecords.values())
-    .filter(r => r.orgProfileId === orgProfileId)
+    .filter((r) => r.orgProfileId === orgProfileId)
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 }
 
-export function getUpcomingDeadlines(orgProfileId: number, daysAhead: number = 7): CorrespondenceRecord[] {
+export function getUpcomingDeadlines(
+  orgProfileId: number,
+  daysAhead: number = 7,
+): CorrespondenceRecord[] {
   const cutoff = new Date(Date.now() + daysAhead * 24 * 60 * 60 * 1000);
-  
+
   return Array.from(correspondenceRecords.values())
-    .filter(r => 
-      r.orgProfileId === orgProfileId &&
-      r.dueDate &&
-      r.dueDate <= cutoff &&
-      !["submitted", "acknowledged", "closed"].includes(r.status)
+    .filter(
+      (r) =>
+        r.orgProfileId === orgProfileId &&
+        r.dueDate &&
+        r.dueDate <= cutoff &&
+        !["submitted", "acknowledged", "closed"].includes(r.status),
     )
     .sort((a, b) => (a.dueDate?.getTime() || 0) - (b.dueDate?.getTime() || 0));
 }
 
 export function getEscalatedItems(orgProfileId: number): CorrespondenceRecord[] {
-  return Array.from(correspondenceRecords.values())
-    .filter(r => r.orgProfileId === orgProfileId && r.status === "escalated");
+  return Array.from(correspondenceRecords.values()).filter(
+    (r) => r.orgProfileId === orgProfileId && r.status === "escalated",
+  );
 }
 
 // AI-powered response suggestions
@@ -613,52 +703,59 @@ export interface ResponseSuggestion {
 export function suggestResponse(
   regulatorId: string,
   correspondenceType: CorrespondenceType,
-  orgData: Record<string, string>
+  orgData: Record<string, string>,
 ): ResponseSuggestion[] {
   const regulator = regulatorProfiles.get(regulatorId);
   if (!regulator) return [];
-  
-  const applicableTemplates = Array.from(responseTemplates.values())
-    .filter(t => t.type === correspondenceType && t.regulatorTypes.includes(regulator.type));
-  
-  return applicableTemplates.map(template => {
-    const autoFilled: Record<string, string> = {};
-    const missing: string[] = [];
-    
-    for (const field of template.requiredFields) {
-      if (orgData[field]) {
-        autoFilled[field] = orgData[field];
-      } else {
-        missing.push(field);
+
+  const applicableTemplates = Array.from(responseTemplates.values()).filter(
+    (t) => t.type === correspondenceType && t.regulatorTypes.includes(regulator.type),
+  );
+
+  return applicableTemplates
+    .map((template) => {
+      const autoFilled: Record<string, string> = {};
+      const missing: string[] = [];
+
+      for (const field of template.requiredFields) {
+        if (orgData[field]) {
+          autoFilled[field] = orgData[field];
+        } else {
+          missing.push(field);
+        }
       }
-    }
-    
-    const filledRatio = Object.keys(autoFilled).length / template.requiredFields.length;
-    
-    return {
-      templateId: template.id,
-      templateName: template.name,
-      confidence: Math.round(filledRatio * 100),
-      missingFields: missing,
-      autoFilledFields: autoFilled,
-      estimatedTime: template.estimatedResponseTime
-    };
-  }).sort((a, b) => b.confidence - a.confidence);
+
+      const filledRatio = Object.keys(autoFilled).length / template.requiredFields.length;
+
+      return {
+        templateId: template.id,
+        templateName: template.name,
+        confidence: Math.round(filledRatio * 100),
+        missingFields: missing,
+        autoFilledFields: autoFilled,
+        estimatedTime: template.estimatedResponseTime,
+      };
+    })
+    .sort((a, b) => b.confidence - a.confidence);
 }
 
 // Deadline monitoring - returns items needing attention
-export function checkDeadlines(): { overdue: CorrespondenceRecord[]; approaching: CorrespondenceRecord[]; escalated: CorrespondenceRecord[] } {
+export function checkDeadlines(): {
+  overdue: CorrespondenceRecord[];
+  approaching: CorrespondenceRecord[];
+  escalated: CorrespondenceRecord[];
+} {
   const now = new Date();
   const overdue: CorrespondenceRecord[] = [];
   const approaching: CorrespondenceRecord[] = [];
   const escalated: CorrespondenceRecord[] = [];
-  
+
   for (const [id, tracker] of deadlineTrackers) {
     const record = correspondenceRecords.get(id);
     if (!record || ["submitted", "acknowledged", "closed"].includes(record.status)) {
       continue;
     }
-    
+
     if (now > tracker.dueDate) {
       overdue.push(record);
       if (!tracker.escalated) {
@@ -668,19 +765,19 @@ export function checkDeadlines(): { overdue: CorrespondenceRecord[]; approaching
           timestamp: now,
           action: "auto_escalated",
           actor: "system",
-          details: "Deadline exceeded - auto-escalated"
+          details: "Deadline exceeded - auto-escalated",
         });
       }
     } else if (now > tracker.escalationDate && !tracker.escalated) {
       approaching.push(record);
       tracker.notificationsSent++;
     }
-    
+
     if (record.status === "escalated") {
       escalated.push(record);
     }
   }
-  
+
   return { overdue, approaching, escalated };
 }
 
@@ -694,24 +791,26 @@ export function getCorrespondenceAutomationMetrics(): {
   avgResponseTime: number;
 } {
   const templates = Array.from(responseTemplates.values());
-  const fullyAutomated = templates.filter(t => t.automationLevel === "full").length;
-  const partiallyAutomated = templates.filter(t => t.automationLevel === "partial").length;
-  const manual = templates.filter(t => t.automationLevel === "manual").length;
-  
+  const fullyAutomated = templates.filter((t) => t.automationLevel === "full").length;
+  const partiallyAutomated = templates.filter((t) => t.automationLevel === "partial").length;
+  const manual = templates.filter((t) => t.automationLevel === "manual").length;
+
   const avgTime = templates.reduce((sum, t) => sum + t.estimatedResponseTime, 0) / templates.length;
-  
+
   // Full = 100%, Partial = 50%, Manual = 0%
   const automationScore = (fullyAutomated * 100 + partiallyAutomated * 50) / templates.length;
-  
+
   return {
     totalTemplates: templates.length,
     fullyAutomated,
     partiallyAutomated,
     manual,
     automationPercentage: Math.round(automationScore * 10) / 10,
-    avgResponseTime: Math.round(avgTime)
+    avgResponseTime: Math.round(avgTime),
   };
 }
 
 logger.info("[RegulatorCorrespondence] Regulator Correspondence Automation initialized");
-logger.info(`[RegulatorCorrespondence] Loaded ${regulatorProfiles.size} regulator profiles, ${responseTemplates.size} response templates`);
+logger.info(
+  `[RegulatorCorrespondence] Loaded ${regulatorProfiles.size} regulator profiles, ${responseTemplates.size} response templates`,
+);

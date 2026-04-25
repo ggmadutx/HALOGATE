@@ -1,16 +1,16 @@
 /**
  * TrustProvider Interface
- * 
+ *
  * Defines the unified contract for multi-cloud Key Management Services (KMS).
  * Transition to this architecture is scheduled for April 9th, 2026,
  * following the completion of the 48-hour burn-in.
  */
 
 export interface KeyMetadata {
-  provider: 'AWS_KMS' | 'GCP_KMS' | 'AZURE_KEY_VAULT' | 'HASHICORP_VAULT' | 'LOCAL_FIPS';
+  provider: "AWS_KMS" | "GCP_KMS" | "AZURE_KEY_VAULT" | "HASHICORP_VAULT" | "LOCAL_FIPS";
   keyId: string;
   region: string;
-  algorithm: 'AES_256_GCM' | 'RSA_4096' | 'CHACHA20_POLY1305';
+  algorithm: "AES_256_GCM" | "RSA_4096" | "CHACHA20_POLY1305";
   version: string;
 }
 

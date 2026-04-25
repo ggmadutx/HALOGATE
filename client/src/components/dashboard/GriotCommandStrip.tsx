@@ -49,8 +49,7 @@ export function GriotCommandStrip() {
   });
 
   const markReadMutation = useMutation({
-    mutationFn: (id: number) =>
-      apiRequest("PATCH", `/api/neural-briefings/${id}/read`),
+    mutationFn: (id: number) => apiRequest("PATCH", `/api/neural-briefings/${id}/read`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/neural-briefings/latest"] });
     },
@@ -59,9 +58,7 @@ export function GriotCommandStrip() {
   if (dismissed || isLoading || !briefing) return null;
 
   const priority = priorityConfig[briefing.priority] ?? priorityConfig.medium;
-  const actionItems: string[] = Array.isArray(briefing.actionItems)
-    ? briefing.actionItems
-    : [];
+  const actionItems: string[] = Array.isArray(briefing.actionItems) ? briefing.actionItems : [];
 
   return (
     <>
@@ -70,7 +67,7 @@ export function GriotCommandStrip() {
           "rounded-xl border bg-card/80 backdrop-blur-sm overflow-hidden transition-all duration-300",
           !briefing.isRead
             ? "border-amber-500/30 shadow-[0_0_20px_-8px_rgba(245,158,11,0.15)]"
-            : "border-border"
+            : "border-border",
         )}
         data-testid="griot-command-strip"
         onClick={() => {
@@ -90,11 +87,16 @@ export function GriotCommandStrip() {
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 mb-0.5">
-                <span className="text-[10px] font-mono text-amber-500/70 uppercase tracking-wider">Griot</span>
+                <span className="text-[10px] font-mono text-amber-500/70 uppercase tracking-wider">
+                  Griot
+                </span>
                 <span className={cn("h-1.5 w-1.5 rounded-full", priority.color)} />
                 <span className="text-[10px] text-muted-foreground">{priority.label}</span>
               </div>
-              <p className="text-sm font-medium text-foreground truncate" data-testid="griot-strip-headline">
+              <p
+                className="text-sm font-medium text-foreground truncate"
+                data-testid="griot-strip-headline"
+              >
                 {briefing.headline}
               </p>
             </div>
@@ -149,7 +151,9 @@ export function GriotCommandStrip() {
 
         {actionItems.length > 0 && !briefing.isRead && (
           <div className="px-4 pb-3 pt-0 flex items-center gap-3 overflow-x-auto hide-scrollbar">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest flex-shrink-0">Actions</span>
+            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest flex-shrink-0">
+              Actions
+            </span>
             {actionItems.slice(0, 3).map((item, i) => (
               <span
                 key={i}

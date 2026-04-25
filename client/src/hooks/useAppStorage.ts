@@ -20,13 +20,9 @@ export function useAppStorage<T>(
   key: string,
   defaultValue: T,
   storageType: StorageType = "local",
-  options: UseAppStorageOptions = {}
+  options: UseAppStorageOptions = {},
 ): [T, (value: T) => void, () => void] {
-  const {
-    serializer = JSON.stringify,
-    deserializer = JSON.parse,
-    syncAcrossTabs = true,
-  } = options;
+  const { serializer = JSON.stringify, deserializer = JSON.parse, syncAcrossTabs = true } = options;
 
   const { user, isAuthenticated } = useAuth();
   const useApi = isAuthenticated && storageType === "local";
@@ -86,7 +82,15 @@ export function useAppStorage<T>(
         console.error(`Error setting ${storageType}Storage key "${key}":`, error);
       }
     },
-    [key, serializer, storage, storageType, useApi, preferencesQuery.data?.appStorageData, updatePreferencesMutation]
+    [
+      key,
+      serializer,
+      storage,
+      storageType,
+      useApi,
+      preferencesQuery.data?.appStorageData,
+      updatePreferencesMutation,
+    ],
   );
 
   const removeValue = useCallback(() => {
@@ -103,7 +107,15 @@ export function useAppStorage<T>(
     } catch (error) {
       console.error(`Error removing ${storageType}Storage key "${key}":`, error);
     }
-  }, [key, defaultValue, storage, storageType, useApi, preferencesQuery.data?.appStorageData, updatePreferencesMutation]);
+  }, [
+    key,
+    defaultValue,
+    storage,
+    storageType,
+    useApi,
+    preferencesQuery.data?.appStorageData,
+    updatePreferencesMutation,
+  ]);
 
   useEffect(() => {
     if (!syncAcrossTabs || storageType !== "local" || useApi) return;
@@ -148,19 +160,19 @@ export interface UserPreferences {
 export function useUserPreferences(): [
   UserPreferences,
   (prefs: Partial<UserPreferences>) => void,
-  () => void
+  () => void,
 ] {
   const [prefs, setPrefs, removePrefs] = useAppStorage<UserPreferences>(
     "userPreferences",
     {},
-    "local"
+    "local",
   );
 
   const updatePreferences = useCallback(
     (updates: Partial<UserPreferences>) => {
       setPrefs({ ...prefs, ...updates });
     },
-    [prefs, setPrefs]
+    [prefs, setPrefs],
   );
 
   return [prefs, updatePreferences, removePrefs];
@@ -210,7 +222,7 @@ export function useFormDraft<T>(formId: string): [T | null, (draft: T) => void, 
 
 export function useRecentItems<T extends { id: string }>(
   key: string,
-  maxItems: number = 10
+  maxItems: number = 10,
 ): [T[], (item: T) => void, () => void] {
   const [items, setItems, removeItems] = useAppStorage<T[]>(`recent_${key}`, [], "local");
 
@@ -220,7 +232,7 @@ export function useRecentItems<T extends { id: string }>(
       const updated = [item, ...filtered].slice(0, maxItems);
       setItems(updated);
     },
-    [items, maxItems, setItems]
+    [items, maxItems, setItems],
   );
 
   return [items, addItem, removeItems];

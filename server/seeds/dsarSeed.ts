@@ -107,7 +107,8 @@ export async function seedDsarTestData() {
         blockchainDisclosure: true,
         jurisdiction: "gdpr",
         isExtended: true,
-        extensionReason: "Complex request requiring extensive data collection from multiple sources.",
+        extensionReason:
+          "Complex request requiring extensive data collection from multiple sources.",
         deadlineDate: addDays(now, 50), // Extended to 60 days total
         slaStatus: "on_track" as const,
         responseNotes: "Extension granted due to complexity. Data collection in progress.",
@@ -139,7 +140,8 @@ export async function seedDsarTestData() {
         jurisdiction: "gdpr",
         deadlineDate: addDays(subDays(now, 15), 30),
         slaStatus: "on_track" as const,
-        responseNotes: "Request denied due to legal obligation to retain data for ongoing investigation.",
+        responseNotes:
+          "Request denied due to legal obligation to retain data for ongoing investigation.",
         completedAt: subDays(now, 5),
         createdAt: subDays(now, 15),
       },
@@ -148,7 +150,9 @@ export async function seedDsarTestData() {
     // Create all test requests
     for (const request of testRequests) {
       const created = await storage.createDsarRequest(request);
-      logger.info(`  ✓ Created DSAR: ${created.ticketNumber} (${created.type}, ${created.status}, SLA: ${created.slaStatus})`);
+      logger.info(
+        `  ✓ Created DSAR: ${created.ticketNumber} (${created.type}, ${created.status}, SLA: ${created.slaStatus})`,
+      );
     }
 
     // Create sample response templates
@@ -231,7 +235,9 @@ Privacy Officer
 
     for (const template of templates) {
       const created = await storage.createDsarResponseTemplate(template);
-      logger.info(`  ✓ Created template: ${created.name} (${created.type}, ${created.jurisdiction})`);
+      logger.info(
+        `  ✓ Created template: ${created.name} (${created.type}, ${created.jurisdiction})`,
+      );
     }
 
     logger.info("✅ DSAR test data seeded successfully!");
@@ -240,11 +246,11 @@ Summary:
 - ${testRequests.length} DSAR requests created
 - ${templates.length} response templates created
 - SLA Status Distribution:
-  • On Track: ${testRequests.filter(r => r.slaStatus === "on_track").length}
-  • At Risk: ${testRequests.filter(r => r.slaStatus === "at_risk").length}
-  • Breached: ${testRequests.filter(r => r.slaStatus === "breached").length}
-  • Completed: ${testRequests.filter(r => r.slaStatus === "completed").length}
-  • Extended: ${testRequests.filter(r => r.slaStatus === "extended").length}
+  • On Track: ${testRequests.filter((r) => r.slaStatus === "on_track").length}
+  • At Risk: ${testRequests.filter((r) => r.slaStatus === "at_risk").length}
+  • Breached: ${testRequests.filter((r) => r.slaStatus === "breached").length}
+  • Completed: ${testRequests.filter((r) => r.slaStatus === "completed").length}
+  • Extended: ${testRequests.filter((r) => r.slaStatus === "extended").length}
 `);
 
     return {
@@ -257,4 +263,3 @@ Summary:
     throw error;
   }
 }
-

@@ -10,6 +10,7 @@
 ## 🎯 Executive Summary
 
 AI Phase 2 focuses on improving the quality, reliability, and performance of existing AI features through:
+
 1. Model version pinning for stability
 2. Prompt quality improvements
 3. A/B testing for optimization
@@ -22,45 +23,55 @@ All Phase 1 AI features are complete and functional. Phase 2 enhances these feat
 ## 📋 Sprint Overview
 
 ### Sprint 1: Model Version Pinning (Week 1-2)
+
 **Goal**: Lock AI features to specific model versions for predictable behavior
 
 **Tasks**:
+
 - [ ] Create model version configuration system
 - [ ] Add version pinning to all AI services
 - [ ] Implement version upgrade testing workflow
 - [ ] Add monitoring for model deprecation warnings
 
 ### Sprint 2: Prompt Quality Improvements (Week 2-3)
+
 **Goal**: Enhance prompt engineering for better AI outputs
 
 **Tasks**:
+
 - [ ] Extract and centralize all prompts
 - [ ] Apply few-shot learning examples
 - [ ] Add output format validation
 - [ ] Implement prompt versioning
 
 ### Sprint 3: A/B Testing Framework (Week 3-4)
+
 **Goal**: Test and optimize AI performance systematically
 
 **Tasks**:
+
 - [ ] Build A/B test infrastructure
 - [ ] Implement traffic splitting
 - [ ] Create metrics comparison dashboard
 - [ ] Add statistical significance testing
 
 ### Sprint 4: Quality Metrics & Validation (Week 4-5)
+
 **Goal**: Monitor and validate AI output quality
 
 **Tasks**:
+
 - [ ] Define quality metrics per AI feature
 - [ ] Implement automated validation
 - [ ] Build quality dashboard
 - [ ] Create alerting for quality degradation
 
 ### Sprint 5: Documentation & Rollout (Week 5-6)
+
 **Goal**: Document improvements and roll out to production
 
 **Tasks**:
+
 - [ ] Document all changes
 - [ ] Create runbooks for operations
 - [ ] Train team on new systems
@@ -71,12 +82,15 @@ All Phase 1 AI features are complete and functional. Phase 2 enhances these feat
 ## 🏗️ Sprint 1: Model Version Pinning
 
 ### **Objective**
+
 Lock each AI feature to a specific OpenAI model version to prevent unexpected behavior changes when OpenAI updates their models.
 
 ### **Current State**
+
 All AI services currently use dynamic model names like "gpt-4" which can change as OpenAI updates them.
 
 ### **Target State**
+
 Pin to specific versions like "gpt-4-0613" with explicit upgrade paths.
 
 ### **Implementation**
@@ -106,62 +120,62 @@ export interface ModelConfig {
 export const AI_MODELS = {
   // Policy Generation: Requires high quality, formal language
   policyGenerator: {
-    name: 'gpt-4',
-    version: '0613',
-    fullName: 'gpt-4-0613',
+    name: "gpt-4",
+    version: "0613",
+    fullName: "gpt-4-0613",
     temperature: 0.3,
     maxTokens: 4000,
-    description: 'Policy document generation',
+    description: "Policy document generation",
   },
 
   // Control Suggestions: Requires technical precision
   controlSuggestions: {
-    name: 'gpt-4',
-    version: '0613',
-    fullName: 'gpt-4-0613',
+    name: "gpt-4",
+    version: "0613",
+    fullName: "gpt-4-0613",
     temperature: 0.2,
     maxTokens: 2000,
-    description: 'Security control recommendations',
+    description: "Security control recommendations",
   },
 
   // Evidence Generation: Requires factual accuracy
   evidenceGenerator: {
-    name: 'gpt-4',
-    version: '0613',
-    fullName: 'gpt-4-0613',
+    name: "gpt-4",
+    version: "0613",
+    fullName: "gpt-4-0613",
     temperature: 0.1,
     maxTokens: 1500,
-    description: 'Audit evidence generation',
+    description: "Audit evidence generation",
   },
 
   // Gap Analysis: Requires analytical reasoning
   gapAnalysis: {
-    name: 'gpt-4',
-    version: '0613',
-    fullName: 'gpt-4-0613',
+    name: "gpt-4",
+    version: "0613",
+    fullName: "gpt-4-0613",
     temperature: 0.2,
     maxTokens: 3000,
-    description: 'Framework gap analysis',
+    description: "Framework gap analysis",
   },
 
   // Recommendations: Requires contextual understanding
   recommendations: {
-    name: 'gpt-4',
-    version: '0613',
-    fullName: 'gpt-4-0613',
+    name: "gpt-4",
+    version: "0613",
+    fullName: "gpt-4-0613",
     temperature: 0.4,
     maxTokens: 2000,
-    description: 'AI-powered recommendations',
+    description: "AI-powered recommendations",
   },
 
   // Template Generation: Requires structured output
   templateGenerator: {
-    name: 'gpt-4',
-    version: '0613',
-    fullName: 'gpt-4-0613',
+    name: "gpt-4",
+    version: "0613",
+    fullName: "gpt-4-0613",
     temperature: 0.3,
     maxTokens: 3000,
-    description: 'Document template generation',
+    description: "Document template generation",
   },
 } as const;
 
@@ -188,7 +202,7 @@ export function checkModelDeprecations(): Array<{
     if (config.deprecationDate) {
       const deprecationDate = new Date(config.deprecationDate);
       const daysRemaining = Math.floor(
-        (deprecationDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+        (deprecationDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24),
       );
 
       if (daysRemaining >= 0) {
@@ -213,13 +227,13 @@ Update each AI service to use the model config:
 **Example**: `server/services/policyGenerator.ts`
 
 ```typescript
-import { getModelConfig } from '../config/aiModels';
+import { getModelConfig } from "../config/aiModels";
 
 // Before:
-const model = 'gpt-4';
+const model = "gpt-4";
 
 // After:
-const modelConfig = getModelConfig('policyGenerator');
+const modelConfig = getModelConfig("policyGenerator");
 const model = modelConfig.fullName;
 const temperature = modelConfig.temperature;
 const maxTokens = modelConfig.maxTokens;
@@ -230,8 +244,8 @@ const maxTokens = modelConfig.maxTokens;
 **File**: `server/monitoring/model-deprecation-check.ts`
 
 ```typescript
-import { checkModelDeprecations } from '../config/aiModels';
-import { captureMessage } from '../lib/sentry';
+import { checkModelDeprecations } from "../config/aiModels";
+import { captureMessage } from "../lib/sentry";
 
 /**
  * Check for upcoming model deprecations
@@ -245,7 +259,7 @@ export function checkModelDeprecationWarnings() {
       const message = `Model deprecation warning: ${warning.model} for ${warning.feature} will be deprecated in ${warning.daysUntilDeprecation} days`;
 
       console.warn(message);
-      captureMessage(message, 'warning');
+      captureMessage(message, "warning");
 
       // Send to Slack/email if <7 days
       if (warning.daysUntilDeprecation <= 7) {
@@ -270,7 +284,7 @@ export function checkModelDeprecationWarnings() {
  * Compares outputs between old and new versions.
  */
 
-import { AI_MODELS } from '../config/aiModels';
+import { AI_MODELS } from "../config/aiModels";
 
 interface UpgradeTest {
   feature: keyof typeof AI_MODELS;
@@ -289,18 +303,10 @@ export async function testModelUpgrade(test: UpgradeTest) {
 
   for (const testCase of test.testCases) {
     // Run with current model
-    const currentOutput = await runAITask(
-      test.feature,
-      testCase.input,
-      currentConfig.fullName
-    );
+    const currentOutput = await runAITask(test.feature, testCase.input, currentConfig.fullName);
 
     // Run with new model
-    const newOutput = await runAITask(
-      test.feature,
-      testCase.input,
-      test.newVersion
-    );
+    const newOutput = await runAITask(test.feature, testCase.input, test.newVersion);
 
     // Compare outputs
     const comparison = {
@@ -322,6 +328,7 @@ export async function testModelUpgrade(test: UpgradeTest) {
 ```
 
 ### **Success Criteria**
+
 - [ ] All AI services use pinned model versions
 - [ ] Model upgrade testing process documented
 - [ ] Deprecation monitoring active
@@ -332,12 +339,15 @@ export async function testModelUpgrade(test: UpgradeTest) {
 ## 🎨 Sprint 2: Prompt Quality Improvements
 
 ### **Objective**
+
 Improve prompt engineering to get better, more consistent outputs from AI models.
 
 ### **Current State**
+
 Prompts are scattered across services with varying quality.
 
 ### **Target State**
+
 Centralized, optimized prompts with versioning and A/B testing capability.
 
 ### **Implementation**
@@ -363,8 +373,8 @@ export interface Prompt {
 
 export const PROMPTS = {
   policyGeneration: {
-    id: 'policy-generation-v2',
-    version: '2.0',
+    id: "policy-generation-v2",
+    version: "2.0",
     template: `You are an expert compliance policy writer. Generate a professional compliance policy document.
 
 Context:
@@ -394,19 +404,19 @@ Examples:
 Generate the policy:`,
     examples: [
       // Few-shot learning examples
-      'Example 1: GDPR data retention policy for fintech...',
-      'Example 2: SOC2 access control policy for SaaS...',
+      "Example 1: GDPR data retention policy for fintech...",
+      "Example 2: SOC2 access control policy for SaaS...",
     ],
     validationRules: [
-      'Output must be valid JSON',
-      'Must include sections array',
-      'Each section must have heading and content',
+      "Output must be valid JSON",
+      "Must include sections array",
+      "Each section must have heading and content",
     ],
   },
 
   gapAnalysis: {
-    id: 'gap-analysis-v1',
-    version: '1.0',
+    id: "gap-analysis-v1",
+    version: "1.0",
     template: `Analyze compliance gaps for the organization.
 
 Organization Profile:
@@ -441,14 +451,14 @@ Analyze gaps:`,
  */
 export function getPrompt(
   promptId: keyof typeof PROMPTS,
-  variables: Record<string, string>
+  variables: Record<string, string>,
 ): string {
   const prompt = PROMPTS[promptId];
   let result = prompt.template;
 
   // Substitute variables
   for (const [key, value] of Object.entries(variables)) {
-    result = result.replace(new RegExp(`{{${key}}}`, 'g'), value);
+    result = result.replace(new RegExp(`{{${key}}}`, "g"), value);
   }
 
   return result;
@@ -483,12 +493,12 @@ export function validatePolicyOutput(output: string): ValidationResult {
 
     // Required fields
     if (!parsed.title) {
-      errors.push('Missing required field: title');
+      errors.push("Missing required field: title");
       qualityScore -= 20;
     }
 
     if (!parsed.sections || !Array.isArray(parsed.sections)) {
-      errors.push('Missing or invalid sections array');
+      errors.push("Missing or invalid sections array");
       qualityScore -= 30;
     }
 
@@ -496,11 +506,11 @@ export function validatePolicyOutput(output: string): ValidationResult {
     if (parsed.sections) {
       for (const section of parsed.sections) {
         if (!section.heading) {
-          errors.push('Section missing heading');
+          errors.push("Section missing heading");
           qualityScore -= 10;
         }
         if (!section.content || section.content.length < 50) {
-          warnings.push('Section content too short');
+          warnings.push("Section content too short");
           qualityScore -= 5;
         }
       }
@@ -508,12 +518,11 @@ export function validatePolicyOutput(output: string): ValidationResult {
 
     // Quality checks
     if (parsed.sections && parsed.sections.length < 3) {
-      warnings.push('Policy has fewer than 3 sections');
+      warnings.push("Policy has fewer than 3 sections");
       qualityScore -= 10;
     }
-
   } catch (error) {
-    errors.push('Invalid JSON output');
+    errors.push("Invalid JSON output");
     qualityScore = 0;
   }
 
@@ -527,6 +536,7 @@ export function validatePolicyOutput(output: string): ValidationResult {
 ```
 
 ### **Success Criteria**
+
 - [ ] All prompts centralized in prompts directory
 - [ ] Few-shot examples added to key prompts
 - [ ] Output validation implemented for all AI features
@@ -538,6 +548,7 @@ export function validatePolicyOutput(output: string): ValidationResult {
 ## 🧪 Sprint 3: A/B Testing Framework
 
 ### **Objective**
+
 Build infrastructure to A/B test prompts and model versions.
 
 ### **Implementation**
@@ -562,29 +573,29 @@ export interface ABTest {
 
 export const AB_TESTS: ABTest[] = [
   {
-    id: 'policy-prompt-v2-test',
-    feature: 'policyGeneration',
+    id: "policy-prompt-v2-test",
+    feature: "policyGeneration",
     enabled: true,
     variants: [
       {
-        id: 'control',
+        id: "control",
         weight: 50,
         config: {
-          promptVersion: '1.0',
-          modelVersion: 'gpt-4-0613',
+          promptVersion: "1.0",
+          modelVersion: "gpt-4-0613",
         },
       },
       {
-        id: 'improved-prompt',
+        id: "improved-prompt",
         weight: 50,
         config: {
-          promptVersion: '2.0',
-          modelVersion: 'gpt-4-0613',
+          promptVersion: "2.0",
+          modelVersion: "gpt-4-0613",
         },
       },
     ],
-    startDate: '2026-01-15',
-    endDate: '2026-01-29',
+    startDate: "2026-01-15",
+    endDate: "2026-01-29",
   },
 ];
 ```
@@ -599,10 +610,10 @@ export class ABTestService {
    * Assign user to A/B test variant
    */
   getVariant(testId: string, userId: string): string {
-    const test = AB_TESTS.find(t => t.id === testId);
+    const test = AB_TESTS.find((t) => t.id === testId);
 
     if (!test || !test.enabled) {
-      return 'control';
+      return "control";
     }
 
     // Consistent hashing for user assignment
@@ -617,14 +628,14 @@ export class ABTestService {
       }
     }
 
-    return 'control';
+    return "control";
   }
 
   private hashUserId(userId: string): number {
     // Simple hash function
     let hash = 0;
     for (let i = 0; i < userId.length; i++) {
-      hash = ((hash << 5) - hash) + userId.charCodeAt(i);
+      hash = (hash << 5) - hash + userId.charCodeAt(i);
       hash = hash & hash;
     }
     return Math.abs(hash);
@@ -633,6 +644,7 @@ export class ABTestService {
 ```
 
 ### **Success Criteria**
+
 - [ ] A/B test framework functional
 - [ ] At least 2 tests running in production
 - [ ] Statistical significance calculator working
@@ -643,6 +655,7 @@ export class ABTestService {
 ## 📊 Sprint 4: Quality Metrics & Validation
 
 ### **Objective**
+
 Monitor AI quality continuously and alert on degradation.
 
 ### **Implementation**
@@ -667,6 +680,7 @@ export interface QualityMetrics {
 #### 4.2 Quality Dashboard
 
 Create dashboard showing:
+
 - Quality score trends
 - Error rates
 - Response times
@@ -674,6 +688,7 @@ Create dashboard showing:
 - A/B test results
 
 ### **Success Criteria**
+
 - [ ] Quality metrics tracked for all AI features
 - [ ] Dashboard showing real-time quality
 - [ ] Alerts configured for quality drops >10%
@@ -684,16 +699,19 @@ Create dashboard showing:
 ## 🎯 Implementation Priority
 
 ### **Must Have (Sprint 1-2)**
+
 1. Model version pinning
 2. Deprecation monitoring
 3. Centralized prompts
 4. Output validation
 
 ### **Should Have (Sprint 3)**
+
 5. A/B testing framework
 6. Quality metrics tracking
 
 ### **Nice to Have (Sprint 4-5)**
+
 7. Advanced analytics
 8. Automated optimization
 9. Custom model fine-tuning
@@ -703,16 +721,19 @@ Create dashboard showing:
 ## 📈 Success Metrics
 
 **Quality Goals**:
+
 - Output validation pass rate: >95%
 - Average quality score: >85/100
 - User satisfaction: >4.5/5
 
 **Performance Goals**:
+
 - Response time: <3s (p95)
 - Cost per request: <$0.10
 - Error rate: <1%
 
 **Stability Goals**:
+
 - Zero unexpected behavior changes
 - Model upgrade process: <1 day
 - Deprecation notice: 30 days minimum
@@ -722,15 +743,18 @@ Create dashboard showing:
 ## 🚀 Rollout Plan
 
 ### Phase 1: Development (Week 1-3)
+
 - Implement Sprint 1 & 2
 - Internal testing
 
 ### Phase 2: Staging (Week 4)
+
 - Deploy to staging
 - Run A/B tests
 - Collect metrics
 
 ### Phase 3: Production (Week 5-6)
+
 - Gradual rollout (10% → 50% → 100%)
 - Monitor quality metrics
 - Document learnings
@@ -748,12 +772,12 @@ Create dashboard showing:
 
 ## ⚠️ Risks & Mitigations
 
-| Risk | Impact | Mitigation |
-|------|--------|------------|
-| Model deprecation | High | Monitoring + 30 day buffer |
-| Quality degradation | High | Automated alerts + rollback |
-| A/B test errors | Medium | Feature flags + gradual rollout |
-| Cost overruns | Medium | Budget alerts + usage caps |
+| Risk                | Impact | Mitigation                      |
+| ------------------- | ------ | ------------------------------- |
+| Model deprecation   | High   | Monitoring + 30 day buffer      |
+| Quality degradation | High   | Automated alerts + rollback     |
+| A/B test errors     | Medium | Feature flags + gradual rollout |
+| Cost overruns       | Medium | Budget alerts + usage caps      |
 
 ---
 
@@ -762,11 +786,13 @@ Create dashboard showing:
 **Development**: 4-6 weeks @ $150/hr = $24,000 - $36,000
 
 **Ongoing Costs**:
+
 - Monitoring: ~$100/month
 - Additional AI usage during A/B tests: ~$500/month
 - Engineering time for maintenance: 10 hrs/month
 
 **ROI**:
+
 - Reduced support tickets: -30% = ~$5,000/year saved
 - Higher quality outputs: +20% user satisfaction
 - Prevented downtime from model changes: Risk mitigation
@@ -776,6 +802,7 @@ Create dashboard showing:
 ## 🎉 Conclusion
 
 AI Phase 2 will significantly improve the reliability, quality, and maintainability of all AI features. The investment in infrastructure will pay off through:
+
 - Predictable, stable AI behavior
 - Higher quality outputs
 - Data-driven optimization
@@ -788,4 +815,3 @@ AI Phase 2 will significantly improve the reliability, quality, and maintainabil
 **Plan Created**: January 9, 2026
 **Next Review**: Before Sprint 1 kickoff
 **Owner**: Engineering Team Lead
-

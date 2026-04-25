@@ -31,11 +31,11 @@ export function registerAuthRoutes(app: Express): void {
 
       const userId = req.user.claims.sub;
       const dbUser = await authStorage.getUser(userId);
-      
+
       if (!dbUser) {
         return res.status(404).json({ message: "User not found" });
       }
-      
+
       // Fetch subscription tier from org profile
       let subscriptionTier = "diy"; // Default tier
       if (dbUser.orgProfileId) {
@@ -43,12 +43,12 @@ export function registerAuthRoutes(app: Express): void {
           .select({ subscriptionTier: orgProfiles.subscriptionTier })
           .from(orgProfiles)
           .where(eq(orgProfiles.id, dbUser.orgProfileId));
-        
+
         if (orgProfile?.subscriptionTier) {
           subscriptionTier = orgProfile.subscriptionTier;
         }
       }
-      
+
       // Check if this user also has a platform staff record (advisory or otherwise)
       const email = dbUser.email || req.user.claims?.email;
       let platformStaffRole: string | null = null;

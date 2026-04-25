@@ -27,18 +27,22 @@ Any page rendering during that reload window can end up with one component holdi
 Run these in order before changing code:
 
 1. **Confirm React is single-installed:**
+
    ```bash
    find node_modules -maxdepth 4 -type d -name react 2>/dev/null | grep -v "@types\|react-"
    ```
+
    Expect only `node_modules/react` (and harmless framework packages like `@uppy/react`, `zustand/react`).
 
 2. **Confirm the reload pattern in workflow logs:**
    Look for `[vite] (client) ✨ new dependencies optimized: <names>` followed by `optimized dependencies changed. reloading` minutes after server start. The names listed are the trigger.
 
 3. **Rule out genuine Rules-of-Hooks violations:**
+
    ```
    grep -nE "^use[A-Z]\w*\(|^const \{[^}]*\} = use[A-Z]\w*\(" client/src
    ```
+
    Any matches at file top level (outside a function/hook body) are real bugs and must be fixed first.
 
 4. **Check whether the trigger libs are actually imported by JS:**

@@ -1,4 +1,13 @@
-import { pgTable, varchar, text, integer, boolean, timestamp, jsonb, serial } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  varchar,
+  text,
+  integer,
+  boolean,
+  timestamp,
+  jsonb,
+  serial,
+} from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -19,7 +28,11 @@ export const controlTestSchedules = pgTable("control_test_schedules", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertControlTestScheduleSchema = createInsertSchema(controlTestSchedules).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertControlTestScheduleSchema = createInsertSchema(controlTestSchedules).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertControlTestSchedule = z.infer<typeof insertControlTestScheduleSchema>;
 export type ControlTestSchedule = typeof controlTestSchedules.$inferSelect;
 
@@ -42,7 +55,10 @@ export const blockchainAttestations = pgTable("blockchain_attestations", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const insertBlockchainAttestationSchema = createInsertSchema(blockchainAttestations).omit({ id: true, createdAt: true });
+export const insertBlockchainAttestationSchema = createInsertSchema(blockchainAttestations).omit({
+  id: true,
+  createdAt: true,
+});
 export type InsertBlockchainAttestation = z.infer<typeof insertBlockchainAttestationSchema>;
 export type BlockchainAttestation = typeof blockchainAttestations.$inferSelect;
 
@@ -69,7 +85,11 @@ export const gapClosureActions = pgTable("gap_closure_actions", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertGapClosureActionSchema = createInsertSchema(gapClosureActions).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertGapClosureActionSchema = createInsertSchema(gapClosureActions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertGapClosureAction = z.infer<typeof insertGapClosureActionSchema>;
 export type GapClosureAction = typeof gapClosureActions.$inferSelect;
 
@@ -89,7 +109,10 @@ export const auditReadinessChecks = pgTable("audit_readiness_checks", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const insertAuditReadinessCheckSchema = createInsertSchema(auditReadinessChecks).omit({ id: true, createdAt: true });
+export const insertAuditReadinessCheckSchema = createInsertSchema(auditReadinessChecks).omit({
+  id: true,
+  createdAt: true,
+});
 export type InsertAuditReadinessCheck = z.infer<typeof insertAuditReadinessCheckSchema>;
 export type AuditReadinessCheck = typeof auditReadinessChecks.$inferSelect;
 
@@ -109,6 +132,9 @@ export const auditorExportJobs = pgTable("auditor_export_jobs", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const insertAuditorExportJobSchema = createInsertSchema(auditorExportJobs).omit({ id: true, createdAt: true });
+export const insertAuditorExportJobSchema = createInsertSchema(auditorExportJobs).omit({
+  id: true,
+  createdAt: true,
+});
 export type InsertAuditorExportJob = z.infer<typeof insertAuditorExportJobSchema>;
 export type AuditorExportJob = typeof auditorExportJobs.$inferSelect;

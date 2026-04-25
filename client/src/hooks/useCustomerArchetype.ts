@@ -68,14 +68,10 @@ export function useCustomerArchetype() {
   const selectedArchetype = useSyncExternalStore(
     subscribeArchetype,
     getStoredArchetype,
-    () => null
+    () => null,
   );
 
-  const showAllFeatures = useSyncExternalStore(
-    subscribeShowAll,
-    getStoredShowAll,
-    () => false
-  );
+  const showAllFeatures = useSyncExternalStore(subscribeShowAll, getStoredShowAll, () => false);
 
   const setSelectedArchetype = useCallback((id: ArchetypeId | null) => {
     if (id) {
@@ -108,7 +104,7 @@ export function useCustomerArchetype() {
       if (!selectedArchetype || showAllFeatures) return true;
       return featureSet.all.includes(featureId);
     },
-    [selectedArchetype, showAllFeatures, featureSet]
+    [selectedArchetype, showAllFeatures, featureSet],
   );
 
   const isFeaturePrimary = useCallback(
@@ -116,7 +112,7 @@ export function useCustomerArchetype() {
       if (!selectedArchetype) return false;
       return featureSet.primary.includes(featureId);
     },
-    [selectedArchetype, featureSet]
+    [selectedArchetype, featureSet],
   );
 
   const relevantFeatureCount = useMemo(() => {
@@ -146,7 +142,7 @@ export function useJourneyProgress(archetypeId: ArchetypeId | null) {
       const explored = new Set<string>(
         Object.entries(usageData)
           .filter(([, count]) => (count as number) > 0)
-          .map(([id]) => id)
+          .map(([id]) => id),
       );
       setExploredFeatures(explored);
     } catch {
@@ -159,7 +155,7 @@ export function useJourneyProgress(archetypeId: ArchetypeId | null) {
         const explored = new Set<string>(
           Object.entries(usageData)
             .filter(([, count]) => (count as number) > 0)
-            .map(([id]) => id)
+            .map(([id]) => id),
         );
         setExploredFeatures(explored);
       } catch {}

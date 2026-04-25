@@ -93,16 +93,17 @@ export class MigrationRunner {
       checks.push({
         name: "active_locks",
         passed: activeLocks === 0,
-        message: activeLocks === 0
-          ? "No active locks detected"
-          : `${activeLocks} active connections found`,
-        details: activeLocks > 0 ? locks.rows : undefined
+        message:
+          activeLocks === 0
+            ? "No active locks detected"
+            : `${activeLocks} active connections found`,
+        details: activeLocks > 0 ? locks.rows : undefined,
       });
     } catch (error: any) {
       checks.push({
         name: "active_locks",
         passed: false,
-        message: `Failed to check active locks: ${error.message}`
+        message: `Failed to check active locks: ${error.message}`,
       });
     }
 
@@ -126,13 +127,13 @@ export class MigrationRunner {
         message: hasSpace
           ? `Sufficient disk space available (${tablespaceSizeMB.toFixed(0)}MB)`
           : `Insufficient disk space (${tablespaceSizeMB.toFixed(0)}MB < ${availableSpace}MB)`,
-        details: { dbSizeMB, tablespaceSizeMB }
+        details: { dbSizeMB, tablespaceSizeMB },
       });
     } catch (error: any) {
       checks.push({
         name: "disk_space",
         passed: true, // Don't block on this check if it fails
-        message: `Warning: Could not check disk space: ${error.message}`
+        message: `Warning: Could not check disk space: ${error.message}`,
       });
     }
 
@@ -142,13 +143,13 @@ export class MigrationRunner {
       checks.push({
         name: "connectivity",
         passed: true,
-        message: "Database connection successful"
+        message: "Database connection successful",
       });
     } catch (error: any) {
       checks.push({
         name: "connectivity",
         passed: false,
-        message: `Database connection failed: ${error.message}`
+        message: `Database connection failed: ${error.message}`,
       });
     }
 
@@ -162,15 +163,13 @@ export class MigrationRunner {
       checks.push({
         name: "permissions",
         passed: canCreate,
-        message: canCreate
-          ? "User has required permissions"
-          : "User lacks CREATE privilege"
+        message: canCreate ? "User has required permissions" : "User lacks CREATE privilege",
       });
     } catch (error: any) {
       checks.push({
         name: "permissions",
         passed: false,
-        message: `Failed to check permissions: ${error.message}`
+        message: `Failed to check permissions: ${error.message}`,
       });
     }
 
@@ -196,7 +195,7 @@ export class MigrationRunner {
     filename: string,
     rollbackSql: string | undefined,
     executionTimeMs: number,
-    checksum: string
+    checksum: string,
   ): Promise<void> {
     await db.execute(sql`
       INSERT INTO ${sql.identifier(this.migrationHistoryTable)}
@@ -231,7 +230,10 @@ export class MigrationRunner {
       const version = versionMatch ? parseInt(versionMatch[1]) : 0;
 
       // Extract description from filename
-      const description = filename.replace(/^\d+_/, "").replace(/\.sql$/, "").replace(/_/g, " ");
+      const description = filename
+        .replace(/^\d+_/, "")
+        .replace(/\.sql$/, "")
+        .replace(/_/g, " ");
 
       migrationFiles.push({
         id: filename.replace(".sql", ""),
@@ -240,7 +242,7 @@ export class MigrationRunner {
         version,
         description,
         upSql,
-        downSql
+        downSql,
       });
     }
 
@@ -262,7 +264,7 @@ export class MigrationRunner {
           success: true,
           migrationId: migration.id,
           message: "Migration already applied (idempotent)",
-          duration: Date.now() - startTime
+          duration: Date.now() - startTime,
         };
       }
 
@@ -273,7 +275,7 @@ export class MigrationRunner {
           success: true,
           migrationId: migration.id,
           message: "Dry run successful",
-          duration: Date.now() - startTime
+          duration: Date.now() - startTime,
         };
       }
 
@@ -291,7 +293,7 @@ export class MigrationRunner {
           migration.filename,
           migration.downSql,
           Date.now() - startTime,
-          checksum
+          checksum,
         );
       });
 
@@ -299,7 +301,7 @@ export class MigrationRunner {
         success: true,
         migrationId: migration.id,
         message: "Migration applied successfully",
-        duration: Date.now() - startTime
+        duration: Date.now() - startTime,
       };
     } catch (error: any) {
       return {
@@ -307,7 +309,7 @@ export class MigrationRunner {
         migrationId: migration.id,
         message: "Migration failed",
         duration: Date.now() - startTime,
-        error: error.message
+        error: error.message,
       };
     }
   }
@@ -331,7 +333,7 @@ export class MigrationRunner {
           success: false,
           migrationId,
           message: "Migration not found in history",
-          duration: Date.now() - startTime
+          duration: Date.now() - startTime,
         };
       }
 
@@ -341,7 +343,7 @@ export class MigrationRunner {
           success: false,
           migrationId,
           message: "No rollback SQL available for this migration",
-          duration: Date.now() - startTime
+          duration: Date.now() - startTime,
         };
       }
 
@@ -360,7 +362,7 @@ export class MigrationRunner {
         success: true,
         migrationId,
         message: "Migration rolled back successfully",
-        duration: Date.now() - startTime
+        duration: Date.now() - startTime,
       };
     } catch (error: any) {
       return {
@@ -368,7 +370,7 @@ export class MigrationRunner {
         migrationId,
         message: "Rollback failed",
         duration: Date.now() - startTime,
-        error: error.message
+        error: error.message,
       };
     }
   }
@@ -381,11 +383,11 @@ export class MigrationRunner {
 
     // Run pre-flight checks
     const checks = await this.runPreflightChecks();
-    const failedChecks = checks.filter(c => !c.passed);
+    const failedChecks = checks.filter((c) => !c.passed);
 
     if (failedChecks.length > 0) {
       logger.error("❌ Pre-flight checks failed:");
-      failedChecks.forEach(check => {
+      failedChecks.forEach((check) => {
         logger.error(`  - ${check.name}: ${check.message}`);
       });
       throw new Error("Pre-flight checks failed. Migration aborted.");

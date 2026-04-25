@@ -10,20 +10,26 @@ export async function seedComplianceGovernanceData(orgProfileId: string): Promis
   const sixtyDaysAgo = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
   const sixMonthsFromNow = new Date(now.getTime() + 180 * 24 * 60 * 60 * 1000);
 
-  const existingDeps = await db.select({ id: dependencyInventory.id })
+  const existingDeps = await db
+    .select({ id: dependencyInventory.id })
     .from(dependencyInventory)
     .where(eq(dependencyInventory.orgProfileId, orgProfileId));
 
-  const existingBct = await db.select({ id: businessContinuityTargets.id })
+  const existingBct = await db
+    .select({ id: businessContinuityTargets.id })
     .from(businessContinuityTargets)
     .where(eq(businessContinuityTargets.orgProfileId, orgProfileId));
 
   if (existingDeps.length > 0 || existingBct.length > 0) {
-    logger.info(`[ComplianceGovernanceSeed] Data already exists for org ${orgProfileId} (${existingDeps.length} deps, ${existingBct.length} BCT). Skipping.`);
+    logger.info(
+      `[ComplianceGovernanceSeed] Data already exists for org ${orgProfileId} (${existingDeps.length} deps, ${existingBct.length} BCT). Skipping.`,
+    );
     return;
   }
 
-  logger.info(`[ComplianceGovernanceSeed] Seeding compliance governance data for org ${orgProfileId}...`);
+  logger.info(
+    `[ComplianceGovernanceSeed] Seeding compliance governance data for org ${orgProfileId}...`,
+  );
 
   const dependencyData = [
     {
@@ -238,7 +244,9 @@ export async function seedComplianceGovernanceData(orgProfileId: string): Promis
   ];
 
   await db.insert(dependencyInventory).values(dependencyData);
-  logger.info(`[ComplianceGovernanceSeed] Inserted ${dependencyData.length} dependency inventory entries.`);
+  logger.info(
+    `[ComplianceGovernanceSeed] Inserted ${dependencyData.length} dependency inventory entries.`,
+  );
 
   const bctData = [
     {
@@ -370,14 +378,21 @@ export async function seedComplianceGovernanceData(orgProfileId: string): Promis
   ];
 
   await db.insert(businessContinuityTargets).values(bctData);
-  logger.info(`[ComplianceGovernanceSeed] Inserted ${bctData.length} business continuity target entries.`);
+  logger.info(
+    `[ComplianceGovernanceSeed] Inserted ${bctData.length} business continuity target entries.`,
+  );
 
-  logger.info(`[ComplianceGovernanceSeed] Completed seeding compliance governance data for org ${orgProfileId}.`);
+  logger.info(
+    `[ComplianceGovernanceSeed] Completed seeding compliance governance data for org ${orgProfileId}.`,
+  );
 }
 
 export async function seedComplianceGovernance(): Promise<void> {
   try {
-    const existingDeps = await db.select({ id: dependencyInventory.id }).from(dependencyInventory).limit(1);
+    const existingDeps = await db
+      .select({ id: dependencyInventory.id })
+      .from(dependencyInventory)
+      .limit(1);
     if (existingDeps.length > 0) {
       logger.info("[ComplianceGovernanceSeed] Data already exists, skipping.");
       return;

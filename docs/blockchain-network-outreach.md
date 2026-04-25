@@ -9,47 +9,47 @@
 
 ### Privacy Chains (2) - Highest Priority
 
-| Network | Best Contact Method | Key Contact | Notes |
-|---------|---------------------|-------------|-------|
+| Network            | Best Contact Method              | Key Contact               | Notes                                                          |
+| ------------------ | -------------------------------- | ------------------------- | -------------------------------------------------------------- |
 | **Secret Network** | Email: [first]@secret.foundation | Lisa Loud (Exec Director) | Use BD form via LinkTree; also SCRT Labs for tech partnerships |
-| **Oasis Sapphire** | Website: oasis.net/contact | Matej Janez (BD Manager) | Try partnerships@oasisprotocol.org or bd@oasisprotocol.org |
+| **Oasis Sapphire** | Website: oasis.net/contact       | Matej Janez (BD Manager)  | Try partnerships@oasisprotocol.org or bd@oasisprotocol.org     |
 
 ### Layer 1 Chains (5)
 
-| Network | Best Contact Method | Key Contact | Notes |
-|---------|---------------------|-------------|-------|
-| **Polygon** | Form: info.polygon.technology/business-development-enquiry | Max Rennillo (Ecosystem) | Email: [first]@polygonlabs.us |
-| **Avalanche** | Form: avalabs.org/contact | Arielle Pennington (SVP Growth) | Email: contact@avalabs.org or [first].[last]@avalabs.org |
-| **BNB Chain** | Form: bnbchain.org/en/contact | N/A (use form) | Also MVB Accelerator for ecosystem partnerships |
-| **Fantom** | Form: fantom.foundation/contact | Sami Khawar (Head of BD) | Email: sami.khawar@fantom.foundation |
-| **Cosmos Hub** | Email: hello@interchain.io | Interchain Foundation | Based in Zug, Switzerland |
+| Network        | Best Contact Method                                        | Key Contact                     | Notes                                                    |
+| -------------- | ---------------------------------------------------------- | ------------------------------- | -------------------------------------------------------- |
+| **Polygon**    | Form: info.polygon.technology/business-development-enquiry | Max Rennillo (Ecosystem)        | Email: [first]@polygonlabs.us                            |
+| **Avalanche**  | Form: avalabs.org/contact                                  | Arielle Pennington (SVP Growth) | Email: contact@avalabs.org or [first].[last]@avalabs.org |
+| **BNB Chain**  | Form: bnbchain.org/en/contact                              | N/A (use form)                  | Also MVB Accelerator for ecosystem partnerships          |
+| **Fantom**     | Form: fantom.foundation/contact                            | Sami Khawar (Head of BD)        | Email: sami.khawar@fantom.foundation                     |
+| **Cosmos Hub** | Email: hello@interchain.io                                 | Interchain Foundation           | Based in Zug, Switzerland                                |
 
 ### Layer 2 Chains (9)
 
-| Network | Best Contact Method | Key Contact | Notes |
-|---------|---------------------|-------------|-------|
-| **Arbitrum One** | Email: info@offchainlabs.com | Nina Rong (Ecosystem Dev) | Ryan De Souza (APAC Partnerships) |
-| **Optimism** | LinkedIn: Kyle Jenke (VP Partnerships) | Ryan Wyatt (CGO) | No public email; use Partner Fund for grants |
-| **Base** | LinkedIn: David Tso (Ecosystem @ Base) | david@coinbase.com pattern | Apply to Base Ecosystem Fund for projects |
-| **zkSync Era** | Form: matter-labs.io or zksync.io | Alex Gluchowski (CEO) | Email: [first]@matter-labs.io |
-| **Linea** | Email: press@consensys.net | Consensys team | Also: info@consensys.net or consensys.io/contact |
-| **Scroll** | LinkedIn: scroll.io company page | Sandy Peng (Co-founder) | Use Discord for partnerships; no public email |
-| **Mantle** | Email: david@mantlenetwork.com | David (BD) | $200M EcoFund for ecosystem projects |
-| **Blast** | Discord/Twitter DM | "Pacman" (Founder) | No public email; community channels only |
-| **Mode Network** | Twitter: @modenetwork | James Ross (Founder) | LinkedIn or Discord for partnerships |
+| Network          | Best Contact Method                    | Key Contact                | Notes                                            |
+| ---------------- | -------------------------------------- | -------------------------- | ------------------------------------------------ |
+| **Arbitrum One** | Email: info@offchainlabs.com           | Nina Rong (Ecosystem Dev)  | Ryan De Souza (APAC Partnerships)                |
+| **Optimism**     | LinkedIn: Kyle Jenke (VP Partnerships) | Ryan Wyatt (CGO)           | No public email; use Partner Fund for grants     |
+| **Base**         | LinkedIn: David Tso (Ecosystem @ Base) | david@coinbase.com pattern | Apply to Base Ecosystem Fund for projects        |
+| **zkSync Era**   | Form: matter-labs.io or zksync.io      | Alex Gluchowski (CEO)      | Email: [first]@matter-labs.io                    |
+| **Linea**        | Email: press@consensys.net             | Consensys team             | Also: info@consensys.net or consensys.io/contact |
+| **Scroll**       | LinkedIn: scroll.io company page       | Sandy Peng (Co-founder)    | Use Discord for partnerships; no public email    |
+| **Mantle**       | Email: david@mantlenetwork.com         | David (BD)                 | $200M EcoFund for ecosystem projects             |
+| **Blast**        | Discord/Twitter DM                     | "Pacman" (Founder)         | No public email; community channels only         |
+| **Mode Network** | Twitter: @modenetwork                  | James Ross (Founder)       | LinkedIn or Discord for partnerships             |
 
 ### DeFi Chains (3)
 
-| Network | Best Contact Method | Key Contact | Notes |
-|---------|---------------------|-------------|-------|
-| **Gnosis Chain** | Forum: forum.gnosis.io | Martin Köppelmann (CEO) | DAO-governed; post proposals in forum |
-| **Celo** | Email: eric.nakagawa@celo.org | Eric Nakagawa (Exec Director) | Daniel Kimotho (Partner, Ecosystem) |
-| **Osmosis** | GitHub/Discord | Sunny Aggarwal (CEO) | Use Commonwealth forum for proposals |
+| Network          | Best Contact Method           | Key Contact                   | Notes                                 |
+| ---------------- | ----------------------------- | ----------------------------- | ------------------------------------- |
+| **Gnosis Chain** | Forum: forum.gnosis.io        | Martin Köppelmann (CEO)       | DAO-governed; post proposals in forum |
+| **Celo**         | Email: eric.nakagawa@celo.org | Eric Nakagawa (Exec Director) | Daniel Kimotho (Partner, Ecosystem)   |
+| **Osmosis**      | GitHub/Discord                | Sunny Aggarwal (CEO)          | Use Commonwealth forum for proposals  |
 
 ### Enterprise Chains (1)
 
-| Network | Best Contact Method | Key Contact | Notes |
-|---------|---------------------|-------------|-------|
+| Network           | Best Contact Method                 | Key Contact                    | Notes                     |
+| ----------------- | ----------------------------------- | ------------------------------ | ------------------------- |
 | **Polygon zkEVM** | Form: polygon.technology/contact-us | Jamal Raees (Head of Payments) | Same as Polygon Labs team |
 
 ---
@@ -57,6 +57,7 @@
 ## Quick Reference: Direct Emails
 
 **Confirmed Direct Emails:**
+
 - hello@interchain.io (Cosmos Hub / Interchain Foundation)
 - info@offchainlabs.com (Arbitrum)
 - contact@avalabs.org (Avalanche)
@@ -66,6 +67,7 @@
 - press@consensys.net / info@consensys.net (Linea)
 
 **Best Contact Forms:**
+
 - polygon.technology/contact-us (Polygon + zkEVM)
 - info.polygon.technology/business-development-enquiry (Polygon BD)
 - avalabs.org/contact (Avalanche)
@@ -76,12 +78,14 @@
 - matter-labs.io (zkSync)
 
 **LinkedIn Outreach Required:**
+
 - Optimism (Kyle Jenke - VP Partnerships)
 - Base (David Tso - Ecosystem)
 - Scroll (Sandy Peng - Co-founder)
 - Mode Network (James Ross - Founder)
 
 **Discord/Community Only:**
+
 - Blast (no public contact)
 - Gnosis Chain (DAO governance forum)
 - Osmosis (Commonwealth forum)
@@ -91,70 +95,81 @@
 ## Current Network Status (20 Active)
 
 ### Privacy Chains (2) - Highest Priority
-| Network | Status | Priority | Outreach Status |
-|---------|--------|----------|-----------------|
-| Secret Network | Connected | High | [ ] Not Started |
-| Oasis Sapphire | Connected | High | [ ] Not Started |
+
+| Network        | Status    | Priority | Outreach Status |
+| -------------- | --------- | -------- | --------------- |
+| Secret Network | Connected | High     | [ ] Not Started |
+| Oasis Sapphire | Connected | High     | [ ] Not Started |
 
 ### Layer 1 Chains (5)
-| Network | Status | Priority | Outreach Status |
-|---------|--------|----------|-----------------|
-| Polygon | Connected | Medium | [ ] Not Started |
-| Avalanche C-Chain | Connected | Medium | [ ] Not Started |
-| BNB Smart Chain | Connected | Medium | [ ] Not Started |
-| Fantom Opera | Connected | Low | [ ] Not Started |
-| Cosmos Hub | Connected | Medium | [ ] Not Started |
+
+| Network           | Status    | Priority | Outreach Status |
+| ----------------- | --------- | -------- | --------------- |
+| Polygon           | Connected | Medium   | [ ] Not Started |
+| Avalanche C-Chain | Connected | Medium   | [ ] Not Started |
+| BNB Smart Chain   | Connected | Medium   | [ ] Not Started |
+| Fantom Opera      | Connected | Low      | [ ] Not Started |
+| Cosmos Hub        | Connected | Medium   | [ ] Not Started |
 
 ### Layer 2 Chains (9)
-| Network | Status | Priority | Outreach Status |
-|---------|--------|----------|-----------------|
-| Arbitrum One | Connected | High | [ ] Not Started |
-| Optimism | Connected | High | [ ] Not Started |
-| Base | Connected | High | [ ] Not Started |
-| zkSync Era | Connected | High | [ ] Not Started |
-| Linea | Connected | Medium | [ ] Not Started |
-| Scroll | Connected | Medium | [ ] Not Started |
-| Mantle | Connected | Medium | [ ] Not Started |
-| Blast | Connected | Low | [ ] Not Started |
-| Mode Network | Connected | Low | [ ] Not Started |
+
+| Network      | Status    | Priority | Outreach Status |
+| ------------ | --------- | -------- | --------------- |
+| Arbitrum One | Connected | High     | [ ] Not Started |
+| Optimism     | Connected | High     | [ ] Not Started |
+| Base         | Connected | High     | [ ] Not Started |
+| zkSync Era   | Connected | High     | [ ] Not Started |
+| Linea        | Connected | Medium   | [ ] Not Started |
+| Scroll       | Connected | Medium   | [ ] Not Started |
+| Mantle       | Connected | Medium   | [ ] Not Started |
+| Blast        | Connected | Low      | [ ] Not Started |
+| Mode Network | Connected | Low      | [ ] Not Started |
 
 ### DeFi Chains (3)
-| Network | Status | Priority | Outreach Status |
-|---------|--------|----------|-----------------|
-| Gnosis Chain | Connected | Medium | [ ] Not Started |
-| Celo | Connected | Medium | [ ] Not Started |
-| Osmosis | Connected | Medium | [ ] Not Started |
+
+| Network      | Status    | Priority | Outreach Status |
+| ------------ | --------- | -------- | --------------- |
+| Gnosis Chain | Connected | Medium   | [ ] Not Started |
+| Celo         | Connected | Medium   | [ ] Not Started |
+| Osmosis      | Connected | Medium   | [ ] Not Started |
 
 ### Enterprise Chains (1)
-| Network | Status | Priority | Outreach Status |
-|---------|--------|----------|-----------------|
-| Polygon zkEVM | Connected | High | [ ] Not Started |
+
+| Network       | Status    | Priority | Outreach Status |
+| ------------- | --------- | -------- | --------------- |
+| Polygon zkEVM | Connected | High     | [ ] Not Started |
 
 ---
 
 ## Priority Outreach Targets
 
 ### Tier 1: Privacy Chains (Strategic Priority)
+
 Privacy chains align perfectly with Halogate's cryptographic erasure and ZK-compatible positioning.
 
 **Target Networks:**
+
 1. **Aztec Network** - ZK rollup with privacy-first smart contracts
 2. **Aleo** - Zero-knowledge proof blockchain for private applications
 3. **Mina Protocol** - Lightweight ZK chain with privacy features
 4. **Penumbra** - Privacy-focused Cosmos zone
 
 ### Tier 2: EU-Focused L2s (MiCA Alignment)
+
 L2s with strong EU presence benefit from MiCA compliance tooling.
 
 **Target Networks:**
+
 1. **Starknet** - Cairo-based ZK rollup, strong EU developer community
 2. **Immutable X** - Gaming/NFT focused, EU expansion underway
 3. **Polygon Miden** - Privacy-preserving ZK rollup (upcoming)
 
 ### Tier 3: Enterprise/RWA Chains
+
 Real-world asset chains need compliance from day one.
 
 **Target Networks:**
+
 1. **Provenance Blockchain** - Financial services RWA chain
 2. **Canton Network** - Enterprise DeFi and RWA
 3. **Centrifuge** - RWA financing on-chain
@@ -313,34 +328,39 @@ Geoffrey
 ## Outreach Tracking
 
 ### Week 1 Actions
+
 - [ ] Identify decision makers at Tier 1 privacy chains
 - [ ] Send initial outreach to 3-5 priority networks
 - [ ] Research upcoming chain launches that might benefit
 
 ### Week 2-4 Actions
+
 - [ ] Follow up with non-responders
 - [ ] Schedule discovery calls with interested parties
 - [ ] Prepare technical integration docs
 
 ### Success Metrics
-| Metric | Target | Tracking |
-|--------|--------|----------|
-| Outreach emails sent | 15 | Email log |
-| Response rate | 30% | Replies/sent |
-| Discovery calls | 5 | Calendar |
-| LOI/partnership signed | 2 | Legal |
+
+| Metric                 | Target | Tracking     |
+| ---------------------- | ------ | ------------ |
+| Outreach emails sent   | 15     | Email log    |
+| Response rate          | 30%    | Replies/sent |
+| Discovery calls        | 5      | Calendar     |
+| LOI/partnership signed | 2      | Legal        |
 
 ---
 
 ## Key Talking Points
 
 ### Value Proposition for Networks
+
 1. **Ecosystem growth**: Projects choose chains with compliance infrastructure
 2. **Institutional adoption**: Funds and institutions need audit-ready chains
 3. **Regulatory positioning**: Early compliance = regulatory goodwill
 4. **Developer attraction**: Builders want compliance solved, not DIY
 
 ### Differentiators
+
 - Only GRC platform built for blockchain from day one
 - Chain Evidence Mesh provides cryptographic proof (not screenshots)
 - 2,016 controls across 68 frameworks including MiCA, DORA, Travel Rule

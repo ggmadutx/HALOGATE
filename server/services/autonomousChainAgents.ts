@@ -1,19 +1,19 @@
 /**
  * Autonomous Chain Agents Service
- * 
+ *
  * Three AI-powered agents that monitor live blockchain events and trigger
  * proactive compliance actions:
- * 
+ *
  * 1. Breach Sentinel - Monitors for suspicious transaction patterns
  * 2. Risk Assessment Engine - Evaluates wallet risk based on chain activity
  * 3. Control Drift Monitor - Tracks compliance control deviations on-chain
- * 
+ *
  * Integrates with Chain Evidence Mesh for cryptographic proof generation
  */
 
 import { db } from "../db";
-import { 
-  chainEvidence, 
+import {
+  chainEvidence,
   autonomousAgents,
   autonomousAgentRuns,
   agentAlerts,
@@ -29,7 +29,11 @@ import crypto from "crypto";
 import pLimit from "p-limit";
 
 // Agent types
-export type AgentType = "breach_sentinel" | "risk_assessment" | "control_drift" | "testnet_evidence";
+export type AgentType =
+  | "breach_sentinel"
+  | "risk_assessment"
+  | "control_drift"
+  | "testnet_evidence";
 
 // Alert severity levels
 export type AlertSeverity = "critical" | "high" | "medium" | "low" | "info";
@@ -40,7 +44,12 @@ export type AgentStatus = "running" | "paused" | "error" | "completed";
 // Chain event types that trigger agent actions
 export interface ChainEvent {
   network: string;
-  eventType: "large_transfer" | "new_address" | "contract_interaction" | "balance_change" | "block_produced";
+  eventType:
+    | "large_transfer"
+    | "new_address"
+    | "contract_interaction"
+    | "balance_change"
+    | "block_produced";
   data: {
     txHash?: string;
     address?: string;
@@ -82,22 +91,22 @@ export interface DetectionThresholds {
   largeTransferThreshold: number; // ETH or equivalent
   checkpointBlockInterval: number; // Block interval for checkpoint detection
   blockAgeCriticalMinutes: number; // Minutes before block age triggers critical alert
-  
+
   // Risk Assessment thresholds
   riskScoreHighThreshold: number; // Score above which is "high" risk
   riskScoreCriticalThreshold: number; // Score above which is "critical" risk
   latencyWarningMs: number; // Latency above which triggers warning
   latencyCriticalMs: number; // Latency above which triggers critical
-  
+
   // Control Drift thresholds
   driftDeviationWarning: number; // Deviation percentage for warning
   driftDeviationCritical: number; // Deviation percentage for critical
   evidenceAgeWarningHours: number; // Hours before evidence age warning
   evidenceAgeCriticalHours: number; // Hours before evidence age critical
-  
+
   // General
   pollIntervalMs: number; // Polling interval in milliseconds
-  
+
   // Testnet Evidence Generator
   testnetEvidenceIntervalMs: number; // Polling interval for testnet evidence (default 1 hour)
 }
@@ -122,7 +131,7 @@ class AutonomousChainAgentsService {
   private isRunning = false;
   private pollingInterval: NodeJS.Timeout | null = null;
   private thresholds: DetectionThresholds = { ...DEFAULT_THRESHOLDS };
-  
+
   // Testnet agent runs independently
   private isTestnetAgentRunning = false;
   private testnetPollingInterval: NodeJS.Timeout | null = null;
@@ -140,7 +149,7 @@ class AutonomousChainAgentsService {
   updateThresholds(updates: Partial<DetectionThresholds>): DetectionThresholds {
     this.thresholds = { ...this.thresholds, ...updates };
     logger.info("[ChainAgents] Updated detection thresholds:", updates);
-    
+
     // If poll interval changed and agents are running, restart polling with new interval
     if (updates.pollIntervalMs && this.isRunning && this.pollingInterval) {
       clearInterval(this.pollingInterval);
@@ -151,7 +160,7 @@ class AutonomousChainAgentsService {
       }, this.thresholds.pollIntervalMs);
       logger.info(`[ChainAgents] Updated polling interval to ${this.thresholds.pollIntervalMs}ms`);
     }
-    
+
     return { ...this.thresholds };
   }
 
@@ -205,7 +214,7 @@ class AutonomousChainAgentsService {
   async runAllAgents(): Promise<AgentRunResult[]> {
     try {
       logger.info("[ChainAgents] Running all agents in parallel");
-      
+
       // Run all three agents in parallel for maximum performance
       // Each agent handles its own network parallelization internally
       const [breachResult, riskResult, driftResult] = await Promise.allSettled([
@@ -215,20 +224,20 @@ class AutonomousChainAgentsService {
       ]);
 
       const results: AgentRunResult[] = [];
-      
-      if (breachResult.status === 'fulfilled') {
+
+      if (breachResult.status === "fulfilled") {
         results.push(breachResult.value);
       } else {
         logger.error("[ChainAgents] Breach Sentinel failed:", breachResult.reason);
       }
-      
-      if (riskResult.status === 'fulfilled') {
+
+      if (riskResult.status === "fulfilled") {
         results.push(riskResult.value);
       } else {
         logger.error("[ChainAgents] Risk Assessment failed:", riskResult.reason);
       }
-      
-      if (driftResult.status === 'fulfilled') {
+
+      if (driftResult.status === "fulfilled") {
         results.push(driftResult.value);
       } else {
         logger.error("[ChainAgents] Control Drift Monitor failed:", driftResult.reason);
@@ -243,7 +252,7 @@ class AutonomousChainAgentsService {
 
   /**
    * Breach Sentinel Agent
-   * 
+   *
    * Monitors for suspicious patterns:
    * - Large transfers above threshold
    * - Unusual transaction frequencies
@@ -258,93 +267,123 @@ class AutonomousChainAgentsService {
     const errorMessages: string[] = [];
 
     try {
-      logger.info("[BreachSentinel] Starting breach monitoring scan (throttled parallel processing)");
+      logger.info(
+        "[BreachSentinel] Starting breach monitoring scan (throttled parallel processing)",
+      );
 
       // Get network health to identify active networks
       const health = await chainEvidenceIntegration.getNetworkHealthForCompliance();
       const activeNetworks = health.networks
-        .filter(n => n.status === "healthy")
-        .map(n => n.network);
+        .filter((n) => n.status === "healthy")
+        .map((n) => n.network);
 
       // Use concurrency limiter to prevent overwhelming RPC endpoints (3 concurrent requests)
       const limit = pLimit(3);
 
       // Process networks with throttled concurrency
       const networkResults = await Promise.allSettled(
-        activeNetworks.map(network => limit(async () => {
-          let localEventsProcessed = 0;
-          let localAlertsGenerated = 0;
-          let localEvidenceCreated = 0;
+        activeNetworks.map((network) =>
+          limit(async () => {
+            let localEventsProcessed = 0;
+            let localAlertsGenerated = 0;
+            let localEvidenceCreated = 0;
 
-          // Get recent block info to check for large transfers
-          const blockInfo = await chainConnectorService.getLatestBlock(network as any);
-          
-          // Only count as processed if block fetch succeeded
-          if (!blockInfo) {
-            return { network, eventsProcessed: 0, alertsGenerated: 0, evidenceCreated: 0, skipped: true };
-          }
-          
-          localEventsProcessed = 1;
+            // Get recent block info to check for large transfers
+            const blockInfo = await chainConnectorService.getLatestBlock(network as any);
 
-          // Deterministic breach detection based on block activity
-          const suspiciousActivity = this.detectSuspiciousActivity(network, blockInfo);
+            // Only count as processed if block fetch succeeded
+            if (!blockInfo) {
+              return {
+                network,
+                eventsProcessed: 0,
+                alertsGenerated: 0,
+                evidenceCreated: 0,
+                skipped: true,
+              };
+            }
 
-          if (suspiciousActivity) {
-            const alertResult = await this.createAlert({
-              agentType: "breach_sentinel",
-              severity: suspiciousActivity.severity,
-              title: `Suspicious Activity Detected on ${network}`,
-              description: suspiciousActivity.description,
-              network,
-              affectedAssets: suspiciousActivity.assets,
-              recommendedAction: suspiciousActivity.recommendedAction,
-              metadata: {
-                blockNumber: blockInfo.number,
-                detectionType: suspiciousActivity.type,
-              },
-            });
+            localEventsProcessed = 1;
 
-            if (alertResult) {
-              localAlertsGenerated++;
+            // Deterministic breach detection based on block activity
+            const suspiciousActivity = this.detectSuspiciousActivity(network, blockInfo);
 
-              // Create evidence record and link to alert
-              const result = await this.createEvidenceFromAlert(alertResult.alert, network, blockInfo);
-              if (result) {
-                localEvidenceCreated++;
-                const blockNumber = typeof blockInfo.number === 'number' ? blockInfo.number : undefined;
-                await this.linkEvidenceToAlert(alertResult.alertId, result.evidenceId, network, blockNumber, result.dataHash);
+            if (suspiciousActivity) {
+              const alertResult = await this.createAlert({
+                agentType: "breach_sentinel",
+                severity: suspiciousActivity.severity,
+                title: `Suspicious Activity Detected on ${network}`,
+                description: suspiciousActivity.description,
+                network,
+                affectedAssets: suspiciousActivity.assets,
+                recommendedAction: suspiciousActivity.recommendedAction,
+                metadata: {
+                  blockNumber: blockInfo.number,
+                  detectionType: suspiciousActivity.type,
+                },
+              });
+
+              if (alertResult) {
+                localAlertsGenerated++;
+
+                // Create evidence record and link to alert
+                const result = await this.createEvidenceFromAlert(
+                  alertResult.alert,
+                  network,
+                  blockInfo,
+                );
+                if (result) {
+                  localEvidenceCreated++;
+                  const blockNumber =
+                    typeof blockInfo.number === "number" ? blockInfo.number : undefined;
+                  await this.linkEvidenceToAlert(
+                    alertResult.alertId,
+                    result.evidenceId,
+                    network,
+                    blockNumber,
+                    result.dataHash,
+                  );
+                }
               }
             }
-          }
 
-          return { network, eventsProcessed: localEventsProcessed, alertsGenerated: localAlertsGenerated, evidenceCreated: localEvidenceCreated, skipped: false };
-        }))
+            return {
+              network,
+              eventsProcessed: localEventsProcessed,
+              alertsGenerated: localAlertsGenerated,
+              evidenceCreated: localEvidenceCreated,
+              skipped: false,
+            };
+          }),
+        ),
       );
 
       // Aggregate results and track errors
       for (const result of networkResults) {
-        if (result.status === 'fulfilled') {
+        if (result.status === "fulfilled") {
           eventsProcessed += result.value.eventsProcessed;
           alertsGenerated += result.value.alertsGenerated;
           evidenceCreated += result.value.evidenceCreated;
         } else {
           networksErrored++;
-          const errorMsg = result.reason instanceof Error ? result.reason.message : String(result.reason);
+          const errorMsg =
+            result.reason instanceof Error ? result.reason.message : String(result.reason);
           errorMessages.push(errorMsg);
           logger.warn(`[BreachSentinel] Network scan failed:`, result.reason);
         }
       }
 
       // Build summary with error details if any
-      const summaryParts = [`Scanned ${activeNetworks.length} networks, processed ${eventsProcessed} events`];
+      const summaryParts = [
+        `Scanned ${activeNetworks.length} networks, processed ${eventsProcessed} events`,
+      ];
       if (networksErrored > 0) {
         summaryParts.push(`(${networksErrored} networks failed)`);
       }
-      const summaryText = summaryParts.join(' ');
+      const summaryText = summaryParts.join(" ");
 
       // Record agent run with accurate status
       const agentStatus = networksErrored > 0 && eventsProcessed === 0 ? "error" : "completed";
-      
+
       await this.recordAgentRun({
         agentType: "breach_sentinel",
         status: agentStatus,
@@ -366,7 +405,7 @@ class AutonomousChainAgentsService {
         eventsProcessed,
         alertsGenerated,
         evidenceCreated,
-        summary: `Breach Sentinel ${agentStatus}: ${eventsProcessed} events processed, ${alertsGenerated} alerts${networksErrored > 0 ? `, ${networksErrored} failures` : ''}`,
+        summary: `Breach Sentinel ${agentStatus}: ${eventsProcessed} events processed, ${alertsGenerated} alerts${networksErrored > 0 ? `, ${networksErrored} failures` : ""}`,
       };
     } catch (error) {
       logger.error("[BreachSentinel] Error:", error);
@@ -385,7 +424,7 @@ class AutonomousChainAgentsService {
 
   /**
    * Risk Assessment Engine
-   * 
+   *
    * Evaluates compliance risk based on:
    * - Wallet activity patterns
    * - Transaction volumes
@@ -402,58 +441,79 @@ class AutonomousChainAgentsService {
       logger.info("[RiskAssessment] Starting risk assessment scan (throttled parallel processing)");
 
       const health = await chainEvidenceIntegration.getNetworkHealthForCompliance();
-      
+
       // Use concurrency limiter to prevent overwhelming resources (3 concurrent assessments)
       const limit = pLimit(3);
-      
+
       // Process networks with throttled concurrency
       const networkResults = await Promise.allSettled(
-        health.networks.map(network => limit(async () => {
-          let localEventsProcessed = 0;
-          let localAlertsGenerated = 0;
-          let localEvidenceCreated = 0;
+        health.networks.map((network) =>
+          limit(async () => {
+            let localEventsProcessed = 0;
+            let localAlertsGenerated = 0;
+            let localEvidenceCreated = 0;
 
-          // Calculate network risk score based on health metrics
-          const riskScore = this.calculateNetworkRisk(network);
-          
-          // Only count as processed after successful risk calculation
-          localEventsProcessed = 1;
+            // Calculate network risk score based on health metrics
+            const riskScore = this.calculateNetworkRisk(network);
 
-          if (riskScore.level !== "low") {
-            const alertResult = await this.createAlert({
-              agentType: "risk_assessment",
-              severity: riskScore.level === "critical" ? "critical" : 
-                       riskScore.level === "high" ? "high" : "medium",
-              title: `Elevated Risk Level on ${network.network}`,
-              description: riskScore.description,
-              network: network.network,
-              recommendedAction: riskScore.recommendation,
-              metadata: {
-                riskScore: riskScore.score,
-                latency: network.latency,
-                lastBlock: network.lastBlock,
-              },
-            });
+            // Only count as processed after successful risk calculation
+            localEventsProcessed = 1;
 
-            if (alertResult) {
-              localAlertsGenerated++;
-              
-              // Create evidence record linking to alert
-              const result = await this.createRiskEvidenceFromAlert(alertResult.alert, network, riskScore);
-              if (result) {
-                localEvidenceCreated++;
-                await this.linkEvidenceToAlert(alertResult.alertId, result.evidenceId, network.network, network.lastBlock, result.dataHash);
+            if (riskScore.level !== "low") {
+              const alertResult = await this.createAlert({
+                agentType: "risk_assessment",
+                severity:
+                  riskScore.level === "critical"
+                    ? "critical"
+                    : riskScore.level === "high"
+                      ? "high"
+                      : "medium",
+                title: `Elevated Risk Level on ${network.network}`,
+                description: riskScore.description,
+                network: network.network,
+                recommendedAction: riskScore.recommendation,
+                metadata: {
+                  riskScore: riskScore.score,
+                  latency: network.latency,
+                  lastBlock: network.lastBlock,
+                },
+              });
+
+              if (alertResult) {
+                localAlertsGenerated++;
+
+                // Create evidence record linking to alert
+                const result = await this.createRiskEvidenceFromAlert(
+                  alertResult.alert,
+                  network,
+                  riskScore,
+                );
+                if (result) {
+                  localEvidenceCreated++;
+                  await this.linkEvidenceToAlert(
+                    alertResult.alertId,
+                    result.evidenceId,
+                    network.network,
+                    network.lastBlock,
+                    result.dataHash,
+                  );
+                }
               }
             }
-          }
 
-          return { network: network.network, eventsProcessed: localEventsProcessed, alertsGenerated: localAlertsGenerated, evidenceCreated: localEvidenceCreated };
-        }))
+            return {
+              network: network.network,
+              eventsProcessed: localEventsProcessed,
+              alertsGenerated: localAlertsGenerated,
+              evidenceCreated: localEvidenceCreated,
+            };
+          }),
+        ),
       );
 
       // Aggregate results and track errors
       for (const result of networkResults) {
-        if (result.status === 'fulfilled') {
+        if (result.status === "fulfilled") {
           eventsProcessed += result.value.eventsProcessed;
           alertsGenerated += result.value.alertsGenerated;
           evidenceCreated += result.value.evidenceCreated;
@@ -468,7 +528,7 @@ class AutonomousChainAgentsService {
       if (networksErrored > 0) {
         summaryParts.push(`(${networksErrored} failed)`);
       }
-      const summaryText = summaryParts.join(' ');
+      const summaryText = summaryParts.join(" ");
 
       // Record agent run with accurate status
       const agentStatus = networksErrored > 0 && eventsProcessed === 0 ? "error" : "completed";
@@ -494,7 +554,7 @@ class AutonomousChainAgentsService {
         eventsProcessed,
         alertsGenerated,
         evidenceCreated,
-        summary: `Risk Assessment ${agentStatus}: ${eventsProcessed} networks assessed, ${alertsGenerated} alerts${networksErrored > 0 ? `, ${networksErrored} failures` : ''}`,
+        summary: `Risk Assessment ${agentStatus}: ${eventsProcessed} networks assessed, ${alertsGenerated} alerts${networksErrored > 0 ? `, ${networksErrored} failures` : ""}`,
       };
     } catch (error) {
       logger.error("[RiskAssessment] Error:", error);
@@ -513,7 +573,7 @@ class AutonomousChainAgentsService {
 
   /**
    * Control Drift Monitor
-   * 
+   *
    * Tracks deviations in:
    * - Smart contract states
    * - Reserve balances
@@ -537,7 +597,7 @@ class AutonomousChainAgentsService {
 
       // Group by compliance use to detect patterns
       const evidenceByUse = new Map<string, typeof recentEvidence>();
-      
+
       for (const record of recentEvidence) {
         eventsProcessed++;
         const uses = record.complianceUse || [];
@@ -570,12 +630,22 @@ class AutonomousChainAgentsService {
 
           if (alertResult) {
             alertsGenerated++;
-            
+
             // Create evidence record linking to alert
-            const result = await this.createDriftEvidenceFromAlert(alertResult.alert, use, driftAnalysis);
+            const result = await this.createDriftEvidenceFromAlert(
+              alertResult.alert,
+              use,
+              driftAnalysis,
+            );
             if (result) {
               evidenceCreated++;
-              await this.linkEvidenceToAlert(alertResult.alertId, result.evidenceId, records[0]?.network, undefined, result.dataHash);
+              await this.linkEvidenceToAlert(
+                alertResult.alertId,
+                result.evidenceId,
+                records[0]?.network,
+                undefined,
+                result.dataHash,
+              );
             }
           }
         }
@@ -620,7 +690,7 @@ class AutonomousChainAgentsService {
 
   /**
    * Testnet Evidence Generator Agent
-   * 
+   *
    * Creates evidence records for healthy testnets:
    * - Fetches all healthy testnets from chainEvidenceIntegration
    * - Creates chain evidence records with current block info
@@ -638,69 +708,83 @@ class AutonomousChainAgentsService {
       // Get testnet health to identify healthy testnets
       const health = await chainEvidenceIntegration.getTestnetHealthForCompliance();
       const healthyTestnets = health.networks
-        .filter(n => n.status === "healthy")
-        .map(n => n.network);
+        .filter((n) => n.status === "healthy")
+        .map((n) => n.network);
 
       // Use concurrency limiter to prevent overwhelming RPC endpoints (5 concurrent requests)
       const limit = pLimit(5);
 
       // Process testnets with throttled concurrency
       const testnetResults = await Promise.allSettled(
-        healthyTestnets.map(network => limit(async () => {
-          let localEventsProcessed = 0;
-          let localEvidenceCreated = 0;
+        healthyTestnets.map((network) =>
+          limit(async () => {
+            let localEventsProcessed = 0;
+            let localEvidenceCreated = 0;
 
-          // Get latest block info for the testnet
-          const blockInfo = await chainConnectorService.getLatestBlock(network as any);
-          
-          if (!blockInfo) {
-            return { network, eventsProcessed: 0, evidenceCreated: 0, skipped: true };
-          }
-          
-          localEventsProcessed = 1;
+            // Get latest block info for the testnet
+            const blockInfo = await chainConnectorService.getLatestBlock(network as any);
 
-          // Create chain evidence record for testnet
-          const dataHash = crypto
-            .createHash("sha256")
-            .update(JSON.stringify({
+            if (!blockInfo) {
+              return { network, eventsProcessed: 0, evidenceCreated: 0, skipped: true };
+            }
+
+            localEventsProcessed = 1;
+
+            // Create chain evidence record for testnet
+            const dataHash = crypto
+              .createHash("sha256")
+              .update(
+                JSON.stringify({
+                  network,
+                  blockNumber: blockInfo.number,
+                  timestamp: new Date().toISOString(),
+                  agentType: "testnet_evidence",
+                }),
+              )
+              .digest("hex");
+
+            const blockHash = "hash" in blockInfo ? (blockInfo as any).hash : undefined;
+
+            const result = await db
+              .insert(chainEvidence)
+              .values({
+                network: network as any,
+                evidenceType: "block",
+                dataHash,
+                blockNumber: typeof blockInfo.number === "number" ? blockInfo.number : null,
+                blockHash: blockHash,
+                isVerified: true,
+                complianceUse: ["testnet_verification", "demo_readiness"],
+                rawPayload: {
+                  agentType: "testnet_evidence",
+                  network,
+                  blockNumber: blockInfo.number,
+                  blockHash: blockHash,
+                  generatedAt: new Date().toISOString(),
+                },
+              } as InsertChainEvidence)
+              .returning({ id: chainEvidence.id });
+
+            if (result[0]?.id) {
+              localEvidenceCreated++;
+              logger.info(
+                `[TestnetEvidence] Created evidence for ${network} at block ${blockInfo.number}`,
+              );
+            }
+
+            return {
               network,
-              blockNumber: blockInfo.number,
-              timestamp: new Date().toISOString(),
-              agentType: "testnet_evidence",
-            }))
-            .digest("hex");
-
-          const blockHash = 'hash' in blockInfo ? (blockInfo as any).hash : undefined;
-
-          const result = await db.insert(chainEvidence).values({
-            network: network as any,
-            evidenceType: "block",
-            dataHash,
-            blockNumber: typeof blockInfo.number === 'number' ? blockInfo.number : null,
-            blockHash: blockHash,
-            isVerified: true,
-            complianceUse: ["testnet_verification", "demo_readiness"],
-            rawPayload: {
-              agentType: "testnet_evidence",
-              network,
-              blockNumber: blockInfo.number,
-              blockHash: blockHash,
-              generatedAt: new Date().toISOString(),
-            },
-          } as InsertChainEvidence).returning({ id: chainEvidence.id });
-
-          if (result[0]?.id) {
-            localEvidenceCreated++;
-            logger.info(`[TestnetEvidence] Created evidence for ${network} at block ${blockInfo.number}`);
-          }
-
-          return { network, eventsProcessed: localEventsProcessed, evidenceCreated: localEvidenceCreated, skipped: false };
-        }))
+              eventsProcessed: localEventsProcessed,
+              evidenceCreated: localEvidenceCreated,
+              skipped: false,
+            };
+          }),
+        ),
       );
 
       // Aggregate results and track errors
       for (const result of testnetResults) {
-        if (result.status === 'fulfilled') {
+        if (result.status === "fulfilled") {
           eventsProcessed += result.value.eventsProcessed;
           evidenceCreated += result.value.evidenceCreated;
         } else {
@@ -710,15 +794,17 @@ class AutonomousChainAgentsService {
       }
 
       // Build summary
-      const summaryParts = [`Scanned ${healthyTestnets.length} testnets, created ${evidenceCreated} evidence records`];
+      const summaryParts = [
+        `Scanned ${healthyTestnets.length} testnets, created ${evidenceCreated} evidence records`,
+      ];
       if (networksErrored > 0) {
         summaryParts.push(`(${networksErrored} failed)`);
       }
-      const summaryText = summaryParts.join(' ');
+      const summaryText = summaryParts.join(" ");
 
       // Record agent run
       const agentStatus = networksErrored > 0 && eventsProcessed === 0 ? "error" : "completed";
-      
+
       await this.recordAgentRun({
         agentType: "testnet_evidence",
         status: agentStatus,
@@ -740,7 +826,7 @@ class AutonomousChainAgentsService {
         eventsProcessed,
         alertsGenerated: 0,
         evidenceCreated,
-        summary: `Testnet Evidence Generator ${agentStatus}: ${evidenceCreated} evidence records created from ${eventsProcessed} testnets${networksErrored > 0 ? `, ${networksErrored} failures` : ''}`,
+        summary: `Testnet Evidence Generator ${agentStatus}: ${evidenceCreated} evidence records created from ${eventsProcessed} testnets${networksErrored > 0 ? `, ${networksErrored} failures` : ""}`,
       };
     } catch (error) {
       logger.error("[TestnetEvidence] Error:", error);
@@ -809,7 +895,12 @@ class AutonomousChainAgentsService {
       const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
       // Get recent runs for each agent type using existing autonomousAgents table
-      const agentTypes: AgentType[] = ["breach_sentinel", "risk_assessment", "control_drift", "testnet_evidence"];
+      const agentTypes: AgentType[] = [
+        "breach_sentinel",
+        "risk_assessment",
+        "control_drift",
+        "testnet_evidence",
+      ];
       const agents = await Promise.all(
         agentTypes.map(async (type) => {
           const agentRecord = await db
@@ -819,15 +910,18 @@ class AutonomousChainAgentsService {
             .limit(1);
 
           // Count alerts for this agent
-          const alertCount = agentRecord.length > 0 ? await db
-            .select({ count: sql<number>`count(*)` })
-            .from(agentAlerts)
-            .where(
-              and(
-                eq(agentAlerts.agentId, agentRecord[0].id),
-                gte(agentAlerts.createdAt, twentyFourHoursAgo)
-              )
-            ) : [{ count: 0 }];
+          const alertCount =
+            agentRecord.length > 0
+              ? await db
+                  .select({ count: sql<number>`count(*)` })
+                  .from(agentAlerts)
+                  .where(
+                    and(
+                      eq(agentAlerts.agentId, agentRecord[0].id),
+                      gte(agentAlerts.createdAt, twentyFourHoursAgo),
+                    ),
+                  )
+              : [{ count: 0 }];
 
           return {
             type,
@@ -835,29 +929,32 @@ class AutonomousChainAgentsService {
             status: (agentRecord[0]?.status === "active" ? "completed" : "paused") as AgentStatus,
             alertsLast24h: Number(alertCount[0]?.count) || 0,
           };
-        })
+        }),
       );
 
       // Get recent alerts from all chain agents
-      const chainAgentNames = agentTypes.map(t => `chain_${t}`);
+      const chainAgentNames = agentTypes.map((t) => `chain_${t}`);
       const chainAgentRecords = await db
         .select()
         .from(autonomousAgents)
         .where(inArray(autonomousAgents.name, chainAgentNames));
-      
-      const chainAgentIds = chainAgentRecords.map(a => a.id);
-      
-      const alerts = chainAgentIds.length > 0 ? await db
-        .select()
-        .from(agentAlerts)
-        .where(inArray(agentAlerts.agentId, chainAgentIds))
-        .orderBy(desc(agentAlerts.createdAt))
-        .limit(10) : [];
+
+      const chainAgentIds = chainAgentRecords.map((a) => a.id);
+
+      const alerts =
+        chainAgentIds.length > 0
+          ? await db
+              .select()
+              .from(agentAlerts)
+              .where(inArray(agentAlerts.agentId, chainAgentIds))
+              .orderBy(desc(agentAlerts.createdAt))
+              .limit(10)
+          : [];
 
       return {
         isRunning: this.isRunning,
         agents,
-        recentAlerts: alerts.map(a => {
+        recentAlerts: alerts.map((a) => {
           // First try structured evidenceMetadata column (new approach)
           const evidenceMetadata = a.evidenceMetadata as {
             evidenceId?: string;
@@ -866,11 +963,11 @@ class AutonomousChainAgentsService {
             dataHash?: string;
             verificationTimestamp?: string;
           } | null;
-          
+
           let evidenceId = evidenceMetadata?.evidenceId;
           const network = evidenceMetadata?.network || "multi-chain";
           let recommendedAction = "Review and assess";
-          
+
           // Fall back to parsing recommendedActions for legacy alerts
           if (!evidenceId) {
             const actions = Array.isArray(a.recommendedActions) ? a.recommendedActions : [];
@@ -890,9 +987,11 @@ class AutonomousChainAgentsService {
               recommendedAction = String(actions[0]);
             }
           }
-          
+
           return {
-            agentType: chainAgentRecords.find(ag => ag.id === a.agentId)?.type as AgentType || "breach_sentinel",
+            agentType:
+              (chainAgentRecords.find((ag) => ag.id === a.agentId)?.type as AgentType) ||
+              "breach_sentinel",
             severity: a.severity as AlertSeverity,
             title: a.title,
             description: a.description || "",
@@ -933,7 +1032,7 @@ class AutonomousChainAgentsService {
 
   private detectSuspiciousActivity(
     network: string,
-    blockInfo: any
+    blockInfo: any,
   ): {
     severity: AlertSeverity;
     type: string;
@@ -943,26 +1042,26 @@ class AutonomousChainAgentsService {
   } | null {
     // Deterministic analysis of block data for suspicious patterns
     // Uses actual block metrics and configurable thresholds
-    
-    if (!blockInfo || typeof blockInfo.number !== 'number') {
+
+    if (!blockInfo || typeof blockInfo.number !== "number") {
       return null;
     }
-    
+
     // Analyze based on block number patterns (deterministic detection)
     const blockNumber = blockInfo.number;
-    
+
     // Check for blocks that warrant attention based on configurable checkpoint interval
     const isCheckpointBlock = blockNumber % this.thresholds.checkpointBlockInterval === 0;
-    
+
     // Check for rapid block production (potential network anomaly)
     const timestamp = blockInfo.timestamp;
     const now = Date.now() / 1000;
-    const blockAge = timestamp ? now - (typeof timestamp === 'number' ? timestamp : 0) : 0;
+    const blockAge = timestamp ? now - (typeof timestamp === "number" ? timestamp : 0) : 0;
     const blockAgeMinutes = blockAge / 60;
-    
+
     // Critical alert if block age exceeds threshold (possible stale network data)
     const isBlockAgeCritical = blockAgeMinutes > this.thresholds.blockAgeCriticalMinutes;
-    
+
     // Detect critical block age issues first
     if (isBlockAgeCritical && blockAgeMinutes > 0) {
       return {
@@ -973,7 +1072,7 @@ class AutonomousChainAgentsService {
         recommendedAction: "Investigate network connectivity and RPC endpoint health",
       };
     }
-    
+
     // Detect patterns based on deterministic block analysis
     if (isCheckpointBlock) {
       // Checkpoint blocks trigger a compliance review alert
@@ -985,12 +1084,12 @@ class AutonomousChainAgentsService {
         recommendedAction: "Review recent transactions around this checkpoint for compliance",
       };
     }
-    
+
     // High network activity detection (based on block hash patterns)
     if (blockInfo.hash) {
-      const hashPrefix = typeof blockInfo.hash === 'string' ? blockInfo.hash.slice(0, 4) : '';
+      const hashPrefix = typeof blockInfo.hash === "string" ? blockInfo.hash.slice(0, 4) : "";
       // Blocks with specific hash patterns (e.g., starting with 0x00) are rare and noteworthy
-      if (hashPrefix === '0x00') {
+      if (hashPrefix === "0x00") {
         return {
           severity: "low" as AlertSeverity,
           type: "rare_block_pattern",
@@ -1000,22 +1099,22 @@ class AutonomousChainAgentsService {
         };
       }
     }
-    
+
     // Network congestion detection (recent blocks on mainnet)
     const isRecentBlock = blockAge > 0 && blockAge < 5; // Block less than 5 seconds old
-    if (isRecentBlock && network.includes('mainnet')) {
+    if (isRecentBlock && network.includes("mainnet")) {
       logger.debug(`[BreachSentinel] Monitoring active block ${blockNumber} on ${network}`);
     }
-    
+
     // No suspicious activity detected - this is the normal case
     return null;
   }
 
-  private calculateNetworkRisk(network: { 
-    network: string; 
-    status: string; 
-    latency?: number; 
-    lastBlock?: number; 
+  private calculateNetworkRisk(network: {
+    network: string;
+    status: string;
+    latency?: number;
+    lastBlock?: number;
   }): {
     level: "low" | "medium" | "high" | "critical";
     score: number;
@@ -1043,25 +1142,32 @@ class AutonomousChainAgentsService {
     }
 
     // Determine risk level using configurable thresholds
-    const level = score >= this.thresholds.riskScoreCriticalThreshold ? "critical" : 
-                  score >= this.thresholds.riskScoreHighThreshold ? "high" : 
-                  score >= 30 ? "medium" : "low";
+    const level =
+      score >= this.thresholds.riskScoreCriticalThreshold
+        ? "critical"
+        : score >= this.thresholds.riskScoreHighThreshold
+          ? "high"
+          : score >= 30
+            ? "medium"
+            : "low";
 
     return {
       level,
       score,
-      description: issues.length > 0 
-        ? `Risk factors: ${issues.join(", ")}`
-        : "No significant risk factors detected",
-      recommendation: level === "low" 
-        ? "Continue normal monitoring"
-        : "Consider reducing exposure and increasing monitoring frequency",
+      description:
+        issues.length > 0
+          ? `Risk factors: ${issues.join(", ")}`
+          : "No significant risk factors detected",
+      recommendation:
+        level === "low"
+          ? "Continue normal monitoring"
+          : "Consider reducing exposure and increasing monitoring frequency",
     };
   }
 
   private analyzeControlDrift(
     controlType: string,
-    records: any[]
+    records: any[],
   ): {
     driftDetected: boolean;
     severity: AlertSeverity;
@@ -1081,7 +1187,7 @@ class AutonomousChainAgentsService {
     }
 
     // Check for verification failures - use isVerified which is the correct schema field
-    const failedVerifications = records.filter(r => !r.isVerified).length;
+    const failedVerifications = records.filter((r) => !r.isVerified).length;
     const failureRate = failedVerifications / records.length;
 
     if (failureRate > 0.3) {
@@ -1090,8 +1196,8 @@ class AutonomousChainAgentsService {
         severity: failureRate > 0.5 ? "high" : "medium",
         description: `High verification failure rate (${(failureRate * 100).toFixed(1)}%) for ${controlType} controls`,
         recommendedAction: "Review control implementation and update procedures",
-        metrics: { 
-          failureRate, 
+        metrics: {
+          failureRate,
           failedCount: failedVerifications,
           totalCount: records.length,
         },
@@ -1103,31 +1209,38 @@ class AutonomousChainAgentsService {
       severity: "info",
       description: "Controls operating within expected parameters",
       recommendedAction: "Maintain current monitoring",
-      metrics: { 
-        failureRate, 
+      metrics: {
+        failureRate,
         recordCount: records.length,
       },
     };
   }
 
-  private async createAlert(alertData: AgentAlert): Promise<{ alertId: string; alert: AgentAlert } | null> {
+  private async createAlert(
+    alertData: AgentAlert,
+  ): Promise<{ alertId: string; alert: AgentAlert } | null> {
     try {
       // Get or create the system agent for this agent type
       const systemAgent = await this.getOrCreateSystemAgent(alertData.agentType);
-      
+
       if (systemAgent) {
-        const result = await db.insert(agentAlerts).values({
-          agentId: systemAgent.id,
-          severity: alertData.severity as "critical" | "high" | "medium" | "low",
-          title: alertData.title,
-          description: alertData.description,
-          recommendedActions: [alertData.recommendedAction],
-          status: "new",
-        }).returning({ id: agentAlerts.id });
-        
+        const result = await db
+          .insert(agentAlerts)
+          .values({
+            agentId: systemAgent.id,
+            severity: alertData.severity as "critical" | "high" | "medium" | "low",
+            title: alertData.title,
+            description: alertData.description,
+            recommendedActions: [alertData.recommendedAction],
+            status: "new",
+          })
+          .returning({ id: agentAlerts.id });
+
         const alertId = result[0]?.id;
         if (alertId) {
-          logger.info(`[ChainAgents] Created ${alertData.severity} alert ${alertId}: ${alertData.title}`);
+          logger.info(
+            `[ChainAgents] Created ${alertData.severity} alert ${alertId}: ${alertData.title}`,
+          );
           return { alertId, alert: alertData };
         }
       }
@@ -1138,8 +1251,14 @@ class AutonomousChainAgentsService {
       return null;
     }
   }
-  
-  private async linkEvidenceToAlert(alertId: string, evidenceId: string, network?: string, blockNumber?: number, dataHash?: string): Promise<void> {
+
+  private async linkEvidenceToAlert(
+    alertId: string,
+    evidenceId: string,
+    network?: string,
+    blockNumber?: number,
+    dataHash?: string,
+  ): Promise<void> {
     try {
       // Store evidence reference in structured evidenceMetadata column
       const evidenceMetadata = {
@@ -1149,19 +1268,22 @@ class AutonomousChainAgentsService {
         dataHash,
         verificationTimestamp: new Date().toISOString(),
       };
-      
-      await db.update(agentAlerts)
+
+      await db
+        .update(agentAlerts)
         .set({
           evidenceMetadata,
           updatedAt: new Date(),
         })
         .where(eq(agentAlerts.id, alertId));
-      logger.info(`[ChainAgents] Linked evidence ${evidenceId} to alert ${alertId} with structured metadata`);
+      logger.info(
+        `[ChainAgents] Linked evidence ${evidenceId} to alert ${alertId} with structured metadata`,
+      );
     } catch (error) {
       logger.error("[ChainAgents] Error linking evidence to alert:", error);
     }
   }
-  
+
   private async getOrCreateSystemAgent(agentType: AgentType): Promise<{ id: string } | null> {
     try {
       // Look for existing system agent
@@ -1170,21 +1292,24 @@ class AutonomousChainAgentsService {
         .from(autonomousAgents)
         .where(eq(autonomousAgents.name, `chain_${agentType}`))
         .limit(1);
-      
+
       if (existing.length > 0) {
         return { id: existing[0].id };
       }
-      
+
       // Create new system agent
-      const newAgent = await db.insert(autonomousAgents).values({
-        name: `chain_${agentType}`,
-        description: `Chain Evidence ${agentType} agent`,
-        type: agentType as "breach_sentinel" | "risk_assessment" | "control_drift",
-        status: "active",
-        schedule: "0 * * * *",
-        config: {},
-      }).returning({ id: autonomousAgents.id });
-      
+      const newAgent = await db
+        .insert(autonomousAgents)
+        .values({
+          name: `chain_${agentType}`,
+          description: `Chain Evidence ${agentType} agent`,
+          type: agentType as "breach_sentinel" | "risk_assessment" | "control_drift",
+          status: "active",
+          schedule: "0 * * * *",
+          config: {},
+        })
+        .returning({ id: autonomousAgents.id });
+
       return newAgent[0] || null;
     } catch (error) {
       logger.error("[ChainAgents] Error getting/creating system agent:", error);
@@ -1195,7 +1320,7 @@ class AutonomousChainAgentsService {
   private async createEvidenceFromAlert(
     alert: AgentAlert,
     network: string,
-    blockInfo: any
+    blockInfo: any,
   ): Promise<{ evidenceId: string; dataHash: string } | null> {
     try {
       const dataHash = crypto
@@ -1203,15 +1328,18 @@ class AutonomousChainAgentsService {
         .update(JSON.stringify({ alert, blockInfo }))
         .digest("hex");
 
-      const result = await db.insert(chainEvidence).values({
-        network: network as any,
-        evidenceType: "block",
-        dataHash,
-        blockNumber: typeof blockInfo.number === 'number' ? blockInfo.number : null,
-        isVerified: true,
-        complianceUse: ["breach_detection"],
-        rawPayload: { alert, blockInfo },
-      } as InsertChainEvidence).returning({ id: chainEvidence.id });
+      const result = await db
+        .insert(chainEvidence)
+        .values({
+          network: network as any,
+          evidenceType: "block",
+          dataHash,
+          blockNumber: typeof blockInfo.number === "number" ? blockInfo.number : null,
+          isVerified: true,
+          complianceUse: ["breach_detection"],
+          rawPayload: { alert, blockInfo },
+        } as InsertChainEvidence)
+        .returning({ id: chainEvidence.id });
 
       const evidenceId = result[0]?.id;
       if (evidenceId) {
@@ -1224,11 +1352,11 @@ class AutonomousChainAgentsService {
       return null;
     }
   }
-  
+
   private async createRiskEvidenceFromAlert(
     alert: AgentAlert,
     network: { network: string; status: string; latency?: number; lastBlock?: number },
-    riskScore: { level: string; score: number; description: string; recommendation: string }
+    riskScore: { level: string; score: number; description: string; recommendation: string },
   ): Promise<{ evidenceId: string; dataHash: string } | null> {
     try {
       const dataHash = crypto
@@ -1236,15 +1364,18 @@ class AutonomousChainAgentsService {
         .update(JSON.stringify({ alert, network, riskScore }))
         .digest("hex");
 
-      const result = await db.insert(chainEvidence).values({
-        network: network.network as any,
-        evidenceType: "block",
-        dataHash,
-        blockNumber: network.lastBlock || null,
-        isVerified: true,
-        complianceUse: ["risk_assessment"],
-        rawPayload: { alert, network, riskScore },
-      } as InsertChainEvidence).returning({ id: chainEvidence.id });
+      const result = await db
+        .insert(chainEvidence)
+        .values({
+          network: network.network as any,
+          evidenceType: "block",
+          dataHash,
+          blockNumber: network.lastBlock || null,
+          isVerified: true,
+          complianceUse: ["risk_assessment"],
+          rawPayload: { alert, network, riskScore },
+        } as InsertChainEvidence)
+        .returning({ id: chainEvidence.id });
 
       const evidenceId = result[0]?.id;
       if (evidenceId) {
@@ -1257,11 +1388,17 @@ class AutonomousChainAgentsService {
       return null;
     }
   }
-  
+
   private async createDriftEvidenceFromAlert(
     alert: AgentAlert,
     controlType: string,
-    driftAnalysis: { driftDetected: boolean; severity: AlertSeverity; description: string; recommendedAction: string; metrics: Record<string, unknown> }
+    driftAnalysis: {
+      driftDetected: boolean;
+      severity: AlertSeverity;
+      description: string;
+      recommendedAction: string;
+      metrics: Record<string, unknown>;
+    },
   ): Promise<{ evidenceId: string; dataHash: string } | null> {
     try {
       const dataHash = crypto
@@ -1269,14 +1406,17 @@ class AutonomousChainAgentsService {
         .update(JSON.stringify({ alert, controlType, driftAnalysis }))
         .digest("hex");
 
-      const result = await db.insert(chainEvidence).values({
-        network: alert.network as any,
-        evidenceType: "block",
-        dataHash,
-        isVerified: true,
-        complianceUse: ["control_drift"],
-        rawPayload: { alert, controlType, driftAnalysis },
-      } as InsertChainEvidence).returning({ id: chainEvidence.id });
+      const result = await db
+        .insert(chainEvidence)
+        .values({
+          network: alert.network as any,
+          evidenceType: "block",
+          dataHash,
+          isVerified: true,
+          complianceUse: ["control_drift"],
+          rawPayload: { alert, controlType, driftAnalysis },
+        } as InsertChainEvidence)
+        .returning({ id: chainEvidence.id });
 
       const evidenceId = result[0]?.id;
       if (evidenceId) {
@@ -1339,8 +1479,10 @@ class AutonomousChainAgentsService {
           })
           .where(eq(autonomousAgents.id, systemAgent.id));
       }
-      
-      logger.info(`[ChainAgents] Recorded run for ${runData.agentType}: ${runData.summary} (${executionTimeMs}ms)`);
+
+      logger.info(
+        `[ChainAgents] Recorded run for ${runData.agentType}: ${runData.summary} (${executionTimeMs}ms)`,
+      );
     } catch (error) {
       logger.error("[ChainAgents] Error recording agent run:", error);
     }

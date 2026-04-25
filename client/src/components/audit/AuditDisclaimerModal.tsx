@@ -5,7 +5,14 @@
  */
 
 import { useState } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -24,7 +31,7 @@ export function AuditDisclaimerModal({
   open,
   onAccept,
   onDecline,
-  context = "audit_feature_access"
+  context = "audit_feature_access",
 }: AuditDisclaimerModalProps) {
   const [readSection1, setReadSection1] = useState(false);
   const [readSection2, setReadSection2] = useState(false);
@@ -58,9 +65,7 @@ export function AuditDisclaimerModal({
             <Scale className="h-6 w-6 text-blue-600" />
             Audit Preparation & Compliance Disclaimer
           </DialogTitle>
-          <DialogDescription>
-            {getContextMessage()}
-          </DialogDescription>
+          <DialogDescription>{getContextMessage()}</DialogDescription>
         </DialogHeader>
 
         {/* Critical Disclaimers Alert */}
@@ -69,11 +74,13 @@ export function AuditDisclaimerModal({
           <AlertTitle className="text-red-900 font-bold">NO AUDIT GUARANTEE</AlertTitle>
           <AlertDescription className="text-red-800 space-y-1">
             <p className="font-semibold">
-              THE PLATFORM DOES NOT GUARANTEE THAT YOU WILL PASS ANY AUDIT, CERTIFICATION, OR REGULATORY EXAMINATION.
+              THE PLATFORM DOES NOT GUARANTEE THAT YOU WILL PASS ANY AUDIT, CERTIFICATION, OR
+              REGULATORY EXAMINATION.
             </p>
             <p className="text-sm">
-              This platform provides tools to facilitate compliance management. It is NOT legal advice,
-              NOT a substitute for professional services, and does NOT guarantee regulatory compliance.
+              This platform provides tools to facilitate compliance management. It is NOT legal
+              advice, NOT a substitute for professional services, and does NOT guarantee regulatory
+              compliance.
             </p>
           </AlertDescription>
         </Alert>
@@ -95,8 +102,9 @@ export function AuditDisclaimerModal({
               </div>
               <div className="text-sm text-muted-foreground space-y-2">
                 <p>
-                  <strong>Nature of Platform:</strong> Griot is a software tool designed to assist organizations
-                  in building, managing, and documenting Governance, Risk, and Compliance (GRC) programs.
+                  <strong>Nature of Platform:</strong> Griot is a software tool designed to assist
+                  organizations in building, managing, and documenting Governance, Risk, and
+                  Compliance (GRC) programs.
                 </p>
                 <p>
                   <strong>What the Platform Provides:</strong>
@@ -112,9 +120,10 @@ export function AuditDisclaimerModal({
                   THE PLATFORM AND ALL ASSOCIATED SERVICES DO NOT CONSTITUTE LEGAL ADVICE.
                 </p>
                 <p>
-                  Templates, frameworks, and recommendations are for informational and organizational purposes only.
-                  Platform outputs require review by qualified professionals. Regulatory requirements vary by
-                  jurisdiction and business context. Compliance obligations are ultimately YOUR responsibility.
+                  Templates, frameworks, and recommendations are for informational and
+                  organizational purposes only. Platform outputs require review by qualified
+                  professionals. Regulatory requirements vary by jurisdiction and business context.
+                  Compliance obligations are ultimately YOUR responsibility.
                 </p>
               </div>
             </div>
@@ -154,8 +163,8 @@ export function AuditDisclaimerModal({
                   <li>Ensure accuracy of data entered into the platform</li>
                 </ul>
                 <p>
-                  Compliance is an ongoing process requiring regular review and adaptation as regulations,
-                  business operations, and risk environments evolve.
+                  Compliance is an ongoing process requiring regular review and adaptation as
+                  regulations, business operations, and risk environments evolve.
                 </p>
               </div>
             </div>
@@ -185,8 +194,8 @@ export function AuditDisclaimerModal({
                   <li>Regulatory agencies or authorities</li>
                 </ul>
                 <p className="font-semibold">
-                  Use of the platform does NOT create an attorney-client, accountant-client, or other
-                  professional services relationship.
+                  Use of the platform does NOT create an attorney-client, accountant-client, or
+                  other professional services relationship.
                 </p>
                 <p>
                   <strong>You Should Engage Qualified Professionals For:</strong>
@@ -226,19 +235,23 @@ export function AuditDisclaimerModal({
                   <li>Maintain chain of custody documentation</li>
                 </ul>
                 <p className="font-bold text-red-700 text-base">
-                  THE PLATFORM DOES NOT GUARANTEE THAT YOU WILL PASS ANY AUDIT, CERTIFICATION, OR REGULATORY EXAMINATION.
+                  THE PLATFORM DOES NOT GUARANTEE THAT YOU WILL PASS ANY AUDIT, CERTIFICATION, OR
+                  REGULATORY EXAMINATION.
                 </p>
                 <p>
                   <strong>The Final Determination of Audit Readiness Rests With:</strong>
                 </p>
                 <ul className="list-disc list-inside space-y-1 ml-2">
                   <li>YOUR MANAGEMENT: Ultimately responsible for compliance readiness</li>
-                  <li>YOUR INDEPENDENT AUDITOR/ASSESSOR: Makes final determination of control effectiveness</li>
+                  <li>
+                    YOUR INDEPENDENT AUDITOR/ASSESSOR: Makes final determination of control
+                    effectiveness
+                  </li>
                 </ul>
                 <p>
-                  Auditors may require additional evidence, apply different interpretations, or identify issues
-                  not detected by platform assessments. Budget time and resources for auditor requests beyond
-                  platform outputs.
+                  Auditors may require additional evidence, apply different interpretations, or
+                  identify issues not detected by platform assessments. Budget time and resources
+                  for auditor requests beyond platform outputs.
                 </p>
               </div>
             </div>
@@ -279,7 +292,8 @@ export function AuditDisclaimerModal({
                 disabled={!allSectionsRead}
               />
               <Label htmlFor="ack-3" className="text-sm cursor-pointer">
-                I understand my organization is solely responsible for compliance programs and regulatory obligations
+                I understand my organization is solely responsible for compliance programs and
+                regulatory obligations
               </Label>
             </div>
             <div className="flex items-start gap-3">
@@ -290,7 +304,8 @@ export function AuditDisclaimerModal({
                 disabled={!allSectionsRead}
               />
               <Label htmlFor="ack-4" className="text-sm cursor-pointer">
-                I will not rely solely on platform outputs for compliance determinations and will engage qualified professionals
+                I will not rely solely on platform outputs for compliance determinations and will
+                engage qualified professionals
               </Label>
             </div>
           </div>

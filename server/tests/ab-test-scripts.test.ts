@@ -31,7 +31,12 @@ describe("A/B Test Scripts Validation", () => {
   }
 
   // Helper: Create test template
-  async function createTestTemplate(ctx: TestContext, version: string, status: string, trafficPercentage: number) {
+  async function createTestTemplate(
+    ctx: TestContext,
+    version: string,
+    status: string,
+    trafficPercentage: number,
+  ) {
     const versionHash = crypto
       .createHash("sha256")
       .update(`${ctx.templateName}-${version}`)
@@ -64,7 +69,7 @@ describe("A/B Test Scripts Validation", () => {
     version: string,
     cost: number,
     latency: number,
-    cached: boolean = false
+    cached: boolean = false,
   ) {
     const [generation] = await db
       .insert(aiGenerationHistory)
@@ -89,7 +94,12 @@ describe("A/B Test Scripts Validation", () => {
   }
 
   // Helper: Create feedback and link to generation
-  async function createFeedback(ctx: TestContext, generationId: number, rating: number, feedbackType?: string) {
+  async function createFeedback(
+    ctx: TestContext,
+    generationId: number,
+    rating: number,
+    feedbackType?: string,
+  ) {
     // Create feedback with required fields (ratings must be integers)
     const intRating = Math.round(rating);
     const [feedback] = await db
@@ -130,12 +140,13 @@ describe("A/B Test Scripts Validation", () => {
       "access_review_campaigns",
       "invoices",
       "ai_generation_history",
-      "ai_content_feedback"
+      "ai_content_feedback",
     ];
 
     for (const table of tables) {
       try {
-        await db.execute(sql.raw(`
+        await db.execute(
+          sql.raw(`
           DELETE FROM ${table} 
           WHERE org_profile_id = '${ctx.orgId}' 
              OR user_id = '${ctx.userId}'
@@ -152,18 +163,28 @@ describe("A/B Test Scripts Validation", () => {
              OR reviewer_id = '${ctx.userId}'
              OR executed_by_id = '${ctx.userId}'
              OR created_by_id = '${ctx.userId}'
-        `));
+        `),
+        );
       } catch (e) {
         // Silently skip if table or column doesn't exist
       }
     }
 
     // Clean templates by name
-    await db.delete(aiPromptTemplates).where(eq(aiPromptTemplates.templateName, ctx.templateName)).catch(() => {});
-    
+    await db
+      .delete(aiPromptTemplates)
+      .where(eq(aiPromptTemplates.templateName, ctx.templateName))
+      .catch(() => {});
+
     // Final core deletions
-    await db.delete(users).where(eq(users.id, ctx.userId)).catch(() => {});
-    await db.delete(orgProfiles).where(eq(orgProfiles.id, ctx.orgId)).catch(() => {});
+    await db
+      .delete(users)
+      .where(eq(users.id, ctx.userId))
+      .catch(() => {});
+    await db
+      .delete(orgProfiles)
+      .where(eq(orgProfiles.id, ctx.orgId))
+      .catch(() => {});
   }
 
   // Helper: Initialize test context
@@ -207,8 +228,8 @@ describe("A/B Test Scripts Validation", () => {
           .where(
             and(
               eq(aiPromptTemplates.templateName, ctx.templateName),
-              eq(aiPromptTemplates.version, V100)
-            )
+              eq(aiPromptTemplates.version, V100),
+            ),
           );
 
         await db
@@ -217,8 +238,8 @@ describe("A/B Test Scripts Validation", () => {
           .where(
             and(
               eq(aiPromptTemplates.templateName, ctx.templateName),
-              eq(aiPromptTemplates.version, V110)
-            )
+              eq(aiPromptTemplates.version, V110),
+            ),
           );
 
         // Verify
@@ -230,13 +251,18 @@ describe("A/B Test Scripts Validation", () => {
         // Ensure we find the templates, retry slightly if needed due to concurrent load
         let control = templates.find((t) => t.version === V100);
         let test = templates.find((t) => t.version === V110);
-        
+
         if (!control) {
-          // Fallback check: sometimes a concurrent test template can be seen 
+          // Fallback check: sometimes a concurrent test template can be seen
           // if isolation isn't perfect, but with nanoid it should be fine.
           // We'll log and retry once.
-          console.warn(`[Test] Template ${V100} not found for ${ctx.templateName}, retrying select...`);
-          const retryTemplates = await db.select().from(aiPromptTemplates).where(eq(aiPromptTemplates.templateName, ctx.templateName));
+          console.warn(
+            `[Test] Template ${V100} not found for ${ctx.templateName}, retrying select...`,
+          );
+          const retryTemplates = await db
+            .select()
+            .from(aiPromptTemplates)
+            .where(eq(aiPromptTemplates.templateName, ctx.templateName));
           control = retryTemplates.find((t) => t.version === V100);
           test = retryTemplates.find((t) => t.version === V110);
         }
@@ -270,8 +296,8 @@ describe("A/B Test Scripts Validation", () => {
           .where(
             and(
               eq(aiPromptTemplates.templateName, ctx.templateName),
-              eq(aiPromptTemplates.version, V100)
-            )
+              eq(aiPromptTemplates.version, V100),
+            ),
           );
 
         await db
@@ -280,8 +306,8 @@ describe("A/B Test Scripts Validation", () => {
           .where(
             and(
               eq(aiPromptTemplates.templateName, ctx.templateName),
-              eq(aiPromptTemplates.version, V110)
-            )
+              eq(aiPromptTemplates.version, V110),
+            ),
           );
 
         // Verify total traffic
@@ -312,8 +338,8 @@ describe("A/B Test Scripts Validation", () => {
           .where(
             and(
               eq(aiPromptTemplates.templateName, ctx.templateName),
-              sql`${aiPromptTemplates.trafficPercentage} > 0`
-            )
+              sql`${aiPromptTemplates.trafficPercentage} > 0`,
+            ),
           );
 
         expect(activeVersions).toHaveLength(2);
@@ -432,55 +458,59 @@ describe("A/B Test Scripts Validation", () => {
   });
 
   describe("3. Weighted Score Calculation", () => {
-    it("should calculate weighted score correctly for clear winner", { timeout: 60000 }, async () => {
-      const ctx = await initializeContext();
-      try {
-        await createTestTemplate(ctx, V100, "active", 80);
-        await createTestTemplate(ctx, V110, "testing", 20);
+    it(
+      "should calculate weighted score correctly for clear winner",
+      { timeout: 60000 },
+      async () => {
+        const ctx = await initializeContext();
+        try {
+          await createTestTemplate(ctx, V100, "active", 80);
+          await createTestTemplate(ctx, V110, "testing", 20);
 
-        // Control: rating 3.5, cost $0.004, latency 1200ms
-        for (let i = 0; i < 100; i++) {
-          const gen = await createGenerationHistory(ctx, V100, 0.004, 1200);
-          await createFeedback(ctx, gen.id, 3.5);
+          // Control: rating 3.5, cost $0.004, latency 1200ms
+          for (let i = 0; i < 100; i++) {
+            const gen = await createGenerationHistory(ctx, V100, 0.004, 1200);
+            await createFeedback(ctx, gen.id, 3.5);
+          }
+
+          // Test: rating 4.0, cost $0.0042 (5% increase), latency 1250ms (4% increase)
+          for (let i = 0; i < 100; i++) {
+            const gen = await createGenerationHistory(ctx, V110, 0.0042, 1250);
+            await createFeedback(ctx, gen.id, 4.0);
+          }
+
+          // Calculate weighted score manually
+          const ratingDiff = 4.0 - 3.5; // +0.5
+          const costChange = ((0.0042 - 0.004) / 0.004) * 100; // +5%
+          const latencyChange = ((1250 - 1200) / 1200) * 100; // +4.17%
+
+          const weightedScore =
+            ratingDiff * 0.4 + // +0.2 (rating improved)
+            -costChange * 0.3 + // -1.5 (cost increased)
+            -latencyChange * 0.2; // -0.83 (latency increased)
+          // Total: +0.2 - 1.5 - 0.83 = -2.13
+
+          // Note: This would be inconclusive (-5 to +5)
+          // Let's adjust for a clear winner scenario
+
+          // Test with better numbers: rating 4.2, cost $0.0038 (5% decrease), latency 1100ms (8% decrease)
+          const betterRatingDiff = 4.2 - 3.5; // +0.7
+          const betterCostChange = ((0.0038 - 0.004) / 0.004) * 100; // -5%
+          const betterLatencyChange = ((1100 - 1200) / 1200) * 100; // -8.33%
+
+          const betterWeightedScore =
+            betterRatingDiff * 0.4 + // +0.28
+            -betterCostChange * 0.3 + // +1.5 (cost decreased)
+            -betterLatencyChange * 0.2; // +1.67 (latency decreased)
+          // Total: +0.28 + 1.5 + 1.67 = +3.45
+
+          expect(betterWeightedScore).toBeGreaterThan(3);
+          expect(betterWeightedScore).toBeLessThan(5);
+        } finally {
+          await performCleanup(ctx);
         }
-
-        // Test: rating 4.0, cost $0.0042 (5% increase), latency 1250ms (4% increase)
-        for (let i = 0; i < 100; i++) {
-          const gen = await createGenerationHistory(ctx, V110, 0.0042, 1250);
-          await createFeedback(ctx, gen.id, 4.0);
-        }
-
-        // Calculate weighted score manually
-        const ratingDiff = 4.0 - 3.5; // +0.5
-        const costChange = ((0.0042 - 0.004) / 0.004) * 100; // +5%
-        const latencyChange = ((1250 - 1200) / 1200) * 100; // +4.17%
-
-        const weightedScore =
-          ratingDiff * 0.4 + // +0.2 (rating improved)
-          -costChange * 0.3 + // -1.5 (cost increased)
-          -latencyChange * 0.2; // -0.83 (latency increased)
-        // Total: +0.2 - 1.5 - 0.83 = -2.13
-
-        // Note: This would be inconclusive (-5 to +5)
-        // Let's adjust for a clear winner scenario
-
-        // Test with better numbers: rating 4.2, cost $0.0038 (5% decrease), latency 1100ms (8% decrease)
-        const betterRatingDiff = 4.2 - 3.5; // +0.7
-        const betterCostChange = ((0.0038 - 0.004) / 0.004) * 100; // -5%
-        const betterLatencyChange = ((1100 - 1200) / 1200) * 100; // -8.33%
-
-        const betterWeightedScore =
-          betterRatingDiff * 0.4 + // +0.28
-          -betterCostChange * 0.3 + // +1.5 (cost decreased)
-          -betterLatencyChange * 0.2; // +1.67 (latency decreased)
-        // Total: +0.28 + 1.5 + 1.67 = +3.45
-
-        expect(betterWeightedScore).toBeGreaterThan(3);
-        expect(betterWeightedScore).toBeLessThan(5);
-      } finally {
-        await performCleanup(ctx);
-      }
-    });
+      },
+    );
 
     it("should identify clear winner with score > 5", async () => {
       // Test improves significantly across all metrics
@@ -538,8 +568,8 @@ describe("A/B Test Scripts Validation", () => {
           .where(
             and(
               eq(aiPromptTemplates.templateName, ctx.templateName),
-              eq(aiPromptTemplates.version, V100)
-            )
+              eq(aiPromptTemplates.version, V100),
+            ),
           );
 
         // Verify
@@ -577,10 +607,7 @@ describe("A/B Test Scripts Validation", () => {
           .update(aiPromptTemplates)
           .set({ status: "archived", trafficPercentage: 0, updatedAt: new Date() })
           .where(
-            and(
-              eq(aiPromptTemplates.templateName, ctx.templateName),
-              sql`version != ${V110}`
-            )
+            and(eq(aiPromptTemplates.templateName, ctx.templateName), sql`version != ${V110}`),
           );
 
         // Verify
@@ -651,9 +678,7 @@ describe("A/B Test Scripts Validation", () => {
           .from(aiPromptTemplates)
           .where(eq(aiPromptTemplates.templateName, ctx.templateName));
 
-        const controlVersion = templates.find(
-          (t) => t.status === "active" && t.version !== V110
-        );
+        const controlVersion = templates.find((t) => t.status === "active" && t.version !== V110);
 
         expect(controlVersion?.version).toBe(V100);
         expect(controlVersion?.status).toBe("active");
@@ -689,7 +714,9 @@ describe("A/B Test Scripts Validation", () => {
           GROUP BY template_version
         `);
 
-        const controlCount = counts.rows.find((r: any) => r.template_version === V100)?.sample_count;
+        const controlCount = counts.rows.find(
+          (r: any) => r.template_version === V100,
+        )?.sample_count;
         const testCount = counts.rows.find((r: any) => r.template_version === V110)?.sample_count;
 
         expect(Number(controlCount)).toBeLessThan(100);
@@ -708,7 +735,7 @@ describe("A/B Test Scripts Validation", () => {
 
         // Create 2300 samples in bulk (1200 control + 1100 test) to avoid timeout
         const records = [];
-        
+
         // Control samples
         for (let i = 0; i < 1200; i++) {
           records.push({
@@ -727,7 +754,7 @@ describe("A/B Test Scripts Validation", () => {
             createdAt: new Date(),
           });
         }
-        
+
         // Test samples
         for (let i = 0; i < 1100; i++) {
           records.push({
@@ -759,7 +786,9 @@ describe("A/B Test Scripts Validation", () => {
           GROUP BY template_version
         `);
 
-        const controlCount = counts.rows.find((r: any) => r.template_version === V100)?.sample_count;
+        const controlCount = counts.rows.find(
+          (r: any) => r.template_version === V100,
+        )?.sample_count;
         const testCount = counts.rows.find((r: any) => r.template_version === V110)?.sample_count;
 
         expect(Number(controlCount)).toBeGreaterThanOrEqual(1000);
@@ -844,8 +873,8 @@ describe("A/B Test Scripts Validation", () => {
           .where(
             and(
               eq(aiPromptTemplates.templateName, ctx.templateName),
-              eq(aiPromptTemplates.version, V110)
-            )
+              eq(aiPromptTemplates.version, V110),
+            ),
           );
 
         await db
@@ -854,8 +883,8 @@ describe("A/B Test Scripts Validation", () => {
           .where(
             and(
               eq(aiPromptTemplates.templateName, ctx.templateName),
-              eq(aiPromptTemplates.version, V100)
-            )
+              eq(aiPromptTemplates.version, V100),
+            ),
           );
 
         templates = await db

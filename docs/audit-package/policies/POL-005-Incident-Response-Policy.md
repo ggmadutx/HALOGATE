@@ -4,7 +4,7 @@
 **Effective Date:** February 1, 2026  
 **Last Reviewed:** February 5, 2026  
 **Policy Owner:** Geoffrey Madu Jr., Founder/CEO  
-**Classification:** Internal  
+**Classification:** Internal
 
 ---
 
@@ -15,6 +15,7 @@ This policy establishes procedures for detecting, responding to, and recovering 
 ## 2. Scope
 
 This policy applies to:
+
 - All security incidents affecting Halogate systems or data
 - All personnel involved in incident response
 - All environments including production, staging, and development
@@ -23,12 +24,12 @@ This policy applies to:
 
 ### 3.1 Severity Levels
 
-| Severity | Description | Response Time | Examples |
-|----------|-------------|---------------|----------|
-| **P1 - Critical** | Active data breach, system compromise | Immediate (< 15 min) | Data exfiltration, ransomware, production down |
-| **P2 - High** | Potential breach, significant impact | < 1 hour | Unauthorized access attempt, vulnerability exploitation |
-| **P3 - Medium** | Limited impact, contained | < 4 hours | Malware on single system, policy violation |
-| **P4 - Low** | Minimal impact | < 24 hours | Suspicious activity, failed attack attempt |
+| Severity          | Description                           | Response Time        | Examples                                                |
+| ----------------- | ------------------------------------- | -------------------- | ------------------------------------------------------- |
+| **P1 - Critical** | Active data breach, system compromise | Immediate (< 15 min) | Data exfiltration, ransomware, production down          |
+| **P2 - High**     | Potential breach, significant impact  | < 1 hour             | Unauthorized access attempt, vulnerability exploitation |
+| **P3 - Medium**   | Limited impact, contained             | < 4 hours            | Malware on single system, policy violation              |
+| **P4 - Low**      | Minimal impact                        | < 24 hours           | Suspicious activity, failed attack attempt              |
 
 ### 3.2 Incident Categories
 
@@ -43,12 +44,12 @@ This policy applies to:
 
 ### 4.1 Team Structure
 
-| Role | Responsibility |
-|------|---------------|
-| Incident Commander | Overall coordination and decision-making |
-| Technical Lead | Technical investigation and remediation |
-| Communications Lead | Internal and external communications |
-| Legal/Compliance | Regulatory notification, legal matters |
+| Role                | Responsibility                           |
+| ------------------- | ---------------------------------------- |
+| Incident Commander  | Overall coordination and decision-making |
+| Technical Lead      | Technical investigation and remediation  |
+| Communications Lead | Internal and external communications     |
+| Legal/Compliance    | Regulatory notification, legal matters   |
 
 ### 4.2 Contact Information
 
@@ -68,12 +69,14 @@ This policy applies to:
 ### 5.2 Containment
 
 **Immediate Actions:**
+
 - Isolate affected systems
 - Block malicious IPs/accounts
 - Preserve evidence
 - Prevent further spread
 
 **Short-Term:**
+
 - Implement temporary fixes
 - Increase monitoring
 - Assess scope
@@ -104,20 +107,20 @@ This policy applies to:
 
 ### 6.1 Internal Communication
 
-| Audience | Timing | Method |
-|----------|--------|--------|
-| Incident Team | Immediate | Secure channel |
-| Leadership | Within 1 hour (P1/P2) | Direct contact |
-| All Staff | As needed | Email/Slack |
+| Audience      | Timing                | Method         |
+| ------------- | --------------------- | -------------- |
+| Incident Team | Immediate             | Secure channel |
+| Leadership    | Within 1 hour (P1/P2) | Direct contact |
+| All Staff     | As needed             | Email/Slack    |
 
 ### 6.2 External Communication
 
-| Audience | Timing | Trigger |
-|----------|--------|---------|
-| Affected Customers | 48 hours | Their data affected |
-| Regulators | 72 hours | Personal data breach (GDPR) |
-| Law Enforcement | As required | Criminal activity |
-| Public | As needed | Significant public impact |
+| Audience           | Timing      | Trigger                     |
+| ------------------ | ----------- | --------------------------- |
+| Affected Customers | 48 hours    | Their data affected         |
+| Regulators         | 72 hours    | Personal data breach (GDPR) |
+| Law Enforcement    | As required | Criminal activity           |
+| Public             | As needed   | Significant public impact   |
 
 ## 7. Evidence Handling
 
@@ -131,15 +134,16 @@ This policy applies to:
 
 ### 8.1 Regulatory Notifications
 
-| Regulation | Timeline | Authority |
-|------------|----------|-----------|
-| GDPR | 72 hours | Lead Supervisory Authority |
-| CCPA | Reasonable time | California AG |
-| HIPAA | 60 days | HHS |
+| Regulation | Timeline        | Authority                  |
+| ---------- | --------------- | -------------------------- |
+| GDPR       | 72 hours        | Lead Supervisory Authority |
+| CCPA       | Reasonable time | California AG              |
+| HIPAA      | 60 days         | HHS                        |
 
 ### 8.2 Customer Notification
 
 Template available in runbook including:
+
 - Description of incident
 - Data potentially affected
 - Actions taken
@@ -149,6 +153,7 @@ Template available in runbook including:
 ## 9. Documentation
 
 All incidents documented with:
+
 - Incident ID and timeline
 - Classification and scope
 - Actions taken
@@ -168,6 +173,6 @@ All incidents documented with:
 
 **Approval:**
 
-| Name | Title | Signature | Date |
-|------|-------|-----------|------|
+| Name              | Title       | Signature             | Date             |
+| ----------------- | ----------- | --------------------- | ---------------- |
 | Geoffrey Madu Jr. | Founder/CEO | /s/ Geoffrey Madu Jr. | February 1, 2026 |

@@ -154,7 +154,10 @@ export function useMissionControlPreferences() {
 
     return () => {
       window.removeEventListener("storage", handleStorageChange);
-      window.removeEventListener("missionControlPrefsUpdate" as any, handleCustomStorageChange as any);
+      window.removeEventListener(
+        "missionControlPrefsUpdate" as any,
+        handleCustomStorageChange as any,
+      );
     };
   }, []);
 
@@ -173,7 +176,7 @@ export function useMissionControlPreferences() {
         updatePreferencesMutation.mutate(prefs);
       }, SYNC_DEBOUNCE_MS);
     },
-    [isAuthenticated, isPreferencesLoaded, updatePreferencesMutation]
+    [isAuthenticated, isPreferencesLoaded, updatePreferencesMutation],
   );
 
   // Update both localStorage and trigger server sync
@@ -184,13 +187,11 @@ export function useMissionControlPreferences() {
         setLocalPreferences(updated);
         syncToServer(updated);
         // Dispatch custom event to notify other hook instances in the same tab
-        window.dispatchEvent(
-          new CustomEvent("missionControlPrefsUpdate", { detail: updated })
-        );
+        window.dispatchEvent(new CustomEvent("missionControlPrefsUpdate", { detail: updated }));
         return updated;
       });
     },
-    [syncToServer]
+    [syncToServer],
   );
 
   // Cleanup timer on unmount
@@ -203,35 +204,44 @@ export function useMissionControlPreferences() {
   }, []);
 
   // Toggle favorite
-  const toggleFavorite = useCallback((featureId: string) => {
-    updatePreferences((prev) => ({
-      ...prev,
-      favorites: prev.favorites.includes(featureId)
-        ? prev.favorites.filter((id) => id !== featureId)
-        : [...prev.favorites, featureId],
-    }));
-  }, [updatePreferences]);
+  const toggleFavorite = useCallback(
+    (featureId: string) => {
+      updatePreferences((prev) => ({
+        ...prev,
+        favorites: prev.favorites.includes(featureId)
+          ? prev.favorites.filter((id) => id !== featureId)
+          : [...prev.favorites, featureId],
+      }));
+    },
+    [updatePreferences],
+  );
 
   // Track feature access (add to recent)
-  const trackFeatureAccess = useCallback((featureId: string) => {
-    updatePreferences((prev) => {
-      const filtered = prev.recent.filter((id) => id !== featureId);
-      return {
-        ...prev,
-        recent: [featureId, ...filtered].slice(0, MAX_RECENT),
-      };
-    });
-  }, [updatePreferences]);
+  const trackFeatureAccess = useCallback(
+    (featureId: string) => {
+      updatePreferences((prev) => {
+        const filtered = prev.recent.filter((id) => id !== featureId);
+        return {
+          ...prev,
+          recent: [featureId, ...filtered].slice(0, MAX_RECENT),
+        };
+      });
+    },
+    [updatePreferences],
+  );
 
   // Toggle pin
-  const togglePin = useCallback((featureId: string) => {
-    updatePreferences((prev) => ({
-      ...prev,
-      pinnedFeatures: prev.pinnedFeatures.includes(featureId)
-        ? prev.pinnedFeatures.filter((id) => id !== featureId)
-        : [...prev.pinnedFeatures, featureId],
-    }));
-  }, [updatePreferences]);
+  const togglePin = useCallback(
+    (featureId: string) => {
+      updatePreferences((prev) => ({
+        ...prev,
+        pinnedFeatures: prev.pinnedFeatures.includes(featureId)
+          ? prev.pinnedFeatures.filter((id) => id !== featureId)
+          : [...prev.pinnedFeatures, featureId],
+      }));
+    },
+    [updatePreferences],
+  );
 
   // Dismiss welcome banner
   const dismissWelcomeBanner = useCallback(() => {
@@ -252,7 +262,7 @@ export function useMissionControlPreferences() {
         },
       }));
     },
-    [updatePreferences]
+    [updatePreferences],
   );
 
   // Toggle quick start task completion
@@ -261,7 +271,7 @@ export function useMissionControlPreferences() {
       updatePreferences((prev) => {
         const industryTasks = prev.quickStartTasks[industry] || [];
         const updatedTasks = industryTasks.map((task) =>
-          task.id === taskId ? { ...task, completed: !task.completed } : task
+          task.id === taskId ? { ...task, completed: !task.completed } : task,
         );
         return {
           ...prev,
@@ -272,31 +282,37 @@ export function useMissionControlPreferences() {
         };
       });
     },
-    [updatePreferences]
+    [updatePreferences],
   );
 
   // Toggle domain expansion
-  const toggleDomainExpansion = useCallback((domain: string) => {
-    updatePreferences((prev) => ({
-      ...prev,
-      expandedDomains: prev.expandedDomains.includes(domain)
-        ? prev.expandedDomains.filter((d) => d !== domain)
-        : [...prev.expandedDomains, domain],
-    }));
-  }, [updatePreferences]);
+  const toggleDomainExpansion = useCallback(
+    (domain: string) => {
+      updatePreferences((prev) => ({
+        ...prev,
+        expandedDomains: prev.expandedDomains.includes(domain)
+          ? prev.expandedDomains.filter((d) => d !== domain)
+          : [...prev.expandedDomains, domain],
+      }));
+    },
+    [updatePreferences],
+  );
 
   // Add recent search
-  const addRecentSearch = useCallback((query: string) => {
-    if (!query.trim()) return;
+  const addRecentSearch = useCallback(
+    (query: string) => {
+      if (!query.trim()) return;
 
-    updatePreferences((prev) => {
-      const filtered = prev.recentSearches.filter((s) => s !== query);
-      return {
-        ...prev,
-        recentSearches: [query, ...filtered].slice(0, MAX_RECENT_SEARCHES),
-      };
-    });
-  }, [updatePreferences]);
+      updatePreferences((prev) => {
+        const filtered = prev.recentSearches.filter((s) => s !== query);
+        return {
+          ...prev,
+          recentSearches: [query, ...filtered].slice(0, MAX_RECENT_SEARCHES),
+        };
+      });
+    },
+    [updatePreferences],
+  );
 
   // Clear recent searches
   const clearRecentSearches = useCallback(() => {
@@ -307,53 +323,68 @@ export function useMissionControlPreferences() {
   }, [updatePreferences]);
 
   // Set selected dashboard preset
-  const setSelectedPreset = useCallback((preset: string | undefined) => {
-    updatePreferences((prev) => ({
-      ...prev,
-      selectedPreset: preset,
-    }));
-  }, [updatePreferences]);
+  const setSelectedPreset = useCallback(
+    (preset: string | undefined) => {
+      updatePreferences((prev) => ({
+        ...prev,
+        selectedPreset: preset,
+      }));
+    },
+    [updatePreferences],
+  );
 
   // Save custom layout for a view
-  const saveCustomLayout = useCallback((viewName: string, widgets: WidgetConfig[]) => {
-    updatePreferences((prev) => ({
-      ...prev,
-      customLayouts: {
-        ...prev.customLayouts,
-        [viewName]: widgets,
-      },
-    }));
-  }, [updatePreferences]);
+  const saveCustomLayout = useCallback(
+    (viewName: string, widgets: WidgetConfig[]) => {
+      updatePreferences((prev) => ({
+        ...prev,
+        customLayouts: {
+          ...prev.customLayouts,
+          [viewName]: widgets,
+        },
+      }));
+    },
+    [updatePreferences],
+  );
 
   // Delete a custom layout view
-  const deleteCustomLayout = useCallback((viewName: string) => {
-    updatePreferences((prev) => {
-      const { [viewName]: _, ...rest } = prev.customLayouts || {};
-      return {
-        ...prev,
-        customLayouts: rest,
-        activeLayoutView: prev.activeLayoutView === viewName ? undefined : prev.activeLayoutView,
-      };
-    });
-  }, [updatePreferences]);
+  const deleteCustomLayout = useCallback(
+    (viewName: string) => {
+      updatePreferences((prev) => {
+        const { [viewName]: _, ...rest } = prev.customLayouts || {};
+        return {
+          ...prev,
+          customLayouts: rest,
+          activeLayoutView: prev.activeLayoutView === viewName ? undefined : prev.activeLayoutView,
+        };
+      });
+    },
+    [updatePreferences],
+  );
 
   // Set active layout view
-  const setActiveLayoutView = useCallback((viewName: string | undefined) => {
-    updatePreferences((prev) => ({
-      ...prev,
-      activeLayoutView: viewName,
-    }));
-  }, [updatePreferences]);
+  const setActiveLayoutView = useCallback(
+    (viewName: string | undefined) => {
+      updatePreferences((prev) => ({
+        ...prev,
+        activeLayoutView: viewName,
+      }));
+    },
+    [updatePreferences],
+  );
 
   // Toggle pinned widget
-  const togglePinnedWidget = useCallback((widgetId: string) => {
-    updatePreferences((prev) => ({
-      ...prev,
-      pinnedWidgets: (prev.pinnedWidgets || []).includes(widgetId)
-        ? (prev.pinnedWidgets || []).filter((id) => id !== widgetId)
-        : [...(prev.pinnedWidgets || []), widgetId],
-    }));
-  }, [updatePreferences]);
+  const togglePinnedWidget = useCallback(
+    (widgetId: string) => {
+      updatePreferences((prev) => ({
+        ...prev,
+        pinnedWidgets: (prev.pinnedWidgets || []).includes(widgetId)
+          ? (prev.pinnedWidgets || []).filter((id) => id !== widgetId)
+          : [...(prev.pinnedWidgets || []), widgetId],
+      }));
+    },
+    [updatePreferences],
+  );
 
   // Reset all preferences
   const resetPreferences = useCallback(() => {
@@ -365,12 +396,15 @@ export function useMissionControlPreferences() {
   }, [isAuthenticated, isPreferencesLoaded, updatePreferencesMutation]);
 
   // Toggle accessibility preference
-  const toggleAccessibilityPreference = useCallback((key: 'reducedMotion' | 'highContrast') => {
-    updatePreferences((prev) => ({
-      ...prev,
-      [key]: !prev[key],
-    }));
-  }, [updatePreferences]);
+  const toggleAccessibilityPreference = useCallback(
+    (key: "reducedMotion" | "highContrast") => {
+      updatePreferences((prev) => ({
+        ...prev,
+        [key]: !prev[key],
+      }));
+    },
+    [updatePreferences],
+  );
 
   return {
     preferences,
@@ -400,7 +434,7 @@ export function useMissionControlPreferences() {
 export function useFavoriteAndRecentFeatures(
   favorites: string[],
   recent: string[],
-  allFeatures: Feature[]
+  allFeatures: Feature[],
 ): { favoriteFeatures: Feature[]; recentFeatures: Feature[] } {
   const favoriteFeatures = favorites
     .map((id) => allFeatures.find((f) => f.id === id))

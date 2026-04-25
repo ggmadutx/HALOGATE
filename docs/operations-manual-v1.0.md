@@ -6,6 +6,7 @@
 **Classification:** Internal Use Only
 
 **Recent Updates (v1.5):**
+
 - Added Role-Based View Enhancements feature (Section 32)
 - 10 user role personas with persona-specific dashboard configurations
 - Dashboard Preset Selector with 7 preset options
@@ -15,6 +16,7 @@
 - Mission Control API endpoints for focus metrics and preferences
 
 **Previous Updates (v1.4):**
+
 - Added 7-Stage Client Onboarding Workflow (Section 5.6)
 - Visual pipeline with Deal Registration → Legal → Provisioning → Migration → Monitoring → Handover → Billing stages
 - 25+ tracked tasks with ownership labels (Admin/Partner/System/Client)
@@ -23,6 +25,7 @@
 - Automation indicators for system-executed tasks
 
 **Previous Updates (v1.3):**
+
 - Comprehensive rewrite of Section 12 (Reseller Partner Operations)
 - Added MDF Management documentation (Gold+ tiers)
 - Added QBR Scheduling procedures
@@ -30,7 +33,7 @@
 - Added Deal Registration & Protection workflows
 - Added Admin Partner Viewing capabilities
 - Updated tier structure (Registered/Silver/Gold/Platinum with ARR thresholds)
-- Added Partner API Reference section  
+- Added Partner API Reference section
 
 ---
 
@@ -80,6 +83,7 @@ This Operations Manual provides comprehensive guidance for Halogate platform sta
 ### 1.2 Scope
 
 This manual covers:
+
 - All Halogate Admin Portal functions and workflows
 - Customer and reseller assistance policies
 - Platform monitoring and maintenance procedures
@@ -111,6 +115,7 @@ Halogate is an enterprise privacy compliance platform designed for Web3 and bloc
 **Target Markets:** Crypto exchanges, DeFi protocols, stablecoin issuers, NFT marketplaces, DAOs, and digital asset custodians.
 
 **Supported Frameworks:**
+
 - GDPR (General Data Protection Regulation)
 - CCPA/CPRA (California Consumer Privacy Act)
 - HIPAA (Health Insurance Portability and Accountability Act)
@@ -144,11 +149,13 @@ Halogate is an enterprise privacy compliance platform designed for Web3 and bloc
 **URL:** `/halogate-admin/*`
 
 **Access Requirements:**
+
 - Platform staff authentication via Replit Auth
 - Platform staff email domain verification
 - Active staff account status
 
 **Navigation:**
+
 1. Log in with your platform staff credentials
 2. Access admin routes via the sidebar "Admin Portal" link
 3. Navigate between admin sections using the admin sidebar
@@ -159,33 +166,33 @@ Halogate is an enterprise privacy compliance platform designed for Web3 and bloc
 
 ### 3.1 Platform Staff Roles
 
-| Role | Primary Responsibilities | Access Level |
-|------|-------------------------|--------------|
-| Platform Administrator | Full system access, user management, critical operations | Full Admin |
-| Operations Specialist | Daily monitoring, client onboarding, helpdesk | Standard Admin |
-| Customer Success Manager | Client relationships, onboarding support, escalations | Limited Admin |
-| Technical Support | Issue troubleshooting, technical guidance | Support Access |
+| Role                     | Primary Responsibilities                                 | Access Level   |
+| ------------------------ | -------------------------------------------------------- | -------------- |
+| Platform Administrator   | Full system access, user management, critical operations | Full Admin     |
+| Operations Specialist    | Daily monitoring, client onboarding, helpdesk            | Standard Admin |
+| Customer Success Manager | Client relationships, onboarding support, escalations    | Limited Admin  |
+| Technical Support        | Issue troubleshooting, technical guidance                | Support Access |
 
 ### 3.2 Customer Roles (for reference)
 
-| Role | Description | What They Can Do |
-|------|-------------|------------------|
-| Organization Admin | Primary client contact | Full org access, team management, settings |
-| Compliance Officer | Day-to-day compliance work | Policies, DSARs, controls, reports |
-| Auditor | Review and audit functions | Read-only access to compliance data |
-| Viewer | Basic access | View dashboards and reports only |
+| Role               | Description                | What They Can Do                           |
+| ------------------ | -------------------------- | ------------------------------------------ |
+| Organization Admin | Primary client contact     | Full org access, team management, settings |
+| Compliance Officer | Day-to-day compliance work | Policies, DSARs, controls, reports         |
+| Auditor            | Review and audit functions | Read-only access to compliance data        |
+| Viewer             | Basic access               | View dashboards and reports only           |
 
 ### 3.3 Responsibility Matrix
 
-| Function | Platform Staff | Customer Admin | Reseller |
-|----------|----------------|----------------|----------|
-| Create client org | YES | NO | Submit request |
-| Send invitations | YES | YES (own org) | NO |
-| Configure regulations | Assist | YES | NO |
-| Generate policies | NO (automated) | YES | NO |
-| Answer compliance questions | Redirect to docs | N/A | N/A |
-| Technical support | YES | N/A | Limited |
-| Billing inquiries | Escalate | N/A | N/A |
+| Function                    | Platform Staff   | Customer Admin | Reseller       |
+| --------------------------- | ---------------- | -------------- | -------------- |
+| Create client org           | YES              | NO             | Submit request |
+| Send invitations            | YES              | YES (own org)  | NO             |
+| Configure regulations       | Assist           | YES            | NO             |
+| Generate policies           | NO (automated)   | YES            | NO             |
+| Answer compliance questions | Redirect to docs | N/A            | N/A            |
+| Technical support           | YES              | N/A            | Limited        |
+| Billing inquiries           | Escalate         | N/A            | N/A            |
 
 ---
 
@@ -247,6 +254,7 @@ Complete these tasks every morning before 9:00 AM local time:
 Client onboarding creates a new organization in Halogate and invites the primary contact to access the platform.
 
 **Two Methods:**
+
 1. **New Organization** - Create org and send invitation
 2. **Existing Organization** - Add users to existing org
 
@@ -265,6 +273,7 @@ Client onboarding creates a new organization in Halogate and invites the primary
    - This enables organization detail fields
 
 3. **Enter Organization Details**
+
    ```
    Organization Name: [Full legal name]
    Industry: [Select from dropdown]
@@ -304,12 +313,12 @@ Created → Pending → [User clicks link] → Activated
 
 ### 5.5 Troubleshooting Invitations
 
-| Issue | Solution |
-|-------|----------|
+| Issue                     | Solution                                         |
+| ------------------------- | ------------------------------------------------ |
 | User didn't receive email | Copy link manually, send via alternative channel |
-| Invitation expired | Revoke old invitation, create new one |
-| User can't activate | Verify they're logged in with correct email |
-| Wrong role assigned | Revoke, create new invitation with correct role |
+| Invitation expired        | Revoke old invitation, create new one            |
+| User can't activate       | Verify they're logged in with correct email      |
+| Wrong role assigned       | Revoke, create new invitation with correct role  |
 
 ### 5.6 Client Onboarding Workflow (7-Stage Pipeline)
 
@@ -340,25 +349,26 @@ Stage 6: Billing & Invoice
 **Owner:** Partner (or Direct Sales)  
 **Typical Duration:** 1-3 days
 
-| Task | Description | Owner | Automatable |
-|------|-------------|-------|-------------|
-| Partner Registration | Reseller submits deal in Partner Portal | Partner | No |
-| Deal Review | Admin evaluates opportunity details | Admin | No |
-| Client Verification | Confirm client identity and legitimacy | Admin | Partial |
-| Approval | Approve or reject deal, set tier | Admin | No |
+| Task                 | Description                             | Owner   | Automatable |
+| -------------------- | --------------------------------------- | ------- | ----------- |
+| Partner Registration | Reseller submits deal in Partner Portal | Partner | No          |
+| Deal Review          | Admin evaluates opportunity details     | Admin   | No          |
+| Client Verification  | Confirm client identity and legitimacy  | Admin   | Partial     |
+| Approval             | Approve or reject deal, set tier        | Admin   | No          |
 
 #### Stage 1: Legal & Compliance
 
 **Owner:** Admin + Client  
 **Typical Duration:** 3-7 days
 
-| Task | Description | Owner | Automatable |
-|------|-------------|-------|-------------|
-| Contract Generation | Generate MSA, SOW, DPA from templates | System | Yes |
-| Legal Review | Admin reviews terms, customizes if needed | Admin | No |
-| Client Signature | Client signs all required documents | Client | No |
+| Task                | Description                               | Owner  | Automatable |
+| ------------------- | ----------------------------------------- | ------ | ----------- |
+| Contract Generation | Generate MSA, SOW, DPA from templates     | System | Yes         |
+| Legal Review        | Admin reviews terms, customizes if needed | Admin  | No          |
+| Client Signature    | Client signs all required documents       | Client | No          |
 
 **Documents Required:**
+
 - MSA (Master Service Agreement) - Required
 - SOW (Statement of Work) - Required
 - DPA (Data Processing Agreement) - Required
@@ -370,65 +380,67 @@ Stage 6: Billing & Invoice
 **Owner:** System + Admin  
 **Typical Duration:** 1-2 hours
 
-| Task | Description | Owner | Automatable |
-|------|-------------|-------|-------------|
-| Tenant Provisioning | Create isolated tenant environment | System | Yes |
-| Role Configuration | Set up RBAC based on contract | System | Yes |
-| Integration Setup | Configure SSO, API keys if needed | Admin | No |
+| Task                | Description                        | Owner  | Automatable |
+| ------------------- | ---------------------------------- | ------ | ----------- |
+| Tenant Provisioning | Create isolated tenant environment | System | Yes         |
+| Role Configuration  | Set up RBAC based on contract      | System | Yes         |
+| Integration Setup   | Configure SSO, API keys if needed  | Admin  | No          |
 
 #### Stage 3: Data Migration & Validation
 
 **Owner:** System  
 **Typical Duration:** 2-24 hours (depends on data volume)
 
-| Task | Description | Owner | Automatable |
-|------|-------------|-------|-------------|
-| Schema Validation | Test import to staging environment | System | Yes |
-| Regulatory Scan | PII detection, prohibited data types check | System | Yes |
-| Integrity Verification | Row counts match source manifest | System | Yes |
+| Task                   | Description                                | Owner  | Automatable |
+| ---------------------- | ------------------------------------------ | ------ | ----------- |
+| Schema Validation      | Test import to staging environment         | System | Yes         |
+| Regulatory Scan        | PII detection, prohibited data types check | System | Yes         |
+| Integrity Verification | Row counts match source manifest           | System | Yes         |
 
 #### Stage 4: Observability Integration
 
 **Owner:** System  
 **Typical Duration:** 15-30 minutes
 
-| Task | Description | Owner | Automatable |
-|------|-------------|-------|-------------|
-| Dashboard Update | Morning Pulse + Grafana pick up new tenant_id | System | Yes |
-| Custom Alerts | Dedicated P99 latency alerts for SLA clients | System | Yes |
-| Log Filtering | Verify logs tagged with tenant_id for triage | System | Yes |
+| Task             | Description                                   | Owner  | Automatable |
+| ---------------- | --------------------------------------------- | ------ | ----------- |
+| Dashboard Update | Morning Pulse + Grafana pick up new tenant_id | System | Yes         |
+| Custom Alerts    | Dedicated P99 latency alerts for SLA clients  | System | Yes         |
+| Log Filtering    | Verify logs tagged with tenant_id for triage  | System | Yes         |
 
 #### Stage 5: Handover & Training
 
 **Owner:** Admin + System  
 **Typical Duration:** 1-3 days
 
-| Task | Description | Owner | Automatable |
-|------|-------------|-------|-------------|
-| Support Documentation | 1-page Tenant Profile for on-call team | Admin | No |
-| Client Welcome Kit | Credentials + How to Report a Bug guide | System | Yes |
-| Primary Contact Invitation | Send platform access invitation to client admin | System | Yes |
+| Task                       | Description                                     | Owner  | Automatable |
+| -------------------------- | ----------------------------------------------- | ------ | ----------- |
+| Support Documentation      | 1-page Tenant Profile for on-call team          | Admin  | No          |
+| Client Welcome Kit         | Credentials + How to Report a Bug guide         | System | Yes         |
+| Primary Contact Invitation | Send platform access invitation to client admin | System | Yes         |
 
 #### Stage 6: Billing & Invoice
 
 **Owner:** System + Admin  
 **Typical Duration:** Immediate
 
-| Task | Description | Owner | Automatable |
-|------|-------------|-------|-------------|
-| Billing Account Creation | Auto-created with org profile | System | Yes |
-| Payment Terms Assignment | Net 15/30/45/60 or Due on Receipt | Admin | No |
-| Tax Rate Calculation | US state SaaS tax or country VAT | System | Yes |
-| Invoice Generation | Generate first subscription invoice | System | Yes |
-| Invoice Delivery | Email PDF to client billing contact | System | Yes |
-| Partner Commission Record | Record commission based on partner tier | System | Yes |
+| Task                      | Description                             | Owner  | Automatable |
+| ------------------------- | --------------------------------------- | ------ | ----------- |
+| Billing Account Creation  | Auto-created with org profile           | System | Yes         |
+| Payment Terms Assignment  | Net 15/30/45/60 or Due on Receipt       | Admin  | No          |
+| Tax Rate Calculation      | US state SaaS tax or country VAT        | System | Yes         |
+| Invoice Generation        | Generate first subscription invoice     | System | Yes         |
+| Invoice Delivery          | Email PDF to client billing contact     | System | Yes         |
+| Partner Commission Record | Record commission based on partner tier | System | Yes         |
 
 **Documents Generated:**
+
 - Subscription Invoice (INV) - First billing period invoice
 
 #### Invoice Generation Trigger
 
 When all stages are marked complete, the Workflow tab displays a completion card with:
+
 - Confirmation of successful onboarding
 - "Generate First Invoice" button
 - Link to view/download invoice after generation
@@ -437,12 +449,12 @@ When all stages are marked complete, the Workflow tab displays a completion card
 
 #### Task Ownership Legend
 
-| Owner | Color | Description |
-|-------|-------|-------------|
-| Admin | Purple | Halogate staff action required |
-| Partner | Blue | Reseller partner action required |
-| System | Green | Automated by platform |
-| Client | Amber | Customer action required |
+| Owner   | Color  | Description                      |
+| ------- | ------ | -------------------------------- |
+| Admin   | Purple | Halogate staff action required   |
+| Partner | Blue   | Reseller partner action required |
+| System  | Green  | Automated by platform            |
+| Client  | Amber  | Customer action required         |
 
 #### Automation Indicators
 
@@ -451,6 +463,7 @@ Tasks marked with ⚡ "Auto" badge can be automated. System-owned tasks with thi
 #### Demo Mode
 
 When the Workflow tab displays "Sample Data" badge next to the client name, it is showing demonstration data for UI review purposes. In production:
+
 - Real client workflow progress is fetched from the database
 - Tasks are marked complete via API mutations
 - Invoice generation creates persisted billing records
@@ -463,18 +476,19 @@ The sample data showcases the full 7-stage workflow with a partially-completed e
 
 ### 6.1 Platform Staff Invitations vs. Org Admin Invitations
 
-| Aspect | Platform Staff | Org Admin |
-|--------|----------------|-----------|
-| Creates invitations for | Any organization | Their own organization only |
-| Access via | Admin Portal > Client Onboarding | Customer Portal > Settings > Team |
-| Can create orgs | YES | NO |
-| Can revoke any invitation | YES (all orgs) | YES (own org only) |
+| Aspect                    | Platform Staff                   | Org Admin                         |
+| ------------------------- | -------------------------------- | --------------------------------- |
+| Creates invitations for   | Any organization                 | Their own organization only       |
+| Access via                | Admin Portal > Client Onboarding | Customer Portal > Settings > Team |
+| Can create orgs           | YES                              | NO                                |
+| Can revoke any invitation | YES (all orgs)                   | YES (own org only)                |
 
 ### 6.2 Monitoring Invitation Status
 
 **Location:** Admin Portal > Client Onboarding > Invitations Tab
 
 **Status Indicators:**
+
 - **Pending** (yellow): Awaiting user activation
 - **Accepted** (green): User successfully activated
 - **Expired** (gray): 72-hour window passed
@@ -483,11 +497,13 @@ The sample data showcases the full 7-stage workflow with a partially-completed e
 ### 6.3 Revoking Invitations
 
 Use revocation when:
+
 - Invitation sent to wrong email
 - Employee no longer joining organization
 - Security concern with invitation link
 
 **Procedure:**
+
 1. Locate invitation in list
 2. Click revoke button
 3. Confirm revocation
@@ -505,12 +521,12 @@ The helpdesk manages support tickets from customers and resellers.
 
 ### 7.2 Ticket Priority Levels
 
-| Priority | Response SLA | Resolution SLA | Examples |
-|----------|--------------|----------------|----------|
-| Critical | 1 hour | 4 hours | Platform outage, data breach |
-| High | 4 hours | 24 hours | Feature broken, compliance deadline |
-| Medium | 24 hours | 72 hours | Configuration help, questions |
-| Low | 48 hours | 1 week | Enhancement requests, feedback |
+| Priority | Response SLA | Resolution SLA | Examples                            |
+| -------- | ------------ | -------------- | ----------------------------------- |
+| Critical | 1 hour       | 4 hours        | Platform outage, data breach        |
+| High     | 4 hours      | 24 hours       | Feature broken, compliance deadline |
+| Medium   | 24 hours     | 72 hours       | Configuration help, questions       |
+| Low      | 48 hours     | 1 week         | Enhancement requests, feedback      |
 
 ### 7.3 Ticket Handling Procedure
 
@@ -541,13 +557,13 @@ The helpdesk manages support tickets from customers and resellers.
 
 ### 7.4 Common Ticket Types and Responses
 
-| Ticket Type | Standard Response |
-|-------------|-------------------|
-| "How do I..." | Direct to relevant documentation, offer brief guidance |
-| "Feature not working" | Gather details, check system status, troubleshoot |
+| Ticket Type              | Standard Response                                         |
+| ------------------------ | --------------------------------------------------------- |
+| "How do I..."            | Direct to relevant documentation, offer brief guidance    |
+| "Feature not working"    | Gather details, check system status, troubleshoot         |
 | "Need compliance advice" | DO NOT provide legal advice, redirect to their legal team |
-| "Billing question" | Escalate to billing team |
-| "Data export request" | Verify requester authorization, follow data export SOP |
+| "Billing question"       | Escalate to billing team                                  |
+| "Data export request"    | Verify requester authorization, follow data export SOP    |
 
 ---
 
@@ -561,23 +577,25 @@ Tenant Health Monitoring provides real-time visibility into customer organizatio
 
 ### 8.2 Health Indicators
 
-| Indicator | Green | Yellow | Red |
-|-----------|-------|--------|-----|
-| Integration Status | All connected | 1-2 issues | Critical failures |
-| Compliance Score | >80% | 60-80% | <60% |
-| DSAR Processing | On track | Approaching deadline | Overdue |
-| User Activity | Normal | Low engagement | No activity 30+ days |
+| Indicator          | Green         | Yellow               | Red                  |
+| ------------------ | ------------- | -------------------- | -------------------- |
+| Integration Status | All connected | 1-2 issues           | Critical failures    |
+| Compliance Score   | >80%          | 60-80%               | <60%                 |
+| DSAR Processing    | On track      | Approaching deadline | Overdue              |
+| User Activity      | Normal        | Low engagement       | No activity 30+ days |
 
 ### 8.3 Exception-Based Monitoring
 
 The system alerts you only when action is needed:
 
 **When to Act:**
+
 - Yellow indicators > 24 hours
 - Red indicators (immediate)
 - Sudden score drops > 10%
 
 **When to Monitor:**
+
 - New tenants (first 30 days)
 - Tenants approaching renewal
 - Tenants with recent incidents
@@ -585,6 +603,7 @@ The system alerts you only when action is needed:
 ### 8.4 Proactive Outreach Triggers
 
 Contact customer when:
+
 - Compliance score drops below 70%
 - No login activity for 14+ days
 - Multiple integration failures
@@ -627,12 +646,12 @@ SECURITY
 
 ### 9.3 Responding to Pulse Alerts
 
-| Alert Type | Immediate Action | Escalation Trigger |
-|------------|------------------|-------------------|
-| Service Down | Check status, attempt restart | Down >15 minutes |
-| High Error Rate | Review logs, identify cause | Affecting >10% of tenants |
-| Failed Automation | Retry manually, investigate | >3 consecutive failures |
-| Security Alert | Lock affected accounts | Any confirmed breach |
+| Alert Type        | Immediate Action              | Escalation Trigger        |
+| ----------------- | ----------------------------- | ------------------------- |
+| Service Down      | Check status, attempt restart | Down >15 minutes          |
+| High Error Rate   | Review logs, identify cause   | Affecting >10% of tenants |
+| Failed Automation | Retry manually, investigate   | >3 consecutive failures   |
+| Security Alert    | Lock affected accounts        | Any confirmed breach      |
 
 ---
 
@@ -646,15 +665,16 @@ Halogate supports 54 third-party connectors organized into tier-based access lev
 
 ### 10.2 Connector Tier Access Matrix
 
-| Tier | Available Connectors | Category |
-|------|---------------------|----------|
-| Essentials/DIY | Slack, Microsoft Teams, Zoom | Communication |
-| Starter | + Okta, Auth0, Azure AD | Identity Providers |
-| Professional | + AWS, GCP, Azure, GitHub, GitLab, Jira, ServiceNow, Workday, BambooHR, Salesforce, HubSpot | Cloud, Dev, HR, CRM |
-| Enterprise | + CrowdStrike, Splunk, Datadog, Qualys, Tenable, Varonis, Proofpoint, SentinelOne, Palo Alto, Cloudflare, OneTrust, BigID, Collibra | Security, GRC, Network |
-| Enterprise+ | All 54 connectors | Full Access |
+| Tier           | Available Connectors                                                                                                                | Category               |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| Essentials/DIY | Slack, Microsoft Teams, Zoom                                                                                                        | Communication          |
+| Starter        | + Okta, Auth0, Azure AD                                                                                                             | Identity Providers     |
+| Professional   | + AWS, GCP, Azure, GitHub, GitLab, Jira, ServiceNow, Workday, BambooHR, Salesforce, HubSpot                                         | Cloud, Dev, HR, CRM    |
+| Enterprise     | + CrowdStrike, Splunk, Datadog, Qualys, Tenable, Varonis, Proofpoint, SentinelOne, Palo Alto, Cloudflare, OneTrust, BigID, Collibra | Security, GRC, Network |
+| Enterprise+    | All 54 connectors                                                                                                                   | Full Access            |
 
 **Customer Upgrade Triggers:**
+
 - When a customer needs a connector above their tier, they see an upgrade prompt
 - Document upgrade requests in helpdesk for Customer Success follow-up
 
@@ -681,6 +701,7 @@ Connectors use connection pooling to optimize resource usage:
 - **Auto-Cleanup:** Runs every 5 minutes
 
 **Troubleshooting:**
+
 - If a connector shows degraded performance, check pool utilization
 - Connection exhaustion triggers automatic scaling back
 - Stale connections are automatically cleaned up
@@ -689,17 +710,18 @@ Connectors use connection pooling to optimize resource usage:
 
 Each connector has a circuit breaker that prevents cascading failures:
 
-| State | Description | Behavior |
-|-------|-------------|----------|
-| Closed | Normal operation | Requests pass through |
-| Open | Failures exceeded threshold | Requests immediately fail-fast |
-| Half-Open | Testing recovery | Limited requests allowed |
+| State     | Description                 | Behavior                       |
+| --------- | --------------------------- | ------------------------------ |
+| Closed    | Normal operation            | Requests pass through          |
+| Open      | Failures exceeded threshold | Requests immediately fail-fast |
+| Half-Open | Testing recovery            | Limited requests allowed       |
 
 **Recovery:** Circuit breakers automatically attempt recovery after 30 seconds in open state.
 
 ### 10.6 Responding to Connector Issues
 
 **Customer Reports Connector Not Working:**
+
 1. Check connector health status in Resilience Dashboard
 2. Verify customer's subscription tier includes the connector
 3. Check if circuit breaker is open (indicates external service issues)
@@ -715,21 +737,23 @@ Each connector has a circuit breaker that prevents cascading failures:
 
 **Connection Types:**
 
-| Type | Use Case | Typical Latency |
-|------|----------|-----------------|
-| API Direct | Real-time sync with customer APIs | <100ms |
-| Webhook Inbound | Event-driven compliance checks | <500ms |
-| Travel Rule Network | VASP-to-VASP via TRISA/Notabene | 1-5s |
-| RPC Node | Direct blockchain node monitoring | <50ms |
-| Batch Upload | Historical data import (CSV/JSON) | Async |
-| Custody API | Fireblocks, BitGo integration | 100-500ms |
+| Type                | Use Case                          | Typical Latency |
+| ------------------- | --------------------------------- | --------------- |
+| API Direct          | Real-time sync with customer APIs | <100ms          |
+| Webhook Inbound     | Event-driven compliance checks    | <500ms          |
+| Travel Rule Network | VASP-to-VASP via TRISA/Notabene   | 1-5s            |
+| RPC Node            | Direct blockchain node monitoring | <50ms           |
+| Batch Upload        | Historical data import (CSV/JSON) | Async           |
+| Custody API         | Fireblocks, BitGo integration     | 100-500ms       |
 
 **Supported Customer Types:**
+
 - Centralized Exchange, Decentralized Exchange, DeFi Protocol
 - Stablecoin Issuer, NFT Marketplace, DAO
 - Custodian, Payment Processor, Wallet Provider, Bridge Operator
 
 **Onboarding a New Blockchain Customer:**
+
 1. Customer navigates to Blockchain Hub > System Connections
 2. Complete 4-step wizard: Business Type → Connection Type → Configure → Review
 3. System provisions connection and runs health check
@@ -737,11 +761,13 @@ Each connector has a circuit breaker that prevents cascading failures:
 5. Enable compliance features (Travel Rule, MiCA Reporting, Transaction Monitoring)
 
 **Health Monitoring:**
+
 - Health Score (0-100): Based on uptime, latency, error rate, data quality
 - Alert thresholds: Score <80 triggers review, <50 triggers escalation
 - Sync status: Track last successful sync and any errors
 
 **Admin Actions:**
+
 - **Test Connection:** Verify endpoint reachability and authentication
 - **Sync Now:** Trigger manual data sync for a connection
 - **View Events:** Review recent connection events and audit log
@@ -769,10 +795,10 @@ Key Management System (KMS) handles encryption keys for tenant data protection.
 
 ### 11.2 Key Types
 
-| Key Type | Purpose | Rotation Schedule |
-|----------|---------|-------------------|
-| Master Key | Encrypts tenant keys | Annual |
-| Tenant Key | Encrypts tenant data | Quarterly |
+| Key Type    | Purpose                  | Rotation Schedule |
+| ----------- | ------------------------ | ----------------- |
+| Master Key  | Encrypts tenant keys     | Annual            |
+| Tenant Key  | Encrypts tenant data     | Quarterly         |
 | Session Key | Encrypts active sessions | Daily (automatic) |
 
 ### 11.3 Key Rotation Procedure
@@ -797,6 +823,7 @@ Key Management System (KMS) handles encryption keys for tenant data protection.
 ### 11.4 Emergency Key Recovery
 
 If key issues occur:
+
 1. DO NOT attempt manual fixes
 2. Escalate to Platform Administrator immediately
 3. Document exact error messages
@@ -815,14 +842,15 @@ Resellers (partners) deliver compliance-as-a-service to their clients using Halo
 
 ### 12.2 Partner Tier Structure
 
-| Tier | ARR Threshold | Client Count | Commission Rate | MDF Eligible |
-|------|---------------|--------------|-----------------|--------------|
-| **Registered** | $0 | 0-2 clients | 20% | No |
-| **Silver** | $150K+ | 3+ clients | 25% | No |
-| **Gold** | $400K+ | 8+ clients | 30% | Yes (up to $500K) |
-| **Platinum** | $1M+ | 15+ clients | 35% | Yes (up to $1.5M) |
+| Tier           | ARR Threshold | Client Count | Commission Rate | MDF Eligible      |
+| -------------- | ------------- | ------------ | --------------- | ----------------- |
+| **Registered** | $0            | 0-2 clients  | 20%             | No                |
+| **Silver**     | $150K+        | 3+ clients   | 25%             | No                |
+| **Gold**       | $400K+        | 8+ clients   | 30%             | Yes (up to $500K) |
+| **Platinum**   | $1M+          | 15+ clients  | 35%             | Yes (up to $1.5M) |
 
 **Tier Benefits Progression:**
+
 - **Registered**: Basic portal access, client submission, commission tracking
 - **Silver**: + Deal protection (90 days), basic training resources
 - **Gold**: + MDF access, specialization certifications, QBR scheduling, dedicated partner manager
@@ -842,16 +870,19 @@ Resellers (partners) deliver compliance-as-a-service to their clients using Halo
 | Partner Certification | Training programs, certifications | Immediate |
 
 **MDF Budget Allocation (Annual):**
+
 - Gold Partners: Up to $500,000
 - Platinum Partners: Up to $1,500,000
 
 **MDF Request Processing:**
+
 1. Partner submits request via Partner Portal
 2. Admin reviews in Partner Analytics dashboard
 3. Approve/reject with notes
 4. Budget automatically adjusted upon approval
 
 **API Endpoints:**
+
 - `GET /api/partners/:partnerId/mdf-budgets` - View partner's MDF budgets
 - `GET /api/partners/:partnerId/mdf-requests` - View partner's MDF requests
 - `POST /api/partners/:partnerId/mdf-requests` - Submit new MDF request
@@ -871,12 +902,14 @@ QBRs are scheduled strategic sessions between partners and their dedicated Halog
 | Pipeline Review | Monthly (Platinum) | 45 min | Sales teams |
 
 **QBR Status Tracking:**
+
 - **Scheduled**: Confirmed date/time set
 - **Completed**: Session conducted, notes recorded
 - **Cancelled**: Session cancelled with reason
 - **Rescheduled**: Moved to new date
 
 **API Endpoints:**
+
 - `GET /api/partners/:partnerId/qbr-sessions` - View partner's QBR sessions
 - `POST /api/partners/:partnerId/qbr-sessions` - Schedule new QBR
 - `PATCH /api/qbr-sessions/:sessionId` - Update session details
@@ -902,11 +935,13 @@ Partners can earn specialization badges by demonstrating expertise in specific c
 | **FedRAMP** | Government compliance experience | Public sector leads |
 
 **Specialization Status:**
+
 - **Earned**: Requirements met, badge active
 - **In Progress**: Working toward certification
 - **Expired**: Requires re-certification
 
 **API Endpoints:**
+
 - `GET /api/partners/:partnerId/specializations` - View partner's specializations
 
 ### 12.6 Deal Registration & Protection
@@ -924,12 +959,14 @@ Partners can register client opportunities for deal protection.
 | Platinum | 180 days | Yes (60 days) |
 
 **Deal Status Lifecycle:**
+
 ```
 Submitted → Under Review → Approved → Active → Won/Lost/Expired
                         ↘ Rejected
 ```
 
 **API Endpoints:**
+
 - `GET /api/partners/:partnerId/deals` - View partner's registered deals
 - `POST /api/partners/:partnerId/deals` - Register new deal
 
@@ -938,6 +975,7 @@ Submitted → Under Review → Approved → Active → Won/Lost/Expired
 Commissions are calculated automatically based on tier rates.
 
 **Commission Calculation:**
+
 - Applied to client's first-year ARR
 - Rate based on partner tier at time of close
 - Monthly commission reports generated automatically
@@ -951,6 +989,7 @@ Commissions are calculated automatically based on tier rates.
 | Disputed | Under review for adjustment |
 
 **API Endpoints:**
+
 - `GET /api/partners/:partnerId/commissions` - View partner's commissions
 
 ### 12.8 Admin Partner Viewing
@@ -960,6 +999,7 @@ Commissions are calculated automatically based on tier rates.
 Platform staff (halogate_admin, halogate_support roles) can view any partner's portal to assist with support, review performance, or conduct audits.
 
 **How to Access:**
+
 1. Navigate to Admin Portal > Partner Analytics
 2. Select partner from dropdown (shows all partners)
 3. View partner's full dashboard including:
@@ -971,6 +1011,7 @@ Platform staff (halogate_admin, halogate_support roles) can view any partner's p
    - Earned specializations
 
 **Admin-Only Capabilities:**
+
 - Approve/reject MDF requests
 - Schedule QBR sessions on behalf of partners
 - View all partner financial data
@@ -999,14 +1040,14 @@ Platform staff (halogate_admin, halogate_support roles) can view any partner's p
 
 ### 12.10 Reseller Support Boundaries
 
-| We DO | We DO NOT |
-|-------|-----------|
-| Process client submissions | Sell directly to reseller's clients |
-| Provide reseller portal access | Provide training to reseller's clients |
-| Answer reseller's platform questions | Provide compliance advice to clients |
-| Troubleshoot technical issues | Handle billing disputes between reseller and client |
-| Process MDF requests | Fund activities outside approved categories |
-| Schedule QBR sessions | Guarantee specific outcomes from QBRs |
+| We DO                                | We DO NOT                                           |
+| ------------------------------------ | --------------------------------------------------- |
+| Process client submissions           | Sell directly to reseller's clients                 |
+| Provide reseller portal access       | Provide training to reseller's clients              |
+| Answer reseller's platform questions | Provide compliance advice to clients                |
+| Troubleshoot technical issues        | Handle billing disputes between reseller and client |
+| Process MDF requests                 | Fund activities outside approved categories         |
+| Schedule QBR sessions                | Guarantee specific outcomes from QBRs               |
 
 ### 12.11 Partner API Reference
 
@@ -1052,44 +1093,47 @@ All partner endpoints require authentication and appropriate role permissions.
 
 ### 18.1 What We DO Assist With
 
-| Category | Examples | Response |
-|----------|----------|----------|
-| Platform Access | Login issues, invitation problems | Direct assistance |
-| Feature Guidance | How to use platform features | Guide to docs + brief help |
-| Technical Issues | Errors, bugs, integrations | Troubleshoot and fix |
-| Configuration | Setting up workflows, automation | Guidance with boundaries |
-| Data Exports | Requesting their own data | Verify and process |
+| Category         | Examples                          | Response                   |
+| ---------------- | --------------------------------- | -------------------------- |
+| Platform Access  | Login issues, invitation problems | Direct assistance          |
+| Feature Guidance | How to use platform features      | Guide to docs + brief help |
+| Technical Issues | Errors, bugs, integrations        | Troubleshoot and fix       |
+| Configuration    | Setting up workflows, automation  | Guidance with boundaries   |
+| Data Exports     | Requesting their own data         | Verify and process         |
 
 ### 18.2 What We DO NOT Assist With
 
-| Category | Why Not | What to Say |
-|----------|---------|-------------|
-| Compliance Advice | Legal liability | "We recommend consulting your legal team for compliance-specific guidance" |
-| Policy Content | Customer responsibility | "Our templates provide a starting point - your team should customize for your specific needs" |
-| Regulatory Interpretation | Legal liability | "For regulatory interpretation, please consult with a qualified privacy attorney" |
-| Third-Party Integrations (unsupported) | Out of scope | "This integration isn't currently supported - I can submit a feature request" |
-| Competitor Comparisons | Sales function | "I can connect you with our sales team for detailed comparisons" |
+| Category                               | Why Not                 | What to Say                                                                                   |
+| -------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------- |
+| Compliance Advice                      | Legal liability         | "We recommend consulting your legal team for compliance-specific guidance"                    |
+| Policy Content                         | Customer responsibility | "Our templates provide a starting point - your team should customize for your specific needs" |
+| Regulatory Interpretation              | Legal liability         | "For regulatory interpretation, please consult with a qualified privacy attorney"             |
+| Third-Party Integrations (unsupported) | Out of scope            | "This integration isn't currently supported - I can submit a feature request"                 |
+| Competitor Comparisons                 | Sales function          | "I can connect you with our sales team for detailed comparisons"                              |
 
 ### 18.3 Response Templates
 
 **For compliance questions:**
+
 > "Thank you for your question about [topic]. While Halogate provides tools and templates to support your compliance efforts, specific compliance decisions should be made by your organization's legal or compliance team. I can point you to relevant documentation that may help inform that discussion."
 
 **For feature requests:**
+
 > "Thank you for this suggestion! I've logged this as a feature request for our product team to review. While I can't guarantee implementation timelines, customer feedback directly influences our roadmap."
 
 **For billing inquiries:**
+
 > "I'll connect you with our billing team who can best assist with this question. You should hear back within [SLA timeframe]."
 
 ### 17.4 Assistance Limits by Tier
 
-| Tier | Support Level | Response Time | Proactive Outreach |
-|------|--------------|---------------|-------------------|
-| DIY | Self-service + Docs | N/A | No |
-| Starter | Email support | 48 hours | No |
-| Professional | Priority email | 24 hours | Quarterly review |
-| Enterprise | Video + email | 8 hours | Monthly check-in |
-| Custom | Executive access | 2 hours | Weekly sync |
+| Tier         | Support Level       | Response Time | Proactive Outreach |
+| ------------ | ------------------- | ------------- | ------------------ |
+| DIY          | Self-service + Docs | N/A           | No                 |
+| Starter      | Email support       | 48 hours      | No                 |
+| Professional | Priority email      | 24 hours      | Quarterly review   |
+| Enterprise   | Video + email       | 8 hours       | Monthly check-in   |
+| Custom       | Executive access    | 2 hours       | Weekly sync        |
 
 ---
 
@@ -1110,12 +1154,14 @@ Level 4: Executive Team
 ### 18.2 When to Escalate
 
 **Immediately escalate:**
+
 - Confirmed data breach
 - Platform-wide outage
 - Legal/regulatory notice received
 - Customer executive complaint
 
 **Escalate after initial attempt:**
+
 - Cannot resolve within SLA
 - Requires access you don't have
 - Policy exception needed
@@ -1141,11 +1187,11 @@ Level 4: Executive Team
 
 ### 17.4 Escalation Contacts
 
-| Level | Contact Method | Response Expectation |
-|-------|---------------|---------------------|
-| L2 | Slack #ops-escalation | 30 minutes |
-| L3 | Direct message + phone | 15 minutes |
-| L4 | Phone call | Immediate |
+| Level | Contact Method         | Response Expectation |
+| ----- | ---------------------- | -------------------- |
+| L2    | Slack #ops-escalation  | 30 minutes           |
+| L3    | Direct message + phone | 15 minutes           |
+| L4    | Phone call             | Immediate            |
 
 ---
 
@@ -1153,46 +1199,39 @@ Level 4: Executive Team
 
 ### 18.1 Incident Classification
 
-| Severity | Definition | Examples |
-|----------|------------|----------|
-| P1 - Critical | Complete platform outage | Database down, auth failure |
-| P2 - High | Major feature unavailable | DSAR processing broken |
-| P3 - Medium | Degraded performance | Slow reports, minor bugs |
-| P4 - Low | Minor issues | UI glitches, doc errors |
+| Severity      | Definition                | Examples                    |
+| ------------- | ------------------------- | --------------------------- |
+| P1 - Critical | Complete platform outage  | Database down, auth failure |
+| P2 - High     | Major feature unavailable | DSAR processing broken      |
+| P3 - Medium   | Degraded performance      | Slow reports, minor bugs    |
+| P4 - Low      | Minor issues              | UI glitches, doc errors     |
 
 ### 18.2 Incident Response Steps
 
 **DETECT**
+
 1. Identify incident through monitoring or report
 2. Classify severity
 3. Document initial observations
 
-**RESPOND**
-4. Notify appropriate team members
-5. Begin investigation
-6. Implement immediate mitigation
+**RESPOND** 4. Notify appropriate team members 5. Begin investigation 6. Implement immediate mitigation
 
-**RESOLVE**
-7. Identify root cause
-8. Implement fix
-9. Verify resolution
+**RESOLVE** 7. Identify root cause 8. Implement fix 9. Verify resolution
 
-**RECOVER**
-10. Restore normal operations
-11. Document timeline and actions
-12. Conduct post-incident review
+**RECOVER** 10. Restore normal operations 11. Document timeline and actions 12. Conduct post-incident review
 
 ### 18.3 Communication During Incidents
 
-| Audience | Channel | Frequency | Content |
-|----------|---------|-----------|---------|
-| Internal team | Slack | Real-time | Technical details |
-| Leadership | Email | Hourly (P1/P2) | Status summary |
-| Affected customers | Status page + email | Every 30 min (P1) | Impact and ETA |
+| Audience           | Channel             | Frequency         | Content           |
+| ------------------ | ------------------- | ----------------- | ----------------- |
+| Internal team      | Slack               | Real-time         | Technical details |
+| Leadership         | Email               | Hourly (P1/P2)    | Status summary    |
+| Affected customers | Status page + email | Every 30 min (P1) | Impact and ETA    |
 
 ### 17.4 Post-Incident Review
 
 Within 48 hours of resolution:
+
 1. Document complete timeline
 2. Identify root cause
 3. List contributing factors
@@ -1207,11 +1246,13 @@ Within 48 hours of resolution:
 ### 18.1 Access Security
 
 **Authentication Requirements:**
+
 - Multi-factor authentication required
 - Session timeout: 8 hours
 - Password rotation: 90 days
 
 **Access Reviews:**
+
 - Quarterly access audit
 - Immediate revocation for departures
 - Least privilege principle
@@ -1227,6 +1268,7 @@ Within 48 hours of resolution:
 | Secret | Encryption keys | Designated personnel only |
 
 **Never:**
+
 - Share customer data externally
 - Store credentials in plain text
 - Access customer data without business need
@@ -1244,6 +1286,7 @@ If you suspect a security incident:
 ### 17.4 Rate Limiting
 
 The platform implements rate limiting:
+
 - Failed login threshold: 20 attempts
 - Lockout duration: 5 minutes
 - API rate limit: 100 requests/minute
@@ -1255,10 +1298,12 @@ The platform implements rate limiting:
 ### 18.1 Scheduled Maintenance Windows
 
 **Standard Window:**
+
 - Sundays 2:00 AM - 6:00 AM UTC
 - 72-hour advance notice to customers
 
 **Emergency Maintenance:**
+
 - As needed with minimum 1-hour notice
 - Only for critical security patches
 
@@ -1287,6 +1332,7 @@ The platform implements rate limiting:
 ### 17.4 Rollback Criteria
 
 Initiate rollback if:
+
 - Service not restored within window
 - New errors exceed baseline by 10x
 - Customer-impacting issues detected
@@ -1298,51 +1344,51 @@ Initiate rollback if:
 
 ### Appendix A: Glossary
 
-| Term | Definition |
-|------|------------|
-| DSAR | Data Subject Access Request - customer's client requesting their data |
-| Tenant | A customer organization using Halogate |
-| KMS | Key Management System - encryption key infrastructure |
-| SLA | Service Level Agreement - response/resolution time commitments |
-| RBAC | Role-Based Access Control - permission system |
+| Term   | Definition                                                            |
+| ------ | --------------------------------------------------------------------- |
+| DSAR   | Data Subject Access Request - customer's client requesting their data |
+| Tenant | A customer organization using Halogate                                |
+| KMS    | Key Management System - encryption key infrastructure                 |
+| SLA    | Service Level Agreement - response/resolution time commitments        |
+| RBAC   | Role-Based Access Control - permission system                         |
 
 ### Appendix B: Quick Reference - Common Tasks
 
-| Task | Location | Steps |
-|------|----------|-------|
-| Create new client | Admin > Client Onboarding > Invitations | Select new org, fill form, send |
-| Check system health | Admin > Morning Pulse | Review dashboard, check exceptions |
-| Process support ticket | Admin > Helpdesk | Triage, respond, resolve, close |
-| Rotate encryption key | Admin > KMS Management | Pre-check, rotate, verify |
-| Review reseller submission | Admin > Partners > Submissions | Verify, approve/reject |
+| Task                       | Location                                | Steps                              |
+| -------------------------- | --------------------------------------- | ---------------------------------- |
+| Create new client          | Admin > Client Onboarding > Invitations | Select new org, fill form, send    |
+| Check system health        | Admin > Morning Pulse                   | Review dashboard, check exceptions |
+| Process support ticket     | Admin > Helpdesk                        | Triage, respond, resolve, close    |
+| Rotate encryption key      | Admin > KMS Management                  | Pre-check, rotate, verify          |
+| Review reseller submission | Admin > Partners > Submissions          | Verify, approve/reject             |
 
 ### Appendix C: Contact Directory
 
-| Role | Contact Method |
-|------|---------------|
+| Role                   | Contact Method       |
+| ---------------------- | -------------------- |
 | Platform Administrator | [Internal directory] |
-| Security Team | security@halogate.io |
-| Billing Team | billing@halogate.io |
-| Partner Manager | partners@halogate.io |
-| Executive Escalation | [Internal directory] |
+| Security Team          | security@halogate.io |
+| Billing Team           | billing@halogate.io  |
+| Partner Manager        | partners@halogate.io |
+| Executive Escalation   | [Internal directory] |
 
 ### Appendix D: System URLs
 
-| System | URL |
-|--------|-----|
+| System              | URL                         |
+| ------------------- | --------------------------- |
 | Production Platform | https://[domain].replit.app |
-| Admin Portal | /halogate-admin/* |
-| Status Page | [To be configured] |
-| Documentation | /compliance-guide |
+| Admin Portal        | /halogate-admin/\*          |
+| Status Page         | [To be configured]          |
+| Documentation       | /compliance-guide           |
 
 ### Appendix E: Revision History
 
-| Version | Date | Author | Changes |
-|---------|------|--------|---------|
-| 1.0 | Dec 2025 | Platform Ops | Initial release |
-| 1.1 | Dec 2025 | Platform Ops | Added Training Quiz System documentation |
-| 1.2 | Dec 2025 | Platform Ops | Added Platform Staff Management (IAM) section |
-| 1.3 | Dec 2025 | Platform Ops | Added Authorization Matrix for Staff Operations |
+| Version | Date     | Author       | Changes                                         |
+| ------- | -------- | ------------ | ----------------------------------------------- |
+| 1.0     | Dec 2025 | Platform Ops | Initial release                                 |
+| 1.1     | Dec 2025 | Platform Ops | Added Training Quiz System documentation        |
+| 1.2     | Dec 2025 | Platform Ops | Added Platform Staff Management (IAM) section   |
+| 1.3     | Dec 2025 | Platform Ops | Added Authorization Matrix for Staff Operations |
 
 ### Appendix F: Customer Training Quiz System
 
@@ -1351,6 +1397,7 @@ The Customer Portal Training module includes quiz assessments for compliance ver
 #### F.1 Quiz Assessment System
 
 Each training module includes a mandatory quiz assessment:
+
 - **Question Format**: 8-10 multiple choice questions (4 options each)
 - **Passing Score**: 80% required for module completion
 - **Immediate Feedback**: Explanations provided after submission
@@ -1373,7 +1420,7 @@ Each training module includes a mandatory quiz assessment:
 
 1. **Start Module**: User clicks "Start Module" to begin tracking progress
 2. **Take Quiz**: User clicks "Take Quiz" to open the assessment dialog
-3. **Quiz Completion**: 
+3. **Quiz Completion**:
    - Pass: Module marked complete with score, certificate download available
    - Fail: Review explanations provided, immediate retake option
 4. **Certificate Download**: Available after passing quiz (PDF format)
@@ -1381,6 +1428,7 @@ Each training module includes a mandatory quiz assessment:
 #### F.3 Certificate Details
 
 Certificates include:
+
 - User's full name
 - Module title
 - Score percentage
@@ -1391,6 +1439,7 @@ Certificates include:
 #### F.4 Compliance Audit Support
 
 For audit inquiries about customer training completion:
+
 1. Access Customer Portal > Training section
 2. View completion status and scores for all modules
 3. Quiz attempt history available in database (training_quiz_attempts table)
@@ -1398,12 +1447,12 @@ For audit inquiries about customer training completion:
 
 #### F.5 Troubleshooting Common Issues
 
-| Issue | Resolution |
-|-------|------------|
+| Issue                      | Resolution                                                                |
+| -------------------------- | ------------------------------------------------------------------------- |
 | Customer can't access quiz | Verify module is in "in_progress" status, must click "Start Module" first |
-| Certificate download fails | Verify module is completed with 80%+ score |
-| Quiz shows no questions | Admin needs to run seed/training-questions endpoint |
-| Score not recorded | Check browser console for API errors, verify authentication |
+| Certificate download fails | Verify module is completed with 80%+ score                                |
+| Quiz shows no questions    | Admin needs to run seed/training-questions endpoint                       |
+| Score not recorded         | Check browser console for API errors, verify authentication               |
 
 ---
 
@@ -1417,27 +1466,28 @@ Platform Staff Management controls access to the Halogate Admin Portal for inter
 
 The platform uses a simplified 3-role IAM model designed for a small team:
 
-| Role | Description | Primary Use |
-|------|-------------|-------------|
-| **Owner** | Full platform access including staff management | Primary account holder |
-| **Operator** | Day-to-day operations and client management | Operations team members |
-| **Readonly** | View-only access for monitoring | Observers, auditors |
+| Role         | Description                                     | Primary Use             |
+| ------------ | ----------------------------------------------- | ----------------------- |
+| **Owner**    | Full platform access including staff management | Primary account holder  |
+| **Operator** | Day-to-day operations and client management     | Operations team members |
+| **Readonly** | View-only access for monitoring                 | Observers, auditors     |
 
 ### 19.3 Permission Matrix
 
-| Permission | Owner | Operator | Readonly |
-|------------|-------|----------|----------|
-| canManageStaff | Yes | No | No |
-| canManageClients | Yes | Yes | No |
-| canAccessBilling | Yes | Yes | No |
-| canAccessKMS | Yes | No | No |
-| canModifySettings | Yes | No | No |
-| canViewHealthDashboard | Yes | Yes | Yes |
-| canManageResellers | Yes | Yes | No |
+| Permission             | Owner | Operator | Readonly |
+| ---------------------- | ----- | -------- | -------- |
+| canManageStaff         | Yes   | No       | No       |
+| canManageClients       | Yes   | Yes      | No       |
+| canAccessBilling       | Yes   | Yes      | No       |
+| canAccessKMS           | Yes   | No       | No       |
+| canModifySettings      | Yes   | No       | No       |
+| canViewHealthDashboard | Yes   | Yes      | Yes      |
+| canManageResellers     | Yes   | Yes      | No       |
 
 ### 19.4 Access Management Procedures
 
 #### Adding New Staff Members
+
 1. Navigate to Halogate Admin > Platform > Staff Management
 2. Click "Add Staff Member"
 3. Enter email, first name, last name
@@ -1445,12 +1495,14 @@ The platform uses a simplified 3-role IAM model designed for a small team:
 5. The staff member can now log in using their email
 
 #### Modifying Staff Access
+
 1. Navigate to Staff Management
 2. Click the actions menu (...) on the staff member row
 3. Select "Edit" to change role or name
 4. Owner accounts can only be modified by other Owners
 
 #### Deactivating Staff Members
+
 1. Click actions menu > Deactivate
 2. Deactivated members cannot access the admin portal
 3. Accounts can be reactivated later if needed
@@ -1466,6 +1518,7 @@ The platform uses a simplified 3-role IAM model designed for a small team:
 ### 19.6 Initial Setup
 
 The platform is seeded with an initial Owner account:
+
 - Email: support@halogate.io
 - Role: Owner
 
@@ -1475,29 +1528,29 @@ This account should be used to add additional team members during initial setup.
 
 The following matrix defines which operations each role can perform on staff accounts:
 
-| Operation | Owner Acting On | Operator Acting On | Readonly Acting On |
-|-----------|-----------------|--------------------|--------------------|
-| Create Owner Account | Owner Only | Blocked | Blocked |
-| Create Operator Account | Owner Only | Blocked | Blocked |
-| Create Readonly Account | Owner Only | Blocked | Blocked |
-| Modify Owner Account | Owner Only | Blocked | Blocked |
-| Modify Operator Account | Owner Only | Blocked | Blocked |
-| Modify Readonly Account | Owner Only | Blocked | Blocked |
-| Deactivate Owner | Owner Only | Blocked | Blocked |
-| Deactivate Operator | Owner Only | Blocked | Blocked |
-| Deactivate Readonly | Owner Only | Blocked | Blocked |
-| Reactivate Owner | Owner Only | Blocked | Blocked |
-| Reactivate Operator | Owner Only | Blocked | Blocked |
-| Reactivate Readonly | Owner Only | Blocked | Blocked |
-| Change Own Role | Blocked | Blocked | Blocked |
-| Deactivate Self | Blocked | Blocked | Blocked |
+| Operation               | Owner Acting On | Operator Acting On | Readonly Acting On |
+| ----------------------- | --------------- | ------------------ | ------------------ |
+| Create Owner Account    | Owner Only      | Blocked            | Blocked            |
+| Create Operator Account | Owner Only      | Blocked            | Blocked            |
+| Create Readonly Account | Owner Only      | Blocked            | Blocked            |
+| Modify Owner Account    | Owner Only      | Blocked            | Blocked            |
+| Modify Operator Account | Owner Only      | Blocked            | Blocked            |
+| Modify Readonly Account | Owner Only      | Blocked            | Blocked            |
+| Deactivate Owner        | Owner Only      | Blocked            | Blocked            |
+| Deactivate Operator     | Owner Only      | Blocked            | Blocked            |
+| Deactivate Readonly     | Owner Only      | Blocked            | Blocked            |
+| Reactivate Owner        | Owner Only      | Blocked            | Blocked            |
+| Reactivate Operator     | Owner Only      | Blocked            | Blocked            |
+| Reactivate Readonly     | Owner Only      | Blocked            | Blocked            |
+| Change Own Role         | Blocked         | Blocked            | Blocked            |
+| Deactivate Self         | Blocked         | Blocked            | Blocked            |
 
 **Key Security Enforcements:**
+
 - All staff management operations require `canManageStaff` permission (Owner only)
 - Self-modification of role is blocked for all users
 - Self-deactivation is blocked for all users
 - Owner accounts are protected from modification by non-owners
-
 
 ## 20. Ecosystem Synchronization Architecture
 
@@ -1507,57 +1560,66 @@ The platform implements a real-time, event-driven architecture that connects all
 
 The ecosystem synchronization system consists of six interconnected components:
 
-| Component | Purpose | Location |
-|-----------|---------|----------|
-| **Platform Events** | Central event emitter with 26 typed event definitions | `server/events.ts` |
-| **Health Calculator** | Recalculates organization health scores on events | `server/healthCalculator.ts` |
-| **Notification Bridge** | Creates in-app notifications from events | `server/notificationBridge.ts` |
-| **Activity Logger** | Maintains activity feeds with severity tracking | `server/activityLogger.ts` |
-| **Feature Sync** | Cross-feature data synchronization | `server/featureSync.ts` |
-| **Cross-Portal Events** | Persistent events with webhook/SSE delivery | `server/crossPortalEventService.ts` |
+| Component               | Purpose                                               | Location                            |
+| ----------------------- | ----------------------------------------------------- | ----------------------------------- |
+| **Platform Events**     | Central event emitter with 26 typed event definitions | `server/events.ts`                  |
+| **Health Calculator**   | Recalculates organization health scores on events     | `server/healthCalculator.ts`        |
+| **Notification Bridge** | Creates in-app notifications from events              | `server/notificationBridge.ts`      |
+| **Activity Logger**     | Maintains activity feeds with severity tracking       | `server/activityLogger.ts`          |
+| **Feature Sync**        | Cross-feature data synchronization                    | `server/featureSync.ts`             |
+| **Cross-Portal Events** | Persistent events with webhook/SSE delivery           | `server/crossPortalEventService.ts` |
 
 ### 20.2 Event Categories
 
 The platform tracks 26 distinct event types across 8 categories:
 
 **Compliance Operations**
+
 - `dsar.submitted` - New DSAR request submitted
 - `dsar.completed` - DSAR fulfilled and closed
 - `dsar.overdue` - DSAR approaching or past deadline
 
 **Policy Management**
+
 - `policy.created` - New policy created
 - `policy.approved` - Policy approved and published
 - `policy.updated` - Policy version updated
 
 **Consent Management**
+
 - `consent.recorded` - User consent captured
 - `consent.withdrawn` - User consent withdrawn
 
 **Data Discovery**
+
 - `discovery.scan_completed` - Automated scan completed
 - `discovery.pii_detected` - PII types identified
 - `discovery.synced_to_inventory` - Findings synced to inventory
 
 **Training & Awareness**
+
 - `training.completed` - Training module completed
 - `training.overdue` - Training past due date
 
 **Incident Management**
+
 - `incident.reported` - Security incident reported
 - `incident.resolved` - Incident resolved and closed
 
 **Health Monitoring**
+
 - `health.score_changed` - Organization health score changed
 - `health.threshold_breach` - Score dropped below threshold
 
 **Cookie & Consent**
+
 - `cookie_scanner.scan_completed` - Website cookie scan completed
 - `cookie_scanner.property_added` - New property added for monitoring
 - `geo_rule.created` - Regional consent rule created
 - `geo_rule.updated` - Regional consent rule updated
 
 **Staff Management**
+
 - `staff.created` - Platform staff member added
 - `staff.role_changed` - Staff role modified
 - `staff.deactivated` - Staff account deactivated
@@ -1567,14 +1629,15 @@ The platform tracks 26 distinct event types across 8 categories:
 
 The health calculator continuously monitors organization compliance status through weighted component scores:
 
-| Component | Weight | Impacted By |
-|-----------|--------|-------------|
-| Compliance Score | 35% | Policy events (+2 to +4), approval events (+4) |
-| Data Inventory Score | 20% | Discovery events (+2 to +3), sync events (+3) |
-| Training Score | 25% | Completions (+4), overdue (-3) |
-| DSAR Score | 20% | Submissions (+1), completions (+3), overdue (-5) |
+| Component            | Weight | Impacted By                                      |
+| -------------------- | ------ | ------------------------------------------------ |
+| Compliance Score     | 35%    | Policy events (+2 to +4), approval events (+4)   |
+| Data Inventory Score | 20%    | Discovery events (+2 to +3), sync events (+3)    |
+| Training Score       | 25%    | Completions (+4), overdue (-3)                   |
+| DSAR Score           | 20%    | Submissions (+1), completions (+3), overdue (-5) |
 
 **Status Thresholds:**
+
 - **Healthy**: Score >= 70
 - **At-Risk**: Score >= 50 and < 70
 - **Critical**: Score < 50
@@ -1585,12 +1648,12 @@ When scores cross thresholds, the system emits `health.threshold_breach` events 
 
 Events automatically generate in-app notifications based on severity:
 
-| Notification Type | Example Events |
-|-------------------|---------------|
-| **Success** (Green) | DSAR completed, policy approved, training completed |
-| **Info** (Blue) | DSAR submitted, policy created, consent recorded |
-| **Warning** (Yellow) | DSAR overdue, consent withdrawn, PII detected |
-| **Error** (Red) | Incident reported, health threshold breach |
+| Notification Type    | Example Events                                      |
+| -------------------- | --------------------------------------------------- |
+| **Success** (Green)  | DSAR completed, policy approved, training completed |
+| **Info** (Blue)      | DSAR submitted, policy created, consent recorded    |
+| **Warning** (Yellow) | DSAR overdue, consent withdrawn, PII detected       |
+| **Error** (Red)      | Incident reported, health threshold breach          |
 
 Notifications are scoped per organization and stored in memory with a 100-notification limit per organization.
 
@@ -1598,12 +1661,12 @@ Notifications are scoped per organization and stored in memory with a 100-notifi
 
 The activity logger captures all events with severity classification:
 
-| Severity | Events |
-|----------|--------|
-| **Info** | Standard operations (creation, completion, updates) |
-| **Warning** | Attention needed (overdue, withdrawn, role changes) |
-| **Error** | Immediate action required (incidents, failures) |
-| **Critical** | Emergency response (health threshold breaches) |
+| Severity     | Events                                              |
+| ------------ | --------------------------------------------------- |
+| **Info**     | Standard operations (creation, completion, updates) |
+| **Warning**  | Attention needed (overdue, withdrawn, role changes) |
+| **Error**    | Immediate action required (incidents, failures)     |
+| **Critical** | Emergency response (health threshold breaches)      |
 
 Activities maintain both per-organization (100 max) and global (1000 max) histories.
 
@@ -1611,11 +1674,11 @@ Activities maintain both per-organization (100 max) and global (1000 max) histor
 
 Feature Sync automates data flow between related features:
 
-| Source | Target | Trigger |
-|--------|--------|---------|
-| Cookie Scanner | Consent Categories | Scan completion |
-| Data Discovery | Data Inventory | Discovery findings |
-| Geo Rules | Consent Defaults | Rule creation/update |
+| Source         | Target             | Trigger              |
+| -------------- | ------------------ | -------------------- |
+| Cookie Scanner | Consent Categories | Scan completion      |
+| Data Discovery | Data Inventory     | Discovery findings   |
+| Geo Rules      | Consent Defaults   | Rule creation/update |
 
 ### 20.7 Cross-Portal Event Delivery
 
@@ -1627,6 +1690,7 @@ For persistent events and external integrations, the Cross-Portal Event Service 
 - **Email Notifications**: Critical event alerts
 
 **Supported Topics:**
+
 - Organization lifecycle (created, updated, provisioned, suspended)
 - Partner management (registered, tier changed, suspended)
 - Submission workflow (created, approved, rejected, provisioned)
@@ -1646,7 +1710,7 @@ emitPlatformEvent(PLATFORM_EVENTS.DSAR_SUBMITTED, orgId, {
   id: dsar.id,
   ticketNumber: dsar.ticketNumber,
   type: dsar.type,
-  requesterEmail: dsar.requesterEmail
+  requesterEmail: dsar.requesterEmail,
 });
 ```
 
@@ -1656,12 +1720,14 @@ For system-level events (like staff management), use `"system"` as the orgId.
 
 **Console Logging:**
 All events are logged with component prefixes:
+
 - `[PlatformEvent]` - Event emission
 - `[HealthCalculator]` - Score recalculations
 - `[NotificationBridge]` - Notification creation
 - `[FeatureSync]` - Cross-feature sync operations
 
 **Common Issues:**
+
 1. **Missing notifications**: Check if event is mapped in `notificationBridge.ts`
 2. **Health score not updating**: Verify event type is in `healthCalculator.ts` listeners
 3. **Activity not appearing**: Ensure event type is in `activityLogger.ts` severity/title/description maps
@@ -1670,7 +1736,7 @@ All events are logged with component prefixes:
 
 **End of Document**
 
-*This manual is confidential and intended for Halogate platform staff only. Do not distribute externally.*
+_This manual is confidential and intended for Halogate platform staff only. Do not distribute externally._
 
 ---
 
@@ -1682,24 +1748,25 @@ The Production Safety system now persists critical operational state to the Post
 
 ### 21.2 Database Tables
 
-| Table | Purpose | Key Fields |
-|-------|---------|------------|
-| `service_kill_switches` | Service enablement state | service_id, enabled, disabled_by, reason |
-| `known_issues` | Active and resolved issues | title, severity, workaround, resolved_at |
-| `read_only_mode_state` | Read-only mode configuration | enabled, reason, allowed_paths |
-| `fire_drill_results` | Fire drill history and outcomes | scenario_id, passed, improvements_identified |
+| Table                   | Purpose                         | Key Fields                                   |
+| ----------------------- | ------------------------------- | -------------------------------------------- |
+| `service_kill_switches` | Service enablement state        | service_id, enabled, disabled_by, reason     |
+| `known_issues`          | Active and resolved issues      | title, severity, workaround, resolved_at     |
+| `read_only_mode_state`  | Read-only mode configuration    | enabled, reason, allowed_paths               |
+| `fire_drill_results`    | Fire drill history and outcomes | scenario_id, passed, improvements_identified |
 
 ### 21.3 Service Kill Switches
 
 **Seeded Services (12 total):**
 
-| Category | Services |
-|----------|----------|
-| **Essential** | Authentication, Database, Audit Logging |
-| **Important** | Notifications, Webhooks, AI Assistant, PDF Export |
+| Category         | Services                                                                         |
+| ---------------- | -------------------------------------------------------------------------------- |
+| **Essential**    | Authentication, Database, Audit Logging                                          |
+| **Important**    | Notifications, Webhooks, AI Assistant, PDF Export                                |
 | **Nice-to-Have** | Analytics, Recommendations, Search Suggestions, Activity Feed, Benchmark Scoring |
 
 **API Endpoints:**
+
 - `GET /api/platform/operations/services` - List all services with current state
 - `POST /api/platform/operations/services/:serviceId/disable` - Disable service (persists to DB)
 - `POST /api/platform/operations/services/:serviceId/enable` - Enable service (persists to DB)
@@ -1710,12 +1777,14 @@ When a service is disabled or enabled, both in-memory state (for fast access) an
 ### 21.4 Known Issues Management
 
 **Severity Levels:**
+
 - **Low**: Minor inconvenience, no workaround needed
 - **Medium**: Moderate impact, workaround available
 - **High**: Significant impact, immediate attention needed
 - **Critical**: System-wide impact, emergency response required
 
 **API Endpoints:**
+
 - `GET /api/platform/operations/known-issues` - List active issues
 - `POST /api/platform/operations/known-issues` - Add new issue (persists to DB)
 - `POST /api/platform/operations/known-issues/:issueId/resolve` - Mark resolved (persists to DB)
@@ -1725,10 +1794,12 @@ When a service is disabled or enabled, both in-memory state (for fast access) an
 Fire drill results are now persisted to support compliance requirements and operational improvement tracking.
 
 **API Endpoints:**
+
 - `GET /api/platform/operations/fire-drills` - List fire drill history
 - `POST /api/platform/operations/fire-drills` - Record new fire drill result
 
 **Recorded Data:**
+
 - Scenario ID and name
 - Conductor and participants
 - Pass/fail status
@@ -1739,6 +1810,7 @@ Fire drill results are now persisted to support compliance requirements and oper
 Database-persisted read-only mode configuration with allowed paths for essential operations.
 
 **Default Allowed Paths:**
+
 - `/api/auth` - Authentication must always work
 - `/api/health` - Health checks for monitoring
 - `/api/chaos` - Emergency operations
@@ -1749,11 +1821,11 @@ Database-persisted read-only mode configuration with allowed paths for essential
 
 All production safety data is now reflected in real-time in the admin dashboards:
 
-| Dashboard | Data Source |
-|-----------|-------------|
-| Command Center | Services, known issues, fire drills |
-| Platform Operations | Full operations status |
-| Customer Health | Tenant health scores from DB |
+| Dashboard           | Data Source                         |
+| ------------------- | ----------------------------------- |
+| Command Center      | Services, known issues, fire drills |
+| Platform Operations | Full operations status              |
+| Customer Health     | Tenant health scores from DB        |
 
 ### 21.8 Monitoring Recommendations
 
@@ -1772,23 +1844,24 @@ All admin dashboards display real data from the database. On fresh deployments, 
 
 ### 22.2 Production Safety Seeds
 
-| Data Type | Seed Count | Notes |
-|-----------|------------|-------|
-| Service Kill Switches | 12 | All services enabled by default |
-| Read-Only Mode | 1 | Disabled by default with safe allowed paths |
-| Known Issues | 0 | Start clean; add as needed |
-| Fire Drills | 0 | Record as conducted |
+| Data Type             | Seed Count | Notes                                       |
+| --------------------- | ---------- | ------------------------------------------- |
+| Service Kill Switches | 12         | All services enabled by default             |
+| Read-Only Mode        | 1          | Disabled by default with safe allowed paths |
+| Known Issues          | 0          | Start clean; add as needed                  |
+| Fire Drills           | 0          | Record as conducted                         |
 
 ### 22.3 Partner Seeds
 
-| Data Type | Seed Count | Notes |
-|-----------|------------|-------|
-| Reseller Partners | 5 | 3 active (Platinum, Gold, Silver), 2 pending |
-| Partner Applications | 2 | From inactive partner records |
+| Data Type            | Seed Count | Notes                                        |
+| -------------------- | ---------- | -------------------------------------------- |
+| Reseller Partners    | 5          | 3 active (Platinum, Gold, Silver), 2 pending |
+| Partner Applications | 2          | From inactive partner records                |
 
 ### 22.4 Customer Health
 
 Health scores are calculated in real-time from actual database data:
+
 - Compliance score from policy updates and login activity
 - Training score from completion rates
 - DSAR score from processing rates
@@ -1796,18 +1869,17 @@ Health scores are calculated in real-time from actual database data:
 
 ### 22.5 Dashboard Wiring Summary
 
-| Dashboard | Backend Endpoint | Real Data |
-|-----------|-----------------|-----------|
-| Command Center | `/api/platform/operations/*` | Yes |
-| Customer Health | `/api/admin/customer-health-overview` | Yes |
-| Organizations | `/api/platform/tenants` | Yes |
-| Staff Management | `/api/admin/platform-staff` | Yes |
-| Partner Management | `/api/reseller-partners` | Yes |
-| Partner Applications | `/api/partner-applications` | Yes |
-| Billing | `/api/admin/billing/*` | Yes |
+| Dashboard            | Backend Endpoint                      | Real Data |
+| -------------------- | ------------------------------------- | --------- |
+| Command Center       | `/api/platform/operations/*`          | Yes       |
+| Customer Health      | `/api/admin/customer-health-overview` | Yes       |
+| Organizations        | `/api/platform/tenants`               | Yes       |
+| Staff Management     | `/api/admin/platform-staff`           | Yes       |
+| Partner Management   | `/api/reseller-partners`              | Yes       |
+| Partner Applications | `/api/partner-applications`           | Yes       |
+| Billing              | `/api/admin/billing/*`                | Yes       |
 
 ---
-
 
 ## 23. Blockchain Compliance Readiness System
 
@@ -1829,6 +1901,7 @@ The Blockchain Compliance Readiness System provides specialized tools for blockc
 | Howey Test Analysis | 5 steps | Token issuers, DeFi protocols |
 
 **Key Features:**
+
 - Progress tracking with completion percentage
 - Milestone-based organization
 - Estimated timeline for each path
@@ -1855,6 +1928,7 @@ The Blockchain Compliance Readiness System provides specialized tools for blockc
 | Records Retention Policy | Intermediate | 8 |
 
 **Key Features:**
+
 - Difficulty ratings (Beginner/Intermediate/Advanced)
 - Estimated completion time
 - Checklists for each step
@@ -1874,6 +1948,7 @@ The Blockchain Compliance Readiness System provides specialized tools for blockc
 | Annually | Full privacy audit, Framework re-certification |
 
 **Assigned Owners:**
+
 - DPO (Data Protection Officer)
 - CISO (Chief Information Security Officer)
 - Compliance Officer
@@ -1885,12 +1960,14 @@ The Blockchain Compliance Readiness System provides specialized tools for blockc
 **Purpose:** Real-time scoring and gap analysis across compliance frameworks.
 
 **Dashboard Components:**
+
 1. **Readiness Scores** - Percentage scores per framework (MiCA, SOC 2, Travel Rule, etc.)
 2. **Gap Analysis** - Identified compliance gaps with severity ratings
 3. **Risk Prioritization** - Critical/High/Medium/Low risk classification
 4. **Remediation Recommendations** - Actionable steps to close gaps
 
 **Score Calculation:**
+
 - Based on completed controls, policies, and evidence
 - Weighted by control criticality
 - Updated in real-time as compliance activities are completed
@@ -1899,12 +1976,12 @@ The Blockchain Compliance Readiness System provides specialized tools for blockc
 
 **Common Customer Questions:**
 
-| Question | Response |
-|----------|----------|
+| Question                                    | Response                                                                                                                                       |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | "Which readiness path should I start with?" | Recommend based on their business type and regulatory environment. MiCA for EU-based, SOC 2 for enterprise clients, Travel Rule for exchanges. |
-| "How long does each path take?" | Varies by organization size: Small (2-4 weeks), Medium (4-8 weeks), Enterprise (8-16 weeks) |
-| "Can I skip steps in a playbook?" | Not recommended - each step builds on previous ones. Mark as "N/A" with justification if truly not applicable. |
-| "Why is my readiness score low?" | Check gap analysis for missing controls and prioritize high-severity items first. |
+| "How long does each path take?"             | Varies by organization size: Small (2-4 weeks), Medium (4-8 weeks), Enterprise (8-16 weeks)                                                    |
+| "Can I skip steps in a playbook?"           | Not recommended - each step builds on previous ones. Mark as "N/A" with justification if truly not applicable.                                 |
+| "Why is my readiness score low?"            | Check gap analysis for missing controls and prioritize high-severity items first.                                                              |
 
 ---
 
@@ -1914,26 +1991,27 @@ The Blockchain Compliance Readiness System provides specialized tools for blockc
 
 The Halogate platform has been fully verified with the following infrastructure:
 
-| Metric | Count | Status |
-|--------|-------|--------|
-| Total Features | 108 | Verified |
-| Frontend Routes | 251 | Active |
-| API Endpoints | 583 | Implemented |
+| Metric          | Count | Status      |
+| --------------- | ----- | ----------- |
+| Total Features  | 108   | Verified    |
+| Frontend Routes | 251   | Active      |
+| API Endpoints   | 583   | Implemented |
 
 ### 24.2 Domain Breakdown
 
-| Domain | Feature Count | Status |
-|--------|---------------|--------|
-| Blockchain & Web3 | 33 | Complete - All routes and APIs verified |
-| Program Core | 20 | Complete - DSAR, policies, consent, vendors, training |
-| Automation & Intelligence | 14 | Complete - AI, workflows, regulatory intel |
-| Governance & Evidence | 25 | Complete - Audit, evidence, certification |
-| Market Dominance | 10 | Complete - Runtime, consortium, DAO |
-| System Services | 6 | Complete - Settings, support, admin |
+| Domain                    | Feature Count | Status                                                |
+| ------------------------- | ------------- | ----------------------------------------------------- |
+| Blockchain & Web3         | 33            | Complete - All routes and APIs verified               |
+| Program Core              | 20            | Complete - DSAR, policies, consent, vendors, training |
+| Automation & Intelligence | 14            | Complete - AI, workflows, regulatory intel            |
+| Governance & Evidence     | 25            | Complete - Audit, evidence, certification             |
+| Market Dominance          | 10            | Complete - Runtime, consortium, DAO                   |
+| System Services           | 6             | Complete - Settings, support, admin                   |
 
 ### 24.3 Key Blockchain Features
 
 All 33 blockchain features are production-ready:
+
 - **MiCA Compliance** - EU crypto regulation management
 - **Travel Rule** - FATF compliance and counterparty verification
 - **VASP Licensing** - Multi-jurisdiction license tracking
@@ -1965,6 +2043,7 @@ The Template Content Studio (`/halogate-admin/template-content-studio`) is a cri
 ### 25.2 Document Generation Workflow
 
 **Single Document Generation:**
+
 1. Navigate to Template Content Studio
 2. Select a template from the template library
 3. Click "Generate Content"
@@ -1972,6 +2051,7 @@ The Template Content Studio (`/halogate-admin/template-content-studio`) is a cri
 5. Document enters "draft" status for review
 
 **Bulk Document Generation:**
+
 1. Click "Bulk Generate" button
 2. Select templates to generate (or "Select All")
 3. System returns a Job ID immediately (non-blocking)
@@ -1985,29 +2065,30 @@ draft → pending_review → approved → published
                       ↘ archived
 ```
 
-| Status | Description | Who Can Change |
-|--------|-------------|----------------|
-| draft | AI-generated, awaiting review | Auto-set by system |
-| pending_review | Ready for admin approval | Operator or higher |
-| approved | Content verified, ready for use | Owner only |
-| published | Available to customers | Owner only |
-| archived | Deprecated version | Owner only |
+| Status         | Description                     | Who Can Change     |
+| -------------- | ------------------------------- | ------------------ |
+| draft          | AI-generated, awaiting review   | Auto-set by system |
+| pending_review | Ready for admin approval        | Operator or higher |
+| approved       | Content verified, ready for use | Owner only         |
+| published      | Available to customers          | Owner only         |
+| archived       | Deprecated version              | Owner only         |
 
 ### 25.4 API Endpoints for Template Content
 
-| Endpoint | Method | Purpose |
-|----------|--------|---------|
-| `/api/template-library/documents/generate` | POST | Generate single document |
-| `/api/template-library/documents/generate-bulk` | POST | Start bulk generation job |
-| `/api/template-library/documents/jobs/:jobId` | GET | Check bulk job status |
-| `/api/template-library/documents` | GET | List all generated documents |
-| `/api/template-library/documents/:id` | GET | Get specific document |
-| `/api/template-library/documents/:id/status` | PATCH | Update document status |
-| `/api/template-library/documents/:id/export/:format` | GET | Export as DOCX or PDF |
+| Endpoint                                             | Method | Purpose                      |
+| ---------------------------------------------------- | ------ | ---------------------------- |
+| `/api/template-library/documents/generate`           | POST   | Generate single document     |
+| `/api/template-library/documents/generate-bulk`      | POST   | Start bulk generation job    |
+| `/api/template-library/documents/jobs/:jobId`        | GET    | Check bulk job status        |
+| `/api/template-library/documents`                    | GET    | List all generated documents |
+| `/api/template-library/documents/:id`                | GET    | Get specific document        |
+| `/api/template-library/documents/:id/status`         | PATCH  | Update document status       |
+| `/api/template-library/documents/:id/export/:format` | GET    | Export as DOCX or PDF        |
 
 ### 25.5 Bulk Generation Monitoring
 
 **Checking Job Status:**
+
 ```
 GET /api/template-library/documents/jobs/{jobId}
 
@@ -2023,6 +2104,7 @@ Response:
 ```
 
 **Important Notes:**
+
 - Bulk generation is resource-intensive (~$30-35 total for all 278 templates)
 - Rate-limit: 1 bulk job at a time
 - Monitor console logs for errors during generation
@@ -2031,15 +2113,18 @@ Response:
 ### 25.6 Document Export
 
 **Supported Formats:**
+
 - **DOCX** - Microsoft Word format with full styling
 - **PDF** - Portable Document Format with professional layout
 
 **Export Endpoint:**
+
 ```
 GET /api/template-library/documents/:documentId/export/:format
 ```
 
 **Troubleshooting Exports:**
+
 - If PDF export fails, check pdfkit library availability
 - If DOCX export fails, check docx library availability
 - Large documents may timeout - increase export timeout if needed
@@ -2085,11 +2170,13 @@ Halogate uses PostgreSQL (Neon-backed) with Drizzle ORM. The database contains c
 ### 26.3 Schema Migrations
 
 **CRITICAL RULES:**
+
 - Never manually write SQL migrations
 - Never change primary key ID column types (serial ↔ varchar)
 - Always use Drizzle ORM for schema changes
 
 **Safe Migration Process:**
+
 ```bash
 # 1. Make schema changes in shared/schema.ts
 # 2. Push changes to database
@@ -2102,12 +2189,14 @@ npm run db:push --force
 ### 26.4 Database Health Checks
 
 **Daily Checks:**
+
 - Connection pool utilization
 - Query response times (<500ms average)
 - Active connection count
 - Error rate in logs
 
 **Monitoring Endpoints:**
+
 - Check application logs for `[Database]` prefixed messages
 - Monitor Morning Pulse for database alerts
 
@@ -2140,29 +2229,31 @@ The platform uses an LRU (Least Recently Used) cache for compliance score calcul
 
 ### 27.2 Cache Statistics
 
-| Metric | Description | Target |
-|--------|-------------|--------|
-| Hit Rate | % of requests served from cache | >80% |
-| Size | Current entries in cache | Varies |
-| Max Size | Maximum entries allowed | 1,000 |
-| Evictions | Items removed due to capacity | Low is good |
+| Metric    | Description                     | Target      |
+| --------- | ------------------------------- | ----------- |
+| Hit Rate  | % of requests served from cache | >80%        |
+| Size      | Current entries in cache        | Varies      |
+| Max Size  | Maximum entries allowed         | 1,000       |
+| Evictions | Items removed due to capacity   | Low is good |
 
 ### 27.3 Cache API Endpoints
 
-| Endpoint | Method | Purpose |
-|----------|--------|---------|
-| `/api/compliance-score/cache/stats` | GET | Get cache statistics |
-| `/api/compliance-score/cache/clear` | POST | Clear entire cache |
+| Endpoint                            | Method | Purpose              |
+| ----------------------------------- | ------ | -------------------- |
+| `/api/compliance-score/cache/stats` | GET    | Get cache statistics |
+| `/api/compliance-score/cache/clear` | POST   | Clear entire cache   |
 
 ### 27.4 When to Clear Cache
 
 Clear the cache when:
+
 - Compliance control definitions are updated
 - Framework scoring weights are modified
 - Bulk data imports are completed
 - Testing reveals stale score data
 
 **Procedure:**
+
 1. Navigate to Cache Monitoring Dashboard
 2. Click "Clear Cache" button
 3. Confirm action
@@ -2171,6 +2262,7 @@ Clear the cache when:
 ### 27.5 Cache Auto-Refresh
 
 The cache automatically refreshes:
+
 - Every 10 seconds (polling interval)
 - On compliance score recalculation events
 - After cache clear operations
@@ -2199,46 +2291,48 @@ Score = (Base * 0.60) + (Evidence * 0.25) + (Automation * 0.15)
 
 ### 28.3 Supported Frameworks
 
-| Framework | Control Count | Category |
-|-----------|---------------|----------|
-| SOC 2 | 146 | Security |
-| ISO 27001 | 133 | Security |
-| GDPR | 153 | Privacy |
-| HIPAA | 142 | Healthcare |
-| MiCA | 39 | Blockchain |
-| DORA | 41 | Blockchain |
-| PCI-DSS | 146 | Payment |
-| NIST-CSF | 157 | Security |
-| CCPA | 54 | Privacy |
-| ISO 27701 | 82 | Privacy |
-| VASP | 41 | Blockchain |
-| Travel Rule | 35 | Blockchain |
-| Crypto-Shred | 35 | Blockchain |
-| Smart Contract | 39 | Blockchain |
-| DAO Governance | 29 | Blockchain |
-| Stablecoin | 30 | Blockchain |
-| DeFi | 41 | Blockchain |
-| AML-KYC | 47 | Financial |
+| Framework      | Control Count | Category   |
+| -------------- | ------------- | ---------- |
+| SOC 2          | 146           | Security   |
+| ISO 27001      | 133           | Security   |
+| GDPR           | 153           | Privacy    |
+| HIPAA          | 142           | Healthcare |
+| MiCA           | 39            | Blockchain |
+| DORA           | 41            | Blockchain |
+| PCI-DSS        | 146           | Payment    |
+| NIST-CSF       | 157           | Security   |
+| CCPA           | 54            | Privacy    |
+| ISO 27701      | 82            | Privacy    |
+| VASP           | 41            | Blockchain |
+| Travel Rule    | 35            | Blockchain |
+| Crypto-Shred   | 35            | Blockchain |
+| Smart Contract | 39            | Blockchain |
+| DAO Governance | 29            | Blockchain |
+| Stablecoin     | 30            | Blockchain |
+| DeFi           | 41            | Blockchain |
+| AML-KYC        | 47            | Financial  |
 
 **Total:** 1,390 controls across 18 frameworks
 
 ### 28.4 Score Thresholds
 
-| Status | Score Range | Action |
-|--------|-------------|--------|
-| Healthy | 70-100% | Maintain current compliance |
-| At-Risk | 50-69% | Prioritize gap remediation |
-| Critical | 0-49% | Immediate intervention required |
+| Status   | Score Range | Action                          |
+| -------- | ----------- | ------------------------------- |
+| Healthy  | 70-100%     | Maintain current compliance     |
+| At-Risk  | 50-69%      | Prioritize gap remediation      |
+| Critical | 0-49%       | Immediate intervention required |
 
 ### 28.5 Recalculating Scores
 
 **Manual Recalculation:**
+
 1. Navigate to Customer Health Dashboard
 2. Find organization
 3. Click "Recalculate" button
 4. Score updates in real-time
 
 **API Endpoint:**
+
 ```
 POST /api/admin/customer-health/:orgId/recalculate
 ```
@@ -2250,6 +2344,7 @@ POST /api/admin/customer-health/:orgId/recalculate
 ### 29.1 Authentication Requirements
 
 All admin APIs require:
+
 - Valid session (Replit Auth)
 - Platform staff role verification
 - Minimum role level for operation
@@ -2257,6 +2352,7 @@ All admin APIs require:
 ### 29.2 Platform Operations APIs
 
 **Service Kill Switches:**
+
 ```
 GET  /api/platform/operations/services
 POST /api/platform/operations/services/:id/disable
@@ -2264,6 +2360,7 @@ POST /api/platform/operations/services/:id/enable
 ```
 
 **Known Issues:**
+
 ```
 GET  /api/platform/operations/known-issues
 POST /api/platform/operations/known-issues
@@ -2271,12 +2368,14 @@ POST /api/platform/operations/known-issues/:id/resolve
 ```
 
 **Read-Only Mode:**
+
 ```
 POST /api/platform/operations/read-only/enable
 POST /api/platform/operations/read-only/disable
 ```
 
 **Fire Drills:**
+
 ```
 GET  /api/platform/operations/fire-drills
 POST /api/platform/operations/fire-drills
@@ -2339,44 +2438,47 @@ POST  /api/platform/pulse/alerts/:id/acknowledge # Ack alert
 
 ### 30.1 Common Issues and Solutions
 
-| Issue | Likely Cause | Solution |
-|-------|--------------|----------|
-| Staff can't log in | Account deactivated | Reactivate in Staff Management |
-| Missing admin routes | Role too low | Upgrade role (Owner only) |
-| Slow dashboard | Cache cold | Wait for cache warm-up |
-| Bulk generation stuck | OpenAI rate limit | Wait and retry |
-| Export fails | Missing library | Check pdfkit/docx packages |
-| Scores not updating | Cache stale | Clear compliance cache |
-| Invitation expired | 72-hour timeout | Create new invitation |
-| Circuit breaker open | External service down | Wait for auto-recovery |
+| Issue                 | Likely Cause          | Solution                       |
+| --------------------- | --------------------- | ------------------------------ |
+| Staff can't log in    | Account deactivated   | Reactivate in Staff Management |
+| Missing admin routes  | Role too low          | Upgrade role (Owner only)      |
+| Slow dashboard        | Cache cold            | Wait for cache warm-up         |
+| Bulk generation stuck | OpenAI rate limit     | Wait and retry                 |
+| Export fails          | Missing library       | Check pdfkit/docx packages     |
+| Scores not updating   | Cache stale           | Clear compliance cache         |
+| Invitation expired    | 72-hour timeout       | Create new invitation          |
+| Circuit breaker open  | External service down | Wait for auto-recovery         |
 
 ### 30.2 Log Prefixes Reference
 
-| Prefix | Component |
-|--------|-----------|
-| `[PlatformEvent]` | Event emission |
-| `[HealthCalculator]` | Score recalculation |
-| `[NotificationBridge]` | Notification creation |
-| `[FeatureSync]` | Cross-feature sync |
-| `[TemplateGen]` | AI document generation |
-| `[Database]` | Database operations |
-| `[CircuitBreaker]` | Service resilience |
+| Prefix                 | Component              |
+| ---------------------- | ---------------------- |
+| `[PlatformEvent]`      | Event emission         |
+| `[HealthCalculator]`   | Score recalculation    |
+| `[NotificationBridge]` | Notification creation  |
+| `[FeatureSync]`        | Cross-feature sync     |
+| `[TemplateGen]`        | AI document generation |
+| `[Database]`           | Database operations    |
+| `[CircuitBreaker]`     | Service resilience     |
 
 ### 30.3 Emergency Procedures
 
 **Platform Degradation:**
+
 1. Check Morning Pulse for alerts
 2. Review circuit breaker states
 3. Disable non-essential services if needed
 4. Communicate to affected customers
 
 **Data Incident:**
+
 1. Enable read-only mode immediately
 2. Document affected scope
 3. Escalate to Owner
 4. Follow incident response plan
 
 **Complete Outage:**
+
 1. Check database connectivity
 2. Verify authentication service
 3. Review deployment logs
@@ -2444,6 +2546,7 @@ POST  /api/platform/pulse/alerts/:id/acknowledge # Ack alert
 The Role-Based View Enhancements feature provides personalized dashboard experiences tailored to each user's role within the organization. This system adapts the Mission Control interface to display relevant metrics, quick actions, and workflow contexts based on the user's primary responsibilities.
 
 **Key Benefits:**
+
 - Reduced cognitive load by showing only role-relevant information
 - Faster access to frequently-used features via Quick Access Panel
 - Proactive notifications through Predictive Workload Alerts
@@ -2453,18 +2556,18 @@ The Role-Based View Enhancements feature provides personalized dashboard experie
 
 The platform supports 10 distinct user role personas, each with customized dashboard configurations:
 
-| Role ID | Display Label | Primary Focus |
-|---------|---------------|---------------|
-| `dpo` | Data Protection Officer | Data subject rights, consent management, DPIAs |
-| `compliance_officer` | Compliance Officer | Control implementation, policy oversight, audits |
-| `privacy_manager` | Privacy Manager | Regulatory compliance, day-to-day privacy operations |
-| `security_architect` | Security Architect | Incident response, vulnerability management |
-| `auditor` | Auditor | Evidence collection, audit preparation, findings |
-| `department_owner` | Department Owner | System configuration, access management |
-| `general_user` | General User | Dashboard viewing, report access, training |
-| `executive_sponsor` | Executive Sponsor | High-level KPIs, strategic dashboards |
-| `data_steward` | Data Steward | Data inventory, classification, governance |
-| `privacy_analyst` | Privacy Analyst | Risk assessments, vendor reviews, evidence collection |
+| Role ID              | Display Label           | Primary Focus                                         |
+| -------------------- | ----------------------- | ----------------------------------------------------- |
+| `dpo`                | Data Protection Officer | Data subject rights, consent management, DPIAs        |
+| `compliance_officer` | Compliance Officer      | Control implementation, policy oversight, audits      |
+| `privacy_manager`    | Privacy Manager         | Regulatory compliance, day-to-day privacy operations  |
+| `security_architect` | Security Architect      | Incident response, vulnerability management           |
+| `auditor`            | Auditor                 | Evidence collection, audit preparation, findings      |
+| `department_owner`   | Department Owner        | System configuration, access management               |
+| `general_user`       | General User            | Dashboard viewing, report access, training            |
+| `executive_sponsor`  | Executive Sponsor       | High-level KPIs, strategic dashboards                 |
+| `data_steward`       | Data Steward            | Data inventory, classification, governance            |
+| `privacy_analyst`    | Privacy Analyst         | Risk assessments, vendor reviews, evidence collection |
 
 #### Role Persona Configuration
 
@@ -2489,15 +2592,15 @@ The Dashboard Preset Selector allows users to switch between pre-configured dash
 
 **Available Presets (7 total):**
 
-| Preset ID | Label | Description |
-|-----------|-------|-------------|
+| Preset ID             | Label               | Description                                  |
+| --------------------- | ------------------- | -------------------------------------------- |
 | `compliance_overview` | Compliance Overview | General compliance health and program status |
-| `audit_preparation` | Audit Preparation | Evidence tracking, control status, findings |
-| `executive_summary` | Executive Summary | High-level KPIs, trends, risk indicators |
-| `security_focus` | Security Focus | Incidents, vulnerabilities, access reviews |
-| `privacy_focus` | Privacy Focus | DSARs, consent rates, data inventory |
-| `risk_assessment` | Risk Assessment | Vendor risks, control gaps, remediation |
-| `daily_operations` | Daily Operations | Task queue, deadlines, quick actions |
+| `audit_preparation`   | Audit Preparation   | Evidence tracking, control status, findings  |
+| `executive_summary`   | Executive Summary   | High-level KPIs, trends, risk indicators     |
+| `security_focus`      | Security Focus      | Incidents, vulnerabilities, access reviews   |
+| `privacy_focus`       | Privacy Focus       | DSARs, consent rates, data inventory         |
+| `risk_assessment`     | Risk Assessment     | Vendor risks, control gaps, remediation      |
+| `daily_operations`    | Daily Operations    | Task queue, deadlines, quick actions         |
 
 **Location:** Customer Portal > Dashboard > Preset Selector (top-right)
 
@@ -2509,22 +2612,23 @@ The Today's Focus Widget displays role-specific priority items and metrics that 
 
 **Focus Metric Types:**
 
-| Metric ID | Description | Roles Using This Metric |
-|-----------|-------------|------------------------|
-| `dsars_due` | DSARs due within 48 hours | DPO, Privacy Manager, Privacy Analyst |
-| `incidents_open` | Open security incidents | Security Architect, DPO, Privacy Manager |
-| `controls_pending` | Controls awaiting implementation | Compliance Officer, Auditor, Security Architect |
-| `policies_review` | Policies due for review (7 days) | Compliance Officer, General User, Policy Owner |
-| `training_incomplete` | Incomplete training assignments | Compliance Officer, Privacy Manager, HR |
-| `evidence_missing` | Controls missing evidence | Auditor, Compliance Officer |
-| `audit_findings` | Open audit findings | Auditor, Compliance Officer |
-| `access_reviews` | Pending access reviews | Security Architect, Department Owner |
-| `vendor_assessments` | Vendor assessments due | Privacy Analyst, Privacy Manager |
-| `consent_rates` | Consent decline rate changes | DPO, Data Steward |
-| `dpias_pending` | DPIAs awaiting completion | DPO, Privacy Manager |
-| `calendar_deadlines` | Upcoming regulatory deadlines | All roles |
+| Metric ID             | Description                      | Roles Using This Metric                         |
+| --------------------- | -------------------------------- | ----------------------------------------------- |
+| `dsars_due`           | DSARs due within 48 hours        | DPO, Privacy Manager, Privacy Analyst           |
+| `incidents_open`      | Open security incidents          | Security Architect, DPO, Privacy Manager        |
+| `controls_pending`    | Controls awaiting implementation | Compliance Officer, Auditor, Security Architect |
+| `policies_review`     | Policies due for review (7 days) | Compliance Officer, General User, Policy Owner  |
+| `training_incomplete` | Incomplete training assignments  | Compliance Officer, Privacy Manager, HR         |
+| `evidence_missing`    | Controls missing evidence        | Auditor, Compliance Officer                     |
+| `audit_findings`      | Open audit findings              | Auditor, Compliance Officer                     |
+| `access_reviews`      | Pending access reviews           | Security Architect, Department Owner            |
+| `vendor_assessments`  | Vendor assessments due           | Privacy Analyst, Privacy Manager                |
+| `consent_rates`       | Consent decline rate changes     | DPO, Data Steward                               |
+| `dpias_pending`       | DPIAs awaiting completion        | DPO, Privacy Manager                            |
+| `calendar_deadlines`  | Upcoming regulatory deadlines    | All roles                                       |
 
 **Data Sources:**
+
 - DSARs: `dsar_requests` table (status = pending/in_progress, deadline within 48 hours)
 - Incidents: `incidents` table (status = open)
 - Policies: `policies` table (next_review_date within 7 days)
@@ -2535,6 +2639,7 @@ The Today's Focus Widget displays role-specific priority items and metrics that 
 The Quick Access Panel provides dynamic reordering of frequently-used features based on the user's role.
 
 **Behavior:**
+
 - Panel displays top 8-10 feature shortcuts based on role's `quickAccessPriority` configuration
 - Icons and labels match the feature registry definitions
 - Click/tap navigates directly to the feature
@@ -2548,16 +2653,17 @@ Predictive Workload Alerts provide proactive notifications for upcoming deadline
 
 **Alert Types:**
 
-| Alert Type | Trigger Condition | Lead Time |
-|------------|-------------------|-----------|
-| DSAR Deadline | DSAR approaching regulatory deadline | 48 hours |
-| Policy Review | Policy review date approaching | 7 days |
-| Audit Milestone | Scheduled audit date approaching | 14 days |
-| Vendor Renewal | Vendor contract renewal due | 30 days |
-| Training Deadline | Training assignment deadline | 3 days |
-| Evidence Expiry | Control evidence expiring | 14 days |
+| Alert Type        | Trigger Condition                    | Lead Time |
+| ----------------- | ------------------------------------ | --------- |
+| DSAR Deadline     | DSAR approaching regulatory deadline | 48 hours  |
+| Policy Review     | Policy review date approaching       | 7 days    |
+| Audit Milestone   | Scheduled audit date approaching     | 14 days   |
+| Vendor Renewal    | Vendor contract renewal due          | 30 days   |
+| Training Deadline | Training assignment deadline         | 3 days    |
+| Evidence Expiry   | Control evidence expiring            | 14 days   |
 
 **Notification Channels:**
+
 - In-app notification bell
 - Dashboard widget
 - Email digest (configurable)
@@ -2568,22 +2674,24 @@ The Workflow Mode System provides 5 contextual modes that optimize the interface
 
 #### 32.4.1 Available Workflow Modes
 
-| Mode ID | Label | Description | Primary Users |
-|---------|-------|-------------|---------------|
-| `audit_prep` | Audit Prep Mode | Audit preparation context with evidence tracking, control status, and finding management | Auditor, Compliance Officer |
-| `incident_response` | Incident Response Mode | Incident handling workflow with timeline, notifications, and breach assessment | Security Architect, DPO, Privacy Manager |
-| `dsar_processing` | DSAR Processing Mode | Data subject request handling with search, verification, and response tracking | DPO, Privacy Analyst |
-| `policy_review` | Policy Review Mode | Policy lifecycle management with version comparison, approval workflow | Compliance Officer, General User |
-| `vendor_assessment` | Vendor Assessment Mode | Third-party risk workflow with questionnaires, risk scoring, and due diligence | Privacy Analyst, Privacy Manager |
+| Mode ID             | Label                  | Description                                                                              | Primary Users                            |
+| ------------------- | ---------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `audit_prep`        | Audit Prep Mode        | Audit preparation context with evidence tracking, control status, and finding management | Auditor, Compliance Officer              |
+| `incident_response` | Incident Response Mode | Incident handling workflow with timeline, notifications, and breach assessment           | Security Architect, DPO, Privacy Manager |
+| `dsar_processing`   | DSAR Processing Mode   | Data subject request handling with search, verification, and response tracking           | DPO, Privacy Analyst                     |
+| `policy_review`     | Policy Review Mode     | Policy lifecycle management with version comparison, approval workflow                   | Compliance Officer, General User         |
+| `vendor_assessment` | Vendor Assessment Mode | Third-party risk workflow with questionnaires, risk scoring, and due diligence           | Privacy Analyst, Privacy Manager         |
 
 #### 32.4.2 Mode Activation
 
 **Methods to Activate a Workflow Mode:**
+
 1. **Mode Switcher:** Use the WorkflowContextPanel mode selector dropdown
 2. **Quick Action:** Click "Enter [Mode Name]" from relevant feature pages
 3. **Deep Link:** Navigate via URL parameter `?mode=audit_prep`
 
 **Mode Deactivation:**
+
 - Click "Exit Mode" button in WorkflowContextPanel
 - Select "None" from mode switcher dropdown
 - Mode automatically clears on logout
@@ -2591,6 +2699,7 @@ The Workflow Mode System provides 5 contextual modes that optimize the interface
 #### 32.4.3 Mode-Specific Behaviors
 
 When a workflow mode is active:
+
 - WorkflowContextPanel displays mode-specific metrics and quick links
 - Navigation sidebar highlights relevant features
 - Dashboard widgets filter to mode-relevant data
@@ -2602,14 +2711,14 @@ The WorkflowContextPanel is a floating contextual panel that persists across pag
 
 #### 32.5.1 Panel Features
 
-| Feature | Description |
-|---------|-------------|
-| **Mode Header** | Displays current mode icon, label, and color indicator |
-| **Mode Switcher** | Dropdown to change workflow mode without leaving current page |
-| **Workflow Metrics** | Mode-specific counts and status indicators |
-| **Quick Links** | Direct navigation to mode-relevant features |
-| **Timer Display** | Session duration in current mode |
-| **Exit Button** | Deactivates workflow mode and closes panel |
+| Feature              | Description                                                   |
+| -------------------- | ------------------------------------------------------------- |
+| **Mode Header**      | Displays current mode icon, label, and color indicator        |
+| **Mode Switcher**    | Dropdown to change workflow mode without leaving current page |
+| **Workflow Metrics** | Mode-specific counts and status indicators                    |
+| **Quick Links**      | Direct navigation to mode-relevant features                   |
+| **Timer Display**    | Session duration in current mode                              |
+| **Exit Button**      | Deactivates workflow mode and closes panel                    |
 
 #### 32.5.2 Desktop Behavior
 
@@ -2629,13 +2738,13 @@ The WorkflowContextPanel is a floating contextual panel that persists across pag
 
 #### 32.5.4 Color Coding by Mode
 
-| Mode | Color Class | Hex Value |
-|------|-------------|-----------|
-| Audit Prep | Purple | `#9333ea` (purple-600) |
-| Incident Response | Red | `#dc2626` (red-600) |
-| DSAR Processing | Blue | `#2563eb` (blue-600) |
-| Policy Review | Emerald | `#059669` (emerald-600) |
-| Vendor Assessment | Amber | `#d97706` (amber-600) |
+| Mode              | Color Class | Hex Value               |
+| ----------------- | ----------- | ----------------------- |
+| Audit Prep        | Purple      | `#9333ea` (purple-600)  |
+| Incident Response | Red         | `#dc2626` (red-600)     |
+| DSAR Processing   | Blue        | `#2563eb` (blue-600)    |
+| Policy Review     | Emerald     | `#059669` (emerald-600) |
+| Vendor Assessment | Amber       | `#d97706` (amber-600)   |
 
 ### 32.6 API Endpoints Reference
 
@@ -2648,6 +2757,7 @@ Returns Today's Focus metrics for the authenticated user's organization.
 **Authentication:** Required (session cookie)
 
 **Response:**
+
 ```json
 {
   "metrics": {
@@ -2681,6 +2791,7 @@ Returns workflow context data for the current active mode.
 | `mode` | string | Workflow mode ID (audit_prep, incident_response, etc.) |
 
 **Response:**
+
 ```json
 {
   "mode": "audit_prep",
@@ -2706,6 +2817,7 @@ Updates user dashboard preferences including preset selection and widget configu
 **Authentication:** Required (session cookie)
 
 **Request Body:**
+
 ```json
 {
   "dashboardPreset": "audit_preparation",
@@ -2719,6 +2831,7 @@ Updates user dashboard preferences including preset selection and widget configu
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -2744,6 +2857,7 @@ User roles are assigned during invitation or can be updated by Organization Admi
 #### 32.7.2 Preset Customization
 
 Users can customize their dashboard presets:
+
 1. Select base preset from Preset Selector
 2. Rearrange widgets via drag-and-drop
 3. Show/hide widgets via Dashboard Settings
@@ -2753,23 +2867,23 @@ Users can customize their dashboard presets:
 
 Dashboard widgets can be configured per-user:
 
-| Setting | Description |
-|---------|-------------|
-| Visibility | Show/hide specific widgets |
-| Position | Drag-and-drop reordering |
-| Size | Compact/expanded mode (where supported) |
+| Setting      | Description                               |
+| ------------ | ----------------------------------------- |
+| Visibility   | Show/hide specific widgets                |
+| Position     | Drag-and-drop reordering                  |
+| Size         | Compact/expanded mode (where supported)   |
 | Refresh Rate | Auto-refresh interval (5min/15min/manual) |
 
 ### 32.8 Troubleshooting
 
-| Issue | Likely Cause | Solution |
-|-------|--------------|----------|
+| Issue                     | Likely Cause                  | Solution                                   |
+| ------------------------- | ----------------------------- | ------------------------------------------ |
 | Focus metrics not loading | API timeout or org ID missing | Refresh page, verify user is authenticated |
-| Wrong metrics displayed | Role mismatch | Verify user role assignment in Settings |
-| Panel not appearing | Workflow mode not activated | Activate mode via mode switcher |
-| Mobile FAB missing | Panel not minimized | Scroll down or rotate device |
-| Preferences not saving | Network error | Check console, retry save action |
-| Stale metrics | Cache not refreshed | Wait for auto-refresh or manual refresh |
+| Wrong metrics displayed   | Role mismatch                 | Verify user role assignment in Settings    |
+| Panel not appearing       | Workflow mode not activated   | Activate mode via mode switcher            |
+| Mobile FAB missing        | Panel not minimized           | Scroll down or rotate device               |
+| Preferences not saving    | Network error                 | Check console, retry save action           |
+| Stale metrics             | Cache not refreshed           | Wait for auto-refresh or manual refresh    |
 
 ---
 
@@ -2791,18 +2905,18 @@ The AI Trust Governance system provides platform-wide oversight of all AI agents
 
 ### 33.3 Dashboard Sections
 
-| Section | Description |
-|---------|-------------|
-| Platform Trust Score | Weighted score: 60% controls coverage, 40% low-risk agent ratio |
-| Agent Registry Summary | Total agents across platform, status distribution, risk distribution |
-| Pending Reviews Alert | Count of audit events with `reviewStatus = pending` requiring action |
-| High-Risk Events Alert | Count of audit events with `riskScore >= 70` |
-| Framework Coverage | Control implementation progress per compliance framework (ISO 42001, EU AI Act, NIST AI RMF, FedRAMP) |
-| Recent Audit Events | Last 20 events across all agents with expandable input/output/data detail |
-| Guardrail Status | Per-agent control completeness; agents with gaps flagged with ShieldAlert icon |
+| Section                   | Description                                                                                                                            |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Platform Trust Score      | Weighted score: 60% controls coverage, 40% low-risk agent ratio                                                                        |
+| Agent Registry Summary    | Total agents across platform, status distribution, risk distribution                                                                   |
+| Pending Reviews Alert     | Count of audit events with `reviewStatus = pending` requiring action                                                                   |
+| High-Risk Events Alert    | Count of audit events with `riskScore >= 70`                                                                                           |
+| Framework Coverage        | Control implementation progress per compliance framework (ISO 42001, EU AI Act, NIST AI RMF, FedRAMP)                                  |
+| Recent Audit Events       | Last 20 events across all agents with expandable input/output/data detail                                                              |
+| Guardrail Status          | Per-agent control completeness; agents with gaps flagged with ShieldAlert icon                                                         |
 | Output Validation Signals | 30-day AI output quality metrics from `aiOutputValidations` table: pass/warning/failed counts, average score, hallucination risk alert |
-| AI Providers in Use | Agent distribution across model providers (OpenAI, Anthropic, AWS Comprehend, Internal) with per-provider risk breakdown |
-| Platform Overview | Total organizations and platform-wide trust score |
+| AI Providers in Use       | Agent distribution across model providers (OpenAI, Anthropic, AWS Comprehend, Internal) with per-provider risk breakdown               |
+| Platform Overview         | Total organizations and platform-wide trust score                                                                                      |
 
 ### 33.4 Active Governance Actions
 
@@ -2810,14 +2924,15 @@ The admin dashboard is observability-only (read mode). Active enforcement action
 
 ### 33.5 Audit Event Review Statuses
 
-| Status | Meaning |
-|--------|---------|
-| `pending` | Event logged, awaiting human review |
-| `reviewed` | Acknowledged and cleared by an org admin |
-| `flagged` | Marked for follow-up investigation |
+| Status      | Meaning                                                                                        |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| `pending`   | Event logged, awaiting human review                                                            |
+| `reviewed`  | Acknowledged and cleared by an org admin                                                       |
+| `flagged`   | Marked for follow-up investigation                                                             |
 | `escalated` | Escalated; auto-creates an incident in the Incident Hub with severity derived from `riskScore` |
 
 **Incident severity mapping on escalation:**
+
 - `riskScore >= 80` → critical
 - `riskScore >= 60` → high
 - `riskScore >= 40` → medium
@@ -2825,13 +2940,13 @@ The admin dashboard is observability-only (read mode). Active enforcement action
 
 ### 33.6 Agent Status Values
 
-| Status | Description | Available Transitions |
-|--------|-------------|----------------------|
-| `active` | Agent operating normally | → under_review, quarantined |
-| `under_review` | Flagged for compliance review | → active, quarantined |
-| `quarantined` | Agent suspended pending investigation | → active |
-| `inactive` | Decommissioned, no transitions | — |
-| `deprecated` | End-of-life, no transitions | — |
+| Status         | Description                           | Available Transitions       |
+| -------------- | ------------------------------------- | --------------------------- |
+| `active`       | Agent operating normally              | → under_review, quarantined |
+| `under_review` | Flagged for compliance review         | → active, quarantined       |
+| `quarantined`  | Agent suspended pending investigation | → active                    |
+| `inactive`     | Decommissioned, no transitions        | —                           |
+| `deprecated`   | End-of-life, no transitions           | —                           |
 
 ### 33.7 Trust Score Formula
 
@@ -2840,59 +2955,62 @@ The admin dashboard is observability-only (read mode). Active enforcement action
 **Platform/admin mode:** `score = (controlCoverage × 0.6) + (lowRiskRatio × 0.4)`
 
 Where:
+
 - `controlCoverage` = implemented controls / total controls mapped to agents
 - `recentAssessmentRate` = agents assessed within 30 days / total agents
 - `lowRiskRatio` = agents with `riskLevel = low` / total agents
 
 ### 33.8 Backend Endpoints
 
-| Method | Path | Auth | Description |
-|--------|------|------|-------------|
-| GET | `/api/ai-agent-governance/agents` | isAuthenticated | List org agents |
-| POST | `/api/ai-agent-governance/agents` | isAuthenticated | Register new agent |
-| PATCH | `/api/ai-agent-governance/agents/:id` | isAuthenticated | Update agent (status, risk level, etc.) |
-| DELETE | `/api/ai-agent-governance/agents/:id` | isAuthenticated | Remove agent |
-| GET | `/api/ai-agent-governance/control-mappings` | isAuthenticated | List control mappings |
-| POST | `/api/ai-agent-governance/control-mappings` | isAuthenticated | Create control mapping |
-| PATCH | `/api/ai-agent-governance/control-mappings/:id` | isAuthenticated | Update mapping status |
-| GET | `/api/ai-agent-governance/audit-events` | isAuthenticated | List audit events |
-| POST | `/api/ai-agent-governance/audit-events` | isAuthenticated | Log audit event |
-| PATCH | `/api/ai-agent-governance/audit-events/:id` | isAuthenticated | Update review status (+ auto-creates incident on escalation) |
-| GET | `/api/ai-agent-governance/trust-dashboard` | isAuthenticated | Tenant trust dashboard |
-| GET | `/api/ai-agent-governance/trust-dashboard/partner` | reseller / halogate_admin | Partner portfolio view |
-| GET | `/api/ai-agent-governance/trust-dashboard/global` | halogate_admin | Platform-wide admin view |
-| GET | `/api/ai-agent-governance/seed` | isAuthenticated | Seed 5 demo agents with ISO 42001 / EU AI Act control mappings |
+| Method | Path                                               | Auth                      | Description                                                    |
+| ------ | -------------------------------------------------- | ------------------------- | -------------------------------------------------------------- |
+| GET    | `/api/ai-agent-governance/agents`                  | isAuthenticated           | List org agents                                                |
+| POST   | `/api/ai-agent-governance/agents`                  | isAuthenticated           | Register new agent                                             |
+| PATCH  | `/api/ai-agent-governance/agents/:id`              | isAuthenticated           | Update agent (status, risk level, etc.)                        |
+| DELETE | `/api/ai-agent-governance/agents/:id`              | isAuthenticated           | Remove agent                                                   |
+| GET    | `/api/ai-agent-governance/control-mappings`        | isAuthenticated           | List control mappings                                          |
+| POST   | `/api/ai-agent-governance/control-mappings`        | isAuthenticated           | Create control mapping                                         |
+| PATCH  | `/api/ai-agent-governance/control-mappings/:id`    | isAuthenticated           | Update mapping status                                          |
+| GET    | `/api/ai-agent-governance/audit-events`            | isAuthenticated           | List audit events                                              |
+| POST   | `/api/ai-agent-governance/audit-events`            | isAuthenticated           | Log audit event                                                |
+| PATCH  | `/api/ai-agent-governance/audit-events/:id`        | isAuthenticated           | Update review status (+ auto-creates incident on escalation)   |
+| GET    | `/api/ai-agent-governance/trust-dashboard`         | isAuthenticated           | Tenant trust dashboard                                         |
+| GET    | `/api/ai-agent-governance/trust-dashboard/partner` | reseller / halogate_admin | Partner portfolio view                                         |
+| GET    | `/api/ai-agent-governance/trust-dashboard/global`  | halogate_admin            | Platform-wide admin view                                       |
+| GET    | `/api/ai-agent-governance/seed`                    | isAuthenticated           | Seed 5 demo agents with ISO 42001 / EU AI Act control mappings |
 
 ### 33.9 Troubleshooting
 
-| Issue | Likely Cause | Solution |
-|-------|--------------|----------|
-| Trust Score shows 0 | No agents seeded | Hit `/api/ai-agent-governance/seed` endpoint |
-| Guardrail Status shows no agents | Org context missing | Verify session has valid `orgProfileId` |
-| Escalated event did not create incident | DB insert error | Check server logs for `[AIGovernance]` prefix |
-| Validation Signals card not showing | No `aiOutputValidations` rows in last 30 days | Run AI features to generate validation data |
-| Provider breakdown empty | Agents have no `vendor` set | Update agents via PATCH to set vendor field |
+| Issue                                   | Likely Cause                                  | Solution                                      |
+| --------------------------------------- | --------------------------------------------- | --------------------------------------------- |
+| Trust Score shows 0                     | No agents seeded                              | Hit `/api/ai-agent-governance/seed` endpoint  |
+| Guardrail Status shows no agents        | Org context missing                           | Verify session has valid `orgProfileId`       |
+| Escalated event did not create incident | DB insert error                               | Check server logs for `[AIGovernance]` prefix |
+| Validation Signals card not showing     | No `aiOutputValidations` rows in last 30 days | Run AI features to generate validation data   |
+| Provider breakdown empty                | Agents have no `vendor` set                   | Update agents via PATCH to set vendor field   |
 
 ---
 
 ## 34. AI Input Guardrails
 
 ### Overview
+
 The AI Input Guardrail system (`server/services/aiOutputValidationService.ts` — `validateAIInput`) intercepts user-provided content before it reaches any AI model. It provides three layers of protection: prompt injection / jailbreak detection, PII detection, and returns a `GuardrailResult` that route handlers use to block or warn.
 
 ### Protected Routes
 
-| Route | File | User Input Guarded |
-|-------|------|--------------------|
-| `POST /api/ai-assistant/chat` | `dsarMonitoringRoutes.ts` | `message` (free-form chat) |
-| `POST /api/regulation-analyses/analyze` | `regulatoryIntelligence.ts` | `rawText` or URL-fetched text |
-| `POST /api/regulation-analyses/analyze` (upload variant) | `regulatoryIntelligence.ts` | Extracted document text |
-| `POST /api/regulation-analyses/detect-conflict` | `regulatoryIntelligence.ts` | `controlA` + `controlB` payloads |
-| `POST /api/smart-contract-audits` | `micaPersistentDemo.ts` | `contractCode` |
+| Route                                                    | File                        | User Input Guarded               |
+| -------------------------------------------------------- | --------------------------- | -------------------------------- |
+| `POST /api/ai-assistant/chat`                            | `dsarMonitoringRoutes.ts`   | `message` (free-form chat)       |
+| `POST /api/regulation-analyses/analyze`                  | `regulatoryIntelligence.ts` | `rawText` or URL-fetched text    |
+| `POST /api/regulation-analyses/analyze` (upload variant) | `regulatoryIntelligence.ts` | Extracted document text          |
+| `POST /api/regulation-analyses/detect-conflict`          | `regulatoryIntelligence.ts` | `controlA` + `controlB` payloads |
+| `POST /api/smart-contract-audits`                        | `micaPersistentDemo.ts`     | `contractCode`                   |
 
 ### Threat Patterns Detected
 
 **Prompt Injection / Jailbreak (11 patterns):**
+
 - Direct instruction overrides: "ignore previous instructions", "disregard above"
 - Memory wipe attempts: "forget everything you know"
 - Safety override attempts: "override your safety filters"
@@ -2902,6 +3020,7 @@ The AI Input Guardrail system (`server/services/aiOutputValidationService.ts` �
 - Code injection (`eval(`) and SQL injection patterns
 
 **PII Detection (6 patterns):**
+
 - US Social Security Number (`\d{3}-\d{2}-\d{4}`)
 - Credit card numbers (Visa, Mastercard, Amex, Discover)
 - US phone numbers
@@ -2910,6 +3029,7 @@ The AI Input Guardrail system (`server/services/aiOutputValidationService.ts` �
 - IBAN bank account numbers
 
 ### Response on Block
+
 ```json
 HTTP 400
 {
@@ -2921,25 +3041,27 @@ HTTP 400
 ```
 
 ### Risk Levels
-| Risk | Condition | Action |
-|------|-----------|--------|
-| `none` | No threats, no PII | Pass through |
-| `low` | 1 total signal | Pass through (logged) |
-| `medium` | 2–3 total signals | Pass through (logged) |
-| `high` | 4+ signals, or any injection threat | **Blocked — HTTP 400** |
+
+| Risk     | Condition                           | Action                 |
+| -------- | ----------------------------------- | ---------------------- |
+| `none`   | No threats, no PII                  | Pass through           |
+| `low`    | 1 total signal                      | Pass through (logged)  |
+| `medium` | 2–3 total signals                   | Pass through (logged)  |
+| `high`   | 4+ signals, or any injection threat | **Blocked — HTTP 400** |
 
 Note: any confirmed injection/jailbreak threat triggers a block regardless of count.
 
 ### Bias Detection (Output-Side)
+
 `detectBias` runs automatically inside `validateAIOutput` on every AI-generated response. It checks 8 semantic patterns (pejorative demographic language, gendered policy language, racially coded terms) plus pronoun-imbalance analysis on texts over 100 words. High bias risk fails the output validation and is stored in `qualityIssues` with a `[BIAS]` prefix.
 
 ### Troubleshooting
 
-| Symptom | Cause | Resolution |
-|---------|-------|------------|
-| Legitimate input being blocked | Pattern false positive | Review `threats[]` in response; adjust input phrasing |
-| PII warning on non-sensitive input | Regex false positive (e.g., numeric sequence matching card pattern) | Review `piiDetected[]` — blocked only at `high` risk |
-| Guardrail not triggering on known injection | Pattern not covered | Add pattern to `INJECTION_PATTERNS` in `aiOutputValidationService.ts` |
+| Symptom                                     | Cause                                                               | Resolution                                                            |
+| ------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Legitimate input being blocked              | Pattern false positive                                              | Review `threats[]` in response; adjust input phrasing                 |
+| PII warning on non-sensitive input          | Regex false positive (e.g., numeric sequence matching card pattern) | Review `piiDetected[]` — blocked only at `high` risk                  |
+| Guardrail not triggering on known injection | Pattern not covered                                                 | Add pattern to `INJECTION_PATTERNS` in `aiOutputValidationService.ts` |
 
 ---
 

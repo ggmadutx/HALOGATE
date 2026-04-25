@@ -37,7 +37,13 @@ interface RegistrySeedEntry {
   jurisdiction: string;
   category: string;
   articleRanges?: { articleType: string; minNum: number; maxNum: number; description?: string }[];
-  patterns: { patternSource: string; patternFlags: string; patternType: "extract" | "validate"; description?: string; priority?: number }[];
+  patterns: {
+    patternSource: string;
+    patternFlags: string;
+    patternType: "extract" | "validate";
+    description?: string;
+    priority?: number;
+  }[];
   aliases?: string[];
 }
 
@@ -50,13 +56,29 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     jurisdiction: "European Union",
     category: "privacy",
     articleRanges: [
-      { articleType: "article",  minNum: 1,   maxNum: 99,  description: "Main articles" },
-      { articleType: "recital",  minNum: 1,   maxNum: 173, description: "Recitals" },
+      { articleType: "article", minNum: 1, maxNum: 99, description: "Main articles" },
+      { articleType: "recital", minNum: 1, maxNum: 173, description: "Recitals" },
     ],
     patterns: [
-      { patternSource: "\\bArt(?:icle)?\\.?\\s*(\\d{1,3})(?:\\s*\\(\\d+\\))*(?:\\s*\\([a-z]\\))*", patternFlags: "gi", patternType: "extract", priority: 1 },
-      { patternSource: "\\bRecital\\s*(\\d{1,3})", patternFlags: "gi", patternType: "extract", priority: 2 },
-      { patternSource: "\\bGDPR\\s+Art(?:icle)?\\.?\\s*(\\d{1,3}(?:\\s*\\(\\d+\\))*(?:\\s*\\([a-z\\]))*)", patternFlags: "gi", patternType: "extract", priority: 0 },
+      {
+        patternSource: "\\bArt(?:icle)?\\.?\\s*(\\d{1,3})(?:\\s*\\(\\d+\\))*(?:\\s*\\([a-z]\\))*",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 1,
+      },
+      {
+        patternSource: "\\bRecital\\s*(\\d{1,3})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 2,
+      },
+      {
+        patternSource:
+          "\\bGDPR\\s+Art(?:icle)?\\.?\\s*(\\d{1,3}(?:\\s*\\(\\d+\\))*(?:\\s*\\([a-z\\]))*)",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
     ],
     aliases: ["CPRA"],
   },
@@ -67,11 +89,26 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     jurisdiction: "United States — California",
     category: "privacy",
     articleRanges: [
-      { articleType: "section", minNum: 100, maxNum: 199, description: "Cal. Civ. Code sections (1798.xxx suffix)" },
+      {
+        articleType: "section",
+        minNum: 100,
+        maxNum: 199,
+        description: "Cal. Civ. Code sections (1798.xxx suffix)",
+      },
     ],
     patterns: [
-      { patternSource: "\\b(?:Section|§|Sec\\.?)\\s*1798\\.(\\d{3})", patternFlags: "gi", patternType: "extract", priority: 0 },
-      { patternSource: "\\b1798\\.(\\d{3})", patternFlags: "gi", patternType: "extract", priority: 1 },
+      {
+        patternSource: "\\b(?:Section|§|Sec\\.?)\\s*1798\\.(\\d{3})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
+      {
+        patternSource: "\\b1798\\.(\\d{3})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 1,
+      },
     ],
     aliases: ["CPRA", "CCPA CPRA"],
   },
@@ -85,8 +122,18 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
       { articleType: "section", minNum: 302, maxNum: 534, description: "45 CFR 164.xxx sections" },
     ],
     patterns: [
-      { patternSource: "\\b(?:45\\s*CFR\\s*)?(?:§\\s*)?164\\.(\\d{3})", patternFlags: "gi", patternType: "extract", priority: 0 },
-      { patternSource: "\\bPart\\s*(160|162|164)", patternFlags: "gi", patternType: "extract", priority: 1 },
+      {
+        patternSource: "\\b(?:45\\s*CFR\\s*)?(?:§\\s*)?164\\.(\\d{3})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
+      {
+        patternSource: "\\bPart\\s*(160|162|164)",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 1,
+      },
     ],
   },
   {
@@ -96,8 +143,18 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     jurisdiction: "United States",
     category: "security",
     patterns: [
-      { patternSource: "\\bCC([1-9])(?:\\.(\\d{1,2}))?", patternFlags: "gi", patternType: "extract", priority: 0 },
-      { patternSource: "\\b(A1|C1|PI1|P1)(?:\\.(\\d{1,2}))?", patternFlags: "gi", patternType: "extract", priority: 1 },
+      {
+        patternSource: "\\bCC([1-9])(?:\\.(\\d{1,2}))?",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
+      {
+        patternSource: "\\b(A1|C1|PI1|P1)(?:\\.(\\d{1,2}))?",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 1,
+      },
     ],
     aliases: ["SOC 2", "SOC2 TYPE II", "SOC 2 TYPE II"],
   },
@@ -111,7 +168,12 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
       { articleType: "annex", minNum: 5, maxNum: 18, description: "Annex A controls" },
     ],
     patterns: [
-      { patternSource: "\\b(?:Annex\\s*)?A\\.(\\d{1,2})(?:\\.(\\d{1,2})(?:\\.(\\d{1,2}))?)?", patternFlags: "gi", patternType: "extract", priority: 0 },
+      {
+        patternSource: "\\b(?:Annex\\s*)?A\\.(\\d{1,2})(?:\\.(\\d{1,2})(?:\\.(\\d{1,2}))?)?",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
     ],
     aliases: ["ISO 27001", "ISO/IEC 27001"],
   },
@@ -126,8 +188,18 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
       { articleType: "article", minNum: 1, maxNum: 149, description: "Main articles" },
     ],
     patterns: [
-      { patternSource: "\\bMiCA\\s+Art(?:icle)?\\.?\\s*(\\d{1,3})", patternFlags: "gi", patternType: "extract", priority: 0 },
-      { patternSource: "\\bArt(?:icle)?\\.?\\s*(\\d{1,3})", patternFlags: "gi", patternType: "extract", priority: 1 },
+      {
+        patternSource: "\\bMiCA\\s+Art(?:icle)?\\.?\\s*(\\d{1,3})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
+      {
+        patternSource: "\\bArt(?:icle)?\\.?\\s*(\\d{1,3})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 1,
+      },
     ],
     aliases: ["MICA", "MARKETS IN CRYPTO-ASSETS"],
   },
@@ -138,11 +210,14 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     maxArticleNum: 56,
     jurisdiction: "European Union",
     category: "security",
-    articleRanges: [
-      { articleType: "article", minNum: 1, maxNum: 56 },
-    ],
+    articleRanges: [{ articleType: "article", minNum: 1, maxNum: 56 }],
     patterns: [
-      { patternSource: "\\bDORA\\s+Art(?:icle)?\\.?\\s*(\\d{1,3})", patternFlags: "gi", patternType: "extract", priority: 0 },
+      {
+        patternSource: "\\bDORA\\s+Art(?:icle)?\\.?\\s*(\\d{1,3})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
     ],
   },
   {
@@ -152,11 +227,15 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     maxArticleNum: 46,
     jurisdiction: "European Union",
     category: "security",
-    articleRanges: [
-      { articleType: "article", minNum: 1, maxNum: 46 },
-    ],
+    articleRanges: [{ articleType: "article", minNum: 1, maxNum: 46 }],
     patterns: [
-      { patternSource: "\\bNIS\\s*2\\s+Art(?:icle)?\\.?\\s*(\\d{1,2}(?:\\.\\d{1,2})?(?:\\s*\\([a-z]\\))*)", patternFlags: "gi", patternType: "extract", priority: 0 },
+      {
+        patternSource:
+          "\\bNIS\\s*2\\s+Art(?:icle)?\\.?\\s*(\\d{1,2}(?:\\.\\d{1,2})?(?:\\s*\\([a-z]\\))*)",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
     ],
     aliases: ["NIS 2"],
   },
@@ -167,12 +246,20 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     maxArticleNum: 85,
     jurisdiction: "European Union",
     category: "ai",
-    articleRanges: [
-      { articleType: "article", minNum: 1, maxNum: 85 },
-    ],
+    articleRanges: [{ articleType: "article", minNum: 1, maxNum: 85 }],
     patterns: [
-      { patternSource: "\\b(?:EU\\s*)?AI\\s*Act\\s+Art(?:icle)?\\.?\\s*(\\d{1,3})", patternFlags: "gi", patternType: "extract", priority: 0 },
-      { patternSource: "\\b(?:EU\\s*)?AI\\s*Act\\s+Recital\\s*(\\d{1,3})", patternFlags: "gi", patternType: "extract", priority: 1 },
+      {
+        patternSource: "\\b(?:EU\\s*)?AI\\s*Act\\s+Art(?:icle)?\\.?\\s*(\\d{1,3})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
+      {
+        patternSource: "\\b(?:EU\\s*)?AI\\s*Act\\s+Recital\\s*(\\d{1,3})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 1,
+      },
     ],
     aliases: ["EU AI ACT", "AI ACT"],
   },
@@ -182,11 +269,15 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     description: "PCI DSS Requirements 1-12",
     jurisdiction: "Global",
     category: "financial",
-    articleRanges: [
-      { articleType: "requirement", minNum: 1, maxNum: 12 },
-    ],
+    articleRanges: [{ articleType: "requirement", minNum: 1, maxNum: 12 }],
     patterns: [
-      { patternSource: "\\bPCI[\\s-]*DSS\\s+Req(?:uirement)?\\.?\\s*(\\d{1,2}(?:\\.\\d{1,2}(?:\\.\\d{1,2})?)?)", patternFlags: "gi", patternType: "extract", priority: 0 },
+      {
+        patternSource:
+          "\\bPCI[\\s-]*DSS\\s+Req(?:uirement)?\\.?\\s*(\\d{1,2}(?:\\.\\d{1,2}(?:\\.\\d{1,2})?)?)",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
     ],
     aliases: ["PCI DSS", "PCIDSS", "PCI-DSS V4"],
   },
@@ -197,19 +288,36 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     jurisdiction: "United States",
     category: "security",
     patterns: [
-      { patternSource: "\\bNIST\\s+CSF\\s+((ID|PR|DE|RS|RC)\\.[A-Z]{2}(?:-\\d{1,2})?)", patternFlags: "gi", patternType: "extract", priority: 0 },
-      { patternSource: "\\b((ID|PR|DE|RS|RC)\\.[A-Z]{2}-\\d{1,2})", patternFlags: "gi", patternType: "extract", priority: 1 },
+      {
+        patternSource: "\\bNIST\\s+CSF\\s+((ID|PR|DE|RS|RC)\\.[A-Z]{2}(?:-\\d{1,2})?)",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
+      {
+        patternSource: "\\b((ID|PR|DE|RS|RC)\\.[A-Z]{2}-\\d{1,2})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 1,
+      },
     ],
     aliases: ["NIST CSF", "NIST CYBERSECURITY FRAMEWORK"],
   },
   {
     code: "NIST_800_53",
     name: "NIST SP 800-53 Security Controls",
-    description: "NIST 800-53 control families: AC, AT, AU, CA, CM, CP, IA, IR, MA, MP, PE, PL, PM, PS, PT, RA, SA, SC, SI, SR",
+    description:
+      "NIST 800-53 control families: AC, AT, AU, CA, CM, CP, IA, IR, MA, MP, PE, PL, PM, PS, PT, RA, SA, SC, SI, SR",
     jurisdiction: "United States",
     category: "security",
     patterns: [
-      { patternSource: "\\bNIST\\s+(?:SP\\s*)?800-53\\s+((AC|AT|AU|CA|CM|CP|IA|IR|MA|MP|PE|PL|PM|PS|PT|RA|SA|SC|SI|SR)-\\d{1,2}(?:\\(\\d{1,2}\\))?)", patternFlags: "gi", patternType: "extract", priority: 0 },
+      {
+        patternSource:
+          "\\bNIST\\s+(?:SP\\s*)?800-53\\s+((AC|AT|AU|CA|CM|CP|IA|IR|MA|MP|PE|PL|PM|PS|PT|RA|SA|SC|SI|SR)-\\d{1,2}(?:\\(\\d{1,2}\\))?)",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
     ],
     aliases: ["NIST 800-53", "NIST SP 800-53", "NIST SP800-53"],
   },
@@ -222,7 +330,12 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     category: "privacy",
     articleRanges: [{ articleType: "article", minNum: 1, maxNum: 65 }],
     patterns: [
-      { patternSource: "\\bLGPD\\s+Art(?:icle|igo)?\\.?\\s*(\\d{1,2})", patternFlags: "gi", patternType: "extract", priority: 0 },
+      {
+        patternSource: "\\bLGPD\\s+Art(?:icle|igo)?\\.?\\s*(\\d{1,2})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
     ],
   },
   {
@@ -233,7 +346,12 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     category: "privacy",
     articleRanges: [{ articleType: "principle", minNum: 1, maxNum: 10 }],
     patterns: [
-      { patternSource: "\\bPIPEDA\\s+Principle\\s*(\\d{1,2})", patternFlags: "gi", patternType: "extract", priority: 0 },
+      {
+        patternSource: "\\bPIPEDA\\s+Principle\\s*(\\d{1,2})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
     ],
   },
   {
@@ -243,7 +361,12 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     jurisdiction: "Singapore",
     category: "privacy",
     patterns: [
-      { patternSource: "\\bPDPA\\s+(?:Section|Part)\\s*(\\d{1,3})", patternFlags: "gi", patternType: "extract", priority: 0 },
+      {
+        patternSource: "\\bPDPA\\s+(?:Section|Part)\\s*(\\d{1,3})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
     ],
   },
   {
@@ -255,7 +378,12 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     category: "privacy",
     articleRanges: [{ articleType: "article", minNum: 1, maxNum: 185 }],
     patterns: [
-      { patternSource: "\\bAPPI\\s+Art(?:icle)?\\.?\\s*(\\d{1,3})", patternFlags: "gi", patternType: "extract", priority: 0 },
+      {
+        patternSource: "\\bAPPI\\s+Art(?:icle)?\\.?\\s*(\\d{1,3})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
     ],
   },
   {
@@ -266,7 +394,12 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     category: "privacy",
     articleRanges: [{ articleType: "section", minNum: 1, maxNum: 115 }],
     patterns: [
-      { patternSource: "\\bPOPIA\\s+(?:Section|§)\\s*(\\d{1,3})", patternFlags: "gi", patternType: "extract", priority: 0 },
+      {
+        patternSource: "\\bPOPIA\\s+(?:Section|§)\\s*(\\d{1,3})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
     ],
   },
   {
@@ -278,8 +411,18 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     category: "privacy",
     articleRanges: [{ articleType: "section", minNum: 1, maxNum: 64 }],
     patterns: [
-      { patternSource: "\\bNDPA\\s+(?:Section|§|Sec\\.?)\\s*(\\d{1,3})", patternFlags: "gi", patternType: "extract", priority: 0 },
-      { patternSource: "\\bNDPR\\s+(?:Section|§|Sec\\.?)\\s*(\\d{1,3})", patternFlags: "gi", patternType: "extract", priority: 1 },
+      {
+        patternSource: "\\bNDPA\\s+(?:Section|§|Sec\\.?)\\s*(\\d{1,3})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
+      {
+        patternSource: "\\bNDPR\\s+(?:Section|§|Sec\\.?)\\s*(\\d{1,3})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 1,
+      },
     ],
     aliases: ["NDPR", "NIGERIA DATA PROTECTION ACT"],
   },
@@ -292,7 +435,12 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     category: "privacy",
     articleRanges: [{ articleType: "section", minNum: 1, maxNum: 72 }],
     patterns: [
-      { patternSource: "\\bKeny(?:a|an)\\s+DPA\\s+(?:Section|§)\\s*(\\d{1,3})", patternFlags: "gi", patternType: "extract", priority: 0 },
+      {
+        patternSource: "\\bKeny(?:a|an)\\s+DPA\\s+(?:Section|§)\\s*(\\d{1,3})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
     ],
     aliases: ["KENYA DPA", "KENYA DATA PROTECTION ACT"],
   },
@@ -305,7 +453,12 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     category: "privacy",
     articleRanges: [{ articleType: "section", minNum: 1, maxNum: 64 }],
     patterns: [
-      { patternSource: "\\bGhan(?:a|aian)\\s+DPA\\s+(?:Section|§)\\s*(\\d{1,3})", patternFlags: "gi", patternType: "extract", priority: 0 },
+      {
+        patternSource: "\\bGhan(?:a|aian)\\s+DPA\\s+(?:Section|§)\\s*(\\d{1,3})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
     ],
     aliases: ["GHANA DPA", "GHANA DATA PROTECTION ACT"],
   },
@@ -316,7 +469,12 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     jurisdiction: "Nigeria",
     category: "crypto",
     patterns: [
-      { patternSource: "\\b(?:Rule|Regulation|Sec\\.?|Section)\\s*(\\d{1,3})", patternFlags: "gi", patternType: "extract", priority: 0 },
+      {
+        patternSource: "\\b(?:Rule|Regulation|Sec\\.?|Section)\\s*(\\d{1,3})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
     ],
   },
   {
@@ -326,7 +484,12 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     jurisdiction: "Kenya",
     category: "crypto",
     patterns: [
-      { patternSource: "\\b(?:Section|§|Sec\\.?)\\s*(\\d{1,3})", patternFlags: "gi", patternType: "extract", priority: 0 },
+      {
+        patternSource: "\\b(?:Section|§|Sec\\.?)\\s*(\\d{1,3})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
     ],
   },
   {
@@ -336,7 +499,12 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     jurisdiction: "South Africa",
     category: "crypto",
     patterns: [
-      { patternSource: "\\bFSCA\\s+(?:Section|Notice|§)\\s*(\\d{1,4})", patternFlags: "gi", patternType: "extract", priority: 0 },
+      {
+        patternSource: "\\bFSCA\\s+(?:Section|Notice|§)\\s*(\\d{1,4})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
     ],
     aliases: ["FSCA"],
   },
@@ -347,18 +515,29 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     jurisdiction: "African Union",
     category: "ai",
     patterns: [
-      { patternSource: "\\b(?:Principle|Pillar|Goal|Section)\\s*(\\d{1,2})", patternFlags: "gi", patternType: "extract", priority: 0 },
+      {
+        patternSource: "\\b(?:Principle|Pillar|Goal|Section)\\s*(\\d{1,2})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
     ],
     aliases: ["AU AI STRATEGY", "AFRICAN UNION AI"],
   },
   {
     code: "NG-AI-Commission",
     name: "Nigeria AI Commission Bill (Senate Bill 731)",
-    description: "Nigerian AI governance bill – passed Senate committee review 2025; advancing through legislative process as of Q1 2026. Expected enactment 2026.",
+    description:
+      "Nigerian AI governance bill – passed Senate committee review 2025; advancing through legislative process as of Q1 2026. Expected enactment 2026.",
     jurisdiction: "Nigeria",
     category: "ai",
     patterns: [
-      { patternSource: "\\b(?:Section|§|Sec\\.?)\\s*(\\d{1,3})", patternFlags: "gi", patternType: "extract", priority: 0 },
+      {
+        patternSource: "\\b(?:Section|§|Sec\\.?)\\s*(\\d{1,3})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
     ],
     aliases: ["NIGERIA AI COMMISSION"],
   },
@@ -366,14 +545,25 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
   {
     code: "MU-VAITOS",
     name: "Mauritius VAITOS Act 2021 (Financial Services Commission)",
-    description: "Mauritius Virtual Asset and Initial Token Offering Services Act 2021. EU GDPR adequacy decision holder, primary Africa→EU bridge jurisdiction.",
+    description:
+      "Mauritius Virtual Asset and Initial Token Offering Services Act 2021. EU GDPR adequacy decision holder, primary Africa→EU bridge jurisdiction.",
     maxArticleNum: 60,
     jurisdiction: "Mauritius",
     category: "crypto",
     articleRanges: [{ articleType: "section", minNum: 1, maxNum: 60 }],
     patterns: [
-      { patternSource: "\\b(?:VAITOS|Mauritius\\s+FSC)\\s+(?:Section|§|Sec\\.?|Rule)\\s*(\\d{1,3})", patternFlags: "gi", patternType: "extract", priority: 0 },
-      { patternSource: "\\b(?:Rule|Regulation|FSC\\s*Notice)\\s*(\\d{1,4})", patternFlags: "gi", patternType: "extract", priority: 1 },
+      {
+        patternSource: "\\b(?:VAITOS|Mauritius\\s+FSC)\\s+(?:Section|§|Sec\\.?|Rule)\\s*(\\d{1,3})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
+      {
+        patternSource: "\\b(?:Rule|Regulation|FSC\\s*Notice)\\s*(\\d{1,4})",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 1,
+      },
     ],
     aliases: ["VAITOS", "MAURITIUS VAITOS", "MAURITIUS FSC", "MU VAITOS"],
   },
@@ -386,30 +576,53 @@ const REGISTRY_SEED: RegistrySeedEntry[] = [
     category: "crypto",
     articleRanges: [{ articleType: "article", minNum: 59, maxNum: 61 }],
     patterns: [
-      { patternSource: "\\bMiCA\\s+Art(?:icle)?\\.?\\s*(6[0-1])(?:\\s*\\(\\d+\\))?", patternFlags: "gi", patternType: "extract", priority: 0 },
-      { patternSource: "\\bMiCA\\s+(?:third.country|Article\\s*60|Article\\s*61)", patternFlags: "gi", patternType: "extract", priority: 1 },
+      {
+        patternSource: "\\bMiCA\\s+Art(?:icle)?\\.?\\s*(6[0-1])(?:\\s*\\(\\d+\\))?",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
+      {
+        patternSource: "\\bMiCA\\s+(?:third.country|Article\\s*60|Article\\s*61)",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 1,
+      },
     ],
     aliases: ["MICA THIRD COUNTRY", "MICA ARTICLE 60", "THIRD COUNTRY CASP"],
   },
   {
     code: "MU-GDPR-ADEQUACY",
     name: "EU Commission GDPR Adequacy Decision — Mauritius",
-    description: "EU Commission adequacy decision for Mauritius (2018, confirmed 2023). Enables free EU↔Mauritius personal data flows without SCCs.",
+    description:
+      "EU Commission adequacy decision for Mauritius (2018, confirmed 2023). Enables free EU↔Mauritius personal data flows without SCCs.",
     jurisdiction: "Mauritius / European Union",
     category: "privacy",
     patterns: [
-      { patternSource: "\\b(?:Adequacy\\s*Decision|Commission\\s*Decision)\\s*(2018\\/[\\d]+|2023\\/[\\d]+)?", patternFlags: "gi", patternType: "extract", priority: 0 },
+      {
+        patternSource:
+          "\\b(?:Adequacy\\s*Decision|Commission\\s*Decision)\\s*(2018\\/[\\d]+|2023\\/[\\d]+)?",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
     ],
     aliases: ["MAURITIUS ADEQUACY"],
   },
   {
     code: "FATF-REC16",
     name: "FATF Recommendation 16 — Travel Rule",
-    description: "FATF Recommendation 16 on wire transfer rules for virtual asset transfers, applicable across US (FinCEN), EU (MiCA/TFR), and African jurisdictions.",
+    description:
+      "FATF Recommendation 16 on wire transfer rules for virtual asset transfers, applicable across US (FinCEN), EU (MiCA/TFR), and African jurisdictions.",
     jurisdiction: "Global",
     category: "aml",
     patterns: [
-      { patternSource: "\\b(?:Recommendation|Rec\\.?)\\s*16", patternFlags: "gi", patternType: "extract", priority: 0 },
+      {
+        patternSource: "\\b(?:Recommendation|Rec\\.?)\\s*16",
+        patternFlags: "gi",
+        patternType: "extract",
+        priority: 0,
+      },
       { patternSource: "\\bR\\.?16", patternFlags: "gi", patternType: "extract", priority: 1 },
     ],
     aliases: ["TRAVEL RULE", "FATF RECOMMENDATION 16"],
@@ -447,7 +660,7 @@ export async function seedRegulationArticleRanges() {
       minNum: range.minNum,
       maxNum: range.maxNum,
       description: range.description ?? null,
-    }))
+    })),
   );
 
   if (rows.length > 0) {
@@ -467,7 +680,7 @@ export async function seedRegulationValidationPatterns() {
       patternFlags: p.patternFlags,
       description: p.description ?? null,
       priority: p.priority ?? 0,
-    }))
+    })),
   );
 
   await db.insert(regulationValidationPatterns).values(rows).onConflictDoNothing();
@@ -481,7 +694,7 @@ export async function seedRegulationAliases() {
     (entry.aliases ?? []).map((alias) => ({
       registryCode: entry.code,
       alias: alias.toUpperCase(),
-    }))
+    })),
   );
 
   if (rows.length > 0) {

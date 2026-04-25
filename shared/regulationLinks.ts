@@ -26,7 +26,8 @@ export const REGULATION_LINKS: Record<string, RegulationLink> = {
     name: "California Consumer Privacy Act",
     internalRoute: "/regional-compliance",
     externalUrl: "https://oag.ca.gov/privacy/ccpa",
-    articleUrlTemplate: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum={article}&lawCode=CIV",
+    articleUrlTemplate:
+      "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum={article}&lawCode=CIV",
   },
   HIPAA: {
     code: "HIPAA",
@@ -39,7 +40,8 @@ export const REGULATION_LINKS: Record<string, RegulationLink> = {
     code: "SOC2",
     name: "SOC 2 Trust Services Criteria",
     internalRoute: "/compliance-processes",
-    externalUrl: "https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2",
+    externalUrl:
+      "https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2",
   },
   ISO27001: {
     code: "ISO27001",
@@ -52,21 +54,24 @@ export const REGULATION_LINKS: Record<string, RegulationLink> = {
     name: "Markets in Crypto-Assets Regulation",
     internalRoute: "/compliance-processes",
     externalUrl: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1114",
-    articleUrlTemplate: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1114#art_{article}",
+    articleUrlTemplate:
+      "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1114#art_{article}",
   },
   DORA: {
     code: "DORA",
     name: "Digital Operational Resilience Act",
     internalRoute: "/compliance-processes",
     externalUrl: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554",
-    articleUrlTemplate: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554#art_{article}",
+    articleUrlTemplate:
+      "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554#art_{article}",
   },
   NIS2: {
     code: "NIS2",
     name: "NIS 2 Directive",
     internalRoute: "/compliance-processes",
     externalUrl: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022L2555",
-    articleUrlTemplate: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022L2555#art_{article}",
+    articleUrlTemplate:
+      "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022L2555#art_{article}",
   },
   "PCI-DSS": {
     code: "PCI-DSS",
@@ -96,20 +101,23 @@ export const REGULATION_LINKS: Record<string, RegulationLink> = {
     code: "PDPA",
     name: "Personal Data Protection Act (Singapore)",
     internalRoute: "/apac-compliance",
-    externalUrl: "https://www.pdpc.gov.sg/overview-of-pdpa/the-legislation/personal-data-protection-act",
+    externalUrl:
+      "https://www.pdpc.gov.sg/overview-of-pdpa/the-legislation/personal-data-protection-act",
   },
   DPDPA: {
     code: "DPDPA",
     name: "Digital Personal Data Protection Act (India)",
     internalRoute: "/dpdpa-compliance",
-    externalUrl: "https://www.meity.gov.in/writereaddata/files/Digital%20Personal%20Data%20Protection%20Act%202023.pdf",
+    externalUrl:
+      "https://www.meity.gov.in/writereaddata/files/Digital%20Personal%20Data%20Protection%20Act%202023.pdf",
   },
   EU_AI_Act: {
     code: "EU_AI_Act",
     name: "EU Artificial Intelligence Act",
     internalRoute: "/compliance-processes",
     externalUrl: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689",
-    articleUrlTemplate: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689#art_{article}",
+    articleUrlTemplate:
+      "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689#art_{article}",
   },
   GENIUS_Act: {
     code: "GENIUS_Act",
@@ -121,7 +129,8 @@ export const REGULATION_LINKS: Record<string, RegulationLink> = {
     code: "CASP",
     name: "Crypto-Asset Service Provider (ESMA)",
     internalRoute: "/compliance-processes",
-    externalUrl: "https://www.esma.europa.eu/esmas-activities/digital-finance-and-innovation/markets-crypto-assets-regulation-mica",
+    externalUrl:
+      "https://www.esma.europa.eu/esmas-activities/digital-finance-and-innovation/markets-crypto-assets-regulation-mica",
   },
   NIST_CSF: {
     code: "NIST_CSF",
@@ -152,13 +161,15 @@ export const REGULATION_LINKS: Record<string, RegulationLink> = {
     name: "Nigeria Data Protection Act 2023",
     internalRoute: "/regional-compliance",
     externalUrl: "https://ndpc.gov.ng/Files/Nigeria_Data_Protection_Act_2023.pdf",
-    articleUrlTemplate: "https://ndpc.gov.ng/Files/Nigeria_Data_Protection_Act_2023.pdf#section{article}",
+    articleUrlTemplate:
+      "https://ndpc.gov.ng/Files/Nigeria_Data_Protection_Act_2023.pdf#section{article}",
   },
   "KE-DPA": {
     code: "KE-DPA",
     name: "Kenya Data Protection Act 2019",
     internalRoute: "/regional-compliance",
-    externalUrl: "http://kenyalaw.org/kl/fileadmin/pdfdownloads/Acts/2019/TheDataProtectionAct__No24of2019.pdf",
+    externalUrl:
+      "http://kenyalaw.org/kl/fileadmin/pdfdownloads/Acts/2019/TheDataProtectionAct__No24of2019.pdf",
   },
   "GH-DPA": {
     code: "GH-DPA",
@@ -207,7 +218,10 @@ export interface ParsedCitation {
   displayText: string;
 }
 
-export function buildCitationUrl(regulation: string, articleCode: string): { internalUrl?: string; externalUrl: string } {
+export function buildCitationUrl(
+  regulation: string,
+  articleCode: string,
+): { internalUrl?: string; externalUrl: string } {
   const link = REGULATION_LINKS[regulation];
   if (!link) {
     return { externalUrl: "#" };

@@ -43,13 +43,13 @@ export class EvidenceReminderService {
     logger.info("[EvidenceReminders] Service started - checking every 12 hours");
 
     // Run initial check
-    this.checkExpiringEvidence().catch(err => {
+    this.checkExpiringEvidence().catch((err) => {
       logger.error("[EvidenceReminders] Error in initial check:", err);
     });
 
     // Schedule periodic checks
     this.checkInterval = setInterval(() => {
-      this.checkExpiringEvidence().catch(err => {
+      this.checkExpiringEvidence().catch((err) => {
         logger.error("[EvidenceReminders] Error in periodic check:", err);
       });
     }, this.CHECK_INTERVAL_MS);
@@ -67,16 +67,19 @@ export class EvidenceReminderService {
 
       // Query evidence expiring within the next 30 days (active status only)
       const expiringItems = await db.query.evidenceLibrary.findMany({
-        where: (evidence, { and, gte, lte, eq, isNotNull }) => and(
-          eq(evidence.status, "active"),
-          isNotNull(evidence.expirationDate),
-          gte(evidence.expirationDate, now),
-          lte(evidence.expirationDate, checkUntilDate)
-        ),
+        where: (evidence, { and, gte, lte, eq, isNotNull }) =>
+          and(
+            eq(evidence.status, "active"),
+            isNotNull(evidence.expirationDate),
+            gte(evidence.expirationDate, now),
+            lte(evidence.expirationDate, checkUntilDate),
+          ),
         orderBy: (evidence, { asc }) => [asc(evidence.expirationDate)],
       });
 
-      logger.info(`[EvidenceReminders] Found ${expiringItems.length} evidence items expiring in next ${maxDaysAhead} days`);
+      logger.info(
+        `[EvidenceReminders] Found ${expiringItems.length} evidence items expiring in next ${maxDaysAhead} days`,
+      );
 
       const results: ExpiringEvidence[] = [];
 
@@ -84,11 +87,11 @@ export class EvidenceReminderService {
         if (!item.expirationDate) continue;
 
         const daysUntil = Math.ceil(
-          (item.expirationDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+          (item.expirationDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24),
         );
 
         // Check if we should send a reminder for this threshold
-        const shouldRemind = this.REMINDER_THRESHOLDS.some(threshold => {
+        const shouldRemind = this.REMINDER_THRESHOLDS.some((threshold) => {
           // Send reminder if within 1 day of threshold (to account for check frequency)
           return Math.abs(daysUntil - threshold) <= 1;
         });
@@ -106,7 +109,9 @@ export class EvidenceReminderService {
             daysUntilExpiration: daysUntil,
           });
         } else if (!item.ownerId) {
-          logger.warn(`[EvidenceReminders] Evidence "${item.title}" (ID: ${item.id}) has no owner - skipping notification`);
+          logger.warn(
+            `[EvidenceReminders] Evidence "${item.title}" (ID: ${item.id}) has no owner - skipping notification`,
+          );
         }
       }
 
@@ -126,13 +131,14 @@ export class EvidenceReminderService {
    */
   private async sendReminderNotification(
     evidence: typeof evidenceLibrary.$inferSelect,
-    daysUntil: number
+    daysUntil: number,
   ): Promise<void> {
     if (!evidence.ownerId || !evidence.expirationDate) return;
 
     try {
       const urgency = this.getUrgencyLevel(daysUntil);
-      const notificationType = urgency === "critical" ? "error" : urgency === "high" ? "warning" : "info";
+      const notificationType =
+        urgency === "critical" ? "error" : urgency === "high" ? "warning" : "info";
 
       await db.insert(notifications).values({
         userId: evidence.ownerId,
@@ -150,10 +156,13 @@ export class EvidenceReminderService {
       });
 
       logger.info(
-        `[EvidenceReminders] Notification sent to user ${evidence.ownerId} for evidence "${evidence.title}" (${daysUntil} days until expiration)`
+        `[EvidenceReminders] Notification sent to user ${evidence.ownerId} for evidence "${evidence.title}" (${daysUntil} days until expiration)`,
       );
     } catch (error) {
-      logger.error(`[EvidenceReminders] Failed to send notification for evidence ${evidence.id}:`, error);
+      logger.error(
+        `[EvidenceReminders] Failed to send notification for evidence ${evidence.id}:`,
+        error,
+      );
     }
   }
 
@@ -176,19 +185,20 @@ export class EvidenceReminderService {
       const checkUntilDate = new Date(now.getTime() + maxDaysAhead * 24 * 60 * 60 * 1000);
 
       const expiringItems = await db.query.evidenceLibrary.findMany({
-        where: (evidence, { and, eq, gte, lte, isNotNull }) => and(
-          eq(evidence.orgId, orgId),
-          eq(evidence.status, "active"),
-          isNotNull(evidence.expirationDate),
-          gte(evidence.expirationDate, now),
-          lte(evidence.expirationDate, checkUntilDate)
-        ),
+        where: (evidence, { and, eq, gte, lte, isNotNull }) =>
+          and(
+            eq(evidence.orgId, orgId),
+            eq(evidence.status, "active"),
+            isNotNull(evidence.expirationDate),
+            gte(evidence.expirationDate, now),
+            lte(evidence.expirationDate, checkUntilDate),
+          ),
         orderBy: (evidence, { asc }) => [asc(evidence.expirationDate)],
       });
 
       const results: ExpiringEvidence[] = expiringItems
-        .filter(item => item.expirationDate)
-        .map(item => ({
+        .filter((item) => item.expirationDate)
+        .map((item) => ({
           id: item.id,
           title: item.title,
           description: item.description,
@@ -196,7 +206,7 @@ export class EvidenceReminderService {
           ownerId: item.ownerId,
           orgId: item.orgId,
           daysUntilExpiration: Math.ceil(
-            (item.expirationDate!.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+            (item.expirationDate!.getTime() - now.getTime()) / (1000 * 60 * 60 * 24),
           ),
         }));
 

@@ -103,12 +103,10 @@ async function fetchAllVersions(templateName: string): Promise<TemplateVersion[]
  */
 function identifyControlVersion(
   allVersions: TemplateVersion[],
-  testVersion: string
+  testVersion: string,
 ): TemplateVersion | null {
   // First, try to find an 'active' version that's not the test version
-  const activeVersion = allVersions.find(
-    (v) => v.status === "active" && v.version !== testVersion
-  );
+  const activeVersion = allVersions.find((v) => v.status === "active" && v.version !== testVersion);
   if (activeVersion) return activeVersion;
 
   // If no active version, find the version with highest traffic (excluding test)
@@ -116,7 +114,7 @@ function identifyControlVersion(
   if (versionsExcludingTest.length === 0) return null;
 
   return versionsExcludingTest.reduce((prev, current) =>
-    current.trafficPercentage > prev.trafficPercentage ? current : prev
+    current.trafficPercentage > prev.trafficPercentage ? current : prev,
   );
 }
 
@@ -126,31 +124,43 @@ function identifyControlVersion(
 function displayRollbackPlan(
   config: RollbackConfig,
   allVersions: TemplateVersion[],
-  controlVersion: TemplateVersion
+  controlVersion: TemplateVersion,
 ) {
-  logger.info(`\n${colors.bright}${colors.red}═══════════════════════════════════════════════════════════${colors.reset}`);
-  logger.info(`${colors.bright}${colors.red}         A/B Test Rollback - Change Summary${colors.reset}`);
-  logger.info(`${colors.bright}${colors.red}═══════════════════════════════════════════════════════════${colors.reset}\n`);
+  logger.info(
+    `\n${colors.bright}${colors.red}═══════════════════════════════════════════════════════════${colors.reset}`,
+  );
+  logger.info(
+    `${colors.bright}${colors.red}         A/B Test Rollback - Change Summary${colors.reset}`,
+  );
+  logger.info(
+    `${colors.bright}${colors.red}═══════════════════════════════════════════════════════════${colors.reset}\n`,
+  );
 
   logger.info(`${colors.bright}Template:${colors.reset} ${config.templateName}\n`);
 
   logger.info(`${colors.bright}Current State:${colors.reset}\n`);
   allVersions.forEach((v) => {
     const statusColor =
-      v.status === "active" ? colors.green :
-      v.status === "testing" ? colors.yellow :
-      colors.dim;
-    logger.info(`  v${v.version}: ${statusColor}${v.status.padEnd(10)}${colors.reset} ${v.trafficPercentage}% traffic`);
+      v.status === "active" ? colors.green : v.status === "testing" ? colors.yellow : colors.dim;
+    logger.info(
+      `  v${v.version}: ${statusColor}${v.status.padEnd(10)}${colors.reset} ${v.trafficPercentage}% traffic`,
+    );
   });
 
   logger.info(`\n${colors.bright}After Rollback:${colors.reset}\n`);
   allVersions.forEach((v) => {
     if (v.version === controlVersion.version) {
-      logger.info(`  v${v.version}: ${colors.green}${colors.bright}active     100% traffic ← RESTORED${colors.reset}`);
+      logger.info(
+        `  v${v.version}: ${colors.green}${colors.bright}active     100% traffic ← RESTORED${colors.reset}`,
+      );
     } else if (v.version === config.testVersion) {
-      logger.info(`  v${v.version}: ${colors.red}draft      0% traffic ← DEACTIVATED${colors.reset}`);
+      logger.info(
+        `  v${v.version}: ${colors.red}draft      0% traffic ← DEACTIVATED${colors.reset}`,
+      );
     } else {
-      logger.info(`  v${v.version}: ${colors.dim}${v.status.padEnd(10)} ${v.trafficPercentage}% traffic${colors.reset}`);
+      logger.info(
+        `  v${v.version}: ${colors.dim}${v.status.padEnd(10)} ${v.trafficPercentage}% traffic${colors.reset}`,
+      );
     }
   });
 
@@ -172,7 +182,7 @@ async function confirmRollback(): Promise<boolean> {
       (answer) => {
         rl.close();
         resolve(answer.toLowerCase() === "yes");
-      }
+      },
     );
   });
 }
@@ -183,12 +193,14 @@ async function confirmRollback(): Promise<boolean> {
 async function executeRollback(
   config: RollbackConfig,
   controlVersion: TemplateVersion,
-  testTemplate: TemplateVersion
+  testTemplate: TemplateVersion,
 ): Promise<void> {
   logger.info(`\n${colors.cyan}Executing rollback...${colors.reset}\n`);
 
   // Step 1: Restore control version to 100%
-  logger.info(`  ${colors.bright}Step 1:${colors.reset} Restoring control v${controlVersion.version} to 100%...`);
+  logger.info(
+    `  ${colors.bright}Step 1:${colors.reset} Restoring control v${controlVersion.version} to 100%...`,
+  );
   await db
     .update(aiPromptTemplates)
     .set({
@@ -200,7 +212,9 @@ async function executeRollback(
   logger.info(`  ${colors.green}✓${colors.reset} Control restored to active at 100%`);
 
   // Step 2: Deactivate test version
-  logger.info(`\n  ${colors.bright}Step 2:${colors.reset} Deactivating test v${config.testVersion}...`);
+  logger.info(
+    `\n  ${colors.bright}Step 2:${colors.reset} Deactivating test v${config.testVersion}...`,
+  );
   await db
     .update(aiPromptTemplates)
     .set({
@@ -219,7 +233,7 @@ async function executeRollback(
  */
 async function verifyRollback(
   config: RollbackConfig,
-  controlVersion: TemplateVersion
+  controlVersion: TemplateVersion,
 ): Promise<boolean> {
   logger.info(`${colors.cyan}Verifying rollback...${colors.reset}\n`);
 
@@ -232,9 +246,13 @@ async function verifyRollback(
 
   // Verify control
   if (control?.status === "active" && control?.trafficPercentage === 100) {
-    logger.info(`  ${colors.green}✓${colors.reset} Control v${controlVersion.version}: active at 100%`);
+    logger.info(
+      `  ${colors.green}✓${colors.reset} Control v${controlVersion.version}: active at 100%`,
+    );
   } else {
-    logger.info(`  ${colors.red}✗${colors.reset} Control v${controlVersion.version}: VERIFICATION FAILED`);
+    logger.info(
+      `  ${colors.red}✗${colors.reset} Control v${controlVersion.version}: VERIFICATION FAILED`,
+    );
     success = false;
   }
 
@@ -267,7 +285,9 @@ function displayNextSteps(config: RollbackConfig, controlVersion: TemplateVersio
   logger.info(`   • Document lessons learned\n`);
 
   logger.info(`3. ${colors.bright}Plan improvements${colors.reset}`);
-  logger.info(`   • Review prompt engineering guide: ${colors.cyan}docs/AI_PROMPT_ENGINEERING_GUIDE.md${colors.reset}`);
+  logger.info(
+    `   • Review prompt engineering guide: ${colors.cyan}docs/AI_PROMPT_ENGINEERING_GUIDE.md${colors.reset}`,
+  );
   logger.info(`   • Create improved version addressing failure reasons`);
   logger.info(`   • Consider smaller incremental changes\n`);
 
@@ -275,7 +295,9 @@ function displayNextSteps(config: RollbackConfig, controlVersion: TemplateVersio
   logger.info(`   • Create new improved version (e.g., v1.1.1 or v1.2.0)`);
   logger.info(`   • Seed the new template version`);
   logger.info(`   • Start new A/B test with smaller traffic split (10-20%)`);
-  logger.info(`   ${colors.cyan}npx tsx server/scripts/activate-ab-test.ts ${config.templateName} ${controlVersion.version} <new_version> 10${colors.reset}\n`);
+  logger.info(
+    `   ${colors.cyan}npx tsx server/scripts/activate-ab-test.ts ${config.templateName} ${controlVersion.version} <new_version> 10${colors.reset}\n`,
+  );
 }
 
 /**
@@ -292,7 +314,9 @@ async function main() {
     const allVersions = await fetchAllVersions(config.templateName);
 
     if (allVersions.length === 0) {
-      logger.error(`${colors.red}${colors.bright}Error: No versions found for template "${config.templateName}"${colors.reset}\n`);
+      logger.error(
+        `${colors.red}${colors.bright}Error: No versions found for template "${config.templateName}"${colors.reset}\n`,
+      );
       process.exit(1);
     }
 
@@ -300,7 +324,9 @@ async function main() {
     const testTemplate = allVersions.find((v) => v.version === config.testVersion);
 
     if (!testTemplate) {
-      logger.error(`${colors.red}${colors.bright}Error: Test version ${config.testVersion} not found${colors.reset}\n`);
+      logger.error(
+        `${colors.red}${colors.bright}Error: Test version ${config.testVersion} not found${colors.reset}\n`,
+      );
       process.exit(1);
     }
 
@@ -308,13 +334,17 @@ async function main() {
     const controlVersion = identifyControlVersion(allVersions, config.testVersion);
 
     if (!controlVersion) {
-      logger.error(`${colors.red}${colors.bright}Error: Could not identify control version${colors.reset}`);
+      logger.error(
+        `${colors.red}${colors.bright}Error: Could not identify control version${colors.reset}`,
+      );
       logger.info(`\nAvailable versions:`);
       allVersions.forEach((v) => {
         logger.info(`  - v${v.version} (${v.status}, ${v.trafficPercentage}%)`);
       });
       logger.info(`\nPlease manually specify which version to restore to 100%.`);
-      logger.info(`Use: ${colors.cyan}npx tsx server/scripts/promote-ab-test.ts ${config.templateName} <version>${colors.reset}\n`);
+      logger.info(
+        `Use: ${colors.cyan}npx tsx server/scripts/promote-ab-test.ts ${config.templateName} <version>${colors.reset}\n`,
+      );
       process.exit(1);
     }
 
@@ -347,9 +377,15 @@ async function main() {
     // Display next steps
     displayNextSteps(config, controlVersion);
 
-    logger.info(`${colors.bright}${colors.green}════════════════════════════════════════════════════════════${colors.reset}`);
-    logger.info(`${colors.bright}${colors.green}  ${config.templateName} rolled back to v${controlVersion.version}${colors.reset}`);
-    logger.info(`${colors.bright}${colors.green}════════════════════════════════════════════════════════════${colors.reset}\n`);
+    logger.info(
+      `${colors.bright}${colors.green}════════════════════════════════════════════════════════════${colors.reset}`,
+    );
+    logger.info(
+      `${colors.bright}${colors.green}  ${config.templateName} rolled back to v${controlVersion.version}${colors.reset}`,
+    );
+    logger.info(
+      `${colors.bright}${colors.green}════════════════════════════════════════════════════════════${colors.reset}\n`,
+    );
 
     process.exit(0);
   } catch (error) {

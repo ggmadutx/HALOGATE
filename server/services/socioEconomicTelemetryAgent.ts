@@ -20,13 +20,13 @@ import { crossPortalEventService } from "./crossPortalEventService";
 import { logger } from "../logger";
 
 export interface SocioEconomicContext {
-  inflationRate: number;           // aggregate / default jurisdiction %
-  unemploymentRate: number;        // %
+  inflationRate: number; // aggregate / default jurisdiction %
+  unemploymentRate: number; // %
   geopoliticalStressLevel: number; // 0 (Stable) — 1 (Crisis)
-  laborMarketSentiment: string;    // "bullish" | "neutral" | "bearish"
-  attritionRisk: number;           // 0–1
-  energyGridStability: number;     // 0–1
-  currencyVolatility: number;      // 0–1 aggregate
+  laborMarketSentiment: string; // "bullish" | "neutral" | "bearish"
+  attritionRisk: number; // 0–1
+  energyGridStability: number; // 0–1
+  currencyVolatility: number; // 0–1 aggregate
   lastUpdated: string;
   /** Live per-jurisdiction telemetry (populated after refreshSignals). */
   jurisdictionData?: Record<string, JurisdictionTelemetry>;
@@ -37,9 +37,9 @@ export interface JurisdictionTelemetry {
   currencyCode: string;
   exchangeRateVsUSD: number;
   currencyVolatility30d: number; // 0–1 (normalised stddev of 30-day rate changes)
-  inflationRate: number;         // latest CPI annual % from World Bank
-  geopoliticalStress: number;    // 0–1 composite
-  energyGridStability: number;   // 0–1 (hardcoded proxy until live feed wired)
+  inflationRate: number; // latest CPI annual % from World Bank
+  geopoliticalStress: number; // 0–1 composite
+  energyGridStability: number; // 0–1 (hardcoded proxy until live feed wired)
   dataSource: "live" | "cached" | "fallback";
   lastFetched: string;
 }
@@ -49,11 +49,51 @@ export interface JurisdictionTelemetry {
 // ---------------------------------------------------------------------------
 
 const FALLBACK: Record<string, Omit<JurisdictionTelemetry, "dataSource" | "lastFetched">> = {
-  NG: { jurisdiction: "NG", currencyCode: "NGN", exchangeRateVsUSD: 1580, currencyVolatility30d: 0.6, inflationRate: 28.9, geopoliticalStress: 0.55, energyGridStability: 0.35 },
-  KE: { jurisdiction: "KE", currencyCode: "KES", exchangeRateVsUSD: 130, currencyVolatility30d: 0.25, inflationRate: 6.8, geopoliticalStress: 0.35, energyGridStability: 0.7 },
-  ZA: { jurisdiction: "ZA", currencyCode: "ZAR", exchangeRateVsUSD: 18.5, currencyVolatility30d: 0.3, inflationRate: 5.3, geopoliticalStress: 0.35, energyGridStability: 0.6 },
-  US: { jurisdiction: "US", currencyCode: "USD", exchangeRateVsUSD: 1.0, currencyVolatility30d: 0.05, inflationRate: 3.2, geopoliticalStress: 0.25, energyGridStability: 0.95 },
-  EU: { jurisdiction: "EU", currencyCode: "EUR", exchangeRateVsUSD: 1.09, currencyVolatility30d: 0.08, inflationRate: 2.6, geopoliticalStress: 0.3, energyGridStability: 0.92 },
+  NG: {
+    jurisdiction: "NG",
+    currencyCode: "NGN",
+    exchangeRateVsUSD: 1580,
+    currencyVolatility30d: 0.6,
+    inflationRate: 28.9,
+    geopoliticalStress: 0.55,
+    energyGridStability: 0.35,
+  },
+  KE: {
+    jurisdiction: "KE",
+    currencyCode: "KES",
+    exchangeRateVsUSD: 130,
+    currencyVolatility30d: 0.25,
+    inflationRate: 6.8,
+    geopoliticalStress: 0.35,
+    energyGridStability: 0.7,
+  },
+  ZA: {
+    jurisdiction: "ZA",
+    currencyCode: "ZAR",
+    exchangeRateVsUSD: 18.5,
+    currencyVolatility30d: 0.3,
+    inflationRate: 5.3,
+    geopoliticalStress: 0.35,
+    energyGridStability: 0.6,
+  },
+  US: {
+    jurisdiction: "US",
+    currencyCode: "USD",
+    exchangeRateVsUSD: 1.0,
+    currencyVolatility30d: 0.05,
+    inflationRate: 3.2,
+    geopoliticalStress: 0.25,
+    energyGridStability: 0.95,
+  },
+  EU: {
+    jurisdiction: "EU",
+    currencyCode: "EUR",
+    exchangeRateVsUSD: 1.09,
+    currencyVolatility30d: 0.08,
+    inflationRate: 2.6,
+    geopoliticalStress: 0.3,
+    energyGridStability: 0.92,
+  },
 };
 
 const WORLD_BANK_COUNTRY_CODES: Record<string, string> = { NG: "NG", KE: "KE", ZA: "ZA", US: "US" };
@@ -241,7 +281,10 @@ export class SocioEconomicTelemetryAgent {
     this.currentContext.energyGridStability = ngData.energyGridStability;
 
     // Attrition risk: high inflation + geopolitical stress → elevated attrition
-    if (this.currentContext.inflationRate >= 15 && this.currentContext.geopoliticalStressLevel >= 0.5) {
+    if (
+      this.currentContext.inflationRate >= 15 &&
+      this.currentContext.geopoliticalStressLevel >= 0.5
+    ) {
       this.currentContext.attritionRisk = 0.55;
       this.currentContext.laborMarketSentiment = "bearish";
     } else if (this.currentContext.inflationRate >= 8) {

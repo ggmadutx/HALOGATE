@@ -1,18 +1,18 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { 
-  Zap, 
-  Shield, 
-  Activity, 
-  Settings, 
-  Brain, 
-  AlertTriangle, 
+import {
+  Zap,
+  Shield,
+  Activity,
+  Settings,
+  Brain,
+  AlertTriangle,
   CheckCircle,
   Clock,
   ArrowRight,
   Database,
   BarChart3,
-  Dna
+  Dna,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -40,14 +40,14 @@ interface LogicTrace {
 
 export default function AutonomousFleetHub() {
   const { toast } = useToast();
-  
+
   // Data Fetching
   const { data: settings, isLoading: settingsLoading } = useQuery<FleetSettings>({
-    queryKey: ["/api/org-profile/fleet-settings"]
+    queryKey: ["/api/org-profile/fleet-settings"],
   });
 
   const { data: traces, isLoading: tracesLoading } = useQuery<LogicTrace[]>({
-    queryKey: ["/api/compliance/logic-traces"]
+    queryKey: ["/api/compliance/logic-traces"],
   });
 
   // Settings Mutation
@@ -67,9 +67,9 @@ export default function AutonomousFleetHub() {
       toast({
         title: "Update Failed",
         description: err.message,
-        variant: "destructive"
+        variant: "destructive",
       });
-    }
+    },
   });
 
   if (settingsLoading || tracesLoading) {
@@ -102,12 +102,18 @@ export default function AutonomousFleetHub() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 px-3 py-1 text-xs font-mono">
+          <Badge
+            variant="outline"
+            className="bg-primary/5 text-primary border-primary/20 px-3 py-1 text-xs font-mono"
+          >
             FLEET STATUS: ACTIVE
           </Badge>
           <div className="flex -space-x-2">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-8 w-8 rounded-full border-2 border-background bg-muted flex items-center justify-center">
+              <div
+                key={i}
+                className="h-8 w-8 rounded-full border-2 border-background bg-muted flex items-center justify-center"
+              >
                 <Brain className="h-4 w-4 text-primary" />
               </div>
             ))}
@@ -127,7 +133,10 @@ export default function AutonomousFleetHub() {
             <p className="text-xs text-muted-foreground mt-1">Real-time regulatory pulse active</p>
             <div className="mt-4 flex gap-1">
               {[1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1].map((h, i) => (
-                <div key={i} className={`h-6 w-2 rounded-sm ${h === 1 ? 'bg-green-500/30' : 'bg-yellow-500/30'}`} />
+                <div
+                  key={i}
+                  className={`h-6 w-2 rounded-sm ${h === 1 ? "bg-green-500/30" : "bg-yellow-500/30"}`}
+                />
               ))}
             </div>
           </CardContent>
@@ -135,21 +144,28 @@ export default function AutonomousFleetHub() {
 
         <Card className="bg-background/60 backdrop-blur-md border border-primary/10 shadow-xl hover:shadow-primary/5 transition-all">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Enable AI-Drafting for Remediation</CardTitle>
-            <Shield className={`h-4 w-4 ${settings?.autoRemediationEnabled ? 'text-blue-500' : 'text-muted-foreground'}`} />
+            <CardTitle className="text-sm font-medium">
+              Enable AI-Drafting for Remediation
+            </CardTitle>
+            <Shield
+              className={`h-4 w-4 ${settings?.autoRemediationEnabled ? "text-blue-500" : "text-muted-foreground"}`}
+            />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{settings?.autoRemediationEnabled ? 'Active' : 'Disabled'}</div>
+            <div className="text-2xl font-bold">
+              {settings?.autoRemediationEnabled ? "Active" : "Disabled"}
+            </div>
             <p className="text-xs text-muted-foreground mt-1">
-              {settings?.autoRemediationEnabled 
-                ? 'AI autonomously drafts remediation plans' 
-                : 'AI drafting restricted to high-risk events'
-              }
+              {settings?.autoRemediationEnabled
+                ? "AI autonomously drafts remediation plans"
+                : "AI drafting restricted to high-risk events"}
             </p>
             <div className="mt-4 flex items-center gap-2">
-              <Switch 
-                checked={settings?.autoRemediationEnabled} 
-                onCheckedChange={(checked) => updateSettings.mutate({ autoRemediationEnabled: checked })}
+              <Switch
+                checked={settings?.autoRemediationEnabled}
+                onCheckedChange={(checked) =>
+                  updateSettings.mutate({ autoRemediationEnabled: checked })
+                }
               />
               <span className="text-xs font-medium italic opacity-70">Fleet Override</span>
             </div>
@@ -163,14 +179,18 @@ export default function AutonomousFleetHub() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{Math.round(thresholdValue * 100)}%</div>
-            <p className="text-xs text-muted-foreground mt-1">Activation threshold for auto-healing</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Activation threshold for auto-healing
+            </p>
             <div className="mt-4">
-              <Slider 
-                min={0} 
-                max={1} 
-                step={0.05} 
-                value={[thresholdValue]} 
-                onValueCommit={(val) => updateSettings.mutate({ driftThreshold: val[0].toString() })}
+              <Slider
+                min={0}
+                max={1}
+                step={0.05}
+                value={[thresholdValue]}
+                onValueCommit={(val) =>
+                  updateSettings.mutate({ driftThreshold: val[0].toString() })
+                }
                 className="mt-2"
               />
             </div>
@@ -198,8 +218,8 @@ export default function AutonomousFleetHub() {
               {traces && traces.length > 0 ? (
                 <div className="space-y-4">
                   {traces.map((trace) => (
-                    <div 
-                      key={trace.id} 
+                    <div
+                      key={trace.id}
                       className="group p-4 rounded-xl bg-white/40 dark:bg-black/20 border border-primary/5 hover:border-primary/20 transition-all flex items-start gap-4"
                     >
                       <div className="mt-1 p-2 rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
@@ -208,17 +228,28 @@ export default function AutonomousFleetHub() {
                       <div className="flex-1 space-y-1">
                         <div className="flex items-center justify-between">
                           <h4 className="font-semibold text-sm">{trace.event || trace.action}</h4>
-                          <span className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(trace.createdAt), { addSuffix: true })}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {formatDistanceToNow(new Date(trace.createdAt), { addSuffix: true })}
+                          </span>
                         </div>
                         <p className="text-xs text-muted-foreground line-clamp-2 italic">
-                          {trace.details?.griotAdvice || trace.details?.summary || "Analyzing architectural alignment..."}
+                          {trace.details?.griotAdvice ||
+                            trace.details?.summary ||
+                            "Analyzing architectural alignment..."}
                         </p>
                         <div className="flex items-center gap-3 mt-2">
-                          <Badge variant="outline" className="text-[10px] uppercase tracking-tighter bg-primary/5 border-primary/10">
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] uppercase tracking-tighter bg-primary/5 border-primary/10"
+                          >
                             {trace.details?.model || "NEURAL_MESH_V1"}
                           </Badge>
                           <Link href={`/regulatory/logic-trace/${trace.id}`}>
-                            <Button variant="ghost" size="sm" className="h-6 text-[10px] px-2 hover:bg-primary/10 hover:text-primary">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-6 text-[10px] px-2 hover:bg-primary/10 hover:text-primary"
+                            >
                               VIEW LOGIC <ArrowRight className="h-3 w-3 ml-1" />
                             </Button>
                           </Link>
@@ -230,7 +261,9 @@ export default function AutonomousFleetHub() {
               ) : (
                 <div className="py-20 text-center space-y-4">
                   <Brain className="h-12 w-12 mx-auto text-muted-foreground/20 animate-pulse" />
-                  <p className="text-sm text-muted-foreground">Waiting for fleet drift signals...</p>
+                  <p className="text-sm text-muted-foreground">
+                    Waiting for fleet drift signals...
+                  </p>
                 </div>
               )}
             </CardContent>
@@ -243,14 +276,18 @@ export default function AutonomousFleetHub() {
             <CardHeader className="pb-2">
               <div className="flex items-center gap-2">
                 <Database className="h-5 w-5 text-blue-600" />
-                <CardTitle className="text-base uppercase tracking-wider">Institutional Proofs</CardTitle>
+                <CardTitle className="text-base uppercase tracking-wider">
+                  Institutional Proofs
+                </CardTitle>
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="p-3 rounded-lg bg-background/80 border border-blue-500/10 space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">Blockchain Anchoring</span>
-                  <Badge className="bg-green-500 text-white border-0 h-4 px-1.5 text-[8px]">VERIFIED</Badge>
+                  <Badge className="bg-green-500 text-white border-0 h-4 px-1.5 text-[8px]">
+                    VERIFIED
+                  </Badge>
                 </div>
                 <p className="text-[10px] font-mono opacity-60 truncate">TXID: 87af...9c22-b2f1</p>
                 <div className="h-1 w-full bg-blue-500/10 rounded-full overflow-hidden">
@@ -260,7 +297,10 @@ export default function AutonomousFleetHub() {
               <p className="text-[10px] text-muted-foreground italic">
                 All autonomous reasonings are hashed into the Merkle Mesh every 4 hours.
               </p>
-              <Button variant="outline" className="w-full text-xs h-8 border-blue-500/20 hover:bg-blue-500/10">
+              <Button
+                variant="outline"
+                className="w-full text-xs h-8 border-blue-500/20 hover:bg-blue-500/10"
+              >
                 EXPLORE FORENSIC MESH
               </Button>
             </CardContent>

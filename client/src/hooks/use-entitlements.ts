@@ -1,8 +1,19 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { PREMIUM_FEATURES, TIER_HIERARCHY, type PremiumFeature, type SubscriptionTier } from "@shared/schema";
+import {
+  PREMIUM_FEATURES,
+  TIER_HIERARCHY,
+  type PremiumFeature,
+  type SubscriptionTier,
+} from "@shared/schema";
 
-export type UsageMetric = "dsars" | "data_items" | "regulations" | "integrations" | "users" | "ai_queries";
+export type UsageMetric =
+  | "dsars"
+  | "data_items"
+  | "regulations"
+  | "integrations"
+  | "users"
+  | "ai_queries";
 export type TierName = "diy" | "starter" | "professional" | "enterprise" | "custom";
 
 export interface EntitlementStatus {
@@ -82,7 +93,10 @@ export function useRecordUsage() {
 }
 
 export function useTierInfo() {
-  return useQuery<{ tiers: typeof import("@shared/schema").TIER_CAPS; overagePricing: typeof import("@shared/schema").OVERAGE_PRICING }>({
+  return useQuery<{
+    tiers: typeof import("@shared/schema").TIER_CAPS;
+    overagePricing: typeof import("@shared/schema").OVERAGE_PRICING;
+  }>({
     queryKey: ["/api/entitlements/tier-info"],
     staleTime: 60000 * 5,
   });
@@ -127,19 +141,19 @@ export function getUsageProgressColor(percentUsed: number): string {
 
 export function shouldShowUpgradePrompt(entitlements: OrgEntitlements | undefined): boolean {
   if (!entitlements) return false;
-  
+
   const metrics = Object.values(entitlements.metrics);
-  return metrics.some(m => m.percentUsed >= 90) || entitlements.recommendations.length > 0;
+  return metrics.some((m) => m.percentUsed >= 90) || entitlements.recommendations.length > 0;
 }
 
 export function getUpgradeSuggestion(currentTier: TierName): TierName | null {
   const tierOrder: TierName[] = ["diy", "starter", "professional", "enterprise", "custom"];
   const currentIndex = tierOrder.indexOf(currentTier);
-  
+
   if (currentIndex < tierOrder.length - 1) {
     return tierOrder[currentIndex + 1];
   }
-  
+
   return null;
 }
 
@@ -157,11 +171,14 @@ function tierMeetsMinimum(userTier: SubscriptionTier, minTier: SubscriptionTier)
   return userIndex >= minIndex;
 }
 
-export function checkFeatureAccess(userTier: SubscriptionTier, feature: PremiumFeature): FeatureAccessResult {
+export function checkFeatureAccess(
+  userTier: SubscriptionTier,
+  feature: PremiumFeature,
+): FeatureAccessResult {
   const featureConfig = PREMIUM_FEATURES[feature];
   const requiredTier = featureConfig.minTier as SubscriptionTier;
   const hasAccess = tierMeetsMinimum(userTier, requiredTier);
-  
+
   return {
     hasAccess,
     userTier,
@@ -173,9 +190,9 @@ export function checkFeatureAccess(userTier: SubscriptionTier, feature: PremiumF
 export function useFeatureAccess(feature: PremiumFeature) {
   const { data: entitlements, isLoading } = useEntitlements();
   const userTier = (entitlements?.tier || "diy") as SubscriptionTier;
-  
+
   const result = checkFeatureAccess(userTier, feature);
-  
+
   return {
     ...result,
     isLoading,
@@ -185,11 +202,11 @@ export function useFeatureAccess(feature: PremiumFeature) {
 export function usePremiumFeatures() {
   const { data: entitlements, isLoading } = useEntitlements();
   const userTier = (entitlements?.tier || "diy") as SubscriptionTier;
-  
+
   const hasFeature = (feature: PremiumFeature): boolean => {
     return checkFeatureAccess(userTier, feature).hasAccess;
   };
-  
+
   return {
     isLoading,
     userTier,

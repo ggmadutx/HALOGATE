@@ -1,4 +1,3 @@
-
 import { forensicLedgerService } from "../services/forensicLedgerService";
 import { db } from "../db";
 import { complianceControls, orgProfiles } from "@shared/schema";
@@ -7,7 +6,7 @@ import { logger } from "../logger";
 
 /**
  * SEED SOVEREIGN STATE SCRIPT
- * 
+ *
  * Populates the platform with realistic Governance Forensic traces
  * to initialize the Auditor Portal and Market Access Hub with high-fidelity data.
  */
@@ -27,11 +26,12 @@ async function seedSovereignState() {
       logicBranch: "US-EU-Bridge",
       citations: [
         { article: "GDPR Article 45", clause: "Adequacy Decisions" },
-        { article: "Mauritius Data Protection Act", clause: "Section 43" }
+        { article: "Mauritius Data Protection Act", clause: "Section 43" },
       ],
-      resolution: "Route US non-resident data through Port Louis node for optimized GDPR/SCC compliance."
+      resolution:
+        "Route US non-resident data through Port Louis node for optimized GDPR/SCC compliance.",
     },
-    orgId
+    orgId,
   );
 
   await forensicLedgerService.recordDecision(
@@ -42,11 +42,12 @@ async function seedSovereignState() {
       logicBranch: "Sovereign-Automation",
       citations: [
         { article: "MiCA Article 5", clause: "CASP Authorization" },
-        { article: "DORA Article 12", clause: "ICT Risk Management" }
+        { article: "DORA Article 12", clause: "ICT Risk Management" },
       ],
-      outcome: "Generated unified policy draft combining MiCA CASP requirements with DORA resilience standards."
+      outcome:
+        "Generated unified policy draft combining MiCA CASP requirements with DORA resilience standards.",
     },
-    orgId
+    orgId,
   );
 
   await forensicLedgerService.recordDecision(
@@ -55,25 +56,25 @@ async function seedSovereignState() {
     {
       confidence: 0.92,
       logicBranch: "West-Africa-Expansion",
-      citations: [
-        { article: "CBN Circular 2024/01", clause: "Virtual Asset Guidelines" }
-      ],
-      impact: "Update local Travel Rule node to include mandatory VASP source verification for transactions > 1M NGN."
+      citations: [{ article: "CBN Circular 2024/01", clause: "Virtual Asset Guidelines" }],
+      impact:
+        "Update local Travel Rule node to include mandatory VASP source verification for transactions > 1M NGN.",
     },
-    orgId
+    orgId,
   );
 
   // 2. Seed Mesh Readiness State
   logger.info("[2/3] Seeding Mesh Readiness (Controls)...");
-  
+
   // Update some controls to 'implemented' to create a realistic mesh score
-  const coreFrameworks = ['us-sec', 'gdpr', 'aml-kyc', 'travel_rule'];
-  
+  const coreFrameworks = ["us-sec", "gdpr", "aml-kyc", "travel_rule"];
+
   for (const fw of coreFrameworks) {
-    await db.update(complianceControls)
-      .set({ 
-        implementationStatus: 'implemented',
-        lastVerifiedAt: new Date()
+    await db
+      .update(complianceControls)
+      .set({
+        implementationStatus: "implemented",
+        lastVerifiedAt: new Date(),
       })
       .where(eq(complianceControls.framework, fw));
   }
@@ -82,7 +83,7 @@ async function seedSovereignState() {
   logger.info("--- [HALOGATE] Seed Complete ---");
 }
 
-seedSovereignState().catch(err => {
+seedSovereignState().catch((err) => {
   logger.error("Seeding failed", err);
   process.exit(1);
 });

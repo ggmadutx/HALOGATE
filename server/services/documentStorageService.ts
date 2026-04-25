@@ -44,7 +44,11 @@ const fileFilter = (req: any, file: Express.Multer.File, cb: multer.FileFilterCa
   if (allowedMimes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error("Invalid file type. Only PDF, DOC, DOCX, XLS, XLSX, TXT, PNG, and JPG files are allowed."));
+    cb(
+      new Error(
+        "Invalid file type. Only PDF, DOC, DOCX, XLS, XLSX, TXT, PNG, and JPG files are allowed.",
+      ),
+    );
   }
 };
 

@@ -1,10 +1,6 @@
 import { useMemo } from "react";
 import { Link, useLocation } from "wouter";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   featureRegistry,
   clusterMeta,
@@ -60,8 +56,9 @@ export function FeatureDiscoveryBar() {
   const { siblings, crossCluster } = useMemo(() => {
     if (!currentFeature) return { siblings: [], crossCluster: [] };
 
-    const clusterSiblings = getFeaturesByCluster(currentFeature.cluster)
-      .filter((f) => f.id !== currentFeature.id);
+    const clusterSiblings = getFeaturesByCluster(currentFeature.cluster).filter(
+      (f) => f.id !== currentFeature.id,
+    );
 
     const relatedClusterIds = CROSS_CLUSTER_MAP[currentFeature.cluster] || [];
     const crossFeatures: Feature[] = [];
@@ -75,7 +72,11 @@ export function FeatureDiscoveryBar() {
     return { siblings: clusterSiblings.slice(0, 4), crossCluster: crossFeatures.slice(0, 2) };
   }, [currentFeature]);
 
-  if (!currentFeature || currentFeature.cluster === "settings" || currentFeature.cluster === "support") {
+  if (
+    !currentFeature ||
+    currentFeature.cluster === "settings" ||
+    currentFeature.cluster === "support"
+  ) {
     return null;
   }
 

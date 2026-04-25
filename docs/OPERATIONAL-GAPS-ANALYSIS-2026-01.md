@@ -12,6 +12,7 @@
 Comprehensive analysis identified **15 critical operational and logic flow gaps** across the Halogate compliance platform. Issues span workflow validation, data integrity, business logic, and critical compliance operations including DSAR management, breach notification, and consent management.
 
 **Severity Breakdown**:
+
 - ✅ **CRITICAL** (7 gaps): **ALL FIXED** - Regulatory violations, data corruption, compliance failures
 - 🟡 **HIGH** (6 gaps): Audit trail destruction, unauthorized access, incomplete assessments
 - 🟢 **MEDIUM** (2 gaps): Silent failures, inconsistent states
@@ -23,9 +24,11 @@ Comprehensive analysis identified **15 critical operational and logic flow gaps*
 ## Fixes Implemented (Phase 1 - COMPLETE)
 
 ### ✅ CoC Workflow Validation
+
 **File**: `server/services/cocService.ts`
 
 #### Fix 1: Prevent Re-Submitting Drafts
+
 ```typescript
 async submitDraft(id: string, monitoringBody: string) {
   const draft = await this.getDraftById(id);
@@ -46,6 +49,7 @@ async submitDraft(id: string, monitoringBody: string) {
 ```
 
 #### Fix 2: Prevent Updating Submitted Drafts
+
 ```typescript
 async updateDraft(id: string, data: Partial<InsertCodeOfConductDraft>) {
   const draft = await this.getDraftById(id);
@@ -60,30 +64,43 @@ async updateDraft(id: string, data: Partial<InsertCodeOfConductDraft>) {
 ```
 
 ### ✅ Database Unique Constraints
+
 **File**: `shared/schema.ts`
 
 ```typescript
 // Prevent duplicate DPA engagements
-export const dpaEngagements = pgTable("dpa_engagements", {
-  // ... fields
-}, (table) => ({
-  uniqueDpaPerCoc: uniqueIndex("idx_dpa_engagements_unique")
-    .on(table.cocId, table.dpaName),
-}));
+export const dpaEngagements = pgTable(
+  "dpa_engagements",
+  {
+    // ... fields
+  },
+  (table) => ({
+    uniqueDpaPerCoc: uniqueIndex("idx_dpa_engagements_unique").on(table.cocId, table.dpaName),
+  }),
+);
 
 // Prevent duplicate stakeholder consultations per round
-export const stakeholderConsultations = pgTable("stakeholder_consultations", {
-  // ... fields
-}, (table) => ({
-  uniqueStakeholderPerRound: uniqueIndex("idx_stakeholder_consultations_unique")
-    .on(table.cocId, table.organizationName, table.consultationRound),
-}));
+export const stakeholderConsultations = pgTable(
+  "stakeholder_consultations",
+  {
+    // ... fields
+  },
+  (table) => ({
+    uniqueStakeholderPerRound: uniqueIndex("idx_stakeholder_consultations_unique").on(
+      table.cocId,
+      table.organizationName,
+      table.consultationRound,
+    ),
+  }),
+);
 ```
 
 ### ✅ CoC Deletion & Section Protection
+
 **File**: `server/services/cocService.ts`
 
 #### Fix 3: Prevent Deleting Submitted CoCs
+
 ```typescript
 async deleteDraft(id: string): Promise<boolean> {
   const draft = await this.getDraftById(id);
@@ -100,6 +117,7 @@ async deleteDraft(id: string): Promise<boolean> {
 ```
 
 #### Fix 4: Prevent Deleting Sections from Submitted CoCs
+
 ```typescript
 async deleteSection(id: string): Promise<boolean> {
   const [section] = await db.select().from(cocSections)
@@ -117,6 +135,7 @@ async deleteSection(id: string): Promise<boolean> {
 ```
 
 #### Fix 5: Prevent Removing Signatories from Submitted CoCs
+
 ```typescript
 async removeSignatory(id: string): Promise<boolean> {
   const [signatory] = await db.select().from(cocSignatories)
@@ -134,9 +153,11 @@ async removeSignatory(id: string): Promise<boolean> {
 ```
 
 ### ✅ Evidence Package Validation
+
 **File**: `server/evidencePackaging.ts`
 
 #### Fix 6: Validate Mandatory Evidence Before Submission
+
 ```typescript
 export function submitPackage(packageId: string, format: "pdf" | "zip" | "portal") {
   const pkg = evidencePackages.get(packageId);
@@ -146,11 +167,11 @@ export function submitPackage(packageId: string, format: "pdf" | "zip" | "portal
   if (pkg.templateId) {
     const template = packageTemplates.get(pkg.templateId);
     if (template) {
-      const mandatoryEvidence = template.requiredEvidence.filter(e => e.mandatory);
+      const mandatoryEvidence = template.requiredEvidence.filter((e) => e.mandatory);
       const missingEvidence: string[] = [];
 
       for (const required of mandatoryEvidence) {
-        const hasEvidence = pkg.evidenceItems.some(evidenceId => {
+        const hasEvidence = pkg.evidenceItems.some((evidenceId) => {
           const evidence = evidenceItems.get(evidenceId);
           return evidence && evidence.type === required.type;
         });
@@ -162,7 +183,7 @@ export function submitPackage(packageId: string, format: "pdf" | "zip" | "portal
 
       if (missingEvidence.length > 0) {
         throw new Error(
-          `Cannot submit package - missing mandatory evidence: ${missingEvidence.join(", ")}`
+          `Cannot submit package - missing mandatory evidence: ${missingEvidence.join(", ")}`,
         );
       }
     }
@@ -174,9 +195,11 @@ export function submitPackage(packageId: string, format: "pdf" | "zip" | "portal
 ```
 
 ### ✅ DSAR Verification Security
+
 **File**: `server/operational-sops/dsar-verification.ts`
 
 #### Fix 7: Replace TOTP Verification Placeholder
+
 ```typescript
 async function verifyTOTPCode(email: string, code: string): Promise<VerificationResult> {
   // CRITICAL FIX: Implement real validation instead of always returning true
@@ -186,9 +209,9 @@ async function verifyTOTPCode(email: string, code: string): Promise<Verification
     return {
       success: false,
       verified: false,
-      method: 'TOTP',
+      method: "TOTP",
       timestamp: new Date(),
-      errors: ['Invalid TOTP code format - must be 6 digits']
+      errors: ["Invalid TOTP code format - must be 6 digits"],
     };
   }
 
@@ -196,29 +219,30 @@ async function verifyTOTPCode(email: string, code: string): Promise<Verification
   return {
     success: false,
     verified: false,
-    method: 'TOTP',
+    method: "TOTP",
     timestamp: new Date(),
-    errors: ['TOTP verification requires database schema update - TOTP secrets not yet stored']
+    errors: ["TOTP verification requires database schema update - TOTP secrets not yet stored"],
   };
 }
 ```
 
 #### Fix 8: Replace Security Questions Placeholder
+
 ```typescript
 async function verifySecurityQuestions(
   email: string,
-  answers: Record<string, string>
+  answers: Record<string, string>,
 ): Promise<VerificationResult> {
   // CRITICAL FIX: Implement real validation instead of always returning true
 
   // Validate input
-  if (!answers || typeof answers !== 'object' || Object.keys(answers).length === 0) {
+  if (!answers || typeof answers !== "object" || Object.keys(answers).length === 0) {
     return {
       success: false,
       verified: false,
-      method: 'SECURITY_QUESTIONS',
+      method: "SECURITY_QUESTIONS",
       timestamp: new Date(),
-      errors: ['No security question answers provided']
+      errors: ["No security question answers provided"],
     };
   }
 
@@ -226,17 +250,19 @@ async function verifySecurityQuestions(
   return {
     success: false,
     verified: false,
-    method: 'SECURITY_QUESTIONS',
+    method: "SECURITY_QUESTIONS",
     timestamp: new Date(),
-    errors: ['Security question verification requires database schema update']
+    errors: ["Security question verification requires database schema update"],
   };
 }
 ```
 
 ### ✅ Consent Withdrawal Cascade
+
 **File**: `server/storage.ts:5536-5600`
 
 #### Fix 9: Implement GDPR Article 7(3) Compliance
+
 ```typescript
 async updateConsentRecord(id: string, data: Partial<ConsentRecord>) {
   // CRITICAL FIX: Implement consent withdrawal cascade
@@ -293,9 +319,11 @@ async updateConsentRecord(id: string, data: Partial<ConsentRecord>) {
 ```
 
 ### ✅ Breach Notification SLA Enforcement
+
 **File**: `server/storage.ts:2478-2556`
 
 #### Fix 10: Enforce GDPR 72-Hour Deadline
+
 ```typescript
 async updateIncident(id: string, data: Partial<Incident>) {
   // CRITICAL FIX: Enforce breach notification SLA tracking
@@ -367,6 +395,7 @@ async updateIncident(id: string, data: Partial<Incident>) {
 ## Critical Gaps - ALL RESOLVED ✅
 
 ### 🔴 CRITICAL #1: Delete Submitted CoCs
+
 **Location**: `server/services/cocService.ts:553`
 **Impact**: Regulatory violation - destroys submission evidence
 
@@ -392,6 +421,7 @@ async deleteDraft(id: string): Promise<boolean> {
 ---
 
 ### 🔴 CRITICAL #2: Delete Sections from Submitted CoCs
+
 **Location**: `server/services/cocService.ts:576`
 **Impact**: Corrupts submitted regulatory documents
 
@@ -421,6 +451,7 @@ async deleteSection(id: string): Promise<boolean> {
 ---
 
 ### 🔴 CRITICAL #3: Submit Evidence Package Without Validation
+
 **Location**: `server/evidencePackaging.ts:532`
 **Impact**: Missing mandatory evidence in regulatory submissions
 
@@ -430,7 +461,7 @@ export function submitPackage(packageId: string, format: "pdf" | "zip" | "portal
   const pkg = evidencePackages.get(packageId);
   if (!pkg || pkg.status !== "approved") return undefined;
 
-  pkg.status = "submitted";  // ← No check for required evidence!
+  pkg.status = "submitted"; // ← No check for required evidence!
   pkg.submittedAt = new Date();
   return pkg;
 }
@@ -441,11 +472,11 @@ export function submitPackage(packageId: string, format: "pdf" | "zip" | "portal
   if (!pkg || pkg.status !== "approved") return undefined;
 
   // Validate ALL mandatory evidence is present
-  const template = evidenceTemplates.find(t => t.type === pkg.type);
-  const requiredEvidence = template?.requiredEvidence.filter(e => e.mandatory) || [];
+  const template = evidenceTemplates.find((t) => t.type === pkg.type);
+  const requiredEvidence = template?.requiredEvidence.filter((e) => e.mandatory) || [];
 
   for (const req of requiredEvidence) {
-    const hasEvidence = pkg.evidenceItems.some(item => item.type === req.type);
+    const hasEvidence = pkg.evidenceItems.some((item) => item.type === req.type);
     if (!hasEvidence) {
       throw new Error(`Missing mandatory evidence: ${req.type}`);
     }
@@ -460,6 +491,7 @@ export function submitPackage(packageId: string, format: "pdf" | "zip" | "portal
 ---
 
 ### 🔴 CRITICAL #4: DSAR Verification Placeholders
+
 **Location**: `server/operational-sops/dsar-verification.ts:465-494`
 **Impact**: Multi-factor verification bypassed
 
@@ -467,12 +499,12 @@ export function submitPackage(packageId: string, format: "pdf" | "zip" | "portal
 // CURRENT (PLACEHOLDER):
 async function verifyTOTPCode(): Promise<VerificationResult> {
   // TODO: Implement TOTP verification
-  return { verified: true };  // ← ALWAYS RETURNS TRUE!
+  return { verified: true }; // ← ALWAYS RETURNS TRUE!
 }
 
 async function verifySecurityQuestions(): Promise<VerificationResult> {
   // TODO: Implement security question verification
-  return { verified: true };  // ← ALWAYS RETURNS TRUE!
+  return { verified: true }; // ← ALWAYS RETURNS TRUE!
 }
 
 // REQUIRED: Implement actual verification logic
@@ -481,6 +513,7 @@ async function verifySecurityQuestions(): Promise<VerificationResult> {
 ---
 
 ### 🔴 CRITICAL #5: Consent Withdrawal Doesn't Cascade
+
 **Location**: `server/storage.ts:5536`
 **Impact**: Processing continues after consent withdrawal (GDPR Article 7(3) violation)
 
@@ -526,10 +559,12 @@ async updateConsentRecord(id: string, data: Partial<ConsentRecord>) {
 ---
 
 ### 🔴 CRITICAL #6: Missing Breach Notification SLA Enforcement
+
 **Location**: `server/evidencePackaging.ts`, `server/storage.ts:2478`
 **Impact**: 72-hour breach notification deadline can be missed
 
 **Required**:
+
 1. Add SLA tracking to incident records
 2. Automated escalation if notification not completed within 72 hours
 3. Block incident status transitions without notification proof
@@ -537,20 +572,20 @@ async updateConsentRecord(id: string, data: Partial<ConsentRecord>) {
 ---
 
 ### 🔴 CRITICAL #7: Orphaned DPA Records
+
 **Location**: `shared/schema.ts` (dataProcessingAgreements)
 **Impact**: DPAs remain with invalid vendor references after vendor deletion
 
 ```typescript
 // CURRENT (MISSING CASCADE):
 export const dataProcessingAgreements = pgTable("data_processing_agreements", {
-  vendorId: varchar("vendor_id").references(() => vendorRegistry.id)
+  vendorId: varchar("vendor_id").references(() => vendorRegistry.id),
   // ← Missing { onDelete: "cascade" } or { onDelete: "set null" }
 });
 
 // REQUIRED FIX:
 export const dataProcessingAgreements = pgTable("data_processing_agreements", {
-  vendorId: varchar("vendor_id")
-    .references(() => vendorRegistry.id, { onDelete: "restrict" })
+  vendorId: varchar("vendor_id").references(() => vendorRegistry.id, { onDelete: "restrict" }),
   // Use "restrict" to prevent vendor deletion if DPAs exist
   // Or use "cascade" if DPAs should be deleted with vendor
 });
@@ -561,26 +596,32 @@ export const dataProcessingAgreements = pgTable("data_processing_agreements", {
 ## HIGH Priority Gaps
 
 ### 🟡 HIGH #1: Remove Signatories Without Status Check
+
 **Location**: `server/services/cocService.ts:602`
 **Impact**: Destroys audit trail of commitments
 
 ### 🟡 HIGH #2: Approve Evidence Without Completion Check
+
 **Location**: `server/evidencePackaging.ts:521`
 **Impact**: Submits incomplete audit packages
 
 ### 🟡 HIGH #3: Missing Role Conflict Checks in Legal Signoff
+
 **Location**: `server/legalSignoffWorkflows.ts:408`
 **Impact**: Self-approval and unauthorized signers possible
 
 ### 🟡 HIGH #4: Incident Updates Without Mandatory Fields
+
 **Location**: `server/storage.ts:2478`
 **Impact**: Incomplete breach documentation
 
 ### 🟡 HIGH #5: Missing Unique Constraints
+
 **Location**: `shared/schema.ts:3247, 3201`
 **Impact**: Duplicate vendor/consent records fragment assessments
 
 ### 🟡 HIGH #6: Vendor Onboarding Without Workflow Validation
+
 **Location**: `server/storage.ts:5584`
 **Impact**: Vendors activated without proper risk assessment
 
@@ -589,10 +630,12 @@ export const dataProcessingAgreements = pgTable("data_processing_agreements", {
 ## MEDIUM Priority Gaps
 
 ### 🟢 MEDIUM #1: Silent Delete Failures
+
 **Location**: `server/services/cocService.ts:553`
 **Impact**: Callers cannot distinguish error types
 
 ### 🟢 MEDIUM #2: Approval Race Conditions
+
 **Location**: `server/legalSignoffWorkflows.ts:432`
 **Impact**: Concurrent approval inconsistencies
 
@@ -601,16 +644,19 @@ export const dataProcessingAgreements = pgTable("data_processing_agreements", {
 ## Implementation Roadmap
 
 ### Phase 1: Immediate Critical Fixes (Week 1)
+
 - [ ] Fix all 7 CRITICAL gaps
 - [ ] Add comprehensive tests for workflow validation
 - [ ] Deploy to staging for QA
 
 ### Phase 2: High Priority Fixes (Week 2)
+
 - [ ] Fix all 6 HIGH gaps
 - [ ] Add transaction boundaries
 - [ ] Implement proper error handling
 
 ### Phase 3: Medium Priority & Testing (Week 3)
+
 - [ ] Fix MEDIUM gaps
 - [ ] Complete E2E test coverage
 - [ ] Security audit
@@ -621,6 +667,7 @@ export const dataProcessingAgreements = pgTable("data_processing_agreements", {
 ## Test Requirements
 
 ### Critical Path Tests Required:
+
 1. **CoC Workflow**: Attempt to delete/update submitted CoC (should fail)
 2. **Evidence Validation**: Submit package without required evidence (should fail)
 3. **DSAR Verification**: Verify TOTP/security questions actually validate
@@ -633,6 +680,7 @@ export const dataProcessingAgreements = pgTable("data_processing_agreements", {
 ## Monitoring & Alerting
 
 ### Post-Deployment Monitoring:
+
 1. Track failed workflow validation attempts
 2. Alert on any submission deadline violations
 3. Monitor consent withdrawal cascade completions

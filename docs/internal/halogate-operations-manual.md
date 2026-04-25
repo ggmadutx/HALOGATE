@@ -35,6 +35,7 @@
 ## 1. Customer Onboarding
 
 ### Objective
+
 Systematically onboard new customers with proper scoping, data collection, platform setup, and initial evidence gathering.
 
 ### Onboarding Phases
@@ -55,13 +56,13 @@ Systematically onboard new customers with proper scoping, data collection, platf
 
 ### Phase 1: Intake (Day 1)
 
-| Activity | Owner | Deliverable |
-|----------|-------|-------------|
-| Contract execution | Sales | Signed MSA + SOW |
-| Customer profile creation | Ops | Customer record in system |
-| Primary contact identification | Ops | Named contacts with roles |
-| Kickoff call scheduled | CSM | Calendar invite |
-| Welcome email sent | Automated | Onboarding guide + credentials |
+| Activity                       | Owner     | Deliverable                    |
+| ------------------------------ | --------- | ------------------------------ |
+| Contract execution             | Sales     | Signed MSA + SOW               |
+| Customer profile creation      | Ops       | Customer record in system      |
+| Primary contact identification | Ops       | Named contacts with roles      |
+| Kickoff call scheduled         | CSM       | Calendar invite                |
+| Welcome email sent             | Automated | Onboarding guide + credentials |
 
 **Customer Profile Data Collection Form**:
 
@@ -146,6 +147,7 @@ Regulator engagement expected: ____________________
 > **Your Technical Lead**: [Technical Name] ([email])
 >
 > **Before Our Kickoff Call**:
+>
 > 1. Review the attached Onboarding Guide
 > 2. Complete the Pre-Kickoff Questionnaire: [link]
 > 3. Gather existing policies and documentation
@@ -162,13 +164,13 @@ Regulator engagement expected: ____________________
 
 ### Phase 2: Scope (Days 2-3)
 
-| Activity | Owner | Deliverable |
-|----------|-------|-------------|
-| Kickoff call | CSM + Technical | Meeting notes, action items |
-| Framework mapping | Technical | Applicable frameworks list |
-| Control inventory | Technical | Controls in scope |
-| Integration assessment | Technical | Systems to connect |
-| Gap pre-assessment | Technical | Preliminary gap list |
+| Activity               | Owner           | Deliverable                 |
+| ---------------------- | --------------- | --------------------------- |
+| Kickoff call           | CSM + Technical | Meeting notes, action items |
+| Framework mapping      | Technical       | Applicable frameworks list  |
+| Control inventory      | Technical       | Controls in scope           |
+| Integration assessment | Technical       | Systems to connect          |
+| Gap pre-assessment     | Technical       | Preliminary gap list        |
 
 **Kickoff Call Agenda** (60 minutes):
 
@@ -337,13 +339,13 @@ D3. Existing compliance tooling:
 
 ### Phase 3: Setup (Days 4-7)
 
-| Activity | Owner | Deliverable |
-|----------|-------|-------------|
-| Tenant provisioning | Technical | Customer tenant created |
-| User account creation | Technical | User credentials issued |
-| Integration configuration | Technical | API connections established |
-| Framework assignment | Technical | Frameworks enabled in platform |
-| Control mapping | Technical | Controls assigned to customer |
+| Activity                  | Owner     | Deliverable                    |
+| ------------------------- | --------- | ------------------------------ |
+| Tenant provisioning       | Technical | Customer tenant created        |
+| User account creation     | Technical | User credentials issued        |
+| Integration configuration | Technical | API connections established    |
+| Framework assignment      | Technical | Frameworks enabled in platform |
+| Control mapping           | Technical | Controls assigned to customer  |
 
 **Technical Setup Checklist**:
 
@@ -383,7 +385,7 @@ INTEGRATIONS
 ------------
 [ ] Integration priority list reviewed
 [ ] API credentials obtained:
-    - ______________________ 
+    - ______________________
     - ______________________
     - ______________________
 [ ] Connections tested and verified
@@ -420,13 +422,13 @@ CSM: ______________________ Date: ______
 
 ### Phase 4: Collect (Days 8-14)
 
-| Activity | Owner | Deliverable |
-|----------|-------|-------------|
-| Policy upload | Customer + CSM | Policies in vault |
-| Evidence gathering | Customer + Technical | Initial evidence set |
-| Gap analysis | Technical | Detailed gap report |
-| Training delivery | CSM | Team trained on platform |
-| Workflow configuration | Technical | Automated workflows enabled |
+| Activity               | Owner                | Deliverable                 |
+| ---------------------- | -------------------- | --------------------------- |
+| Policy upload          | Customer + CSM       | Policies in vault           |
+| Evidence gathering     | Customer + Technical | Initial evidence set        |
+| Gap analysis           | Technical            | Detailed gap report         |
+| Training delivery      | CSM                  | Team trained on platform    |
+| Workflow configuration | Technical            | Automated workflows enabled |
 
 **Initial Evidence Collection Checklist**:
 
@@ -562,13 +564,13 @@ Customer: ______________________ Date: ______
 
 ### Phase 5: Launch (Day 15)
 
-| Activity | Owner | Deliverable |
-|----------|-------|-------------|
-| Compliance dashboard review | CSM | Walkthrough completed |
-| Gap remediation planning | CSM + Customer | Remediation roadmap |
-| Success metrics defined | CSM | KPIs agreed |
-| Ongoing cadence established | CSM | Recurring meetings scheduled |
-| Onboarding complete | CSM | Status updated |
+| Activity                    | Owner          | Deliverable                  |
+| --------------------------- | -------------- | ---------------------------- |
+| Compliance dashboard review | CSM            | Walkthrough completed        |
+| Gap remediation planning    | CSM + Customer | Remediation roadmap          |
+| Success metrics defined     | CSM            | KPIs agreed                  |
+| Ongoing cadence established | CSM            | Recurring meetings scheduled |
+| Onboarding complete         | CSM            | Status updated               |
 
 **Success Criteria Checklist**:
 
@@ -633,18 +635,19 @@ Customer: ______________________ Date: ______
 ## 2. Customer Offboarding
 
 ### Objective
+
 Ensure proper data handling, evidence return, and cryptographic destruction when a customer relationship ends.
 
 ### Offboarding Triggers
 
-| Trigger | Process Variant | Timeline |
-|---------|-----------------|----------|
-| Contract expiration (not renewed) | Standard offboarding | 30-day notice |
-| Customer termination for convenience | Standard offboarding | Per contract terms |
-| Halogate termination for cause | Expedited offboarding | Immediate access revocation |
-| Customer acquisition/merger | Transfer offboarding | Coordinate with both entities |
-| Customer bankruptcy | Legal hold + offboarding | Pause until legal guidance |
-| Regulatory order | Preserve + offboarding | Per regulatory instruction |
+| Trigger                              | Process Variant          | Timeline                      |
+| ------------------------------------ | ------------------------ | ----------------------------- |
+| Contract expiration (not renewed)    | Standard offboarding     | 30-day notice                 |
+| Customer termination for convenience | Standard offboarding     | Per contract terms            |
+| Halogate termination for cause       | Expedited offboarding    | Immediate access revocation   |
+| Customer acquisition/merger          | Transfer offboarding     | Coordinate with both entities |
+| Customer bankruptcy                  | Legal hold + offboarding | Pause until legal guidance    |
+| Regulatory order                     | Preserve + offboarding   | Per regulatory instruction    |
 
 ### Standard Offboarding Process
 
@@ -779,7 +782,7 @@ CERTIFICATE OF DATA DESTRUCTION
 
 CERTIFICATE NUMBER: HALO-DEST-[YEAR]-[SEQUENCE]
 
-This certifies that Halogate Inc. has completed the destruction of all 
+This certifies that Halogate Inc. has completed the destruction of all
 customer data associated with the following customer:
 
 CUSTOMER INFORMATION
@@ -805,7 +808,7 @@ The following categories of data have been permanently destroyed:
 DESTRUCTION METHOD
 ------------------
 Method: Cryptographic Erasure (Crypto-Shredding)
-Description: Customer-specific encryption key destroyed in Hardware Security 
+Description: Customer-specific encryption key destroyed in Hardware Security
 Module (HSM), rendering all encrypted data permanently unrecoverable.
 
 Key ID: ____________________
@@ -822,8 +825,8 @@ Blockchain Anchor:
 
 CERTIFICATION
 -------------
-I certify that the data destruction described above has been completed in 
-accordance with Halogate's data destruction procedures and applicable legal 
+I certify that the data destruction described above has been completed in
+accordance with Halogate's data destruction procedures and applicable legal
 requirements.
 
 Authorized Representative: ____________________
@@ -842,21 +845,22 @@ Questions: compliance@halogate.com
 
 ### Data Categories and Handling
 
-| Data Category | Export Provided? | Destruction Method | Retention Exception |
-|---------------|------------------|-------------------|---------------------|
-| Evidence artifacts | Yes | Crypto-shredding | None |
-| Policies and procedures | Yes | Crypto-shredding | None |
-| Audit packages | Yes | Crypto-shredding | None |
-| Compliance scores/reports | Yes | Crypto-shredding | None |
-| Activity logs | Yes | Crypto-shredding | None |
-| Billing records | No | Standard retention | 7 years (tax/legal) |
-| Contract documents | No | Standard retention | 7 years after term |
-| Support tickets | Redacted export | Crypto-shredding | None |
-| Communication records | No | Standard retention | Per legal requirements |
+| Data Category             | Export Provided? | Destruction Method | Retention Exception    |
+| ------------------------- | ---------------- | ------------------ | ---------------------- |
+| Evidence artifacts        | Yes              | Crypto-shredding   | None                   |
+| Policies and procedures   | Yes              | Crypto-shredding   | None                   |
+| Audit packages            | Yes              | Crypto-shredding   | None                   |
+| Compliance scores/reports | Yes              | Crypto-shredding   | None                   |
+| Activity logs             | Yes              | Crypto-shredding   | None                   |
+| Billing records           | No               | Standard retention | 7 years (tax/legal)    |
+| Contract documents        | No               | Standard retention | 7 years after term     |
+| Support tickets           | Redacted export  | Crypto-shredding   | None                   |
+| Communication records     | No               | Standard retention | Per legal requirements |
 
 ### Special Offboarding Scenarios
 
 **Legal Hold**:
+
 ```
 LEGAL HOLD PROCEDURE
 --------------------
@@ -882,6 +886,7 @@ RELEASE:
 ```
 
 **Acquisition/Merger**:
+
 ```
 TRANSFER OFFBOARDING PROCEDURE
 ------------------------------
@@ -915,33 +920,35 @@ C. ENTITY RENAME:
 ## 3. Customer Health Monitoring
 
 ### Objective
+
 Proactively monitor customer compliance posture, engagement, and risk indicators to prevent churn and compliance failures.
 
 ### Health Score Components
 
-| Component | Weight | Measurement | Calculation |
-|-----------|--------|-------------|-------------|
-| Compliance score | 30% | % of controls evidenced | (Controls with current evidence / Total controls) x 100 |
-| Engagement | 25% | Login frequency, feature usage | Weighted activity score (daily active users, features used) |
-| Evidence freshness | 20% | % of evidence within validity | (Current evidence / Total evidence) x 100 |
-| Training completion | 10% | % of users trained | (Trained users / Total users) x 100 |
-| Support tickets | 10% | Volume and severity trends | Inverse of ticket severity score |
-| NPS/satisfaction | 5% | Survey responses | Latest NPS score normalized |
+| Component           | Weight | Measurement                    | Calculation                                                 |
+| ------------------- | ------ | ------------------------------ | ----------------------------------------------------------- |
+| Compliance score    | 30%    | % of controls evidenced        | (Controls with current evidence / Total controls) x 100     |
+| Engagement          | 25%    | Login frequency, feature usage | Weighted activity score (daily active users, features used) |
+| Evidence freshness  | 20%    | % of evidence within validity  | (Current evidence / Total evidence) x 100                   |
+| Training completion | 10%    | % of users trained             | (Trained users / Total users) x 100                         |
+| Support tickets     | 10%    | Volume and severity trends     | Inverse of ticket severity score                            |
+| NPS/satisfaction    | 5%     | Survey responses               | Latest NPS score normalized                                 |
 
 **Health Score Calculation**:
+
 ```
-Health Score = (Compliance x 0.30) + (Engagement x 0.25) + (Freshness x 0.20) 
+Health Score = (Compliance x 0.30) + (Engagement x 0.25) + (Freshness x 0.20)
              + (Training x 0.10) + (Support x 0.10) + (NPS x 0.05)
 ```
 
 ### Health Score Thresholds and Response
 
-| Score | Status | Indicators | Response | Escalation |
-|-------|--------|------------|----------|------------|
-| 80-100 | Healthy | Engaged, compliant, satisfied | Standard QBR | None |
-| 60-79 | At Risk | Declining engagement or compliance | Outreach within 48h | CSM Manager |
-| 40-59 | Critical | Multiple declining metrics | Outreach within 24h | VP Customer Success |
-| <40 | Failing | Severe gaps, likely churn | Same-day intervention | Executive team |
+| Score  | Status   | Indicators                         | Response              | Escalation          |
+| ------ | -------- | ---------------------------------- | --------------------- | ------------------- |
+| 80-100 | Healthy  | Engaged, compliant, satisfied      | Standard QBR          | None                |
+| 60-79  | At Risk  | Declining engagement or compliance | Outreach within 48h   | CSM Manager         |
+| 40-59  | Critical | Multiple declining metrics         | Outreach within 24h   | VP Customer Success |
+| <40    | Failing  | Severe gaps, likely churn          | Same-day intervention | Executive team      |
 
 ### Monitoring Dashboard
 
@@ -984,22 +991,23 @@ UPCOMING
 
 ### Early Warning Indicators
 
-| Indicator | Detection | Signal Strength | Automated Response |
-|-----------|-----------|-----------------|-------------------|
-| No logins (14 days) | Daily check | Medium | Email reminder to contact |
-| No logins (30 days) | Daily check | High | CSM alert + outreach |
-| Key contact departure | Manual flag | High | CSM alert + discovery |
-| Compliance score drop >10% | Daily check | High | Automated gap report |
-| Evidence >90 days old | Daily check | Medium | Evidence refresh reminder |
-| Integration failure | Real-time | Medium | Technical support alert |
-| Support ticket spike | Weekly trend | Medium | CSM review |
-| Negative NPS response | Real-time | High | Immediate CSM followup |
-| Billing failure | Real-time | Critical | Immediate outreach |
-| Contract renewal <60 days | Daily check | High | Renewal workflow triggered |
+| Indicator                  | Detection    | Signal Strength | Automated Response         |
+| -------------------------- | ------------ | --------------- | -------------------------- |
+| No logins (14 days)        | Daily check  | Medium          | Email reminder to contact  |
+| No logins (30 days)        | Daily check  | High            | CSM alert + outreach       |
+| Key contact departure      | Manual flag  | High            | CSM alert + discovery      |
+| Compliance score drop >10% | Daily check  | High            | Automated gap report       |
+| Evidence >90 days old      | Daily check  | Medium          | Evidence refresh reminder  |
+| Integration failure        | Real-time    | Medium          | Technical support alert    |
+| Support ticket spike       | Weekly trend | Medium          | CSM review                 |
+| Negative NPS response      | Real-time    | High            | Immediate CSM followup     |
+| Billing failure            | Real-time    | Critical        | Immediate outreach         |
+| Contract renewal <60 days  | Daily check  | High            | Renewal workflow triggered |
 
 ### Customer Intervention Playbooks
 
 **Engagement Decline Playbook**:
+
 ```
 ENGAGEMENT DECLINE INTERVENTION
 ===============================
@@ -1044,6 +1052,7 @@ If churn risk confirmed → Escalate to VP Customer Success
 ```
 
 **Compliance Regression Playbook**:
+
 ```
 COMPLIANCE REGRESSION INTERVENTION
 ==================================
@@ -1084,11 +1093,13 @@ DAY 14: VERIFICATION
 ## 4. Breach Response - Customer Incidents
 
 ### Objective
+
 Support customers through their breach response with evidence preservation, timeline management, and regulatory preparation.
 
 ### Service Boundaries
 
 **Halogate's Role (We DO)**:
+
 - Preserve evidence in customer's vault
 - Anchor breach timeline to blockchain
 - Generate breach impact reports
@@ -1098,6 +1109,7 @@ Support customers through their breach response with evidence preservation, time
 - Provide technical support during response
 
 **Not Halogate's Role (We DO NOT)**:
+
 - Make notification decisions (legal counsel's role)
 - File notifications with DPAs (legal counsel's role)
 - Communicate directly with affected individuals (customer's role)
@@ -1239,16 +1251,17 @@ DO NOT ACTIVATE FOR:
 
 ### Breach Severity Classification
 
-| Severity | Criteria | Response Level | SLA |
-|----------|----------|----------------|-----|
-| Critical | Special category data, >10K subjects, ongoing breach | All hands, executive involvement | 15-min response |
-| High | Sensitive data, 1K-10K subjects, contained | Dedicated team | 1-hour response |
-| Medium | Limited data, <1K subjects, contained | Standard process | 4-hour response |
-| Low | Minimal data, few subjects, low risk | Documented, monitored | 24-hour response |
+| Severity | Criteria                                             | Response Level                   | SLA              |
+| -------- | ---------------------------------------------------- | -------------------------------- | ---------------- |
+| Critical | Special category data, >10K subjects, ongoing breach | All hands, executive involvement | 15-min response  |
+| High     | Sensitive data, 1K-10K subjects, contained           | Dedicated team                   | 1-hour response  |
+| Medium   | Limited data, <1K subjects, contained                | Standard process                 | 4-hour response  |
+| Low      | Minimal data, few subjects, low risk                 | Documented, monitored            | 24-hour response |
 
 ### Breach Communication Templates
 
 **Initial Customer Alert**:
+
 ```
 Subject: URGENT - Breach Response Activated - [Ticket #]
 
@@ -1271,7 +1284,7 @@ YOUR HALOGATE BREACH TEAM:
 - Technical: [Name] ([email])
 - Available 24/7 during response
 
-We will preserve evidence and prepare notification materials. All legal 
+We will preserve evidence and prepare notification materials. All legal
 decisions (notification, filing) remain with you and your counsel.
 
 Call [phone] immediately to begin coordination.
@@ -1280,6 +1293,7 @@ Halogate Breach Response Team
 ```
 
 **DPA Notification Draft Template**:
+
 ```
 DRAFT - FOR LEGAL REVIEW
 ========================
@@ -1334,26 +1348,27 @@ Phone: [Phone]
 ## 5. Breach Response - Halogate Incidents
 
 ### Objective
+
 Respond to security incidents affecting Halogate's own systems with proper containment, notification, and remediation.
 
 ### Critical Distinction
 
-| When CUSTOMER is breached | When HALOGATE is breached |
-|---------------------------|---------------------------|
-| We support them | We respond ourselves |
-| They notify regulators | We notify regulators |
-| Their data at risk | Multiple customers' data at risk |
-| Their reputation | Our reputation |
+| When CUSTOMER is breached | When HALOGATE is breached        |
+| ------------------------- | -------------------------------- |
+| We support them           | We respond ourselves             |
+| They notify regulators    | We notify regulators             |
+| Their data at risk        | Multiple customers' data at risk |
+| Their reputation          | Our reputation                   |
 
 ### Incident Response Team
 
-| Role | Primary | Backup | Responsibility |
-|------|---------|--------|----------------|
-| Incident Commander | [Name] | [Name] | Overall coordination |
-| Technical Lead | [Name] | [Name] | Investigation, containment |
-| Communications Lead | [Name] | [Name] | Internal/external comms |
-| Legal Liaison | [External Counsel] | [Name] | Legal decisions, notifications |
-| Executive Sponsor | [CEO/COO] | [Name] | Business decisions |
+| Role                | Primary            | Backup | Responsibility                 |
+| ------------------- | ------------------ | ------ | ------------------------------ |
+| Incident Commander  | [Name]             | [Name] | Overall coordination           |
+| Technical Lead      | [Name]             | [Name] | Investigation, containment     |
+| Communications Lead | [Name]             | [Name] | Internal/external comms        |
+| Legal Liaison       | [External Counsel] | [Name] | Legal decisions, notifications |
+| Executive Sponsor   | [CEO/COO]          | [Name] | Business decisions             |
 
 ### Halogate Incident Response Procedure
 
@@ -1475,18 +1490,18 @@ Subject: Security Incident Notification - Halogate
 
 Dear [Customer Contact Name],
 
-We are writing to inform you of a security incident that may have affected 
+We are writing to inform you of a security incident that may have affected
 data associated with your Halogate account.
 
 WHAT HAPPENED
 -------------
-On [date], we detected [brief description of incident]. Upon discovery, we 
-immediately activated our incident response procedures to contain the 
+On [date], we detected [brief description of incident]. Upon discovery, we
+immediately activated our incident response procedures to contain the
 situation and investigate the scope.
 
 WHAT INFORMATION WAS INVOLVED
 -----------------------------
-Based on our investigation, the following categories of data may have been 
+Based on our investigation, the following categories of data may have been
 accessed:
 [List specific categories relevant to this customer]
 
@@ -1501,8 +1516,8 @@ WHAT WE ARE DOING
 
 WHAT YOU SHOULD DO
 ------------------
-As a data controller for your end users, you may need to assess whether this 
-incident triggers notification obligations under applicable laws. We recommend 
+As a data controller for your end users, you may need to assess whether this
+incident triggers notification obligations under applicable laws. We recommend
 consulting with your legal counsel.
 
 We are available to provide:
@@ -1517,8 +1532,8 @@ Email: [incident-specific email]
 Phone: [Phone number]
 Available: [Hours]
 
-We take the security of your data extremely seriously. We sincerely apologize 
-for this incident and are committed to transparency as we work through the 
+We take the security of your data extremely seriously. We sincerely apologize
+for this incident and are committed to transparency as we work through the
 investigation and remediation.
 
 Sincerely,
@@ -1529,29 +1544,30 @@ CEO, Halogate Inc.
 
 ### Incident Severity Levels
 
-| Severity | Criteria | Response Time | Escalation |
-|----------|----------|---------------|------------|
-| Critical | Active breach, data exfiltration, ransomware | Immediate (15 min) | CEO, Board, Legal |
-| High | Confirmed breach, contained, data at risk | 1 hour | Executive team, Legal |
-| Medium | Potential breach, no confirmed data access | 4 hours | Security lead |
-| Low | Security event, no breach indicators | 24 hours | Normal channels |
+| Severity | Criteria                                     | Response Time      | Escalation            |
+| -------- | -------------------------------------------- | ------------------ | --------------------- |
+| Critical | Active breach, data exfiltration, ransomware | Immediate (15 min) | CEO, Board, Legal     |
+| High     | Confirmed breach, contained, data at risk    | 1 hour             | Executive team, Legal |
+| Medium   | Potential breach, no confirmed data access   | 4 hours            | Security lead         |
+| Low      | Security event, no breach indicators         | 24 hours           | Normal channels       |
 
 ---
 
 ## 6. Regulator Inquiry Response
 
 ### Objective
+
 Support customers when regulators request information while maintaining proper service boundaries.
 
 ### Types of Regulator Inquiries
 
-| Type | Description | Typical Timeline | Our Role |
-|------|-------------|-----------------|----------|
-| Routine examination | Scheduled audit/review | 30-90 days notice | Evidence compilation |
-| Information request | Specific data/evidence request | 14-30 days | Evidence package |
-| Complaint investigation | Response to data subject complaint | 14-28 days | Evidence + DSAR records |
-| Enforcement investigation | Suspected violation | Varies (often tight) | Evidence + support |
-| Sweep/sector inquiry | Industry-wide investigation | 30-60 days | Sector-specific evidence |
+| Type                      | Description                        | Typical Timeline     | Our Role                 |
+| ------------------------- | ---------------------------------- | -------------------- | ------------------------ |
+| Routine examination       | Scheduled audit/review             | 30-90 days notice    | Evidence compilation     |
+| Information request       | Specific data/evidence request     | 14-30 days           | Evidence package         |
+| Complaint investigation   | Response to data subject complaint | 14-28 days           | Evidence + DSAR records  |
+| Enforcement investigation | Suspected violation                | Varies (often tight) | Evidence + support       |
+| Sweep/sector inquiry      | Industry-wide investigation        | 30-60 days           | Sector-specific evidence |
 
 ### Inquiry Response Workflow
 
@@ -1662,14 +1678,14 @@ REGULATOR EVIDENCE PACKAGE
 
 4. EVIDENCE ARTIFACTS
    Organized by request item:
-   
+
    Item 1: [Regulator's request description]
    ├── Evidence 1.1: [Document/screenshot/config]
    │   └── Hash: [SHA-256]
    ├── Evidence 1.2: [Document/screenshot/config]
    │   └── Hash: [SHA-256]
    └── Narrative: [Explanation if needed]
-   
+
    Item 2: [Regulator's request description]
    ├── ...
 
@@ -1692,28 +1708,29 @@ REGULATOR EVIDENCE PACKAGE
 ## 7. Regulatory Change Management
 
 ### Objective
+
 Monitor regulatory changes, assess impact, update platform, and notify affected customers.
 
 ### Regulatory Monitoring
 
-| Source | Type | Frequency | Owner |
-|--------|------|-----------|-------|
-| Official gazettes (EU, UK, US) | Final regulations | Daily | Compliance team |
-| Regulator websites | Guidance, enforcement | Daily | Compliance team |
-| EDPB/ICO/FTC announcements | Policy positions | Weekly | Compliance team |
-| Legal database alerts | Analysis | Weekly | Compliance team |
-| Law firm newsletters | Commentary | As published | Compliance team |
-| Industry groups | Peer interpretation | Monthly | Compliance team |
-| Web search (Google Alerts) | News | Daily | Automated |
+| Source                         | Type                  | Frequency    | Owner           |
+| ------------------------------ | --------------------- | ------------ | --------------- |
+| Official gazettes (EU, UK, US) | Final regulations     | Daily        | Compliance team |
+| Regulator websites             | Guidance, enforcement | Daily        | Compliance team |
+| EDPB/ICO/FTC announcements     | Policy positions      | Weekly       | Compliance team |
+| Legal database alerts          | Analysis              | Weekly       | Compliance team |
+| Law firm newsletters           | Commentary            | As published | Compliance team |
+| Industry groups                | Peer interpretation   | Monthly      | Compliance team |
+| Web search (Google Alerts)     | News                  | Daily        | Automated       |
 
 ### Change Classification
 
-| Class | Description | Response Timeline | Examples |
-|-------|-------------|-------------------|----------|
-| Critical | Immediate compliance required | <1 week | Emergency regulator guidance, enforcement precedent |
-| High | Near-term deadline approaching | 1-4 weeks | Final regulation with imminent effective date |
-| Medium | Future deadline | 1-3 months | Regulation passed, 6+ month implementation |
-| Low | Informational/planning | Quarterly | Proposed rules, consultation papers, draft guidance |
+| Class    | Description                    | Response Timeline | Examples                                            |
+| -------- | ------------------------------ | ----------------- | --------------------------------------------------- |
+| Critical | Immediate compliance required  | <1 week           | Emergency regulator guidance, enforcement precedent |
+| High     | Near-term deadline approaching | 1-4 weeks         | Final regulation with imminent effective date       |
+| Medium   | Future deadline                | 1-3 months        | Regulation passed, 6+ month implementation          |
+| Low      | Informational/planning         | Quarterly         | Proposed rules, consultation papers, draft guidance |
 
 ### Regulatory Change Workflow
 
@@ -1854,7 +1871,7 @@ ACTION REQUIRED
 □ [Specific action 2] - Deadline: [Date]
 
 [If no action needed:]
-No action is required on your part. We have updated the Halogate platform to 
+No action is required on your part. We have updated the Halogate platform to
 reflect these changes.
 
 HALOGATE PLATFORM UPDATES
@@ -1879,6 +1896,7 @@ The Halogate Compliance Team
 ## 8. Evidence Chain of Custody
 
 ### Objective
+
 Maintain and prove unbroken chain of custody for all evidence from collection through presentation.
 
 ### Chain of Custody Principles
@@ -2096,20 +2114,21 @@ IF CORRUPTION:
 ## 9. Evidence Retention & Destruction
 
 ### Objective
+
 Retain evidence for required periods and destroy it properly when no longer needed.
 
 ### Retention Schedule
 
-| Evidence Type | Minimum Retention | Basis | Notes |
-|---------------|-------------------|-------|-------|
-| Audit packages | 7 years | Regulatory expectation | From audit date |
-| DSAR records | 6 years | GDPR Art. 17 litigation window | From request completion |
-| Breach records | 7 years | Enforcement statutes | From breach resolution |
-| Policies (historical) | 7 years | Audit trail | From supersession date |
-| Training records | 7 years | Compliance verification | From training date |
-| Evidence artifacts | Per customer retention policy | Customer-defined | Default: 7 years |
-| Access logs | 3 years | Security monitoring | From log date |
-| Billing records | 7 years | Tax/legal requirements | From invoice date |
+| Evidence Type         | Minimum Retention             | Basis                          | Notes                   |
+| --------------------- | ----------------------------- | ------------------------------ | ----------------------- |
+| Audit packages        | 7 years                       | Regulatory expectation         | From audit date         |
+| DSAR records          | 6 years                       | GDPR Art. 17 litigation window | From request completion |
+| Breach records        | 7 years                       | Enforcement statutes           | From breach resolution  |
+| Policies (historical) | 7 years                       | Audit trail                    | From supersession date  |
+| Training records      | 7 years                       | Compliance verification        | From training date      |
+| Evidence artifacts    | Per customer retention policy | Customer-defined               | Default: 7 years        |
+| Access logs           | 3 years                       | Security monitoring            | From log date           |
+| Billing records       | 7 years                       | Tax/legal requirements         | From invoice date       |
 
 ### Retention Workflow
 
@@ -2210,6 +2229,7 @@ Trigger: Written release from legal counsel
 ## 10. Key Management & HSM Procedures
 
 ### Objective
+
 Securely manage encryption keys throughout their lifecycle using hardware security modules (HSMs).
 
 ### Key Hierarchy
@@ -2383,27 +2403,28 @@ VERIFICATION:
 
 ### HSM Access Roles
 
-| Role | Access Level | Typical Holder | Approval Required |
-|------|--------------|----------------|-------------------|
-| HSM Admin | Full HSM management | Security Lead | Board |
-| Key Ceremony Officer | Key generation, backup, destruction | Security Team | Security Lead |
-| Key Operator | Key use (encrypt/decrypt operations) | Application Service Accounts | Automated |
-| Auditor | View key metadata and logs | External Auditors, Internal Audit | Security Lead |
+| Role                 | Access Level                         | Typical Holder                    | Approval Required |
+| -------------------- | ------------------------------------ | --------------------------------- | ----------------- |
+| HSM Admin            | Full HSM management                  | Security Lead                     | Board             |
+| Key Ceremony Officer | Key generation, backup, destruction  | Security Team                     | Security Lead     |
+| Key Operator         | Key use (encrypt/decrypt operations) | Application Service Accounts      | Automated         |
+| Auditor              | View key metadata and logs           | External Auditors, Internal Audit | Security Lead     |
 
 ---
 
 ## 11. BYOK Customer Key Management
 
 ### Objective
+
 Support customers who want to bring their own encryption keys while maintaining security and operational integrity.
 
 ### BYOK Options
 
-| Option | Description | Customer Control | Halogate Access |
-|--------|-------------|------------------|-----------------|
-| Customer HSM | Customer provides HSM, we connect | Full control | API access only |
-| Key Import | Customer generates, imports to our HSM | Key generation | Operational use |
-| Hybrid | Customer holds backup, we hold operational | Shared | Operational use |
+| Option       | Description                                | Customer Control | Halogate Access |
+| ------------ | ------------------------------------------ | ---------------- | --------------- |
+| Customer HSM | Customer provides HSM, we connect          | Full control     | API access only |
+| Key Import   | Customer generates, imports to our HSM     | Key generation   | Operational use |
+| Hybrid       | Customer holds backup, we hold operational | Shared           | Operational use |
 
 ### BYOK Eligibility
 
@@ -2497,8 +2518,8 @@ TECHNICAL REQUIREMENTS:
 BYOK CUSTOMER ACKNOWLEDGMENT
 ============================
 
-I, ______________________, as authorized representative of ______________________ 
-("Customer"), acknowledge and accept the following regarding Bring Your Own Key 
+I, ______________________, as authorized representative of ______________________
+("Customer"), acknowledge and accept the following regarding Bring Your Own Key
 (BYOK) encryption:
 
 1. KEY RESPONSIBILITY
@@ -2532,6 +2553,7 @@ Title: ______________________
 ## 12. Cross-Border Transfer Assessment
 
 ### Objective
+
 Ensure lawful transfer of personal data across borders, particularly for EU-origin data.
 
 ### Transfer Assessment Decision Tree
@@ -2613,12 +2635,12 @@ Document TIA and supplementary measures → Transfer permitted
 
 ### Halogate Transfer Posture
 
-| Data Flow | Mechanism | TIA Status | Supplementary Measures |
-|-----------|-----------|------------|------------------------|
-| EU Customer → Halogate (US) | SCCs (Module 2) | Completed | Encryption, access controls |
-| Halogate → AWS (US) | DPF + SCCs | Completed | Encryption at rest/transit |
-| Halogate → GCP (EU) | N/A (intra-EU) | N/A | Standard security |
-| Customer EU → Customer's users (varies) | Customer responsibility | Customer responsibility | Customer implements |
+| Data Flow                               | Mechanism               | TIA Status              | Supplementary Measures      |
+| --------------------------------------- | ----------------------- | ----------------------- | --------------------------- |
+| EU Customer → Halogate (US)             | SCCs (Module 2)         | Completed               | Encryption, access controls |
+| Halogate → AWS (US)                     | DPF + SCCs              | Completed               | Encryption at rest/transit  |
+| Halogate → GCP (EU)                     | N/A (intra-EU)          | N/A                     | Standard security           |
+| Customer EU → Customer's users (varies) | Customer responsibility | Customer responsibility | Customer implements         |
 
 ### Transfer Documentation Checklist
 
@@ -2663,6 +2685,7 @@ For each transfer:
 ## 13. Prospect Qualification
 
 ### Objective
+
 Qualify prospects to ensure good fit, identify risks, and scope engagements accurately.
 
 ### Qualification Framework
@@ -2724,18 +2747,18 @@ SCORE INTERPRETATION:
 
 ### Red Flags
 
-| Red Flag | Concern | Action |
-|----------|---------|--------|
-| "We need this yesterday" | Unrealistic expectations | Set expectations, may decline |
-| "We're totally decentralized" | Likely denial about centralization | Reality check conversation |
-| No legal counsel | No one to handle legal obligations | Require counsel before signing |
-| Founder refuses to identify | Anonymous operators | Decline |
-| Prior enforcement (not disclosed) | Hidden regulatory risk | Research, may decline |
-| Payment in tokens only | Financial risk | Require fiat option |
-| Adversarial toward regulators | Compliance theater, reputational risk | Decline |
-| Budget is "whatever it takes" | No real budget, will negotiate endlessly | Get specific budget |
-| "Our lawyer said we're fine" (no memo) | No actual analysis | Request written opinion |
-| Aggressive timeline + confidentiality | May be under investigation | Ask directly |
+| Red Flag                               | Concern                                  | Action                         |
+| -------------------------------------- | ---------------------------------------- | ------------------------------ |
+| "We need this yesterday"               | Unrealistic expectations                 | Set expectations, may decline  |
+| "We're totally decentralized"          | Likely denial about centralization       | Reality check conversation     |
+| No legal counsel                       | No one to handle legal obligations       | Require counsel before signing |
+| Founder refuses to identify            | Anonymous operators                      | Decline                        |
+| Prior enforcement (not disclosed)      | Hidden regulatory risk                   | Research, may decline          |
+| Payment in tokens only                 | Financial risk                           | Require fiat option            |
+| Adversarial toward regulators          | Compliance theater, reputational risk    | Decline                        |
+| Budget is "whatever it takes"          | No real budget, will negotiate endlessly | Get specific budget            |
+| "Our lawyer said we're fine" (no memo) | No actual analysis                       | Request written opinion        |
+| Aggressive timeline + confidentiality  | May be under investigation               | Ask directly                   |
 
 ### Discovery Call Script
 
@@ -2777,6 +2800,7 @@ DISCOVERY CALL AGENDA (30 min)
 ### Declining Prospects
 
 **When to decline**:
+
 - Multiple red flags present
 - Qualification score <1.5
 - Business model involves clear regulatory evasion
@@ -2795,14 +2819,14 @@ Dear [Name],
 
 Thank you for taking the time to speak with us about your compliance needs.
 
-After reviewing your requirements, we don't believe Halogate is the right 
-fit for your organization at this time. [Optional: We specialize in X, and 
+After reviewing your requirements, we don't believe Halogate is the right
+fit for your organization at this time. [Optional: We specialize in X, and
 your needs are more aligned with Y.]
 
-[Optional: We'd suggest exploring [alternative] which may be better suited 
+[Optional: We'd suggest exploring [alternative] which may be better suited
 to your situation.]
 
-We wish you success in your compliance journey and appreciate your 
+We wish you success in your compliance journey and appreciate your
 consideration of Halogate.
 
 Best regards,
@@ -2810,6 +2834,7 @@ Best regards,
 ```
 
 **Do NOT**:
+
 - Explain detailed reasons (legal risk)
 - Criticize their business model
 - Provide free consulting on how to fix issues
@@ -2820,28 +2845,29 @@ Best regards,
 ## 14. Engagement Scoping & Pricing
 
 ### Objective
+
 Accurately scope engagements and price appropriately based on complexity, risk, and value.
 
 ### Scoping Factors
 
-| Factor | Low (1) | Medium (2) | High (3) | Score |
-|--------|---------|------------|----------|-------|
-| **Frameworks** | 1-2 | 3-4 | 5+ | ___ |
-| **Jurisdictions** | 1 | 2-3 | 4+ | ___ |
-| **Data subjects** | <10K | 10K-100K | >100K | ___ |
-| **Integrations** | 1-3 | 4-7 | 8+ | ___ |
-| **Users** | <10 | 10-50 | >50 | ___ |
-| **Existing maturity** | Mature | Developing | Greenfield | ___ |
-| **Timeline** | Standard | Compressed | Urgent | ___ |
-| **Special requirements** | None | Some | Complex | ___ |
+| Factor                   | Low (1)  | Medium (2) | High (3)   | Score  |
+| ------------------------ | -------- | ---------- | ---------- | ------ |
+| **Frameworks**           | 1-2      | 3-4        | 5+         | \_\_\_ |
+| **Jurisdictions**        | 1        | 2-3        | 4+         | \_\_\_ |
+| **Data subjects**        | <10K     | 10K-100K   | >100K      | \_\_\_ |
+| **Integrations**         | 1-3      | 4-7        | 8+         | \_\_\_ |
+| **Users**                | <10      | 10-50      | >50        | \_\_\_ |
+| **Existing maturity**    | Mature   | Developing | Greenfield | \_\_\_ |
+| **Timeline**             | Standard | Compressed | Urgent     | \_\_\_ |
+| **Special requirements** | None     | Some       | Complex    | \_\_\_ |
 
-**Complexity Score**: Sum / 24 = ___
+**Complexity Score**: Sum / 24 = \_\_\_
 
 | Complexity Score | Tier Recommendation |
-|------------------|---------------------|
-| < 0.40 | Starter |
-| 0.40 - 0.65 | Professional |
-| > 0.65 | Enterprise |
+| ---------------- | ------------------- |
+| < 0.40           | Starter             |
+| 0.40 - 0.65      | Professional        |
+| > 0.65           | Enterprise          |
 
 ### Pricing Structure
 
@@ -2912,10 +2938,10 @@ STATEMENT OF WORK TEMPLATE
        - Frameworks: [List]
        - Users: [Count]
        - Features: [List]
-   
+
    2.2 Implementation Services
        [Describe what's included]
-   
+
    2.3 Professional Services
        [If any, describe]
 
@@ -2960,9 +2986,9 @@ STATEMENT OF WORK TEMPLATE
    - Termination: [Notice period]
 
 10. SERVICE BOUNDARY DISCLAIMER
-    Halogate provides compliance technology and automation services. 
-    Halogate does not provide legal advice. Customers should consult 
-    their own legal counsel for legal questions, regulatory filings, 
+    Halogate provides compliance technology and automation services.
+    Halogate does not provide legal advice. Customers should consult
+    their own legal counsel for legal questions, regulatory filings,
     and legal determinations.
 
 [Signature blocks]
@@ -2973,16 +2999,17 @@ STATEMENT OF WORK TEMPLATE
 ## 15. Vendor Risk Management
 
 ### Objective
+
 Manage risks from Halogate's own vendors and subprocessors.
 
 ### Vendor Classification
 
-| Class | Definition | Examples | Assessment Level |
-|-------|------------|----------|------------------|
-| Critical | Business cannot operate without; processes customer data | Cloud infrastructure, HSM | Full assessment, annual review |
-| High | Significant operational impact; may access customer data | Email, monitoring, backup | Standard assessment, annual review |
-| Medium | Moderate impact; limited or no customer data | Productivity tools, marketing | Questionnaire, biennial review |
-| Low | Minimal impact; no customer data | Office supplies, general SaaS | Basic review, as needed |
+| Class    | Definition                                               | Examples                      | Assessment Level                   |
+| -------- | -------------------------------------------------------- | ----------------------------- | ---------------------------------- |
+| Critical | Business cannot operate without; processes customer data | Cloud infrastructure, HSM     | Full assessment, annual review     |
+| High     | Significant operational impact; may access customer data | Email, monitoring, backup     | Standard assessment, annual review |
+| Medium   | Moderate impact; limited or no customer data             | Productivity tools, marketing | Questionnaire, biennial review     |
+| Low      | Minimal impact; no customer data                         | Office supplies, general SaaS | Basic review, as needed            |
 
 ### Vendor Assessment Checklist
 
@@ -3067,12 +3094,12 @@ Approver: ______________________ Date: ______
 
 ### Current Critical Vendors
 
-| Vendor | Service | Classification | Last Assessment | Next Review |
-|--------|---------|----------------|-----------------|-------------|
-| [AWS] | Cloud infrastructure | Critical | [Date] | [Date] |
-| [HSM Provider] | Key management | Critical | [Date] | [Date] |
-| [Database Provider] | Database hosting | Critical | [Date] | [Date] |
-| [Add others] | | | | |
+| Vendor              | Service              | Classification | Last Assessment | Next Review |
+| ------------------- | -------------------- | -------------- | --------------- | ----------- |
+| [AWS]               | Cloud infrastructure | Critical       | [Date]          | [Date]      |
+| [HSM Provider]      | Key management       | Critical       | [Date]          | [Date]      |
+| [Database Provider] | Database hosting     | Critical       | [Date]          | [Date]      |
+| [Add others]        |                      |                |                 |             |
 
 ### Subprocessor Management
 
@@ -3089,14 +3116,15 @@ For vendors processing customer personal data:
 ## 16. Business Continuity & Disaster Recovery
 
 ### Objective
+
 Ensure Halogate can continue operating through disruptions and recover from disasters.
 
 ### Recovery Objectives
 
-| Metric | Target | Measurement |
-|--------|--------|-------------|
-| **RTO** (Recovery Time Objective) | 4 hours | Time to restore service |
-| **RPO** (Recovery Point Objective) | 1 hour | Maximum data loss |
+| Metric                                            | Target   | Measurement                     |
+| ------------------------------------------------- | -------- | ------------------------------- |
+| **RTO** (Recovery Time Objective)                 | 4 hours  | Time to restore service         |
+| **RPO** (Recovery Point Objective)                | 1 hour   | Maximum data loss               |
 | **MTPD** (Maximum Tolerable Period of Disruption) | 24 hours | Before critical business impact |
 
 ### Scenario Runbooks
@@ -3179,38 +3207,39 @@ EXPECTED OUTCOME:
 
 ### Emergency Contacts
 
-| Role | Primary | Backup | Phone |
-|------|---------|--------|-------|
-| Incident Commander | [Name] | [Name] | [Phone] |
-| Technical Lead | [Name] | [Name] | [Phone] |
-| Executive (CEO/COO) | [Name] | [Name] | [Phone] |
-| Legal Counsel | [Firm/Name] | | [Phone] |
-| Cloud Provider Support | | | [Support #] |
-| HSM Provider Support | | | [Support #] |
+| Role                   | Primary     | Backup | Phone       |
+| ---------------------- | ----------- | ------ | ----------- |
+| Incident Commander     | [Name]      | [Name] | [Phone]     |
+| Technical Lead         | [Name]      | [Name] | [Phone]     |
+| Executive (CEO/COO)    | [Name]      | [Name] | [Phone]     |
+| Legal Counsel          | [Firm/Name] |        | [Phone]     |
+| Cloud Provider Support |             |        | [Support #] |
+| HSM Provider Support   |             |        | [Support #] |
 
 ### BC/DR Testing Schedule
 
-| Test Type | Frequency | Last Test | Next Test | Owner |
-|-----------|-----------|-----------|-----------|-------|
-| Backup verification | Weekly | [Date] | [Date] | Ops |
-| Database failover | Quarterly | [Date] | [Date] | Engineering |
-| Region failover | Annually | [Date] | [Date] | Engineering |
-| Full DR drill | Annually | [Date] | [Date] | Security |
-| Tabletop exercise | Semi-annually | [Date] | [Date] | Leadership |
+| Test Type           | Frequency     | Last Test | Next Test | Owner       |
+| ------------------- | ------------- | --------- | --------- | ----------- |
+| Backup verification | Weekly        | [Date]    | [Date]    | Ops         |
+| Database failover   | Quarterly     | [Date]    | [Date]    | Engineering |
+| Region failover     | Annually      | [Date]    | [Date]    | Engineering |
+| Full DR drill       | Annually      | [Date]    | [Date]    | Security    |
+| Tabletop exercise   | Semi-annually | [Date]    | [Date]    | Leadership  |
 
 ---
 
 ## 17. Change Management
 
 ### Objective
+
 Control changes to production systems to prevent outages and security issues.
 
 ### Change Categories
 
-| Category | Approval | Lead Time | Examples |
-|----------|----------|-----------|----------|
-| Standard | Pre-approved | Immediate | Routine patches, config updates, minor UI fixes |
-| Normal | CAB review | 3+ days | New features, infrastructure changes, integrations |
+| Category  | Approval                | Lead Time | Examples                                              |
+| --------- | ----------------------- | --------- | ----------------------------------------------------- |
+| Standard  | Pre-approved            | Immediate | Routine patches, config updates, minor UI fixes       |
+| Normal    | CAB review              | 3+ days   | New features, infrastructure changes, integrations    |
 | Emergency | Expedited + post-review | Immediate | Security patches, critical bug fixes, outage recovery |
 
 ### Change Request Process
@@ -3283,18 +3312,19 @@ Notes: ______________________
 
 ### Change Freeze Periods
 
-| Period | Reason | Duration |
-|--------|--------|----------|
-| Month-end (last 2 days) | Billing processing | 2 days |
-| Major customer audits | Stability for audit | Per audit schedule |
-| End of quarter (last week) | Revenue-critical | 1 week |
-| Company holidays | Reduced staffing | Per holiday schedule |
+| Period                     | Reason              | Duration             |
+| -------------------------- | ------------------- | -------------------- |
+| Month-end (last 2 days)    | Billing processing  | 2 days               |
+| Major customer audits      | Stability for audit | Per audit schedule   |
+| End of quarter (last week) | Revenue-critical    | 1 week               |
+| Company holidays           | Reduced staffing    | Per holiday schedule |
 
 ---
 
 ## 18. Access Management
 
 ### Objective
+
 Ensure appropriate access to systems based on role and need.
 
 ### Access Principles
@@ -3307,14 +3337,14 @@ Ensure appropriate access to systems based on role and need.
 
 ### Role Definitions
 
-| Role | System Access | Data Access | Approval Level |
-|------|---------------|-------------|----------------|
-| Administrator | Full platform admin | All customer metadata | Executive |
-| Customer Success | Customer portal, CRM | Assigned customers only | Manager |
-| Engineering | Production systems | System data, no customer PII | Security Lead |
-| Support | Support tools | Assigned ticket context | Manager |
-| Security | Security systems, logs | Security-relevant data | Security Lead |
-| Finance | Billing systems | Billing data only | CFO |
+| Role             | System Access          | Data Access                  | Approval Level |
+| ---------------- | ---------------------- | ---------------------------- | -------------- |
+| Administrator    | Full platform admin    | All customer metadata        | Executive      |
+| Customer Success | Customer portal, CRM   | Assigned customers only      | Manager        |
+| Engineering      | Production systems     | System data, no customer PII | Security Lead  |
+| Support          | Support tools          | Assigned ticket context      | Manager        |
+| Security         | Security systems, logs | Security-relevant data       | Security Lead  |
+| Finance          | Billing systems        | Billing data only            | CFO            |
 
 ### Access Lifecycle
 
@@ -3364,44 +3394,45 @@ REVOCATION
 
 ### Privileged Access Controls
 
-| Control | Description |
-|---------|-------------|
-| Separate accounts | Admin accounts distinct from daily use accounts |
-| MFA required | All privileged access requires MFA, no exceptions |
-| Session recording | Admin sessions logged for audit |
-| Just-in-time access | Privileged access granted for limited time, expires |
-| Approval required | Second approval for sensitive operations |
-| Break-glass procedures | Emergency access with enhanced logging and review |
+| Control                | Description                                         |
+| ---------------------- | --------------------------------------------------- |
+| Separate accounts      | Admin accounts distinct from daily use accounts     |
+| MFA required           | All privileged access requires MFA, no exceptions   |
+| Session recording      | Admin sessions logged for audit                     |
+| Just-in-time access    | Privileged access granted for limited time, expires |
+| Approval required      | Second approval for sensitive operations            |
+| Break-glass procedures | Emergency access with enhanced logging and review   |
 
 ---
 
 ## 19. Audit Log Management
 
 ### Objective
+
 Capture, protect, and retain audit logs for security monitoring and compliance.
 
 ### Log Categories
 
-| Category | Events | Retention | Sensitivity |
-|----------|--------|-----------|-------------|
-| Authentication | Login success/failure, MFA, password changes | 3 years | High |
-| Authorization | Access grants, denials, privilege changes | 3 years | High |
-| Data access | Evidence views, downloads, exports | 3 years | High |
-| Data modification | Creates, updates, deletes | 3 years | High |
-| Administrative | Config changes, user management | 3 years | High |
-| Security | Alerts, incidents, anomalies | 3 years | Critical |
-| Application | Errors, performance, debugging | 1 year | Medium |
+| Category          | Events                                       | Retention | Sensitivity |
+| ----------------- | -------------------------------------------- | --------- | ----------- |
+| Authentication    | Login success/failure, MFA, password changes | 3 years   | High        |
+| Authorization     | Access grants, denials, privilege changes    | 3 years   | High        |
+| Data access       | Evidence views, downloads, exports           | 3 years   | High        |
+| Data modification | Creates, updates, deletes                    | 3 years   | High        |
+| Administrative    | Config changes, user management              | 3 years   | High        |
+| Security          | Alerts, incidents, anomalies                 | 3 years   | Critical    |
+| Application       | Errors, performance, debugging               | 1 year    | Medium      |
 
 ### Log Protection
 
-| Control | Implementation |
-|---------|----------------|
-| Immutability | Write-once storage, no deletion |
-| Encryption | Encrypted at rest and in transit |
-| Segregation | Logs stored separately from application data |
-| Access control | Limited access (Security, Audit roles only) |
-| Integrity monitoring | Hash verification, tamper detection |
-| Backup | Logs included in backup procedures |
+| Control              | Implementation                               |
+| -------------------- | -------------------------------------------- |
+| Immutability         | Write-once storage, no deletion              |
+| Encryption           | Encrypted at rest and in transit             |
+| Segregation          | Logs stored separately from application data |
+| Access control       | Limited access (Security, Audit roles only)  |
+| Integrity monitoring | Hash verification, tamper detection          |
+| Backup               | Logs included in backup procedures           |
 
 ### Log Monitoring
 
@@ -3445,22 +3476,23 @@ MONTHLY REVIEW
 ## 20. Training & Awareness
 
 ### Objective
+
 Ensure all team members understand their security and compliance responsibilities.
 
 ### Training Matrix
 
-| Audience | Training | Frequency | Duration | Delivery |
-|----------|----------|-----------|----------|----------|
-| All employees | Security awareness | Annual + onboarding | 1 hour | Online |
-| All employees | Privacy fundamentals | Annual + onboarding | 1 hour | Online |
-| All employees | Code of conduct | Annual + onboarding | 30 min | Online |
-| Engineering | Secure development (OWASP) | Annual | 2 hours | Online |
-| Engineering | Cloud security | Annual | 1 hour | Online |
-| Customer-facing | Compliance fundamentals | Annual | 1 hour | Online |
-| Customer-facing | Customer data handling | Annual | 30 min | Online |
-| Incident responders | Incident response procedures | Semi-annual | 2 hours | In-person/virtual |
-| Privileged users | Privileged access responsibilities | Annual | 1 hour | Online |
-| New hires | All applicable above | Within 30 days | Varies | Online |
+| Audience            | Training                           | Frequency           | Duration | Delivery          |
+| ------------------- | ---------------------------------- | ------------------- | -------- | ----------------- |
+| All employees       | Security awareness                 | Annual + onboarding | 1 hour   | Online            |
+| All employees       | Privacy fundamentals               | Annual + onboarding | 1 hour   | Online            |
+| All employees       | Code of conduct                    | Annual + onboarding | 30 min   | Online            |
+| Engineering         | Secure development (OWASP)         | Annual              | 2 hours  | Online            |
+| Engineering         | Cloud security                     | Annual              | 1 hour   | Online            |
+| Customer-facing     | Compliance fundamentals            | Annual              | 1 hour   | Online            |
+| Customer-facing     | Customer data handling             | Annual              | 30 min   | Online            |
+| Incident responders | Incident response procedures       | Semi-annual         | 2 hours  | In-person/virtual |
+| Privileged users    | Privileged access responsibilities | Annual              | 1 hour   | Online            |
+| New hires           | All applicable above               | Within 30 days      | Varies   | Online            |
 
 ### Training Content Outline
 
@@ -3551,61 +3583,61 @@ RECORDS
 
 ### Awareness Activities
 
-| Activity | Frequency | Description |
-|----------|-----------|-------------|
-| Phishing simulations | Monthly | Simulated phishing emails, track and train |
-| Security newsletter | Monthly | Tips, news, reminders |
-| Incident lessons learned | After incidents | Share learnings (anonymized) |
-| Compliance updates | As needed | New regulations, policy changes |
-| Security awareness week | Annually | Focused activities, speakers, contests |
+| Activity                 | Frequency       | Description                                |
+| ------------------------ | --------------- | ------------------------------------------ |
+| Phishing simulations     | Monthly         | Simulated phishing emails, track and train |
+| Security newsletter      | Monthly         | Tips, news, reminders                      |
+| Incident lessons learned | After incidents | Share learnings (anonymized)               |
+| Compliance updates       | As needed       | New regulations, policy changes            |
+| Security awareness week  | Annually        | Focused activities, speakers, contests     |
 
 ---
 
 ## Appendix A: Process Owners
 
-| Process | Owner | Backup |
-|---------|-------|--------|
-| Customer Onboarding | Customer Success Lead | Operations Lead |
-| Customer Offboarding | Operations Lead | Customer Success Lead |
-| Customer Health Monitoring | Customer Success Lead | Operations Lead |
-| Breach Response (Customer) | Security Lead | Customer Success Lead |
-| Breach Response (Halogate) | Security Lead | CEO |
-| Regulator Inquiry Response | Compliance Lead | Security Lead |
-| Regulatory Change Management | Compliance Lead | Operations Lead |
-| Evidence Chain of Custody | Security Lead | Engineering Lead |
-| Evidence Retention | Operations Lead | Security Lead |
-| Key Management | Security Lead | Engineering Lead |
-| BYOK | Security Lead | Engineering Lead |
-| Cross-Border Transfer | Compliance Lead | Security Lead |
-| Prospect Qualification | Sales Lead | Customer Success Lead |
-| Engagement Scoping | Sales Lead | Customer Success Lead |
-| Vendor Management | Operations Lead | Security Lead |
-| Business Continuity | Operations Lead | Engineering Lead |
-| Change Management | Engineering Lead | Operations Lead |
-| Access Management | Security Lead | Operations Lead |
-| Audit Log Management | Security Lead | Engineering Lead |
-| Training | Operations Lead | HR |
+| Process                      | Owner                 | Backup                |
+| ---------------------------- | --------------------- | --------------------- |
+| Customer Onboarding          | Customer Success Lead | Operations Lead       |
+| Customer Offboarding         | Operations Lead       | Customer Success Lead |
+| Customer Health Monitoring   | Customer Success Lead | Operations Lead       |
+| Breach Response (Customer)   | Security Lead         | Customer Success Lead |
+| Breach Response (Halogate)   | Security Lead         | CEO                   |
+| Regulator Inquiry Response   | Compliance Lead       | Security Lead         |
+| Regulatory Change Management | Compliance Lead       | Operations Lead       |
+| Evidence Chain of Custody    | Security Lead         | Engineering Lead      |
+| Evidence Retention           | Operations Lead       | Security Lead         |
+| Key Management               | Security Lead         | Engineering Lead      |
+| BYOK                         | Security Lead         | Engineering Lead      |
+| Cross-Border Transfer        | Compliance Lead       | Security Lead         |
+| Prospect Qualification       | Sales Lead            | Customer Success Lead |
+| Engagement Scoping           | Sales Lead            | Customer Success Lead |
+| Vendor Management            | Operations Lead       | Security Lead         |
+| Business Continuity          | Operations Lead       | Engineering Lead      |
+| Change Management            | Engineering Lead      | Operations Lead       |
+| Access Management            | Security Lead         | Operations Lead       |
+| Audit Log Management         | Security Lead         | Engineering Lead      |
+| Training                     | Operations Lead       | HR                    |
 
 ---
 
 ## Appendix B: Document Control
 
-| Version | Date | Author | Changes |
-|---------|------|--------|---------|
-| 1.0 | 2026-02-05 | Halogate Ops | Initial version |
-| 1.1 | 2026-02-05 | Halogate Ops | Expanded all sections with templates, checklists, and detailed procedures |
+| Version | Date       | Author       | Changes                                                                   |
+| ------- | ---------- | ------------ | ------------------------------------------------------------------------- |
+| 1.0     | 2026-02-05 | Halogate Ops | Initial version                                                           |
+| 1.1     | 2026-02-05 | Halogate Ops | Expanded all sections with templates, checklists, and detailed procedures |
 
 ---
 
 ## Appendix C: Related Documents
 
-| Document | Location | Purpose |
-|----------|----------|---------|
-| Blockchain Customer Stakeholder Framework | `docs/internal/blockchain-customer-stakeholder-framework.md` | Multi-stakeholder engagement model |
-| Blockchain DSAR Flow | `docs/internal/blockchain-dsar-flow.md` | DSAR process for blockchain customers |
-| Audit Defensibility Process | `docs/internal/audit-defensibility-process.md` | Audit preparation and service boundaries |
-| Howey Analysis Blog | `docs/blog/howey-analysis-multi-stakeholder-compliance.md` | Public-facing token classification guidance |
+| Document                                  | Location                                                     | Purpose                                     |
+| ----------------------------------------- | ------------------------------------------------------------ | ------------------------------------------- |
+| Blockchain Customer Stakeholder Framework | `docs/internal/blockchain-customer-stakeholder-framework.md` | Multi-stakeholder engagement model          |
+| Blockchain DSAR Flow                      | `docs/internal/blockchain-dsar-flow.md`                      | DSAR process for blockchain customers       |
+| Audit Defensibility Process               | `docs/internal/audit-defensibility-process.md`               | Audit preparation and service boundaries    |
+| Howey Analysis Blog                       | `docs/blog/howey-analysis-multi-stakeholder-compliance.md`   | Public-facing token classification guidance |
 
 ---
 
-*This document is for internal use only. Review annually and update as processes change.*
+_This document is for internal use only. Review annually and update as processes change._

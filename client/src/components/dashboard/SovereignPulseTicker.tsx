@@ -11,8 +11,19 @@ interface PulseItem {
 
 function GriotMark() {
   return (
-    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="inline-block">
-      <path fill="currentColor" className="text-amber-400" d="M10 0h4v24h-4z M0 10h24v4H0z M3 2h7v2H3z M3 6h7v2H3z M14 2h7v2h-7z M14 6h7v2h-7z M3 16h7v2H3z M3 20h7v2H3z M14 16h7v2h-7z M14 20h7v2h-7z M2 3h2v7H2z M6 3h2v7H6z M2 14h2v7H2z M6 14h2v7H6z M16 3h2v7h-2z M20 3h2v7h-2z M16 14h2v7h-2z M20 14h2v7h-2z" />
+    <svg
+      width="10"
+      height="10"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className="inline-block"
+    >
+      <path
+        fill="currentColor"
+        className="text-amber-400"
+        d="M10 0h4v24h-4z M0 10h24v4H0z M3 2h7v2H3z M3 6h7v2H3z M14 2h7v2h-7z M14 6h7v2h-7z M3 16h7v2H3z M3 20h7v2H3z M14 16h7v2h-7z M14 20h7v2h-7z M2 3h2v7H2z M6 3h2v7H6z M2 14h2v7H2z M6 14h2v7H6z M16 3h2v7h-2z M20 3h2v7h-2z M16 14h2v7h-2z M20 14h2v7h-2z"
+      />
     </svg>
   );
 }
@@ -33,27 +44,30 @@ export function SovereignPulseTicker() {
     const items: PulseItem[] = [];
 
     const corridors = BRIDGE_CORRIDORS;
-    const redCorridors = corridors.filter(c => {
-      const critical = c.criticalGaps.filter(g => g.severity === "critical").length;
+    const redCorridors = corridors.filter((c) => {
+      const critical = c.criticalGaps.filter((g) => g.severity === "critical").length;
       return critical >= 3;
     });
-    const amberCorridors = corridors.filter(c => {
-      const critical = c.criticalGaps.filter(g => g.severity === "critical").length;
-      const high = c.criticalGaps.filter(g => g.severity === "high").length;
+    const amberCorridors = corridors.filter((c) => {
+      const critical = c.criticalGaps.filter((g) => g.severity === "critical").length;
+      const high = c.criticalGaps.filter((g) => g.severity === "high").length;
       return (critical >= 1 || high >= 3) && critical < 3;
     });
 
     if (redCorridors.length > 0) {
       items.push({
         id: "corridor-red",
-        text: `${redCorridors.length} corridor${redCorridors.length > 1 ? "s" : ""} require action — ${redCorridors[0].label.split("→")[0].trim()} has ${redCorridors[0].criticalGaps.filter(g => g.severity === "critical").length} critical gaps`,
+        text: `${redCorridors.length} corridor${redCorridors.length > 1 ? "s" : ""} require action — ${redCorridors[0].label.split("→")[0].trim()} has ${redCorridors[0].criticalGaps.filter((g) => g.severity === "critical").length} critical gaps`,
         category: "corridor",
       });
     }
     if (amberCorridors.length > 0) {
       items.push({
         id: "corridor-amber",
-        text: `${amberCorridors.length} corridor${amberCorridors.length > 1 ? "s" : ""} drifting — monitoring ${amberCorridors.map(c => c.label.split("→")[0].trim()).slice(0, 2).join(", ")} for control alignment`,
+        text: `${amberCorridors.length} corridor${amberCorridors.length > 1 ? "s" : ""} drifting — monitoring ${amberCorridors
+          .map((c) => c.label.split("→")[0].trim())
+          .slice(0, 2)
+          .join(", ")} for control alignment`,
         category: "corridor",
       });
     }
@@ -85,7 +99,9 @@ export function SovereignPulseTicker() {
       });
     }
 
-    const avgOverlap = Math.round(corridors.reduce((sum, c) => sum + c.overlapPercent, 0) / corridors.length);
+    const avgOverlap = Math.round(
+      corridors.reduce((sum, c) => sum + c.overlapPercent, 0) / corridors.length,
+    );
 
     if (items.length === 0) {
       items.push({
@@ -110,7 +126,7 @@ export function SovereignPulseTicker() {
     const interval = setInterval(() => {
       setIsTransitioning(true);
       timeoutId = setTimeout(() => {
-        setActiveIndex(prev => (prev + 1) % pulseItems.length);
+        setActiveIndex((prev) => (prev + 1) % pulseItems.length);
         setIsTransitioning(false);
       }, 300);
     }, 6000);
@@ -136,21 +152,31 @@ export function SovereignPulseTicker() {
     >
       <div className="flex items-center gap-1.5 shrink-0">
         <GriotMark />
-        <span className="text-[9px] font-mono text-amber-500/60 uppercase tracking-widest">Pulse</span>
+        <span className="text-[9px] font-mono text-amber-500/60 uppercase tracking-widest">
+          Pulse
+        </span>
       </div>
       <div className="h-3 w-px bg-border/60 shrink-0" />
       <div className="flex-1 min-w-0 overflow-hidden">
         <p
           className={cn(
             "text-[11px] text-muted-foreground truncate transition-all duration-300",
-            isTransitioning ? "opacity-0 translate-y-1" : "opacity-100 translate-y-0"
+            isTransitioning ? "opacity-0 translate-y-1" : "opacity-100 translate-y-0",
           )}
           data-testid="text-pulse-message"
         >
-          <span className={cn("font-semibold", categoryColors[currentItem.category] || "text-muted-foreground")}>
-            {currentItem.category === "corridor" ? "CORRIDOR" : currentItem.category === "predictive" ? "SIGNAL" : "REGULATORY"}
-          </span>
-          {" "}
+          <span
+            className={cn(
+              "font-semibold",
+              categoryColors[currentItem.category] || "text-muted-foreground",
+            )}
+          >
+            {currentItem.category === "corridor"
+              ? "CORRIDOR"
+              : currentItem.category === "predictive"
+                ? "SIGNAL"
+                : "REGULATORY"}
+          </span>{" "}
           {currentItem.text}
         </p>
       </div>
@@ -161,7 +187,7 @@ export function SovereignPulseTicker() {
               key={i}
               className={cn(
                 "h-1 w-1 rounded-full transition-colors",
-                i === activeIndex % pulseItems.length ? "bg-amber-400" : "bg-border"
+                i === activeIndex % pulseItems.length ? "bg-amber-400" : "bg-border",
               )}
             />
           ))}

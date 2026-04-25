@@ -1,9 +1,9 @@
 /**
  * IAM Access Review Playbooks and Runbooks
- * 
+ *
  * Production-ready operational documentation for executing and managing
  * user access review programs aligned with SOC 2, ISO 27001, GDPR, MiCA, and DORA.
- * 
+ *
  * Document Hierarchy:
  * - Playbooks: Comprehensive guides for end-to-end processes
  * - Runbooks: Step-by-step operational procedures
@@ -52,14 +52,20 @@ export const iamAccessReviewPlaybooks: PlaybookTemplate[] = [
     lastUpdated: "2026-01-07",
     estimatedDuration: "2-4 weeks per campaign",
     complexity: "intermediate",
-    description: "Comprehensive guide for planning, executing, and closing quarterly user access review campaigns. Covers end-to-end process from campaign initiation through remediation tracking and compliance reporting.",
-    targetAudience: ["Identity & Access Management Team", "Compliance Team", "Department Managers", "IT Security"],
+    description:
+      "Comprehensive guide for planning, executing, and closing quarterly user access review campaigns. Covers end-to-end process from campaign initiation through remediation tracking and compliance reporting.",
+    targetAudience: [
+      "Identity & Access Management Team",
+      "Compliance Team",
+      "Department Managers",
+      "IT Security",
+    ],
     prerequisites: [
       "Access review platform configured and operational",
       "HR integration for user data synchronization",
       "Manager hierarchy defined in directory",
       "Escalation paths documented",
-      "Executive sponsor identified"
+      "Executive sponsor identified",
     ],
     sections: [
       {
@@ -94,9 +100,9 @@ Verify data quality before campaign launch:
           "Manager assignments validated (100% coverage)",
           "Access data extracted from all in-scope systems",
           "Campaign configuration reviewed and tested",
-          "Training materials updated and distributed"
+          "Training materials updated and distributed",
         ],
-        estimatedTime: "3-5 days"
+        estimatedTime: "3-5 days",
       },
       {
         id: "campaign-launch",
@@ -131,14 +137,14 @@ Monitor the following metrics on Day 1:
           "Delivery confirmation received (>99%)",
           "Support team briefed and ready",
           "Monitoring dashboard configured",
-          "Escalation contacts available"
+          "Escalation contacts available",
         ],
         warningNotes: [
           "Do not launch campaigns on Fridays or before holidays",
           "Ensure IT support coverage during first 24 hours",
-          "Have executive sponsor available for escalations"
+          "Have executive sponsor available for escalations",
         ],
-        estimatedTime: "1 day"
+        estimatedTime: "1 day",
       },
       {
         id: "active-monitoring",
@@ -180,9 +186,9 @@ Escalate to the next level when:
           "Reminder schedule executing as configured",
           "Support tickets resolved within SLA",
           "Escalation process initiated for laggards",
-          "Executive status update provided (weekly)"
+          "Executive status update provided (weekly)",
         ],
-        estimatedTime: "15-30 minutes daily"
+        estimatedTime: "15-30 minutes daily",
       },
       {
         id: "revocation-execution",
@@ -217,14 +223,14 @@ Process exceptions requiring continued access:
           "Manual revocation tickets created and assigned",
           "Revocation verification completed",
           "Exceptions documented with approval",
-          "Exception expiration dates set"
+          "Exception expiration dates set",
         ],
         warningNotes: [
           "Verify revocations in non-production first if possible",
           "Maintain rollback capability for 72 hours",
-          "Alert help desk before major revocation batches"
+          "Alert help desk before major revocation batches",
         ],
-        estimatedTime: "2-5 days"
+        estimatedTime: "2-5 days",
       },
       {
         id: "campaign-closure",
@@ -269,14 +275,14 @@ Archive the following for audit purposes:
           "Audit evidence package assembled",
           "Lessons learned documented",
           "Evidence archived per retention policy",
-          "Campaign formally closed in platform"
+          "Campaign formally closed in platform",
         ],
-        estimatedTime: "2-3 days"
-      }
+        estimatedTime: "2-3 days",
+      },
     ],
     relatedControls: ["IAM-AR-01", "IAM-AR-02", "IAM-AR-03", "IAM-AR-05", "IAM-LC-02"],
     relatedTemplates: ["iam-quarterly-certification-assessment", "iam-access-review-readiness"],
-    tags: ["access review", "certification", "compliance", "quarterly review", "IAM"]
+    tags: ["access review", "certification", "compliance", "quarterly review", "IAM"],
   },
 
   // ============================================================================
@@ -292,13 +298,14 @@ Archive the following for audit purposes:
     lastUpdated: "2026-01-07",
     estimatedDuration: "1-2 weeks",
     complexity: "advanced",
-    description: "Step-by-step operational procedures for conducting semi-annual privileged access reviews. Covers identification, certification, and remediation of privileged accounts across all critical systems.",
+    description:
+      "Step-by-step operational procedures for conducting semi-annual privileged access reviews. Covers identification, certification, and remediation of privileged accounts across all critical systems.",
     targetAudience: ["CISO", "Security Operations", "Identity Management Team", "IT Audit"],
     prerequisites: [
       "Privileged Account Management (PAM) solution deployed",
       "Privileged account inventory current",
       "CISO or Security Director available as certifying authority",
-      "Multi-level approval workflow configured"
+      "Multi-level approval workflow configured",
     ],
     sections: [
       {
@@ -339,9 +346,9 @@ For each privileged account, confirm:
           "Database admin accounts identified",
           "Cloud IAM privileged roles listed",
           "All accounts classified by type",
-          "Ownership validated for 100% of accounts"
+          "Ownership validated for 100% of accounts",
         ],
-        estimatedTime: "2-3 days"
+        estimatedTime: "2-3 days",
       },
       {
         id: "pam-certification",
@@ -379,14 +386,14 @@ For certification approval:
           "Level 1 owner certifications collected",
           "Level 2 department approvals obtained",
           "Level 3 CISO approval documented",
-          "Revocation list finalized"
+          "Revocation list finalized",
         ],
         warningNotes: [
           "Never revoke service accounts without impact analysis",
           "Coordinate production changes with change management",
-          "Maintain emergency access capability during remediation"
+          "Maintain emergency access capability during remediation",
         ],
-        estimatedTime: "3-5 days"
+        estimatedTime: "3-5 days",
       },
       {
         id: "pam-remediation",
@@ -423,9 +430,9 @@ For accounts requiring new ownership:
           "Permission reductions validated and applied",
           "Ownership transfers documented",
           "Shared credentials rotated",
-          "Stakeholders notified of changes"
+          "Stakeholders notified of changes",
         ],
-        estimatedTime: "3-5 days"
+        estimatedTime: "3-5 days",
       },
       {
         id: "pam-evidence",
@@ -465,14 +472,14 @@ Map results to compliance requirements:
           "Revocation logs captured",
           "Executive summary prepared",
           "Compliance evidence mapped",
-          "CISO attestation signed"
+          "CISO attestation signed",
         ],
-        estimatedTime: "2-3 days"
-      }
+        estimatedTime: "2-3 days",
+      },
     ],
     relatedControls: ["IAM-AR-02", "IAM-PAM-01", "IAM-PAM-02", "IAM-PAM-03", "IAM-PAM-04"],
     relatedTemplates: ["iam-privileged-access-assessment"],
-    tags: ["privileged access", "PAM", "certification", "administrative access", "security"]
+    tags: ["privileged access", "PAM", "certification", "administrative access", "security"],
   },
 
   // ============================================================================
@@ -488,13 +495,14 @@ Map results to compliance requirements:
     lastUpdated: "2026-01-07",
     estimatedDuration: "4 hours SLA",
     complexity: "basic",
-    description: "Step-by-step procedures for immediate access revocation when employees terminate or contractors end engagement. Ensures complete and timely removal of all access rights across systems.",
+    description:
+      "Step-by-step procedures for immediate access revocation when employees terminate or contractors end engagement. Ensures complete and timely removal of all access rights across systems.",
     targetAudience: ["IT Operations", "Help Desk", "Identity Management", "HR"],
     prerequisites: [
       "HR termination notification workflow configured",
       "Automated account disabling scripts ready",
       "Application access inventory current",
-      "Physical access system accessible"
+      "Physical access system accessible",
     ],
     sections: [
       {
@@ -529,9 +537,9 @@ Classify termination priority:
           "User identity validated against HR records",
           "Termination date/time confirmed",
           "Priority classification assigned",
-          "SLA clock started"
+          "SLA clock started",
         ],
-        estimatedTime: "15 minutes"
+        estimatedTime: "15 minutes",
       },
       {
         id: "offboard-immediate",
@@ -568,14 +576,14 @@ Priority revocation for:
           "VPN access revoked",
           "SSO tokens invalidated",
           "Email configured per policy",
-          "Critical system access removed"
+          "Critical system access removed",
         ],
         warningNotes: [
           "For involuntary terminations, coordinate timing with HR/Security",
           "Preserve mailbox content for legal hold if required",
-          "Do not delete accounts - disable only"
+          "Do not delete accounts - disable only",
         ],
-        estimatedTime: "30-45 minutes"
+        estimatedTime: "30-45 minutes",
       },
       {
         id: "offboard-complete",
@@ -608,9 +616,9 @@ Remove external access:
           "Keys/badges collected or deactivated",
           "Third-party access revoked",
           "Cloud service accounts disabled",
-          "Access removal verified in each system"
+          "Access removal verified in each system",
         ],
-        estimatedTime: "2-3 hours"
+        estimatedTime: "2-3 hours",
       },
       {
         id: "offboard-verify",
@@ -644,14 +652,14 @@ Archive for compliance:
           "All actions documented with timestamps",
           "Manager acknowledgment obtained",
           "Evidence archived per retention policy",
-          "Ticket closed with resolution details"
+          "Ticket closed with resolution details",
         ],
-        estimatedTime: "30 minutes"
-      }
+        estimatedTime: "30 minutes",
+      },
     ],
     relatedControls: ["IAM-LC-03", "IAM-LC-04", "IAM-AR-01"],
     relatedTemplates: ["iam-termination-access-assessment"],
-    tags: ["offboarding", "termination", "access revocation", "user lifecycle"]
+    tags: ["offboarding", "termination", "access revocation", "user lifecycle"],
   },
 
   // ============================================================================
@@ -667,12 +675,13 @@ Archive for compliance:
     lastUpdated: "2026-01-07",
     estimatedDuration: "15-30 minutes per conflict",
     complexity: "intermediate",
-    description: "Quick reference guide for identifying, evaluating, and resolving segregation of duties conflicts. Includes decision trees and compensating control requirements.",
+    description:
+      "Quick reference guide for identifying, evaluating, and resolving segregation of duties conflicts. Includes decision trees and compensating control requirements.",
     targetAudience: ["Compliance Team", "Access Management", "Internal Audit", "Risk Management"],
     prerequisites: [
       "SoD ruleset defined and approved",
       "SoD detection tool configured",
-      "Exception approval workflow established"
+      "Exception approval workflow established",
     ],
     sections: [
       {
@@ -703,9 +712,9 @@ Archive for compliance:
           "SoD detection tool running daily",
           "New conflicts identified and logged",
           "Conflicts classified by severity",
-          "Owners assigned for resolution"
+          "Owners assigned for resolution",
         ],
-        estimatedTime: "Daily: 15 minutes"
+        estimatedTime: "Daily: 15 minutes",
       },
       {
         id: "sod-resolution-tree",
@@ -739,9 +748,9 @@ Archive for compliance:
           "Decision tree followed for each conflict",
           "Resolution option selected and documented",
           "Business justification recorded",
-          "Required approvals obtained"
+          "Required approvals obtained",
         ],
-        estimatedTime: "15-30 minutes per conflict"
+        estimatedTime: "15-30 minutes per conflict",
       },
       {
         id: "sod-compensating",
@@ -776,34 +785,38 @@ For each compensating control:
           "Control owner assigned",
           "Control procedure documented",
           "Monitoring configured",
-          "Evidence retention established"
+          "Evidence retention established",
         ],
-        estimatedTime: "1-2 hours per control"
-      }
+        estimatedTime: "1-2 hours per control",
+      },
     ],
     relatedControls: ["IAM-SOD-01", "IAM-SOD-02", "IAM-SOD-06"],
     relatedTemplates: ["iam-sod-conflict-assessment"],
-    tags: ["segregation of duties", "SoD", "conflict resolution", "compensating controls"]
-  }
+    tags: ["segregation of duties", "SoD", "conflict resolution", "compensating controls"],
+  },
 ];
 
 // Export functions
 export function getPlaybookById(id: string): PlaybookTemplate | undefined {
-  return iamAccessReviewPlaybooks.find(p => p.id === id);
+  return iamAccessReviewPlaybooks.find((p) => p.id === id);
 }
 
-export function getPlaybooksByType(type: "playbook" | "runbook" | "quick_reference"): PlaybookTemplate[] {
-  return iamAccessReviewPlaybooks.filter(p => p.type === type);
+export function getPlaybooksByType(
+  type: "playbook" | "runbook" | "quick_reference",
+): PlaybookTemplate[] {
+  return iamAccessReviewPlaybooks.filter((p) => p.type === type);
 }
 
 export function getPlaybooksByFramework(framework: string): PlaybookTemplate[] {
-  return iamAccessReviewPlaybooks.filter(p => 
-    p.framework.some(f => f.toLowerCase().includes(framework.toLowerCase()))
+  return iamAccessReviewPlaybooks.filter((p) =>
+    p.framework.some((f) => f.toLowerCase().includes(framework.toLowerCase())),
   );
 }
 
-export function getPlaybooksByComplexity(complexity: "basic" | "intermediate" | "advanced"): PlaybookTemplate[] {
-  return iamAccessReviewPlaybooks.filter(p => p.complexity === complexity);
+export function getPlaybooksByComplexity(
+  complexity: "basic" | "intermediate" | "advanced",
+): PlaybookTemplate[] {
+  return iamAccessReviewPlaybooks.filter((p) => p.complexity === complexity);
 }
 
 export const IAM_PLAYBOOK_COUNT = iamAccessReviewPlaybooks.length;

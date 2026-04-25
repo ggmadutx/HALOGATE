@@ -31,10 +31,13 @@ interface StepResult {
 class WorkflowOrchestrationEngine {
   async createOrchestration(
     definition: InsertWorkflowOrchestration,
-    steps: Omit<InsertWorkflowOrchestrationStep, "orchestrationId">[]
+    steps: Omit<InsertWorkflowOrchestrationStep, "orchestrationId">[],
   ): Promise<{ orchestration: WorkflowOrchestration; steps: WorkflowOrchestrationStep[] } | null> {
     try {
-      const [orchestration] = await db.insert(workflowOrchestrations).values(definition).returning();
+      const [orchestration] = await db
+        .insert(workflowOrchestrations)
+        .values(definition)
+        .returning();
 
       const createdSteps: WorkflowOrchestrationStep[] = [];
       for (const step of steps) {
@@ -45,7 +48,9 @@ class WorkflowOrchestrationEngine {
         createdSteps.push(created);
       }
 
-      logger.info(`[WorkflowOrchestration] Created orchestration: ${orchestration.name} with ${createdSteps.length} steps`);
+      logger.info(
+        `[WorkflowOrchestration] Created orchestration: ${orchestration.name} with ${createdSteps.length} steps`,
+      );
       return { orchestration, steps: createdSteps };
     } catch (error) {
       logger.error("[WorkflowOrchestration] Failed to create orchestration:", error);
@@ -78,7 +83,7 @@ class WorkflowOrchestrationEngine {
   }
 
   async getOrchestrationWithSteps(
-    id: string
+    id: string,
   ): Promise<{ orchestration: WorkflowOrchestration; steps: WorkflowOrchestrationStep[] } | null> {
     try {
       const [orchestration] = await db
@@ -104,7 +109,7 @@ class WorkflowOrchestrationEngine {
   async executeOrchestration(
     id: string,
     triggerData?: Record<string, unknown>,
-    orgProfileId?: string
+    orgProfileId?: string,
   ): Promise<WorkflowOrchestrationRun | null> {
     try {
       const orchWithSteps = await this.getOrchestrationWithSteps(id);
@@ -194,7 +199,9 @@ class WorkflowOrchestrationEngine {
         })
         .where(eq(workflowOrchestrations.id, id));
 
-      logger.info(`[WorkflowOrchestration] Orchestration ${orchestration.name} executed: ${finalStatus}`);
+      logger.info(
+        `[WorkflowOrchestration] Orchestration ${orchestration.name} executed: ${finalStatus}`,
+      );
       return updated;
     } catch (error) {
       logger.error("[WorkflowOrchestration] Failed to execute orchestration:", error);
@@ -208,7 +215,7 @@ class WorkflowOrchestrationEngine {
       triggerData: Record<string, unknown>;
       orgProfileId?: string;
       previousResults: StepResult[];
-    }
+    },
   ): Promise<unknown> {
     switch (step.stepType) {
       case "action":
@@ -241,7 +248,7 @@ class WorkflowOrchestrationEngine {
           await crossPortalEventService.publishEvent(
             (eventConfig.topic as any) || "notification.created",
             { ...context.triggerData, orchestrationStep: step.name },
-            { sourcePortal: step.targetPortal || "admin", sourceOrgId: context.orgProfileId }
+            { sourcePortal: step.targetPortal || "admin", sourceOrgId: context.orgProfileId },
           );
           return { type: "cross_portal_event", topic: eventConfig.topic };
         } catch (error) {
@@ -299,7 +306,11 @@ class WorkflowOrchestrationEngine {
 
   async seedTemplates(): Promise<void> {
     try {
-      const existing = await db.select().from(workflowOrchestrations).where(eq(workflowOrchestrations.isTemplate, true)).limit(1);
+      const existing = await db
+        .select()
+        .from(workflowOrchestrations)
+        .where(eq(workflowOrchestrations.isTemplate, true))
+        .limit(1);
       if (existing.length > 0) {
         logger.info("[WorkflowOrchestration] Templates already seeded");
         return;
@@ -320,12 +331,54 @@ class WorkflowOrchestrationEngine {
             createdBy: "system",
           },
           steps: [
-            { stepOrder: 1, name: "Validate Submission", stepType: "action" as any, actionType: "validate_submission", actionConfig: { requiredFields: ["companyName", "industry"] }, onFailure: "stop" },
-            { stepOrder: 2, name: "Provision Organization", stepType: "action" as any, actionType: "provision_org", actionConfig: { defaultTier: "professional" }, onFailure: "stop" },
-            { stepOrder: 3, name: "Assign Partner", stepType: "action" as any, actionType: "assign_partner", actionConfig: { strategy: "round_robin" }, onFailure: "continue" },
-            { stepOrder: 4, name: "Create Compliance Program", stepType: "action" as any, actionType: "create_compliance_program", actionConfig: { frameworks: ["SOC2", "GDPR"] }, onFailure: "continue" },
-            { stepOrder: 5, name: "Setup Evidence Collection", stepType: "action" as any, actionType: "setup_evidence", actionConfig: { autoCollect: true }, onFailure: "continue" },
-            { stepOrder: 6, name: "Send Welcome Package", stepType: "notification" as any, targetPortal: "tenant" as any, actionConfig: { template: "welcome_onboarding" }, onFailure: "continue" },
+            {
+              stepOrder: 1,
+              name: "Validate Submission",
+              stepType: "action" as any,
+              actionType: "validate_submission",
+              actionConfig: { requiredFields: ["companyName", "industry"] },
+              onFailure: "stop",
+            },
+            {
+              stepOrder: 2,
+              name: "Provision Organization",
+              stepType: "action" as any,
+              actionType: "provision_org",
+              actionConfig: { defaultTier: "professional" },
+              onFailure: "stop",
+            },
+            {
+              stepOrder: 3,
+              name: "Assign Partner",
+              stepType: "action" as any,
+              actionType: "assign_partner",
+              actionConfig: { strategy: "round_robin" },
+              onFailure: "continue",
+            },
+            {
+              stepOrder: 4,
+              name: "Create Compliance Program",
+              stepType: "action" as any,
+              actionType: "create_compliance_program",
+              actionConfig: { frameworks: ["SOC2", "GDPR"] },
+              onFailure: "continue",
+            },
+            {
+              stepOrder: 5,
+              name: "Setup Evidence Collection",
+              stepType: "action" as any,
+              actionType: "setup_evidence",
+              actionConfig: { autoCollect: true },
+              onFailure: "continue",
+            },
+            {
+              stepOrder: 6,
+              name: "Send Welcome Package",
+              stepType: "notification" as any,
+              targetPortal: "tenant" as any,
+              actionConfig: { template: "welcome_onboarding" },
+              onFailure: "continue",
+            },
           ],
         },
         {
@@ -339,11 +392,46 @@ class WorkflowOrchestrationEngine {
             createdBy: "system",
           },
           steps: [
-            { stepOrder: 1, name: "Detect Compliance Gap", stepType: "action" as any, actionType: "analyze_gap", actionConfig: { severity: "auto_detect" }, onFailure: "stop" },
-            { stepOrder: 2, name: "Create Remediation Task", stepType: "action" as any, actionType: "create_task", actionConfig: { priority: "high", assignStrategy: "skill_match" }, onFailure: "stop" },
-            { stepOrder: 3, name: "Collect Evidence", stepType: "action" as any, actionType: "request_evidence", actionConfig: { deadline: "7d" }, onFailure: "continue" },
-            { stepOrder: 4, name: "Verify Control Implementation", stepType: "action" as any, actionType: "verify_control", actionConfig: { requireApproval: true }, onFailure: "stop" },
-            { stepOrder: 5, name: "Update Compliance Score", stepType: "cross_portal_event" as any, targetPortal: "admin" as any, actionConfig: { topic: "customer.activity", action: "score_updated" }, onFailure: "continue" },
+            {
+              stepOrder: 1,
+              name: "Detect Compliance Gap",
+              stepType: "action" as any,
+              actionType: "analyze_gap",
+              actionConfig: { severity: "auto_detect" },
+              onFailure: "stop",
+            },
+            {
+              stepOrder: 2,
+              name: "Create Remediation Task",
+              stepType: "action" as any,
+              actionType: "create_task",
+              actionConfig: { priority: "high", assignStrategy: "skill_match" },
+              onFailure: "stop",
+            },
+            {
+              stepOrder: 3,
+              name: "Collect Evidence",
+              stepType: "action" as any,
+              actionType: "request_evidence",
+              actionConfig: { deadline: "7d" },
+              onFailure: "continue",
+            },
+            {
+              stepOrder: 4,
+              name: "Verify Control Implementation",
+              stepType: "action" as any,
+              actionType: "verify_control",
+              actionConfig: { requireApproval: true },
+              onFailure: "stop",
+            },
+            {
+              stepOrder: 5,
+              name: "Update Compliance Score",
+              stepType: "cross_portal_event" as any,
+              targetPortal: "admin" as any,
+              actionConfig: { topic: "customer.activity", action: "score_updated" },
+              onFailure: "continue",
+            },
           ],
         },
         {
@@ -357,11 +445,46 @@ class WorkflowOrchestrationEngine {
             createdBy: "system",
           },
           steps: [
-            { stepOrder: 1, name: "Detect and Log Incident", stepType: "action" as any, actionType: "log_incident", actionConfig: { autoClassify: true }, onFailure: "stop" },
-            { stepOrder: 2, name: "Triage and Assess Severity", stepType: "action" as any, actionType: "triage", actionConfig: { escalationThreshold: "high" }, onFailure: "stop" },
-            { stepOrder: 3, name: "Notify Stakeholders", stepType: "notification" as any, targetPortal: "admin" as any, actionConfig: { notifyRoles: ["security_officer", "dpo", "ciso"] }, onFailure: "continue" },
-            { stepOrder: 4, name: "Contain and Mitigate", stepType: "action" as any, actionType: "containment", actionConfig: { autoContain: false }, onFailure: "continue" },
-            { stepOrder: 5, name: "Resolve and Postmortem", stepType: "action" as any, actionType: "resolve", actionConfig: { requirePostmortem: true, blockchainAnchor: true }, onFailure: "continue" },
+            {
+              stepOrder: 1,
+              name: "Detect and Log Incident",
+              stepType: "action" as any,
+              actionType: "log_incident",
+              actionConfig: { autoClassify: true },
+              onFailure: "stop",
+            },
+            {
+              stepOrder: 2,
+              name: "Triage and Assess Severity",
+              stepType: "action" as any,
+              actionType: "triage",
+              actionConfig: { escalationThreshold: "high" },
+              onFailure: "stop",
+            },
+            {
+              stepOrder: 3,
+              name: "Notify Stakeholders",
+              stepType: "notification" as any,
+              targetPortal: "admin" as any,
+              actionConfig: { notifyRoles: ["security_officer", "dpo", "ciso"] },
+              onFailure: "continue",
+            },
+            {
+              stepOrder: 4,
+              name: "Contain and Mitigate",
+              stepType: "action" as any,
+              actionType: "containment",
+              actionConfig: { autoContain: false },
+              onFailure: "continue",
+            },
+            {
+              stepOrder: 5,
+              name: "Resolve and Postmortem",
+              stepType: "action" as any,
+              actionType: "resolve",
+              actionConfig: { requirePostmortem: true, blockchainAnchor: true },
+              onFailure: "continue",
+            },
           ],
         },
       ];

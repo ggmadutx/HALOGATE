@@ -58,11 +58,13 @@ function extractRoutes(src: string): string[] {
 function normalize(p: string): string {
   // Drop trailing optional segments (":tab?") and dynamic params, so
   // /sovereign/:tab?, /sovereign/governance, /sovereign all collapse to /sovereign.
-  return p
-    .split("/")
-    .filter((seg) => seg && !seg.startsWith(":"))
-    .map((seg) => "/" + seg)
-    .join("") || "/";
+  return (
+    p
+      .split("/")
+      .filter((seg) => seg && !seg.startsWith(":"))
+      .map((seg) => "/" + seg)
+      .join("") || "/"
+  );
 }
 
 function prefixRegistered(href: string, registered: Set<string>): boolean {

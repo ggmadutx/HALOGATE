@@ -32,16 +32,16 @@ Request → Auth → Tenant Context → Route Handler → Storage Layer → Data
 
 ## Core Files — Know These
 
-| File | Purpose | Layer |
-|------|---------|-------|
-| `server/middleware/tenantIsolation.ts` | Sets tenant context on every authenticated request | Middleware |
-| `server/middleware/crossTenantPrevention.ts` | Validates resource ownership before access | Middleware |
-| `server/middleware/tenantQueryGuard.ts` | `withTenantScope()` and `requireTenantContext()` helpers | Query |
-| `server/globalTenantIsolationMiddleware.ts` | Global enforcement — blocks requests missing tenant context | Middleware |
-| `server/tenantOperations.ts` | Noisy neighbor detection, throttling, metrics | Operations |
-| `server/eventBusSecurity.ts` | HMAC-signed inter-service events with tenant context | Events |
-| `server/aws/awsTenantContext.ts` | AWS service calls scoped to tenant | Cloud |
-| `server/aws/awsPortalSegregation.ts` | Portal-level isolation (Admin/Partner/Main) | Portal |
+| File                                         | Purpose                                                     | Layer      |
+| -------------------------------------------- | ----------------------------------------------------------- | ---------- |
+| `server/middleware/tenantIsolation.ts`       | Sets tenant context on every authenticated request          | Middleware |
+| `server/middleware/crossTenantPrevention.ts` | Validates resource ownership before access                  | Middleware |
+| `server/middleware/tenantQueryGuard.ts`      | `withTenantScope()` and `requireTenantContext()` helpers    | Query      |
+| `server/globalTenantIsolationMiddleware.ts`  | Global enforcement — blocks requests missing tenant context | Middleware |
+| `server/tenantOperations.ts`                 | Noisy neighbor detection, throttling, metrics               | Operations |
+| `server/eventBusSecurity.ts`                 | HMAC-signed inter-service events with tenant context        | Events     |
+| `server/aws/awsTenantContext.ts`             | AWS service calls scoped to tenant                          | Cloud      |
+| `server/aws/awsPortalSegregation.ts`         | Portal-level isolation (Admin/Partner/Main)                 | Portal     |
 
 ## The Tenant Identifier: `orgProfileId`
 
@@ -51,15 +51,16 @@ Every tenant-owned record MUST have an `orgProfileId` column that links to the `
 // Schema pattern — EVERY tenant-scoped table
 export const myTable = pgTable("my_table", {
   id: serial("id").primaryKey(),
-  orgProfileId: text("org_profile_id").notNull(),  // ← MANDATORY
+  orgProfileId: text("org_profile_id").notNull(), // ← MANDATORY
   // ... other columns
 });
 ```
 
 **Where `orgProfileId` comes from at runtime:**
+
 ```typescript
 // In route handlers:
-const orgProfileId = req.user?.orgProfileId;  // From authenticated session
+const orgProfileId = req.user?.orgProfileId; // From authenticated session
 
 // In storage functions:
 function getItems(orgProfileId: string) {
@@ -106,7 +107,7 @@ router.get("/api/data-inventory", async (req, res) => {
 
 // ❌ WRONG — no tenant scoping, returns ALL tenants' data
 router.get("/api/data-inventory", async (req, res) => {
-  const items = await storage.getDataInventory();  // IDOR vulnerability
+  const items = await storage.getDataInventory(); // IDOR vulnerability
   res.json(items);
 });
 ```
@@ -116,6 +117,7 @@ router.get("/api/data-inventory", async (req, res) => {
 **Every storage function that reads or writes tenant data MUST include `orgProfileId` in its WHERE clause.**
 
 #### List/Query Operations
+
 ```typescript
 // ✅ CORRECT
 async getDataInventory(orgProfileId: string) {
@@ -132,6 +134,7 @@ async getDataInventory() {
 ```
 
 #### Get-by-ID Operations (IDOR Prevention)
+
 ```typescript
 // ✅ CORRECT — double-check: ID belongs to tenant
 async getDataInventoryItem(id: number, orgProfileId?: string) {
@@ -162,6 +165,7 @@ async getDataInventoryItem(id: number) {
 ```
 
 #### Insert Operations
+
 ```typescript
 // ✅ CORRECT — orgProfileId set from authenticated user, never from request body
 async createItem(orgProfileId: string, data: InsertItem) {
@@ -178,6 +182,7 @@ async createItem(data: InsertItem) {
 ```
 
 #### Update/Delete Operations
+
 ```typescript
 // ✅ CORRECT — verify ownership before mutation
 async updateItem(id: number, orgProfileId: string, data: Partial<Item>) {
@@ -206,7 +211,7 @@ const cacheKey = `compliance:scores:${orgProfileId}`;
 const cacheKey = `vendors:list:${orgProfileId}`;
 
 // ❌ WRONG — shared cache key leaks between tenants
-const cacheKey = `dashboard:stats`;  // All tenants get same cached data
+const cacheKey = `dashboard:stats`; // All tenants get same cached data
 ```
 
 ### Layer 5: Background Jobs & Cron
@@ -218,13 +223,13 @@ const cacheKey = `dashboard:stats`;  // All tenants get same cached data
 async function dailyComplianceJob() {
   const orgs = await db.select().from(orgProfiles);
   for (const org of orgs) {
-    await processComplianceForOrg(org.id);  // Scoped to single org
+    await processComplianceForOrg(org.id); // Scoped to single org
   }
 }
 
 // ❌ WRONG — single global query mixing all tenants
 async function dailyComplianceJob() {
-  const allItems = await db.select().from(complianceItems);  // Mixed data
+  const allItems = await db.select().from(complianceItems); // Mixed data
   // Processing mixed data = cross-contamination risk
 }
 ```
@@ -237,7 +242,7 @@ const storagePath = `${orgProfileId}/evidence/${filename}`;
 const storagePath = `private/${orgProfileId}/documents/${docId}`;
 
 // ❌ WRONG — flat namespace, tenant collision risk
-const storagePath = `evidence/${filename}`;  // Two tenants with same filename = overwrite
+const storagePath = `evidence/${filename}`; // Two tenants with same filename = overwrite
 ```
 
 ### Layer 7: API Response Filtering
@@ -250,12 +255,15 @@ const { orgProfileId, internalNotes, ...safeData } = item;
 res.json(safeData);
 
 // Or use a select projection:
-const items = await db.select({
-  id: table.id,
-  name: table.name,
-  status: table.status,
-  // orgProfileId deliberately excluded
-}).from(table).where(eq(table.orgProfileId, orgProfileId));
+const items = await db
+  .select({
+    id: table.id,
+    name: table.name,
+    status: table.status,
+    // orgProfileId deliberately excluded
+  })
+  .from(table)
+  .where(eq(table.orgProfileId, orgProfileId));
 ```
 
 ### Layer 8: Audit Logging
@@ -276,31 +284,34 @@ auditLogger.log("data_access", {
 ## Cross-Tenant Prevention Patterns
 
 ### Resource Type Mappings
+
 From `crossTenantPrevention.ts`, these resource types are enforced:
 
 | Resource Type | Tenant ID Field | System Access Allowed |
-|--------------|----------------|----------------------|
-| organization | id | Yes |
-| user | orgProfileId | Yes |
-| document | organizationId | No |
-| policy | organizationId | No |
-| assessment | organizationId | No |
-| evidence | organizationId | No |
-| incident | organizationId | No |
-| dsar | organizationId | No |
-| vendor | organizationId | No |
-| control | organizationId | No |
-| risk | organizationId | No |
-| audit | organizationId | No |
-| training | organizationId | No |
-| consent | organizationId | No |
-| dataInventory | organizationId | No |
-| workflow | organizationId | No |
-| report | organizationId | No |
-| export | organizationId | No |
+| ------------- | --------------- | --------------------- |
+| organization  | id              | Yes                   |
+| user          | orgProfileId    | Yes                   |
+| document      | organizationId  | No                    |
+| policy        | organizationId  | No                    |
+| assessment    | organizationId  | No                    |
+| evidence      | organizationId  | No                    |
+| incident      | organizationId  | No                    |
+| dsar          | organizationId  | No                    |
+| vendor        | organizationId  | No                    |
+| control       | organizationId  | No                    |
+| risk          | organizationId  | No                    |
+| audit         | organizationId  | No                    |
+| training      | organizationId  | No                    |
+| consent       | organizationId  | No                    |
+| dataInventory | organizationId  | No                    |
+| workflow      | organizationId  | No                    |
+| report        | organizationId  | No                    |
+| export        | organizationId  | No                    |
 
 ### Detection & Response
+
 When a cross-tenant access attempt is detected:
+
 1. **Block**: Return 403 Forbidden with generic error (no data leakage)
 2. **Log**: CRITICAL severity audit entry with full request details
 3. **Alert**: Notification to security team
@@ -310,32 +321,34 @@ When a cross-tenant access attempt is detected:
 
 From `tenantOperations.ts`:
 
-| Metric | Threshold | Action |
-|--------|-----------|--------|
-| CPU usage | >3x median | Auto-throttle (non-enterprise) |
-| Error rate | >5% | Warning alert |
-| P95 latency | >2x normal | Investigation trigger |
-| Data transfer | >5x average | Rate limit |
-| Request rate | >10x average | Rate limit |
+| Metric        | Threshold    | Action                         |
+| ------------- | ------------ | ------------------------------ |
+| CPU usage     | >3x median   | Auto-throttle (non-enterprise) |
+| Error rate    | >5%          | Warning alert                  |
+| P95 latency   | >2x normal   | Investigation trigger          |
+| Data transfer | >5x average  | Rate limit                     |
+| Request rate  | >10x average | Rate limit                     |
 
 Enterprise tier tenants are exempt from auto-throttling but still monitored.
 
 ## Tenant Helper Utilities
 
 ### `withTenantScope()` — Query Guard
+
 ```typescript
 import { withTenantScope } from "../middleware/tenantQueryGuard";
 
 // Adds orgProfileId filter to any Drizzle query condition
 const condition = withTenantScope(
-  eq(table.status, "active"),  // Base condition
-  orgProfileId,                 // Tenant filter
-  table                         // Table reference
+  eq(table.status, "active"), // Base condition
+  orgProfileId, // Tenant filter
+  table, // Table reference
 );
 // Result: status = 'active' AND orgProfileId = '{orgProfileId}'
 ```
 
 ### `requireTenantContext()` — Context Extractor
+
 ```typescript
 import { requireTenantContext } from "../middleware/tenantQueryGuard";
 
@@ -344,6 +357,7 @@ const orgProfileId = requireTenantContext(req);
 ```
 
 ### `validateResourceOwnership()` — Ownership Check
+
 ```typescript
 import { validateResourceOwnership } from "../middleware/crossTenantPrevention";
 
@@ -373,20 +387,21 @@ Before any feature is considered complete, verify ALL of these:
 
 ## Common Mistakes & How to Fix
 
-| Mistake | Risk | Fix |
-|---------|------|-----|
-| Get-by-ID without orgProfileId check | IDOR — any user reads any record | Add `and(eq(id), eq(orgProfileId))` |
-| Cache key without tenant prefix | Data leaks between tenants via cache | Add `orgProfileId` to cache key |
-| orgProfileId from request body | Attacker sets arbitrary tenant | Always use `req.user.orgProfileId` |
-| Global COUNT/SUM queries | Aggregate data leaks | Add WHERE orgProfileId filter |
-| Unbounded SELECT without tenant filter | Full table scan returns all tenants | Add orgProfileId filter + LIMIT |
-| Background job global query | Mixed tenant data in processing | Iterate per org |
-| Shared file paths | Tenants overwrite each other's files | Prefix paths with orgProfileId |
-| Error messages including tenant data | Information disclosure | Generic error messages only |
+| Mistake                                | Risk                                 | Fix                                 |
+| -------------------------------------- | ------------------------------------ | ----------------------------------- |
+| Get-by-ID without orgProfileId check   | IDOR — any user reads any record     | Add `and(eq(id), eq(orgProfileId))` |
+| Cache key without tenant prefix        | Data leaks between tenants via cache | Add `orgProfileId` to cache key     |
+| orgProfileId from request body         | Attacker sets arbitrary tenant       | Always use `req.user.orgProfileId`  |
+| Global COUNT/SUM queries               | Aggregate data leaks                 | Add WHERE orgProfileId filter       |
+| Unbounded SELECT without tenant filter | Full table scan returns all tenants  | Add orgProfileId filter + LIMIT     |
+| Background job global query            | Mixed tenant data in processing      | Iterate per org                     |
+| Shared file paths                      | Tenants overwrite each other's files | Prefix paths with orgProfileId      |
+| Error messages including tenant data   | Information disclosure               | Generic error messages only         |
 
 ## Admin/Platform Routes (Exception Handling)
 
 Platform admin routes (`/api/admin/*`) may legitimately access cross-tenant data. Rules:
+
 1. Admin routes MUST have their own authorization check (platform admin role)
 2. Admin access MUST be logged with elevated audit entry
 3. Admin queries SHOULD still accept orgProfileId when filtering for a specific tenant
@@ -395,22 +410,23 @@ Platform admin routes (`/api/admin/*`) may legitimately access cross-tenant data
 ## Portal Segregation
 
 Three portals with different access levels:
+
 - **Main App** (`/app/*`): Tenant-scoped, sees only own org's data
 - **Partner Portal** (`/partner/*`): Sees own org + managed client orgs (controlled via partner relationships)
 - **Admin Portal** (`/admin/*`): Platform admin access, cross-tenant with audit logging
 
 ## Integration with Other Skills
 
-| Skill | Tenant Isolation Requirement |
-|-------|------------------------------|
-| `crypto-key-management` | Tenant DEKs derived per orgProfileId |
-| `blockchain-anchoring` | Tenant Merkle trees scoped to orgProfileId |
-| `evidence-review` | Evidence access scoped to orgProfileId |
-| `incident-triage` | Incident records scoped to orgProfileId |
-| `contract-analysis` | Contract/DPA analysis scoped to orgProfileId |
-| `policy-drafting` | Generated policies scoped to orgProfileId |
+| Skill                   | Tenant Isolation Requirement                     |
+| ----------------------- | ------------------------------------------------ |
+| `crypto-key-management` | Tenant DEKs derived per orgProfileId             |
+| `blockchain-anchoring`  | Tenant Merkle trees scoped to orgProfileId       |
+| `evidence-review`       | Evidence access scoped to orgProfileId           |
+| `incident-triage`       | Incident records scoped to orgProfileId          |
+| `contract-analysis`     | Contract/DPA analysis scoped to orgProfileId     |
+| `policy-drafting`       | Generated policies scoped to orgProfileId        |
 | `encryption-compliance` | Field-level encryption with tenant-specific keys |
-| `hash-integrity` | Hash chains maintained per orgProfileId |
+| `hash-integrity`        | Hash chains maintained per orgProfileId          |
 
 ## The Bottom Line
 

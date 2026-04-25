@@ -1,26 +1,26 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { 
-  FileUp, 
-  PenTool, 
-  CheckCircle2, 
-  Loader2, 
-  FileText, 
+import {
+  FileUp,
+  PenTool,
+  CheckCircle2,
+  Loader2,
+  FileText,
   X,
   Download,
-  AlertCircle
+  AlertCircle,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogHeader, 
-  DialogTitle, 
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
   DialogTrigger,
-  DialogFooter
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { SignatureCapture } from "@/components/ui/SignatureCapture";
 import { apiRequest } from "@/lib/queryClient";
@@ -33,11 +33,11 @@ interface OversightActionCenterProps {
   onActionComplete?: () => void;
 }
 
-export function OversightActionCenter({ 
-  remediationId, 
-  title, 
+export function OversightActionCenter({
+  remediationId,
+  title,
   status,
-  onActionComplete 
+  onActionComplete,
 }: OversightActionCenterProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -45,7 +45,7 @@ export function OversightActionCenter({
   const [isSignOpen, setIsSignOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
-  const [attachedFiles, setAttachedFiles] = useState<{name: string, url: string}[]>([]);
+  const [attachedFiles, setAttachedFiles] = useState<{ name: string; url: string }[]>([]);
 
   // Simulation of file registration (In a real app, this would use /api/evidence-library/items)
   const registerEvidenceMutation = useMutation({
@@ -57,9 +57,9 @@ export function OversightActionCenter({
         documentType: "remediation_evidence",
         fileUrl: data.fileUrl,
         status: "active",
-        metadata: { remediationId: data.remediationId }
+        metadata: { remediationId: data.remediationId },
       });
-    }
+    },
   });
 
   const uploadFile = async (file: File) => {
@@ -70,42 +70,42 @@ export function OversightActionCenter({
       const urlRes = await apiRequest("POST", "/api/evidence/upload/request-url", {
         fileName: file.name,
         contentType: file.type,
-        documentType: "remediation_evidence"
+        documentType: "remediation_evidence",
       });
       const { uploadUrl, fileUrl } = await urlRes.json();
-      
+
       setUploadProgress(40);
 
       // 2. Upload to S3 (Mocking the fetch PUT for this environment)
       // In a real browser environment:
       // await fetch(uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': file.type } });
-      
+
       // Simulating network delay
-      await new Promise(r => setTimeout(r, 1500));
+      await new Promise((r) => setTimeout(r, 1500));
       setUploadProgress(80);
 
       // 3. Register in Evidence Library
       await registerEvidenceMutation.mutateAsync({
         title: `Evidence for ${title}`,
         fileUrl,
-        remediationId
+        remediationId,
       });
 
-      setAttachedFiles(prev => [...prev, { name: file.name, url: fileUrl }]);
+      setAttachedFiles((prev) => [...prev, { name: file.name, url: fileUrl }]);
       setUploadProgress(100);
-      
+
       toast({
         title: "Upload Successful",
         description: `${file.name} has been attached to the remediation plan.`,
       });
-      
+
       setIsUploadOpen(false);
     } catch (error) {
       console.error("Upload error:", error);
       toast({
         title: "Upload Failed",
         description: "Could not upload the selected file. Please try again.",
-        variant: "destructive"
+        variant: "destructive",
       });
     } finally {
       setUploading(false);
@@ -119,7 +119,7 @@ export function OversightActionCenter({
       const sigRes = await apiRequest("POST", "/api/signatures", {
         signatureData: signatureData.data,
         signatureType: signatureData.type,
-        typedName: signatureData.typedName || "Authorized Compliance Officer"
+        typedName: signatureData.typedName || "Authorized Compliance Officer",
       });
       const signature = await sigRes.json();
 
@@ -136,7 +136,7 @@ export function OversightActionCenter({
       if (onActionComplete) onActionComplete();
       queryClient.invalidateQueries({ queryKey: ["/api/remediation-plans"] });
       queryClient.invalidateQueries({ queryKey: ["/api/remediation-tasks"] });
-    }
+    },
   });
 
   const isCompleted = status === "completed" || status === "signed";
@@ -154,12 +154,18 @@ export function OversightActionCenter({
         </h4>
         <div className="flex items-center gap-2">
           {isCompleted ? (
-            <Badge variant="outline" className="bg-green-500/10 text-green-700 border-green-200 gap-1">
+            <Badge
+              variant="outline"
+              className="bg-green-500/10 text-green-700 border-green-200 gap-1"
+            >
               <CheckCircle2 className="h-3 w-3" />
               Verified & Signed
             </Badge>
           ) : (
-            <Badge variant="outline" className="bg-amber-500/10 text-amber-700 border-amber-200 gap-1">
+            <Badge
+              variant="outline"
+              className="bg-amber-500/10 text-amber-700 border-amber-200 gap-1"
+            >
               <Loader2 className="h-3 w-3 animate-spin" />
               Awaiting Approval
             </Badge>
@@ -170,8 +176,8 @@ export function OversightActionCenter({
       {attachedFiles.length > 0 && (
         <div className="grid grid-cols-1 gap-2">
           {attachedFiles.map((file, idx) => (
-            <div 
-              key={idx} 
+            <div
+              key={idx}
               className="flex items-center justify-between p-2 rounded bg-muted/30 border text-xs"
               data-testid={`attached-file-${idx}`}
             >
@@ -179,9 +185,9 @@ export function OversightActionCenter({
                 <FileText className="h-3 w-3 text-muted-foreground shrink-0" />
                 <span className="truncate">{file.name}</span>
               </div>
-              <Button 
-                variant="ghost" 
-                size="icon" 
+              <Button
+                variant="ghost"
+                size="icon"
                 className="h-6 w-6"
                 onClick={() => window.open(file.url, "_blank")}
                 data-testid={`download-file-${idx}`}
@@ -196,9 +202,9 @@ export function OversightActionCenter({
       <div className="flex gap-2">
         <Dialog open={isUploadOpen} onOpenChange={setIsUploadOpen}>
           <DialogTrigger asChild>
-            <Button 
-              variant="outline" 
-              size="sm" 
+            <Button
+              variant="outline"
+              size="sm"
               className="flex-1 gap-2"
               disabled={isCompleted || uploading}
               data-testid="button-upload-evidence"
@@ -215,15 +221,15 @@ export function OversightActionCenter({
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
-              <div 
+              <div
                 className="border-2 border-dashed rounded-lg p-10 text-center hover:bg-muted/30 transition-colors cursor-pointer"
                 onClick={() => document.getElementById("remediation-file-upload")?.click()}
                 data-testid="file-dropzone"
               >
-                <input 
+                <input
                   id="remediation-file-upload"
-                  type="file" 
-                  className="hidden" 
+                  type="file"
+                  className="hidden"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (file) uploadFile(file);
@@ -239,22 +245,26 @@ export function OversightActionCenter({
                   <div className="space-y-2">
                     <FileUp className="h-10 w-10 mx-auto text-muted-foreground" />
                     <p className="text-sm font-medium">Click or drag file to upload</p>
-                    <p className="text-xs text-muted-foreground">PDF, PNG, JPG accepted (max 10MB)</p>
+                    <p className="text-xs text-muted-foreground">
+                      PDF, PNG, JPG accepted (max 10MB)
+                    </p>
                   </div>
                 )}
               </div>
             </div>
             <DialogFooter>
-              <Button variant="ghost" onClick={() => setIsUploadOpen(false)}>Cancel</Button>
+              <Button variant="ghost" onClick={() => setIsUploadOpen(false)}>
+                Cancel
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
 
         <Dialog open={isSignOpen} onOpenChange={setIsSignOpen}>
           <DialogTrigger asChild>
-            <Button 
+            <Button
               variant={isCompleted ? "outline" : "default"}
-              size="sm" 
+              size="sm"
               className="flex-1 gap-2"
               disabled={isCompleted || signApprovalMutation.isPending}
               data-testid="button-sign-off"
@@ -270,17 +280,16 @@ export function OversightActionCenter({
                 Provide your digital signature to authorize this remediation plan.
               </DialogDescription>
             </DialogHeader>
-            
+
             <div className="bg-amber-500/5 border border-amber-500/20 rounded-md p-3 flex gap-3 text-xs text-amber-700 dark:text-amber-400 mb-4">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <p>
-                By signing, you attest that you have reviewed the remediation actions and confirm they meet organizational compliance standards.
+                By signing, you attest that you have reviewed the remediation actions and confirm
+                they meet organizational compliance standards.
               </p>
             </div>
 
-            <SignatureCapture 
-              onSignatureComplete={(data) => signApprovalMutation.mutate(data)}
-            />
+            <SignatureCapture onSignatureComplete={(data) => signApprovalMutation.mutate(data)} />
           </DialogContent>
         </Dialog>
       </div>

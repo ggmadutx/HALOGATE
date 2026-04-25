@@ -11,6 +11,7 @@
 The Mission Control Portal is Halogate's primary navigation hub, providing access to 60+ compliance features organized across 4 main domains (Blockchain/Web3, Program Core, Automation & Intelligence, Governance & Evidence). This assessment identifies current UX strengths, pain points, and provides a comprehensive redesign strategy for maximum usability and efficiency.
 
 ### Key Findings
+
 - ✅ **Strengths:** Well-organized domain structure, comprehensive breadcrumb navigation, effective command palette, compliance health scoring
 - ⚠️ **Pain Points:** Information overload, cognitive load on first use, complex hierarchical navigation, lack of personalization
 - 🎯 **Opportunity:** Transform from feature directory into intelligent, role-based mission control center
@@ -22,13 +23,15 @@ The Mission Control Portal is Halogate's primary navigation hub, providing acces
 ### 1. Component Architecture
 
 #### Primary Components
-| Component | File | Purpose | Status |
-|-----------|------|---------|--------|
-| **MissionControlLayout** | `client/src/components/MissionControlLayout.tsx` | Header, breadcrumbs, command palette | ✅ Well-structured |
-| **MissionControlGrid** | `client/src/components/MissionControlGrid.tsx` | Main dashboard with domain zones | ⚠️ Needs UX improvements |
-| **Feature Registry** | `client/src/lib/featureRegistry.ts` | Feature catalog (60+ features) | ✅ Good organization |
+
+| Component                | File                                             | Purpose                              | Status                   |
+| ------------------------ | ------------------------------------------------ | ------------------------------------ | ------------------------ |
+| **MissionControlLayout** | `client/src/components/MissionControlLayout.tsx` | Header, breadcrumbs, command palette | ✅ Well-structured       |
+| **MissionControlGrid**   | `client/src/components/MissionControlGrid.tsx`   | Main dashboard with domain zones     | ⚠️ Needs UX improvements |
+| **Feature Registry**     | `client/src/lib/featureRegistry.ts`              | Feature catalog (60+ features)       | ✅ Good organization     |
 
 #### Information Architecture
+
 ```
 Mission Control (Home)
 ├── Compliance Health Panel (Score + Priority Actions)
@@ -153,10 +156,13 @@ Mission Control (Home)
 ### Improvement 1: Role-Based Welcome Experience
 
 #### Current State
+
 No onboarding or personalization.
 
 #### Proposed Design
+
 **Welcome Banner** (first login only, dismissible)
+
 ```
 ┌────────────────────────────────────────────────────────────┐
 │ 👋 Welcome to Halogate, [Name]                             │
@@ -169,6 +175,7 @@ No onboarding or personalization.
 ```
 
 **Role-Based Quick Start** (persistent)
+
 ```
 ┌────────────────────────────────────────────────────────────┐
 │ 🚀 Quick Start for Crypto Exchanges                        │
@@ -185,6 +192,7 @@ No onboarding or personalization.
 ```
 
 **Benefits:**
+
 - Reduces time-to-value from days to hours
 - Contextual guidance for industry-specific compliance
 - Clear progress tracking
@@ -192,11 +200,13 @@ No onboarding or personalization.
 ### Improvement 2: Enhanced Compliance Health Dashboard
 
 #### Current State
+
 Good foundation but lacks interactivity and depth.
 
 #### Proposed Enhancements
 
 **1. Compliance Score - Multi-Framework View**
+
 ```
 ┌────────────────────────────────────────────────────────────┐
 │ 📊 Compliance Health                   Updated 2 min ago   │
@@ -216,6 +226,7 @@ Good foundation but lacks interactivity and depth.
 ```
 
 **2. Priority Actions - Smarter Organization**
+
 ```
 ┌────────────────────────────────────────────────────────────┐
 │ ⚠️ Priority Actions (4)                 [Sort: Due Date ▼] │
@@ -235,6 +246,7 @@ Good foundation but lacks interactivity and depth.
 ```
 
 **3. Proactive Recommendations**
+
 ```
 ┌────────────────────────────────────────────────────────────┐
 │ 💡 AI Recommendations                                      │
@@ -250,6 +262,7 @@ Good foundation but lacks interactivity and depth.
 ```
 
 **Benefits:**
+
 - Framework-specific compliance visibility
 - Actionable insights with one-click navigation
 - AI-powered proactive guidance
@@ -258,9 +271,11 @@ Good foundation but lacks interactivity and depth.
 ### Improvement 3: Recent & Favorites
 
 #### Current State
+
 No recent activity or favorites - users must navigate from scratch every time.
 
 #### Proposed Design
+
 ```
 ┌────────────────────────────────────────────────────────────┐
 │ ⏱️ Recent & Favorites                   [Edit Favorites] │
@@ -274,12 +289,14 @@ No recent activity or favorites - users must navigate from scratch every time.
 ```
 
 **Star/Favorite System:**
+
 - Hover on any feature tile → ⭐ icon appears
 - Click to add to favorites
 - Favorites persist per user
 - Recent = last 4 accessed (automatic)
 
 **Benefits:**
+
 - Reduces navigation clicks by 50%+ for repeat tasks
 - Personalized to each user's workflow
 - Minimal cognitive load
@@ -287,11 +304,13 @@ No recent activity or favorites - users must navigate from scratch every time.
 ### Improvement 4: Smart Domain Organization
 
 #### Current State
+
 All domains always visible with equal weight.
 
 #### Proposed Design
 
 **1. Collapsible Sections with Smart Defaults**
+
 ```
 ┌────────────────────────────────────────────────────────────┐
 │ 🌐 Your Compliance Domains                                 │
@@ -317,6 +336,7 @@ All domains always visible with equal weight.
 ```
 
 **2. Intelligent Expansion:**
+
 - Default: Expand domain with highest activity
 - Show star ratings for each hub (user-driven or activity-based)
 - "Recommended for you" based on:
@@ -326,6 +346,7 @@ All domains always visible with equal weight.
   - Similar company usage
 
 **3. Domain-Level Actions:**
+
 ```
 Each domain card includes quick actions:
 ┌─ Blockchain & Web3 ─────────────────────────┐
@@ -334,6 +355,7 @@ Each domain card includes quick actions:
 ```
 
 **Benefits:**
+
 - Reduces visual clutter by 70%
 - Highlights most relevant domains
 - Contextual upsell opportunities ("Try AI Copilot")
@@ -342,11 +364,13 @@ Each domain card includes quick actions:
 ### Improvement 5: Enhanced Feature Tiles
 
 #### Current State
+
 Feature tiles are functional but lack depth and affordance.
 
 #### Proposed Enhancements
 
 **1. Hover State - Rich Preview**
+
 ```
 ┌────────────────────────────────────────────┐
 │ 🔍 DSAR Management                         │
@@ -363,6 +387,7 @@ Feature tiles are functional but lack depth and affordance.
 ```
 
 **2. Tile Badges**
+
 ```
 ┌──────────────────────────┐
 │ ⚡ NEW                   │  Top-right: Status
@@ -375,6 +400,7 @@ Feature tiles are functional but lack depth and affordance.
 ```
 
 Badge Types:
+
 - ⚡ NEW - Recently added feature
 - 👑 PREMIUM - Enterprise tier
 - 🔥 POPULAR - Most used by peers
@@ -383,6 +409,7 @@ Badge Types:
 
 **3. Contextual Actions**
 Right-click or long-press on any tile:
+
 ```
 ┌────────────────────────┐
 │ Open                   │
@@ -398,6 +425,7 @@ Right-click or long-press on any tile:
 ```
 
 **Benefits:**
+
 - Richer information without leaving dashboard
 - Quick actions reduce clicks
 - Contextual help at point of need
@@ -406,16 +434,19 @@ Right-click or long-press on any tile:
 ### Improvement 6: Search & Discovery
 
 #### Current State
+
 Command palette (Cmd+K) is powerful but hidden.
 
 #### Proposed Enhancements
 
 **1. Prominent Search Bar**
+
 ```
 ┌────────────────────────────────────────────────────────────┐
 │ 🔍 Search features, docs, or ask a question... (⌘K)       │
 └────────────────────────────────────────────────────────────┘
 ```
+
 - Always visible at top of Operations Hub
 - Placeholder text rotates with tips:
   - "Try: 'How do I respond to a DSAR?'"
@@ -423,6 +454,7 @@ Command palette (Cmd+K) is powerful but hidden.
   - "Try: 'SOC 2 audit checklist'"
 
 **2. Smart Search Results**
+
 ```
 Search: "gdpr"
 ┌────────────────────────────────────────────────────────────┐
@@ -445,10 +477,12 @@ Search: "gdpr"
 ```
 
 **3. Recent Searches**
+
 - Save last 5 searches per user
 - Quick re-run without retyping
 
 **Benefits:**
+
 - Discoverability without memorizing hierarchy
 - Natural language queries ("How do I...")
 - AI-powered answers reduce support tickets
@@ -457,16 +491,19 @@ Search: "gdpr"
 ### Improvement 7: Mobile-Optimized Experience
 
 #### Current State
+
 Desktop grid collapses to single column - functional but not optimal.
 
 #### Proposed Mobile Design
 
 **1. Bottom Navigation Bar**
+
 ```
 ┌──────┬──────┬──────┬──────┬──────┐
 │ Home │ Work │ Cmply│ More │ You  │
 └──────┴──────┴──────┴──────┴──────┘
 ```
+
 - **Home:** Operations Hub
 - **Work:** Active tasks & priority actions
 - **Comply:** Framework-specific dashboards (GDPR, MiCA, etc.)
@@ -475,6 +512,7 @@ Desktop grid collapses to single column - functional but not optimal.
 
 **2. Card-Based Layout**
 Mobile view uses cards instead of grid:
+
 ```
 ┌───────────────────────────────────┐
 │ ⚠️ Priority Actions (4)           │
@@ -497,11 +535,13 @@ Mobile view uses cards instead of grid:
 ```
 
 **3. Swipe Gestures**
+
 - Swipe left on feature tile → Quick actions menu
 - Swipe right → Add to favorites
 - Pull down → Refresh compliance score
 
 **Benefits:**
+
 - Native mobile feel
 - Optimized for thumb navigation
 - Reduced vertical scrolling
@@ -514,6 +554,7 @@ Mobile view uses cards instead of grid:
 ### New Components to Create
 
 #### 1. **WelcomeBanner.tsx**
+
 ```typescript
 interface WelcomeBannerProps {
   userName: string;
@@ -526,6 +567,7 @@ interface WelcomeBannerProps {
 ```
 
 #### 2. **QuickStartChecklist.tsx**
+
 ```typescript
 interface QuickStartChecklistProps {
   industry: string; // Determines which tasks to show
@@ -535,6 +577,7 @@ interface QuickStartChecklistProps {
 ```
 
 #### 3. **ComplianceHealthPanel.tsx** (Enhanced)
+
 ```typescript
 interface ComplianceHealthPanelProps {
   score: number;
@@ -546,6 +589,7 @@ interface ComplianceHealthPanelProps {
 ```
 
 #### 4. **RecentAndFavorites.tsx**
+
 ```typescript
 interface RecentAndFavoritesProps {
   favorites: Feature[];
@@ -555,6 +599,7 @@ interface RecentAndFavoritesProps {
 ```
 
 #### 5. **SmartDomainZone.tsx** (Enhanced DomainZone)
+
 ```typescript
 interface SmartDomainZoneProps {
   domain: FeatureDomain;
@@ -567,6 +612,7 @@ interface SmartDomainZoneProps {
 ```
 
 #### 6. **EnhancedFeatureTile.tsx**
+
 ```typescript
 interface EnhancedFeatureTileProps {
   feature: Feature;
@@ -578,6 +624,7 @@ interface EnhancedFeatureTileProps {
 ```
 
 #### 7. **SmartSearch.tsx**
+
 ```typescript
 interface SmartSearchProps {
   placeholder: string;
@@ -588,6 +635,7 @@ interface SmartSearchProps {
 ```
 
 ### Component Hierarchy
+
 ```
 MissionControlLayout
 ├─ MissionControlHeader (existing - enhanced)
@@ -610,29 +658,33 @@ MissionControlLayout
 ### Color System Enhancement
 
 #### Current State
+
 Basic domain colors (cyan, blue, purple, emerald).
 
 #### Proposed Enhancement
+
 **Semantic Color Palette**
+
 ```css
 /* Status Colors */
---critical: #EF4444;  /* Red 500 */
---warning: #F59E0B;   /* Amber 500 */
---info: #3B82F6;      /* Blue 500 */
---success: #10B981;   /* Green 500 */
+--critical: #ef4444; /* Red 500 */
+--warning: #f59e0b; /* Amber 500 */
+--info: #3b82f6; /* Blue 500 */
+--success: #10b981; /* Green 500 */
 
 /* Domain Colors (current - keep) */
---blockchain: #06B6D4; /* Cyan 500 */
---program: #3B82F6;    /* Blue 500 */
---automation: #A855F7; /* Purple 500 */
---governance: #10B981; /* Emerald 500 */
+--blockchain: #06b6d4; /* Cyan 500 */
+--program: #3b82f6; /* Blue 500 */
+--automation: #a855f7; /* Purple 500 */
+--governance: #10b981; /* Emerald 500 */
 
 /* Interactive States */
---hover-lift: 0 4px 12px rgba(0,0,0,0.1);
---active-ring: 0 0 0 3px rgba(59,130,246,0.5);
+--hover-lift: 0 4px 12px rgba(0, 0, 0, 0.1);
+--active-ring: 0 0 0 3px rgba(59, 130, 246, 0.5);
 ```
 
 ### Spacing System
+
 ```css
 /* Consistent spacing scale */
 --space-xs: 4px;
@@ -644,15 +696,17 @@ Basic domain colors (cyan, blue, purple, emerald).
 ```
 
 ### Typography Hierarchy
+
 ```css
 /* Mission Control specific */
---text-hero: 2.5rem;     /* Main title */
---text-section: 1.5rem;  /* Domain titles */
---text-tile: 0.875rem;   /* Feature tiles */
+--text-hero: 2.5rem; /* Main title */
+--text-section: 1.5rem; /* Domain titles */
+--text-tile: 0.875rem; /* Feature tiles */
 --text-caption: 0.75rem; /* Metadata */
 ```
 
 ### Animation Guidelines
+
 ```css
 /* Smooth transitions */
 --transition-fast: 150ms ease;
@@ -661,8 +715,9 @@ Basic domain colors (cyan, blue, purple, emerald).
 
 /* Micro-interactions */
 .feature-tile {
-  transition: transform var(--transition-base),
-              box-shadow var(--transition-base);
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base);
 }
 
 .feature-tile:hover {
@@ -676,6 +731,7 @@ Basic domain colors (cyan, blue, purple, emerald).
 ## Implementation Roadmap
 
 ### Phase 1: Foundation (Week 1-2)
+
 **Goal:** Enhance existing components without breaking changes
 
 - [ ] Create `RecentAndFavorites` component
@@ -688,6 +744,7 @@ Basic domain colors (cyan, blue, purple, emerald).
 **Impact:** 40% reduction in navigation clicks
 
 ### Phase 2: Personalization (Week 3-4)
+
 **Goal:** Role-based customization
 
 - [ ] Create `WelcomeBanner` component
@@ -700,6 +757,7 @@ Basic domain colors (cyan, blue, purple, emerald).
 **Impact:** 50% faster time-to-value for new users
 
 ### Phase 3: Intelligence (Week 5-6)
+
 **Goal:** AI-powered insights
 
 - [ ] Integrate real priority actions API
@@ -712,6 +770,7 @@ Basic domain colors (cyan, blue, purple, emerald).
 **Impact:** 60% reduction in support tickets
 
 ### Phase 4: Mobile Optimization (Week 7-8)
+
 **Goal:** Native mobile experience
 
 - [ ] Design bottom navigation bar
@@ -724,6 +783,7 @@ Basic domain colors (cyan, blue, purple, emerald).
 **Impact:** Mobile task completion rate +80%
 
 ### Phase 5: Advanced Features (Week 9-10)
+
 **Goal:** Power user features
 
 - [ ] Contextual right-click menus
@@ -741,25 +801,25 @@ Basic domain colors (cyan, blue, purple, emerald).
 
 ### User Experience KPIs
 
-| Metric | Current | Target | Method |
-|--------|---------|--------|--------|
-| **Time to First Action** | 2.5 min | <1 min | Analytics tracking |
-| **Navigation Clicks** | 4.2 avg | <2.5 avg | Click tracking |
-| **Feature Discovery** | 35% | >60% | Usage heat maps |
-| **Mobile Task Completion** | 45% | >80% | Mobile analytics |
-| **User Satisfaction (NPS)** | 42 | >70 | In-app surveys |
-| **Support Tickets** | 120/month | <50/month | Support system |
-| **Onboarding Completion** | 30% | >75% | Funnel analysis |
-| **Return User Rate** | 68% | >85% | Retention metrics |
+| Metric                      | Current   | Target    | Method             |
+| --------------------------- | --------- | --------- | ------------------ |
+| **Time to First Action**    | 2.5 min   | <1 min    | Analytics tracking |
+| **Navigation Clicks**       | 4.2 avg   | <2.5 avg  | Click tracking     |
+| **Feature Discovery**       | 35%       | >60%      | Usage heat maps    |
+| **Mobile Task Completion**  | 45%       | >80%      | Mobile analytics   |
+| **User Satisfaction (NPS)** | 42        | >70       | In-app surveys     |
+| **Support Tickets**         | 120/month | <50/month | Support system     |
+| **Onboarding Completion**   | 30%       | >75%      | Funnel analysis    |
+| **Return User Rate**        | 68%       | >85%      | Retention metrics  |
 
 ### Technical Performance KPIs
 
-| Metric | Current | Target | Method |
-|--------|---------|--------|--------|
-| **Page Load Time** | 1.2s | <0.8s | Lighthouse |
-| **Time to Interactive** | 2.8s | <1.5s | Core Web Vitals |
-| **Largest Contentful Paint** | 2.1s | <1.2s | CrUX reports |
-| **Cumulative Layout Shift** | 0.08 | <0.05 | RUM monitoring |
+| Metric                       | Current | Target | Method          |
+| ---------------------------- | ------- | ------ | --------------- |
+| **Page Load Time**           | 1.2s    | <0.8s  | Lighthouse      |
+| **Time to Interactive**      | 2.8s    | <1.5s  | Core Web Vitals |
+| **Largest Contentful Paint** | 2.1s    | <1.2s  | CrUX reports    |
+| **Cumulative Layout Shift**  | 0.08    | <0.05  | RUM monitoring  |
 
 ---
 
@@ -768,6 +828,7 @@ Basic domain colors (cyan, blue, purple, emerald).
 ### WCAG 2.1 Level AA Requirements
 
 #### Current Gaps
+
 - ⚠️ Color contrast on some tile badges
 - ⚠️ Missing ARIA labels on expandable sections
 - ⚠️ Keyboard navigation incomplete (can't tab through all tiles)
@@ -776,15 +837,17 @@ Basic domain colors (cyan, blue, purple, emerald).
 #### Remediation Plan
 
 **1. Color Contrast**
+
 ```css
 /* Ensure all badges meet 4.5:1 contrast ratio */
 .badge-new {
-  background: #1E40AF; /* Blue 800 for better contrast */
-  color: #FFFFFF;
+  background: #1e40af; /* Blue 800 for better contrast */
+  color: #ffffff;
 }
 ```
 
 **2. ARIA Labels**
+
 ```tsx
 <button
   aria-label="Expand Blockchain & Web3 domain to see 38 features"
@@ -796,18 +859,18 @@ Basic domain colors (cyan, blue, purple, emerald).
 ```
 
 **3. Keyboard Navigation**
+
 - All tiles: `tabindex="0"`, Enter/Space to activate
 - Domain expansion: Arrow keys to navigate, Enter to toggle
 - Modal focus trap for command palette
 - Skip link: "Skip to priority actions"
 
 **4. Screen Reader Support**
+
 ```tsx
 <div role="region" aria-label="Compliance health dashboard">
   <h2 id="health-title">Compliance Score: 92%</h2>
-  <div aria-describedby="health-title">
-    {/* Score details */}
-  </div>
+  <div aria-describedby="health-title">{/* Score details */}</div>
 </div>
 ```
 
@@ -818,6 +881,7 @@ Basic domain colors (cyan, blue, purple, emerald).
 ### User Testing Plan
 
 **1. Moderated Usability Testing (n=10)**
+
 - Participants: 5 current users, 5 new users
 - Tasks:
   1. "Find where to manage data subject requests"
@@ -827,6 +891,7 @@ Basic domain colors (cyan, blue, purple, emerald).
 - Metrics: Task success rate, time-on-task, error rate, subjective satisfaction
 
 **2. A/B Testing**
+
 - **Test 1:** Current grid vs. collapsible domains
   - Metric: Time to find specific feature
   - Duration: 2 weeks
@@ -840,22 +905,24 @@ Basic domain colors (cyan, blue, purple, emerald).
   - Duration: 2 weeks
 
 **3. Analytics Tracking**
+
 ```typescript
 // Track key user interactions
-trackEvent('mission_control_feature_click', {
-  feature_id: 'dsars',
-  domain: 'program_core',
-  source: 'favorites' | 'search' | 'domain_tile'
+trackEvent("mission_control_feature_click", {
+  feature_id: "dsars",
+  domain: "program_core",
+  source: "favorites" | "search" | "domain_tile",
 });
 
-trackEvent('mission_control_priority_action', {
-  action_id: 'dsar-1',
-  priority: 'critical',
-  time_to_action: 32 // seconds
+trackEvent("mission_control_priority_action", {
+  action_id: "dsar-1",
+  priority: "critical",
+  time_to_action: 32, // seconds
 });
 ```
 
 **4. Heatmap Analysis**
+
 - Use Hotjar or similar to track:
   - Scroll depth
   - Click patterns
@@ -868,16 +935,17 @@ trackEvent('mission_control_priority_action', {
 
 ### Implementation Risks
 
-| Risk | Impact | Probability | Mitigation |
-|------|--------|-------------|------------|
-| **User Resistance to Change** | High | Medium | Gradual rollout, opt-in beta, feedback loop |
-| **Performance Regression** | Medium | Low | Lazy loading, code splitting, performance budgets |
-| **Accessibility Issues** | High | Medium | Automated testing (axe-core), manual audits |
-| **Mobile Layout Bugs** | Medium | Medium | Device testing lab, responsive design checks |
-| **API Latency** | Medium | Low | Loading states, optimistic UI, caching |
-| **Browser Compatibility** | Low | Low | BrowserStack testing, progressive enhancement |
+| Risk                          | Impact | Probability | Mitigation                                        |
+| ----------------------------- | ------ | ----------- | ------------------------------------------------- |
+| **User Resistance to Change** | High   | Medium      | Gradual rollout, opt-in beta, feedback loop       |
+| **Performance Regression**    | Medium | Low         | Lazy loading, code splitting, performance budgets |
+| **Accessibility Issues**      | High   | Medium      | Automated testing (axe-core), manual audits       |
+| **Mobile Layout Bugs**        | Medium | Medium      | Device testing lab, responsive design checks      |
+| **API Latency**               | Medium | Low         | Loading states, optimistic UI, caching            |
+| **Browser Compatibility**     | Low    | Low         | BrowserStack testing, progressive enhancement     |
 
 ### Rollback Plan
+
 - Feature flags for all major changes
 - Keep old components for 2 releases
 - Quick rollback capability (<1 hour)
@@ -895,6 +963,7 @@ The Mission Control Portal redesign transforms Halogate from a feature directory
 5. **Mobile optimization** - Full parity with desktop
 
 **Expected Impact:**
+
 - 50% faster time-to-value for new users
 - 40% reduction in navigation clicks
 - 60% fewer support tickets
@@ -902,6 +971,7 @@ The Mission Control Portal redesign transforms Halogate from a feature directory
 - NPS improvement from 42 to 70+
 
 **Next Steps:**
+
 1. Review with design team and stakeholders
 2. Create high-fidelity mockups in Figma
 3. Conduct user research sessions
@@ -910,4 +980,4 @@ The Mission Control Portal redesign transforms Halogate from a feature directory
 
 ---
 
-*For questions or feedback, contact the Product Team.*
+_For questions or feedback, contact the Product Team._

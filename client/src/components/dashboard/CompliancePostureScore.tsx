@@ -51,7 +51,10 @@ function CircularScore({ score }: { score: number }) {
   const offset = circumference - (score / 100) * circumference;
 
   return (
-    <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
+    <div
+      className="relative flex items-center justify-center"
+      style={{ width: size, height: size }}
+    >
       <svg width={size} height={size} className="-rotate-90">
         <circle
           cx={size / 2}
@@ -75,7 +78,10 @@ function CircularScore({ score }: { score: number }) {
         />
       </svg>
       <div className="absolute flex flex-col items-center">
-        <span className={`text-3xl font-bold ${getScoreColor(score)}`} data-testid="text-compliance-posture-score">
+        <span
+          className={`text-3xl font-bold ${getScoreColor(score)}`}
+          data-testid="text-compliance-posture-score"
+        >
           {score}%
         </span>
         <span className="text-xs text-muted-foreground">Posture Score</span>
@@ -113,9 +119,10 @@ export function CompliancePostureScore() {
   if (!data) return null;
 
   const TrendIcon = data.trend === "up" ? TrendingUp : TrendingDown;
-  const trendColor = data.trend === "up"
-    ? "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10"
-    : "text-red-600 dark:text-red-400 bg-red-500/10";
+  const trendColor =
+    data.trend === "up"
+      ? "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10"
+      : "text-red-600 dark:text-red-400 bg-red-500/10";
 
   return (
     <Card data-testid="widget-compliance-posture">
@@ -127,7 +134,8 @@ export function CompliancePostureScore() {
           </CardTitle>
           <Badge variant="outline" className={trendColor} data-testid="badge-posture-trend">
             <TrendIcon className="w-3 h-3 mr-1" />
-            {data.trend === "up" ? "+" : "-"}{data.trendDelta}%
+            {data.trend === "up" ? "+" : "-"}
+            {data.trendDelta}%
           </Badge>
         </div>
       </CardHeader>
@@ -144,10 +152,15 @@ export function CompliancePostureScore() {
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-medium">{fw.name}</span>
                   <div className="flex items-center gap-2">
-                    <span className={`text-xs ${delta >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
-                      {delta >= 0 ? "+" : ""}{delta}%
+                    <span
+                      className={`text-xs ${delta >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}
+                    >
+                      {delta >= 0 ? "+" : ""}
+                      {delta}%
                     </span>
-                    <span className={`text-sm font-semibold ${getScoreColor(fw.score)}`}>{fw.score}%</span>
+                    <span className={`text-sm font-semibold ${getScoreColor(fw.score)}`}>
+                      {fw.score}%
+                    </span>
                   </div>
                 </div>
                 <Progress value={fw.score} className="h-1.5" />
@@ -160,10 +173,17 @@ export function CompliancePostureScore() {
           Last assessed: {new Date(data.lastAssessmentDate).toLocaleDateString()}
         </p>
 
-        <Button variant="outline" className="w-full gap-2" asChild data-testid="button-view-posture-details"><Link href="/iso-gap-analysis">
+        <Button
+          variant="outline"
+          className="w-full gap-2"
+          asChild
+          data-testid="button-view-posture-details"
+        >
+          <Link href="/iso-gap-analysis">
             View Details
             <ArrowRight className="w-4 h-4" />
-          </Link></Button>
+          </Link>
+        </Button>
       </CardContent>
     </Card>
   );

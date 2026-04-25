@@ -30,6 +30,7 @@ End-to-end deployment guide for Halogate's enterprise authentication system incl
 This guide covers deployment of a complete enterprise authentication system:
 
 **Phase 1: AWS Cognito (2-3 weeks)**
+
 - JWT-based authentication
 - Email/password login
 - Password reset and email verification
@@ -37,12 +38,14 @@ This guide covers deployment of a complete enterprise authentication system:
 - User migration from Replit Auth
 
 **Phase 2: SAML Federation (1-2 weeks)**
+
 - Enterprise SSO support
 - Okta, Azure AD, Google Workspace integration
 - JIT user provisioning
 - Self-service SSO configuration
 
 **Phase 3: Analytics & Monitoring (1 week)**
+
 - Authentication analytics
 - Security monitoring
 - Compliance audit reports
@@ -71,6 +74,7 @@ This guide covers deployment of a complete enterprise authentication system:
 ### Technical Requirements
 
 **Infrastructure:**
+
 - [ ] AWS Account with admin access
 - [ ] PostgreSQL database (production)
 - [ ] Node.js 18+ installed
@@ -78,11 +82,13 @@ This guide covers deployment of a complete enterprise authentication system:
 - [ ] Git access to Halogate repository
 
 **AWS Permissions:**
+
 - [ ] Cognito full access
 - [ ] IAM user management
 - [ ] CloudWatch logging access
 
 **Database:**
+
 - [ ] PostgreSQL 14+ running
 - [ ] Database backup strategy in place
 - [ ] Migration tool configured (Drizzle)
@@ -90,6 +96,7 @@ This guide covers deployment of a complete enterprise authentication system:
 ### Team Requirements
 
 **Roles Needed:**
+
 - [ ] Technical Lead (deployment authority)
 - [ ] DevOps Engineer (infrastructure)
 - [ ] Frontend Developer (UI updates)
@@ -99,17 +106,20 @@ This guide covers deployment of a complete enterprise authentication system:
 ### Information Gathering
 
 **From Current System:**
+
 - [ ] Total number of active users
 - [ ] Current authentication method (Replit Auth)
 - [ ] List of admin users
 - [ ] User email domains
 
 **For AWS:**
+
 - [ ] AWS region preference (recommend: us-east-2)
 - [ ] AWS access credentials
 - [ ] Cognito naming convention
 
 **For SSO (if applicable):**
+
 - [ ] Identity provider type (Okta/Azure AD/Google)
 - [ ] IdP admin access
 - [ ] Corporate email domains
@@ -130,6 +140,7 @@ npm list aws-jwt-verify cookie-parser
 ```
 
 **Expected output:**
+
 ```
 ├── aws-jwt-verify@4.0.1
 ├── cookie-parser@1.4.7
@@ -146,6 +157,7 @@ psql $DATABASE_URL -f db/migrations/006_add_saml_federation.sql
 ```
 
 **Verify:**
+
 ```sql
 SELECT table_name
 FROM information_schema.tables
@@ -155,11 +167,13 @@ WHERE table_name = 'saml_connections';
 ### Step 1.3: Configure AWS Credentials
 
 **Option A: IAM Role (Recommended for EC2/ECS)**
+
 ```bash
 # No configuration needed - uses instance role
 ```
 
 **Option B: Access Keys (Development/Testing)**
+
 ```bash
 # Add to .env
 AWS_REGION=us-east-2
@@ -175,6 +189,7 @@ npx tsx server/scripts/setupCognito.ts
 ```
 
 **Script will:**
+
 1. Create User Pool named `halogate-production`
 2. Configure password policies
 3. Set up email verification
@@ -183,6 +198,7 @@ npx tsx server/scripts/setupCognito.ts
 6. Output configuration
 
 **Expected output:**
+
 ```
 ✅ User Pool created: us-east-2_ABC123DEF
 ✅ App Client created: 1a2b3c4d5e6f7g8h9i0j
@@ -224,16 +240,19 @@ grep "Cognito" logs/app.log
 ### Step 1.7: Migrate Users
 
 **Dry Run First (CRITICAL):**
+
 ```bash
 npx tsx server/scripts/migrateToCognito.ts --dry-run
 ```
 
 **Review output:**
+
 - Total users to migrate
 - Skipped users (deactivated/suspended)
 - Any errors or warnings
 
 **Execute Migration:**
+
 ```bash
 # Default batch size (10 users at a time)
 npx tsx server/scripts/migrateToCognito.ts
@@ -243,6 +262,7 @@ npx tsx server/scripts/migrateToCognito.ts --batch-size 50
 ```
 
 **Monitor progress:**
+
 ```
 Batch 1/10 (10 users)
 ..........
@@ -257,6 +277,7 @@ Total users:       100
 ```
 
 **Handle failures:**
+
 - Check error messages in output
 - Fix issues (invalid emails, etc.)
 - Re-run migration (skips already migrated users)
@@ -264,6 +285,7 @@ Total users:       100
 ### Step 1.8: Notify Users
 
 **Email template:**
+
 ```
 Subject: Action Required: Reset Your Halogate Password
 
@@ -292,18 +314,20 @@ The Halogate Team
 **Update authentication calls:**
 
 **Before (Replit Auth):**
+
 ```typescript
 // Old authentication
 const { user } = useReplitAuth();
 ```
 
 **After (AWS Cognito):**
+
 ```typescript
 // New authentication
 const login = async (email: string, password: string) => {
-  const response = await fetch('/api/auth/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+  const response = await fetch("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
   const { tokens, user } = await response.json();
@@ -312,6 +336,7 @@ const login = async (email: string, password: string) => {
 ```
 
 **Key changes:**
+
 - Replace Replit Auth hooks with custom auth hooks
 - Add password fields to login form
 - Implement forgot password flow
@@ -325,16 +350,18 @@ const login = async (email: string, password: string) => {
 ```typescript
 // server/routes.ts
 registerAuthRoutes(app); // Replit Auth (legacy)
-app.use('/api/auth', cognitoRoutes); // AWS Cognito (new)
+app.use("/api/auth", cognitoRoutes); // AWS Cognito (new)
 ```
 
 **Monitor:**
+
 - Login success rates
 - Error rates
 - User feedback
 - Token refresh failures
 
 **Success Criteria:**
+
 - ✅ Login success rate >99%
 - ✅ No increase in support tickets
 - ✅ Token refresh working correctly
@@ -347,6 +374,7 @@ app.use('/api/auth', cognitoRoutes); // AWS Cognito (new)
 ### Step 2.1: Verify Phase 1 Complete
 
 Checklist before starting Phase 2:
+
 - [ ] All users migrated to Cognito
 - [ ] Frontend updated and deployed
 - [ ] Parallel run completed successfully
@@ -357,12 +385,12 @@ Checklist before starting Phase 2:
 
 **Decision Matrix:**
 
-| Provider | Best For | Setup Time | Cost |
-|----------|----------|------------|------|
-| Okta | Existing Okta customers | 1-2 hours | Included in Okta license |
-| Azure AD | Microsoft 365 customers | 1 hour | Included in M365 |
-| Google Workspace | Google Workspace customers | 1 hour | Free with Workspace |
-| Custom SAML | Other IdPs | 2-3 hours | Varies |
+| Provider         | Best For                   | Setup Time | Cost                     |
+| ---------------- | -------------------------- | ---------- | ------------------------ |
+| Okta             | Existing Okta customers    | 1-2 hours  | Included in Okta license |
+| Azure AD         | Microsoft 365 customers    | 1 hour     | Included in M365         |
+| Google Workspace | Google Workspace customers | 1 hour     | Free with Workspace      |
+| Custom SAML      | Other IdPs                 | 2-3 hours  | Varies                   |
 
 ### Step 2.3: Configure SSO (Example: Okta)
 
@@ -390,6 +418,7 @@ Checklist before starting Phase 2:
 6. Click "Save"
 
 **Test SSO:**
+
 ```bash
 curl https://app.halogate.io/api/auth/sso/status/<org-id>
 # Expected: {"configured": true, "enabled": true}
@@ -398,11 +427,13 @@ curl https://app.halogate.io/api/auth/sso/status/<org-id>
 ### Step 2.4: Pilot Testing
 
 **Select pilot users (5-10):**
+
 - [ ] 1-2 admin users
 - [ ] 3-5 regular users
 - [ ] 1-2 power users
 
 **Test scenarios:**
+
 - [ ] SSO login works
 - [ ] JIT provisioning creates new users
 - [ ] Existing users can log in via SSO
@@ -410,6 +441,7 @@ curl https://app.halogate.io/api/auth/sso/status/<org-id>
 - [ ] Logout works
 
 **Monitor pilot:**
+
 ```bash
 # Check SSO logs
 grep "SSO" logs/app.log | tail -n 50
@@ -421,12 +453,14 @@ grep "SSO.*error" logs/error.log
 ### Step 2.5: Full Rollout
 
 **Communication plan:**
+
 1. Announce SSO availability (email)
 2. Provide setup instructions
 3. Offer office hours for support
 4. Monitor adoption metrics
 
 **Enable for all users:**
+
 1. Admin panel → SSO Configuration
 2. Toggle "Enable SSO" to ON
 3. Announce "Login with Okta" button now available
@@ -451,6 +485,7 @@ curl -H "Authorization: Bearer <admin-token>" \
 ### Step 3.2: Configure Dashboards
 
 **Admin Dashboard URLs:**
+
 - `/admin/auth/stats` - Login statistics
 - `/admin/auth/events` - Recent events
 - `/admin/auth/security-alerts` - Security alerts
@@ -461,18 +496,21 @@ curl -H "Authorization: Bearer <admin-token>" \
 **Key Metrics to Track:**
 
 **Authentication Health:**
+
 - Login success rate (target: >99%)
 - Average response time (target: <200ms)
 - Token refresh success rate (target: >99.9%)
 - SSO login success rate (target: >98%)
 
 **Security Metrics:**
+
 - Failed login attempts per hour
 - Brute force attempts
 - Suspicious activities
 - Account lockouts
 
 **Adoption Metrics:**
+
 - SSO adoption rate (target: >80% within 3 months)
 - Active users per day
 - Average session duration
@@ -579,6 +617,7 @@ artillery run tests/load/auth-load-test.yml
 ### Pre-Deployment Checklist
 
 **Code:**
+
 - [ ] All code reviewed and approved
 - [ ] Tests passing (unit + integration + E2E)
 - [ ] No console.log or debug statements
@@ -586,6 +625,7 @@ artillery run tests/load/auth-load-test.yml
 - [ ] Logging appropriate (not too verbose/quiet)
 
 **Infrastructure:**
+
 - [ ] Database backed up
 - [ ] Environment variables configured
 - [ ] Secrets stored securely (AWS Secrets Manager)
@@ -593,12 +633,14 @@ artillery run tests/load/auth-load-test.yml
 - [ ] SSL certificates valid
 
 **Documentation:**
+
 - [ ] Deployment runbook reviewed
 - [ ] Rollback procedure tested
 - [ ] Support team trained
 - [ ] User communication prepared
 
 **Monitoring:**
+
 - [ ] Alerts configured
 - [ ] Dashboards created
 - [ ] On-call rotation staffed
@@ -607,6 +649,7 @@ artillery run tests/load/auth-load-test.yml
 ### Deployment Steps
 
 **Step 1: Database Migration**
+
 ```bash
 # Backup database
 pg_dump $DATABASE_URL > backup_$(date +%Y%m%d_%H%M%S).sql
@@ -619,6 +662,7 @@ psql $DATABASE_URL -c "SELECT COUNT(*) FROM saml_connections;"
 ```
 
 **Step 2: Deploy Application**
+
 ```bash
 # Build production bundle
 npm run build
@@ -634,6 +678,7 @@ aws ecs update-service \
 ```
 
 **Step 3: Verify Deployment**
+
 ```bash
 # Health check
 curl https://api.halogate.io/health
@@ -648,6 +693,7 @@ curl https://api.halogate.io/api/auth/sso/status/test-org
 ```
 
 **Step 4: Enable Traffic**
+
 ```bash
 # Gradually increase traffic to new deployment
 # Start with 10%, monitor, increase to 50%, then 100%
@@ -659,6 +705,7 @@ aws elbv2 modify-target-group \
 ```
 
 **Step 5: Monitor**
+
 ```bash
 # Watch logs in real-time
 tail -f logs/app.log | grep "Auth"
@@ -677,6 +724,7 @@ open https://app.halogate.io/admin/auth/stats
 ### Week 1: Intensive Monitoring
 
 **Daily checks:**
+
 - [ ] Login success rate
 - [ ] Error logs
 - [ ] User feedback/support tickets
@@ -684,6 +732,7 @@ open https://app.halogate.io/admin/auth/stats
 - [ ] Security alerts
 
 **Actions:**
+
 - Respond to issues within 1 hour
 - Daily status updates to stakeholders
 - Quick fixes deployed within 4 hours
@@ -691,12 +740,14 @@ open https://app.halogate.io/admin/auth/stats
 ### Week 2-4: Standard Monitoring
 
 **Every 2-3 days:**
+
 - [ ] Review analytics
 - [ ] Check for patterns in failures
 - [ ] Monitor SSO adoption
 - [ ] Review security alerts
 
 **Actions:**
+
 - Weekly status reports
 - Plan improvements based on metrics
 - Optimize based on usage patterns
@@ -704,12 +755,14 @@ open https://app.halogate.io/admin/auth/stats
 ### Month 2-3: Optimization
 
 **Monthly reviews:**
+
 - [ ] Authentication performance
 - [ ] SSO adoption progress
 - [ ] Security posture
 - [ ] User satisfaction
 
 **Optimization areas:**
+
 - Token refresh logic
 - Session duration
 - MFA policies
@@ -722,6 +775,7 @@ open https://app.halogate.io/admin/auth/stats
 ### Common Issues
 
 **Issue: "Cognito not configured"**
+
 ```bash
 # Check environment variables
 env | grep COGNITO
@@ -736,6 +790,7 @@ pm2 restart halogate
 ```
 
 **Issue: "SAML assertion validation failed"**
+
 ```bash
 # Check certificate
 cat server/saml_configs/<org-id>/certificate.pem
@@ -749,6 +804,7 @@ grep "SAML.*validation" logs/error.log
 ```
 
 **Issue: "Token refresh failed"**
+
 ```bash
 # Check token expiration settings
 # Access token: 1 hour
@@ -822,16 +878,19 @@ curl -X PUT https://api.halogate.io/api/sso/config/toggle \
 ## Support Resources
 
 ### Documentation
+
 - [COGNITO_IMPLEMENTATION_GUIDE.md](./COGNITO_IMPLEMENTATION_GUIDE.md)
 - [SAML_FEDERATION_GUIDE.md](./SAML_FEDERATION_GUIDE.md)
 - [ENVIRONMENT_VARIABLES.md](./ENVIRONMENT_VARIABLES.md)
 
 ### Monitoring Dashboards
+
 - Application logs: `/var/log/halogate/app.log`
 - Error logs: `/var/log/halogate/error.log`
 - Analytics dashboard: `https://app.halogate.io/admin/auth/stats`
 
 ### Contact
+
 - **Email:** support@halogate.io
 - **Slack:** #halogate-auth
 - **On-call:** PagerDuty rotation
@@ -841,18 +900,21 @@ curl -X PUT https://api.halogate.io/api/sso/config/toggle \
 ## Success Metrics
 
 **Authentication System:**
+
 - ✅ Login success rate >99%
 - ✅ Average response time <200ms
 - ✅ Token refresh success rate >99.9%
 - ✅ Zero downtime during deployment
 
 **SSO Adoption:**
+
 - ✅ 50% SSO adoption within 1 month
 - ✅ 80% SSO adoption within 3 months
 - ✅ <5 support tickets per week
 - ✅ >4.5/5 user satisfaction score
 
 **Security:**
+
 - ✅ No security incidents
 - ✅ All security alerts acknowledged within 24h
 - ✅ SOC 2 audit trail complete
@@ -861,10 +923,10 @@ curl -X PUT https://api.halogate.io/api/sso/config/toggle \
 ---
 
 **Deployment Authority:**
-Name: ________________
-Date: ________________
-Signature: ________________
+Name: ******\_\_\_\_******
+Date: ******\_\_\_\_******
+Signature: ******\_\_\_\_******
 
 **Approved By:**
-Technical Lead: ________________
-Security Officer: ________________
+Technical Lead: ******\_\_\_\_******
+Security Officer: ******\_\_\_\_******

@@ -159,7 +159,10 @@ interface ContextualSuggestionsProps {
   compact?: boolean;
 }
 
-export function ContextualSuggestions({ className = "", compact = false }: ContextualSuggestionsProps) {
+export function ContextualSuggestions({
+  className = "",
+  compact = false,
+}: ContextualSuggestionsProps) {
   const [location, setLocation] = useLocation();
   const [dismissedIds, setDismissedIds] = useState<Set<string>>(new Set());
 

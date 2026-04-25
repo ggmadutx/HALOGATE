@@ -29,9 +29,7 @@ export function isValidLeiFormat(lei: string): boolean {
 export async function lookupLEI(lei: string): Promise<GleifEntity | null> {
   const normalised = lei.trim().toUpperCase();
   if (!isValidLeiFormat(normalised)) {
-    throw new Error(
-      `LEI '${lei}' fails ISO 17442 format check (20 chars, A-Z0-9).`,
-    );
+    throw new Error(`LEI '${lei}' fails ISO 17442 format check (20 chars, A-Z0-9).`);
   }
 
   const ctrl = new AbortController();
@@ -44,9 +42,7 @@ export async function lookupLEI(lei: string): Promise<GleifEntity | null> {
 
     if (res.status === 404) return null;
     if (!res.ok) {
-      logger.warn(
-        `[GLEIF] non-OK response for LEI ${normalised}: ${res.status}`,
-      );
+      logger.warn(`[GLEIF] non-OK response for LEI ${normalised}: ${res.status}`);
       return null;
     }
 
@@ -70,15 +66,11 @@ export async function lookupLEI(lei: string): Promise<GleifEntity | null> {
       lei: normalised,
       legalName: attrs.entity.legalName.name,
       country:
-        attrs.entity.legalAddress?.country ??
-        attrs.entity.headquartersAddress?.country ??
-        null,
+        attrs.entity.legalAddress?.country ?? attrs.entity.headquartersAddress?.country ?? null,
       registrationStatus: attrs.registration?.status ?? null,
     };
   } catch (err) {
-    logger.warn(
-      `[GLEIF] lookup failed for LEI ${normalised}: ${(err as Error).message}`,
-    );
+    logger.warn(`[GLEIF] lookup failed for LEI ${normalised}: ${(err as Error).message}`);
     return null;
   } finally {
     clearTimeout(timeout);

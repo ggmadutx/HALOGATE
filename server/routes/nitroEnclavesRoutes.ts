@@ -1,6 +1,6 @@
 /**
  * AWS Nitro Enclaves API Routes
- * 
+ *
  * Exposes Nitro Enclaves functionality for secure PII processing.
  * All endpoints require authentication and support multi-tenant isolation.
  */
@@ -23,7 +23,16 @@ const createEnclaveSchema = z.object({
 const processSecurePIISchema = z.object({
   enclaveId: z.string(),
   encryptedData: z.string(),
-  dataType: z.enum(["SSN", "PASSPORT", "CREDIT_CARD", "BANK_ACCOUNT", "HEALTH_RECORD", "BIOMETRIC", "WALLET_ADDRESS", "KYC_DATA"]),
+  dataType: z.enum([
+    "SSN",
+    "PASSPORT",
+    "CREDIT_CARD",
+    "BANK_ACCOUNT",
+    "HEALTH_RECORD",
+    "BIOMETRIC",
+    "WALLET_ADDRESS",
+    "KYC_DATA",
+  ]),
   operation: z.enum(["TOKENIZE", "HASH", "ENCRYPT", "DECRYPT", "VALIDATE", "REDACT"]),
   kmsKeyId: z.string().optional(),
 });
@@ -38,20 +47,23 @@ const deriveKeySchema = z.object({
  * GET /api/nitro-enclaves/health
  * Check Nitro Enclaves service health
  */
-router.get("/health", asyncHandler(async (req: Request, res: Response) => {
-  try {
-    const health = await awsNitroEnclavesService.healthCheck();
-    res.json({
-      success: true,
-      data: health,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error instanceof Error ? error.message : "Health check failed",
-    });
-  }
-}));
+router.get(
+  "/health",
+  asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const health = await awsNitroEnclavesService.healthCheck();
+      res.json({
+        success: true,
+        data: health,
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error instanceof Error ? error.message : "Health check failed",
+      });
+    }
+  }),
+);
 
 /**
  * POST /api/nitro-enclaves/enclaves
@@ -62,7 +74,7 @@ router.post("/enclaves", isAuthenticated, async (req: Request, res: Response) =>
   try {
     const validatedData = createEnclaveSchema.parse(req.body);
     const tenantId = (req as any).user?.orgProfileId;
-    
+
     // SECURITY: Deny by default - tenantId is mandatory
     if (!tenantId) {
       return res.status(403).json({
@@ -70,12 +82,12 @@ router.post("/enclaves", isAuthenticated, async (req: Request, res: Response) =>
         error: "Access denied: tenant context required",
       });
     }
-    
+
     const enclave = await awsNitroEnclavesService.createEnclave({
       ...validatedData,
       tenantId,
     });
-    
+
     res.status(201).json({
       success: true,
       data: enclave,
@@ -104,7 +116,7 @@ router.get("/enclaves", isAuthenticated, async (req: Request, res: Response) => 
   try {
     const status = req.query.status as string | undefined;
     const tenantId = (req as any).user?.orgProfileId;
-    
+
     // SECURITY: Deny by default - tenantId is mandatory
     if (!tenantId) {
       return res.status(403).json({
@@ -112,12 +124,12 @@ router.get("/enclaves", isAuthenticated, async (req: Request, res: Response) => 
         error: "Access denied: tenant context required",
       });
     }
-    
+
     const enclaves = await awsNitroEnclavesService.listEnclaves({
       status: status as any,
       tenantId,
     });
-    
+
     res.json({
       success: true,
       data: enclaves,
@@ -140,7 +152,7 @@ router.get("/enclaves/:enclaveId", isAuthenticated, async (req: Request, res: Re
   try {
     const { enclaveId } = req.params;
     const tenantId = (req as any).user?.orgProfileId;
-    
+
     // SECURITY: Deny by default - tenantId is mandatory
     if (!tenantId) {
       return res.status(403).json({
@@ -148,16 +160,16 @@ router.get("/enclaves/:enclaveId", isAuthenticated, async (req: Request, res: Re
         error: "Access denied: tenant context required",
       });
     }
-    
+
     const enclave = await awsNitroEnclavesService.describeEnclave(tenantId, enclaveId);
-    
+
     if (!enclave) {
       return res.status(404).json({
         success: false,
         error: "Enclave not found or access denied",
       });
     }
-    
+
     res.json({
       success: true,
       data: enclave,
@@ -179,7 +191,7 @@ router.delete("/enclaves/:enclaveId", isAuthenticated, async (req: Request, res:
   try {
     const { enclaveId } = req.params;
     const tenantId = (req as any).user?.orgProfileId;
-    
+
     // SECURITY: Deny by default - tenantId is mandatory
     if (!tenantId) {
       return res.status(403).json({
@@ -187,16 +199,16 @@ router.delete("/enclaves/:enclaveId", isAuthenticated, async (req: Request, res:
         error: "Access denied: tenant context required",
       });
     }
-    
+
     const success = await awsNitroEnclavesService.terminateEnclave(tenantId, enclaveId);
-    
+
     if (!success) {
       return res.status(404).json({
         success: false,
         error: "Enclave not found or access denied",
       });
     }
-    
+
     res.json({
       success: true,
       message: "Enclave terminated successfully",
@@ -218,7 +230,7 @@ router.post("/process-pii", isAuthenticated, async (req: Request, res: Response)
   try {
     const validatedData = processSecurePIISchema.parse(req.body);
     const tenantId = (req as any).user?.orgProfileId;
-    
+
     // SECURITY: Deny by default - tenantId is mandatory
     if (!tenantId) {
       return res.status(403).json({
@@ -226,12 +238,12 @@ router.post("/process-pii", isAuthenticated, async (req: Request, res: Response)
         error: "Access denied: tenant context required",
       });
     }
-    
+
     const result = await awsNitroEnclavesService.processSecurePII({
       ...validatedData,
       tenantId,
     });
-    
+
     if (result.status === "FAILED") {
       return res.status(400).json({
         success: false,
@@ -239,7 +251,7 @@ router.post("/process-pii", isAuthenticated, async (req: Request, res: Response)
         requestId: result.requestId,
       });
     }
-    
+
     res.json({
       success: true,
       data: result,
@@ -264,39 +276,43 @@ router.post("/process-pii", isAuthenticated, async (req: Request, res: Response)
  * Get attestation document for an enclave
  * SECURITY: Validates tenant ownership before returning attestation
  */
-router.get("/enclaves/:enclaveId/attestation", isAuthenticated, async (req: Request, res: Response) => {
-  try {
-    const { enclaveId } = req.params;
-    const tenantId = (req as any).user?.orgProfileId;
-    
-    // SECURITY: Deny by default - tenantId is mandatory
-    if (!tenantId) {
-      return res.status(403).json({
+router.get(
+  "/enclaves/:enclaveId/attestation",
+  isAuthenticated,
+  async (req: Request, res: Response) => {
+    try {
+      const { enclaveId } = req.params;
+      const tenantId = (req as any).user?.orgProfileId;
+
+      // SECURITY: Deny by default - tenantId is mandatory
+      if (!tenantId) {
+        return res.status(403).json({
+          success: false,
+          error: "Access denied: tenant context required",
+        });
+      }
+
+      const attestation = await awsNitroEnclavesService.getAttestationDocument(tenantId, enclaveId);
+
+      if (!attestation) {
+        return res.status(404).json({
+          success: false,
+          error: "Attestation not available or access denied",
+        });
+      }
+
+      res.json({
+        success: true,
+        data: attestation,
+      });
+    } catch (error) {
+      res.status(500).json({
         success: false,
-        error: "Access denied: tenant context required",
+        error: error instanceof Error ? error.message : "Failed to get attestation",
       });
     }
-    
-    const attestation = await awsNitroEnclavesService.getAttestationDocument(tenantId, enclaveId);
-    
-    if (!attestation) {
-      return res.status(404).json({
-        success: false,
-        error: "Attestation not available or access denied",
-      });
-    }
-    
-    res.json({
-      success: true,
-      data: attestation,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error instanceof Error ? error.message : "Failed to get attestation",
-    });
-  }
-});
+  },
+);
 
 /**
  * POST /api/nitro-enclaves/derive-key
@@ -307,7 +323,7 @@ router.post("/derive-key", isAuthenticated, async (req: Request, res: Response) 
   try {
     const validatedData = deriveKeySchema.parse(req.body);
     const tenantId = (req as any).user?.orgProfileId;
-    
+
     // SECURITY: Deny by default - tenantId is mandatory
     if (!tenantId) {
       return res.status(403).json({
@@ -315,21 +331,21 @@ router.post("/derive-key", isAuthenticated, async (req: Request, res: Response) 
         error: "Access denied: tenant context required",
       });
     }
-    
+
     const derivedKey = await awsNitroEnclavesService.deriveSecureKey(
       tenantId,
       validatedData.enclaveId,
       validatedData.keyMaterial,
-      validatedData.algorithm
+      validatedData.algorithm,
     );
-    
+
     if (!derivedKey) {
       return res.status(400).json({
         success: false,
         error: "Key derivation failed - enclave not available or access denied",
       });
     }
-    
+
     res.json({
       success: true,
       data: derivedKey,
@@ -358,7 +374,7 @@ router.get("/enclaves/:enclaveId/metrics", isAuthenticated, async (req: Request,
   try {
     const { enclaveId } = req.params;
     const tenantId = (req as any).user?.orgProfileId;
-    
+
     // SECURITY: Deny by default - tenantId is mandatory
     if (!tenantId) {
       return res.status(403).json({
@@ -366,16 +382,16 @@ router.get("/enclaves/:enclaveId/metrics", isAuthenticated, async (req: Request,
         error: "Access denied: tenant context required",
       });
     }
-    
+
     const metrics = await awsNitroEnclavesService.getEnclaveMetrics(tenantId, enclaveId);
-    
+
     if (!metrics) {
       return res.status(404).json({
         success: false,
         error: "Metrics not available or access denied",
       });
     }
-    
+
     res.json({
       success: true,
       data: metrics,
@@ -397,7 +413,7 @@ router.get("/audit-log", isAuthenticated, async (req: Request, res: Response) =>
   try {
     const { enclaveId, operation, startDate, endDate, limit } = req.query;
     const tenantId = (req as any).user?.orgProfileId;
-    
+
     // SECURITY: Deny by default - tenantId is mandatory
     if (!tenantId) {
       return res.status(403).json({
@@ -405,7 +421,7 @@ router.get("/audit-log", isAuthenticated, async (req: Request, res: Response) =>
         error: "Access denied: tenant context required",
       });
     }
-    
+
     const auditLog = awsNitroEnclavesService.getAuditLog({
       enclaveId: enclaveId as string,
       operation: operation as string,
@@ -414,7 +430,7 @@ router.get("/audit-log", isAuthenticated, async (req: Request, res: Response) =>
       endDate: endDate ? new Date(endDate as string) : undefined,
       limit: limit ? parseInt(limit as string) : 100,
     });
-    
+
     res.json({
       success: true,
       data: auditLog,

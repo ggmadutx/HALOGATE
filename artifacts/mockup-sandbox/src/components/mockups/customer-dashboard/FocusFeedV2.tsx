@@ -51,9 +51,7 @@ export function FocusFeedV2() {
             <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500/40 to-violet-700/20 border border-violet-500/30 flex items-center justify-center">
               <div className="w-3 h-3 rounded-sm bg-violet-400" />
             </div>
-            <span className="font-semibold text-sm text-white/90 tracking-tight">
-              Halogate
-            </span>
+            <span className="font-semibold text-sm text-white/90 tracking-tight">Halogate</span>
           </div>
         </div>
 
@@ -100,9 +98,7 @@ export function FocusFeedV2() {
           {/* Header */}
           <div className="flex-shrink-0 px-6 py-4 border-b border-white/[0.06] flex items-center justify-between">
             <div>
-              <h1 className="text-base font-semibold text-white/95">
-                Good morning, Acme
-              </h1>
+              <h1 className="text-base font-semibold text-white/95">Good morning, Acme</h1>
               <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5">
                 <span>Apr 9, 2026</span>
                 <span className="text-slate-700">·</span>
@@ -138,8 +134,16 @@ export function FocusFeedV2() {
               <div className="flex items-start gap-3">
                 <div className="flex-shrink-0 mt-0.5">
                   <div className="w-7 h-7 rounded-lg bg-rose-500/20 border border-rose-500/25 flex items-center justify-center">
-                    <svg viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5 text-rose-400">
-                      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    <svg
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                      className="w-3.5 h-3.5 text-rose-400"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                        clipRule="evenodd"
+                      />
                     </svg>
                   </div>
                 </div>
@@ -194,11 +198,19 @@ export function FocusFeedV2() {
                     <PriorityDot level="griot" />
                   </div>
                   <p className="text-xs text-slate-300 leading-relaxed">
-                    FATF Travel Rule update (effective May 15) will require changes to your US–EU corridor data flows. I've drafted a remediation plan — review it before corridor health drops below 70%.
+                    FATF Travel Rule update (effective May 15) will require changes to your US–EU
+                    corridor data flows. I've drafted a remediation plan — review it before corridor
+                    health drops below 70%.
                   </p>
                   <button className="mt-2 text-[11px] text-violet-400 hover:text-violet-300 flex items-center gap-1">
                     View remediation plan
-                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-3 h-3">
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={1.5}
+                      className="w-3 h-3"
+                    >
                       <path d="M3 8h10M9 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </button>
@@ -250,7 +262,9 @@ export function FocusFeedV2() {
               >
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5">
-                    <span className={`text-[10px] font-semibold ${tagColor} uppercase tracking-wider`}>
+                    <span
+                      className={`text-[10px] font-semibold ${tagColor} uppercase tracking-wider`}
+                    >
                       {tag}
                     </span>
                     <span className="text-[10px] px-1.5 py-px rounded bg-white/[0.04] text-slate-500 border border-white/[0.05]">
@@ -321,9 +335,19 @@ export function FocusFeedV2() {
             </div>
             <div className="space-y-3">
               {[
-                { name: "EU–Africa", pct: 96, color: "bg-emerald-500", textColor: "text-emerald-400" },
+                {
+                  name: "EU–Africa",
+                  pct: 96,
+                  color: "bg-emerald-500",
+                  textColor: "text-emerald-400",
+                },
                 { name: "US–EU", pct: 71, color: "bg-amber-500", textColor: "text-amber-400" },
-                { name: "Africa–US", pct: 88, color: "bg-emerald-500", textColor: "text-emerald-400" },
+                {
+                  name: "Africa–US",
+                  pct: 88,
+                  color: "bg-emerald-500",
+                  textColor: "text-emerald-400",
+                },
               ].map(({ name, pct, color, textColor }) => (
                 <div key={name}>
                   <div className="flex justify-between items-center mb-1.5">
@@ -345,7 +369,9 @@ export function FocusFeedV2() {
                 <span className="text-sm leading-none">🦁</span>
                 <span className="text-xs font-semibold text-violet-300">Ask the Vault</span>
               </div>
-              <span className="text-[10px] text-violet-500/60 bg-violet-500/10 px-1.5 py-0.5 rounded">AI</span>
+              <span className="text-[10px] text-violet-500/60 bg-violet-500/10 px-1.5 py-0.5 rounded">
+                AI
+              </span>
             </div>
 
             {/* Suggested prompts */}
@@ -369,7 +395,13 @@ export function FocusFeedV2() {
               />
               <button className="px-2.5 py-2 bg-violet-600 hover:bg-violet-500 rounded-lg text-xs flex-shrink-0">
                 <svg viewBox="0 0 16 16" fill="currentColor" className="w-3.5 h-3.5">
-                  <path d="M8 2L8 14M8 2L4 6M8 2L12 6" stroke="white" strokeWidth={2} strokeLinecap="round" fill="none" />
+                  <path
+                    d="M8 2L8 14M8 2L4 6M8 2L12 6"
+                    stroke="white"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    fill="none"
+                  />
                 </svg>
               </button>
             </div>

@@ -3,7 +3,7 @@ import { secopsAgent } from "./secopsAgent";
 
 /**
  * Intent Auditor Agent (Behavioral Zero Trust)
- * 
+ *
  * Monitors the behavior and intent of other agents by intercepting
  * event bus signals and checking against assigned IAM roles.
  */
@@ -20,7 +20,7 @@ class IntentAuditorAgent {
 
   /**
    * Verifies the intent of an agent before allowing an action
-   * 
+   *
    * @param agentId The identifier of the agent attempting the action
    * @param topic The event topic being published
    * @param payload The data being sent
@@ -34,13 +34,17 @@ class IntentAuditorAgent {
     if (!isAuthorized) {
       const lastTrigger = this.lastKillSwitchTriggers.get(agentId) || 0;
       const now = Date.now();
-      
+
       if (now - lastTrigger < 30000) {
-        logger.warn(`[IntentAuditor] Cool-down active for Agent [${agentId}]. Suppressing redundant kill-switch.`);
+        logger.warn(
+          `[IntentAuditor] Cool-down active for Agent [${agentId}]. Suppressing redundant kill-switch.`,
+        );
         return false;
       }
 
-      logger.error(`[IntentAuditor] BLOCKED unauthorized intent: Agent [${agentId}] attempted to publish [${topic}]`);
+      logger.error(
+        `[IntentAuditor] BLOCKED unauthorized intent: Agent [${agentId}] attempted to publish [${topic}]`,
+      );
       this.lastKillSwitchTriggers.set(agentId, now);
       this.triggerKillSwitch(agentId, topic);
       return false;
@@ -61,13 +65,14 @@ class IntentAuditorAgent {
   private triggerKillSwitch(agentId: string, topic: string) {
     logger.error(`[IntentAuditor] KILL-SWITCH TRIGGERED. Suspending Agent [${agentId}].`);
     secopsAgent.assignRole(agentId, "AUDIT_ONLY"); // Downgrade to read-only as safety measure
-    
+
     // In a production environment, this might also notify a SecOps dashboard or Slack alert
   }
 
   private mapTopicToAction(topic: string): "METADATA" | "DATA_WRITE" | "SECURITY" {
     if (topic.includes("security") || topic.includes("penetration")) return "SECURITY";
-    if (topic.includes("impact") || topic.includes("remediation") || topic.includes("compliance")) return "DATA_WRITE";
+    if (topic.includes("impact") || topic.includes("remediation") || topic.includes("compliance"))
+      return "DATA_WRITE";
     return "METADATA";
   }
 }

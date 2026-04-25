@@ -4,7 +4,7 @@
 **Effective Date:** February 1, 2026  
 **Last Reviewed:** February 5, 2026  
 **Policy Owner:** Geoffrey Madu Jr., Founder/CEO  
-**Classification:** Internal  
+**Classification:** Internal
 
 ---
 
@@ -15,6 +15,7 @@ This policy establishes requirements for controlling access to Halogate's inform
 ## 2. Scope
 
 This policy applies to:
+
 - All systems, applications, and data owned or managed by Halogate
 - All users including employees, contractors, and third parties
 - All environments: development, staging, and production
@@ -43,17 +44,18 @@ This policy applies to:
 
 ### 4.1 Password Policy
 
-| Requirement | Standard |
-|-------------|----------|
-| Minimum Length | 12 characters |
-| Complexity | Upper, lower, number, special character |
-| Expiration | 90 days (privileged), 180 days (standard) |
-| History | Last 12 passwords prohibited |
-| Lockout | 5 failed attempts, 30-minute lockout |
+| Requirement    | Standard                                  |
+| -------------- | ----------------------------------------- |
+| Minimum Length | 12 characters                             |
+| Complexity     | Upper, lower, number, special character   |
+| Expiration     | 90 days (privileged), 180 days (standard) |
+| History        | Last 12 passwords prohibited              |
+| Lockout        | 5 failed attempts, 30-minute lockout      |
 
 ### 4.2 Multi-Factor Authentication (MFA)
 
 MFA is **required** for:
+
 - All production system access
 - All administrative/privileged access
 - All cloud console access (AWS, Replit, etc.)
@@ -107,12 +109,12 @@ MFA is **required** for:
 
 ## 7. Access Reviews
 
-| Review Type | Frequency | Scope |
-|-------------|-----------|-------|
-| Privileged Access | Quarterly | All admin/elevated accounts |
-| General Access | Semi-annually | All user accounts |
-| Third-Party Access | Quarterly | All external accounts |
-| Service Accounts | Annually | All service/system accounts |
+| Review Type        | Frequency     | Scope                       |
+| ------------------ | ------------- | --------------------------- |
+| Privileged Access  | Quarterly     | All admin/elevated accounts |
+| General Access     | Semi-annually | All user accounts           |
+| Third-Party Access | Quarterly     | All external accounts       |
+| Service Accounts   | Annually      | All service/system accounts |
 
 ## 8. Access Revocation
 
@@ -126,6 +128,7 @@ MFA is **required** for:
 ### 8.2 Immediate Revocation
 
 Access revoked immediately for:
+
 - Security incidents
 - Policy violations
 - Involuntary termination
@@ -134,6 +137,7 @@ Access revoked immediately for:
 ## 9. Logging and Monitoring
 
 All access events logged including:
+
 - Authentication attempts (success/failure)
 - Privilege escalation
 - Access to customer data
@@ -153,6 +157,7 @@ Logs retained for 2 years per POL-014.
 ### 10.2 Customer RBAC
 
 10 compliance roles supported:
+
 - Privacy Officer, DPO, Compliance Manager
 - Security Lead, Legal Counsel, IT Administrator
 - Risk Manager, Data Steward, Auditor, Executive
@@ -161,6 +166,6 @@ Logs retained for 2 years per POL-014.
 
 **Approval:**
 
-| Name | Title | Signature | Date |
-|------|-------|-----------|------|
+| Name              | Title       | Signature             | Date             |
+| ----------------- | ----------- | --------------------- | ---------------- |
 | Geoffrey Madu Jr. | Founder/CEO | /s/ Geoffrey Madu Jr. | February 1, 2026 |

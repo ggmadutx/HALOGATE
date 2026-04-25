@@ -1,8 +1,4 @@
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { GLOSSARY, type GlossaryEntry } from "@/lib/glossary";
 import { Badge } from "@/components/ui/badge";
 
@@ -15,14 +11,20 @@ interface GlossaryTermProps {
 function StatusBadge({ status }: { status: string }) {
   if (status === "anchored") {
     return (
-      <Badge variant="outline" className="text-[10px] h-4 px-1.5 border-green-500/40 text-green-600 dark:text-green-400 bg-green-500/10">
+      <Badge
+        variant="outline"
+        className="text-[10px] h-4 px-1.5 border-green-500/40 text-green-600 dark:text-green-400 bg-green-500/10"
+      >
         Anchored
       </Badge>
     );
   }
   if (status === "pending") {
     return (
-      <Badge variant="outline" className="text-[10px] h-4 px-1.5 border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/10">
+      <Badge
+        variant="outline"
+        className="text-[10px] h-4 px-1.5 border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/10"
+      >
         Pending
       </Badge>
     );
@@ -47,7 +49,11 @@ export function GlossaryTerm({ termKey, children, className }: GlossaryTermProps
           {children || entry.term}
         </span>
       </TooltipTrigger>
-      <TooltipContent side="top" className="max-w-xs p-3 space-y-1.5" data-testid={`glossary-tooltip-${termKey}`}>
+      <TooltipContent
+        side="top"
+        className="max-w-xs p-3 space-y-1.5"
+        data-testid={`glossary-tooltip-${termKey}`}
+      >
         <p className="font-semibold text-sm">{entry.term}</p>
         <p className="text-xs text-muted-foreground leading-relaxed">{entry.definition}</p>
         {(entry.regulation || entry.status) && (

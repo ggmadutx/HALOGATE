@@ -48,32 +48,38 @@ routes/
 The current `server/routes.ts` file contains 1,661 endpoints in a single 45K-line file.
 
 ### Phase 1: Extract Non-Authenticated Routes
+
 - [x] Health checks → `routes/health.ts`
 - [ ] Public endpoints → `routes/public.ts`
 
 ### Phase 2: Extract Core Modules (Week 1-2)
+
 - [ ] Authentication routes → `routes/auth/`
 - [ ] DSAR routes → `routes/dsar/`
 - [ ] Policy routes → `routes/policies/`
 
 ### Phase 3: Extract Compliance Module (Week 3)
+
 - [ ] Compliance controls → `routes/compliance/`
 - [ ] Framework scoring → `routes/compliance/`
 - [ ] Audit readiness → `routes/compliance/`
 
 ### Phase 4: Extract Blockchain Module (Week 4)
+
 - [ ] Travel Rule → `routes/blockchain/`
 - [ ] Crypto-shredding → `routes/blockchain/`
 - [ ] MiCA compliance → `routes/blockchain/`
 - [ ] DORA resilience → `routes/blockchain/`
 
 ### Phase 5: Extract Admin Module (Week 5)
+
 - [ ] Organization management → `routes/admin/`
 - [ ] User management → `routes/admin/`
 - [ ] Billing & subscriptions → `routes/admin/`
 - [ ] Platform operations → `routes/admin/`
 
 ### Phase 6: Extract Remaining Modules (Week 6+)
+
 - [ ] Third-party risk management
 - [ ] Training & certifications
 - [ ] Incidents & breaches
@@ -86,13 +92,15 @@ The current `server/routes.ts` file contains 1,661 endpoints in a single 45K-lin
 ### Creating a New Route Module
 
 1. **Create the directory:**
+
    ```bash
    mkdir -p server/routes/module-name
    ```
 
 2. **Create index.ts:**
+
    ```typescript
-   import type { Express } from 'express';
+   import type { Express } from "express";
 
    export function registerModuleRoutes(app: Express) {
      // Import and register sub-routes
@@ -100,19 +108,17 @@ The current `server/routes.ts` file contains 1,661 endpoints in a single 45K-lin
    ```
 
 3. **Create route handlers:**
+
    ```typescript
    // server/routes/module-name/endpoint.ts
-   import { Router } from 'express';
-   import { isAuthenticated } from '../middleware/auth';
+   import { Router } from "express";
+   import { isAuthenticated } from "../middleware/auth";
 
    const router = Router();
 
-   router.get('/api/module/endpoint',
-     isAuthenticated,
-     async (req, res) => {
-       // Handler logic
-     }
-   );
+   router.get("/api/module/endpoint", isAuthenticated, async (req, res) => {
+     // Handler logic
+   });
 
    export default router;
    ```
@@ -120,7 +126,7 @@ The current `server/routes.ts` file contains 1,661 endpoints in a single 45K-lin
 4. **Register in main index:**
    ```typescript
    // server/routes/index.ts
-   import { registerModuleRoutes } from './module-name';
+   import { registerModuleRoutes } from "./module-name";
    registerModuleRoutes(app);
    ```
 
@@ -156,11 +162,11 @@ The current `server/routes.ts` file contains 1,661 endpoints in a single 45K-lin
 
 ```typescript
 // server/routes/dsar/create.ts
-import { Router } from 'express';
-import { isAuthenticated, requireRole } from '../../middleware/auth';
-import { validateBody } from '../../middleware/validation';
-import { createDsarSchema } from '../../schemas/dsar';
-import { dsarService } from '../../services/dsar';
+import { Router } from "express";
+import { isAuthenticated, requireRole } from "../../middleware/auth";
+import { validateBody } from "../../middleware/validation";
+import { createDsarSchema } from "../../schemas/dsar";
+import { dsarService } from "../../services/dsar";
 
 const router = Router();
 
@@ -172,18 +178,14 @@ const router = Router();
  * @body {object} - DSAR request details
  * @returns {object} Created DSAR with ID and status
  */
-router.post('/api/dsars',
-  isAuthenticated,
-  validateBody(createDsarSchema),
-  async (req, res) => {
-    try {
-      const dsar = await dsarService.create(req.body, req.user);
-      res.status(201).json(dsar);
-    } catch (error) {
-      res.status(400).json({ error: error.message });
-    }
+router.post("/api/dsars", isAuthenticated, validateBody(createDsarSchema), async (req, res) => {
+  try {
+    const dsar = await dsarService.create(req.body, req.user);
+    res.status(201).json(dsar);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
   }
-);
+});
 
 export default router;
 ```
@@ -192,24 +194,24 @@ export default router;
 
 ```typescript
 // tests/routes/dsar/create.test.ts
-import { describe, it, expect } from 'vitest';
-import request from 'supertest';
-import { app } from '../../../server';
+import { describe, it, expect } from "vitest";
+import request from "supertest";
+import { app } from "../../../server";
 
-describe('POST /api/dsars', () => {
-  it('should create a DSAR request', async () => {
+describe("POST /api/dsars", () => {
+  it("should create a DSAR request", async () => {
     const response = await request(app)
-      .post('/api/dsars')
-      .set('Authorization', 'Bearer valid-token')
+      .post("/api/dsars")
+      .set("Authorization", "Bearer valid-token")
       .send({
-        requesterId: 'user@example.com',
-        type: 'access',
-        description: 'I need my data',
+        requesterId: "user@example.com",
+        type: "access",
+        description: "I need my data",
       });
 
     expect(response.status).toBe(201);
-    expect(response.body).toHaveProperty('id');
-    expect(response.body.status).toBe('pending');
+    expect(response.body).toHaveProperty("id");
+    expect(response.body.status).toBe("pending");
   });
 });
 ```

@@ -12,13 +12,13 @@
  * When neither is set, callers must gate on BitcoinTransactionBuilder.isConfigured().
  */
 
-import * as btc from '@scure/btc-signer';
-import { secp256k1 } from '@noble/curves/secp256k1';
-import { sha256 } from '@noble/hashes/sha256';
-import { ripemd160 } from '@noble/hashes/ripemd160';
-import { safeFetch } from '../middleware/ssrfProtection';
-import { logger } from '../logger';
-import { KmsAnchorSigner } from './kmsAnchorSigner';
+import * as btc from "@scure/btc-signer";
+import { secp256k1 } from "@noble/curves/secp256k1";
+import { sha256 } from "@noble/hashes/sha256";
+import { ripemd160 } from "@noble/hashes/ripemd160";
+import { safeFetch } from "../middleware/ssrfProtection";
+import { logger } from "../logger";
+import { KmsAnchorSigner } from "./kmsAnchorSigner";
 
 const FEE_CEILING_SATS = 50_000;
 const MIN_RELAY_FEE_RATE = 1; // sat/vB floor
@@ -50,7 +50,7 @@ export interface BroadcastResult {
   feeSpentSats: number;
   opReturnData: string;
   explorerUrl: string;
-  signingMode: 'kms' | 'local';
+  signingMode: "kms" | "local";
   isSimulated: false;
 }
 
@@ -69,13 +69,13 @@ const NETWORKS: Record<string, typeof btc.NETWORK> = {
 };
 
 const API_BASE: Record<string, string> = {
-  mainnet: 'https://blockstream.info/api',
-  testnet: 'https://blockstream.info/testnet/api',
+  mainnet: "https://blockstream.info/api",
+  testnet: "https://blockstream.info/testnet/api",
 };
 
 const EXPLORER_BASE: Record<string, string> = {
-  mainnet: 'https://mempool.space/tx/',
-  testnet: 'https://mempool.space/testnet/tx/',
+  mainnet: "https://mempool.space/tx/",
+  testnet: "https://mempool.space/testnet/tx/",
 };
 
 function hash160(bytes: Uint8Array): Uint8Array {
@@ -97,7 +97,7 @@ export class BitcoinTransactionBuilder {
   private constructor(wif: string | null, kmsSigner: KmsAnchorSigner | null) {
     this.wif = wif;
     this.kmsSigner = kmsSigner;
-    this.networkName = process.env.BTC_NETWORK === 'testnet' ? 'testnet' : 'mainnet';
+    this.networkName = process.env.BTC_NETWORK === "testnet" ? "testnet" : "mainnet";
     this.btcNetwork = NETWORKS[this.networkName];
     this.apiBase = API_BASE[this.networkName];
     this.explorerBase = EXPLORER_BASE[this.networkName];
@@ -114,12 +114,12 @@ export class BitcoinTransactionBuilder {
    */
   static fromEnv(): BitcoinTransactionBuilder {
     if (KmsAnchorSigner.isConfigured()) {
-      logger.info('[BitcoinTxBuilder] Using KMS HSM signing (BTC_KMS_KEY_ID)');
+      logger.info("[BitcoinTxBuilder] Using KMS HSM signing (BTC_KMS_KEY_ID)");
       return new BitcoinTransactionBuilder(null, KmsAnchorSigner.fromEnv());
     }
     const wif = process.env.BTC_WALLET_WIF;
-    if (!wif) throw new Error('Neither BTC_KMS_KEY_ID nor BTC_WALLET_WIF is set');
-    logger.info('[BitcoinTxBuilder] Using local WIF signing (BTC_WALLET_WIF)');
+    if (!wif) throw new Error("Neither BTC_KMS_KEY_ID nor BTC_WALLET_WIF is set");
+    logger.info("[BitcoinTxBuilder] Using local WIF signing (BTC_WALLET_WIF)");
     return new BitcoinTransactionBuilder(wif, null);
   }
 
@@ -129,7 +129,7 @@ export class BitcoinTransactionBuilder {
   }
 
   private get privKey(): Uint8Array {
-    if (!this.wif) throw new Error('No WIF key — builder was created in KMS mode');
+    if (!this.wif) throw new Error("No WIF key — builder was created in KMS mode");
     return btc.WIF(this.btcNetwork).decode(this.wif);
   }
 
@@ -144,15 +144,15 @@ export class BitcoinTransactionBuilder {
   async getAddress(): Promise<string> {
     const pubKey = await this.resolvePublicKey();
     const payment = btc.p2wpkh(pubKey, this.btcNetwork);
-    if (!payment.address) throw new Error('Failed to derive wallet address');
+    if (!payment.address) throw new Error("Failed to derive wallet address");
     return payment.address;
   }
 
   private async apiGet<T>(path: string): Promise<T> {
     const url = `${this.apiBase}${path}`;
     const response = await safeFetch(url, {
-      method: 'GET',
-      headers: { Accept: 'application/json, text/plain' },
+      method: "GET",
+      headers: { Accept: "application/json, text/plain" },
     });
     if (!response.ok) {
       throw new Error(`Blockstream API ${path} returned ${response.status}`);
@@ -166,8 +166,8 @@ export class BitcoinTransactionBuilder {
   private async apiPost(path: string, body: string): Promise<string> {
     const url = `${this.apiBase}${path}`;
     const response = await safeFetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain' },
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
       body,
     });
     if (!response.ok) {
@@ -179,21 +179,25 @@ export class BitcoinTransactionBuilder {
 
   private async getFeeRateSatPerVb(): Promise<number> {
     try {
-      const estimates = await this.apiGet<Record<string, number>>('/fee-estimates');
-      const rate = estimates[String(FEE_TARGET_BLOCKS)] ??
-                   estimates['6'] ??
-                   estimates['3'] ??
-                   MIN_RELAY_FEE_RATE;
+      const estimates = await this.apiGet<Record<string, number>>("/fee-estimates");
+      const rate =
+        estimates[String(FEE_TARGET_BLOCKS)] ??
+        estimates["6"] ??
+        estimates["3"] ??
+        MIN_RELAY_FEE_RATE;
       return Math.max(Math.ceil(rate), MIN_RELAY_FEE_RATE);
     } catch (err) {
-      logger.warn('[BitcoinTxBuilder] Fee estimation failed, using fallback', { err, fallback: BTC_TX_FEE_FALLBACK_SAT_PER_VB });
+      logger.warn("[BitcoinTxBuilder] Fee estimation failed, using fallback", {
+        err,
+        fallback: BTC_TX_FEE_FALLBACK_SAT_PER_VB,
+      });
       return BTC_TX_FEE_FALLBACK_SAT_PER_VB;
     }
   }
 
   private async getConfirmedUtxos(address: string): Promise<BlockstreamUtxo[]> {
     const utxos = await this.apiGet<BlockstreamUtxo[]>(`/address/${address}/utxo`);
-    return utxos.filter(u => u.status.confirmed).sort((a, b) => b.value - a.value);
+    return utxos.filter((u) => u.status.confirmed).sort((a, b) => b.value - a.value);
   }
 
   /**
@@ -223,8 +227,8 @@ export class BitcoinTransactionBuilder {
     if (minFee > FEE_CEILING_SATS) {
       throw new Error(
         `[BitcoinTxBuilder] Fee ceiling breached: minimum tx fee ${minFee} sats ` +
-        `at ${feeRate} sat/vB exceeds ceiling of ${FEE_CEILING_SATS} sats. ` +
-        `Anchoring deferred until fees normalise.`,
+          `at ${feeRate} sat/vB exceeds ceiling of ${FEE_CEILING_SATS} sats. ` +
+          `Anchoring deferred until fees normalise.`,
       );
     }
 
@@ -247,15 +251,15 @@ export class BitcoinTransactionBuilder {
     if (finalFee > FEE_CEILING_SATS) {
       throw new Error(
         `[BitcoinTxBuilder] Fee ceiling breached: actual fee ${finalFee} sats ` +
-        `(${selectedUtxos.length} inputs, ${finalVsize} vbytes at ${feeRate} sat/vB) ` +
-        `exceeds ceiling of ${FEE_CEILING_SATS} sats.`,
+          `(${selectedUtxos.length} inputs, ${finalVsize} vbytes at ${feeRate} sat/vB) ` +
+          `exceeds ceiling of ${FEE_CEILING_SATS} sats.`,
       );
     }
 
     if (inputTotal < finalFee + DUST_LIMIT) {
       throw new Error(
         `[BitcoinTxBuilder] Insufficient funds: ${inputTotal} sats available, ` +
-        `need ${finalFee + DUST_LIMIT} sats (fee=${finalFee}, dust=${DUST_LIMIT})`,
+          `need ${finalFee + DUST_LIMIT} sats (fee=${finalFee}, dust=${DUST_LIMIT})`,
       );
     }
 
@@ -276,7 +280,7 @@ export class BitcoinTransactionBuilder {
 
     // OP_RETURN output (zero value, unspendable)
     tx.addOutput({
-      script: btc.Script.encode(['RETURN', opReturnBytes]),
+      script: btc.Script.encode(["RETURN", opReturnBytes]),
       amount: 0n,
     });
 
@@ -286,13 +290,13 @@ export class BitcoinTransactionBuilder {
       amount: BigInt(changeAmount),
     });
 
-    let signingMode: 'kms' | 'local';
+    let signingMode: "kms" | "local";
 
     if (this.kmsSigner) {
       // ── KMS HSM signing path ─────────────────────────────────────────────
       // For each P2WPKH input: compute BIP143 sighash → KMS Sign → partialSig
       const pubKeyHash = hash160(pubKey);
-      const scriptCode = btc.OutScript.encode({ type: 'pkh', hash: pubKeyHash });
+      const scriptCode = btc.OutScript.encode({ type: "pkh", hash: pubKeyHash });
 
       for (let i = 0; i < selectedUtxos.length; i++) {
         const utxoValue = BigInt(selectedUtxos[i].value);
@@ -302,24 +306,24 @@ export class BitcoinTransactionBuilder {
         tx.updateInput(i, { partialSig: [[pubKey, witnessSig]] }, true);
       }
 
-      signingMode = 'kms';
+      signingMode = "kms";
       logger.info(`[BitcoinTxBuilder] Signed ${selectedUtxos.length} input(s) via KMS HSM`);
     } else {
       // ── Local WIF signing path ───────────────────────────────────────────
       tx.sign(this.privKey);
-      signingMode = 'local';
+      signingMode = "local";
     }
 
     tx.finalize();
 
-    const txHex = Buffer.from(tx.extract()).toString('hex');
-    const txId = await this.apiPost('/tx', txHex);
+    const txHex = Buffer.from(tx.extract()).toString("hex");
+    const txId = await this.apiPost("/tx", txHex);
     const cleanTxId = txId.trim();
 
     logger.info(
       `[BitcoinTxBuilder] Broadcast OP_RETURN tx: ${cleanTxId} ` +
-      `(fee=${finalFee} sats, ${finalVsize} vbytes, rate=${feeRate} sat/vB, ` +
-      `inputs=${selectedUtxos.length}, network=${this.networkName}, signing=${signingMode})`,
+        `(fee=${finalFee} sats, ${finalVsize} vbytes, rate=${feeRate} sat/vB, ` +
+        `inputs=${selectedUtxos.length}, network=${this.networkName}, signing=${signingMode})`,
     );
 
     return {
@@ -349,7 +353,7 @@ export class BitcoinTransactionBuilder {
   async getConfirmationStatus(txId: string): Promise<ConfirmationStatus> {
     const [txStatus, tipHeight] = await Promise.all([
       this.apiGet<BlockstreamTxStatus>(`/tx/${txId}/status`),
-      this.apiGet<number>('/blocks/tip/height'),
+      this.apiGet<number>("/blocks/tip/height"),
     ]);
 
     const confirmed = txStatus.confirmed;

@@ -76,9 +76,7 @@ export function ConfirmDialog({
             {getIcon()}
             {title}
           </AlertDialogTitle>
-          <AlertDialogDescription className="text-foreground">
-            {description}
-          </AlertDialogDescription>
+          <AlertDialogDescription className="text-foreground">{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isLoading}>{cancelText}</AlertDialogCancel>

@@ -26,12 +26,15 @@ export async function seedNzLatamControlsToComplianceControls() {
 
   // Combine all NZ and LATAM controls with framework identification
   const allNzLatamControls = [
-    ...nzPrivacyActControls.map(control => ({ ...control, frameworkName: "NZ Privacy Act 2020" })),
-    ...mexicoLfpdpppControls.map(control => ({ ...control, frameworkName: "Mexico LFPDPPP" })),
+    ...nzPrivacyActControls.map((control) => ({
+      ...control,
+      frameworkName: "NZ Privacy Act 2020",
+    })),
+    ...mexicoLfpdpppControls.map((control) => ({ ...control, frameworkName: "Mexico LFPDPPP" })),
   ];
 
   // Transform to compliance_controls table schema
-  const complianceControlRecords = allNzLatamControls.map(control => ({
+  const complianceControlRecords = allNzLatamControls.map((control) => ({
     controlId: control.id,
     name: control.name,
     description: control.description || null,
@@ -40,13 +43,20 @@ export async function seedNzLatamControlsToComplianceControls() {
     domain: control.domain || null,
     framework: control.framework || control.frameworkName,
     regulatoryReference: null,
-    severity: control.priority === "critical" ? "critical" : control.priority === "high" ? "high" : "medium",
+    severity:
+      control.priority === "critical"
+        ? "critical"
+        : control.priority === "high"
+          ? "high"
+          : "medium",
     implementationStatus: "not_started",
     evidence: control.evidenceRequired ? JSON.stringify(control.evidenceRequired) : null,
-    notes: control.testingProcedure ? JSON.stringify({
-      testingProcedure: control.testingProcedure,
-      implementationGuidance: control.implementationGuidance,
-    }) : null,
+    notes: control.testingProcedure
+      ? JSON.stringify({
+          testingProcedure: control.testingProcedure,
+          implementationGuidance: control.implementationGuidance,
+        })
+      : null,
   }));
 
   // Insert controls into compliance_controls table in batches
@@ -56,7 +66,9 @@ export async function seedNzLatamControlsToComplianceControls() {
     await db.insert(complianceControls).values(batch).onConflictDoNothing();
   }
 
-  logger.info(`  [Seed] Seeded ${complianceControlRecords.length} NZ/LATAM controls to compliance_controls table`);
+  logger.info(
+    `  [Seed] Seeded ${complianceControlRecords.length} NZ/LATAM controls to compliance_controls table`,
+  );
   logger.info(`    - New Zealand Privacy Act 2020: ${nzPrivacyActControls.length} controls`);
   logger.info(`    - Mexico LFPDPPP: ${mexicoLfpdpppControls.length} controls`);
 }

@@ -12,7 +12,7 @@
  *   logger.warn('Rate limit approaching', { current: 95, limit: 100 });
  */
 
-import winston from 'winston';
+import winston from "winston";
 
 const { combine, timestamp, printf, colorize, errors } = winston.format;
 
@@ -39,37 +39,37 @@ const devFormat = printf(({ level, message, timestamp, ...metadata }) => {
  * Create Winston logger instance
  */
 const createLogger = () => {
-  const isProduction = process.env.NODE_ENV === 'production';
-  const logLevel = process.env.LOG_LEVEL || (isProduction ? 'info' : 'debug');
+  const isProduction = process.env.NODE_ENV === "production";
+  const logLevel = process.env.LOG_LEVEL || (isProduction ? "info" : "debug");
 
   return winston.createLogger({
     level: logLevel,
     format: combine(
       errors({ stack: true }), // Include stack traces for errors
-      timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
-      isProduction ? winston.format.json() : combine(colorize(), devFormat)
+      timestamp({ format: "YYYY-MM-DD HH:mm:ss" }),
+      isProduction ? winston.format.json() : combine(colorize(), devFormat),
     ),
     defaultMeta: {
-      service: 'halogate',
-      environment: process.env.NODE_ENV || 'development',
+      service: "halogate",
+      environment: process.env.NODE_ENV || "development",
     },
     transports: [
       // Console output
       new winston.transports.Console({
-        stderrLevels: ['error'],
+        stderrLevels: ["error"],
       }),
 
       // File output for production
       ...(isProduction
         ? [
             new winston.transports.File({
-              filename: 'logs/error.log',
-              level: 'error',
+              filename: "logs/error.log",
+              level: "error",
               maxsize: 10 * 1024 * 1024, // 10MB
               maxFiles: 5,
             }),
             new winston.transports.File({
-              filename: 'logs/combined.log',
+              filename: "logs/combined.log",
               maxsize: 10 * 1024 * 1024, // 10MB
               maxFiles: 10,
             }),
@@ -102,9 +102,9 @@ export function createChildLogger(context: Record<string, any>) {
  * @param duration - Request duration in ms
  */
 export function logRequest(method: string, path: string, statusCode: number, duration: number) {
-  const level = statusCode >= 500 ? 'error' : statusCode >= 400 ? 'warn' : 'info';
+  const level = statusCode >= 500 ? "error" : statusCode >= 400 ? "warn" : "info";
 
-  logger.log(level, 'HTTP Request', {
+  logger.log(level, "HTTP Request", {
     method,
     path,
     statusCode,
@@ -120,7 +120,7 @@ export function logRequest(method: string, path: string, statusCode: number, dur
  * @param rowCount - Number of rows affected/returned
  */
 export function logQuery(query: string, duration: number, rowCount?: number) {
-  logger.debug('Database Query', {
+  logger.debug("Database Query", {
     query: query.substring(0, 100), // Truncate long queries
     duration: `${duration}ms`,
     rowCount,
@@ -135,7 +135,7 @@ export function logQuery(query: string, duration: number, rowCount?: number) {
  * @param metadata - Additional context
  */
 export function logAuth(event: string, userId?: number, metadata?: Record<string, any>) {
-  logger.info('Authentication Event', {
+  logger.info("Authentication Event", {
     event,
     userId,
     ...metadata,
@@ -151,10 +151,10 @@ export function logAuth(event: string, userId?: number, metadata?: Record<string
  */
 export function logSecurity(
   event: string,
-  severity: 'low' | 'medium' | 'high' | 'critical',
-  metadata?: Record<string, any>
+  severity: "low" | "medium" | "high" | "critical",
+  metadata?: Record<string, any>,
 ) {
-  logger.warn('Security Event', {
+  logger.warn("Security Event", {
     event,
     severity,
     ...metadata,
@@ -168,7 +168,7 @@ export function logSecurity(
  * @param metadata - Event details
  */
 export function logBusiness(event: string, metadata?: Record<string, any>) {
-  logger.info('Business Event', {
+  logger.info("Business Event", {
     event,
     ...metadata,
   });
@@ -185,12 +185,12 @@ export function logBusiness(event: string, metadata?: Record<string, any>) {
 export function logIntegration(
   integration: string,
   event: string,
-  status: 'success' | 'failure',
-  metadata?: Record<string, any>
+  status: "success" | "failure",
+  metadata?: Record<string, any>,
 ) {
-  const level = status === 'failure' ? 'error' : 'info';
+  const level = status === "failure" ? "error" : "info";
 
-  logger.log(level, 'Integration Event', {
+  logger.log(level, "Integration Event", {
     integration,
     event,
     status,
@@ -210,9 +210,9 @@ export function logPerformance(
   metric: string,
   value: number,
   unit: string,
-  metadata?: Record<string, any>
+  metadata?: Record<string, any>,
 ) {
-  logger.debug('Performance Metric', {
+  logger.debug("Performance Metric", {
     metric,
     value,
     unit,

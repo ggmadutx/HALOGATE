@@ -96,19 +96,27 @@ const CREDITED_COLOR = "0ea5e9";
 
 function verdictColor(v: ControlVerdict): string {
   switch (v) {
-    case "SATISFIED": return SATISFIED_COLOR;
-    case "PARTIAL": return PARTIAL_COLOR;
-    case "DEFICIENT": return DEFICIENT_COLOR;
-    case "CREDITED": return CREDITED_COLOR;
+    case "SATISFIED":
+      return SATISFIED_COLOR;
+    case "PARTIAL":
+      return PARTIAL_COLOR;
+    case "DEFICIENT":
+      return DEFICIENT_COLOR;
+    case "CREDITED":
+      return CREDITED_COLOR;
   }
 }
 
 function verdictLabel(v: ControlVerdict): string {
   switch (v) {
-    case "SATISFIED": return "SATISFIED";
-    case "PARTIAL": return "PARTIAL";
-    case "DEFICIENT": return "DEFICIENT";
-    case "CREDITED": return "CREDITED (from existing framework)";
+    case "SATISFIED":
+      return "SATISFIED";
+    case "PARTIAL":
+      return "PARTIAL";
+    case "DEFICIENT":
+      return "DEFICIENT";
+    case "CREDITED":
+      return "CREDITED (from existing framework)";
   }
 }
 
@@ -117,11 +125,23 @@ function scorecardVerdict(
   score: number,
 ): Omit<ControlVerdictRecord, "controlId" | "controlName" | "domain" | "ref" | "evidenceHashes"> {
   if (score >= 80) {
-    return { verdict: "SATISFIED", confidence: 0.7, narrativeText: `Compliance scorecard indicates ${score}% coverage, satisfying this control.` };
+    return {
+      verdict: "SATISFIED",
+      confidence: 0.7,
+      narrativeText: `Compliance scorecard indicates ${score}% coverage, satisfying this control.`,
+    };
   } else if (score >= 55) {
-    return { verdict: "PARTIAL", confidence: 0.6, narrativeText: `Compliance scorecard indicates ${score}% coverage. Some evidence gaps remain.` };
+    return {
+      verdict: "PARTIAL",
+      confidence: 0.6,
+      narrativeText: `Compliance scorecard indicates ${score}% coverage. Some evidence gaps remain.`,
+    };
   } else {
-    return { verdict: "DEFICIENT", confidence: 0.7, narrativeText: `Compliance scorecard indicates only ${score}% coverage. Remediation required.` };
+    return {
+      verdict: "DEFICIENT",
+      confidence: 0.7,
+      narrativeText: `Compliance scorecard indicates only ${score}% coverage. Remediation required.`,
+    };
   }
 }
 
@@ -159,7 +179,9 @@ class AuditReportOrchestratorService {
     const mauritiusBridge = isMauritiusBridgeRecommended(existingFrameworks, [frameworkId]);
 
     // 3. Fetch evidence package
-    let evidencePackage: Awaited<ReturnType<typeof auditEvidencePackagingService.generatePackage>> | null = null;
+    let evidencePackage: Awaited<
+      ReturnType<typeof auditEvidencePackagingService.generatePackage>
+    > | null = null;
     try {
       evidencePackage = await auditEvidencePackagingService.generatePackage(
         Number(orgProfileId),
@@ -168,7 +190,9 @@ class AuditReportOrchestratorService {
         [frameworkId],
       );
     } catch (err: any) {
-      logger.warn(`[AuditOrchestrator] Evidence package failed, continuing with scorecard defaults: ${err?.message}`);
+      logger.warn(
+        `[AuditOrchestrator] Evidence package failed, continuing with scorecard defaults: ${err?.message}`,
+      );
     }
 
     const frameworkScore =
@@ -184,9 +208,10 @@ class AuditReportOrchestratorService {
       for (const corridor of corridors) {
         for (const rule of corridor.sharedControls) {
           if (titleLower.includes(rule.pattern.toLowerCase())) {
-            const from = corridor.sourceFrameworks
-              .filter((sf) => existingFrameworks.includes(sf))
-              .join(", ") || corridor.sourceFrameworks[0];
+            const from =
+              corridor.sourceFrameworks
+                .filter((sf) => existingFrameworks.includes(sf))
+                .join(", ") || corridor.sourceFrameworks[0];
             creditedControls.set(control.id, { from, note: rule.note });
             break;
           }
@@ -277,13 +302,16 @@ class AuditReportOrchestratorService {
     const deficientCount = verdicts.filter((v) => v.verdict === "DEFICIENT").length;
     const creditedCount = verdicts.filter((v) => v.verdict === "CREDITED").length;
     const auditedCount = satisfiedCount + partialCount + deficientCount;
-    const overallScore = auditedCount > 0
-      ? Math.round(((satisfiedCount + creditedCount * 0.9 + partialCount * 0.5) / verdicts.length) * 100)
-      : 0;
+    const overallScore =
+      auditedCount > 0
+        ? Math.round(
+            ((satisfiedCount + creditedCount * 0.9 + partialCount * 0.5) / verdicts.length) * 100,
+          )
+        : 0;
 
     logger.info(
       `[AuditOrchestrator] Report ${reportId} complete. ` +
-      `Score=${overallScore}% S=${satisfiedCount} P=${partialCount} D=${deficientCount} Credited=${creditedCount}`,
+        `Score=${overallScore}% S=${satisfiedCount} P=${partialCount} D=${deficientCount} Credited=${creditedCount}`,
     );
 
     return {
@@ -308,10 +336,7 @@ class AuditReportOrchestratorService {
   // DOCX renderer
   // ---------------------------------------------------------------------------
 
-  async renderReportDocx(
-    report: AuditReportResult,
-    orgName: string,
-  ): Promise<Buffer> {
+  async renderReportDocx(report: AuditReportResult, orgName: string): Promise<Buffer> {
     const today = new Date(report.generatedAt).toLocaleDateString("en-US", {
       year: "numeric",
       month: "long",
@@ -323,17 +348,28 @@ class AuditReportOrchestratorService {
     children.push(
       new Paragraph({ spacing: { after: 2400 } }),
       new Paragraph({
-        children: [new TextRun({ text: orgName, bold: true, size: 40, font: "Calibri", color: BRAND_COLOR })],
+        children: [
+          new TextRun({ text: orgName, bold: true, size: 40, font: "Calibri", color: BRAND_COLOR }),
+        ],
         alignment: AlignmentType.CENTER,
         spacing: { after: 240 },
       }),
       new Paragraph({
-        children: [new TextRun({ text: `${report.frameworkId} Compliance Audit Report`, bold: true, size: 56, font: "Calibri" })],
+        children: [
+          new TextRun({
+            text: `${report.frameworkId} Compliance Audit Report`,
+            bold: true,
+            size: 56,
+            font: "Calibri",
+          }),
+        ],
         alignment: AlignmentType.CENTER,
         spacing: { after: 480 },
       }),
       new Paragraph({
-        children: [new TextRun({ text: `Report ID: ${report.reportId}`, size: 22, color: "666666" })],
+        children: [
+          new TextRun({ text: `Report ID: ${report.reportId}`, size: 22, color: "666666" }),
+        ],
         alignment: AlignmentType.CENTER,
         spacing: { after: 80 },
       }),
@@ -347,11 +383,25 @@ class AuditReportOrchestratorService {
 
     // Executive summary
     children.push(
-      new Paragraph({ text: "Executive Summary", heading: HeadingLevel.HEADING_1, spacing: { after: 360 } }),
+      new Paragraph({
+        text: "Executive Summary",
+        heading: HeadingLevel.HEADING_1,
+        spacing: { after: 360 },
+      }),
       new Paragraph({
         children: [
           new TextRun({ text: "Overall Compliance Score: ", bold: true }),
-          new TextRun({ text: `${report.overallScore}%`, bold: true, color: report.overallScore >= 75 ? SATISFIED_COLOR : report.overallScore >= 55 ? PARTIAL_COLOR : DEFICIENT_COLOR, size: 32 }),
+          new TextRun({
+            text: `${report.overallScore}%`,
+            bold: true,
+            color:
+              report.overallScore >= 75
+                ? SATISFIED_COLOR
+                : report.overallScore >= 55
+                  ? PARTIAL_COLOR
+                  : DEFICIENT_COLOR,
+            size: 32,
+          }),
         ],
         spacing: { after: 240 },
       }),
@@ -365,16 +415,22 @@ class AuditReportOrchestratorService {
       { label: "SATISFIED", count: report.satisfiedCount, color: SATISFIED_COLOR },
       { label: "PARTIAL", count: report.partialCount, color: PARTIAL_COLOR },
       { label: "DEFICIENT", count: report.deficientCount, color: DEFICIENT_COLOR },
-      { label: "CREDITED (existing frameworks)", count: report.creditedCount, color: CREDITED_COLOR },
+      {
+        label: "CREDITED (existing frameworks)",
+        count: report.creditedCount,
+        color: CREDITED_COLOR,
+      },
     ];
     for (const { label, count, color } of summary) {
-      children.push(new Paragraph({
-        children: [
-          new TextRun({ text: `  ${label}: `, color, bold: true }),
-          new TextRun({ text: String(count) }),
-        ],
-        spacing: { after: 80 },
-      }));
+      children.push(
+        new Paragraph({
+          children: [
+            new TextRun({ text: `  ${label}: `, color, bold: true }),
+            new TextRun({ text: String(count) }),
+          ],
+          spacing: { after: 80 },
+        }),
+      );
     }
 
     if (report.existingFrameworks?.length) {
@@ -391,23 +447,34 @@ class AuditReportOrchestratorService {
     }
 
     if (report.mauritiusBridgeRecommended) {
-      children.push(new Paragraph({
-        children: [
-          new TextRun({ text: "Mauritius Bridge Recommended: ", bold: true, color: BRAND_COLOR }),
-          new TextRun({ text: "VAITOS framework (82% EU overlap, GDPR adequacy status) significantly shortens your path to EU compliance." }),
-        ],
-        spacing: { after: 120 },
-      }));
+      children.push(
+        new Paragraph({
+          children: [
+            new TextRun({ text: "Mauritius Bridge Recommended: ", bold: true, color: BRAND_COLOR }),
+            new TextRun({
+              text: "VAITOS framework (82% EU overlap, GDPR adequacy status) significantly shortens your path to EU compliance.",
+            }),
+          ],
+          spacing: { after: 120 },
+        }),
+      );
     }
 
     if (report.merkleRoot) {
-      children.push(new Paragraph({
-        children: [
-          new TextRun({ text: "Evidence Merkle Root: ", bold: true }),
-          new TextRun({ text: report.merkleRoot, font: "Courier New", size: 18, color: "444444" }),
-        ],
-        spacing: { after: 480 },
-      }));
+      children.push(
+        new Paragraph({
+          children: [
+            new TextRun({ text: "Evidence Merkle Root: ", bold: true }),
+            new TextRun({
+              text: report.merkleRoot,
+              font: "Courier New",
+              size: 18,
+              color: "444444",
+            }),
+          ],
+          spacing: { after: 480 },
+        }),
+      );
     }
 
     children.push(new Paragraph({ children: [new PageBreak()] }));
@@ -424,18 +491,30 @@ class AuditReportOrchestratorService {
     );
 
     children.push(
-      new Paragraph({ text: "Control Verdicts by Domain", heading: HeadingLevel.HEADING_1, spacing: { after: 360 } }),
+      new Paragraph({
+        text: "Control Verdicts by Domain",
+        heading: HeadingLevel.HEADING_1,
+        spacing: { after: 360 },
+      }),
     );
 
     for (const [domain, domainVerdicts] of Object.entries(byDomain)) {
       children.push(
-        new Paragraph({ text: domain, heading: HeadingLevel.HEADING_2, spacing: { before: 480, after: 240 } }),
+        new Paragraph({
+          text: domain,
+          heading: HeadingLevel.HEADING_2,
+          spacing: { before: 480, after: 240 },
+        }),
       );
       for (const v of domainVerdicts) {
         children.push(
           new Paragraph({
             children: [
-              new TextRun({ text: `[${verdictLabel(v.verdict)}]  `, bold: true, color: verdictColor(v.verdict) }),
+              new TextRun({
+                text: `[${verdictLabel(v.verdict)}]  `,
+                bold: true,
+                color: verdictColor(v.verdict),
+              }),
               new TextRun({ text: v.controlName, bold: true }),
               ...(v.ref ? [new TextRun({ text: `  ${v.ref}`, size: 18, color: "888888" })] : []),
             ],
@@ -448,17 +527,36 @@ class AuditReportOrchestratorService {
             indent: { left: convertInchesToTwip(0.4) },
           }),
           ...(v.creditNote
-            ? [new Paragraph({
-                children: [new TextRun({ text: `Transfer credit: ${v.creditNote}`, size: 18, italics: true, color: CREDITED_COLOR })],
-                spacing: { after: 80 },
-                indent: { left: convertInchesToTwip(0.4) },
-              })]
+            ? [
+                new Paragraph({
+                  children: [
+                    new TextRun({
+                      text: `Transfer credit: ${v.creditNote}`,
+                      size: 18,
+                      italics: true,
+                      color: CREDITED_COLOR,
+                    }),
+                  ],
+                  spacing: { after: 80 },
+                  indent: { left: convertInchesToTwip(0.4) },
+                }),
+              ]
             : []),
           new Paragraph({
             children: [
-              new TextRun({ text: `Confidence: ${Math.round(v.confidence * 100)}%`, size: 18, color: "888888" }),
+              new TextRun({
+                text: `Confidence: ${Math.round(v.confidence * 100)}%`,
+                size: 18,
+                color: "888888",
+              }),
               ...(v.evidenceHashes.length
-                ? [new TextRun({ text: `  |  Evidence: ${v.evidenceHashes.slice(0, 2).join(", ")}${v.evidenceHashes.length > 2 ? "…" : ""}`, size: 18, color: "aaaaaa" })]
+                ? [
+                    new TextRun({
+                      text: `  |  Evidence: ${v.evidenceHashes.slice(0, 2).join(", ")}${v.evidenceHashes.length > 2 ? "…" : ""}`,
+                      size: 18,
+                      color: "aaaaaa",
+                    }),
+                  ]
                 : []),
             ],
             spacing: { after: 200 },
@@ -471,7 +569,11 @@ class AuditReportOrchestratorService {
     // Appendix
     children.push(
       new Paragraph({ children: [new PageBreak()] }),
-      new Paragraph({ text: "Appendix — Report Metadata", heading: HeadingLevel.HEADING_1, spacing: { after: 360 } }),
+      new Paragraph({
+        text: "Appendix — Report Metadata",
+        heading: HeadingLevel.HEADING_1,
+        spacing: { after: 360 },
+      }),
       new Paragraph({
         children: [
           new TextRun({ text: "Total controls audited: ", bold: true }),
@@ -503,13 +605,15 @@ class AuditReportOrchestratorService {
     );
 
     if (report.merkleRoot) {
-      children.push(new Paragraph({
-        children: [
-          new TextRun({ text: "Cryptographic integrity: ", bold: true }),
-          new TextRun({ text: report.merkleRoot, font: "Courier New", size: 18 }),
-        ],
-        spacing: { after: 80 },
-      }));
+      children.push(
+        new Paragraph({
+          children: [
+            new TextRun({ text: "Cryptographic integrity: ", bold: true }),
+            new TextRun({ text: report.merkleRoot, font: "Courier New", size: 18 }),
+          ],
+          spacing: { after: 80 },
+        }),
+      );
     }
 
     const doc = new Document({

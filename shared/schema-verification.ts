@@ -1,4 +1,13 @@
-import { pgTable, varchar, text, integer, boolean, timestamp, jsonb, serial } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  varchar,
+  text,
+  integer,
+  boolean,
+  timestamp,
+  jsonb,
+  serial,
+} from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -19,7 +28,10 @@ export const merkleTrees = pgTable("merkle_trees", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const insertMerkleTreeSchema = createInsertSchema(merkleTrees).omit({ id: true, createdAt: true });
+export const insertMerkleTreeSchema = createInsertSchema(merkleTrees).omit({
+  id: true,
+  createdAt: true,
+});
 export type InsertMerkleTree = z.infer<typeof insertMerkleTreeSchema>;
 export type MerkleTree = typeof merkleTrees.$inferSelect;
 
@@ -30,12 +42,17 @@ export const merkleProofs = pgTable("merkle_proofs", {
   documentHash: varchar("document_hash", { length: 128 }).notNull(),
   documentTitle: varchar("document_title", { length: 512 }),
   documentType: varchar("document_type", { length: 128 }),
-  proofPath: jsonb("proof_path").$type<Array<{ hash: string; position: "left" | "right" }>>().notNull(),
+  proofPath: jsonb("proof_path")
+    .$type<Array<{ hash: string; position: "left" | "right" }>>()
+    .notNull(),
   verified: boolean("verified").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const insertMerkleProofSchema = createInsertSchema(merkleProofs).omit({ id: true, createdAt: true });
+export const insertMerkleProofSchema = createInsertSchema(merkleProofs).omit({
+  id: true,
+  createdAt: true,
+});
 export type InsertMerkleProof = z.infer<typeof insertMerkleProofSchema>;
 export type MerkleProof = typeof merkleProofs.$inferSelect;
 
@@ -48,7 +65,9 @@ export const anchoringCertificates = pgTable("anchoring_certificates", {
   documentHash: varchar("document_hash", { length: 128 }).notNull(),
   documentTitle: varchar("document_title", { length: 512 }),
   merkleRoot: varchar("merkle_root", { length: 128 }).notNull(),
-  proofPath: jsonb("proof_path").$type<Array<{ hash: string; position: "left" | "right" }>>().notNull(),
+  proofPath: jsonb("proof_path")
+    .$type<Array<{ hash: string; position: "left" | "right" }>>()
+    .notNull(),
   chain: varchar("chain", { length: 64 }).notNull(),
   transactionHash: varchar("transaction_hash", { length: 128 }).notNull(),
   blockNumber: varchar("block_number", { length: 32 }).notNull(),
@@ -65,7 +84,10 @@ export const anchoringCertificates = pgTable("anchoring_certificates", {
   status: varchar("status", { length: 32 }).default("confirmed"),
 });
 
-export const insertAnchoringCertificateSchema = createInsertSchema(anchoringCertificates).omit({ id: true, issuedAt: true });
+export const insertAnchoringCertificateSchema = createInsertSchema(anchoringCertificates).omit({
+  id: true,
+  issuedAt: true,
+});
 export type InsertAnchoringCertificate = z.infer<typeof insertAnchoringCertificateSchema>;
 export type AnchoringCertificate = typeof anchoringCertificates.$inferSelect;
 
@@ -75,7 +97,8 @@ export const bitcoinAnchors = pgTable("bitcoin_anchors", {
   anchorType: varchar("anchor_type", { length: 32 }).notNull().default("meta_root"),
   merkleRoot: varchar("merkle_root", { length: 128 }).notNull(),
   metaMerkleRoot: varchar("meta_merkle_root", { length: 128 }),
-  metaProofPath: jsonb("meta_proof_path").$type<Array<{ hash: string; position: "left" | "right" }>>(),
+  metaProofPath:
+    jsonb("meta_proof_path").$type<Array<{ hash: string; position: "left" | "right" }>>(),
   bitcoinTxId: varchar("bitcoin_tx_id", { length: 128 }),
   bitcoinBlockHeight: integer("bitcoin_block_height"),
   bitcoinBlockHash: varchar("bitcoin_block_hash", { length: 128 }),
@@ -92,7 +115,10 @@ export const bitcoinAnchors = pgTable("bitcoin_anchors", {
   confirmedAt: timestamp("confirmed_at"),
 });
 
-export const insertBitcoinAnchorSchema = createInsertSchema(bitcoinAnchors).omit({ id: true, createdAt: true });
+export const insertBitcoinAnchorSchema = createInsertSchema(bitcoinAnchors).omit({
+  id: true,
+  createdAt: true,
+});
 export type InsertBitcoinAnchor = z.infer<typeof insertBitcoinAnchorSchema>;
 export type BitcoinAnchor = typeof bitcoinAnchors.$inferSelect;
 
@@ -104,18 +130,27 @@ export const evidenceVerificationPackages = pgTable("evidence_verification_packa
   documentTitle: varchar("document_title", { length: 512 }),
   documentType: varchar("document_type", { length: 128 }),
   tenantMerkleRoot: varchar("tenant_merkle_root", { length: 128 }).notNull(),
-  tenantProofPath: jsonb("tenant_proof_path").$type<Array<{ hash: string; position: "left" | "right" }>>().notNull(),
+  tenantProofPath: jsonb("tenant_proof_path")
+    .$type<Array<{ hash: string; position: "left" | "right" }>>()
+    .notNull(),
   metaMerkleRoot: varchar("meta_merkle_root", { length: 128 }),
-  metaProofPath: jsonb("meta_proof_path").$type<Array<{ hash: string; position: "left" | "right" }>>(),
+  metaProofPath:
+    jsonb("meta_proof_path").$type<Array<{ hash: string; position: "left" | "right" }>>(),
   bitcoinAnchorId: integer("bitcoin_anchor_id"),
   bitcoinTxId: varchar("bitcoin_tx_id", { length: 128 }),
   bitcoinBlockHeight: integer("bitcoin_block_height"),
-  verificationStatus: varchar("verification_status", { length: 32 }).notNull().default("unanchored"),
+  verificationStatus: varchar("verification_status", { length: 32 })
+    .notNull()
+    .default("unanchored"),
   isSimulated: boolean("is_simulated").notNull().default(false),
   packageJson: jsonb("package_json").$type<Record<string, unknown>>(),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const insertEvidenceVerificationPackageSchema = createInsertSchema(evidenceVerificationPackages).omit({ id: true, createdAt: true });
-export type InsertEvidenceVerificationPackage = z.infer<typeof insertEvidenceVerificationPackageSchema>;
+export const insertEvidenceVerificationPackageSchema = createInsertSchema(
+  evidenceVerificationPackages,
+).omit({ id: true, createdAt: true });
+export type InsertEvidenceVerificationPackage = z.infer<
+  typeof insertEvidenceVerificationPackageSchema
+>;
 export type EvidenceVerificationPackage = typeof evidenceVerificationPackages.$inferSelect;

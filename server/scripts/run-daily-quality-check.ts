@@ -131,7 +131,9 @@ async function sendSlackAlert(alert: any) {
       log(`    ✅ Slack notification sent for ${alert.template_name}`, colors.green);
     } else {
       log(`    ❌ Slack notification failed: ${response.statusText}`, colors.red);
-      logger.warn(`Slack webhook returned status ${response.status} for alert ${alert.template_name}`);
+      logger.warn(
+        `Slack webhook returned status ${response.status} for alert ${alert.template_name}`,
+      );
     }
   } catch (error: any) {
     log(`    ❌ Slack notification error: ${error.message}`, colors.red);
@@ -159,7 +161,7 @@ async function sendEmailAlert(alert: any) {
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #1a1a2e;">AI Quality Monitoring Alert</h2>
         
-        <div style="background: ${alert.severity === 'critical' ? '#ffebee' : alert.severity === 'high' ? '#fff3e0' : '#f5f5f5'}; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid ${alert.severity === 'critical' ? '#d63031' : alert.severity === 'high' ? '#ff9800' : '#2196f3'};">
+        <div style="background: ${alert.severity === "critical" ? "#ffebee" : alert.severity === "high" ? "#fff3e0" : "#f5f5f5"}; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid ${alert.severity === "critical" ? "#d63031" : alert.severity === "high" ? "#ff9800" : "#2196f3"};">
           <h3 style="color: #1a1a2e; margin-top: 0;">${alert.severity.toUpperCase()}: ${alert.metric}</h3>
           <p style="margin: 10px 0;"><strong>Template:</strong> ${alert.template_name} v${alert.template_version}</p>
           <p style="margin: 10px 0;"><strong>Current Value:</strong> ${alert.current_value}</p>
@@ -197,10 +199,13 @@ async function sendEmailAlert(alert: any) {
 
 async function sendPagerDutyAlert(alert: any) {
   try {
-    const { pagerDutyService } = await import('../services/pagerDutyService');
+    const { pagerDutyService } = await import("../services/pagerDutyService");
 
     if (!pagerDutyService.isEnabled()) {
-      log("  ⚠️  PagerDuty not configured (PAGERDUTY_INTEGRATION_KEY or PAGERDUTY_ROUTING_KEY)", colors.yellow);
+      log(
+        "  ⚠️  PagerDuty not configured (PAGERDUTY_INTEGRATION_KEY or PAGERDUTY_ROUTING_KEY)",
+        colors.yellow,
+      );
       return;
     }
 
@@ -213,8 +218,8 @@ async function sendPagerDutyAlert(alert: any) {
       {
         severity: alert.severity,
         category: alert.category,
-        timestamp: new Date().toISOString()
-      }
+        timestamp: new Date().toISOString(),
+      },
     );
 
     if (result.success) {
@@ -254,7 +259,10 @@ async function runDailyQualityCheck() {
     log(`📋 Summary:`, colors.cyan);
     log(`  Templates Checked: ${report.templates_checked}`, colors.reset);
     log(`  Total Alerts: ${report.total_alerts}`, colors.reset);
-    log(`  Critical: ${report.critical_alerts}`, report.critical_alerts > 0 ? colors.red : colors.green);
+    log(
+      `  Critical: ${report.critical_alerts}`,
+      report.critical_alerts > 0 ? colors.red : colors.green,
+    );
     log(`  High: ${report.high_alerts}`, report.high_alerts > 0 ? colors.yellow : colors.green);
     log(`\n`, colors.reset);
 
@@ -322,7 +330,6 @@ async function runDailyQualityCheck() {
     } else {
       log("✅ No critical or high alerts - All systems operating normally", colors.green);
     }
-
   } catch (error: any) {
     log("\n" + "=".repeat(80), colors.red);
     log(`  ❌ Daily quality check FAILED`, colors.red);

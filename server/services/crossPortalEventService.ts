@@ -19,16 +19,38 @@ import { forensicLedgerService } from "./forensicLedgerService";
 import { sovereigntyPulseAgent } from "./sovereigntyPulseAgent";
 import { secopsAgent } from "./secopsAgent";
 
-type EventTopic = 
-  | "org.created" | "org.updated" | "org.provisioned" | "org.suspended" | "org.deleted"
-  | "partner.registered" | "partner.tier_changed" | "partner.suspended"
-  | "submission.created" | "submission.approved" | "submission.rejected" | "submission.provisioned"
-  | "escalation.created" | "escalation.assigned" | "escalation.escalated" | "escalation.resolved"
-  | "lifecycle.stage_changed" | "lifecycle.task_completed" | "lifecycle.checkpoint_reached"
-  | "trustcenter.published" | "trustcenter.updated"
-  | "notification.created" | "notification.read"
-  | "ticket.created" | "ticket.updated" | "ticket.escalated" | "ticket.resolved" | "ticket.comment_added"
-  | "customer.activity" | "customer.churn_risk_changed" | "customer.alert_triggered"
+type EventTopic =
+  | "org.created"
+  | "org.updated"
+  | "org.provisioned"
+  | "org.suspended"
+  | "org.deleted"
+  | "partner.registered"
+  | "partner.tier_changed"
+  | "partner.suspended"
+  | "submission.created"
+  | "submission.approved"
+  | "submission.rejected"
+  | "submission.provisioned"
+  | "escalation.created"
+  | "escalation.assigned"
+  | "escalation.escalated"
+  | "escalation.resolved"
+  | "lifecycle.stage_changed"
+  | "lifecycle.task_completed"
+  | "lifecycle.checkpoint_reached"
+  | "trustcenter.published"
+  | "trustcenter.updated"
+  | "notification.created"
+  | "notification.read"
+  | "ticket.created"
+  | "ticket.updated"
+  | "ticket.escalated"
+  | "ticket.resolved"
+  | "ticket.comment_added"
+  | "customer.activity"
+  | "customer.churn_risk_changed"
+  | "customer.alert_triggered"
   | "compliance.cross_border_signal"
   | "remediation.plan_activated"
   | "remediation.task_completed"
@@ -54,14 +76,18 @@ type EventTopic =
   | "agent.remediation.completed"
   | "agent.briefing.generated"
   | "agent.sentinel.drift_detected"
-  | "deal.created" | "deal.stage_changed"
+  | "deal.created"
+  | "deal.stage_changed"
   | "mdf.decided"
   | "commission.status_changed"
-  | "billing.invoice_voided" | "billing.payment_refunded"
-  | "incident.updated" | "incident.closed"
+  | "billing.invoice_voided"
+  | "billing.payment_refunded"
+  | "incident.updated"
+  | "incident.closed"
   // Socio-economic / Griot intelligence topics
   | "socio_economic.shift"
-  | "justification.generated" | "justification.refused";
+  | "justification.generated"
+  | "justification.refused";
 
 interface SSEClient {
   id: string;
@@ -108,7 +134,7 @@ class CrossPortalEventService {
       sourceOrgId?: string;
       correlationId?: string;
       causationId?: string;
-    } = {}
+    } = {},
   ): Promise<PlatformEvent | null> {
     // RE-ENTRANCY GUARD: Prevent infinite loops during event lifecycle
     if (this.isPublishing && (topic.includes("alert") || topic.includes("flagged"))) {
@@ -118,72 +144,84 @@ class CrossPortalEventService {
 
     this.isPublishing = true;
     try {
-      const agentId = options.sourceUserId?.startsWith("AGENT:") 
-      ? options.sourceUserId.replace("AGENT:", "") 
-      : "system";
+      const agentId = options.sourceUserId?.startsWith("AGENT:")
+        ? options.sourceUserId.replace("AGENT:", "")
+        : "system";
 
-    // [SecOps: Intent Auditor] Verify behavioral zero trust before processing
-    const isAuthorized = await intentAuditorAgent.verifyIntent(agentId, topic, payload);
-    if (!isAuthorized) {
-      throw new Error(`Unauthorized agentic intent detected for topic: ${topic}`);
-    }
-
-    // [SecOps: Triage Layer] Classify signal and suppress noise
-    const triage = await triageSupervisorAgent.triageSignal(topic, payload);
-    if (triage.isNoise) {
-      logger.info(`[CrossPortalEventService] Suppressing signal marked as NOISE: ${topic}`);
-      return null;
-    }
-
-    // [SecOps: Sovereignty Pulse] Enforce data residency (NDPA/GDPR)
-    // Skip residency check for:
-    //  - the signal that REPORTS residency violations (avoids infinite recursion)
-    //  - platform/system topics (system.*) which carry no tenant data
-    //  - the virtual "global" platform org (not a real tenant)
-    const isPlatformInternal =
-      topic === "compliance.cross_border_signal" ||
-      topic.startsWith("system.") ||
-      options.sourceOrgId === "global";
-    if (options.sourceOrgId && !isPlatformInternal) {
-      // In production, we'd fetch the org profile to determine jurisdiction
-      const jurisdiction = sovereigntyPulseAgent.mapOrgToJurisdiction({ headquartersCountry: "NG" });
-      const result = await sovereigntyPulseAgent.verifySovereignty(options.sourceOrgId, jurisdiction, process.env.COMPUTE_NODE_ID || "US-EAST-01", !!payload.isDrill);
-
-      if (!result.compliant && !payload.isDrill) {
-        throw new Error(`Data residency violation: Cannot process [${jurisdiction}] data on current node. ${result.healedNode ? `Recommended node: ${result.healedNode}` : ""}`);
-      } else if (!result.compliant && payload.isDrill) {
-        logger.warn(`[Drill] Data residency violation detected but permitted for scenario: ${payload.scenario || "unnamed"}`);
+      // [SecOps: Intent Auditor] Verify behavioral zero trust before processing
+      const isAuthorized = await intentAuditorAgent.verifyIntent(agentId, topic, payload);
+      if (!isAuthorized) {
+        throw new Error(`Unauthorized agentic intent detected for topic: ${topic}`);
       }
-    }
 
-    const eventData: InsertPlatformEvent = {
-      topic: topic as InsertPlatformEvent["topic"],
-      payload,
-      sourcePortal: options.sourcePortal || "admin",
-      sourceUserId: options.sourceUserId,
-      sourceOrgId: options.sourceOrgId,
-      status: "pending",
-      correlationId: options.correlationId,
-      causationId: options.causationId,
-      retryCount: 0,
-    };
+      // [SecOps: Triage Layer] Classify signal and suppress noise
+      const triage = await triageSupervisorAgent.triageSignal(topic, payload);
+      if (triage.isNoise) {
+        logger.info(`[CrossPortalEventService] Suppressing signal marked as NOISE: ${topic}`);
+        return null;
+      }
 
-    const [event] = await db.insert(platformEvents).values(eventData).returning();
+      // [SecOps: Sovereignty Pulse] Enforce data residency (NDPA/GDPR)
+      // Skip residency check for:
+      //  - the signal that REPORTS residency violations (avoids infinite recursion)
+      //  - platform/system topics (system.*) which carry no tenant data
+      //  - the virtual "global" platform org (not a real tenant)
+      const isPlatformInternal =
+        topic === "compliance.cross_border_signal" ||
+        topic.startsWith("system.") ||
+        options.sourceOrgId === "global";
+      if (options.sourceOrgId && !isPlatformInternal) {
+        // In production, we'd fetch the org profile to determine jurisdiction
+        const jurisdiction = sovereigntyPulseAgent.mapOrgToJurisdiction({
+          headquartersCountry: "NG",
+        });
+        const result = await sovereigntyPulseAgent.verifySovereignty(
+          options.sourceOrgId,
+          jurisdiction,
+          process.env.COMPUTE_NODE_ID || "US-EAST-01",
+          !!payload.isDrill,
+        );
 
-    await this.notifySubscribers(event);
-    this.broadcastToSSEClients(event);
+        if (!result.compliant && !payload.isDrill) {
+          throw new Error(
+            `Data residency violation: Cannot process [${jurisdiction}] data on current node. ${result.healedNode ? `Recommended node: ${result.healedNode}` : ""}`,
+          );
+        } else if (!result.compliant && payload.isDrill) {
+          logger.warn(
+            `[Drill] Data residency violation detected but permitted for scenario: ${payload.scenario || "unnamed"}`,
+          );
+        }
+      }
 
-    await db.update(platformEvents)
-      .set({ status: "completed", processedAt: new Date() })
-      .where(eq(platformEvents.id, event.id));
+      const eventData: InsertPlatformEvent = {
+        topic: topic as InsertPlatformEvent["topic"],
+        payload,
+        sourcePortal: options.sourcePortal || "admin",
+        sourceUserId: options.sourceUserId,
+        sourceOrgId: options.sourceOrgId,
+        status: "pending",
+        correlationId: options.correlationId,
+        causationId: options.causationId,
+        retryCount: 0,
+      };
 
-    // [SecOps: Forensic Time-Traveler] Log every agentic decision immutably
-    await forensicLedgerService.logAgentDecision(
-      agentId,
-      `PUBLISH:${topic}`,
-      { payload, triage, sourcePortal: options.sourcePortal },
-      options.sourceOrgId
-    );
+      const [event] = await db.insert(platformEvents).values(eventData).returning();
+
+      await this.notifySubscribers(event);
+      this.broadcastToSSEClients(event);
+
+      await db
+        .update(platformEvents)
+        .set({ status: "completed", processedAt: new Date() })
+        .where(eq(platformEvents.id, event.id));
+
+      // [SecOps: Forensic Time-Traveler] Log every agentic decision immutably
+      await forensicLedgerService.logAgentDecision(
+        agentId,
+        `PUBLISH:${topic}`,
+        { payload, triage, sourcePortal: options.sourcePortal },
+        options.sourceOrgId,
+      );
 
       return event;
     } finally {
@@ -196,8 +234,10 @@ class CrossPortalEventService {
    * Part of the Neural Compliance Network Predictive Layer.
    */
   async emitCrossBorderSignal(signal: Partial<CrossBorderSignal>): Promise<PlatformEvent> {
-    logger.info(`[CrossBorderSignal] Emitting signal for control: ${signal.sourceControlId} in org: ${signal.orgProfileId}`);
-    
+    logger.info(
+      `[CrossBorderSignal] Emitting signal for control: ${signal.sourceControlId} in org: ${signal.orgProfileId}`,
+    );
+
     return this.publishEvent("compliance.cross_border_signal", signal as Record<string, unknown>, {
       sourcePortal: "compliance-engine",
       sourceOrgId: signal.orgProfileId,
@@ -217,20 +257,26 @@ class CrossPortalEventService {
       userId: string;
       portal: string;
       intentContext?: string;
-    }
+    },
   ): Promise<PlatformEvent> {
-    logger.info(`[StateChange] ${topic} for Org [${options.orgId}]. Intent: ${options.intentContext}`);
+    logger.info(
+      `[StateChange] ${topic} for Org [${options.orgId}]. Intent: ${options.intentContext}`,
+    );
 
-    return this.publishEvent(topic, {
-      before,
-      after,
-      intentContext: options.intentContext || "standard_operation",
-      diff: this.calculatePayloadDiff(before, after)
-    }, {
-      sourceOrgId: options.orgId,
-      sourceUserId: options.userId,
-      sourcePortal: options.portal
-    });
+    return this.publishEvent(
+      topic,
+      {
+        before,
+        after,
+        intentContext: options.intentContext || "standard_operation",
+        diff: this.calculatePayloadDiff(before, after),
+      },
+      {
+        sourceOrgId: options.orgId,
+        sourceUserId: options.userId,
+        sourcePortal: options.portal,
+      },
+    );
   }
 
   private calculatePayloadDiff(before: any, after: any): any {
@@ -245,13 +291,10 @@ class CrossPortalEventService {
   }
 
   private async notifySubscribers(event: PlatformEvent): Promise<void> {
-    const subscriptions = await db.select().from(eventSubscriptions)
-      .where(
-        and(
-          eq(eventSubscriptions.topic, event.topic),
-          eq(eventSubscriptions.enabled, true)
-        )
-      );
+    const subscriptions = await db
+      .select()
+      .from(eventSubscriptions)
+      .where(and(eq(eventSubscriptions.topic, event.topic), eq(eventSubscriptions.enabled, true)));
 
     for (const subscription of subscriptions) {
       if (subscription.orgProfileId && subscription.orgProfileId !== event.sourceOrgId) {
@@ -260,24 +303,30 @@ class CrossPortalEventService {
 
       try {
         await this.deliverToSubscription(subscription, event);
-        await db.update(eventSubscriptions)
+        await db
+          .update(eventSubscriptions)
           .set({ lastTriggeredAt: new Date(), updatedAt: new Date() })
           .where(eq(eventSubscriptions.id, subscription.id));
       } catch (error) {
-        logger.error(`Failed to deliver event ${event.id} to subscription ${subscription.id}:`, error);
+        logger.error(
+          `Failed to deliver event ${event.id} to subscription ${subscription.id}:`,
+          error,
+        );
         if (event.retryCount && event.retryCount < (subscription.maxRetries || 3)) {
-          await db.update(platformEvents)
-            .set({ 
-              status: "retrying", 
+          await db
+            .update(platformEvents)
+            .set({
+              status: "retrying",
               retryCount: (event.retryCount || 0) + 1,
-              errorMessage: error instanceof Error ? error.message : String(error)
+              errorMessage: error instanceof Error ? error.message : String(error),
             })
             .where(eq(platformEvents.id, event.id));
         } else {
-          await db.update(platformEvents)
-            .set({ 
+          await db
+            .update(platformEvents)
+            .set({
               status: "failed",
-              errorMessage: error instanceof Error ? error.message : String(error)
+              errorMessage: error instanceof Error ? error.message : String(error),
             })
             .where(eq(platformEvents.id, event.id));
         }
@@ -286,7 +335,7 @@ class CrossPortalEventService {
 
     // [Mission Control: Neural Bridge] Direct link for cross-border signals
     if (event.topic === "compliance.cross_border_signal") {
-      processComplianceSignal(event.payload as unknown as CrossBorderSignal).catch(err => {
+      processComplianceSignal(event.payload as unknown as CrossBorderSignal).catch((err) => {
         logger.error("[CrossPortalEventService] Shadow Audit Bridge failed:", err);
       });
     }
@@ -298,12 +347,18 @@ class CrossPortalEventService {
         try {
           const result = callback(event.payload);
           if (result instanceof Promise) {
-            result.catch(err => {
-              logger.error(`[CrossPortalEventService] Async in-memory subscriber failed for topic ${event.topic}:`, err);
+            result.catch((err) => {
+              logger.error(
+                `[CrossPortalEventService] Async in-memory subscriber failed for topic ${event.topic}:`,
+                err,
+              );
             });
           }
         } catch (err) {
-          logger.error(`[CrossPortalEventService] Sync in-memory subscriber failed for topic ${event.topic}:`, err);
+          logger.error(
+            `[CrossPortalEventService] Sync in-memory subscriber failed for topic ${event.topic}:`,
+            err,
+          );
         }
       }
     }
@@ -319,16 +374,23 @@ class CrossPortalEventService {
     logger.info(`[CrossPortalEventService] New in-memory subscriber for topic: ${topic}`);
   }
 
-  private async deliverToSubscription(subscription: EventSubscription, event: PlatformEvent): Promise<void> {
+  private async deliverToSubscription(
+    subscription: EventSubscription,
+    event: PlatformEvent,
+  ): Promise<void> {
     switch (subscription.targetType) {
       case "webhook":
         await this.deliverWebhook(subscription.targetRef, event);
         break;
       case "automation":
-        logger.info(`[Automation] Triggering automation rule: ${subscription.targetRef} for event: ${event.id}`);
+        logger.info(
+          `[Automation] Triggering automation rule: ${subscription.targetRef} for event: ${event.id}`,
+        );
         break;
       case "notification":
-        logger.info(`[Notification] Creating notification for target: ${subscription.targetRef} for event: ${event.id}`);
+        logger.info(
+          `[Notification] Creating notification for target: ${subscription.targetRef} for event: ${event.id}`,
+        );
         break;
       case "email":
         logger.info(`[Email] Sending email to: ${subscription.targetRef} for event: ${event.id}`);
@@ -338,7 +400,7 @@ class CrossPortalEventService {
 
   private async deliverWebhook(webhookId: string, event: PlatformEvent): Promise<void> {
     const [webhook] = await db.select().from(webhooks).where(eq(webhooks.id, webhookId));
-    
+
     if (!webhook || !webhook.isActive) {
       logger.info(`[Webhook] Webhook ${webhookId} not found or inactive`);
       return;
@@ -358,7 +420,10 @@ class CrossPortalEventService {
         headers: {
           "Content-Type": "application/json",
           "X-Webhook-Event": event.topic,
-          "X-Webhook-Signature": this.generateSignature(JSON.stringify(payload), webhook.secret || ""),
+          "X-Webhook-Signature": this.generateSignature(
+            JSON.stringify(payload),
+            webhook.secret || "",
+          ),
         },
         body: JSON.stringify(payload),
       });
@@ -411,16 +476,18 @@ class CrossPortalEventService {
     logger.info(`[SSE] Client disconnected: ${id}, total clients: ${this.sseClients.size}`);
   }
 
-  async getEvents(filters: {
-    topic?: string;
-    sourcePortal?: string;
-    sourceOrgId?: string;
-    startDate?: Date;
-    endDate?: Date;
-    status?: string;
-    limit?: number;
-    offset?: number;
-  } = {}): Promise<{ events: PlatformEvent[]; total: number }> {
+  async getEvents(
+    filters: {
+      topic?: string;
+      sourcePortal?: string;
+      sourceOrgId?: string;
+      startDate?: Date;
+      endDate?: Date;
+      status?: string;
+      limit?: number;
+      offset?: number;
+    } = {},
+  ): Promise<{ events: PlatformEvent[]; total: number }> {
     const conditions = [];
 
     if (filters.topic) {
@@ -444,11 +511,14 @@ class CrossPortalEventService {
 
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
-    const [countResult] = await db.select({ count: sql<number>`count(*)::int` })
+    const [countResult] = await db
+      .select({ count: sql<number>`count(*)::int` })
       .from(platformEvents)
       .where(whereClause);
 
-    const events = await db.select().from(platformEvents)
+    const events = await db
+      .select()
+      .from(platformEvents)
       .where(whereClause)
       .orderBy(desc(platformEvents.createdAt))
       .limit(filters.limit || 50)
@@ -464,7 +534,9 @@ class CrossPortalEventService {
 
   async getSubscriptions(orgProfileId?: string): Promise<EventSubscription[]> {
     if (orgProfileId) {
-      return db.select().from(eventSubscriptions)
+      return db
+        .select()
+        .from(eventSubscriptions)
         .where(eq(eventSubscriptions.orgProfileId, orgProfileId))
         .orderBy(desc(eventSubscriptions.createdAt));
     }
@@ -472,13 +544,19 @@ class CrossPortalEventService {
   }
 
   async getSubscription(id: string): Promise<EventSubscription | undefined> {
-    const [subscription] = await db.select().from(eventSubscriptions)
+    const [subscription] = await db
+      .select()
+      .from(eventSubscriptions)
       .where(eq(eventSubscriptions.id, id));
     return subscription;
   }
 
-  async updateSubscription(id: string, data: Partial<EventSubscription>): Promise<EventSubscription | undefined> {
-    const [updated] = await db.update(eventSubscriptions)
+  async updateSubscription(
+    id: string,
+    data: Partial<EventSubscription>,
+  ): Promise<EventSubscription | undefined> {
+    const [updated] = await db
+      .update(eventSubscriptions)
       .set({ ...data, updatedAt: new Date() })
       .where(eq(eventSubscriptions.id, id))
       .returning();
@@ -528,7 +606,11 @@ class CrossPortalEventService {
       },
       {
         topic: "escalation.created",
-        payload: { escalationId: "esc-001", severity: "high", description: "DSAR deadline approaching" },
+        payload: {
+          escalationId: "esc-001",
+          severity: "high",
+          description: "DSAR deadline approaching",
+        },
         sourcePortal: "tenant",
         status: "completed",
       },

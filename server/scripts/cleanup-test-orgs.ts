@@ -1,11 +1,11 @@
 async function run() {
-  const { db } = await import('../db');
-  const { sql } = await import('drizzle-orm');
-  const { logger } = await import('../logger');
+  const { db } = await import("../db");
+  const { sql } = await import("drizzle-orm");
+  const { logger } = await import("../logger");
 
-  const HALOGATE_ORG_ID = process.env.HALOGATE_ORG_ID || 'db48dd9f-cc7d-4e65-85cd-88d7935589c5';
+  const HALOGATE_ORG_ID = process.env.HALOGATE_ORG_ID || "db48dd9f-cc7d-4e65-85cd-88d7935589c5";
 
-  logger.info('=== Test Org Cleanup ===');
+  logger.info("=== Test Org Cleanup ===");
   logger.info(`Keeping Halogate org: ${HALOGATE_ORG_ID}`);
 
   const fks = await db.execute(sql`
@@ -25,7 +25,9 @@ async function run() {
   for (const { table_name, column_name } of refs) {
     try {
       const result = await db.execute(
-        sql.raw(`DELETE FROM "${table_name}" WHERE "${column_name}" != '${HALOGATE_ORG_ID}' AND "${column_name}" IS NOT NULL`)
+        sql.raw(
+          `DELETE FROM "${table_name}" WHERE "${column_name}" != '${HALOGATE_ORG_ID}' AND "${column_name}" IS NOT NULL`,
+        ),
       );
       const count = (result as any).rowCount || 0;
       if (count > 0) {
@@ -33,7 +35,7 @@ async function run() {
         totalDeleted += count;
       }
     } catch (err: any) {
-      if (err.code === '23503') {
+      if (err.code === "23503") {
         errors.push(`${table_name}: FK constraint — will retry`);
       } else {
         errors.push(`${table_name}: ${err.message?.slice(0, 80)}`);
@@ -46,7 +48,9 @@ async function run() {
     for (const { table_name, column_name } of refs) {
       try {
         const result = await db.execute(
-          sql.raw(`DELETE FROM "${table_name}" WHERE "${column_name}" != '${HALOGATE_ORG_ID}' AND "${column_name}" IS NOT NULL`)
+          sql.raw(
+            `DELETE FROM "${table_name}" WHERE "${column_name}" != '${HALOGATE_ORG_ID}' AND "${column_name}" IS NOT NULL`,
+          ),
         );
         const count = (result as any).rowCount || 0;
         if (count > 0) {
@@ -54,7 +58,7 @@ async function run() {
           totalDeleted += count;
         }
       } catch (err: any) {
-        if ((err as any).code !== '23503') {
+        if ((err as any).code !== "23503") {
           logger.error(`  SKIP ${table_name}: ${err.message?.slice(0, 80)}`);
         }
       }
@@ -62,20 +66,22 @@ async function run() {
   }
 
   const orgResult = await db.execute(
-    sql`DELETE FROM org_profiles WHERE id != ${HALOGATE_ORG_ID} RETURNING id`
+    sql`DELETE FROM org_profiles WHERE id != ${HALOGATE_ORG_ID} RETURNING id`,
   );
   const orgsDeleted = ((orgResult as any).rows || orgResult).length;
   logger.info(`\nDeleted ${orgsDeleted} test org_profiles`);
   logger.info(`Total rows cleaned: ${totalDeleted + orgsDeleted}`);
 
   const remaining = await db.execute(sql`SELECT id, org_name FROM org_profiles`);
-  logger.info('\nRemaining orgs:');
-  ((remaining as any).rows || remaining).forEach((r: any) => logger.info(`  ${r.id} — ${r.org_name}`));
+  logger.info("\nRemaining orgs:");
+  ((remaining as any).rows || remaining).forEach((r: any) =>
+    logger.info(`  ${r.id} — ${r.org_name}`),
+  );
 
   process.exit(0);
 }
 
-run().catch(e => {
-  console.error('FATAL:', e);
+run().catch((e) => {
+  console.error("FATAL:", e);
   process.exit(1);
 });

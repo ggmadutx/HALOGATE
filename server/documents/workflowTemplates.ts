@@ -1,7 +1,7 @@
 import { logger } from "../logger";
 /**
  * Workflow Templates Library
- * 
+ *
  * Comprehensive workflow template definitions covering all key compliance areas:
  * - Vendor Management
  * - DSAR Processing
@@ -92,7 +92,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
   {
     id: "wf-vendor-onboarding",
     name: "New Vendor Onboarding",
-    description: "Complete onboarding workflow for new vendors including security questionnaire, contract review, DPA signing, and system access provisioning.",
+    description:
+      "Complete onboarding workflow for new vendors including security questionnaire, contract review, DPA signing, and system access provisioning.",
     category: "vendor",
     triggerType: "manual",
     estimatedDuration: "5-10 days",
@@ -101,14 +102,21 @@ export const workflowTemplates: WorkflowTemplate[] = [
         id: "vo-1",
         name: "Initial Vendor Request",
         type: "form",
-        description: "Capture vendor details, business justification, and data handling requirements",
+        description:
+          "Capture vendor details, business justification, and data handling requirements",
         assigneeRole: "business_owner",
         slaHours: 24,
         config: {
           required: true,
-          formFields: ["vendorName", "businessJustification", "dataCategories", "processingPurpose", "contractValue"],
-          outputs: ["vendorProfile"]
-        }
+          formFields: [
+            "vendorName",
+            "businessJustification",
+            "dataCategories",
+            "processingPurpose",
+            "contractValue",
+          ],
+          outputs: ["vendorProfile"],
+        },
       },
       {
         id: "vo-2",
@@ -120,8 +128,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           notificationTemplate: "vendor_security_questionnaire",
           integrationTarget: "email",
-          outputs: ["questionnaireId"]
-        }
+          outputs: ["questionnaireId"],
+        },
       },
       {
         id: "vo-3",
@@ -134,8 +142,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["securityScore", "riskLevel", "findings", "recommendations"],
           dependencies: ["vo-2"],
-          outputs: ["securityAssessment"]
-        }
+          outputs: ["securityAssessment"],
+        },
       },
       {
         id: "vo-4",
@@ -147,8 +155,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           formFields: ["contractTerms", "liabilityClause", "terminationClause", "amendments"],
-          outputs: ["contractReview"]
-        }
+          outputs: ["contractReview"],
+        },
       },
       {
         id: "vo-5",
@@ -160,8 +168,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           formFields: ["dpaTemplate", "dataCategories", "processingPurposes", "subprocessors"],
-          outputs: ["dpaDocument"]
-        }
+          outputs: ["dpaDocument"],
+        },
       },
       {
         id: "vo-6",
@@ -175,8 +183,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           approvers: ["legal_counsel", "vendor_manager"],
           integrationTarget: "docusign",
           dependencies: ["vo-5"],
-          outputs: ["signedDpa"]
-        }
+          outputs: ["signedDpa"],
+        },
       },
       {
         id: "vo-7",
@@ -189,8 +197,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           approvers: ["privacy_officer", "ciso"],
           dependencies: ["vo-3", "vo-4", "vo-6"],
-          outputs: ["vendorApproval"]
-        }
+          outputs: ["vendorApproval"],
+        },
       },
       {
         id: "vo-8",
@@ -203,8 +211,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["accessLevel", "systems", "credentials"],
           dependencies: ["vo-7"],
-          outputs: ["accessCredentials"]
-        }
+          outputs: ["accessCredentials"],
+        },
       },
       {
         id: "vo-9",
@@ -215,15 +223,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 1,
         config: {
           notificationTemplate: "vendor_onboarding_complete",
-          dependencies: ["vo-8"]
-        }
-      }
-    ]
+          dependencies: ["vo-8"],
+        },
+      },
+    ],
   },
   {
     id: "wf-vendor-risk-assessment",
     name: "Vendor Risk Assessment",
-    description: "Comprehensive risk assessment workflow for existing vendors including risk scoring, due diligence, and approval process.",
+    description:
+      "Comprehensive risk assessment workflow for existing vendors including risk scoring, due diligence, and approval process.",
     category: "vendor",
     triggerType: "scheduled",
     estimatedDuration: "3-5 days",
@@ -237,8 +246,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 1,
         config: {
           notificationTemplate: "vendor_risk_assessment_request",
-          outputs: ["assessmentId"]
-        }
+          outputs: ["assessmentId"],
+        },
       },
       {
         id: "vra-2",
@@ -250,8 +259,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["securityControls", "dataHandling", "incidentHistory", "certifications"],
           dependencies: ["vra-1"],
-          outputs: ["vendorResponses"]
-        }
+          outputs: ["vendorResponses"],
+        },
       },
       {
         id: "vra-3",
@@ -263,8 +272,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           automationScript: "calculateVendorRiskScore",
           dependencies: ["vra-2"],
-          outputs: ["riskScore", "riskLevel"]
-        }
+          outputs: ["riskScore", "riskLevel"],
+        },
       },
       {
         id: "vra-4",
@@ -277,8 +286,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           conditions: { riskLevel: ["medium", "high"] },
           formFields: ["dueDiligenceFindings", "mitigationActions", "recommendations"],
           dependencies: ["vra-3"],
-          outputs: ["dueDiligenceReport"]
-        }
+          outputs: ["dueDiligenceReport"],
+        },
       },
       {
         id: "vra-5",
@@ -291,8 +300,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           approvers: ["privacy_officer"],
           dependencies: ["vra-4"],
-          outputs: ["assessmentDecision"]
-        }
+          outputs: ["assessmentDecision"],
+        },
       },
       {
         id: "vra-6",
@@ -305,15 +314,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
           conditions: { assessmentDecision: "conditional_approval" },
           formFields: ["remediationActions", "timeline", "responsibleParty"],
           dependencies: ["vra-5"],
-          outputs: ["remediationPlan"]
-        }
-      }
-    ]
+          outputs: ["remediationPlan"],
+        },
+      },
+    ],
   },
   {
     id: "wf-vendor-contract-renewal",
     name: "Vendor Contract Renewal",
-    description: "Workflow for reviewing and renewing vendor contracts including renegotiation and approval process.",
+    description:
+      "Workflow for reviewing and renewing vendor contracts including renegotiation and approval process.",
     category: "vendor",
     triggerType: "scheduled",
     estimatedDuration: "10-15 days",
@@ -326,8 +336,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         assigneeRole: "system",
         slaHours: 1,
         config: {
-          notificationTemplate: "vendor_contract_renewal_notice"
-        }
+          notificationTemplate: "vendor_contract_renewal_notice",
+        },
       },
       {
         id: "vcr-2",
@@ -339,8 +349,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["performanceRating", "slaCompliance", "issuesEncountered", "recommendation"],
           dependencies: ["vcr-1"],
-          outputs: ["performanceReview"]
-        }
+          outputs: ["performanceReview"],
+        },
       },
       {
         id: "vcr-3",
@@ -352,8 +362,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["securityChanges", "newRisks", "certificationStatus"],
           dependencies: ["vcr-1"],
-          outputs: ["securityReassessment"]
-        }
+          outputs: ["securityReassessment"],
+        },
       },
       {
         id: "vcr-4",
@@ -365,8 +375,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["decision", "justification"],
           dependencies: ["vcr-2", "vcr-3"],
-          outputs: ["renewalDecision"]
-        }
+          outputs: ["renewalDecision"],
+        },
       },
       {
         id: "vcr-5",
@@ -379,8 +389,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           conditions: { renewalDecision: "renegotiate" },
           formFields: ["proposedChanges", "negotiationNotes", "agreedTerms"],
           dependencies: ["vcr-4"],
-          outputs: ["negotiatedTerms"]
-        }
+          outputs: ["negotiatedTerms"],
+        },
       },
       {
         id: "vcr-6",
@@ -392,8 +402,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["legalApproval", "amendments", "concerns"],
           dependencies: ["vcr-5"],
-          outputs: ["legalReview"]
-        }
+          outputs: ["legalReview"],
+        },
       },
       {
         id: "vcr-7",
@@ -406,8 +416,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           approvers: ["privacy_officer", "legal_counsel"],
           dependencies: ["vcr-6"],
-          outputs: ["renewalApproval"]
-        }
+          outputs: ["renewalApproval"],
+        },
       },
       {
         id: "vcr-8",
@@ -419,15 +429,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           integrationTarget: "docusign",
           dependencies: ["vcr-7"],
-          outputs: ["signedContract"]
-        }
-      }
-    ]
+          outputs: ["signedContract"],
+        },
+      },
+    ],
   },
   {
     id: "wf-vendor-offboarding",
     name: "Vendor Offboarding",
-    description: "Secure vendor offboarding workflow including access revocation, data deletion, and certificate of destruction.",
+    description:
+      "Secure vendor offboarding workflow including access revocation, data deletion, and certificate of destruction.",
     category: "vendor",
     triggerType: "manual",
     estimatedDuration: "5-10 days",
@@ -442,8 +453,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           formFields: ["vendorId", "offboardingReason", "effectiveDate", "dataReturnRequired"],
-          outputs: ["offboardingRequest"]
-        }
+          outputs: ["offboardingRequest"],
+        },
       },
       {
         id: "vof-2",
@@ -456,8 +467,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["revokedSystems", "revokedCredentials", "confirmationTime"],
           dependencies: ["vof-1"],
-          outputs: ["accessRevocationLog"]
-        }
+          outputs: ["accessRevocationLog"],
+        },
       },
       {
         id: "vof-3",
@@ -469,8 +480,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["dataCategories", "dataLocations", "dataVolume"],
           dependencies: ["vof-1"],
-          outputs: ["dataInventory"]
-        }
+          outputs: ["dataInventory"],
+        },
       },
       {
         id: "vof-4",
@@ -482,8 +493,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           conditions: { dataReturnRequired: true },
           notificationTemplate: "vendor_data_return_request",
-          dependencies: ["vof-3"]
-        }
+          dependencies: ["vof-3"],
+        },
       },
       {
         id: "vof-5",
@@ -496,8 +507,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["deletionConfirmation", "verificationMethod", "evidenceReceived"],
           dependencies: ["vof-3"],
-          outputs: ["deletionVerification"]
-        }
+          outputs: ["deletionVerification"],
+        },
       },
       {
         id: "vof-6",
@@ -509,8 +520,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           dependencies: ["vof-5"],
-          outputs: ["destructionCertificate"]
-        }
+          outputs: ["destructionCertificate"],
+        },
       },
       {
         id: "vof-7",
@@ -523,15 +534,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           approvers: ["compliance_manager"],
           dependencies: ["vof-2", "vof-6"],
-          outputs: ["offboardingConfirmation"]
-        }
-      }
-    ]
+          outputs: ["offboardingConfirmation"],
+        },
+      },
+    ],
   },
   {
     id: "wf-vendor-incident-response",
     name: "Vendor Incident Response",
-    description: "Workflow for handling security or privacy incidents involving vendors including notification, assessment, and remediation.",
+    description:
+      "Workflow for handling security or privacy incidents involving vendors including notification, assessment, and remediation.",
     category: "vendor",
     triggerType: "event",
     estimatedDuration: "2-7 days",
@@ -545,9 +557,15 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 4,
         config: {
           required: true,
-          formFields: ["vendorId", "incidentType", "incidentDate", "initialDescription", "affectedData"],
-          outputs: ["incidentRecord"]
-        }
+          formFields: [
+            "vendorId",
+            "incidentType",
+            "incidentDate",
+            "initialDescription",
+            "affectedData",
+          ],
+          outputs: ["incidentRecord"],
+        },
       },
       {
         id: "vir-2",
@@ -560,8 +578,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["severityLevel", "dataImpact", "affectedRecords", "containmentStatus"],
           dependencies: ["vir-1"],
-          outputs: ["incidentAssessment"]
-        }
+          outputs: ["incidentAssessment"],
+        },
       },
       {
         id: "vir-3",
@@ -573,8 +591,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           conditions: { severityLevel: ["high", "critical"] },
           notificationTemplate: "vendor_incident_escalation",
-          dependencies: ["vir-2"]
-        }
+          dependencies: ["vir-2"],
+        },
       },
       {
         id: "vir-4",
@@ -586,8 +604,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["remediationRequest", "requiredActions", "deadline"],
           dependencies: ["vir-2"],
-          outputs: ["remediationRequest"]
-        }
+          outputs: ["remediationRequest"],
+        },
       },
       {
         id: "vir-5",
@@ -599,8 +617,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["remediationPlanReview", "adequacy", "additionalRequirements"],
           dependencies: ["vir-4"],
-          outputs: ["remediationApproval"]
-        }
+          outputs: ["remediationApproval"],
+        },
       },
       {
         id: "vir-6",
@@ -612,8 +630,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["verificationMethod", "evidence", "completionStatus"],
           dependencies: ["vir-5"],
-          outputs: ["remediationVerification"]
-        }
+          outputs: ["remediationVerification"],
+        },
       },
       {
         id: "vir-7",
@@ -627,10 +645,10 @@ export const workflowTemplates: WorkflowTemplate[] = [
           approvers: ["ciso"],
           formFields: ["lessonsLearned", "preventativeMeasures", "closureNotes"],
           dependencies: ["vir-6"],
-          outputs: ["incidentClosure"]
-        }
-      }
-    ]
+          outputs: ["incidentClosure"],
+        },
+      },
+    ],
   },
 
   // ============================================
@@ -639,7 +657,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
   {
     id: "wf-dsar-access-request",
     name: "DSAR Access Request Workflow",
-    description: "End-to-end workflow for processing data subject access requests including identity verification, data collection, review, and secure delivery.",
+    description:
+      "End-to-end workflow for processing data subject access requests including identity verification, data collection, review, and secure delivery.",
     category: "dsar",
     triggerType: "api",
     estimatedDuration: "15-30 days",
@@ -653,8 +672,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 1,
         config: {
           required: true,
-          outputs: ["requestId", "submissionDate"]
-        }
+          outputs: ["requestId", "submissionDate"],
+        },
       },
       {
         id: "dar-2",
@@ -667,8 +686,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["verificationMethod", "documentsReceived", "verificationStatus"],
           dependencies: ["dar-1"],
-          outputs: ["identityVerification"]
-        }
+          outputs: ["identityVerification"],
+        },
       },
       {
         id: "dar-3",
@@ -680,8 +699,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["dataSources", "dataCategories", "estimatedVolume"],
           dependencies: ["dar-2"],
-          outputs: ["dataMap"]
-        }
+          outputs: ["dataMap"],
+        },
       },
       {
         id: "dar-4",
@@ -693,8 +712,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["extractedData", "extractionNotes", "exclusions"],
           dependencies: ["dar-3"],
-          outputs: ["collectedData"]
-        }
+          outputs: ["collectedData"],
+        },
       },
       {
         id: "dar-5",
@@ -707,8 +726,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["reviewNotes", "exemptionsApplied", "redactions"],
           dependencies: ["dar-4"],
-          outputs: ["reviewedData"]
-        }
+          outputs: ["reviewedData"],
+        },
       },
       {
         id: "dar-6",
@@ -721,8 +740,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           conditions: { exemptionsApplied: true },
           formFields: ["legalOpinion", "exemptionJustification"],
           dependencies: ["dar-5"],
-          outputs: ["legalReview"]
-        }
+          outputs: ["legalReview"],
+        },
       },
       {
         id: "dar-7",
@@ -734,8 +753,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           dependencies: ["dar-5", "dar-6"],
-          outputs: ["responsePackage"]
-        }
+          outputs: ["responsePackage"],
+        },
       },
       {
         id: "dar-8",
@@ -748,15 +767,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["deliveryMethod", "deliveryConfirmation"],
           dependencies: ["dar-7"],
-          outputs: ["deliveryRecord"]
-        }
-      }
-    ]
+          outputs: ["deliveryRecord"],
+        },
+      },
+    ],
   },
   {
     id: "wf-dsar-deletion-request",
     name: "DSAR Deletion Request Workflow",
-    description: "Workflow for processing data subject deletion (erasure) requests including verification, data mapping, deletion execution, and confirmation.",
+    description:
+      "Workflow for processing data subject deletion (erasure) requests including verification, data mapping, deletion execution, and confirmation.",
     category: "dsar",
     triggerType: "api",
     estimatedDuration: "15-30 days",
@@ -770,8 +790,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 1,
         config: {
           required: true,
-          outputs: ["requestId", "submissionDate"]
-        }
+          outputs: ["requestId", "submissionDate"],
+        },
       },
       {
         id: "ddr-2",
@@ -784,8 +804,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["verificationMethod", "verificationStatus"],
           dependencies: ["ddr-1"],
-          outputs: ["identityVerification"]
-        }
+          outputs: ["identityVerification"],
+        },
       },
       {
         id: "ddr-3",
@@ -798,8 +818,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["legalBasisReview", "exemptions", "retentionRequirements"],
           dependencies: ["ddr-2"],
-          outputs: ["legalAssessment"]
-        }
+          outputs: ["legalAssessment"],
+        },
       },
       {
         id: "ddr-4",
@@ -811,8 +831,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["dataLocations", "backupSystems", "thirdParties"],
           dependencies: ["ddr-3"],
-          outputs: ["deletionMap"]
-        }
+          outputs: ["deletionMap"],
+        },
       },
       {
         id: "ddr-5",
@@ -825,8 +845,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["deletedSystems", "deletionMethod", "deletionLog"],
           dependencies: ["ddr-4"],
-          outputs: ["deletionLog"]
-        }
+          outputs: ["deletionLog"],
+        },
       },
       {
         id: "ddr-6",
@@ -837,8 +857,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 24,
         config: {
           notificationTemplate: "third_party_deletion_request",
-          dependencies: ["ddr-4"]
-        }
+          dependencies: ["ddr-4"],
+        },
       },
       {
         id: "ddr-7",
@@ -851,8 +871,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["verificationChecks", "completionStatus"],
           dependencies: ["ddr-5", "ddr-6"],
-          outputs: ["deletionVerification"]
-        }
+          outputs: ["deletionVerification"],
+        },
       },
       {
         id: "ddr-8",
@@ -864,15 +884,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           notificationTemplate: "dsar_deletion_confirmation",
-          dependencies: ["ddr-7"]
-        }
-      }
-    ]
+          dependencies: ["ddr-7"],
+        },
+      },
+    ],
   },
   {
     id: "wf-dsar-rectification",
     name: "DSAR Rectification Request",
-    description: "Workflow for processing data subject rectification requests including verification, data update, and notification.",
+    description:
+      "Workflow for processing data subject rectification requests including verification, data update, and notification.",
     category: "dsar",
     triggerType: "api",
     estimatedDuration: "10-20 days",
@@ -886,8 +907,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 1,
         config: {
           required: true,
-          outputs: ["requestId", "proposedChanges"]
-        }
+          outputs: ["requestId", "proposedChanges"],
+        },
       },
       {
         id: "drr-2",
@@ -900,8 +921,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["verificationMethod", "verificationStatus"],
           dependencies: ["drr-1"],
-          outputs: ["identityVerification"]
-        }
+          outputs: ["identityVerification"],
+        },
       },
       {
         id: "drr-3",
@@ -913,8 +934,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["currentData", "proposedCorrections", "validationNotes"],
           dependencies: ["drr-2"],
-          outputs: ["dataReview"]
-        }
+          outputs: ["dataReview"],
+        },
       },
       {
         id: "drr-4",
@@ -927,8 +948,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           approvers: ["privacy_officer"],
           dependencies: ["drr-3"],
-          outputs: ["correctionApproval"]
-        }
+          outputs: ["correctionApproval"],
+        },
       },
       {
         id: "drr-5",
@@ -941,8 +962,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["updatedSystems", "updateLog"],
           dependencies: ["drr-4"],
-          outputs: ["updateLog"]
-        }
+          outputs: ["updateLog"],
+        },
       },
       {
         id: "drr-6",
@@ -953,8 +974,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 24,
         config: {
           notificationTemplate: "third_party_rectification_notice",
-          dependencies: ["drr-5"]
-        }
+          dependencies: ["drr-5"],
+        },
       },
       {
         id: "drr-7",
@@ -966,15 +987,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           notificationTemplate: "dsar_rectification_confirmation",
-          dependencies: ["drr-5"]
-        }
-      }
-    ]
+          dependencies: ["drr-5"],
+        },
+      },
+    ],
   },
   {
     id: "wf-dsar-portability",
     name: "DSAR Portability Request",
-    description: "Workflow for processing data portability requests including data export, format conversion, and secure delivery.",
+    description:
+      "Workflow for processing data portability requests including data export, format conversion, and secure delivery.",
     category: "dsar",
     triggerType: "api",
     estimatedDuration: "15-30 days",
@@ -988,8 +1010,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 1,
         config: {
           required: true,
-          outputs: ["requestId", "formatPreference"]
-        }
+          outputs: ["requestId", "formatPreference"],
+        },
       },
       {
         id: "dpr-2",
@@ -1002,8 +1024,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["verificationMethod", "verificationStatus"],
           dependencies: ["dpr-1"],
-          outputs: ["identityVerification"]
-        }
+          outputs: ["identityVerification"],
+        },
       },
       {
         id: "dpr-3",
@@ -1015,8 +1037,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["dataCategories", "dataSources"],
           dependencies: ["dpr-2"],
-          outputs: ["collectedData"]
-        }
+          outputs: ["collectedData"],
+        },
       },
       {
         id: "dpr-4",
@@ -1029,8 +1051,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           automationScript: "convertToPortableFormat",
           formFields: ["outputFormat", "conversionLog"],
           dependencies: ["dpr-3"],
-          outputs: ["portableData"]
-        }
+          outputs: ["portableData"],
+        },
       },
       {
         id: "dpr-5",
@@ -1042,8 +1064,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["integrityCheck", "completenessCheck"],
           dependencies: ["dpr-4"],
-          outputs: ["qualityReport"]
-        }
+          outputs: ["qualityReport"],
+        },
       },
       {
         id: "dpr-6",
@@ -1056,10 +1078,10 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["deliveryMethod", "encryptionUsed", "deliveryConfirmation"],
           dependencies: ["dpr-5"],
-          outputs: ["deliveryRecord"]
-        }
-      }
-    ]
+          outputs: ["deliveryRecord"],
+        },
+      },
+    ],
   },
 
   // ============================================
@@ -1068,7 +1090,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
   {
     id: "wf-breach-detection-triage",
     name: "Breach Detection & Triage",
-    description: "Initial workflow for detecting and triaging potential data breaches including assessment, severity rating, and escalation.",
+    description:
+      "Initial workflow for detecting and triaging potential data breaches including assessment, severity rating, and escalation.",
     category: "breach",
     triggerType: "event",
     estimatedDuration: "4-24 hours",
@@ -1083,8 +1106,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           formFields: ["detectionSource", "initialDescription", "detectionTime", "affectedSystems"],
-          outputs: ["incidentRecord"]
-        }
+          outputs: ["incidentRecord"],
+        },
       },
       {
         id: "bdt-2",
@@ -1097,8 +1120,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["breachConfirmation", "dataTypesAffected", "estimatedScope"],
           dependencies: ["bdt-1"],
-          outputs: ["initialAssessment"]
-        }
+          outputs: ["initialAssessment"],
+        },
       },
       {
         id: "bdt-3",
@@ -1111,8 +1134,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["severityLevel", "riskScore", "justification"],
           dependencies: ["bdt-2"],
-          outputs: ["severityRating"]
-        }
+          outputs: ["severityRating"],
+        },
       },
       {
         id: "bdt-4",
@@ -1125,8 +1148,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["containmentActions", "systemsIsolated", "accessRevoked"],
           dependencies: ["bdt-2"],
-          outputs: ["containmentLog"]
-        }
+          outputs: ["containmentLog"],
+        },
       },
       {
         id: "bdt-5",
@@ -1138,8 +1161,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           conditions: { severityLevel: ["high", "critical"] },
           notificationTemplate: "breach_executive_escalation",
-          dependencies: ["bdt-3"]
-        }
+          dependencies: ["bdt-3"],
+        },
       },
       {
         id: "bdt-6",
@@ -1150,15 +1173,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 1,
         config: {
           automationScript: "triggerBreachInvestigation",
-          dependencies: ["bdt-3", "bdt-4"]
-        }
-      }
-    ]
+          dependencies: ["bdt-3", "bdt-4"],
+        },
+      },
+    ],
   },
   {
     id: "wf-breach-investigation",
     name: "Breach Investigation",
-    description: "Comprehensive breach investigation workflow including evidence collection, root cause analysis, and impact assessment.",
+    description:
+      "Comprehensive breach investigation workflow including evidence collection, root cause analysis, and impact assessment.",
     category: "breach",
     triggerType: "event",
     estimatedDuration: "3-14 days",
@@ -1173,8 +1197,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           formFields: ["teamMembers", "roles", "externalSupport"],
-          outputs: ["investigationTeam"]
-        }
+          outputs: ["investigationTeam"],
+        },
       },
       {
         id: "bi-2",
@@ -1187,8 +1211,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["preservedSystems", "logsCaptured", "chainOfCustody"],
           dependencies: ["bi-1"],
-          outputs: ["evidenceInventory"]
-        }
+          outputs: ["evidenceInventory"],
+        },
       },
       {
         id: "bi-3",
@@ -1200,8 +1224,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["analysisFindings", "attackVector", "timeline"],
           dependencies: ["bi-2"],
-          outputs: ["forensicReport"]
-        }
+          outputs: ["forensicReport"],
+        },
       },
       {
         id: "bi-4",
@@ -1214,8 +1238,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["rootCause", "vulnerabilities", "failedControls"],
           dependencies: ["bi-3"],
-          outputs: ["rootCauseAnalysis"]
-        }
+          outputs: ["rootCauseAnalysis"],
+        },
       },
       {
         id: "bi-5",
@@ -1226,10 +1250,15 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 48,
         config: {
           required: true,
-          formFields: ["affectedIndividuals", "dataTypesCompromised", "businessImpact", "regulatoryImpact"],
+          formFields: [
+            "affectedIndividuals",
+            "dataTypesCompromised",
+            "businessImpact",
+            "regulatoryImpact",
+          ],
           dependencies: ["bi-3"],
-          outputs: ["impactAssessment"]
-        }
+          outputs: ["impactAssessment"],
+        },
       },
       {
         id: "bi-6",
@@ -1241,15 +1270,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           dependencies: ["bi-4", "bi-5"],
-          outputs: ["investigationReport"]
-        }
-      }
-    ]
+          outputs: ["investigationReport"],
+        },
+      },
+    ],
   },
   {
     id: "wf-breach-notification",
     name: "Breach Notification",
-    description: "Workflow for breach notification to regulators and affected parties including documentation and timeline management.",
+    description:
+      "Workflow for breach notification to regulators and affected parties including documentation and timeline management.",
     category: "breach",
     triggerType: "event",
     estimatedDuration: "24-72 hours",
@@ -1264,8 +1294,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           formFields: ["notificationRequired", "regulatorsToNotify", "timelineRequirements"],
-          outputs: ["notificationAssessment"]
-        }
+          outputs: ["notificationAssessment"],
+        },
       },
       {
         id: "bn-2",
@@ -1278,8 +1308,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["notificationContent", "regulatorDetails"],
           dependencies: ["bn-1"],
-          outputs: ["regulatorNotification"]
-        }
+          outputs: ["regulatorNotification"],
+        },
       },
       {
         id: "bn-3",
@@ -1292,8 +1322,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           approvers: ["legal_counsel"],
           dependencies: ["bn-2"],
-          outputs: ["legalApproval"]
-        }
+          outputs: ["legalApproval"],
+        },
       },
       {
         id: "bn-4",
@@ -1306,8 +1336,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["submissionMethod", "confirmationReceived", "referenceNumber"],
           dependencies: ["bn-3"],
-          outputs: ["regulatorSubmission"]
-        }
+          outputs: ["regulatorSubmission"],
+        },
       },
       {
         id: "bn-5",
@@ -1319,8 +1349,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["notificationMethod", "recipientCount", "notificationContent"],
           dependencies: ["bn-3"],
-          outputs: ["affectedPartyNotifications"]
-        }
+          outputs: ["affectedPartyNotifications"],
+        },
       },
       {
         id: "bn-6",
@@ -1332,15 +1362,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           dependencies: ["bn-4", "bn-5"],
-          outputs: ["notificationArchive"]
-        }
-      }
-    ]
+          outputs: ["notificationArchive"],
+        },
+      },
+    ],
   },
   {
     id: "wf-post-breach-remediation",
     name: "Post-Breach Remediation",
-    description: "Workflow for post-breach remediation including fixes, control updates, and training improvements.",
+    description:
+      "Workflow for post-breach remediation including fixes, control updates, and training improvements.",
     category: "breach",
     triggerType: "manual",
     estimatedDuration: "14-60 days",
@@ -1355,8 +1386,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           formFields: ["remediationActions", "prioritization", "resourceRequirements", "timeline"],
-          outputs: ["remediationPlan"]
-        }
+          outputs: ["remediationPlan"],
+        },
       },
       {
         id: "pbr-2",
@@ -1368,8 +1399,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["fixesImplemented", "systemsUpdated", "testingResults"],
           dependencies: ["pbr-1"],
-          outputs: ["technicalFixes"]
-        }
+          outputs: ["technicalFixes"],
+        },
       },
       {
         id: "pbr-3",
@@ -1381,8 +1412,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["controlsUpdated", "newControls", "policyChanges"],
           dependencies: ["pbr-1"],
-          outputs: ["controlUpdates"]
-        }
+          outputs: ["controlUpdates"],
+        },
       },
       {
         id: "pbr-4",
@@ -1394,8 +1425,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["processChanges", "procedureUpdates"],
           dependencies: ["pbr-1"],
-          outputs: ["processImprovements"]
-        }
+          outputs: ["processImprovements"],
+        },
       },
       {
         id: "pbr-5",
@@ -1407,8 +1438,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["trainingUpdates", "sessionsScheduled", "attendanceTracking"],
           dependencies: ["pbr-3", "pbr-4"],
-          outputs: ["trainingRecords"]
-        }
+          outputs: ["trainingRecords"],
+        },
       },
       {
         id: "pbr-6",
@@ -1421,8 +1452,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["testResults", "verificationMethod", "residualRisks"],
           dependencies: ["pbr-2", "pbr-3"],
-          outputs: ["verificationReport"]
-        }
+          outputs: ["verificationReport"],
+        },
       },
       {
         id: "pbr-7",
@@ -1435,10 +1466,10 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           approvers: ["ciso", "privacy_officer"],
           dependencies: ["pbr-5", "pbr-6"],
-          outputs: ["closureReport"]
-        }
-      }
-    ]
+          outputs: ["closureReport"],
+        },
+      },
+    ],
   },
 
   // ============================================
@@ -1447,7 +1478,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
   {
     id: "wf-internal-audit-prep",
     name: "Internal Audit Preparation",
-    description: "Workflow for preparing for internal audits including evidence gathering, control testing, and report generation.",
+    description:
+      "Workflow for preparing for internal audits including evidence gathering, control testing, and report generation.",
     category: "audit",
     triggerType: "scheduled",
     estimatedDuration: "10-20 days",
@@ -1462,8 +1494,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           formFields: ["auditScope", "objectives", "controlsInScope", "timeline"],
-          outputs: ["auditPlan"]
-        }
+          outputs: ["auditPlan"],
+        },
       },
       {
         id: "iap-2",
@@ -1474,8 +1506,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 4,
         config: {
           notificationTemplate: "audit_evidence_request",
-          dependencies: ["iap-1"]
-        }
+          dependencies: ["iap-1"],
+        },
       },
       {
         id: "iap-3",
@@ -1487,8 +1519,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["evidenceItems", "collectionStatus", "gaps"],
           dependencies: ["iap-2"],
-          outputs: ["evidencePackage"]
-        }
+          outputs: ["evidencePackage"],
+        },
       },
       {
         id: "iap-4",
@@ -1501,8 +1533,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["testResults", "findings", "exceptions"],
           dependencies: ["iap-3"],
-          outputs: ["testResults"]
-        }
+          outputs: ["testResults"],
+        },
       },
       {
         id: "iap-5",
@@ -1514,8 +1546,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["findings", "riskRatings", "recommendations"],
           dependencies: ["iap-4"],
-          outputs: ["findingsReport"]
-        }
+          outputs: ["findingsReport"],
+        },
       },
       {
         id: "iap-6",
@@ -1527,8 +1559,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["responses", "remediationPlans", "targetDates"],
           dependencies: ["iap-5"],
-          outputs: ["managementResponses"]
-        }
+          outputs: ["managementResponses"],
+        },
       },
       {
         id: "iap-7",
@@ -1540,15 +1572,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           dependencies: ["iap-6"],
-          outputs: ["auditReport"]
-        }
-      }
-    ]
+          outputs: ["auditReport"],
+        },
+      },
+    ],
   },
   {
     id: "wf-external-audit-response",
     name: "External Audit Response",
-    description: "Workflow for responding to external audit requests including document gathering, interview coordination, and remediation tracking.",
+    description:
+      "Workflow for responding to external audit requests including document gathering, interview coordination, and remediation tracking.",
     category: "audit",
     triggerType: "event",
     estimatedDuration: "15-45 days",
@@ -1563,8 +1596,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           formFields: ["auditorName", "auditType", "scope", "timeline", "contactInfo"],
-          outputs: ["auditDetails"]
-        }
+          outputs: ["auditDetails"],
+        },
       },
       {
         id: "ear-2",
@@ -1576,8 +1609,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["requestedDocuments", "providedDocuments", "pendingItems"],
           dependencies: ["ear-1"],
-          outputs: ["documentPackage"]
-        }
+          outputs: ["documentPackage"],
+        },
       },
       {
         id: "ear-3",
@@ -1589,8 +1622,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["interviewees", "scheduledDates", "topics"],
           dependencies: ["ear-1"],
-          outputs: ["interviewSchedule"]
-        }
+          outputs: ["interviewSchedule"],
+        },
       },
       {
         id: "ear-4",
@@ -1602,8 +1635,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["preparationMaterials", "keyMessages"],
           dependencies: ["ear-3"],
-          outputs: ["preparationPackage"]
-        }
+          outputs: ["preparationPackage"],
+        },
       },
       {
         id: "ear-5",
@@ -1614,8 +1647,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 48,
         config: {
           formFields: ["draftFindings", "comments", "disputes"],
-          outputs: ["findingReview"]
-        }
+          outputs: ["findingReview"],
+        },
       },
       {
         id: "ear-6",
@@ -1627,8 +1660,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["remediationActions", "owners", "targetDates"],
           dependencies: ["ear-5"],
-          outputs: ["remediationPlan"]
-        }
+          outputs: ["remediationPlan"],
+        },
       },
       {
         id: "ear-7",
@@ -1640,15 +1673,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           dependencies: ["ear-5", "ear-6"],
-          outputs: ["executiveSummary"]
-        }
-      }
-    ]
+          outputs: ["executiveSummary"],
+        },
+      },
+    ],
   },
   {
     id: "wf-compliance-assessment",
     name: "Compliance Assessment",
-    description: "Comprehensive compliance assessment workflow including gap analysis, risk scoring, and action plan development.",
+    description:
+      "Comprehensive compliance assessment workflow including gap analysis, risk scoring, and action plan development.",
     category: "compliance",
     triggerType: "scheduled",
     estimatedDuration: "10-20 days",
@@ -1663,8 +1697,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           formFields: ["frameworks", "regulatoryScope", "businessUnits"],
-          outputs: ["assessmentScope"]
-        }
+          outputs: ["assessmentScope"],
+        },
       },
       {
         id: "ca-2",
@@ -1676,8 +1710,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["existingControls", "policies", "procedures"],
           dependencies: ["ca-1"],
-          outputs: ["controlInventory"]
-        }
+          outputs: ["controlInventory"],
+        },
       },
       {
         id: "ca-3",
@@ -1690,8 +1724,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["gaps", "missingControls", "partialCompliance"],
           dependencies: ["ca-2"],
-          outputs: ["gapAnalysis"]
-        }
+          outputs: ["gapAnalysis"],
+        },
       },
       {
         id: "ca-4",
@@ -1703,8 +1737,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           automationScript: "calculateComplianceRisk",
           dependencies: ["ca-3"],
-          outputs: ["riskScores"]
-        }
+          outputs: ["riskScores"],
+        },
       },
       {
         id: "ca-5",
@@ -1716,8 +1750,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["prioritizedGaps", "quickWins", "longTermItems"],
           dependencies: ["ca-4"],
-          outputs: ["prioritizedList"]
-        }
+          outputs: ["prioritizedList"],
+        },
       },
       {
         id: "ca-6",
@@ -1730,8 +1764,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["actions", "owners", "timelines", "resources"],
           dependencies: ["ca-5"],
-          outputs: ["actionPlan"]
-        }
+          outputs: ["actionPlan"],
+        },
       },
       {
         id: "ca-7",
@@ -1744,15 +1778,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           approvers: ["privacy_officer", "ciso"],
           dependencies: ["ca-6"],
-          outputs: ["planApproval"]
-        }
-      }
-    ]
+          outputs: ["planApproval"],
+        },
+      },
+    ],
   },
   {
     id: "wf-policy-review-cycle",
     name: "Policy Review Cycle",
-    description: "Periodic policy review workflow including review, update, approval, and distribution.",
+    description:
+      "Periodic policy review workflow including review, update, approval, and distribution.",
     category: "policy",
     triggerType: "scheduled",
     estimatedDuration: "10-20 days",
@@ -1766,8 +1801,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 1,
         config: {
           automationScript: "identifyDuePolicies",
-          outputs: ["policiesForReview"]
-        }
+          outputs: ["policiesForReview"],
+        },
       },
       {
         id: "prc-2",
@@ -1778,8 +1813,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 1,
         config: {
           notificationTemplate: "policy_review_notification",
-          dependencies: ["prc-1"]
-        }
+          dependencies: ["prc-1"],
+        },
       },
       {
         id: "prc-3",
@@ -1792,8 +1827,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["reviewComments", "proposedChanges", "regulatoryUpdates"],
           dependencies: ["prc-2"],
-          outputs: ["reviewFindings"]
-        }
+          outputs: ["reviewFindings"],
+        },
       },
       {
         id: "prc-4",
@@ -1805,8 +1840,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["updatedContent", "changeLog"],
           dependencies: ["prc-3"],
-          outputs: ["updatedPolicy"]
-        }
+          outputs: ["updatedPolicy"],
+        },
       },
       {
         id: "prc-5",
@@ -1818,8 +1853,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["legalComments", "approvalStatus"],
           dependencies: ["prc-4"],
-          outputs: ["legalReview"]
-        }
+          outputs: ["legalReview"],
+        },
       },
       {
         id: "prc-6",
@@ -1832,8 +1867,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           approvers: ["privacy_officer"],
           dependencies: ["prc-5"],
-          outputs: ["policyApproval"]
-        }
+          outputs: ["policyApproval"],
+        },
       },
       {
         id: "prc-7",
@@ -1844,8 +1879,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 4,
         config: {
           notificationTemplate: "policy_update_distribution",
-          dependencies: ["prc-6"]
-        }
+          dependencies: ["prc-6"],
+        },
       },
       {
         id: "prc-8",
@@ -1857,15 +1892,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["acknowledgmentCount", "pendingAcknowledgments"],
           dependencies: ["prc-7"],
-          outputs: ["acknowledgmentReport"]
-        }
-      }
-    ]
+          outputs: ["acknowledgmentReport"],
+        },
+      },
+    ],
   },
   {
     id: "wf-regulatory-change-assessment",
     name: "Regulatory Change Assessment",
-    description: "Workflow for assessing regulatory changes including impact analysis, gap identification, and implementation planning.",
+    description:
+      "Workflow for assessing regulatory changes including impact analysis, gap identification, and implementation planning.",
     category: "compliance",
     triggerType: "event",
     estimatedDuration: "5-15 days",
@@ -1880,8 +1916,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           formFields: ["regulation", "changeDescription", "effectiveDate", "source"],
-          outputs: ["regulatoryChange"]
-        }
+          outputs: ["regulatoryChange"],
+        },
       },
       {
         id: "rca-2",
@@ -1894,8 +1930,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["applicability", "affectedOperations", "justification"],
           dependencies: ["rca-1"],
-          outputs: ["applicabilityAssessment"]
-        }
+          outputs: ["applicabilityAssessment"],
+        },
       },
       {
         id: "rca-3",
@@ -1907,8 +1943,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["businessImpact", "operationalChanges", "costEstimate"],
           dependencies: ["rca-2"],
-          outputs: ["impactAnalysis"]
-        }
+          outputs: ["impactAnalysis"],
+        },
       },
       {
         id: "rca-4",
@@ -1920,8 +1956,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["identifiedGaps", "currentControls", "requiredChanges"],
           dependencies: ["rca-3"],
-          outputs: ["gapAnalysis"]
-        }
+          outputs: ["gapAnalysis"],
+        },
       },
       {
         id: "rca-5",
@@ -1934,8 +1970,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["implementationSteps", "timeline", "resources", "milestones"],
           dependencies: ["rca-4"],
-          outputs: ["implementationPlan"]
-        }
+          outputs: ["implementationPlan"],
+        },
       },
       {
         id: "rca-6",
@@ -1948,10 +1984,10 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           approvers: ["privacy_officer", "legal_counsel"],
           dependencies: ["rca-5"],
-          outputs: ["planApproval"]
-        }
-      }
-    ]
+          outputs: ["planApproval"],
+        },
+      },
+    ],
   },
 
   // ============================================
@@ -1960,7 +1996,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
   {
     id: "wf-new-employee-training",
     name: "New Employee Privacy Training",
-    description: "Onboarding training workflow for new employees including privacy modules and certification.",
+    description:
+      "Onboarding training workflow for new employees including privacy modules and certification.",
     category: "training",
     triggerType: "event",
     estimatedDuration: "7-14 days",
@@ -1974,8 +2011,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 4,
         config: {
           automationScript: "assignOnboardingTraining",
-          outputs: ["trainingAssignment"]
-        }
+          outputs: ["trainingAssignment"],
+        },
       },
       {
         id: "net-2",
@@ -1986,8 +2023,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 1,
         config: {
           notificationTemplate: "training_welcome",
-          dependencies: ["net-1"]
-        }
+          dependencies: ["net-1"],
+        },
       },
       {
         id: "net-3",
@@ -2000,8 +2037,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["completionStatus", "score"],
           dependencies: ["net-2"],
-          outputs: ["module1Completion"]
-        }
+          outputs: ["module1Completion"],
+        },
       },
       {
         id: "net-4",
@@ -2014,8 +2051,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["completionStatus", "score"],
           dependencies: ["net-3"],
-          outputs: ["module2Completion"]
-        }
+          outputs: ["module2Completion"],
+        },
       },
       {
         id: "net-5",
@@ -2028,8 +2065,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["completionStatus", "score"],
           dependencies: ["net-4"],
-          outputs: ["module3Completion"]
-        }
+          outputs: ["module3Completion"],
+        },
       },
       {
         id: "net-6",
@@ -2043,8 +2080,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           formFields: ["assessmentScore", "passed"],
           conditions: { assessmentScore: { min: 80 } },
           dependencies: ["net-5"],
-          outputs: ["assessmentResult"]
-        }
+          outputs: ["assessmentResult"],
+        },
       },
       {
         id: "net-7",
@@ -2056,8 +2093,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           conditions: { passed: true },
           dependencies: ["net-6"],
-          outputs: ["certificate"]
-        }
+          outputs: ["certificate"],
+        },
       },
       {
         id: "net-8",
@@ -2068,15 +2105,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 1,
         config: {
           notificationTemplate: "training_completion_hr",
-          dependencies: ["net-7"]
-        }
-      }
-    ]
+          dependencies: ["net-7"],
+        },
+      },
+    ],
   },
   {
     id: "wf-annual-compliance-training",
     name: "Annual Compliance Training",
-    description: "Annual compliance training workflow including assignment, tracking, and reporting.",
+    description:
+      "Annual compliance training workflow including assignment, tracking, and reporting.",
     category: "training",
     triggerType: "scheduled",
     estimatedDuration: "30-60 days",
@@ -2090,8 +2128,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 4,
         config: {
           automationScript: "launchAnnualTraining",
-          outputs: ["campaignId", "assignmentCount"]
-        }
+          outputs: ["campaignId", "assignmentCount"],
+        },
       },
       {
         id: "act-2",
@@ -2102,8 +2140,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 1,
         config: {
           notificationTemplate: "annual_training_launch",
-          dependencies: ["act-1"]
-        }
+          dependencies: ["act-1"],
+        },
       },
       {
         id: "act-3",
@@ -2115,8 +2153,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["completionRate", "pendingEmployees", "overdueCount"],
           dependencies: ["act-2"],
-          outputs: ["progressReport"]
-        }
+          outputs: ["progressReport"],
+        },
       },
       {
         id: "act-4",
@@ -2127,8 +2165,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 336,
         config: {
           automationScript: "sendTrainingReminders",
-          dependencies: ["act-3"]
-        }
+          dependencies: ["act-3"],
+        },
       },
       {
         id: "act-5",
@@ -2139,8 +2177,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 504,
         config: {
           notificationTemplate: "training_manager_escalation",
-          dependencies: ["act-4"]
-        }
+          dependencies: ["act-4"],
+        },
       },
       {
         id: "act-6",
@@ -2152,8 +2190,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           dependencies: ["act-3"],
-          outputs: ["completionReport"]
-        }
+          outputs: ["completionReport"],
+        },
       },
       {
         id: "act-7",
@@ -2164,15 +2202,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 24,
         config: {
           dependencies: ["act-6"],
-          outputs: ["executiveSummary"]
-        }
-      }
-    ]
+          outputs: ["executiveSummary"],
+        },
+      },
+    ],
   },
   {
     id: "wf-role-specific-training",
     name: "Role-Specific Training",
-    description: "Workflow for role-specific privacy training including custom modules, assessment, and certification.",
+    description:
+      "Workflow for role-specific privacy training including custom modules, assessment, and certification.",
     category: "training",
     triggerType: "manual",
     estimatedDuration: "14-30 days",
@@ -2187,8 +2226,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           formFields: ["role", "responsibilities", "dataAccess", "riskLevel"],
-          outputs: ["trainingNeeds"]
-        }
+          outputs: ["trainingNeeds"],
+        },
       },
       {
         id: "rst-2",
@@ -2200,8 +2239,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["selectedModules", "customContent"],
           dependencies: ["rst-1"],
-          outputs: ["moduleSelection"]
-        }
+          outputs: ["moduleSelection"],
+        },
       },
       {
         id: "rst-3",
@@ -2212,8 +2251,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 4,
         config: {
           dependencies: ["rst-2"],
-          outputs: ["trainingAssignment"]
-        }
+          outputs: ["trainingAssignment"],
+        },
       },
       {
         id: "rst-4",
@@ -2226,8 +2265,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["modulesCompleted", "scores"],
           dependencies: ["rst-3"],
-          outputs: ["trainingCompletion"]
-        }
+          outputs: ["trainingCompletion"],
+        },
       },
       {
         id: "rst-5",
@@ -2240,8 +2279,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["assessmentScore", "passed"],
           dependencies: ["rst-4"],
-          outputs: ["assessmentResult"]
-        }
+          outputs: ["assessmentResult"],
+        },
       },
       {
         id: "rst-6",
@@ -2253,8 +2292,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           conditions: { passed: true },
           dependencies: ["rst-5"],
-          outputs: ["certification"]
-        }
+          outputs: ["certification"],
+        },
       },
       {
         id: "rst-7",
@@ -2264,15 +2303,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
         assigneeRole: "system",
         slaHours: 1,
         config: {
-          dependencies: ["rst-6"]
-        }
-      }
-    ]
+          dependencies: ["rst-6"],
+        },
+      },
+    ],
   },
   {
     id: "wf-incident-response-training",
     name: "Incident Response Training",
-    description: "Incident response training workflow including simulation exercises, review, and improvement.",
+    description:
+      "Incident response training workflow including simulation exercises, review, and improvement.",
     category: "training",
     triggerType: "scheduled",
     estimatedDuration: "5-10 days",
@@ -2287,8 +2327,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           formFields: ["scenario", "objectives", "participants", "timeline"],
-          outputs: ["exercisePlan"]
-        }
+          outputs: ["exercisePlan"],
+        },
       },
       {
         id: "irt-2",
@@ -2299,8 +2339,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 24,
         config: {
           notificationTemplate: "incident_exercise_notification",
-          dependencies: ["irt-1"]
-        }
+          dependencies: ["irt-1"],
+        },
       },
       {
         id: "irt-3",
@@ -2313,8 +2353,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["executionNotes", "participantActions", "timeline"],
           dependencies: ["irt-2"],
-          outputs: ["exerciseLog"]
-        }
+          outputs: ["exerciseLog"],
+        },
       },
       {
         id: "irt-4",
@@ -2326,8 +2366,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["debriefNotes", "participantFeedback"],
           dependencies: ["irt-3"],
-          outputs: ["debriefReport"]
-        }
+          outputs: ["debriefReport"],
+        },
       },
       {
         id: "irt-5",
@@ -2340,8 +2380,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["findings", "gaps", "strengths"],
           dependencies: ["irt-4"],
-          outputs: ["findingsAnalysis"]
-        }
+          outputs: ["findingsAnalysis"],
+        },
       },
       {
         id: "irt-6",
@@ -2353,8 +2393,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["improvements", "owners", "timeline"],
           dependencies: ["irt-5"],
-          outputs: ["improvementPlan"]
-        }
+          outputs: ["improvementPlan"],
+        },
       },
       {
         id: "irt-7",
@@ -2367,10 +2407,10 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           approvers: ["ciso"],
           dependencies: ["irt-6"],
-          outputs: ["planApproval"]
-        }
-      }
-    ]
+          outputs: ["planApproval"],
+        },
+      },
+    ],
   },
 
   // ============================================
@@ -2379,7 +2419,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
   {
     id: "wf-consent-collection",
     name: "Consent Collection Workflow",
-    description: "Workflow for collecting consent from data subjects including request, capture, storage, and confirmation.",
+    description:
+      "Workflow for collecting consent from data subjects including request, capture, storage, and confirmation.",
     category: "consent",
     triggerType: "api",
     estimatedDuration: "1-5 minutes",
@@ -2393,8 +2434,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 0.01,
         config: {
           required: true,
-          outputs: ["consentRequestId", "consentText", "purposes"]
-        }
+          outputs: ["consentRequestId", "consentText", "purposes"],
+        },
       },
       {
         id: "cc-2",
@@ -2407,8 +2448,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["consentGiven", "purposesAccepted", "timestamp"],
           dependencies: ["cc-1"],
-          outputs: ["consentResponse"]
-        }
+          outputs: ["consentResponse"],
+        },
       },
       {
         id: "cc-3",
@@ -2421,8 +2462,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           automationScript: "storeConsent",
           dependencies: ["cc-2"],
-          outputs: ["consentId", "storageConfirmation"]
-        }
+          outputs: ["consentId", "storageConfirmation"],
+        },
       },
       {
         id: "cc-4",
@@ -2433,8 +2474,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 0.1,
         config: {
           notificationTemplate: "consent_confirmation",
-          dependencies: ["cc-3"]
-        }
+          dependencies: ["cc-3"],
+        },
       },
       {
         id: "cc-5",
@@ -2446,15 +2487,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           conditions: { consentGiven: true },
           automationScript: "enableProcessing",
-          dependencies: ["cc-3"]
-        }
-      }
-    ]
+          dependencies: ["cc-3"],
+        },
+      },
+    ],
   },
   {
     id: "wf-consent-withdrawal",
     name: "Consent Withdrawal Processing",
-    description: "Workflow for processing consent withdrawal requests including verification, processing, and confirmation.",
+    description:
+      "Workflow for processing consent withdrawal requests including verification, processing, and confirmation.",
     category: "consent",
     triggerType: "api",
     estimatedDuration: "1-24 hours",
@@ -2469,8 +2511,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           formFields: ["userId", "consentTypes", "withdrawalReason"],
-          outputs: ["withdrawalRequest"]
-        }
+          outputs: ["withdrawalRequest"],
+        },
       },
       {
         id: "cw-2",
@@ -2482,8 +2524,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           dependencies: ["cw-1"],
-          outputs: ["verificationStatus"]
-        }
+          outputs: ["verificationStatus"],
+        },
       },
       {
         id: "cw-3",
@@ -2496,8 +2538,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           automationScript: "withdrawConsent",
           dependencies: ["cw-2"],
-          outputs: ["updateConfirmation"]
-        }
+          outputs: ["updateConfirmation"],
+        },
       },
       {
         id: "cw-4",
@@ -2509,8 +2551,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           automationScript: "ceaseProcessing",
           dependencies: ["cw-3"],
-          outputs: ["processingStopped"]
-        }
+          outputs: ["processingStopped"],
+        },
       },
       {
         id: "cw-5",
@@ -2521,8 +2563,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 24,
         config: {
           notificationTemplate: "consent_withdrawal_third_party",
-          dependencies: ["cw-3"]
-        }
+          dependencies: ["cw-3"],
+        },
       },
       {
         id: "cw-6",
@@ -2534,15 +2576,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           notificationTemplate: "consent_withdrawal_confirmation",
-          dependencies: ["cw-4"]
-        }
-      }
-    ]
+          dependencies: ["cw-4"],
+        },
+      },
+    ],
   },
   {
     id: "wf-consent-preference-update",
     name: "Consent Preference Update",
-    description: "Workflow for updating consent preferences including modification, propagation, and notification.",
+    description:
+      "Workflow for updating consent preferences including modification, propagation, and notification.",
     category: "consent",
     triggerType: "api",
     estimatedDuration: "1-4 hours",
@@ -2557,8 +2600,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           formFields: ["userId", "currentPreferences", "newPreferences"],
-          outputs: ["changeRequest"]
-        }
+          outputs: ["changeRequest"],
+        },
       },
       {
         id: "cpu-2",
@@ -2570,8 +2613,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           automationScript: "validatePreferenceChange",
           dependencies: ["cpu-1"],
-          outputs: ["validationResult"]
-        }
+          outputs: ["validationResult"],
+        },
       },
       {
         id: "cpu-3",
@@ -2584,8 +2627,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           automationScript: "updatePreferences",
           dependencies: ["cpu-2"],
-          outputs: ["updateConfirmation"]
-        }
+          outputs: ["updateConfirmation"],
+        },
       },
       {
         id: "cpu-4",
@@ -2597,8 +2640,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           automationScript: "propagatePreferences",
           dependencies: ["cpu-3"],
-          outputs: ["propagationStatus"]
-        }
+          outputs: ["propagationStatus"],
+        },
       },
       {
         id: "cpu-5",
@@ -2609,15 +2652,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 0.5,
         config: {
           notificationTemplate: "preference_update_confirmation",
-          dependencies: ["cpu-3"]
-        }
-      }
-    ]
+          dependencies: ["cpu-3"],
+        },
+      },
+    ],
   },
   {
     id: "wf-consent-audit-trail",
     name: "Consent Audit Trail Review",
-    description: "Workflow for reviewing consent audit trails including verification, documentation, and reporting.",
+    description:
+      "Workflow for reviewing consent audit trails including verification, documentation, and reporting.",
     category: "consent",
     triggerType: "scheduled",
     estimatedDuration: "3-5 days",
@@ -2632,8 +2676,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           formFields: ["startDate", "endDate", "consentTypes", "userSegments"],
-          outputs: ["auditScope"]
-        }
+          outputs: ["auditScope"],
+        },
       },
       {
         id: "cat-2",
@@ -2645,8 +2689,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           automationScript: "extractConsentRecords",
           dependencies: ["cat-1"],
-          outputs: ["consentRecords"]
-        }
+          outputs: ["consentRecords"],
+        },
       },
       {
         id: "cat-3",
@@ -2659,8 +2703,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["verificationResults", "issues", "missingRecords"],
           dependencies: ["cat-2"],
-          outputs: ["verificationReport"]
-        }
+          outputs: ["verificationReport"],
+        },
       },
       {
         id: "cat-4",
@@ -2672,8 +2716,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["complianceStatus", "gaps", "recommendations"],
           dependencies: ["cat-3"],
-          outputs: ["complianceCheck"]
-        }
+          outputs: ["complianceCheck"],
+        },
       },
       {
         id: "cat-5",
@@ -2685,8 +2729,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           dependencies: ["cat-4"],
-          outputs: ["auditDocumentation"]
-        }
+          outputs: ["auditDocumentation"],
+        },
       },
       {
         id: "cat-6",
@@ -2698,10 +2742,10 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           dependencies: ["cat-5"],
-          outputs: ["auditReport"]
-        }
-      }
-    ]
+          outputs: ["auditReport"],
+        },
+      },
+    ],
   },
 
   // ============================================
@@ -2710,7 +2754,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
   {
     id: "wf-privacy-impact-assessment",
     name: "Privacy Impact Assessment (PIA/DPIA)",
-    description: "Comprehensive privacy impact assessment workflow including screening, assessment, approval, and monitoring.",
+    description:
+      "Comprehensive privacy impact assessment workflow including screening, assessment, approval, and monitoring.",
     category: "risk",
     triggerType: "manual",
     estimatedDuration: "10-30 days",
@@ -2725,8 +2770,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           formFields: ["projectName", "processingDescription", "dataTypes", "screeningQuestions"],
-          outputs: ["screeningResult"]
-        }
+          outputs: ["screeningResult"],
+        },
       },
       {
         id: "pia-2",
@@ -2737,10 +2782,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 72,
         config: {
           required: true,
-          formFields: ["processingPurposes", "legalBasis", "dataFlows", "retentionPeriods", "securityMeasures"],
+          formFields: [
+            "processingPurposes",
+            "legalBasis",
+            "dataFlows",
+            "retentionPeriods",
+            "securityMeasures",
+          ],
           dependencies: ["pia-1"],
-          outputs: ["piaQuestionnaire"]
-        }
+          outputs: ["piaQuestionnaire"],
+        },
       },
       {
         id: "pia-3",
@@ -2753,8 +2804,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["identifiedRisks", "riskCategories", "affectedParties"],
           dependencies: ["pia-2"],
-          outputs: ["riskIdentification"]
-        }
+          outputs: ["riskIdentification"],
+        },
       },
       {
         id: "pia-4",
@@ -2767,8 +2818,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["riskScores", "likelihood", "impact", "riskLevel"],
           dependencies: ["pia-3"],
-          outputs: ["riskAssessment"]
-        }
+          outputs: ["riskAssessment"],
+        },
       },
       {
         id: "pia-5",
@@ -2780,8 +2831,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["mitigationActions", "residualRisk", "acceptedRisks"],
           dependencies: ["pia-4"],
-          outputs: ["mitigationPlan"]
-        }
+          outputs: ["mitigationPlan"],
+        },
       },
       {
         id: "pia-6",
@@ -2794,8 +2845,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["dpoComments", "additionalRequirements", "approval"],
           dependencies: ["pia-5"],
-          outputs: ["dpoReview"]
-        }
+          outputs: ["dpoReview"],
+        },
       },
       {
         id: "pia-7",
@@ -2808,8 +2859,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           approvers: ["privacy_officer"],
           dependencies: ["pia-6"],
-          outputs: ["piaApproval"]
-        }
+          outputs: ["piaApproval"],
+        },
       },
       {
         id: "pia-8",
@@ -2821,15 +2872,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["monitoringSchedule", "metrics", "reviewFrequency"],
           dependencies: ["pia-7"],
-          outputs: ["monitoringPlan"]
-        }
-      }
-    ]
+          outputs: ["monitoringPlan"],
+        },
+      },
+    ],
   },
   {
     id: "wf-ai-system-assessment",
     name: "AI System Assessment",
-    description: "Workflow for assessing AI systems for privacy and ethical risks including evaluation, documentation, and approval.",
+    description:
+      "Workflow for assessing AI systems for privacy and ethical risks including evaluation, documentation, and approval.",
     category: "risk",
     triggerType: "manual",
     estimatedDuration: "15-45 days",
@@ -2844,8 +2896,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           formFields: ["systemName", "purpose", "aiType", "dataInputs", "decisionOutputs"],
-          outputs: ["systemRegistration"]
-        }
+          outputs: ["systemRegistration"],
+        },
       },
       {
         id: "asa-2",
@@ -2858,8 +2910,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["riskLevel", "classificationBasis", "regulatoryCategory"],
           dependencies: ["asa-1"],
-          outputs: ["riskClassification"]
-        }
+          outputs: ["riskClassification"],
+        },
       },
       {
         id: "asa-3",
@@ -2871,8 +2923,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["architectureReview", "dataFlowAnalysis", "securityAssessment"],
           dependencies: ["asa-2"],
-          outputs: ["technicalEvaluation"]
-        }
+          outputs: ["technicalEvaluation"],
+        },
       },
       {
         id: "asa-4",
@@ -2884,8 +2936,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["biasAnalysis", "fairnessMetrics", "mitigationMeasures"],
           dependencies: ["asa-3"],
-          outputs: ["biasAssessment"]
-        }
+          outputs: ["biasAssessment"],
+        },
       },
       {
         id: "asa-5",
@@ -2898,8 +2950,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["privacyRisks", "dataMinimization", "transparencyMeasures"],
           dependencies: ["asa-3"],
-          outputs: ["privacyAssessment"]
-        }
+          outputs: ["privacyAssessment"],
+        },
       },
       {
         id: "asa-6",
@@ -2911,8 +2963,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           dependencies: ["asa-4", "asa-5"],
-          outputs: ["aiDocumentation"]
-        }
+          outputs: ["aiDocumentation"],
+        },
       },
       {
         id: "asa-7",
@@ -2925,8 +2977,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           conditions: { riskLevel: ["high", "critical"] },
           formFields: ["ethicsReview", "recommendations", "conditions"],
           dependencies: ["asa-6"],
-          outputs: ["ethicsReview"]
-        }
+          outputs: ["ethicsReview"],
+        },
       },
       {
         id: "asa-8",
@@ -2939,15 +2991,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           approvers: ["privacy_officer", "ciso", "legal_counsel"],
           dependencies: ["asa-6", "asa-7"],
-          outputs: ["deploymentApproval"]
-        }
-      }
-    ]
+          outputs: ["deploymentApproval"],
+        },
+      },
+    ],
   },
   {
     id: "wf-third-party-risk-assessment",
     name: "Third-Party Risk Assessment",
-    description: "Workflow for assessing third-party vendor risks including questionnaire, scoring, and decision.",
+    description:
+      "Workflow for assessing third-party vendor risks including questionnaire, scoring, and decision.",
     category: "risk",
     triggerType: "manual",
     estimatedDuration: "7-14 days",
@@ -2962,8 +3015,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           formFields: ["vendorName", "serviceType", "dataShared", "contractValue"],
-          outputs: ["vendorProfile"]
-        }
+          outputs: ["vendorProfile"],
+        },
       },
       {
         id: "tpra-2",
@@ -2975,8 +3028,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           notificationTemplate: "tprm_questionnaire",
           dependencies: ["tpra-1"],
-          outputs: ["questionnaireId"]
-        }
+          outputs: ["questionnaireId"],
+        },
       },
       {
         id: "tpra-3",
@@ -2988,8 +3041,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["securityControls", "compliance", "incidents", "certifications"],
           dependencies: ["tpra-2"],
-          outputs: ["vendorResponses"]
-        }
+          outputs: ["vendorResponses"],
+        },
       },
       {
         id: "tpra-4",
@@ -3001,8 +3054,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           automationScript: "calculateVendorRisk",
           dependencies: ["tpra-3"],
-          outputs: ["riskScore", "riskLevel"]
-        }
+          outputs: ["riskScore", "riskLevel"],
+        },
       },
       {
         id: "tpra-5",
@@ -3015,8 +3068,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["analysisNotes", "concerns", "recommendations"],
           dependencies: ["tpra-4"],
-          outputs: ["riskAnalysis"]
-        }
+          outputs: ["riskAnalysis"],
+        },
       },
       {
         id: "tpra-6",
@@ -3030,15 +3083,16 @@ export const workflowTemplates: WorkflowTemplate[] = [
           approvers: ["privacy_officer"],
           formFields: ["decision", "conditions", "remediationRequired"],
           dependencies: ["tpra-5"],
-          outputs: ["assessmentDecision"]
-        }
-      }
-    ]
+          outputs: ["assessmentDecision"],
+        },
+      },
+    ],
   },
   {
     id: "wf-data-transfer-impact-assessment",
     name: "Data Transfer Impact Assessment (TIA)",
-    description: "Workflow for assessing international data transfers including legal basis, safeguards, and approval.",
+    description:
+      "Workflow for assessing international data transfers including legal basis, safeguards, and approval.",
     category: "risk",
     triggerType: "manual",
     estimatedDuration: "10-20 days",
@@ -3052,9 +3106,15 @@ export const workflowTemplates: WorkflowTemplate[] = [
         slaHours: 24,
         config: {
           required: true,
-          formFields: ["dataCategories", "sourceCountry", "destinationCountry", "recipient", "purpose"],
-          outputs: ["transferRequest"]
-        }
+          formFields: [
+            "dataCategories",
+            "sourceCountry",
+            "destinationCountry",
+            "recipient",
+            "purpose",
+          ],
+          outputs: ["transferRequest"],
+        },
       },
       {
         id: "tia-2",
@@ -3067,8 +3127,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["legalBasis", "adequacyDecision", "transferMechanism"],
           dependencies: ["tia-1"],
-          outputs: ["legalBasisAssessment"]
-        }
+          outputs: ["legalBasisAssessment"],
+        },
       },
       {
         id: "tia-3",
@@ -3081,8 +3141,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["lawsAnalysis", "governmentAccess", "dataSubjectRights", "riskLevel"],
           dependencies: ["tia-1"],
-          outputs: ["countryAssessment"]
-        }
+          outputs: ["countryAssessment"],
+        },
       },
       {
         id: "tia-4",
@@ -3094,8 +3154,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["technicalMeasures", "organizationalMeasures", "contractualMeasures"],
           dependencies: ["tia-3"],
-          outputs: ["supplementaryMeasures"]
-        }
+          outputs: ["supplementaryMeasures"],
+        },
       },
       {
         id: "tia-5",
@@ -3108,8 +3168,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           formFields: ["riskAnalysis", "businessNecessity", "alternativesConsidered"],
           dependencies: ["tia-4"],
-          outputs: ["riskBenefitAnalysis"]
-        }
+          outputs: ["riskBenefitAnalysis"],
+        },
       },
       {
         id: "tia-6",
@@ -3121,8 +3181,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           required: true,
           dependencies: ["tia-2", "tia-3", "tia-4", "tia-5"],
-          outputs: ["tiaDocument"]
-        }
+          outputs: ["tiaDocument"],
+        },
       },
       {
         id: "tia-7",
@@ -3135,8 +3195,8 @@ export const workflowTemplates: WorkflowTemplate[] = [
           required: true,
           approvers: ["dpo", "legal_counsel"],
           dependencies: ["tia-6"],
-          outputs: ["transferApproval"]
-        }
+          outputs: ["transferApproval"],
+        },
       },
       {
         id: "tia-8",
@@ -3148,32 +3208,32 @@ export const workflowTemplates: WorkflowTemplate[] = [
         config: {
           formFields: ["monitoringPlan", "reviewSchedule"],
           dependencies: ["tia-7"],
-          outputs: ["monitoringSetup"]
-        }
-      }
-    ]
-  }
+          outputs: ["monitoringSetup"],
+        },
+      },
+    ],
+  },
 ];
 
 /**
  * Get a workflow template by its ID
  */
 export function getWorkflowTemplateById(id: string): WorkflowTemplate | undefined {
-  return workflowTemplates.find(template => template.id === id);
+  return workflowTemplates.find((template) => template.id === id);
 }
 
 /**
  * Get all workflow templates by category
  */
 export function getWorkflowTemplatesByCategory(category: WorkflowCategory): WorkflowTemplate[] {
-  return workflowTemplates.filter(template => template.category === category);
+  return workflowTemplates.filter((template) => template.category === category);
 }
 
 /**
  * Get all workflow templates by trigger type
  */
 export function getWorkflowTemplatesByTrigger(triggerType: TriggerType): WorkflowTemplate[] {
-  return workflowTemplates.filter(template => template.triggerType === triggerType);
+  return workflowTemplates.filter((template) => template.triggerType === triggerType);
 }
 
 /**
@@ -3181,9 +3241,10 @@ export function getWorkflowTemplatesByTrigger(triggerType: TriggerType): Workflo
  */
 export function searchWorkflowTemplates(query: string): WorkflowTemplate[] {
   const lowerQuery = query.toLowerCase();
-  return workflowTemplates.filter(template =>
-    template.name.toLowerCase().includes(lowerQuery) ||
-    template.description.toLowerCase().includes(lowerQuery)
+  return workflowTemplates.filter(
+    (template) =>
+      template.name.toLowerCase().includes(lowerQuery) ||
+      template.description.toLowerCase().includes(lowerQuery),
   );
 }
 

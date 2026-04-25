@@ -59,7 +59,12 @@ export function GriotResultPanel(props: GriotResultPanelProps) {
             </p>
           </div>
         </div>
-        <Button variant="ghost" size="icon" onClick={props.onClose} className="rounded-full h-8 w-8">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={props.onClose}
+          className="rounded-full h-8 w-8"
+        >
           <X className="h-4 w-4" />
         </Button>
       </div>
@@ -80,7 +85,10 @@ export function GriotResultPanel(props: GriotResultPanelProps) {
           )}
 
           {!loading && error && (
-            <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive flex items-start gap-2" data-testid="griot-result-error">
+            <div
+              className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive flex items-start gap-2"
+              data-testid="griot-result-error"
+            >
               <AlertCircle className="h-4 w-4 mt-0.5" />
               <div className="flex-1">
                 <p className="font-medium">Griot couldn't complete this draft.</p>
@@ -103,7 +111,10 @@ export function GriotResultPanel(props: GriotResultPanelProps) {
                     data-testid="input-griot-title"
                   />
                 ) : (
-                  <h4 className="text-base font-semibold tracking-tight" data-testid="text-griot-title">
+                  <h4
+                    className="text-base font-semibold tracking-tight"
+                    data-testid="text-griot-title"
+                  >
                     {draft.title}
                   </h4>
                 )}
@@ -123,7 +134,10 @@ export function GriotResultPanel(props: GriotResultPanelProps) {
                   data-testid="input-griot-summary"
                 />
               ) : (
-                <p className="text-sm leading-relaxed text-foreground/85" data-testid="text-griot-summary">
+                <p
+                  className="text-sm leading-relaxed text-foreground/85"
+                  data-testid="text-griot-summary"
+                >
                   {draft.summary}
                 </p>
               )}
@@ -131,7 +145,10 @@ export function GriotResultPanel(props: GriotResultPanelProps) {
               {draft.sections?.length > 0 && (
                 <div className="space-y-3">
                   {draft.sections.map((s, i) => (
-                    <div key={i} className="rounded-md border border-border bg-muted/30 p-3 space-y-1.5">
+                    <div
+                      key={i}
+                      className="rounded-md border border-border bg-muted/30 p-3 space-y-1.5"
+                    >
                       {editing ? (
                         <>
                           <Input

@@ -114,7 +114,11 @@ export function SecurityAssessmentStep({
   });
 
   const submitMutation = useMutation({
-    mutationFn: async (data: { orgProfileId: string; responses: AssessmentResponse[]; isOnboarding: boolean }) => {
+    mutationFn: async (data: {
+      orgProfileId: string;
+      responses: AssessmentResponse[];
+      isOnboarding: boolean;
+    }) => {
       const response = await apiRequest("POST", "/api/security-assessment/submit", data);
       const result = await response.json();
       return result as { message: string; assessment: SecurityAssessmentResult };
@@ -126,18 +130,23 @@ export function SecurityAssessmentStep({
 
   const currentDomain = domains?.[currentDomainIndex];
   const totalDomains = domains?.length || 0;
-  const domainProgressPercent = totalDomains > 0 ? ((currentDomainIndex + 1) / totalDomains) * 100 : 0;
+  const domainProgressPercent =
+    totalDomains > 0 ? ((currentDomainIndex + 1) / totalDomains) * 100 : 0;
 
   // Calculate total questions and answered questions for progress display
   const totalQuestions = domains?.reduce((acc, d) => acc + d.questions.length, 0) || 0;
   const answeredQuestions = responses.length;
-  const questionProgressPercent = totalQuestions > 0 ? (answeredQuestions / totalQuestions) * 100 : 0;
+  const questionProgressPercent =
+    totalQuestions > 0 ? (answeredQuestions / totalQuestions) * 100 : 0;
 
   const getResponseForQuestion = (questionId: string) => {
     return responses.find((r) => r.questionId === questionId);
   };
 
-  const setResponseForQuestion = (questionId: string, maturityLevel: AssessmentResponse["maturityLevel"]) => {
+  const setResponseForQuestion = (
+    questionId: string,
+    maturityLevel: AssessmentResponse["maturityLevel"],
+  ) => {
     setResponses((prev) => {
       const existing = prev.findIndex((r) => r.questionId === questionId);
       if (existing >= 0) {
@@ -155,8 +164,8 @@ export function SecurityAssessmentStep({
   const handleQuickStart = () => {
     if (!domains) return;
     const allResponses: AssessmentResponse[] = [];
-    domains.forEach(domain => {
-      domain.questions.forEach(question => {
+    domains.forEach((domain) => {
+      domain.questions.forEach((question) => {
         allResponses.push({ questionId: question.id, maturityLevel: "partial" });
       });
     });
@@ -230,7 +239,9 @@ export function SecurityAssessmentStep({
               <Lightbulb className="w-6 h-6 text-primary" />
             </div>
             <div className="flex-1">
-              <h3 className="font-semibold text-lg mb-1">Complete to Unlock Your Personalized Security Roadmap</h3>
+              <h3 className="font-semibold text-lg mb-1">
+                Complete to Unlock Your Personalized Security Roadmap
+              </h3>
               <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                 <div className="flex items-center gap-1.5">
                   <Clock className="w-4 h-4" />
@@ -267,14 +278,15 @@ export function SecurityAssessmentStep({
         {/* Overall Question Progress */}
         <div className="flex items-center justify-between gap-4 text-sm">
           <span className="text-muted-foreground">
-            <span className="font-medium text-foreground">{answeredQuestions}</span> of {totalQuestions} questions answered
+            <span className="font-medium text-foreground">{answeredQuestions}</span> of{" "}
+            {totalQuestions} questions answered
           </span>
           <Badge variant={allAssessmentComplete ? "default" : "secondary"} className="text-xs">
             {Math.round(questionProgressPercent)}% Complete
           </Badge>
         </div>
         <Progress value={questionProgressPercent} className="h-2" />
-        
+
         {/* Domain Progress */}
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
@@ -284,16 +296,16 @@ export function SecurityAssessmentStep({
           </div>
           <div className="flex gap-1">
             {domains.map((domain, idx) => {
-              const domainAnswered = domain.questions.every(q => getResponseForQuestion(q.id));
+              const domainAnswered = domain.questions.every((q) => getResponseForQuestion(q.id));
               return (
                 <div
                   key={domain.id}
                   className={`w-2 h-2 rounded-full transition-colors ${
-                    idx === currentDomainIndex 
-                      ? 'bg-primary' 
-                      : domainAnswered 
-                        ? 'bg-green-500' 
-                        : 'bg-muted-foreground/30'
+                    idx === currentDomainIndex
+                      ? "bg-primary"
+                      : domainAnswered
+                        ? "bg-green-500"
+                        : "bg-muted-foreground/30"
                   }`}
                   title={domain.name}
                 />
@@ -313,7 +325,7 @@ export function SecurityAssessmentStep({
               <CardTitle className="text-lg">{currentDomain.name}</CardTitle>
               <CardDescription>{currentDomain.description}</CardDescription>
             </div>
-            {currentDomain.questions.every(q => getResponseForQuestion(q.id)) && (
+            {currentDomain.questions.every((q) => getResponseForQuestion(q.id)) && (
               <Badge className="bg-green-500/10 text-green-500 border-green-500/30">
                 <CheckCircle2 className="w-3 h-3 mr-1" />
                 Complete
@@ -326,9 +338,11 @@ export function SecurityAssessmentStep({
               return (
                 <div key={question.id} className="space-y-3 p-4 rounded-lg bg-muted/30">
                   <div className="flex items-start gap-2">
-                    <span className={`flex-shrink-0 w-6 h-6 rounded-full text-sm flex items-center justify-center font-medium ${
-                      response ? 'bg-green-500/20 text-green-600' : 'bg-primary/10 text-primary'
-                    }`}>
+                    <span
+                      className={`flex-shrink-0 w-6 h-6 rounded-full text-sm flex items-center justify-center font-medium ${
+                        response ? "bg-green-500/20 text-green-600" : "bg-primary/10 text-primary"
+                      }`}
+                    >
                       {response ? <CheckCircle2 className="w-4 h-4" /> : idx + 1}
                     </span>
                     <div className="space-y-1 flex-1">
@@ -341,7 +355,12 @@ export function SecurityAssessmentStep({
 
                   <RadioGroup
                     value={response?.maturityLevel || ""}
-                    onValueChange={(value) => setResponseForQuestion(question.id, value as AssessmentResponse["maturityLevel"])}
+                    onValueChange={(value) =>
+                      setResponseForQuestion(
+                        question.id,
+                        value as AssessmentResponse["maturityLevel"],
+                      )
+                    }
                     className="grid grid-cols-5 gap-2 mt-3"
                   >
                     {MATURITY_LEVELS.map((level) => (
@@ -356,7 +375,9 @@ export function SecurityAssessmentStep({
                           className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-2 cursor-pointer peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/10 hover-elevate"
                           data-testid={`radio-${question.id}-${level.value}`}
                         >
-                          <span className={`text-xs font-medium ${level.color}`}>{level.label}</span>
+                          <span className={`text-xs font-medium ${level.color}`}>
+                            {level.label}
+                          </span>
                         </Label>
                       </div>
                     ))}
@@ -473,7 +494,8 @@ export function SecurityAssessmentSummaryCard({ orgProfileId }: { orgProfileId: 
             Security Assessment Pending
           </CardTitle>
           <CardDescription>
-            Complete your security baseline assessment to receive personalized compliance recommendations.
+            Complete your security baseline assessment to receive personalized compliance
+            recommendations.
           </CardDescription>
         </CardHeader>
       </Card>
@@ -487,9 +509,7 @@ export function SecurityAssessmentSummaryCard({ orgProfileId }: { orgProfileId: 
           <Shield className="w-5 h-5" />
           Security Baseline Assessment
         </CardTitle>
-        <CardDescription>
-          Your organization's security posture across 8 domains
-        </CardDescription>
+        <CardDescription>Your organization's security posture across 8 domains</CardDescription>
       </CardHeader>
       <CardContent>
         <SecurityAssessmentSummary result={assessment} />
@@ -502,9 +522,17 @@ export function SecurityAssessmentSummary({ result }: { result: SecurityAssessme
   const getPostureBadge = (posture: string) => {
     switch (posture) {
       case "ready":
-        return <Badge className="bg-green-500/10 text-green-500 border-green-500/30">Compliance Ready</Badge>;
+        return (
+          <Badge className="bg-green-500/10 text-green-500 border-green-500/30">
+            Compliance Ready
+          </Badge>
+        );
       case "developing":
-        return <Badge className="bg-yellow-500/10 text-yellow-500 border-yellow-500/30">Developing</Badge>;
+        return (
+          <Badge className="bg-yellow-500/10 text-yellow-500 border-yellow-500/30">
+            Developing
+          </Badge>
+        );
       case "nascent":
         return <Badge className="bg-red-500/10 text-red-500 border-red-500/30">Nascent</Badge>;
       default:
@@ -525,7 +553,9 @@ export function SecurityAssessmentSummary({ result }: { result: SecurityAssessme
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {Object.entries(result.domainScores).map(([domain, data]) => (
           <Card key={domain} className="p-3">
-            <div className="text-sm text-muted-foreground capitalize">{domain.replace(/_/g, " ")}</div>
+            <div className="text-sm text-muted-foreground capitalize">
+              {domain.replace(/_/g, " ")}
+            </div>
             <div className="text-lg font-semibold">{data.score}</div>
           </Card>
         ))}

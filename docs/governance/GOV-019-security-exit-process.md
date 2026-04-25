@@ -1,15 +1,15 @@
 # Security Exit / Offboarding Process
 
-| Field | Detail |
-|---|---|
-| **Document ID** | GOV-019 |
-| **Version** | 1.0 |
-| **Classification** | Internal |
-| **Effective Date** | February 6, 2026 |
-| **Next Review Date** | February 6, 2027 |
-| **Author** | CEO / Founder |
-| **Approver** | CEO / Founder |
-| **Owner** | CEO / Founder |
+| Field                         | Detail                                                                                              |
+| ----------------------------- | --------------------------------------------------------------------------------------------------- |
+| **Document ID**               | GOV-019                                                                                             |
+| **Version**                   | 1.0                                                                                                 |
+| **Classification**            | Internal                                                                                            |
+| **Effective Date**            | February 6, 2026                                                                                    |
+| **Next Review Date**          | February 6, 2027                                                                                    |
+| **Author**                    | CEO / Founder                                                                                       |
+| **Approver**                  | CEO / Founder                                                                                       |
+| **Owner**                     | CEO / Founder                                                                                       |
 | **ISO 27001:2022 References** | A.6.5 (Responsibilities after termination or change of employment), EXT-6.14 (Security offboarding) |
 
 ---
@@ -53,14 +53,14 @@ This process applies to:
 
 This process is initiated when any of the following events occur:
 
-| Trigger | Initiated By | Timeline for Process Start |
-|---|---|---|
-| Voluntary resignation | Departing individual | Upon receipt of resignation notice |
-| Involuntary termination | CEO / Founder | Immediately upon termination decision |
-| Contract end (planned) | CEO / Founder / Manager | Five (5) business days before contract end date |
-| Contract termination (unplanned) | CEO / Founder | Immediately upon termination decision |
-| Role change (access reduction) | CEO / Founder / Manager | Upon confirmation of role change |
-| Death of an employee | CEO / Founder | Immediately upon notification |
+| Trigger                          | Initiated By            | Timeline for Process Start                      |
+| -------------------------------- | ----------------------- | ----------------------------------------------- |
+| Voluntary resignation            | Departing individual    | Upon receipt of resignation notice              |
+| Involuntary termination          | CEO / Founder           | Immediately upon termination decision           |
+| Contract end (planned)           | CEO / Founder / Manager | Five (5) business days before contract end date |
+| Contract termination (unplanned) | CEO / Founder           | Immediately upon termination decision           |
+| Role change (access reduction)   | CEO / Founder / Manager | Upon confirmation of role change                |
+| Death of an employee             | CEO / Founder           | Immediately upon notification                   |
 
 **For involuntary terminations and critical security violations:** The Immediate Actions (Section 4) must be executed concurrently with or before the termination notification.
 
@@ -72,19 +72,19 @@ This process is initiated when any of the following events occur:
 
 **Owner:** CEO / Founder (or designated IT administrator as the team grows)
 
-| # | Action | Status |
-|---|---|---|
-| IA-1 | Disable all user accounts (email, SSO, identity provider) | [ ] Complete |
-| IA-2 | Revoke VPN and remote access credentials | [ ] Complete |
-| IA-3 | Revoke AWS console and CLI access (IAM user disabled, access keys deactivated) | [ ] Complete |
-| IA-4 | Revoke access to production systems and databases | [ ] Complete |
-| IA-5 | Rotate or change any shared credentials, API keys, or service accounts the departing individual had knowledge of | [ ] Complete |
-| IA-6 | Revoke access to source code repositories (GitHub/GitLab) | [ ] Complete |
-| IA-7 | Revoke access to CI/CD pipelines and deployment systems | [ ] Complete |
-| IA-8 | Disable access to monitoring, logging, and alerting dashboards | [ ] Complete |
-| IA-9 | Revoke access to customer-facing portals and admin panels | [ ] Complete |
-| IA-10 | Suspend MFA tokens and revoke hardware security token associations | [ ] Complete |
-| IA-11 | Initiate remote wipe of Company-managed devices (if the individual is not on-site to return them) | [ ] Complete |
+| #     | Action                                                                                                           | Status       |
+| ----- | ---------------------------------------------------------------------------------------------------------------- | ------------ |
+| IA-1  | Disable all user accounts (email, SSO, identity provider)                                                        | [ ] Complete |
+| IA-2  | Revoke VPN and remote access credentials                                                                         | [ ] Complete |
+| IA-3  | Revoke AWS console and CLI access (IAM user disabled, access keys deactivated)                                   | [ ] Complete |
+| IA-4  | Revoke access to production systems and databases                                                                | [ ] Complete |
+| IA-5  | Rotate or change any shared credentials, API keys, or service accounts the departing individual had knowledge of | [ ] Complete |
+| IA-6  | Revoke access to source code repositories (GitHub/GitLab)                                                        | [ ] Complete |
+| IA-7  | Revoke access to CI/CD pipelines and deployment systems                                                          | [ ] Complete |
+| IA-8  | Disable access to monitoring, logging, and alerting dashboards                                                   | [ ] Complete |
+| IA-9  | Revoke access to customer-facing portals and admin panels                                                        | [ ] Complete |
+| IA-10 | Suspend MFA tokens and revoke hardware security token associations                                               | [ ] Complete |
+| IA-11 | Initiate remote wipe of Company-managed devices (if the individual is not on-site to return them)                | [ ] Complete |
 
 **For involuntary terminations:** Items IA-1 through IA-11 should be executed before or concurrently with the termination meeting. The individual should not have system access during or after the meeting.
 
@@ -94,18 +94,18 @@ This process is initiated when any of the following events occur:
 
 **Timeline:** Complete all items on the individual's last working day.
 
-| # | Action | Owner | Status |
-|---|---|---|---|
-| DD-1 | Collect all Company equipment (see Asset Return Checklist, Section 7) | CEO / Founder | [ ] Complete |
-| DD-2 | Remove from all internal communication channels (Slack, Teams, email distribution lists) | CEO / Founder | [ ] Complete |
-| DD-3 | Remove from all SaaS application accounts (project management, documentation, design tools) | CEO / Founder | [ ] Complete |
-| DD-4 | Revoke access to cloud storage (Google Drive, Dropbox, S3 buckets, object storage) | CEO / Founder | [ ] Complete |
-| DD-5 | Remove from calendar invitations and recurring meetings | CEO / Founder | [ ] Complete |
-| DD-6 | Conduct exit interview with security questions (Section 9) | CEO / Founder | [ ] Complete |
-| DD-7 | Provide written reminder of post-termination obligations (Section 10) | CEO / Founder | [ ] Complete |
-| DD-8 | Collect signed acknowledgment of post-termination obligations | CEO / Founder | [ ] Complete |
-| DD-9 | Remove from physical access systems (if applicable) | CEO / Founder | [ ] Complete |
-| DD-10 | Update internal directory and organizational chart | CEO / Founder | [ ] Complete |
+| #     | Action                                                                                      | Owner         | Status       |
+| ----- | ------------------------------------------------------------------------------------------- | ------------- | ------------ |
+| DD-1  | Collect all Company equipment (see Asset Return Checklist, Section 7)                       | CEO / Founder | [ ] Complete |
+| DD-2  | Remove from all internal communication channels (Slack, Teams, email distribution lists)    | CEO / Founder | [ ] Complete |
+| DD-3  | Remove from all SaaS application accounts (project management, documentation, design tools) | CEO / Founder | [ ] Complete |
+| DD-4  | Revoke access to cloud storage (Google Drive, Dropbox, S3 buckets, object storage)          | CEO / Founder | [ ] Complete |
+| DD-5  | Remove from calendar invitations and recurring meetings                                     | CEO / Founder | [ ] Complete |
+| DD-6  | Conduct exit interview with security questions (Section 9)                                  | CEO / Founder | [ ] Complete |
+| DD-7  | Provide written reminder of post-termination obligations (Section 10)                       | CEO / Founder | [ ] Complete |
+| DD-8  | Collect signed acknowledgment of post-termination obligations                               | CEO / Founder | [ ] Complete |
+| DD-9  | Remove from physical access systems (if applicable)                                         | CEO / Founder | [ ] Complete |
+| DD-10 | Update internal directory and organizational chart                                          | CEO / Founder | [ ] Complete |
 
 ---
 
@@ -113,35 +113,35 @@ This process is initiated when any of the following events occur:
 
 **Timeline:** Complete all items within five (5) business days of the individual's last working day.
 
-| # | Action | Owner | Status |
-|---|---|---|---|
-| PD-1 | Verify all system access has been revoked (complete access audit) | CEO / Founder | [ ] Complete |
-| PD-2 | Verify all shared credentials known to the individual have been rotated | CEO / Founder | [ ] Complete |
-| PD-3 | Archive the individual's user data (email, files, logs) per data retention policy | CEO / Founder | [ ] Complete |
-| PD-4 | Update the information asset register to reflect reassigned ownership | CEO / Founder | [ ] Complete |
-| PD-5 | Review and reassign any open tasks, tickets, or responsibilities | CEO / Founder / Manager | [ ] Complete |
-| PD-6 | Send NDA and confidentiality obligations reminder letter | CEO / Founder | [ ] Complete |
-| PD-7 | Notify relevant customers or partners of personnel change (if the individual had direct customer contact) | CEO / Founder | [ ] Complete |
-| PD-8 | Update vendor and third-party contact lists | CEO / Founder | [ ] Complete |
-| PD-9 | Remove the individual from any authorized signatory lists | CEO / Founder | [ ] Complete |
-| PD-10 | File completed offboarding checklist in personnel security file | CEO / Founder | [ ] Complete |
+| #     | Action                                                                                                    | Owner                   | Status       |
+| ----- | --------------------------------------------------------------------------------------------------------- | ----------------------- | ------------ |
+| PD-1  | Verify all system access has been revoked (complete access audit)                                         | CEO / Founder           | [ ] Complete |
+| PD-2  | Verify all shared credentials known to the individual have been rotated                                   | CEO / Founder           | [ ] Complete |
+| PD-3  | Archive the individual's user data (email, files, logs) per data retention policy                         | CEO / Founder           | [ ] Complete |
+| PD-4  | Update the information asset register to reflect reassigned ownership                                     | CEO / Founder           | [ ] Complete |
+| PD-5  | Review and reassign any open tasks, tickets, or responsibilities                                          | CEO / Founder / Manager | [ ] Complete |
+| PD-6  | Send NDA and confidentiality obligations reminder letter                                                  | CEO / Founder           | [ ] Complete |
+| PD-7  | Notify relevant customers or partners of personnel change (if the individual had direct customer contact) | CEO / Founder           | [ ] Complete |
+| PD-8  | Update vendor and third-party contact lists                                                               | CEO / Founder           | [ ] Complete |
+| PD-9  | Remove the individual from any authorized signatory lists                                                 | CEO / Founder           | [ ] Complete |
+| PD-10 | File completed offboarding checklist in personnel security file                                           | CEO / Founder           | [ ] Complete |
 
 ---
 
 ## 7. Asset Return Checklist
 
-| # | Asset | Serial # / ID | Returned | Condition | Notes |
-|---|---|---|---|---|---|
-| AR-1 | Laptop / workstation | __________ | [ ] Yes [ ] N/A | __________ | |
-| AR-2 | Mobile device (if Company-issued) | __________ | [ ] Yes [ ] N/A | __________ | |
-| AR-3 | Hardware security token (YubiKey) | __________ | [ ] Yes [ ] N/A | __________ | |
-| AR-4 | Access badge / keycard | __________ | [ ] Yes [ ] N/A | __________ | |
-| AR-5 | Physical keys | __________ | [ ] Yes [ ] N/A | __________ | |
-| AR-6 | External storage devices (USB, hard drives) | __________ | [ ] Yes [ ] N/A | __________ | |
-| AR-7 | Printed documents and files | __________ | [ ] Yes [ ] N/A | __________ | |
-| AR-8 | Chargers, adapters, and peripherals | __________ | [ ] Yes [ ] N/A | __________ | |
-| AR-9 | Company credit card | __________ | [ ] Yes [ ] N/A | __________ | |
-| AR-10 | Other: _________________ | __________ | [ ] Yes [ ] N/A | __________ | |
+| #     | Asset                                       | Serial # / ID | Returned        | Condition    | Notes |
+| ----- | ------------------------------------------- | ------------- | --------------- | ------------ | ----- |
+| AR-1  | Laptop / workstation                        | ****\_\_****  | [ ] Yes [ ] N/A | ****\_\_**** |       |
+| AR-2  | Mobile device (if Company-issued)           | ****\_\_****  | [ ] Yes [ ] N/A | ****\_\_**** |       |
+| AR-3  | Hardware security token (YubiKey)           | ****\_\_****  | [ ] Yes [ ] N/A | ****\_\_**** |       |
+| AR-4  | Access badge / keycard                      | ****\_\_****  | [ ] Yes [ ] N/A | ****\_\_**** |       |
+| AR-5  | Physical keys                               | ****\_\_****  | [ ] Yes [ ] N/A | ****\_\_**** |       |
+| AR-6  | External storage devices (USB, hard drives) | ****\_\_****  | [ ] Yes [ ] N/A | ****\_\_**** |       |
+| AR-7  | Printed documents and files                 | ****\_\_****  | [ ] Yes [ ] N/A | ****\_\_**** |       |
+| AR-8  | Chargers, adapters, and peripherals         | ****\_\_****  | [ ] Yes [ ] N/A | ****\_\_**** |       |
+| AR-9  | Company credit card                         | ****\_\_****  | [ ] Yes [ ] N/A | ****\_\_**** |       |
+| AR-10 | Other: ********\_********                   | ****\_\_****  | [ ] Yes [ ] N/A | ****\_\_**** |       |
 
 **For remote workers:** A prepaid return shipping label will be provided. Assets must be returned within five (5) business days of the last working day.
 
@@ -155,14 +155,14 @@ This process is initiated when any of the following events occur:
 
 For planned departures with a notice period:
 
-| # | Requirement | Owner | Status |
-|---|---|---|---|
-| KT-1 | Document all ongoing projects, including status, dependencies, and next steps | Departing individual | [ ] Complete |
-| KT-2 | Transfer ownership of code repositories, branches, and pull requests | Departing individual | [ ] Complete |
+| #    | Requirement                                                                                        | Owner                | Status       |
+| ---- | -------------------------------------------------------------------------------------------------- | -------------------- | ------------ |
+| KT-1 | Document all ongoing projects, including status, dependencies, and next steps                      | Departing individual | [ ] Complete |
+| KT-2 | Transfer ownership of code repositories, branches, and pull requests                               | Departing individual | [ ] Complete |
 | KT-3 | Document system configurations, credentials, and access procedures that are not already documented | Departing individual | [ ] Complete |
-| KT-4 | Brief successor or designated team member on all responsibilities | Departing individual | [ ] Complete |
-| KT-5 | Transfer customer relationships and open communications | Departing individual | [ ] Complete |
-| KT-6 | Update internal documentation and runbooks | Departing individual | [ ] Complete |
+| KT-4 | Brief successor or designated team member on all responsibilities                                  | Departing individual | [ ] Complete |
+| KT-5 | Transfer customer relationships and open communications                                            | Departing individual | [ ] Complete |
+| KT-6 | Update internal documentation and runbooks                                                         | Departing individual | [ ] Complete |
 
 ### 8.2 Unplanned Departures (Termination, Immediate)
 
@@ -246,38 +246,38 @@ As specified in the employment agreement or applicable non-solicitation/non-comp
 
 ### Completion Sign-Off
 
-| Field | Detail |
-|---|---|
-| **Departing Individual Name** | _________________________________ |
-| **Role / Title** | _________________________________ |
-| **Departure Type** | [ ] Resignation [ ] Termination [ ] Contract End [ ] Role Change [ ] Other: _______ |
-| **Last Working Day** | _________________________________ |
-| **Immediate Actions Completed** | Date: __________ Verified by: _________________ |
-| **Day of Departure Completed** | Date: __________ Verified by: _________________ |
-| **Post-Departure Items Completed** | Date: __________ Verified by: _________________ |
-| **All Assets Returned** | [ ] Yes [ ] No (see notes) |
-| **Access Audit Completed** | Date: __________ Verified by: _________________ |
+| Field                              | Detail                                                                                 |
+| ---------------------------------- | -------------------------------------------------------------------------------------- |
+| **Departing Individual Name**      | ****************\_****************                                                     |
+| **Role / Title**                   | ****************\_****************                                                     |
+| **Departure Type**                 | [ ] Resignation [ ] Termination [ ] Contract End [ ] Role Change [ ] Other: **\_\_\_** |
+| **Last Working Day**               | ****************\_****************                                                     |
+| **Immediate Actions Completed**    | Date: ****\_\_**** Verified by: ********\_********                                     |
+| **Day of Departure Completed**     | Date: ****\_\_**** Verified by: ********\_********                                     |
+| **Post-Departure Items Completed** | Date: ****\_\_**** Verified by: ********\_********                                     |
+| **All Assets Returned**            | [ ] Yes [ ] No (see notes)                                                             |
+| **Access Audit Completed**         | Date: ****\_\_**** Verified by: ********\_********                                     |
 
 ### Signatures
 
 **Departing Individual** (if available and willing to sign):
 
-| Field | Detail |
-|---|---|
-| **Name** | _________________________________ |
-| **Signature** | _________________________________ |
-| **Date** | _________________________________ |
+| Field         | Detail                             |
+| ------------- | ---------------------------------- |
+| **Name**      | ****************\_**************** |
+| **Signature** | ****************\_**************** |
+| **Date**      | ****************\_**************** |
 
 I confirm that I have returned all Company assets, deleted all Company data from personal devices, and understand my continuing post-termination obligations.
 
 **CEO / Founder:**
 
-| Field | Detail |
-|---|---|
-| **Name** | _________________________________ |
-| **Title** | CEO / Founder |
-| **Signature** | _________________________________ |
-| **Date** | _________________________________ |
+| Field         | Detail                             |
+| ------------- | ---------------------------------- |
+| **Name**      | ****************\_**************** |
+| **Title**     | CEO / Founder                      |
+| **Signature** | ****************\_**************** |
+| **Date**      | ****************\_**************** |
 
 I confirm that all offboarding checklist items have been completed, all system access has been revoked, and the departing individual has been reminded of their post-termination obligations.
 
@@ -285,23 +285,23 @@ I confirm that all offboarding checklist items have been completed, all system a
 
 ## 13. Related Documents
 
-| Document | Reference |
-|---|---|
-| Background Screening Policy | GOV-014 |
-| Employment Security Terms Template | GOV-015 |
-| Confidentiality & NDA Agreement | GOV-016 |
-| Disciplinary Process for Security Violations | GOV-017 |
-| Security Onboarding Checklist & Process | GOV-018 |
-| Contractor Security Management Policy | GOV-020 |
-| Insider Threat Program | GOV-021 |
+| Document                                     | Reference |
+| -------------------------------------------- | --------- |
+| Background Screening Policy                  | GOV-014   |
+| Employment Security Terms Template           | GOV-015   |
+| Confidentiality & NDA Agreement              | GOV-016   |
+| Disciplinary Process for Security Violations | GOV-017   |
+| Security Onboarding Checklist & Process      | GOV-018   |
+| Contractor Security Management Policy        | GOV-020   |
+| Insider Threat Program                       | GOV-021   |
 
 ---
 
 ## 14. Document Approval
 
-| Role | Name | Signature | Date |
-|---|---|---|---|
-| **Author** | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
+| Role         | Name          | Signature         | Date             |
+| ------------ | ------------- | ----------------- | ---------------- |
+| **Author**   | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
 | **Approver** | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
 
 By signing above, the approver confirms that this exit/offboarding process has been reviewed and is approved for implementation across Halogate
@@ -310,6 +310,6 @@ By signing above, the approver confirms that this exit/offboarding process has b
 
 ## 15. Version History
 
-| Version | Date | Author | Changes |
-|---|---|---|---|
-| 1.0 | February 6, 2026 | CEO / Founder | Initial process creation |
+| Version | Date             | Author        | Changes                  |
+| ------- | ---------------- | ------------- | ------------------------ |
+| 1.0     | February 6, 2026 | CEO / Founder | Initial process creation |

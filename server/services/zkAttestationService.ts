@@ -9,7 +9,9 @@ export class ZkAttestationService {
    * Generates a ZK Solvency Proof for a specific reserve monitoring window.
    * Proves that Total Reserves >= Total Liabilities for the organization.
    */
-  async generateSolvencyProof(monitorId: string): Promise<{ success: boolean; proofId?: string; error?: string }> {
+  async generateSolvencyProof(
+    monitorId: string,
+  ): Promise<{ success: boolean; proofId?: string; error?: string }> {
     logger.info(`[ZkAttestationService] Orchestrating solvency proof for monitor ${monitorId}`);
 
     try {
@@ -32,29 +34,31 @@ export class ZkAttestationService {
           totalReserves: monitor.currentReserves,
           totalLiabilities: monitor.currentLiabilities,
         },
-        monitor.orgProfileId || undefined
+        monitor.orgProfileId || undefined,
       );
 
       if (result.success && result.proofId) {
         // Update the monitor record with the latest proof ID
         await db
           .update(reserveMonitors)
-          .set({ 
+          .set({
             lastAttestationId: result.proofId, // Reusing field for the latest cryptographic proof
-            updatedAt: new Date() 
+            updatedAt: new Date(),
           })
           .where(eq(reserveMonitors.id, monitorId));
 
-        logger.info(`[ZkAttestationService] Solvency proof ${result.proofId} linked to monitor ${monitorId}`);
+        logger.info(
+          `[ZkAttestationService] Solvency proof ${result.proofId} linked to monitor ${monitorId}`,
+        );
         return { success: true, proofId: result.proofId };
       }
 
       return { success: false, error: result.error };
     } catch (error) {
       logger.error("[ZkAttestationService] Error generating solvency proof:", error);
-      return { 
-        success: false, 
-        error: error instanceof Error ? error.message : "Unknown error" 
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : "Unknown error",
       };
     }
   }
@@ -70,8 +74,8 @@ export class ZkAttestationService {
         and(
           eq(zkProofs.orgId, orgProfileId),
           eq(zkProofs.proofType, "solvency_proof"),
-          eq(zkProofs.verificationStatus, "verified")
-        )
+          eq(zkProofs.verificationStatus, "verified"),
+        ),
       )
       .orderBy(desc(zkProofs.createdAt))
       .limit(1);

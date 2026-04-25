@@ -1,4 +1,11 @@
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -48,7 +55,9 @@ export function ResponsiveTable({
   }
 
   if (!data || data.length === 0) {
-    return emptyState || <div className="text-center py-8 text-muted-foreground">No data available</div>;
+    return (
+      emptyState || <div className="text-center py-8 text-muted-foreground">No data available</div>
+    );
   }
 
   return (

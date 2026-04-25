@@ -43,7 +43,14 @@ interface IntegrationConnectDialogProps {
   existingIntegration?: Integration;
 }
 
-const VALID_TYPES = ["jira", "servicenow", "github", "etherscan", "polygonscan", "arbiscan"] as const;
+const VALID_TYPES = [
+  "jira",
+  "servicenow",
+  "github",
+  "etherscan",
+  "polygonscan",
+  "arbiscan",
+] as const;
 
 function resolveType(connectorId: string): string {
   if (VALID_TYPES.includes(connectorId as any)) return connectorId;
@@ -65,16 +72,34 @@ function getFieldLayout(connector: Connector): FieldLayout {
   const id = connector.id.toLowerCase();
   const cat = connector.category.toLowerCase();
 
-  if (cat === "cloud_infrastructure" || id.startsWith("aws") || id.startsWith("azure") || id.startsWith("gcp")) {
+  if (
+    cat === "cloud_infrastructure" ||
+    id.startsWith("aws") ||
+    id.startsWith("azure") ||
+    id.startsWith("gcp")
+  ) {
     return "cloud";
   }
   if (
     cat === "security_compliance" ||
-    ["okta", "auth0", "crowdstrike", "sentinelone", "splunk", "palo_alto", "zscaler", "fortinet", "cloudflare"].includes(id)
+    [
+      "okta",
+      "auth0",
+      "crowdstrike",
+      "sentinelone",
+      "splunk",
+      "palo_alto",
+      "zscaler",
+      "fortinet",
+      "cloudflare",
+    ].includes(id)
   ) {
     return "security";
   }
-  if (cat === "blockchain_web3" || ["etherscan", "polygonscan", "arbiscan", "chainalysis"].includes(id)) {
+  if (
+    cat === "blockchain_web3" ||
+    ["etherscan", "polygonscan", "arbiscan", "chainalysis"].includes(id)
+  ) {
     return "blockchain";
   }
   if (cat === "communication" || ["slack", "teams", "microsoft_teams", "zoom"].includes(id)) {
@@ -151,7 +176,10 @@ export function IntegrationConnectDialog({
     },
     onSuccess: async (data: any) => {
       queryClient.invalidateQueries({ queryKey: ["/api/integrations"] });
-      toast({ title: existingIntegration ? "Integration updated" : "Integration saved", description: `${connector.name} has been configured.` });
+      toast({
+        title: existingIntegration ? "Integration updated" : "Integration saved",
+        description: `${connector.name} has been configured.`,
+      });
       const integrationId = data?.id || existingIntegration?.id;
       if (integrationId) {
         testMutation.mutate(integrationId);
@@ -170,21 +198,36 @@ export function IntegrationConnectDialog({
       queryClient.invalidateQueries({ queryKey: ["/api/integrations"] });
       if (data?.success) {
         setTestResult("success");
-        toast({ title: "Connection successful", description: data.message || "Integration is working." });
+        toast({
+          title: "Connection successful",
+          description: data.message || "Integration is working.",
+        });
       } else {
         setTestResult("failed");
-        toast({ title: "Connection test failed", description: data?.message || "Could not connect.", variant: "destructive" });
+        toast({
+          title: "Connection test failed",
+          description: data?.message || "Could not connect.",
+          variant: "destructive",
+        });
       }
     },
     onError: () => {
       setTestResult("failed");
-      toast({ title: "Test error", description: "Failed to test the connection.", variant: "destructive" });
+      toast({
+        title: "Test error",
+        description: "Failed to test the connection.",
+        variant: "destructive",
+      });
     },
   });
 
   const handleSave = () => {
     if (!apiKey.trim()) {
-      toast({ title: "Validation error", description: "API Key is required.", variant: "destructive" });
+      toast({
+        title: "Validation error",
+        description: "API Key is required.",
+        variant: "destructive",
+      });
       return;
     }
     saveMutation.mutate();
@@ -298,7 +341,10 @@ export function IntegrationConnectDialog({
           )}
 
           {testResult && (
-            <div className={`flex items-center gap-2 text-sm ${testResult === "success" ? "text-green-600" : "text-destructive"}`} data-testid="text-test-result">
+            <div
+              className={`flex items-center gap-2 text-sm ${testResult === "success" ? "text-green-600" : "text-destructive"}`}
+              data-testid="text-test-result"
+            >
               {testResult === "success" ? (
                 <CheckCircle2 className="h-4 w-4" />
               ) : (
@@ -329,11 +375,7 @@ export function IntegrationConnectDialog({
             >
               Cancel
             </Button>
-            <Button
-              onClick={handleSave}
-              disabled={isSaving || isTesting}
-              data-testid="button-save"
-            >
+            <Button onClick={handleSave} disabled={isSaving || isTesting} data-testid="button-save">
               {isSaving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
               {existingIntegration ? "Update" : "Save & Test"}
             </Button>

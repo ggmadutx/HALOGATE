@@ -1,22 +1,9 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { GriotIcon } from "@/components/icons/GriotIcon";
-import { 
-  ShieldCheck, 
-  Zap, 
-  Database, 
-  ArrowRight,
-  History,
-  Lock,
-  Globe
-} from "lucide-react";
+import { ShieldCheck, Zap, Database, ArrowRight, History, Lock, Globe } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { cn } from "@/lib/utils";
@@ -53,7 +40,7 @@ export function GriotOnboardingModal({ open, onClose }: GriotOnboardingModalProp
         <div className="relative">
           {/* Top Decorative Banner */}
           <div className="h-2 bg-gradient-to-r from-primary/40 via-primary to-primary/40" />
-          
+
           <div className="p-8">
             <AnimatePresence mode="wait">
               {step === 1 && (
@@ -78,14 +65,15 @@ export function GriotOnboardingModal({ open, onClose }: GriotOnboardingModalProp
                       Welcome to the Record
                     </DialogTitle>
                     <DialogDescription className="text-lg italic text-muted-foreground italic">
-                      "In our tradition, the Griot is the keeper of history, law, and truth. In Griot, I am the living archive of your organization’s integrity."
+                      "In our tradition, the Griot is the keeper of history, law, and truth. In
+                      Griot, I am the living archive of your organization’s integrity."
                     </DialogDescription>
                   </div>
 
                   <div className="bg-muted/50 p-4 rounded-lg border border-primary/10">
                     <p className="text-sm text-center text-muted-foreground leading-relaxed">
-                      My task is to ensure your story to regulators is never broken and your evidence never rots.
-                      I am Griot, your System of Record.
+                      My task is to ensure your story to regulators is never broken and your
+                      evidence never rots. I am Griot, your System of Record.
                     </p>
                   </div>
                 </motion.div>
@@ -106,8 +94,8 @@ export function GriotOnboardingModal({ open, onClose }: GriotOnboardingModalProp
                     <div>
                       <h3 className="font-bold text-lg">The Sovereign Enclave is Live</h3>
                       <p className="text-sm text-muted-foreground">
-                        Your dedicated Data Enclave is provisioned. Your data is physically isolated, 
-                        cryptographically anchored, and under your total control.
+                        Your dedicated Data Enclave is provisioned. Your data is physically
+                        isolated, cryptographically anchored, and under your total control.
                       </p>
                     </div>
                   </div>
@@ -119,7 +107,9 @@ export function GriotOnboardingModal({ open, onClose }: GriotOnboardingModalProp
                       </div>
                       <div>
                         <h4 className="font-semibold text-sm">Zero-Touch Evidence</h4>
-                        <p className="text-xs text-muted-foreground">Scanning for 2,000+ controls across 75+ frameworks automatically.</p>
+                        <p className="text-xs text-muted-foreground">
+                          Scanning for 2,000+ controls across 75+ frameworks automatically.
+                        </p>
                       </div>
                     </div>
                     <div className="flex gap-4 items-start p-3 hover:bg-muted/50 transition-colors rounded-lg">
@@ -128,7 +118,10 @@ export function GriotOnboardingModal({ open, onClose }: GriotOnboardingModalProp
                       </div>
                       <div>
                         <h4 className="font-semibold text-sm">Epistemic Decay Protection</h4>
-                        <p className="text-xs text-muted-foreground">Truth thresholds prevent your compliance status from becoming stale or false.</p>
+                        <p className="text-xs text-muted-foreground">
+                          Truth thresholds prevent your compliance status from becoming stale or
+                          false.
+                        </p>
                       </div>
                     </div>
                     <div className="flex gap-4 items-start p-3 hover:bg-muted/50 transition-colors rounded-lg">
@@ -137,7 +130,10 @@ export function GriotOnboardingModal({ open, onClose }: GriotOnboardingModalProp
                       </div>
                       <div>
                         <h4 className="font-semibold text-sm">Total Legal Sovereignty</h4>
-                        <p className="text-xs text-muted-foreground">Export your Lineage of Truth for auditors with a single cryptographic proof.</p>
+                        <p className="text-xs text-muted-foreground">
+                          Export your Lineage of Truth for auditors with a single cryptographic
+                          proof.
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -157,13 +153,13 @@ export function GriotOnboardingModal({ open, onClose }: GriotOnboardingModalProp
                     </div>
                     <h3 className="text-2xl font-bold">You are now Guarded.</h3>
                     <p className="text-muted-foreground max-w-md mx-auto">
-                      Compliance is no longer a static PDF. It is a Lineage of Truth. 
-                      I am watching. The record is active.
+                      Compliance is no longer a static PDF. It is a Lineage of Truth. I am watching.
+                      The record is active.
                     </p>
                   </div>
 
                   <div className="flex justify-center pt-4">
-                    <Button 
+                    <Button
                       className="px-12 py-6 text-lg font-bold bg-primary hover:bg-primary/90 text-primary-foreground group"
                       onClick={nextStep}
                       disabled={completeOnboardingMutation.isPending}
@@ -185,12 +181,12 @@ export function GriotOnboardingModal({ open, onClose }: GriotOnboardingModalProp
                       key={s}
                       className={cn(
                         "h-1.5 rounded-full transition-all duration-300",
-                        s === step ? "w-8 bg-primary" : "w-1.5 bg-muted-foreground/30"
+                        s === step ? "w-8 bg-primary" : "w-1.5 bg-muted-foreground/30",
                       )}
                     />
                   ))}
                 </div>
-                <Button 
+                <Button
                   onClick={nextStep}
                   className="gap-2"
                   data-testid={`button-onboarding-step-${step}`}
@@ -206,4 +202,3 @@ export function GriotOnboardingModal({ open, onClose }: GriotOnboardingModalProp
     </Dialog>
   );
 }
-

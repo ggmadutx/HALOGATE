@@ -30,7 +30,9 @@ export const griotPredictiveAlertStatusEnum = pgEnum("griot_predictive_alert_sta
 ]);
 
 export const rawRegulatoryIngestion = pgTable("raw_regulatory_ingestion", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  id: varchar("id")
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   sourceUrl: text("source_url").notNull(),
   sourceName: text("source_name").notNull(), // e.g., "ESMA", "SEC", "Federal Register"
   rawContent: text("raw_content"),
@@ -45,21 +47,27 @@ export const rawRegulatoryIngestion = pgTable("raw_regulatory_ingestion", {
   approvedAt: timestamp("approved_at"),
 });
 
-export const griotPredictiveAlerts = pgTable("griot_predictive_alerts", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  regulationId: varchar("regulation_id").references(() => rawRegulatoryIngestion.id),
-  tenantId: varchar("tenant_id").references(() => orgProfiles.id), // NULL if global
-  headline: text("headline").notNull(),
-  griotAdvice: text("griot_advice").notNull(),
-  probabilityOfEnactment: real("probability_of_enactment").default(0.5),
-  driftScore: integer("drift_score").default(0),
-  status: griotPredictiveAlertStatusEnum("status").default("ACTIVE"),
-  createdAt: timestamp("created_at").defaultNow(),
-}, (table) => ({
-  tenantStatusIdx: index("griot_alerts_tenant_status_idx")
-    .on(table.tenantId, table.status)
-    .where(sql`${table.tenantId} IS NOT NULL`),
-}));
+export const griotPredictiveAlerts = pgTable(
+  "griot_predictive_alerts",
+  {
+    id: varchar("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    regulationId: varchar("regulation_id").references(() => rawRegulatoryIngestion.id),
+    tenantId: varchar("tenant_id").references(() => orgProfiles.id), // NULL if global
+    headline: text("headline").notNull(),
+    griotAdvice: text("griot_advice").notNull(),
+    probabilityOfEnactment: real("probability_of_enactment").default(0.5),
+    driftScore: integer("drift_score").default(0),
+    status: griotPredictiveAlertStatusEnum("status").default("ACTIVE"),
+    createdAt: timestamp("created_at").defaultNow(),
+  },
+  (table) => ({
+    tenantStatusIdx: index("griot_alerts_tenant_status_idx")
+      .on(table.tenantId, table.status)
+      .where(sql`${table.tenantId} IS NOT NULL`),
+  }),
+);
 
 export const insertRawRegulatoryIngestionSchema = createInsertSchema(rawRegulatoryIngestion).omit({
   id: true,

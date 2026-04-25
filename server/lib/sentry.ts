@@ -37,9 +37,7 @@ export function initSentry() {
       environment: process.env.NODE_ENV || "development",
       tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1.0,
       profilesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1.0,
-      integrations: [
-        nodeProfilingIntegration(),
-      ],
+      integrations: [nodeProfilingIntegration()],
       beforeSend(event, hint) {
         if (event.request) {
           delete event.request.cookies;
@@ -111,7 +109,7 @@ export function sentryErrorHandler(): ErrorRequestHandler {
 
 /**
  * Setup Sentry Express Error Handler
- * 
+ *
  * Call this after all routes are registered to set up the Sentry error handler.
  */
 export function setupSentryExpressErrorHandler(app: Express) {

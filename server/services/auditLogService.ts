@@ -16,7 +16,7 @@ export interface AuditLogEntry {
   details?: any;
   ipAddress?: string;
   userAgent?: string;
-  severity?: 'info' | 'warning' | 'critical';
+  severity?: "info" | "warning" | "critical";
   beforeState?: any;
   afterState?: any;
 }
@@ -29,13 +29,13 @@ export interface MutationLogParams {
   resourceName?: string;
   beforeState?: any;
   afterState?: any;
-  severity?: 'info' | 'warning' | 'critical';
+  severity?: "info" | "warning" | "critical";
 }
 
 export class AuditLogService {
   static computeHash(entry: any): string {
-    const data = `${entry.action}${entry.resourceType}${entry.resourceId || ''}${entry.userId || ''}${entry.timestamp || ''}${JSON.stringify(entry.details || {})}${entry.previousHash || ''}${JSON.stringify(entry.beforeState || null)}${JSON.stringify(entry.afterState || null)}${entry.orgProfileId || ''}`;
-    return crypto.createHash('sha256').update(data).digest('hex');
+    const data = `${entry.action}${entry.resourceType}${entry.resourceId || ""}${entry.userId || ""}${entry.timestamp || ""}${JSON.stringify(entry.details || {})}${entry.previousHash || ""}${JSON.stringify(entry.beforeState || null)}${JSON.stringify(entry.afterState || null)}${entry.orgProfileId || ""}`;
+    return crypto.createHash("sha256").update(data).digest("hex");
   }
 
   static async getRetentionExpiry(): Promise<Date> {
@@ -49,7 +49,10 @@ export class AuditLogService {
       const now = new Date();
       const retentionExpiresAt = await AuditLogService.getRetentionExpiry();
 
-      const resolvedOrgId = entry.orgProfileId != null ? String(entry.orgProfileId) : getTenantContext()?.organizationId;
+      const resolvedOrgId =
+        entry.orgProfileId != null
+          ? String(entry.orgProfileId)
+          : getTenantContext()?.organizationId;
       const orgProfileId = resolvedOrgId || null;
 
       let previousHash: string | null = null;
@@ -57,14 +60,15 @@ export class AuditLogService {
 
       await db.transaction(async (tx) => {
         if (orgProfileId != null) {
-          // Rule 3: Advisory locking around hash-chain writes. 
+          // Rule 3: Advisory locking around hash-chain writes.
           // Use orgProfileId to scope the lock to prevent cross-tenant lock contention.
           // We hash the string orgProfileId to a 64-bit integer for the lock.
-          const lockId = crypto.createHash('sha256')
+          const lockId = crypto
+            .createHash("sha256")
             .update(`audit_lock_${orgProfileId}`)
             .digest()
             .readBigInt64BE();
-          
+
           await tx.execute(sql`SELECT pg_advisory_xact_lock(${lockId})`);
 
           const [lastEntry] = await tx
@@ -92,25 +96,28 @@ export class AuditLogService {
         };
         const integrityHash = AuditLogService.computeHash(hashInput);
 
-        const [inserted] = await tx.insert(auditLogs).values({
-          orgProfileId,
-          userId: entry.userId || null,
-          userName: entry.userName || null,
-          action: entry.action,
-          resourceType: entry.resourceType,
-          resourceId: entry.resourceId || null,
-          resourceName: entry.resourceName || null,
-          details: entry.details || null,
-          ipAddress: entry.ipAddress || null,
-          userAgent: entry.userAgent || null,
-          beforeState: entry.beforeState || null,
-          afterState: entry.afterState || null,
-          severity: entry.severity || 'info',
-          integrityHash,
-          previousHash,
-          retentionExpiresAt,
-        }).returning({ id: auditLogs.id });
-        
+        const [inserted] = await tx
+          .insert(auditLogs)
+          .values({
+            orgProfileId,
+            userId: entry.userId || null,
+            userName: entry.userName || null,
+            action: entry.action,
+            resourceType: entry.resourceType,
+            resourceId: entry.resourceId || null,
+            resourceName: entry.resourceName || null,
+            details: entry.details || null,
+            ipAddress: entry.ipAddress || null,
+            userAgent: entry.userAgent || null,
+            beforeState: entry.beforeState || null,
+            afterState: entry.afterState || null,
+            severity: entry.severity || "info",
+            integrityHash,
+            previousHash,
+            retentionExpiresAt,
+          })
+          .returning({ id: auditLogs.id });
+
         insertedId = inserted.id;
       });
 
@@ -122,7 +129,9 @@ export class AuditLogService {
           ...entry,
           integrityHash,
           previousHash,
-        }).catch(err => logger.error(`[AuditLogService] BigQuery offload background error: ${err.message}`));
+        }).catch((err) =>
+          logger.error(`[AuditLogService] BigQuery offload background error: ${err.message}`),
+        );
       }
 
       return inserted.id;
@@ -141,14 +150,15 @@ export class AuditLogService {
 
     const userId = claims?.id || claims?.sub || undefined;
     const userName = claims?.firstName
-      ? `${claims.firstName}${claims.lastName ? ' ' + claims.lastName : ''}`
+      ? `${claims.firstName}${claims.lastName ? " " + claims.lastName : ""}`
       : claims?.email || undefined;
     const orgProfileId = claims?.orgProfileId || undefined;
 
-    const ipAddress = params.req?.ip ||
-      (params.req?.headers?.['x-forwarded-for'] as string)?.split(',')[0]?.trim() ||
+    const ipAddress =
+      params.req?.ip ||
+      (params.req?.headers?.["x-forwarded-for"] as string)?.split(",")[0]?.trim() ||
       undefined;
-    const userAgent = params.req?.headers?.['user-agent'] || undefined;
+    const userAgent = params.req?.headers?.["user-agent"] || undefined;
 
     return AuditLogService.log({
       orgProfileId,
@@ -164,7 +174,7 @@ export class AuditLogService {
       },
       ipAddress,
       userAgent,
-      severity: params.severity || 'info',
+      severity: params.severity || "info",
       beforeState: params.beforeState,
       afterState: params.afterState,
     });
@@ -172,7 +182,7 @@ export class AuditLogService {
 
   static async verifyChainIntegrity(
     orgProfileId?: string,
-    limit: number = 100
+    limit: number = 100,
   ): Promise<{ valid: boolean; entriesChecked: number; brokenAt?: string; details?: string }> {
     try {
       const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
@@ -187,7 +197,11 @@ export class AuditLogService {
         .limit(limit);
 
       if (entries.length === 0) {
-        return { valid: true, entriesChecked: 0, details: 'No audit log entries found for this organization.' };
+        return {
+          valid: true,
+          entriesChecked: 0,
+          details: "No audit log entries found for this organization.",
+        };
       }
 
       for (let i = entries.length - 1; i >= 0; i--) {
@@ -247,7 +261,7 @@ export class AuditLogService {
     reportId: string;
     generatedAt: string;
     orgProfileId: string;
-    chainStatus: 'INTACT' | 'BROKEN' | 'EMPTY';
+    chainStatus: "INTACT" | "BROKEN" | "EMPTY";
     entriesChecked: number;
     brokenAt?: string;
     details: string;
@@ -263,29 +277,30 @@ export class AuditLogService {
 
       const result = await AuditLogService.verifyChainIntegrity(resolvedOrgId);
 
-      let chainStatus: 'INTACT' | 'BROKEN' | 'EMPTY';
+      let chainStatus: "INTACT" | "BROKEN" | "EMPTY";
       let summary: string;
       let recommendations: string[] | undefined;
 
       if (result.entriesChecked === 0) {
-        chainStatus = 'EMPTY';
-        summary = 'No audit log entries exist for this organization. The audit chain has not been initialized.';
+        chainStatus = "EMPTY";
+        summary =
+          "No audit log entries exist for this organization. The audit chain has not been initialized.";
         recommendations = [
-          'Ensure audit logging is enabled for all critical operations.',
-          'Verify that the organization profile ID is correctly configured.',
+          "Ensure audit logging is enabled for all critical operations.",
+          "Verify that the organization profile ID is correctly configured.",
         ];
       } else if (result.valid) {
-        chainStatus = 'INTACT';
+        chainStatus = "INTACT";
         summary = `Audit chain integrity verification passed. ${result.entriesChecked} entries were examined and all cryptographic hash links are valid. No evidence of tampering or unauthorized modification was detected.`;
       } else {
-        chainStatus = 'BROKEN';
+        chainStatus = "BROKEN";
         summary = `Audit chain integrity verification FAILED. A break was detected after checking ${result.entriesChecked} entries. This may indicate unauthorized modification, data corruption, or system error.`;
         recommendations = [
-          'Immediately investigate the flagged entry and surrounding records.',
-          'Review system access logs for unauthorized database modifications.',
-          'Preserve a forensic copy of the current audit log state.',
-          'Engage your incident response team per your data integrity policy.',
-          'Consider restoring from a verified backup if tampering is confirmed.',
+          "Immediately investigate the flagged entry and surrounding records.",
+          "Review system access logs for unauthorized database modifications.",
+          "Preserve a forensic copy of the current audit log state.",
+          "Engage your incident response team per your data integrity policy.",
+          "Consider restoring from a verified backup if tampering is confirmed.",
         ];
       }
 
@@ -296,7 +311,7 @@ export class AuditLogService {
         chainStatus,
         entriesChecked: result.entriesChecked,
         ...(result.brokenAt ? { brokenAt: result.brokenAt } : {}),
-        details: result.details || '',
+        details: result.details || "",
         summary,
         ...(recommendations ? { recommendations } : {}),
       };
@@ -308,14 +323,15 @@ export class AuditLogService {
         reportId,
         generatedAt,
         orgProfileId: orgProfileId || getTenantContext()?.organizationId || "unknown",
-        chainStatus: 'BROKEN',
+        chainStatus: "BROKEN",
         entriesChecked: 0,
         details: `Verification could not be completed due to an error: ${error.message}`,
-        summary: 'Audit chain verification encountered an error and could not be completed. This should be treated as a potential integrity concern.',
+        summary:
+          "Audit chain verification encountered an error and could not be completed. This should be treated as a potential integrity concern.",
         recommendations: [
-          'Investigate the underlying error preventing verification.',
-          'Check database connectivity and audit log table accessibility.',
-          'Retry verification after resolving the reported error.',
+          "Investigate the underlying error preventing verification.",
+          "Check database connectivity and audit log table accessibility.",
+          "Retry verification after resolving the reported error.",
         ],
       };
     }

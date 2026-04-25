@@ -3,8 +3,20 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Power, ChevronDown, ChevronUp, CheckCircle2, AlertTriangle, XCircle,
-  Bot, Shield, Zap, Globe, Lock, ToggleLeft, ToggleRight, AlertOctagon
+  Power,
+  ChevronDown,
+  ChevronUp,
+  CheckCircle2,
+  AlertTriangle,
+  XCircle,
+  Bot,
+  Shield,
+  Zap,
+  Globe,
+  Lock,
+  ToggleLeft,
+  ToggleRight,
+  AlertOctagon,
 } from "lucide-react";
 import { AffirmationModal } from "@/components/dashboard/AffirmationModal";
 import { apiRequest } from "@/lib/queryClient";
@@ -35,7 +47,8 @@ export const AGENT_CAPABILITIES: AgentCapability[] = [
     lastIncident: null,
     healthScore: 99,
     tenantsAffected: 0,
-    description: "Automated PII detection and classification across data stores. Uses Halo-Classify-7B model."
+    description:
+      "Automated PII detection and classification across data stores. Uses Halo-Classify-7B model.",
   },
   {
     id: "cap-002",
@@ -48,7 +61,8 @@ export const AGENT_CAPABILITIES: AgentCapability[] = [
     lastIncident: "2026-03-28T14:00:00Z",
     healthScore: 94,
     tenantsAffected: 0,
-    description: "Generates context-aware policies based on data inventory and integrations. Uses Halo-Draft-13B model."
+    description:
+      "Generates context-aware policies based on data inventory and integrations. Uses Halo-Draft-13B model.",
   },
   {
     id: "cap-003",
@@ -61,7 +75,8 @@ export const AGENT_CAPABILITIES: AgentCapability[] = [
     lastIncident: "2026-03-30T10:00:00Z",
     healthScore: 87,
     tenantsAffected: 2,
-    description: "Semantic mapping of controls across 8 regulatory frameworks. Rate-limited after confidence drift detected."
+    description:
+      "Semantic mapping of controls across 8 regulatory frameworks. Rate-limited after confidence drift detected.",
   },
   {
     id: "cap-004",
@@ -74,7 +89,8 @@ export const AGENT_CAPABILITIES: AgentCapability[] = [
     lastIncident: null,
     healthScore: 98,
     tenantsAffected: 0,
-    description: "Privacy-preserving compliance verification using ZK proofs. Restricted to EU jurisdictions per regulatory guidance."
+    description:
+      "Privacy-preserving compliance verification using ZK proofs. Restricted to EU jurisdictions per regulatory guidance.",
   },
   {
     id: "cap-005",
@@ -87,7 +103,8 @@ export const AGENT_CAPABILITIES: AgentCapability[] = [
     lastIncident: null,
     healthScore: 96,
     tenantsAffected: 0,
-    description: "VASP-to-VASP information exchange for crypto transfers. Available in jurisdictions with FATF Travel Rule adoption."
+    description:
+      "VASP-to-VASP information exchange for crypto transfers. Available in jurisdictions with FATF Travel Rule adoption.",
   },
   {
     id: "cap-006",
@@ -100,7 +117,8 @@ export const AGENT_CAPABILITIES: AgentCapability[] = [
     lastIncident: "2026-03-30T09:15:00Z",
     healthScore: 42,
     tenantsAffected: 12,
-    description: "KILL-SWITCHED: Agent was generating evidence with incorrect AWS Config API responses. All tenants reverted to manual evidence collection pending investigation."
+    description:
+      "KILL-SWITCHED: Agent was generating evidence with incorrect AWS Config API responses. All tenants reverted to manual evidence collection pending investigation.",
   },
   {
     id: "cap-007",
@@ -113,7 +131,8 @@ export const AGENT_CAPABILITIES: AgentCapability[] = [
     lastIncident: null,
     healthScore: 97,
     tenantsAffected: 0,
-    description: "Adversarial agent that reviews primary agent outputs for regulatory conflicts. Critical for V&V pipeline integrity."
+    description:
+      "Adversarial agent that reviews primary agent outputs for regulatory conflicts. Critical for V&V pipeline integrity.",
   },
   {
     id: "cap-008",
@@ -126,33 +145,61 @@ export const AGENT_CAPABILITIES: AgentCapability[] = [
     lastIncident: "2026-03-25T16:00:00Z",
     healthScore: 92,
     tenantsAffected: 0,
-    description: "Automated vendor due diligence and risk scoring with DORA Art.28 ICT third-party monitoring."
-  }
+    description:
+      "Automated vendor due diligence and risk scoring with DORA Art.28 ICT third-party monitoring.",
+  },
 ];
 
 const statusConfig = (s: AgentCapability["status"]) => {
   const m: Record<string, { label: string; cls: string; icon: typeof CheckCircle2 }> = {
-    active: { label: "Active", cls: "bg-emerald-500/10 text-emerald-600 border-emerald-500/30", icon: CheckCircle2 },
-    disabled: { label: "Disabled", cls: "bg-gray-500/10 text-gray-500 border-gray-500/30", icon: XCircle },
-    throttled: { label: "Throttled", cls: "bg-amber-500/10 text-amber-600 border-amber-500/30", icon: AlertTriangle },
-    "kill-switched": { label: "Kill-Switched", cls: "bg-red-500/10 text-red-600 border-red-500/30", icon: AlertOctagon },
+    active: {
+      label: "Active",
+      cls: "bg-emerald-500/10 text-emerald-600 border-emerald-500/30",
+      icon: CheckCircle2,
+    },
+    disabled: {
+      label: "Disabled",
+      cls: "bg-gray-500/10 text-gray-500 border-gray-500/30",
+      icon: XCircle,
+    },
+    throttled: {
+      label: "Throttled",
+      cls: "bg-amber-500/10 text-amber-600 border-amber-500/30",
+      icon: AlertTriangle,
+    },
+    "kill-switched": {
+      label: "Kill-Switched",
+      cls: "bg-red-500/10 text-red-600 border-red-500/30",
+      icon: AlertOctagon,
+    },
   };
   return m[s];
 };
 
 export function AdminKillSwitchCard() {
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [toggledItems, setToggledItems] = useState<Map<string, "active" | "disabled" | "throttled" | "kill-switched">>(new Map());
-  const [pendingAction, setPendingAction] = useState<{ id: string; status: "active" | "disabled" | "throttled" | "kill-switched"; name: string } | null>(null);
+  const [toggledItems, setToggledItems] = useState<
+    Map<string, "active" | "disabled" | "throttled" | "kill-switched">
+  >(new Map());
+  const [pendingAction, setPendingAction] = useState<{
+    id: string;
+    status: "active" | "disabled" | "throttled" | "kill-switched";
+    name: string;
+  } | null>(null);
 
   const getStatus = (item: AgentCapability) => toggledItems.get(item.id) || item.status;
 
-  const activeCount = AGENT_CAPABILITIES.filter(c => getStatus(c) === "active").length;
-  const killSwitchedCount = AGENT_CAPABILITIES.filter(c => getStatus(c) === "kill-switched").length;
-  const throttledCount = AGENT_CAPABILITIES.filter(c => getStatus(c) === "throttled").length;
+  const activeCount = AGENT_CAPABILITIES.filter((c) => getStatus(c) === "active").length;
+  const killSwitchedCount = AGENT_CAPABILITIES.filter(
+    (c) => getStatus(c) === "kill-switched",
+  ).length;
+  const throttledCount = AGENT_CAPABILITIES.filter((c) => getStatus(c) === "throttled").length;
 
-  const handleToggle = (id: string, newStatus: "active" | "disabled" | "throttled" | "kill-switched") => {
-    const item = AGENT_CAPABILITIES.find(c => c.id === id);
+  const handleToggle = (
+    id: string,
+    newStatus: "active" | "disabled" | "throttled" | "kill-switched",
+  ) => {
+    const item = AGENT_CAPABILITIES.find((c) => c.id === id);
     if (!item) return;
 
     if (newStatus === "disabled" || newStatus === "kill-switched") {
@@ -164,8 +211,10 @@ export function AdminKillSwitchCard() {
   };
 
   const executeToggle = async (id: string, newStatus: string) => {
-    setToggledItems(prev => new Map(prev).set(id, newStatus as "active" | "disabled" | "throttled" | "kill-switched"));
-    
+    setToggledItems((prev) =>
+      new Map(prev).set(id, newStatus as "active" | "disabled" | "throttled" | "kill-switched"),
+    );
+
     if (newStatus === "disabled" || newStatus === "kill-switched") {
       // Record liability transfer event
       try {
@@ -175,8 +224,8 @@ export function AdminKillSwitchCard() {
             capabilityId: id,
             newStatus: newStatus,
             affirmed: true,
-            timestamp: new Date().toISOString()
-          }
+            timestamp: new Date().toISOString(),
+          },
         });
       } catch (err) {
         console.error("Failed to record liability transfer:", err);
@@ -195,16 +244,23 @@ export function AdminKillSwitchCard() {
             <div>
               <CardTitle className="text-lg">Kill Switch & Global Throttling</CardTitle>
               <p className="text-sm text-muted-foreground mt-0.5">
-                Granular feature flagging — toggle capabilities by tier, region, or agent. Emergency kill switch for hallucinating agents.
+                Granular feature flagging — toggle capabilities by tier, region, or agent. Emergency
+                kill switch for hallucinating agents.
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 gap-1 text-[10px]">
+            <Badge
+              variant="outline"
+              className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 gap-1 text-[10px]"
+            >
               <CheckCircle2 className="h-3 w-3" /> {activeCount} Active
             </Badge>
             {throttledCount > 0 && (
-              <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-500/30 gap-1 text-[10px]">
+              <Badge
+                variant="outline"
+                className="bg-amber-500/10 text-amber-600 border-amber-500/30 gap-1 text-[10px]"
+              >
                 <AlertTriangle className="h-3 w-3" /> {throttledCount} Throttled
               </Badge>
             )}
@@ -217,41 +273,61 @@ export function AdminKillSwitchCard() {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="rounded-lg border bg-red-500/5 p-3 flex items-start gap-2" data-testid="banner-kill-switch">
+        <div
+          className="rounded-lg border bg-red-500/5 p-3 flex items-start gap-2"
+          data-testid="banner-kill-switch"
+        >
           <AlertOctagon className="h-4 w-4 text-red-500 mt-0.5 shrink-0" />
           <p className="text-xs text-muted-foreground">
-            <span className="font-medium text-foreground">Emergency Agent Control:</span>{" "}
-            If an AI agent starts hallucinating in a specific module, the Kill Switch disables that agent skill across all tenants
-            without taking down the entire platform. Feature flags control capability access by subscription tier and regional legality.
+            <span className="font-medium text-foreground">Emergency Agent Control:</span> If an AI
+            agent starts hallucinating in a specific module, the Kill Switch disables that agent
+            skill across all tenants without taking down the entire platform. Feature flags control
+            capability access by subscription tier and regional legality.
           </p>
         </div>
 
         <div className="space-y-2">
-          {AGENT_CAPABILITIES.map(cap => {
+          {AGENT_CAPABILITIES.map((cap) => {
             const isExpanded = expanded === cap.id;
             const currentStatus = getStatus(cap);
             const sc = statusConfig(currentStatus);
             const StatusIcon = sc.icon;
             return (
-              <div key={cap.id} className={`rounded-lg border bg-card ${currentStatus === "kill-switched" ? "border-red-500/40" : ""}`} data-testid={`capability-${cap.id}`}>
+              <div
+                key={cap.id}
+                className={`rounded-lg border bg-card ${currentStatus === "kill-switched" ? "border-red-500/40" : ""}`}
+                data-testid={`capability-${cap.id}`}
+              >
                 <button
                   className="w-full flex items-center gap-3 p-3 text-left hover:bg-muted/30 transition-colors"
                   onClick={() => setExpanded(isExpanded ? null : cap.id)}
                   data-testid={`button-expand-${cap.id}`}
                 >
-                  <StatusIcon className={`h-4 w-4 shrink-0 ${sc.cls.includes("emerald") ? "text-emerald-500" : sc.cls.includes("red") ? "text-red-500" : sc.cls.includes("amber") ? "text-amber-500" : "text-gray-500"}`} />
+                  <StatusIcon
+                    className={`h-4 w-4 shrink-0 ${sc.cls.includes("emerald") ? "text-emerald-500" : sc.cls.includes("red") ? "text-red-500" : sc.cls.includes("amber") ? "text-amber-500" : "text-gray-500"}`}
+                  />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{cap.agentName}</p>
                     <p className="text-xs text-muted-foreground">{cap.capability}</p>
                   </div>
-                  <Badge variant="outline" className={`${sc.cls} text-[10px]`}>{sc.label}</Badge>
-                  <Badge variant="outline" className="text-[10px]">{cap.tier}</Badge>
+                  <Badge variant="outline" className={`${sc.cls} text-[10px]`}>
+                    {sc.label}
+                  </Badge>
+                  <Badge variant="outline" className="text-[10px]">
+                    {cap.tier}
+                  </Badge>
                   <div className="flex gap-0.5">
-                    {cap.regions.map(r => (
-                      <Badge key={r} variant="outline" className="text-[9px] px-1">{r}</Badge>
+                    {cap.regions.map((r) => (
+                      <Badge key={r} variant="outline" className="text-[9px] px-1">
+                        {r}
+                      </Badge>
                     ))}
                   </div>
-                  {isExpanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+                  {isExpanded ? (
+                    <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                  )}
                 </button>
 
                 {isExpanded && (
@@ -261,7 +337,11 @@ export function AdminKillSwitchCard() {
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-center">
                       <div className="rounded-lg border p-2 bg-muted/30">
                         <p className="text-[10px] text-muted-foreground">Health Score</p>
-                        <p className={`text-sm font-bold ${cap.healthScore >= 90 ? "text-emerald-600" : cap.healthScore >= 70 ? "text-amber-600" : "text-red-600"}`}>{cap.healthScore}%</p>
+                        <p
+                          className={`text-sm font-bold ${cap.healthScore >= 90 ? "text-emerald-600" : cap.healthScore >= 70 ? "text-amber-600" : "text-red-600"}`}
+                        >
+                          {cap.healthScore}%
+                        </p>
                       </div>
                       <div className="rounded-lg border p-2 bg-muted/30">
                         <p className="text-[10px] text-muted-foreground">Category</p>
@@ -269,16 +349,26 @@ export function AdminKillSwitchCard() {
                       </div>
                       <div className="rounded-lg border p-2 bg-muted/30">
                         <p className="text-[10px] text-muted-foreground">Tenants Affected</p>
-                        <p className={`text-sm font-bold ${cap.tenantsAffected > 0 ? "text-red-600" : "text-emerald-600"}`}>{cap.tenantsAffected}</p>
+                        <p
+                          className={`text-sm font-bold ${cap.tenantsAffected > 0 ? "text-red-600" : "text-emerald-600"}`}
+                        >
+                          {cap.tenantsAffected}
+                        </p>
                       </div>
                       <div className="rounded-lg border p-2 bg-muted/30">
                         <p className="text-[10px] text-muted-foreground">Last Incident</p>
-                        <p className="text-xs">{cap.lastIncident ? new Date(cap.lastIncident).toLocaleDateString() : "None"}</p>
+                        <p className="text-xs">
+                          {cap.lastIncident
+                            ? new Date(cap.lastIncident).toLocaleDateString()
+                            : "None"}
+                        </p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[10px] font-semibold text-muted-foreground">Controls:</span>
+                      <span className="text-[10px] font-semibold text-muted-foreground">
+                        Controls:
+                      </span>
                       {currentStatus !== "active" && (
                         <Button
                           size="sm"

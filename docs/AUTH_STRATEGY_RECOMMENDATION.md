@@ -8,6 +8,7 @@
 ## Executive Summary
 
 **Recommendation**: Implement a **hybrid authentication architecture** using:
+
 1. **AWS Cognito** as the primary authentication service
 2. **Enterprise SSO Federation** (Okta, Azure AD, Google Workspace) via SAML/OIDC
 3. **Retain existing RBAC** and multi-tenancy layer
@@ -21,11 +22,13 @@
 ### What You Have Today
 
 ✅ **OIDC-based authentication** (Replit Auth)
+
 - Works for development
 - NOT suitable for production enterprise customers
 - Limited to Replit environment
 
 ✅ **AWS Cognito Service** (736 lines of code)
+
 - Fully implemented but NOT integrated into auth flow
 - User pool management
 - MFA support
@@ -33,12 +36,14 @@
 - **Status**: Ready to deploy, just needs wiring
 
 ✅ **Strong Multi-Tenancy** (`tenantContextMiddleware`, `tenantIsolationMiddleware`)
+
 - Organization-scoped data isolation
 - Role-based access control (RBAC)
 - Audit logging
 - PII protection
 
 ✅ **Comprehensive User Schema**
+
 - User status (active, suspended, deactivated)
 - Organization linkage
 - TOTP 2FA fields
@@ -47,21 +52,25 @@
 ### What You're Missing
 
 ❌ **Enterprise SSO** - CRITICAL GAP
+
 - No SAML 2.0 support
 - No Okta integration
 - No Azure AD integration
 - No Google Workspace integration
 
 ❌ **OAuth Provider Flexibility**
+
 - Locked to Replit Auth
 - Can't switch providers easily
 - No social login (Google, GitHub, Microsoft)
 
 ❌ **API Key Authentication**
+
 - Stub implementation only
 - Not production-ready for API consumers
 
 ❌ **Passwordless Authentication**
+
 - No WebAuthn/FIDO2
 - No magic link support
 
@@ -72,10 +81,12 @@
 ### Option 1: Continue with Custom/Replit Auth ❌ NOT RECOMMENDED
 
 **Pros:**
+
 - No migration required
 - Familiar codebase
 
 **Cons:**
+
 - 🚨 **No enterprise SSO** - Cannot sell to Fortune 500 companies
 - 🚨 **No SAML support** - Deal-breaker for regulated industries
 - 🚨 **Replit dependency** - Locked into Replit ecosystem
@@ -90,6 +101,7 @@
 ### Option 2: Pure AWS Cognito ⚠️ INCOMPLETE
 
 **Pros:**
+
 - ✅ **Already implemented** (736 lines ready to use)
 - ✅ Managed service (AWS handles security, scaling, compliance)
 - ✅ SOC2/ISO27001/HIPAA compliant
@@ -99,6 +111,7 @@
 - ✅ Integrates with existing AWS stack (S3, Bedrock, Macie, etc.)
 
 **Cons:**
+
 - ❌ **No native SAML support** for enterprise SSO
   - Cognito supports SAML federation, BUT...
   - Requires additional configuration
@@ -113,6 +126,7 @@
 ### Option 3: Pure Okta/Auth0 ⚠️ OVERKILL + EXPENSIVE
 
 **Pros:**
+
 - ✅ Best-in-class enterprise SSO
 - ✅ SAML 2.0 built-in
 - ✅ OAuth provider integrations
@@ -121,6 +135,7 @@
 - ✅ Directory sync (AD, LDAP)
 
 **Cons:**
+
 - 🚨 **Expensive** ($2-8/user/month) - Can cost $5K-20K/month for 1000 users
 - 🚨 **Not covered by AWS credits** - Direct cash outlay
 - 🚨 **Overkill** for current needs (you're not selling pure identity)
@@ -135,6 +150,7 @@
 ### Option 4: AWS Cognito + Enterprise Federation ✅ RECOMMENDED
 
 **Architecture:**
+
 ```
 Enterprise Customer              Small Business Customer
        ↓                                ↓
@@ -152,6 +168,7 @@ Enterprise Customer              Small Business Customer
 **Why This Works:**
 
 ✅ **AWS Cognito as Foundation**
+
 - Use your existing 736-line implementation
 - Handles authentication for small/medium businesses
 - Covered by AWS credits (cost-effective)
@@ -159,6 +176,7 @@ Enterprise Customer              Small Business Customer
 - Managed service (no maintenance)
 
 ✅ **Enterprise Federation Layer**
+
 - SAML 2.0 federation to Cognito
 - "Login with Okta" button for enterprise customers
 - Customer brings their own IDP (Okta, Azure AD, Google)
@@ -166,6 +184,7 @@ Enterprise Customer              Small Business Customer
 - No per-user costs (customer pays for their Okta)
 
 ✅ **Best of Both Worlds**
+
 - Small customers: Native Cognito (email/password, social login)
 - Enterprise customers: SAML SSO via their existing IDP
 - One authentication backend (Cognito)
@@ -179,6 +198,7 @@ Enterprise Customer              Small Business Customer
 ### Phase 1: Migrate to AWS Cognito (2-3 weeks)
 
 **Week 1: Foundation**
+
 - [ ] Wire up existing `awsCognitoService.ts` to auth flow
 - [ ] Create Cognito User Pool (production)
 - [ ] Configure OAuth app clients
@@ -186,6 +206,7 @@ Enterprise Customer              Small Business Customer
 - [ ] Test email/password authentication
 
 **Week 2: Migration**
+
 - [ ] Migrate existing users from Replit Auth → Cognito
   - Export users from current system
   - Import to Cognito via Admin APIs
@@ -195,6 +216,7 @@ Enterprise Customer              Small Business Customer
 - [ ] Parallel run: Replit + Cognito (for testing)
 
 **Week 3: Cutover**
+
 - [ ] Switch all authentication to Cognito
 - [ ] Deprecate Replit Auth
 - [ ] Update frontend auth components
@@ -202,6 +224,7 @@ Enterprise Customer              Small Business Customer
 - [ ] Deploy to production
 
 **Deliverables:**
+
 - ✅ All authentication via AWS Cognito
 - ✅ Existing users migrated
 - ✅ No functionality regression
@@ -212,6 +235,7 @@ Enterprise Customer              Small Business Customer
 ### Phase 2: Add Enterprise SSO (3-4 weeks)
 
 **Week 1: SAML Infrastructure**
+
 - [ ] Configure Cognito SAML identity providers
 - [ ] Set up attribute mapping (email, name, roles)
 - [ ] Create tenant-scoped SAML endpoints
@@ -219,6 +243,7 @@ Enterprise Customer              Small Business Customer
 - [ ] Test with Okta Developer account
 
 **Week 2: Multi-IDP Support**
+
 - [ ] Add "Login with Okta" button (frontend)
 - [ ] Add "Login with Azure AD" button
 - [ ] Add "Login with Google Workspace" button
@@ -226,6 +251,7 @@ Enterprise Customer              Small Business Customer
 - [ ] Tenant-scoped IDP configuration (per organization)
 
 **Week 3: Just-in-Time Provisioning**
+
 - [ ] Auto-create users from SAML assertions
 - [ ] Map SAML attributes to user roles
 - [ ] Sync group memberships (admin, compliance_officer, etc.)
@@ -233,6 +259,7 @@ Enterprise Customer              Small Business Customer
 - [ ] Audit logging for JIT provisioning
 
 **Week 4: Testing & Documentation**
+
 - [ ] Test with real enterprise customers
 - [ ] Create SSO setup guide for customers
 - [ ] Add SSO configuration UI (admin portal)
@@ -240,6 +267,7 @@ Enterprise Customer              Small Business Customer
 - [ ] Security review
 
 **Deliverables:**
+
 - ✅ Enterprise customers can use "Login with Okta"
 - ✅ SAML federation to Azure AD, Google Workspace
 - ✅ JIT user provisioning
@@ -251,27 +279,32 @@ Enterprise Customer              Small Business Customer
 ### Phase 3: Advanced Features (4-6 weeks)
 
 **Social Login:**
+
 - [ ] Add Google OAuth
 - [ ] Add GitHub OAuth
 - [ ] Add Microsoft OAuth
 
 **Passwordless:**
+
 - [ ] WebAuthn/FIDO2 support
 - [ ] Magic link authentication
 - [ ] Biometric authentication (mobile)
 
 **API Authentication:**
+
 - [ ] API key generation and management
 - [ ] OAuth 2.0 client credentials flow
 - [ ] Scoped API tokens
 
 **Security Enhancements:**
+
 - [ ] Adaptive MFA (risk-based)
 - [ ] Conditional access policies
 - [ ] Device trust
 - [ ] Geo-blocking
 
 **Deliverables:**
+
 - ✅ Multiple authentication methods
 - ✅ API-level authentication
 - ✅ Enhanced security posture
@@ -283,22 +316,27 @@ Enterprise Customer              Small Business Customer
 ### AWS Cognito Pricing
 
 **Free Tier** (permanently free):
+
 - 50,000 Monthly Active Users (MAUs)
 - You likely won't hit this for years
 
 **Paid Tier** (if you exceed 50K MAUs):
+
 - MAUs 50,001-100,000: $0.0055/MAU ($275-550/month)
 - MAUs 100,001+: Volume discounts apply
 
 **SAML Federation**:
+
 - $0.015/MAU for federated users
 - Still cheaper than Okta ($2-8/user/month)
 
 **Example Cost (1,000 enterprise users):**
+
 - Cognito: $15/month (federation)
 - AWS Credits: $0 (covered by Startups credits)
 
 **Example Cost (10,000 users):**
+
 - Cognito: $150/month
 - AWS Credits: Still likely covered
 - Okta: $20,000-80,000/month 🚨
@@ -310,11 +348,13 @@ Enterprise Customer              Small Business Customer
 ### Okta Pricing (for comparison)
 
 **Workforce Identity Cloud:**
+
 - Starter: $2/user/month (min 25 users) = $600/year
 - Enterprise: $8/user/month = $96,000/year for 1,000 users
 - Does NOT include: Advanced server access, API products
 
 **Customer Identity Cloud (Auth0):**
+
 - Essentials: $35/month (1,000 MAUs)
 - Professional: $240/month (1,000 MAUs)
 - Enterprise: Custom pricing
@@ -328,6 +368,7 @@ Enterprise Customer              Small Business Customer
 ### Step 1: AWS Cognito Setup
 
 **Create User Pool:**
+
 ```bash
 aws cognito-idp create-user-pool \
   --pool-name halogate-production \
@@ -338,6 +379,7 @@ aws cognito-idp create-user-pool \
 ```
 
 **Create App Client:**
+
 ```bash
 aws cognito-idp create-user-pool-client \
   --user-pool-id us-east-2_XXXXX \
@@ -349,6 +391,7 @@ aws cognito-idp create-user-pool-client \
 ### Step 2: SAML Federation
 
 **Add Okta as SAML Provider:**
+
 ```bash
 aws cognito-idp create-identity-provider \
   --user-pool-id us-east-2_XXXXX \
@@ -360,6 +403,7 @@ aws cognito-idp create-identity-provider \
 ```
 
 **SAML Attribute Mapping:**
+
 ```json
 {
   "email": "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress",
@@ -373,43 +417,45 @@ aws cognito-idp create-identity-provider \
 ### Step 3: Code Integration
 
 **Update `isAuthenticated` Middleware:**
+
 ```typescript
 // Before: Replit Auth
-const { isAuthenticated } = require('./replit_integrations/auth/replitAuth');
+const { isAuthenticated } = require("./replit_integrations/auth/replitAuth");
 
 // After: AWS Cognito
-import { CognitoJwtVerifier } from 'aws-jwt-verify';
+import { CognitoJwtVerifier } from "aws-jwt-verify";
 
 const verifier = CognitoJwtVerifier.create({
   userPoolId: process.env.COGNITO_USER_POOL_ID!,
-  tokenUse: 'access',
+  tokenUse: "access",
   clientId: process.env.COGNITO_CLIENT_ID!,
 });
 
 export async function isAuthenticated(req, res, next) {
   try {
-    const token = req.headers.authorization?.replace('Bearer ', '');
+    const token = req.headers.authorization?.replace("Bearer ", "");
     const payload = await verifier.verify(token);
 
     // Extract user info from Cognito token
     req.user = {
       id: payload.sub,
       email: payload.email,
-      orgProfileId: payload['custom:orgId'],
-      role: payload['custom:role'],
+      orgProfileId: payload["custom:orgId"],
+      role: payload["custom:role"],
     };
 
     next();
   } catch (error) {
-    return res.status(401).json({ error: 'Unauthorized' });
+    return res.status(401).json({ error: "Unauthorized" });
   }
 }
 ```
 
 **Add SSO Login Flow:**
+
 ```typescript
 // Frontend: Login with Okta button
-app.get('/api/auth/sso/:provider', (req, res) => {
+app.get("/api/auth/sso/:provider", (req, res) => {
   const { provider } = req.params; // 'okta', 'azure', 'google'
   const { orgId } = req.query;
 
@@ -417,7 +463,8 @@ app.get('/api/auth/sso/:provider', (req, res) => {
   const idpConfig = await getOrgIdpConfig(orgId, provider);
 
   // Redirect to Cognito hosted UI with IDP parameter
-  const authUrl = `https://halogate.auth.us-east-2.amazoncognito.com/oauth2/authorize?` +
+  const authUrl =
+    `https://halogate.auth.us-east-2.amazoncognito.com/oauth2/authorize?` +
     `identity_provider=${idpConfig.cognitoProviderName}&` +
     `client_id=${COGNITO_CLIENT_ID}&` +
     `redirect_uri=${CALLBACK_URL}&` +
@@ -435,6 +482,7 @@ app.get('/api/auth/sso/:provider', (req, res) => {
 ### User Migration Path
 
 **Option A: Force Password Reset (Recommended)**
+
 1. Export users from current system
 2. Import to Cognito with `FORCE_CHANGE_PASSWORD` status
 3. Send email: "We've upgraded our security. Please reset your password."
@@ -444,6 +492,7 @@ app.get('/api/auth/sso/:provider', (req, res) => {
 **Cons**: User friction (one-time)
 
 **Option B: Gradual Migration**
+
 1. Support both Replit Auth AND Cognito simultaneously
 2. On login: Check if user exists in Cognito
    - If yes: Use Cognito
@@ -460,27 +509,29 @@ app.get('/api/auth/sso/:provider', (req, res) => {
 ## Enterprise Sales Impact
 
 ### Before (Current State):
+
 **Enterprise Prospect**: "Do you support SSO with our Okta?"
 **You**: "No, we use our own authentication."
 **Result**: ❌ Lost deal. Enterprise won't consider you.
 
 ### After (Cognito + Federation):
+
 **Enterprise Prospect**: "Do you support SSO with our Okta?"
 **You**: "Yes, we support SAML SSO with Okta, Azure AD, and Google Workspace. Setup takes 15 minutes."
 **Result**: ✅ Deal progresses. Security team approves.
 
 ### Enterprise Requirements Checklist
 
-| Requirement | Current State | With Cognito + SAML |
-|-------------|---------------|---------------------|
-| SAML 2.0 SSO | ❌ No | ✅ Yes |
-| Multi-factor auth | ⚠️ TOTP only | ✅ TOTP, SMS, Authenticator apps |
-| Conditional access | ❌ No | ✅ Yes (via customer's IDP) |
-| User provisioning | ⚠️ Manual | ✅ Automatic (JIT + SCIM) |
-| Deprovisioning | ❌ Manual | ✅ Automatic (SCIM) |
-| Audit logs | ✅ Yes | ✅ Enhanced (CloudTrail) |
-| Compliance certs | ❌ None | ✅ SOC2, ISO27001, HIPAA |
-| Session management | ✅ Basic | ✅ Advanced (token refresh, MFA step-up) |
+| Requirement        | Current State | With Cognito + SAML                      |
+| ------------------ | ------------- | ---------------------------------------- |
+| SAML 2.0 SSO       | ❌ No         | ✅ Yes                                   |
+| Multi-factor auth  | ⚠️ TOTP only  | ✅ TOTP, SMS, Authenticator apps         |
+| Conditional access | ❌ No         | ✅ Yes (via customer's IDP)              |
+| User provisioning  | ⚠️ Manual     | ✅ Automatic (JIT + SCIM)                |
+| Deprovisioning     | ❌ Manual     | ✅ Automatic (SCIM)                      |
+| Audit logs         | ✅ Yes        | ✅ Enhanced (CloudTrail)                 |
+| Compliance certs   | ❌ None       | ✅ SOC2, ISO27001, HIPAA                 |
+| Session management | ✅ Basic      | ✅ Advanced (token refresh, MFA step-up) |
 
 **Bottom Line**: Without SSO, you cannot sell to enterprises. Period.
 
@@ -489,6 +540,7 @@ app.get('/api/auth/sso/:provider', (req, res) => {
 ## Decision Framework
 
 ### Choose AWS Cognito + Federation if:
+
 ✅ You want to sell to enterprise customers (Fortune 500, regulated industries)
 ✅ You want to minimize costs (covered by AWS credits)
 ✅ You already have AWS infrastructure (S3, Bedrock, Macie, etc.)
@@ -496,12 +548,14 @@ app.get('/api/auth/sso/:provider', (req, res) => {
 ✅ You need compliance certifications (SOC2, ISO27001, HIPAA)
 
 ### Choose Pure Okta/Auth0 if:
+
 ⚠️ Identity is your core product (you're building an identity platform)
 ⚠️ You have unlimited budget ($50K-200K/year for auth)
 ⚠️ You need features Cognito doesn't have (advanced device trust, risk signals)
 ⚠️ You're willing to NOT use AWS credits
 
 ### Continue with Custom Auth if:
+
 ❌ You don't want enterprise customers
 ❌ You enjoy building and maintaining auth infrastructure
 ❌ You're okay with Replit vendor lock-in
@@ -514,6 +568,7 @@ app.get('/api/auth/sso/:provider', (req, res) => {
 **✅ IMPLEMENT: AWS Cognito + Enterprise SAML Federation**
 
 **Timeline**: 6-8 weeks total
+
 - Phase 1 (Cognito): 2-3 weeks
 - Phase 2 (SAML): 3-4 weeks
 - Phase 3 (Advanced): 4-6 weeks (optional, can defer)
@@ -521,12 +576,14 @@ app.get('/api/auth/sso/:provider', (req, res) => {
 **Cost**: $0-150/month (covered by AWS credits for years)
 
 **Business Impact**:
+
 - ✅ Unlock enterprise sales
 - ✅ Reduce support burden (managed service)
 - ✅ Improve security posture (SOC2/ISO27001 compliant)
 - ✅ Enable faster customer onboarding (SSO = 15 min setup)
 
 **Risk**: Low
+
 - You already have Cognito code written (736 lines)
 - SAML federation is well-documented
 - Can parallel run with Replit during migration

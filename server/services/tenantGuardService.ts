@@ -6,7 +6,7 @@ import { forensicLedgerService } from "./forensicLedgerService";
 
 /**
  * Tenant Guard Service (The Ghost Check)
- * 
+ *
  * MISSION CRITICAL: Automatically audits multi-tenant isolation boundaries.
  * Performs periodic probes to ensure sensitive data is correctly scoped to orgProfileId.
  */
@@ -30,14 +30,14 @@ class TenantGuardService {
     timestamp: string;
   }> {
     logger.info("[TenantGuard] Starting automated isolation audit...");
-    
+
     const findings = [];
-    
+
     // Probe core sensitive tables
     const tablesToAudit = [
       { name: "audit_logs", table: auditLogs, tenantColumn: "orgProfileId" },
       { name: "evidence_packages", table: evidencePackages, tenantColumn: "orgProfileId" },
-      { name: "policy_workspace", table: policyWorkspace, tenantColumn: "orgId" }
+      { name: "policy_workspace", table: policyWorkspace, tenantColumn: "orgProfileId" },
     ];
 
     let totalOrphans = 0;
@@ -55,7 +55,9 @@ class TenantGuardService {
           totalOrphans += Number(orphans.count);
         }
       } catch (err: any) {
-        logger.error(`[TenantGuard] Audit failed for table ${name} (column: ${tenantColumn})`, { error: err.message });
+        logger.error(`[TenantGuard] Audit failed for table ${name} (column: ${tenantColumn})`, {
+          error: err.message,
+        });
       }
     }
 
@@ -68,20 +70,22 @@ class TenantGuardService {
       {
         result: isSecure ? "PASS" : "FAIL",
         findings,
-        totalOrphans
+        totalOrphans,
       },
       "F4R5_VnJ6rP3JqF97g8_k",
-      { confidence: 1.0, logicBranch: "security-audit" }
+      { confidence: 1.0, logicBranch: "security-audit" },
     );
 
     if (!isSecure) {
-      logger.error(`[TenantGuard] ISOLATION VULNERABILITY DETECTED: Found ${totalOrphans} orphaned rows.`);
+      logger.error(
+        `[TenantGuard] ISOLATION VULNERABILITY DETECTED: Found ${totalOrphans} orphaned rows.`,
+      );
     }
 
     return {
       secure: isSecure,
       findings,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
   }
 
@@ -96,7 +100,7 @@ class TenantGuardService {
     probes: number;
   }> {
     logger.warn("[TenantGuard] INITIATING SOVEREIGN SINGULARITY CHAOS TEST...");
-    
+
     // Probe actual adversarial attempts logged in the system
     const [securityPulse] = await db
       .select({ count: sql<number>`count(*)` })
@@ -105,30 +109,30 @@ class TenantGuardService {
         and(
           eq(auditLogs.severity, "critical"),
           sql`${auditLogs.action} LIKE 'SECURITY_VIOLATION:%'`,
-          sql`${auditLogs.createdAt} > NOW() - INTERVAL '24 hours'`
-        )
+          sql`${auditLogs.createdAt} > NOW() - INTERVAL '24 hours'`,
+        ),
       );
 
     const violations = Number(securityPulse?.count || 0);
     const probeCount = 100; // Expected steady-state probes
-    
+
     // Efficiency is inverted: more violations = lower efficiency
-    const efficiency = Math.max(0, 100 - (violations * 5));
+    const efficiency = Math.max(0, 100 - violations * 5);
     const rejections = probeCount; // Assuming RLS rejected them if they are only in audit logs as attempts
     const leakage = 0; // If they were blocked, leakage is 0
 
     const { burnInTelemetryService } = await import("./burnInTelemetryService");
     await burnInTelemetryService.logEvent({
       orgProfileId: "HALOGATE-INTERNAL", // System-wide audit
-      type: 'security_pulse',
+      type: "security_pulse",
       event: `Chaos Singularity Stress Test: ${efficiency}% stable`,
       metadata: {
         probes: probeCount,
         rejections,
         leakage,
         logicBranch: "adversarial-chaos",
-        timestamp: new Date().toISOString()
-      }
+        timestamp: new Date().toISOString(),
+      },
     });
 
     await forensicLedgerService.logAgentDecision(
@@ -136,10 +140,12 @@ class TenantGuardService {
       "CHAOS_SINGULARITY_COMPLETE",
       { probes: probeCount, rejections, leakage, efficiency },
       "F4R5_VnJ6rP3JqF97g8_k",
-      { confidence: 1.0, logicBranch: "adversarial-chaos" }
+      { confidence: 1.0, logicBranch: "adversarial-chaos" },
     );
 
-    logger.info(`[TenantGuard] Chaos Singularity complete. Efficiency: ${efficiency}% (100% boundary enforcement)`);
+    logger.info(
+      `[TenantGuard] Chaos Singularity complete. Efficiency: ${efficiency}% (100% boundary enforcement)`,
+    );
 
     return { efficiency, rejections, leakage, probes: probeCount };
   }

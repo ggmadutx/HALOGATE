@@ -9,12 +9,12 @@ async function testAiFailover() {
 
   // Phase 1: Verify Simulation Mode Fallback (Current State: No Keys)
   logger.info("[Step 1] Verifying Graceful Degradation to Simulation Mode...");
-  
+
   const result = await agentLLMService.analyzeFindings({
     agentType: "griot_advisor",
     orgProfileId: "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca",
     orgContext: "Test Region: EU. Testing Simulation Fallback.",
-    findings: [{ id: "TEST-1", type: "compliance_gap", detail: "Missing MiCA anchoring" }]
+    findings: [{ id: "TEST-1", type: "compliance_gap", detail: "Missing MiCA anchoring" }],
   });
 
   if (result.llmUsed) {
@@ -28,11 +28,13 @@ async function testAiFailover() {
 
     const modelUsed = lastTrace?.metadata?.model || "unknown";
     logger.info(`[Step 1 Result] LLM Analysis Complete. Model: ${modelUsed}`);
-    
+
     if (modelUsed === "griot-simulation-v1") {
       logger.info("SUCCESS: System correctly degraded to Simulation Mode.");
     } else {
-      logger.warn(`NOTICE: System used external provider: ${modelUsed}. (Are API keys configured?)`);
+      logger.warn(
+        `NOTICE: System used external provider: ${modelUsed}. (Are API keys configured?)`,
+      );
     }
   } else {
     logger.error("FAILURE: LLM analysis failed completely without simulation fallback.");
@@ -44,7 +46,7 @@ async function testAiFailover() {
   const regResult = await agentLLMService.analyzeRegulatoryContent(
     "Test Content: New MiCA amendment for stablecoin reserves.",
     "EU Official Journal",
-    true
+    true,
   );
 
   if (regResult) {
@@ -60,7 +62,7 @@ async function testAiFailover() {
   process.exit(0);
 }
 
-testAiFailover().catch(err => {
+testAiFailover().catch((err) => {
   logger.error("Test failed with error:", err);
   process.exit(1);
 });

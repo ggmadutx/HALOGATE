@@ -1,23 +1,23 @@
 /**
  * Tenant Operations Monitoring Service
- * 
+ *
  * Provides multi-tenant telemetry aggregation, noisy neighbor detection,
  * and remediation command generation for the Halogate platform.
  */
 
-import type { 
-  TenantTelemetry, 
-  TenantAnomaly, 
+import type {
+  TenantTelemetry,
+  TenantAnomaly,
   TenantThrottlePolicy,
   IsolationVerificationLog,
-  OrgProfile 
+  OrgProfile,
 } from "@shared/schema";
 
 // Noisy neighbor detection thresholds
 export const THRESHOLDS = {
-  CPU_MULTIPLIER: 3,        // CPU > 3x median
-  ERROR_RATE_PERCENT: 5,    // Error rate > 5%
-  LATENCY_MULTIPLIER: 2,    // P95 latency > 2x normal
+  CPU_MULTIPLIER: 3, // CPU > 3x median
+  ERROR_RATE_PERCENT: 5, // Error rate > 5%
+  LATENCY_MULTIPLIER: 2, // P95 latency > 2x normal
   DATA_TRANSFER_MULTIPLIER: 5, // Data transfer > 5x average
   REQUEST_RATE_MULTIPLIER: 10, // Requests > 10x average
 };
@@ -83,7 +83,7 @@ export class TenantMetricsService {
   static generateMockTelemetry(tenants: OrgProfile[]): Map<string, TenantMetrics> {
     const metricsMap = new Map<string, TenantMetrics>();
 
-    tenants.forEach(tenant => {
+    tenants.forEach((tenant) => {
       const tier = tenant.subscriptionTier || "starter";
       const baseMultiplier = this.getTierMultiplier(tier);
 
@@ -94,8 +94,8 @@ export class TenantMetricsService {
       metricsMap.set(tenant.id, {
         totalRequests: Math.floor((500 + variation * 2000) * baseMultiplier),
         errorRate: parseFloat((variation * 2).toFixed(2)),
-        avgLatency: Math.floor((50 + variation * 100)),
-        p95Latency: Math.floor((100 + variation * 200)),
+        avgLatency: Math.floor(50 + variation * 100),
+        p95Latency: Math.floor(100 + variation * 200),
         cpuUsagePercent: Math.floor(10 + variation * 30),
         memoryUsageMb: Math.floor((256 + variation * 512) * baseMultiplier),
         dataIngressMb: Math.floor((10 + variation * 50) * baseMultiplier),
@@ -111,12 +111,17 @@ export class TenantMetricsService {
    */
   private static getTierMultiplier(tier: string): number {
     switch (tier) {
-      case "institutional": return 10;
-      case "enterprise": return 5;
-      case "business": return 2.5;
-      case "professional": return 1.5;
+      case "institutional":
+        return 10;
+      case "enterprise":
+        return 5;
+      case "business":
+        return 2.5;
+      case "professional":
+        return 1.5;
       case "starter":
-      default: return 1;
+      default:
+        return 1;
     }
   }
 
@@ -127,9 +132,7 @@ export class TenantMetricsService {
     if (values.length === 0) return 0;
     const sorted = [...values].sort((a, b) => a - b);
     const mid = Math.floor(sorted.length / 2);
-    return sorted.length % 2 !== 0 
-      ? sorted[mid] 
-      : (sorted[mid - 1] + sorted[mid]) / 2;
+    return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
   }
 
   /**
@@ -147,11 +150,11 @@ export class TenantMetricsService {
     tenant: OrgProfile,
     metrics: TenantMetrics,
     anomalyCount: number,
-    throttlePolicy?: TenantThrottlePolicy
+    throttlePolicy?: TenantThrottlePolicy,
   ): TenantHealthSummary {
     // Determine status based on metrics
     let status: "healthy" | "warning" | "critical" = "healthy";
-    
+
     if (metrics.errorRate > THRESHOLDS.ERROR_RATE_PERCENT) {
       status = "critical";
     } else if (metrics.cpuUsagePercent > 80 || metrics.errorRate > 3) {
@@ -188,93 +191,107 @@ export class NoisyNeighborDetector {
   static detect(
     tenants: OrgProfile[],
     metricsMap: Map<string, TenantMetrics>,
-    throttlePolicies: Map<string, TenantThrottlePolicy>
+    throttlePolicies: Map<string, TenantThrottlePolicy>,
   ): NoisyNeighborResult[] {
     const anomalies: NoisyNeighborResult[] = [];
-    
+
     // Calculate medians across all tenants
     const allMetrics = Array.from(metricsMap.values());
-    const medianCpu = TenantMetricsService.calculateMedian(allMetrics.map(m => m.cpuUsagePercent));
-    const medianLatency = TenantMetricsService.calculateMedian(allMetrics.map(m => m.p95Latency));
-    const avgRequests = TenantMetricsService.calculateAverage(allMetrics.map(m => m.totalRequests));
-    const avgDataTransfer = TenantMetricsService.calculateAverage(
-      allMetrics.map(m => m.dataIngressMb + m.dataEgressMb)
+    const medianCpu = TenantMetricsService.calculateMedian(
+      allMetrics.map((m) => m.cpuUsagePercent),
     );
-    
-    tenants.forEach(tenant => {
+    const medianLatency = TenantMetricsService.calculateMedian(allMetrics.map((m) => m.p95Latency));
+    const avgRequests = TenantMetricsService.calculateAverage(
+      allMetrics.map((m) => m.totalRequests),
+    );
+    const avgDataTransfer = TenantMetricsService.calculateAverage(
+      allMetrics.map((m) => m.dataIngressMb + m.dataEgressMb),
+    );
+
+    tenants.forEach((tenant) => {
       const metrics = metricsMap.get(tenant.id);
       if (!metrics) return;
-      
+
       const policy = throttlePolicies.get(tenant.id);
       const isExempt = this.isExemptFromThrottling(tenant, policy);
-      
+
       // Check CPU usage (> 3x median)
       if (metrics.cpuUsagePercent > medianCpu * THRESHOLDS.CPU_MULTIPLIER) {
-        anomalies.push(this.createAnomaly(
-          tenant,
-          "cpu_spike",
-          metrics.cpuUsagePercent,
-          medianCpu * THRESHOLDS.CPU_MULTIPLIER,
-          medianCpu,
-          `Tenant ${tenant.name} is using ${metrics.cpuUsagePercent}% CPU, which is ${(metrics.cpuUsagePercent / medianCpu).toFixed(1)}x the median`,
-          isExempt
-        ));
+        anomalies.push(
+          this.createAnomaly(
+            tenant,
+            "cpu_spike",
+            metrics.cpuUsagePercent,
+            medianCpu * THRESHOLDS.CPU_MULTIPLIER,
+            medianCpu,
+            `Tenant ${tenant.name} is using ${metrics.cpuUsagePercent}% CPU, which is ${(metrics.cpuUsagePercent / medianCpu).toFixed(1)}x the median`,
+            isExempt,
+          ),
+        );
       }
-      
+
       // Check error rate (> 5%)
       if (metrics.errorRate > THRESHOLDS.ERROR_RATE_PERCENT) {
-        anomalies.push(this.createAnomaly(
-          tenant,
-          "high_error_rate",
-          metrics.errorRate,
-          THRESHOLDS.ERROR_RATE_PERCENT,
-          TenantMetricsService.calculateMedian(allMetrics.map(m => m.errorRate)),
-          `Tenant ${tenant.name} has ${metrics.errorRate.toFixed(1)}% error rate, exceeding ${THRESHOLDS.ERROR_RATE_PERCENT}% threshold`,
-          isExempt
-        ));
+        anomalies.push(
+          this.createAnomaly(
+            tenant,
+            "high_error_rate",
+            metrics.errorRate,
+            THRESHOLDS.ERROR_RATE_PERCENT,
+            TenantMetricsService.calculateMedian(allMetrics.map((m) => m.errorRate)),
+            `Tenant ${tenant.name} has ${metrics.errorRate.toFixed(1)}% error rate, exceeding ${THRESHOLDS.ERROR_RATE_PERCENT}% threshold`,
+            isExempt,
+          ),
+        );
       }
-      
+
       // Check P95 latency (> 2x normal)
       if (metrics.p95Latency > medianLatency * THRESHOLDS.LATENCY_MULTIPLIER) {
-        anomalies.push(this.createAnomaly(
-          tenant,
-          "latency_degradation",
-          metrics.p95Latency,
-          medianLatency * THRESHOLDS.LATENCY_MULTIPLIER,
-          medianLatency,
-          `Tenant ${tenant.name} P95 latency is ${metrics.p95Latency}ms, which is ${(metrics.p95Latency / medianLatency).toFixed(1)}x the median`,
-          isExempt
-        ));
+        anomalies.push(
+          this.createAnomaly(
+            tenant,
+            "latency_degradation",
+            metrics.p95Latency,
+            medianLatency * THRESHOLDS.LATENCY_MULTIPLIER,
+            medianLatency,
+            `Tenant ${tenant.name} P95 latency is ${metrics.p95Latency}ms, which is ${(metrics.p95Latency / medianLatency).toFixed(1)}x the median`,
+            isExempt,
+          ),
+        );
       }
-      
+
       // Check request rate spike
       if (metrics.totalRequests > avgRequests * THRESHOLDS.REQUEST_RATE_MULTIPLIER) {
-        anomalies.push(this.createAnomaly(
-          tenant,
-          "request_rate_spike",
-          metrics.totalRequests,
-          avgRequests * THRESHOLDS.REQUEST_RATE_MULTIPLIER,
-          avgRequests,
-          `Tenant ${tenant.name} is making ${metrics.totalRequests} requests/hr, which is ${(metrics.totalRequests / avgRequests).toFixed(1)}x the average`,
-          isExempt
-        ));
+        anomalies.push(
+          this.createAnomaly(
+            tenant,
+            "request_rate_spike",
+            metrics.totalRequests,
+            avgRequests * THRESHOLDS.REQUEST_RATE_MULTIPLIER,
+            avgRequests,
+            `Tenant ${tenant.name} is making ${metrics.totalRequests} requests/hr, which is ${(metrics.totalRequests / avgRequests).toFixed(1)}x the average`,
+            isExempt,
+          ),
+        );
       }
-      
+
       // Check data transfer volume
       const dataTransfer = metrics.dataIngressMb + metrics.dataEgressMb;
       if (dataTransfer > avgDataTransfer * THRESHOLDS.DATA_TRANSFER_MULTIPLIER) {
-        anomalies.push(this.createAnomaly(
-          tenant,
-          "data_volume_spike",
-          dataTransfer,
-          avgDataTransfer * THRESHOLDS.DATA_TRANSFER_MULTIPLIER,
-          avgDataTransfer,
-          `Tenant ${tenant.name} transferred ${dataTransfer}MB, which is ${(dataTransfer / avgDataTransfer).toFixed(1)}x the average`,
-          isExempt
-        ));
+        anomalies.push(
+          this.createAnomaly(
+            tenant,
+            "data_volume_spike",
+            dataTransfer,
+            avgDataTransfer * THRESHOLDS.DATA_TRANSFER_MULTIPLIER,
+            avgDataTransfer,
+            `Tenant ${tenant.name} transferred ${dataTransfer}MB, which is ${(dataTransfer / avgDataTransfer).toFixed(1)}x the average`,
+            isExempt,
+          ),
+        );
       }
     });
-    
+
     return anomalies.sort((a, b) => {
       const severityOrder = { critical: 0, high: 1, medium: 2, low: 3 };
       return severityOrder[a.severity] - severityOrder[b.severity];
@@ -284,15 +301,12 @@ export class NoisyNeighborDetector {
   /**
    * Check if a tenant is exempt from auto-throttling
    */
-  static isExemptFromThrottling(
-    tenant: OrgProfile,
-    policy?: TenantThrottlePolicy
-  ): boolean {
+  static isExemptFromThrottling(tenant: OrgProfile, policy?: TenantThrottlePolicy): boolean {
     // Enterprise/Institutional tier exemption
     if (ENTERPRISE_TIERS.includes(tenant.subscriptionTier || "")) {
       return true;
     }
-    
+
     // Explicit exemption in policy
     if (policy?.isExempt) {
       // Check if exemption has expired
@@ -301,7 +315,7 @@ export class NoisyNeighborDetector {
       }
       return true;
     }
-    
+
     return false;
   }
 
@@ -315,10 +329,10 @@ export class NoisyNeighborDetector {
     thresholdValue: number,
     medianValue: number,
     description: string,
-    isExempt: boolean
+    isExempt: boolean,
   ): NoisyNeighborResult {
     const severity = this.calculateSeverity(metricValue, thresholdValue);
-    
+
     return {
       tenantId: tenant.id,
       tenantName: tenant.name,
@@ -329,7 +343,11 @@ export class NoisyNeighborDetector {
       medianValue: Math.round(medianValue * 100) / 100,
       description,
       impactAssessment: this.assessImpact(anomalyType, severity),
-      remediationCommands: RemediationCommandGenerator.generate(tenant.id, tenant.name, anomalyType),
+      remediationCommands: RemediationCommandGenerator.generate(
+        tenant.id,
+        tenant.name,
+        anomalyType,
+      ),
       shouldAutoThrottle: !isExempt && severity !== "low",
     };
   }
@@ -339,7 +357,7 @@ export class NoisyNeighborDetector {
    */
   private static calculateSeverity(
     value: number,
-    threshold: number
+    threshold: number,
   ): "low" | "medium" | "high" | "critical" {
     const ratio = value / threshold;
     if (ratio >= 3) return "critical";
@@ -399,10 +417,10 @@ export class RemediationCommandGenerator {
   static generate(
     tenantId: string,
     tenantName: string,
-    anomalyType: string
+    anomalyType: string,
   ): { nginx: string; kong: string; aws: string } {
     const rateLimits = this.getRateLimitsForAnomaly(anomalyType);
-    
+
     return {
       nginx: this.generateNginxConfig(tenantId, tenantName, rateLimits),
       kong: this.generateKongConfig(tenantId, tenantName, rateLimits),
@@ -439,9 +457,9 @@ export class RemediationCommandGenerator {
   private static generateNginxConfig(
     tenantId: string,
     tenantName: string,
-    limits: { requestsPerSecond: number; burstSize: number }
+    limits: { requestsPerSecond: number; burstSize: number },
   ): string {
-    const safeTenantId = tenantId.replace(/[^a-zA-Z0-9_]/g, '_');
+    const safeTenantId = tenantId.replace(/[^a-zA-Z0-9_]/g, "_");
     return `# NGINX Rate Limit for Tenant: ${tenantName}
 # Add to http block:
 map $http_x_tenant_id $tenant_limit_key {
@@ -472,7 +490,7 @@ location @tenant_throttled {
   private static generateKongConfig(
     tenantId: string,
     tenantName: string,
-    limits: { requestsPerSecond: number; burstSize: number }
+    limits: { requestsPerSecond: number; burstSize: number },
   ): string {
     return `# Kong Rate Limiting for Tenant: ${tenantName}
 # Apply via Kong Admin API:
@@ -510,7 +528,7 @@ plugins:
   private static generateAwsConfig(
     tenantId: string,
     tenantName: string,
-    limits: { requestsPerSecond: number; burstSize: number; dataLimitMb: number }
+    limits: { requestsPerSecond: number; burstSize: number; dataLimitMb: number },
   ): string {
     return `# AWS API Gateway Usage Plan for Tenant: ${tenantName}
 # Run with AWS CLI:
@@ -548,10 +566,10 @@ aws apigateway update-usage-plan \\
     tenantId: string,
     tenantName: string,
     gatewayType: "nginx" | "kong" | "aws_api_gateway",
-    anomalyType: string
+    anomalyType: string,
   ): string {
     const limits = this.getRateLimitsForAnomaly(anomalyType);
-    
+
     switch (gatewayType) {
       case "nginx":
         return this.generateNginxConfig(tenantId, tenantName, limits);
@@ -582,7 +600,7 @@ export class EnterpriseExemptionService {
         reason: `${tenant.subscriptionTier} tier includes automatic exemption from auto-throttling`,
       };
     }
-    
+
     return {
       eligible: false,
       reason: `Subscription tier "${tenant.subscriptionTier || "starter"}" does not include auto-throttle exemption. Upgrade to Enterprise or Institutional tier for this benefit.`,
@@ -596,11 +614,11 @@ export class EnterpriseExemptionService {
     tenantId: string,
     approvedBy: string,
     reason: string,
-    durationDays: number = 30
+    durationDays: number = 30,
   ): Partial<TenantThrottlePolicy> {
     const exemptUntil = new Date();
     exemptUntil.setDate(exemptUntil.getDate() + durationDays);
-    
+
     return {
       orgProfileId: tenantId,
       isExempt: true,
@@ -632,8 +650,8 @@ export function generateSampleIsolationChecks(): Partial<IsolationVerificationLo
     "session_isolation",
     "cache_isolation",
   ];
-  
-  return checkTypes.map(checkType => ({
+
+  return checkTypes.map((checkType) => ({
     checkType: checkType as any,
     executedBy: "system",
     passed: true,

@@ -6,33 +6,33 @@ import { fileURLToPath } from "url";
 
 async function generateRLS() {
   const tables: string[] = [];
-  
+
   for (const [key, value] of Object.entries(schema)) {
     // Only process pgTable instances
     try {
       // Very basic check to see if it's a Drizzle table
-      if (value && typeof value === 'object' && Symbol.for('drizzle:Name') in value) {
+      if (value && typeof value === "object" && Symbol.for("drizzle:Name") in value) {
         const config = getTableConfig(value as any);
         const columns = Object.keys(config.columns);
-        
+
         // Find if any column name or property name matches organization identifiers
-        const orgColumn = columns.find(c => {
+        const orgColumn = columns.find((c) => {
           const colName = config.columns[c].name.toLowerCase();
           const propName = c.toLowerCase();
           return (
-            colName === "organization_id" || 
+            colName === "organization_id" ||
             colName === "organizationid" ||
             colName === "orgprofileid" ||
             colName === "org_profile_id" ||
-            propName === "organizationid" || 
+            propName === "organizationid" ||
             propName === "orgprofileid"
           );
         });
-        
+
         if (orgColumn) {
           tables.push({
             name: config.name,
-            column: config.columns[orgColumn].name
+            column: config.columns[orgColumn].name,
           });
         }
       }
@@ -69,12 +69,18 @@ CREATE POLICY tenant_isolation_policy ON "${table.name}"
 
 `;
   }
-  
+
   const finalSql = sql;
-  
+
   const __filename = fileURLToPath(import.meta.url);
   const __dirname = path.dirname(__filename);
-  const migrationPath = path.join(__dirname, "../..", "db", "migrations", "007_enforce_tenant_rls.sql");
+  const migrationPath = path.join(
+    __dirname,
+    "../..",
+    "db",
+    "migrations",
+    "007_enforce_tenant_rls.sql",
+  );
   fs.writeFileSync(migrationPath, finalSql);
   console.log(`Generated RLS migration for ${tables.length} tables at ${migrationPath}`);
 }

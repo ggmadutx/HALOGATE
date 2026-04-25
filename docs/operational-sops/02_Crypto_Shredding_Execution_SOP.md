@@ -17,6 +17,7 @@ This Standard Operating Procedure defines the technical and operational steps fo
 ### Why Crypto-Shredding for Blockchain?
 
 Traditional deletion methods don't work in blockchain environments because:
+
 - ❌ Data on public blockchains is immutable and cannot be "deleted"
 - ❌ Distributed backups and archived nodes retain historical data
 - ❌ Regulatory requirements (AML/KYC) require certain data retention
@@ -59,6 +60,7 @@ Traditional deletion methods don't work in blockchain environments because:
 ## Standard Crypto-Shredding Workflow (Automated)
 
 ### Prerequisites
+
 - ✅ DSAR Deletion request validated (see DSR-SOP-001, Tier 3 verification)
 - ✅ 7-day grace period completed
 - ✅ DPO approval obtained
@@ -67,6 +69,7 @@ Traditional deletion methods don't work in blockchain environments because:
 ### Automated Process Flow
 
 **Step 1: Trigger Event**
+
 ```javascript
 // Automated trigger from Privacy Ticket System
 POST /api/internal/crypto-shred
@@ -79,6 +82,7 @@ POST /api/internal/crypto-shred
 ```
 
 **Step 2: Vault Quarantine**
+
 ```sql
 -- Move user to quarantine state
 UPDATE pii_vault_users
@@ -95,10 +99,11 @@ VALUES ('QUARANTINE_FOR_SHREDDING', '550e8400-e29b-41d4-a716-446655440000',
 ```
 
 **Step 3: Key Deletion (The Shred)**
+
 ```javascript
 // AWS KMS API call to schedule key deletion
-const AWS = require('aws-sdk');
-const kms = new AWS.KMS({ region: 'us-east-1' });
+const AWS = require("aws-sdk");
+const kms = new AWS.KMS({ region: "us-east-1" });
 
 async function scheduleKeyDeletion(userUuid) {
   const keyAlias = `alias/user-encryption-key-${userUuid}`;
@@ -109,10 +114,12 @@ async function scheduleKeyDeletion(userUuid) {
     const keyId = keyInfo.KeyMetadata.KeyId;
 
     // Schedule deletion (minimum 7 days for AWS KMS, we use 7)
-    const response = await kms.scheduleKeyDeletion({
-      KeyId: keyId,
-      PendingWindowInDays: 7 // Minimum allowed by AWS
-    }).promise();
+    const response = await kms
+      .scheduleKeyDeletion({
+        KeyId: keyId,
+        PendingWindowInDays: 7, // Minimum allowed by AWS
+      })
+      .promise();
 
     console.log(`Key scheduled for deletion: ${keyId}`);
     console.log(`Deletion date: ${response.DeletionDate}`);
@@ -120,7 +127,7 @@ async function scheduleKeyDeletion(userUuid) {
     return {
       success: true,
       keyId: keyId,
-      deletionDate: response.DeletionDate
+      deletionDate: response.DeletionDate,
     };
   } catch (error) {
     console.error(`Key deletion failed: ${error.message}`);
@@ -130,34 +137,39 @@ async function scheduleKeyDeletion(userUuid) {
 ```
 
 **Step 4: Verification**
+
 ```javascript
 // Attempt to decrypt user data (should fail)
 async function verifyShredding(userUuid) {
   try {
     const encryptedData = await db.query(
-      'SELECT encrypted_name FROM pii_vault WHERE user_uuid = $1',
-      [userUuid]
+      "SELECT encrypted_name FROM pii_vault WHERE user_uuid = $1",
+      [userUuid],
     );
 
     // Attempt to decrypt
-    const decrypted = await kms.decrypt({
-      CiphertextBlob: Buffer.from(encryptedData.encrypted_name, 'base64'),
-      KeyId: `alias/user-encryption-key-${userUuid}`
-    }).promise();
+    const decrypted = await kms
+      .decrypt({
+        CiphertextBlob: Buffer.from(encryptedData.encrypted_name, "base64"),
+        KeyId: `alias/user-encryption-key-${userUuid}`,
+      })
+      .promise();
 
     // If we reach here, shredding FAILED
     return {
       success: false,
-      error: 'Data still decryptable - key deletion failed'
+      error: "Data still decryptable - key deletion failed",
     };
   } catch (error) {
-    if (error.code === 'InvalidKeyId' ||
-        error.code === 'KMSInvalidStateException' ||
-        error.message.includes('pending deletion')) {
+    if (
+      error.code === "InvalidKeyId" ||
+      error.code === "KMSInvalidStateException" ||
+      error.message.includes("pending deletion")
+    ) {
       // Expected error - key is deleted/scheduled for deletion
       return {
         success: true,
-        message: 'Data successfully shredded - key unavailable'
+        message: "Data successfully shredded - key unavailable",
       };
     }
     throw error;
@@ -166,27 +178,28 @@ async function verifyShredding(userUuid) {
 ```
 
 **Step 5: Certificate Generation**
+
 ```javascript
 // Generate Certificate of Destruction
 const certificate = {
   certificateId: `COD-${Date.now()}`,
-  dsarReference: 'DSAR-2026-0107-0001',
+  dsarReference: "DSAR-2026-0107-0001",
   userUuid: userUuid, // Redacted in sent version
-  dateOfRequest: '2026-01-01',
+  dateOfRequest: "2026-01-01",
   dateOfDestruction: new Date().toISOString(),
-  method: 'NIST-SP-800-88-Cryptographic-Erasure',
-  verificationStatus: 'VERIFIED',
+  method: "NIST-SP-800-88-Cryptographic-Erasure",
+  verificationStatus: "VERIFIED",
   keyDeletionDate: response.DeletionDate,
-  authorizedBy: 'DPO-Office',
-  attestation: 'Data rendered mathematically unrecoverable'
+  authorizedBy: "DPO-Office",
+  attestation: "Data rendered mathematically unrecoverable",
 };
 
 // Send to user
 await emailService.send({
   to: userOriginalEmail, // Stored separately before deletion
-  subject: 'Certificate of Data Destruction',
-  template: 'certificate-of-destruction',
-  data: certificate
+  subject: "Certificate of Data Destruction",
+  template: "certificate-of-destruction",
+  data: certificate,
 });
 ```
 
@@ -197,6 +210,7 @@ await emailService.send({
 ### Scenario 1: Key Deletion API Failure
 
 **Symptoms:**
+
 - AWS KMS returns 5xx error
 - Timeout during key deletion call
 - Key status shows "Enabled" after deletion attempt
@@ -204,6 +218,7 @@ await emailService.send({
 **Manual Override Steps:**
 
 1. **Verify API Credentials**
+
 ```bash
 # SSH into ops bastion host
 ssh ops-bastion.company.internal
@@ -216,6 +231,7 @@ aws kms describe-key --key-id alias/user-encryption-key-[UUID] --region us-east-
 ```
 
 2. **Manual Key Deletion via AWS CLI**
+
 ```bash
 # Get key ID
 KEY_ID=$(aws kms describe-key \
@@ -235,6 +251,7 @@ aws kms describe-key --key-id $KEY_ID --region us-east-1 | grep KeyState
 ```
 
 3. **Update Database Status**
+
 ```sql
 UPDATE pii_vault_users
 SET status = 'SHREDDED',
@@ -246,6 +263,7 @@ WHERE user_uuid = '550e8400-e29b-41d4-a716-446655440000';
 ```
 
 4. **Document in Audit Log**
+
 ```sql
 INSERT INTO audit_log (
   action, user_uuid, actor, method, notes, timestamp
@@ -264,6 +282,7 @@ INSERT INTO audit_log (
 ### Scenario 2: Database Connection Failure During Shredding
 
 **Symptoms:**
+
 - Key deleted successfully
 - Database quarantine status not updated
 - User data still marked as "ACTIVE"
@@ -271,6 +290,7 @@ INSERT INTO audit_log (
 **Manual Override Steps:**
 
 1. **Verify Key Status**
+
 ```bash
 # Confirm key is actually deleted
 aws kms describe-key --key-id alias/user-encryption-key-[UUID] 2>&1 | grep "NotFoundException"
@@ -278,6 +298,7 @@ aws kms describe-key --key-id alias/user-encryption-key-[UUID] 2>&1 | grep "NotF
 ```
 
 2. **Manual Database Update**
+
 ```sql
 -- Connect to primary database
 \c production_db
@@ -303,6 +324,7 @@ COMMIT;
 ```
 
 3. **Trigger Certificate Generation Manually**
+
 ```bash
 # Run certificate generation script
 npm run generate-certificate -- \
@@ -317,6 +339,7 @@ npm run generate-certificate -- \
 ### Scenario 3: Multi-Region Key Deletion Failure
 
 **Symptoms:**
+
 - Primary region key deleted
 - Replica keys in secondary regions still active
 - Data still accessible from backup regions
@@ -324,6 +347,7 @@ npm run generate-certificate -- \
 **Manual Override Steps:**
 
 1. **Identify All Regional Keys**
+
 ```bash
 # List all keys across regions
 for region in us-east-1 eu-west-1 ap-southeast-1; do
@@ -334,6 +358,7 @@ done
 ```
 
 2. **Delete Keys in All Regions**
+
 ```bash
 #!/bin/bash
 USER_UUID="550e8400-e29b-41d4-a716-446655440000"
@@ -361,6 +386,7 @@ done
 ```
 
 3. **Verify All Deletions**
+
 ```bash
 # Verification script
 for region in "${REGIONS[@]}"; do
@@ -384,6 +410,7 @@ done
 ### Scenario 4: HSM Hardware Failure
 
 **Symptoms:**
+
 - CloudHSM cluster unavailable
 - Cannot access KMS keys
 - Emergency deletion needed
@@ -393,6 +420,7 @@ done
 ⚠️ **WARNING:** This is a nuclear option. Use only with CTO and DPO joint approval.
 
 1. **Document Emergency**
+
 ```sql
 INSERT INTO emergency_procedures_log (
   procedure_type, user_uuid, justification, approvals, timestamp
@@ -406,6 +434,7 @@ INSERT INTO emergency_procedures_log (
 ```
 
 2. **Database-Level Destruction**
+
 ```sql
 -- IRREVERSIBLE - Direct data deletion
 BEGIN;
@@ -429,6 +458,7 @@ COMMIT;
 ```
 
 3. **Incident Report**
+
 ```markdown
 # EMERGENCY DATA DESTRUCTION INCIDENT REPORT
 
@@ -437,19 +467,23 @@ COMMIT;
 **Type:** HSM Failure - Emergency DSAR Fulfillment
 
 ## Situation
+
 CloudHSM cluster in us-east-1 became unavailable during crypto-shredding
 operation for DSAR-2026-0107-0001. Standard key deletion procedure could
 not be completed.
 
 ## Action Taken
+
 After joint approval from DPO (J. Smith) and CTO (J. Doe), executed
 emergency database-level deletion as alternative to crypto-shredding.
 
 ## Regulatory Compliance
+
 GDPR Art. 17 requires data erasure within 30 days. Direct database
 deletion achieves same outcome as crypto-shredding.
 
 ## Post-Incident Actions
+
 - [ ] File incident with AWS support
 - [ ] Review HSM redundancy architecture
 - [ ] Update disaster recovery procedures
@@ -463,29 +497,34 @@ deletion achieves same outcome as crypto-shredding.
 After any shredding operation (automated or manual), complete this checklist:
 
 ### Tier 3 (PII Vault)
+
 - [ ] User status = 'SHREDDED' in `pii_vault_users` table
 - [ ] Encryption key shows "PendingDeletion" or "NotFound" in all regions
 - [ ] Attempt to decrypt user data returns error
 - [ ] Last verification timestamp recorded
 
 ### Tier 2 (Application Database)
+
 - [ ] User UUID still exists (for transaction history linking)
 - [ ] All PII fields nullified (email, name, phone)
 - [ ] User status = 'DELETED' in `users` table
 - [ ] Login disabled
 
 ### Tier 1 (Blockchain)
+
 - [ ] No new transactions possible (account deactivated)
 - [ ] Historical hashes remain (immutable, but unlinked to PII)
 - [ ] Smart contract state updated (if applicable)
 
 ### Sub-Processors
+
 - [ ] KYC vendor deletion request sent via API
 - [ ] Email marketing platform deletion confirmed
 - [ ] Analytics platform PII removed (retain anonymous UUIDs)
 - [ ] Backup systems marked for purge on next cycle
 
 ### Documentation
+
 - [ ] Certificate of Destruction generated and sent
 - [ ] Audit log entries complete
 - [ ] DSAR ticket closed with timestamp
@@ -496,14 +535,17 @@ After any shredding operation (automated or manual), complete this checklist:
 ## Retention Exceptions (Cannot Shred)
 
 ### Financial Records (AML/KYC Requirements)
+
 **Retention Period:** 5 years from last transaction
 
 **Data Retained:**
+
 - Transaction amounts and dates (anonymized user link)
 - Source of funds documentation (encrypted, access restricted to compliance only)
 - Suspicious Activity Report (SAR) supporting evidence
 
 **Implementation:**
+
 ```sql
 -- Create "Legal Freeze" status for financial records
 UPDATE transaction_logs
@@ -516,9 +558,11 @@ WHERE user_uuid = '550e8400-e29b-41d4-a716-446655440000';
 ```
 
 ### Active Legal Proceedings
+
 **Retention Period:** Until case resolution + 1 year
 
 **Procedure:**
+
 1. DPO receives court order or litigation hold notice
 2. Place user data in "LEGAL_HOLD" status
 3. Respond to DSAR with explanation per GDPR Art. 17(3)(e)
@@ -530,6 +574,7 @@ WHERE user_uuid = '550e8400-e29b-41d4-a716-446655440000';
 ## Monitoring & Alerting
 
 ### Automated Monitoring
+
 ```javascript
 // Daily cron job to detect stuck shredding operations
 SELECT
@@ -553,6 +598,7 @@ if (results.length > 0) {
 ```
 
 ### Key Deletion Monitoring
+
 ```bash
 # CloudWatch alarm for failed key deletions
 aws cloudwatch put-metric-alarm \
@@ -573,12 +619,14 @@ aws cloudwatch put-metric-alarm \
 ## Training & Access Control
 
 ### Required Access
+
 - **DPO:** Full read/write access to privacy systems
 - **Privacy Lead:** Execute shredding operations
 - **DevOps Engineer:** Manual override procedures (with approval)
 - **Legal Counsel:** Read-only access to audit logs
 
 ### Training Requirements
+
 - Complete Crypto-Shredding training module (2 hours)
 - Shadow 3 shredding operations before independent execution
 - Annual recertification quiz (minimum 95% score)
@@ -588,13 +636,14 @@ aws cloudwatch put-metric-alarm \
 
 ## Document Control
 
-| Version | Date | Author | Changes |
-|---------|------|--------|---------|
-| 1.0 | 2026-01-07 | DevOps Lead & DPO | Initial release |
+| Version | Date       | Author            | Changes         |
+| ------- | ---------- | ----------------- | --------------- |
+| 1.0     | 2026-01-07 | DevOps Lead & DPO | Initial release |
 
 **Next Review Date:** 2026-07-07
 **Document Classification:** Internal - Highly Confidential
 **Related Documents:**
+
 - DSR-SOP-001 (Verification)
 - Policy 02 (Data Minimization & Storage)
 - Policy 03 (Key Management)

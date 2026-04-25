@@ -19,7 +19,9 @@ export const clientOnboardingChecklists = pgTable("client_onboarding_checklists"
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertClientOnboardingChecklistSchema = createInsertSchema(clientOnboardingChecklists).omit({
+export const insertClientOnboardingChecklistSchema = createInsertSchema(
+  clientOnboardingChecklists,
+).omit({
   id: true,
   createdAt: true,
   updatedAt: true,

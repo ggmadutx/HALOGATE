@@ -4,23 +4,23 @@
  * Logs failed email attempts for retry and visibility
  */
 
-import { awsSESService } from './awsSESService';
+import { awsSESService } from "./awsSESService";
 import { logger } from "../logger";
 
 export type EmailType =
-  | 'dsar_confirmation'
-  | 'dsar_completed'
-  | 'breach_notification'
-  | 'compliance_alert'
-  | 'password_reset'
-  | 'welcome'
-  | 'report_ready'
-  | 'deadline_reminder'
-  | 'policy_acknowledgment'
-  | 'invoice_created'
-  | 'payment_received'
-  | 'payment_failed'
-  | 'invoice_reminder';
+  | "dsar_confirmation"
+  | "dsar_completed"
+  | "breach_notification"
+  | "compliance_alert"
+  | "password_reset"
+  | "welcome"
+  | "report_ready"
+  | "deadline_reminder"
+  | "policy_acknowledgment"
+  | "invoice_created"
+  | "payment_received"
+  | "payment_failed"
+  | "invoice_reminder";
 
 interface SendEmailOptions {
   to: string | string[];
@@ -68,7 +68,7 @@ function logFailedEmail(options: SendEmailOptions, error: string, provider: stri
     failedEmails.splice(0, failedEmails.length - MAX_FAILED_LOG);
   }
   logger.error(`[EmailService] FAILED to send email via ${provider}`, {
-    to: Array.isArray(options.to) ? options.to.join(', ') : options.to,
+    to: Array.isArray(options.to) ? options.to.join(", ") : options.to,
     subject: options.subject,
     error,
     organizationId: options.organizationId,
@@ -81,7 +81,7 @@ export function getFailedEmails(limit = 50): FailedEmailRecord[] {
 
 async function sendViaSES(options: SendEmailOptions): Promise<EmailResult> {
   if (!awsSESService.isInitialized()) {
-    return { success: false, error: 'AWS SES not initialized', provider: 'ses' };
+    return { success: false, error: "AWS SES not initialized", provider: "ses" };
   }
 
   const messageId = await awsSESService.sendEmail({
@@ -93,7 +93,7 @@ async function sendViaSES(options: SendEmailOptions): Promise<EmailResult> {
     tags: options.organizationId ? { organizationId: options.organizationId } : undefined,
   });
 
-  return { success: true, id: messageId, provider: 'ses' };
+  return { success: true, id: messageId, provider: "ses" };
 }
 
 /**
@@ -106,12 +106,12 @@ export async function sendEmail(options: SendEmailOptions): Promise<EmailResult>
       return sesResult;
     }
 
-    logFailedEmail(options, sesResult.error || 'SES send failed', 'ses');
+    logFailedEmail(options, sesResult.error || "SES send failed", "ses");
     return sesResult;
   } catch (error: any) {
-    logFailedEmail(options, error.message, 'ses');
-    logger.error('[EmailService] Failed to send email', { error: error.message });
-    return { success: false, error: error.message, provider: 'ses' };
+    logFailedEmail(options, error.message, "ses");
+    logger.error("[EmailService] Failed to send email", { error: error.message });
+    return { success: false, error: error.message, provider: "ses" };
   }
 }
 
@@ -119,9 +119,9 @@ export async function sendEmail(options: SendEmailOptions): Promise<EmailResult>
   const sesAvailable = awsSESService.isInitialized();
 
   if (sesAvailable) {
-    logger.info('[EmailService] AWS SES provider available');
+    logger.info("[EmailService] AWS SES provider available");
   } else {
-    logger.warn('[EmailService] *** WARNING: AWS SES NOT CONFIGURED - ALL EMAILS WILL FAIL ***');
+    logger.warn("[EmailService] *** WARNING: AWS SES NOT CONFIGURED - ALL EMAILS WILL FAIL ***");
   }
 })();
 
@@ -129,10 +129,10 @@ export async function sendEmail(options: SendEmailOptions): Promise<EmailResult>
  * Send DSAR confirmation email
  */
 export async function sendDsarConfirmation(
-  to: string, 
-  requestId: string, 
+  to: string,
+  requestId: string,
   requestType: string,
-  organizationId?: string
+  organizationId?: string,
 ): Promise<EmailResult> {
   return sendEmail({
     to,
@@ -160,13 +160,13 @@ export async function sendBreachNotification(
   breachId: string,
   severity: string,
   description: string,
-  organizationId?: string
+  organizationId?: string,
 ): Promise<EmailResult> {
   const severityColors: Record<string, string> = {
-    critical: '#dc2626',
-    high: '#ea580c',
-    medium: '#ca8a04',
-    low: '#16a34a'
+    critical: "#dc2626",
+    high: "#ea580c",
+    medium: "#ca8a04",
+    low: "#16a34a",
   };
 
   return sendEmail({
@@ -174,7 +174,7 @@ export async function sendBreachNotification(
     subject: `[${severity.toUpperCase()}] Data Breach Alert - Immediate Action Required`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <div style="background: ${severityColors[severity] || '#666'}; color: white; padding: 15px; border-radius: 4px;">
+        <div style="background: ${severityColors[severity] || "#666"}; color: white; padding: 15px; border-radius: 4px;">
           <h2 style="margin: 0;">Data Breach Alert</h2>
         </div>
         <div style="padding: 20px; border: 1px solid #eee; border-top: none;">
@@ -197,10 +197,10 @@ export async function sendDeadlineReminder(
   taskName: string,
   deadline: string,
   daysRemaining: number,
-  organizationId?: string
+  organizationId?: string,
 ): Promise<EmailResult> {
-  const urgency = daysRemaining <= 3 ? 'URGENT: ' : '';
-  
+  const urgency = daysRemaining <= 3 ? "URGENT: " : "";
+
   return sendEmail({
     to,
     subject: `${urgency}Compliance Deadline Approaching - ${taskName}`,
@@ -210,7 +210,7 @@ export async function sendDeadlineReminder(
         <p><strong>Task:</strong> ${taskName}</p>
         <p><strong>Deadline:</strong> ${deadline}</p>
         <p><strong>Days Remaining:</strong> ${daysRemaining}</p>
-        ${daysRemaining <= 3 ? '<p style="color: #dc2626; font-weight: bold;">This task requires immediate attention.</p>' : ''}
+        ${daysRemaining <= 3 ? '<p style="color: #dc2626; font-weight: bold;">This task requires immediate attention.</p>' : ""}
         <p>Log in to Halogate to complete this task and maintain compliance.</p>
       </div>
     `,
@@ -225,7 +225,7 @@ export async function sendWelcomeEmail(
   to: string,
   userName: string,
   organizationName: string,
-  organizationId?: string
+  organizationId?: string,
 ): Promise<EmailResult> {
   return sendEmail({
     to,
@@ -256,7 +256,7 @@ export async function sendReportReady(
   to: string,
   reportName: string,
   reportType: string,
-  organizationId?: string
+  organizationId?: string,
 ): Promise<EmailResult> {
   return sendEmail({
     to,
@@ -281,9 +281,9 @@ export async function sendDsarVerification(
   email: string,
   ticketNumber: string,
   requesterName?: string,
-  organizationId?: string
+  organizationId?: string,
 ): Promise<EmailResult> {
-  const appUrl = process.env.APP_URL || 'http://localhost:5000';
+  const appUrl = process.env.APP_URL || "http://localhost:5000";
   const verifyUrl = `${appUrl}/dsar/verify?ticket=${ticketNumber}`;
 
   return sendEmail({
@@ -299,7 +299,7 @@ export async function sendDsarVerification(
         <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
           <div style="background: #f8f9fa; border-radius: 8px; padding: 30px; margin-bottom: 20px;">
             <h2 style="color: #2c3e50; margin-top: 0;">Verify Your Privacy Request</h2>
-            ${requesterName ? `<p>Hello ${requesterName},</p>` : '<p>Hello,</p>'}
+            ${requesterName ? `<p>Hello ${requesterName},</p>` : "<p>Hello,</p>"}
             <p>Your privacy request has been submitted successfully.</p>
             <div style="background: white; border-left: 4px solid #3498db; padding: 15px; margin: 20px 0;">
               <strong>Ticket Number:</strong> ${ticketNumber}
@@ -337,10 +337,10 @@ export async function sendDsarPrivacyTeamNotification(
     jurisdiction?: string;
     createdAt: Date;
   },
-  organizationId?: string
+  organizationId?: string,
 ): Promise<EmailResult> {
-  const privacyTeamEmail = process.env.PRIVACY_TEAM_EMAIL || 'privacy-team@halogate.io';
-  const appUrl = process.env.APP_URL || 'http://localhost:5000';
+  const privacyTeamEmail = process.env.PRIVACY_TEAM_EMAIL || "privacy-team@halogate.io";
+  const appUrl = process.env.APP_URL || "http://localhost:5000";
   const dsarUrl = `${appUrl}/admin/dsar/${request.ticketNumber}`;
 
   return sendEmail({
@@ -371,18 +371,22 @@ export async function sendDsarPrivacyTeamNotification(
               </tr>
               <tr>
                 <td style="padding: 8px 0; font-weight: bold;">Requester Name:</td>
-                <td style="padding: 8px 0;">${request.requesterName || 'Not provided'}</td>
+                <td style="padding: 8px 0;">${request.requesterName || "Not provided"}</td>
               </tr>
               <tr>
                 <td style="padding: 8px 0; font-weight: bold;">Requester Email:</td>
                 <td style="padding: 8px 0;">${request.requesterEmail}</td>
               </tr>
-              ${request.jurisdiction ? `
+              ${
+                request.jurisdiction
+                  ? `
               <tr>
                 <td style="padding: 8px 0; font-weight: bold;">Jurisdiction:</td>
                 <td style="padding: 8px 0;">${request.jurisdiction}</td>
               </tr>
-              ` : ''}
+              `
+                  : ""
+              }
               <tr>
                 <td style="padding: 8px 0; font-weight: bold;">Submitted:</td>
                 <td style="padding: 8px 0;">${new Date(request.createdAt).toLocaleString()}</td>
@@ -393,9 +397,13 @@ export async function sendDsarPrivacyTeamNotification(
           <div style="background: #fff9e6; border: 1px solid #ffc107; border-radius: 5px; padding: 15px; margin-bottom: 20px;">
             <p style="margin: 0; font-weight: bold;">Response Timeline</p>
             <p style="margin: 5px 0 0 0; font-size: 14px;">
-              ${request.type === 'access' ? 'Access requests must be fulfilled within 30 days (GDPR) or 45 days (CCPA).' :
-                request.type === 'deletion' ? 'Deletion requests must be fulfilled within 30 days.' :
-                'Please review and respond according to applicable regulations.'}
+              ${
+                request.type === "access"
+                  ? "Access requests must be fulfilled within 30 days (GDPR) or 45 days (CCPA)."
+                  : request.type === "deletion"
+                    ? "Deletion requests must be fulfilled within 30 days."
+                    : "Please review and respond according to applicable regulations."
+              }
             </p>
           </div>
 
@@ -432,7 +440,7 @@ export async function sendDsarCompletion(
   ticketNumber: string,
   requesterName?: string,
   downloadUrl?: string,
-  organizationId?: string
+  organizationId?: string,
 ): Promise<EmailResult> {
   return sendEmail({
     to: email,
@@ -449,7 +457,7 @@ export async function sendDsarCompletion(
             <h2 style="color: #155724; margin-top: 0;">Your Privacy Request is Complete</h2>
           </div>
 
-          ${requesterName ? `<p>Hello ${requesterName},</p>` : '<p>Hello,</p>'}
+          ${requesterName ? `<p>Hello ${requesterName},</p>` : "<p>Hello,</p>"}
 
           <p>We have completed processing your privacy request.</p>
 
@@ -458,12 +466,16 @@ export async function sendDsarCompletion(
             <strong>Status:</strong> <span style="color: #28a745; font-weight: bold;">Completed</span>
           </div>
 
-          ${downloadUrl ? `
+          ${
+            downloadUrl
+              ? `
           <div style="text-align: center; margin: 30px 0;">
             <a href="${downloadUrl}" style="background: #28a745; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold;">Download Your Data</a>
           </div>
           <p style="font-size: 14px; color: #666;">This download link will expire in 7 days for security purposes.</p>
-          ` : ''}
+          `
+              : ""
+          }
 
           <div style="background: #f8f9fa; border-radius: 5px; padding: 15px; margin-top: 20px;">
             <p style="margin: 0; font-size: 14px;">If you have any questions about your request or need further assistance, please contact our privacy team.</p>
@@ -492,17 +504,17 @@ export async function sendInvoiceCreated(
     companyName: string;
   },
   pdfBuffer?: Buffer,
-  organizationId?: string
+  organizationId?: string,
 ): Promise<EmailResult> {
-  const appUrl = process.env.APP_URL || 'http://localhost:5000';
+  const appUrl = process.env.APP_URL || "http://localhost:5000";
   const invoiceUrl = `${appUrl}/billing/invoices`;
 
   // Note: For attachments, we'd need to use SES raw email format or store in S3 and provide link
-  
+
   return sendEmail({
     to,
     subject: `Invoice ${invoice.invoiceNumber} - ${invoice.companyName}`,
-    replyTo: 'billing@halogate.io',
+    replyTo: "billing@halogate.io",
     html: `
       <!DOCTYPE html>
       <html>
@@ -529,11 +541,11 @@ export async function sendInvoiceCreated(
                 </tr>
                 <tr>
                   <td style="padding: 10px 0; font-weight: bold; color: #666;">Amount Due:</td>
-                  <td style="padding: 10px 0; text-align: right; font-size: 24px; font-weight: bold; color: #0A192F;">${new Intl.NumberFormat('en-US', { style: 'currency', currency: invoice.currency || 'USD' }).format(parseFloat(invoice.total))}</td>
+                  <td style="padding: 10px 0; text-align: right; font-size: 24px; font-weight: bold; color: #0A192F;">${new Intl.NumberFormat("en-US", { style: "currency", currency: invoice.currency || "USD" }).format(parseFloat(invoice.total))}</td>
                 </tr>
                 <tr>
                   <td style="padding: 10px 0; font-weight: bold; color: #666;">Due Date:</td>
-                  <td style="padding: 10px 0; text-align: right; color: #e74c3c; font-weight: bold;">${new Date(invoice.dueDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</td>
+                  <td style="padding: 10px 0; text-align: right; color: #e74c3c; font-weight: bold;">${new Date(invoice.dueDate).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</td>
                 </tr>
               </table>
             </div>
@@ -570,12 +582,12 @@ export async function sendPaymentReceived(
     paidAt: string;
     companyName: string;
   },
-  organizationId?: string
+  organizationId?: string,
 ): Promise<EmailResult> {
   return sendEmail({
     to,
     subject: `Payment Received - Invoice ${payment.invoiceNumber}`,
-    replyTo: 'billing@halogate.io',
+    replyTo: "billing@halogate.io",
     html: `
       <!DOCTYPE html>
       <html>
@@ -596,21 +608,25 @@ export async function sendPaymentReceived(
                 </tr>
                 <tr>
                   <td style="padding: 10px 0; font-weight: bold; color: #666;">Amount Paid:</td>
-                  <td style="padding: 10px 0; text-align: right; font-size: 20px; font-weight: bold; color: #27ae60;">${new Intl.NumberFormat('en-US', { style: 'currency', currency: payment.currency || 'USD' }).format(parseFloat(payment.amount))}</td>
+                  <td style="padding: 10px 0; text-align: right; font-size: 20px; font-weight: bold; color: #27ae60;">${new Intl.NumberFormat("en-US", { style: "currency", currency: payment.currency || "USD" }).format(parseFloat(payment.amount))}</td>
                 </tr>
                 <tr>
                   <td style="padding: 10px 0; font-weight: bold; color: #666;">Payment Method:</td>
                   <td style="padding: 10px 0; text-align: right;">${payment.paymentCurrency}</td>
                 </tr>
-                ${payment.transactionId ? `
+                ${
+                  payment.transactionId
+                    ? `
                 <tr>
                   <td style="padding: 10px 0; font-weight: bold; color: #666;">Transaction ID:</td>
                   <td style="padding: 10px 0; text-align: right; font-family: monospace; font-size: 12px;">${payment.transactionId}</td>
                 </tr>
-                ` : ''}
+                `
+                    : ""
+                }
                 <tr>
                   <td style="padding: 10px 0; font-weight: bold; color: #666;">Payment Date:</td>
-                  <td style="padding: 10px 0; text-align: right;">${new Date(payment.paidAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</td>
+                  <td style="padding: 10px 0; text-align: right;">${new Date(payment.paidAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</td>
                 </tr>
               </table>
             </div>
@@ -641,15 +657,15 @@ export async function sendPaymentFailed(
     errorMessage?: string;
     companyName: string;
   },
-  organizationId?: string
+  organizationId?: string,
 ): Promise<EmailResult> {
-  const appUrl = process.env.APP_URL || 'http://localhost:5000';
+  const appUrl = process.env.APP_URL || "http://localhost:5000";
   const invoiceUrl = `${appUrl}/billing/invoices`;
 
   return sendEmail({
     to,
     subject: `Payment Failed - Invoice ${payment.invoiceNumber}`,
-    replyTo: 'billing@halogate.io',
+    replyTo: "billing@halogate.io",
     html: `
       <!DOCTYPE html>
       <html>
@@ -669,14 +685,18 @@ export async function sendPaymentFailed(
                 </tr>
                 <tr>
                   <td style="padding: 10px 0; font-weight: bold; color: #666;">Amount:</td>
-                  <td style="padding: 10px 0; text-align: right; font-weight: bold;">${new Intl.NumberFormat('en-US', { style: 'currency', currency: payment.currency || 'USD' }).format(parseFloat(payment.amount))}</td>
+                  <td style="padding: 10px 0; text-align: right; font-weight: bold;">${new Intl.NumberFormat("en-US", { style: "currency", currency: payment.currency || "USD" }).format(parseFloat(payment.amount))}</td>
                 </tr>
-                ${payment.errorMessage ? `
+                ${
+                  payment.errorMessage
+                    ? `
                 <tr>
                   <td style="padding: 10px 0; font-weight: bold; color: #666;">Reason:</td>
                   <td style="padding: 10px 0; text-align: right; color: #e74c3c;">${payment.errorMessage}</td>
                 </tr>
-                ` : ''}
+                `
+                    : ""
+                }
               </table>
             </div>
 
@@ -706,33 +726,35 @@ export async function sendInvoiceReminder(
     companyName: string;
     daysOverdue?: number;
   },
-  organizationId?: string
+  organizationId?: string,
 ): Promise<EmailResult> {
-  const appUrl = process.env.APP_URL || 'http://localhost:5000';
+  const appUrl = process.env.APP_URL || "http://localhost:5000";
   const invoiceUrl = `${appUrl}/billing/invoices`;
   const isOverdue = invoice.daysOverdue && invoice.daysOverdue > 0;
-  
+
   return sendEmail({
     to,
-    subject: isOverdue 
-      ? `OVERDUE: Invoice ${invoice.invoiceNumber} - Payment Required` 
+    subject: isOverdue
+      ? `OVERDUE: Invoice ${invoice.invoiceNumber} - Payment Required`
       : `Reminder: Invoice ${invoice.invoiceNumber} Due Soon`,
-    replyTo: 'billing@halogate.io',
+    replyTo: "billing@halogate.io",
     html: `
       <!DOCTYPE html>
       <html>
         <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-          <div style="background: ${isOverdue ? '#e74c3c' : '#f39c12'}; color: white; padding: 30px; border-radius: 8px 8px 0 0; text-align: center;">
-            <h1 style="margin: 0; font-size: 28px;">${isOverdue ? 'Payment Overdue' : 'Payment Reminder'}</h1>
+          <div style="background: ${isOverdue ? "#e74c3c" : "#f39c12"}; color: white; padding: 30px; border-radius: 8px 8px 0 0; text-align: center;">
+            <h1 style="margin: 0; font-size: 28px;">${isOverdue ? "Payment Overdue" : "Payment Reminder"}</h1>
           </div>
 
           <div style="background: #f8f9fa; padding: 30px; border-radius: 0 0 8px 8px;">
             <p>Hello,</p>
-            <p>${isOverdue 
-              ? `Your invoice ${invoice.invoiceNumber} is now ${invoice.daysOverdue} days overdue.` 
-              : `This is a friendly reminder that your invoice ${invoice.invoiceNumber} is due soon.`}</p>
+            <p>${
+              isOverdue
+                ? `Your invoice ${invoice.invoiceNumber} is now ${invoice.daysOverdue} days overdue.`
+                : `This is a friendly reminder that your invoice ${invoice.invoiceNumber} is due soon.`
+            }</p>
 
-            <div style="background: white; border-radius: 8px; padding: 20px; margin: 20px 0; border: 2px solid ${isOverdue ? '#e74c3c' : '#f39c12'};">
+            <div style="background: white; border-radius: 8px; padding: 20px; margin: 20px 0; border: 2px solid ${isOverdue ? "#e74c3c" : "#f39c12"};">
               <table style="width: 100%; border-collapse: collapse;">
                 <tr>
                   <td style="padding: 10px 0; font-weight: bold; color: #666;">Invoice Number:</td>
@@ -740,17 +762,17 @@ export async function sendInvoiceReminder(
                 </tr>
                 <tr>
                   <td style="padding: 10px 0; font-weight: bold; color: #666;">Amount Due:</td>
-                  <td style="padding: 10px 0; text-align: right; font-size: 20px; font-weight: bold;">${new Intl.NumberFormat('en-US', { style: 'currency', currency: invoice.currency || 'USD' }).format(parseFloat(invoice.total))}</td>
+                  <td style="padding: 10px 0; text-align: right; font-size: 20px; font-weight: bold;">${new Intl.NumberFormat("en-US", { style: "currency", currency: invoice.currency || "USD" }).format(parseFloat(invoice.total))}</td>
                 </tr>
                 <tr>
                   <td style="padding: 10px 0; font-weight: bold; color: #666;">Due Date:</td>
-                  <td style="padding: 10px 0; text-align: right; color: ${isOverdue ? '#e74c3c' : '#666'}; font-weight: bold;">${new Date(invoice.dueDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</td>
+                  <td style="padding: 10px 0; text-align: right; color: ${isOverdue ? "#e74c3c" : "#666"}; font-weight: bold;">${new Date(invoice.dueDate).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</td>
                 </tr>
               </table>
             </div>
 
             <div style="text-align: center; margin: 30px 0;">
-              <a href="${invoiceUrl}" style="background: ${isOverdue ? '#e74c3c' : '#f39c12'}; color: white; padding: 14px 32px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: bold;">Pay Now</a>
+              <a href="${invoiceUrl}" style="background: ${isOverdue ? "#e74c3c" : "#f39c12"}; color: white; padding: 14px 32px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: bold;">Pay Now</a>
             </div>
 
             <p style="font-size: 14px; color: #666;">Questions? Contact us at <a href="mailto:billing@halogate.io" style="color: #0A192F;">billing@halogate.io</a></p>
@@ -768,7 +790,7 @@ export async function sendInvoiceReminder(
 function renderTemplate(template: string, fields: Record<string, string>): string {
   let rendered = template;
   Object.entries(fields).forEach(([key, value]) => {
-    rendered = rendered.replace(new RegExp(`{{${key}}}`, 'g'), value);
+    rendered = rendered.replace(new RegExp(`{{${key}}}`, "g"), value);
   });
   return rendered;
 }
@@ -778,13 +800,16 @@ function renderTemplate(template: string, fields: Record<string, string>): strin
  */
 export async function sendLicenseExpirationReminder(
   to: string,
-  templateId: 'nt-license-expiration-90days' | 'nt-license-expiration-60days' | 'nt-license-expiration-30days',
+  templateId:
+    | "nt-license-expiration-90days"
+    | "nt-license-expiration-60days"
+    | "nt-license-expiration-30days",
   mergeFields: Record<string, string>,
-  organizationId?: string
+  organizationId?: string,
 ): Promise<EmailResult> {
-  const { getNotificationTemplateById } = await import('../notifications/notificationTemplates');
+  const { getNotificationTemplateById } = await import("../notifications/notificationTemplates");
   const template = getNotificationTemplateById(templateId);
-  
+
   if (!template) {
     return { success: false, error: `Template ${templateId} not found` };
   }
@@ -806,13 +831,13 @@ export async function sendLicenseExpirationReminder(
  */
 export async function sendCECreditDeadlineReminder(
   to: string,
-  templateId: 'nt-ce-credit-deadline-60days' | 'nt-ce-credit-deadline-30days',
+  templateId: "nt-ce-credit-deadline-60days" | "nt-ce-credit-deadline-30days",
   mergeFields: Record<string, string>,
-  organizationId?: string
+  organizationId?: string,
 ): Promise<EmailResult> {
-  const { getNotificationTemplateById } = await import('../notifications/notificationTemplates');
+  const { getNotificationTemplateById } = await import("../notifications/notificationTemplates");
   const template = getNotificationTemplateById(templateId);
-  
+
   if (!template) {
     return { success: false, error: `Template ${templateId} not found` };
   }
@@ -834,13 +859,13 @@ export async function sendCECreditDeadlineReminder(
  */
 export async function sendDEAInventoryReminder(
   to: string,
-  templateId: 'nt-dea-inventory-reminder-90days' | 'nt-dea-inventory-reminder-30days',
+  templateId: "nt-dea-inventory-reminder-90days" | "nt-dea-inventory-reminder-30days",
   mergeFields: Record<string, string>,
-  organizationId?: string
+  organizationId?: string,
 ): Promise<EmailResult> {
-  const { getNotificationTemplateById } = await import('../notifications/notificationTemplates');
+  const { getNotificationTemplateById } = await import("../notifications/notificationTemplates");
   const template = getNotificationTemplateById(templateId);
-  
+
   if (!template) {
     return { success: false, error: `Template ${templateId} not found` };
   }
@@ -863,13 +888,13 @@ export async function sendDEAInventoryReminder(
 export async function sendSubstanceReconciliationOverdue(
   to: string,
   mergeFields: Record<string, string>,
-  organizationId?: string
+  organizationId?: string,
 ): Promise<EmailResult> {
-  const { getNotificationTemplateById } = await import('../notifications/notificationTemplates');
-  const template = getNotificationTemplateById('nt-substance-reconciliation-overdue');
-  
+  const { getNotificationTemplateById } = await import("../notifications/notificationTemplates");
+  const template = getNotificationTemplateById("nt-substance-reconciliation-overdue");
+
   if (!template) {
-    return { success: false, error: 'Template not found' };
+    return { success: false, error: "Template not found" };
   }
 
   const subject = renderTemplate(template.subject, mergeFields);
@@ -889,13 +914,13 @@ export async function sendSubstanceReconciliationOverdue(
  */
 export async function sendClientRecordRetentionReminder(
   to: string,
-  templateId: 'nt-client-record-retention-90days' | 'nt-client-record-retention-30days',
+  templateId: "nt-client-record-retention-90days" | "nt-client-record-retention-30days",
   mergeFields: Record<string, string>,
-  organizationId?: string
+  organizationId?: string,
 ): Promise<EmailResult> {
-  const { getNotificationTemplateById } = await import('../notifications/notificationTemplates');
+  const { getNotificationTemplateById } = await import("../notifications/notificationTemplates");
   const template = getNotificationTemplateById(templateId);
-  
+
   if (!template) {
     return { success: false, error: `Template ${templateId} not found` };
   }
@@ -917,13 +942,13 @@ export async function sendClientRecordRetentionReminder(
  */
 export async function sendVCPRRenewalReminder(
   to: string,
-  templateId: 'nt-vcpr-renewal-90days' | 'nt-vcpr-renewal-30days',
+  templateId: "nt-vcpr-renewal-90days" | "nt-vcpr-renewal-30days",
   mergeFields: Record<string, string>,
-  organizationId?: string
+  organizationId?: string,
 ): Promise<EmailResult> {
-  const { getNotificationTemplateById } = await import('../notifications/notificationTemplates');
+  const { getNotificationTemplateById } = await import("../notifications/notificationTemplates");
   const template = getNotificationTemplateById(templateId);
-  
+
   if (!template) {
     return { success: false, error: `Template ${templateId} not found` };
   }
@@ -947,7 +972,7 @@ function formatEmailBody(body: string): string {
   return `
     <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
       <div style="line-height: 1.6; white-space: pre-wrap;">
-        ${body.replace(/\n/g, '<br>')}
+        ${body.replace(/\n/g, "<br>")}
       </div>
       <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; font-size: 12px; color: #999;">
         <p>This is an automated compliance notification from Halogate.</p>

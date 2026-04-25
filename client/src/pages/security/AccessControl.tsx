@@ -8,10 +8,28 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import {
   Shield,
@@ -33,13 +51,13 @@ import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { User, AuditLog } from "@shared/schema";
-import { 
-  ROLE_ACCESS_MATRIX, 
-  FEATURE_KEYS, 
-  type AllRole, 
+import {
+  ROLE_ACCESS_MATRIX,
+  FEATURE_KEYS,
+  type AllRole,
   type FeatureKey,
   isShadowRole,
-  roleCanAccess
+  roleCanAccess,
 } from "@shared/roleAccessMatrix";
 import { cn } from "@/lib/utils";
 import {
@@ -76,24 +94,47 @@ const FEATURE_DISPLAY_GROUPS: { label: string; keys: FeatureKey[] }[] = [
   {
     label: "Privacy Operations",
     keys: [
-      "dsar_management", "consent_management", "data_inventory", "data_discovery", 
-      "privacy_assessments", "ropa", "legal_basis", "incident_response"
+      "dsar_management",
+      "consent_management",
+      "data_inventory",
+      "data_discovery",
+      "privacy_assessments",
+      "ropa",
+      "legal_basis",
+      "incident_response",
     ],
   },
   {
     label: "Compliance & Governance",
     keys: [
-      "policy_management", "compliance_frameworks", "gap_analysis", "training", 
-      "evidence_library", "audit_center", "certifications", "soc2_readiness",
-      "iso27001_gateway", "hipaa_compliance", "readiness_autopilot", "audit_manager"
+      "policy_management",
+      "compliance_frameworks",
+      "gap_analysis",
+      "training",
+      "evidence_library",
+      "audit_center",
+      "certifications",
+      "soc2_readiness",
+      "iso27001_gateway",
+      "hipaa_compliance",
+      "readiness_autopilot",
+      "audit_manager",
     ],
   },
   {
     label: "Technical & Security",
     keys: [
-      "technical_security", "key_management", "vendor_management", "api_keys_webhooks", 
-      "access_control_admin", "controls_library", "security_posture", "digital_signatures",
-      "crypto_shredding", "integration_engine", "evidence_vault"
+      "technical_security",
+      "key_management",
+      "vendor_management",
+      "api_keys_webhooks",
+      "access_control_admin",
+      "controls_library",
+      "security_posture",
+      "digital_signatures",
+      "crypto_shredding",
+      "integration_engine",
+      "evidence_vault",
     ],
   },
   {
@@ -103,8 +144,13 @@ const FEATURE_DISPLAY_GROUPS: { label: string; keys: FeatureKey[] }[] = [
   {
     label: "Blockchain",
     keys: [
-      "blockchain_features", "mica_compliance", "dora_resilience", "travel_rule", 
-      "vasp_network", "smart_contract_audits", "blockchain_analytics"
+      "blockchain_features",
+      "mica_compliance",
+      "dora_resilience",
+      "travel_rule",
+      "vasp_network",
+      "smart_contract_audits",
+      "blockchain_analytics",
     ],
   },
   {
@@ -114,8 +160,16 @@ const FEATURE_DISPLAY_GROUPS: { label: string; keys: FeatureKey[] }[] = [
 ];
 
 const customerRoles: AllRole[] = [
-  "admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", 
-  "security_architect", "data_steward", "executive_sponsor", "auditor", "viewer"
+  "admin",
+  "compliance_officer",
+  "dpo",
+  "privacy_manager",
+  "privacy_analyst",
+  "security_architect",
+  "data_steward",
+  "executive_sponsor",
+  "auditor",
+  "viewer",
 ];
 const platformRoles: AllRole[] = ["halogate_admin", "halogate_support"];
 const partnerRoles: AllRole[] = ["reseller"];
@@ -137,38 +191,54 @@ function RoleTable({ roles }: { roles: AllRole[] }) {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {roles.length > 0 ? roles.map((role) => {
-          const entry = ROLE_ACCESS_MATRIX[role];
-          if (!entry) return null;
-          const color = ROLE_COLORS[role] ?? defaultRoleColor;
-          return (
-            <TableRow key={role} data-testid={`row-role-${role}`}>
-              <TableCell>
-                <Badge variant="outline" className={`${color} border-0`}>{entry.label}</Badge>
-              </TableCell>
-              <TableCell className="text-muted-foreground text-sm">{entry.description}</TableCell>
-              <TableCell>
-                <div className="flex flex-wrap gap-1">
-                  {entry.capabilities.map((cap) => (
-                    <Badge key={cap} variant="secondary" className="text-[10px] font-normal uppercase tracking-wider">
-                      {cap}
-                    </Badge>
-                  ))}
-                </div>
-              </TableCell>
-              <TableCell className="text-center">
-                {entry.isShadow ? (
-                  <Badge variant="outline" className="bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 border-0 text-[10px] font-bold uppercase tracking-widest">
-                    <AlertTriangle className="h-3 w-3 mr-1" />Bypass
+        {roles.length > 0 ? (
+          roles.map((role) => {
+            const entry = ROLE_ACCESS_MATRIX[role];
+            if (!entry) return null;
+            const color = ROLE_COLORS[role] ?? defaultRoleColor;
+            return (
+              <TableRow key={role} data-testid={`row-role-${role}`}>
+                <TableCell>
+                  <Badge variant="outline" className={`${color} border-0`}>
+                    {entry.label}
                   </Badge>
-                ) : (
-                  <span className="text-muted-foreground/30 text-xs">—</span>
-                )}
-              </TableCell>
-            </TableRow>
-          );
-        }) : (
-          <TableRow><TableCell colSpan={4} className="text-center py-8 text-muted-foreground">No roles found</TableCell></TableRow>
+                </TableCell>
+                <TableCell className="text-muted-foreground text-sm">{entry.description}</TableCell>
+                <TableCell>
+                  <div className="flex flex-wrap gap-1">
+                    {entry.capabilities.map((cap) => (
+                      <Badge
+                        key={cap}
+                        variant="secondary"
+                        className="text-[10px] font-normal uppercase tracking-wider"
+                      >
+                        {cap}
+                      </Badge>
+                    ))}
+                  </div>
+                </TableCell>
+                <TableCell className="text-center">
+                  {entry.isShadow ? (
+                    <Badge
+                      variant="outline"
+                      className="bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 border-0 text-[10px] font-bold uppercase tracking-widest"
+                    >
+                      <AlertTriangle className="h-3 w-3 mr-1" />
+                      Bypass
+                    </Badge>
+                  ) : (
+                    <span className="text-muted-foreground/30 text-xs">—</span>
+                  )}
+                </TableCell>
+              </TableRow>
+            );
+          })
+        ) : (
+          <TableRow>
+            <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
+              No roles found
+            </TableCell>
+          </TableRow>
         )}
       </TableBody>
     </Table>
@@ -181,12 +251,17 @@ function PermissionMatrix({ roles }: { roles: AllRole[] }) {
       <Table>
         <TableHeader>
           <TableRow className="bg-muted/50">
-            <TableHead className="sticky left-0 bg-background z-20 min-w-[200px] border-r">Feature Engine</TableHead>
+            <TableHead className="sticky left-0 bg-background z-20 min-w-[200px] border-r">
+              Feature Engine
+            </TableHead>
             {roles.map((role) => {
               const entry = ROLE_ACCESS_MATRIX[role];
               const color = ROLE_COLORS[role] ?? defaultRoleColor;
               return (
-                <TableHead key={role} className="text-center min-w-[100px] text-[10px] font-black uppercase tracking-tighter">
+                <TableHead
+                  key={role}
+                  className="text-center min-w-[100px] text-[10px] font-black uppercase tracking-tighter"
+                >
                   <Badge variant="outline" className={`${color} border-0 whitespace-nowrap`}>
                     {entry?.label.split(" ").pop() ?? role}
                   </Badge>
@@ -207,7 +282,11 @@ function PermissionMatrix({ roles }: { roles: AllRole[] }) {
                 </TableCell>
               </TableRow>
               {group.keys.map((featureKey) => (
-                <TableRow key={featureKey} className="hover:bg-accent/50 transition-colors" data-testid={`matrix-row-${featureKey}`}>
+                <TableRow
+                  key={featureKey}
+                  className="hover:bg-accent/50 transition-colors"
+                  data-testid={`matrix-row-${featureKey}`}
+                >
                   <TableCell className="sticky left-0 bg-background z-10 border-r py-3 text-sm font-medium">
                     {featureKey.replace(/_/g, " ")}
                   </TableCell>
@@ -221,7 +300,10 @@ function PermissionMatrix({ roles }: { roles: AllRole[] }) {
                             {isShadowRole(role) ? (
                               <Eye className="h-4 w-4 text-amber-500" aria-label="Shadow bypass" />
                             ) : (
-                              <div className="h-2 w-2 rounded-full bg-primary shadow-[0_0_8px_rgba(var(--primary),0.5)]" title="Authorized" />
+                              <div
+                                className="h-2 w-2 rounded-full bg-primary shadow-[0_0_8px_rgba(var(--primary),0.5)]"
+                                title="Authorized"
+                              />
                             )}
                           </div>
                         ) : (
@@ -248,7 +330,10 @@ export default function AccessControl() {
   const [selectedRole, setSelectedRole] = useState("");
 
   const { data: users, isLoading: usersLoading } = useQuery<User[]>({ queryKey: ["/api/users"] });
-  const { data: auditLogsResponse, isLoading: logsLoading } = useQuery<{ data: AuditLog[]; pagination: any }>({ queryKey: ["/api/audit-logs", "linkability"] });
+  const { data: auditLogsResponse, isLoading: logsLoading } = useQuery<{
+    data: AuditLog[];
+    pagination: any;
+  }>({ queryKey: ["/api/audit-logs", "linkability"] });
   const accessLogs = auditLogsResponse?.data || [];
 
   const changeRoleMutation = useMutation({
@@ -260,7 +345,11 @@ export default function AccessControl() {
       toast({ title: "Role Updated", description: "User role has been changed." });
     },
     onError: () =>
-      toast({ title: "Error", description: "Failed to update user role. Admin access required.", variant: "destructive" }),
+      toast({
+        title: "Error",
+        description: "Failed to update user role. Admin access required.",
+        variant: "destructive",
+      }),
   });
 
   const getInitials = (firstName?: string | null, lastName?: string | null) => {
@@ -278,12 +367,20 @@ export default function AccessControl() {
             Manage who in your organization has access to which features.
           </p>
         </div>
-        <Badge variant="outline" className="bg-primary/5 border-primary/20 text-primary font-black px-3 py-1 text-[10px] tracking-widest uppercase">
+        <Badge
+          variant="outline"
+          className="bg-primary/5 border-primary/20 text-primary font-black px-3 py-1 text-[10px] tracking-widest uppercase"
+        >
           RBAC Standard v4.0
         </Badge>
       </div>
 
-      <Dialog open={!!editUser} onOpenChange={(v) => { if (!v) setEditUser(null); }}>
+      <Dialog
+        open={!!editUser}
+        onOpenChange={(v) => {
+          if (!v) setEditUser(null);
+        }}
+      >
         <DialogContent className="glass-panel text-foreground">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold">Change User Role</DialogTitle>
@@ -306,13 +403,19 @@ export default function AccessControl() {
             </Select>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setEditUser(null)} className="font-bold">Cancel</Button>
+            <Button variant="ghost" onClick={() => setEditUser(null)} className="font-bold">
+              Cancel
+            </Button>
             <Button
-              onClick={() => editUser && changeRoleMutation.mutate({ userId: editUser.id, role: selectedRole })}
+              onClick={() =>
+                editUser && changeRoleMutation.mutate({ userId: editUser.id, role: selectedRole })
+              }
               disabled={!selectedRole || changeRoleMutation.isPending}
               className="font-black px-6"
             >
-              {changeRoleMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+              {changeRoleMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              ) : null}
               Update Role
             </Button>
           </DialogFooter>
@@ -321,16 +424,28 @@ export default function AccessControl() {
 
       <Tabs defaultValue="roles" className="space-y-4">
         <TabsList className="bg-muted/20 p-1 rounded-2xl border border-border/50">
-          <TabsTrigger value="roles" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground gap-2 font-bold px-4">
+          <TabsTrigger
+            value="roles"
+            className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground gap-2 font-bold px-4"
+          >
             <Shield className="h-4 w-4" /> Definitions
           </TabsTrigger>
-          <TabsTrigger value="matrix" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground gap-2 font-bold px-4">
+          <TabsTrigger
+            value="matrix"
+            className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground gap-2 font-bold px-4"
+          >
             <LayoutGrid className="h-4 w-4" /> Matrix
           </TabsTrigger>
-          <TabsTrigger value="users" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground gap-2 font-bold px-4">
+          <TabsTrigger
+            value="users"
+            className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground gap-2 font-bold px-4"
+          >
             <Users className="h-4 w-4" /> Team
           </TabsTrigger>
-          <TabsTrigger value="audit" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground gap-2 font-bold px-4">
+          <TabsTrigger
+            value="audit"
+            className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground gap-2 font-bold px-4"
+          >
             <Clock className="h-4 w-4" /> Audit Log
           </TabsTrigger>
         </TabsList>
@@ -342,7 +457,8 @@ export default function AccessControl() {
                 <Shield className="h-5 w-5 text-primary" /> Roles in your organization
               </PremiumCardTitle>
               <PremiumCardDescription>
-                Each role grants a defined set of capabilities. Assign roles to users in the Users tab.
+                Each role grants a defined set of capabilities. Assign roles to users in the Users
+                tab.
               </PremiumCardDescription>
             </PremiumCardHeader>
             <PremiumCardContent>
@@ -364,8 +480,12 @@ export default function AccessControl() {
             <PremiumCardContent>
               <PermissionMatrix roles={customerRoles} />
               <div className="mt-4 flex flex-wrap gap-4 text-[11px] text-muted-foreground">
-                <div className="flex items-center gap-2"><div className="h-2 w-2 rounded-full bg-primary" /> Authorized</div>
-                <div className="flex items-center gap-2"><span>×</span> Restricted</div>
+                <div className="flex items-center gap-2">
+                  <div className="h-2 w-2 rounded-full bg-primary" /> Authorized
+                </div>
+                <div className="flex items-center gap-2">
+                  <span>×</span> Restricted
+                </div>
               </div>
             </PremiumCardContent>
           </PremiumCard>
@@ -377,11 +497,17 @@ export default function AccessControl() {
               <PremiumCardTitle className="text-xl font-black flex items-center gap-2">
                 <Users className="h-5 w-5 text-primary" /> Ecosystem Partitioning
               </PremiumCardTitle>
-              <PremiumCardDescription>Active users within this organization cluster and their assigned governance roles.</PremiumCardDescription>
+              <PremiumCardDescription>
+                Active users within this organization cluster and their assigned governance roles.
+              </PremiumCardDescription>
             </PremiumCardHeader>
             <PremiumCardContent>
               {usersLoading ? (
-                <div className="space-y-4">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}</div>
+                <div className="space-y-4">
+                  {[1, 2, 3].map((i) => (
+                    <Skeleton key={i} className="h-16 w-full rounded-xl" />
+                  ))}
+                </div>
               ) : (
                 <Table>
                   <TableHeader>
@@ -400,18 +526,48 @@ export default function AccessControl() {
                         <TableRow key={user.id} className="group">
                           <TableCell>
                             <div className="flex items-center gap-3">
-                              <Avatar className="h-8 w-8 border border-border/50"><AvatarFallback className="text-[10px] font-black bg-primary/5">{getInitials(user.firstName, user.lastName)}</AvatarFallback></Avatar>
+                              <Avatar className="h-8 w-8 border border-border/50">
+                                <AvatarFallback className="text-[10px] font-black bg-primary/5">
+                                  {getInitials(user.firstName, user.lastName)}
+                                </AvatarFallback>
+                              </Avatar>
                               <div>
-                                <p className="font-bold text-sm tracking-tight">{user.firstName} {user.lastName}</p>
-                                <p className="text-[10px] text-muted-foreground uppercase tracking-tighter">ID: {user.id.slice(0,8)}</p>
+                                <p className="font-bold text-sm tracking-tight">
+                                  {user.firstName} {user.lastName}
+                                </p>
+                                <p className="text-[10px] text-muted-foreground uppercase tracking-tighter">
+                                  ID: {user.id.slice(0, 8)}
+                                </p>
                               </div>
                             </div>
                           </TableCell>
-                          <TableCell className="text-muted-foreground text-xs font-mono">{user.email}</TableCell>
-                          <TableCell><Badge variant="outline" className={cn(color, "border-0 font-bold text-[10px] tracking-widest uppercase")}>{ROLE_ACCESS_MATRIX[user.role as AllRole]?.label ?? user.role}</Badge></TableCell>
-                          <TableCell className="text-muted-foreground text-[10px] font-bold">{user.createdAt ? format(new Date(user.createdAt), "MMM d, yyyy") : "—"}</TableCell>
+                          <TableCell className="text-muted-foreground text-xs font-mono">
+                            {user.email}
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              variant="outline"
+                              className={cn(
+                                color,
+                                "border-0 font-bold text-[10px] tracking-widest uppercase",
+                              )}
+                            >
+                              {ROLE_ACCESS_MATRIX[user.role as AllRole]?.label ?? user.role}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-muted-foreground text-[10px] font-bold">
+                            {user.createdAt ? format(new Date(user.createdAt), "MMM d, yyyy") : "—"}
+                          </TableCell>
                           <TableCell className="text-right">
-                            <Button size="sm" variant="ghost" className="opacity-0 group-hover:opacity-100 transition-opacity font-bold text-[10px]" onClick={() => { setEditUser(user); setSelectedRole(user.role || "viewer"); }}>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="opacity-0 group-hover:opacity-100 transition-opacity font-bold text-[10px]"
+                              onClick={() => {
+                                setEditUser(user);
+                                setSelectedRole(user.role || "viewer");
+                              }}
+                            >
                               <UserCog className="h-3.5 w-3.5 mr-1" /> RECONFIGURE
                             </Button>
                           </TableCell>
@@ -431,32 +587,63 @@ export default function AccessControl() {
               <PremiumCardTitle className="text-xl font-black flex items-center gap-2">
                 <Clock className="h-5 w-5 text-primary" /> Access Emission Log
               </PremiumCardTitle>
-              <PremiumCardDescription>Audit trail of authorization events and privileged resource access.</PremiumCardDescription>
+              <PremiumCardDescription>
+                Audit trail of authorization events and privileged resource access.
+              </PremiumCardDescription>
             </PremiumCardHeader>
             <PremiumCardContent>
               {logsLoading ? (
-                <div className="space-y-4">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-12 w-full rounded-lg" />)}</div>
+                <div className="space-y-4">
+                  {[1, 2, 3].map((i) => (
+                    <Skeleton key={i} className="h-12 w-full rounded-lg" />
+                  ))}
+                </div>
               ) : (
                 <div className="space-y-4">
                   {accessLogs.map((log) => (
-                    <div key={log.id} className="flex gap-4 p-4 rounded-2xl bg-muted/20 border border-border/50 items-start">
+                    <div
+                      key={log.id}
+                      className="flex gap-4 p-4 rounded-2xl bg-muted/20 border border-border/50 items-start"
+                    >
                       <div className="h-8 w-8 rounded-xl bg-background border border-border flex items-center justify-center shrink-0">
                         <Key className="h-4 w-4 text-primary" />
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center justify-between">
-                          <span className="font-black text-[10px] uppercase tracking-widest">{log.action}</span>
-                          <span className="text-[9px] font-mono text-muted-foreground">{log.createdAt ? format(new Date(log.createdAt), "HH:mm:ss") : "--:--:--"}</span>
+                          <span className="font-black text-[10px] uppercase tracking-widest">
+                            {log.action}
+                          </span>
+                          <span className="text-[9px] font-mono text-muted-foreground">
+                            {log.createdAt
+                              ? format(new Date(log.createdAt), "HH:mm:ss")
+                              : "--:--:--"}
+                          </span>
                         </div>
-                        <p className="text-xs text-muted-foreground mt-1">Resource: <span className="text-foreground font-bold">{log.resourceType}/{log.resourceId || 'global'}</span></p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Resource:{" "}
+                          <span className="text-foreground font-bold">
+                            {log.resourceType}/{log.resourceId || "global"}
+                          </span>
+                        </p>
                         <div className="mt-2 flex items-center gap-2">
-                          <Badge variant="outline" className="text-[8px] h-4 font-black tracking-widest uppercase py-0">{log.ipAddress || '0.0.0.0'}</Badge>
-                          <span className="text-[10px] text-muted-foreground italic">{log.createdAt ? format(new Date(log.createdAt), "MMM d, yyyy") : ""}</span>
+                          <Badge
+                            variant="outline"
+                            className="text-[8px] h-4 font-black tracking-widest uppercase py-0"
+                          >
+                            {log.ipAddress || "0.0.0.0"}
+                          </Badge>
+                          <span className="text-[10px] text-muted-foreground italic">
+                            {log.createdAt ? format(new Date(log.createdAt), "MMM d, yyyy") : ""}
+                          </span>
                         </div>
                       </div>
                     </div>
                   ))}
-                  {accessLogs.length === 0 && <div className="text-center py-10 text-muted-foreground italic text-sm">No authorization emissions detected.</div>}
+                  {accessLogs.length === 0 && (
+                    <div className="text-center py-10 text-muted-foreground italic text-sm">
+                      No authorization emissions detected.
+                    </div>
+                  )}
                 </div>
               )}
             </PremiumCardContent>

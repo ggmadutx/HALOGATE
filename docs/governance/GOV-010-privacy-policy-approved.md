@@ -1,18 +1,18 @@
 # Approved Privacy Policy
 
-| Field | Detail |
-|---|---|
-| **Document ID** | GOV-010 |
-| **Version** | 1.0 |
-| **Classification** | Confidential |
-| **Effective Date** | February 6, 2026 |
-| **Next Review Date** | February 6, 2027 |
-| **Author** | CEO / Founder (DPO) |
-| **Reviewer** | Security Governance Committee |
-| **Approver** | CEO / Founder |
-| **Owner** | CEO / Founder (DPO) |
+| Field                         | Detail                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Document ID**               | GOV-010                                                                                                                                                                                                                                                                                                                                                  |
+| **Version**                   | 1.0                                                                                                                                                                                                                                                                                                                                                      |
+| **Classification**            | Confidential                                                                                                                                                                                                                                                                                                                                             |
+| **Effective Date**            | February 6, 2026                                                                                                                                                                                                                                                                                                                                         |
+| **Next Review Date**          | February 6, 2027                                                                                                                                                                                                                                                                                                                                         |
+| **Author**                    | CEO / Founder (DPO)                                                                                                                                                                                                                                                                                                                                      |
+| **Reviewer**                  | Security Governance Committee                                                                                                                                                                                                                                                                                                                            |
+| **Approver**                  | CEO / Founder                                                                                                                                                                                                                                                                                                                                            |
+| **Owner**                     | CEO / Founder (DPO)                                                                                                                                                                                                                                                                                                                                      |
 | **ISO 27701:2019 References** | Clause 5.3.2 (Policy), Clause 6.2.1.1 (Policies for information security), Clause 7.2.1 (Identify and document purpose), Clause 7.2.2 (Identify lawful basis), Clause 7.2.8 (Records related to processing PII), Clause 7.3.1-7.3.10 (PII Controller obligations), Clause 7.4.1-7.4.9 (Privacy by design), Clause 7.5.1-7.5.4 (PII sharing and transfer) |
-| **ISO 27001:2022 References** | Clause 5.2 (Policy), A.5.1 (Policies for information security) |
+| **ISO 27001:2022 References** | Clause 5.2 (Policy), A.5.1 (Policies for information security)                                                                                                                                                                                                                                                                                           |
 
 ---
 
@@ -20,7 +20,7 @@
 
 This document establishes the organizational privacy policy for Halogate It governs all processing of personally identifiable information (PII) by Halogate, whether in the capacity of PII Controller or PII Processor. This is an internal governance document that sets the standards, principles, and requirements that all Halogate personnel must follow when handling PII.
 
-This policy is distinct from Halogate's external-facing privacy notice (which informs data subjects about processing activities). This policy defines *how* Halogate manages PII internally and *what standards* apply.
+This policy is distinct from Halogate's external-facing privacy notice (which informs data subjects about processing activities). This policy defines _how_ Halogate manages PII internally and _what standards_ apply.
 
 ---
 
@@ -92,28 +92,28 @@ All PII processing by Halogate shall adhere to the following principles, which a
 
 ### 4.1 Controller Processing Purposes
 
-| Purpose | Description | PII Categories | Legal Basis |
-|---|---|---|---|
-| **Service delivery** | Providing the Halogate platform to customers, including account management, access provisioning, and feature delivery | Customer account data, usage data | Contractual necessity (GDPR Art. 6(1)(b)) |
-| **Compliance automation** | Operating the platform's compliance features (DSAR, consent, data classification) for Halogate's own compliance | Employee data, customer data, processing records | Legal obligation (GDPR Art. 6(1)(c)), Legitimate interest (GDPR Art. 6(1)(f)) |
-| **Analytics** | Understanding platform usage patterns, feature adoption, and performance optimization | Pseudonymized usage data, session data | Legitimate interest (GDPR Art. 6(1)(f)) |
-| **Support** | Responding to customer inquiries, troubleshooting issues, and providing guidance | Customer contact data, support ticket content | Contractual necessity (GDPR Art. 6(1)(b)) |
-| **Marketing** | Sending product updates, privacy insights, and promotional communications | Prospect contact data | Consent (GDPR Art. 6(1)(a)) or Legitimate interest with opt-out (GDPR Art. 6(1)(f)) |
-| **Employee management** | HR administration, access management, role assignment | Employee PII | Contractual necessity (GDPR Art. 6(1)(b)), Legal obligation (GDPR Art. 6(1)(c)) |
-| **Security** | Monitoring, logging, and responding to security events | Access logs, IP addresses, authentication data | Legitimate interest (GDPR Art. 6(1)(f)) |
+| Purpose                   | Description                                                                                                           | PII Categories                                   | Legal Basis                                                                         |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| **Service delivery**      | Providing the Halogate platform to customers, including account management, access provisioning, and feature delivery | Customer account data, usage data                | Contractual necessity (GDPR Art. 6(1)(b))                                           |
+| **Compliance automation** | Operating the platform's compliance features (DSAR, consent, data classification) for Halogate's own compliance       | Employee data, customer data, processing records | Legal obligation (GDPR Art. 6(1)(c)), Legitimate interest (GDPR Art. 6(1)(f))       |
+| **Analytics**             | Understanding platform usage patterns, feature adoption, and performance optimization                                 | Pseudonymized usage data, session data           | Legitimate interest (GDPR Art. 6(1)(f))                                             |
+| **Support**               | Responding to customer inquiries, troubleshooting issues, and providing guidance                                      | Customer contact data, support ticket content    | Contractual necessity (GDPR Art. 6(1)(b))                                           |
+| **Marketing**             | Sending product updates, privacy insights, and promotional communications                                             | Prospect contact data                            | Consent (GDPR Art. 6(1)(a)) or Legitimate interest with opt-out (GDPR Art. 6(1)(f)) |
+| **Employee management**   | HR administration, access management, role assignment                                                                 | Employee PII                                     | Contractual necessity (GDPR Art. 6(1)(b)), Legal obligation (GDPR Art. 6(1)(c))     |
+| **Security**              | Monitoring, logging, and responding to security events                                                                | Access logs, IP addresses, authentication data   | Legitimate interest (GDPR Art. 6(1)(f))                                             |
 
 ### 4.2 Processor Processing Purposes
 
 When acting as Processor, Halogate processes PII solely on the documented instructions of customers (Controllers) for the following purposes:
 
-| Purpose | Platform Feature | Authority |
-|---|---|---|
-| DSAR fulfillment | DSAR automation module | Customer DPA |
-| Consent tracking | Consent management system | Customer DPA |
-| Secure data destruction | Crypto-shredding | Customer DPA |
-| Data inventory | Data classification and PII detection | Customer DPA |
-| Notice management | Privacy notice system | Customer DPA |
-| Compliance evidence | Record of Processing Activities | Customer DPA |
+| Purpose                 | Platform Feature                      | Authority    |
+| ----------------------- | ------------------------------------- | ------------ |
+| DSAR fulfillment        | DSAR automation module                | Customer DPA |
+| Consent tracking        | Consent management system             | Customer DPA |
+| Secure data destruction | Crypto-shredding                      | Customer DPA |
+| Data inventory          | Data classification and PII detection | Customer DPA |
+| Notice management       | Privacy notice system                 | Customer DPA |
+| Compliance evidence     | Record of Processing Activities       | Customer DPA |
 
 ---
 
@@ -121,11 +121,11 @@ When acting as Processor, Halogate processes PII solely on the documented instru
 
 ### 5.1 Privacy Roles
 
-| Role | Person | Privacy Responsibilities |
-|---|---|---|
-| **CEO / Founder / DPO** | CEO | Ultimate accountability for privacy compliance; DPO duties (GOV-009); approves privacy policy and objectives; chairs management reviews; risk acceptance authority |
-| **Technical Lead** | Team Member 2 | Implements technical privacy controls; ensures privacy by design in platform development; manages encryption and access controls; supports DSAR automation |
-| **Operations Lead** | Team Member 3 | Manages operational privacy processes; monitors consent management; supports breach response; maintains processing records |
+| Role                    | Person        | Privacy Responsibilities                                                                                                                                           |
+| ----------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **CEO / Founder / DPO** | CEO           | Ultimate accountability for privacy compliance; DPO duties (GOV-009); approves privacy policy and objectives; chairs management reviews; risk acceptance authority |
+| **Technical Lead**      | Team Member 2 | Implements technical privacy controls; ensures privacy by design in platform development; manages encryption and access controls; supports DSAR automation         |
+| **Operations Lead**     | Team Member 3 | Manages operational privacy processes; monitors consent management; supports breach response; maintains processing records                                         |
 
 ### 5.2 Shared Responsibilities
 
@@ -146,12 +146,12 @@ All Halogate personnel are responsible for:
 
 For processing where Halogate acts as Controller, a legal basis must be identified from the following (per GDPR Article 6):
 
-| Legal Basis | When Used | Documentation Required |
-|---|---|---|
-| **Contractual necessity** (Art. 6(1)(b)) | Employee data management, customer account administration, service delivery | Employment contract or service agreement |
-| **Legitimate interest** (Art. 6(1)(f)) | Security monitoring, platform analytics, prospect marketing | Legitimate interest assessment (LIA) documenting the balancing test |
-| **Consent** (Art. 6(1)(a)) | Cookie placement, marketing communications (where required), optional data collection | Consent record with timestamp, version, and withdrawal mechanism |
-| **Legal obligation** (Art. 6(1)(c)) | Tax and employment law compliance, regulatory reporting, breach notification | Reference to specific legal requirement |
+| Legal Basis                              | When Used                                                                             | Documentation Required                                              |
+| ---------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| **Contractual necessity** (Art. 6(1)(b)) | Employee data management, customer account administration, service delivery           | Employment contract or service agreement                            |
+| **Legitimate interest** (Art. 6(1)(f))   | Security monitoring, platform analytics, prospect marketing                           | Legitimate interest assessment (LIA) documenting the balancing test |
+| **Consent** (Art. 6(1)(a))               | Cookie placement, marketing communications (where required), optional data collection | Consent record with timestamp, version, and withdrawal mechanism    |
+| **Legal obligation** (Art. 6(1)(c))      | Tax and employment law compliance, regulatory reporting, breach notification          | Reference to specific legal requirement                             |
 
 ### 6.2 Processor Processing
 
@@ -171,15 +171,15 @@ For processing where Halogate acts as Processor, the legal basis is determined b
 
 Halogate supports the following data subject rights, applicable based on jurisdiction:
 
-| Right | Description | Response Timeline | Implementation |
-|---|---|---|---|
-| **Right of access** (Art. 15) | Data subjects may request a copy of their PII | 25 calendar days (internal target); 30 days (GDPR statutory) | DSAR automation module; automated data compilation |
-| **Right to rectification** (Art. 16) | Data subjects may request correction of inaccurate PII | 25 calendar days | Manual process with DPO review |
-| **Right to erasure** (Art. 17) | Data subjects may request deletion of their PII | 25 calendar days | Crypto-shredding for secure deletion; automated where feasible |
-| **Right to portability** (Art. 20) | Data subjects may request PII in machine-readable format | 25 calendar days | Automated export in JSON/CSV format |
-| **Right to restriction** (Art. 18) | Data subjects may request restriction of processing | Without undue delay | Processing flag applied; DPO review |
-| **Right to object** (Art. 21) | Data subjects may object to processing based on legitimate interest | Without undue delay | DPO assessment of objection; processing suspended pending review |
-| **Right not to be subject to automated decisions** (Art. 22) | Protection against solely automated decision-making with legal effects | Without undue delay | Human review available for automated decisions |
+| Right                                                        | Description                                                            | Response Timeline                                            | Implementation                                                   |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------- |
+| **Right of access** (Art. 15)                                | Data subjects may request a copy of their PII                          | 25 calendar days (internal target); 30 days (GDPR statutory) | DSAR automation module; automated data compilation               |
+| **Right to rectification** (Art. 16)                         | Data subjects may request correction of inaccurate PII                 | 25 calendar days                                             | Manual process with DPO review                                   |
+| **Right to erasure** (Art. 17)                               | Data subjects may request deletion of their PII                        | 25 calendar days                                             | Crypto-shredding for secure deletion; automated where feasible   |
+| **Right to portability** (Art. 20)                           | Data subjects may request PII in machine-readable format               | 25 calendar days                                             | Automated export in JSON/CSV format                              |
+| **Right to restriction** (Art. 18)                           | Data subjects may request restriction of processing                    | Without undue delay                                          | Processing flag applied; DPO review                              |
+| **Right to object** (Art. 21)                                | Data subjects may object to processing based on legitimate interest    | Without undue delay                                          | DPO assessment of objection; processing suspended pending review |
+| **Right not to be subject to automated decisions** (Art. 22) | Protection against solely automated decision-making with legal effects | Without undue delay                                          | Human review available for automated decisions                   |
 
 ### 7.2 DSAR Processing
 
@@ -201,12 +201,12 @@ Halogate supports the following data subject rights, applicable based on jurisdi
 
 ### 8.2 Notification Timelines
 
-| Notification | Timeline | Responsibility |
-|---|---|---|
-| **Internal escalation** | Immediately upon discovery | All personnel to DPO |
-| **Supervisory authority notification** | Within 72 hours of becoming aware (GDPR Article 33) | DPO |
-| **Data subject notification** | Without undue delay where breach poses high risk to rights and freedoms (GDPR Article 34) | DPO |
-| **Customer notification (Processor role)** | Without undue delay after becoming aware (per DPA terms) | DPO |
+| Notification                               | Timeline                                                                                  | Responsibility       |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------- | -------------------- |
+| **Internal escalation**                    | Immediately upon discovery                                                                | All personnel to DPO |
+| **Supervisory authority notification**     | Within 72 hours of becoming aware (GDPR Article 33)                                       | DPO                  |
+| **Data subject notification**              | Without undue delay where breach poses high risk to rights and freedoms (GDPR Article 34) | DPO                  |
+| **Customer notification (Processor role)** | Without undue delay after becoming aware (per DPA terms)                                  | DPO                  |
 
 ### 8.3 Breach Record
 
@@ -223,16 +223,16 @@ All breaches and near-misses are documented in the breach register, including:
 
 ### 9.1 Controller Data Retention
 
-| Data Category | Retention Period | Justification | Destruction Method |
-|---|---|---|---|
-| **Employee / team member data** | Duration of employment + 7 years | Employment law obligations, audit requirements | Secure deletion; crypto-shredding for Level 4 data |
-| **Customer account data** | Duration of contract + 7 years | Contractual obligations, tax requirements, audit trail | Secure deletion |
-| **Prospect / lead data** | 2 years from last contact | Legitimate interest balancing; proportionate retention | Automated deletion |
-| **Website visitor data (cookies)** | Per cookie consent preferences | Consent-based; varies by cookie type | Automatic expiry |
-| **Website analytics** | 26 months | Industry standard for analytics retention | Automatic purge |
-| **Support interaction data** | Duration of contract + 3 years | Service continuity, dispute resolution | Secure deletion |
-| **Security logs** | 12 months (standard); 7 years (incident-related) | Security monitoring, forensic investigation | Automated rotation |
-| **Audit trail records** | 7 years | ISO 27701, SOC 2, regulatory compliance | Secure archival then deletion |
+| Data Category                      | Retention Period                                 | Justification                                          | Destruction Method                                 |
+| ---------------------------------- | ------------------------------------------------ | ------------------------------------------------------ | -------------------------------------------------- |
+| **Employee / team member data**    | Duration of employment + 7 years                 | Employment law obligations, audit requirements         | Secure deletion; crypto-shredding for Level 4 data |
+| **Customer account data**          | Duration of contract + 7 years                   | Contractual obligations, tax requirements, audit trail | Secure deletion                                    |
+| **Prospect / lead data**           | 2 years from last contact                        | Legitimate interest balancing; proportionate retention | Automated deletion                                 |
+| **Website visitor data (cookies)** | Per cookie consent preferences                   | Consent-based; varies by cookie type                   | Automatic expiry                                   |
+| **Website analytics**              | 26 months                                        | Industry standard for analytics retention              | Automatic purge                                    |
+| **Support interaction data**       | Duration of contract + 3 years                   | Service continuity, dispute resolution                 | Secure deletion                                    |
+| **Security logs**                  | 12 months (standard); 7 years (incident-related) | Security monitoring, forensic investigation            | Automated rotation                                 |
+| **Audit trail records**            | 7 years                                          | ISO 27701, SOC 2, regulatory compliance                | Secure archival then deletion                      |
 
 ### 9.2 Processor Data Retention
 
@@ -251,13 +251,13 @@ For PII processed on behalf of customers, retention periods are governed by indi
 
 PII shall not be transferred to a country outside the European Economic Area (EEA) unless one of the following conditions is met:
 
-| Transfer Mechanism | When Used |
-|---|---|
-| **Adequacy decision** | Transfer to a country with an EU adequacy decision (e.g., UK, Japan, South Korea, Canada for commercial organizations) |
-| **Standard Contractual Clauses (SCCs)** | Transfer to countries without adequacy decisions; SCCs executed with the data importer |
-| **EU-US Data Privacy Framework** | Transfer to US organizations certified under the DPF |
-| **Binding Corporate Rules** | If applicable in future organizational structure |
-| **Explicit consent** | Only where no other mechanism is available and data subject is informed of risks |
+| Transfer Mechanism                      | When Used                                                                                                              |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Adequacy decision**                   | Transfer to a country with an EU adequacy decision (e.g., UK, Japan, South Korea, Canada for commercial organizations) |
+| **Standard Contractual Clauses (SCCs)** | Transfer to countries without adequacy decisions; SCCs executed with the data importer                                 |
+| **EU-US Data Privacy Framework**        | Transfer to US organizations certified under the DPF                                                                   |
+| **Binding Corporate Rules**             | If applicable in future organizational structure                                                                       |
+| **Explicit consent**                    | Only where no other mechanism is available and data subject is informed of risks                                       |
 
 ### 10.2 Transfer Impact Assessments
 
@@ -280,10 +280,10 @@ Halogate utilizes AWS infrastructure with data residency controls. Customer PII 
 
 Halogate maintains a register of all sub-processors who process PII. The current sub-processor list is made available to customers upon request and is updated as part of the DPA terms.
 
-| Sub-Processor | Purpose | Location | Safeguard |
-|---|---|---|---|
-| **Amazon Web Services (AWS)** | Cloud infrastructure, compute, storage, encryption (KMS) | US/EU (configurable per customer) | AWS DPA, ISO 27001 certified, SOC 2 Type II |
-| **PostgreSQL (managed via AWS RDS)** | Database hosting | As per AWS region configuration | Encrypted at rest and in transit; part of AWS DPA |
+| Sub-Processor                        | Purpose                                                  | Location                          | Safeguard                                         |
+| ------------------------------------ | -------------------------------------------------------- | --------------------------------- | ------------------------------------------------- |
+| **Amazon Web Services (AWS)**        | Cloud infrastructure, compute, storage, encryption (KMS) | US/EU (configurable per customer) | AWS DPA, ISO 27001 certified, SOC 2 Type II       |
+| **PostgreSQL (managed via AWS RDS)** | Database hosting                                         | As per AWS region configuration   | Encrypted at rest and in transit; part of AWS DPA |
 
 ### 11.2 Sub-Processor Authorization
 
@@ -326,11 +326,11 @@ In accordance with GDPR Article 25 and ISO 27701:2019 Clause 7.4, privacy by des
 
 Data subjects who believe their privacy rights have been violated may lodge a complaint through the following channels:
 
-| Channel | Contact |
-|---|---|
-| **Email** | dpo@halogate.io |
+| Channel      | Contact                                                 |
+| ------------ | ------------------------------------------------------- |
+| **Email**    | dpo@halogate.io                                         |
 | **Platform** | Data subject rights portal within the Halogate platform |
-| **Post** | Data Protection Officer, Halogate (registered address) |
+| **Post**     | Data Protection Officer, Halogate (registered address)  |
 
 ### 13.2 Complaint Handling Process
 
@@ -355,13 +355,13 @@ Data subjects have the right to lodge a complaint with a supervisory authority i
 
 ## 14. Training Requirements
 
-| Training | Audience | Frequency | Content |
-|---|---|---|---|
-| **Privacy awareness** | All personnel | Upon joining and annually | Privacy principles, policy overview, breach reporting, data subject rights |
-| **Role-specific privacy training** | DPO, Technical Lead, Operations Lead | Upon role assignment and annually | Responsibilities per role, regulatory updates, platform-specific privacy controls |
-| **DSAR processing** | All personnel | Upon joining and when procedures change | DSAR workflow, identity verification, response requirements |
-| **Breach response** | All personnel | Upon joining and annually | Breach identification, reporting procedures, escalation paths |
-| **Regulatory updates** | All personnel | As needed | New legislation, enforcement actions, guidance updates |
+| Training                           | Audience                             | Frequency                               | Content                                                                           |
+| ---------------------------------- | ------------------------------------ | --------------------------------------- | --------------------------------------------------------------------------------- |
+| **Privacy awareness**              | All personnel                        | Upon joining and annually               | Privacy principles, policy overview, breach reporting, data subject rights        |
+| **Role-specific privacy training** | DPO, Technical Lead, Operations Lead | Upon role assignment and annually       | Responsibilities per role, regulatory updates, platform-specific privacy controls |
+| **DSAR processing**                | All personnel                        | Upon joining and when procedures change | DSAR workflow, identity verification, response requirements                       |
+| **Breach response**                | All personnel                        | Upon joining and annually               | Breach identification, reporting procedures, escalation paths                     |
+| **Regulatory updates**             | All personnel                        | As needed                               | New legislation, enforcement actions, guidance updates                            |
 
 ---
 
@@ -378,18 +378,18 @@ This policy shall be reviewed:
 
 ## 16. Related Documents
 
-| Document | Reference |
-|---|---|
-| PIMS Scope & Establishment | GOV-007 |
-| CEO Privacy Commitment Statement | GOV-008 |
-| DPO Appointment | GOV-009 |
-| Privacy Objectives & Planning | GOV-011 |
-| PIMS Management Review Procedure | GOV-012 |
-| Continual Improvement Program | GOV-013 |
-| Security Governance Committee Charter | GOV-001 |
-| Risk Appetite Statement | GOV-002 |
-| Security Metrics & KPIs | GOV-003 |
-| Security Budget Allocation | GOV-004 |
+| Document                              | Reference |
+| ------------------------------------- | --------- |
+| PIMS Scope & Establishment            | GOV-007   |
+| CEO Privacy Commitment Statement      | GOV-008   |
+| DPO Appointment                       | GOV-009   |
+| Privacy Objectives & Planning         | GOV-011   |
+| PIMS Management Review Procedure      | GOV-012   |
+| Continual Improvement Program         | GOV-013   |
+| Security Governance Committee Charter | GOV-001   |
+| Risk Appetite Statement               | GOV-002   |
+| Security Metrics & KPIs               | GOV-003   |
+| Security Budget Allocation            | GOV-004   |
 
 ---
 
@@ -415,10 +415,10 @@ I, as CEO and Founder of Halogate, hereby approve this Privacy Policy. I confirm
 
 ## 18. Document Control
 
-| Version | Date | Author | Changes | Approved By |
-|---|---|---|---|---|
-| 1.0 | February 6, 2026 | CEO / Founder (DPO) | Initial approved privacy policy | CEO / Founder |
+| Version | Date             | Author              | Changes                         | Approved By   |
+| ------- | ---------------- | ------------------- | ------------------------------- | ------------- |
+| 1.0     | February 6, 2026 | CEO / Founder (DPO) | Initial approved privacy policy | CEO / Founder |
 
 ---
 
-*This document is controlled. The latest version is maintained in the Halogate document management system. Printed copies are uncontrolled.*
+_This document is controlled. The latest version is maintained in the Halogate document management system. Printed copies are uncontrolled._

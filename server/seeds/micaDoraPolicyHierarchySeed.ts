@@ -1,19 +1,24 @@
 /**
  * MiCA/DORA 5-Tier Policy Hierarchy Documentation Seed
- * 
+ *
  * Implements the document hierarchy system:
  * 1. Policy (Charter Level) - High-level intent and principles
  * 2. Standard (SOPs Level) - Mandatory requirements
  * 3. Procedure (Feature Guides) - Step-by-step instructions
  * 4. Guideline (Control Mappings) - Recommendations and mappings
  * 5. Work Instruction (Evidence Templates) - Task-level details
- * 
+ *
  * IMPORTANT: Uses "(Sample)" labels for demo content per authenticity policy.
  * Uses "architected to meet" language instead of claiming certification.
  */
 
 import { db } from "../db";
-import { templateDocuments, templateSections, type InsertTemplateDocument, type InsertTemplateSection } from "@shared/schema";
+import {
+  templateDocuments,
+  templateSections,
+  type InsertTemplateDocument,
+  type InsertTemplateSection,
+} from "@shared/schema";
 import { logger } from "../logger";
 
 // ============================================================================
@@ -46,11 +51,20 @@ interface PolicyHierarchyTemplate {
 const programCharterTemplate: PolicyHierarchyTemplate = {
   id: "mica-dora-program-charter-001",
   name: "MiCA/DORA Incident Response Program Charter",
-  description: "High-level governance document establishing the organizational framework, principles, and executive accountability for ICT-related incident management under MiCA and DORA regulations. This sample template is architected to meet EU digital operational resilience requirements.",
+  description:
+    "High-level governance document establishing the organizational framework, principles, and executive accountability for ICT-related incident management under MiCA and DORA regulations. This sample template is architected to meet EU digital operational resilience requirements.",
   category: "MiCA/DORA Compliance",
   framework: "MiCA + DORA",
   templateType: "policy",
-  tags: ["mica", "dora", "incident response", "program charter", "governance", "executive accountability", "ict resilience"],
+  tags: [
+    "mica",
+    "dora",
+    "incident response",
+    "program charter",
+    "governance",
+    "executive accountability",
+    "ict resilience",
+  ],
   sections: [
     {
       heading: "1. Executive Summary",
@@ -74,7 +88,8 @@ This Incident Response Program Charter establishes the organizational framework 
 - MiCA Article 68 (Governance arrangements)
 - EBA/ESMA Guidelines on ICT and security risk management`,
       isRequired: true,
-      guidance: "Customize the scope section to reflect your organization's specific crypto-asset services and operational footprint."
+      guidance:
+        "Customize the scope section to reflect your organization's specific crypto-asset services and operational footprint.",
     },
     {
       heading: "2. Governance Structure",
@@ -114,7 +129,8 @@ The management body maintains ultimate accountability for the ICT-related incide
 - Customer Support Representatives
 - External Legal Counsel`,
       isRequired: true,
-      guidance: "Map these roles to your actual organizational structure. Ensure named individuals are identified in a separate operational document."
+      guidance:
+        "Map these roles to your actual organizational structure. Ensure named individuals are identified in a separate operational document.",
     },
     {
       heading: "3. Program Principles",
@@ -145,7 +161,7 @@ Preventive and detective controls are prioritized. Recovery capabilities are tes
 | Significant | Material service degradation, 100-1000 users affected | Within 24 hours | 4 hours |
 | Minor | Limited impact, <100 users, no data breach | Not required | 8 hours |
 | Near-Miss | Threat detected and mitigated before impact | Not required | 24 hours |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Regulatory Notification Requirements",
@@ -181,7 +197,7 @@ For incidents affecting multiple EU member states:
 - Secondary notifications to affected member state NCAs
 - Coordination through existing regulatory channels
 - Documentation of all cross-border communications`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "5. Resource Allocation",
@@ -216,7 +232,7 @@ The incident response budget is approved annually by the management body and inc
 - External service retainers
 - Insurance premiums
 - Mock drill and exercise costs`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "6. Program Review and Amendment",
@@ -247,9 +263,10 @@ This Program Charter shall be reviewed at minimum annually, or upon:
 
 **Distribution**: This charter is classified as INTERNAL and distributed to all incident response team members, relevant department heads, and the management body.`,
       isRequired: true,
-      guidance: "Maintain version history throughout the document lifecycle. Link to change management procedures."
-    }
-  ]
+      guidance:
+        "Maintain version history throughout the document lifecycle. Link to change management procedures.",
+    },
+  ],
 };
 
 // ============================================================================
@@ -259,7 +276,8 @@ This Program Charter shall be reviewed at minimum annually, or upon:
 const majorIncidentSOPTemplate: PolicyHierarchyTemplate = {
   id: "mica-dora-major-incident-sop-001",
   name: "MiCA/DORA Major Incident Standard Operating Procedures",
-  description: "Mandatory operational standards for handling major ICT-related incidents requiring NCA notification under DORA Article 19. Defines classification criteria, escalation paths, notification timelines, and evidence preservation requirements.",
+  description:
+    "Mandatory operational standards for handling major ICT-related incidents requiring NCA notification under DORA Article 19. Defines classification criteria, escalation paths, notification timelines, and evidence preservation requirements.",
   category: "MiCA/DORA Compliance",
   framework: "DORA Article 17-19",
   templateType: "standard",
@@ -286,7 +304,7 @@ This SOP applies to all incidents that meet one or more of the following criteri
 ### 1.3 Parent Document
 
 This SOP operates under the authority of the MiCA/DORA Incident Response Program Charter and must be read in conjunction with that document.`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Classification Standards",
@@ -321,7 +339,7 @@ An incident SHALL be classified as MAJOR if it meets ANY of the following thresh
 | Security Team Lead | Confirm Minor/Significant |
 | Incident Commander | Confirm Major |
 | CISO | Override/escalate any classification |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Escalation Requirements",
@@ -363,7 +381,7 @@ All escalation communications MUST be:
 - Time-stamped with source and recipient
 - Logged in incident management system
 - Preserved for regulatory evidence`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. NCA Notification Standards",
@@ -413,7 +431,7 @@ All escalation communications MUST be:
 - Emergency: Direct phone to NCA duty officer
 
 All submissions logged with confirmation numbers.`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "5. Evidence Preservation Standards",
@@ -461,7 +479,7 @@ All evidence MUST maintain chain of custody documentation:
 | NCA correspondence | 10 years | Secure archive |
 | Technical logs | 3 years minimum | Encrypted storage |
 | Forensic images | Duration of investigation + 3 years | Air-gapped storage |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "6. Post-Incident Requirements",
@@ -501,9 +519,9 @@ Following major incidents:
 - Respond to information requests within 48 hours
 - Provide progress updates on remediation
 - Participate in regulatory debriefs if requested`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 // ============================================================================
@@ -513,7 +531,8 @@ Following major incidents:
 const incidentManagementGuideTemplate: PolicyHierarchyTemplate = {
   id: "mica-dora-incident-mgmt-guide-001",
   name: "Incident Management Feature Guide",
-  description: "Step-by-step operational guide for using the MiCA/DORA incident management system, including incident creation, classification workflow, timeline tracking, and stakeholder coordination.",
+  description:
+    "Step-by-step operational guide for using the MiCA/DORA incident management system, including incident creation, classification workflow, timeline tracking, and stakeholder coordination.",
   category: "MiCA/DORA Compliance",
   framework: "DORA Article 17",
   templateType: "procedure",
@@ -541,7 +560,7 @@ The incident management dashboard displays:
 - NCA notification status
 - Recent timeline entries
 - Pending approvals`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Creating an Incident",
@@ -571,7 +590,7 @@ Upload or link:
 - Log excerpts
 - Monitoring data
 - Initial communication records`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Classification Workflow",
@@ -608,7 +627,7 @@ Upon classification confirmation:
 - NCA timer starts (if major)
 - Response team is assembled
 - Stakeholders are notified`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Timeline Management",
@@ -645,7 +664,7 @@ Export options:
 - PDF report (for NCA submission)
 - CSV data (for analysis)
 - Regulatory format (structured JSON)`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "5. Stakeholder Coordination",
@@ -680,15 +699,16 @@ Customize templates with:
 - Impact assessment data
 - Recovery timeline
 - Contact information`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const slaDashboardGuideTemplate: PolicyHierarchyTemplate = {
   id: "mica-dora-sla-dashboard-guide-001",
   name: "SLA Dashboard Feature Guide",
-  description: "Operational guide for monitoring and managing regulatory SLA compliance, including notification deadlines, escalation triggers, and performance metrics.",
+  description:
+    "Operational guide for monitoring and managing regulatory SLA compliance, including notification deadlines, escalation triggers, and performance metrics.",
   category: "MiCA/DORA Compliance",
   framework: "DORA Article 19",
   templateType: "procedure",
@@ -714,7 +734,7 @@ The SLA Dashboard provides real-time visibility into regulatory compliance deadl
 - Average response time by classification
 - Escalation frequency
 - SLA breach count (rolling 12 months)`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Countdown Timers",
@@ -744,7 +764,7 @@ Timers may be paused ONLY with documented justification:
 - Force majeure event
 
 Pause requires CCO approval and is audited.`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Escalation Triggers",
@@ -775,7 +795,7 @@ Users may trigger manual escalation via:
 - **Escalate** button on incident detail
 - Direct message to leadership
 - Emergency phone tree`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Reporting and Analytics",
@@ -807,15 +827,16 @@ Build custom reports with:
 - Classification filters
 - Team/department filters
 - Export formats (PDF, Excel, CSV)`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const mockDrillsGuideTemplate: PolicyHierarchyTemplate = {
   id: "mica-dora-mock-drills-guide-001",
   name: "Mock Drills Feature Guide",
-  description: "Guide for planning, executing, and documenting tabletop exercises and full-scale drills for ICT incident response testing under DORA resilience requirements.",
+  description:
+    "Guide for planning, executing, and documenting tabletop exercises and full-scale drills for ICT incident response testing under DORA resilience requirements.",
   category: "MiCA/DORA Compliance",
   framework: "DORA Article 25",
   templateType: "procedure",
@@ -852,7 +873,7 @@ Per DORA Article 25, ICT testing programs shall:
 - Include tests of digital operational resilience
 - Cover critical and important functions
 - Be conducted by independent parties (for Tier 1/2 entities)`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Planning a Drill",
@@ -888,7 +909,7 @@ Choose from scenario library or create custom:
 - Reference procedures
 - Contact information
 - Escalation paths`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Executing a Drill",
@@ -921,7 +942,7 @@ Choose from scenario library or create custom:
 - Communication effectiveness
 - Procedure adherence
 - Escalation appropriateness`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Post-Drill Analysis",
@@ -958,15 +979,16 @@ Maintain drill documentation for:
 - NCA examination support
 - Audit trail compliance
 - Continuous improvement demonstration`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const liaisonHubGuideTemplate: PolicyHierarchyTemplate = {
   id: "mica-dora-liaison-hub-guide-001",
   name: "Regulatory Liaison Hub Feature Guide",
-  description: "Guide for managing communications with National Competent Authorities (NCAs), documenting regulatory engagements, and maintaining audit-ready correspondence records.",
+  description:
+    "Guide for managing communications with National Competent Authorities (NCAs), documenting regulatory engagements, and maintaining audit-ready correspondence records.",
   category: "MiCA/DORA Compliance",
   framework: "DORA Article 19",
   templateType: "procedure",
@@ -991,7 +1013,7 @@ The Regulatory Liaison Hub centralizes all communications with National Competen
 - Generate compliance correspondence
 - Maintain engagement history
 - Support multi-jurisdiction reporting`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Recording Engagements",
@@ -1027,7 +1049,7 @@ The Regulatory Liaison Hub centralizes all communications with National Competen
    - Summary of discussion
 5. Attach supporting documents
 6. Set follow-up reminders`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Communication Templates",
@@ -1057,7 +1079,7 @@ The Regulatory Liaison Hub centralizes all communications with National Competen
 4. Review and approve
 5. Submit via secure channel
 6. Confirmation logged automatically`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Multi-Jurisdiction Coordination",
@@ -1091,9 +1113,9 @@ Document all cross-border coordination:
 - Information shared
 - Response received
 - Follow-up actions`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 // ============================================================================
@@ -1103,7 +1125,8 @@ Document all cross-border coordination:
 const controlMappingsGuidelineTemplate: PolicyHierarchyTemplate = {
   id: "mica-dora-control-mappings-001",
   name: "MiCA/DORA Feature to Control Mappings",
-  description: "Guideline document mapping MiCA/DORA incident management features to specific regulatory control requirements, supporting compliance demonstration and audit preparation.",
+  description:
+    "Guideline document mapping MiCA/DORA incident management features to specific regulatory control requirements, supporting compliance demonstration and audit preparation.",
   category: "MiCA/DORA Compliance",
   framework: "DORA + MiCA",
   templateType: "guideline",
@@ -1136,7 +1159,7 @@ Each feature is mapped to:
 - Prepare for regulatory examinations
 - Support internal audit activities
 - Guide control testing programs`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Incident Management Feature Mappings",
@@ -1168,7 +1191,7 @@ Each feature is mapped to:
 | Remediation tracking | DORA Art. 17(9) - Remediation measures | Action item status |
 | PIR workflow | DORA Art. 17(10) - Post-incident review | PIR documentation |
 | Trend analysis | DORA Art. 17(11) - Pattern identification | Analytics reports |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. NCA Notification Feature Mappings",
@@ -1199,7 +1222,7 @@ Each feature is mapped to:
 | Complete RCA | DORA Art. 19(6)(a) - Root cause | RCA documentation |
 | Remediation summary | DORA Art. 19(6)(b) - Measures taken | Remediation log |
 | Lessons learned | DORA Art. 19(6)(c) - Learning outcomes | PIR summary |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Mock Drill Feature Mappings",
@@ -1222,7 +1245,7 @@ Each feature is mapped to:
 | Finding tracking | DORA Art. 25(6) - Gap identification | Finding registry |
 | Remediation plans | DORA Art. 25(7) - Improvement actions | Remediation tracker |
 | Trend analysis | DORA Art. 25(8) - Program improvement | Performance metrics |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "5. Liaison Hub Feature Mappings",
@@ -1244,9 +1267,9 @@ Each feature is mapped to:
 | CASP notification | MiCA Art. 68 - Governance arrangements | CASP records |
 | Stablecoin reporting | MiCA Art. 45 - Reserve reporting | Reserve attestations |
 | Cross-border licensing | MiCA Art. 59 - Passporting | License registry |`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 // ============================================================================
@@ -1256,7 +1279,8 @@ Each feature is mapped to:
 const evidenceCollectionWorkInstructionTemplate: PolicyHierarchyTemplate = {
   id: "mica-dora-evidence-collection-001",
   name: "MiCA/DORA Evidence Collection Work Instructions",
-  description: "Task-level instructions for collecting, documenting, and preserving compliance evidence for MiCA/DORA incident management, supporting audit readiness and regulatory examinations.",
+  description:
+    "Task-level instructions for collecting, documenting, and preserving compliance evidence for MiCA/DORA incident management, supporting audit readiness and regulatory examinations.",
   category: "MiCA/DORA Compliance",
   framework: "DORA + MiCA",
   templateType: "work_instruction",
@@ -1286,7 +1310,7 @@ All evidence MUST be:
 - **Timely**: Collected contemporaneously
 - **Attributable**: Identifies responsible parties
 - **Verifiable**: Can be independently validated`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Incident Detection Evidence",
@@ -1327,7 +1351,7 @@ First Responder: [Name/Role]
 Acknowledgment Time: YYYY-MM-DD HH:MM:SS UTC
 Initial Actions: [Description]
 \`\`\``,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Classification Evidence",
@@ -1375,7 +1399,7 @@ Approval Time: YYYY-MM-DD HH:MM:SS UTC
 3. Preserve data scope analysis
 4. Document monitoring system status
 5. Archive in incident folder`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. NCA Notification Evidence",
@@ -1422,7 +1446,7 @@ Attachments:
 3. Document responses sent
 4. Capture acknowledgments
 5. Maintain correspondence thread`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "5. Resolution Evidence",
@@ -1470,7 +1494,7 @@ Action #1:
 3. Document interview summaries
 4. Preserve forensic analysis reports
 5. Compile lessons learned inputs`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "6. Evidence Package Assembly",
@@ -1517,15 +1541,16 @@ E002 | Classification record | YYYY-MM-DD | [Name] | /path/file
 3. Upload to secure evidence repository
 4. Record archive timestamp
 5. Confirm retention classification (7 years minimum)`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const ncaNotificationEvidenceTemplate: PolicyHierarchyTemplate = {
   id: "mica-dora-nca-notification-evidence-001",
   name: "NCA Notification Evidence Template",
-  description: "Work instruction template for documenting and preserving evidence of regulatory notification compliance, including submission records, confirmations, and deadline tracking.",
+  description:
+    "Work instruction template for documenting and preserving evidence of regulatory notification compliance, including submission records, confirmations, and deadline tracking.",
   category: "MiCA/DORA Compliance",
   framework: "DORA Article 19",
   templateType: "work_instruction",
@@ -1565,7 +1590,7 @@ const ncaNotificationEvidenceTemplate: PolicyHierarchyTemplate = {
 | Remediation evidence | Yes | [ ] | Actions completed |
 | Lessons learned summary | Yes | [ ] | PIR outputs |
 | NCA acceptance confirmation | Recommended | [ ] | If provided |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Deadline Tracking Record",
@@ -1628,7 +1653,7 @@ Role: ____________________
 Date: ____________________
 Signature: ________________
 \`\`\``,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Correspondence Archive Structure",
@@ -1667,15 +1692,16 @@ Signature: ________________
 |------|-----------|------|---------|--------|-----------|--------------|--------|
 | YYYY-MM-DD | Outbound | Notification | Initial notification | [Name] | [NCA] | N/A | Submitted |
 | YYYY-MM-DD | Inbound | Query | Clarification request | [NCA] | [Name] | YYYY-MM-DD | Pending |`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 const postIncidentEvidenceTemplate: PolicyHierarchyTemplate = {
   id: "mica-dora-pir-evidence-001",
   name: "Post-Incident Review Evidence Template",
-  description: "Work instruction template for documenting post-incident review activities, lessons learned, and remediation tracking as required by DORA for continuous improvement demonstration.",
+  description:
+    "Work instruction template for documenting post-incident review activities, lessons learned, and remediation tracking as required by DORA for continuous improvement demonstration.",
   category: "MiCA/DORA Compliance",
   framework: "DORA Article 17",
   templateType: "work_instruction",
@@ -1722,7 +1748,7 @@ Critical Remediation Actions:
 2. [Action 2 - owner - deadline]
 3. [Action 3 - owner - deadline]
 \`\`\``,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "2. Timeline Reconstruction Evidence",
@@ -1775,7 +1801,7 @@ RESOLUTION PHASE
 |---------------|-------------|---------------------|----------|
 | T+00:00 | E001 | Initial alert | /evidence/E001.pdf |
 | T+00:05 | E002 | Acknowledgment log | /evidence/E002.pdf |`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "3. Root Cause Analysis Evidence",
@@ -1828,7 +1854,7 @@ Reviewed By: [Name/Role]
 Validation Date: YYYY-MM-DD
 Validation Notes: [Comments]
 \`\`\``,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "4. Remediation Tracking Evidence",
@@ -1876,7 +1902,7 @@ For each completed remediation action:
 - [ ] Evidence archived
 - [ ] Owner sign-off obtained
 - [ ] Verification performed`,
-      isRequired: true
+      isRequired: true,
     },
     {
       heading: "5. Lessons Learned Evidence",
@@ -1935,9 +1961,9 @@ Document for organizational learning:
 - Common root cause patterns
 - Recurring remediation themes
 - Control effectiveness trends`,
-      isRequired: true
-    }
-  ]
+      isRequired: true,
+    },
+  ],
 };
 
 // ============================================================================
@@ -1947,19 +1973,19 @@ Document for organizational learning:
 const allTemplates: PolicyHierarchyTemplate[] = [
   // Level 1: Policy (Charter)
   programCharterTemplate,
-  
+
   // Level 2: Standard (SOPs)
   majorIncidentSOPTemplate,
-  
+
   // Level 3: Procedure (Feature Guides)
   incidentManagementGuideTemplate,
   slaDashboardGuideTemplate,
   mockDrillsGuideTemplate,
   liaisonHubGuideTemplate,
-  
+
   // Level 4: Guideline (Control Mappings)
   controlMappingsGuidelineTemplate,
-  
+
   // Level 5: Work Instruction (Evidence Templates)
   evidenceCollectionWorkInstructionTemplate,
   ncaNotificationEvidenceTemplate,
@@ -1975,7 +2001,7 @@ export async function seedMicaDoraPolicyHierarchy(): Promise<{
   sections: { seeded: number; skipped: number };
 }> {
   logger.info("[Seed] Starting MiCA/DORA Policy Hierarchy seeding...");
-  
+
   const results = {
     documents: { seeded: 0, skipped: 0 },
     sections: { seeded: 0, skipped: 0 },
@@ -2042,15 +2068,18 @@ export async function seedMicaDoraPolicyHierarchy(): Promise<{
       }
 
       logger.info(`[Seed] Created ${template.sections.length} sections for: ${template.name}`);
-
     } catch (error) {
       logger.error(`[Seed] Failed to seed template: ${template.name}`, error);
     }
   }
 
   logger.info("[Seed] MiCA/DORA Policy Hierarchy seeding complete.");
-  logger.info(`[Seed] Documents: seeded=${results.documents.seeded}, skipped=${results.documents.skipped}`);
-  logger.info(`[Seed] Sections: seeded=${results.sections.seeded}, skipped=${results.sections.skipped}`);
+  logger.info(
+    `[Seed] Documents: seeded=${results.documents.seeded}, skipped=${results.documents.skipped}`,
+  );
+  logger.info(
+    `[Seed] Sections: seeded=${results.sections.seeded}, skipped=${results.sections.skipped}`,
+  );
 
   return results;
 }

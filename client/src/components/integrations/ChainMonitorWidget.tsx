@@ -3,16 +3,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { 
-  Link2, 
-  Activity, 
-  Shield, 
-  ExternalLink, 
-  CheckCircle2, 
+import {
+  Link2,
+  Activity,
+  Shield,
+  ExternalLink,
+  CheckCircle2,
   XCircle,
   Loader2,
   RefreshCw,
-  Database
+  Database,
 } from "lucide-react";
 import { SiEthereum, SiBitcoin, SiSolana } from "react-icons/si";
 import { cn } from "@/lib/utils";
@@ -58,7 +58,11 @@ const getNetworkColor = (family: string, symbol: string) => {
 };
 
 export function ChainMonitorWidget() {
-  const { data: networksData, isLoading: networksLoading, refetch: refetchNetworks } = useQuery<ChainNetworksResponse>({
+  const {
+    data: networksData,
+    isLoading: networksLoading,
+    refetch: refetchNetworks,
+  } = useQuery<ChainNetworksResponse>({
     queryKey: ["/api/chain/networks"],
     refetchInterval: 60000,
     staleTime: 30000,
@@ -71,9 +75,9 @@ export function ChainMonitorWidget() {
   });
 
   const isLoading = networksLoading || statsLoading;
-  const activeNetworks = networksData?.networks?.filter(n => n.isActive) || [];
-  const mainnetNetworks = activeNetworks.filter(n => !n.isTestnet);
-  const testnetNetworks = activeNetworks.filter(n => n.isTestnet);
+  const activeNetworks = networksData?.networks?.filter((n) => n.isActive) || [];
+  const mainnetNetworks = activeNetworks.filter((n) => !n.isTestnet);
+  const testnetNetworks = activeNetworks.filter((n) => n.isTestnet);
 
   if (isLoading) {
     return (
@@ -100,9 +104,9 @@ export function ChainMonitorWidget() {
           <Link2 className="h-4 w-4 text-cyan-500" />
           Chain Evidence Mesh
         </CardTitle>
-        <Button 
-          variant="ghost" 
-          size="icon" 
+        <Button
+          variant="ghost"
+          size="icon"
           className="h-8 w-8"
           onClick={() => refetchNetworks()}
           data-testid="button-refresh-chains"
@@ -117,9 +121,7 @@ export function ChainMonitorWidget() {
             <span className="text-sm font-medium">Networks Connected</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-2xl font-bold text-emerald-500">
-              {networksData?.active || 0}
-            </span>
+            <span className="text-2xl font-bold text-emerald-500">{networksData?.active || 0}</span>
             <span className="text-sm text-muted-foreground">/ {networksData?.total || 0}</span>
           </div>
         </div>
@@ -130,7 +132,7 @@ export function ChainMonitorWidget() {
               key={network.network}
               className={cn(
                 "flex items-center gap-2 px-2 py-1.5 rounded-md border",
-                getNetworkColor(network.family, network.symbol)
+                getNetworkColor(network.family, network.symbol),
               )}
             >
               {getNetworkIcon(network.family, network.symbol)}
@@ -206,15 +208,17 @@ export function ChainNetworkStatusWidget() {
               key={network.network}
               className={cn(
                 "flex items-center gap-2 px-3 py-1.5 rounded-md border text-sm",
-                network.isActive 
+                network.isActive
                   ? getNetworkColor(network.family, network.symbol)
-                  : "bg-muted/30 text-muted-foreground border-muted"
+                  : "bg-muted/30 text-muted-foreground border-muted",
               )}
             >
               {getNetworkIcon(network.family, network.symbol)}
               <span className="font-medium">{network.name}</span>
               {network.isTestnet && (
-                <Badge variant="outline" className="text-xs h-5 px-1">TEST</Badge>
+                <Badge variant="outline" className="text-xs h-5 px-1">
+                  TEST
+                </Badge>
               )}
               {network.isActive ? (
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
@@ -229,10 +233,10 @@ export function ChainNetworkStatusWidget() {
   );
 }
 
-export function LiveBalanceProbe({ 
-  network = "bitcoin-mainnet", 
+export function LiveBalanceProbe({
+  network = "bitcoin-mainnet",
   address = "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
-  label = "Sample Address"
+  label = "Sample Address",
 }: {
   network?: string;
   address?: string;
@@ -269,10 +273,12 @@ export function LiveBalanceProbe({
   }
 
   return (
-    <div className={cn(
-      "flex items-center justify-between p-3 rounded-md border",
-      getNetworkColor(getFamily(), data?.symbol || "ETH")
-    )}>
+    <div
+      className={cn(
+        "flex items-center justify-between p-3 rounded-md border",
+        getNetworkColor(getFamily(), data?.symbol || "ETH"),
+      )}
+    >
       <div className="flex items-center gap-3">
         {getNetworkIcon(getFamily(), data?.symbol || "ETH")}
         <div>
@@ -291,9 +297,9 @@ export function LiveBalanceProbe({
           Evidence Hash: {data?.evidenceHash?.slice(0, 8)}...
         </div>
       </div>
-      <Button 
-        variant="ghost" 
-        size="icon" 
+      <Button
+        variant="ghost"
+        size="icon"
         className="h-8 w-8 ml-2"
         onClick={() => refetch()}
         disabled={isFetching}

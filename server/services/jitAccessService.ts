@@ -1,10 +1,10 @@
 import { db } from "../db";
 import { eq, and, gt, sql } from "drizzle-orm";
-import { 
-  jitAccessRequests, 
-  dualAuthRequests, 
-  JitAccessRequest, 
-  DualAuthRequest 
+import {
+  jitAccessRequests,
+  dualAuthRequests,
+  JitAccessRequest,
+  DualAuthRequest,
 } from "@shared/schema";
 import { logger } from "../logger";
 
@@ -19,18 +19,23 @@ export class JitAccessService {
     ipAddress?: string;
     userAgent?: string;
   }) {
-    const [request] = await db.insert(jitAccessRequests).values({
-      requesterId: params.requesterId,
-      accessType: params.accessType,
-      reason: params.reason,
-      status: "pending",
-      ipAddress: params.ipAddress,
-      userAgent: params.userAgent,
-    }).returning();
+    const [request] = await db
+      .insert(jitAccessRequests)
+      .values({
+        requesterId: params.requesterId,
+        accessType: params.accessType,
+        reason: params.reason,
+        status: "pending",
+        ipAddress: params.ipAddress,
+        userAgent: params.userAgent,
+      })
+      .returning();
 
     // Log security-critical event
-    logger.info(`[SECURITY] JIT Elevation Requested: ${params.accessType} by ${params.requesterId}`);
-    
+    logger.info(
+      `[SECURITY] JIT Elevation Requested: ${params.accessType} by ${params.requesterId}`,
+    );
+
     return request;
   }
 
@@ -40,7 +45,8 @@ export class JitAccessService {
   async approveElevation(requestId: string, approverId: string, durationHours: number = 4) {
     const expiresAt = new Date(Date.now() + durationHours * 60 * 60 * 1000);
 
-    const [updated] = await db.update(jitAccessRequests)
+    const [updated] = await db
+      .update(jitAccessRequests)
       .set({
         approverId,
         status: "approved",
@@ -62,7 +68,7 @@ export class JitAccessService {
         eq(jitAccessRequests.requesterId, userId),
         eq(jitAccessRequests.accessType, accessType as any),
         eq(jitAccessRequests.status, "approved"),
-        gt(jitAccessRequests.expiresAt, new Date())
+        gt(jitAccessRequests.expiresAt, new Date()),
       ),
     });
 
@@ -78,13 +84,16 @@ export class JitAccessService {
     actionTarget: string;
     actionMetadata?: any;
   }) {
-    const [request] = await db.insert(dualAuthRequests).values({
-      initiatorId: params.initiatorId,
-      actionType: params.actionType,
-      actionTarget: params.actionTarget,
-      actionMetadata: params.actionMetadata ? JSON.stringify(params.actionMetadata) : null,
-      status: "pending",
-    }).returning();
+    const [request] = await db
+      .insert(dualAuthRequests)
+      .values({
+        initiatorId: params.initiatorId,
+        actionType: params.actionType,
+        actionTarget: params.actionTarget,
+        actionMetadata: params.actionMetadata ? JSON.stringify(params.actionMetadata) : null,
+        status: "pending",
+      })
+      .returning();
 
     return request;
   }
@@ -99,10 +108,13 @@ export class JitAccessService {
 
     if (!request) throw new Error("Request not found");
     if (request.initiatorId === authorizerId) {
-      throw new Error("Dual-Authorization requires a different administrator (Four-Eyes Principle)");
+      throw new Error(
+        "Dual-Authorization requires a different administrator (Four-Eyes Principle)",
+      );
     }
 
-    const [updated] = await db.update(dualAuthRequests)
+    const [updated] = await db
+      .update(dualAuthRequests)
       .set({
         authorizerId,
         status: "approved",
@@ -118,7 +130,8 @@ export class JitAccessService {
    * Mark dual-auth action as executed
    */
   async markExecuted(requestId: string) {
-    await db.update(dualAuthRequests)
+    await db
+      .update(dualAuthRequests)
       .set({ isExecuted: true })
       .where(eq(dualAuthRequests.id, requestId));
   }

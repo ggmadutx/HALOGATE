@@ -2,18 +2,8 @@ import { useState, useMemo } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { featureRegistry, domainMeta, type Feature } from "@/lib/featureRegistry";
@@ -43,7 +33,8 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
   "/dsar": {
     pageId: "dsar",
     title: "DSAR Management",
-    whyHere: "Manage data subject access requests (DSARs) to comply with GDPR, CCPA, and other privacy regulations that give individuals rights over their personal data.",
+    whyHere:
+      "Manage data subject access requests (DSARs) to comply with GDPR, CCPA, and other privacy regulations that give individuals rights over their personal data.",
     whatToDo: [
       "Review and respond to pending DSARs within regulatory deadlines",
       "Track request status and response timelines",
@@ -60,7 +51,8 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
   "/enterprise-controls": {
     pageId: "controls",
     title: "Controls & Risk Hub",
-    whyHere: "Your central controls library maps security and compliance controls to frameworks like ISO 27001, SOC 2, and HIPAA. This is where you assess, implement, and track control effectiveness.",
+    whyHere:
+      "Your central controls library maps security and compliance controls to frameworks like ISO 27001, SOC 2, and HIPAA. This is where you assess, implement, and track control effectiveness.",
     whatToDo: [
       "Review control implementation status across frameworks",
       "Identify and prioritize control gaps",
@@ -77,7 +69,8 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
   "/evidence-library": {
     pageId: "evidence",
     title: "Evidence Hub",
-    whyHere: "Collect, organize, and attest evidence for compliance controls. Each evidence item can be cryptographically hashed for tamper-proof audit trails.",
+    whyHere:
+      "Collect, organize, and attest evidence for compliance controls. Each evidence item can be cryptographically hashed for tamper-proof audit trails.",
     whatToDo: [
       "Upload or collect evidence for assigned controls",
       "Set up automated evidence collection schedules",
@@ -94,7 +87,8 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
   "/audit-readiness": {
     pageId: "audit",
     title: "Audit Hub",
-    whyHere: "Prepare for certification audits (ISO 27001, SOC 2, HIPAA). Track audit readiness, manage findings, run pre-flight checks, and export audit packages.",
+    whyHere:
+      "Prepare for certification audits (ISO 27001, SOC 2, HIPAA). Track audit readiness, manage findings, run pre-flight checks, and export audit packages.",
     whatToDo: [
       "Run pre-flight readiness scan to identify blockers",
       "Review and address open audit findings",
@@ -111,7 +105,8 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
   "/mica-dora": {
     pageId: "mica_dora",
     title: "MiCA & DORA Hub",
-    whyHere: "Understand and manage your obligations under the EU Markets in Crypto-Assets Regulation (MiCA) and Digital Operational Resilience Act (DORA).",
+    whyHere:
+      "Understand and manage your obligations under the EU Markets in Crypto-Assets Regulation (MiCA) and Digital Operational Resilience Act (DORA).",
     whatToDo: [
       "Assess which MiCA classification applies to your organization",
       "Review DORA operational resilience requirements",
@@ -123,12 +118,18 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
       "DORA requires ICT risk management framework documentation",
       "CASP authorization application should be started early — the process takes months",
     ],
-    relatedFeatureIds: ["casp_licensing", "mica_white_papers", "market_surveillance", "incident_hub"],
+    relatedFeatureIds: [
+      "casp_licensing",
+      "mica_white_papers",
+      "market_surveillance",
+      "incident_hub",
+    ],
   },
   "/stablecoin-reserves": {
     pageId: "stablecoin_reserves",
     title: "Stablecoin Reserves",
-    whyHere: "Monitor and attest stablecoin reserve backing. GENIUS Act requires 1:1 reserve backing with permitted assets held by qualified custodians.",
+    whyHere:
+      "Monitor and attest stablecoin reserve backing. GENIUS Act requires 1:1 reserve backing with permitted assets held by qualified custodians.",
     whatToDo: [
       "Check current reserve-to-liability ratio",
       "Review asset composition against permitted categories",
@@ -145,7 +146,8 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
   "/smart-contract-audit": {
     pageId: "smart_contracts",
     title: "Smart Contract Audit",
-    whyHere: "Manage the security audit lifecycle for your smart contracts. Track audit firms, findings, remediation, and re-audit cycles.",
+    whyHere:
+      "Manage the security audit lifecycle for your smart contracts. Track audit firms, findings, remediation, and re-audit cycles.",
     whatToDo: [
       "Submit contracts for audit by registered firms",
       "Review and prioritize audit findings",
@@ -157,12 +159,18 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
       "Critical findings should be remediated and re-verified before launch",
       "Store audit reports in the Evidence Hub for compliance documentation",
     ],
-    relatedFeatureIds: ["protocol_playbooks", "defi_risk_playbooks", "evidence_hub", "vulnerability_management"],
+    relatedFeatureIds: [
+      "protocol_playbooks",
+      "defi_risk_playbooks",
+      "evidence_hub",
+      "vulnerability_management",
+    ],
   },
   "/casp-licensing": {
     pageId: "casp_licensing",
     title: "CASP Licensing",
-    whyHere: "Manage your Crypto Asset Service Provider licensing application. Track application progress, required documentation, and regulatory milestones.",
+    whyHere:
+      "Manage your Crypto Asset Service Provider licensing application. Track application progress, required documentation, and regulatory milestones.",
     whatToDo: [
       "Complete the licensing application checklist",
       "Upload required governance and capital documentation",
@@ -179,7 +187,8 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
   "/policy-workspace": {
     pageId: "policies",
     title: "Policy Workspace",
-    whyHere: "Create, manage, and version your compliance policies. Policies form the foundation of your compliance program and are required evidence for audits.",
+    whyHere:
+      "Create, manage, and version your compliance policies. Policies form the foundation of your compliance program and are required evidence for audits.",
     whatToDo: [
       "Draft and publish required policies for your frameworks",
       "Review and update existing policies on schedule",
@@ -196,7 +205,8 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
   "/data-inventory": {
     pageId: "data_landscape",
     title: "Data Landscape",
-    whyHere: "Map your organization's data processing activities, data flows, and data categories. This is the foundation for your privacy program.",
+    whyHere:
+      "Map your organization's data processing activities, data flows, and data categories. This is the foundation for your privacy program.",
     whatToDo: [
       "Catalog all personal data processing activities",
       "Map data flows between systems and third parties",
@@ -213,7 +223,8 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
   "/consent-hub": {
     pageId: "consent",
     title: "Consent Hub",
-    whyHere: "Manage consent collection, preferences, and cookie consent across your digital properties. Required for GDPR, CCPA, and ePrivacy compliance.",
+    whyHere:
+      "Manage consent collection, preferences, and cookie consent across your digital properties. Required for GDPR, CCPA, and ePrivacy compliance.",
     whatToDo: [
       "Configure consent collection mechanisms",
       "Review consent rates and opt-in/opt-out trends",
@@ -230,7 +241,8 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
   "/incident-hub": {
     pageId: "incident_hub",
     title: "Incident Hub",
-    whyHere: "Detect, respond to, and manage security and privacy incidents. Includes breach notification workflows for GDPR, HIPAA, and other frameworks.",
+    whyHere:
+      "Detect, respond to, and manage security and privacy incidents. Includes breach notification workflows for GDPR, HIPAA, and other frameworks.",
     whatToDo: [
       "Log and triage new incidents",
       "Assess breach severity and notification obligations",
@@ -242,12 +254,18 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
       "Document all incident response actions as evidence",
       "Conduct post-incident reviews and update the improvement register",
     ],
-    relatedFeatureIds: ["controls_risk", "remediation_capa", "evidence_hub", "continual_improvement"],
+    relatedFeatureIds: [
+      "controls_risk",
+      "remediation_capa",
+      "evidence_hub",
+      "continual_improvement",
+    ],
   },
   "/bsa-aml": {
     pageId: "bsa_aml",
     title: "BSA/AML Compliance",
-    whyHere: "Manage Bank Secrecy Act and anti-money laundering compliance for digital asset operations. Includes KYC/CDD, SAR filing, and sanctions screening.",
+    whyHere:
+      "Manage Bank Secrecy Act and anti-money laundering compliance for digital asset operations. Includes KYC/CDD, SAR filing, and sanctions screening.",
     whatToDo: [
       "Review KYC/CDD procedures and thresholds",
       "Monitor suspicious activity and file SARs",
@@ -259,12 +277,18 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
       "SAR filing has strict timelines — automate detection where possible",
       "Sanctions screening must cover OFAC SDN, consolidated, and sectoral lists",
     ],
-    relatedFeatureIds: ["stablecoin_reserves", "casp_licensing", "vasp_travel_rule", "training_competence"],
+    relatedFeatureIds: [
+      "stablecoin_reserves",
+      "casp_licensing",
+      "vasp_travel_rule",
+      "training_competence",
+    ],
   },
   "/travel-rule": {
     pageId: "vasp_travel_rule",
     title: "VASP & Travel Rule",
-    whyHere: "Implement FATF Travel Rule messaging for cross-border crypto transfers. Manage VASP counterparty information exchange.",
+    whyHere:
+      "Implement FATF Travel Rule messaging for cross-border crypto transfers. Manage VASP counterparty information exchange.",
     whatToDo: [
       "Configure travel rule messaging protocols",
       "Manage VASP counterparty registry",
@@ -276,12 +300,18 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
       "Ensure counterparty VASP verification before processing transfers",
       "Integrate with TRISA or other travel rule protocols for automated messaging",
     ],
-    relatedFeatureIds: ["bsa_aml", "casp_licensing", "market_surveillance", "regulatory_intelligence"],
+    relatedFeatureIds: [
+      "bsa_aml",
+      "casp_licensing",
+      "market_surveillance",
+      "regulatory_intelligence",
+    ],
   },
   "/vendor-management": {
     pageId: "third_party_risk",
     title: "Third-Party Risk Operations",
-    whyHere: "Manage vendor inventory, due diligence assessments, custody arrangements, and ongoing monitoring of third-party processors.",
+    whyHere:
+      "Manage vendor inventory, due diligence assessments, custody arrangements, and ongoing monitoring of third-party processors.",
     whatToDo: [
       "Maintain vendor inventory with risk classifications",
       "Conduct due diligence assessments for new vendors",
@@ -298,7 +328,8 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
   "/training": {
     pageId: "training_competence",
     title: "Training & Competence",
-    whyHere: "Manage compliance training programs, track completion, and assess competence across your organization.",
+    whyHere:
+      "Manage compliance training programs, track completion, and assess competence across your organization.",
     whatToDo: [
       "Assign training courses to team members",
       "Track completion rates and deadlines",
@@ -315,7 +346,8 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
   "/ai-assistant": {
     pageId: "ai_copilot",
     title: "Halo",
-    whyHere: "Your AI compliance guide. Ask questions about regulations, get implementation guidance, or analyze your compliance posture.",
+    whyHere:
+      "Your AI compliance guide. Ask questions about regulations, get implementation guidance, or analyze your compliance posture.",
     whatToDo: [
       "Ask compliance questions in natural language",
       "Get implementation guidance for specific controls",
@@ -332,7 +364,8 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
   "/regulatory-intelligence": {
     pageId: "regulatory_intelligence",
     title: "Regulatory Intelligence",
-    whyHere: "Monitor regulatory changes, predictions, and their impact on your compliance program. Stay ahead of new requirements.",
+    whyHere:
+      "Monitor regulatory changes, predictions, and their impact on your compliance program. Stay ahead of new requirements.",
     whatToDo: [
       "Review recent regulatory updates for your frameworks",
       "Assess impact of regulatory changes on your controls",
@@ -350,10 +383,12 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
 
 function getCurrentFeature(pathname: string): Feature | undefined {
   const basePath = pathname.split("?")[0];
-  return featureRegistry.find((f) => {
-    const featurePath = f.url.split("?")[0];
-    return basePath === featurePath || basePath.startsWith(featurePath + "/");
-  }) || featureRegistry.find((f) => f.url === pathname);
+  return (
+    featureRegistry.find((f) => {
+      const featurePath = f.url.split("?")[0];
+      return basePath === featurePath || basePath.startsWith(featurePath + "/");
+    }) || featureRegistry.find((f) => f.url === pathname)
+  );
 }
 
 export function ContextualHelpButton() {
@@ -365,16 +400,14 @@ export function ContextualHelpButton() {
 
   if (!helpContent && !currentFeature) return null;
 
-  const workflowPaths = currentFeature
-    ? getWorkflowPathsForFeature(currentFeature.id)
-    : [];
+  const workflowPaths = currentFeature ? getWorkflowPathsForFeature(currentFeature.id) : [];
 
   const relatedFeatures = (helpContent?.relatedFeatureIds || [])
     .map((id) => featureRegistry.find((f) => f.id === id))
     .filter(Boolean) as Feature[];
 
-  const archetypeTip = archetype?.helpTips?.find((tip) =>
-    currentFeature && archetype.primaryFeatureIds.includes(currentFeature.id)
+  const archetypeTip = archetype?.helpTips?.find(
+    (tip) => currentFeature && archetype.primaryFeatureIds.includes(currentFeature.id),
   );
 
   return (
@@ -445,7 +478,9 @@ export function ContextualHelpButton() {
             )}
 
             {archetypeTip && (
-              <div className={cn("p-3 rounded-lg border", archetype?.borderColor, archetype?.bgColor)}>
+              <div
+                className={cn("p-3 rounded-lg border", archetype?.borderColor, archetype?.bgColor)}
+              >
                 <p className="text-xs font-medium flex items-center gap-1.5 mb-1">
                   <Sparkles className={cn("h-3.5 w-3.5", archetype?.color)} />
                   Tip for {archetype?.title}
@@ -497,7 +532,9 @@ export function ContextualHelpButton() {
                         <FeatureIcon className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                         <div className="flex-1 min-w-0">
                           <span className="text-sm font-medium">{feature.shortTitle}</span>
-                          <p className="text-[11px] text-muted-foreground truncate">{feature.description}</p>
+                          <p className="text-[11px] text-muted-foreground truncate">
+                            {feature.description}
+                          </p>
                         </div>
                         <ArrowRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                       </Link>

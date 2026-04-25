@@ -110,7 +110,8 @@ export function usePartnerArchetype() {
   }, [selectedArchetype]);
 
   const featureSet = useMemo(() => {
-    if (!selectedArchetype) return { primary: [] as string[], secondary: [] as string[], all: [] as string[] };
+    if (!selectedArchetype)
+      return { primary: [] as string[], secondary: [] as string[], all: [] as string[] };
     return getPartnerArchetypeFeatures(selectedArchetype);
   }, [selectedArchetype]);
 
@@ -119,7 +120,7 @@ export function usePartnerArchetype() {
       if (!selectedArchetype || showAllFeatures) return true;
       return featureSet.all.includes(href);
     },
-    [selectedArchetype, showAllFeatures, featureSet]
+    [selectedArchetype, showAllFeatures, featureSet],
   );
 
   return {

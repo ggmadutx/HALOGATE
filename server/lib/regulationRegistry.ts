@@ -51,7 +51,8 @@ REGULATION_REGISTRY.set("GDPR", {
   ],
   validate(code: string): boolean {
     const recitalMatch = code.match(/^Recital\s*(\d+)/i);
-    if (recitalMatch) return parseInt(recitalMatch[1], 10) >= 1 && parseInt(recitalMatch[1], 10) <= 173;
+    if (recitalMatch)
+      return parseInt(recitalMatch[1], 10) >= 1 && parseInt(recitalMatch[1], 10) <= 173;
     const artMatch = code.match(/(\d+)/);
     if (artMatch) return parseInt(artMatch[1], 10) >= 1 && parseInt(artMatch[1], 10) <= 99;
     return false;
@@ -61,10 +62,7 @@ REGULATION_REGISTRY.set("GDPR", {
 REGULATION_REGISTRY.set("CCPA", {
   name: "California Consumer Privacy Act / CPRA",
   description: "California privacy law, Sections 1798.100-1798.199",
-  validPatterns: [
-    /\b(?:Section|§|Sec\.?)\s*1798\.(\d{3})/gi,
-    /\b1798\.(\d{3})/gi,
-  ],
+  validPatterns: [/\b(?:Section|§|Sec\.?)\s*1798\.(\d{3})/gi, /\b1798\.(\d{3})/gi],
   validate(code: string): boolean {
     const m = code.match(/1798\.(\d{3})/);
     if (m) {
@@ -100,10 +98,7 @@ REGULATION_REGISTRY.set("HIPAA", {
 REGULATION_REGISTRY.set("SOC2", {
   name: "SOC 2 Trust Services Criteria",
   description: "AICPA SOC 2 criteria: CC1-CC9, A1, C1, PI1, P1",
-  validPatterns: [
-    /\bCC([1-9])(?:\.(\d{1,2}))?/gi,
-    /\b(A1|C1|PI1|P1)(?:\.(\d{1,2}))?/gi,
-  ],
+  validPatterns: [/\bCC([1-9])(?:\.(\d{1,2}))?/gi, /\b(A1|C1|PI1|P1)(?:\.(\d{1,2}))?/gi],
   validate(code: string): boolean {
     const ccMatch = code.match(/CC(\d)/i);
     if (ccMatch) {
@@ -118,9 +113,7 @@ REGULATION_REGISTRY.set("SOC2", {
 REGULATION_REGISTRY.set("ISO27001", {
   name: "ISO/IEC 27001 Information Security",
   description: "Annex A controls A.5-A.18 (2013) / A.5-A.8 (2022)",
-  validPatterns: [
-    /\b(?:Annex\s*)?A\.(\d{1,2})(?:\.(\d{1,2})(?:\.(\d{1,2}))?)?/gi,
-  ],
+  validPatterns: [/\b(?:Annex\s*)?A\.(\d{1,2})(?:\.(\d{1,2})(?:\.(\d{1,2}))?)?/gi],
   validate(code: string): boolean {
     const m = code.match(/A\.(\d+)/i);
     if (m) {
@@ -135,9 +128,7 @@ REGULATION_REGISTRY.set("MiCA", {
   name: "Markets in Crypto-Assets Regulation",
   description: "EU crypto regulation with Articles 1-149",
   maxArticleNum: 149,
-  validPatterns: [
-    /\bArt(?:icle)?\.?\s*(\d{1,3})/gi,
-  ],
+  validPatterns: [/\bArt(?:icle)?\.?\s*(\d{1,3})/gi],
   validate(code: string): boolean {
     const m = code.match(/(\d+)/);
     if (m) {
@@ -152,9 +143,7 @@ REGULATION_REGISTRY.set("DORA", {
   name: "Digital Operational Resilience Act",
   description: "EU ICT resilience regulation with Articles 1-56",
   maxArticleNum: 56,
-  validPatterns: [
-    /\bArt(?:icle)?\.?\s*(\d{1,3})/gi,
-  ],
+  validPatterns: [/\bArt(?:icle)?\.?\s*(\d{1,3})/gi],
   validate(code: string): boolean {
     const m = code.match(/(\d+)/);
     if (m) {
@@ -169,9 +158,7 @@ REGULATION_REGISTRY.set("NIS2", {
   name: "NIS 2 Directive",
   description: "EU network and information security directive, Articles 1-46",
   maxArticleNum: 46,
-  validPatterns: [
-    /\bArt(?:icle)?\.?\s*(\d{1,2})(?:\.(\d{1,2}))?(?:\s*\([a-z]\))*/gi,
-  ],
+  validPatterns: [/\bArt(?:icle)?\.?\s*(\d{1,2})(?:\.(\d{1,2}))?(?:\s*\([a-z]\))*/gi],
   validate(code: string): boolean {
     const m = code.match(/(\d+)/);
     if (m) {
@@ -186,10 +173,7 @@ REGULATION_REGISTRY.set("EU_AI_Act", {
   name: "EU Artificial Intelligence Act",
   description: "EU AI regulation with Articles 1-85 and Recitals",
   maxArticleNum: 85,
-  validPatterns: [
-    /\bArt(?:icle)?\.?\s*(\d{1,3})/gi,
-    /\bRecital\s*(\d{1,3})/gi,
-  ],
+  validPatterns: [/\bArt(?:icle)?\.?\s*(\d{1,3})/gi, /\bRecital\s*(\d{1,3})/gi],
   validate(code: string): boolean {
     const recitalMatch = code.match(/^Recital\s*(\d+)/i);
     if (recitalMatch) return parseInt(recitalMatch[1], 10) >= 1;
@@ -205,9 +189,7 @@ REGULATION_REGISTRY.set("EU_AI_Act", {
 REGULATION_REGISTRY.set("PCI-DSS", {
   name: "Payment Card Industry Data Security Standard",
   description: "PCI DSS Requirements 1-12",
-  validPatterns: [
-    /\bReq(?:uirement)?\.?\s*(\d{1,2})(?:\.(\d{1,2})(?:\.(\d{1,2}))?)?/gi,
-  ],
+  validPatterns: [/\bReq(?:uirement)?\.?\s*(\d{1,2})(?:\.(\d{1,2})(?:\.(\d{1,2}))?)?/gi],
   validate(code: string): boolean {
     const m = code.match(/(\d+)/);
     if (m) {
@@ -221,9 +203,7 @@ REGULATION_REGISTRY.set("PCI-DSS", {
 REGULATION_REGISTRY.set("NIST_CSF", {
   name: "NIST Cybersecurity Framework",
   description: "NIST CSF categories: ID, PR, DE, RS, RC",
-  validPatterns: [
-    /\b(ID|PR|DE|RS|RC)\.[A-Z]{2}(?:-\d{1,2})?/gi,
-  ],
+  validPatterns: [/\b(ID|PR|DE|RS|RC)\.[A-Z]{2}(?:-\d{1,2})?/gi],
   validate(code: string): boolean {
     return /^(ID|PR|DE|RS|RC)\./i.test(code);
   },
@@ -231,12 +211,34 @@ REGULATION_REGISTRY.set("NIST_CSF", {
 
 REGULATION_REGISTRY.set("NIST_800_53", {
   name: "NIST SP 800-53 Security Controls",
-  description: "NIST 800-53 control families: AC, AT, AU, CA, CM, CP, IA, IR, MA, MP, PE, PL, PM, PS, PT, RA, SA, SC, SI, SR",
+  description:
+    "NIST 800-53 control families: AC, AT, AU, CA, CM, CP, IA, IR, MA, MP, PE, PL, PM, PS, PT, RA, SA, SC, SI, SR",
   validPatterns: [
     /\b(AC|AT|AU|CA|CM|CP|IA|IR|MA|MP|PE|PL|PM|PS|PT|RA|SA|SC|SI|SR)-(\d{1,2})(?:\((\d{1,2})\))?/gi,
   ],
   validate(code: string): boolean {
-    const families = ["AC", "AT", "AU", "CA", "CM", "CP", "IA", "IR", "MA", "MP", "PE", "PL", "PM", "PS", "PT", "RA", "SA", "SC", "SI", "SR"];
+    const families = [
+      "AC",
+      "AT",
+      "AU",
+      "CA",
+      "CM",
+      "CP",
+      "IA",
+      "IR",
+      "MA",
+      "MP",
+      "PE",
+      "PL",
+      "PM",
+      "PS",
+      "PT",
+      "RA",
+      "SA",
+      "SC",
+      "SI",
+      "SR",
+    ];
     const m = code.match(/^([A-Z]{2})-/i);
     if (m) return families.includes(m[1].toUpperCase());
     return false;
@@ -247,9 +249,7 @@ REGULATION_REGISTRY.set("LGPD", {
   name: "Lei Geral de Proteção de Dados (Brazil)",
   description: "Brazilian data protection law with Articles 1-65",
   maxArticleNum: 65,
-  validPatterns: [
-    /\bArt(?:icle|igo)?\.?\s*(\d{1,2})/gi,
-  ],
+  validPatterns: [/\bArt(?:icle|igo)?\.?\s*(\d{1,2})/gi],
   validate(code: string): boolean {
     const m = code.match(/(\d+)/);
     if (m) {
@@ -263,10 +263,7 @@ REGULATION_REGISTRY.set("LGPD", {
 REGULATION_REGISTRY.set("PIPEDA", {
   name: "Personal Information Protection and Electronic Documents Act (Canada)",
   description: "Canadian privacy law with Principles 1-10",
-  validPatterns: [
-    /\bPrinciple\s*(\d{1,2})/gi,
-    /\bSchedule\s*1/gi,
-  ],
+  validPatterns: [/\bPrinciple\s*(\d{1,2})/gi, /\bSchedule\s*1/gi],
   validate(code: string): boolean {
     const m = code.match(/Principle\s*(\d+)/i);
     if (m) {
@@ -281,9 +278,7 @@ REGULATION_REGISTRY.set("PIPEDA", {
 REGULATION_REGISTRY.set("PDPA", {
   name: "Personal Data Protection Act (Singapore)",
   description: "Singapore data protection act – Sections and Parts",
-  validPatterns: [
-    /\b(?:Section|Part)\s*(\d{1,3})/gi,
-  ],
+  validPatterns: [/\b(?:Section|Part)\s*(\d{1,3})/gi],
   validate(code: string): boolean {
     const m = code.match(/(\d+)/);
     if (m) {
@@ -297,9 +292,7 @@ REGULATION_REGISTRY.set("PDPA", {
 REGULATION_REGISTRY.set("APPI", {
   name: "Act on the Protection of Personal Information (Japan)",
   description: "Japanese data protection law – Articles",
-  validPatterns: [
-    /\bArt(?:icle)?\.?\s*(\d{1,3})/gi,
-  ],
+  validPatterns: [/\bArt(?:icle)?\.?\s*(\d{1,3})/gi],
   validate(code: string): boolean {
     const m = code.match(/(\d+)/);
     if (m) {
@@ -313,9 +306,7 @@ REGULATION_REGISTRY.set("APPI", {
 REGULATION_REGISTRY.set("POPIA", {
   name: "Protection of Personal Information Act (South Africa)",
   description: "South African data protection law – Sections",
-  validPatterns: [
-    /\b(?:Section|§)\s*(\d{1,3})/gi,
-  ],
+  validPatterns: [/\b(?:Section|§)\s*(\d{1,3})/gi],
   validate(code: string): boolean {
     const m = code.match(/(\d+)/);
     if (m) {
@@ -330,10 +321,7 @@ REGULATION_REGISTRY.set("NDPA", {
   name: "Nigeria Data Protection Act 2023",
   description: "Nigerian data protection law (replacing NDPR 2019) – Sections 1-64",
   maxArticleNum: 64,
-  validPatterns: [
-    /\b(?:Section|§|Sec\.?)\s*(\d{1,3})/gi,
-    /\bPart\s+([IVX]+)/gi,
-  ],
+  validPatterns: [/\b(?:Section|§|Sec\.?)\s*(\d{1,3})/gi, /\bPart\s+([IVX]+)/gi],
   validate(code: string): boolean {
     const m = code.match(/(\d+)/);
     if (m) {
@@ -348,9 +336,7 @@ REGULATION_REGISTRY.set("KE-DPA", {
   name: "Kenya Data Protection Act 2019",
   description: "Kenyan data protection law – Sections 1-72",
   maxArticleNum: 72,
-  validPatterns: [
-    /\b(?:Section|§|Sec\.?)\s*(\d{1,3})/gi,
-  ],
+  validPatterns: [/\b(?:Section|§|Sec\.?)\s*(\d{1,3})/gi],
   validate(code: string): boolean {
     const m = code.match(/(\d+)/);
     if (m) {
@@ -365,9 +351,7 @@ REGULATION_REGISTRY.set("GH-DPA", {
   name: "Ghana Data Protection Act 2012 (Act 843)",
   description: "Ghanaian data protection law – Sections 1-64",
   maxArticleNum: 64,
-  validPatterns: [
-    /\b(?:Section|§|Sec\.?)\s*(\d{1,3})/gi,
-  ],
+  validPatterns: [/\b(?:Section|§|Sec\.?)\s*(\d{1,3})/gi],
   validate(code: string): boolean {
     const m = code.match(/(\d+)/);
     if (m) {
@@ -381,41 +365,32 @@ REGULATION_REGISTRY.set("GH-DPA", {
 REGULATION_REGISTRY.set("NG-SEC-VASP", {
   name: "Nigeria SEC VASP/ARIP Licensing",
   description: "SEC Nigeria virtual asset service provider regulations under ISA 2025",
-  validPatterns: [
-    /\b(?:Rule|Regulation|Sec\.?|Section)\s*(\d{1,3})/gi,
-  ],
+  validPatterns: [/\b(?:Rule|Regulation|Sec\.?|Section)\s*(\d{1,3})/gi],
 });
 
 REGULATION_REGISTRY.set("KE-VASP", {
   name: "Kenya VASP Act 2025",
   description: "Kenya virtual asset service provider regulation under CBK/CMA dual oversight",
-  validPatterns: [
-    /\b(?:Section|§|Sec\.?)\s*(\d{1,3})/gi,
-  ],
+  validPatterns: [/\b(?:Section|§|Sec\.?)\s*(\d{1,3})/gi],
 });
 
 REGULATION_REGISTRY.set("ZA-FSCA", {
   name: "South Africa FSCA Crypto Asset Licensing",
   description: "FSCA regulation of crypto assets under General Notice 1350 and FAIS Act",
-  validPatterns: [
-    /\b(?:Section|§|Sec\.?|Notice)\s*(\d{1,4})/gi,
-  ],
+  validPatterns: [/\b(?:Section|§|Sec\.?|Notice)\s*(\d{1,4})/gi],
 });
 
 REGULATION_REGISTRY.set("AU-AI-Strategy", {
   name: "AU Continental AI Strategy",
   description: "African Union Continental AI Strategy endorsed July 2024",
-  validPatterns: [
-    /\b(?:Principle|Pillar|Goal|Section)\s*(\d{1,2})/gi,
-  ],
+  validPatterns: [/\b(?:Principle|Pillar|Goal|Section)\s*(\d{1,2})/gi],
 });
 
 REGULATION_REGISTRY.set("NG-AI-Commission", {
   name: "Nigeria AI Commission Bill (Senate Bill 731)",
-  description: "Nigerian AI governance bill – passed Senate committee review 2025; advancing through legislative process as of Q1 2026. Expected enactment 2026.",
-  validPatterns: [
-    /\b(?:Section|§|Sec\.?)\s*(\d{1,3})/gi,
-  ],
+  description:
+    "Nigerian AI governance bill – passed Senate committee review 2025; advancing through legislative process as of Q1 2026. Expected enactment 2026.",
+  validPatterns: [/\b(?:Section|§|Sec\.?)\s*(\d{1,3})/gi],
 });
 
 // ---------------------------------------------------------------------------
@@ -424,7 +399,8 @@ REGULATION_REGISTRY.set("NG-AI-Commission", {
 
 REGULATION_REGISTRY.set("MU-VAITOS", {
   name: "Mauritius VAITOS Act 2021 (Financial Services Commission)",
-  description: "Mauritius Virtual Asset and Initial Token Offering Services Act 2021 – Sections and FSC rules. EU GDPR adequacy decision holder, primary Africa→EU bridge jurisdiction.",
+  description:
+    "Mauritius Virtual Asset and Initial Token Offering Services Act 2021 – Sections and FSC rules. EU GDPR adequacy decision holder, primary Africa→EU bridge jurisdiction.",
   maxArticleNum: 60,
   validPatterns: [
     /\b(?:Section|§|Sec\.?)\s*(\d{1,3})/gi,
@@ -444,9 +420,7 @@ REGULATION_REGISTRY.set("MICA-TC", {
   name: "MiCA Third-Country Access (Articles 59-61)",
   description: "EU MiCA third-country firm access framework – Articles 59-61, 60(1)-(5), 61(1)-(2)",
   maxArticleNum: 61,
-  validPatterns: [
-    /\bArt(?:icle)?\.?\s*(\d{1,3})/gi,
-  ],
+  validPatterns: [/\bArt(?:icle)?\.?\s*(\d{1,3})/gi],
   validate(code: string): boolean {
     const m = code.match(/(\d+)/);
     if (m) {
@@ -459,19 +433,16 @@ REGULATION_REGISTRY.set("MICA-TC", {
 
 REGULATION_REGISTRY.set("MU-GDPR-ADEQUACY", {
   name: "EU Commission GDPR Adequacy Decision — Mauritius",
-  description: "EU Commission adequacy decision for Mauritius (2018, confirmed 2023). Enables free EU↔Mauritius personal data flows without SCCs.",
-  validPatterns: [
-    /\b(?:Adequacy\s*Decision|Commission\s*Decision)\s*(2018\/[\d]+|2023\/[\d]+)?/gi,
-  ],
+  description:
+    "EU Commission adequacy decision for Mauritius (2018, confirmed 2023). Enables free EU↔Mauritius personal data flows without SCCs.",
+  validPatterns: [/\b(?:Adequacy\s*Decision|Commission\s*Decision)\s*(2018\/[\d]+|2023\/[\d]+)?/gi],
 });
 
 REGULATION_REGISTRY.set("FATF-REC16", {
   name: "FATF Recommendation 16 — Travel Rule",
-  description: "FATF Recommendation 16 on wire transfer rules for virtual asset transfers, applicable across US (FinCEN), EU (MiCA/TFR), and African (VAITOS/FSCA/KE-VASP) jurisdictions.",
-  validPatterns: [
-    /\b(?:Recommendation|Rec\.?)\s*16/gi,
-    /\bR\.?16/gi,
-  ],
+  description:
+    "FATF Recommendation 16 on wire transfer rules for virtual asset transfers, applicable across US (FinCEN), EU (MiCA/TFR), and African (VAITOS/FSCA/KE-VASP) jurisdictions.",
+  validPatterns: [/\b(?:Recommendation|Rec\.?)\s*16/gi, /\bR\.?16/gi],
 });
 
 // ---------------------------------------------------------------------------
@@ -479,14 +450,14 @@ REGULATION_REGISTRY.set("FATF-REC16", {
 // ---------------------------------------------------------------------------
 
 const REGULATION_ALIASES: Record<string, string> = {
-  "CPRA": "CCPA",
+  CPRA: "CCPA",
   "SOC 2": "SOC2",
   "SOC2 TYPE II": "SOC2",
   "SOC 2 TYPE II": "SOC2",
   "ISO 27001": "ISO27001",
   "ISO/IEC 27001": "ISO27001",
   "PCI DSS": "PCI-DSS",
-  "PCIDSS": "PCI-DSS",
+  PCIDSS: "PCI-DSS",
   "PCI-DSS V4": "PCI-DSS",
   "NIST CSF": "NIST_CSF",
   "NIST CYBERSECURITY FRAMEWORK": "NIST_CSF",
@@ -496,19 +467,19 @@ const REGULATION_ALIASES: Record<string, string> = {
   "EU AI ACT": "EU_AI_Act",
   "AI ACT": "EU_AI_Act",
   "NIS 2": "NIS2",
-  "MICA": "MiCA",
-  "NDPR": "NDPA",
+  MICA: "MiCA",
+  NDPR: "NDPA",
   "NIGERIA DATA PROTECTION ACT": "NDPA",
   "KENYA DPA": "KE-DPA",
   "KENYA DATA PROTECTION ACT": "KE-DPA",
   "GHANA DPA": "GH-DPA",
   "GHANA DATA PROTECTION ACT": "GH-DPA",
-  "FSCA": "ZA-FSCA",
+  FSCA: "ZA-FSCA",
   "AU AI STRATEGY": "AU-AI-Strategy",
   "AFRICAN UNION AI": "AU-AI-Strategy",
   "NIGERIA AI COMMISSION": "NG-AI-Commission",
   // Africa–EU Bridge aliases
-  "VAITOS": "MU-VAITOS",
+  VAITOS: "MU-VAITOS",
   "MAURITIUS VAITOS": "MU-VAITOS",
   "MAURITIUS FSC": "MU-VAITOS",
   "MU VAITOS": "MU-VAITOS",
@@ -590,7 +561,10 @@ export function extractCitations(text: string): ExtractedCitation[] {
   const seen = new Set<string>();
 
   const patterns: { regulation: string; regex: RegExp; codeGroup?: number }[] = [
-    { regulation: "GDPR", regex: /\bGDPR\s+Art(?:icle)?\.?\s*(\d{1,3}(?:\s*\(\d+\))*(?:\s*\([a-z]\))*)/gi },
+    {
+      regulation: "GDPR",
+      regex: /\bGDPR\s+Art(?:icle)?\.?\s*(\d{1,3}(?:\s*\(\d+\))*(?:\s*\([a-z]\))*)/gi,
+    },
     { regulation: "GDPR", regex: /\bGDPR\s+Recital\s*(\d{1,3})/gi },
 
     { regulation: "CCPA", regex: /\b(?:CCPA|CPRA)\s+(?:Section|§|Sec\.?)\s*(1798\.\d{3})/gi },
@@ -603,26 +577,46 @@ export function extractCitations(text: string): ExtractedCitation[] {
     { regulation: "SOC2", regex: /\b(CC[1-9](?:\.\d{1,2})?)/gi },
     { regulation: "SOC2", regex: /\b((?:A1|C1|PI1|P1)(?:\.\d{1,2})?)/gi },
 
-    { regulation: "ISO27001", regex: /\bISO\s*27001\s+(?:Annex\s*)?A\.(\d{1,2}(?:\.\d{1,2}(?:\.\d{1,2})?)?)/gi },
+    {
+      regulation: "ISO27001",
+      regex: /\bISO\s*27001\s+(?:Annex\s*)?A\.(\d{1,2}(?:\.\d{1,2}(?:\.\d{1,2})?)?)/gi,
+    },
     { regulation: "ISO27001", regex: /\bAnnex\s*A\.(\d{1,2}(?:\.\d{1,2}(?:\.\d{1,2})?)?)/gi },
 
     { regulation: "MiCA", regex: /\bMiCA\s+Art(?:icle)?\.?\s*(\d{1,3})/gi },
 
     { regulation: "DORA", regex: /\bDORA\s+Art(?:icle)?\.?\s*(\d{1,3})/gi },
 
-    { regulation: "NIS2", regex: /\bNIS\s*2\s+Art(?:icle)?\.?\s*(\d{1,2}(?:\.\d{1,2})?(?:\s*\([a-z]\))*)/gi },
+    {
+      regulation: "NIS2",
+      regex: /\bNIS\s*2\s+Art(?:icle)?\.?\s*(\d{1,2}(?:\.\d{1,2})?(?:\s*\([a-z]\))*)/gi,
+    },
 
     { regulation: "EU_AI_Act", regex: /\b(?:EU\s*)?AI\s*Act\s+Art(?:icle)?\.?\s*(\d{1,3})/gi },
     { regulation: "EU_AI_Act", regex: /\b(?:EU\s*)?AI\s*Act\s+Recital\s*(\d{1,3})/gi },
 
-    { regulation: "PCI-DSS", regex: /\bPCI[\s-]*DSS\s+Req(?:uirement)?\.?\s*(\d{1,2}(?:\.\d{1,2}(?:\.\d{1,2})?)?)/gi },
-    { regulation: "PCI-DSS", regex: /\bReq(?:uirement)?\s+(\d{1,2}(?:\.\d{1,2}(?:\.\d{1,2})?)?)/gi },
+    {
+      regulation: "PCI-DSS",
+      regex: /\bPCI[\s-]*DSS\s+Req(?:uirement)?\.?\s*(\d{1,2}(?:\.\d{1,2}(?:\.\d{1,2})?)?)/gi,
+    },
+    {
+      regulation: "PCI-DSS",
+      regex: /\bReq(?:uirement)?\s+(\d{1,2}(?:\.\d{1,2}(?:\.\d{1,2})?)?)/gi,
+    },
 
     { regulation: "NIST_CSF", regex: /\bNIST\s+CSF\s+((ID|PR|DE|RS|RC)\.[A-Z]{2}(?:-\d{1,2})?)/gi },
     { regulation: "NIST_CSF", regex: /\b((ID|PR|DE|RS|RC)\.[A-Z]{2}-\d{1,2})/gi },
 
-    { regulation: "NIST_800_53", regex: /\bNIST\s+(?:SP\s*)?800-53\s+((AC|AT|AU|CA|CM|CP|IA|IR|MA|MP|PE|PL|PM|PS|PT|RA|SA|SC|SI|SR)-\d{1,2}(?:\(\d{1,2}\))?)/gi },
-    { regulation: "NIST_800_53", regex: /\b((AC|AT|AU|CA|CM|CP|IA|IR|MA|MP|PE|PL|PM|PS|PT|RA|SA|SC|SI|SR)-\d{1,2}(?:\(\d{1,2}\))?)/gi },
+    {
+      regulation: "NIST_800_53",
+      regex:
+        /\bNIST\s+(?:SP\s*)?800-53\s+((AC|AT|AU|CA|CM|CP|IA|IR|MA|MP|PE|PL|PM|PS|PT|RA|SA|SC|SI|SR)-\d{1,2}(?:\(\d{1,2}\))?)/gi,
+    },
+    {
+      regulation: "NIST_800_53",
+      regex:
+        /\b((AC|AT|AU|CA|CM|CP|IA|IR|MA|MP|PE|PL|PM|PS|PT|RA|SA|SC|SI|SR)-\d{1,2}(?:\(\d{1,2}\))?)/gi,
+    },
 
     { regulation: "LGPD", regex: /\bLGPD\s+Art(?:icle|igo)?\.?\s*(\d{1,2})/gi },
 
@@ -641,13 +635,20 @@ export function extractCitations(text: string): ExtractedCitation[] {
     { regulation: "ZA-FSCA", regex: /\bFSCA\s+(?:Section|Notice|§)\s*(\d{1,4})/gi },
 
     // Africa–EU Bridge citations
-    { regulation: "MU-VAITOS", regex: /\b(?:VAITOS|Mauritius\s+FSC)\s+(?:Section|§|Sec\.?|Rule)\s*(\d{1,3})/gi },
+    {
+      regulation: "MU-VAITOS",
+      regex: /\b(?:VAITOS|Mauritius\s+FSC)\s+(?:Section|§|Sec\.?|Rule)\s*(\d{1,3})/gi,
+    },
     { regulation: "MICA-TC", regex: /\bMiCA\s+Art(?:icle)?\.?\s*(6[0-1])(?:\s*\(\d+\))?/gi },
     { regulation: "MICA-TC", regex: /\bMiCA\s+(?:third.country|Article\s*60|Article\s*61)/gi },
     { regulation: "FATF-REC16", regex: /\bFATF\s+(?:Recommendation|R\.?)\s*16/gi },
 
     // Generic "Art. N" or "Article N" when preceded by a known regulation name
-    { regulation: "__generic__", regex: /\b(GDPR|MiCA|DORA|NIS2|LGPD|APPI)\s+Art(?:icle)?\.?\s*(\d{1,3}(?:\s*\(\d+\))*(?:\s*\([a-z]\))*)/gi },
+    {
+      regulation: "__generic__",
+      regex:
+        /\b(GDPR|MiCA|DORA|NIS2|LGPD|APPI)\s+Art(?:icle)?\.?\s*(\d{1,3}(?:\s*\(\d+\))*(?:\s*\([a-z]\))*)/gi,
+    },
   ];
 
   for (const { regulation, regex } of patterns) {
@@ -670,7 +671,9 @@ export function extractCitations(text: string): ExtractedCitation[] {
     }
   }
 
-  logger.debug(`[regulationRegistry] Extracted ${citations.length} citations from text (${text.length} chars)`);
+  logger.debug(
+    `[regulationRegistry] Extracted ${citations.length} citations from text (${text.length} chars)`,
+  );
   return citations;
 }
 
@@ -688,7 +691,7 @@ export function getKnownRegulations(): string[] {
  * @returns An object with name, description and maxArticleNum or null
  */
 export function getArticlesForRegulation(
-  regulation: string
+  regulation: string,
 ): { name: string; description: string; maxArticleNum?: number } | null {
   const key = resolveRegulationKey(regulation);
   if (!key) {
@@ -737,7 +740,7 @@ export function validateTextCitations(text: string): {
 
   if (invalid.length > 0) {
     logger.warn(
-      `[regulationRegistry] Found ${invalid.length} potentially hallucinated citation(s): ${invalid.map((c) => `${c.regulation} ${c.articleCode}`).join(", ")}`
+      `[regulationRegistry] Found ${invalid.length} potentially hallucinated citation(s): ${invalid.map((c) => `${c.regulation} ${c.articleCode}`).join(", ")}`,
     );
   }
 

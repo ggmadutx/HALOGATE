@@ -1,4 +1,5 @@
 # Email Newsletter Templates
+
 **Weekly Regulatory Digest for Crypto Compliance Professionals**
 
 ---
@@ -591,25 +592,27 @@ NCAs request evidence with <24 hour turnaround during audits.
 **Folder structure that works:**
 
 ```
+
 Evidence Vault/
 ├── Policies/
-│   ├── ICT_Risk_Management_Policy_v2.3.pdf
-│   ├── Incident_Response_Policy_v1.2.pdf
-│   ├── AML_Policy_v3.1.pdf
+│ ├── ICT_Risk_Management_Policy_v2.3.pdf
+│ ├── Incident_Response_Policy_v1.2.pdf
+│ ├── AML_Policy_v3.1.pdf
 ├── Testing/
-│   ├── 2025_Q4_Penetration_Test_Report.pdf
-│   ├── 2025_DR_Test_Results.pdf
-│   ├── 2026_Q1_Vulnerability_Scan.pdf
+│ ├── 2025_Q4_Penetration_Test_Report.pdf
+│ ├── 2025_DR_Test_Results.pdf
+│ ├── 2026_Q1_Vulnerability_Scan.pdf
 ├── Vendor_Risk/
-│   ├── AWS_SOC2_Report_2025.pdf
-│   ├── Chainalysis_Contract_2025.pdf
-│   ├── Fireblocks_Insurance_Certificate.pdf
+│ ├── AWS_SOC2_Report_2025.pdf
+│ ├── Chainalysis_Contract_2025.pdf
+│ ├── Fireblocks_Insurance_Certificate.pdf
 ├── Incidents/
-│   ├── 2025_11_Hot_Wallet_Incident_Report.pdf
-│   ├── 2025_12_DDoS_Incident_Report.pdf
+│ ├── 2025_11_Hot_Wallet_Incident_Report.pdf
+│ ├── 2025_12_DDoS_Incident_Report.pdf
 ├── Audits/
-│   ├── 2025_Annual_Compliance_Report.pdf
-│   ├── External_Audit_2025.pdf
+│ ├── 2025_Annual_Compliance_Report.pdf
+│ ├── External_Audit_2025.pdf
+
 ```
 
 **Naming convention:** `YYYY_Description_Version.pdf`
@@ -660,12 +663,12 @@ Compliance automation for crypto companies
 
 ## Newsletter Content Calendar (4 Weeks)
 
-| Week | Focus | Subject Line | Key Content |
-|------|-------|-------------|-------------|
+| Week       | Focus           | Subject Line                                             | Key Content                                               |
+| ---------- | --------------- | -------------------------------------------------------- | --------------------------------------------------------- |
 | **Week 1** | Regulatory News | [ESMA updates MiCA guidelines] + Travel Rule enforcement | 3 regulatory updates + upcoming deadlines + free resource |
-| **Week 2** | Educational | How to survive a DORA audit (10-step checklist) | Audit prep guide + webinar announcement + templates |
-| **Week 3** | Trends/Analysis | Why 30% of CASPs won't get authorization (data) | Data-driven insights + case study + timeline |
-| **Week 4** | Product Update | New: Automated incident response for DORA | Product launch + compliance news + free playbook |
+| **Week 2** | Educational     | How to survive a DORA audit (10-step checklist)          | Audit prep guide + webinar announcement + templates       |
+| **Week 3** | Trends/Analysis | Why 30% of CASPs won't get authorization (data)          | Data-driven insights + case study + timeline              |
+| **Week 4** | Product Update  | New: Automated incident response for DORA                | Product launch + compliance news + free playbook          |
 
 **Repeat cycle every 4 weeks**
 
@@ -674,24 +677,28 @@ Compliance automation for crypto companies
 ## Email Best Practices
 
 ### **Subject Lines**
+
 - Keep under 50 characters
 - Use numbers ([3 fines], [10-step])
 - Create curiosity without clickbait
 - Test variations (A/B test subject lines)
 
 ### **Content Structure**
+
 - Hook: First 2 sentences must grab attention
 - Skimmable: Use headers, bullets, emojis
 - Mix: 60% regulatory news, 30% education, 10% product
 - CTA: 1 primary CTA per email (demo, download, webinar)
 
 ### **Tone & Voice**
+
 - Conversational: Write like you talk
 - Expert without jargon: Explain acronyms
 - Helpful, not salesy: Lead with value
 - Authentic: Share real experiences
 
 ### **Metrics to Track**
+
 - Open rate (target: 25-35%)
 - Click-through rate (target: 3-5%)
 - Unsubscribe rate (target: <0.5%)
@@ -702,17 +709,20 @@ Compliance automation for crypto companies
 ## Automation Setup
 
 ### **Welcome Sequence**
+
 1. **Immediately:** Welcome email + MiCA checklist
 2. **Day 3:** Travel Rule implementation guide
 3. **Day 7:** DORA compliance overview
 4. **Day 14:** Case study + demo offer
 
 ### **Segmentation**
+
 - **By role:** Compliance officers get more detailed content, CTOs get technical deep-dives
 - **By engagement:** High openers get early access to webinars, low openers get re-engagement campaigns
 - **By company stage:** Startups get "getting started" content, enterprises get "optimization" content
 
 ### **Re-engagement Campaign**
+
 If subscriber hasn't opened in 90 days:
 
 **Email 1:** "Still interested in crypto compliance updates?"
@@ -733,6 +743,7 @@ If subscriber hasn't opened in 90 days:
 6. **Sales conversation** (qualified leads only)
 
 **Conversion rate targets:**
+
 - Newsletter subscribers → Resource downloads: 15-20%
 - Resource downloads → Demo requests: 5-8%
 - Demo requests → Closed deals: 20-30%
@@ -742,17 +753,21 @@ If subscriber hasn't opened in 90 days:
 ## Technical Setup
 
 ### **Email Service Provider**
+
 Recommend:
+
 - **Mailchimp** (easy, affordable, good templates)
 - **SendGrid** (developer-friendly, high deliverability)
 - **ConvertKit** (creator-focused, strong automation)
 
 ### **Infrastructure Requirements**
+
 - Domain authentication (SPF, DKIM, DMARC records)
 - Dedicated sending IP (if sending >10K emails/month)
 - List hygiene (remove bounces, unsubscribes)
 
 ### **Compliance**
+
 - Include physical address (required by CAN-SPAM Act)
 - One-click unsubscribe (required by law)
 - Privacy policy link
@@ -763,6 +778,7 @@ Recommend:
 ## Newsletter Launch Checklist
 
 **Pre-Launch (Week -2):**
+
 - [ ] Set up email service provider account
 - [ ] Configure domain authentication (SPF/DKIM)
 - [ ] Design email template (branded, mobile-responsive)
@@ -771,12 +787,14 @@ Recommend:
 - [ ] Set up signup forms (website, scorecard, blog)
 
 **Launch Week:**
+
 - [ ] Announce newsletter on LinkedIn (3 posts)
 - [ ] Add signup CTA to all blog posts
 - [ ] Email existing leads/customers about new newsletter
 - [ ] Send first newsletter (Friday 10 AM CET)
 
 **Post-Launch (Ongoing):**
+
 - [ ] Write next week's newsletter (by Wednesday)
 - [ ] Track open/click rates (Friday afternoon)
 - [ ] Respond to subscriber replies (within 24 hours)

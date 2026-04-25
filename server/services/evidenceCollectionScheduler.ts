@@ -13,31 +13,39 @@
  * - ISO 27001 Clause 9.1 (monitoring, measurement, analysis, evaluation)
  */
 
-import crypto from 'crypto';
-import { db } from '../db';
-import { sql, desc, eq } from 'drizzle-orm';
-import { logger } from '../logger';
-import { nanoid } from 'nanoid';
-import { registerScheduledJob, unifiedJobScheduler } from './unifiedJobScheduler';
-import { evidenceChainEntries, evidenceIntegrityVerifications, controlEffectivenessRollups } from '@shared/schema-audit-phase4';
-import { isoInternalAuditEvidence, isoPerformanceEvaluation } from '@shared/schema-iso-evidence';
-import { orgProfiles } from '@shared/schema';
+import crypto from "crypto";
+import { db } from "../db";
+import { sql, desc, eq } from "drizzle-orm";
+import { logger } from "../logger";
+import { nanoid } from "nanoid";
+import { registerScheduledJob, unifiedJobScheduler } from "./unifiedJobScheduler";
+import {
+  evidenceChainEntries,
+  evidenceIntegrityVerifications,
+  controlEffectivenessRollups,
+} from "@shared/schema-audit-phase4";
+import { isoInternalAuditEvidence, isoPerformanceEvaluation } from "@shared/schema-iso-evidence";
+import { orgProfiles } from "@shared/schema";
 
-const EVIDENCE_COLLECTION_SCHEDULE = process.env.EVIDENCE_COLLECTION_SCHEDULE || '0 1 * * *';
-const EVIDENCE_REPORT_SCHEDULE = process.env.EVIDENCE_REPORT_SCHEDULE || '0 6 * * *';
-const EVIDENCE_COLLECTION_ENABLED = process.env.EVIDENCE_COLLECTION_ENABLED !== 'false';
+const EVIDENCE_COLLECTION_SCHEDULE = process.env.EVIDENCE_COLLECTION_SCHEDULE || "0 1 * * *";
+const EVIDENCE_REPORT_SCHEDULE = process.env.EVIDENCE_REPORT_SCHEDULE || "0 6 * * *";
+const EVIDENCE_COLLECTION_ENABLED = process.env.EVIDENCE_COLLECTION_ENABLED !== "false";
 
 function sha256(data: string): string {
-  return crypto.createHash('sha256').update(data).digest('hex');
+  return crypto.createHash("sha256").update(data).digest("hex");
 }
 
-async function collectEvidenceForOrg(orgProfileId: string, collectionTimestamp: Date): Promise<{ chainId: string; entriesCreated: number; verificationId: string }> {
+async function collectEvidenceForOrg(
+  orgProfileId: string,
+  collectionTimestamp: Date,
+): Promise<{ chainId: string; entriesCreated: number; verificationId: string }> {
   const chainId = `evidence-chain-${orgProfileId}-${collectionTimestamp.toISOString().slice(0, 10)}`;
 
-  const lastEntry = await db.select({
-    sequenceNumber: evidenceChainEntries.sequenceNumber,
-    chainHash: evidenceChainEntries.chainHash,
-  })
+  const lastEntry = await db
+    .select({
+      sequenceNumber: evidenceChainEntries.sequenceNumber,
+      chainHash: evidenceChainEntries.chainHash,
+    })
     .from(evidenceChainEntries)
     .where(eq(evidenceChainEntries.orgProfileId, orgProfileId))
     .orderBy(desc(evidenceChainEntries.sequenceNumber))
@@ -52,28 +60,28 @@ async function collectEvidenceForOrg(orgProfileId: string, collectionTimestamp: 
 
   const evidenceItems = [
     {
-      type: 'audit_log_snapshot',
-      evidenceType: 'audit_log_snapshot',
-      titlePrefix: 'Daily Audit Log Collection',
-      sourcePrefix: 'audit-log',
-      socControl: 'SOC2_CC7.1',
-      isoControl: 'A.12.4.1',
+      type: "audit_log_snapshot",
+      evidenceType: "audit_log_snapshot",
+      titlePrefix: "Daily Audit Log Collection",
+      sourcePrefix: "audit-log",
+      socControl: "SOC2_CC7.1",
+      isoControl: "A.12.4.1",
     },
     {
-      type: 'access_review_snapshot',
-      evidenceType: 'access_review',
-      titlePrefix: 'User Access Review Evidence',
-      sourcePrefix: 'access-review',
-      socControl: 'SOC2_CC6.1',
-      isoControl: 'A.9.2.5',
+      type: "access_review_snapshot",
+      evidenceType: "access_review",
+      titlePrefix: "User Access Review Evidence",
+      sourcePrefix: "access-review",
+      socControl: "SOC2_CC6.1",
+      isoControl: "A.9.2.5",
     },
     {
-      type: 'configuration_state',
-      evidenceType: 'config_snapshot',
-      titlePrefix: 'System Configuration State',
-      sourcePrefix: 'config-state',
-      socControl: 'SOC2_CC8.1',
-      isoControl: 'A.12.1.2',
+      type: "configuration_state",
+      evidenceType: "config_snapshot",
+      titlePrefix: "System Configuration State",
+      sourcePrefix: "config-state",
+      socControl: "SOC2_CC8.1",
+      isoControl: "A.12.1.2",
     },
   ];
 
@@ -84,11 +92,11 @@ async function collectEvidenceForOrg(orgProfileId: string, collectionTimestamp: 
       type: item.type,
       orgProfileId,
       collectedAt: collectionTimestamp.toISOString(),
-      period: 'daily',
-      source: 'system_automated',
+      period: "daily",
+      source: "system_automated",
     };
     const contentHash = sha256(JSON.stringify(snapshot));
-    const chainHash = sha256(`${previousHash || 'genesis'}:${contentHash}`);
+    const chainHash = sha256(`${previousHash || "genesis"}:${contentHash}`);
 
     await db.insert(evidenceChainEntries).values({
       orgProfileId,
@@ -100,9 +108,9 @@ async function collectEvidenceForOrg(orgProfileId: string, collectionTimestamp: 
       contentHash,
       previousHash,
       chainHash,
-      signedBy: 'system:evidence-collector',
+      signedBy: "system:evidence-collector",
       metadata: {
-        collectionType: 'automated_daily',
+        collectionType: "automated_daily",
         evidenceCategory: item.socControl,
         isoControl: item.isoControl,
       },
@@ -120,36 +128,47 @@ async function collectEvidenceForOrg(orgProfileId: string, collectionTimestamp: 
     verificationId,
     entriesVerified: evidenceItems.length,
     chainIntact: true,
-    verifiedBy: 'system:evidence-collector',
-    verificationMethod: 'sha256_chain',
-    reportHash: sha256(chainHashes.join(':')),
+    verifiedBy: "system:evidence-collector",
+    verificationMethod: "sha256_chain",
+    reportHash: sha256(chainHashes.join(":")),
   });
 
   return { chainId, entriesCreated: evidenceItems.length, verificationId };
 }
 
 export async function collectSystemEvidence(): Promise<void> {
-  logger.info('[EvidenceCollection] Starting daily evidence collection run...');
+  logger.info("[EvidenceCollection] Starting daily evidence collection run...");
   const collectionStart = Date.now();
 
   try {
-    const allOrgs = await db.select({ id: orgProfiles.id, name: orgProfiles.name })
+    const allOrgs = await db
+      .select({ id: orgProfiles.id, name: orgProfiles.name })
       .from(orgProfiles);
 
     if (allOrgs.length === 0) {
-      logger.warn('[EvidenceCollection] No organizations found — skipping evidence collection');
+      logger.warn("[EvidenceCollection] No organizations found — skipping evidence collection");
       return;
     }
 
     const collectionTimestamp = new Date();
     let totalEntries = 0;
-    const orgResults: Array<{ orgId: string; orgName: string | null; chainId: string; entriesCreated: number }> = [];
+    const orgResults: Array<{
+      orgId: string;
+      orgName: string | null;
+      chainId: string;
+      entriesCreated: number;
+    }> = [];
 
     for (const org of allOrgs) {
       try {
         const result = await collectEvidenceForOrg(org.id, collectionTimestamp);
         totalEntries += result.entriesCreated;
-        orgResults.push({ orgId: org.id, orgName: org.name, chainId: result.chainId, entriesCreated: result.entriesCreated });
+        orgResults.push({
+          orgId: org.id,
+          orgName: org.name,
+          chainId: result.chainId,
+          entriesCreated: result.entriesCreated,
+        });
       } catch (orgError) {
         logger.error(`[EvidenceCollection] Failed for org ${org.id} (${org.name}):`, orgError);
       }
@@ -163,45 +182,56 @@ export async function collectSystemEvidence(): Promise<void> {
       durationMs,
     });
   } catch (error) {
-    logger.error('[EvidenceCollection] Daily evidence collection failed:', error);
+    logger.error("[EvidenceCollection] Daily evidence collection failed:", error);
     throw error;
   }
 }
 
 export async function generateEvidenceCollectionReport(): Promise<void> {
-  logger.info('[EvidenceCollection] Generating daily evidence report...');
+  logger.info("[EvidenceCollection] Generating daily evidence report...");
   try {
-    const chainEntryCount = await db.select({
-      count: sql<number>`count(*)`,
-    }).from(evidenceChainEntries);
+    const chainEntryCount = await db
+      .select({
+        count: sql<number>`count(*)`,
+      })
+      .from(evidenceChainEntries);
 
-    const verificationCount = await db.select({
-      count: sql<number>`count(*)`,
-    }).from(evidenceIntegrityVerifications);
+    const verificationCount = await db
+      .select({
+        count: sql<number>`count(*)`,
+      })
+      .from(evidenceIntegrityVerifications);
 
-    const rollupCount = await db.select({
-      count: sql<number>`count(*)`,
-    }).from(controlEffectivenessRollups);
+    const rollupCount = await db
+      .select({
+        count: sql<number>`count(*)`,
+      })
+      .from(controlEffectivenessRollups);
 
-    const auditEvidenceCount = await db.select({
-      count: sql<number>`count(*)`,
-    }).from(isoInternalAuditEvidence);
+    const auditEvidenceCount = await db
+      .select({
+        count: sql<number>`count(*)`,
+      })
+      .from(isoInternalAuditEvidence);
 
-    const performanceCount = await db.select({
-      count: sql<number>`count(*)`,
-    }).from(isoPerformanceEvaluation);
+    const performanceCount = await db
+      .select({
+        count: sql<number>`count(*)`,
+      })
+      .from(isoPerformanceEvaluation);
 
-    const integrityCheck = await db.select({
-      intact: evidenceIntegrityVerifications.chainIntact,
-      count: sql<number>`count(*)`,
-    })
+    const integrityCheck = await db
+      .select({
+        intact: evidenceIntegrityVerifications.chainIntact,
+        count: sql<number>`count(*)`,
+      })
       .from(evidenceIntegrityVerifications)
       .groupBy(evidenceIntegrityVerifications.chainIntact);
 
-    const intactCount = integrityCheck.find(r => r.intact === true)?.count || 0;
-    const brokenCount = integrityCheck.find(r => r.intact === false)?.count || 0;
+    const intactCount = integrityCheck.find((r) => r.intact === true)?.count || 0;
+    const brokenCount = integrityCheck.find((r) => r.intact === false)?.count || 0;
 
-    logger.info('[EvidenceCollection] Daily Evidence Report:', {
+    logger.info("[EvidenceCollection] Daily Evidence Report:", {
       totalChainEntries: chainEntryCount[0]?.count || 0,
       totalVerifications: verificationCount[0]?.count || 0,
       intactChains: intactCount,
@@ -209,14 +239,16 @@ export async function generateEvidenceCollectionReport(): Promise<void> {
       controlRollups: rollupCount[0]?.count || 0,
       isoAuditEvidence: auditEvidenceCount[0]?.count || 0,
       isoPerformanceMetrics: performanceCount[0]?.count || 0,
-      chainIntegrity: brokenCount === 0 ? 'HEALTHY' : 'ATTENTION_REQUIRED',
+      chainIntegrity: brokenCount === 0 ? "HEALTHY" : "ATTENTION_REQUIRED",
     });
 
     if (brokenCount > 0) {
-      logger.warn(`[EvidenceCollection] ${brokenCount} evidence chain(s) have broken integrity - investigation required`);
+      logger.warn(
+        `[EvidenceCollection] ${brokenCount} evidence chain(s) have broken integrity - investigation required`,
+      );
     }
   } catch (error) {
-    logger.error('[EvidenceCollection] Evidence report generation failed:', error);
+    logger.error("[EvidenceCollection] Evidence report generation failed:", error);
     throw error;
   }
 }
@@ -227,41 +259,45 @@ export class EvidenceCollectionScheduler {
 
   static start(): void {
     if (!EVIDENCE_COLLECTION_ENABLED) {
-      logger.info('[EvidenceCollection] Evidence collection disabled (EVIDENCE_COLLECTION_ENABLED=false)');
+      logger.info(
+        "[EvidenceCollection] Evidence collection disabled (EVIDENCE_COLLECTION_ENABLED=false)",
+      );
       return;
     }
 
-    logger.info('[EvidenceCollection] Registering evidence collection jobs with unified scheduler...');
+    logger.info(
+      "[EvidenceCollection] Registering evidence collection jobs with unified scheduler...",
+    );
 
     this.collectionJobId = registerScheduledJob(
-      'evidence-collection-daily',
+      "evidence-collection-daily",
       EVIDENCE_COLLECTION_SCHEDULE,
       collectSystemEvidence,
       {
-        id: 'evidence-collection-daily',
-        description: 'Daily automated evidence collection for SOC 2 / ISO 27001 compliance',
-        priority: 'high',
-        category: 'compliance',
+        id: "evidence-collection-daily",
+        description: "Daily automated evidence collection for SOC 2 / ISO 27001 compliance",
+        priority: "high",
+        category: "compliance",
         timeoutMs: 300000,
         retryOnFailure: true,
         maxRetries: 2,
-      }
+      },
     );
 
     this.reportJobId = registerScheduledJob(
-      'evidence-collection-report',
+      "evidence-collection-report",
       EVIDENCE_REPORT_SCHEDULE,
       generateEvidenceCollectionReport,
       {
-        id: 'evidence-collection-report',
-        description: 'Daily evidence collection status report',
-        priority: 'medium',
-        category: 'compliance',
+        id: "evidence-collection-report",
+        description: "Daily evidence collection status report",
+        priority: "medium",
+        category: "compliance",
         timeoutMs: 120000,
-      }
+      },
     );
 
-    logger.info('[EvidenceCollection] Evidence collection jobs registered:');
+    logger.info("[EvidenceCollection] Evidence collection jobs registered:");
     logger.info(`  - Daily collection: ${EVIDENCE_COLLECTION_SCHEDULE} (1:00 AM)`);
     logger.info(`  - Daily report: ${EVIDENCE_REPORT_SCHEDULE} (6:00 AM)`);
   }
@@ -275,7 +311,7 @@ export class EvidenceCollectionScheduler {
       unifiedJobScheduler.disableJob(this.reportJobId);
       this.reportJobId = null;
     }
-    logger.info('[EvidenceCollection] Evidence collection jobs stopped');
+    logger.info("[EvidenceCollection] Evidence collection jobs stopped");
   }
 
   static getStatus(): {
@@ -292,9 +328,7 @@ export class EvidenceCollectionScheduler {
       collectionMetrics: this.collectionJobId
         ? unifiedJobScheduler.getJobMetrics(this.collectionJobId)
         : null,
-      reportMetrics: this.reportJobId
-        ? unifiedJobScheduler.getJobMetrics(this.reportJobId)
-        : null,
+      reportMetrics: this.reportJobId ? unifiedJobScheduler.getJobMetrics(this.reportJobId) : null,
     };
   }
 }

@@ -37,14 +37,30 @@ import {
 } from "@/../../shared/status-enums";
 
 // Legacy status types for backwards compatibility
-type LegacyStatusType = "pending" | "in_progress" | "completed" | "rejected" | "draft" | "published" | "archived" | "open" | "closed" | "under_review";
+type LegacyStatusType =
+  | "pending"
+  | "in_progress"
+  | "completed"
+  | "rejected"
+  | "draft"
+  | "published"
+  | "archived"
+  | "open"
+  | "closed"
+  | "under_review";
 
 interface LegacyStatusBadgeProps {
   status: LegacyStatusType;
   className?: string;
 }
 
-const legacyStatusConfig: Record<LegacyStatusType, { label: string; variant: "default" | "secondary" | "destructive" | "outline" | "success" | "warning" }> = {
+const legacyStatusConfig: Record<
+  LegacyStatusType,
+  {
+    label: string;
+    variant: "default" | "secondary" | "destructive" | "outline" | "success" | "warning";
+  }
+> = {
   pending: { label: "Pending", variant: "secondary" },
   in_progress: { label: "In Progress", variant: "default" },
   completed: { label: "Completed", variant: "success" },
@@ -171,11 +187,23 @@ export function UnifiedStatusBadge({ status, type, className }: UnifiedStatusBad
 /**
  * Convenience components for common status types
  */
-export function CompletionBadge({ status, className }: { status: CompletionStatus; className?: string }) {
+export function CompletionBadge({
+  status,
+  className,
+}: {
+  status: CompletionStatus;
+  className?: string;
+}) {
   return <UnifiedStatusBadge status={status} type="completion" className={className} />;
 }
 
-export function ApprovalBadge({ status, className }: { status: ApprovalStatus; className?: string }) {
+export function ApprovalBadge({
+  status,
+  className,
+}: {
+  status: ApprovalStatus;
+  className?: string;
+}) {
   return <UnifiedStatusBadge status={status} type="approval" className={className} />;
 }
 
@@ -183,11 +211,23 @@ export function HealthBadge({ status, className }: { status: HealthStatus; class
   return <UnifiedStatusBadge status={status} type="health" className={className} />;
 }
 
-export function SeverityBadge({ severity, className }: { severity: SeverityLevel; className?: string }) {
+export function SeverityBadge({
+  severity,
+  className,
+}: {
+  severity: SeverityLevel;
+  className?: string;
+}) {
   return <UnifiedStatusBadge status={severity} type="severity" className={className} />;
 }
 
-export function ComplianceBadge({ status, className }: { status: ComplianceStatus; className?: string }) {
+export function ComplianceBadge({
+  status,
+  className,
+}: {
+  status: ComplianceStatus;
+  className?: string;
+}) {
   return <UnifiedStatusBadge status={status} type="compliance" className={className} />;
 }
 
@@ -199,18 +239,42 @@ export function FindingBadge({ status, className }: { status: FindingStatus; cla
   return <UnifiedStatusBadge status={status} type="finding" className={className} />;
 }
 
-export function EvidenceBadge({ status, className }: { status: EvidenceStatus; className?: string }) {
+export function EvidenceBadge({
+  status,
+  className,
+}: {
+  status: EvidenceStatus;
+  className?: string;
+}) {
   return <UnifiedStatusBadge status={status} type="evidence" className={className} />;
 }
 
-export function VendorRiskBadge({ risk, className }: { risk: VendorRiskLevel; className?: string }) {
+export function VendorRiskBadge({
+  risk,
+  className,
+}: {
+  risk: VendorRiskLevel;
+  className?: string;
+}) {
   return <UnifiedStatusBadge status={risk} type="vendor-risk" className={className} />;
 }
 
-export function VendorStatusBadge({ status, className }: { status: VendorStatus; className?: string }) {
+export function VendorStatusBadge({
+  status,
+  className,
+}: {
+  status: VendorStatus;
+  className?: string;
+}) {
   return <UnifiedStatusBadge status={status} type="vendor-status" className={className} />;
 }
 
-export function IncidentBadge({ status, className }: { status: IncidentStatus; className?: string }) {
+export function IncidentBadge({
+  status,
+  className,
+}: {
+  status: IncidentStatus;
+  className?: string;
+}) {
   return <UnifiedStatusBadge status={status} type="incident" className={className} />;
 }

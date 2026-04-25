@@ -18,9 +18,9 @@
  * collect partialSig entries from each co-signer before finalizing.
  */
 
-import { KMSClient, GetPublicKeyCommand, SignCommand } from '@aws-sdk/client-kms';
-import { secp256k1 } from '@noble/curves/secp256k1';
-import { logger } from '../logger';
+import { KMSClient, GetPublicKeyCommand, SignCommand } from "@aws-sdk/client-kms";
+import { secp256k1 } from "@noble/curves/secp256k1";
+import { logger } from "../logger";
 
 const UNCOMPRESSED_POINT_LEN = 65;
 const COMPRESSED_PUBKEY_LEN = 33;
@@ -41,7 +41,9 @@ function parseDerToCompressedPubKey(der: Uint8Array): Uint8Array {
     }
   }
   if (idx04 === -1) {
-    throw new Error('[KmsAnchorSigner] Could not find uncompressed EC point (0x04) in KMS DER response');
+    throw new Error(
+      "[KmsAnchorSigner] Could not find uncompressed EC point (0x04) in KMS DER response",
+    );
   }
 
   const x = der.slice(idx04 + 1, idx04 + 33);
@@ -60,7 +62,7 @@ export class KmsAnchorSigner {
 
   constructor(keyId: string) {
     this.keyId = keyId;
-    this.client = new KMSClient({ region: process.env.AWS_REGION || 'us-east-1' });
+    this.client = new KMSClient({ region: process.env.AWS_REGION || "us-east-1" });
   }
 
   /** True when BTC_KMS_KEY_ID env var is set. */
@@ -70,7 +72,7 @@ export class KmsAnchorSigner {
 
   static fromEnv(): KmsAnchorSigner {
     const keyId = process.env.BTC_KMS_KEY_ID;
-    if (!keyId) throw new Error('BTC_KMS_KEY_ID is not set');
+    if (!keyId) throw new Error("BTC_KMS_KEY_ID is not set");
     return new KmsAnchorSigner(keyId);
   }
 
@@ -81,11 +83,9 @@ export class KmsAnchorSigner {
   async getCompressedPublicKey(): Promise<Uint8Array> {
     if (this._pubKeyCache) return this._pubKeyCache;
 
-    const response = await this.client.send(
-      new GetPublicKeyCommand({ KeyId: this.keyId }),
-    );
+    const response = await this.client.send(new GetPublicKeyCommand({ KeyId: this.keyId }));
     if (!response.PublicKey) {
-      throw new Error('[KmsAnchorSigner] KMS GetPublicKey returned no PublicKey');
+      throw new Error("[KmsAnchorSigner] KMS GetPublicKey returned no PublicKey");
     }
 
     const der = new Uint8Array(response.PublicKey as ArrayBuffer);
@@ -111,12 +111,12 @@ export class KmsAnchorSigner {
       new SignCommand({
         KeyId: this.keyId,
         Message: sighash,
-        MessageType: 'DIGEST', // sighash is already the 32-byte DSHA256 digest
-        SigningAlgorithm: 'ECDSA_SHA_256',
+        MessageType: "DIGEST", // sighash is already the 32-byte DSHA256 digest
+        SigningAlgorithm: "ECDSA_SHA_256",
       }),
     );
     if (!response.Signature) {
-      throw new Error('[KmsAnchorSigner] KMS Sign returned no Signature');
+      throw new Error("[KmsAnchorSigner] KMS Sign returned no Signature");
     }
 
     const derSig = new Uint8Array(response.Signature as ArrayBuffer);

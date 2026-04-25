@@ -11,11 +11,13 @@
 ## The Market Opportunity
 
 ### Who Needs This?
+
 - 500+ crypto companies with $20M+ revenue
 - All facing GDPR, CCPA, MiCA, Travel Rule compliance
 - None have blockchain-specific privacy solutions
 
 ### Market Size
+
 - **$250M/year** total addressable market
 - **$500K average** annual spend per company
 - **Growing 40% annually** (regulatory expansion)
@@ -41,6 +43,7 @@
 ```
 
 **Unique Innovation:** Crypto-shredding (NIST SP 800-88)
+
 - Solves "right to erasure" without deleting blockchain data
 - Per-user encryption keys + key deletion = mathematical erasure
 - Only solution that works for immutable ledgers
@@ -49,25 +52,25 @@
 
 ## What Clients Get
 
-| Deliverable | Value |
-|-------------|-------|
-| **12-Week Implementation** | Fully operational privacy program |
-| **10 Jurisdictions** | GDPR, CCPA, LGPD, PIPL, MiCA coverage |
-| **Code + Deployment** | Not advice - actual working systems |
-| **Training Program** | Create culture, prevent "paper shields" |
-| **Ongoing Updates** | Laws change monthly, we adapt |
+| Deliverable                | Value                                   |
+| -------------------------- | --------------------------------------- |
+| **12-Week Implementation** | Fully operational privacy program       |
+| **10 Jurisdictions**       | GDPR, CCPA, LGPD, PIPL, MiCA coverage   |
+| **Code + Deployment**      | Not advice - actual working systems     |
+| **Training Program**       | Create culture, prevent "paper shields" |
+| **Ongoing Updates**        | Laws change monthly, we adapt           |
 
 ---
 
 ## Competitive Advantage
 
-| Competitor | What They Do | What They Miss |
-|------------|--------------|----------------|
-| **Big 4** | Generic advice | No blockchain expertise |
-| **Law Firms** | Write policies | No technical implementation |
-| **OneTrust/Vanta** | Compliance platform | No blockchain features |
-| **In-House** | Day-to-day ops | No multi-jurisdiction expertise |
-| **US** | **Everything** | **Nothing - we're the only end-to-end solution** |
+| Competitor         | What They Do        | What They Miss                                   |
+| ------------------ | ------------------- | ------------------------------------------------ |
+| **Big 4**          | Generic advice      | No blockchain expertise                          |
+| **Law Firms**      | Write policies      | No technical implementation                      |
+| **OneTrust/Vanta** | Compliance platform | No blockchain features                           |
+| **In-House**       | Day-to-day ops      | No multi-jurisdiction expertise                  |
+| **US**             | **Everything**      | **Nothing - we're the only end-to-end solution** |
 
 ---
 
@@ -76,11 +79,13 @@
 ### ROI Calculation
 
 **Cost of Non-Compliance:**
+
 - GDPR fine: **€20M** or 4% revenue
 - Lost institutional clients: **Millions**
 - Failed audits: **Deal-breakers**
 
 **Our Solution:**
+
 - Implementation: **$300K** (one-time)
 - Annual support: **$120K/year**
 
@@ -104,6 +109,7 @@
 | 2027 | US federal privacy law | 50-state patchwork harmonizes |
 
 **Companies without privacy infrastructure will:**
+
 - ❌ Fail institutional due diligence
 - ❌ Get delisted from major exchanges
 - ❌ Face regulatory fines
@@ -140,11 +146,13 @@
 ### Standard Implementation
 
 **$300,000** (one-time)
+
 - 12-week deployment
 - Full legal + technical + operational stack
 - First year support included
 
 **$120,000/year** (ongoing)
+
 - Regulatory updates (laws change monthly)
 - Quarterly enforcement reports
 - Incident response support
@@ -153,6 +161,7 @@
 ### Fast-Track Option
 
 **$400,000** (6-week deployment)
+
 - For urgent audit deadlines
 - Same scope, compressed timeline
 - Dedicated implementation team
@@ -162,15 +171,18 @@
 ## Risk Reversal
 
 ### Money-Back Guarantee
+
 If our implementation fails a SOC 2 or ISO 27701 audit due to privacy controls:
 **100% refund** of implementation fees.
 
 ### Regulatory Defense (Included)
+
 If you receive privacy inquiry in first 12 months:
+
 - Expert witness testimony
 - Regulatory response drafting
 - Evidence package preparation
-**No additional charge**
+  **No additional charge**
 
 ---
 
@@ -194,17 +206,20 @@ More clients → More edge cases solved → Better product → Industry standard
 ## Next Steps
 
 ### 1. Free Assessment (30 min)
+
 - Evaluate your current privacy posture
 - Identify regulatory gaps
 - Timeline to audit readiness
 
 ### 2. Pilot Program ($50K, 4 weeks)
+
 - Deploy crypto-shredding for one category
 - Implement DSAR verification
 - Set up Privacy Council
 - Credit toward full implementation
 
 ### 3. Full Deployment ($300K, 12 weeks)
+
 - Complete end-to-end solution
 - Operational by Week 12
 - Audit-ready by Month 6
@@ -240,6 +255,6 @@ Quality over quantity.
 
 ---
 
-*Confidential & Proprietary © 2026 [Your Company Name]*
+_Confidential & Proprietary © 2026 [Your Company Name]_
 
-*The First and Only GRC Firm Built Exclusively for Blockchain*
+_The First and Only GRC Firm Built Exclusively for Blockchain_

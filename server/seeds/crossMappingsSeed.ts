@@ -24,10 +24,10 @@ export async function seedCrossFrameworkMappings() {
       // Normalize mapping strength to fit 'strong' | 'moderate' | 'weak'
       // 'conflict' and 'gap' are stored but not used for auto-inheritance
       let strength: "strong" | "moderate" | "weak" = "weak";
-      if (m.mappingStrength === 'full') strength = "strong";
-      if (m.mappingStrength === 'partial') strength = "moderate";
-      if (m.mappingStrength === 'related') strength = "weak";
-      
+      if (m.mappingStrength === "full") strength = "strong";
+      if (m.mappingStrength === "partial") strength = "moderate";
+      if (m.mappingStrength === "related") strength = "weak";
+
       return {
         sourceFramework: m.sourceFramework,
         sourceControlId: m.sourceControlId,

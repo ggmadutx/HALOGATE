@@ -22,14 +22,14 @@ Please include, where possible:
 
 ### What to expect
 
-| Stage | Target |
-|---|---|
-| Acknowledgement of receipt | within 2 business days |
-| Initial triage and severity assessment | within 5 business days |
-| Status update cadence during remediation | weekly |
-| Fix deployment for **Critical** issues | within 7 days of triage |
-| Fix deployment for **High** issues | within 30 days |
-| Public disclosure | coordinated, after fix is deployed |
+| Stage                                    | Target                             |
+| ---------------------------------------- | ---------------------------------- |
+| Acknowledgement of receipt               | within 2 business days             |
+| Initial triage and severity assessment   | within 5 business days             |
+| Status update cadence during remediation | weekly                             |
+| Fix deployment for **Critical** issues   | within 7 days of triage            |
+| Fix deployment for **High** issues       | within 30 days                     |
+| Public disclosure                        | coordinated, after fix is deployed |
 
 We follow a coordinated-disclosure model. We will credit reporters in the
 release notes unless anonymity is requested.
@@ -37,6 +37,7 @@ release notes unless anonymity is requested.
 ## Scope
 
 In scope:
+
 - Production deployment at `*.replit.app` and any Halogate-controlled
   custom domains.
 - The application code in this repository (`server/`, `client/`, `shared/`).
@@ -44,6 +45,7 @@ In scope:
   management, and the Griot AI provider routing layer.
 
 Out of scope:
+
 - Findings against third-party services (Replit hosting, Postgres provider,
   Anthropic / OpenAI APIs, Resend) — please report those directly to the
   vendor.
@@ -54,6 +56,7 @@ Out of scope:
 ## Safe-harbour
 
 We will not pursue legal action against researchers who:
+
 - Make a good-faith effort to follow this policy.
 - Avoid privacy violations, destruction of data, and service disruption.
 - Give us a reasonable window to remediate before public disclosure.

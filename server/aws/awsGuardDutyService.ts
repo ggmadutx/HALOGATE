@@ -1,6 +1,6 @@
 /**
  * AWS GuardDuty Service
- * 
+ *
  * Production-grade GuardDuty integration for threat detection
  * - Monitor AWS accounts for security threats and findings
  * - List and retrieve security detectors
@@ -127,11 +127,11 @@ class AWSGuardDutyService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.debug(`[AWSGuardDutyService] Auto-initialized from environment variables (region: ${region})`);
-    } else {
-      logger.info(
-        "[AWSGuardDutyService] Waiting for configuration - missing AWS credentials"
+      logger.debug(
+        `[AWSGuardDutyService] Auto-initialized from environment variables (region: ${region})`,
       );
+    } else {
+      logger.info("[AWSGuardDutyService] Waiting for configuration - missing AWS credentials");
     }
   }
 
@@ -173,7 +173,7 @@ class AWSGuardDutyService {
     detectorId: string | undefined,
     success: boolean,
     errorMessage?: string,
-    metadata: Record<string, unknown> = {}
+    metadata: Record<string, unknown> = {},
   ): void {
     const audit: GuardDutyOperationAudit = {
       id: nanoid(),
@@ -258,10 +258,7 @@ class AWSGuardDutyService {
   }
 
   // Findings Operations
-  async listFindings(
-    detectorId: string,
-    filters?: GuardDutyFindingFilters
-  ): Promise<string[]> {
+  async listFindings(detectorId: string, filters?: GuardDutyFindingFilters): Promise<string[]> {
     if (!this.guarddutyClient) throw new Error("AWS GuardDuty not initialized");
 
     try {
@@ -276,7 +273,7 @@ class AWSGuardDutyService {
                   },
                 }),
                 ...(typeof filters.archived === "boolean" && {
-                  "archived": {
+                  archived: {
                     Eq: [filters.archived.toString()],
                   },
                 }),
@@ -300,10 +297,7 @@ class AWSGuardDutyService {
     }
   }
 
-  async getFindings(
-    detectorId: string,
-    findingIds: string[]
-  ): Promise<GuardDutyFinding[]> {
+  async getFindings(detectorId: string, findingIds: string[]): Promise<GuardDutyFinding[]> {
     if (!this.guarddutyClient) throw new Error("AWS GuardDuty not initialized");
 
     try {
@@ -321,7 +315,7 @@ class AWSGuardDutyService {
       const findings: GuardDutyFinding[] = (response.Findings || []).map((f: Finding) => {
         // Check if Archived property exists on the finding object
         const archived = "Archived" in f ? (f as Record<string, unknown>).Archived === true : false;
-        
+
         return {
           findingId: f.Id || "",
           detectorId: detectorId,
@@ -354,9 +348,7 @@ class AWSGuardDutyService {
     }
   }
 
-  async getFindingsStatistics(
-    detectorId: string
-  ): Promise<GuardDutyFindingStatistics> {
+  async getFindingsStatistics(detectorId: string): Promise<GuardDutyFindingStatistics> {
     if (!this.guarddutyClient) throw new Error("AWS GuardDuty not initialized");
 
     try {
@@ -390,10 +382,7 @@ class AWSGuardDutyService {
         const archivedIds = await this.listFindings(detectorId, { archived: true });
         archivedCount = archivedIds.length;
       } catch (error) {
-        logger.error(
-          `[AWSGuardDutyService] Error fetching archived findings count:`,
-          error
-        );
+        logger.error(`[AWSGuardDutyService] Error fetching archived findings count:`, error);
       }
 
       const totalFindings =
@@ -449,10 +438,7 @@ class AWSGuardDutyService {
     }
   }
 
-  async unarchiveFindings(
-    detectorId: string,
-    findingIds: string[]
-  ): Promise<void> {
+  async unarchiveFindings(detectorId: string, findingIds: string[]): Promise<void> {
     if (!this.guarddutyClient) throw new Error("AWS GuardDuty not initialized");
 
     try {
@@ -478,9 +464,7 @@ class AWSGuardDutyService {
   }
 
   // Threat Intelligence Operations
-  async getThreatIntelligenceFeeds(
-    detectorId: string
-  ): Promise<GuardDutyThreatIntelFeed[]> {
+  async getThreatIntelligenceFeeds(detectorId: string): Promise<GuardDutyThreatIntelFeed[]> {
     if (!this.guarddutyClient) throw new Error("AWS GuardDuty not initialized");
 
     try {
@@ -501,7 +485,7 @@ class AWSGuardDutyService {
           status: "ACTIVE" as const,
           createdAt: new Date(),
           updatedAt: new Date(),
-        })
+        }),
       );
 
       this.logOperation("GetThreatIntelligenceFeeds", detectorId, true, undefined, {
@@ -511,12 +495,7 @@ class AWSGuardDutyService {
       return feeds;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "GetThreatIntelligenceFeeds",
-        detectorId,
-        false,
-        errorMessage
-      );
+      this.logOperation("GetThreatIntelligenceFeeds", detectorId, false, errorMessage);
       throw error;
     }
   }
@@ -525,7 +504,7 @@ class AWSGuardDutyService {
   async updateFindingsFeedback(
     detectorId: string,
     findingIds: string[],
-    feedback: "USEFUL" | "NOT_USEFUL"
+    feedback: "USEFUL" | "NOT_USEFUL",
   ): Promise<void> {
     if (!this.guarddutyClient) throw new Error("AWS GuardDuty not initialized");
 
@@ -598,7 +577,7 @@ class AWSGuardDutyService {
   // Member Account Operations
   async getMemberDetectors(
     detectorId: string,
-    accountIds: string[]
+    accountIds: string[],
   ): Promise<Record<string, string>> {
     if (!this.guarddutyClient) throw new Error("AWS GuardDuty not initialized");
 
@@ -616,7 +595,9 @@ class AWSGuardDutyService {
 
       const detectorMap: Record<string, string> = {};
       // GetMemberDetectorsCommandOutput has different structure - check for existing properties
-      const memberDetectors = (response as unknown as Record<string, unknown>).MemberDetectors as Array<Record<string, unknown>> | undefined;
+      const memberDetectors = (response as unknown as Record<string, unknown>).MemberDetectors as
+        | Array<Record<string, unknown>>
+        | undefined;
       (memberDetectors || []).forEach((md: Record<string, unknown>) => {
         const accountId = md.AccountId as string | undefined;
         const detectorId = md.DetectorId as string | undefined;

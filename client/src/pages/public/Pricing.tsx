@@ -11,13 +11,13 @@ import {
   TableCell,
   TableHead,
   TableHeader,
-  TableRow
+  TableRow,
 } from "@/components/ui/table";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
-  AccordionTrigger
+  AccordionTrigger,
 } from "@/components/ui/accordion";
 import {
   ArrowLeft,
@@ -43,7 +43,7 @@ import {
   Flag,
   BadgeCheck,
   Scale,
-  FileText
+  FileText,
 } from "lucide-react";
 import { SiBitcoin } from "react-icons/si";
 
@@ -92,7 +92,7 @@ const traditionalTiers: PricingTier[] = [
       regulations: "SOC 2 only",
       dsars: "—",
       integrations: "5",
-      aiQueries: "200/month"
+      aiQueries: "200/month",
     },
     features: [
       "SOC 2 Type II readiness pathway with control library",
@@ -103,7 +103,7 @@ const traditionalTiers: PricingTier[] = [
       "Self-serve onboarding with video walkthroughs",
       "Email support — 5 business day response",
       "Available month-to-month or annual",
-    ]
+    ],
   },
   {
     id: "starter",
@@ -123,7 +123,7 @@ const traditionalTiers: PricingTier[] = [
       regulations: "1 framework",
       dsars: "50/year",
       integrations: "10",
-      aiQueries: "500/month"
+      aiQueries: "500/month",
     },
     features: [
       "1 framework — SOC 2, GDPR, HIPAA, ISO 27001, or CCPA (your choice)",
@@ -135,12 +135,13 @@ const traditionalTiers: PricingTier[] = [
       "Audit trail and evidence library",
       "Self-guided onboarding with video walkthroughs and knowledge base",
       "In-app chat and email support — 3 business day response, Mon–Fri 9am–6pm CST",
-    ]
+    ],
   },
   {
     id: "professional",
     name: "Professional",
-    description: "Replace your DSAR tracker, vendor spreadsheet, and compliance silos with one unified platform",
+    description:
+      "Replace your DSAR tracker, vendor spreadsheet, and compliance silos with one unified platform",
     annualPrice: 42000,
     annualDisplay: "$42,000",
     icon: Shield,
@@ -155,7 +156,7 @@ const traditionalTiers: PricingTier[] = [
       regulations: "3 frameworks",
       dsars: "Unlimited",
       integrations: "15",
-      aiQueries: "1,500/month"
+      aiQueries: "1,500/month",
     },
     features: [
       "Everything in Essentials, plus:",
@@ -169,7 +170,7 @@ const traditionalTiers: PricingTier[] = [
       "Regulatory change monitoring for all active frameworks",
       "Guided onboarding — 3 structured setup calls (kickoff, config review, go-live)",
       "Email and chat support — 1 business day response, Mon–Fri 9am–6pm CST",
-    ]
+    ],
   },
   {
     id: "business",
@@ -189,7 +190,7 @@ const traditionalTiers: PricingTier[] = [
       regulations: "All 75+ frameworks",
       dsars: "Unlimited",
       integrations: "50",
-      aiQueries: "10,000/month"
+      aiQueries: "10,000/month",
     },
     features: [
       "Everything in Professional, plus:",
@@ -204,7 +205,7 @@ const traditionalTiers: PricingTier[] = [
       "OCC Charter Module eligible (add-on)",
       "Named account manager, monthly 30-min check-in, same-day response Mon–Fri 9am–6pm CST",
       "Critical incident escalation — 4-hour response during business hours for platform or audit emergencies",
-    ]
+    ],
   },
   {
     id: "enterprise",
@@ -224,7 +225,7 @@ const traditionalTiers: PricingTier[] = [
       regulations: "All 75+ frameworks",
       dsars: "Unlimited",
       integrations: "Unlimited",
-      aiQueries: "Unlimited"
+      aiQueries: "Unlimited",
     },
     features: [
       "Everything in Business, plus:",
@@ -240,7 +241,7 @@ const traditionalTiers: PricingTier[] = [
       "Quarterly strategic reviews — program health, roadmap, upcoming audits",
       "Guaranteed same-day response Mon–Fri 9am–6pm CST",
       "After-hours critical incident line — platform outages, security events, live audit emergencies",
-    ]
+    ],
   },
   {
     id: "sovereign",
@@ -260,7 +261,7 @@ const traditionalTiers: PricingTier[] = [
       regulations: "Full Global Catalog",
       dsars: "Unlimited",
       integrations: "Unlimited / Private deployment",
-      aiQueries: "Unlimited / Dedicated tenant"
+      aiQueries: "Unlimited / Dedicated tenant",
     },
     features: [
       "Everything in Enterprise, plus:",
@@ -272,16 +273,17 @@ const traditionalTiers: PricingTier[] = [
       "Private and isolated deployment options, scoped per engagement",
       "Geographic data pinning where supported by hosting region",
       "Priority roadmap collaboration and executive sponsorship",
-      "Unlimited training and security certification support"
-    ]
-  }
+      "Unlimited training and security certification support",
+    ],
+  },
 ];
 
 const blockchainTiers: PricingTier[] = [
   {
     id: "protocol",
     name: "Protocol",
-    description: "Everything a DeFi protocol needs to operate under MiCA, DORA, and digital asset regulation",
+    description:
+      "Everything a DeFi protocol needs to operate under MiCA, DORA, and digital asset regulation",
     annualPrice: 60000,
     annualDisplay: "$60,000",
     icon: Wallet,
@@ -298,7 +300,7 @@ const blockchainTiers: PricingTier[] = [
       integrations: "25 (incl. blockchain)",
       aiQueries: "3,000/month",
       chains: "5 chains",
-      wallets: "1,000 wallets"
+      wallets: "1,000 wallets",
     },
     features: [
       "All Professional features, plus:",
@@ -310,7 +312,7 @@ const blockchainTiers: PricingTier[] = [
       "VASP registration guidance and blockchain regulatory calendar",
       "Guided onboarding — 3 structured setup calls (kickoff, config review, go-live)",
       "Email and chat support — 1 business day response, Mon–Fri 9am–6pm CST",
-    ]
+    ],
   },
   {
     id: "exchange",
@@ -332,7 +334,7 @@ const blockchainTiers: PricingTier[] = [
       integrations: "75 (incl. blockchain)",
       aiQueries: "15,000/month",
       chains: "15 chains",
-      wallets: "10,000 wallets"
+      wallets: "10,000 wallets",
     },
     features: [
       "All Protocol features, plus:",
@@ -345,7 +347,7 @@ const blockchainTiers: PricingTier[] = [
       "Smart contract audit tracking",
       "Named account manager, monthly 30-min check-in, same-day response Mon–Fri 9am–6pm CST",
       "Critical incident escalation — 4-hour response during business hours",
-    ]
+    ],
   },
   {
     id: "global",
@@ -367,7 +369,7 @@ const blockchainTiers: PricingTier[] = [
       integrations: "Unlimited",
       aiQueries: "Unlimited",
       chains: "30+ chains",
-      wallets: "Unlimited"
+      wallets: "Unlimited",
     },
     features: [
       "All Exchange features, plus:",
@@ -382,7 +384,7 @@ const blockchainTiers: PricingTier[] = [
       "Quarterly strategic reviews — program health, roadmap, upcoming regulatory changes",
       "Guaranteed same-day response Mon–Fri 9am–6pm CST",
       "After-hours critical incident line — platform outages, security events, live regulatory emergencies",
-    ]
+    ],
   },
   {
     id: "sovereign_blockchain",
@@ -404,7 +406,7 @@ const blockchainTiers: PricingTier[] = [
       integrations: "Custom / Private deployment",
       aiQueries: "Unlimited / Dedicated tenant",
       chains: "Custom (incl. private chains)",
-      wallets: "Unlimited"
+      wallets: "Unlimited",
     },
     features: [
       "Everything in Global, plus:",
@@ -416,9 +418,9 @@ const blockchainTiers: PricingTier[] = [
       "Guided implementation with on-chain audit and forensic support available",
       "Geographic data pinning for PII and transaction metadata where supported",
       "Priority roadmap collaboration and executive sponsorship",
-      "Unlimited training and security certification support"
-    ]
-  }
+      "Unlimited training and security certification support",
+    ],
+  },
 ];
 
 const usDigitalAssetTiers: PricingTier[] = [
@@ -440,7 +442,7 @@ const usDigitalAssetTiers: PricingTier[] = [
       regulations: "FinCEN + 50-state MTL",
       dsars: "25/year",
       integrations: "5",
-      aiQueries: "300/month"
+      aiQueries: "300/month",
     },
     features: [
       "FinCEN BSA AML program — policies, risk assessments, control evidence",
@@ -452,7 +454,7 @@ const usDigitalAssetTiers: PricingTier[] = [
       "Self-serve onboarding with knowledge base",
       "Email support — 3 business day response",
       "Available month-to-month or annual",
-    ]
+    ],
   },
   {
     id: "us-starter",
@@ -487,7 +489,7 @@ const usDigitalAssetTiers: PricingTier[] = [
       "Compliance readiness score with gap visibility",
       "Guided onboarding — 3 setup calls (kickoff, config review, go-live)",
       "Email and chat support — 2 business day response, Mon–Fri 9am–6pm CST",
-    ]
+    ],
   },
   {
     id: "us-professional",
@@ -522,12 +524,13 @@ const usDigitalAssetTiers: PricingTier[] = [
       "Automated evidence collection — continuous, not manual uploads",
       "Incident response and breach notification workflows",
       "Named account manager, monthly 30-min check-in, same-day response Mon–Fri 9am–6pm CST",
-    ]
+    ],
   },
   {
     id: "us-enterprise",
     name: "US Enterprise",
-    description: "Full-stack compliance for large US digital asset operations — with cross-border expansion ready",
+    description:
+      "Full-stack compliance for large US digital asset operations — with cross-border expansion ready",
     annualPrice: 216000,
     annualDisplay: "Custom",
     icon: Building2,
@@ -558,7 +561,7 @@ const usDigitalAssetTiers: PricingTier[] = [
       "Direct Slack or Teams channel with the Halogate team",
       "Quarterly strategic reviews — program health, regulatory calendar, upcoming exams",
       "After-hours critical incident line — platform outages, security events, live audit emergencies",
-    ]
+    ],
   },
 ];
 
@@ -572,56 +575,146 @@ const usDigitalAssetComparisonFeatures = [
       { name: "FinCEN BSA/AML Program", starter: true, professional: true, enterprise: true },
       { name: "50-State MTL Tracker", starter: true, professional: true, enterprise: true },
       { name: "NYDFS BitLicense Pathway", starter: true, professional: true, enterprise: true },
-      { name: "SEC/CFTC Token Classification (Howey)", starter: true, professional: true, enterprise: true },
-      { name: "GENIUS Act Stablecoin Pathway", starter: false, professional: true, enterprise: true },
-      { name: "OCC Fintech Charter Readiness", starter: false, professional: true, enterprise: true },
+      {
+        name: "SEC/CFTC Token Classification (Howey)",
+        starter: true,
+        professional: true,
+        enterprise: true,
+      },
+      {
+        name: "GENIUS Act Stablecoin Pathway",
+        starter: false,
+        professional: true,
+        enterprise: true,
+      },
+      {
+        name: "OCC Fintech Charter Readiness",
+        starter: false,
+        professional: true,
+        enterprise: true,
+      },
       { name: "IRS 1099-DA / CARF Reporting", starter: true, professional: true, enterprise: true },
-    ]
+    ],
   },
   {
     category: "Privacy & DSAR",
     features: [
       { name: "DSAR Workflow", starter: "Basic", professional: "Full", enterprise: "Full" },
-      { name: "Multi-Jurisdiction SLA Tracking", starter: false, professional: true, enterprise: true },
+      {
+        name: "Multi-Jurisdiction SLA Tracking",
+        starter: false,
+        professional: true,
+        enterprise: true,
+      },
       { name: "OFAC Sanctions Screening", starter: true, professional: true, enterprise: true },
-      { name: "Automated Notifications & Redaction", starter: false, professional: true, enterprise: true },
-    ]
+      {
+        name: "Automated Notifications & Redaction",
+        starter: false,
+        professional: true,
+        enterprise: true,
+      },
+    ],
   },
   {
     category: "Cross-Border Step-Down",
     features: [
-      { name: "Cross-Border Gap Analysis (EU/Africa)", starter: false, professional: "Visibility", enterprise: "Full Activation" },
-      { name: "MiCA CASP Preparation Module", starter: false, professional: false, enterprise: true },
-      { name: "Africa Corridor Mapping (FSCA, POPIA, NDPA)", starter: false, professional: false, enterprise: true },
-      { name: "Multi-Entity / Subsidiary Governance", starter: false, professional: false, enterprise: true },
-      { name: "Zero-Knowledge Proof Framework (early access)", starter: false, professional: false, enterprise: true },
-    ]
+      {
+        name: "Cross-Border Gap Analysis (EU/Africa)",
+        starter: false,
+        professional: "Visibility",
+        enterprise: "Full Activation",
+      },
+      {
+        name: "MiCA CASP Preparation Module",
+        starter: false,
+        professional: false,
+        enterprise: true,
+      },
+      {
+        name: "Africa Corridor Mapping (FSCA, POPIA, NDPA)",
+        starter: false,
+        professional: false,
+        enterprise: true,
+      },
+      {
+        name: "Multi-Entity / Subsidiary Governance",
+        starter: false,
+        professional: false,
+        enterprise: true,
+      },
+      {
+        name: "Zero-Knowledge Proof Framework (early access)",
+        starter: false,
+        professional: false,
+        enterprise: true,
+      },
+    ],
   },
   {
     category: "Blockchain & Evidence",
     features: [
-      { name: "Blockchain-Anchored Audit Trail", starter: true, professional: true, enterprise: true },
-      { name: "Automated Evidence Collection", starter: false, professional: true, enterprise: true },
-      { name: "Predictive Risk Scoring (control health signals)", starter: false, professional: false, enterprise: true },
-    ]
+      {
+        name: "Blockchain-Anchored Audit Trail",
+        starter: true,
+        professional: true,
+        enterprise: true,
+      },
+      {
+        name: "Automated Evidence Collection",
+        starter: false,
+        professional: true,
+        enterprise: true,
+      },
+      {
+        name: "Predictive Risk Scoring (control health signals)",
+        starter: false,
+        professional: false,
+        enterprise: true,
+      },
+    ],
   },
   {
     category: "Vendor Risk",
     features: [
-      { name: "Vendor Assessments", starter: "10/yr", professional: "50/yr", enterprise: "Unlimited" },
+      {
+        name: "Vendor Assessments",
+        starter: "10/yr",
+        professional: "50/yr",
+        enterprise: "Unlimited",
+      },
       { name: "DPA Management", starter: false, professional: true, enterprise: true },
-      { name: "Continuous Vendor Monitoring", starter: false, professional: true, enterprise: true },
-    ]
+      {
+        name: "Continuous Vendor Monitoring",
+        starter: false,
+        professional: true,
+        enterprise: true,
+      },
+    ],
   },
   {
     category: "Platform & Support",
     features: [
       { name: "Users", starter: "Up to 15", professional: "Up to 50", enterprise: "Unlimited" },
-      { name: "Griot AI Queries / Month", starter: "750", professional: "5,000", enterprise: "Unlimited" },
+      {
+        name: "Griot AI Queries / Month",
+        starter: "750",
+        professional: "5,000",
+        enterprise: "Unlimited",
+      },
       { name: "Integrations", starter: "10", professional: "30", enterprise: "Unlimited" },
-      { name: "Onboarding", starter: "3 setup calls", professional: "Named account manager", enterprise: "6–8 week guided implementation" },
-      { name: "Support SLA", starter: "2 business days", professional: "Same-day", enterprise: "After-hours critical line" },
-    ]
+      {
+        name: "Onboarding",
+        starter: "3 setup calls",
+        professional: "Named account manager",
+        enterprise: "6–8 week guided implementation",
+      },
+      {
+        name: "Support SLA",
+        starter: "2 business days",
+        professional: "Same-day",
+        enterprise: "After-hours critical line",
+      },
+    ],
   },
 ];
 
@@ -629,102 +722,367 @@ const comparisonFeatures = [
   {
     category: "Core Compliance",
     features: [
-      { name: "Controls Library", professional: "500+", business: "1,200+", enterprise: "Full", sovereign: "Full", protocol: "800+", exchange: "1,500+", global: "Full", sovereign_blockchain: "Full" },
-      { name: "Frameworks Supported", professional: "15", business: "40+", enterprise: "All 75", sovereign: "Full Catalog", protocol: "25", exchange: "50+", global: "All 75", sovereign_blockchain: "Full Catalog" },
-      { name: "Policy Generation", professional: true, business: true, enterprise: true, sovereign: true, protocol: true, exchange: true, global: true, sovereign_blockchain: true },
-      { name: "Gap Analysis", professional: true, business: true, enterprise: true, sovereign: true, protocol: true, exchange: true, global: true, sovereign_blockchain: true },
-      { name: "Risk Assessment", professional: "Standard", business: "Advanced", enterprise: "Enterprise", sovereign: "Strategic", protocol: "Advanced", exchange: "Enterprise", global: "Enterprise", sovereign_blockchain: "Strategic" },
-      { name: "Audit Trail", professional: true, business: true, enterprise: true, sovereign: "Immutable", protocol: true, exchange: true, global: true, sovereign_blockchain: "Immutable" },
-    ]
+      {
+        name: "Controls Library",
+        professional: "500+",
+        business: "1,200+",
+        enterprise: "Full",
+        sovereign: "Full",
+        protocol: "800+",
+        exchange: "1,500+",
+        global: "Full",
+        sovereign_blockchain: "Full",
+      },
+      {
+        name: "Frameworks Supported",
+        professional: "15",
+        business: "40+",
+        enterprise: "All 75",
+        sovereign: "Full Catalog",
+        protocol: "25",
+        exchange: "50+",
+        global: "All 75",
+        sovereign_blockchain: "Full Catalog",
+      },
+      {
+        name: "Policy Generation",
+        professional: true,
+        business: true,
+        enterprise: true,
+        sovereign: true,
+        protocol: true,
+        exchange: true,
+        global: true,
+        sovereign_blockchain: true,
+      },
+      {
+        name: "Gap Analysis",
+        professional: true,
+        business: true,
+        enterprise: true,
+        sovereign: true,
+        protocol: true,
+        exchange: true,
+        global: true,
+        sovereign_blockchain: true,
+      },
+      {
+        name: "Risk Assessment",
+        professional: "Standard",
+        business: "Advanced",
+        enterprise: "Enterprise",
+        sovereign: "Strategic",
+        protocol: "Advanced",
+        exchange: "Enterprise",
+        global: "Enterprise",
+        sovereign_blockchain: "Strategic",
+      },
+      {
+        name: "Audit Trail",
+        professional: true,
+        business: true,
+        enterprise: true,
+        sovereign: "Immutable",
+        protocol: true,
+        exchange: true,
+        global: true,
+        sovereign_blockchain: "Immutable",
+      },
+    ],
   },
   {
     category: "Data Sovereignty",
     features: [
-      { name: "Isolated Instance", professional: false, business: false, enterprise: false, sovereign: true, protocol: false, exchange: false, global: false, sovereign_blockchain: true },
-      { name: "BYOK Management", professional: false, business: false, enterprise: false, sovereign: true, protocol: false, exchange: false, global: false, sovereign_blockchain: true },
-      { name: "Geo-Pinning", professional: false, business: false, enterprise: false, sovereign: true, protocol: false, exchange: false, global: false, sovereign_blockchain: true },
-      { name: "HSM Integration", professional: false, business: false, enterprise: false, sovereign: "Custom", protocol: false, exchange: false, global: false, sovereign_blockchain: "Institutional" },
-    ]
+      {
+        name: "Isolated Instance",
+        professional: false,
+        business: false,
+        enterprise: false,
+        sovereign: true,
+        protocol: false,
+        exchange: false,
+        global: false,
+        sovereign_blockchain: true,
+      },
+      {
+        name: "BYOK Management",
+        professional: false,
+        business: false,
+        enterprise: false,
+        sovereign: true,
+        protocol: false,
+        exchange: false,
+        global: false,
+        sovereign_blockchain: true,
+      },
+      {
+        name: "Geo-Pinning",
+        professional: false,
+        business: false,
+        enterprise: false,
+        sovereign: true,
+        protocol: false,
+        exchange: false,
+        global: false,
+        sovereign_blockchain: true,
+      },
+      {
+        name: "HSM Integration",
+        professional: false,
+        business: false,
+        enterprise: false,
+        sovereign: "Custom",
+        protocol: false,
+        exchange: false,
+        global: false,
+        sovereign_blockchain: "Institutional",
+      },
+    ],
   },
   {
     category: "DSAR & Privacy",
     features: [
-      { name: "DSAR Workflow", professional: "Basic", business: "Full", enterprise: "Full", sovereign: "Automated", protocol: "Basic", exchange: "Full", global: "Full", sovereign_blockchain: "Automated" },
-      { name: "Consent Management", professional: "Basic", business: "Advanced", enterprise: "Enterprise", sovereign: "Enterprise", protocol: "Basic", exchange: "Advanced", global: "Enterprise", sovereign_blockchain: "Enterprise" },
-      { name: "SLA Tracking", professional: true, business: true, enterprise: true, sovereign: true, protocol: true, exchange: true, global: true, sovereign_blockchain: true },
-      { name: "Data Discovery", professional: "Basic", business: "Advanced", enterprise: "Enterprise", sovereign: "Strategic", protocol: "Advanced", exchange: "Enterprise", global: "Enterprise", sovereign_blockchain: "Strategic" },
-    ]
+      {
+        name: "DSAR Workflow",
+        professional: "Basic",
+        business: "Full",
+        enterprise: "Full",
+        sovereign: "Automated",
+        protocol: "Basic",
+        exchange: "Full",
+        global: "Full",
+        sovereign_blockchain: "Automated",
+      },
+      {
+        name: "Consent Management",
+        professional: "Basic",
+        business: "Advanced",
+        enterprise: "Enterprise",
+        sovereign: "Enterprise",
+        protocol: "Basic",
+        exchange: "Advanced",
+        global: "Enterprise",
+        sovereign_blockchain: "Enterprise",
+      },
+      {
+        name: "SLA Tracking",
+        professional: true,
+        business: true,
+        enterprise: true,
+        sovereign: true,
+        protocol: true,
+        exchange: true,
+        global: true,
+        sovereign_blockchain: true,
+      },
+      {
+        name: "Data Discovery",
+        professional: "Basic",
+        business: "Advanced",
+        enterprise: "Enterprise",
+        sovereign: "Strategic",
+        protocol: "Advanced",
+        exchange: "Enterprise",
+        global: "Enterprise",
+        sovereign_blockchain: "Strategic",
+      },
+    ],
   },
   {
     category: "Vendor Risk",
     features: [
-      { name: "Assessments", professional: "10/yr", business: "50/yr", enterprise: "Unlimited", sovereign: "Unlimited", protocol: "25/yr", exchange: "100/yr", global: "Unlimited", sovereign_blockchain: "Unlimited" },
-      { name: "Continuous Monitoring", professional: false, business: true, enterprise: true, sovereign: true, protocol: false, exchange: true, global: true, sovereign_blockchain: true },
-      { name: "DPA Management", professional: false, business: true, enterprise: true, sovereign: true, protocol: false, exchange: true, global: true, sovereign_blockchain: true },
-    ]
+      {
+        name: "Assessments",
+        professional: "10/yr",
+        business: "50/yr",
+        enterprise: "Unlimited",
+        sovereign: "Unlimited",
+        protocol: "25/yr",
+        exchange: "100/yr",
+        global: "Unlimited",
+        sovereign_blockchain: "Unlimited",
+      },
+      {
+        name: "Continuous Monitoring",
+        professional: false,
+        business: true,
+        enterprise: true,
+        sovereign: true,
+        protocol: false,
+        exchange: true,
+        global: true,
+        sovereign_blockchain: true,
+      },
+      {
+        name: "DPA Management",
+        professional: false,
+        business: true,
+        enterprise: true,
+        sovereign: true,
+        protocol: false,
+        exchange: true,
+        global: true,
+        sovereign_blockchain: true,
+      },
+    ],
   },
   {
     category: "Blockchain Technical",
     features: [
-      { name: "MiCA Compliance", professional: false, business: false, enterprise: false, sovereign: false, protocol: "Core", exchange: "Full", global: "Full + API", sovereign_blockchain: "Sovereign" },
-      { name: "Travel Rule", professional: false, business: false, enterprise: false, sovereign: false, protocol: "Basic", exchange: "Full", global: "Full + API", sovereign_blockchain: "Sovereign" },
-      { name: "Chain Evidence Mesh", professional: false, business: false, enterprise: false, sovereign: false, protocol: "Core EVM + BTC", exchange: "Major EVM + BTC", global: "Extended EVM + BTC", sovereign_blockchain: "Custom (incl. private)" },
-      { name: "Sovereign Proofs", professional: false, business: false, enterprise: false, sovereign: true, protocol: false, exchange: false, global: false, sovereign_blockchain: true },
-    ]
+      {
+        name: "MiCA Compliance",
+        professional: false,
+        business: false,
+        enterprise: false,
+        sovereign: false,
+        protocol: "Core",
+        exchange: "Full",
+        global: "Full + API",
+        sovereign_blockchain: "Sovereign",
+      },
+      {
+        name: "Travel Rule",
+        professional: false,
+        business: false,
+        enterprise: false,
+        sovereign: false,
+        protocol: "Basic",
+        exchange: "Full",
+        global: "Full + API",
+        sovereign_blockchain: "Sovereign",
+      },
+      {
+        name: "Chain Evidence Mesh",
+        professional: false,
+        business: false,
+        enterprise: false,
+        sovereign: false,
+        protocol: "Core EVM + BTC",
+        exchange: "Major EVM + BTC",
+        global: "Extended EVM + BTC",
+        sovereign_blockchain: "Custom (incl. private)",
+      },
+      {
+        name: "Sovereign Proofs",
+        professional: false,
+        business: false,
+        enterprise: false,
+        sovereign: true,
+        protocol: false,
+        exchange: false,
+        global: false,
+        sovereign_blockchain: true,
+      },
+    ],
   },
   {
     category: "Support & Services",
     features: [
-      { name: "Onboarding", professional: "Assisted", business: "Guided", enterprise: "White-glove", sovereign: "White-glove", protocol: "Assisted", exchange: "Guided", global: "White-glove", sovereign_blockchain: "White-glove" },
-      { name: "Success Manager", professional: false, business: "Shared", enterprise: "Dedicated", sovereign: "Executive", protocol: false, exchange: "Shared", global: "Dedicated", sovereign_blockchain: "Executive" },
-      { name: "Response Time", professional: "1 day", business: "Same day", enterprise: "Same day", sovereign: "24/7 critical line", protocol: "1 day", exchange: "Same day", global: "Same day", sovereign_blockchain: "24/7 critical line" },
-      { name: "SSO/SAML", professional: false, business: true, enterprise: true, sovereign: true, protocol: false, exchange: true, global: true, sovereign_blockchain: true },
-    ]
+      {
+        name: "Onboarding",
+        professional: "Assisted",
+        business: "Guided",
+        enterprise: "White-glove",
+        sovereign: "White-glove",
+        protocol: "Assisted",
+        exchange: "Guided",
+        global: "White-glove",
+        sovereign_blockchain: "White-glove",
+      },
+      {
+        name: "Success Manager",
+        professional: false,
+        business: "Shared",
+        enterprise: "Dedicated",
+        sovereign: "Executive",
+        protocol: false,
+        exchange: "Shared",
+        global: "Dedicated",
+        sovereign_blockchain: "Executive",
+      },
+      {
+        name: "Response Time",
+        professional: "1 day",
+        business: "Same day",
+        enterprise: "Same day",
+        sovereign: "24/7 critical line",
+        protocol: "1 day",
+        exchange: "Same day",
+        global: "Same day",
+        sovereign_blockchain: "24/7 critical line",
+      },
+      {
+        name: "SSO/SAML",
+        professional: false,
+        business: true,
+        enterprise: true,
+        sovereign: true,
+        protocol: false,
+        exchange: true,
+        global: true,
+        sovereign_blockchain: true,
+      },
+    ],
   },
 ];
 
 const faqData = [
   {
     question: "What is the Sovereign Tier?",
-    answer: "The Sovereign Tier is Halogate's maximum-security offering designed for global enterprises and governments. It provides full data sovereignty through private dedicated instances, Bring Your Own Key (BYOK) management, and private/isolated deployment options scoped per engagement."
+    answer:
+      "The Sovereign Tier is Halogate's maximum-security offering designed for global enterprises and governments. It provides full data sovereignty through private dedicated instances, Bring Your Own Key (BYOK) management, and private/isolated deployment options scoped per engagement.",
   },
   {
     question: "Why are there three pricing tracks?",
-    answer: "Each track represents a node in the corridor. The Traditional track is for fintechs, healthcare, and global enterprises building their GRC foundation (SOC 2, GDPR, HIPAA, ISO 27001). The US Digital Asset track is the US node — purpose-built for companies under SEC/CFTC, FinCEN BSA AML, NYDFS, IRS 1099-DA, and OFAC jurisdiction, with certification built in. The Cross-Border track is the full corridor — MiCA CASP, DORA, Travel Rule, NDPA, POPIA, FSCA, and Chain Evidence Mesh for organizations spanning Africa, the EU, and the US. You can start at any node and expand."
+    answer:
+      "Each track represents a node in the corridor. The Traditional track is for fintechs, healthcare, and global enterprises building their GRC foundation (SOC 2, GDPR, HIPAA, ISO 27001). The US Digital Asset track is the US node — purpose-built for companies under SEC/CFTC, FinCEN BSA AML, NYDFS, IRS 1099-DA, and OFAC jurisdiction, with certification built in. The Cross-Border track is the full corridor — MiCA CASP, DORA, Travel Rule, NDPA, POPIA, FSCA, and Chain Evidence Mesh for organizations spanning Africa, the EU, and the US. You can start at any node and expand.",
   },
   {
     question: "Can I start with US Digital Asset and expand cross-border later?",
-    answer: "Yes — that's the recommended path. Start on the US Digital Asset track to get your SEC, FinCEN, NYDFS, and certification obligations in order. When you're ready to expand into the EU (MiCA CASP) or Africa (FSCA, NDPA), upgrade to US Enterprise or Cross-Border. Your controls, evidence, and policies carry forward — no rebuilding from scratch."
+    answer:
+      "Yes — that's the recommended path. Start on the US Digital Asset track to get your SEC, FinCEN, NYDFS, and certification obligations in order. When you're ready to expand into the EU (MiCA CASP) or Africa (FSCA, NDPA), upgrade to US Enterprise or Cross-Border. Your controls, evidence, and policies carry forward — no rebuilding from scratch.",
   },
   {
     question: "Why doesn't Halogate show monthly pricing?",
-    answer: "Enterprise compliance platforms work on annual contracts. This allows us to provide dedicated onboarding, committed SLAs, and strategic partnership rather than transactional service. Annual commitments also ensure continuity for audit cycles and regulatory deadlines."
+    answer:
+      "Enterprise compliance platforms work on annual contracts. This allows us to provide dedicated onboarding, committed SLAs, and strategic partnership rather than transactional service. Annual commitments also ensure continuity for audit cycles and regulatory deadlines.",
   },
   {
     question: "What is the step-down model and how does corridor expansion work?",
-    answer: "Halogate is built top-down. The platform's global framework handles the most complex multi-jurisdictional requirements — you step down to the specifics your business needs today. A US digital asset startup begins on the US track (SEC, FinCEN, NYDFS, certifications). When ready to enter the EU or Africa, US Enterprise activates MiCA CASP, NDPA, POPIA, and FSCA frameworks automatically. Your existing controls, evidence library, and audit trail carry forward. There is no migration, no rebuilding — the US node and the corridor node share the same foundation."
+    answer:
+      "Halogate is built top-down. The platform's global framework handles the most complex multi-jurisdictional requirements — you step down to the specifics your business needs today. A US digital asset startup begins on the US track (SEC, FinCEN, NYDFS, certifications). When ready to enter the EU or Africa, US Enterprise activates MiCA CASP, NDPA, POPIA, and FSCA frameworks automatically. Your existing controls, evidence library, and audit trail carry forward. There is no migration, no rebuilding — the US node and the corridor node share the same foundation.",
   },
   {
     question: "Can I get a trial or proof of concept?",
-    answer: "Yes. We offer guided proof-of-concept engagements with your data and workflows. Scope and duration are agreed during the demo so we can match the right team to your environment. Book a demo to get started."
+    answer:
+      "Yes. We offer guided proof-of-concept engagements with your data and workflows. Scope and duration are agreed during the demo so we can match the right team to your environment. Book a demo to get started.",
   },
   {
     question: "Do Blockchain tiers include traditional compliance?",
-    answer: "Yes! Blockchain tiers include ALL traditional compliance features plus blockchain-specific capabilities. Protocol includes Professional-level features, Exchange includes Business-level, and Global includes full Enterprise features."
-  }
+    answer:
+      "Yes! Blockchain tiers include ALL traditional compliance features plus blockchain-specific capabilities. Protocol includes Professional-level features, Exchange includes Business-level, and Global includes full Enterprise features.",
+  },
 ];
 
-function TierCard({ tier, showBlockchainCaps = false }: { tier: PricingTier; showBlockchainCaps?: boolean }) {
+function TierCard({
+  tier,
+  showBlockchainCaps = false,
+}: {
+  tier: PricingTier;
+  showBlockchainCaps?: boolean;
+}) {
   const Icon = tier.icon;
 
   return (
-    <Card className={`relative flex flex-col h-full ${tier.popular ? 'border-primary shadow-lg' : ''} ${tier.id.includes('sovereign') ? 'border-primary/50 bg-primary/5' : ''}`}>
+    <Card
+      className={`relative flex flex-col h-full ${tier.popular ? "border-primary shadow-lg" : ""} ${tier.id.includes("sovereign") ? "border-primary/50 bg-primary/5" : ""}`}
+    >
       {tier.popular && (
         <Badge className="absolute -top-3 left-1/2 -translate-x-1/2" variant="default">
           Most Popular
         </Badge>
       )}
-      {tier.id.includes('sovereign') && (
+      {tier.id.includes("sovereign") && (
         <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-500 text-white hover:bg-amber-600 border-none">
           Sovereign Flagship
         </Badge>
@@ -796,7 +1154,7 @@ function TierCard({ tier, showBlockchainCaps = false }: { tier: PricingTier; sho
         <div className="mt-6 pt-4 border-t">
           <Button
             className="w-full"
-            variant={tier.popular || tier.id.includes('sovereign') ? "default" : "outline"}
+            variant={tier.popular || tier.id.includes("sovereign") ? "default" : "outline"}
             data-testid={`button-${tier.id}-cta`}
             asChild
           >
@@ -805,9 +1163,7 @@ function TierCard({ tier, showBlockchainCaps = false }: { tier: PricingTier; sho
               <ArrowRight className="h-4 w-4 ml-2" />
             </Link>
           </Button>
-          <p className="text-xs text-muted-foreground text-center mt-2">
-            {tier.supportLevel}
-          </p>
+          <p className="text-xs text-muted-foreground text-center mt-2">{tier.supportLevel}</p>
         </div>
       </CardContent>
     </Card>
@@ -815,33 +1171,36 @@ function TierCard({ tier, showBlockchainCaps = false }: { tier: PricingTier; sho
 }
 
 export default function Pricing() {
-  const [activeTrack, setActiveTrack] = useState<"traditional" | "us-digital-asset" | "blockchain">("traditional");
+  const [activeTrack, setActiveTrack] = useState<"traditional" | "us-digital-asset" | "blockchain">(
+    "traditional",
+  );
 
   useEffect(() => {
     applySEO({
       title: "Pricing | Halogate — US–Africa–EU Corridor Compliance",
-      description: "Transparent pricing for cross-border compliance. From startup to sovereign, get audit-ready with private dedicated instances and cryptographic proof.",
+      description:
+        "Transparent pricing for cross-border compliance. From startup to sovereign, get audit-ready with private dedicated instances and cryptographic proof.",
       path: "/pricing",
     });
-    return () => { resetSEO(); };
+    return () => {
+      resetSEO();
+    };
   }, []);
 
-  const breadcrumbs = [
-    { label: "Product" },
-    { label: "Pricing" },
-  ];
+  const breadcrumbs = [{ label: "Product" }, { label: "Pricing" }];
 
   return (
     <PublicLayout breadcrumbs={breadcrumbs}>
       <main className="max-w-7xl mx-auto px-4 py-12">
         {/* Hero */}
         <div className="text-center mb-12">
-          <Badge variant="outline" className="mb-4">Three Tracks. One Corridor.</Badge>
-          <h1 className="text-4xl font-bold mb-4">
-            Built for the US–Africa–EU Corridor.
-          </h1>
+          <Badge variant="outline" className="mb-4">
+            Three Tracks. One Corridor.
+          </Badge>
+          <h1 className="text-4xl font-bold mb-4">Built for the US–Africa–EU Corridor.</h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Start domestic. Expand cross-border when you're ready. Every tier is a stepping stone — your controls, evidence, and policies carry forward automatically.
+            Start domestic. Expand cross-border when you're ready. Every tier is a stepping stone —
+            your controls, evidence, and policies carry forward automatically.
           </p>
         </div>
 
@@ -883,49 +1242,63 @@ export default function Pricing() {
           {activeTrack === "traditional" && (
             <div className="max-w-2xl mx-auto">
               <h2 className="text-2xl font-semibold mb-2">Compliance Core</h2>
-              <p className="text-muted-foreground">For fintechs, healthcare, and global enterprises needing SOC 2, GDPR, HIPAA, or ISO 27001. The foundation before corridor expansion.</p>
+              <p className="text-muted-foreground">
+                For fintechs, healthcare, and global enterprises needing SOC 2, GDPR, HIPAA, or ISO
+                27001. The foundation before corridor expansion.
+              </p>
             </div>
           )}
           {activeTrack === "us-digital-asset" && (
             <div className="max-w-2xl mx-auto">
               <h2 className="text-2xl font-semibold mb-2">US Digital Asset — The US Node</h2>
-              <p className="text-muted-foreground">The US terminus of the corridor mesh. Get your SEC, FinCEN, NYDFS, and certification stack in order — then activate EU and Africa expansion without rebuilding.</p>
+              <p className="text-muted-foreground">
+                The US terminus of the corridor mesh. Get your SEC, FinCEN, NYDFS, and certification
+                stack in order — then activate EU and Africa expansion without rebuilding.
+              </p>
               <div className="flex items-center justify-center gap-2 mt-4 text-sm font-medium text-muted-foreground">
-                <span className="px-3 py-1 rounded-full bg-primary/10 text-primary">US Starter</span>
+                <span className="px-3 py-1 rounded-full bg-primary/10 text-primary">
+                  US Starter
+                </span>
                 <ArrowRight className="h-4 w-4" />
-                <span className="px-3 py-1 rounded-full bg-primary/10 text-primary">US Professional</span>
+                <span className="px-3 py-1 rounded-full bg-primary/10 text-primary">
+                  US Professional
+                </span>
                 <ArrowRight className="h-4 w-4" />
-                <span className="px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">US Enterprise → Corridor Activated</span>
+                <span className="px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                  US Enterprise → Corridor Activated
+                </span>
               </div>
             </div>
           )}
           {activeTrack === "blockchain" && (
             <div className="max-w-2xl mx-auto">
               <h2 className="text-2xl font-semibold mb-2">Cross-Border Corridor</h2>
-              <p className="text-muted-foreground">For organizations operating across the Africa–EU–US corridor — MiCA, Travel Rule, NDPA, POPIA, and Chain Evidence Mesh in a single platform. Step down from sovereign to protocol as your footprint requires.</p>
+              <p className="text-muted-foreground">
+                For organizations operating across the Africa–EU–US corridor — MiCA, Travel Rule,
+                NDPA, POPIA, and Chain Evidence Mesh in a single platform. Step down from sovereign
+                to protocol as your footprint requires.
+              </p>
             </div>
           )}
         </div>
 
         {/* Pricing Cards */}
-        <div className={`grid gap-6 mb-8 overflow-x-auto pb-4 ${
-          activeTrack === "us-digital-asset"
-            ? "md:grid-cols-2 lg:grid-cols-4"
-            : activeTrack === "traditional"
-            ? "md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
-            : "md:grid-cols-2 lg:grid-cols-4"
-        }`}>
+        <div
+          className={`grid gap-6 mb-8 overflow-x-auto pb-4 ${
+            activeTrack === "us-digital-asset"
+              ? "md:grid-cols-2 lg:grid-cols-4"
+              : activeTrack === "traditional"
+                ? "md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
+                : "md:grid-cols-2 lg:grid-cols-4"
+          }`}
+        >
           {(activeTrack === "traditional"
             ? traditionalTiers
             : activeTrack === "us-digital-asset"
-            ? usDigitalAssetTiers
-            : blockchainTiers
+              ? usDigitalAssetTiers
+              : blockchainTiers
           ).map((tier) => (
-            <TierCard
-              key={tier.id}
-              tier={tier}
-              showBlockchainCaps={activeTrack === "blockchain"}
-            />
+            <TierCard key={tier.id} tier={tier} showBlockchainCaps={activeTrack === "blockchain"} />
           ))}
         </div>
 
@@ -937,7 +1310,9 @@ export default function Pricing() {
                 <Calendar className="h-5 w-5 text-primary mt-0.5 shrink-0" />
                 <div>
                   <p className="font-semibold mb-1">Multi-year discounts</p>
-                  <p className="text-sm text-muted-foreground">Save 15% on a 2-year commitment, 25% on 3-year. Available on all annual tiers.</p>
+                  <p className="text-sm text-muted-foreground">
+                    Save 15% on a 2-year commitment, 25% on 3-year. Available on all annual tiers.
+                  </p>
                 </div>
               </div>
             </CardContent>
@@ -948,7 +1323,10 @@ export default function Pricing() {
                 <Sparkles className="h-5 w-5 text-primary mt-0.5 shrink-0" />
                 <div>
                   <p className="font-semibold mb-1">Early-stage program</p>
-                  <p className="text-sm text-muted-foreground">50% off Launch and US Lite for pre-seed startups under $1M raised. Apply during your demo.</p>
+                  <p className="text-sm text-muted-foreground">
+                    50% off Launch and US Lite for pre-seed startups under $1M raised. Apply during
+                    your demo.
+                  </p>
                 </div>
               </div>
             </CardContent>
@@ -959,7 +1337,10 @@ export default function Pricing() {
                 <Zap className="h-5 w-5 text-primary mt-0.5 shrink-0" />
                 <div>
                   <p className="font-semibold mb-1">Flexible billing</p>
-                  <p className="text-sm text-muted-foreground">Launch, US Lite, and Protocol available month-to-month. Annual billing unlocks every other tier.</p>
+                  <p className="text-sm text-muted-foreground">
+                    Launch, US Lite, and Protocol available month-to-month. Annual billing unlocks
+                    every other tier.
+                  </p>
                 </div>
               </div>
             </CardContent>
@@ -971,7 +1352,12 @@ export default function Pricing() {
           <section className="mb-16">
             <div className="text-center mb-8">
               <h2 className="text-2xl font-bold mb-2">US Digital Asset — Feature Comparison</h2>
-              <p className="text-muted-foreground">Detailed breakdown across the main US tiers. <span className="text-xs">US Lite is a simplified entry tier — see the card above.</span></p>
+              <p className="text-muted-foreground">
+                Detailed breakdown across the main US tiers.{" "}
+                <span className="text-xs">
+                  US Lite is a simplified entry tier — see the card above.
+                </span>
+              </p>
             </div>
             <Card className="overflow-hidden">
               <div className="overflow-x-auto">
@@ -979,9 +1365,21 @@ export default function Pricing() {
                   <TableHeader>
                     <TableRow>
                       <TableHead className="w-[260px]">Feature</TableHead>
-                      <TableHead className="text-center">US Starter<br /><span className="text-xs font-normal text-muted-foreground">$29k/yr</span></TableHead>
-                      <TableHead className="text-center bg-primary/5">US Professional<br /><span className="text-xs font-normal text-muted-foreground">$108k/yr</span></TableHead>
-                      <TableHead className="text-center">US Enterprise<br /><span className="text-xs font-normal text-muted-foreground">Custom</span></TableHead>
+                      <TableHead className="text-center">
+                        US Starter
+                        <br />
+                        <span className="text-xs font-normal text-muted-foreground">$29k/yr</span>
+                      </TableHead>
+                      <TableHead className="text-center bg-primary/5">
+                        US Professional
+                        <br />
+                        <span className="text-xs font-normal text-muted-foreground">$108k/yr</span>
+                      </TableHead>
+                      <TableHead className="text-center">
+                        US Enterprise
+                        <br />
+                        <span className="text-xs font-normal text-muted-foreground">Custom</span>
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -997,18 +1395,36 @@ export default function Pricing() {
                             <TableCell className="font-medium">{feature.name}</TableCell>
                             <TableCell className="text-center">
                               {typeof feature.starter === "boolean" ? (
-                                feature.starter ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
-                              ) : feature.starter}
+                                feature.starter ? (
+                                  <Check className="h-4 w-4 text-primary mx-auto" />
+                                ) : (
+                                  <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                                )
+                              ) : (
+                                feature.starter
+                              )}
                             </TableCell>
                             <TableCell className="text-center bg-primary/5">
                               {typeof feature.professional === "boolean" ? (
-                                feature.professional ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
-                              ) : feature.professional}
+                                feature.professional ? (
+                                  <Check className="h-4 w-4 text-primary mx-auto" />
+                                ) : (
+                                  <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                                )
+                              ) : (
+                                feature.professional
+                              )}
                             </TableCell>
                             <TableCell className="text-center">
                               {typeof feature.enterprise === "boolean" ? (
-                                feature.enterprise ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
-                              ) : feature.enterprise}
+                                feature.enterprise ? (
+                                  <Check className="h-4 w-4 text-primary mx-auto" />
+                                ) : (
+                                  <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                                )
+                              ) : (
+                                feature.enterprise
+                              )}
                             </TableCell>
                           </TableRow>
                         ))}
@@ -1023,7 +1439,9 @@ export default function Pricing() {
           <section className="mb-16">
             <div className="text-center mb-8">
               <h2 className="text-2xl font-bold mb-2">Feature Comparison</h2>
-              <p className="text-muted-foreground">Detailed breakdown across our operational tiers</p>
+              <p className="text-muted-foreground">
+                Detailed breakdown across our operational tiers
+              </p>
             </div>
             <Card className="overflow-hidden">
               <div className="overflow-x-auto">
@@ -1054,43 +1472,91 @@ export default function Pricing() {
                             <TableCell className="font-medium">{feature.name}</TableCell>
                             <TableCell className="text-center">
                               {typeof feature.professional === "boolean" ? (
-                                feature.professional ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
-                              ) : feature.professional}
+                                feature.professional ? (
+                                  <Check className="h-4 w-4 text-primary mx-auto" />
+                                ) : (
+                                  <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                                )
+                              ) : (
+                                feature.professional
+                              )}
                             </TableCell>
                             <TableCell className="text-center">
                               {typeof feature.business === "boolean" ? (
-                                feature.business ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
-                              ) : feature.business}
+                                feature.business ? (
+                                  <Check className="h-4 w-4 text-primary mx-auto" />
+                                ) : (
+                                  <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                                )
+                              ) : (
+                                feature.business
+                              )}
                             </TableCell>
                             <TableCell className="text-center">
                               {typeof feature.enterprise === "boolean" ? (
-                                feature.enterprise ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
-                              ) : feature.enterprise}
+                                feature.enterprise ? (
+                                  <Check className="h-4 w-4 text-primary mx-auto" />
+                                ) : (
+                                  <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                                )
+                              ) : (
+                                feature.enterprise
+                              )}
                             </TableCell>
                             <TableCell className="text-center bg-primary/5">
                               {typeof feature.sovereign === "boolean" ? (
-                                feature.sovereign ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
-                              ) : feature.sovereign}
+                                feature.sovereign ? (
+                                  <Check className="h-4 w-4 text-primary mx-auto" />
+                                ) : (
+                                  <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                                )
+                              ) : (
+                                feature.sovereign
+                              )}
                             </TableCell>
                             <TableCell className="text-center border-l">
                               {typeof feature.protocol === "boolean" ? (
-                                feature.protocol ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
-                              ) : feature.protocol}
+                                feature.protocol ? (
+                                  <Check className="h-4 w-4 text-primary mx-auto" />
+                                ) : (
+                                  <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                                )
+                              ) : (
+                                feature.protocol
+                              )}
                             </TableCell>
                             <TableCell className="text-center">
                               {typeof feature.exchange === "boolean" ? (
-                                feature.exchange ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
-                              ) : feature.exchange}
+                                feature.exchange ? (
+                                  <Check className="h-4 w-4 text-primary mx-auto" />
+                                ) : (
+                                  <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                                )
+                              ) : (
+                                feature.exchange
+                              )}
                             </TableCell>
                             <TableCell className="text-center">
                               {typeof feature.global === "boolean" ? (
-                                feature.global ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
-                              ) : feature.global}
+                                feature.global ? (
+                                  <Check className="h-4 w-4 text-primary mx-auto" />
+                                ) : (
+                                  <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                                )
+                              ) : (
+                                feature.global
+                              )}
                             </TableCell>
                             <TableCell className="text-center bg-primary/5">
                               {typeof feature.sovereign_blockchain === "boolean" ? (
-                                feature.sovereign_blockchain ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
-                              ) : feature.sovereign_blockchain}
+                                feature.sovereign_blockchain ? (
+                                  <Check className="h-4 w-4 text-primary mx-auto" />
+                                ) : (
+                                  <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                                )
+                              ) : (
+                                feature.sovereign_blockchain
+                              )}
                             </TableCell>
                           </TableRow>
                         ))}
@@ -1107,15 +1573,15 @@ export default function Pricing() {
         <section className="mb-16">
           <div className="text-center mb-8">
             <h2 className="text-2xl font-bold mb-2">Frequently Asked Questions</h2>
-            <p className="text-muted-foreground">Common questions about Sovereign and Institutional data governance.</p>
+            <p className="text-muted-foreground">
+              Common questions about Sovereign and Institutional data governance.
+            </p>
           </div>
           <div className="max-w-3xl mx-auto">
             <Accordion type="single" collapsible className="w-full">
               {faqData.map((faq, idx) => (
                 <AccordionItem key={idx} value={`faq-${idx}`}>
-                  <AccordionTrigger className="text-left">
-                    {faq.question}
-                  </AccordionTrigger>
+                  <AccordionTrigger className="text-left">{faq.question}</AccordionTrigger>
                   <AccordionContent className="text-muted-foreground">
                     {faq.answer}
                   </AccordionContent>
@@ -1127,9 +1593,12 @@ export default function Pricing() {
 
         {/* CTA */}
         <section className="text-center py-12 px-8 rounded-2xl bg-gradient-to-r from-primary/10 to-primary/5 border">
-          <h2 className="text-2xl font-bold mb-4">Is Your Enterprise Ready for Data Sovereignty?</h2>
+          <h2 className="text-2xl font-bold mb-4">
+            Is Your Enterprise Ready for Data Sovereignty?
+          </h2>
           <p className="text-muted-foreground mb-8 max-w-xl mx-auto">
-            Book a strategy session with our advisors to discuss Private Dedicated Instances and BYOK implementation.
+            Book a strategy session with our advisors to discuss Private Dedicated Instances and
+            BYOK implementation.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" data-testid="button-book-demo-cta" asChild>
@@ -1139,9 +1608,7 @@ export default function Pricing() {
               </Link>
             </Button>
             <Button size="lg" variant="outline" data-testid="button-contact-sales" asChild>
-              <Link href="/consultation?type=sales">
-                Contact Sovereign Ops
-              </Link>
+              <Link href="/consultation?type=sales">Contact Sovereign Ops</Link>
             </Button>
           </div>
         </section>

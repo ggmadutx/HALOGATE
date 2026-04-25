@@ -15,56 +15,52 @@
  * - Data protection violations
  */
 
-import { DpaExpiryMonitorService } from './dpaExpiryMonitorService';
-import { logger } from '../logger';
-import { registerScheduledJob, unifiedJobScheduler } from './unifiedJobScheduler';
+import { DpaExpiryMonitorService } from "./dpaExpiryMonitorService";
+import { logger } from "../logger";
+import { registerScheduledJob, unifiedJobScheduler } from "./unifiedJobScheduler";
 
-const DPA_CHECK_SCHEDULE = process.env.DPA_EXPIRY_CHECK_SCHEDULE || '0 8 * * *';
-const DPA_MONITORING_ENABLED = process.env.DPA_EXPIRY_MONITORING_ENABLED !== 'false';
-const REPORT_SCHEDULE = process.env.DPA_EXPIRY_REPORT_SCHEDULE || '0 9 * * 1';
+const DPA_CHECK_SCHEDULE = process.env.DPA_EXPIRY_CHECK_SCHEDULE || "0 8 * * *";
+const DPA_MONITORING_ENABLED = process.env.DPA_EXPIRY_MONITORING_ENABLED !== "false";
+const REPORT_SCHEDULE = process.env.DPA_EXPIRY_REPORT_SCHEDULE || "0 9 * * 1";
 
 export async function checkDpaExpiry(): Promise<void> {
-  logger.info('[DPA Expiry] Running scheduled expiry check...');
+  logger.info("[DPA Expiry] Running scheduled expiry check...");
   try {
     const result = await DpaExpiryMonitorService.checkDpaExpiry();
 
     const { summary } = result;
     if (summary.expired > 0) {
       logger.error(
-        `[DPA Expiry] CRITICAL: ${summary.expired} DPA(s) expired - vendors auto-suspended`
+        `[DPA Expiry] CRITICAL: ${summary.expired} DPA(s) expired - vendors auto-suspended`,
       );
     }
 
     if (summary.needsAttention > 0) {
-      logger.warn(
-        `[DPA Expiry] ${summary.needsAttention} DPA(s) require renewal action`
-      );
+      logger.warn(`[DPA Expiry] ${summary.needsAttention} DPA(s) require renewal action`);
     }
 
     if (summary.total === 0) {
-      logger.info('[DPA Expiry] No active DPAs with expiry dates');
+      logger.info("[DPA Expiry] No active DPAs with expiry dates");
     } else if (summary.expired === 0 && summary.needsAttention === 0) {
       logger.info(`[DPA Expiry] All ${summary.total} DPA(s) are current`);
     }
   } catch (error) {
-    logger.error('[DPA Expiry] Scheduled expiry check failed:', error);
+    logger.error("[DPA Expiry] Scheduled expiry check failed:", error);
     throw error;
   }
 }
 
 export async function generateDpaExpiryReport(): Promise<void> {
-  logger.info('[DPA Expiry] Generating weekly compliance report...');
+  logger.info("[DPA Expiry] Generating weekly compliance report...");
   try {
     const report = await DpaExpiryMonitorService.generateComplianceReport();
 
-    logger.info('[DPA Expiry] Weekly compliance report:', {
+    logger.info("[DPA Expiry] Weekly compliance report:", {
       timestamp: report.timestamp,
       summary: report.summary,
     });
 
-    const needsAction = report.dpas.filter(
-      (d) => d.status !== "current"
-    );
+    const needsAction = report.dpas.filter((d) => d.status !== "current");
 
     if (needsAction.length > 0) {
       logger.warn(`[DPA Expiry] ${needsAction.length} DPA(s) require renewal action:`, {
@@ -75,7 +71,7 @@ export async function generateDpaExpiryReport(): Promise<void> {
       });
     }
   } catch (error) {
-    logger.error('[DPA Expiry] Weekly report generation failed:', error);
+    logger.error("[DPA Expiry] Weekly report generation failed:", error);
     throw error;
   }
 }
@@ -86,47 +82,47 @@ export class DpaExpiryScheduler {
 
   static start(): void {
     if (!DPA_MONITORING_ENABLED) {
-      logger.info('DPA expiry monitoring disabled (DPA_EXPIRY_MONITORING_ENABLED=false)');
+      logger.info("DPA expiry monitoring disabled (DPA_EXPIRY_MONITORING_ENABLED=false)");
       return;
     }
 
-    logger.info('Registering DPA expiry monitoring jobs with unified scheduler...');
+    logger.info("Registering DPA expiry monitoring jobs with unified scheduler...");
 
     this.expiryCheckJobId = registerScheduledJob(
-      'dpa-expiry-check',
+      "dpa-expiry-check",
       DPA_CHECK_SCHEDULE,
       checkDpaExpiry,
       {
-        id: 'dpa-expiry-check',
-        description: 'Check DPA expiration and auto-suspend expired vendors (GDPR Article 28)',
-        priority: 'high',
-        category: 'compliance',
+        id: "dpa-expiry-check",
+        description: "Check DPA expiration and auto-suspend expired vendors (GDPR Article 28)",
+        priority: "high",
+        category: "compliance",
         timeoutMs: 120000,
         retryOnFailure: true,
         maxRetries: 2,
-      }
+      },
     );
 
     this.reportJobId = registerScheduledJob(
-      'dpa-expiry-weekly-report',
+      "dpa-expiry-weekly-report",
       REPORT_SCHEDULE,
       generateDpaExpiryReport,
       {
-        id: 'dpa-expiry-weekly-report',
-        description: 'Generate weekly DPA expiry compliance report',
-        priority: 'medium',
-        category: 'compliance',
+        id: "dpa-expiry-weekly-report",
+        description: "Generate weekly DPA expiry compliance report",
+        priority: "medium",
+        category: "compliance",
         timeoutMs: 180000,
-      }
+      },
     );
 
-    logger.info('DPA expiry monitoring jobs registered:');
+    logger.info("DPA expiry monitoring jobs registered:");
     logger.info(`  - Daily checks: ${DPA_CHECK_SCHEDULE} (8:00 AM daily)`);
     logger.info(`  - Weekly report: ${REPORT_SCHEDULE} (9:00 AM Monday)`);
   }
 
   static stop(): void {
-    logger.info('Stopping DPA expiry monitoring scheduler...');
+    logger.info("Stopping DPA expiry monitoring scheduler...");
 
     if (this.expiryCheckJobId) {
       unifiedJobScheduler.disableJob(this.expiryCheckJobId);
@@ -138,7 +134,7 @@ export class DpaExpiryScheduler {
       this.reportJobId = null;
     }
 
-    logger.info('DPA expiry monitoring scheduler stopped');
+    logger.info("DPA expiry monitoring scheduler stopped");
   }
 
   static getStatus(): {
@@ -152,7 +148,9 @@ export class DpaExpiryScheduler {
       weeklyReport: boolean;
     };
   } {
-    const expiryCheckJob = this.expiryCheckJobId ? unifiedJobScheduler.getJob(this.expiryCheckJobId) : null;
+    const expiryCheckJob = this.expiryCheckJobId
+      ? unifiedJobScheduler.getJob(this.expiryCheckJobId)
+      : null;
     const reportJob = this.reportJobId ? unifiedJobScheduler.getJob(this.reportJobId) : null;
 
     return {
@@ -169,12 +167,12 @@ export class DpaExpiryScheduler {
   }
 
   static async runImmediateCheck(): Promise<void> {
-    logger.info('[DPA Expiry] Running immediate expiry check...');
+    logger.info("[DPA Expiry] Running immediate expiry check...");
     await checkDpaExpiry();
   }
 
   static async runImmediateReport(): Promise<void> {
-    logger.info('[DPA Expiry] Generating immediate compliance report...');
+    logger.info("[DPA Expiry] Generating immediate compliance report...");
     await generateDpaExpiryReport();
   }
 }

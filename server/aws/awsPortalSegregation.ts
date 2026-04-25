@@ -1,11 +1,11 @@
 /**
  * AWS Portal Segregation Configuration
- * 
+ *
  * Defines access control for all AWS services across:
  * - Customer Portal: Tenant-facing features
  * - Admin Portal: Halogate internal operations
  * - Both: Shared infrastructure with tenant isolation
- * 
+ *
  * Access Levels:
  * - "customer": Available to customer portal only (tenant-scoped)
  * - "admin": Available to admin portal only (Halogate operations)
@@ -15,7 +15,7 @@
 
 export type PortalAccess = "customer" | "admin" | "both" | "infrastructure";
 
-export type AWSServiceCategory = 
+export type AWSServiceCategory =
   | "security"
   | "compliance"
   | "data_protection"
@@ -55,11 +55,11 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
       "View threat findings across all tenants",
       "Configure detection rules",
       "Manage threat intelligence feeds",
-      "Security incident correlation"
+      "Security incident correlation",
     ],
     tenantIsolation: false,
     requiresCredentials: true,
-    complianceRelevance: ["SOC 2", "ISO 27001", "NIST CSF", "PCI DSS"]
+    complianceRelevance: ["SOC 2", "ISO 27001", "NIST CSF", "PCI DSS"],
   },
   {
     serviceId: "aws-security-hub",
@@ -71,11 +71,11 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
       "Aggregate security findings",
       "Compliance score tracking",
       "Security standards validation",
-      "Cross-account visibility"
+      "Cross-account visibility",
     ],
     tenantIsolation: false,
     requiresCredentials: true,
-    complianceRelevance: ["SOC 2", "ISO 27001", "CIS Controls", "PCI DSS"]
+    complianceRelevance: ["SOC 2", "ISO 27001", "CIS Controls", "PCI DSS"],
   },
   {
     serviceId: "aws-inspector",
@@ -87,11 +87,11 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
       "Infrastructure vulnerability scans",
       "Container image scanning",
       "Network exposure analysis",
-      "CVE tracking and remediation"
+      "CVE tracking and remediation",
     ],
     tenantIsolation: false,
     requiresCredentials: true,
-    complianceRelevance: ["SOC 2", "ISO 27001", "PCI DSS", "HIPAA"]
+    complianceRelevance: ["SOC 2", "ISO 27001", "PCI DSS", "HIPAA"],
   },
   {
     serviceId: "aws-waf",
@@ -101,7 +101,7 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
     description: "Web Application Firewall for API and application protection",
     tenantIsolation: false,
     requiresCredentials: true,
-    complianceRelevance: ["SOC 2", "PCI DSS", "OWASP"]
+    complianceRelevance: ["SOC 2", "PCI DSS", "OWASP"],
   },
 
   // ============================================
@@ -117,11 +117,11 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
       "Resource configuration history",
       "Compliance rule evaluation",
       "Configuration drift detection",
-      "Multi-account compliance views"
+      "Multi-account compliance views",
     ],
     tenantIsolation: false,
     requiresCredentials: true,
-    complianceRelevance: ["SOC 2", "ISO 27001", "GDPR", "HIPAA"]
+    complianceRelevance: ["SOC 2", "ISO 27001", "GDPR", "HIPAA"],
   },
   {
     serviceId: "aws-cloudtrail",
@@ -132,16 +132,16 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
     customerFeatures: [
       "View tenant-specific API activity",
       "Download audit logs for external auditors",
-      "Compliance evidence export"
+      "Compliance evidence export",
     ],
     adminFeatures: [
       "Cross-tenant activity monitoring",
       "Security investigation",
-      "Anomaly detection"
+      "Anomaly detection",
     ],
     tenantIsolation: true,
     requiresCredentials: true,
-    complianceRelevance: ["SOC 2", "ISO 27001", "GDPR", "HIPAA", "PCI DSS"]
+    complianceRelevance: ["SOC 2", "ISO 27001", "GDPR", "HIPAA", "PCI DSS"],
   },
   {
     serviceId: "aws-audit-manager",
@@ -153,17 +153,17 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
       "View audit assessments for their organization",
       "Download evidence packages",
       "Track control implementation status",
-      "Generate audit-ready reports"
+      "Generate audit-ready reports",
     ],
     adminFeatures: [
       "Create and manage assessment frameworks",
       "Cross-tenant compliance dashboards",
       "Custom control mapping",
-      "Bulk evidence collection"
+      "Bulk evidence collection",
     ],
     tenantIsolation: true,
     requiresCredentials: true,
-    complianceRelevance: ["SOC 2", "ISO 27001", "GDPR", "PCI DSS", "HIPAA", "FedRAMP"]
+    complianceRelevance: ["SOC 2", "ISO 27001", "GDPR", "PCI DSS", "HIPAA", "FedRAMP"],
   },
   {
     serviceId: "aws-artifact",
@@ -175,16 +175,16 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
       "Download AWS SOC reports",
       "Access AWS ISO certifications",
       "View compliance attestations",
-      "Evidence for customer audits"
+      "Evidence for customer audits",
     ],
     adminFeatures: [
       "Manage artifact distribution",
       "Track customer access",
-      "Compliance documentation library"
+      "Compliance documentation library",
     ],
     tenantIsolation: false,
     requiresCredentials: true,
-    complianceRelevance: ["SOC 2", "ISO 27001", "PCI DSS", "HIPAA", "FedRAMP"]
+    complianceRelevance: ["SOC 2", "ISO 27001", "PCI DSS", "HIPAA", "FedRAMP"],
   },
 
   // ============================================
@@ -200,17 +200,17 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
       "View PII findings for tenant data",
       "Data classification reports",
       "Sensitive data inventory",
-      "GDPR/CCPA compliance evidence"
+      "GDPR/CCPA compliance evidence",
     ],
     adminFeatures: [
       "Configure detection patterns",
       "Cross-tenant data discovery",
       "Bulk classification jobs",
-      "Data residency monitoring"
+      "Data residency monitoring",
     ],
     tenantIsolation: true,
     requiresCredentials: true,
-    complianceRelevance: ["GDPR", "CCPA", "HIPAA", "SOC 2", "ISO 27701"]
+    complianceRelevance: ["GDPR", "CCPA", "HIPAA", "SOC 2", "ISO 27701"],
   },
   {
     serviceId: "aws-kms",
@@ -222,17 +222,17 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
       "BYOK key registration",
       "Key rotation scheduling",
       "Crypto-shredding execution",
-      "Encryption status monitoring"
+      "Encryption status monitoring",
     ],
     adminFeatures: [
       "Master key management",
       "Cross-tenant key policies",
       "Key usage auditing",
-      "Emergency key revocation"
+      "Emergency key revocation",
     ],
     tenantIsolation: true,
     requiresCredentials: true,
-    complianceRelevance: ["GDPR", "SOC 2", "ISO 27001", "PCI DSS", "HIPAA"]
+    complianceRelevance: ["GDPR", "SOC 2", "ISO 27001", "PCI DSS", "HIPAA"],
   },
   {
     serviceId: "aws-secrets-manager",
@@ -242,29 +242,30 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
     description: "Centralized secrets and credentials management",
     tenantIsolation: true,
     requiresCredentials: true,
-    complianceRelevance: ["SOC 2", "ISO 27001", "PCI DSS"]
+    complianceRelevance: ["SOC 2", "ISO 27001", "PCI DSS"],
   },
   {
     serviceId: "aws-nitro-enclaves",
     serviceName: "AWS Nitro Enclaves",
     category: "compute",
     portalAccess: "both",
-    description: "Secure isolated compute environments for PII processing with cryptographic attestation",
+    description:
+      "Secure isolated compute environments for PII processing with cryptographic attestation",
     customerFeatures: [
       "Secure PII tokenization",
       "Attestation-verified processing",
       "Crypto-shredding support",
-      "Privacy-preserving data operations"
+      "Privacy-preserving data operations",
     ],
     adminFeatures: [
       "Enclave lifecycle management",
       "Attestation policy configuration",
       "Cross-tenant enclave monitoring",
-      "Secure key derivation management"
+      "Secure key derivation management",
     ],
     tenantIsolation: true,
     requiresCredentials: true,
-    complianceRelevance: ["GDPR", "CCPA", "HIPAA", "SOC 2", "PCI DSS", "MiCA"]
+    complianceRelevance: ["GDPR", "CCPA", "HIPAA", "SOC 2", "PCI DSS", "MiCA"],
   },
 
   // ============================================
@@ -280,17 +281,17 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
       "AI-assisted policy generation",
       "Compliance gap analysis",
       "Document summarization",
-      "Control recommendations"
+      "Control recommendations",
     ],
     adminFeatures: [
       "Model configuration",
       "Usage monitoring",
       "Cost allocation",
-      "Prompt template management"
+      "Prompt template management",
     ],
     tenantIsolation: true,
     requiresCredentials: true,
-    complianceRelevance: ["AI Governance", "GDPR Art. 22", "EU AI Act"]
+    complianceRelevance: ["AI Governance", "GDPR Art. 22", "EU AI Act"],
   },
 
   // ============================================
@@ -306,17 +307,17 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
       "Upload compliance documents",
       "Evidence artifact storage",
       "Policy document management",
-      "Audit report storage"
+      "Audit report storage",
     ],
     adminFeatures: [
       "Bucket lifecycle management",
       "Cross-region replication",
       "Storage analytics",
-      "Data residency enforcement"
+      "Data residency enforcement",
     ],
     tenantIsolation: true,
     requiresCredentials: true,
-    complianceRelevance: ["SOC 2", "ISO 27001", "GDPR", "HIPAA"]
+    complianceRelevance: ["SOC 2", "ISO 27001", "GDPR", "HIPAA"],
   },
 
   // ============================================
@@ -330,7 +331,7 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
     description: "Event-driven job scheduling and automation triggers",
     tenantIsolation: true,
     requiresCredentials: true,
-    complianceRelevance: ["SOC 2", "ISO 27001"]
+    complianceRelevance: ["SOC 2", "ISO 27001"],
   },
   {
     serviceId: "aws-ses",
@@ -338,19 +339,11 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
     category: "messaging",
     portalAccess: "both",
     description: "Email delivery for notifications and reports",
-    customerFeatures: [
-      "Compliance report delivery",
-      "DSAR status emails",
-      "Breach notifications"
-    ],
-    adminFeatures: [
-      "Email template management",
-      "Delivery analytics",
-      "Bounce handling"
-    ],
+    customerFeatures: ["Compliance report delivery", "DSAR status emails", "Breach notifications"],
+    adminFeatures: ["Email template management", "Delivery analytics", "Bounce handling"],
     tenantIsolation: true,
     requiresCredentials: true,
-    complianceRelevance: ["SOC 2", "GDPR"]
+    complianceRelevance: ["SOC 2", "GDPR"],
   },
 
   // ============================================
@@ -364,7 +357,7 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
     description: "CDN for content delivery",
     tenantIsolation: false,
     requiresCredentials: true,
-    complianceRelevance: ["SOC 2"]
+    complianceRelevance: ["SOC 2"],
   },
 
   // ============================================
@@ -376,21 +369,12 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
     category: "identity",
     portalAccess: "both",
     description: "User authentication and identity management",
-    customerFeatures: [
-      "SSO integration",
-      "MFA configuration",
-      "User directory access"
-    ],
-    adminFeatures: [
-      "Identity pool management",
-      "Federation configuration",
-      "User provisioning"
-    ],
+    customerFeatures: ["SSO integration", "MFA configuration", "User directory access"],
+    adminFeatures: ["Identity pool management", "Federation configuration", "User provisioning"],
     tenantIsolation: true,
     requiresCredentials: true,
-    complianceRelevance: ["SOC 2", "ISO 27001", "GDPR"]
+    complianceRelevance: ["SOC 2", "ISO 27001", "GDPR"],
   },
-
 ];
 
 // ============================================
@@ -398,8 +382,8 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
 // ============================================
 
 export function getServicesForPortal(portal: "customer" | "admin"): AWSServiceConfig[] {
-  return AWS_SERVICES_REGISTRY.filter(service => 
-    service.portalAccess === portal || service.portalAccess === "both"
+  return AWS_SERVICES_REGISTRY.filter(
+    (service) => service.portalAccess === portal || service.portalAccess === "both",
   );
 }
 
@@ -412,18 +396,21 @@ export function getAdminPortalServices(): AWSServiceConfig[] {
 }
 
 export function getInfrastructureServices(): AWSServiceConfig[] {
-  return AWS_SERVICES_REGISTRY.filter(service => service.portalAccess === "infrastructure");
+  return AWS_SERVICES_REGISTRY.filter((service) => service.portalAccess === "infrastructure");
 }
 
 export function getServicesByCategory(category: AWSServiceCategory): AWSServiceConfig[] {
-  return AWS_SERVICES_REGISTRY.filter(service => service.category === category);
+  return AWS_SERVICES_REGISTRY.filter((service) => service.category === category);
 }
 
 export function getServiceById(serviceId: string): AWSServiceConfig | undefined {
-  return AWS_SERVICES_REGISTRY.find(service => service.serviceId === serviceId);
+  return AWS_SERVICES_REGISTRY.find((service) => service.serviceId === serviceId);
 }
 
-export function isServiceAccessibleByPortal(serviceId: string, portal: "customer" | "admin"): boolean {
+export function isServiceAccessibleByPortal(
+  serviceId: string,
+  portal: "customer" | "admin",
+): boolean {
   const service = getServiceById(serviceId);
   if (!service) return false;
   return service.portalAccess === portal || service.portalAccess === "both";
@@ -439,24 +426,24 @@ export function requiresTenantIsolation(serviceId: string): boolean {
 // ============================================
 
 export function getPortalAccessSummary() {
-  const customerOnly = AWS_SERVICES_REGISTRY.filter(s => s.portalAccess === "customer");
-  const adminOnly = AWS_SERVICES_REGISTRY.filter(s => s.portalAccess === "admin");
-  const both = AWS_SERVICES_REGISTRY.filter(s => s.portalAccess === "both");
-  const infrastructure = AWS_SERVICES_REGISTRY.filter(s => s.portalAccess === "infrastructure");
-  
+  const customerOnly = AWS_SERVICES_REGISTRY.filter((s) => s.portalAccess === "customer");
+  const adminOnly = AWS_SERVICES_REGISTRY.filter((s) => s.portalAccess === "admin");
+  const both = AWS_SERVICES_REGISTRY.filter((s) => s.portalAccess === "both");
+  const infrastructure = AWS_SERVICES_REGISTRY.filter((s) => s.portalAccess === "infrastructure");
+
   return {
     totalServices: AWS_SERVICES_REGISTRY.length,
     customerPortal: {
-      exclusive: customerOnly.map(s => s.serviceName),
-      shared: both.map(s => s.serviceName),
-      total: customerOnly.length + both.length
+      exclusive: customerOnly.map((s) => s.serviceName),
+      shared: both.map((s) => s.serviceName),
+      total: customerOnly.length + both.length,
     },
     adminPortal: {
-      exclusive: adminOnly.map(s => s.serviceName),
-      shared: both.map(s => s.serviceName),
-      total: adminOnly.length + both.length
+      exclusive: adminOnly.map((s) => s.serviceName),
+      shared: both.map((s) => s.serviceName),
+      total: adminOnly.length + both.length,
     },
-    infrastructureOnly: infrastructure.map(s => s.serviceName),
+    infrastructureOnly: infrastructure.map((s) => s.serviceName),
     byCategory: {
       security: getServicesByCategory("security").length,
       compliance: getServicesByCategory("compliance").length,
@@ -468,8 +455,8 @@ export function getPortalAccessSummary() {
       analytics: getServicesByCategory("analytics").length,
       networking: getServicesByCategory("networking").length,
       monitoring: getServicesByCategory("monitoring").length,
-      identity: getServicesByCategory("identity").length
-    }
+      identity: getServicesByCategory("identity").length,
+    },
   };
 }
 
@@ -478,24 +465,22 @@ export function getPortalAccessSummary() {
 // ============================================
 
 export function getServicesForFramework(framework: string): AWSServiceConfig[] {
-  return AWS_SERVICES_REGISTRY.filter(service => 
-    service.complianceRelevance.some(f => 
-      f.toLowerCase().includes(framework.toLowerCase())
-    )
+  return AWS_SERVICES_REGISTRY.filter((service) =>
+    service.complianceRelevance.some((f) => f.toLowerCase().includes(framework.toLowerCase())),
   );
 }
 
 export function getComplianceMatrix(): Record<string, string[]> {
   const matrix: Record<string, string[]> = {};
-  
-  AWS_SERVICES_REGISTRY.forEach(service => {
-    service.complianceRelevance.forEach(framework => {
+
+  AWS_SERVICES_REGISTRY.forEach((service) => {
+    service.complianceRelevance.forEach((framework) => {
       if (!matrix[framework]) {
         matrix[framework] = [];
       }
       matrix[framework].push(service.serviceName);
     });
   });
-  
+
   return matrix;
 }

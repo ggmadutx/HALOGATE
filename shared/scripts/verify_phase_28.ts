@@ -19,11 +19,11 @@ async function verifyPhase28() {
     name: "Sovereignty Test Corp",
     jurisdictions: ["NG"], // Nigeria - requires local inference for certain data
     aiSovereigntySettings: {
-      enforcementMode: 'hard_block',
+      enforcementMode: "hard_block",
       restrictedVendors: [],
       allowedRegions: [],
       requireLocalInference: true,
-    }
+    },
   });
 
   await db.insert(aiAgents).values({
@@ -32,7 +32,7 @@ async function verifyPhase28() {
     name: "US-Hosted Sentinel",
     hostedRegion: "us-east-1",
     prohibitedJurisdictions: [],
-    sovereigntyComplianceStatus: "compliant"
+    sovereigntyComplianceStatus: "compliant",
   });
 
   // 2. Test Sovereignty Violation (African Union Rule)
@@ -53,7 +53,7 @@ async function verifyPhase28() {
   await db.insert(orgProfiles).values({
     id: usOrgId,
     name: "US Compliance Corp",
-    jurisdictions: ["US"]
+    jurisdictions: ["US"],
   });
 
   const compliantResult = await aiSovereigntyService.validateSovereignty(agentId, usOrgId);

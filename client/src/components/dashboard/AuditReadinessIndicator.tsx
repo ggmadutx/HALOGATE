@@ -5,7 +5,12 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ClipboardCheck, CheckCircle2, Circle, CalendarClock, FileStack, Leaf } from "lucide-react";
-import { getFreshnessState, getFreshnessTextColor, getFreshnessBgColor, getFreshnessLabel } from "@/lib/colorUtils";
+import {
+  getFreshnessState,
+  getFreshnessTextColor,
+  getFreshnessBgColor,
+  getFreshnessLabel,
+} from "@/lib/colorUtils";
 
 interface ChecklistItem {
   id: string;
@@ -76,15 +81,18 @@ export function AuditReadinessIndicator() {
   const readiness = readinessLabels[data.overallReadiness] || readinessLabels.needs_work;
   const completedCount = data.checklist.filter((c) => c.completed).length;
 
-  const freshnessCounts = evidenceItems && evidenceItems.length > 0 ? (() => {
-    const counts = { fresh: 0, aging: 0, stale: 0, expired: 0 };
-    for (const item of evidenceItems) {
-      if (!item.uploadedAt) continue;
-      const days = differenceInDays(new Date(), new Date(item.uploadedAt));
-      counts[getFreshnessState(days)]++;
-    }
-    return counts;
-  })() : null;
+  const freshnessCounts =
+    evidenceItems && evidenceItems.length > 0
+      ? (() => {
+          const counts = { fresh: 0, aging: 0, stale: 0, expired: 0 };
+          for (const item of evidenceItems) {
+            if (!item.uploadedAt) continue;
+            const days = differenceInDays(new Date(), new Date(item.uploadedAt));
+            counts[getFreshnessState(days)]++;
+          }
+          return counts;
+        })()
+      : null;
 
   return (
     <Card data-testid="widget-audit-readiness">
@@ -108,14 +116,18 @@ export function AuditReadinessIndicator() {
           <div className="flex items-center gap-2 p-2.5 rounded-lg border">
             <CalendarClock className="w-4 h-4 text-muted-foreground shrink-0" />
             <div className="min-w-0">
-              <p className="text-lg font-bold" data-testid="text-days-until-audit">{data.daysUntilNextAudit}</p>
+              <p className="text-lg font-bold" data-testid="text-days-until-audit">
+                {data.daysUntilNextAudit}
+              </p>
               <p className="text-xs text-muted-foreground truncate">Days to Audit</p>
             </div>
           </div>
           <div className="flex items-center gap-2 p-2.5 rounded-lg border">
             <FileStack className="w-4 h-4 text-muted-foreground shrink-0" />
             <div className="min-w-0">
-              <p className="text-lg font-bold" data-testid="text-evidence-coverage">{data.evidenceCoverage}%</p>
+              <p className="text-lg font-bold" data-testid="text-evidence-coverage">
+                {data.evidenceCoverage}%
+              </p>
               <p className="text-xs text-muted-foreground truncate">Evidence Coverage</p>
             </div>
           </div>
@@ -144,7 +156,9 @@ export function AuditReadinessIndicator() {
         <div className="space-y-1">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>{data.nextAuditType}</span>
-            <span>{completedCount}/{data.checklist.length} complete</span>
+            <span>
+              {completedCount}/{data.checklist.length} complete
+            </span>
           </div>
           <Progress value={(completedCount / data.checklist.length) * 100} className="h-1.5" />
         </div>

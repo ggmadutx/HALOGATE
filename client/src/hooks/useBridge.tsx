@@ -57,8 +57,8 @@ function loadStoredBridge(): BridgeState {
     const stored = localStorage.getItem(BRIDGE_STORAGE_KEY);
     if (stored) {
       const parsed = JSON.parse(stored);
-      const src = JURISDICTION_COUNTRIES.find(c => c.code === parsed.sourceCode) || null;
-      const tgt = JURISDICTION_COUNTRIES.find(c => c.code === parsed.targetCode) || null;
+      const src = JURISDICTION_COUNTRIES.find((c) => c.code === parsed.sourceCode) || null;
+      const tgt = JURISDICTION_COUNTRIES.find((c) => c.code === parsed.targetCode) || null;
       return { sourceCountry: src, targetCountry: tgt, isActive: !!(src && tgt) };
     }
   } catch {}
@@ -75,30 +75,50 @@ export function BridgeProvider({ children }: { children: ReactNode }) {
     queryKey: ["/api/jurisdiction-mesh/readiness"],
   });
 
-  const persist = useCallback((src: JurisdictionCountry | null, tgt: JurisdictionCountry | null) => {
-    try {
-      localStorage.setItem(BRIDGE_STORAGE_KEY, JSON.stringify({
-        sourceCode: src?.code || null,
-        targetCode: tgt?.code || null,
-      }));
-    } catch {}
-  }, []);
+  const persist = useCallback(
+    (src: JurisdictionCountry | null, tgt: JurisdictionCountry | null) => {
+      try {
+        localStorage.setItem(
+          BRIDGE_STORAGE_KEY,
+          JSON.stringify({
+            sourceCode: src?.code || null,
+            targetCode: tgt?.code || null,
+          }),
+        );
+      } catch {}
+    },
+    [],
+  );
 
-  const setSource = useCallback((country: JurisdictionCountry | null) => {
-    setState(prev => {
-      const next = { ...prev, sourceCountry: country, isActive: !!(country && prev.targetCountry) };
-      persist(country, prev.targetCountry);
-      return next;
-    });
-  }, [persist]);
+  const setSource = useCallback(
+    (country: JurisdictionCountry | null) => {
+      setState((prev) => {
+        const next = {
+          ...prev,
+          sourceCountry: country,
+          isActive: !!(country && prev.targetCountry),
+        };
+        persist(country, prev.targetCountry);
+        return next;
+      });
+    },
+    [persist],
+  );
 
-  const setTarget = useCallback((country: JurisdictionCountry | null) => {
-    setState(prev => {
-      const next = { ...prev, targetCountry: country, isActive: !!(prev.sourceCountry && country) };
-      persist(prev.sourceCountry, country);
-      return next;
-    });
-  }, [persist]);
+  const setTarget = useCallback(
+    (country: JurisdictionCountry | null) => {
+      setState((prev) => {
+        const next = {
+          ...prev,
+          targetCountry: country,
+          isActive: !!(prev.sourceCountry && country),
+        };
+        persist(prev.sourceCountry, country);
+        return next;
+      });
+    },
+    [persist],
+  );
 
   const clearBridge = useCallback(() => {
     setState({ sourceCountry: null, targetCountry: null, isActive: false });
@@ -112,13 +132,18 @@ export function BridgeProvider({ children }: { children: ReactNode }) {
 
   const readiness = useMemo(() => {
     if (!corridorId || !readinessData) return null;
-    return readinessData.find(r => r.entityCode === corridorId) || null;
+    return readinessData.find((r) => r.entityCode === corridorId) || null;
   }, [corridorId, readinessData]);
 
   const corridorSummary = useMemo(() => {
     if (!state.sourceCountry || !state.targetCountry) return null;
-    const summary = getCorridorSummary(state.sourceCountry.region, state.targetCountry.region, state.sourceCountry.code, state.targetCountry.code);
-    
+    const summary = getCorridorSummary(
+      state.sourceCountry.region,
+      state.targetCountry.region,
+      state.sourceCountry.code,
+      state.targetCountry.code,
+    );
+
     // Joint logic: overlay readiness if available
     if (readiness) {
       return {
@@ -132,12 +157,22 @@ export function BridgeProvider({ children }: { children: ReactNode }) {
 
   const commonality = useMemo(() => {
     if (!state.sourceCountry || !state.targetCountry) return 0;
-    return getCorridorCommonality(state.sourceCountry.region, state.targetCountry.region, state.sourceCountry.code, state.targetCountry.code);
+    return getCorridorCommonality(
+      state.sourceCountry.region,
+      state.targetCountry.region,
+      state.sourceCountry.code,
+      state.targetCountry.code,
+    );
   }, [state.sourceCountry, state.targetCountry]);
 
   const gapControls = useMemo(() => {
     if (!state.sourceCountry || !state.targetCountry) return 0;
-    return getCorridorGapControls(state.sourceCountry.region, state.targetCountry.region, state.sourceCountry.code, state.targetCountry.code);
+    return getCorridorGapControls(
+      state.sourceCountry.region,
+      state.targetCountry.region,
+      state.sourceCountry.code,
+      state.targetCountry.code,
+    );
   }, [state.sourceCountry, state.targetCountry]);
 
   const relevantSidebarIds = useMemo(() => {
@@ -163,14 +198,14 @@ export function BridgeProvider({ children }: { children: ReactNode }) {
   const primaryFocusAreas = useMemo(() => {
     return strategy?.primaryFocusAreas ?? [];
   }, [strategy]);
-  
+
   const isMauritiusBridgeCandidate = useMemo(() => {
     if (!state.sourceCountry || !state.targetCountry) return false;
     return isMauritiusBridgeRecommended(
-      state.sourceCountry.region, 
-      state.targetCountry.region, 
-      state.sourceCountry.frameworks, 
-      state.targetCountry.frameworks
+      state.sourceCountry.region,
+      state.targetCountry.region,
+      state.sourceCountry.frameworks,
+      state.targetCountry.frameworks,
     );
   }, [state.sourceCountry, state.targetCountry]);
 

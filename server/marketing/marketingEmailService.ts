@@ -26,7 +26,11 @@ export async function registerMarketingTemplates(): Promise<{
 }> {
   if (!awsSESService.isInitialized()) {
     logger.info("[MarketingEmailService] AWS SES not initialized - skipping template registration");
-    return { success: false, registered: [], errors: [{ template: "all", error: "AWS SES not initialized" }] };
+    return {
+      success: false,
+      registered: [],
+      errors: [{ template: "all", error: "AWS SES not initialized" }],
+    };
   }
 
   const registered: string[] = [];
@@ -50,7 +54,10 @@ export async function registerMarketingTemplates(): Promise<{
       registered.push(template.name);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);
-      logger.error(`[MarketingEmailService] Error registering template ${template.name}:`, errorMessage);
+      logger.error(
+        `[MarketingEmailService] Error registering template ${template.name}:`,
+        errorMessage,
+      );
       errors.push({ template: template.name, error: errorMessage });
     }
   }
@@ -124,7 +131,9 @@ export async function sendWelcomeEmail(params: WelcomeEmailParams): Promise<{
     });
 
     if (result.success) {
-      logger.info(`[MarketingEmailService] Welcome email sent to ${params.email} - MessageID: ${result.messageId}`);
+      logger.info(
+        `[MarketingEmailService] Welcome email sent to ${params.email} - MessageID: ${result.messageId}`,
+      );
       return { success: true, messageId: result.messageId };
     } else {
       return { success: false, error: result.error };
@@ -167,10 +176,33 @@ export async function sendScorecardResultsEmail(params: ScorecardResultsParams):
   try {
     // Determine severity and colors based on score
     const getSeverityInfo = (score: number) => {
-      if (score >= 80) return { label: "Strong Foundation", color: "#10b981", reality: "You have a solid compliance foundation. Focus on maintaining momentum and staying ahead of emerging regulations." };
-      if (score >= 60) return { label: "Moderate Risk", color: "#f59e0b", reality: "You're halfway there, but critical gaps remain. Without action, you're exposed to regulatory action and competitive disadvantage." };
-      if (score >= 40) return { label: "High Risk", color: "#ea580c", reality: "Significant compliance gaps put you at risk of enforcement action, fines, and reputational damage. Immediate action required." };
-      return { label: "Critical Risk", color: "#dc2626", reality: "Your organization faces severe compliance risk. Without immediate remediation, regulatory action is likely. This requires executive-level attention." };
+      if (score >= 80)
+        return {
+          label: "Strong Foundation",
+          color: "#10b981",
+          reality:
+            "You have a solid compliance foundation. Focus on maintaining momentum and staying ahead of emerging regulations.",
+        };
+      if (score >= 60)
+        return {
+          label: "Moderate Risk",
+          color: "#f59e0b",
+          reality:
+            "You're halfway there, but critical gaps remain. Without action, you're exposed to regulatory action and competitive disadvantage.",
+        };
+      if (score >= 40)
+        return {
+          label: "High Risk",
+          color: "#ea580c",
+          reality:
+            "Significant compliance gaps put you at risk of enforcement action, fines, and reputational damage. Immediate action required.",
+        };
+      return {
+        label: "Critical Risk",
+        color: "#dc2626",
+        reality:
+          "Your organization faces severe compliance risk. Without immediate remediation, regulatory action is likely. This requires executive-level attention.",
+      };
     };
 
     const severity = getSeverityInfo(params.score);
@@ -220,7 +252,9 @@ export async function sendScorecardResultsEmail(params: ScorecardResultsParams):
     });
 
     if (result.success) {
-      logger.info(`[MarketingEmailService] Scorecard results sent to ${params.email} - Score: ${params.score}`);
+      logger.info(
+        `[MarketingEmailService] Scorecard results sent to ${params.email} - Score: ${params.score}`,
+      );
       return { success: true, messageId: result.messageId };
     } else {
       return { success: false, error: result.error };
@@ -286,7 +320,9 @@ export async function sendDemoConfirmationEmail(params: DemoConfirmationParams):
     });
 
     if (result.success) {
-      logger.info(`[MarketingEmailService] Demo confirmation sent to ${params.email} - Meeting: ${params.meetingId}`);
+      logger.info(
+        `[MarketingEmailService] Demo confirmation sent to ${params.email} - Meeting: ${params.meetingId}`,
+      );
       return { success: true, messageId: result.messageId };
     } else {
       return { success: false, error: result.error };
@@ -374,10 +410,12 @@ export async function sendNewsletterEmail(params: NewsletterParams): Promise<{
         email: process.env.AWS_SES_FROM_EMAIL || "newsletter@halogate.io",
         displayName: "Halogate Compliance Intelligence",
       },
-      process.env.AWS_SES_CONFIGURATION_SET
+      process.env.AWS_SES_CONFIGURATION_SET,
     );
 
-    logger.info(`[MarketingEmailService] Newsletter sent - Successful: ${result.successful}, Failed: ${result.failed}`);
+    logger.info(
+      `[MarketingEmailService] Newsletter sent - Successful: ${result.successful}, Failed: ${result.failed}`,
+    );
 
     return {
       success: result.failed === 0,
@@ -402,7 +440,11 @@ export async function sendNewsletterEmail(params: NewsletterParams): Promise<{
 /**
  * Send welcome email and update newsletter subscription
  */
-export async function welcomeNewSubscriber(email: string, name: string, source: string): Promise<void> {
+export async function welcomeNewSubscriber(
+  email: string,
+  name: string,
+  source: string,
+): Promise<void> {
   try {
     // Send welcome email
     const emailResult = await sendWelcomeEmail({ email, name, source });
@@ -410,7 +452,10 @@ export async function welcomeNewSubscriber(email: string, name: string, source: 
     if (emailResult.success) {
       logger.info(`[MarketingEmailService] Welcome email sent successfully to ${email}`);
     } else {
-      logger.error(`[MarketingEmailService] Failed to send welcome email to ${email}:`, emailResult.error);
+      logger.error(
+        `[MarketingEmailService] Failed to send welcome email to ${email}:`,
+        emailResult.error,
+      );
     }
   } catch (error) {
     logger.error("[MarketingEmailService] Error in welcomeNewSubscriber:", error);
@@ -466,7 +511,9 @@ export async function sendScorecardResults(assessmentId: string): Promise<void> 
 /**
  * Get all active newsletter subscribers for bulk sending
  */
-export async function getActiveNewsletterSubscribers(): Promise<Array<{ email: string; name?: string }>> {
+export async function getActiveNewsletterSubscribers(): Promise<
+  Array<{ email: string; name?: string }>
+> {
   try {
     const subscribers = await db
       .select({

@@ -9,12 +9,14 @@
 ## Content Strategy
 
 **Post Types Mix**:
+
 - 40% Thought Leadership (controversial takes, predictions)
 - 30% Educational (how-to, frameworks, checklists)
 - 20% Regulatory Updates (MiCA, DORA, Travel Rule news)
 - 10% Product/Company (demos, features, case studies)
 
 **Engagement Strategy**:
+
 - Respond to ALL comments within 2 hours
 - Ask engaging questions in posts
 - Tag relevant people (CISOs, compliance officers, regulators)
@@ -30,6 +32,7 @@
 **Type**: Thought Leadership (Fear-based)
 
 **Post**:
+
 ```
 Your CISO could go to jail.
 
@@ -88,6 +91,7 @@ It's about what could happen to you.
 **Type**: Regulatory Update (Controversial)
 
 **Post**:
+
 ```
 Most CASPs won't survive MiCA.
 
@@ -150,6 +154,7 @@ Read our MiCA compliance checklist (67 controls): [Link]
 **Type**: Educational (Urgency)
 
 **Post**:
+
 ```
 DORA compliance deadline: January 17, 2025
 
@@ -211,6 +216,7 @@ Drop your score in the comments. Let's see where everyone stands.
 **Type**: Thought Leadership (Controversial)
 
 **Post**:
+
 ```
 Your D&O insurance won't cover you when you need it most.
 
@@ -273,6 +279,7 @@ Read more: "The D&O Insurance Trap" [Link to Sullivan whitepaper, Section 5]
 **Type**: Educational (Carousel)
 
 **Post**:
+
 ```
 Your compliance program has a 75% blind spot.
 
@@ -300,6 +307,7 @@ Drop a 💡 if this makes sense.
 ```
 
 **Carousel Design** (5 slides):
+
 1. **Slide 1**: "Your Compliance Program Has a 75% Blind Spot"
 2. **Slide 2**: "The Math: 204 days to detect breach ÷ 90-day evidence collection = 75% gap"
 3. **Slide 3**: "What You Have: Screenshots, quarterly reports, audit logs"
@@ -315,6 +323,7 @@ Drop a 💡 if this makes sense.
 **Type**: Fun/Engagement
 
 **Post**:
+
 ```
 Roses are red,
 Violets are blue,
@@ -343,6 +352,7 @@ Drop a ❤️ if you've ever worked a weekend on compliance.
 **Type**: Regulatory Update (Technical)
 
 **Post**:
+
 ```
 The Travel Rule is killing customer experience.
 
@@ -409,6 +419,7 @@ Download our Travel Rule Implementation Playbook: [Link]
 **Type**: Educational (Legal)
 
 **Post**:
+
 ```
 "I didn't know" is no longer a defense.
 
@@ -474,6 +485,7 @@ Protect yourself: Implement continuous evidence collection.
 **Type**: Product (Social Proof)
 
 **Post**:
+
 ```
 "We cut our audit time from 8 weeks to 3 weeks."
 
@@ -536,6 +548,7 @@ Watch our 5-minute product tour: [Link]
 **Type**: Thought Leadership (Spicy)
 
 **Post**:
+
 ```
 Unpopular opinion:
 
@@ -605,6 +618,7 @@ Drop a comment.
 **Type**: Educational (Framework)
 
 **Post**:
+
 ```
 Your biggest DORA compliance risk isn't your infrastructure.
 
@@ -674,6 +688,7 @@ Download our DORA Third-Party Risk Checklist: [Link]
 **Type**: Engagement (Community)
 
 **Post**:
+
 ```
 February recap:
 
@@ -720,12 +735,14 @@ Compliance is hard. Let's make it easier together.
 **Total Posts**: 12 posts over 30 days
 **Posting Schedule**: Monday, Wednesday, Friday (3x/week)
 **Content Mix**:
+
 - 5 Thought Leadership (Sullivan, D&O, Controversial takes)
 - 4 Educational (DORA, Travel Rule, Evidence gap, Third-party risk)
 - 2 Regulatory Updates (MiCA, DORA)
 - 1 Product/Case Study
 
 **Expected Results (30 Days)**:
+
 - **Total Impressions**: 60K-80K
 - **Total Reactions**: 1,200-1,800
 - **Total Comments**: 300-500
@@ -738,6 +755,7 @@ Compliance is hard. Let's make it easier together.
 ## Carousel Topics (For Visual Posts)
 
 ### Carousel 1: "The Evidence Gap" (Used Week 2)
+
 1. Title slide: "Your Compliance Program Has a 75% Blind Spot"
 2. The math: 204 days breach detection ÷ 90-day evidence = 75% gap
 3. What you have vs. what prosecutors find
@@ -745,6 +763,7 @@ Compliance is hard. Let's make it easier together.
 5. The solution: Continuous evidence collection
 
 ### Carousel 2: "MiCA 67-Point Checklist"
+
 1. Title: "67 Controls You Need for MiCA Authorization"
 2. Legal & Governance (16 controls)
 3. ICT & Cybersecurity (18 controls)
@@ -754,6 +773,7 @@ Compliance is hard. Let's make it easier together.
 7. Download full checklist CTA
 
 ### Carousel 3: "DORA 5 Pillars"
+
 1. Title: "The 5 Pillars of DORA Compliance"
 2. Pillar 1: ICT Risk Management
 3. Pillar 2: Incident Reporting
@@ -763,6 +783,7 @@ Compliance is hard. Let's make it easier together.
 7. Take DORA assessment CTA
 
 ### Carousel 4: "D&O Exclusions"
+
 1. Title: "5 Things Your D&O Policy Won't Cover"
 2. Criminal Acts (Sullivan case)
 3. Willful Misconduct (if you "knew")
@@ -778,24 +799,28 @@ Compliance is hard. Let's make it easier together.
 ### Responding to Comments:
 
 **Positive Comments**:
+
 ```
 "This is so important!"
 → Reply: "Thanks [Name]! What's your biggest concern about [topic]?"
 ```
 
 **Questions**:
+
 ```
 "How do I implement this?"
 → Reply: "Great question. I'd be happy to walk you through it. DM me or book a quick call: [link]"
 ```
 
 **Skeptical/Negative**:
+
 ```
 "This is fear-mongering."
 → Reply: "I understand why it reads that way. But Sullivan's conviction is real (Oct 2022), SolarWinds charges are real (Oct 2023). The trend is clear: individual liability is the new reality. What do you think CISOs should do differently?"
 ```
 
 **Competitor Mentions**:
+
 ```
 "What about [Competitor]?"
 → Reply: "They're doing great work in [area]. We focus specifically on cryptographic proof + continuous evidence collection. Happy to discuss differences if you want to DM."
@@ -806,6 +831,7 @@ Compliance is hard. Let's make it easier together.
 ## Hashtag Strategy
 
 **Primary Hashtags** (Use 3-5 per post):
+
 - #CyberSecurity
 - #CISO
 - #Compliance
@@ -813,6 +839,7 @@ Compliance is hard. Let's make it easier together.
 - #RiskManagement
 
 **Regulatory-Specific**:
+
 - #MiCA
 - #DORA
 - #TravelRule
@@ -820,6 +847,7 @@ Compliance is hard. Let's make it easier together.
 - #CryptoRegulation
 
 **Niche/Targeted**:
+
 - #ExecutiveLiability
 - #D&OInsurance
 - #OperationalResilience
@@ -831,18 +859,21 @@ Compliance is hard. Let's make it easier together.
 ## Analytics to Track
 
 **Weekly**:
+
 - Impressions per post
 - Engagement rate (reactions + comments ÷ impressions)
 - Click-through rate (link clicks ÷ impressions)
 - Profile views (week-over-week growth)
 
 **Monthly**:
+
 - Total impressions (target: 60K-80K)
 - Total engagement (target: 1,500-2,300 interactions)
 - Demo requests from LinkedIn (target: 30-50)
 - Newsletter signups (target: 150-250)
 
 **Best Performing Content** (measure after 30 days):
+
 - Highest impressions (likely: Sullivan launch post)
 - Highest engagement rate (likely: Controversial take)
 - Most demo requests (likely: Case study post)
@@ -853,6 +884,7 @@ Compliance is hard. Let's make it easier together.
 ## Content Repurposing
 
 **Turn LinkedIn Posts Into**:
+
 1. Blog posts (expand 300-word post → 1,500-word article)
 2. Email newsletter content (weekly digest)
 3. Twitter threads (break into 10-tweet thread)

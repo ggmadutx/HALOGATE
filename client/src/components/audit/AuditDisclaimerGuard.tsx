@@ -29,16 +29,10 @@ interface AuditDisclaimerGuardProps {
 export function AuditDisclaimerGuard({
   children,
   context,
-  softEnforce = false
+  softEnforce = false,
 }: AuditDisclaimerGuardProps) {
-  const {
-    status,
-    isLoading,
-    showModal,
-    setShowModal,
-    recordAcceptance,
-    handleDecline
-  } = useAuditDisclaimer();
+  const { status, isLoading, showModal, setShowModal, recordAcceptance, handleDecline } =
+    useAuditDisclaimer();
 
   // Show loading state while checking acceptance
   if (isLoading) {
@@ -46,9 +40,7 @@ export function AuditDisclaimerGuard({
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center space-y-4">
           <Loader2 className="w-8 h-8 animate-spin mx-auto text-primary" />
-          <p className="text-sm text-muted-foreground">
-            Verifying compliance requirements...
-          </p>
+          <p className="text-sm text-muted-foreground">Verifying compliance requirements...</p>
         </div>
       </div>
     );
@@ -81,9 +73,7 @@ export function AuditDisclaimerGuard({
               <div className="p-4 rounded-full bg-primary/10 w-fit mx-auto">
                 <Shield className="w-8 h-8 text-primary" />
               </div>
-              <h2 className="text-xl font-semibold">
-                Disclaimer Required
-              </h2>
+              <h2 className="text-xl font-semibold">Disclaimer Required</h2>
               <p className="text-muted-foreground">
                 Before accessing audit features, you must review and accept our Audit Disclaimer.
                 This explains the scope and limitations of our compliance tools.
@@ -112,7 +102,7 @@ export function AuditDisclaimerGuard({
 export function withAuditDisclaimerGuard<P extends object>(
   Component: React.ComponentType<P>,
   context: "onboarding" | "feature_access" | "annual_reacceptance" = "feature_access",
-  softEnforce = false
+  softEnforce = false,
 ) {
   return function AuditDisclaimerGuardedComponent(props: P) {
     return (

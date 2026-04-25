@@ -29,6 +29,7 @@ Created comprehensive cache invalidation utility: `server/lib/cache-invalidation
 #### Core Invalidation Functions
 
 **Entity-Specific Invalidations**:
+
 ```typescript
 // Invalidate dashboard-related caches
 invalidateDashboardCaches(orgId: string)
@@ -62,6 +63,7 @@ invalidateFrameworkCaches()
 ```
 
 **Utility Functions**:
+
 ```typescript
 // Invalidate all caches for an organization
 invalidateAllOrgCaches(orgId: string)
@@ -86,6 +88,7 @@ invalidateCachesBatch(
 #### Configuration
 
 **Environment Variables**:
+
 ```bash
 # Enable/disable cache invalidation
 CACHE_INVALIDATION_ENABLED=true
@@ -101,6 +104,7 @@ CACHE_INVALIDATION_VERBOSE=false
 #### Vendor Operations (3 endpoints)
 
 **POST `/api/vendors`** - Create vendor
+
 ```typescript
 const vendor = await storage.createModuleVendor(req.body);
 
@@ -112,12 +116,14 @@ if (vendor.orgProfileId) {
 ```
 
 **Invalidates**:
+
 - `vendors:list:{orgId}`
 - `dashboard:stats:{orgId}`
 - `executive:summary:{orgId}`
 - `executive:risks:{orgId}`
 
 **PATCH `/api/vendors/:id`** - Update vendor
+
 ```typescript
 const updated = await storage.updateModuleVendor(id, req.body);
 
@@ -133,6 +139,7 @@ if (updated.orgProfileId) {
 #### Incident Operations (2 endpoints)
 
 **POST `/api/incidents`** - Create incident
+
 ```typescript
 const incident = await storage.createIncident({ ...req.body, reportedBy: userId });
 
@@ -142,11 +149,13 @@ await invalidateIncidentCaches();
 ```
 
 **Invalidates**:
+
 - `dashboard:stats:*` (all organizations)
 - `executive:summary:*`
 - `executive:risks:*`
 
 **PATCH `/api/incidents/:id`** - Update incident
+
 ```typescript
 const updated = await storage.updateIncident(id, updateData);
 
@@ -160,6 +169,7 @@ await invalidateIncidentCaches();
 #### Smart Path Operations (1 endpoint)
 
 **PATCH `/api/smart-path/items/:id/feedback`** - Update item feedback
+
 ```typescript
 const updated = await storage.updateSmartPathItemFeedback(itemId, feedbackData);
 
@@ -174,6 +184,7 @@ if (updated.planId) {
 ```
 
 **Invalidates**:
+
 - `smart-path:plans:{orgId}`
 
 ---
@@ -182,36 +193,40 @@ if (updated.planId) {
 
 #### Cache Relationship Map
 
-| Entity Changed | Caches Invalidated | Reason |
-|----------------|-------------------|--------|
-| **Vendor** | vendors:list:{orgId}<br>dashboard:stats:{orgId}<br>executive:summary:{orgId}<br>executive:risks:{orgId} | Vendors affect risk calculations and dashboard metrics |
-| **Incident** | dashboard:stats:*<br>executive:summary:*<br>executive:risks:* | Incidents affect all organizations' risk metrics |
-| **Smart Path Item** | smart-path:plans:{orgId} | Item completion affects plan progress |
-| **DSAR** | dashboard:stats:{orgId}<br>executive:summary:{orgId}<br>executive:risks:{orgId} | DSARs affect compliance metrics |
-| **Compliance Score** | compliance:scores:{orgId}<br>executive:summary:{orgId} | Scores affect executive dashboard |
-| **Policy** | dashboard:stats:{orgId} | Policy changes affect compliance status |
-| **User** | dashboard:stats:{orgId} | User count affects dashboard metrics |
-| **Training Module** | training:modules | Global cache for all organizations |
-| **Framework** | rcsa:frameworks | Global cache for all organizations |
+| Entity Changed       | Caches Invalidated                                                                                      | Reason                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| **Vendor**           | vendors:list:{orgId}<br>dashboard:stats:{orgId}<br>executive:summary:{orgId}<br>executive:risks:{orgId} | Vendors affect risk calculations and dashboard metrics |
+| **Incident**         | dashboard:stats:_<br>executive:summary:_<br>executive:risks:\*                                          | Incidents affect all organizations' risk metrics       |
+| **Smart Path Item**  | smart-path:plans:{orgId}                                                                                | Item completion affects plan progress                  |
+| **DSAR**             | dashboard:stats:{orgId}<br>executive:summary:{orgId}<br>executive:risks:{orgId}                         | DSARs affect compliance metrics                        |
+| **Compliance Score** | compliance:scores:{orgId}<br>executive:summary:{orgId}                                                  | Scores affect executive dashboard                      |
+| **Policy**           | dashboard:stats:{orgId}                                                                                 | Policy changes affect compliance status                |
+| **User**             | dashboard:stats:{orgId}                                                                                 | User count affects dashboard metrics                   |
+| **Training Module**  | training:modules                                                                                        | Global cache for all organizations                     |
+| **Framework**        | rcsa:frameworks                                                                                         | Global cache for all organizations                     |
 
 #### Invalidation Patterns
 
 **Pattern 1: Granular Invalidation** (Most Common)
+
 - Invalidate only caches affected by the specific entity
 - Use orgId to target specific organization caches
 - Minimizes unnecessary cache clearing
 
 **Pattern 2: Broad Invalidation** (For Cross-Org Entities)
+
 - Used when entity affects multiple organizations (e.g., incidents)
 - Clears caches using wildcard patterns (`dashboard:stats:*`)
 - Ensures consistency across all organizations
 
 **Pattern 3: Cascading Invalidation** (For Related Caches)
+
 - One entity change triggers multiple cache invalidations
 - Example: Vendor update clears vendor list + all dashboard caches
 - Maintains referential integrity
 
 **Pattern 4: Smart Invalidation** (For Dynamic Routing)
+
 - Auto-detects entity type and applies correct invalidation
 - Useful for generic mutation hooks
 - Falls back to dashboard invalidation for unknown types
@@ -221,6 +236,7 @@ if (updated.planId) {
 ### 4. Error Handling & Resilience
 
 #### Graceful Degradation
+
 ```typescript
 async function clearPatterns(patterns: string[]): Promise<InvalidationStats> {
   const stats = { patternsCleared: 0, errors: 0, duration: 0 };
@@ -241,6 +257,7 @@ async function clearPatterns(patterns: string[]): Promise<InvalidationStats> {
 ```
 
 **Error Handling Strategy**:
+
 - Individual pattern failures don't stop the invalidation process
 - Errors are logged but don't throw exceptions
 - Statistics track both successes and failures
@@ -253,6 +270,7 @@ async function clearPatterns(patterns: string[]): Promise<InvalidationStats> {
 ### Dynamic Imports Pattern
 
 All invalidations use dynamic imports to avoid circular dependencies:
+
 ```typescript
 // After entity mutation
 const { invalidateVendorCaches } = await import("./lib/cache-invalidation");
@@ -260,6 +278,7 @@ await invalidateVendorCaches(orgId);
 ```
 
 **Benefits**:
+
 - No circular dependency issues
 - Lazy loading (imported only when needed)
 - Clean separation of concerns
@@ -268,6 +287,7 @@ await invalidateVendorCaches(orgId);
 ### Conditional Invalidation
 
 Invalidation only happens if:
+
 1. Cache invalidation is enabled (env variable)
 2. Entity has the required identifiers (orgId, etc.)
 3. Entity was successfully mutated
@@ -284,9 +304,11 @@ if (vendor.orgProfileId) {
 ## 🎯 Cache Consistency Guarantees
 
 ### Before Cache Invalidation (Days 1-3)
+
 **Problem**: Stale data could be served until TTL expiration
 
 **Example Scenario**:
+
 1. User creates a new vendor
 2. Vendor list cached with 10-minute TTL
 3. User refreshes vendor list
@@ -294,9 +316,11 @@ if (vendor.orgProfileId) {
 5. User confusion and support tickets
 
 ### After Cache Invalidation (Day 4)
+
 **Solution**: Immediate cache clearing ensures data consistency
 
 **Same Scenario**:
+
 1. User creates a new vendor
 2. Cache invalidation clears `vendors:list:{orgId}`
 3. User refreshes vendor list
@@ -311,11 +335,13 @@ if (vendor.orgProfileId) {
 ### Invalidation Performance
 
 **Cache Clearing Speed**:
+
 - Single pattern clear: ~5-10ms
 - Multiple patterns (4 patterns): ~20-40ms
 - Batch invalidation (50 orgs): ~1-2 seconds
 
 **API Endpoint Impact**:
+
 - Invalidation adds ~20-40ms to mutation operations
 - Negligible compared to database write time (100-300ms)
 - Total overhead: <10% of mutation operation time
@@ -323,11 +349,13 @@ if (vendor.orgProfileId) {
 ### Cache Hit Rate Optimization
 
 **Without Invalidation**:
+
 - Cache hit rate: 70-80%
 - But serves stale data until TTL expiration
 - User experience: Inconsistent
 
 **With Invalidation**:
+
 - Cache hit rate: 65-75% (slightly lower due to invalidations)
 - Always serves fresh data
 - User experience: Consistent and reliable
@@ -339,11 +367,13 @@ if (vendor.orgProfileId) {
 ## 🧪 Testing & Validation
 
 ### Build Validation
+
 ✅ **TypeScript Compilation**: Successful (1560ms)
 ✅ **No Critical Errors**: All type checks passed
 ✅ **Module Resolution**: Dynamic imports work correctly
 
 ### Functional Validation
+
 - ✅ Cache invalidation service created
 - ✅ 6 endpoint integrations added
 - ✅ Error handling implemented
@@ -351,6 +381,7 @@ if (vendor.orgProfileId) {
 - ✅ Statistics tracking
 
 ### Code Review Checklist
+
 - ✅ Dynamic imports prevent circular dependencies
 - ✅ Conditional invalidation (checks orgId exists)
 - ✅ Error handling doesn't break API endpoints
@@ -362,18 +393,21 @@ if (vendor.orgProfileId) {
 ## 💡 Key Learnings
 
 ### What Worked Well
+
 1. **Dynamic Imports**: Solved circular dependency issues elegantly
 2. **Granular Control**: Entity-specific invalidation functions are maintainable
 3. **Error Isolation**: Individual failures don't cascade
 4. **Smart Defaults**: Disabled verbose logging prevents log spam
 
 ### Technical Insights
+
 1. **Pattern-Based Clearing**: Redis wildcard patterns (`*`) enable flexible invalidation
 2. **Async Invalidation**: Can be made non-blocking if performance becomes an issue
 3. **Statistics**: Tracking cleared patterns helps monitor effectiveness
 4. **Conditional Logic**: Checking for orgId prevents unnecessary invalidation attempts
 
 ### Production Considerations
+
 1. **Monitoring**: Could add metrics for invalidation frequency per entity type
 2. **Performance**: Current implementation is synchronous but fast enough
 3. **Debugging**: Verbose mode available but disabled by default
@@ -386,22 +420,26 @@ if (vendor.orgProfileId) {
 ### Completed Work
 
 **Day 1** (3 endpoints cached):
+
 - Dashboard Stats
 - Executive Dashboard Summary
 - Executive Dashboard Risks
 
 **Day 2** (4 endpoints cached):
+
 - Compliance Scores
 - Smart Path Plans
 - Training Modules
 - RCSA Frameworks
 
 **Day 3** (1 endpoint cached + warming):
+
 - Vendors List
 - Cache warming service
 - Admin cache management endpoints
 
 **Day 4** (Invalidation complete):
+
 - Cache invalidation service
 - 6 endpoint integrations
 - Automatic cache consistency
@@ -414,29 +452,30 @@ if (vendor.orgProfileId) {
 
 ### Fully Integrated Endpoints
 
-| Operation | Endpoint | Invalidates | Status |
-|-----------|----------|-------------|--------|
-| Create Vendor | POST /api/vendors | vendors:list, dashboard:*, executive:* | ✅ |
-| Update Vendor | PATCH /api/vendors/:id | vendors:list, dashboard:*, executive:* | ✅ |
-| Create Incident | POST /api/incidents | dashboard:*, executive:* | ✅ |
-| Update Incident | PATCH /api/incidents/:id | dashboard:*, executive:* | ✅ |
-| Update Smart Path Item | PATCH /api/smart-path/items/:id/feedback | smart-path:plans:* | ✅ |
+| Operation              | Endpoint                                 | Invalidates                            | Status |
+| ---------------------- | ---------------------------------------- | -------------------------------------- | ------ |
+| Create Vendor          | POST /api/vendors                        | vendors:list, dashboard:_, executive:_ | ✅     |
+| Update Vendor          | PATCH /api/vendors/:id                   | vendors:list, dashboard:_, executive:_ | ✅     |
+| Create Incident        | POST /api/incidents                      | dashboard:_, executive:_               | ✅     |
+| Update Incident        | PATCH /api/incidents/:id                 | dashboard:_, executive:_               | ✅     |
+| Update Smart Path Item | PATCH /api/smart-path/items/:id/feedback | smart-path:plans:\*                    | ✅     |
 
 ### Additional Opportunities (Future)
 
-| Operation | Endpoint | Impact | Priority |
-|-----------|----------|--------|----------|
-| Delete Vendor | DELETE /api/vendors/:id | Medium | Medium |
-| Create/Update DSAR | Various DSAR endpoints | High | High |
-| Update Compliance Score | Compliance endpoints | Medium | Medium |
-| Create/Update Policy | Policy endpoints | Low | Low |
-| Create/Update User | User endpoints | Low | Low |
+| Operation               | Endpoint                | Impact | Priority |
+| ----------------------- | ----------------------- | ------ | -------- |
+| Delete Vendor           | DELETE /api/vendors/:id | Medium | Medium   |
+| Create/Update DSAR      | Various DSAR endpoints  | High   | High     |
+| Update Compliance Score | Compliance endpoints    | Medium | Medium   |
+| Create/Update Policy    | Policy endpoints        | Low    | Low      |
+| Create/Update User      | User endpoints          | Low    | Low      |
 
 ---
 
 ## 🚀 Next Steps (Day 5)
 
 ### Day 5: Monitoring & Completion
+
 1. Enhanced cache metrics dashboard
 2. Cache hit/miss rate tracking by endpoint
 3. Performance benchmarking (measure actual improvements)
@@ -448,6 +487,7 @@ if (vendor.orgProfileId) {
 ## ✅ Day 4 Status: COMPLETE
 
 **Achievement Summary**:
+
 - ✅ Cache invalidation service created (400+ lines)
 - ✅ 6 endpoint integrations added
 - ✅ Event-based invalidation operational
@@ -473,4 +513,4 @@ if (vendor.orgProfileId) {
 
 ---
 
-*Sprint 3.2 Day 4 successfully implements comprehensive cache invalidation, ensuring users always see fresh data while maintaining the performance benefits of caching.*
+_Sprint 3.2 Day 4 successfully implements comprehensive cache invalidation, ensuring users always see fresh data while maintaining the performance benefits of caching._

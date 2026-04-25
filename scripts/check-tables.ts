@@ -1,10 +1,9 @@
-
 import { db } from "../server/db";
 import { sql } from "drizzle-orm";
 
 async function main() {
   console.log("Checking tables and row counts...");
-  
+
   const tables = [
     "bcdr_plans",
     "incidents",
@@ -12,7 +11,7 @@ async function main() {
     "casp_authorization_requirements",
     "esma_register_entries",
     "travel_rule_compliance_records",
-    "casp_transitional_deadlines"
+    "casp_transitional_deadlines",
   ];
 
   for (const table of tables) {

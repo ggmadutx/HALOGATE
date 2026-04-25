@@ -59,9 +59,7 @@ function sourceUrlLockKey(sourceUrl: string): bigint {
 function parseTargetSegments(value: unknown): string[] {
   if (!value) return [];
   if (Array.isArray(value)) {
-    return value
-      .map((v) => String(v).trim().toLowerCase())
-      .filter((v) => v.length > 0);
+    return value.map((v) => String(v).trim().toLowerCase()).filter((v) => v.length > 0);
   }
   if (typeof value === "string") {
     return value
@@ -366,9 +364,7 @@ export class RegulatoryIngestionService {
       .set({ affectedTenantCount: targetTenants.length })
       .where(eq(rawRegulatoryIngestion.id, regulation.id));
 
-    logger.info(
-      `[RIP] Broadcasted predictive alerts for ${regulation.id} to ${inserted} tenants`,
-    );
+    logger.info(`[RIP] Broadcasted predictive alerts for ${regulation.id} to ${inserted} tenants`);
   }
 
   /**
@@ -465,10 +461,7 @@ export class RegulatoryIngestionService {
       .update(griotPredictiveAlerts)
       .set({ status: "ENACTED" })
       .where(
-        and(
-          eq(griotPredictiveAlerts.regulationId, id),
-          eq(griotPredictiveAlerts.status, "ACTIVE"),
-        ),
+        and(eq(griotPredictiveAlerts.regulationId, id), eq(griotPredictiveAlerts.status, "ACTIVE")),
       );
 
     // Mesh broadcast — non-fatal. Mesh availability shouldn't block approval.
@@ -504,7 +497,9 @@ export class RegulatoryIngestionService {
   /**
    * Get all approved regulations for the audit history tab.
    */
-  async getApprovedHistory(opts: { limit?: number; offset?: number } = {}): Promise<RawRegulatoryIngestion[]> {
+  async getApprovedHistory(
+    opts: { limit?: number; offset?: number } = {},
+  ): Promise<RawRegulatoryIngestion[]> {
     return db
       .select()
       .from(rawRegulatoryIngestion)
@@ -517,7 +512,9 @@ export class RegulatoryIngestionService {
   /**
    * Get all pending regulations for the admin dashboard.
    */
-  async getPendingRegulations(opts: { limit?: number; offset?: number } = {}): Promise<RawRegulatoryIngestion[]> {
+  async getPendingRegulations(
+    opts: { limit?: number; offset?: number } = {},
+  ): Promise<RawRegulatoryIngestion[]> {
     return db
       .select()
       .from(rawRegulatoryIngestion)

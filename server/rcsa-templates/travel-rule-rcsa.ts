@@ -1,6 +1,6 @@
 /**
  * Travel Rule Compliance RCSA-Enhanced Control Templates
- * 
+ *
  * This file contains 15 Risk Control Self-Assessment (RCSA) enhanced controls
  * for FATF Recommendation 16 (Travel Rule) compliance:
  * - Originator Information Requirements (3 controls)
@@ -13,7 +13,7 @@
 import type { RCSAEnhancedControl, RCSARiskScoring, RCSATestProcedure } from "./emerging-rcsa";
 
 function createTravelRuleControl(
-  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">
+  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">,
 ): RCSAEnhancedControl {
   return {
     ...params,
@@ -43,8 +43,8 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "KYC verification certificates and identity document copies",
         "Wallet address attribution and ownership verification records",
         "Data completeness audit reports",
-        "Exception handling logs for incomplete originator data"
-      ]
+        "Exception handling logs for incomplete originator data",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -52,33 +52,36 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "TR-ORIG-001-T1",
-        description: "Sample virtual asset transfers to verify completeness of originator information against FATF R.16 requirements",
+        description:
+          "Sample virtual asset transfers to verify completeness of originator information against FATF R.16 requirements",
         testType: "inspection",
         sampleSize: "50 transactions across different value tiers",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "TR-ORIG-001-T2",
-        description: "Validate originator identity verification process through end-to-end testing of KYC workflows",
+        description:
+          "Validate originator identity verification process through end-to-end testing of KYC workflows",
         testType: "reperformance",
         sampleSize: "10 new customer onboardings",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "TR-ORIG-001-T3",
-        description: "Interview compliance staff on originator data collection procedures and exception handling",
+        description:
+          "Interview compliance staff on originator data collection procedures and exception handling",
         testType: "inquiry",
         sampleSize: "5 compliance team members",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: [
       "FATF Recommendation 16",
@@ -86,15 +89,22 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       "MiCA Article 67",
       "5AMLD Article 14",
       "6AMLD Requirements",
-      "FinCEN Travel Rule (31 CFR 103.33)"
+      "FinCEN Travel Rule (31 CFR 103.33)",
     ],
-    industryRelevance: ["crypto_exchange", "vasp", "defi_protocol", "custodial_wallet", "crypto_payment_processor"],
+    industryRelevance: [
+      "crypto_exchange",
+      "vasp",
+      "defi_protocol",
+      "custodial_wallet",
+      "crypto_payment_processor",
+    ],
     priority: "critical",
-    implementationGuidance: "Implement automated originator data collection at transaction initiation. Integrate with identity verification providers supporting blockchain-specific attestations. Create data completeness rules engine blocking transfers with missing required fields. Maintain secure encrypted storage for originator PII with appropriate retention policies.",
+    implementationGuidance:
+      "Implement automated originator data collection at transaction initiation. Integrate with identity verification providers supporting blockchain-specific attestations. Create data completeness rules engine blocking transfers with missing required fields. Maintain secure encrypted storage for originator PII with appropriate retention policies.",
     controlOwner: "Chief Compliance Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 2. Originator Data Accuracy
@@ -113,8 +123,8 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Cross-reference verification reports",
         "Data quality metrics and exception reports",
         "Sanctions screening results for originator data",
-        "Manual review documentation for flagged records"
-      ]
+        "Manual review documentation for flagged records",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -122,40 +132,49 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
         procedureId: "TR-ORIG-002-T1",
-        description: "Review data validation rule effectiveness by analyzing false positive and false negative rates",
+        description:
+          "Review data validation rule effectiveness by analyzing false positive and false negative rates",
         testType: "inspection",
         sampleSize: "All validation exceptions in reporting period",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "TR-ORIG-002-T2",
-        description: "Reperform originator data cross-referencing on sample transactions to verify accuracy controls",
+        description:
+          "Reperform originator data cross-referencing on sample transactions to verify accuracy controls",
         testType: "reperformance",
         sampleSize: "25 high-value transactions",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: [
       "FATF Recommendation 16",
       "FATF R.10 Customer Due Diligence",
       "MiCA Article 67(2)",
       "5AMLD Article 13",
-      "GDPR Article 5 Data Accuracy"
+      "GDPR Article 5 Data Accuracy",
     ],
-    industryRelevance: ["crypto_exchange", "vasp", "custodial_wallet", "crypto_payment_processor", "nft_marketplace"],
+    industryRelevance: [
+      "crypto_exchange",
+      "vasp",
+      "custodial_wallet",
+      "crypto_payment_processor",
+      "nft_marketplace",
+    ],
     priority: "high",
-    implementationGuidance: "Deploy real-time data validation at API ingestion layer. Integrate with identity verification services providing liveness detection and document authenticity checks. Implement fuzzy matching algorithms to detect potential data manipulation. Create data quality dashboards tracking accuracy metrics.",
+    implementationGuidance:
+      "Deploy real-time data validation at API ingestion layer. Integrate with identity verification services providing liveness detection and document authenticity checks. Implement fuzzy matching algorithms to detect potential data manipulation. Create data quality dashboards tracking accuracy metrics.",
     controlOwner: "Data Quality Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 3. Originator Data Retention
@@ -174,8 +193,8 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Encryption and access control configurations",
         "Retention schedule compliance reports",
         "Regulatory data request fulfillment logs",
-        "Data integrity verification audit trails"
-      ]
+        "Data integrity verification audit trails",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -183,16 +202,17 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
         procedureId: "TR-ORIG-003-T1",
-        description: "Verify data retention compliance by sampling transaction records across retention timeline",
+        description:
+          "Verify data retention compliance by sampling transaction records across retention timeline",
         testType: "inspection",
         sampleSize: "Records from each year within retention period",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "TR-ORIG-003-T2",
@@ -200,23 +220,30 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "3 simulated regulatory requests",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: [
       "FATF Recommendation 11",
       "FATF Recommendation 16",
       "MiCA Article 67(5)",
       "5AMLD Article 40",
-      "GDPR Article 17 Right to Erasure (with regulatory exceptions)"
+      "GDPR Article 17 Right to Erasure (with regulatory exceptions)",
     ],
-    industryRelevance: ["crypto_exchange", "vasp", "defi_protocol", "custodial_wallet", "crypto_payment_processor"],
+    industryRelevance: [
+      "crypto_exchange",
+      "vasp",
+      "defi_protocol",
+      "custodial_wallet",
+      "crypto_payment_processor",
+    ],
     priority: "high",
-    implementationGuidance: "Implement cryptographic data integrity controls (hash chains or blockchain anchoring). Deploy automated retention management with legal hold capabilities. Create secure retrieval workflows with audit logging. Establish data destruction procedures for post-retention period with certificates of destruction.",
+    implementationGuidance:
+      "Implement cryptographic data integrity controls (hash chains or blockchain anchoring). Deploy automated retention management with legal hold capabilities. Create secure retrieval workflows with audit logging. Establish data destruction procedures for post-retention period with certificates of destruction.",
     controlOwner: "Records Management Officer",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ============================================================================
@@ -239,8 +266,8 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Customer database matching reports",
         "Information request logs to originating VASPs",
         "Beneficiary verification completion records",
-        "Exception handling for unverified beneficiaries"
-      ]
+        "Exception handling for unverified beneficiaries",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -248,48 +275,58 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "TR-BENE-001-T1",
-        description: "Review incoming transfer processing to verify beneficiary information extraction and matching",
+        description:
+          "Review incoming transfer processing to verify beneficiary information extraction and matching",
         testType: "inspection",
         sampleSize: "100 incoming transfers across value tiers",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "TR-BENE-001-T2",
-        description: "Test beneficiary verification workflow by tracing sample transfers from receipt to account credit",
+        description:
+          "Test beneficiary verification workflow by tracing sample transfers from receipt to account credit",
         testType: "reperformance",
         sampleSize: "15 high-value incoming transfers",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "TR-BENE-001-T3",
-        description: "Observe transaction processing staff handling beneficiary verification exceptions",
+        description:
+          "Observe transaction processing staff handling beneficiary verification exceptions",
         testType: "observation",
         sampleSize: "2 exception handling sessions",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: [
       "FATF Recommendation 16",
       "FATF INR.16 Paragraph 7(b)",
       "MiCA Article 67(3)",
       "5AMLD Article 14",
-      "FinCEN Travel Rule Beneficiary Requirements"
+      "FinCEN Travel Rule Beneficiary Requirements",
     ],
-    industryRelevance: ["crypto_exchange", "vasp", "custodial_wallet", "crypto_payment_processor", "institutional_custody"],
+    industryRelevance: [
+      "crypto_exchange",
+      "vasp",
+      "custodial_wallet",
+      "crypto_payment_processor",
+      "institutional_custody",
+    ],
     priority: "critical",
-    implementationGuidance: "Implement Travel Rule message parser extracting beneficiary fields per IVMS101 standard. Create real-time matching against customer database with configurable matching rules. Deploy automated information request workflows to counterparty VASPs. Establish holding queues for transfers pending beneficiary verification.",
+    implementationGuidance:
+      "Implement Travel Rule message parser extracting beneficiary fields per IVMS101 standard. Create real-time matching against customer database with configurable matching rules. Deploy automated information request workflows to counterparty VASPs. Establish holding queues for transfers pending beneficiary verification.",
     controlOwner: "Chief Compliance Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 5. Beneficiary Screening
@@ -308,8 +345,8 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Sanctions list update logs showing currency",
         "Screening results for all beneficiaries",
         "Match investigation and disposition records",
-        "False positive reduction tuning documentation"
-      ]
+        "False positive reduction tuning documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -317,24 +354,26 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "TR-BENE-002-T1",
-        description: "Verify sanctions list currency by comparing screening system lists against authoritative sources",
+        description:
+          "Verify sanctions list currency by comparing screening system lists against authoritative sources",
         testType: "inspection",
         sampleSize: "All integrated sanctions lists",
         frequency: "weekly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "TR-BENE-002-T2",
-        description: "Test screening effectiveness using synthetic test cases including known sanctions entries",
+        description:
+          "Test screening effectiveness using synthetic test cases including known sanctions entries",
         testType: "reperformance",
         sampleSize: "50 synthetic test beneficiaries (25 should match)",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "TR-BENE-002-T3",
@@ -342,8 +381,8 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "30 investigated potential matches",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: [
       "FATF Recommendation 6",
@@ -351,15 +390,23 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       "OFAC Compliance Requirements",
       "EU Sanctions Regulations",
       "MiCA Article 67(4)",
-      "5AMLD Article 18"
+      "5AMLD Article 18",
     ],
-    industryRelevance: ["crypto_exchange", "vasp", "defi_protocol", "custodial_wallet", "crypto_payment_processor", "nft_marketplace"],
+    industryRelevance: [
+      "crypto_exchange",
+      "vasp",
+      "defi_protocol",
+      "custodial_wallet",
+      "crypto_payment_processor",
+      "nft_marketplace",
+    ],
     priority: "critical",
-    implementationGuidance: "Deploy enterprise sanctions screening platform with blockchain-specific capabilities. Integrate real-time list updates from OFAC, EU, UN, and jurisdiction-specific sources. Implement wallet address-specific screening integrating blockchain analytics. Create escalation workflows for true positive matches with blocking controls.",
+    implementationGuidance:
+      "Deploy enterprise sanctions screening platform with blockchain-specific capabilities. Integrate real-time list updates from OFAC, EU, UN, and jurisdiction-specific sources. Implement wallet address-specific screening integrating blockchain analytics. Create escalation workflows for true positive matches with blocking controls.",
     controlOwner: "Sanctions Compliance Officer",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 6. Beneficiary Verification for High-Value Transfers
@@ -378,8 +425,8 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Multi-factor verification documentation",
         "Source of wealth and purpose declarations",
         "Senior management approval records",
-        "Risk assessment documentation for EDD decisions"
-      ]
+        "Risk assessment documentation for EDD decisions",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -387,25 +434,27 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "TR-BENE-003-T1",
-        description: "Review EDD case files for completeness and adherence to enhanced verification procedures",
+        description:
+          "Review EDD case files for completeness and adherence to enhanced verification procedures",
         testType: "inspection",
         sampleSize: "All EDD cases in reporting period",
         frequency: "monthly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "TR-BENE-003-T2",
-        description: "Verify threshold triggers by comparing processed transactions against EDD threshold rules",
+        description:
+          "Verify threshold triggers by comparing processed transactions against EDD threshold rules",
         testType: "reperformance",
         sampleSize: "All transfers above 50% of EDD threshold",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: [
       "FATF Recommendation 10",
@@ -413,15 +462,22 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       "FATF Recommendation 19 Higher-Risk Countries",
       "MiCA Article 67",
       "5AMLD Article 18",
-      "6AMLD Enhanced Due Diligence Requirements"
+      "6AMLD Enhanced Due Diligence Requirements",
     ],
-    industryRelevance: ["crypto_exchange", "vasp", "institutional_custody", "crypto_payment_processor", "otc_desk"],
+    industryRelevance: [
+      "crypto_exchange",
+      "vasp",
+      "institutional_custody",
+      "crypto_payment_processor",
+      "otc_desk",
+    ],
     priority: "high",
-    implementationGuidance: "Define risk-based EDD thresholds aligned with jurisdictional requirements and risk appetite. Create structured EDD questionnaires and document collection workflows. Implement tiered approval authorities based on transfer value and risk. Integrate blockchain analytics for transaction pattern analysis.",
+    implementationGuidance:
+      "Define risk-based EDD thresholds aligned with jurisdictional requirements and risk appetite. Create structured EDD questionnaires and document collection workflows. Implement tiered approval authorities based on transfer value and risk. Integrate blockchain analytics for transaction pattern analysis.",
     controlOwner: "Senior Compliance Manager",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ============================================================================
@@ -444,8 +500,8 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Message transmission logs with timestamps",
         "Message delivery confirmations and receipts",
         "Failed transmission handling and retry logs",
-        "Protocol provider SLA compliance reports"
-      ]
+        "Protocol provider SLA compliance reports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -453,24 +509,26 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
         procedureId: "TR-VASP-001-T1",
-        description: "Verify Travel Rule message transmission timing against blockchain transaction timestamps",
+        description:
+          "Verify Travel Rule message transmission timing against blockchain transaction timestamps",
         testType: "inspection",
         sampleSize: "100 outgoing transfers with Travel Rule messages",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "TR-VASP-001-T2",
-        description: "Test message transmission workflow through end-to-end test transactions with partner VASPs",
+        description:
+          "Test message transmission workflow through end-to-end test transactions with partner VASPs",
         testType: "reperformance",
         sampleSize: "5 test transactions with different counterparties",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "TR-VASP-001-T3",
@@ -478,23 +536,30 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All transmission failures in period",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: [
       "FATF Recommendation 16",
       "FATF INR.16 Secure Transmission",
       "MiCA Article 67",
       "TRISA Protocol Specification",
-      "IVMS101 Message Standard"
+      "IVMS101 Message Standard",
     ],
-    industryRelevance: ["crypto_exchange", "vasp", "custodial_wallet", "crypto_payment_processor", "institutional_custody"],
+    industryRelevance: [
+      "crypto_exchange",
+      "vasp",
+      "custodial_wallet",
+      "crypto_payment_processor",
+      "institutional_custody",
+    ],
     priority: "critical",
-    implementationGuidance: "Integrate with multiple Travel Rule protocol providers for counterparty coverage. Implement message queuing with guaranteed delivery. Deploy real-time monitoring of transmission success rates. Create fallback procedures for counterparties not on Travel Rule networks.",
+    implementationGuidance:
+      "Integrate with multiple Travel Rule protocol providers for counterparty coverage. Implement message queuing with guaranteed delivery. Deploy real-time monitoring of transmission success rates. Create fallback procedures for counterparties not on Travel Rule networks.",
     controlOwner: "Technology Operations Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 8. Counterparty VASP Verification
@@ -513,8 +578,8 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "License and registration verification records",
         "Cryptographic identity attestation records",
         "Counterparty risk assessment documentation",
-        "Periodic re-verification completion logs"
-      ]
+        "Periodic re-verification completion logs",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -522,24 +587,26 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
         procedureId: "TR-VASP-002-T1",
-        description: "Verify counterparty registry completeness and currency of verification records",
+        description:
+          "Verify counterparty registry completeness and currency of verification records",
         testType: "inspection",
         sampleSize: "100% of active counterparty VASPs",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "TR-VASP-002-T2",
-        description: "Reperform counterparty verification for sample of VASPs against authoritative sources",
+        description:
+          "Reperform counterparty verification for sample of VASPs against authoritative sources",
         testType: "reperformance",
         sampleSize: "10 counterparty VASPs",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "TR-VASP-002-T3",
@@ -547,23 +614,30 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Top 20 counterparties by volume",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: [
       "FATF Recommendation 16",
       "FATF Recommendation 13 Correspondent Banking",
       "MiCA Article 67",
       "5AMLD Third-Party Reliance",
-      "TRISA Directory Requirements"
+      "TRISA Directory Requirements",
     ],
-    industryRelevance: ["crypto_exchange", "vasp", "custodial_wallet", "crypto_payment_processor", "institutional_custody"],
+    industryRelevance: [
+      "crypto_exchange",
+      "vasp",
+      "custodial_wallet",
+      "crypto_payment_processor",
+      "institutional_custody",
+    ],
     priority: "high",
-    implementationGuidance: "Integrate with VASP registries (TRISA Directory, Sygna Bridge, etc.). Implement automated license verification with regulatory authority databases. Create counterparty risk scoring model considering jurisdiction, licensing status, and historical behavior. Establish refresh schedules for counterparty verification.",
+    implementationGuidance:
+      "Integrate with VASP registries (TRISA Directory, Sygna Bridge, etc.). Implement automated license verification with regulatory authority databases. Create counterparty risk scoring model considering jurisdiction, licensing status, and historical behavior. Establish refresh schedules for counterparty verification.",
     controlOwner: "Counterparty Risk Manager",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 9. Sunrise Issue Management
@@ -582,8 +656,8 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Wallet classification methodology documentation",
         "Risk-based decision records for sunrise transfers",
         "Enhanced due diligence for unhosted wallet transfers",
-        "Jurisdiction risk assessment framework"
-      ]
+        "Jurisdiction risk assessment framework",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -591,24 +665,26 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 3,
       residualLikelihood: 3,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
         procedureId: "TR-VASP-003-T1",
-        description: "Review transfers to unhosted wallets for compliance with enhanced due diligence requirements",
+        description:
+          "Review transfers to unhosted wallets for compliance with enhanced due diligence requirements",
         testType: "inspection",
         sampleSize: "50 unhosted wallet transfers",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "TR-VASP-003-T2",
-        description: "Verify wallet classification accuracy by reperforming classification on sample addresses",
+        description:
+          "Verify wallet classification accuracy by reperforming classification on sample addresses",
         testType: "reperformance",
         sampleSize: "30 wallet addresses across classification types",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "TR-VASP-003-T3",
@@ -616,23 +692,30 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All sunrise transfers in period",
         frequency: "monthly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: [
       "FATF Recommendation 16",
       "FATF Updated Guidance on Virtual Assets 2021",
       "MiCA Article 67(5) Unhosted Wallets",
       "EU Transfer of Funds Regulation 2023",
-      "5AMLD Risk-Based Approach"
+      "5AMLD Risk-Based Approach",
     ],
-    industryRelevance: ["crypto_exchange", "vasp", "defi_protocol", "custodial_wallet", "crypto_payment_processor"],
+    industryRelevance: [
+      "crypto_exchange",
+      "vasp",
+      "defi_protocol",
+      "custodial_wallet",
+      "crypto_payment_processor",
+    ],
     priority: "high",
-    implementationGuidance: "Deploy blockchain analytics for wallet type classification (hosted vs unhosted). Create jurisdiction-specific Transfer Rule requirement matrix. Implement progressive controls based on counterparty Travel Rule maturity. Document risk acceptance criteria for sunrise period transfers.",
+    implementationGuidance:
+      "Deploy blockchain analytics for wallet type classification (hosted vs unhosted). Create jurisdiction-specific Transfer Rule requirement matrix. Implement progressive controls based on counterparty Travel Rule maturity. Document risk acceptance criteria for sunrise period transfers.",
     controlOwner: "Compliance Policy Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "developing"
+    maturityLevel: "developing",
   }),
 
   // ============================================================================
@@ -655,8 +738,8 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Real-time threshold evaluation logs",
         "Currency conversion rate sources and methodology",
         "Multi-jurisdictional threshold conflict resolution records",
-        "Threshold breach alerts and responses"
-      ]
+        "Threshold breach alerts and responses",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -664,24 +747,26 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
         procedureId: "TR-THLD-001-T1",
-        description: "Verify threshold configurations against current regulatory requirements by jurisdiction",
+        description:
+          "Verify threshold configurations against current regulatory requirements by jurisdiction",
         testType: "inspection",
         sampleSize: "All configured jurisdiction thresholds",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "TR-THLD-001-T2",
-        description: "Test threshold evaluation accuracy using synthetic test transactions at threshold boundaries",
+        description:
+          "Test threshold evaluation accuracy using synthetic test transactions at threshold boundaries",
         testType: "reperformance",
         sampleSize: "50 test transactions (just above/below thresholds)",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "TR-THLD-001-T3",
@@ -689,23 +774,30 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Conversion rates for 10 sample transactions",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: [
       "FATF Recommendation 16",
       "FATF INR.16 Threshold Application",
       "MiCA Article 67 (EUR 1,000 threshold)",
       "FinCEN Travel Rule ($3,000 threshold)",
-      "Singapore PS Act ($1,500 threshold)"
+      "Singapore PS Act ($1,500 threshold)",
     ],
-    industryRelevance: ["crypto_exchange", "vasp", "custodial_wallet", "crypto_payment_processor", "otc_desk"],
+    industryRelevance: [
+      "crypto_exchange",
+      "vasp",
+      "custodial_wallet",
+      "crypto_payment_processor",
+      "otc_desk",
+    ],
     priority: "high",
-    implementationGuidance: "Build configurable threshold engine supporting per-jurisdiction rules. Integrate reliable exchange rate feeds with fallback sources. Implement higher-of-two-thresholds logic for cross-border transfers. Create threshold change management process with regulatory monitoring.",
+    implementationGuidance:
+      "Build configurable threshold engine supporting per-jurisdiction rules. Integrate reliable exchange rate feeds with fallback sources. Implement higher-of-two-thresholds logic for cross-border transfers. Create threshold change management process with regulatory monitoring.",
     controlOwner: "Compliance Technology Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 11. Structuring Detection
@@ -724,8 +816,8 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Pattern detection alert logs",
         "Investigation case files for structuring alerts",
         "Suspicious activity report filings related to structuring",
-        "Machine learning model performance metrics"
-      ]
+        "Machine learning model performance metrics",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -733,7 +825,7 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 3,
       residualLikelihood: 3,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -742,7 +834,7 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "20 synthetic structuring patterns",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "TR-THLD-002-T2",
@@ -750,7 +842,7 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All structuring-related investigations in period",
         frequency: "monthly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "TR-THLD-002-T3",
@@ -758,23 +850,30 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Detection statistics for reporting period",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: [
       "FATF Recommendation 16",
       "FATF Recommendation 20 Suspicious Transaction Reporting",
       "FinCEN Anti-Structuring Requirements",
       "MiCA Article 67",
-      "5AMLD Article 33 Suspicious Transaction Reporting"
+      "5AMLD Article 33 Suspicious Transaction Reporting",
     ],
-    industryRelevance: ["crypto_exchange", "vasp", "custodial_wallet", "crypto_payment_processor", "defi_protocol"],
+    industryRelevance: [
+      "crypto_exchange",
+      "vasp",
+      "custodial_wallet",
+      "crypto_payment_processor",
+      "defi_protocol",
+    ],
     priority: "high",
-    implementationGuidance: "Deploy transaction monitoring rules specifically targeting Travel Rule threshold avoidance. Implement time-window aggregation for related transactions. Use blockchain analytics to identify related wallets and circular flows. Create escalation path for confirmed structuring to SAR filing.",
+    implementationGuidance:
+      "Deploy transaction monitoring rules specifically targeting Travel Rule threshold avoidance. Implement time-window aggregation for related transactions. Use blockchain analytics to identify related wallets and circular flows. Create escalation path for confirmed structuring to SAR filing.",
     controlOwner: "Financial Intelligence Unit Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 12. Exemption Management
@@ -793,8 +892,8 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Automated exemption rule configurations",
         "Exemption application logs with justifications",
         "Exemption usage statistics and trend analysis",
-        "Legal opinions supporting exemption interpretations"
-      ]
+        "Legal opinions supporting exemption interpretations",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -802,16 +901,17 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
         procedureId: "TR-THLD-003-T1",
-        description: "Verify exemption rule configurations against regulatory requirements and legal interpretations",
+        description:
+          "Verify exemption rule configurations against regulatory requirements and legal interpretations",
         testType: "inspection",
         sampleSize: "All configured exemption rules",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "TR-THLD-003-T2",
@@ -819,23 +919,24 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "30 exempted transactions across exemption types",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: [
       "FATF Recommendation 16",
       "FATF INR.16 De Minimis Exemptions",
       "MiCA Article 67 Exemptions",
       "FinCEN Travel Rule Exemptions",
-      "National Implementing Legislation"
+      "National Implementing Legislation",
     ],
     industryRelevance: ["crypto_exchange", "vasp", "custodial_wallet", "crypto_payment_processor"],
     priority: "medium",
-    implementationGuidance: "Create exemption decision tree based on regulatory guidance. Implement automated exemption evaluation with full audit trail. Establish legal review process for exemption policy changes. Monitor regulatory updates affecting exemption availability.",
+    implementationGuidance:
+      "Create exemption decision tree based on regulatory guidance. Implement automated exemption evaluation with full audit trail. Establish legal review process for exemption policy changes. Monitor regulatory updates affecting exemption availability.",
     controlOwner: "Compliance Policy Manager",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ============================================================================
@@ -858,8 +959,8 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "IVMS101 message format compliance validation",
         "Protocol compatibility test results",
         "Counterparty reach metrics by protocol",
-        "Protocol version upgrade records"
-      ]
+        "Protocol version upgrade records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -867,7 +968,7 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -876,15 +977,16 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "100 messages across different transaction types",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "TR-TECH-001-T2",
-        description: "Test cross-protocol message delivery with counterparties on different protocols",
+        description:
+          "Test cross-protocol message delivery with counterparties on different protocols",
         testType: "reperformance",
         sampleSize: "10 test transactions per integrated protocol",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "TR-TECH-001-T3",
@@ -892,23 +994,30 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Counterparty coverage analysis report",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: [
       "FATF Recommendation 16",
       "IVMS101 interVASP Messaging Standard",
       "TRISA Protocol Specification",
       "MiCA Technical Standards",
-      "ISO 20022 Financial Messaging"
+      "ISO 20022 Financial Messaging",
     ],
-    industryRelevance: ["crypto_exchange", "vasp", "custodial_wallet", "crypto_payment_processor", "institutional_custody"],
+    industryRelevance: [
+      "crypto_exchange",
+      "vasp",
+      "custodial_wallet",
+      "crypto_payment_processor",
+      "institutional_custody",
+    ],
     priority: "high",
-    implementationGuidance: "Implement protocol abstraction layer supporting multiple Travel Rule networks. Deploy IVMS101 message validation at ingress/egress points. Create protocol translation services for cross-network communication. Monitor protocol adoption trends and prioritize integrations by counterparty coverage.",
+    implementationGuidance:
+      "Implement protocol abstraction layer supporting multiple Travel Rule networks. Deploy IVMS101 message validation at ingress/egress points. Create protocol translation services for cross-network communication. Monitor protocol adoption trends and prioritize integrations by counterparty coverage.",
     controlOwner: "Technology Architecture Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 14. Data Security in Transit
@@ -927,8 +1036,8 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "TLS certificate management records",
         "End-to-end encryption implementation evidence",
         "Key management procedures and access logs",
-        "Cryptographic algorithm inventory and update plan"
-      ]
+        "Cryptographic algorithm inventory and update plan",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -936,24 +1045,26 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "TR-TECH-002-T1",
-        description: "Verify TLS configuration and certificate validity for all Travel Rule endpoints",
+        description:
+          "Verify TLS configuration and certificate validity for all Travel Rule endpoints",
         testType: "inspection",
         sampleSize: "All Travel Rule API endpoints",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "TR-TECH-002-T2",
-        description: "Test end-to-end encryption by verifying message confidentiality through network capture analysis",
+        description:
+          "Test end-to-end encryption by verifying message confidentiality through network capture analysis",
         testType: "reperformance",
         sampleSize: "10 Travel Rule message transmissions",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "TR-TECH-002-T3",
@@ -961,23 +1072,30 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All encryption keys used for Travel Rule",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: [
       "FATF Recommendation 16 Secure Transmission",
       "GDPR Article 32 Security of Processing",
       "MiCA Security Requirements",
       "ISO 27001 A.8.24 Cryptography",
-      "NIST Cryptographic Standards"
+      "NIST Cryptographic Standards",
     ],
-    industryRelevance: ["crypto_exchange", "vasp", "custodial_wallet", "crypto_payment_processor", "institutional_custody"],
+    industryRelevance: [
+      "crypto_exchange",
+      "vasp",
+      "custodial_wallet",
+      "crypto_payment_processor",
+      "institutional_custody",
+    ],
     priority: "critical",
-    implementationGuidance: "Deploy TLS 1.3 with perfect forward secrecy for all Travel Rule communications. Implement message-level encryption using approved algorithms (AES-256-GCM). Use HSM for encryption key storage and management. Create cryptographic inventory with algorithm sunset planning.",
+    implementationGuidance:
+      "Deploy TLS 1.3 with perfect forward secrecy for all Travel Rule communications. Implement message-level encryption using approved algorithms (AES-256-GCM). Use HSM for encryption key storage and management. Create cryptographic inventory with algorithm sunset planning.",
     controlOwner: "Chief Information Security Officer",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 15. System Resilience and Availability
@@ -996,8 +1114,8 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "System uptime and availability metrics",
         "Failover test results and recovery time measurements",
         "Incident response and resolution records",
-        "Business continuity plan for Travel Rule systems"
-      ]
+        "Business continuity plan for Travel Rule systems",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1005,7 +1123,7 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1014,7 +1132,7 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Monthly availability reports",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "TR-TECH-003-T2",
@@ -1022,7 +1140,7 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "Primary-to-secondary failover scenario",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "TR-TECH-003-T3",
@@ -1030,22 +1148,29 @@ export const TRAVEL_RULE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All P1/P2 incidents affecting Travel Rule systems",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: [
       "FATF Recommendation 16",
       "MiCA Operational Resilience Requirements",
       "DORA Digital Operational Resilience Act",
       "ISO 22301 Business Continuity",
-      "SOC 2 Availability Criteria"
+      "SOC 2 Availability Criteria",
     ],
-    industryRelevance: ["crypto_exchange", "vasp", "custodial_wallet", "crypto_payment_processor", "institutional_custody"],
+    industryRelevance: [
+      "crypto_exchange",
+      "vasp",
+      "custodial_wallet",
+      "crypto_payment_processor",
+      "institutional_custody",
+    ],
     priority: "high",
-    implementationGuidance: "Design Travel Rule systems with no single point of failure. Implement active-active or active-passive redundancy across availability zones. Deploy comprehensive monitoring with automated alerting. Create and regularly test disaster recovery procedures. Document manual compliance procedures for extended outages.",
+    implementationGuidance:
+      "Design Travel Rule systems with no single point of failure. Implement active-active or active-passive redundancy across availability zones. Deploy comprehensive monitoring with automated alerting. Create and regularly test disaster recovery procedures. Document manual compliance procedures for extended outages.",
     controlOwner: "Site Reliability Engineering Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 ];

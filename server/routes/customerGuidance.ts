@@ -5,7 +5,6 @@ import { logger } from "../logger";
 import { asyncHandler } from "../asyncHandler";
 
 export function registerCustomerGuidanceRoutes(app: Express): void {
-
   app.get("/api/guidance/checklists", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const checklists = await storage.getOnboardingChecklists();
@@ -24,7 +23,10 @@ export function registerCustomerGuidanceRoutes(app: Express): void {
         return res.status(401).json({ error: "User not authenticated" });
       }
       const dbUser = await storage.getUser(userId);
-      const progress = await storage.getOnboardingProgress(userId, dbUser?.orgProfileId || undefined);
+      const progress = await storage.getOnboardingProgress(
+        userId,
+        dbUser?.orgProfileId || undefined,
+      );
       res.json(progress);
     } catch (error) {
       logger.error("Error fetching onboarding progress:", error);
@@ -108,18 +110,22 @@ export function registerCustomerGuidanceRoutes(app: Express): void {
     }
   });
 
-  app.patch("/api/guidance/tour-progress/:id", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const progress = await storage.updateGuidedTourProgress(req.params.id, req.body);
-      if (!progress) {
-        return res.status(404).json({ error: "Tour progress not found" });
+  app.patch(
+    "/api/guidance/tour-progress/:id",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const progress = await storage.updateGuidedTourProgress(req.params.id, req.body);
+        if (!progress) {
+          return res.status(404).json({ error: "Tour progress not found" });
+        }
+        res.json(progress);
+      } catch (error) {
+        logger.error("Error updating tour progress:", error);
+        res.status(500).json({ error: "Failed to update tour progress" });
       }
-      res.json(progress);
-    } catch (error) {
-      logger.error("Error updating tour progress:", error);
-      res.status(500).json({ error: "Failed to update tour progress" });
-    }
-  });
+    },
+  );
 
   app.get("/api/guidance/templates", isAuthenticated, async (req: Request, res: Response) => {
     try {
@@ -131,15 +137,19 @@ export function registerCustomerGuidanceRoutes(app: Express): void {
     }
   });
 
-  app.get("/api/guidance/templates/:industry", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const templates = await storage.getQuickStartTemplatesByIndustry(req.params.industry);
-      res.json(templates);
-    } catch (error) {
-      logger.error("Error fetching industry templates:", error);
-      res.status(500).json({ error: "Failed to fetch templates" });
-    }
-  });
+  app.get(
+    "/api/guidance/templates/:industry",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const templates = await storage.getQuickStartTemplatesByIndustry(req.params.industry);
+        res.json(templates);
+      } catch (error) {
+        logger.error("Error fetching industry templates:", error);
+        res.status(500).json({ error: "Failed to fetch templates" });
+      }
+    },
+  );
 
   app.get("/api/guidance/help", isAuthenticated, async (req: Request, res: Response) => {
     try {
@@ -180,18 +190,22 @@ export function registerCustomerGuidanceRoutes(app: Express): void {
     }
   });
 
-  app.get("/api/guidance/knowledge-base/:slug", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const article = await storage.getKnowledgeBaseArticleBySlug(req.params.slug);
-      if (!article) {
-        return res.status(404).json({ error: "Article not found" });
+  app.get(
+    "/api/guidance/knowledge-base/:slug",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const article = await storage.getKnowledgeBaseArticleBySlug(req.params.slug);
+        if (!article) {
+          return res.status(404).json({ error: "Article not found" });
+        }
+        res.json(article);
+      } catch (error) {
+        logger.error("Error fetching knowledge base article:", error);
+        res.status(500).json({ error: "Failed to fetch article" });
       }
-      res.json(article);
-    } catch (error) {
-      logger.error("Error fetching knowledge base article:", error);
-      res.status(500).json({ error: "Failed to fetch article" });
-    }
-  });
+    },
+  );
 
   app.get("/api/guidance/glossary", isAuthenticated, async (req: Request, res: Response) => {
     try {
@@ -245,18 +259,22 @@ export function registerCustomerGuidanceRoutes(app: Express): void {
     }
   });
 
-  app.patch("/api/guidance/milestones/:id", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const milestone = await storage.updateUserMilestone(req.params.id, req.body);
-      if (!milestone) {
-        return res.status(404).json({ error: "Milestone not found" });
+  app.patch(
+    "/api/guidance/milestones/:id",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const milestone = await storage.updateUserMilestone(req.params.id, req.body);
+        if (!milestone) {
+          return res.status(404).json({ error: "Milestone not found" });
+        }
+        res.json(milestone);
+      } catch (error) {
+        logger.error("Error updating milestone:", error);
+        res.status(500).json({ error: "Failed to update milestone" });
       }
-      res.json(milestone);
-    } catch (error) {
-      logger.error("Error updating milestone:", error);
-      res.status(500).json({ error: "Failed to update milestone" });
-    }
-  });
+    },
+  );
 
   app.get("/api/guidance/recommendations", isAuthenticated, async (req: Request, res: Response) => {
     try {
@@ -273,25 +291,33 @@ export function registerCustomerGuidanceRoutes(app: Express): void {
     }
   });
 
-  app.patch("/api/guidance/recommendations/:id", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const user = req.user as any;
-      const orgProfileId = user?.orgProfileId;
-      if (!orgProfileId) {
-        return res.status(403).json({ error: "Organization context required" });
+  app.patch(
+    "/api/guidance/recommendations/:id",
+    isAuthenticated,
+    async (req: Request, res: Response) => {
+      try {
+        const user = req.user as any;
+        const orgProfileId = user?.orgProfileId;
+        if (!orgProfileId) {
+          return res.status(403).json({ error: "Organization context required" });
+        }
+        // Strip client-controlled tenant fields; never trust body for tenant scope
+        const { orgProfileId: _ignore1, id: _ignore2, ...safeBody } = req.body || {};
+        const recommendation = await storage.updateSmartRecommendation(
+          req.params.id,
+          orgProfileId,
+          safeBody,
+        );
+        if (!recommendation) {
+          return res.status(404).json({ error: "Recommendation not found" });
+        }
+        res.json(recommendation);
+      } catch (error) {
+        logger.error("Error updating recommendation:", error);
+        res.status(500).json({ error: "Failed to update recommendation" });
       }
-      // Strip client-controlled tenant fields; never trust body for tenant scope
-      const { orgProfileId: _ignore1, id: _ignore2, ...safeBody } = req.body || {};
-      const recommendation = await storage.updateSmartRecommendation(req.params.id, orgProfileId, safeBody);
-      if (!recommendation) {
-        return res.status(404).json({ error: "Recommendation not found" });
-      }
-      res.json(recommendation);
-    } catch (error) {
-      logger.error("Error updating recommendation:", error);
-      res.status(500).json({ error: "Failed to update recommendation" });
-    }
-  });
+    },
+  );
 
   app.get("/api/guidance/health", isAuthenticated, async (req: Request, res: Response) => {
     try {
@@ -324,21 +350,34 @@ export function registerCustomerGuidanceRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/guidance/health", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const user = req.user as any;
-      const dbUser = await storage.getUser(user?.claims?.sub);
-      if (!dbUser?.orgProfileId) {
-        return res.status(400).json({ error: "No organization profile found" });
+  app.post(
+    "/api/guidance/health",
+    isAuthenticated,
+    requireRole(
+      "admin",
+      "halogate_admin",
+      "compliance_officer",
+      "dpo",
+      "privacy_manager",
+      "privacy_analyst",
+      "owner",
+    ),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const user = req.user as any;
+        const dbUser = await storage.getUser(user?.claims?.sub);
+        if (!dbUser?.orgProfileId) {
+          return res.status(400).json({ error: "No organization profile found" });
+        }
+        const snapshot = await storage.createComplianceHealthSnapshot({
+          ...req.body,
+          orgProfileId: dbUser.orgProfileId,
+        });
+        res.status(201).json(snapshot);
+      } catch (error) {
+        logger.error("Error creating health snapshot:", error);
+        res.status(500).json({ error: "Failed to create health snapshot" });
       }
-      const snapshot = await storage.createComplianceHealthSnapshot({
-        ...req.body,
-        orgProfileId: dbUser.orgProfileId,
-      });
-      res.status(201).json(snapshot);
-    } catch (error) {
-      logger.error("Error creating health snapshot:", error);
-      res.status(500).json({ error: "Failed to create health snapshot" });
-    }
-  }));
+    }),
+  );
 }

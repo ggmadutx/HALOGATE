@@ -3,11 +3,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  CheckCircle2, 
-  XCircle, 
-  Clock, 
-  RefreshCw, 
+import {
+  CheckCircle2,
+  XCircle,
+  Clock,
+  RefreshCw,
   ExternalLink,
   Shield,
   Layers,
@@ -17,15 +17,15 @@ import {
   Link2,
   Radio,
   Globe2,
-  Boxes
+  Boxes,
 } from "lucide-react";
 import { useState, useCallback, useMemo } from "react";
 
 interface ChainStatus {
   network: string;
   displayName: string;
-  category: 'privacy' | 'enterprise' | 'layer1' | 'layer2' | 'defi';
-  status: 'connected' | 'error' | 'pending';
+  category: "privacy" | "enterprise" | "layer1" | "layer2" | "defi";
+  status: "connected" | "error" | "pending";
   blockHeight: number | null;
   blockHash: string | null;
   chainId: string | number | null;
@@ -51,7 +51,7 @@ const categoryIcons: Record<string, React.ReactNode> = {
   enterprise: <Layers className="h-4 w-4" />,
   layer1: <Network className="h-4 w-4" />,
   layer2: <Zap className="h-4 w-4" />,
-  defi: <Activity className="h-4 w-4" />
+  defi: <Activity className="h-4 w-4" />,
 };
 
 const categoryLabels: Record<string, string> = {
@@ -59,50 +59,53 @@ const categoryLabels: Record<string, string> = {
   enterprise: "Enterprise",
   layer1: "Layer 1",
   layer2: "Layer 2",
-  defi: "DeFi"
+  defi: "DeFi",
 };
 
-const categoryColors: Record<string, { bg: string; text: string; border: string; glow: string; svgFill: string; svgStroke: string }> = {
-  privacy: { 
-    bg: "bg-purple-500/20 dark:bg-purple-950/40", 
-    text: "text-purple-600 dark:text-purple-300", 
+const categoryColors: Record<
+  string,
+  { bg: string; text: string; border: string; glow: string; svgFill: string; svgStroke: string }
+> = {
+  privacy: {
+    bg: "bg-purple-500/20 dark:bg-purple-950/40",
+    text: "text-purple-600 dark:text-purple-300",
     border: "border-purple-500/30 dark:border-purple-800/60",
     glow: "shadow-purple-500/20",
     svgFill: "rgb(139, 92, 246)",
-    svgStroke: "rgba(139, 92, 246, 0.4)"
+    svgStroke: "rgba(139, 92, 246, 0.4)",
   },
-  enterprise: { 
-    bg: "bg-blue-500/20 dark:bg-blue-950/40", 
-    text: "text-blue-600 dark:text-blue-300", 
+  enterprise: {
+    bg: "bg-blue-500/20 dark:bg-blue-950/40",
+    text: "text-blue-600 dark:text-blue-300",
     border: "border-blue-500/30 dark:border-blue-800/60",
     glow: "shadow-blue-500/20",
     svgFill: "rgb(59, 130, 246)",
-    svgStroke: "rgba(59, 130, 246, 0.4)"
+    svgStroke: "rgba(59, 130, 246, 0.4)",
   },
-  layer1: { 
-    bg: "bg-emerald-500/20 dark:bg-emerald-950/40", 
-    text: "text-emerald-600 dark:text-emerald-300", 
+  layer1: {
+    bg: "bg-emerald-500/20 dark:bg-emerald-950/40",
+    text: "text-emerald-600 dark:text-emerald-300",
     border: "border-emerald-500/30 dark:border-emerald-800/60",
     glow: "shadow-emerald-500/20",
     svgFill: "rgb(16, 185, 129)",
-    svgStroke: "rgba(16, 185, 129, 0.4)"
+    svgStroke: "rgba(16, 185, 129, 0.4)",
   },
-  layer2: { 
-    bg: "bg-orange-500/20 dark:bg-orange-950/40", 
-    text: "text-orange-600 dark:text-orange-300", 
+  layer2: {
+    bg: "bg-orange-500/20 dark:bg-orange-950/40",
+    text: "text-orange-600 dark:text-orange-300",
     border: "border-orange-500/30 dark:border-orange-800/60",
     glow: "shadow-orange-500/20",
     svgFill: "rgb(249, 115, 22)",
-    svgStroke: "rgba(249, 115, 22, 0.4)"
+    svgStroke: "rgba(249, 115, 22, 0.4)",
   },
-  defi: { 
-    bg: "bg-pink-500/20 dark:bg-pink-950/40", 
-    text: "text-pink-600 dark:text-pink-300", 
+  defi: {
+    bg: "bg-pink-500/20 dark:bg-pink-950/40",
+    text: "text-pink-600 dark:text-pink-300",
     border: "border-pink-500/30 dark:border-pink-800/60",
     glow: "shadow-pink-500/20",
     svgFill: "rgb(236, 72, 153)",
-    svgStroke: "rgba(236, 72, 153, 0.4)"
-  }
+    svgStroke: "rgba(236, 72, 153, 0.4)",
+  },
 };
 
 function formatBlockHeight(height: number | null): string {
@@ -127,17 +130,19 @@ function PulsingDot({ connected }: { connected: boolean }) {
       {connected && (
         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
       )}
-      <span className={`relative inline-flex rounded-full h-3 w-3 ${connected ? 'bg-green-500' : 'bg-red-500'}`}></span>
+      <span
+        className={`relative inline-flex rounded-full h-3 w-3 ${connected ? "bg-green-500" : "bg-red-500"}`}
+      ></span>
     </span>
   );
 }
 
 function ChainCard({ chain, index }: { chain: ChainStatus; index: number }) {
   const colors = categoryColors[chain.category];
-  const isConnected = chain.status === 'connected';
-  
+  const isConnected = chain.status === "connected";
+
   return (
-    <Card 
+    <Card
       className={`
         relative overflow-visible group
         bg-gradient-to-br from-card/80 to-card/40
@@ -148,7 +153,7 @@ function ChainCard({ chain, index }: { chain: ChainStatus; index: number }) {
       data-testid={`chain-card-${chain.network}`}
     >
       <div className={`absolute inset-0 bg-gradient-to-br ${colors.bg} opacity-30 rounded-md`} />
-      
+
       <CardHeader className="pb-2 relative">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
@@ -163,38 +168,48 @@ function ChainCard({ chain, index }: { chain: ChainStatus; index: number }) {
           <PulsingDot connected={isConnected} />
         </div>
       </CardHeader>
-      
+
       <CardContent className="pt-0 space-y-3 relative">
         {isConnected ? (
           <>
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-background/50 rounded-md p-2 border border-border/30">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">Block</p>
-                <p className="font-mono text-sm font-semibold text-foreground">{formatBlockHeight(chain.blockHeight)}</p>
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">
+                  Block
+                </p>
+                <p className="font-mono text-sm font-semibold text-foreground">
+                  {formatBlockHeight(chain.blockHeight)}
+                </p>
               </div>
               <div className="bg-background/50 rounded-md p-2 border border-border/30">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">Chain ID</p>
-                <p className="font-mono text-sm font-semibold text-foreground">{chain.chainId ?? "\u2014"}</p>
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">
+                  Chain ID
+                </p>
+                <p className="font-mono text-sm font-semibold text-foreground">
+                  {chain.chainId ?? "\u2014"}
+                </p>
               </div>
             </div>
-            
+
             {chain.blockHash && (
               <div className="bg-background/30 rounded-md p-2 border border-border/20">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Hash</p>
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">
+                  Hash
+                </p>
                 <p className="font-mono text-[11px] text-muted-foreground break-all">
                   {truncateHash(chain.blockHash)}
                 </p>
               </div>
             )}
-            
+
             <div className="flex items-center justify-between pt-1">
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Radio className="h-3 w-3 text-green-500 animate-pulse" />
-                {chain.latency ? `${chain.latency}ms` : 'Live'}
+                {chain.latency ? `${chain.latency}ms` : "Live"}
               </div>
-              <a 
-                href={chain.explorerUrl} 
-                target="_blank" 
+              <a
+                href={chain.explorerUrl}
+                target="_blank"
                 rel="noopener noreferrer"
                 className="text-xs text-muted-foreground flex items-center gap-1 transition-colors"
                 data-testid={`explorer-link-${chain.network}`}
@@ -228,7 +243,11 @@ interface Connection {
   key: string;
 }
 
-function generateNodePositions(chains: ChainStatus[], width: number, height: number): NodePosition[] {
+function generateNodePositions(
+  chains: ChainStatus[],
+  width: number,
+  height: number,
+): NodePosition[] {
   const cx = width / 2;
   const cy = height / 2;
   const count = chains.length;
@@ -239,12 +258,12 @@ function generateNodePositions(chains: ChainStatus[], width: number, height: num
 
   return chains.map((chain, i) => {
     const angle = (2 * Math.PI * i) / count - Math.PI / 2;
-    const jitterX = ((i * 17 + 7) % 11 - 5) * 3;
-    const jitterY = ((i * 13 + 3) % 9 - 4) * 3;
+    const jitterX = (((i * 17 + 7) % 11) - 5) * 3;
+    const jitterY = (((i * 13 + 3) % 9) - 4) * 3;
     return {
       x: cx + radiusX * Math.cos(angle) + jitterX,
       y: cy + radiusY * Math.sin(angle) + jitterY,
-      chain
+      chain,
     };
   });
 }
@@ -257,7 +276,7 @@ function generateConnections(nodes: NodePosition[], hubX: number, hubY: number):
     connections.push({
       from: hubNode,
       to: node,
-      key: `hub-${node.chain.network}`
+      key: `hub-${node.chain.network}`,
     });
   });
 
@@ -267,7 +286,7 @@ function generateConnections(nodes: NodePosition[], hubX: number, hubY: number):
         connections.push({
           from: nodes[i],
           to: nodes[j],
-          key: `${nodes[i].chain.network}-${nodes[j].chain.network}`
+          key: `${nodes[i].chain.network}-${nodes[j].chain.network}`,
         });
       }
     }
@@ -276,8 +295,12 @@ function generateConnections(nodes: NodePosition[], hubX: number, hubY: number):
   return connections;
 }
 
-function NetworkMeshVisualization({ chains, hoveredChain, onHover }: { 
-  chains: ChainStatus[]; 
+function NetworkMeshVisualization({
+  chains,
+  hoveredChain,
+  onHover,
+}: {
+  chains: ChainStatus[];
   hoveredChain: string | null;
   onHover: (network: string | null) => void;
 }) {
@@ -289,14 +312,17 @@ function NetworkMeshVisualization({ chains, hoveredChain, onHover }: {
   const nodes = useMemo(() => generateNodePositions(chains, svgWidth, svgHeight), [chains]);
   const connections = useMemo(() => generateConnections(nodes, hubX, hubY), [nodes, hubX, hubY]);
 
-  const hoveredNode = nodes.find(n => n.chain.network === hoveredChain);
+  const hoveredNode = nodes.find((n) => n.chain.network === hoveredChain);
 
   return (
-    <div className="w-full relative rounded-md border border-border/50 bg-gradient-to-br from-background via-card/30 to-background overflow-hidden" data-testid="network-mesh-visualization">
-      <svg 
-        viewBox={`0 0 ${svgWidth} ${svgHeight}`} 
-        className="w-full" 
-        style={{ height: 'auto', maxHeight: '500px' }}
+    <div
+      className="w-full relative rounded-md border border-border/50 bg-gradient-to-br from-background via-card/30 to-background overflow-hidden"
+      data-testid="network-mesh-visualization"
+    >
+      <svg
+        viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+        className="w-full"
+        style={{ height: "auto", maxHeight: "500px" }}
         preserveAspectRatio="xMidYMid meet"
       >
         <defs>
@@ -341,13 +367,14 @@ function NetworkMeshVisualization({ chains, hoveredChain, onHover }: {
         `}</style>
 
         {connections.map((conn, i) => {
-          const isHubConn = conn.key.startsWith('hub-');
-          const relatedToHovered = hoveredChain && (
-            conn.key.includes(hoveredChain) || conn.key === `hub-${hoveredChain}`
-          );
-          const dimClass = hoveredChain 
-            ? (relatedToHovered ? 'mesh-line-bright' : 'mesh-line-dimmed')
-            : 'mesh-line';
+          const isHubConn = conn.key.startsWith("hub-");
+          const relatedToHovered =
+            hoveredChain && (conn.key.includes(hoveredChain) || conn.key === `hub-${hoveredChain}`);
+          const dimClass = hoveredChain
+            ? relatedToHovered
+              ? "mesh-line-bright"
+              : "mesh-line-dimmed"
+            : "mesh-line";
 
           return (
             <g key={conn.key}>
@@ -376,26 +403,61 @@ function NetworkMeshVisualization({ chains, hoveredChain, onHover }: {
         })}
 
         <circle cx={hubX} cy={hubY} r="60" fill="url(#hubGlow)" />
-        <circle cx={hubX} cy={hubY} r="38" fill="none" stroke="rgb(16, 185, 129)" strokeWidth="1.5" strokeOpacity="0.4">
+        <circle
+          cx={hubX}
+          cy={hubY}
+          r="38"
+          fill="none"
+          stroke="rgb(16, 185, 129)"
+          strokeWidth="1.5"
+          strokeOpacity="0.4"
+        >
           <animate attributeName="r" values="38;44;38" dur="3s" repeatCount="indefinite" />
-          <animate attributeName="opacity" values="0.4;0.15;0.4" dur="3s" repeatCount="indefinite" />
+          <animate
+            attributeName="opacity"
+            values="0.4;0.15;0.4"
+            dur="3s"
+            repeatCount="indefinite"
+          />
         </circle>
-        <circle cx={hubX} cy={hubY} r="24" fill="rgb(16, 185, 129)" fillOpacity="0.15" stroke="rgb(16, 185, 129)" strokeWidth="1" />
+        <circle
+          cx={hubX}
+          cy={hubY}
+          r="24"
+          fill="rgb(16, 185, 129)"
+          fillOpacity="0.15"
+          stroke="rgb(16, 185, 129)"
+          strokeWidth="1"
+        />
         <circle cx={hubX} cy={hubY} r="10" fill="rgb(16, 185, 129)" fillOpacity="0.6" />
-        <text x={hubX} y={hubY - 50} textAnchor="middle" className="text-[11px] font-semibold fill-foreground" opacity="0.8">
+        <text
+          x={hubX}
+          y={hubY - 50}
+          textAnchor="middle"
+          className="text-[11px] font-semibold fill-foreground"
+          opacity="0.8"
+        >
           Chain Evidence
         </text>
-        <text x={hubX} y={hubY - 38} textAnchor="middle" className="text-[11px] font-semibold fill-foreground" opacity="0.8">
+        <text
+          x={hubX}
+          y={hubY - 38}
+          textAnchor="middle"
+          className="text-[11px] font-semibold fill-foreground"
+          opacity="0.8"
+        >
           Mesh
         </text>
 
         {nodes.map((node, i) => {
           const colors = categoryColors[node.chain.category];
-          const isConnected = node.chain.status === 'connected';
+          const isConnected = node.chain.status === "connected";
           const isHovered = hoveredChain === node.chain.network;
-          const dimClass = hoveredChain 
-            ? (isHovered ? 'mesh-node-bright' : 'mesh-node-dimmed')
-            : '';
+          const dimClass = hoveredChain
+            ? isHovered
+              ? "mesh-node-bright"
+              : "mesh-node-dimmed"
+            : "";
 
           return (
             <g
@@ -416,13 +478,7 @@ function NetworkMeshVisualization({ chains, hoveredChain, onHover }: {
                 strokeWidth="1"
                 strokeOpacity="0.5"
               />
-              <circle
-                cx={node.x}
-                cy={node.y}
-                r="8"
-                fill={colors.svgFill}
-                fillOpacity="0.5"
-              />
+              <circle cx={node.x} cy={node.y} r="8" fill={colors.svgFill} fillOpacity="0.5" />
               <circle
                 cx={node.x + 12}
                 cy={node.y - 12}
@@ -440,7 +496,12 @@ function NetworkMeshVisualization({ chains, hoveredChain, onHover }: {
                   opacity="0.6"
                 >
                   <animate attributeName="r" values="3;6;3" dur="2s" repeatCount="indefinite" />
-                  <animate attributeName="opacity" values="0.6;0;0.6" dur="2s" repeatCount="indefinite" />
+                  <animate
+                    attributeName="opacity"
+                    values="0.6;0;0.6"
+                    dur="2s"
+                    repeatCount="indefinite"
+                  />
                 </circle>
               )}
               <text
@@ -450,8 +511,8 @@ function NetworkMeshVisualization({ chains, hoveredChain, onHover }: {
                 className="text-[9px] fill-foreground"
                 opacity="0.7"
               >
-                {node.chain.displayName.length > 12 
-                  ? node.chain.displayName.slice(0, 11) + '...'
+                {node.chain.displayName.length > 12
+                  ? node.chain.displayName.slice(0, 11) + "..."
                   : node.chain.displayName}
               </text>
             </g>
@@ -460,32 +521,41 @@ function NetworkMeshVisualization({ chains, hoveredChain, onHover }: {
       </svg>
 
       {hoveredNode && (
-        <div 
+        <div
           className="absolute pointer-events-none z-10 bg-card border border-border/50 rounded-md p-3 shadow-lg min-w-[180px]"
           style={{
             left: `${(hoveredNode.x / svgWidth) * 100}%`,
             top: `${(hoveredNode.y / svgHeight) * 100}%`,
-            transform: hoveredNode.x > svgWidth / 2 ? 'translate(-110%, -50%)' : 'translate(10%, -50%)'
+            transform:
+              hoveredNode.x > svgWidth / 2 ? "translate(-110%, -50%)" : "translate(10%, -50%)",
           }}
           role="tooltip"
           data-testid={`tooltip-${hoveredNode.chain.network}`}
         >
           <div className="flex items-center gap-2 mb-2">
-            <PulsingDot connected={hoveredNode.chain.status === 'connected'} />
-            <span className="text-sm font-semibold text-foreground">{hoveredNode.chain.displayName}</span>
+            <PulsingDot connected={hoveredNode.chain.status === "connected"} />
+            <span className="text-sm font-semibold text-foreground">
+              {hoveredNode.chain.displayName}
+            </span>
           </div>
           <div className="space-y-1 text-xs text-muted-foreground">
             <div className="flex justify-between gap-4">
               <span>Block Height</span>
-              <span className="font-mono text-foreground">{formatBlockHeight(hoveredNode.chain.blockHeight)}</span>
+              <span className="font-mono text-foreground">
+                {formatBlockHeight(hoveredNode.chain.blockHeight)}
+              </span>
             </div>
             <div className="flex justify-between gap-4">
               <span>Chain ID</span>
-              <span className="font-mono text-foreground">{hoveredNode.chain.chainId ?? "\u2014"}</span>
+              <span className="font-mono text-foreground">
+                {hoveredNode.chain.chainId ?? "\u2014"}
+              </span>
             </div>
             <div className="flex justify-between gap-4">
               <span>Latency</span>
-              <span className="font-mono text-foreground">{hoveredNode.chain.latency ? `${hoveredNode.chain.latency}ms` : "\u2014"}</span>
+              <span className="font-mono text-foreground">
+                {hoveredNode.chain.latency ? `${hoveredNode.chain.latency}ms` : "\u2014"}
+              </span>
             </div>
             <div className="flex justify-between gap-4">
               <span>Category</span>
@@ -504,17 +574,20 @@ export function ChainEvidenceMesh() {
   const { data, isLoading, refetch, isFetching } = useQuery<ChainStatusResponse>({
     queryKey: ["/api/public/chains/status"],
     refetchInterval: 60000,
-    staleTime: 30000
+    staleTime: 30000,
   });
 
   const [hoveredChain, setHoveredChain] = useState<string | null>(null);
 
-  const categories = ['privacy', 'layer1', 'layer2', 'defi', 'enterprise'];
+  const categories = ["privacy", "layer1", "layer2", "defi", "enterprise"];
 
-  const chainsByCategory = categories.reduce((acc, cat) => {
-    acc[cat] = data?.statuses.filter(s => s.category === cat) || [];
-    return acc;
-  }, {} as Record<string, ChainStatus[]>);
+  const chainsByCategory = categories.reduce(
+    (acc, cat) => {
+      acc[cat] = data?.statuses.filter((s) => s.category === cat) || [];
+      return acc;
+    },
+    {} as Record<string, ChainStatus[]>,
+  );
 
   const connectedCount = data?.connected || 0;
   const totalCount = data?.total || 0;
@@ -537,7 +610,7 @@ export function ChainEvidenceMesh() {
             </p>
           </div>
         </div>
-        
+
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/20 rounded-full">
             <span className="relative flex h-2 w-2">
@@ -548,15 +621,15 @@ export function ChainEvidenceMesh() {
               {connectedCount} Live
             </span>
           </div>
-          <Button 
-            variant="outline" 
+          <Button
+            variant="outline"
             size="sm"
             onClick={() => refetch()}
             disabled={isFetching}
             className="gap-2"
             data-testid="refresh-chains-btn"
           >
-            <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
             Refresh
           </Button>
         </div>
@@ -570,8 +643,8 @@ export function ChainEvidenceMesh() {
           </div>
         </div>
       ) : data?.statuses && data.statuses.length > 0 ? (
-        <NetworkMeshVisualization 
-          chains={data.statuses} 
+        <NetworkMeshVisualization
+          chains={data.statuses}
           hoveredChain={hoveredChain}
           onHover={handleNodeHover}
         />
@@ -579,18 +652,18 @@ export function ChainEvidenceMesh() {
 
       <Tabs defaultValue="all" className="w-full">
         <TabsList className="w-full sm:w-auto flex-wrap h-auto gap-1 bg-card/50 border border-border/50 p-1.5 rounded-md">
-          <TabsTrigger 
-            value="all" 
-            className="text-xs rounded-md data-[state=active]:bg-background data-[state=active]:shadow-sm" 
+          <TabsTrigger
+            value="all"
+            className="text-xs rounded-md data-[state=active]:bg-background data-[state=active]:shadow-sm"
             data-testid="tab-all"
           >
             <Globe2 className="h-3.5 w-3.5 mr-1.5" />
             All ({totalCount})
           </TabsTrigger>
-          {categories.map(cat => (
-            <TabsTrigger 
-              key={cat} 
-              value={cat} 
+          {categories.map((cat) => (
+            <TabsTrigger
+              key={cat}
+              value={cat}
               className="text-xs rounded-md flex items-center gap-1.5 data-[state=active]:bg-background data-[state=active]:shadow-sm"
               data-testid={`tab-${cat}`}
             >
@@ -635,7 +708,7 @@ export function ChainEvidenceMesh() {
           )}
         </TabsContent>
 
-        {categories.map(cat => {
+        {categories.map((cat) => {
           const colors = categoryColors[cat];
           return (
             <TabsContent key={cat} value={cat} className="mt-6">
@@ -645,11 +718,14 @@ export function ChainEvidenceMesh() {
                   {categoryLabels[cat]} Networks
                 </h3>
                 <p className="text-sm text-muted-foreground mt-1">
-                  {cat === 'privacy' && "Privacy-preserving blockchains with zero-knowledge proofs and confidential transactions"}
-                  {cat === 'enterprise' && "Enterprise-grade blockchain platforms for regulated industries"}
-                  {cat === 'layer1' && "Base layer blockchain networks providing core consensus and security"}
-                  {cat === 'layer2' && "Scaling solutions built on top of Layer 1 networks"}
-                  {cat === 'defi' && "Decentralized finance focused blockchain platforms"}
+                  {cat === "privacy" &&
+                    "Privacy-preserving blockchains with zero-knowledge proofs and confidential transactions"}
+                  {cat === "enterprise" &&
+                    "Enterprise-grade blockchain platforms for regulated industries"}
+                  {cat === "layer1" &&
+                    "Base layer blockchain networks providing core consensus and security"}
+                  {cat === "layer2" && "Scaling solutions built on top of Layer 1 networks"}
+                  {cat === "defi" && "Decentralized finance focused blockchain platforms"}
                 </p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">

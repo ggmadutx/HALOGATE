@@ -1,10 +1,4 @@
-import {
-  FileText,
-  AlertTriangle,
-  Shield,
-  Webhook,
-  Key,
-} from "lucide-react";
+import { FileText, AlertTriangle, Shield, Webhook, Key } from "lucide-react";
 
 export type HttpMethod = "GET" | "POST" | "PATCH" | "DELETE";
 

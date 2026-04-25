@@ -21,12 +21,8 @@ if (existsSync(DST)) {
 const src = readFileSync(SRC, "utf8");
 const lines = src.split("\n");
 
-const startIdx = lines.findIndex((l) =>
-  /^export async function seedChainLinkageScenario/.test(l),
-);
-const endMarkerIdx = lines.findIndex((l) =>
-  /^export async function getConsentRecords/.test(l),
-);
+const startIdx = lines.findIndex((l) => /^export async function seedChainLinkageScenario/.test(l));
+const endMarkerIdx = lines.findIndex((l) => /^export async function getConsentRecords/.test(l));
 
 if (startIdx === -1 || endMarkerIdx === -1) {
   console.error("[extract-seeds] could not locate seed boundaries");
@@ -40,9 +36,7 @@ while (blockEnd > startIdx && lines[blockEnd].trim() === "") blockEnd--;
 const block = lines.slice(startIdx, blockEnd + 1).join("\n");
 
 // Pull the names of all extracted exports for the re-export shim.
-const seedNames = [
-  ...block.matchAll(/^export async function (seed\w+)/gm),
-].map((m) => m[1]);
+const seedNames = [...block.matchAll(/^export async function (seed\w+)/gm)].map((m) => m[1]);
 
 const dstFile = `/**
  * Playbook scenario seed fixtures.

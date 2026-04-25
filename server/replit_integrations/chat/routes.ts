@@ -203,16 +203,18 @@ export function registerChatRoutes(app: Express): void {
       // Validate AI chat response (non-blocking, audit evidence)
       try {
         const validation = await validateChatResponse(fullResponse, {
-          aiService: 'chatRoutes',
-          contentType: 'chat_response',
+          aiService: "chatRoutes",
+          contentType: "chat_response",
           contentId: String(conversationId),
           minWordCount: 5,
         });
-        if (validation.status === 'failed') {
-          logger.warn(`[ChatRoutes] Chat response validation failed for conversation ${conversationId}: score=${validation.overallScore}`);
+        if (validation.status === "failed") {
+          logger.warn(
+            `[ChatRoutes] Chat response validation failed for conversation ${conversationId}: score=${validation.overallScore}`,
+          );
         }
       } catch (err) {
-        logger.error('[ChatRoutes] Validation error (non-blocking):', err);
+        logger.error("[ChatRoutes] Validation error (non-blocking):", err);
       }
 
       const extracted = extractCitations(fullResponse);
@@ -243,4 +245,3 @@ export function registerChatRoutes(app: Express): void {
     }
   });
 }
-

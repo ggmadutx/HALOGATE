@@ -16,6 +16,7 @@ This policy establishes Halogate's commitment to protecting information assets, 
 ## 2. Scope
 
 This policy applies to:
+
 - All Halogate team members (employees, contractors, advisors)
 - All information systems, applications, and data
 - All locations where Halogate business is conducted
@@ -38,13 +39,13 @@ This policy applies to:
 
 ### 3.3 Security Controls
 
-| Control Area | Requirement |
-|--------------|-------------|
-| Authentication | MFA required for all accounts |
-| Access Control | Role-based, least privilege |
-| Encryption | TLS 1.2+ in transit, AES-256 at rest |
-| Logging | All access and changes logged |
-| Monitoring | Continuous security monitoring |
+| Control Area   | Requirement                          |
+| -------------- | ------------------------------------ |
+| Authentication | MFA required for all accounts        |
+| Access Control | Role-based, least privilege          |
+| Encryption     | TLS 1.2+ in transit, AES-256 at rest |
+| Logging        | All access and changes logged        |
+| Monitoring     | Continuous security monitoring       |
 
 ### 3.4 Incident Response
 
@@ -61,11 +62,11 @@ This policy applies to:
 
 ## 4. Roles and Responsibilities
 
-| Role | Responsibility |
-|------|----------------|
-| Founder/CEO | Overall security accountability, policy approval |
-| All Team Members | Comply with security policies, report incidents |
-| External Contractors | Follow security requirements in agreements |
+| Role                 | Responsibility                                   |
+| -------------------- | ------------------------------------------------ |
+| Founder/CEO          | Overall security accountability, policy approval |
+| All Team Members     | Comply with security policies, report incidents  |
+| External Contractors | Follow security requirements in agreements       |
 
 ## 5. Compliance
 
@@ -83,6 +84,7 @@ This policy applies to:
 ## 7. Review and Updates
 
 This policy is reviewed annually or when significant changes occur to:
+
 - Business operations
 - Technology infrastructure
 - Regulatory requirements
@@ -92,13 +94,14 @@ This policy is reviewed annually or when significant changes occur to:
 
 **Approval:**
 
-| Role | Name | Date |
-|------|------|------|
+| Role        | Name              | Date      |
+| ----------- | ----------------- | --------- |
 | Founder/CEO | GEOFFREY MADU JR. | 1/10/2026 |
 
 ## Contact
 
 For questions about this policy:
+
 - **Policy Owner:** Founder/CEO
 - **Email:** security@halogate.io
 - **Location:** Dallas, Texas 75228
@@ -106,4 +109,4 @@ For questions about this policy:
 
 ---
 
-*Document Control: This policy was generated for Halogate's internal compliance program.*
+_Document Control: This policy was generated for Halogate's internal compliance program._

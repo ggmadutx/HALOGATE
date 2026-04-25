@@ -3,9 +3,11 @@
 ## What the Research Shows
 
 ### The Core Stat
+
 Over 50% of YC-accepted companies applied multiple times. Reapplying is not only encouraged — it's the norm for many successful companies.
 
 ### YC Invests in "Lines, Not Dots"
+
 Your reapplication is about demonstrating an **upward trajectory**. They want to see you learned, executed, and grew between applications.
 
 ---
@@ -13,24 +15,29 @@ Your reapplication is about demonstrating an **upward trajectory**. They want to
 ## Why Companies Get Rejected (Common Patterns)
 
 ### 1. Vague Communication
+
 - Buzzword-heavy descriptions ("revolutionizing digital compliance via blockchain")
 - Inability to explain the business in one clear sentence
 - **The test:** Can someone with no context understand what you do in 10 seconds?
 
 ### 2. No Clear Traction or Evidence
+
 - No paying customers, no LOIs, no pilots
 - Just a product with no proof anyone wants it
 - For B2B: if you have a product and no one is paying, YC questions whether it's a real product
 
 ### 3. Weak "Why Now?" Answer
+
 - No clear inflection point or market timing explanation
 - Why does this need to exist NOW vs. 5 years ago?
 
 ### 4. Solo Founder Concern
+
 - ~10% of each batch is solo founders, but the bar is higher
 - Solo founders need compensating evidence: revenue, technical + sales ability, speed
 
 ### 5. No Founder-Market Fit
+
 - "Tourist" founders with no domain expertise
 - Why are YOU the right person to build this?
 
@@ -39,6 +46,7 @@ Your reapplication is about demonstrating an **upward trajectory**. They want to
 ## What Successful Compliance/B2B Startups Did Differently
 
 ### Vanta (W18, now $4.2B)
+
 - **One-line pitch:** "We're gonna go SOC 2 all the startups"
 - **V0 product:** A spreadsheet with red/yellow/green status for SOC 2 requirements
 - **Early traction:** 3 startups using it before YC, ~$150K ARR by demo day
@@ -46,16 +54,19 @@ Your reapplication is about demonstrating an **upward trajectory**. They want to
 - **What worked:** Extreme specificity — SOC 2 for startups. Not "compliance platform for everyone"
 
 ### SafetyKit (S23)
+
 - Ex-Stripe/Airbnb engineers who had built compliance systems at scale
 - Had paying customers including Patreon, Eventbrite, Upwork before applying
 - Domain expertise + traction = accepted
 
 ### Greenlite (S23)
+
 - AI agents for AML/financial crime investigations
 - Cited McKinsey data: "AML teams spend only 15% of time investigating"
 - Clear, quantified pain point
 
 ### Key Pattern: Land-and-Expand
+
 - Launch with ONE extremely simple feature solving ONE critical pain point
 - Example: FarmLogs started with just a better calendar for farms
 - Once you have customers for a simple feature, expand
@@ -65,6 +76,7 @@ Your reapplication is about demonstrating an **upward trajectory**. They want to
 ## Halogate's Specific Gaps (Honest Assessment)
 
 ### What's Strong
+
 - Deep, real product with 15+ regulatory frameworks
 - Working platform with real functionality (not mockups)
 - Genuine domain knowledge in Web3 compliance
@@ -98,12 +110,14 @@ Your reapplication is about demonstrating an **upward trajectory**. They want to
 **Recommended wedge: MiCA compliance for EU crypto companies**
 
 Why:
+
 - MiCA is NEW (enforcement began 2024-2025), creating urgent demand
 - Specific, underserved niche
 - Clear regulatory deadline pressure = buying urgency
 - Aligns perfectly with Halogate's Web3 focus
 
 Actions:
+
 - [ ] Strip the pitch down to: "We automate MiCA compliance for crypto companies"
 - [ ] Identify 50 EU crypto companies that need MiCA compliance
 - [ ] Offer free pilots to 5-10, then convert to paid
@@ -154,12 +168,14 @@ Actions:
 3. **Be honest about what you don't know.** "We haven't cracked enterprise sales yet — our plan is X" is better than pretending you have it figured out
 
 ### Paul Graham's Criteria
+
 - **Determination** over intelligence
 - **Deep understanding of users** — talk about YOUR customers, not the market
 - **Make something people want** — prove people want it with usage/payment
 - **Acknowledge competitors** — never say "we have no competitors"
 
 ### Demo Video (1 minute)
+
 - Film on your phone, no production value
 - 0-15s: The problem ("Crypto companies face $10M+ fines for MiCA non-compliance")
 - 15-25s: Your solution ("We automate the entire process — assessment to reporting")
@@ -167,6 +183,7 @@ Actions:
 - 45-60s: Why you ("I've spent X years in blockchain compliance and built this because...")
 
 ### Product Demo (optional, ~2 minutes)
+
 - Show the WORKING product, not slides
 - Walk through the actual user flow a customer uses
 - "Working > pretty" — YC wants proof of execution
@@ -179,21 +196,21 @@ Actions:
 
 **After:** "We help crypto companies comply with MiCA in 10x less time. 8 customers paying us. We'll expand to DORA and CASP next."
 
-The platform you've built is the *unfair advantage*. The breadth of frameworks, the real automation, the blockchain anchoring — that's your moat. But for YC, lead with the wedge, show traction, and let the platform depth be the "aha" moment they discover, not the headline.
+The platform you've built is the _unfair advantage_. The breadth of frameworks, the real automation, the blockchain anchoring — that's your moat. But for YC, lead with the wedge, show traction, and let the platform depth be the "aha" moment they discover, not the headline.
 
 ---
 
 ## Key Metrics to Track Starting Now
 
-| Metric | Current | Target (6 months) |
-|--------|---------|-------------------|
-| Paying Customers | 0 | 5-10 |
-| MRR | $0 | $3K-5K |
-| WoW Growth | N/A | 15-20% |
-| Active Users (weekly) | 0 | 20+ |
-| LOIs/Pilots | 0 | 5+ |
-| Customer Retention | N/A | 90%+ |
-| Framework Focus | 15+ | Lead with 1 (MiCA) |
+| Metric                | Current | Target (6 months)  |
+| --------------------- | ------- | ------------------ |
+| Paying Customers      | 0       | 5-10               |
+| MRR                   | $0      | $3K-5K             |
+| WoW Growth            | N/A     | 15-20%             |
+| Active Users (weekly) | 0       | 20+                |
+| LOIs/Pilots           | 0       | 5+                 |
+| Customer Retention    | N/A     | 90%+               |
+| Framework Focus       | 15+     | Lead with 1 (MiCA) |
 
 ---
 

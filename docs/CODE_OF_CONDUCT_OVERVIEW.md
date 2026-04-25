@@ -12,6 +12,7 @@
 This documentation package constitutes a comprehensive **GDPR Article 40 Code of Conduct for the Blockchain Industry**, designed to provide a practical compliance framework for organizations processing personal data on blockchain and distributed ledger technologies.
 
 ### Package Statistics
+
 - **Main Code Document**: 1,456 lines (~90 KB)
 - **Supporting Appendices**: 8 documents, 10,279 lines (~357 KB)
 - **Total Documentation**: 11,516 lines (~450 KB)
@@ -19,6 +20,7 @@ This documentation package constitutes a comprehensive **GDPR Article 40 Code of
 - **Requirements Defined**: 45+ mandatory requirements, 25+ recommended practices
 
 ### Regulatory Framework
+
 - **Primary Regulation**: GDPR Articles 40-41 (Codes of Conduct and Monitoring Bodies)
 - **Supervisory Authority**: CNIL (Commission Nationale de l'Informatique et des Libertés)
 - **Recognition**: Upon CNIL approval, Code will be registered with EDPB and recognized across all EU member states
@@ -31,10 +33,12 @@ This documentation package constitutes a comprehensive **GDPR Article 40 Code of
 ### Core Document
 
 #### [GDPR Article 40 Code of Conduct](./gdpr-article-40-code-of-conduct.md)
+
 **Size**: 1,456 lines
 **Purpose**: Main Code establishing requirements for blockchain industry GDPR compliance
 
 **Contents**:
+
 1. **Introduction and Scope** (Lines 1-150)
    - Purpose, regulatory framework, applicability
    - Who can/should adhere, exclusions
@@ -94,10 +98,12 @@ This documentation package constitutes a comprehensive **GDPR Article 40 Code of
 All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 
 #### [Appendix A: Glossary](./coc-appendices/appendix-a-glossary.md)
+
 **Size**: 661 lines (30 KB)
 **Type**: Reference
 
 **Key Definitions**:
+
 - Blockchain technology terms (consensus, nodes, validators, smart contracts)
 - Cryptographic concepts (hashing, encryption, ZKP, MPC, crypto-shredding)
 - GDPR legal terms (controller, processor, personal data, special categories)
@@ -108,10 +114,12 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 ---
 
 #### [Appendix B: Compliance Self-Assessment Checklist](./coc-appendices/appendix-b-compliance-self-assessment-checklist.md)
+
 **Size**: 1,074 lines (36 KB)
 **Type**: Assessment Tool
 
 **Structure**:
+
 - 45 assessment questions organized by Code section
 - Each question maps to specific mandatory or recommended requirement
 - Evidence requirements specified for each item
@@ -119,11 +127,13 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 - Scoring methodology and compliance determination
 
 **Primary Users**:
+
 - Organizations assessing Code adherence readiness
 - DPOs conducting gap analysis
 - Monitoring body reviewing applications
 
 **When to Use**:
+
 - Pre-application self-assessment
 - Annual compliance review
 - Audit preparation
@@ -131,10 +141,12 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 ---
 
 #### [Appendix C: Evidence Package Requirements](./coc-appendices/appendix-c-evidence-package-requirements.md)
+
 **Size**: 2,105 lines (69 KB)
 **Type**: Documentation Specifications
 
 **Coverage**:
+
 - Evidence categories by Code requirement (40+ categories)
 - Document templates and formats
 - Adequacy criteria for each evidence type
@@ -143,6 +155,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 - Quality standards (completeness, currency, authenticity)
 
 **Evidence Types**:
+
 - Policies and procedures
 - Technical documentation (architecture, security, crypto-shredding)
 - Contractual documentation (DPAs, SCCs, joint controller agreements)
@@ -151,6 +164,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 - Privacy notices and data subject communications
 
 **Primary Users**:
+
 - DPOs preparing adherence applications
 - Monitoring body auditors
 - Compliance teams maintaining documentation
@@ -158,10 +172,12 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 ---
 
 #### [Appendix D: Sample Privacy Notice Language](./coc-appendices/appendix-d-sample-privacy-notice-language.md)
+
 **Size**: 834 lines (41 KB)
 **Type**: Templates
 
 **Templates Included**:
+
 1. **Public Blockchain Privacy Notice** (e.g., Ethereum, Bitcoin)
    - On-chain data immutability disclosure
    - Pseudonymization explanations
@@ -188,6 +204,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
    - Audit trail transparency
 
 **Modular Sections**:
+
 - Identity and contact of controller
 - Purposes and legal basis
 - Data categories and sources
@@ -202,10 +219,12 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 ---
 
 #### [Appendix E: DPIA Template for Smart Contracts](./coc-appendices/appendix-e-dpia-template-smart-contracts.md)
+
 **Size**: 1,816 lines (55 KB)
 **Type**: Assessment Template
 
 **DPIA Sections**:
+
 1. **Metadata and Scope** (Project info, data categories, processing activities)
 2. **Necessity and Proportionality** (Legitimate aims, alternatives considered)
 3. **Risk Identification** (Smart contract-specific risks: immutability, transparency, autonomy)
@@ -217,6 +236,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 9. **Post-Deployment Monitoring** (Ongoing risk monitoring, incident tracking)
 
 **Risk Categories Covered**:
+
 - Immutability risks (inability to correct/erase)
 - Transparency risks (public data exposure)
 - Autonomy risks (automated processing without human control)
@@ -232,17 +252,20 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 ---
 
 #### [Appendix F: Crypto-Shredding Technical Specifications](./coc-appendices/appendix-f-crypto-shredding-technical-spec.md)
+
 **Size**: 1,557 lines (55 KB)
 **Type**: Technical Implementation Guide
 
 **Specifications Covered**:
 
 **Architecture Patterns**:
+
 1. **On-Chain Crypto-Shredding** (Data encrypted on-chain, keys held off-chain)
 2. **Hybrid Approach** (Encrypted hashes on-chain, encrypted data off-chain)
 3. **Zero-Knowledge Proofs** (Prove facts without revealing data)
 
 **Technical Requirements**:
+
 - Encryption algorithms (AES-256-GCM, ChaCha20-Poly1305)
 - Key sizes and generation (256-bit minimum, CSPRNG)
 - Key management infrastructure (HSM, key escrow, key derivation)
@@ -250,6 +273,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 - Nonce/IV handling (unique per encryption, never reused)
 
 **Implementation Guidance**:
+
 - Reference implementations (Solidity, Rust, JavaScript)
 - Integration with erasure request workflows
 - Deletion verification and proof generation
@@ -257,6 +281,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 - Audit requirements
 
 **Security Controls**:
+
 - Access controls for decryption keys
 - Multi-signature requirements for key deletion
 - Audit logging of key operations
@@ -268,17 +293,20 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 ---
 
 #### [Appendix G: Transfer Impact Assessment Methodology](./coc-appendices/appendix-g-transfer-impact-assessment.md)
+
 **Size**: 774 lines (30 KB)
 **Type**: Assessment Methodology
 
 **Six-Step TIA Process**:
 
 **Step 1: Map Data Transfers**
+
 - Identify data categories, transfer mechanisms, destination countries
 - Document transfer volume and frequency
 - Identify legal transfer basis (SCCs, BCRs, adequacy, derogations)
 
 **Step 2: Assess Destination Country Legal Framework**
+
 - Constitutional framework and rule of law
 - Data protection laws and enforcement
 - Surveillance and government access laws
@@ -287,30 +315,35 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 - Risk rating (Low/Medium/High)
 
 **Step 3: Assess Practical Experience**
+
 - Research enforcement actions and government data requests
 - Review transparency reports and judicial precedents
 - Assess likelihood and impact of government access
 - Overall practical risk rating
 
 **Step 4: Identify Supplementary Measures**
+
 - Technical measures: Encryption (E2E, crypto-shredding), pseudonymization, ZKPs, MPC, homomorphic encryption, data minimization, access controls
 - Organizational measures: Contractual protections, transparency obligations, data segregation, audit rights, incident response
 - Legal measures: Legal challenges, data localization
 - Effectiveness assessment (High/Medium/Low)
 
 **Step 5: Document TIA Conclusion**
+
 - Conclusion A: Transfer permitted without supplementary measures (Low risk destination)
 - Conclusion B: Transfer permitted with supplementary measures (Medium/High risk with effective measures)
 - Conclusion C: Transfer not permitted (High risk, no effective measures available)
 - TIA Conclusion Template with approval workflow
 
 **Step 6: Monitor and Review**
+
 - Ongoing monitoring (legal developments, technical measures, incidents)
 - Triggered reviews (new laws, breaches, DPA actions)
 - Annual comprehensive review
 - Annual Review Report Template
 
 **Blockchain-Specific Considerations**:
+
 - Global node distribution (unknown or uncontrollable locations)
 - Public blockchain (global transfer by default)
 - Private/permissioned blockchain (node location control)
@@ -321,18 +354,21 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 ---
 
 #### [Appendix H: Monitoring Body Selection Criteria](./coc-appendices/appendix-h-monitoring-body-criteria.md)
+
 **Size**: 1,002 lines (41 KB)
 **Type**: Governance Requirements
 
 **Accreditation Criteria** (Article 41 GDPR):
 
 **Category 1: Organizational Structure**
+
 - Legal form (non-profit, association, foundation preferred)
 - Independence (no conflicts with blockchain industry/signatories)
 - Governance (board composition, advisory committees, decision-making)
 - Financial sustainability (diversified funding, reserves)
 
 **Category 2: Expertise and Resources**
+
 - Technical expertise: Blockchain (protocols, smart contracts, consensus), cryptography (encryption, ZKP, MPC), privacy-enhancing technologies
 - Data protection expertise: GDPR (all articles), specialized topics (DPIAs, TIAs, erasure), sector-specific regulations
 - Audit capabilities: Audit methodologies, investigation skills, technical audit tools
@@ -340,6 +376,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 - Technology infrastructure: Case management, blockchain monitoring, secure storage
 
 **Category 3: Procedures**
+
 - Signatory application and approval (6-stage process, 60-day timeline)
 - Ongoing monitoring (annual self-assessments, risk-based audits, continuous monitoring)
 - Complaint handling (5-stage process, 90-day resolution)
@@ -347,11 +384,13 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 - Code review and amendment (annual review, consultation process)
 
 **Category 4: Transparency and Accountability**
+
 - Public transparency (website, signatory register, complaint statistics, annual reports)
 - Accountability to CNIL (annual reporting, incident reporting, accreditation renewal)
 - Data subject rights (monitoring body as controller, privacy notice, DSR procedures)
 
 **Selection Process** (5 phases):
+
 1. Call for expressions of interest (90-day submission period)
 2. Detailed application (comprehensive documentation)
 3. Candidate evaluation (scored assessment, minimum 70%)
@@ -359,6 +398,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 5. CNIL accreditation (formal application, 6-12 month review)
 
 **Fee Structure**:
+
 - Application fee: €2,000-10,000 (complexity-based)
 - Annual adherence fee: €5,000-50,000 (size and risk-based)
 - Audit fees: €500-5,000/day (for triggered audits)
@@ -376,12 +416,14 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 **Goal**: Understand what Code adherence requires and business benefits
 
 **Recommended Reading Order**:
+
 1. This Overview (CODE_OF_CONDUCT_OVERVIEW.md)
 2. Main Code Sections 1-2 (Introduction, Scope, Applicability)
 3. Appendix B (Self-Assessment Checklist) - high-level review
 4. Main Code Section 9 (Administration - onboarding process)
 
 **Key Questions Answered**:
+
 - Is my organization in scope?
 - What are the mandatory requirements?
 - What resources are needed?
@@ -396,6 +438,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 **Goal**: Assess compliance readiness and prepare adherence application
 
 **Recommended Reading Order**:
+
 1. Main Code (complete read, focus on mandatory requirements)
 2. Appendix B (Self-Assessment Checklist) - conduct thorough assessment
 3. Appendix C (Evidence Package Requirements) - identify documentation gaps
@@ -404,6 +447,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 6. Appendix D (Privacy Notices) - update transparency obligations
 
 **Key Deliverables**:
+
 - Completed self-assessment with gap analysis
 - Evidence package preparation plan
 - DPIAs for all smart contracts
@@ -421,6 +465,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 **Goal**: Implement privacy-by-design and technical compliance measures
 
 **Recommended Reading Order**:
+
 1. Main Code Section 5 (Data Protection by Design and Default)
 2. Appendix F (Crypto-Shredding Technical Spec) - implement erasure capability
 3. Appendix E (DPIA Template) - understand smart contract risk assessment
@@ -428,6 +473,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 5. Appendix A (Glossary) - technical term reference
 
 **Key Deliverables**:
+
 - Crypto-shredding implementation
 - Privacy-preserving technology integration (ZKP, MPC if applicable)
 - Smart contract security controls
@@ -435,6 +481,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 - Security audit reports
 
 **Critical Specifications**:
+
 - Encryption: AES-256-GCM or ChaCha20-Poly1305
 - Key Management: HSM-backed, secure deletion procedures
 - Smart Contracts: Audited by third-party, formal verification where possible
@@ -448,6 +495,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 **Goal**: Ensure legal compliance and manage contractual relationships
 
 **Recommended Reading Order**:
+
 1. Main Code Sections 2-3 (Controller/Processor Obligations, Legal Basis)
 2. Main Code Section 7 (International Data Transfers)
 3. Appendix G (TIA Methodology) - conduct legal analysis
@@ -455,6 +503,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 5. Main Code Section 4 (Data Subject Rights) - understand rights implementation
 
 **Key Deliverables**:
+
 - Controller/processor determinations
 - Joint controller agreements (if applicable)
 - Data processing agreements with processors
@@ -471,12 +520,14 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 **Goal**: Understand accreditation requirements and prepare application
 
 **Recommended Reading Order**:
+
 1. Main Code Section 8 (Monitoring and Enforcement)
 2. Appendix H (Monitoring Body Selection Criteria) - complete review
 3. All other appendices - understand what monitoring body will oversee
 4. Main Code Section 9 (Code Administration)
 
 **Key Requirements**:
+
 - Independence and governance structure
 - Data protection and blockchain expertise
 - Operational procedures (application, audit, complaint, enforcement)
@@ -492,12 +543,14 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 ### Phase 1: Assessment (Months 1-2)
 
 **Activities**:
+
 - Executive briefing and decision to pursue adherence
 - Conduct self-assessment using Appendix B
 - Identify gaps against mandatory requirements
 - Assess resource requirements (budget, staffing, technology)
 
 **Deliverables**:
+
 - Completed self-assessment
 - Gap analysis report
 - Implementation plan and budget
@@ -510,6 +563,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 ### Phase 2: Planning and Design (Months 2-4)
 
 **Activities**:
+
 - Document current data processing activities (Article 30 records)
 - Conduct DPIAs for smart contracts (Appendix E)
 - Conduct TIAs for international transfers (Appendix G)
@@ -518,6 +572,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 - Plan contractual arrangements (joint controllers, processors)
 
 **Deliverables**:
+
 - Records of processing activities
 - Completed DPIAs with DPO approval
 - Completed TIAs with legal counsel sign-off
@@ -532,6 +587,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 ### Phase 3: Implementation (Months 4-9)
 
 **Activities**:
+
 - Implement crypto-shredding (Appendix F specifications)
 - Deploy privacy-preserving technologies (if applicable: ZKP, MPC)
 - Implement access controls and security measures
@@ -542,6 +598,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 - Deploy monitoring and logging infrastructure
 
 **Deliverables**:
+
 - Crypto-shredding implementation (code + key management)
 - Security controls implementation
 - Executed contracts (DPAs, joint controller agreements, SCCs)
@@ -557,6 +614,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 ### Phase 4: Evidence Preparation (Months 9-11)
 
 **Activities**:
+
 - Compile evidence package per Appendix C
 - Conduct security audit (third-party preferred)
 - Conduct code audit for smart contracts
@@ -565,6 +623,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 - Internal review and quality check
 
 **Deliverables**:
+
 - Complete evidence package (40+ document categories)
 - Third-party security audit report
 - Smart contract audit report
@@ -579,6 +638,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 ### Phase 5: Application and Onboarding (Months 11-12)
 
 **Activities**:
+
 - Submit adherence application to monitoring body
 - Respond to monitoring body information requests
 - Undergo initial compliance verification (audit if required)
@@ -587,6 +647,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 - Publish Code adherence in privacy notices
 
 **Deliverables**:
+
 - Submitted application with evidence package
 - Responses to monitoring body queries
 - Remediation of any gaps
@@ -603,6 +664,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 ### Phase 6: Ongoing Compliance (Annual)
 
 **Activities**:
+
 - Annual self-assessment (Appendix B)
 - Annual DPIA reviews (Appendix E)
 - Annual TIA reviews (Appendix G)
@@ -613,6 +675,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 - Code revision participation
 
 **Deliverables**:
+
 - Annual self-assessment submission
 - Updated DPIAs and TIAs
 - Audit cooperation and remediation (if needed)
@@ -688,6 +751,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 **Amendment Process**: Per Main Code Section 9.3
 
 **Update Triggers**:
+
 - CNIL feedback during accreditation process
 - EDPB guidance or CJEU case law
 - Technological developments (new blockchain protocols, cryptographic techniques)
@@ -695,6 +759,7 @@ All appendices located in: [`docs/coc-appendices/`](./coc-appendices/)
 - Monitoring body recommendations
 
 **Version Control**:
+
 - All documents maintained in git repository
 - Semantic versioning (major.minor.patch)
 - Change logs maintained for each document
@@ -721,17 +786,17 @@ This documentation is provided for informational purposes and does not constitut
 
 **Document Control**
 
-| Metadata | Value |
-|----------|-------|
-| Document Type | Overview and Navigation Guide |
-| Version | 1.0 |
-| Date | January 17, 2026 |
-| Status | Complete |
-| Author | Halogate GDPR Compliance Team |
-| Approver | Code Steering Committee |
-| Next Review | January 2027 |
-| Location | docs/CODE_OF_CONDUCT_OVERVIEW.md |
+| Metadata      | Value                            |
+| ------------- | -------------------------------- |
+| Document Type | Overview and Navigation Guide    |
+| Version       | 1.0                              |
+| Date          | January 17, 2026                 |
+| Status        | Complete                         |
+| Author        | Halogate GDPR Compliance Team    |
+| Approver      | Code Steering Committee          |
+| Next Review   | January 2027                     |
+| Location      | docs/CODE_OF_CONDUCT_OVERVIEW.md |
 
 ---
 
-*End of Overview Document*
+_End of Overview Document_

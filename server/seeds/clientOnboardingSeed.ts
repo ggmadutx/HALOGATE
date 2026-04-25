@@ -1,10 +1,10 @@
 /**
  * Client Onboarding Seed Data
- * 
+ *
  * Seeds the client_onboarding_checklists table with initial onboarding steps
  * for the default demo organization on startup.
- * 
- * Marks the first 3 steps (org_profile, regulatory_scope, compliance_program) 
+ *
+ * Marks the first 3 steps (org_profile, regulatory_scope, compliance_program)
  * as "completed" to show progress, and leaves the remaining 3 as "not_started".
  */
 
@@ -28,10 +28,7 @@ export async function seedClientOnboardingDataOnStartup(): Promise<void> {
 
     // If test-demo-org-e2e doesn't exist, get any org
     if (!orgProfileId) {
-      const anyOrg = await db
-        .select({ id: orgProfiles.id })
-        .from(orgProfiles)
-        .limit(1);
+      const anyOrg = await db.select({ id: orgProfiles.id }).from(orgProfiles).limit(1);
       orgProfileId = anyOrg[0]?.id;
     }
 
@@ -47,13 +44,19 @@ export async function seedClientOnboardingDataOnStartup(): Promise<void> {
       .where(eq(clientOnboardingChecklists.orgProfileId, orgProfileId));
 
     if (existingSteps.length > 0) {
-      logger.info("[ClientOnboarding Seed] Onboarding already initialized for org", { orgProfileId, stepCount: existingSteps.length });
+      logger.info("[ClientOnboarding Seed] Onboarding already initialized for org", {
+        orgProfileId,
+        stepCount: existingSteps.length,
+      });
       return;
     }
 
     // Initialize onboarding
     const steps = await clientOnboardingChecklistService.initializeOnboarding(orgProfileId);
-    logger.info("[ClientOnboarding Seed] Onboarding initialized", { orgProfileId, stepCount: steps.length });
+    logger.info("[ClientOnboarding Seed] Onboarding initialized", {
+      orgProfileId,
+      stepCount: steps.length,
+    });
 
     // Mark the first 3 steps as completed
     const stepsToComplete = ["org_profile", "regulatory_scope", "compliance_program"];

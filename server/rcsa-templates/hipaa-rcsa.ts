@@ -1,9 +1,9 @@
 /**
  * HIPAA Security Rule & Privacy Rule RCSA-Enhanced Control Templates
- * 
+ *
  * This file contains 35 Risk Control Self-Assessment (RCSA) enhanced controls
  * mapped to the HIPAA Security Rule (45 CFR Part 164 Subpart C) and Privacy Rule requirements:
- * 
+ *
  * Administrative Safeguards (§164.308) - 23 controls
  * Physical Safeguards (§164.310) - 5 controls
  * Technical Safeguards (§164.312) - 7 controls
@@ -12,7 +12,7 @@
 import type { RCSAEnhancedControl, RCSARiskScoring, RCSATestProcedure } from "./rcsa-types";
 
 export function createHIPAAControl(
-  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">
+  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">,
 ): RCSAEnhancedControl {
   return {
     ...params,
@@ -42,8 +42,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Complete ePHI asset inventory with data flow diagrams",
         "Threat and vulnerability assessment reports",
         "Risk assessment findings with likelihood and impact ratings",
-        "Executive risk summary with prioritized remediation recommendations"
-      ]
+        "Executive risk summary with prioritized remediation recommendations",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -51,42 +51,51 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "HIPAA-308a1i-T1",
-        description: "Review risk assessment documentation for completeness against HIPAA requirements and inclusion of all ePHI systems",
+        description:
+          "Review risk assessment documentation for completeness against HIPAA requirements and inclusion of all ePHI systems",
         testType: "inspection",
         sampleSize: "100% of risk assessment documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a1i-T2",
-        description: "Verify ePHI asset inventory accuracy by comparing against system discovery scans and data classification records",
+        description:
+          "Verify ePHI asset inventory accuracy by comparing against system discovery scans and data classification records",
         testType: "reperformance",
         sampleSize: "25 randomly selected ePHI systems",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a1i-T3",
-        description: "Interview key stakeholders to confirm risk assessment process understanding and participation",
+        description:
+          "Interview key stakeholders to confirm risk assessment process understanding and participation",
         testType: "inquiry",
         sampleSize: "5 department representatives handling PHI",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC3.1", "ISO27001 A.8.2", "NIST CSF ID.RA"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "critical",
-    implementationGuidance: "Implement a formal risk assessment program using OCR guidance and NIST methodologies. Maintain ePHI data flow maps showing all systems that create, receive, maintain, or transmit PHI. Engage clinical and IT stakeholders in threat identification. Document risk acceptance decisions at appropriate management levels.",
+    implementationGuidance:
+      "Implement a formal risk assessment program using OCR guidance and NIST methodologies. Maintain ePHI data flow maps showing all systems that create, receive, maintain, or transmit PHI. Engage clinical and IT stakeholders in threat identification. Document risk acceptance decisions at appropriate management levels.",
     controlOwner: "Security Officer",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createHIPAAControl({
@@ -104,8 +113,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Control implementation documentation",
         "Remediation tracking system with status updates",
         "Quarterly risk management reports to leadership",
-        "Evidence of risk acceptance decisions for residual risks"
-      ]
+        "Evidence of risk acceptance decisions for residual risks",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -113,42 +122,51 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
         procedureId: "HIPAA-308a1iiA-T1",
-        description: "Review risk treatment plans for all high and critical risks identified in the risk assessment",
+        description:
+          "Review risk treatment plans for all high and critical risks identified in the risk assessment",
         testType: "inspection",
         sampleSize: "100% of high/critical risks",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a1iiA-T2",
-        description: "Verify implementation of planned controls through evidence review and system inspection",
+        description:
+          "Verify implementation of planned controls through evidence review and system inspection",
         testType: "inspection",
         sampleSize: "15 randomly selected remediation items",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a1iiA-T3",
-        description: "Confirm executive sign-off on risk acceptance decisions for residual risks above tolerance",
+        description:
+          "Confirm executive sign-off on risk acceptance decisions for residual risks above tolerance",
         testType: "inspection",
         sampleSize: "100% of risk acceptance decisions",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC3.2", "ISO27001 A.6.1", "NIST CSF ID.RM"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "critical",
-    implementationGuidance: "Establish a formal risk treatment process with defined escalation paths. Implement GRC platform for tracking remediation activities. Require documented justification and executive approval for risk acceptance. Integrate risk management with capital planning and budget cycles.",
+    implementationGuidance:
+      "Establish a formal risk treatment process with defined escalation paths. Implement GRC platform for tracking remediation activities. Require documented justification and executive approval for risk acceptance. Integrate risk management with capital planning and budget cycles.",
     controlOwner: "Security Officer",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createHIPAAControl({
@@ -166,8 +184,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Workforce acknowledgment of sanction policy",
         "Investigation documentation for policy violations",
         "Disciplinary action records (anonymized for audit)",
-        "Annual policy review and update records"
-      ]
+        "Annual policy review and update records",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -175,16 +193,17 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
         procedureId: "HIPAA-308a1iiB-T1",
-        description: "Review sanction policy for completeness, including examples of violations and corresponding sanctions",
+        description:
+          "Review sanction policy for completeness, including examples of violations and corresponding sanctions",
         testType: "inspection",
         sampleSize: "100% of sanction policy",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a1iiB-T2",
@@ -192,25 +211,32 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "30 randomly selected workforce members",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a1iiB-T3",
-        description: "Review anonymized disciplinary records to confirm consistent policy enforcement",
+        description:
+          "Review anonymized disciplinary records to confirm consistent policy enforcement",
         testType: "inspection",
         sampleSize: "All incidents in review period",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 29", "SOC2 CC1.4", "ISO27001 A.7.2.3", "NIST CSF PR.IP-11"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "high",
-    implementationGuidance: "Develop tiered sanction policy with clear examples of violations and corresponding disciplinary actions. Ensure HR involvement in all enforcement actions. Document all investigations regardless of outcome. Provide due process protections while maintaining organizational security.",
+    implementationGuidance:
+      "Develop tiered sanction policy with clear examples of violations and corresponding disciplinary actions. Ensure HR involvement in all enforcement actions. Document all investigations regardless of outcome. Provide due process protections while maintaining organizational security.",
     controlOwner: "HR Director",
     frequency: "as_needed",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createHIPAAControl({
@@ -228,8 +254,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Daily automated review reports",
         "Weekly manual review checklists with analyst sign-off",
         "Monthly activity trend analysis reports",
-        "Incident tickets generated from activity reviews"
-      ]
+        "Incident tickets generated from activity reviews",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -237,7 +263,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -246,7 +272,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of ePHI systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a1iiD-T2",
@@ -254,7 +280,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "12 weeks of review records",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a1iiD-T3",
@@ -262,17 +288,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 test scenarios across different ePHI systems",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC7.2", "ISO27001 A.12.4", "NIST CSF DE.CM-3"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "critical",
-    implementationGuidance: "Deploy SIEM with pre-built healthcare-specific use cases. Establish baseline activity patterns for PHI access. Implement user behavior analytics (UBA) for anomaly detection. Create runbooks for common alert types with clear escalation procedures.",
+    implementationGuidance:
+      "Deploy SIEM with pre-built healthcare-specific use cases. Establish baseline activity patterns for PHI access. Implement user behavior analytics (UBA) for anomaly detection. Create runbooks for common alert types with clear escalation procedures.",
     controlOwner: "Security Operations Manager",
     frequency: "daily",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // §164.308(a)(2) - Assigned Security Responsibility (1 control)
@@ -291,8 +323,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Job description with HIPAA security responsibilities",
         "Organizational chart showing reporting structure",
         "Internal announcement of Security Official appointment",
-        "Evidence of adequate resources and authority allocation"
-      ]
+        "Evidence of adequate resources and authority allocation",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -300,7 +332,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -309,33 +341,41 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of appointment records",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a2-T2",
-        description: "Interview Security Official to confirm understanding of responsibilities and adequate authority",
+        description:
+          "Interview Security Official to confirm understanding of responsibilities and adequate authority",
         testType: "inquiry",
         sampleSize: "1 Security Official",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a2-T3",
-        description: "Review organizational chart for appropriate reporting structure and independence",
+        description:
+          "Review organizational chart for appropriate reporting structure and independence",
         testType: "inspection",
         sampleSize: "Current organizational chart",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 37-39", "SOC2 CC1.3", "ISO27001 A.5.2", "NIST CSF ID.GV-2"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "critical",
-    implementationGuidance: "Designate a Security Official with appropriate qualifications, authority, and resources. Ensure direct reporting to executive leadership. Document clear boundaries between Privacy Officer and Security Official roles if separate individuals. Provide professional development budget for certifications and training.",
+    implementationGuidance:
+      "Designate a Security Official with appropriate qualifications, authority, and resources. Ensure direct reporting to executive leadership. Document clear boundaries between Privacy Officer and Security Official roles if separate individuals. Provide professional development budget for certifications and training.",
     controlOwner: "CEO/Executive Leadership",
     frequency: "annual",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // §164.308(a)(3) - Workforce Security (3 controls)
@@ -354,8 +394,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Manager approval records for PHI access grants",
         "Supervision policies and procedures",
         "Regular supervision meeting documentation",
-        "Quarterly access certification reviews"
-      ]
+        "Quarterly access certification reviews",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -363,7 +403,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -372,7 +412,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 randomly selected access requests from the quarter",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a3iiA-T2",
@@ -380,7 +420,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10 roles with PHI access",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a3iiA-T3",
@@ -388,17 +428,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "5 department managers",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 29", "SOC2 CC6.1", "ISO27001 A.9.2", "NIST CSF PR.AC-4"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "high",
-    implementationGuidance: "Implement identity governance platform with workflow-driven access requests. Require documented business justification for PHI access. Establish minimum necessary access principles. Create supervision checklists for managers of PHI-accessing workforce.",
+    implementationGuidance:
+      "Implement identity governance platform with workflow-driven access requests. Require documented business justification for PHI access. Establish minimum necessary access principles. Create supervision checklists for managers of PHI-accessing workforce.",
     controlOwner: "HR Director",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createHIPAAControl({
@@ -416,8 +462,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Credential and license verification documentation",
         "Job function to PHI access mapping analysis",
         "Clearance decision documentation with approvals",
-        "Denied access records with justification"
-      ]
+        "Denied access records with justification",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -425,7 +471,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -434,7 +480,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "20 new hires from the quarter with PHI access",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a3iiB-T2",
@@ -442,7 +488,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "15 licensed healthcare workers",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a3iiB-T3",
@@ -450,17 +496,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "5 job functions with broad PHI access",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC6.2", "ISO27001 A.7.1", "NIST CSF PR.AC-1"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "high",
-    implementationGuidance: "Implement tiered background screening based on PHI access level. Integrate with state licensing boards for credential verification. Document minimum necessary analysis for each job function. Establish clear criteria for access denial and appeals process.",
+    implementationGuidance:
+      "Implement tiered background screening based on PHI access level. Integrate with state licensing boards for credential verification. Document minimum necessary analysis for each job function. Establish clear criteria for access denial and appeals process.",
     controlOwner: "HR Director",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createHIPAAControl({
@@ -478,8 +530,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Access deprovisioning tickets with timestamps",
         "Physical access badge deactivation records",
         "Equipment return documentation",
-        "Post-termination access verification reports"
-      ]
+        "Post-termination access verification reports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -487,7 +539,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -496,7 +548,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All terminations in the quarter",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a3iiC-T2",
@@ -504,7 +556,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "15 randomly selected terminations",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a3iiC-T3",
@@ -512,17 +564,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All terminated employees in past 90 days",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC6.2", "ISO27001 A.7.3", "NIST CSF PR.AC-1"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "critical",
-    implementationGuidance: "Implement automated deprovisioning triggered by HR system termination events. Establish same-day deprovisioning SLA for involuntary terminations. Include VPN, remote access, and cloud application access in termination scope. Conduct monthly orphaned account reviews.",
+    implementationGuidance:
+      "Implement automated deprovisioning triggered by HR system termination events. Establish same-day deprovisioning SLA for involuntary terminations. Include VPN, remote access, and cloud application access in termination scope. Conduct monthly orphaned account reviews.",
     controlOwner: "IT Security Manager",
     frequency: "as_needed",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // §164.308(a)(4) - Information Access Management (3 controls)
@@ -541,8 +599,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Access control lists for clearinghouse systems",
         "Separate authentication domain configuration",
         "Data flow analysis showing isolation effectiveness",
-        "Annual penetration test results validating isolation"
-      ]
+        "Annual penetration test results validating isolation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -550,7 +608,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -559,7 +617,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of network segmentation rules",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a4i-T2",
@@ -567,17 +625,18 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 access attempt scenarios",
         frequency: "annual",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC6.1", "ISO27001 A.13.1", "NIST CSF PR.AC-5"],
     industryRelevance: ["healthcare_clearinghouse"],
     priority: "critical",
-    implementationGuidance: "Implement zero-trust network architecture for clearinghouse functions. Use separate identity providers for clearinghouse workforce. Deploy next-gen firewalls with deep packet inspection between segments. Conduct regular penetration testing to validate isolation.",
+    implementationGuidance:
+      "Implement zero-trust network architecture for clearinghouse functions. Use separate identity providers for clearinghouse workforce. Deploy next-gen firewalls with deep packet inspection between segments. Conduct regular penetration testing to validate isolation.",
     controlOwner: "Chief Technology Officer",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createHIPAAControl({
@@ -595,8 +654,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Role-based access control definitions",
         "Access request and approval records",
         "Quarterly access certification completion reports",
-        "Access modification audit logs"
-      ]
+        "Access modification audit logs",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -604,16 +663,17 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
         procedureId: "HIPAA-308a4iiA-T1",
-        description: "Review access authorization policy for alignment with minimum necessary standard",
+        description:
+          "Review access authorization policy for alignment with minimum necessary standard",
         testType: "inspection",
         sampleSize: "100% of access authorization policies",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a4iiA-T2",
@@ -621,7 +681,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "30 randomly selected access grants",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a4iiA-T3",
@@ -629,17 +689,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of certification campaigns",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC6.1", "ISO27001 A.9.2", "NIST CSF PR.AC-4"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "high",
-    implementationGuidance: "Implement identity governance and administration (IGA) platform with healthcare-specific access models. Define clinical vs. administrative access patterns. Require business justification for PHI access requests. Establish quarterly access certification campaigns with manager accountability.",
+    implementationGuidance:
+      "Implement identity governance and administration (IGA) platform with healthcare-specific access models. Define clinical vs. administrative access patterns. Require business justification for PHI access requests. Establish quarterly access certification campaigns with manager accountability.",
     controlOwner: "Security Officer",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createHIPAAControl({
@@ -657,8 +723,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "User access modification request tickets",
         "Access change audit logs with timestamps",
         "Access review and approval records",
-        "Exception documentation for emergency access"
-      ]
+        "Exception documentation for emergency access",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -666,7 +732,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -675,7 +741,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 access modification requests",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a4iiC-T2",
@@ -683,7 +749,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All administrative access changes",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a4iiC-T3",
@@ -691,17 +757,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "3 test access modification scenarios",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC6.2", "ISO27001 A.9.2", "NIST CSF PR.AC-1"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "high",
-    implementationGuidance: "Implement automated provisioning/deprovisioning workflows. Integrate identity management with HR system for lifecycle events. Establish emergency access procedures with post-use review. Maintain comprehensive access audit trails with retention aligned to HIPAA requirements.",
+    implementationGuidance:
+      "Implement automated provisioning/deprovisioning workflows. Integrate identity management with HR system for lifecycle events. Establish emergency access procedures with post-use review. Maintain comprehensive access audit trails with retention aligned to HIPAA requirements.",
     controlOwner: "Identity Management Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // §164.308(a)(5) - Security Awareness and Training (4 controls)
@@ -720,8 +792,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Ad-hoc security alert distribution records",
         "Intranet security page update logs",
         "Security awareness campaign materials",
-        "Workforce acknowledgment tracking for critical alerts"
-      ]
+        "Workforce acknowledgment tracking for critical alerts",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -729,7 +801,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 3,
       residualLikelihood: 2,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -738,7 +810,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "12 months of security reminders",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a5iiA-T2",
@@ -746,7 +818,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "6 randomly selected reminders",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a5iiA-T3",
@@ -754,17 +826,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "10 randomly selected workforce members",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 39", "SOC2 CC1.4", "ISO27001 A.7.2.2", "NIST CSF PR.AT-1"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "medium",
-    implementationGuidance: "Develop annual security awareness content calendar. Include PHI-specific scenarios in security reminders. Leverage multiple communication channels for message reinforcement. Track engagement metrics to optimize content effectiveness.",
+    implementationGuidance:
+      "Develop annual security awareness content calendar. Include PHI-specific scenarios in security reminders. Leverage multiple communication channels for message reinforcement. Track engagement metrics to optimize content effectiveness.",
     controlOwner: "Security Awareness Manager",
     frequency: "monthly",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createHIPAAControl({
@@ -782,8 +860,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Malware detection and response logs",
         "Phishing simulation campaign results",
         "Security incident tickets for malware events",
-        "User training completion on malware awareness"
-      ]
+        "User training completion on malware awareness",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -791,7 +869,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -800,7 +878,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of ePHI endpoints",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a5iiB-T2",
@@ -808,7 +886,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Quarterly phishing campaign results",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a5iiB-T3",
@@ -816,17 +894,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10 test malware samples (EICAR)",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC6.8", "ISO27001 A.12.2", "NIST CSF DE.CM-4"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "critical",
-    implementationGuidance: "Deploy next-gen endpoint protection with behavioral analysis. Implement email security with attachment sandboxing. Conduct monthly phishing simulations with immediate training for failed users. Establish clear malware incident reporting procedures.",
+    implementationGuidance:
+      "Deploy next-gen endpoint protection with behavioral analysis. Implement email security with attachment sandboxing. Conduct monthly phishing simulations with immediate training for failed users. Establish clear malware incident reporting procedures.",
     controlOwner: "Endpoint Security Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createHIPAAControl({
@@ -844,8 +928,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Failed login attempt reports",
         "Impossible travel detection alerts",
         "Account lockout notifications",
-        "Login anomaly investigation records"
-      ]
+        "Login anomaly investigation records",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -853,7 +937,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -862,7 +946,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of ePHI systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a5iiC-T2",
@@ -870,7 +954,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 controlled test scenarios",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a5iiC-T3",
@@ -878,17 +962,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "10 randomly selected anomaly investigations",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC6.1", "ISO27001 A.9.4", "NIST CSF DE.CM-3"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "high",
-    implementationGuidance: "Implement SIEM with pre-built healthcare authentication use cases. Configure risk-based authentication with step-up for anomalous logins. Deploy impossible travel and credential sharing detection. Establish clear escalation procedures for login anomalies.",
+    implementationGuidance:
+      "Implement SIEM with pre-built healthcare authentication use cases. Configure risk-based authentication with step-up for anomalous logins. Deploy impossible travel and credential sharing detection. Establish clear escalation procedures for login anomalies.",
     controlOwner: "SOC Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createHIPAAControl({
@@ -906,8 +996,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Password complexity enforcement configuration",
         "MFA deployment reports for PHI systems",
         "Password breach monitoring service integration",
-        "Password manager deployment metrics"
-      ]
+        "Password manager deployment metrics",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -915,7 +1005,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -924,7 +1014,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of password policies",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a5iiD-T2",
@@ -932,7 +1022,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of ePHI systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a5iiD-T3",
@@ -940,17 +1030,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 test account creations",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC6.1", "ISO27001 A.9.4", "NIST CSF PR.AC-1"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "high",
-    implementationGuidance: "Implement NIST 800-63B aligned password policies (minimum 12 characters, no rotation requirements unless compromised). Deploy enterprise password manager. Require MFA for all PHI system access. Integrate with password breach monitoring services (HaveIBeenPwned API).",
+    implementationGuidance:
+      "Implement NIST 800-63B aligned password policies (minimum 12 characters, no rotation requirements unless compromised). Deploy enterprise password manager. Require MFA for all PHI system access. Integrate with password breach monitoring services (HaveIBeenPwned API).",
     controlOwner: "Identity Management Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // §164.308(a)(6) - Security Incident Procedures (2 controls)
@@ -969,8 +1065,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Incident playbooks for PHI breach scenarios",
         "Incident ticket documentation with timeline",
         "Forensic analysis reports",
-        "Post-incident review documentation"
-      ]
+        "Post-incident review documentation",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -978,7 +1074,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -987,7 +1083,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of incident response documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a6i-T2",
@@ -995,7 +1091,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "2 tabletop exercises annually",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a6i-T3",
@@ -1003,17 +1099,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All security incidents in review period",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 33", "SOC2 CC7.4", "ISO27001 A.16.1", "NIST CSF RS.RP-1"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "critical",
-    implementationGuidance: "Develop comprehensive incident response plan with PHI-specific playbooks. Establish 24/7 incident hotline. Integrate with legal counsel for breach notification decisions. Conduct quarterly tabletop exercises with clinical and IT participation.",
+    implementationGuidance:
+      "Develop comprehensive incident response plan with PHI-specific playbooks. Establish 24/7 incident hotline. Integrate with legal counsel for breach notification decisions. Conduct quarterly tabletop exercises with clinical and IT participation.",
     controlOwner: "CISO",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createHIPAAControl({
@@ -1031,8 +1133,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Breach risk assessment documentation",
         "Individual notification letters and delivery records",
         "HHS breach notification portal submissions",
-        "Media notification records (if applicable)"
-      ]
+        "Media notification records (if applicable)",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -1040,7 +1142,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1049,7 +1151,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of notification procedures",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a6ii-T2",
@@ -1057,7 +1159,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "3 hypothetical breach scenarios",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a6ii-T3",
@@ -1065,17 +1167,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All breaches in review period",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 33-34", "SOC2 CC7.5", "ISO27001 A.16.1", "NIST CSF RS.CO-2"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "critical",
-    implementationGuidance: "Develop breach notification playbook with state-specific requirements. Establish relationship with breach notification vendor for large-scale notifications. Maintain current HHS reporting portal credentials. Create pre-approved notification letter templates.",
+    implementationGuidance:
+      "Develop breach notification playbook with state-specific requirements. Establish relationship with breach notification vendor for large-scale notifications. Maintain current HHS reporting portal credentials. Create pre-approved notification letter templates.",
     controlOwner: "Privacy Officer",
     frequency: "as_needed",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // §164.308(a)(7) - Contingency Plan (5 controls)
@@ -1094,8 +1202,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Backup job completion reports",
         "Off-site backup replication confirmations",
         "Backup encryption verification records",
-        "Quarterly backup restoration test results"
-      ]
+        "Quarterly backup restoration test results",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1103,7 +1211,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1112,7 +1220,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of ePHI systems",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a7iiA-T2",
@@ -1120,7 +1228,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 ePHI systems per quarter",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a7iiA-T3",
@@ -1128,17 +1236,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All backup configurations",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 A1.2", "ISO27001 A.12.3", "NIST CSF PR.IP-4"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "critical",
-    implementationGuidance: "Implement 3-2-1 backup strategy (3 copies, 2 media types, 1 off-site). Use immutable backup storage for ransomware protection. Encrypt backups with separate key management. Conduct quarterly restoration tests with documented results.",
+    implementationGuidance:
+      "Implement 3-2-1 backup strategy (3 copies, 2 media types, 1 off-site). Use immutable backup storage for ransomware protection. Encrypt backups with separate key management. Conduct quarterly restoration tests with documented results.",
     controlOwner: "IT Operations Manager",
     frequency: "daily",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createHIPAAControl({
@@ -1156,8 +1270,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "RTO/RPO definitions for ePHI systems",
         "DR site configuration documentation",
         "Annual DR test execution records",
-        "DR test findings and remediation tracking"
-      ]
+        "DR test findings and remediation tracking",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -1165,7 +1279,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1174,7 +1288,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of DR documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a7iiB-T2",
@@ -1182,7 +1296,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "observation",
         sampleSize: "1 annual DR test",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a7iiB-T3",
@@ -1190,17 +1304,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All critical ePHI systems in DR test",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 A1.2", "ISO27001 A.17.1", "NIST CSF PR.IP-9"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "critical",
-    implementationGuidance: "Define RTO/RPO for all ePHI systems based on clinical impact analysis. Establish DR site with geographic separation. Conduct annual full failover test. Maintain updated DR runbooks with vendor contact information.",
+    implementationGuidance:
+      "Define RTO/RPO for all ePHI systems based on clinical impact analysis. Establish DR site with geographic separation. Conduct annual full failover test. Maintain updated DR runbooks with vendor contact information.",
     controlOwner: "IT Director",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createHIPAAControl({
@@ -1218,8 +1338,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Downtime forms and manual processes",
         "Emergency contact lists",
         "Staff training on emergency procedures",
-        "Post-emergency recovery documentation"
-      ]
+        "Post-emergency recovery documentation",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -1227,7 +1347,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1236,7 +1356,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All critical clinical processes",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a7iiC-T2",
@@ -1244,7 +1364,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All clinical departments",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a7iiC-T3",
@@ -1252,17 +1372,18 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "observation",
         sampleSize: "1 department per quarter",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 A1.2", "ISO27001 A.17.1", "NIST CSF PR.IP-9"],
     industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse"],
     priority: "high",
-    implementationGuidance: "Develop downtime procedures for all clinical applications. Maintain paper-based backup forms at point of care. Train clinical staff on emergency documentation procedures. Establish clear triggers for emergency mode activation.",
+    implementationGuidance:
+      "Develop downtime procedures for all clinical applications. Maintain paper-based backup forms at point of care. Train clinical staff on emergency documentation procedures. Establish clear triggers for emergency mode activation.",
     controlOwner: "Chief Clinical Officer",
     frequency: "quarterly",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createHIPAAControl({
@@ -1280,8 +1401,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Test exercise documentation and results",
         "Lessons learned reports",
         "Plan revision history with change tracking",
-        "Test participant attendance records"
-      ]
+        "Test participant attendance records",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1289,7 +1410,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1298,7 +1419,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All contingency plan components",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a7iiD-T2",
@@ -1306,7 +1427,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All test exercises",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a7iiD-T3",
@@ -1314,17 +1435,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All identified findings from tests",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 A1.3", "ISO27001 A.17.1", "NIST CSF PR.IP-10"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "high",
-    implementationGuidance: "Develop annual testing calendar with escalating complexity (tabletop → functional → full-scale). Document all test findings in action item tracker. Require executive review of test results. Update plans within 30 days of test completion.",
+    implementationGuidance:
+      "Develop annual testing calendar with escalating complexity (tabletop → functional → full-scale). Document all test findings in action item tracker. Require executive review of test results. Update plans within 30 days of test completion.",
     controlOwner: "Business Continuity Manager",
     frequency: "annual",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createHIPAAControl({
@@ -1342,8 +1469,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Application criticality tier classifications",
         "Data criticality classifications",
         "Clinical workflow dependency maps",
-        "Stakeholder sign-off on criticality determinations"
-      ]
+        "Stakeholder sign-off on criticality determinations",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1351,7 +1478,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 1,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1360,7 +1487,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of ePHI applications",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a7iiE-T2",
@@ -1368,7 +1495,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All Tier 1 critical applications",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a7iiE-T3",
@@ -1376,17 +1503,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "5 department leaders",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 A1.1", "ISO27001 A.17.1", "NIST CSF ID.BE-5"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "high",
-    implementationGuidance: "Conduct comprehensive BIA with clinical and operational stakeholders. Define criticality tiers (Tier 1: patient safety critical, Tier 2: operationally critical, Tier 3: important, Tier 4: deferrable). Align RTO/RPO with criticality tiers.",
+    implementationGuidance:
+      "Conduct comprehensive BIA with clinical and operational stakeholders. Define criticality tiers (Tier 1: patient safety critical, Tier 2: operationally critical, Tier 3: important, Tier 4: deferrable). Align RTO/RPO with criticality tiers.",
     controlOwner: "Business Continuity Manager",
     frequency: "annual",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // §164.308(a)(8) - Evaluation (1 control)
@@ -1405,8 +1538,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Gap analysis documentation",
         "Remediation plans for identified gaps",
         "External audit reports (if applicable)",
-        "Management response to findings"
-      ]
+        "Management response to findings",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1414,7 +1547,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1423,7 +1556,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of evaluation documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-308a8-T2",
@@ -1431,7 +1564,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All findings from evaluation",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-308a8-T3",
@@ -1439,17 +1572,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Annual evaluation report",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC4.1", "ISO27001 A.18.2", "NIST CSF ID.GV-4"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "high",
-    implementationGuidance: "Engage qualified external assessor for independent evaluation. Use OCR audit protocol as evaluation framework. Document both technical and administrative control effectiveness. Present findings to executive leadership with remediation recommendations.",
+    implementationGuidance:
+      "Engage qualified external assessor for independent evaluation. Use OCR audit protocol as evaluation framework. Document both technical and administrative control effectiveness. Present findings to executive leadership with remediation recommendations.",
     controlOwner: "Chief Compliance Officer",
     frequency: "annual",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ============================================================================
@@ -1472,8 +1611,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Emergency key/badge distribution records",
         "Building security coordination documentation",
         "Emergency access log reviews",
-        "Annual procedure testing records"
-      ]
+        "Annual procedure testing records",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -1481,7 +1620,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 1,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1490,7 +1629,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of emergency procedures",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-310a2i-T2",
@@ -1498,17 +1637,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All emergency access mechanisms",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 CC6.4", "ISO27001 A.11.1", "NIST CSF PR.AC-2"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "high",
-    implementationGuidance: "Establish break-glass procedures for emergency data center access. Maintain emergency contact list for building security. Test emergency access mechanisms during DR exercises. Document all emergency access events for audit trail.",
+    implementationGuidance:
+      "Establish break-glass procedures for emergency data center access. Maintain emergency contact list for building security. Test emergency access mechanisms during DR exercises. Document all emergency access events for audit trail.",
     controlOwner: "Facilities Director",
     frequency: "annual",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createHIPAAControl({
@@ -1526,8 +1671,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Access control system configurations",
         "Surveillance camera coverage maps",
         "Security patrol logs",
-        "Visitor management records"
-      ]
+        "Visitor management records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1535,7 +1680,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1544,7 +1689,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of security documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-310a2ii-T2",
@@ -1552,7 +1697,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "observation",
         sampleSize: "All restricted areas",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-310a2ii-T3",
@@ -1560,17 +1705,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "3 visitor scenarios",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC6.4", "ISO27001 A.11.1", "NIST CSF PR.AC-2"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "high",
-    implementationGuidance: "Implement defense-in-depth physical security with multiple control layers. Deploy badge access with audit logging. Install CCTV with 90-day retention. Establish visitor escort requirements for all PHI areas.",
+    implementationGuidance:
+      "Implement defense-in-depth physical security with multiple control layers. Deploy badge access with audit logging. Install CCTV with 90-day retention. Establish visitor escort requirements for all PHI areas.",
     controlOwner: "Physical Security Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // §164.310(b) - Workstation Use (1 control)
@@ -1589,8 +1740,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Acceptable use policy acknowledgments",
         "Workstation security configuration standards",
         "Privacy screen deployment records",
-        "Workstation placement guidelines"
-      ]
+        "Workstation placement guidelines",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -1598,7 +1749,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -1607,7 +1758,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of policy documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-310b-T2",
@@ -1615,7 +1766,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "observation",
         sampleSize: "15 randomly selected workstations",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-310b-T3",
@@ -1623,17 +1774,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 randomly selected workstations",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC6.6", "ISO27001 A.11.2", "NIST CSF PR.AC-3"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "medium",
-    implementationGuidance: "Develop workstation placement guidelines considering privacy and shoulder surfing risks. Deploy privacy screens on all workstations in public or shared areas. Configure automatic screen lock after 15 minutes of inactivity. Establish clean desk policies.",
+    implementationGuidance:
+      "Develop workstation placement guidelines considering privacy and shoulder surfing risks. Deploy privacy screens on all workstations in public or shared areas. Configure automatic screen lock after 15 minutes of inactivity. Establish clean desk policies.",
     controlOwner: "IT Operations Manager",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // §164.310(d) - Device and Media Controls (2 controls)
@@ -1652,8 +1809,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Certificates of destruction",
         "Asset disposal tracking records",
         "Chain of custody documentation",
-        "Disposal verification audit reports"
-      ]
+        "Disposal verification audit reports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1661,7 +1818,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1670,7 +1827,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of disposal procedures",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-310d2i-T2",
@@ -1678,7 +1835,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All disposed assets in quarter",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-310d2i-T3",
@@ -1686,17 +1843,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "observation",
         sampleSize: "5 devices awaiting disposal",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 17", "SOC2 CC6.5", "ISO27001 A.8.3", "NIST CSF PR.DS-3"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "critical",
-    implementationGuidance: "Implement NIST 800-88 compliant data sanitization procedures. Use certified destruction vendors with chain of custody. Maintain disposal certificates for 6 years. Track all PHI-containing assets from acquisition to disposal.",
+    implementationGuidance:
+      "Implement NIST 800-88 compliant data sanitization procedures. Use certified destruction vendors with chain of custody. Maintain disposal certificates for 6 years. Track all PHI-containing assets from acquisition to disposal.",
     controlOwner: "IT Asset Manager",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createHIPAAControl({
@@ -1714,8 +1877,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Asset movement logs",
         "Responsible party assignments",
         "Quarterly asset reconciliation reports",
-        "Lost/stolen device reports"
-      ]
+        "Lost/stolen device reports",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1723,7 +1886,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1732,7 +1895,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "30 randomly selected ePHI devices",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-310d2iii-T2",
@@ -1740,7 +1903,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Quarterly reconciliation report",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-310d2iii-T3",
@@ -1748,17 +1911,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All lost/stolen reports",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC6.6", "ISO27001 A.8.1", "NIST CSF ID.AM-1"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "high",
-    implementationGuidance: "Deploy comprehensive asset management system with barcode/RFID tracking. Require sign-out procedures for portable devices. Conduct quarterly physical inventory reconciliation. Implement mobile device management (MDM) with remote wipe capability.",
+    implementationGuidance:
+      "Deploy comprehensive asset management system with barcode/RFID tracking. Require sign-out procedures for portable devices. Conduct quarterly physical inventory reconciliation. Implement mobile device management (MDM) with remote wipe capability.",
     controlOwner: "IT Asset Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -1781,8 +1950,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "User provisioning procedures",
         "Shared account exception register (if any)",
         "User activity audit logs",
-        "Periodic user account reviews"
-      ]
+        "Periodic user account reviews",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1790,7 +1959,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1799,7 +1968,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of ePHI systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-312a2i-T2",
@@ -1807,7 +1976,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All shared account exceptions",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-312a2i-T3",
@@ -1815,17 +1984,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Audit log samples from 5 ePHI systems",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC6.1", "ISO27001 A.9.2", "NIST CSF PR.AC-1"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "critical",
-    implementationGuidance: "Implement centralized identity management with SSO. Prohibit shared accounts with very limited clinical device exceptions. Require unique IDs for all system access. Enable comprehensive audit logging with user attribution.",
+    implementationGuidance:
+      "Implement centralized identity management with SSO. Prohibit shared accounts with very limited clinical device exceptions. Require unique IDs for all system access. Enable comprehensive audit logging with user attribution.",
     controlOwner: "Identity Management Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createHIPAAControl({
@@ -1843,8 +2018,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Break-glass account configurations",
         "Emergency access event logs",
         "Post-emergency access review documentation",
-        "Annual emergency access procedure testing"
-      ]
+        "Annual emergency access procedure testing",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -1852,7 +2027,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 1,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1861,7 +2036,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of emergency procedures",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-312a2ii-T2",
@@ -1869,7 +2044,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All break-glass accounts",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-312a2ii-T3",
@@ -1877,17 +2052,18 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All emergency access events",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 CC6.1", "ISO27001 A.9.2", "NIST CSF PR.AC-4"],
     industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse"],
     priority: "high",
-    implementationGuidance: "Implement EHR break-glass functionality with automatic alerting. Document clear criteria for emergency access activation. Require mandatory review of all emergency access within 24 hours. Establish consequences for inappropriate break-glass use.",
+    implementationGuidance:
+      "Implement EHR break-glass functionality with automatic alerting. Document clear criteria for emergency access activation. Require mandatory review of all emergency access within 24 hours. Establish consequences for inappropriate break-glass use.",
     controlOwner: "CISO",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createHIPAAControl({
@@ -1905,8 +2081,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Full disk encryption deployment reports",
         "Database encryption configurations",
         "Key management procedures",
-        "Encryption compliance scan reports"
-      ]
+        "Encryption compliance scan reports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1914,7 +2090,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1923,7 +2099,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of ePHI storage systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-312a2iv-T2",
@@ -1931,7 +2107,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All encryption key management systems",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HIPAA-312a2iv-T3",
@@ -1939,17 +2115,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All encryption configurations",
         frequency: "annual",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC6.7", "ISO27001 A.10.1", "NIST CSF PR.DS-1"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "critical",
-    implementationGuidance: "Deploy AES-256 encryption for all ePHI at rest. Implement hardware security modules (HSM) for key management. Enable transparent data encryption (TDE) for databases. Conduct regular encryption compliance scans.",
+    implementationGuidance:
+      "Deploy AES-256 encryption for all ePHI at rest. Implement hardware security modules (HSM) for key management. Enable transparent data encryption (TDE) for databases. Conduct regular encryption compliance scans.",
     controlOwner: "Data Protection Officer",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // §164.312(b) - Audit Controls (1 control)
@@ -1968,8 +2150,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "SIEM configuration documentation",
         "Log retention verification",
         "Daily anomaly review records",
-        "Quarterly audit log analysis reports"
-      ]
+        "Quarterly audit log analysis reports",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1977,7 +2159,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1986,7 +2168,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of ePHI systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-312b-T2",
@@ -1994,7 +2176,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Audit log archive verification",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-312b-T3",
@@ -2002,17 +2184,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 test scenarios",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC7.2", "ISO27001 A.12.4", "NIST CSF DE.CM-3"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "critical",
-    implementationGuidance: "Implement comprehensive logging capturing user, action, timestamp, success/failure for all PHI access. Deploy SIEM with healthcare-specific correlation rules. Maintain logs for minimum 6 years per HIPAA. Enable integrity protection for audit logs.",
+    implementationGuidance:
+      "Implement comprehensive logging capturing user, action, timestamp, success/failure for all PHI access. Deploy SIEM with healthcare-specific correlation rules. Maintain logs for minimum 6 years per HIPAA. Enable integrity protection for audit logs.",
     controlOwner: "SOC Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // §164.312(c)(1) - Integrity (1 control)
@@ -2031,8 +2219,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Database integrity constraint configurations",
         "File integrity monitoring (FIM) deployment",
         "Digital signature implementation records",
-        "Integrity violation investigation logs"
-      ]
+        "Integrity violation investigation logs",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -2040,7 +2228,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -2049,7 +2237,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of critical ePHI systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-312c1-T2",
@@ -2057,7 +2245,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 test modifications on monitored systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-312c1-T3",
@@ -2065,17 +2253,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All databases containing ePHI",
         frequency: "annual",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC6.1", "ISO27001 A.14.1", "NIST CSF PR.DS-6"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "high",
-    implementationGuidance: "Deploy file integrity monitoring (FIM) on all ePHI systems. Implement database constraints for data validation. Use digital signatures for critical documents and transactions. Establish alerting and investigation procedures for integrity violations.",
+    implementationGuidance:
+      "Deploy file integrity monitoring (FIM) on all ePHI systems. Implement database constraints for data validation. Use digital signatures for critical documents and transactions. Establish alerting and investigation procedures for integrity violations.",
     controlOwner: "IT Security Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // §164.312(e)(1) - Transmission Security (2 controls)
@@ -2094,8 +2288,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "TLS configuration standards",
         "Network security architecture diagrams",
         "Secure transmission protocol inventory",
-        "Transmission security audit results"
-      ]
+        "Transmission security audit results",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -2103,7 +2297,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -2112,7 +2306,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All ePHI transmission endpoints",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-312e2i-T2",
@@ -2120,7 +2314,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All public-facing ePHI endpoints",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-312e2i-T3",
@@ -2128,17 +2322,23 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All ePHI integration points",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC6.7", "ISO27001 A.13.2", "NIST CSF PR.DS-2"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "critical",
-    implementationGuidance: "Enforce TLS 1.2 or higher for all ePHI transmissions. Disable weak cipher suites. Implement certificate pinning for critical integrations. Use secure file transfer protocols (SFTP, FTPS) for batch transmissions.",
+    implementationGuidance:
+      "Enforce TLS 1.2 or higher for all ePHI transmissions. Disable weak cipher suites. Implement certificate pinning for critical integrations. Use secure file transfer protocols (SFTP, FTPS) for batch transmissions.",
     controlOwner: "Network Security Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createHIPAAControl({
@@ -2156,8 +2356,8 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "VPN configuration documentation",
         "Encrypted email deployment records",
         "API encryption verification",
-        "Network encryption scan results"
-      ]
+        "Network encryption scan results",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -2165,7 +2365,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -2174,7 +2374,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All ePHI transmission pathways",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-312e2ii-T2",
@@ -2182,7 +2382,7 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All VPN configurations",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HIPAA-312e2ii-T3",
@@ -2190,42 +2390,52 @@ export const HIPAA_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 external email samples containing PHI",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC6.7", "ISO27001 A.10.1", "NIST CSF PR.DS-2"],
-    industryRelevance: ["healthcare", "health_insurance", "healthcare_clearinghouse", "business_associates"],
+    industryRelevance: [
+      "healthcare",
+      "health_insurance",
+      "healthcare_clearinghouse",
+      "business_associates",
+    ],
     priority: "critical",
-    implementationGuidance: "Require VPN for all remote access to ePHI systems. Deploy encrypted email solution with automatic triggering for PHI keywords. Implement HTTPS for all web-based ePHI applications. Use encryption for all API integrations transmitting PHI.",
+    implementationGuidance:
+      "Require VPN for all remote access to ePHI systems. Deploy encrypted email solution with automatic triggering for PHI keywords. Implement HTTPS for all web-based ePHI applications. Use encryption for all API integrations transmitting PHI.",
     controlOwner: "Network Security Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
-  })
+    maturityLevel: "managed",
+  }),
 ];
 
 export function getHIPAAControlsByCategory(category: string): RCSAEnhancedControl[] {
-  return HIPAA_RCSA_CONTROLS.filter(control => control.category === category);
+  return HIPAA_RCSA_CONTROLS.filter((control) => control.category === category);
 }
 
 export function getHIPAAControlsBySubcategory(subcategory: string): RCSAEnhancedControl[] {
-  return HIPAA_RCSA_CONTROLS.filter(control => control.subcategory.includes(subcategory));
+  return HIPAA_RCSA_CONTROLS.filter((control) => control.subcategory.includes(subcategory));
 }
 
-export function getHIPAAControlsByPriority(priority: "critical" | "high" | "medium" | "low"): RCSAEnhancedControl[] {
-  return HIPAA_RCSA_CONTROLS.filter(control => control.priority === priority);
+export function getHIPAAControlsByPriority(
+  priority: "critical" | "high" | "medium" | "low",
+): RCSAEnhancedControl[] {
+  return HIPAA_RCSA_CONTROLS.filter((control) => control.priority === priority);
 }
 
 export function getHIPAAControlById(controlId: string): RCSAEnhancedControl | undefined {
-  return HIPAA_RCSA_CONTROLS.find(control => control.controlId === controlId);
+  return HIPAA_RCSA_CONTROLS.find((control) => control.controlId === controlId);
 }
 
 export function getHIPAACriticalControls(): RCSAEnhancedControl[] {
-  return HIPAA_RCSA_CONTROLS.filter(control => control.priority === "critical");
+  return HIPAA_RCSA_CONTROLS.filter((control) => control.priority === "critical");
 }
 
 export function getHIPAAControlsWithMapping(regulation: string): RCSAEnhancedControl[] {
-  return HIPAA_RCSA_CONTROLS.filter(control => 
-    control.regulationMappings.some(mapping => mapping.toLowerCase().includes(regulation.toLowerCase()))
+  return HIPAA_RCSA_CONTROLS.filter((control) =>
+    control.regulationMappings.some((mapping) =>
+      mapping.toLowerCase().includes(regulation.toLowerCase()),
+    ),
   );
 }

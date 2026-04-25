@@ -12,9 +12,7 @@ export async function seedMandatoryRulesBaseline(): Promise<void> {
 
 async function seedAiImpactAssessments(): Promise<void> {
   try {
-    const existing = await db.execute(
-      sql`SELECT COUNT(*) as count FROM ai_impact_assessments`
-    );
+    const existing = await db.execute(sql`SELECT COUNT(*) as count FROM ai_impact_assessments`);
     const rows = Array.isArray(existing) ? existing : (existing as any).rows || [];
     const count = parseInt(String(rows[0]?.count ?? "0"), 10);
     if (count > 0) {
@@ -62,9 +60,7 @@ async function seedAiImpactAssessments(): Promise<void> {
 
 async function seedPlatformEncryptionKeys(): Promise<void> {
   try {
-    const existing = await db.execute(
-      sql`SELECT COUNT(*) as count FROM encryption_keys`
-    );
+    const existing = await db.execute(sql`SELECT COUNT(*) as count FROM encryption_keys`);
     const rows = Array.isArray(existing) ? existing : (existing as any).rows || [];
     const count = parseInt(String(rows[0]?.count ?? "0"), 10);
     if (count > 0) {
@@ -85,7 +81,7 @@ async function seedPlatformEncryptionKeys(): Promise<void> {
           dek_fingerprint, last_decrypt_test, last_decrypt_success
         ) VALUES (
           ${org.id},
-          ${'platform-' + org.id.substring(0, 12)},
+          ${"platform-" + org.id.substring(0, 12)},
           encode(sha256(('halogate-platform-dek-v1:' || ${org.id})::bytea), 'hex'),
           'active',
           true,

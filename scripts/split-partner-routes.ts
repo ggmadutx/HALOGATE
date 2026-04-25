@@ -75,7 +75,7 @@ const GROUPS: RouteGroup[] = [
 interface Block {
   group: RouteGroup;
   start: number; // inclusive, 0-indexed
-  end: number;   // inclusive, 0-indexed
+  end: number; // inclusive, 0-indexed
 }
 
 function findHandlerEnd(lines: string[], startIdx: number): number {
@@ -127,9 +127,7 @@ import { crossPortalEventService } from "../../services/crossPortalEventService"
 export function ${group.registerFn}(app: Express) {
 `;
 
-  const body = blocks
-    .map((b) => srcLines.slice(b.start, b.end + 1).join("\n"))
-    .join("\n\n");
+  const body = blocks.map((b) => srcLines.slice(b.start, b.end + 1).join("\n")).join("\n\n");
 
   return header + "\n" + body + "\n\n}\n";
 }
@@ -183,7 +181,8 @@ function main() {
 
   // Insert sub-route registrations and imports.
   const importBlock = GROUPS.map(
-    (g) => `import { ${g.registerFn} } from "./partner/${g.file.split("/").pop()!.replace(".ts", "")}";`,
+    (g) =>
+      `import { ${g.registerFn} } from "./partner/${g.file.split("/").pop()!.replace(".ts", "")}";`,
   ).join("\n");
 
   // Find the last existing import line.
@@ -204,9 +203,7 @@ function main() {
   newLines.splice(fnIdx + 1, 0, callBlock);
 
   writeFileSync(SRC, newLines.join("\n"), "utf8");
-  console.log(
-    `[split-partner-routes] rewrote ${SRC} (extracted ${blocks.length} route blocks)`,
-  );
+  console.log(`[split-partner-routes] rewrote ${SRC} (extracted ${blocks.length} route blocks)`);
 }
 
 main();

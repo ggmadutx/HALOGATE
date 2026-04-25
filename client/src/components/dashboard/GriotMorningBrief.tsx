@@ -19,9 +19,9 @@ interface NeuralBriefing {
 
 const priorityConfig: Record<string, { label: string; dot: string }> = {
   critical: { label: "Critical", dot: "bg-red-400" },
-  high:     { label: "High Priority", dot: "bg-orange-400" },
-  medium:   { label: "Advisory", dot: "bg-amber-400" },
-  low:      { label: "Informational", dot: "bg-amber-300/60" },
+  high: { label: "High Priority", dot: "bg-orange-400" },
+  medium: { label: "Advisory", dot: "bg-amber-400" },
+  low: { label: "Informational", dot: "bg-amber-300/60" },
 };
 
 export function GriotMorningBrief() {
@@ -32,8 +32,7 @@ export function GriotMorningBrief() {
   });
 
   const markReadMutation = useMutation({
-    mutationFn: (id: number) =>
-      apiRequest("PATCH", `/api/neural-briefings/${id}/read`),
+    mutationFn: (id: number) => apiRequest("PATCH", `/api/neural-briefings/${id}/read`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/neural-briefings/latest"] });
     },
@@ -63,15 +62,13 @@ export function GriotMorningBrief() {
 
   const priority = priorityConfig[briefing.priority] ?? priorityConfig.medium;
   const briefedAt = format(new Date(briefing.createdAt), "HH:mm");
-  const actionItems: string[] = Array.isArray(briefing.actionItems)
-    ? briefing.actionItems
-    : [];
+  const actionItems: string[] = Array.isArray(briefing.actionItems) ? briefing.actionItems : [];
 
   return (
     <div
       className={cn(
         "rounded-xl border border-amber-500/20 bg-[#1a1208] p-5 space-y-4 transition-opacity duration-300",
-        briefing.isRead && "opacity-80"
+        briefing.isRead && "opacity-80",
       )}
       data-testid="griot-morning-brief"
       onClick={() => {
@@ -96,15 +93,20 @@ export function GriotMorningBrief() {
         </div>
 
         <div className="flex items-center gap-1.5 flex-shrink-0">
-          <span className={cn(
-            "h-1.5 w-1.5 rounded-full", 
-            priority.dot,
-            briefing.priority === "critical" && "animate-pulse shadow-[0_0_8px_rgba(248,113,113,0.8)]"
-          )} />
-          <span className={cn(
-            "text-[10px] font-mono uppercase tracking-wider",
-            briefing.priority === "critical" ? "text-red-400 font-bold" : "text-amber-400/50"
-          )}>
+          <span
+            className={cn(
+              "h-1.5 w-1.5 rounded-full",
+              priority.dot,
+              briefing.priority === "critical" &&
+                "animate-pulse shadow-[0_0_8px_rgba(248,113,113,0.8)]",
+            )}
+          />
+          <span
+            className={cn(
+              "text-[10px] font-mono uppercase tracking-wider",
+              briefing.priority === "critical" ? "text-red-400 font-bold" : "text-amber-400/50",
+            )}
+          >
             {priority.label}
           </span>
         </div>
@@ -163,7 +165,11 @@ export function GriotMorningBrief() {
 function GriotMark() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path fill="currentColor" className="text-amber-400" d="M10 0h4v24h-4z M0 10h24v4H0z M3 2h7v2H3z M3 6h7v2H3z M14 2h7v2h-7z M14 6h7v2h-7z M3 16h7v2H3z M3 20h7v2H3z M14 16h7v2h-7z M14 20h7v2h-7z M2 3h2v7H2z M6 3h2v7H6z M2 14h2v7H2z M6 14h2v7H6z M16 3h2v7h-2z M20 3h2v7h-2z M16 14h2v7h-2z M20 14h2v7h-2z" />
+      <path
+        fill="currentColor"
+        className="text-amber-400"
+        d="M10 0h4v24h-4z M0 10h24v4H0z M3 2h7v2H3z M3 6h7v2H3z M14 2h7v2h-7z M14 6h7v2h-7z M3 16h7v2H3z M3 20h7v2H3z M14 16h7v2h-7z M14 20h7v2h-7z M2 3h2v7H2z M6 3h2v7H6z M2 14h2v7H2z M6 14h2v7H6z M16 3h2v7h-2z M20 3h2v7h-2z M16 14h2v7h-2z M20 14h2v7h-2z"
+      />
     </svg>
   );
 }

@@ -19,7 +19,7 @@ export function registerAdminComplianceRoutes(app: Express): void {
         logger.error("Error fetching global compliance stats:", error);
         res.status(500).json({ error: "Failed to fetch global compliance stats" });
       }
-    }
+    },
   );
 
   // GET /api/admin/compliance/gap-trends
@@ -36,7 +36,7 @@ export function registerAdminComplianceRoutes(app: Express): void {
         logger.error("Error fetching common gaps trends:", error);
         res.status(500).json({ error: "Failed to fetch common gaps trends" });
       }
-    }
+    },
   );
 
   // GET /api/admin/compliance/tenant-benchmarks
@@ -52,6 +52,6 @@ export function registerAdminComplianceRoutes(app: Express): void {
         logger.error("Error fetching tenant compliance benchmarks:", error);
         res.status(500).json({ error: "Failed to fetch tenant compliance benchmarks" });
       }
-    }
+    },
   );
 }

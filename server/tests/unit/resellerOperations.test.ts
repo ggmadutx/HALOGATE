@@ -5,25 +5,31 @@ vi.mock("../../db", () => ({
   db: {
     query: {
       resellerPartners: {
-        findFirst: vi.fn(() => Promise.resolve({
-          id: "partner-123",
-          companyName: "Test Partner",
-          status: "active",
-          commissionRate: 20,
-          stripeConnectedAccountId: "acct_123",
-        })),
-        findMany: vi.fn(() => Promise.resolve([
-          { id: "partner-123", status: "active" },
-          { id: "partner-456", status: "active" },
-        ])),
+        findFirst: vi.fn(() =>
+          Promise.resolve({
+            id: "partner-123",
+            companyName: "Test Partner",
+            status: "active",
+            commissionRate: 20,
+            stripeConnectedAccountId: "acct_123",
+          }),
+        ),
+        findMany: vi.fn(() =>
+          Promise.resolve([
+            { id: "partner-123", status: "active" },
+            { id: "partner-456", status: "active" },
+          ]),
+        ),
       },
       resellerClientSubmissions: {
         findMany: vi.fn(() => Promise.resolve([])),
       },
       orgProfiles: {
-        findMany: vi.fn(() => Promise.resolve([
-          { id: "client-1", name: "Client 1", walletLimit: 5, frameworkLimit: 2, nodeLimit: 1 },
-        ])),
+        findMany: vi.fn(() =>
+          Promise.resolve([
+            { id: "client-1", name: "Client 1", walletLimit: 5, frameworkLimit: 2, nodeLimit: 1 },
+          ]),
+        ),
         findFirst: vi.fn(() => Promise.resolve({ id: "client-1", name: "Client 1" })),
       },
       walletProfiles: {
@@ -168,7 +174,7 @@ describe("ResellerOperationsService", () => {
 
       expect(performance.dealsClosedThisMonth).toBeLessThanOrEqual(performance.dealsClosedYTD);
       expect(performance.revenueGeneratedThisMonth).toBeLessThanOrEqual(
-        performance.revenueGeneratedYTD
+        performance.revenueGeneratedYTD,
       );
     });
   });
@@ -184,9 +190,7 @@ describe("ResellerOperationsService", () => {
         certifications: expect.any(Array),
       });
 
-      expect(training.requiredCoursesCompleted).toBeLessThanOrEqual(
-        training.requiredCoursesTotal
-      );
+      expect(training.requiredCoursesCompleted).toBeLessThanOrEqual(training.requiredCoursesTotal);
     });
 
     it("should include certification details", async () => {
@@ -277,7 +281,7 @@ describe("ResellerOperationsService", () => {
       const severityOrder = { urgent: 3, warning: 2, info: 1 };
       for (let i = 0; i < alerts.length - 1; i++) {
         expect(severityOrder[alerts[i].severity]).toBeGreaterThanOrEqual(
-          severityOrder[alerts[i + 1].severity]
+          severityOrder[alerts[i + 1].severity],
         );
       }
     });

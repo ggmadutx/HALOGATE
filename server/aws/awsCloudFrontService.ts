@@ -1,9 +1,9 @@
 /**
  * AWS CLOUDFRONT SERVICE
- * 
+ *
  * Production-grade CDN service for global content delivery.
  * Provides distribution management, caching, SSL, and edge computing.
- * 
+ *
  * FEATURES:
  * - Distribution creation and management
  * - Origin configuration (S3, custom origins)
@@ -378,7 +378,9 @@ class AWSCloudFrontService {
     }
   }
 
-  public async listDistributions(): Promise<Array<{ id: string; domainName: string; status: string; enabled: boolean }>> {
+  public async listDistributions(): Promise<
+    Array<{ id: string; domainName: string; status: string; enabled: boolean }>
+  > {
     if (!this.client) {
       return Array.from(this.distributionCache.values()).map((d) => ({
         id: d.id,
@@ -460,7 +462,10 @@ class AWSCloudFrontService {
     }
   }
 
-  public async getInvalidation(distributionId: string, invalidationId: string): Promise<Invalidation | null> {
+  public async getInvalidation(
+    distributionId: string,
+    invalidationId: string,
+  ): Promise<Invalidation | null> {
     if (!this.client) {
       return null;
     }
@@ -483,7 +488,9 @@ class AWSCloudFrontService {
     }
   }
 
-  public async listInvalidations(distributionId: string): Promise<Array<{ id: string; status: string; createTime: Date }>> {
+  public async listInvalidations(
+    distributionId: string,
+  ): Promise<Array<{ id: string; status: string; createTime: Date }>> {
     if (!this.client) return [];
 
     try {
@@ -507,7 +514,7 @@ class AWSCloudFrontService {
   public async createOriginAccessControl(
     name: string,
     description?: string,
-    signingBehavior: "always" | "never" | "no-override" = "always"
+    signingBehavior: "always" | "never" | "no-override" = "always",
   ): Promise<OriginAccessControl> {
     const fullName = `${this.getTenantPrefix()}-${name}`;
 
@@ -541,7 +548,8 @@ class AWSCloudFrontService {
         description: oac.OriginAccessControlConfig?.Description,
         signingProtocol: oac.OriginAccessControlConfig?.SigningProtocol!,
         signingBehavior: oac.OriginAccessControlConfig?.SigningBehavior!,
-        originAccessControlOriginType: oac.OriginAccessControlConfig?.OriginAccessControlOriginType!,
+        originAccessControlOriginType:
+          oac.OriginAccessControlConfig?.OriginAccessControlOriginType!,
       };
     } catch (error) {
       logger.error("[AWSCloudFrontService] Error creating origin access control:", error);
@@ -575,7 +583,7 @@ class AWSCloudFrontService {
     name: string,
     code: string,
     comment?: string,
-    runtime: string = "cloudfront-js-1.0"
+    runtime: string = "cloudfront-js-1.0",
   ): Promise<CloudFrontFunction> {
     const fullName = `${this.getTenantPrefix()}-${name}`;
 
@@ -654,7 +662,11 @@ class AWSCloudFrontService {
     }
   }
 
-  public async testFunction(name: string, stage: "DEVELOPMENT" | "LIVE", eventObject: string): Promise<{
+  public async testFunction(
+    name: string,
+    stage: "DEVELOPMENT" | "LIVE",
+    eventObject: string,
+  ): Promise<{
     computeUtilization: string;
     output: string;
     logs: string[];
@@ -738,19 +750,29 @@ class AWSCloudFrontService {
             HeadersConfig: {
               HeaderBehavior: (policy.headersConfig?.headerBehavior as any) || "none",
               Headers: policy.headersConfig?.headers
-                ? { Quantity: policy.headersConfig.headers.length, Items: policy.headersConfig.headers }
+                ? {
+                    Quantity: policy.headersConfig.headers.length,
+                    Items: policy.headersConfig.headers,
+                  }
                 : undefined,
             },
             CookiesConfig: {
               CookieBehavior: (policy.cookiesConfig?.cookieBehavior as any) || "none",
               Cookies: policy.cookiesConfig?.cookies
-                ? { Quantity: policy.cookiesConfig.cookies.length, Items: policy.cookiesConfig.cookies }
+                ? {
+                    Quantity: policy.cookiesConfig.cookies.length,
+                    Items: policy.cookiesConfig.cookies,
+                  }
                 : undefined,
             },
             QueryStringsConfig: {
-              QueryStringBehavior: (policy.queryStringsConfig?.queryStringBehavior as any) || "none",
+              QueryStringBehavior:
+                (policy.queryStringsConfig?.queryStringBehavior as any) || "none",
               QueryStrings: policy.queryStringsConfig?.queryStrings
-                ? { Quantity: policy.queryStringsConfig.queryStrings.length, Items: policy.queryStringsConfig.queryStrings }
+                ? {
+                    Quantity: policy.queryStringsConfig.queryStrings.length,
+                    Items: policy.queryStringsConfig.queryStrings,
+                  }
                 : undefined,
             },
           },
@@ -793,7 +815,7 @@ class AWSCloudFrontService {
   public async createComplianceDistribution(
     originDomain: string,
     aliases?: string[],
-    certificateArn?: string
+    certificateArn?: string,
   ): Promise<Distribution> {
     const origins: Origin[] = [
       {
@@ -914,7 +936,8 @@ function handler(event) {
         targetOriginId: dist.DistributionConfig?.DefaultCacheBehavior?.TargetOriginId,
         viewerProtocolPolicy: dist.DistributionConfig?.DefaultCacheBehavior?.ViewerProtocolPolicy,
         allowedMethods: dist.DistributionConfig?.DefaultCacheBehavior?.AllowedMethods?.Items || [],
-        cachedMethods: dist.DistributionConfig?.DefaultCacheBehavior?.AllowedMethods?.CachedMethods?.Items || [],
+        cachedMethods:
+          dist.DistributionConfig?.DefaultCacheBehavior?.AllowedMethods?.CachedMethods?.Items || [],
         compress: dist.DistributionConfig?.DefaultCacheBehavior?.Compress || false,
       },
       cacheBehaviors: [],

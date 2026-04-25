@@ -1,6 +1,6 @@
 /**
  * Smart Contract Security Assessment RCSA-Enhanced Control Templates
- * 
+ *
  * This file contains 25 Risk Control Self-Assessment (RCSA) enhanced controls
  * for smart contract security across blockchain platforms:
  * - Pre-Deployment Security Controls (5 controls)
@@ -14,7 +14,7 @@
 import type { RCSAEnhancedControl, RCSARiskScoring, RCSATestProcedure } from "./emerging-rcsa";
 
 function createSmartContractControl(
-  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">
+  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">,
 ): RCSAEnhancedControl {
   return {
     ...params,
@@ -44,8 +44,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Code review checklists completed for each contract",
         "Static analysis tool reports (Slither, Mythril, Securify)",
         "Review comment resolution documentation",
-        "Reviewer qualification records and training certificates"
-      ]
+        "Reviewer qualification records and training certificates",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -53,7 +53,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -62,7 +62,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of contracts deployed in review period",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-PRE-001-T2",
@@ -70,7 +70,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All designated code reviewers",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-PRE-001-T3",
@@ -78,17 +78,24 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 recently deployed contracts",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["MiCA Art. 68", "SOC2 CC8.1", "ISO27001 A.8.25", "NIST CSF PR.DS-6"],
-    industryRelevance: ["defi_platform", "nft_marketplace", "blockchain", "financial_services", "technology"],
+    industryRelevance: [
+      "defi_platform",
+      "nft_marketplace",
+      "blockchain",
+      "financial_services",
+      "technology",
+    ],
     priority: "critical",
-    implementationGuidance: "Establish mandatory code review gates in CI/CD pipeline. Define reviewer qualification criteria including Solidity/Vyper expertise and security training. Implement branch protection rules requiring approvals. Integrate automated static analysis tools in pre-commit hooks.",
+    implementationGuidance:
+      "Establish mandatory code review gates in CI/CD pipeline. Define reviewer qualification criteria including Solidity/Vyper expertise and security training. Implement branch protection rules requiring approvals. Integrate automated static analysis tools in pre-commit hooks.",
     controlOwner: "Smart Contract Development Lead",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 2. External Security Audit Requirement
@@ -107,8 +114,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Complete audit reports with findings and severity ratings",
         "Remediation evidence for all critical and high findings",
         "Auditor qualification and reputation verification",
-        "Post-remediation re-audit confirmation letters"
-      ]
+        "Post-remediation re-audit confirmation letters",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -116,7 +123,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -125,7 +132,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of high-value contracts deployed",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-PRE-002-T2",
@@ -133,7 +140,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All critical and high findings from audits",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "SC-PRE-002-T3",
@@ -141,17 +148,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "All audit firms used in period",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["MiCA Art. 68", "DORA Art. 25", "SOC2 CC4.1", "ISO27001 A.5.22"],
     industryRelevance: ["defi_platform", "nft_marketplace", "blockchain", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Maintain approved auditor list with minimum qualification criteria. Define TVL/risk thresholds triggering mandatory external audit. Establish finding severity classification aligned with industry standards. Implement audit tracking system with remediation workflows.",
+    implementationGuidance:
+      "Maintain approved auditor list with minimum qualification criteria. Define TVL/risk thresholds triggering mandatory external audit. Establish finding severity classification aligned with industry standards. Implement audit tracking system with remediation workflows.",
     controlOwner: "Chief Security Officer",
     frequency: "as_needed",
     automationLevel: "manual",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 3. Formal Verification for Critical Functions
@@ -170,8 +178,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Verification tool execution reports",
         "Invariant and property specifications",
         "Coverage metrics for verified functions",
-        "Specialist review and sign-off documentation"
-      ]
+        "Specialist review and sign-off documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -179,7 +187,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -188,7 +196,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All contracts requiring formal verification per policy",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-PRE-003-T2",
@@ -196,17 +204,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "2 formally verified contracts",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["MiCA Art. 68", "ISO27001 A.8.25", "NIST CSF PR.DS-6"],
     industryRelevance: ["defi_platform", "blockchain", "financial_services"],
     priority: "high",
-    implementationGuidance: "Define criteria for contracts requiring formal verification (TVL threshold, novel mechanisms). Train or hire formal verification specialists. Establish library of reusable specifications for common patterns. Integrate verification into CI/CD where feasible.",
+    implementationGuidance:
+      "Define criteria for contracts requiring formal verification (TVL threshold, novel mechanisms). Train or hire formal verification specialists. Establish library of reusable specifications for common patterns. Integrate verification into CI/CD where feasible.",
     controlOwner: "Formal Verification Lead",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "optimizing"
+    maturityLevel: "optimizing",
   }),
 
   // 4. Pre-Deployment Security Checklist
@@ -225,8 +234,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Gate approval records from required stakeholders",
         "Configuration verification screenshots",
         "Emergency procedure documentation confirmation",
-        "Deployment authorization records"
-      ]
+        "Deployment authorization records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -234,7 +243,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -243,7 +252,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of mainnet deployments",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-PRE-004-T2",
@@ -251,17 +260,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "observation",
         sampleSize: "2 deployment events",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 CC8.1", "ISO27001 A.8.31", "NIST CSF PR.IP-3"],
     industryRelevance: ["defi_platform", "nft_marketplace", "blockchain", "technology"],
     priority: "high",
-    implementationGuidance: "Create comprehensive checklist covering code review, audit, testing, access control, monitoring setup, and emergency procedures. Implement checklist in deployment tooling as mandatory gate. Require sign-off from security and development leads.",
+    implementationGuidance:
+      "Create comprehensive checklist covering code review, audit, testing, access control, monitoring setup, and emergency procedures. Implement checklist in deployment tooling as mandatory gate. Require sign-off from security and development leads.",
     controlOwner: "DevOps Lead",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 5. Deployment Authorization and Approval
@@ -280,8 +290,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Approval workflow completion records",
         "Deployment committee meeting minutes",
         "Authorization threshold configuration documentation",
-        "Deployment key custody records"
-      ]
+        "Deployment key custody records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -289,7 +299,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -298,7 +308,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of deployment transactions",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-PRE-005-T2",
@@ -306,17 +316,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All deployment multi-sig wallets",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 CC6.1", "ISO27001 A.5.15", "MiCA Art. 68"],
     industryRelevance: ["defi_platform", "nft_marketplace", "blockchain", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Establish deployment multi-sig with appropriate threshold (e.g., 3-of-5). Define deployment committee membership and responsibilities. Implement hardware wallet requirement for deployment key holders. Create deployment authorization checklist.",
+    implementationGuidance:
+      "Establish deployment multi-sig with appropriate threshold (e.g., 3-of-5). Define deployment committee membership and responsibilities. Implement hardware wallet requirement for deployment key holders. Create deployment authorization checklist.",
     controlOwner: "Security Operations Manager",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -339,8 +350,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Static analysis reports showing reentrancy scan results",
         "Reentrancy-specific test case execution results",
         "Code review checklist items for reentrancy verification",
-        "External audit findings related to reentrancy"
-      ]
+        "External audit findings related to reentrancy",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -348,7 +359,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -357,7 +368,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All deployed contracts",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-VULN-001-T2",
@@ -365,7 +376,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All functions performing external calls with value",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-VULN-001-T3",
@@ -373,17 +384,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All contracts with external call patterns",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["MiCA Art. 68", "NIST CSF DE.CM-8", "ISO27001 A.8.28"],
     industryRelevance: ["defi_platform", "nft_marketplace", "blockchain"],
     priority: "critical",
-    implementationGuidance: "Mandate ReentrancyGuard from OpenZeppelin for all value-handling contracts. Enforce checks-effects-interactions pattern through linting rules. Include reentrancy tests in standard test suite. Configure static analysis tools to flag reentrancy patterns.",
+    implementationGuidance:
+      "Mandate ReentrancyGuard from OpenZeppelin for all value-handling contracts. Enforce checks-effects-interactions pattern through linting rules. Include reentrancy tests in standard test suite. Configure static analysis tools to flag reentrancy patterns.",
     controlOwner: "Smart Contract Security Lead",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 7. Integer Overflow/Underflow Protection
@@ -402,8 +414,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Audit of unchecked blocks with mathematical proofs",
         "SafeMath usage verification for legacy contracts",
         "Static analysis reports for arithmetic safety",
-        "Test cases for boundary value arithmetic operations"
-      ]
+        "Test cases for boundary value arithmetic operations",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -411,7 +423,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -420,7 +432,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of deployed contracts",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-VULN-002-T2",
@@ -428,17 +440,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All unchecked blocks in codebase",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["MiCA Art. 68", "ISO27001 A.8.28", "NIST CSF PR.DS-6"],
     industryRelevance: ["defi_platform", "nft_marketplace", "blockchain"],
     priority: "high",
-    implementationGuidance: "Standardize on Solidity 0.8+ for all new contracts. Document and justify all unchecked blocks with mathematical proofs. Implement linting rules to flag unchecked usage. Include boundary value testing in test suites.",
+    implementationGuidance:
+      "Standardize on Solidity 0.8+ for all new contracts. Document and justify all unchecked blocks with mathematical proofs. Implement linting rules to flag unchecked usage. Include boundary value testing in test suites.",
     controlOwner: "Smart Contract Development Lead",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 8. Access Control Vulnerability Assessment
@@ -457,8 +470,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Role and permission mapping documentation",
         "Access control test results including negative tests",
         "Static analysis reports for access control issues",
-        "External audit findings on access control"
-      ]
+        "External audit findings on access control",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -466,7 +479,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -475,7 +488,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All contracts with privileged functions",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "SC-VULN-003-T2",
@@ -483,7 +496,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All privileged functions",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-VULN-003-T3",
@@ -491,17 +504,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All production contract role assignments",
         frequency: "weekly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC6.1", "ISO27001 A.5.15", "MiCA Art. 68", "NIST CSF PR.AC-4"],
     industryRelevance: ["defi_platform", "nft_marketplace", "blockchain", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Standardize on OpenZeppelin AccessControl for role management. Create role matrix documenting all privileged functions and required roles. Implement comprehensive access control tests. Monitor on-chain role changes through events.",
+    implementationGuidance:
+      "Standardize on OpenZeppelin AccessControl for role management. Create role matrix documenting all privileged functions and required roles. Implement comprehensive access control tests. Monitor on-chain role changes through events.",
     controlOwner: "Smart Contract Security Lead",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 9. Flash Loan Attack Resistance
@@ -520,8 +534,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Flash loan attack scenario analysis",
         "Price manipulation test results",
         "Oracle staleness check implementation",
-        "Economic attack simulation reports"
-      ]
+        "Economic attack simulation reports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -529,7 +543,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -538,7 +552,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All price oracle integrations",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "SC-VULN-004-T2",
@@ -546,17 +560,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All price-sensitive protocol functions",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["MiCA Art. 68", "NIST CSF DE.CM-8"],
     industryRelevance: ["defi_platform", "blockchain"],
     priority: "critical",
-    implementationGuidance: "Implement Chainlink oracles with staleness checks for price feeds. Use TWAP for DEX-derived prices. Add execution delays for large or price-sensitive operations. Conduct flash loan attack simulations during testing. Monitor for anomalous price movements.",
+    implementationGuidance:
+      "Implement Chainlink oracles with staleness checks for price feeds. Use TWAP for DEX-derived prices. Add execution delays for large or price-sensitive operations. Conduct flash loan attack simulations during testing. Monitor for anomalous price movements.",
     controlOwner: "DeFi Security Architect",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 10. Front-Running and MEV Protection
@@ -575,8 +590,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Commit-reveal or privacy solution implementation",
         "Slippage protection implementation evidence",
         "MEV extraction monitoring reports",
-        "User protection mechanism documentation"
-      ]
+        "User protection mechanism documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -584,7 +599,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 3,
       residualLikelihood: 3,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -593,7 +608,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All user-facing transaction types",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-VULN-005-T2",
@@ -601,17 +616,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All swap and trade functions",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["MiCA Art. 68", "NIST CSF PR.DS-6"],
     industryRelevance: ["defi_platform", "nft_marketplace", "blockchain"],
     priority: "high",
-    implementationGuidance: "Implement commit-reveal for auction and sensitive operations. Integrate with Flashbots Protect or similar for private transaction submission. Enforce slippage limits in swap functions. Document MEV exposure for all transaction types. Consider protocol-owned MEV capture mechanisms.",
+    implementationGuidance:
+      "Implement commit-reveal for auction and sensitive operations. Integrate with Flashbots Protect or similar for private transaction submission. Enforce slippage limits in swap functions. Document MEV exposure for all transaction types. Consider protocol-owned MEV capture mechanisms.",
     controlOwner: "Protocol Security Lead",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ============================================================================
@@ -634,8 +650,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Storage layout documentation and compatibility checks",
         "Upgrade simulation test results",
         "Multi-sig upgrade transaction records",
-        "External audit coverage of upgrade mechanisms"
-      ]
+        "External audit coverage of upgrade mechanisms",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -643,7 +659,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -652,7 +668,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All upgradeable contracts",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "SC-UPG-001-T2",
@@ -660,7 +676,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All upgrade candidates",
         frequency: "as_needed",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-UPG-001-T3",
@@ -668,17 +684,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All proxy admin configurations",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["MiCA Art. 68", "SOC2 CC8.1", "ISO27001 A.8.32"],
     industryRelevance: ["defi_platform", "nft_marketplace", "blockchain"],
     priority: "critical",
-    implementationGuidance: "Standardize on OpenZeppelin TransparentProxy or UUPS patterns. Implement storage gaps in all base contracts. Use OpenZeppelin Upgrades plugin for storage layout checking. Require multi-sig for all upgrade operations. Implement timelock for upgrades where appropriate.",
+    implementationGuidance:
+      "Standardize on OpenZeppelin TransparentProxy or UUPS patterns. Implement storage gaps in all base contracts. Use OpenZeppelin Upgrades plugin for storage layout checking. Require multi-sig for all upgrade operations. Implement timelock for upgrades where appropriate.",
     controlOwner: "Smart Contract Architect",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 12. Admin Key Security
@@ -697,8 +714,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Key holder hardware wallet attestations",
         "Key management policy and procedures",
         "Key holder onboarding/offboarding records",
-        "Multi-sig signer rotation records"
-      ]
+        "Multi-sig signer rotation records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -706,7 +723,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -715,7 +732,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All admin multi-sig wallets",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-UPG-002-T2",
@@ -723,7 +740,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "All multi-sig signers",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "SC-UPG-002-T3",
@@ -731,17 +748,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All multi-sig signer lists",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC6.1", "ISO27001 A.5.17", "MiCA Art. 68", "NIST CSF PR.AC-7"],
     industryRelevance: ["defi_platform", "nft_marketplace", "blockchain", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Deploy Gnosis Safe multisig for all admin functions. Set thresholds requiring majority approval (e.g., 3-of-5). Require hardware wallets (Ledger/Trezor) for all signers. Document key holder selection criteria. Implement signer rotation procedures.",
+    implementationGuidance:
+      "Deploy Gnosis Safe multisig for all admin functions. Set thresholds requiring majority approval (e.g., 3-of-5). Require hardware wallets (Ledger/Trezor) for all signers. Document key holder selection criteria. Implement signer rotation procedures.",
     controlOwner: "Security Operations Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 13. Timelock Implementation
@@ -760,8 +778,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Delay period documentation and justification",
         "Queued transaction notification procedures",
         "Guardian address and authority documentation",
-        "Timelock execution and cancellation logs"
-      ]
+        "Timelock execution and cancellation logs",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -769,7 +787,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -778,7 +796,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All timelocked functions",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-UPG-003-T2",
@@ -786,17 +804,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All timelock configurations",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["MiCA Art. 68", "SOC2 CC8.1", "ISO27001 A.8.32"],
     industryRelevance: ["defi_platform", "blockchain"],
     priority: "high",
-    implementationGuidance: "Deploy OpenZeppelin TimelockController for governance actions. Set minimum delay periods based on operation criticality (24h minimum for upgrades). Implement guardian role for emergency cancellation. Create public notification system for queued transactions.",
+    implementationGuidance:
+      "Deploy OpenZeppelin TimelockController for governance actions. Set minimum delay periods based on operation criticality (24h minimum for upgrades). Implement guardian role for emergency cancellation. Create public notification system for queued transactions.",
     controlOwner: "Governance Lead",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 14. Governance Process Security
@@ -815,8 +834,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Voting power snapshot mechanism implementation",
         "Quorum and threshold configuration documentation",
         "Proposal spam prevention mechanisms",
-        "Governance attack simulation results"
-      ]
+        "Governance attack simulation results",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -824,7 +843,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -833,7 +852,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All governance contracts",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "SC-UPG-004-T2",
@@ -841,17 +860,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "Primary governance system",
         frequency: "annual",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["MiCA Art. 68", "ISO27001 A.5.4"],
     industryRelevance: ["defi_platform", "blockchain"],
     priority: "high",
-    implementationGuidance: "Implement OpenZeppelin Governor with vote snapshots. Configure appropriate quorum (4-10% of supply) and proposal thresholds. Require proposal bonds to prevent spam. Implement vote delegation with snapshot tracking. Monitor for governance attack patterns.",
+    implementationGuidance:
+      "Implement OpenZeppelin Governor with vote snapshots. Configure appropriate quorum (4-10% of supply) and proposal thresholds. Require proposal bonds to prevent spam. Implement vote delegation with snapshot tracking. Monitor for governance attack patterns.",
     controlOwner: "Governance Lead",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ============================================================================
@@ -874,8 +894,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Test execution results from CI/CD pipelines",
         "Edge case and failure scenario test documentation",
         "Coverage threshold configuration",
-        "Test review and maintenance records"
-      ]
+        "Test review and maintenance records",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -883,7 +903,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -892,7 +912,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All deployed contracts",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-TEST-001-T2",
@@ -900,17 +920,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "5 randomly selected contracts",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 CC8.1", "ISO27001 A.8.29", "NIST CSF PR.DS-6"],
     industryRelevance: ["defi_platform", "nft_marketplace", "blockchain", "technology"],
     priority: "high",
-    implementationGuidance: "Establish minimum coverage threshold (90%+ recommended). Configure coverage tools in CI/CD pipeline. Create test case templates for common patterns. Require test additions for all new functionality. Review and maintain test suite quarterly.",
+    implementationGuidance:
+      "Establish minimum coverage threshold (90%+ recommended). Configure coverage tools in CI/CD pipeline. Create test case templates for common patterns. Require test additions for all new functionality. Review and maintain test suite quarterly.",
     controlOwner: "Smart Contract Development Lead",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 16. Fuzz Testing Program
@@ -929,8 +950,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Fuzz test execution logs and results",
         "Issues discovered through fuzzing",
         "Fuzzing coverage metrics",
-        "Remediation records for fuzz-discovered issues"
-      ]
+        "Remediation records for fuzz-discovered issues",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -938,7 +959,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -947,7 +968,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All contracts with fuzzing configured",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-TEST-002-T2",
@@ -955,17 +976,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Critical contract invariants",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 CC8.1", "ISO27001 A.8.29"],
     industryRelevance: ["defi_platform", "nft_marketplace", "blockchain"],
     priority: "high",
-    implementationGuidance: "Implement Foundry invariant testing or Echidna for all critical contracts. Define invariants for token balances, access control, and protocol economics. Configure fuzzing in CI/CD with appropriate iteration counts. Review and update invariants as protocol evolves.",
+    implementationGuidance:
+      "Implement Foundry invariant testing or Echidna for all critical contracts. Define invariants for token balances, access control, and protocol economics. Configure fuzzing in CI/CD with appropriate iteration counts. Review and update invariants as protocol evolves.",
     controlOwner: "Security Testing Lead",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 17. Testnet Deployment and Validation
@@ -984,8 +1006,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Integration test execution results",
         "Mainnet fork testing results",
         "UAT sign-off documentation",
-        "Configuration comparison between testnet and mainnet"
-      ]
+        "Configuration comparison between testnet and mainnet",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -993,7 +1015,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1002,7 +1024,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All contracts deployed to mainnet in period",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-TEST-003-T2",
@@ -1010,17 +1032,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All mainnet deployments",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC8.1", "ISO27001 A.8.31", "NIST CSF PR.IP-3"],
     industryRelevance: ["defi_platform", "nft_marketplace", "blockchain", "technology"],
     priority: "high",
-    implementationGuidance: "Establish testnet environments matching mainnet configuration. Implement mainnet forking for integration testing. Define UAT criteria and sign-off requirements. Document external dependency testing procedures. Maintain testnet deployment records.",
+    implementationGuidance:
+      "Establish testnet environments matching mainnet configuration. Implement mainnet forking for integration testing. Define UAT criteria and sign-off requirements. Document external dependency testing procedures. Maintain testnet deployment records.",
     controlOwner: "QA Lead",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 18. Security Tool Integration
@@ -1039,8 +1062,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Tool execution reports from CI/CD",
         "Finding severity thresholds and blocking rules",
         "False positive management documentation",
-        "Tool coverage and effectiveness metrics"
-      ]
+        "Tool coverage and effectiveness metrics",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1048,7 +1071,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1057,7 +1080,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All deployment pipelines",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-TEST-004-T2",
@@ -1065,17 +1088,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All findings from past quarter",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 CC7.1", "ISO27001 A.8.28", "NIST CSF DE.CM-8"],
     industryRelevance: ["defi_platform", "nft_marketplace", "blockchain", "technology"],
     priority: "high",
-    implementationGuidance: "Configure Slither for static analysis in all pipelines. Add Mythril for symbolic execution on critical contracts. Implement Solhint for code quality. Set severity thresholds blocking deployment on high/critical findings. Document false positive suppression with justification.",
+    implementationGuidance:
+      "Configure Slither for static analysis in all pipelines. Add Mythril for symbolic execution on critical contracts. Implement Solhint for code quality. Set severity thresholds blocking deployment on high/critical findings. Document false positive suppression with justification.",
     controlOwner: "DevSecOps Lead",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -1098,8 +1122,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Alert rule definitions and thresholds",
         "Alert response procedures",
         "Monitoring coverage reports",
-        "Alert investigation and resolution logs"
-      ]
+        "Alert investigation and resolution logs",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1107,7 +1131,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1116,7 +1140,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All deployed contracts",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-MON-001-T2",
@@ -1124,7 +1148,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 alert rule types",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-MON-001-T3",
@@ -1132,17 +1156,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All high-severity alerts in period",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC7.2", "ISO27001 A.8.16", "MiCA Art. 68", "NIST CSF DE.CM-1"],
     industryRelevance: ["defi_platform", "nft_marketplace", "blockchain", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Deploy Forta agents for known attack pattern detection. Implement Tenderly alerts for value threshold monitoring. Create custom monitoring for protocol-specific risks. Define alert severity levels and response SLAs. Integrate with incident management system.",
+    implementationGuidance:
+      "Deploy Forta agents for known attack pattern detection. Implement Tenderly alerts for value threshold monitoring. Create custom monitoring for protocol-specific risks. Define alert severity levels and response SLAs. Integrate with incident management system.",
     controlOwner: "Security Operations Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 20. Emergency Pause Mechanism
@@ -1161,8 +1186,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Guardian role configuration and key management",
         "Pause activation procedures documentation",
         "Pause drill execution records",
-        "Recovery and unpause procedures"
-      ]
+        "Recovery and unpause procedures",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -1170,7 +1195,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1179,7 +1204,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All high-value contracts",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-MON-002-T2",
@@ -1187,7 +1212,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All pausable contracts",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "SC-MON-002-T3",
@@ -1195,17 +1220,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "All designated guardians",
         frequency: "monthly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 CC7.4", "ISO27001 A.5.24", "MiCA Art. 68", "NIST CSF RS.RP-1"],
     industryRelevance: ["defi_platform", "nft_marketplace", "blockchain", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Implement OpenZeppelin Pausable in all value-handling contracts. Designate guardian role with emergency pause authority. Configure guardian multi-sig with low threshold for emergencies. Document and drill pause activation procedures. Establish 24/7 guardian availability.",
+    implementationGuidance:
+      "Implement OpenZeppelin Pausable in all value-handling contracts. Designate guardian role with emergency pause authority. Configure guardian multi-sig with low threshold for emergencies. Document and drill pause activation procedures. Establish 24/7 guardian availability.",
     controlOwner: "Security Operations Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 21. Incident Response Procedures
@@ -1224,8 +1250,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Incident classification criteria and severity levels",
         "Communication templates and contact lists",
         "Tabletop exercise records and findings",
-        "Post-incident review reports"
-      ]
+        "Post-incident review reports",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -1233,7 +1259,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1242,7 +1268,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Complete IR plan documentation",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "SC-MON-003-T2",
@@ -1250,7 +1276,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "1 major incident scenario",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "SC-MON-003-T3",
@@ -1258,17 +1284,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "All IR team members",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC7.4", "ISO27001 A.5.24", "MiCA Art. 68", "NIST CSF RS.RP-1"],
     industryRelevance: ["defi_platform", "nft_marketplace", "blockchain", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Create smart contract-specific IR runbooks covering common attack types. Define severity classification based on value at risk. Establish war room procedures and communication channels. Conduct quarterly tabletop exercises. Document lessons learned from all incidents.",
+    implementationGuidance:
+      "Create smart contract-specific IR runbooks covering common attack types. Define severity classification based on value at risk. Establish war room procedures and communication channels. Conduct quarterly tabletop exercises. Document lessons learned from all incidents.",
     controlOwner: "Incident Response Manager",
     frequency: "continuous",
     automationLevel: "manual",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 22. Security Event Logging
@@ -1287,8 +1314,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Event coverage analysis for contracts",
         "Log aggregation configuration",
         "Log retention and archival policies",
-        "Security event query and analysis examples"
-      ]
+        "Security event query and analysis examples",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1296,7 +1323,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -1305,7 +1332,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All security-relevant contract functions",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-MON-004-T2",
@@ -1313,17 +1340,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "1 week of production events",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC7.2", "ISO27001 A.8.15", "MiCA Art. 68", "NIST CSF DE.AE-3"],
     industryRelevance: ["defi_platform", "nft_marketplace", "blockchain", "financial_services"],
     priority: "high",
-    implementationGuidance: "Define event emission standards for all contracts. Index critical parameters for efficient querying. Implement log aggregation using The Graph or custom indexers. Define retention periods aligned with compliance requirements. Create security dashboards from aggregated logs.",
+    implementationGuidance:
+      "Define event emission standards for all contracts. Index critical parameters for efficient querying. Implement log aggregation using The Graph or custom indexers. Define retention periods aligned with compliance requirements. Create security dashboards from aggregated logs.",
     controlOwner: "Platform Engineering Lead",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ============================================================================
@@ -1346,8 +1374,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Staleness check implementation documentation",
         "Deviation threshold configuration",
         "Fallback mechanism documentation",
-        "Oracle monitoring and alerting configuration"
-      ]
+        "Oracle monitoring and alerting configuration",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1355,7 +1383,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1364,7 +1392,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All oracle integrations",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "SC-3P-001-T2",
@@ -1372,7 +1400,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All price-critical oracle feeds",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-3P-001-T3",
@@ -1380,17 +1408,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All production oracle feeds",
         frequency: "weekly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["MiCA Art. 68", "NIST CSF PR.DS-6", "ISO27001 A.5.22"],
     industryRelevance: ["defi_platform", "blockchain", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Use Chainlink price feeds as primary oracle source. Implement staleness checks rejecting stale prices. Configure deviation thresholds triggering circuit breakers. Establish fallback to secondary oracles or TWAP. Monitor oracle health continuously.",
+    implementationGuidance:
+      "Use Chainlink price feeds as primary oracle source. Implement staleness checks rejecting stale prices. Configure deviation thresholds triggering circuit breakers. Establish fallback to secondary oracles or TWAP. Monitor oracle health continuously.",
     controlOwner: "DeFi Integration Lead",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 24. Cross-Chain Bridge Security
@@ -1409,8 +1438,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Message validation implementation",
         "Rate limit and value cap configuration",
         "Bridge security monitoring setup",
-        "Bridge incident response procedures"
-      ]
+        "Bridge incident response procedures",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1418,7 +1447,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 3,
       residualLikelihood: 3,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1427,7 +1456,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All bridge integrations",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "SC-3P-002-T2",
@@ -1435,7 +1464,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All bridge configurations",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-3P-002-T3",
@@ -1443,17 +1472,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All integrated bridges",
         frequency: "weekly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["MiCA Art. 68", "NIST CSF PR.AC-5", "ISO27001 A.5.22"],
     industryRelevance: ["defi_platform", "blockchain"],
     priority: "critical",
-    implementationGuidance: "Conduct thorough security review before bridge integration. Implement message validation for all bridged assets. Configure value limits and rate limiting. Establish bridge security monitoring including TVL and incident tracking. Create bridge-specific incident response procedures.",
+    implementationGuidance:
+      "Conduct thorough security review before bridge integration. Implement message validation for all bridged assets. Configure value limits and rate limiting. Establish bridge security monitoring including TVL and incident tracking. Create bridge-specific incident response procedures.",
     controlOwner: "Cross-Chain Integration Lead",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 25. External Protocol Dependency Management
@@ -1472,8 +1502,8 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Security advisory monitoring configuration",
         "Dependency version lock files",
         "Upgrade assessment and approval records",
-        "Dependency audit trail"
-      ]
+        "Dependency audit trail",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1481,7 +1511,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1490,7 +1520,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All deployed contracts",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-3P-003-T2",
@@ -1498,7 +1528,7 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All advisories in period",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SC-3P-003-T3",
@@ -1506,17 +1536,18 @@ export const SMART_CONTRACT_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 contract deployments",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC6.7", "ISO27001 A.5.22", "NIST CSF ID.SC-2"],
     industryRelevance: ["defi_platform", "nft_marketplace", "blockchain", "technology"],
     priority: "high",
-    implementationGuidance: "Maintain comprehensive dependency inventory including protocols and libraries. Subscribe to security advisories for all dependencies. Implement version pinning in package management. Establish upgrade assessment procedures. Track dependency audit history.",
+    implementationGuidance:
+      "Maintain comprehensive dependency inventory including protocols and libraries. Subscribe to security advisories for all dependencies. Implement version pinning in package management. Establish upgrade assessment procedures. Track dependency audit history.",
     controlOwner: "Technical Lead",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 ];
 

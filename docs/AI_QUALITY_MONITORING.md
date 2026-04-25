@@ -27,6 +27,7 @@
 **Proactive, Not Reactive:** Detect quality degradation before users complain
 
 **Key Principles:**
+
 1. **Automated Detection**: Quality monitoring service runs daily
 2. **Threshold-Based Alerts**: Clear, actionable alerts with severity levels
 3. **Fast Response**: Critical alerts require <1 hour response time
@@ -69,53 +70,59 @@
 
 ### Primary Metrics
 
-| Metric | Target | Warning Threshold | Critical Threshold | Impact |
-|--------|--------|-------------------|-------------------|--------|
-| **Average Rating** | ≥4.0 | <3.8 | <3.5 | User satisfaction, adoption |
-| **Negative Feedback Rate** | <20% | 20-30% | >30% | Trust, retention |
-| **Too Generic Rate** | <20% | 20-30% | >30% | Output quality, usability |
-| **Cache Hit Rate** | ≥40% | 30-40% | <30% | Cost efficiency |
-| **Average Cost** | Baseline ±10% | +10-20% | >+20% | Operating costs |
-| **Average Latency** | <3000ms | 3000-4000ms | >4000ms | User experience |
+| Metric                     | Target        | Warning Threshold | Critical Threshold | Impact                      |
+| -------------------------- | ------------- | ----------------- | ------------------ | --------------------------- |
+| **Average Rating**         | ≥4.0          | <3.8              | <3.5               | User satisfaction, adoption |
+| **Negative Feedback Rate** | <20%          | 20-30%            | >30%               | Trust, retention            |
+| **Too Generic Rate**       | <20%          | 20-30%            | >30%               | Output quality, usability   |
+| **Cache Hit Rate**         | ≥40%          | 30-40%            | <30%               | Cost efficiency             |
+| **Average Cost**           | Baseline ±10% | +10-20%           | >+20%              | Operating costs             |
+| **Average Latency**        | <3000ms       | 3000-4000ms       | >4000ms            | User experience             |
 
 ### Secondary Metrics
 
-| Metric | Target | Purpose |
-|--------|--------|---------|
-| **Generation Volume** | 1000+/day | Traffic health |
-| **Error Rate** | <2% | System reliability |
-| **Feedback Volume** | 15-25% of generations | User engagement |
-| **Missing Details Rate** | <15% | Output completeness |
-| **Positive Feedback Rate** | >60% | Quality indicator |
+| Metric                     | Target                | Purpose             |
+| -------------------------- | --------------------- | ------------------- |
+| **Generation Volume**      | 1000+/day             | Traffic health      |
+| **Error Rate**             | <2%                   | System reliability  |
+| **Feedback Volume**        | 15-25% of generations | User engagement     |
+| **Missing Details Rate**   | <15%                  | Output completeness |
+| **Positive Feedback Rate** | >60%                  | Quality indicator   |
 
 ### Threshold Rationale
 
 **Average Rating <3.5 (Critical):**
+
 - Users unlikely to continue using AI features
 - Strong predictor of churn
 - Indicates fundamental quality issue
 
 **Negative Feedback >30% (Critical):**
+
 - More users dislike than like outputs
 - Requires immediate investigation
 - May indicate broken prompt or model issue
 
 **Too Generic >30% (High):**
+
 - Common complaint, reduces usability
 - Addressable via prompt improvements
 - Not immediately critical but impacts adoption
 
 **Cache Hit Rate <30% (Medium):**
+
 - Indicates inefficient caching
 - Increases costs significantly
 - May be due to prompt changes or variable diversity
 
 **Cost Increase >20% (Medium):**
+
 - Unexpected cost escalation
 - May be due to longer prompts, higher temperature
 - Requires cost-benefit analysis
 
 **Latency >4000ms (Medium):**
+
 - Impacts user experience
 - May indicate API issues or inefficient prompts
 - Users may abandon if too slow
@@ -131,6 +138,7 @@
 **Trigger:** Average rating <3.5 for any template over 7 days with ≥100 generations
 
 **Example:**
+
 ```
 🔴 CRITICAL: policy_suggestion v1.2.0 Rating Dropped to 3.2
 
@@ -159,6 +167,7 @@ Runbook: https://docs.company.com/ai-quality-monitoring#alert-001
 **Trigger:** Negative feedback (rating ≤2) >30% over 7 days with ≥100 generations
 
 **Example:**
+
 ```
 🔴 CRITICAL: control_assessment v1.0.0 Negative Feedback at 35%
 
@@ -189,6 +198,7 @@ Runbook: https://docs.company.com/ai-quality-monitoring#alert-002
 **Trigger:** "too_generic" issues >30% over 7 days with ≥100 generations
 
 **Example:**
+
 ```
 🟠 HIGH: policy_suggestion v1.0.0 Too Generic at 38%
 
@@ -219,6 +229,7 @@ Runbook: https://docs.company.com/ai-quality-monitoring#alert-003
 **Trigger:** Cache hit rate <40% over 7 days
 
 **Example:**
+
 ```
 🟡 MEDIUM: control_implementation_guidance Cache Hit Rate at 32%
 
@@ -242,6 +253,7 @@ Runbook: https://docs.company.com/ai-quality-monitoring#alert-004
 **Trigger:** Average cost increased >20% compared to previous 7-day period
 
 **Example:**
+
 ```
 🟡 MEDIUM: policy_suggestion Cost Increased 24%
 
@@ -271,6 +283,7 @@ Runbook: https://docs.company.com/ai-quality-monitoring#alert-005
 **Trigger:** Average latency increased >50% compared to previous 7-day period
 
 **Example:**
+
 ```
 🟡 MEDIUM: compliance_narrative Latency Increased 65%
 
@@ -301,6 +314,7 @@ Runbook: https://docs.company.com/ai-quality-monitoring#alert-006
 **Trigger:** Quality metrics show declining trend over past 7 days
 
 **Example:**
+
 ```
 ℹ️ LOW: control_guidance Showing Declining Trend
 
@@ -420,16 +434,17 @@ ORDER BY gens_today DESC;
 
 ### Response Time SLAs
 
-| Severity | Response Time | Resolution Target | Escalation |
-|----------|---------------|-------------------|------------|
-| Critical | 1 hour | 4 hours | After 2 hours |
-| High | 4 hours | 24 hours | After 8 hours |
-| Medium | 1 business day | 3 business days | After 3 days |
-| Low | 3 business days | 1 week | N/A |
+| Severity | Response Time   | Resolution Target | Escalation    |
+| -------- | --------------- | ----------------- | ------------- |
+| Critical | 1 hour          | 4 hours           | After 2 hours |
+| High     | 4 hours         | 24 hours          | After 8 hours |
+| Medium   | 1 business day  | 3 business days   | After 3 days  |
+| Low      | 3 business days | 1 week            | N/A           |
 
 ### Critical Alert Response (ALERT-001, ALERT-002)
 
 **Step 1: Acknowledge (within 15 minutes)**
+
 ```bash
 # In Slack #ai-quality-alerts
 /acknowledge ALERT-001-20260106-001 @your-name
@@ -443,6 +458,7 @@ curl -X POST https://api.company.com/alerts/acknowledge \
 **Step 2: Assess Severity (within 30 minutes)**
 
 Check:
+
 - [ ] How many users affected? (check generation volume)
 - [ ] Is this a new issue or existing trend?
 - [ ] Is there an ongoing A/B test that might explain it?
@@ -467,12 +483,14 @@ ORDER BY date DESC;
 **Step 3: Immediate Action (within 1 hour)**
 
 **If rating/feedback suddenly dropped:**
+
 1. Check for recent deployments in last 24 hours
 2. Review sample outputs from past 24 hours
 3. Compare to previous version outputs
 4. Decision: Rollback or investigate further?
 
 **Rollback decision tree:**
+
 ```
 Is rating <3.0 AND dropped >0.5 in <48 hours?
   YES → ROLLBACK IMMEDIATELY
@@ -488,6 +506,7 @@ Did a new version just deploy?
 ```
 
 **Rollback procedure:**
+
 ```sql
 -- Reduce new version traffic to 0%
 UPDATE ai_prompt_templates
@@ -512,6 +531,7 @@ ORDER BY traffic_percentage DESC;
 **Step 4: Root Cause Analysis (within 4 hours)**
 
 Investigate:
+
 1. **Sample bad outputs**: Read 10-20 low-rated generations
 2. **Common feedback**: Group issues by category
 3. **Compare versions**: What changed between working and broken?
@@ -540,6 +560,7 @@ LIMIT 20;
 **Step 5: Communicate**
 
 Post to #ai-quality-alerts:
+
 ```
 🔴 ALERT-001-20260106-001 UPDATE
 
@@ -564,6 +585,7 @@ ETA to Resolution: 6pm UTC (4h)
 **Step 6: Document & Follow Up**
 
 Create incident report:
+
 ```markdown
 ## Incident Report: ALERT-001-20260106-001
 
@@ -573,6 +595,7 @@ Create incident report:
 **Impact:** 482 users, rating dropped from 3.9 to 3.2
 
 ### Timeline
+
 - 2026-01-04 10:00 UTC: Deployed policy_suggestion v1.2.0 at 20% traffic
 - 2026-01-05 08:00 UTC: Increased to 50% traffic
 - 2026-01-06 02:00 UTC: Alert triggered (rating 3.2)
@@ -580,22 +603,27 @@ Create incident report:
 - 2026-01-06 08:00 UTC: Rating recovering (3.6)
 
 ### Root Cause
+
 v1.2.0 added requirement for "industry-specific best practices" which
 caused outputs to become overly verbose (avg 1,800 tokens vs 1,200)
 and paradoxically LESS specific in regulatory citations.
 
 ### Resolution
+
 Rolled back to v1.1.0. Will revise v1.2.0 to:
+
 - Remove "industry-specific" requirement
 - Add explicit citation format examples
 - Test with 10 representative inputs before re-deploying
 
 ### Prevention
+
 - Add automated check for output length (alert if >+30%)
 - Add automated check for citation patterns
 - Extend A/B test minimum duration from 7 days to 10 days
 
 ### Lessons Learned
+
 - More instructions != better quality
 - Test with diverse inputs, not just happy path
 - Monitor first 24h after traffic increase closely
@@ -610,18 +638,21 @@ Rolled back to v1.1.0. Will revise v1.2.0 to:
 **Symptoms:** Average rating decreased >0.3 in <48 hours
 
 **Diagnostic Steps:**
+
 1. Check recent deployments (new template versions?)
 2. Check OpenAI API status: https://status.openai.com
 3. Compare sample outputs before/after drop
 4. Review user feedback comments
 
 **Common Causes:**
+
 - New template version with quality issues
 - OpenAI model behavior change (if using unversioned model)
 - Prompt cache poisoning (rare)
 - Database corruption (very rare)
 
 **Solutions:**
+
 - **If new version:** Rollback traffic to previous version
 - **If API issue:** Wait for OpenAI resolution, monitor status
 - **If cache issue:** Clear cache for affected template
@@ -632,12 +663,14 @@ Rolled back to v1.1.0. Will revise v1.2.0 to:
 **Symptoms:** "too_generic" feedback >30%
 
 **Diagnostic Steps:**
+
 1. Sample 10 recent outputs, check for generic phrases
 2. Review prompt for explicit "AVOID" instructions
 3. Check temperature (should be 0.6 or lower)
 4. Verify few-shot examples are specific
 
 **Common Generic Phrases:**
+
 - "as required by law"
 - "appropriate measures"
 - "regularly reviewed"
@@ -645,6 +678,7 @@ Rolled back to v1.1.0. Will revise v1.2.0 to:
 - "best practices"
 
 **Solutions:**
+
 - Add explicit "AVOID" section forbidding these phrases
 - Provide specific examples in prompt
 - Lower temperature from 0.7 to 0.5
@@ -656,12 +690,14 @@ Rolled back to v1.1.0. Will revise v1.2.0 to:
 **Symptoms:** AI rates controls 85% confident, experts rate 50%
 
 **Diagnostic Steps:**
+
 1. Sample 10 high-confidence outputs
 2. Check if evidence truly justifies confidence
 3. Review confidence scoring guidelines in prompt
 4. Compare to expert annotations
 
 **Solutions:**
+
 - Add conservative scoring instructions
 - Provide tier-by-tier examples
 - Emphasize consequences of overconfidence
@@ -673,18 +709,21 @@ Rolled back to v1.1.0. Will revise v1.2.0 to:
 **Symptoms:** Cache hit rate <40% (was >50%)
 
 **Diagnostic Steps:**
+
 1. Check recent prompt changes (different prompts = cache miss)
 2. Check variable diversity (unique variables = cache miss)
 3. Check cache TTL settings
 4. Review cache size/eviction policy
 
 **Common Causes:**
+
 - Prompt template updated (different version hash)
 - Variables more diverse than before
 - Cache TTL too short
 - Cache storage full (evicting entries)
 
 **Solutions:**
+
 - If prompt changed: Expected, monitor and adjust if needed
 - If variables diverse: Consider normalizing variables
 - If TTL issue: Increase from 7 days to 14 days
@@ -695,18 +734,21 @@ Rolled back to v1.1.0. Will revise v1.2.0 to:
 **Symptoms:** Average latency >3000ms (was <2000ms)
 
 **Diagnostic Steps:**
+
 1. Check OpenAI API status
 2. Check prompt length (longer = slower)
 3. Check maxTokens (higher = slower)
 4. Check network latency to OpenAI
 
 **Common Causes:**
+
 - OpenAI API performance degradation
 - Increased prompt length
 - Increased maxTokens
 - Network issues
 
 **Solutions:**
+
 - If API issue: Monitor OpenAI status, wait for resolution
 - If prompt length: Review prompt, remove unnecessary instructions
 - If maxTokens: Reduce if acceptable
@@ -731,6 +773,7 @@ Rolled back to v1.1.0. Will revise v1.2.0 to:
    - Note any warning thresholds exceeded
 
 3. **Check ongoing A/B tests** (5 min)
+
    ```sql
    -- Run this query
    SELECT
@@ -744,6 +787,7 @@ Rolled back to v1.1.0. Will revise v1.2.0 to:
    WHERE status = 'testing'
    ORDER BY activated_at DESC;
    ```
+
    - Are any tests ready for decision (7+ days, 1000+ gens)?
    - Are any tests showing concerning trends?
 
@@ -756,6 +800,7 @@ Rolled back to v1.1.0. Will revise v1.2.0 to:
    - Flag any concerning trends
 
 **Example daily summary:**
+
 ```
 📊 AI Quality Daily Summary - 2026-01-06
 
@@ -783,6 +828,7 @@ On-call: @alice
 ### Evening Checklist (5pm UTC)
 
 1. **Review day's feedback** (10 min)
+
    ```sql
    SELECT
      template_name,
@@ -840,35 +886,43 @@ On-call: @alice
    - Plan experiments
 
 **Template for meeting notes:**
+
 ```markdown
 ## AI Quality Weekly Review - 2026-W01
 
 ### Metrics (Dec 30 - Jan 5)
+
 - Generations: 12,483 (-3% vs prev week)
 - Avg Rating: 3.9 (+0.1 vs prev week)
 - Cost: $524.31 (+$47 vs prev week, +10%)
 - Alerts: 1 critical, 2 high, 3 medium
 
 ### A/B Test Decisions
+
 ✅ PROMOTE: policy_suggestion v1.2.0 (rating: 4.1 vs 3.9)
 ❌ ROLLBACK: control_assessment v1.2.0 (rating: 3.4 vs 3.9)
 ⏳ CONTINUE: control_guidance v1.1.0 (need more data)
 
 ### Trends
+
 📈 Improving:
+
 - policy_suggestion: 3.9 → 4.1 (+0.2)
 - compliance_narrative: 4.0 → 4.2 (+0.2)
 
 📉 Declining:
+
 - control_assessment: 3.9 → 3.7 (-0.2)
   Root cause: Recent prompt change increased verbosity
 
 ### Action Items
+
 - [ ] @alice: Revise control_assessment v1.2.0 prompt
 - [ ] @bob: Deploy policy_suggestion v1.2.0 to 100%
 - [ ] @charlie: Start A/B test for risk_analysis v1.1.0
 
 ### Next Week Focus
+
 - Expert annotation sprint (50 samples per template)
 - Cost optimization review
 - Documentation updates
@@ -881,6 +935,7 @@ On-call: @alice
 ### When to Escalate
 
 **Escalate to AI Quality Lead when:**
+
 - Critical alert not resolved within 2 hours
 - Multiple templates degrading simultaneously
 - Suspected model/API issue affecting all templates
@@ -888,12 +943,14 @@ On-call: @alice
 - Regulatory/compliance concern
 
 **Escalate to Engineering Lead when:**
+
 - Database performance issues
 - Infrastructure problems
 - Need emergency deployment outside hours
 - Breaking changes required
 
 **Escalate to Executive Team when:**
+
 - Potential regulatory violation
 - Major PR/reputation issue
 - Cost overrun >$10k/month
@@ -916,11 +973,13 @@ Email: ai-quality-oncall@company.com (monitored 9am-5pm UTC)
 ## Appendix: Quick Reference Commands
 
 ### Check Current Alert Status
+
 ```bash
 curl -s https://api.company.com/ai/alerts/active | jq .
 ```
 
 ### Get Template Quality Metrics
+
 ```sql
 SELECT * FROM ai_quality_dashboard
 WHERE template_name = 'policy_suggestion'
@@ -928,6 +987,7 @@ WHERE template_name = 'policy_suggestion'
 ```
 
 ### Rollback to Previous Version
+
 ```sql
 UPDATE ai_prompt_templates
 SET traffic_percentage = 0, status = 'draft'
@@ -939,11 +999,13 @@ WHERE template_name = 'policy_suggestion' AND version = '1.1.0';
 ```
 
 ### Clear Template Cache
+
 ```typescript
 await cache.del("ai:policy_suggestion:*");
 ```
 
 ### Sample Recent Feedback
+
 ```sql
 SELECT * FROM ai_content_feedback
 WHERE ai_service = 'policy_suggestion'
@@ -959,6 +1021,7 @@ LIMIT 10;
 **Maintained By:** AI Quality Team
 **On-Call Rotation:** https://company.pagerduty.com/schedules/ai-quality
 **Related Docs:**
+
 - [AI Prompt Engineering Guide](./AI_PROMPT_ENGINEERING_GUIDE.md)
 - [AI A/B Testing Playbook](./AI_AB_TESTING_PLAYBOOK.md)
 - [AI Template Versioning](./AI_TEMPLATE_VERSIONING.md)

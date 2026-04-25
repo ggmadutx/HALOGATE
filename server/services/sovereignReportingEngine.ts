@@ -1,6 +1,6 @@
 /**
  * Sovereign Reporting Engine
- * 
+ *
  * Generates ESMA/ESEF-compliant sovereign reports with:
  * - Envelope encryption using client's BYOK keys
  * - iXBRL content generation with ESMA taxonomy tags
@@ -13,9 +13,9 @@ import { storage } from "../storage";
 import { byokService, ComplianceValidationError } from "./byokService";
 import { crossPortalEventService } from "./crossPortalEventService";
 import { logger } from "../logger";
-import type { 
-  InsertSovereignReport, 
-  SovereignReport, 
+import type {
+  InsertSovereignReport,
+  SovereignReport,
   InsertSovereignReportAuditLog,
   EsmaTaxonomyMapping,
 } from "@shared/schema";
@@ -26,7 +26,15 @@ export interface ESMAReportData {
   fiscalYear: string;
   reportingPeriod: string;
   byokKeyId?: number;
-  reportType: "esma_esef" | "mca_white_paper" | "dora_resilience" | "vasp_registration" | "travel_rule" | "carf_dac8" | "nca_passport" | "market_abuse";
+  reportType:
+    | "esma_esef"
+    | "mca_white_paper"
+    | "dora_resilience"
+    | "vasp_registration"
+    | "travel_rule"
+    | "carf_dac8"
+    | "nca_passport"
+    | "market_abuse";
   data: Record<string, unknown>;
   createdBy: string;
 }
@@ -59,7 +67,7 @@ class SovereignReportingEngine {
    */
   async generateReport(data: ESMAReportData): Promise<ReportGenerationResult> {
     const validationResult = await this.validateReportData(data);
-    
+
     const reportData: InsertSovereignReport = {
       organizationId: data.organizationId,
       reportType: data.reportType,
@@ -79,8 +87,13 @@ class SovereignReportingEngine {
 
     const report = await storage.createSovereignReport(reportData);
 
-    await this.logAuditEvent(report.id, "REPORT_CREATED", "report_lifecycle", 
-      `Created ${data.reportType} report: ${data.title}`, data.createdBy);
+    await this.logAuditEvent(
+      report.id,
+      "REPORT_CREATED",
+      "report_lifecycle",
+      `Created ${data.reportType} report: ${data.title}`,
+      data.createdBy,
+    );
 
     return {
       report,
@@ -108,12 +121,14 @@ class SovereignReportingEngine {
     }
 
     const mappings = await storage.getEsmaTaxonomyMappings(data.organizationId);
-    const requiredMappings = mappings.filter(m => m.isRequired);
-    
+    const requiredMappings = mappings.filter((m) => m.isRequired);
+
     for (const mapping of requiredMappings) {
       const value = this.getNestedValue(data.data, mapping.internalFieldPath);
       if (value === undefined || value === null) {
-        errors.push(`Required field missing: ${mapping.internalFieldName} (${mapping.esmaTaxonomyTag})`);
+        errors.push(
+          `Required field missing: ${mapping.internalFieldName} (${mapping.esmaTaxonomyTag})`,
+        );
       }
     }
 
@@ -137,26 +152,26 @@ class SovereignReportingEngine {
    */
   async validateCalculationLinkbase(data: ESMAReportData): Promise<boolean> {
     const rules = await storage.getCalculationLinkbaseRules(data.reportType);
-    
+
     for (const rule of rules) {
       if (!rule.isActive) continue;
-      
-      const leftValues = rule.leftSideTags.map(tag => 
-        this.extractNumericValue(data.data, tag)
-      ).filter(v => v !== null);
-      
-      const rightValues = rule.rightSideTags.map(tag => 
-        this.extractNumericValue(data.data, tag)
-      ).filter(v => v !== null);
+
+      const leftValues = rule.leftSideTags
+        .map((tag) => this.extractNumericValue(data.data, tag))
+        .filter((v) => v !== null);
+
+      const rightValues = rule.rightSideTags
+        .map((tag) => this.extractNumericValue(data.data, tag))
+        .filter((v) => v !== null);
 
       if (leftValues.length > 0 && rightValues.length > 0) {
         const leftSum = leftValues.reduce((a, b) => a! + b!, 0)!;
         const rightSum = rightValues.reduce((a, b) => a! + b!, 0)!;
         const tolerance = parseFloat(rule.tolerancePercent?.toString() || "0") / 100;
-        
+
         const difference = Math.abs(leftSum - rightSum);
         const maxValue = Math.max(Math.abs(leftSum), Math.abs(rightSum));
-        
+
         if (maxValue > 0 && difference / maxValue > tolerance) {
           if (rule.severity === "error") {
             return false;
@@ -164,7 +179,7 @@ class SovereignReportingEngine {
         }
       }
     }
-    
+
     return true;
   }
 
@@ -179,7 +194,7 @@ class SovereignReportingEngine {
 
     const metadata = report.metadata as Record<string, any>;
     const sourceData = metadata?.sourceData || {};
-    
+
     const mappings = await storage.getEsmaTaxonomyMappings(report.organizationId);
 
     const ixbrlContent = this.buildIXBRLDocument(report, sourceData, mappings);
@@ -191,8 +206,13 @@ class SovereignReportingEngine {
       status: "validated",
     });
 
-    await this.logAuditEvent(reportId, "IXBRL_GENERATED", "content_generation",
-      `Generated iXBRL content (hash: ${ixbrlHash.substring(0, 16)}...)`, undefined);
+    await this.logAuditEvent(
+      reportId,
+      "IXBRL_GENERATED",
+      "content_generation",
+      `Generated iXBRL content (hash: ${ixbrlHash.substring(0, 16)}...)`,
+      undefined,
+    );
 
     return ixbrlContent;
   }
@@ -201,22 +221,22 @@ class SovereignReportingEngine {
    * Build the iXBRL XHTML document
    */
   private buildIXBRLDocument(
-    report: SovereignReport, 
+    report: SovereignReport,
     data: Record<string, unknown>,
-    mappings: EsmaTaxonomyMapping[]
+    mappings: EsmaTaxonomyMapping[],
   ): string {
     const timestamp = new Date().toISOString();
-    
+
     const factElements = mappings
-      .filter(m => m.isActive)
-      .map(mapping => {
+      .filter((m) => m.isActive)
+      .map((mapping) => {
         const value = this.getNestedValue(data, mapping.internalFieldPath);
         if (value === undefined || value === null) return "";
-        
+
         const formattedValue = this.formatValueForIXBRL(value, mapping.dataType);
         return this.createIXBRLFact(mapping, formattedValue, timestamp);
       })
-      .filter(el => el.length > 0)
+      .filter((el) => el.length > 0)
       .join("\n        ");
 
     return `<?xml version="1.0" encoding="UTF-8"?>
@@ -282,7 +302,7 @@ class SovereignReportingEngine {
   private createIXBRLFact(mapping: EsmaTaxonomyMapping, value: string, timestamp: string): string {
     const contextRef = `ctx_${new Date().getFullYear()}`;
     const unitRef = mapping.dataType === "monetary" ? "unit_EUR" : "unit_pure";
-    
+
     if (mapping.dataType === "monetary" || mapping.dataType === "decimal") {
       return `<ix:nonFraction name="esma:${mapping.esmaTaxonomyTag}" 
                 contextRef="${contextRef}" 
@@ -309,18 +329,16 @@ class SovereignReportingEngine {
     }
 
     if (!report.byokKeyId) {
-      throw new ComplianceValidationError(
-        "No BYOK key associated with report",
-        "NO_BYOK_KEY",
-        { reportId }
-      );
+      throw new ComplianceValidationError("No BYOK key associated with report", "NO_BYOK_KEY", {
+        reportId,
+      });
     }
 
     if (!report.ixbrlContent) {
       throw new ComplianceValidationError(
         "Report has no iXBRL content to encrypt",
         "NO_IXBRL_CONTENT",
-        { reportId }
+        { reportId },
       );
     }
 
@@ -332,8 +350,13 @@ class SovereignReportingEngine {
       Purpose: "SovereignReporting",
     };
 
-    const { encryptedData, encryptedDek, iv, authTag, encryptionContext: ctx } = 
-      await byokService.envelopeEncrypt(report.byokKeyId, plaintext, encryptionContext);
+    const {
+      encryptedData,
+      encryptedDek,
+      iv,
+      authTag,
+      encryptionContext: ctx,
+    } = await byokService.envelopeEncrypt(report.byokKeyId, plaintext, encryptionContext);
 
     const encryptedBlob = JSON.stringify({
       encryptedData: encryptedData.toString("base64"),
@@ -348,8 +371,13 @@ class SovereignReportingEngine {
       status: "pending_signature",
     });
 
-    await this.logAuditEvent(reportId, "REPORT_ENCRYPTED", "security",
-      `Report encrypted with BYOK key ${report.byokKeyId}`, performedBy);
+    await this.logAuditEvent(
+      reportId,
+      "REPORT_ENCRYPTED",
+      "security",
+      `Report encrypted with BYOK key ${report.byokKeyId}`,
+      performedBy,
+    );
   }
 
   /**
@@ -362,11 +390,9 @@ class SovereignReportingEngine {
     }
 
     if (!report.byokKeyId) {
-      throw new ComplianceValidationError(
-        "No BYOK key associated with report",
-        "NO_BYOK_KEY",
-        { reportId }
-      );
+      throw new ComplianceValidationError("No BYOK key associated with report", "NO_BYOK_KEY", {
+        reportId,
+      });
     }
 
     const contentToSign = report.ixbrlContent || report.encryptedDataBlobPath || "";
@@ -374,18 +400,27 @@ class SovereignReportingEngine {
 
     const key = await storage.getByokClientKey(report.byokKeyId);
     if (!key) {
-      throw new ComplianceValidationError("BYOK key not found", "KEY_NOT_FOUND", { keyId: report.byokKeyId });
+      throw new ComplianceValidationError("BYOK key not found", "KEY_NOT_FOUND", {
+        keyId: report.byokKeyId,
+      });
     }
 
     let signatureValue = "";
     let signatureAlgorithm = "SHA256withRSA";
-    
+
     if (key.supportsSigning) {
-      const { signature, algorithm } = await byokService.signDocument(report.byokKeyId, documentHash, signedBy);
+      const { signature, algorithm } = await byokService.signDocument(
+        report.byokKeyId,
+        documentHash,
+        signedBy,
+      );
       signatureValue = signature.toString("base64");
       signatureAlgorithm = algorithm;
     } else {
-      signatureValue = crypto.createHmac("sha256", documentHash).update(contentToSign).digest("base64");
+      signatureValue = crypto
+        .createHmac("sha256", documentHash)
+        .update(contentToSign)
+        .digest("base64");
       signatureAlgorithm = "HMAC-SHA256";
     }
 
@@ -409,22 +444,29 @@ class SovereignReportingEngine {
     });
 
     // [Neural Bridge] Finalized sovereign reports trigger the Sovereignty Bridge
-    crossPortalEventService.emitCrossBorderSignal({
-      orgProfileId: "tenant_scoped", // Mapped via organizationId in production
-      sourceControlId: "ISO-27001-A.18.2.3", // Protection through Audits
-      sourceJurisdiction: "Global",
-      payload: { 
-        type: "SOVEREIGN_REPORT_FINALIZED",
-        reportId,
-        reportType: report.reportType,
-        fiscalYear: report.fiscalYear,
-        signedBy
-      },
-      severity: "low"
-    }).catch(err => logger.error("[NeuralBridge] Failed to emit Sovereign Report signal:", err));
+    crossPortalEventService
+      .emitCrossBorderSignal({
+        orgProfileId: "tenant_scoped", // Mapped via organizationId in production
+        sourceControlId: "ISO-27001-A.18.2.3", // Protection through Audits
+        sourceJurisdiction: "Global",
+        payload: {
+          type: "SOVEREIGN_REPORT_FINALIZED",
+          reportId,
+          reportType: report.reportType,
+          fiscalYear: report.fiscalYear,
+          signedBy,
+        },
+        severity: "low",
+      })
+      .catch((err) => logger.error("[NeuralBridge] Failed to emit Sovereign Report signal:", err));
 
-    await this.logAuditEvent(reportId, "REPORT_SIGNED", "signature",
-      `Report signed using ${signatureAlgorithm}`, signedBy);
+    await this.logAuditEvent(
+      reportId,
+      "REPORT_SIGNED",
+      "signature",
+      `Report signed using ${signatureAlgorithm}`,
+      signedBy,
+    );
   }
 
   /**
@@ -440,7 +482,7 @@ class SovereignReportingEngine {
       throw new ComplianceValidationError(
         "Report must be signed before submission",
         "REPORT_NOT_SIGNED",
-        { currentStatus: report.status }
+        { currentStatus: report.status },
       );
     }
 
@@ -455,8 +497,13 @@ class SovereignReportingEngine {
       status: "submitted",
     });
 
-    await this.logAuditEvent(reportId, "REPORT_SUBMITTED", "submission",
-      `Report submitted to ${ncaCode} (Submission ID: ${submissionId})`, submittedBy);
+    await this.logAuditEvent(
+      reportId,
+      "REPORT_SUBMITTED",
+      "submission",
+      `Report submitted to ${ncaCode} (Submission ID: ${submissionId})`,
+      submittedBy,
+    );
   }
 
   /**
@@ -478,7 +525,7 @@ class SovereignReportingEngine {
     eventType: string,
     eventCategory: string,
     description: string,
-    performedBy?: string
+    performedBy?: string,
   ): Promise<void> {
     const logEntry: InsertSovereignReportAuditLog = {
       reportId,
@@ -506,16 +553,16 @@ class SovereignReportingEngine {
 
   private formatValueForIXBRL(value: unknown, dataType: string): string {
     if (value === null || value === undefined) return "";
-    
+
     if (dataType === "monetary" || dataType === "decimal") {
       const num = parseFloat(String(value));
       return isNaN(num) ? "0" : num.toFixed(2);
     }
-    
+
     if (dataType === "date" && value instanceof Date) {
       return value.toISOString().split("T")[0];
     }
-    
+
     return String(value);
   }
 

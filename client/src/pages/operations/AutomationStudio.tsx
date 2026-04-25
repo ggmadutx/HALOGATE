@@ -10,12 +10,13 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import {
- Table,
- TableBody,
- TableCell,
- TableHead,
- TableHeader,
- TableRow} from "@/components/ui/table";
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   Activity,
   AlertTriangle,
@@ -53,7 +54,7 @@ import {
   ClipboardList,
   Target,
   UserCheck,
-  Scale
+  Scale,
 } from "lucide-react";
 import { StatGrid, RoundedStatCard } from "@/components/ui/rounded-stat-card";
 import { Link } from "wouter";
@@ -62,7 +63,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
 
-type WorkflowStatus = "active" | "paused" | "error" | "draft" | "in_progress" | "completed" | "cancelled";
+type WorkflowStatus =
+  | "active"
+  | "paused"
+  | "error"
+  | "draft"
+  | "in_progress"
+  | "completed"
+  | "cancelled";
 type TriggerType = "scheduled" | "event" | "manual" | "api";
 type ConnectorStatus = "connected" | "disconnected" | "error" | "pending";
 
@@ -106,29 +114,86 @@ function getStatusBadge(status: WorkflowStatus) {
   switch (status) {
     case "active":
     case "in_progress":
-      return <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30" data-testid="badge-status-active">Active</Badge>;
+      return (
+        <Badge
+          variant="outline"
+          className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+          data-testid="badge-status-active"
+        >
+          Active
+        </Badge>
+      );
     case "completed":
-      return <Badge variant="outline" className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30" data-testid="badge-status-completed">Completed</Badge>;
+      return (
+        <Badge
+          variant="outline"
+          className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30"
+          data-testid="badge-status-completed"
+        >
+          Completed
+        </Badge>
+      );
     case "paused":
-      return <Badge variant="outline" className="bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border-yellow-500/30" data-testid="badge-status-paused">Paused</Badge>;
+      return (
+        <Badge
+          variant="outline"
+          className="bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border-yellow-500/30"
+          data-testid="badge-status-paused"
+        >
+          Paused
+        </Badge>
+      );
     case "error":
-      return <Badge variant="outline" className="bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/30" data-testid="badge-status-error">Error</Badge>;
+      return (
+        <Badge
+          variant="outline"
+          className="bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/30"
+          data-testid="badge-status-error"
+        >
+          Error
+        </Badge>
+      );
     case "cancelled":
-      return <Badge variant="outline" className="bg-gray-500/10 text-gray-600 dark:text-gray-400 border-gray-500/30" data-testid="badge-status-cancelled">Cancelled</Badge>;
+      return (
+        <Badge
+          variant="outline"
+          className="bg-gray-500/10 text-gray-600 dark:text-gray-400 border-gray-500/30"
+          data-testid="badge-status-cancelled"
+        >
+          Cancelled
+        </Badge>
+      );
     case "draft":
-      return <Badge variant="outline" className="bg-gray-500/10 text-gray-600 dark:text-gray-400 border-gray-500/30" data-testid="badge-status-draft">Draft</Badge>;
+      return (
+        <Badge
+          variant="outline"
+          className="bg-gray-500/10 text-gray-600 dark:text-gray-400 border-gray-500/30"
+          data-testid="badge-status-draft"
+        >
+          Draft
+        </Badge>
+      );
     default:
-      return <Badge variant="outline" data-testid="badge-status-unknown">{status}</Badge>;
+      return (
+        <Badge variant="outline" data-testid="badge-status-unknown">
+          {status}
+        </Badge>
+      );
   }
 }
 
 function getTriggerIcon(type: TriggerType) {
   switch (type) {
-    case "scheduled": return <Calendar className="h-4 w-4" />;
-    case "event": return <Zap className="h-4 w-4" />;
-    case "manual": return <Play className="h-4 w-4" />;
-    case "api": return <Link2 className="h-4 w-4" />;
-    default: return <WorkflowIcon className="h-4 w-4" />;
+    case "scheduled":
+      return <Calendar className="h-4 w-4" />;
+    case "event":
+      return <Zap className="h-4 w-4" />;
+    case "manual":
+      return <Play className="h-4 w-4" />;
+    case "api":
+      return <Link2 className="h-4 w-4" />;
+    default:
+      return <WorkflowIcon className="h-4 w-4" />;
   }
 }
 
@@ -154,15 +219,25 @@ export default function AutomationStudio() {
   const { toast } = useToast();
 
   // Queries
-  const { data: defData, isLoading: isLoadingDefs } = useQuery<{ definitions: WorkflowDefinition[], total: number }>({
+  const { data: defData, isLoading: isLoadingDefs } = useQuery<{
+    definitions: WorkflowDefinition[];
+    total: number;
+  }>({
     queryKey: ["/api/workflows/definitions"],
   });
 
-  const { data: instData, isLoading: isLoadingInsts } = useQuery<{ instances: WorkflowInstance[], total: number }>({
+  const { data: instData, isLoading: isLoadingInsts } = useQuery<{
+    instances: WorkflowInstance[];
+    total: number;
+  }>({
     queryKey: ["/api/workflows/instances"],
   });
 
-  const { data: tplData, isLoading: isLoadingTpl } = useQuery<{ templates: WorkflowTemplate[], total: number, categories: string[] }>({
+  const { data: tplData, isLoading: isLoadingTpl } = useQuery<{
+    templates: WorkflowTemplate[];
+    total: number;
+    categories: string[];
+  }>({
     queryKey: ["/api/workflows/templates"],
   });
 
@@ -183,7 +258,7 @@ export default function AutomationStudio() {
     },
     onError: (error: any) => {
       toast({ variant: "destructive", title: "Execution Failed", description: error.message });
-    }
+    },
   });
 
   const refreshMutation = useMutation({
@@ -197,23 +272,25 @@ export default function AutomationStudio() {
     },
     onSuccess: () => {
       toast({ title: "Studio Synchronized", description: "Real-time workflow data refreshed." });
-    }
+    },
   });
 
   // Filters
   const filteredWorkflows = useMemo(() => {
     if (!defData?.definitions) return [];
-    return defData.definitions.filter(w => 
-      w.name.toLowerCase().includes(workflowSearch.toLowerCase()) ||
-      w.description.toLowerCase().includes(workflowSearch.toLowerCase())
+    return defData.definitions.filter(
+      (w) =>
+        w.name.toLowerCase().includes(workflowSearch.toLowerCase()) ||
+        w.description.toLowerCase().includes(workflowSearch.toLowerCase()),
     );
   }, [defData, workflowSearch]);
 
   const filteredTemplates = useMemo(() => {
     if (!tplData?.templates) return [];
-    return tplData.templates.filter(t => {
-      const matchesSearch = t.name.toLowerCase().includes(templateSearch.toLowerCase()) ||
-                            t.description.toLowerCase().includes(templateSearch.toLowerCase());
+    return tplData.templates.filter((t) => {
+      const matchesSearch =
+        t.name.toLowerCase().includes(templateSearch.toLowerCase()) ||
+        t.description.toLowerCase().includes(templateSearch.toLowerCase());
       const matchesCategory = categoryFilter === "all" || t.category === categoryFilter;
       return matchesSearch && matchesCategory;
     });
@@ -224,14 +301,42 @@ export default function AutomationStudio() {
     completionRate: 0,
     avgDurationHours: 0,
     inProgressCount: 0,
-    failedCount: 0
+    failedCount: 0,
   };
 
   const connectors = [
-    { id: "c1", name: "Salesforce", status: "connected", category: "CRM", lastSync: "5m ago", icon: Database },
-    { id: "c2", name: "Slack", status: "connected", category: "Auth", lastSync: "1m ago", icon: MessageSquare },
-    { id: "c3", name: "Jira", status: "connected", category: "Ops", lastSync: "10m ago", icon: ClipboardList },
-    { id: "c4", name: "AWS S3", status: "connected", category: "Cloud", lastSync: "2m ago", icon: Server },
+    {
+      id: "c1",
+      name: "Salesforce",
+      status: "connected",
+      category: "CRM",
+      lastSync: "5m ago",
+      icon: Database,
+    },
+    {
+      id: "c2",
+      name: "Slack",
+      status: "connected",
+      category: "Auth",
+      lastSync: "1m ago",
+      icon: MessageSquare,
+    },
+    {
+      id: "c3",
+      name: "Jira",
+      status: "connected",
+      category: "Ops",
+      lastSync: "10m ago",
+      icon: ClipboardList,
+    },
+    {
+      id: "c4",
+      name: "AWS S3",
+      status: "connected",
+      category: "Cloud",
+      lastSync: "2m ago",
+      icon: Server,
+    },
   ];
 
   if (isLoadingDefs || isLoadingInsts || isLoadingTpl) {
@@ -239,7 +344,9 @@ export default function AutomationStudio() {
       <div className="flex-1 space-y-6 p-8">
         <Skeleton className="h-12 w-1/4" />
         <StatGrid columns={4}>
-          {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24 w-full" />)}
+          {[1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-24 w-full" />
+          ))}
         </StatGrid>
         <div className="space-y-4">
           <Skeleton className="h-10 w-full" />
@@ -253,27 +360,34 @@ export default function AutomationStudio() {
     <div className="flex-1 space-y-6" data-testid="automation-studio-page">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-emerald-400 to-blue-500 bg-clip-text text-transparent" data-testid="text-page-title">
+          <h1
+            className="text-3xl font-bold tracking-tight bg-gradient-to-r from-emerald-400 to-blue-500 bg-clip-text text-transparent"
+            data-testid="text-page-title"
+          >
             Automation Studio
           </h1>
-          <p className="text-muted-foreground">Orchestrating autonomous compliance workflows across the Sovereignty Mesh</p>
+          <p className="text-muted-foreground">
+            Orchestrating autonomous compliance workflows across the Sovereignty Mesh
+          </p>
         </div>
         <div className="flex items-center gap-3">
-          <Button 
-            variant="outline" 
-            data-testid="button-refresh" 
+          <Button
+            variant="outline"
+            data-testid="button-refresh"
             onClick={() => refreshMutation.mutate()}
             disabled={refreshMutation.isPending}
             className="hover:scale-105 transition-transform"
           >
-            <RefreshCw className={cn("h-4 w-4 mr-2", refreshMutation.isPending && "animate-spin")} />
+            <RefreshCw
+              className={cn("h-4 w-4 mr-2", refreshMutation.isPending && "animate-spin")}
+            />
             Real-time Sync
           </Button>
-          <Button 
-            data-testid="button-create-workflow" 
+          <Button
+            data-testid="button-create-workflow"
             className="bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-500/20"
           >
-            <Plus className="h-4 w-4 mr-2" /> 
+            <Plus className="h-4 w-4 mr-2" />
             Build Workflow
           </Button>
         </div>
@@ -282,7 +396,7 @@ export default function AutomationStudio() {
       <StatGrid columns={4}>
         <RoundedStatCard
           label="Active Automations"
-          value={defData?.definitions.filter(d => d.isActive).length || 0}
+          value={defData?.definitions.filter((d) => d.isActive).length || 0}
           subtitle="Ready for execution"
           icon={WorkflowIcon}
           testId="metric-active-workflows"
@@ -316,7 +430,12 @@ export default function AutomationStudio() {
         />
       </StatGrid>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4" data-testid="automation-tabs">
+      <Tabs
+        value={activeTab}
+        onValueChange={setActiveTab}
+        className="space-y-4"
+        data-testid="automation-tabs"
+      >
         <TabsList className="bg-muted/50 p-1 border">
           <TabsTrigger value="dashboard" className="data-[state=active]:bg-background">
             <LayoutDashboard className="h-4 w-4 mr-2" /> Dashboard
@@ -373,19 +492,25 @@ export default function AutomationStudio() {
                 <CardDescription>Manually initiate critical flows</CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
-                {defData?.definitions.filter(d => d.triggerType === "manual").slice(0, 3).map(flow => (
-                  <div key={flow.id} className="flex items-center justify-between p-2 rounded-lg border bg-background/50">
-                    <span className="text-sm font-medium">{flow.name}</span>
-                    <Button 
-                      size="sm" 
-                      variant="ghost" 
-                      onClick={() => runMutation.mutate(flow.id)}
-                      disabled={runMutation.isPending}
+                {defData?.definitions
+                  .filter((d) => d.triggerType === "manual")
+                  .slice(0, 3)
+                  .map((flow) => (
+                    <div
+                      key={flow.id}
+                      className="flex items-center justify-between p-2 rounded-lg border bg-background/50"
                     >
-                      <Play className="h-3 w-3 mr-2 text-emerald-500" /> Run
-                    </Button>
-                  </div>
-                ))}
+                      <span className="text-sm font-medium">{flow.name}</span>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => runMutation.mutate(flow.id)}
+                        disabled={runMutation.isPending}
+                      >
+                        <Play className="h-3 w-3 mr-2 text-emerald-500" /> Run
+                      </Button>
+                    </div>
+                  ))}
               </CardContent>
             </Card>
           </div>
@@ -411,16 +536,22 @@ export default function AutomationStudio() {
                       <TableCell className="font-medium">{inst.name}</TableCell>
                       <TableCell>{getStatusBadge(inst.status)}</TableCell>
                       <TableCell className="text-xs text-muted-foreground">
-                        {inst.startedAt ? `${formatDistanceToNow(new Date(inst.startedAt))} ago` : "N/A"}
+                        {inst.startedAt
+                          ? `${formatDistanceToNow(new Date(inst.startedAt))} ago`
+                          : "N/A"}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button variant="ghost" size="sm">Details</Button>
+                        <Button variant="ghost" size="sm">
+                          Details
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}
                   {(!instData?.instances || instData.instances.length === 0) && (
                     <TableRow>
-                      <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">No active instances</TableCell>
+                      <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
+                        No active instances
+                      </TableCell>
                     </TableRow>
                   )}
                 </TableBody>
@@ -431,7 +562,7 @@ export default function AutomationStudio() {
 
         <TabsContent value="workflows" className="space-y-4">
           <div className="flex items-center gap-4">
-             <div className="relative flex-1">
+            <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search definitions..."
@@ -459,7 +590,9 @@ export default function AutomationStudio() {
                       <TableCell>
                         <div className="space-y-1">
                           <p className="font-semibold">{flow.name}</p>
-                          <p className="text-xs text-muted-foreground truncate max-w-[300px]">{flow.description}</p>
+                          <p className="text-xs text-muted-foreground truncate max-w-[300px]">
+                            {flow.description}
+                          </p>
                         </div>
                       </TableCell>
                       <TableCell>
@@ -469,21 +602,26 @@ export default function AutomationStudio() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className="text-[10px] uppercase font-bold tracking-wider">
+                        <Badge
+                          variant="outline"
+                          className="text-[10px] uppercase font-bold tracking-wider"
+                        >
                           {flow.category}
                         </Badge>
                       </TableCell>
                       <TableCell>
                         {flow.isActive ? (
-                          <Badge className="bg-emerald-500/20 text-emerald-600 border-emerald-500/30">Active</Badge>
+                          <Badge className="bg-emerald-500/20 text-emerald-600 border-emerald-500/30">
+                            Active
+                          </Badge>
                         ) : (
                           <Badge variant="secondary">Inactive</Badge>
                         )}
                       </TableCell>
                       <TableCell className="text-right space-x-2">
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => runMutation.mutate(flow.id)}
                           disabled={runMutation.isPending}
                         >
@@ -497,7 +635,9 @@ export default function AutomationStudio() {
                   ))}
                   {filteredWorkflows.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">No definitions found</TableCell>
+                      <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                        No definitions found
+                      </TableCell>
                     </TableRow>
                   )}
                 </TableBody>
@@ -519,15 +659,24 @@ export default function AutomationStudio() {
                     <p className="text-xs text-muted-foreground">{conn.category}</p>
                   </div>
                 </div>
-                <Badge variant="outline" className="text-[10px] bg-emerald-500/5 text-emerald-600 border-emerald-500/20 px-1.5 py-0">CONNECTED</Badge>
+                <Badge
+                  variant="outline"
+                  className="text-[10px] bg-emerald-500/5 text-emerald-600 border-emerald-500/20 px-1.5 py-0"
+                >
+                  CONNECTED
+                </Badge>
               </CardHeader>
               <CardContent className="pt-2 space-y-3">
-                <p className="text-xs text-muted-foreground">Connected systems and real-time syncing enabled for this corridor.</p>
+                <p className="text-xs text-muted-foreground">
+                  Connected systems and real-time syncing enabled for this corridor.
+                </p>
                 <div className="flex justify-between text-xs">
                   <span className="text-muted-foreground">Last synchronized</span>
                   <span className="font-semibold">{conn.lastSync}</span>
                 </div>
-                <Button variant="outline" size="sm" className="w-full text-xs h-8">Modify Configuration</Button>
+                <Button variant="outline" size="sm" className="w-full text-xs h-8">
+                  Modify Configuration
+                </Button>
               </CardContent>
             </Card>
           ))}
@@ -539,39 +688,61 @@ export default function AutomationStudio() {
               <CardTitle className="flex items-center gap-2">
                 <Activity className="h-5 w-5" /> Orchestration Audit Trail
               </CardTitle>
-              <CardDescription>Detailed history of platform-wide automated signaling</CardDescription>
+              <CardDescription>
+                Detailed history of platform-wide automated signaling
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <ScrollArea className="h-[500px] pr-4">
                 <div className="space-y-4">
                   {instData?.instances.map((log) => (
-                    <div key={log.id} className="flex items-start justify-between p-4 rounded-xl border bg-card hover:bg-accent/5 transition-colors">
+                    <div
+                      key={log.id}
+                      className="flex items-start justify-between p-4 rounded-xl border bg-card hover:bg-accent/5 transition-colors"
+                    >
                       <div className="flex gap-4">
-                        <div className={cn(
-                          "mt-1 p-2 rounded-lg",
-                          log.status === "completed" ? "bg-emerald-500/10 text-emerald-500" :
-                          log.status === "error" || log.status === "cancelled" ? "bg-red-500/10 text-red-500" : "bg-blue-500/10 text-blue-500"
-                        )}>
-                          {log.status === "completed" ? <CheckCircle className="h-4 w-4" /> :
-                           log.status === "error" || log.status === "cancelled" ? <XCircle className="h-4 w-4" /> : <RefreshCw className="h-4 w-4 animate-spin" />}
+                        <div
+                          className={cn(
+                            "mt-1 p-2 rounded-lg",
+                            log.status === "completed"
+                              ? "bg-emerald-500/10 text-emerald-500"
+                              : log.status === "error" || log.status === "cancelled"
+                                ? "bg-red-500/10 text-red-500"
+                                : "bg-blue-500/10 text-blue-500",
+                          )}
+                        >
+                          {log.status === "completed" ? (
+                            <CheckCircle className="h-4 w-4" />
+                          ) : log.status === "error" || log.status === "cancelled" ? (
+                            <XCircle className="h-4 w-4" />
+                          ) : (
+                            <RefreshCw className="h-4 w-4 animate-spin" />
+                          )}
                         </div>
                         <div className="space-y-1">
                           <p className="text-sm font-bold">{log.name}</p>
                           <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                            <span className="flex items-center gap-1"><UserCheck className="h-3 w-3" /> System Agent</span>
-                            <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> 
-                              {log.startedAt ? `Started ${formatDistanceToNow(new Date(log.startedAt))} ago` : "N/A"}
+                            <span className="flex items-center gap-1">
+                              <UserCheck className="h-3 w-3" /> System Agent
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <Clock className="h-3 w-3" />
+                              {log.startedAt
+                                ? `Started ${formatDistanceToNow(new Date(log.startedAt))} ago`
+                                : "N/A"}
                             </span>
                           </div>
                         </div>
                       </div>
-                      <Badge variant="outline" className="capitalize text-[10px] pr-2">{log.status}</Badge>
+                      <Badge variant="outline" className="capitalize text-[10px] pr-2">
+                        {log.status}
+                      </Badge>
                     </div>
                   ))}
-                   {(!instData?.instances || instData.instances.length === 0) && (
+                  {(!instData?.instances || instData.instances.length === 0) && (
                     <div className="text-center py-12 text-muted-foreground">
-                       <WorkflowIcon className="h-12 w-12 mx-auto mb-4 opacity-20" />
-                       <p>No execution history available</p>
+                      <WorkflowIcon className="h-12 w-12 mx-auto mb-4 opacity-20" />
+                      <p>No execution history available</p>
                     </div>
                   )}
                 </div>
@@ -592,19 +763,19 @@ export default function AutomationStudio() {
               />
             </div>
             <div className="flex gap-2">
-              <Button 
-                variant={categoryFilter === "all" ? "default" : "outline"} 
-                size="sm" 
+              <Button
+                variant={categoryFilter === "all" ? "default" : "outline"}
+                size="sm"
                 onClick={() => setCategoryFilter("all")}
                 className="h-8 text-xs"
               >
                 All
               </Button>
-              {tplData?.categories.map(cat => (
-                <Button 
-                  key={cat} 
-                  variant={categoryFilter === cat ? "default" : "outline"} 
-                  size="sm" 
+              {tplData?.categories.map((cat) => (
+                <Button
+                  key={cat}
+                  variant={categoryFilter === cat ? "default" : "outline"}
+                  size="sm"
                   onClick={() => setCategoryFilter(cat)}
                   className="h-8 text-xs capitalize"
                 >
@@ -614,24 +785,39 @@ export default function AutomationStudio() {
             </div>
           </div>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {filteredTemplates.map(tpl => (
-              <Card key={tpl.id} className="group hover:border-emerald-500/50 transition-colors bg-card/50">
+            {filteredTemplates.map((tpl) => (
+              <Card
+                key={tpl.id}
+                className="group hover:border-emerald-500/50 transition-colors bg-card/50"
+              >
                 <CardHeader>
-                   <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center justify-between mb-2">
                     <div className="p-2 bg-emerald-500/10 rounded-lg">
                       {getCategoryIcon(tpl.category)}
                     </div>
-                    {tpl.popular && <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/30 text-[9px] px-1">POPULAR</Badge>}
+                    {tpl.popular && (
+                      <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/30 text-[9px] px-1">
+                        POPULAR
+                      </Badge>
+                    )}
                   </div>
                   <CardTitle className="text-base">{tpl.name}</CardTitle>
-                  <CardDescription className="text-xs line-clamp-2">{tpl.description}</CardDescription>
+                  <CardDescription className="text-xs line-clamp-2">
+                    {tpl.description}
+                  </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1"><WorkflowIcon className="h-3 w-3" /> {tpl.steps?.length || 0} Steps</span>
-                    <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {tpl.estimatedTime}</span>
+                    <span className="flex items-center gap-1">
+                      <WorkflowIcon className="h-3 w-3" /> {tpl.steps?.length || 0} Steps
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Clock className="h-3 w-3" /> {tpl.estimatedTime}
+                    </span>
                   </div>
-                  <Button className="w-full h-8 text-xs bg-emerald-600 hover:bg-emerald-500">Deploy Template</Button>
+                  <Button className="w-full h-8 text-xs bg-emerald-600 hover:bg-emerald-500">
+                    Deploy Template
+                  </Button>
                 </CardContent>
               </Card>
             ))}

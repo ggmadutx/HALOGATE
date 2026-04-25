@@ -43,11 +43,36 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
 const reportTypes = [
-  { value: "compliance_summary", label: "Compliance Summary", icon: BarChart3, description: "Overall compliance status, scores, and trends" },
-  { value: "dsar_status", label: "DSAR Status Report", icon: FileCheck, description: "Data subject access request statistics and SLA compliance" },
-  { value: "training_progress", label: "Training Progress", icon: BookOpen, description: "Employee training completion rates and certifications" },
-  { value: "incident_report", label: "Incident Report", icon: AlertTriangle, description: "Security incidents, breaches, and remediation status" },
-  { value: "audit_log", label: "Audit Log Export", icon: FileText, description: "System activity and access logs for audit purposes" },
+  {
+    value: "compliance_summary",
+    label: "Compliance Summary",
+    icon: BarChart3,
+    description: "Overall compliance status, scores, and trends",
+  },
+  {
+    value: "dsar_status",
+    label: "DSAR Status Report",
+    icon: FileCheck,
+    description: "Data subject access request statistics and SLA compliance",
+  },
+  {
+    value: "training_progress",
+    label: "Training Progress",
+    icon: BookOpen,
+    description: "Employee training completion rates and certifications",
+  },
+  {
+    value: "incident_report",
+    label: "Incident Report",
+    icon: AlertTriangle,
+    description: "Security incidents, breaches, and remediation status",
+  },
+  {
+    value: "audit_log",
+    label: "Audit Log Export",
+    icon: FileText,
+    description: "System activity and access logs for audit purposes",
+  },
 ];
 
 const filterOptions = {
@@ -137,25 +162,27 @@ const columnOptions = {
   ],
 };
 
-const reportBuilderSchema = z.object({
-  reportType: z.string().min(1, "Please select a report type"),
-  format: z.enum(["pdf", "csv", "excel"]),
-  dateFrom: z.date().optional(),
-  dateTo: z.date().optional(),
-  filters: z.array(z.string()).default([]),
-  columns: z.array(z.string()).default([]),
-}).refine(
-  (data) => {
-    if (data.dateFrom && data.dateTo) {
-      return data.dateTo >= data.dateFrom;
-    }
-    return true;
-  },
-  {
-    message: "End date must be on or after the start date",
-    path: ["dateTo"],
-  }
-);
+const reportBuilderSchema = z
+  .object({
+    reportType: z.string().min(1, "Please select a report type"),
+    format: z.enum(["pdf", "csv", "excel"]),
+    dateFrom: z.date().optional(),
+    dateTo: z.date().optional(),
+    filters: z.array(z.string()).default([]),
+    columns: z.array(z.string()).default([]),
+  })
+  .refine(
+    (data) => {
+      if (data.dateFrom && data.dateTo) {
+        return data.dateTo >= data.dateFrom;
+      }
+      return true;
+    },
+    {
+      message: "End date must be on or after the start date",
+      path: ["dateTo"],
+    },
+  );
 
 type ReportBuilderFormValues = z.infer<typeof reportBuilderSchema>;
 
@@ -249,14 +276,14 @@ export default function ReportBuilder() {
       });
       if (values.dateFrom) params.append("dateFrom", values.dateFrom.toISOString());
       if (values.dateTo) params.append("dateTo", values.dateTo.toISOString());
-      values.filters.forEach(f => params.append("filters", f));
+      values.filters.forEach((f) => params.append("filters", f));
 
       const response = await fetch(`/api/reports/preview?${params.toString()}`, {
         credentials: "include",
       });
-      
+
       if (!response.ok) throw new Error("Failed to fetch preview");
-      
+
       const data = await response.json();
       setPreviewData({
         reportType: values.reportType,
@@ -291,7 +318,7 @@ export default function ReportBuilder() {
   };
 
   const getReportTypeIcon = (type: string) => {
-    const reportType = reportTypes.find(r => r.value === type);
+    const reportType = reportTypes.find((r) => r.value === type);
     if (!reportType) return FileText;
     return reportType.icon;
   };
@@ -339,10 +366,14 @@ export default function ReportBuilder() {
                                 data-testid={`report-type-${type.value}`}
                               >
                                 <div className="flex items-start gap-3">
-                                  <Icon className={`w-5 h-5 mt-0.5 ${isSelected ? "text-primary" : "text-muted-foreground"}`} />
+                                  <Icon
+                                    className={`w-5 h-5 mt-0.5 ${isSelected ? "text-primary" : "text-muted-foreground"}`}
+                                  />
                                   <div>
                                     <p className="font-medium">{type.label}</p>
-                                    <p className="text-sm text-muted-foreground">{type.description}</p>
+                                    <p className="text-sm text-muted-foreground">
+                                      {type.description}
+                                    </p>
                                   </div>
                                 </div>
                               </div>
@@ -399,7 +430,8 @@ export default function ReportBuilder() {
                         <FormItem className="flex flex-col">
                           <FormLabel>Date From</FormLabel>
                           <Popover open={dateFromOpen} onOpenChange={setDateFromOpen}>
-                            <PopoverTrigger asChild><FormControl>
+                            <PopoverTrigger asChild>
+                              <FormControl>
                                 <Button
                                   variant="outline"
                                   className="justify-start text-left font-normal"
@@ -408,7 +440,8 @@ export default function ReportBuilder() {
                                   <CalendarIcon className="w-4 h-4 mr-2" />
                                   {field.value ? format(field.value, "PPP") : "Select date"}
                                 </Button>
-                              </FormControl></PopoverTrigger>
+                              </FormControl>
+                            </PopoverTrigger>
                             <PopoverContent className="w-auto p-0" align="start">
                               <Calendar
                                 mode="single"
@@ -432,7 +465,8 @@ export default function ReportBuilder() {
                         <FormItem className="flex flex-col">
                           <FormLabel>Date To</FormLabel>
                           <Popover open={dateToOpen} onOpenChange={setDateToOpen}>
-                            <PopoverTrigger asChild><FormControl>
+                            <PopoverTrigger asChild>
+                              <FormControl>
                                 <Button
                                   variant="outline"
                                   className="justify-start text-left font-normal"
@@ -441,7 +475,8 @@ export default function ReportBuilder() {
                                   <CalendarIcon className="w-4 h-4 mr-2" />
                                   {field.value ? format(field.value, "PPP") : "Select date"}
                                 </Button>
-                              </FormControl></PopoverTrigger>
+                              </FormControl>
+                            </PopoverTrigger>
                             <PopoverContent className="w-auto p-0" align="start">
                               <Calendar
                                 mode="single"
@@ -546,7 +581,12 @@ export default function ReportBuilder() {
                               type="button"
                               variant="outline"
                               size="sm"
-                              onClick={() => form.setValue("columns", currentColumns.map(c => c.id))}
+                              onClick={() =>
+                                form.setValue(
+                                  "columns",
+                                  currentColumns.map((c) => c.id),
+                                )
+                              }
                               data-testid="button-select-all-columns"
                             >
                               Select All
@@ -614,9 +654,7 @@ export default function ReportBuilder() {
                 <Eye className="w-5 h-5" />
                 Report Preview
               </CardTitle>
-              <CardDescription>
-                Review your report configuration before generating
-              </CardDescription>
+              <CardDescription>Review your report configuration before generating</CardDescription>
             </CardHeader>
             <CardContent>
               {previewData ? (
@@ -628,9 +666,11 @@ export default function ReportBuilder() {
                     })()}
                     <div>
                       <p className="font-medium">
-                        {reportTypes.find(r => r.value === previewData.reportType)?.label}
+                        {reportTypes.find((r) => r.value === previewData.reportType)?.label}
                       </p>
-                      <Badge size="sm" variant="secondary">{previewData.format.toUpperCase()}</Badge>
+                      <Badge size="sm" variant="secondary">
+                        {previewData.format.toUpperCase()}
+                      </Badge>
                     </div>
                   </div>
 
@@ -663,7 +703,7 @@ export default function ReportBuilder() {
                       <div className="flex flex-wrap gap-1">
                         {previewData.filters.map((filter) => (
                           <Badge key={filter} variant="outline" size="sm">
-                            {currentFilters.find(f => f.id === filter)?.label || filter}
+                            {currentFilters.find((f) => f.id === filter)?.label || filter}
                           </Badge>
                         ))}
                       </div>
@@ -677,7 +717,11 @@ export default function ReportBuilder() {
                         {Object.entries(previewData.summary).map(([key, value]) => (
                           <div key={key} className="flex justify-between">
                             <span className="text-muted-foreground capitalize">
-                              {key.replace(/([A-Z])/g, ' $1').replace(/_/g, ' ').trim()}:
+                              {key
+                                .replace(/([A-Z])/g, " $1")
+                                .replace(/_/g, " ")
+                                .trim()}
+                              :
                             </span>
                             <span className="font-medium">{String(value)}</span>
                           </div>

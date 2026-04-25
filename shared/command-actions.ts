@@ -296,12 +296,7 @@ export const COMMAND_ACTIONS: CommandActionDef[] = [
   },
 ];
 
-export type CommandRecordType =
-  | "policy"
-  | "dsar"
-  | "vendor"
-  | "incident"
-  | "control";
+export type CommandRecordType = "policy" | "dsar" | "vendor" | "incident" | "control";
 
 export interface CommandRecord {
   id: string;

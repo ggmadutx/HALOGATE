@@ -1,6 +1,6 @@
 /**
  * AWS Security Integration Service
- * 
+ *
  * Production-grade integration with AWS KMS and Secrets Manager
  * - AWS KMS for encryption key management and envelope encryption
  * - AWS Secrets Manager for secure storage of platform secrets
@@ -125,9 +125,13 @@ class AWSSecurityService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.info(`[AWSSecurityService] Auto-initialized from environment variables (region: ${region})`);
+      logger.info(
+        `[AWSSecurityService] Auto-initialized from environment variables (region: ${region})`,
+      );
     } else {
-      logger.info("[AWSSecurityService] Waiting for configuration - missing AWS credentials in environment");
+      logger.info(
+        "[AWSSecurityService] Waiting for configuration - missing AWS credentials in environment",
+      );
     }
   }
 
@@ -141,7 +145,7 @@ class AWSSecurityService {
 
   initializeFromEnv(): boolean {
     if (this.initialized) return true;
-    
+
     const region = process.env.AWS_REGION;
     const accessKeyId = process.env.AWS_ACCESS_KEY_ID;
     const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY;
@@ -194,7 +198,7 @@ class AWSSecurityService {
     resourceId: string,
     success: boolean,
     errorMessage?: string,
-    metadata: Record<string, unknown> = {}
+    metadata: Record<string, unknown> = {},
   ): void {
     const audit: AWSOperationAudit = {
       id: nanoid(),
@@ -423,7 +427,10 @@ class AWSSecurityService {
     }
   }
 
-  async generateDataKey(keyId: string, keySpec: "AES_256" | "AES_128" = "AES_256"): Promise<DataKeyResult> {
+  async generateDataKey(
+    keyId: string,
+    keySpec: "AES_256" | "AES_128" = "AES_256",
+  ): Promise<DataKeyResult> {
     if (!this.kmsClient) throw new Error("AWS KMS not initialized");
 
     try {
@@ -550,7 +557,10 @@ class AWSSecurityService {
     }
   }
 
-  async getSecretValue(secretId: string, versionId?: string): Promise<{ secretString?: string; secretBinary?: Buffer }> {
+  async getSecretValue(
+    secretId: string,
+    versionId?: string,
+  ): Promise<{ secretString?: string; secretBinary?: Buffer }> {
     if (!this.secretsClient) throw new Error("AWS Secrets Manager not initialized");
 
     try {
@@ -574,7 +584,11 @@ class AWSSecurityService {
     }
   }
 
-  async putSecretValue(secretId: string, secretString?: string, secretBinary?: Buffer): Promise<string> {
+  async putSecretValue(
+    secretId: string,
+    secretString?: string,
+    secretBinary?: Buffer,
+  ): Promise<string> {
     if (!this.secretsClient) throw new Error("AWS Secrets Manager not initialized");
 
     try {
@@ -618,7 +632,11 @@ class AWSSecurityService {
     }
   }
 
-  async deleteSecret(secretId: string, recoveryWindowInDays = 30, forceDelete = false): Promise<Date | null> {
+  async deleteSecret(
+    secretId: string,
+    recoveryWindowInDays = 30,
+    forceDelete = false,
+  ): Promise<Date | null> {
     if (!this.secretsClient) throw new Error("AWS Secrets Manager not initialized");
 
     try {
@@ -676,7 +694,10 @@ class AWSSecurityService {
         lastChangedDate: s.LastChangedDate,
         lastAccessedDate: s.LastAccessedDate,
         rotationEnabled: s.RotationEnabled || false,
-        tags: (s.Tags || []).reduce<Record<string, string>>((acc, t) => ({ ...acc, [t.Key!]: t.Value! }), {}),
+        tags: (s.Tags || []).reduce<Record<string, string>>(
+          (acc, t) => ({ ...acc, [t.Key!]: t.Value! }),
+          {},
+        ),
         versionIds: Object.keys(s.SecretVersionsToStages || {}),
       }));
 
@@ -710,7 +731,10 @@ class AWSSecurityService {
         lastChangedDate: response.LastChangedDate,
         lastAccessedDate: response.LastAccessedDate,
         rotationEnabled: response.RotationEnabled || false,
-        tags: (response.Tags || []).reduce<Record<string, string>>((acc, t) => ({ ...acc, [t.Key!]: t.Value! }), {}),
+        tags: (response.Tags || []).reduce<Record<string, string>>(
+          (acc, t) => ({ ...acc, [t.Key!]: t.Value! }),
+          {},
+        ),
         versionIds: Object.keys(response.VersionIdsToStages || {}),
       };
 

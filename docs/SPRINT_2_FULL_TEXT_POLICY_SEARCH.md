@@ -19,16 +19,19 @@ Implemented comprehensive full-text search functionality across policies, policy
 #### Updated Endpoints with Search Support
 
 **GET /api/policies?search={query}**
+
 - Searches across: title, content, description, type, category
 - Uses PostgreSQL ILIKE for case-insensitive pattern matching
 - Returns filtered results sorted by title
 
 **GET /api/policy-drafts?search={query}**
+
 - Searches across: title, content, type, author
 - Maintains multi-tenant isolation with orgProfileId
 - Returns filtered results sorted by updatedAt (most recent first)
 
 **GET /api/policy-templates?search={query}**
+
 - Searches across: name, description, category, framework, content
 - Returns filtered results sorted by name
 
@@ -45,7 +48,7 @@ if (searchQuery) {
         drizzleSql`${table.field1} ILIKE ${searchPattern}`,
         drizzleSql`${table.field2} ILIKE ${searchPattern}`,
         // ... additional fields
-      )
+      ),
     )
     .orderBy(table.sortField);
 
@@ -58,6 +61,7 @@ if (searchQuery) {
 ```
 
 **Key Features:**
+
 - Case-insensitive search (ILIKE)
 - Wildcard matching (% prefix and suffix)
 - Multi-field search using OR conditions
@@ -72,6 +76,7 @@ if (searchQuery) {
 **Location**: `client/src/pages/PolicyWorkspace.tsx`
 
 **Features:**
+
 - 300ms debounce to reduce API calls
 - Separate state for input field and query (searchInput vs searchQuery)
 - Real-time loading indicator during search
@@ -79,6 +84,7 @@ if (searchQuery) {
 - Expanded input width (300px) with descriptive placeholder
 
 **Implementation:**
+
 ```typescript
 const [searchInput, setSearchInput] = useState(""); // For input field
 const [searchQuery, setSearchQuery] = useState(""); // For API queries
@@ -94,26 +100,29 @@ useEffect(() => {
 
 // Queries automatically refetch when searchQuery changes
 const { data: policies } = useQuery<Policy[]>({
-  queryKey: ['/api/policies', { search: searchQuery }],
+  queryKey: ["/api/policies", { search: searchQuery }],
 });
 ```
 
 **Visual Indicators:**
+
 ```tsx
 <Input
   placeholder="Search policies, content, descriptions..."
   value={searchInput}
   onChange={(e) => setSearchInput(e.target.value)}
-/>
-{searchQuery && (
-  <span className="absolute right-3">
-    {isLoading ? (
-      <Loader2 className="h-3 w-3 animate-spin" />
-    ) : (
-      <span className="text-green-600">✓</span>
-    )}
-  </span>
-)}
+/>;
+{
+  searchQuery && (
+    <span className="absolute right-3">
+      {isLoading ? (
+        <Loader2 className="h-3 w-3 animate-spin" />
+      ) : (
+        <span className="text-green-600">✓</span>
+      )}
+    </span>
+  );
+}
 ```
 
 ---
@@ -129,6 +138,7 @@ Found 3 drafts matching "data protection"
 ```
 
 **Implementation:**
+
 ```typescript
 {searchQuery && (
   <div className="mb-3 p-2 text-sm text-muted-foreground">
@@ -144,16 +154,19 @@ Found 3 drafts matching "data protection"
 ### 3. Performance Optimizations
 
 #### Debouncing
+
 - **300ms delay** prevents API calls on every keystroke
 - Reduces server load during typing
 - Provides smooth user experience
 
 #### Server-Side Search
+
 - Eliminated client-side string matching for search
 - Database indexes handle search efficiently
 - Only status and framework filters remain client-side
 
 #### Query Key Caching
+
 - React Query caches search results automatically
 - Repeated searches for same query return instantly
 - Cache invalidation on data mutations
@@ -165,21 +178,25 @@ Found 3 drafts matching "data protection"
 #### Search Scope by Tab
 
 **All Policies Tab:**
+
 - Searches: Published policies
 - Fields: title, content, description, type, category
 - Example: "GDPR" returns policies with GDPR in title or content
 
 **Templates Tab:**
+
 - Searches: Policy templates
 - Fields: name, description, category, framework, content
 - Example: "ISO 27001" returns templates tagged with ISO framework
 
 **Drafts Tab:**
+
 - Searches: In-progress policy drafts
 - Fields: title, content, type, author
 - Example: "John" returns drafts authored by John
 
 **Version History Tab:**
+
 - No search (returns all history)
 - Filtered by policyId when viewing specific policy
 
@@ -190,6 +207,7 @@ Found 3 drafts matching "data protection"
 #### Search Flow
 
 1. **User types in search box**
+
    ```
    "data protection"
    ```
@@ -199,11 +217,13 @@ Found 3 drafts matching "data protection"
    - Loading spinner appears if user is still typing
 
 3. **API request sent**
+
    ```
    GET /api/policies?search=data%20protection
    ```
 
 4. **Results returned and displayed**
+
    ```
    Found 8 policies matching "data protection"
    [List of matching policies]
@@ -218,21 +238,25 @@ Found 3 drafts matching "data protection"
 ### 6. Edge Cases Handled
 
 #### Empty Search Query
+
 - Returns all records (default behavior)
 - No "no results" message shown
 - Full data set displayed
 
 #### No Results Found
+
 - "No policies found" message shown
 - Existing empty state UI displayed
 - Search query persists for easy modification
 
 #### Special Characters
+
 - Search query is properly escaped
 - SQL injection prevention via parameterized queries
-- Wildcards (% _) are part of pattern, not user input
+- Wildcards (% \_) are part of pattern, not user input
 
 #### Multi-Tenant Isolation
+
 - Drafts endpoint maintains orgProfileId filter
 - Search only returns org-specific results
 - Security maintained across all searches
@@ -244,12 +268,14 @@ Found 3 drafts matching "data protection"
 ### PostgreSQL ILIKE Operator
 
 **Why ILIKE?**
+
 - Case-insensitive by default (I = Insensitive)
 - Works with all PostgreSQL text columns
 - No special indexing required for basic use
 - Supports wildcard patterns (% = any characters)
 
 **Pattern Matching:**
+
 ```sql
 -- User searches for "privacy"
 WHERE title ILIKE '%privacy%'
@@ -262,6 +288,7 @@ WHERE title ILIKE '%privacy%'
 ```
 
 **Performance Considerations:**
+
 - ILIKE is slower than exact matches
 - Acceptable for small-medium datasets (<10k records)
 - For large datasets (>10k), consider:
@@ -274,16 +301,19 @@ WHERE title ILIKE '%privacy%'
 ### Query Structure
 
 **Drizzle ORM with Raw SQL:**
+
 ```typescript
-drizzleSql`${policyDrafts.title} ILIKE ${searchPattern}`
+drizzleSql`${policyDrafts.title} ILIKE ${searchPattern}`;
 ```
 
 **Why raw SQL?**
+
 - Drizzle doesn't have native ILIKE helper
 - `drizzleSql` allows safe SQL injection
 - Parameterized queries prevent SQL injection
 
 **Alternative for scaling:**
+
 ```typescript
 // For large datasets, add trigram index
 CREATE INDEX policies_title_trgm_idx
@@ -303,40 +333,32 @@ ORDER BY similarity(title, 'search query') DESC
 ```typescript
 describe("Policy Search API", () => {
   it("should search policies by title", async () => {
-    const response = await request(app)
-      .get("/api/policies?search=GDPR")
-      .expect(200);
+    const response = await request(app).get("/api/policies?search=GDPR").expect(200);
 
     expect(response.body).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           title: expect.stringMatching(/GDPR/i),
         }),
-      ])
+      ]),
     );
   });
 
   it("should search policies by content", async () => {
-    const response = await request(app)
-      .get("/api/policies?search=personal+data")
-      .expect(200);
+    const response = await request(app).get("/api/policies?search=personal+data").expect(200);
 
-    response.body.forEach(policy => {
+    response.body.forEach((policy) => {
       expect(
         policy.title.toLowerCase().includes("personal data") ||
-        policy.content.toLowerCase().includes("personal data")
+          policy.content.toLowerCase().includes("personal data"),
       ).toBe(true);
     });
   });
 
   it("should return all policies when search is empty", async () => {
-    const allPolicies = await request(app)
-      .get("/api/policies")
-      .expect(200);
+    const allPolicies = await request(app).get("/api/policies").expect(200);
 
-    const searchEmpty = await request(app)
-      .get("/api/policies?search=")
-      .expect(200);
+    const searchEmpty = await request(app).get("/api/policies?search=").expect(200);
 
     expect(searchEmpty.body.length).toBe(allPolicies.body.length);
   });
@@ -348,7 +370,7 @@ describe("Policy Search API", () => {
       .expect(200);
 
     // All results should belong to Org A
-    response.body.forEach(draft => {
+    response.body.forEach((draft) => {
       expect(draft.orgProfileId).toBe(orgAId);
     });
   });
@@ -428,6 +450,7 @@ CREATE TRIGGER policies_search_update
 ```
 
 **Benefits:**
+
 - 10-100x faster for large datasets
 - Supports stemming (search "run" finds "running")
 - Relevance ranking
@@ -531,21 +554,23 @@ function exportSearchResults(policies: Policy[], format: 'csv' | 'pdf') {
 
 ### Current Performance (Small Dataset <1,000 records)
 
-| Metric | Value |
-|--------|-------|
-| Search Latency | 50-150ms |
-| Debounce Delay | 300ms |
-| Time to First Result | ~400ms |
-| Results per Page | All (no pagination) |
+| Metric               | Value               |
+| -------------------- | ------------------- |
+| Search Latency       | 50-150ms            |
+| Debounce Delay       | 300ms               |
+| Time to First Result | ~400ms              |
+| Results per Page     | All (no pagination) |
 
 ### Scaling Recommendations
 
 **At 1,000-10,000 records:**
+
 - Add pagination (20-50 results per page)
 - Consider trigram indexes
 - Monitor query performance
 
 **At 10,000+ records:**
+
 - Implement PostgreSQL full-text search (ts_vector)
 - Add search result caching
 - Consider ElasticSearch for complex queries
@@ -565,6 +590,7 @@ function exportSearchResults(policies: Policy[], format: 'csv' | 'pdf') {
 5. **View** matching policies in the current tab
 
 **Search Tips:**
+
 - Search works across policy titles, content, and descriptions
 - Search is case-insensitive ("gdpr" = "GDPR" = "Gdpr")
 - Use specific terms for better results
@@ -572,6 +598,7 @@ function exportSearchResults(policies: Policy[], format: 'csv' | 'pdf') {
 - Clear search to see all policies
 
 **Examples:**
+
 - "GDPR" - Find all GDPR-related policies
 - "data breach" - Find breach-related content
 - "ISO 27001" - Find ISO framework policies
@@ -582,16 +609,19 @@ function exportSearchResults(policies: Policy[], format: 'csv' | 'pdf') {
 ## 12. Security Considerations
 
 ### SQL Injection Prevention
+
 - ✅ Parameterized queries via Drizzle ORM
 - ✅ No raw user input in SQL strings
 - ✅ Pattern escaping handled by library
 
 ### Multi-Tenant Isolation
+
 - ✅ orgProfileId filter enforced in drafts
 - ✅ Cannot search other orgs' drafts
 - ✅ Public templates accessible to all
 
 ### Input Validation
+
 - ✅ Search query length limits (via HTTP)
 - ✅ Special character handling
 - ✅ Empty query graceful handling
@@ -603,6 +633,7 @@ function exportSearchResults(policies: Policy[], format: 'csv' | 'pdf') {
 The full-text policy search implementation provides users with a fast, intuitive way to find policies, templates, and drafts. The server-side search with PostgreSQL ILIKE offers excellent performance for current data volumes, while the debounced input and visual feedback create a smooth user experience.
 
 **Key Achievements:**
+
 - ✅ Multi-field search across 3 entity types
 - ✅ 300ms debounce for performance
 - ✅ Real-time loading indicators
@@ -610,6 +641,7 @@ The full-text policy search implementation provides users with a fast, intuitive
 - ✅ Multi-tenant security maintained
 
 **Next Steps:**
+
 1. Monitor search performance as data grows
 2. Add search analytics to track common queries
 3. Consider advanced search features for power users
@@ -618,6 +650,7 @@ The full-text policy search implementation provides users with a fast, intuitive
 ---
 
 **Document Control**
+
 - **Created**: 2026-01-17
 - **Version**: 1.0
 - **Author**: Claude Sonnet 4.5

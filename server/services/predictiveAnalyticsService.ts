@@ -25,19 +25,7 @@ import {
   incidents,
   orgProfiles,
 } from "@shared/schema";
-import {
-  eq,
-  and,
-  lte,
-  gte,
-  ne,
-  lt,
-  isNotNull,
-  asc,
-  desc,
-  sql,
-  or,
-} from "drizzle-orm";
+import { eq, and, lte, gte, ne, lt, isNotNull, asc, desc, sql, or } from "drizzle-orm";
 import { logger } from "../logger";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -64,16 +52,14 @@ function weekKey(d: Date): string {
   const day = date.getUTCDay() || 7;
   date.setUTCDate(date.getUTCDate() + 4 - day);
   const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
-  const week = Math.ceil(
-    ((date.valueOf() - yearStart.valueOf()) / 86400000 + 1) / 7
-  );
+  const week = Math.ceil(((date.valueOf() - yearStart.valueOf()) / 86400000 + 1) / 7);
   return `${date.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
 }
 
 async function taskAlreadyExists(
   orgId: string,
   entityId: string,
-  entityType: string
+  entityType: string,
 ): Promise<boolean> {
   const [existing] = await db
     .select({ id: lifecycleTasks.id })
@@ -84,8 +70,8 @@ async function taskAlreadyExists(
         eq(lifecycleTasks.sourceModule, "predictive_analytics"),
         eq(lifecycleTasks.sourceEntityId, entityId),
         eq(lifecycleTasks.sourceEntityType, entityType),
-        ne(lifecycleTasks.status, "completed")
-      )
+        ne(lifecycleTasks.status, "completed"),
+      ),
     )
     .limit(1);
   return !!existing;
@@ -105,7 +91,7 @@ async function createPredictiveTask(values: {
   const alreadyExists = await taskAlreadyExists(
     values.orgProfileId,
     values.sourceEntityId,
-    values.sourceEntityType
+    values.sourceEntityType,
   );
   if (alreadyExists) return false;
 
@@ -140,24 +126,15 @@ async function analyzeBcdrTrend(orgId: string): Promise<number> {
       testDate: bcdrTests.testDate,
     })
     .from(bcdrTests)
-    .where(
-      and(
-        eq(bcdrTests.orgProfileId, orgId),
-        gte(bcdrTests.testDate, sixMonthsAgo)
-      )
-    )
+    .where(and(eq(bcdrTests.orgProfileId, orgId), gte(bcdrTests.testDate, sixMonthsAgo)))
     .orderBy(desc(bcdrTests.testDate));
 
   if (tests.length < 2) return 0;
 
-  const recentWindow = tests.filter(
-    (t) => t.testDate && new Date(t.testDate) >= threeMonthsAgo
-  );
+  const recentWindow = tests.filter((t) => t.testDate && new Date(t.testDate) >= threeMonthsAgo);
   const olderWindow = tests.filter(
     (t) =>
-      t.testDate &&
-      new Date(t.testDate) >= sixMonthsAgo &&
-      new Date(t.testDate) < threeMonthsAgo
+      t.testDate && new Date(t.testDate) >= sixMonthsAgo && new Date(t.testDate) < threeMonthsAgo,
   );
 
   let triggered = false;
@@ -173,11 +150,9 @@ async function analyzeBcdrTrend(orgId: string): Promise<number> {
   // Check declining pass rate across windows
   if (!triggered && recentWindow.length >= 2 && olderWindow.length >= 2) {
     const recentPassRate =
-      recentWindow.filter((t) => t.status === "passed").length /
-      recentWindow.length;
+      recentWindow.filter((t) => t.status === "passed").length / recentWindow.length;
     const olderPassRate =
-      olderWindow.filter((t) => t.status === "passed").length /
-      olderWindow.length;
+      olderWindow.filter((t) => t.status === "passed").length / olderWindow.length;
 
     if (recentPassRate < olderPassRate - 0.2) {
       triggered = true;
@@ -211,9 +186,7 @@ async function analyzeEvidenceExpiry(orgId: string): Promise<number> {
   const now = new Date();
   const thirtyDaysFromNow = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
   const sevenDaysFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-  const fourteenDaysFromNow = new Date(
-    now.getTime() + 14 * 24 * 60 * 60 * 1000
-  );
+  const fourteenDaysFromNow = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
 
   const expiring = await db
     .select({
@@ -228,8 +201,8 @@ async function analyzeEvidenceExpiry(orgId: string): Promise<number> {
         eq(evidenceItems.status, "active"),
         isNotNull(evidenceItems.expirationDate),
         gte(evidenceItems.expirationDate, now),
-        lte(evidenceItems.expirationDate, thirtyDaysFromNow)
-      )
+        lte(evidenceItems.expirationDate, thirtyDaysFromNow),
+      ),
     );
 
   let created = 0;
@@ -302,7 +275,10 @@ async function analyzeVendorRiskTrajectory(orgId: string): Promise<number> {
     // Trigger B: assessment score declining by 15+ points
     if (!triggered) {
       const assessments = await db
-        .select({ score: moduleVendorAssessments.score, createdAt: moduleVendorAssessments.createdAt })
+        .select({
+          score: moduleVendorAssessments.score,
+          createdAt: moduleVendorAssessments.createdAt,
+        })
         .from(moduleVendorAssessments)
         .where(eq(moduleVendorAssessments.vendorId, vendor.id))
         .orderBy(desc(moduleVendorAssessments.createdAt))
@@ -362,8 +338,8 @@ async function analyzeTrainingAtRisk(orgId: string): Promise<number> {
         eq(users.orgProfileId, orgId),
         isNotNull(trainingProgress.dueDate),
         lt(trainingProgress.dueDate, sevenDaysAgo),
-        ne(trainingProgress.status, "completed")
-      )
+        ne(trainingProgress.status, "completed"),
+      ),
     );
 
   if (overdueRows.length === 0) return 0;
@@ -380,9 +356,9 @@ async function analyzeTrainingAtRisk(orgId: string): Promise<number> {
 
   for (const [userId, rows] of byUser) {
     const count = rows.length;
-    const oldestDue = rows.reduce((min, r) =>
-      r.dueDate && (!min || new Date(r.dueDate) < new Date(min)) ? r.dueDate : min,
-      null as Date | null
+    const oldestDue = rows.reduce(
+      (min, r) => (r.dueDate && (!min || new Date(r.dueDate) < new Date(min)) ? r.dueDate : min),
+      null as Date | null,
     );
     const dueDate = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
     const dedupeKey = `${userId}-training_at_risk-${monthKey(now)}`;
@@ -415,22 +391,15 @@ async function analyzeIncidentRateSpike(orgId: string): Promise<number> {
   const recentIncidents = await db
     .select({ id: incidents.id, createdAt: incidents.createdAt, severity: incidents.severity })
     .from(incidents)
-    .where(
-      and(
-        eq(incidents.orgProfileId, orgId),
-        gte(incidents.createdAt, fourWeeksAgo)
-      )
-    );
+    .where(and(eq(incidents.orgProfileId, orgId), gte(incidents.createdAt, fourWeeksAgo)));
 
   const currentWeekCount = recentIncidents.filter(
-    (i) => i.createdAt && new Date(i.createdAt) >= oneWeekAgo
+    (i) => i.createdAt && new Date(i.createdAt) >= oneWeekAgo,
   ).length;
 
   const priorThreeWeeksCount = recentIncidents.filter(
     (i) =>
-      i.createdAt &&
-      new Date(i.createdAt) >= fourWeeksAgo &&
-      new Date(i.createdAt) < oneWeekAgo
+      i.createdAt && new Date(i.createdAt) >= fourWeeksAgo && new Date(i.createdAt) < oneWeekAgo,
   ).length;
 
   const weeklyAvg = priorThreeWeeksCount / 3;
@@ -476,15 +445,14 @@ async function analyzeAuditReadinessGap(orgId: string): Promise<number> {
       e.status === "expired" ||
       (e.expirationDate &&
         new Date(e.expirationDate) <= thirtyDaysFromNow &&
-        e.status === "active")
+        e.status === "active"),
   );
 
   const totalActive = activeItems.length;
   const atRiskCount = atRisk.length;
 
   const isCritical = totalActive === 0;
-  const isAtRisk =
-    totalActive > 0 && atRiskCount / (totalActive || 1) > 0.25;
+  const isAtRisk = totalActive > 0 && atRiskCount / (totalActive || 1) > 0.25;
 
   if (!isCritical && !isAtRisk) return 0;
 
@@ -512,44 +480,36 @@ async function analyzeAuditReadinessGap(orgId: string): Promise<number> {
 
 // ─── Public API ───────────────────────────────────────────────────────────────
 
-export async function runPredictiveAnalyticsForOrg(
-  orgId: string
-): Promise<AnalyticsSummary> {
+export async function runPredictiveAnalyticsForOrg(orgId: string): Promise<AnalyticsSummary> {
   logger.info(`[PredictiveAnalytics] Running analyses for org ${orgId}`);
 
-  const [
-    bcdrTrend,
-    evidenceExpiry,
-    vendorRisk,
-    trainingRisk,
-    incidentSpike,
-    auditGap,
-  ] = await Promise.all([
-    analyzeBcdrTrend(orgId).catch((err) => {
-      logger.warn(`[PredictiveAnalytics] BCDR trend analysis failed for ${orgId}:`, err);
-      return 0;
-    }),
-    analyzeEvidenceExpiry(orgId).catch((err) => {
-      logger.warn(`[PredictiveAnalytics] Evidence expiry analysis failed for ${orgId}:`, err);
-      return 0;
-    }),
-    analyzeVendorRiskTrajectory(orgId).catch((err) => {
-      logger.warn(`[PredictiveAnalytics] Vendor risk analysis failed for ${orgId}:`, err);
-      return 0;
-    }),
-    analyzeTrainingAtRisk(orgId).catch((err) => {
-      logger.warn(`[PredictiveAnalytics] Training risk analysis failed for ${orgId}:`, err);
-      return 0;
-    }),
-    analyzeIncidentRateSpike(orgId).catch((err) => {
-      logger.warn(`[PredictiveAnalytics] Incident spike analysis failed for ${orgId}:`, err);
-      return 0;
-    }),
-    analyzeAuditReadinessGap(orgId).catch((err) => {
-      logger.warn(`[PredictiveAnalytics] Audit readiness analysis failed for ${orgId}:`, err);
-      return 0;
-    }),
-  ]);
+  const [bcdrTrend, evidenceExpiry, vendorRisk, trainingRisk, incidentSpike, auditGap] =
+    await Promise.all([
+      analyzeBcdrTrend(orgId).catch((err) => {
+        logger.warn(`[PredictiveAnalytics] BCDR trend analysis failed for ${orgId}:`, err);
+        return 0;
+      }),
+      analyzeEvidenceExpiry(orgId).catch((err) => {
+        logger.warn(`[PredictiveAnalytics] Evidence expiry analysis failed for ${orgId}:`, err);
+        return 0;
+      }),
+      analyzeVendorRiskTrajectory(orgId).catch((err) => {
+        logger.warn(`[PredictiveAnalytics] Vendor risk analysis failed for ${orgId}:`, err);
+        return 0;
+      }),
+      analyzeTrainingAtRisk(orgId).catch((err) => {
+        logger.warn(`[PredictiveAnalytics] Training risk analysis failed for ${orgId}:`, err);
+        return 0;
+      }),
+      analyzeIncidentRateSpike(orgId).catch((err) => {
+        logger.warn(`[PredictiveAnalytics] Incident spike analysis failed for ${orgId}:`, err);
+        return 0;
+      }),
+      analyzeAuditReadinessGap(orgId).catch((err) => {
+        logger.warn(`[PredictiveAnalytics] Audit readiness analysis failed for ${orgId}:`, err);
+        return 0;
+      }),
+    ]);
 
   const summary: AnalyticsSummary = {
     bcdrTrend,
@@ -562,10 +522,7 @@ export async function runPredictiveAnalyticsForOrg(
   };
 
   if (summary.total > 0) {
-    logger.info(
-      `[PredictiveAnalytics] Created ${summary.total} task(s) for org ${orgId}`,
-      summary
-    );
+    logger.info(`[PredictiveAnalytics] Created ${summary.total} task(s) for org ${orgId}`, summary);
   }
 
   return summary;
@@ -575,9 +532,7 @@ export async function runPredictiveAnalytics(): Promise<void> {
   logger.info("[PredictiveAnalytics] Starting daily run across all orgs");
   const startTime = Date.now();
 
-  const orgs = await db
-    .select({ id: orgProfiles.id })
-    .from(orgProfiles);
+  const orgs = await db.select({ id: orgProfiles.id }).from(orgProfiles);
 
   let grandTotal = 0;
 
@@ -586,14 +541,11 @@ export async function runPredictiveAnalytics(): Promise<void> {
       const summary = await runPredictiveAnalyticsForOrg(org.id);
       grandTotal += summary.total;
     } catch (err) {
-      logger.error(
-        `[PredictiveAnalytics] Failed for org ${org.id}:`,
-        err
-      );
+      logger.error(`[PredictiveAnalytics] Failed for org ${org.id}:`, err);
     }
   }
 
   logger.info(
-    `[PredictiveAnalytics] Daily run complete in ${Date.now() - startTime}ms — ${grandTotal} total task(s) created across ${orgs.length} org(s)`
+    `[PredictiveAnalytics] Daily run complete in ${Date.now() - startTime}ms — ${grandTotal} total task(s) created across ${orgs.length} org(s)`,
   );
 }

@@ -28,7 +28,7 @@ import {
   Search,
   Filter,
   BarChart3,
-  Network
+  Network,
 } from "lucide-react";
 import { ORACLE_MAPPINGS, getMultiplierEffect } from "@shared/oracle-agent";
 import { AISovereigntyGuardrailWidget } from "@/components/dashboard/AISovereigntyGuardrailWidget";
@@ -43,7 +43,7 @@ const DOMAINS = [
   "Third-Party Risk",
   "Asset Management",
   "Network Security",
-  "Encryption"
+  "Encryption",
 ];
 
 const FRAMEWORKS = [
@@ -51,7 +51,7 @@ const FRAMEWORKS = [
   { id: "iso27001", label: "ISO 27001", color: "text-green-500", bgColor: "bg-green-500/10" },
   { id: "mica", label: "MiCA", color: "text-purple-500", bgColor: "bg-purple-500/10" },
   { id: "dora", label: "DORA", color: "text-orange-500", bgColor: "bg-orange-500/10" },
-  { id: "hipaa", label: "HIPAA", color: "text-red-500", bgColor: "bg-red-500/10" }
+  { id: "hipaa", label: "HIPAA", color: "text-red-500", bgColor: "bg-red-500/10" },
 ];
 
 // Utility to generate heatmap intensity
@@ -72,9 +72,9 @@ export default function CrossMeshIntelligence() {
   const timeSavedWeeks = 14;
 
   const multiplierStats = useMemo(() => {
-    return ORACLE_MAPPINGS.map(mapping => ({
+    return ORACLE_MAPPINGS.map((mapping) => ({
       ...mapping,
-      multiplier: getMultiplierEffect(mapping.evidenceCode)
+      multiplier: getMultiplierEffect(mapping.evidenceCode),
     })).sort((a, b) => b.multiplier.count - a.multiplier.count);
   }, []);
 
@@ -82,13 +82,17 @@ export default function CrossMeshIntelligence() {
     <div className="flex-1 overflow-auto space-y-6 p-6" data-testid="page-cross-mesh-intelligence">
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 animate-pulse">
+          <Badge
+            variant="outline"
+            className="bg-primary/5 text-primary border-primary/20 animate-pulse"
+          >
             <Zap className="h-3 w-3 mr-1" /> Phase 15: Cross-Mesh Active
           </Badge>
         </div>
         <h1 className="text-3xl font-bold tracking-tight">Regulatory Cross-Mesh Intelligence</h1>
         <p className="text-muted-foreground max-w-2xl">
-          Visualizing the "Multiplier Effect" of your compliance evidence. One action satisfies multiple global and European regulatory frameworks.
+          Visualizing the "Multiplier Effect" of your compliance evidence. One action satisfies
+          multiple global and European regulatory frameworks.
         </p>
       </div>
 
@@ -102,7 +106,9 @@ export default function CrossMeshIntelligence() {
           </CardHeader>
           <CardContent>
             <div className="text-4xl font-black text-primary">{synergyScore}%</div>
-            <p className="text-[10px] text-muted-foreground mt-1 uppercase tracking-wider font-bold">Evidence Reuse Efficiency</p>
+            <p className="text-[10px] text-muted-foreground mt-1 uppercase tracking-wider font-bold">
+              Evidence Reuse Efficiency
+            </p>
             <Progress value={synergyScore} className="h-1.5 mt-3" />
           </CardContent>
         </Card>
@@ -115,8 +121,12 @@ export default function CrossMeshIntelligence() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-black text-emerald-600 dark:text-emerald-400">{timeSavedWeeks}W</div>
-            <p className="text-[10px] text-muted-foreground mt-1 uppercase tracking-wider font-bold">Estimated Time Saved</p>
+            <div className="text-4xl font-black text-emerald-600 dark:text-emerald-400">
+              {timeSavedWeeks}W
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-1 uppercase tracking-wider font-bold">
+              Estimated Time Saved
+            </p>
             <div className="flex items-center gap-1 mt-3 text-[10px] text-emerald-600 dark:text-emerald-500 font-bold">
               <ArrowUpRight className="h-3 w-3" /> 22% improvement from last audit
             </div>
@@ -126,11 +136,15 @@ export default function CrossMeshIntelligence() {
         <Card className="md:col-span-2 grid grid-cols-2 gap-4">
           <div className="p-4 flex flex-col justify-center border-r">
             <div className="text-2xl font-bold">142</div>
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Total Active Crosswalks</p>
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
+              Total Active Crosswalks
+            </p>
           </div>
           <div className="p-4 flex flex-col justify-center">
             <div className="text-2xl font-bold">58%</div>
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">European Mesh Readiness</p>
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
+              European Mesh Readiness
+            </p>
           </div>
         </Card>
       </div>
@@ -145,7 +159,7 @@ export default function CrossMeshIntelligence() {
               <Activity className="h-4 w-4" /> Evidence ROI
             </TabsTrigger>
           </TabsList>
-          
+
           <div className="flex items-center gap-2">
             <div className="relative">
               <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
@@ -170,9 +184,15 @@ export default function CrossMeshIntelligence() {
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">
                       <TableHead className="w-[200px] border-r">Regulatory Domain</TableHead>
-                      {FRAMEWORKS.map(fw => (
+                      {FRAMEWORKS.map((fw) => (
                         <TableHead key={fw.id} className="text-center">
-                          <div className={cn("inline-flex items-center px-2 py-1 rounded text-[10px] font-bold uppercase", fw.bgColor, fw.color)}>
+                          <div
+                            className={cn(
+                              "inline-flex items-center px-2 py-1 rounded text-[10px] font-bold uppercase",
+                              fw.bgColor,
+                              fw.color,
+                            )}
+                          >
                             {fw.label}
                           </div>
                         </TableHead>
@@ -180,18 +200,24 @@ export default function CrossMeshIntelligence() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {DOMAINS.map(domain => (
+                    {DOMAINS.map((domain) => (
                       <TableRow key={domain}>
                         <TableCell className="font-semibold text-sm border-r">{domain}</TableCell>
-                        {FRAMEWORKS.map(fw => {
+                        {FRAMEWORKS.map((fw) => {
                           const val = Math.floor(Math.random() * 100); // Mocked heatmap value
                           return (
                             <TableCell key={`${domain}-${fw.id}`} className="p-1">
-                              <div className={cn(
-                                "h-12 w-full flex items-center justify-center rounded-sm transition-all hover:scale-105 hover:z-10 cursor-help",
-                                getIntensity(val)
-                              )}>
-                                <span className={cn("text-xs", val < 40 ? "opacity-50" : "opacity-100")}>{val}%</span>
+                              <div
+                                className={cn(
+                                  "h-12 w-full flex items-center justify-center rounded-sm transition-all hover:scale-105 hover:z-10 cursor-help",
+                                  getIntensity(val),
+                                )}
+                              >
+                                <span
+                                  className={cn("text-xs", val < 40 ? "opacity-50" : "opacity-100")}
+                                >
+                                  {val}%
+                                </span>
                               </div>
                             </TableCell>
                           );
@@ -210,7 +236,9 @@ export default function CrossMeshIntelligence() {
             <Card className="lg:col-span-2">
               <CardHeader>
                 <CardTitle className="text-base">Top Performing Evidence Artifacts</CardTitle>
-                <CardDescription>Evidence with the highest framework multiplier score.</CardDescription>
+                <CardDescription>
+                  Evidence with the highest framework multiplier score.
+                </CardDescription>
               </CardHeader>
               <CardContent className="p-0">
                 <Table>
@@ -225,23 +253,34 @@ export default function CrossMeshIntelligence() {
                   <TableBody>
                     {multiplierStats.map((item) => (
                       <TableRow key={item.evidenceCode}>
-                        <TableCell className="font-mono text-xs text-primary">{item.evidenceCode}</TableCell>
+                        <TableCell className="font-mono text-xs text-primary">
+                          {item.evidenceCode}
+                        </TableCell>
                         <TableCell>
-                          <Badge variant={item.multiplier.count > 3 ? "success" : "secondary"} className="gap-1">
+                          <Badge
+                            variant={item.multiplier.count > 3 ? "success" : "secondary"}
+                            className="gap-1"
+                          >
                             <Zap className="h-3 w-3" /> {item.multiplier.count}x
                           </Badge>
                         </TableCell>
                         <TableCell>
                           <div className="flex gap-1">
-                            {item.multiplier.frameworks.map(fw => (
-                              <Badge key={fw} variant="outline" className="text-[9px] uppercase font-bold px-1 py-0 border-white/20">
+                            {item.multiplier.frameworks.map((fw) => (
+                              <Badge
+                                key={fw}
+                                variant="outline"
+                                className="text-[9px] uppercase font-bold px-1 py-0 border-white/20"
+                              >
                                 {fw}
                               </Badge>
                             ))}
                           </div>
                         </TableCell>
                         <TableCell className="text-right">
-                          <Button variant="ghost" size="sm" className="h-8">Details</Button>
+                          <Button variant="ghost" size="sm" className="h-8">
+                            Details
+                          </Button>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -265,7 +304,9 @@ export default function CrossMeshIntelligence() {
                     </div>
                     <div>
                       <div className="text-sm font-bold">128 Controls Pre-filled</div>
-                      <p className="text-xs text-muted-foreground">Successfully mapped via Cross-Mesh links.</p>
+                      <p className="text-xs text-muted-foreground">
+                        Successfully mapped via Cross-Mesh links.
+                      </p>
                     </div>
                   </div>
                   <Separator />
@@ -275,7 +316,9 @@ export default function CrossMeshIntelligence() {
                     </div>
                     <div>
                       <div className="text-sm font-bold">14 Mesh Gaps</div>
-                      <p className="text-xs text-muted-foreground">Unique requirements needing new evidence.</p>
+                      <p className="text-xs text-muted-foreground">
+                        Unique requirements needing new evidence.
+                      </p>
                     </div>
                   </div>
                 </CardContent>
@@ -285,16 +328,19 @@ export default function CrossMeshIntelligence() {
 
               <Card>
                 <CardHeader>
-                   <CardTitle className="text-base flex items-center gap-2">
+                  <CardTitle className="text-base flex items-center gap-2">
                     <BarChart3 className="h-4 w-4 text-blue-500" />
                     Synergy Forecast
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <p className="text-xs text-muted-foreground">
-                    Adding **"Proof of Reserves"** evidence will increase your **MiCA** readiness by **12%** and satisfy **4** DORA requirements instantly.
+                    Adding **"Proof of Reserves"** evidence will increase your **MiCA** readiness by
+                    **12%** and satisfy **4** DORA requirements instantly.
                   </p>
-                  <Button className="w-full" size="sm">Focus on Proof of Reserves</Button>
+                  <Button className="w-full" size="sm">
+                    Focus on Proof of Reserves
+                  </Button>
                 </CardContent>
               </Card>
             </div>

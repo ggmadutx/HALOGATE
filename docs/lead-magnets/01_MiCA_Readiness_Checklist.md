@@ -1,4 +1,5 @@
 # MiCA Readiness Checklist for Crypto Exchanges
+
 ## Your 90-Day Action Plan for EU Markets in Crypto-Assets Regulation
 
 **Download:** Free Implementation Checklist
@@ -12,6 +13,7 @@
 **Markets in Crypto-Assets (MiCA)** is the EU's comprehensive regulatory framework for digital assets, entering force December 30, 2024, with full application by December 2025.
 
 **What's at Stake:**
+
 - ❌ Non-compliant exchanges = **banned from EU operations**
 - ❌ Penalties up to **€5M or 3% of global annual turnover**
 - ✅ MiCA authorization = access to **€27 trillion EU market**
@@ -28,6 +30,7 @@
 **Requirement:** MiCA requires a legal entity established in an EU Member State.
 
 **Action Items:**
+
 - [ ] Choose EU jurisdiction (Malta, Ireland, Germany, France popular for crypto)
 - [ ] Register company with local business registry
 - [ ] Obtain tax identification number (TIN)
@@ -35,6 +38,7 @@
 - [ ] Register with national competent authority (NCA)
 
 **Documentation Needed:**
+
 - Articles of incorporation
 - Shareholder agreements
 - Proof of EU address
@@ -50,6 +54,7 @@
 **Requirement:** At least 2 natural persons of sufficient reputation and experience.
 
 **Action Items:**
+
 - [ ] Identify qualified management (minimum 2 persons)
 - [ ] Verify "fit and proper" requirements:
   - [ ] Criminal background checks
@@ -59,6 +64,7 @@
 - [ ] Obtain approval from national supervisor
 
 **Documentation Needed:**
+
 - CV and professional history (10 years)
 - Criminal record certificates
 - Reference letters from previous employers
@@ -73,6 +79,7 @@
 **Requirement:** Clear governance structure, decision-making processes, and oversight.
 
 **Action Items:**
+
 - [ ] Draft governance charter:
   - [ ] Board of Directors composition and responsibilities
   - [ ] Management reporting structure
@@ -83,6 +90,7 @@
 - [ ] Create conflicts of interest policy
 
 **Documentation Needed:**
+
 - Corporate governance policy
 - Committee charters
 - Escalation matrix
@@ -108,12 +116,14 @@
 | Providing advice on crypto-assets | €50,000 |
 
 **Action Items:**
+
 - [ ] Calculate required capital based on services offered
 - [ ] Secure capitalization (cash, securities, bank guarantees)
 - [ ] Obtain independent auditor verification of capital
 - [ ] Maintain capital buffer (additional 25% recommended)
 
 **Documentation Needed:**
+
 - Audited financial statements
 - Bank statements showing capital reserves
 - Capital adequacy calculations
@@ -129,6 +139,7 @@
 **Requirement:** MiCA cross-references DORA (Digital Operational Resilience Act) for ICT risk management.
 
 **Action Items:**
+
 - [ ] Conduct ICT risk assessment:
   - [ ] Identify critical systems (trading engine, wallet infrastructure, customer data)
   - [ ] Map dependencies (cloud providers, payment processors, blockchain nodes)
@@ -149,6 +160,7 @@
   - [ ] Cold/warm/hot site strategy
 
 **Documentation Needed:**
+
 - ICT risk register
 - ICT control inventory
 - Incident response playbook
@@ -164,6 +176,7 @@
 **Requirement:** Segregation of client assets, secure custody arrangements, and protection against loss.
 
 **Action Items:**
+
 - [ ] Implement client asset segregation:
   - [ ] Separate client funds from company operational funds
   - [ ] Individual client wallet tracking
@@ -183,6 +196,7 @@
   - [ ] Third-party audit of reserves
 
 **Documentation Needed:**
+
 - Custody policy
 - Key management procedures
 - Insurance certificates
@@ -197,6 +211,7 @@
 **Requirement:** Compliance with EU AML Directive and Travel Rule for crypto-asset transfers.
 
 **Action Items:**
+
 - [ ] Customer due diligence (CDD):
   - [ ] KYC onboarding (identity verification, proof of address)
   - [ ] Risk-based approach (EDD for high-risk customers)
@@ -217,6 +232,7 @@
   - [ ] Audit trail for all AML decisions
 
 **Documentation Needed:**
+
 - AML/CFT policy
 - KYC procedures
 - Travel Rule implementation guide
@@ -232,6 +248,7 @@
 **Requirement:** Clear, accessible complaints process for clients.
 
 **Action Items:**
+
 - [ ] Create complaints policy:
   - [ ] Define complaint (vs. general inquiry)
   - [ ] Submission channels (email, web form, support ticket)
@@ -243,6 +260,7 @@
 - [ ] Publish complaints statistics (annual report)
 
 **Documentation Needed:**
+
 - Complaints handling policy
 - Complaints register
 - Escalation matrix
@@ -259,6 +277,7 @@
 **Requirement:** Detailed disclosure document for crypto-assets offered (if applicable).
 
 **Action Items:**
+
 - [ ] Draft white paper including:
   - [ ] Issuer information (legal entity, management, contact)
   - [ ] Crypto-asset description (technical features, consensus mechanism)
@@ -270,6 +289,7 @@
 - [ ] Publish approved white paper on website and with NCA
 
 **Documentation Needed:**
+
 - White paper (drafted by legal counsel)
 - NCA approval letter
 
@@ -283,6 +303,7 @@
 **Requirement:** Identify and manage conflicts between CASP, clients, and third parties.
 
 **Action Items:**
+
 - [ ] Identify potential conflicts:
   - [ ] Proprietary trading vs. client orders
   - [ ] Affiliated token listings
@@ -295,6 +316,7 @@
 - [ ] Train staff on conflicts identification
 
 **Documentation Needed:**
+
 - Conflicts of interest policy
 - Conflicts register
 - Training records
@@ -308,6 +330,7 @@
 **Requirement:** Due diligence and oversight of critical third-party service providers.
 
 **Action Items:**
+
 - [ ] Identify critical outsourced functions:
   - [ ] Blockchain node infrastructure
   - [ ] Cloud hosting (AWS, Azure, GCP)
@@ -325,6 +348,7 @@
 - [ ] Maintain vendor register
 
 **Documentation Needed:**
+
 - Outsourcing policy
 - Vendor due diligence reports
 - Service level agreements (SLAs)
@@ -339,6 +363,7 @@
 **Requirement:** Maintain comprehensive records for 5+ years.
 
 **Action Items:**
+
 - [ ] Define records retention schedule:
   - [ ] Client identification records: 5 years after relationship ends
   - [ ] Transaction records: 5 years after transaction
@@ -352,6 +377,7 @@
 - [ ] Establish destruction procedures (post-retention)
 
 **Documentation Needed:**
+
 - Record retention policy
 - Data destruction procedures
 
@@ -366,6 +392,7 @@
 **Requirement:** Submit complete application to national competent authority (NCA).
 
 **Application Components:**
+
 - [ ] Programme of operations:
   - [ ] Types of crypto-asset services to be provided
   - [ ] Organizational structure
@@ -399,6 +426,7 @@
 ### ☐ 4.2 Submit Application to NCA
 
 **Action Items:**
+
 - [ ] Compile complete application package
 - [ ] Pay application fee (varies by jurisdiction, €5,000-25,000 typical)
 - [ ] Submit via national competent authority portal
@@ -413,6 +441,7 @@
 **Requirement:** NCA reviews applications within 25 working days (can extend to 40 days).
 
 **Action Items:**
+
 - [ ] Monitor NCA communication channels daily
 - [ ] Respond to information requests within deadlines (typically 5-10 business days)
 - [ ] Provide supplemental documentation as requested
@@ -426,11 +455,13 @@
 ### ☐ 4.4 Receive Authorization Decision
 
 **Possible Outcomes:**
+
 - ✅ **Approval:** Authorization granted - begin operations
 - ⚠️ **Conditional Approval:** Authorization with conditions (address within 30 days)
 - ❌ **Rejection:** Application denied - address deficiencies and reapply
 
 **Upon Approval:**
+
 - [ ] Receive official authorization certificate
 - [ ] Register in public CASP register (maintained by ESMA)
 - [ ] Display authorization number on website and marketing materials
@@ -446,6 +477,7 @@
 ### ☐ 5.1 Continuous Monitoring & Reporting
 
 **Ongoing Requirements:**
+
 - [ ] Quarterly capital adequacy reporting to NCA
 - [ ] Annual audited financial statements
 - [ ] Annual ICT audit report
@@ -458,6 +490,7 @@
 ### ☐ 5.2 Staff Training & Awareness
 
 **Action Items:**
+
 - [ ] Annual MiCA compliance training for all staff
 - [ ] Quarterly updates on regulatory changes
 - [ ] Role-specific training (AML for customer support, ICT for engineers)
@@ -468,6 +501,7 @@
 ### ☐ 5.3 Internal Audit Program
 
 **Action Items:**
+
 - [ ] Establish internal audit function (or outsource)
 - [ ] Annual audit plan covering:
   - [ ] ICT risk management
@@ -483,6 +517,7 @@
 ### ☐ 5.4 Regulatory Change Management
 
 **Action Items:**
+
 - [ ] Monitor ESMA and NCA guidance updates
 - [ ] Subscribe to regulatory news services
 - [ ] Conduct quarterly gap assessments
@@ -494,23 +529,28 @@
 ## Critical Success Factors
 
 **1. Start Early**
+
 - MiCA implementation takes 6-12 months minimum
 - Applications submitted closer to deadlines = longer NCA review times
 
 **2. Engage Expert Advisors**
+
 - Legal counsel with MiCA experience (€50K-200K budget)
 - Compliance consultants for policy development
 - Technical auditors for ICT/DORA compliance
 
 **3. Maintain Capital Buffer**
+
 - NCAs scrutinize capital adequacy closely
 - Buffer of 25-50% above minimum recommended
 
 **4. Document Everything**
+
 - Every policy, procedure, decision, and control
 - Audit trail is critical for NCA inspections
 
 **5. Test Before Launch**
+
 - Conduct pre-authorization mock audits
 - Test incident response and BCP plans
 - Validate Travel Rule integrations with test VASPs
@@ -519,19 +559,20 @@
 
 ## Budget Estimates
 
-| Category | Estimated Cost |
-|----------|---------------|
-| Legal entity setup | €10,000-50,000 |
-| Legal counsel (MiCA application) | €50,000-200,000 |
-| Compliance consulting | €30,000-100,000 |
-| ICT/DORA audit | €20,000-50,000 |
-| AML vendor licenses | €10,000-50,000/year |
-| Custody infrastructure (HSMs, etc.) | €50,000-200,000 |
-| Insurance (cyber + custody) | €50,000-500,000/year |
-| Application fees | €5,000-25,000 |
-| **Total First-Year Cost** | **€225,000-1,175,000** |
+| Category                            | Estimated Cost         |
+| ----------------------------------- | ---------------------- |
+| Legal entity setup                  | €10,000-50,000         |
+| Legal counsel (MiCA application)    | €50,000-200,000        |
+| Compliance consulting               | €30,000-100,000        |
+| ICT/DORA audit                      | €20,000-50,000         |
+| AML vendor licenses                 | €10,000-50,000/year    |
+| Custody infrastructure (HSMs, etc.) | €50,000-200,000        |
+| Insurance (cyber + custody)         | €50,000-500,000/year   |
+| Application fees                    | €5,000-25,000          |
+| **Total First-Year Cost**           | **€225,000-1,175,000** |
 
 **Ongoing Annual Costs:**
+
 - Compliance staff (2-5 FTE): €200,000-500,000
 - Legal counsel retainer: €50,000-150,000
 - AML vendor licenses: €10,000-50,000
@@ -544,31 +585,37 @@
 ## How Halogate Accelerates MiCA Readiness
 
 **Automated Policy Generation**
+
 - Pre-built MiCA policy templates (ICT, AML, custody, conflicts, outsourcing)
 - One-click customization for your jurisdiction and services
 - Version control and approval workflows
 
 **Evidence Collection**
+
 - Automated evidence ingestion from cloud, blockchain, and SaaS tools
 - Centralized evidence library organized by MiCA requirements
 - Real-time compliance dashboard
 
 **Travel Rule Compliance**
+
 - IVMS101 message formatting
 - Counterparty VASP verification
 - Transaction threshold monitoring and reporting
 
 **ICT Risk Management (DORA)**
+
 - Pre-mapped DORA controls
 - Incident response workflows
 - Business continuity plan templates
 
 **Ongoing Compliance**
+
 - Predictive alerts for control drift and evidence gaps
 - Quarterly capital adequacy reporting
 - Annual audit prep automation
 
 **See Halogate in Action:**
+
 - Schedule a personalized MiCA readiness demo
 - Contact: [Your Partner Company] | partners@halogate.io
 
@@ -577,11 +624,13 @@
 ## Resources & References
 
 **Official Sources:**
+
 - [Regulation (EU) 2023/1114 (MiCA)](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1114)
 - [ESMA MiCA Guidelines](https://www.esma.europa.eu/policy-activities/markets-crypto-assets)
 - [Your National Competent Authority Website]
 
 **Industry Guidance:**
+
 - [MiCA Implementation Tracker - Halogate Blog]
 - [Travel Rule Compliance Guide - Halogate]
 - [DORA + MiCA: The Crypto Compliance Playbook - Halogate]
@@ -604,6 +653,6 @@
 
 ---
 
-*This checklist is for informational purposes only and does not constitute legal advice. Consult with qualified legal counsel for MiCA compliance guidance specific to your situation.*
+_This checklist is for informational purposes only and does not constitute legal advice. Consult with qualified legal counsel for MiCA compliance guidance specific to your situation._
 
 **Last Updated:** January 30, 2026

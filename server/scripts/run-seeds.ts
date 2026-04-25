@@ -4,7 +4,7 @@ import { logger } from "../logger";
 async function main() {
   console.log("🚀 Manually triggering seed orchestrator...");
   try {
-    // Force reset seeding state for this run if needed, 
+    // Force reset seeding state for this run if needed,
     // but runAllSeeds checks seedManager.isSeedingInProgress()
     await runAllSeeds();
     console.log("✅ Seeding process finished.");

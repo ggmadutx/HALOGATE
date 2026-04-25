@@ -34,6 +34,7 @@ aws sts get-caller-identity
 ```
 
 Output will show:
+
 ```json
 {
   "UserId": "AIDAI...",
@@ -120,11 +121,13 @@ If you're logged in as root and still get the error, you may need to complete se
 ### Step 2: Complete Missing Steps
 
 **If Tax Information is Pending:**
+
 1. Go to **Seller Settings** → **Tax & Regulatory**
 2. Complete W-9 (US) or W-8 (non-US) form
 3. This takes 5-10 minutes
 
 **If Banking Information is Pending:**
+
 1. Go to **Seller Settings** → **Payment Information**
 2. Add your bank account details
 3. AWS will verify with 2 micro-deposits (1-2 business days)
@@ -197,6 +200,7 @@ aws marketplace-catalog describe-entity \
 ## Most Likely Solution
 
 **90% of the time, this is fixed by:**
+
 1. Logging in as **root user** instead of IAM user
 2. OR adding **AWSMarketplaceSellerFullAccess** policy to your IAM user
 

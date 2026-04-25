@@ -18,8 +18,13 @@ export default function PrivacyAssessmentSuite() {
         <h1 className="text-2xl font-semibold" data-testid="title-privacy-assessment-suite">
           Privacy Assessment Suite
         </h1>
-        <p className="text-muted-foreground mt-1" data-testid="description-privacy-assessment-suite">
-          PIA / DPIA, <GlossaryTerm termKey="gdpr">GDPR</GlossaryTerm> transfer impact assessments, AI impact assessments, and <GlossaryTerm termKey="schrems">Schrems II</GlossaryTerm> safeguard documentation
+        <p
+          className="text-muted-foreground mt-1"
+          data-testid="description-privacy-assessment-suite"
+        >
+          PIA / DPIA, <GlossaryTerm termKey="gdpr">GDPR</GlossaryTerm> transfer impact assessments,
+          AI impact assessments, and <GlossaryTerm termKey="schrems">Schrems II</GlossaryTerm>{" "}
+          safeguard documentation
         </p>
       </div>
 

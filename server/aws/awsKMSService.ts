@@ -1,9 +1,9 @@
 /**
  * AWS KMS SERVICE
- * 
+ *
  * Production-grade Key Management Service for BYOK encryption.
  * Provides envelope encryption, key rotation, and tenant-isolated key management.
- * 
+ *
  * FEATURES:
  * - Customer Master Key (CMK) management
  * - Envelope encryption with Data Encryption Keys (DEKs)
@@ -284,7 +284,7 @@ class AWSKMSService {
     try {
       const command = new ListKeysCommand({});
       const response = await this.client.send(command);
-      
+
       const keys: KeyInfo[] = [];
       for (const key of response.Keys || []) {
         try {
@@ -301,7 +301,10 @@ class AWSKMSService {
     }
   }
 
-  public async scheduleKeyDeletion(keyId: string, pendingWindowInDays: number = 30): Promise<{ deletionDate: Date }> {
+  public async scheduleKeyDeletion(
+    keyId: string,
+    pendingWindowInDays: number = 30,
+  ): Promise<{ deletionDate: Date }> {
     if (!this.client) {
       const deletionDate = new Date();
       deletionDate.setDate(deletionDate.getDate() + pendingWindowInDays);
@@ -397,7 +400,10 @@ class AWSKMSService {
 
   // ==================== ENCRYPTION OPERATIONS ====================
 
-  public async generateDataKey(keyId: string, keySpec: "AES_256" | "AES_128" = "AES_256"): Promise<DataKeyResult> {
+  public async generateDataKey(
+    keyId: string,
+    keySpec: "AES_256" | "AES_128" = "AES_256",
+  ): Promise<DataKeyResult> {
     if (!this.client) {
       // Demo mode - generate simulated data key
       const plaintext = new Uint8Array(keySpec === "AES_256" ? 32 : 16);
@@ -481,7 +487,7 @@ class AWSKMSService {
   public async reEncrypt(
     ciphertextBlob: Uint8Array,
     destinationKeyId: string,
-    sourceKeyId?: string
+    sourceKeyId?: string,
   ): Promise<EncryptionResult> {
     if (!this.client) {
       return { ciphertextBlob, keyId: destinationKeyId, encryptionAlgorithm: "SYMMETRIC_DEFAULT" };
@@ -542,7 +548,9 @@ class AWSKMSService {
     }
   }
 
-  public async listAliases(keyId?: string): Promise<Array<{ aliasName: string; targetKeyId: string }>> {
+  public async listAliases(
+    keyId?: string,
+  ): Promise<Array<{ aliasName: string; targetKeyId: string }>> {
     if (!this.client) {
       const aliases: Array<{ aliasName: string; targetKeyId: string }> = [];
       this.keyCache.forEach((key) => {
@@ -683,7 +691,7 @@ class AWSKMSService {
     keyId: string,
     granteePrincipal: string,
     operations: string[],
-    name?: string
+    name?: string,
   ): Promise<{ grantId: string; grantToken: string }> {
     if (!this.client) {
       return { grantId: `grant-${nanoid(8)}`, grantToken: `token-${nanoid(16)}` };
@@ -785,7 +793,7 @@ class AWSKMSService {
     encryptedKeyMaterial: Uint8Array,
     importToken: Uint8Array,
     expirationModel?: "KEY_MATERIAL_EXPIRES" | "KEY_MATERIAL_DOES_NOT_EXPIRE",
-    validTo?: Date
+    validTo?: Date,
   ): Promise<void> {
     if (!this.client) {
       logger.info("[AWSKMSService] Demo mode - simulated key material import");
@@ -849,8 +857,10 @@ class AWSKMSService {
     }
 
     const aliases = await this.listAliases();
-    const masterKeyAlias = aliases.find((a) => a.aliasName === `alias/halogate/tenant/${tenantId}/master`);
-    
+    const masterKeyAlias = aliases.find(
+      (a) => a.aliasName === `alias/halogate/tenant/${tenantId}/master`,
+    );
+
     if (!masterKeyAlias) {
       throw new Error(`Master key not found for tenant ${tenantId}`);
     }
@@ -871,10 +881,12 @@ class AWSKMSService {
 
   // ==================== COMPLIANCE HELPERS ====================
 
-  public async getKeyUsageAudit(): Promise<Array<{ keyId: string; alias?: string; rotationEnabled: boolean; age: number }>> {
+  public async getKeyUsageAudit(): Promise<
+    Array<{ keyId: string; alias?: string; rotationEnabled: boolean; age: number }>
+  > {
     const keys = await this.listKeys();
     const now = new Date();
-    
+
     return keys.map((k) => ({
       keyId: k.keyId,
       alias: k.alias,
@@ -889,7 +901,9 @@ class AWSKMSService {
 
     for (const key of audit) {
       if (!key.rotationEnabled && key.age > maxAgeDays) {
-        violations.push(`Key ${key.alias || key.keyId} is ${key.age} days old without rotation enabled`);
+        violations.push(
+          `Key ${key.alias || key.keyId} is ${key.age} days old without rotation enabled`,
+        );
       }
     }
 

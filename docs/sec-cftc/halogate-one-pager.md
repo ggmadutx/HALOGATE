@@ -59,4 +59,4 @@ A unified SEC-CFTC framework would directly impact Halogate's control mapping ar
 
 ---
 
-*Halogate is a compliance infrastructure provider. We are not a trading platform, exchange, broker-dealer, or token issuer. We have no position on asset classification outcomes. Our interest is in clear, operationally implementable rules that serve both regulated entities and their supervisors.*
+_Halogate is a compliance infrastructure provider. We are not a trading platform, exchange, broker-dealer, or token issuer. We have no position on asset classification outcomes. Our interest is in clear, operationally implementable rules that serve both regulated entities and their supervisors._

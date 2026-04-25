@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from "vitest";
 
 /**
  * Compliance Scoring Test Suite
@@ -11,14 +11,13 @@ import { describe, it, expect } from 'vitest';
  * 5. Risk factor identification
  */
 
-describe('Compliance Scoring', () => {
-
+describe("Compliance Scoring", () => {
   // ============================================================================
   // 1. SCORE CALCULATION LOGIC
   // ============================================================================
 
-  describe('Score Calculation', () => {
-    it('should calculate base score from weighted controls', () => {
+  describe("Score Calculation", () => {
+    it("should calculate base score from weighted controls", () => {
       // 10 controls: 5 implemented (weight 1.5 each), 5 not-implemented
       const implementedWeight = 5 * 1.5; // 7.5
       const totalWeight = 10 * 1.5; // 15
@@ -27,7 +26,7 @@ describe('Compliance Scoring', () => {
       expect(baseScore).toBe(30);
     });
 
-    it('should calculate evidence bonus from completion percentage', () => {
+    it("should calculate evidence bonus from completion percentage", () => {
       const evidenceProvided = 8;
       const totalEvidenceRequired = 10;
       const evidenceBonus = (evidenceProvided / totalEvidenceRequired) * 25;
@@ -35,7 +34,7 @@ describe('Compliance Scoring', () => {
       expect(evidenceBonus).toBe(20);
     });
 
-    it('should calculate automation bonus from automated controls', () => {
+    it("should calculate automation bonus from automated controls", () => {
       const automatedControls = 6;
       const automatableControls = 10;
       const automationBonus = (automatedControls / automatableControls) * 15;
@@ -43,7 +42,7 @@ describe('Compliance Scoring', () => {
       expect(automationBonus).toBe(9);
     });
 
-    it('should calculate total score as sum of components', () => {
+    it("should calculate total score as sum of components", () => {
       const baseScore = 30;
       const evidenceBonus = 20;
       const automationBonus = 9;
@@ -52,7 +51,7 @@ describe('Compliance Scoring', () => {
       expect(totalScore).toBe(59);
     });
 
-    it('should cap total score at 100', () => {
+    it("should cap total score at 100", () => {
       const baseScore = 60;
       const evidenceBonus = 25;
       const automationBonus = 15;
@@ -61,7 +60,7 @@ describe('Compliance Scoring', () => {
       expect(totalScore).toBe(100);
     });
 
-    it('should handle zero controls gracefully', () => {
+    it("should handle zero controls gracefully", () => {
       const implementedWeight = 0;
       const totalWeight = 0;
       const baseScore = totalWeight === 0 ? 0 : (implementedWeight / totalWeight) * 60;
@@ -74,8 +73,8 @@ describe('Compliance Scoring', () => {
   // 2. CONTROL STATUS WEIGHTING
   // ============================================================================
 
-  describe('Control Status Weighting', () => {
-    it('should assign 100% weight to verified controls', () => {
+  describe("Control Status Weighting", () => {
+    it("should assign 100% weight to verified controls", () => {
       const controlWeight = 1.5; // high criticality
       const statusMultiplier = 1.0; // verified = 100%
       const effectiveWeight = controlWeight * statusMultiplier;
@@ -83,7 +82,7 @@ describe('Compliance Scoring', () => {
       expect(effectiveWeight).toBe(1.5);
     });
 
-    it('should assign 100% weight to implemented controls', () => {
+    it("should assign 100% weight to implemented controls", () => {
       const controlWeight = 2.0; // critical
       const statusMultiplier = 1.0; // implemented = 100%
       const effectiveWeight = controlWeight * statusMultiplier;
@@ -91,7 +90,7 @@ describe('Compliance Scoring', () => {
       expect(effectiveWeight).toBe(2.0);
     });
 
-    it('should assign 50% weight to in-progress controls', () => {
+    it("should assign 50% weight to in-progress controls", () => {
       const controlWeight = 1.5;
       const statusMultiplier = 0.5; // in-progress = 50%
       const effectiveWeight = controlWeight * statusMultiplier;
@@ -99,7 +98,7 @@ describe('Compliance Scoring', () => {
       expect(effectiveWeight).toBe(0.75);
     });
 
-    it('should assign 0% weight to not-implemented controls', () => {
+    it("should assign 0% weight to not-implemented controls", () => {
       const controlWeight = 2.0;
       const statusMultiplier = 0.0; // not-implemented = 0%
       const effectiveWeight = controlWeight * statusMultiplier;
@@ -107,7 +106,7 @@ describe('Compliance Scoring', () => {
       expect(effectiveWeight).toBe(0);
     });
 
-    it('should assign 0% weight to failed controls', () => {
+    it("should assign 0% weight to failed controls", () => {
       const controlWeight = 1.5;
       const statusMultiplier = 0.0; // failed = 0%
       const effectiveWeight = controlWeight * statusMultiplier;
@@ -120,8 +119,8 @@ describe('Compliance Scoring', () => {
   // 3. CRITICALITY WEIGHTS
   // ============================================================================
 
-  describe('Control Criticality Weights', () => {
-    it('should assign weight 2.0 to critical controls', () => {
+  describe("Control Criticality Weights", () => {
+    it("should assign weight 2.0 to critical controls", () => {
       const criticalityWeights = {
         critical: 2.0,
         high: 1.5,
@@ -132,7 +131,7 @@ describe('Compliance Scoring', () => {
       expect(criticalityWeights.critical).toBe(2.0);
     });
 
-    it('should assign weight 1.5 to high controls', () => {
+    it("should assign weight 1.5 to high controls", () => {
       const criticalityWeights = {
         critical: 2.0,
         high: 1.5,
@@ -143,7 +142,7 @@ describe('Compliance Scoring', () => {
       expect(criticalityWeights.high).toBe(1.5);
     });
 
-    it('should assign weight 1.0 to medium controls', () => {
+    it("should assign weight 1.0 to medium controls", () => {
       const criticalityWeights = {
         critical: 2.0,
         high: 1.5,
@@ -154,7 +153,7 @@ describe('Compliance Scoring', () => {
       expect(criticalityWeights.medium).toBe(1.0);
     });
 
-    it('should assign weight 0.5 to low controls', () => {
+    it("should assign weight 0.5 to low controls", () => {
       const criticalityWeights = {
         critical: 2.0,
         high: 1.5,
@@ -170,50 +169,32 @@ describe('Compliance Scoring', () => {
   // 4. FRAMEWORK ASSESSMENT
   // ============================================================================
 
-  describe('Framework Assessment', () => {
-    it('should map GDPR to correct domains', () => {
-      const gdprDomains = [
-        'data_protection',
-        'consent',
-        'retention',
-        'access',
-        'encryption',
-      ];
+  describe("Framework Assessment", () => {
+    it("should map GDPR to correct domains", () => {
+      const gdprDomains = ["data_protection", "consent", "retention", "access", "encryption"];
 
-      expect(gdprDomains).toContain('data_protection');
-      expect(gdprDomains).toContain('consent');
-      expect(gdprDomains).toContain('encryption');
+      expect(gdprDomains).toContain("data_protection");
+      expect(gdprDomains).toContain("consent");
+      expect(gdprDomains).toContain("encryption");
     });
 
-    it('should map SOC2 to correct domains', () => {
-      const soc2Domains = [
-        'access',
-        'encryption',
-        'logging',
-        'incidents',
-        'key_mgmt',
-      ];
+    it("should map SOC2 to correct domains", () => {
+      const soc2Domains = ["access", "encryption", "logging", "incidents", "key_mgmt"];
 
-      expect(soc2Domains).toContain('access');
-      expect(soc2Domains).toContain('logging');
-      expect(soc2Domains).not.toContain('consent');
+      expect(soc2Domains).toContain("access");
+      expect(soc2Domains).toContain("logging");
+      expect(soc2Domains).not.toContain("consent");
     });
 
-    it('should map HIPAA to correct domains', () => {
-      const hipaaDomains = [
-        'data_protection',
-        'access',
-        'encryption',
-        'logging',
-        'incidents',
-      ];
+    it("should map HIPAA to correct domains", () => {
+      const hipaaDomains = ["data_protection", "access", "encryption", "logging", "incidents"];
 
-      expect(hipaaDomains).toContain('data_protection');
-      expect(hipaaDomains).toContain('encryption');
-      expect(hipaaDomains).not.toContain('consent');
+      expect(hipaaDomains).toContain("data_protection");
+      expect(hipaaDomains).toContain("encryption");
+      expect(hipaaDomains).not.toContain("consent");
     });
 
-    it('should calculate framework-specific scores', () => {
+    it("should calculate framework-specific scores", () => {
       // GDPR-specific controls
       const gdprControls = 50;
       const gdprImplemented = 35;
@@ -222,8 +203,8 @@ describe('Compliance Scoring', () => {
       expect(gdprScore).toBe(70);
     });
 
-    it('should handle multiple frameworks independently', () => {
-      const frameworks = ['gdpr', 'soc2', 'iso27001'];
+    it("should handle multiple frameworks independently", () => {
+      const frameworks = ["gdpr", "soc2", "iso27001"];
       const scores = {
         gdpr: 85,
         soc2: 92,
@@ -240,8 +221,8 @@ describe('Compliance Scoring', () => {
   // 5. GAP ANALYSIS
   // ============================================================================
 
-  describe('Gap Analysis', () => {
-    it('should identify gaps from unimplemented controls', () => {
+  describe("Gap Analysis", () => {
+    it("should identify gaps from unimplemented controls", () => {
       const totalControls = 100;
       const implementedControls = 70;
       const gaps = totalControls - implementedControls;
@@ -249,7 +230,7 @@ describe('Compliance Scoring', () => {
       expect(gaps).toBe(30);
     });
 
-    it('should reduce readiness score by 5% per gap', () => {
+    it("should reduce readiness score by 5% per gap", () => {
       const baseReadiness = 1.0;
       const gapsCount = 8;
       const gapPenalty = gapsCount * 0.05;
@@ -258,35 +239,35 @@ describe('Compliance Scoring', () => {
       expect(readinessScore).toBe(0.6);
     });
 
-    it('should calculate MiCA entity-specific weights for CASP', () => {
+    it("should calculate MiCA entity-specific weights for CASP", () => {
       const weights = {
         eligibility: 0.15,
-        gapAnalysis: 0.20,
+        gapAnalysis: 0.2,
         documents: 0.15,
-        capitalAdequacy: 0.20,
-        custodyControls: 0.20,
-        submissionPackage: 0.10,
+        capitalAdequacy: 0.2,
+        custodyControls: 0.2,
+        submissionPackage: 0.1,
       };
 
       const totalWeight = Object.values(weights).reduce((sum, w) => sum + w, 0);
       expect(totalWeight).toBeCloseTo(1.0, 10);
     });
 
-    it('should calculate MiCA entity-specific weights for EMI', () => {
+    it("should calculate MiCA entity-specific weights for EMI", () => {
       const weights = {
         eligibility: 0.15,
         gapAnalysis: 0.15,
-        documents: 0.20,
+        documents: 0.2,
         capitalAdequacy: 0.25,
         custodyControls: 0.15,
-        submissionPackage: 0.10,
+        submissionPackage: 0.1,
       };
 
       const totalWeight = Object.values(weights).reduce((sum, w) => sum + w, 0);
       expect(totalWeight).toBe(1.0);
     });
 
-    it('should calculate MiCA readiness score from weighted steps', () => {
+    it("should calculate MiCA readiness score from weighted steps", () => {
       const stepScores = {
         eligibility: 0.9, // 90%
         gapAnalysis: 0.6, // 60% (8 gaps)
@@ -298,11 +279,11 @@ describe('Compliance Scoring', () => {
 
       const weights = {
         eligibility: 0.15,
-        gapAnalysis: 0.20,
+        gapAnalysis: 0.2,
         documents: 0.15,
-        capitalAdequacy: 0.20,
-        custodyControls: 0.20,
-        submissionPackage: 0.10,
+        capitalAdequacy: 0.2,
+        custodyControls: 0.2,
+        submissionPackage: 0.1,
       };
 
       let readinessScore = 0;
@@ -318,34 +299,34 @@ describe('Compliance Scoring', () => {
   // 6. RISK FACTOR IDENTIFICATION
   // ============================================================================
 
-  describe('Risk Factor Identification', () => {
-    it('should identify critical controls not implemented', () => {
+  describe("Risk Factor Identification", () => {
+    it("should identify critical controls not implemented", () => {
       const criticalControls = [
-        { id: 'C-001', status: 'not_implemented', criticality: 'critical' },
-        { id: 'C-002', status: 'implemented', criticality: 'critical' },
+        { id: "C-001", status: "not_implemented", criticality: "critical" },
+        { id: "C-002", status: "implemented", criticality: "critical" },
       ];
 
       const riskFactors = criticalControls
-        .filter(c => c.status !== 'implemented' && c.status !== 'verified')
-        .map(c => `Critical control ${c.id} not fully implemented`);
+        .filter((c) => c.status !== "implemented" && c.status !== "verified")
+        .map((c) => `Critical control ${c.id} not fully implemented`);
 
       expect(riskFactors.length).toBeGreaterThan(0);
-      expect(riskFactors[0]).toContain('C-001');
+      expect(riskFactors[0]).toContain("C-001");
     });
 
-    it('should identify failed controls', () => {
+    it("should identify failed controls", () => {
       const controls = [
-        { id: 'C-101', status: 'failed' },
-        { id: 'C-102', status: 'implemented' },
+        { id: "C-101", status: "failed" },
+        { id: "C-102", status: "implemented" },
       ];
 
-      const failedControls = controls.filter(c => c.status === 'failed');
+      const failedControls = controls.filter((c) => c.status === "failed");
 
       expect(failedControls.length).toBe(1);
-      expect(failedControls[0].id).toBe('C-101');
+      expect(failedControls[0].id).toBe("C-101");
     });
 
-    it('should identify low evidence completion', () => {
+    it("should identify low evidence completion", () => {
       const evidenceProvided = 4;
       const totalEvidenceRequired = 10;
       const evidencePercentage = (evidenceProvided / totalEvidenceRequired) * 100;
@@ -354,7 +335,7 @@ describe('Compliance Scoring', () => {
       expect(lowEvidence).toBe(true);
     });
 
-    it('should identify low automation coverage', () => {
+    it("should identify low automation coverage", () => {
       const automatedControls = 2;
       const automatableControls = 10;
       const automationPercentage = (automatedControls / automatableControls) * 100;
@@ -363,7 +344,7 @@ describe('Compliance Scoring', () => {
       expect(lowAutomation).toBe(true);
     });
 
-    it('should generate risk factor messages', () => {
+    it("should generate risk factor messages", () => {
       const riskFactors: string[] = [];
 
       const criticalNotImplemented = 2;
@@ -376,8 +357,8 @@ describe('Compliance Scoring', () => {
         riskFactors.push(`${failedControls} controls have failed assessment`);
       }
 
-      expect(riskFactors).toContain('2 critical controls not fully implemented');
-      expect(riskFactors).toContain('1 controls have failed assessment');
+      expect(riskFactors).toContain("2 critical controls not fully implemented");
+      expect(riskFactors).toContain("1 controls have failed assessment");
     });
   });
 
@@ -385,23 +366,23 @@ describe('Compliance Scoring', () => {
   // 7. AUTOMATABLE DOMAINS
   // ============================================================================
 
-  describe('Automatable Domains', () => {
-    it('should identify automatable domains', () => {
+  describe("Automatable Domains", () => {
+    it("should identify automatable domains", () => {
       const automatableDomains = [
-        'access_control',
-        'encryption',
-        'logging',
-        'key_management',
-        'code_security',
+        "access_control",
+        "encryption",
+        "logging",
+        "key_management",
+        "code_security",
       ];
 
-      expect(automatableDomains).toContain('access_control');
-      expect(automatableDomains).toContain('encryption');
-      expect(automatableDomains).toContain('logging');
-      expect(automatableDomains).not.toContain('consent');
+      expect(automatableDomains).toContain("access_control");
+      expect(automatableDomains).toContain("encryption");
+      expect(automatableDomains).toContain("logging");
+      expect(automatableDomains).not.toContain("consent");
     });
 
-    it('should calculate automation coverage', () => {
+    it("should calculate automation coverage", () => {
       const controlsByDomain = {
         access_control: { total: 10, automated: 8 },
         encryption: { total: 5, automated: 5 },
@@ -420,11 +401,11 @@ describe('Compliance Scoring', () => {
   // 8. HISTORICAL TRACKING
   // ============================================================================
 
-  describe('Score History', () => {
-    it('should record score with timestamp', () => {
+  describe("Score History", () => {
+    it("should record score with timestamp", () => {
       const historyEntry = {
-        orgId: 'org-123',
-        frameworkId: 'gdpr',
+        orgId: "org-123",
+        frameworkId: "gdpr",
         score: 85.5,
         recordedAt: new Date(),
       };
@@ -433,18 +414,18 @@ describe('Compliance Scoring', () => {
       expect(historyEntry.recordedAt).toBeInstanceOf(Date);
     });
 
-    it('should calculate score trend', () => {
+    it("should calculate score trend", () => {
       const history = [
-        { score: 70, recordedAt: new Date('2025-01-01') },
-        { score: 75, recordedAt: new Date('2025-01-08') },
-        { score: 82, recordedAt: new Date('2025-01-15') },
+        { score: 70, recordedAt: new Date("2025-01-01") },
+        { score: 75, recordedAt: new Date("2025-01-08") },
+        { score: 82, recordedAt: new Date("2025-01-15") },
       ];
 
       const trend = history[history.length - 1].score - history[0].score;
       expect(trend).toBe(12);
     });
 
-    it('should identify score improvement', () => {
+    it("should identify score improvement", () => {
       const previousScore = 70;
       const currentScore = 85;
       const improvement = currentScore - previousScore;
@@ -459,10 +440,10 @@ describe('Compliance Scoring', () => {
   // 9. INDUSTRY BENCHMARKS
   // ============================================================================
 
-  describe('Industry Benchmarks', () => {
-    it('should define percentile thresholds', () => {
+  describe("Industry Benchmarks", () => {
+    it("should define percentile thresholds", () => {
       const benchmarks = {
-        frameworkId: 'gdpr',
+        frameworkId: "gdpr",
         industryAverage: 75,
         percentile25: 60,
         percentile50: 75,
@@ -473,7 +454,7 @@ describe('Compliance Scoring', () => {
       expect(benchmarks.percentile75).toBeGreaterThan(benchmarks.percentile50);
     });
 
-    it('should determine percentile ranking', () => {
+    it("should determine percentile ranking", () => {
       const organizationScore = 85;
       const benchmarks = {
         percentile25: 60,
@@ -481,16 +462,16 @@ describe('Compliance Scoring', () => {
         percentile75: 88,
       };
 
-      let ranking = 'Below 25th';
+      let ranking = "Below 25th";
       if (organizationScore >= benchmarks.percentile75) {
-        ranking = 'Top 25%';
+        ranking = "Top 25%";
       } else if (organizationScore >= benchmarks.percentile50) {
-        ranking = 'Above Average';
+        ranking = "Above Average";
       } else if (organizationScore >= benchmarks.percentile25) {
-        ranking = 'Below Average';
+        ranking = "Below Average";
       }
 
-      expect(ranking).toBe('Above Average');
+      expect(ranking).toBe("Above Average");
     });
   });
 
@@ -498,8 +479,8 @@ describe('Compliance Scoring', () => {
   // 10. CACHING
   // ============================================================================
 
-  describe('Score Caching', () => {
-    it('should calculate cache TTL', () => {
+  describe("Score Caching", () => {
+    it("should calculate cache TTL", () => {
       const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
       const now = Date.now();
       const expiresAt = now + CACHE_TTL_MS;
@@ -507,20 +488,20 @@ describe('Compliance Scoring', () => {
       expect(expiresAt - now).toBe(300000);
     });
 
-    it('should check cache expiration', () => {
+    it("should check cache expiration", () => {
       const cachedAt = Date.now() - 6 * 60 * 1000; // 6 minutes ago
       const CACHE_TTL_MS = 5 * 60 * 1000;
       const now = Date.now();
-      const isExpired = (now - cachedAt) > CACHE_TTL_MS;
+      const isExpired = now - cachedAt > CACHE_TTL_MS;
 
       expect(isExpired).toBe(true);
     });
 
-    it('should validate cache entry is fresh', () => {
+    it("should validate cache entry is fresh", () => {
       const cachedAt = Date.now() - 2 * 60 * 1000; // 2 minutes ago
       const CACHE_TTL_MS = 5 * 60 * 1000;
       const now = Date.now();
-      const isFresh = (now - cachedAt) <= CACHE_TTL_MS;
+      const isFresh = now - cachedAt <= CACHE_TTL_MS;
 
       expect(isFresh).toBe(true);
     });

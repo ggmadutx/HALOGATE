@@ -9,11 +9,11 @@
  * Helps reduce late payments and improve cash flow
  */
 
-import { db } from '../db';
-import { invoices, billingAccounts } from '@shared/schema';
-import { eq, and, lte, isNull } from 'drizzle-orm';
-import { sendInvoiceReminder } from './emailService';
-import { logger } from '../logger';
+import { db } from "../db";
+import { invoices, billingAccounts } from "@shared/schema";
+import { eq, and, lte, isNull } from "drizzle-orm";
+import { sendInvoiceReminder } from "./emailService";
+import { logger } from "../logger";
 
 interface ReminderResult {
   total: number;
@@ -67,10 +67,10 @@ export async function sendInvoiceReminders(): Promise<ReminderResult> {
       .leftJoin(billingAccounts, eq(invoices.billingAccountId, billingAccounts.id))
       .where(
         and(
-          eq(invoices.status, 'open'),
+          eq(invoices.status, "open"),
           isNull(invoices.paidAt),
-          lte(invoices.dueDate, threeDaysFromNow) // Due within 3 days or less
-        )
+          lte(invoices.dueDate, threeDaysFromNow), // Due within 3 days or less
+        ),
       );
 
     result.total = openInvoices.length;
@@ -91,59 +91,64 @@ export async function sendInvoiceReminders(): Promise<ReminderResult> {
       try {
         const dueDate = new Date(invoice.dueDate);
         const dueDateOnly = new Date(dueDate.getFullYear(), dueDate.getMonth(), dueDate.getDate());
-        const daysUntilDue = Math.floor((dueDateOnly.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+        const daysUntilDue = Math.floor(
+          (dueDateOnly.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
+        );
 
         // Determine reminder type based on days until due
-        let reminderType: '3-day' | '1-day' | 'due-today' | null = null;
+        let reminderType: "3-day" | "1-day" | "due-today" | null = null;
 
         if (daysUntilDue === 3) {
-          reminderType = '3-day';
+          reminderType = "3-day";
           result.details.threeDayReminders++;
         } else if (daysUntilDue === 1) {
-          reminderType = '1-day';
+          reminderType = "1-day";
           result.details.oneDayReminders++;
         } else if (daysUntilDue === 0) {
-          reminderType = 'due-today';
+          reminderType = "due-today";
           result.details.dueTodayReminders++;
         }
 
         if (!reminderType) {
           // Invoice is overdue or not in a reminder window
           if (daysUntilDue < 0) {
-            logger.info(`[InvoiceReminder] Invoice ${invoice.invoiceNumber} is overdue by ${Math.abs(daysUntilDue)} days`);
+            logger.info(
+              `[InvoiceReminder] Invoice ${invoice.invoiceNumber} is overdue by ${Math.abs(daysUntilDue)} days`,
+            );
           }
           result.skipped++;
           continue;
         }
 
-        logger.info(`[InvoiceReminder] Sending ${reminderType} reminder for invoice ${invoice.invoiceNumber} (due in ${daysUntilDue} days)`);
-
-        await sendInvoiceReminder(
-          billingAccount.billingEmail,
-          {
-            invoiceNumber: invoice.invoiceNumber,
-            total: invoice.total,
-            currency: invoice.currency,
-            dueDate: invoice.dueDate.toISOString(),
-            daysUntilDue,
-          }
+        logger.info(
+          `[InvoiceReminder] Sending ${reminderType} reminder for invoice ${invoice.invoiceNumber} (due in ${daysUntilDue} days)`,
         );
 
-        result.sent++;
-        logger.info(`[InvoiceReminder] Successfully sent ${reminderType} reminder to ${billingAccount.billingEmail}`);
+        await sendInvoiceReminder(billingAccount.billingEmail, {
+          invoiceNumber: invoice.invoiceNumber,
+          total: invoice.total,
+          currency: invoice.currency,
+          dueDate: invoice.dueDate.toISOString(),
+          daysUntilDue,
+        });
 
+        result.sent++;
+        logger.info(
+          `[InvoiceReminder] Successfully sent ${reminderType} reminder to ${billingAccount.billingEmail}`,
+        );
       } catch (error) {
         result.failed++;
         logger.error(`[InvoiceReminder] Failed to send reminder for invoice ${invoice.id}:`, error);
       }
     }
 
-    logger.info(`[InvoiceReminder] Reminder batch complete: ${result.sent} sent, ${result.failed} failed, ${result.skipped} skipped (total: ${result.total})`);
+    logger.info(
+      `[InvoiceReminder] Reminder batch complete: ${result.sent} sent, ${result.failed} failed, ${result.skipped} skipped (total: ${result.total})`,
+    );
 
     return result;
-
   } catch (error) {
-    logger.error('[InvoiceReminder] Fatal error during reminder processing:', error);
+    logger.error("[InvoiceReminder] Fatal error during reminder processing:", error);
     throw error;
   }
 }
@@ -184,12 +189,7 @@ export async function generateReminderReport(): Promise<{
     })
     .from(invoices)
     .leftJoin(billingAccounts, eq(invoices.billingAccountId, billingAccounts.id))
-    .where(
-      and(
-        eq(invoices.status, 'open'),
-        isNull(invoices.paidAt)
-      )
-    );
+    .where(and(eq(invoices.status, "open"), isNull(invoices.paidAt)));
 
   const summary = {
     dueWithin3Days: 0,
@@ -202,7 +202,9 @@ export async function generateReminderReport(): Promise<{
   const invoiceDetails = openInvoices.map(({ invoice, billingAccount }) => {
     const dueDate = new Date(invoice.dueDate);
     const dueDateOnly = new Date(dueDate.getFullYear(), dueDate.getMonth(), dueDate.getDate());
-    const daysUntilDue = Math.floor((dueDateOnly.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    const daysUntilDue = Math.floor(
+      (dueDateOnly.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
+    );
 
     // Update summary counts
     if (daysUntilDue < 0) {

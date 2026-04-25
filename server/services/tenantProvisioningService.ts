@@ -1,11 +1,7 @@
 import { db } from "../db";
 import { auditLogger } from "../logging/auditLogger";
 import { logger } from "../logger";
-import {
-  awsTenantContext,
-  withTenantContextAsync,
-  type TenantContext,
-} from "../aws/index";
+import { awsTenantContext, withTenantContextAsync, type TenantContext } from "../aws/index";
 
 export interface TenantProvisioningConfig {
   organizationId: string;
@@ -42,18 +38,78 @@ const PROVISIONING_STEPS: Array<{
   required: boolean;
   tier: string[];
 }> = [
-  { id: "create_tenant_context", name: "Initialize Tenant Context", required: true, tier: ["starter", "professional", "enterprise", "unlimited"] },
-  { id: "create_data_classification", name: "Setup Data Classification", required: true, tier: ["starter", "professional", "enterprise", "unlimited"] },
-  { id: "create_encryption_keys", name: "Generate Encryption Keys", required: true, tier: ["starter", "professional", "enterprise", "unlimited"] },
-  { id: "create_s3_structure", name: "Setup Isolated S3 Storage", required: true, tier: ["starter", "professional", "enterprise", "unlimited"] },
-  { id: "create_audit_trail", name: "Initialize Audit Trail", required: true, tier: ["starter", "professional", "enterprise", "unlimited"] },
-  { id: "create_compliance_baseline", name: "Setup Compliance Baseline", required: true, tier: ["starter", "professional", "enterprise", "unlimited"] },
-  { id: "create_framework_mappings", name: "Map Selected Frameworks", required: false, tier: ["professional", "enterprise", "unlimited"] },
-  { id: "create_kinesis_stream", name: "Setup Real-time Event Stream", required: false, tier: ["enterprise", "unlimited"] },
-  { id: "create_glue_database", name: "Setup Analytics Database", required: false, tier: ["enterprise", "unlimited"] },
-  { id: "create_athena_workgroup", name: "Setup Query Workgroup", required: false, tier: ["enterprise", "unlimited"] },
-  { id: "create_cognito_pool", name: "Setup User Pool", required: false, tier: ["enterprise", "unlimited"] },
-  { id: "create_byok_infrastructure", name: "Setup BYOK Infrastructure", required: false, tier: ["unlimited"] },
+  {
+    id: "create_tenant_context",
+    name: "Initialize Tenant Context",
+    required: true,
+    tier: ["starter", "professional", "enterprise", "unlimited"],
+  },
+  {
+    id: "create_data_classification",
+    name: "Setup Data Classification",
+    required: true,
+    tier: ["starter", "professional", "enterprise", "unlimited"],
+  },
+  {
+    id: "create_encryption_keys",
+    name: "Generate Encryption Keys",
+    required: true,
+    tier: ["starter", "professional", "enterprise", "unlimited"],
+  },
+  {
+    id: "create_s3_structure",
+    name: "Setup Isolated S3 Storage",
+    required: true,
+    tier: ["starter", "professional", "enterprise", "unlimited"],
+  },
+  {
+    id: "create_audit_trail",
+    name: "Initialize Audit Trail",
+    required: true,
+    tier: ["starter", "professional", "enterprise", "unlimited"],
+  },
+  {
+    id: "create_compliance_baseline",
+    name: "Setup Compliance Baseline",
+    required: true,
+    tier: ["starter", "professional", "enterprise", "unlimited"],
+  },
+  {
+    id: "create_framework_mappings",
+    name: "Map Selected Frameworks",
+    required: false,
+    tier: ["professional", "enterprise", "unlimited"],
+  },
+  {
+    id: "create_kinesis_stream",
+    name: "Setup Real-time Event Stream",
+    required: false,
+    tier: ["enterprise", "unlimited"],
+  },
+  {
+    id: "create_glue_database",
+    name: "Setup Analytics Database",
+    required: false,
+    tier: ["enterprise", "unlimited"],
+  },
+  {
+    id: "create_athena_workgroup",
+    name: "Setup Query Workgroup",
+    required: false,
+    tier: ["enterprise", "unlimited"],
+  },
+  {
+    id: "create_cognito_pool",
+    name: "Setup User Pool",
+    required: false,
+    tier: ["enterprise", "unlimited"],
+  },
+  {
+    id: "create_byok_infrastructure",
+    name: "Setup BYOK Infrastructure",
+    required: false,
+    tier: ["unlimited"],
+  },
 ];
 
 class TenantProvisioningService {
@@ -68,20 +124,16 @@ class TenantProvisioningService {
     return TenantProvisioningService.instance;
   }
 
-  public async provisionTenant(
-    config: TenantProvisioningConfig
-  ): Promise<ProvisioningResult> {
+  public async provisionTenant(config: TenantProvisioningConfig): Promise<ProvisioningResult> {
     const steps: ProvisioningStep[] = [];
     const resourcesCreated: string[] = [];
     const errors: string[] = [];
     let overallStatus: "success" | "partial" | "failed" = "success";
 
-    const applicableSteps = PROVISIONING_STEPS.filter(
-      (step) => step.tier.includes(config.tier)
-    );
+    const applicableSteps = PROVISIONING_STEPS.filter((step) => step.tier.includes(config.tier));
 
     logger.info(
-      `[TenantProvisioning] Starting provisioning for ${config.organizationName} (${config.organizationId})`
+      `[TenantProvisioning] Starting provisioning for ${config.organizationName} (${config.organizationId})`,
     );
 
     for (const stepDef of applicableSteps) {
@@ -106,7 +158,7 @@ class TenantProvisioningService {
         }
 
         logger.info(
-          `[TenantProvisioning] Step ${stepDef.name} completed for ${config.organizationId}`
+          `[TenantProvisioning] Step ${stepDef.name} completed for ${config.organizationId}`,
         );
       } catch (error) {
         step.status = "failed";
@@ -115,16 +167,10 @@ class TenantProvisioningService {
 
         if (stepDef.required) {
           overallStatus = "failed";
-          logger.error(
-            `[TenantProvisioning] Required step ${stepDef.name} failed:`,
-            error
-          );
+          logger.error(`[TenantProvisioning] Required step ${stepDef.name} failed:`, error);
         } else {
           overallStatus = overallStatus === "success" ? "partial" : overallStatus;
-          logger.warn(
-            `[TenantProvisioning] Optional step ${stepDef.name} failed:`,
-            error
-          );
+          logger.warn(`[TenantProvisioning] Optional step ${stepDef.name} failed:`, error);
         }
       }
 
@@ -147,7 +193,7 @@ class TenantProvisioningService {
 
   private async executeStep(
     stepId: string,
-    config: TenantProvisioningConfig
+    config: TenantProvisioningConfig,
   ): Promise<{ metadata?: Record<string, unknown>; resourceCreated?: string }> {
     const tenantContext: TenantContext = {
       organizationId: config.organizationId,
@@ -156,52 +202,56 @@ class TenantProvisioningService {
       environment: (process.env.NODE_ENV as TenantContext["environment"]) || "development",
     };
 
-    return withTenantContextAsync(config.organizationId, async () => {
-      switch (stepId) {
-        case "create_tenant_context":
-          return this.createTenantContext(config);
+    return withTenantContextAsync(
+      config.organizationId,
+      async () => {
+        switch (stepId) {
+          case "create_tenant_context":
+            return this.createTenantContext(config);
 
-        case "create_data_classification":
-          return this.createDataClassification(config);
+          case "create_data_classification":
+            return this.createDataClassification(config);
 
-        case "create_encryption_keys":
-          return this.createEncryptionKeys(config);
+          case "create_encryption_keys":
+            return this.createEncryptionKeys(config);
 
-        case "create_s3_structure":
-          return this.createS3Structure(config);
+          case "create_s3_structure":
+            return this.createS3Structure(config);
 
-        case "create_audit_trail":
-          return this.createAuditTrail(config);
+          case "create_audit_trail":
+            return this.createAuditTrail(config);
 
-        case "create_compliance_baseline":
-          return this.createComplianceBaseline(config);
+          case "create_compliance_baseline":
+            return this.createComplianceBaseline(config);
 
-        case "create_framework_mappings":
-          return this.createFrameworkMappings(config);
+          case "create_framework_mappings":
+            return this.createFrameworkMappings(config);
 
-        case "create_kinesis_stream":
-          return this.createKinesisStream(config);
+          case "create_kinesis_stream":
+            return this.createKinesisStream(config);
 
-        case "create_glue_database":
-          return this.createGlueDatabase(config);
+          case "create_glue_database":
+            return this.createGlueDatabase(config);
 
-        case "create_athena_workgroup":
-          return this.createAthenaWorkgroup(config);
+          case "create_athena_workgroup":
+            return this.createAthenaWorkgroup(config);
 
-        case "create_cognito_pool":
-          return this.createCognitoPool(config);
+          case "create_cognito_pool":
+            return this.createCognitoPool(config);
 
-        case "create_byok_infrastructure":
-          return this.createByokInfrastructure(config);
+          case "create_byok_infrastructure":
+            return this.createByokInfrastructure(config);
 
-        default:
-          return { metadata: { skipped: true } };
-      }
-    }, tenantContext);
+          default:
+            return { metadata: { skipped: true } };
+        }
+      },
+      tenantContext,
+    );
   }
 
   private async createTenantContext(
-    config: TenantProvisioningConfig
+    config: TenantProvisioningConfig,
   ): Promise<{ metadata: Record<string, unknown>; resourceCreated: string }> {
     const resourceConfig = awsTenantContext.getResourceConfig();
 
@@ -216,7 +266,7 @@ class TenantProvisioningService {
   }
 
   private async createDataClassification(
-    config: TenantProvisioningConfig
+    config: TenantProvisioningConfig,
   ): Promise<{ metadata: Record<string, unknown>; resourceCreated: string }> {
     const classifications = {
       public: { retention: "indefinite", encryption: false },
@@ -235,7 +285,7 @@ class TenantProvisioningService {
   }
 
   private async createEncryptionKeys(
-    config: TenantProvisioningConfig
+    config: TenantProvisioningConfig,
   ): Promise<{ metadata: Record<string, unknown>; resourceCreated: string }> {
     const keyId = `halogate-${config.organizationId}-${Date.now()}`;
 
@@ -251,7 +301,7 @@ class TenantProvisioningService {
   }
 
   private async createS3Structure(
-    config: TenantProvisioningConfig
+    config: TenantProvisioningConfig,
   ): Promise<{ metadata: Record<string, unknown>; resourceCreated: string }> {
     const tenantPrefix = `tenants/${config.organizationId}/`;
     const folders = [
@@ -274,7 +324,7 @@ class TenantProvisioningService {
   }
 
   private async createAuditTrail(
-    config: TenantProvisioningConfig
+    config: TenantProvisioningConfig,
   ): Promise<{ metadata: Record<string, unknown>; resourceCreated: string }> {
     return {
       metadata: {
@@ -288,7 +338,7 @@ class TenantProvisioningService {
   }
 
   private async createComplianceBaseline(
-    config: TenantProvisioningConfig
+    config: TenantProvisioningConfig,
   ): Promise<{ metadata: Record<string, unknown>; resourceCreated: string }> {
     const defaultFrameworks = config.frameworks || ["GDPR", "SOC2"];
 
@@ -303,7 +353,7 @@ class TenantProvisioningService {
   }
 
   private async createFrameworkMappings(
-    config: TenantProvisioningConfig
+    config: TenantProvisioningConfig,
   ): Promise<{ metadata: Record<string, unknown>; resourceCreated: string }> {
     const frameworks = config.frameworks || [];
 
@@ -318,7 +368,7 @@ class TenantProvisioningService {
   }
 
   private async createKinesisStream(
-    config: TenantProvisioningConfig
+    config: TenantProvisioningConfig,
   ): Promise<{ metadata: Record<string, unknown>; resourceCreated: string }> {
     const streamName = awsTenantContext.getTenantKinesisStreamName("compliance-events");
 
@@ -334,7 +384,7 @@ class TenantProvisioningService {
   }
 
   private async createGlueDatabase(
-    config: TenantProvisioningConfig
+    config: TenantProvisioningConfig,
   ): Promise<{ metadata: Record<string, unknown>; resourceCreated: string }> {
     const databaseName = awsTenantContext.getTenantGlueDatabaseName();
 
@@ -349,7 +399,7 @@ class TenantProvisioningService {
   }
 
   private async createAthenaWorkgroup(
-    config: TenantProvisioningConfig
+    config: TenantProvisioningConfig,
   ): Promise<{ metadata: Record<string, unknown>; resourceCreated: string }> {
     const workgroupName = awsTenantContext.getTenantAthenaWorkgroup();
 
@@ -365,7 +415,7 @@ class TenantProvisioningService {
   }
 
   private async createCognitoPool(
-    config: TenantProvisioningConfig
+    config: TenantProvisioningConfig,
   ): Promise<{ metadata: Record<string, unknown>; resourceCreated: string }> {
     const poolName = awsTenantContext.getTenantCognitoPoolName();
 
@@ -386,7 +436,7 @@ class TenantProvisioningService {
   }
 
   private async createByokInfrastructure(
-    config: TenantProvisioningConfig
+    config: TenantProvisioningConfig,
   ): Promise<{ metadata: Record<string, unknown>; resourceCreated: string }> {
     return {
       metadata: {
@@ -401,7 +451,7 @@ class TenantProvisioningService {
 
   private async logProvisioningResult(
     config: TenantProvisioningConfig,
-    result: ProvisioningResult
+    result: ProvisioningResult,
   ): Promise<void> {
     auditLogger.log("tenant_provisioning", {
       organizationId: config.organizationId,
@@ -421,7 +471,7 @@ class TenantProvisioningService {
   }
 
   public async validateTenantIsolation(
-    organizationId: string
+    organizationId: string,
   ): Promise<{ valid: boolean; issues: string[] }> {
     const issues: string[] = [];
 
@@ -462,7 +512,7 @@ class TenantProvisioningService {
    */
   public async deprovisionTenant(
     organizationId: string,
-    dualAuthRequestId: string
+    dualAuthRequestId: string,
   ): Promise<{ status: "success" | "failed"; error?: string }> {
     // 1. Verify Dual-Authorization Status
     const { jitAccessService } = await import("./jitAccessService");
@@ -473,19 +523,23 @@ class TenantProvisioningService {
         eq(dualAuthRequests.id, dualAuthRequestId),
         eq(dualAuthRequests.actionTarget, organizationId),
         eq(dualAuthRequests.actionType, "deprovision_tenant"),
-        eq(dualAuthRequests.status, "approved")
+        eq(dualAuthRequests.status, "approved"),
       ),
     });
 
     if (!authRequest || !authRequest.authorizerId) {
-      throw new Error("UNAUTHORIZED: Deprovisioning requires an approved Dual-Authorization request from a second administrator.");
+      throw new Error(
+        "UNAUTHORIZED: Deprovisioning requires an approved Dual-Authorization request from a second administrator.",
+      );
     }
 
     if (authRequest.isExecuted) {
       throw new Error("CONFLICT: This Dual-Authorization request has already been executed.");
     }
 
-    logger.warn(`[SECURITY] Starting DESTRUCTIVE deprovisioning for tenant ${organizationId} (Authorized by ${authRequest.authorizerId})`);
+    logger.warn(
+      `[SECURITY] Starting DESTRUCTIVE deprovisioning for tenant ${organizationId} (Authorized by ${authRequest.authorizerId})`,
+    );
 
     try {
       // 2. Mark the authorization as executed to prevent replay attacks
@@ -501,9 +555,9 @@ class TenantProvisioningService {
       return { status: "success" };
     } catch (error) {
       logger.error(`[SECURITY] Failed to deprovision tenant ${organizationId}:`, error);
-      return { 
-        status: "failed", 
-        error: error instanceof Error ? error.message : String(error) 
+      return {
+        status: "failed",
+        error: error instanceof Error ? error.message : String(error),
       };
     }
   }

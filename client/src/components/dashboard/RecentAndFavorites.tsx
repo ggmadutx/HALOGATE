@@ -32,7 +32,9 @@ export function RecentAndFavorites({
       case "favorites":
         return favorites.slice(0, 12).map((f) => ({ feature: f, type: "favorite" as const }));
       case "recent":
-        return deduplicatedRecent.slice(0, 12).map((f) => ({ feature: f, type: "recent" as const }));
+        return deduplicatedRecent
+          .slice(0, 12)
+          .map((f) => ({ feature: f, type: "recent" as const }));
       default:
         return [
           ...favorites.map((f) => ({ feature: f, type: "favorite" as const })),
@@ -48,7 +50,8 @@ export function RecentAndFavorites({
           <div className="flex items-center gap-3">
             <Star className="h-5 w-5 text-muted-foreground/40 shrink-0" />
             <p className="text-sm text-muted-foreground">
-              Star your most-used features for quick access, or use any feature and it will appear here.
+              Star your most-used features for quick access, or use any feature and it will appear
+              here.
             </p>
           </div>
         </CardContent>
@@ -103,8 +106,7 @@ export function RecentAndFavorites({
                 variant="outline"
                 className={cn(
                   "h-auto p-3 flex flex-col items-center justify-center gap-2 relative group",
-                  type === "favorite" &&
-                    "border-amber-500/20 bg-amber-500/5"
+                  type === "favorite" && "border-amber-500/20 bg-amber-500/5",
                 )}
                 onClick={() => setLocation(feature.url)}
                 data-testid={`button-quick-${feature.id}`}
@@ -122,13 +124,13 @@ export function RecentAndFavorites({
                     "p-2 rounded-md border",
                     type === "favorite"
                       ? "bg-amber-500/10 border-amber-500/20"
-                      : "bg-muted border-border"
+                      : "bg-muted border-border",
                   )}
                 >
                   <Icon
                     className={cn(
                       "h-4 w-4",
-                      type === "favorite" ? "text-amber-500" : "text-muted-foreground"
+                      type === "favorite" ? "text-amber-500" : "text-muted-foreground",
                     )}
                   />
                 </div>
@@ -166,7 +168,7 @@ export function RecentAndFavorites({
                       "h-3 w-3",
                       type === "favorite"
                         ? "text-amber-500 fill-amber-500"
-                        : "text-muted-foreground"
+                        : "text-muted-foreground",
                     )}
                   />
                 </Button>

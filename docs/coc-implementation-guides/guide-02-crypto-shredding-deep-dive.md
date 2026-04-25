@@ -1203,8 +1203,10 @@ class TestCryptoShredding:
 ## Penetration Test Scenarios for Crypto-Shredding
 
 ### Scenario 1: Attempt to Recover Destroyed Keys
+
 **Objective**: Verify keys cannot be recovered after destruction
 **Method**:
+
 1. Destroy DEK for test data subject
 2. Attempt to query HSM for destroyed key handle
 3. Attempt to decrypt ciphertext with destroyed key
@@ -1213,8 +1215,10 @@ class TestCryptoShredding:
 **Expected Result**: All recovery attempts fail
 
 ### Scenario 2: Side-Channel Attack on Key Material
+
 **Objective**: Verify keys are not leaked through timing/cache attacks
 **Method**:
+
 1. Monitor memory during decryption operations
 2. Analyze timing of HSM operations
 3. Attempt cache-timing attacks during key unwrapping
@@ -1222,8 +1226,10 @@ class TestCryptoShredding:
 **Expected Result**: No key material observable
 
 ### Scenario 3: Unauthorized Key Access
+
 **Objective**: Verify RBAC prevents unauthorized key access
 **Method**:
+
 1. Attempt to unwrap DEK without proper credentials
 2. Attempt to destroy DEK as non-privileged user
 3. Attempt to export master key from HSM
@@ -1231,8 +1237,10 @@ class TestCryptoShredding:
 **Expected Result**: All unauthorized access attempts blocked
 
 ### Scenario 4: Data Remanence After Erasure
+
 **Objective**: Verify no data remains after crypto-shredding
 **Method**:
+
 1. Encrypt test data
 2. Create database snapshot
 3. Destroy DEK
@@ -1252,6 +1260,7 @@ class TestCryptoShredding:
 ## Daily Crypto-Shredding Operations
 
 ### Morning (9:00 AM)
+
 - [ ] Check HSM health status
 - [ ] Review overnight erasure requests
 - [ ] Verify SLA compliance (72-hour deadline)
@@ -1259,12 +1268,14 @@ class TestCryptoShredding:
 - [ ] Review audit logs for suspicious activity
 
 ### Ongoing
+
 - [ ] Monitor erasure request queue
 - [ ] Process DSAR requests within SLA
 - [ ] Respond to data subject inquiries
 - [ ] Investigate failed decryption attempts
 
 ### Evening (5:00 PM)
+
 - [ ] Generate daily compliance report
 - [ ] Archive destruction certificates
 - [ ] Back up HSM audit logs
@@ -1312,6 +1323,7 @@ echo "✓ Monthly maintenance complete"
 ## Annual Crypto-Shredding Audit (CoC Requirement 3.7)
 
 ### 1. HSM Configuration Review
+
 - [ ] Verify FIPS 140-2 Level 2+ certification
 - [ ] Review HSM access controls and RBAC
 - [ ] Verify master key never exported
@@ -1319,6 +1331,7 @@ echo "✓ Monthly maintenance complete"
 - [ ] Verify HSM high availability configuration
 
 ### 2. Key Management Procedures
+
 - [ ] Review key generation procedures
 - [ ] Verify 3-tier key hierarchy implementation
 - [ ] Review key rotation schedules and compliance
@@ -1326,24 +1339,28 @@ echo "✓ Monthly maintenance complete"
 - [ ] Review key recovery procedures (M-of-N)
 
 ### 3. Encryption Implementation
+
 - [ ] Verify AES-256-GCM encryption algorithm
 - [ ] Review nonce generation (randomness)
 - [ ] Verify associated data usage
 - [ ] Review error handling in encryption/decryption
 
 ### 4. Erasure Request Processing
+
 - [ ] Review 72-hour SLA compliance rate
 - [ ] Verify destruction certificate generation
 - [ ] Review data subject notification procedures
 - [ ] Test erasure verification procedures
 
 ### 5. Data Unrecoverability
+
 - [ ] Attempt to decrypt data after key destruction
 - [ ] Verify no key material in logs/backups
 - [ ] Review data remanence procedures
 - [ ] Perform forensic recovery attempts
 
 ### 6. Documentation
+
 - [ ] Review operational procedures documentation
 - [ ] Verify incident response procedures
 - [ ] Review training materials for staff
@@ -1355,15 +1372,15 @@ echo "✓ Monthly maintenance complete"
 ```markdown
 ## Crypto-Shredding Compliance Scorecard
 
-| Requirement | Status | Evidence | Notes |
-|-------------|--------|----------|-------|
-| **3.1** Master key in HSM | ✅ Pass | HSM certificate, key metadata | AWS CloudHSM FIPS 140-2 Level 2+ |
-| **3.2** AES-256-GCM encryption | ✅ Pass | Code review, test results | AESGCM implementation verified |
-| **3.3** Destruction certificates | ✅ Pass | Certificate samples, audit logs | 100% generation rate |
-| **3.4** 72-hour SLA | ✅ Pass | SLA report Q4 2025 | 98.5% compliance rate |
-| **3.5** Key segregation | ✅ Pass | Database schema, test results | Per-subject DEKs implemented |
-| **3.6** Annual audit | ⚠️ Due | Schedule audit Q1 2026 | First audit pending |
-| **3.7** Business continuity | ✅ Pass | Recovery documentation, M-of-N | 3-of-5 key custodians |
+| Requirement                      | Status  | Evidence                        | Notes                            |
+| -------------------------------- | ------- | ------------------------------- | -------------------------------- |
+| **3.1** Master key in HSM        | ✅ Pass | HSM certificate, key metadata   | AWS CloudHSM FIPS 140-2 Level 2+ |
+| **3.2** AES-256-GCM encryption   | ✅ Pass | Code review, test results       | AESGCM implementation verified   |
+| **3.3** Destruction certificates | ✅ Pass | Certificate samples, audit logs | 100% generation rate             |
+| **3.4** 72-hour SLA              | ✅ Pass | SLA report Q4 2025              | 98.5% compliance rate            |
+| **3.5** Key segregation          | ✅ Pass | Database schema, test results   | Per-subject DEKs implemented     |
+| **3.6** Annual audit             | ⚠️ Due  | Schedule audit Q1 2026          | First audit pending              |
+| **3.7** Business continuity      | ✅ Pass | Recovery documentation, M-of-N  | 3-of-5 key custodians            |
 
 **Overall Score**: 6/7 Pass (85.7%)
 **Action Required**: Schedule third-party audit by March 31, 2026
@@ -1380,6 +1397,7 @@ echo "✓ Monthly maintenance complete"
 **Symptoms**: "Unable to connect to HSM cluster"
 
 **Diagnosis**:
+
 ```bash
 # Check HSM status
 aws cloudhsmv2 describe-clusters --filters clusterIds=$CLUSTER_ID
@@ -1392,6 +1410,7 @@ nc -zv <HSM_IP> 2223
 ```
 
 **Resolution**:
+
 ```bash
 # Restart client daemon
 sudo systemctl restart cloudhsm-client
@@ -1405,6 +1424,7 @@ aws ec2 describe-security-groups --group-ids <SG_ID>
 **Symptoms**: "Failed to unwrap DEK"
 
 **Diagnosis**:
+
 ```python
 # Check if DEK was destroyed
 dek_status = db.fetch_one("""
@@ -1423,6 +1443,7 @@ print(f"DEK Status: {dek_status}")
 **Symptoms**: Erasure requests taking > 24 hours
 
 **Diagnosis**:
+
 ```python
 # Check erasure queue depth
 queue_depth = db.fetch_one("""
@@ -1435,6 +1456,7 @@ print(f"Queue depth: {queue_depth['count']}")
 ```
 
 **Resolution**:
+
 - Scale up worker processes
 - Optimize DEK lookup queries
 - Consider batch processing
@@ -1449,22 +1471,26 @@ print(f"Queue depth: {queue_depth['count']}")
 ## Reducing HSM Costs
 
 ### Strategy 1: Right-Size HSM Cluster
+
 - **Start**: 2 HSMs for HA (~$2,116/month)
 - **Scale down**: 1 HSM for dev/test (~$1,058/month)
 - **Savings**: ~$1,058/month (50%)
 
 ### Strategy 2: Use AWS KMS for Low-Security Keys
+
 - **HSM**: Only for Master Key and KEKs
 - **AWS KMS**: For DEKs (cheaper at scale)
 - **Cost**: KMS = $1/month + $0.03/10k requests
 - **Savings**: ~$1,500/month for high-volume
 
 ### Strategy 3: Reserved Capacity
+
 - **AWS CloudHSM**: No reserved pricing available
 - **Azure Dedicated HSM**: 1-year reserved = 10% discount
 - **On-Premises**: High upfront, low ongoing
 
 ### Recommendation for Startups
+
 - **Year 1**: AWS CloudHSM (2 HSMs) = $25,392
 - **Year 2+**: Evaluate on-premises if volume justifies
 ```
@@ -1490,11 +1516,13 @@ After completing this guide, you should have:
 ## Appendix: Complete Code Repository
 
 All code examples from this guide are available at:
+
 ```
 github.com/halogate/coc-crypto-shredding-reference
 ```
 
 Includes:
+
 - Complete Python implementation
 - AWS CloudHSM integration
 - Azure HSM integration
@@ -1504,7 +1532,7 @@ Includes:
 
 ---
 
-*Document Version*: 1.0
-*Last Updated*: January 2026
-*Compliance Framework*: GDPR Article 40 Code of Conduct
-*Contact*: coc@halogate.io
+_Document Version_: 1.0
+_Last Updated_: January 2026
+_Compliance Framework_: GDPR Article 40 Code of Conduct
+_Contact_: coc@halogate.io

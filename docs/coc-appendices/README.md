@@ -9,9 +9,11 @@ These appendices provide detailed implementation guidance, templates, technical 
 ## Appendices
 
 ### [Appendix A: Glossary](./appendix-a-glossary.md) (30 KB)
+
 **Purpose**: Comprehensive definitions of technical and legal terminology
 
 Provides clear, standardized definitions for:
+
 - Blockchain and distributed ledger technology terms
 - Cryptographic concepts and techniques
 - GDPR legal terminology
@@ -23,9 +25,11 @@ Provides clear, standardized definitions for:
 ---
 
 ### [Appendix B: Compliance Self-Assessment Checklist](./appendix-b-compliance-self-assessment-checklist.md) (36 KB)
+
 **Purpose**: Structured compliance readiness assessment
 
 Contains:
+
 - 45 assessment questions organized by Code section
 - Mapping to mandatory vs. recommended requirements
 - Evidence documentation requirements for each item
@@ -39,9 +43,11 @@ Contains:
 ---
 
 ### [Appendix C: Evidence Package Requirements](./appendix-c-evidence-package-requirements.md) (69 KB)
+
 **Purpose**: Detailed documentation specifications for compliance demonstration
 
 Covers:
+
 - Evidence categories by Code requirement
 - Document templates and formats
 - Retention requirements
@@ -56,9 +62,11 @@ Covers:
 ---
 
 ### [Appendix D: Sample Privacy Notice Language](./appendix-d-sample-privacy-notice-language.md) (41 KB)
+
 **Purpose**: Template privacy notices for blockchain data controllers
 
 Provides:
+
 - Complete privacy notice templates for different blockchain use cases
 - Modular sections for Articles 13-14 compliance
 - Blockchain-specific transparency language
@@ -73,9 +81,11 @@ Provides:
 ---
 
 ### [Appendix E: DPIA Template for Smart Contracts](./appendix-e-dpia-template-smart-contracts.md) (55 KB)
+
 **Purpose**: Structured framework for conducting Data Protection Impact Assessments
 
 Contains:
+
 - Step-by-step DPIA completion instructions
 - Smart contract-specific risk assessment criteria
 - Privacy-by-design checklists for blockchain
@@ -91,9 +101,11 @@ Contains:
 ---
 
 ### [Appendix F: Crypto-Shredding Technical Specifications](./appendix-f-crypto-shredding-technical-spec.md) (55 KB)
+
 **Purpose**: Technical implementation guide for encryption-based data deletion
 
 Includes:
+
 - Crypto-shredding architecture patterns
 - Reference implementations (on-chain and hybrid approaches)
 - Key management specifications
@@ -109,9 +121,11 @@ Includes:
 ---
 
 ### [Appendix G: Transfer Impact Assessment Methodology](./appendix-g-transfer-impact-assessment.md) (30 KB)
+
 **Purpose**: Comprehensive process for assessing international data transfers
 
 Covers:
+
 - Six-step TIA methodology (map, assess, analyze, identify measures, conclude, monitor)
 - Destination country legal framework analysis
 - Practical risk assessment procedures
@@ -127,9 +141,11 @@ Covers:
 ---
 
 ### [Appendix H: Monitoring Body Selection Criteria](./appendix-h-monitoring-body-criteria.md) (41 KB)
+
 **Purpose**: Requirements for Article 41 monitoring body accreditation
 
 Details:
+
 - Article 41 legal requirements
 - Accreditation criteria (independence, expertise, procedures, resources)
 - Organizational governance requirements
@@ -155,6 +171,7 @@ Details:
 ## Usage Notes
 
 ### For Code Signatories
+
 1. Start with **Appendix B** (Self-Assessment Checklist) to assess compliance readiness
 2. Use **Appendix C** (Evidence Package) to prepare your adherence application
 3. Implement **Appendix D** (Privacy Notices) for transparency obligations
@@ -164,18 +181,21 @@ Details:
 7. Reference **Appendix A** (Glossary) for terminology clarification
 
 ### For DPOs and Compliance Officers
+
 - **Pre-Application**: Appendices A, B, C (assess feasibility)
 - **Application Preparation**: Appendices C, D, E, G (prepare evidence)
 - **Implementation**: Appendices D, E, F, G (operational compliance)
 - **Ongoing Compliance**: Appendices B, E, G (annual reviews)
 
 ### For Technical Teams
+
 - **Architecture Design**: Appendices E, F (privacy-by-design)
 - **Implementation**: Appendix F (crypto-shredding specs)
 - **Security Audits**: Appendices E, F (technical controls)
 - **Monitoring**: Appendices E, G (ongoing verification)
 
 ### For Monitoring Body
+
 - **Signatory Assessment**: Appendices B, C (application review)
 - **Audits**: All appendices (compliance verification)
 - **Guidance**: Appendices A, D, E, F, G (advising signatories)
@@ -185,6 +205,7 @@ Details:
 These appendices are normative references within the main Code of Conduct. Where the Code states requirements (e.g., "conduct DPIA per Appendix E"), the procedures and specifications in the referenced appendix are mandatory for Code adherence.
 
 ### Mandatory vs. Recommended
+
 - **Mandatory**: Appendices B, C, E, F, G (when applicable to processing activities)
 - **Strongly Recommended**: Appendix D (privacy notice templates)
 - **Reference**: Appendix A (glossary)
@@ -197,6 +218,7 @@ These appendices are normative references within the main Code of Conduct. Where
 **Amendment Process**: See main Code Section 9.3 (Revision Process)
 
 **Update Triggers**:
+
 - New EDPB guidance or CJEU case law
 - CNIL feedback or requirements
 - Technological developments in blockchain/cryptography
@@ -215,6 +237,7 @@ These appendices are normative references within the main Code of Conduct. Where
 ## Contributing
 
 For questions, clarifications, or suggestions regarding these appendices:
+
 1. Contact the Code steering committee: coc@halogate.io
 2. Submit feedback through monitoring body (once Code is approved)
 3. Participate in annual consultation periods
@@ -223,15 +246,15 @@ For questions, clarifications, or suggestions regarding these appendices:
 
 **Document Control**
 
-| Metadata | Value |
-|----------|-------|
-| Directory | docs/coc-appendices/ |
-| Total Documents | 8 appendices + 1 README |
-| Total Size | ~357 KB |
-| Language | English |
-| Format | Markdown (CommonMark) |
-| License | [Specify license - e.g., CC BY 4.0 for public parts] |
+| Metadata        | Value                                                |
+| --------------- | ---------------------------------------------------- |
+| Directory       | docs/coc-appendices/                                 |
+| Total Documents | 8 appendices + 1 README                              |
+| Total Size      | ~357 KB                                              |
+| Language        | English                                              |
+| Format          | Markdown (CommonMark)                                |
+| License         | [Specify license - e.g., CC BY 4.0 for public parts] |
 
 ---
 
-*This README was last updated: January 17, 2026*
+_This README was last updated: January 17, 2026_

@@ -6,15 +6,15 @@
  */
 
 export interface AiGenerationMetadata {
-  aiService: string;         // Which AI service generated this
-  contentType: string;        // Type of content (policy, control, etc.)
-  contentId?: string;         // ID of the generated content
-  aiModelVersion: string;     // Model used (e.g., "gpt-4o")
-  promptVersion: string;      // Version/hash of the prompt template
-  wasFromCache: boolean;      // Was this served from cache?
-  processingTimeMs: number;   // Generation time in milliseconds
-  tokenUsage?: number;        // Tokens consumed (for cost tracking)
-  generatedAt: string;        // ISO timestamp of generation
+  aiService: string; // Which AI service generated this
+  contentType: string; // Type of content (policy, control, etc.)
+  contentId?: string; // ID of the generated content
+  aiModelVersion: string; // Model used (e.g., "gpt-4o")
+  promptVersion: string; // Version/hash of the prompt template
+  wasFromCache: boolean; // Was this served from cache?
+  processingTimeMs: number; // Generation time in milliseconds
+  tokenUsage?: number; // Tokens consumed (for cost tracking)
+  generatedAt: string; // ISO timestamp of generation
 }
 
 /**
@@ -22,7 +22,7 @@ export interface AiGenerationMetadata {
  */
 export function withAiMetadata<T>(
   content: T,
-  metadata: AiGenerationMetadata
+  metadata: AiGenerationMetadata,
 ): T & { _aiMetadata: AiGenerationMetadata } {
   return {
     ...content,
@@ -33,9 +33,7 @@ export function withAiMetadata<T>(
 /**
  * Extract AI metadata from a response object
  */
-export function extractAiMetadata(
-  content: any
-): AiGenerationMetadata | null {
+export function extractAiMetadata(content: any): AiGenerationMetadata | null {
   if (content && typeof content === "object" && "_aiMetadata" in content) {
     return content._aiMetadata as AiGenerationMetadata;
   }

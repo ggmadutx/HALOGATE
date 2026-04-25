@@ -1,18 +1,18 @@
 # Internal Audit Program Charter
 
-| Field | Detail |
-|---|---|
-| **Document ID** | GOV-044 |
-| **Version** | 1.0 |
-| **Classification** | Internal |
-| **Effective Date** | February 22, 2026 |
-| **Next Review Date** | August 22, 2026 |
-| **Author** | CEO / Founder (DPO) |
-| **Reviewer** | Security Governance Committee |
-| **Approver** | CEO / Founder |
-| **Owner** | CEO / Founder (DPO) |
-| **ISO 27001:2022 References** | Clause 9.2 (Internal audit) |
-| **ISO 27701:2019 References** | Clause 5.7.2 (Internal audit) |
+| Field                         | Detail                                     |
+| ----------------------------- | ------------------------------------------ |
+| **Document ID**               | GOV-044                                    |
+| **Version**                   | 1.0                                        |
+| **Classification**            | Internal                                   |
+| **Effective Date**            | February 22, 2026                          |
+| **Next Review Date**          | August 22, 2026                            |
+| **Author**                    | CEO / Founder (DPO)                        |
+| **Reviewer**                  | Security Governance Committee              |
+| **Approver**                  | CEO / Founder                              |
+| **Owner**                     | CEO / Founder (DPO)                        |
+| **ISO 27001:2022 References** | Clause 9.2 (Internal audit)                |
+| **ISO 27701:2019 References** | Clause 5.7.2 (Internal audit)              |
 | **ISO 19011:2018 References** | Guidelines for auditing management systems |
 
 ---
@@ -52,10 +52,10 @@ All Halogate personnel are required to cooperate fully with internal audits, pro
 
 The internal audit program covers:
 
-| System | Description | Standards |
-|---|---|---|
-| **ISMS** | Information Security Management System including all Annex A controls | ISO 27001:2022 |
-| **PIMS** | Privacy Information Management System as an extension of the ISMS | ISO 27701:2019 |
+| System                  | Description                                                                     | Standards                              |
+| ----------------------- | ------------------------------------------------------------------------------- | -------------------------------------- |
+| **ISMS**                | Information Security Management System including all Annex A controls           | ISO 27001:2022                         |
+| **PIMS**                | Privacy Information Management System as an extension of the ISMS               | ISO 27701:2019                         |
 | **Integrated Controls** | All technical, organizational, and operational controls supporting both systems | ISO 27001 Annex A, ISO 27701 Annex A/B |
 
 ### 3.2 Areas Covered
@@ -81,14 +81,14 @@ No areas of the ISMS or PIMS are permanently excluded from the audit program. Te
 
 The internal audit program shall achieve the following objectives:
 
-| Objective | Measurement | Target |
-|---|---|---|
-| **Conformity assurance** | Percentage of ISO 27001/27701 clauses and controls audited per cycle | 100% within each annual cycle |
-| **Effectiveness evaluation** | Number of control effectiveness assessments completed | All implemented controls assessed annually |
-| **Non-conformity identification** | Non-conformities identified and addressed before external audit | Zero unresolved major NCs at external audit |
-| **Improvement identification** | Improvement opportunities identified per audit cycle | Minimum 5 actionable improvements per year |
-| **Certification readiness** | Audit readiness score maintained above threshold | >90% readiness score |
-| **Risk-based coverage** | High-risk areas audited with increased frequency | All high-risk areas audited semi-annually |
+| Objective                         | Measurement                                                          | Target                                      |
+| --------------------------------- | -------------------------------------------------------------------- | ------------------------------------------- |
+| **Conformity assurance**          | Percentage of ISO 27001/27701 clauses and controls audited per cycle | 100% within each annual cycle               |
+| **Effectiveness evaluation**      | Number of control effectiveness assessments completed                | All implemented controls assessed annually  |
+| **Non-conformity identification** | Non-conformities identified and addressed before external audit      | Zero unresolved major NCs at external audit |
+| **Improvement identification**    | Improvement opportunities identified per audit cycle                 | Minimum 5 actionable improvements per year  |
+| **Certification readiness**       | Audit readiness score maintained above threshold                     | >90% readiness score                        |
+| **Risk-based coverage**           | High-risk areas audited with increased frequency                     | All high-risk areas audited semi-annually   |
 
 ---
 
@@ -96,34 +96,38 @@ The internal audit program shall achieve the following objectives:
 
 ### 5.1 Audit Cycle
 
-| Audit Type | Frequency | Duration | Scope |
-|---|---|---|---|
-| **Full ISMS/PIMS Audit** | Annual | 3-5 days | All ISO 27001 clauses (4-10), all Annex A controls, all ISO 27701 extensions |
-| **Semi-Annual Surveillance** | Every 6 months | 1-2 days | High-risk areas, previous findings follow-up, selected controls |
-| **Focused/Thematic Audit** | As needed (minimum 2 per year) | 0.5-1 day | Specific control domain, process, or concern area |
-| **Follow-up Audit** | Per corrective action timeline | 0.5 day | Verification of corrective action implementation and effectiveness |
+| Audit Type                   | Frequency                      | Duration  | Scope                                                                        |
+| ---------------------------- | ------------------------------ | --------- | ---------------------------------------------------------------------------- |
+| **Full ISMS/PIMS Audit**     | Annual                         | 3-5 days  | All ISO 27001 clauses (4-10), all Annex A controls, all ISO 27701 extensions |
+| **Semi-Annual Surveillance** | Every 6 months                 | 1-2 days  | High-risk areas, previous findings follow-up, selected controls              |
+| **Focused/Thematic Audit**   | As needed (minimum 2 per year) | 0.5-1 day | Specific control domain, process, or concern area                            |
+| **Follow-up Audit**          | Per corrective action timeline | 0.5 day   | Verification of corrective action implementation and effectiveness           |
 
 ### 5.2 Audit Types Defined
 
 **Full ISMS/PIMS Audit**
+
 - Comprehensive audit covering all management system clauses and applicable controls
 - Scheduled annually, typically in Q3 (July-August) to align with the January management review cycle
 - Covers both the ISMS (ISO 27001:2022) and PIMS (ISO 27701:2019)
 - Produces a complete audit report for management review input (GOV-012)
 
 **Semi-Annual Surveillance Audit**
+
 - Targeted review of high-risk areas and follow-up on previous findings
 - Scheduled approximately 6 months after the full audit (January-February)
 - Uses risk-based sampling to focus on areas of greatest concern
 - Verifies sustained compliance and addresses emerging risks
 
 **Focused/Thematic Audit**
+
 - Addresses specific areas of concern, regulatory changes, or incident-driven reviews
 - Examples: crypto-shredding process effectiveness, DSAR response timeliness, access control review, blockchain privacy controls
 - May be triggered by incidents, regulatory changes, customer requirements, or management request
 - Minimum two thematic audits per year to ensure continuous audit coverage
 
 **Follow-up Audit**
+
 - Verifies that corrective actions for identified non-conformities have been implemented
 - Assesses the effectiveness of corrective actions in preventing recurrence
 - Scheduled according to corrective action timelines (30 days for major NC, 90 days for minor NC)
@@ -131,12 +135,12 @@ The internal audit program shall achieve the following objectives:
 
 ### 5.3 Annual Audit Calendar
 
-| Quarter | Audit Activity | Focus Areas |
-|---|---|---|
-| **Q1 (Jan-Mar)** | Semi-annual surveillance audit; Follow-up audits from full audit | High-risk areas, previous NC verification, access controls |
-| **Q2 (Apr-Jun)** | Focused/thematic audit #1; Audit planning for annual audit | Selected control domain (e.g., cryptographic controls, DSAR process) |
-| **Q3 (Jul-Aug)** | Full ISMS/PIMS annual audit | All clauses and controls |
-| **Q4 (Oct-Dec)** | Focused/thematic audit #2; Follow-up audits; Next year audit planning | Selected control domain (e.g., incident management, BCP testing) |
+| Quarter          | Audit Activity                                                        | Focus Areas                                                          |
+| ---------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **Q1 (Jan-Mar)** | Semi-annual surveillance audit; Follow-up audits from full audit      | High-risk areas, previous NC verification, access controls           |
+| **Q2 (Apr-Jun)** | Focused/thematic audit #1; Audit planning for annual audit            | Selected control domain (e.g., cryptographic controls, DSAR process) |
+| **Q3 (Jul-Aug)** | Full ISMS/PIMS annual audit                                           | All clauses and controls                                             |
+| **Q4 (Oct-Dec)** | Focused/thematic audit #2; Follow-up audits; Next year audit planning | Selected control domain (e.g., incident management, BCP testing)     |
 
 ---
 
@@ -146,13 +150,13 @@ The internal audit program shall achieve the following objectives:
 
 All internal auditors (including external auditors engaged for independence) shall demonstrate:
 
-| Competence Area | Requirement | Evidence |
-|---|---|---|
-| **Audit methodology** | Knowledge of ISO 19011:2018 audit principles and techniques | Training certificate or equivalent experience |
-| **Management system standards** | Understanding of ISO 27001:2022 and ISO 27701:2019 requirements | Training certificate or demonstrated knowledge |
-| **Information security** | Working knowledge of information security controls and practices | Professional experience or certification |
-| **Privacy and data protection** | Understanding of privacy principles, GDPR, and relevant regulations | Professional experience or certification |
-| **Blockchain/Web3 context** | Familiarity with blockchain privacy challenges (wallet pseudonymity, on-chain data, smart contracts) | Industry experience or briefing |
+| Competence Area                 | Requirement                                                                                          | Evidence                                       |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| **Audit methodology**           | Knowledge of ISO 19011:2018 audit principles and techniques                                          | Training certificate or equivalent experience  |
+| **Management system standards** | Understanding of ISO 27001:2022 and ISO 27701:2019 requirements                                      | Training certificate or demonstrated knowledge |
+| **Information security**        | Working knowledge of information security controls and practices                                     | Professional experience or certification       |
+| **Privacy and data protection** | Understanding of privacy principles, GDPR, and relevant regulations                                  | Professional experience or certification       |
+| **Blockchain/Web3 context**     | Familiarity with blockchain privacy challenges (wallet pseudonymity, on-chain data, smart contracts) | Industry experience or briefing                |
 
 ### 6.2 Independence Requirements
 
@@ -160,22 +164,22 @@ ISO 19011:2018 requires that auditors do not audit their own work. For a three-p
 
 **Internal Cross-Audit Model**
 
-| Auditor | May Audit | Must Not Audit |
-|---|---|---|
-| **CEO / Founder (DPO)** | Technical controls, platform security, infrastructure, code security, CTO-owned processes | Governance policies, privacy program design, risk appetite, DPO-owned processes |
-| **CTO** | Governance controls, privacy policies, DPO-managed processes, management review effectiveness | Technical architecture, platform code, CTO-owned technical controls |
-| **Engineer** | Operational procedures, documentation compliance, training records | Engineering-owned code, deployment processes |
+| Auditor                 | May Audit                                                                                     | Must Not Audit                                                                  |
+| ----------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| **CEO / Founder (DPO)** | Technical controls, platform security, infrastructure, code security, CTO-owned processes     | Governance policies, privacy program design, risk appetite, DPO-owned processes |
+| **CTO**                 | Governance controls, privacy policies, DPO-managed processes, management review effectiveness | Technical architecture, platform code, CTO-owned technical controls             |
+| **Engineer**            | Operational procedures, documentation compliance, training records                            | Engineering-owned code, deployment processes                                    |
 
 **External Auditor Engagement**
 
 To supplement internal cross-auditing and provide full independence, Halogate shall engage an external auditor under the following circumstances:
 
-| Circumstance | Requirement |
-|---|---|
-| **Annual full ISMS/PIMS audit** | Strongly recommended to engage an external qualified auditor for the full annual audit cycle |
-| **Areas where internal independence cannot be achieved** | Required when all team members have involvement in the area being audited |
-| **Pre-certification readiness assessment** | Required before initial ISO 27001/27701 certification audit |
-| **Major non-conformity investigation** | Recommended when the NC involves senior management processes |
+| Circumstance                                             | Requirement                                                                                  |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **Annual full ISMS/PIMS audit**                          | Strongly recommended to engage an external qualified auditor for the full annual audit cycle |
+| **Areas where internal independence cannot be achieved** | Required when all team members have involvement in the area being audited                    |
+| **Pre-certification readiness assessment**               | Required before initial ISO 27001/27701 certification audit                                  |
+| **Major non-conformity investigation**                   | Recommended when the NC involves senior management processes                                 |
 
 ### 6.3 Auditor Conduct
 
@@ -196,30 +200,30 @@ All auditors shall:
 
 The CEO/DPO shall develop an annual audit plan by December of each year for the following year. The plan shall include:
 
-| Element | Description |
-|---|---|
-| **Audit objectives** | Specific objectives for each planned audit |
-| **Scope and criteria** | Clauses, controls, and processes to be audited |
-| **Schedule** | Planned dates for each audit activity |
-| **Audit team** | Assigned auditor(s) for each audit, including external auditors |
-| **Resources** | Time, budget, tools, and access requirements |
-| **Risk-based prioritization** | Justification for audit focus areas based on risk assessment |
-| **Dependencies** | Pre-requisites and coordination requirements |
+| Element                       | Description                                                     |
+| ----------------------------- | --------------------------------------------------------------- |
+| **Audit objectives**          | Specific objectives for each planned audit                      |
+| **Scope and criteria**        | Clauses, controls, and processes to be audited                  |
+| **Schedule**                  | Planned dates for each audit activity                           |
+| **Audit team**                | Assigned auditor(s) for each audit, including external auditors |
+| **Resources**                 | Time, budget, tools, and access requirements                    |
+| **Risk-based prioritization** | Justification for audit focus areas based on risk assessment    |
+| **Dependencies**              | Pre-requisites and coordination requirements                    |
 
 ### 7.2 Risk-Based Prioritization
 
 Audit planning shall prioritize areas based on:
 
-| Factor | Weight | Description |
-|---|---|---|
-| **Risk level** | High | Areas identified as high-risk in the privacy/security risk register |
-| **Previous findings** | High | Areas with prior non-conformities or unresolved observations |
-| **Regulatory sensitivity** | High | Controls directly supporting regulatory compliance (GDPR, CCPA, blockchain regulations) |
-| **Change frequency** | Medium | Areas that have undergone significant changes since the last audit |
-| **Incident history** | Medium | Areas associated with past security or privacy incidents |
-| **Time since last audit** | Medium | Areas not audited recently |
-| **Customer/stakeholder concern** | Low | Areas raised by customers, partners, or interested parties |
-| **Complexity** | Low | Technically complex areas with higher inherent risk of control failure |
+| Factor                           | Weight | Description                                                                             |
+| -------------------------------- | ------ | --------------------------------------------------------------------------------------- |
+| **Risk level**                   | High   | Areas identified as high-risk in the privacy/security risk register                     |
+| **Previous findings**            | High   | Areas with prior non-conformities or unresolved observations                            |
+| **Regulatory sensitivity**       | High   | Controls directly supporting regulatory compliance (GDPR, CCPA, blockchain regulations) |
+| **Change frequency**             | Medium | Areas that have undergone significant changes since the last audit                      |
+| **Incident history**             | Medium | Areas associated with past security or privacy incidents                                |
+| **Time since last audit**        | Medium | Areas not audited recently                                                              |
+| **Customer/stakeholder concern** | Low    | Areas raised by customers, partners, or interested parties                              |
+| **Complexity**                   | Low    | Technically complex areas with higher inherent risk of control failure                  |
 
 ### 7.3 Audit Plan Approval
 
@@ -237,13 +241,13 @@ The annual audit plan shall be:
 
 Audit execution shall follow the Internal Audit Execution SOP (AUDIT-SOP-009), which provides detailed step-by-step procedures for each phase of the audit lifecycle:
 
-| Phase | Key Activities | Reference |
-|---|---|---|
-| **Planning** | Define objectives, scope, criteria; assign audit team; create audit plan | AUDIT-SOP-009 Section 4 |
-| **Preparation** | Document review; prepare checklists; notify auditees; schedule interviews | AUDIT-SOP-009 Section 5 |
-| **Fieldwork** | Opening meeting; evidence collection; interviews; testing; working papers | AUDIT-SOP-009 Section 6 |
-| **Reporting** | Draft findings; classify non-conformities; prepare audit report; closing meeting | AUDIT-SOP-009 Section 7 |
-| **Follow-up** | CAPA verification; effectiveness review; finding closure | AUDIT-SOP-009 Section 8 |
+| Phase           | Key Activities                                                                   | Reference               |
+| --------------- | -------------------------------------------------------------------------------- | ----------------------- |
+| **Planning**    | Define objectives, scope, criteria; assign audit team; create audit plan         | AUDIT-SOP-009 Section 4 |
+| **Preparation** | Document review; prepare checklists; notify auditees; schedule interviews        | AUDIT-SOP-009 Section 5 |
+| **Fieldwork**   | Opening meeting; evidence collection; interviews; testing; working papers        | AUDIT-SOP-009 Section 6 |
+| **Reporting**   | Draft findings; classify non-conformities; prepare audit report; closing meeting | AUDIT-SOP-009 Section 7 |
+| **Follow-up**   | CAPA verification; effectiveness review; finding closure                         | AUDIT-SOP-009 Section 8 |
 
 ---
 
@@ -251,12 +255,12 @@ Audit execution shall follow the Internal Audit Execution SOP (AUDIT-SOP-009), w
 
 ### 9.1 Classification Criteria
 
-| Classification | Definition | Corrective Action Timeline |
-|---|---|---|
-| **Major Non-Conformity** | Absence or total failure of a required control; systematic failure to implement a clause requirement; direct risk to data subjects or information security | 30 calendar days |
-| **Minor Non-Conformity** | Partial implementation of a control; isolated instance of non-compliance; weakness that does not directly compromise security or privacy | 90 calendar days |
-| **Observation** | Area for improvement that does not constitute non-conformity; potential future risk if not addressed; best practice gap | Next review cycle (6 months) |
-| **Opportunity for Improvement** | Suggestion to enhance efficiency, effectiveness, or maturity beyond current requirements | Considered at next management review |
+| Classification                  | Definition                                                                                                                                                 | Corrective Action Timeline           |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| **Major Non-Conformity**        | Absence or total failure of a required control; systematic failure to implement a clause requirement; direct risk to data subjects or information security | 30 calendar days                     |
+| **Minor Non-Conformity**        | Partial implementation of a control; isolated instance of non-compliance; weakness that does not directly compromise security or privacy                   | 90 calendar days                     |
+| **Observation**                 | Area for improvement that does not constitute non-conformity; potential future risk if not addressed; best practice gap                                    | Next review cycle (6 months)         |
+| **Opportunity for Improvement** | Suggestion to enhance efficiency, effectiveness, or maturity beyond current requirements                                                                   | Considered at next management review |
 
 ### 9.2 Corrective Action Requirements
 
@@ -275,35 +279,35 @@ All non-conformities (major and minor) require:
 
 ### 10.1 Audit Report Distribution
 
-| Report Type | Recipients | Timing |
-|---|---|---|
-| **Full audit report** | CEO / Founder, CTO, all team members | Within 10 business days of audit completion |
-| **Executive summary** | CEO / Founder | Within 5 business days of audit completion |
-| **Non-conformity reports** | Finding owner, CEO / DPO | Within 3 business days of identification |
-| **Follow-up audit results** | CEO / DPO, original finding owner | Within 5 business days of follow-up audit |
+| Report Type                 | Recipients                           | Timing                                      |
+| --------------------------- | ------------------------------------ | ------------------------------------------- |
+| **Full audit report**       | CEO / Founder, CTO, all team members | Within 10 business days of audit completion |
+| **Executive summary**       | CEO / Founder                        | Within 5 business days of audit completion  |
+| **Non-conformity reports**  | Finding owner, CEO / DPO             | Within 3 business days of identification    |
+| **Follow-up audit results** | CEO / DPO, original finding owner    | Within 5 business days of follow-up audit   |
 
 ### 10.2 Management Review Integration
 
 Audit results are a mandatory input to the semi-annual management review (GOV-012). The audit report for management review shall include:
 
-| Input | Description |
-|---|---|
-| **Audit program status** | Summary of audits conducted, planned vs. actual, and program effectiveness |
-| **Non-conformities summary** | Number and classification of findings, trend analysis |
-| **Corrective action status** | Status of open corrective actions, overdue items, closure rate |
-| **Observations and OFIs** | Summary of observations and improvement opportunities |
-| **Audit program effectiveness** | Assessment of whether the audit program is achieving its objectives |
-| **Resource adequacy** | Assessment of auditor competence, time allocation, and tool effectiveness |
-| **Recommendations** | Auditor recommendations for management consideration |
+| Input                           | Description                                                                |
+| ------------------------------- | -------------------------------------------------------------------------- |
+| **Audit program status**        | Summary of audits conducted, planned vs. actual, and program effectiveness |
+| **Non-conformities summary**    | Number and classification of findings, trend analysis                      |
+| **Corrective action status**    | Status of open corrective actions, overdue items, closure rate             |
+| **Observations and OFIs**       | Summary of observations and improvement opportunities                      |
+| **Audit program effectiveness** | Assessment of whether the audit program is achieving its objectives        |
+| **Resource adequacy**           | Assessment of auditor competence, time allocation, and tool effectiveness  |
+| **Recommendations**             | Auditor recommendations for management consideration                       |
 
 ### 10.3 Escalation
 
-| Condition | Escalation Action |
-|---|---|
+| Condition                                                                       | Escalation Action                                                                    |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | **Critical finding** (imminent threat to data subjects or information security) | Immediate notification to CEO / Founder; emergency corrective action within 24 hours |
-| **Major NC not resolved within 30 days** | Escalation to management review; resource reallocation considered |
-| **Pattern of recurring NCs** | Systemic root cause analysis; potential process redesign |
-| **Auditor independence concern** | Engagement of external auditor for affected area |
+| **Major NC not resolved within 30 days**                                        | Escalation to management review; resource reallocation considered                    |
+| **Pattern of recurring NCs**                                                    | Systemic root cause analysis; potential process redesign                             |
+| **Auditor independence concern**                                                | Engagement of external auditor for affected area                                     |
 
 ---
 
@@ -313,15 +317,15 @@ Audit results are a mandatory input to the semi-annual management review (GOV-01
 
 Halogate's privacy compliance platform provides automated capabilities that support and enhance the internal audit program:
 
-| Platform Feature | Audit Integration |
-|---|---|
-| **Mandatory Rules Checker** | Automated pre-deployment checks validate that privacy-by-design rules are enforced; audit verifies the rules checker is active and effective |
-| **Pre-Flight Audit Checker** | Pre-release compliance validation ensures controls remain in place through development cycles; audit reviews checker results and exceptions |
-| **Compliance Scoring Engine** | Quantitative compliance measurement across 68+ frameworks provides continuous baseline data; auditors use scores as audit planning input |
-| **Control Drift Monitor** | Autonomous agents detect when implemented controls deviate from documented state; audit reviews drift alerts and response timeliness |
-| **Risk Assessment Engine** | Automated risk scoring identifies areas where risk levels have changed; audit plan updated based on risk engine output |
-| **Audit Trail** | Comprehensive logging of all platform operations provides evidence for audit fieldwork |
-| **Evidence Chain** | Cryptographically linked evidence records support audit evidence integrity |
+| Platform Feature              | Audit Integration                                                                                                                            |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Mandatory Rules Checker**   | Automated pre-deployment checks validate that privacy-by-design rules are enforced; audit verifies the rules checker is active and effective |
+| **Pre-Flight Audit Checker**  | Pre-release compliance validation ensures controls remain in place through development cycles; audit reviews checker results and exceptions  |
+| **Compliance Scoring Engine** | Quantitative compliance measurement across 68+ frameworks provides continuous baseline data; auditors use scores as audit planning input     |
+| **Control Drift Monitor**     | Autonomous agents detect when implemented controls deviate from documented state; audit reviews drift alerts and response timeliness         |
+| **Risk Assessment Engine**    | Automated risk scoring identifies areas where risk levels have changed; audit plan updated based on risk engine output                       |
+| **Audit Trail**               | Comprehensive logging of all platform operations provides evidence for audit fieldwork                                                       |
+| **Evidence Chain**            | Cryptographically linked evidence records support audit evidence integrity                                                                   |
 
 ### 11.2 Leveraging Platform Data for Audits
 
@@ -341,17 +345,17 @@ The audit program shall leverage platform data as follows:
 
 The following records shall be maintained as evidence of the internal audit program:
 
-| Record | Retention Period | Storage | Owner |
-|---|---|---|---|
-| **Annual audit plan** | 7 years | Document management system | CEO / DPO |
-| **Audit reports (full and summary)** | 7 years | Document management system | Audit team lead |
-| **Working papers and evidence** | 7 years | Document management system (encrypted) | Audit team lead |
-| **Non-conformity reports** | 7 years | Non-conformity register | CEO / DPO |
-| **Corrective action records** | 7 years | CAPA register | Action owner |
-| **Audit checklists (completed)** | 7 years | Document management system | Audit team lead |
-| **Auditor competence records** | Duration of engagement + 3 years | HR records | CEO / DPO |
-| **Audit program review records** | 7 years | Document management system | CEO / DPO |
-| **Management review inputs (audit sections)** | Per GOV-012 retention | Document management system | CEO / DPO |
+| Record                                        | Retention Period                 | Storage                                | Owner           |
+| --------------------------------------------- | -------------------------------- | -------------------------------------- | --------------- |
+| **Annual audit plan**                         | 7 years                          | Document management system             | CEO / DPO       |
+| **Audit reports (full and summary)**          | 7 years                          | Document management system             | Audit team lead |
+| **Working papers and evidence**               | 7 years                          | Document management system (encrypted) | Audit team lead |
+| **Non-conformity reports**                    | 7 years                          | Non-conformity register                | CEO / DPO       |
+| **Corrective action records**                 | 7 years                          | CAPA register                          | Action owner    |
+| **Audit checklists (completed)**              | 7 years                          | Document management system             | Audit team lead |
+| **Auditor competence records**                | Duration of engagement + 3 years | HR records                             | CEO / DPO       |
+| **Audit program review records**              | 7 years                          | Document management system             | CEO / DPO       |
+| **Management review inputs (audit sections)** | Per GOV-012 retention            | Document management system             | CEO / DPO       |
 
 ### 12.2 Records Integrity
 
@@ -368,38 +372,38 @@ The following records shall be maintained as evidence of the internal audit prog
 
 The effectiveness of the audit program itself shall be monitored through:
 
-| Indicator | Target | Measurement Frequency |
-|---|---|---|
-| **Audit plan completion rate** | 100% of planned audits conducted | Annual |
-| **Audit schedule adherence** | >90% of audits conducted within planned timeframe | Per audit |
-| **NC closure rate (on time)** | >90% of NCs closed within specified timelines | Quarterly |
-| **Recurring NC rate** | <10% of NCs are recurrences of previously closed findings | Annual |
-| **Audit program coverage** | 100% of ISMS/PIMS scope covered per annual cycle | Annual |
-| **Corrective action effectiveness** | >85% of corrective actions verified as effective on first review | Annual |
-| **External audit alignment** | Zero surprises at external certification audit | Per external audit |
+| Indicator                           | Target                                                           | Measurement Frequency |
+| ----------------------------------- | ---------------------------------------------------------------- | --------------------- |
+| **Audit plan completion rate**      | 100% of planned audits conducted                                 | Annual                |
+| **Audit schedule adherence**        | >90% of audits conducted within planned timeframe                | Per audit             |
+| **NC closure rate (on time)**       | >90% of NCs closed within specified timelines                    | Quarterly             |
+| **Recurring NC rate**               | <10% of NCs are recurrences of previously closed findings        | Annual                |
+| **Audit program coverage**          | 100% of ISMS/PIMS scope covered per annual cycle                 | Annual                |
+| **Corrective action effectiveness** | >85% of corrective actions verified as effective on first review | Annual                |
+| **External audit alignment**        | Zero surprises at external certification audit                   | Per external audit    |
 
 ### 13.2 Program Review
 
 The audit program shall be reviewed:
 
-| Review Activity | Frequency | Responsible | Output |
-|---|---|---|---|
-| **Quarterly progress review** | Quarterly | CEO / DPO | Updated audit schedule, resource adjustments |
-| **Semi-annual management review input** | Semi-annually | CEO / DPO | Audit program effectiveness report (per GOV-012) |
-| **Annual program review** | Annually (December) | CEO / DPO + CTO | Updated annual audit plan for the following year |
-| **Post-external-audit review** | After each external audit | CEO / DPO | Lessons learned, program adjustments |
+| Review Activity                         | Frequency                 | Responsible     | Output                                           |
+| --------------------------------------- | ------------------------- | --------------- | ------------------------------------------------ |
+| **Quarterly progress review**           | Quarterly                 | CEO / DPO       | Updated audit schedule, resource adjustments     |
+| **Semi-annual management review input** | Semi-annually             | CEO / DPO       | Audit program effectiveness report (per GOV-012) |
+| **Annual program review**               | Annually (December)       | CEO / DPO + CTO | Updated annual audit plan for the following year |
+| **Post-external-audit review**          | After each external audit | CEO / DPO       | Lessons learned, program adjustments             |
 
 ---
 
 ## 14. Roles and Responsibilities
 
-| Role | Internal Audit Responsibilities |
-|---|---|
+| Role                                            | Internal Audit Responsibilities                                                                                                                                                                                                                              |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **CEO / Founder (DPO) - Audit Program Manager** | Manages the overall audit program; develops annual audit plan; selects and assigns auditors; reviews all audit reports; presents audit results to management review; approves corrective action plans; engages external auditors; ensures auditor competence |
-| **CEO / Founder (DPO) - Auditor Role** | Audits technical controls, platform security, infrastructure, and CTO-owned processes; collects and evaluates evidence; documents findings |
-| **CTO - Auditor Role** | Audits governance controls, privacy policies, DPO-managed processes, and management review effectiveness; provides technical expertise during audits |
-| **Engineer - Audit Support** | Provides evidence and access during audits; participates as auditee; supports evidence collection for technical controls; assists with corrective action implementation |
-| **External Auditor** | Provides independent assurance for areas where internal independence cannot be achieved; conducts annual full audit when engaged; provides expert assessment of ISMS/PIMS maturity |
+| **CEO / Founder (DPO) - Auditor Role**          | Audits technical controls, platform security, infrastructure, and CTO-owned processes; collects and evaluates evidence; documents findings                                                                                                                   |
+| **CTO - Auditor Role**                          | Audits governance controls, privacy policies, DPO-managed processes, and management review effectiveness; provides technical expertise during audits                                                                                                         |
+| **Engineer - Audit Support**                    | Provides evidence and access during audits; participates as auditee; supports evidence collection for technical controls; assists with corrective action implementation                                                                                      |
+| **External Auditor**                            | Provides independent assurance for areas where internal independence cannot be achieved; conducts annual full audit when engaged; provides expert assessment of ISMS/PIMS maturity                                                                           |
 
 Given the current team of three (3) persons, the CEO/DPO serves as the audit program manager while also functioning as an auditor for technical areas. As the team grows, the audit program manager role should be separated from the auditee population to strengthen independence.
 
@@ -407,15 +411,15 @@ Given the current team of three (3) persons, the CEO/DPO serves as the audit pro
 
 ## 15. Cross-References
 
-| Document | Reference | Relationship |
-|---|---|---|
-| **PIMS Management Review Procedure** | GOV-012 | Audit results are mandatory input to management review |
-| **Continual Improvement Program** | GOV-013 | Audit findings feed the continual improvement register; non-conformity management process |
-| **Policy Compliance Review Schedule** | GOV-028 | Audit program verifies policy compliance review effectiveness |
-| **Internal Audit Execution SOP** | AUDIT-SOP-009 | Detailed operational procedures for conducting audits |
-| **Privacy Objectives** | GOV-011 | Audit verifies progress against privacy objectives |
-| **PIMS Scope and Establishment** | GOV-007 | Defines the PIMS scope that bounds audit coverage |
-| **Risk Register** | Various | Risk assessment outputs drive audit prioritization |
+| Document                              | Reference     | Relationship                                                                              |
+| ------------------------------------- | ------------- | ----------------------------------------------------------------------------------------- |
+| **PIMS Management Review Procedure**  | GOV-012       | Audit results are mandatory input to management review                                    |
+| **Continual Improvement Program**     | GOV-013       | Audit findings feed the continual improvement register; non-conformity management process |
+| **Policy Compliance Review Schedule** | GOV-028       | Audit program verifies policy compliance review effectiveness                             |
+| **Internal Audit Execution SOP**      | AUDIT-SOP-009 | Detailed operational procedures for conducting audits                                     |
+| **Privacy Objectives**                | GOV-011       | Audit verifies progress against privacy objectives                                        |
+| **PIMS Scope and Establishment**      | GOV-007       | Defines the PIMS scope that bounds audit coverage                                         |
+| **Risk Register**                     | Various       | Risk assessment outputs drive audit prioritization                                        |
 
 ---
 
@@ -441,10 +445,10 @@ I, as CEO and Founder of Halogate, hereby approve this Internal Audit Program Ch
 
 ## 17. Document Control
 
-| Version | Date | Author | Changes | Approved By |
-|---|---|---|---|---|
-| 1.0 | February 22, 2026 | CEO / Founder (DPO) | Initial Internal Audit Program Charter | CEO / Founder |
+| Version | Date              | Author              | Changes                                | Approved By   |
+| ------- | ----------------- | ------------------- | -------------------------------------- | ------------- |
+| 1.0     | February 22, 2026 | CEO / Founder (DPO) | Initial Internal Audit Program Charter | CEO / Founder |
 
 ---
 
-*This document is controlled. The latest version is maintained in the Halogate document management system. Printed copies are uncontrolled.*
+_This document is controlled. The latest version is maintained in the Halogate document management system. Printed copies are uncontrolled._

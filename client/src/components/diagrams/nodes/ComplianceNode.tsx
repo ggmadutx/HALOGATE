@@ -1,9 +1,7 @@
 import { memo } from "react";
 import { Handle, Position, type NodeProps, type Node } from "@xyflow/react";
 import { Badge } from "@/components/ui/badge";
-import {
-  BookOpen, Shield, FileText, Scale, Building2, CheckCircle2, Layers,
-} from "lucide-react";
+import { BookOpen, Shield, FileText, Scale, Building2, CheckCircle2, Layers } from "lucide-react";
 
 type ComplianceNodeData = {
   label: string;
@@ -63,7 +61,12 @@ export const ComplianceNode = memo(({ data, selected }: NodeProps<ComplianceNode
       data-testid={`node-compliance-${data.nodeType}`}
     >
       <Handle type="target" position={Position.Top} className="!bg-primary !w-2.5 !h-2.5" />
-      <Handle type="target" position={Position.Left} id="left" className="!bg-primary !w-2.5 !h-2.5" />
+      <Handle
+        type="target"
+        position={Position.Left}
+        id="left"
+        className="!bg-primary !w-2.5 !h-2.5"
+      />
 
       <div className={`flex items-center gap-2 px-3 py-2 rounded-t-md ${headerColor}`}>
         <Icon className="h-4 w-4 shrink-0" />
@@ -76,7 +79,10 @@ export const ComplianceNode = memo(({ data, selected }: NodeProps<ComplianceNode
         )}
         <div className="flex items-center gap-1 flex-wrap">
           {data.status && (
-            <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${statusColors[data.status] || ""}`}>
+            <Badge
+              variant="outline"
+              className={`text-[10px] px-1.5 py-0 ${statusColors[data.status] || ""}`}
+            >
               {data.status}
             </Badge>
           )}
@@ -89,7 +95,12 @@ export const ComplianceNode = memo(({ data, selected }: NodeProps<ComplianceNode
       </div>
 
       <Handle type="source" position={Position.Bottom} className="!bg-primary !w-2.5 !h-2.5" />
-      <Handle type="source" position={Position.Right} id="right" className="!bg-primary !w-2.5 !h-2.5" />
+      <Handle
+        type="source"
+        position={Position.Right}
+        id="right"
+        className="!bg-primary !w-2.5 !h-2.5"
+      />
     </div>
   );
 });

@@ -17,24 +17,28 @@ Marketing email templates are now integrated with your existing AWS SES service.
 Four production-ready email templates:
 
 #### **Welcome Email** (`halogate_welcome`)
+
 - Triggered: New newsletter signup
 - Purpose: Onboard new subscribers, drive scorecard completion
 - Primary CTA: Take Compliance Scorecard
 - Expected open rate: 40-50%
 
 #### **Scorecard Results** (`halogate_scorecard_results`)
+
 - Triggered: After compliance assessment completion
 - Purpose: Deliver personalized results, drive demo bookings
 - Dynamic content: Score, category breakdown, critical gaps, recommendations
 - Expected conversion: 25% → demo booking
 
 #### **Demo Confirmation** (`halogate_demo_confirmation`)
+
 - Triggered: Demo booking confirmed
 - Purpose: Reduce no-shows, set expectations
 - Includes: Meeting link, calendar invite, prep tips
 - Expected no-show reduction: 30-40%
 
 #### **Newsletter** (`halogate_newsletter`)
+
 - Triggered: Weekly (manual or scheduled)
 - Purpose: Nurture leads, establish thought leadership
 - Content: Featured article, regulatory updates, insights, resources
@@ -43,6 +47,7 @@ Four production-ready email templates:
 ### 2. Marketing Email Service (`/server/marketing/marketingEmailService.ts`)
 
 Production-ready service with:
+
 - Template registration functions
 - Email sending functions with proper error handling
 - Database integration (marketing tables)
@@ -51,6 +56,7 @@ Production-ready service with:
 ### 3. Setup Script (`/server/marketing/setupMarketingEmails.ts`)
 
 One-command template registration:
+
 ```bash
 npx tsx server/marketing/setupMarketingEmails.ts
 ```
@@ -62,6 +68,7 @@ npx tsx server/marketing/setupMarketingEmails.ts
 ### Step 1: Verify AWS SES Configuration
 
 Check your `.env` file has:
+
 ```bash
 AWS_REGION=us-east-1
 AWS_ACCESS_KEY_ID=your-access-key
@@ -79,6 +86,7 @@ Your sending domain must be verified in AWS SES:
 3. If not, add DNS records (SPF, DKIM, DMARC)
 
 **Required DNS Records:**
+
 ```
 Type: TXT
 Name: halogate.io
@@ -98,22 +106,26 @@ If your AWS SES account is in sandbox mode:
 3. Fill out form (expected approval: 24 hours)
 
 **While in Sandbox:**
+
 - Can only send to verified email addresses
 - Limit: 200 emails/day, 1 email/sec
 
 **After Production Access:**
+
 - Can send to any email address
 - Limit: 50,000 emails/day (first day), scales up automatically
 
 ### Step 4: Register Email Templates
 
 Run the setup script:
+
 ```bash
 cd /home/runner/workspace
 npx tsx server/marketing/setupMarketingEmails.ts
 ```
 
 This will:
+
 - Check AWS SES initialization
 - Display account status and send quota
 - Register all 4 email templates
@@ -130,7 +142,7 @@ import { marketingEmailService } from "./server/marketing/marketingEmailService"
 await marketingEmailService.sendWelcomeEmail({
   email: "your-verified-email@example.com", // Use verified email in sandbox
   name: "Test User",
-  source: "test"
+  source: "test",
 });
 
 // Check result
@@ -146,11 +158,7 @@ console.log("Email sent! Check your inbox.");
 ```typescript
 import { marketingEmailService } from "./server/marketing/marketingEmailService";
 
-await marketingEmailService.welcomeNewSubscriber(
-  "user@example.com",
-  "Jane Doe",
-  "homepage"
-);
+await marketingEmailService.welcomeNewSubscriber("user@example.com", "Jane Doe", "homepage");
 ```
 
 ### Send Scorecard Results
@@ -216,14 +224,17 @@ const result = await marketingEmailService.sendNewsletterEmail({
   newsletterTitle: "The Sullivan Precedent: When Ignorance Becomes a Felony",
   weekLabel: "Week of Feb 3, 2026",
   featuredTitle: "The Sullivan Precedent: Personal Criminal Liability for Crypto Executives",
-  featuredExcerpt: "Timothy Sullivan, Tezos Foundation CFO, was sentenced to prison for cryptocurrency securities violations despite having no criminal intent. This precedent changes everything for crypto compliance...",
-  featuredLink: "https://halogate.io/insights/sullivan-precedent?utm_source=email&utm_medium=newsletter&utm_campaign=week_feb03",
+  featuredExcerpt:
+    "Timothy Sullivan, Tezos Foundation CFO, was sentenced to prison for cryptocurrency securities violations despite having no criminal intent. This precedent changes everything for crypto compliance...",
+  featuredLink:
+    "https://halogate.io/insights/sullivan-precedent?utm_source=email&utm_medium=newsletter&utm_campaign=week_feb03",
   regulatoryUpdates: [
     {
       title: "MiCA Final Technical Standards Published",
       source: "ESMA",
       date: "January 28, 2026",
-      summary: "European Securities and Markets Authority released final technical standards for MiCA implementation. Key requirements for asset-referenced tokens and e-money tokens now defined.",
+      summary:
+        "European Securities and Markets Authority released final technical standards for MiCA implementation. Key requirements for asset-referenced tokens and e-money tokens now defined.",
       link: "https://halogate.io/blog/mica-technical-standards",
     },
     // ... more updates
@@ -231,13 +242,15 @@ const result = await marketingEmailService.sendNewsletterEmail({
   insights: [
     {
       title: "Why DORA Compliance is Non-Negotiable by January 2026",
-      description: "The Digital Operational Resilience Act becomes enforceable in 30 days. Here's your last-minute checklist.",
+      description:
+        "The Digital Operational Resilience Act becomes enforceable in 30 days. Here's your last-minute checklist.",
       link: "https://halogate.io/blog/dora-deadline",
     },
     // ... more insights
   ],
   resourceTitle: "MiCA Compliance Checklist (67 Controls)",
-  resourceDescription: "13-page comprehensive checklist covering every MiCA requirement. Includes implementation timeline and priority scoring.",
+  resourceDescription:
+    "13-page comprehensive checklist covering every MiCA requirement. Includes implementation timeline and priority scoring.",
   resourceLink: "https://halogate.io/resources/mica-checklist",
   campaignId: "newsletter_feb03_2026",
 });
@@ -267,7 +280,8 @@ app.post("/api/newsletter/subscribe", async (req, res) => {
   });
 
   // Send welcome email (async, non-blocking)
-  marketingEmailService.welcomeNewSubscriber(email, name, "homepage")
+  marketingEmailService
+    .welcomeNewSubscriber(email, name, "homepage")
     .catch((err) => console.error("Welcome email error:", err));
 
   res.json({ success: true });
@@ -281,7 +295,8 @@ app.post("/api/scorecard/submit", async (req, res) => {
   const assessment = await saveAssessment(leadId, answers);
 
   // Send results email (async, non-blocking)
-  marketingEmailService.sendScorecardResults(assessment.id)
+  marketingEmailService
+    .sendScorecardResults(assessment.id)
     .catch((err) => console.error("Scorecard email error:", err));
 
   res.json({ success: true, assessmentId: assessment.id });
@@ -297,19 +312,23 @@ import cron from "node-cron";
 import { marketingEmailService } from "./server/marketing/marketingEmailService";
 
 // Send newsletter every Monday at 8 AM EST
-cron.schedule("0 8 * * 1", async () => {
-  console.log("Sending weekly newsletter...");
+cron.schedule(
+  "0 8 * * 1",
+  async () => {
+    console.log("Sending weekly newsletter...");
 
-  const subscribers = await marketingEmailService.getActiveNewsletterSubscribers();
+    const subscribers = await marketingEmailService.getActiveNewsletterSubscribers();
 
-  const result = await marketingEmailService.sendNewsletterEmail({
-    // ... newsletter content
-  });
+    const result = await marketingEmailService.sendNewsletterEmail({
+      // ... newsletter content
+    });
 
-  console.log(`Newsletter sent: ${result.successful}/${subscribers.length}`);
-}, {
-  timezone: "America/New_York"
-});
+    console.log(`Newsletter sent: ${result.successful}/${subscribers.length}`);
+  },
+  {
+    timezone: "America/New_York",
+  },
+);
 ```
 
 ---
@@ -317,20 +336,24 @@ cron.schedule("0 8 * * 1", async () => {
 ## Expected Email Performance
 
 ### Welcome Email
+
 - **Open Rate**: 40-50% (first email has highest open rate)
 - **Click-Through Rate**: 10-15% (scorecard link)
 - **Conversion**: 5-8% complete scorecard within 7 days
 
 ### Scorecard Results
+
 - **Open Rate**: 60-70% (high-intent, expected email)
 - **Click-Through Rate**: 25-35% (demo booking link)
 - **Conversion**: 15-25% book demo within 24 hours
 
 ### Demo Confirmation
+
 - **Open Rate**: 80-90% (transactional email)
 - **No-Show Reduction**: 30-40% vs. no confirmation email
 
 ### Newsletter
+
 - **Open Rate**: 25-35% (industry standard for B2B)
 - **Click-Through Rate**: 3-5% (article links)
 - **Conversion**: 1-2% book demo or download lead magnet
@@ -342,6 +365,7 @@ cron.schedule("0 8 * * 1", async () => {
 ### AWS SES Metrics
 
 Monitor in AWS SES Console:
+
 - **Delivery Rate**: Target 98%+
 - **Bounce Rate**: Keep under 5%
 - **Complaint Rate**: Keep under 0.1%
@@ -349,6 +373,7 @@ Monitor in AWS SES Console:
 ### Application Metrics
 
 Track in your analytics:
+
 ```typescript
 // Log email sends
 console.log({
@@ -376,25 +401,30 @@ app.get("/track/email/:messageId/click", (req, res) => {
 ## Troubleshooting
 
 ### "AWS SES not initialized"
+
 - Check `.env` has AWS credentials
 - Verify credentials have SES permissions
 - Restart your application
 
 ### "Email not sent" in sandbox mode
+
 - Verify recipient email in AWS SES Console
 - Or request production access
 
 ### High bounce rate
+
 - Clean your email list (remove invalid emails)
 - Use double opt-in for newsletter signups
 - Check SPF/DKIM/DMARC records
 
 ### Low open rates
+
 - Test subject lines (A/B testing)
 - Send at optimal times (Mon-Thu, 8-10 AM EST)
 - Avoid spam trigger words
 
 ### Emails going to spam
+
 - Verify SPF, DKIM, DMARC records
 - Warm up sending domain (start with 50 emails/day, increase gradually)
 - Maintain good sender reputation (low bounce/complaint rates)
@@ -404,28 +434,29 @@ app.get("/track/email/:messageId/click", (req, res) => {
 ## Cost Analysis
 
 ### AWS SES Pricing
+
 - **First 62,000 emails/month**: FREE (AWS Free Tier)
 - **After free tier**: $0.10 per 1,000 emails
 
 ### Expected Costs (Month 1)
 
-| Email Type | Volume | Cost |
-|------------|--------|------|
-| Welcome | 250 | $0.00 (free tier) |
-| Scorecard Results | 100 | $0.00 (free tier) |
-| Demo Confirmations | 50 | $0.00 (free tier) |
-| Newsletter (weekly) | 1,000 | $0.00 (free tier) |
-| **Total** | **1,400** | **$0.00** |
+| Email Type          | Volume    | Cost              |
+| ------------------- | --------- | ----------------- |
+| Welcome             | 250       | $0.00 (free tier) |
+| Scorecard Results   | 100       | $0.00 (free tier) |
+| Demo Confirmations  | 50        | $0.00 (free tier) |
+| Newsletter (weekly) | 1,000     | $0.00 (free tier) |
+| **Total**           | **1,400** | **$0.00**         |
 
 ### Expected Costs (Month 6)
 
-| Email Type | Volume | Cost |
-|------------|--------|------|
-| Welcome | 1,500 | $0.00 (free tier) |
-| Scorecard Results | 900 | $0.00 (free tier) |
-| Demo Confirmations | 240 | $0.00 (free tier) |
-| Newsletter (weekly) | 8,000 | $0.00 (free tier) |
-| **Total** | **10,640** | **$0.00** |
+| Email Type          | Volume     | Cost              |
+| ------------------- | ---------- | ----------------- |
+| Welcome             | 1,500      | $0.00 (free tier) |
+| Scorecard Results   | 900        | $0.00 (free tier) |
+| Demo Confirmations  | 240        | $0.00 (free tier) |
+| Newsletter (weekly) | 8,000      | $0.00 (free tier) |
+| **Total**           | **10,640** | **$0.00**         |
 
 **You'll stay in free tier for at least 6 months.**
 

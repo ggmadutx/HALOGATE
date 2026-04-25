@@ -12,9 +12,7 @@ export function WalletAddress({ address, truncate = true }: WalletAddressProps) 
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
 
-  const displayAddress = truncate
-    ? `${address.slice(0, 6)}...${address.slice(-4)}`
-    : address;
+  const displayAddress = truncate ? `${address.slice(0, 6)}...${address.slice(-4)}` : address;
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(address);
@@ -35,12 +33,9 @@ export function WalletAddress({ address, truncate = true }: WalletAddressProps) 
         className="h-6 w-6"
         onClick={handleCopy}
         data-testid="button-copy-wallet"
-       aria-label="Copy">
-        {copied ? (
-          <Check className="h-3 w-3 text-green-500" />
-        ) : (
-          <Copy className="h-3 w-3" />
-        )}
+        aria-label="Copy"
+      >
+        {copied ? <Check className="h-3 w-3 text-green-500" /> : <Copy className="h-3 w-3" />}
       </Button>
     </div>
   );

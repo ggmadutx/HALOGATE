@@ -1,14 +1,14 @@
 # GOV-023: ICT Continuity Plan
 
-| Field | Value |
-|---|---|
-| **Document ID** | GOV-023 |
-| **Version** | 1.0 |
-| **Classification** | Internal |
-| **Owner** | CTO |
-| **Approver** | CEO / Founder |
-| **Effective Date** | March 10, 2026 |
-| **Next Review Date** | September 10, 2026 |
+| Field                        | Value                                          |
+| ---------------------------- | ---------------------------------------------- |
+| **Document ID**              | GOV-023                                        |
+| **Version**                  | 1.0                                            |
+| **Classification**           | Internal                                       |
+| **Owner**                    | CTO                                            |
+| **Approver**                 | CEO / Founder                                  |
+| **Effective Date**           | March 10, 2026                                 |
+| **Next Review Date**         | September 10, 2026                             |
 | **ISO 27001:2022 Reference** | A.5.30 - ICT readiness for business continuity |
 
 ---
@@ -20,6 +20,7 @@ This ICT Continuity Plan defines the technical recovery procedures for restoring
 ## 2. Scope
 
 This plan covers all ICT systems supporting the Halogate platform:
+
 - PostgreSQL database (Neon-backed)
 - Node.js/Express backend application
 - React frontend application
@@ -70,18 +71,18 @@ This plan covers all ICT systems supporting the Halogate platform:
 
 ### 3.2 Dependencies Map
 
-| Component | Depends On | Dependency Type | Failover Available |
-|---|---|---|---|
-| React Frontend | CloudFront, Express API | Runtime | CDN cache serves static assets independently |
-| Express Backend | PostgreSQL, AWS KMS, S3 | Runtime | Circuit breaker patterns for graceful degradation |
-| PostgreSQL | Neon infrastructure, network | Runtime | Continuous replication, PITR, automated backups |
-| Authentication | Replit Auth (OIDC) | Runtime | Session cache provides temporary continuity |
-| AWS KMS (BYOK) | AWS KMS service, IAM | Runtime | Multi-region key replication |
-| AWS S3 | AWS S3 service | Runtime | Cross-region replication enabled |
-| AWS SES | AWS SES service | Runtime | Email queued; retries automatically |
-| CloudFront | AWS CloudFront, origin server | Runtime | Edge cache serves during origin failure |
-| Monitoring Stack | GuardDuty, Security Hub, Config | Operational | Independent AWS services; multi-AZ |
-| CI/CD Pipeline | GitHub, npm registry | Deployment | Package-lock ensures reproducible builds |
+| Component        | Depends On                      | Dependency Type | Failover Available                                |
+| ---------------- | ------------------------------- | --------------- | ------------------------------------------------- |
+| React Frontend   | CloudFront, Express API         | Runtime         | CDN cache serves static assets independently      |
+| Express Backend  | PostgreSQL, AWS KMS, S3         | Runtime         | Circuit breaker patterns for graceful degradation |
+| PostgreSQL       | Neon infrastructure, network    | Runtime         | Continuous replication, PITR, automated backups   |
+| Authentication   | Replit Auth (OIDC)              | Runtime         | Session cache provides temporary continuity       |
+| AWS KMS (BYOK)   | AWS KMS service, IAM            | Runtime         | Multi-region key replication                      |
+| AWS S3           | AWS S3 service                  | Runtime         | Cross-region replication enabled                  |
+| AWS SES          | AWS SES service                 | Runtime         | Email queued; retries automatically               |
+| CloudFront       | AWS CloudFront, origin server   | Runtime         | Edge cache serves during origin failure           |
+| Monitoring Stack | GuardDuty, Security Hub, Config | Operational     | Independent AWS services; multi-AZ                |
+| CI/CD Pipeline   | GitHub, npm registry            | Deployment      | Package-lock ensures reproducible builds          |
 
 ## 4. Technical Recovery Procedures
 
@@ -89,12 +90,12 @@ This plan covers all ICT systems supporting the Halogate platform:
 
 #### 4.1.1 Backup Strategy
 
-| Backup Type | Frequency | Retention | Storage Location | Encryption |
-|---|---|---|---|---|
-| Continuous WAL Replication | Real-time | 7 days | Neon infrastructure (separate AZ) | AES-256 at rest |
-| Automated Snapshots | Daily | 30 days | Neon backup storage | AES-256 at rest |
-| Logical Backups (pg_dump) | Weekly | 90 days | AWS S3 (separate region) | SSE-KMS |
-| Schema-only Backup | On every migration | Indefinite | Git repository | Repository encryption |
+| Backup Type                | Frequency          | Retention  | Storage Location                  | Encryption            |
+| -------------------------- | ------------------ | ---------- | --------------------------------- | --------------------- |
+| Continuous WAL Replication | Real-time          | 7 days     | Neon infrastructure (separate AZ) | AES-256 at rest       |
+| Automated Snapshots        | Daily              | 30 days    | Neon backup storage               | AES-256 at rest       |
+| Logical Backups (pg_dump)  | Weekly             | 90 days    | AWS S3 (separate region)          | SSE-KMS               |
+| Schema-only Backup         | On every migration | Indefinite | Git repository                    | Repository encryption |
 
 #### 4.1.2 Point-in-Time Recovery (PITR) Procedure
 
@@ -236,11 +237,11 @@ The Halogate application is stateless and can be fully rebuilt from the Git repo
 
 #### 4.3.1 DNS Configuration
 
-| Record | Type | TTL | Purpose |
-|---|---|---|---|
-| halogate.dev | A/CNAME | 300s (5 min) | Primary application |
-| api.halogate.dev | CNAME | 300s (5 min) | API endpoints |
-| status.halogate.dev | CNAME | 60s (1 min) | Status page (independent) |
+| Record              | Type    | TTL          | Purpose                   |
+| ------------------- | ------- | ------------ | ------------------------- |
+| halogate.dev        | A/CNAME | 300s (5 min) | Primary application       |
+| api.halogate.dev    | CNAME   | 300s (5 min) | API endpoints             |
+| status.halogate.dev | CNAME   | 60s (1 min)  | Status page (independent) |
 
 **Low TTL rationale:** 5-minute TTL ensures DNS changes propagate quickly during failover, minimizing the window of misdirected traffic.
 
@@ -269,6 +270,7 @@ The Halogate application is stateless and can be fully rebuilt from the Git repo
 #### 4.4.1 Key Architecture
 
 Halogate uses envelope encryption with AWS KMS:
+
 - **Customer Master Keys (CMKs):** Stored in AWS KMS with multi-region replication
 - **Data Encryption Keys (DEKs):** Generated per-tenant, encrypted by CMKs
 - **BYOK Keys:** Customer-provided keys imported into KMS via 3-point handshake
@@ -299,14 +301,14 @@ Halogate uses envelope encryption with AWS KMS:
 
 #### 4.5.1 Security Monitoring Stack
 
-| Service | Recovery Priority | Recovery Procedure |
-|---|---|---|
-| GuardDuty | High | Re-enable in new region; findings preserved in S3 |
-| Security Hub | High | Re-enable; import CIS/PCI standards |
-| AWS Config | Medium | Re-deploy config rules from documented baseline |
-| Inspector | Medium | Re-run assessments on restored infrastructure |
-| Macie | Medium | Re-configure data discovery jobs |
-| CloudTrail | Critical | Verify trail is active; check log delivery to S3 |
+| Service      | Recovery Priority | Recovery Procedure                                |
+| ------------ | ----------------- | ------------------------------------------------- |
+| GuardDuty    | High              | Re-enable in new region; findings preserved in S3 |
+| Security Hub | High              | Re-enable; import CIS/PCI standards               |
+| AWS Config   | Medium            | Re-deploy config rules from documented baseline   |
+| Inspector    | Medium            | Re-run assessments on restored infrastructure     |
+| Macie        | Medium            | Re-configure data discovery jobs                  |
+| CloudTrail   | Critical          | Verify trail is active; check log delivery to S3  |
 
 #### 4.5.2 Application Monitoring Recovery
 
@@ -319,18 +321,19 @@ Halogate uses envelope encryption with AWS KMS:
 
 ## 5. Backup Verification Testing Schedule
 
-| Test | Frequency | Procedure | Success Criteria | Owner |
-|---|---|---|---|---|
-| Database PITR Test | Monthly | Restore to random point in past 24 hours; validate data | Data matches expected state; tenant isolation intact | CTO |
-| Logical Backup Restore | Quarterly | Restore weekly pg_dump to test instance; run queries | All tables restored; row counts match; migrations apply cleanly | CTO |
-| S3 Cross-Region Verification | Monthly | Compare object counts and checksums between regions | Objects match; no replication lag > 1 hour | Engineer |
-| KMS Key Verification | Monthly | Encrypt/decrypt test data with each active CMK | All keys functional; BYOK keys accessible | CTO |
-| Application Rebuild Test | Semi-annually | Clone repo, build, deploy to test environment | Application starts; health check passes; can process requests | CTO |
-| Full Recovery Drill | Annually | Simulate complete infrastructure loss; rebuild from scratch | All systems operational within RTO targets | All team |
+| Test                         | Frequency     | Procedure                                                   | Success Criteria                                                | Owner    |
+| ---------------------------- | ------------- | ----------------------------------------------------------- | --------------------------------------------------------------- | -------- |
+| Database PITR Test           | Monthly       | Restore to random point in past 24 hours; validate data     | Data matches expected state; tenant isolation intact            | CTO      |
+| Logical Backup Restore       | Quarterly     | Restore weekly pg_dump to test instance; run queries        | All tables restored; row counts match; migrations apply cleanly | CTO      |
+| S3 Cross-Region Verification | Monthly       | Compare object counts and checksums between regions         | Objects match; no replication lag > 1 hour                      | Engineer |
+| KMS Key Verification         | Monthly       | Encrypt/decrypt test data with each active CMK              | All keys functional; BYOK keys accessible                       | CTO      |
+| Application Rebuild Test     | Semi-annually | Clone repo, build, deploy to test environment               | Application starts; health check passes; can process requests   | CTO      |
+| Full Recovery Drill          | Annually      | Simulate complete infrastructure loss; rebuild from scratch | All systems operational within RTO targets                      | All team |
 
 ### 5.1 Backup Test Documentation
 
 Each backup verification test must produce a record containing:
+
 - Date and time of test
 - Test type and procedure followed
 - Results (pass/fail with details)
@@ -344,27 +347,27 @@ Records are maintained in the compliance database for ISO 27001 audit evidence.
 
 ### 6.1 Automated Alerts
 
-| Alert | Source | Threshold | Notification Channel | Response |
-|---|---|---|---|---|
-| Database connection failure | Connection pool monitor | 3 consecutive failures | Slack + Email | Check DB status; activate circuit breaker |
-| Application health check failure | CloudWatch | 2 consecutive failures (1 min) | Slack + Email | Investigate; restart if needed |
-| Disk/storage approaching capacity | CloudWatch | >80% utilization | Email | Expand storage; archive old data |
-| Unusual API error rate | CloudWatch | >5% error rate over 5 min | Slack + Email | Investigate; check dependencies |
-| Security finding (Critical) | GuardDuty/Security Hub | Any Critical finding | Slack + Email + SMS | Immediate investigation |
-| Backup failure | Automated backup job | Any failure | Email | Re-run backup; investigate cause |
-| SSL certificate expiry | Certificate monitor | <30 days to expiry | Email | Renew certificate |
-| DDoS detection | AWS WAF/Shield | Anomalous traffic pattern | Slack + Email | Activate DDoS response (BCP 4.3) |
-| KMS key scheduled deletion | CloudTrail | Any deletion event | Email + SMS | Verify intentional; cancel if unauthorized |
+| Alert                             | Source                  | Threshold                      | Notification Channel | Response                                   |
+| --------------------------------- | ----------------------- | ------------------------------ | -------------------- | ------------------------------------------ |
+| Database connection failure       | Connection pool monitor | 3 consecutive failures         | Slack + Email        | Check DB status; activate circuit breaker  |
+| Application health check failure  | CloudWatch              | 2 consecutive failures (1 min) | Slack + Email        | Investigate; restart if needed             |
+| Disk/storage approaching capacity | CloudWatch              | >80% utilization               | Email                | Expand storage; archive old data           |
+| Unusual API error rate            | CloudWatch              | >5% error rate over 5 min      | Slack + Email        | Investigate; check dependencies            |
+| Security finding (Critical)       | GuardDuty/Security Hub  | Any Critical finding           | Slack + Email + SMS  | Immediate investigation                    |
+| Backup failure                    | Automated backup job    | Any failure                    | Email                | Re-run backup; investigate cause           |
+| SSL certificate expiry            | Certificate monitor     | <30 days to expiry             | Email                | Renew certificate                          |
+| DDoS detection                    | AWS WAF/Shield          | Anomalous traffic pattern      | Slack + Email        | Activate DDoS response (BCP 4.3)           |
+| KMS key scheduled deletion        | CloudTrail              | Any deletion event             | Email + SMS          | Verify intentional; cancel if unauthorized |
 
 ### 6.2 Manual Monitoring Checks
 
-| Check | Frequency | Owner | Procedure |
-|---|---|---|---|
-| AWS Health Dashboard review | Daily | CTO | Check for scheduled maintenance or known issues |
-| Security Hub findings review | Weekly | CTO | Review and remediate new findings |
-| Backup status verification | Weekly | Engineer | Confirm all backup jobs completed successfully |
-| Database performance review | Weekly | CTO | Review query performance, connection pool health |
-| Dependency vulnerability scan | Weekly (automated Sunday 2am UTC) | Automated / CTO review | npm audit results reviewed Monday morning |
+| Check                         | Frequency                         | Owner                  | Procedure                                        |
+| ----------------------------- | --------------------------------- | ---------------------- | ------------------------------------------------ |
+| AWS Health Dashboard review   | Daily                             | CTO                    | Check for scheduled maintenance or known issues  |
+| Security Hub findings review  | Weekly                            | CTO                    | Review and remediate new findings                |
+| Backup status verification    | Weekly                            | Engineer               | Confirm all backup jobs completed successfully   |
+| Database performance review   | Weekly                            | CTO                    | Review query performance, connection pool health |
+| Dependency vulnerability scan | Weekly (automated Sunday 2am UTC) | Automated / CTO review | npm audit results reviewed Monday morning        |
 
 ## 7. Capacity for Simultaneous Recovery
 
@@ -372,33 +375,37 @@ Records are maintained in the compliance database for ISO 27001 audit evidence.
 
 As a 3-person team, simultaneous recovery of all systems requires prioritization. The following matrix defines which recoveries can be executed in parallel:
 
-| Recovery Task | Can Run Simultaneously With | Requires Dedicated Attention |
-|---|---|---|
-| Database restoration | DNS changes, monitoring setup | Yes - CTO leads |
-| Application redeployment | Database restoration (after DB is ready), DNS | Partially - automated via CI/CD |
-| DNS failover | Any task (takes <5 minutes) | No - quick manual change |
-| KMS key recovery | Application redeployment | Partially - verify after app is up |
-| Monitoring restoration | Application redeployment | No - can be done after core recovery |
-| Security service re-enablement | Any task | No - post-recovery hardening |
+| Recovery Task                  | Can Run Simultaneously With                   | Requires Dedicated Attention         |
+| ------------------------------ | --------------------------------------------- | ------------------------------------ |
+| Database restoration           | DNS changes, monitoring setup                 | Yes - CTO leads                      |
+| Application redeployment       | Database restoration (after DB is ready), DNS | Partially - automated via CI/CD      |
+| DNS failover                   | Any task (takes <5 minutes)                   | No - quick manual change             |
+| KMS key recovery               | Application redeployment                      | Partially - verify after app is up   |
+| Monitoring restoration         | Application redeployment                      | No - can be done after core recovery |
+| Security service re-enablement | Any task                                      | No - post-recovery hardening         |
 
 ### 7.2 Parallel Recovery Plan (Worst Case: Total Infrastructure Loss)
 
 **Hour 0-1: Foundation (CTO leads, CEO coordinates)**
+
 - CTO: Initiate database restoration from backup
 - Engineer: Prepare application deployment environment
 - CEO: Activate communication plan, notify customers
 
 **Hour 1-2: Core Services (All hands)**
+
 - CTO: Complete database restoration, verify integrity
 - Engineer: Deploy application, configure environment variables
 - CEO: Update DNS records, monitor propagation
 
 **Hour 2-4: Validation and Hardening**
+
 - CTO: Verify KMS keys, encryption operations
 - Engineer: Enable monitoring services, security stack
 - CEO: Customer status update, verify audit logging
 
 **Hour 4-8: Stabilization**
+
 - All: Run integration tests, verify all services
 - CTO: Review security posture, check for gaps
 - CEO: Final customer communication, schedule post-incident review
@@ -408,6 +415,7 @@ As a 3-person team, simultaneous recovery of all systems requires prioritization
 ### 8.1 Review Triggers
 
 This plan must be reviewed and updated when:
+
 - Any infrastructure change is made (new AWS service, provider change)
 - Team composition changes (new hire, departure)
 - After any continuity incident or test
@@ -416,28 +424,28 @@ This plan must be reviewed and updated when:
 
 ### 8.2 Change Log
 
-| Date | Version | Change Description | Author |
-|---|---|---|---|
-| March 10, 2026 | 1.0 | Initial ICT Continuity Plan creation | CTO |
+| Date           | Version | Change Description                   | Author |
+| -------------- | ------- | ------------------------------------ | ------ |
+| March 10, 2026 | 1.0     | Initial ICT Continuity Plan creation | CTO    |
 
 ## 9. Related Documents
 
-| Document | Reference |
-|---|---|
-| Business Continuity Plan | GOV-022 |
-| Asset Register | GOV-024 |
-| Post-Incident Review Process | GOV-026 |
-| Authority Contact Register | GOV-029 |
+| Document                     | Reference |
+| ---------------------------- | --------- |
+| Business Continuity Plan     | GOV-022   |
+| Asset Register               | GOV-024   |
+| Post-Incident Review Process | GOV-026   |
+| Authority Contact Register   | GOV-029   |
 
 ---
 
 ## 10. Approval and Signature
 
-| Role | Name | Signature | Date |
-|---|---|---|---|
-| **Document Owner** | CTO | Geoffrey Madu Jr. | March 10, 2026 |
-| **Approver** | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
-| **Technical Review** | Engineer | Geoffrey Madu Jr. | March 10, 2026 |
+| Role                 | Name          | Signature         | Date           |
+| -------------------- | ------------- | ----------------- | -------------- |
+| **Document Owner**   | CTO           | Geoffrey Madu Jr. | March 10, 2026 |
+| **Approver**         | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
+| **Technical Review** | Engineer      | Geoffrey Madu Jr. | March 10, 2026 |
 
 **Approval Statement:** I have reviewed this ICT Continuity Plan and confirm it accurately reflects Halogate's technical infrastructure, recovery procedures, and backup capabilities. I authorize its implementation and commit to the testing schedule defined herein.
 
@@ -447,4 +455,4 @@ This plan must be reviewed and updated when:
 
 ---
 
-*This document is classified as Internal and must not be shared outside of Halogate without explicit CEO approval. It contains sensitive infrastructure details and recovery procedures.*
+_This document is classified as Internal and must not be shared outside of Halogate without explicit CEO approval. It contains sensitive infrastructure details and recovery procedures._

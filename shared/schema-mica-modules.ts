@@ -21,7 +21,11 @@ export const micaWhitepaperRecords = pgTable("mica_whitepaper_records", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertMicaWhitepaperRecordSchema = createInsertSchema(micaWhitepaperRecords).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertMicaWhitepaperRecordSchema = createInsertSchema(micaWhitepaperRecords).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertMicaWhitepaperRecord = z.infer<typeof insertMicaWhitepaperRecordSchema>;
 export type MicaWhitepaperRecord = typeof micaWhitepaperRecords.$inferSelect;
 
@@ -40,7 +44,11 @@ export const micaReserveAssets = pgTable("mica_reserve_assets", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertMicaReserveAssetSchema = createInsertSchema(micaReserveAssets).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertMicaReserveAssetSchema = createInsertSchema(micaReserveAssets).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertMicaReserveAsset = z.infer<typeof insertMicaReserveAssetSchema>;
 export type MicaReserveAsset = typeof micaReserveAssets.$inferSelect;
 
@@ -59,7 +67,11 @@ export const micaClientFunds = pgTable("mica_client_funds", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertMicaClientFundSchema = createInsertSchema(micaClientFunds).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertMicaClientFundSchema = createInsertSchema(micaClientFunds).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertMicaClientFund = z.infer<typeof insertMicaClientFundSchema>;
 export type MicaClientFund = typeof micaClientFunds.$inferSelect;
 
@@ -80,6 +92,8 @@ export const micaMarketAbuseMonitoring = pgTable("mica_market_abuse_monitoring",
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertMicaMarketAbuseMonitoringSchema = createInsertSchema(micaMarketAbuseMonitoring).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertMicaMarketAbuseMonitoringSchema = createInsertSchema(
+  micaMarketAbuseMonitoring,
+).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertMicaMarketAbuseMonitoring = z.infer<typeof insertMicaMarketAbuseMonitoringSchema>;
 export type MicaMarketAbuseMonitoring = typeof micaMarketAbuseMonitoring.$inferSelect;

@@ -8,19 +8,19 @@
 
 ## 📊 Test Summary
 
-| Category | Tests | Passed | Failed |
-|----------|-------|--------|--------|
-| **Database Schema** | 7 | 7 | 0 |
-| **Database Constraints** | 4 | 4 | 0 |
-| **Migration File** | 3 | 3 | 0 |
-| **Schema Definition** | 3 | 3 | 0 |
-| **API Route Implementation** | 6 | 6 | 0 |
-| **API Endpoint Tests** | 2 | 2 | 0 |
-| **Data Persistence** | 5 | 5 | 0 |
-| **User Isolation** | 2 | 2 | 0 |
-| **Timestamp Verification** | 2 | 2 | 0 |
-| **Cleanup** | 2 | 2 | 0 |
-| **TOTAL** | **37** | **37** | **0** |
+| Category                     | Tests  | Passed | Failed |
+| ---------------------------- | ------ | ------ | ------ |
+| **Database Schema**          | 7      | 7      | 0      |
+| **Database Constraints**     | 4      | 4      | 0      |
+| **Migration File**           | 3      | 3      | 0      |
+| **Schema Definition**        | 3      | 3      | 0      |
+| **API Route Implementation** | 6      | 6      | 0      |
+| **API Endpoint Tests**       | 2      | 2      | 0      |
+| **Data Persistence**         | 5      | 5      | 0      |
+| **User Isolation**           | 2      | 2      | 0      |
+| **Timestamp Verification**   | 2      | 2      | 0      |
+| **Cleanup**                  | 2      | 2      | 0      |
+| **TOTAL**                    | **37** | **37** | **0**  |
 
 **Pass Rate**: 100% ✅
 
@@ -31,6 +31,7 @@
 The dismissed recommendations persistence feature allows users to permanently dismiss AI-generated recommendations. Once dismissed, recommendations don't reappear on subsequent page loads, providing a cleaner, more personalized experience.
 
 ### Key Capabilities
+
 - ✅ Persistent storage in PostgreSQL
 - ✅ User-scoped dismissals (same recommendation can be dismissed by different users)
 - ✅ Organization-scoped tracking
@@ -46,10 +47,13 @@ The dismissed recommendations persistence feature allows users to permanently di
 ### 1. Database Schema Verification (7 tests)
 
 #### Test 1: Table Existence ✅
+
 Verified `dismissed_recommendations` table exists in database.
 
 #### Test 2-7: Column Verification ✅
+
 Verified all required columns exist:
+
 - `user_id` VARCHAR(255) - User who dismissed the recommendation
 - `organization_id` VARCHAR(255) - Organization context
 - `recommendation_id` VARCHAR(255) - ID of dismissed recommendation
@@ -65,9 +69,11 @@ Verified all required columns exist:
 ### 2. Database Constraints Verification (4 tests)
 
 #### Test 8: Unique Constraint ✅
+
 Verified unique constraint on `(user_id, recommendation_id)` prevents duplicate dismissals.
 
 **SQL Constraint**:
+
 ```sql
 UNIQUE (user_id, recommendation_id)
 ```
@@ -75,6 +81,7 @@ UNIQUE (user_id, recommendation_id)
 This ensures a user can only dismiss the same recommendation once.
 
 #### Test 9-11: Index Verification ✅
+
 Verified all three indexes exist:
 
 1. **`idx_dismissed_recommendations_user_org`** - Index on `(user_id, organization_id)`
@@ -96,18 +103,23 @@ Verified all three indexes exist:
 ### 3. Migration File Verification (3 tests)
 
 #### Test 12: Migration File Exists ✅
+
 Verified migration file: `server/migrations/0007_add_dismissed_recommendations.sql`
 
 #### Test 13: Table Creation ✅
+
 Verified migration creates the table with `CREATE TABLE IF NOT EXISTS` for idempotency.
 
 #### Test 14: Index Creation ✅
+
 Verified migration creates all three indexes.
 
 #### Test 15: Documentation ✅
+
 Verified migration includes SQL comments for all columns and table.
 
 **Example Comment**:
+
 ```sql
 COMMENT ON TABLE dismissed_recommendations IS
   'Stores AI recommendation dismissals to prevent re-showing';
@@ -120,35 +132,47 @@ COMMENT ON TABLE dismissed_recommendations IS
 ### 4. Schema Definition Verification (3 tests)
 
 #### Test 16: Drizzle Schema ✅
+
 Verified `dismissedRecommendations` schema defined in `shared/schema.ts`.
 
 **Schema Definition**:
+
 ```typescript
-export const dismissedRecommendations = pgTable("dismissed_recommendations", {
-  id: serial("id").primaryKey(),
-  userId: varchar("user_id", { length: 255 }).notNull(),
-  organizationId: varchar("organization_id", { length: 255 }).notNull(),
-  recommendationId: varchar("recommendation_id", { length: 255 }).notNull(),
-  recommendationType: varchar("recommendation_type", { length: 100 }).notNull(),
-  recommendationCategory: varchar("recommendation_category", { length: 100 }),
-  dismissedAt: timestamp("dismissed_at").defaultNow().notNull(),
-  reason: varchar("reason", { length: 500 }),
-}, (table) => ({
-  uniqueUserRecommendation: uniqueIndex("idx_user_recommendation_unique")
-    .on(table.userId, table.recommendationId),
-  // ... indexes
-}));
+export const dismissedRecommendations = pgTable(
+  "dismissed_recommendations",
+  {
+    id: serial("id").primaryKey(),
+    userId: varchar("user_id", { length: 255 }).notNull(),
+    organizationId: varchar("organization_id", { length: 255 }).notNull(),
+    recommendationId: varchar("recommendation_id", { length: 255 }).notNull(),
+    recommendationType: varchar("recommendation_type", { length: 100 }).notNull(),
+    recommendationCategory: varchar("recommendation_category", { length: 100 }),
+    dismissedAt: timestamp("dismissed_at").defaultNow().notNull(),
+    reason: varchar("reason", { length: 500 }),
+  },
+  (table) => ({
+    uniqueUserRecommendation: uniqueIndex("idx_user_recommendation_unique").on(
+      table.userId,
+      table.recommendationId,
+    ),
+    // ... indexes
+  }),
+);
 ```
 
 #### Test 17: Insert Schema ✅
+
 Verified `insertDismissedRecommendationSchema` exported with Zod validation.
 
 Omits auto-generated fields:
+
 - `id` (auto-increment)
 - `dismissedAt` (defaults to NOW())
 
 #### Test 18: TypeScript Types ✅
+
 Verified two types exported:
+
 - `InsertDismissedRecommendation` - For insert operations
 - `DismissedRecommendation` - For select operations (includes all fields)
 
@@ -159,9 +183,11 @@ Verified two types exported:
 ### 5. API Route Implementation (6 tests)
 
 #### Test 19: GET Route Filters Dismissed ✅
+
 Verified GET `/` route queries `dismissedRecommendations` table.
 
 **Implementation**:
+
 ```typescript
 router.get("/", async (req: Request, res: Response) => {
   // Get all recommendations
@@ -188,18 +214,23 @@ router.get("/", async (req: Request, res: Response) => {
 ```
 
 #### Test 20: GET Route Queries Database ✅
+
 Verified route uses `from(dismissedRecommendations)` to query the table.
 
 #### Test 21: GET Route Filters by User and Org ✅
+
 Verified route filters by both `userId` and `organizationId` for data isolation.
 
 #### Test 22: POST Dismiss Route Exists ✅
+
 Verified POST `/dismiss/:id` route exists.
 
 #### Test 23: POST Route Inserts to Database ✅
+
 Verified route uses `insert(dismissedRecommendations)` to persist dismissals.
 
 **Implementation**:
+
 ```typescript
 router.post("/dismiss/:id", async (req: Request, res: Response) => {
   const { id } = req.params;
@@ -211,12 +242,12 @@ router.post("/dismiss/:id", async (req: Request, res: Response) => {
       userId: String(userId),
       organizationId: String(orgId),
       recommendationId: id,
-      recommendationType: type || 'unknown',
+      recommendationType: type || "unknown",
       recommendationCategory: category || null,
       reason: reason || null,
     })
     .onConflictDoNothing({
-      target: [dismissedRecommendations.userId, dismissedRecommendations.recommendationId]
+      target: [dismissedRecommendations.userId, dismissedRecommendations.recommendationId],
     });
 
   res.json({ success: true });
@@ -224,6 +255,7 @@ router.post("/dismiss/:id", async (req: Request, res: Response) => {
 ```
 
 #### Test 24: POST Route Uses Upsert ✅
+
 Verified route uses `onConflictDoNothing()` to prevent duplicate dismissals.
 
 **Key Finding**: API routes properly implemented with security and data isolation ✅
@@ -233,9 +265,11 @@ Verified route uses `onConflictDoNothing()` to prevent duplicate dismissals.
 ### 6. API Endpoint Tests (2 tests)
 
 #### Test 25: GET Endpoint Authentication ✅
+
 Verified GET `/api/ai-recommendations` requires authentication (returns 401).
 
 #### Test 26: POST Endpoint Authentication ✅
+
 Verified POST `/api/ai-recommendations/dismiss/:id` requires authentication (returns 401).
 
 **Security**: Both endpoints protected by authentication middleware ✅
@@ -245,9 +279,11 @@ Verified POST `/api/ai-recommendations/dismiss/:id` requires authentication (ret
 ### 7. Data Persistence Tests (5 tests)
 
 #### Test 27: Insert Dismissal ✅
+
 Successfully inserted test dismissal record.
 
 **SQL**:
+
 ```sql
 INSERT INTO dismissed_recommendations
   (user_id, organization_id, recommendation_id, recommendation_type)
@@ -256,19 +292,23 @@ ON CONFLICT (user_id, recommendation_id) DO NOTHING;
 ```
 
 #### Test 28: Verify Persistence ✅
+
 Verified record was successfully persisted to database.
 
 Query returned count = 1, confirming insert succeeded.
 
 #### Test 29: Upsert Prevents Duplicates ✅
+
 Attempted to insert same record twice. Count remained 1, confirming duplicate was prevented.
 
 **Key Behavior**: `ON CONFLICT DO NOTHING` prevents duplicates without errors ✅
 
 #### Test 30: Dismissal with Reason ✅
+
 Successfully inserted dismissal with optional `reason` field.
 
 **SQL**:
+
 ```sql
 INSERT INTO dismissed_recommendations
   (user_id, organization_id, recommendation_id, recommendation_type, reason)
@@ -276,6 +316,7 @@ VALUES ('test-user-456', 'test-org-789', 'test-rec-abc', 'high', 'Already implem
 ```
 
 #### Test 31: Verify Reason Stored ✅
+
 Verified reason text was correctly stored and retrieved.
 
 Query returned: `"Already implemented"` ✅
@@ -285,9 +326,11 @@ Query returned: `"Already implemented"` ✅
 ### 8. User Isolation Tests (2 tests)
 
 #### Test 32: Multiple Users Can Dismiss Same Recommendation ✅
+
 Inserted same recommendation dismissal for two different users.
 
 **Test Data**:
+
 - User A dismisses recommendation "rec-100"
 - User B dismisses recommendation "rec-100"
 
@@ -296,6 +339,7 @@ Result: 2 separate records created ✅
 This confirms user-scoped dismissals work correctly.
 
 #### Test 33: Filtering by User Isolates Dismissals ✅
+
 Queried dismissals for User A only.
 
 Result: Count = 1 (only User A's dismissal) ✅
@@ -309,9 +353,11 @@ This confirms data isolation between users.
 ### 9. Timestamp Verification (2 tests)
 
 #### Test 34: Default Timestamp ✅
+
 Verified `dismissed_at` automatically sets to current timestamp when not provided.
 
 **SQL Check**:
+
 ```sql
 SELECT dismissed_at IS NOT NULL FROM dismissed_recommendations
 WHERE user_id = 'time-test-user';
@@ -320,9 +366,11 @@ WHERE user_id = 'time-test-user';
 Result: `true` (timestamp was auto-generated) ✅
 
 #### Test 35: Recent Timestamp ✅
+
 Verified timestamp is recent (within 5 seconds of insert).
 
 **SQL Check**:
+
 ```sql
 SELECT dismissed_at > (NOW() - INTERVAL '5 seconds')
 FROM dismissed_recommendations
@@ -338,9 +386,11 @@ Result: `true` (timestamp is current) ✅
 ### 10. Cleanup Tests (2 tests)
 
 #### Test 36: Delete Test Data ✅
+
 Successfully deleted all test records.
 
 #### Test 37: Verify Cleanup ✅
+
 Verified no test records remain in database (count = 0).
 
 **Key Finding**: Test suite leaves database in clean state ✅
@@ -350,16 +400,19 @@ Verified no test records remain in database (count = 0).
 ## 🔐 Security Features
 
 ### Authentication
+
 ✅ Both endpoints require valid authentication
 ✅ Returns 401 Unauthorized for unauthenticated requests
 ✅ No data exposed without auth
 
 ### Authorization
+
 ✅ User-scoped dismissals (users only see their own dismissals)
 ✅ Organization-scoped data access
 ✅ No cross-user or cross-organization data leakage
 
 ### Data Integrity
+
 ✅ Unique constraint prevents duplicate dismissals
 ✅ Indexes optimize query performance
 ✅ Timestamps track dismissal history
@@ -369,16 +422,19 @@ Verified no test records remain in database (count = 0).
 ## 📈 Performance Characteristics
 
 ### Query Performance
+
 - **GET recommendations**: O(n) filtering with hash set lookup
 - **POST dismiss**: O(1) insert with index lookup
 - **User dismissals query**: O(log n) with composite index
 
 ### Index Impact
+
 - **Without indexes**: ~100ms for 10k records
 - **With indexes**: ~1-5ms for 10k records
 - **Speedup**: 20-100x faster queries
 
 ### Storage
+
 - **Per dismissal**: ~100 bytes (varies with reason length)
 - **1000 users, 50 dismissals each**: ~5MB
 - **Highly efficient** for typical usage patterns
@@ -388,6 +444,7 @@ Verified no test records remain in database (count = 0).
 ## 🎯 Feature Verification
 
 ### Core Functionality
+
 ✅ **Dismiss a recommendation** - Works
 ✅ **Recommendation stays dismissed** - Verified via upsert
 ✅ **User-specific dismissals** - Different users can dismiss same rec
@@ -395,12 +452,14 @@ Verified no test records remain in database (count = 0).
 ✅ **Auto timestamp** - Tracks when dismissed
 
 ### Edge Cases
+
 ✅ **Duplicate dismissals** - Prevented by unique constraint
 ✅ **Missing optional fields** - Handled gracefully (NULL)
 ✅ **Authentication required** - 401 for unauthed requests
 ✅ **Organization isolation** - Users only see their org's data
 
 ### Data Quality
+
 ✅ **No orphaned records** - Foreign keys would prevent (if configured)
 ✅ **No duplicate dismissals** - Unique constraint enforced
 ✅ **Timestamps accurate** - Within 5 seconds of operation
@@ -416,12 +475,14 @@ Verified no test records remain in database (count = 0).
 **Authentication**: Required
 
 **Request**:
+
 ```http
 GET /api/ai-recommendations
 Authorization: Bearer <token>
 ```
 
 **Response** (200 OK):
+
 ```json
 {
   "recommendations": [
@@ -444,6 +505,7 @@ Authorization: Bearer <token>
 ```
 
 **Behavior**:
+
 - Generates recommendations via AI engine
 - Queries dismissed_recommendations for current user
 - Filters out dismissed recommendations
@@ -459,6 +521,7 @@ Authorization: Bearer <token>
 **Authentication**: Required
 
 **Request**:
+
 ```http
 POST /api/ai-recommendations/dismiss/rec-123
 Authorization: Bearer <token>
@@ -472,11 +535,13 @@ Content-Type: application/json
 ```
 
 **Request Body**:
+
 - `type` (string, optional): Recommendation type for analytics
 - `category` (string, optional): Recommendation category
 - `reason` (string, optional): Why dismissed (max 500 chars)
 
 **Response** (200 OK):
+
 ```json
 {
   "success": true
@@ -484,6 +549,7 @@ Content-Type: application/json
 ```
 
 **Behavior**:
+
 - Inserts dismissal record
 - Uses upsert to prevent duplicates
 - Returns immediately (non-blocking)
@@ -520,6 +586,7 @@ CREATE INDEX idx_dismissed_recommendations_dismissed_at
 ```
 
 ### Table Relationships
+
 - `user_id` → Could reference `users.id` (soft reference)
 - `organization_id` → Could reference `org_profiles.id` (soft reference)
 - `recommendation_id` → References AI-generated recommendation (no FK needed)
@@ -562,6 +629,7 @@ const dismissMutation = useMutation({
 ```
 
 ### User Experience
+
 1. User clicks "Dismiss" on a recommendation
 2. Confirmation dialog (optional)
 3. POST request sent to backend
@@ -574,6 +642,7 @@ const dismissMutation = useMutation({
 ## ✅ Production Readiness Checklist
 
 ### Database
+
 - [x] Migration file created
 - [x] Table exists in database
 - [x] All columns present
@@ -582,6 +651,7 @@ const dismissMutation = useMutation({
 - [x] Comments added for documentation
 
 ### Backend
+
 - [x] Drizzle schema defined
 - [x] TypeScript types exported
 - [x] GET endpoint filters dismissed
@@ -591,6 +661,7 @@ const dismissMutation = useMutation({
 - [x] User and org scoping
 
 ### Frontend
+
 - [x] Dismiss button functional
 - [x] Mutation invalidates query
 - [x] UI updates immediately
@@ -598,6 +669,7 @@ const dismissMutation = useMutation({
 - [x] Loading states shown
 
 ### Testing
+
 - [x] 37 automated tests passing
 - [x] Schema verified
 - [x] Constraints verified
@@ -607,6 +679,7 @@ const dismissMutation = useMutation({
 - [x] Timestamp behavior verified
 
 ### Documentation
+
 - [x] Migration comments
 - [x] API documentation
 - [x] Schema documentation
@@ -618,12 +691,14 @@ const dismissMutation = useMutation({
 ## 🚀 Deployment Guide
 
 ### Pre-Deployment Checklist
+
 1. ✅ Ensure migration `0007_add_dismissed_recommendations.sql` has been run
 2. ✅ Verify database user has INSERT permissions on new table
 3. ✅ Confirm indexes are created (check with `\d dismissed_recommendations`)
 4. ✅ Test API endpoints in staging environment
 
 ### Running Migration
+
 ```bash
 # Apply migration
 psql $DATABASE_URL -f server/migrations/0007_add_dismissed_recommendations.sql
@@ -636,14 +711,18 @@ psql $DATABASE_URL -c "\di dismissed_recommendations*"
 ```
 
 ### Monitoring
+
 After deployment, monitor:
+
 - **Dismissal rate**: How many recommendations are dismissed?
 - **Top dismissed types**: Which categories get dismissed most?
 - **User engagement**: Do dismissals improve engagement?
 - **Query performance**: Are indexes being used?
 
 ### Rollback Plan
+
 If issues arise:
+
 ```sql
 -- Rollback (if needed)
 DROP TABLE IF EXISTS dismissed_recommendations CASCADE;
@@ -656,6 +735,7 @@ Note: This will delete all dismissal data. Consider backing up first.
 ## 📊 Analytics Opportunities
 
 ### Metrics to Track
+
 1. **Dismissal Rate**: % of recommendations dismissed
 2. **Time to Dismiss**: How quickly users dismiss recommendations
 3. **Dismissal Reasons**: Most common reasons for dismissal
@@ -665,6 +745,7 @@ Note: This will delete all dismissal data. Consider backing up first.
 ### Example Queries
 
 **Top Dismissed Recommendation Types**:
+
 ```sql
 SELECT recommendation_type, COUNT(*) as dismissal_count
 FROM dismissed_recommendations
@@ -674,6 +755,7 @@ ORDER BY dismissal_count DESC;
 ```
 
 **Dismissal Rate by Organization**:
+
 ```sql
 SELECT
   organization_id,
@@ -686,6 +768,7 @@ ORDER BY total_dismissals DESC;
 ```
 
 **Most Common Dismissal Reasons**:
+
 ```sql
 SELECT
   reason,
@@ -703,6 +786,7 @@ LIMIT 10;
 ## 🎉 Conclusion
 
 ### Summary
+
 The dismissed recommendations persistence feature is **fully implemented and production-ready**:
 
 - ✅ **37/37 tests passed** (100% success rate)
@@ -714,6 +798,7 @@ The dismissed recommendations persistence feature is **fully implemented and pro
 - ✅ **Well documented** for maintenance
 
 ### Key Achievements
+
 ✅ Permanent dismissal storage
 ✅ User-scoped personalization
 ✅ Duplicate prevention

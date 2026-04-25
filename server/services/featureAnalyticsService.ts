@@ -56,16 +56,16 @@ class FeatureAnalyticsService {
       // Note: dsarRequests table doesn't have orgProfileId - fetch all for now
       const orgDsars = await db.query.dsarRequests.findMany();
 
-      const activeItems = orgDsars.filter(d => d.status !== "completed").length;
+      const activeItems = orgDsars.filter((d) => d.status !== "completed").length;
 
-      const overdueItems = orgDsars.filter(d => {
+      const overdueItems = orgDsars.filter((d) => {
         if (d.status === "completed" || !d.deadline) return false;
         return new Date(d.deadline) < new Date();
       }).length;
 
       // Calculate average completion days
-      const completedDsars = orgDsars.filter(d =>
-        d.status === "completed" && d.createdAt && d.updatedAt
+      const completedDsars = orgDsars.filter(
+        (d) => d.status === "completed" && d.createdAt && d.updatedAt,
       );
 
       let averageCompletionDays: number | undefined;
@@ -80,9 +80,12 @@ class FeatureAnalyticsService {
 
       const lastAccessed = await this.getLastAccessTime(orgId, "dsar");
 
-      const healthIndicator = overdueItems > 0 ? "critical" :
-                              averageCompletionDays && averageCompletionDays > 25 ? "warning" :
-                              "healthy";
+      const healthIndicator =
+        overdueItems > 0
+          ? "critical"
+          : averageCompletionDays && averageCompletionDays > 25
+            ? "warning"
+            : "healthy";
 
       return {
         activeItems,
@@ -105,9 +108,9 @@ class FeatureAnalyticsService {
       // Note: policies table doesn't have orgProfileId - fetch all for now
       const orgPolicies = await db.query.policies.findMany();
 
-      const activeItems = orgPolicies.filter(p => p.status !== "archived").length;
+      const activeItems = orgPolicies.filter((p) => p.status !== "archived").length;
 
-      const overdueItems = orgPolicies.filter(p => {
+      const overdueItems = orgPolicies.filter((p) => {
         if (p.status !== "published" || !p.nextReviewDate) return false;
         return new Date(p.nextReviewDate) < new Date();
       }).length;
@@ -140,15 +143,14 @@ class FeatureAnalyticsService {
       const activeItems = orgControls.length;
 
       // Count controls that need attention (not_implemented or in_progress)
-      const overdueItems = orgControls.filter(c =>
-        c.status === "not_implemented" || c.status === "in_progress"
+      const overdueItems = orgControls.filter(
+        (c) => c.status === "not_implemented" || c.status === "in_progress",
       ).length;
 
       const lastAccessed = await this.getLastAccessTime(orgId, "controls");
 
-      const healthIndicator = overdueItems > 10 ? "critical" :
-                              overdueItems > 5 ? "warning" :
-                              "healthy";
+      const healthIndicator =
+        overdueItems > 10 ? "critical" : overdueItems > 5 ? "warning" : "healthy";
 
       return {
         activeItems,
@@ -175,7 +177,7 @@ class FeatureAnalyticsService {
       const activeItems = orgEvidence.length;
 
       // Count evidence that's expired or expiring soon
-      const overdueItems = orgEvidence.filter(e => {
+      const overdueItems = orgEvidence.filter((e) => {
         if (!e.expiresAt) return false;
         const expiryDate = new Date(e.expiresAt);
         const now = new Date();
@@ -209,7 +211,7 @@ class FeatureAnalyticsService {
         where: (dataSources, { eq }) => eq(dataSources.orgProfileId, orgId),
       });
 
-      const activeItems = dataSources.filter(s => s.isActive).length;
+      const activeItems = dataSources.filter((s) => s.isActive).length;
 
       // Get open findings with high/critical severity
       const findings = await db.query.dataDiscoveryFindings.findMany({
@@ -217,8 +219,9 @@ class FeatureAnalyticsService {
       });
 
       const overdueItems = findings.filter(
-        f => (f.severity === "high" || f.severity === "critical") &&
-             (f.status === "open" || f.status === "new")
+        (f) =>
+          (f.severity === "high" || f.severity === "critical") &&
+          (f.status === "open" || f.status === "new"),
       ).length;
 
       // Health indicator based on overdue items
@@ -246,18 +249,17 @@ class FeatureAnalyticsService {
       // Note: incidents table doesn't have orgProfileId - fetch all for now
       const orgIncidents = await db.query.incidents.findMany();
 
-      const activeItems = orgIncidents.filter(i => i.status === "open").length;
+      const activeItems = orgIncidents.filter((i) => i.status === "open").length;
 
       // Count critical incidents
-      const overdueItems = orgIncidents.filter(i =>
-        i.status === "open" && i.severity === "critical"
+      const overdueItems = orgIncidents.filter(
+        (i) => i.status === "open" && i.severity === "critical",
       ).length;
 
       const lastAccessed = await this.getLastAccessTime(orgId, "incident");
 
-      const healthIndicator = overdueItems > 0 ? "critical" :
-                              activeItems > 3 ? "warning" :
-                              "healthy";
+      const healthIndicator =
+        overdueItems > 0 ? "critical" : activeItems > 3 ? "warning" : "healthy";
 
       return {
         activeItems,
@@ -281,7 +283,7 @@ class FeatureAnalyticsService {
       // Find most recent activity event matching this feature
       const events = activitySummary?.activityEvents || [];
       const featureActivity = events
-        .filter(e => e.feature?.toLowerCase().includes(featureKey.toLowerCase()))
+        .filter((e) => e.feature?.toLowerCase().includes(featureKey.toLowerCase()))
         .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())[0];
 
       if (featureActivity) {

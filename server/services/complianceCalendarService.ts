@@ -258,7 +258,7 @@ export class ComplianceCalendarService {
 
       // Get existing events to avoid duplicates
       const existingEvents = await storage.getComplianceEvents(orgProfileId);
-      const existingTitles = new Set(existingEvents.map(e => e.title));
+      const existingTitles = new Set(existingEvents.map((e) => e.title));
 
       // Helper to create events
       const createEvent = async (template: any, framework: string) => {
@@ -312,7 +312,7 @@ export class ComplianceCalendarService {
       // Add framework-specific deadlines based on org's programs
       // Check which frameworks this org uses
       const programs = await storage.getCompliancePrograms(orgId.toString());
-      const activeFrameworks = new Set(programs.map(p => p.framework?.toUpperCase()));
+      const activeFrameworks = new Set(programs.map((p) => p.framework?.toUpperCase()));
 
       for (const [framework, templates] of Object.entries(FRAMEWORK_DEADLINES)) {
         // Only add if org has this framework
@@ -338,7 +338,8 @@ export class ComplianceCalendarService {
             await storage.createComplianceEvent({
               orgProfileId,
               title,
-              description: task.description || `Lifecycle task: ${task.lifecycleStage || "compliance"}`,
+              description:
+                task.description || `Lifecycle task: ${task.lifecycleStage || "compliance"}`,
               eventType: "compliance_deadline",
               startDate: taskDue,
               endDate: null,
@@ -426,9 +427,10 @@ export class ComplianceCalendarService {
       const upcomingEvents = await this.getUpcomingDeadlines(orgId, 365);
       const nextDeadline = upcomingEvents.length > 0 ? upcomingEvents[0] : null;
 
-      const summary = eventsAdded > 0
-        ? `Successfully added ${eventsAdded} compliance calendar events across ${Object.keys(eventsByFramework).length} frameworks.`
-        : "No new events added. Calendar is already up to date.";
+      const summary =
+        eventsAdded > 0
+          ? `Successfully added ${eventsAdded} compliance calendar events across ${Object.keys(eventsByFramework).length} frameworks.`
+          : "No new events added. Calendar is already up to date.";
 
       logger.info(`[ComplianceCalendarService] ${summary}`);
 
@@ -449,7 +451,9 @@ export class ComplianceCalendarService {
    */
   async getUpcomingDeadlines(orgId: number, daysAhead: number = 30): Promise<CalendarEvent[]> {
     try {
-      logger.info(`[ComplianceCalendarService] Getting upcoming deadlines for org ${orgId}, ${daysAhead} days ahead`);
+      logger.info(
+        `[ComplianceCalendarService] Getting upcoming deadlines for org ${orgId}, ${daysAhead} days ahead`,
+      );
 
       // Get org profile ID
       const orgProfile = await storage.getOrgProfile(orgId);
@@ -469,14 +473,14 @@ export class ComplianceCalendarService {
       futureDate.setDate(futureDate.getDate() + daysAhead);
 
       const upcomingEvents = allEvents
-        .filter(event => {
+        .filter((event) => {
           const eventDate = new Date(event.startDate);
           return eventDate >= now && eventDate <= futureDate && event.status !== "completed";
         })
         .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
 
       // Convert to CalendarEvent format
-      return upcomingEvents.map(event => ({
+      return upcomingEvents.map((event) => ({
         id: event.id,
         title: event.title,
         description: event.description || "",

@@ -120,7 +120,9 @@ export async function seedIndustryFrameworks() {
     await db.insert(frameworkAssessments).values(framework).onConflictDoNothing();
   }
 
-  logger.info(`  ✅ Seeded ${frameworks.length} industry-specific compliance framework assessments`);
+  logger.info(
+    `  ✅ Seeded ${frameworks.length} industry-specific compliance framework assessments`,
+  );
 }
 
 export async function seedIndustryControlsToComplianceControls() {
@@ -128,15 +130,15 @@ export async function seedIndustryControlsToComplianceControls() {
 
   // Combine all industry framework controls
   const allIndustryControls = [
-    ...cmmcControls.map(control => ({ ...control, frameworkName: "CMMC 2.0" })),
-    ...tisaxControls.map(control => ({ ...control, frameworkName: "TISAX" })),
-    ...hitrustControls.map(control => ({ ...control, frameworkName: "HITRUST CSF" })),
-    ...nercCipControls.map(control => ({ ...control, frameworkName: "NERC CIP" })),
-    ...coppaControls.map(control => ({ ...control, frameworkName: "COPPA" })),
+    ...cmmcControls.map((control) => ({ ...control, frameworkName: "CMMC 2.0" })),
+    ...tisaxControls.map((control) => ({ ...control, frameworkName: "TISAX" })),
+    ...hitrustControls.map((control) => ({ ...control, frameworkName: "HITRUST CSF" })),
+    ...nercCipControls.map((control) => ({ ...control, frameworkName: "NERC CIP" })),
+    ...coppaControls.map((control) => ({ ...control, frameworkName: "COPPA" })),
   ];
 
   // Transform to compliance_controls table schema
-  const complianceControlRecords = allIndustryControls.map(control => ({
+  const complianceControlRecords = allIndustryControls.map((control) => ({
     controlId: control.id,
     name: control.name,
     description: control.description || null,
@@ -145,13 +147,20 @@ export async function seedIndustryControlsToComplianceControls() {
     domain: control.domain || null,
     framework: control.framework || control.frameworkName,
     regulatoryReference: null,
-    severity: control.priority === "critical" ? "critical" : control.priority === "high" ? "high" : "medium",
+    severity:
+      control.priority === "critical"
+        ? "critical"
+        : control.priority === "high"
+          ? "high"
+          : "medium",
     implementationStatus: "not_started",
     evidence: control.evidenceRequired ? JSON.stringify(control.evidenceRequired) : null,
-    notes: control.testingProcedure ? JSON.stringify({
-      testingProcedure: control.testingProcedure,
-      implementationGuidance: control.implementationGuidance,
-    }) : null,
+    notes: control.testingProcedure
+      ? JSON.stringify({
+          testingProcedure: control.testingProcedure,
+          implementationGuidance: control.implementationGuidance,
+        })
+      : null,
   }));
 
   // Insert controls into compliance_controls table in batches
@@ -161,11 +170,12 @@ export async function seedIndustryControlsToComplianceControls() {
     await db.insert(complianceControls).values(batch).onConflictDoNothing();
   }
 
-  logger.info(`  ✅ Seeded ${complianceControlRecords.length} industry framework controls to compliance_controls table`);
+  logger.info(
+    `  ✅ Seeded ${complianceControlRecords.length} industry framework controls to compliance_controls table`,
+  );
   logger.info(`    - CMMC: ${cmmcControls.length} controls`);
   logger.info(`    - TISAX: ${tisaxControls.length} controls`);
   logger.info(`    - HITRUST: ${hitrustControls.length} controls`);
   logger.info(`    - NERC CIP: ${nercCipControls.length} controls`);
   logger.info(`    - COPPA: ${coppaControls.length} controls`);
 }
-

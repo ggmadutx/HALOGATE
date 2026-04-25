@@ -22,8 +22,8 @@ import { eq, and, lt, gte, isNotNull } from "drizzle-orm";
 import { logger } from "../logger";
 
 const WARNING_THRESHOLD_DAYS = 90; // First warning at 90 days before expiry
-const URGENT_THRESHOLD_DAYS = 30;   // Urgent warning at 30 days
-const CRITICAL_THRESHOLD_DAYS = 7;  // Critical warning at 7 days
+const URGENT_THRESHOLD_DAYS = 30; // Urgent warning at 30 days
+const CRITICAL_THRESHOLD_DAYS = 7; // Critical warning at 7 days
 
 export interface DpaExpiryStatus {
   id: string;
@@ -69,8 +69,8 @@ export class DpaExpiryMonitorService {
         .where(
           and(
             isNotNull(dataProcessingAgreements.expiryDate),
-            eq(dataProcessingAgreements.status, "signed")
-          )
+            eq(dataProcessingAgreements.status, "signed"),
+          ),
         );
 
       if (activeDpas.length === 0) {
@@ -150,7 +150,7 @@ export class DpaExpiryMonitorService {
               type: d.agreementType,
               expiredDays: Math.abs(d.daysUntilExpiry),
             })),
-          }
+          },
         );
 
         // Auto-suspend vendors with expired DPAs
@@ -164,7 +164,9 @@ export class DpaExpiryMonitorService {
               })
               .where(eq(vendorRegistry.id, dpa.vendorId));
 
-            logger.warn(`[DPA Expiry] Auto-suspended vendor ${dpa.vendorName} (${dpa.vendorId}) due to expired DPA`);
+            logger.warn(
+              `[DPA Expiry] Auto-suspended vendor ${dpa.vendorName} (${dpa.vendorId}) due to expired DPA`,
+            );
           } catch (error) {
             logger.error(`[DPA Expiry] Failed to suspend vendor ${dpa.vendorId}:`, error);
           }
@@ -181,21 +183,18 @@ export class DpaExpiryMonitorService {
               type: d.agreementType,
               daysRemaining: d.daysUntilExpiry,
             })),
-          }
+          },
         );
       }
 
       if (urgent.length > 0) {
-        logger.warn(
-          `[DPA Expiry] 🔶 URGENT: ${urgent.length} DPA(s) expiring within 30 days`,
-          {
-            dpas: urgent.map((d) => ({
-              id: d.id,
-              vendor: d.vendorName,
-              daysRemaining: d.daysUntilExpiry,
-            })),
-          }
-        );
+        logger.warn(`[DPA Expiry] 🔶 URGENT: ${urgent.length} DPA(s) expiring within 30 days`, {
+          dpas: urgent.map((d) => ({
+            id: d.id,
+            vendor: d.vendorName,
+            daysRemaining: d.daysUntilExpiry,
+          })),
+        });
       }
 
       if (approachingExpiry.length > 0) {
@@ -207,7 +206,7 @@ export class DpaExpiryMonitorService {
               vendor: d.vendorName,
               daysRemaining: d.daysUntilExpiry,
             })),
-          }
+          },
         );
       }
 

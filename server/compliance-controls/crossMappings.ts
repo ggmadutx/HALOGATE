@@ -28,8 +28,8 @@ export const CROSS_MAPPINGS: CrossMapping[] = [
 ];
 
 export function getMappingsForControl(controlId: string): CrossMapping[] {
-  return CROSS_MAPPINGS.filter(m =>
-    m.sourceControlId === controlId || m.targetControlId === controlId
+  return CROSS_MAPPINGS.filter(
+    (m) => m.sourceControlId === controlId || m.targetControlId === controlId,
   );
 }
 
@@ -37,9 +37,10 @@ export function getMappingsBetweenFrameworks(
   sourceFramework: string,
   targetFramework: string,
 ): CrossMapping[] {
-  return CROSS_MAPPINGS.filter(m =>
-    (m.sourceFramework === sourceFramework && m.targetFramework === targetFramework) ||
-    (m.sourceFramework === targetFramework && m.targetFramework === sourceFramework)
+  return CROSS_MAPPINGS.filter(
+    (m) =>
+      (m.sourceFramework === sourceFramework && m.targetFramework === targetFramework) ||
+      (m.sourceFramework === targetFramework && m.targetFramework === sourceFramework),
   );
 }
 
@@ -52,17 +53,23 @@ export function getMappingStats() {
   const frameworkCounts = new Map<string, number>();
 
   for (const mapping of CROSS_MAPPINGS) {
-    const pairKey = [mapping.sourceFramework, mapping.targetFramework].sort().join('-');
+    const pairKey = [mapping.sourceFramework, mapping.targetFramework].sort().join("-");
     frameworkPairs.set(pairKey, (frameworkPairs.get(pairKey) || 0) + 1);
-    frameworkCounts.set(mapping.sourceFramework, (frameworkCounts.get(mapping.sourceFramework) || 0) + 1);
-    frameworkCounts.set(mapping.targetFramework, (frameworkCounts.get(mapping.targetFramework) || 0) + 1);
+    frameworkCounts.set(
+      mapping.sourceFramework,
+      (frameworkCounts.get(mapping.sourceFramework) || 0) + 1,
+    );
+    frameworkCounts.set(
+      mapping.targetFramework,
+      (frameworkCounts.get(mapping.targetFramework) || 0) + 1,
+    );
   }
 
   return {
     totalMappings: CROSS_MAPPINGS.length,
-    strongMappings: CROSS_MAPPINGS.filter(m => m.mappingStrength === 'strong').length,
-    moderateMappings: CROSS_MAPPINGS.filter(m => m.mappingStrength === 'moderate').length,
-    weakMappings: CROSS_MAPPINGS.filter(m => m.mappingStrength === 'weak').length,
+    strongMappings: CROSS_MAPPINGS.filter((m) => m.mappingStrength === "strong").length,
+    moderateMappings: CROSS_MAPPINGS.filter((m) => m.mappingStrength === "moderate").length,
+    weakMappings: CROSS_MAPPINGS.filter((m) => m.mappingStrength === "weak").length,
     frameworkPairCounts: Object.fromEntries(frameworkPairs),
     frameworkCounts: Object.fromEntries(frameworkCounts),
   };

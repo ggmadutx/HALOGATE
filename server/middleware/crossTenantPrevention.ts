@@ -41,7 +41,7 @@ function logCrossTenantAttempt(
   currentTenantId: string,
   resourceType: string,
   resourceId: string,
-  req: Request
+  req: Request,
 ): void {
   auditLogger.log("cross_tenant_access_attempt", {
     severity: "critical",
@@ -74,7 +74,7 @@ function logCrossTenantAttempt(
 export function validateResourceOwnership(
   resource: Record<string, unknown>,
   resourceType: string,
-  req: Request
+  req: Request,
 ): CrossTenantCheckResult {
   const user = (req as any).user;
   if (!user) {
@@ -103,7 +103,7 @@ export function validateResourceOwnership(
       currentTenantId,
       resourceType,
       String(resource.id || "unknown"),
-      req
+      req,
     );
 
     return {
@@ -129,14 +129,14 @@ export function createTenantFilter(req: Request): Record<string, unknown> {
 
 export function addTenantFilterToQuery<T extends Record<string, unknown>>(
   query: T,
-  req: Request
+  req: Request,
 ): T & { organizationId: string | number } {
   const filter = createTenantFilter(req);
   return { ...query, ...filter } as T & { organizationId: string | number };
 }
 
 export function crossTenantPreventionMiddleware(
-  resourceType: string
+  resourceType: string,
 ): (req: Request, res: Response, next: NextFunction) => void {
   return (req: Request, res: Response, next: NextFunction) => {
     const user = (req as any).user;
@@ -166,9 +166,9 @@ export function crossTenantPreventionMiddleware(
         } else {
           const result = validateResourceOwnership(body, resourceType, req);
           if (!result.allowed) {
-            return originalJson({ 
-              error: "Access denied", 
-              code: "CROSS_TENANT_ACCESS_DENIED" 
+            return originalJson({
+              error: "Access denied",
+              code: "CROSS_TENANT_ACCESS_DENIED",
             });
           }
         }
@@ -181,7 +181,7 @@ export function crossTenantPreventionMiddleware(
 }
 
 export function validateTenantIdParam(
-  paramName: string = "organizationId"
+  paramName: string = "organizationId",
 ): (req: Request, res: Response, next: NextFunction) => void {
   return (req: Request, res: Response, next: NextFunction) => {
     const user = (req as any).user;
@@ -197,13 +197,7 @@ export function validateTenantIdParam(
     const currentTenantId = String(user.orgProfileId || user.organizationId || user.id);
 
     if (String(requestedTenantId) !== currentTenantId) {
-      logCrossTenantAttempt(
-        String(requestedTenantId),
-        currentTenantId,
-        "param",
-        paramName,
-        req
-      );
+      logCrossTenantAttempt(String(requestedTenantId), currentTenantId, "param", paramName, req);
 
       return res.status(403).json({
         error: "Access denied: You can only access your own organization's data",
@@ -215,11 +209,7 @@ export function validateTenantIdParam(
   };
 }
 
-export function ensureTenantIsolation(): (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => void {
+export function ensureTenantIsolation(): (req: Request, res: Response, next: NextFunction) => void {
   return (req: Request, res: Response, next: NextFunction) => {
     const user = (req as any).user;
     if (!user) {
@@ -242,7 +232,7 @@ export function ensureTenantIsolation(): (
 
 export function filterResultsByTenant<T extends { organizationId?: string | number }>(
   results: T[],
-  tenantId: string | number
+  tenantId: string | number,
 ): T[] {
   return results.filter((item) => {
     if (!item.organizationId) return true;
@@ -253,14 +243,12 @@ export function filterResultsByTenant<T extends { organizationId?: string | numb
 export function assertTenantMatch(
   resource: { organizationId?: string | number },
   tenantId: string | number,
-  resourceType: string
+  resourceType: string,
 ): void {
   if (!resource.organizationId) return;
 
   if (String(resource.organizationId) !== String(tenantId)) {
-    throw new Error(
-      `Cross-tenant access violation: ${resourceType} belongs to different tenant`
-    );
+    throw new Error(`Cross-tenant access violation: ${resourceType} belongs to different tenant`);
   }
 }
 

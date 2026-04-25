@@ -94,15 +94,21 @@ type AnchorLifecycle =
   | "SOVEREIGN_FINALITY"
   | "FAILED";
 
-function deriveLifecycle(item: Pick<AnchoredEvidence, "status" | "txHash" | "blockNumber">): AnchorLifecycle {
+function deriveLifecycle(
+  item: Pick<AnchoredEvidence, "status" | "txHash" | "blockNumber">,
+): AnchorLifecycle {
   if (item.status === "failed") return "FAILED";
-  if (item.status === "confirmed" && item.blockNumber && item.blockNumber > 0) return "SOVEREIGN_FINALITY";
+  if (item.status === "confirmed" && item.blockNumber && item.blockNumber > 0)
+    return "SOVEREIGN_FINALITY";
   if (item.txHash && item.txHash.length > 0) return "ANCHORING_IN_PROGRESS";
   if (item.status === "pending") return "QUEUED_FOR_ANCHOR";
   return "LOCAL_TRUTH";
 }
 
-const LIFECYCLE_PRESENTATION: Record<AnchorLifecycle, { label: string; className: string; Icon: typeof Shield }> = {
+const LIFECYCLE_PRESENTATION: Record<
+  AnchorLifecycle,
+  { label: string; className: string; Icon: typeof Shield }
+> = {
   LOCAL_TRUTH: {
     label: "Local Truth",
     className: "bg-slate-500/10 dark:bg-slate-500/20 text-slate-700 dark:text-slate-300",
@@ -130,7 +136,11 @@ const LIFECYCLE_PRESENTATION: Record<AnchorLifecycle, { label: string; className
   },
 };
 
-function StatusBadgeForAnchor({ item }: { item: Pick<AnchoredEvidence, "status" | "txHash" | "blockNumber"> }) {
+function StatusBadgeForAnchor({
+  item,
+}: {
+  item: Pick<AnchoredEvidence, "status" | "txHash" | "blockNumber">;
+}) {
   const lifecycle = deriveLifecycle(item);
   const { label, className, Icon } = LIFECYCLE_PRESENTATION[lifecycle];
   return (
@@ -166,7 +176,12 @@ export function BlockchainAnchorPanel() {
   });
 
   const anchorMutation = useMutation({
-    mutationFn: async (payload: { type: string; title: string; description: string; metadata?: Record<string, unknown> }) => {
+    mutationFn: async (payload: {
+      type: string;
+      title: string;
+      description: string;
+      metadata?: Record<string, unknown>;
+    }) => {
       return apiRequest("POST", "/api/testnet-anchor/anchor", payload);
     },
     onSuccess: () => {
@@ -197,12 +212,13 @@ export function BlockchainAnchorPanel() {
 
   const stats = evidenceData?.stats;
   const evidence = evidenceData?.evidence || [];
-  const lastAnchorTime = evidence.length > 0
-    ? evidence.reduce((latest, e) => {
-        const ts = new Date(e.timestamp).getTime();
-        return ts > latest ? ts : latest;
-      }, 0)
-    : null;
+  const lastAnchorTime =
+    evidence.length > 0
+      ? evidence.reduce((latest, e) => {
+          const ts = new Date(e.timestamp).getTime();
+          return ts > latest ? ts : latest;
+        }, 0)
+      : null;
 
   if (statusLoading || evidenceLoading) {
     return (
@@ -237,7 +253,9 @@ export function BlockchainAnchorPanel() {
             <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">{stats?.pending || 0}</div>
+            <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+              {stats?.pending || 0}
+            </div>
             <p className="text-xs text-muted-foreground">awaiting confirmation</p>
           </CardContent>
         </Card>
@@ -281,9 +299,10 @@ export function BlockchainAnchorPanel() {
             </div>
             <Badge
               variant="outline"
-              className={status?.ready
-                ? "bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400"
-                : "bg-red-500/10 dark:bg-red-500/20 text-red-700 dark:text-red-400"
+              className={
+                status?.ready
+                  ? "bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400"
+                  : "bg-red-500/10 dark:bg-red-500/20 text-red-700 dark:text-red-400"
               }
               data-testid="badge-wallet-status"
             >
@@ -342,7 +361,9 @@ export function BlockchainAnchorPanel() {
         <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
           <div>
             <CardTitle className="text-base">Recently Anchored Evidence</CardTitle>
-            <CardDescription>{evidence.length} evidence items anchored on blockchain</CardDescription>
+            <CardDescription>
+              {evidence.length} evidence items anchored on blockchain
+            </CardDescription>
           </div>
           <Button
             variant="outline"
@@ -360,7 +381,9 @@ export function BlockchainAnchorPanel() {
             <div className="text-center py-8 text-muted-foreground" data-testid="text-no-evidence">
               <Shield className="h-12 w-12 mx-auto mb-3 opacity-50" />
               <p className="text-sm">No evidence has been anchored yet.</p>
-              <p className="text-xs mt-1">Use the &ldquo;Anchor Evidence&rdquo; button to get started.</p>
+              <p className="text-xs mt-1">
+                Use the &ldquo;Anchor Evidence&rdquo; button to get started.
+              </p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -373,15 +396,14 @@ export function BlockchainAnchorPanel() {
                   <div className="space-y-1 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusBadgeForAnchor item={item} />
-                      <Badge variant="outline">
-                        {item.evidenceType.replace(/_/g, " ")}
-                      </Badge>
-                      <Badge variant="outline">
-                        {item.network}
-                      </Badge>
+                      <Badge variant="outline">{item.evidenceType.replace(/_/g, " ")}</Badge>
+                      <Badge variant="outline">{item.network}</Badge>
                     </div>
                     <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground mt-2">
-                      <span className="flex items-center gap-1" data-testid={`text-txhash-${item.id}`}>
+                      <span
+                        className="flex items-center gap-1"
+                        data-testid={`text-txhash-${item.id}`}
+                      >
                         <Hash className="h-3 w-3" />
                         TX: <code className="font-mono">{truncateHash(item.txHash)}</code>
                         {item.explorerUrl && (
@@ -396,11 +418,17 @@ export function BlockchainAnchorPanel() {
                           </a>
                         )}
                       </span>
-                      <span className="flex items-center gap-1" data-testid={`text-block-${item.id}`}>
+                      <span
+                        className="flex items-center gap-1"
+                        data-testid={`text-block-${item.id}`}
+                      >
                         <Blocks className="h-3 w-3" />
                         Block: {item.blockNumber}
                       </span>
-                      <span className="flex items-center gap-1" data-testid={`text-datahash-${item.id}`}>
+                      <span
+                        className="flex items-center gap-1"
+                        data-testid={`text-datahash-${item.id}`}
+                      >
                         <Shield className="h-3 w-3" />
                         Merkle: <code className="font-mono">{truncateHash(item.dataHash)}</code>
                       </span>
@@ -417,7 +445,10 @@ export function BlockchainAnchorPanel() {
                         </span>
                       )}
                       {item.simulationMode && (
-                        <Badge variant="outline" className="text-xs bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400">
+                        <Badge
+                          variant="outline"
+                          className="text-xs bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400"
+                        >
                           Simulated
                         </Badge>
                       )}
@@ -435,7 +466,8 @@ export function BlockchainAnchorPanel() {
           <DialogHeader>
             <DialogTitle>Anchor Evidence to Blockchain</DialogTitle>
             <DialogDescription>
-              Submit evidence for immutable on-chain anchoring. This creates a verifiable record on a public blockchain testnet.
+              Submit evidence for immutable on-chain anchoring. This creates a verifiable record on
+              a public blockchain testnet.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -462,7 +494,11 @@ export function BlockchainAnchorPanel() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsAnchorDialogOpen(false)} data-testid="button-cancel-anchor">
+            <Button
+              variant="outline"
+              onClick={() => setIsAnchorDialogOpen(false)}
+              data-testid="button-cancel-anchor"
+            >
               Cancel
             </Button>
             <Button

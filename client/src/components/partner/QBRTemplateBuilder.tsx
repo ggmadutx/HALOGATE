@@ -1,6 +1,13 @@
 import { useState, useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  CardFooter,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -101,7 +108,13 @@ interface ClientInfo {
 
 const DEFAULT_SECTIONS: QbrSection[] = [
   { id: "1", type: "executive_summary", title: "Executive Summary", enabled: true, order: 1 },
-  { id: "2", type: "compliance_score_trend", title: "Compliance Score Trend", enabled: true, order: 2 },
+  {
+    id: "2",
+    type: "compliance_score_trend",
+    title: "Compliance Score Trend",
+    enabled: true,
+    order: 2,
+  },
   { id: "3", type: "workflow_adoption", title: "Workflow Adoption", enabled: true, order: 3 },
   { id: "4", type: "feature_utilization", title: "Feature Utilization", enabled: true, order: 4 },
   { id: "5", type: "risk_highlights", title: "Risk Highlights", enabled: true, order: 5 },
@@ -150,7 +163,11 @@ export default function QBRTemplateBuilder({ onGenerateReport }: QBRTemplateBuil
   });
 
   const createTemplateMutation = useMutation({
-    mutationFn: async (data: { templateName: string; sections: QbrSection[]; isDefault: boolean }) => {
+    mutationFn: async (data: {
+      templateName: string;
+      sections: QbrSection[];
+      isDefault: boolean;
+    }) => {
       return apiRequest("POST", "/api/partner/qbr/templates", data);
     },
     onSuccess: () => {
@@ -173,7 +190,15 @@ export default function QBRTemplateBuilder({ onGenerateReport }: QBRTemplateBuil
   });
 
   const updateTemplateMutation = useMutation({
-    mutationFn: async ({ id, ...data }: { id: string; templateName: string; sections: QbrSection[]; isDefault: boolean }) => {
+    mutationFn: async ({
+      id,
+      ...data
+    }: {
+      id: string;
+      templateName: string;
+      sections: QbrSection[];
+      isDefault: boolean;
+    }) => {
       return apiRequest("PUT", `/api/partner/qbr/templates/${id}`, data);
     },
     onSuccess: () => {
@@ -217,7 +242,7 @@ export default function QBRTemplateBuilder({ onGenerateReport }: QBRTemplateBuil
 
   const generateReportMutation = useMutation({
     mutationFn: async ({ clientId, templateId }: { clientId: string; templateId?: string }) => {
-      const url = templateId 
+      const url = templateId
         ? `/api/partner/qbr/generate/${clientId}?templateId=${templateId}`
         : `/api/partner/qbr/generate/${clientId}`;
       return apiRequest("GET", url);
@@ -266,30 +291,33 @@ export default function QBRTemplateBuilder({ onGenerateReport }: QBRTemplateBuil
     setDraggedIndex(index);
   }, []);
 
-  const handleDragOver = useCallback((e: React.DragEvent, index: number) => {
-    e.preventDefault();
-    if (draggedIndex === null || draggedIndex === index) return;
+  const handleDragOver = useCallback(
+    (e: React.DragEvent, index: number) => {
+      e.preventDefault();
+      if (draggedIndex === null || draggedIndex === index) return;
 
-    const newSections = [...editingSections];
-    const draggedItem = newSections[draggedIndex];
-    newSections.splice(draggedIndex, 1);
-    newSections.splice(index, 0, draggedItem);
-    
-    newSections.forEach((section, idx) => {
-      section.order = idx + 1;
-    });
-    
-    setEditingSections(newSections);
-    setDraggedIndex(index);
-  }, [draggedIndex, editingSections]);
+      const newSections = [...editingSections];
+      const draggedItem = newSections[draggedIndex];
+      newSections.splice(draggedIndex, 1);
+      newSections.splice(index, 0, draggedItem);
+
+      newSections.forEach((section, idx) => {
+        section.order = idx + 1;
+      });
+
+      setEditingSections(newSections);
+      setDraggedIndex(index);
+    },
+    [draggedIndex, editingSections],
+  );
 
   const handleDragEnd = useCallback(() => {
     setDraggedIndex(null);
   }, []);
 
   const toggleSectionEnabled = useCallback((sectionId: string) => {
-    setEditingSections(prev => 
-      prev.map(s => s.id === sectionId ? { ...s, enabled: !s.enabled } : s)
+    setEditingSections((prev) =>
+      prev.map((s) => (s.id === sectionId ? { ...s, enabled: !s.enabled } : s)),
     );
   }, []);
 
@@ -334,43 +362,43 @@ export default function QBRTemplateBuilder({ onGenerateReport }: QBRTemplateBuil
 
   const renderSectionEditor = (sections: QbrSection[], readOnly = false) => (
     <div className="space-y-2">
-      {sections.sort((a, b) => a.order - b.order).map((section, index) => (
-        <div
-          key={section.id}
-          draggable={!readOnly}
-          onDragStart={() => handleDragStart(index)}
-          onDragOver={(e) => handleDragOver(e, index)}
-          onDragEnd={handleDragEnd}
-          className={`flex items-center gap-3 p-3 rounded-lg border bg-card transition-all ${
-            !readOnly ? "cursor-grab active:cursor-grabbing hover-elevate" : ""
-          } ${draggedIndex === index ? "opacity-50" : ""} ${
-            !section.enabled ? "opacity-60" : ""
-          }`}
-          data-testid={`section-${section.type}`}
-        >
-          {!readOnly && (
-            <GripVertical className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-          )}
-          <div className="flex items-center gap-2 flex-1 min-w-0">
-            <div className="p-1.5 rounded bg-primary/10 text-primary flex-shrink-0">
-              {SECTION_ICONS[section.type]}
+      {sections
+        .sort((a, b) => a.order - b.order)
+        .map((section, index) => (
+          <div
+            key={section.id}
+            draggable={!readOnly}
+            onDragStart={() => handleDragStart(index)}
+            onDragOver={(e) => handleDragOver(e, index)}
+            onDragEnd={handleDragEnd}
+            className={`flex items-center gap-3 p-3 rounded-lg border bg-card transition-all ${
+              !readOnly ? "cursor-grab active:cursor-grabbing hover-elevate" : ""
+            } ${draggedIndex === index ? "opacity-50" : ""} ${
+              !section.enabled ? "opacity-60" : ""
+            }`}
+            data-testid={`section-${section.type}`}
+          >
+            {!readOnly && <GripVertical className="h-4 w-4 text-muted-foreground flex-shrink-0" />}
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <div className="p-1.5 rounded bg-primary/10 text-primary flex-shrink-0">
+                {SECTION_ICONS[section.type]}
+              </div>
+              <span className="font-medium truncate">{section.title}</span>
             </div>
-            <span className="font-medium truncate">{section.title}</span>
+            {!readOnly && (
+              <Switch
+                checked={section.enabled}
+                onCheckedChange={() => toggleSectionEnabled(section.id)}
+                data-testid={`toggle-${section.type}`}
+              />
+            )}
+            {readOnly && (
+              <Badge variant={section.enabled ? "default" : "secondary"}>
+                {section.enabled ? "Enabled" : "Disabled"}
+              </Badge>
+            )}
           </div>
-          {!readOnly && (
-            <Switch
-              checked={section.enabled}
-              onCheckedChange={() => toggleSectionEnabled(section.id)}
-              data-testid={`toggle-${section.type}`}
-            />
-          )}
-          {readOnly && (
-            <Badge variant={section.enabled ? "default" : "secondary"}>
-              {section.enabled ? "Enabled" : "Disabled"}
-            </Badge>
-          )}
-        </div>
-      ))}
+        ))}
     </div>
   );
 
@@ -406,7 +434,11 @@ export default function QBRTemplateBuilder({ onGenerateReport }: QBRTemplateBuil
               <Plus className="h-4 w-4 mr-2" />
               New Template
             </Button>
-            <Button onClick={() => setGenerateDialogOpen(true)} variant="outline" data-testid="button-generate-report">
+            <Button
+              onClick={() => setGenerateDialogOpen(true)}
+              variant="outline"
+              data-testid="button-generate-report"
+            >
               <FileDown className="h-4 w-4 mr-2" />
               Generate Report
             </Button>
@@ -422,7 +454,8 @@ export default function QBRTemplateBuilder({ onGenerateReport }: QBRTemplateBuil
                 </div>
                 <h3 className="text-lg font-semibold">No Templates Yet</h3>
                 <p className="text-muted-foreground text-center max-w-md">
-                  Create your first QBR template to start generating customized reports for your clients.
+                  Create your first QBR template to start generating customized reports for your
+                  clients.
                 </p>
                 <Button onClick={startCreating} data-testid="button-create-first-template">
                   <Plus className="h-4 w-4 mr-2" />
@@ -433,7 +466,11 @@ export default function QBRTemplateBuilder({ onGenerateReport }: QBRTemplateBuil
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {templates.map((template) => (
-                <Card key={template.id} className="relative" data-testid={`card-template-${template.id}`}>
+                <Card
+                  key={template.id}
+                  className="relative"
+                  data-testid={`card-template-${template.id}`}
+                >
                   {template.isDefault && (
                     <Badge className="absolute top-3 right-3 bg-amber-500/20 text-amber-600">
                       <Star className="h-3 w-3 mr-1" />
@@ -446,37 +483,51 @@ export default function QBRTemplateBuilder({ onGenerateReport }: QBRTemplateBuil
                       {template.templateName}
                     </CardTitle>
                     <CardDescription>
-                      {template.sections.filter(s => s.enabled).length} of {template.sections.length} sections enabled
+                      {template.sections.filter((s) => s.enabled).length} of{" "}
+                      {template.sections.length} sections enabled
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="flex flex-wrap gap-2">
-                      {template.sections.filter(s => s.enabled).slice(0, 4).map(section => (
-                        <Badge key={section.id} variant="secondary" className="text-xs">
-                          {section.title}
-                        </Badge>
-                      ))}
-                      {template.sections.filter(s => s.enabled).length > 4 && (
+                      {template.sections
+                        .filter((s) => s.enabled)
+                        .slice(0, 4)
+                        .map((section) => (
+                          <Badge key={section.id} variant="secondary" className="text-xs">
+                            {section.title}
+                          </Badge>
+                        ))}
+                      {template.sections.filter((s) => s.enabled).length > 4 && (
                         <Badge variant="secondary" className="text-xs">
-                          +{template.sections.filter(s => s.enabled).length - 4} more
+                          +{template.sections.filter((s) => s.enabled).length - 4} more
                         </Badge>
                       )}
                     </div>
                   </CardContent>
                   <CardFooter className="flex items-center gap-2">
-                    <Button size="sm" variant="outline" onClick={() => {
-                      setSelectedTemplate(template);
-                      setPreviewDialogOpen(true);
-                    }} data-testid={`button-preview-${template.id}`}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setSelectedTemplate(template);
+                        setPreviewDialogOpen(true);
+                      }}
+                      data-testid={`button-preview-${template.id}`}
+                    >
                       <Eye className="h-4 w-4 mr-2" />
                       Preview
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => startEditing(template)} data-testid={`button-edit-${template.id}`}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => startEditing(template)}
+                      data-testid={`button-edit-${template.id}`}
+                    >
                       Edit
                     </Button>
-                    <Button 
-                      size="sm" 
-                      variant="ghost" 
+                    <Button
+                      size="sm"
+                      variant="ghost"
                       className="text-destructive hover:text-destructive"
                       onClick={() => deleteTemplateMutation.mutate(template.id)}
                       data-testid={`button-delete-${template.id}`}
@@ -507,7 +558,10 @@ export default function QBRTemplateBuilder({ onGenerateReport }: QBRTemplateBuil
                 <p className="text-muted-foreground text-center max-w-md">
                   Generate your first QBR report by selecting a client and template.
                 </p>
-                <Button onClick={() => setGenerateDialogOpen(true)} data-testid="button-generate-first-report">
+                <Button
+                  onClick={() => setGenerateDialogOpen(true)}
+                  data-testid="button-generate-first-report"
+                >
                   <FileDown className="h-4 w-4 mr-2" />
                   Generate Report
                 </Button>
@@ -542,8 +596,8 @@ export default function QBRTemplateBuilder({ onGenerateReport }: QBRTemplateBuil
                           Presented {format(new Date(report.presentedAt), "MMM d")}
                         </Badge>
                       ) : (
-                        <Button 
-                          size="sm" 
+                        <Button
+                          size="sm"
                           variant="outline"
                           onClick={() => markPresentedMutation.mutate({ reportId: report.id })}
                           disabled={markPresentedMutation.isPending}
@@ -553,7 +607,11 @@ export default function QBRTemplateBuilder({ onGenerateReport }: QBRTemplateBuil
                           Mark Presented
                         </Button>
                       )}
-                      <Button size="sm" variant="ghost" data-testid={`button-view-report-${report.id}`}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        data-testid={`button-view-report-${report.id}`}
+                      >
                         <Eye className="h-4 w-4" />
                       </Button>
                     </div>
@@ -570,7 +628,8 @@ export default function QBRTemplateBuilder({ onGenerateReport }: QBRTemplateBuil
           <DialogHeader>
             <DialogTitle>Create QBR Template</DialogTitle>
             <DialogDescription>
-              Configure the sections you want to include in your QBR reports. Drag to reorder sections.
+              Configure the sections you want to include in your QBR reports. Drag to reorder
+              sections.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 flex-1 overflow-hidden">
@@ -596,7 +655,7 @@ export default function QBRTemplateBuilder({ onGenerateReport }: QBRTemplateBuil
             <Button variant="outline" onClick={() => setCreateDialogOpen(false)}>
               Cancel
             </Button>
-            <Button 
+            <Button
               onClick={createTemplate}
               disabled={createTemplateMutation.isPending}
               data-testid="button-save-template"
@@ -625,7 +684,7 @@ export default function QBRTemplateBuilder({ onGenerateReport }: QBRTemplateBuil
             <Button variant="outline" onClick={() => setEditMode(false)}>
               Cancel
             </Button>
-            <Button 
+            <Button
               onClick={saveTemplate}
               disabled={updateTemplateMutation.isPending}
               data-testid="button-update-template"
@@ -641,9 +700,7 @@ export default function QBRTemplateBuilder({ onGenerateReport }: QBRTemplateBuil
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>Template Preview: {selectedTemplate?.templateName}</DialogTitle>
-            <DialogDescription>
-              Sections included in this template
-            </DialogDescription>
+            <DialogDescription>Sections included in this template</DialogDescription>
           </DialogHeader>
           <ScrollArea className="max-h-[400px] pr-4">
             {selectedTemplate && renderSectionEditor(selectedTemplate.sections, true)}
@@ -701,7 +758,7 @@ export default function QBRTemplateBuilder({ onGenerateReport }: QBRTemplateBuil
             <Button variant="outline" onClick={() => setGenerateDialogOpen(false)}>
               Cancel
             </Button>
-            <Button 
+            <Button
               onClick={() => {
                 if (!selectedClient) {
                   toast({
@@ -713,7 +770,8 @@ export default function QBRTemplateBuilder({ onGenerateReport }: QBRTemplateBuil
                 }
                 generateReportMutation.mutate({
                   clientId: selectedClient,
-                  templateId: selectedReportTemplate === "default" ? undefined : selectedReportTemplate,
+                  templateId:
+                    selectedReportTemplate === "default" ? undefined : selectedReportTemplate,
                 });
               }}
               disabled={generateReportMutation.isPending || !selectedClient}

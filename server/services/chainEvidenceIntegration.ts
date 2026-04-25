@@ -1,5 +1,10 @@
 import * as crypto from "crypto";
-import { chainConnectorService, ChainNetwork, BlockInfo, getTestnetNetworks } from "./chainConnector";
+import {
+  chainConnectorService,
+  ChainNetwork,
+  BlockInfo,
+  getTestnetNetworks,
+} from "./chainConnector";
 import { db } from "../db";
 import { chainEvidence as chainEvidenceTable } from "@shared/schema";
 import { desc, eq, sql, and } from "drizzle-orm";
@@ -67,10 +72,16 @@ function generateProofId(): string {
 }
 
 function isFullBlockInfo(block: BlockInfo | { number: number }): block is BlockInfo {
-  return 'hash' in block && 'timestamp' in block;
+  return "hash" in block && "timestamp" in block;
 }
 
-type ValidEvidenceType = "transaction" | "balance" | "token_balance" | "contract" | "block" | "address_history";
+type ValidEvidenceType =
+  | "transaction"
+  | "balance"
+  | "token_balance"
+  | "contract"
+  | "block"
+  | "address_history";
 
 async function storeChainEvidence(params: {
   network: ChainNetwork;
@@ -83,24 +94,27 @@ async function storeChainEvidence(params: {
 }): Promise<{ id: string } | null> {
   try {
     const typeMapping: Record<string, ValidEvidenceType> = {
-      "block_anchor": "block",
-      "balance_snapshot": "balance",
-      "erasure_proof": "transaction",
+      block_anchor: "block",
+      balance_snapshot: "balance",
+      erasure_proof: "transaction",
     };
-    
+
     const mappedType = typeMapping[params.evidenceType] || "transaction";
-    
-    const [result] = await db.insert(chainEvidenceTable).values({
-      network: params.network as any,
-      evidenceType: mappedType,
-      dataHash: params.dataHash,
-      blockNumber: params.blockNumber,
-      blockHash: params.blockHash,
-      complianceUse: [params.complianceUse],
-      rawPayload: { ...params.metadata, originalType: params.evidenceType },
-      isVerified: true,
-    }).returning({ id: chainEvidenceTable.id });
-    
+
+    const [result] = await db
+      .insert(chainEvidenceTable)
+      .values({
+        network: params.network as any,
+        evidenceType: mappedType,
+        dataHash: params.dataHash,
+        blockNumber: params.blockNumber,
+        blockHash: params.blockHash,
+        complianceUse: [params.complianceUse],
+        rawPayload: { ...params.metadata, originalType: params.evidenceType },
+        isVerified: true,
+      })
+      .returning({ id: chainEvidenceTable.id });
+
     return result ? { id: result.id } : null;
   } catch (error: any) {
     logger.warn("[ChainEvidence] Failed to store evidence:", error.message);
@@ -112,16 +126,18 @@ export const chainEvidenceIntegration = {
   async getLatestBlockProof(network: ChainNetwork = "ethereum-mainnet"): Promise<LiveChainProof> {
     try {
       const block = await chainConnectorService.getLatestBlock(network);
-      
+
       if (block && isFullBlockInfo(block)) {
         const proofId = generateProofId();
-        const dataHash = sha256(JSON.stringify({
-          network,
-          blockNumber: block.number,
-          blockHash: block.hash,
-          timestamp: block.timestamp,
-        }));
-        
+        const dataHash = sha256(
+          JSON.stringify({
+            network,
+            blockNumber: block.number,
+            blockHash: block.hash,
+            timestamp: block.timestamp,
+          }),
+        );
+
         const evidence = await storeChainEvidence({
           network,
           evidenceType: "block_anchor",
@@ -137,7 +153,10 @@ export const chainEvidenceIntegration = {
           network,
           blockNumber: block.number,
           blockHash: block.hash,
-          timestamp: block.timestamp instanceof Date ? block.timestamp.toISOString() : String(block.timestamp),
+          timestamp:
+            block.timestamp instanceof Date
+              ? block.timestamp.toISOString()
+              : String(block.timestamp),
           dataHash,
           isLive: true,
           evidenceId: evidence?.id,
@@ -166,7 +185,7 @@ export const chainEvidenceIntegration = {
     const proofId = generateProofId();
     const mockBlockNumber = Math.floor(Date.now() / 12000);
     const mockBlockHash = `0x${sha256(`mock-${network}-${mockBlockNumber}`).slice(0, 64)}`;
-    
+
     return {
       proofId,
       network,
@@ -183,10 +202,10 @@ export const chainEvidenceIntegration = {
     beneficiaryWallet: string,
     amount: string,
     asset: string,
-    preferredNetwork: ChainNetwork = "ethereum-mainnet"
+    preferredNetwork: ChainNetwork = "ethereum-mainnet",
   ): Promise<TravelRuleChainEvidence> {
     const chainProof = await this.getLatestBlockProof(preferredNetwork);
-    
+
     let originatorBalance;
     try {
       const balance = await chainConnectorService.getBalance(preferredNetwork, originatorWallet);
@@ -218,7 +237,11 @@ export const chainEvidenceIntegration = {
 
     let beneficiaryAddressCheck;
     try {
-      const txs = await chainConnectorService.getRecentTransactions(preferredNetwork, beneficiaryWallet, 1);
+      const txs = await chainConnectorService.getRecentTransactions(
+        preferredNetwork,
+        beneficiaryWallet,
+        1,
+      );
       beneficiaryAddressCheck = {
         exists: true,
         network: preferredNetwork,
@@ -245,7 +268,7 @@ export const chainEvidenceIntegration = {
   async getReserveEvidence(
     stablecoinAddress: string,
     reserveAddresses: string[],
-    network: ChainNetwork = "ethereum-mainnet"
+    network: ChainNetwork = "ethereum-mainnet",
   ): Promise<ReserveChainEvidence> {
     const chainProof = await this.getLatestBlockProof(network);
     const reserveBalances: ReserveChainEvidence["reserveBalances"] = [];
@@ -296,12 +319,14 @@ export const chainEvidenceIntegration = {
   async getCryptoShredEvidence(
     keyId: string,
     encryptedDataHash: string,
-    network: ChainNetwork = "ethereum-mainnet"
+    network: ChainNetwork = "ethereum-mainnet",
   ): Promise<CryptoShredChainEvidence> {
     const chainProof = await this.getLatestBlockProof(network);
 
-    const evidenceHash = sha256(`crypto-shred-${keyId}-${encryptedDataHash}-${chainProof.blockNumber}`);
-    
+    const evidenceHash = sha256(
+      `crypto-shred-${keyId}-${encryptedDataHash}-${chainProof.blockNumber}`,
+    );
+
     await storeChainEvidence({
       network,
       evidenceType: "erasure_proof",
@@ -353,7 +378,7 @@ export const chainEvidenceIntegration = {
       try {
         const block = await chainConnectorService.getLatestBlock(network);
         const latency = Date.now() - start;
-        
+
         networks.push({
           network,
           status: latency < 2000 ? "healthy" : "degraded",
@@ -368,57 +393,56 @@ export const chainEvidenceIntegration = {
       }
     }
 
-    const healthyNetworks = networks.filter(n => n.status === "healthy");
-    const recommendedNetwork = healthyNetworks.length > 0
-      ? healthyNetworks.sort((a, b) => (a.latency || 9999) - (b.latency || 9999))[0].network
-      : "ethereum-mainnet";
+    const healthyNetworks = networks.filter((n) => n.status === "healthy");
+    const recommendedNetwork =
+      healthyNetworks.length > 0
+        ? healthyNetworks.sort((a, b) => (a.latency || 9999) - (b.latency || 9999))[0].network
+        : "ethereum-mainnet";
 
     return {
       networks,
-      totalActive: networks.filter(n => n.status !== "down").length,
+      totalActive: networks.filter((n) => n.status !== "down").length,
       recommendedNetwork,
     };
   },
 
   async getRecentEvidence(limit: number = 10, orgProfileId?: string): Promise<any[]> {
     try {
-      let query = db
-        .select()
-        .from(chainEvidenceTable);
+      let query = db.select().from(chainEvidenceTable);
 
       if (orgProfileId) {
         query = query.where(eq(chainEvidenceTable.orgProfileId, orgProfileId)) as any;
       }
 
-      const evidence = await query
-        .orderBy(desc(chainEvidenceTable.createdAt))
-        .limit(limit);
+      const evidence = await query.orderBy(desc(chainEvidenceTable.createdAt)).limit(limit);
       return evidence;
     } catch (error) {
       return [];
     }
   },
 
-  async getEvidenceByComplianceUse(complianceUse: string, limit: number = 20, orgProfileId?: string): Promise<any[]> {
+  async getEvidenceByComplianceUse(
+    complianceUse: string,
+    limit: number = 20,
+    orgProfileId?: string,
+  ): Promise<any[]> {
     try {
-      let query = db
-        .select()
-        .from(chainEvidenceTable);
+      let query = db.select().from(chainEvidenceTable);
 
       if (orgProfileId) {
         query = query.where(
           and(
             sql`${complianceUse} = ANY(${chainEvidenceTable.complianceUse})`,
-            eq(chainEvidenceTable.orgProfileId, orgProfileId)
-          )
+            eq(chainEvidenceTable.orgProfileId, orgProfileId),
+          ),
         ) as any;
       } else {
-        query = query.where(sql`${complianceUse} = ANY(${chainEvidenceTable.complianceUse})`) as any;
+        query = query.where(
+          sql`${complianceUse} = ANY(${chainEvidenceTable.complianceUse})`,
+        ) as any;
       }
 
-      const evidence = await query
-        .orderBy(desc(chainEvidenceTable.createdAt))
-        .limit(limit);
+      const evidence = await query.orderBy(desc(chainEvidenceTable.createdAt)).limit(limit);
       return evidence;
     } catch (error) {
       return [];
@@ -448,7 +472,7 @@ export const chainEvidenceIntegration = {
       try {
         const block = await chainConnectorService.getLatestBlock(network);
         const latency = Date.now() - start;
-        
+
         networks.push({
           network,
           status: latency < 2000 ? "healthy" : "degraded",
@@ -465,7 +489,7 @@ export const chainEvidenceIntegration = {
 
     return {
       networks,
-      totalActive: networks.filter(n => n.status !== "down").length,
+      totalActive: networks.filter((n) => n.status !== "down").length,
     };
   },
 };

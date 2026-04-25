@@ -41,17 +41,21 @@ export class SimpleErrorBoundary extends Component<Props, State> {
 
       return (
         <div className="flex items-center justify-center min-h-[400px] p-6 w-full h-full">
-          <Alert variant="destructive" className="max-w-xl border-red-500/50 bg-red-50/50 dark:bg-red-950/20">
+          <Alert
+            variant="destructive"
+            className="max-w-xl border-red-500/50 bg-red-50/50 dark:bg-red-950/20"
+          >
             <ShieldAlert className="h-5 w-5" />
             <AlertTitle className="text-lg font-semibold">System Status Alert</AlertTitle>
             <AlertDescription className="mt-2 space-y-4">
               <p>
-                A component has encountered an unexpected state. The Hardened Data Layer (RLS/BYOK) remains secure.
+                A component has encountered an unexpected state. The Hardened Data Layer (RLS/BYOK)
+                remains secure.
               </p>
               <div className="pt-2">
-                <Button 
-                  variant="outline" 
-                  size="sm" 
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={this.handleReset}
                   className="bg-background hover:bg-muted"
                 >

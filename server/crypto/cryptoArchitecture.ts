@@ -36,7 +36,7 @@ export interface CryptoConfig {
 const DEFAULT_CONFIG: CryptoConfig = {
   kmsProvider: "local",
   keyRotationIntervalDays: 365,
-  dataKeyTtlHours: 24
+  dataKeyTtlHours: 24,
 };
 
 const ALGORITHM = "aes-256-gcm";
@@ -44,18 +44,21 @@ const KEY_LENGTH = 32;
 const IV_LENGTH = 16;
 const AUTH_TAG_LENGTH = 16;
 
-const keyStore = new Map<string, {
-  key: Buffer;
-  metadata: KeyMetadata;
-}>();
+const keyStore = new Map<
+  string,
+  {
+    key: Buffer;
+    metadata: KeyMetadata;
+  }
+>();
 
 const tenantKeyMap = new Map<string, string>();
 
 export function initializeCryptoSystem(config: Partial<CryptoConfig> = {}): void {
   const finalConfig = { ...DEFAULT_CONFIG, ...config };
-  
+
   logger.info(`[Crypto] Initializing crypto system with provider: ${finalConfig.kmsProvider}`);
-  
+
   if (finalConfig.kmsProvider === "local") {
     if (process.env.NODE_ENV === "production" && process.env.ALLOW_LOCAL_KMS !== "true") {
       // SECURITY: in production, the local in-memory keystore is unsafe — keys are
@@ -64,8 +67,8 @@ export function initializeCryptoSystem(config: Partial<CryptoConfig> = {}): void
       // different "master" key. Refuse to start unless explicitly opted in.
       throw new Error(
         "[Crypto] kmsProvider=local is not permitted in production. " +
-        "Configure AWS KMS, Azure Key Vault, GCP KMS or HashiCorp Vault, " +
-        "or set ALLOW_LOCAL_KMS=true to override (NOT recommended)."
+          "Configure AWS KMS, Azure Key Vault, GCP KMS or HashiCorp Vault, " +
+          "or set ALLOW_LOCAL_KMS=true to override (NOT recommended).",
       );
     }
     logger.warn("[Crypto] Using local key storage - NOT RECOMMENDED FOR PRODUCTION");
@@ -78,12 +81,12 @@ export function initializeCryptoSystem(config: Partial<CryptoConfig> = {}): void
 
 function initializeLocalMasterKey(): void {
   const masterKeyId = "master-key-local";
-  
+
   if (!keyStore.has(masterKeyId)) {
     const masterKey = crypto.randomBytes(KEY_LENGTH);
     const now = new Date();
     const expiresAt = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
-    
+
     keyStore.set(masterKeyId, {
       key: masterKey,
       metadata: {
@@ -93,10 +96,10 @@ function initializeLocalMasterKey(): void {
         expiresAt,
         status: "active",
         keyType: "master",
-        version: 1
-      }
+        version: 1,
+      },
     });
-    
+
     logger.info("[Crypto] Local master key initialized");
   }
 }
@@ -106,7 +109,7 @@ export async function generateTenantKey(tenantId: string): Promise<string> {
   const tenantKey = crypto.randomBytes(KEY_LENGTH);
   const now = new Date();
   const expiresAt = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
-  
+
   keyStore.set(keyId, {
     key: tenantKey,
     metadata: {
@@ -117,79 +120,77 @@ export async function generateTenantKey(tenantId: string): Promise<string> {
       status: "active",
       keyType: "tenant",
       tenantId,
-      version: 1
-    }
+      version: 1,
+    },
   });
-  
+
   tenantKeyMap.set(tenantId, keyId);
-  
+
   logger.info(`[Crypto] Generated tenant key for tenant: ${tenantId}`);
-  
+
   return keyId;
 }
 
 export async function encryptData(
   plaintext: string | Buffer,
-  tenantId: string
+  tenantId: string,
 ): Promise<EncryptedData> {
   let keyId = tenantKeyMap.get(tenantId);
   if (!keyId) {
     keyId = await generateTenantKey(tenantId);
   }
-  
+
   const keyEntry = keyStore.get(keyId);
   if (!keyEntry) {
     throw new Error(`Key not found: ${keyId}`);
   }
-  
+
   if (keyEntry.metadata.status !== "active") {
     throw new Error(`Key is not active: ${keyId}`);
   }
-  
+
   const iv = crypto.randomBytes(IV_LENGTH);
   const cipher = crypto.createCipheriv(ALGORITHM, keyEntry.key, iv);
-  
+
   const data = typeof plaintext === "string" ? Buffer.from(plaintext, "utf8") : plaintext;
   const encrypted = Buffer.concat([cipher.update(data), cipher.final()]);
   const authTag = cipher.getAuthTag();
-  
+
   return {
     ciphertext: encrypted.toString("base64"),
     iv: iv.toString("base64"),
     authTag: authTag.toString("base64"),
     keyId,
     algorithm: ALGORITHM,
-    version: keyEntry.metadata.version
+    version: keyEntry.metadata.version,
   };
 }
 
-export async function decryptData(
-  encryptedData: EncryptedData
-): Promise<Buffer> {
+export async function decryptData(encryptedData: EncryptedData): Promise<Buffer> {
   const keyEntry = keyStore.get(encryptedData.keyId);
   if (!keyEntry) {
     throw new Error(`Key not found: ${encryptedData.keyId}`);
   }
-  
+
   if (keyEntry.metadata.status === "destroyed") {
     throw new Error(`Key has been destroyed: ${encryptedData.keyId}`);
   }
-  
+
   const iv = Buffer.from(encryptedData.iv, "base64");
   const ciphertext = Buffer.from(encryptedData.ciphertext, "base64");
   const authTag = Buffer.from(encryptedData.authTag, "base64");
-  
+
   const decipher = crypto.createDecipheriv(ALGORITHM, keyEntry.key, iv);
   decipher.setAuthTag(authTag);
-  
+
   const decrypted = Buffer.concat([decipher.update(ciphertext), decipher.final()]);
-  
+
   return decrypted;
 }
 
 export async function rotateTenantKey(tenantId: string): Promise<string> {
   const oldKeyId = tenantKeyMap.get(tenantId);
-  
+
   if (oldKeyId) {
     const oldKeyEntry = keyStore.get(oldKeyId);
     if (oldKeyEntry) {
@@ -197,37 +198,37 @@ export async function rotateTenantKey(tenantId: string): Promise<string> {
       oldKeyEntry.metadata.rotatedAt = new Date();
     }
   }
-  
+
   const newKeyId = await generateTenantKey(tenantId);
-  
+
   if (oldKeyId) {
     const oldKeyEntry = keyStore.get(oldKeyId);
     if (oldKeyEntry) {
       oldKeyEntry.metadata.status = "retired";
     }
   }
-  
+
   logger.info(`[Crypto] Rotated key for tenant: ${tenantId}, new key: ${newKeyId}`);
-  
+
   return newKeyId;
 }
 
 export async function destroyTenantKey(tenantId: string): Promise<void> {
   const keyId = tenantKeyMap.get(tenantId);
-  
+
   if (!keyId) {
     logger.warn(`[Crypto] No key found for tenant: ${tenantId}`);
     return;
   }
-  
+
   const keyEntry = keyStore.get(keyId);
   if (keyEntry) {
     keyEntry.key.fill(0);
     keyEntry.metadata.status = "destroyed";
-    
+
     logger.info(`[Crypto] Destroyed key for tenant: ${tenantId} (crypto-shredding complete)`);
   }
-  
+
   tenantKeyMap.delete(tenantId);
 }
 
@@ -249,23 +250,32 @@ export function getKeyStats(): {
   destroyedKeys: number;
   tenantKeys: number;
 } {
-  let active = 0, retired = 0, destroyed = 0, tenant = 0;
-  
+  let active = 0,
+    retired = 0,
+    destroyed = 0,
+    tenant = 0;
+
   for (const [_, entry] of Array.from(keyStore.entries())) {
     switch (entry.metadata.status) {
-      case "active": active++; break;
-      case "retired": retired++; break;
-      case "destroyed": destroyed++; break;
+      case "active":
+        active++;
+        break;
+      case "retired":
+        retired++;
+        break;
+      case "destroyed":
+        destroyed++;
+        break;
     }
     if (entry.metadata.keyType === "tenant") tenant++;
   }
-  
+
   return {
     totalKeys: keyStore.size,
     activeKeys: active,
     retiredKeys: retired,
     destroyedKeys: destroyed,
-    tenantKeys: tenant
+    tenantKeys: tenant,
   };
 }
 
@@ -298,16 +308,15 @@ export function maskPII(value: string, type: "email" | "phone" | "ssn" | "generi
     case "email": {
       const [local, domain] = value.split("@");
       if (!domain) return "***";
-      const maskedLocal = local.length > 2 
-        ? `${local[0]}${"*".repeat(local.length - 2)}${local[local.length - 1]}`
-        : "***";
+      const maskedLocal =
+        local.length > 2
+          ? `${local[0]}${"*".repeat(local.length - 2)}${local[local.length - 1]}`
+          : "***";
       return `${maskedLocal}@${domain}`;
     }
     case "phone": {
       const digits = value.replace(/\D/g, "");
-      return digits.length > 4 
-        ? `${"*".repeat(digits.length - 4)}${digits.slice(-4)}`
-        : "****";
+      return digits.length > 4 ? `${"*".repeat(digits.length - 4)}${digits.slice(-4)}` : "****";
     }
     case "ssn": {
       return `***-**-${value.slice(-4)}`;
@@ -321,18 +330,26 @@ export function maskPII(value: string, type: "email" | "phone" | "ssn" | "generi
 
 export function sanitizeForAudit(data: any): any {
   if (!data) return data;
-  
+
   const sensitiveFields = [
-    "password", "secret", "token", "apiKey", "api_key",
-    "ssn", "socialSecurityNumber", "creditCard", "cvv",
-    "encryptionKey", "privateKey"
+    "password",
+    "secret",
+    "token",
+    "apiKey",
+    "api_key",
+    "ssn",
+    "socialSecurityNumber",
+    "creditCard",
+    "cvv",
+    "encryptionKey",
+    "privateKey",
   ];
-  
+
   if (typeof data === "object" && data !== null) {
     const sanitized: any = Array.isArray(data) ? [] : {};
-    
+
     for (const [key, value] of Object.entries(data)) {
-      if (sensitiveFields.some(f => key.toLowerCase().includes(f.toLowerCase()))) {
+      if (sensitiveFields.some((f) => key.toLowerCase().includes(f.toLowerCase()))) {
         sanitized[key] = "[REDACTED]";
       } else if (typeof value === "object" && value !== null) {
         sanitized[key] = sanitizeForAudit(value);
@@ -340,10 +357,10 @@ export function sanitizeForAudit(data: any): any {
         sanitized[key] = value;
       }
     }
-    
+
     return sanitized;
   }
-  
+
   return data;
 }
 

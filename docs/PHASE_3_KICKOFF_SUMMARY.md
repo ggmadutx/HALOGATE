@@ -20,19 +20,20 @@ Optimize application performance through database query improvements, caching st
 
 ### Overall Initiative Progress
 
-| Phase | Status | Progress |
-|-------|--------|----------|
-| Phase 0: TODOs + Security | ✅ Complete | 100% |
-| Quick Wins | ✅ Complete | 100% |
-| Phase 1: Navigation | ✅ Complete | 100% |
-| Phase 2: Features | ✅ Complete | 100% |
-| **Phase 3: Performance** | 🚀 **Starting** | **5%** |
-| Phase 4: Code Quality | ⏳ Pending | 0% |
-| **Total Initiative** | 🔄 **Active** | **51%** |
+| Phase                     | Status          | Progress |
+| ------------------------- | --------------- | -------- |
+| Phase 0: TODOs + Security | ✅ Complete     | 100%     |
+| Quick Wins                | ✅ Complete     | 100%     |
+| Phase 1: Navigation       | ✅ Complete     | 100%     |
+| Phase 2: Features         | ✅ Complete     | 100%     |
+| **Phase 3: Performance**  | 🚀 **Starting** | **5%**   |
+| Phase 4: Code Quality     | ⏳ Pending      | 0%       |
+| **Total Initiative**      | 🔄 **Active**   | **51%**  |
 
 ### Phase 2 Summary (Complete)
 
 **Achievements**:
+
 - ✅ 19 features completed or verified
 - ✅ 7 TODOs resolved
 - ✅ ~1,800 lines of new code added
@@ -46,10 +47,12 @@ Optimize application performance through database query improvements, caching st
 ## 🚀 Phase 3 Sprint Plan
 
 ### Sprint 3.1: Database Query Optimization (Week 10)
+
 **Duration**: 1 week (5 days)
 **Focus**: Identify and fix N+1 queries, add missing indexes, optimize joins
 
 **Scope**:
+
 1. Analyze all API endpoints for N+1 query issues
 2. Identify missing database indexes on foreign keys and frequently queried columns
 3. Optimize complex queries with joins and subqueries
@@ -57,6 +60,7 @@ Optimize application performance through database query improvements, caching st
 5. Implement connection pooling optimizations
 
 **Expected Output**:
+
 - N+1 queries eliminated
 - 10+ missing indexes added
 - 30-50% reduction in database query time
@@ -65,10 +69,12 @@ Optimize application performance through database query improvements, caching st
 ---
 
 ### Sprint 3.2: Caching Layer Implementation (Week 11)
+
 **Duration**: 1 week (5 days)
 **Focus**: Implement Redis caching for frequently accessed data
 
 **Scope**:
+
 1. Set up Redis integration
 2. Implement cache-aside pattern for read-heavy endpoints
 3. Add cache invalidation strategies
@@ -77,6 +83,7 @@ Optimize application performance through database query improvements, caching st
 6. Add cache hit/miss metrics
 
 **Expected Output**:
+
 - Redis caching operational
 - 5-10 high-traffic endpoints cached
 - 50-70% reduction in database load for cached endpoints
@@ -85,10 +92,12 @@ Optimize application performance through database query improvements, caching st
 ---
 
 ### Sprint 3.3: Frontend Performance Optimization (Week 12)
+
 **Duration**: 1 week (5 days)
 **Focus**: Code splitting, lazy loading, bundle size optimization
 
 **Scope**:
+
 1. Analyze frontend bundle sizes
 2. Implement route-based code splitting
 3. Add lazy loading for heavy components
@@ -97,6 +106,7 @@ Optimize application performance through database query improvements, caching st
 6. Add frontend performance monitoring
 
 **Expected Output**:
+
 - 30-50% reduction in initial bundle size
 - Improved Time to Interactive (TTI)
 - Lazy loading for 10+ heavy routes
@@ -131,6 +141,7 @@ Optimize application performance through database query improvements, caching st
    - Cross-entity audit reports
 
 **Approach**:
+
 - Enable query logging in Drizzle ORM
 - Add query count tracking middleware
 - Analyze logs for patterns (multiple queries per request)
@@ -139,6 +150,7 @@ Optimize application performance through database query improvements, caching st
 **Estimated Effort**: 2 days
 
 **Acceptance Criteria**:
+
 - All N+1 queries identified and documented
 - Top 10 N+1 queries fixed with joins
 - Query count reduced by 50%+ on key endpoints
@@ -168,6 +180,7 @@ Optimize application performance through database query improvements, caching st
    - Consider trigram indexes for fuzzy search
 
 **Approach**:
+
 - Query pg_stat_user_tables for sequential scans
 - Analyze EXPLAIN ANALYZE output for key queries
 - Identify missing indexes
@@ -176,6 +189,7 @@ Optimize application performance through database query improvements, caching st
 **Estimated Effort**: 2 days
 
 **Acceptance Criteria**:
+
 - All foreign keys have indexes
 - High-traffic queries use indexes
 - 10+ new indexes added
@@ -208,6 +222,7 @@ Optimize application performance through database query improvements, caching st
    - Monitor connection utilization
 
 **Approach**:
+
 - Profile top 20 slowest endpoints
 - Refactor queries to use joins
 - Add pagination to list endpoints
@@ -216,6 +231,7 @@ Optimize application performance through database query improvements, caching st
 **Estimated Effort**: 1 day
 
 **Acceptance Criteria**:
+
 - Top 20 slowest endpoints optimized
 - All list endpoints paginated
 - Query response time reduced by 40%+
@@ -227,26 +243,26 @@ Optimize application performance through database query improvements, caching st
 
 ### Sprint-Level Metrics
 
-| Sprint | Target | Measure |
-|--------|--------|---------|
-| 3.1 | N+1 queries eliminated | 0 N+1 queries in top 20 endpoints |
-| 3.1 | Indexes added | 10+ new indexes |
-| 3.1 | Query time reduction | 30-50% faster queries |
-| 3.2 | Cache hit rate | 70%+ for cached endpoints |
-| 3.2 | Database load reduction | 50-70% fewer queries |
-| 3.3 | Bundle size reduction | 30-50% smaller initial bundle |
-| 3.3 | TTI improvement | 30%+ faster Time to Interactive |
+| Sprint | Target                  | Measure                           |
+| ------ | ----------------------- | --------------------------------- |
+| 3.1    | N+1 queries eliminated  | 0 N+1 queries in top 20 endpoints |
+| 3.1    | Indexes added           | 10+ new indexes                   |
+| 3.1    | Query time reduction    | 30-50% faster queries             |
+| 3.2    | Cache hit rate          | 70%+ for cached endpoints         |
+| 3.2    | Database load reduction | 50-70% fewer queries              |
+| 3.3    | Bundle size reduction   | 30-50% smaller initial bundle     |
+| 3.3    | TTI improvement         | 30%+ faster Time to Interactive   |
 
 ### Phase-Level Metrics
 
-| Metric | Baseline | Target | Measure |
-|--------|----------|--------|---------|
-| API response time (p50) | TBD | -50% | Median API response time |
-| API response time (p95) | TBD | -50% | 95th percentile response |
-| Database queries per request | TBD | -50% | Average queries per API call |
-| Cache hit rate | 0% | 70%+ | Redis cache hits |
-| Frontend bundle size | TBD | -30% | Initial JS bundle size |
-| Time to Interactive (TTI) | TBD | -30% | Browser performance metric |
+| Metric                       | Baseline | Target | Measure                      |
+| ---------------------------- | -------- | ------ | ---------------------------- |
+| API response time (p50)      | TBD      | -50%   | Median API response time     |
+| API response time (p95)      | TBD      | -50%   | 95th percentile response     |
+| Database queries per request | TBD      | -50%   | Average queries per API call |
+| Cache hit rate               | 0%       | 70%+   | Redis cache hits             |
+| Frontend bundle size         | TBD      | -30%   | Initial JS bundle size       |
+| Time to Interactive (TTI)    | TBD      | -30%   | Browser performance metric   |
 
 ---
 
@@ -255,16 +271,19 @@ Optimize application performance through database query improvements, caching st
 ### Technical Risks
 
 **1. Cache Invalidation Complexity**
+
 - **Risk**: Cache inconsistency leading to stale data
 - **Mitigation**: Start with simple time-based TTLs, add event-based invalidation incrementally
 - **Impact**: Medium
 
 **2. Index Overhead**
+
 - **Risk**: Too many indexes slow down writes
 - **Mitigation**: Analyze write vs read patterns, only add indexes with proven benefit
 - **Impact**: Low
 
 **3. Code Splitting Breakage**
+
 - **Risk**: Dynamic imports may break existing routes
 - **Mitigation**: Test thoroughly, implement incrementally
 - **Impact**: Low
@@ -272,11 +291,13 @@ Optimize application performance through database query improvements, caching st
 ### Schedule Risks
 
 **1. Performance Baseline Missing**
+
 - **Risk**: Can't measure improvements without baseline
 - **Mitigation**: Establish baseline in first 2 days of Sprint 3.1
 - **Impact**: Low
 
 **2. Redis Infrastructure**
+
 - **Risk**: Redis not available in all environments
 - **Mitigation**: Make Redis optional with graceful degradation
 - **Impact**: Low
@@ -295,18 +316,21 @@ Optimize application performance through database query improvements, caching st
 ### Performance Measurement Tools
 
 **Backend**:
+
 - Drizzle ORM query logging
 - Custom middleware for request timing
 - pg_stat_statements for PostgreSQL query analysis
 - Express middleware for response time tracking
 
 **Frontend**:
+
 - Vite build analyzer for bundle sizes
 - Lighthouse for performance metrics
 - Chrome DevTools Performance tab
 - Web Vitals (LCP, FID, CLS)
 
 **Caching**:
+
 - Redis INFO for cache statistics
 - Custom metrics for hit/miss rates
 - Cache size monitoring
@@ -345,18 +369,21 @@ Optimize application performance through database query improvements, caching st
 ### Week 10 Schedule
 
 **Day 1-2**: Performance Baseline & N+1 Query Analysis
+
 - Establish baseline metrics
 - Enable query logging
 - Identify top N+1 query patterns
 - Document findings
 
 **Day 3-4**: Database Index Analysis & Implementation
+
 - Analyze missing indexes
 - Create index migration
 - Test index effectiveness
 - Validate performance improvements
 
 **Day 5**: Query Optimization & Testing
+
 - Refactor complex queries
 - Add pagination
 - Optimize connection pooling
@@ -365,6 +392,7 @@ Optimize application performance through database query improvements, caching st
 ### Sprint 3.1 Deliverables
 
 ✅ **Success Criteria**:
+
 - Performance baseline established
 - N+1 queries eliminated in top 20 endpoints
 - 10+ database indexes added
@@ -372,6 +400,7 @@ Optimize application performance through database query improvements, caching st
 - All tests passing
 
 📊 **Progress Tracking**:
+
 - Daily performance metrics comparison
 - Query count reduction tracking
 - Index effectiveness measurements
@@ -402,18 +431,21 @@ Optimize application performance through database query improvements, caching st
 ### Key Files to Analyze
 
 **Backend (High Traffic)**:
+
 - `server/routes.ts` - All API endpoints
 - `server/db/index.ts` - Database connection and queries
 - `shared/schema.ts` - Database schema and indexes
 - `server/services/` - Service layer with complex queries
 
 **Frontend (Bundle Size)**:
+
 - `client/src/main.tsx` - Application entry point
 - `client/src/pages/` - All route components
 - `vite.config.ts` - Build configuration
 - `package.json` - Dependencies contributing to bundle
 
 **Performance Monitoring**:
+
 - `server/middleware/` - Custom performance tracking
 - `server/utils/logger.ts` - Logging infrastructure
 
@@ -430,6 +462,7 @@ Optimize application performance through database query improvements, caching st
 ## ✅ Phase 3 Ready Checklist
 
 **Prerequisites**:
+
 - ✅ Phase 2 complete (100%)
 - ✅ All features production-ready
 - ✅ Build successful
@@ -437,6 +470,7 @@ Optimize application performance through database query improvements, caching st
 - ✅ Documentation complete
 
 **Sprint 3.1 Ready**:
+
 - ✅ Performance measurement approach defined
 - ✅ Key endpoints identified for optimization
 - ✅ Database analysis tools available
@@ -453,4 +487,4 @@ Optimize application performance through database query improvements, caching st
 
 ---
 
-*Phase 3 focuses on optimizing application performance through database improvements, caching strategies, and frontend optimizations for a production-ready, scalable system.*
+_Phase 3 focuses on optimizing application performance through database improvements, caching strategies, and frontend optimizations for a production-ready, scalable system._

@@ -7,6 +7,7 @@
 ---
 
 ## Table of Contents
+
 1. [Overview](#overview)
 2. [When to Run A/B Tests](#when-to-run-ab-tests)
 3. [Test Design](#test-design)
@@ -24,6 +25,7 @@
 A/B testing allows us to compare different AI prompt versions using real production traffic to make data-driven decisions about which prompts deliver better quality, cost-effectiveness, and user satisfaction.
 
 ### Key Principles
+
 - **Start conservatively:** Begin with 80/20 or 90/10 traffic splits
 - **Collect sufficient data:** Minimum 1,000 generations or 7 days
 - **Focus on multiple metrics:** Not just one dimension
@@ -34,6 +36,7 @@ A/B testing allows us to compare different AI prompt versions using real product
 ## When to Run A/B Tests
 
 ### Good Reasons to A/B Test ✅
+
 1. **Major prompt changes** - Significant rewrites or new approaches
 2. **Model upgrades** - Testing new model versions (e.g., gpt-4o-2024-08-06 → gpt-4o-2024-11-20)
 3. **Cost optimization** - Testing lower-temperature or shorter prompts
@@ -41,6 +44,7 @@ A/B testing allows us to compare different AI prompt versions using real product
 5. **New features** - Adding new capabilities or output formats
 
 ### Bad Reasons to A/B Test ❌
+
 1. **Minor typo fixes** - Just fix and deploy
 2. **Variable name changes** - No user impact
 3. **Documentation updates** - Not user-facing
@@ -53,6 +57,7 @@ A/B testing allows us to compare different AI prompt versions using real product
 ### Step 1: Define Hypothesis
 
 **Template:**
+
 ```
 We believe that [change description] will result in [expected improvement]
 because [reasoning].
@@ -61,6 +66,7 @@ We will measure this by tracking [specific metrics].
 ```
 
 **Example:**
+
 ```
 We believe that requiring specific regulatory citations in policy suggestions
 will result in -30% "too_generic" feedback and +0.5 rating improvement
@@ -72,11 +78,11 @@ and positive feedback rate.
 
 ### Step 2: Choose Traffic Split
 
-| Risk Level | Traffic Split | When to Use |
-|------------|---------------|-------------|
-| **High Risk** | 90/10 | First time testing a new approach, major architectural change |
-| **Medium Risk** | 80/20 | Standard improvement, tested approach |
-| **Low Risk** | 70/30 | Minor tweaks, high confidence in improvement |
+| Risk Level      | Traffic Split | When to Use                                                   |
+| --------------- | ------------- | ------------------------------------------------------------- |
+| **High Risk**   | 90/10         | First time testing a new approach, major architectural change |
+| **Medium Risk** | 80/20         | Standard improvement, tested approach                         |
+| **Low Risk**    | 70/30         | Minor tweaks, high confidence in improvement                  |
 
 **Rule of Thumb:** When in doubt, start with 80/20.
 
@@ -84,14 +90,15 @@ and positive feedback rate.
 
 Define clear thresholds for "success" before starting:
 
-| Metric | Weight | Threshold for Success |
-|--------|--------|-----------------------|
-| Average Rating | 40% | +0.3 improvement (or maintain if cost optimizing) |
-| Cost per Generation | 30% | Within ±10% (or -20% if cost-focused) |
-| Latency | 20% | Within ±20% (or -30% if speed-focused) |
-| Positive Feedback Rate | 10% | +10 percentage points |
+| Metric                 | Weight | Threshold for Success                             |
+| ---------------------- | ------ | ------------------------------------------------- |
+| Average Rating         | 40%    | +0.3 improvement (or maintain if cost optimizing) |
+| Cost per Generation    | 30%    | Within ±10% (or -20% if cost-focused)             |
+| Latency                | 20%    | Within ±20% (or -30% if speed-focused)            |
+| Positive Feedback Rate | 10%    | +10 percentage points                             |
 
 **Example Success Criteria:**
+
 - Primary: Average rating increases from 3.2 to 3.5+ (+0.3)
 - Secondary: "too_generic" issues decrease by 30%
 - Constraint: Cost increase < 10%
@@ -100,6 +107,7 @@ Define clear thresholds for "success" before starting:
 ### Step 4: Calculate Minimum Sample Size
 
 **Formula:**
+
 ```
 Minimum generations = 1,000 per version
 OR
@@ -108,6 +116,7 @@ Whichever comes first
 ```
 
 **Rationale:**
+
 - 1,000 generations provides ~95% confidence for detecting 0.3 rating differences
 - 7 days captures weekly usage patterns
 
@@ -215,6 +224,7 @@ curl -X POST http://localhost:5000/api/ai/test-template-selection \
 Run these checks daily:
 
 **1. Generation Volume Check**
+
 ```sql
 SELECT template_version, COUNT(*) as daily_count
 FROM ai_generation_history
@@ -226,6 +236,7 @@ GROUP BY template_version;
 **Expected:** Roughly 80/20 split based on traffic allocation
 
 **2. Error Rate Check**
+
 ```sql
 SELECT template_version, COUNT(*) FILTER (WHERE error_message IS NOT NULL) * 100.0 / COUNT(*) as error_rate
 FROM ai_generation_history
@@ -237,6 +248,7 @@ GROUP BY template_version;
 **Alert Threshold:** Error rate > 5% → Investigate immediately
 
 **3. Cost Spike Check**
+
 ```sql
 SELECT template_version, AVG(cost_usd) as avg_cost
 FROM ai_generation_history
@@ -252,12 +264,14 @@ GROUP BY template_version;
 Use the comprehensive queries from `aiABTestQueries.sql`:
 
 **Query #4: Head-to-Head Comparison**
+
 ```sql
 -- Run the detailed A/B comparison query
 -- (See aiABTestQueries.sql query #4)
 ```
 
 **Key Metrics to Review:**
+
 - Sample size (both versions > 1,000?)
 - Average rating (improvement > 0.3?)
 - Cost delta (within ±10%?)
@@ -267,6 +281,7 @@ Use the comprehensive queries from `aiABTestQueries.sql`:
 ### Ongoing Monitoring (During Test Period)
 
 **Daily Dashboard Check:**
+
 - Visit `/admin/ai-monitoring`
 - Check A/B test section
 - Look for red flags:
@@ -282,6 +297,7 @@ Use the comprehensive queries from `aiABTestQueries.sql`:
 ### When to Promote Winner (v1.1.0 Wins) ✅
 
 All of the following must be true:
+
 1. ✅ Minimum data collected: >1,000 generations AND >7 days
 2. ✅ Rating improvement: +0.3 or higher
 3. ✅ Cost within bounds: <10% increase (unless expected)
@@ -294,6 +310,7 @@ All of the following must be true:
 ### When to Revert (v1.0.0 Wins or No Clear Winner) ❌
 
 Any of the following are true:
+
 1. ❌ No significant improvement: Rating change < 0.2
 2. ❌ Unacceptable cost increase: >20% increase
 3. ❌ Performance degradation: >30% latency increase
@@ -404,6 +421,7 @@ SELECT pg_notify('ai_alert', 'Emergency rollback: policy_suggestion v1.1.0 → v
 **Problem:** Changed both the prompt AND the model version → can't isolate which caused improvement/regression
 
 **Solution:** Test one variable at a time
+
 - Test 1: New prompt with same model
 - Test 2: New model with proven prompt
 
@@ -452,6 +470,7 @@ SELECT pg_notify('ai_alert', 'Emergency rollback: policy_suggestion v1.1.0 → v
 **Hypothesis:** Adding specific citation requirements will reduce "too_generic" feedback
 
 **Setup:**
+
 - Traffic: 80% v1.0.0, 20% v1.1.0
 - Duration: 10 days
 - Generations: v1.0.0 (4,200), v1.1.0 (1,100)
@@ -473,6 +492,7 @@ SELECT pg_notify('ai_alert', 'Emergency rollback: policy_suggestion v1.1.0 → v
 **Hypothesis:** Lowering temperature from 0.3 → 0.1 will improve consistency
 
 **Setup:**
+
 - Traffic: 80% v1.0.0 (temp=0.3), 20% v1.1.0 (temp=0.1)
 - Duration: 7 days
 - Generations: v1.0.0 (3,800), v1.1.0 (950)
@@ -494,6 +514,7 @@ SELECT pg_notify('ai_alert', 'Emergency rollback: policy_suggestion v1.1.0 → v
 **Hypothesis:** gpt-4o-2024-11-20 will perform better than gpt-4o-2024-08-06
 
 **Setup:**
+
 - Traffic: 80% old model, 20% new model
 - Duration: 7 days
 - Generations: Old (4,100), New (1,050)
@@ -518,6 +539,7 @@ SELECT pg_notify('ai_alert', 'Emergency rollback: policy_suggestion v1.1.0 → v
 ## Quick Reference
 
 ### Pre-Test Checklist
+
 - [ ] Hypothesis documented
 - [ ] Success criteria defined
 - [ ] Traffic split chosen
@@ -525,12 +547,14 @@ SELECT pg_notify('ai_alert', 'Emergency rollback: policy_suggestion v1.1.0 → v
 - [ ] Team notified
 
 ### During Test Checklist
+
 - [ ] Daily error rate check
 - [ ] Daily cost check
 - [ ] Weekly metrics review
 - [ ] Document any anomalies
 
 ### Post-Test Checklist
+
 - [ ] Minimum data collected (1,000+ gens, 7+ days)
 - [ ] Success criteria met
 - [ ] Winner determined using weighted scoring
@@ -551,6 +575,7 @@ SELECT pg_notify('ai_alert', 'Emergency rollback: policy_suggestion v1.1.0 → v
 ## Appendix: Statistical Formulas
 
 ### Weighted Score Calculation
+
 ```
 Score = (rating/5 × 40%) + (cost_efficiency × 30%) + (latency_efficiency × 20%) + (positive_rate/100 × 10%)
 
@@ -560,6 +585,7 @@ Where:
 ```
 
 ### Minimum Sample Size (Simplified)
+
 ```
 n = (Z × σ / E)²
 

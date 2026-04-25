@@ -6,9 +6,29 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Building2, Ban, CheckCircle, RefreshCw, Save, Search, Settings, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -58,7 +78,11 @@ function AccountDetailsDialog({ open, onOpenChange, account }: AccountDetailsDia
 
   const suspendMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest("POST", `/api/admin/billing/accounts/${account?.id}/suspend`, {});
+      const response = await apiRequest(
+        "POST",
+        `/api/admin/billing/accounts/${account?.id}/suspend`,
+        {},
+      );
       return response.json();
     },
     onSuccess: () => {
@@ -73,7 +97,11 @@ function AccountDetailsDialog({ open, onOpenChange, account }: AccountDetailsDia
 
   const activateMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest("POST", `/api/admin/billing/accounts/${account?.id}/activate`, {});
+      const response = await apiRequest(
+        "POST",
+        `/api/admin/billing/accounts/${account?.id}/activate`,
+        {},
+      );
       return response.json();
     },
     onSuccess: () => {
@@ -111,7 +139,9 @@ function AccountDetailsDialog({ open, onOpenChange, account }: AccountDetailsDia
             <div>
               <label className="text-sm font-medium">Payment Terms</label>
               <Select value={paymentTerms} onValueChange={setPaymentTerms}>
-                <SelectTrigger data-testid="select-account-payment-terms"><SelectValue /></SelectTrigger>
+                <SelectTrigger data-testid="select-account-payment-terms">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="net-15">Net-15</SelectItem>
                   <SelectItem value="net-30">Net-30</SelectItem>
@@ -122,7 +152,9 @@ function AccountDetailsDialog({ open, onOpenChange, account }: AccountDetailsDia
             <div>
               <label className="text-sm font-medium">Billing Cycle</label>
               <Select value={billingCycle} onValueChange={setBillingCycle}>
-                <SelectTrigger data-testid="select-account-billing-cycle"><SelectValue /></SelectTrigger>
+                <SelectTrigger data-testid="select-account-billing-cycle">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="monthly">Monthly</SelectItem>
                   <SelectItem value="quarterly">Quarterly</SelectItem>
@@ -171,10 +203,17 @@ export function AccountsTab() {
   const [selectedAccount, setSelectedAccount] = useState<BillingAccount | null>(null);
   const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false);
 
-  const { data: accountsRaw, isLoading, isError, refetch } = useQuery<any>({
+  const {
+    data: accountsRaw,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<any>({
     queryKey: ["/api/admin/billing/accounts"],
   });
-  const data: BillingAccount[] = Array.isArray(accountsRaw) ? accountsRaw : (accountsRaw?.data ?? []);
+  const data: BillingAccount[] = Array.isArray(accountsRaw)
+    ? accountsRaw
+    : (accountsRaw?.data ?? []);
 
   const handleViewAccount = (account: BillingAccount) => {
     setSelectedAccount(account);
@@ -192,15 +231,22 @@ export function AccountsTab() {
   }, [data, searchQuery, statusFilter]);
 
   const hasActiveFilters = searchQuery !== "" || statusFilter !== "all";
-  const clearFilters = () => { setSearchQuery(""); setStatusFilter("all"); };
+  const clearFilters = () => {
+    setSearchQuery("");
+    setStatusFilter("all");
+  };
 
   if (isLoading) {
     return (
       <Card>
-        <CardHeader><Skeleton className="h-6 w-32" /></CardHeader>
+        <CardHeader>
+          <Skeleton className="h-6 w-32" />
+        </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}
+            {[...Array(5)].map((_, i) => (
+              <Skeleton key={i} className="h-12 w-full" />
+            ))}
           </div>
         </CardContent>
       </Card>
@@ -210,10 +256,15 @@ export function AccountsTab() {
   if (isError) {
     return (
       <Card>
-        <CardContent className="flex flex-col items-center justify-center py-12 text-muted-foreground" data-testid="accounts-tab-error">
+        <CardContent
+          className="flex flex-col items-center justify-center py-12 text-muted-foreground"
+          data-testid="accounts-tab-error"
+        >
           <Building2 className="h-8 w-8 text-amber-500 mb-3" />
           <p className="text-sm font-medium">Failed to load billing accounts</p>
-          <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>Retry</Button>
+          <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
+            Retry
+          </Button>
         </CardContent>
       </Card>
     );
@@ -250,7 +301,12 @@ export function AccountsTab() {
             </SelectContent>
           </Select>
           {hasActiveFilters && (
-            <Button variant="ghost" size="sm" onClick={clearFilters} data-testid="button-clear-accounts-filters">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearFilters}
+              data-testid="button-clear-accounts-filters"
+            >
               <X className="h-4 w-4 mr-1" /> Clear Filters
             </Button>
           )}
@@ -262,7 +318,9 @@ export function AccountsTab() {
       <Card data-testid="card-billing-accounts">
         <CardHeader>
           <CardTitle>Billing Accounts</CardTitle>
-          <CardDescription>{filteredAccounts.length} of {data?.length || 0} account(s) shown</CardDescription>
+          <CardDescription>
+            {filteredAccounts.length} of {data?.length || 0} account(s) shown
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {filteredAccounts.length > 0 ? (
@@ -295,7 +353,9 @@ export function AccountsTab() {
                       </Badge>
                     </TableCell>
                     <TableCell>{formatCurrency(account.balance)}</TableCell>
-                    <TableCell>{account.lastPaymentDate ? formatDate(account.lastPaymentDate) : "N/A"}</TableCell>
+                    <TableCell>
+                      {account.lastPaymentDate ? formatDate(account.lastPaymentDate) : "N/A"}
+                    </TableCell>
                     <TableCell>
                       <Button
                         variant="ghost"

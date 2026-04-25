@@ -1,6 +1,6 @@
 /**
  * Capacity Service - Enterprise Resilience Metrics
- * 
+ *
  * Provides simulated metrics for:
  * - Throughput and latency
  * - Circuit breaker states
@@ -8,7 +8,10 @@
  * - SLA compliance
  */
 
-import { getAllCircuitBreakers, type CircuitBreakerStatus } from "../automation/automationResilience";
+import {
+  getAllCircuitBreakers,
+  type CircuitBreakerStatus,
+} from "../automation/automationResilience";
 import { connectorRegistry } from "../connectors/connectorRegistry";
 
 const CONNECTOR_REGISTRY = [
@@ -164,8 +167,8 @@ export function getMetrics(): ThroughputMetrics {
   const trend = generateTrendData();
   const currentRps = trend[trend.length - 1].rps;
   const avgRps = Math.round(trend.reduce((sum, t) => sum + t.rps, 0) / trend.length);
-  const peakRps = Math.max(...trend.map(t => t.rps));
-  
+  const peakRps = Math.max(...trend.map((t) => t.rps));
+
   return {
     currentRps,
     peakRps,
@@ -183,11 +186,11 @@ export function getMetrics(): ThroughputMetrics {
 
 export function getCircuitBreakerStates(): ConnectorCircuitBreaker[] {
   const realBreakers = getAllCircuitBreakers();
-  const realBreakerMap = new Map(realBreakers.map(b => [b.id.replace("connector_", ""), b]));
-  
-  return CONNECTOR_REGISTRY.map(connector => {
+  const realBreakerMap = new Map(realBreakers.map((b) => [b.id.replace("connector_", ""), b]));
+
+  return CONNECTOR_REGISTRY.map((connector) => {
     const realBreaker = realBreakerMap.get(connector.id);
-    
+
     if (realBreaker) {
       return {
         id: connector.id,
@@ -201,7 +204,7 @@ export function getCircuitBreakerStates(): ConnectorCircuitBreaker[] {
         isAvailable: realBreaker.isAvailable,
       };
     }
-    
+
     return {
       id: connector.id,
       name: connector.name,
@@ -218,21 +221,53 @@ export function getCircuitBreakerStates(): ConnectorCircuitBreaker[] {
 
 export function getTenantIsolation(): TenantIsolation {
   const activeTenants = 52;
-  
+
   return {
     totalTenants: 156,
     activeTenants,
     isolationVerified: true,
     lastVerification: new Date().toISOString(),
     checks: [
-      { name: "Database Row-Level Security", status: "passed", description: "All tenant data properly isolated at database level" },
-      { name: "API Authentication Boundaries", status: "passed", description: "Cross-tenant API access properly blocked" },
-      { name: "Session Isolation", status: "passed", description: "User sessions cannot access other tenant resources" },
-      { name: "File Storage Isolation", status: "passed", description: "Object storage buckets properly partitioned" },
-      { name: "Encryption Key Separation", status: "passed", description: "Per-tenant encryption keys in use" },
-      { name: "Network Segmentation", status: "passed", description: "Virtual network isolation enforced" },
-      { name: "Audit Log Separation", status: "passed", description: "Tenant audit logs isolated and immutable" },
-      { name: "Rate Limit Isolation", status: "passed", description: "Per-tenant rate limits prevent noisy neighbor" },
+      {
+        name: "Database Row-Level Security",
+        status: "passed",
+        description: "All tenant data properly isolated at database level",
+      },
+      {
+        name: "API Authentication Boundaries",
+        status: "passed",
+        description: "Cross-tenant API access properly blocked",
+      },
+      {
+        name: "Session Isolation",
+        status: "passed",
+        description: "User sessions cannot access other tenant resources",
+      },
+      {
+        name: "File Storage Isolation",
+        status: "passed",
+        description: "Object storage buckets properly partitioned",
+      },
+      {
+        name: "Encryption Key Separation",
+        status: "passed",
+        description: "Per-tenant encryption keys in use",
+      },
+      {
+        name: "Network Segmentation",
+        status: "passed",
+        description: "Virtual network isolation enforced",
+      },
+      {
+        name: "Audit Log Separation",
+        status: "passed",
+        description: "Tenant audit logs isolated and immutable",
+      },
+      {
+        name: "Rate Limit Isolation",
+        status: "passed",
+        description: "Per-tenant rate limits prevent noisy neighbor",
+      },
     ],
     resourceUtilization: Array.from({ length: 10 }, (_, i) => ({
       tenantId: `tenant-${1000 + i}`,
@@ -251,7 +286,7 @@ export function getSlaCompliance(): SlaCompliance {
   let status: "compliant" | "at_risk" | "breached" = "compliant";
   if (currentUptime < 99.9) status = "breached";
   else if (currentUptime < 99.95) status = "at_risk";
-  
+
   return {
     uptimeTarget: 99.9,
     currentUptime: parseFloat(currentUptime.toFixed(3)),
@@ -271,7 +306,7 @@ export function getSlaCompliance(): SlaCompliance {
 
 export function getLoadTestResults(): LoadTestResult[] {
   const now = new Date();
-  
+
   return [
     {
       id: "lt-001",

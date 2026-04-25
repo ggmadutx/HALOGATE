@@ -11,10 +11,7 @@ import {
   resellerManagedClients,
   users,
 } from "@shared/schema";
-import type {
-  PartnerMdfRequest,
-  InsertPartnerMdfRequest,
-} from "@shared/schema-partner-extensions";
+import type { PartnerMdfRequest, InsertPartnerMdfRequest } from "@shared/schema-partner-extensions";
 import { sendEmail } from "./emailService";
 import { nanoid } from "nanoid";
 
@@ -98,9 +95,9 @@ export async function calculatePartnerMdfBudget(partnerId: string): Promise<{
   // MDF rates by tier
   const mdfRates: Record<string, number> = {
     registered: 0.0, // 0%
-    silver: 0.02,    // 2%
-    gold: 0.03,      // 3%
-    platinum: 0.05,  // 5%
+    silver: 0.02, // 2%
+    gold: 0.03, // 3%
+    platinum: 0.05, // 5%
   };
 
   const mdfRate = mdfRates[partnerData.tier] || 0;
@@ -111,15 +108,16 @@ export async function calculatePartnerMdfBudget(partnerId: string): Promise<{
     .where(
       and(
         eq(resellerManagedClients.resellerId, partnerId),
-        eq(resellerManagedClients.status, "active")
-      )
+        eq(resellerManagedClients.status, "active"),
+      ),
     );
 
   const totalMonthlyRevenue = clientRevenue.reduce(
     (sum, client) => sum + (client.monthlyFee || 0),
-    0
+    0,
   );
-  const annualARR = totalMonthlyRevenue > 0 ? totalMonthlyRevenue * 12 : (partnerData.totalRevenue || 0);
+  const annualARR =
+    totalMonthlyRevenue > 0 ? totalMonthlyRevenue * 12 : partnerData.totalRevenue || 0;
 
   const annualMdfBudget = annualARR * mdfRate;
 
@@ -132,14 +130,11 @@ export async function calculatePartnerMdfBudget(partnerId: string): Promise<{
       and(
         eq(partnerMdfRequests.partnerId, partnerId),
         sql`EXTRACT(YEAR FROM ${partnerMdfRequests.submittedAt}) = ${currentYear}`,
-        sql`${partnerMdfRequests.status} IN ('approved', 'completed')`
-      )
+        sql`${partnerMdfRequests.status} IN ('approved', 'completed')`,
+      ),
     );
 
-  const ytdAllocated = allocatedRequests.reduce(
-    (sum, req) => sum + Number(req.amount || 0),
-    0
-  );
+  const ytdAllocated = allocatedRequests.reduce((sum, req) => sum + Number(req.amount || 0), 0);
 
   // Calculate YTD reimbursed
   const reimbursedRequests = await db
@@ -150,14 +145,11 @@ export async function calculatePartnerMdfBudget(partnerId: string): Promise<{
         eq(partnerMdfRequests.partnerId, partnerId),
         sql`EXTRACT(YEAR FROM ${partnerMdfRequests.submittedAt}) = ${currentYear}`,
         eq(partnerMdfRequests.status, "completed"),
-        sql`${partnerMdfRequests.reimbursementAmount} IS NOT NULL`
-      )
+        sql`${partnerMdfRequests.reimbursementAmount} IS NOT NULL`,
+      ),
     );
 
-  const ytdReimbursed = reimbursedRequests.reduce(
-    (sum, req) => sum + Number(req.amount || 0),
-    0
-  );
+  const ytdReimbursed = reimbursedRequests.reduce((sum, req) => sum + Number(req.amount || 0), 0);
 
   const availableBudget = annualMdfBudget - ytdAllocated;
 
@@ -174,9 +166,7 @@ export async function calculatePartnerMdfBudget(partnerId: string): Promise<{
 // CREATE MDF REQUEST
 // ============================================================================
 
-export async function createMdfRequest(
-  input: CreateMdfRequestInput
-): Promise<PartnerMdfRequest> {
+export async function createMdfRequest(input: CreateMdfRequestInput): Promise<PartnerMdfRequest> {
   // Get partner details
   const partner = await db
     .select()
@@ -193,7 +183,7 @@ export async function createMdfRequest(
 
   if (input.requestedAmount > budget.availableBudget) {
     throw new Error(
-      `Requested amount ($${input.requestedAmount}) exceeds available MDF budget ($${budget.availableBudget})`
+      `Requested amount ($${input.requestedAmount}) exceeds available MDF budget ($${budget.availableBudget})`,
     );
   }
 
@@ -230,9 +220,7 @@ export async function createMdfRequest(
 // APPROVE MDF REQUEST
 // ============================================================================
 
-export async function approveMdfRequest(
-  input: ApproveMdfRequestInput
-): Promise<PartnerMdfRequest> {
+export async function approveMdfRequest(input: ApproveMdfRequestInput): Promise<PartnerMdfRequest> {
   // Get request
   const requests = await db
     .select()
@@ -282,9 +270,7 @@ export async function approveMdfRequest(
 // REJECT MDF REQUEST
 // ============================================================================
 
-export async function rejectMdfRequest(
-  input: RejectMdfRequestInput
-): Promise<PartnerMdfRequest> {
+export async function rejectMdfRequest(input: RejectMdfRequestInput): Promise<PartnerMdfRequest> {
   const [updatedRequest] = await db
     .update(partnerMdfRequests)
     .set({
@@ -316,7 +302,7 @@ export async function rejectMdfRequest(
 // ============================================================================
 
 export async function completeMdfRequest(
-  input: CompleteMdfRequestInput
+  input: CompleteMdfRequestInput,
 ): Promise<PartnerMdfRequest> {
   const [updatedRequest] = await db
     .update(partnerMdfRequests)
@@ -349,7 +335,7 @@ export async function completeMdfRequest(
 // ============================================================================
 
 export async function reimburseMdfRequest(
-  input: ReimburseMdfRequestInput
+  input: ReimburseMdfRequestInput,
 ): Promise<PartnerMdfRequest> {
   const [updatedRequest] = await db
     .update(partnerMdfRequests)
@@ -380,9 +366,7 @@ export async function reimburseMdfRequest(
 // GET MDF REQUESTS
 // ============================================================================
 
-export async function getMdfRequestsByPartner(
-  partnerId: string
-): Promise<PartnerMdfRequest[]> {
+export async function getMdfRequestsByPartner(partnerId: string): Promise<PartnerMdfRequest[]> {
   return await db
     .select()
     .from(partnerMdfRequests)
@@ -390,12 +374,10 @@ export async function getMdfRequestsByPartner(
     .orderBy(desc(partnerMdfRequests.submittedAt));
 }
 
-export async function getAllMdfRequests(
-  filters?: {
-    status?: string;
-    partnerId?: string;
-  }
-): Promise<PartnerMdfRequest[]> {
+export async function getAllMdfRequests(filters?: {
+  status?: string;
+  partnerId?: string;
+}): Promise<PartnerMdfRequest[]> {
   let query = db.select().from(partnerMdfRequests);
 
   const conditions = [];
@@ -442,10 +424,7 @@ async function sendMdfSubmittedEmail(partner: any, request: PartnerMdfRequest) {
   });
 }
 
-async function sendMdfAdminNotificationEmail(
-  partner: any,
-  request: PartnerMdfRequest
-) {
+async function sendMdfAdminNotificationEmail(partner: any, request: PartnerMdfRequest) {
   await sendEmail({
     to: "partners@halogate.io", // Admin email
     subject: `New MDF request from ${partner.companyName}`,
@@ -505,10 +484,7 @@ async function sendMdfRejectedEmail(partner: any, request: PartnerMdfRequest) {
   });
 }
 
-async function sendMdfCompletedAdminEmail(
-  partner: any,
-  request: PartnerMdfRequest
-) {
+async function sendMdfCompletedAdminEmail(partner: any, request: PartnerMdfRequest) {
   await sendEmail({
     to: "partners@halogate.io",
     subject: `${partner.companyName} completed MDF activity - reimbursement requested`,

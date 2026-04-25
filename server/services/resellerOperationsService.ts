@@ -123,14 +123,14 @@ class ResellerOperationsService {
 
     // Calculate average days to approval (simplified)
     const approvedWithDates = submissions.filter(
-      (s) => s.status === "approved" && s.createdAt && s.updatedAt
+      (s) => s.status === "approved" && s.createdAt && s.updatedAt,
     );
     const avgDays =
       approvedWithDates.length > 0
         ? approvedWithDates.reduce((sum, s) => {
             const days = Math.floor(
               (new Date(s.updatedAt!).getTime() - new Date(s.createdAt!).getTime()) /
-                (1000 * 60 * 60 * 24)
+                (1000 * 60 * 60 * 24),
             );
             return sum + days;
           }, 0) / approvedWithDates.length
@@ -171,7 +171,7 @@ class ResellerOperationsService {
     const now = new Date();
     const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const recentSubmissions = submissions.filter(
-      (s) => s.createdAt && new Date(s.createdAt) >= firstOfMonth
+      (s) => s.createdAt && new Date(s.createdAt) >= firstOfMonth,
     );
     const paidThisMonth = recentSubmissions.length * avgCommissionPerClient;
 
@@ -210,12 +210,11 @@ class ResellerOperationsService {
     const firstOfYear = new Date(now.getFullYear(), 0, 1);
 
     const dealsClosedThisMonth = submissions.filter(
-      (s) =>
-        s.status === "approved" && s.updatedAt && new Date(s.updatedAt) >= firstOfMonth
+      (s) => s.status === "approved" && s.updatedAt && new Date(s.updatedAt) >= firstOfMonth,
     ).length;
 
     const dealsClosedYTD = submissions.filter(
-      (s) => s.status === "approved" && s.updatedAt && new Date(s.updatedAt) >= firstOfYear
+      (s) => s.status === "approved" && s.updatedAt && new Date(s.updatedAt) >= firstOfYear,
     ).length;
 
     // Calculate revenue (simplified)
@@ -224,10 +223,7 @@ class ResellerOperationsService {
     const revenueGeneratedYTD = dealsClosedYTD * avgRevenuePerDeal;
 
     // Calculate performance score
-    const performanceScore = Math.min(
-      100,
-      (dealsClosedYTD * 10 + revenueGeneratedYTD / 1000) / 2
-    );
+    const performanceScore = Math.min(100, (dealsClosedYTD * 10 + revenueGeneratedYTD / 1000) / 2);
 
     // Get all partners for ranking
     const allPartners = await db.query.resellerPartners.findMany({
@@ -254,15 +250,13 @@ class ResellerOperationsService {
       currentTier = "gold";
       nextTier = "platinum";
       progressToNextTier =
-        ((dealsClosedYTD - tierThresholds.gold) /
-          (tierThresholds.platinum - tierThresholds.gold)) *
+        ((dealsClosedYTD - tierThresholds.gold) / (tierThresholds.platinum - tierThresholds.gold)) *
         100;
     } else if (dealsClosedYTD >= tierThresholds.silver) {
       currentTier = "silver";
       nextTier = "gold";
       progressToNextTier =
-        ((dealsClosedYTD - tierThresholds.silver) /
-          (tierThresholds.gold - tierThresholds.silver)) *
+        ((dealsClosedYTD - tierThresholds.silver) / (tierThresholds.gold - tierThresholds.silver)) *
         100;
     } else {
       currentTier = "bronze";
@@ -280,7 +274,10 @@ class ResellerOperationsService {
       revenueGeneratedYTD,
       performanceScore: Math.round(performanceScore),
       ranking: {
-        position: Math.min(allPartners.findIndex((p) => p.id === partnerId) + 1, allPartners.length),
+        position: Math.min(
+          allPartners.findIndex((p) => p.id === partnerId) + 1,
+          allPartners.length,
+        ),
         totalPartners: allPartners.length,
       },
     };
@@ -381,7 +378,7 @@ class ResellerOperationsService {
         severity: "info",
         title: "Commission Payout Scheduled",
         description: `Your next payout of $${commissions.nextPayoutAmount.toLocaleString()} is scheduled for ${new Date(
-          commissions.nextPayoutDate
+          commissions.nextPayoutDate,
         ).toLocaleDateString()}`,
         actionRequired: false,
       });
@@ -407,7 +404,7 @@ class ResellerOperationsService {
     const expiringCerts = training.certifications.filter((cert) => {
       if (!cert.expiryDate) return false;
       const daysUntilExpiry = Math.floor(
-        (cert.expiryDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+        (cert.expiryDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24),
       );
       return daysUntilExpiry < 30;
     });
@@ -419,7 +416,7 @@ class ResellerOperationsService {
         severity: "warning",
         title: "Certification Expiring Soon",
         description: `Your ${expiringCerts[0].name} certification expires in ${Math.floor(
-          (expiringCerts[0].expiryDate!.getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+          (expiringCerts[0].expiryDate!.getTime() - Date.now()) / (1000 * 60 * 60 * 24),
         )} days`,
         actionRequired: true,
         dueDate: expiringCerts[0].expiryDate,
@@ -514,20 +511,20 @@ class ResellerOperationsService {
     };
 
     return {
-      wallets: { 
-        used: wallets.length, 
-        limit: totalWalletLimit, 
-        status: getStatus(wallets.length, totalWalletLimit) 
+      wallets: {
+        used: wallets.length,
+        limit: totalWalletLimit,
+        status: getStatus(wallets.length, totalWalletLimit),
       },
-      frameworks: { 
-        used: frameworks.length, 
-        limit: totalFrameworkLimit, 
-        status: getStatus(frameworks.length, totalFrameworkLimit) 
+      frameworks: {
+        used: frameworks.length,
+        limit: totalFrameworkLimit,
+        status: getStatus(frameworks.length, totalFrameworkLimit),
       },
-      nodes: { 
-        used: nodes.length, 
-        limit: totalNodeLimit, 
-        status: getStatus(nodes.length, totalNodeLimit) 
+      nodes: {
+        used: nodes.length,
+        limit: totalNodeLimit,
+        status: getStatus(nodes.length, totalNodeLimit),
       },
     };
   }
@@ -538,7 +535,14 @@ class ResellerOperationsService {
   async getClientResourceMetrics(partnerId: string): Promise<ClientResourceMetrics[]> {
     const clients = await db.query.orgProfiles.findMany({
       where: eq(db.query.orgProfiles.resellerPartnerId, partnerId),
-      columns: { id: true, name: true, subscriptionTier: true, walletLimit: true, frameworkLimit: true, nodeLimit: true },
+      columns: {
+        id: true,
+        name: true,
+        subscriptionTier: true,
+        walletLimit: true,
+        frameworkLimit: true,
+        nodeLimit: true,
+      },
     });
 
     if (clients.length === 0) return [];
@@ -546,9 +550,18 @@ class ResellerOperationsService {
     const metrics = await Promise.all(
       clients.map(async (client) => {
         const [wallets, frameworks, nodes] = await Promise.all([
-          db.query.walletProfiles.findMany({ where: eq(db.query.walletProfiles.orgProfileId, client.id) }),
-          db.query.orgFrameworks.findMany({ where: and(eq(db.query.orgFrameworks.orgProfileId, client.id), eq(db.query.orgFrameworks.isActive, true)) }),
-          db.query.dedicatedNodes.findMany({ where: eq(db.query.dedicatedNodes.orgProfileId, client.id) }),
+          db.query.walletProfiles.findMany({
+            where: eq(db.query.walletProfiles.orgProfileId, client.id),
+          }),
+          db.query.orgFrameworks.findMany({
+            where: and(
+              eq(db.query.orgFrameworks.orgProfileId, client.id),
+              eq(db.query.orgFrameworks.isActive, true),
+            ),
+          }),
+          db.query.dedicatedNodes.findMany({
+            where: eq(db.query.dedicatedNodes.orgProfileId, client.id),
+          }),
         ]);
 
         return {
@@ -559,7 +572,7 @@ class ResellerOperationsService {
           frameworks: { used: frameworks.length, limit: client.frameworkLimit || 0 },
           nodes: { used: nodes.length, limit: client.nodeLimit || 0 },
         };
-      })
+      }),
     );
 
     return metrics;
@@ -570,16 +583,16 @@ class ResellerOperationsService {
    */
   async getPartnerDashboardOverview(partnerId: string) {
     const [
-      pipeline, 
-      commissions, 
-      performance, 
-      training, 
-      mdf, 
-      deals, 
+      pipeline,
+      commissions,
+      performance,
+      training,
+      mdf,
+      deals,
       alerts,
       stripeConnected,
       infrastructure,
-      clientMetrics
+      clientMetrics,
     ] = await Promise.all([
       this.getClientPipelineMetrics(partnerId),
       this.getCommissionMetrics(partnerId),
@@ -606,7 +619,10 @@ class ResellerOperationsService {
     }
 
     // Add infrastructure alerts for critical status
-    if (infrastructure.wallets.status === "critical" || infrastructure.nodes.status === "critical") {
+    if (
+      infrastructure.wallets.status === "critical" ||
+      infrastructure.nodes.status === "critical"
+    ) {
       alerts.unshift({
         id: "infra-threshold-critical",
         type: "infrastructure",

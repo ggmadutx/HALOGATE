@@ -49,12 +49,7 @@ export async function searchPoliciesForPalette(
     ilike(policies.description, p),
   );
   const where = orgFilter ? and(orgFilter, matchFilter) : matchFilter;
-  return db
-    .select()
-    .from(policies)
-    .where(where)
-    .orderBy(asc(policies.title))
-    .limit(opts.limit);
+  return db.select().from(policies).where(where).orderBy(asc(policies.title)).limit(opts.limit);
 }
 
 export async function searchDsarRequestsForPalette(
@@ -101,17 +96,9 @@ export async function searchIncidentsForPalette(
 ): Promise<Incident[]> {
   const p = pattern(opts.needle);
   const orgFilter = buildOrgFilter(incidents.orgProfileId, opts.orgIds);
-  const matchFilter = or(
-    ilike(incidents.title, p),
-    ilike(incidents.description, p),
-  );
+  const matchFilter = or(ilike(incidents.title, p), ilike(incidents.description, p));
   const where = orgFilter ? and(orgFilter, matchFilter) : matchFilter;
-  return db
-    .select()
-    .from(incidents)
-    .where(where)
-    .orderBy(asc(incidents.title))
-    .limit(opts.limit);
+  return db.select().from(incidents).where(where).orderBy(asc(incidents.title)).limit(opts.limit);
 }
 
 export async function searchPrivacyControlsForPalette(

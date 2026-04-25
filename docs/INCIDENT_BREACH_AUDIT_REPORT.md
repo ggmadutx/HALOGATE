@@ -1,4 +1,5 @@
 # Incident & Breach Management Audit Report
+
 **Date:** 2026-01-17
 **Customer Onboarding:** 2 weeks
 **Status:** CRITICAL ISSUES FOUND - IMMEDIATE ACTION REQUIRED
@@ -8,6 +9,7 @@
 ## Executive Summary
 
 ### Critical Findings
+
 1. **BROKEN: Incident Creation API** - Frontend mutations don't connect to backend
 2. **BROKEN: Breach Incident Creation API** - Frontend mutations don't connect to backend
 3. **MISSING: Timeline Management** - No POST endpoint to create timeline entries
@@ -19,6 +21,7 @@
 9. **PARTIALLY WORKING: NCA Reporting** - Backend exists but needs frontend connection
 
 ### Working Features
+
 ✅ Breach SLA Monitoring (72-hour GDPR deadline tracking)
 ✅ Breach notification requirements database
 ✅ Multi-jurisdiction notification tracking
@@ -33,9 +36,11 @@
 ### 1. Incident Tracking (CRITICAL ISSUES)
 
 #### Feature: Incident Creation
+
 **Status:** ❌ BROKEN
 **Location:** `/home/runner/workspace/client/src/pages/Incidents.tsx`
 **Issue:**
+
 ```typescript
 // Lines 73-86: Mutation doesn't call API
 const createMutation = useMutation({
@@ -50,13 +55,14 @@ const createMutation = useMutation({
 **Severity:** CRITICAL - Core functionality broken
 
 **Fix Required:**
+
 ```typescript
 const createMutation = useMutation({
   mutationFn: async (data: InsertIncident) => {
-    return await apiRequest.post('/api/incidents', data);
+    return await apiRequest.post("/api/incidents", data);
   },
   onSuccess: () => {
-    queryClient.invalidateQueries({ queryKey: ['/api/incidents'] });
+    queryClient.invalidateQueries({ queryKey: ["/api/incidents"] });
     setIsCreateDialogOpen(false);
     form.reset();
     toast({
@@ -68,9 +74,11 @@ const createMutation = useMutation({
 ```
 
 #### Feature: Incident Resolution
+
 **Status:** ❌ BROKEN
 **Location:** `/home/runner/workspace/client/src/pages/Incidents.tsx`
 **Issue:**
+
 ```typescript
 // Lines 88-99: Resolve mutation doesn't call API
 const resolveMutation = useMutation({
@@ -81,17 +89,18 @@ const resolveMutation = useMutation({
 ```
 
 **Fix Required:**
+
 ```typescript
 const resolveMutation = useMutation({
   mutationFn: async ({ id, lessonsLearned }: { id: string; lessonsLearned: string }) => {
     return await apiRequest.patch(`/api/incidents/${id}`, {
-      status: 'resolved',
+      status: "resolved",
       resolvedAt: new Date().toISOString(),
-      lessonsLearned
+      lessonsLearned,
     });
   },
   onSuccess: () => {
-    queryClient.invalidateQueries({ queryKey: ['/api/incidents'] });
+    queryClient.invalidateQueries({ queryKey: ["/api/incidents"] });
     toast({
       title: "Incident Resolved",
       description: "The incident has been closed.",
@@ -101,6 +110,7 @@ const resolveMutation = useMutation({
 ```
 
 #### Feature: Incident Assignment
+
 **Status:** ❌ MISSING
 **Issue:** No UI or API to assign incidents to users
 **Impact:** Cannot delegate incident response
@@ -111,9 +121,11 @@ const resolveMutation = useMutation({
 ### 2. Breach Management (PARTIALLY WORKING)
 
 #### Feature: Breach Incident Creation
+
 **Status:** ❌ BROKEN
 **Location:** `/home/runner/workspace/client/src/pages/BreachManagement.tsx`
 **Issue:**
+
 ```typescript
 // Lines 368-381: Mutation doesn't call API
 const createMutation = useMutation({
@@ -124,17 +136,18 @@ const createMutation = useMutation({
 ```
 
 **Fix Required:**
+
 ```typescript
 const createMutation = useMutation({
   mutationFn: async (data: IncidentFormValues) => {
     const incidentNumber = generateIncidentNumber();
-    return await apiRequest.post('/api/enterprise/breach-incidents', {
+    return await apiRequest.post("/api/enterprise/breach-incidents", {
       ...data,
       incidentNumber,
     });
   },
   onSuccess: () => {
-    queryClient.invalidateQueries({ queryKey: ['/api/enterprise/breach-incidents'] });
+    queryClient.invalidateQueries({ queryKey: ["/api/enterprise/breach-incidents"] });
     setIsCreateDialogOpen(false);
     form.reset();
     toast({
@@ -146,9 +159,11 @@ const createMutation = useMutation({
 ```
 
 #### Feature: Breach Update/Status Change
+
 **Status:** ❌ BROKEN
 **Location:** `/home/runner/workspace/client/src/pages/BreachManagement.tsx`
 **Issue:**
+
 ```typescript
 // Lines 383-395: Update mutation doesn't call API
 const updateMutation = useMutation({
@@ -159,13 +174,14 @@ const updateMutation = useMutation({
 ```
 
 **Fix Required:**
+
 ```typescript
 const updateMutation = useMutation({
   mutationFn: async ({ id, data }: { id: string; data: Partial<IncidentFormValues> }) => {
     return await apiRequest.patch(`/api/enterprise/breach-incidents/${id}`, data);
   },
   onSuccess: () => {
-    queryClient.invalidateQueries({ queryKey: ['/api/enterprise/breach-incidents'] });
+    queryClient.invalidateQueries({ queryKey: ["/api/enterprise/breach-incidents"] });
     setSelectedIncident(null);
     toast({
       title: "Incident Updated",
@@ -176,9 +192,11 @@ const updateMutation = useMutation({
 ```
 
 #### Feature: Breach Notification Requirements Seeding
+
 **Status:** ❌ BROKEN
 **Location:** `/home/runner/workspace/client/src/pages/BreachManagement.tsx`
 **Issue:**
+
 ```typescript
 // Lines 397-408: Seed mutation doesn't call API
 const seedMutation = useMutation({
@@ -189,13 +207,16 @@ const seedMutation = useMutation({
 ```
 
 **Fix Required:**
+
 ```typescript
 const seedMutation = useMutation({
   mutationFn: async () => {
-    return await apiRequest.post('/api/enterprise/breach-notification-requirements/seed');
+    return await apiRequest.post("/api/enterprise/breach-notification-requirements/seed");
   },
   onSuccess: () => {
-    queryClient.invalidateQueries({ queryKey: ['/api/enterprise/breach-notification-requirements'] });
+    queryClient.invalidateQueries({
+      queryKey: ["/api/enterprise/breach-notification-requirements"],
+    });
     toast({
       title: "Requirements Seeded",
       description: "Default breach notification requirements have been loaded.",
@@ -205,9 +226,11 @@ const seedMutation = useMutation({
 ```
 
 #### Feature: 72-Hour GDPR Deadline Tracking
+
 **Status:** ✅ WORKING
 **Location:** Backend SLA monitoring service
 **Notes:**
+
 - Automated monitoring every 15 minutes
 - Escalation alerts at 48h, 60h, 68h, 72h
 - Real-time deadline countdown
@@ -218,12 +241,14 @@ const seedMutation = useMutation({
 ### 3. Timeline Management (CRITICAL MISSING)
 
 #### Feature: Timeline Event Creation
+
 **Status:** ❌ MISSING
 **Backend API:** EXISTS at `/api/mica-dora/incidents/:id/timeline` (POST)
 **Frontend:** MISSING - No UI to create timeline events
 **Database:** Table `incident_timeline` exists with proper schema
 
 **Fix Required:**
+
 1. Create timeline event creation UI
 2. Add timeline event form with:
    - Timestamp (auto or manual)
@@ -234,11 +259,13 @@ const seedMutation = useMutation({
 3. Connect to POST endpoint
 
 #### Feature: Timeline Export
+
 **Status:** ❌ MISSING
 **Issue:** No export functionality for incident timeline
 **Priority:** HIGH (required for regulatory reporting)
 
 **Fix Required:**
+
 1. Add "Export Timeline" button
 2. Generate PDF/CSV with:
    - Chronological event list
@@ -252,27 +279,33 @@ const seedMutation = useMutation({
 ### 4. Breach Notifications (PARTIALLY WORKING)
 
 #### Feature: Authority Notification Tracking
+
 **Status:** ✅ WORKING
 **Notes:**
+
 - Can mark when authority was notified
 - Can capture authority reference number
 - Deadline countdown working
 - Multi-jurisdiction support
 
 #### Feature: Individual Notification Tracking
+
 **Status:** ✅ WORKING
 **Notes:**
+
 - Can mark when individuals were notified
 - Can capture notification method
 - Tracks notification requirements
 
 #### Feature: NCA Notification Workflow
+
 **Status:** ⚠️ PARTIALLY WORKING
 **Backend API:** EXISTS at `/api/mica-dora/incidents/:id/nca-submit` (POST)
 **Frontend:** MISSING proper integration
 **Issue:** MiCA/DORA specific, not connected to general breach management
 
 **Fix Required:**
+
 1. Add "Notify Regulator" button to breach detail view
 2. Create notification submission form:
    - Select regulatory authority
@@ -282,11 +315,13 @@ const seedMutation = useMutation({
 3. Track submission status
 
 #### Feature: Public Notification
+
 **Status:** ❌ MISSING
 **Issue:** No workflow for public breach notifications
 **Priority:** HIGH (required for high-risk breaches)
 
 **Fix Required:**
+
 1. Add "Public Notification Required" toggle
 2. Create public notification template
 3. Track publication date and channels
@@ -297,6 +332,7 @@ const seedMutation = useMutation({
 ### 5. Incident Response Plans (CRITICAL MISSING)
 
 #### Feature: Playbook Execution
+
 **Status:** ❌ MISSING
 **Database:** No `incident_playbooks` table
 **Frontend:** No playbook execution UI
@@ -305,6 +341,7 @@ const seedMutation = useMutation({
 **Fix Required:**
 
 1. **Create Database Tables:**
+
 ```sql
 CREATE TABLE incident_response_playbooks (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -365,6 +402,7 @@ CREATE TABLE incident_tasks (
 ### 6. Root Cause Analysis (MISSING)
 
 #### Feature: RCA Workflow
+
 **Status:** ❌ MISSING
 **Database:** Field exists (`lessonsLearned` in incidents table)
 **Frontend:** No structured RCA interface
@@ -373,6 +411,7 @@ CREATE TABLE incident_tasks (
 **Fix Required:**
 
 1. **Add RCA Fields to Database:**
+
 ```sql
 ALTER TABLE incidents ADD COLUMN root_cause_category VARCHAR;
 ALTER TABLE incidents ADD COLUMN root_cause_description TEXT;
@@ -403,6 +442,7 @@ ALTER TABLE incidents ADD COLUMN rca_completed_by UUID REFERENCES users(id);
 ### 7. Post-Incident Review (MISSING)
 
 #### Feature: Lessons Learned Capture
+
 **Status:** ❌ MISSING
 **Database:** Field exists (`lessonsLearned` text field)
 **Frontend:** No structured capture interface
@@ -411,6 +451,7 @@ ALTER TABLE incidents ADD COLUMN rca_completed_by UUID REFERENCES users(id);
 **Fix Required:**
 
 1. **Enhance Database Schema:**
+
 ```sql
 CREATE TABLE incident_reviews (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -449,6 +490,7 @@ CREATE TABLE incident_reviews (
 ## Critical API Fixes Required
 
 ### Fix 1: Connect Incident Creation to Backend
+
 **File:** `/home/runner/workspace/client/src/pages/Incidents.tsx`
 **Lines:** 73-86
 
@@ -456,7 +498,7 @@ CREATE TABLE incident_reviews (
 // BEFORE (BROKEN)
 const createMutation = useMutation({
   mutationFn: async (data: InsertIncident) => {
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
     return { success: true, data };
   },
   // ...
@@ -465,10 +507,10 @@ const createMutation = useMutation({
 // AFTER (WORKING)
 const createMutation = useMutation({
   mutationFn: async (data: InsertIncident) => {
-    return await apiRequest.post('/api/incidents', data);
+    return await apiRequest.post("/api/incidents", data);
   },
   onSuccess: () => {
-    queryClient.invalidateQueries({ queryKey: ['/api/incidents'] });
+    queryClient.invalidateQueries({ queryKey: ["/api/incidents"] });
     setIsCreateDialogOpen(false);
     form.reset();
     toast({
@@ -487,6 +529,7 @@ const createMutation = useMutation({
 ```
 
 ### Fix 2: Connect Breach Creation to Backend
+
 **File:** `/home/runner/workspace/client/src/pages/BreachManagement.tsx`
 **Lines:** 368-381
 
@@ -494,7 +537,7 @@ const createMutation = useMutation({
 // BEFORE (BROKEN)
 const createMutation = useMutation({
   mutationFn: async (data: IncidentFormValues) => {
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
     return { success: true, data: { ...data, incidentNumber: generateIncidentNumber() } };
   },
   // ...
@@ -504,13 +547,13 @@ const createMutation = useMutation({
 const createMutation = useMutation({
   mutationFn: async (data: IncidentFormValues) => {
     const incidentNumber = generateIncidentNumber();
-    return await apiRequest.post('/api/enterprise/breach-incidents', {
+    return await apiRequest.post("/api/enterprise/breach-incidents", {
       ...data,
       incidentNumber,
     });
   },
   onSuccess: () => {
-    queryClient.invalidateQueries({ queryKey: ['/api/enterprise/breach-incidents'] });
+    queryClient.invalidateQueries({ queryKey: ["/api/enterprise/breach-incidents"] });
     setIsCreateDialogOpen(false);
     form.reset();
     toast({
@@ -529,6 +572,7 @@ const createMutation = useMutation({
 ```
 
 ### Fix 3: Add Breach Notification Requirements Seed Endpoint
+
 **Backend:** Endpoint exists at `/api/enterprise/breach-notification-requirements/seed`
 **Status:** Needs verification and frontend connection
 
@@ -539,6 +583,7 @@ const createMutation = useMutation({
 ### Critical Workflows to Test Before Customer Onboarding
 
 #### Workflow 1: Create Incident → Assess Severity → Notify → Remediate → Close
+
 - [ ] **Step 1:** Create new incident via UI
   - Verify data is persisted to database
   - Check incident appears in incident list
@@ -563,6 +608,7 @@ const createMutation = useMutation({
 **Current Status:** ❌ WILL FAIL - Incident creation broken
 
 #### Workflow 2: Breach Notification Within 72 Hours
+
 - [ ] **Step 1:** Create breach incident
   - Record discovery date/time
   - Select affected jurisdictions (GDPR)
@@ -584,6 +630,7 @@ const createMutation = useMutation({
 **Current Status:** ❌ WILL FAIL - Breach creation broken, notification workflow incomplete
 
 #### Workflow 3: Multi-Jurisdictional Notification
+
 - [ ] **Step 1:** Create breach affecting multiple jurisdictions
   - Select: GDPR (EU), UK GDPR, CCPA (California)
   - Verify each jurisdiction shows separate deadline
@@ -603,11 +650,13 @@ const createMutation = useMutation({
 ## High-Priority Missing Features
 
 ### 1. Timeline Event Creation
+
 **Priority:** CRITICAL
 **Reason:** Required for audit trail and regulatory compliance
 **Estimate:** 4-8 hours
 
 **Tasks:**
+
 - [ ] Add timeline event creation UI to incident detail page
 - [ ] Create form for logging events (timestamp, action, description)
 - [ ] Connect to POST `/api/mica-dora/incidents/:id/timeline`
@@ -615,11 +664,13 @@ const createMutation = useMutation({
 - [ ] Add manual event logging for user actions
 
 ### 2. Evidence Collection
+
 **Priority:** CRITICAL
 **Reason:** Required for regulatory reporting and audit defense
 **Estimate:** 6-10 hours
 
 **Tasks:**
+
 - [ ] Add evidence upload UI to incident detail page
 - [ ] Create form for evidence metadata (title, type, source)
 - [ ] Implement file upload with hash generation (SHA-256)
@@ -628,11 +679,13 @@ const createMutation = useMutation({
 - [ ] Add chain of custody tracking
 
 ### 3. Task Assignment
+
 **Priority:** HIGH
 **Reason:** Required for coordinated incident response
 **Estimate:** 6-10 hours
 
 **Tasks:**
+
 - [ ] Create incident_tasks database table
 - [ ] Add task creation API endpoint
 - [ ] Build task assignment UI
@@ -641,11 +694,13 @@ const createMutation = useMutation({
 - [ ] Add task dashboard/kanban view
 
 ### 4. Playbook Execution
+
 **Priority:** HIGH
 **Reason:** Ensures consistent, repeatable incident response
 **Estimate:** 12-20 hours
 
 **Tasks:**
+
 - [ ] Create playbook database tables (playbooks, executions, tasks)
 - [ ] Seed default playbooks (data breach, ransomware, etc.)
 - [ ] Build playbook library UI
@@ -654,11 +709,13 @@ const createMutation = useMutation({
 - [ ] Auto-generate tasks from playbook steps
 
 ### 5. Root Cause Analysis
+
 **Priority:** MEDIUM
 **Reason:** Required for continuous improvement and prevention
 **Estimate:** 8-12 hours
 
 **Tasks:**
+
 - [ ] Add RCA fields to database (root cause, contributing factors)
 - [ ] Create RCA wizard UI (5 Whys, Fishbone diagram)
 - [ ] Add corrective/preventive actions tracking
@@ -666,11 +723,13 @@ const createMutation = useMutation({
 - [ ] Link to action item system
 
 ### 6. Post-Incident Review
+
 **Priority:** MEDIUM
 **Reason:** Captures lessons learned for process improvement
 **Estimate:** 6-10 hours
 
 **Tasks:**
+
 - [ ] Create incident_reviews database table
 - [ ] Build review meeting scheduler
 - [ ] Add retrospective form (went well/wrong, lessons learned)
@@ -683,6 +742,7 @@ const createMutation = useMutation({
 ## Backend API Coverage
 
 ### Existing and Working ✅
+
 - `GET /api/incidents` - List all incidents
 - `GET /api/incident/:id` - Get incident details
 - `POST /api/incidents` - Create incident (BACKEND WORKS, FRONTEND BROKEN)
@@ -697,6 +757,7 @@ const createMutation = useMutation({
 - `GET /api/enterprise/breach-incidents/sla/report` - Generate SLA report
 
 ### Missing Endpoints ❌
+
 - `POST /api/incidents/:id/timeline` - Add timeline event (generic incidents)
 - `POST /api/incidents/:id/evidence` - Upload evidence (generic incidents)
 - `POST /api/incidents/:id/tasks` - Create task assignment
@@ -712,6 +773,7 @@ const createMutation = useMutation({
 ## Immediate Actions Required (Pre-Launch)
 
 ### Day 1 (Today) - CRITICAL FIXES
+
 1. **Fix Incident Creation API Connection** (2 hours)
    - Update Incidents.tsx mutations to call backend
    - Add error handling
@@ -731,6 +793,7 @@ const createMutation = useMutation({
 **Total: 6 hours**
 
 ### Day 2-3 - HIGH PRIORITY FEATURES
+
 4. **Add Timeline Event Creation** (8 hours)
    - Build UI component
    - Connect to backend (if exists) or create endpoint
@@ -752,6 +815,7 @@ const createMutation = useMutation({
 **Total: 24 hours**
 
 ### Week 2 - MEDIUM PRIORITY
+
 7. **Add Playbook Execution** (20 hours)
 8. **Add Root Cause Analysis** (12 hours)
 9. **Add Post-Incident Review** (10 hours)
@@ -759,6 +823,7 @@ const createMutation = useMutation({
 **Total: 42 hours**
 
 ### Before Customer Launch
+
 10. **End-to-End Testing** (8 hours)
 11. **Documentation** (4 hours)
 12. **Training Materials** (4 hours)
@@ -800,6 +865,7 @@ const createMutation = useMutation({
    - **Operational Risk:** Extended incident duration
 
 ### Recommendation
+
 **DO NOT LAUNCH** until Day 1 critical fixes are completed and tested.
 
 ---
@@ -809,6 +875,7 @@ const createMutation = useMutation({
 The Incident & Breach Management module has **critical broken functionality** that will prevent customers from using core features. The backend infrastructure is mostly complete, but frontend mutations are not connected to the backend APIs, causing data persistence failures.
 
 **Minimum Viable Launch Requirements:**
+
 1. ✅ Fix incident creation mutations (Day 1)
 2. ✅ Fix breach creation mutations (Day 1)
 3. ✅ Test end-to-end workflows (Day 1)
@@ -824,6 +891,7 @@ The Incident & Breach Management module has **critical broken functionality** th
 ## Appendix: Backend Database Schema
 
 ### Incidents Table (Working)
+
 ```sql
 CREATE TABLE incidents (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -846,6 +914,7 @@ CREATE TABLE incidents (
 ```
 
 ### Breach Incidents Table (Working)
+
 ```sql
 CREATE TABLE breach_incidents (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -883,6 +952,7 @@ CREATE TABLE breach_incidents (
 ```
 
 ### Incident Timeline Table (Working - MiCA/DORA)
+
 ```sql
 CREATE TABLE incident_timeline (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -900,6 +970,7 @@ CREATE TABLE incident_timeline (
 ```
 
 ### Incident Evidence Table (Working - MiCA/DORA)
+
 ```sql
 CREATE TABLE incident_evidence (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

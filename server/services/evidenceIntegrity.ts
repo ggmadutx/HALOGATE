@@ -1,9 +1,9 @@
-import crypto from 'crypto';
-import { db } from '../db';
-import { evidenceItems, chainEvidence as chainEvidenceTable } from '@shared/schema';
-import { eq, and, desc, isNull, sql } from 'drizzle-orm';
-import { testnetAnchorService } from './testnetAnchor';
-import { logger } from '../logger';
+import crypto from "crypto";
+import { db } from "../db";
+import { evidenceItems, chainEvidence as chainEvidenceTable } from "@shared/schema";
+import { eq, and, desc, isNull, sql } from "drizzle-orm";
+import { testnetAnchorService } from "./testnetAnchor";
+import { logger } from "../logger";
 
 interface AttestationResult {
   success: boolean;
@@ -83,21 +83,21 @@ class EvidenceIntegrityService {
     status?: string | null;
   }): string {
     const canonical = JSON.stringify({
-      description: evidenceData.description || '',
-      documentType: evidenceData.documentType || '',
-      fileName: evidenceData.fileName || '',
-      fileUrl: evidenceData.fileUrl || '',
-      status: evidenceData.status || '',
+      description: evidenceData.description || "",
+      documentType: evidenceData.documentType || "",
+      fileName: evidenceData.fileName || "",
+      fileUrl: evidenceData.fileUrl || "",
+      status: evidenceData.status || "",
       tags: (evidenceData.tags || []).slice().sort(),
-      title: evidenceData.title || '',
+      title: evidenceData.title || "",
     });
-    return crypto.createHash('sha256').update(canonical).digest('hex');
+    return crypto.createHash("sha256").update(canonical).digest("hex");
   }
 
   async attestEvidence(
     evidenceId: string,
     orgProfileId: string,
-    network: string = 'ethereum-sepolia'
+    network: string = "ethereum-sepolia",
   ): Promise<AttestationResult> {
     try {
       const [evidence] = await db
@@ -106,7 +106,7 @@ class EvidenceIntegrityService {
         .where(and(eq(evidenceItems.id, evidenceId), eq(evidenceItems.orgProfileId, orgProfileId)));
 
       if (!evidence) {
-        return { success: false, contentHash: '', error: 'Evidence item not found' };
+        return { success: false, contentHash: "", error: "Evidence item not found" };
       }
 
       const contentHash = this.computeContentHash({
@@ -125,8 +125,8 @@ class EvidenceIntegrityService {
         .where(
           and(
             eq(evidenceItems.orgProfileId, orgProfileId),
-            eq(evidenceItems.attestationStatus, 'anchored')
-          )
+            eq(evidenceItems.attestationStatus, "anchored"),
+          ),
         )
         .orderBy(desc(evidenceItems.attestedAt))
         .limit(1);
@@ -138,39 +138,41 @@ class EvidenceIntegrityService {
         .set({
           contentHash,
           previousHash,
-          attestationStatus: 'pending',
+          attestationStatus: "pending",
           updatedAt: new Date(),
         })
         .where(and(eq(evidenceItems.id, evidenceId), eq(evidenceItems.orgProfileId, orgProfileId)));
 
       const anchorResult = await testnetAnchorService.anchorEvidence(
-        'audit_trail',
+        "audit_trail",
         {
-          type: 'evidence_attestation',
+          type: "evidence_attestation",
           dataHash: contentHash,
           timestamp: Date.now(),
           evidenceId,
           orgProfileId,
           previousHash,
         },
-        network as any
+        network as any,
       );
 
       if (!anchorResult) {
         await db
           .update(evidenceItems)
-          .set({ attestationStatus: 'failed', updatedAt: new Date() })
-          .where(and(eq(evidenceItems.id, evidenceId), eq(evidenceItems.orgProfileId, orgProfileId)));
+          .set({ attestationStatus: "failed", updatedAt: new Date() })
+          .where(
+            and(eq(evidenceItems.id, evidenceId), eq(evidenceItems.orgProfileId, orgProfileId)),
+          );
 
-        logger.warn('[EvidenceIntegrity] Anchoring failed, contentHash preserved', { evidenceId });
-        return { success: false, contentHash, error: 'Anchoring transaction failed' };
+        logger.warn("[EvidenceIntegrity] Anchoring failed, contentHash preserved", { evidenceId });
+        return { success: false, contentHash, error: "Anchoring transaction failed" };
       }
 
       await db
         .update(evidenceItems)
         .set({
           contentHash,
-          attestationStatus: 'anchored',
+          attestationStatus: "anchored",
           attestedAt: new Date(),
           attestationTxHash: anchorResult.txHash,
           attestationNetwork: anchorResult.network,
@@ -183,25 +185,27 @@ class EvidenceIntegrityService {
         await db.insert(chainEvidenceTable).values({
           orgProfileId,
           network: anchorResult.network as any,
-          evidenceType: 'transaction',
+          evidenceType: "transaction",
           dataHash: contentHash,
           blockNumber: anchorResult.blockNumber,
           blockHash: anchorResult.blockHash,
           txHash: anchorResult.txHash,
-          complianceUse: ['evidence_attestation'],
+          complianceUse: ["evidence_attestation"],
           rawPayload: {
             evidenceId,
             explorerUrl: anchorResult.explorerUrl,
             previousHash,
             gasUsed: anchorResult.gasUsed,
           },
-          isVerified: anchorResult.status === 'confirmed',
+          isVerified: anchorResult.status === "confirmed",
         });
       } catch (dbErr: any) {
-        logger.warn('[EvidenceIntegrity] Failed to store chain evidence record', { error: dbErr.message });
+        logger.warn("[EvidenceIntegrity] Failed to store chain evidence record", {
+          error: dbErr.message,
+        });
       }
 
-      logger.info('[EvidenceIntegrity] Evidence attested successfully', {
+      logger.info("[EvidenceIntegrity] Evidence attested successfully", {
         evidenceId,
         txHash: anchorResult.txHash,
         network: anchorResult.network,
@@ -216,8 +220,11 @@ class EvidenceIntegrityService {
         blockNumber: anchorResult.blockNumber,
       };
     } catch (error: any) {
-      logger.error('[EvidenceIntegrity] attestEvidence failed', { evidenceId, error: error.message });
-      return { success: false, contentHash: '', error: error.message };
+      logger.error("[EvidenceIntegrity] attestEvidence failed", {
+        evidenceId,
+        error: error.message,
+      });
+      return { success: false, contentHash: "", error: error.message };
     }
   }
 
@@ -231,10 +238,10 @@ class EvidenceIntegrityService {
       if (!evidence) {
         return {
           verified: false,
-          currentHash: '',
+          currentHash: "",
           storedHash: null,
           match: false,
-          attestationStatus: 'unknown',
+          attestationStatus: "unknown",
         };
       }
 
@@ -252,41 +259,44 @@ class EvidenceIntegrityService {
       const match = storedHash !== null && currentHash === storedHash;
 
       let chainRecordExists = false;
-      if (evidence.attestationStatus === 'anchored' && evidence.attestationTxHash) {
+      if (evidence.attestationStatus === "anchored" && evidence.attestationTxHash) {
         const chainRecords = await db
           .select({ id: chainEvidenceTable.id })
           .from(chainEvidenceTable)
           .where(
             and(
               eq(chainEvidenceTable.orgProfileId, orgProfileId),
-              eq(chainEvidenceTable.dataHash, storedHash!)
-            )
+              eq(chainEvidenceTable.dataHash, storedHash!),
+            ),
           )
           .limit(1);
         chainRecordExists = chainRecords.length > 0;
       }
 
-      const verified = match && (evidence.attestationStatus !== 'anchored' || chainRecordExists);
+      const verified = match && (evidence.attestationStatus !== "anchored" || chainRecordExists);
 
       return {
         verified,
         currentHash,
         storedHash,
         match,
-        attestationStatus: evidence.attestationStatus || 'unattested',
+        attestationStatus: evidence.attestationStatus || "unattested",
         explorerUrl: evidence.attestationExplorerUrl,
         attestedAt: evidence.attestedAt ? evidence.attestedAt.toISOString() : null,
         network: evidence.attestationNetwork || null,
         txHash: evidence.attestationTxHash || null,
       };
     } catch (error: any) {
-      logger.error('[EvidenceIntegrity] verifyEvidence failed', { evidenceId, error: error.message });
+      logger.error("[EvidenceIntegrity] verifyEvidence failed", {
+        evidenceId,
+        error: error.message,
+      });
       return {
         verified: false,
-        currentHash: '',
+        currentHash: "",
         storedHash: null,
         match: false,
-        attestationStatus: 'error',
+        attestationStatus: "error",
       };
     }
   }
@@ -294,7 +304,7 @@ class EvidenceIntegrityService {
   async batchAttest(
     orgProfileId: string,
     evidenceIds: string[],
-    network: string = 'ethereum-sepolia'
+    network: string = "ethereum-sepolia",
   ): Promise<BatchResult> {
     try {
       const items = await db
@@ -303,12 +313,12 @@ class EvidenceIntegrityService {
         .where(
           and(
             eq(evidenceItems.orgProfileId, orgProfileId),
-            sql`${evidenceItems.id} = ANY(${evidenceIds})`
-          )
+            sql`${evidenceItems.id} = ANY(${evidenceIds})`,
+          ),
         );
 
       if (items.length === 0) {
-        return { success: false, merkleRoot: '', count: 0, error: 'No evidence items found' };
+        return { success: false, merkleRoot: "", count: 0, error: "No evidence items found" };
       }
 
       const hashes: string[] = items.map((item) =>
@@ -320,21 +330,21 @@ class EvidenceIntegrityService {
           fileUrl: item.fileUrl,
           tags: item.tags,
           status: item.status,
-        })
+        }),
       );
 
       const { root, proofs } = this.buildMerkleTree(hashes);
 
       const anchorResult = await testnetAnchorService.anchorEvidence(
-        'audit_trail',
+        "audit_trail",
         {
-          type: 'batch_evidence_attestation',
+          type: "batch_evidence_attestation",
           dataHash: root,
           timestamp: Date.now(),
           evidenceCount: items.length,
           orgProfileId,
         },
-        network as any
+        network as any,
       );
 
       for (let i = 0; i < items.length; i++) {
@@ -348,7 +358,7 @@ class EvidenceIntegrityService {
         };
 
         if (anchorResult) {
-          updateData.attestationStatus = 'anchored';
+          updateData.attestationStatus = "anchored";
           updateData.attestedAt = new Date();
           updateData.attestationTxHash = anchorResult.txHash;
           updateData.attestationNetwork = anchorResult.network;
@@ -366,27 +376,29 @@ class EvidenceIntegrityService {
           await db.insert(chainEvidenceTable).values({
             orgProfileId,
             network: anchorResult.network as any,
-            evidenceType: 'transaction',
+            evidenceType: "transaction",
             dataHash: root,
             blockNumber: anchorResult.blockNumber,
             blockHash: anchorResult.blockHash,
             txHash: anchorResult.txHash,
             merkleRoot: root,
-            complianceUse: ['batch_evidence_attestation'],
+            complianceUse: ["batch_evidence_attestation"],
             rawPayload: {
               evidenceIds: items.map((i) => i.id),
               explorerUrl: anchorResult.explorerUrl,
               evidenceCount: items.length,
               gasUsed: anchorResult.gasUsed,
             },
-            isVerified: anchorResult.status === 'confirmed',
+            isVerified: anchorResult.status === "confirmed",
           });
         } catch (dbErr: any) {
-          logger.warn('[EvidenceIntegrity] Failed to store batch chain evidence', { error: dbErr.message });
+          logger.warn("[EvidenceIntegrity] Failed to store batch chain evidence", {
+            error: dbErr.message,
+          });
         }
       }
 
-      logger.info('[EvidenceIntegrity] Batch attestation completed', {
+      logger.info("[EvidenceIntegrity] Batch attestation completed", {
         count: items.length,
         merkleRoot: root,
         txHash: anchorResult?.txHash,
@@ -399,11 +411,11 @@ class EvidenceIntegrityService {
         count: items.length,
         network: anchorResult?.network,
         explorerUrl: anchorResult?.explorerUrl,
-        error: anchorResult ? undefined : 'Anchoring unavailable - hashes computed and stored',
+        error: anchorResult ? undefined : "Anchoring unavailable - hashes computed and stored",
       };
     } catch (error: any) {
-      logger.error('[EvidenceIntegrity] batchAttest failed', { error: error.message });
-      return { success: false, merkleRoot: '', count: 0, error: error.message };
+      logger.error("[EvidenceIntegrity] batchAttest failed", { error: error.message });
+      return { success: false, merkleRoot: "", count: 0, error: error.message };
     }
   }
 
@@ -425,13 +437,13 @@ class EvidenceIntegrityService {
 
       for (const item of items) {
         switch (item.attestationStatus) {
-          case 'anchored':
+          case "anchored":
             anchored++;
             break;
-          case 'pending':
+          case "pending":
             pending++;
             break;
-          case 'failed':
+          case "failed":
             failed++;
             break;
           default:
@@ -454,14 +466,21 @@ class EvidenceIntegrityService {
         lastAttestationAt,
       };
     } catch (error: any) {
-      logger.error('[EvidenceIntegrity] getAttestationStats failed', { error: error.message });
-      return { total: 0, unattested: 0, pending: 0, anchored: 0, failed: 0, lastAttestationAt: null };
+      logger.error("[EvidenceIntegrity] getAttestationStats failed", { error: error.message });
+      return {
+        total: 0,
+        unattested: 0,
+        pending: 0,
+        anchored: 0,
+        failed: 0,
+        lastAttestationAt: null,
+      };
     }
   }
 
   async generateIntegrityManifest(
     orgProfileId: string,
-    evidenceIds?: string[]
+    evidenceIds?: string[],
   ): Promise<IntegrityManifest> {
     try {
       let query = db
@@ -476,8 +495,8 @@ class EvidenceIntegrityService {
           .where(
             and(
               eq(evidenceItems.orgProfileId, orgProfileId),
-              sql`${evidenceItems.id} = ANY(${evidenceIds})`
-            )
+              sql`${evidenceItems.id} = ANY(${evidenceIds})`,
+            ),
           ) as any;
       }
 
@@ -498,7 +517,7 @@ class EvidenceIntegrityService {
       }));
 
       const attestedHashes = items
-        .filter((i) => i.contentHash && i.attestationStatus === 'anchored')
+        .filter((i) => i.contentHash && i.attestationStatus === "anchored")
         .map((i) => i.contentHash!);
 
       let merkleRoot: string | undefined;
@@ -513,7 +532,7 @@ class EvidenceIntegrityService {
         }
       }
 
-      const chainReferences: IntegrityManifest['chainReferences'] = [];
+      const chainReferences: IntegrityManifest["chainReferences"] = [];
       for (const item of items) {
         if (item.contentHash) {
           chainReferences.push({
@@ -534,7 +553,9 @@ class EvidenceIntegrityService {
         chainReferences,
       };
     } catch (error: any) {
-      logger.error('[EvidenceIntegrity] generateIntegrityManifest failed', { error: error.message });
+      logger.error("[EvidenceIntegrity] generateIntegrityManifest failed", {
+        error: error.message,
+      });
       return {
         generatedAt: new Date().toISOString(),
         orgProfileId,
@@ -549,7 +570,7 @@ class EvidenceIntegrityService {
     const proofs = new Map<string, string[]>();
 
     if (hashes.length === 0) {
-      return { root: '', proofs };
+      return { root: "", proofs };
     }
 
     const sorted = [...hashes].sort();
@@ -574,9 +595,9 @@ class EvidenceIntegrityService {
         const right = i + 1 < currentLevel.length ? currentLevel[i + 1] : left;
 
         const parentHash = crypto
-          .createHash('sha256')
+          .createHash("sha256")
           .update(left + right)
-          .digest('hex');
+          .digest("hex");
 
         nextLevel.push(parentHash);
 
@@ -601,12 +622,7 @@ class EvidenceIntegrityService {
     return { root: currentLevel[0], proofs };
   }
 
-  private isDescendant(
-    leaf: string,
-    node: string,
-    _level: string[],
-    _index: number
-  ): boolean {
+  private isDescendant(leaf: string, node: string, _level: string[], _index: number): boolean {
     return leaf === node;
   }
 }

@@ -1,6 +1,6 @@
 /**
  * Async Error Handler and Structured Logging Utilities
- * 
+ *
  * Provides centralized error handling for Express route handlers
  * to prevent unhandled promise rejections from crashing the server.
  */
@@ -42,7 +42,7 @@ export function logError(error: Error | unknown, req: Request, statusCode: numbe
  * and forward them to Express error handling middleware
  */
 export function asyncHandler(
-  fn: (req: Request, res: Response, next: NextFunction) => Promise<any>
+  fn: (req: Request, res: Response, next: NextFunction) => Promise<any>,
 ): RequestHandler {
   return (req: Request, res: Response, next: NextFunction): void => {
     Promise.resolve(fn(req, res, next)).catch((error) => {
@@ -60,10 +60,10 @@ export function errorMiddleware(
   error: Error,
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): void {
   const statusCode = (error as any).statusCode || 500;
-  
+
   logError(error, req, statusCode);
 
   if (res.headersSent) {
@@ -71,9 +71,7 @@ export function errorMiddleware(
   }
 
   res.status(statusCode).json({
-    error: process.env.NODE_ENV === "production" 
-      ? "An unexpected error occurred" 
-      : error.message,
+    error: process.env.NODE_ENV === "production" ? "An unexpected error occurred" : error.message,
     path: req.path,
     timestamp: new Date().toISOString(),
   });

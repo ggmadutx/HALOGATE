@@ -27,10 +27,11 @@ function requireRole(...allowedRoles: string[]): RequestHandler {
     }
 
     // CRITICAL SECURITY FIX: Block deactivated or suspended users
-    if (dbUser.status === 'deactivated' || dbUser.status === 'suspended') {
+    if (dbUser.status === "deactivated" || dbUser.status === "suspended") {
       return res.status(403).json({
         error: "Account access denied",
-        message: "Your account has been deactivated. Please contact your organization administrator."
+        message:
+          "Your account has been deactivated. Please contact your organization administrator.",
       });
     }
 
@@ -56,7 +57,12 @@ Copy the content from the file that was just created or use this:
 ```typescript
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import { getOrCreateSubscription } from "../entitlements";
-import { isRoleAvailableForTier, getMinimumTierForRole, type SubscriptionTier, type UserRole } from "@shared/schema";
+import {
+  isRoleAvailableForTier,
+  getMinimumTierForRole,
+  type SubscriptionTier,
+  type UserRole,
+} from "@shared/schema";
 
 export function requireTierForRole(): RequestHandler {
   return async (req: Request, res: Response, next: NextFunction) => {
@@ -64,7 +70,7 @@ export function requireTierForRole(): RequestHandler {
     if (!dbUser?.role || !dbUser?.orgProfileId) {
       return next();
     }
-    if (dbUser.role === 'halogate_admin' || dbUser.role === 'halogate_support') {
+    if (dbUser.role === "halogate_admin" || dbUser.role === "halogate_support") {
       return next();
     }
     try {
@@ -78,7 +84,7 @@ export function requireTierForRole(): RequestHandler {
           upgradeRequired: true,
           currentTier: tier,
           minimumTier: getMinimumTierForRole(userRole),
-          upgradeUrl: "/billing/upgrade"
+          upgradeUrl: "/billing/upgrade",
         });
       }
       next();
@@ -159,6 +165,7 @@ app.get("/api/capacity/circuit-breakers", isAuthenticated, requirePlatformRole("
 ```
 
 Apply to all 4 capacity endpoints:
+
 - `/api/capacity/circuit-breakers`
 - `/api/capacity/tenant-isolation`
 - `/api/capacity/sla-compliance`
@@ -281,18 +288,21 @@ If issues occur after deployment:
 ## Timeline
 
 ### Day 1 (Today)
+
 - [x] Security audit completed
 - [ ] Critical fixes implemented (requireRole, requirePlatformRole)
 - [ ] Tier validation middleware created
 - [ ] Initial testing
 
 ### Day 2
+
 - [ ] Session cookie fixes
 - [ ] Capacity endpoint protection
 - [ ] Full test suite run
 - [ ] Code review
 
 ### Day 3
+
 - [ ] Deploy to staging
 - [ ] Penetration testing
 - [ ] Documentation updates

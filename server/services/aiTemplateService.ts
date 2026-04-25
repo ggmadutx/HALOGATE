@@ -22,7 +22,11 @@ import { createHash, randomInt } from "crypto";
 import OpenAI from "openai";
 import { cache, CacheKeys, CacheTTL, hashContent } from "../lib/cache";
 import { logger } from "../logger";
-import { validateAIOutput, type ValidationContext, type ValidationResult } from "./aiOutputValidationService";
+import {
+  validateAIOutput,
+  type ValidationContext,
+  type ValidationResult,
+} from "./aiOutputValidationService";
 
 // Lazy-initialize OpenAI to avoid crash when API key is missing
 let openaiClient: OpenAI | null = null;
@@ -53,7 +57,7 @@ export class AiTemplateService {
     if (!this.SUPPORTED_MODELS.includes(modelName)) {
       logger.warn(
         `[AiTemplateService] Non-standard model version: ${modelName}. ` +
-        `Recommended versions: ${this.SUPPORTED_MODELS.join(", ")}`
+          `Recommended versions: ${this.SUPPORTED_MODELS.join(", ")}`,
       );
     }
   }
@@ -67,7 +71,7 @@ export class AiTemplateService {
     // Generate version hash from prompt content
     const contentHash = this.generateVersionHash(
       template.systemPrompt,
-      template.userPromptTemplate
+      template.userPromptTemplate,
     );
 
     const [result] = await db
@@ -80,7 +84,9 @@ export class AiTemplateService {
       })
       .returning();
 
-    logger.info(`[AiTemplateService] Created template ${template.templateName} v${template.version}`);
+    logger.info(
+      `[AiTemplateService] Created template ${template.templateName} v${template.version}`,
+    );
 
     return result;
   }
@@ -93,7 +99,7 @@ export class AiTemplateService {
     const activeTemplates = await db.query.aiPromptTemplates.findMany({
       where: and(
         eq(aiPromptTemplates.templateName, templateName),
-        eq(aiPromptTemplates.status, "active")
+        eq(aiPromptTemplates.status, "active"),
       ),
     });
 
@@ -102,7 +108,7 @@ export class AiTemplateService {
       const testingTemplates = await db.query.aiPromptTemplates.findMany({
         where: and(
           eq(aiPromptTemplates.templateName, templateName),
-          eq(aiPromptTemplates.status, "testing")
+          eq(aiPromptTemplates.status, "testing"),
         ),
       });
 
@@ -154,7 +160,7 @@ export class AiTemplateService {
       modelOverride?: string;
       useCache?: boolean;
       cacheTTL?: number;
-    }
+    },
   ): Promise<{
     content: string;
     template: AiPromptTemplate;
@@ -235,7 +241,11 @@ export class AiTemplateService {
     const content = response.choices[0]?.message?.content || "";
     const usage = response.usage;
     const tokens = usage
-      ? { prompt: usage.prompt_tokens, completion: usage.completion_tokens, total: usage.total_tokens }
+      ? {
+          prompt: usage.prompt_tokens,
+          completion: usage.completion_tokens,
+          total: usage.total_tokens,
+        }
       : undefined;
 
     // Calculate cost
@@ -276,24 +286,28 @@ export class AiTemplateService {
     let validation: ValidationResult | undefined;
     try {
       const validationContext: ValidationContext = {
-        aiService: 'aiTemplateService',
-        contentType: options?.contentType || 'unknown',
+        aiService: "aiTemplateService",
+        contentType: options?.contentType || "unknown",
         contentId: options?.contentId,
         orgProfileId: options?.orgProfileId,
         generationId,
         modelName: modelToUse,
         promptVersion: template.version,
         minWordCount: 20,
-        contentCategory: 'regulatory',
+        contentCategory: "regulatory",
       };
 
       validation = await validateAIOutput(content, validationContext);
-      
-      if (validation.status === 'failed') {
-        logger.warn(`[AiTemplateService] AI output validation failed for template ${templateName}: score=${validation.overallScore}, issues=${validation.qualityIssues.join(', ')}`);
+
+      if (validation.status === "failed") {
+        logger.warn(
+          `[AiTemplateService] AI output validation failed for template ${templateName}: score=${validation.overallScore}, issues=${validation.qualityIssues.join(", ")}`,
+        );
       }
     } catch (err) {
-      logger.error(`[AiTemplateService] Error during AI output validation: ${err instanceof Error ? err.message : 'unknown error'}`);
+      logger.error(
+        `[AiTemplateService] Error during AI output validation: ${err instanceof Error ? err.message : "unknown error"}`,
+      );
     }
 
     return {
@@ -322,12 +336,12 @@ export class AiTemplateService {
    */
   async getTemplateByVersion(
     templateName: string,
-    version: string
+    version: string,
   ): Promise<AiPromptTemplate | null> {
     return await db.query.aiPromptTemplates.findFirst({
       where: and(
         eq(aiPromptTemplates.templateName, templateName),
-        eq(aiPromptTemplates.version, version)
+        eq(aiPromptTemplates.version, version),
       ),
     });
   }
@@ -348,7 +362,7 @@ export class AiTemplateService {
   async updateTemplateStatus(
     id: number,
     status: "draft" | "testing" | "active" | "archived" | "deprecated",
-    trafficPercentage?: number
+    trafficPercentage?: number,
   ): Promise<AiPromptTemplate> {
     const updates: any = {
       status,
@@ -417,7 +431,7 @@ export class AiTemplateService {
    */
   async getTemplatePerformance(
     templateName: string,
-    daysBack: number = 30
+    daysBack: number = 30,
   ): Promise<TemplatePerformanceComparison> {
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - daysBack);
@@ -438,8 +452,8 @@ export class AiTemplateService {
           .where(
             and(
               eq(aiGenerationHistory.templateId, version.id),
-              gte(aiGenerationHistory.createdAt, cutoffDate)
-            )
+              gte(aiGenerationHistory.createdAt, cutoffDate),
+            ),
           );
 
         // Get feedback stats
@@ -453,8 +467,8 @@ export class AiTemplateService {
           .where(
             and(
               eq(aiContentFeedback.promptVersion, version.version),
-              gte(aiContentFeedback.createdAt, cutoffDate)
-            )
+              gte(aiContentFeedback.createdAt, cutoffDate),
+            ),
           );
 
         return {
@@ -468,7 +482,7 @@ export class AiTemplateService {
           positiveFeedbackRate: Math.round((feedbackStats.positiveFeedbackRate || 0) * 10) / 10,
           negativeFeedbackRate: Math.round((feedbackStats.negativeFeedbackRate || 0) * 10) / 10,
         };
-      })
+      }),
     );
 
     return {
@@ -484,7 +498,7 @@ export class AiTemplateService {
     templateName: string,
     version1: string,
     version2: string,
-    daysBack: number = 30
+    daysBack: number = 30,
   ): Promise<{
     version1: any;
     version2: any;
@@ -508,28 +522,40 @@ export class AiTemplateService {
     // Rating comparison (weight: 40%)
     if (v1Data.averageRating > v2Data.averageRating) {
       v1Score += 40;
-      reasons.push(`v${version1} has higher rating (${v1Data.averageRating} vs ${v2Data.averageRating})`);
+      reasons.push(
+        `v${version1} has higher rating (${v1Data.averageRating} vs ${v2Data.averageRating})`,
+      );
     } else if (v2Data.averageRating > v1Data.averageRating) {
       v2Score += 40;
-      reasons.push(`v${version2} has higher rating (${v2Data.averageRating} vs ${v1Data.averageRating})`);
+      reasons.push(
+        `v${version2} has higher rating (${v2Data.averageRating} vs ${v1Data.averageRating})`,
+      );
     }
 
     // Cost comparison (weight: 30%)
     if (v1Data.averageCost < v2Data.averageCost) {
       v1Score += 30;
-      reasons.push(`v${version1} is more cost-effective ($${v1Data.averageCost} vs $${v2Data.averageCost})`);
+      reasons.push(
+        `v${version1} is more cost-effective ($${v1Data.averageCost} vs $${v2Data.averageCost})`,
+      );
     } else if (v2Data.averageCost < v1Data.averageCost) {
       v2Score += 30;
-      reasons.push(`v${version2} is more cost-effective ($${v2Data.averageCost} vs $${v1Data.averageCost})`);
+      reasons.push(
+        `v${version2} is more cost-effective ($${v2Data.averageCost} vs $${v1Data.averageCost})`,
+      );
     }
 
     // Latency comparison (weight: 20%)
     if (v1Data.averageLatency < v2Data.averageLatency) {
       v1Score += 20;
-      reasons.push(`v${version1} is faster (${v1Data.averageLatency}ms vs ${v2Data.averageLatency}ms)`);
+      reasons.push(
+        `v${version1} is faster (${v1Data.averageLatency}ms vs ${v2Data.averageLatency}ms)`,
+      );
     } else if (v2Data.averageLatency < v1Data.averageLatency) {
       v2Score += 20;
-      reasons.push(`v${version2} is faster (${v2Data.averageLatency}ms vs ${v1Data.averageLatency}ms)`);
+      reasons.push(
+        `v${version2} is faster (${v2Data.averageLatency}ms vs ${v1Data.averageLatency}ms)`,
+      );
     }
 
     // Positive feedback rate (weight: 10%)

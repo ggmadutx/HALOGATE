@@ -1,9 +1,9 @@
 /**
  * AWS IAM Identity Center Service
- * 
+ *
  * Production-grade IAM Identity Center integration for enterprise SSO and identity management.
  * Provides centralized identity store management with per-tenant isolation and federation support.
- * 
+ *
  * FEATURES:
  * - Identity store creation and management per tenant
  * - User and group lifecycle management
@@ -240,7 +240,7 @@ interface IdentityOperationAudit {
 
 /**
  * AWS IAM Identity Center Service
- * 
+ *
  * Provides enterprise SSO and identity management with:
  * - Per-tenant identity store isolation
  * - SAML 2.0 and OIDC federation
@@ -290,11 +290,11 @@ class AWSIAMIdentityCenterService {
         secretAccessKey,
         ssoInstanceArn,
       });
-      logger.debug(`[IAMIdentityCenter] Auto-initialized from environment variables (region: ${region})`);
-    } else {
-      logger.info(
-        "[IAMIdentityCenter] Waiting for configuration - missing AWS credentials"
+      logger.debug(
+        `[IAMIdentityCenter] Auto-initialized from environment variables (region: ${region})`,
       );
+    } else {
+      logger.info("[IAMIdentityCenter] Waiting for configuration - missing AWS credentials");
     }
   }
 
@@ -362,7 +362,7 @@ class AWSIAMIdentityCenterService {
     errorMessage?: string,
     metadata: Record<string, unknown> = {},
     storeId?: string,
-    principalId?: string
+    principalId?: string,
   ): void {
     const audit: IdentityOperationAudit = {
       id: nanoid(),
@@ -403,13 +403,10 @@ class AWSIAMIdentityCenterService {
         hasCredentials: this.hasCredentials(),
         ssoInstanceArn: this.ssoInstanceArn || undefined,
         identityStoresCount: identityStores,
-        error: !this.initialized
-          ? "IAM Identity Center service not initialized"
-          : undefined,
+        error: !this.initialized ? "IAM Identity Center service not initialized" : undefined,
       };
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error";
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       return {
         initialized: false,
         region: this.region,
@@ -429,9 +426,7 @@ class AWSIAMIdentityCenterService {
    * @returns Created identity store
    * @throws If service not initialized or cross-tenant access attempted
    */
-  public async createIdentityStore(
-    config: IdentityStoreConfig
-  ): Promise<IdentityStore> {
+  public async createIdentityStore(config: IdentityStoreConfig): Promise<IdentityStore> {
     const context = requireTenantContext();
 
     if (!this.identitystoreClient) {
@@ -452,11 +447,17 @@ class AWSIAMIdentityCenterService {
         groupCount: 0,
       };
       this.identityStoreCache.set(storeId, store);
-      this.logOperation("CreateIdentityStore", true, undefined, {
-        storeName: config.name,
+      this.logOperation(
+        "CreateIdentityStore",
+        true,
+        undefined,
+        {
+          storeName: config.name,
+          storeId,
+          tenantId: context.tenantId,
+        },
         storeId,
-        tenantId: context.tenantId,
-      }, storeId);
+      );
       return store;
     }
 
@@ -480,22 +481,22 @@ class AWSIAMIdentityCenterService {
       };
 
       this.identityStoreCache.set(storeId, store);
-      this.logOperation("CreateIdentityStore", true, undefined, {
-        storeName,
+      this.logOperation(
+        "CreateIdentityStore",
+        true,
+        undefined,
+        {
+          storeName,
+          storeId,
+          tenantId: context.tenantId,
+        },
         storeId,
-        tenantId: context.tenantId,
-      }, storeId);
+      );
 
       return store;
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "CreateIdentityStore",
-        false,
-        errorMessage,
-        { storeName: config.name }
-      );
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      this.logOperation("CreateIdentityStore", false, errorMessage, { storeName: config.name });
       throw error;
     }
   }
@@ -512,9 +513,7 @@ class AWSIAMIdentityCenterService {
     const cached = this.identityStoreCache.get(storeId);
     if (cached) {
       if (cached.tenantId !== context.tenantId) {
-        throw new Error(
-          "Cross-tenant access denied. Identity store isolation policy enforced."
-        );
+        throw new Error("Cross-tenant access denied. Identity store isolation policy enforced.");
       }
       return cached;
     }
@@ -530,7 +529,7 @@ class AWSIAMIdentityCenterService {
     const context = requireTenantContext();
 
     const stores = Array.from(this.identityStoreCache.values()).filter(
-      (store) => store.tenantId === context.tenantId
+      (store) => store.tenantId === context.tenantId,
     );
 
     this.logOperation("ListIdentityStores", true, undefined, {
@@ -554,9 +553,7 @@ class AWSIAMIdentityCenterService {
     }
 
     if (store.tenantId !== context.tenantId) {
-      throw new Error(
-        "Cross-tenant access denied. Identity store isolation policy enforced."
-      );
+      throw new Error("Cross-tenant access denied. Identity store isolation policy enforced.");
     }
 
     this.identityStoreCache.delete(storeId);
@@ -576,7 +573,7 @@ class AWSIAMIdentityCenterService {
   public async createUser(
     storeId: string,
     username: string,
-    userDetails?: Partial<IdentityUser>
+    userDetails?: Partial<IdentityUser>,
   ): Promise<IdentityUser> {
     const context = requireTenantContext();
 
@@ -599,11 +596,18 @@ class AWSIAMIdentityCenterService {
         updatedAt: now,
         attributes: userDetails?.attributes || {},
       };
-      this.logOperation("CreateUser", true, undefined, {
-        username,
-        userId,
+      this.logOperation(
+        "CreateUser",
+        true,
+        undefined,
+        {
+          username,
+          userId,
+          storeId,
+        },
         storeId,
-      }, storeId, userId);
+        userId,
+      );
       return user;
     }
 
@@ -624,23 +628,23 @@ class AWSIAMIdentityCenterService {
         attributes: userDetails?.attributes || {},
       };
 
-      this.logOperation("CreateUser", true, undefined, {
-        username,
-        userId,
+      this.logOperation(
+        "CreateUser",
+        true,
+        undefined,
+        {
+          username,
+          userId,
+          storeId,
+        },
         storeId,
-      }, storeId, userId);
+        userId,
+      );
 
       return user;
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "CreateUser",
-        false,
-        errorMessage,
-        { username, storeId },
-        storeId
-      );
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      this.logOperation("CreateUser", false, errorMessage, { username, storeId }, storeId);
       throw error;
     }
   }
@@ -652,20 +656,23 @@ class AWSIAMIdentityCenterService {
    * @returns List of users
    * @throws If store not found or cross-tenant access attempted
    */
-  public async listUsers(
-    storeId: string,
-    limit?: number
-  ): Promise<IdentityUser[]> {
+  public async listUsers(storeId: string, limit?: number): Promise<IdentityUser[]> {
     const context = requireTenantContext();
     await this.describeIdentityStore(storeId);
 
     // Demo implementation
     const users: IdentityUser[] = [];
 
-    this.logOperation("ListUsers", true, undefined, {
+    this.logOperation(
+      "ListUsers",
+      true,
+      undefined,
+      {
+        storeId,
+        count: users.length,
+      },
       storeId,
-      count: users.length,
-    }, storeId);
+    );
 
     return users;
   }
@@ -677,10 +684,7 @@ class AWSIAMIdentityCenterService {
    * @returns User information
    * @throws If user or store not found or cross-tenant access attempted
    */
-  public async describeUser(
-    storeId: string,
-    userId: string
-  ): Promise<IdentityUser> {
+  public async describeUser(storeId: string, userId: string): Promise<IdentityUser> {
     await this.describeIdentityStore(storeId);
 
     throw new Error(`User ${userId} not found in store ${storeId}`);
@@ -696,10 +700,17 @@ class AWSIAMIdentityCenterService {
     const context = requireTenantContext();
     await this.describeIdentityStore(storeId);
 
-    this.logOperation("DeleteUser", true, undefined, {
+    this.logOperation(
+      "DeleteUser",
+      true,
+      undefined,
+      {
+        storeId,
+        userId,
+      },
       storeId,
       userId,
-    }, storeId, userId);
+    );
   }
 
   // ==================== GROUP MANAGEMENT ====================
@@ -715,7 +726,7 @@ class AWSIAMIdentityCenterService {
   public async createGroup(
     storeId: string,
     displayName: string,
-    description?: string
+    description?: string,
   ): Promise<IdentityGroup> {
     const context = requireTenantContext();
     await this.describeIdentityStore(storeId);
@@ -734,11 +745,18 @@ class AWSIAMIdentityCenterService {
         updatedAt: now,
         attributes: {},
       };
-      this.logOperation("CreateGroup", true, undefined, {
-        displayName,
-        groupId,
+      this.logOperation(
+        "CreateGroup",
+        true,
+        undefined,
+        {
+          displayName,
+          groupId,
+          storeId,
+        },
         storeId,
-      }, storeId, groupId);
+        groupId,
+      );
       return group;
     }
 
@@ -756,23 +774,23 @@ class AWSIAMIdentityCenterService {
         attributes: {},
       };
 
-      this.logOperation("CreateGroup", true, undefined, {
-        displayName,
-        groupId,
+      this.logOperation(
+        "CreateGroup",
+        true,
+        undefined,
+        {
+          displayName,
+          groupId,
+          storeId,
+        },
         storeId,
-      }, storeId, groupId);
+        groupId,
+      );
 
       return group;
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "CreateGroup",
-        false,
-        errorMessage,
-        { displayName, storeId },
-        storeId
-      );
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      this.logOperation("CreateGroup", false, errorMessage, { displayName, storeId }, storeId);
       throw error;
     }
   }
@@ -789,10 +807,16 @@ class AWSIAMIdentityCenterService {
 
     const groups: IdentityGroup[] = [];
 
-    this.logOperation("ListGroups", true, undefined, {
+    this.logOperation(
+      "ListGroups",
+      true,
+      undefined,
+      {
+        storeId,
+        count: groups.length,
+      },
       storeId,
-      count: groups.length,
-    }, storeId);
+    );
 
     return groups;
   }
@@ -807,10 +831,17 @@ class AWSIAMIdentityCenterService {
     const context = requireTenantContext();
     await this.describeIdentityStore(storeId);
 
-    this.logOperation("DeleteGroup", true, undefined, {
+    this.logOperation(
+      "DeleteGroup",
+      true,
+      undefined,
+      {
+        storeId,
+        groupId,
+      },
       storeId,
       groupId,
-    }, storeId, groupId);
+    );
   }
 
   // ==================== GROUP MEMBERSHIP ====================
@@ -822,40 +853,49 @@ class AWSIAMIdentityCenterService {
    * @param userId - User ID
    * @throws If group, user, or store not found or cross-tenant access attempted
    */
-  public async addUserToGroup(
-    storeId: string,
-    groupId: string,
-    userId: string
-  ): Promise<void> {
+  public async addUserToGroup(storeId: string, groupId: string, userId: string): Promise<void> {
     const context = requireTenantContext();
     await this.describeIdentityStore(storeId);
 
     if (!this.identitystoreClient) {
       // Demo mode
-      this.logOperation("AddUserToGroup", true, undefined, {
+      this.logOperation(
+        "AddUserToGroup",
+        true,
+        undefined,
+        {
+          storeId,
+          groupId,
+          userId,
+        },
         storeId,
-        groupId,
         userId,
-      }, storeId, userId);
+      );
       return;
     }
 
     try {
-      this.logOperation("AddUserToGroup", true, undefined, {
+      this.logOperation(
+        "AddUserToGroup",
+        true,
+        undefined,
+        {
+          storeId,
+          groupId,
+          userId,
+        },
         storeId,
-        groupId,
         userId,
-      }, storeId, userId);
+      );
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error";
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       this.logOperation(
         "AddUserToGroup",
         false,
         errorMessage,
         { storeId, groupId, userId },
         storeId,
-        userId
+        userId,
       );
       throw error;
     }
@@ -871,16 +911,23 @@ class AWSIAMIdentityCenterService {
   public async removeUserFromGroup(
     storeId: string,
     groupId: string,
-    userId: string
+    userId: string,
   ): Promise<void> {
     const context = requireTenantContext();
     await this.describeIdentityStore(storeId);
 
-    this.logOperation("RemoveUserFromGroup", true, undefined, {
+    this.logOperation(
+      "RemoveUserFromGroup",
+      true,
+      undefined,
+      {
+        storeId,
+        groupId,
+        userId,
+      },
       storeId,
-      groupId,
       userId,
-    }, storeId, userId);
+    );
   }
 
   // ==================== PERMISSION SET MANAGEMENT ====================
@@ -896,7 +943,7 @@ class AWSIAMIdentityCenterService {
   public async createPermissionSet(
     ssoInstanceArn: string,
     name: string,
-    description?: string
+    description?: string,
   ): Promise<PermissionSet> {
     const context = requireTenantContext();
 
@@ -940,8 +987,7 @@ class AWSIAMIdentityCenterService {
 
       return permissionSet;
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error";
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       this.logOperation("CreatePermissionSet", false, errorMessage, { name });
       throw error;
     }
@@ -952,9 +998,7 @@ class AWSIAMIdentityCenterService {
    * @param ssoInstanceArn - SSO instance ARN
    * @returns List of permission sets
    */
-  public async listPermissionSets(
-    ssoInstanceArn: string
-  ): Promise<PermissionSet[]> {
+  public async listPermissionSets(ssoInstanceArn: string): Promise<PermissionSet[]> {
     const context = requireTenantContext();
 
     const permissionSets = Array.from(this.permissionSetCache.values());
@@ -973,7 +1017,7 @@ class AWSIAMIdentityCenterService {
    */
   public async deletePermissionSet(
     ssoInstanceArn: string,
-    permissionSetArn: string
+    permissionSetArn: string,
   ): Promise<void> {
     const context = requireTenantContext();
 
@@ -1001,7 +1045,7 @@ class AWSIAMIdentityCenterService {
     principalId: string,
     principalType: "USER" | "GROUP",
     targetId: string,
-    targetType: "AWS_ACCOUNT" | "ORGANIZATIONAL_UNIT"
+    targetType: "AWS_ACCOUNT" | "ORGANIZATIONAL_UNIT",
   ): Promise<AccountAssignment> {
     const context = requireTenantContext();
 
@@ -1017,13 +1061,20 @@ class AWSIAMIdentityCenterService {
         principalType,
         createdAt: new Date(),
       };
-      this.logOperation("AssignPermissionSet", true, undefined, {
-        permissionSetArn,
+      this.logOperation(
+        "AssignPermissionSet",
+        true,
+        undefined,
+        {
+          permissionSetArn,
+          principalId,
+          principalType,
+          targetId,
+          assignmentArn,
+        },
+        undefined,
         principalId,
-        principalType,
-        targetId,
-        assignmentArn,
-      }, undefined, principalId);
+      );
       return assignment;
     }
 
@@ -1039,25 +1090,31 @@ class AWSIAMIdentityCenterService {
         createdAt: new Date(),
       };
 
-      this.logOperation("AssignPermissionSet", true, undefined, {
-        permissionSetArn,
+      this.logOperation(
+        "AssignPermissionSet",
+        true,
+        undefined,
+        {
+          permissionSetArn,
+          principalId,
+          principalType,
+          targetId,
+          assignmentArn,
+        },
+        undefined,
         principalId,
-        principalType,
-        targetId,
-        assignmentArn,
-      }, undefined, principalId);
+      );
 
       return assignment;
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error";
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       this.logOperation(
         "AssignPermissionSet",
         false,
         errorMessage,
         { permissionSetArn, principalId, principalType, targetId },
         undefined,
-        principalId
+        principalId,
       );
       throw error;
     }
@@ -1071,7 +1128,7 @@ class AWSIAMIdentityCenterService {
    * @returns Configuration result
    */
   public async configureSAMLProvider(
-    config: SAMLProviderConfig
+    config: SAMLProviderConfig,
   ): Promise<{ configured: boolean; providerId: string }> {
     const context = requireTenantContext();
 
@@ -1086,8 +1143,7 @@ class AWSIAMIdentityCenterService {
 
       return { configured: true, providerId };
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error";
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       this.logOperation("ConfigureSAMLProvider", false, errorMessage, {
         ssoInstanceArn: config.ssoInstanceArn,
       });
@@ -1101,7 +1157,7 @@ class AWSIAMIdentityCenterService {
    * @returns Configuration result
    */
   public async configureOIDCProvider(
-    config: OIDCProviderConfig
+    config: OIDCProviderConfig,
   ): Promise<{ configured: boolean; providerId: string }> {
     const context = requireTenantContext();
 
@@ -1117,8 +1173,7 @@ class AWSIAMIdentityCenterService {
 
       return { configured: true, providerId };
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error";
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       this.logOperation("ConfigureOIDCProvider", false, errorMessage, {
         ssoInstanceArn: config.ssoInstanceArn,
         issuer: config.issuer,
@@ -1152,16 +1207,21 @@ class AWSIAMIdentityCenterService {
         endTime: new Date(),
       };
 
-      this.logOperation("SyncIdentities", true, undefined, {
+      this.logOperation(
+        "SyncIdentities",
+        true,
+        undefined,
+        {
+          storeId,
+          syncId,
+          recordsProcessed: result.recordsProcessed,
+        },
         storeId,
-        syncId,
-        recordsProcessed: result.recordsProcessed,
-      }, storeId);
+      );
 
       return result;
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error";
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       const result: SyncResult = {
         syncId,
         storeId,
@@ -1173,13 +1233,7 @@ class AWSIAMIdentityCenterService {
         errorMessage,
       };
 
-      this.logOperation(
-        "SyncIdentities",
-        false,
-        errorMessage,
-        { storeId, syncId },
-        storeId
-      );
+      this.logOperation("SyncIdentities", false, errorMessage, { storeId, syncId }, storeId);
 
       return result;
     }
@@ -1190,9 +1244,7 @@ class AWSIAMIdentityCenterService {
    * @param storeId - Identity store ID
    * @returns Identity store metrics
    */
-  public async getIdentityStoreMetrics(
-    storeId: string
-  ): Promise<IdentityStoreMetrics> {
+  public async getIdentityStoreMetrics(storeId: string): Promise<IdentityStoreMetrics> {
     const context = requireTenantContext();
     await this.describeIdentityStore(storeId);
 
@@ -1208,10 +1260,16 @@ class AWSIAMIdentityCenterService {
       syncStatus: "IDLE",
     };
 
-    this.logOperation("GetIdentityStoreMetrics", true, undefined, {
+    this.logOperation(
+      "GetIdentityStoreMetrics",
+      true,
+      undefined,
+      {
+        storeId,
+        metrics,
+      },
       storeId,
-      metrics,
-    }, storeId);
+    );
 
     return metrics;
   }

@@ -12,12 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -63,41 +58,44 @@ interface WorkflowProgressDashboardProps {
   onStatusChange?: (instanceId: string, newStatus: InstanceStatus) => void;
 }
 
-const statusConfig: Record<InstanceStatus, { 
-  color: string; 
-  bgColor: string; 
-  label: string;
-  icon: typeof CheckCircle2;
-}> = {
-  pending: { 
-    color: "text-yellow-600 dark:text-yellow-400", 
-    bgColor: "bg-yellow-500/10", 
+const statusConfig: Record<
+  InstanceStatus,
+  {
+    color: string;
+    bgColor: string;
+    label: string;
+    icon: typeof CheckCircle2;
+  }
+> = {
+  pending: {
+    color: "text-yellow-600 dark:text-yellow-400",
+    bgColor: "bg-yellow-500/10",
     label: "Pending",
-    icon: Clock 
+    icon: Clock,
   },
-  in_progress: { 
-    color: "text-blue-600 dark:text-blue-400", 
-    bgColor: "bg-blue-500/10", 
+  in_progress: {
+    color: "text-blue-600 dark:text-blue-400",
+    bgColor: "bg-blue-500/10",
     label: "In Progress",
-    icon: Activity 
+    icon: Activity,
   },
-  completed: { 
-    color: "text-green-600 dark:text-green-400", 
-    bgColor: "bg-green-500/10", 
+  completed: {
+    color: "text-green-600 dark:text-green-400",
+    bgColor: "bg-green-500/10",
     label: "Completed",
-    icon: CheckCircle2 
+    icon: CheckCircle2,
   },
-  failed: { 
-    color: "text-red-600 dark:text-red-400", 
-    bgColor: "bg-red-500/10", 
+  failed: {
+    color: "text-red-600 dark:text-red-400",
+    bgColor: "bg-red-500/10",
     label: "Failed",
-    icon: XCircle 
+    icon: XCircle,
   },
-  cancelled: { 
-    color: "text-gray-600 dark:text-gray-400", 
-    bgColor: "bg-gray-500/10", 
+  cancelled: {
+    color: "text-gray-600 dark:text-gray-400",
+    bgColor: "bg-gray-500/10",
     label: "Cancelled",
-    icon: XCircle 
+    icon: XCircle,
   },
 };
 
@@ -108,16 +106,22 @@ const priorityConfig: Record<string, { color: string; bgColor: string }> = {
   critical: { color: "text-red-600 dark:text-red-400", bgColor: "bg-red-500/10" },
 };
 
-const KANBAN_COLUMNS: InstanceStatus[] = ["pending", "in_progress", "completed", "failed", "cancelled"];
+const KANBAN_COLUMNS: InstanceStatus[] = [
+  "pending",
+  "in_progress",
+  "completed",
+  "failed",
+  "cancelled",
+];
 
-function StatCard({ 
-  title, 
-  value, 
-  subtitle, 
-  icon: Icon, 
-  trend, 
+function StatCard({
+  title,
+  value,
+  subtitle,
+  icon: Icon,
+  trend,
   gradient = "from-cyan-500/10 to-cyan-600/5",
-  testId 
+  testId,
 }: {
   title: string;
   value: string | number;
@@ -128,7 +132,10 @@ function StatCard({
   testId?: string;
 }) {
   return (
-    <Card className={`relative overflow-visible bg-gradient-to-br ${gradient} border-border/50`} data-testid={testId}>
+    <Card
+      className={`relative overflow-visible bg-gradient-to-br ${gradient} border-border/50`}
+      data-testid={testId}
+    >
       <div className="absolute top-3 right-3 opacity-10">
         <Icon className="w-10 h-10" />
       </div>
@@ -140,9 +147,14 @@ function StatCard({
       </CardHeader>
       <CardContent>
         <div className="flex items-end gap-2 flex-wrap">
-          <span className="text-3xl font-bold" data-testid={testId ? `${testId}-value` : undefined}>{value}</span>
+          <span className="text-3xl font-bold" data-testid={testId ? `${testId}-value` : undefined}>
+            {value}
+          </span>
           {trend && (
-            <Badge variant="secondary" className="mb-1 text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
+            <Badge
+              variant="secondary"
+              className="mb-1 text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+            >
               <TrendingUp className="h-3 w-3 mr-1" />
               {trend}
             </Badge>
@@ -154,18 +166,17 @@ function StatCard({
   );
 }
 
-function KanbanCard({ 
-  instance, 
+function KanbanCard({
+  instance,
   onClick,
   onDragStart,
-}: { 
-  instance: WorkflowInstance; 
+}: {
+  instance: WorkflowInstance;
   onClick: () => void;
   onDragStart: () => void;
 }) {
-  const progressPercent = instance.totalSteps > 0 
-    ? Math.round((instance.currentStep / instance.totalSteps) * 100) 
-    : 0;
+  const progressPercent =
+    instance.totalSteps > 0 ? Math.round((instance.currentStep / instance.totalSteps) * 100) : 0;
   const priorityStyle = instance.priority ? priorityConfig[instance.priority] : null;
   const dueDate = instance.dueDate ? new Date(instance.dueDate) : null;
   const isOverdue = dueDate && dueDate < new Date() && instance.status !== "completed";
@@ -182,8 +193,8 @@ function KanbanCard({
       className="cursor-grab active:cursor-grabbing"
       data-testid={`card-workflow-${instance.id}`}
     >
-      <Card 
-        className={`hover-elevate ${instance.slaBreached || isOverdue ? 'border-red-500/50' : ''}`}
+      <Card
+        className={`hover-elevate ${instance.slaBreached || isOverdue ? "border-red-500/50" : ""}`}
         onClick={onClick}
       >
         <CardContent className="p-3 space-y-2">
@@ -193,8 +204,8 @@ function KanbanCard({
               <span className="font-medium text-sm truncate">{instance.workflowName}</span>
             </div>
             {instance.priority && (
-              <Badge 
-                variant="outline" 
+              <Badge
+                variant="outline"
                 className={`text-xs shrink-0 ${priorityStyle?.color} ${priorityStyle?.bgColor}`}
                 data-testid={`badge-priority-${instance.id}`}
               >
@@ -202,25 +213,35 @@ function KanbanCard({
               </Badge>
             )}
           </div>
-          
+
           <div className="space-y-1">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Progress</span>
-              <span data-testid={`text-progress-${instance.id}`}>{instance.currentStep} of {instance.totalSteps} steps</span>
+              <span data-testid={`text-progress-${instance.id}`}>
+                {instance.currentStep} of {instance.totalSteps} steps
+              </span>
             </div>
-            <Progress value={progressPercent} className="h-1.5" data-testid={`progress-bar-${instance.id}`} />
+            <Progress
+              value={progressPercent}
+              className="h-1.5"
+              data-testid={`progress-bar-${instance.id}`}
+            />
           </div>
 
           <div className="flex items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-1 text-muted-foreground">
               <Users className="h-3 w-3" />
-              <span className="truncate" data-testid={`text-assignee-${instance.id}`}>{instance.assignedTo}</span>
+              <span className="truncate" data-testid={`text-assignee-${instance.id}`}>
+                {instance.assignedTo}
+              </span>
             </div>
             {dueDate && (
-              <div className={`flex items-center gap-1 ${isOverdue ? 'text-red-500' : 'text-muted-foreground'}`}>
+              <div
+                className={`flex items-center gap-1 ${isOverdue ? "text-red-500" : "text-muted-foreground"}`}
+              >
                 <Calendar className="h-3 w-3" />
                 <span data-testid={`text-duedate-${instance.id}`}>
-                  {dueDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  {dueDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                 </span>
               </div>
             )}
@@ -229,7 +250,7 @@ function KanbanCard({
           {(instance.slaBreached || isOverdue) && (
             <div className="flex items-center gap-1 text-xs text-red-500">
               <AlertTriangle className="h-3 w-3" />
-              <span>{instance.slaBreached ? 'SLA Breached' : 'Overdue'}</span>
+              <span>{instance.slaBreached ? "SLA Breached" : "Overdue"}</span>
             </div>
           )}
         </CardContent>
@@ -238,14 +259,14 @@ function KanbanCard({
   );
 }
 
-function KanbanColumn({ 
-  status, 
-  instances, 
+function KanbanColumn({
+  status,
+  instances,
   onCardClick,
   onDrop,
   draggedInstanceId,
-}: { 
-  status: InstanceStatus; 
+}: {
+  status: InstanceStatus;
   instances: WorkflowInstance[];
   onCardClick: (instance: WorkflowInstance) => void;
   onDrop: (instanceId: string, newStatus: InstanceStatus) => void;
@@ -273,8 +294,8 @@ function KanbanColumn({
   };
 
   return (
-    <div 
-      className={`flex flex-col min-w-[280px] max-w-[320px] rounded-lg border ${isDragOver ? 'border-primary bg-primary/5' : 'border-border/50 bg-muted/30'}`}
+    <div
+      className={`flex flex-col min-w-[280px] max-w-[320px] rounded-lg border ${isDragOver ? "border-primary bg-primary/5" : "border-border/50 bg-muted/30"}`}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
@@ -283,7 +304,11 @@ function KanbanColumn({
       <div className={`flex items-center gap-2 p-3 border-b border-border/50 ${config.bgColor}`}>
         <StatusIcon className={`h-4 w-4 ${config.color}`} />
         <span className="font-medium text-sm">{config.label}</span>
-        <Badge variant="secondary" className="ml-auto text-xs" data-testid={`badge-count-${status}`}>
+        <Badge
+          variant="secondary"
+          className="ml-auto text-xs"
+          data-testid={`badge-count-${status}`}
+        >
           {instances.length}
         </Badge>
       </div>
@@ -299,40 +324,38 @@ function KanbanColumn({
           ))}
         </AnimatePresence>
         {instances.length === 0 && (
-          <div className="text-center py-8 text-muted-foreground text-sm">
-            No workflows
-          </div>
+          <div className="text-center py-8 text-muted-foreground text-sm">No workflows</div>
         )}
       </div>
     </div>
   );
 }
 
-function CalendarView({ 
-  instances, 
-  onEventClick 
-}: { 
-  instances: WorkflowInstance[]; 
+function CalendarView({
+  instances,
+  onEventClick,
+}: {
+  instances: WorkflowInstance[];
   onEventClick: (instance: WorkflowInstance) => void;
 }) {
   const [currentDate, setCurrentDate] = useState(new Date());
-  
+
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
-  
+
   const firstDayOfMonth = new Date(year, month, 1);
   const lastDayOfMonth = new Date(year, month + 1, 0);
   const startingDayOfWeek = firstDayOfMonth.getDay();
   const daysInMonth = lastDayOfMonth.getDate();
-  
+
   const prevMonth = () => setCurrentDate(new Date(year, month - 1, 1));
   const nextMonth = () => setCurrentDate(new Date(year, month + 1, 1));
-  
+
   const instancesByDate = useMemo(() => {
     const map: Record<string, WorkflowInstance[]> = {};
     instances.forEach((instance) => {
       if (instance.dueDate) {
-        const dateKey = new Date(instance.dueDate).toISOString().split('T')[0];
+        const dateKey = new Date(instance.dueDate).toISOString().split("T")[0];
         if (!map[dateKey]) map[dateKey] = [];
         map[dateKey].push(instance);
       }
@@ -341,39 +364,48 @@ function CalendarView({
   }, [instances]);
 
   const days = [];
-  const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  
+  const weekDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
   for (let i = 0; i < startingDayOfWeek; i++) {
     days.push(<div key={`empty-${i}`} className="h-24 border border-border/30 bg-muted/20" />);
   }
-  
+
   for (let day = 1; day <= daysInMonth; day++) {
     const date = new Date(year, month, day);
-    const dateKey = date.toISOString().split('T')[0];
+    const dateKey = date.toISOString().split("T")[0];
     const dayInstances = instancesByDate[dateKey] || [];
     const isToday = new Date().toDateString() === date.toDateString();
-    const hasSLABreach = dayInstances.some(i => i.slaBreached || (i.dueDate && new Date(i.dueDate) < new Date() && i.status !== "completed"));
-    
+    const hasSLABreach = dayInstances.some(
+      (i) =>
+        i.slaBreached ||
+        (i.dueDate && new Date(i.dueDate) < new Date() && i.status !== "completed"),
+    );
+
     days.push(
-      <div 
-        key={day} 
-        className={`h-24 border border-border/30 p-1 overflow-hidden ${isToday ? 'bg-primary/5 border-primary/30' : ''}`}
+      <div
+        key={day}
+        className={`h-24 border border-border/30 p-1 overflow-hidden ${isToday ? "bg-primary/5 border-primary/30" : ""}`}
         data-testid={`calendar-day-${dateKey}`}
       >
-        <div className={`text-xs font-medium mb-1 ${isToday ? 'text-primary' : 'text-muted-foreground'}`}>
+        <div
+          className={`text-xs font-medium mb-1 ${isToday ? "text-primary" : "text-muted-foreground"}`}
+        >
           {day}
         </div>
         <div className="space-y-0.5">
           {dayInstances.slice(0, 3).map((instance) => {
             const config = statusConfig[instance.status];
-            const isOverdue = instance.dueDate && new Date(instance.dueDate) < new Date() && instance.status !== "completed";
+            const isOverdue =
+              instance.dueDate &&
+              new Date(instance.dueDate) < new Date() &&
+              instance.status !== "completed";
             return (
               <div
                 key={instance.id}
                 onClick={() => onEventClick(instance)}
                 className={`text-xs px-1 py-0.5 rounded truncate cursor-pointer hover-elevate ${
-                  instance.slaBreached || isOverdue 
-                    ? 'bg-red-500/20 text-red-600 dark:text-red-400' 
+                  instance.slaBreached || isOverdue
+                    ? "bg-red-500/20 text-red-600 dark:text-red-400"
                     : `${config.bgColor} ${config.color}`
                 }`}
                 data-testid={`calendar-event-${instance.id}`}
@@ -388,27 +420,44 @@ function CalendarView({
             </div>
           )}
         </div>
-      </div>
+      </div>,
     );
   }
 
-  const monthName = currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const monthName = currentDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
 
   return (
     <div className="space-y-4" data-testid="calendar-view">
       <div className="flex items-center justify-between gap-4">
-        <Button variant="outline" size="icon" onClick={prevMonth} data-testid="button-prev-month" aria-label="Previous">
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={prevMonth}
+          data-testid="button-prev-month"
+          aria-label="Previous"
+        >
           <ChevronLeft className="h-4 w-4" />
         </Button>
-        <h3 className="text-lg font-semibold" data-testid="text-current-month">{monthName}</h3>
-        <Button variant="outline" size="icon" onClick={nextMonth} data-testid="button-next-month" aria-label="Next">
+        <h3 className="text-lg font-semibold" data-testid="text-current-month">
+          {monthName}
+        </h3>
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={nextMonth}
+          data-testid="button-next-month"
+          aria-label="Next"
+        >
           <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
-      
+
       <div className="grid grid-cols-7 gap-0">
         {weekDays.map((day) => (
-          <div key={day} className="text-center text-xs font-medium text-muted-foreground py-2 border-b border-border/50">
+          <div
+            key={day}
+            className="text-center text-xs font-medium text-muted-foreground py-2 border-b border-border/50"
+          >
             {day}
           </div>
         ))}
@@ -418,22 +467,21 @@ function CalendarView({
   );
 }
 
-function WorkflowDetailDialog({ 
-  instance, 
-  open, 
-  onOpenChange 
-}: { 
-  instance: WorkflowInstance | null; 
-  open: boolean; 
+function WorkflowDetailDialog({
+  instance,
+  open,
+  onOpenChange,
+}: {
+  instance: WorkflowInstance | null;
+  open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   if (!instance) return null;
-  
+
   const config = statusConfig[instance.status];
   const StatusIcon = config.icon;
-  const progressPercent = instance.totalSteps > 0 
-    ? Math.round((instance.currentStep / instance.totalSteps) * 100) 
-    : 0;
+  const progressPercent =
+    instance.totalSteps > 0 ? Math.round((instance.currentStep / instance.totalSteps) * 100) : 0;
   const priorityStyle = instance.priority ? priorityConfig[instance.priority] : null;
 
   return (
@@ -459,7 +507,10 @@ function WorkflowDetailDialog({
               <div>
                 <span className="text-muted-foreground">Priority</span>
                 <div className="flex items-center gap-2 mt-1">
-                  <Badge variant="outline" className={`${priorityStyle?.color} ${priorityStyle?.bgColor}`}>
+                  <Badge
+                    variant="outline"
+                    className={`${priorityStyle?.color} ${priorityStyle?.bgColor}`}
+                  >
                     {instance.priority}
                   </Badge>
                 </div>
@@ -495,11 +546,13 @@ function WorkflowDetailDialog({
               </div>
             )}
           </div>
-          
+
           <div className="space-y-2">
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">Progress</span>
-              <span>{instance.currentStep} of {instance.totalSteps} steps ({progressPercent}%)</span>
+              <span>
+                {instance.currentStep} of {instance.totalSteps} steps ({progressPercent}%)
+              </span>
             </div>
             <Progress value={progressPercent} className="h-2" />
           </div>
@@ -545,7 +598,7 @@ function FilterSection({
 }) {
   const toggleStatus = (status: InstanceStatus) => {
     if (statusFilter.includes(status)) {
-      setStatusFilter(statusFilter.filter(s => s !== status));
+      setStatusFilter(statusFilter.filter((s) => s !== status));
     } else {
       setStatusFilter([...statusFilter, status]);
     }
@@ -554,13 +607,17 @@ function FilterSection({
   return (
     <div className="flex flex-wrap items-center gap-3" data-testid="filter-section">
       <Popover>
-        <PopoverTrigger asChild><Button variant="outline" size="sm" className="gap-2" data-testid="button-status-filter">
+        <PopoverTrigger asChild>
+          <Button variant="outline" size="sm" className="gap-2" data-testid="button-status-filter">
             <Filter className="h-4 w-4" />
             Status
             {statusFilter.length > 0 && (
-              <Badge variant="secondary" className="ml-1">{statusFilter.length}</Badge>
+              <Badge variant="secondary" className="ml-1">
+                {statusFilter.length}
+              </Badge>
             )}
-          </Button></PopoverTrigger>
+          </Button>
+        </PopoverTrigger>
         <PopoverContent className="w-48" align="start">
           <div className="space-y-2">
             {KANBAN_COLUMNS.map((status) => (
@@ -587,7 +644,9 @@ function FilterSection({
         <SelectContent>
           <SelectItem value="all">All Assignees</SelectItem>
           {assignees.map((assignee) => (
-            <SelectItem key={assignee} value={assignee}>{assignee}</SelectItem>
+            <SelectItem key={assignee} value={assignee}>
+              {assignee}
+            </SelectItem>
           ))}
         </SelectContent>
       </Select>
@@ -599,7 +658,9 @@ function FilterSection({
         <SelectContent>
           <SelectItem value="all">All Types</SelectItem>
           {workflowTypes.map((type) => (
-            <SelectItem key={type} value={type}>{type}</SelectItem>
+            <SelectItem key={type} value={type}>
+              {type}
+            </SelectItem>
           ))}
         </SelectContent>
       </Select>
@@ -627,14 +688,14 @@ function FilterSection({
   );
 }
 
-export function WorkflowProgressDashboard({ 
-  workflowInstances, 
-  onStatusChange 
+export function WorkflowProgressDashboard({
+  workflowInstances,
+  onStatusChange,
 }: WorkflowProgressDashboardProps) {
   const [activeView, setActiveView] = useState<"kanban" | "calendar">("kanban");
   const [selectedInstance, setSelectedInstance] = useState<WorkflowInstance | null>(null);
   const [draggedInstanceId, setDraggedInstanceId] = useState<string | null>(null);
-  
+
   const [statusFilter, setStatusFilter] = useState<InstanceStatus[]>([]);
   const [assigneeFilter, setAssigneeFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
@@ -642,12 +703,14 @@ export function WorkflowProgressDashboard({
   const [dateTo, setDateTo] = useState("");
 
   const assignees = useMemo(() => {
-    const set = new Set(workflowInstances.map(i => i.assignedTo));
+    const set = new Set(workflowInstances.map((i) => i.assignedTo));
     return Array.from(set).sort();
   }, [workflowInstances]);
 
   const workflowTypes = useMemo(() => {
-    const set = new Set(workflowInstances.filter(i => i.workflowType).map(i => i.workflowType!));
+    const set = new Set(
+      workflowInstances.filter((i) => i.workflowType).map((i) => i.workflowType!),
+    );
     return Array.from(set).sort();
   }, [workflowInstances]);
 
@@ -680,27 +743,30 @@ export function WorkflowProgressDashboard({
     const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
 
     const activeWorkflows = workflowInstances.filter(
-      i => i.status === "pending" || i.status === "in_progress"
+      (i) => i.status === "pending" || i.status === "in_progress",
     ).length;
 
     const stepsCompletedToday = workflowInstances
-      .filter(i => new Date(i.startedAt) >= today)
+      .filter((i) => new Date(i.startedAt) >= today)
       .reduce((sum, i) => sum + i.currentStep, 0);
 
     const completedThisWeek = workflowInstances.filter(
-      i => i.status === "completed" && new Date(i.startedAt) >= weekAgo
+      (i) => i.status === "completed" && new Date(i.startedAt) >= weekAgo,
     ).length;
 
-    const slaBreaches = workflowInstances.filter(i => i.slaBreached).length;
+    const slaBreaches = workflowInstances.filter((i) => i.slaBreached).length;
 
-    const completedInstances = workflowInstances.filter(i => i.status === "completed");
-    const avgCompletionTime = completedInstances.length > 0
-      ? Math.round(completedInstances.reduce((sum, i) => {
-          const start = new Date(i.startedAt).getTime();
-          const due = i.dueDate ? new Date(i.dueDate).getTime() : start;
-          return sum + (due - start) / (1000 * 60 * 60);
-        }, 0) / completedInstances.length)
-      : 0;
+    const completedInstances = workflowInstances.filter((i) => i.status === "completed");
+    const avgCompletionTime =
+      completedInstances.length > 0
+        ? Math.round(
+            completedInstances.reduce((sum, i) => {
+              const start = new Date(i.startedAt).getTime();
+              const due = i.dueDate ? new Date(i.dueDate).getTime() : start;
+              return sum + (due - start) / (1000 * 60 * 60);
+            }, 0) / completedInstances.length,
+          )
+        : 0;
 
     return {
       activeWorkflows,
@@ -781,7 +847,10 @@ export function WorkflowProgressDashboard({
         <CardHeader className="pb-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <CardTitle className="text-lg">Workflow Progress</CardTitle>
-            <Tabs value={activeView} onValueChange={(v) => setActiveView(v as "kanban" | "calendar")}>
+            <Tabs
+              value={activeView}
+              onValueChange={(v) => setActiveView(v as "kanban" | "calendar")}
+            >
               <TabsList>
                 <TabsTrigger value="kanban" className="gap-2" data-testid="tab-kanban">
                   <Kanban className="h-4 w-4" />
@@ -825,10 +894,7 @@ export function WorkflowProgressDashboard({
               ))}
             </div>
           ) : (
-            <CalendarView
-              instances={filteredInstances}
-              onEventClick={setSelectedInstance}
-            />
+            <CalendarView instances={filteredInstances} onEventClick={setSelectedInstance} />
           )}
         </CardContent>
       </Card>

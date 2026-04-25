@@ -99,13 +99,15 @@ export function GriotActionButton({
         throw new Error(body?.error ?? `${res.status}`);
       }
       const json: unknown = await res.json();
-      const envelope = z.object({
-        result: griotResultBaseSchema.passthrough(),
-        contextHash: z.string().nullable().optional(),
-        provider: z.string().nullable().optional(),
-        model: z.string().nullable().optional(),
-        fromCache: z.boolean().optional(),
-      }).safeParse(json);
+      const envelope = z
+        .object({
+          result: griotResultBaseSchema.passthrough(),
+          contextHash: z.string().nullable().optional(),
+          provider: z.string().nullable().optional(),
+          model: z.string().nullable().optional(),
+          fromCache: z.boolean().optional(),
+        })
+        .safeParse(json);
       if (!envelope.success) {
         throw new Error("Griot returned an unexpected response.");
       }

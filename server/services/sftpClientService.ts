@@ -1,6 +1,6 @@
-import SftpClient from 'ssh2-sftp-client';
-import * as fs from 'fs';
-import * as path from 'path';
+import SftpClient from "ssh2-sftp-client";
+import * as fs from "fs";
+import * as path from "path";
 
 interface SftpConnectionConfig {
   host: string;
@@ -46,7 +46,7 @@ class SftpClientService {
 
   async createConnection(config: SftpConnectionConfig): Promise<SftpClient> {
     const sftp = new SftpClient();
-    
+
     const connectionConfig: any = {
       host: config.host,
       port: config.port || 22,
@@ -69,7 +69,7 @@ class SftpClientService {
   async uploadFile(
     config: SftpConnectionConfig,
     localPath: string,
-    remotePath: string
+    remotePath: string,
   ): Promise<FileTransferResult> {
     const startTime = Date.now();
     let sftp: SftpClient | null = null;
@@ -100,7 +100,7 @@ class SftpClientService {
         success: false,
         fileName: path.basename(localPath),
         remotePath,
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: error instanceof Error ? error.message : "Unknown error",
       };
     } finally {
       if (sftp) {
@@ -113,7 +113,7 @@ class SftpClientService {
     config: SftpConnectionConfig,
     buffer: Buffer,
     remotePath: string,
-    fileName: string
+    fileName: string,
   ): Promise<FileTransferResult> {
     const startTime = Date.now();
     let sftp: SftpClient | null = null;
@@ -142,7 +142,7 @@ class SftpClientService {
         success: false,
         fileName,
         remotePath,
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: error instanceof Error ? error.message : "Unknown error",
       };
     } finally {
       if (sftp) {
@@ -153,7 +153,7 @@ class SftpClientService {
 
   async uploadMultipleFiles(
     config: SftpConnectionConfig,
-    files: Array<{ localPath: string; remotePath: string }>
+    files: Array<{ localPath: string; remotePath: string }>,
   ): Promise<BatchTransferResult> {
     const startTime = Date.now();
     const results: FileTransferResult[] = [];
@@ -189,7 +189,7 @@ class SftpClientService {
             success: false,
             fileName: path.basename(file.localPath),
             remotePath: file.remotePath,
-            error: error instanceof Error ? error.message : 'Unknown error',
+            error: error instanceof Error ? error.message : "Unknown error",
           });
           failCount++;
         }
@@ -230,7 +230,7 @@ class SftpClientService {
         retries: 1,
       });
 
-      await sftp.list('/');
+      await sftp.list("/");
 
       return {
         healthy: true,
@@ -244,37 +244,36 @@ class SftpClientService {
         healthy: false,
         host: config.host,
         port: config.port || 22,
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: error instanceof Error ? error.message : "Unknown error",
         checkedAt: new Date(),
       };
     } finally {
       if (sftp) {
         try {
           await sftp.end();
-        } catch (e) {
-        }
+        } catch (e) {}
       }
     }
   }
 
   async listRemoteDirectory(
     config: SftpConnectionConfig,
-    remotePath: string
+    remotePath: string,
   ): Promise<{ success: boolean; files?: string[]; error?: string }> {
     let sftp: SftpClient | null = null;
 
     try {
       sftp = await this.createConnection(config);
       const listing = await sftp.list(remotePath);
-      
+
       return {
         success: true,
-        files: listing.map(item => item.name),
+        files: listing.map((item) => item.name),
       };
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: error instanceof Error ? error.message : "Unknown error",
       };
     } finally {
       if (sftp) {
@@ -285,19 +284,19 @@ class SftpClientService {
 
   async deleteRemoteFile(
     config: SftpConnectionConfig,
-    remotePath: string
+    remotePath: string,
   ): Promise<{ success: boolean; error?: string }> {
     let sftp: SftpClient | null = null;
 
     try {
       sftp = await this.createConnection(config);
       await sftp.delete(remotePath);
-      
+
       return { success: true };
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: error instanceof Error ? error.message : "Unknown error",
       };
     } finally {
       if (sftp) {

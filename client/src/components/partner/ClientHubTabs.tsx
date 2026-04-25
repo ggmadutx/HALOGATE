@@ -27,9 +27,7 @@ export function ClientHubTabs() {
                 data-testid={`tab-client-hub-${tab.id}`}
                 className={[
                   "relative px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors",
-                  isActive
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground",
+                  isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                 ].join(" ")}
               >
                 {tab.label}

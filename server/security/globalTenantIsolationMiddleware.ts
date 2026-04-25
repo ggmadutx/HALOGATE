@@ -5,13 +5,13 @@ import { hardenedAuditorSecurity } from "./hardenedAuditorSecurity";
 
 /**
  * Global Tenant Isolation Middleware
- * 
+ *
  * This middleware ensures tenant isolation across all API routes by:
  * 1. Verifying tenant context is set for authenticated requests
  * 2. Skipping public/webhook endpoints that don't require tenant context
  * 3. Allowing platform admin routes to bypass tenant checks
  * 4. Logging any security-relevant access patterns
- * 
+ *
  * Important: This middleware ENFORCES isolation by blocking authenticated
  * requests that lack valid tenant context (orgProfileId). Individual route
  * handlers should also use scopeQueryToTenant() for database queries.
@@ -77,14 +77,14 @@ const PLATFORM_ADMIN_PREFIXES = ["/api/admin/", "/api/platform/"];
  * Check if a path is a public endpoint
  */
 function isPublicEndpoint(path: string): boolean {
-  return PUBLIC_ENDPOINTS.some(endpoint => path.startsWith(endpoint));
+  return PUBLIC_ENDPOINTS.some((endpoint) => path.startsWith(endpoint));
 }
 
 /**
  * Check if a path is a platform admin route
  */
 function isPlatformAdminRoute(path: string): boolean {
-  return PLATFORM_ADMIN_PREFIXES.some(prefix => path.startsWith(prefix));
+  return PLATFORM_ADMIN_PREFIXES.some((prefix) => path.startsWith(prefix));
 }
 
 /**
@@ -100,10 +100,10 @@ function isAuthenticated(req: Request): boolean {
 export const globalTenantIsolationMiddleware: RequestHandler = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
-    const requestId = req.headers["x-request-id"] as string || "unknown";
+    const requestId = (req.headers["x-request-id"] as string) || "unknown";
     const path = req.path;
     const method = req.method;
 
@@ -151,10 +151,13 @@ export const globalTenantIsolationMiddleware: RequestHandler = async (
     if (isAdminRoute) {
       if (authenticated && !ctx) {
         // Authenticated user accessing admin route but no tenant context
-        logger.warn("[TenantIsolation] Authenticated user accessing admin route without tenant context", {
-          ...accessLog,
-          userId: (req.user as any)?.claims?.sub,
-        });
+        logger.warn(
+          "[TenantIsolation] Authenticated user accessing admin route without tenant context",
+          {
+            ...accessLog,
+            userId: (req.user as any)?.claims?.sub,
+          },
+        );
       }
       return next();
     }
@@ -187,7 +190,7 @@ export const globalTenantIsolationMiddleware: RequestHandler = async (
         res.setHeader("X-Tenant-RLS", "active");
         res.setHeader("X-Data-Residency", ctx.orgProfileId ? "scoped" : "unscoped");
         res.setHeader("X-Encryption-Envelope", "AES-256-GCM");
-        
+
         next();
       });
     }
@@ -196,7 +199,7 @@ export const globalTenantIsolationMiddleware: RequestHandler = async (
     const originalJson = res.json;
     res.json = function (data: any) {
       accessLog.statusCode = res.statusCode;
-      
+
       // Log failures or suspicious patterns
       if (res.statusCode >= 400) {
         if (authenticated && !ctx) {
@@ -209,7 +212,7 @@ export const globalTenantIsolationMiddleware: RequestHandler = async (
           });
         }
       }
-      
+
       return originalJson.call(this, data);
     };
 
@@ -227,7 +230,7 @@ export const globalTenantIsolationMiddleware: RequestHandler = async (
 /**
  * Middleware to enforce tenant context for specific routes
  * Use this on individual routes that must have tenant context
- * 
+ *
  * Example:
  *   app.post("/api/organizations/:orgId/policies", enforceTenantContext(), handler)
  */
@@ -289,7 +292,7 @@ export function ensureOrgMembership(): RequestHandler {
 /**
  * Middleware to verify user can access a specific organization
  * Use this on routes that take orgId as a parameter
- * 
+ *
  * Example:
  *   app.get("/api/orgs/:orgId/data", verifyOrgAccess("orgId"), handler)
  */
@@ -347,7 +350,7 @@ export const TenantIsolationAudit = {
     resourceType: string,
     resourceId: string | number,
     allowed: boolean,
-    reason?: string
+    reason?: string,
   ): void {
     const severity = allowed ? "debug" : "warn";
     logger.log(severity, "[TenantIsolation] Access decision", {
@@ -367,7 +370,7 @@ export const TenantIsolationAudit = {
    */
   validateResultsTenant<T extends { orgProfileId?: string | number | null }>(
     ctx: TenantContext | undefined,
-    results: T[]
+    results: T[],
   ): T[] {
     if (!ctx) {
       logger.warn("[TenantIsolation] Cannot validate results: no tenant context");
@@ -383,9 +386,7 @@ export const TenantIsolationAudit = {
       return [];
     }
 
-    const validResults = results.filter(
-      r => String(r.orgProfileId) === ctx.orgProfileId
-    );
+    const validResults = results.filter((r) => String(r.orgProfileId) === ctx.orgProfileId);
 
     if (validResults.length !== results.length) {
       logger.warn("[TenantIsolation] Filtered results due to tenant mismatch", {

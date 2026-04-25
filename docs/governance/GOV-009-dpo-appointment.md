@@ -1,19 +1,19 @@
 # Data Protection Officer Appointment
 
-| Field | Detail |
-|---|---|
-| **Document ID** | GOV-009 |
-| **Version** | 1.0 |
-| **Classification** | Internal |
-| **Effective Date** | February 6, 2026 |
-| **Next Review Date** | February 6, 2027 |
-| **Author** | CEO / Founder |
-| **Reviewer** | Security Governance Committee |
-| **Approver** | CEO / Founder |
-| **Owner** | Security Governance Committee |
+| Field                         | Detail                                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **Document ID**               | GOV-009                                                                                                 |
+| **Version**                   | 1.0                                                                                                     |
+| **Classification**            | Internal                                                                                                |
+| **Effective Date**            | February 6, 2026                                                                                        |
+| **Next Review Date**          | February 6, 2027                                                                                        |
+| **Author**                    | CEO / Founder                                                                                           |
+| **Reviewer**                  | Security Governance Committee                                                                           |
+| **Approver**                  | CEO / Founder                                                                                           |
+| **Owner**                     | Security Governance Committee                                                                           |
 | **ISO 27701:2019 References** | Clause 5.3.3 (Organizational roles, responsibilities and authorities), Clause 6.3.1.1 (DPO appointment) |
-| **GDPR References** | Article 37 (Designation of the DPO), Article 38 (Position of the DPO), Article 39 (Tasks of the DPO) |
-| **ISO 27001:2022 References** | Clause 5.3 (Organizational roles, responsibilities and authorities) |
+| **GDPR References**           | Article 37 (Designation of the DPO), Article 38 (Position of the DPO), Article 39 (Tasks of the DPO)    |
+| **ISO 27001:2022 References** | Clause 5.3 (Organizational roles, responsibilities and authorities)                                     |
 
 ---
 
@@ -29,12 +29,12 @@ This document formally appoints the Data Protection Officer (DPO) for Halogate i
 
 The Security Governance Committee of Halogate hereby appoints the following individual as Data Protection Officer:
 
-| Field | Detail |
-|---|---|
-| **Appointee** | CEO / Founder, Halogate |
-| **Role** | Data Protection Officer (DPO) |
-| **Appointment Date** | February 6, 2026 |
-| **Appointment Duration** | Ongoing, subject to annual review |
+| Field                     | Detail                                  |
+| ------------------------- | --------------------------------------- |
+| **Appointee**             | CEO / Founder, Halogate                 |
+| **Role**                  | Data Protection Officer (DPO)           |
+| **Appointment Date**      | February 6, 2026                        |
+| **Appointment Duration**  | Ongoing, subject to annual review       |
 | **Appointment Authority** | Security Governance Committee (GOV-001) |
 
 ### 2.2 Basis for Appointment
@@ -112,11 +112,11 @@ In accordance with GDPR Article 39 and ISO 27701:2019, the DPO shall:
 
 ### 4.1 Reporting Structure
 
-| Aspect | Detail |
-|---|---|
-| **DPO reports to** | Security Governance Committee (GOV-001) in the DPO capacity |
-| **DPO does not report to** | Any individual who may direct or influence DPO decisions on data protection matters |
-| **Escalation path** | DPO may escalate directly to the full Security Governance Committee without intermediary approval |
+| Aspect                     | Detail                                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------- |
+| **DPO reports to**         | Security Governance Committee (GOV-001) in the DPO capacity                                       |
+| **DPO does not report to** | Any individual who may direct or influence DPO decisions on data protection matters               |
+| **Escalation path**        | DPO may escalate directly to the full Security Governance Committee without intermediary approval |
 
 ### 4.2 Independence Provisions (Article 38)
 
@@ -137,11 +137,11 @@ In accordance with GDPR Article 38, the following independence provisions apply:
 
 Data subjects may contact the DPO regarding their privacy rights and data protection concerns through the following channels:
 
-| Channel | Detail |
-|---|---|
-| **Email** | dpo@halogate.io |
-| **Platform** | Through the Halogate platform's data subject rights portal |
-| **Post** | Data Protection Officer, Halogate (registered address) |
+| Channel           | Detail                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------ |
+| **Email**         | dpo@halogate.io                                                                                  |
+| **Platform**      | Through the Halogate platform's data subject rights portal                                       |
+| **Post**          | Data Protection Officer, Halogate (registered address)                                           |
 | **Response time** | Acknowledgment within 3 business days; substantive response per applicable regulatory timeframes |
 
 ### 5.2 Supervisory Authority Contact
@@ -160,15 +160,15 @@ The Security Governance Committee acknowledges that appointing the CEO as DPO cr
 
 The following controls are implemented to manage this conflict:
 
-| Control | Description |
-|---|---|
-| **Documented role separation** | The CEO maintains a clear distinction between CEO decisions and DPO assessments. When acting as DPO, the individual documents their assessment independently of business considerations |
-| **Committee oversight** | The Security Governance Committee (which includes all team members) provides collective oversight of both CEO and DPO decisions. Any team member may raise concerns about potential conflicts |
-| **Written DPO opinions** | For significant processing decisions, the DPO will provide a written opinion that is recorded in the management review minutes, separately from the CEO's business decision |
-| **External review** | An annual independent review of DPO activities will be conducted by an external privacy professional to verify that DPO independence has been maintained |
-| **Escalation mechanism** | Any team member who believes a conflict of interest has influenced a DPO decision may escalate directly to the Security Governance Committee or, if necessary, to external legal counsel |
-| **Conflict register** | A conflict of interest register will be maintained, documenting any instances where the dual role created tension and how it was resolved |
-| **Succession planning** | As the organization grows, the CEO will transition the DPO role to a dedicated privacy professional. The threshold for this transition is defined as either: (a) team size exceeding 10 persons, or (b) processing volume or complexity reaching a level where independent oversight is required |
+| Control                        | Description                                                                                                                                                                                                                                                                                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Documented role separation** | The CEO maintains a clear distinction between CEO decisions and DPO assessments. When acting as DPO, the individual documents their assessment independently of business considerations                                                                                                          |
+| **Committee oversight**        | The Security Governance Committee (which includes all team members) provides collective oversight of both CEO and DPO decisions. Any team member may raise concerns about potential conflicts                                                                                                    |
+| **Written DPO opinions**       | For significant processing decisions, the DPO will provide a written opinion that is recorded in the management review minutes, separately from the CEO's business decision                                                                                                                      |
+| **External review**            | An annual independent review of DPO activities will be conducted by an external privacy professional to verify that DPO independence has been maintained                                                                                                                                         |
+| **Escalation mechanism**       | Any team member who believes a conflict of interest has influenced a DPO decision may escalate directly to the Security Governance Committee or, if necessary, to external legal counsel                                                                                                         |
+| **Conflict register**          | A conflict of interest register will be maintained, documenting any instances where the dual role created tension and how it was resolved                                                                                                                                                        |
+| **Succession planning**        | As the organization grows, the CEO will transition the DPO role to a dedicated privacy professional. The threshold for this transition is defined as either: (a) team size exceeding 10 persons, or (b) processing volume or complexity reaching a level where independent oversight is required |
 
 ### 6.3 Prohibited Decisions
 
@@ -185,13 +185,13 @@ The CEO, when acting as DPO, shall not:
 
 The following resources are allocated to support the DPO function:
 
-| Resource | Allocation |
-|---|---|
-| **Time** | Minimum 20% of CEO's working time is dedicated to DPO activities (approximately 1 day per week) |
-| **Budget** | Dedicated budget for external privacy counsel, training, IAPP membership, and certification maintenance (included in GOV-004) |
-| **Tools** | Full access to the Halogate platform's compliance management capabilities, including DSAR automation, consent management, and compliance reporting |
-| **Training** | Annual continuing professional education in data protection law and practice |
-| **External support** | Retainer arrangement with external privacy counsel for complex legal questions or conflict situations |
+| Resource             | Allocation                                                                                                                                         |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Time**             | Minimum 20% of CEO's working time is dedicated to DPO activities (approximately 1 day per week)                                                    |
+| **Budget**           | Dedicated budget for external privacy counsel, training, IAPP membership, and certification maintenance (included in GOV-004)                      |
+| **Tools**            | Full access to the Halogate platform's compliance management capabilities, including DSAR automation, consent management, and compliance reporting |
+| **Training**         | Annual continuing professional education in data protection law and practice                                                                       |
+| **External support** | Retainer arrangement with external privacy counsel for complex legal questions or conflict situations                                              |
 
 ---
 
@@ -201,14 +201,14 @@ The following resources are allocated to support the DPO function:
 
 The CEO will transition the DPO role to a dedicated privacy professional when any of the following occur:
 
-| Trigger | Threshold |
-|---|---|
-| **Team size** | Organization exceeds 10 full-time employees |
-| **Processing scale** | Number of data subjects processed exceeds 100,000 annually |
-| **Customer volume** | More than 50 active enterprise customers |
-| **Regulatory requirement** | A supervisory authority recommends or requires a separate DPO |
-| **Audit finding** | An external audit identifies material concerns about DPO independence |
-| **Revenue milestone** | Annual recurring revenue exceeds a level that supports a dedicated privacy hire |
+| Trigger                    | Threshold                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------- |
+| **Team size**              | Organization exceeds 10 full-time employees                                     |
+| **Processing scale**       | Number of data subjects processed exceeds 100,000 annually                      |
+| **Customer volume**        | More than 50 active enterprise customers                                        |
+| **Regulatory requirement** | A supervisory authority recommends or requires a separate DPO                   |
+| **Audit finding**          | An external audit identifies material concerns about DPO independence           |
+| **Revenue milestone**      | Annual recurring revenue exceeds a level that supports a dedicated privacy hire |
 
 ### 8.2 Transition Plan
 
@@ -260,10 +260,10 @@ This appointment will be reviewed:
 
 ## 11. Document Control
 
-| Version | Date | Author | Changes |
-|---|---|---|---|
-| 1.0 | February 6, 2026 | CEO / Founder | Initial DPO appointment document |
+| Version | Date             | Author        | Changes                          |
+| ------- | ---------------- | ------------- | -------------------------------- |
+| 1.0     | February 6, 2026 | CEO / Founder | Initial DPO appointment document |
 
 ---
 
-*This document is controlled. The latest version is maintained in the Halogate document management system. Printed copies are uncontrolled.*
+_This document is controlled. The latest version is maintained in the Halogate document management system. Printed copies are uncontrolled._

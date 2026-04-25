@@ -2,15 +2,8 @@ import { useMemo } from "react";
 import { Link, useRoute } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  featureRegistry,
-  domainMeta,
-  type Feature,
-} from "@/lib/featureRegistry";
-import {
-  getNextSteps,
-  getWorkflowPathsForFeature,
-} from "@/lib/workflowConnections";
+import { featureRegistry, domainMeta, type Feature } from "@/lib/featureRegistry";
+import { getNextSteps, getWorkflowPathsForFeature } from "@/lib/workflowConnections";
 import { useFeatureProgress } from "@/hooks/useFeatureProgress";
 import { ArrowRight, ChevronRight, Route, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -33,16 +26,12 @@ const domainBg: Record<string, string> = {
 
 function getCurrentFeature(pathname: string): Feature | undefined {
   const fullUrl = pathname + window.location.search;
-  const exactMatch = featureRegistry.find(
-    (f) => f.url === fullUrl || f.url === pathname
-  );
+  const exactMatch = featureRegistry.find((f) => f.url === fullUrl || f.url === pathname);
   if (exactMatch) return exactMatch;
-  return featureRegistry.find(
-    (f) => {
-      const featurePath = f.url.split("?")[0];
-      return pathname === featurePath || pathname.startsWith(featurePath + "/");
-    }
-  );
+  return featureRegistry.find((f) => {
+    const featurePath = f.url.split("?")[0];
+    return pathname === featurePath || pathname.startsWith(featurePath + "/");
+  });
 }
 
 export default function NextSteps() {
@@ -50,15 +39,12 @@ export default function NextSteps() {
   const pathname = params?.rest ? `/${params.rest}` : "/";
   const { isFeatureExplored } = useFeatureProgress();
 
-  const currentFeature = useMemo(
-    () => getCurrentFeature(pathname),
-    [pathname]
-  );
+  const currentFeature = useMemo(() => getCurrentFeature(pathname), [pathname]);
 
   const nextSteps = useMemo(() => {
     if (!currentFeature) return [];
     const explored = new Set(
-      featureRegistry.filter((f) => isFeatureExplored(f.id)).map((f) => f.id)
+      featureRegistry.filter((f) => isFeatureExplored(f.id)).map((f) => f.id),
     );
     return getNextSteps(currentFeature.id, explored).slice(0, 3);
   }, [currentFeature, isFeatureExplored]);
@@ -85,9 +71,7 @@ export default function NextSteps() {
               Next
             </span>
             {nextSteps.map((step) => {
-              const feature = featureRegistry.find(
-                (f) => f.id === step.featureId
-              );
+              const feature = featureRegistry.find((f) => f.id === step.featureId);
               if (!feature) return null;
               const Icon = feature.icon;
               const explored = isFeatureExplored(feature.id);
@@ -98,7 +82,7 @@ export default function NextSteps() {
                       "flex items-center gap-2 px-3 py-1.5 rounded-md border text-xs cursor-pointer transition-all hover:shadow-sm group",
                       explored
                         ? "bg-muted/50 border-border/50 opacity-70"
-                        : "bg-card border-border hover:bg-accent/50"
+                        : "bg-card border-border hover:bg-accent/50",
                     )}
                     title={step.reason}
                     data-testid={`next-step-${step.featureId}`}
@@ -106,24 +90,13 @@ export default function NextSteps() {
                     <div
                       className={cn(
                         "h-5 w-5 rounded flex items-center justify-center shrink-0",
-                        domainBg[feature.domain]
+                        domainBg[feature.domain],
                       )}
                     >
-                      {Icon && (
-                        <Icon
-                          className={cn(
-                            "h-3 w-3",
-                            domainAccents[feature.domain]
-                          )}
-                        />
-                      )}
+                      {Icon && <Icon className={cn("h-3 w-3", domainAccents[feature.domain])} />}
                     </div>
-                    <span className="font-medium whitespace-nowrap">
-                      {feature.shortTitle}
-                    </span>
-                    {explored && (
-                      <CheckCircle2 className="h-3 w-3 text-green-500 shrink-0" />
-                    )}
+                    <span className="font-medium whitespace-nowrap">{feature.shortTitle}</span>
+                    {explored && <CheckCircle2 className="h-3 w-3 text-green-500 shrink-0" />}
                     <ChevronRight className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                   </div>
                 </Link>
@@ -135,10 +108,7 @@ export default function NextSteps() {
         {workflowPaths.length > 0 && (
           <div className="flex items-center gap-2 shrink-0 ml-auto">
             {workflowPaths.map((path) => (
-              <Link
-                key={path.id}
-                href={`/features/${path.domain}`}
-              >
+              <Link key={path.id} href={`/features/${path.domain}`}>
                 <div
                   className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                   data-testid={`workflow-path-${path.id}`}

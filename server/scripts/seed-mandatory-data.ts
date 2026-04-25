@@ -26,7 +26,7 @@ async function run() {
   try {
     const res = await db.execute(sql`SELECT COUNT(*) as c FROM data_inventory`);
     const rows = (res as any).rows || res;
-    const count = parseInt(rows[0]?.c || '0');
+    const count = parseInt(rows[0]?.c || "0");
     if (count === 0) {
       logger.info("Seeding data_inventory...");
       await db.execute(sql`
@@ -44,7 +44,9 @@ async function run() {
     } else {
       logger.info(`  ℹ️  data_inventory already has ${count} record(s), skipping.`);
     }
-  } catch (e: any) { logger.error(`  ❌ data_inventory: ${e.message}`); }
+  } catch (e: any) {
+    logger.error(`  ❌ data_inventory: ${e.message}`);
+  }
 
   // -----------------------------------------------------------------------
   // MR-005: Encryption Keys table must have at least one active key record
@@ -53,7 +55,7 @@ async function run() {
   try {
     const res = await db.execute(sql`SELECT COUNT(*) as c FROM encryption_keys`);
     const rows = (res as any).rows || res;
-    const count = parseInt(rows[0]?.c || '0');
+    const count = parseInt(rows[0]?.c || "0");
     if (count === 0) {
       logger.info("Seeding encryption_keys...");
       await db.execute(sql`
@@ -66,7 +68,9 @@ async function run() {
     } else {
       logger.info(`  ℹ️  encryption_keys already has ${count} record(s), skipping.`);
     }
-  } catch (e: any) { logger.error(`  ❌ encryption_keys: ${e.message}`); }
+  } catch (e: any) {
+    logger.error(`  ❌ encryption_keys: ${e.message}`);
+  }
 
   // -----------------------------------------------------------------------
   // MR-009: Vendor Assessments must have at least one record
@@ -76,7 +80,7 @@ async function run() {
   try {
     const res = await db.execute(sql`SELECT COUNT(*) as c FROM vendor_assessments`);
     const rows = (res as any).rows || res;
-    const count = parseInt(rows[0]?.c || '0');
+    const count = parseInt(rows[0]?.c || "0");
     if (count === 0) {
       logger.info("Seeding vendor_assessments (creating baseline vendor first)...");
       const vendorId = uuidv4();
@@ -95,7 +99,9 @@ async function run() {
     } else {
       logger.info(`  ℹ️  vendor_assessments already has ${count} record(s), skipping.`);
     }
-  } catch (e: any) { logger.error(`  ❌ vendor_assessments: ${e.message}`); }
+  } catch (e: any) {
+    logger.error(`  ❌ vendor_assessments: ${e.message}`);
+  }
 
   // -----------------------------------------------------------------------
   // MR-016: CASP / ESMA tables must have baseline records
@@ -104,7 +110,7 @@ async function run() {
   try {
     const res = await db.execute(sql`SELECT COUNT(*) as c FROM casp_authorization_requirements`);
     const rows = (res as any).rows || res;
-    const count = parseInt(rows[0]?.c || '0');
+    const count = parseInt(rows[0]?.c || "0");
     if (count === 0) {
       logger.info("Seeding casp_authorization_requirements...");
       await db.execute(sql`
@@ -113,15 +119,19 @@ async function run() {
       `);
       logger.info("  ✅ casp_authorization_requirements seeded.");
     } else {
-      logger.info(`  ℹ️  casp_authorization_requirements already has ${count} record(s), skipping.`);
+      logger.info(
+        `  ℹ️  casp_authorization_requirements already has ${count} record(s), skipping.`,
+      );
     }
-  } catch (e: any) { logger.error(`  ❌ casp_authorization_requirements: ${e.message}`); }
+  } catch (e: any) {
+    logger.error(`  ❌ casp_authorization_requirements: ${e.message}`);
+  }
 
   // esma_register_entries
   try {
     const res = await db.execute(sql`SELECT COUNT(*) as c FROM esma_register_entries`);
     const rows = (res as any).rows || res;
-    const count = parseInt(rows[0]?.c || '0');
+    const count = parseInt(rows[0]?.c || "0");
     if (count === 0) {
       logger.info("Seeding esma_register_entries...");
       await db.execute(sql`
@@ -132,13 +142,15 @@ async function run() {
     } else {
       logger.info(`  ℹ️  esma_register_entries already has ${count} record(s), skipping.`);
     }
-  } catch (e: any) { logger.error(`  ❌ esma_register_entries: ${e.message}`); }
+  } catch (e: any) {
+    logger.error(`  ❌ esma_register_entries: ${e.message}`);
+  }
 
   // travel_rule_compliance_records
   try {
     const res = await db.execute(sql`SELECT COUNT(*) as c FROM travel_rule_compliance_records`);
     const rows = (res as any).rows || res;
-    const count = parseInt(rows[0]?.c || '0');
+    const count = parseInt(rows[0]?.c || "0");
     if (count === 0) {
       logger.info("Seeding travel_rule_compliance_records...");
       await db.execute(sql`
@@ -149,13 +161,15 @@ async function run() {
     } else {
       logger.info(`  ℹ️  travel_rule_compliance_records already has ${count} record(s), skipping.`);
     }
-  } catch (e: any) { logger.error(`  ❌ travel_rule_compliance_records: ${e.message}`); }
+  } catch (e: any) {
+    logger.error(`  ❌ travel_rule_compliance_records: ${e.message}`);
+  }
 
   // casp_transitional_deadlines
   try {
     const res = await db.execute(sql`SELECT COUNT(*) as c FROM casp_transitional_deadlines`);
     const rows = (res as any).rows || res;
-    const count = parseInt(rows[0]?.c || '0');
+    const count = parseInt(rows[0]?.c || "0");
     if (count === 0) {
       logger.info("Seeding casp_transitional_deadlines...");
       await db.execute(sql`
@@ -166,7 +180,9 @@ async function run() {
     } else {
       logger.info(`  ℹ️  casp_transitional_deadlines already has ${count} record(s), skipping.`);
     }
-  } catch (e: any) { logger.error(`  ❌ casp_transitional_deadlines: ${e.message}`); }
+  } catch (e: any) {
+    logger.error(`  ❌ casp_transitional_deadlines: ${e.message}`);
+  }
 
   // -----------------------------------------------------------------------
   // MR-015: AI Impact Assessments must have baseline records
@@ -174,7 +190,7 @@ async function run() {
   try {
     const res = await db.execute(sql`SELECT COUNT(*) as c FROM ai_impact_assessments`);
     const rows = (res as any).rows || res;
-    const count = parseInt(rows[0]?.c || '0');
+    const count = parseInt(rows[0]?.c || "0");
     if (count === 0) {
       logger.info("Seeding ai_impact_assessments...");
       await db.execute(sql`
@@ -189,8 +205,10 @@ async function run() {
     } else {
       logger.info(`  ℹ️  ai_impact_assessments already has ${count} record(s), skipping.`);
     }
-  } catch (e: any) { logger.error(`  ❌ ai_impact_assessments: ${e.message}`); }
-  
+  } catch (e: any) {
+    logger.error(`  ❌ ai_impact_assessments: ${e.message}`);
+  }
+
   // -----------------------------------------------------------------------
   // Neural Compliance Network: Cross-Framework Mappings (Batch 2)
   // Schema: source_framework, source_control_id, target_framework, target_control_id, mapping_strength
@@ -227,7 +245,9 @@ async function run() {
       ON CONFLICT DO NOTHING
     `);
     logger.info("  ✅ cross_framework_mappings seeded.");
-  } catch (e: any) { logger.error(`  ❌ cross_framework_mappings: ${e.message}`); }
+  } catch (e: any) {
+    logger.error(`  ❌ cross_framework_mappings: ${e.message}`);
+  }
 
   logger.info("\n✅ Mandatory Data Seeding Complete.");
   process.exit(0);

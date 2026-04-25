@@ -55,7 +55,13 @@ export interface Guardrail {
   type: "PREVENTIVE" | "DETECTIVE";
   status: "ENABLED" | "DISABLED" | "ENFORCED";
   category: "FUNDAMENTAL" | "ELECTIVE" | "CUSTOM";
-  complianceType: "DATA_RESIDENCY" | "ENCRYPTION" | "ACCESS_CONTROL" | "AUDIT_LOGGING" | "NETWORK_ISOLATION" | "CUSTOM";
+  complianceType:
+    | "DATA_RESIDENCY"
+    | "ENCRYPTION"
+    | "ACCESS_CONTROL"
+    | "AUDIT_LOGGING"
+    | "NETWORK_ISOLATION"
+    | "CUSTOM";
   implementation: {
     mechanism: "SCP" | "CONFIG_RULE" | "LAMBDA" | "KMS_POLICY";
     scpId?: string;
@@ -358,11 +364,13 @@ class AWSControlTowerService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.debug(`[ControlTowerService] Auto-initialized from environment variables (region: ${region})`);
+      logger.debug(
+        `[ControlTowerService] Auto-initialized from environment variables (region: ${region})`,
+      );
     } else {
       this.simulationMode = true;
       logger.info(
-        "[ControlTowerService] Running in simulation mode - AWS credentials not configured"
+        "[ControlTowerService] Running in simulation mode - AWS credentials not configured",
       );
     }
   }
@@ -379,7 +387,7 @@ class AWSControlTowerService {
     logger.info(
       `[ControlTowerService] Initialized for region ${config.region}${
         this.simulationMode ? " (simulation mode)" : ""
-      }`
+      }`,
     );
   }
 
@@ -409,7 +417,7 @@ class AWSControlTowerService {
     resourceType: string | undefined,
     success: boolean,
     errorMessage?: string,
-    metadata: Record<string, unknown> = {}
+    metadata: Record<string, unknown> = {},
   ): void {
     const audit: ControlTowerOperationAudit = {
       id: nanoid(),
@@ -502,28 +510,15 @@ class AWSControlTowerService {
       }, 2000);
 
       this.landingZones.set(landingZoneId, landingZone);
-      this.logOperation(
-        "CreateLandingZone",
-        landingZoneId,
-        "LandingZone",
-        true,
-        undefined,
-        {
-          organizationId: params.organizationId,
-          regions: params.governedRegions.length,
-        }
-      );
+      this.logOperation("CreateLandingZone", landingZoneId, "LandingZone", true, undefined, {
+        organizationId: params.organizationId,
+        regions: params.governedRegions.length,
+      });
 
       return landingZone;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "CreateLandingZone",
-        undefined,
-        "LandingZone",
-        false,
-        errorMessage
-      );
+      this.logOperation("CreateLandingZone", undefined, "LandingZone", false, errorMessage);
       throw error;
     }
   }
@@ -538,13 +533,7 @@ class AWSControlTowerService {
       return this.landingZones.get(landingZoneId) || null;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "GetLandingZone",
-        landingZoneId,
-        "LandingZone",
-        false,
-        errorMessage
-      );
+      this.logOperation("GetLandingZone", landingZoneId, "LandingZone", false, errorMessage);
       return null;
     }
   }
@@ -556,24 +545,13 @@ class AWSControlTowerService {
   async listLandingZones(): Promise<LandingZone[]> {
     try {
       const zones = Array.from(this.landingZones.values());
-      this.logOperation(
-        "ListLandingZones",
-        undefined,
-        "LandingZone",
-        true,
-        undefined,
-        { count: zones.length }
-      );
+      this.logOperation("ListLandingZones", undefined, "LandingZone", true, undefined, {
+        count: zones.length,
+      });
       return zones;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "ListLandingZones",
-        undefined,
-        "LandingZone",
-        false,
-        errorMessage
-      );
+      this.logOperation("ListLandingZones", undefined, "LandingZone", false, errorMessage);
       return [];
     }
   }
@@ -586,7 +564,7 @@ class AWSControlTowerService {
    */
   async updateLandingZone(
     landingZoneId: string,
-    updates: Partial<LandingZone>
+    updates: Partial<LandingZone>,
   ): Promise<LandingZone | null> {
     try {
       const zone = this.landingZones.get(landingZoneId);
@@ -595,25 +573,14 @@ class AWSControlTowerService {
       const updated = { ...zone, ...updates, lastUpdatedDate: new Date() };
       this.landingZones.set(landingZoneId, updated);
 
-      this.logOperation(
-        "UpdateLandingZone",
-        landingZoneId,
-        "LandingZone",
-        true,
-        undefined,
-        { fieldsUpdated: Object.keys(updates).length }
-      );
+      this.logOperation("UpdateLandingZone", landingZoneId, "LandingZone", true, undefined, {
+        fieldsUpdated: Object.keys(updates).length,
+      });
 
       return updated;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "UpdateLandingZone",
-        landingZoneId,
-        "LandingZone",
-        false,
-        errorMessage
-      );
+      this.logOperation("UpdateLandingZone", landingZoneId, "LandingZone", false, errorMessage);
       return null;
     }
   }
@@ -649,12 +616,10 @@ class AWSControlTowerService {
       targetAccounts?: string[];
       targetOUs?: string[];
       exemptedAccounts?: string[];
-    }
+    },
   ): Promise<Guardrail | null> {
     try {
-      const baseGuardrail = Object.values(PRE_BUILT_GUARDRAILS).find(
-        (g) => g.id === guardrailId
-      );
+      const baseGuardrail = Object.values(PRE_BUILT_GUARDRAILS).find((g) => g.id === guardrailId);
 
       if (!baseGuardrail && !this.guardrails.has(guardrailId)) {
         throw new Error(`Guardrail ${guardrailId} not found`);
@@ -701,28 +666,15 @@ class AWSControlTowerService {
         }
       }
 
-      this.logOperation(
-        "EnableGuardrail",
-        guardrailId,
-        "Guardrail",
-        true,
-        undefined,
-        {
-          targetAccounts: params.targetAccounts?.length || 0,
-          targetOUs: params.targetOUs?.length || 0,
-        }
-      );
+      this.logOperation("EnableGuardrail", guardrailId, "Guardrail", true, undefined, {
+        targetAccounts: params.targetAccounts?.length || 0,
+        targetOUs: params.targetOUs?.length || 0,
+      });
 
       return guardrail;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "EnableGuardrail",
-        guardrailId,
-        "Guardrail",
-        false,
-        errorMessage
-      );
+      this.logOperation("EnableGuardrail", guardrailId, "Guardrail", false, errorMessage);
       throw error;
     }
   }
@@ -744,25 +696,12 @@ class AWSControlTowerService {
       guardrail.lastUpdatedDate = new Date();
       this.guardrails.set(guardrailId, guardrail);
 
-      this.logOperation(
-        "DisableGuardrail",
-        guardrailId,
-        "Guardrail",
-        true,
-        undefined,
-        {}
-      );
+      this.logOperation("DisableGuardrail", guardrailId, "Guardrail", true, undefined, {});
 
       return guardrail;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "DisableGuardrail",
-        guardrailId,
-        "Guardrail",
-        false,
-        errorMessage
-      );
+      this.logOperation("DisableGuardrail", guardrailId, "Guardrail", false, errorMessage);
       return null;
     }
   }
@@ -793,25 +732,14 @@ class AWSControlTowerService {
         guardrails = guardrails.filter((g) => g.status === filters.status);
       }
 
-      this.logOperation(
-        "ListGuardrails",
-        undefined,
-        "Guardrail",
-        true,
-        undefined,
-        { count: guardrails.length }
-      );
+      this.logOperation("ListGuardrails", undefined, "Guardrail", true, undefined, {
+        count: guardrails.length,
+      });
 
       return guardrails;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "ListGuardrails",
-        undefined,
-        "Guardrail",
-        false,
-        errorMessage
-      );
+      this.logOperation("ListGuardrails", undefined, "Guardrail", false, errorMessage);
       return [];
     }
   }
@@ -827,24 +755,13 @@ class AWSControlTowerService {
   async getGuardrailStatus(guardrailId: string): Promise<GuardrailStatus[]> {
     try {
       const statuses = this.guardrailStatuses.get(guardrailId) || [];
-      this.logOperation(
-        "GetGuardrailStatus",
-        guardrailId,
-        "Guardrail",
-        true,
-        undefined,
-        { accountCount: statuses.length }
-      );
+      this.logOperation("GetGuardrailStatus", guardrailId, "Guardrail", true, undefined, {
+        accountCount: statuses.length,
+      });
       return statuses;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "GetGuardrailStatus",
-        guardrailId,
-        "Guardrail",
-        false,
-        errorMessage
-      );
+      this.logOperation("GetGuardrailStatus", guardrailId, "Guardrail", false, errorMessage);
       return [];
     }
   }
@@ -905,25 +822,14 @@ class AWSControlTowerService {
 
       this.controlledAccounts.set(accountId, account);
 
-      this.logOperation(
-        "CreateControlledAccount",
-        accountId,
-        "Account",
-        true,
-        undefined,
-        { email: params.email }
-      );
+      this.logOperation("CreateControlledAccount", accountId, "Account", true, undefined, {
+        email: params.email,
+      });
 
       return account;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "CreateControlledAccount",
-        undefined,
-        "Account",
-        false,
-        errorMessage
-      );
+      this.logOperation("CreateControlledAccount", undefined, "Account", false, errorMessage);
       throw error;
     }
   }
@@ -939,7 +845,7 @@ class AWSControlTowerService {
    */
   async enrollAccount(
     accountId: string,
-    organizationUnitId: string
+    organizationUnitId: string,
   ): Promise<ControlledAccount | null> {
     try {
       const account = this.controlledAccounts.get(accountId);
@@ -962,14 +868,9 @@ class AWSControlTowerService {
           driftStatus: "IN_SYNC",
         };
         this.controlledAccounts.set(accountId, newAccount);
-        this.logOperation(
-          "EnrollAccount",
-          accountId,
-          "Account",
-          true,
-          undefined,
-          { ouId: organizationUnitId }
-        );
+        this.logOperation("EnrollAccount", accountId, "Account", true, undefined, {
+          ouId: organizationUnitId,
+        });
         return newAccount;
       }
 
@@ -978,25 +879,14 @@ class AWSControlTowerService {
       account.organizationUnitId = organizationUnitId;
       this.controlledAccounts.set(accountId, account);
 
-      this.logOperation(
-        "EnrollAccount",
-        accountId,
-        "Account",
-        true,
-        undefined,
-        { ouId: organizationUnitId }
-      );
+      this.logOperation("EnrollAccount", accountId, "Account", true, undefined, {
+        ouId: organizationUnitId,
+      });
 
       return account;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "EnrollAccount",
-        accountId,
-        "Account",
-        false,
-        errorMessage
-      );
+      this.logOperation("EnrollAccount", accountId, "Account", false, errorMessage);
       return null;
     }
   }
@@ -1014,7 +904,7 @@ class AWSControlTowerService {
   }): Promise<ControlledAccount[]> {
     try {
       let accounts = Array.from(this.controlledAccounts.values()).filter(
-        (a) => a.enrollmentStatus === "ENROLLED"
+        (a) => a.enrollmentStatus === "ENROLLED",
       );
 
       if (filters?.status) {
@@ -1027,25 +917,14 @@ class AWSControlTowerService {
         accounts = accounts.filter((a) => a.organizationUnitId === filters.organizationUnitId);
       }
 
-      this.logOperation(
-        "ListEnrolledAccounts",
-        undefined,
-        "Account",
-        true,
-        undefined,
-        { count: accounts.length }
-      );
+      this.logOperation("ListEnrolledAccounts", undefined, "Account", true, undefined, {
+        count: accounts.length,
+      });
 
       return accounts;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "ListEnrolledAccounts",
-        undefined,
-        "Account",
-        false,
-        errorMessage
-      );
+      this.logOperation("ListEnrolledAccounts", undefined, "Account", false, errorMessage);
       return [];
     }
   }
@@ -1099,25 +978,14 @@ class AWSControlTowerService {
         lowPriorityNonCompliances: Math.floor(nonCompliant * 0.2),
       };
 
-      this.logOperation(
-        "GetComplianceStatus",
-        accountId,
-        "Account",
-        true,
-        undefined,
-        { complianceScore: status.complianceScore }
-      );
+      this.logOperation("GetComplianceStatus", accountId, "Account", true, undefined, {
+        complianceScore: status.complianceScore,
+      });
 
       return status;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "GetComplianceStatus",
-        accountId,
-        "Account",
-        false,
-        errorMessage
-      );
+      this.logOperation("GetComplianceStatus", accountId, "Account", false, errorMessage);
       return null;
     }
   }
@@ -1154,25 +1022,14 @@ class AWSControlTowerService {
         this.driftStatuses.set(landingZoneId, driftStatus);
       }
 
-      this.logOperation(
-        "GetDriftStatus",
-        landingZoneId,
-        "LandingZone",
-        true,
-        undefined,
-        { driftStatus: driftStatus.driftStatus }
-      );
+      this.logOperation("GetDriftStatus", landingZoneId, "LandingZone", true, undefined, {
+        driftStatus: driftStatus.driftStatus,
+      });
 
       return driftStatus;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "GetDriftStatus",
-        landingZoneId,
-        "LandingZone",
-        false,
-        errorMessage
-      );
+      this.logOperation("GetDriftStatus", landingZoneId, "LandingZone", false, errorMessage);
       return null;
     }
   }
@@ -1203,25 +1060,14 @@ class AWSControlTowerService {
 
       this.driftStatuses.set(landingZoneId, driftStatus);
 
-      this.logOperation(
-        "RemediateDrift",
-        landingZoneId,
-        "LandingZone",
-        true,
-        undefined,
-        { remediatedResources: 0 }
-      );
+      this.logOperation("RemediateDrift", landingZoneId, "LandingZone", true, undefined, {
+        remediatedResources: 0,
+      });
 
       return driftStatus;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "RemediateDrift",
-        landingZoneId,
-        "LandingZone",
-        false,
-        errorMessage
-      );
+      this.logOperation("RemediateDrift", landingZoneId, "LandingZone", false, errorMessage);
       return null;
     }
   }
@@ -1245,7 +1091,7 @@ class AWSControlTowerService {
     try {
       const zones = Array.from(this.landingZones.values());
       const accounts = Array.from(this.controlledAccounts.values()).filter(
-        (a) => a.enrollmentStatus === "ENROLLED"
+        (a) => a.enrollmentStatus === "ENROLLED",
       );
       const guardrails = Array.from(this.guardrails.values());
 
@@ -1254,7 +1100,7 @@ class AWSControlTowerService {
       const failedAccounts = accounts.filter((a) => a.status === "SUSPENDED").length;
 
       const nonCompliantAccounts = accounts.filter(
-        (a) => a.complianceStatus === "NON_COMPLIANT"
+        (a) => a.complianceStatus === "NON_COMPLIANT",
       ).length;
 
       const issues: ControlTowerHealthStatus["issues"] = [];
@@ -1292,7 +1138,7 @@ class AWSControlTowerService {
         accountHealth: {
           totalAccounts: accounts.length,
           healthyAccounts: accounts.filter(
-            (a) => a.complianceStatus === "COMPLIANT" && a.driftStatus === "IN_SYNC"
+            (a) => a.complianceStatus === "COMPLIANT" && a.driftStatus === "IN_SYNC",
           ).length,
           driftedAccounts,
           failedAccounts,
@@ -1305,25 +1151,15 @@ class AWSControlTowerService {
         },
       };
 
-      this.logOperation(
-        "HealthCheck",
-        undefined,
-        "ControlTower",
-        true,
-        undefined,
-        { status: status.status, issueCount: issues.length }
-      );
+      this.logOperation("HealthCheck", undefined, "ControlTower", true, undefined, {
+        status: status.status,
+        issueCount: issues.length,
+      });
 
       return status;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "HealthCheck",
-        undefined,
-        "ControlTower",
-        false,
-        errorMessage
-      );
+      this.logOperation("HealthCheck", undefined, "ControlTower", false, errorMessage);
 
       return {
         status: "UNKNOWN",
@@ -1336,7 +1172,12 @@ class AWSControlTowerService {
             affectedResources: 0,
           },
         ],
-        accountHealth: { totalAccounts: 0, healthyAccounts: 0, driftedAccounts: 0, failedAccounts: 0 },
+        accountHealth: {
+          totalAccounts: 0,
+          healthyAccounts: 0,
+          driftedAccounts: 0,
+          failedAccounts: 0,
+        },
         guardrailHealth: {
           totalGuardrails: 0,
           enabledGuardrails: 0,

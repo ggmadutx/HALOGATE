@@ -264,7 +264,10 @@ export async function seedAuditStage2Data(): Promise<void> {
       let thresholdWarning: number;
       let thresholdCritical: number;
 
-      if (metric.metricName === "Privileged Account Ratio" || metric.metricName.includes("Mean Time to")) {
+      if (
+        metric.metricName === "Privileged Account Ratio" ||
+        metric.metricName.includes("Mean Time to")
+      ) {
         thresholdWarning = metric.targetValue * 1.15;
         thresholdCritical = metric.targetValue * 1.5;
       } else {
@@ -295,5 +298,7 @@ export async function seedAuditStage2Data(): Promise<void> {
     totalInserted += records.length;
   }
 
-  seedLogger.info(`Seeded ${totalInserted} control monitoring records across ${orgs.length} organizations`);
+  seedLogger.info(
+    `Seeded ${totalInserted} control monitoring records across ${orgs.length} organizations`,
+  );
 }

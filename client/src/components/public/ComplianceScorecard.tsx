@@ -64,7 +64,11 @@ const questions: Question[] = [
       { value: "non_custodial", label: "Non-custodial only (no user keys held)", score: 10 },
       { value: "custody_only", label: "Custody/wallet services", score: 5 },
       { value: "exchange", label: "Trading platform/exchange", score: 5 },
-      { value: "multiple_casp", label: "Multiple CASP services (custody, trading, staking)", score: 3 },
+      {
+        value: "multiple_casp",
+        label: "Multiple CASP services (custody, trading, staking)",
+        score: 3,
+      },
       { value: "stablecoin", label: "Stablecoin issuer", score: 2 },
     ],
   },
@@ -75,7 +79,11 @@ const questions: Question[] = [
     question: "Do you have documented ICT security policies?",
     weight: 4,
     options: [
-      { value: "comprehensive", label: "Comprehensive policies covering DORA requirements", score: 10 },
+      {
+        value: "comprehensive",
+        label: "Comprehensive policies covering DORA requirements",
+        score: 10,
+      },
       { value: "basic", label: "Basic security policies (not DORA-specific)", score: 6 },
       { value: "draft", label: "Policies in draft stage", score: 3 },
       { value: "none", label: "No formal policies", score: 0 },
@@ -84,10 +92,15 @@ const questions: Question[] = [
   {
     id: "incident_response",
     category: "ict",
-    question: "Do you have an incident response plan that meets DORA 4-hour notification requirement?",
+    question:
+      "Do you have an incident response plan that meets DORA 4-hour notification requirement?",
     weight: 5,
     options: [
-      { value: "automated", label: "Automated incident classification + notification system", score: 10 },
+      {
+        value: "automated",
+        label: "Automated incident classification + notification system",
+        score: 10,
+      },
       { value: "documented", label: "Documented plan with severity classification", score: 7 },
       { value: "informal", label: "Informal process (no documentation)", score: 3 },
       { value: "none", label: "No incident response plan", score: 0 },
@@ -111,7 +124,11 @@ const questions: Question[] = [
     question: "Do you maintain a third-party risk register (cloud, APIs, vendors)?",
     weight: 4,
     options: [
-      { value: "comprehensive", label: "Comprehensive register with SOC 2 reports and exit strategies", score: 10 },
+      {
+        value: "comprehensive",
+        label: "Comprehensive register with SOC 2 reports and exit strategies",
+        score: 10,
+      },
       { value: "basic", label: "Basic vendor list with contracts", score: 6 },
       { value: "informal", label: "Informal tracking (spreadsheet)", score: 3 },
       { value: "none", label: "No vendor risk tracking", score: 0 },
@@ -124,7 +141,11 @@ const questions: Question[] = [
     question: "What KYC/AML system do you use?",
     weight: 5,
     options: [
-      { value: "enterprise", label: "Enterprise solution (Chainalysis, Elliptic, Sumsub)", score: 10 },
+      {
+        value: "enterprise",
+        label: "Enterprise solution (Chainalysis, Elliptic, Sumsub)",
+        score: 10,
+      },
       { value: "standard", label: "Standard KYC provider (Onfido, Jumio, etc.)", score: 7 },
       { value: "manual", label: "Manual KYC review process", score: 3 },
       { value: "none", label: "No KYC/AML system", score: 0 },
@@ -198,7 +219,11 @@ const questions: Question[] = [
     question: "How do you manage compliance evidence for audits?",
     weight: 4,
     options: [
-      { value: "centralized", label: "Centralized evidence vault with automated collection", score: 10 },
+      {
+        value: "centralized",
+        label: "Centralized evidence vault with automated collection",
+        score: 10,
+      },
       { value: "organized", label: "Organized folders (Google Drive, SharePoint)", score: 6 },
       { value: "scattered", label: "Evidence scattered across tools", score: 3 },
       { value: "none", label: "No evidence collection system", score: 0 },
@@ -316,20 +341,36 @@ export function ComplianceScorecard() {
     // Generate recommendations
     const recommendations: string[] = [];
     if (overallScore < 40) {
-      recommendations.push("URGENT: Significant compliance gaps. Recommend immediate consultation with legal counsel and compliance experts.");
-      recommendations.push("Establish legal entity structure and appoint compliance officer as first priority.");
+      recommendations.push(
+        "URGENT: Significant compliance gaps. Recommend immediate consultation with legal counsel and compliance experts.",
+      );
+      recommendations.push(
+        "Establish legal entity structure and appoint compliance officer as first priority.",
+      );
       recommendations.push("Implement basic ICT security controls and incident response plan.");
     } else if (overallScore < 60) {
-      recommendations.push("CAUTION: Moderate compliance posture. Several gaps need addressing before MiCA authorization.");
-      recommendations.push("Focus on documenting policies and implementing automation for evidence collection.");
+      recommendations.push(
+        "CAUTION: Moderate compliance posture. Several gaps need addressing before MiCA authorization.",
+      );
+      recommendations.push(
+        "Focus on documenting policies and implementing automation for evidence collection.",
+      );
       recommendations.push("Consider compliance automation platform to accelerate MiCA readiness.");
     } else if (overallScore < 80) {
-      recommendations.push("GOOD: Solid compliance foundation. Some optimization opportunities remain.");
-      recommendations.push("Automate evidence collection and continuous monitoring to maintain compliance posture.");
+      recommendations.push(
+        "GOOD: Solid compliance foundation. Some optimization opportunities remain.",
+      );
+      recommendations.push(
+        "Automate evidence collection and continuous monitoring to maintain compliance posture.",
+      );
       recommendations.push("Prepare for MiCA authorization application if not already submitted.");
     } else {
-      recommendations.push("EXCELLENT: Strong compliance posture. Well-positioned for MiCA authorization.");
-      recommendations.push("Focus on continuous compliance monitoring and staying ahead of regulatory changes.");
+      recommendations.push(
+        "EXCELLENT: Strong compliance posture. Well-positioned for MiCA authorization.",
+      );
+      recommendations.push(
+        "Focus on continuous compliance monitoring and staying ahead of regulatory changes.",
+      );
       recommendations.push("Consider sharing your compliance best practices with the community.");
     }
 
@@ -382,7 +423,8 @@ export function ComplianceScorecard() {
           </CardHeader>
           <CardContent className="space-y-6">
             <p className="text-gray-700">
-              This interactive assessment will evaluate your crypto company's compliance readiness across 5 key areas:
+              This interactive assessment will evaluate your crypto company's compliance readiness
+              across 5 key areas:
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -425,7 +467,9 @@ export function ComplianceScorecard() {
 
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
               <p className="text-sm text-blue-900">
-                <strong>What you'll receive:</strong> Personalized compliance score (0-100), category-by-category breakdown, critical gaps identified, and actionable recommendations.
+                <strong>What you'll receive:</strong> Personalized compliance score (0-100),
+                category-by-category breakdown, critical gaps identified, and actionable
+                recommendations.
               </p>
             </div>
 
@@ -465,7 +509,10 @@ export function ComplianceScorecard() {
           <CardContent className="space-y-6">
             <RadioGroup value={currentAnswer} onValueChange={handleAnswer}>
               {question.options.map((option) => (
-                <div key={option.value} className="flex items-center space-x-2 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
+                <div
+                  key={option.value}
+                  className="flex items-center space-x-2 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"
+                >
                   <RadioGroupItem value={option.value} id={option.value} />
                   <Label htmlFor={option.value} className="flex-grow cursor-pointer">
                     {option.label}
@@ -475,17 +522,10 @@ export function ComplianceScorecard() {
             </RadioGroup>
 
             <div className="flex justify-between pt-4">
-              <Button
-                variant="outline"
-                onClick={handlePrevious}
-                disabled={currentQuestion === 0}
-              >
+              <Button variant="outline" onClick={handlePrevious} disabled={currentQuestion === 0}>
                 Previous
               </Button>
-              <Button
-                onClick={handleNext}
-                disabled={!currentAnswer}
-              >
+              <Button onClick={handleNext} disabled={!currentAnswer}>
                 {currentQuestion === questions.length - 1 ? "Finish Assessment" : "Next"}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
@@ -550,7 +590,8 @@ export function ComplianceScorecard() {
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
               <p className="text-sm text-gray-700">
                 <Mail className="inline h-4 w-4 mr-1" />
-                We'll email you a PDF report with your full compliance scorecard plus actionable recommendations.
+                We'll email you a PDF report with your full compliance scorecard plus actionable
+                recommendations.
               </p>
             </div>
 
@@ -558,14 +599,21 @@ export function ComplianceScorecard() {
               onClick={handleSubmitLead}
               size="lg"
               className="w-full"
-              disabled={!leadData.name || !leadData.email || !leadData.company || !leadData.role || submitLeadMutation.isPending}
+              disabled={
+                !leadData.name ||
+                !leadData.email ||
+                !leadData.company ||
+                !leadData.role ||
+                submitLeadMutation.isPending
+              }
             >
               {submitLeadMutation.isPending ? "Generating Report..." : "View My Scorecard"}
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
 
             <p className="text-xs text-center text-gray-500">
-              By submitting, you agree to receive occasional emails about crypto compliance. Unsubscribe anytime.
+              By submitting, you agree to receive occasional emails about crypto compliance.
+              Unsubscribe anytime.
             </p>
           </CardContent>
         </Card>

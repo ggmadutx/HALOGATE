@@ -1,12 +1,12 @@
 /**
  * Input Validation Middleware - Unified Re-export
- * 
- * Consolidates validation utilities from server/inputValidation.ts and 
+ *
+ * Consolidates validation utilities from server/inputValidation.ts and
  * server/middleware/validation.ts into a single import point.
- * 
+ *
  * Usage:
  *   import { validateBody, validateQuery, validateParams } from './middleware/inputValidation';
- *   
+ *
  *   app.post('/api/resource',
  *     validateBody(createResourceSchema),
  *     async (req, res) => { ... }

@@ -34,7 +34,9 @@ export function FocusFeed() {
         </nav>
         <div className="p-3 border-t border-white/5">
           <div className="flex items-center gap-2 px-2 py-1.5">
-            <div className="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center text-xs font-bold text-emerald-400">A</div>
+            <div className="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center text-xs font-bold text-emerald-400">
+              A
+            </div>
             <div className="text-xs text-slate-400">Acme Corp</div>
           </div>
         </div>
@@ -48,11 +50,17 @@ export function FocusFeed() {
           <div className="flex-shrink-0 px-6 py-4 flex items-center justify-between border-b border-white/5">
             <div>
               <h1 className="text-lg font-semibold text-slate-100">Good morning, Acme</h1>
-              <p className="text-sm text-slate-500 mt-0.5">Apr 9, 2026 · 3 items need attention today</p>
+              <p className="text-sm text-slate-500 mt-0.5">
+                Apr 9, 2026 · 3 items need attention today
+              </p>
             </div>
             <div className="flex items-center gap-2">
-              <button className="px-3 py-1.5 text-xs text-slate-400 border border-white/10 rounded-md hover:bg-white/5">Filter</button>
-              <button className="px-3 py-1.5 text-xs bg-violet-600 text-white rounded-md hover:bg-violet-500">New Task</button>
+              <button className="px-3 py-1.5 text-xs text-slate-400 border border-white/10 rounded-md hover:bg-white/5">
+                Filter
+              </button>
+              <button className="px-3 py-1.5 text-xs bg-violet-600 text-white rounded-md hover:bg-violet-500">
+                New Task
+              </button>
             </div>
           </div>
 
@@ -66,14 +74,24 @@ export function FocusFeed() {
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xs font-semibold text-rose-400 uppercase tracking-wide">Urgent · MICA</span>
+                    <span className="text-xs font-semibold text-rose-400 uppercase tracking-wide">
+                      Urgent · MICA
+                    </span>
                     <span className="text-xs text-slate-600">Due in 2 days</span>
                   </div>
-                  <p className="text-sm font-medium text-slate-200">Complete MICA risk assessment — 47 days to deadline</p>
-                  <p className="text-xs text-slate-500 mt-1">Griot flagged 3 open sub-tasks. AML transaction report needs review first.</p>
+                  <p className="text-sm font-medium text-slate-200">
+                    Complete MICA risk assessment — 47 days to deadline
+                  </p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Griot flagged 3 open sub-tasks. AML transaction report needs review first.
+                  </p>
                   <div className="flex gap-2 mt-3">
-                    <button className="px-3 py-1.5 text-xs bg-rose-600 rounded-md text-white hover:bg-rose-500">Open Assessment</button>
-                    <button className="px-3 py-1.5 text-xs border border-white/10 rounded-md text-slate-400 hover:bg-white/5">Ask Griot</button>
+                    <button className="px-3 py-1.5 text-xs bg-rose-600 rounded-md text-white hover:bg-rose-500">
+                      Open Assessment
+                    </button>
+                    <button className="px-3 py-1.5 text-xs border border-white/10 rounded-md text-slate-400 hover:bg-white/5">
+                      Ask Griot
+                    </button>
                   </div>
                 </div>
               </div>
@@ -87,13 +105,19 @@ export function FocusFeed() {
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xs font-semibold text-violet-400">Griot · AI Insight</span>
+                    <span className="text-xs font-semibold text-violet-400">
+                      Griot · AI Insight
+                    </span>
                     <span className="text-xs text-slate-600">Just now</span>
                   </div>
                   <p className="text-sm text-slate-300 leading-relaxed">
-                    FATF Travel Rule update (effective May 15) will require changes to your US-EU corridor data flows. I've drafted a remediation plan — review it before the corridor health drops below 70%.
+                    FATF Travel Rule update (effective May 15) will require changes to your US-EU
+                    corridor data flows. I've drafted a remediation plan — review it before the
+                    corridor health drops below 70%.
                   </p>
-                  <button className="mt-2 text-xs text-violet-400 hover:text-violet-300">View remediation plan →</button>
+                  <button className="mt-2 text-xs text-violet-400 hover:text-violet-300">
+                    View remediation plan →
+                  </button>
                 </div>
               </div>
             </div>
@@ -132,7 +156,9 @@ export function FocusFeed() {
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className={`text-xs font-semibold ${tagColor} uppercase tracking-wide`}>{tag}</span>
+                      <span className={`text-xs font-semibold ${tagColor} uppercase tracking-wide`}>
+                        {tag}
+                      </span>
                       <span className="text-xs text-slate-600">{due}</span>
                     </div>
                     <p className="text-sm font-medium text-slate-200">{title}</p>
@@ -151,7 +177,9 @@ export function FocusFeed() {
         <div className="w-72 flex-shrink-0 flex flex-col overflow-hidden">
           {/* Health score */}
           <div className="flex-shrink-0 p-4 border-b border-white/5">
-            <div className="text-xs text-slate-500 mb-2 uppercase tracking-wider">Compliance Health</div>
+            <div className="text-xs text-slate-500 mb-2 uppercase tracking-wider">
+              Compliance Health
+            </div>
             <div className="flex items-end gap-3">
               <div className="text-4xl font-bold text-emerald-400">84%</div>
               <div className="text-xs text-emerald-500 pb-1.5">↑ +2% this week</div>
@@ -217,7 +245,9 @@ export function FocusFeed() {
                 placeholder="Ask anything..."
                 readOnly
               />
-              <button className="px-3 py-1.5 bg-violet-600 rounded-md text-xs hover:bg-violet-500">↑</button>
+              <button className="px-3 py-1.5 bg-violet-600 rounded-md text-xs hover:bg-violet-500">
+                ↑
+              </button>
             </div>
           </div>
         </div>

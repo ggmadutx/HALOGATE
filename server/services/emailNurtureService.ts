@@ -11,7 +11,12 @@
  * - SOC 2 Audit Prep: 7 emails over 21 days
  */
 
-import { SESv2Client, SendEmailCommand, CreateContactCommand, PutAccountSendingAttributesCommand } from "@aws-sdk/client-sesv2";
+import {
+  SESv2Client,
+  SendEmailCommand,
+  CreateContactCommand,
+  PutAccountSendingAttributesCommand,
+} from "@aws-sdk/client-sesv2";
 import { db } from "../db";
 import { sql } from "drizzle-orm";
 import { logger } from "../lib/logger";
@@ -168,7 +173,7 @@ P.S. The auditor later told them: "This is the first blockchain company that act
   {
     sequenceNumber: 4,
     dayDelay: 7,
-    subject: "\"But we're decentralized...\" (objection handling)",
+    subject: '"But we\'re decentralized..." (objection handling)',
     previewText: "The most common pushback (and why it's wrong)...",
     body: `{first_name},
 
@@ -1306,7 +1311,9 @@ export async function processNurtureSequence(): Promise<void> {
 
       const nextEmail = sequence[nextEmailIndex];
       const subscribedAt = new Date(sub.subscribed_at as string);
-      const daysSinceSubscribe = Math.floor((Date.now() - subscribedAt.getTime()) / (1000 * 60 * 60 * 24));
+      const daysSinceSubscribe = Math.floor(
+        (Date.now() - subscribedAt.getTime()) / (1000 * 60 * 60 * 24),
+      );
 
       // Check if it's time to send this email
       if (daysSinceSubscribe >= nextEmail.dayDelay) {
@@ -1343,7 +1350,10 @@ export async function processNurtureSequence(): Promise<void> {
 /**
  * Unsubscribe a contact from nurture emails
  */
-export async function unsubscribeFromNurture(email: string, leadMagnet?: LeadMagnetType): Promise<void> {
+export async function unsubscribeFromNurture(
+  email: string,
+  leadMagnet?: LeadMagnetType,
+): Promise<void> {
   try {
     if (leadMagnet) {
       // Unsubscribe from specific sequence

@@ -21,10 +21,10 @@
  * - GDPR Article 13(2)(c) - Right to withdraw consent
  */
 
-import { db } from '../db';
-import { consentRecords } from '@shared/schema';
-import { eq, and, lt, isNotNull } from 'drizzle-orm';
-import { logger } from '../logger';
+import { db } from "../db";
+import { consentRecords } from "@shared/schema";
+import { eq, and, lt, isNotNull } from "drizzle-orm";
+import { logger } from "../logger";
 
 export interface ConsentExpiryStatus {
   id: string;
@@ -33,7 +33,7 @@ export interface ConsentExpiryStatus {
   grantedAt: Date | null;
   expiresAt: Date | null;
   daysExpired: number;
-  status: 'expired';
+  status: "expired";
 }
 
 export interface ConsentExpiryResult {
@@ -50,7 +50,7 @@ export class ConsentExpiryMonitorService {
    * Check for expired consents and auto-withdraw them
    */
   static async checkConsentExpiry(): Promise<ConsentExpiryResult> {
-    logger.info('[ConsentExpiry] Starting consent expiry check...');
+    logger.info("[ConsentExpiry] Starting consent expiry check...");
 
     const now = new Date();
     const result: ConsentExpiryResult = {
@@ -69,10 +69,10 @@ export class ConsentExpiryMonitorService {
         .from(consentRecords)
         .where(
           and(
-            eq(consentRecords.status, 'granted'),
+            eq(consentRecords.status, "granted"),
             isNotNull(consentRecords.expiresAt),
-            lt(consentRecords.expiresAt, now)
-          )
+            lt(consentRecords.expiresAt, now),
+          ),
         );
 
       logger.info(`[ConsentExpiry] Found ${expiredConsents.length} expired consent(s)`);
@@ -83,14 +83,14 @@ export class ConsentExpiryMonitorService {
           // Calculate days expired
           const expiresAt = consent.expiresAt!;
           const daysExpired = Math.floor(
-            (now.getTime() - expiresAt.getTime()) / (1000 * 60 * 60 * 24)
+            (now.getTime() - expiresAt.getTime()) / (1000 * 60 * 60 * 24),
           );
 
           // Update consent status to expired
           await db
             .update(consentRecords)
             .set({
-              status: 'expired',
+              status: "expired",
               withdrawnAt: now,
               updatedAt: now,
             })
@@ -103,13 +103,13 @@ export class ConsentExpiryMonitorService {
             grantedAt: consent.grantedAt,
             expiresAt: consent.expiresAt,
             daysExpired,
-            status: 'expired',
+            status: "expired",
           });
 
           result.summary.totalExpired++;
 
           logger.info(
-            `[ConsentExpiry] Expired consent: ${consent.id} (purpose: ${consent.purpose}, expired ${daysExpired} days ago)`
+            `[ConsentExpiry] Expired consent: ${consent.id} (purpose: ${consent.purpose}, expired ${daysExpired} days ago)`,
           );
         } catch (error) {
           logger.error(`[ConsentExpiry] Failed to expire consent ${consent.id}:`, error);
@@ -119,12 +119,12 @@ export class ConsentExpiryMonitorService {
       result.summary.totalProcessed = expiredConsents.length;
 
       logger.info(
-        `[ConsentExpiry] Consent expiry check completed: ${result.summary.totalExpired}/${result.summary.totalProcessed} expired`
+        `[ConsentExpiry] Consent expiry check completed: ${result.summary.totalExpired}/${result.summary.totalProcessed} expired`,
       );
 
       return result;
     } catch (error) {
-      logger.error('[ConsentExpiry] Consent expiry check failed:', error);
+      logger.error("[ConsentExpiry] Consent expiry check failed:", error);
       throw error;
     }
   }
@@ -150,7 +150,7 @@ export class ConsentExpiryMonitorService {
       status: string;
     }[];
   }> {
-    logger.info('[ConsentExpiry] Generating consent expiry compliance report...');
+    logger.info("[ConsentExpiry] Generating consent expiry compliance report...");
 
     const now = new Date();
     const thirtyDaysFromNow = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
@@ -161,12 +161,7 @@ export class ConsentExpiryMonitorService {
       const activeConsents = await db
         .select()
         .from(consentRecords)
-        .where(
-          and(
-            eq(consentRecords.status, 'granted'),
-            isNotNull(consentRecords.expiresAt)
-          )
-        );
+        .where(and(eq(consentRecords.status, "granted"), isNotNull(consentRecords.expiresAt)));
 
       const report = {
         timestamp: now.toISOString(),
@@ -183,18 +178,18 @@ export class ConsentExpiryMonitorService {
       for (const consent of activeConsents) {
         const expiresAt = consent.expiresAt!;
         const daysUntilExpiry = Math.floor(
-          (expiresAt.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+          (expiresAt.getTime() - now.getTime()) / (1000 * 60 * 60 * 24),
         );
 
-        let status = 'current';
+        let status = "current";
         if (expiresAt <= now) {
-          status = 'expired';
+          status = "expired";
           report.summary.alreadyExpired++;
         } else if (expiresAt <= sevenDaysFromNow) {
-          status = 'expiring_critical';
+          status = "expiring_critical";
           report.summary.expiringWithin7Days++;
         } else if (expiresAt <= thirtyDaysFromNow) {
-          status = 'expiring_soon';
+          status = "expiring_soon";
           report.summary.expiringWithin30Days++;
         }
 
@@ -209,11 +204,11 @@ export class ConsentExpiryMonitorService {
         });
       }
 
-      logger.info('[ConsentExpiry] Compliance report generated:', report.summary);
+      logger.info("[ConsentExpiry] Compliance report generated:", report.summary);
 
       return report;
     } catch (error) {
-      logger.error('[ConsentExpiry] Failed to generate compliance report:', error);
+      logger.error("[ConsentExpiry] Failed to generate compliance report:", error);
       throw error;
     }
   }
@@ -221,9 +216,7 @@ export class ConsentExpiryMonitorService {
   /**
    * Get expiry status for a specific consent
    */
-  static async getConsentExpiryStatus(
-    consentId: string
-  ): Promise<ConsentExpiryStatus | null> {
+  static async getConsentExpiryStatus(consentId: string): Promise<ConsentExpiryStatus | null> {
     try {
       const [consent] = await db
         .select()
@@ -236,10 +229,10 @@ export class ConsentExpiryMonitorService {
 
       const now = new Date();
       const daysExpired = Math.floor(
-        (now.getTime() - consent.expiresAt.getTime()) / (1000 * 60 * 60 * 24)
+        (now.getTime() - consent.expiresAt.getTime()) / (1000 * 60 * 60 * 24),
       );
 
-      if (consent.expiresAt <= now && consent.status === 'granted') {
+      if (consent.expiresAt <= now && consent.status === "granted") {
         return {
           id: consent.id,
           dataSubjectId: consent.dataSubjectId,
@@ -247,7 +240,7 @@ export class ConsentExpiryMonitorService {
           grantedAt: consent.grantedAt,
           expiresAt: consent.expiresAt,
           daysExpired,
-          status: 'expired',
+          status: "expired",
         };
       }
 

@@ -55,6 +55,7 @@ npx tsx server/scripts/setupCognito.ts
 ```
 
 This will:
+
 - ✅ Create Cognito User Pool with security policies
 - ✅ Configure password requirements (12+ chars, complexity)
 - ✅ Set up email verification
@@ -64,6 +65,7 @@ This will:
 - ✅ Output `.env` configuration
 
 **Output** (save this):
+
 ```env
 COGNITO_REGION=us-east-2
 COGNITO_USER_POOL_ID=us-east-2_XXXXXXXXX
@@ -110,6 +112,7 @@ npm install aws-jwt-verify @aws-sdk/client-cognito-identity-provider
 ```
 
 **Dependencies Added**:
+
 - `aws-jwt-verify` - JWT token verification for Cognito
 - `@aws-sdk/client-cognito-identity-provider` - Cognito API client
 
@@ -118,6 +121,7 @@ npm install aws-jwt-verify @aws-sdk/client-cognito-identity-provider
 ### Step 4: Wire Up Authentication Code (1 hour)
 
 **Files Created** (already done):
+
 - ✅ `server/auth/cognitoAuthService.ts` - Cognito service wrapper
 - ✅ `server/auth/cognitoMiddleware.ts` - JWT verification middleware
 - ✅ `server/auth/cognitoRoutes.ts` - Authentication API routes
@@ -126,11 +130,11 @@ npm install aws-jwt-verify @aws-sdk/client-cognito-identity-provider
 
 ```typescript
 // Add at top of file
-import cognitoRoutes from './auth/cognitoRoutes';
-import { isAuthenticated as isCognitoAuthenticated } from './auth/cognitoMiddleware';
+import cognitoRoutes from "./auth/cognitoRoutes";
+import { isAuthenticated as isCognitoAuthenticated } from "./auth/cognitoMiddleware";
 
 // Add auth routes (before other routes)
-app.use('/api/auth', cognitoRoutes);
+app.use("/api/auth", cognitoRoutes);
 
 // OPTIONAL: Parallel run with both auth systems
 // Keep old isAuthenticated from Replit for now
@@ -162,6 +166,7 @@ npx tsx server/scripts/migrateToCognito.ts --dry-run
 ```
 
 **Expected Output**:
+
 ```
 🚀 Starting User Migration to AWS Cognito
 
@@ -191,6 +196,7 @@ Total users:       150
 ```
 
 **Review**:
+
 - ✅ Check that user counts look correct
 - ✅ Investigate any failures
 - ✅ Verify skipped users (deactivated/suspended is expected)
@@ -214,6 +220,7 @@ npx tsx server/scripts/migrateToCognito.ts
 ```
 
 **Monitor Progress**:
+
 ```
 🚀 Starting User Migration to AWS Cognito
 
@@ -264,11 +271,11 @@ For now, temporary passwords are logged. In production, integrate with AWS SES:
 
 ```typescript
 // Example SES integration (add to migration script)
-import { awsSESService } from '../awsSESService';
+import { awsSESService } from "../awsSESService";
 
 await awsSESService.sendEmail({
   to: user.email,
-  subject: 'Action Required: Reset Your Halogate Password',
+  subject: "Action Required: Reset Your Halogate Password",
   body: `
     We've upgraded our authentication system.
 
@@ -285,34 +292,34 @@ await awsSESService.sendEmail({
 
 **API Endpoint Changes**:
 
-| Old Endpoint | New Endpoint | Status |
-|-------------|--------------|--------|
-| `GET /api/login` | `POST /api/auth/login` | Body: `{ email, password }` |
-| `GET /api/logout` | `POST /api/auth/logout` | Requires auth header |
-| `GET /api/auth/user` | `GET /api/auth/user` | Same, but returns Cognito user |
-| N/A | `POST /api/auth/refresh` | New: Refresh tokens |
-| N/A | `POST /api/auth/forgot-password` | New: Password reset |
+| Old Endpoint         | New Endpoint                     | Status                         |
+| -------------------- | -------------------------------- | ------------------------------ |
+| `GET /api/login`     | `POST /api/auth/login`           | Body: `{ email, password }`    |
+| `GET /api/logout`    | `POST /api/auth/logout`          | Requires auth header           |
+| `GET /api/auth/user` | `GET /api/auth/user`             | Same, but returns Cognito user |
+| N/A                  | `POST /api/auth/refresh`         | New: Refresh tokens            |
+| N/A                  | `POST /api/auth/forgot-password` | New: Password reset            |
 
 **Update Auth Hook** (`client/src/hooks/use-auth.ts`):
 
 ```typescript
 // Before: Replit Auth
 const { data: user } = useQuery({
-  queryKey: ['user'],
+  queryKey: ["user"],
   queryFn: async () => {
-    const res = await fetch('/api/auth/user');
+    const res = await fetch("/api/auth/user");
     return res.json();
   },
 });
 
 // After: Cognito Auth
 const { data: user } = useQuery({
-  queryKey: ['user'],
+  queryKey: ["user"],
   queryFn: async () => {
-    const token = localStorage.getItem('accessToken');
-    const res = await fetch('/api/auth/user', {
+    const token = localStorage.getItem("accessToken");
+    const res = await fetch("/api/auth/user", {
       headers: {
-        'Authorization': `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
       },
     });
     return res.json();
@@ -326,9 +333,9 @@ const { data: user } = useQuery({
 // client/src/pages/Login.tsx
 
 async function handleLogin(email: string, password: string) {
-  const response = await fetch('/api/auth/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+  const response = await fetch("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
 
@@ -336,11 +343,11 @@ async function handleLogin(email: string, password: string) {
     const { tokens, user } = await response.json();
 
     // Store tokens
-    localStorage.setItem('accessToken', tokens.accessToken);
-    localStorage.setItem('refreshToken', tokens.refreshToken);
+    localStorage.setItem("accessToken", tokens.accessToken);
+    localStorage.setItem("refreshToken", tokens.refreshToken);
 
     // Redirect to dashboard
-    window.location.href = '/dashboard';
+    window.location.href = "/dashboard";
   } else {
     // Show error
     const error = await response.json();
@@ -355,23 +362,23 @@ async function handleLogin(email: string, password: string) {
 // client/src/lib/api.ts
 
 async function refreshAccessToken() {
-  const refreshToken = localStorage.getItem('refreshToken');
+  const refreshToken = localStorage.getItem("refreshToken");
 
-  const response = await fetch('/api/auth/refresh', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+  const response = await fetch("/api/auth/refresh", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ refreshToken }),
   });
 
   if (response.ok) {
     const { accessToken } = await response.json();
-    localStorage.setItem('accessToken', accessToken);
+    localStorage.setItem("accessToken", accessToken);
     return accessToken;
   }
 
   // Refresh failed, redirect to login
   localStorage.clear();
-  window.location.href = '/login';
+  window.location.href = "/login";
 }
 
 // Add interceptor for 401 responses
@@ -386,7 +393,7 @@ fetch = ((originalFetch) => {
       // Retry original request with new token
       args[1] = args[1] || {};
       args[1].headers = args[1].headers || {};
-      args[1].headers['Authorization'] = `Bearer ${newToken}`;
+      args[1].headers["Authorization"] = `Bearer ${newToken}`;
 
       response = await originalFetch(...args);
     }
@@ -416,13 +423,13 @@ async function dualAuth(req, res, next) {
     try {
       await isReplitAuthenticated(req, res, next);
     } catch (replitError) {
-      return res.status(401).json({ error: 'Authentication failed' });
+      return res.status(401).json({ error: "Authentication failed" });
     }
   }
 }
 
 // Use dual auth on all routes
-app.use('/api/*', dualAuth);
+app.use("/api/*", dualAuth);
 ```
 
 **Monitor Metrics**:
@@ -451,8 +458,8 @@ Auth System Usage:
 // app.use('/api/*', dualAuth);
 
 // Use Cognito only
-import { isAuthenticated } from './auth/cognitoMiddleware';
-app.use('/api/*', isAuthenticated);
+import { isAuthenticated } from "./auth/cognitoMiddleware";
+app.use("/api/*", isAuthenticated);
 ```
 
 **Update All Routes**:
@@ -560,6 +567,7 @@ git push origin main
 **Symptoms**: `isAuthenticated` returns 500 error
 
 **Fix**:
+
 ```bash
 # Verify environment variables
 echo $COGNITO_USER_POOL_ID
@@ -577,16 +585,18 @@ COGNITO_CLIENT_ID=xxxxxxxxxxxxx
 **Symptoms**: `isAuthenticated` returns 401 error
 
 **Possible Causes**:
+
 1. Token expired (access tokens expire after 1 hour)
 2. Token format incorrect (must be `Bearer <token>`)
 3. Wrong user pool ID in verification
 
 **Fix**:
+
 ```typescript
 // Check token expiration
-const jwt = require('jsonwebtoken');
+const jwt = require("jsonwebtoken");
 const decoded = jwt.decode(accessToken);
-console.log('Token expires at:', new Date(decoded.exp * 1000));
+console.log("Token expires at:", new Date(decoded.exp * 1000));
 
 // Refresh token if expired
 if (Date.now() >= decoded.exp * 1000) {
@@ -607,6 +617,7 @@ if (Date.now() >= decoded.exp * 1000) {
 3. **Invalid org ID**: Check orgProfileId format
 
 **Fix**:
+
 ```bash
 # Check for duplicate emails
 SELECT email, COUNT(*)
@@ -633,7 +644,7 @@ If something goes wrong:
 // import { isAuthenticated } from './auth/cognitoMiddleware';
 
 // Uncomment Replit auth
-import { isAuthenticated } from './replit_integrations/auth/replitAuth';
+import { isAuthenticated } from "./replit_integrations/auth/replitAuth";
 
 // Deploy immediately
 ```
@@ -663,11 +674,13 @@ Your account and data are safe.
 ### Token Storage
 
 **✅ DO**:
+
 - Store tokens in httpOnly cookies (server-side)
 - Store tokens in localStorage (client-side, acceptable for SPAs)
 - Use HTTPS in production
 
 **❌ DON'T**:
+
 - Store tokens in sessionStorage (vulnerable to XSS)
 - Pass tokens in query parameters (logged in server logs)
 - Store tokens in non-httpOnly cookies (vulnerable to XSS)
@@ -675,6 +688,7 @@ Your account and data are safe.
 ### Password Policy
 
 **Enforced by Cognito**:
+
 - Minimum 12 characters
 - At least 1 uppercase letter
 - At least 1 lowercase letter
@@ -682,6 +696,7 @@ Your account and data are safe.
 - At least 1 special character
 
 **Additional Recommendations**:
+
 - Encourage use of password managers
 - Prompt for password change after 90 days
 - Block common passwords (Cognito does this automatically)
@@ -692,17 +707,19 @@ Your account and data are safe.
 
 **Expected Costs**:
 
-| Users | AWS Cognito Cost | Covered by Credits? |
-|-------|------------------|---------------------|
-| 0-50K | $0/month | ✅ Free Tier (forever) |
-| 100K  | $275/month | ✅ AWS Startup credits |
-| 1M    | $5,055/month | ✅ AWS Startup credits (if $1M tier) |
+| Users | AWS Cognito Cost | Covered by Credits?                  |
+| ----- | ---------------- | ------------------------------------ |
+| 0-50K | $0/month         | ✅ Free Tier (forever)               |
+| 100K  | $275/month       | ✅ AWS Startup credits               |
+| 1M    | $5,055/month     | ✅ AWS Startup credits (if $1M tier) |
 
 **When You'll Pay**:
+
 - After exhausting AWS credits ($1K-$1M depending on program)
 - After exceeding 50K monthly active users
 
 **Monitoring**:
+
 ```bash
 # Check monthly active users (MAU)
 aws cognito-idp describe-user-pool \

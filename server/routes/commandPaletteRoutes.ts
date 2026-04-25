@@ -69,11 +69,7 @@ function customerPortalUrl(type: CommandRecordType, id: string): string {
 // Vendors don't have a dedicated admin oversight page yet, so we route to
 // the Organizations management view scoped to the owning tenant and pass
 // the vendor id along for future deep-linking.
-function staffPortalUrl(
-  type: CommandRecordType,
-  id: string,
-  tenantId?: string,
-): string {
+function staffPortalUrl(type: CommandRecordType, id: string, tenantId?: string): string {
   const params = new URLSearchParams();
   if (tenantId) params.set("tenantId", tenantId);
   switch (type) {
@@ -104,11 +100,7 @@ function staffPortalUrl(
 // "this belongs to one of my managed clients". Land them on the Clients
 // hub scoped to that managed client; the recordType/recordId hints let the
 // page (or a future deep-link handler) open the relevant detail surface.
-function partnerPortalUrl(
-  type: CommandRecordType,
-  id: string,
-  tenantId?: string,
-): string {
+function partnerPortalUrl(type: CommandRecordType, id: string, tenantId?: string): string {
   const params = new URLSearchParams();
   if (tenantId) params.set("clientId", tenantId);
   params.set("recordType", type);
@@ -236,22 +228,19 @@ export function registerCommandPaletteRoutes(app: Express) {
       // need the noise. Records without an orgProfileId (legacy/global rows)
       // are returned without tenant attribution.
       const tenantFields = (orgId: string | null) =>
-        isCrossTenant && orgId
-          ? { tenantId: orgId, tenantName: orgNameById.get(orgId) }
-          : {};
+        isCrossTenant && orgId ? { tenantId: orgId, tenantName: orgNameById.get(orgId) } : {};
 
       const searchOpts = { needle: q, limit: perTypeCap, orgIds: scopedOrgIds };
 
       // One SQL query per record type, in parallel. Failures of one record
       // type cannot break the palette for the others.
-      const [policyRes, dsarRes, vendorRes, incidentRes, controlRes] =
-        await Promise.allSettled([
-          searchPoliciesForPalette(searchOpts),
-          searchDsarRequestsForPalette(searchOpts),
-          searchVendorsForPalette(searchOpts),
-          searchIncidentsForPalette(searchOpts),
-          searchPrivacyControlsForPalette(searchOpts),
-        ]);
+      const [policyRes, dsarRes, vendorRes, incidentRes, controlRes] = await Promise.allSettled([
+        searchPoliciesForPalette(searchOpts),
+        searchDsarRequestsForPalette(searchOpts),
+        searchVendorsForPalette(searchOpts),
+        searchIncidentsForPalette(searchOpts),
+        searchPrivacyControlsForPalette(searchOpts),
+      ]);
 
       const results: CommandRecord[] = [];
 
@@ -353,9 +342,7 @@ export function registerCommandPaletteRoutes(app: Express) {
       }
 
       const orgProfileId = getSecureOrgProfileId(req);
-      const reqUser = req.user as
-        | { id?: string; claims?: { sub?: string } }
-        | undefined;
+      const reqUser = req.user as { id?: string; claims?: { sub?: string } } | undefined;
       const userId: string | undefined = reqUser?.id ?? reqUser?.claims?.sub;
 
       const entry = {

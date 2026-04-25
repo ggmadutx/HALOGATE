@@ -10,12 +10,14 @@
 ## 🎯 Day 1 Objectives
 
 **Morning**:
+
 - ✅ Analyze codebase for N+1 patterns
 - ✅ Identify top 10 worst offenders
 - ✅ Document query patterns and relationships
 - ✅ Create refactoring plan
 
 **Afternoon**:
+
 - ✅ Begin refactoring top 3 P0 endpoints
 - ✅ Pattern #1: Evidence library
 - ✅ Pattern #2: Support ticket history
@@ -32,13 +34,13 @@
 
 Comprehensive codebase analysis identified **5 critical N+1 query patterns**:
 
-| Priority | Pattern | Endpoint | Query Count | Improvement Potential |
-|----------|---------|----------|-------------|----------------------|
-| **P0** | #1 | Evidence library | 1+N (101 queries) | 99% reduction |
-| **P0** | #2 | Support tickets | 1+N (51 queries) | 98% reduction |
-| **P0** | #3 | Workflow instances | 1+N (21 queries) | 95% reduction |
-| **P1** | #4 | Feature areas | N (12 queries) | 92% reduction |
-| **P1** | #5 | Metadata summary | N (12 queries) | 92% reduction |
+| Priority | Pattern | Endpoint           | Query Count       | Improvement Potential |
+| -------- | ------- | ------------------ | ----------------- | --------------------- |
+| **P0**   | #1      | Evidence library   | 1+N (101 queries) | 99% reduction         |
+| **P0**   | #2      | Support tickets    | 1+N (51 queries)  | 98% reduction         |
+| **P0**   | #3      | Workflow instances | 1+N (21 queries)  | 95% reduction         |
+| **P1**   | #4      | Feature areas      | N (12 queries)    | 92% reduction         |
+| **P1**   | #5      | Metadata summary   | N (12 queries)    | 92% reduction         |
 
 **Total Potential**: **97% average query reduction** across all patterns
 
@@ -52,10 +54,11 @@ Comprehensive codebase analysis identified **5 critical N+1 query patterns**:
 **Location**: `server/routes.ts:30168-30182`
 
 #### Before (N+1 Pattern)
+
 ```typescript
 const links = await storage.getEvidenceControlLinksByControl(req.params.controlId);
 const evidencePromises = links.map(async (link) => {
-  const evidence = await storage.getEvidenceItem(link.evidenceId);  // N queries!
+  const evidence = await storage.getEvidenceItem(link.evidenceId); // N queries!
   return { ...link, evidence };
 });
 const evidenceWithLinks = await Promise.all(evidencePromises);
@@ -65,12 +68,17 @@ const evidenceWithLinks = await Promise.all(evidencePromises);
 **Example**: Control with 100 evidence items = **101 queries**
 
 #### After (Optimized with JOIN)
+
 ```typescript
 // New storage method: getEvidenceWithControlLinks()
-const evidenceWithLinks = await storage.getEvidenceWithControlLinks(req.params.controlId, orgProfileId);
+const evidenceWithLinks = await storage.getEvidenceWithControlLinks(
+  req.params.controlId,
+  orgProfileId,
+);
 ```
 
 **Implementation** (`server/storage.ts:8708-8793`):
+
 - Single query with `LEFT JOIN` between `evidence_control_links` and `evidence_items`
 - Maintains tenant isolation with `orgProfileId` verification via `privacy_controls` JOIN
 - Returns evidence nested within link object
@@ -86,6 +94,7 @@ const evidenceWithLinks = await storage.getEvidenceWithControlLinks(req.params.c
 **Location**: `server/routes.ts:33098-33148`
 
 #### Before (N+1 Pattern)
+
 ```typescript
 const history = await storage.getTicketStatusHistory(req.params.id);
 
@@ -107,12 +116,14 @@ const enrichedHistory = await Promise.all(
 **Example**: 50-entry ticket history = **51 queries**
 
 #### After (Optimized with JOIN)
+
 ```typescript
 // New storage method: getTicketStatusHistoryWithUsers()
 const enrichedHistory = await storage.getTicketStatusHistoryWithUsers(req.params.id);
 ```
 
 **Implementation** (`server/storage.ts:10205-10239`):
+
 - Single query with `LEFT JOIN` between `ticket_status_history` and `users`
 - Uses `json_build_object()` to nest user data as `changedByUser` field
 - Handles null users gracefully with `CASE WHEN`
@@ -128,6 +139,7 @@ const enrichedHistory = await storage.getTicketStatusHistoryWithUsers(req.params
 **Location**: `server/routes.ts:35252-35323`
 
 #### Before (N+1 Pattern)
+
 ```typescript
 const instances = await db
   .select()
@@ -140,9 +152,9 @@ const instancesWithSteps = await Promise.all(
     const steps = await db
       .select()
       .from(workflowStepExecutions)
-      .where(eq(workflowStepExecutions.workflowInstanceId, instance.id));  // N queries!
+      .where(eq(workflowStepExecutions.workflowInstanceId, instance.id)); // N queries!
     return { ...instance, stepExecutions: steps };
-  })
+  }),
 );
 ```
 
@@ -150,6 +162,7 @@ const instancesWithSteps = await Promise.all(
 **Example**: 20 workflow instances = **21 queries**
 
 #### After (Optimized with JSON_AGG)
+
 ```typescript
 const instancesWithSteps = await db
   .select({
@@ -159,16 +172,20 @@ const instancesWithSteps = await db
         json_agg(...) FILTER (WHERE ${workflowStepExecutions.id} IS NOT NULL),
         '[]'::json
       )
-    `.as('stepExecutions')
+    `.as("stepExecutions"),
   })
   .from(workflowInstances)
-  .leftJoin(workflowStepExecutions, eq(workflowInstances.id, workflowStepExecutions.workflowInstanceId))
+  .leftJoin(
+    workflowStepExecutions,
+    eq(workflowInstances.id, workflowStepExecutions.workflowInstanceId),
+  )
   .where(and(...conditions))
   .groupBy(workflowInstances.id)
   .orderBy(desc(workflowInstances.createdAt));
 ```
 
 **Implementation** (inline refactoring in routes.ts):
+
 - Single query with `LEFT JOIN` and `GROUP BY`
 - Uses PostgreSQL `json_agg()` to aggregate steps into JSON array
 - `FILTER` clause excludes null steps (instances with no steps)
@@ -183,20 +200,20 @@ const instancesWithSteps = await db
 
 ### Query Count Reduction
 
-| Pattern | Before | After | Reduction | Status |
-|---------|--------|-------|-----------|--------|
-| Evidence library (100 items) | 101 queries | 1 query | **99%** | ✅ |
-| Support tickets (50 history) | 51 queries | 1 query | **98%** | ✅ |
-| Workflows (20 instances) | 21 queries | 1 query | **95%** | ✅ |
-| **P0 Total** | **173 queries** | **3 queries** | **98%** | ✅ |
+| Pattern                      | Before          | After         | Reduction | Status |
+| ---------------------------- | --------------- | ------------- | --------- | ------ |
+| Evidence library (100 items) | 101 queries     | 1 query       | **99%**   | ✅     |
+| Support tickets (50 history) | 51 queries      | 1 query       | **98%**   | ✅     |
+| Workflows (20 instances)     | 21 queries      | 1 query       | **95%**   | ✅     |
+| **P0 Total**                 | **173 queries** | **3 queries** | **98%**   | ✅     |
 
 ### Expected Response Time Improvements
 
-| Endpoint | Before | After (estimated) | Improvement |
-|----------|--------|-------------------|-------------|
-| Evidence library | 500-800ms | 150-250ms | **60-70%** |
-| Support ticket history | 300-500ms | 100-200ms | **60-67%** |
-| Workflow instances | 250-400ms | 80-150ms | **63-68%** |
+| Endpoint               | Before    | After (estimated) | Improvement |
+| ---------------------- | --------- | ----------------- | ----------- |
+| Evidence library       | 500-800ms | 150-250ms         | **60-70%**  |
+| Support ticket history | 300-500ms | 100-200ms         | **60-67%**  |
+| Workflow instances     | 250-400ms | 80-150ms          | **63-68%**  |
 
 **Note**: Actual production measurements needed to validate estimates.
 
@@ -207,12 +224,14 @@ const instancesWithSteps = await db
 ### New Storage Methods Created
 
 **1. `getEvidenceWithControlLinks(controlId, orgProfileId?)`**
+
 - **File**: `server/storage.ts:8708-8793`
 - **Type**: Complex JOIN with tenant isolation
 - **Returns**: Evidence items with control link metadata
 - **Interface**: Added at line 1554
 
 **2. `getTicketStatusHistoryWithUsers(ticketId)`**
+
 - **File**: `server/storage.ts:10205-10239`
 - **Type**: LEFT JOIN with JSON object building
 - **Returns**: History entries with nested user objects
@@ -221,6 +240,7 @@ const instancesWithSteps = await db
 ### Route Handler Updates
 
 **3 endpoints optimized**:
+
 1. `GET /api/evidence-library/controls/:controlId/evidence` (line 30168)
 2. `GET /api/support/tickets/:id/history` (line 33098)
 3. `GET /api/workflows/instances` (line 35252)
@@ -238,6 +258,7 @@ npm run build
 ```
 
 **Results**:
+
 - ✅ Client build: Successful (43.8s)
 - ✅ Server build: Successful (1.2s)
 - ✅ TypeScript compilation: Clean
@@ -253,16 +274,19 @@ npm run build
 ### Patterns Used
 
 **1. JOIN-based Fetching** (Patterns #1, #2)
+
 - Use database JOINs to fetch related data in single query
 - Leverage LEFT JOIN for optional relationships
 - Return nested objects matching original API response format
 
 **2. JSON Aggregation** (Pattern #3)
+
 - Use PostgreSQL `json_agg()` to aggregate child records
 - Apply `FILTER` clause to handle null relationships
 - Use `COALESCE` for default empty arrays
 
 **3. Tenant Isolation Preservation**
+
 - Evidence library: Verifies control ownership via `privacy_controls` JOIN
 - Support tickets: Relies on ticket access checks before history fetch
 - Workflows: Maintains `orgProfileId` filtering
@@ -270,6 +294,7 @@ npm run build
 ### Backwards Compatibility
 
 ✅ **All refactored endpoints return identical response formats**
+
 - Evidence library: Still returns array of links with nested evidence
 - Support tickets: Still returns history with `changedByUser` field
 - Workflows: Still returns instances with `stepExecutions` array
@@ -283,6 +308,7 @@ npm run build
 ### P1 Patterns (Day 2 Morning)
 
 **Pattern #4: Compliance Content Feature Areas**
+
 - **Endpoint**: `GET /api/compliance-content/feature-areas`
 - **Location**: `server/routes.ts:46900-46913`
 - **Current**: N parallel queries (12 queries)
@@ -290,6 +316,7 @@ npm run build
 - **Estimated effort**: 2 hours
 
 **Pattern #5: Compliance Content Metadata Summary**
+
 - **Endpoint**: `GET /api/compliance-content/metadata/summary`
 - **Location**: `server/routes.ts:46948-46973`
 - **Current**: N queries + in-memory filtering (12 queries)
@@ -302,14 +329,14 @@ npm run build
 
 ## 📊 Day 1 Success Metrics
 
-| Metric | Target | Actual | Status |
-|--------|--------|--------|--------|
-| N+1 patterns analyzed | 10 | 5 critical | ✅ |
-| P0 patterns refactored | 3 | 3 | ✅ |
-| Query reduction (P0) | 60-70% | 98% | ✅ Exceeded |
-| Build successful | Yes | Yes | ✅ |
-| Breaking changes | 0 | 0 | ✅ |
-| Documentation | Complete | Complete | ✅ |
+| Metric                 | Target   | Actual     | Status      |
+| ---------------------- | -------- | ---------- | ----------- |
+| N+1 patterns analyzed  | 10       | 5 critical | ✅          |
+| P0 patterns refactored | 3        | 3          | ✅          |
+| Query reduction (P0)   | 60-70%   | 98%        | ✅ Exceeded |
+| Build successful       | Yes      | Yes        | ✅          |
+| Breaking changes       | 0        | 0          | ✅          |
+| Documentation          | Complete | Complete   | ✅          |
 
 ---
 
@@ -342,17 +369,20 @@ npm run build
 ### Day 2 Plan (January 19)
 
 **Morning (3 hours)**:
+
 - Refactor Pattern #4: Feature areas (2 hours)
 - Refactor Pattern #5: Metadata summary (1 hour)
 - Performance validation of all 5 patterns
 
 **Afternoon (4 hours)**:
+
 - Comprehensive testing of refactored endpoints
 - Query count verification (measure actual queries)
 - Response time benchmarking
 - Edge case testing (empty results, null relationships)
 
 **Deliverables**:
+
 - All 5 N+1 patterns refactored (5/5)
 - 97% query reduction achieved
 - Performance benchmarks documented
@@ -363,6 +393,7 @@ npm run build
 ## ✅ Day 1 Status: COMPLETE
 
 **Achievement Summary**:
+
 - ✅ 5 N+1 patterns identified and analyzed
 - ✅ 3 P0 patterns refactored (evidence, tickets, workflows)
 - ✅ 98% query reduction for P0 patterns (173 → 3 queries)
@@ -381,4 +412,4 @@ npm run build
 
 ---
 
-*Day 1 successfully eliminates 3 critical N+1 patterns, achieving 98% query reduction and paving the way for 60-70% response time improvements.*
+_Day 1 successfully eliminates 3 critical N+1 patterns, achieving 98% query reduction and paving the way for 60-70% response time improvements._

@@ -21,11 +21,8 @@ const caEoData = {
 async function ingestCaEo() {
   console.log("🚀 Ingesting California EO N-5-26 into Sovereign Pipeline...");
   try {
-    const [inserted] = await db
-      .insert(rawRegulatoryIngestion)
-      .values(caEoData)
-      .returning();
-    
+    const [inserted] = await db.insert(rawRegulatoryIngestion).values(caEoData).returning();
+
     console.log(`✅ Ingested successfully. ID: ${inserted.id}`);
     process.exit(0);
   } catch (error) {

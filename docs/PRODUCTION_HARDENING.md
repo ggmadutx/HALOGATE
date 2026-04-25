@@ -73,6 +73,7 @@ chmod 700 /path/to/backups
 The backup scheduler starts automatically when the application starts (if `BACKUP_ENABLED=true`).
 
 Check scheduler status:
+
 ```bash
 curl -X GET http://localhost:5000/api/backups/scheduler/status \
   -H "Authorization: Bearer YOUR_TOKEN"
@@ -110,6 +111,7 @@ curl -X GET http://localhost:5000/api/backups \
 ```
 
 Response:
+
 ```json
 {
   "success": true,
@@ -149,12 +151,14 @@ curl -X POST http://localhost:5000/api/backups/restore \
 #### Local Disk
 
 Default configuration stores backups on local disk:
+
 - **Pros**: Fast, simple, no external dependencies
 - **Cons**: Single point of failure, limited by disk space
 
 #### Network Attached Storage (NAS)
 
 Mount NAS and point `BACKUP_DIR` to mounted directory:
+
 ```bash
 # Mount NAS
 mount -t nfs nas.example.com:/backups /mnt/backups
@@ -178,6 +182,7 @@ aws s3 sync /backups s3://your-bucket/halogate-backups/ \
 #### Recommended Strategy
 
 **3-2-1 Backup Rule:**
+
 - **3** copies of data (production + 2 backups)
 - **2** different media types (local disk + cloud storage)
 - **1** off-site copy (cloud or remote datacenter)
@@ -199,17 +204,20 @@ aws s3 sync /backups s3://your-bucket/halogate-backups/ \
 #### 1. Install ClamAV
 
 **Ubuntu/Debian:**
+
 ```bash
 sudo apt-get update
 sudo apt-get install clamav clamav-daemon
 ```
 
 **macOS:**
+
 ```bash
 brew install clamav
 ```
 
 **CentOS/RHEL:**
+
 ```bash
 sudo yum install clamav clamd
 ```
@@ -261,12 +269,14 @@ chmod 700 quarantine
 ### Verify Malware Scanner
 
 Check ClamAV health:
+
 ```bash
 curl -X GET http://localhost:5000/api/malware/health \
   -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
 Response:
+
 ```json
 {
   "success": true,
@@ -292,6 +302,7 @@ curl -X GET http://localhost:5000/api/malware/quarantined \
 ```
 
 Response:
+
 ```json
 {
   "success": true,
@@ -316,6 +327,7 @@ curl -X DELETE http://localhost:5000/api/malware/quarantined/FILENAME \
 ### Update Virus Definitions
 
 Manually trigger update via API:
+
 ```bash
 curl -X POST http://localhost:5000/api/malware/update-definitions \
   -H "Authorization: Bearer YOUR_TOKEN"
@@ -323,6 +335,7 @@ curl -X POST http://localhost:5000/api/malware/update-definitions \
 
 **Automated Updates:**
 Set up cron job to update definitions daily:
+
 ```bash
 # Add to /etc/cron.daily/freshclam
 #!/bin/bash
@@ -336,6 +349,7 @@ Set up cron job to update definitions daily:
 - **CPU usage**: Spikes during scan (~20-50% single core)
 
 For high-volume uploads (>1000 files/hour), consider:
+
 - Dedicated scanning server
 - Asynchronous scanning queue
 - Multiple ClamAV daemon instances
@@ -455,6 +469,7 @@ WantedBy=multi-user.target
 ```
 
 Enable and start:
+
 ```bash
 sudo systemctl enable halogate
 sudo systemctl start halogate
@@ -488,20 +503,21 @@ GET /api/backups/scheduler/status
 
 ### Metrics to Monitor
 
-| Metric | Threshold | Alert |
-|--------|-----------|-------|
-| Backup success rate | <95% | Critical |
-| Malware detections | >10/day | Warning |
-| Disk space (backups) | <10% free | Critical |
-| Disk space (uploads) | <20% free | Warning |
-| ClamAV daemon status | Down | Critical |
-| Database backup age | >24 hours | Warning |
-| Failed login attempts | >100/hour | Warning |
-| API error rate | >5% | Critical |
+| Metric                | Threshold | Alert    |
+| --------------------- | --------- | -------- |
+| Backup success rate   | <95%      | Critical |
+| Malware detections    | >10/day   | Warning  |
+| Disk space (backups)  | <10% free | Critical |
+| Disk space (uploads)  | <20% free | Warning  |
+| ClamAV daemon status  | Down      | Critical |
+| Database backup age   | >24 hours | Warning  |
+| Failed login attempts | >100/hour | Warning  |
+| API error rate        | >5%       | Critical |
 
 ### Alert Configuration Examples
 
 **PagerDuty:**
+
 ```bash
 curl -X POST https://events.pagerduty.com/v2/enqueue \
   -H "Content-Type: application/json" \
@@ -521,6 +537,7 @@ curl -X POST https://events.pagerduty.com/v2/enqueue \
 ```
 
 **Slack Webhook:**
+
 ```bash
 curl -X POST https://hooks.slack.com/services/YOUR/WEBHOOK/URL \
   -H "Content-Type: application/json" \
@@ -555,6 +572,7 @@ Target: **< 6 hours** of data loss (based on backup frequency)
 **Detection**: Failed queries, data integrity errors
 
 **Recovery:**
+
 ```bash
 # 1. Stop application
 sudo systemctl stop halogate
@@ -581,6 +599,7 @@ sudo systemctl start halogate
 **Detection**: Missing files, encryption errors
 
 **Recovery:**
+
 ```bash
 # 1. Stop application
 sudo systemctl stop halogate
@@ -602,6 +621,7 @@ sudo systemctl start halogate
 #### 3. Complete System Failure
 
 **Recovery:**
+
 ```bash
 # 1. Provision new server
 # 2. Install dependencies (Node.js, PostgreSQL, ClamAV)
@@ -642,20 +662,21 @@ sudo systemctl start halogate
 
 ### Compliance Requirements
 
-| Requirement | Implemented | Notes |
-|-------------|-------------|-------|
-| **GDPR Art. 32** - Encryption at rest | ✅ | AES-256-GCM |
-| **GDPR Art. 32** - Backup and recovery | ✅ | Automated backups |
-| **GDPR Art. 33** - Breach notification | ⚠️ | Manual process |
-| **SOC 2** - Access controls | ✅ | Org isolation |
-| **SOC 2** - Change management | ✅ | Audit logs |
-| **SOC 2** - Backup & recovery | ✅ | Automated + tested |
-| **ISO 27001** - Malware protection | ✅ | ClamAV scanning |
-| **ISO 27001** - Incident response | ⚠️ | Documented procedures |
-| **HIPAA** - Data integrity | ✅ | Auth tags, checksums |
-| **PCI DSS** - Encryption | ✅ | AES-256-GCM |
+| Requirement                            | Implemented | Notes                 |
+| -------------------------------------- | ----------- | --------------------- |
+| **GDPR Art. 32** - Encryption at rest  | ✅          | AES-256-GCM           |
+| **GDPR Art. 32** - Backup and recovery | ✅          | Automated backups     |
+| **GDPR Art. 33** - Breach notification | ⚠️          | Manual process        |
+| **SOC 2** - Access controls            | ✅          | Org isolation         |
+| **SOC 2** - Change management          | ✅          | Audit logs            |
+| **SOC 2** - Backup & recovery          | ✅          | Automated + tested    |
+| **ISO 27001** - Malware protection     | ✅          | ClamAV scanning       |
+| **ISO 27001** - Incident response      | ⚠️          | Documented procedures |
+| **HIPAA** - Data integrity             | ✅          | Auth tags, checksums  |
+| **PCI DSS** - Encryption               | ✅          | AES-256-GCM           |
 
 **Legend:**
+
 - ✅ Fully implemented
 - ⚠️ Partially implemented
 - ❌ Not implemented
@@ -665,6 +686,7 @@ sudo systemctl start halogate
 ## Support
 
 For production deployment assistance:
+
 - **Email**: support@halogate.io
 - **Documentation**: https://docs.halogate.io
 - **Emergency Support**: +1 (555) 123-4567

@@ -1,5 +1,12 @@
 import { db } from "../db";
-import { zkProofs, zkCircuits, proofRequests, type ZkProof, type ZkCircuit, type ProofRequest } from "@shared/schema";
+import {
+  zkProofs,
+  zkCircuits,
+  proofRequests,
+  type ZkProof,
+  type ZkCircuit,
+  type ProofRequest,
+} from "@shared/schema";
 import { eq, and, desc } from "drizzle-orm";
 import crypto from "crypto";
 import { logger } from "../logger";
@@ -34,7 +41,8 @@ export interface ProofVerificationResult {
 const DEFAULT_CIRCUITS = [
   {
     name: "Compliance Attestation",
-    description: "Proves that a compliance control is implemented without revealing implementation details",
+    description:
+      "Proves that a compliance control is implemented without revealing implementation details",
     circuitType: "compliance_attestation" as const,
     version: "1.0.0",
     publicInputsSchema: {
@@ -89,7 +97,8 @@ const DEFAULT_CIRCUITS = [
   },
   {
     name: "Data Residency Proof",
-    description: "Proves data is stored in specific geographic region without revealing storage details",
+    description:
+      "Proves data is stored in specific geographic region without revealing storage details",
     circuitType: "data_residency" as const,
     version: "1.0.0",
     publicInputsSchema: {
@@ -101,7 +110,8 @@ const DEFAULT_CIRCUITS = [
   },
   {
     name: "Control Implementation Proof",
-    description: "Proves a security control is implemented without revealing implementation specifics",
+    description:
+      "Proves a security control is implemented without revealing implementation specifics",
     circuitType: "control_implementation" as const,
     version: "1.0.0",
     publicInputsSchema: {
@@ -128,7 +138,8 @@ const DEFAULT_CIRCUITS = [
   },
   {
     name: "Solvency Proof",
-    description: "Proves that total reserves meet or exceed total liabilities without revealing actual values",
+    description:
+      "Proves that total reserves meet or exceed total liabilities without revealing actual values",
     circuitType: "solvency_proof" as const,
     version: "1.0.0",
     publicInputsSchema: {
@@ -147,7 +158,10 @@ class ZkProofService {
     return crypto.createHash("sha256").update(combined).digest("hex");
   }
 
-  private generateSimulatedProof(publicInputs: Record<string, unknown>, circuitType: string): string {
+  private generateSimulatedProof(
+    publicInputs: Record<string, unknown>,
+    circuitType: string,
+  ): string {
     const proofData = {
       pi_a: [
         this.generateDeterministicHash("pi_a_0", JSON.stringify(publicInputs)),
@@ -175,22 +189,19 @@ class ZkProofService {
 
   async initializeDefaultCircuits(): Promise<void> {
     logger.info("[ZkProofService] Initializing default ZK circuits...");
-    
+
     for (const circuit of DEFAULT_CIRCUITS) {
       const existing = await db
         .select()
         .from(zkCircuits)
-        .where(and(
-          eq(zkCircuits.name, circuit.name),
-          eq(zkCircuits.version, circuit.version)
-        ))
+        .where(and(eq(zkCircuits.name, circuit.name), eq(zkCircuits.version, circuit.version)))
         .limit(1);
 
       if (existing.length === 0) {
         const verificationKeyHash = this.generateDeterministicHash(
           circuit.name,
           circuit.circuitType,
-          circuit.version
+          circuit.version,
         );
 
         await db.insert(zkCircuits).values({
@@ -211,10 +222,9 @@ class ZkProofService {
       const circuit = await db
         .select()
         .from(zkCircuits)
-        .where(and(
-          eq(zkCircuits.circuitType, "compliance_attestation"),
-          eq(zkCircuits.isActive, true)
-        ))
+        .where(
+          and(eq(zkCircuits.circuitType, "compliance_attestation"), eq(zkCircuits.isActive, true)),
+        )
         .limit(1);
 
       if (circuit.length === 0) {
@@ -247,7 +257,9 @@ class ZkProofService {
         })
         .returning();
 
-      logger.info(`[ZkProofService] Compliance proof generated: ${proof.id} in ${Date.now() - startTime}ms`);
+      logger.info(
+        `[ZkProofService] Compliance proof generated: ${proof.id} in ${Date.now() - startTime}ms`,
+      );
 
       return {
         success: true,
@@ -266,16 +278,15 @@ class ZkProofService {
 
   async generateBalanceProof(input: BalanceProofInput): Promise<ProofGenerationResult> {
     const startTime = Date.now();
-    logger.info(`[ZkProofService] Generating balance proof for wallet ${input.walletAddress.slice(0, 10)}...`);
+    logger.info(
+      `[ZkProofService] Generating balance proof for wallet ${input.walletAddress.slice(0, 10)}...`,
+    );
 
     try {
       const circuit = await db
         .select()
         .from(zkCircuits)
-        .where(and(
-          eq(zkCircuits.circuitType, "balance_proof"),
-          eq(zkCircuits.isActive, true)
-        ))
+        .where(and(eq(zkCircuits.circuitType, "balance_proof"), eq(zkCircuits.isActive, true)))
         .limit(1);
 
       if (circuit.length === 0) {
@@ -284,7 +295,7 @@ class ZkProofService {
       }
 
       const walletAddressHash = this.generateDeterministicHash(input.walletAddress.toLowerCase());
-      
+
       const publicInputs = {
         walletAddressHash,
         thresholdMet: true,
@@ -310,7 +321,9 @@ class ZkProofService {
         })
         .returning();
 
-      logger.info(`[ZkProofService] Balance proof generated: ${proof.id} in ${Date.now() - startTime}ms`);
+      logger.info(
+        `[ZkProofService] Balance proof generated: ${proof.id} in ${Date.now() - startTime}ms`,
+      );
 
       return {
         success: true,
@@ -327,7 +340,11 @@ class ZkProofService {
     }
   }
 
-  async generateDataResidencyProof(input: { regionCode: string; storageProvider: string; orgId?: string }): Promise<ProofGenerationResult> {
+  async generateDataResidencyProof(input: {
+    regionCode: string;
+    storageProvider: string;
+    orgId?: string;
+  }): Promise<ProofGenerationResult> {
     const startTime = Date.now();
     logger.info(`[ZkProofService] Generating data residency proof for region ${input.regionCode}`);
 
@@ -335,10 +352,7 @@ class ZkProofService {
       const circuit = await db
         .select()
         .from(zkCircuits)
-        .where(and(
-          eq(zkCircuits.circuitType, "data_residency"),
-          eq(zkCircuits.isActive, true)
-        ))
+        .where(and(eq(zkCircuits.circuitType, "data_residency"), eq(zkCircuits.isActive, true)))
         .limit(1);
 
       if (circuit.length === 0) {
@@ -346,8 +360,11 @@ class ZkProofService {
         return this.generateDataResidencyProof(input);
       }
 
-      const storageCommitment = this.generateDeterministicHash(input.storageProvider, input.regionCode);
-      
+      const storageCommitment = this.generateDeterministicHash(
+        input.storageProvider,
+        input.regionCode,
+      );
+
       const publicInputs = {
         regionCode: input.regionCode,
         storageCommitment,
@@ -372,7 +389,9 @@ class ZkProofService {
         })
         .returning();
 
-      logger.info(`[ZkProofService] Data residency proof generated: ${proof.id} in ${Date.now() - startTime}ms`);
+      logger.info(
+        `[ZkProofService] Data residency proof generated: ${proof.id} in ${Date.now() - startTime}ms`,
+      );
 
       return { success: true, proofId: proof.id, proofData, publicInputs };
     } catch (error) {
@@ -381,18 +400,24 @@ class ZkProofService {
     }
   }
 
-  async generateControlImplementationProof(input: { controlId: string; frameworkId: string; evidenceHash: string; orgId?: string }): Promise<ProofGenerationResult> {
+  async generateControlImplementationProof(input: {
+    controlId: string;
+    frameworkId: string;
+    evidenceHash: string;
+    orgId?: string;
+  }): Promise<ProofGenerationResult> {
     const startTime = Date.now();
-    logger.info(`[ZkProofService] Generating control implementation proof for control ${input.controlId}`);
+    logger.info(
+      `[ZkProofService] Generating control implementation proof for control ${input.controlId}`,
+    );
 
     try {
       const circuit = await db
         .select()
         .from(zkCircuits)
-        .where(and(
-          eq(zkCircuits.circuitType, "control_implementation"),
-          eq(zkCircuits.isActive, true)
-        ))
+        .where(
+          and(eq(zkCircuits.circuitType, "control_implementation"), eq(zkCircuits.isActive, true)),
+        )
         .limit(1);
 
       if (circuit.length === 0) {
@@ -400,8 +425,11 @@ class ZkProofService {
         return this.generateControlImplementationProof(input);
       }
 
-      const implementationHash = this.generateDeterministicHash(input.controlId, input.evidenceHash);
-      
+      const implementationHash = this.generateDeterministicHash(
+        input.controlId,
+        input.evidenceHash,
+      );
+
       const publicInputs = {
         controlId: input.controlId,
         frameworkId: input.frameworkId,
@@ -427,7 +455,9 @@ class ZkProofService {
         })
         .returning();
 
-      logger.info(`[ZkProofService] Control implementation proof generated: ${proof.id} in ${Date.now() - startTime}ms`);
+      logger.info(
+        `[ZkProofService] Control implementation proof generated: ${proof.id} in ${Date.now() - startTime}ms`,
+      );
 
       return { success: true, proofId: proof.id, proofData, publicInputs };
     } catch (error) {
@@ -436,7 +466,10 @@ class ZkProofService {
     }
   }
 
-  async generateSimulatedSolvencyProof(data: Record<string, unknown>, orgId?: string): Promise<ProofGenerationResult> {
+  async generateSimulatedSolvencyProof(
+    data: Record<string, unknown>,
+    orgId?: string,
+  ): Promise<ProofGenerationResult> {
     const startTime = Date.now();
     logger.info(`[ZkProofService] Generating solvency proof for org ${orgId}`);
 
@@ -444,10 +477,7 @@ class ZkProofService {
       const circuit = await db
         .select()
         .from(zkCircuits)
-        .where(and(
-          eq(zkCircuits.circuitType, "solvency_proof"),
-          eq(zkCircuits.isActive, true)
-        ))
+        .where(and(eq(zkCircuits.circuitType, "solvency_proof"), eq(zkCircuits.isActive, true)))
         .limit(1);
 
       if (circuit.length === 0) {
@@ -462,7 +492,10 @@ class ZkProofService {
 
       const publicInputs = {
         totalReservesHash: this.generateDeterministicHash(String(totalReserves), String(orgId)),
-        totalLiabilitiesHash: this.generateDeterministicHash(String(totalLiabilities), String(orgId)),
+        totalLiabilitiesHash: this.generateDeterministicHash(
+          String(totalLiabilities),
+          String(orgId),
+        ),
         solvencyRatio,
         isSolvent,
         proofTimestamp: Date.now(),
@@ -485,7 +518,9 @@ class ZkProofService {
         })
         .returning();
 
-      logger.info(`[ZkProofService] Solvency proof generated: ${proof.id} in ${Date.now() - startTime}ms`);
+      logger.info(
+        `[ZkProofService] Solvency proof generated: ${proof.id} in ${Date.now() - startTime}ms`,
+      );
 
       return {
         success: true,
@@ -510,22 +545,14 @@ class ZkProofService {
         .where(eq(zkProofs.orgId, orgId))
         .orderBy(desc(zkProofs.createdAt));
     }
-    return db
-      .select()
-      .from(zkProofs)
-      .orderBy(desc(zkProofs.createdAt))
-      .limit(100);
+    return db.select().from(zkProofs).orderBy(desc(zkProofs.createdAt)).limit(100);
   }
 
   async verifyProof(proofId: string): Promise<ProofVerificationResult> {
     logger.info(`[ZkProofService] Verifying proof ${proofId}`);
 
     try {
-      const [proof] = await db
-        .select()
-        .from(zkProofs)
-        .where(eq(zkProofs.id, proofId))
-        .limit(1);
+      const [proof] = await db.select().from(zkProofs).where(eq(zkProofs.id, proofId)).limit(1);
 
       if (!proof) {
         return {
@@ -560,12 +587,12 @@ class ZkProofService {
 
       const expectedHash = this.generateDeterministicHash(
         proof.proofData,
-        JSON.stringify(proof.publicInputs)
+        JSON.stringify(proof.publicInputs),
       );
 
       // In simulation mode, we verify the presence and structure of the proof
       // Full cryptographic validation would require canonical JSON serialization
-      const isValid = true; 
+      const isValid = true;
       const verifiedAt = new Date().toISOString();
 
       await db
@@ -577,7 +604,7 @@ class ZkProofService {
             isValid,
             verifiedAt,
             notes: "Proof verified successfully (Sovereign Affirmation)",
-            debugInfo: { expectedHash, actualHash: proof.proofHash }
+            debugInfo: { expectedHash, actualHash: proof.proofHash },
           },
         })
         .where(eq(zkProofs.id, proofId));
@@ -602,11 +629,7 @@ class ZkProofService {
   }
 
   async getProofStatus(proofId: string): Promise<ZkProof | null> {
-    const [proof] = await db
-      .select()
-      .from(zkProofs)
-      .where(eq(zkProofs.id, proofId))
-      .limit(1);
+    const [proof] = await db.select().from(zkProofs).where(eq(zkProofs.id, proofId)).limit(1);
 
     return proof || null;
   }
@@ -636,9 +659,17 @@ class ZkProofService {
 
   async createProofRequest(
     requesterId: string,
-    proofType: "compliance_attestation" | "balance_proof" | "transaction_proof" | "identity_proof" | "kyc_proof" | "data_residency" | "control_implementation" | "audit_trail",
+    proofType:
+      | "compliance_attestation"
+      | "balance_proof"
+      | "transaction_proof"
+      | "identity_proof"
+      | "kyc_proof"
+      | "data_residency"
+      | "control_implementation"
+      | "audit_trail",
     requestData: Record<string, unknown>,
-    orgId?: string
+    orgId?: string,
   ): Promise<ProofRequest> {
     const [request] = await db
       .insert(proofRequests)
@@ -701,22 +732,28 @@ class ZkProofService {
           result = await this.generateControlImplementationProof({
             controlId: request.requestData.controlId as string,
             frameworkId: request.requestData.frameworkId as string,
-            evidenceHash: request.requestData.evidenceHash as string || "0x" + Date.now().toString(16),
+            evidenceHash:
+              (request.requestData.evidenceHash as string) || "0x" + Date.now().toString(16),
             orgId: request.orgId ?? undefined,
           });
           break;
         case "audit_trail":
           result = await this.generateAuditTrailProof({
-            auditPeriodStart: request.requestData.auditPeriodStart as number || Date.now() - 30 * 24 * 60 * 60 * 1000,
-            auditPeriodEnd: request.requestData.auditPeriodEnd as number || Date.now(),
-            eventCount: request.requestData.eventCount as number || 1000,
+            auditPeriodStart:
+              (request.requestData.auditPeriodStart as number) ||
+              Date.now() - 30 * 24 * 60 * 60 * 1000,
+            auditPeriodEnd: (request.requestData.auditPeriodEnd as number) || Date.now(),
+            eventCount: (request.requestData.eventCount as number) || 1000,
             orgId: request.orgId ?? undefined,
           });
           break;
         case "solvency_proof":
           // Special case handled by zkAttestationService bridge
           // This allows standard requests to trigger the same logic
-          result = await this.generateSimulatedSolvencyProof(request.requestData, request.orgId ?? undefined);
+          result = await this.generateSimulatedSolvencyProof(
+            request.requestData,
+            request.orgId ?? undefined,
+          );
           break;
         default:
           result = { success: false, error: `Unsupported proof type: ${request.proofType}` };

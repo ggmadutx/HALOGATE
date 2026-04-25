@@ -15,6 +15,7 @@ This appendix provides comprehensive technical specifications and reference impl
 Crypto-shredding (also called cryptographic erasure or crypto-deletion) is the practice of rendering personal data permanently and irreversibly inaccessible by destroying the cryptographic keys used to encrypt that data. When properly implemented, crypto-shredding achieves "functional deletion" recognized by the European Data Protection Board (EDPB) as a valid method for satisfying GDPR Article 17 (Right to Erasure) requirements.
 
 **Regulatory Recognition**:
+
 - EDPB Opinion 05/2014 on Anonymisation Techniques recognizes that data rendered permanently inaccessible may no longer constitute personal data
 - CNIL (French DPA) Blockchain guidance acknowledges crypto-shredding as acceptable for immutable data
 - Article 29 Working Party WP216 recognizes encryption with key destruction as equivalent to deletion when data recovery is impossible
@@ -79,6 +80,7 @@ Crypto-shredding (also called cryptographic erasure or crypto-deletion) is the p
 ### 1.2 Data Flow
 
 **Encryption Flow (Data Write)**:
+
 1. User submits data requiring on-chain storage (e.g., transaction metadata)
 2. Application generates unique Data Encryption Key (DEK) for this data
 3. DEK encrypts data using AES-256-GCM
@@ -88,6 +90,7 @@ Crypto-shredding (also called cryptographic erasure or crypto-deletion) is the p
 7. Audit log records encryption event
 
 **Decryption Flow (Data Read)**:
+
 1. Application requests data access (requires authorization)
 2. System retrieves encrypted data and encrypted DEK
 3. HSM decrypts DEK using KEK (with access control verification)
@@ -96,6 +99,7 @@ Crypto-shredding (also called cryptographic erasure or crypto-deletion) is the p
 6. Audit log records decryption event (who, when, what)
 
 **Erasure Flow (Key Destruction)**:
+
 1. Data subject submits erasure request (Article 17)
 2. Identity verification performed
 3. Erasure request approved by DPO or automated workflow
@@ -138,6 +142,7 @@ Crypto-shredding (also called cryptographic erasure or crypto-deletion) is the p
 ```
 
 **Rationale for Hierarchy**:
+
 - **Master Key (MK)**: Never leaves HSM, provides root of trust
 - **Key Encryption Key (KEK)**: Long-lived key, encrypted by MK, rotated annually
 - **Data Encryption Key (DEK)**: Per-user or per-dataset key, can be destroyed for erasure without affecting other users
@@ -151,35 +156,39 @@ Crypto-shredding (also called cryptographic erasure or crypto-deletion) is the p
 **Primary Algorithm**: AES-256-GCM (Advanced Encryption Standard, 256-bit key, Galois/Counter Mode)
 
 **Rationale**:
+
 - **Security**: AES-256 is approved by NIST and ECRYPT-CSA for long-term protection
 - **Authenticated Encryption**: GCM provides both confidentiality and integrity/authenticity
 - **Performance**: Hardware-accelerated on modern processors (AES-NI)
 - **Standardization**: FIPS 197, ISO/IEC 18033-3
 
 **Alternative Algorithm** (if required): ChaCha20-Poly1305
+
 - Use case: Platforms without AES-NI hardware acceleration
 - Security: Comparable to AES-256-GCM
 - Standardization: RFC 8439, IETF standard
 
 ### 2.2 Key Sizes
 
-| Key Type | Algorithm | Key Size | Justification |
-|----------|-----------|----------|---------------|
-| Master Key (MK) | AES | 256 bits | Maximum security for root key |
-| Key Encryption Key (KEK) | AES | 256 bits | Long-term protection |
-| Data Encryption Key (DEK) | AES | 256 bits | Protection of personal data |
+| Key Type                  | Algorithm | Key Size | Justification                 |
+| ------------------------- | --------- | -------- | ----------------------------- |
+| Master Key (MK)           | AES       | 256 bits | Maximum security for root key |
+| Key Encryption Key (KEK)  | AES       | 256 bits | Long-term protection          |
+| Data Encryption Key (DEK) | AES       | 256 bits | Protection of personal data   |
 
 **Minimum Security Level**: 128-bit security strength per NIST SP 800-57
 
 ### 2.3 Initialization Vectors (IVs)
 
 **GCM Mode IV Requirements**:
+
 - **Size**: 96 bits (12 bytes) - recommended for GCM
 - **Generation**: Cryptographically secure random number generator (CSRNG)
 - **Uniqueness**: MUST be unique for each encryption operation with the same key
 - **Storage**: Stored alongside ciphertext (IVs are not secret)
 
 **IV Generation Method**:
+
 ```python
 import os
 iv = os.urandom(12)  # 12 bytes = 96 bits
@@ -190,6 +199,7 @@ iv = os.urandom(12)  # 12 bytes = 96 bits
 ### 2.4 Authentication Tags
 
 **GCM Authentication Tag**:
+
 - **Size**: 128 bits (16 bytes) - full security
 - **Purpose**: Verify data integrity and authenticity
 - **Storage**: Stored alongside ciphertext and IV
@@ -201,11 +211,13 @@ iv = os.urandom(12)  # 12 bytes = 96 bits
 **Requirements**: FIPS 140-2 approved deterministic random bit generator (DRBG)
 
 **Recommended**:
+
 - Hardware RNG (e.g., Intel RDRAND/RDSEED)
 - OS-provided CSRNG (e.g., `/dev/urandom` on Linux, `CryptGenRandom` on Windows)
 - HSM RNG (highest quality)
 
 **NOT Acceptable**:
+
 - Pseudo-random generators without cryptographic strength
 - Predictable seeds (timestamps, counters)
 
@@ -214,11 +226,13 @@ iv = os.urandom(12)  # 12 bytes = 96 bits
 If deriving keys from master secrets, use:
 
 **HKDF (HMAC-based Key Derivation Function)** - RFC 5869
+
 - Hash function: SHA-256 or SHA-384
 - Salt: Unique per derivation context
 - Info: Context and application-specific information
 
 **PBKDF2** (for password-based key derivation, if applicable)
+
 - Hash function: SHA-256
 - Iterations: Minimum 100,000 (adjust based on security vs. performance)
 - Salt: 128-bit random salt
@@ -232,17 +246,20 @@ If deriving keys from master secrets, use:
 **Certification**: FIPS 140-2 Level 2 or higher (Level 3+ preferred)
 
 **FIPS 140-2 Level 2 Requirements**:
+
 - Tamper-evident physical security
 - Role-based authentication (minimum 2 roles)
 - Audit logging of all operations
 - Cryptographic module testing
 
 **FIPS 140-2 Level 3 Enhancements** (recommended):
+
 - Tamper-resistant physical security
 - Identity-based authentication
 - Physical intrusion detection and zeroization
 
 **Approved HSM Vendors**:
+
 - Thales Luna HSM
 - Entrust nShield HSM
 - Utimaco HSM
@@ -251,6 +268,7 @@ If deriving keys from master secrets, use:
 - Google Cloud HSM
 
 **HSM Capabilities Required**:
+
 - AES-256-GCM encryption/decryption
 - Secure key generation (CSRNG)
 - Key wrapping/unwrapping
@@ -262,6 +280,7 @@ If deriving keys from master secrets, use:
 ### 3.2 Key Lifecycle Management
 
 **Key States**:
+
 1. **Pre-Activation**: Key generated but not yet in use
 2. **Active**: Key in operational use for encryption/decryption
 3. **Deactivated**: Key no longer used for new encryption, but still available for decryption
@@ -269,6 +288,7 @@ If deriving keys from master secrets, use:
 5. **Destroyed**: Key permanently deleted, data is permanently inaccessible
 
 **Key State Transitions**:
+
 ```
 Generation → Pre-Activation → Active → Deactivated → Destroyed
                                   ↓
@@ -278,24 +298,28 @@ Generation → Pre-Activation → Active → Deactivated → Destroyed
 ### 3.3 Key Generation
 
 **Master Key (MK) Generation**:
+
 - Generated within HSM, never exported
 - Performed during HSM initialization
 - Backed up using secure key backup procedures (dual control, split knowledge)
 - Backup stored in geographically separate location (disaster recovery)
 
 **Key Encryption Key (KEK) Generation**:
+
 - Generated within HSM
 - Encrypted by Master Key
 - Can be exported only in encrypted form (for backup)
 - Rotation: Annual minimum, or after compromise
 
 **Data Encryption Key (DEK) Generation**:
+
 - Generated by Key Management Service
 - Unique per user or per dataset (design decision - see Section 3.6)
 - Encrypted by KEK immediately after generation
 - Plaintext DEK held in memory only during encryption/decryption operation
 
 **Generation Code Example (Python)**:
+
 ```python
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.backends import default_backend
@@ -326,22 +350,26 @@ def encrypt_dek_with_kek(dek, kek):
 ### 3.4 Key Storage
 
 **Master Key (MK) Storage**:
+
 - Location: Inside HSM only
 - Backup: Secure key backup to geographically separate HSM (encrypted transport)
 - Access: No direct access, used only by HSM internal operations
 
 **Key Encryption Key (KEK) Storage**:
+
 - Location: Inside HSM, encrypted by MK
 - Backup: Encrypted backup stored securely, dual control access
 - Access: HSM operators with multi-factor authentication
 
 **Data Encryption Key (DEK) Storage**:
+
 - Location: Key Management Database (separate from encrypted data)
 - Format: Encrypted with KEK (never stored in plaintext)
 - Metadata: Key ID, creation date, user/dataset association, state
 - Backup: Database backups with encryption at rest
 
 **Key Management Database Schema**:
+
 ```sql
 CREATE TABLE encryption_keys (
     key_id UUID PRIMARY KEY,
@@ -365,13 +393,13 @@ CREATE TABLE encryption_keys (
 
 **Role-Based Access Control (RBAC)**:
 
-| Role | Permissions | Authentication |
-|------|-------------|----------------|
-| **HSM Administrator** | Initialize HSM, generate MK, backup operations | Multi-factor + Dual control (2 of 3) |
-| **Key Manager** | Generate KEKs, rotate KEKs, view key metadata | Multi-factor + Role certificate |
-| **Application Service** | Request DEK decryption, log access | API key + mTLS + IP whitelist |
-| **DPO/Privacy Officer** | Authorize key destruction, view audit logs | Multi-factor + Approval workflow |
-| **Auditor** | Read-only access to audit logs and procedures | Multi-factor + Time-limited access |
+| Role                    | Permissions                                    | Authentication                       |
+| ----------------------- | ---------------------------------------------- | ------------------------------------ |
+| **HSM Administrator**   | Initialize HSM, generate MK, backup operations | Multi-factor + Dual control (2 of 3) |
+| **Key Manager**         | Generate KEKs, rotate KEKs, view key metadata  | Multi-factor + Role certificate      |
+| **Application Service** | Request DEK decryption, log access             | API key + mTLS + IP whitelist        |
+| **DPO/Privacy Officer** | Authorize key destruction, view audit logs     | Multi-factor + Approval workflow     |
+| **Auditor**             | Read-only access to audit logs and procedures  | Multi-factor + Time-limited access   |
 
 **Least Privilege**: Application services can only request key operations via API, cannot directly access keys.
 
@@ -380,6 +408,7 @@ CREATE TABLE encryption_keys (
 ### 3.6 Key Granularity Design
 
 **Option 1: One DEK Per User** (Recommended)
+
 - **Advantages**:
   - Erasure request deletes one key, affecting only one user
   - Simple user-to-key mapping
@@ -390,6 +419,7 @@ CREATE TABLE encryption_keys (
 - **Best For**: User-centric applications (exchanges, wallets, accounts)
 
 **Option 2: One DEK Per Dataset**
+
 - **Advantages**:
   - Fewer keys to manage
   - Efficient for large datasets shared across users
@@ -399,6 +429,7 @@ CREATE TABLE encryption_keys (
 - **Best For**: Shared datasets, analytics databases
 
 **Option 3: Hybrid (One DEK Per User Per Data Category)**
+
 - **Advantages**:
   - Granular erasure (e.g., delete only KYC data, not transaction history)
   - Flexible data retention policies
@@ -413,13 +444,14 @@ CREATE TABLE encryption_keys (
 
 **Key Rotation Policy**:
 
-| Key Type | Rotation Frequency | Trigger Events |
-|----------|-------------------|----------------|
-| Master Key (MK) | Every 3-5 years | HSM hardware replacement, suspected compromise |
-| Key Encryption Key (KEK) | Annually | Key compromise, staff turnover with key access |
-| Data Encryption Key (DEK) | No routine rotation (destroyed on erasure) | Data breach, cryptographic weakness discovery |
+| Key Type                  | Rotation Frequency                         | Trigger Events                                 |
+| ------------------------- | ------------------------------------------ | ---------------------------------------------- |
+| Master Key (MK)           | Every 3-5 years                            | HSM hardware replacement, suspected compromise |
+| Key Encryption Key (KEK)  | Annually                                   | Key compromise, staff turnover with key access |
+| Data Encryption Key (DEK) | No routine rotation (destroyed on erasure) | Data breach, cryptographic weakness discovery  |
 
 **KEK Rotation Procedure**:
+
 1. Generate new KEK (KEK_new) in HSM
 2. For each encrypted DEK:
    - Decrypt DEK using old KEK (KEK_old)
@@ -449,6 +481,7 @@ CREATE TABLE encryption_keys (
 7. **Audit**: Log encryption event with timestamp, user, data category
 
 **Encryption Function (Python Reference)**:
+
 ```python
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.backends import default_backend
@@ -513,6 +546,7 @@ print(json.dumps(encrypted, indent=2))
 8. **Audit**: Log decryption event with timestamp, user, requester identity
 
 **Decryption Function (Python Reference)**:
+
 ```python
 def decrypt_personal_data(encrypted_package, dek):
     """
@@ -566,6 +600,7 @@ except ValueError as e:
 **Use Case**: Associate encrypted data with user ID, timestamp, data category without encrypting this metadata.
 
 **Implementation**:
+
 ```python
 def encrypt_with_aad(plaintext_data, dek, additional_data):
     """Encrypt with Additional Authenticated Data"""
@@ -587,6 +622,7 @@ def encrypt_with_aad(plaintext_data, dek, additional_data):
 ```
 
 **Benefits**:
+
 - Prevents swapping encrypted data between users
 - Detects tampering with metadata
 - No additional storage overhead beyond authentication tag
@@ -594,6 +630,7 @@ def encrypt_with_aad(plaintext_data, dek, additional_data):
 ### 4.4 Blockchain-Specific Encryption Patterns
 
 **Pattern 1: Off-Chain Encryption with On-Chain Hash**
+
 ```
 User Data (plaintext)
   → Encrypt with DEK
@@ -605,6 +642,7 @@ User Data (plaintext)
 **Use Case**: Prove data existed at a certain time without exposing it.
 
 **Pattern 2: Encrypted Metadata in Smart Contract Events**
+
 ```solidity
 // Smart Contract (Solidity)
 event EncryptedDataStored(
@@ -664,16 +702,19 @@ Notify Data Subject of Completion
 **NIST SP 800-88 Guidelines for Media Sanitization**:
 
 **Clear**: Overwrite with non-sensitive data
+
 - **Method**: Overwrite key storage with zeros or random data
 - **Security Level**: Low (may be recoverable with advanced techniques)
 - **Acceptable For**: Development/testing environments only
 
 **Purge**: Overwrite multiple times or use cryptographic erase
+
 - **Method**: Multiple-pass overwrite (e.g., 7-pass DoD 5220.22-M) or cryptographic erase
 - **Security Level**: Medium-High
 - **Acceptable For**: Standard production environments
 
 **Destroy**: Physical destruction of media
+
 - **Method**: Shred, incinerate, or degauss physical HSM
 - **Security Level**: Highest
 - **Acceptable For**: End-of-life HSM decommissioning
@@ -713,6 +754,7 @@ Notify Data Subject of Completion
 ### 5.4 Destruction Certificate
 
 **Certificate Requirements**:
+
 - Unique certificate identifier
 - Timestamp of destruction (ISO 8601 format)
 - Key identifier(s) destroyed
@@ -738,6 +780,7 @@ Notify Data Subject of Completion
    - **Expected Result**: Data remains encrypted and unreadable (brute force infeasible)
 
 **Test Code Example**:
+
 ```python
 def verify_key_destruction(key_id, key_management_service):
     """Verify a key has been properly destroyed"""
@@ -775,6 +818,7 @@ def verify_key_destruction(key_id, key_management_service):
 For erasure requests affecting multiple keys (e.g., user with multiple DEKs):
 
 **Procedure**:
+
 1. Identify all keys associated with user/dataset
 2. Verify no legal retention obligations for ANY of the keys
 3. Execute destruction sequentially or in batch (HSM-dependent)
@@ -789,6 +833,7 @@ For erasure requests affecting multiple keys (e.g., user with multiple DEKs):
 **Scenario**: Suspected key compromise, legal order, or security breach
 
 **Procedure**:
+
 1. **Immediate**: Deactivate key (prevent further use)
 2. **Within 1 hour**: Assess impact, identify affected data
 3. **Within 4 hours**: Execute key destruction if confirmed compromise
@@ -832,6 +877,7 @@ For erasure requests affecting multiple keys (e.g., user with multiple DEKs):
    - Purpose: Confirm crypto-shredding effectiveness
 
 **Test Code Example (pytest)**:
+
 ```python
 import pytest
 import os
@@ -995,23 +1041,25 @@ Annually, engage independent auditor to verify:
 
 **All cryptographic operations must be logged**:
 
-| Event | Log Fields | Retention |
-|-------|------------|-----------|
-| **Key Generation** | timestamp, key_id, key_type, operator, HSM_serial | 7 years |
-| **Key Activation** | timestamp, key_id, activated_by | 7 years |
-| **Encryption** | timestamp, key_id, data_category, requester | 3 years |
-| **Decryption** | timestamp, key_id, data_category, requester, access_granted | 3 years |
-| **Key Access Denied** | timestamp, key_id, requester, reason | 3 years |
-| **Key Destruction** | timestamp, key_id, destruction_method, operator, certificate_id | Permanent (7+ years) |
-| **HSM Administrative Action** | timestamp, action, operator, HSM_serial | 7 years |
+| Event                         | Log Fields                                                      | Retention            |
+| ----------------------------- | --------------------------------------------------------------- | -------------------- |
+| **Key Generation**            | timestamp, key_id, key_type, operator, HSM_serial               | 7 years              |
+| **Key Activation**            | timestamp, key_id, activated_by                                 | 7 years              |
+| **Encryption**                | timestamp, key_id, data_category, requester                     | 3 years              |
+| **Decryption**                | timestamp, key_id, data_category, requester, access_granted     | 3 years              |
+| **Key Access Denied**         | timestamp, key_id, requester, reason                            | 3 years              |
+| **Key Destruction**           | timestamp, key_id, destruction_method, operator, certificate_id | Permanent (7+ years) |
+| **HSM Administrative Action** | timestamp, action, operator, HSM_serial                         | 7 years              |
 
 **Log Security**:
+
 - Logs stored in WORM (Write Once Read Many) storage
 - Logs cryptographically signed or hashed for integrity (prevent tampering)
 - Logs backed up to geographically separate location
 - Access to logs restricted (DPO, auditors, security team)
 
 **Log Example (JSON)**:
+
 ```json
 {
   "event_type": "key_destruction",
@@ -1031,18 +1079,21 @@ Annually, engage independent auditor to verify:
 ### 7.2 Audit Trail Requirements
 
 **Tamper-Evidence**: Use one of:
+
 - Blockchain or distributed ledger for audit logs
 - Merkle tree with root hash published externally
 - Digital signatures on log entries
 - HSM-based log signing
 
 **Audit Trail Contents**:
+
 - Complete history of key lifecycle (generation → destruction)
 - All access attempts (successful and failed)
 - All administrative actions
 - All erasure requests and their outcomes
 
 **Availability**: Audit trail must be available for review by:
+
 - Data Protection Officer (continuous access)
 - Internal auditors (scheduled audits)
 - External auditors (annual audits)
@@ -1052,6 +1103,7 @@ Annually, engage independent auditor to verify:
 ### 7.3 Reporting
 
 **Monthly Report** (Internal):
+
 - Number of keys generated
 - Number of keys destroyed
 - Number of erasure requests (received, completed, pending)
@@ -1059,6 +1111,7 @@ Annually, engage independent auditor to verify:
 - Failed operations and resolutions
 
 **Annual Report** (DPO/Executive):
+
 - Total keys under management
 - Encryption coverage (% of personal data encrypted)
 - Key rotation compliance
@@ -1540,11 +1593,12 @@ contract EncryptedDataStorage {
 
 **Version History**:
 
-| Version | Date | Author | Changes |
-|---------|------|--------|---------|
-| 1.0 | January 2026 | Code of Conduct Drafting Committee | Initial release for CNIL submission |
+| Version | Date         | Author                             | Changes                             |
+| ------- | ------------ | ---------------------------------- | ----------------------------------- |
+| 1.0     | January 2026 | Code of Conduct Drafting Committee | Initial release for CNIL submission |
 
 **Approval**:
+
 - **Drafted by**: GDPR Article 40 Code of Conduct Drafting Committee
 - **Technical Review**: [Chief Information Security Officer]
 - **Legal Review**: [Data Protection Officer]

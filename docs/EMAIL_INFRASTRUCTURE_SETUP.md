@@ -8,6 +8,7 @@
 ## Email Service Provider: SendGrid (Recommended)
 
 **Why SendGrid**:
+
 - API-first (easy integration)
 - 100 emails/day free tier (upgrade to $20/mo for 40K emails)
 - Marketing Campaigns + Transactional API
@@ -21,6 +22,7 @@
 ## Part 1: SendGrid Account Setup
 
 ### Step 1: Create Account
+
 1. Go to https://sendgrid.com/
 2. Sign up with business email (e.g., founders@halogate.io)
 3. Choose "Marketing Essentials" plan ($20/mo for 40K emails)
@@ -31,6 +33,7 @@
 **DNS Records to Add** (via your DNS provider - e.g., Cloudflare, Route53):
 
 #### SPF Record
+
 ```
 Type: TXT
 Host: @
@@ -39,6 +42,7 @@ TTL: 3600
 ```
 
 #### DKIM Records (SendGrid will provide these)
+
 ```
 Type: CNAME
 Host: s1._domainkey
@@ -52,6 +56,7 @@ TTL: 3600
 ```
 
 #### DMARC Record
+
 ```
 Type: TXT
 Host: _dmarc
@@ -60,6 +65,7 @@ TTL: 3600
 ```
 
 **Verification Process**:
+
 1. Log into SendGrid → Settings → Sender Authentication
 2. Click "Authenticate Your Domain"
 3. Enter: halogate.io
@@ -75,6 +81,7 @@ TTL: 3600
 ### From Email Addresses
 
 **Primary Sender**:
+
 ```
 Name: Halogate Team
 Email: hello@halogate.io
@@ -82,6 +89,7 @@ Reply-To: hello@halogate.io
 ```
 
 **Founder/Personal**:
+
 ```
 Name: [Founder Name]
 Email: [founder]@halogate.io
@@ -89,6 +97,7 @@ Reply-To: [founder]@halogate.io
 ```
 
 **No-Reply** (transactional only):
+
 ```
 Name: Halogate Notifications
 Email: noreply@halogate.io
@@ -96,6 +105,7 @@ Reply-To: hello@halogate.io (always include reply-to)
 ```
 
 ### Sender Verification in SendGrid
+
 1. SendGrid → Settings → Sender Authentication → Single Sender Verification
 2. Add each email address above
 3. Verify via email confirmation link
@@ -108,26 +118,31 @@ Reply-To: hello@halogate.io (always include reply-to)
 ### Contact Lists to Create
 
 **1. Newsletter Subscribers** (General audience)
+
 - Source: Website footer signup, blog CTAs
 - Cadence: Weekly (Fridays, 10 AM EST)
 - Content: Regulatory updates, new blog posts, product news
 
 **2. Scorecard Leads** (High intent)
+
 - Source: Compliance Scorecard completion
 - Cadence: Immediate welcome + 4-email nurture sequence
 - Content: Personalized based on score, demo invitations
 
 **3. Content Downloads** (Topic-specific)
+
 - Source: Blog post PDF downloads, whitepapers
 - Cadence: Topic-specific follow-up (3 emails)
 - Content: Related resources, case studies, demo offers
 
 **4. Webinar Attendees** (Engaged)
+
 - Source: Webinar registrations/attendance
 - Cadence: Pre-webinar + post-webinar follow-up
 - Content: Recording, slides, next steps
 
 **5. Demo Requested** (Sales-ready)
+
 - Source: Demo form, product tour completions
 - Cadence: Immediate confirmation + pre-demo prep
 - Content: Calendar link, what to expect, product overview
@@ -160,6 +175,7 @@ Reply-To: hello@halogate.io (always include reply-to)
 **From**: Halogate Team <hello@halogate.io>
 
 **Body**:
+
 ```
 Hi {{first_name}},
 
@@ -203,6 +219,7 @@ Halogate | Cryptographic Proof for Compliance
 **Body** (Dynamic based on score):
 
 **If Score >= 80 (High Compliance)**:
+
 ```
 Hi {{first_name}},
 
@@ -236,6 +253,7 @@ Best,
 ```
 
 **If Score 50-79 (Moderate Compliance)**:
+
 ```
 Hi {{first_name}},
 
@@ -266,6 +284,7 @@ Best,
 ```
 
 **If Score < 50 (High Risk)**:
+
 ```
 Hi {{first_name}},
 
@@ -308,6 +327,7 @@ P.S. This is urgent. Book your call today: [Calendar Link]
 **From**: Halogate Team <hello@halogate.io>
 
 **Body**:
+
 ```
 Hi {{first_name}},
 
@@ -377,6 +397,7 @@ Halogate | Cryptographic Proof for Compliance
 **From**: Halogate Team <hello@halogate.io>
 
 **Body**:
+
 ```
 Hi {{first_name}},
 
@@ -457,21 +478,23 @@ Watch our 5-minute product tour: [Link]
 ### Backend Integration (Node.js)
 
 **Install SendGrid SDK**:
+
 ```bash
 npm install @sendgrid/mail
 ```
 
 **Create Email Service** (`server/services/email.ts`):
+
 ```typescript
-import sgMail from '@sendgrid/mail';
+import sgMail from "@sendgrid/mail";
 
 sgMail.setApiKey(process.env.SENDGRID_API_KEY!);
 
 export async function sendWelcomeEmail(to: string, firstName: string) {
   const msg = {
     to,
-    from: 'hello@halogate.io',
-    templateId: 'd-xxxxx', // SendGrid template ID
+    from: "hello@halogate.io",
+    templateId: "d-xxxxx", // SendGrid template ID
     dynamicTemplateData: {
       first_name: firstName,
     },
@@ -484,16 +507,13 @@ export async function sendScorecardResults(
   to: string,
   firstName: string,
   score: number,
-  gaps: string[]
+  gaps: string[],
 ) {
-  const templateId =
-    score >= 80 ? 'd-high-score' :
-    score >= 50 ? 'd-medium-score' :
-    'd-low-score';
+  const templateId = score >= 80 ? "d-high-score" : score >= 50 ? "d-medium-score" : "d-low-score";
 
   const msg = {
     to,
-    from: 'hello@halogate.io',
+    from: "hello@halogate.io",
     templateId,
     dynamicTemplateData: {
       first_name: firstName,
@@ -507,6 +527,7 @@ export async function sendScorecardResults(
 ```
 
 **Environment Variables** (`.env`):
+
 ```
 SENDGRID_API_KEY=SG.xxxxx
 SENDGRID_FROM_EMAIL=hello@halogate.io
@@ -520,6 +541,7 @@ SENDGRID_FROM_NAME=Halogate Team
 If using Mailchimp instead of SendGrid:
 
 ### Setup Steps:
+
 1. Create account at mailchimp.com
 2. Verify domain (similar DNS records)
 3. Create audiences (lists)
@@ -527,6 +549,7 @@ If using Mailchimp instead of SendGrid:
 5. Set up automations (same sequences as above)
 
 ### API Integration:
+
 ```bash
 npm install @mailchimp/mailchimp_marketing
 ```
@@ -538,6 +561,7 @@ npm install @mailchimp/mailchimp_marketing
 ### Required Elements in Every Email:
 
 ✅ **Physical Address** (footer):
+
 ```
 Halogate
 [Business Address]
@@ -545,19 +569,23 @@ Halogate
 ```
 
 ✅ **Unsubscribe Link** (footer):
+
 ```
 Don't want to receive these emails? [Unsubscribe]
 ```
 
 ✅ **Clear Sender Identity** (from line):
+
 - Use real person name or "Halogate Team"
 - Never misleading subject lines
 
 ✅ **Opt-In Confirmation** (double opt-in):
+
 - Send confirmation email after signup
 - Only add to list after click
 
 ### GDPR Compliance Checklist:
+
 - [ ] Privacy policy link in footer
 - [ ] Data processing agreement with SendGrid
 - [ ] Consent checkbox on signup forms
@@ -571,21 +599,25 @@ Don't want to receive these emails? [Unsubscribe]
 ### Key Metrics to Track:
 
 **Deliverability**:
+
 - Delivery rate: >99% (ideal)
 - Bounce rate: <2%
 - Spam complaint rate: <0.1%
 
 **Engagement**:
+
 - Open rate: 25-35% (B2B average)
 - Click-through rate: 3-5%
 - Unsubscribe rate: <0.5%
 
 **Conversions**:
+
 - Email → Website visit: 10-15%
 - Email → Demo booking: 2-5%
 - Email → Paid customer: 0.5-1%
 
 ### SendGrid Dashboard Views:
+
 1. **Campaign Performance** (weekly newsletter stats)
 2. **Automation Performance** (nurture sequence stats)
 3. **Engagement Over Time** (trend analysis)
@@ -596,6 +628,7 @@ Don't want to receive these emails? [Unsubscribe]
 ## Part 10: Launch Checklist
 
 ### Pre-Launch (Do First):
+
 - [ ] Create SendGrid account
 - [ ] Add DNS records (SPF, DKIM, DMARC)
 - [ ] Verify domain authentication (wait 24-48h)
@@ -606,12 +639,14 @@ Don't want to receive these emails? [Unsubscribe]
 - [ ] Test send to internal emails
 
 ### Launch Week 1:
+
 - [ ] Send welcome email to existing contacts (if any)
 - [ ] Set up automated sequences (scorecard, blog download)
 - [ ] Schedule first newsletter (Friday 10 AM EST)
 - [ ] Monitor deliverability metrics
 
 ### Ongoing Optimization:
+
 - [ ] Weekly: Review open/click rates, optimize subject lines
 - [ ] Monthly: Clean list (remove bounces), segment analysis
 - [ ] Quarterly: A/B test email designs, update templates
@@ -621,15 +656,18 @@ Don't want to receive these emails? [Unsubscribe]
 ## Configuration Files Reference
 
 **DNS Records** (add to your DNS provider):
+
 - `/docs/EMAIL_DNS_RECORDS.txt` (copy-paste ready)
 
 **SendGrid Templates** (HTML):
+
 - `/docs/email-templates/welcome.html`
 - `/docs/email-templates/scorecard-results.html`
 - `/docs/email-templates/newsletter.html`
 - `/docs/email-templates/demo-confirmation.html`
 
 **API Integration Code**:
+
 - `/server/services/email.ts`
 - `/server/routes/email.ts`
 
@@ -642,6 +680,7 @@ Don't want to receive these emails? [Unsubscribe]
 **Template Design**: https://mc.sendgrid.com/dynamic-templates
 
 **Need Help?**
+
 - SendGrid Support: support@sendgrid.com
 - DNS Issues: Contact your DNS provider (Cloudflare, Route53, etc.)
 
@@ -649,6 +688,7 @@ Don't want to receive these emails? [Unsubscribe]
 
 **Status**: Email infrastructure setup guide complete
 **Next Steps**:
+
 1. Create SendGrid account
 2. Add DNS records
 3. Design templates

@@ -47,6 +47,7 @@ app-training:    Training and certification pages
 ```
 
 **Benefits**:
+
 - ✅ Better browser caching (vendor code changes less frequently)
 - ✅ Parallel loading of chunks
 - ✅ Smaller initial bundle size
@@ -79,6 +80,7 @@ terserOptions: {
 ```
 
 **Benefits**:
+
 - ✅ Smaller JavaScript files
 - ✅ Removed development-only code
 - ✅ Better performance in production
@@ -103,10 +105,12 @@ const Training = lazy(() => import("@/pages/Training"));
 ```
 
 **Non-Lazy Pages** (intentional):
+
 - Landing page (first page users see)
 - NotFound page (small, frequently used)
 
 **Benefits**:
+
 - ✅ Reduced initial bundle size
 - ✅ Faster time to interactive
 - ✅ On-demand code loading
@@ -123,10 +127,11 @@ const Training = lazy(() => import("@/pages/Training"));
 **Configuration**:
 
 ```typescript
-sourcemap: false  // Disabled for production
+sourcemap: false; // Disabled for production
 ```
 
 **Benefits**:
+
 - ✅ Smaller deployment size
 - ✅ Faster build times
 - ✅ No source code exposure in production
@@ -144,10 +149,11 @@ sourcemap: false  // Disabled for production
 **Configuration**:
 
 ```typescript
-chunkSizeWarningLimit: 1000  // Warn for chunks > 1MB
+chunkSizeWarningLimit: 1000; // Warn for chunks > 1MB
 ```
 
 **Benefits**:
+
 - ✅ Early detection of oversized chunks
 - ✅ Proactive optimization opportunities
 - ✅ Better monitoring of bundle growth
@@ -159,6 +165,7 @@ chunkSizeWarningLimit: 1000  // Warn for chunks > 1MB
 ### Chunk Strategy
 
 **Before Optimization** (estimated):
+
 ```
 main.js:           ~5-8 MB (everything bundled together)
 Total:             ~5-8 MB
@@ -167,6 +174,7 @@ Cache efficiency:  Low (single bundle)
 ```
 
 **After Optimization** (estimated):
+
 ```
 Initial Load:
   main.js:          ~800 KB - 1.2 MB (core app code)
@@ -192,14 +200,15 @@ Cache efficiency:   High (granular chunks)
 
 **Estimated Performance Gains**:
 
-| Metric | Before | After | Improvement |
-|--------|--------|-------|-------------|
-| Initial Bundle | 5-8 MB | 1.5-2 MB | **70% reduction** |
-| Time to Interactive | 8-12s | 3-5s | **60% faster** |
-| First Contentful Paint | 2-3s | 1-2s | **40% faster** |
-| Cache Hit Rate | 20% | 80% | **4x improvement** |
+| Metric                 | Before | After    | Improvement        |
+| ---------------------- | ------ | -------- | ------------------ |
+| Initial Bundle         | 5-8 MB | 1.5-2 MB | **70% reduction**  |
+| Time to Interactive    | 8-12s  | 3-5s     | **60% faster**     |
+| First Contentful Paint | 2-3s   | 1-2s     | **40% faster**     |
+| Cache Hit Rate         | 20%    | 80%      | **4x improvement** |
 
 **Network Impact**:
+
 - Initial load: 5-8 MB → 1.5-2 MB (6 MB saved)
 - Repeat visits: 5-8 MB → 100-200 KB (cache hits)
 - Mobile users: Significant data savings
@@ -253,6 +262,7 @@ build: {
 **Pattern**: Separate vendor code from application code
 
 **Benefits**:
+
 - Vendor code changes infrequently → better caching
 - Application code changes frequently → smaller cache invalidations
 - Parallel loading of vendor chunks
@@ -266,6 +276,7 @@ build: {
 **Pattern**: Group related pages into feature chunks
 
 **Benefits**:
+
 - Users only load features they use
 - Reduced initial bundle size
 - Logical chunk boundaries
@@ -279,6 +290,7 @@ build: {
 **Pattern**: Separate large libraries into dedicated chunks
 
 **Benefits**:
+
 - Charts library only loaded when needed
 - Document generation libraries on-demand
 - Reduced memory footprint
@@ -292,6 +304,7 @@ build: {
 **Pattern**: Use React.lazy() for all routes
 
 **Benefits**:
+
 - Code splitting at route boundaries
 - Automatic chunk loading on navigation
 - Suspense fallback for loading states
@@ -320,6 +333,7 @@ find dist/public/assets -name "*.js" -size +500k
 **Warning Threshold**: 1MB per chunk
 
 **Action Required If**:
+
 - Any chunk exceeds 1MB
 - Total initial bundle exceeds 2MB
 - Build adds >100KB without new features
@@ -409,6 +423,7 @@ While current optimizations are production-ready, future enhancements could incl
 If bundle optimization causes issues:
 
 1. **Revert vite.config.ts changes**:
+
    ```bash
    git revert <commit-hash>
    npm run build
@@ -443,6 +458,7 @@ If bundle optimization causes issues:
 ## Statistics & Metrics
 
 ### Optimization Summary
+
 ```
 Bundle Size Reduction:    70% (estimated)
 Initial Load Improvement: 60% faster
@@ -453,6 +469,7 @@ Breaking Changes:        0
 ```
 
 ### Production Impact
+
 - **Initial Load**: 5-8 MB → 1.5-2 MB
 - **Repeat Visits**: 5-8 MB → 100-200 KB (cached)
 - **Mobile Data Savings**: 6 MB per user
@@ -468,12 +485,14 @@ Bundle size optimizations have been successfully implemented with a comprehensiv
 **Platform Status**: ✅ **BUNDLE SIZE OPTIMIZATION COMPLETE - PRODUCTION READY**
 
 **Expected Results**:
+
 - 70% reduction in initial bundle size
 - 60% faster time to interactive
 - 4x improvement in cache hit rate
 - Significantly better user experience
 
 **Next Steps**:
+
 1. Deploy to staging for performance testing
 2. Monitor bundle sizes in production
 3. Track Core Web Vitals and Lighthouse scores
@@ -483,15 +502,15 @@ Bundle size optimizations have been successfully implemented with a comprehensiv
 
 **Document Control**
 
-| Metadata | Value |
-|----------|-------|
-| Document Type | Bundle Size Optimization Summary |
-| Version | 1.0 |
-| Date | January 17, 2026 |
-| Status | Complete |
-| Estimated Impact | 70% bundle size reduction |
-| Location | docs/BUNDLE_SIZE_OPTIMIZATION_2026-01-17.md |
+| Metadata         | Value                                       |
+| ---------------- | ------------------------------------------- |
+| Document Type    | Bundle Size Optimization Summary            |
+| Version          | 1.0                                         |
+| Date             | January 17, 2026                            |
+| Status           | Complete                                    |
+| Estimated Impact | 70% bundle size reduction                   |
+| Location         | docs/BUNDLE_SIZE_OPTIMIZATION_2026-01-17.md |
 
 ---
 
-*End of Bundle Size Optimization Document*
+_End of Bundle Size Optimization Document_

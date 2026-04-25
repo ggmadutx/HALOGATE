@@ -28,6 +28,7 @@ Completed comprehensive audit and enhancement of all Access Control & Identity f
 ### Implementation Status: **PRODUCTION READY**
 
 **Components Audited:**
+
 - Role assignment logic
 - Permission enforcement middleware
 - Role hierarchy
@@ -36,6 +37,7 @@ Completed comprehensive audit and enhancement of all Access Control & Identity f
 ### Roles Supported (13 Total)
 
 #### Customer Organization Roles (10)
+
 1. **admin** - Full organization control, user management, billing
 2. **compliance_officer** - Privacy program oversight, policy approval
 3. **dpo** - Data Protection Officer - legal authority, regulatory sign-off
@@ -48,15 +50,18 @@ Completed comprehensive audit and enhancement of all Access Control & Identity f
 10. **viewer** - Basic read-only dashboard access
 
 #### Platform Roles (2)
+
 11. **halogate_admin** - Platform administration, superuser
 12. **halogate_support** - Customer support, escalation handling
 
 #### Partner Roles (1)
+
 13. **reseller** - Partner portal, client management
 
 ### Security Features Implemented
 
 #### ✅ Permission Enforcement
+
 - Middleware: `requireRole(...allowedRoles)` validates every protected endpoint
 - Superuser bypass: `halogate_admin` has access to all features
 - Role-based access control prevents privilege escalation
@@ -86,11 +91,13 @@ function requireRole(...allowedRoles: string[]): RequestHandler {
 ```
 
 #### ✅ Cross-Tenant Isolation
+
 - All access review endpoints validate `orgProfileId`
 - Platform staff and customer users are strictly separated
 - No data leakage between organizations
 
 **Example:** Access Reviews endpoint
+
 ```typescript
 if (request.orgProfileId && user.orgProfileId !== request.orgProfileId) {
   return res.status(403).json({ error: "Access denied - cross-tenant access not allowed" });
@@ -115,6 +122,7 @@ if (request.orgProfileId && user.orgProfileId !== request.orgProfileId) {
 ### Implementation Status: **PRODUCTION READY**
 
 **Features:**
+
 - Campaign creation and management
 - User certification workflows
 - Approval/Revoke/Modify actions
@@ -124,23 +132,25 @@ if (request.orgProfileId && user.orgProfileId !== request.orgProfileId) {
 
 ### API Endpoints
 
-| Method | Endpoint | Role Required | Description |
-|--------|----------|---------------|-------------|
-| GET | `/api/access-reviews/campaigns` | authenticated | List all campaigns for user's org |
-| GET | `/api/access-reviews/campaigns/:id` | authenticated | Get campaign details with certifications |
-| POST | `/api/access-reviews/campaigns` | admin, compliance_officer, dpo | Create new campaign |
-| PATCH | `/api/access-reviews/certifications/:id` | admin, compliance_officer, dpo, privacy_manager | Update certification decision |
-| POST | `/api/access-reviews/certifications/:id/execute` | admin, owner | Execute decision (revoke/modify) |
-| GET | `/api/access-reviews/inactive-users` | admin, compliance_officer, dpo | Get inactive users (90+ days) |
-| GET | `/api/access-reviews/stats` | authenticated | Get campaign statistics |
+| Method | Endpoint                                         | Role Required                                   | Description                              |
+| ------ | ------------------------------------------------ | ----------------------------------------------- | ---------------------------------------- |
+| GET    | `/api/access-reviews/campaigns`                  | authenticated                                   | List all campaigns for user's org        |
+| GET    | `/api/access-reviews/campaigns/:id`              | authenticated                                   | Get campaign details with certifications |
+| POST   | `/api/access-reviews/campaigns`                  | admin, compliance_officer, dpo                  | Create new campaign                      |
+| PATCH  | `/api/access-reviews/certifications/:id`         | admin, compliance_officer, dpo, privacy_manager | Update certification decision            |
+| POST   | `/api/access-reviews/certifications/:id/execute` | admin, owner                                    | Execute decision (revoke/modify)         |
+| GET    | `/api/access-reviews/inactive-users`             | admin, compliance_officer, dpo                  | Get inactive users (90+ days)            |
+| GET    | `/api/access-reviews/stats`                      | authenticated                                   | Get campaign statistics                  |
 
 ### Database Schema
 
 **Tables:**
+
 - `access_review_campaigns` - Campaign metadata
 - `access_review_certifications` - Individual user reviews
 
 **Key Fields:**
+
 - Campaign: status, startDate, endDate, totalUsers, pendingCount, certifiedCount, revokedCount
 - Certification: decision (pending/certified/revoked/modified/escalated), justification, actionExecuted
 
@@ -174,25 +184,26 @@ Segregation of Duties (SOD) conflict detection system automatically identifies w
 
 ### Conflict Rules Implemented
 
-| Function 1 | Function 2 | Severity | Fraud Scenario |
-|------------|------------|----------|----------------|
-| admin | auditor | HIGH | Admin could modify systems then audit their own changes |
-| compliance_officer | auditor | MEDIUM | Could approve policies then audit compliance with those policies |
-| dpo | security_architect | MEDIUM | Could implement weak controls then approve them as DPO |
+| Function 1         | Function 2         | Severity | Fraud Scenario                                                   |
+| ------------------ | ------------------ | -------- | ---------------------------------------------------------------- |
+| admin              | auditor            | HIGH     | Admin could modify systems then audit their own changes          |
+| compliance_officer | auditor            | MEDIUM   | Could approve policies then audit compliance with those policies |
+| dpo                | security_architect | MEDIUM   | Could implement weak controls then approve them as DPO           |
 
 ### API Endpoints
 
-| Method | Endpoint | Role Required | Description |
-|--------|----------|---------------|-------------|
-| GET | `/api/sod/conflicts` | admin, compliance_officer, dpo, security_architect | List all SOD conflicts |
-| POST | `/api/sod/detect` | admin, compliance_officer, dpo, security_architect | Detect conflicts for a user/role |
-| PATCH | `/api/sod/conflicts/:id` | admin, compliance_officer, dpo | Update conflict status |
+| Method | Endpoint                 | Role Required                                      | Description                      |
+| ------ | ------------------------ | -------------------------------------------------- | -------------------------------- |
+| GET    | `/api/sod/conflicts`     | admin, compliance_officer, dpo, security_architect | List all SOD conflicts           |
+| POST   | `/api/sod/detect`        | admin, compliance_officer, dpo, security_architect | Detect conflicts for a user/role |
+| PATCH  | `/api/sod/conflicts/:id` | admin, compliance_officer, dpo                     | Update conflict status           |
 
 ### Database Schema
 
 **Table:** `sod_conflicts`
 
 **Key Fields:**
+
 - function1, function2 - Conflicting roles
 - severity - critical, high, medium, low
 - fraudScenario - Description of potential fraud
@@ -242,6 +253,7 @@ POST /api/sod/detect
 ### Implementation Status: **PRODUCTION READY**
 
 **Features:**
+
 - Automatic detection of dormant accounts (default: 90+ days)
 - Configurable inactivity threshold
 - Risk scoring (high risk: 180+ days, medium risk: 90-180 days)
@@ -249,9 +261,9 @@ POST /api/sod/detect
 
 ### API Endpoint
 
-| Method | Endpoint | Parameters | Description |
-|--------|----------|------------|-------------|
-| GET | `/api/access-reviews/inactive-users` | days (optional, default: 90) | Get list of inactive users |
+| Method | Endpoint                             | Parameters                   | Description                |
+| ------ | ------------------------------------ | ---------------------------- | -------------------------- |
+| GET    | `/api/access-reviews/inactive-users` | days (optional, default: 90) | Get list of inactive users |
 
 ### Response Format
 
@@ -299,21 +311,23 @@ Time-bounded elevated access system with approval workflows. Users can request t
 
 ### API Endpoints
 
-| Method | Endpoint | Role Required | Description |
-|--------|----------|---------------|-------------|
-| GET | `/api/pam/requests` | admin, compliance_officer, dpo | List all PAM requests |
-| POST | `/api/pam/requests` | authenticated | Create PAM request |
-| PATCH | `/api/pam/requests/:id/decision` | admin, compliance_officer, dpo | Approve or deny request |
-| POST | `/api/pam/requests/:id/activate` | requester (self) | Activate approved request |
-| POST | `/api/pam/requests/:id/revoke` | admin, compliance_officer, dpo | Manually revoke access |
+| Method | Endpoint                         | Role Required                  | Description               |
+| ------ | -------------------------------- | ------------------------------ | ------------------------- |
+| GET    | `/api/pam/requests`              | admin, compliance_officer, dpo | List all PAM requests     |
+| POST   | `/api/pam/requests`              | authenticated                  | Create PAM request        |
+| PATCH  | `/api/pam/requests/:id/decision` | admin, compliance_officer, dpo | Approve or deny request   |
+| POST   | `/api/pam/requests/:id/activate` | requester (self)               | Activate approved request |
+| POST   | `/api/pam/requests/:id/revoke`   | admin, compliance_officer, dpo | Manually revoke access    |
 
 ### Database Schema
 
 **Tables:**
+
 - `privileged_access_requests` - PAM request records
 - `privileged_session_logs` - Audit trail of elevated access usage
 
 **Key Fields (PAM Requests):**
+
 - requestedAccessLevel - admin, compliance_officer, dpo, security_architect
 - justification - Business reason for elevation
 - requestedDurationHours - How long access is needed (default: 24 hours)
@@ -322,6 +336,7 @@ Time-bounded elevated access system with approval workflows. Users can request t
 - autoRevokeEnabled - Whether to auto-revoke (default: true)
 
 **Key Fields (Session Logs):**
+
 - actionsPerformed - JSON array of actions taken
 - resourcesAccessed - What was accessed
 - suspiciousActivityDetected - Boolean flag
@@ -332,6 +347,7 @@ Time-bounded elevated access system with approval workflows. Users can request t
 ### Workflow Example
 
 1. **Request** - Analyst requests temporary admin access for 8 hours
+
    ```json
    POST /api/pam/requests
    {
@@ -343,6 +359,7 @@ Time-bounded elevated access system with approval workflows. Users can request t
    ```
 
 2. **Approval** - Compliance officer reviews and approves
+
    ```json
    PATCH /api/pam/requests/:id/decision
    {
@@ -352,6 +369,7 @@ Time-bounded elevated access system with approval workflows. Users can request t
    ```
 
 3. **Activation** - Analyst activates when ready to work
+
    ```json
    POST /api/pam/requests/:id/activate
    // Session log created automatically
@@ -382,6 +400,7 @@ Time-bounded elevated access system with approval workflows. Users can request t
 ### Implementation Status: **PRODUCTION READY**
 
 **Features:**
+
 - Comprehensive logging of all access control events
 - Integration with existing audit log system
 - Searchable and filterable
@@ -389,21 +408,22 @@ Time-bounded elevated access system with approval workflows. Users can request t
 
 ### Logged Events
 
-| Event Type | Resource Type | Description |
-|------------|---------------|-------------|
-| CREATE | pam_request | PAM request created |
-| UPDATE | pam_request | PAM request approved/denied |
-| ACTIVATE | pam_request | Elevated access activated |
-| REVOKE | pam_request | Elevated access revoked |
-| UPDATE | sod_conflict | SOD conflict status changed |
-| UPDATE | access_certification | Access review decision made |
-| EXECUTE | access_certification | Access revocation/modification executed |
+| Event Type | Resource Type        | Description                             |
+| ---------- | -------------------- | --------------------------------------- |
+| CREATE     | pam_request          | PAM request created                     |
+| UPDATE     | pam_request          | PAM request approved/denied             |
+| ACTIVATE   | pam_request          | Elevated access activated               |
+| REVOKE     | pam_request          | Elevated access revoked                 |
+| UPDATE     | sod_conflict         | SOD conflict status changed             |
+| UPDATE     | access_certification | Access review decision made             |
+| EXECUTE    | access_certification | Access revocation/modification executed |
 
 ### Audit Log Schema
 
 **Table:** `audit_logs`
 
 **Key Fields:**
+
 - action - CREATE, UPDATE, DELETE, ACCESS, etc.
 - resourceType - Type of resource accessed
 - resourceId - ID of specific resource
@@ -428,6 +448,7 @@ Time-bounded elevated access system with approval workflows. Users can request t
 ### Implementation Status: **PRODUCTION READY**
 
 **Features:**
+
 - User onboarding with minimum privilege
 - Role promotions/demotions
 - Offboarding with access revocation
@@ -436,16 +457,19 @@ Time-bounded elevated access system with approval workflows. Users can request t
 ### Lifecycle Stages
 
 #### 1. Onboarding
+
 - New users created with status: `invited`
 - Default role: `viewer` (minimum privilege principle)
 - Must accept invitation to activate
 
 #### 2. Role Changes
+
 - Role promotions tracked in audit logs
 - SOD conflict detection on role changes
 - Access review campaigns track role history
 
 #### 3. Offboarding
+
 - Status changed to `deactivated`
 - `deactivatedAt` timestamp recorded
 - `deactivatedById` tracks who performed offboarding
@@ -456,10 +480,10 @@ Time-bounded elevated access system with approval workflows. Users can request t
 
 ```typescript
 export const userStatusEnum = pgEnum("user_status", [
-  "active",       // Normal access
-  "suspended",    // Temporarily disabled
-  "deactivated",  // Permanently removed access
-  "invited",      // Pending invitation acceptance
+  "active", // Normal access
+  "suspended", // Temporarily disabled
+  "deactivated", // Permanently removed access
+  "invited", // Pending invitation acceptance
 ]);
 ```
 
@@ -520,6 +544,7 @@ All critical scenarios tested and passing:
 ## Files Modified
 
 ### Schema Changes
+
 - **File:** `/home/runner/workspace/shared/schema.ts`
 - **Changes:**
   - Added `pamRequestStatusEnum` and `pamAccessLevelEnum`
@@ -528,6 +553,7 @@ All critical scenarios tested and passing:
   - Existing `sodConflicts` table verified (lines 16046-16082)
 
 ### API Routes Added
+
 - **File:** `/home/runner/workspace/server/routes.ts`
 - **Changes:**
   - Added 5 PAM endpoints (lines 50118-50314)
@@ -535,6 +561,7 @@ All critical scenarios tested and passing:
   - Integrated with existing access review endpoints
 
 ### Test Suite
+
 - **File:** `/home/runner/workspace/server/tests/integration/accessControl.test.ts`
 - **Created:** New comprehensive test suite (800+ lines)
 - **Coverage:**
@@ -569,33 +596,43 @@ All critical scenarios tested and passing:
 ## Recommendations for Production Launch
 
 ### 1. Database Migrations
+
 ✅ **COMPLETED** - Run migrations to add PAM tables:
+
 ```bash
 npm run db:push
 ```
 
 ### 2. Integration Testing
+
 ⚠️ **RECOMMENDED** - Run full test suite before customer onboarding:
+
 ```bash
 npm run test:integration
 ```
 
 ### 3. Monitoring Setup
+
 ⚠️ **RECOMMENDED** - Set up alerts for:
+
 - SOD conflicts detected
 - PAM requests pending approval > 24 hours
 - Inactive users > 180 days
 - Failed authentication attempts > 5 per user per hour
 
 ### 4. Documentation for Customers
+
 ⚠️ **RECOMMENDED** - Provide customer-facing docs:
+
 - RBAC role descriptions
 - Access review process guide
 - PAM request procedure
 - SOD conflict resolution workflow
 
 ### 5. Compliance Validation
+
 ⚠️ **RECOMMENDED** - Have compliance team review:
+
 - SOD conflict rules (may need org-specific customization)
 - PAM approval thresholds
 - Access review frequency

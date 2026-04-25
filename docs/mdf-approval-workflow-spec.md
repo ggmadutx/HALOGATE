@@ -1,4 +1,5 @@
 # MDF Approval Workflow Specification
+
 ## Implementation Guide for Marketing Development Funds
 
 **Version:** 1.0
@@ -20,8 +21,12 @@ This document specifies the MDF (Marketing Development Funds) request approval w
 ```typescript
 // MDF Requests Table (extends existing partner_mdf_budgets)
 export const partnerMdfRequests = pgTable("partner_mdf_requests", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  partnerId: varchar("partner_id").notNull().references(() => resellerPartners.id),
+  id: varchar("id")
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  partnerId: varchar("partner_id")
+    .notNull()
+    .references(() => resellerPartners.id),
   partnerCode: varchar("partner_code", { length: 50 }).notNull(),
 
   // Request Details
@@ -78,12 +83,12 @@ export const mdfActivityCategoryEnum = pgEnum("mdf_activity_category", [
 ]);
 
 export const mdfRequestStatusEnum = pgEnum("mdf_request_status", [
-  "submitted",      // Awaiting partner manager review
-  "under_review",   // Being evaluated
-  "approved",       // Funds allocated, partner can proceed
-  "rejected",       // Not approved
-  "completed",      // Activity finished, reimbursement processed
-  "cancelled",      // Partner cancelled request
+  "submitted", // Awaiting partner manager review
+  "under_review", // Being evaluated
+  "approved", // Funds allocated, partner can proceed
+  "rejected", // Not approved
+  "completed", // Activity finished, reimbursement processed
+  "cancelled", // Partner cancelled request
 ]);
 ```
 
@@ -92,6 +97,7 @@ export const mdfRequestStatusEnum = pgEnum("mdf_request_status", [
 ## User Flow: Partner Submits MDF Request
 
 ### Step 1: Navigate to MDF Page
+
 - Partner logs into Partner Portal
 - Navigates to **MDF** > **New Request**
 - Checks current MDF budget allocation (displayed on page)
@@ -99,10 +105,17 @@ export const mdfRequestStatusEnum = pgEnum("mdf_request_status", [
 ### Step 2: Complete MDF Request Form
 
 **Form Fields:**
+
 ```typescript
 interface MdfRequestForm {
   requestTitle: string; // "Q1 2026 Token2049 Sponsorship"
-  activityCategory: "event_sponsorship" | "digital_campaigns" | "content_marketing" | "sales_enablement" | "partner_certification" | "other";
+  activityCategory:
+    | "event_sponsorship"
+    | "digital_campaigns"
+    | "content_marketing"
+    | "sales_enablement"
+    | "partner_certification"
+    | "other";
   activityDescription: string; // Detailed description (500-2000 chars)
   expectedOutcomes: string; // "50 qualified leads, 10 demos scheduled, 5 opportunities created"
   requestedAmount: number; // Dollar amount
@@ -113,11 +126,13 @@ interface MdfRequestForm {
 ```
 
 **Validation Rules:**
+
 - Requested amount cannot exceed remaining MDF budget
 - Activity must be future-dated (start date > today)
 - Supporting documents required for amounts > $5,000
 
 ### Step 3: Submit Request
+
 - Partner clicks **Submit for Review**
 - System creates `partnerMdfRequests` record with status: "submitted"
 - Auto-email to partner manager: "New MDF request from [Partner Name]"
@@ -128,6 +143,7 @@ interface MdfRequestForm {
 ## Admin Flow: Review & Approve MDF Request
 
 ### Step 1: Admin Receives Notification
+
 - Halogate Admin receives email: "New MDF request from [Partner]"
 - Email includes:
   - Partner name, tier
@@ -137,14 +153,17 @@ interface MdfRequestForm {
   - Link to admin review page
 
 ### Step 2: Admin Reviews Request
+
 **Admin MDF Review Interface** (`/halogate-admin/mdf-requests`)
 
 **Display:**
+
 - List of all pending MDF requests
 - Sortable by: date submitted, partner tier, requested amount
 - Filterable by: status, activity category, partner
 
 **Request Detail View:**
+
 ```
 Request: Q1 2026 Token2049 Sponsorship
 Partner: Merkle Science Services (Gold Tier)
@@ -180,6 +199,7 @@ Actions:
 ### Step 3: Admin Takes Action
 
 **Option A: Approve**
+
 - Admin clicks **Approve**
 - Enters approval notes (optional): "Approved for Q1. Looking forward to results."
 - System updates status: "approved"
@@ -187,18 +207,21 @@ Actions:
 - Email to partner: "Your MDF request has been approved! Proceed with the activity."
 
 **Option B: Reject**
+
 - Admin clicks **Reject**
 - Enters rejection reason (required): "Request exceeds available budget. Reduce to $20K and resubmit."
 - System updates status: "rejected"
 - Email to partner: "Your MDF request was not approved. Reason: [rejection_reason]"
 
 **Option C: Request More Info**
+
 - Admin clicks **Request More Info**
 - Enters questions: "Can you provide a detailed breakdown of the sponsorship costs?"
 - System updates status: "under_review"
 - Email to partner: "Your MDF request requires additional information..."
 
 ### Step 4: Approval Confirmation
+
 - Status changes to "approved"
 - Partner can now proceed with activity
 - MDF budget tracking updated
@@ -208,7 +231,9 @@ Actions:
 ## Partner Flow: Complete Activity & Request Reimbursement
 
 ### Step 1: Mark Activity as Complete
+
 **After activity ends:**
+
 - Partner navigates to **MDF** > **Active Requests**
 - Selects approved request: "Q1 2026 Token2049 Sponsorship"
 - Clicks **Mark as Complete**
@@ -216,6 +241,7 @@ Actions:
 ### Step 2: Submit Proof of Completion
 
 **Upload Required Documents:**
+
 ```typescript
 interface ProofOfCompletion {
   receipts: File[]; // Invoice/receipt showing payment
@@ -226,11 +252,13 @@ interface ProofOfCompletion {
 ```
 
 **Validation:**
+
 - At least one receipt required
 - Results documentation required (text field)
 - Photos/reports encouraged but optional
 
 ### Step 3: Submit for Reimbursement
+
 - Partner clicks **Submit for Reimbursement**
 - System updates status: "completed" (pending reimbursement review)
 - Email to partner manager: "[Partner] has completed MDF activity and submitted for reimbursement"
@@ -240,9 +268,11 @@ interface ProofOfCompletion {
 ## Admin Flow: Review Completion & Process Reimbursement
 
 ### Step 1: Admin Reviews Completion
+
 **Admin MDF Reimbursement Interface** (`/halogate-admin/mdf-requests?status=completed`)
 
 **Display:**
+
 ```
 Request: Q1 2026 Token2049 Sponsorship
 Partner: Merkle Science Services (Gold Tier)
@@ -267,6 +297,7 @@ Actions:
 ```
 
 ### Step 2: Approve Reimbursement
+
 - Admin clicks **Approve Reimbursement**
 - Enters reimbursement details:
   - Reimbursement amount: $24,500 (may differ from requested if actual costs lower)
@@ -276,6 +307,7 @@ Actions:
 - Email to partner: "Your MDF reimbursement of $24,500 has been approved. Payment will be processed by October 15."
 
 ### Step 3: Finance Processes Payment
+
 - Finance team receives notification
 - Processes wire transfer/ACH
 - Marks reimbursement as paid in system
@@ -332,29 +364,34 @@ const partner = {
 ## UI Components Needed
 
 ### 1. Partner MDF Request Form (`/partners/mdf/new`)
+
 - Form with all fields from MdfRequestForm interface
 - File upload component (drag-drop support)
 - Budget availability display: "You have $25,000 MDF budget remaining"
 - Submit button
 
 ### 2. Partner MDF Dashboard (`/partners/mdf`)
+
 - List of all MDF requests (past and present)
 - Status badges: Submitted (yellow), Approved (green), Rejected (red), Completed (blue)
 - Actions: View details, Mark as complete, Cancel
 - Budget summary card: Annual budget, allocated, reimbursed, available
 
 ### 3. Admin MDF Review Interface (`/halogate-admin/mdf-requests`)
+
 - Filterable table: status, partner tier, activity category, date range
 - Quick actions: Approve, Reject, View Details
 - Bulk operations (future): Approve multiple, Export to CSV
 
 ### 4. Admin MDF Request Detail Modal
+
 - Full request details
 - Approval form (notes, approval/rejection)
 - Document preview/download
 - Partner history sidebar
 
 ### 5. Partner MDF Completion Form (`/partners/mdf/:id/complete`)
+
 - Upload proof of completion documents
 - Text area for results documentation
 - Submit for reimbursement button
@@ -364,9 +401,11 @@ const partner = {
 ## Email Notifications
 
 ### 1. Partner: Request Submitted
+
 **Subject:** Your MDF request has been submitted
 
 **Body:**
+
 ```
 Hi [Partner Name],
 
@@ -386,9 +425,11 @@ Halogate Partner Success Team
 ```
 
 ### 2. Partner: Request Approved
+
 **Subject:** Your MDF request has been approved!
 
 **Body:**
+
 ```
 Hi [Partner Name],
 
@@ -405,9 +446,11 @@ Halogate Partner Success Team
 ```
 
 ### 3. Partner: Request Rejected
+
 **Subject:** Your MDF request was not approved
 
 **Body:**
+
 ```
 Hi [Partner Name],
 
@@ -424,9 +467,11 @@ Halogate Partner Success Team
 ```
 
 ### 4. Admin: New MDF Request
+
 **Subject:** New MDF request from [Partner Name]
 
 **Body:**
+
 ```
 New MDF request awaiting review:
 
@@ -440,9 +485,11 @@ Review Request: [Link to admin portal]
 ```
 
 ### 5. Admin: MDF Activity Completed
+
 **Subject:** [Partner Name] completed MDF activity - reimbursement requested
 
 **Body:**
+
 ```
 [Partner Name] has completed their MDF activity and submitted for reimbursement:
 
@@ -455,9 +502,11 @@ Review Completion: [Link to admin portal]
 ```
 
 ### 6. Partner: Reimbursement Approved
+
 **Subject:** Your MDF reimbursement has been approved
 
 **Body:**
+
 ```
 Hi [Partner Name],
 

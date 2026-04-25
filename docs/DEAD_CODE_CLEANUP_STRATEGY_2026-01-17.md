@@ -22,6 +22,7 @@ This document provides a comprehensive strategy for identifying and safely remov
 **Pattern**: Imports that are declared but never used in the file
 
 **Examples**:
+
 ```typescript
 // Component never uses AlertCircle
 import { Check, AlertCircle } from "lucide-react";
@@ -32,12 +33,14 @@ export function MyComponent() {
 ```
 
 **Detection Command**:
+
 ```bash
 # Find files with unused imports (requires ESLint)
 npm run lint 2>&1 | grep "is defined but never used"
 ```
 
 **Safe Removal**:
+
 - ✅ Remove the unused import
 - ✅ Keep used imports
 - ✅ Verify no runtime errors
@@ -51,6 +54,7 @@ npm run lint 2>&1 | grep "is defined but never used"
 **Pattern**: Functions defined but never called
 
 **Examples**:
+
 ```typescript
 // This function is never called anywhere
 function calculateLegacyScore(data: any) {
@@ -64,11 +68,13 @@ export function MyComponent() {
 ```
 
 **Detection Strategy**:
+
 1. Search for exported functions
 2. Grep for usage across codebase
 3. If no matches (except definition), mark for removal
 
 **Safe Removal**:
+
 - ⚠️ Verify function is not dynamically called
 - ⚠️ Check if exported for external use
 - ✅ Remove if truly unused
@@ -83,6 +89,7 @@ export function MyComponent() {
 **Pattern**: TypeScript interfaces/types that are defined but never used
 
 **Examples**:
+
 ```typescript
 // Never used anywhere
 interface LegacyUserData {
@@ -96,6 +103,7 @@ interface UserData {
 ```
 
 **Detection Command**:
+
 ```bash
 # Find unused type definitions
 grep -r "^interface " client/src --include="*.tsx" | \
@@ -109,6 +117,7 @@ grep -r "^interface " client/src --include="*.tsx" | \
 ```
 
 **Safe Removal**:
+
 - ✅ TypeScript will catch errors if type is used
 - ✅ Safe to remove if no references
 - ✅ Run `npm run build` to verify
@@ -122,6 +131,7 @@ grep -r "^interface " client/src --include="*.tsx" | \
 **Pattern**: Code blocks that have been commented out but not removed
 
 **Examples**:
+
 ```typescript
 export function MyComponent() {
   // const oldLogic = () => {
@@ -135,6 +145,7 @@ export function MyComponent() {
 ```
 
 **Detection Command**:
+
 ```bash
 # Find files with commented code blocks
 grep -r "//.*const\|//.*function" client/src --include="*.tsx" | \
@@ -142,6 +153,7 @@ grep -r "//.*const\|//.*function" client/src --include="*.tsx" | \
 ```
 
 **Safe Removal**:
+
 - ✅ Always safe (code already inactive)
 - ✅ Version control preserves history
 - ✅ Can be recovered if needed
@@ -157,11 +169,13 @@ grep -r "//.*const\|//.*function" client/src --include="*.tsx" | \
 **Detection Steps**:
 
 1. List all dependencies:
+
 ```bash
 cat package.json | jq '.dependencies | keys[]'
 ```
 
 2. Check if imported:
+
 ```bash
 PACKAGE="example-package"
 grep -r "from '$PACKAGE'" client server || \
@@ -171,11 +185,13 @@ grep -r "require('$PACKAGE')" client server
 3. If no matches, dependency is unused
 
 **Common Unused Dependencies**:
+
 - ~~Old UI libraries~~ (replaced by shadcn/ui)
 - ~~Deprecated utilities~~ (replaced by native solutions)
 - ~~Unused testing libraries~~
 
 **Safe Removal**:
+
 1. Remove from package.json
 2. Run `npm install`
 3. Run full test suite
@@ -190,6 +206,7 @@ grep -r "require('$PACKAGE')" client server
 **Pattern**: Multiple implementations of the same functionality
 
 **Examples**:
+
 ```typescript
 // File 1
 export function formatDate1(date: Date) {
@@ -203,11 +220,13 @@ export function formatDate2(date: Date) {
 ```
 
 **Detection Strategy**:
+
 1. Look for similar function names
 2. Compare implementations
 3. Consolidate duplicates
 
 **Safe Removal**:
+
 1. Choose best implementation
 2. Update all import statements
 3. Remove duplicate
@@ -243,11 +262,13 @@ export function formatDate2(date: Date) {
 ### Step-by-Step Process
 
 **1. Backup and Branch**
+
 ```bash
 git checkout -b cleanup/dead-code
 ```
 
 **2. Identify Candidates**
+
 ```bash
 # Run lint for unused imports
 npm run lint 2>&1 | grep "never used" > cleanup-candidates.txt
@@ -257,6 +278,7 @@ grep -r "//.*(function|const|let)" client/src > commented-code.txt
 ```
 
 **3. Remove Code (Per File)**
+
 ```bash
 # Edit file
 vi client/src/component.tsx
@@ -266,6 +288,7 @@ vi client/src/component.tsx
 ```
 
 **4. Verify Build**
+
 ```bash
 # TypeScript check
 npm run type-check
@@ -277,6 +300,7 @@ npm run build
 ```
 
 **5. Run Tests**
+
 ```bash
 # Full test suite
 npm test
@@ -285,6 +309,7 @@ npm test
 ```
 
 **6. Manual Testing**
+
 ```bash
 # Start dev server
 npm run dev
@@ -294,6 +319,7 @@ npm run dev
 ```
 
 **7. Commit Per Category**
+
 ```bash
 # Commit unused imports separately
 git add .
@@ -304,6 +330,7 @@ git commit -m "cleanup: remove commented-out legacy code"
 ```
 
 **8. Deploy to Staging**
+
 ```bash
 # Deploy and test
 git push origin cleanup/dead-code
@@ -318,21 +345,26 @@ git push origin cleanup/dead-code
 ### ESLint Rules
 
 **Add to .eslintrc.json**:
+
 ```json
 {
   "rules": {
     "no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }],
-    "@typescript-eslint/no-unused-vars": ["warn", {
-      "argsIgnorePattern": "^_",
-      "varsIgnorePattern": "^_",
-      "caughtErrorsIgnorePattern": "^_"
-    }],
+    "@typescript-eslint/no-unused-vars": [
+      "warn",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "caughtErrorsIgnorePattern": "^_"
+      }
+    ],
     "no-console": ["warn", { "allow": ["warn", "error"] }]
   }
 }
 ```
 
 **Run Lint**:
+
 ```bash
 npm run lint --fix  # Auto-fix some issues
 ```
@@ -340,11 +372,13 @@ npm run lint --fix  # Auto-fix some issues
 ### Dependency Analysis
 
 **Check Unused Dependencies**:
+
 ```bash
 npx depcheck --ignore-dirs=dist,node_modules,.cache
 ```
 
 **Output Example**:
+
 ```
 Unused dependencies
   * old-library
@@ -429,6 +463,7 @@ Unused devDependencies
 ### Bundle Size Reduction
 
 **Estimated Savings**:
+
 - Unused imports: 50-100 KB
 - Unused functions: 20-30 KB
 - Commented code: 5-10 KB (readability, not runtime)
@@ -508,6 +543,7 @@ npx jscpd client/src
 ## Example Cleanup: Unused Imports
 
 **Before**:
+
 ```typescript
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { Button } from "@/components/ui/button";
@@ -529,6 +565,7 @@ export function MyComponent() {
 ```
 
 **After** (cleaned):
+
 ```typescript
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -550,6 +587,7 @@ export function MyComponent() {
 ```
 
 **Removed**:
+
 - `useEffect`, `useMemo`, `useCallback` - not used
 - `Badge`, `AlertCircle` - not used
 
@@ -560,6 +598,7 @@ export function MyComponent() {
 If cleanup causes issues:
 
 **1. Identify Problem**:
+
 ```bash
 # Check error logs
 # Review recent commits
@@ -567,17 +606,20 @@ git log --oneline -10
 ```
 
 **2. Revert Specific Commit**:
+
 ```bash
 git revert <commit-hash>
 ```
 
 **3. Revert Entire Branch**:
+
 ```bash
 git checkout main
 git branch -D cleanup/dead-code
 ```
 
 **4. Restore Specific File**:
+
 ```bash
 git checkout main -- path/to/file.tsx
 ```
@@ -589,6 +631,7 @@ git checkout main -- path/to/file.tsx
 Dead code cleanup is a valuable maintenance task that improves code quality, reduces bundle size, and enhances maintainability. The strategy outlined in this document provides a safe, systematic approach to identifying and removing unused code.
 
 **Recommended Approach**:
+
 1. Start with safe removals (unused imports, commented code)
 2. Progress to moderate risk (unused functions, types)
 3. Finish with higher risk (dependencies, components)
@@ -602,6 +645,7 @@ Dead code cleanup is a valuable maintenance task that improves code quality, red
 **Risk Level**: MEDIUM (requires careful testing)
 
 **Next Steps**:
+
 1. Create cleanup branch
 2. Start with Phase 1 (safe removals)
 3. Progress through phases with testing
@@ -612,16 +656,16 @@ Dead code cleanup is a valuable maintenance task that improves code quality, red
 
 **Document Control**
 
-| Metadata | Value |
-|----------|-------|
-| Document Type | Dead Code Cleanup Strategy |
-| Version | 1.0 |
-| Date | January 17, 2026 |
-| Status | Strategy Documented |
-| Risk Level | MEDIUM |
-| Estimated Effort | 10-15 hours |
-| Location | docs/DEAD_CODE_CLEANUP_STRATEGY_2026-01-17.md |
+| Metadata         | Value                                         |
+| ---------------- | --------------------------------------------- |
+| Document Type    | Dead Code Cleanup Strategy                    |
+| Version          | 1.0                                           |
+| Date             | January 17, 2026                              |
+| Status           | Strategy Documented                           |
+| Risk Level       | MEDIUM                                        |
+| Estimated Effort | 10-15 hours                                   |
+| Location         | docs/DEAD_CODE_CLEANUP_STRATEGY_2026-01-17.md |
 
 ---
 
-*End of Dead Code Cleanup Strategy Document*
+_End of Dead Code Cleanup Strategy Document_

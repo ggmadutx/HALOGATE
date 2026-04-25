@@ -8,9 +8,11 @@
 ## What Was Implemented
 
 ### 1. AWS Marketplace Service Layer
+
 **File:** `server/services/awsMarketplaceService.ts`
 
 **Capabilities:**
+
 - ✅ Customer registration token resolution
 - ✅ Entitlement checking (`GetEntitlements` API)
 - ✅ Usage metering (`BatchMeterUsage` API)
@@ -18,31 +20,36 @@
 - ✅ Usage reporting for PII scans and hash verifications
 
 **Key Functions:**
+
 ```typescript
-- resolveCustomer(token) // Exchange registration token for customer info
-- getCustomerEntitlements(customerId) // Check subscription status
-- hasActiveSubscription(customerId) // Verify active subscription
-- reportPIIScanUsage(customerId, count) // Report scan usage to AWS
-- reportHashVerificationUsage(customerId, count) // Report verification usage
-- handleSubscriptionNotification(notification) // Process SNS events
+-resolveCustomer(token) - // Exchange registration token for customer info
+  getCustomerEntitlements(customerId) - // Check subscription status
+  hasActiveSubscription(customerId) - // Verify active subscription
+  reportPIIScanUsage(customerId, count) - // Report scan usage to AWS
+  reportHashVerificationUsage(customerId, count) - // Report verification usage
+  handleSubscriptionNotification(notification); // Process SNS events
 ```
 
 ### 2. Marketplace Registration Routes
+
 **File:** `server/routes/awsMarketplaceRoutes.ts`
 
 **Endpoints:**
 
 #### Public (No Auth Required)
+
 - `GET /marketplace/register` - Customer registration landing page
 - `GET /marketplace/welcome` - Welcome page after successful registration
 - `POST /marketplace/sns` - SNS notification webhook for AWS Marketplace
 
 #### Authenticated
+
 - `GET /marketplace/api/status` - Check current user's subscription status
 - `POST /marketplace/api/report-usage` - Report usage to AWS Marketplace
 - `GET /marketplace/api/config` - Debug endpoint for configuration status
 
 **Registration Flow:**
+
 1. Customer subscribes on AWS Marketplace
 2. AWS redirects to `/marketplace/register?x-amzn-marketplace-token=TOKEN`
 3. System resolves token to get customer info
@@ -51,9 +58,11 @@
 6. Redirects to welcome page with tool links
 
 ### 3. Database Schema Updates
+
 **File:** `shared/schema.ts`
 
 **New Table: `marketplace_subscriptions`**
+
 ```typescript
 {
   id: string (UUID)
@@ -70,13 +79,16 @@
 ```
 
 **Relations:**
+
 - `users.marketplaceSubscriptions` (one-to-many)
 - `marketplaceSubscriptions.user` (many-to-one)
 
 ### 4. Environment Variables
+
 **File:** `.env.example`
 
 **New Variables:**
+
 ```bash
 # AWS Marketplace Integration
 AWS_MARKETPLACE_PRODUCT_CODE=your-product-code-here
@@ -84,6 +96,7 @@ AWS_MARKETPLACE_SNS_TOPIC_ARN=arn:aws:sns:us-east-1:xxx:aws-mp-subscription
 ```
 
 ### 5. Dependencies Added
+
 ```bash
 @aws-sdk/client-marketplace-metering
 @aws-sdk/client-marketplace-entitlement-service
@@ -177,25 +190,30 @@ AWS_MARKETPLACE_SNS_TOPIC_ARN=arn:aws:sns:us-east-1:xxx:aws-mp-subscription
 ## Configuration Required (Before Going Live)
 
 ### 1. Register as AWS Marketplace Seller
+
 - Go to: https://aws.amazon.com/marketplace/management/seller-settings
 - Complete seller profile
 - Accept AWS Marketplace terms
 - Provide tax information
 
 ### 2. Create Product Listing
+
 - Product title: "Halogate Free PII Scanner & Hash Verifier"
 - Product code: Will be assigned by AWS (add to `.env`)
 - Pricing: All dimensions set to $0.00
 - Fulfillment URL: `https://yourdomain.com/marketplace/register`
 
 ### 3. Set Up SNS Topic
+
 - Create SNS topic in AWS Console
 - Subscribe your webhook: `https://yourdomain.com/marketplace/sns`
 - Confirm subscription
 - AWS Marketplace will use this for notifications
 
 ### 4. Configure IAM Permissions
+
 Required IAM policy for marketplace integration:
+
 ```json
 {
   "Version": "2012-10-17",
@@ -214,7 +232,9 @@ Required IAM policy for marketplace integration:
 ```
 
 ### 5. Environment Variables
+
 Add to production `.env`:
+
 ```bash
 AWS_MARKETPLACE_PRODUCT_CODE=prod-xxxxxxxxxx  # From AWS Marketplace
 AWS_MARKETPLACE_SNS_TOPIC_ARN=arn:aws:sns:us-east-1:xxx:aws-mp-sub
@@ -228,12 +248,14 @@ AWS_SECRET_ACCESS_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ## Testing Plan
 
 ### Phase 1: Local Development (Current)
+
 - ✅ Code implemented and compiles
 - ✅ Database schema updated
 - ✅ Dependencies installed
 - ⏳ Manual testing with mock data
 
 ### Phase 2: AWS Marketplace Sandbox
+
 **Timeline:** Week 1-2
 
 1. Create test product in AWS Marketplace sandbox
@@ -244,6 +266,7 @@ AWS_SECRET_ACCESS_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 6. Test unsubscribe flow
 
 **Test Checklist:**
+
 - [ ] Customer subscribes via AWS Marketplace test
 - [ ] Registration token resolves correctly
 - [ ] User account created in database
@@ -255,6 +278,7 @@ AWS_SECRET_ACCESS_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 - [ ] Subscription status updated in database
 
 ### Phase 3: Production Submission
+
 **Timeline:** Week 3
 
 1. Address any issues from sandbox testing
@@ -265,6 +289,7 @@ AWS_SECRET_ACCESS_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 6. Wait for AWS review (30 minutes to 3 days)
 
 ### Phase 4: Production Monitoring
+
 **Timeline:** Week 4+
 
 1. Monitor registration success rate
@@ -278,12 +303,14 @@ AWS_SECRET_ACCESS_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ## Success Metrics (First 90 Days)
 
 ### Technical Metrics
+
 - Registration success rate: Target >95%
 - Usage reporting success rate: Target >99%
 - SNS notification processing: Target <5s latency
 - Zero critical security incidents
 
 ### Business Metrics
+
 - AWS Marketplace subscriptions: Target 500+
 - Active users (performed 1+ scan): Target 300+ (60%)
 - Lead capture rate: Target 10% (50 leads)
@@ -310,12 +337,14 @@ AWS_SECRET_ACCESS_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ### Monitoring
 
 **CloudWatch Metrics to Watch:**
+
 - `aws-marketplace.resolve-customer.errors`
 - `aws-marketplace.get-entitlements.errors`
 - `aws-marketplace.batch-meter-usage.errors`
 - `aws-marketplace.registration.success-rate`
 
 **Logs to Monitor:**
+
 - `[AWSMarketplace]` prefix in application logs
 - Registration attempts and outcomes
 - Usage reporting success/failures
@@ -326,6 +355,7 @@ AWS_SECRET_ACCESS_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ## Next Steps
 
 ### Immediate (This Week)
+
 1. ✅ ~~Core integration code written~~
 2. ✅ ~~Database schema updated~~
 3. ✅ ~~Dependencies installed~~
@@ -334,6 +364,7 @@ AWS_SECRET_ACCESS_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 6. ⏳ Register as AWS Marketplace seller
 
 ### Short-term (Week 2-3)
+
 1. Sandbox testing with AWS Marketplace
 2. Frontend integration (usage reporting)
 3. Security hardening (SNS signature verification)
@@ -341,6 +372,7 @@ AWS_SECRET_ACCESS_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 5. Create product listing materials
 
 ### Medium-term (Week 4+)
+
 1. Submit product listing to AWS Marketplace
 2. AWS review and approval
 3. Production launch
@@ -352,18 +384,21 @@ AWS_SECRET_ACCESS_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ## Files Changed
 
 ### New Files
+
 - `server/services/awsMarketplaceService.ts` (269 lines)
 - `server/routes/awsMarketplaceRoutes.ts` (458 lines)
 - `docs/AWS_MARKETPLACE_READINESS.md` (previously created)
 - `docs/AWS_MARKETPLACE_IMPLEMENTATION.md` (this file)
 
 ### Modified Files
+
 - `shared/schema.ts` (added `marketplaceSubscriptions` table and relations)
 - `server/routes.ts` (imported and mounted marketplace router)
 - `package.json` (added AWS Marketplace SDK dependencies)
 - `.env.example` (added AWS Marketplace configuration variables)
 
 ### Total Code Added
+
 - ~750 lines of TypeScript
 - ~400 lines of documentation
 - 2 new database tables

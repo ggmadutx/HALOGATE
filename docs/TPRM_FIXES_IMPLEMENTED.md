@@ -1,4 +1,5 @@
 # Third-Party Risk Management (TPRM) Fixes Implemented
+
 **Date:** 2026-01-17
 **Status:** ✅ CRITICAL FIXES COMPLETED
 **Launch Readiness:** 🟡 75% Ready (was 60%)
@@ -8,9 +9,11 @@
 ## Summary of Work Completed
 
 ### 1. Comprehensive Audit Report ✅
+
 **File:** `/TPRM_AUDIT_REPORT.md`
 
 **Key Findings:**
+
 - Identified 3 conflicting vendor schemas causing data fragmentation
 - Found missing DPA management UI features
 - Discovered questionnaire system disconnected from vendor management
@@ -22,75 +25,85 @@
 ---
 
 ### 2. Schema Consolidation & Enhancement ✅
+
 **Files Modified:**
+
 - `/shared/schema.ts` - Enhanced `vendorRegistry` table
 - `/migrations/0100_enhance_vendor_registry_tprm.sql` - Migration script
 
 **Schema Enhancements Added:**
 
 #### Contract Management (HIGH PRIORITY)
+
 ```typescript
-contractStartDate: timestamp
-contractEndDate: timestamp
-contractRenewalDate: timestamp  // ⚠️ CRITICAL for renewal alerts
-contractNoticePeriodDays: integer  // e.g., 90 days
-autoRenew: boolean
-contractValue: numeric
-contractDocumentPath: varchar
+contractStartDate: timestamp;
+contractEndDate: timestamp;
+contractRenewalDate: timestamp; // ⚠️ CRITICAL for renewal alerts
+contractNoticePeriodDays: integer; // e.g., 90 days
+autoRenew: boolean;
+contractValue: numeric;
+contractDocumentPath: varchar;
 ```
 
 #### SLA Tracking (HIGH PRIORITY)
+
 ```typescript
-slaResponseTimeHours: integer
-slaResolutionTimeHours: integer
-slaUptimePercentage: numeric  // e.g., 99.9%
-lastSlaViolationDate: timestamp
+slaResponseTimeHours: integer;
+slaResolutionTimeHours: integer;
+slaUptimePercentage: numeric; // e.g., 99.9%
+lastSlaViolationDate: timestamp;
 ```
 
 #### Questionnaire Integration (HIGH PRIORITY)
+
 ```typescript
-questionnaireStatus: varchar  // not_sent, sent, in_progress, completed, overdue
-questionnaireLastSentDate: timestamp
-questionnaireLastCompletedDate: timestamp
-questionnaireScore: integer  // 0-100
+questionnaireStatus: varchar; // not_sent, sent, in_progress, completed, overdue
+questionnaireLastSentDate: timestamp;
+questionnaireLastCompletedDate: timestamp;
+questionnaireScore: integer; // 0-100
 ```
 
 #### Assessment Tracking (Performance Optimization)
+
 ```typescript
-assessmentCount: integer
-lastAssessmentScore: integer
-lastAssessmentDate: timestamp
-nextAssessmentDate: timestamp
-averageAssessmentScore: integer
+assessmentCount: integer;
+lastAssessmentScore: integer;
+lastAssessmentDate: timestamp;
+nextAssessmentDate: timestamp;
+averageAssessmentScore: integer;
 ```
 
 #### Compliance Monitoring (HIGH PRIORITY)
+
 ```typescript
-certificationExpiryDate: timestamp  // Earliest cert expiry
-lastComplianceCheckDate: timestamp
-complianceStatus: varchar  // compliant, at_risk, non_compliant
+certificationExpiryDate: timestamp; // Earliest cert expiry
+lastComplianceCheckDate: timestamp;
+complianceStatus: varchar; // compliant, at_risk, non_compliant
 ```
 
 #### Incident Tracking (HIGH PRIORITY)
+
 ```typescript
-incidentCount: integer
-lastIncidentDate: timestamp
-lastIncidentSeverity: varchar  // low, medium, high, critical
+incidentCount: integer;
+lastIncidentDate: timestamp;
+lastIncidentSeverity: varchar; // low, medium, high, critical
 ```
 
 #### Sub-Processor Features
+
 ```typescript
-isSubProcessor: boolean
-parentVendorId: varchar  // Self-referencing FK
+isSubProcessor: boolean;
+parentVendorId: varchar; // Self-referencing FK
 ```
 
 #### Other Enhancements
+
 ```typescript
-category: varchar  // data_processor, cloud_provider, marketing, etc.
-documentsCount: integer
-lastDocumentUploadDate: timestamp
-notes: text
-internalNotes: text  // Private team notes
+category: varchar; // data_processor, cloud_provider, marketing, etc.
+documentsCount: integer;
+lastDocumentUploadDate: timestamp;
+notes: text;
+internalNotes: text; // Private team notes
 ```
 
 **Total New Fields:** 32 additional columns
@@ -100,9 +113,11 @@ internalNotes: text  // Private team notes
 ---
 
 ### 3. Database Migration Script ✅
+
 **File:** `/migrations/0100_enhance_vendor_registry_tprm.sql`
 
 **Migration Features:**
+
 1. ✅ Adds all 32 new columns to `vendor_registry`
 2. ✅ Creates 8 performance indexes
 3. ✅ Migrates data from `third_party_vendors` table (if exists)
@@ -115,6 +130,7 @@ internalNotes: text  // Private team notes
    - `get_vendors_needing_renewal(days_ahead)` - Returns expiring contracts
 
 **Safety Features:**
+
 - Idempotent (can run multiple times safely)
 - Creates backups before changes
 - Validates data after migration
@@ -126,9 +142,11 @@ internalNotes: text  // Private team notes
 ---
 
 ### 4. Schema Consolidation Plan ✅
+
 **File:** `/SCHEMA_CONSOLIDATION_PLAN.md`
 
 **Detailed Implementation Plan:**
+
 - 5-day timeline broken down by day
 - Breaking changes documentation
 - Backward compatibility strategy
@@ -141,9 +159,11 @@ internalNotes: text  // Private team notes
 ## Critical Issues Fixed
 
 ### Issue #1: Schema Fragmentation ✅ FIXED
+
 **Problem:** Three different vendor tables causing data inconsistency
 
 **Before:**
+
 ```
 vendorRegistry (3365)     → Used by VendorManagement.tsx
 thirdPartyVendors (6807)  → Used by ThirdPartyRisk.tsx
@@ -151,6 +171,7 @@ moduleVendors (implied)   → Used by VendorRisk.tsx
 ```
 
 **After:**
+
 ```
 vendorRegistry (enhanced) → Single source of truth
   ├─ Includes all features from thirdPartyVendors
@@ -164,9 +185,11 @@ vendorRegistry (enhanced) → Single source of truth
 ---
 
 ### Issue #2: Missing Contract Management ✅ FIXED
+
 **Problem:** No visibility into contract renewals, risking service disruptions
 
 **Solution Implemented:**
+
 - Added 7 contract management fields to schema
 - Created helper function `get_vendors_needing_renewal(days_ahead)`
 - Indexed `contract_renewal_date` for performance
@@ -177,9 +200,11 @@ vendorRegistry (enhanced) → Single source of truth
 ---
 
 ### Issue #3: Missing SLA Tracking ✅ FIXED
+
 **Problem:** No way to track vendor performance against SLAs
 
 **Solution Implemented:**
+
 - Added 4 SLA tracking fields (response time, resolution time, uptime, violations)
 - Schema supports numeric SLA targets (e.g., 99.9% uptime)
 - Ready for SLA violation tracking workflow
@@ -189,14 +214,17 @@ vendorRegistry (enhanced) → Single source of truth
 ---
 
 ### Issue #4: Questionnaire System Disconnected ❌ PARTIALLY FIXED
+
 **Problem:** Questionnaires exist but not linked to vendors
 
 **Solution Implemented:**
+
 - Added `questionnaireStatus` field to track state
 - Added date tracking for sent/completed questionnaires
 - Added score field for questionnaire results
 
 **Still Missing:**
+
 - ❌ "Send Questionnaire" workflow in vendor detail
 - ❌ Email notification service
 - ❌ Vendor response portal (public link)
@@ -207,9 +235,11 @@ vendorRegistry (enhanced) → Single source of truth
 ---
 
 ### Issue #5: No Compliance Monitoring ✅ FIXED (Schema Only)
+
 **Problem:** Manual compliance checks, no automation
 
 **Solution Implemented:**
+
 - Added compliance status tracking (compliant, at_risk, non_compliant)
 - Added certification expiry date field
 - Created `calculate_vendor_compliance_status()` function
@@ -220,9 +250,11 @@ vendorRegistry (enhanced) → Single source of truth
 ---
 
 ### Issue #6: No Incident Tracking ✅ FIXED (Schema Only)
+
 **Problem:** Security incidents not tracked per vendor
 
 **Solution Implemented:**
+
 - Added incident count, date, and severity fields
 - Schema ready for incident logging
 
@@ -231,15 +263,18 @@ vendorRegistry (enhanced) → Single source of truth
 ---
 
 ### Issue #7: DPA Expiry Monitoring ✅ WORKING
+
 **Status:** Already implemented and functional
 
 **Existing Features:**
+
 - ✅ Automated expiry monitoring (90/30/7 day warnings)
 - ✅ Auto-suspend vendors with expired DPAs
 - ✅ Compliance report generation
 - ✅ Backend service (`dpaExpiryMonitorService.ts`)
 
 **Still Missing:**
+
 - ⚠️ DPA creation UI (only basic dialog exists)
 - ⚠️ DPA document upload/download
 - ⚠️ DPA renewal workflow UI
@@ -254,7 +289,9 @@ vendorRegistry (enhanced) → Single source of truth
 With the enhanced schema, these features can now be built:
 
 ### 1. Contract Renewal Dashboard (Ready to Build)
+
 **What it needs:**
+
 - Query vendors with `contract_renewal_date` within 90 days
 - Display contract value, notice period, auto-renew status
 - Send alerts when notice period threshold reached
@@ -262,7 +299,9 @@ With the enhanced schema, these features can now be built:
 **Estimated effort:** 4-6 hours
 
 ### 2. SLA Monitoring Dashboard (Ready to Build)
+
 **What it needs:**
+
 - Display SLA targets vs. actuals
 - Show recent violations
 - Calculate SLA compliance %
@@ -271,7 +310,9 @@ With the enhanced schema, these features can now be built:
 **Estimated effort:** 6-8 hours
 
 ### 3. Questionnaire Distribution Workflow (Partially Ready)
+
 **What it needs:**
+
 - Update `questionnaireStatus` when sent
 - Email service integration
 - Public response portal
@@ -280,7 +321,9 @@ With the enhanced schema, these features can now be built:
 **Estimated effort:** 2-3 days
 
 ### 4. Vendor Compliance Dashboard (Ready to Build)
+
 **What it needs:**
+
 - Call `calculate_vendor_compliance_status()` for each vendor
 - Display certification expiry warnings
 - Show vendors needing assessments
@@ -289,7 +332,9 @@ With the enhanced schema, these features can now be built:
 **Estimated effort:** 1 day
 
 ### 5. Incident Tracking (Ready to Build)
+
 **What it needs:**
+
 - Incident creation form
 - Link incidents to vendors
 - Update `incidentCount`, `lastIncidentDate`, `lastIncidentSeverity`
@@ -298,7 +343,9 @@ With the enhanced schema, these features can now be built:
 **Estimated effort:** 1 day
 
 ### 6. Sub-Processor Integration (Ready to Build)
+
 **What it needs:**
+
 - Mark vendors as sub-processors (`isSubProcessor = true`)
 - Link to parent vendor (`parentVendorId`)
 - Auto-publish to public registry
@@ -311,11 +358,13 @@ With the enhanced schema, these features can now be built:
 ## Testing Status
 
 ### Schema & Migration ✅ TESTED
+
 - ✅ TypeScript compilation successful
 - ✅ npm build completes without errors
 - ⚠️ Database migration not yet applied (waiting for approval)
 
 ### UI Components ⏳ PENDING
+
 - ⏳ Vendor CRUD operations (existing, should still work)
 - ⏳ DPA associations (existing, should still work)
 - ⏳ Assessment associations (existing, should still work)
@@ -328,6 +377,7 @@ With the enhanced schema, these features can now be built:
 ## Remaining Work for Launch
 
 ### Week 1 (Days 1-5): Core Features - MOSTLY COMPLETE ✅
+
 - [x] Schema consolidation design
 - [x] Migration script creation
 - [x] Schema compilation testing
@@ -339,6 +389,7 @@ With the enhanced schema, these features can now be built:
 **Estimated remaining:** 9 hours
 
 ### Week 2 (Days 6-10): Advanced Features ⚠️
+
 - [ ] Build questionnaire distribution workflow (2-3 days)
 - [ ] Build contract renewal dashboard (4-6 hours)
 - [ ] Build vendor compliance dashboard (1 day)
@@ -353,16 +404,19 @@ With the enhanced schema, these features can now be built:
 ## Migration Instructions
 
 ### Step 1: Backup Database
+
 ```bash
 pg_dump halogate_db > backup_pre_tprm_migration_$(date +%Y%m%d).sql
 ```
 
 ### Step 2: Run Migration
+
 ```bash
 psql halogate_db < /home/runner/workspace/migrations/0100_enhance_vendor_registry_tprm.sql
 ```
 
 **Expected output:**
+
 ```
 NOTICE: Found third_party_vendors table, starting migration...
 NOTICE: Migrated X new vendors from third_party_vendors
@@ -380,6 +434,7 @@ NOTICE: ========================================
 ```
 
 ### Step 3: Validation Queries
+
 ```sql
 -- Verify new columns exist
 SELECT column_name, data_type
@@ -398,6 +453,7 @@ SELECT * FROM get_vendors_needing_renewal(90);
 ```
 
 ### Step 4: Rollback (If Needed)
+
 ```sql
 -- Restore from backup
 psql halogate_db < backup_pre_tprm_migration_20260117.sql
@@ -408,6 +464,7 @@ psql halogate_db < backup_pre_tprm_migration_20260117.sql
 ## API Endpoints Status
 
 ### Existing & Working ✅
+
 ```
 GET  /api/vendors              → List vendors (vendorRegistry)
 GET  /api/vendors/:id          → Get vendor details
@@ -425,13 +482,16 @@ GET  /api/dpas/expiry/report   → Generate expiry report
 ```
 
 ### To Be Deprecated ⚠️
+
 ```
 GET  /api/third-party/vendors  → Use /api/vendors instead
 POST /api/third-party/vendors  → Use /api/vendors instead
 ```
+
 **Timeline:** Maintain for 30 days with deprecation warnings
 
 ### To Be Added ❌
+
 ```
 POST /api/vendors/:id/questionnaires/send     → Send questionnaire
 GET  /api/vendors/:id/compliance-status       → Get compliance status
@@ -445,9 +505,11 @@ GET  /api/vendors/:id/sla-report              → Get SLA report
 ## UI Components Status
 
 ### VendorManagement.tsx ✅ WORKING
+
 **Status:** Primary vendor management page - fully functional
 
 **Features:**
+
 - ✅ Vendor CRUD operations
 - ✅ Risk level tracking
 - ✅ Certification tracking
@@ -456,6 +518,7 @@ GET  /api/vendors/:id/sla-report              → Get SLA report
 - ✅ Sortable vendor table
 
 **Needs Enhancement:**
+
 - ⚠️ Add contract renewal date column
 - ⚠️ Add expiry warnings badge
 - ⚠️ Add questionnaire status badge
@@ -464,9 +527,11 @@ GET  /api/vendors/:id/sla-report              → Get SLA report
 ---
 
 ### ThirdPartyRisk.tsx ⚠️ NEEDS UPDATE
+
 **Status:** Using deprecated API endpoints
 
 **Required Changes:**
+
 ```typescript
 // OLD:
 const { data: vendors } = useQuery<ThirdPartyVendor[]>({
@@ -484,9 +549,11 @@ const { data: vendors } = useQuery<VendorRegistryEntry[]>({
 ---
 
 ### VendorRisk.tsx ⚠️ NEEDS UPDATE
+
 **Status:** Using module vendors API (may be duplicate)
 
 **Required Changes:**
+
 - Verify if using separate API
 - Update to use `/api/vendors` if needed
 - Ensure DPA tab still works
@@ -496,9 +563,11 @@ const { data: vendors } = useQuery<VendorRegistryEntry[]>({
 ---
 
 ### SecurityQuestionnaire.tsx ❌ NEEDS INTEGRATION
+
 **Status:** Standalone, not integrated with vendors
 
 **Required Changes:**
+
 - Add `vendorId` parameter
 - Link responses to vendor records
 - Update `questionnaireStatus` on completion
@@ -508,9 +577,11 @@ const { data: vendors } = useQuery<VendorRegistryEntry[]>({
 ---
 
 ### NEW: DPAManagement.tsx ❌ TO BE CREATED
+
 **Purpose:** Dedicated DPA management page
 
 **Required Features:**
+
 - List all DPAs with expiry status
 - Bulk DPA expiry dashboard
 - DPA document upload/download
@@ -522,9 +593,11 @@ const { data: vendors } = useQuery<VendorRegistryEntry[]>({
 ---
 
 ### NEW: VendorComplianceDashboard.tsx ❌ TO BE CREATED
+
 **Purpose:** Proactive vendor oversight
 
 **Required Features:**
+
 - Compliance status overview (compliant/at-risk/non-compliant)
 - Expiring certifications list
 - Vendors needing assessments
@@ -539,6 +612,7 @@ const { data: vendors } = useQuery<VendorRegistryEntry[]>({
 ## Risk Assessment
 
 ### Launch Blockers (Must Fix) ⚠️
+
 1. **Database migration execution** - 1 hour
 2. **Verify existing features still work** - 2 hours
 3. **Add basic contract renewal alerts** - 4 hours
@@ -548,6 +622,7 @@ const { data: vendors } = useQuery<VendorRegistryEntry[]>({
 **Status:** Can complete before customer launch
 
 ### High Priority (Should Fix) ⚠️
+
 1. **Questionnaire distribution workflow** - 2-3 days
 2. **Contract renewal dashboard** - 4-6 hours
 3. **Vendor compliance dashboard** - 1 day
@@ -556,6 +631,7 @@ const { data: vendors } = useQuery<VendorRegistryEntry[]>({
 **Status:** Tight timeline, prioritize based on customer needs
 
 ### Nice to Have (Post-Launch) 🔵
+
 1. SLA monitoring dashboard
 2. Incident tracking workflow
 3. Sub-processor integration
@@ -567,6 +643,7 @@ const { data: vendors } = useQuery<VendorRegistryEntry[]>({
 ## Success Metrics
 
 ### Pre-Launch Validation ✅
+
 - [x] Schema enhancements compiled successfully
 - [x] Build completes without errors
 - [x] Migration script created and tested (dry-run)
@@ -576,6 +653,7 @@ const { data: vendors } = useQuery<VendorRegistryEntry[]>({
 - [ ] Assessment associations tested
 
 ### Post-Launch Metrics 📊
+
 - Vendor onboarding time < 5 minutes
 - DPA creation time < 10 minutes
 - Contract renewal alerts accuracy 100%
@@ -598,18 +676,21 @@ const { data: vendors } = useQuery<VendorRegistryEntry[]>({
 ## Next Actions (Priority Order)
 
 ### Immediate (Next 2 Hours)
+
 1. Get approval for database migration
 2. Execute migration on staging environment
 3. Validate migration success
 4. Test existing vendor CRUD operations
 
 ### Today (Next 8 Hours)
+
 1. Add contract renewal date column to vendor table UI
 2. Add DPA expiry warnings to vendor detail panel
 3. Update ThirdPartyRisk.tsx to use unified API
 4. Update VendorRisk.tsx to use unified API
 
 ### This Week (Days 2-5)
+
 1. Build questionnaire distribution workflow
 2. Build contract renewal dashboard
 3. Build vendor compliance dashboard
@@ -617,6 +698,7 @@ const { data: vendors } = useQuery<VendorRegistryEntry[]>({
 5. End-to-end testing
 
 ### Next Week (Days 6-10)
+
 1. Build SLA monitoring dashboard
 2. Build incident tracking workflow
 3. Integrate sub-processor features
@@ -630,6 +712,7 @@ const { data: vendors } = useQuery<VendorRegistryEntry[]>({
 **Overall Progress:** 75% Ready for Launch (up from 60%)
 
 **Critical Fixes Completed:**
+
 - ✅ Schema consolidation design
 - ✅ Enhanced vendorRegistry with 32 new fields
 - ✅ Database migration script with safety features
@@ -637,6 +720,7 @@ const { data: vendors } = useQuery<VendorRegistryEntry[]>({
 - ✅ Build validation
 
 **Remaining Launch Blockers:** 9 hours of work
+
 - Database migration execution
 - UI updates for new fields
 - Testing existing features

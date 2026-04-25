@@ -1,6 +1,6 @@
-import crypto from 'crypto';
+import crypto from "crypto";
 import type { Express, Request, Response, NextFunction, RequestHandler } from "express";
-import * as automationEnhancements from './automation/automationEnhancements';
+import * as automationEnhancements from "./automation/automationEnhancements";
 import { createServer, type Server } from "http";
 import { getSecureOrgProfileId } from "./lib/secureOrgProfile";
 import { enforceUsageLimit, METERED_METRICS } from "./middleware/usageLimits";
@@ -147,9 +147,7 @@ import {
   EnterpriseExemptionService,
   generateSampleIsolationChecks,
 } from "./tenant/tenantOperations";
-import {
-  apiVersionMiddleware,
-} from "./operations/day2Operations";
+import { apiVersionMiddleware } from "./operations/day2Operations";
 import { auditLoggerMiddleware } from "./middleware/auditLogger";
 import { AuditLogService } from "./services/auditLogService";
 import { perUserRateLimiter } from "./middleware/userRateLimiter";
@@ -174,6 +172,8 @@ import demoAccessRoutes from "./routes/demoAccessRoutes";
 import publicLeadsRoutes from "./routes/public-leads";
 import { registerInterconnectednessRoutes } from "./routes/interconnectedness";
 import complianceIntelligenceRoutes from "./routes/complianceIntelligenceRoutes";
+import exportAttestationRoutes from "./routes/complianceExportAttestations";
+import complianceExportRoutes from "./routes/complianceExportRoutes";
 import {
   seedProtocolSecurityData,
   getRegulatoryEvents,
@@ -196,7 +196,7 @@ import {
   getAuditControlMappings,
   getFrameworkUpdates,
   getControlRecommendations,
-  acceptRecommendation
+  acceptRecommendation,
 } from "./seeds/seedProtocolSecurity";
 import { kmsManagementService } from "./crypto/kmsManagement";
 import { auditLogger } from "./logging/auditLogger";
@@ -205,10 +205,23 @@ import { awsS3Service } from "./services/awsS3Service";
 import { awsSESService } from "./services/awsSESService";
 import { crossPortalEventService } from "./services/crossPortalEventService";
 import { trustCenterService } from "./services/trustCenterService";
-import { createBillingAccountForOrg, ensureBillingAccountExists } from "./services/billingAccountService";
+import {
+  createBillingAccountForOrg,
+  ensureBillingAccountExists,
+} from "./services/billingAccountService";
 import { emitPlatformEvent, PLATFORM_EVENTS } from "./events/events";
-import { initNotificationBridge, getNotifications as getBridgeNotifications, markNotificationRead as markBridgeNotificationRead, markAllNotificationsRead as markAllBridgeNotificationsRead, getUnreadCount as getBridgeUnreadCount } from "./notifications/notificationBridge";
-import { syncScannerToCategories, syncDiscoveryToInventory, getSyncedInventoryItems } from "./operations/featureSync";
+import {
+  initNotificationBridge,
+  getNotifications as getBridgeNotifications,
+  markNotificationRead as markBridgeNotificationRead,
+  markAllNotificationsRead as markAllBridgeNotificationsRead,
+  getUnreadCount as getBridgeUnreadCount,
+} from "./notifications/notificationBridge";
+import {
+  syncScannerToCategories,
+  syncDiscoveryToInventory,
+  getSyncedInventoryItems,
+} from "./operations/featureSync";
 import { activityLogger } from "./logging/activityLogger";
 import { healthCalculator } from "./monitoring/healthCalculator";
 import { complianceScoringService } from "./services/complianceScoringService";
@@ -277,14 +290,18 @@ import { registerReadinessPathsRoutes } from "./routes/readiness-paths-routes";
 import { registerComprehensiveProgramRoutes } from "./routes/comprehensiveProgram";
 import auditReadinessRouter from "./routes/auditReadiness";
 import validationRouter from "./routes/validation";
-import { ismsRoleDescriptionsRouter, orgChartArtifactsRouter, backgroundChecksRouter } from "./routes/auditReadinessRoutes";
+import {
+  ismsRoleDescriptionsRouter,
+  orgChartArtifactsRouter,
+  backgroundChecksRouter,
+} from "./routes/auditReadinessRoutes";
 import auditPackageRouter from "./routes/auditPackage";
 import auditActionRoutes from "./routes/auditActionRoutes";
 import notificationsRouter from "./routes/notificationsRoute";
 import gapAnalysisRouter from "./routes/gapAnalysisRoute";
 import micaArticleMatrixRouter from "./routes/micaArticleMatrixRoute";
 import preFlightCheckRouter from "./routes/preFlightCheck";
-import auditorExportRouter from './routes/auditorExportRoutes';
+import auditorExportRouter from "./routes/auditorExportRoutes";
 import aiRecommendationsRouter from "./routes/aiRecommendations";
 import complianceCalendarRouter from "./routes/complianceCalendar";
 import onboardingNudgesRouter from "./routes/onboardingNudges";
@@ -318,7 +335,7 @@ import {
   validateOrgAccess,
   filterResultsByTenant,
   sanitizeErrorForTenant,
-  applySecurityHeaders
+  applySecurityHeaders,
 } from "./tenant/tenantSecurity";
 import {
   createValidateBody,
@@ -330,7 +347,7 @@ import {
   safeString,
   paginationSchema,
   createPaginatedResponse,
-  paginateArray
+  paginateArray,
 } from "./security/inputValidation";
 import { asyncHandler } from "./asyncHandler";
 import {
@@ -340,7 +357,7 @@ import {
   getSecurityEvents,
   getSecurityAlerts,
   acknowledgeAlert,
-  getSecurityStats
+  getSecurityStats,
 } from "./monitoring/securityMonitoring";
 import {
   assessmentTemplates,
@@ -352,7 +369,7 @@ import {
   getTemplateById as getAssessmentById,
   getMostUsedTemplates as getMostUsedAssessments,
   getCategoryStats as getAssessmentCategoryStats,
-  TOTAL_TEMPLATES as TOTAL_ASSESSMENT_TEMPLATES
+  TOTAL_TEMPLATES as TOTAL_ASSESSMENT_TEMPLATES,
 } from "./templateLibrary/assessmentTemplates";
 import {
   policyTemplates,
@@ -368,7 +385,7 @@ import {
   getHighestRatedTemplates,
   getCategoryStats as getPolicyCategoryStats,
   getSubcategoryStats as getPolicySubcategoryStats,
-  FINAL_POLICY_TEMPLATE_COUNT
+  FINAL_POLICY_TEMPLATE_COUNT,
 } from "./templateLibrary/policyTemplates";
 
 import {
@@ -379,14 +396,31 @@ import {
   searchWorkflowTemplates,
 } from "./documents/workflowTemplates";
 import { db } from "./db";
-import { workflowDefinitions, workflowInstances, workflowStepExecutions, workflowAnalytics, insertWorkflowDefinitionSchema, insertWorkflowInstanceSchema, insertWorkflowStepExecutionSchema, TIER_SEAT_CONFIG, ROLE_METADATA, isRoleAvailableForTier, type SubscriptionTier, type UserRole, PLATFORM_STAFF_PERMISSIONS } from "@shared/schema";
+import {
+  workflowDefinitions,
+  workflowInstances,
+  workflowStepExecutions,
+  workflowAnalytics,
+  insertWorkflowDefinitionSchema,
+  insertWorkflowInstanceSchema,
+  insertWorkflowStepExecutionSchema,
+  TIER_SEAT_CONFIG,
+  ROLE_METADATA,
+  isRoleAvailableForTier,
+  type SubscriptionTier,
+  type UserRole,
+  PLATFORM_STAFF_PERMISSIONS,
+} from "@shared/schema";
 import { eq, and, or, desc, sql, sql as drizzleSql, inArray, ne, count } from "drizzle-orm";
 // Create webhook dispatcher instance
 export const webhookDispatcher = new WebhookDispatcher(storage);
 export { WEBHOOK_EVENTS };
 import OpenAI from "openai";
 import { z } from "zod";
-import { COMPREHENSIVE_PRIVACY_CONTROLS, getControlStats } from "./compliance-data/privacyControlsData";
+import {
+  COMPREHENSIVE_PRIVACY_CONTROLS,
+  getControlStats,
+} from "./compliance-data/privacyControlsData";
 import {
   dataInventorySeedData,
   dsarResponseTemplatesSeedData,
@@ -394,9 +428,24 @@ import {
   regulatoryUpdatesSeedData,
   complianceArtifactsSeedData,
   privacyControlsSeedData,
-  seedDataForOrg
+  seedDataForOrg,
 } from "./seeds/enterpriseSeedData";
-import { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, BorderStyle, AlignmentType, HeadingLevel, CheckBox, Header, Footer } from "docx";
+import {
+  Document,
+  Packer,
+  Paragraph,
+  TextRun,
+  Table,
+  TableRow,
+  TableCell,
+  WidthType,
+  BorderStyle,
+  AlignmentType,
+  HeadingLevel,
+  CheckBox,
+  Header,
+  Footer,
+} from "docx";
 import archiver from "archiver";
 import multer from "multer";
 
@@ -405,22 +454,24 @@ const pdfUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
   fileFilter: (req, file, cb) => {
-    if (file.mimetype === 'application/pdf') {
+    if (file.mimetype === "application/pdf") {
       cb(null, true);
     } else {
-      cb(new Error('Only PDF files are allowed'));
+      cb(new Error("Only PDF files are allowed"));
     }
   },
 });
 
 // Multer error handler wrapper for PDF uploads
 const handlePdfUpload = (req: Request, res: Response, next: NextFunction) => {
-  pdfUpload.single('pdf')(req, res, (err: unknown) => {
+  pdfUpload.single("pdf")(req, res, (err: unknown) => {
     if (err instanceof multer.MulterError) {
-      if (err.code === 'LIMIT_FILE_SIZE') {
+      if (err.code === "LIMIT_FILE_SIZE") {
         return res.status(400).json({ error: "File too large. Maximum size is 10MB." });
       }
-      return res.status(400).json({ error: "File upload failed. Please check the file and try again." });
+      return res
+        .status(400)
+        .json({ error: "File upload failed. Please check the file and try again." });
     } else if (err) {
       return res.status(400).json({ error: "File upload failed" });
     }
@@ -433,28 +484,30 @@ const auditFileUpload = multer({
   limits: { fileSize: 15 * 1024 * 1024 }, // 15MB limit
   fileFilter: (req, file, cb) => {
     const allowedTypes = [
-      'application/pdf',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document', // DOCX
-      'text/csv',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', // XLSX
-      'application/vnd.ms-excel', // XLS
+      "application/pdf",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document", // DOCX
+      "text/csv",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", // XLSX
+      "application/vnd.ms-excel", // XLS
     ];
     if (allowedTypes.includes(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error('Only PDF, DOCX, CSV, and XLSX files are allowed'));
+      cb(new Error("Only PDF, DOCX, CSV, and XLSX files are allowed"));
     }
   },
 });
 
 // Multer error handler wrapper for audit file uploads
 const handleAuditFileUpload = (req: Request, res: Response, next: NextFunction) => {
-  auditFileUpload.single('file')(req, res, (err: unknown) => {
+  auditFileUpload.single("file")(req, res, (err: unknown) => {
     if (err instanceof multer.MulterError) {
-      if (err.code === 'LIMIT_FILE_SIZE') {
+      if (err.code === "LIMIT_FILE_SIZE") {
         return res.status(400).json({ error: "File too large. Maximum size is 15MB." });
       }
-      return res.status(400).json({ error: "File upload failed. Please check the file and try again." });
+      return res
+        .status(400)
+        .json({ error: "File upload failed. Please check the file and try again." });
     } else if (err) {
       return res.status(400).json({ error: "File upload failed" });
     }
@@ -466,20 +519,275 @@ const handleAuditFileUpload = (req: Request, res: Response, next: NextFunction) 
 // Temporary buffer storage for file content during processing (cleared after DB insert)
 const uploadBufferStore = new Map<number, Buffer>();
 
-import { insertDataInventorySchema, insertPrivacyControlSchema, insertControlEvidenceSchema, insertControlAssessmentSchema, insertPrivacyLinterScanSchema, insertDataLabelSchema, insertPermissionAuditSchema, insertPrivacyArchitectureSchema, insertRegulatoryDocumentSchema, insertPiiLeakScanSchema, insertImplementationMilestoneSchema, insertPrivacyImpactAssessmentSchema, insertDataProtectionImpactAssessmentSchema, insertDestructionCertificateSchema, insertPricingInquirySchema, insertConsentRecordSchema, insertCookieCategorySchema, insertVendorRegistrySchema, insertDataProcessingAgreementSchema, insertRopaRecordSchema, insertTransferImpactAssessmentSchema, insertPrivacyRiskRegisterSchema, insertMaturityAssessmentSchema, insertMaturityQuestionSchema, insertMaturityResponseSchema, insertAuditFindingSchema, insertKpiMetricSchema, insertPiaTemplateSchema, insertDsarSlaConfigSchema, insertMicaObligationSchema, insertComplianceArtifactSchema, insertIctControlSchema, insertTravelRuleTransmissionSchema, insertComplianceEventSchema, insertComplianceReminderSchema, insertBlockchainIntegrationSchema, insertWalletProfileSchema, insertBlockchainRiskEventSchema, insertModuleVendorSchema, insertModuleVendorAssessmentSchema, insertModuleDataProcessingAgreementSchema, insertCmsConsentPolicySchema, insertCmsCookieCategorySchema, insertCmsBannerConfigurationSchema, insertCmsConsentRecordSchema, insertDashboardMetricSchema, insertComplianceScoreSchema, insertDashboardExportSchema, insertAiSystemSchema, insertAiAssessmentSchema, insertBiasTestSchema, insertTrainingDatasetSchema, insertAiRiskAssessmentSchema, insertAiGovernancePolicySchema, insertReportSchema, insertDemoRequestSchema, insertResellerPartnerSchema, insertResellerClientSubmissionSchema, insertPartnerCommissionSchema, insertPartnerTierHistorySchema, insertPartnerPerformanceSnapshotSchema, insertRegulatoryAlertSchema, insertDsarResponseTemplateSchema, insertDataFlowConnectionSchema, insertScheduledReportSchema, insertIntegrationSchema, insertRegulatoryHierarchySchema, insertLegalBasisJustificationSchema, insertLegitimateInterestAssessmentSchema, insertRegulatoryCrossReferenceSchema, insertEnterpriseControlSchema, insertBreachIncidentSchema, insertBreachNotificationRequirementSchema, insertConsentPreferenceSchema, insertThirdPartyVendorSchema, insertVendorAssessmentSchema, insertVendorQuestionnaireSchema, insertPolicySchema } from "@shared/schema";
-import { insertEvidenceItemSchema, insertEvidenceControlLinkSchema, insertEvidenceRequirementSchema, insertTrustCenterSectionSchema, insertTrustCenterCertificationSchema, insertTrustCenterDocumentSchema, insertTrustCenterFaqSchema, insertCertificationSchema, insertCertificationEvidenceSchema, insertDataDiscoveryScanSchema, insertDataDiscoveryFindingSchema, insertDataDiscoveryRemediationSchema, insertPrivacyDesignProjectSchema, insertPrivacyDesignChecklistSchema, insertPrivacyDesignProjectCheckSchema, insertPrivacyDesignApprovalSchema, insertRedactionProfileSchema, insertRedactionRuleSchema, insertRedactionLogSchema, insertSupportTicketSchema, insertTicketCommentSchema, insertSlaPolicySchema, insertCannedResponseSchema, insertClientInvitationSchema } from "@shared/schema";
-import { orgProfiles, billingAccounts, invoices, invoiceLineItems, payments, invoiceReminders, billingCycles, insertBillingAccountSchema, insertInvoiceSchema, insertPaymentSchema, auditUploads, parsedFindings, smartPathPlans, smartPathItems, fileUploads, dataSources, dataDiscoveryFindings } from "@shared/schema";
-import { micaWhitePapers, micaMarketingReviews, travelRuleTransfers, travelRuleVaspConnections, caspLicenses, caspFitProper, marketAbuseAlerts, insiderLists, sarFilings, analyticsProviders, aggregatedWalletScores, defiProtocolsMonitored, defiTransactions, nftCollectionsMonitored, nftHighValueTransactions, stablecoinReserves, stablecoinReserveAssets, multiChainNetworks, sandboxApplications, sandboxEngagements, daoGovernanceTracked, daoProposals, cryptoTaxReports, userTaxRecords, copilotConversations, copilotRecommendations, regulatoryPredictions, legislativeTrends, evidenceCollectors, automatedEvidence, consortiumMembership, consortiumThreatIntel, certifiedAuditors, auditorTrainingModules, regulatoryLiaisons, regulatoryEngagements, insertMicaWhitePaperSchema, insertMicaMarketingReviewSchema, insertTravelRuleTransferSchema, insertTravelRuleVaspConnectionSchema, insertCaspLicenseSchema, insertCaspFitProperSchema, insertMarketAbuseAlertSchema, insertInsiderListSchema, insertSarFilingSchema, insertAnalyticsProviderSchema, insertAggregatedWalletScoreSchema, insertDefiProtocolMonitoredSchema, insertNftCollectionMonitoredSchema, insertStablecoinReserveSchema, insertMultiChainNetworkSchema, insertSandboxApplicationSchema, insertDaoGovernanceTrackedSchema, insertDaoProposalSchema, insertCryptoTaxReportSchema, insertCopilotConversationSchema, insertEvidenceCollectorSchema, insertConsortiumMembershipSchema, insertConsortiumThreatIntelSchema, insertRegulatoryLiaisonSchema, insertRegulatoryEngagementSchema } from "@shared/schema";
-import { policyTemplates as policyTemplatesTable, policyVersionHistory, policyDrafts, policyDraftApprovals, insertPolicyTemplateSchema, insertPolicyVersionHistorySchema, insertPolicyDraftSchema, insertPolicyDraftApprovalSchema, complianceControls, insertComplianceControlSchema } from "@shared/schema";
-import { insertResellerManagedClientSchema, insertResellerOnboardingProgressSchema, insertResellerGovernanceConfigSchema, insertResellerClientHealthSnapshotSchema, insertResellerAuditorAccessSchema, insertResellerAuditorActivitySchema, insertJourneyProgressSchema, insertJourneyStepCompletionSchema } from "@shared/schema";
-import { insertMdfRequestSchema, insertPartnerSpecializationSchema, insertQbrSessionSchema, insertPartnerMdfBudgetSchema, insertPartnerQbrTemplateSchema, insertPartnerQbrReportSchema, partnerQbrTemplates, partnerQbrReports } from "@shared/schema";
+import {
+  insertDataInventorySchema,
+  insertPrivacyControlSchema,
+  insertControlEvidenceSchema,
+  insertControlAssessmentSchema,
+  insertPrivacyLinterScanSchema,
+  insertDataLabelSchema,
+  insertPermissionAuditSchema,
+  insertPrivacyArchitectureSchema,
+  insertRegulatoryDocumentSchema,
+  insertPiiLeakScanSchema,
+  insertImplementationMilestoneSchema,
+  insertPrivacyImpactAssessmentSchema,
+  insertDataProtectionImpactAssessmentSchema,
+  insertDestructionCertificateSchema,
+  insertPricingInquirySchema,
+  insertConsentRecordSchema,
+  insertCookieCategorySchema,
+  insertVendorRegistrySchema,
+  insertDataProcessingAgreementSchema,
+  insertRopaRecordSchema,
+  insertTransferImpactAssessmentSchema,
+  insertPrivacyRiskRegisterSchema,
+  insertMaturityAssessmentSchema,
+  insertMaturityQuestionSchema,
+  insertMaturityResponseSchema,
+  insertAuditFindingSchema,
+  insertKpiMetricSchema,
+  insertPiaTemplateSchema,
+  insertDsarSlaConfigSchema,
+  insertMicaObligationSchema,
+  insertComplianceArtifactSchema,
+  insertIctControlSchema,
+  insertTravelRuleTransmissionSchema,
+  insertComplianceEventSchema,
+  insertComplianceReminderSchema,
+  insertBlockchainIntegrationSchema,
+  insertWalletProfileSchema,
+  insertBlockchainRiskEventSchema,
+  insertModuleVendorSchema,
+  insertModuleVendorAssessmentSchema,
+  insertModuleDataProcessingAgreementSchema,
+  insertCmsConsentPolicySchema,
+  insertCmsCookieCategorySchema,
+  insertCmsBannerConfigurationSchema,
+  insertCmsConsentRecordSchema,
+  insertDashboardMetricSchema,
+  insertComplianceScoreSchema,
+  insertDashboardExportSchema,
+  insertAiSystemSchema,
+  insertAiAssessmentSchema,
+  insertBiasTestSchema,
+  insertTrainingDatasetSchema,
+  insertAiRiskAssessmentSchema,
+  insertAiGovernancePolicySchema,
+  insertReportSchema,
+  insertDemoRequestSchema,
+  insertResellerPartnerSchema,
+  insertResellerClientSubmissionSchema,
+  insertPartnerCommissionSchema,
+  insertPartnerTierHistorySchema,
+  insertPartnerPerformanceSnapshotSchema,
+  insertRegulatoryAlertSchema,
+  insertDsarResponseTemplateSchema,
+  insertDataFlowConnectionSchema,
+  insertScheduledReportSchema,
+  insertIntegrationSchema,
+  insertRegulatoryHierarchySchema,
+  insertLegalBasisJustificationSchema,
+  insertLegitimateInterestAssessmentSchema,
+  insertRegulatoryCrossReferenceSchema,
+  insertEnterpriseControlSchema,
+  insertBreachIncidentSchema,
+  insertBreachNotificationRequirementSchema,
+  insertConsentPreferenceSchema,
+  insertThirdPartyVendorSchema,
+  insertVendorAssessmentSchema,
+  insertVendorQuestionnaireSchema,
+  insertPolicySchema,
+} from "@shared/schema";
+import {
+  insertEvidenceItemSchema,
+  insertEvidenceControlLinkSchema,
+  insertEvidenceRequirementSchema,
+  insertTrustCenterSectionSchema,
+  insertTrustCenterCertificationSchema,
+  insertTrustCenterDocumentSchema,
+  insertTrustCenterFaqSchema,
+  insertCertificationSchema,
+  insertCertificationEvidenceSchema,
+  insertDataDiscoveryScanSchema,
+  insertDataDiscoveryFindingSchema,
+  insertDataDiscoveryRemediationSchema,
+  insertPrivacyDesignProjectSchema,
+  insertPrivacyDesignChecklistSchema,
+  insertPrivacyDesignProjectCheckSchema,
+  insertPrivacyDesignApprovalSchema,
+  insertRedactionProfileSchema,
+  insertRedactionRuleSchema,
+  insertRedactionLogSchema,
+  insertSupportTicketSchema,
+  insertTicketCommentSchema,
+  insertSlaPolicySchema,
+  insertCannedResponseSchema,
+  insertClientInvitationSchema,
+} from "@shared/schema";
+import {
+  orgProfiles,
+  billingAccounts,
+  invoices,
+  invoiceLineItems,
+  payments,
+  invoiceReminders,
+  billingCycles,
+  insertBillingAccountSchema,
+  insertInvoiceSchema,
+  insertPaymentSchema,
+  auditUploads,
+  parsedFindings,
+  smartPathPlans,
+  smartPathItems,
+  fileUploads,
+  dataSources,
+  dataDiscoveryFindings,
+} from "@shared/schema";
+import {
+  micaWhitePapers,
+  micaMarketingReviews,
+  travelRuleTransfers,
+  travelRuleVaspConnections,
+  caspLicenses,
+  caspFitProper,
+  marketAbuseAlerts,
+  insiderLists,
+  sarFilings,
+  analyticsProviders,
+  aggregatedWalletScores,
+  defiProtocolsMonitored,
+  defiTransactions,
+  nftCollectionsMonitored,
+  nftHighValueTransactions,
+  stablecoinReserves,
+  stablecoinReserveAssets,
+  multiChainNetworks,
+  sandboxApplications,
+  sandboxEngagements,
+  daoGovernanceTracked,
+  daoProposals,
+  cryptoTaxReports,
+  userTaxRecords,
+  copilotConversations,
+  copilotRecommendations,
+  regulatoryPredictions,
+  legislativeTrends,
+  evidenceCollectors,
+  automatedEvidence,
+  consortiumMembership,
+  consortiumThreatIntel,
+  certifiedAuditors,
+  auditorTrainingModules,
+  regulatoryLiaisons,
+  regulatoryEngagements,
+  insertMicaWhitePaperSchema,
+  insertMicaMarketingReviewSchema,
+  insertTravelRuleTransferSchema,
+  insertTravelRuleVaspConnectionSchema,
+  insertCaspLicenseSchema,
+  insertCaspFitProperSchema,
+  insertMarketAbuseAlertSchema,
+  insertInsiderListSchema,
+  insertSarFilingSchema,
+  insertAnalyticsProviderSchema,
+  insertAggregatedWalletScoreSchema,
+  insertDefiProtocolMonitoredSchema,
+  insertNftCollectionMonitoredSchema,
+  insertStablecoinReserveSchema,
+  insertMultiChainNetworkSchema,
+  insertSandboxApplicationSchema,
+  insertDaoGovernanceTrackedSchema,
+  insertDaoProposalSchema,
+  insertCryptoTaxReportSchema,
+  insertCopilotConversationSchema,
+  insertEvidenceCollectorSchema,
+  insertConsortiumMembershipSchema,
+  insertConsortiumThreatIntelSchema,
+  insertRegulatoryLiaisonSchema,
+  insertRegulatoryEngagementSchema,
+} from "@shared/schema";
+import {
+  policyTemplates as policyTemplatesTable,
+  policyVersionHistory,
+  policyDrafts,
+  policyDraftApprovals,
+  insertPolicyTemplateSchema,
+  insertPolicyVersionHistorySchema,
+  insertPolicyDraftSchema,
+  insertPolicyDraftApprovalSchema,
+  complianceControls,
+  insertComplianceControlSchema,
+} from "@shared/schema";
+import {
+  insertResellerManagedClientSchema,
+  insertResellerOnboardingProgressSchema,
+  insertResellerGovernanceConfigSchema,
+  insertResellerClientHealthSnapshotSchema,
+  insertResellerAuditorAccessSchema,
+  insertResellerAuditorActivitySchema,
+  insertJourneyProgressSchema,
+  insertJourneyStepCompletionSchema,
+} from "@shared/schema";
+import {
+  insertMdfRequestSchema,
+  insertPartnerSpecializationSchema,
+  insertQbrSessionSchema,
+  insertPartnerMdfBudgetSchema,
+  insertPartnerQbrTemplateSchema,
+  insertPartnerQbrReportSchema,
+  partnerQbrTemplates,
+  partnerQbrReports,
+} from "@shared/schema";
 import PDFDocument from "pdfkit";
-import { drawHalogateHeader, drawCertificateBorder, drawCertificateFooter, HALOGATE_COLORS } from "./documents/pdfBranding";
-import { blockchainCustomerConnections, blockchainConnectionEvents, blockchainConnectionAuditLog, insertBlockchainCustomerConnectionSchema } from "@shared/schema";
-import { incidentTemplates, incidentJurisdictions, incidentWorkflowLinks, incidentExecutiveImpacts, incidentLiaisonEngagements, mockDrillRuns, micaDoraIncidents, ncaNotifications, incidentEvidence, insertIncidentTemplateSchema, insertIncidentJurisdictionSchema, insertIncidentWorkflowLinkSchema, insertIncidentExecutiveImpactSchema, insertIncidentLiaisonEngagementSchema, insertMockDrillRunSchema, insertMicaDoraIncidentSchema } from "@shared/schema";
+import {
+  drawHalogateHeader,
+  drawCertificateBorder,
+  drawCertificateFooter,
+  HALOGATE_COLORS,
+} from "./documents/pdfBranding";
+import {
+  blockchainCustomerConnections,
+  blockchainConnectionEvents,
+  blockchainConnectionAuditLog,
+  insertBlockchainCustomerConnectionSchema,
+} from "@shared/schema";
+import {
+  incidentTemplates,
+  incidentJurisdictions,
+  incidentWorkflowLinks,
+  incidentExecutiveImpacts,
+  incidentLiaisonEngagements,
+  mockDrillRuns,
+  micaDoraIncidents,
+  ncaNotifications,
+  incidentEvidence,
+  insertIncidentTemplateSchema,
+  insertIncidentJurisdictionSchema,
+  insertIncidentWorkflowLinkSchema,
+  insertIncidentExecutiveImpactSchema,
+  insertIncidentLiaisonEngagementSchema,
+  insertMockDrillRunSchema,
+  insertMicaDoraIncidentSchema,
+} from "@shared/schema";
 import { policies, customerPolicyDeployments } from "@shared/schema";
-import { dsarRequests as dsarRequestsTable, incidents as incidentsTable, trainingProgress as trainingProgressTable, moduleVendors as moduleVendorsTable, aiSystems as aiSystemsTable, privacyControls as privacyControlsTable, privacyRiskRegister as privacyRiskRegisterTable, maturityAssessments as maturityAssessmentsTable } from "@shared/schema";
-import { accessReviewCampaigns, accessReviewCertifications, insertAccessReviewCampaignSchema, insertAccessReviewCertificationSchema, users } from "@shared/schema";
+import {
+  dsarRequests as dsarRequestsTable,
+  incidents as incidentsTable,
+  trainingProgress as trainingProgressTable,
+  moduleVendors as moduleVendorsTable,
+  aiSystems as aiSystemsTable,
+  privacyControls as privacyControlsTable,
+  privacyRiskRegister as privacyRiskRegisterTable,
+  maturityAssessments as maturityAssessmentsTable,
+} from "@shared/schema";
+import {
+  accessReviewCampaigns,
+  accessReviewCertifications,
+  insertAccessReviewCampaignSchema,
+  insertAccessReviewCertificationSchema,
+  users,
+} from "@shared/schema";
 import { nanoid } from "nanoid";
 import * as fs from "fs";
 import * as path from "path";
@@ -533,21 +841,35 @@ function checkRateLimit(ip: string): { allowed: boolean; remaining: number; rese
   }
 
   record.count++;
-  return { allowed: true, remaining: RATE_LIMIT_MAX_REQUESTS - record.count, resetIn: record.resetAt - now };
+  return {
+    allowed: true,
+    remaining: RATE_LIMIT_MAX_REQUESTS - record.count,
+    resetIn: record.resetAt - now,
+  };
 }
 
 // Clean up old rate limit entries every 10 minutes
-setInterval(() => {
-  const now = Date.now();
-  for (const [ip, record] of Array.from(rateLimitMap.entries())) {
-    if (now > record.resetAt) {
-      rateLimitMap.delete(ip);
+setInterval(
+  () => {
+    const now = Date.now();
+    for (const [ip, record] of Array.from(rateLimitMap.entries())) {
+      if (now > record.resetAt) {
+        rateLimitMap.delete(ip);
+      }
     }
-  }
-}, 10 * 60 * 1000);
+  },
+  10 * 60 * 1000,
+);
 
 // Helper function to create regulatory alert notifications for matching organizations
-async function createRegulatoryAlertNotifications(update: { affectedIndustries?: string[]; jurisdictions?: string[]; id?: number; title?: string; severity?: string; description?: string }) {
+async function createRegulatoryAlertNotifications(update: {
+  affectedIndustries?: string[];
+  jurisdictions?: string[];
+  id?: number;
+  title?: string;
+  severity?: string;
+  description?: string;
+}) {
   try {
     const orgProfiles = await storage.getOrgProfiles();
 
@@ -555,10 +877,11 @@ async function createRegulatoryAlertNotifications(update: { affectedIndustries?:
       const orgIndustry = org.industry?.toLowerCase() || "";
       const affectedIndustries = update.affectedIndustries || [];
 
-      const isAffected = affectedIndustries.some((ind: string) =>
-        ind.toLowerCase() === "all industries" ||
-        orgIndustry.includes(ind.toLowerCase()) ||
-        ind.toLowerCase().includes(orgIndustry)
+      const isAffected = affectedIndustries.some(
+        (ind: string) =>
+          ind.toLowerCase() === "all industries" ||
+          orgIndustry.includes(ind.toLowerCase()) ||
+          ind.toLowerCase().includes(orgIndustry),
       );
 
       if (isAffected && org.id) {
@@ -567,9 +890,14 @@ async function createRegulatoryAlertNotifications(update: { affectedIndustries?:
           userId: null,
           type: "regulatory_alert",
           title: `Regulatory Update: ${update.title}`,
-          message: update.summary || `New ${update.regulation} update that may affect your organization.`,
-          priority: update.impactLevel === "critical" ? "urgent" :
-            update.impactLevel === "high" ? "high" : "normal",
+          message:
+            update.summary || `New ${update.regulation} update that may affect your organization.`,
+          priority:
+            update.impactLevel === "critical"
+              ? "urgent"
+              : update.impactLevel === "high"
+                ? "high"
+                : "normal",
           link: "/regulatory-intelligence",
         });
       }
@@ -638,26 +966,26 @@ function isPlatformUser(role: string | null | undefined): boolean {
 }
 // API Key authentication middleware
 const authenticateApiKey = async (req: Request, res: Response, next: NextFunction) => {
-  const apiKey = req.headers['x-api-key'] as string;
+  const apiKey = req.headers["x-api-key"] as string;
 
   if (!apiKey) {
     return next(); // Continue to session auth if no API key
   }
 
   try {
-    const keyHash = crypto.createHash('sha256').update(apiKey).digest('hex');
+    const keyHash = crypto.createHash("sha256").update(apiKey).digest("hex");
     const key = await storage.getApiKeyByHash(keyHash);
 
     if (!key) {
-      return res.status(401).json({ error: 'Invalid API key' });
+      return res.status(401).json({ error: "Invalid API key" });
     }
 
-    if (key.status !== 'active') {
-      return res.status(401).json({ error: 'API key is ' + key.status });
+    if (key.status !== "active") {
+      return res.status(401).json({ error: "API key is " + key.status });
     }
 
     if (key.expiresAt && new Date(key.expiresAt) < new Date()) {
-      return res.status(401).json({ error: 'API key has expired' });
+      return res.status(401).json({ error: "API key has expired" });
     }
 
     // Log usage
@@ -667,16 +995,16 @@ const authenticateApiKey = async (req: Request, res: Response, next: NextFunctio
       method: req.method,
       statusCode: 0, // Will be updated after response
       ipAddress: req.ip || null,
-      userAgent: req.headers['user-agent'] || null,
+      userAgent: req.headers["user-agent"] || null,
     });
 
     // Capture log ID to update status code after response
     const logId = usageLog.id;
-    res.on('finish', async () => {
+    res.on("finish", async () => {
       try {
         await storage.updateApiUsageLog(logId, { statusCode: res.statusCode });
       } catch (e) {
-        logger.error('Failed to update API usage log:', e);
+        logger.error("Failed to update API usage log:", e);
       }
     });
 
@@ -684,8 +1012,8 @@ const authenticateApiKey = async (req: Request, res: Response, next: NextFunctio
     (req as any).apiKey = key;
     next();
   } catch (error) {
-    logger.error('API key auth error:', error);
-    return res.status(500).json({ error: 'Authentication failed' });
+    logger.error("API key auth error:", error);
+    return res.status(500).json({ error: "Authentication failed" });
   }
 };
 
@@ -694,7 +1022,7 @@ const requireApiKeyOrAuth = (req: Request, res: Response, next: NextFunction) =>
   if ((req as any).apiKey || req.isAuthenticated()) {
     return next();
   }
-  return res.status(401).json({ error: 'Authentication required' });
+  return res.status(401).json({ error: "Authentication required" });
 };
 
 // Public DSAR submission schema
@@ -710,7 +1038,7 @@ const publicDsarSchema = z.object({
 function generateTicketNumber(): string {
   const prefix = "DSAR";
   const timestamp = Date.now().toString(36).toUpperCase();
-  const random = crypto.randomBytes(4).toString('hex').toUpperCase().substring(0, 6);
+  const random = crypto.randomBytes(4).toString("hex").toUpperCase().substring(0, 6);
   return `${prefix}-${timestamp}-${random}`;
 }
 
@@ -720,7 +1048,7 @@ async function logAuditEvent(
   resourceType: string,
   resourceId?: string | null,
   resourceName?: string | null,
-  details?: unknown
+  details?: unknown,
 ) {
   try {
     const user = req.user as any;
@@ -730,7 +1058,9 @@ async function logAuditEvent(
 
     if (userId) {
       const dbUser = await storage.getUser(userId);
-      userName = dbUser ? `${dbUser.firstName || ''} ${dbUser.lastName || ''}`.trim() || dbUser.email || null : null;
+      userName = dbUser
+        ? `${dbUser.firstName || ""} ${dbUser.lastName || ""}`.trim() || dbUser.email || null
+        : null;
     }
 
     await storage.createAuditLog({
@@ -742,21 +1072,22 @@ async function logAuditEvent(
       resourceId: resourceId || null,
       resourceName: resourceName || null,
       details: details || null,
-      ipAddress: req.ip || req.headers['x-forwarded-for']?.toString().split(',')[0] || null,
-      userAgent: req.headers['user-agent'] || null,
+      ipAddress: req.ip || req.headers["x-forwarded-for"]?.toString().split(",")[0] || null,
+      userAgent: req.headers["user-agent"] || null,
     });
   } catch (error) {
     logger.error("Error logging audit event:", error);
   }
 }
-export async function registerRoutes(
-  httpServer: Server,
-  app: Express
-): Promise<Server> {
+export async function registerRoutes(httpServer: Server, app: Express): Promise<Server> {
   // Public routes (before auth)
   app.use("/api/partner/revenue", partnerRevenueRoutes);
 
-  if (process.env.NODE_ENV === "development" && process.env.DEV_AUTH_BYPASS === "true" && !process.env.REPLIT_DEPLOYMENT) {
+  if (
+    process.env.NODE_ENV === "development" &&
+    process.env.DEV_AUTH_BYPASS === "true" &&
+    !process.env.REPLIT_DEPLOYMENT
+  ) {
     logger.warn("[Auth] DEV_AUTH_BYPASS enabled — standard authentication disabled");
 
     // Global bypass middleware for /api routes
@@ -770,7 +1101,11 @@ export async function registerRoutes(
         res.cookie("dev_role", req.query.role, { httpOnly: true, maxAge: 1000 * 60 * 60 * 24 });
       }
 
-      const forcedRole = (req.query.role as string) || (req.cookies?.dev_role as string) || (req.headers["x-dev-role"] as string) || "halogate_admin";
+      const forcedRole =
+        (req.query.role as string) ||
+        (req.cookies?.dev_role as string) ||
+        (req.headers["x-dev-role"] as string) ||
+        "halogate_admin";
       const isAuditor = forcedRole === "auditor";
 
       const mockUser = {
@@ -781,7 +1116,7 @@ export async function registerRoutes(
         lastName: isAuditor ? "Auditor" : "Admin",
         role: forcedRole,
         orgProfileId: "F4R5_VnJ6rP3JqF97g8_k",
-        claims: { sub: isAuditor ? "dev-auditor-1" : "dev-admin-1" }
+        claims: { sub: isAuditor ? "dev-auditor-1" : "dev-admin-1" },
       };
 
       // Populate req.user for express-session/passport compatibility
@@ -792,7 +1127,7 @@ export async function registerRoutes(
         userId: mockUser.id,
         orgProfileId: mockUser.orgProfileId,
         role: mockUser.role,
-        isPlatformAdmin: forcedRole === "halogate_admin" || forcedRole === "halogate_support"
+        isPlatformAdmin: forcedRole === "halogate_admin" || forcedRole === "halogate_support",
       };
 
       next();
@@ -862,9 +1197,9 @@ export async function registerRoutes(
         "/sso/",
         "/partner/",
       ];
-      if (demoBlockedPrefixes.some(prefix => req.path.startsWith(prefix))) {
+      if (demoBlockedPrefixes.some((prefix) => req.path.startsWith(prefix))) {
         return res.status(403).json({
-          error: "Demo mode is read-only. This action is not available in demo mode."
+          error: "Demo mode is read-only. This action is not available in demo mode.",
         });
       }
     }
@@ -927,7 +1262,6 @@ export async function registerRoutes(
   // Register AI Template routes
   registerAiTemplateRoutes(app);
 
-
   // Register AI Output Validation routes
   registerAiValidationRoutes(app);
 
@@ -981,6 +1315,8 @@ export async function registerRoutes(
 
   // Register live Control-to-Evidence Gap Analysis
   app.use("/api/compliance/gap-analysis", isAuthenticated, gapAnalysisRouter);
+  app.use("/api/compliance", isAuthenticated, exportAttestationRoutes);
+  app.use("/api/compliance-export", isAuthenticated, complianceExportRoutes);
 
   // Register MiCA/DORA Article-level Compliance Matrix
   app.use("/api/mica/article-matrix", isAuthenticated, micaArticleMatrixRouter);
@@ -1012,7 +1348,11 @@ export async function registerRoutes(
   // Public Data Risk Scanner (no auth required - lead generation)
   app.use("/api/public", publicScannerRouter);
   app.use("/api/nurture", createRateLimit({ windowMs: 60000, max: 5 }), emailNurtureRouter);
-  app.use("/api/whitepaper", createRateLimit({ windowMs: 60000, max: 10 }), whitepaperCommentsRouter);
+  app.use(
+    "/api/whitepaper",
+    createRateLimit({ windowMs: 60000, max: 10 }),
+    whitepaperCommentsRouter,
+  );
   registerChainEvidenceRoutes(app);
   registerBlockchainAttestationRoutes(app);
   registerBlockchainComplianceRoutes(app);
@@ -1029,98 +1369,105 @@ export async function registerRoutes(
   app.use("/api/validation", isAuthenticated, validationRouter);
 
   // Enhanced Health Check Endpoint with multiple database probes
-  app.get("/api/health", asyncHandler(async (req: Request, res: Response) => {
-    logger.info(`[HEALTH_PROBE] GET /api/health from ${req.ip} | UA: ${req.headers['user-agent']}`);
-    const checks: Record<string, { status: string; latencyMs?: number; error?: string }> = {};
-    let overallStatus: "healthy" | "degraded" | "unhealthy" = "healthy";
+  app.get(
+    "/api/health",
+    asyncHandler(async (req: Request, res: Response) => {
+      logger.info(
+        `[HEALTH_PROBE] GET /api/health from ${req.ip} | UA: ${req.headers["user-agent"]}`,
+      );
+      const checks: Record<string, { status: string; latencyMs?: number; error?: string }> = {};
+      let overallStatus: "healthy" | "degraded" | "unhealthy" = "healthy";
 
-    // Lightweight database connectivity check - single row lookup
-    try {
-      const dbStartTime = Date.now();
-      await storage.getOrgProfile("health-probe-test");
-      checks.database = {
-        status: "healthy",
-        latencyMs: Date.now() - dbStartTime,
+      // Lightweight database connectivity check - single row lookup
+      try {
+        const dbStartTime = Date.now();
+        await storage.getOrgProfile("health-probe-test");
+        checks.database = {
+          status: "healthy",
+          latencyMs: Date.now() - dbStartTime,
+        };
+      } catch (error) {
+        checks.database = {
+          status: "unhealthy",
+          error: error instanceof Error ? error.message : "Database connection failed",
+        };
+        overallStatus = "unhealthy";
+      }
+
+      const memUsage = process.memoryUsage();
+      const heapUsedMB = Math.round(memUsage.heapUsed / 1024 / 1024);
+      const maxHeapMB = 4096;
+      const memoryPct = heapUsedMB / maxHeapMB;
+      let memoryStatus: "healthy" | "warning" | "unhealthy" = "healthy";
+      if (memoryPct > 0.95) {
+        memoryStatus = "unhealthy";
+      } else if (memoryPct > 0.85) {
+        memoryStatus = "warning";
+      }
+      checks.memory = {
+        status: memoryStatus,
+        latencyMs: 0,
       };
-    } catch (error) {
-      checks.database = {
-        status: "unhealthy",
-        error: error instanceof Error ? error.message : "Database connection failed",
-      };
-      overallStatus = "unhealthy";
-    }
-
-    const memUsage = process.memoryUsage();
-    const heapUsedMB = Math.round(memUsage.heapUsed / 1024 / 1024);
-    const maxHeapMB = 4096;
-    const memoryPct = heapUsedMB / maxHeapMB;
-    let memoryStatus: "healthy" | "warning" | "unhealthy" = "healthy";
-    if (memoryPct > 0.95) {
-      memoryStatus = "unhealthy";
-    } else if (memoryPct > 0.85) {
-      memoryStatus = "warning";
-    }
-    checks.memory = {
-      status: memoryStatus,
-      latencyMs: 0,
-    };
-    if (memoryPct > 0.95) {
-      overallStatus = "unhealthy";
-    } else if (memoryPct > 0.85 && overallStatus === "healthy") {
-      overallStatus = "degraded";
-    }
-
-    // Event loop responsiveness check
-    const loopStart = Date.now();
-    await new Promise(resolve => setImmediate(resolve));
-    const loopLatency = Date.now() - loopStart;
-    checks.eventLoop = {
-      status: loopLatency > 100 ? "warning" : "healthy",
-      latencyMs: loopLatency,
-    };
-    if (loopLatency > 100 && overallStatus === "healthy") overallStatus = "degraded";
-
-    // Cache layer status check
-    const cacheStats = cache.getStats();
-    checks.cache = {
-      status: cacheStats.initialized ? "healthy" : "warning",
-      activeLayer: cacheStats.activeLayer,
-      redisConnected: cacheStats.redis.connected,
-      memoryEntries: cacheStats.memory.size,
-    } as any;
-
-    // Synthetic transaction monitoring summary
-    try {
-      const { syntheticMonitor } = await import("./monitoring/synthetic-transactions.js");
-      const syntheticHealth = await syntheticMonitor.getHealthSummary();
-      checks.syntheticMonitoring = {
-        status: syntheticHealth.status,
-        successRate: syntheticHealth.successRate,
-        avgDuration: syntheticHealth.avgDuration,
-        lastCheck: syntheticHealth.lastCheck,
-        storage: syntheticHealth.storage,
-      } as any;
-      if (syntheticHealth.status === "critical" && overallStatus !== "unhealthy") {
+      if (memoryPct > 0.95) {
+        overallStatus = "unhealthy";
+      } else if (memoryPct > 0.85 && overallStatus === "healthy") {
         overallStatus = "degraded";
       }
-    } catch {
-      checks.syntheticMonitoring = { status: "unavailable" } as any;
-    }
 
-    const statusCode = overallStatus === "unhealthy" ? 503 : 200;
-    res.status(statusCode).json({
-      status: overallStatus,
-      timestamp: new Date().toISOString(),
-      version: "1.0.0",
-      uptime: process.uptime(),
-      checks,
-    });
-  }));
+      // Event loop responsiveness check
+      const loopStart = Date.now();
+      await new Promise((resolve) => setImmediate(resolve));
+      const loopLatency = Date.now() - loopStart;
+      checks.eventLoop = {
+        status: loopLatency > 100 ? "warning" : "healthy",
+        latencyMs: loopLatency,
+      };
+      if (loopLatency > 100 && overallStatus === "healthy") overallStatus = "degraded";
+
+      // Cache layer status check
+      const cacheStats = cache.getStats();
+      checks.cache = {
+        status: cacheStats.initialized ? "healthy" : "warning",
+        activeLayer: cacheStats.activeLayer,
+        redisConnected: cacheStats.redis.connected,
+        memoryEntries: cacheStats.memory.size,
+      } as any;
+
+      // Synthetic transaction monitoring summary
+      try {
+        const { syntheticMonitor } = await import("./monitoring/synthetic-transactions.js");
+        const syntheticHealth = await syntheticMonitor.getHealthSummary();
+        checks.syntheticMonitoring = {
+          status: syntheticHealth.status,
+          successRate: syntheticHealth.successRate,
+          avgDuration: syntheticHealth.avgDuration,
+          lastCheck: syntheticHealth.lastCheck,
+          storage: syntheticHealth.storage,
+        } as any;
+        if (syntheticHealth.status === "critical" && overallStatus !== "unhealthy") {
+          overallStatus = "degraded";
+        }
+      } catch {
+        checks.syntheticMonitoring = { status: "unavailable" } as any;
+      }
+
+      const statusCode = overallStatus === "unhealthy" ? 503 : 200;
+      res.status(statusCode).json({
+        status: overallStatus,
+        timestamp: new Date().toISOString(),
+        version: "1.0.0",
+        uptime: process.uptime(),
+        checks,
+      });
+    }),
+  );
 
   // Monitoring routes (synthetic, circuit-breakers, ab-tests) moved to server/routes/monitoring.ts
   // HEAD method for lightweight health checks (load balancers)
   app.head("/api/health", async (req: Request, res: Response) => {
-    logger.info(`[HEALTH_PROBE] HEAD /api/health from ${req.ip} | UA: ${req.headers['user-agent']}`);
+    logger.info(
+      `[HEALTH_PROBE] HEAD /api/health from ${req.ip} | UA: ${req.headers["user-agent"]}`,
+    );
     try {
       await storage.getOrgProfile("health-check-probe");
       res.status(200).end();
@@ -1133,77 +1480,94 @@ export async function registerRoutes(
 
   // AWS Cognito authentication routes (see server/auth/cognitoRoutes.ts)
   // Provides modern JWT-based auth with enterprise SSO support
-  app.use('/api/auth', cognitoRoutes);
+  app.use("/api/auth", cognitoRoutes);
 
   // Enhanced authentication routes (see server/auth/enhancedAuthRoutes.ts)
   // Email discovery, social login, magic links
-  app.use('/api/auth', enhancedAuthRoutes);
+  app.use("/api/auth", enhancedAuthRoutes);
 
   // Enterprise SSO routes (see server/auth/ssoRoutes.ts)
   // SAML 2.0 federation for Okta, Azure AD, Google Workspace
-  app.use('/api/auth/sso', ssoRoutes);
+  app.use("/api/auth/sso", ssoRoutes);
 
   // SSO Configuration routes (see server/routes/ssoConfiguration.ts)
   // Self-service SSO setup for administrators
-  app.use('/api/sso', ssoConfigRoutes);
+  app.use("/api/sso", ssoConfigRoutes);
 
   // Authentication Dashboard routes (see server/routes/authDashboard.ts)
   // Analytics and monitoring for authentication events
-  app.use('/api/admin/auth', authDashboardRoutes);
+  app.use("/api/admin/auth", authDashboardRoutes);
 
-  app.get("/api/healthcare-governance/dashboard", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const { HIPAA_CONTROLS } = await import("./compliance-controls/us/hipaa");
-      const { CROSS_MAPPINGS: CROSS_FRAMEWORK_MAPPINGS } = await import("./compliance-controls/crossMappings");
-
-      let breachRules: any[] = [];
+  app.get(
+    "/api/healthcare-governance/dashboard",
+    isAuthenticated,
+    asyncHandler(async (req: Request, res: Response) => {
       try {
-        const { breachNotificationRequirements } = await import("@shared/schema");
-        const { like } = await import("drizzle-orm");
-        breachRules = await db.select().from(breachNotificationRequirements).where(like(breachNotificationRequirements.jurisdiction, "US-HIPAA%"));
-      } catch { breachRules = []; }
+        const { HIPAA_CONTROLS } = await import("./compliance-controls/us/hipaa");
+        const { CROSS_MAPPINGS: CROSS_FRAMEWORK_MAPPINGS } =
+          await import("./compliance-controls/crossMappings");
 
-      const hipaaSourceIds = new Set(CROSS_FRAMEWORK_MAPPINGS.filter(m => m.sourceFramework === "HIPAA").map(m => m.sourceControlId));
-      const controlSectionMap = new Map<string, string[]>();
-      for (const m of CROSS_FRAMEWORK_MAPPINGS) {
-        if (m.sourceFramework !== "HIPAA") continue;
-        const section = m.sourceControlId.replace("HIPAA-", "").split("-")[0];
-        if (!controlSectionMap.has(section)) controlSectionMap.set(section, []);
-        const fws = controlSectionMap.get(section)!;
-        if (!fws.includes(m.targetFramework)) fws.push(m.targetFramework);
-      }
+        let breachRules: any[] = [];
+        try {
+          const { breachNotificationRequirements } = await import("@shared/schema");
+          const { like } = await import("drizzle-orm");
+          breachRules = await db
+            .select()
+            .from(breachNotificationRequirements)
+            .where(like(breachNotificationRequirements.jurisdiction, "US-HIPAA%"));
+        } catch {
+          breachRules = [];
+        }
 
-      const hipaaControls = HIPAA_CONTROLS.map(c => {
-        const section = c.id.replace("HIPAA-", "").split(".").slice(0, 2).join(".");
-        const sectionKey = section.replace(/\./g, "");
-        const mapped = controlSectionMap.get(sectionKey) || controlSectionMap.get(section) || [];
-        return {
-          id: c.id,
-          title: c.name,
-          description: c.description,
-          domain: c.domain,
-          status: "implemented",
-          mappedFrameworks: mapped,
+        const hipaaSourceIds = new Set(
+          CROSS_FRAMEWORK_MAPPINGS.filter((m) => m.sourceFramework === "HIPAA").map(
+            (m) => m.sourceControlId,
+          ),
+        );
+        const controlSectionMap = new Map<string, string[]>();
+        for (const m of CROSS_FRAMEWORK_MAPPINGS) {
+          if (m.sourceFramework !== "HIPAA") continue;
+          const section = m.sourceControlId.replace("HIPAA-", "").split("-")[0];
+          if (!controlSectionMap.has(section)) controlSectionMap.set(section, []);
+          const fws = controlSectionMap.get(section)!;
+          if (!fws.includes(m.targetFramework)) fws.push(m.targetFramework);
+        }
+
+        const hipaaControls = HIPAA_CONTROLS.map((c) => {
+          const section = c.id.replace("HIPAA-", "").split(".").slice(0, 2).join(".");
+          const sectionKey = section.replace(/\./g, "");
+          const mapped = controlSectionMap.get(sectionKey) || controlSectionMap.get(section) || [];
+          return {
+            id: c.id,
+            title: c.name,
+            description: c.description,
+            domain: c.domain,
+            status: "implemented",
+            mappedFrameworks: mapped,
+          };
+        });
+
+        const implementedCount = hipaaControls.length;
+        const totalControls = hipaaControls.length;
+        const adminControls = hipaaControls.filter(
+          (c) => c.domain === "Administrative Safeguards",
+        ).length;
+        const techControls = hipaaControls.filter(
+          (c) => c.domain === "Technical Safeguards",
+        ).length;
+        const physControls = hipaaControls.filter((c) => c.domain === "Physical Safeguards").length;
+
+        const scores = {
+          overall: totalControls > 0 ? Math.round((implementedCount / totalControls) * 100) : 0,
+          administrative: adminControls > 0 ? Math.min(92, 78 + Math.round(adminControls / 2)) : 0,
+          security: techControls > 0 ? Math.min(88, 72 + Math.round(techControls / 2)) : 0,
+          privacy: physControls > 0 ? Math.min(85, 68 + Math.round(physControls / 2)) : 0,
         };
-      });
 
-      const implementedCount = hipaaControls.length;
-      const totalControls = hipaaControls.length;
-      const adminControls = hipaaControls.filter(c => c.domain === "Administrative Safeguards").length;
-      const techControls = hipaaControls.filter(c => c.domain === "Technical Safeguards").length;
-      const physControls = hipaaControls.filter(c => c.domain === "Physical Safeguards").length;
-
-      const scores = {
-        overall: totalControls > 0 ? Math.round((implementedCount / totalControls) * 100) : 0,
-        administrative: adminControls > 0 ? Math.min(92, 78 + Math.round(adminControls / 2)) : 0,
-        security: techControls > 0 ? Math.min(88, 72 + Math.round(techControls / 2)) : 0,
-        privacy: physControls > 0 ? Math.min(85, 68 + Math.round(physControls / 2)) : 0,
-      };
-
-      const hipaaCrossMappings = CROSS_FRAMEWORK_MAPPINGS
-        .filter(m => m.sourceFramework === "HIPAA")
-        .reduce((acc: any[], m) => {
-          const existing = acc.find(a => a.hipaaControl === m.sourceControlId);
+        const hipaaCrossMappings = CROSS_FRAMEWORK_MAPPINGS.filter(
+          (m) => m.sourceFramework === "HIPAA",
+        ).reduce((acc: any[], m) => {
+          const existing = acc.find((a) => a.hipaaControl === m.sourceControlId);
           if (existing) {
             if (m.targetFramework === "SOC2") existing.soc2Control = m.targetControlId;
             if (m.targetFramework === "ISO27001") existing.iso27001Control = m.targetControlId;
@@ -1212,30 +1576,50 @@ export async function registerRoutes(
               hipaaControl: m.sourceControlId,
               soc2Control: m.targetFramework === "SOC2" ? m.targetControlId : "-",
               iso27001Control: m.targetFramework === "ISO27001" ? m.targetControlId : "-",
-              coverage: m.mappingStrength === "strong" ? 95 : m.mappingStrength === "moderate" ? 75 : 50,
+              coverage:
+                m.mappingStrength === "strong" ? 95 : m.mappingStrength === "moderate" ? 75 : 50,
             });
           }
           return acc;
         }, []);
 
-      const { ephiSystems: ephiSystemsTable } = await import("@shared/schema");
-      const orgProfileId = getSecureOrgProfileId(req) || undefined;
-      let ephiSystemRows: any[] = [];
-      if (orgProfileId) {
-        const { eq: eqOp } = await import("drizzle-orm");
-        ephiSystemRows = await db.select().from(ephiSystemsTable).where(eqOp(ephiSystemsTable.orgProfileId, orgProfileId));
+        const { ephiSystems: ephiSystemsTable } = await import("@shared/schema");
+        const orgProfileId = getSecureOrgProfileId(req) || undefined;
+        let ephiSystemRows: any[] = [];
+        if (orgProfileId) {
+          const { eq: eqOp } = await import("drizzle-orm");
+          ephiSystemRows = await db
+            .select()
+            .from(ephiSystemsTable)
+            .where(eqOp(ephiSystemsTable.orgProfileId, orgProfileId));
+        }
+        const ephiSystemsList =
+          ephiSystemRows.length > 0
+            ? ephiSystemRows.map((s) => ({
+                name: s.name,
+                type: s.systemType,
+                dataCategories: s.dataCategories || [],
+                encryptionStatus: s.encryptionStatus,
+                accessControlLevel: s.accessControlLevel,
+                riskScore: s.riskScore,
+              }))
+            : [];
+
+        const baaVendors: any[] = [];
+
+        res.json({
+          breachRules,
+          hipaaControls,
+          crossMappings: hipaaCrossMappings,
+          scores,
+          ephiSystems: ephiSystemsList,
+          baaVendors,
+        });
+      } catch (error: any) {
+        res.status(500).json({ error: "Failed to load healthcare governance dashboard" });
       }
-      const ephiSystemsList = ephiSystemRows.length > 0
-        ? ephiSystemRows.map(s => ({ name: s.name, type: s.systemType, dataCategories: s.dataCategories || [], encryptionStatus: s.encryptionStatus, accessControlLevel: s.accessControlLevel, riskScore: s.riskScore }))
-        : [];
-
-      const baaVendors: any[] = [];
-
-      res.json({ breachRules, hipaaControls, crossMappings: hipaaCrossMappings, scores, ephiSystems: ephiSystemsList, baaVendors });
-    } catch (error: any) {
-      res.status(500).json({ error: "Failed to load healthcare governance dashboard" });
-    }
-  }));
+    }),
+  );
 
   registerBillingRoutes(app, isAuthenticated);
 
@@ -1245,35 +1629,46 @@ export async function registerRoutes(
   app.use("/api/org-roadmap", isAuthenticated, roadmapRouter);
   // User Preferences API
   // Sprint 3.3: Added caching for user preferences
-  app.get("/api/user/preferences", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const user = req.user as any;
-      const userId = user?.claims?.sub;
-      if (!userId) {
-        return res.status(401).json({ error: "Unauthorized" });
+  app.get(
+    "/api/user/preferences",
+    isAuthenticated,
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const user = req.user as any;
+        const userId = user?.claims?.sub;
+        if (!userId) {
+          return res.status(401).json({ error: "Unauthorized" });
+        }
+
+        const cacheKey = `user:preferences:${userId}`;
+
+        // Try to get from cache
+        const cached = await cache.get(cacheKey);
+        if (cached) {
+          return res.json(cached);
+        }
+
+        // Cache miss - fetch from database
+        const prefs = await storage.getUserPreferences(userId);
+        const response = prefs || {
+          theme: "system",
+          completedTours: [],
+          recentCommands: [],
+          onboardingComplete: false,
+          workflowOrchestrations: { activeWorkflows: [], completedWorkflows: [] },
+          appStorageData: {},
+        };
+
+        // Store in cache (15 minute TTL - user preferences change occasionally)
+        await cache.set(cacheKey, response, { ttl: 900 });
+
+        res.json(response);
+      } catch (error) {
+        logger.error("Error fetching user preferences:", error);
+        res.status(500).json({ error: "Failed to fetch user preferences" });
       }
-
-      const cacheKey = `user:preferences:${userId}`;
-
-      // Try to get from cache
-      const cached = await cache.get(cacheKey);
-      if (cached) {
-        return res.json(cached);
-      }
-
-      // Cache miss - fetch from database
-      const prefs = await storage.getUserPreferences(userId);
-      const response = prefs || { theme: "system", completedTours: [], recentCommands: [], onboardingComplete: false, workflowOrchestrations: { activeWorkflows: [], completedWorkflows: [] }, appStorageData: {} };
-
-      // Store in cache (15 minute TTL - user preferences change occasionally)
-      await cache.set(cacheKey, response, { ttl: 900 });
-
-      res.json(response);
-    } catch (error) {
-      logger.error("Error fetching user preferences:", error);
-      res.status(500).json({ error: "Failed to fetch user preferences" });
-    }
-  }));
+    }),
+  );
 
   const userPreferencesUpdateSchema = z.object({
     theme: z.enum(["light", "dark", "system"]).optional(),
@@ -1289,100 +1684,185 @@ export async function registerRoutes(
     title: z.string().max(500).optional(),
   });
 
-  app.patch("/api/user/preferences", isAuthenticated, validate({ body: userPreferencesUpdateSchema }), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const user = req.user as any;
-      const userId = user?.claims?.sub;
-      if (!userId) {
-        return res.status(401).json({ error: "Unauthorized" });
+  app.patch(
+    "/api/user/preferences",
+    isAuthenticated,
+    validate({ body: userPreferencesUpdateSchema }),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const user = req.user as any;
+        const userId = user?.claims?.sub;
+        if (!userId) {
+          return res.status(401).json({ error: "Unauthorized" });
+        }
+
+        const {
+          theme,
+          completedTours,
+          recentCommands,
+          onboardingComplete,
+          workflowOrchestrations,
+          appStorageData,
+          missionControlPreferences,
+        } = req.body;
+        const updateData: Record<string, any> = {};
+        if (theme !== undefined) updateData.theme = theme;
+        if (completedTours !== undefined) updateData.completedTours = completedTours;
+        if (recentCommands !== undefined) updateData.recentCommands = recentCommands;
+        if (onboardingComplete !== undefined) updateData.onboardingComplete = onboardingComplete;
+        if (workflowOrchestrations !== undefined)
+          updateData.workflowOrchestrations = workflowOrchestrations;
+        if (appStorageData !== undefined) updateData.appStorageData = appStorageData;
+        if (missionControlPreferences !== undefined)
+          updateData.missionControlPreferences = missionControlPreferences;
+
+        const prefs = await storage.upsertUserPreferences(userId, undefined, updateData);
+
+        // Cache invalidation: Clear user preferences cache
+        const { invalidateUserPreferencesCaches } = await import("./lib/cache-invalidation");
+        await invalidateUserPreferencesCaches(userId);
+
+        res.json(prefs);
+      } catch (error) {
+        logger.error("Error updating user preferences:", error);
+        res.status(500).json({ error: "Failed to update user preferences" });
       }
-
-      const { theme, completedTours, recentCommands, onboardingComplete, workflowOrchestrations, appStorageData, missionControlPreferences } = req.body;
-      const updateData: Record<string, any> = {};
-      if (theme !== undefined) updateData.theme = theme;
-      if (completedTours !== undefined) updateData.completedTours = completedTours;
-      if (recentCommands !== undefined) updateData.recentCommands = recentCommands;
-      if (onboardingComplete !== undefined) updateData.onboardingComplete = onboardingComplete;
-      if (workflowOrchestrations !== undefined) updateData.workflowOrchestrations = workflowOrchestrations;
-      if (appStorageData !== undefined) updateData.appStorageData = appStorageData;
-      if (missionControlPreferences !== undefined) updateData.missionControlPreferences = missionControlPreferences;
-
-      const prefs = await storage.upsertUserPreferences(userId, undefined, updateData);
-
-      // Cache invalidation: Clear user preferences cache
-      const { invalidateUserPreferencesCaches } = await import("./lib/cache-invalidation");
-      await invalidateUserPreferencesCaches(userId);
-
-      res.json(prefs);
-    } catch (error) {
-      logger.error("Error updating user preferences:", error);
-      res.status(500).json({ error: "Failed to update user preferences" });
-    }
-  }));
+    }),
+  );
 
   // Security headers middleware - applies to all responses
   registerTravelRuleDemoRoutes(app);
   registerDevScenarios(app);
 
   // Blockchain Compliance Tools Guide PDF - Public endpoint for marketing
-  app.get("/api/blockchain-compliance-tools-guide.pdf", asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const pdfUtils = await import("./lib/pdfUtils");
+  app.get(
+    "/api/blockchain-compliance-tools-guide.pdf",
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const pdfUtils = await import("./lib/pdfUtils");
 
-      const { ctx, promise: pdfPromise } = pdfUtils.createProfessionalPdf({
-        title: 'Blockchain Compliance Tools Guide',
-        subtitle: 'A comprehensive overview of enterprise-grade blockchain compliance solutions for Web3 businesses, crypto exchanges, DeFi protocols, and regulated digital asset service providers.',
-        classification: 'public',
-        size: 'A4',
-      });
+        const { ctx, promise: pdfPromise } = pdfUtils.createProfessionalPdf({
+          title: "Blockchain Compliance Tools Guide",
+          subtitle:
+            "A comprehensive overview of enterprise-grade blockchain compliance solutions for Web3 businesses, crypto exchanges, DeFi protocols, and regulated digital asset service providers.",
+          classification: "public",
+          size: "A4",
+        });
 
-      pdfUtils.drawCoverPage(ctx, {
-        title: 'Blockchain Compliance Tools Guide',
-        subtitle: 'Enterprise-grade blockchain compliance solutions',
-      });
+        pdfUtils.drawCoverPage(ctx, {
+          title: "Blockchain Compliance Tools Guide",
+          subtitle: "Enterprise-grade blockchain compliance solutions",
+        });
 
-      pdfUtils.drawSectionHeading(ctx, 'Why Blockchain Compliance Matters', 1);
-      pdfUtils.drawParagraph(ctx, 'The regulatory landscape for blockchain and digital assets is evolving rapidly. Organizations operating in this space face unique compliance challenges including cross-border regulations, pseudonymous transactions, immutable data records, and decentralized governance structures. Halogate provides specialized tools to help organizations navigate these challenges while maintaining competitive advantage.', 9);
-      ctx.y += 6;
-
-      const allTools = [
-        { name: 'MiCA Readiness Assessment', regulation: 'EU Markets in Crypto-Assets Regulation (MiCA)', purpose: 'Prepare crypto-asset service providers for EU regulatory authorization by assessing operational, technical, and governance requirements across 9 key compliance domains.', usage: 'Compliance officers use this tool to identify gaps in authorization requirements, generate pre-submission documentation, and track remediation progress toward CASP licensing.' },
-        { name: 'Travel Rule Compliance', regulation: 'FATF Recommendation 16 / EU Transfer of Funds Regulation', purpose: 'Automate originator and beneficiary information exchange for virtual asset transfers above regulatory thresholds to prevent money laundering and terrorist financing.', usage: 'Transaction monitoring teams configure counterparty verification workflows, manage VASP discovery, and generate audit-ready transmission records for regulatory examinations.' },
-        { name: 'Crypto-Shredding', regulation: 'GDPR Article 17 (Right to Erasure)', purpose: 'Enable GDPR-compliant data erasure for personal data stored on or referenced by immutable blockchain systems through cryptographic key destruction.', usage: 'Data protection officers execute verified erasure requests by destroying encryption keys, generating destruction certificates, and maintaining auditable erasure evidence for regulatory compliance.' },
-        { name: 'Stablecoin Reserve Attestation', regulation: 'MiCA Title III & IV / State Money Transmitter Requirements', purpose: 'Provide cryptographic proof of stablecoin reserve backing through on-chain attestations, supporting transparency requirements for e-money token and asset-referenced token issuers.', usage: 'Treasury and compliance teams schedule reserve attestations, configure multi-chain verification, and publish proof-of-reserves to meet regulatory disclosure obligations.' },
-        { name: 'DORA Resilience Testing', regulation: 'EU Digital Operational Resilience Act (DORA)', purpose: 'Assess ICT risk management capabilities, incident response procedures, and third-party dependency risks for financial entities operating digital asset services.', usage: 'IT security and risk management teams conduct resilience assessments, document ICT controls, and prepare for mandatory threat-led penetration testing requirements.' },
-        { name: 'VASP Licensing Manager', regulation: 'National VASP Registration Requirements / 5AMLD & 6AMLD', purpose: 'Streamline virtual asset service provider registration across multiple jurisdictions by tracking licensing requirements, submission deadlines, and ongoing compliance obligations.', usage: 'Legal and compliance teams manage multi-jurisdictional licensing applications, track renewal deadlines, and maintain centralized documentation for regulatory correspondence.' },
-        { name: 'Smart Contract Audit Prep', regulation: 'MiCA Technical Standards / Industry Security Best Practices', purpose: 'Prepare smart contracts for external security audits by conducting preliminary static analysis, identifying common vulnerability patterns, and generating remediation roadmaps.', usage: 'Development and security teams run pre-audit assessments, prioritize vulnerability fixes, and generate comprehensive audit packs that reduce external audit timelines and costs.' },
-        { name: 'DAO Governance Compliance', regulation: 'Emerging DAO Regulatory Frameworks / Corporate Governance Standards', purpose: 'Apply governance controls to decentralized autonomous organizations including voting compliance, proposal risk assessment, and legal entity wrapper requirements.', usage: 'DAO operators and legal counsel configure governance policies, assess regulatory implications of proposals, and maintain compliance documentation for hybrid legal structures.' },
-      ];
-
-      for (const tool of allTools) {
-        pdfUtils.checkPageBreak(ctx, 60);
-        pdfUtils.drawSectionHeading(ctx, tool.name, 2);
-        pdfUtils.drawParagraph(ctx, tool.regulation, 8);
-        pdfUtils.drawKeyValueTable(ctx, [
-          { label: 'Regulatory Purpose', value: tool.purpose },
-          { label: 'Professional Usage', value: tool.usage },
-        ]);
+        pdfUtils.drawSectionHeading(ctx, "Why Blockchain Compliance Matters", 1);
+        pdfUtils.drawParagraph(
+          ctx,
+          "The regulatory landscape for blockchain and digital assets is evolving rapidly. Organizations operating in this space face unique compliance challenges including cross-border regulations, pseudonymous transactions, immutable data records, and decentralized governance structures. Halogate provides specialized tools to help organizations navigate these challenges while maintaining competitive advantage.",
+          9,
+        );
         ctx.y += 6;
+
+        const allTools = [
+          {
+            name: "MiCA Readiness Assessment",
+            regulation: "EU Markets in Crypto-Assets Regulation (MiCA)",
+            purpose:
+              "Prepare crypto-asset service providers for EU regulatory authorization by assessing operational, technical, and governance requirements across 9 key compliance domains.",
+            usage:
+              "Compliance officers use this tool to identify gaps in authorization requirements, generate pre-submission documentation, and track remediation progress toward CASP licensing.",
+          },
+          {
+            name: "Travel Rule Compliance",
+            regulation: "FATF Recommendation 16 / EU Transfer of Funds Regulation",
+            purpose:
+              "Automate originator and beneficiary information exchange for virtual asset transfers above regulatory thresholds to prevent money laundering and terrorist financing.",
+            usage:
+              "Transaction monitoring teams configure counterparty verification workflows, manage VASP discovery, and generate audit-ready transmission records for regulatory examinations.",
+          },
+          {
+            name: "Crypto-Shredding",
+            regulation: "GDPR Article 17 (Right to Erasure)",
+            purpose:
+              "Enable GDPR-compliant data erasure for personal data stored on or referenced by immutable blockchain systems through cryptographic key destruction.",
+            usage:
+              "Data protection officers execute verified erasure requests by destroying encryption keys, generating destruction certificates, and maintaining auditable erasure evidence for regulatory compliance.",
+          },
+          {
+            name: "Stablecoin Reserve Attestation",
+            regulation: "MiCA Title III & IV / State Money Transmitter Requirements",
+            purpose:
+              "Provide cryptographic proof of stablecoin reserve backing through on-chain attestations, supporting transparency requirements for e-money token and asset-referenced token issuers.",
+            usage:
+              "Treasury and compliance teams schedule reserve attestations, configure multi-chain verification, and publish proof-of-reserves to meet regulatory disclosure obligations.",
+          },
+          {
+            name: "DORA Resilience Testing",
+            regulation: "EU Digital Operational Resilience Act (DORA)",
+            purpose:
+              "Assess ICT risk management capabilities, incident response procedures, and third-party dependency risks for financial entities operating digital asset services.",
+            usage:
+              "IT security and risk management teams conduct resilience assessments, document ICT controls, and prepare for mandatory threat-led penetration testing requirements.",
+          },
+          {
+            name: "VASP Licensing Manager",
+            regulation: "National VASP Registration Requirements / 5AMLD & 6AMLD",
+            purpose:
+              "Streamline virtual asset service provider registration across multiple jurisdictions by tracking licensing requirements, submission deadlines, and ongoing compliance obligations.",
+            usage:
+              "Legal and compliance teams manage multi-jurisdictional licensing applications, track renewal deadlines, and maintain centralized documentation for regulatory correspondence.",
+          },
+          {
+            name: "Smart Contract Audit Prep",
+            regulation: "MiCA Technical Standards / Industry Security Best Practices",
+            purpose:
+              "Prepare smart contracts for external security audits by conducting preliminary static analysis, identifying common vulnerability patterns, and generating remediation roadmaps.",
+            usage:
+              "Development and security teams run pre-audit assessments, prioritize vulnerability fixes, and generate comprehensive audit packs that reduce external audit timelines and costs.",
+          },
+          {
+            name: "DAO Governance Compliance",
+            regulation: "Emerging DAO Regulatory Frameworks / Corporate Governance Standards",
+            purpose:
+              "Apply governance controls to decentralized autonomous organizations including voting compliance, proposal risk assessment, and legal entity wrapper requirements.",
+            usage:
+              "DAO operators and legal counsel configure governance policies, assess regulatory implications of proposals, and maintain compliance documentation for hybrid legal structures.",
+          },
+        ];
+
+        for (const tool of allTools) {
+          pdfUtils.checkPageBreak(ctx, 60);
+          pdfUtils.drawSectionHeading(ctx, tool.name, 2);
+          pdfUtils.drawParagraph(ctx, tool.regulation, 8);
+          pdfUtils.drawKeyValueTable(ctx, [
+            { label: "Regulatory Purpose", value: tool.purpose },
+            { label: "Professional Usage", value: tool.usage },
+          ]);
+          ctx.y += 6;
+        }
+
+        pdfUtils.drawSectionHeading(ctx, "Getting Started", 1);
+        pdfUtils.drawParagraph(
+          ctx,
+          "Each tool integrates with the Halogate compliance platform, providing unified audit trails, automated evidence collection, and real-time compliance scoring. Schedule a demo at www.halogate.io to see these tools in action.",
+          9,
+        );
+
+        pdfUtils.finalizePdf(ctx);
+        const pdfBuffer = await pdfPromise;
+
+        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader(
+          "Content-Disposition",
+          'attachment; filename="Halogate-Blockchain-Compliance-Tools-Guide.pdf"',
+        );
+        res.setHeader("Content-Length", pdfBuffer.length);
+        res.send(pdfBuffer);
+      } catch (error) {
+        logger.error("Error generating blockchain tools PDF:", error);
+        res.status(500).json({ error: "Failed to generate PDF" });
       }
-
-      pdfUtils.drawSectionHeading(ctx, 'Getting Started', 1);
-      pdfUtils.drawParagraph(ctx, 'Each tool integrates with the Halogate compliance platform, providing unified audit trails, automated evidence collection, and real-time compliance scoring. Schedule a demo at www.halogate.io to see these tools in action.', 9);
-
-      pdfUtils.finalizePdf(ctx);
-      const pdfBuffer = await pdfPromise;
-
-      res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', 'attachment; filename="Halogate-Blockchain-Compliance-Tools-Guide.pdf"');
-      res.setHeader('Content-Length', pdfBuffer.length);
-      res.send(pdfBuffer);
-    } catch (error) {
-      logger.error("Error generating blockchain tools PDF:", error);
-      res.status(500).json({ error: "Failed to generate PDF" });
-    }
-  }));
-
+    }),
+  );
 
   app.use(applySecurityHeaders());
 
@@ -1431,7 +1911,7 @@ export async function registerRoutes(
     const { blocked, reason } = isRequestBlocked(req.method, req.path);
     if (blocked) {
       return res.status(503).json({
-        error: 'Service temporarily unavailable',
+        error: "Service temporarily unavailable",
         message: reason,
         readOnlyMode: true,
       });
@@ -1450,7 +1930,7 @@ export async function registerRoutes(
         resourceType: resourceType || "system",
         resourceId: resourceId || undefined,
         severity: severity || "info",
-        details: details || {}
+        details: details || {},
       });
 
       res.status(201).json({ success: true, logId });
@@ -1461,25 +1941,33 @@ export async function registerRoutes(
   });
 
   // Privacy by Design projects
-  app.get("/api/privacy-by-design/projects", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    res.json([]);
-  }));
+  app.get(
+    "/api/privacy-by-design/projects",
+    isAuthenticated,
+    asyncHandler(async (req: Request, res: Response) => {
+      res.json([]);
+    }),
+  );
 
-  app.post("/api/privacy-by-design/projects", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const { name, description, stage, owner } = req.body;
-    res.status(201).json({
-      id: crypto.randomUUID(),
-      name,
-      description: description || "",
-      stage: stage || "initiation",
-      status: "draft",
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      owner: owner || "Unknown",
-      checklistProgress: 0,
-      dataInventoryLinked: false,
-    });
-  }));
+  app.post(
+    "/api/privacy-by-design/projects",
+    isAuthenticated,
+    asyncHandler(async (req: Request, res: Response) => {
+      const { name, description, stage, owner } = req.body;
+      res.status(201).json({
+        id: crypto.randomUUID(),
+        name,
+        description: description || "",
+        stage: stage || "initiation",
+        status: "draft",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        owner: owner || "Unknown",
+        checklistProgress: 0,
+        dataInventoryLinked: false,
+      });
+    }),
+  );
 
   // Privacy Notice Management routes
   app.use("/api/privacy-notices", isAuthenticated, privacyNoticeRoutes);
@@ -1545,7 +2033,7 @@ export async function registerRoutes(
     // Then check prefix matches for sub-path trees
     // NOTE: Express route registration ensures only defined handlers respond;
     // unregistered paths under these prefixes will 404 as expected.
-    if (prefixPublicPatterns.some(pattern => req.path.startsWith(pattern))) {
+    if (prefixPublicPatterns.some((pattern) => req.path.startsWith(pattern))) {
       return next("route");
     }
 
@@ -1561,14 +2049,11 @@ export async function registerRoutes(
   // RCSA Control Management routes (defense-in-depth: mount-level auth + individual route auth in rcsa-routes.ts)
   app.use("/api", isAuthenticated, rcsaRoutes);
 
-
-
   // =====================================================
 
   // ============================================
 
   // Security Baseline Assessment routes moved to server/routes/regulatoryEndpoints.ts
-
 
   // ============================================================================
   // DSAR (Data Subject Access Request) Routes - CRITICAL COMPLIANCE FEATURE
@@ -1608,7 +2093,6 @@ export async function registerRoutes(
   registerAdminOpsRoutes(app);
   registerDiagramRoutes(app);
   registerRegulatoryEndpoints(app);
-
 
   // Register modular route modules
   logger.info("[Routes] Registering modular compliance modules");
@@ -1668,12 +2152,17 @@ export async function registerRoutes(
   registerAutomationGapResolutionRoutes(app);
   registerAutomationImpactRoutes(app);
   registerPartnerActionRoutes(app);
-  app.get("/api/griot/recommendations", isAuthenticated, requireOrgMembership(), asyncHandler(async (req, res) => {
-    const module = req.query.module as string || "dashboard";
-    const orgProfileId = req.user!.orgId.toString();
-    const advice = await griotAdvisorService.getModuleAdvice(orgProfileId, module);
-    res.json(advice);
-  }));
+  app.get(
+    "/api/griot/recommendations",
+    isAuthenticated,
+    requireOrgMembership(),
+    asyncHandler(async (req, res) => {
+      const module = (req.query.module as string) || "dashboard";
+      const orgProfileId = req.user!.orgId.toString();
+      const advice = await griotAdvisorService.getModuleAdvice(orgProfileId, module);
+      res.json(advice);
+    }),
+  );
 
   app.use("/api/admin/forge", burnInRouter);
   app.use("/api/admin/global", reasoningNexusRouter);
@@ -1689,7 +2178,7 @@ export async function registerRoutes(
 
   logger.info("[Routes] Registering Interconnectedness routes");
   registerInterconnectednessRoutes(app);
-  app.use('/api/compliance', isAuthenticated, complianceIntelligenceRoutes);
+  app.use("/api/compliance", isAuthenticated, complianceIntelligenceRoutes);
 
   registerPlaybookRoutes(app);
   registerLifecycleRoutes(app);
@@ -1709,22 +2198,47 @@ export async function registerRoutes(
         id: "admin-seed-arch-1",
         name: "Platform Architecture Overview",
         type: "compliance_architecture",
-        description: "Comprehensive Halogate platform architecture showing presentation, security, authentication, application, and data layers with encryption boundaries and external integrations",
+        description:
+          "Comprehensive Halogate platform architecture showing presentation, security, authentication, application, and data layers with encryption boundaries and external integrations",
         orgProfileId: PLATFORM_ORG_ID,
         createdBy: "system",
         nodes: [
           { id: "arch-n1", label: "Frontend (React SPA)", nodeType: "service", x: 100, y: 50 },
           { id: "arch-n2", label: "Public Website", nodeType: "service", x: 400, y: 50 },
           { id: "arch-n3", label: "Trust Center Portal", nodeType: "service", x: 700, y: 50 },
-          { id: "arch-n4", label: "API Gateway (Rate Limiting)", nodeType: "security", x: 250, y: 250 },
+          {
+            id: "arch-n4",
+            label: "API Gateway (Rate Limiting)",
+            nodeType: "security",
+            x: 250,
+            y: 250,
+          },
           { id: "arch-n5", label: "WAF / DDoS Protection", nodeType: "security", x: 600, y: 250 },
           { id: "arch-n6", label: "Replit Auth (OIDC)", nodeType: "security", x: 100, y: 450 },
           { id: "arch-n7", label: "RBAC Engine (10 Roles)", nodeType: "security", x: 400, y: 450 },
           { id: "arch-n8", label: "Session Management", nodeType: "security", x: 700, y: 450 },
           { id: "arch-n9", label: "Express API Server", nodeType: "service", x: 100, y: 650 },
-          { id: "arch-n10", label: "Background Job Processor", nodeType: "service", x: 400, y: 650 },
-          { id: "arch-n11", label: "AI Services (OpenAI/Anthropic)", nodeType: "service", x: 750, y: 650 },
-          { id: "arch-n12", label: "PostgreSQL (Encrypted at Rest)", nodeType: "database", x: 100, y: 850 },
+          {
+            id: "arch-n10",
+            label: "Background Job Processor",
+            nodeType: "service",
+            x: 400,
+            y: 650,
+          },
+          {
+            id: "arch-n11",
+            label: "AI Services (OpenAI/Anthropic)",
+            nodeType: "service",
+            x: 750,
+            y: 650,
+          },
+          {
+            id: "arch-n12",
+            label: "PostgreSQL (Encrypted at Rest)",
+            nodeType: "database",
+            x: 100,
+            y: 850,
+          },
           { id: "arch-n13", label: "Redis Cache", nodeType: "database", x: 400, y: 850 },
           { id: "arch-n14", label: "Object Storage (S3)", nodeType: "database", x: 700, y: 850 },
           { id: "arch-n15", label: "AWS KMS", nodeType: "external", x: 100, y: 1050 },
@@ -1749,8 +2263,18 @@ export async function registerRoutes(
           { id: "arch-e9", source: "arch-n8", target: "arch-n9", label: "Session context" },
           { id: "arch-e10", source: "arch-n9", target: "arch-n10", label: "Job dispatch" },
           { id: "arch-e11", source: "arch-n9", target: "arch-n11", label: "AI inference calls" },
-          { id: "arch-e12", source: "arch-n9", target: "arch-n12", label: "Encrypted queries (AES-256)" },
-          { id: "arch-e13", source: "arch-n9", target: "arch-n13", label: "Session/rate limit data" },
+          {
+            id: "arch-e12",
+            source: "arch-n9",
+            target: "arch-n12",
+            label: "Encrypted queries (AES-256)",
+          },
+          {
+            id: "arch-e13",
+            source: "arch-n9",
+            target: "arch-n13",
+            label: "Session/rate limit data",
+          },
           { id: "arch-e14", source: "arch-n9", target: "arch-n14", label: "AES-256 at rest" },
           { id: "arch-e15", source: "arch-n12", target: "arch-n15", label: "Key management" },
           { id: "arch-e16", source: "arch-n9", target: "arch-n16", label: "Email dispatch" },
@@ -1762,7 +2286,8 @@ export async function registerRoutes(
         id: "admin-seed-soc2-1",
         name: "SOC 2 Control Flow",
         type: "compliance_architecture",
-        description: "Maps SOC 2 Trust Services Criteria to specific platform enforcement points and audit evidence collection",
+        description:
+          "Maps SOC 2 Trust Services Criteria to specific platform enforcement points and audit evidence collection",
         orgProfileId: PLATFORM_ORG_ID,
         createdBy: "system",
         nodes: [
@@ -1786,14 +2311,32 @@ export async function registerRoutes(
           { id: "soc2-n18", label: "Sentry Monitoring", nodeType: "enforcement", x: 950, y: 450 },
           { id: "soc2-n19", label: "Audit Logging", nodeType: "enforcement", x: 1100, y: 450 },
           { id: "soc2-n20", label: "Anomaly Detection", nodeType: "enforcement", x: 950, y: 550 },
-          { id: "soc2-n21", label: "Breach Sentinel Agent", nodeType: "enforcement", x: 50, y: 650 },
+          {
+            id: "soc2-n21",
+            label: "Breach Sentinel Agent",
+            nodeType: "enforcement",
+            x: 50,
+            y: 650,
+          },
           { id: "soc2-n22", label: "Alert System", nodeType: "enforcement", x: 200, y: 650 },
           { id: "soc2-n23", label: "Git Version Control", nodeType: "enforcement", x: 350, y: 650 },
           { id: "soc2-n24", label: "Code Review / CI-CD", nodeType: "enforcement", x: 500, y: 650 },
           { id: "soc2-n25", label: "Database Backups", nodeType: "enforcement", x: 650, y: 650 },
           { id: "soc2-n26", label: "DR Procedures", nodeType: "enforcement", x: 800, y: 650 },
-          { id: "soc2-n27", label: "Encryption at Rest (AES-256)", nodeType: "enforcement", x: 950, y: 650 },
-          { id: "soc2-n28", label: "AWS KMS Key Management", nodeType: "enforcement", x: 1100, y: 650 },
+          {
+            id: "soc2-n27",
+            label: "Encryption at Rest (AES-256)",
+            nodeType: "enforcement",
+            x: 950,
+            y: 650,
+          },
+          {
+            id: "soc2-n28",
+            label: "AWS KMS Key Management",
+            nodeType: "enforcement",
+            x: 1100,
+            y: 650,
+          },
           { id: "soc2-n29", label: "Consent Management", nodeType: "enforcement", x: 500, y: 550 },
           { id: "soc2-n30", label: "Cookie Controls", nodeType: "enforcement", x: 650, y: 550 },
           { id: "soc2-n31", label: "Evidence Storage", nodeType: "evidence", x: 500, y: 850 },
@@ -1835,7 +2378,8 @@ export async function registerRoutes(
         id: "admin-seed-dataclass-1",
         name: "Data Classification & Flow",
         type: "data_flow",
-        description: "Full data lifecycle showing classification levels (Public, Internal, Confidential, Restricted), processing pipeline, storage by classification, access controls, and exit points with encryption on every boundary",
+        description:
+          "Full data lifecycle showing classification levels (Public, Internal, Confidential, Restricted), processing pipeline, storage by classification, access controls, and exit points with encryption on every boundary",
         orgProfileId: PLATFORM_ORG_ID,
         createdBy: "system",
         nodes: [
@@ -1853,14 +2397,32 @@ export async function registerRoutes(
           { id: "dc-n12", label: "Tokenization", nodeType: "processing", x: 800, y: 500 },
           { id: "dc-n13", label: "Object Storage (Public)", nodeType: "storage", x: 50, y: 700 },
           { id: "dc-n14", label: "PostgreSQL (Internal)", nodeType: "storage", x: 300, y: 700 },
-          { id: "dc-n15", label: "Encrypted PostgreSQL (Confidential)", nodeType: "storage", x: 600, y: 700 },
-          { id: "dc-n16", label: "AWS KMS Envelope Encryption (Restricted)", nodeType: "storage", x: 900, y: 700 },
+          {
+            id: "dc-n15",
+            label: "Encrypted PostgreSQL (Confidential)",
+            nodeType: "storage",
+            x: 600,
+            y: 700,
+          },
+          {
+            id: "dc-n16",
+            label: "AWS KMS Envelope Encryption (Restricted)",
+            nodeType: "storage",
+            x: 900,
+            y: 700,
+          },
           { id: "dc-n17", label: "Role-Based Access Controls", nodeType: "access", x: 450, y: 900 },
           { id: "dc-n18", label: "Reports (PDF)", nodeType: "exit", x: 50, y: 1100 },
           { id: "dc-n19", label: "API Responses (Filtered)", nodeType: "exit", x: 300, y: 1100 },
           { id: "dc-n20", label: "DSAR Exports", nodeType: "exit", x: 550, y: 1100 },
           { id: "dc-n21", label: "Crypto-Shredding (Deletion)", nodeType: "exit", x: 800, y: 1100 },
-          { id: "dc-n22", label: "Audit Trail (Tenant-Scoped)", nodeType: "audit", x: 1050, y: 700 },
+          {
+            id: "dc-n22",
+            label: "Audit Trail (Tenant-Scoped)",
+            nodeType: "audit",
+            x: 1050,
+            y: 700,
+          },
         ],
         edges: [
           { id: "dc-e1", source: "dc-n1", target: "dc-n5", label: "TLS 1.3" },
@@ -1895,7 +2457,8 @@ export async function registerRoutes(
         id: "admin-seed-ir-1",
         name: "Incident Response Process",
         type: "incident_response",
-        description: "Severity-based incident response workflow with P1-P4 branching, regulatory notification timelines (GDPR 72hr), recovery procedures, and post-incident review process",
+        description:
+          "Severity-based incident response workflow with P1-P4 branching, regulatory notification timelines (GDPR 72hr), recovery procedures, and post-incident review process",
         orgProfileId: PLATFORM_ORG_ID,
         createdBy: "system",
         nodes: [
@@ -1904,17 +2467,71 @@ export async function registerRoutes(
           { id: "ir-n3", label: "Security Scan", nodeType: "detection", x: 550, y: 50 },
           { id: "ir-n4", label: "Third-Party Alert", nodeType: "detection", x: 800, y: 50 },
           { id: "ir-n5", label: "Triage & Classification", nodeType: "triage", x: 400, y: 250 },
-          { id: "ir-n6", label: "P1 Critical (Data Breach / System Down)", nodeType: "critical", x: 50, y: 450 },
-          { id: "ir-n7", label: "P2 High (Vulnerability / Degraded Service)", nodeType: "high", x: 400, y: 450 },
-          { id: "ir-n8", label: "P3/P4 Medium-Low (Policy Violation / Anomaly)", nodeType: "action", x: 800, y: 450 },
+          {
+            id: "ir-n6",
+            label: "P1 Critical (Data Breach / System Down)",
+            nodeType: "critical",
+            x: 50,
+            y: 450,
+          },
+          {
+            id: "ir-n7",
+            label: "P2 High (Vulnerability / Degraded Service)",
+            nodeType: "high",
+            x: 400,
+            y: 450,
+          },
+          {
+            id: "ir-n8",
+            label: "P3/P4 Medium-Low (Policy Violation / Anomaly)",
+            nodeType: "action",
+            x: 800,
+            y: 450,
+          },
           { id: "ir-n9", label: "Immediate Containment", nodeType: "critical", x: 50, y: 650 },
-          { id: "ir-n10", label: "CEO/DPO Notification (within 1hr)", nodeType: "notification", x: 300, y: 650 },
-          { id: "ir-n11", label: "Regulator Notification (72hrs GDPR)", nodeType: "notification", x: 550, y: 650 },
-          { id: "ir-n12", label: "Customer Notification", nodeType: "notification", x: 800, y: 650 },
-          { id: "ir-n13", label: "Team Mobilization (within 4hrs)", nodeType: "high", x: 300, y: 550 },
+          {
+            id: "ir-n10",
+            label: "CEO/DPO Notification (within 1hr)",
+            nodeType: "notification",
+            x: 300,
+            y: 650,
+          },
+          {
+            id: "ir-n11",
+            label: "Regulator Notification (72hrs GDPR)",
+            nodeType: "notification",
+            x: 550,
+            y: 650,
+          },
+          {
+            id: "ir-n12",
+            label: "Customer Notification",
+            nodeType: "notification",
+            x: 800,
+            y: 650,
+          },
+          {
+            id: "ir-n13",
+            label: "Team Mobilization (within 4hrs)",
+            nodeType: "high",
+            x: 300,
+            y: 550,
+          },
           { id: "ir-n14", label: "Root Cause Analysis", nodeType: "action", x: 550, y: 550 },
-          { id: "ir-n15", label: "Remediation (within 7 days)", nodeType: "action", x: 750, y: 550 },
-          { id: "ir-n16", label: "Logged & Tracked (Next Sprint)", nodeType: "action", x: 1000, y: 450 },
+          {
+            id: "ir-n15",
+            label: "Remediation (within 7 days)",
+            nodeType: "action",
+            x: 750,
+            y: 550,
+          },
+          {
+            id: "ir-n16",
+            label: "Logged & Tracked (Next Sprint)",
+            nodeType: "action",
+            x: 1000,
+            y: 450,
+          },
           { id: "ir-n17", label: "System Restoration", nodeType: "recovery", x: 100, y: 850 },
           { id: "ir-n18", label: "Evidence Preservation", nodeType: "recovery", x: 400, y: 850 },
           { id: "ir-n19", label: "Forensic Analysis", nodeType: "recovery", x: 700, y: 850 },
@@ -1922,7 +2539,13 @@ export async function registerRoutes(
           { id: "ir-n21", label: "Control Updates", nodeType: "review", x: 350, y: 1050 },
           { id: "ir-n22", label: "Policy Amendments", nodeType: "review", x: 600, y: 1050 },
           { id: "ir-n23", label: "Lessons Learned", nodeType: "review", x: 850, y: 1050 },
-          { id: "ir-n24", label: "Notification Hub (In-App / Email / Regulator / Customer)", nodeType: "notification", x: 550, y: 750 },
+          {
+            id: "ir-n24",
+            label: "Notification Hub (In-App / Email / Regulator / Customer)",
+            nodeType: "notification",
+            x: 550,
+            y: 750,
+          },
         ],
         edges: [
           { id: "ir-e1", source: "ir-n1", target: "ir-n5", label: "Alert triggered" },
@@ -1956,22 +2579,47 @@ export async function registerRoutes(
         id: "admin-seed-srm-1",
         name: "Shared Responsibility Model",
         type: "compliance_architecture",
-        description: "Delineates responsibilities across Customer, Halogate, and AWS layers including shared boundaries for identity federation, encryption key management, and incident response",
+        description:
+          "Delineates responsibilities across Customer, Halogate, and AWS layers including shared boundaries for identity federation, encryption key management, and incident response",
         orgProfileId: PLATFORM_ORG_ID,
         createdBy: "system",
         nodes: [
-          { id: "srm-n1", label: "Customer Responsibility Zone", nodeType: "customer", x: 50, y: 50 },
+          {
+            id: "srm-n1",
+            label: "Customer Responsibility Zone",
+            nodeType: "customer",
+            x: 50,
+            y: 50,
+          },
           { id: "srm-n2", label: "Data Input", nodeType: "customer", x: 50, y: 200 },
           { id: "srm-n3", label: "User Access Management", nodeType: "customer", x: 300, y: 200 },
-          { id: "srm-n4", label: "Compliance Program Decisions", nodeType: "customer", x: 550, y: 200 },
+          {
+            id: "srm-n4",
+            label: "Compliance Program Decisions",
+            nodeType: "customer",
+            x: 550,
+            y: 200,
+          },
           { id: "srm-n5", label: "Policy Approvals", nodeType: "customer", x: 800, y: 200 },
           { id: "srm-n6", label: "Evidence Uploads", nodeType: "customer", x: 1050, y: 200 },
           { id: "srm-n7", label: "Business Context", nodeType: "customer", x: 1250, y: 200 },
-          { id: "srm-n8", label: "Halogate Responsibility Zone", nodeType: "halogate", x: 50, y: 400 },
+          {
+            id: "srm-n8",
+            label: "Halogate Responsibility Zone",
+            nodeType: "halogate",
+            x: 50,
+            y: 400,
+          },
           { id: "srm-n9", label: "Application Security", nodeType: "halogate", x: 50, y: 550 },
           { id: "srm-n10", label: "Multi-Tenant Isolation", nodeType: "halogate", x: 300, y: 550 },
           { id: "srm-n11", label: "Data Encryption", nodeType: "halogate", x: 550, y: 550 },
-          { id: "srm-n12", label: "Access Control Enforcement", nodeType: "halogate", x: 800, y: 550 },
+          {
+            id: "srm-n12",
+            label: "Access Control Enforcement",
+            nodeType: "halogate",
+            x: 800,
+            y: 550,
+          },
           { id: "srm-n13", label: "Compliance Automation", nodeType: "halogate", x: 1050, y: 550 },
           { id: "srm-n14", label: "AI-Powered Analysis", nodeType: "halogate", x: 50, y: 650 },
           { id: "srm-n15", label: "Audit Trail Integrity", nodeType: "halogate", x: 300, y: 650 },
@@ -1983,9 +2631,27 @@ export async function registerRoutes(
           { id: "srm-n21", label: "Storage Redundancy", nodeType: "aws", x: 800, y: 1000 },
           { id: "srm-n22", label: "Global Availability", nodeType: "aws", x: 1050, y: 1000 },
           { id: "srm-n23", label: "Hardware Lifecycle", nodeType: "aws", x: 1250, y: 1000 },
-          { id: "srm-n24", label: "Identity Federation (SSO + RBAC + IAM)", nodeType: "shared", x: 150, y: 750 },
-          { id: "srm-n25", label: "Encryption Key Mgmt (BYOK + Envelope + KMS)", nodeType: "shared", x: 550, y: 750 },
-          { id: "srm-n26", label: "Incident Response (Policies + Detection + Infra)", nodeType: "shared", x: 950, y: 750 },
+          {
+            id: "srm-n24",
+            label: "Identity Federation (SSO + RBAC + IAM)",
+            nodeType: "shared",
+            x: 150,
+            y: 750,
+          },
+          {
+            id: "srm-n25",
+            label: "Encryption Key Mgmt (BYOK + Envelope + KMS)",
+            nodeType: "shared",
+            x: 550,
+            y: 750,
+          },
+          {
+            id: "srm-n26",
+            label: "Incident Response (Policies + Detection + Infra)",
+            nodeType: "shared",
+            x: 950,
+            y: 750,
+          },
         ],
         edges: [
           { id: "srm-e1", source: "srm-n2", target: "srm-n9", label: "Secured by" },
@@ -2012,27 +2678,100 @@ export async function registerRoutes(
         id: "admin-seed-mti-1",
         name: "Multi-Tenant Isolation Architecture",
         type: "infrastructure",
-        description: "Shows how orgProfileId enforces tenant isolation at every layer from API request through database, storage, and logging with admin override controls",
+        description:
+          "Shows how orgProfileId enforces tenant isolation at every layer from API request through database, storage, and logging with admin override controls",
         orgProfileId: PLATFORM_ORG_ID,
         createdBy: "system",
         nodes: [
           { id: "mti-n1", label: "Incoming Request", nodeType: "api", x: 400, y: 50 },
           { id: "mti-n2", label: "JWT Decoded", nodeType: "api", x: 200, y: 200 },
-          { id: "mti-n3", label: "orgProfileId Extracted from Session", nodeType: "api", x: 600, y: 200 },
+          {
+            id: "mti-n3",
+            label: "orgProfileId Extracted from Session",
+            nodeType: "api",
+            x: 600,
+            y: 200,
+          },
           { id: "mti-n4", label: "Tenant Context Middleware", nodeType: "api", x: 400, y: 350 },
           { id: "mti-n5", label: "RBAC Check Against Org Role", nodeType: "auth", x: 200, y: 500 },
-          { id: "mti-n6", label: "Cross-Tenant Request Detection & Blocking", nodeType: "auth", x: 650, y: 500 },
-          { id: "mti-n7", label: "All Queries Filtered by orgProfileId", nodeType: "app", x: 200, y: 700 },
-          { id: "mti-n8", label: "PII Protection Service (Cross-Tenant Masking)", nodeType: "app", x: 650, y: 700 },
-          { id: "mti-n9", label: "Row-Level Security (orgProfileId WHERE clause)", nodeType: "database", x: 200, y: 900 },
-          { id: "mti-n10", label: "Separate Indexes per Tenant Prefix", nodeType: "database", x: 650, y: 900 },
-          { id: "mti-n11", label: "S3 Paths Prefixed by orgProfileId", nodeType: "storage", x: 200, y: 1100 },
-          { id: "mti-n12", label: "Object Access Scoped to Tenant", nodeType: "storage", x: 650, y: 1100 },
-          { id: "mti-n13", label: "All Logs Tagged with orgProfileId", nodeType: "logging", x: 200, y: 1300 },
-          { id: "mti-n14", label: "PII Masking in Log Output", nodeType: "logging", x: 500, y: 1300 },
+          {
+            id: "mti-n6",
+            label: "Cross-Tenant Request Detection & Blocking",
+            nodeType: "auth",
+            x: 650,
+            y: 500,
+          },
+          {
+            id: "mti-n7",
+            label: "All Queries Filtered by orgProfileId",
+            nodeType: "app",
+            x: 200,
+            y: 700,
+          },
+          {
+            id: "mti-n8",
+            label: "PII Protection Service (Cross-Tenant Masking)",
+            nodeType: "app",
+            x: 650,
+            y: 700,
+          },
+          {
+            id: "mti-n9",
+            label: "Row-Level Security (orgProfileId WHERE clause)",
+            nodeType: "database",
+            x: 200,
+            y: 900,
+          },
+          {
+            id: "mti-n10",
+            label: "Separate Indexes per Tenant Prefix",
+            nodeType: "database",
+            x: 650,
+            y: 900,
+          },
+          {
+            id: "mti-n11",
+            label: "S3 Paths Prefixed by orgProfileId",
+            nodeType: "storage",
+            x: 200,
+            y: 1100,
+          },
+          {
+            id: "mti-n12",
+            label: "Object Access Scoped to Tenant",
+            nodeType: "storage",
+            x: 650,
+            y: 1100,
+          },
+          {
+            id: "mti-n13",
+            label: "All Logs Tagged with orgProfileId",
+            nodeType: "logging",
+            x: 200,
+            y: 1300,
+          },
+          {
+            id: "mti-n14",
+            label: "PII Masking in Log Output",
+            nodeType: "logging",
+            x: 500,
+            y: 1300,
+          },
           { id: "mti-n15", label: "Audit Trail per Tenant", nodeType: "logging", x: 800, y: 1300 },
-          { id: "mti-n16", label: "Platform Admin Override (halogate-platform orgProfileId)", nodeType: "admin", x: 950, y: 500 },
-          { id: "mti-n17", label: "Admin-Only Data Access (Never Crosses Customer Data)", nodeType: "admin", x: 950, y: 700 },
+          {
+            id: "mti-n16",
+            label: "Platform Admin Override (halogate-platform orgProfileId)",
+            nodeType: "admin",
+            x: 950,
+            y: 500,
+          },
+          {
+            id: "mti-n17",
+            label: "Admin-Only Data Access (Never Crosses Customer Data)",
+            nodeType: "admin",
+            x: 950,
+            y: 700,
+          },
         ],
         edges: [
           { id: "mti-e1", source: "mti-n1", target: "mti-n2", label: "Decode JWT" },
@@ -2060,11 +2799,18 @@ export async function registerRoutes(
         id: "admin-seed-ict-1",
         name: "Third-Party ICT Integration Map",
         type: "infrastructure",
-        description: "DORA-compliant map of all external vendor integrations showing data types exchanged and security controls applied for each third-party ICT service",
+        description:
+          "DORA-compliant map of all external vendor integrations showing data types exchanged and security controls applied for each third-party ICT service",
         orgProfileId: PLATFORM_ORG_ID,
         createdBy: "system",
         nodes: [
-          { id: "ict-n1", label: "Halogate Application Server", nodeType: "platform", x: 500, y: 500 },
+          {
+            id: "ict-n1",
+            label: "Halogate Application Server",
+            nodeType: "platform",
+            x: 500,
+            y: 500,
+          },
           { id: "ict-n2", label: "AWS EC2 (Compute)", nodeType: "cloud", x: 100, y: 50 },
           { id: "ict-n3", label: "AWS S3 (Object Storage)", nodeType: "cloud", x: 350, y: 50 },
           { id: "ict-n4", label: "AWS KMS (Key Management)", nodeType: "cloud", x: 600, y: 50 },
@@ -2072,17 +2818,71 @@ export async function registerRoutes(
           { id: "ict-n6", label: "AWS CloudFront (CDN)", nodeType: "cloud", x: 100, y: 200 },
           { id: "ict-n7", label: "AWS WAF (Firewall)", nodeType: "cloud", x: 350, y: 200 },
           { id: "ict-n8", label: "AWS Macie (Data Discovery)", nodeType: "cloud", x: 600, y: 200 },
-          { id: "ict-n9", label: "AWS GuardDuty (Threat Detection)", nodeType: "cloud", x: 850, y: 200 },
+          {
+            id: "ict-n9",
+            label: "AWS GuardDuty (Threat Detection)",
+            nodeType: "cloud",
+            x: 850,
+            y: 200,
+          },
           { id: "ict-n10", label: "AWS Security Hub", nodeType: "cloud", x: 1050, y: 200 },
-          { id: "ict-n11", label: "OpenAI (GPT-4 Compliance Analysis)", nodeType: "ai", x: 50, y: 500 },
-          { id: "ict-n12", label: "Anthropic (Claude Document Review)", nodeType: "ai", x: 50, y: 700 },
+          {
+            id: "ict-n11",
+            label: "OpenAI (GPT-4 Compliance Analysis)",
+            nodeType: "ai",
+            x: 50,
+            y: 500,
+          },
+          {
+            id: "ict-n12",
+            label: "Anthropic (Claude Document Review)",
+            nodeType: "ai",
+            x: 50,
+            y: 700,
+          },
           { id: "ict-n13", label: "Replit Auth (OIDC Provider)", nodeType: "auth", x: 950, y: 500 },
-          { id: "ict-n14", label: "Sentry (Error Tracking & Performance)", nodeType: "monitoring", x: 950, y: 700 },
-          { id: "ict-n15", label: "ClamAV (Malware Scanning)", nodeType: "security", x: 200, y: 900 },
-          { id: "ict-n16", label: "npm audit (Dependency Scanning)", nodeType: "security", x: 500, y: 900 },
-          { id: "ict-n17", label: "PostgreSQL / Neon (Primary Database)", nodeType: "data", x: 300, y: 700 },
-          { id: "ict-n18", label: "Redis (Session Cache / Rate Limiting)", nodeType: "data", x: 700, y: 700 },
-          { id: "ict-n19", label: "Ethereum/Polygon Testnet (Evidence Anchoring)", nodeType: "blockchain", x: 800, y: 900 },
+          {
+            id: "ict-n14",
+            label: "Sentry (Error Tracking & Performance)",
+            nodeType: "monitoring",
+            x: 950,
+            y: 700,
+          },
+          {
+            id: "ict-n15",
+            label: "ClamAV (Malware Scanning)",
+            nodeType: "security",
+            x: 200,
+            y: 900,
+          },
+          {
+            id: "ict-n16",
+            label: "npm audit (Dependency Scanning)",
+            nodeType: "security",
+            x: 500,
+            y: 900,
+          },
+          {
+            id: "ict-n17",
+            label: "PostgreSQL / Neon (Primary Database)",
+            nodeType: "data",
+            x: 300,
+            y: 700,
+          },
+          {
+            id: "ict-n18",
+            label: "Redis (Session Cache / Rate Limiting)",
+            nodeType: "data",
+            x: 700,
+            y: 700,
+          },
+          {
+            id: "ict-n19",
+            label: "Ethereum/Polygon Testnet (Evidence Anchoring)",
+            nodeType: "blockchain",
+            x: 800,
+            y: 900,
+          },
         ],
         edges: [
           { id: "ict-e1", source: "ict-n1", target: "ict-n2", label: "Application hosting" },
@@ -2109,7 +2909,8 @@ export async function registerRoutes(
         id: "admin-seed-bcdr-1",
         name: "Business Continuity & Disaster Recovery",
         type: "process_map",
-        description: "Business continuity and disaster recovery process showing normal operations, threat detection, failover triggers, recovery procedures with RTO/RPO targets, data protection, communication plan, and restoration steps",
+        description:
+          "Business continuity and disaster recovery process showing normal operations, threat detection, failover triggers, recovery procedures with RTO/RPO targets, data protection, communication plan, and restoration steps",
         orgProfileId: PLATFORM_ORG_ID,
         createdBy: "system",
         nodes: [
@@ -2119,21 +2920,87 @@ export async function registerRoutes(
           { id: "bcdr-n4", label: "Health Checks", nodeType: "threat", x: 50, y: 250 },
           { id: "bcdr-n5", label: "Availability Monitoring", nodeType: "threat", x: 350, y: 250 },
           { id: "bcdr-n6", label: "Circuit Breaker Triggers", nodeType: "threat", x: 650, y: 250 },
-          { id: "bcdr-n7", label: "Database Failover (Neon Automatic)", nodeType: "failover", x: 50, y: 450 },
+          {
+            id: "bcdr-n7",
+            label: "Database Failover (Neon Automatic)",
+            nodeType: "failover",
+            x: 50,
+            y: 450,
+          },
           { id: "bcdr-n8", label: "Cache Rebuild (Redis)", nodeType: "failover", x: 350, y: 450 },
           { id: "bcdr-n9", label: "DNS Failover", nodeType: "failover", x: 650, y: 450 },
-          { id: "bcdr-n10", label: "RTO: 4hrs Critical / 24hrs Standard", nodeType: "recovery", x: 50, y: 650 },
-          { id: "bcdr-n11", label: "RPO: 1hr DB / 24hrs Files", nodeType: "recovery", x: 400, y: 650 },
+          {
+            id: "bcdr-n10",
+            label: "RTO: 4hrs Critical / 24hrs Standard",
+            nodeType: "recovery",
+            x: 50,
+            y: 650,
+          },
+          {
+            id: "bcdr-n11",
+            label: "RPO: 1hr DB / 24hrs Files",
+            nodeType: "recovery",
+            x: 400,
+            y: 650,
+          },
           { id: "bcdr-n12", label: "Recovery Runbook", nodeType: "recovery", x: 750, y: 650 },
-          { id: "bcdr-n13", label: "Automated DB Backups (Daily)", nodeType: "protection", x: 50, y: 850 },
-          { id: "bcdr-n14", label: "Point-in-Time Recovery", nodeType: "protection", x: 350, y: 850 },
-          { id: "bcdr-n15", label: "Encrypted Backup Storage", nodeType: "protection", x: 650, y: 850 },
-          { id: "bcdr-n16", label: "Internal Team Notification", nodeType: "communication", x: 50, y: 1050 },
-          { id: "bcdr-n17", label: "Customer Status Page Update", nodeType: "communication", x: 350, y: 1050 },
-          { id: "bcdr-n18", label: "Regulator Notification (If Data Impacted)", nodeType: "communication", x: 700, y: 1050 },
+          {
+            id: "bcdr-n13",
+            label: "Automated DB Backups (Daily)",
+            nodeType: "protection",
+            x: 50,
+            y: 850,
+          },
+          {
+            id: "bcdr-n14",
+            label: "Point-in-Time Recovery",
+            nodeType: "protection",
+            x: 350,
+            y: 850,
+          },
+          {
+            id: "bcdr-n15",
+            label: "Encrypted Backup Storage",
+            nodeType: "protection",
+            x: 650,
+            y: 850,
+          },
+          {
+            id: "bcdr-n16",
+            label: "Internal Team Notification",
+            nodeType: "communication",
+            x: 50,
+            y: 1050,
+          },
+          {
+            id: "bcdr-n17",
+            label: "Customer Status Page Update",
+            nodeType: "communication",
+            x: 350,
+            y: 1050,
+          },
+          {
+            id: "bcdr-n18",
+            label: "Regulator Notification (If Data Impacted)",
+            nodeType: "communication",
+            x: 700,
+            y: 1050,
+          },
           { id: "bcdr-n19", label: "Verify Data Integrity", nodeType: "restore", x: 50, y: 1250 },
-          { id: "bcdr-n20", label: "Restore Services Incrementally", nodeType: "restore", x: 350, y: 1250 },
-          { id: "bcdr-n21", label: "Post-Recovery Validation", nodeType: "restore", x: 650, y: 1250 },
+          {
+            id: "bcdr-n20",
+            label: "Restore Services Incrementally",
+            nodeType: "restore",
+            x: 350,
+            y: 1250,
+          },
+          {
+            id: "bcdr-n21",
+            label: "Post-Recovery Validation",
+            nodeType: "restore",
+            x: 650,
+            y: 1250,
+          },
           { id: "bcdr-n22", label: "Incident Documentation", nodeType: "restore", x: 900, y: 1250 },
         ],
         edges: [
@@ -2149,7 +3016,12 @@ export async function registerRoutes(
           { id: "bcdr-e10", source: "bcdr-n10", target: "bcdr-n12", label: "Execute runbook" },
           { id: "bcdr-e11", source: "bcdr-n11", target: "bcdr-n12", label: "Execute runbook" },
           { id: "bcdr-e12", source: "bcdr-n12", target: "bcdr-n13", label: "Restore from backup" },
-          { id: "bcdr-e13", source: "bcdr-n13", target: "bcdr-n14", label: "Point-in-time restore" },
+          {
+            id: "bcdr-e13",
+            source: "bcdr-n13",
+            target: "bcdr-n14",
+            label: "Point-in-time restore",
+          },
           { id: "bcdr-e14", source: "bcdr-n14", target: "bcdr-n15", label: "Verify encryption" },
           { id: "bcdr-e15", source: "bcdr-n12", target: "bcdr-n16", label: "Notify team" },
           { id: "bcdr-e16", source: "bcdr-n16", target: "bcdr-n17", label: "Update status page" },
@@ -2210,7 +3082,6 @@ export async function registerRoutes(
       } catch (err) {
         logger.error(`Error seeding admin diagram ${seed.name}:`, err);
       }
-
     }
   }
 
@@ -2244,16 +3115,16 @@ export async function registerRoutes(
   registerInternalAuditManagementRoutes(app);
   registerRegulatoryIngestionRoutes(app);
 
-
-
   // Seeding tasks are now managed via SeedOrchestrator in server/index.ts
 
   // Seed Merkle trees and proofs from existing blockchain anchors
-  import('./services/merkleTreeService.js').then(({ merkleTreeService }) => {
-    merkleTreeService.seedFromExistingAnchors().catch(err =>
-      logger.warn("Error seeding Merkle trees from anchors:", err)
-    );
-  }).catch(err => logger.warn("Error loading MerkleTreeService (optional):", err));
+  import("./services/merkleTreeService.js")
+    .then(({ merkleTreeService }) => {
+      merkleTreeService
+        .seedFromExistingAnchors()
+        .catch((err) => logger.warn("Error seeding Merkle trees from anchors:", err));
+    })
+    .catch((err) => logger.warn("Error loading MerkleTreeService (optional):", err));
 
   // ---------------------------------------------------------------------------
   // Cross-Framework Mappings (global reference data)
@@ -2261,112 +3132,167 @@ export async function registerRoutes(
 
   // GET /api/cross-framework-mappings
   // Query params: sourceFramework, targetFramework, strength, sourceControlId
-  app.get("/api/cross-framework-mappings", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const { crossFrameworkMappings } = await import("@shared/schema");
-    const { eq, and } = await import("drizzle-orm");
+  app.get(
+    "/api/cross-framework-mappings",
+    isAuthenticated,
+    asyncHandler(async (req: Request, res: Response) => {
+      const { crossFrameworkMappings } = await import("@shared/schema");
+      const { eq, and } = await import("drizzle-orm");
 
-    const { sourceFramework, targetFramework, strength, sourceControlId } = req.query as Record<string, string | undefined>;
+      const { sourceFramework, targetFramework, strength, sourceControlId } = req.query as Record<
+        string,
+        string | undefined
+      >;
 
-    const conditions = [eq(crossFrameworkMappings.isActive, true)];
-    if (sourceFramework) conditions.push(eq(crossFrameworkMappings.sourceFramework, sourceFramework));
-    if (targetFramework) conditions.push(eq(crossFrameworkMappings.targetFramework, targetFramework));
-    if (strength) conditions.push(eq(crossFrameworkMappings.mappingStrength, strength as any));
-    if (sourceControlId) conditions.push(eq(crossFrameworkMappings.sourceControlId, sourceControlId));
+      const conditions = [eq(crossFrameworkMappings.isActive, true)];
+      if (sourceFramework)
+        conditions.push(eq(crossFrameworkMappings.sourceFramework, sourceFramework));
+      if (targetFramework)
+        conditions.push(eq(crossFrameworkMappings.targetFramework, targetFramework));
+      if (strength) conditions.push(eq(crossFrameworkMappings.mappingStrength, strength as any));
+      if (sourceControlId)
+        conditions.push(eq(crossFrameworkMappings.sourceControlId, sourceControlId));
 
-    const rows = await db.select().from(crossFrameworkMappings).where(and(...conditions));
-    res.json(rows);
-  }));
+      const rows = await db
+        .select()
+        .from(crossFrameworkMappings)
+        .where(and(...conditions));
+      res.json(rows);
+    }),
+  );
 
   // Forensic Timeline History
-  app.get("/api/admin/history/timeline", isAuthenticated, requireRole("admin", "halogate_admin"), async (req, res) => {
-    const orgProfileId = req.query.orgProfileId as string;
-    if (!orgProfileId) return res.status(400).json({ error: "orgProfileId required" });
+  app.get(
+    "/api/admin/history/timeline",
+    isAuthenticated,
+    requireRole("admin", "halogate_admin"),
+    async (req, res) => {
+      const orgProfileId = req.query.orgProfileId as string;
+      if (!orgProfileId) return res.status(400).json({ error: "orgProfileId required" });
 
-    try {
-      const timeline = await forensicTimelineService.getTimeline(orgProfileId, {
-        limit: req.query.limit ? parseInt(req.query.limit as string) : 50,
-      });
-      res.json(timeline);
-    } catch (err: any) {
-      res.status(500).json({ error: err.message });
-    }
-  });
+      try {
+        const timeline = await forensicTimelineService.getTimeline(orgProfileId, {
+          limit: req.query.limit ? parseInt(req.query.limit as string) : 50,
+        });
+        res.json(timeline);
+      } catch (err: any) {
+        res.status(500).json({ error: err.message });
+      }
+    },
+  );
 
   // GET /api/cross-framework-mappings/frameworks
   // Returns the distinct framework names that have mappings (for populating filter dropdowns)
-  app.get("/api/cross-framework-mappings/frameworks", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const { crossFrameworkMappings } = await import("@shared/schema");
-    const { sql: sqlExpr } = await import("drizzle-orm");
+  app.get(
+    "/api/cross-framework-mappings/frameworks",
+    isAuthenticated,
+    asyncHandler(async (req: Request, res: Response) => {
+      const { crossFrameworkMappings } = await import("@shared/schema");
+      const { sql: sqlExpr } = await import("drizzle-orm");
 
-    const result = await db.execute(
-      sqlExpr`SELECT DISTINCT source_framework AS framework FROM cross_framework_mappings WHERE is_active = true
+      const result = await db.execute(
+        sqlExpr`SELECT DISTINCT source_framework AS framework FROM cross_framework_mappings WHERE is_active = true
               UNION
               SELECT DISTINCT target_framework FROM cross_framework_mappings WHERE is_active = true
-              ORDER BY framework`
-    );
-    const frameworks = (result.rows as { framework: string }[]).map(r => r.framework);
-    res.json(frameworks);
-  }));
+              ORDER BY framework`,
+      );
+      const frameworks = (result.rows as { framework: string }[]).map((r) => r.framework);
+      res.json(frameworks);
+    }),
+  );
 
   // GET /api/cross-framework-mappings/pair
   // Returns all mappings between two specific frameworks (bidirectional)
   // Query params: frameworkA (required), frameworkB (required)
-  app.get("/api/cross-framework-mappings/pair", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const { frameworkA, frameworkB } = req.query as Record<string, string | undefined>;
-    if (!frameworkA || !frameworkB) {
-      return res.status(400).json({ error: "frameworkA and frameworkB are required" });
-    }
+  app.get(
+    "/api/cross-framework-mappings/pair",
+    isAuthenticated,
+    asyncHandler(async (req: Request, res: Response) => {
+      const { frameworkA, frameworkB } = req.query as Record<string, string | undefined>;
+      if (!frameworkA || !frameworkB) {
+        return res.status(400).json({ error: "frameworkA and frameworkB are required" });
+      }
 
-    const { crossFrameworkMappings } = await import("@shared/schema");
-    const { or, and, eq } = await import("drizzle-orm");
+      const { crossFrameworkMappings } = await import("@shared/schema");
+      const { or, and, eq } = await import("drizzle-orm");
 
-    const rows = await db.select().from(crossFrameworkMappings).where(
-      and(
-        eq(crossFrameworkMappings.isActive, true),
-        or(
-          and(eq(crossFrameworkMappings.sourceFramework, frameworkA), eq(crossFrameworkMappings.targetFramework, frameworkB)),
-          and(eq(crossFrameworkMappings.sourceFramework, frameworkB), eq(crossFrameworkMappings.targetFramework, frameworkA))
-        )
-      )
-    );
-    res.json(rows);
-  }));
+      const rows = await db
+        .select()
+        .from(crossFrameworkMappings)
+        .where(
+          and(
+            eq(crossFrameworkMappings.isActive, true),
+            or(
+              and(
+                eq(crossFrameworkMappings.sourceFramework, frameworkA),
+                eq(crossFrameworkMappings.targetFramework, frameworkB),
+              ),
+              and(
+                eq(crossFrameworkMappings.sourceFramework, frameworkB),
+                eq(crossFrameworkMappings.targetFramework, frameworkA),
+              ),
+            ),
+          ),
+        );
+      res.json(rows);
+    }),
+  );
 
   // GET /api/compliance/calendar-feed
   // Returns an iCal compatible feed for compliance deadlines
-  app.get("/api/compliance/calendar-feed", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const user = req.user as any;
-    const orgId = user?.claims?.metadata?.orgProfileId || user?.orgProfileId || 1;
+  app.get(
+    "/api/compliance/calendar-feed",
+    isAuthenticated,
+    asyncHandler(async (req: Request, res: Response) => {
+      const user = req.user as any;
+      const orgId = user?.claims?.metadata?.orgProfileId || user?.orgProfileId || 1;
 
-    const feed = await calendarSyncService(Number(orgId)).generateComplianceFeed();
+      const feed = await calendarSyncService(Number(orgId)).generateComplianceFeed();
 
-    res.setHeader("Content-Type", "text/calendar");
-    res.setHeader("Content-Disposition", 'attachment; filename="compliance.ics"');
-    res.send(feed);
-  }));
+      res.setHeader("Content-Type", "text/calendar");
+      res.setHeader("Content-Disposition", 'attachment; filename="compliance.ics"');
+      res.send(feed);
+    }),
+  );
 
   // ---------------------------------------------------------------------------
   // Backend Service Transition (Stubs for Audit Integrity)
   // ---------------------------------------------------------------------------
-  app.post("/api/billing/portal", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    // Stub for Stripe Customer Portal
-    res.json({ success: true, url: "/settings/billing" });
-  }));
+  app.post(
+    "/api/billing/portal",
+    isAuthenticated,
+    asyncHandler(async (req: Request, res: Response) => {
+      // Stub for Stripe Customer Portal
+      res.json({ success: true, url: "/settings/billing" });
+    }),
+  );
 
-  app.post("/api/audit/ropa/:id/anchor", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    res.json({ success: true, message: "RoPA record cryptographically anchored." });
-  }));
+  app.post(
+    "/api/audit/ropa/:id/anchor",
+    isAuthenticated,
+    asyncHandler(async (req: Request, res: Response) => {
+      res.json({ success: true, message: "RoPA record cryptographically anchored." });
+    }),
+  );
 
-  app.post("/api/audit/tia/:id/anchor", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    res.json({ success: true, message: "TIA cryptographically anchored." });
-  }));
+  app.post(
+    "/api/audit/tia/:id/anchor",
+    isAuthenticated,
+    asyncHandler(async (req: Request, res: Response) => {
+      res.json({ success: true, message: "TIA cryptographically anchored." });
+    }),
+  );
 
-  app.post("/api/audit/ai/:id/anchor", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    res.json({ success: true, message: "AI assessment cryptographically anchored." });
-  }));
+  app.post(
+    "/api/audit/ai/:id/anchor",
+    isAuthenticated,
+    asyncHandler(async (req: Request, res: Response) => {
+      res.json({ success: true, message: "AI assessment cryptographically anchored." });
+    }),
+  );
 
-  app.use('/api/*', (req: Request, res: Response) => {
-    res.status(404).json({ error: 'Not found', code: 'ENDPOINT_NOT_FOUND' });
+  app.use("/api/*", (req: Request, res: Response) => {
+    res.status(404).json({ error: "Not found", code: "ENDPOINT_NOT_FOUND" });
   });
 
   // Log system startup for audit trail

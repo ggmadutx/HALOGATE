@@ -79,7 +79,9 @@ export function PolicyVersionComparison({
   const isLoading = policyLoading || versionsLoading;
 
   // Get content for a specific version
-  const getVersionContent = (versionId: string): { content: string; version: string; author: string; date: string } | null => {
+  const getVersionContent = (
+    versionId: string,
+  ): { content: string; version: string; author: string; date: string } | null => {
     if (versionId === "current" && policy) {
       return {
         content: policy.content || "",
@@ -106,9 +108,8 @@ export function PolicyVersionComparison({
   const rightVersion = getVersionContent(rightVersionId);
 
   // Calculate diff
-  const diffLines = leftVersion && rightVersion
-    ? Diff.diffLines(leftVersion.content, rightVersion.content)
-    : [];
+  const diffLines =
+    leftVersion && rightVersion ? Diff.diffLines(leftVersion.content, rightVersion.content) : [];
 
   // Calculate statistics
   const stats = diffLines.reduce(
@@ -119,7 +120,7 @@ export function PolicyVersionComparison({
       if (!part.added && !part.removed) acc.unchanged += lineCount;
       return acc;
     },
-    { added: 0, removed: 0, unchanged: 0 }
+    { added: 0, removed: 0, unchanged: 0 },
   );
 
   return (
@@ -243,12 +244,8 @@ export function PolicyVersionComparison({
                 <div className="flex items-center gap-4 text-sm">
                   <span className="text-muted-foreground">Changes:</span>
                   <div className="flex items-center gap-2">
-                    <Badge className="bg-green-500/10 text-green-600">
-                      +{stats.added} lines
-                    </Badge>
-                    <Badge className="bg-red-500/10 text-red-600">
-                      -{stats.removed} lines
-                    </Badge>
+                    <Badge className="bg-green-500/10 text-green-600">+{stats.added} lines</Badge>
+                    <Badge className="bg-red-500/10 text-red-600">-{stats.removed} lines</Badge>
                     <Badge variant="outline">{stats.unchanged} unchanged</Badge>
                   </div>
                 </div>
@@ -267,14 +264,14 @@ export function PolicyVersionComparison({
                         const bgColor = part.added
                           ? "bg-green-500/10 border-l-4 border-green-500/50"
                           : part.removed
-                          ? "bg-red-500/10 border-l-4 border-red-500/50"
-                          : "bg-background";
+                            ? "bg-red-500/10 border-l-4 border-red-500/50"
+                            : "bg-background";
 
                         const textColor = part.added
                           ? "text-green-700 dark:text-green-400"
                           : part.removed
-                          ? "text-red-700 dark:text-red-400"
-                          : "text-foreground";
+                            ? "text-red-700 dark:text-red-400"
+                            : "text-foreground";
 
                         const prefix = part.added ? "+ " : part.removed ? "- " : "  ";
 
@@ -285,9 +282,7 @@ export function PolicyVersionComparison({
                             data-testid={`diff-line-${part.added ? "added" : part.removed ? "removed" : "unchanged"}`}
                           >
                             {part.value.split("\n").map((line, lineIdx) => (
-                              <div key={lineIdx}>
-                                {line ? `${prefix}${line}` : ""}
-                              </div>
+                              <div key={lineIdx}>{line ? `${prefix}${line}` : ""}</div>
                             ))}
                           </div>
                         );

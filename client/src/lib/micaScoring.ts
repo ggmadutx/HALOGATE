@@ -9,12 +9,7 @@ export interface AssessmentQuestion {
   hint?: string;
 }
 
-export type AssessmentCategory =
-  | "governance"
-  | "whitepaper"
-  | "ict"
-  | "aml"
-  | "prudential";
+export type AssessmentCategory = "governance" | "whitepaper" | "ict" | "aml" | "prudential";
 
 export interface AssessmentAnswers {
   companyName: string;
@@ -70,7 +65,11 @@ export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
       { label: "Asset-Referenced Token (ART) Issuer", value: "art", score: 0 },
       { label: "E-Money Token (EMT) Issuer", value: "emt", score: 0 },
       { label: "Multiple — we issue tokens and provide services", value: "multiple", score: 0 },
-      { label: "Traditional institution / FinTech exploring MiCA applicability", value: "none", score: 0 },
+      {
+        label: "Traditional institution / FinTech exploring MiCA applicability",
+        value: "none",
+        score: 0,
+      },
     ],
   },
   {
@@ -101,7 +100,8 @@ export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
   },
   {
     id: 4,
-    question: "Do you have a documented ICT risk management framework aligned to DORA (Regulation EU 2022/2554)?",
+    question:
+      "Do you have a documented ICT risk management framework aligned to DORA (Regulation EU 2022/2554)?",
     category: "ict",
     type: "single",
     hint: "DORA applies to CASPs and financial entities. Framework must cover ICT risk identification, protection, detection, response and recovery.",
@@ -113,7 +113,8 @@ export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
   },
   {
     id: 5,
-    question: "Can your organisation detect, classify, and notify the competent authority of a major ICT incident within 24 hours?",
+    question:
+      "Can your organisation detect, classify, and notify the competent authority of a major ICT incident within 24 hours?",
     category: "ict",
     type: "single",
     hint: "Required under DORA Article 19. Initial report within 4 hours of classification, full report within 72 hours.",
@@ -125,7 +126,8 @@ export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
   },
   {
     id: 6,
-    question: "Do you have Travel Rule (Regulation EU 2023/1113) compliance processes for crypto-asset transfers?",
+    question:
+      "Do you have Travel Rule (Regulation EU 2023/1113) compliance processes for crypto-asset transfers?",
     category: "aml",
     type: "single",
     hint: "TFR requires originator and beneficiary information to accompany transfers. Applies to all CASPs.",
@@ -138,7 +140,8 @@ export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
   },
   {
     id: 7,
-    question: "Have you assessed your capital adequacy and professional indemnity insurance requirements under MiCA?",
+    question:
+      "Have you assessed your capital adequacy and professional indemnity insurance requirements under MiCA?",
     category: "prudential",
     type: "single",
     hint: "MiCA Article 67 sets minimum capital requirements for CASPs. ART/EMT issuers face additional own funds requirements.",
@@ -150,7 +153,8 @@ export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
   },
   {
     id: 8,
-    question: "Do you have a documented governance framework covering management body requirements, conflicts of interest, and remuneration policy?",
+    question:
+      "Do you have a documented governance framework covering management body requirements, conflicts of interest, and remuneration policy?",
     category: "governance",
     type: "single",
     hint: "Required under MiCA Articles 68–76. Management body members must meet fit and proper requirements.",
@@ -164,18 +168,21 @@ export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
 
 function getCategoryWeights(entityType: EntityType): Record<AssessmentCategory, number> {
   if (entityType === "art" || entityType === "emt") {
-    return { governance: 0.25, whitepaper: 0.20, ict: 0.20, aml: 0.10, prudential: 0.25 };
+    return { governance: 0.25, whitepaper: 0.2, ict: 0.2, aml: 0.1, prudential: 0.25 };
   }
   if (entityType === "casp") {
-    return { governance: 0.25, whitepaper: 0.15, ict: 0.25, aml: 0.20, prudential: 0.15 };
+    return { governance: 0.25, whitepaper: 0.15, ict: 0.25, aml: 0.2, prudential: 0.15 };
   }
   if (entityType === "none") {
-    return { governance: 0.30, whitepaper: 0.10, ict: 0.25, aml: 0.20, prudential: 0.15 };
+    return { governance: 0.3, whitepaper: 0.1, ict: 0.25, aml: 0.2, prudential: 0.15 };
   }
-  return { governance: 0.25, whitepaper: 0.20, ict: 0.25, aml: 0.15, prudential: 0.15 };
+  return { governance: 0.25, whitepaper: 0.2, ict: 0.25, aml: 0.15, prudential: 0.15 };
 }
 
-function getAnswerScore(question: AssessmentQuestion, answer: string | string[] | undefined): number {
+function getAnswerScore(
+  question: AssessmentQuestion,
+  answer: string | string[] | undefined,
+): number {
   if (!answer) return 0;
   if (question.type === "multi" && Array.isArray(answer)) {
     const scores = answer.map((v) => question.options.find((o) => o.value === v)?.score ?? 0);
@@ -186,7 +193,7 @@ function getAnswerScore(question: AssessmentQuestion, answer: string | string[] 
 
 function buildGaps(
   answers: Record<number, string | string[]>,
-  entityType: EntityType
+  entityType: EntityType,
 ): AssessmentGap[] {
   const gaps: AssessmentGap[] = [];
 
@@ -299,24 +306,24 @@ export function scoreAssessment(answers: AssessmentAnswers): AssessmentResult {
     questionsByCategory[q.category].push(q);
   }
 
-  const categoryScores: CategoryScore[] = (Object.keys(questionsByCategory) as AssessmentCategory[]).map(
-    (cat) => {
-      const qs = questionsByCategory[cat];
-      const total = qs.reduce((sum, q) => sum + getAnswerScore(q, answers.answers[q.id]), 0);
-      const max = qs.length;
-      const percentage = max > 0 ? Math.round((total / max) * 100) : 0;
-      return {
-        category: cat,
-        label: CATEGORY_LABELS[cat],
-        score: total,
-        maxScore: max,
-        percentage,
-      };
-    }
-  );
+  const categoryScores: CategoryScore[] = (
+    Object.keys(questionsByCategory) as AssessmentCategory[]
+  ).map((cat) => {
+    const qs = questionsByCategory[cat];
+    const total = qs.reduce((sum, q) => sum + getAnswerScore(q, answers.answers[q.id]), 0);
+    const max = qs.length;
+    const percentage = max > 0 ? Math.round((total / max) * 100) : 0;
+    return {
+      category: cat,
+      label: CATEGORY_LABELS[cat],
+      score: total,
+      maxScore: max,
+      percentage,
+    };
+  });
 
   const overall = Math.round(
-    categoryScores.reduce((sum, cs) => sum + cs.percentage * weights[cs.category], 0)
+    categoryScores.reduce((sum, cs) => sum + cs.percentage * weights[cs.category], 0),
   );
 
   let tier: ReadinessTier;
@@ -345,35 +352,45 @@ export const TIER_CONFIG: Record<
   "mica-ready": {
     label: "MiCA Ready",
     color: "text-green-400",
-    description: "Your organisation demonstrates strong MiCA readiness. Focus on maintaining and evidencing your controls.",
+    description:
+      "Your organisation demonstrates strong MiCA readiness. Focus on maintaining and evidencing your controls.",
   },
   "on-track": {
     label: "On Track",
     color: "text-blue-400",
-    description: "Good foundations in place. Address the identified gaps to achieve full authorisation readiness.",
+    description:
+      "Good foundations in place. Address the identified gaps to achieve full authorisation readiness.",
   },
   "gaps-identified": {
     label: "Gaps Identified",
     color: "text-amber-400",
-    description: "Significant gaps exist that require structured remediation before NCA application.",
+    description:
+      "Significant gaps exist that require structured remediation before NCA application.",
   },
   "action-required": {
     label: "Action Required",
     color: "text-red-400",
-    description: "Critical compliance gaps identified. Immediate action required across multiple MiCA obligation areas.",
+    description:
+      "Critical compliance gaps identified. Immediate action required across multiple MiCA obligation areas.",
   },
 };
 
-export function saveAssessmentToStorage(result: AssessmentResult, answers: AssessmentAnswers): void {
+export function saveAssessmentToStorage(
+  result: AssessmentResult,
+  answers: AssessmentAnswers,
+): void {
   try {
     localStorage.setItem(
       "halogate_mica_assessment",
-      JSON.stringify({ result, answers, savedAt: new Date().toISOString() })
+      JSON.stringify({ result, answers, savedAt: new Date().toISOString() }),
     );
   } catch {}
 }
 
-export function loadAssessmentFromStorage(): { result: AssessmentResult; answers: AssessmentAnswers } | null {
+export function loadAssessmentFromStorage(): {
+  result: AssessmentResult;
+  answers: AssessmentAnswers;
+} | null {
   try {
     const raw = localStorage.getItem("halogate_mica_assessment");
     if (!raw) return null;

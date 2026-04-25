@@ -1,13 +1,13 @@
 /**
  * Legal Documents Service for Halogate Admin Portal
- * 
+ *
  * Provides enterprise-grade legal document templates for multi-tenant SaaS operations:
  * 1. Service Level Agreement (SLA) - Lean Team Edition
  * 2. Statement of Work (SOW) - Technical Lifecycle
  * 3. Master Services Agreement (MSA)
  * 4. Data Protection Agreement (DPA)
  * 5. Non-Disclosure Agreement (NDA)
- * 
+ *
  * Texas governing law with maximum legal protection and defensibility.
  */
 
@@ -52,7 +52,13 @@ export interface SignatureBlock {
 
 export interface LegalNotice {
   id: string;
-  type: "warranty_disclaimer" | "governing_law" | "dispute_resolution" | "severability" | "force_majeure" | "entire_agreement";
+  type:
+    | "warranty_disclaimer"
+    | "governing_law"
+    | "dispute_resolution"
+    | "severability"
+    | "force_majeure"
+    | "entire_agreement";
   title: string;
   content: string;
 }
@@ -84,17 +90,55 @@ const slaTemplate: LegalDocumentTemplate = {
   id: "sla-lean-team-v1",
   name: "Service Level Agreement - Lean Team Edition",
   shortName: "SLA",
-  description: "Defines service availability, response times, and support commitments optimized for small operational teams while maintaining enterprise standards.",
+  description:
+    "Defines service availability, response times, and support commitments optimized for small operational teams while maintaining enterprise standards.",
   version: "1.0.0",
   lastUpdated: currentDate,
   category: "operational",
   status: "active",
   customizableFields: [
-    { id: "customer_name", name: "Customer Legal Name", description: "Full legal name of the customer organization", defaultValue: "", type: "text", required: true },
-    { id: "customer_address", name: "Customer Address", description: "Primary business address", defaultValue: "", type: "multiline", required: true },
-    { id: "effective_date", name: "Effective Date", description: "Date this agreement becomes effective", defaultValue: currentDate, type: "date", required: true },
-    { id: "subscription_tier", name: "Subscription Tier", description: "Customer's subscription level", defaultValue: "Professional", type: "select", options: ["Starter", "Growth", "Business", "Enterprise", "Institutional"], required: true },
-    { id: "uptime_target", name: "Uptime Target", description: "Target service availability percentage", defaultValue: "99.9%", type: "select", options: ["99.5%", "99.9%", "99.95%", "99.99%"], required: true },
+    {
+      id: "customer_name",
+      name: "Customer Legal Name",
+      description: "Full legal name of the customer organization",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "customer_address",
+      name: "Customer Address",
+      description: "Primary business address",
+      defaultValue: "",
+      type: "multiline",
+      required: true,
+    },
+    {
+      id: "effective_date",
+      name: "Effective Date",
+      description: "Date this agreement becomes effective",
+      defaultValue: currentDate,
+      type: "date",
+      required: true,
+    },
+    {
+      id: "subscription_tier",
+      name: "Subscription Tier",
+      description: "Customer's subscription level",
+      defaultValue: "Professional",
+      type: "select",
+      options: ["Starter", "Growth", "Business", "Enterprise", "Institutional"],
+      required: true,
+    },
+    {
+      id: "uptime_target",
+      name: "Uptime Target",
+      description: "Target service availability percentage",
+      defaultValue: "99.9%",
+      type: "select",
+      options: ["99.5%", "99.9%", "99.95%", "99.99%"],
+      required: true,
+    },
   ],
   sections: [
     {
@@ -117,9 +161,9 @@ const slaTemplate: LegalDocumentTemplate = {
           id: "sla-1-add",
           number: "1.7",
           title: "Interpretation",
-          content: `Unless the context otherwise requires: (a) words importing the singular include the plural and vice versa; (b) headings are for convenience only and shall not affect interpretation; (c) references to statutes include any amendments, re-enactments, or successor legislation.`
-        }
-      ]
+          content: `Unless the context otherwise requires: (a) words importing the singular include the plural and vice versa; (b) headings are for convenience only and shall not affect interpretation; (c) references to statutes include any amendments, re-enactments, or successor legislation.`,
+        },
+      ],
     },
     {
       id: "sla-2",
@@ -139,9 +183,9 @@ const slaTemplate: LegalDocumentTemplate = {
         {
           id: "sla-2-add-a",
           title: "Addendum A: Uptime Calculation Methodology",
-          content: `Uptime shall be measured using Provider's third-party monitoring infrastructure conducting synthetic availability checks from geographically distributed points of presence at five (5) minute intervals. Customer acknowledges that brief connectivity interruptions shorter than five (5) minutes may not be captured in uptime calculations. Provider shall maintain monitoring logs for a minimum of twelve (12) months and shall make such logs available upon reasonable written request.`
-        }
-      ]
+          content: `Uptime shall be measured using Provider's third-party monitoring infrastructure conducting synthetic availability checks from geographically distributed points of presence at five (5) minute intervals. Customer acknowledges that brief connectivity interruptions shorter than five (5) minutes may not be captured in uptime calculations. Provider shall maintain monitoring logs for a minimum of twelve (12) months and shall make such logs available upon reasonable written request.`,
+        },
+      ],
     },
     {
       id: "sla-3",
@@ -176,9 +220,9 @@ const slaTemplate: LegalDocumentTemplate = {
         {
           id: "sla-3-add-a",
           title: "Addendum B: Support Channel Procedures",
-          content: `All support requests must be submitted via: (a) the in-application support portal; (b) email to support@halogate.io; or (c) for Enterprise/Institutional tiers, the dedicated Slack channel. Phone support is available exclusively for P1 issues affecting Enterprise and Institutional tier customers. Customer acknowledges that support requests submitted outside designated channels may experience delayed response times. Provider is not obligated to monitor or respond to communications via social media, third-party forums, or personal employee contact information.`
-        }
-      ]
+          content: `All support requests must be submitted via: (a) the in-application support portal; (b) email to support@halogate.io; or (c) for Enterprise/Institutional tiers, the dedicated Slack channel. Phone support is available exclusively for P1 issues affecting Enterprise and Institutional tier customers. Customer acknowledges that support requests submitted outside designated channels may experience delayed response times. Provider is not obligated to monitor or respond to communications via social media, third-party forums, or personal employee contact information.`,
+        },
+      ],
     },
     {
       id: "sla-4",
@@ -265,36 +309,36 @@ Provider shall promptly notify Customer of any Force Majeure event and shall use
 10.3 Each party shall bear its own costs and attorneys' fees unless the arbitrator determines that a party's claims or defenses were frivolous, in which case the non-prevailing party shall bear all costs.
 
 10.4 Notwithstanding the foregoing, either party may seek injunctive relief in state or federal courts located in Dallas County, Texas, to protect confidential information or intellectual property rights.`,
-    }
+    },
   ],
   signatures: [
     {
       id: "sig-provider",
       party: "provider",
       title: "HALOGATE",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
     },
     {
       id: "sig-customer",
       party: "customer",
       title: "CUSTOMER",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
-    }
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
+    },
   ],
   notices: [
     {
       id: "notice-warranty",
       type: "warranty_disclaimer",
       title: "WARRANTY DISCLAIMER",
-      content: `EXCEPT AS EXPRESSLY SET FORTH IN THIS AGREEMENT, THE SERVICE IS PROVIDED "AS IS" AND PROVIDER DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT. PROVIDER DOES NOT WARRANT THAT THE SERVICE WILL BE UNINTERRUPTED, ERROR-FREE, OR COMPLETELY SECURE.`
+      content: `EXCEPT AS EXPRESSLY SET FORTH IN THIS AGREEMENT, THE SERVICE IS PROVIDED "AS IS" AND PROVIDER DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT. PROVIDER DOES NOT WARRANT THAT THE SERVICE WILL BE UNINTERRUPTED, ERROR-FREE, OR COMPLETELY SECURE.`,
     },
     {
       id: "notice-severability",
       type: "severability",
       title: "SEVERABILITY",
-      content: `If any provision of this Agreement is held to be invalid, illegal, or unenforceable, the remaining provisions shall continue in full force and effect. The invalid provision shall be modified to the minimum extent necessary to make it valid and enforceable while preserving the parties' original intent.`
-    }
-  ]
+      content: `If any provision of this Agreement is held to be invalid, illegal, or unenforceable, the remaining provisions shall continue in full force and effect. The invalid provision shall be modified to the minimum extent necessary to make it valid and enforceable while preserving the parties' original intent.`,
+    },
+  ],
 };
 
 // SOW Template - Technical Lifecycle
@@ -302,18 +346,61 @@ const sowTemplate: LegalDocumentTemplate = {
   id: "sow-technical-lifecycle-v1",
   name: "Statement of Work - Technical Lifecycle",
   shortName: "SOW",
-  description: "Defines project phases, deliverables, timelines, and acceptance criteria for privacy compliance platform implementation.",
+  description:
+    "Defines project phases, deliverables, timelines, and acceptance criteria for privacy compliance platform implementation.",
   version: "1.0.0",
   lastUpdated: currentDate,
   category: "operational",
   status: "active",
   customizableFields: [
-    { id: "customer_name", name: "Customer Legal Name", description: "Full legal name of the customer organization", defaultValue: "", type: "text", required: true },
-    { id: "project_name", name: "Project Name", description: "Name for this implementation project", defaultValue: "Privacy Compliance Platform Implementation", type: "text", required: true },
-    { id: "effective_date", name: "Effective Date", description: "Project start date", defaultValue: currentDate, type: "date", required: true },
-    { id: "estimated_completion", name: "Estimated Completion", description: "Target project completion date", defaultValue: "", type: "date", required: true },
-    { id: "total_project_fee", name: "Total Project Fee", description: "Total implementation fee in USD", defaultValue: "25,000", type: "text", required: true },
-    { id: "tenant_count", name: "Initial Tenant/User Count", description: "Number of users to onboard", defaultValue: "50", type: "number", required: true },
+    {
+      id: "customer_name",
+      name: "Customer Legal Name",
+      description: "Full legal name of the customer organization",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "project_name",
+      name: "Project Name",
+      description: "Name for this implementation project",
+      defaultValue: "Privacy Compliance Platform Implementation",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "effective_date",
+      name: "Effective Date",
+      description: "Project start date",
+      defaultValue: currentDate,
+      type: "date",
+      required: true,
+    },
+    {
+      id: "estimated_completion",
+      name: "Estimated Completion",
+      description: "Target project completion date",
+      defaultValue: "",
+      type: "date",
+      required: true,
+    },
+    {
+      id: "total_project_fee",
+      name: "Total Project Fee",
+      description: "Total implementation fee in USD",
+      defaultValue: "25,000",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "tenant_count",
+      name: "Initial Tenant/User Count",
+      description: "Number of users to onboard",
+      defaultValue: "50",
+      type: "number",
+      required: true,
+    },
   ],
   sections: [
     {
@@ -359,9 +446,9 @@ const sowTemplate: LegalDocumentTemplate = {
         {
           id: "sow-2-add",
           title: "Addendum A: Configuration Scope Limitations",
-          content: `Standard configuration includes: single SSO provider integration; up to 5 custom data classification labels; up to 3 regulatory framework mappings; standard role-based access control templates. Additional configuration items are subject to change order pricing at Provider's then-current professional services rates.`
-        }
-      ]
+          content: `Standard configuration includes: single SSO provider integration; up to 5 custom data classification labels; up to 3 regulatory framework mappings; standard role-based access control templates. Additional configuration items are subject to change order pricing at Provider's then-current professional services rates.`,
+        },
+      ],
     },
     {
       id: "sow-3",
@@ -532,30 +619,30 @@ const sowTemplate: LegalDocumentTemplate = {
    (b) For convenience: Upon sixty (60) days' written notice, with Customer obligated to pay for work completed through termination date.
 
 10.4 Upon termination, Provider shall deliver all work product completed as of termination date, and Customer shall pay all undisputed amounts owed.`,
-    }
+    },
   ],
   signatures: [
     {
       id: "sig-provider",
       party: "provider",
       title: "HALOGATE",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
     },
     {
       id: "sig-customer",
       party: "customer",
       title: "CUSTOMER",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
-    }
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
+    },
   ],
   notices: [
     {
       id: "notice-entire",
       type: "entire_agreement",
       title: "ENTIRE AGREEMENT",
-      content: `This SOW, together with the MSA and any exhibits or attachments, constitutes the entire agreement between the parties with respect to the Services described herein and supersedes all prior negotiations, representations, or agreements relating to this subject matter.`
-    }
-  ]
+      content: `This SOW, together with the MSA and any exhibits or attachments, constitutes the entire agreement between the parties with respect to the Services described herein and supersedes all prior negotiations, representations, or agreements relating to this subject matter.`,
+    },
+  ],
 };
 
 // MSA Template - Master Services Agreement
@@ -563,18 +650,63 @@ const msaTemplate: LegalDocumentTemplate = {
   id: "msa-saas-v1",
   name: "Master Services Agreement",
   shortName: "MSA",
-  description: "Governs the long-term commercial relationship between Provider and Customer for SaaS services, including key protective clauses for lean operations.",
+  description:
+    "Governs the long-term commercial relationship between Provider and Customer for SaaS services, including key protective clauses for lean operations.",
   version: "1.0.0",
   lastUpdated: currentDate,
   category: "commercial",
   status: "active",
   customizableFields: [
-    { id: "customer_name", name: "Customer Legal Name", description: "Full legal name of the customer organization", defaultValue: "", type: "text", required: true },
-    { id: "customer_address", name: "Customer Address", description: "Primary business address", defaultValue: "", type: "multiline", required: true },
-    { id: "effective_date", name: "Effective Date", description: "Date this agreement becomes effective", defaultValue: currentDate, type: "date", required: true },
-    { id: "initial_term", name: "Initial Term (months)", description: "Initial contract duration", defaultValue: "12", type: "select", options: ["12", "24", "36"], required: true },
-    { id: "subscription_tier", name: "Subscription Tier", description: "Customer's subscription level", defaultValue: "Professional", type: "select", options: ["Starter", "Growth", "Business", "Enterprise", "Institutional"], required: true },
-    { id: "monthly_fee", name: "Monthly Subscription Fee", description: "Monthly fee in USD", defaultValue: "2,499", type: "text", required: true },
+    {
+      id: "customer_name",
+      name: "Customer Legal Name",
+      description: "Full legal name of the customer organization",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "customer_address",
+      name: "Customer Address",
+      description: "Primary business address",
+      defaultValue: "",
+      type: "multiline",
+      required: true,
+    },
+    {
+      id: "effective_date",
+      name: "Effective Date",
+      description: "Date this agreement becomes effective",
+      defaultValue: currentDate,
+      type: "date",
+      required: true,
+    },
+    {
+      id: "initial_term",
+      name: "Initial Term (months)",
+      description: "Initial contract duration",
+      defaultValue: "12",
+      type: "select",
+      options: ["12", "24", "36"],
+      required: true,
+    },
+    {
+      id: "subscription_tier",
+      name: "Subscription Tier",
+      description: "Customer's subscription level",
+      defaultValue: "Professional",
+      type: "select",
+      options: ["Starter", "Growth", "Business", "Enterprise", "Institutional"],
+      required: true,
+    },
+    {
+      id: "monthly_fee",
+      name: "Monthly Subscription Fee",
+      description: "Monthly fee in USD",
+      defaultValue: "2,499",
+      type: "text",
+      required: true,
+    },
   ],
   sections: [
     {
@@ -731,9 +863,9 @@ const msaTemplate: LegalDocumentTemplate = {
         {
           id: "msa-8-add",
           title: "Addendum: Liability and Risk Allocation",
-          content: `Provider's liability limitations are structured to align with Customer's subscription tier and the corresponding service levels, features, and support commitments. Enterprise and Institutional tier customers receive enhanced liability caps reflecting their heightened operational dependencies and risk profiles. Provider maintains professional liability insurance as disclosed in Section 8.5. Custom liability arrangements may be negotiated for Institutional tier customers with unique risk requirements, subject to underwriting approval and premium adjustments.`
-        }
-      ]
+          content: `Provider's liability limitations are structured to align with Customer's subscription tier and the corresponding service levels, features, and support commitments. Enterprise and Institutional tier customers receive enhanced liability caps reflecting their heightened operational dependencies and risk profiles. Provider maintains professional liability insurance as disclosed in Section 8.5. Custom liability arrangements may be negotiated for Institutional tier customers with unique risk requirements, subject to underwriting approval and premium adjustments.`,
+        },
+      ],
     },
     {
       id: "msa-9",
@@ -827,30 +959,30 @@ const msaTemplate: LegalDocumentTemplate = {
 13.9 Amendments: This Agreement may be modified only by written instrument signed by authorized representatives of both parties.
 
 13.10 Counterparts: This Agreement may be executed in counterparts, each of which is an original and all of which constitute one instrument. Electronic signatures are valid.`,
-    }
+    },
   ],
   signatures: [
     {
       id: "sig-provider",
       party: "provider",
       title: "HALOGATE",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
     },
     {
       id: "sig-customer",
       party: "customer",
       title: "CUSTOMER",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
-    }
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
+    },
   ],
   notices: [
     {
       id: "notice-governing-law",
       type: "governing_law",
       title: "NOTICE OF GOVERNING LAW",
-      content: `This Agreement is governed by the laws of the State of Texas. By entering into this Agreement, Customer consents to the exclusive jurisdiction of state and federal courts located in Dallas County, Texas for any disputes not subject to arbitration.`
-    }
-  ]
+      content: `This Agreement is governed by the laws of the State of Texas. By entering into this Agreement, Customer consents to the exclusive jurisdiction of state and federal courts located in Dallas County, Texas for any disputes not subject to arbitration.`,
+    },
+  ],
 };
 
 // DPA Template - Data Protection Agreement
@@ -858,17 +990,54 @@ const dpaTemplate: LegalDocumentTemplate = {
   id: "dpa-gdpr-ccpa-v1",
   name: "Data Processing Agreement",
   shortName: "DPA",
-  description: "Comprehensive data protection agreement compliant with GDPR, CCPA, and other global privacy regulations for multi-tenant SaaS processing.",
+  description:
+    "Comprehensive data protection agreement compliant with GDPR, CCPA, and other global privacy regulations for multi-tenant SaaS processing.",
   version: "1.0.0",
   lastUpdated: currentDate,
   category: "compliance",
   status: "active",
   customizableFields: [
-    { id: "customer_name", name: "Customer Legal Name", description: "Full legal name of the customer (Controller)", defaultValue: "", type: "text", required: true },
-    { id: "customer_address", name: "Customer Address", description: "Primary business address", defaultValue: "", type: "multiline", required: true },
-    { id: "effective_date", name: "Effective Date", description: "Date this agreement becomes effective", defaultValue: currentDate, type: "date", required: true },
-    { id: "data_residency", name: "Primary Data Residency", description: "Region for data storage", defaultValue: "United States", type: "select", options: ["United States", "European Union", "United Kingdom", "Canada", "Australia"], required: true },
-    { id: "retention_period", name: "Retention Period (days)", description: "Days to retain data post-termination", defaultValue: "30", type: "number", required: true },
+    {
+      id: "customer_name",
+      name: "Customer Legal Name",
+      description: "Full legal name of the customer (Controller)",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "customer_address",
+      name: "Customer Address",
+      description: "Primary business address",
+      defaultValue: "",
+      type: "multiline",
+      required: true,
+    },
+    {
+      id: "effective_date",
+      name: "Effective Date",
+      description: "Date this agreement becomes effective",
+      defaultValue: currentDate,
+      type: "date",
+      required: true,
+    },
+    {
+      id: "data_residency",
+      name: "Primary Data Residency",
+      description: "Region for data storage",
+      defaultValue: "United States",
+      type: "select",
+      options: ["United States", "European Union", "United Kingdom", "Canada", "Australia"],
+      required: true,
+    },
+    {
+      id: "retention_period",
+      name: "Retention Period (days)",
+      description: "Days to retain data post-termination",
+      defaultValue: "30",
+      type: "number",
+      required: true,
+    },
   ],
   sections: [
     {
@@ -949,9 +1118,9 @@ A. Operational Processing (required for service delivery):
 B. Optional Processing (requires separate consent):
    - Product usage analytics
    - Feature adoption metrics
-   - Benchmark data aggregation`
-        }
-      ]
+   - Benchmark data aggregation`,
+        },
+      ],
     },
     {
       id: "dpa-4",
@@ -1002,9 +1171,9 @@ B. Optional Processing (requires separate consent):
 5. Physical Security: SOC 2 Type II certified data centers
 6. Personnel: Background checks; security training; NDAs
 7. Incident Response: Documented procedures; regular testing; post-incident review
-8. Business Continuity: Geographic redundancy; regular backups; tested recovery procedures`
-        }
-      ]
+8. Business Continuity: Geographic redundancy; regular backups; tested recovery procedures`,
+        },
+      ],
     },
     {
       id: "dpa-5",
@@ -1128,30 +1297,30 @@ B. Optional Processing (requires separate consent):
 11.4 Governing Law: This DPA is governed by the laws of the State of Texas, except that EU Data Protection Laws govern the interpretation of GDPR-related provisions.
 
 11.5 Contact: Data protection inquiries should be directed to: privacy@halogate.io or the address in the Agreement.`,
-    }
+    },
   ],
   signatures: [
     {
       id: "sig-provider",
       party: "provider",
       title: "HALOGATE (Processor)",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
     },
     {
       id: "sig-customer",
       party: "customer",
       title: "CUSTOMER (Controller)",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
-    }
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
+    },
   ],
   notices: [
     {
       id: "notice-dpa-governing",
       type: "governing_law",
       title: "GOVERNING LAW NOTICE",
-      content: `This DPA is governed by the laws of the State of Texas for general contractual matters. The interpretation of GDPR-specific provisions shall be governed by EU law. The Standard Contractual Clauses are governed as specified therein.`
-    }
-  ]
+      content: `This DPA is governed by the laws of the State of Texas for general contractual matters. The interpretation of GDPR-specific provisions shall be governed by EU law. The Standard Contractual Clauses are governed as specified therein.`,
+    },
+  ],
 };
 
 // NDA Template - Non-Disclosure Agreement
@@ -1159,17 +1328,55 @@ const ndaTemplate: LegalDocumentTemplate = {
   id: "nda-mutual-v1",
   name: "Mutual Non-Disclosure Agreement",
   shortName: "NDA",
-  description: "Protects confidential information exchanged between parties, including proprietary operational methodologies and automation logic.",
+  description:
+    "Protects confidential information exchanged between parties, including proprietary operational methodologies and automation logic.",
   version: "1.0.0",
   lastUpdated: currentDate,
   category: "confidential",
   status: "active",
   customizableFields: [
-    { id: "customer_name", name: "Receiving Party Legal Name", description: "Full legal name of the receiving party", defaultValue: "", type: "text", required: true },
-    { id: "customer_address", name: "Receiving Party Address", description: "Primary business address", defaultValue: "", type: "multiline", required: true },
-    { id: "effective_date", name: "Effective Date", description: "Date this agreement becomes effective", defaultValue: currentDate, type: "date", required: true },
-    { id: "purpose", name: "Purpose", description: "Purpose for which confidential information is disclosed", defaultValue: "Evaluation of Halogate Privacy Compliance Platform for potential commercial engagement", type: "multiline", required: true },
-    { id: "term_years", name: "Confidentiality Term (years)", description: "Duration of confidentiality obligations", defaultValue: "5", type: "select", options: ["2", "3", "5", "7"], required: true },
+    {
+      id: "customer_name",
+      name: "Receiving Party Legal Name",
+      description: "Full legal name of the receiving party",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "customer_address",
+      name: "Receiving Party Address",
+      description: "Primary business address",
+      defaultValue: "",
+      type: "multiline",
+      required: true,
+    },
+    {
+      id: "effective_date",
+      name: "Effective Date",
+      description: "Date this agreement becomes effective",
+      defaultValue: currentDate,
+      type: "date",
+      required: true,
+    },
+    {
+      id: "purpose",
+      name: "Purpose",
+      description: "Purpose for which confidential information is disclosed",
+      defaultValue:
+        "Evaluation of Halogate Privacy Compliance Platform for potential commercial engagement",
+      type: "multiline",
+      required: true,
+    },
+    {
+      id: "term_years",
+      name: "Confidentiality Term (years)",
+      description: "Duration of confidentiality obligations",
+      defaultValue: "5",
+      type: "select",
+      options: ["2", "3", "5", "7"],
+      required: true,
+    },
   ],
   sections: [
     {
@@ -1349,30 +1556,30 @@ NOW, THEREFORE, in consideration of the mutual covenants and agreements containe
 10.8 Counterparts: This Agreement may be executed in counterparts, including electronic signatures, each of which shall constitute an original.
 
 10.9 Notices: Notices shall be in writing and delivered by certified mail, overnight courier, or email with confirmation to the addresses set forth herein or as updated in writing.`,
-    }
+    },
   ],
   signatures: [
     {
       id: "sig-halogate",
       party: "provider",
       title: "HALOGATE",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
     },
     {
       id: "sig-counterparty",
       party: "customer",
       title: "COUNTERPARTY",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
-    }
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
+    },
   ],
   notices: [
     {
       id: "notice-acknowledgment",
       type: "entire_agreement",
       title: "ACKNOWLEDGMENT",
-      content: `By signing below, each Party acknowledges that: (a) it has read and understands this Agreement; (b) it has had the opportunity to consult with legal counsel; (c) it enters into this Agreement voluntarily; and (d) the individual signing has authority to bind the Party.`
-    }
-  ]
+      content: `By signing below, each Party acknowledges that: (a) it has read and understands this Agreement; (b) it has had the opportunity to consult with legal counsel; (c) it enters into this Agreement voluntarily; and (d) the individual signing has authority to bind the Party.`,
+    },
+  ],
 };
 
 // Encryption Key Management Policy Template
@@ -1380,17 +1587,56 @@ const ekmPolicyTemplate: LegalDocumentTemplate = {
   id: "ekm-policy-v1",
   name: "Encryption Key Management Policy",
   shortName: "EKM Policy",
-  description: "Enterprise encryption key management policy covering AWS KMS integration, multi-tenant CMK hierarchy, key rotation, crypto-shredding, and emergency procedures.",
+  description:
+    "Enterprise encryption key management policy covering AWS KMS integration, multi-tenant CMK hierarchy, key rotation, crypto-shredding, and emergency procedures.",
   version: "1.0.0",
   lastUpdated: currentDate,
   category: "compliance",
   status: "active",
   customizableFields: [
-    { id: "customer_name", name: "Organization Legal Name", description: "Full legal name of the organization", defaultValue: "", type: "text", required: true },
-    { id: "effective_date", name: "Effective Date", description: "Date this policy becomes effective", defaultValue: currentDate, type: "date", required: true },
-    { id: "kms_provider", name: "KMS Provider", description: "Cloud KMS provider", defaultValue: "AWS KMS", type: "select", options: ["AWS KMS", "Azure Key Vault", "Google Cloud KMS", "HashiCorp Vault"], required: true },
-    { id: "rotation_period", name: "Key Rotation Period", description: "Annual rotation requirement", defaultValue: "365 days", type: "select", options: ["90 days", "180 days", "365 days"], required: true },
-    { id: "deletion_grace_period", name: "Deletion Grace Period", description: "Grace period before permanent key deletion", defaultValue: "30 days", type: "select", options: ["7 days", "14 days", "30 days", "60 days"], required: true },
+    {
+      id: "customer_name",
+      name: "Organization Legal Name",
+      description: "Full legal name of the organization",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "effective_date",
+      name: "Effective Date",
+      description: "Date this policy becomes effective",
+      defaultValue: currentDate,
+      type: "date",
+      required: true,
+    },
+    {
+      id: "kms_provider",
+      name: "KMS Provider",
+      description: "Cloud KMS provider",
+      defaultValue: "AWS KMS",
+      type: "select",
+      options: ["AWS KMS", "Azure Key Vault", "Google Cloud KMS", "HashiCorp Vault"],
+      required: true,
+    },
+    {
+      id: "rotation_period",
+      name: "Key Rotation Period",
+      description: "Annual rotation requirement",
+      defaultValue: "365 days",
+      type: "select",
+      options: ["90 days", "180 days", "365 days"],
+      required: true,
+    },
+    {
+      id: "deletion_grace_period",
+      name: "Deletion Grace Period",
+      description: "Grace period before permanent key deletion",
+      defaultValue: "30 days",
+      type: "select",
+      options: ["7 days", "14 days", "30 days", "60 days"],
+      required: true,
+    },
   ],
   sections: [
     {
@@ -1640,36 +1886,36 @@ const ekmPolicyTemplate: LegalDocumentTemplate = {
    (a) Violations of this Policy may result in disciplinary action
    (b) Security incidents resulting from policy violations are reported to management
    (c) Repeated violations may result in access revocation`,
-    }
+    },
   ],
   signatures: [
     {
       id: "sig-cso",
       party: "provider",
       title: "HALOGATE CHIEF SECURITY OFFICER",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
     },
     {
       id: "sig-customer-security",
       party: "customer",
       title: "CUSTOMER SECURITY OFFICER",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
-    }
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
+    },
   ],
   notices: [
     {
       id: "notice-ekm-compliance",
       type: "governing_law",
       title: "COMPLIANCE NOTICE",
-      content: `This Encryption Key Management Policy is designed to meet the requirements of GDPR, CCPA/CPRA, HIPAA, SOC 2, PCI DSS, and other applicable data protection regulations. Organizations should consult with legal counsel to ensure this policy meets their specific regulatory obligations.`
+      content: `This Encryption Key Management Policy is designed to meet the requirements of GDPR, CCPA/CPRA, HIPAA, SOC 2, PCI DSS, and other applicable data protection regulations. Organizations should consult with legal counsel to ensure this policy meets their specific regulatory obligations.`,
     },
     {
       id: "notice-ekm-crypto-shred",
       type: "warranty_disclaimer",
       title: "CRYPTO-SHREDDING NOTICE",
-      content: `Crypto-shredding through key deletion is irreversible. Once a Customer Master Key (CMK) is permanently deleted, all data encrypted under that key becomes permanently inaccessible. Organizations should ensure appropriate backups and confirm deletion requests before the grace period expires.`
-    }
-  ]
+      content: `Crypto-shredding through key deletion is irreversible. Once a Customer Master Key (CMK) is permanently deleted, all data encrypted under that key becomes permanently inaccessible. Organizations should ensure appropriate backups and confirm deletion requests before the grace period expires.`,
+    },
+  ],
 };
 
 // Privacy Impact Assessment Template
@@ -1677,17 +1923,53 @@ const piaTemplate: LegalDocumentTemplate = {
   id: "pia-v1",
   name: "Privacy Impact Assessment",
   shortName: "PIA",
-  description: "Comprehensive privacy impact assessment template for evaluating data processing activities and identifying privacy risks before implementation.",
+  description:
+    "Comprehensive privacy impact assessment template for evaluating data processing activities and identifying privacy risks before implementation.",
   version: "1.0.0",
   lastUpdated: currentDate,
   category: "compliance",
   status: "active",
   customizableFields: [
-    { id: "project_name", name: "Project/System Name", description: "Name of the project or system being assessed", defaultValue: "", type: "text", required: true },
-    { id: "project_owner", name: "Project Owner", description: "Name and title of the project owner", defaultValue: "", type: "text", required: true },
-    { id: "assessment_date", name: "Assessment Date", description: "Date of the privacy impact assessment", defaultValue: currentDate, type: "date", required: true },
-    { id: "dpo_name", name: "Data Protection Officer", description: "Name of the DPO conducting/reviewing the assessment", defaultValue: "", type: "text", required: true },
-    { id: "data_categories", name: "Data Categories Processed", description: "Categories of personal data involved", defaultValue: "", type: "multiline", required: true },
+    {
+      id: "project_name",
+      name: "Project/System Name",
+      description: "Name of the project or system being assessed",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "project_owner",
+      name: "Project Owner",
+      description: "Name and title of the project owner",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "assessment_date",
+      name: "Assessment Date",
+      description: "Date of the privacy impact assessment",
+      defaultValue: currentDate,
+      type: "date",
+      required: true,
+    },
+    {
+      id: "dpo_name",
+      name: "Data Protection Officer",
+      description: "Name of the DPO conducting/reviewing the assessment",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "data_categories",
+      name: "Data Categories Processed",
+      description: "Categories of personal data involved",
+      defaultValue: "",
+      type: "multiline",
+      required: true,
+    },
   ],
   sections: [
     {
@@ -1706,7 +1988,7 @@ Provide a detailed description of the project, system, or processing activity, i
 1.5 Assessment Date: {{assessment_date}}
 
 1.6 Business Justification:
-Explain the business need for the proposed processing activity and why it is necessary for legitimate organizational purposes.`
+Explain the business need for the proposed processing activity and why it is necessary for legitimate organizational purposes.`,
     },
     {
       id: "pia-2",
@@ -1728,7 +2010,7 @@ Describe how and from whom personal data will be collected (directly from data s
 List all parties who will have access to the personal data, including internal departments and external processors.
 
 2.6 International Transfers:
-Indicate if personal data will be transferred outside the EEA/UK and the legal basis for such transfers.`
+Indicate if personal data will be transferred outside the EEA/UK and the legal basis for such transfers.`,
     },
     {
       id: "pia-3",
@@ -1744,7 +2026,7 @@ If relying on legitimate interests, document the three-part test: (a) identify t
 Explain why the processing is necessary and proportionate to the stated purpose. Consider less intrusive alternatives.
 
 3.4 Purpose Limitation:
-Confirm that personal data will only be processed for the specified purposes and describe safeguards against purpose creep.`
+Confirm that personal data will only be processed for the specified purposes and describe safeguards against purpose creep.`,
     },
     {
       id: "pia-4",
@@ -1765,7 +2047,7 @@ Confirm that personal data will only be processed for the specified purposes and
 - Insufficient transparency
 - Difficulty exercising data subject rights
 - Re-identification of anonymized data
-- Function creep`
+- Function creep`,
     },
     {
       id: "pia-5",
@@ -1786,7 +2068,7 @@ Confirm that personal data will only be processed for the specified purposes and
 - Regular audits and reviews
 
 5.3 Residual Risk Assessment:
-After implementing mitigation measures, assess the residual risk level for each identified risk.`
+After implementing mitigation measures, assess the residual risk level for each identified risk.`,
     },
     {
       id: "pia-6",
@@ -1806,21 +2088,31 @@ This PIA should be reviewed: [ ] Annually [ ] Upon significant change [ ] Other:
 
 6.4 Sign-Off:
 DPO Signature: _________________________ Date: _____________
-Project Owner Signature: ________________ Date: _____________`
-    }
+Project Owner Signature: ________________ Date: _____________`,
+    },
   ],
   signatures: [
-    { id: "sig-dpo", party: "provider", title: "DATA PROTECTION OFFICER", fields: ["Signature", "Printed Name", "Date"] },
-    { id: "sig-owner", party: "customer", title: "PROJECT OWNER", fields: ["Signature", "Printed Name", "Date"] }
+    {
+      id: "sig-dpo",
+      party: "provider",
+      title: "DATA PROTECTION OFFICER",
+      fields: ["Signature", "Printed Name", "Date"],
+    },
+    {
+      id: "sig-owner",
+      party: "customer",
+      title: "PROJECT OWNER",
+      fields: ["Signature", "Printed Name", "Date"],
+    },
   ],
   notices: [
     {
       id: "notice-pia-reg",
       type: "governing_law",
       title: "REGULATORY COMPLIANCE",
-      content: `This Privacy Impact Assessment template is designed to meet the requirements of GDPR Article 35 (Data Protection Impact Assessment), CCPA, and other applicable data protection regulations. A full DPIA may be required for high-risk processing activities.`
-    }
-  ]
+      content: `This Privacy Impact Assessment template is designed to meet the requirements of GDPR Article 35 (Data Protection Impact Assessment), CCPA, and other applicable data protection regulations. A full DPIA may be required for high-risk processing activities.`,
+    },
+  ],
 };
 
 // GDPR Compliance Addendum Template
@@ -1828,17 +2120,53 @@ const gdprAddendumTemplate: LegalDocumentTemplate = {
   id: "gdpr-addendum-v1",
   name: "GDPR Compliance Addendum",
   shortName: "GDPR-ADD",
-  description: "Addendum to existing agreements ensuring GDPR compliance for data processing activities involving EU/EEA personal data.",
+  description:
+    "Addendum to existing agreements ensuring GDPR compliance for data processing activities involving EU/EEA personal data.",
   version: "1.0.0",
   lastUpdated: currentDate,
   category: "compliance",
   status: "active",
   customizableFields: [
-    { id: "controller_name", name: "Data Controller Name", description: "Legal name of the data controller", defaultValue: "", type: "text", required: true },
-    { id: "processor_name", name: "Data Processor Name", description: "Legal name of the data processor", defaultValue: "Halogate", type: "text", required: true },
-    { id: "effective_date", name: "Effective Date", description: "Date this addendum becomes effective", defaultValue: currentDate, type: "date", required: true },
-    { id: "base_agreement_date", name: "Base Agreement Date", description: "Date of the underlying service agreement", defaultValue: "", type: "date", required: true },
-    { id: "supervisory_authority", name: "Lead Supervisory Authority", description: "The lead supervisory authority for the data controller", defaultValue: "", type: "text", required: false },
+    {
+      id: "controller_name",
+      name: "Data Controller Name",
+      description: "Legal name of the data controller",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "processor_name",
+      name: "Data Processor Name",
+      description: "Legal name of the data processor",
+      defaultValue: "Halogate",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "effective_date",
+      name: "Effective Date",
+      description: "Date this addendum becomes effective",
+      defaultValue: currentDate,
+      type: "date",
+      required: true,
+    },
+    {
+      id: "base_agreement_date",
+      name: "Base Agreement Date",
+      description: "Date of the underlying service agreement",
+      defaultValue: "",
+      type: "date",
+      required: true,
+    },
+    {
+      id: "supervisory_authority",
+      name: "Lead Supervisory Authority",
+      description: "The lead supervisory authority for the data controller",
+      defaultValue: "",
+      type: "text",
+      required: false,
+    },
   ],
   sections: [
     {
@@ -1857,7 +2185,7 @@ const gdprAddendumTemplate: LegalDocumentTemplate = {
 
 1.6 "Standard Contractual Clauses" or "SCCs" means the standard contractual clauses approved by the European Commission for international data transfers.
 
-1.7 "Sub-processor" means any third party engaged by the Processor to process personal data on behalf of the Controller.`
+1.7 "Sub-processor" means any third party engaged by the Processor to process personal data on behalf of the Controller.`,
     },
     {
       id: "gdpr-2",
@@ -1869,7 +2197,7 @@ const gdprAddendumTemplate: LegalDocumentTemplate = {
 
 2.3 The subject matter, nature and purpose of processing, types of personal data, and categories of data subjects are described in Annex A.
 
-2.4 In the event of any conflict between this Addendum and the Base Agreement, this Addendum shall prevail to the extent of the conflict.`
+2.4 In the event of any conflict between this Addendum and the Base Agreement, this Addendum shall prevail to the extent of the conflict.`,
     },
     {
       id: "gdpr-3",
@@ -1891,7 +2219,7 @@ const gdprAddendumTemplate: LegalDocumentTemplate = {
 
    (g) Delete or return all personal data upon termination of services, unless retention is required by law;
 
-   (h) Make available all information necessary to demonstrate compliance and allow for audits.`
+   (h) Make available all information necessary to demonstrate compliance and allow for audits.`,
     },
     {
       id: "gdpr-4",
@@ -1903,7 +2231,7 @@ const gdprAddendumTemplate: LegalDocumentTemplate = {
 
 4.3 The Controller may object to a new sub-processor within fourteen (14) days of notification. If the parties cannot resolve the objection, the Controller may terminate the affected services.
 
-4.4 The Processor shall impose data protection obligations on sub-processors equivalent to those in this Addendum and shall remain liable for sub-processor compliance.`
+4.4 The Processor shall impose data protection obligations on sub-processors equivalent to those in this Addendum and shall remain liable for sub-processor compliance.`,
     },
     {
       id: "gdpr-5",
@@ -1919,7 +2247,7 @@ const gdprAddendumTemplate: LegalDocumentTemplate = {
 
 5.2 Where SCCs are required, the parties agree to be bound by the SCCs as set forth in Annex B, with the Controller as data exporter and the Processor as data importer.
 
-5.3 The Processor shall cooperate with the Controller to conduct transfer impact assessments where required.`
+5.3 The Processor shall cooperate with the Controller to conduct transfer impact assessments where required.`,
     },
     {
       id: "gdpr-6",
@@ -1935,7 +2263,7 @@ const gdprAddendumTemplate: LegalDocumentTemplate = {
    (e) Likely consequences of the breach;
    (f) Measures taken or proposed to address the breach.
 
-6.3 The Processor shall cooperate with the Controller in investigating, mitigating, and documenting the breach.`
+6.3 The Processor shall cooperate with the Controller in investigating, mitigating, and documenting the breach.`,
     },
     {
       id: "gdpr-7",
@@ -1945,27 +2273,37 @@ const gdprAddendumTemplate: LegalDocumentTemplate = {
 
 7.2 The Processor shall provide the Controller with copies of relevant certifications (e.g., SOC 2, ISO 27001) and audit reports upon request.
 
-7.3 Lead Supervisory Authority: {{supervisory_authority}}`
-    }
+7.3 Lead Supervisory Authority: {{supervisory_authority}}`,
+    },
   ],
   signatures: [
-    { id: "sig-controller", party: "customer", title: "DATA CONTROLLER", fields: ["Authorized Signature", "Printed Name", "Title", "Date"] },
-    { id: "sig-processor", party: "provider", title: "DATA PROCESSOR", fields: ["Authorized Signature", "Printed Name", "Title", "Date"] }
+    {
+      id: "sig-controller",
+      party: "customer",
+      title: "DATA CONTROLLER",
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
+    },
+    {
+      id: "sig-processor",
+      party: "provider",
+      title: "DATA PROCESSOR",
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
+    },
   ],
   notices: [
     {
       id: "notice-gdpr-scope",
       type: "governing_law",
       title: "GOVERNING LAW AND JURISDICTION",
-      content: `This Addendum shall be governed by the laws of the State of Texas, except to the extent that GDPR or UK GDPR requires the application of the law of an EU/EEA member state or the United Kingdom. For EU data subjects, the courts of the Controller's member state shall have jurisdiction.`
+      content: `This Addendum shall be governed by the laws of the State of Texas, except to the extent that GDPR or UK GDPR requires the application of the law of an EU/EEA member state or the United Kingdom. For EU data subjects, the courts of the Controller's member state shall have jurisdiction.`,
     },
     {
       id: "notice-gdpr-update",
       type: "entire_agreement",
       title: "REGULATORY UPDATES",
-      content: `The parties agree to negotiate in good faith any amendments to this Addendum that may be required to maintain compliance with changes to applicable data protection law, including guidance from supervisory authorities.`
-    }
-  ]
+      content: `The parties agree to negotiate in good faith any amendments to this Addendum that may be required to maintain compliance with changes to applicable data protection law, including guidance from supervisory authorities.`,
+    },
+  ],
 };
 
 // Information Security Policy Template
@@ -1973,16 +2311,46 @@ const infosecPolicyTemplate: LegalDocumentTemplate = {
   id: "infosec-policy-v1",
   name: "Information Security Policy",
   shortName: "ISP",
-  description: "Comprehensive information security policy defining organizational security controls, responsibilities, and procedures.",
+  description:
+    "Comprehensive information security policy defining organizational security controls, responsibilities, and procedures.",
   version: "1.0.0",
   lastUpdated: currentDate,
   category: "confidential",
   status: "active",
   customizableFields: [
-    { id: "org_name", name: "Organization Name", description: "Name of the organization", defaultValue: "", type: "text", required: true },
-    { id: "effective_date", name: "Effective Date", description: "Date this policy becomes effective", defaultValue: currentDate, type: "date", required: true },
-    { id: "ciso_name", name: "CISO Name", description: "Name of the Chief Information Security Officer", defaultValue: "", type: "text", required: true },
-    { id: "review_frequency", name: "Review Frequency", description: "How often the policy is reviewed", defaultValue: "Annually", type: "select", options: ["Quarterly", "Semi-Annually", "Annually"], required: true },
+    {
+      id: "org_name",
+      name: "Organization Name",
+      description: "Name of the organization",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "effective_date",
+      name: "Effective Date",
+      description: "Date this policy becomes effective",
+      defaultValue: currentDate,
+      type: "date",
+      required: true,
+    },
+    {
+      id: "ciso_name",
+      name: "CISO Name",
+      description: "Name of the Chief Information Security Officer",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "review_frequency",
+      name: "Review Frequency",
+      description: "How often the policy is reviewed",
+      defaultValue: "Annually",
+      type: "select",
+      options: ["Quarterly", "Semi-Annually", "Annually"],
+      required: true,
+    },
   ],
   sections: [
     {
@@ -1997,7 +2365,7 @@ const infosecPolicyTemplate: LegalDocumentTemplate = {
 
 1.4 Effective Date: {{effective_date}}
 
-1.5 Review Frequency: {{review_frequency}}`
+1.5 Review Frequency: {{review_frequency}}`,
     },
     {
       id: "isp-2",
@@ -2012,7 +2380,7 @@ const infosecPolicyTemplate: LegalDocumentTemplate = {
 
 2.2 Information owners are responsible for classifying their information assets.
 
-2.3 Handling requirements shall be documented for each classification level.`
+2.3 Handling requirements shall be documented for each classification level.`,
     },
     {
       id: "isp-3",
@@ -2026,7 +2394,7 @@ const infosecPolicyTemplate: LegalDocumentTemplate = {
 
 3.4 Inactive accounts shall be disabled after 90 days of inactivity.
 
-3.5 Privileged access requires additional approval and monitoring.`
+3.5 Privileged access requires additional approval and monitoring.`,
     },
     {
       id: "isp-4",
@@ -2038,21 +2406,31 @@ const infosecPolicyTemplate: LegalDocumentTemplate = {
 
 4.3 Post-incident reviews shall be conducted within 5 business days of resolution.
 
-4.4 Lessons learned shall be documented and used to improve security controls.`
-    }
+4.4 Lessons learned shall be documented and used to improve security controls.`,
+    },
   ],
   signatures: [
-    { id: "sig-ciso", party: "provider", title: "CHIEF INFORMATION SECURITY OFFICER", fields: ["Signature", "Date"] },
-    { id: "sig-ceo", party: "provider", title: "CHIEF EXECUTIVE OFFICER", fields: ["Signature", "Date"] }
+    {
+      id: "sig-ciso",
+      party: "provider",
+      title: "CHIEF INFORMATION SECURITY OFFICER",
+      fields: ["Signature", "Date"],
+    },
+    {
+      id: "sig-ceo",
+      party: "provider",
+      title: "CHIEF EXECUTIVE OFFICER",
+      fields: ["Signature", "Date"],
+    },
   ],
   notices: [
     {
       id: "notice-isp-compliance",
       type: "governing_law",
       title: "COMPLIANCE FRAMEWORKS",
-      content: `This policy is designed to align with ISO 27001, SOC 2, NIST Cybersecurity Framework, and applicable regulatory requirements.`
-    }
-  ]
+      content: `This policy is designed to align with ISO 27001, SOC 2, NIST Cybersecurity Framework, and applicable regulatory requirements.`,
+    },
+  ],
 };
 
 // Reseller Master Services Agreement Template
@@ -2060,17 +2438,53 @@ const resellerMsaTemplate: LegalDocumentTemplate = {
   id: "reseller-msa-v1",
   name: "Reseller Master Services Agreement",
   shortName: "Reseller MSA",
-  description: "Partnership framework for managed GRC services, establishing the Halogate platform as the System of Record for governance, risk, and compliance operations.",
+  description:
+    "Partnership framework for managed GRC services, establishing the Halogate platform as the System of Record for governance, risk, and compliance operations.",
   version: "1.0.0",
   lastUpdated: currentDate,
   category: "partner",
   status: "active",
   customizableFields: [
-    { id: "reseller_name", name: "Reseller Legal Name", description: "Full legal name of the reseller organization", defaultValue: "", type: "text", required: true },
-    { id: "reseller_address", name: "Reseller Address", description: "Primary business address of the reseller", defaultValue: "", type: "multiline", required: true },
-    { id: "effective_date", name: "Effective Date", description: "Date this agreement becomes effective", defaultValue: currentDate, type: "date", required: true },
-    { id: "user_cap", name: "Active User Cap", description: "Maximum active users per client under base pricing", defaultValue: "100", type: "number", required: true },
-    { id: "wholesale_price", name: "Wholesale Price", description: "Monthly platform access fee in USD", defaultValue: "5000", type: "text", required: true },
+    {
+      id: "reseller_name",
+      name: "Reseller Legal Name",
+      description: "Full legal name of the reseller organization",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "reseller_address",
+      name: "Reseller Address",
+      description: "Primary business address of the reseller",
+      defaultValue: "",
+      type: "multiline",
+      required: true,
+    },
+    {
+      id: "effective_date",
+      name: "Effective Date",
+      description: "Date this agreement becomes effective",
+      defaultValue: currentDate,
+      type: "date",
+      required: true,
+    },
+    {
+      id: "user_cap",
+      name: "Active User Cap",
+      description: "Maximum active users per client under base pricing",
+      defaultValue: "100",
+      type: "number",
+      required: true,
+    },
+    {
+      id: "wholesale_price",
+      name: "Wholesale Price",
+      description: "Monthly platform access fee in USD",
+      defaultValue: "5000",
+      type: "text",
+      required: true,
+    },
   ],
   sections: [
     {
@@ -2089,7 +2503,7 @@ const resellerMsaTemplate: LegalDocumentTemplate = {
 
 1.3 Reseller acknowledges that the Platform is designed to support decentralized finance (DeFi), blockchain protocol, digital asset custodian, and digital infrastructure compliance requirements across multiple regulatory frameworks including but not limited to GDPR, CCPA, MiCA, DORA, and SOC 2.
 
-1.4 The Platform does not replace professional legal, accounting, or audit services. Reseller shall communicate this limitation clearly to all End Users.`
+1.4 The Platform does not replace professional legal, accounting, or audit services. Reseller shall communicate this limitation clearly to all End Users.`,
     },
     {
       id: "rmsa-2",
@@ -2107,7 +2521,7 @@ const resellerMsaTemplate: LegalDocumentTemplate = {
 
 2.3 Reseller shall maintain documented escalation procedures and shall not escalate issues to Provider that can reasonably be resolved through Platform documentation or Reseller's own expertise.
 
-2.4 Reseller shall designate a primary technical contact and a backup contact for communications with Provider.`
+2.4 Reseller shall designate a primary technical contact and a backup contact for communications with Provider.`,
     },
     {
       id: "rmsa-3",
@@ -2129,7 +2543,7 @@ const resellerMsaTemplate: LegalDocumentTemplate = {
 
 3.3 Provider shall maintain the Platform in accordance with the GRC Service Level Agreement Exhibit attached hereto.
 
-3.4 Provider shall provide Reseller with advance notice of material Platform changes, new feature releases, and deprecation schedules.`
+3.4 Provider shall provide Reseller with advance notice of material Platform changes, new feature releases, and deprecation schedules.`,
     },
     {
       id: "rmsa-4",
@@ -2152,7 +2566,7 @@ const resellerMsaTemplate: LegalDocumentTemplate = {
 
 4.4 Reseller shall prominently communicate this limitation to all End Users prior to onboarding and shall obtain written acknowledgment through the End User Disclaimer.
 
-4.5 Provider and Reseller disclaim any liability for audit failures, regulatory penalties, or compliance deficiencies arising from End User's implementation decisions, control gaps, or operational failures.`
+4.5 Provider and Reseller disclaim any liability for audit failures, regulatory penalties, or compliance deficiencies arising from End User's implementation decisions, control gaps, or operational failures.`,
     },
     {
       id: "rmsa-5",
@@ -2172,7 +2586,7 @@ const resellerMsaTemplate: LegalDocumentTemplate = {
 
 5.5 Reseller shall not resell Platform access at rates below the Wholesale Fee without prior written approval from Provider.
 
-5.6 Payment terms: Net 30 days from invoice date. Late payments accrue interest at 1.5% per month.`
+5.6 Payment terms: Net 30 days from invoice date. Late payments accrue interest at 1.5% per month.`,
     },
     {
       id: "rmsa-6",
@@ -2185,7 +2599,7 @@ const resellerMsaTemplate: LegalDocumentTemplate = {
 
 6.2 CO-MARKETING: Provider may list Reseller as an authorized partner on Provider's website and marketing materials. Reseller may use Provider's "Certified Reseller" badge in accordance with Provider's brand guidelines.
 
-6.3 REFERRAL TRACKING: Provider shall provide Reseller with unique tracking identifiers for lead attribution and commission calculation.`
+6.3 REFERRAL TRACKING: Provider shall provide Reseller with unique tracking identifiers for lead attribution and commission calculation.`,
     },
     {
       id: "rmsa-7",
@@ -2197,7 +2611,7 @@ const resellerMsaTemplate: LegalDocumentTemplate = {
 
 7.3 Reseller shall execute all required Data Protection Agreements with End Users prior to onboarding.
 
-7.4 Provider maintains SOC 2 Type II certification and shall provide audit reports upon request.`
+7.4 Provider maintains SOC 2 Type II certification and shall provide audit reports upon request.`,
     },
     {
       id: "rmsa-8",
@@ -2212,7 +2626,7 @@ const resellerMsaTemplate: LegalDocumentTemplate = {
    (b) Cooperate with Provider to transition existing End Users;
    (c) Return or destroy Provider's confidential information.
 
-8.4 Provider shall provide End User data export assistance for ninety (90) days following termination.`
+8.4 Provider shall provide End User data export assistance for ninety (90) days following termination.`,
     },
     {
       id: "rmsa-9",
@@ -2224,37 +2638,37 @@ const resellerMsaTemplate: LegalDocumentTemplate = {
 
 9.3 Each party shall bear its own costs and attorneys' fees unless the arbitrator determines that a party's claims or defenses were frivolous.
 
-9.4 Notwithstanding the foregoing, either party may seek injunctive relief in state or federal courts located in Dallas County, Texas, to protect confidential information or intellectual property rights.`
-    }
+9.4 Notwithstanding the foregoing, either party may seek injunctive relief in state or federal courts located in Dallas County, Texas, to protect confidential information or intellectual property rights.`,
+    },
   ],
   signatures: [
     {
       id: "sig-provider-rmsa",
       party: "provider",
       title: "HALOGATE (Provider)",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
     },
     {
       id: "sig-reseller",
       party: "customer",
       title: "{{reseller_name}} (Reseller)",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
-    }
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
+    },
   ],
   notices: [
     {
       id: "notice-rmsa-warranty",
       type: "warranty_disclaimer",
       title: "WARRANTY DISCLAIMER",
-      content: `EXCEPT AS EXPRESSLY SET FORTH IN THIS AGREEMENT, THE PLATFORM IS PROVIDED "AS IS" AND PROVIDER DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. PROVIDER DOES NOT WARRANT THAT USE OF THE PLATFORM WILL RESULT IN REGULATORY COMPLIANCE, AUDIT SUCCESS, OR AVOIDANCE OF LEGAL LIABILITY.`
+      content: `EXCEPT AS EXPRESSLY SET FORTH IN THIS AGREEMENT, THE PLATFORM IS PROVIDED "AS IS" AND PROVIDER DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. PROVIDER DOES NOT WARRANT THAT USE OF THE PLATFORM WILL RESULT IN REGULATORY COMPLIANCE, AUDIT SUCCESS, OR AVOIDANCE OF LEGAL LIABILITY.`,
     },
     {
       id: "notice-rmsa-limitation",
       type: "entire_agreement",
       title: "LIMITATION OF LIABILITY",
-      content: `IN NO EVENT SHALL PROVIDER'S TOTAL LIABILITY TO RESELLER EXCEED THE FEES PAID BY RESELLER IN THE TWELVE (12) MONTHS PRECEDING THE CLAIM. PROVIDER SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, CONSEQUENTIAL, SPECIAL, OR PUNITIVE DAMAGES, INCLUDING LOST PROFITS, LOST DATA, OR REPUTATIONAL HARM, REGARDLESS OF THE THEORY OF LIABILITY.`
-    }
-  ]
+      content: `IN NO EVENT SHALL PROVIDER'S TOTAL LIABILITY TO RESELLER EXCEED THE FEES PAID BY RESELLER IN THE TWELVE (12) MONTHS PRECEDING THE CLAIM. PROVIDER SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, CONSEQUENTIAL, SPECIAL, OR PUNITIVE DAMAGES, INCLUDING LOST PROFITS, LOST DATA, OR REPUTATIONAL HARM, REGARDLESS OF THE THEORY OF LIABILITY.`,
+    },
+  ],
 };
 
 // Partner Commission Schedule Agreement
@@ -2262,18 +2676,62 @@ const partnerCommissionScheduleTemplate: LegalDocumentTemplate = {
   id: "partner-commission-schedule-v1",
   name: "Partner Commission Schedule Agreement",
   shortName: "Commission Schedule",
-  description: "Comprehensive commission structure defining bounty payments, residual commissions, tier-based rates, clawback provisions, and payment terms for reseller partners.",
+  description:
+    "Comprehensive commission structure defining bounty payments, residual commissions, tier-based rates, clawback provisions, and payment terms for reseller partners.",
   version: "1.0.0",
   lastUpdated: currentDate,
   category: "partner",
   status: "active",
   customizableFields: [
-    { id: "partner_name", name: "Partner Legal Name", description: "Full legal name of the partner organization", defaultValue: "", type: "text", required: true },
-    { id: "partner_code", name: "Partner Code", description: "Unique partner identifier code", defaultValue: "", type: "text", required: true },
-    { id: "effective_date", name: "Effective Date", description: "Date this schedule becomes effective", defaultValue: currentDate, type: "date", required: true },
-    { id: "current_tier", name: "Current Partner Tier", description: "Partner's current tier level", defaultValue: "Registered", type: "select", options: ["Registered", "Silver", "Gold", "Platinum"], required: true },
-    { id: "bounty_rate", name: "Bounty Rate (%)", description: "One-time upfront commission rate on first-year contract value", defaultValue: "8", type: "number", required: true },
-    { id: "residual_rate", name: "Residual Rate (%)", description: "Ongoing renewal commission rate", defaultValue: "5", type: "number", required: true },
+    {
+      id: "partner_name",
+      name: "Partner Legal Name",
+      description: "Full legal name of the partner organization",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "partner_code",
+      name: "Partner Code",
+      description: "Unique partner identifier code",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "effective_date",
+      name: "Effective Date",
+      description: "Date this schedule becomes effective",
+      defaultValue: currentDate,
+      type: "date",
+      required: true,
+    },
+    {
+      id: "current_tier",
+      name: "Current Partner Tier",
+      description: "Partner's current tier level",
+      defaultValue: "Registered",
+      type: "select",
+      options: ["Registered", "Silver", "Gold", "Platinum"],
+      required: true,
+    },
+    {
+      id: "bounty_rate",
+      name: "Bounty Rate (%)",
+      description: "One-time upfront commission rate on first-year contract value",
+      defaultValue: "8",
+      type: "number",
+      required: true,
+    },
+    {
+      id: "residual_rate",
+      name: "Residual Rate (%)",
+      description: "Ongoing renewal commission rate",
+      defaultValue: "5",
+      type: "number",
+      required: true,
+    },
   ],
   sections: [
     {
@@ -2288,7 +2746,7 @@ const partnerCommissionScheduleTemplate: LegalDocumentTemplate = {
 
 1.4 "Clawback Period" means the 90-day period following client activation during which commissions may be subject to reversal.
 
-1.5 "Active Client" means a client maintaining an active subscription with no outstanding balance exceeding 60 days past due.`
+1.5 "Active Client" means a client maintaining an active subscription with no outstanding balance exceeding 60 days past due.`,
     },
     {
       id: "pcs-2",
@@ -2325,7 +2783,7 @@ const partnerCommissionScheduleTemplate: LegalDocumentTemplate = {
 
 2.2 Partner's current tier is: {{current_tier}}
 2.3 Partner's current Bounty Rate is: {{bounty_rate}}%
-2.4 Partner's current Residual Rate is: {{residual_rate}}%`
+2.4 Partner's current Residual Rate is: {{residual_rate}}%`,
     },
     {
       id: "pcs-3",
@@ -2346,7 +2804,7 @@ const partnerCommissionScheduleTemplate: LegalDocumentTemplate = {
    - Residual begins in Year 2 and applies to each subsequent renewal year;
    - Prepaid multi-year contracts are paid as earned (annually).
 
-3.5 EXPANSION REVENUE: Partner shall receive residual commission on organic expansion (additional seats, tier upgrades) for existing referred clients at the current residual rate.`
+3.5 EXPANSION REVENUE: Partner shall receive residual commission on organic expansion (additional seats, tier upgrades) for existing referred clients at the current residual rate.`,
     },
     {
       id: "pcs-4",
@@ -2365,7 +2823,7 @@ const partnerCommissionScheduleTemplate: LegalDocumentTemplate = {
 
 4.4 TAX DOCUMENTATION: Partner shall provide valid W-9 (US) or W-8BEN (non-US) prior to receiving any payments. Provider shall issue 1099-MISC forms for US partners receiving $600+ annually.
 
-4.5 CURRENCY: All commissions are denominated and payable in US Dollars (USD).`
+4.5 CURRENCY: All commissions are denominated and payable in US Dollars (USD).`,
     },
     {
       id: "pcs-5",
@@ -2386,7 +2844,7 @@ const partnerCommissionScheduleTemplate: LegalDocumentTemplate = {
 5.4 EXCEPTIONS: Clawback shall not apply if:
    (a) Termination results from documented Provider service failure;
    (b) Client was acquired by another company that maintains equivalent subscription;
-   (c) Provider approves an exception in writing.`
+   (c) Provider approves an exception in writing.`,
     },
     {
       id: "pcs-6",
@@ -2405,7 +2863,7 @@ const partnerCommissionScheduleTemplate: LegalDocumentTemplate = {
 6.3 NEW TIER BONUS: Upon qualifying for a new tier, Partner receives a one-time advancement bonus:
    - Silver Tier: $2,500
    - Gold Tier: $7,500
-   - Platinum Tier: $25,000`
+   - Platinum Tier: $25,000`,
     },
     {
       id: "pcs-7",
@@ -2424,37 +2882,37 @@ const partnerCommissionScheduleTemplate: LegalDocumentTemplate = {
    (c) Any adjustments or clawbacks;
    (d) Running balance and payout amount.
 
-7.3 DISPUTES: Partner must raise commission disputes within 60 days of statement date. Provider shall investigate and respond within 15 business days.`
-    }
+7.3 DISPUTES: Partner must raise commission disputes within 60 days of statement date. Provider shall investigate and respond within 15 business days.`,
+    },
   ],
   signatures: [
     {
       id: "sig-provider-pcs",
       party: "provider",
       title: "HALOGATE",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
     },
     {
       id: "sig-partner-pcs",
       party: "customer",
       title: "{{partner_name}}",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
-    }
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
+    },
   ],
   notices: [
     {
       id: "notice-pcs-modification",
       type: "entire_agreement",
       title: "SCHEDULE MODIFICATION",
-      content: `Provider reserves the right to modify this Commission Schedule upon 60 days' written notice. Existing commission rates shall apply to deals registered prior to the modification effective date. Partner's continued participation following modification constitutes acceptance.`
+      content: `Provider reserves the right to modify this Commission Schedule upon 60 days' written notice. Existing commission rates shall apply to deals registered prior to the modification effective date. Partner's continued participation following modification constitutes acceptance.`,
     },
     {
       id: "notice-pcs-relationship",
       type: "governing_law",
       title: "INDEPENDENT CONTRACTOR",
-      content: `This Schedule does not create an employment, agency, or joint venture relationship. Partner is an independent contractor solely responsible for their own taxes, insurance, and compliance with applicable laws.`
-    }
-  ]
+      content: `This Schedule does not create an employment, agency, or joint venture relationship. Partner is an independent contractor solely responsible for their own taxes, insurance, and compliance with applicable laws.`,
+    },
+  ],
 };
 
 // Partner Tier Advancement Addendum
@@ -2462,19 +2920,71 @@ const partnerTierAdvancementTemplate: LegalDocumentTemplate = {
   id: "partner-tier-advancement-v1",
   name: "Partner Tier Advancement Addendum",
   shortName: "Tier Advancement",
-  description: "Documents partner tier advancement, new benefit levels, updated commission rates, and tier protection provisions.",
+  description:
+    "Documents partner tier advancement, new benefit levels, updated commission rates, and tier protection provisions.",
   version: "1.0.0",
   lastUpdated: currentDate,
   category: "partner",
   status: "active",
   customizableFields: [
-    { id: "partner_name", name: "Partner Legal Name", description: "Full legal name of the partner", defaultValue: "", type: "text", required: true },
-    { id: "partner_code", name: "Partner Code", description: "Partner identifier code", defaultValue: "", type: "text", required: true },
-    { id: "effective_date", name: "Effective Date", description: "Date tier advancement becomes effective", defaultValue: currentDate, type: "date", required: true },
-    { id: "previous_tier", name: "Previous Tier", description: "Partner's previous tier", defaultValue: "Registered", type: "select", options: ["Registered", "Silver", "Gold"], required: true },
-    { id: "new_tier", name: "New Tier", description: "Partner's new tier", defaultValue: "Silver", type: "select", options: ["Silver", "Gold", "Platinum"], required: true },
-    { id: "qualifying_arr", name: "Qualifying ARR", description: "ARR that qualified partner for advancement", defaultValue: "150000", type: "number", required: true },
-    { id: "qualifying_clients", name: "Qualifying Client Count", description: "Active clients that qualified partner for advancement", defaultValue: "3", type: "number", required: true },
+    {
+      id: "partner_name",
+      name: "Partner Legal Name",
+      description: "Full legal name of the partner",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "partner_code",
+      name: "Partner Code",
+      description: "Partner identifier code",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "effective_date",
+      name: "Effective Date",
+      description: "Date tier advancement becomes effective",
+      defaultValue: currentDate,
+      type: "date",
+      required: true,
+    },
+    {
+      id: "previous_tier",
+      name: "Previous Tier",
+      description: "Partner's previous tier",
+      defaultValue: "Registered",
+      type: "select",
+      options: ["Registered", "Silver", "Gold"],
+      required: true,
+    },
+    {
+      id: "new_tier",
+      name: "New Tier",
+      description: "Partner's new tier",
+      defaultValue: "Silver",
+      type: "select",
+      options: ["Silver", "Gold", "Platinum"],
+      required: true,
+    },
+    {
+      id: "qualifying_arr",
+      name: "Qualifying ARR",
+      description: "ARR that qualified partner for advancement",
+      defaultValue: "150000",
+      type: "number",
+      required: true,
+    },
+    {
+      id: "qualifying_clients",
+      name: "Qualifying Client Count",
+      description: "Active clients that qualified partner for advancement",
+      defaultValue: "3",
+      type: "number",
+      required: true,
+    },
   ],
   sections: [
     {
@@ -2487,7 +2997,7 @@ const partnerTierAdvancementTemplate: LegalDocumentTemplate = {
    - Active Clients at Advancement: {{qualifying_clients}}
    - Annual Recurring Revenue (ARR): USD {{qualifying_arr}}
 
-1.3 This advancement was earned through Partner's demonstrated performance and is subject to the terms of the Reseller Master Services Agreement and Commission Schedule Agreement.`
+1.3 This advancement was earned through Partner's demonstrated performance and is subject to the terms of the Reseller Master Services Agreement and Commission Schedule Agreement.`,
     },
     {
       id: "pta-2",
@@ -2521,7 +3031,7 @@ PLATINUM TIER BENEFITS (in addition to Gold):
 - White-Label Platform Options
 - Product Roadmap Input
 - Annual Partner Summit Invitation
-- Executive Sponsor Access`
+- Executive Sponsor Access`,
     },
     {
       id: "pta-3",
@@ -2538,7 +3048,7 @@ PLATINUM TIER BENEFITS (in addition to Gold):
    (b) Request a one-time 90-day extension;
    (c) Accept regression to the appropriate tier.
 
-3.5 GRANDFATHERED DEALS: Existing deal registrations and active client commissions shall maintain their current rates for 12 months following any tier regression.`
+3.5 GRANDFATHERED DEALS: Existing deal registrations and active client commissions shall maintain their current rates for 12 months following any tier regression.`,
     },
     {
       id: "pta-4",
@@ -2551,31 +3061,31 @@ PLATINUM TIER BENEFITS (in addition to Gold):
 
 4.2 The Advancement Bonus shall be paid within 30 days of this Addendum's execution.
 
-4.3 This bonus is non-refundable and not subject to clawback provisions.`
-    }
+4.3 This bonus is non-refundable and not subject to clawback provisions.`,
+    },
   ],
   signatures: [
     {
       id: "sig-provider-pta",
       party: "provider",
       title: "HALOGATE",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
     },
     {
       id: "sig-partner-pta",
       party: "customer",
       title: "{{partner_name}}",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
-    }
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
+    },
   ],
   notices: [
     {
       id: "notice-pta-integration",
       type: "entire_agreement",
       title: "AGREEMENT INTEGRATION",
-      content: `This Addendum is incorporated into and forms part of the Reseller Master Services Agreement between the parties. In case of conflict, the terms of this Addendum shall prevail regarding tier status and benefits.`
-    }
-  ]
+      content: `This Addendum is incorporated into and forms part of the Reseller Master Services Agreement between the parties. In case of conflict, the terms of this Addendum shall prevail regarding tier status and benefits.`,
+    },
+  ],
 };
 
 // Partner Confidentiality and Non-Compete Agreement
@@ -2583,16 +3093,45 @@ const partnerConfidentialityTemplate: LegalDocumentTemplate = {
   id: "partner-confidentiality-v1",
   name: "Partner Confidentiality and Non-Compete Agreement",
   shortName: "Partner NDA",
-  description: "Comprehensive confidentiality agreement for reseller partners covering trade secrets, client data, competitive restrictions, and post-termination obligations.",
+  description:
+    "Comprehensive confidentiality agreement for reseller partners covering trade secrets, client data, competitive restrictions, and post-termination obligations.",
   version: "1.0.0",
   lastUpdated: currentDate,
   category: "partner",
   status: "active",
   customizableFields: [
-    { id: "partner_name", name: "Partner Legal Name", description: "Full legal name of the partner", defaultValue: "", type: "text", required: true },
-    { id: "effective_date", name: "Effective Date", description: "Date this agreement becomes effective", defaultValue: currentDate, type: "date", required: true },
-    { id: "territory", name: "Restricted Territory", description: "Geographic scope of non-compete restrictions", defaultValue: "United States", type: "text", required: true },
-    { id: "non_compete_months", name: "Non-Compete Period (Months)", description: "Duration of post-termination restrictions", defaultValue: "12", type: "number", required: true },
+    {
+      id: "partner_name",
+      name: "Partner Legal Name",
+      description: "Full legal name of the partner",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "effective_date",
+      name: "Effective Date",
+      description: "Date this agreement becomes effective",
+      defaultValue: currentDate,
+      type: "date",
+      required: true,
+    },
+    {
+      id: "territory",
+      name: "Restricted Territory",
+      description: "Geographic scope of non-compete restrictions",
+      defaultValue: "United States",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "non_compete_months",
+      name: "Non-Compete Period (Months)",
+      description: "Duration of post-termination restrictions",
+      defaultValue: "12",
+      type: "number",
+      required: true,
+    },
   ],
   sections: [
     {
@@ -2613,7 +3152,7 @@ const partnerConfidentialityTemplate: LegalDocumentTemplate = {
    (b) Becomes publicly available through no fault of the receiving party;
    (c) Was independently developed without use of Confidential Information;
    (d) Was lawfully obtained from a third party without restriction;
-   (e) Is required to be disclosed by law or regulatory authority.`
+   (e) Is required to be disclosed by law or regulatory authority.`,
     },
     {
       id: "pnda-2",
@@ -2631,7 +3170,7 @@ const partnerConfidentialityTemplate: LegalDocumentTemplate = {
 2.4 SECURITY MEASURES: Partner shall implement appropriate technical and organizational measures to protect Provider's Confidential Information, including:
    (a) Access controls limiting information to authorized personnel;
    (b) Encryption for electronic transmission and storage;
-   (c) Secure destruction upon request or termination.`
+   (c) Secure destruction upon request or termination.`,
     },
     {
       id: "pnda-3",
@@ -2650,7 +3189,7 @@ const partnerConfidentialityTemplate: LegalDocumentTemplate = {
 
 3.3 GEOGRAPHIC SCOPE: These restrictions apply within {{territory}}.
 
-3.4 ACKNOWLEDGMENT: Partner acknowledges that these restrictions are reasonable and necessary to protect Provider's legitimate business interests, including goodwill, client relationships, and confidential information.`
+3.4 ACKNOWLEDGMENT: Partner acknowledges that these restrictions are reasonable and necessary to protect Provider's legitimate business interests, including goodwill, client relationships, and confidential information.`,
     },
     {
       id: "pnda-4",
@@ -2667,7 +3206,7 @@ const partnerConfidentialityTemplate: LegalDocumentTemplate = {
 4.3 TERMINATION: Upon termination of the partnership, Partner shall:
    (a) Cease all access to the Platform and client data;
    (b) Return or destroy all materials containing Provider Confidential Information;
-   (c) Certify in writing that all Confidential Information has been returned or destroyed.`
+   (c) Certify in writing that all Confidential Information has been returned or destroyed.`,
     },
     {
       id: "pnda-5",
@@ -2680,31 +3219,31 @@ const partnerConfidentialityTemplate: LegalDocumentTemplate = {
    (b) Disgorgement of benefits obtained through breach;
    (c) Reasonable attorneys' fees and costs.
 
-5.3 SURVIVAL: Confidentiality obligations shall survive for 5 years following termination. Non-compete obligations shall survive for {{non_compete_months}} months following termination.`
-    }
+5.3 SURVIVAL: Confidentiality obligations shall survive for 5 years following termination. Non-compete obligations shall survive for {{non_compete_months}} months following termination.`,
+    },
   ],
   signatures: [
     {
       id: "sig-provider-pnda",
       party: "provider",
       title: "HALOGATE",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
     },
     {
       id: "sig-partner-pnda",
       party: "customer",
       title: "{{partner_name}}",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
-    }
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
+    },
   ],
   notices: [
     {
       id: "notice-pnda-governing",
       type: "governing_law",
       title: "GOVERNING LAW",
-      content: `This Agreement shall be governed by the laws of the State of Texas. Any disputes shall be resolved through binding arbitration in Dallas, Texas, except that either party may seek injunctive relief in state or federal courts in Dallas County, Texas.`
-    }
-  ]
+      content: `This Agreement shall be governed by the laws of the State of Texas. Any disputes shall be resolved through binding arbitration in Dallas, Texas, except that either party may seek injunctive relief in state or federal courts in Dallas County, Texas.`,
+    },
+  ],
 };
 
 // White-Label Authorization Agreement
@@ -2712,17 +3251,53 @@ const whiteLabelAuthorizationTemplate: LegalDocumentTemplate = {
   id: "white-label-authorization-v1",
   name: "White-Label Authorization Agreement",
   shortName: "White-Label Auth",
-  description: "Authorization for Platinum partners to offer white-labeled Halogate platform services under their own branding, including customization rights, quality standards, and liability provisions.",
+  description:
+    "Authorization for Platinum partners to offer white-labeled Halogate platform services under their own branding, including customization rights, quality standards, and liability provisions.",
   version: "1.0.0",
   lastUpdated: currentDate,
   category: "partner",
   status: "active",
   customizableFields: [
-    { id: "partner_name", name: "Partner Legal Name", description: "Full legal name of the Platinum partner", defaultValue: "", type: "text", required: true },
-    { id: "partner_brand", name: "Partner Brand Name", description: "Brand name to be used for white-labeled platform", defaultValue: "", type: "text", required: true },
-    { id: "effective_date", name: "Effective Date", description: "Date authorization becomes effective", defaultValue: currentDate, type: "date", required: true },
-    { id: "custom_domain", name: "Custom Domain", description: "Partner's custom domain for white-label portal", defaultValue: "", type: "text", required: true },
-    { id: "support_email", name: "Partner Support Email", description: "Email address for white-label support inquiries", defaultValue: "", type: "text", required: true },
+    {
+      id: "partner_name",
+      name: "Partner Legal Name",
+      description: "Full legal name of the Platinum partner",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "partner_brand",
+      name: "Partner Brand Name",
+      description: "Brand name to be used for white-labeled platform",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "effective_date",
+      name: "Effective Date",
+      description: "Date authorization becomes effective",
+      defaultValue: currentDate,
+      type: "date",
+      required: true,
+    },
+    {
+      id: "custom_domain",
+      name: "Custom Domain",
+      description: "Partner's custom domain for white-label portal",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "support_email",
+      name: "Partner Support Email",
+      description: "Email address for white-label support inquiries",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
   ],
   sections: [
     {
@@ -2735,7 +3310,7 @@ const whiteLabelAuthorizationTemplate: LegalDocumentTemplate = {
 
 1.3 Provider retains all intellectual property rights in the Platform. This Agreement grants no ownership interest to Partner.
 
-1.4 Partner may not sublicense, assign, or transfer this authorization without Provider's prior written consent.`
+1.4 Partner may not sublicense, assign, or transfer this authorization without Provider's prior written consent.`,
     },
     {
       id: "wla-2",
@@ -2758,7 +3333,7 @@ const whiteLabelAuthorizationTemplate: LegalDocumentTemplate = {
    (a) Removing or obscuring "Powered by Halogate" attribution;
    (b) Modifying Platform functionality or security features;
    (c) Misrepresenting Platform origin or ownership;
-   (d) Using Halogate trademarks in a way that suggests endorsement without written approval.`
+   (d) Using Halogate trademarks in a way that suggests endorsement without written approval.`,
     },
     {
       id: "wla-3",
@@ -2780,7 +3355,7 @@ const whiteLabelAuthorizationTemplate: LegalDocumentTemplate = {
    (b) Contract terms and renewals;
    (c) Training and onboarding.
 
-3.4 QUALITY STANDARDS: Partner shall maintain professional service standards and not engage in conduct that would damage Provider's reputation or the Platform's market position.`
+3.4 QUALITY STANDARDS: Partner shall maintain professional service standards and not engage in conduct that would damage Provider's reputation or the Platform's market position.`,
     },
     {
       id: "wla-4",
@@ -2796,7 +3371,7 @@ const whiteLabelAuthorizationTemplate: LegalDocumentTemplate = {
 
 4.3 REVENUE SHARING: Standard commission rates apply to white-label clients as specified in the Commission Schedule Agreement.
 
-4.4 SETUP FEES: One-time white-label setup and customization: $2,500 (non-refundable).`
+4.4 SETUP FEES: One-time white-label setup and customization: $2,500 (non-refundable).`,
     },
     {
       id: "wla-5",
@@ -2819,7 +3394,7 @@ const whiteLabelAuthorizationTemplate: LegalDocumentTemplate = {
    (c) Partner's failure to meet service commitments to clients;
    (d) Misuse of Provider's intellectual property.
 
-5.4 INSURANCE: Partner shall maintain professional liability insurance of at least $1,000,000 per occurrence.`
+5.4 INSURANCE: Partner shall maintain professional liability insurance of at least $1,000,000 per occurrence.`,
     },
     {
       id: "wla-6",
@@ -2838,37 +3413,37 @@ const whiteLabelAuthorizationTemplate: LegalDocumentTemplate = {
 6.3 POST-TERMINATION: Following the transition period:
    (a) All white-label branding must be removed;
    (b) Custom domains shall be redirected or deactivated;
-   (c) Partner shall cease representing any Halogate affiliation.`
-    }
+   (c) Partner shall cease representing any Halogate affiliation.`,
+    },
   ],
   signatures: [
     {
       id: "sig-provider-wla",
       party: "provider",
       title: "HALOGATE",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
     },
     {
       id: "sig-partner-wla",
       party: "customer",
       title: "{{partner_name}}",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
-    }
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
+    },
   ],
   notices: [
     {
       id: "notice-wla-intellectual",
       type: "entire_agreement",
       title: "INTELLECTUAL PROPERTY RESERVATION",
-      content: `All intellectual property rights in the Platform, including but not limited to software, documentation, and trademarks, remain the exclusive property of Halogate. This Authorization grants only a limited license to use the Platform under Partner's branding and does not transfer any ownership interest.`
+      content: `All intellectual property rights in the Platform, including but not limited to software, documentation, and trademarks, remain the exclusive property of Halogate. This Authorization grants only a limited license to use the Platform under Partner's branding and does not transfer any ownership interest.`,
     },
     {
       id: "notice-wla-audit",
       type: "governing_law",
       title: "AUDIT RIGHTS",
-      content: `Provider reserves the right to audit Partner's use of white-label privileges upon 30 days' notice to ensure compliance with this Agreement. Partner shall cooperate fully with any such audit.`
-    }
-  ]
+      content: `Provider reserves the right to audit Partner's use of white-label privileges upon 30 days' notice to ensure compliance with this Agreement. Partner shall cooperate fully with any such audit.`,
+    },
+  ],
 };
 
 // Reseller Service Level Agreement Exhibit Template
@@ -2876,14 +3451,30 @@ const grcSlaExhibitTemplate: LegalDocumentTemplate = {
   id: "reseller-sla-exhibit-v1",
   name: "Reseller Service Level Agreement Exhibit",
   shortName: "Reseller SLA",
-  description: "Alert and Uptime SLA for reseller partners, defining dashboard availability, scan intervals, and evidence package integrity requirements.",
+  description:
+    "Alert and Uptime SLA for reseller partners, defining dashboard availability, scan intervals, and evidence package integrity requirements.",
   version: "1.0.0",
   lastUpdated: currentDate,
   category: "operational",
   status: "active",
   customizableFields: [
-    { id: "scan_interval_seconds", name: "Scan Interval (Seconds)", description: "Minimum interval between compliance scans", defaultValue: "60", type: "number", required: true },
-    { id: "uptime_target", name: "Uptime Target", description: "Target dashboard availability percentage", defaultValue: "99.9%", type: "select", options: ["99.5%", "99.9%", "99.95%", "99.99%"], required: true },
+    {
+      id: "scan_interval_seconds",
+      name: "Scan Interval (Seconds)",
+      description: "Minimum interval between compliance scans",
+      defaultValue: "60",
+      type: "number",
+      required: true,
+    },
+    {
+      id: "uptime_target",
+      name: "Uptime Target",
+      description: "Target dashboard availability percentage",
+      defaultValue: "99.9%",
+      type: "select",
+      options: ["99.5%", "99.9%", "99.95%", "99.99%"],
+      required: true,
+    },
   ],
   sections: [
     {
@@ -2904,7 +3495,7 @@ const grcSlaExhibitTemplate: LegalDocumentTemplate = {
 
 1.4 MONITORING: Provider shall monitor Platform availability using third-party synthetic monitoring from geographically distributed points at five (5) minute intervals.
 
-1.5 STATUS PAGE: Real-time availability status shall be published at status.halogate.io.`
+1.5 STATUS PAGE: Real-time availability status shall be published at status.halogate.io.`,
     },
     {
       id: "grc-sla-2",
@@ -2925,7 +3516,7 @@ const grcSlaExhibitTemplate: LegalDocumentTemplate = {
 2.4 DEGRADED MODE: If monitoring engine degradation exceeds 30 minutes, Provider shall:
    (a) Publish status update within 15 minutes;
    (b) Execute manual monitoring procedures for critical clients;
-   (c) Provide post-incident report within 48 hours.`
+   (c) Provide post-incident report within 48 hours.`,
     },
     {
       id: "grc-sla-3",
@@ -2951,7 +3542,7 @@ const grcSlaExhibitTemplate: LegalDocumentTemplate = {
    - 60 minutes: Escalation to secondary contact
    - 120 minutes: Escalation to emergency contact list
 
-3.4 ALERT SUPPRESSION: Configurable suppression windows shall prevent alert fatigue during known maintenance or migration activities.`
+3.4 ALERT SUPPRESSION: Configurable suppression windows shall prevent alert fatigue during known maintenance or migration activities.`,
     },
     {
       id: "grc-sla-4",
@@ -2977,7 +3568,7 @@ const grcSlaExhibitTemplate: LegalDocumentTemplate = {
    (e) User access logs and privilege change records;
    (f) Third-party vendor assessment documentation.
 
-4.4 REGULATORY FORMATTING: Pre-configured export templates shall be available for common audit frameworks including SOC 2, ISO 27001, GDPR, and MiCA.`
+4.4 REGULATORY FORMATTING: Pre-configured export templates shall be available for common audit frameworks including SOC 2, ISO 27001, GDPR, and MiCA.`,
     },
     {
       id: "grc-sla-5",
@@ -3000,7 +3591,7 @@ const grcSlaExhibitTemplate: LegalDocumentTemplate = {
 
 5.4 RETENTION: Evidence packages and associated audit trails shall be retained for a minimum of seven (7) years or as required by applicable regulations, whichever is longer.
 
-5.5 LEGAL ADMISSIBILITY: Evidence packages are designed to support legal and regulatory proceedings by providing verifiable chain of custody and integrity assurance.`
+5.5 LEGAL ADMISSIBILITY: Evidence packages are designed to support legal and regulatory proceedings by providing verifiable chain of custody and integrity assurance.`,
     },
     {
       id: "grc-sla-6",
@@ -3016,31 +3607,31 @@ const grcSlaExhibitTemplate: LegalDocumentTemplate = {
 
 6.2 Service Credit requests must be submitted within thirty (30) days of the affected month.
 
-6.3 Service Credits are the sole remedy for failure to meet SLA commitments.`
-    }
+6.3 Service Credits are the sole remedy for failure to meet SLA commitments.`,
+    },
   ],
   signatures: [
     {
       id: "sig-provider-grc",
       party: "provider",
       title: "HALOGATE",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
     },
     {
       id: "sig-customer-grc",
       party: "customer",
       title: "CUSTOMER",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date"]
-    }
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date"],
+    },
   ],
   notices: [
     {
       id: "notice-grc-measurement",
       type: "governing_law",
       title: "MEASUREMENT METHODOLOGY",
-      content: `Provider's third-party monitoring data shall be the authoritative source for uptime calculations. Customer may request access to raw monitoring data upon reasonable written request.`
-    }
-  ]
+      content: `Provider's third-party monitoring data shall be the authoritative source for uptime calculations. Customer may request access to raw monitoring data upon reasonable written request.`,
+    },
+  ],
 };
 
 // End User Disclaimer Template
@@ -3048,14 +3639,29 @@ const endUserDisclaimerTemplate: LegalDocumentTemplate = {
   id: "end-user-disclaimer-v1",
   name: "Governance & Audit Disclaimer",
   shortName: "End User Disclaimer",
-  description: "Mandatory disclosure for end-users of reseller-managed services clarifying platform limitations regarding legal advice, audit guarantees, and professional services.",
+  description:
+    "Mandatory disclosure for end-users of reseller-managed services clarifying platform limitations regarding legal advice, audit guarantees, and professional services.",
   version: "1.0.0",
   lastUpdated: currentDate,
   category: "compliance",
   status: "active",
   customizableFields: [
-    { id: "end_user_name", name: "End User Legal Name", description: "Full legal name of the end user organization", defaultValue: "", type: "text", required: true },
-    { id: "governing_law", name: "Governing Law", description: "State whose laws govern this disclaimer", defaultValue: "Texas", type: "text", required: true },
+    {
+      id: "end_user_name",
+      name: "End User Legal Name",
+      description: "Full legal name of the end user organization",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "governing_law",
+      name: "Governing Law",
+      description: "State whose laws govern this disclaimer",
+      defaultValue: "Texas",
+      type: "text",
+      required: true,
+    },
   ],
   sections: [
     {
@@ -3077,7 +3683,7 @@ const endUserDisclaimerTemplate: LegalDocumentTemplate = {
    (a) Platform outputs require review by qualified professionals;
    (b) Regulatory requirements vary by jurisdiction and business context;
    (c) Compliance obligations are ultimately End User's responsibility;
-   (d) No software tool can guarantee legal compliance.`
+   (d) No software tool can guarantee legal compliance.`,
     },
     {
       id: "eud-2",
@@ -3097,7 +3703,7 @@ const endUserDisclaimerTemplate: LegalDocumentTemplate = {
    (c) Address gaps identified through Platform assessments;
    (d) Ensure accuracy of data entered into the Platform.
 
-2.3 CONTINUOUS IMPROVEMENT: End User acknowledges that compliance is an ongoing process requiring regular review and adaptation as regulations, business operations, and risk environments evolve.`
+2.3 CONTINUOUS IMPROVEMENT: End User acknowledges that compliance is an ongoing process requiring regular review and adaptation as regulations, business operations, and risk environments evolve.`,
     },
     {
       id: "eud-3",
@@ -3119,7 +3725,7 @@ const endUserDisclaimerTemplate: LegalDocumentTemplate = {
    (d) Regulatory filings and submissions;
    (e) Incident response requiring legal privilege.
 
-3.4 RESELLER SERVICES: If End User receives advisory services from a reseller, such services are provided by the reseller independently and are governed by End User's agreement with that reseller.`
+3.4 RESELLER SERVICES: If End User receives advisory services from a reseller, such services are provided by the reseller independently and are governed by End User's agreement with that reseller.`,
     },
     {
       id: "eud-4",
@@ -3141,7 +3747,7 @@ const endUserDisclaimerTemplate: LegalDocumentTemplate = {
    (d) Compliance with applicable standards;
    rests solely with End User and End User's independent auditor or assessor.
 
-4.4 AUDITOR DISCRETION: Auditors may require additional evidence, apply different interpretations, or identify issues not detected by Platform assessments. End User should budget time and resources for auditor requests beyond Platform outputs.`
+4.4 AUDITOR DISCRETION: Auditors may require additional evidence, apply different interpretations, or identify issues not detected by Platform assessments. End User should budget time and resources for auditor requests beyond Platform outputs.`,
     },
     {
       id: "eud-5",
@@ -3159,7 +3765,7 @@ const endUserDisclaimerTemplate: LegalDocumentTemplate = {
 
 5.3 MAXIMUM LIABILITY: Total liability shall not exceed fees paid by End User in the twelve (12) months preceding the claim.
 
-5.4 ESSENTIAL PURPOSE: End User acknowledges that these limitations are essential to the pricing and provision of the Platform and services.`
+5.4 ESSENTIAL PURPOSE: End User acknowledges that these limitations are essential to the pricing and provision of the Platform and services.`,
     },
     {
       id: "eud-6",
@@ -3173,31 +3779,31 @@ const endUserDisclaimerTemplate: LegalDocumentTemplate = {
 
 6.2 This Disclaimer shall be governed by the laws of the State of {{governing_law}}.
 
-6.3 End User agrees to provide this acknowledgment to its auditors upon request.`
-    }
+6.3 End User agrees to provide this acknowledgment to its auditors upon request.`,
+    },
   ],
   signatures: [
     {
       id: "sig-end-user",
       party: "customer",
       title: "{{end_user_name}} (End User)",
-      fields: ["Authorized Signature", "Printed Name", "Title", "Date", "Email Address"]
-    }
+      fields: ["Authorized Signature", "Printed Name", "Title", "Date", "Email Address"],
+    },
   ],
   notices: [
     {
       id: "notice-eud-prominent",
       type: "warranty_disclaimer",
       title: "IMPORTANT NOTICE",
-      content: `THIS DISCLAIMER CONTAINS IMPORTANT LIMITATIONS ON WARRANTIES, LIABILITIES, AND PROFESSIONAL SERVICES. END USER IS ENCOURAGED TO REVIEW THIS DOCUMENT WITH LEGAL COUNSEL BEFORE SIGNING.`
+      content: `THIS DISCLAIMER CONTAINS IMPORTANT LIMITATIONS ON WARRANTIES, LIABILITIES, AND PROFESSIONAL SERVICES. END USER IS ENCOURAGED TO REVIEW THIS DOCUMENT WITH LEGAL COUNSEL BEFORE SIGNING.`,
     },
     {
       id: "notice-eud-severability",
       type: "severability",
       title: "SEVERABILITY",
-      content: `If any provision of this Disclaimer is held to be invalid or unenforceable, the remaining provisions shall continue in full force and effect.`
-    }
-  ]
+      content: `If any provision of this Disclaimer is held to be invalid or unenforceable, the remaining provisions shall continue in full force and effect.`,
+    },
+  ],
 };
 
 // Limited Auditor Access Policy Template
@@ -3205,16 +3811,45 @@ const auditorAccessPolicyTemplate: LegalDocumentTemplate = {
   id: "auditor-access-policy-v1",
   name: "Limited Auditor Access Policy",
   shortName: "Auditor Access",
-  description: "Terms for read-only auditor access to the GRC platform, defining access scope, user counting, duration, confidentiality, and data export restrictions.",
+  description:
+    "Terms for read-only auditor access to the GRC platform, defining access scope, user counting, duration, confidentiality, and data export restrictions.",
   version: "1.0.0",
   lastUpdated: currentDate,
   category: "compliance",
   status: "active",
   customizableFields: [
-    { id: "auditor_name", name: "Auditor Name", description: "Name of the individual auditor receiving access", defaultValue: "", type: "text", required: true },
-    { id: "audit_firm", name: "Audit Firm", description: "Name of the auditing firm or organization", defaultValue: "", type: "text", required: true },
-    { id: "access_start_date", name: "Access Start Date", description: "Date auditor access begins", defaultValue: currentDate, type: "date", required: true },
-    { id: "access_duration_days", name: "Access Duration (Days)", description: "Number of days access will be valid", defaultValue: "30", type: "number", required: true },
+    {
+      id: "auditor_name",
+      name: "Auditor Name",
+      description: "Name of the individual auditor receiving access",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "audit_firm",
+      name: "Audit Firm",
+      description: "Name of the auditing firm or organization",
+      defaultValue: "",
+      type: "text",
+      required: true,
+    },
+    {
+      id: "access_start_date",
+      name: "Access Start Date",
+      description: "Date auditor access begins",
+      defaultValue: currentDate,
+      type: "date",
+      required: true,
+    },
+    {
+      id: "access_duration_days",
+      name: "Access Duration (Days)",
+      description: "Number of days access will be valid",
+      defaultValue: "30",
+      type: "number",
+      required: true,
+    },
   ],
   sections: [
     {
@@ -3240,7 +3875,7 @@ const auditorAccessPolicyTemplate: LegalDocumentTemplate = {
    (e) Attempt to escalate privileges or bypass access controls;
    (f) Use Platform access for any purpose other than the designated audit.
 
-1.4 AUDIT-SPECIFIC VIEWS: Platform administrators may configure Auditor access to specific modules or date ranges as appropriate for the audit scope.`
+1.4 AUDIT-SPECIFIC VIEWS: Platform administrators may configure Auditor access to specific modules or date ranges as appropriate for the audit scope.`,
     },
     {
       id: "aap-2",
@@ -3257,7 +3892,7 @@ const auditorAccessPolicyTemplate: LegalDocumentTemplate = {
 
 2.4 OVERAGE BILLING: Auditor accounts exceeding the Base Cap shall be subject to per-user overage charges at the then-current rate.
 
-2.5 ACCOUNT DEACTIVATION: To avoid continued user counting, Auditor accounts should be deactivated promptly upon audit completion.`
+2.5 ACCOUNT DEACTIVATION: To avoid continued user counting, Auditor accounts should be deactivated promptly upon audit completion.`,
     },
     {
       id: "aap-3",
@@ -3277,7 +3912,7 @@ const auditorAccessPolicyTemplate: LegalDocumentTemplate = {
 3.5 POST-TERMINATION: Upon access termination, Auditor shall:
    (a) Cease all access attempts;
    (b) Delete any cached credentials;
-   (c) Retain only evidence obtained in accordance with this Policy.`
+   (c) Retain only evidence obtained in accordance with this Policy.`,
     },
     {
       id: "aap-4",
@@ -3299,7 +3934,7 @@ const auditorAccessPolicyTemplate: LegalDocumentTemplate = {
    (b) Applicable regulatory confidentiality requirements;
    (c) Organization's prior approval for public disclosures.
 
-4.4 BREACH NOTIFICATION: Auditor shall immediately notify the organization of any suspected or actual breach of confidentiality.`
+4.4 BREACH NOTIFICATION: Auditor shall immediately notify the organization of any suspected or actual breach of confidentiality.`,
     },
     {
       id: "aap-5",
@@ -3325,7 +3960,7 @@ const auditorAccessPolicyTemplate: LegalDocumentTemplate = {
    (c) Be approved or denied within two (2) business days;
    (d) Be logged in the Platform's audit trail.
 
-5.5 DATA RETENTION: Any data exported by Auditor shall be subject to {{audit_firm}}'s data retention policies and applicable professional standards, with a maximum retention period of seven (7) years unless required otherwise by law.`
+5.5 DATA RETENTION: Any data exported by Auditor shall be subject to {{audit_firm}}'s data retention policies and applicable professional standards, with a maximum retention period of seven (7) years unless required otherwise by law.`,
     },
     {
       id: "aap-6",
@@ -3341,37 +3976,37 @@ const auditorAccessPolicyTemplate: LegalDocumentTemplate = {
    (a) Immediate access termination;
    (b) Notification to {{audit_firm}};
    (c) Legal action for breach of confidentiality;
-   (d) Reporting to professional licensing authorities where applicable.`
-    }
+   (d) Reporting to professional licensing authorities where applicable.`,
+    },
   ],
   signatures: [
     {
       id: "sig-auditor",
       party: "customer",
       title: "AUDITOR ACKNOWLEDGMENT",
-      fields: ["Auditor Signature", "Printed Name", "Title", "Audit Firm", "Date"]
+      fields: ["Auditor Signature", "Printed Name", "Title", "Audit Firm", "Date"],
     },
     {
       id: "sig-org-admin",
       party: "provider",
       title: "ORGANIZATION AUTHORIZATION",
-      fields: ["Administrator Signature", "Printed Name", "Title", "Date"]
-    }
+      fields: ["Administrator Signature", "Printed Name", "Title", "Date"],
+    },
   ],
   notices: [
     {
       id: "notice-aap-monitoring",
       type: "governing_law",
       title: "ACCESS MONITORING NOTICE",
-      content: `All Auditor access to the Platform is logged and subject to monitoring. Access logs may be reviewed by the organization and may be provided to regulatory authorities upon lawful request.`
+      content: `All Auditor access to the Platform is logged and subject to monitoring. Access logs may be reviewed by the organization and may be provided to regulatory authorities upon lawful request.`,
     },
     {
       id: "notice-aap-professional",
       type: "entire_agreement",
       title: "PROFESSIONAL STANDARDS",
-      content: `This Policy supplements but does not replace Auditor's obligations under applicable professional standards (e.g., AICPA, ISACA, IIA) governing audit conduct, confidentiality, and independence.`
-    }
-  ]
+      content: `This Policy supplements but does not replace Auditor's obligations under applicable professional standards (e.g., AICPA, ISACA, IIA) governing audit conduct, confidentiality, and independence.`,
+    },
+  ],
 };
 
 // Export all templates
@@ -3392,7 +4027,7 @@ export const legalDocumentTemplates: LegalDocumentTemplate[] = [
   whiteLabelAuthorizationTemplate,
   grcSlaExhibitTemplate,
   endUserDisclaimerTemplate,
-  auditorAccessPolicyTemplate
+  auditorAccessPolicyTemplate,
 ];
 
 // Legal Documents Service
@@ -3404,7 +4039,7 @@ export class LegalDocumentsService {
   }
 
   getTemplateById(id: string): LegalDocumentTemplate | undefined {
-    return legalDocumentTemplates.find(t => t.id === id);
+    return legalDocumentTemplates.find((t) => t.id === id);
   }
 
   getGeneratedDocuments(): GeneratedDocument[] {
@@ -3423,21 +4058,24 @@ export class LegalDocumentsService {
       templateName: template.name,
       generatedAt: new Date().toISOString(),
       customizations,
-      status: "draft"
+      status: "draft",
     };
 
     this.generatedDocuments.push(doc);
     return doc;
   }
 
-  applyCustomizations(template: LegalDocumentTemplate, customizations: Record<string, string>): LegalDocumentTemplate {
+  applyCustomizations(
+    template: LegalDocumentTemplate,
+    customizations: Record<string, string>,
+  ): LegalDocumentTemplate {
     const customized = JSON.parse(JSON.stringify(template)) as LegalDocumentTemplate;
 
     // Replace placeholders in content
     const replacePlaceholders = (content: string): string => {
       let result = content;
       for (const [key, value] of Object.entries(customizations)) {
-        result = result.replace(new RegExp(`{{${key}}}`, 'g'), value || `[${key}]`);
+        result = result.replace(new RegExp(`{{${key}}}`, "g"), value || `[${key}]`);
       }
       return result;
     };
@@ -3448,24 +4086,27 @@ export class LegalDocumentsService {
         ...section,
         content: replacePlaceholders(section.content),
         subsections: section.subsections?.map(processSection),
-        addendums: section.addendums?.map(a => ({
+        addendums: section.addendums?.map((a) => ({
           ...a,
-          content: replacePlaceholders(a.content)
-        }))
+          content: replacePlaceholders(a.content),
+        })),
       };
     };
 
     customized.sections = customized.sections.map(processSection);
-    customized.notices = customized.notices.map(n => ({
+    customized.notices = customized.notices.map((n) => ({
       ...n,
-      content: replacePlaceholders(n.content)
+      content: replacePlaceholders(n.content),
     }));
 
     return customized;
   }
 
   // Generate plain text version for download
-  generatePlainText(template: LegalDocumentTemplate, customizations: Record<string, string>): string {
+  generatePlainText(
+    template: LegalDocumentTemplate,
+    customizations: Record<string, string>,
+  ): string {
     const customized = this.applyCustomizations(template, customizations);
     const lines: string[] = [];
     const divider = "═".repeat(80);
@@ -3486,7 +4127,7 @@ export class LegalDocumentsService {
     lines.push("");
 
     // Sections
-    customized.sections.forEach(section => {
+    customized.sections.forEach((section) => {
       lines.push(`ARTICLE ${section.number}: ${section.title}`);
       lines.push(thinDivider);
       lines.push("");
@@ -3494,7 +4135,7 @@ export class LegalDocumentsService {
       lines.push("");
 
       if (section.subsections) {
-        section.subsections.forEach(sub => {
+        section.subsections.forEach((sub) => {
           lines.push(`   ${sub.number} ${sub.title}`);
           lines.push(`   ${sub.content}`);
           lines.push("");
@@ -3502,7 +4143,7 @@ export class LegalDocumentsService {
       }
 
       if (section.addendums) {
-        section.addendums.forEach(add => {
+        section.addendums.forEach((add) => {
           lines.push(`   [${add.title}]`);
           lines.push(`   ${add.content}`);
           lines.push("");
@@ -3515,7 +4156,7 @@ export class LegalDocumentsService {
       lines.push("");
       lines.push("LEGAL NOTICES");
       lines.push(divider);
-      customized.notices.forEach(notice => {
+      customized.notices.forEach((notice) => {
         lines.push("");
         lines.push(notice.title);
         lines.push(thinDivider);
@@ -3533,11 +4174,11 @@ export class LegalDocumentsService {
     lines.push("Effective Date first written above.");
     lines.push("");
 
-    customized.signatures.forEach(sig => {
+    customized.signatures.forEach((sig) => {
       lines.push("");
       lines.push(sig.title);
       lines.push("");
-      sig.fields.forEach(field => {
+      sig.fields.forEach((field) => {
         lines.push(`${field}: ____________________________________`);
         lines.push("");
       });
@@ -3554,14 +4195,14 @@ export class LegalDocumentsService {
   // Generate HTML version with Halogate branding
   generateHTML(template: LegalDocumentTemplate, customizations: Record<string, string>): string {
     const customized = this.applyCustomizations(template, customizations);
-    
+
     const escapeHtml = (text: string): string => {
       return text
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/\n/g, '<br>');
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/\n/g, "<br>");
     };
 
     const html = `<!DOCTYPE html>
@@ -3697,50 +4338,86 @@ export class LegalDocumentsService {
     <div class="confidential">Confidential - For Authorized Recipients Only</div>
   </div>
 
-  ${customized.sections.map(section => `
+  ${customized.sections
+    .map(
+      (section) => `
     <div class="article">
       <div class="article-title">Article ${section.number}: ${escapeHtml(section.title)}</div>
       <div class="section-content">${escapeHtml(section.content)}</div>
-      ${section.subsections ? section.subsections.map(sub => `
+      ${
+        section.subsections
+          ? section.subsections
+              .map(
+                (sub) => `
         <div class="section-content" style="margin-left: 20px; margin-top: 10px;">
           <strong>${sub.number} ${escapeHtml(sub.title)}</strong><br>
           ${escapeHtml(sub.content)}
         </div>
-      `).join('') : ''}
-      ${section.addendums ? section.addendums.map(add => `
+      `,
+              )
+              .join("")
+          : ""
+      }
+      ${
+        section.addendums
+          ? section.addendums
+              .map(
+                (add) => `
         <div class="addendum">
           <div class="addendum-title">${escapeHtml(add.title)}</div>
           ${escapeHtml(add.content)}
         </div>
-      `).join('') : ''}
+      `,
+              )
+              .join("")
+          : ""
+      }
     </div>
-  `).join('')}
+  `,
+    )
+    .join("")}
 
-  ${customized.notices.length > 0 ? `
+  ${
+    customized.notices.length > 0
+      ? `
     <div style="margin-top: 40px;">
       <h2>Legal Notices</h2>
-      ${customized.notices.map(notice => `
+      ${customized.notices
+        .map(
+          (notice) => `
         <div class="notice">
           <div class="notice-title">${escapeHtml(notice.title)}</div>
           ${escapeHtml(notice.content)}
         </div>
-      `).join('')}
+      `,
+        )
+        .join("")}
     </div>
-  ` : ''}
+  `
+      : ""
+  }
 
   <div class="signature-page">
     <h2>Signature Page</h2>
     <p>IN WITNESS WHEREOF, the Parties have executed this Agreement as of the Effective Date first written above.</p>
     
-    ${customized.signatures.map(sig => `
+    ${customized.signatures
+      .map(
+        (sig) => `
       <div class="signature-block">
         <div class="signature-party">${escapeHtml(sig.title)}</div>
-        ${sig.fields.map(field => `
+        ${sig.fields
+          .map(
+            (field) => `
           <div class="signature-line"></div>
           <div class="signature-label">${escapeHtml(field)}</div>
-        `).join('')}
+        `,
+          )
+          .join("")}
       </div>
-    `).join('')}
+    `,
+      )
+      .join("")}
   </div>
 
   <div class="footer">

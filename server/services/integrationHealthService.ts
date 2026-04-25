@@ -100,26 +100,46 @@ class IntegrationHealthService {
       client.release();
       return { status: "healthy", latencyMs: Date.now() - start };
     } catch (error) {
-      return { status: "down", latencyMs: Date.now() - start, error: error instanceof Error ? error.message : "Connection failed" };
+      return {
+        status: "down",
+        latencyMs: Date.now() - start,
+        error: error instanceof Error ? error.message : "Connection failed",
+      };
     }
   }
 
   private async checkAwsS3(): Promise<HealthProbeResult> {
     const start = Date.now();
-    const hasConfig = !!(process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY && process.env.AWS_S3_BUCKET);
+    const hasConfig = !!(
+      process.env.AWS_ACCESS_KEY_ID &&
+      process.env.AWS_SECRET_ACCESS_KEY &&
+      process.env.AWS_S3_BUCKET
+    );
     if (hasConfig) {
       return { status: "healthy", latencyMs: Date.now() - start };
     }
-    return { status: "degraded", latencyMs: Date.now() - start, error: "AWS S3 credentials not configured" };
+    return {
+      status: "degraded",
+      latencyMs: Date.now() - start,
+      error: "AWS S3 credentials not configured",
+    };
   }
 
   private async checkAwsSes(): Promise<HealthProbeResult> {
     const start = Date.now();
-    const hasConfig = !!(process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY && process.env.AWS_SES_REGION);
+    const hasConfig = !!(
+      process.env.AWS_ACCESS_KEY_ID &&
+      process.env.AWS_SECRET_ACCESS_KEY &&
+      process.env.AWS_SES_REGION
+    );
     if (hasConfig) {
       return { status: "healthy", latencyMs: Date.now() - start };
     }
-    return { status: "degraded", latencyMs: Date.now() - start, error: "AWS SES credentials not configured" };
+    return {
+      status: "degraded",
+      latencyMs: Date.now() - start,
+      error: "AWS SES credentials not configured",
+    };
   }
 
   private async checkOpenAI(): Promise<HealthProbeResult> {
@@ -127,7 +147,11 @@ class IntegrationHealthService {
     if (process.env.OPENAI_API_KEY) {
       return { status: "healthy", latencyMs: Date.now() - start };
     }
-    return { status: "degraded", latencyMs: Date.now() - start, error: "OpenAI API key not configured" };
+    return {
+      status: "degraded",
+      latencyMs: Date.now() - start,
+      error: "OpenAI API key not configured",
+    };
   }
 
   private async checkAnthropic(): Promise<HealthProbeResult> {
@@ -135,7 +159,11 @@ class IntegrationHealthService {
     if (process.env.ANTHROPIC_API_KEY) {
       return { status: "healthy", latencyMs: Date.now() - start };
     }
-    return { status: "degraded", latencyMs: Date.now() - start, error: "Anthropic API key not configured" };
+    return {
+      status: "degraded",
+      latencyMs: Date.now() - start,
+      error: "Anthropic API key not configured",
+    };
   }
 
   private async checkEthereumRpc(): Promise<HealthProbeResult> {
@@ -154,9 +182,17 @@ class IntegrationHealthService {
           return { status: "healthy", latencyMs: Date.now() - start };
         }
       }
-      return { status: "degraded", latencyMs: Date.now() - start, error: "Unexpected RPC response" };
+      return {
+        status: "degraded",
+        latencyMs: Date.now() - start,
+        error: "Unexpected RPC response",
+      };
     } catch (error) {
-      return { status: "down", latencyMs: Date.now() - start, error: error instanceof Error ? error.message : "RPC connection failed" };
+      return {
+        status: "down",
+        latencyMs: Date.now() - start,
+        error: error instanceof Error ? error.message : "RPC connection failed",
+      };
     }
   }
 
@@ -176,19 +212,30 @@ class IntegrationHealthService {
           return { status: "healthy", latencyMs: Date.now() - start };
         }
       }
-      return { status: "degraded", latencyMs: Date.now() - start, error: "Unexpected RPC response" };
+      return {
+        status: "degraded",
+        latencyMs: Date.now() - start,
+        error: "Unexpected RPC response",
+      };
     } catch (error) {
-      return { status: "down", latencyMs: Date.now() - start, error: error instanceof Error ? error.message : "RPC connection failed" };
+      return {
+        status: "down",
+        latencyMs: Date.now() - start,
+        error: error instanceof Error ? error.message : "RPC connection failed",
+      };
     }
   }
-
 
   private async checkSentry(): Promise<HealthProbeResult> {
     const start = Date.now();
     if (process.env.SENTRY_DSN) {
       return { status: "healthy", latencyMs: Date.now() - start };
     }
-    return { status: "degraded", latencyMs: Date.now() - start, error: "Sentry DSN not configured" };
+    return {
+      status: "degraded",
+      latencyMs: Date.now() - start,
+      error: "Sentry DSN not configured",
+    };
   }
 
   private async checkPagerDuty(): Promise<HealthProbeResult> {
@@ -196,7 +243,11 @@ class IntegrationHealthService {
     if (process.env.PAGERDUTY_API_KEY) {
       return { status: "healthy", latencyMs: Date.now() - start };
     }
-    return { status: "degraded", latencyMs: Date.now() - start, error: "PagerDuty API key not configured" };
+    return {
+      status: "degraded",
+      latencyMs: Date.now() - start,
+      error: "PagerDuty API key not configured",
+    };
   }
 
   async runAllChecks(): Promise<IntegrationHealthCheck[]> {

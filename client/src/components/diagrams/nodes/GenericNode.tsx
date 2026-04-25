@@ -1,9 +1,7 @@
 import { memo } from "react";
 import { Handle, Position, type NodeProps, type Node } from "@xyflow/react";
 import { Badge } from "@/components/ui/badge";
-import {
-  User, Server, Network, Building2, Workflow, Box, CircleDot,
-} from "lucide-react";
+import { User, Server, Network, Building2, Workflow, Box, CircleDot } from "lucide-react";
 
 type GenericNodeData = {
   label: string;
@@ -48,14 +46,21 @@ export const GenericNode = memo(({ data, selected }: NodeProps<GenericNodeType>)
       data-testid={`node-generic-${nodeType}`}
     >
       <Handle type="target" position={Position.Top} className="!bg-primary !w-2.5 !h-2.5" />
-      <Handle type="target" position={Position.Left} id="left" className="!bg-primary !w-2.5 !h-2.5" />
+      <Handle
+        type="target"
+        position={Position.Left}
+        id="left"
+        className="!bg-primary !w-2.5 !h-2.5"
+      />
 
       <div className="flex items-center gap-2 px-3 py-2.5">
         <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
         <div className="min-w-0">
           <span className="text-sm font-medium truncate block">{data.label}</span>
           {data.description && (
-            <span className="text-[11px] text-muted-foreground truncate block">{data.description}</span>
+            <span className="text-[11px] text-muted-foreground truncate block">
+              {data.description}
+            </span>
           )}
         </div>
       </div>
@@ -68,7 +73,12 @@ export const GenericNode = memo(({ data, selected }: NodeProps<GenericNodeType>)
       )}
 
       <Handle type="source" position={Position.Bottom} className="!bg-primary !w-2.5 !h-2.5" />
-      <Handle type="source" position={Position.Right} id="right" className="!bg-primary !w-2.5 !h-2.5" />
+      <Handle
+        type="source"
+        position={Position.Right}
+        id="right"
+        className="!bg-primary !w-2.5 !h-2.5"
+      />
     </div>
   );
 });

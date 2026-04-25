@@ -26,7 +26,7 @@ async function logBulkOperation(
   action: string,
   resource: string,
   userId: string | undefined,
-  metadata: Record<string, any>
+  metadata: Record<string, any>,
 ): Promise<PortalActivityLog> {
   return await storage.createPortalActivityLog({
     portalType: "admin",
@@ -43,7 +43,7 @@ async function logBulkOperation(
 
 export async function bulkApprovePartners(
   partnerIds: string[],
-  approvedBy: string
+  approvedBy: string,
 ): Promise<BulkOperationResult> {
   const operationId = `bulk-approve-${Date.now()}`;
   const results: BulkOperationResult["results"] = [];
@@ -117,7 +117,7 @@ export async function bulkApprovePartners(
 
 export async function bulkProvisionTenants(
   submissionIds: string[],
-  triggeredBy: string
+  triggeredBy: string,
 ): Promise<BulkOperationResult> {
   const operationId = `bulk-provision-${Date.now()}`;
   const results: BulkOperationResult["results"] = [];
@@ -203,7 +203,7 @@ export async function bulkProvisionTenants(
           status: "approved",
           updatedAt: new Date(),
         });
-        
+
         results.push({
           id: submissionId,
           success: false,
@@ -247,7 +247,7 @@ export async function bulkUpdateStatus(
   entityType: EntityType,
   entityIds: string[],
   newStatus: string,
-  updatedBy: string
+  updatedBy: string,
 ): Promise<BulkOperationResult> {
   const operationId = `bulk-status-${Date.now()}`;
   const results: BulkOperationResult["results"] = [];
@@ -267,9 +267,15 @@ export async function bulkUpdateStatus(
           }
           entityName = partner.companyName;
           if (newStatus === "active") {
-            await storage.updateResellerPartner(entityId, { isActive: true, updatedAt: new Date() });
+            await storage.updateResellerPartner(entityId, {
+              isActive: true,
+              updatedAt: new Date(),
+            });
           } else if (newStatus === "inactive") {
-            await storage.updateResellerPartner(entityId, { isActive: false, updatedAt: new Date() });
+            await storage.updateResellerPartner(entityId, {
+              isActive: false,
+              updatedAt: new Date(),
+            });
           }
           success = true;
           break;
@@ -346,17 +352,12 @@ export async function bulkUpdateStatus(
   };
 }
 
-export async function getBulkOperationHistory(
-  limit: number = 50
-): Promise<PortalActivityLog[]> {
+export async function getBulkOperationHistory(limit: number = 50): Promise<PortalActivityLog[]> {
   const allLogs = await storage.getPortalActivityLogs();
-  
+
   const bulkOpsLogs = allLogs
-    .filter(log => 
-      log.action.startsWith("bulk_") &&
-      log.portalType === "admin"
-    )
+    .filter((log) => log.action.startsWith("bulk_") && log.portalType === "admin")
     .slice(0, limit);
-  
+
   return bulkOpsLogs;
 }

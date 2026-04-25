@@ -31,6 +31,7 @@ This package contains the complete GDPR Article 40 Code of Conduct for the block
 **Status**: Ready for CNIL submission
 
 **Contents**:
+
 - Executive Summary
 - Legal Basis & Objectives
 - Comprehensive Definitions
@@ -41,6 +42,7 @@ This package contains the complete GDPR Article 40 Code of Conduct for the block
 - Appendices Framework
 
 **Sections Overview**:
+
 1. **Scope & Applicability** (7 requirements)
 2. **Data Subject Rights in Blockchain Context** (6 requirements)
 3. **Crypto-Shredding Implementation Standards** (7 requirements)
@@ -54,6 +56,7 @@ This package contains the complete GDPR Article 40 Code of Conduct for the block
 Located in: `coc-technical-annexes/`
 
 #### Annex A: Crypto-Shredding Implementation Specification
+
 **File**: `annex-a-crypto-shredding-specification.md`
 
 - AES-256-GCM encryption standards
@@ -65,6 +68,7 @@ Located in: `coc-technical-annexes/`
 - Compliance checklists
 
 **Key Sections**:
+
 - Technical Requirements
 - HSM Integration
 - Key Destruction Procedures (≤72 hours)
@@ -73,6 +77,7 @@ Located in: `coc-technical-annexes/`
 - Integration with Blockchain Systems
 
 #### Annex B: On-Chain/Off-Chain Data Architecture Patterns
+
 **File**: `annex-b-data-architecture-patterns.md`
 
 - Data classification framework (Tier 1-4)
@@ -83,6 +88,7 @@ Located in: `coc-technical-annexes/`
 - GDPR compliance matrix
 
 **Architecture Patterns**:
+
 1. Hash Commitment Pattern
 2. Merkle Tree Pattern
 3. Encrypted On-Chain Storage Pattern
@@ -90,6 +96,7 @@ Located in: `coc-technical-annexes/`
 5. Linked Data (DID) Pattern
 
 #### Annex C: Smart Contract Privacy Design Patterns
+
 **File**: `annex-c-smart-contract-privacy-patterns.md`
 
 - 7 production-ready privacy patterns
@@ -100,6 +107,7 @@ Located in: `coc-technical-annexes/`
 - Deployment guidelines
 
 **Smart Contract Patterns**:
+
 1. Private Ownership with Public Verification
 2. Pausable for Privacy Emergencies
 3. Minimal Event Pattern
@@ -113,9 +121,11 @@ Located in: `coc-technical-annexes/`
 Located in: `coc-smart-contract-examples/`
 
 #### ERC-721 Privacy Examples
+
 **Directory**: `erc721-privacy/`
 
 **PrivacyPreservingNFT.sol**:
+
 - Complete ERC-721 implementation with privacy features
 - Off-chain metadata storage (IPFS/database)
 - On-chain hash commitments only
@@ -125,6 +135,7 @@ Located in: `coc-smart-contract-examples/`
 - Comprehensive documentation and integration guide
 
 **Features**:
+
 - ✅ No PII in events
 - ✅ Crypto-shredding compatible
 - ✅ DSAR implementation
@@ -132,9 +143,11 @@ Located in: `coc-smart-contract-examples/`
 - ✅ Portability export
 
 #### DeFi Privacy Examples
+
 **Directory**: `defi-privacy/`
 
 **PrivacyLendingPool.sol**:
+
 - Privacy-preserving lending protocol
 - Wallet addresses as pseudonymous data
 - No transaction amounts in events
@@ -144,6 +157,7 @@ Located in: `coc-smart-contract-examples/`
 - ~800 lines of production-ready code
 
 **Features**:
+
 - ✅ Deposit/withdraw with privacy
 - ✅ KYC consent flow
 - ✅ ZK balance proof integration
@@ -151,9 +165,11 @@ Located in: `coc-smart-contract-examples/`
 - ✅ Data erasure support
 
 #### KYC Privacy Examples
+
 **Directory**: `kyc-privacy/`
 
 **PrivacyKYCRegistry.sol**:
+
 - Hash-based KYC registry
 - Multi-level KYC (Basic, Intermediate, Advanced)
 - Verifier role-based access control
@@ -162,6 +178,7 @@ Located in: `coc-smart-contract-examples/`
 - ~700 lines of production-ready code
 
 **Features**:
+
 - ✅ On-chain status only (no PII)
 - ✅ Off-chain encrypted storage
 - ✅ KYC approval workflow
@@ -173,6 +190,7 @@ Located in: `coc-smart-contract-examples/`
 **File**: `server/services/cocService.ts`
 
 **Updated CoC Service**:
+
 - Generate blockchain-specific Code of Conduct
 - 7 sections with 45 requirements
 - Create signatory records
@@ -180,6 +198,7 @@ Located in: `coc-smart-contract-examples/`
 - Export compliance packages
 
 **Enhancements**:
+
 - All 45 requirements implemented
 - Detailed implementation guidance per requirement
 - Evidence requirement specifications
@@ -188,6 +207,7 @@ Located in: `coc-smart-contract-examples/`
 **File**: `client/src/pages/GDPRCodeOfConduct.tsx`
 
 **Updated Dashboard**:
+
 - Code of Conduct management UI
 - Draft generation and submission
 - Section editing and review
@@ -201,6 +221,7 @@ Located in: `coc-smart-contract-examples/`
 ### Submission Checklist
 
 #### Completed ✅
+
 - [x] Code of Conduct document (127 pages)
 - [x] 45 binding requirements defined
 - [x] Technical implementation specifications
@@ -211,6 +232,7 @@ Located in: `coc-smart-contract-examples/`
 - [x] Industry consultation framework
 
 #### Required Next Steps
+
 - [ ] Legal review by 2 EU privacy law firms (Week 1)
 - [ ] Official French translation (Week 1)
 - [ ] Industry stakeholder consultation (15+ organizations)
@@ -221,22 +243,26 @@ Located in: `coc-smart-contract-examples/`
 ### Timeline
 
 **Week 1** (Immediate):
+
 - Engage 2 EU privacy law firms for parallel review ($20K)
 - Commission premium French translation service ($5K)
 - Begin monitoring body outreach
 
 **Week 2**:
+
 - Complete legal review
 - Finalize French translation
 - Draft CNIL submission cover letter
 - Compile supporting evidence package
 
 **Week 3** (Target Submission):
+
 - Submit complete package to CNIL
 - Establish monitoring body (shortlist 3 candidates)
 - Begin industry association outreach (ADAN)
 
 **Weeks 4-36** (CNIL Review):
+
 - Respond to CNIL questions
 - Revise CoC based on feedback
 - Provide technical demonstrations
@@ -244,12 +270,12 @@ Located in: `coc-smart-contract-examples/`
 
 ### Budget
 
-| Item | Cost | Timeline |
-|------|------|----------|
-| Legal review (2 firms) | €20,000 | Week 1 |
-| French translation | €5,000 | Week 1 |
-| Monitoring body setup | €25,000 | Q1 2026 |
-| **Total** | **€50,000** | **Q1 2026** |
+| Item                   | Cost        | Timeline    |
+| ---------------------- | ----------- | ----------- |
+| Legal review (2 firms) | €20,000     | Week 1      |
+| French translation     | €5,000      | Week 1      |
+| Monitoring body setup  | €25,000     | Q1 2026     |
+| **Total**              | **€50,000** | **Q1 2026** |
 
 ---
 
@@ -267,12 +293,14 @@ Located in: `coc-smart-contract-examples/`
 ### Data Architecture
 
 **On-Chain**:
+
 - Hash commitments only
 - No plaintext PII
 - Minimal event data (identifiers only)
 - Smart contract access controls
 
 **Off-Chain**:
+
 - Encrypted database (AES-256)
 - HSM-stored DEKs
 - Crypto-shredding on erasure
@@ -281,6 +309,7 @@ Located in: `coc-smart-contract-examples/`
 ### Smart Contract Privacy
 
 **Required Features**:
+
 - Pausable for privacy incidents
 - Minimal event emissions
 - Access control (RBAC)
@@ -292,18 +321,18 @@ Located in: `coc-smart-contract-examples/`
 
 ## 🔐 GDPR Compliance Matrix
 
-| Requirement | CoC Section | Implementation | Status |
-|-------------|-------------|----------------|--------|
-| Right of Access (Art. 15) | 2.1 | `getMyData()` interface | ✅ Complete |
-| Right to Rectification (Art. 16) | 2.2 | `updateMetadata()` | ✅ Complete |
-| Right to Erasure (Art. 17) | 2.3, 3.1-3.7 | Crypto-shredding | ✅ Complete |
-| Right to Portability (Art. 20) | 2.5 | `exportMyData()` | ✅ Complete |
-| Right to Object (Art. 21) | 2.6 | Objection mechanisms | ✅ Complete |
-| Data Minimization (Art. 5) | 4.2 | Off-chain storage | ✅ Complete |
-| Privacy by Design (Art. 25) | 4.2, 6.1 | Architecture patterns | ✅ Complete |
-| DPO Designation (Art. 37) | 1.5 | Mandatory requirement | ✅ Complete |
-| DPIA (Art. 35) | 6.1 | Smart contract DPIA | ✅ Complete |
-| Transfer Safeguards (Art. 46) | 7.1-7.7 | SCCs + TIAs | ✅ Complete |
+| Requirement                      | CoC Section  | Implementation          | Status      |
+| -------------------------------- | ------------ | ----------------------- | ----------- |
+| Right of Access (Art. 15)        | 2.1          | `getMyData()` interface | ✅ Complete |
+| Right to Rectification (Art. 16) | 2.2          | `updateMetadata()`      | ✅ Complete |
+| Right to Erasure (Art. 17)       | 2.3, 3.1-3.7 | Crypto-shredding        | ✅ Complete |
+| Right to Portability (Art. 20)   | 2.5          | `exportMyData()`        | ✅ Complete |
+| Right to Object (Art. 21)        | 2.6          | Objection mechanisms    | ✅ Complete |
+| Data Minimization (Art. 5)       | 4.2          | Off-chain storage       | ✅ Complete |
+| Privacy by Design (Art. 25)      | 4.2, 6.1     | Architecture patterns   | ✅ Complete |
+| DPO Designation (Art. 37)        | 1.5          | Mandatory requirement   | ✅ Complete |
+| DPIA (Art. 35)                   | 6.1          | Smart contract DPIA     | ✅ Complete |
+| Transfer Safeguards (Art. 46)    | 7.1-7.7      | SCCs + TIAs             | ✅ Complete |
 
 ---
 
@@ -312,6 +341,7 @@ Located in: `coc-smart-contract-examples/`
 ### For Blockchain Industry
 
 **Benefits of Code Adherence**:
+
 1. **Regulatory Clarity**: Pre-approved compliance framework
 2. **Competitive Advantage**: Privacy certification badge
 3. **Reduced Risk**: Proactive compliance demonstration
@@ -321,6 +351,7 @@ Located in: `coc-smart-contract-examples/`
 ### For Halogate
 
 **Strategic Positioning**:
+
 1. **First Mover**: Only blockchain-specific CoC globally
 2. **Standard Setter**: Define industry privacy standards
 3. **Regulatory Legitimacy**: CNIL approval = authority
@@ -328,6 +359,7 @@ Located in: `coc-smart-contract-examples/`
 5. **Revenue Opportunity**: Monitoring body fees + certification
 
 **Market Validation**:
+
 - Investor demo: "Floored" by uniqueness
 - Deep domain research: No comparable solution exists
 - 4 vertical entry points: Crypto, CMMC, Enterprise, Tribal
@@ -427,21 +459,25 @@ docs/
 **Halogate Compliance Platform**
 
 **Code of Conduct Inquiries**:
+
 - Email: coc@halogate.io
 - Website: halogate.io
 - GitHub: github.com/halogate
 
 **CNIL Submission**:
+
 - Lead: Halogate CEO
 - DPO: [To be designated]
 - Legal Counsel: [EU firm - to be engaged]
 
 **Monitoring Body Candidates**:
+
 - Bureau Veritas Certification
 - AFNOR Certification
 - LNE (Laboratoire National de Métrologie)
 
 **Industry Associations**:
+
 - ADAN (Association pour le Développement des Actifs Numériques)
 - Blockchain for Europe
 - France Digitale
@@ -450,11 +486,11 @@ docs/
 
 ## 📄 Version History
 
-| Version | Date | Changes | Author |
-|---------|------|---------|--------|
-| 1.0 | January 2026 | Initial CNIL submission package | Halogate Team |
-| 0.9 | December 2025 | Industry consultation draft | Halogate Team |
-| 0.5 | November 2025 | Internal review draft | Halogate Team |
+| Version | Date          | Changes                         | Author        |
+| ------- | ------------- | ------------------------------- | ------------- |
+| 1.0     | January 2026  | Initial CNIL submission package | Halogate Team |
+| 0.9     | December 2025 | Industry consultation draft     | Halogate Team |
+| 0.5     | November 2025 | Internal review draft           | Halogate Team |
 
 ---
 
@@ -499,5 +535,5 @@ This Code of Conduct is submitted pursuant to GDPR Article 40 for approval by th
 
 ---
 
-*Document prepared by Halogate Team, January 2026*
-*For CNIL submission inquiries: coc@halogate.io*
+_Document prepared by Halogate Team, January 2026_
+_For CNIL submission inquiries: coc@halogate.io_

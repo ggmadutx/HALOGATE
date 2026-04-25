@@ -14,7 +14,15 @@ import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Rocket, Sparkles, Star, Bell, CheckCircle2, ChevronRight, ChevronLeft } from "lucide-react";
+import {
+  Rocket,
+  Sparkles,
+  Star,
+  Bell,
+  CheckCircle2,
+  ChevronRight,
+  ChevronLeft,
+} from "lucide-react";
 import { featureRegistry } from "@/lib/featureRegistry";
 
 interface SetupWizardProps {
@@ -83,18 +91,14 @@ export function MissionControlSetupWizard({ isOpen, onClose, onComplete }: Setup
   };
 
   const toggleDomain = (domain: string) => {
-    setExpandedDomains(prev =>
-      prev.includes(domain)
-        ? prev.filter(d => d !== domain)
-        : [...prev, domain]
+    setExpandedDomains((prev) =>
+      prev.includes(domain) ? prev.filter((d) => d !== domain) : [...prev, domain],
     );
   };
 
   const toggleFeature = (featureId: string) => {
-    setPinnedFeatures(prev =>
-      prev.includes(featureId)
-        ? prev.filter(f => f !== featureId)
-        : [...prev, featureId]
+    setPinnedFeatures((prev) =>
+      prev.includes(featureId) ? prev.filter((f) => f !== featureId) : [...prev, featureId],
     );
   };
 
@@ -121,7 +125,7 @@ export function MissionControlSetupWizard({ isOpen, onClose, onComplete }: Setup
                 key={i}
                 className={cn(
                   "h-2 flex-1 rounded-full transition-colors",
-                  i <= currentStep ? "bg-primary" : "bg-muted"
+                  i <= currentStep ? "bg-primary" : "bg-muted",
                 )}
               />
             ))}
@@ -130,10 +134,7 @@ export function MissionControlSetupWizard({ isOpen, onClose, onComplete }: Setup
           {/* Step Content */}
           {currentStep === 0 && <WelcomeStep />}
           {currentStep === 1 && (
-            <CustomizeDomainsStep
-              expandedDomains={expandedDomains}
-              onToggleDomain={toggleDomain}
-            />
+            <CustomizeDomainsStep expandedDomains={expandedDomains} onToggleDomain={toggleDomain} />
           )}
           {currentStep === 2 && (
             <PinFavoritesStep
@@ -149,18 +150,12 @@ export function MissionControlSetupWizard({ isOpen, onClose, onComplete }: Setup
             />
           )}
           {currentStep === 4 && (
-            <CompleteStep
-              preferences={{ expandedDomains, pinnedFeatures, notificationsEnabled }}
-            />
+            <CompleteStep preferences={{ expandedDomains, pinnedFeatures, notificationsEnabled }} />
           )}
 
           {/* Navigation Buttons */}
           <div className="flex justify-between pt-4">
-            <Button
-              variant="outline"
-              onClick={handlePrev}
-              disabled={currentStep === 0}
-            >
+            <Button variant="outline" onClick={handlePrev} disabled={currentStep === 0}>
               <ChevronLeft className="h-4 w-4 mr-1" />
               Previous
             </Button>
@@ -194,7 +189,8 @@ function WelcomeStep() {
       </div>
       <h2 className="text-2xl font-bold">Welcome to Mission Control!</h2>
       <p className="text-muted-foreground max-w-md mx-auto">
-        Let's personalize your experience in just a few quick steps. You can always change these settings later.
+        Let's personalize your experience in just a few quick steps. You can always change these
+        settings later.
       </p>
       <div className="grid grid-cols-2 gap-4 pt-4 max-w-md mx-auto text-sm">
         <div className="flex items-start gap-2">
@@ -242,7 +238,7 @@ function CustomizeDomainsStep({
               "w-full text-left p-4 rounded-lg border-2 transition-all",
               expandedDomains.includes(key)
                 ? "border-primary bg-primary/5"
-                : "border-border hover:border-primary/50"
+                : "border-border hover:border-primary/50",
             )}
           >
             <div className="flex items-start gap-3">
@@ -251,9 +247,7 @@ function CustomizeDomainsStep({
                 <div className="font-medium">{info.name}</div>
                 <div className="text-sm text-muted-foreground">{info.description}</div>
               </div>
-              {expandedDomains.includes(key) && (
-                <CheckCircle2 className="h-5 w-5 text-primary" />
-              )}
+              {expandedDomains.includes(key) && <CheckCircle2 className="h-5 w-5 text-primary" />}
             </div>
           </button>
         ))}
@@ -288,13 +282,15 @@ function PinFavoritesStep({
               "p-3 rounded-lg border-2 transition-all text-left",
               pinnedFeatures.includes(feature.id)
                 ? "border-primary bg-primary/5"
-                : "border-border hover:border-primary/50"
+                : "border-border hover:border-primary/50",
             )}
           >
             <div className="flex items-start justify-between gap-2">
               <div>
                 <div className="font-medium text-sm">{feature.title}</div>
-                <div className="text-xs text-muted-foreground line-clamp-2">{feature.description}</div>
+                <div className="text-xs text-muted-foreground line-clamp-2">
+                  {feature.description}
+                </div>
               </div>
               {pinnedFeatures.includes(feature.id) && (
                 <Star className="h-4 w-4 text-primary fill-primary flex-shrink-0" />
@@ -324,7 +320,8 @@ function EnableNotificationsStep({
         </div>
         <h3 className="text-lg font-semibold">Enable Smart Notifications</h3>
         <p className="text-sm text-muted-foreground max-w-md mx-auto">
-          Get notified about critical items like overdue DSARs, approaching audit deadlines, and compliance gaps.
+          Get notified about critical items like overdue DSARs, approaching audit deadlines, and
+          compliance gaps.
         </p>
       </div>
 
@@ -351,11 +348,7 @@ function EnableNotificationsStep({
   );
 }
 
-function CompleteStep({
-  preferences,
-}: {
-  preferences: WizardPreferences;
-}) {
+function CompleteStep({ preferences }: { preferences: WizardPreferences }) {
   return (
     <div className="text-center space-y-4 py-8">
       <div className="flex justify-center">
@@ -370,15 +363,21 @@ function CompleteStep({
       <div className="bg-muted/50 rounded-lg p-4 max-w-md mx-auto text-sm text-left space-y-2">
         <div className="flex items-center gap-2">
           <CheckCircle2 className="h-4 w-4 text-green-500" />
-          <span>{preferences.expandedDomains.length} domain{preferences.expandedDomains.length !== 1 ? 's' : ''} expanded by default</span>
+          <span>
+            {preferences.expandedDomains.length} domain
+            {preferences.expandedDomains.length !== 1 ? "s" : ""} expanded by default
+          </span>
         </div>
         <div className="flex items-center gap-2">
           <CheckCircle2 className="h-4 w-4 text-green-500" />
-          <span>{preferences.pinnedFeatures.length} feature{preferences.pinnedFeatures.length !== 1 ? 's' : ''} pinned</span>
+          <span>
+            {preferences.pinnedFeatures.length} feature
+            {preferences.pinnedFeatures.length !== 1 ? "s" : ""} pinned
+          </span>
         </div>
         <div className="flex items-center gap-2">
           <CheckCircle2 className="h-4 w-4 text-green-500" />
-          <span>Notifications {preferences.notificationsEnabled ? 'enabled' : 'disabled'}</span>
+          <span>Notifications {preferences.notificationsEnabled ? "enabled" : "disabled"}</span>
         </div>
       </div>
     </div>

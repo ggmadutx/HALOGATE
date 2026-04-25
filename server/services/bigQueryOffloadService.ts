@@ -22,10 +22,12 @@ export interface BigQueryLogEntry {
 
 async function getBigQueryClass() {
   try {
-    const mod = await import('@google-cloud/bigquery');
+    const mod = await import("@google-cloud/bigquery");
     return mod.BigQuery;
   } catch {
-    throw new Error('BigQuery package not installed. Install @google-cloud/bigquery to use this feature.');
+    throw new Error(
+      "BigQuery package not installed. Install @google-cloud/bigquery to use this feature.",
+    );
   }
 }
 
@@ -33,7 +35,7 @@ export class BigQueryOffloadService {
   private static clients: Map<string, any> = new Map();
 
   private static async getClient(projectId: string, location?: string): Promise<any> {
-    const key = `${projectId}:${location || 'US'}`;
+    const key = `${projectId}:${location || "US"}`;
     if (!this.clients.has(key)) {
       const BigQuery = await getBigQueryClass();
       this.clients.set(key, new BigQuery({ projectId, location }));
@@ -61,9 +63,9 @@ export class BigQueryOffloadService {
         return; // Silent bypass if not configured
       }
 
-      const bq = await this.getClient(profile.bqProjectId, profile.bqLocation || 'US');
+      const bq = await this.getClient(profile.bqProjectId, profile.bqLocation || "US");
       const dataset = bq.dataset(profile.bqDataset);
-      const table = dataset.table('audit_logs');
+      const table = dataset.table("audit_logs");
 
       const bqEntry: BigQueryLogEntry = {
         org_profile_id: String(orgProfileId),
@@ -76,18 +78,20 @@ export class BigQueryOffloadService {
         details: JSON.stringify(entry.details || {}),
         ip_address: entry.ipAddress || null,
         user_agent: entry.userAgent || null,
-        severity: entry.severity || 'info',
+        severity: entry.severity || "info",
         integrity_hash: entry.integrityHash,
         previous_hash: entry.previousHash || null,
         timestamp: new Date().toISOString(),
       };
 
       await table.insert([bqEntry]);
-      logger.info(`[BigQueryOffload] Successfully streamed log for org ${orgProfileId} to ${profile.bqProjectId}.${profile.bqDataset}.audit_logs`);
+      logger.info(
+        `[BigQueryOffload] Successfully streamed log for org ${orgProfileId} to ${profile.bqProjectId}.${profile.bqDataset}.audit_logs`,
+      );
     } catch (error: any) {
       logger.error(`[BigQueryOffload] Failed to stream log: ${error.message}`, {
         orgProfileId,
-        error: error.stack
+        error: error.stack,
       });
     }
   }
@@ -107,34 +111,36 @@ export class BigQueryOffloadService {
         throw new Error("BigQuery not configured for this organization.");
       }
 
-      const bq = await this.getClient(profile.bqProjectId, profile.bqLocation || 'US');
+      const bq = await this.getClient(profile.bqProjectId, profile.bqLocation || "US");
       const dataset = bq.dataset(profile.bqDataset);
 
       const [exists] = await dataset.exists();
       if (!exists) {
         await dataset.create();
-        logger.info(`[BigQueryOffload] Created dataset ${profile.bqDataset} in ${profile.bqProjectId}`);
+        logger.info(
+          `[BigQueryOffload] Created dataset ${profile.bqDataset} in ${profile.bqProjectId}`,
+        );
       }
 
-      const table = dataset.table('audit_logs');
+      const table = dataset.table("audit_logs");
       const [tableExists] = await table.exists();
 
       if (!tableExists) {
         const schema = [
-          { name: 'org_profile_id', type: 'STRING', mode: 'REQUIRED' },
-          { name: 'user_id', type: 'STRING' },
-          { name: 'user_name', type: 'STRING' },
-          { name: 'action', type: 'STRING', mode: 'REQUIRED' },
-          { name: 'resource_type', type: 'STRING', mode: 'REQUIRED' },
-          { name: 'resource_id', type: 'STRING' },
-          { name: 'resource_name', type: 'STRING' },
-          { name: 'details', type: 'JSON' },
-          { name: 'ip_address', type: 'STRING' },
-          { name: 'user_agent', type: 'STRING' },
-          { name: 'severity', type: 'STRING' },
-          { name: 'integrity_hash', type: 'STRING', mode: 'REQUIRED' },
-          { name: 'previous_hash', type: 'STRING' },
-          { name: 'timestamp', type: 'TIMESTAMP', mode: 'REQUIRED' },
+          { name: "org_profile_id", type: "STRING", mode: "REQUIRED" },
+          { name: "user_id", type: "STRING" },
+          { name: "user_name", type: "STRING" },
+          { name: "action", type: "STRING", mode: "REQUIRED" },
+          { name: "resource_type", type: "STRING", mode: "REQUIRED" },
+          { name: "resource_id", type: "STRING" },
+          { name: "resource_name", type: "STRING" },
+          { name: "details", type: "JSON" },
+          { name: "ip_address", type: "STRING" },
+          { name: "user_agent", type: "STRING" },
+          { name: "severity", type: "STRING" },
+          { name: "integrity_hash", type: "STRING", mode: "REQUIRED" },
+          { name: "previous_hash", type: "STRING" },
+          { name: "timestamp", type: "TIMESTAMP", mode: "REQUIRED" },
         ];
         await table.create({ schema });
         logger.info(`[BigQueryOffload] Created audit_logs table in ${profile.bqDataset}`);

@@ -59,20 +59,14 @@ async function setupTestData() {
 async function cleanupTestData() {
   try {
     // 1. Delete version history first (depends on policies)
-    await db.delete(policyVersionHistory).where(
-      eq(policyVersionHistory.policyId, TEST_POLICY_ID)
-    );
+    await db.delete(policyVersionHistory).where(eq(policyVersionHistory.policyId, TEST_POLICY_ID));
 
     // 2. Delete policy drafts (depends on policies via policyId FK)
-    await db.delete(policyDrafts).where(
-      eq(policyDrafts.id, TEST_DRAFT_ID)
-    );
+    await db.delete(policyDrafts).where(eq(policyDrafts.id, TEST_DRAFT_ID));
 
     // Try to delete drafts by policyId if column exists
     try {
-      await db.delete(policyDrafts).where(
-        eq(policyDrafts.policyId, TEST_POLICY_ID)
-      );
+      await db.delete(policyDrafts).where(eq(policyDrafts.policyId, TEST_POLICY_ID));
     } catch (error: any) {
       // Ignore if policyId column doesn't exist yet
       if (!error.message?.includes("does not exist")) {
@@ -339,7 +333,7 @@ describe("Policy Revision Workflow Integration Tests", () => {
       if (allVersions.length > 0) {
         const latestHistoricalVersion = allVersions[allVersions.length - 1].version;
         expect(parseFloat(currentPolicy.version)).toBeGreaterThan(
-          parseFloat(latestHistoricalVersion)
+          parseFloat(latestHistoricalVersion),
         );
       }
     });

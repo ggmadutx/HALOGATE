@@ -85,9 +85,7 @@ export async function generatePartnerCode(companyName: string): Promise<string> 
  * Execute complete partner onboarding automation
  * Called when partner application is approved
  */
-export async function onboardPartner(
-  input: OnboardPartnerInput
-): Promise<{
+export async function onboardPartner(input: OnboardPartnerInput): Promise<{
   partnerCode: string;
   userId: string;
   demoOrgId: string;
@@ -233,7 +231,7 @@ async function provisionPortalAccess(input: {
 
 function generateTemporaryPassword(): string {
   // Generate a 32-character secure random password using cryptographic randomness
-  const password = crypto.randomBytes(24).toString('base64url');
+  const password = crypto.randomBytes(24).toString("base64url");
   return password;
 }
 
@@ -310,10 +308,7 @@ async function createDemoEnvironment(input: {
 // WELCOME EMAIL SEQUENCE
 // ============================================================================
 
-async function sendWelcomeEmailSequence(
-  partner: any,
-  onboardingStatus: PartnerOnboardingStatus
-) {
+async function sendWelcomeEmailSequence(partner: any, onboardingStatus: PartnerOnboardingStatus) {
   // Email 1: Welcome (sent immediately)
   await sendWelcomeEmail(partner, onboardingStatus);
 
@@ -332,10 +327,7 @@ async function sendWelcomeEmailSequence(
   scheduleFollowUpEmails(partner, onboardingStatus);
 }
 
-function scheduleFollowUpEmails(
-  partner: any,
-  onboardingStatus: PartnerOnboardingStatus
-) {
+function scheduleFollowUpEmails(partner: any, onboardingStatus: PartnerOnboardingStatus) {
   // Email schedule:
   // Day 0: Welcome email (sent above)
   // Day 3: Training reminder
@@ -368,10 +360,7 @@ function scheduleFollowUpEmails(
   logger.info(`Scheduled ${emailSchedule.length} follow-up emails for partner ${partner.id}`);
 }
 
-async function sendWelcomeEmail(
-  partner: any,
-  onboardingStatus: PartnerOnboardingStatus
-) {
+async function sendWelcomeEmail(partner: any, onboardingStatus: PartnerOnboardingStatus) {
   await sendEmail({
     to: partner.contactEmail,
     subject: `Welcome to Halogate Partner Network - ${partner.partnerCode}`,
@@ -434,10 +423,7 @@ async function sendWelcomeEmail(
   });
 }
 
-async function sendTrainingReminderEmail(
-  partner: any,
-  onboardingStatus: PartnerOnboardingStatus
-) {
+async function sendTrainingReminderEmail(partner: any, onboardingStatus: PartnerOnboardingStatus) {
   await sendEmail({
     to: partner.contactEmail,
     subject: "Start Your Partner Training - Get Certified",
@@ -474,7 +460,7 @@ async function sendTrainingReminderEmail(
 
 async function sendFirstClientReminderEmail(
   partner: any,
-  onboardingStatus: PartnerOnboardingStatus
+  onboardingStatus: PartnerOnboardingStatus,
 ) {
   await sendEmail({
     to: partner.contactEmail,
@@ -519,7 +505,7 @@ async function sendFirstClientReminderEmail(
 
 async function sendOnboardingCallReminderEmail(
   partner: any,
-  onboardingStatus: PartnerOnboardingStatus
+  onboardingStatus: PartnerOnboardingStatus,
 ) {
   await sendEmail({
     to: partner.contactEmail,
@@ -683,7 +669,7 @@ function addDays(date: Date, days: number): Date {
 
 export async function updateOnboardingProgress(
   partnerId: string,
-  updates: Partial<PartnerOnboardingStatus>
+  updates: Partial<PartnerOnboardingStatus>,
 ): Promise<PartnerOnboardingStatus> {
   const [updated] = await db
     .update(partnerOnboardingStatus)
@@ -698,7 +684,7 @@ export async function updateOnboardingProgress(
 }
 
 export async function getOnboardingStatus(
-  partnerId: string
+  partnerId: string,
 ): Promise<PartnerOnboardingStatus | null> {
   const results = await db
     .select()
@@ -709,9 +695,7 @@ export async function getOnboardingStatus(
   return results.length ? results[0] : null;
 }
 
-export async function getOnboardingTasks(
-  partnerId: string
-): Promise<PartnerOnboardingTask[]> {
+export async function getOnboardingTasks(partnerId: string): Promise<PartnerOnboardingTask[]> {
   return await db
     .select()
     .from(partnerOnboardingTasks)
@@ -721,7 +705,7 @@ export async function getOnboardingTasks(
 
 export async function completeOnboardingTask(
   taskId: string,
-  partnerId: string
+  partnerId: string,
 ): Promise<PartnerOnboardingTask> {
   const [updated] = await db
     .update(partnerOnboardingTasks)
@@ -731,10 +715,7 @@ export async function completeOnboardingTask(
       updatedAt: new Date(),
     })
     .where(
-      and(
-        eq(partnerOnboardingTasks.id, taskId),
-        eq(partnerOnboardingTasks.partnerId, partnerId)
-      )
+      and(eq(partnerOnboardingTasks.id, taskId), eq(partnerOnboardingTasks.partnerId, partnerId)),
     )
     .returning();
 

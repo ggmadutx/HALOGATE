@@ -7,12 +7,14 @@
 ## How to Use This Checklist
 
 Rate your organization on each item:
+
 - ✅ **Fully Compliant** - We have this documented and implemented
 - ⚠️ **Partially Compliant** - We have this but gaps exist
 - ❌ **Non-Compliant** - We haven't addressed this
 - ❓ **Uncertain** - We're not sure if we comply
 
 **Scoring:**
+
 - 8-10 ✅ = Strong compliance posture
 - 5-7 ✅ = Moderate gaps, need attention
 - <5 ✅ = Critical gaps, audit risk
@@ -23,6 +25,7 @@ Rate your organization on each item:
 
 **What GDPR Requires:**
 You must have a lawful basis for processing personal data. For blockchain companies, this is typically:
+
 - Consent (for optional features)
 - Contract (for delivering services)
 - Legal obligation (for AML/KYC)
@@ -44,6 +47,7 @@ Can you prove consent was freely given (not bundled with service acceptance)?
 - [ ] ❓ Uncertain
 
 **Red Flags:**
+
 - ❌ Using "legitimate interest" for profiling or advertising without balancing test
 - ❌ Requiring consent for core service functionality
 - ❌ No documentation of legal basis decisions
@@ -65,6 +69,7 @@ Do you store only the minimum PII needed for your service?
 - [ ] ❓ Haven't assessed
 
 Have you implemented the "3-tier storage" architecture?
+
 - Tier 1: Blockchain (hashes only, zero PII)
 - Tier 2: Database (pseudonymous UUIDs)
 - Tier 3: Encrypted vault (sensitive PII)
@@ -75,6 +80,7 @@ Have you implemented the "3-tier storage" architecture?
 - [ ] ❓ Uncertain about architecture
 
 **Red Flags:**
+
 - ❌ Email addresses, names, or government IDs stored on public blockchain
 - ❌ Collecting data "because we might need it someday"
 - ❌ No documented data retention policy
@@ -108,12 +114,14 @@ Do you use per-user encryption keys for PII storage?
 - [ ] ❓ Uncertain about key structure
 
 **Red Flags:**
+
 - ❌ Response to deletion request: "Sorry, blockchain is immutable"
 - ❌ No documented DSAR (Data Subject Access Request) procedure
 - ❌ Deletion takes >30 days
 
 **The Crypto-Shredding Test:**
 When you "delete" a user's data, is it:
+
 - [ ] ✅ Mathematically unrecoverable (key destroyed)
 - [ ] ⚠️ Moved to archive (still readable)
 - [ ] ❌ Marked as "deleted" but still in database
@@ -150,6 +158,7 @@ Do you have pre-commit hooks to catch PII in code?
 - [ ] ❓ What's a privacy linter?
 
 **Red Flags:**
+
 - ❌ Engineers deploy to production without privacy review
 - ❌ PII variables in smart contract logs (e.g., `emit UserRegistered(email)`)
 - ❌ Privacy is "something legal handles after we build it"
@@ -178,6 +187,7 @@ Have you mapped all data flows to third parties?
 - [ ] ❓ Uncertain about all flows
 
 **Red Flags:**
+
 - ❌ Using Google Analytics without DPA
 - ❌ KYC vendor processes data without contract
 - ❌ No vendor privacy assessment before integration
@@ -216,6 +226,7 @@ For China (PIPL): Do you store Chinese users' data in China?
 - [ ] ❓ Not applicable / uncertain
 
 **Red Flags:**
+
 - ❌ EU user data stored on US servers without SCCs
 - ❌ No Transfer Impact Assessment (TIA) for Schrems II
 - ❌ Assuming "Privacy Shield" is still valid (it's not, since 2020)
@@ -251,6 +262,7 @@ Do you verify identity before fulfilling DSARs (to prevent social engineering)?
 - [ ] ❓ Uncertain about process
 
 **Red Flags:**
+
 - ❌ DSAR responses take >30 days
 - ❌ Linking wallet addresses to PII without cryptographic proof of ownership
 - ❌ Support team can fulfill DSARs without privacy team review
@@ -279,11 +291,13 @@ Is your ROPA updated when new features are launched?
 - [ ] ❓ N/A (no ROPA)
 
 **Red Flags:**
+
 - ❌ ROPA last updated >1 year ago
 - ❌ ROPA doesn't include blockchain data flows
 - ❌ No one owns ROPA maintenance
 
 **What Should Be in Your ROPA:**
+
 - Category of data (name, email, wallet address, KYC docs)
 - Purpose (AML compliance, service delivery, analytics)
 - Legal basis (consent, contract, legal obligation)
@@ -322,11 +336,13 @@ Do you know which EU Data Protection Authority (DPA) to notify?
 - [ ] ❓ Why does it matter?
 
 **Red Flags:**
+
 - ❌ Discovered breach 3 weeks ago, haven't notified anyone
 - ❌ No monitoring to detect breaches
 - ❌ Assuming "blockchain security means no breaches"
 
 **Critical Deadlines:**
+
 - **72 hours:** Notify Data Protection Authority (DPA)
 - **Without undue delay:** Notify affected users (if high risk)
 
@@ -361,6 +377,7 @@ Do you have cross-functional privacy governance (DPO + CTO + Legal + Product)?
 - [ ] ❓ N/A
 
 **Red Flags:**
+
 - ❌ DPO reports to Marketing or Sales (conflict of interest)
 - ❌ Engineers and lawyers never talk about privacy
 - ❌ Privacy team learns about new features after launch
@@ -371,13 +388,13 @@ Do you have cross-functional privacy governance (DPO + CTO + Legal + Product)?
 
 ### Count Your Checkmarks
 
-**✅ Fully Compliant:** ______ / 30
+**✅ Fully Compliant:** **\_\_** / 30
 
-**⚠️ Partially Compliant:** ______ / 30
+**⚠️ Partially Compliant:** **\_\_** / 30
 
-**❌ Non-Compliant:** ______ / 30
+**❌ Non-Compliant:** **\_\_** / 30
 
-**❓ Uncertain:** ______ / 30
+**❓ Uncertain:** **\_\_** / 30
 
 ---
 
@@ -391,6 +408,7 @@ You have foundational policies but significant gaps remain. Priority: Address th
 
 **<10 ✅ (Critical Gaps)**
 You have major compliance gaps. High risk of:
+
 - Failing SOC 2 / ISO audits
 - Regulatory fines (up to €20M)
 - Lost institutional clients
@@ -405,7 +423,9 @@ You have major compliance gaps. High risk of:
 Answer these honestly:
 
 ### 1. The Immutability Test
+
 **Have you written ANY of the following to a public blockchain?**
+
 - [ ] User email addresses
 - [ ] User names (real or username)
 - [ ] IP addresses
@@ -415,7 +435,9 @@ Answer these honestly:
 **If you checked ANY box:** You have a compliance crisis. This data cannot be deleted under GDPR Article 17.
 
 ### 2. The "Right to Erasure" Test
+
 **When a user requests deletion, what happens?**
+
 - [ ] We delete their encryption key (crypto-shredding) ✅
 - [ ] We delete from database but data remains on blockchain ❌
 - [ ] We tell them "blockchain is immutable, sorry" ❌
@@ -424,7 +446,9 @@ Answer these honestly:
 **If you didn't select the first option:** You're non-compliant with GDPR Article 17.
 
 ### 3. The Smart Contract Audit Test
+
 **Have your smart contracts been audited for privacy (not just security)?**
+
 - [ ] Yes, by privacy engineer ✅
 - [ ] Yes, by security auditor (they don't check privacy) ⚠️
 - [ ] No ❌
@@ -444,6 +468,7 @@ Answer these honestly:
 ❌ Don't assume "no one has complained yet" means you're safe
 
 ✅ **Book a free privacy assessment:** [Link]
+
 - 30-minute call
 - Custom gap analysis
 - Remediation timeline
@@ -456,6 +481,7 @@ Answer these honestly:
 **You need a structured remediation plan.**
 
 Focus areas:
+
 1. Fix ❌ items first (non-compliance)
 2. Document ❓ items (understand your systems)
 3. Improve ⚠️ items (close gaps)
@@ -470,6 +496,7 @@ Focus areas:
 **You're in good shape, but stay vigilant.**
 
 Recommendations:
+
 1. Get a professional audit to validate self-assessment
 2. Focus on continuous compliance (laws change monthly)
 3. Prepare for upcoming regulations (MiCA 2026, US federal law)
@@ -482,18 +509,23 @@ Recommendations:
 ## COMMON MYTHS DEBUNKED
 
 ### Myth 1: "Blockchain is pseudonymous, so GDPR doesn't apply"
+
 **Reality:** If wallet addresses CAN be linked to real identities (via KYC, IP logs, payment info), they're personal data under GDPR.
 
 ### Myth 2: "We're decentralized, so no one is the data controller"
+
 **Reality:** If users interact with your interface/app, YOU are the controller for data you collect (even if smart contracts are decentralized).
 
 ### Myth 3: "Technical impossibility exempts us from GDPR"
+
 **Reality:** No. "Blockchain is immutable" is not a legal defense. You must architect for compliance BEFORE writing to blockchain.
 
 ### Myth 4: "Our lawyer said we're GDPR compliant"
+
 **Reality:** Did your lawyer review your actual code/architecture, or just write a privacy policy? Policies ≠ implementation.
 
 ### Myth 5: "We'll deal with this when we need SOC 2"
+
 **Reality:** SOC 2 prep takes 6-12 months of evidence collection. Starting when you "need" it = delaying your audit by a year.
 
 ---
@@ -503,6 +535,7 @@ Recommendations:
 **GDPR compliance for blockchain isn't optional.**
 
 If you:
+
 - Serve EU users (even 1%)
 - Store any personal data
 - Want institutional clients or partnerships
@@ -532,22 +565,24 @@ The good news: It's solvable. Crypto-shredding, 3-tier architecture, and proper 
 
 **© 2026 [Your Company Name]. All rights reserved.**
 
-*This checklist is for educational purposes and does not constitute legal advice. Consult with qualified privacy counsel for your specific situation.*
+_This checklist is for educational purposes and does not constitute legal advice. Consult with qualified privacy counsel for your specific situation._
 
 ---
 
 ## PRINT-FRIENDLY VERSION
 
 **Your Score:**
-- ✅ Fully Compliant: ____ / 30
-- ⚠️ Partially Compliant: ____ / 30
-- ❌ Non-Compliant: ____ / 30
-- ❓ Uncertain: ____ / 30
+
+- ✅ Fully Compliant: \_\_\_\_ / 30
+- ⚠️ Partially Compliant: \_\_\_\_ / 30
+- ❌ Non-Compliant: \_\_\_\_ / 30
+- ❓ Uncertain: \_\_\_\_ / 30
 
 **Next Steps:**
-1. ______________________________________
-2. ______________________________________
-3. ______________________________________
 
-**Assessment Date:** _______________
-**Reviewed By:** _______________
+1. ***
+2. ***
+3. ***
+
+**Assessment Date:** ******\_\_\_******
+**Reviewed By:** ******\_\_\_******

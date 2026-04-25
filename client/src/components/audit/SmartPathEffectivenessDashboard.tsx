@@ -3,7 +3,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CheckCircle, XCircle, Clock, SkipForward, HelpCircle, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import {
+  CheckCircle,
+  XCircle,
+  Clock,
+  SkipForward,
+  HelpCircle,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+} from "lucide-react";
 
 interface EffectivenessStats {
   totalItems: number;
@@ -26,34 +35,37 @@ interface SmartPathEffectivenessDashboardProps {
 }
 
 const feedbackStatusConfig = {
-  effective: { 
-    label: "Effective", 
-    icon: CheckCircle, 
-    className: "bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20" 
+  effective: {
+    label: "Effective",
+    icon: CheckCircle,
+    className: "bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20",
   },
-  ineffective: { 
-    label: "Ineffective", 
-    icon: XCircle, 
-    className: "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20" 
+  ineffective: {
+    label: "Ineffective",
+    icon: XCircle,
+    className: "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20",
   },
-  pending: { 
-    label: "Pending", 
-    icon: Clock, 
-    className: "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border-yellow-500/20" 
+  pending: {
+    label: "Pending",
+    icon: Clock,
+    className: "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border-yellow-500/20",
   },
-  skipped: { 
-    label: "Skipped", 
-    icon: SkipForward, 
-    className: "bg-gray-500/10 text-gray-600 dark:text-gray-400 border-gray-500/20" 
+  skipped: {
+    label: "Skipped",
+    icon: SkipForward,
+    className: "bg-gray-500/10 text-gray-600 dark:text-gray-400 border-gray-500/20",
   },
-  not_applicable: { 
-    label: "N/A", 
-    icon: HelpCircle, 
-    className: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20" 
+  not_applicable: {
+    label: "N/A",
+    icon: HelpCircle,
+    className: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
   },
 };
 
-export function SmartPathEffectivenessDashboard({ planId, className }: SmartPathEffectivenessDashboardProps) {
+export function SmartPathEffectivenessDashboard({
+  planId,
+  className,
+}: SmartPathEffectivenessDashboardProps) {
   const { data, isLoading, error } = useQuery<{ success: boolean; data: EffectivenessStats }>({
     queryKey: ["/api/smart-path/plans", planId, "effectiveness"],
     enabled: !!planId,
@@ -119,13 +131,14 @@ export function SmartPathEffectivenessDashboard({ planId, className }: SmartPath
                   {stats.itemsWithFeedback > 0 ? `${Math.round(stats.successRate)}%` : "N/A"}
                 </span>
               </div>
-              <Progress 
-                value={stats.successRate} 
+              <Progress
+                value={stats.successRate}
                 className="h-2"
                 data-testid="progress-success-rate"
               />
               <p className="text-xs text-muted-foreground">
-                Based on {stats.itemsWithFeedback} items with feedback out of {stats.totalItems} total
+                Based on {stats.itemsWithFeedback} items with feedback out of {stats.totalItems}{" "}
+                total
               </p>
             </div>
 
@@ -133,20 +146,27 @@ export function SmartPathEffectivenessDashboard({ planId, className }: SmartPath
               <h4 className="text-sm font-medium">Items by Status</h4>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {Object.entries(feedbackStatusConfig).map(([status, config]) => {
-                  const count = status === "effective" ? stats.effectiveCount
-                    : status === "ineffective" ? stats.ineffectiveCount
-                    : status === "pending" ? stats.pendingCount
-                    : status === "skipped" ? stats.skippedCount
-                    : stats.notApplicableCount;
+                  const count =
+                    status === "effective"
+                      ? stats.effectiveCount
+                      : status === "ineffective"
+                        ? stats.ineffectiveCount
+                        : status === "pending"
+                          ? stats.pendingCount
+                          : status === "skipped"
+                            ? stats.skippedCount
+                            : stats.notApplicableCount;
                   const Icon = config.icon;
-                  
+
                   return (
                     <div
                       key={status}
                       className="flex items-center gap-2 rounded-md border p-2"
                       data-testid={`status-count-${status}`}
                     >
-                      <Icon className={`h-4 w-4 ${config.className.split(" ").find(c => c.startsWith("text-"))}`} />
+                      <Icon
+                        className={`h-4 w-4 ${config.className.split(" ").find((c) => c.startsWith("text-"))}`}
+                      />
                       <div className="flex flex-col">
                         <span className="text-xs text-muted-foreground">{config.label}</span>
                         <span className="text-sm font-medium">{count}</span>
@@ -178,12 +198,13 @@ export function SmartPathEffectivenessDashboard({ planId, className }: SmartPath
                       <EffortIcon className={`h-4 w-4 ${effortIndicator.className}`} />
                       <span className="text-sm text-muted-foreground">{effortIndicator.label}</span>
                     </div>
-                    <Badge 
-                      variant="secondary" 
+                    <Badge
+                      variant="secondary"
                       className="text-xs"
                       data-testid="badge-effort-variance"
                     >
-                      {stats.averageEffortVariance > 0 ? "+" : ""}{Math.round(stats.averageEffortVariance)}% variance
+                      {stats.averageEffortVariance > 0 ? "+" : ""}
+                      {Math.round(stats.averageEffortVariance)}% variance
                     </Badge>
                   </div>
                 </div>

@@ -11,10 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  PARTNER_ARCHETYPES,
-  type PartnerArchetypeId,
-} from "@/lib/partnerArchetypes";
+import { PARTNER_ARCHETYPES, type PartnerArchetypeId } from "@/lib/partnerArchetypes";
 import { usePartnerArchetype, usePartnerJourneyProgress } from "@/hooks/usePartnerArchetype";
 import { Sparkles, ArrowRight, ChevronRight, X, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -38,9 +35,12 @@ export function PartnerArchetypeSelectorDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle data-testid="title-partner-archetype-dialog">What type of partner are you?</DialogTitle>
+          <DialogTitle data-testid="title-partner-archetype-dialog">
+            What type of partner are you?
+          </DialogTitle>
           <DialogDescription>
-            Select your partner type to personalize your portal experience with relevant tools, workflows, and recommended actions.
+            Select your partner type to personalize your portal experience with relevant tools,
+            workflows, and recommended actions.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-3 mt-2">
@@ -53,7 +53,7 @@ export function PartnerArchetypeSelectorDialog({
                 onClick={() => handleSelect(arch.id)}
                 className={cn(
                   "flex items-start gap-4 p-4 rounded-lg border text-left transition-all hover:border-primary/50 hover:bg-accent/50",
-                  isSelected && "border-primary bg-primary/5 ring-1 ring-primary/20"
+                  isSelected && "border-primary bg-primary/5 ring-1 ring-primary/20",
                 )}
                 data-testid={`partner-archetype-card-${arch.id}`}
               >
@@ -87,7 +87,10 @@ export function PartnerArchetypeBanner() {
 
   return (
     <>
-      <Card className="border-primary/20 bg-gradient-to-r from-primary/5 to-transparent" data-testid="card-partner-archetype-banner">
+      <Card
+        className="border-primary/20 bg-gradient-to-r from-primary/5 to-transparent"
+        data-testid="card-partner-archetype-banner"
+      >
         <CardContent className="p-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
@@ -95,7 +98,9 @@ export function PartnerArchetypeBanner() {
                 <Icon className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <h3 className="font-semibold text-sm" data-testid="text-partner-archetype-name">{archetype.name}</h3>
+                <h3 className="font-semibold text-sm" data-testid="text-partner-archetype-name">
+                  {archetype.name}
+                </h3>
                 <p className="text-xs text-muted-foreground truncate">{archetype.tagline}</p>
               </div>
             </div>
@@ -170,7 +175,10 @@ export function PartnerOnboardingPrompt() {
 
   return (
     <>
-      <Card className="border-dashed border-2 border-primary/30 bg-primary/5" data-testid="card-partner-archetype-prompt">
+      <Card
+        className="border-dashed border-2 border-primary/30 bg-primary/5"
+        data-testid="card-partner-archetype-prompt"
+      >
         <CardContent className="p-5">
           <div className="flex items-center gap-4">
             <div className="p-3 rounded-xl bg-primary/10">
@@ -179,7 +187,8 @@ export function PartnerOnboardingPrompt() {
             <div className="flex-1">
               <h3 className="font-semibold text-sm">Personalize your portal</h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Select your partner type to see relevant tools, recommended workflows, and a tailored journey view.
+                Select your partner type to see relevant tools, recommended workflows, and a
+                tailored journey view.
               </p>
             </div>
             <Button
@@ -227,18 +236,12 @@ export function PartnerJourneyProgressWidget() {
                       ? "bg-green-500/20 border-green-500 text-green-600 dark:text-green-400"
                       : phase.percentage > 0
                         ? "bg-primary/10 border-primary text-primary"
-                        : "bg-muted border-muted-foreground/30 text-muted-foreground"
+                        : "bg-muted border-muted-foreground/30 text-muted-foreground",
                   )}
                 >
-                  {phase.percentage === 100 ? (
-                    <CheckCircle2 className="h-4 w-4" />
-                  ) : (
-                    idx + 1
-                  )}
+                  {phase.percentage === 100 ? <CheckCircle2 className="h-4 w-4" /> : idx + 1}
                 </div>
-                {idx < phaseProgress.length - 1 && (
-                  <div className="w-0.5 h-4 bg-border mt-1" />
-                )}
+                {idx < phaseProgress.length - 1 && <div className="w-0.5 h-4 bg-border mt-1" />}
               </div>
               <div className="flex-1 min-w-0 pt-0.5">
                 <div className="flex items-center gap-2">

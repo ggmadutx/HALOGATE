@@ -41,6 +41,7 @@ This Code aligns with and complements the Markets in Crypto-Assets (MiCA) Regula
 ### Binding Requirements
 
 **Total Requirements: 45**
+
 - Mandatory Requirements: 40
 - Recommended Requirements: 5
 
@@ -203,12 +204,14 @@ This Code of Conduct applies to all blockchain and distributed ledger technology
 ### 1.2 Geographic Scope
 
 This Code applies to the processing of personal data:
+
 - In the context of activities of an establishment of a controller or processor in the EU (GDPR Article 3(1))
 - Of data subjects in the EU by controllers or processors not established in the EU where activities relate to offering goods/services or monitoring behavior (GDPR Article 3(2))
 
 ### 1.3 Complementary Regulations
 
 This Code complements and does not replace obligations under:
+
 - Markets in Crypto-Assets (MiCA) Regulation
 - Digital Operational Resilience Act (DORA)
 - Anti-Money Laundering Directives (5AMLD, 6AMLD)
@@ -223,6 +226,7 @@ This Code complements and does not replace obligations under:
 
 **Implementation Guidance**:
 Maintain a comprehensive registry of all blockchain-related services offered, including:
+
 - Blockchain networks supported (with chain identifiers)
 - Smart contract addresses deployed or controlled
 - Services provided (trading, lending, staking, etc.)
@@ -230,6 +234,7 @@ Maintain a comprehensive registry of all blockchain-related services offered, in
 - Legal basis for each processing activity
 
 **Evidence Requirements**:
+
 - Service catalog with version control
 - Blockchain activity register updated quarterly
 - Chain address inventory with ownership documentation
@@ -241,12 +246,14 @@ Maintain a comprehensive registry of all blockchain-related services offered, in
 
 **Implementation Guidance**:
 Map comprehensive data flows between on-chain and off-chain components, clearly identifying:
+
 - Controller responsibilities for each processing activity
 - Processor relationships and contractual arrangements
 - Joint controller arrangements where applicable
 - Justification for controller/processor determinations
 
 **Evidence Requirements**:
+
 - Data flow diagrams with controller/processor labels
 - Article 28 processor agreements for all processor relationships
 - ROPA entries documenting controller determinations
@@ -258,6 +265,7 @@ Map comprehensive data flows between on-chain and off-chain components, clearly 
 
 **Implementation Guidance**:
 Document:
+
 - Geographic scope of services (countries where offered)
 - Location of data subjects
 - Establishment locations
@@ -265,6 +273,7 @@ Document:
 - Lead supervisory authority determination per Article 56
 
 **Evidence Requirements**:
+
 - Comprehensive jurisdictional analysis
 - Lead supervisory authority determination memo
 - Cross-border processing inventory
@@ -276,6 +285,7 @@ Document:
 
 **Implementation Guidance**:
 Privacy notice must clearly explain:
+
 - Blockchain data immutability and erasure limitations
 - Wallet address collection and linking practices
 - On-chain data visibility and permanence
@@ -284,6 +294,7 @@ Privacy notice must clearly explain:
 - Cross-border data transfer arrangements
 
 **Evidence Requirements**:
+
 - Current privacy notice with blockchain-specific sections
 - User acknowledgment mechanisms (checkboxes, consent flows)
 - Notice update logs with change tracking
@@ -295,12 +306,14 @@ Privacy notice must clearly explain:
 
 **Implementation Guidance**:
 DPO (or equivalent privacy lead) must have:
+
 - Technical understanding of blockchain architecture
 - Knowledge of GDPR requirements and DPA guidance
 - Familiarity with crypto-asset regulatory landscape
 - Independence and adequate resources to perform functions
 
 **Evidence Requirements**:
+
 - DPO designation letter per Article 37
 - DPO qualification documentation (certifications, training)
 - Blockchain-specific training records
@@ -312,6 +325,7 @@ DPO (or equivalent privacy lead) must have:
 
 **Implementation Guidance**:
 ROPA must clearly distinguish:
+
 - On-chain vs off-chain processing activities
 - Controller vs processor roles for each activity
 - Categories of personal data processed
@@ -322,6 +336,7 @@ ROPA must clearly distinguish:
 - Technical and organizational security measures
 
 **Evidence Requirements**:
+
 - Complete ROPA documentation per Article 30
 - Quarterly ROPA reviews and updates
 - Update logs with change justifications
@@ -333,6 +348,7 @@ ROPA must clearly distinguish:
 
 **Implementation Guidance**:
 Establish:
+
 - Privacy committee or designated executive responsible for CoC compliance
 - Privacy risk assessment procedures
 - Privacy budget and resource allocation
@@ -341,6 +357,7 @@ Establish:
 - Regular board reporting on privacy compliance
 
 **Evidence Requirements**:
+
 - Privacy governance charter with board approval
 - Privacy committee meeting minutes (quarterly minimum)
 - Executive accountability documentation (job descriptions, performance objectives)
@@ -357,6 +374,7 @@ Blockchain immutability presents unique challenges for GDPR data subject rights.
 ### 2.2 Right of Access (Article 15)
 
 Data subjects must receive comprehensive access to both on-chain and off-chain personal data, including:
+
 - Complete transaction histories linked to their wallet addresses
 - All off-chain account data and KYC records
 - Wallet address associations and linkages
@@ -366,6 +384,7 @@ Data subjects must receive comprehensive access to both on-chain and off-chain p
 ### 2.3 Right to Rectification (Article 16)
 
 While on-chain data cannot be modified due to immutability, signatories must:
+
 - Implement corrective mechanisms through off-chain annotations
 - Maintain supplementary records documenting data corrections
 - Provide transparent disclosure of inability to modify on-chain data
@@ -374,6 +393,7 @@ While on-chain data cannot be modified due to immutability, signatories must:
 ### 2.4 Right to Erasure (Article 17)
 
 Signatories must implement crypto-shredding for off-chain data and:
+
 - Maintain clear documentation of on-chain erasure technical limitations
 - Provide transparent disclosure to data subjects about immutability constraints
 - Implement alternative measures (key destruction, de-indexing) where direct deletion impossible
@@ -382,6 +402,7 @@ Signatories must implement crypto-shredding for off-chain data and:
 ### 2.5 Right to Portability (Article 20)
 
 Blockchain data must be exportable in machine-readable formats including:
+
 - Full transaction histories in structured format (JSON, CSV, XML)
 - Associated metadata and timestamps
 - Off-chain account data
@@ -395,6 +416,7 @@ Blockchain data must be exportable in machine-readable formats including:
 
 **Implementation Guidance**:
 Portal must support:
+
 - Wallet address-based identity verification
 - Multi-chain data aggregation
 - Consolidated data exports in machine-readable formats
@@ -402,6 +424,7 @@ Portal must support:
 - Secure delivery mechanisms
 
 **Evidence Requirements**:
+
 - DSAR portal documentation and user guides
 - Identity verification procedures
 - Sample DSAR response packages
@@ -412,12 +435,14 @@ Portal must support:
 **Description**: Establish 30-day maximum response time for all blockchain-related DSARs.
 
 **Implementation Guidance**:
+
 - Implement automated request intake and tracking
 - Establish escalation procedures for complex requests
 - Track response times with compliance metrics
 - Provide extension notifications where complexity justifies per Article 12(3)
 
 **Evidence Requirements**:
+
 - DSAR logs with timestamps showing compliance
 - Escalation procedures documentation
 - Monthly compliance metrics reports
@@ -429,6 +454,7 @@ Portal must support:
 
 **Implementation Guidance**:
 Create standardized disclosure templates explaining:
+
 - Blockchain immutability constraints on erasure/rectification
 - On-chain data visibility limitations
 - Cross-chain complications
@@ -436,6 +462,7 @@ Create standardized disclosure templates explaining:
 - Exception applicability (Article 17(3), Article 20(3))
 
 **Evidence Requirements**:
+
 - Disclosure templates for each GDPR right
 - User communications showing template usage
 - Staff training materials on limitation explanations
@@ -447,12 +474,14 @@ Create standardized disclosure templates explaining:
 
 **Implementation Guidance**:
 Where encryption keys control access to personal data:
+
 - Implement granular key architectures enabling selective key destruction
 - Document key destruction procedures
 - Generate cryptographic proof of key destruction
 - Maintain audit logs of key lifecycle events
 
 **Evidence Requirements**:
+
 - Key management procedures and architecture documentation
 - Key destruction certificates
 - Audit logs of key operations
@@ -464,6 +493,7 @@ Where encryption keys control access to personal data:
 
 **Implementation Guidance**:
 Export must include:
+
 - Structured format (JSON, CSV, or XML) with documented schema
 - Both on-chain transaction data and off-chain account data
 - Metadata (timestamps, chain identifiers, transaction hashes)
@@ -471,6 +501,7 @@ Export must include:
 - Instructions for data reuse
 
 **Evidence Requirements**:
+
 - Export format specifications and schemas
 - Sample exports demonstrating completeness
 - Portability procedures documentation
@@ -482,6 +513,7 @@ Export must include:
 
 **Implementation Guidance**:
 Allow data subjects to:
+
 - Object to wallet address analytics and profiling
 - Object to automated risk scoring
 - Object to automated compliance decisions
@@ -489,6 +521,7 @@ Allow data subjects to:
 - Receive explanation of decision logic per Article 22
 
 **Evidence Requirements**:
+
 - Objection procedures and request forms
 - Manual review processes documentation
 - Automated decision registers
@@ -505,6 +538,7 @@ Crypto-shredding is the CNIL-approved method for achieving GDPR erasure complian
 ### 3.2 Technical Definition
 
 Crypto-shredding involves:
+
 1. Encrypting personal data with strong cryptographic keys
 2. Storing encrypted data (on-chain or off-chain)
 3. Upon erasure request, securely destroying the encryption keys
@@ -525,12 +559,14 @@ Crypto-shredding involves:
 **Description**: Implement AES-256 or equivalent encryption for all off-chain personal data linked to blockchain addresses.
 
 **Implementation Guidance**:
+
 - Use envelope encryption with separate data keys and key-encryption keys
 - Implement key rotation schedules (minimum annual)
 - Document encryption architecture and key hierarchy
 - Use industry-standard cryptographic libraries (avoid custom cryptography)
 
 **Evidence Requirements**:
+
 - Encryption architecture documentation
 - Key hierarchy diagrams
 - Algorithm specifications and justifications
@@ -541,12 +577,14 @@ Crypto-shredding involves:
 **Description**: Maintain HSM or equivalent secure key storage with FIPS 140-2 Level 2 or higher certification.
 
 **Implementation Guidance**:
+
 - Cloud HSM services acceptable (AWS CloudHSM, Azure Dedicated HSM, Google Cloud HSM)
 - Implement strict access controls (multi-party authorization for sensitive operations)
 - Log all key access and operations
 - Conduct regular HSM vulnerability assessments
 
 **Evidence Requirements**:
+
 - HSM FIPS 140-2 certification (Level 2+)
 - Access control policies and authorization matrices
 - Key access audit logs
@@ -558,6 +596,7 @@ Crypto-shredding involves:
 
 **Implementation Guidance**:
 Certificates must include:
+
 - Unique certificate identifier
 - Key identifier(s) destroyed
 - Destruction timestamp (RFC 3339 format)
@@ -566,6 +605,7 @@ Certificates must include:
 - Responsible party signature
 
 **Evidence Requirements**:
+
 - Sample destruction certificates
 - Certificate generation procedures
 - Certificate verification mechanisms
@@ -576,12 +616,14 @@ Certificates must include:
 **Description**: Implement maximum 72-hour key destruction timeline upon verified erasure request.
 
 **Implementation Guidance**:
+
 - Automated key destruction workflows recommended
 - Implement identity verification before key destruction (prevent malicious erasure)
 - Establish emergency destruction procedures for data breach scenarios
 - Track destruction timelines with compliance metrics
 
 **Evidence Requirements**:
+
 - Key destruction SLAs
 - Automated workflow documentation
 - Destruction timeline compliance metrics
@@ -592,12 +634,14 @@ Certificates must include:
 **Description**: Maintain separate encryption keys per data subject or data category.
 
 **Implementation Guidance**:
+
 - Implement key-per-user or key-per-data-category architecture
 - Document key segregation rationale and mapping
 - Prevent cascading data loss from single key compromise
 - Enable granular erasure capabilities
 
 **Evidence Requirements**:
+
 - Key architecture documentation
 - Key segregation policies and rationale
 - Key-to-data-subject mapping procedures
@@ -609,6 +653,7 @@ Certificates must include:
 
 **Implementation Guidance**:
 Audit must verify:
+
 - Key management procedures adequacy
 - Destruction procedures effectiveness
 - Data inaccessibility post-key-destruction
@@ -616,6 +661,7 @@ Audit must verify:
 - Security of key storage systems
 
 **Evidence Requirements**:
+
 - Annual audit reports from qualified auditors
 - Auditor credentials and independence documentation
 - Remediation evidence for identified issues
@@ -627,12 +673,14 @@ Audit must verify:
 
 **Implementation Guidance**:
 For high-value data where accidental key loss would be catastrophic:
+
 - Consider split-key escrow (Shamir secret sharing)
 - Require multiple parties for key recovery (e.g., 3-of-5 threshold)
 - Document escrow governance and recovery procedures
 - Test recovery procedures annually
 
 **Evidence Requirements**:
+
 - Escrow procedures and governance documentation
 - Access control policies (multi-party authorization)
 - Recovery testing logs
@@ -649,6 +697,7 @@ Clear segregation of on-chain and off-chain personal data is essential for GDPR 
 ### 4.2 On-Chain Data Classification
 
 Personal data potentially stored on-chain:
+
 - **Transaction hashes**: Unique identifiers for blockchain transactions
 - **Wallet addresses**: Public keys or derived addresses (personal data when linkable)
 - **Smart contract event logs**: Emitted data from contract execution
@@ -659,6 +708,7 @@ Personal data potentially stored on-chain:
 ### 4.3 Off-Chain Data Classification
 
 Personal data typically stored off-chain:
+
 - **KYC/AML documentation**: Identity documents, proof of address
 - **Account profiles**: Names, emails, phone numbers, preferences
 - **Behavioral analytics**: Usage patterns, risk scores, profiling data
@@ -671,6 +721,7 @@ Personal data typically stored off-chain:
 **Golden Rule**: Keep personal data off-chain wherever technically possible.
 
 On-chain personal data storage only justified when:
+
 - Technically necessary for blockchain functionality
 - No feasible off-chain alternative exists
 - Privacy-enhancing technologies insufficiently mature for use case
@@ -684,6 +735,7 @@ On-chain personal data storage only justified when:
 
 **Implementation Guidance**:
 Inventory must include for each data element:
+
 - Data category and description
 - Storage location (on-chain, off-chain, hybrid)
 - Personal data yes/no determination with justification
@@ -693,6 +745,7 @@ Inventory must include for each data element:
 - Security measures
 
 **Evidence Requirements**:
+
 - Comprehensive data inventory spreadsheet or database
 - Data classification schema documentation
 - Quarterly inventory reviews and updates
@@ -703,6 +756,7 @@ Inventory must include for each data element:
 **Description**: Implement data minimization by default - no personal data on-chain unless technically necessary.
 
 **Implementation Guidance**:
+
 - Conduct necessity assessment before any on-chain personal data storage
 - Document technical alternatives considered
 - Obtain privacy team approval for on-chain personal data
@@ -710,6 +764,7 @@ Inventory must include for each data element:
 - Default to off-chain storage with on-chain hash commitments
 
 **Evidence Requirements**:
+
 - Necessity assessment templates and completed assessments
 - Privacy-by-design review process documentation
 - Approval records for on-chain personal data storage
@@ -721,6 +776,7 @@ Inventory must include for each data element:
 
 **Implementation Guidance**:
 Consider PETs such as:
+
 - **Zero-knowledge proofs**: Prove statements without revealing underlying data
 - **Homomorphic encryption**: Compute on encrypted data
 - **Commitment schemes**: Hash-based commitments with off-chain revelation
@@ -728,6 +784,7 @@ Consider PETs such as:
 - **Confidential transactions**: Amount hiding in token transfers
 
 **Evidence Requirements**:
+
 - PET implementation documentation
 - Technical specifications and security analysis
 - Performance testing results
@@ -739,6 +796,7 @@ Consider PETs such as:
 
 **Implementation Guidance**:
 Regular assessment (minimum quarterly) of whether:
+
 - Aggregated wallet data enables individual identification
 - External data sources could be combined to re-identify data subjects
 - Behavioral patterns reveal identity
@@ -746,6 +804,7 @@ Regular assessment (minimum quarterly) of whether:
 - Exchange deposits/withdrawals create KYC linkages
 
 **Evidence Requirements**:
+
 - Linkage analysis procedures and methodology
 - Quarterly assessment results
 - Re-identification risk scores
@@ -757,6 +816,7 @@ Regular assessment (minimum quarterly) of whether:
 
 **Implementation Guidance**:
 Define retention based on:
+
 - Legal obligations (AML: 5 years, accounting: 7-10 years)
 - Legitimate interests with balancing test
 - Contractual necessity
@@ -764,6 +824,7 @@ Define retention based on:
 - Implement automated deletion workflows for off-chain data
 
 **Evidence Requirements**:
+
 - Comprehensive retention schedule
 - Legal basis documentation for each retention period
 - Automated deletion workflow documentation
@@ -775,6 +836,7 @@ Define retention based on:
 
 **Implementation Guidance**:
 Ensure:
+
 - Accuracy of off-chain data linked to immutable on-chain records
 - Regular data accuracy verification procedures
 - Data subject-initiated correction mechanisms
@@ -782,6 +844,7 @@ Ensure:
 - Reconciliation between on-chain and off-chain data
 
 **Evidence Requirements**:
+
 - Data quality procedures and standards
 - Accuracy verification logs
 - Correction mechanism documentation
@@ -814,6 +877,7 @@ Wallet addresses constitute personal data when:
 - **Anonymous**: Data cannot be linked to identified or identifiable natural person
 
 Most wallet addresses should be treated as pseudonymous (and thus personal data) unless:
+
 - No KYC or identifying information ever collected
 - No analytics or profiling performed
 - Address used only once (no pattern analysis possible)
@@ -826,12 +890,14 @@ Most wallet addresses should be treated as pseudonymous (and thus personal data)
 **Description**: Classify all wallet addresses with KYC linkage as personal data by default.
 
 **Implementation Guidance**:
+
 - Maintain classification register mapping wallet addresses to personal data status
 - Implement automated flagging when wallet address linked to KYC data
 - Apply full GDPR protections to KYC-linked addresses
 - Document classification decisions and reviews
 
 **Evidence Requirements**:
+
 - Classification register with wallet-to-PII mappings
 - KYC linkage documentation procedures
 - Processing records per ROPA
@@ -842,12 +908,14 @@ Most wallet addresses should be treated as pseudonymous (and thus personal data)
 **Description**: Implement purpose limitation for wallet address analytics and sharing.
 
 **Implementation Guidance**:
+
 - Document specific, explicit, legitimate purpose for each wallet address processing activity
 - Prohibit further processing incompatible with original purpose
 - Obtain fresh consent for new purposes
 - Implement access controls preventing unauthorized analytics
 
 **Evidence Requirements**:
+
 - Purpose documentation for each processing activity
 - Legal basis assessments per GDPR Article 6
 - Data sharing agreements with purpose restrictions
@@ -859,6 +927,7 @@ Most wallet addresses should be treated as pseudonymous (and thus personal data)
 
 **Implementation Guidance**:
 Disclose in privacy notice:
+
 - Wallet address collection practices
 - Analytics performed (transaction analysis, risk scoring, behavior profiling)
 - Profiling purposes and consequences
@@ -866,6 +935,7 @@ Disclose in privacy notice:
 - Automated decision-making per Article 22
 
 **Evidence Requirements**:
+
 - Privacy notices with wallet profiling sections
 - Profiling activity disclosures
 - Opt-out mechanism documentation
@@ -877,12 +947,14 @@ Disclose in privacy notice:
 
 **Implementation Guidance**:
 Assess re-identification risk from:
+
 - Aggregating wallet activity across multiple blockchains
 - Cross-chain bridge transactions revealing linkages
 - Multi-chain wallet software usage patterns
 - Shared custody across chains
 
 **Evidence Requirements**:
+
 - Cross-chain risk assessment methodology
 - Assessment results and risk scores
 - Mitigation strategies for high-risk scenarios
@@ -893,12 +965,14 @@ Assess re-identification risk from:
 **Description**: Implement consent mechanisms for wallet address collection and processing.
 
 **Implementation Guidance**:
+
 - Obtain informed, specific, unambiguous consent before linking wallet to identifiable data
 - Provide clear information about implications of wallet-KYC linkage
 - Enable granular consent (separate consent for different processing purposes)
 - Implement easy withdrawal mechanisms
 
 **Evidence Requirements**:
+
 - Consent flow documentation and screenshots
 - Consent language showing granularity
 - Consent records with timestamps
@@ -910,12 +984,14 @@ Assess re-identification risk from:
 
 **Implementation Guidance**:
 Define criteria for when wallet addresses can be treated as anonymous data:
+
 - Technical measures preventing re-identification (k-anonymity thresholds)
 - Organizational measures (access restrictions, policies)
 - Regular re-identification testing
 - Documentation of anonymization decisions
 
 **Evidence Requirements**:
+
 - Anonymization policy and threshold definitions
 - Classification criteria and decision trees
 - Re-identification testing results
@@ -942,6 +1018,7 @@ Smart contract development must incorporate:
 ### 6.3 Privacy Impact Assessment for Smart Contracts
 
 All smart contracts processing personal data require DPIA addressing:
+
 - Necessity and proportionality of data processing
 - Data subject rights implementation mechanisms
 - Risks to data subject rights and freedoms
@@ -956,6 +1033,7 @@ All smart contracts processing personal data require DPIA addressing:
 
 **Implementation Guidance**:
 DPIA must assess:
+
 - Whether smart contract processes personal data
 - Necessity and proportionality of processing
 - Data subject rights implementation (or justification for limitations)
@@ -965,6 +1043,7 @@ DPIA must assess:
 - Stakeholder consultation
 
 **Evidence Requirements**:
+
 - Completed smart contract DPIAs
 - Risk assessment matrices
 - DPO or privacy team approval records
@@ -976,6 +1055,7 @@ DPIA must assess:
 
 **Implementation Guidance**:
 Audits should cover:
+
 - Data minimization in contract design
 - Access controls for sensitive functions
 - Event logging privacy implications
@@ -984,6 +1064,7 @@ Audits should cover:
 - Testing of privacy controls
 
 **Evidence Requirements**:
+
 - Third-party audit reports from qualified auditors
 - Auditor credentials and independence documentation
 - Remediation evidence for identified issues
@@ -995,17 +1076,20 @@ Audits should cover:
 
 **Implementation Guidance**:
 Consider:
+
 - **Proxy patterns**: Upgradeable implementation contracts
 - **Modular design**: Replaceable privacy-sensitive components
 - **Migration paths**: Data migration to improved contracts
 - **Governance**: Multi-sig or DAO approval for privacy-impacting upgrades
 
 Trade-offs:
+
 - Upgradeability adds centralization and complexity
 - Immutability provides security and certainty
 - Balance based on privacy risk and business requirements
 
 **Evidence Requirements**:
+
 - Architecture documentation explaining upgrade approach
 - Upgrade procedures and governance
 - Migration plans for contract updates
@@ -1017,6 +1101,7 @@ Trade-offs:
 
 **Implementation Guidance**:
 Specifications must include:
+
 - Data types processed (inputs, storage, events)
 - Storage locations (contract storage, events, external calls)
 - Access patterns (who can read/write data)
@@ -1025,6 +1110,7 @@ Specifications must include:
 - Known privacy limitations
 
 **Evidence Requirements**:
+
 - Detailed contract specifications with privacy sections
 - Data flow diagrams showing personal data movement
 - ROPA entries for smart contract processing
@@ -1036,6 +1122,7 @@ Specifications must include:
 
 **Implementation Guidance**:
 For contracts processing personal data at scale:
+
 - Implement pausable functionality for emergencies
 - Establish clear pause authorization (multi-sig, time-locks)
 - Define privacy incident scenarios justifying pause
@@ -1043,6 +1130,7 @@ For contracts processing personal data at scale:
 - Balance pause capability with decentralization goals
 
 **Evidence Requirements**:
+
 - Pause mechanism documentation and testing logs
 - Governance procedures for pause authorization
 - Emergency response plans including pause triggers
@@ -1054,6 +1142,7 @@ For contracts processing personal data at scale:
 
 **Implementation Guidance**:
 Define procedures for:
+
 - **Detection**: Monitoring for privacy-relevant incidents
 - **Assessment**: Evaluating severity and Article 33/34 applicability
 - **Notification**: DPA notification within 72 hours if required
@@ -1062,6 +1151,7 @@ Define procedures for:
 - **Prevention**: Lessons learned and preventive measures
 
 **Evidence Requirements**:
+
 - Incident response plan with smart contract scenarios
 - Breach notification templates (DPA and data subject)
 - Incident response testing and tabletop exercises
@@ -1078,6 +1168,7 @@ Blockchain operations frequently involve cross-border data transfers. This secti
 ### 7.2 Transfer Mechanisms
 
 GDPR permits international transfers under:
+
 - **Adequacy decisions** (Article 45): EU Commission determination that third country ensures adequate protection
 - **Appropriate safeguards** (Article 46): Including Standard Contractual Clauses (SCCs), Binding Corporate Rules (BCRs), Code of Conduct, Certification
 - **Derogations** (Article 49): Specific situations including explicit consent, contract necessity, important public interest
@@ -1085,11 +1176,13 @@ GDPR permits international transfers under:
 ### 7.3 MiCA Coordination
 
 MiCA establishes framework for crypto-asset service providers (CASPs) including:
+
 - Authorization and passporting across EU
 - National Competent Authority (NCA) supervision
 - Cross-border service provision
 
 This Code coordinates GDPR transfers with MiCA service provision:
+
 - DPA notification alignment with NCA notification
 - Transfer safeguards compatible with MiCA operational requirements
 - Supervisory cooperation between DPAs and NCAs
@@ -1101,6 +1194,7 @@ This Code coordinates GDPR transfers with MiCA service provision:
 **Description**: Implement SCCs or equivalent transfer mechanisms for all third-country data transfers.
 
 **Implementation Guidance**:
+
 - Use 2021 SCCs with appropriate modules:
   - Module One: Controller to controller
   - Module Two: Controller to processor
@@ -1111,6 +1205,7 @@ This Code coordinates GDPR transfers with MiCA service provision:
 - Store SCCs with transfer inventory
 
 **Evidence Requirements**:
+
 - Signed SCCs for all third-country transfers
 - Transfer mapping showing recipients and mechanisms
 - Recipient due diligence documentation
@@ -1122,6 +1217,7 @@ This Code coordinates GDPR transfers with MiCA service provision:
 
 **Implementation Guidance**:
 TIA must assess:
+
 - Destination country legal framework (surveillance laws, government access)
 - Practical experience (enforcement actions, data requests)
 - Recipient's ability to comply with SCCs
@@ -1130,6 +1226,7 @@ TIA must assess:
 - Residual risks and acceptability
 
 **Evidence Requirements**:
+
 - Completed TIA reports for each non-adequate jurisdiction
 - Supplementary measures documentation
 - Legal analysis of destination country laws
@@ -1141,6 +1238,7 @@ TIA must assess:
 
 **Implementation Guidance**:
 For decentralized networks:
+
 - Map node locations and data routing patterns
 - Identify which nodes process personal data
 - Implement transfer mechanisms covering all data routes
@@ -1148,6 +1246,7 @@ For decentralized networks:
 - Document decentralization as supplementary measure where applicable
 
 **Evidence Requirements**:
+
 - Node location inventory with updates (quarterly minimum)
 - Network architecture documentation
 - Transfer safeguards for each node jurisdiction
@@ -1159,6 +1258,7 @@ For decentralized networks:
 
 **Implementation Guidance**:
 Ensure:
+
 - GDPR transfers aligned with MiCA passporting notifications
 - DPA notifications coordinated with NCA notifications
 - Consistent data protection standards across EU operations
@@ -1166,6 +1266,7 @@ Ensure:
 - Transfer mechanisms compatible with MiCA operational requirements
 
 **Evidence Requirements**:
+
 - MiCA-GDPR coordination documentation
 - NCA notification records
 - Passporting documentation for cross-border services
@@ -1179,18 +1280,21 @@ Ensure:
 Apply technical and organizational measures:
 
 **Technical Measures**:
+
 - Encryption in transit and at rest (AES-256 or equivalent)
 - Pseudonymization or anonymization
 - Split or multi-party processing
 - Minimization of transferred data
 
 **Organizational Measures**:
+
 - Strict access controls and authorization
 - Transparency and data subject notification
 - Contractual commitments beyond SCCs
 - Regular audits of recipient compliance
 
 **Evidence Requirements**:
+
 - Supplementary measures documentation per TIA
 - Technical measures specifications and implementation evidence
 - Organizational measures policies and training
@@ -1202,6 +1306,7 @@ Apply technical and organizational measures:
 
 **Implementation Guidance**:
 Conduct:
+
 - Annual review of all transfer mechanisms
 - TIA updates based on legal/political developments
 - Recipient compliance verification
@@ -1209,6 +1314,7 @@ Conduct:
 - Reporting to DPO and senior management
 
 **Evidence Requirements**:
+
 - Transfer monitoring logs and procedures
 - Annual review reports with findings
 - TIA update logs tracking legal developments
@@ -1220,6 +1326,7 @@ Conduct:
 
 **Implementation Guidance**:
 Register must document:
+
 - Recipient name and location
 - Data categories transferred
 - Transfer purpose and legal basis
@@ -1229,6 +1336,7 @@ Register must document:
 - DPA notifications where required
 
 **Evidence Requirements**:
+
 - Comprehensive transfer register
 - Transfer agreements (SCCs, BCRs, etc.)
 - DPA notification correspondence
@@ -1285,6 +1393,7 @@ Monitoring body will investigate complaints and issue decisions within 90 days.
 ### 8.5 Transparency Requirements
 
 Monitoring body must maintain publicly accessible:
+
 - **Register of signatories**: Current compliance status
 - **Audit summaries**: De-identified audit findings and trends
 - **Annual report**: Code effectiveness, industry compliance levels, emerging issues
@@ -1348,6 +1457,7 @@ Signatories may withdraw from Code:
 ### 10.1 Code Maintenance
 
 This Code requires periodic review and update to:
+
 - Reflect technological developments
 - Incorporate regulatory guidance and case law
 - Address emerging privacy risks
@@ -1370,6 +1480,7 @@ Code revisions follow this process:
 ### 10.3 Version Control
 
 Code versions will be:
+
 - Numbered (major.minor format, e.g., 1.0, 1.1, 2.0)
 - Dated and published with change log
 - Maintained in public repository
@@ -1378,6 +1489,7 @@ Code versions will be:
 ### 10.4 Emergency Updates
 
 For urgent issues (critical privacy risks, new legal requirements), expedited revision process may be used:
+
 - Abbreviated consultation period (15 days minimum)
 - Accelerated CNIL review
 - Shortened implementation timeline (3-6 months)
@@ -1389,41 +1501,49 @@ For urgent issues (critical privacy risks, new legal requirements), expedited re
 The following appendices provide detailed guidance, templates, and technical specifications for implementing this Code of Conduct. Each appendix is maintained as a separate document for easier updates and reference.
 
 ### Appendix A: Glossary
+
 **Location**: `docs/coc-appendices/appendix-a-glossary.md`
 
 Extended definitions of blockchain, cryptographic, and GDPR legal terms used throughout this Code.
 
 ### Appendix B: Compliance Self-Assessment Checklist
+
 **Location**: `docs/coc-appendices/appendix-b-compliance-self-assessment-checklist.md`
 
 Comprehensive 45-question checklist mapping to each mandatory requirement, enabling signatories to assess their compliance readiness.
 
 ### Appendix C: Evidence Package Requirements
+
 **Location**: `docs/coc-appendices/appendix-c-evidence-package-requirements.md`
 
 Detailed specifications for documentation and evidence required to demonstrate compliance with Code requirements.
 
 ### Appendix D: Sample Privacy Notice Language
+
 **Location**: `docs/coc-appendices/appendix-d-sample-privacy-notice-language.md`
 
 Template privacy notice sections specifically designed for blockchain operators, covering transparency obligations under Articles 13-14.
 
 ### Appendix E: DPIA Template for Smart Contracts
+
 **Location**: `docs/coc-appendices/appendix-e-dpia-template-smart-contracts.md`
 
 Structured template for conducting Data Protection Impact Assessments (DPIAs) for smart contract deployments as required by Article 35.
 
 ### Appendix F: Crypto-Shredding Technical Specifications
+
 **Location**: `docs/coc-appendices/appendix-f-crypto-shredding-technical-spec.md`
 
 Detailed technical specifications and reference implementations for crypto-shredding (encryption-based data deletion) to enable right to erasure on immutable blockchains.
 
 ### Appendix G: Transfer Impact Assessment Methodology
+
 **Location**: `docs/coc-appendices/appendix-g-transfer-impact-assessment.md`
 
 Step-by-step methodology for conducting Transfer Impact Assessments (TIAs) for international data transfers as required under Chapter V and post-Schrems II case law.
 
 ### Appendix H: Monitoring Body Selection Criteria
+
 **Location**: `docs/coc-appendices/appendix-h-monitoring-body-criteria.md`
 
 Comprehensive requirements and qualifications for selecting and accrediting a monitoring body pursuant to Article 41.
@@ -1439,11 +1559,13 @@ Comprehensive requirements and qualifications for selecting and accrediting a mo
 **Contact**: coc@halogate.io
 
 **Revision History**:
+
 - v1.0 (January 2026): Initial submission to CNIL
 - v0.9 (December 2025): Industry consultation draft (15 organizations)
 - v0.5 (November 2025): Internal draft for DPO review
 
 **Contributors**:
+
 - Halogate Compliance Platform (primary author)
 - European blockchain industry stakeholders (consultation)
 - External EU privacy counsel (legal review)
@@ -1453,4 +1575,4 @@ Comprehensive requirements and qualifications for selecting and accrediting a mo
 
 **END OF CODE OF CONDUCT**
 
-*This document represents a living standard subject to periodic review and update. Signatories will be notified of approved revisions with reasonable implementation timelines.*
+_This document represents a living standard subject to periodic review and update. Signatories will be notified of approved revisions with reasonable implementation timelines._

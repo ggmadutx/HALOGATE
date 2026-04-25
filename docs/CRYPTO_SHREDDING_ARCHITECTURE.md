@@ -13,7 +13,7 @@
 
 This document describes Halogate's crypto shredding architecture—a cryptographically verifiable approach to data erasure that reconciles blockchain immutability with privacy regulations requiring the "right to be forgotten" (GDPR Article 17, CCPA §1798.105, etc.).
 
-**Key Innovation:** We never store personally identifiable information (PII) on-chain. Instead, we anchor cryptographic commitments that prove *when* data was rendered unrecoverable, without revealing *what* data was destroyed.
+**Key Innovation:** We never store personally identifiable information (PII) on-chain. Instead, we anchor cryptographic commitments that prove _when_ data was rendered unrecoverable, without revealing _what_ data was destroyed.
 
 ---
 
@@ -47,6 +47,7 @@ The EDPB, the highest EU data protection authority, officially recognized the bl
 > **URL:** https://www.edpb.europa.eu/system/files/2025-04/edpb_guidelines_202502_blockchain_en.pdf
 
 **Key Findings:**
+
 - "Blockchain is simply a technology like any other" — receives no GDPR exemption
 - Immutability directly conflicts with Article 17 (right to erasure) and Article 16 (right to rectification)
 - All node operators on permissionless blockchains may constitute "joint controllers" — an unworkable compliance scenario
@@ -60,6 +61,7 @@ The European Parliament commissioned a comprehensive study on the fundamental in
 > **URL:** https://www.europarl.europa.eu/RegData/etudes/STUD/2019/634445/EPRS_STU(2019)634445_EN.pdf
 
 **Key Findings:**
+
 - "The tension between blockchain and the GDPR relates to several provisions" (p. 5)
 - "It is technically impossible to delete data from a blockchain" (p. 25)
 - Identifies lack of clear data controller as fundamental governance gap
@@ -71,6 +73,7 @@ The European Parliament commissioned a comprehensive study on the fundamental in
 > **URL:** https://www.cnil.fr/en/blockchain-and-gdpr-solutions-responsible-use-blockchain-context-personal-data
 
 **Key Recommendation:**
+
 - Use keyed hash functions for on-chain data
 - Delete the secret key plus related off-chain data
 - Renders encrypted on-chain data "permanently inaccessible"
@@ -81,11 +84,12 @@ The European Parliament commissioned a comprehensive study on the fundamental in
 
 #### Systematic Literature Review — 114 Research Papers Analyzed
 
-> **Source:** Al-Zaben, Nasr, et al. "A systematic literature review of the tension between the GDPR and public blockchain systems." *Blockchain: Research and Applications*, Volume 4, Issue 2, 2023.  
+> **Source:** Al-Zaben, Nasr, et al. "A systematic literature review of the tension between the GDPR and public blockchain systems." _Blockchain: Research and Applications_, Volume 4, Issue 2, 2023.  
 > **Journal:** ScienceDirect (Elsevier) — Impact Factor: 6.7  
 > **URL:** https://www.sciencedirect.com/science/article/pii/S2096720923000040
 
 **Key Findings from 114 Papers:**
+
 - "The immutability of blockchain contradicts the GDPR's requirement for data erasure"
 - No consensus solution exists in academic literature
 - Encryption key destruction is "most frequently proposed" but "lacks standardized implementation"
@@ -93,50 +97,55 @@ The European Parliament commissioned a comprehensive study on the fundamental in
 
 #### Oxford Academic — Journal of Cybersecurity (2025)
 
-> **Source:** Rieger, Alexander, et al. "Reconciling blockchain technology and data protection laws: regulatory challenges, technical solutions, and practical pathways." *Journal of Cybersecurity*, Volume 11, Issue 1, 2025.  
+> **Source:** Rieger, Alexander, et al. "Reconciling blockchain technology and data protection laws: regulatory challenges, technical solutions, and practical pathways." _Journal of Cybersecurity_, Volume 11, Issue 1, 2025.  
 > **Journal:** Oxford University Press — Peer-reviewed  
 > **URL:** https://academic.oup.com/cybersecurity/article/11/1/tyaf002/8024082
 
 **Technical Solutions Evaluated:**
+
 - Chameleon hashes — allow authorized modification (experimental)
 - Redactable blockchains — built-in deletion capability (research-stage)
 - Zero-knowledge proofs — privacy without data exposure
 - **Encryption key disposal** — "most practical current solution"
 
 **Critical Gap Identified:**
+
 > "While theoretical solutions exist, **production-ready implementations with verifiable audit trails remain scarce**."
 
 #### Nature Scientific Reports — Mutable Blockchain Research (2022)
 
-> **Source:** Politou, Eugenia, et al. "Analysis of solutions for a blockchain compliance with GDPR." *Scientific Reports*, 12, Article 15552, 2022.  
+> **Source:** Politou, Eugenia, et al. "Analysis of solutions for a blockchain compliance with GDPR." _Scientific Reports_, 12, Article 15552, 2022.  
 > **Journal:** Nature Publishing Group — Impact Factor: 4.6  
 > **URL:** https://www.nature.com/articles/s41598-022-19341-y  
 > **Also indexed:** PubMed Central (PMC9440070)
 
 **Key Contribution:**
+
 - Proposes Reference-Based Tree Structure (RBTS) for mutable blockchain
 - Demonstrates performance benchmarks for GDPR-compliant architectures
 - Acknowledges: "Current blockchain systems are fundamentally incompatible with erasure requirements"
 
 #### Frontiers in Blockchain — Legal Analysis (2020)
 
-> **Source:** Bacon, Jean, et al. "What Happens in Blockchain Stays in Blockchain: A Legal Solution to Conflicts Between Digital Ledgers and Privacy Rights." *Frontiers in Blockchain*, Volume 3, Article 36, 2020.  
+> **Source:** Bacon, Jean, et al. "What Happens in Blockchain Stays in Blockchain: A Legal Solution to Conflicts Between Digital Ledgers and Privacy Rights." _Frontiers in Blockchain_, Volume 3, Article 36, 2020.  
 > **Journal:** Frontiers Media — Open Access, Peer-reviewed  
 > **URL:** https://www.frontiersin.org/journals/blockchain/articles/10.3389/fbloc.2020.00036/full
 
 **Key Arguments:**
+
 - "The immutability feature...creates a fundamental tension with data protection rights"
 - Legal reinterpretation alone cannot solve the technical conflict
 - "Technological innovation is required to reconcile these opposing forces"
 
 #### IEEE — Functionality-Preserving Local Erasure (2019)
 
-> **Source:** Florian, Martin, et al. "Erasing Data from Blockchain Nodes." *IEEE European Symposium on Security and Privacy Workshops (EuroS&PW)*, 2019.  
+> **Source:** Florian, Martin, et al. "Erasing Data from Blockchain Nodes." _IEEE European Symposium on Security and Privacy Workshops (EuroS&PW)_, 2019.  
 > **Publisher:** IEEE — DOI: 10.1109/EuroSPW.2019.00047  
 > **URL:** https://ieeexplore.ieee.org/document/8802472/  
 > **arXiv preprint:** https://arxiv.org/pdf/1904.08901
 
 **Innovation:**
+
 - Proposes Functionality-Preserving Local Erasure (FPLE)
 - Allows nodes to selectively erase data while maintaining validation
 - First formal treatment of "blockchain deletion" as technically feasible
@@ -152,6 +161,7 @@ The European Parliament commissioned a comprehensive study on the fundamental in
 > **URL:** https://www.cravath.com/a/web/636/3898415_1.pdf
 
 **Key Points:**
+
 - "Blockchain's core value proposition—immutability—is precisely what makes GDPR compliance so challenging"
 - "No court has yet ruled on whether encryption key destruction satisfies the erasure requirement"
 - "Organizations deploying blockchain must architect for privacy from day one"
@@ -162,6 +172,7 @@ The European Parliament commissioned a comprehensive study on the fundamental in
 > **URL:** https://en.wikipedia.org/wiki/Crypto-shredding
 
 **Definition:**
+
 > "Crypto-shredding is the practice of rendering encrypted data unusable by deliberately deleting or overwriting the encryption keys."
 
 Note: While Wikipedia is not a primary source, its inclusion demonstrates the concept's recognition in mainstream technical discourse.
@@ -172,13 +183,13 @@ Note: While Wikipedia is not a primary source, its inclusion demonstrates the co
 
 The academic literature consistently identifies the same gap:
 
-| Source | Identified Gap |
-|--------|----------------|
-| Oxford 2025 | "Production-ready implementations with verifiable audit trails remain scarce" |
-| ScienceDirect 2023 | "No standardized implementation" of key destruction verification |
-| Nature 2022 | "Current blockchain systems are fundamentally incompatible" |
-| EU Parliament 2019 | "Technical impossibility" of on-chain deletion acknowledged |
-| EDPB 2025 | Recommends solutions but provides no reference implementation |
+| Source             | Identified Gap                                                                |
+| ------------------ | ----------------------------------------------------------------------------- |
+| Oxford 2025        | "Production-ready implementations with verifiable audit trails remain scarce" |
+| ScienceDirect 2023 | "No standardized implementation" of key destruction verification              |
+| Nature 2022        | "Current blockchain systems are fundamentally incompatible"                   |
+| EU Parliament 2019 | "Technical impossibility" of on-chain deletion acknowledged                   |
+| EDPB 2025          | Recommends solutions but provides no reference implementation                 |
 
 **What Halogate Provides:**
 
@@ -192,17 +203,17 @@ The academic literature consistently identifies the same gap:
 
 ### 1.5 Citation Summary
 
-| # | Source | Type | Year | Authority |
-|---|--------|------|------|-----------|
-| 1 | EDPB Guidelines 02/2025 | Regulatory | 2025 | EU Data Protection Board |
-| 2 | EU Parliament Study PE 634.445 | Government Report | 2019 | European Parliament |
-| 3 | CNIL Blockchain Guidance | Regulatory | 2018 | French Data Protection Authority |
-| 4 | Al-Zaben et al., ScienceDirect | Peer-reviewed Journal | 2023 | Elsevier |
-| 5 | Rieger et al., Oxford Cybersecurity | Peer-reviewed Journal | 2025 | Oxford University Press |
-| 6 | Politou et al., Nature Sci. Reports | Peer-reviewed Journal | 2022 | Nature Publishing Group |
-| 7 | Bacon et al., Frontiers Blockchain | Peer-reviewed Journal | 2020 | Frontiers Media |
-| 8 | Florian et al., IEEE EuroS&PW | Conference Proceedings | 2019 | IEEE |
-| 9 | Cravath Legal Analysis | Legal Memorandum | 2019 | Am Law 100 Firm |
+| #   | Source                              | Type                   | Year | Authority                        |
+| --- | ----------------------------------- | ---------------------- | ---- | -------------------------------- |
+| 1   | EDPB Guidelines 02/2025             | Regulatory             | 2025 | EU Data Protection Board         |
+| 2   | EU Parliament Study PE 634.445      | Government Report      | 2019 | European Parliament              |
+| 3   | CNIL Blockchain Guidance            | Regulatory             | 2018 | French Data Protection Authority |
+| 4   | Al-Zaben et al., ScienceDirect      | Peer-reviewed Journal  | 2023 | Elsevier                         |
+| 5   | Rieger et al., Oxford Cybersecurity | Peer-reviewed Journal  | 2025 | Oxford University Press          |
+| 6   | Politou et al., Nature Sci. Reports | Peer-reviewed Journal  | 2022 | Nature Publishing Group          |
+| 7   | Bacon et al., Frontiers Blockchain  | Peer-reviewed Journal  | 2020 | Frontiers Media                  |
+| 8   | Florian et al., IEEE EuroS&PW       | Conference Proceedings | 2019 | IEEE                             |
+| 9   | Cravath Legal Analysis              | Legal Memorandum       | 2019 | Am Law 100 Firm                  |
 
 **Total Academic Citations:** 6 peer-reviewed sources  
 **Total Regulatory Citations:** 3 official government/regulatory sources  
@@ -216,11 +227,11 @@ The academic literature consistently identifies the same gap:
 
 Blockchain technology provides immutable, append-only data structures—a feature that directly conflicts with privacy regulations requiring data deletion:
 
-| Requirement | Blockchain Property | Conflict |
-|-------------|---------------------|----------|
-| GDPR Art. 17 "Right to Erasure" | Immutability | Data cannot be deleted from distributed ledger |
-| CCPA §1798.105 Deletion Rights | Append-only | Historical records persist indefinitely |
-| HIPAA Retention/Destruction | Consensus finality | No central authority can modify past blocks |
+| Requirement                     | Blockchain Property | Conflict                                       |
+| ------------------------------- | ------------------- | ---------------------------------------------- |
+| GDPR Art. 17 "Right to Erasure" | Immutability        | Data cannot be deleted from distributed ledger |
+| CCPA §1798.105 Deletion Rights  | Append-only         | Historical records persist indefinitely        |
+| HIPAA Retention/Destruction     | Consensus finality  | No central authority can modify past blocks    |
 
 ### The Question
 
@@ -272,14 +283,14 @@ Blockchain technology provides immutable, append-only data structures—a featur
 
 ### What Is Stored Where
 
-| Data Type | Storage Location | Deletable? | On Blockchain? |
-|-----------|------------------|------------|----------------|
-| Raw PII (names, emails, etc.) | Memory only during processing | Yes (zeroed immediately) | **Never** |
-| Encrypted PII payload | Secure database | Yes (retained as garbage) | **Never** |
-| Encryption key (DEK) | HSM/KMS | Yes (destroyed) | **Never** |
-| Key ID (identifier) | Blockchain | No | Yes |
-| Commitment hash | Blockchain | No | Yes |
-| Destruction timestamp | Blockchain | No | Yes |
+| Data Type                     | Storage Location              | Deletable?                | On Blockchain? |
+| ----------------------------- | ----------------------------- | ------------------------- | -------------- |
+| Raw PII (names, emails, etc.) | Memory only during processing | Yes (zeroed immediately)  | **Never**      |
+| Encrypted PII payload         | Secure database               | Yes (retained as garbage) | **Never**      |
+| Encryption key (DEK)          | HSM/KMS                       | Yes (destroyed)           | **Never**      |
+| Key ID (identifier)           | Blockchain                    | No                        | Yes            |
+| Commitment hash               | Blockchain                    | No                        | Yes            |
+| Destruction timestamp         | Blockchain                    | No                        | Yes            |
 
 ---
 
@@ -287,19 +298,19 @@ Blockchain technology provides immutable, append-only data structures—a featur
 
 ### Encryption
 
-| Component | Algorithm | Key Size | Notes |
-|-----------|-----------|----------|-------|
+| Component                 | Algorithm   | Key Size | Notes                                         |
+| ------------------------- | ----------- | -------- | --------------------------------------------- |
 | Data Encryption Key (DEK) | AES-256-GCM | 256 bits | Authenticated encryption with associated data |
-| Key Encryption Key (KEK) | AES-256-GCM | 256 bits | Wraps DEK for storage |
-| Key Derivation | HKDF-SHA256 | N/A | Derives DEK from master secret |
+| Key Encryption Key (KEK)  | AES-256-GCM | 256 bits | Wraps DEK for storage                         |
+| Key Derivation            | HKDF-SHA256 | N/A      | Derives DEK from master secret                |
 
 ### Hashing
 
-| Purpose | Algorithm | Output Size |
-|---------|-----------|-------------|
-| Commitment hash | SHA-256 | 256 bits |
-| PII fingerprint | SHA-256 + salt | 256 bits |
-| Merkle tree nodes | SHA-256 | 256 bits |
+| Purpose           | Algorithm      | Output Size |
+| ----------------- | -------------- | ----------- |
+| Commitment hash   | SHA-256        | 256 bits    |
+| PII fingerprint   | SHA-256 + salt | 256 bits    |
+| Merkle tree nodes | SHA-256        | 256 bits    |
 
 ### Key Management
 
@@ -369,7 +380,7 @@ Blockchain technology provides immutable, append-only data structures—a featur
    b. Issue HSM zeroization command
    c. Capture destruction receipt from HSM
    d. Verify key no longer accessible
-   
+
 2. HSM destruction receipt contains:
    {
      "keyId": "K-a1b2c3",
@@ -386,8 +397,8 @@ Blockchain technology provides immutable, append-only data structures—a featur
 ```
 1. Compute commitment hash:
    commitment = SHA256(
-     keyId || 
-     SHA256(encrypted_payload) || 
+     keyId ||
+     SHA256(encrypted_payload) ||
      destruction_timestamp ||
      hsm_attestation_hash
    )
@@ -501,12 +512,12 @@ Response:
 
 ### What Verification Proves
 
-| Claim | Evidence | Verification Method |
-|-------|----------|---------------------|
-| Key was destroyed | HSM attestation hash in commitment | Hash recomputation matches |
-| Destruction happened at time T | Block timestamp | Blockchain consensus |
-| No tampering occurred | Hash integrity | Independent recomputation |
-| Specific key was destroyed | Key ID in evidence | Cross-reference with DSAR |
+| Claim                          | Evidence                           | Verification Method        |
+| ------------------------------ | ---------------------------------- | -------------------------- |
+| Key was destroyed              | HSM attestation hash in commitment | Hash recomputation matches |
+| Destruction happened at time T | Block timestamp                    | Blockchain consensus       |
+| No tampering occurred          | Hash integrity                     | Independent recomputation  |
+| Specific key was destroyed     | Key ID in evidence                 | Cross-reference with DSAR  |
 
 ---
 
@@ -514,12 +525,12 @@ Response:
 
 ### Trust Assumptions
 
-| Component | Trust Level | Justification |
-|-----------|-------------|---------------|
-| HSM/KMS | High | Hardware-enforced key isolation; FIPS 140-2 Level 3 |
-| Blockchain | Byzantine fault tolerant | Consensus mechanism; public verifiability |
-| Halogate Application | Verified | Open audit; code review; penetration testing |
-| Database | Encrypted at rest | Even if compromised, DEKs are destroyed |
+| Component            | Trust Level              | Justification                                       |
+| -------------------- | ------------------------ | --------------------------------------------------- |
+| HSM/KMS              | High                     | Hardware-enforced key isolation; FIPS 140-2 Level 3 |
+| Blockchain           | Byzantine fault tolerant | Consensus mechanism; public verifiability           |
+| Halogate Application | Verified                 | Open audit; code review; penetration testing        |
+| Database             | Encrypted at rest        | Even if compromised, DEKs are destroyed             |
 
 ### Security Properties
 
@@ -575,14 +586,14 @@ Response:
 
 ### Threat Model
 
-| Threat | Mitigation | Residual Risk |
-|--------|------------|---------------|
-| **T1**: Attacker compromises database | Data encrypted; DEKs stored separately in HSM | Low: Would need both database AND HSM compromise |
-| **T2**: Attacker compromises HSM | FIPS 140-2 L3 hardware; tamper-evident seals | Very Low: Physical security + audit logging |
-| **T3**: Malicious insider exports PII | Memory-only processing; no logging of raw values | Low: Code review + separation of duties |
-| **T4**: Blockchain reorg erases proof | Multi-chain anchoring; wait for finality | Very Low: Would require 51% attack on multiple chains |
-| **T5**: Hash collision attack | SHA-256 collision resistance (2^128 operations) | Negligible: Computationally infeasible |
-| **T6**: Side-channel leakage | Constant-time operations; memory barriers | Low: Standard cryptographic hardening |
+| Threat                                | Mitigation                                       | Residual Risk                                         |
+| ------------------------------------- | ------------------------------------------------ | ----------------------------------------------------- |
+| **T1**: Attacker compromises database | Data encrypted; DEKs stored separately in HSM    | Low: Would need both database AND HSM compromise      |
+| **T2**: Attacker compromises HSM      | FIPS 140-2 L3 hardware; tamper-evident seals     | Very Low: Physical security + audit logging           |
+| **T3**: Malicious insider exports PII | Memory-only processing; no logging of raw values | Low: Code review + separation of duties               |
+| **T4**: Blockchain reorg erases proof | Multi-chain anchoring; wait for finality         | Very Low: Would require 51% attack on multiple chains |
+| **T5**: Hash collision attack         | SHA-256 collision resistance (2^128 operations)  | Negligible: Computationally infeasible                |
+| **T6**: Side-channel leakage          | Constant-time operations; memory barriers        | Low: Standard cryptographic hardening                 |
 
 ### Attack Surface Analysis
 
@@ -630,6 +641,7 @@ In the extremely unlikely event that PII is accidentally anchored to blockchain:
 6. **Ongoing**: Forward mitigation (cannot delete, but can minimize exposure)
 
 **Prevention Measures:**
+
 - Automated payload linting before anchoring
 - Schema validation rejects structured PII patterns
 - Pre-production audit of all anchoring operations
@@ -640,28 +652,28 @@ In the extremely unlikely event that PII is accidentally anchored to blockchain:
 
 ### GDPR Article 17 Compliance
 
-| GDPR Requirement | Halogate Implementation |
-|------------------|------------------------|
-| Right to erasure | Crypto shredding destroys encryption keys |
-| Without undue delay | Automated workflow with SLA tracking |
-| Confirmation to data subject | Verification hash + blockchain receipt |
-| Third-party notification | Audit trail includes all systems touched |
+| GDPR Requirement             | Halogate Implementation                   |
+| ---------------------------- | ----------------------------------------- |
+| Right to erasure             | Crypto shredding destroys encryption keys |
+| Without undue delay          | Automated workflow with SLA tracking      |
+| Confirmation to data subject | Verification hash + blockchain receipt    |
+| Third-party notification     | Audit trail includes all systems touched  |
 
 ### CCPA §1798.105 Compliance
 
-| CCPA Requirement | Halogate Implementation |
-|------------------|------------------------|
-| Delete personal information | Key destruction renders data unrecoverable |
+| CCPA Requirement                   | Halogate Implementation                         |
+| ---------------------------------- | ----------------------------------------------- |
+| Delete personal information        | Key destruction renders data unrecoverable      |
 | Direct service providers to delete | Shredding manifest covers all storage locations |
-| Verification of request | Identity verification before processing |
+| Verification of request            | Identity verification before processing         |
 
 ### MiCA Compliance (Crypto-Specific)
 
-| MiCA Requirement | Halogate Implementation |
-|------------------|------------------------|
-| Record-keeping with privacy | Hash-based audit trail; no raw PII on-chain |
-| Demonstrable compliance | Blockchain-anchored evidence |
-| Regulatory inspection support | Export audit bundles with verification |
+| MiCA Requirement              | Halogate Implementation                     |
+| ----------------------------- | ------------------------------------------- |
+| Record-keeping with privacy   | Hash-based audit trail; no raw PII on-chain |
+| Demonstrable compliance       | Blockchain-anchored evidence                |
+| Regulatory inspection support | Export audit bundles with verification      |
 
 ---
 
@@ -678,33 +690,33 @@ class CryptoShreddingService {
     const dek = await this.generateDEK();
     const encrypted = await this.encrypt(data, dek);
     const wrappedKey = await this.wrapKey(dek);
-    
+
     // Zero raw PII from memory immediately
     this.secureZero(data);
-    
+
     return {
       encryptedPayload: encrypted,
       keyId: dek.id,
       wrappedKey: wrappedKey,
-      piiHash: this.hash(data) // For audit, not the data
+      piiHash: this.hash(data), // For audit, not the data
     };
   }
 
   // Destroy key and generate proof
   async destroyKey(keyId: string): Promise<DestructionReceipt> {
     const receipt = await this.hsm.zeroizeKey(keyId);
-    
+
     // Verify key is no longer accessible
     const verifyDestroyed = await this.hsm.keyExists(keyId);
     if (verifyDestroyed) {
       throw new Error("Key destruction verification failed");
     }
-    
+
     return {
       keyId,
       destructionMethod: "HSM_ZEROIZATION",
       timestamp: Date.now(),
-      attestation: receipt.signature
+      attestation: receipt.signature,
     };
   }
 }
@@ -715,24 +727,22 @@ class CryptoShreddingService {
 ```typescript
 class ChainEvidenceIntegration {
   // Anchor shredding proof to blockchain
-  async anchorShredEvidence(
-    destruction: DestructionReceipt
-  ): Promise<ChainEvidence> {
-    
+  async anchorShredEvidence(destruction: DestructionReceipt): Promise<ChainEvidence> {
     // Compute commitment (NO PII in this hash)
-    const commitment = crypto.createHash('sha256')
+    const commitment = crypto
+      .createHash("sha256")
       .update(destruction.keyId)
       .update(destruction.encryptedDataHash)
       .update(destruction.timestamp.toString())
       .update(destruction.attestation)
-      .digest('hex');
+      .digest("hex");
 
     // Anchor to blockchain
     const evidence = await this.connector.submitEvidence({
-      type: 'crypto_shredding',
+      type: "crypto_shredding",
       commitment,
       keyId: destruction.keyId,
-      timestamp: destruction.timestamp
+      timestamp: destruction.timestamp,
     });
 
     // Wait for finality
@@ -745,12 +755,12 @@ class ChainEvidenceIntegration {
 
 ### Supported Networks
 
-| Network | Chain ID | Finality | Use Case |
-|---------|----------|----------|----------|
-| Ethereum Mainnet | 1 | ~15 min | High-value evidence |
-| Polygon | 137 | ~2 min | Standard evidence |
-| Arbitrum | 42161 | ~1 min | Fast anchoring |
-| Base | 8453 | ~1 min | Cost-effective |
+| Network          | Chain ID | Finality | Use Case            |
+| ---------------- | -------- | -------- | ------------------- |
+| Ethereum Mainnet | 1        | ~15 min  | High-value evidence |
+| Polygon          | 137      | ~2 min   | Standard evidence   |
+| Arbitrum         | 42161    | ~1 min   | Fast anchoring      |
+| Base             | 8453     | ~1 min   | Cost-effective      |
 
 ---
 
@@ -759,11 +769,13 @@ class ChainEvidenceIntegration {
 ### For Security Auditors
 
 **Code Review Focus Areas:**
+
 1. `server/services/cryptoShreddingService.ts` - Key generation and destruction
 2. `server/services/chainEvidenceIntegration.ts` - Blockchain anchoring
 3. `server/routes/chainEvidenceRoutes.ts` - API security
 
 **Key Questions:**
+
 - Is PII ever logged or persisted in plaintext?
 - Are DEKs properly isolated and destroyed?
 - Can the commitment be reverse-engineered to reveal PII?
@@ -772,11 +784,13 @@ class ChainEvidenceIntegration {
 ### For Blockchain Auditors
 
 **Smart Contract Considerations:**
+
 - Currently using transaction data field for anchoring (no custom contract)
 - Future: Consider dedicated evidence registry contract
 - Multi-chain support with consistent commitment format
 
 **Verification Independence:**
+
 - All data needed to verify is in the blockchain transaction
 - No dependency on Halogate systems for verification
 - Block explorer links provided for transparency
@@ -795,15 +809,15 @@ class ChainEvidenceIntegration {
 
 ## Appendix A: Glossary
 
-| Term | Definition |
-|------|------------|
+| Term                 | Definition                                                    |
+| -------------------- | ------------------------------------------------------------- |
 | **Crypto Shredding** | Rendering data unrecoverable by destroying its encryption key |
-| **DEK** | Data Encryption Key - unique key per data subject |
-| **KEK** | Key Encryption Key - wraps DEKs for storage |
-| **HSM** | Hardware Security Module - tamper-resistant key storage |
-| **Commitment** | Cryptographic hash binding data to a specific value |
-| **Finality** | Point at which blockchain transaction cannot be reversed |
-| **Attestation** | Signed proof from HSM that key was destroyed |
+| **DEK**              | Data Encryption Key - unique key per data subject             |
+| **KEK**              | Key Encryption Key - wraps DEKs for storage                   |
+| **HSM**              | Hardware Security Module - tamper-resistant key storage       |
+| **Commitment**       | Cryptographic hash binding data to a specific value           |
+| **Finality**         | Point at which blockchain transaction cannot be reversed      |
+| **Attestation**      | Signed proof from HSM that key was destroyed                  |
 
 ## Appendix B: References
 
@@ -818,9 +832,10 @@ class ChainEvidenceIntegration {
 ## Contact
 
 For security disclosures or audit inquiries:
+
 - **Security Team**: security@halogate.io
 - **GitHub**: github.com/halogate/crypto-shredding
 
 ---
 
-*This document is provided for security audit and compliance review purposes. The architecture described represents Halogate's production implementation as of January 2026.*
+_This document is provided for security audit and compliance review purposes. The architecture described represents Halogate's production implementation as of January 2026._

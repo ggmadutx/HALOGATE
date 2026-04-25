@@ -43,18 +43,30 @@ export default function RegionalProgramsHub() {
       <Tabs value={tab} onValueChange={(v) => setTab(v as TabId)} className="w-full">
         <div className="px-4 sm:px-6">
           <TabsList data-testid="tabs-regional">
-            <TabsTrigger value="us" data-testid="tab-us-compliance">US Compliance</TabsTrigger>
-            <TabsTrigger value="hipaa" data-testid="tab-hipaa">Healthcare (HIPAA)</TabsTrigger>
+            <TabsTrigger value="us" data-testid="tab-us-compliance">
+              US Compliance
+            </TabsTrigger>
+            <TabsTrigger value="hipaa" data-testid="tab-hipaa">
+              Healthcare (HIPAA)
+            </TabsTrigger>
           </TabsList>
         </div>
         <TabsContent value="us" forceMount={tab === "us" ? true : undefined} hidden={tab !== "us"}>
           {tab === "us" && (
-            <Suspense fallback={fallback}><UsComplianceHub /></Suspense>
+            <Suspense fallback={fallback}>
+              <UsComplianceHub />
+            </Suspense>
           )}
         </TabsContent>
-        <TabsContent value="hipaa" forceMount={tab === "hipaa" ? true : undefined} hidden={tab !== "hipaa"}>
+        <TabsContent
+          value="hipaa"
+          forceMount={tab === "hipaa" ? true : undefined}
+          hidden={tab !== "hipaa"}
+        >
           {tab === "hipaa" && (
-            <Suspense fallback={fallback}><HealthcareGovernance /></Suspense>
+            <Suspense fallback={fallback}>
+              <HealthcareGovernance />
+            </Suspense>
           )}
         </TabsContent>
       </Tabs>

@@ -6,9 +6,11 @@ description: AI-powered summarization of new regulations, enforcement actions, a
 # Regulatory Summarizer Skill
 
 ## Purpose
+
 When new regulations, amendments, enforcement actions, or guidance documents enter the regulatory intelligence feed, AI produces actionable summaries: what changed, who it affects, what controls need updating, deadline urgency, and recommended actions.
 
 ## When to Use
+
 - New regulatory item appears in the intelligence feed
 - User asks to summarize or explain a regulation
 - Building or extending regulatory intelligence features
@@ -18,23 +20,25 @@ When new regulations, amendments, enforcement actions, or guidance documents ent
 ## Summarization Pipeline
 
 ### Step 1: Document Classification
+
 Classify incoming regulatory content:
 
-| Type | Urgency | Action Required |
-|------|---------|----------------|
-| **New Legislation** | High | Full impact assessment, control mapping review |
-| **Amendment** | Medium-High | Delta analysis, affected controls update |
-| **Guidance/Opinion** | Medium | Interpretation update, practice alignment check |
-| **Enforcement Action** | Medium | Lessons learned, gap check against penalty trigger |
-| **Consultation/Draft** | Low | Awareness, optional comment submission |
-| **Court Decision** | Medium-High | Precedent analysis, practice adjustment |
-| **Standard Update** | Medium | Gap analysis against new requirements |
+| Type                   | Urgency     | Action Required                                    |
+| ---------------------- | ----------- | -------------------------------------------------- |
+| **New Legislation**    | High        | Full impact assessment, control mapping review     |
+| **Amendment**          | Medium-High | Delta analysis, affected controls update           |
+| **Guidance/Opinion**   | Medium      | Interpretation update, practice alignment check    |
+| **Enforcement Action** | Medium      | Lessons learned, gap check against penalty trigger |
+| **Consultation/Draft** | Low         | Awareness, optional comment submission             |
+| **Court Decision**     | Medium-High | Precedent analysis, practice adjustment            |
+| **Standard Update**    | Medium      | Gap analysis against new requirements              |
 
 ### Step 2: AI Summarization
 
 System prompt:
+
 ```
-You are a regulatory intelligence analyst specializing in data protection, 
+You are a regulatory intelligence analyst specializing in data protection,
 financial regulation, and blockchain compliance.
 
 Summarize the following regulatory document for a compliance team:
@@ -51,7 +55,7 @@ Produce a structured brief with:
 3. WHO IS AFFECTED: Which types of organizations, by jurisdiction
 4. WHAT CHANGED: Specific new obligations, modified requirements, or removed provisions
 5. KEY DEADLINES: Effective dates, transition periods, compliance deadlines
-6. IMPACT ON FRAMEWORKS: Which compliance frameworks are affected (GDPR, MiCA, DORA, 
+6. IMPACT ON FRAMEWORKS: Which compliance frameworks are affected (GDPR, MiCA, DORA,
    ISO 27001, HIPAA, NIS2, PCI DSS, etc.) and which specific controls
 7. RECOMMENDED ACTIONS: Concrete steps the compliance team should take
 8. RISK IF IGNORED: Penalties, enforcement exposure, operational risk
@@ -89,7 +93,7 @@ Map each regulatory change to affected frameworks and controls:
 Regulatory Change → Affected Framework(s) → Specific Control(s) → Gap Status
 
 Example:
-EU AI Act Art. 6 update → 
+EU AI Act Art. 6 update →
   ├── ISO 27001 A.5.1 (Policy updates needed)
   ├── GDPR Art. 22 (Automated decision-making alignment)
   ├── DORA Art. 6 (ICT risk management update)
@@ -102,40 +106,48 @@ EU AI Act Art. 6 update →
 ## Regulatory Intelligence Brief
 
 ### 📋 [Headline]
+
 **Source**: [Authority Name]  
 **Published**: [Date]  
 **Type**: [Legislation/Amendment/Guidance/Enforcement/etc.]  
 **Impact Score**: [X/100] — [URGENT/IMPORTANT/MONITOR/INFORMATIONAL]
 
 ### Summary
+
 [3-5 sentence summary]
 
 ### Who Is Affected
+
 - **Directly**: [Organization types, jurisdictions]
 - **Indirectly**: [Related organizations, supply chain]
 - **Your Organization**: [Applicable / Not Applicable / Partially Applicable]
 
 ### What Changed
-| Previous | New Requirement | Effective Date |
-|----------|----------------|----------------|
-| [Old rule] | [New rule] | [Date] |
+
+| Previous   | New Requirement | Effective Date |
+| ---------- | --------------- | -------------- |
+| [Old rule] | [New rule]      | [Date]         |
 
 ### Key Deadlines
-| Deadline | Date | Action Required |
-|----------|------|-----------------|
+
+| Deadline              | Date   | Action Required   |
+| --------------------- | ------ | ----------------- |
 | [Compliance deadline] | [Date] | [Specific action] |
 
 ### Affected Controls
-| Framework | Control ID | Control Title | Action Needed |
-|-----------|-----------|---------------|---------------|
-| [Framework] | [ID] | [Title] | [Update/Review/New] |
+
+| Framework   | Control ID | Control Title | Action Needed       |
+| ----------- | ---------- | ------------- | ------------------- |
+| [Framework] | [ID]       | [Title]       | [Update/Review/New] |
 
 ### Recommended Actions
+
 1. **Immediate**: [Action within 7 days]
 2. **Short-term**: [Action within 30 days]
 3. **Ongoing**: [Monitoring/review actions]
 
 ### Risk If Ignored
+
 - **Regulatory**: [Fines, enforcement action]
 - **Operational**: [Business impact]
 - **Reputational**: [Public/market impact]
@@ -147,23 +159,30 @@ EU AI Act Art. 6 update →
 ## Enforcement Action Brief
 
 ### Authority: [DPA/Regulator Name]
+
 ### Against: [Entity Name]
+
 ### Fine: [Amount]
+
 ### Date: [Decision Date]
 
 ### Violation Summary
+
 [What they did wrong]
 
 ### Lessons for Your Organization
-| Their Failure | Your Current Status | Gap? |
-|--------------|--------------------|----|
-| [Failure] | [Your implementation] | [Yes/No] |
+
+| Their Failure | Your Current Status   | Gap?     |
+| ------------- | --------------------- | -------- |
+| [Failure]     | [Your implementation] | [Yes/No] |
 
 ### Controls to Verify
+
 1. [Control ID] — [Verify this specific aspect]
 ```
 
 ## Integration Points
+
 - **Regulatory Intelligence Feed**: Auto-summarize new items from RSS/API sources
 - **Compliance Calendar**: Auto-create tasks for new deadlines
 - **Control Library**: Flag controls needing review based on regulatory changes
@@ -172,6 +191,7 @@ EU AI Act Art. 6 update →
 - **Email Alerts**: Send URGENT briefs to compliance officers via `compliance@halogate.io`
 
 ## Halogate-Specific Notes
+
 - AI integrations: OpenAI or Anthropic (both installed)
 - RSS feed sources defined in `server/regulatoryIntelligence.ts`
 - Circuit breaker pattern handles RSS source failures gracefully

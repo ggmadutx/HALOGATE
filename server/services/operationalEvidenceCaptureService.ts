@@ -170,33 +170,104 @@ export type EvidenceEvent =
 // ---------------------------------------------------------------------------
 
 const CONTROL_KEYWORDS: Record<EvidenceEventType, string[]> = {
-  policy_published:         ["policy", "documentation", "information security policy", "governance", "document control"],
-  governance_signed:        ["governance", "management", "authorization", "oversight", "leadership", "approval"],
-  training_completed:       ["training", "awareness", "competence", "human resources", "personnel"],
-  vendor_assessed:          ["vendor", "supplier", "third party", "third-party", "outsourcing", "supply chain"],
-  finding_remediated:       ["finding", "remediation", "corrective action", "non-conformity", "audit", "improvement"],
-  access_review_completed:  ["access", "access control", "user access", "access review", "logical access", "identity", "privilege"],
-  dsar_fulfilled:           ["data subject", "subject rights", "privacy", "gdpr", "data protection", "privacy rights", "personal data"],
-  risk_assessed:            ["risk", "risk management", "risk assessment", "risk treatment", "risk register", "threat", "vulnerability"],
-  incident_closed:          ["incident", "incident management", "incident response", "security incident", "breach", "event management"],
-  bcdr_test_completed:      ["business continuity", "disaster recovery", "bcdr", "recovery", "resilience", "continuity", "rto", "rpo"],
-  pam_access_granted:       ["privileged access", "access management", "least privilege", "privileged user", "access control", "identity"],
+  policy_published: [
+    "policy",
+    "documentation",
+    "information security policy",
+    "governance",
+    "document control",
+  ],
+  governance_signed: [
+    "governance",
+    "management",
+    "authorization",
+    "oversight",
+    "leadership",
+    "approval",
+  ],
+  training_completed: ["training", "awareness", "competence", "human resources", "personnel"],
+  vendor_assessed: [
+    "vendor",
+    "supplier",
+    "third party",
+    "third-party",
+    "outsourcing",
+    "supply chain",
+  ],
+  finding_remediated: [
+    "finding",
+    "remediation",
+    "corrective action",
+    "non-conformity",
+    "audit",
+    "improvement",
+  ],
+  access_review_completed: [
+    "access",
+    "access control",
+    "user access",
+    "access review",
+    "logical access",
+    "identity",
+    "privilege",
+  ],
+  dsar_fulfilled: [
+    "data subject",
+    "subject rights",
+    "privacy",
+    "gdpr",
+    "data protection",
+    "privacy rights",
+    "personal data",
+  ],
+  risk_assessed: [
+    "risk",
+    "risk management",
+    "risk assessment",
+    "risk treatment",
+    "risk register",
+    "threat",
+    "vulnerability",
+  ],
+  incident_closed: [
+    "incident",
+    "incident management",
+    "incident response",
+    "security incident",
+    "breach",
+    "event management",
+  ],
+  bcdr_test_completed: [
+    "business continuity",
+    "disaster recovery",
+    "bcdr",
+    "recovery",
+    "resilience",
+    "continuity",
+    "rto",
+    "rpo",
+  ],
+  pam_access_granted: [
+    "privileged access",
+    "access management",
+    "least privilege",
+    "privileged user",
+    "access control",
+    "identity",
+  ],
 };
 
 // ---------------------------------------------------------------------------
 // Core: find controls that match an event type
 // ---------------------------------------------------------------------------
 
-async function findMatchingControls(
-  eventType: EvidenceEventType,
-  limit = 10
-): Promise<string[]> {
+async function findMatchingControls(eventType: EvidenceEventType, limit = 10): Promise<string[]> {
   const keywords = CONTROL_KEYWORDS[eventType];
   if (!keywords.length) return [];
 
   try {
     // Build OR conditions: match name OR category OR domain against any keyword
-    const conditions = keywords.flatMap(kw => [
+    const conditions = keywords.flatMap((kw) => [
       ilike(complianceControls.name, `%${kw}%`),
       ilike(complianceControls.category, `%${kw}%`),
       ilike(complianceControls.domain, `%${kw}%`),
@@ -208,7 +279,7 @@ async function findMatchingControls(
       .where(or(...conditions))
       .limit(limit);
 
-    return matches.map(m => m.id);
+    return matches.map((m) => m.id);
   } catch (e) {
     logger.warn(`[EvidenceCapture] Could not find matching controls for ${eventType}:`, e);
     return [];
@@ -226,7 +297,7 @@ async function captureEvidence(
   documentType: "policy" | "procedure" | "certificate" | "assessment" | "training_record" | "other",
   uploadedBy: string | undefined,
   controlIds: string[],
-  tags: string[]
+  tags: string[],
 ): Promise<void> {
   try {
     const [item] = await db
@@ -243,18 +314,21 @@ async function captureEvidence(
       .returning({ id: evidenceItems.id });
 
     if (controlIds.length > 0) {
-      await db.insert(evidenceControlLinks).values(
-        controlIds.map(controlId => ({
-          evidenceId: item.id,
-          controlId,
-          linkType: "primary" as const,
-          linkedBy: uploadedBy ?? null,
-        }))
-      ).onConflictDoNothing();
+      await db
+        .insert(evidenceControlLinks)
+        .values(
+          controlIds.map((controlId) => ({
+            evidenceId: item.id,
+            controlId,
+            linkType: "primary" as const,
+            linkedBy: uploadedBy ?? null,
+          })),
+        )
+        .onConflictDoNothing();
     }
 
     logger.info(
-      `[EvidenceCapture] Auto-captured "${title}" for org ${orgProfileId}, linked to ${controlIds.length} control(s)`
+      `[EvidenceCapture] Auto-captured "${title}" for org ${orgProfileId}, linked to ${controlIds.length} control(s)`,
     );
 
     // Emit platform event so autoAnchoringService can create an immutable blockchain record
@@ -285,7 +359,7 @@ export async function onPolicyPublished(event: PolicyPublishedEvent): Promise<vo
     "policy",
     event.publishedBy,
     controlIds,
-    ["policy", event.policyType, `v${event.version}`]
+    ["policy", event.policyType, `v${event.version}`],
   );
 }
 
@@ -298,7 +372,7 @@ export async function onGovernanceSigned(event: GovernanceSignedEvent): Promise<
     "certificate",
     undefined,
     controlIds,
-    ["governance", "signoff", event.documentType, event.signerRole]
+    ["governance", "signoff", event.documentType, event.signerRole],
   );
 }
 
@@ -311,7 +385,7 @@ export async function onTrainingCompleted(event: TrainingCompletedEvent): Promis
     "training_record",
     event.userId,
     controlIds,
-    ["training", "awareness", "security"]
+    ["training", "awareness", "security"],
   );
 }
 
@@ -324,7 +398,7 @@ export async function onVendorAssessed(event: VendorAssessedEvent): Promise<void
     "assessment",
     event.assessedBy,
     controlIds,
-    ["vendor", "third-party", event.assessmentType]
+    ["vendor", "third-party", event.assessmentType],
   );
 }
 
@@ -337,7 +411,7 @@ export async function onFindingRemediated(event: FindingRemediatedEvent): Promis
     "other",
     event.remediatedBy,
     controlIds,
-    ["finding", "remediation", "corrective-action"]
+    ["finding", "remediation", "corrective-action"],
   );
 }
 
@@ -350,7 +424,7 @@ export async function onAccessReviewCompleted(event: AccessReviewCompletedEvent)
     "assessment",
     event.completedBy,
     controlIds,
-    ["access-review", "access-control", "identity"]
+    ["access-review", "access-control", "identity"],
   );
 }
 
@@ -363,7 +437,7 @@ export async function onDsarFulfilled(event: DsarFulfilledEvent): Promise<void> 
     "other",
     event.fulfilledBy,
     controlIds,
-    ["dsar", "privacy", "data-subject-rights", event.jurisdiction.toLowerCase()]
+    ["dsar", "privacy", "data-subject-rights", event.jurisdiction.toLowerCase()],
   );
 }
 
@@ -376,7 +450,7 @@ export async function onRiskAssessed(event: RiskAssessedEvent): Promise<void> {
     "assessment",
     event.assessedBy,
     controlIds,
-    ["risk", "risk-assessment", event.treatmentOption]
+    ["risk", "risk-assessment", event.treatmentOption],
   );
 }
 
@@ -389,7 +463,12 @@ export async function onIncidentClosed(event: IncidentClosedEvent): Promise<void
     "other",
     event.closedBy,
     controlIds,
-    ["incident", "incident-response", event.severity, ...(event.isDataBreach ? ["data-breach"] : [])]
+    [
+      "incident",
+      "incident-response",
+      event.severity,
+      ...(event.isDataBreach ? ["data-breach"] : []),
+    ],
   );
 }
 
@@ -398,7 +477,9 @@ export async function onBcdrTestCompleted(event: BcdrTestCompletedEvent): Promis
   const rtoRpo = [
     event.rtoAchieved !== undefined ? `RTO: ${event.rtoAchieved}min` : null,
     event.rpoAchieved !== undefined ? `RPO: ${event.rpoAchieved}min` : null,
-  ].filter(Boolean).join(", ");
+  ]
+    .filter(Boolean)
+    .join(", ");
   await captureEvidence(
     event.orgProfileId,
     `BCDR Test ${event.result === "passed" ? "Passed" : event.result === "failed" ? "Failed" : "Partial"}: ${event.testName}`,
@@ -406,7 +487,7 @@ export async function onBcdrTestCompleted(event: BcdrTestCompletedEvent): Promis
     "assessment",
     event.testedBy,
     controlIds,
-    ["bcdr", "business-continuity", "disaster-recovery", event.result]
+    ["bcdr", "business-continuity", "disaster-recovery", event.result],
   );
 }
 
@@ -419,6 +500,6 @@ export async function onPamAccessGranted(event: PamAccessGrantedEvent): Promise<
     "other",
     event.approvedBy,
     controlIds,
-    ["pam", "privileged-access", "access-control", event.requestedAccessLevel]
+    ["pam", "privileged-access", "access-control", event.requestedAccessLevel],
   );
 }

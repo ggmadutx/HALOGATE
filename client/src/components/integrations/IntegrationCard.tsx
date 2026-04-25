@@ -2,18 +2,26 @@ import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { 
-  Ticket, 
-  Github, 
-  CloudCog, 
-  Check, 
-  XCircle, 
+import {
+  Ticket,
+  Github,
+  CloudCog,
+  Check,
+  XCircle,
   AlertTriangle,
   Settings,
   RefreshCw,
@@ -37,13 +45,22 @@ const integrationIcons: Record<string, React.ReactNode> = {
   github: <Github className="h-6 w-6" />,
 };
 
-const statusStyles: Record<string, { variant: "default" | "secondary" | "destructive" | "outline"; icon: React.ReactNode }> = {
+const statusStyles: Record<
+  string,
+  { variant: "default" | "secondary" | "destructive" | "outline"; icon: React.ReactNode }
+> = {
   connected: { variant: "default", icon: <Check className="h-3 w-3 mr-1" /> },
   disconnected: { variant: "secondary", icon: <XCircle className="h-3 w-3 mr-1" /> },
   error: { variant: "destructive", icon: <AlertTriangle className="h-3 w-3 mr-1" /> },
 };
 
-export function IntegrationCard({ integration, type, name, description, onConnect }: IntegrationCardProps) {
+export function IntegrationCard({
+  integration,
+  type,
+  name,
+  description,
+  onConnect,
+}: IntegrationCardProps) {
   const [isConfigOpen, setIsConfigOpen] = useState(false);
   const [url, setUrl] = useState((integration?.config as any)?.url || "");
   const [apiKey, setApiKey] = useState((integration?.config as any)?.apiKey || "");
@@ -68,7 +85,11 @@ export function IntegrationCard({ integration, type, name, description, onConnec
       setIsConfigOpen(false);
     },
     onError: () => {
-      toast({ title: "Error", description: "Failed to create integration.", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Failed to create integration.",
+        variant: "destructive",
+      });
     },
   });
 
@@ -83,11 +104,18 @@ export function IntegrationCard({ integration, type, name, description, onConnec
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/integrations"] });
-      toast({ title: "Integration updated", description: `${name} configuration has been updated.` });
+      toast({
+        title: "Integration updated",
+        description: `${name} configuration has been updated.`,
+      });
       setIsConfigOpen(false);
     },
     onError: () => {
-      toast({ title: "Error", description: "Failed to update integration.", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Failed to update integration.",
+        variant: "destructive",
+      });
     },
   });
 
@@ -118,7 +146,11 @@ export function IntegrationCard({ integration, type, name, description, onConnec
       toast({ title: "Integration removed", description: `${name} has been disconnected.` });
     },
     onError: () => {
-      toast({ title: "Error", description: "Failed to remove integration.", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Failed to remove integration.",
+        variant: "destructive",
+      });
     },
   });
 
@@ -137,9 +169,7 @@ export function IntegrationCard({ integration, type, name, description, onConnec
     <Card data-testid={`card-integration-${type}`}>
       <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-md bg-muted">
-            {integrationIcons[type]}
-          </div>
+          <div className="p-2 rounded-md bg-muted">{integrationIcons[type]}</div>
           <div>
             <CardTitle className="text-base">{name}</CardTitle>
             <CardDescription className="text-sm">{description}</CardDescription>
@@ -154,7 +184,8 @@ export function IntegrationCard({ integration, type, name, description, onConnec
         <div className="flex flex-col gap-3">
           {integration?.lastSync && (
             <p className="text-xs text-muted-foreground">
-              Last synced: {formatDistanceToNow(new Date(integration.lastSync), { addSuffix: true })}
+              Last synced:{" "}
+              {formatDistanceToNow(new Date(integration.lastSync), { addSuffix: true })}
             </p>
           )}
           {integration?.errorMessage && (
@@ -162,10 +193,12 @@ export function IntegrationCard({ integration, type, name, description, onConnec
           )}
           <div className="flex items-center gap-2 flex-wrap">
             <Dialog open={isConfigOpen} onOpenChange={setIsConfigOpen}>
-              <DialogTrigger asChild><Button variant="outline" size="sm" data-testid={`button-configure-${type}`}>
+              <DialogTrigger asChild>
+                <Button variant="outline" size="sm" data-testid={`button-configure-${type}`}>
                   <Settings className="h-4 w-4 mr-2" />
                   Configure
-                </Button></DialogTrigger>
+                </Button>
+              </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>Configure {name}</DialogTitle>
@@ -176,8 +209,8 @@ export function IntegrationCard({ integration, type, name, description, onConnec
                 <div className="grid gap-4 py-4">
                   <div className="grid gap-2">
                     <Label htmlFor="url">Instance URL</Label>
-                    <Input 
-                      id="url" 
+                    <Input
+                      id="url"
                       placeholder={`https://your-${type}.example.com`}
                       value={url}
                       onChange={(e) => setUrl(e.target.value)}
@@ -186,8 +219,8 @@ export function IntegrationCard({ integration, type, name, description, onConnec
                   </div>
                   <div className="grid gap-2">
                     <Label htmlFor="apiKey">API Key / Token</Label>
-                    <Input 
-                      id="apiKey" 
+                    <Input
+                      id="apiKey"
                       type="password"
                       placeholder="Enter your API key"
                       value={apiKey}
@@ -197,14 +230,14 @@ export function IntegrationCard({ integration, type, name, description, onConnec
                   </div>
                 </div>
                 <DialogFooter>
-                  <Button 
-                    variant="outline" 
+                  <Button
+                    variant="outline"
                     onClick={() => setIsConfigOpen(false)}
                     data-testid={`button-cancel-${type}`}
                   >
                     Cancel
                   </Button>
-                  <Button 
+                  <Button
                     onClick={handleSave}
                     disabled={createMutation.isPending || updateMutation.isPending}
                     data-testid={`button-save-${type}`}
@@ -219,8 +252,8 @@ export function IntegrationCard({ integration, type, name, description, onConnec
             </Dialog>
             {integration && (
               <>
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   size="sm"
                   onClick={() => testMutation.mutate()}
                   disabled={testMutation.isPending}
@@ -233,8 +266,8 @@ export function IntegrationCard({ integration, type, name, description, onConnec
                   )}
                   Test
                 </Button>
-                <Button 
-                  variant="ghost" 
+                <Button
+                  variant="ghost"
                   size="sm"
                   onClick={() => deleteMutation.mutate()}
                   disabled={deleteMutation.isPending}

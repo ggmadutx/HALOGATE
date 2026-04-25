@@ -8,6 +8,7 @@
 ## 🎯 Pre-Call Preparation
 
 **5 Minutes Before:**
+
 - [ ] Have `/dusk-compliance` page loaded and ready
 - [ ] Have `/dusk-partnership` page ready in another tab
 - [ ] Have `/chain-integrations` page ready to show 36 chains
@@ -24,6 +25,7 @@
 "Thanks so much for taking the time, [Name]. I know you're busy, so I'll keep this concise and valuable. Before we dive in, can you tell me - what's your current focus around compliance infrastructure for the Dusk ecosystem?"
 
 **Listen for:**
+
 - Pain points around compliance
 - Timeline for DuskEVM/Dusk Pay launches
 - Developer ecosystem priorities
@@ -75,6 +77,7 @@
 **Key message:** "Here's what gets me most excited - DuskEVM is about to launch. Every developer building on Dusk will need compliance infrastructure."
 
 **Show Express Mode benefits:**
+
 - "Currently, developers spend weeks setting up compliance"
 - "With Halogate: Express Mode = compliance in <30 minutes"
 - "270+ pre-built policy templates for DeFi, NFTs, tokenized assets"
@@ -96,16 +99,19 @@
 **Walk through 3-phase roadmap:**
 
 **Phase 1 (Months 1-2): Technical Foundation** [ALREADY DONE]
+
 - "Chain integration - ✅ Complete"
 - "Risk scoring - ✅ Ready"
 - "Documentation - ✅ Live"
 
 **Phase 2 (Months 2-4): Ecosystem Features**
+
 - "DuskEVM smart contract analysis"
 - "NPEX compliance module"
 - "Citadel identity integration"
 
 **Phase 3 (Month 4+): Go-to-Market**
+
 - "Official partnership announcement"
 - "Halogate embedded in Dusk docs"
 - "Joint developer workshops"
@@ -119,12 +125,14 @@
 ### Part 5: Value Proposition (3 minutes)
 
 **For Dusk Network:**
+
 1. "Accelerate developer onboarding - compliance becomes a competitive advantage"
 2. "Institutional credibility - 'Compliance infrastructure powered by Halogate'"
 3. "Support NPEX at scale - automated monitoring for €300M+ platform"
 4. "De-risk launches - MiCA and DORA ready for Q1 2026"
 
 **For the Ecosystem:**
+
 1. "Every DuskEVM dApp gets enterprise compliance out-of-the-box"
 2. "Faster time to market - no compliance bottlenecks"
 3. "Reduced costs - shared infrastructure vs. building in-house"
@@ -141,22 +149,26 @@
 "Here's how we're thinking about making this a no-brainer..."
 
 **Free Integration Period:**
+
 - "First 6 months free for Dusk ecosystem builders"
 - "Prove value before monetization"
 - "Build case studies together"
 
 **Exclusive Features:**
+
 - "Dusk-specific compliance module - not available anywhere else"
 - "Priority support for Dusk ecosystem"
 - "Custom integrations as needed"
 
 **Co-Marketing:**
+
 - "Joint announcement"
 - "Case studies and whitepapers"
 - "Conference presentations"
 - "Developer workshops"
 
 **Timeline:**
+
 - "We can have ecosystem pricing live in 2 weeks"
 - "Documentation integration in 1 month"
 - "First joint customer in 6 weeks"
@@ -191,6 +203,7 @@
 "Fantastic. Here's what I propose for next steps..."
 
 **Next Steps (Get commitment on at least 2):**
+
 1. **Technical Deep Dive:** "Can we schedule 60 minutes with your engineering team to walk through the technical architecture?"
 2. **Legal Review:** "Should we involve your legal/compliance team to validate our features?"
 3. **Partnership Terms:** "Can we start drafting partnership terms? I'll send over a proposal this week."
@@ -198,6 +211,7 @@
 5. **Team Demo:** "Would it be valuable to present this to your full leadership team?"
 
 **Schedule specific dates:**
+
 - "What's your calendar look like next week for [next step]?"
 - "Who else from your team should be in that meeting?"
 - "What materials would be helpful for me to send ahead of time?"
@@ -219,6 +233,7 @@
 ## 📝 Action Items to Capture
 
 **During call, note:**
+
 - [ ] Key pain points mentioned
 - [ ] Decision makers who need to be involved
 - [ ] Timeline constraints (launches, deadlines)
@@ -232,21 +247,25 @@
 ## 🎯 Success Criteria
 
 **Minimum Success:**
+
 - [ ] They understand the value proposition
 - [ ] Next meeting scheduled
 - [ ] Action items clear
 
 **Good Success:**
+
 - [ ] Technical deep dive scheduled
 - [ ] Introduction to additional stakeholders
 - [ ] Pilot program interest expressed
 
 **Great Success:**
+
 - [ ] Verbal agreement to partnership
 - [ ] Timeline for integration defined
 - [ ] Co-marketing discussed
 
 **Home Run:**
+
 - [ ] Partnership terms agreed in principle
 - [ ] Announcement timeline set
 - [ ] First ecosystem customer identified
@@ -279,15 +298,18 @@ Hi [Name],
 Thanks for the great conversation today. Really excited about the potential here.
 
 **Key takeaways from our call:**
+
 - [Point 1]
 - [Point 2]
 - [Point 3]
 
 **Next steps we agreed on:**
+
 1. [Action item] - [Owner] by [Date]
 2. [Action item] - [Owner] by [Date]
 
 **Materials attached/linked:**
+
 - Partnership proposal: [link]
 - Technical documentation: [link]
 - Compliance features: [link]
@@ -304,17 +326,20 @@ Best,
 ## 🎤 Key Phrases to Use
 
 **Confidence builders:**
+
 - "We were so excited that we built the integration already"
 - "This is ready to deliver value TODAY"
 - "We're the only compliance platform that's Dusk-native"
 - "First 6 months free - zero risk for your ecosystem"
 
 **Partnership framing:**
+
 - "Let's build the future of regulated DeFi together"
 - "This is a win-win for both our ecosystems"
 - "We can make compliance a competitive advantage for Dusk"
 
 **Urgency creators:**
+
 - "DuskEVM is launching - developers will need this immediately"
 - "MiCA compliance is Q1 2026 - that's now"
 - "NPEX is scaling - compliance needs scale with it"

@@ -1,4 +1,5 @@
 # AWS Marketplace Readiness Assessment
+
 ## Free Tools: PII Scanner & Hash Verifier
 
 **Assessment Date:** January 29, 2026
@@ -18,6 +19,7 @@ To list Halogate's free tools (PII Scanner and Hash Verifier) on AWS Marketplace
 ## Current Status
 
 ### ✅ What We Have
+
 - **Functional Tools:**
   - PII Scanner (`/scanner`) - detects SSN, credit cards, emails, etc.
   - Hash Verifier (`/verify-hash`) - cryptographic proof demonstration
@@ -29,7 +31,9 @@ To list Halogate's free tools (PII Scanner and Hash Verifier) on AWS Marketplace
 ### ❌ What's Missing
 
 #### 1. AWS Marketplace API Integration (CRITICAL)
+
 **Required APIs:**
+
 - `ResolveCustomer` - Verify registration tokens from AWS Marketplace
 - `GetEntitlements` - Check subscription status
 - `BatchMeterUsage` - Track usage metrics (even for free tier)
@@ -38,7 +42,9 @@ To list Halogate's free tools (PII Scanner and Hash Verifier) on AWS Marketplace
 **Impact:** Cannot list without this. AWS Marketplace requires all SaaS products to integrate with their APIs.
 
 #### 2. Marketplace Registration Flow
+
 **Required Components:**
+
 - `/marketplace/register` landing page
 - Registration token parameter handling
 - Customer account creation/linking
@@ -47,7 +53,9 @@ To list Halogate's free tools (PII Scanner and Hash Verifier) on AWS Marketplace
 **Current:** Users can access tools directly without AWS Marketplace subscription
 
 #### 3. Subscription Status Display
+
 **Required:**
+
 - Show subscription status in user dashboard
 - Display usage metrics (scans performed, verifications done)
 - Unsubscribe workflow
@@ -55,7 +63,9 @@ To list Halogate's free tools (PII Scanner and Hash Verifier) on AWS Marketplace
 **Current:** No subscription management UI
 
 #### 4. Architecture Documentation
+
 **Required:**
+
 - Non-public architecture diagram for AWS review
 - Documentation of AWS services used
 - Data flow and security controls documentation
@@ -67,6 +77,7 @@ To list Halogate's free tools (PII Scanner and Hash Verifier) on AWS Marketplace
 ## AWS Marketplace Requirements (Full Checklist)
 
 ### Security & Compliance ✅
+
 - [x] No payment collection (AWS Marketplace handles this)
 - [x] HTTPS enabled
 - [x] Data privacy (no PII storage)
@@ -74,6 +85,7 @@ To list Halogate's free tools (PII Scanner and Hash Verifier) on AWS Marketplace
 - [x] Security logging (for production monitoring)
 
 ### Technical Integration ❌
+
 - [ ] AWS Marketplace Entitlement Service integration
 - [ ] AWS Marketplace Metering Service integration
 - [ ] SNS topic for subscription notifications
@@ -81,6 +93,7 @@ To list Halogate's free tools (PII Scanner and Hash Verifier) on AWS Marketplace
 - [ ] Registration token resolution
 
 ### Product Listing ❌
+
 - [ ] Product title and descriptions
 - [ ] Product logo (110x110 PNG minimum)
 - [ ] Screenshots (at least 5, 1280x720 recommended)
@@ -89,6 +102,7 @@ To list Halogate's free tools (PII Scanner and Hash Verifier) on AWS Marketplace
 - [ ] Support information (email, URL, refund policy)
 
 ### Legal & Documentation ❌
+
 - [ ] End User License Agreement (EULA)
 - [ ] Privacy policy URL
 - [ ] Terms of service URL
@@ -96,6 +110,7 @@ To list Halogate's free tools (PII Scanner and Hash Verifier) on AWS Marketplace
 - [ ] Support documentation
 
 ### Testing ❌
+
 - [ ] Sandbox environment testing with AWS Marketplace
 - [ ] Test pricing ($0.001 or $0.00000001)
 - [ ] End-to-end subscription flow testing
@@ -106,7 +121,9 @@ To list Halogate's free tools (PII Scanner and Hash Verifier) on AWS Marketplace
 ## Implementation Roadmap
 
 ### Week 1-2: Core Integration
+
 **Developer Tasks:**
+
 1. Register as AWS Marketplace seller
 2. Set up SNS topic and IAM roles
 3. Implement `ResolveCustomer` API call
@@ -118,7 +135,9 @@ To list Halogate's free tools (PII Scanner and Hash Verifier) on AWS Marketplace
 **Deliverable:** Working AWS Marketplace integration in development
 
 ### Week 3: Testing & Documentation
+
 **QA Tasks:**
+
 1. Test in AWS Marketplace sandbox
 2. Create architecture diagram
 3. Write product descriptions
@@ -129,7 +148,9 @@ To list Halogate's free tools (PII Scanner and Hash Verifier) on AWS Marketplace
 **Deliverable:** Ready for AWS Marketplace submission
 
 ### Week 4: Submission & Go-Live
+
 **Launch Tasks:**
+
 1. Submit product listing to AWS Marketplace
 2. Wait for AI-powered review (30 minutes - 3 days)
 3. Address any feedback from AWS
@@ -144,6 +165,7 @@ To list Halogate's free tools (PII Scanner and Hash Verifier) on AWS Marketplace
 ## Pricing Strategy (Free Tier)
 
 ### Option 1: Fully Free (Recommended for Lead Generation)
+
 ```
 Pricing Dimensions:
 - Free Tier: $0.00/month
@@ -156,6 +178,7 @@ Pricing Dimensions:
 **Cons:** No direct revenue
 
 ### Option 2: Freemium with Upgrade Path
+
 ```
 Pricing Dimensions:
 - Free Tier: $0.00/month
@@ -179,6 +202,7 @@ Pricing Dimensions:
 ## Key AWS Marketplace Benefits
 
 ### For Halogate:
+
 1. **Procurement Simplification:** Enterprise buyers can use existing AWS contracts
 2. **Discoverability:** Listed in AWS Marketplace catalog (millions of users)
 3. **Trust Signal:** AWS Marketplace badge builds credibility
@@ -186,6 +210,7 @@ Pricing Dimensions:
 5. **Co-Sell Opportunities:** AWS sales team can recommend your product
 
 ### For Buyers:
+
 1. **No Credit Card Required:** Use existing AWS billing
 2. **Consolidated Invoicing:** One AWS bill
 3. **AWS Credits:** Can use AWS credits for paid tiers
@@ -197,6 +222,7 @@ Pricing Dimensions:
 ## Competitive Analysis
 
 ### Current Free Security Tools on AWS Marketplace:
+
 - **Amazon Inspector:** 15-day free trial for vulnerability scanning
 - **AWS Security Hub:** 30-day free trial for compliance monitoring
 - **Third-party free tiers:** Limited (most are paid with trials)
@@ -208,18 +234,21 @@ Pricing Dimensions:
 ## Success Metrics (First 90 Days)
 
 ### Lead Generation:
+
 - **Target:** 500 AWS Marketplace subscriptions
 - **Conversion:** 10% email capture rate = 50 leads
 - **Qualification:** 20% qualified leads = 10 sales opportunities
 - **Close:** 20% close rate = 2 customers ($300K ARR)
 
 ### Usage Metrics:
+
 - Total scans performed
 - Total hash verifications
 - Average scans per user
 - User retention (7-day, 30-day)
 
 ### Marketing Impact:
+
 - AWS Marketplace impressions
 - Product page views
 - Click-through rate to landing page
@@ -230,21 +259,25 @@ Pricing Dimensions:
 ## Risks & Mitigations
 
 ### Risk 1: AWS Marketplace Rejection
+
 **Likelihood:** Low (if requirements met)
 **Impact:** High (delays launch)
 **Mitigation:** Follow checklist precisely, test in sandbox, work with AWS Marketplace Seller Operations during testing
 
 ### Risk 2: Low Adoption
+
 **Likelihood:** Medium
 **Impact:** Medium (low lead generation)
 **Mitigation:** Cross-promote on LinkedIn, Hacker News, and main Halogate website. Use AWS Marketplace badge as trust signal.
 
 ### Risk 3: Technical Integration Issues
+
 **Likelihood:** Medium
 **Impact:** Medium (delays, bugs)
 **Mitigation:** Allocate 3 weeks for development + testing. Use AWS SaaS quickstart templates. Test thoroughly in sandbox.
 
 ### Risk 4: Support Burden
+
 **Likelihood:** Low (free tools have lower expectations)
 **Impact:** Low
 **Mitigation:** Create comprehensive documentation, FAQs, and self-service help. Set clear expectations for free tier support.
@@ -254,6 +287,7 @@ Pricing Dimensions:
 ## Next Steps
 
 ### Immediate (This Week):
+
 1. ✅ ~~Research AWS Marketplace requirements~~ (COMPLETE)
 2. Review this assessment with stakeholders
 3. Decide: Proceed with AWS Marketplace integration? (Yes/No)
@@ -261,12 +295,14 @@ Pricing Dimensions:
 5. If no: Document reasons and revisit in Q2 2026
 
 ### Short-term (Weeks 2-4):
+
 1. Implement AWS Marketplace API integration
 2. Create marketplace registration flow
 3. Prepare listing materials (screenshots, descriptions, legal docs)
 4. Test in AWS Marketplace sandbox
 
 ### Medium-term (Month 2):
+
 1. Submit product listing
 2. Address AWS feedback
 3. Go live on AWS Marketplace

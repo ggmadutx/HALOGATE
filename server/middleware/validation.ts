@@ -206,14 +206,7 @@ export const updatePolicySchema = createPolicySchema.partial();
 export const createUserSchema = z.object({
   email: emailSchema,
   name: z.string().min(2).max(100),
-  role: z.enum([
-    "admin",
-    "compliance_officer",
-    "auditor",
-    "viewer",
-    "dpo",
-    "privacy_manager",
-  ]),
+  role: z.enum(["admin", "compliance_officer", "auditor", "viewer", "dpo", "privacy_manager"]),
   orgId: z.number().int().positive(),
 });
 
@@ -241,10 +234,16 @@ const vendorBaseSchema = z.object({
   certifications: z.array(z.string().max(100)).optional(),
   contractStartDate: z.coerce.date().optional(),
   contractEndDate: z.coerce.date().optional(),
-  contractValue: z.string().regex(/^\d+(\.\d{1,2})?$/).optional(),
+  contractValue: z
+    .string()
+    .regex(/^\d+(\.\d{1,2})?$/)
+    .optional(),
   slaResponseTimeHours: z.number().int().min(1).max(720).optional(),
   slaResolutionTimeHours: z.number().int().min(1).max(2160).optional(),
-  slaUptimePercentage: z.string().regex(/^\d{1,3}(\.\d{1,2})?$/).optional(),
+  slaUptimePercentage: z
+    .string()
+    .regex(/^\d{1,3}(\.\d{1,2})?$/)
+    .optional(),
 });
 
 export const vendorCreateSchema = vendorBaseSchema.refine(
@@ -254,7 +253,7 @@ export const vendorCreateSchema = vendorBaseSchema.refine(
     }
     return true;
   },
-  { message: "Contract end date must be after start date", path: ["contractEndDate"] }
+  { message: "Contract end date must be after start date", path: ["contractEndDate"] },
 );
 
 export const vendorUpdateSchema = vendorBaseSchema.partial();
@@ -271,7 +270,9 @@ export const riskAssessmentSchema = z.object({
 });
 
 export const controlUpdateSchema = z.object({
-  status: z.enum(["not_implemented", "partially_implemented", "implemented", "not_applicable"]).optional(),
+  status: z
+    .enum(["not_implemented", "partially_implemented", "implemented", "not_applicable"])
+    .optional(),
   implementationNotes: z.string().max(5000).optional(),
   evidenceDescription: z.string().max(2000).optional(),
   assignedTo: z.string().max(200).optional(),
@@ -293,18 +294,24 @@ export const incidentCreateSchema = z.object({
 export const incidentUpdateSchema = incidentCreateSchema.partial();
 
 export const agentThresholdsSchema = z.object({
-  breach_sentinel: z.object({
-    maxUnresolvedIncidents: z.number().int().min(1).max(100).optional(),
-    criticalSeverityThreshold: z.number().int().min(1).max(50).optional(),
-  }).optional(),
-  risk_assessment: z.object({
-    maxHighRiskItems: z.number().int().min(1).max(100).optional(),
-    assessmentStaleDays: z.number().int().min(1).max(365).optional(),
-  }).optional(),
-  control_drift: z.object({
-    maxDriftedControls: z.number().int().min(1).max(100).optional(),
-    complianceThresholdPercent: z.number().min(0).max(100).optional(),
-  }).optional(),
+  breach_sentinel: z
+    .object({
+      maxUnresolvedIncidents: z.number().int().min(1).max(100).optional(),
+      criticalSeverityThreshold: z.number().int().min(1).max(50).optional(),
+    })
+    .optional(),
+  risk_assessment: z
+    .object({
+      maxHighRiskItems: z.number().int().min(1).max(100).optional(),
+      assessmentStaleDays: z.number().int().min(1).max(365).optional(),
+    })
+    .optional(),
+  control_drift: z
+    .object({
+      maxDriftedControls: z.number().int().min(1).max(100).optional(),
+      complianceThresholdPercent: z.number().min(0).max(100).optional(),
+    })
+    .optional(),
 });
 
 export const billingAccountSchema = z.object({

@@ -20,14 +20,14 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue
+  SelectValue,
 } from "@/components/ui/select";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
@@ -48,7 +48,7 @@ import {
   ShieldAlert,
   ArrowRight,
   Globe,
-  Briefcase
+  Briefcase,
 } from "lucide-react";
 import { Link } from "wouter";
 import { format } from "date-fns";
@@ -151,7 +151,7 @@ export default function OrganizationsManagement() {
     subscriptionTier: "essentials",
     description: "",
     jurisdictions: [],
-    regulations: []
+    regulations: [],
   });
 
   const {
@@ -160,10 +160,10 @@ export default function OrganizationsManagement() {
     isError,
     error,
     refetch,
-    isFetching
+    isFetching,
   } = useQuery<{ data: TenantSummary[]; pagination: { total: number } }>({
     queryKey: ["/api/platform/tenants"],
-    staleTime: 30000
+    staleTime: 30000,
   });
 
   const organizations = organizationsResponse?.data || [];
@@ -178,17 +178,20 @@ export default function OrganizationsManagement() {
       });
     },
     onSuccess: () => {
-      toast({ title: "Organization Created", description: "The organization has been mapped and initialized." });
+      toast({
+        title: "Organization Created",
+        description: "The organization has been mapped and initialized.",
+      });
       setCreateDialogOpen(false);
       queryClient.invalidateQueries({ queryKey: ["/api/platform/tenants"] });
-    }
+    },
   });
 
   // Scroll the deep-linked tenant card into view once the list loads.
   const scrolledRef = useRef<string | null>(null);
   useEffect(() => {
     if (!deepLinkTenantId || scrolledRef.current === deepLinkTenantId) return;
-    if (!organizations.some(o => o.id === deepLinkTenantId)) return;
+    if (!organizations.some((o) => o.id === deepLinkTenantId)) return;
     scrolledRef.current = deepLinkTenantId;
     requestAnimationFrame(() => {
       const el = document.querySelector(`[data-testid="card-org-${deepLinkTenantId}"]`);
@@ -201,8 +204,8 @@ export default function OrganizationsManagement() {
   // (server enforces tenant access) so staff land on the concrete record
   // without an extra navigation step.
   const matchedOrg = useMemo(
-    () => (deepLinkTenantId ? organizations.find(o => o.id === deepLinkTenantId) : undefined),
-    [organizations, deepLinkTenantId]
+    () => (deepLinkTenantId ? organizations.find((o) => o.id === deepLinkTenantId) : undefined),
+    [organizations, deepLinkTenantId],
   );
 
   const [vendorDialogOpen, setVendorDialogOpen] = useState(false);
@@ -222,23 +225,32 @@ export default function OrganizationsManagement() {
     contactEmail?: string;
     description?: string;
   };
-  const { data: vendorRecord, isLoading: vendorLoading, isError: vendorError } = useQuery<VendorRecord>({
+  const {
+    data: vendorRecord,
+    isLoading: vendorLoading,
+    isError: vendorError,
+  } = useQuery<VendorRecord>({
     queryKey: ["/api/vendors", deepLinkVendorId, "tenant", deepLinkTenantId],
     enabled: vendorDialogOpen && !!deepLinkVendorId && !!deepLinkTenantId,
     queryFn: async () => {
-      const res = await fetch(`/api/vendors/${deepLinkVendorId}?tenantId=${encodeURIComponent(deepLinkTenantId!)}`, { credentials: "include" });
+      const res = await fetch(
+        `/api/vendors/${deepLinkVendorId}?tenantId=${encodeURIComponent(deepLinkTenantId!)}`,
+        { credentials: "include" },
+      );
       if (!res.ok) throw new Error(`${res.status}: ${res.statusText}`);
       return res.json();
     },
   });
 
-  const filteredOrgs = organizations.filter(org => {
+  const filteredOrgs = organizations.filter((org) => {
     if (deepLinkTenantId && org.id !== deepLinkTenantId) return false;
-    const matchesSearch = !searchQuery || 
+    const matchesSearch =
+      !searchQuery ||
       org.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       org.industry?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesTier = tierFilter === "all" || org.subscriptionTier === tierFilter;
-    const matchesStatus = statusFilter === "all" || 
+    const matchesStatus =
+      statusFilter === "all" ||
       (statusFilter === "active" && org.onboardingCompleted) ||
       (statusFilter === "onboarding" && !org.onboardingCompleted);
     return matchesSearch && matchesTier && matchesStatus;
@@ -249,17 +261,27 @@ export default function OrganizationsManagement() {
       {/* Header & Stats Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-2xl font-black text-foreground tracking-tight">Organization <span className="text-primary">Ecosystem</span></h1>
-          <p className="text-muted-foreground mt-1">Holistic multi-tenant management and risk oversight.</p>
+          <h1 className="text-2xl font-black text-foreground tracking-tight">
+            Organization <span className="text-primary">Ecosystem</span>
+          </h1>
+          <p className="text-muted-foreground mt-1">
+            Holistic multi-tenant management and risk oversight.
+          </p>
         </div>
         <div className="flex items-center gap-3">
-          <Button 
+          <Button
             onClick={() => setCreateDialogOpen(true)}
             className="rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all font-bold"
           >
             <Plus className="h-4 w-4 mr-2" /> Provision Tenant
           </Button>
-          <Button variant="outline" size="icon" className="rounded-xl" onClick={() => refetch()} disabled={isFetching}>
+          <Button
+            variant="outline"
+            size="icon"
+            className="rounded-xl"
+            onClick={() => refetch()}
+            disabled={isFetching}
+          >
             <RefreshCw className={cn("h-4 w-4", isFetching && "animate-spin")} />
           </Button>
         </div>
@@ -282,7 +304,9 @@ export default function OrganizationsManagement() {
               </p>
             </div>
           </div>
-          <Link href={`/halogate-admin/customer-health?org=${deepLinkTenantId}&vendor=${deepLinkVendorId}`}>
+          <Link
+            href={`/halogate-admin/customer-health?org=${deepLinkTenantId}&vendor=${deepLinkVendorId}`}
+          >
             <Button size="sm" variant="outline" data-testid="button-open-vendor">
               Open vendor in Intelligence Feed
             </Button>
@@ -307,7 +331,11 @@ export default function OrganizationsManagement() {
           </SelectTrigger>
           <SelectContent className="glass-panel">
             <SelectItem value="all">Every Tier</SelectItem>
-            {SUBSCRIPTION_TIERS.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+            {SUBSCRIPTION_TIERS.map((t) => (
+              <SelectItem key={t.value} value={t.value}>
+                {t.label}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -320,7 +348,10 @@ export default function OrganizationsManagement() {
             <SelectItem value="onboarding">In Onboarding</SelectItem>
           </SelectContent>
         </Select>
-        <Badge variant="outline" className="ml-auto border-border text-muted-foreground/50 font-mono tracking-tighter">
+        <Badge
+          variant="outline"
+          className="ml-auto border-border text-muted-foreground/50 font-mono tracking-tighter"
+        >
           TOTAL_NODES: {organizations.length}
         </Badge>
       </div>
@@ -328,19 +359,41 @@ export default function OrganizationsManagement() {
       {/* Main Grid View */}
       {isLoading ? (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-64 w-full rounded-2xl bg-muted/20" />)}
+          {[...Array(6)].map((_, i) => (
+            <Skeleton key={i} className="h-64 w-full rounded-2xl bg-muted/20" />
+          ))}
         </div>
       ) : filteredOrgs.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center glass-panel rounded-3xl">
           <Building2 className="h-16 w-16 text-muted-foreground/20 mb-4" />
           <h3 className="text-xl font-bold text-muted-foreground">No Tenants Found</h3>
-          <p className="text-muted-foreground max-w-sm mt-2">No organizations match your current ecosystem filters.</p>
-          <Button variant="ghost" onClick={() => { setSearchQuery(""); setTierFilter("all"); setStatusFilter("all"); }} className="mt-4 text-primary">Reset Filters</Button>
+          <p className="text-muted-foreground max-w-sm mt-2">
+            No organizations match your current ecosystem filters.
+          </p>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setSearchQuery("");
+              setTierFilter("all");
+              setStatusFilter("all");
+            }}
+            className="mt-4 text-primary"
+          >
+            Reset Filters
+          </Button>
         </div>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filteredOrgs.map((org) => (
-            <PremiumCard key={org.id} glow={org.onboardingCompleted === false} className={cn("group", deepLinkTenantId === org.id && "ring-2 ring-amber-500 shadow-lg")} data-testid={`card-org-${org.id}`}>
+            <PremiumCard
+              key={org.id}
+              glow={org.onboardingCompleted === false}
+              className={cn(
+                "group",
+                deepLinkTenantId === org.id && "ring-2 ring-amber-500 shadow-lg",
+              )}
+              data-testid={`card-org-${org.id}`}
+            >
               <PremiumCardHeader className="pb-2">
                 <div className="flex justify-between items-start">
                   <div className="space-y-1">
@@ -353,7 +406,11 @@ export default function OrganizationsManagement() {
                   </div>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground/50 hover:text-foreground">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-muted-foreground/50 hover:text-foreground"
+                      >
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
@@ -387,18 +444,35 @@ export default function OrganizationsManagement() {
               <PremiumCardContent className="pt-4 space-y-6">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <p className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">Subscription</p>
-                    <Badge variant="outline" className="capitalize border-primary/20 bg-primary/5 text-primary text-[10px]">
+                    <p className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">
+                      Subscription
+                    </p>
+                    <Badge
+                      variant="outline"
+                      className="capitalize border-primary/20 bg-primary/5 text-primary text-[10px]"
+                    >
                       {org.subscriptionTier || "Essentials"}
                     </Badge>
                   </div>
                   <div className="space-y-1 text-right">
-                    <p className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">Operational Status</p>
+                    <p className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">
+                      Operational Status
+                    </p>
                     <div className="flex items-center justify-end gap-2">
-                       <span className={cn("text-[10px] font-bold uppercase tracking-widest", org.onboardingCompleted ? "text-emerald-400" : "text-amber-400")}>
+                      <span
+                        className={cn(
+                          "text-[10px] font-bold uppercase tracking-widest",
+                          org.onboardingCompleted ? "text-emerald-400" : "text-amber-400",
+                        )}
+                      >
                         {org.onboardingCompleted ? "Synchronized" : "Initializing"}
-                       </span>
-                       <div className={cn("h-1.5 w-1.5 rounded-full", org.onboardingCompleted ? "bg-emerald-400" : "bg-amber-400 animate-pulse")} />
+                      </span>
+                      <div
+                        className={cn(
+                          "h-1.5 w-1.5 rounded-full",
+                          org.onboardingCompleted ? "bg-emerald-400" : "bg-amber-400 animate-pulse",
+                        )}
+                      />
                     </div>
                   </div>
                 </div>
@@ -412,14 +486,18 @@ export default function OrganizationsManagement() {
                       {org.riskScore != null ? `${org.riskScore}%` : "—"}
                     </span>
                   </div>
-                  <GlassyProgress value={org.riskScore ?? 0} size="sm" color={(org.riskScore ?? 0) > 50 ? "hsl(var(--destructive))" : undefined} />
+                  <GlassyProgress
+                    value={org.riskScore ?? 0}
+                    size="sm"
+                    color={(org.riskScore ?? 0) > 50 ? "hsl(var(--destructive))" : undefined}
+                  />
                 </div>
 
                 <div className="flex items-center justify-between text-[10px] text-muted-foreground/50 font-medium">
                   <div className="flex items-center gap-1">
                     <Globe className="h-3 w-3" /> {org.headquarters || "Global/Remote"}
                   </div>
-                  <div>ID: {org.id.split('-')[0]}...</div>
+                  <div>ID: {org.id.split("-")[0]}...</div>
                 </div>
               </PremiumCardContent>
               <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-primary/0 to-transparent group-hover:via-primary/50 transition-all duration-700" />
@@ -432,38 +510,70 @@ export default function OrganizationsManagement() {
       <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
         <DialogContent className="glass-panel border-border max-w-xl text-foreground">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-black">Provision New <span className="text-primary">Tenant</span></DialogTitle>
+            <DialogTitle className="text-2xl font-black">
+              Provision New <span className="text-primary">Tenant</span>
+            </DialogTitle>
             <DialogDescription className="text-muted-foreground">
-              Initialize a new organization cluster. Governance and billing profiles will be generated automatically.
+              Initialize a new organization cluster. Governance and billing profiles will be
+              generated automatically.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={(e) => { e.preventDefault(); createOrgMutation.mutate(formData); }}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              createOrgMutation.mutate(formData);
+            }}
+          >
             <div className="space-y-6 py-6">
               <div className="space-y-2">
-                <Label className="text-[10px] font-bold uppercase tracking-widest text-primary">Identity</Label>
-                <Input 
-                  placeholder="Organization Legal Name" 
+                <Label className="text-[10px] font-bold uppercase tracking-widest text-primary">
+                  Identity
+                </Label>
+                <Input
+                  placeholder="Organization Legal Name"
                   className="bg-muted/20 border-border rounded-xl h-12 text-lg"
                   value={formData.name}
-                  onChange={e => setFormData({...formData, name: e.target.value})}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">Market Sector</Label>
-                  <Select value={formData.industry} onValueChange={v => setFormData({...formData, industry: v})}>
-                    <SelectTrigger className="bg-muted/20 border-border rounded-xl h-12"><SelectValue placeholder="Select" /></SelectTrigger>
+                  <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
+                    Market Sector
+                  </Label>
+                  <Select
+                    value={formData.industry}
+                    onValueChange={(v) => setFormData({ ...formData, industry: v })}
+                  >
+                    <SelectTrigger className="bg-muted/20 border-border rounded-xl h-12">
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
                     <SelectContent className="glass-panel text-foreground">
-                      {INDUSTRIES.map(i => <SelectItem key={i.value} value={i.value}>{i.label}</SelectItem>)}
+                      {INDUSTRIES.map((i) => (
+                        <SelectItem key={i.value} value={i.value}>
+                          {i.label}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">Service tier</Label>
-                  <Select value={formData.subscriptionTier} onValueChange={v => setFormData({...formData, subscriptionTier: v})}>
-                    <SelectTrigger className="bg-muted/20 border-border rounded-xl h-12"><SelectValue placeholder="Essentials" /></SelectTrigger>
+                  <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
+                    Service tier
+                  </Label>
+                  <Select
+                    value={formData.subscriptionTier}
+                    onValueChange={(v) => setFormData({ ...formData, subscriptionTier: v })}
+                  >
+                    <SelectTrigger className="bg-muted/20 border-border rounded-xl h-12">
+                      <SelectValue placeholder="Essentials" />
+                    </SelectTrigger>
                     <SelectContent className="glass-panel text-foreground">
-                      {SUBSCRIPTION_TIERS.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+                      {SUBSCRIPTION_TIERS.map((t) => (
+                        <SelectItem key={t.value} value={t.value}>
+                          {t.label}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -471,45 +581,65 @@ export default function OrganizationsManagement() {
 
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">Jurisdictional Reach</Label>
+                  <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
+                    Jurisdictional Reach
+                  </Label>
                   <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-black/20 border border-border/50">
                     {AVAILABLE_JURISDICTIONS.map((j) => (
                       <div key={j.id} className="flex items-center space-x-2">
-                        <Checkbox 
-                          id={`jur-${j.id}`} 
+                        <Checkbox
+                          id={`jur-${j.id}`}
                           checked={formData.jurisdictions.includes(j.id)}
                           onCheckedChange={(checked) => {
                             if (checked) {
-                              setFormData(prev => ({ ...prev, jurisdictions: [...prev.jurisdictions, j.id] }));
+                              setFormData((prev) => ({
+                                ...prev,
+                                jurisdictions: [...prev.jurisdictions, j.id],
+                              }));
                             } else {
-                              setFormData(prev => ({ ...prev, jurisdictions: prev.jurisdictions.filter(id => id !== j.id) }));
+                              setFormData((prev) => ({
+                                ...prev,
+                                jurisdictions: prev.jurisdictions.filter((id) => id !== j.id),
+                              }));
                             }
                           }}
                         />
-                        <Label htmlFor={`jur-${j.id}`} className="text-xs">{j.label}</Label>
+                        <Label htmlFor={`jur-${j.id}`} className="text-xs">
+                          {j.label}
+                        </Label>
                       </div>
                     ))}
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">Regulatory Frameworks</Label>
+                  <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
+                    Regulatory Frameworks
+                  </Label>
                   <ScrollArea className="h-32 p-3 rounded-xl bg-black/20 border border-border/50">
                     <div className="grid grid-cols-2 gap-2">
                       {AVAILABLE_REGULATIONS.map((r) => (
                         <div key={r.id} className="flex items-center space-x-2">
-                          <Checkbox 
-                            id={`reg-${r.id}`} 
+                          <Checkbox
+                            id={`reg-${r.id}`}
                             checked={formData.regulations.includes(r.id)}
                             onCheckedChange={(checked) => {
                               if (checked) {
-                                setFormData(prev => ({ ...prev, regulations: [...prev.regulations, r.id] }));
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  regulations: [...prev.regulations, r.id],
+                                }));
                               } else {
-                                setFormData(prev => ({ ...prev, regulations: prev.regulations.filter(id => id !== r.id) }));
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  regulations: prev.regulations.filter((id) => id !== r.id),
+                                }));
                               }
                             }}
                           />
-                          <Label htmlFor={`reg-${r.id}`} className="text-xs">{r.label}</Label>
+                          <Label htmlFor={`reg-${r.id}`} className="text-xs">
+                            {r.label}
+                          </Label>
                         </div>
                       ))}
                     </div>
@@ -518,8 +648,19 @@ export default function OrganizationsManagement() {
               </div>
             </div>
             <DialogFooter>
-              <Button type="button" variant="ghost" onClick={() => setCreateDialogOpen(false)} className="text-muted-foreground/50">Abort</Button>
-              <Button type="submit" disabled={createOrgMutation.isPending} className="rounded-xl px-8 font-bold">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setCreateDialogOpen(false)}
+                className="text-muted-foreground/50"
+              >
+                Abort
+              </Button>
+              <Button
+                type="submit"
+                disabled={createOrgMutation.isPending}
+                className="rounded-xl px-8 font-bold"
+              >
                 {createOrgMutation.isPending ? "Provisioning System..." : "Initialize Cluster"}
               </Button>
             </DialogFooter>
@@ -531,31 +672,69 @@ export default function OrganizationsManagement() {
           <DialogHeader>
             <DialogTitle>{vendorRecord?.name || "Vendor record"}</DialogTitle>
             <DialogDescription>
-              {matchedOrg ? <>Tenant: {matchedOrg.name || matchedOrg.id}</> : deepLinkTenantId ? <>Tenant: <span className="font-mono text-xs">{deepLinkTenantId}</span></> : "Vendor detail"}
+              {matchedOrg ? (
+                <>Tenant: {matchedOrg.name || matchedOrg.id}</>
+              ) : deepLinkTenantId ? (
+                <>
+                  Tenant: <span className="font-mono text-xs">{deepLinkTenantId}</span>
+                </>
+              ) : (
+                "Vendor detail"
+              )}
             </DialogDescription>
           </DialogHeader>
-          {vendorLoading && <div className="py-6 text-sm text-muted-foreground">Loading vendor…</div>}
-          {vendorError && <div className="py-6 text-sm text-destructive">Could not load this vendor. It may belong to a different tenant or have been removed.</div>}
+          {vendorLoading && (
+            <div className="py-6 text-sm text-muted-foreground">Loading vendor…</div>
+          )}
+          {vendorError && (
+            <div className="py-6 text-sm text-destructive">
+              Could not load this vendor. It may belong to a different tenant or have been removed.
+            </div>
+          )}
           {vendorRecord && (
             <div className="space-y-2 text-sm">
-              {vendorRecord.category && <div><span className="font-medium">Category: </span>{vendorRecord.category}</div>}
-              {vendorRecord.riskLevel && <div><span className="font-medium">Risk: </span>{vendorRecord.riskLevel}</div>}
-              {vendorRecord.contactEmail && <div><span className="font-medium">Contact: </span>{vendorRecord.contactEmail}</div>}
-              {vendorRecord.description && <p className="text-muted-foreground">{vendorRecord.description}</p>}
-              <div className="text-xs text-muted-foreground font-mono pt-2">ID: {vendorRecord.id}</div>
+              {vendorRecord.category && (
+                <div>
+                  <span className="font-medium">Category: </span>
+                  {vendorRecord.category}
+                </div>
+              )}
+              {vendorRecord.riskLevel && (
+                <div>
+                  <span className="font-medium">Risk: </span>
+                  {vendorRecord.riskLevel}
+                </div>
+              )}
+              {vendorRecord.contactEmail && (
+                <div>
+                  <span className="font-medium">Contact: </span>
+                  {vendorRecord.contactEmail}
+                </div>
+              )}
+              {vendorRecord.description && (
+                <p className="text-muted-foreground">{vendorRecord.description}</p>
+              )}
+              <div className="text-xs text-muted-foreground font-mono pt-2">
+                ID: {vendorRecord.id}
+              </div>
             </div>
           )}
           <DialogFooter>
             {deepLinkTenantId && (
-              <Link href={`/halogate-admin/customer-health?org=${deepLinkTenantId}&vendor=${deepLinkVendorId}`}>
-                <Button variant="outline" data-testid="button-vendor-intelligence">Open in Intelligence Feed</Button>
+              <Link
+                href={`/halogate-admin/customer-health?org=${deepLinkTenantId}&vendor=${deepLinkVendorId}`}
+              >
+                <Button variant="outline" data-testid="button-vendor-intelligence">
+                  Open in Intelligence Feed
+                </Button>
               </Link>
             )}
-            <Button onClick={() => setVendorDialogOpen(false)} data-testid="button-close-vendor">Close</Button>
+            <Button onClick={() => setVendorDialogOpen(false)} data-testid="button-close-vendor">
+              Close
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
   );
 }
-

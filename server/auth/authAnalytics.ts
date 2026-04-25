@@ -33,48 +33,48 @@
  * - server/routes/authDashboard.ts - Admin dashboard APIs
  */
 
-import { db } from '../db';
-import { sql } from 'drizzle-orm';
-import { logger } from '../logger';
-import crypto from 'crypto';
+import { db } from "../db";
+import { sql } from "drizzle-orm";
+import { logger } from "../logger";
+import crypto from "crypto";
 
 /**
  * Authentication event types
  */
 export enum AuthEventType {
   // Login events
-  LOGIN_SUCCESS = 'login_success',
-  LOGIN_FAILURE = 'login_failure',
-  LOGIN_MFA_REQUIRED = 'login_mfa_required',
+  LOGIN_SUCCESS = "login_success",
+  LOGIN_FAILURE = "login_failure",
+  LOGIN_MFA_REQUIRED = "login_mfa_required",
 
   // SSO events
-  SSO_LOGIN_SUCCESS = 'sso_login_success',
-  SSO_LOGIN_FAILURE = 'sso_login_failure',
-  SSO_JIT_PROVISION = 'sso_jit_provision',
+  SSO_LOGIN_SUCCESS = "sso_login_success",
+  SSO_LOGIN_FAILURE = "sso_login_failure",
+  SSO_JIT_PROVISION = "sso_jit_provision",
 
   // Token events
-  TOKEN_REFRESH_SUCCESS = 'token_refresh_success',
-  TOKEN_REFRESH_FAILURE = 'token_refresh_failure',
-  TOKEN_EXPIRED = 'token_expired',
+  TOKEN_REFRESH_SUCCESS = "token_refresh_success",
+  TOKEN_REFRESH_FAILURE = "token_refresh_failure",
+  TOKEN_EXPIRED = "token_expired",
 
   // Logout events
-  LOGOUT = 'logout',
-  SSO_LOGOUT = 'sso_logout',
+  LOGOUT = "logout",
+  SSO_LOGOUT = "sso_logout",
 
   // Password events
-  PASSWORD_RESET_REQUESTED = 'password_reset_requested',
-  PASSWORD_RESET_COMPLETED = 'password_reset_completed',
-  PASSWORD_CHANGE = 'password_change',
+  PASSWORD_RESET_REQUESTED = "password_reset_requested",
+  PASSWORD_RESET_COMPLETED = "password_reset_completed",
+  PASSWORD_CHANGE = "password_change",
 
   // Security events
-  ACCOUNT_LOCKOUT = 'account_lockout',
-  SUSPICIOUS_ACTIVITY = 'suspicious_activity',
-  INVALID_TOKEN = 'invalid_token',
-  BRUTE_FORCE_DETECTED = 'brute_force_detected',
+  ACCOUNT_LOCKOUT = "account_lockout",
+  SUSPICIOUS_ACTIVITY = "suspicious_activity",
+  INVALID_TOKEN = "invalid_token",
+  BRUTE_FORCE_DETECTED = "brute_force_detected",
 
   // Configuration events
-  SSO_CONFIGURED = 'sso_configured',
-  SSO_DISABLED = 'sso_disabled',
+  SSO_CONFIGURED = "sso_configured",
+  SSO_DISABLED = "sso_disabled",
 }
 
 /**
@@ -88,7 +88,7 @@ export interface AuthEvent {
   ipAddress?: string;
   userAgent?: string;
   authMethod?: string;
-  ssoProvider?: 'okta' | 'azure_ad' | 'google_workspace' | 'custom';
+  ssoProvider?: "okta" | "azure_ad" | "google_workspace" | "custom";
   success: boolean;
   errorMessage?: string;
   metadata?: Record<string, any>;
@@ -98,7 +98,7 @@ export interface AuthEvent {
 /**
  * Analytics time range
  */
-export type TimeRange = '24h' | '7d' | '30d' | '90d' | 'custom';
+export type TimeRange = "24h" | "7d" | "30d" | "90d" | "custom";
 
 /**
  * Authentication Analytics Service
@@ -121,12 +121,10 @@ export class AuthAnalyticsService {
   async trackEvent(event: AuthEvent): Promise<void> {
     try {
       // Hash IP address for privacy (PII minimization)
-      const hashedIp = event.ipAddress
-        ? this.hashIpAddress(event.ipAddress)
-        : undefined;
+      const hashedIp = event.ipAddress ? this.hashIpAddress(event.ipAddress) : undefined;
 
       // Log event (will be stored in logs)
-      logger.info('[AuthAnalytics] Event tracked', {
+      logger.info("[AuthAnalytics] Event tracked", {
         type: event.type,
         userId: event.userId,
         email: event.email ? this.maskEmail(event.email) : undefined,
@@ -145,7 +143,7 @@ export class AuthAnalyticsService {
         await this.checkForSuspiciousActivity(event);
       }
     } catch (error: any) {
-      logger.error('[AuthAnalytics] Failed to track event', {
+      logger.error("[AuthAnalytics] Failed to track event", {
         error: error.message,
         eventType: event.type,
       });
@@ -155,18 +153,26 @@ export class AuthAnalyticsService {
   private getTimeRangeCutoff(timeRange: TimeRange): Date {
     const now = new Date();
     switch (timeRange) {
-      case '24h': return new Date(now.getTime() - 24 * 60 * 60 * 1000);
-      case '7d': return new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-      case '30d': return new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-      case '90d': return new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
-      default: return new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+      case "24h":
+        return new Date(now.getTime() - 24 * 60 * 60 * 1000);
+      case "7d":
+        return new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+      case "30d":
+        return new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+      case "90d":
+        return new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
+      default:
+        return new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     }
   }
 
   /**
    * Get authentication statistics for time range
    */
-  async getAuthStats(orgProfileId: string, timeRange: TimeRange = '7d'): Promise<{
+  async getAuthStats(
+    orgProfileId: string,
+    timeRange: TimeRange = "7d",
+  ): Promise<{
     totalLogins: number;
     successfulLogins: number;
     failedLogins: number;
@@ -192,11 +198,11 @@ export class AuthAnalyticsService {
         ${orgProfileId ? sql`AND org_profile_id = ${orgProfileId}` : sql``}
       `);
 
-      const row = (results.rows || [])[0] as any || {};
+      const row = ((results.rows || [])[0] as any) || {};
       const total = Number(row.total_logins || 0);
       const successful = Number(row.successful_logins || 0);
 
-      logger.info('[AuthAnalytics] Stats retrieved', {
+      logger.info("[AuthAnalytics] Stats retrieved", {
         orgProfileId,
         timeRange,
       });
@@ -213,7 +219,7 @@ export class AuthAnalyticsService {
         peakLoginHour: 9,
       };
     } catch (error: any) {
-      logger.error('[AuthAnalytics] Failed to get stats', {
+      logger.error("[AuthAnalytics] Failed to get stats", {
         error: error.message,
         orgProfileId,
       });
@@ -234,12 +240,15 @@ export class AuthAnalyticsService {
   /**
    * Get recent authentication events
    */
-  async getRecentEvents(orgProfileId: string, options: {
-    limit?: number;
-    eventType?: AuthEventType;
-    userId?: string;
-    onlyFailures?: boolean;
-  } = {}): Promise<AuthEvent[]> {
+  async getRecentEvents(
+    orgProfileId: string,
+    options: {
+      limit?: number;
+      eventType?: AuthEventType;
+      userId?: string;
+      onlyFailures?: boolean;
+    } = {},
+  ): Promise<AuthEvent[]> {
     try {
       const limit = options.limit || 50;
 
@@ -256,16 +265,18 @@ export class AuthAnalyticsService {
       `);
 
       const events: AuthEvent[] = ((results.rows || []) as any[]).map((row: any) => {
-        const action = row.action || '';
-        const details = row.details as Record<string, any> || {};
-        const isSuccess = !action.includes('fail') && !action.includes('error');
+        const action = row.action || "";
+        const details = (row.details as Record<string, any>) || {};
+        const isSuccess = !action.includes("fail") && !action.includes("error");
 
         let eventType = AuthEventType.LOGIN_SUCCESS;
-        if (action.includes('sso') && action.includes('fail')) eventType = AuthEventType.SSO_LOGIN_FAILURE;
-        else if (action.includes('sso')) eventType = AuthEventType.SSO_LOGIN_SUCCESS;
-        else if (action.includes('login_fail')) eventType = AuthEventType.LOGIN_FAILURE;
-        else if (action.includes('logout')) eventType = AuthEventType.LOGOUT;
-        else if (action.includes('password_reset')) eventType = AuthEventType.PASSWORD_RESET_REQUESTED;
+        if (action.includes("sso") && action.includes("fail"))
+          eventType = AuthEventType.SSO_LOGIN_FAILURE;
+        else if (action.includes("sso")) eventType = AuthEventType.SSO_LOGIN_SUCCESS;
+        else if (action.includes("login_fail")) eventType = AuthEventType.LOGIN_FAILURE;
+        else if (action.includes("logout")) eventType = AuthEventType.LOGOUT;
+        else if (action.includes("password_reset"))
+          eventType = AuthEventType.PASSWORD_RESET_REQUESTED;
 
         return {
           type: eventType,
@@ -274,7 +285,7 @@ export class AuthAnalyticsService {
           orgProfileId,
           ipAddress: row.ip_address || undefined,
           userAgent: row.user_agent || undefined,
-          authMethod: details.authMethod || (action.includes('sso') ? 'sso' : 'password'),
+          authMethod: details.authMethod || (action.includes("sso") ? "sso" : "password"),
           success: isSuccess,
           errorMessage: details.errorMessage || undefined,
           timestamp: new Date(row.created_at),
@@ -283,7 +294,7 @@ export class AuthAnalyticsService {
 
       return events;
     } catch (error: any) {
-      logger.error('[AuthAnalytics] Failed to get recent events', {
+      logger.error("[AuthAnalytics] Failed to get recent events", {
         error: error.message,
         orgProfileId,
       });
@@ -310,7 +321,7 @@ export class AuthAnalyticsService {
       `);
       const totalUsers = Number(((userResults.rows || [])[0] as any)?.total_users || 0);
 
-      const cutoff = this.getTimeRangeCutoff('30d');
+      const cutoff = this.getTimeRangeCutoff("30d");
       const ssoResults = await db.execute(sql`
         SELECT 
           COUNT(*) FILTER (WHERE action LIKE '%sso%') as sso_logins,
@@ -321,7 +332,7 @@ export class AuthAnalyticsService {
         ${orgProfileId ? sql`AND org_profile_id = ${orgProfileId}` : sql``}
       `);
 
-      const ssoRow = (ssoResults.rows || [])[0] as any || {};
+      const ssoRow = ((ssoResults.rows || [])[0] as any) || {};
       const ssoUsers = Number(ssoRow.sso_users || 0);
       const ssoLogins = Number(ssoRow.sso_logins || 0);
       const totalLogins = Number(ssoRow.total_logins || 0);
@@ -336,7 +347,7 @@ export class AuthAnalyticsService {
         ORDER BY cnt DESC
         LIMIT 1
       `);
-      const topProvider = ((providerResults.rows || [])[0] as any)?.provider || 'none';
+      const topProvider = ((providerResults.rows || [])[0] as any)?.provider || "none";
 
       return {
         totalUsers,
@@ -346,7 +357,7 @@ export class AuthAnalyticsService {
         topSsoProvider: topProvider,
       };
     } catch (error: any) {
-      logger.error('[AuthAnalytics] Failed to get SSO metrics', {
+      logger.error("[AuthAnalytics] Failed to get SSO metrics", {
         error: error.message,
         orgProfileId,
       });
@@ -355,7 +366,7 @@ export class AuthAnalyticsService {
         ssoEnabledUsers: 0,
         ssoAdoptionRate: 0,
         ssoLoginPercentage: 0,
-        topSsoProvider: 'none',
+        topSsoProvider: "none",
       };
     }
   }
@@ -363,20 +374,25 @@ export class AuthAnalyticsService {
   /**
    * Get security alerts
    */
-  async getSecurityAlerts(orgProfileId: string, options: {
-    severity?: 'low' | 'medium' | 'high' | 'critical';
-    unacknowledged?: boolean;
-    limit?: number;
-  } = {}): Promise<Array<{
-    id: string;
-    severity: 'low' | 'medium' | 'high' | 'critical';
-    type: string;
-    message: string;
-    timestamp: Date;
-    acknowledged: boolean;
-    userId?: string;
-    ipAddress?: string;
-  }>> {
+  async getSecurityAlerts(
+    orgProfileId: string,
+    options: {
+      severity?: "low" | "medium" | "high" | "critical";
+      unacknowledged?: boolean;
+      limit?: number;
+    } = {},
+  ): Promise<
+    Array<{
+      id: string;
+      severity: "low" | "medium" | "high" | "critical";
+      type: string;
+      message: string;
+      timestamp: Date;
+      acknowledged: boolean;
+      userId?: string;
+      ipAddress?: string;
+    }>
+  > {
     try {
       const limit = options.limit || 20;
       const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
@@ -396,14 +412,14 @@ export class AuthAnalyticsService {
 
       const alerts = ((results.rows || []) as any[]).map((row: any, idx: number) => {
         const failCount = Number(row.fail_count || 0);
-        let severity: 'low' | 'medium' | 'high' | 'critical' = 'medium';
-        if (failCount > 20) severity = 'critical';
-        else if (failCount > 10) severity = 'high';
+        let severity: "low" | "medium" | "high" | "critical" = "medium";
+        if (failCount > 20) severity = "critical";
+        else if (failCount > 10) severity = "high";
 
         return {
           id: `alert-bf-${idx + 1}`,
           severity,
-          type: 'brute_force',
+          type: "brute_force",
           message: `${failCount} failed login attempts from IP ${row.ip_address} in the last hour`,
           timestamp: new Date(row.latest_at),
           acknowledged: false,
@@ -413,12 +429,12 @@ export class AuthAnalyticsService {
       });
 
       if (options.severity) {
-        return alerts.filter(a => a.severity === options.severity);
+        return alerts.filter((a) => a.severity === options.severity);
       }
 
       return alerts;
     } catch (error: any) {
-      logger.error('[AuthAnalytics] Failed to get security alerts', {
+      logger.error("[AuthAnalytics] Failed to get security alerts", {
         error: error.message,
         orgProfileId,
       });
@@ -429,7 +445,10 @@ export class AuthAnalyticsService {
   /**
    * Get login failure analysis
    */
-  async getLoginFailureAnalysis(orgProfileId: string, timeRange: TimeRange = '7d'): Promise<{
+  async getLoginFailureAnalysis(
+    orgProfileId: string,
+    timeRange: TimeRange = "7d",
+  ): Promise<{
     totalFailures: number;
     failuresByReason: Record<string, number>;
     failuresByUser: Array<{ email: string; count: number }>;
@@ -460,7 +479,7 @@ export class AuthAnalyticsService {
       `);
       const failuresByReason: Record<string, number> = {};
       for (const row of (reasonResults.rows || []) as any[]) {
-        failuresByReason[row.reason || 'Unknown'] = Number(row.cnt || 0);
+        failuresByReason[row.reason || "Unknown"] = Number(row.cnt || 0);
       }
 
       const userResults = await db.execute(sql`
@@ -474,7 +493,7 @@ export class AuthAnalyticsService {
         LIMIT 10
       `);
       const failuresByUser = ((userResults.rows || []) as any[]).map((row: any) => ({
-        email: row.email || 'unknown',
+        email: row.email || "unknown",
         count: Number(row.cnt || 0),
       }));
 
@@ -490,7 +509,7 @@ export class AuthAnalyticsService {
         LIMIT 10
       `);
       const failuresByIp = ((ipResults.rows || []) as any[]).map((row: any) => ({
-        ipHash: row.ip_address ? this.hashIpAddress(row.ip_address) : 'unknown',
+        ipHash: row.ip_address ? this.hashIpAddress(row.ip_address) : "unknown",
         count: Number(row.cnt || 0),
       }));
 
@@ -516,7 +535,7 @@ export class AuthAnalyticsService {
         bruteForceAttempts,
       };
     } catch (error: any) {
-      logger.error('[AuthAnalytics] Failed to analyze failures', {
+      logger.error("[AuthAnalytics] Failed to analyze failures", {
         error: error.message,
         orgProfileId,
       });
@@ -533,7 +552,10 @@ export class AuthAnalyticsService {
   /**
    * Get session analytics
    */
-  async getSessionAnalytics(orgProfileId: string, timeRange: TimeRange = '7d'): Promise<{
+  async getSessionAnalytics(
+    orgProfileId: string,
+    timeRange: TimeRange = "7d",
+  ): Promise<{
     activeSessions: number;
     averageSessionDuration: number;
     longestSession: number;
@@ -558,7 +580,7 @@ export class AuthAnalyticsService {
         FROM user_sessions
         WHERE login_at >= ${cutoff}
       `);
-      const durationRow = (durationResult.rows || [])[0] as any || {};
+      const durationRow = ((durationResult.rows || [])[0] as any) || {};
       const avgDuration = Math.round(Number(durationRow.avg_duration || 3600));
       const maxDuration = Math.round(Number(durationRow.max_duration || 28800));
 
@@ -574,21 +596,24 @@ export class AuthAnalyticsService {
       const sessionsByBrowser: Record<string, number> = {};
 
       for (const row of (browserResult.rows || []) as any[]) {
-        const ua = (row.user_agent || '').toLowerCase();
+        const ua = (row.user_agent || "").toLowerCase();
         const cnt = Number(row.cnt || 0);
 
-        if (ua.includes('mobile') || ua.includes('android') || ua.includes('iphone')) {
+        if (ua.includes("mobile") || ua.includes("android") || ua.includes("iphone")) {
           sessionsByDevice.mobile += cnt;
-        } else if (ua.includes('tablet') || ua.includes('ipad')) {
+        } else if (ua.includes("tablet") || ua.includes("ipad")) {
           sessionsByDevice.tablet += cnt;
         } else {
           sessionsByDevice.desktop += cnt;
         }
 
-        if (ua.includes('chrome') && !ua.includes('edg')) sessionsByBrowser.chrome = (sessionsByBrowser.chrome || 0) + cnt;
-        else if (ua.includes('firefox')) sessionsByBrowser.firefox = (sessionsByBrowser.firefox || 0) + cnt;
-        else if (ua.includes('safari') && !ua.includes('chrome')) sessionsByBrowser.safari = (sessionsByBrowser.safari || 0) + cnt;
-        else if (ua.includes('edg')) sessionsByBrowser.edge = (sessionsByBrowser.edge || 0) + cnt;
+        if (ua.includes("chrome") && !ua.includes("edg"))
+          sessionsByBrowser.chrome = (sessionsByBrowser.chrome || 0) + cnt;
+        else if (ua.includes("firefox"))
+          sessionsByBrowser.firefox = (sessionsByBrowser.firefox || 0) + cnt;
+        else if (ua.includes("safari") && !ua.includes("chrome"))
+          sessionsByBrowser.safari = (sessionsByBrowser.safari || 0) + cnt;
+        else if (ua.includes("edg")) sessionsByBrowser.edge = (sessionsByBrowser.edge || 0) + cnt;
         else sessionsByBrowser.other = (sessionsByBrowser.other || 0) + cnt;
       }
 
@@ -600,7 +625,7 @@ export class AuthAnalyticsService {
         sessionsByBrowser,
       };
     } catch (error: any) {
-      logger.error('[AuthAnalytics] Failed to get session analytics', {
+      logger.error("[AuthAnalytics] Failed to get session analytics", {
         error: error.message,
         orgProfileId,
       });
@@ -617,13 +642,16 @@ export class AuthAnalyticsService {
   /**
    * Generate compliance audit report
    */
-  async generateAuditReport(orgProfileId: string, options: {
-    startDate: Date;
-    endDate: Date;
-    includeSuccessful?: boolean;
-    includeFailed?: boolean;
-    includeSSO?: boolean;
-  }): Promise<{
+  async generateAuditReport(
+    orgProfileId: string,
+    options: {
+      startDate: Date;
+      endDate: Date;
+      includeSuccessful?: boolean;
+      includeFailed?: boolean;
+      includeSSO?: boolean;
+    },
+  ): Promise<{
     reportId: string;
     generatedAt: Date;
     period: { start: Date; end: Date };
@@ -640,7 +668,7 @@ export class AuthAnalyticsService {
       const reportId = crypto.randomUUID();
 
       const events = await this.getRecentEvents(orgProfileId, { limit: 100 });
-      const stats = await this.getAuthStats(orgProfileId, '90d');
+      const stats = await this.getAuthStats(orgProfileId, "90d");
 
       const report = {
         reportId,
@@ -659,7 +687,7 @@ export class AuthAnalyticsService {
         events,
       };
 
-      logger.info('[AuthAnalytics] Audit report generated', {
+      logger.info("[AuthAnalytics] Audit report generated", {
         reportId,
         orgProfileId,
         period: options,
@@ -667,7 +695,7 @@ export class AuthAnalyticsService {
 
       return report;
     } catch (error: any) {
-      logger.error('[AuthAnalytics] Failed to generate audit report', {
+      logger.error("[AuthAnalytics] Failed to generate audit report", {
         error: error.message,
         orgProfileId,
       });
@@ -687,7 +715,7 @@ export class AuthAnalyticsService {
     if (event.type === AuthEventType.LOGIN_FAILURE) {
       // Increment failure counter for this IP/user
       // If threshold exceeded, create security alert
-      logger.warn('[AuthAnalytics] Login failure detected', {
+      logger.warn("[AuthAnalytics] Login failure detected", {
         email: event.email ? this.maskEmail(event.email) : undefined,
         ipHash: event.ipAddress ? this.hashIpAddress(event.ipAddress) : undefined,
         orgProfileId: event.orgProfileId,
@@ -699,14 +727,14 @@ export class AuthAnalyticsService {
    * Hash IP address for privacy
    */
   private hashIpAddress(ip: string): string {
-    return crypto.createHash('sha256').update(ip).digest('hex').substring(0, 16);
+    return crypto.createHash("sha256").update(ip).digest("hex").substring(0, 16);
   }
 
   /**
    * Mask email for logging (PII protection)
    */
   private maskEmail(email: string): string {
-    const [local, domain] = email.split('@');
+    const [local, domain] = email.split("@");
     if (local.length <= 2) {
       return `${local[0]}***@${domain}`;
     }
@@ -729,7 +757,7 @@ export async function trackLoginAttempt(params: {
   orgProfileId?: string;
   success: boolean;
   authMethod: string;
-  ssoProvider?: 'okta' | 'azure_ad' | 'google_workspace' | 'custom';
+  ssoProvider?: "okta" | "azure_ad" | "google_workspace" | "custom";
   ipAddress?: string;
   userAgent?: string;
   errorMessage?: string;
@@ -739,13 +767,13 @@ export async function trackLoginAttempt(params: {
 
   let eventType: AuthEventType;
   if (params.success) {
-    if (params.authMethod === 'sso') {
+    if (params.authMethod === "sso") {
       eventType = AuthEventType.SSO_LOGIN_SUCCESS;
     } else {
       eventType = AuthEventType.LOGIN_SUCCESS;
     }
   } else {
-    if (params.authMethod === 'sso') {
+    if (params.authMethod === "sso") {
       eventType = AuthEventType.SSO_LOGIN_FAILURE;
     } else {
       eventType = AuthEventType.LOGIN_FAILURE;
@@ -802,7 +830,7 @@ export async function trackPasswordReset(params: {
       : AuthEventType.PASSWORD_RESET_REQUESTED,
     email: params.email,
     orgProfileId: params.orgProfileId,
-    authMethod: 'password',
+    authMethod: "password",
     success: true,
     timestamp: new Date(),
   });

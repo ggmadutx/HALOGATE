@@ -27,32 +27,35 @@ export function registerAuthRoutes(app: Express) {
    * Get current authenticated user
    * Returns user profile with organization and role information
    */
-  app.get("/api/auth/user", asyncHandler(async (req: Request, res: Response) => {
-    try {
-      if (!req.isAuthenticated || !req.isAuthenticated()) {
-        return res.status(401).json({ error: "Not authenticated" });
+  app.get(
+    "/api/auth/user",
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        if (!req.isAuthenticated || !req.isAuthenticated()) {
+          return res.status(401).json({ error: "Not authenticated" });
+        }
+
+        const user = req.user as any;
+
+        logAuth("user_info_requested", user.id, {
+          email: user.email,
+          role: user.role,
+        });
+
+        res.json({
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+          orgId: user.orgId,
+          permissions: user.permissions || [],
+        });
+      } catch (error) {
+        logger.error("Failed to get user info", { error });
+        res.status(500).json({ error: "Failed to retrieve user information" });
       }
-
-      const user = req.user as any;
-
-      logAuth("user_info_requested", user.id, {
-        email: user.email,
-        role: user.role,
-      });
-
-      res.json({
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        role: user.role,
-        orgId: user.orgId,
-        permissions: user.permissions || [],
-      });
-    } catch (error) {
-      logger.error("Failed to get user info", { error });
-      res.status(500).json({ error: "Failed to retrieve user information" });
-    }
-  }));
+    }),
+  );
 
   /**
    * Login endpoint

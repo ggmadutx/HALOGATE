@@ -9,6 +9,7 @@
 ## 🚨 CRITICAL - Must Complete Before Launch
 
 ### Environment Configuration
+
 - [ ] Generate new `FILE_ENCRYPTION_KEY` using: `openssl rand -hex 32`
 - [ ] Set strong `SESSION_SECRET` (min 32 chars): `openssl rand -base64 48`
 - [ ] Set strong `EVENT_BUS_SECRET` (min 32 chars): `openssl rand -base64 48`
@@ -18,18 +19,21 @@
 - [ ] Verify all AWS credentials set (`AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`)
 
 ### HTTPS & Security Headers
+
 - [ ] Ensure application runs behind HTTPS load balancer/proxy
 - [ ] Verify HSTS header: `curl -I https://yourdomain.com | grep -i strict-transport-security`
 - [ ] Test CSP headers are present
 - [ ] Verify secure cookies are enforced
 
 ### Monitoring & Alerting
+
 - [ ] Create Sentry project and add `SENTRY_DSN` to environment
 - [ ] Test error reporting to Sentry
 - [ ] Set up alerts for critical errors
 - [ ] Configure log aggregation (CloudWatch, DataDog, etc.)
 
 ### Secrets Management
+
 - [ ] Verify NO secrets are committed to git: `git log --all -S 'API_KEY' -S 'SECRET'`
 - [ ] Verify `.env` is in `.gitignore`
 - [ ] Remove any test/development secrets from environment
@@ -39,12 +43,14 @@
 ## ⚠️ HIGH PRIORITY - Complete Within First Week
 
 ### AWS Configuration
+
 - [ ] Create KMS Customer Master Key (CMK) for data encryption
 - [ ] Set up IAM role with appropriate KMS permissions
 - [ ] Configure KMS key alias: `alias/customer-data-encryption`
 - [ ] Test KMS encryption/decryption
 
 ### Database Security
+
 - [ ] Enable PostgreSQL SSL connections
 - [ ] Set up automated daily backups
 - [ ] Test database restore procedure
@@ -52,11 +58,13 @@
 - [ ] Set up point-in-time recovery
 
 ### Rate Limiting
+
 - [ ] Review rate limit thresholds for your traffic patterns
 - [ ] Set up alerts for rate limit violations
 - [ ] Test rate limiting with load testing tool
 
 ### File Upload Security
+
 - [ ] Verify ClamAV is running: `systemctl status clamav-daemon` or check socket
 - [ ] Test malware scanning with EICAR test file
 - [ ] Verify quarantine directory exists and has correct permissions
@@ -67,24 +75,28 @@
 ## 📋 MEDIUM PRIORITY - Complete Within 30 Days
 
 ### Secrets Management Enhancement
+
 - [ ] Set up AWS Secrets Manager
 - [ ] Migrate database credentials to Secrets Manager
 - [ ] Migrate API keys to Secrets Manager
 - [ ] Set up automatic secret rotation
 
 ### Error Handling
+
 - [ ] Implement global error sanitization middleware
 - [ ] Verify no stack traces in production responses
 - [ ] Test error responses don't leak sensitive info
 - [ ] Set up error rate alerts
 
 ### Audit Logging
+
 - [ ] Verify audit logs are being written
 - [ ] Set up log retention (1 year minimum for compliance)
 - [ ] Test audit log queries
 - [ ] Configure alerts for security events
 
 ### Disaster Recovery
+
 - [ ] Document disaster recovery procedures
 - [ ] Test database restore from backup
 - [ ] Measure Recovery Time Objective (RTO)
@@ -96,6 +108,7 @@
 ## 🔍 TESTING - Before Launch
 
 ### Security Testing
+
 - [ ] Test authentication flows (login, logout, session expiry)
 - [ ] Test CSRF protection (attempt requests without token)
 - [ ] Test rate limiting (exceed limits, verify 429 response)
@@ -106,6 +119,7 @@
 - [ ] Test session security (try to hijack sessions)
 
 ### Load Testing
+
 - [ ] Simulate expected customer load
 - [ ] Test rate limiting under load
 - [ ] Test database connection pool under load
@@ -113,6 +127,7 @@
 - [ ] Monitor CPU usage under load
 
 ### Penetration Testing
+
 - [ ] Run OWASP ZAP automated scan
 - [ ] Manual testing of authentication
 - [ ] Manual testing of authorization
@@ -124,6 +139,7 @@
 ## 📊 MONITORING - After Launch
 
 ### Daily Monitoring
+
 - [ ] Check error rates in Sentry
 - [ ] Review failed authentication attempts
 - [ ] Check rate limit violations
@@ -131,6 +147,7 @@
 - [ ] Monitor database performance
 
 ### Weekly Monitoring
+
 - [ ] Run `npm audit` for new vulnerabilities
 - [ ] Review backup success/failure
 - [ ] Check disk space for uploads/logs
@@ -138,6 +155,7 @@
 - [ ] Check SSL certificate expiry dates
 
 ### Monthly Monitoring
+
 - [ ] Review access control policies
 - [ ] Rotate session secrets
 - [ ] Update dependencies (`npm update`)
@@ -145,6 +163,7 @@
 - [ ] Conduct security training refresher
 
 ### Quarterly Monitoring
+
 - [ ] Full penetration testing
 - [ ] Disaster recovery test
 - [ ] Compliance audit (SOC 2, ISO 27001)
@@ -156,6 +175,7 @@
 ## 🛡️ SECURITY VERIFICATION COMMANDS
 
 ### Check Git Security
+
 ```bash
 # Verify .env is not in git
 git ls-files | grep "^\.env$"
@@ -171,6 +191,7 @@ grep "^\.env$" .gitignore
 ```
 
 ### Check Dependencies
+
 ```bash
 # Check for vulnerabilities
 npm audit --audit-level=moderate
@@ -184,6 +205,7 @@ npm audit fix
 ```
 
 ### Check Environment Variables
+
 ```bash
 # Verify required variables are set (DO NOT print values)
 env | grep -E '^(DATABASE_URL|SESSION_SECRET|FILE_ENCRYPTION_KEY|AWS_|NODE_ENV)=' | wc -l
@@ -191,6 +213,7 @@ env | grep -E '^(DATABASE_URL|SESSION_SECRET|FILE_ENCRYPTION_KEY|AWS_|NODE_ENV)=
 ```
 
 ### Check HTTPS/SSL
+
 ```bash
 # Check HSTS header
 curl -I https://yourdomain.com | grep -i strict-transport-security
@@ -203,15 +226,17 @@ echo | openssl s_client -servername yourdomain.com -connect yourdomain.com:443 2
 ```
 
 ### Check Rate Limiting
+
 ```bash
 # Test rate limiting (replace with your endpoint)
-for i in {1..110}; do 
+for i in {1..110}; do
   curl -w "\n%{http_code}\n" https://yourdomain.com/api/test
 done
 # (Should see 429 responses after hitting limit)
 ```
 
 ### Check Malware Scanning
+
 ```bash
 # Test ClamAV is running
 systemctl status clamav-daemon
@@ -227,16 +252,19 @@ clamdscan /tmp/eicar.txt
 ## 🔐 SECURITY CONTACTS
 
 ### Incident Response
+
 - **Email:** incident@yourdomain.com
 - **Phone:** +1-XXX-XXX-XXXX (24/7)
 - **Slack:** #security-incidents
 
 ### Security Team
+
 - **Security Lead:** [Name]
 - **CTO:** [Name]
 - **DevOps Lead:** [Name]
 
 ### External Resources
+
 - **Sentry:** https://sentry.io/organizations/your-org
 - **AWS Console:** https://console.aws.amazon.com
 - **Status Page:** https://status.yourdomain.com
@@ -256,6 +284,7 @@ clamdscan /tmp/eicar.txt
 ## ✅ LAUNCH APPROVAL
 
 ### Security Sign-off
+
 - [ ] CTO approval
 - [ ] Security Lead approval
 - [ ] DevOps Lead approval
@@ -265,35 +294,39 @@ clamdscan /tmp/eicar.txt
 - [ ] Incident response plan in place
 
 ### Final Verification
+
 - [ ] Production environment tested
 - [ ] Backups verified
 - [ ] Disaster recovery tested
 - [ ] All team members trained
 - [ ] Customer support briefed on security
 
-**Approved By:** ___________________  **Date:** __________
+**Approved By:** ********\_\_\_******** **Date:** ****\_\_****
 
-**Approved By:** ___________________  **Date:** __________
+**Approved By:** ********\_\_\_******** **Date:** ****\_\_****
 
-**Approved By:** ___________________  **Date:** __________
+**Approved By:** ********\_\_\_******** **Date:** ****\_\_****
 
 ---
 
 ## 🚀 POST-LAUNCH
 
 ### Week 1
+
 - [ ] Monitor error rates hourly
 - [ ] Review security logs daily
 - [ ] Check backup success daily
 - [ ] Monitor customer onboarding
 
 ### Week 2
+
 - [ ] Conduct first week retrospective
 - [ ] Review and adjust rate limits if needed
 - [ ] Check resource utilization
 - [ ] Gather customer feedback on security
 
 ### Month 1
+
 - [ ] Complete all high priority items
 - [ ] Schedule first penetration test
 - [ ] Review security metrics

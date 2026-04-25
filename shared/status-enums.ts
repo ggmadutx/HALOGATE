@@ -17,40 +17,22 @@ export type CompletionStatus =
 /**
  * Generic approval/review status for documents, policies, submissions
  */
-export type ApprovalStatus =
-  | "draft"
-  | "pending_review"
-  | "approved"
-  | "rejected"
-  | "archived";
+export type ApprovalStatus = "draft" | "pending_review" | "approved" | "rejected" | "archived";
 
 /**
  * Generic health/readiness status
  */
-export type HealthStatus =
-  | "healthy"
-  | "warning"
-  | "critical"
-  | "unknown";
+export type HealthStatus = "healthy" | "warning" | "critical" | "unknown";
 
 /**
  * Generic issue severity
  */
-export type SeverityLevel =
-  | "critical"
-  | "high"
-  | "medium"
-  | "low"
-  | "informational";
+export type SeverityLevel = "critical" | "high" | "medium" | "low" | "informational";
 
 /**
  * Generic compliance status
  */
-export type ComplianceStatus =
-  | "compliant"
-  | "partial"
-  | "non_compliant"
-  | "not_assessed";
+export type ComplianceStatus = "compliant" | "partial" | "non_compliant" | "not_assessed";
 
 /**
  * Audit-specific statuses
@@ -87,50 +69,24 @@ export type EvidenceStatus =
 /**
  * Vendor/TPRM statuses
  */
-export type VendorRiskLevel =
-  | "critical"
-  | "high"
-  | "medium"
-  | "low"
-  | "minimal";
+export type VendorRiskLevel = "critical" | "high" | "medium" | "low" | "minimal";
 
-export type VendorStatus =
-  | "active"
-  | "pending"
-  | "suspended"
-  | "terminated"
-  | "under_review";
+export type VendorStatus = "active" | "pending" | "suspended" | "terminated" | "under_review";
 
 /**
  * Incident statuses
  */
-export type IncidentStatus =
-  | "new"
-  | "investigating"
-  | "contained"
-  | "resolved"
-  | "closed";
+export type IncidentStatus = "new" | "investigating" | "contained" | "resolved" | "closed";
 
 /**
  * Data Processing Agreement (DPA) statuses
  */
-export type DpaStatus =
-  | "not_started"
-  | "draft"
-  | "sent"
-  | "signed"
-  | "expired"
-  | "terminated";
+export type DpaStatus = "not_started" | "draft" | "sent" | "signed" | "expired" | "terminated";
 
 /**
  * Consent management statuses
  */
-export type ConsentStatus =
-  | "granted"
-  | "denied"
-  | "withdrawn"
-  | "expired"
-  | "pending";
+export type ConsentStatus = "granted" | "denied" | "withdrawn" | "expired" | "pending";
 
 /**
  * Implementation/Control statuses
@@ -145,11 +101,7 @@ export type ImplementationStatus =
 /**
  * Evidence review statuses
  */
-export type EvidenceReviewStatus =
-  | "pending"
-  | "verified"
-  | "expired"
-  | "rejected";
+export type EvidenceReviewStatus = "pending" | "verified" | "expired" | "rejected";
 
 /**
  * Control effectiveness levels
@@ -163,20 +115,12 @@ export type ControlEffectiveness =
 /**
  * Coverage level statuses
  */
-export type CoverageLevel =
-  | "full"
-  | "partial"
-  | "minimal"
-  | "none";
+export type CoverageLevel = "full" | "partial" | "minimal" | "none";
 
 /**
  * Data classification levels
  */
-export type DataClassification =
-  | "public"
-  | "internal"
-  | "confidential"
-  | "secret";
+export type DataClassification = "public" | "internal" | "confidential" | "secret";
 
 /**
  * Architecture/development statuses
@@ -205,12 +149,7 @@ export type TicketStatus =
 /**
  * Ticket priority levels
  */
-export type TicketPriority =
-  | "low"
-  | "medium"
-  | "high"
-  | "urgent"
-  | "critical";
+export type TicketPriority = "low" | "medium" | "high" | "urgent" | "critical";
 
 /**
  * Law enforcement request status (government data requests)
@@ -226,10 +165,7 @@ export type LawEnforcementRequestStatus =
 /**
  * Escalation severity levels (reseller/partner escalations)
  */
-export type EscalationSeverity =
-  | "p1_critical"
-  | "p2_high"
-  | "p3_normal";
+export type EscalationSeverity = "p1_critical" | "p2_high" | "p3_normal";
 
 /**
  * Escalation status (reseller/partner escalations)
@@ -275,11 +211,7 @@ export type RegulatoryDocumentType =
 /**
  * Document review/submission status
  */
-export type DocumentReviewStatus =
-  | "draft"
-  | "under_review"
-  | "approved"
-  | "submitted";
+export type DocumentReviewStatus = "draft" | "under_review" | "approved" | "submitted";
 
 /**
  * Control implementation status (controls library)
@@ -293,19 +225,12 @@ export type ControlImplementationStatus =
 /**
  * Generic risk level
  */
-export type RiskLevel =
-  | "high"
-  | "medium"
-  | "low";
+export type RiskLevel = "high" | "medium" | "low";
 
 /**
  * Control/task priority level
  */
-export type ControlPriority =
-  | "critical"
-  | "high"
-  | "medium"
-  | "low";
+export type ControlPriority = "critical" | "high" | "medium" | "low";
 
 /**
  * Support ticket status (reseller/helpdesk)
@@ -323,63 +248,37 @@ export type SupportTicketStatus =
 /**
  * Support ticket priority level
  */
-export type SupportTicketPriority =
-  | "low"
-  | "medium"
-  | "high"
-  | "urgent"
-  | "critical";
+export type SupportTicketPriority = "low" | "medium" | "high" | "urgent" | "critical";
 
 /**
  * Compliance process run status
  */
-export type ProcessRunStatus =
-  | "completed"
-  | "in_progress"
-  | "failed"
-  | "cancelled";
+export type ProcessRunStatus = "completed" | "in_progress" | "failed" | "cancelled";
 
 /**
  * Task completion status with skip option (playbooks, onboarding)
  */
-export type TaskCompletionStatus =
-  | "not_started"
-  | "in_progress"
-  | "completed"
-  | "skipped";
+export type TaskCompletionStatus = "not_started" | "in_progress" | "completed" | "skipped";
 
 /**
  * Document signature status (legal documents, contracts)
  */
-export type DocumentSignatureStatus =
-  | "signed"
-  | "pending"
-  | "not_applicable";
+export type DocumentSignatureStatus = "signed" | "pending" | "not_applicable";
 
 /**
  * Audit readiness status (dashboard categories)
  */
-export type ReadinessStatus =
-  | "good"
-  | "warning"
-  | "critical";
+export type ReadinessStatus = "good" | "warning" | "critical";
 
 /**
  * Application review status (partner applications, vendor reviews)
  */
-export type ApplicationReviewStatus =
-  | "pending"
-  | "under_review"
-  | "approved"
-  | "rejected";
+export type ApplicationReviewStatus = "pending" | "under_review" | "approved" | "rejected";
 
 /**
  * Program item priority (comprehensive programs, roadmap items)
  */
-export type ProgramPriority =
-  | "critical"
-  | "high"
-  | "medium";
+export type ProgramPriority = "critical" | "high" | "medium";
 
 /**
  * Badge variant mapping for shadcn/ui Badge component
@@ -639,7 +538,9 @@ export function getEvidenceReviewBadgeVariant(status: EvidenceReviewStatus): Bad
   }
 }
 
-export function getControlEffectivenessBadgeVariant(effectiveness: ControlEffectiveness): BadgeVariant {
+export function getControlEffectivenessBadgeVariant(
+  effectiveness: ControlEffectiveness,
+): BadgeVariant {
   switch (effectiveness) {
     case "effective":
       return "success";
@@ -667,7 +568,9 @@ export function getCoverageLevelBadgeVariant(level: CoverageLevel): BadgeVariant
   }
 }
 
-export function getDataClassificationBadgeVariant(classification: DataClassification): BadgeVariant {
+export function getDataClassificationBadgeVariant(
+  classification: DataClassification,
+): BadgeVariant {
   switch (classification) {
     case "public":
       return "success";
@@ -736,7 +639,9 @@ export function getTicketPriorityBadgeVariant(priority: TicketPriority): BadgeVa
   }
 }
 
-export function getLawEnforcementRequestBadgeVariant(status: LawEnforcementRequestStatus): BadgeVariant {
+export function getLawEnforcementRequestBadgeVariant(
+  status: LawEnforcementRequestStatus,
+): BadgeVariant {
   switch (status) {
     case "received":
       return "default";
@@ -853,7 +758,9 @@ export function getDocumentReviewBadgeVariant(status: DocumentReviewStatus): Bad
   }
 }
 
-export function getControlImplementationBadgeVariant(status: ControlImplementationStatus): BadgeVariant {
+export function getControlImplementationBadgeVariant(
+  status: ControlImplementationStatus,
+): BadgeVariant {
   switch (status) {
     case "implemented":
       return "success";
@@ -919,7 +826,9 @@ export function getSupportTicketStatusBadgeVariant(status: SupportTicketStatus):
   }
 }
 
-export function getSupportTicketPriorityBadgeVariant(priority: SupportTicketPriority): BadgeVariant {
+export function getSupportTicketPriorityBadgeVariant(
+  priority: SupportTicketPriority,
+): BadgeVariant {
   switch (priority) {
     case "low":
       return "outline";

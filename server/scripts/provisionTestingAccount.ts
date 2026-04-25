@@ -13,20 +13,26 @@ async function main() {
 
     if (!user) {
       logger.info(`Creating new test user: ${testEmail}`);
-      [user] = await db.insert(users).values({
-        id: "halogate_test_admin", // Fixed ID for consistency
-        email: testEmail,
-        firstName: "Test",
-        lastName: "Admin",
-        role: "halogate_admin",
-        status: "active",
-      }).returning();
+      [user] = await db
+        .insert(users)
+        .values({
+          id: "halogate_test_admin", // Fixed ID for consistency
+          email: testEmail,
+          firstName: "Test",
+          lastName: "Admin",
+          role: "halogate_admin",
+          status: "active",
+        })
+        .returning();
     } else {
       logger.info(`Updating existing test user: ${testEmail}`);
-      await db.update(users).set({
-        role: "halogate_admin",
-        status: "active",
-      }).where(eq(users.email, testEmail));
+      await db
+        .update(users)
+        .set({
+          role: "halogate_admin",
+          status: "active",
+        })
+        .where(eq(users.email, testEmail));
     }
 
     // 2. Ensure test org exists
@@ -34,20 +40,26 @@ async function main() {
 
     if (!org) {
       logger.info("Creating Sandbox Org...");
-      [org] = await db.insert(orgProfiles).values({
-        name: "Sandbox Org",
-        industry: "technology",
-        size: "startup",
-        currentStage: "onboarding",
-        subscriptionTier: "global_sov", // Max tier for testing
-        createdBy: user.id,
-      }).returning();
+      [org] = await db
+        .insert(orgProfiles)
+        .values({
+          name: "Sandbox Org",
+          industry: "technology",
+          size: "startup",
+          currentStage: "onboarding",
+          subscriptionTier: "global_sov", // Max tier for testing
+          createdBy: user.id,
+        })
+        .returning();
     }
 
     // 3. Link user to org
-    await db.update(users).set({
-      orgProfileId: org.id,
-    }).where(eq(users.id, user.id));
+    await db
+      .update(users)
+      .set({
+        orgProfileId: org.id,
+      })
+      .where(eq(users.id, user.id));
 
     logger.info("✅ Testing account provisioned successfully.");
     process.exit(0);

@@ -7,7 +7,7 @@ export async function seedSoxControls() {
   logger.info("🏦 Seeding SOX 404 controls...");
 
   // Transform the control library format to match the SOX controls table schema
-  const soxControlRecords = sox404Controls.map(control => ({
+  const soxControlRecords = sox404Controls.map((control) => ({
     controlId: control.id,
     controlName: control.name,
     controlDescription: control.description || "",
@@ -38,7 +38,7 @@ export async function seedSoxControlsToComplianceControls() {
   logger.info("🏦 Seeding SOX 404 controls to compliance_controls table...");
 
   // Transform the control library format to match the compliance_controls table schema
-  const complianceControlRecords = sox404Controls.map(control => ({
+  const complianceControlRecords = sox404Controls.map((control) => ({
     controlId: control.id,
     name: control.name,
     description: control.description || null,
@@ -47,13 +47,20 @@ export async function seedSoxControlsToComplianceControls() {
     domain: control.domain || null,
     framework: control.framework || "SOX 404",
     regulatoryReference: null,
-    severity: control.priority === "critical" ? "critical" : control.priority === "high" ? "high" : "medium",
+    severity:
+      control.priority === "critical"
+        ? "critical"
+        : control.priority === "high"
+          ? "high"
+          : "medium",
     implementationStatus: "not_started",
     evidence: control.evidenceRequired ? JSON.stringify(control.evidenceRequired) : null,
-    notes: control.testingProcedure ? JSON.stringify({
-      testingProcedure: control.testingProcedure,
-      implementationGuidance: control.implementationGuidance,
-    }) : null,
+    notes: control.testingProcedure
+      ? JSON.stringify({
+          testingProcedure: control.testingProcedure,
+          implementationGuidance: control.implementationGuidance,
+        })
+      : null,
   }));
 
   // Insert controls into compliance_controls table in batches
@@ -63,6 +70,7 @@ export async function seedSoxControlsToComplianceControls() {
     await db.insert(complianceControls).values(batch).onConflictDoNothing();
   }
 
-  logger.info(`  ✅ Seeded ${complianceControlRecords.length} SOX 404 controls to compliance_controls table`);
+  logger.info(
+    `  ✅ Seeded ${complianceControlRecords.length} SOX 404 controls to compliance_controls table`,
+  );
 }
-

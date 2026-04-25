@@ -3,6 +3,7 @@
 ## Executive Summary
 
 For a blockchain compliance SaaS like Halogate raising seed in 2025:
+
 - **Target raise**: $2-4M at $14-20M pre-money valuation
 - **Typical dilution**: 15-20% equity
 - **Runway**: Plan for 24-36 months
@@ -16,31 +17,31 @@ The blockchain/fintech RegTech space is HOT right now - blockchain VC funding hi
 
 ### Tier 1: Blockchain + Compliance Specialists
 
-| VC Firm | Focus | Check Size | Why Relevant |
-|---------|-------|------------|--------------|
-| **Andreessen Horowitz (a16z crypto)** | Blockchain, Web3, financial infrastructure | $5-50M | Invested in Coinbase, built crypto thesis |
-| **Paradigm** | Crypto infrastructure, DeFi | $5-25M | Deep blockchain focus |
-| **Pantera Capital** | Blockchain, crypto compliance | $2-10M seed | Blockchain-native fund |
-| **Polychain Capital** | Blockchain infrastructure | $5-20M | Leading crypto VC |
+| VC Firm                               | Focus                                      | Check Size  | Why Relevant                              |
+| ------------------------------------- | ------------------------------------------ | ----------- | ----------------------------------------- |
+| **Andreessen Horowitz (a16z crypto)** | Blockchain, Web3, financial infrastructure | $5-50M      | Invested in Coinbase, built crypto thesis |
+| **Paradigm**                          | Crypto infrastructure, DeFi                | $5-25M      | Deep blockchain focus                     |
+| **Pantera Capital**                   | Blockchain, crypto compliance              | $2-10M seed | Blockchain-native fund                    |
+| **Polychain Capital**                 | Blockchain infrastructure                  | $5-20M      | Leading crypto VC                         |
 
 ### Tier 2: RegTech/Fintech Specialists
 
-| VC Firm | Focus | Check Size | Why Relevant |
-|---------|-------|------------|--------------|
-| **Accel** | Enterprise compliance, AML/KYC | $5-50M | Most active RegTech investor historically |
-| **Index Ventures** | Cross-border compliance, EU regulations | $1-10M | Strong European regulatory expertise |
-| **Anthemis** | Digital compliance, regulatory infrastructure | $1-10M | 187 portfolio companies in space |
-| **NYCA Partners** | Regulatory infrastructure | $5-20M | Deep fintech/compliance focus |
-| **Bessemer Venture Partners** | SaaS compliance platforms | $5-30M | Strong enterprise SaaS track record |
+| VC Firm                       | Focus                                         | Check Size | Why Relevant                              |
+| ----------------------------- | --------------------------------------------- | ---------- | ----------------------------------------- |
+| **Accel**                     | Enterprise compliance, AML/KYC                | $5-50M     | Most active RegTech investor historically |
+| **Index Ventures**            | Cross-border compliance, EU regulations       | $1-10M     | Strong European regulatory expertise      |
+| **Anthemis**                  | Digital compliance, regulatory infrastructure | $1-10M     | 187 portfolio companies in space          |
+| **NYCA Partners**             | Regulatory infrastructure                     | $5-20M     | Deep fintech/compliance focus             |
+| **Bessemer Venture Partners** | SaaS compliance platforms                     | $5-30M     | Strong enterprise SaaS track record       |
 
 ### Tier 3: Crypto-Native VCs
 
-| VC Firm | Focus | Notes |
-|---------|-------|-------|
-| **Coinbase Ventures** | Identity, compliance tooling | Corporate VC, strategic value |
-| **NGC Ventures** | Asia-Pacific, blockchain adoption | Good for APAC expansion |
-| **Outlier Ventures** | Blockchain + AI integration | AI compliance angle |
-| **Token Metrics Ventures** | Web3 infrastructure | Crypto-native perspective |
+| VC Firm                    | Focus                             | Notes                         |
+| -------------------------- | --------------------------------- | ----------------------------- |
+| **Coinbase Ventures**      | Identity, compliance tooling      | Corporate VC, strategic value |
+| **NGC Ventures**           | Asia-Pacific, blockchain adoption | Good for APAC expansion       |
+| **Outlier Ventures**       | Blockchain + AI integration       | AI compliance angle           |
+| **Token Metrics Ventures** | Web3 infrastructure               | Crypto-native perspective     |
 
 ### Comparable Funded Companies
 
@@ -55,20 +56,20 @@ The blockchain/fintech RegTech space is HOT right now - blockchain VC funding hi
 
 ### Required Slides
 
-| # | Slide | Halogate Content |
-|---|-------|------------------|
-| 1 | **Title** | Halogate - Blockchain Compliance, Simplified |
-| 2 | **Problem** | Web3 companies face $500K+ compliance costs, 6-12 month setup, fragmented tools across 21+ frameworks |
-| 3 | **Solution** | Single platform: MiCA, DORA, GDPR, SOC 2 + crypto-shredding, Chain Evidence Mesh for verifiable compliance |
-| 4 | **Product Demo** | Live demo of dashboard, controls library (2,336 controls), compliance scoring |
-| 5 | **Traction** | Current metrics: pilots, waitlist, demo requests, platform stats |
-| 6 | **Market Size** | TAM: $106.92B RegTech market by 2035 (19.59% CAGR). SAM: Blockchain compliance ~$5B |
-| 7 | **Business Model** | SaaS tiers: Startup ($199-299/mo), Growth ($499-899/mo), Enterprise ($2,499+/mo) |
-| 8 | **Why Now?** | MiCA enforcement Jan 2025, DORA active, SEC crypto regulation clarity, 57% YoY increase in compliance tool funding |
-| 9 | **Competition** | 2x2 matrix: Legacy (OneTrust, Vanta) vs. crypto-native. Halogate = blockchain-first + enterprise-grade |
-| 10 | **Team** | Founders + relevant credentials, compliance/blockchain expertise |
-| 11 | **Financials** | 3-year projections, burn rate, runway needed |
-| 12 | **The Ask** | "$3M seed at $17M pre-money for 24-month runway to $1M ARR" |
+| #   | Slide              | Halogate Content                                                                                                   |
+| --- | ------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| 1   | **Title**          | Halogate - Blockchain Compliance, Simplified                                                                       |
+| 2   | **Problem**        | Web3 companies face $500K+ compliance costs, 6-12 month setup, fragmented tools across 21+ frameworks              |
+| 3   | **Solution**       | Single platform: MiCA, DORA, GDPR, SOC 2 + crypto-shredding, Chain Evidence Mesh for verifiable compliance         |
+| 4   | **Product Demo**   | Live demo of dashboard, controls library (2,336 controls), compliance scoring                                      |
+| 5   | **Traction**       | Current metrics: pilots, waitlist, demo requests, platform stats                                                   |
+| 6   | **Market Size**    | TAM: $106.92B RegTech market by 2035 (19.59% CAGR). SAM: Blockchain compliance ~$5B                                |
+| 7   | **Business Model** | SaaS tiers: Startup ($199-299/mo), Growth ($499-899/mo), Enterprise ($2,499+/mo)                                   |
+| 8   | **Why Now?**       | MiCA enforcement Jan 2025, DORA active, SEC crypto regulation clarity, 57% YoY increase in compliance tool funding |
+| 9   | **Competition**    | 2x2 matrix: Legacy (OneTrust, Vanta) vs. crypto-native. Halogate = blockchain-first + enterprise-grade             |
+| 10  | **Team**           | Founders + relevant credentials, compliance/blockchain expertise                                                   |
+| 11  | **Financials**     | 3-year projections, burn rate, runway needed                                                                       |
+| 12  | **The Ask**        | "$3M seed at $17M pre-money for 24-month runway to $1M ARR"                                                        |
 
 ### Halogate-Specific Differentiators to Highlight
 
@@ -104,13 +105,13 @@ The blockchain/fintech RegTech space is HOT right now - blockchain VC funding hi
 
 ## Fundraising Timeline (12 Weeks)
 
-| Week | Activity |
-|------|----------|
-| **1-2** | Build target investor list (50-100 qualified leads), finalize deck |
-| **3-4** | Warm intros, initial outreach (leverage advisors, angels, network) |
-| **5-8** | First meetings (aim for 30 first meetings), refine pitch based on feedback |
-| **9-10** | Partner meetings, due diligence, deep dives |
-| **11-12** | Term sheet negotiation, closing |
+| Week      | Activity                                                                   |
+| --------- | -------------------------------------------------------------------------- |
+| **1-2**   | Build target investor list (50-100 qualified leads), finalize deck         |
+| **3-4**   | Warm intros, initial outreach (leverage advisors, angels, network)         |
+| **5-8**   | First meetings (aim for 30 first meetings), refine pitch based on feedback |
+| **9-10**  | Partner meetings, due diligence, deep dives                                |
+| **11-12** | Term sheet negotiation, closing                                            |
 
 ### Outreach Strategy
 
@@ -145,13 +146,13 @@ The blockchain/fintech RegTech space is HOT right now - blockchain VC funding hi
 
 ## Use of Funds (Example: $3M Seed)
 
-| Category | % | Amount | Purpose |
-|----------|---|--------|---------|
-| **Engineering** | 40% | $1.2M | 5-7 hires (blockchain + fullstack) |
-| **Compliance/Legal** | 20% | $600K | 2-3 hires + regulatory filings |
-| **Sales/Marketing** | 20% | $600K | GTM, content, enterprise sales |
-| **Operations** | 10% | $300K | Infrastructure, admin |
-| **Regulatory/Legal** | 10% | $300K | Certifications, SOC 2, legal fees |
+| Category             | %   | Amount | Purpose                            |
+| -------------------- | --- | ------ | ---------------------------------- |
+| **Engineering**      | 40% | $1.2M  | 5-7 hires (blockchain + fullstack) |
+| **Compliance/Legal** | 20% | $600K  | 2-3 hires + regulatory filings     |
+| **Sales/Marketing**  | 20% | $600K  | GTM, content, enterprise sales     |
+| **Operations**       | 10% | $300K  | Infrastructure, admin              |
+| **Regulatory/Legal** | 10% | $300K  | Certifications, SOC 2, legal fees  |
 
 **Target burn**: $100-125K/month = 24-month runway
 
@@ -160,12 +161,14 @@ The blockchain/fintech RegTech space is HOT right now - blockchain VC funding hi
 ## Traction Milestones (What VCs Want to See)
 
 ### For Seed (Now)
+
 - 3-5 enterprise pilot agreements OR $20-50K MRR
 - Working product (not vaporware)
 - Clear market insight competitors missed
 - Founder-market fit story
 
 ### For Series A (18-24 months post-seed)
+
 - $1M+ ARR (ideally $2M+)
 - 10-20 paying customers (3-5 enterprise logos)
 - NRR >100%, churn <5% annually
@@ -176,13 +179,13 @@ The blockchain/fintech RegTech space is HOT right now - blockchain VC funding hi
 
 ## Key Metrics to Track & Share
 
-| Metric | Target | Why It Matters |
-|--------|--------|----------------|
-| MRR Growth | 15-20%+ MoM | Shows momentum |
-| Net Revenue Retention | >100% | Proves stickiness |
-| CAC Payback | <12 months | Unit economics |
-| Gross Margin | 70%+ | SaaS viability |
-| Demo-to-Close Rate | Track this | Sales efficiency |
+| Metric                | Target      | Why It Matters    |
+| --------------------- | ----------- | ----------------- |
+| MRR Growth            | 15-20%+ MoM | Shows momentum    |
+| Net Revenue Retention | >100%       | Proves stickiness |
+| CAC Payback           | <12 months  | Unit economics    |
+| Gross Margin          | 70%+        | SaaS viability    |
+| Demo-to-Close Rate    | Track this  | Sales efficiency  |
 
 ---
 
@@ -207,7 +210,7 @@ Use these specific triggers in your pitch:
 ❌ **Generic competition** - Never say "we have no competition"  
 ❌ **Missing unit economics** - Critical for SaaS  
 ❌ **Token speculation focus** - Focus on B2B compliance value, not crypto hype  
-❌ **Ignoring regulatory strategy** - Build trust early, show jurisdictional understanding  
+❌ **Ignoring regulatory strategy** - Build trust early, show jurisdictional understanding
 
 ---
 
@@ -238,12 +241,14 @@ Use these specific triggers in your pitch:
 ## Final Notes
 
 **You're in a strong position:**
+
 - Inbound VC interest = product/market resonance
 - RegTech + blockchain = hot intersection
 - 2025 timing: MiCA/DORA enforcement creates urgency
 - Real product with auditable metrics (2,336 controls, 21 frameworks)
 
 **Key message for VCs:**
+
 > "Halogate is the blockchain-native compliance platform that legacy tools can't be and crypto tools aren't. We're capturing the moment when every exchange, DeFi protocol, and Web3 company suddenly needs enterprise compliance - and there's no good solution."
 
 Good luck with the fundraise!

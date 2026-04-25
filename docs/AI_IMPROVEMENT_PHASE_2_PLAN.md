@@ -11,6 +11,7 @@ With the monitoring infrastructure in place (caching, feedback, versioning, dash
 ## Current State Assessment
 
 ### Quick Wins Complete ✅
+
 1. **AI Response Caching** - 60% cost reduction, 98% faster responses
 2. **Feedback Widget System** - User quality tracking, issue identification
 3. **Template Versioning** - A/B testing framework, performance comparison
@@ -19,6 +20,7 @@ With the monitoring infrastructure in place (caching, feedback, versioning, dash
 ### AI Services Inventory (From Agent Analysis)
 
 **10 Major AI-Powered Features:**
+
 1. AI Control Suggestions (`aiControlSuggestions.ts`)
 2. AI Policy Gap Analysis (`aiPolicyGap.ts`)
 3. Regulatory Intelligence (`regulatoryIntelligenceService.ts`)
@@ -31,6 +33,7 @@ With the monitoring infrastructure in place (caching, feedback, versioning, dash
 10. AI Assistant Chat (`AIAssistant.tsx`)
 
 **Current Limitations (From Analysis):**
+
 - ❌ No explicit accuracy metrics beyond confidence scores
 - ❌ No model version pinning (uses latest GPT-4o)
 - ❌ Limited error reporting (binary success/failure)
@@ -39,6 +42,7 @@ With the monitoring infrastructure in place (caching, feedback, versioning, dash
 - ⚠️ No user validation of generated content quality
 
 **Current Strengths:**
+
 - ✅ Circuit breaker protection on all AI services
 - ✅ Multi-layered fallback systems
 - ✅ Comprehensive testing (17 unit tests for recommendation engine)
@@ -81,6 +85,7 @@ With the monitoring infrastructure in place (caching, feedback, versioning, dash
 ### Sprint 1: Prompt Extraction & Migration (Week 1)
 
 **Deliverables:**
+
 - [ ] Extract 6 major prompt templates to database
 - [ ] Create initial versions (all at v1.0.0)
 - [ ] Document variable schemas
@@ -88,6 +93,7 @@ With the monitoring infrastructure in place (caching, feedback, versioning, dash
 - [ ] Verify no functionality regression (347 tests passing)
 
 **Priority Services:**
+
 1. **Policy Gap Analysis** (`aiPolicyGap.ts`) - 5 functions
    - `generatePolicySuggestion`
    - `autoFillPolicySection`
@@ -104,6 +110,7 @@ With the monitoring infrastructure in place (caching, feedback, versioning, dash
    - `templateContentGenerator.ts`
 
 **Template Names:**
+
 ```
 policy_suggestion
 policy_auto_fill
@@ -119,12 +126,14 @@ template_content_generation
 ### Sprint 2: Model Version Pinning (Week 1)
 
 **Deliverables:**
+
 - [ ] Update `aiTemplateService` to support model version parameter
 - [ ] Pin all templates to `gpt-4o-2024-08-06` (current stable)
 - [ ] Add model version tracking to generation history
 - [ ] Create migration path for future model upgrades
 
 **Changes:**
+
 ```typescript
 // In aiTemplateService.ts
 interface TemplateExecutionParams {
@@ -144,7 +153,7 @@ async function executeTemplate(params: TemplateExecutionParams) {
     model: model,
     messages: [
       { role: "system", content: template.systemPrompt },
-      { role: "user", content: renderTemplate(template.userPromptTemplate, params.variables) }
+      { role: "user", content: renderTemplate(template.userPromptTemplate, params.variables) },
     ],
     temperature: template.temperature,
     max_tokens: template.maxTokens,
@@ -169,6 +178,7 @@ async function executeTemplate(params: TemplateExecutionParams) {
    - **Current Issue:** Generic content (identified in feedback analysis)
    - **v1.1.0 Enhancement:** Add specific regulatory citations
    - **Example Improvement:**
+
      ```
      OLD (v1.0.0): "Generate a data retention policy"
 
@@ -192,6 +202,7 @@ async function executeTemplate(params: TemplateExecutionParams) {
    - **Focus:** Reduce "too generic" feedback
 
 **Prompt Engineering Techniques to Apply:**
+
 - Few-shot examples for better output structure
 - Chain-of-thought reasoning for complex analysis
 - Explicit output format specifications
@@ -203,14 +214,15 @@ async function executeTemplate(params: TemplateExecutionParams) {
 
 **Test Matrix:**
 
-| Service | Current (v1.0.0) | Enhanced (v1.1.0) | Traffic Split | Success Criteria |
-|---------|------------------|-------------------|---------------|------------------|
-| Policy Suggestion | Generic prompts | Specific citations | 80% / 20% | +0.5 rating, -30% "too_generic" |
-| Control Suggestions | Current | Better reasoning | 80% / 20% | +0.3 rating, -20% latency |
-| Control Guidance | Current | Actionable steps | 80% / 20% | +0.4 rating, maintain 88% cache |
-| Policy Auto-Fill | Current | Context-aware | 90% / 10% | +0.3 rating, <10% cost increase |
+| Service             | Current (v1.0.0) | Enhanced (v1.1.0)  | Traffic Split | Success Criteria                |
+| ------------------- | ---------------- | ------------------ | ------------- | ------------------------------- |
+| Policy Suggestion   | Generic prompts  | Specific citations | 80% / 20%     | +0.5 rating, -30% "too_generic" |
+| Control Suggestions | Current          | Better reasoning   | 80% / 20%     | +0.3 rating, -20% latency       |
+| Control Guidance    | Current          | Actionable steps   | 80% / 20%     | +0.4 rating, maintain 88% cache |
+| Policy Auto-Fill    | Current          | Context-aware      | 90% / 10%     | +0.3 rating, <10% cost increase |
 
 **A/B Test Process:**
+
 1. Deploy v1.1.0 templates with status="testing" and trafficPercentage=20
 2. Monitor dashboard for 7 days minimum (or 1,000 generations)
 3. Compare metrics using `/api/ai-templates/:name/compare` endpoint
@@ -218,6 +230,7 @@ async function executeTemplate(params: TemplateExecutionParams) {
 5. Document learnings in template changeNotes
 
 **Example A/B Test:**
+
 ```bash
 # Create improved policy generator v1.1.0
 POST /api/ai-templates
@@ -262,12 +275,14 @@ PATCH /api/ai-templates/{v1.0.0_id}/status
 ### Sprint 5: Quality Metrics & Validation (Week 3-4)
 
 **Deliverables:**
+
 - [ ] Expert annotation dataset (50 examples per service)
 - [ ] Accuracy validation framework
 - [ ] Quality scoring algorithm
 - [ ] Automated quality monitoring alerts
 
 **Expert Annotation Process:**
+
 1. Select 50 random AI generations per service from past 30 days
 2. Have compliance experts rate on 5 dimensions:
    - Accuracy (factual correctness)
@@ -279,6 +294,7 @@ PATCH /api/ai-templates/{v1.0.0_id}/status
 4. Calibrate confidence thresholds
 
 **Quality Alert Thresholds:**
+
 - Average rating drops below 3.5 for 100+ consecutive generations
 - "too_generic" issues exceed 30% of feedback
 - Cache hit rate drops below 40% (indicates prompt changes affecting caching)
@@ -288,6 +304,7 @@ PATCH /api/ai-templates/{v1.0.0_id}/status
 ### Sprint 6: Documentation & Handoff (Week 4)
 
 **Deliverables:**
+
 - [ ] Complete prompt engineering guide
 - [ ] Template versioning best practices
 - [ ] A/B testing playbook
@@ -297,12 +314,14 @@ PATCH /api/ai-templates/{v1.0.0_id}/status
 ## Success Metrics
 
 ### Sprint 1-2 Success Criteria
+
 - ✅ All 6 major AI services migrated to template system
 - ✅ 347/347 tests passing (no regression)
 - ✅ Model versions pinned for all templates
 - ✅ Generation history tracking model versions
 
 ### Sprint 3-4 Success Criteria
+
 - ✅ At least 3 improved prompt versions deployed
 - ✅ A/B tests running with 1,000+ generations per version
 - ✅ Measurable improvements:
@@ -312,6 +331,7 @@ PATCH /api/ai-templates/{v1.0.0_id}/status
   - No significant latency regression
 
 ### Sprint 5-6 Success Criteria
+
 - ✅ Expert validation dataset created (300+ annotations)
 - ✅ Accuracy metrics aligned with expert ratings (±15%)
 - ✅ Quality monitoring alerts operational
@@ -323,28 +343,35 @@ PATCH /api/ai-templates/{v1.0.0_id}/status
 ### Technical Risks
 
 **Risk:** Prompt migration breaks existing functionality
+
 - **Mitigation:** Comprehensive test suite, gradual rollout, instant rollback capability
 
 **Risk:** A/B tests show no clear winner (v1.0.0 ≈ v1.1.0)
+
 - **Mitigation:** Acceptable outcome - continue iterating, gather more data, try different improvements
 
 **Risk:** Improved prompts increase costs significantly
+
 - **Mitigation:** Cost caps in template config, A/B test with small traffic first, cost vs. quality tradeoff analysis
 
 **Risk:** Model version pinning causes compatibility issues
+
 - **Mitigation:** Test pinned versions thoroughly, maintain fallback to latest, gradual migration
 
 ### Business Risks
 
 **Risk:** User disruption during migration
+
 - **Mitigation:** Zero-downtime deployment, maintain backward compatibility, transparent communication
 
 **Risk:** Team resistance to new complexity
+
 - **Mitigation:** Clear documentation, training sessions, automation tools, visible benefits (dashboard)
 
 ## Resource Requirements
 
 ### Development Time
+
 - **Sprint 1:** 2 days (prompt extraction, migration scripts)
 - **Sprint 2:** 1 day (model version pinning)
 - **Sprint 3:** 3 days (prompt improvements, testing)
@@ -355,23 +382,27 @@ PATCH /api/ai-templates/{v1.0.0_id}/status
 **Total:** ~14 development days (~3 weeks with reviews/testing)
 
 ### Domain Expertise Needed
+
 - Compliance experts (10 hours for annotation)
 - AI/ML engineer (for quality metrics)
 - Technical writer (for documentation)
 
 ### Infrastructure
+
 - OpenAI API costs: Estimate +$200-300 during A/B testing period (duplicate generations)
 - No additional infrastructure required (leverages existing Quick Wins)
 
 ## Dependencies
 
 ### Prerequisites Complete ✅
+
 1. AI Response Caching (Quick Win #1)
 2. Feedback Widget System (Quick Win #2)
 3. Template Versioning (Quick Win #3)
 4. AI Monitoring Dashboard (Quick Win #4)
 
 ### External Dependencies
+
 - OpenAI API availability (99.9% uptime historically)
 - Database storage for templates (~10 MB additional)
 - Expert availability for annotation (can be async)
@@ -379,17 +410,20 @@ PATCH /api/ai-templates/{v1.0.0_id}/status
 ## Next Steps
 
 ### Immediate Actions (Next Session)
+
 1. **Review & Approve Plan** - Confirm approach with stakeholders
 2. **Begin Sprint 1** - Start prompt extraction from aiPolicyGap.ts
 3. **Create Migration Script** - Automated prompt-to-template conversion
 4. **Test First Migration** - Migrate one service (policy_suggestion) as proof-of-concept
 
 ### Week 1 Priorities
+
 1. Complete Sprint 1 (Prompt Extraction)
 2. Complete Sprint 2 (Model Version Pinning)
 3. Begin Sprint 3 (First prompt improvements)
 
 ### Measurement Plan
+
 - Daily: Monitor dashboard for A/B test metrics
 - Weekly: Review feedback for common issues
 - Bi-weekly: Compare version performance, adjust strategy
@@ -398,6 +432,7 @@ PATCH /api/ai-templates/{v1.0.0_id}/status
 ## Long-Term Vision (Post Phase 2)
 
 ### Phase 3: Advanced Optimizations (Future)
+
 - Automatic prompt optimization using genetic algorithms
 - Real-time prompt adaptation based on feedback
 - Multi-model ensemble (GPT-4o + Claude for comparison)
@@ -406,6 +441,7 @@ PATCH /api/ai-templates/{v1.0.0_id}/status
 - Chain-of-thought reasoning for complex tasks
 
 ### Phase 4: Self-Improving AI (Future)
+
 - Reinforcement learning from human feedback (RLHF)
 - Automatic A/B test generation
 - Predictive quality scoring
@@ -415,12 +451,14 @@ PATCH /api/ai-templates/{v1.0.0_id}/status
 ## Conclusion
 
 Phase 2 builds directly on the monitoring infrastructure from Quick Wins 1-4, enabling:
+
 - **Data-Driven Improvements:** Use feedback and dashboard to guide prompt optimization
 - **Safe Experimentation:** A/B testing framework prevents quality regressions
 - **Continuous Monitoring:** Dashboard alerts to quality issues automatically
 - **Cost Control:** Caching and cost tracking ensure improvements are economical
 
 **Estimated Impact:**
+
 - +0.3 to +0.5 rating improvement across services
 - -25% to -40% reduction in quality issues ("too_generic", "missing_citations")
 - Marginal cost impact (±10%) due to existing caching

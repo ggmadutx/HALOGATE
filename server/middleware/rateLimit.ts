@@ -20,7 +20,7 @@
 
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import { logger, logSecurity } from "../lib/logger";
-import { createClient, type RedisClientType } from 'redis';
+import { createClient, type RedisClientType } from "redis";
 
 interface RateLimitConfig {
   windowMs: number; // Time window in milliseconds
@@ -133,23 +133,25 @@ class RedisStore implements RateLimitStore {
     try {
       this.client = createClient({ url: redisUrl });
 
-      this.client.on('error', (err: Error) => {
-        logger.error('Redis rate limit error', { error: err.message });
+      this.client.on("error", (err: Error) => {
+        logger.error("Redis rate limit error", { error: err.message });
         this.connected = false;
       });
 
-      this.client.on('connect', () => {
-        logger.info('Redis connected for rate limiting');
+      this.client.on("connect", () => {
+        logger.info("Redis connected for rate limiting");
         this.connected = true;
       });
 
-      this.client.on('ready', () => {
-        logger.info('Redis ready for rate limiting');
+      this.client.on("ready", () => {
+        logger.info("Redis ready for rate limiting");
         this.connected = true;
       });
 
       await this.client.connect();
-      logger.info('Redis rate limit store initialized', { url: redisUrl.replace(/:[^:]*@/, ':****@') });
+      logger.info("Redis rate limit store initialized", {
+        url: redisUrl.replace(/:[^:]*@/, ":****@"),
+      });
     } catch (error) {
       logger.error("Failed to connect to Redis for rate limiting", { error });
       this.connected = false;
@@ -160,9 +162,9 @@ class RedisStore implements RateLimitStore {
     if (this.client) {
       try {
         await this.client.quit();
-        logger.info('Redis rate limit store disconnected');
+        logger.info("Redis rate limit store disconnected");
       } catch (error) {
-        logger.error('Error disconnecting Redis', { error });
+        logger.error("Error disconnecting Redis", { error });
       }
     }
   }
@@ -235,9 +237,9 @@ class HybridStore implements RateLimitStore {
 
     if (this.useRedis) {
       this.redisStore = new RedisStore();
-      logger.info('Rate limiting configured with Redis (distributed)');
+      logger.info("Rate limiting configured with Redis (distributed)");
     } else {
-      logger.info('Rate limiting configured with memory store (single instance)');
+      logger.info("Rate limiting configured with memory store (single instance)");
     }
   }
 
@@ -246,7 +248,7 @@ class HybridStore implements RateLimitStore {
       try {
         return await this.redisStore.get(key);
       } catch (error) {
-        logger.debug('Redis unavailable for get, using memory store', { error });
+        logger.debug("Redis unavailable for get, using memory store", { error });
         return await this.memoryStore.get(key);
       }
     }
@@ -258,7 +260,7 @@ class HybridStore implements RateLimitStore {
       try {
         return await this.redisStore.increment(key, windowMs);
       } catch (error) {
-        logger.debug('Redis unavailable for increment, using memory store', { error });
+        logger.debug("Redis unavailable for increment, using memory store", { error });
         return await this.memoryStore.increment(key, windowMs);
       }
     }

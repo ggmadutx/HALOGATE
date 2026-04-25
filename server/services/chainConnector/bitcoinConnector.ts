@@ -1,10 +1,10 @@
 /**
  * Bitcoin Connector - Bitcoin network interactions for Travel Rule compliance
- * 
+ *
  * Provides transaction lookups and address verification for Bitcoin mainnet/testnet
  */
 
-import crypto from 'crypto';
+import crypto from "crypto";
 import type {
   ChainNetwork,
   ChainProvider,
@@ -12,10 +12,10 @@ import type {
   WalletBalance,
   BlockInfo,
   ChainEvidence,
-} from './types';
-import { getProvidersForNetwork, getNetworkConfig } from './chainConfigs';
+} from "./types";
+import { getProvidersForNetwork, getNetworkConfig } from "./chainConfigs";
 import { logger } from "../../logger";
-import { safeFetch } from '../../middleware/ssrfProtection';
+import { safeFetch } from "../../middleware/ssrfProtection";
 
 interface BlockstreamTx {
   txid: string;
@@ -83,7 +83,7 @@ export class BitcoinConnector {
   private currentProviderIndex: number = 0;
 
   constructor(network: ChainNetwork) {
-    if (network !== 'bitcoin-mainnet' && network !== 'bitcoin-testnet') {
+    if (network !== "bitcoin-mainnet" && network !== "bitcoin-testnet") {
       throw new Error(`Invalid Bitcoin network: ${network}`);
     }
     this.network = network;
@@ -102,74 +102,74 @@ export class BitcoinConnector {
   private async apiCall<T>(path: string, retries: number = 2): Promise<T> {
     let lastError: Error | null = null;
     const FETCH_TIMEOUT_MS = 3000; // 3 second timeout per provider request
-    
+
     for (let attempt = 0; attempt < retries * this.providers.length; attempt++) {
       const provider = this.getNextProvider();
-      
+
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-        
+
         const url = `${provider.endpoint}${path}`;
         const response = await safeFetch(url, {
-          method: 'GET',
+          method: "GET",
           headers: {
-            'Accept': 'application/json, text/plain',
+            Accept: "application/json, text/plain",
           },
           signal: controller.signal,
         });
-        
+
         clearTimeout(timeoutId);
 
         if (!response.ok) {
           if (response.status === 404) {
-            throw new Error('Resource not found');
+            throw new Error("Resource not found");
           }
           throw new Error(`HTTP ${response.status}: ${response.statusText}`);
         }
 
         const text = await response.text();
-        
+
         // Handle plain number/text responses (e.g., /blocks/tip/height returns "4812604")
         if (/^-?\d+$/.test(text.trim())) {
           return parseInt(text.trim(), 10) as T;
         }
-        
+
         // Handle plain hash strings (e.g., /block-height/123 returns a hash)
         if (/^[a-f0-9]{64}$/.test(text.trim())) {
           return text.trim() as T;
         }
-        
+
         // Otherwise parse as JSON
         return JSON.parse(text) as T;
       } catch (error: any) {
         lastError = error;
-        if (error.message === 'Resource not found') {
+        if (error.message === "Resource not found") {
           throw error;
         }
-        const msg = error.name === 'AbortError' ? 'Request timeout' : error.message;
+        const msg = error.name === "AbortError" ? "Request timeout" : error.message;
         logger.warn(`[BitcoinConnector] Provider ${provider.id} failed: ${msg}, trying next...`);
-        await new Promise(resolve => setTimeout(resolve, 50 * (attempt + 1)));
+        await new Promise((resolve) => setTimeout(resolve, 50 * (attempt + 1)));
       }
     }
 
-    throw lastError || new Error('All providers failed');
+    throw lastError || new Error("All providers failed");
   }
 
   private generateEvidenceHash(data: any): string {
     const json = JSON.stringify(data, Object.keys(data).sort());
-    return crypto.createHash('sha256').update(json).digest('hex');
+    return crypto.createHash("sha256").update(json).digest("hex");
   }
 
   async getLatestBlockHeight(): Promise<number> {
-    const height = await this.apiCall<number>('/blocks/tip/height');
+    const height = await this.apiCall<number>("/blocks/tip/height");
     return height;
   }
 
   async getBlock(hashOrHeight: string | number): Promise<BlockInfo> {
     let block: BlockstreamBlock;
-    
-    if (typeof hashOrHeight === 'number') {
+
+    if (typeof hashOrHeight === "number") {
       const blockHash = await this.apiCall<string>(`/block-height/${hashOrHeight}`);
       block = await this.apiCall<BlockstreamBlock>(`/block/${blockHash}`);
     } else {
@@ -184,8 +184,8 @@ export class BitcoinConnector {
       parentHash: block.previousblockhash,
       transactionCount: block.tx_count,
       gasUsed: block.weight.toString(),
-      gasLimit: '4000000',
-      evidenceHash: '',
+      gasLimit: "4000000",
+      evidenceHash: "",
       capturedAt: new Date(),
     };
 
@@ -207,10 +207,10 @@ export class BitcoinConnector {
       network: this.network,
       balance: totalSatoshis.toString(),
       balanceFormatted: balanceBTC,
-      symbol: this.network === 'bitcoin-mainnet' ? 'BTC' : 'tBTC',
+      symbol: this.network === "bitcoin-mainnet" ? "BTC" : "tBTC",
       lastUpdated: new Date(),
       blockNumber: blockHeight,
-      evidenceHash: '',
+      evidenceHash: "",
     };
 
     walletBalance.evidenceHash = this.generateEvidenceHash(walletBalance);
@@ -220,34 +220,36 @@ export class BitcoinConnector {
   async getTransaction(txid: string): Promise<TransactionReceipt> {
     const tx = await this.apiCall<BlockstreamTx>(`/tx/${txid}`);
 
-    const inputs = tx.vin.map(vin => vin.prevout?.scriptpubkey_address || 'coinbase').filter(Boolean);
-    const outputs = tx.vout.map(vout => vout.scriptpubkey_address).filter(Boolean);
+    const inputs = tx.vin
+      .map((vin) => vin.prevout?.scriptpubkey_address || "coinbase")
+      .filter(Boolean);
+    const outputs = tx.vout.map((vout) => vout.scriptpubkey_address).filter(Boolean);
     const totalOutput = tx.vout.reduce((sum, vout) => sum + vout.value, 0);
 
-    const fromAddress = inputs[0] || 'coinbase';
+    const fromAddress = inputs[0] || "coinbase";
     const toAddress = outputs[0] || null;
 
     const transaction: TransactionReceipt = {
       hash: tx.txid,
       network: this.network,
       blockNumber: tx.status.block_height || 0,
-      blockHash: tx.status.block_hash || '',
+      blockHash: tx.status.block_hash || "",
       timestamp: tx.status.block_time ? new Date(tx.status.block_time * 1000) : new Date(),
       from: fromAddress,
       to: toAddress,
       value: totalOutput.toString(),
       gasUsed: tx.fee.toString(),
-      gasPrice: '0',
-      status: tx.status.confirmed ? 'success' : 'pending',
+      gasPrice: "0",
+      status: tx.status.confirmed ? "success" : "pending",
       logs: [],
       rawData: {
-        inputs: tx.vin.map(vin => ({
+        inputs: tx.vin.map((vin) => ({
           txid: vin.txid,
           vout: vin.vout,
           address: vin.prevout?.scriptpubkey_address,
           value: vin.prevout?.value,
         })),
-        outputs: tx.vout.map(vout => ({
+        outputs: tx.vout.map((vout) => ({
           address: vout.scriptpubkey_address,
           value: vout.value,
         })),
@@ -255,7 +257,7 @@ export class BitcoinConnector {
         size: tx.size,
         weight: tx.weight,
       },
-      evidenceHash: '',
+      evidenceHash: "",
       capturedAt: new Date(),
     };
 
@@ -274,27 +276,27 @@ export class BitcoinConnector {
 
   async getAddressTransactions(address: string, limit: number = 10): Promise<TransactionReceipt[]> {
     const txs = await this.apiCall<BlockstreamTx[]>(`/address/${address}/txs`);
-    
-    return txs.slice(0, limit).map(tx => {
-      const inputs = tx.vin.map(vin => vin.prevout?.scriptpubkey_address || 'coinbase');
-      const outputs = tx.vout.map(vout => vout.scriptpubkey_address).filter(Boolean);
+
+    return txs.slice(0, limit).map((tx) => {
+      const inputs = tx.vin.map((vin) => vin.prevout?.scriptpubkey_address || "coinbase");
+      const outputs = tx.vout.map((vout) => vout.scriptpubkey_address).filter(Boolean);
       const totalOutput = tx.vout.reduce((sum, vout) => sum + vout.value, 0);
 
       const transaction: TransactionReceipt = {
         hash: tx.txid,
         network: this.network,
         blockNumber: tx.status.block_height || 0,
-        blockHash: tx.status.block_hash || '',
+        blockHash: tx.status.block_hash || "",
         timestamp: tx.status.block_time ? new Date(tx.status.block_time * 1000) : new Date(),
-        from: inputs[0] || 'coinbase',
+        from: inputs[0] || "coinbase",
         to: outputs[0] || null,
         value: totalOutput.toString(),
         gasUsed: tx.fee.toString(),
-        gasPrice: '0',
-        status: tx.status.confirmed ? 'success' : 'pending',
+        gasPrice: "0",
+        status: tx.status.confirmed ? "success" : "pending",
         logs: [],
         rawData: tx,
-        evidenceHash: '',
+        evidenceHash: "",
         capturedAt: new Date(),
       };
 
@@ -311,7 +313,12 @@ export class BitcoinConnector {
     });
   }
 
-  async healthCheck(): Promise<{ healthy: boolean; latency: number; blockHeight?: number; error?: string }> {
+  async healthCheck(): Promise<{
+    healthy: boolean;
+    latency: number;
+    blockHeight?: number;
+    error?: string;
+  }> {
     const start = Date.now();
     try {
       const blockHeight = await this.getLatestBlockHeight();
@@ -330,13 +337,13 @@ export class BitcoinConnector {
   }
 
   createEvidence(
-    type: ChainEvidence['type'],
+    type: ChainEvidence["type"],
     subjectAddress: string | undefined,
     data: any,
-    blockInfo: { blockNumber: number; blockHash: string; timestamp: Date }
+    blockInfo: { blockNumber: number; blockHash: string; timestamp: Date },
   ): ChainEvidence {
     const dataHash = this.generateEvidenceHash(data);
-    
+
     return {
       id: crypto.randomUUID(),
       type,
@@ -347,7 +354,7 @@ export class BitcoinConnector {
       rawPayload: data,
       normalizedData: data,
       capturedAt: new Date(),
-      capturedBy: 'halogate-chain-connector',
+      capturedBy: "halogate-chain-connector",
     };
   }
 }

@@ -25,16 +25,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import {
-  FileText,
-  Plus,
-  Pencil,
-  Trash2,
-  Copy,
-  Eye,
-  Check,
-  Star,
-} from "lucide-react";
+import { FileText, Plus, Pencil, Trash2, Copy, Eye, Check, Star } from "lucide-react";
 import type { DsarResponseTemplate, DsarRequest } from "@shared/schema";
 import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
 
@@ -47,8 +38,14 @@ interface DSARTemplatesProps {
 const TEMPLATE_TYPE_CONFIG: Record<string, { label: string; color: string }> = {
   access: { label: "Access Request", color: "bg-blue-500/10 text-blue-600 dark:text-blue-400" },
   deletion: { label: "Deletion Request", color: "bg-red-500/10 text-red-600 dark:text-red-400" },
-  rectification: { label: "Rectification", color: "bg-amber-500/10 text-amber-600 dark:text-amber-400" },
-  portability: { label: "Portability", color: "bg-purple-500/10 text-purple-600 dark:text-purple-400" },
+  rectification: {
+    label: "Rectification",
+    color: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+  },
+  portability: {
+    label: "Portability",
+    color: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
+  },
   objection: { label: "Objection", color: "bg-green-500/10 text-green-600 dark:text-green-400" },
 };
 
@@ -133,9 +130,13 @@ Data Protection Officer
   },
 ];
 
-function replacePlaceholders(content: string, dsar?: DsarRequest | null, customFields?: Record<string, string>): string {
+function replacePlaceholders(
+  content: string,
+  dsar?: DsarRequest | null,
+  customFields?: Record<string, string>,
+): string {
   if (!dsar) return content;
-  
+
   const replacements: Record<string, string> = {
     "{{requester_name}}": dsar.requesterName || "",
     "{{requester_email}}": dsar.requesterEmail || "",
@@ -156,14 +157,18 @@ function replacePlaceholders(content: string, dsar?: DsarRequest | null, customF
   return result;
 }
 
-export function DSARTemplates({ onSelectTemplate, dsarForPreview, mode = "library" }: DSARTemplatesProps) {
+export function DSARTemplates({
+  onSelectTemplate,
+  dsarForPreview,
+  mode = "library",
+}: DSARTemplatesProps) {
   const { toast } = useToast();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<DsarResponseTemplate | null>(null);
   const [filterType, setFilterType] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  
+
   const [formData, setFormData] = useState({
     name: "",
     type: "access" as string,
@@ -183,7 +188,13 @@ export function DSARTemplates({ onSelectTemplate, dsarForPreview, mode = "librar
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/dsar/templates"] });
       setIsCreateOpen(false);
-      setFormData({ name: "", type: "access", content: "", isDefault: false, jurisdiction: "gdpr" });
+      setFormData({
+        name: "",
+        type: "access",
+        content: "",
+        isDefault: false,
+        jurisdiction: "gdpr",
+      });
       toast({ title: "Template created", description: "The response template has been saved." });
     },
     onError: () => {
@@ -236,7 +247,7 @@ export function DSARTemplates({ onSelectTemplate, dsarForPreview, mode = "librar
     toast({ title: "Copied", description: "Template content copied to clipboard." });
   };
 
-  const handleCreateFromDefault = (defaultTemplate: typeof DEFAULT_TEMPLATES[0]) => {
+  const handleCreateFromDefault = (defaultTemplate: (typeof DEFAULT_TEMPLATES)[0]) => {
     setFormData({
       name: defaultTemplate.name,
       type: defaultTemplate.type,
@@ -300,7 +311,9 @@ export function DSARTemplates({ onSelectTemplate, dsarForPreview, mode = "librar
               <SelectContent>
                 <SelectItem value="all">All Types</SelectItem>
                 {Object.entries(TEMPLATE_TYPE_CONFIG).map(([value, config]) => (
-                  <SelectItem key={value} value={value}>{config.label}</SelectItem>
+                  <SelectItem key={value} value={value}>
+                    {config.label}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -318,7 +331,10 @@ export function DSARTemplates({ onSelectTemplate, dsarForPreview, mode = "librar
                     size="sm"
                     onClick={() => {
                       handleCreateFromDefault(dt);
-                      toast({ title: "Template selected", description: `Starting with "${dt.name}" template` });
+                      toast({
+                        title: "Template selected",
+                        description: `Starting with "${dt.name}" template`,
+                      });
                     }}
                     data-testid={`button-use-default-${i}`}
                   >
@@ -331,7 +347,8 @@ export function DSARTemplates({ onSelectTemplate, dsarForPreview, mode = "librar
             <ScrollArea className="h-[400px]">
               <div className="space-y-3">
                 {filteredTemplates.map((template) => {
-                  const typeConfig = TEMPLATE_TYPE_CONFIG[template.type] || TEMPLATE_TYPE_CONFIG.access;
+                  const typeConfig =
+                    TEMPLATE_TYPE_CONFIG[template.type] || TEMPLATE_TYPE_CONFIG.access;
                   return (
                     <div
                       key={template.id}
@@ -367,7 +384,10 @@ export function DSARTemplates({ onSelectTemplate, dsarForPreview, mode = "librar
                             variant="ghost"
                             onClick={() => {
                               handlePreview(template);
-                              toast({ title: "Previewing template", description: `Opened preview for "${template.name}"` });
+                              toast({
+                                title: "Previewing template",
+                                description: `Opened preview for "${template.name}"`,
+                              });
                             }}
                             data-testid={`button-preview-${template.id}`}
                           >
@@ -386,7 +406,10 @@ export function DSARTemplates({ onSelectTemplate, dsarForPreview, mode = "librar
                               size="sm"
                               onClick={() => {
                                 handleSelect(template);
-                                toast({ title: "Template selected", description: `Selected "${template.name}" for your DSAR response` });
+                                toast({
+                                  title: "Template selected",
+                                  description: `Selected "${template.name}" for your DSAR response`,
+                                });
                               }}
                               data-testid={`button-select-${template.id}`}
                             >
@@ -439,7 +462,10 @@ export function DSARTemplates({ onSelectTemplate, dsarForPreview, mode = "librar
                     className="w-full justify-start"
                     onClick={() => {
                       handleCreateFromDefault(dt);
-                      toast({ title: "Starting with template", description: `Creating new template based on "${dt.name}"` });
+                      toast({
+                        title: "Starting with template",
+                        description: `Creating new template based on "${dt.name}"`,
+                      });
                     }}
                     data-testid={`button-quickstart-${i}`}
                   >
@@ -475,19 +501,24 @@ export function DSARTemplates({ onSelectTemplate, dsarForPreview, mode = "librar
               </div>
               <div className="space-y-2">
                 <Label htmlFor="type">Request Type</Label>
-                <Select value={formData.type} onValueChange={(v) => setFormData({ ...formData, type: v })}>
+                <Select
+                  value={formData.type}
+                  onValueChange={(v) => setFormData({ ...formData, type: v })}
+                >
                   <SelectTrigger data-testid="select-template-type">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {Object.entries(TEMPLATE_TYPE_CONFIG).map(([value, config]) => (
-                      <SelectItem key={value} value={value}>{config.label}</SelectItem>
+                      <SelectItem key={value} value={value}>
+                        {config.label}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
             </div>
-            
+
             <div className="space-y-2">
               <Label htmlFor="content">Template Content</Label>
               <Textarea
@@ -513,10 +544,13 @@ export function DSARTemplates({ onSelectTemplate, dsarForPreview, mode = "librar
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => {
-              setIsCreateOpen(false);
-              toast({ title: "Cancelled", description: "Template creation cancelled" });
-            }}>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsCreateOpen(false);
+                toast({ title: "Cancelled", description: "Template creation cancelled" });
+              }}
+            >
               Cancel
             </Button>
             <Button
@@ -543,36 +577,48 @@ export function DSARTemplates({ onSelectTemplate, dsarForPreview, mode = "librar
           {selectedTemplate && (
             <div className="space-y-4 py-4">
               <div className="flex items-center gap-2">
-                <Badge className={TEMPLATE_TYPE_CONFIG[selectedTemplate.type]?.color || ""} variant="outline">
+                <Badge
+                  className={TEMPLATE_TYPE_CONFIG[selectedTemplate.type]?.color || ""}
+                  variant="outline"
+                >
                   {TEMPLATE_TYPE_CONFIG[selectedTemplate.type]?.label || selectedTemplate.type}
                 </Badge>
                 <span className="text-sm font-medium">{selectedTemplate.name}</span>
               </div>
               <div className="bg-muted/50 rounded-md p-4">
-                <MarkdownRenderer 
-                  content={dsarForPreview
-                    ? replacePlaceholders(selectedTemplate.content, dsarForPreview)
-                    : selectedTemplate.content}
+                <MarkdownRenderer
+                  content={
+                    dsarForPreview
+                      ? replacePlaceholders(selectedTemplate.content, dsarForPreview)
+                      : selectedTemplate.content
+                  }
                 />
               </div>
               <DialogFooter>
                 <Button
                   variant="outline"
-                  onClick={() => handleCopyContent(
-                    dsarForPreview
-                      ? replacePlaceholders(selectedTemplate.content, dsarForPreview)
-                      : selectedTemplate.content
-                  )}
+                  onClick={() =>
+                    handleCopyContent(
+                      dsarForPreview
+                        ? replacePlaceholders(selectedTemplate.content, dsarForPreview)
+                        : selectedTemplate.content,
+                    )
+                  }
                 >
                   <Copy className="mr-2 h-4 w-4" />
                   Copy to Clipboard
                 </Button>
                 {mode === "select" && dsarForPreview && (
-                  <Button onClick={() => {
-                    handleSelect(selectedTemplate);
-                    setIsPreviewOpen(false);
-                    toast({ title: "Template applied", description: `"${selectedTemplate.name}" applied to your DSAR response` });
-                  }}>
+                  <Button
+                    onClick={() => {
+                      handleSelect(selectedTemplate);
+                      setIsPreviewOpen(false);
+                      toast({
+                        title: "Template applied",
+                        description: `"${selectedTemplate.name}" applied to your DSAR response`,
+                      });
+                    }}
+                  >
                     <Check className="mr-2 h-4 w-4" />
                     Use This Template
                   </Button>

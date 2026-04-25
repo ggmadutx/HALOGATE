@@ -29,7 +29,9 @@ function redactSensitiveFields(obj: any, depth = 0): any {
   if (depth > 5 || obj === null || obj === undefined) return obj;
   if (typeof obj !== "object") return obj;
   if (Array.isArray(obj)) {
-    return obj.length > 10 ? `[Array(${obj.length})]` : obj.map((item) => redactSensitiveFields(item, depth + 1));
+    return obj.length > 10
+      ? `[Array(${obj.length})]`
+      : obj.map((item) => redactSensitiveFields(item, depth + 1));
   }
 
   const redacted: Record<string, any> = {};
@@ -70,9 +72,7 @@ export function auditLoggerMiddleware() {
         const orgProfileId = claims?.orgProfileId || (req as any).orgProfileId || undefined;
 
         const ipAddress =
-          req.ip ||
-          (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() ||
-          undefined;
+          req.ip || (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || undefined;
         const userAgent = req.headers["user-agent"] || undefined;
 
         const action = `${req.method} ${req.originalUrl || req.path}`;

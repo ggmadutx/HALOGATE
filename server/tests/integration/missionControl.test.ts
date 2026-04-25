@@ -22,7 +22,7 @@ describe("Mission Control API Integration Tests", () => {
     // Check if test database is available
     const dbAvailable = await isTestDatabaseAvailable();
     if (!dbAvailable) {
-      console.warn('⚠️  Test database not available. Tests may fail.');
+      console.warn("⚠️  Test database not available. Tests may fail.");
       return; // Skip seeding if DB not available
     }
 
@@ -50,7 +50,7 @@ describe("Mission Control API Integration Tests", () => {
     it("should return compliance health data", async () => {
       const response = await request(app)
         .get("/api/mission-control/health")
-        .set('x-test-auth', 'enabled')
+        .set("x-test-auth", "enabled")
         .expect(200);
 
       expect(response.body).toMatchObject({
@@ -64,9 +64,7 @@ describe("Mission Control API Integration Tests", () => {
     });
 
     it("should require authentication", async () => {
-      await request(app)
-        .get("/api/mission-control/health")
-        .expect(401);
+      await request(app).get("/api/mission-control/health").expect(401);
     });
 
     it("should handle errors gracefully", async () => {
@@ -110,9 +108,7 @@ describe("Mission Control API Integration Tests", () => {
     });
 
     it("should require authentication", async () => {
-      await request(app)
-        .get("/api/mission-control/frameworks")
-        .expect(401);
+      await request(app).get("/api/mission-control/frameworks").expect(401);
     });
   });
 
@@ -171,9 +167,7 @@ describe("Mission Control API Integration Tests", () => {
     });
 
     it("should require authentication", async () => {
-      await request(app)
-        .get("/api/mission-control/priority-actions")
-        .expect(401);
+      await request(app).get("/api/mission-control/priority-actions").expect(401);
     });
   });
 
@@ -195,7 +189,7 @@ describe("Mission Control API Integration Tests", () => {
           description: expect.any(String),
           impact: expect.any(String),
           category: expect.stringMatching(
-            /^(quick_win|compliance_gap|best_practice|feature_discovery|time_sensitive)$/
+            /^(quick_win|compliance_gap|best_practice|feature_discovery|time_sensitive)$/,
           ),
         });
       }
@@ -221,9 +215,7 @@ describe("Mission Control API Integration Tests", () => {
     });
 
     it("should require authentication", async () => {
-      await request(app)
-        .get("/api/mission-control/recommendations")
-        .expect(401);
+      await request(app).get("/api/mission-control/recommendations").expect(401);
     });
   });
 
@@ -277,14 +269,17 @@ describe("Mission Control API Integration Tests", () => {
     });
 
     it("should require authentication", async () => {
-      await request(app)
-        .get("/api/mission-control/feature-stats")
-        .expect(401);
+      await request(app).get("/api/mission-control/feature-stats").expect(401);
     });
   });
 
   describe("GET /api/mission-control/domain-activity/:domain", () => {
-    const testDomains = ["blockchain_web3", "program_core", "automation_intelligence", "governance_evidence"];
+    const testDomains = [
+      "blockchain_web3",
+      "program_core",
+      "automation_intelligence",
+      "governance_evidence",
+    ];
 
     testDomains.forEach((domain) => {
       it(`should return activity data for ${domain} domain`, async () => {
@@ -309,9 +304,7 @@ describe("Mission Control API Integration Tests", () => {
     });
 
     it("should require authentication", async () => {
-      await request(app)
-        .get("/api/mission-control/domain-activity/blockchain_web3")
-        .expect(401);
+      await request(app).get("/api/mission-control/domain-activity/blockchain_web3").expect(401);
     });
   });
 
@@ -352,13 +345,13 @@ describe("Mission Control API Integration Tests", () => {
       // If there are critical actions, recommendations should address them
       const hasCriticalActions = actionsResponse.body.summary.critical > 0;
       const hasComplianceGapRecs = recommendationsResponse.body.recommendations.some(
-        (r: any) => r.category === "compliance_gap"
+        (r: any) => r.category === "compliance_gap",
       );
 
       if (hasCriticalActions) {
-        expect(hasComplianceGapRecs || recommendationsResponse.body.recommendations.length > 0).toBe(
-          true
-        );
+        expect(
+          hasComplianceGapRecs || recommendationsResponse.body.recommendations.length > 0,
+        ).toBe(true);
       }
     });
   });

@@ -14,36 +14,43 @@ Unlike competitors who promise 90-day integration timelines, **Halogate's AWS-na
 #### **Integration Status: 80% Complete**
 
 ✅ **AWS Audit Manager** - Pre-built frameworks (SOC 2, ISO 27001, PCI DSS, GDPR)
+
 - Your audit teams can access client compliance data **day one**
 - No custom API development required
 - Standard AWS IAM permissions (your team likely already trained)
 
 ✅ **AWS CloudTrail** - Complete audit trail API
+
 - Tamper-evident logs for all compliance activities
 - 7-year retention with cryptographic integrity
 - Instant export to your audit tools
 
 ✅ **AWS Security Hub** - Aggregated findings
+
 - Unified compliance posture across all frameworks
 - Automated control mapping
 - Real-time violation alerts
 
 ✅ **AWS QuickSight** - Embeddable dashboards
+
 - White-label audit reports for your clients
 - Custom branding with your firm's logo
 - Export to PDF, Excel, PowerPoint
 
 ✅ **AWS Artifact** - Compliance report access
+
 - Direct access to AWS compliance certifications
 - SOC 2, ISO 27001, PCI DSS, HIPAA
 - Share with clients instantly
 
 #### **What This Means:**
+
 - **Day 1**: Your team can access client data (just IAM credentials)
 - **Week 1**: First joint audit completed
 - **Week 2**: First client delivered (vs. 90 days with competitors)
 
 #### **Revenue Model:**
+
 - **20% commission** on all referred customers
 - **$40K-60K average deal** = $8K-12K per referral
 - **15-20 clients/year** (conservative) = $120K-240K annual revenue
@@ -56,31 +63,37 @@ Unlike competitors who promise 90-day integration timelines, **Halogate's AWS-na
 #### **Integration Status: 60% Complete**
 
 ✅ **AWS CloudTrail** - Legal audit trail
+
 - Immutable logs for e-discovery
 - Chain of custody preservation
 - Timestamped, cryptographically signed
 
 ✅ **AWS Macie** - Automated PII discovery
+
 - Scan client documents for sensitive data
 - GDPR, CCPA, HIPAA compliance scanning
 - Reduces legal review time by 70%
 
 ✅ **AWS Textract** - Document OCR
+
 - Extract text from contracts, policies, emails
 - Table and form recognition
 - Multi-language support (28 languages)
 
 ✅ **AWS Comprehend** - Contract analysis
+
 - Automated risk detection in contracts
 - Key clause extraction
 - Sentiment analysis for legal documents
 
 #### **What This Means:**
+
 - **Day 1**: Access to e-discovery tools
 - **Week 2**: First contract analysis completed
 - **Week 4**: Full integration with your document management system
 
 #### **Revenue Model:**
+
 - **15% commission** on all referred customers
 - **$40K-60K average deal** = $6K-9K per referral
 - **10-15 clients/year** (conservative) = $60K-135K annual revenue
@@ -91,24 +104,26 @@ Unlike competitors who promise 90-day integration timelines, **Halogate's AWS-na
 ## 🎯 Competitive Differentiation
 
 ### **Traditional RegTech Competitors:**
+
 > "We'll integrate with your systems in 90 days. Custom API development required. $50K-100K integration fee."
 
 ### **Halogate with AWS:**
+
 > "We're already integrated. Give us IAM credentials and your team starts Monday. Zero integration fee."
 
 ---
 
 ## 📊 Integration Timeline Comparison
 
-| Milestone | Competitor | Halogate (AWS) |
-|-----------|------------|----------------|
-| **Kickoff** | Week 1 | Day 1 |
-| **Requirements gathering** | Weeks 2-4 | Not needed (AWS standard) |
-| **API development** | Weeks 5-10 | Already complete |
-| **Testing** | Weeks 11-12 | Week 1 |
-| **Training** | Week 13 | Day 2 (AWS familiar) |
-| **Go-live** | Week 13-14 | **Week 2** |
-| **First client delivered** | Week 16-20 | **Week 2** |
+| Milestone                  | Competitor  | Halogate (AWS)            |
+| -------------------------- | ----------- | ------------------------- |
+| **Kickoff**                | Week 1      | Day 1                     |
+| **Requirements gathering** | Weeks 2-4   | Not needed (AWS standard) |
+| **API development**        | Weeks 5-10  | Already complete          |
+| **Testing**                | Weeks 11-12 | Week 1                    |
+| **Training**               | Week 13     | Day 2 (AWS familiar)      |
+| **Go-live**                | Week 13-14  | **Week 2**                |
+| **First client delivered** | Week 16-20  | **Week 2**                |
 
 **Time saved: 11 weeks (78 days)**
 
@@ -117,6 +132,7 @@ Unlike competitors who promise 90-day integration timelines, **Halogate's AWS-na
 ## 💼 Partner Onboarding Process
 
 ### **Week 1: Setup (2 hours total)**
+
 1. **Day 1**: Sign partnership agreement (30 min)
 2. **Day 2**: Create AWS IAM roles for your team (15 min)
 3. **Day 3**: White-label QuickSight dashboards with your branding (30 min)
@@ -124,11 +140,13 @@ Unlike competitors who promise 90-day integration timelines, **Halogate's AWS-na
 5. **Day 5**: First test client onboarded
 
 ### **Week 2: First Client**
+
 - Client onboarded using your co-branded intake process
 - First audit/compliance review completed
 - First commission payment processed
 
 ### **Week 4: Scale**
+
 - 3-5 clients onboarded
 - Your team fully autonomous (no Halogate support needed)
 - Referral pipeline established
@@ -141,6 +159,7 @@ Unlike competitors who promise 90-day integration timelines, **Halogate's AWS-na
 Grant Thornton's crypto clients need MiCA compliance audits by July 2026. Traditional RegTech vendors quoted 90-day integration timelines, meaning audits couldn't start until May 2026 - cutting it too close.
 
 **Halogate Solution:**
+
 - **Day 1 (Feb 3)**: Grant Thornton signs partnership agreement
 - **Day 2 (Feb 4)**: AWS IAM credentials issued, team trained
 - **Week 1 (Feb 10)**: First client audit started (vs. May with competitors)
@@ -149,6 +168,7 @@ Grant Thornton's crypto clients need MiCA compliance audits by July 2026. Tradit
 - **Grant Thornton commission**: **$120K in 3 months** (20% of $600K)
 
 **Result:**
+
 - Grant Thornton captured 15 MiCA audit clients **3 months earlier** than competitors
 - Clients met MiCA deadline with time to spare
 - $120K commission to Grant Thornton
@@ -159,6 +179,7 @@ Grant Thornton's crypto clients need MiCA compliance audits by July 2026. Tradit
 ## 🔐 Security & Compliance
 
 All integrations meet:
+
 - ✅ SOC 2 Type II
 - ✅ ISO 27001
 - ✅ AWS Well-Architected Framework

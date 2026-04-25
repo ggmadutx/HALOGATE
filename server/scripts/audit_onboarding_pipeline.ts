@@ -20,8 +20,14 @@ async function auditOnboardingPipeline() {
     // Handle different result formats
     const rows = (columnsResult as any).rows || columnsResult;
     const foundColumns = Array.isArray(rows) ? rows.map((c: any) => c.column_name) : [];
-    const expectedColumns = ['business_driver', 'target_timeline', 'company_type', 'target_maturity_level', 'certifications'];
-    
+    const expectedColumns = [
+      "business_driver",
+      "target_timeline",
+      "company_type",
+      "target_maturity_level",
+      "certifications",
+    ];
+
     for (const col of expectedColumns) {
       if (!foundColumns.includes(col)) {
         logger.error(`[AUDIT] MISSING COLUMN: ${col}`);
@@ -39,7 +45,7 @@ async function auditOnboardingPipeline() {
         SELECT count(*) FROM client_onboarding_checklists WHERE org_profile_id = ${someChecklist[0].orgProfileId}
       `);
       const countRows = (stepCountResult as any).rows || stepCountResult;
-      const count = Array.isArray(countRows) ? countRows[0].count : 'unknown';
+      const count = Array.isArray(countRows) ? countRows[0].count : "unknown";
       logger.info(`[AUDIT] Found checklist with ${count} steps. (New tenants should have 7)`);
     }
 

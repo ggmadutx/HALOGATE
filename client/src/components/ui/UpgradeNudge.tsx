@@ -63,7 +63,7 @@ export function useNudgeCooldown(type: string): {
   const recordDismiss = (permanent = false) => {
     localStorage.setItem(
       getNudgeStorageKey(type),
-      JSON.stringify({ permanent, dismissedAt: Date.now() })
+      JSON.stringify({ permanent, dismissedAt: Date.now() }),
     );
     sessionStorage.setItem(SESSION_KEY, "1");
     setCanShow(false);
@@ -125,7 +125,12 @@ const tierIcons = {
 
 // ─── Main UpgradeNudge ────────────────────────────────────────────────────────
 
-export function UpgradeNudge({ config, onDismiss, onPermanentDismiss, className = "" }: UpgradeNudgeProps) {
+export function UpgradeNudge({
+  config,
+  onDismiss,
+  onPermanentDismiss,
+  className = "",
+}: UpgradeNudgeProps) {
   const [isVisible, setIsVisible] = useState(true);
   const TierIcon = tierIcons[config.suggestedTier];
 
@@ -152,7 +157,8 @@ export function UpgradeNudge({ config, onDismiss, onPermanentDismiss, className 
           className="absolute top-2 right-2 opacity-60"
           onClick={handleDismiss}
           data-testid="button-dismiss-nudge"
-         aria-label="Close">
+          aria-label="Close"
+        >
           <X className="h-4 w-4" />
         </Button>
       )}
@@ -167,9 +173,7 @@ export function UpgradeNudge({ config, onDismiss, onPermanentDismiss, className 
           </div>
         )}
         <CardTitle className="text-lg pr-8">{config.title}</CardTitle>
-        <CardDescription className="text-muted-foreground">
-          {config.description}
-        </CardDescription>
+        <CardDescription className="text-muted-foreground">{config.description}</CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-4">
@@ -179,7 +183,9 @@ export function UpgradeNudge({ config, onDismiss, onPermanentDismiss, className 
               <TierIcon className="h-3 w-3 mr-1" />
               {config.suggestedTier.charAt(0).toUpperCase() + config.suggestedTier.slice(1)}
             </Badge>
-            <span className="text-sm text-muted-foreground">{tierPrices[config.suggestedTier]}</span>
+            <span className="text-sm text-muted-foreground">
+              {tierPrices[config.suggestedTier]}
+            </span>
           </div>
           <ul className="space-y-2">
             {config.benefits.map((benefit, index) => (
@@ -192,10 +198,12 @@ export function UpgradeNudge({ config, onDismiss, onPermanentDismiss, className 
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <Button asChild data-testid="button-view-pricing"><Link href="/pricing">
+          <Button asChild data-testid="button-view-pricing">
+            <Link href="/pricing">
               <Crown className="h-4 w-4 mr-2" />
               See What's Included
-            </Link></Button>
+            </Link>
+          </Button>
 
           {config.permanentDismiss && (
             <Button
@@ -236,7 +244,10 @@ export function MilestoneNudge({
         size="icon"
         variant="ghost"
         className="absolute top-2 right-2 opacity-60"
-        onClick={() => { recordDismiss(); onDismiss?.(); }}
+        onClick={() => {
+          recordDismiss();
+          onDismiss?.();
+        }}
         data-testid="button-dismiss-milestone-nudge"
       >
         <X className="h-4 w-4" />
@@ -251,7 +262,8 @@ export function MilestoneNudge({
         </div>
         <CardTitle className="text-lg pr-8">Your compliance program is growing</CardTitle>
         <CardDescription className="text-muted-foreground">
-          You've built a solid foundation. Professional adds multi-framework coverage and full DSAR automation.
+          You've built a solid foundation. Professional adds multi-framework coverage and full DSAR
+          automation.
         </CardDescription>
       </CardHeader>
 
@@ -271,7 +283,10 @@ export function MilestoneNudge({
 
         <div className="rounded-md bg-muted/50 p-4">
           <div className="flex items-center gap-2 mb-3">
-            <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
+            <Badge
+              variant="outline"
+              className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+            >
               <Zap className="h-3 w-3 mr-1" />
               Professional
             </Badge>
@@ -298,14 +313,19 @@ export function MilestoneNudge({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <Button asChild data-testid="button-view-pricing-milestone"><Link href="/pricing">
+          <Button asChild data-testid="button-view-pricing-milestone">
+            <Link href="/pricing">
               <Crown className="h-4 w-4 mr-2" />
               See What's Included
-            </Link></Button>
+            </Link>
+          </Button>
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => { recordDismiss(true); onPermanentDismiss?.(); }}
+            onClick={() => {
+              recordDismiss(true);
+              onPermanentDismiss?.();
+            }}
             className="text-muted-foreground"
             data-testid="button-dont-show-milestone-again"
           >
@@ -345,14 +365,25 @@ export function DSARCapNudge({
                 : `${remaining} DSAR${remaining === 1 ? "" : "s"} remaining — ${pct}% of your annual limit used`}
             </p>
             <p className="text-sm text-muted-foreground mt-1">
-              Professional includes unlimited DSARs with multi-jurisdiction SLA tracking and automated notifications.
+              Professional includes unlimited DSARs with multi-jurisdiction SLA tracking and
+              automated notifications.
             </p>
             <div className="flex items-center gap-2 mt-3">
-              <Button size="sm" asChild data-testid="button-upgrade-dsar"><Link href="/pricing">
+              <Button size="sm" asChild data-testid="button-upgrade-dsar">
+                <Link href="/pricing">
                   Upgrade to Professional
                   <ArrowRight className="h-3 w-3 ml-1" />
-                </Link></Button>
-              <Button size="sm" variant="ghost" onClick={() => { recordDismiss(); onDismiss?.(); }} data-testid="button-dismiss-dsar-nudge">
+                </Link>
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  recordDismiss();
+                  onDismiss?.();
+                }}
+                data-testid="button-dismiss-dsar-nudge"
+              >
                 Maybe later
               </Button>
             </div>
@@ -378,7 +409,8 @@ export function UserCapNudge({
 }) {
   const { canShow, recordDismiss } = useNudgeCooldown("team_limit");
   const pct = Math.round((used / limit) * 100);
-  const nextTierLabel = currentTier === "essentials" ? "Professional (25 users)" : "Business (100 users)";
+  const nextTierLabel =
+    currentTier === "essentials" ? "Professional (25 users)" : "Business (100 users)";
   const nextTierPrice = currentTier === "essentials" ? "$54,000/yr" : "$108,000/yr";
   const nextTierSlug = currentTier === "essentials" ? "professional" : "business";
   if (!canShow || pct < 80) return null;
@@ -396,11 +428,21 @@ export function UserCapNudge({
               {nextTierLabel} supports your growing team at {nextTierPrice}.
             </p>
             <div className="flex items-center gap-2 mt-3">
-              <Button size="sm" asChild data-testid="button-upgrade-users"><Link href={`/pricing?highlight=${nextTierSlug}`}>
+              <Button size="sm" asChild data-testid="button-upgrade-users">
+                <Link href={`/pricing?highlight=${nextTierSlug}`}>
                   See {nextTierLabel.split(" ")[0]} Plan
                   <ArrowRight className="h-3 w-3 ml-1" />
-                </Link></Button>
-              <Button size="sm" variant="ghost" onClick={() => { recordDismiss(); onDismiss?.(); }} data-testid="button-dismiss-user-nudge">
+                </Link>
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  recordDismiss();
+                  onDismiss?.();
+                }}
+                data-testid="button-dismiss-user-nudge"
+              >
                 Maybe later
               </Button>
             </div>
@@ -431,17 +473,26 @@ export function FrameworkLimitNudge({
           <div className="flex-1">
             <p className="text-sm font-medium">Additional frameworks start on Professional</p>
             <p className="text-sm text-muted-foreground mt-1">
-              {currentFramework
-                ? `Your current plan covers ${currentFramework}. `
-                : ""}
-              Professional supports 3 frameworks simultaneously — pick any combination from the full library.
+              {currentFramework ? `Your current plan covers ${currentFramework}. ` : ""}
+              Professional supports 3 frameworks simultaneously — pick any combination from the full
+              library.
             </p>
             <div className="flex items-center gap-2 mt-3">
-              <Button size="sm" asChild data-testid="button-upgrade-framework"><Link href="/pricing">
+              <Button size="sm" asChild data-testid="button-upgrade-framework">
+                <Link href="/pricing">
                   See Professional — $54,000/yr
                   <ArrowRight className="h-3 w-3 ml-1" />
-                </Link></Button>
-              <Button size="sm" variant="ghost" onClick={() => { recordDismiss(); onDismiss?.(); }} data-testid="button-dismiss-framework-nudge">
+                </Link>
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  recordDismiss();
+                  onDismiss?.();
+                }}
+                data-testid="button-dismiss-framework-nudge"
+              >
                 Maybe later
               </Button>
             </div>
@@ -472,14 +523,25 @@ export function VendorLimitNudge({
           <div className="flex-1">
             <p className="text-sm font-medium">Vendor limit reached ({vendorCount} vendors)</p>
             <p className="text-sm text-muted-foreground mt-1">
-              Business includes unlimited vendors with continuous risk monitoring, DPA management, and automated renewal tracking.
+              Business includes unlimited vendors with continuous risk monitoring, DPA management,
+              and automated renewal tracking.
             </p>
             <div className="flex items-center gap-2 mt-3">
-              <Button size="sm" asChild data-testid="button-upgrade-vendors"><Link href="/pricing">
+              <Button size="sm" asChild data-testid="button-upgrade-vendors">
+                <Link href="/pricing">
                   See Business — $108,000/yr
                   <ArrowRight className="h-3 w-3 ml-1" />
-                </Link></Button>
-              <Button size="sm" variant="ghost" onClick={() => { recordDismiss(); onDismiss?.(); }} data-testid="button-dismiss-vendor-nudge">
+                </Link>
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  recordDismiss();
+                  onDismiss?.();
+                }}
+                data-testid="button-dismiss-vendor-nudge"
+              >
                 Maybe later
               </Button>
             </div>
@@ -514,14 +576,25 @@ export function AuditApproachingNudge({
               {framework ? `${framework} audit` : "Your audit"} is {daysUntilAudit} days away
             </p>
             <p className="text-sm text-muted-foreground mt-1">
-              Business includes the full audit preparation suite — readiness scoring, pre-flight checks, auditor workspaces, and packaged evidence exports. Enough time to get ready.
+              Business includes the full audit preparation suite — readiness scoring, pre-flight
+              checks, auditor workspaces, and packaged evidence exports. Enough time to get ready.
             </p>
             <div className="flex items-center gap-2 mt-3">
-              <Button size="sm" asChild data-testid="button-upgrade-audit"><Link href="/pricing">
+              <Button size="sm" asChild data-testid="button-upgrade-audit">
+                <Link href="/pricing">
                   See Audit Preparation Tools
                   <ArrowRight className="h-3 w-3 ml-1" />
-                </Link></Button>
-              <Button size="sm" variant="ghost" onClick={() => { recordDismiss(); onDismiss?.(); }} data-testid="button-dismiss-audit-nudge">
+                </Link>
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  recordDismiss();
+                  onDismiss?.();
+                }}
+                data-testid="button-dismiss-audit-nudge"
+              >
                 Maybe later
               </Button>
             </div>
@@ -551,17 +624,30 @@ export function EvidenceManualNudge({
           <BarChart3 className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 shrink-0" />
           <div className="flex-1">
             <p className="text-sm font-medium">
-              {uploadCount > 0 ? `${uploadCount} manual evidence uploads this month` : "You're uploading evidence manually"}
+              {uploadCount > 0
+                ? `${uploadCount} manual evidence uploads this month`
+                : "You're uploading evidence manually"}
             </p>
             <p className="text-sm text-muted-foreground mt-1">
-              Business automates evidence collection through workflow-driven triggers — no more manual uploads. Your audit trail builds itself.
+              Business automates evidence collection through workflow-driven triggers — no more
+              manual uploads. Your audit trail builds itself.
             </p>
             <div className="flex items-center gap-2 mt-3">
-              <Button size="sm" asChild data-testid="button-upgrade-evidence"><Link href="/pricing">
+              <Button size="sm" asChild data-testid="button-upgrade-evidence">
+                <Link href="/pricing">
                   See Automated Evidence Collection
                   <ArrowRight className="h-3 w-3 ml-1" />
-                </Link></Button>
-              <Button size="sm" variant="ghost" onClick={() => { recordDismiss(); onDismiss?.(); }} data-testid="button-dismiss-evidence-nudge">
+                </Link>
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  recordDismiss();
+                  onDismiss?.();
+                }}
+                data-testid="button-dismiss-evidence-nudge"
+              >
                 Maybe later
               </Button>
             </div>
@@ -602,12 +688,22 @@ export function ExportLimitNudge({
               Professional includes unlimited policy and evidence exports for your whole team.
             </p>
             <div className="flex items-center gap-2 mt-3">
-              <Button size="sm" asChild data-testid="button-upgrade-exports"><Link href="/pricing">
+              <Button size="sm" asChild data-testid="button-upgrade-exports">
+                <Link href="/pricing">
                   Unlock Unlimited Exports
                   <ArrowRight className="h-3 w-3 ml-1" />
-                </Link></Button>
+                </Link>
+              </Button>
               {remaining > 0 && (
-                <Button size="sm" variant="ghost" onClick={() => { recordDismiss(); onDismiss?.(); }} data-testid="button-dismiss-export-nudge">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    recordDismiss();
+                    onDismiss?.();
+                  }}
+                  data-testid="button-dismiss-export-nudge"
+                >
                   Maybe later
                 </Button>
               )}
@@ -647,15 +743,26 @@ export function AILimitNudge({
                 : `${remaining.toLocaleString()} AI queries remaining — ${pct}% used`}
             </p>
             <p className="text-sm text-muted-foreground mt-1">
-              Business includes 10,000 AI queries per month plus proactive AI compliance recommendations — not just answers to questions you ask.
+              Business includes 10,000 AI queries per month plus proactive AI compliance
+              recommendations — not just answers to questions you ask.
             </p>
             <div className="flex items-center gap-2 mt-3">
-              <Button size="sm" asChild data-testid="button-upgrade-ai"><Link href="/pricing">
+              <Button size="sm" asChild data-testid="button-upgrade-ai">
+                <Link href="/pricing">
                   See Business AI Features
                   <ArrowRight className="h-3 w-3 ml-1" />
-                </Link></Button>
+                </Link>
+              </Button>
               {remaining > 0 && (
-                <Button size="sm" variant="ghost" onClick={() => { recordDismiss(); onDismiss?.(); }} data-testid="button-dismiss-ai-nudge">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    recordDismiss();
+                    onDismiss?.();
+                  }}
+                  data-testid="button-dismiss-ai-nudge"
+                >
                   Maybe later
                 </Button>
               )}
@@ -674,11 +781,20 @@ export function FeaturePreviewNudge({
   previewContent,
   onDismiss,
 }: {
-  feature: "playbooks" | "reports" | "implementation" | "ai_recommendations" | "evidence_automation" | "predictive_analytics";
+  feature:
+    | "playbooks"
+    | "reports"
+    | "implementation"
+    | "ai_recommendations"
+    | "evidence_automation"
+    | "predictive_analytics";
   previewContent?: string;
   onDismiss?: () => void;
 }) {
-  const featureConfig: Record<string, { title: string; description: string; tier: string; price: string; icon: typeof FileText }> = {
+  const featureConfig: Record<
+    string,
+    { title: string; description: string; tier: string; price: string; icon: typeof FileText }
+  > = {
     playbooks: {
       title: "Implementation Playbooks",
       description: "Step-by-step guides for compliance program execution",
@@ -702,7 +818,8 @@ export function FeaturePreviewNudge({
     },
     ai_recommendations: {
       title: "AI Compliance Recommendations",
-      description: "Proactive gap remediation and control guidance — not just answers to questions you ask",
+      description:
+        "Proactive gap remediation and control guidance — not just answers to questions you ask",
       tier: "Business",
       price: "$108,000/yr",
       icon: Bot,
@@ -716,7 +833,8 @@ export function FeaturePreviewNudge({
     },
     predictive_analytics: {
       title: "Predictive Compliance Analytics",
-      description: "Control failure forecasting and audit readiness scoring before problems surface",
+      description:
+        "Control failure forecasting and audit readiness scoring before problems surface",
       tier: "Enterprise",
       price: "$216,000+/yr",
       icon: BarChart3,
@@ -745,10 +863,12 @@ export function FeaturePreviewNudge({
           </div>
         )}
 
-        <Button asChild data-testid="button-unlock-feature"><Link href="/pricing">
+        <Button asChild data-testid="button-unlock-feature">
+          <Link href="/pricing">
             <Crown className="h-4 w-4 mr-2" />
             See {config.tier} Plan
-          </Link></Button>
+          </Link>
+        </Button>
       </CardContent>
     </Card>
   );
@@ -768,28 +888,32 @@ export function ComplexityNudge({
   const triggerConfig = {
     multi_regulation: {
       title: "Managing multiple regulatory frameworks",
-      description: "Professional supports 3 frameworks simultaneously with cross-framework gap analysis so you're not maintaining separate compliance programs.",
+      description:
+        "Professional supports 3 frameworks simultaneously with cross-framework gap analysis so you're not maintaining separate compliance programs.",
       benefit: "Cross-framework gap analysis included",
       tier: "Professional",
       price: "$54,000/yr",
     },
     cross_border: {
       title: "Cross-border data transfers detected",
-      description: "International transfers require additional documentation. Professional includes automated transfer impact assessments and standard contractual clauses.",
+      description:
+        "International transfers require additional documentation. Professional includes automated transfer impact assessments and standard contractual clauses.",
       benefit: "Transfer Impact Assessments included",
       tier: "Professional",
       price: "$54,000/yr",
     },
     high_pii: {
       title: "High-volume PII processing",
-      description: "Business includes AI-powered PII detection, automated redaction, and crypto shredding — the full DSAR automation stack.",
+      description:
+        "Business includes AI-powered PII detection, automated redaction, and crypto shredding — the full DSAR automation stack.",
       benefit: "AI-powered PII detection and automated redaction",
       tier: "Business",
       price: "$108,000/yr",
     },
     many_policies: {
       title: "Comprehensive policy library",
-      description: "Professional includes unlimited policy exports, employee sign-off workflows, and full version history — audit-ready from day one.",
+      description:
+        "Professional includes unlimited policy exports, employee sign-off workflows, and full version history — audit-ready from day one.",
       benefit: "Unlimited exports + employee acceptance workflows",
       tier: "Professional",
       price: "$54,000/yr",
@@ -813,11 +937,21 @@ export function ComplexityNudge({
               <span className="text-sm">{config.benefit}</span>
             </div>
             <div className="flex items-center gap-2 mt-3">
-              <Button size="sm" asChild data-testid="button-learn-more-complexity"><Link href="/pricing">
+              <Button size="sm" asChild data-testid="button-learn-more-complexity">
+                <Link href="/pricing">
                   See {config.tier} — {config.price}
                   <ArrowRight className="h-3 w-3 ml-1" />
-                </Link></Button>
-              <Button size="sm" variant="ghost" onClick={() => { recordDismiss(); onDismiss?.(); }} data-testid="button-dismiss-complexity-nudge">
+                </Link>
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  recordDismiss();
+                  onDismiss?.();
+                }}
+                data-testid="button-dismiss-complexity-nudge"
+              >
                 Maybe later
               </Button>
             </div>

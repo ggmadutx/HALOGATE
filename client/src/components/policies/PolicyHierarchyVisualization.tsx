@@ -64,7 +64,10 @@ const HIERARCHY_LEVELS = [
   },
 ];
 
-export function PolicyHierarchyVisualization({ onLevelClick, className }: PolicyHierarchyVisualizationProps) {
+export function PolicyHierarchyVisualization({
+  onLevelClick,
+  className,
+}: PolicyHierarchyVisualizationProps) {
   const { data: stats, isLoading } = useQuery<TemplateStats>({
     queryKey: ["/api/template-library/stats"],
   });
@@ -87,36 +90,38 @@ export function PolicyHierarchyVisualization({ onLevelClick, className }: Policy
                 className={cn(
                   "relative flex items-center justify-center transition-all duration-200 cursor-pointer group hover:scale-[1.02]",
                   level.width,
-                  "h-10"
+                  "h-10",
                 )}
                 onClick={() => onLevelClick?.(level.id)}
                 data-testid={`hierarchy-level-${level.id}`}
               >
-                <div 
+                <div
                   className={cn(
                     "absolute inset-0 rounded-md shadow-sm border border-primary/20",
-                    level.color
+                    level.color,
                   )}
                 />
-                
+
                 <div className="relative z-10 flex items-center justify-between w-full px-3">
                   <div className="flex items-center gap-2">
-                    <span className={cn("font-bold text-xs", level.textColor)}>
-                      {level.label}
-                    </span>
+                    <span className={cn("font-bold text-xs", level.textColor)}>{level.label}</span>
                     <Tooltip>
-                      <TooltipTrigger asChild><HelpCircle className={cn("h-3 w-3 opacity-70 cursor-help", level.textColor)} /></TooltipTrigger>
+                      <TooltipTrigger asChild>
+                        <HelpCircle
+                          className={cn("h-3 w-3 opacity-70 cursor-help", level.textColor)}
+                        />
+                      </TooltipTrigger>
                       <TooltipContent side="right" className="max-w-xs">
                         <p>{level.description}</p>
                       </TooltipContent>
                     </Tooltip>
                   </div>
-                  
-                  <Badge 
-                    variant="outline" 
+
+                  <Badge
+                    variant="outline"
                     className={cn(
                       "bg-background/20 border-none backdrop-blur-sm font-mono text-xs",
-                      level.textColor
+                      level.textColor,
                     )}
                   >
                     {isLoading ? "..." : getCount(level.id)}
@@ -151,38 +156,40 @@ export function PolicyHierarchyVisualization({ onLevelClick, className }: Policy
                 className={cn(
                   "relative flex items-center justify-center transition-all duration-200 cursor-pointer group hover:scale-[1.02]",
                   level.width,
-                  "h-12"
+                  "h-12",
                 )}
                 onClick={() => onLevelClick?.(level.id)}
                 data-testid={`hierarchy-level-${level.id}`}
               >
                 {/* Level background with trapezoid-ish shape via clip-path if we wanted to be fancy, 
                     but standard narrowing widths works well for a pyramid look */}
-                <div 
+                <div
                   className={cn(
                     "absolute inset-0 rounded-md shadow-sm border border-primary/20",
-                    level.color
+                    level.color,
                   )}
                 />
-                
+
                 <div className="relative z-10 flex items-center justify-between w-full px-4">
                   <div className="flex items-center gap-2">
-                    <span className={cn("font-bold text-sm", level.textColor)}>
-                      {level.label}
-                    </span>
+                    <span className={cn("font-bold text-sm", level.textColor)}>{level.label}</span>
                     <Tooltip>
-                      <TooltipTrigger asChild><HelpCircle className={cn("h-3.5 w-3.5 opacity-70 cursor-help", level.textColor)} /></TooltipTrigger>
+                      <TooltipTrigger asChild>
+                        <HelpCircle
+                          className={cn("h-3.5 w-3.5 opacity-70 cursor-help", level.textColor)}
+                        />
+                      </TooltipTrigger>
                       <TooltipContent side="right" className="max-w-xs">
                         <p>{level.description}</p>
                       </TooltipContent>
                     </Tooltip>
                   </div>
-                  
-                  <Badge 
-                    variant="outline" 
+
+                  <Badge
+                    variant="outline"
                     className={cn(
                       "bg-background/20 border-none backdrop-blur-sm font-mono text-xs",
-                      level.textColor
+                      level.textColor,
                     )}
                   >
                     {isLoading ? "..." : getCount(level.id)}
@@ -197,12 +204,12 @@ export function PolicyHierarchyVisualization({ onLevelClick, className }: Policy
             ))}
           </TooltipProvider>
         </div>
-        
+
         <div className="mt-4 pt-4 border-t text-xs text-muted-foreground flex items-start gap-2 italic">
           <FileText className="h-4 w-4 shrink-0" />
           <p>
-            The pyramid structure represents the relationship between high-level governance and granular operations.
-            Higher levels provide direction for lower levels.
+            The pyramid structure represents the relationship between high-level governance and
+            granular operations. Higher levels provide direction for lower levels.
           </p>
         </div>
       </CardContent>

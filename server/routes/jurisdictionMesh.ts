@@ -88,10 +88,7 @@ router.get("/bridges", (req, res) => {
 router.get("/edges", (req, res) => {
   const { from, to } = req.query;
   if (from && to) {
-    const edges = getEdgesBetween(
-      String(from).toUpperCase(),
-      String(to).toUpperCase()
-    );
+    const edges = getEdgesBetween(String(from).toUpperCase(), String(to).toUpperCase());
     return res.json(edges);
   }
   res.json(LICENSING_EDGES);
@@ -124,7 +121,7 @@ router.get("/pathways/recommended", (req, res) => {
  * Returns a specific pathway by ID
  */
 router.get("/pathways/:id", (req, res) => {
-  const pathway = MARKET_ACCESS_PATHWAYS.find(p => p.id === req.params.id);
+  const pathway = MARKET_ACCESS_PATHWAYS.find((p) => p.id === req.params.id);
   if (!pathway) {
     return res.status(404).json({ error: "Pathway not found" });
   }
@@ -149,7 +146,7 @@ router.get("/controls/bridge", (req, res) => {
   }
 
   if (priority === "critical") {
-    controls = controls.filter(c => c.priority === "critical");
+    controls = controls.filter((c) => c.priority === "critical");
   }
 
   res.json(controls);
@@ -222,7 +219,10 @@ router.post("/taxonomy/resolve", isAuthenticated, async (req, res) => {
     return res.status(400).json({ error: "Invalid jurisdictions array" });
   }
 
-  const resolution = TaxonomyService.getCollisionResolution(jurisdictions as Jurisdiction[], orgProfileId!);
+  const resolution = TaxonomyService.getCollisionResolution(
+    jurisdictions as Jurisdiction[],
+    orgProfileId!,
+  );
   const sovereign = TaxonomyService.getSovereignMetadata(jurisdictions as Jurisdiction[]);
 
   // Log to burn-in telemetry if orgProfileId is provided
@@ -235,8 +235,8 @@ router.post("/taxonomy/resolve", isAuthenticated, async (req, res) => {
         metadata: {
           sovereign,
           mandatoryProofs: resolution.mandatoryProofs,
-          timestamp: new Date().toISOString()
-        }
+          timestamp: new Date().toISOString(),
+        },
       });
     } catch (e: any) {
       // Non-blocking log failure
@@ -246,7 +246,7 @@ router.post("/taxonomy/resolve", isAuthenticated, async (req, res) => {
 
   res.json({
     ...resolution,
-    sovereign
+    sovereign,
   });
 });
 
@@ -265,20 +265,30 @@ router.post("/assess", (req, res) => {
     if (hasAfricanPresence) {
       // Already have African presence — recommend the bridge path
       recommendedPathways = [
-        MARKET_ACCESS_PATHWAYS.find(p => p.id === "US-EU-MAURITIUS-BRIDGE")!,
-        MARKET_ACCESS_PATHWAYS.find(p => p.id === "US-EU-SOUTH-AFRICA-BRIDGE")!,
+        MARKET_ACCESS_PATHWAYS.find((p) => p.id === "US-EU-MAURITIUS-BRIDGE")!,
+        MARKET_ACCESS_PATHWAYS.find((p) => p.id === "US-EU-SOUTH-AFRICA-BRIDGE")!,
       ].filter(Boolean);
-      reasoning = "You have African presence — leverage it as an EU licensing bridge. The Mauritius or South Africa path is significantly faster and cheaper than building an EU subsidiary.";
+      reasoning =
+        "You have African presence — leverage it as an EU licensing bridge. The Mauritius or South Africa path is significantly faster and cheaper than building an EU subsidiary.";
     } else {
-      recommendedPathways = [MARKET_ACCESS_PATHWAYS.find(p => p.id === "US-EU-MAURITIUS-BRIDGE")!].filter(Boolean);
-      reasoning = "Mauritius is the recommended bridge. Establish a Mauritius FSC VASP licence, then apply for MiCA Article 60 EU third-country recognition. Faster and lower cost than direct EU authorisation.";
+      recommendedPathways = [
+        MARKET_ACCESS_PATHWAYS.find((p) => p.id === "US-EU-MAURITIUS-BRIDGE")!,
+      ].filter(Boolean);
+      reasoning =
+        "Mauritius is the recommended bridge. Establish a Mauritius FSC VASP licence, then apply for MiCA Article 60 EU third-country recognition. Faster and lower cost than direct EU authorisation.";
     }
   } else if (originJurisdiction === "EU" && targetMarket === "US") {
-    recommendedPathways = [MARKET_ACCESS_PATHWAYS.find(p => p.id === "EU-US-MARKETING")!].filter(Boolean);
-    reasoning = "Register with FinCEN as an MSB and implement a Regulation S institutional programme. Your MiCA compliance is already a credibility signal to US institutional investors.";
+    recommendedPathways = [MARKET_ACCESS_PATHWAYS.find((p) => p.id === "EU-US-MARKETING")!].filter(
+      Boolean,
+    );
+    reasoning =
+      "Register with FinCEN as an MSB and implement a Regulation S institutional programme. Your MiCA compliance is already a credibility signal to US institutional investors.";
   } else if (["MU", "ZA", "KE", "NG"].includes(originJurisdiction) && targetMarket === "US") {
-    recommendedPathways = [MARKET_ACCESS_PATHWAYS.find(p => p.id === "AFRICA-US-NOTORIETY")!].filter(Boolean);
-    reasoning = "Achieve Halogate MiCA-alignment certification to become a sought-after EU bridge partner for US firms. This unlocks partnership enquiries and increases your valuation.";
+    recommendedPathways = [
+      MARKET_ACCESS_PATHWAYS.find((p) => p.id === "AFRICA-US-NOTORIETY")!,
+    ].filter(Boolean);
+    reasoning =
+      "Achieve Halogate MiCA-alignment certification to become a sought-after EU bridge partner for US firms. This unlocks partnership enquiries and increases your valuation.";
   }
 
   res.json({
@@ -292,37 +302,45 @@ router.post("/assess", (req, res) => {
  * GET /api/jurisdiction-mesh/readiness
  * Returns the organization's dynamic readiness state for all mesh entities
  */
-router.get("/readiness", isAuthenticated, asyncHandler(async (req, res) => {
-  const orgProfileId = await getSecureOrgProfileId(req);
-  if (!orgProfileId) {
-    return res.status(401).json({ error: "Organization profile required" });
-  }
+router.get(
+  "/readiness",
+  isAuthenticated,
+  asyncHandler(async (req, res) => {
+    const orgProfileId = await getSecureOrgProfileId(req);
+    if (!orgProfileId) {
+      return res.status(401).json({ error: "Organization profile required" });
+    }
 
-  const readiness = await jurisdictionReadinessStorage.getReadiness(orgProfileId);
-  res.json(readiness);
-}));
+    const readiness = await jurisdictionReadinessStorage.getReadiness(orgProfileId);
+    res.json(readiness);
+  }),
+);
 
 /**
  * POST /api/jurisdiction-mesh/readiness
  * Updates readiness state for mesh entities
  */
-router.post("/readiness", isAuthenticated, asyncHandler(async (req, res) => {
-  const orgProfileId = await getSecureOrgProfileId(req);
-  if (!orgProfileId) {
-    return res.status(401).json({ error: "Organization profile required" });
-  }
+router.post(
+  "/readiness",
+  isAuthenticated,
+  asyncHandler(async (req, res) => {
+    const orgProfileId = await getSecureOrgProfileId(req);
+    if (!orgProfileId) {
+      return res.status(401).json({ error: "Organization profile required" });
+    }
 
-  const { items } = req.body;
-  if (!items || !Array.isArray(items)) {
-    return res.status(400).json({ error: "Invalid items array" });
-  }
+    const { items } = req.body;
+    if (!items || !Array.isArray(items)) {
+      return res.status(400).json({ error: "Invalid items array" });
+    }
 
-  const results = await jurisdictionReadinessStorage.bulkUpdateReadiness(orgProfileId, items);
-  res.json({
-    success: true,
-    count: results.length,
-    items: results
-  });
-}));
+    const results = await jurisdictionReadinessStorage.bulkUpdateReadiness(orgProfileId, items);
+    res.json({
+      success: true,
+      count: results.length,
+      items: results,
+    });
+  }),
+);
 
 export default router;

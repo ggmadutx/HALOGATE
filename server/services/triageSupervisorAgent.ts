@@ -12,7 +12,7 @@ interface ActionableSignal {
 
 /**
  * Triage Supervisor Agent ("The Orchestrator")
- * 
+ *
  * Central supervisor that distinguishes between "Noise" and "Actionable Risk".
  * Coordinates the workflow between 65+ interconnected capabilities.
  */

@@ -12,7 +12,13 @@ import { BridgeProvider } from "@/hooks/useBridge";
 import { PageTransition } from "@/components/navigation/PageTransition";
 import { CommandInterface } from "@/components/ui/CommandInterface";
 import { VersionCheck } from "@/components/ui/VersionCheck";
-import { useAuth, canAccessPlatformAdmin, canAccessPartnerPortal, canAccessMainApp, isReseller } from "@/hooks/use-auth";
+import {
+  useAuth,
+  canAccessPlatformAdmin,
+  canAccessPartnerPortal,
+  canAccessMainApp,
+  isReseller,
+} from "@/hooks/use-auth";
 import { DemoModeBanner } from "@/components/ui/DemoModeBanner";
 import { usePageTracking } from "@/hooks/use-analytics";
 import { DemoExplorer } from "@/components/demo/DemoExplorer";
@@ -42,7 +48,8 @@ function AppContent() {
 
   const isAdminRoute = location.startsWith("/halogate-admin") || location.startsWith("/admin");
   const publicPartnerPaths = ["/partners/apply", "/partners/showcase", "/partner-program"];
-  const isPartnerRoute = location.startsWith("/partners") && !publicPartnerPaths.some(p => location.startsWith(p));
+  const isPartnerRoute =
+    location.startsWith("/partners") && !publicPartnerPaths.some((p) => location.startsWith(p));
 
   if (isLoading || demoReconnecting) {
     return (
@@ -53,7 +60,9 @@ function AppContent() {
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                 <Loader2 className="h-6 w-6 animate-spin text-primary" />
               </div>
-              <p className="text-sm text-muted-foreground" data-testid="text-demo-reconnecting">Reconnecting to your demo session...</p>
+              <p className="text-sm text-muted-foreground" data-testid="text-demo-reconnecting">
+                Reconnecting to your demo session...
+              </p>
             </>
           ) : (
             <>
@@ -68,7 +77,10 @@ function AppContent() {
 
   if (demoExpired) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-4" data-testid="demo-expired-page">
+      <div
+        className="min-h-screen flex items-center justify-center bg-background p-4"
+        data-testid="demo-expired-page"
+      >
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
@@ -76,12 +88,16 @@ function AppContent() {
             </div>
             <CardTitle data-testid="text-demo-expired-title">Demo Session Expired</CardTitle>
             <CardDescription data-testid="text-demo-expired-description">
-              Your demo session has expired or been revoked. Please request a new link from the person who shared it with you.
+              Your demo session has expired or been revoked. Please request a new link from the
+              person who shared it with you.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col items-center gap-3">
             <Button
-              onClick={() => { clearDemoExpired(); window.location.href = "/"; }}
+              onClick={() => {
+                clearDemoExpired();
+                window.location.href = "/";
+              }}
               className="w-full"
               data-testid="button-demo-expired-home"
             >
@@ -114,41 +130,46 @@ function AppContent() {
       }
       return <Redirect to="/" />;
     }
-    
+
     if (isPartnerRoute) {
       if (canAccessPartnerPortal(user)) {
         return <PartnerRouter />;
       }
       return <Redirect to="/" />;
     }
-    
+
     if (location === "/integrations") {
       return <PublicRouter />;
     }
-    if (publicAuthenticatedPaths.some(path => location === path || (path !== "/" && location.startsWith(path + "/")))) {
+    if (
+      publicAuthenticatedPaths.some(
+        (path) => location === path || (path !== "/" && location.startsWith(path + "/")),
+      )
+    ) {
       return <PublicRouter />;
     }
-    
+
     if (canAccessMainApp(user)) {
       return (
         <>
           <AuthenticatedRouter />
-          {user?.role === 'auditor' && (
+          {user?.role === "auditor" && (
             <div className="fixed bottom-0 left-0 right-0 lg:left-64 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-t border-green-500/30 p-2 flex items-center justify-center gap-2 shadow-lg animate-in slide-in-from-bottom-5">
               <FileSignature className="h-4 w-4 text-green-500" />
               <span className="text-xs font-mono font-medium tracking-tight">
-                Verification Signature: This view is a real-time reflection of the Hardened Data Layer (RLS & BYOK Active). Operations are Read-Only.
+                Verification Signature: This view is a real-time reflection of the Hardened Data
+                Layer (RLS & BYOK Active). Operations are Read-Only.
               </span>
             </div>
           )}
         </>
       );
     }
-    
+
     if (isReseller(user)) {
       return <Redirect to="/partners/portal" />;
     }
-    
+
     return <Redirect to="/" />;
   }
 

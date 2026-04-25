@@ -86,26 +86,27 @@ const surveyQuestions: SurveyQuestion[] = [
     id: "q1_migration",
     type: "rating",
     question: "On a scale of 1-5, how seamless was the data migration process?",
-    category: "Technical Ease"
+    category: "Technical Ease",
   },
   {
     id: "q2_support",
     type: "boolean",
-    question: "Did our 'How to Report a Bug' guide provide clear expectations for support response times?",
-    category: "Support Clarity"
+    question:
+      "Did our 'How to Report a Bug' guide provide clear expectations for support response times?",
+    category: "Support Clarity",
   },
   {
     id: "q3_performance",
     type: "rating",
     question: "Does the application speed meet your team's day-to-day requirements? (1-5)",
-    category: "Performance"
+    category: "Performance",
   },
   {
     id: "q4_automation",
     type: "text",
     question: "If we could automate one part of your weekly workflow, what would it be?",
-    category: "The One Thing"
-  }
+    category: "The One Thing",
+  },
 ];
 
 class ClientCommunicationsService {
@@ -136,28 +137,43 @@ class ClientCommunicationsService {
           title: "Performance & Reliability",
           metrics: [
             { label: "Uptime Percentage", value: "99.98%", trend: "stable" },
-            { label: "SLA Compliance", value: "100% P1 incidents within 2-hour window", trend: "stable" },
-            { label: "Average Response Time", value: "145ms", trend: "up", trendValue: "5% improvement from last quarter" }
-          ]
+            {
+              label: "SLA Compliance",
+              value: "100% P1 incidents within 2-hour window",
+              trend: "stable",
+            },
+            {
+              label: "Average Response Time",
+              value: "145ms",
+              trend: "up",
+              trendValue: "5% improvement from last quarter",
+            },
+          ],
         },
         securityCompliance: {
           title: "Security & Compliance",
           metrics: [
             { label: "Data Isolation Audit", value: "Zero cross-tenant data leaks detected" },
             { label: "Encryption Status", value: "100% encrypted with dedicated KMS key" },
-            { label: "Regulatory Updates", value: "System hardened for NIS2 compliance" }
-          ]
+            { label: "Regulatory Updates", value: "System hardened for NIS2 compliance" },
+          ],
         },
         valueAddRoadmap: {
           title: "Value-Add & Roadmap",
           metrics: [
-            { label: "Resource Efficiency", value: "Batch processing optimized - 20% faster job completion" },
-            { label: "Looking Ahead", value: "Next quarter: Enhanced DR speeds and EU AI Act compliance tools" }
-          ]
-        }
+            {
+              label: "Resource Efficiency",
+              value: "Batch processing optimized - 20% faster job completion",
+            },
+            {
+              label: "Looking Ahead",
+              value: "Next quarter: Enhanced DR speeds and EU AI Act compliance tools",
+            },
+          ],
+        },
       },
       status: "sent",
-      sentAt: new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000).toISOString()
+      sentAt: new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000).toISOString(),
     };
 
     const demoQBR2: QBRReport = {
@@ -172,28 +188,45 @@ class ClientCommunicationsService {
         performanceReliability: {
           title: "Performance & Reliability",
           metrics: [
-            { label: "Uptime Percentage", value: "99.99%", trend: "up", trendValue: "0.01% improvement" },
-            { label: "SLA Compliance", value: "100% P1/P2 incidents within SLA windows", trend: "stable" },
-            { label: "Average Response Time", value: "82ms", trend: "up", trendValue: "12% improvement from last quarter" }
-          ]
+            {
+              label: "Uptime Percentage",
+              value: "99.99%",
+              trend: "up",
+              trendValue: "0.01% improvement",
+            },
+            {
+              label: "SLA Compliance",
+              value: "100% P1/P2 incidents within SLA windows",
+              trend: "stable",
+            },
+            {
+              label: "Average Response Time",
+              value: "82ms",
+              trend: "up",
+              trendValue: "12% improvement from last quarter",
+            },
+          ],
         },
         securityCompliance: {
           title: "Security & Compliance",
           metrics: [
             { label: "Data Isolation Audit", value: "Zero unauthorized access attempts" },
             { label: "Encryption Status", value: "AES-256 + dedicated HSM integration" },
-            { label: "Regulatory Updates", value: "DORA compliance validated and certified" }
-          ]
+            { label: "Regulatory Updates", value: "DORA compliance validated and certified" },
+          ],
         },
         valueAddRoadmap: {
           title: "Value-Add & Roadmap",
           metrics: [
             { label: "Resource Efficiency", value: "Query optimization reduced DB load by 35%" },
-            { label: "Looking Ahead", value: "Next quarter: Geo-redundancy expansion and real-time threat feeds" }
-          ]
-        }
+            {
+              label: "Looking Ahead",
+              value: "Next quarter: Geo-redundancy expansion and real-time threat feeds",
+            },
+          ],
+        },
       },
-      status: "draft"
+      status: "draft",
     };
 
     // Additional QBR reports for comprehensive demo data
@@ -210,29 +243,41 @@ class ClientCommunicationsService {
           title: "Performance & Reliability",
           metrics: [
             { label: "Uptime Percentage", value: "99.95%", trend: "stable" },
-            { label: "SLA Compliance", value: "100% of incidents within SLA windows", trend: "stable" },
-            { label: "Average Response Time", value: "98ms", trend: "up", trendValue: "8% improvement" }
-          ]
+            {
+              label: "SLA Compliance",
+              value: "100% of incidents within SLA windows",
+              trend: "stable",
+            },
+            {
+              label: "Average Response Time",
+              value: "98ms",
+              trend: "up",
+              trendValue: "8% improvement",
+            },
+          ],
         },
         securityCompliance: {
           title: "Security & Compliance",
           metrics: [
             { label: "Data Isolation Audit", value: "Zero cross-tenant data leaks detected" },
             { label: "Encryption Status", value: "AES-256 encryption with customer-managed keys" },
-            { label: "Regulatory Updates", value: "SOC 2 Type II attestation renewed" }
-          ]
+            { label: "Regulatory Updates", value: "SOC 2 Type II attestation renewed" },
+          ],
         },
         valueAddRoadmap: {
           title: "Value-Add & Roadmap",
           metrics: [
             { label: "Resource Efficiency", value: "Automated reporting saves 12 hours/month" },
-            { label: "Looking Ahead", value: "Next quarter: Advanced analytics dashboard and API v3" }
-          ]
-        }
+            {
+              label: "Looking Ahead",
+              value: "Next quarter: Advanced analytics dashboard and API v3",
+            },
+          ],
+        },
       },
       status: "viewed",
       sentAt: new Date(now.getTime() - 12 * 24 * 60 * 60 * 1000).toISOString(),
-      viewedAt: new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000).toISOString()
+      viewedAt: new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000).toISOString(),
     };
 
     const demoQBR4: QBRReport = {
@@ -247,28 +292,41 @@ class ClientCommunicationsService {
         performanceReliability: {
           title: "Performance & Reliability",
           metrics: [
-            { label: "Uptime Percentage", value: "99.97%", trend: "up", trendValue: "0.02% improvement" },
+            {
+              label: "Uptime Percentage",
+              value: "99.97%",
+              trend: "up",
+              trendValue: "0.02% improvement",
+            },
             { label: "SLA Compliance", value: "100% P1-P3 incidents within SLA", trend: "stable" },
-            { label: "Average Response Time", value: "75ms", trend: "up", trendValue: "15% faster than SLA target" }
-          ]
+            {
+              label: "Average Response Time",
+              value: "75ms",
+              trend: "up",
+              trendValue: "15% faster than SLA target",
+            },
+          ],
         },
         securityCompliance: {
           title: "Security & Compliance",
           metrics: [
             { label: "HIPAA Compliance", value: "Full compliance maintained - zero findings" },
             { label: "Encryption Status", value: "AES-256 + HIPAA-compliant key management" },
-            { label: "Regulatory Updates", value: "Prepared for HIPAA 2025 updates" }
-          ]
+            { label: "Regulatory Updates", value: "Prepared for HIPAA 2025 updates" },
+          ],
         },
         valueAddRoadmap: {
           title: "Value-Add & Roadmap",
           metrics: [
             { label: "Resource Efficiency", value: "PHI processing reduced by 40%" },
-            { label: "Looking Ahead", value: "Next quarter: Enhanced BAA management and audit automation" }
-          ]
-        }
+            {
+              label: "Looking Ahead",
+              value: "Next quarter: Enhanced BAA management and audit automation",
+            },
+          ],
+        },
       },
-      status: "draft"
+      status: "draft",
     };
 
     this.qbrReports.set(demoQBR.id, demoQBR);
@@ -278,7 +336,7 @@ class ClientCommunicationsService {
 
     const goLiveDate = new Date(now.getTime() - 20 * 24 * 60 * 60 * 1000);
     const surveyScheduled = new Date(goLiveDate.getTime() + 14 * 24 * 60 * 60 * 1000);
-    
+
     const demoSurvey: PostOnboardingSurvey = {
       id: "survey-001",
       clientId: "onb-001",
@@ -292,10 +350,15 @@ class ClientCommunicationsService {
         { questionId: "q1_migration", value: 4, submittedAt: new Date().toISOString() },
         { questionId: "q2_support", value: true, submittedAt: new Date().toISOString() },
         { questionId: "q3_performance", value: 5, submittedAt: new Date().toISOString() },
-        { questionId: "q4_automation", value: "Automated weekly compliance report generation would save us 3 hours", submittedAt: new Date().toISOString() }
+        {
+          questionId: "q4_automation",
+          value: "Automated weekly compliance report generation would save us 3 hours",
+          submittedAt: new Date().toISOString(),
+        },
       ],
-      feedbackSummary: "Client satisfied with migration (4/5) and performance (5/5). Requested automation for weekly compliance reports.",
-      automationTicketCreated: true
+      feedbackSummary:
+        "Client satisfied with migration (4/5) and performance (5/5). Requested automation for weekly compliance reports.",
+      automationTicketCreated: true,
     };
 
     const pendingSurvey: PostOnboardingSurvey = {
@@ -304,7 +367,7 @@ class ClientCommunicationsService {
       clientName: "CloudNine Banking",
       scheduledFor: new Date(now.getTime() + 5 * 24 * 60 * 60 * 1000).toISOString(),
       status: "scheduled",
-      questions: surveyQuestions
+      questions: surveyQuestions,
     };
 
     // Additional surveys for comprehensive demo data
@@ -321,10 +384,15 @@ class ClientCommunicationsService {
         { questionId: "q1_migration", value: 5, submittedAt: new Date().toISOString() },
         { questionId: "q2_support", value: true, submittedAt: new Date().toISOString() },
         { questionId: "q3_performance", value: 5, submittedAt: new Date().toISOString() },
-        { questionId: "q4_automation", value: "Real-time compliance dashboard would be valuable for our board meetings", submittedAt: new Date().toISOString() }
+        {
+          questionId: "q4_automation",
+          value: "Real-time compliance dashboard would be valuable for our board meetings",
+          submittedAt: new Date().toISOString(),
+        },
       ],
-      feedbackSummary: "Excellent feedback - migration (5/5) and performance (5/5). Feature request for real-time compliance dashboard.",
-      automationTicketCreated: true
+      feedbackSummary:
+        "Excellent feedback - migration (5/5) and performance (5/5). Feature request for real-time compliance dashboard.",
+      automationTicketCreated: true,
     };
 
     const demoSurvey4: PostOnboardingSurvey = {
@@ -334,7 +402,7 @@ class ClientCommunicationsService {
       scheduledFor: new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000).toISOString(),
       sentAt: new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000).toISOString(),
       status: "sent",
-      questions: surveyQuestions
+      questions: surveyQuestions,
     };
 
     this.surveys.set(demoSurvey.id, demoSurvey);
@@ -350,7 +418,7 @@ class ClientCommunicationsService {
       scheduledFor: new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000).toISOString(),
       status: "pending",
       createdAt: now.toISOString(),
-      metadata: { quarter: currentQuarter, year: currentYear }
+      metadata: { quarter: currentQuarter, year: currentYear },
     };
 
     const reminder2: CommunicationReminder = {
@@ -361,7 +429,7 @@ class ClientCommunicationsService {
       scheduledFor: new Date(now.getTime() + 5 * 24 * 60 * 60 * 1000).toISOString(),
       status: "pending",
       createdAt: now.toISOString(),
-      metadata: { daysAfterGoLive: 14 }
+      metadata: { daysAfterGoLive: 14 },
     };
 
     const reminder3: CommunicationReminder = {
@@ -372,7 +440,9 @@ class ClientCommunicationsService {
       scheduledFor: new Date(now.getTime() + 45 * 24 * 60 * 60 * 1000).toISOString(),
       status: "pending",
       createdAt: now.toISOString(),
-      metadata: { contractEndDate: new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000).toISOString() }
+      metadata: {
+        contractEndDate: new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000).toISOString(),
+      },
     };
 
     // Additional reminders for comprehensive demo data
@@ -384,7 +454,7 @@ class ClientCommunicationsService {
       scheduledFor: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString(),
       status: "pending",
       createdAt: now.toISOString(),
-      metadata: { reason: "90-day health check", accountManager: "Sarah Chen" }
+      metadata: { reason: "90-day health check", accountManager: "Sarah Chen" },
     };
 
     const reminder5: CommunicationReminder = {
@@ -395,7 +465,11 @@ class ClientCommunicationsService {
       scheduledFor: new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000).toISOString(),
       status: "pending",
       createdAt: now.toISOString(),
-      metadata: { quarter: currentQuarter, year: currentYear, executiveSponsor: "Dr. Michael Torres" }
+      metadata: {
+        quarter: currentQuarter,
+        year: currentYear,
+        executiveSponsor: "Dr. Michael Torres",
+      },
     };
 
     const reminder6: CommunicationReminder = {
@@ -406,7 +480,10 @@ class ClientCommunicationsService {
       scheduledFor: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString(),
       status: "pending",
       createdAt: now.toISOString(),
-      metadata: { contractEndDate: new Date(now.getTime() + 45 * 24 * 60 * 60 * 1000).toISOString(), renewalValue: "$45,000" }
+      metadata: {
+        contractEndDate: new Date(now.getTime() + 45 * 24 * 60 * 60 * 1000).toISOString(),
+        renewalValue: "$45,000",
+      },
     };
 
     this.reminders.set(reminder1.id, reminder1);
@@ -424,10 +501,11 @@ class ClientCommunicationsService {
       clientName: "TechVault Solutions",
       ticketType: "feature_request",
       title: "Automate Weekly Compliance Report Generation",
-      description: "Client requested automation for weekly compliance reports. Currently taking 3 hours of manual effort. Investigate report scheduling and auto-generation.",
+      description:
+        "Client requested automation for weekly compliance reports. Currently taking 3 hours of manual effort. Investigate report scheduling and auto-generation.",
       priority: "medium",
       status: "open",
-      createdAt: new Date(now.getTime() - 4 * 24 * 60 * 60 * 1000).toISOString()
+      createdAt: new Date(now.getTime() - 4 * 24 * 60 * 60 * 1000).toISOString(),
     };
 
     // Additional tickets for comprehensive demo data
@@ -439,10 +517,11 @@ class ClientCommunicationsService {
       clientName: "FinanceFirst Holdings",
       ticketType: "feature_request",
       title: "Real-time Compliance Dashboard for Board Meetings",
-      description: "Client requested real-time compliance dashboard for executive board presentations. Consider adding export-to-PDF and scheduled email delivery features.",
+      description:
+        "Client requested real-time compliance dashboard for executive board presentations. Consider adding export-to-PDF and scheduled email delivery features.",
       priority: "low",
       status: "open",
-      createdAt: new Date(now.getTime() - 20 * 24 * 60 * 60 * 1000).toISOString()
+      createdAt: new Date(now.getTime() - 20 * 24 * 60 * 60 * 1000).toISOString(),
     };
 
     const demoTicket3: AutomationTicket = {
@@ -453,10 +532,11 @@ class ClientCommunicationsService {
       clientName: "SecureCorp Industries",
       ticketType: "performance",
       title: "Investigate API Response Time Variance",
-      description: "QBR review identified occasional response time spikes during peak hours. Investigate infrastructure scaling and caching optimization.",
+      description:
+        "QBR review identified occasional response time spikes during peak hours. Investigate infrastructure scaling and caching optimization.",
       priority: "high",
       status: "in_progress",
-      createdAt: new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000).toISOString()
+      createdAt: new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000).toISOString(),
     };
 
     const demoTicket4: AutomationTicket = {
@@ -467,11 +547,12 @@ class ClientCommunicationsService {
       clientName: "TechVault Solutions",
       ticketType: "support",
       title: "Enhanced EU AI Act Compliance Tools",
-      description: "Client interested in early access to EU AI Act compliance tools mentioned in QBR roadmap. Schedule demo and gather requirements.",
+      description:
+        "Client interested in early access to EU AI Act compliance tools mentioned in QBR roadmap. Schedule demo and gather requirements.",
       priority: "medium",
       status: "resolved",
       createdAt: new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000).toISOString(),
-      resolvedAt: new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000).toISOString()
+      resolvedAt: new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000).toISOString(),
     };
 
     const demoTicket5: AutomationTicket = {
@@ -482,11 +563,12 @@ class ClientCommunicationsService {
       clientName: "TechVault Solutions",
       ticketType: "onboarding_automation",
       title: "Streamline Data Import Process",
-      description: "Based on onboarding feedback, investigate ways to further automate the data import and validation process for faster go-live.",
+      description:
+        "Based on onboarding feedback, investigate ways to further automate the data import and validation process for faster go-live.",
       priority: "medium",
       status: "closed",
       createdAt: new Date(now.getTime() - 15 * 24 * 60 * 60 * 1000).toISOString(),
-      resolvedAt: new Date(now.getTime() - 8 * 24 * 60 * 60 * 1000).toISOString()
+      resolvedAt: new Date(now.getTime() - 8 * 24 * 60 * 60 * 1000).toISOString(),
     };
 
     this.tickets.set(demoTicket.id, demoTicket);
@@ -498,7 +580,7 @@ class ClientCommunicationsService {
 
   getAllQBRReports(): QBRReport[] {
     return Array.from(this.qbrReports.values()).sort(
-      (a, b) => new Date(b.generatedAt).getTime() - new Date(a.generatedAt).getTime()
+      (a, b) => new Date(b.generatedAt).getTime() - new Date(a.generatedAt).getTime(),
     );
   }
 
@@ -506,34 +588,45 @@ class ClientCommunicationsService {
     return this.qbrReports.get(id);
   }
 
-  generateQBRReport(clientId: string, clientName: string, performanceData?: Partial<QBRReport["sections"]>): QBRReport {
+  generateQBRReport(
+    clientId: string,
+    clientName: string,
+    performanceData?: Partial<QBRReport["sections"]>,
+  ): QBRReport {
     const now = new Date();
     const currentQuarter = `Q${Math.ceil((now.getMonth() + 1) / 3)}`;
-    
+
     const defaultSections: QBRReport["sections"] = {
       performanceReliability: {
         title: "Performance & Reliability",
         metrics: [
           { label: "Uptime Percentage", value: "99.95%", trend: "stable" },
-          { label: "SLA Compliance", value: "100% of incidents within SLA windows", trend: "stable" },
-          { label: "Average Response Time", value: "150ms", trend: "stable" }
-        ]
+          {
+            label: "SLA Compliance",
+            value: "100% of incidents within SLA windows",
+            trend: "stable",
+          },
+          { label: "Average Response Time", value: "150ms", trend: "stable" },
+        ],
       },
       securityCompliance: {
         title: "Security & Compliance",
         metrics: [
           { label: "Data Isolation Audit", value: "Zero cross-tenant data leaks detected" },
           { label: "Encryption Status", value: "100% encrypted with dedicated KMS key" },
-          { label: "Regulatory Updates", value: "System compliant with all applicable regulations" }
-        ]
+          {
+            label: "Regulatory Updates",
+            value: "System compliant with all applicable regulations",
+          },
+        ],
       },
       valueAddRoadmap: {
         title: "Value-Add & Roadmap",
         metrics: [
           { label: "Resource Efficiency", value: "Standard optimization applied" },
-          { label: "Looking Ahead", value: "Continued focus on performance and compliance" }
-        ]
-      }
+          { label: "Looking Ahead", value: "Continued focus on performance and compliance" },
+        ],
+      },
     };
 
     const report: QBRReport = {
@@ -545,19 +638,19 @@ class ClientCommunicationsService {
       generatedAt: now.toISOString(),
       generatedBy: "Platform Admin",
       sections: performanceData ? { ...defaultSections, ...performanceData } : defaultSections,
-      status: "draft"
+      status: "draft",
     };
 
     this.qbrReports.set(report.id, report);
-    
+
     this.analyzeQBRForIssues(report);
-    
+
     return report;
   }
 
   private analyzeQBRForIssues(report: QBRReport): void {
     const performanceMetrics = report.sections.performanceReliability.metrics;
-    
+
     for (const metric of performanceMetrics) {
       if (metric.trend === "down") {
         this.createAutomationTicket({
@@ -568,10 +661,10 @@ class ClientCommunicationsService {
           ticketType: "performance",
           title: `Performance Degradation: ${metric.label}`,
           description: `QBR analysis detected ${metric.label} trending down. Current value: ${metric.value}. ${metric.trendValue || ""}`,
-          priority: "high"
+          priority: "high",
         });
       }
-      
+
       const uptimeMatch = metric.label.toLowerCase().includes("uptime") && metric.value;
       if (uptimeMatch) {
         const uptimeValue = parseFloat(metric.value.replace("%", ""));
@@ -584,7 +677,7 @@ class ClientCommunicationsService {
             ticketType: "performance",
             title: `Low Uptime Alert: ${report.clientName}`,
             description: `Uptime at ${metric.value} is below 99.5% threshold. Investigate infrastructure issues.`,
-            priority: uptimeValue < 99 ? "critical" : "high"
+            priority: uptimeValue < 99 ? "critical" : "high",
           });
         }
       }
@@ -601,14 +694,14 @@ class ClientCommunicationsService {
     } else if (status === "viewed") {
       report.viewedAt = new Date().toISOString();
     }
-    
+
     this.qbrReports.set(id, report);
     return report;
   }
 
   getAllSurveys(): PostOnboardingSurvey[] {
     return Array.from(this.surveys.values()).sort(
-      (a, b) => new Date(b.scheduledFor).getTime() - new Date(a.scheduledFor).getTime()
+      (a, b) => new Date(b.scheduledFor).getTime() - new Date(a.scheduledFor).getTime(),
     );
   }
 
@@ -618,14 +711,14 @@ class ClientCommunicationsService {
 
   scheduleSurvey(clientId: string, clientName: string, goLiveDate: Date): PostOnboardingSurvey {
     const scheduledFor = new Date(goLiveDate.getTime() + 14 * 24 * 60 * 60 * 1000);
-    
+
     const survey: PostOnboardingSurvey = {
       id: `survey-${nanoid(6)}`,
       clientId,
       clientName,
       scheduledFor: scheduledFor.toISOString(),
       status: "scheduled",
-      questions: surveyQuestions
+      questions: surveyQuestions,
     };
 
     this.surveys.set(survey.id, survey);
@@ -635,7 +728,7 @@ class ClientCommunicationsService {
       clientName,
       type: "survey",
       scheduledFor: scheduledFor.toISOString(),
-      metadata: { surveyId: survey.id, daysAfterGoLive: 14 }
+      metadata: { surveyId: survey.id, daysAfterGoLive: 14 },
     });
 
     return survey;
@@ -659,9 +752,11 @@ class ClientCommunicationsService {
     survey.respondedAt = new Date().toISOString();
     survey.responses = responses;
 
-    const migrationRating = responses.find(r => r.questionId === "q1_migration")?.value as number;
-    const performanceRating = responses.find(r => r.questionId === "q3_performance")?.value as number;
-    const automationRequest = responses.find(r => r.questionId === "q4_automation")?.value as string;
+    const migrationRating = responses.find((r) => r.questionId === "q1_migration")?.value as number;
+    const performanceRating = responses.find((r) => r.questionId === "q3_performance")
+      ?.value as number;
+    const automationRequest = responses.find((r) => r.questionId === "q4_automation")
+      ?.value as string;
 
     survey.feedbackSummary = `Migration: ${migrationRating}/5, Performance: ${performanceRating}/5. ${automationRequest ? `Automation request: ${automationRequest}` : "No automation request."}`;
 
@@ -674,7 +769,7 @@ class ClientCommunicationsService {
         ticketType: "onboarding_automation",
         title: `Improve Onboarding Experience for ${survey.clientName}`,
         description: `Client rated migration experience ${migrationRating}/5. Investigate and improve onboarding automation.`,
-        priority: migrationRating === 1 ? "high" : "medium"
+        priority: migrationRating === 1 ? "high" : "medium",
       });
       survey.automationTicketCreated = true;
     }
@@ -688,7 +783,7 @@ class ClientCommunicationsService {
         ticketType: "feature_request",
         title: `Automation Request: ${survey.clientName}`,
         description: automationRequest,
-        priority: "low"
+        priority: "low",
       });
       survey.automationTicketCreated = true;
     }
@@ -699,37 +794,42 @@ class ClientCommunicationsService {
 
   getAllReminders(): CommunicationReminder[] {
     return Array.from(this.reminders.values()).sort(
-      (a, b) => new Date(a.scheduledFor).getTime() - new Date(b.scheduledFor).getTime()
+      (a, b) => new Date(a.scheduledFor).getTime() - new Date(b.scheduledFor).getTime(),
     );
   }
 
   getPendingReminders(): CommunicationReminder[] {
     const now = new Date();
-    return this.getAllReminders().filter(r => 
-      r.status === "pending" && new Date(r.scheduledFor) <= now
+    return this.getAllReminders().filter(
+      (r) => r.status === "pending" && new Date(r.scheduledFor) <= now,
     );
   }
 
   getUpcomingReminders(): CommunicationReminder[] {
     const now = new Date();
-    return this.getAllReminders().filter(r => 
-      r.status === "pending" && new Date(r.scheduledFor) > now
+    return this.getAllReminders().filter(
+      (r) => r.status === "pending" && new Date(r.scheduledFor) > now,
     );
   }
 
-  createReminder(data: Omit<CommunicationReminder, "id" | "status" | "createdAt">): CommunicationReminder {
+  createReminder(
+    data: Omit<CommunicationReminder, "id" | "status" | "createdAt">,
+  ): CommunicationReminder {
     const reminder: CommunicationReminder = {
       id: `rem-${nanoid(6)}`,
       ...data,
       status: "pending",
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
 
     this.reminders.set(reminder.id, reminder);
     return reminder;
   }
 
-  updateReminderStatus(id: string, status: CommunicationReminder["status"]): CommunicationReminder | undefined {
+  updateReminderStatus(
+    id: string,
+    status: CommunicationReminder["status"],
+  ): CommunicationReminder | undefined {
     const reminder = this.reminders.get(id);
     if (!reminder) return undefined;
 
@@ -742,7 +842,7 @@ class ClientCommunicationsService {
     const now = new Date();
     const currentMonth = now.getMonth();
     let nextQBRMonth: number;
-    
+
     if (currentMonth < 3) nextQBRMonth = 3;
     else if (currentMonth < 6) nextQBRMonth = 6;
     else if (currentMonth < 9) nextQBRMonth = 9;
@@ -756,29 +856,31 @@ class ClientCommunicationsService {
       clientName,
       type: "qbr",
       scheduledFor: scheduledFor.toISOString(),
-      metadata: { 
+      metadata: {
         quarter: `Q${Math.ceil((nextQBRMonth + 1) / 3)}`,
-        year: nextQBRYear
-      }
+        year: nextQBRYear,
+      },
     });
   }
 
   getAllTickets(): AutomationTicket[] {
     return Array.from(this.tickets.values()).sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
     );
   }
 
   getOpenTickets(): AutomationTicket[] {
-    return this.getAllTickets().filter(t => t.status === "open" || t.status === "in_progress");
+    return this.getAllTickets().filter((t) => t.status === "open" || t.status === "in_progress");
   }
 
-  createAutomationTicket(data: Omit<AutomationTicket, "id" | "status" | "createdAt">): AutomationTicket {
+  createAutomationTicket(
+    data: Omit<AutomationTicket, "id" | "status" | "createdAt">,
+  ): AutomationTicket {
     const ticket: AutomationTicket = {
       id: `ticket-${nanoid(6)}`,
       ...data,
       status: "open",
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
 
     this.tickets.set(ticket.id, ticket);
@@ -793,12 +895,20 @@ class ClientCommunicationsService {
     if (status === "resolved" || status === "closed") {
       ticket.resolvedAt = new Date().toISOString();
     }
-    
+
     this.tickets.set(id, ticket);
     return ticket;
   }
 
-  createTicketFromQBR(qbrId: string, issue: { ticketType: AutomationTicket["ticketType"]; title: string; description: string; priority: AutomationTicket["priority"] }): AutomationTicket | undefined {
+  createTicketFromQBR(
+    qbrId: string,
+    issue: {
+      ticketType: AutomationTicket["ticketType"];
+      title: string;
+      description: string;
+      priority: AutomationTicket["priority"];
+    },
+  ): AutomationTicket | undefined {
     const qbr = this.qbrReports.get(qbrId);
     if (!qbr) return undefined;
 
@@ -807,7 +917,7 @@ class ClientCommunicationsService {
       sourceId: qbrId,
       clientId: qbr.clientId,
       clientName: qbr.clientName,
-      ...issue
+      ...issue,
     });
   }
 
@@ -825,17 +935,17 @@ class ClientCommunicationsService {
   } {
     const qbrs = this.getAllQBRReports();
     const surveys = this.getAllSurveys();
-    const completedSurveys = surveys.filter(s => s.status === "completed");
-    
+    const completedSurveys = surveys.filter((s) => s.status === "completed");
+
     let migrationSum = 0;
     let migrationCount = 0;
     let performanceSum = 0;
     let performanceCount = 0;
 
-    completedSurveys.forEach(s => {
-      const migrationResponse = s.responses?.find(r => r.questionId === "q1_migration");
-      const performanceResponse = s.responses?.find(r => r.questionId === "q3_performance");
-      
+    completedSurveys.forEach((s) => {
+      const migrationResponse = s.responses?.find((r) => r.questionId === "q1_migration");
+      const performanceResponse = s.responses?.find((r) => r.questionId === "q3_performance");
+
       if (migrationResponse && typeof migrationResponse.value === "number") {
         migrationSum += migrationResponse.value;
         migrationCount++;
@@ -848,15 +958,17 @@ class ClientCommunicationsService {
 
     return {
       totalQBRs: qbrs.length,
-      sentQBRs: qbrs.filter(q => q.status === "sent" || q.status === "viewed").length,
-      draftQBRs: qbrs.filter(q => q.status === "draft").length,
+      sentQBRs: qbrs.filter((q) => q.status === "sent" || q.status === "viewed").length,
+      draftQBRs: qbrs.filter((q) => q.status === "draft").length,
       totalSurveys: surveys.length,
       completedSurveys: completedSurveys.length,
-      pendingSurveys: surveys.filter(s => s.status === "scheduled" || s.status === "sent").length,
-      avgMigrationRating: migrationCount > 0 ? Math.round((migrationSum / migrationCount) * 10) / 10 : 0,
-      avgPerformanceRating: performanceCount > 0 ? Math.round((performanceSum / performanceCount) * 10) / 10 : 0,
+      pendingSurveys: surveys.filter((s) => s.status === "scheduled" || s.status === "sent").length,
+      avgMigrationRating:
+        migrationCount > 0 ? Math.round((migrationSum / migrationCount) * 10) / 10 : 0,
+      avgPerformanceRating:
+        performanceCount > 0 ? Math.round((performanceSum / performanceCount) * 10) / 10 : 0,
       pendingReminders: this.getPendingReminders().length,
-      openTickets: this.getOpenTickets().length
+      openTickets: this.getOpenTickets().length,
     };
   }
 
@@ -876,21 +988,17 @@ Prepared by: Halogate Platform Team
 
 SECTION 1: PERFORMANCE & RELIABILITY
 --------------------------------------------------------------------------------
-${report.sections.performanceReliability.metrics.map(m => 
-  `${m.label}: ${m.value}${m.trendValue ? ` (${m.trendValue})` : ""}`
-).join("\n")}
+${report.sections.performanceReliability.metrics
+  .map((m) => `${m.label}: ${m.value}${m.trendValue ? ` (${m.trendValue})` : ""}`)
+  .join("\n")}
 
 SECTION 2: SECURITY & COMPLIANCE
 --------------------------------------------------------------------------------
-${report.sections.securityCompliance.metrics.map(m => 
-  `${m.label}: ${m.value}`
-).join("\n")}
+${report.sections.securityCompliance.metrics.map((m) => `${m.label}: ${m.value}`).join("\n")}
 
 SECTION 3: VALUE-ADD & ROADMAP
 --------------------------------------------------------------------------------
-${report.sections.valueAddRoadmap.metrics.map(m => 
-  `${m.label}: ${m.value}`
-).join("\n")}
+${report.sections.valueAddRoadmap.metrics.map((m) => `${m.label}: ${m.value}`).join("\n")}
 
 ================================================================================
 

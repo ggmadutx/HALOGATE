@@ -31,25 +31,25 @@
  * - SAML_FEDERATION_GUIDE.md - Setup instructions
  */
 
-import { z } from 'zod';
-import { db } from '../db';
-import { samlConnections } from '@shared/schema';
-import { eq, and } from 'drizzle-orm';
-import { logger } from '../logger';
-import { getCognitoAuthService } from './cognitoAuthService';
-import crypto from 'crypto';
-import { parseStringPromise } from 'xml2js';
-import { SignedXml } from 'xml-crypto';
-import { DOMParser } from '@xmldom/xmldom';
+import { z } from "zod";
+import { db } from "../db";
+import { samlConnections } from "@shared/schema";
+import { eq, and } from "drizzle-orm";
+import { logger } from "../logger";
+import { getCognitoAuthService } from "./cognitoAuthService";
+import crypto from "crypto";
+import { parseStringPromise } from "xml2js";
+import { SignedXml } from "xml-crypto";
+import { DOMParser } from "@xmldom/xmldom";
 
 /**
  * SAML Identity Provider Types
  */
 export enum IdPType {
-  OKTA = 'okta',
-  AZURE_AD = 'azure_ad',
-  GOOGLE_WORKSPACE = 'google_workspace',
-  CUSTOM = 'custom',
+  OKTA = "okta",
+  AZURE_AD = "azure_ad",
+  GOOGLE_WORKSPACE = "google_workspace",
+  CUSTOM = "custom",
 }
 
 /**
@@ -128,7 +128,7 @@ const samlConnectionSchema = z.object({
   spEntityId: z.string(),
   spAcsUrl: z.string().url(),
   attributeMapping: z.object({
-    email: z.string().default('email'),
+    email: z.string().default("email"),
     firstName: z.string().optional(),
     lastName: z.string().optional(),
     groups: z.string().optional(),
@@ -171,31 +171,36 @@ export class SamlService {
       const spEntityId = validated.spEntityId || `halogate:${validated.orgProfileId}`;
 
       // Generate ACS URL
-      if (!process.env.APP_URL && process.env.NODE_ENV === 'production') {
-        throw new Error('APP_URL environment variable is required in production for SAML ACS URL generation');
+      if (!process.env.APP_URL && process.env.NODE_ENV === "production") {
+        throw new Error(
+          "APP_URL environment variable is required in production for SAML ACS URL generation",
+        );
       }
-      const baseUrl = process.env.APP_URL || 'https://app.halogate.io';
+      const baseUrl = process.env.APP_URL || "https://app.halogate.io";
       const spAcsUrl = `${baseUrl}/api/auth/sso/callback`;
       const spMetadataUrl = `${baseUrl}/api/auth/sso/metadata/${validated.orgProfileId}`;
 
-      const [connection] = await db.insert(samlConnections).values({
-        orgProfileId: validated.orgProfileId,
-        enabled: true,
-        idpType: validated.idpType,
-        idpEntityId: validated.idpEntityId,
-        idpSsoUrl: validated.idpSsoUrl,
-        idpCertificate: validated.idpCertificate,
-        idpLogoutUrl: validated.idpLogoutUrl,
-        spEntityId,
-        spAcsUrl,
-        spMetadataUrl,
-        attributeMapping: validated.attributeMapping,
-        jitProvisioningEnabled: validated.jitProvisioningEnabled ?? true,
-        defaultRole: validated.defaultRole,
-        allowedDomains: validated.allowedDomains,
-      }).returning();
+      const [connection] = await db
+        .insert(samlConnections)
+        .values({
+          orgProfileId: validated.orgProfileId,
+          enabled: true,
+          idpType: validated.idpType,
+          idpEntityId: validated.idpEntityId,
+          idpSsoUrl: validated.idpSsoUrl,
+          idpCertificate: validated.idpCertificate,
+          idpLogoutUrl: validated.idpLogoutUrl,
+          spEntityId,
+          spAcsUrl,
+          spMetadataUrl,
+          attributeMapping: validated.attributeMapping,
+          jitProvisioningEnabled: validated.jitProvisioningEnabled ?? true,
+          defaultRole: validated.defaultRole,
+          allowedDomains: validated.allowedDomains,
+        })
+        .returning();
 
-      logger.info('[SamlService] SAML connection created', {
+      logger.info("[SamlService] SAML connection created", {
         orgProfileId: validated.orgProfileId,
         idpType: validated.idpType,
         connectionId: connection.id,
@@ -203,7 +208,7 @@ export class SamlService {
 
       return connection as SamlConnectionConfig;
     } catch (error: any) {
-      logger.error('[SamlService] Failed to create SAML connection', {
+      logger.error("[SamlService] Failed to create SAML connection", {
         error: error.message,
       });
       throw new Error(`Failed to create SAML connection: ${error.message}`);
@@ -218,15 +223,14 @@ export class SamlService {
       const [connection] = await db
         .select()
         .from(samlConnections)
-        .where(and(
-          eq(samlConnections.orgProfileId, orgProfileId),
-          eq(samlConnections.enabled, true)
-        ))
+        .where(
+          and(eq(samlConnections.orgProfileId, orgProfileId), eq(samlConnections.enabled, true)),
+        )
         .limit(1);
 
       return connection as SamlConnectionConfig | null;
     } catch (error: any) {
-      logger.error('[SamlService] Failed to get SAML connection', {
+      logger.error("[SamlService] Failed to get SAML connection", {
         orgProfileId,
         error: error.message,
       });
@@ -247,7 +251,7 @@ export class SamlService {
 
       return connection as SamlConnectionConfig | null;
     } catch (error: any) {
-      logger.error('[SamlService] Failed to get SAML connection', {
+      logger.error("[SamlService] Failed to get SAML connection", {
         connectionId,
         error: error.message,
       });
@@ -260,7 +264,7 @@ export class SamlService {
    */
   async updateConnection(
     connectionId: string,
-    updates: Partial<SamlConnectionConfig>
+    updates: Partial<SamlConnectionConfig>,
   ): Promise<SamlConnectionConfig> {
     try {
       const [updated] = await db
@@ -272,13 +276,13 @@ export class SamlService {
         .where(eq(samlConnections.id, connectionId))
         .returning();
 
-      logger.info('[SamlService] SAML connection updated', {
+      logger.info("[SamlService] SAML connection updated", {
         connectionId,
       });
 
       return updated as SamlConnectionConfig;
     } catch (error: any) {
-      logger.error('[SamlService] Failed to update SAML connection', {
+      logger.error("[SamlService] Failed to update SAML connection", {
         connectionId,
         error: error.message,
       });
@@ -291,15 +295,13 @@ export class SamlService {
    */
   async deleteConnection(connectionId: string): Promise<void> {
     try {
-      await db
-        .delete(samlConnections)
-        .where(eq(samlConnections.id, connectionId));
+      await db.delete(samlConnections).where(eq(samlConnections.id, connectionId));
 
-      logger.info('[SamlService] SAML connection deleted', {
+      logger.info("[SamlService] SAML connection deleted", {
         connectionId,
       });
     } catch (error: any) {
-      logger.error('[SamlService] Failed to delete SAML connection', {
+      logger.error("[SamlService] Failed to delete SAML connection", {
         connectionId,
         error: error.message,
       });
@@ -314,11 +316,11 @@ export class SamlService {
     const connection = await this.getConnectionByOrgId(params.orgProfileId);
 
     if (!connection) {
-      throw new Error('SAML connection not found for organization');
+      throw new Error("SAML connection not found for organization");
     }
 
     if (!connection.enabled) {
-      throw new Error('SAML connection is disabled');
+      throw new Error("SAML connection is disabled");
     }
 
     // Generate SAML request ID
@@ -335,7 +337,7 @@ export class SamlService {
     });
 
     // Base64 encode and URL encode
-    const encodedRequest = Buffer.from(samlRequest).toString('base64');
+    const encodedRequest = Buffer.from(samlRequest).toString("base64");
     const urlEncodedRequest = encodeURIComponent(encodedRequest);
 
     // Build redirect URL
@@ -353,18 +355,15 @@ export class SamlService {
   /**
    * Validate SAML assertion and extract user profile
    */
-  async validateAssertion(
-    samlResponse: string,
-    orgProfileId: string
-  ): Promise<SamlUserProfile> {
+  async validateAssertion(samlResponse: string, orgProfileId: string): Promise<SamlUserProfile> {
     try {
       const connection = await this.getConnectionByOrgId(orgProfileId);
 
       if (!connection) {
-        throw new Error('SAML connection not found');
+        throw new Error("SAML connection not found");
       }
 
-      const decodedResponse = Buffer.from(samlResponse, 'base64').toString('utf-8');
+      const decodedResponse = Buffer.from(samlResponse, "base64").toString("utf-8");
 
       const signedElementId = this.verifyXmlSignature(decodedResponse, connection.idpCertificate);
 
@@ -373,13 +372,13 @@ export class SamlService {
       const profile = this.extractUserProfile(assertion, connection.attributeMapping);
 
       if (connection.allowedDomains && connection.allowedDomains.length > 0) {
-        const emailDomain = profile.email.split('@')[1];
+        const emailDomain = profile.email.split("@")[1];
         if (!connection.allowedDomains.includes(emailDomain)) {
           throw new Error(`Email domain ${emailDomain} is not allowed`);
         }
       }
 
-      logger.info('[SamlService] SAML assertion validated', {
+      logger.info("[SamlService] SAML assertion validated", {
         orgProfileId,
         email: profile.email,
         signedElementId,
@@ -387,7 +386,7 @@ export class SamlService {
 
       return profile;
     } catch (error: any) {
-      logger.error('[SamlService] Failed to validate SAML assertion', {
+      logger.error("[SamlService] Failed to validate SAML assertion", {
         orgProfileId,
         error: error.message,
       });
@@ -401,13 +400,13 @@ export class SamlService {
    */
   async provisionUser(
     profile: SamlUserProfile,
-    orgProfileId: string
+    orgProfileId: string,
   ): Promise<{ userId: string; isNewUser: boolean }> {
     try {
       const connection = await this.getConnectionByOrgId(orgProfileId);
 
       if (!connection || !connection.jitProvisioningEnabled) {
-        throw new Error('JIT provisioning is not enabled');
+        throw new Error("JIT provisioning is not enabled");
       }
 
       const cognitoAuth = getCognitoAuthService();
@@ -423,7 +422,7 @@ export class SamlService {
 
       if (existingUser) {
         // Update existing user attributes
-        logger.info('[SamlService] Updating existing user from SAML', {
+        logger.info("[SamlService] Updating existing user from SAML", {
           email: profile.email,
           orgProfileId,
         });
@@ -435,7 +434,7 @@ export class SamlService {
       }
 
       // Create new user
-      logger.info('[SamlService] Creating new user from SAML', {
+      logger.info("[SamlService] Creating new user from SAML", {
         email: profile.email,
         orgProfileId,
       });
@@ -449,7 +448,7 @@ export class SamlService {
         firstName: profile.firstName,
         lastName: profile.lastName,
         orgProfileId,
-        role: connection.defaultRole || 'user',
+        role: connection.defaultRole || "user",
         emailVerified: true, // Trust IdP verification
       });
 
@@ -458,7 +457,7 @@ export class SamlService {
         isNewUser: true,
       };
     } catch (error: any) {
-      logger.error('[SamlService] Failed to provision user', {
+      logger.error("[SamlService] Failed to provision user", {
         email: profile.email,
         orgProfileId,
         error: error.message,
@@ -479,18 +478,22 @@ export class SamlService {
     try {
       // Simple XML parsing (in production, use a proper XML parser like xml2js)
       const entityIdMatch = metadataXml.match(/entityID="([^"]+)"/);
-      const ssoUrlMatch = metadataXml.match(/Location="([^"]+)"[^>]*Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST"/);
+      const ssoUrlMatch = metadataXml.match(
+        /Location="([^"]+)"[^>]*Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST"/,
+      );
       const certMatch = metadataXml.match(/<X509Certificate>([^<]+)<\/X509Certificate>/);
-      const logoutUrlMatch = metadataXml.match(/Location="([^"]+)"[^>]*Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect"[^>]*>.*?SingleLogoutService/);
+      const logoutUrlMatch = metadataXml.match(
+        /Location="([^"]+)"[^>]*Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect"[^>]*>.*?SingleLogoutService/,
+      );
 
       if (!entityIdMatch || !ssoUrlMatch || !certMatch) {
-        throw new Error('Invalid IdP metadata XML');
+        throw new Error("Invalid IdP metadata XML");
       }
 
       const parsed = {
         entityId: entityIdMatch[1],
         ssoUrl: ssoUrlMatch[1],
-        certificate: certMatch[1].replace(/\s+/g, ''),
+        certificate: certMatch[1].replace(/\s+/g, ""),
         logoutUrl: logoutUrlMatch ? logoutUrlMatch[1] : undefined,
       };
 
@@ -499,7 +502,7 @@ export class SamlService {
 
       return parsed;
     } catch (error: any) {
-      logger.error('[SamlService] Failed to parse IdP metadata', {
+      logger.error("[SamlService] Failed to parse IdP metadata", {
         error: error.message,
       });
       throw new Error(`Invalid IdP metadata: ${error.message}`);
@@ -569,7 +572,7 @@ export class SamlService {
    * Assertion directly, we serialize and parse only that element.
    */
   private async parseSignedAssertion(rawXml: string, signedElementId: string): Promise<any> {
-    const doc = new DOMParser().parseFromString(rawXml, 'text/xml');
+    const doc = new DOMParser().parseFromString(rawXml, "text/xml");
     const signedElements = this.findElementsById(doc, signedElementId);
 
     if (signedElements.length === 0) {
@@ -581,15 +584,15 @@ export class SamlService {
 
     let assertionXml: string;
 
-    if (tagName === 'Assertion') {
+    if (tagName === "Assertion") {
       assertionXml = signedEl.toString();
-    } else if (tagName === 'Response') {
+    } else if (tagName === "Response") {
       const assertions = signedEl.getElementsByTagNameNS(
-        'urn:oasis:names:tc:SAML:2.0:assertion',
-        'Assertion'
+        "urn:oasis:names:tc:SAML:2.0:assertion",
+        "Assertion",
       );
       if (assertions.length === 0) {
-        throw new Error('Signed Response does not contain an Assertion element');
+        throw new Error("Signed Response does not contain an Assertion element");
       }
       assertionXml = assertions[0].toString();
     } else {
@@ -607,36 +610,36 @@ export class SamlService {
       // Parse XML using xml2js
       const parsed = await parseStringPromise(xml, {
         explicitArray: false,
-        tagNameProcessors: [(name) => name.replace(/^(saml2?|ds|samlp):/, '')],
+        tagNameProcessors: [(name) => name.replace(/^(saml2?|ds|samlp):/, "")],
       });
 
       // Extract assertion from response
-      const response = parsed['Response'] || parsed;
-      const assertion = response['Assertion'] || response;
+      const response = parsed["Response"] || parsed;
+      const assertion = response["Assertion"] || response;
 
       // Extract NameID
-      const subject = assertion['Subject'] || {};
-      const nameId = subject['NameID'] || subject['NameID']?._ || '';
+      const subject = assertion["Subject"] || {};
+      const nameId = subject["NameID"] || subject["NameID"]?._ || "";
 
       // Extract Signature (namespace prefixes are stripped by parser)
-      const signatureObj = assertion['Signature'];
+      const signatureObj = assertion["Signature"];
       const signature = signatureObj
-        ? (signatureObj['SignatureValue']?._ || signatureObj['SignatureValue'] || null)
+        ? signatureObj["SignatureValue"]?._ || signatureObj["SignatureValue"] || null
         : null;
 
       // Extract attributes
-      const attributeStatement = assertion['AttributeStatement'] || {};
+      const attributeStatement = assertion["AttributeStatement"] || {};
       const attributes: Record<string, any> = {};
 
-      if (attributeStatement['Attribute']) {
-        const attrs = Array.isArray(attributeStatement['Attribute'])
-          ? attributeStatement['Attribute']
-          : [attributeStatement['Attribute']];
+      if (attributeStatement["Attribute"]) {
+        const attrs = Array.isArray(attributeStatement["Attribute"])
+          ? attributeStatement["Attribute"]
+          : [attributeStatement["Attribute"]];
 
         attrs.forEach((attr: any) => {
-          const name = attr.$ ? attr.$.Name : attr['Name'];
-          const value = attr['AttributeValue']
-            ? attr['AttributeValue']._ || attr['AttributeValue']
+          const name = attr.$ ? attr.$.Name : attr["Name"];
+          const value = attr["AttributeValue"]
+            ? attr["AttributeValue"]._ || attr["AttributeValue"]
             : null;
 
           if (name && value) {
@@ -652,16 +655,16 @@ export class SamlService {
         raw: assertion,
       };
     } catch (error: any) {
-      logger.error('[SamlService] Failed to parse SAML assertion', {
+      logger.error("[SamlService] Failed to parse SAML assertion", {
         error: error.message,
       });
 
       // Fallback to regex-based parsing
-      logger.warn('[SamlService] Falling back to regex-based XML parsing');
+      logger.warn("[SamlService] Falling back to regex-based XML parsing");
       return {
-        nameId: this.extractXmlValue(xml, 'NameID'),
+        nameId: this.extractXmlValue(xml, "NameID"),
         attributes: this.extractXmlAttributes(xml),
-        signature: this.extractXmlValue(xml, 'SignatureValue'),
+        signature: this.extractXmlValue(xml, "SignatureValue"),
       };
     }
   }
@@ -688,24 +691,24 @@ export class SamlService {
     try {
       const pemCertificate = this.formatCertificate(certificate);
 
-      if (!pemCertificate.includes('BEGIN CERTIFICATE')) {
-        throw new Error('Invalid certificate format');
+      if (!pemCertificate.includes("BEGIN CERTIFICATE")) {
+        throw new Error("Invalid certificate format");
       }
 
-      crypto.createPublicKey({ key: pemCertificate, format: 'pem' });
+      crypto.createPublicKey({ key: pemCertificate, format: "pem" });
 
-      const doc = new DOMParser().parseFromString(rawXml, 'text/xml');
+      const doc = new DOMParser().parseFromString(rawXml, "text/xml");
       const signatureNodes = doc.getElementsByTagNameNS(
-        'http://www.w3.org/2000/09/xmldsig#',
-        'Signature'
+        "http://www.w3.org/2000/09/xmldsig#",
+        "Signature",
       );
 
       if (signatureNodes.length === 0) {
-        throw new Error('SAML response does not contain a ds:Signature element');
+        throw new Error("SAML response does not contain a ds:Signature element");
       }
 
       let verified = false;
-      let signedElementId = '';
+      let signedElementId = "";
 
       for (let i = 0; i < signatureNodes.length; i++) {
         const sigNode = signatureNodes[i];
@@ -722,18 +725,20 @@ export class SamlService {
         if (isValid) {
           const refs = sig.getReferences();
           for (const ref of refs) {
-            const uri = (ref as any).uri || '';
-            if (uri.startsWith('#')) {
+            const uri = (ref as any).uri || "";
+            if (uri.startsWith("#")) {
               const refId = uri.substring(1);
               const refElements = this.findElementsById(doc, refId);
               if (refElements.length === 0) {
-                throw new Error(`Signature Reference URI "${uri}" does not match any element in the document`);
+                throw new Error(
+                  `Signature Reference URI "${uri}" does not match any element in the document`,
+                );
               }
               const refEl = refElements[0];
               const tagName = refEl.localName || refEl.nodeName;
-              if (tagName !== 'Assertion' && tagName !== 'Response') {
+              if (tagName !== "Assertion" && tagName !== "Response") {
                 throw new Error(
-                  `Signature Reference points to <${tagName}> instead of <Assertion> or <Response> — possible XML wrapping attack`
+                  `Signature Reference points to <${tagName}> instead of <Assertion> or <Response> — possible XML wrapping attack`,
                 );
               }
               signedElementId = refId;
@@ -743,22 +748,24 @@ export class SamlService {
           break;
         } else {
           const errors = sig.validationErrors || [];
-          logger.warn('[SamlService] Signature at index ' + i + ' did not verify', { errors });
+          logger.warn("[SamlService] Signature at index " + i + " did not verify", { errors });
         }
       }
 
       if (!verified) {
-        throw new Error('No valid XML signature found — none of the Signature elements verified against the IdP certificate');
+        throw new Error(
+          "No valid XML signature found — none of the Signature elements verified against the IdP certificate",
+        );
       }
 
-      logger.info('[SamlService] SAML XML signature verified successfully via xml-crypto C14N', {
+      logger.info("[SamlService] SAML XML signature verified successfully via xml-crypto C14N", {
         signedElementId,
         signatureCount: signatureNodes.length,
       });
 
       return signedElementId;
     } catch (error: any) {
-      logger.error('[SamlService] Signature verification failed', {
+      logger.error("[SamlService] Signature verification failed", {
         error: error.message,
       });
       throw new Error(`SAML signature verification failed: ${error.message}`);
@@ -775,9 +782,9 @@ export class SamlService {
       if (node.nodeType === 1) {
         const el = node as Element;
         if (
-          el.getAttribute('ID') === id ||
-          el.getAttribute('Id') === id ||
-          el.getAttribute('id') === id
+          el.getAttribute("ID") === id ||
+          el.getAttribute("Id") === id ||
+          el.getAttribute("id") === id
         ) {
           results.push(el);
         }
@@ -798,11 +805,11 @@ export class SamlService {
    */
   private formatCertificate(cert: string): string {
     // Remove whitespace and newlines
-    let formattedCert = cert.replace(/\s+/g, '');
+    let formattedCert = cert.replace(/\s+/g, "");
 
     // Remove BEGIN/END if present
-    formattedCert = formattedCert.replace(/-----BEGIN CERTIFICATE-----/g, '');
-    formattedCert = formattedCert.replace(/-----END CERTIFICATE-----/g, '');
+    formattedCert = formattedCert.replace(/-----BEGIN CERTIFICATE-----/g, "");
+    formattedCert = formattedCert.replace(/-----END CERTIFICATE-----/g, "");
 
     // Add line breaks every 64 characters
     const lines: string[] = [];
@@ -811,7 +818,7 @@ export class SamlService {
     }
 
     // Return in PEM format
-    return `-----BEGIN CERTIFICATE-----\n${lines.join('\n')}\n-----END CERTIFICATE-----`;
+    return `-----BEGIN CERTIFICATE-----\n${lines.join("\n")}\n-----END CERTIFICATE-----`;
   }
 
   /**
@@ -822,7 +829,7 @@ export class SamlService {
       return false;
     }
     try {
-      return Buffer.from(str, 'base64').toString('base64') === str;
+      return Buffer.from(str, "base64").toString("base64") === str;
     } catch (error) {
       return false;
     }
@@ -833,22 +840,16 @@ export class SamlService {
    */
   private extractUserProfile(
     assertion: any,
-    attributeMapping: SamlConnectionConfig['attributeMapping']
+    attributeMapping: SamlConnectionConfig["attributeMapping"],
   ): SamlUserProfile {
     const attributes = assertion.attributes || {};
 
     return {
       nameId: assertion.nameId,
       email: attributes[attributeMapping.email] || assertion.nameId,
-      firstName: attributeMapping.firstName
-        ? attributes[attributeMapping.firstName]
-        : undefined,
-      lastName: attributeMapping.lastName
-        ? attributes[attributeMapping.lastName]
-        : undefined,
-      groups: attributeMapping.groups
-        ? attributes[attributeMapping.groups]
-        : undefined,
+      firstName: attributeMapping.firstName ? attributes[attributeMapping.firstName] : undefined,
+      lastName: attributeMapping.lastName ? attributes[attributeMapping.lastName] : undefined,
+      groups: attributeMapping.groups ? attributes[attributeMapping.groups] : undefined,
       attributes,
     };
   }
@@ -858,7 +859,7 @@ export class SamlService {
    */
   private extractXmlValue(xml: string, tagName: string): string {
     const match = xml.match(new RegExp(`<${tagName}[^>]*>([^<]+)<\/${tagName}>`));
-    return match ? match[1] : '';
+    return match ? match[1] : "";
   }
 
   /**
@@ -868,7 +869,8 @@ export class SamlService {
     const attributes: Record<string, any> = {};
 
     // Extract all Attribute elements
-    const attributeRegex = /<saml:Attribute[^>]*Name="([^"]+)"[^>]*>.*?<saml:AttributeValue[^>]*>([^<]+)<\/saml:AttributeValue>/g;
+    const attributeRegex =
+      /<saml:Attribute[^>]*Name="([^"]+)"[^>]*>.*?<saml:AttributeValue[^>]*>([^<]+)<\/saml:AttributeValue>/g;
     let match;
 
     while ((match = attributeRegex.exec(xml)) !== null) {
@@ -883,7 +885,7 @@ export class SamlService {
    */
   private generateRandomPassword(): string {
     // Generate a 32-character secure random password using cryptographic randomness
-    const password = crypto.randomBytes(24).toString('base64url');
+    const password = crypto.randomBytes(24).toString("base64url");
     return password;
   }
 }

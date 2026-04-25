@@ -1,18 +1,8 @@
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { HelpCircle, Lightbulb, Target, BookOpen, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
@@ -28,7 +18,8 @@ interface PageHelp {
 const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
   "/partners/portal": {
     title: "Partner Dashboard",
-    whyHere: "This is your command center for managing your Griot partnership. See pipeline metrics, client status, commission earnings, and tier progress at a glance.",
+    whyHere:
+      "This is your command center for managing your Griot partnership. See pipeline metrics, client status, commission earnings, and tier progress at a glance.",
     whatToDo: [
       "Review your active clients and their compliance status",
       "Check pending commissions and earnings",
@@ -48,7 +39,8 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/partners/clients": {
     title: "Client Portfolio",
-    whyHere: "View and manage all your submitted and active clients. Track their onboarding status, compliance progress, and subscription health.",
+    whyHere:
+      "View and manage all your submitted and active clients. Track their onboarding status, compliance progress, and subscription health.",
     whatToDo: [
       "Review the status of each client submission",
       "Monitor which clients are active vs. in provisioning",
@@ -68,7 +60,8 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
   // entries live under the destination routes (client-health, deals).
   "/partners/governance-builder": {
     title: "Governance Builder",
-    whyHere: "Build compliance governance frameworks for your clients. Configure controls, policies, and evidence requirements based on their regulatory obligations.",
+    whyHere:
+      "Build compliance governance frameworks for your clients. Configure controls, policies, and evidence requirements based on their regulatory obligations.",
     whatToDo: [
       "Select the frameworks relevant to your client",
       "Configure governance controls and policies",
@@ -87,7 +80,8 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/partners/client-health": {
     title: "Client Health Dashboard",
-    whyHere: "Monitor the compliance health of your entire client portfolio. Identify at-risk clients before problems escalate.",
+    whyHere:
+      "Monitor the compliance health of your entire client portfolio. Identify at-risk clients before problems escalate.",
     whatToDo: [
       "Review compliance scores across all clients",
       "Identify clients with declining health scores",
@@ -105,7 +99,8 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/partners/deals": {
     title: "Deal Registration",
-    whyHere: "Register and protect your sales opportunities. Deal registration gives you pricing protection and ensures you get proper commission credit.",
+    whyHere:
+      "Register and protect your sales opportunities. Deal registration gives you pricing protection and ensures you get proper commission credit.",
     whatToDo: [
       "Register new deals before competitors engage",
       "Track deal status through the pipeline",
@@ -122,7 +117,8 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/partners/demo-sandbox": {
     title: "Demo Sandbox",
-    whyHere: "Spin up isolated demo environments to showcase Griot to prospects. Each sandbox has sample data and configurable scenarios.",
+    whyHere:
+      "Spin up isolated demo environments to showcase Griot to prospects. Each sandbox has sample data and configurable scenarios.",
     whatToDo: [
       "Create a sandbox for your upcoming demo",
       "Configure the demo scenario for your prospect's industry",
@@ -140,7 +136,8 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/partners/training": {
     title: "Training & Certification",
-    whyHere: "Complete training modules to build your compliance and platform expertise. Certifications are required for tier advancement.",
+    whyHere:
+      "Complete training modules to build your compliance and platform expertise. Certifications are required for tier advancement.",
     whatToDo: [
       "Complete required training for your current tier",
       "Work toward advanced certifications for tier advancement",
@@ -158,7 +155,8 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/partners/profitability": {
     title: "Path to Profitability",
-    whyHere: "Model your revenue potential and track progress toward profitability milestones. See how tier advancement impacts your economics.",
+    whyHere:
+      "Model your revenue potential and track progress toward profitability milestones. See how tier advancement impacts your economics.",
     whatToDo: [
       "Review your current revenue run rate",
       "Model scenarios for adding more clients",
@@ -176,7 +174,8 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/partners/commissions": {
     title: "Commissions",
-    whyHere: "Track your earned commissions - both bounty payments for new clients and residual revenue from active subscriptions.",
+    whyHere:
+      "Track your earned commissions - both bounty payments for new clients and residual revenue from active subscriptions.",
     whatToDo: [
       "Review pending and paid commissions",
       "Verify commission calculations are correct",
@@ -194,7 +193,8 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/partners/tier": {
     title: "Tier Progress",
-    whyHere: "Track your progress toward the next partner tier. Each tier unlocks higher commission rates, more benefits, and greater support.",
+    whyHere:
+      "Track your progress toward the next partner tier. Each tier unlocks higher commission rates, more benefits, and greater support.",
     whatToDo: [
       "Review your ARR and client count against tier thresholds",
       "Check training and certification requirements",
@@ -212,7 +212,8 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/partners/evidence-anchoring": {
     title: "Evidence Anchoring",
-    whyHere: "View and verify blockchain-anchored evidence for your clients. Bitcoin anchoring provides tamper-proof timestamps for audit evidence.",
+    whyHere:
+      "View and verify blockchain-anchored evidence for your clients. Bitcoin anchoring provides tamper-proof timestamps for audit evidence.",
     whatToDo: [
       "Review anchored evidence across your client portfolio",
       "Verify anchor status for upcoming audits",
@@ -230,7 +231,8 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/partners/legal": {
     title: "Agreements & Documents",
-    whyHere: "Access and manage your partner agreements, NDAs, service level agreements, and other legal documents.",
+    whyHere:
+      "Access and manage your partner agreements, NDAs, service level agreements, and other legal documents.",
     whatToDo: [
       "Review your current partner agreement terms",
       "Sign pending documents",
@@ -247,7 +249,8 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/partners/hipaa-readiness": {
     title: "HIPAA Readiness",
-    whyHere: "Assess and track your clients' HIPAA compliance readiness. Essential for healthcare-focused clients.",
+    whyHere:
+      "Assess and track your clients' HIPAA compliance readiness. Essential for healthcare-focused clients.",
     whatToDo: [
       "Run readiness assessments for healthcare clients",
       "Review gap analysis results",
@@ -302,7 +305,10 @@ export function PartnerContextualHelpButton() {
                 <Target className="h-4 w-4 text-primary" />
                 <h4 className="text-sm font-semibold">Why am I here?</h4>
               </div>
-              <p className="text-sm text-muted-foreground leading-relaxed" data-testid="text-partner-help-why">
+              <p
+                className="text-sm text-muted-foreground leading-relaxed"
+                data-testid="text-partner-help-why"
+              >
                 {help.whyHere}
               </p>
             </section>

@@ -33,23 +33,23 @@
 
 ### Maintenance Windows
 
-| Frequency | When | Duration | Purpose |
-|-----------|------|----------|---------|
-| **Daily** | 2am UTC | 15 min | Automated monitoring, alerting |
-| **Weekly** | Friday 2pm UTC | 2 hours | Quality review, A/B test decisions |
-| **Monthly** | First Monday | 4 hours | Comprehensive review, optimization |
-| **Quarterly** | Q-end Friday | 1 day | Strategic review, major improvements |
-| **Annual** | January | 1 week | Full audit, model upgrades |
+| Frequency     | When           | Duration | Purpose                              |
+| ------------- | -------------- | -------- | ------------------------------------ |
+| **Daily**     | 2am UTC        | 15 min   | Automated monitoring, alerting       |
+| **Weekly**    | Friday 2pm UTC | 2 hours  | Quality review, A/B test decisions   |
+| **Monthly**   | First Monday   | 4 hours  | Comprehensive review, optimization   |
+| **Quarterly** | Q-end Friday   | 1 day    | Strategic review, major improvements |
+| **Annual**    | January        | 1 week   | Full audit, model upgrades           |
 
 ### Maintenance Team
 
-| Role | Responsibilities | Time Commitment |
-|------|------------------|-----------------|
-| **AI Quality Lead** | Overall quality, strategic decisions | 10 hrs/week |
-| **On-Call Engineer** | Daily monitoring, incident response | Rotating (24/7) |
-| **Prompt Engineer** | Template improvements, A/B tests | 20 hrs/week |
-| **Data Analyst** | Metrics analysis, reporting | 10 hrs/week |
-| **DevOps Engineer** | Infrastructure, caching, performance | 5 hrs/week |
+| Role                 | Responsibilities                     | Time Commitment |
+| -------------------- | ------------------------------------ | --------------- |
+| **AI Quality Lead**  | Overall quality, strategic decisions | 10 hrs/week     |
+| **On-Call Engineer** | Daily monitoring, incident response  | Rotating (24/7) |
+| **Prompt Engineer**  | Template improvements, A/B tests     | 20 hrs/week     |
+| **Data Analyst**     | Metrics analysis, reporting          | 10 hrs/week     |
+| **DevOps Engineer**  | Infrastructure, caching, performance | 5 hrs/week      |
 
 ---
 
@@ -62,6 +62,7 @@
 **Tasks:**
 
 1. **Review previous week's metrics** (15 min)
+
    ```sql
    -- Weekly summary query
    SELECT
@@ -101,6 +102,7 @@
 **Tasks:**
 
 1. **Check A/B test progress** (15 min)
+
    ```sql
    -- A/B test status
    SELECT
@@ -133,6 +135,7 @@
 #### 1. Metrics Review (30 min)
 
 **Prepare beforehand:**
+
 ```sql
 -- Template performance last 7 days
 SELECT
@@ -152,6 +155,7 @@ ORDER BY generations DESC;
 ```
 
 **Discuss:**
+
 - Which templates performing well?
 - Which templates concerning?
 - Cost trends?
@@ -162,11 +166,13 @@ ORDER BY generations DESC;
 **For each active A/B test:**
 
 Check readiness:
+
 - [ ] ≥1,000 generations
 - [ ] ≥7 days running
 - [ ] Statistical significance achieved
 
 Run comparison query:
+
 ```sql
 -- Detailed A/B comparison
 WITH version_comparison AS (
@@ -203,11 +209,13 @@ ORDER BY weighted_score DESC;
 ```
 
 **Make decisions:**
+
 - **Promote**: If new version scores ≥3 points higher
 - **Continue**: If inconclusive, extend test
 - **Rollback**: If new version scores lower
 
 **Document decisions:**
+
 ```markdown
 ## A/B Test Decision: policy_suggestion v1.2.0
 
@@ -215,6 +223,7 @@ ORDER BY weighted_score DESC;
 **Decision:** PROMOTE to 100% traffic
 
 **Metrics:**
+
 - v1.1.0: Rating 3.9, Cost $0.0052, Latency 2,100ms, Score 76.2
 - v1.2.0: Rating 4.2, Cost $0.0055, Latency 2,150ms, Score 82.1
 
@@ -222,6 +231,7 @@ ORDER BY weighted_score DESC;
 Generic feedback reduced from 35% to 12%. User comments positive.
 
 **Action:**
+
 - Set v1.2.0 to 100% traffic
 - Deprecate v1.1.0
 - Monitor for 7 days to confirm stability
@@ -230,12 +240,14 @@ Generic feedback reduced from 35% to 12%. User comments positive.
 #### 3. Quality Trends (30 min)
 
 **Review trend charts:**
+
 - Rating over time (30 days)
 - Issue frequency by type
 - Cost trends
 - Latency trends
 
 **Identify patterns:**
+
 - Are certain issue types increasing?
 - Are certain templates consistently problematic?
 - Are there day-of-week patterns?
@@ -243,16 +255,19 @@ Generic feedback reduced from 35% to 12%. User comments positive.
 #### 4. Action Items (30 min)
 
 **Assign next week's work:**
+
 - Prompt improvements (based on feedback analysis)
 - New A/B tests (based on improvement hypotheses)
 - Bug fixes (based on error logs)
 - Documentation updates
 
 **Template for action items:**
+
 ```markdown
 ## Action Items - Week of 2026-01-13
 
 ### High Priority
+
 - [ ] @alice: Fix control_assessment v1.1.0 confidence overestimation
   - Due: Jan 17
   - Expected: -15% confidence, +0.3 rating
@@ -262,6 +277,7 @@ Generic feedback reduced from 35% to 12%. User comments positive.
   - Expected: -10% generic feedback
 
 ### Medium Priority
+
 - [ ] @charlie: Analyze compliance_narrative cost increase
   - Due: Jan 20
   - Investigate: Why cost up 15% with no prompt changes?
@@ -270,6 +286,7 @@ Generic feedback reduced from 35% to 12%. User comments positive.
   - Due: Jan 20
 
 ### Low Priority
+
 - [ ] @alice: Archive deprecated templates (older than 6 months)
   - Due: Jan 27
 ```
@@ -287,6 +304,7 @@ Generic feedback reduced from 35% to 12%. User comments positive.
 #### Part 1: Monthly Metrics Analysis (1 hour)
 
 **Prepare monthly report:**
+
 ```sql
 -- Monthly summary by template
 SELECT
@@ -308,6 +326,7 @@ ORDER BY total_generations DESC;
 ```
 
 **Key questions:**
+
 - Did we meet quality targets? (avg rating ≥3.8)
 - Were we within budget? (cost target: $2,500/month)
 - Which templates had most improvements?
@@ -316,6 +335,7 @@ ORDER BY total_generations DESC;
 #### Part 2: Cost Analysis (1 hour)
 
 **Cost breakdown:**
+
 ```sql
 -- Cost by template last month
 SELECT
@@ -333,23 +353,27 @@ ORDER BY total_cost DESC;
 ```
 
 **Cost optimization opportunities:**
+
 1. **High-cost, low-value templates**: Can we reduce maxTokens?
 2. **Low cache hit rates**: Can we improve caching?
 3. **Unnecessary model usage**: Can we use GPT-3.5 instead of GPT-4?
 4. **Prompt bloat**: Can we reduce prompt length?
 
 **Document findings:**
+
 ```markdown
 ## Monthly Cost Analysis - December 2025
 
 **Total Cost:** $2,847 (Budget: $2,500, +14% over)
 
 **Top Cost Drivers:**
+
 1. policy_suggestion: $1,124 (39%)
 2. control_implementation: $687 (24%)
 3. control_assessment: $523 (18%)
 
 **Optimization Opportunities:**
+
 1. policy_suggestion: Reduce maxTokens from 1800 to 1500 → Est. savings $150/mo
 2. control_implementation: Improve cache hit rate from 42% to 55% → Est. savings $100/mo
 3. risk_analysis: Switch from GPT-4 to GPT-3.5 → Est. savings $80/mo
@@ -357,6 +381,7 @@ ORDER BY total_cost DESC;
 **Total Potential Savings:** $330/mo (12% reduction)
 
 **Recommendations:**
+
 - Implement opportunities #1 and #2 this month
 - Test opportunity #3 via A/B test
 ```
@@ -366,6 +391,7 @@ ORDER BY total_cost DESC;
 **For each template:**
 
 Calculate health score:
+
 ```sql
 -- Template health scorecard
 WITH template_metrics AS (
@@ -399,28 +425,34 @@ ORDER BY health_score DESC;
 ```
 
 **Health score categories:**
+
 - **90-100**: Excellent - maintain current approach
 - **75-89**: Good - minor optimizations
 - **60-74**: Fair - needs improvement
 - **<60**: Poor - requires immediate attention
 
 **Create action plan for low-scoring templates:**
+
 ```markdown
 ## Template Health Action Plan - January 2026
 
 ### Excellent (90-100)
+
 - compliance_narrative: 94 → No action needed
 - policy_autofill: 91 → No action needed
 
 ### Good (75-89)
+
 - policy_suggestion: 82 → Minor optimization: reduce maxTokens
 - control_implementation: 78 → Test improved caching strategy
 
 ### Fair (60-74)
+
 - control_assessment: 72 → Address confidence overestimation
 - risk_analysis: 68 → Improve prompt specificity
 
 ### Poor (<60)
+
 - policy_gap_analysis: 54 → PRIORITY: Complete prompt rewrite
   - Rating: 3.2 (target: 3.8)
   - Generic feedback: 42%
@@ -430,6 +462,7 @@ ORDER BY health_score DESC;
 #### Part 4: Documentation Review (1 hour)
 
 **Review and update:**
+
 - [ ] Prompt engineering guide
 - [ ] A/B testing playbook
 - [ ] Quality monitoring runbook
@@ -437,6 +470,7 @@ ORDER BY health_score DESC;
 - [ ] This maintenance procedures doc
 
 **Check for:**
+
 - Outdated information
 - New learnings to document
 - Improved processes
@@ -455,6 +489,7 @@ ORDER BY health_score DESC;
 **Part 1: Quarterly Metrics (1 hour)**
 
 Prepare comprehensive report:
+
 ```sql
 -- Quarterly summary
 SELECT
@@ -473,6 +508,7 @@ ORDER BY month;
 ```
 
 **Key metrics:**
+
 - Total generations: [X]
 - Avg rating: [X.X]
 - Total cost: $[X]
@@ -485,11 +521,13 @@ ORDER BY month;
 **Part 2: Achievement Review (1 hour)**
 
 **What worked well?**
+
 - Which prompt improvements had biggest impact?
 - Which A/B tests most successful?
 - Which processes most effective?
 
 **What didn't work?**
+
 - Which improvements failed?
 - Which processes inefficient?
 - What took longer than expected?
@@ -512,6 +550,7 @@ LIMIT 10;
 ```
 
 **Analyze:**
+
 - What are users asking for?
 - Which pain points most frequent?
 - How has feedback changed over quarter?
@@ -519,6 +558,7 @@ LIMIT 10;
 **Part 4: Competitive Landscape (1 hour)**
 
 **Research:**
+
 - OpenAI model updates
 - Competitor AI features
 - Industry best practices
@@ -529,20 +569,24 @@ LIMIT 10;
 **Part 1: Goal Setting (1 hour)**
 
 Set quarterly OKRs:
+
 ```markdown
 ## Q1 2026 OKRs
 
 **Objective 1: Improve Output Quality**
+
 - KR1: Increase avg rating from 3.9 to 4.2
 - KR2: Reduce "too_generic" feedback from 25% to 15%
 - KR3: Achieve 85% positive feedback rate (up from 72%)
 
 **Objective 2: Optimize Costs**
+
 - KR1: Reduce cost per generation by 15%
 - KR2: Increase cache hit rate from 48% to 60%
 - KR3: Stay within $2,500/month budget
 
 **Objective 3: Scale AI Features**
+
 - KR1: Launch 3 new templates
 - KR2: Achieve 95% uptime for all templates
 - KR3: Support 5,000+ generations/day (up from 1,800)
@@ -551,6 +595,7 @@ Set quarterly OKRs:
 **Part 2: Major Improvements Planning (2 hours)**
 
 **Brainstorm:**
+
 - New templates to develop
 - Existing templates to rewrite
 - New features (e.g., multi-step workflows)
@@ -558,25 +603,28 @@ Set quarterly OKRs:
 
 **Prioritize using ICE scoring:**
 
-| Initiative | Impact (1-10) | Confidence (1-10) | Ease (1-10) | ICE Score | Priority |
-|------------|---------------|-------------------|-------------|-----------|----------|
-| Rewrite policy_gap_analysis v2.0 | 9 | 8 | 7 | 504 | P0 |
-| Add multi-turn control assessment | 8 | 6 | 4 | 192 | P1 |
-| Implement prompt optimization tool | 7 | 7 | 6 | 294 | P1 |
-| Upgrade to GPT-4.5 | 9 | 5 | 3 | 135 | P2 |
+| Initiative                         | Impact (1-10) | Confidence (1-10) | Ease (1-10) | ICE Score | Priority |
+| ---------------------------------- | ------------- | ----------------- | ----------- | --------- | -------- |
+| Rewrite policy_gap_analysis v2.0   | 9             | 8                 | 7           | 504       | P0       |
+| Add multi-turn control assessment  | 8             | 6                 | 4           | 192       | P1       |
+| Implement prompt optimization tool | 7             | 7                 | 6           | 294       | P1       |
+| Upgrade to GPT-4.5                 | 9             | 5                 | 3           | 135       | P2       |
 
 **Part 3: Resource Planning (1 hour)**
 
 **Estimate effort:**
+
 - P0 initiatives: [X] weeks
 - P1 initiatives: [X] weeks
 - P2 initiatives: [X] weeks
 
 **Assign ownership:**
+
 - Initiative 1 → @alice (lead), @bob (support)
 - Initiative 2 → @charlie (lead), @diana (support)
 
 **Create project plan:**
+
 - Week 1-2: [Initiative 1 Phase 1]
 - Week 3-4: [Initiative 1 Phase 2]
 - Week 5-6: [Initiative 2 Phase 1]
@@ -595,6 +643,7 @@ Set quarterly OKRs:
 #### Day 1: Year in Review
 
 **Full-year metrics:**
+
 ```sql
 -- Annual summary by quarter
 SELECT
@@ -611,6 +660,7 @@ ORDER BY quarter;
 ```
 
 **Create annual report:**
+
 - Total generations: [X]
 - Total cost: $[X]
 - Templates launched: [X]
@@ -621,19 +671,21 @@ ORDER BY quarter;
 #### Day 2: Model Upgrade Evaluation
 
 **Evaluate new OpenAI models:**
+
 - GPT-4.5 vs GPT-4o
 - Cost implications
 - Performance benchmarks
 - Migration effort
 
 **Run benchmark tests:**
+
 ```typescript
 // Test new model with existing prompts
-const templates = ['policy_suggestion', 'control_assessment', 'compliance_narrative'];
+const templates = ["policy_suggestion", "control_assessment", "compliance_narrative"];
 
 for (const templateName of templates) {
-  const gpt4oResult = await executeTemplate(templateName, testVars, { model: 'gpt-4o-2024-08-06' });
-  const gpt45Result = await executeTemplate(templateName, testVars, { model: 'gpt-4.5-latest' });
+  const gpt4oResult = await executeTemplate(templateName, testVars, { model: "gpt-4o-2024-08-06" });
+  const gpt45Result = await executeTemplate(templateName, testVars, { model: "gpt-4.5-latest" });
 
   console.log(`${templateName} comparison:`);
   console.log(`  GPT-4o: Cost ${gpt4oResult.cost}, Latency ${gpt4oResult.latency}ms`);
@@ -647,12 +699,14 @@ for (const templateName of templates) {
 #### Day 3: Infrastructure Review
 
 **Review:**
+
 - Database performance
 - Cache performance
 - API reliability
 - Monitoring/alerting
 
 **Identify improvements:**
+
 - Database indexes
 - Cache storage upgrades
 - Redundancy/failover
@@ -661,12 +715,14 @@ for (const templateName of templates) {
 #### Day 4: Process Improvements
 
 **Review processes:**
+
 - A/B testing workflow
 - Incident response
 - Quality monitoring
 - Documentation
 
 **Survey team:**
+
 ```markdown
 ## Process Improvement Survey
 
@@ -679,31 +735,37 @@ for (const templateName of templates) {
 #### Day 5: Annual Planning
 
 **Set annual goals:**
+
 - Quality targets
 - Cost targets
 - Scale targets
 - Feature goals
 
 **Create roadmap:**
+
 ```markdown
 ## 2026 AI Quality Roadmap
 
 **Q1 2026: Quality Focus**
+
 - Rewrite 3 underperforming templates
 - Implement automated quality checks
 - Launch expert annotation program
 
 **Q2 2026: Scale & Reliability**
+
 - Support 10,000 gens/day
 - Achieve 99.5% uptime
 - Implement multi-region deployment
 
 **Q3 2026: Advanced Features**
+
 - Multi-step workflows
 - Custom templates per org
 - Real-time quality feedback
 
 **Q4 2026: Optimization**
+
 - 20% cost reduction
 - Sub-1000ms latency for all templates
 - 90% cache hit rate
@@ -716,6 +778,7 @@ for (const templateName of templates) {
 ### Daily (Automated)
 
 **2am UTC: Automated Monitoring**
+
 ```typescript
 // Cron job: 0 2 * * *
 async function dailyQualityCheck() {
@@ -726,16 +789,17 @@ async function dailyQualityCheck() {
   }
 
   if (report.high_alerts > 0) {
-    await sendSlackAlert('#ai-quality-alerts', report);
+    await sendSlackAlert("#ai-quality-alerts", report);
   }
 
-  await sendSlackSummary('#ai-quality', report);
+  await sendSlackSummary("#ai-quality", report);
 }
 ```
 
 ### Weekly (Manual)
 
 **Friday 2pm UTC: Quality Review Meeting**
+
 - Review metrics
 - Make A/B test decisions
 - Assign action items
@@ -743,6 +807,7 @@ async function dailyQualityCheck() {
 ### Monthly (Manual)
 
 **First Monday: Comprehensive Review**
+
 - Monthly metrics analysis
 - Cost optimization
 - Template health review
@@ -751,6 +816,7 @@ async function dailyQualityCheck() {
 ### Quarterly (Manual)
 
 **End of Quarter: Strategic Review**
+
 - Q review
 - Q planning
 - Goal setting
@@ -759,6 +825,7 @@ async function dailyQualityCheck() {
 ### Annual (Manual)
 
 **January: Annual Audit**
+
 - Year in review
 - Model upgrades
 - Infrastructure review
@@ -771,6 +838,7 @@ async function dailyQualityCheck() {
 ### Monthly Database Cleanup
 
 **Archive old generation history:**
+
 ```sql
 -- Archive generations older than 6 months
 INSERT INTO ai_generation_history_archive
@@ -784,6 +852,7 @@ WHERE created_at < NOW() - INTERVAL '6 months';
 ```
 
 **Archive old feedback:**
+
 ```sql
 -- Archive feedback older than 12 months
 INSERT INTO ai_content_feedback_archive
@@ -795,6 +864,7 @@ WHERE created_at < NOW() - INTERVAL '12 months';
 ```
 
 **Delete deprecated templates:**
+
 ```sql
 -- Delete templates deprecated >6 months ago
 DELETE FROM ai_prompt_templates
@@ -805,6 +875,7 @@ WHERE status = 'archived'
 ### Quarterly Database Optimization
 
 **Reindex tables:**
+
 ```sql
 REINDEX TABLE ai_generation_history;
 REINDEX TABLE ai_content_feedback;
@@ -812,6 +883,7 @@ REINDEX TABLE ai_prompt_templates;
 ```
 
 **Analyze tables:**
+
 ```sql
 ANALYZE ai_generation_history;
 ANALYZE ai_content_feedback;
@@ -819,6 +891,7 @@ ANALYZE ai_prompt_templates;
 ```
 
 **Vacuum tables:**
+
 ```sql
 VACUUM FULL ai_generation_history;
 VACUUM FULL ai_content_feedback;
@@ -831,6 +904,7 @@ VACUUM FULL ai_content_feedback;
 ### Weekly Cache Review
 
 **Check cache performance:**
+
 ```typescript
 const stats = await cache.getStats();
 
@@ -841,10 +915,11 @@ console.log(`Evictions: ${stats.evictions}`);
 ```
 
 **Clear stale cache entries:**
+
 ```typescript
 // Clear cache for deprecated templates
 const deprecatedTemplates = await db.query.aiPromptTemplates.findMany({
-  where: eq(aiPromptTemplates.status, 'deprecated'),
+  where: eq(aiPromptTemplates.status, "deprecated"),
 });
 
 for (const template of deprecatedTemplates) {
@@ -855,6 +930,7 @@ for (const template of deprecatedTemplates) {
 ### Monthly Cache Optimization
 
 **Adjust TTL based on hit rates:**
+
 ```typescript
 // If hit rate >70%, increase TTL to 14 days
 // If hit rate <40%, decrease TTL to 3 days
@@ -877,6 +953,7 @@ for (const template of templates) {
 ### Monthly Cost Review
 
 **Identify high-cost templates:**
+
 ```sql
 SELECT
   template_name,
@@ -901,6 +978,7 @@ ORDER BY total_cost DESC;
 ### Quarterly Cost Targets
 
 Set cost reduction goals:
+
 ```markdown
 ## Q1 2026 Cost Optimization Goals
 
@@ -908,6 +986,7 @@ Set cost reduction goals:
 **Target:** $2,400/month (-16%)
 
 **Initiatives:**
+
 1. Reduce policy_suggestion maxTokens: -$150/mo
 2. Improve control_implementation cache: -$100/mo
 3. Switch risk_analysis to GPT-3.5: -$80/mo
@@ -930,6 +1009,7 @@ Set cost reduction goals:
 | Complex (control_assessment) | <3000ms | <4000ms | <5000ms |
 
 **Track latency:**
+
 ```sql
 SELECT
   template_name,
@@ -944,6 +1024,7 @@ GROUP BY template_name;
 ### Optimize Slow Templates
 
 **If latency exceeds targets:**
+
 1. Reduce prompt length
 2. Reduce maxTokens
 3. Check OpenAI API status
@@ -955,16 +1036,19 @@ GROUP BY template_name;
 ## Summary Checklist
 
 ### Daily
+
 - [ ] Check overnight alerts (2am automated + 9am manual review)
 - [ ] Review dashboard for anomalies
 - [ ] Spot-check quality (5 samples)
 
 ### Weekly
+
 - [ ] Monday: Plan week's work
 - [ ] Wednesday: Mid-week check
 - [ ] Friday: Team review meeting + A/B test decisions
 
 ### Monthly
+
 - [ ] Comprehensive metrics review
 - [ ] Cost analysis + optimization
 - [ ] Template health review
@@ -972,12 +1056,14 @@ GROUP BY template_name;
 - [ ] Database cleanup
 
 ### Quarterly
+
 - [ ] Strategic review
 - [ ] Q planning + OKR setting
 - [ ] Database optimization
 - [ ] Infrastructure review
 
 ### Annual
+
 - [ ] Year in review
 - [ ] Model upgrade evaluation
 - [ ] Annual planning
@@ -989,6 +1075,7 @@ GROUP BY template_name;
 **Last Updated:** January 6, 2026
 **Maintained By:** AI Quality Team
 **Related Docs:**
+
 - [AI Quality Monitoring Runbook](./AI_QUALITY_MONITORING.md)
 - [AI A/B Testing Playbook](./AI_AB_TESTING_PLAYBOOK.md)
 - [AI Template Versioning](./AI_TEMPLATE_VERSIONING.md)

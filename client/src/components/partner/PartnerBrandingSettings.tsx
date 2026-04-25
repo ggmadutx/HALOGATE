@@ -4,7 +4,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { format } from "date-fns";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardFooter,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,8 +19,23 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
-import { Form, FormField, FormItem, FormLabel, FormControl, FormDescription, FormMessage } from "@/components/ui/form";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Form,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormControl,
+  FormDescription,
+  FormMessage,
+} from "@/components/ui/form";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
@@ -156,11 +178,7 @@ function BrandingPreview({
           </div>
         </div>
 
-        <Button
-          size="sm"
-          className="w-full"
-          style={{ backgroundColor: primaryColor }}
-        >
+        <Button size="sm" className="w-full" style={{ backgroundColor: primaryColor }}>
           View Documents
         </Button>
       </div>
@@ -183,7 +201,13 @@ function BrandingPreview({
   );
 }
 
-function ClientsUsingBranding({ clients, isLoading }: { clients: BrandedClient[]; isLoading: boolean }) {
+function ClientsUsingBranding({
+  clients,
+  isLoading,
+}: {
+  clients: BrandedClient[];
+  isLoading: boolean;
+}) {
   if (isLoading) {
     return (
       <div className="space-y-2">
@@ -199,7 +223,9 @@ function ClientsUsingBranding({ clients, isLoading }: { clients: BrandedClient[]
       <div className="text-center py-8 text-muted-foreground">
         <Users className="h-12 w-12 mx-auto mb-3 opacity-50" />
         <p>No active clients using your branding yet.</p>
-        <p className="text-sm mt-1">Submit new clients to have them use your branded trust center.</p>
+        <p className="text-sm mt-1">
+          Submit new clients to have them use your branded trust center.
+        </p>
       </div>
     );
   }
@@ -221,7 +247,11 @@ function ClientsUsingBranding({ clients, isLoading }: { clients: BrandedClient[]
               {client.submittedAt ? format(new Date(client.submittedAt), "MMM d, yyyy") : "N/A"}
             </TableCell>
             <TableCell className="text-right">
-              <Button variant="ghost" size="sm" data-testid={`button-view-trust-center-${client.id}`}>
+              <Button
+                variant="ghost"
+                size="sm"
+                data-testid={`button-view-trust-center-${client.id}`}
+              >
                 <ExternalLink className="h-4 w-4 mr-1" />
                 View Trust Center
               </Button>
@@ -237,9 +267,11 @@ export function PartnerBrandingSettings() {
   const { toast } = useToast();
   const [showPreview, setShowPreview] = useState(true);
 
-  const { data: brandingConfig, isLoading: configLoading } = useQuery<PartnerBrandingConfig | null>({
-    queryKey: ["/api/partner/branding"],
-  });
+  const { data: brandingConfig, isLoading: configLoading } = useQuery<PartnerBrandingConfig | null>(
+    {
+      queryKey: ["/api/partner/branding"],
+    },
+  );
 
   const { data: clients = [], isLoading: clientsLoading } = useQuery<BrandedClient[]>({
     queryKey: ["/api/partner/branding/clients"],
@@ -260,19 +292,21 @@ export function PartnerBrandingSettings() {
       showPoweredBy: true,
       isActive: true,
     },
-    values: brandingConfig ? {
-      companyName: brandingConfig.companyName || "",
-      contactEmail: brandingConfig.contactEmail || "",
-      logoUrl: brandingConfig.logoUrl || "",
-      primaryColor: brandingConfig.primaryColor || "#1E3A8A",
-      secondaryColor: brandingConfig.secondaryColor || "#3B82F6",
-      customDomain: brandingConfig.customDomain || "",
-      trustCenterHeader: brandingConfig.trustCenterHeader || "",
-      trustCenterFooter: brandingConfig.trustCenterFooter || "",
-      poweredByText: brandingConfig.poweredByText || "Powered by Griot",
-      showPoweredBy: brandingConfig.showPoweredBy ?? true,
-      isActive: brandingConfig.isActive ?? true,
-    } : undefined,
+    values: brandingConfig
+      ? {
+          companyName: brandingConfig.companyName || "",
+          contactEmail: brandingConfig.contactEmail || "",
+          logoUrl: brandingConfig.logoUrl || "",
+          primaryColor: brandingConfig.primaryColor || "#1E3A8A",
+          secondaryColor: brandingConfig.secondaryColor || "#3B82F6",
+          customDomain: brandingConfig.customDomain || "",
+          trustCenterHeader: brandingConfig.trustCenterHeader || "",
+          trustCenterFooter: brandingConfig.trustCenterFooter || "",
+          poweredByText: brandingConfig.poweredByText || "Powered by Griot",
+          showPoweredBy: brandingConfig.showPoweredBy ?? true,
+          isActive: brandingConfig.isActive ?? true,
+        }
+      : undefined,
   });
 
   const updateBrandingMutation = useMutation({
@@ -540,17 +574,23 @@ export function PartnerBrandingSettings() {
                       {brandingConfig.domainVerificationStatus === "verified" ? (
                         <>
                           <CheckCircle2 className="h-4 w-4 text-green-500" />
-                          <span className="text-sm text-green-600 dark:text-green-400">Domain verified</span>
+                          <span className="text-sm text-green-600 dark:text-green-400">
+                            Domain verified
+                          </span>
                         </>
                       ) : brandingConfig.domainVerificationStatus === "pending" ? (
                         <>
                           <AlertCircle className="h-4 w-4 text-amber-500" />
-                          <span className="text-sm text-amber-600 dark:text-amber-400">Verification pending</span>
+                          <span className="text-sm text-amber-600 dark:text-amber-400">
+                            Verification pending
+                          </span>
                         </>
                       ) : (
                         <>
                           <AlertCircle className="h-4 w-4 text-red-500" />
-                          <span className="text-sm text-red-600 dark:text-red-400">Verification failed</span>
+                          <span className="text-sm text-red-600 dark:text-red-400">
+                            Verification failed
+                          </span>
                         </>
                       )}
                     </div>
@@ -583,9 +623,7 @@ export function PartnerBrandingSettings() {
                             data-testid="textarea-trust-header"
                           />
                         </FormControl>
-                        <FormDescription>
-                          Displayed below the main header bar
-                        </FormDescription>
+                        <FormDescription>Displayed below the main header bar</FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -620,9 +658,7 @@ export function PartnerBrandingSettings() {
                         <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4 flex-1">
                           <div className="space-y-0.5">
                             <FormLabel className="text-base">Show "Powered by" Badge</FormLabel>
-                            <FormDescription>
-                              Display attribution in the footer
-                            </FormDescription>
+                            <FormDescription>Display attribution in the footer</FormDescription>
                           </div>
                           <FormControl>
                             <Switch
@@ -711,7 +747,8 @@ export function PartnerBrandingSettings() {
                 Clients Using Your Branding
               </CardTitle>
               <CardDescription>
-                All your active clients will automatically display your branding on their trust centers
+                All your active clients will automatically display your branding on their trust
+                centers
               </CardDescription>
             </CardHeader>
             <CardContent>

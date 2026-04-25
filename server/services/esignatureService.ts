@@ -1,13 +1,13 @@
 import { db } from "../db";
-import { 
-  esignRequests, 
-  esignSignatories, 
+import {
+  esignRequests,
+  esignSignatories,
   esignAuditLog,
   InsertEsignRequest,
   InsertEsignSignatory,
   EsignRequest,
   EsignSignatory,
-  EsignAuditLog
+  EsignAuditLog,
 } from "@shared/schema";
 import { eq, desc, and, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
@@ -58,8 +58,11 @@ class EsignatureService {
   }
 
   // Verify signature integrity by recomputing hash from persisted data
-  async verifySignatureIntegrity(signatoryId: string): Promise<{ valid: boolean; error?: string; details?: Record<string, unknown> }> {
-    const [signatory] = await db.select()
+  async verifySignatureIntegrity(
+    signatoryId: string,
+  ): Promise<{ valid: boolean; error?: string; details?: Record<string, unknown> }> {
+    const [signatory] = await db
+      .select()
       .from(esignSignatories)
       .where(eq(esignSignatories.id, signatoryId));
 
@@ -82,18 +85,21 @@ class EsignatureService {
     }
 
     // Recompute hash using persisted data
-    const recomputedHash = this.generateSignatureHash(storedSignatureData, request.documentHash || "");
+    const recomputedHash = this.generateSignatureHash(
+      storedSignatureData,
+      request.documentHash || "",
+    );
     const isValid = recomputedHash === signatory.signatureHash;
 
-    return { 
+    return {
       valid: isValid,
       details: {
         storedHash: signatory.signatureHash,
         recomputedHash,
         signedAt: signatory.signedAt,
         signerName: signatory.name,
-        signerEmail: signatory.email
-      }
+        signerEmail: signatory.email,
+      },
     };
   }
 
@@ -101,24 +107,29 @@ class EsignatureService {
     return nanoid(32);
   }
 
-  async createRequest(input: CreateRequestInput): Promise<{ request: EsignRequest; signatories: EsignSignatory[] }> {
+  async createRequest(
+    input: CreateRequestInput,
+  ): Promise<{ request: EsignRequest; signatories: EsignSignatory[] }> {
     const documentHash = this.generateDocumentHash(input.documentContent);
-    const expiresAt = input.expiresInDays 
+    const expiresAt = input.expiresInDays
       ? new Date(Date.now() + input.expiresInDays * 24 * 60 * 60 * 1000)
       : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // Default 30 days
 
-    const [request] = await db.insert(esignRequests).values({
-      orgProfileId: input.orgProfileId,
-      documentType: input.documentType,
-      documentTemplateId: input.documentTemplateId,
-      documentName: input.documentName,
-      documentContent: input.documentContent,
-      documentHash,
-      status: "pending",
-      expiresAt,
-      customizations: input.customizations || {},
-      createdBy: input.createdBy,
-    }).returning();
+    const [request] = await db
+      .insert(esignRequests)
+      .values({
+        orgProfileId: input.orgProfileId,
+        documentType: input.documentType,
+        documentTemplateId: input.documentTemplateId,
+        documentName: input.documentName,
+        documentContent: input.documentContent,
+        documentHash,
+        status: "pending",
+        expiresAt,
+        customizations: input.customizations || {},
+        createdBy: input.createdBy,
+      })
+      .returning();
 
     const signatoryRecords: EsignSignatory[] = [];
 
@@ -126,18 +137,21 @@ class EsignatureService {
       const accessToken = this.generateAccessToken();
       const accessTokenExpiresAt = expiresAt;
 
-      const [signatory] = await db.insert(esignSignatories).values({
-        requestId: request.id,
-        name: sig.name,
-        email: sig.email,
-        title: sig.title,
-        company: sig.company,
-        role: sig.role,
-        signingOrder: sig.signingOrder || 1,
-        status: "pending",
-        accessToken,
-        accessTokenExpiresAt,
-      }).returning();
+      const [signatory] = await db
+        .insert(esignSignatories)
+        .values({
+          requestId: request.id,
+          name: sig.name,
+          email: sig.email,
+          title: sig.title,
+          company: sig.company,
+          role: sig.role,
+          signingOrder: sig.signingOrder || 1,
+          status: "pending",
+          accessToken,
+          accessTokenExpiresAt,
+        })
+        .returning();
 
       signatoryRecords.push(signatory);
     }
@@ -145,7 +159,7 @@ class EsignatureService {
     await this.logAction(request.id, null, "created", {
       email: input.createdBy,
       name: "System",
-      details: { signatoryCount: input.signatories.length }
+      details: { signatoryCount: input.signatories.length },
     }).returning();
 
     return { request, signatories: signatoryRecords };
@@ -156,11 +170,14 @@ class EsignatureService {
     return request || null;
   }
 
-  async getRequestWithSignatories(requestId: string): Promise<{ request: EsignRequest; signatories: EsignSignatory[] } | null> {
+  async getRequestWithSignatories(
+    requestId: string,
+  ): Promise<{ request: EsignRequest; signatories: EsignSignatory[] } | null> {
     const request = await this.getRequest(requestId);
     if (!request) return null;
 
-    const signatories = await db.select()
+    const signatories = await db
+      .select()
       .from(esignSignatories)
       .where(eq(esignSignatories.requestId, requestId))
       .orderBy(esignSignatories.signingOrder);
@@ -169,20 +186,22 @@ class EsignatureService {
   }
 
   async getRequestsByOrg(orgProfileId: string): Promise<EsignRequest[]> {
-    return db.select()
+    return db
+      .select()
       .from(esignRequests)
       .where(eq(esignRequests.orgProfileId, orgProfileId))
       .orderBy(desc(esignRequests.createdAt));
   }
 
   async getAllRequests(): Promise<EsignRequest[]> {
-    return db.select()
-      .from(esignRequests)
-      .orderBy(desc(esignRequests.createdAt));
+    return db.select().from(esignRequests).orderBy(desc(esignRequests.createdAt));
   }
 
-  async getSignatoryByToken(accessToken: string): Promise<{ signatory: EsignSignatory; request: EsignRequest } | null> {
-    const [signatory] = await db.select()
+  async getSignatoryByToken(
+    accessToken: string,
+  ): Promise<{ signatory: EsignSignatory; request: EsignRequest } | null> {
+    const [signatory] = await db
+      .select()
       .from(esignSignatories)
       .where(eq(esignSignatories.accessToken, accessToken));
 
@@ -195,10 +214,11 @@ class EsignatureService {
   }
 
   async signDocument(
-    signatoryId: string, 
-    signatureData: SignatureData
+    signatoryId: string,
+    signatureData: SignatureData,
   ): Promise<{ success: boolean; error?: string; signatory?: EsignSignatory }> {
-    const [signatory] = await db.select()
+    const [signatory] = await db
+      .select()
       .from(esignSignatories)
       .where(eq(esignSignatories.id, signatoryId));
 
@@ -220,7 +240,8 @@ class EsignatureService {
     }
 
     if (request.expiresAt && new Date(request.expiresAt) < new Date()) {
-      await db.update(esignRequests)
+      await db
+        .update(esignRequests)
         .set({ status: "expired", updatedAt: new Date() })
         .where(eq(esignRequests.id, request.id));
       return { success: false, error: "Signature request has expired" };
@@ -233,7 +254,8 @@ class EsignatureService {
 
     const signatureHash = this.generateSignatureHash(signatureData, request.documentHash || "");
 
-    const [updatedSignatory] = await db.update(esignSignatories)
+    const [updatedSignatory] = await db
+      .update(esignSignatories)
       .set({
         status: "signed",
         signedAt: new Date(),
@@ -251,7 +273,7 @@ class EsignatureService {
       name: signatory.name,
       ip: signatureData.ipAddress,
       userAgent: signatureData.userAgent,
-      details: { signatureHash }
+      details: { signatureHash },
     });
 
     await this.updateRequestStatus(request.id);
@@ -263,9 +285,10 @@ class EsignatureService {
     signatoryId: string,
     reason: string,
     ipAddress: string,
-    userAgent: string
+    userAgent: string,
   ): Promise<{ success: boolean; error?: string }> {
-    const [signatory] = await db.select()
+    const [signatory] = await db
+      .select()
       .from(esignSignatories)
       .where(eq(esignSignatories.id, signatoryId));
 
@@ -273,7 +296,8 @@ class EsignatureService {
       return { success: false, error: "Signatory not found" };
     }
 
-    await db.update(esignSignatories)
+    await db
+      .update(esignSignatories)
       .set({
         status: "declined",
         declineReason: reason,
@@ -281,7 +305,8 @@ class EsignatureService {
       })
       .where(eq(esignSignatories.id, signatoryId));
 
-    await db.update(esignRequests)
+    await db
+      .update(esignRequests)
       .set({ status: "declined", updatedAt: new Date() })
       .where(eq(esignRequests.id, signatory.requestId));
 
@@ -290,18 +315,19 @@ class EsignatureService {
       name: signatory.name,
       ip: ipAddress,
       userAgent,
-      details: { reason }
+      details: { reason },
     });
 
     return { success: true };
   }
 
   private async updateRequestStatus(requestId: string): Promise<void> {
-    const signatories = await db.select()
+    const signatories = await db
+      .select()
       .from(esignSignatories)
       .where(eq(esignSignatories.requestId, requestId));
 
-    const signedCount = signatories.filter(s => s.status === "signed").length;
+    const signedCount = signatories.filter((s) => s.status === "signed").length;
     const totalCount = signatories.length;
 
     let newStatus: "pending" | "partially_signed" | "executed" = "pending";
@@ -312,16 +338,20 @@ class EsignatureService {
       newStatus = "partially_signed";
     }
 
-    await db.update(esignRequests)
-      .set({ 
-        status: newStatus, 
+    await db
+      .update(esignRequests)
+      .set({
+        status: newStatus,
         updatedAt: new Date(),
-        completedAt: newStatus === "executed" ? new Date() : null
+        completedAt: newStatus === "executed" ? new Date() : null,
       })
       .where(eq(esignRequests.id, requestId));
   }
 
-  async voidRequest(requestId: string, voidedBy: string): Promise<{ success: boolean; error?: string }> {
+  async voidRequest(
+    requestId: string,
+    voidedBy: string,
+  ): Promise<{ success: boolean; error?: string }> {
     const request = await this.getRequest(requestId);
     if (!request) {
       return { success: false, error: "Request not found" };
@@ -331,31 +361,39 @@ class EsignatureService {
       return { success: false, error: "Cannot void an executed document" };
     }
 
-    await db.update(esignRequests)
+    await db
+      .update(esignRequests)
       .set({ status: "voided", updatedAt: new Date() })
       .where(eq(esignRequests.id, requestId));
 
     await this.logAction(requestId, null, "voided", {
       email: voidedBy,
       name: "Admin",
-      details: {}
+      details: {},
     });
 
     return { success: true };
   }
 
   async getAuditLog(requestId: string): Promise<EsignAuditLog[]> {
-    return db.select()
+    return db
+      .select()
       .from(esignAuditLog)
       .where(eq(esignAuditLog.requestId, requestId))
       .orderBy(desc(esignAuditLog.timestamp));
   }
 
   private async logAction(
-    requestId: string, 
-    signatoryId: string | null, 
+    requestId: string,
+    signatoryId: string | null,
     action: string,
-    actor: { email?: string; name?: string; ip?: string; userAgent?: string; details?: Record<string, unknown> }
+    actor: {
+      email?: string;
+      name?: string;
+      ip?: string;
+      userAgent?: string;
+      details?: Record<string, unknown>;
+    },
   ): Promise<void> {
     await db.insert(esignAuditLog).values({
       requestId,
@@ -369,8 +407,14 @@ class EsignatureService {
     });
   }
 
-  async logView(requestId: string, signatoryId: string, ipAddress: string, userAgent: string): Promise<void> {
-    const [signatory] = await db.select()
+  async logView(
+    requestId: string,
+    signatoryId: string,
+    ipAddress: string,
+    userAgent: string,
+  ): Promise<void> {
+    const [signatory] = await db
+      .select()
       .from(esignSignatories)
       .where(eq(esignSignatories.id, signatoryId));
 
@@ -392,13 +436,14 @@ class EsignatureService {
     expired: number;
   }> {
     const requests = await db.select().from(esignRequests);
-    
+
     return {
       total: requests.length,
-      pending: requests.filter(r => r.status === "pending" || r.status === "partially_signed").length,
-      executed: requests.filter(r => r.status === "executed").length,
-      declined: requests.filter(r => r.status === "declined").length,
-      expired: requests.filter(r => r.status === "expired").length,
+      pending: requests.filter((r) => r.status === "pending" || r.status === "partially_signed")
+        .length,
+      executed: requests.filter((r) => r.status === "executed").length,
+      declined: requests.filter((r) => r.status === "declined").length,
+      expired: requests.filter((r) => r.status === "expired").length,
     };
   }
 }

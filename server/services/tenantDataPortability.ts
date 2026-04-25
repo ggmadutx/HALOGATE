@@ -19,21 +19,41 @@ const SENSITIVE_FIELDS = new Set([
 
 const DATA_CATEGORIES: Record<string, { tables: string[]; label: string }> = {
   policies: { tables: ["policies", "policyDrafts"], label: "Policies & Governance" },
-  controls: { tables: ["privacyControls", "controlEvidence", "ictControls"], label: "Security & Privacy Controls" },
+  controls: {
+    tables: ["privacyControls", "controlEvidence", "ictControls"],
+    label: "Security & Privacy Controls",
+  },
   evidence: { tables: ["evidenceItems"], label: "Evidence Library" },
-  risk_assessments: { tables: ["privacyRiskRegister", "privacyImpactAssessments", "dataProtectionImpactAssessments", "transferImpactAssessments"], label: "Risk Assessments" },
+  risk_assessments: {
+    tables: [
+      "privacyRiskRegister",
+      "privacyImpactAssessments",
+      "dataProtectionImpactAssessments",
+      "transferImpactAssessments",
+    ],
+    label: "Risk Assessments",
+  },
   audit_findings: { tables: ["auditFindings"], label: "Audit Findings" },
   training_records: { tables: ["trainingAssignments"], label: "Training Records" },
   dsar_history: { tables: ["dsarRequests"], label: "DSAR History" },
-  vendor_registry: { tables: ["vendorRegistry", "dataProcessingAgreements"], label: "Vendor Management" },
+  vendor_registry: {
+    tables: ["vendorRegistry", "dataProcessingAgreements"],
+    label: "Vendor Management",
+  },
   data_inventory: { tables: ["dataInventory"], label: "Data Inventory" },
   consent_records: { tables: ["consentRecords", "cmsConsentRecords"], label: "Consent Records" },
   capa: { tables: ["capaRegister"], label: "CAPA Register" },
   bcdr: { tables: ["bcdrPlans", "bcdrTests"], label: "Business Continuity" },
   incidents: { tables: ["incidents"], label: "Incident Register" },
   privacy_controls: { tables: ["privacyControls"], label: "Privacy Controls" },
-  assessments: { tables: ["maturityAssessments", "complianceScores"], label: "Compliance Assessments" },
-  documents: { tables: ["destructionCertificates", "complianceArtifacts"], label: "Documents & Certificates" },
+  assessments: {
+    tables: ["maturityAssessments", "complianceScores"],
+    label: "Compliance Assessments",
+  },
+  documents: {
+    tables: ["destructionCertificates", "complianceArtifacts"],
+    label: "Documents & Certificates",
+  },
 };
 
 const TABLE_MAP: Record<string, any> = {
@@ -76,7 +96,12 @@ export function sanitizeForExport(data: any[]): any[] {
       }
       if (value instanceof Date) {
         sanitized[key] = value.toISOString();
-      } else if (value !== null && value !== undefined && typeof value === "object" && !(value instanceof Array)) {
+      } else if (
+        value !== null &&
+        value !== undefined &&
+        typeof value === "object" &&
+        !(value instanceof Array)
+      ) {
         try {
           sanitized[key] = value;
         } catch {
@@ -138,7 +163,9 @@ async function queryTable(tableName: string, orgProfileId: string): Promise<any[
     }
 
     if (!table.orgProfileId) {
-      logger.warn(`[TenantDataPortability] Table ${tableName} does not have orgProfileId column, skipping`);
+      logger.warn(
+        `[TenantDataPortability] Table ${tableName} does not have orgProfileId column, skipping`,
+      );
       return [];
     }
 
@@ -152,15 +179,16 @@ async function queryTable(tableName: string, orgProfileId: string): Promise<any[
 
 export async function aggregateOrgData(
   orgProfileId: string,
-  categories?: string[]
+  categories?: string[],
 ): Promise<{
   categories: Record<string, { label: string; recordCount: number; data: any[] }>;
   totalRecords: number;
   generatedAt: string;
 }> {
-  const targetCategories = categories && categories.length > 0
-    ? Object.entries(DATA_CATEGORIES).filter(([key]) => categories.includes(key))
-    : Object.entries(DATA_CATEGORIES);
+  const targetCategories =
+    categories && categories.length > 0
+      ? Object.entries(DATA_CATEGORIES).filter(([key]) => categories.includes(key))
+      : Object.entries(DATA_CATEGORIES);
 
   const result: Record<string, { label: string; recordCount: number; data: any[] }> = {};
   let totalRecords = 0;
@@ -192,7 +220,7 @@ export async function aggregateOrgData(
 export async function generateExportPackage(
   orgProfileId: string,
   exportId: string,
-  categories?: string[]
+  categories?: string[],
 ): Promise<{
   filePath: string;
   fileSizeBytes: number;
@@ -205,7 +233,9 @@ export async function generateExportPackage(
 
   fs.mkdirSync(exportDir, { recursive: true });
 
-  logger.info(`[TenantDataPortability] Aggregating data for org ${orgProfileId}, export ${exportId}`);
+  logger.info(
+    `[TenantDataPortability] Aggregating data for org ${orgProfileId}, export ${exportId}`,
+  );
   const aggregated = await aggregateOrgData(orgProfileId, categories);
 
   const manifestCategories: Record<string, { label: string; recordCount: number }> = {};
@@ -255,7 +285,7 @@ export async function generateExportPackage(
   }
 
   try {
-    execFileSync('tar', ['-czf', archivePath, '-C', '/tmp/exports', exportId], { timeout: 60000 });
+    execFileSync("tar", ["-czf", archivePath, "-C", "/tmp/exports", exportId], { timeout: 60000 });
   } catch (error: any) {
     logger.error(`[TenantDataPortability] Failed to create archive: ${error.message}`);
     throw new Error(`Failed to create export archive: ${error.message}`);
@@ -274,7 +304,9 @@ export async function generateExportPackage(
     logger.warn(`[TenantDataPortability] Could not clean up temp directory: ${exportDir}`);
   }
 
-  logger.info(`[TenantDataPortability] Export package created: ${archivePath} (${fileSizeBytes} bytes, ${aggregated.totalRecords} records)`);
+  logger.info(
+    `[TenantDataPortability] Export package created: ${archivePath} (${fileSizeBytes} bytes, ${aggregated.totalRecords} records)`,
+  );
 
   return {
     filePath: archivePath,

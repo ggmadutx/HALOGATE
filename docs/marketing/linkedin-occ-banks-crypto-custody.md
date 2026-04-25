@@ -1,6 +1,6 @@
 # OCC Compliance Meets Crypto Compliance. They're Pointing at Each Other.
 
-*[Image: Spider-Man pointing at Spider-Man meme]*
+_[Image: Spider-Man pointing at Spider-Man meme]_
 
 ### You Know This Meme.
 
@@ -8,9 +8,9 @@ Two identical figures. Both convinced the other one is the imposter. Neither wil
 
 That's exactly what's happening right now between traditional banking compliance and crypto compliance.
 
-The OCC examiner looks at the crypto team and says: *"Where are your controls? Where's your audit trail? This isn't how we do things."*
+The OCC examiner looks at the crypto team and says: _"Where are your controls? Where's your audit trail? This isn't how we do things."_
 
-The crypto compliance officer looks at the bank and says: *"You're still using screenshots as evidence? You don't have cryptographic proof of anything? This isn't how we do things."*
+The crypto compliance officer looks at the bank and says: _"You're still using screenshots as evidence? You don't have cryptographic proof of anything? This isn't how we do things."_
 
 They're both right. And they're both pointing at each other.
 
@@ -30,7 +30,7 @@ The green light is on. The door is wide open.
 
 ### Two Worlds, Same Problem, Zero Shared Language
 
-Here's what makes this moment so bizarre: both sides are solving the same fundamental problem--*"prove that you did what you said you did"*--and neither side recognizes the other's answer.
+Here's what makes this moment so bizarre: both sides are solving the same fundamental problem--_"prove that you did what you said you did"_--and neither side recognizes the other's answer.
 
 **The bank compliance team** has decades of institutional muscle memory. They know what an OCC examiner wants to see for a commercial loan portfolio. They know how to structure a BSA/AML program. They can recite 12 CFR Part 9 in their sleep. But ask them to assess a multi-party computation custody solution or evaluate fork risk on a proof-of-stake chain? Blank stares.
 
@@ -88,7 +88,7 @@ Here's what keeps me up at night about this whole situation.
 
 The OCC has been crystal clear: crypto activities must meet the **same standard** as traditional banking activities. Same safety and soundness. Same risk management. Same examination rigor.
 
-But banks are treating crypto compliance as an *extension* of their existing program. Bolt it on. Add a section to the existing risk assessment. Train the existing team.
+But banks are treating crypto compliance as an _extension_ of their existing program. Bolt it on. Add a section to the existing risk assessment. Train the existing team.
 
 **That's backwards.**
 

@@ -4,7 +4,7 @@
 **Effective Date:** February 1, 2026  
 **Last Reviewed:** February 5, 2026  
 **Policy Owner:** Geoffrey Madu Jr., Founder/CEO  
-**Classification:** Internal  
+**Classification:** Internal
 
 ---
 
@@ -15,6 +15,7 @@ This policy establishes requirements for logging security events and monitoring 
 ## 2. Scope
 
 This policy applies to:
+
 - All production systems and applications
 - All security-relevant events
 - All personnel with access to logs
@@ -23,18 +24,19 @@ This policy applies to:
 
 ### 3.1 Events to Log
 
-| Category | Events |
-|----------|--------|
+| Category           | Events                                                      |
+| ------------------ | ----------------------------------------------------------- |
 | **Authentication** | Login success/failure, logout, MFA events, password changes |
-| **Authorization** | Access granted/denied, privilege escalation, role changes |
-| **Data Access** | Customer data access, exports, modifications, deletions |
-| **Administrative** | Configuration changes, user management, system changes |
-| **Security** | Firewall events, IDS/IPS alerts, vulnerability scan results |
-| **Application** | Errors, exceptions, API calls, business transactions |
+| **Authorization**  | Access granted/denied, privilege escalation, role changes   |
+| **Data Access**    | Customer data access, exports, modifications, deletions     |
+| **Administrative** | Configuration changes, user management, system changes      |
+| **Security**       | Firewall events, IDS/IPS alerts, vulnerability scan results |
+| **Application**    | Errors, exceptions, API calls, business transactions        |
 
 ### 3.2 Log Content
 
 Each log entry must include:
+
 - Timestamp (UTC, ISO 8601)
 - Event type/category
 - User/system identity
@@ -73,12 +75,12 @@ Each log entry must include:
 
 ### 5.1 Security Controls
 
-| Control | Requirement |
-|---------|-------------|
-| Access | Restricted to authorized personnel |
-| Integrity | Tamper-evident/immutable storage |
-| Confidentiality | Encrypted at rest and in transit |
-| Availability | Redundant storage |
+| Control         | Requirement                        |
+| --------------- | ---------------------------------- |
+| Access          | Restricted to authorized personnel |
+| Integrity       | Tamper-evident/immutable storage   |
+| Confidentiality | Encrypted at rest and in transit   |
+| Availability    | Redundant storage                  |
 
 ### 5.2 Log Access
 
@@ -91,13 +93,13 @@ Each log entry must include:
 
 ### 6.1 Retention Periods
 
-| Log Type | Retention | Rationale |
-|----------|-----------|-----------|
-| Security events | 2 years | SOC 2 compliance |
-| Authentication | 2 years | SOC 2 compliance |
-| Application logs | 1 year | Operational needs |
-| Debug logs | 30 days | Troubleshooting |
-| Audit logs | 7 years | Legal/compliance |
+| Log Type         | Retention | Rationale         |
+| ---------------- | --------- | ----------------- |
+| Security events  | 2 years   | SOC 2 compliance  |
+| Authentication   | 2 years   | SOC 2 compliance  |
+| Application logs | 1 year    | Operational needs |
+| Debug logs       | 30 days   | Troubleshooting   |
+| Audit logs       | 7 years   | Legal/compliance  |
 
 ### 6.2 Storage Tiers
 
@@ -109,42 +111,42 @@ Each log entry must include:
 
 ### 7.1 Real-Time Monitoring
 
-| Category | Monitoring |
-|----------|-----------|
-| Authentication | Failed logins, brute force |
-| Access | Unusual patterns, off-hours access |
-| Data | Large exports, bulk deletions |
-| System | Resource utilization, errors |
-| Security | Vulnerability alerts, threat intel |
+| Category       | Monitoring                         |
+| -------------- | ---------------------------------- |
+| Authentication | Failed logins, brute force         |
+| Access         | Unusual patterns, off-hours access |
+| Data           | Large exports, bulk deletions      |
+| System         | Resource utilization, errors       |
+| Security       | Vulnerability alerts, threat intel |
 
 ### 7.2 Alert Priorities
 
-| Priority | Response Time | Examples |
-|----------|--------------|----------|
-| P1 - Critical | 15 minutes | Active breach, system down |
-| P2 - High | 1 hour | Brute force, unauthorized access |
-| P3 - Medium | 4 hours | Suspicious activity, policy violation |
-| P4 - Low | 24 hours | Informational, minor anomalies |
+| Priority      | Response Time | Examples                              |
+| ------------- | ------------- | ------------------------------------- |
+| P1 - Critical | 15 minutes    | Active breach, system down            |
+| P2 - High     | 1 hour        | Brute force, unauthorized access      |
+| P3 - Medium   | 4 hours       | Suspicious activity, policy violation |
+| P4 - Low      | 24 hours      | Informational, minor anomalies        |
 
 ### 7.3 Alert Routing
 
-| Priority | Notification |
-|----------|-------------|
-| P1 | Immediate: Phone + SMS + Email |
-| P2 | Urgent: SMS + Email |
-| P3 | Standard: Email + Slack |
-| P4 | Batch: Daily summary |
+| Priority | Notification                   |
+| -------- | ------------------------------ |
+| P1       | Immediate: Phone + SMS + Email |
+| P2       | Urgent: SMS + Email            |
+| P3       | Standard: Email + Slack        |
+| P4       | Batch: Daily summary           |
 
 ## 8. Log Analysis
 
 ### 8.1 Regular Reviews
 
-| Activity | Frequency | Scope |
-|----------|-----------|-------|
-| Alert triage | Real-time | All alerts |
-| Daily review | Daily | High-priority logs |
-| Weekly analysis | Weekly | Trends and patterns |
-| Monthly report | Monthly | Metrics and KPIs |
+| Activity        | Frequency | Scope               |
+| --------------- | --------- | ------------------- |
+| Alert triage    | Real-time | All alerts          |
+| Daily review    | Daily     | High-priority logs  |
+| Weekly analysis | Weekly    | Trends and patterns |
+| Monthly report  | Monthly   | Metrics and KPIs    |
 
 ### 8.2 Investigation Use
 
@@ -158,6 +160,7 @@ Each log entry must include:
 ### 9.1 Security Dashboard
 
 Key metrics displayed:
+
 - Authentication failures
 - Active security alerts
 - Unusual access patterns
@@ -166,12 +169,12 @@ Key metrics displayed:
 
 ### 9.2 Reports
 
-| Report | Frequency | Audience |
-|--------|-----------|----------|
-| Security summary | Weekly | Security team |
-| Incident report | Per incident | Leadership |
-| Compliance report | Monthly | Compliance/Audit |
-| Executive summary | Quarterly | Executive team |
+| Report            | Frequency    | Audience         |
+| ----------------- | ------------ | ---------------- |
+| Security summary  | Weekly       | Security team    |
+| Incident report   | Per incident | Leadership       |
+| Compliance report | Monthly      | Compliance/Audit |
+| Executive summary | Quarterly    | Executive team   |
 
 ## 10. Compliance
 
@@ -193,6 +196,6 @@ Key metrics displayed:
 
 **Approval:**
 
-| Name | Title | Signature | Date |
-|------|-------|-----------|------|
+| Name              | Title       | Signature             | Date             |
+| ----------------- | ----------- | --------------------- | ---------------- |
 | Geoffrey Madu Jr. | Founder/CEO | /s/ Geoffrey Madu Jr. | February 1, 2026 |

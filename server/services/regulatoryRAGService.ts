@@ -88,36 +88,36 @@ class RegulatoryRAGService {
    */
   public async ingestRegulationFile(code: string, rawText: string) {
     logger.info(`[RegulatoryRAG] Starting ingestion for ${code}`);
-    
+
     // Simple Article-based chunking regex
     // Matches "Article 1", "Article 2", etc.
     const articleSplitter = /Article\s+(\d+[a-z]?)/gi;
     const parts = rawText.split(articleSplitter);
-    
+
     // The first part is usually the preamble/recitial
     if (parts[0].trim()) {
       await regulatoryVectorService.upsertVaultChunk({
         regulationCode: code,
         chunkType: "RECITAL",
         reference: "Recitals",
-        content: parts[0].trim().substring(0, 4000) // Safety limit
+        content: parts[0].trim().substring(0, 4000), // Safety limit
       });
     }
 
     for (let i = 1; i < parts.length; i += 2) {
       const artNum = parts[i];
       const content = parts[i + 1]?.trim();
-      
+
       if (content) {
         await regulatoryVectorService.upsertVaultChunk({
           regulationCode: code,
           chunkType: "ARTICLE",
           reference: `Article ${artNum}`,
-          content: content.substring(0, 6000)
+          content: content.substring(0, 6000),
         });
       }
     }
-    
+
     logger.info(`[RegulatoryRAG] Ingestion cycle complete for ${code}`);
   }
 }

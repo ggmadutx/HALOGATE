@@ -1,9 +1,9 @@
 /**
  * AWS SES SERVICE
- * 
+ *
  * Production-grade email delivery service for compliance notifications and alerts.
  * Provides templated emails, bulk sending, and delivery tracking.
- * 
+ *
  * FEATURES:
  * - Email sending (single and bulk)
  * - Email templates management
@@ -202,7 +202,9 @@ class AWSSESService {
     if (!this.client) {
       // Demo mode - simulate email sending
       const messageId = `demo-${nanoid(16)}`;
-      logger.info(`[AWSSESService] Demo mode - would send email to: ${options.to.map((t) => t.email).join(", ")}`);
+      logger.info(
+        `[AWSSESService] Demo mode - would send email to: ${options.to.map((t) => t.email).join(", ")}`,
+      );
       return { messageId, success: true };
     }
 
@@ -249,7 +251,7 @@ class AWSSESService {
     template: string,
     recipients: Array<{ email: string; templateData: Record<string, string> }>,
     from: EmailAddress,
-    configurationSetName?: string
+    configurationSetName?: string,
   ): Promise<EmailSendResult[]> {
     if (!this.client) {
       return recipients.map((r) => ({
@@ -554,7 +556,8 @@ class AWSSESService {
           : undefined,
         reputationOptions: response.ReputationOptions
           ? {
-              reputationMetricsEnabled: response.ReputationOptions.ReputationMetricsEnabled || false,
+              reputationMetricsEnabled:
+                response.ReputationOptions.ReputationMetricsEnabled || false,
               lastFreshStart: response.ReputationOptions.LastFreshStart,
             }
           : undefined,
@@ -583,7 +586,10 @@ class AWSSESService {
 
   // ==================== SUPPRESSION LIST ====================
 
-  public async addToSuppressionList(emailAddress: string, reason: "BOUNCE" | "COMPLAINT"): Promise<void> {
+  public async addToSuppressionList(
+    emailAddress: string,
+    reason: "BOUNCE" | "COMPLAINT",
+  ): Promise<void> {
     if (!this.client) return;
 
     try {
@@ -598,7 +604,9 @@ class AWSSESService {
     }
   }
 
-  public async getSuppressedDestination(emailAddress: string): Promise<SuppressedDestination | null> {
+  public async getSuppressedDestination(
+    emailAddress: string,
+  ): Promise<SuppressedDestination | null> {
     if (!this.client) return null;
 
     try {
@@ -628,7 +636,7 @@ class AWSSESService {
   }
 
   public async listSuppressedDestinations(
-    reason?: "BOUNCE" | "COMPLAINT"
+    reason?: "BOUNCE" | "COMPLAINT",
   ): Promise<SuppressedDestination[]> {
     if (!this.client) return [];
 
@@ -691,10 +699,10 @@ class AWSSESService {
     to: string[],
     subject: string,
     body: string,
-    severity: "low" | "medium" | "high" | "critical"
+    severity: "low" | "medium" | "high" | "critical",
   ): Promise<EmailSendResult> {
     const tenantPrefix = this.getTenantPrefix();
-    
+
     return this.sendEmail({
       from: { email: "compliance@halogate.io", displayName: "Halogate Compliance" },
       to: to.map((email) => ({ email })),
@@ -731,7 +739,7 @@ class AWSSESService {
     to: string,
     dsarId: string,
     status: string,
-    dueDate?: Date
+    dueDate?: Date,
   ): Promise<EmailSendResult> {
     return this.sendEmail({
       from: { email: "dsar@halogate.io", displayName: "Halogate DSAR System" },
@@ -760,10 +768,10 @@ class AWSSESService {
     to: string[],
     auditType: string,
     findings: string[],
-    deadline?: Date
+    deadline?: Date,
   ): Promise<EmailSendResult> {
     const findingsHtml = findings.map((f) => `<li>${f}</li>`).join("");
-    
+
     return this.sendEmail({
       from: { email: "audit@halogate.io", displayName: "Halogate Audit System" },
       to: to.map((email) => ({ email })),

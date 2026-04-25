@@ -1,6 +1,6 @@
 /**
  * Level 2 Compliance Routes
- * 
+ *
  * Handles Level 2 compliance endpoints including:
  * - Law Enforcement Requests
  * - Biometric Consents
@@ -18,7 +18,7 @@
  * - Data Protection Impact Assessments (DPIA)
  * - Destruction Certificates
  * - Pricing Inquiries
- * 
+ *
  * Split into sub-domain modules for maintainability:
  * - level2ComplianceConsent.ts: Law Enforcement, Biometric, Cookie consents
  * - level2ComplianceControls.ts: Privacy Controls, Evidence, Assessments, Linter

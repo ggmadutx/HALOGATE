@@ -1,6 +1,10 @@
 import crypto from "crypto";
 import { storage } from "../storage";
-import type { TrustCenterConfig, InsertTrustCenterConfig, TrustCenterPublication } from "@shared/schema";
+import type {
+  TrustCenterConfig,
+  InsertTrustCenterConfig,
+  TrustCenterPublication,
+} from "@shared/schema";
 
 export interface TrustCenterPublishConfig {
   displayName?: string;
@@ -70,7 +74,7 @@ function generateSlug(name: string): string {
 async function generateUniqueSlug(baseName: string): Promise<string> {
   const slug = generateSlug(baseName);
   let counter = 0;
-  
+
   while (true) {
     const candidateSlug = counter === 0 ? slug : `${slug}-${counter}`;
     const existing = await storage.getTrustCenterConfigBySlug(candidateSlug);
@@ -85,7 +89,11 @@ async function generateUniqueSlug(baseName: string): Promise<string> {
 }
 
 // Ensure slug uniqueness with retry logic for concurrent requests
-async function ensureUniqueSlugWithRetry(slug: string, excludeOrgId: string, maxRetries: number = 3): Promise<string> {
+async function ensureUniqueSlugWithRetry(
+  slug: string,
+  excludeOrgId: string,
+  maxRetries: number = 3,
+): Promise<string> {
   let currentSlug = slug;
   for (let attempt = 0; attempt < maxRetries; attempt++) {
     const existingConfig = await storage.getTrustCenterConfigBySlug(currentSlug);
@@ -108,7 +116,7 @@ export const trustCenterService = {
 
   async updateTrustCenterConfig(
     orgProfileId: string,
-    updates: Partial<TrustCenterPublishConfig>
+    updates: Partial<TrustCenterPublishConfig>,
   ): Promise<TrustCenterConfig> {
     // Sanitize customSlug if provided, with uniqueness retry for concurrent requests
     let finalSlug: string | undefined;
@@ -123,9 +131,9 @@ export const trustCenterService = {
         finalSlug = await ensureUniqueSlugWithRetry(sanitizedSlug, orgProfileId);
       }
     }
-    
+
     const existing = await storage.getTrustCenterConfig(orgProfileId);
-    
+
     if (existing) {
       const updated = await storage.updateTrustCenterConfig(orgProfileId, {
         displayName: updates.displayName,
@@ -142,7 +150,7 @@ export const trustCenterService = {
 
     const orgProfile = await storage.getOrgProfile(orgProfileId);
     const companyName = orgProfile?.name || "Organization";
-    const slug = finalSlug || await generateUniqueSlug(companyName);
+    const slug = finalSlug || (await generateUniqueSlug(companyName));
 
     return storage.createTrustCenterConfig({
       orgProfileId,
@@ -166,7 +174,7 @@ export const trustCenterService = {
 
   async publishTrustCenter(
     orgProfileId: string,
-    publishedBy: string
+    publishedBy: string,
   ): Promise<TrustCenterPublication> {
     const config = await storage.getTrustCenterConfig(orgProfileId);
     if (!config) {

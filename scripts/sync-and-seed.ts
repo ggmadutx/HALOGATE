@@ -1,4 +1,3 @@
-
 import { db } from "../server/db";
 import { sql } from "drizzle-orm";
 import { v4 as uuidv4 } from "uuid";
@@ -12,7 +11,8 @@ async function run() {
   // -----------------------------------------------------------------------
   try {
     logger.info("Ensuring ENUMs exist...");
-    await db.execute(sql.raw(`
+    await db.execute(
+      sql.raw(`
       DO $$ BEGIN
         IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'incident_severity') THEN
           CREATE TYPE incident_severity AS ENUM ('low', 'medium', 'high', 'critical');
@@ -27,7 +27,8 @@ async function run() {
           CREATE TYPE document_acceptance_method AS ENUM ('click_through', 'electronic_signature', 'implicit', 'api');
         END IF;
       END $$;
-    `));
+    `),
+    );
     logger.info("✅ ENUMs verified.");
   } catch (e: any) {
     logger.error(`❌ ENUM creation failed: ${e.message}`);
@@ -60,7 +61,7 @@ async function run() {
           "created_at" TIMESTAMP DEFAULT NOW(),
           "updated_at" TIMESTAMP DEFAULT NOW()
         );
-      `
+      `,
     },
     {
       name: "bcdr_plans",
@@ -84,7 +85,7 @@ async function run() {
           "created_at" TIMESTAMP DEFAULT NOW(),
           "updated_at" TIMESTAMP DEFAULT NOW()
         );
-      `
+      `,
     },
     {
       name: "incidents",
@@ -107,7 +108,7 @@ async function run() {
           "created_at" TIMESTAMP DEFAULT NOW(),
           "updated_at" TIMESTAMP DEFAULT NOW()
         );
-      `
+      `,
     },
     {
       name: "casp_authorization_requirements",
@@ -131,7 +132,7 @@ async function run() {
           "created_at" TIMESTAMP DEFAULT NOW(),
           "updated_at" TIMESTAMP DEFAULT NOW()
         );
-      `
+      `,
     },
     {
       name: "esma_register_entries",
@@ -155,7 +156,7 @@ async function run() {
           "created_at" TIMESTAMP DEFAULT NOW(),
           "updated_at" TIMESTAMP DEFAULT NOW()
         );
-      `
+      `,
     },
     {
       name: "travel_rule_compliance_records",
@@ -179,7 +180,7 @@ async function run() {
           "created_at" TIMESTAMP DEFAULT NOW(),
           "updated_at" TIMESTAMP DEFAULT NOW()
         );
-      `
+      `,
     },
     {
       name: "casp_transitional_deadlines",
@@ -201,8 +202,8 @@ async function run() {
           "created_at" TIMESTAMP DEFAULT NOW(),
           "updated_at" TIMESTAMP DEFAULT NOW()
         );
-      `
-    }
+      `,
+    },
   ];
 
   for (const table of tableDefinitions) {
@@ -232,7 +233,7 @@ async function run() {
   try {
     const res = await db.execute(sql`SELECT COUNT(*) as c FROM document_versions`);
     const rows = (res as any).rows || res;
-    if (parseInt(rows[0]?.c || '0') === 0) {
+    if (parseInt(rows[0]?.c || "0") === 0) {
       logger.info("Seeding document_versions...");
       await db.execute(sql`
         INSERT INTO document_versions (document_id, document_name, version, effective_date, created_by, status, change_type, change_description, content, checksum)
@@ -240,13 +241,15 @@ async function run() {
       `);
       logger.info("✅ document_versions seeded.");
     }
-  } catch (e: any) { logger.error(`❌ document_versions seed: ${e.message}`); }
+  } catch (e: any) {
+    logger.error(`❌ document_versions seed: ${e.message}`);
+  }
 
   // Seed bcdr_plans
   try {
     const res = await db.execute(sql`SELECT COUNT(*) as c FROM bcdr_plans`);
     const rows = (res as any).rows || res;
-    if (parseInt(rows[0]?.c || '0') === 0) {
+    if (parseInt(rows[0]?.c || "0") === 0) {
       logger.info("Seeding bcdr_plans...");
       await db.execute(sql`
         INSERT INTO bcdr_plans (org_profile_id, plan_name, plan_type, description, scope, rto, rpo, version, status)
@@ -254,13 +257,15 @@ async function run() {
       `);
       logger.info("✅ bcdr_plans seeded.");
     }
-  } catch (e: any) { logger.error(`❌ bcdr_plans seed: ${e.message}`); }
+  } catch (e: any) {
+    logger.error(`❌ bcdr_plans seed: ${e.message}`);
+  }
 
   // Seed incidents
   try {
     const res = await db.execute(sql`SELECT COUNT(*) as c FROM incidents`);
     const rows = (res as any).rows || res;
-    if (parseInt(rows[0]?.c || '0') === 0) {
+    if (parseInt(rows[0]?.c || "0") === 0) {
       logger.info("Seeding incidents...");
       await db.execute(sql`
         INSERT INTO incidents (org_profile_id, title, description, severity, status)
@@ -268,28 +273,45 @@ async function run() {
       `);
       logger.info("✅ incidents seeded.");
     }
-  } catch (e: any) { logger.error(`❌ incidents seed: ${e.message}`); }
+  } catch (e: any) {
+    logger.error(`❌ incidents seed: ${e.message}`);
+  }
 
   // Seed CASP/ESMA
-  const caspTables = ["casp_authorization_requirements", "esma_register_entries", "travel_rule_compliance_records", "casp_transitional_deadlines"];
+  const caspTables = [
+    "casp_authorization_requirements",
+    "esma_register_entries",
+    "travel_rule_compliance_records",
+    "casp_transitional_deadlines",
+  ];
   for (const table of caspTables) {
     try {
       const res = await db.execute(sql.raw(`SELECT COUNT(*) as c FROM ${table}`));
       const rows = (res as any).rows || res;
-      if (parseInt(rows[0]?.c || '0') === 0) {
+      if (parseInt(rows[0]?.c || "0") === 0) {
         logger.info(`Seeding ${table}...`);
         if (table === "casp_authorization_requirements") {
-          await db.execute(sql`INSERT INTO casp_authorization_requirements (org_profile_id, requirement_ref, article_reference, category, title, status) VALUES (${activeOrgId}, 'MICA-AUTH-01', 'Article 59', 'Governance', 'Authorization to provide crypto-asset services', 'active')`);
+          await db.execute(
+            sql`INSERT INTO casp_authorization_requirements (org_profile_id, requirement_ref, article_reference, category, title, status) VALUES (${activeOrgId}, 'MICA-AUTH-01', 'Article 59', 'Governance', 'Authorization to provide crypto-asset services', 'active')`,
+          );
         } else if (table === "esma_register_entries") {
-          await db.execute(sql`INSERT INTO esma_register_entries (org_profile_id, entry_type, entity_name, member_state, status) VALUES (${activeOrgId}, 'CASP', 'Halogate Limited', 'IE', 'active')`);
+          await db.execute(
+            sql`INSERT INTO esma_register_entries (org_profile_id, entry_type, entity_name, member_state, status) VALUES (${activeOrgId}, 'CASP', 'Halogate Limited', 'IE', 'active')`,
+          );
         } else if (table === "travel_rule_compliance_records") {
-          await db.execute(sql`INSERT INTO travel_rule_compliance_records (org_profile_id, counterparty_name, jurisdiction_code, status) VALUES (${activeOrgId}, 'Global Exchange X', 'US', 'compliant')`);
+          await db.execute(
+            sql`INSERT INTO travel_rule_compliance_records (org_profile_id, counterparty_name, jurisdiction_code, status) VALUES (${activeOrgId}, 'Global Exchange X', 'US', 'compliant')`,
+          );
         } else if (table === "casp_transitional_deadlines") {
-          await db.execute(sql`INSERT INTO casp_transitional_deadlines (org_profile_id, member_state, country_code, nca_name, grandfathering_deadline) VALUES (${activeOrgId}, 'Ireland', 'IE', 'Central Bank of Ireland', '2026-12-31')`);
+          await db.execute(
+            sql`INSERT INTO casp_transitional_deadlines (org_profile_id, member_state, country_code, nca_name, grandfathering_deadline) VALUES (${activeOrgId}, 'Ireland', 'IE', 'Central Bank of Ireland', '2026-12-31')`,
+          );
         }
         logger.info(`✅ ${table} seeded.`);
       }
-    } catch (e: any) { logger.error(`❌ ${table} seed: ${e.message}`); }
+    } catch (e: any) {
+      logger.error(`❌ ${table} seed: ${e.message}`);
+    }
   }
 
   logger.info("\n✅ Schema Sync & Seeding Complete.");

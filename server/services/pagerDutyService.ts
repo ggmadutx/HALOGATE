@@ -1,10 +1,10 @@
-import axios from 'axios';
+import axios from "axios";
 import { logger } from "../logger";
 
 interface PagerDutyAlert {
   title: string;
   description: string;
-  severity: 'critical' | 'error' | 'warning' | 'info';
+  severity: "critical" | "error" | "warning" | "info";
   source?: string;
   component?: string;
   group?: string;
@@ -18,7 +18,7 @@ interface PagerDutyResult {
   error?: string;
 }
 
-type AlertSeverity = 'critical' | 'error' | 'warning' | 'info';
+type AlertSeverity = "critical" | "error" | "warning" | "info";
 
 class PagerDutyService {
   private integrationKey: string;
@@ -27,16 +27,16 @@ class PagerDutyService {
   private routingKey: string;
 
   constructor() {
-    this.integrationKey = process.env.PAGERDUTY_INTEGRATION_KEY || '';
-    this.routingKey = process.env.PAGERDUTY_ROUTING_KEY || '';
-    this.apiUrl = 'https://events.pagerduty.com/v2';
+    this.integrationKey = process.env.PAGERDUTY_INTEGRATION_KEY || "";
+    this.routingKey = process.env.PAGERDUTY_ROUTING_KEY || "";
+    this.apiUrl = "https://events.pagerduty.com/v2";
 
     this.isConfigured = !!(this.integrationKey || this.routingKey);
 
     if (this.isConfigured) {
-      logger.info('✓ PagerDuty service initialized');
+      logger.info("✓ PagerDuty service initialized");
     } else {
-      logger.info('ℹ️  PagerDuty alerting: Available with PagerDuty subscription');
+      logger.info("ℹ️  PagerDuty alerting: Available with PagerDuty subscription");
     }
   }
 
@@ -48,53 +48,49 @@ class PagerDutyService {
       logger.info(`[PagerDuty] Alert queued (mock): ${alert.title}`);
       return {
         success: true,
-        message: 'Alert logged (PagerDuty not configured)',
-        incidentKey: `mock-${Date.now()}`
+        message: "Alert logged (PagerDuty not configured)",
+        incidentKey: `mock-${Date.now()}`,
       };
     }
 
     try {
       const payload = {
         routing_key: this.routingKey || this.integrationKey,
-        event_action: 'trigger',
-        dedup_key: `${alert.source || 'app'}-${Date.now()}`,
+        event_action: "trigger",
+        dedup_key: `${alert.source || "app"}-${Date.now()}`,
         payload: {
           summary: alert.title,
-          source: alert.source || 'HaloGate Platform',
+          source: alert.source || "HaloGate Platform",
           severity: alert.severity,
           timestamp: new Date().toISOString(),
           component: alert.component,
           group: alert.group,
           custom_details: {
             description: alert.description,
-            ...alert.customDetails
-          }
-        }
+            ...alert.customDetails,
+          },
+        },
       };
 
-      const response = await axios.post(
-        `${this.apiUrl}/enqueue`,
-        payload,
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/vnd.pagerduty+json;version=2'
-          }
-        }
-      );
+      const response = await axios.post(`${this.apiUrl}/enqueue`, payload, {
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/vnd.pagerduty+json;version=2",
+        },
+      });
 
       logger.info(`✅ PagerDuty alert triggered: ${alert.title}`);
 
       return {
         success: true,
         incidentKey: response.data.dedup_key,
-        message: response.data.message
+        message: response.data.message,
       };
     } catch (error: any) {
-      logger.error('Failed to trigger PagerDuty alert:', error.message);
+      logger.error("Failed to trigger PagerDuty alert:", error.message);
       return {
         success: false,
-        error: error.message
+        error: error.message,
       };
     }
   }
@@ -106,39 +102,35 @@ class PagerDutyService {
     if (!this.isConfigured) {
       return {
         success: false,
-        error: 'PagerDuty not configured'
+        error: "PagerDuty not configured",
       };
     }
 
     try {
       const payload = {
         routing_key: this.routingKey || this.integrationKey,
-        event_action: 'acknowledge',
-        dedup_key: dedupKey
+        event_action: "acknowledge",
+        dedup_key: dedupKey,
       };
 
-      const response = await axios.post(
-        `${this.apiUrl}/enqueue`,
-        payload,
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/vnd.pagerduty+json;version=2'
-          }
-        }
-      );
+      const response = await axios.post(`${this.apiUrl}/enqueue`, payload, {
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/vnd.pagerduty+json;version=2",
+        },
+      });
 
       logger.info(`✅ PagerDuty alert acknowledged: ${dedupKey}`);
 
       return {
         success: true,
-        message: response.data.message
+        message: response.data.message,
       };
     } catch (error: any) {
-      logger.error('Failed to acknowledge PagerDuty alert:', error.message);
+      logger.error("Failed to acknowledge PagerDuty alert:", error.message);
       return {
         success: false,
-        error: error.message
+        error: error.message,
       };
     }
   }
@@ -150,39 +142,35 @@ class PagerDutyService {
     if (!this.isConfigured) {
       return {
         success: false,
-        error: 'PagerDuty not configured'
+        error: "PagerDuty not configured",
       };
     }
 
     try {
       const payload = {
         routing_key: this.routingKey || this.integrationKey,
-        event_action: 'resolve',
-        dedup_key: dedupKey
+        event_action: "resolve",
+        dedup_key: dedupKey,
       };
 
-      const response = await axios.post(
-        `${this.apiUrl}/enqueue`,
-        payload,
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/vnd.pagerduty+json;version=2'
-          }
-        }
-      );
+      const response = await axios.post(`${this.apiUrl}/enqueue`, payload, {
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/vnd.pagerduty+json;version=2",
+        },
+      });
 
       logger.info(`✅ PagerDuty alert resolved: ${dedupKey}`);
 
       return {
         success: true,
-        message: response.data.message
+        message: response.data.message,
       };
     } catch (error: any) {
-      logger.error('Failed to resolve PagerDuty alert:', error.message);
+      logger.error("Failed to resolve PagerDuty alert:", error.message);
       return {
         success: false,
-        error: error.message
+        error: error.message,
       };
     }
   }
@@ -193,14 +181,14 @@ class PagerDutyService {
   async triggerCriticalAlert(
     title: string,
     description: string,
-    details?: Record<string, any>
+    details?: Record<string, any>,
   ): Promise<PagerDutyResult> {
     return this.triggerAlert({
       title,
       description,
-      severity: 'critical',
-      source: 'HaloGate Platform',
-      customDetails: details
+      severity: "critical",
+      source: "HaloGate Platform",
+      customDetails: details,
     });
   }
 
@@ -210,14 +198,14 @@ class PagerDutyService {
   async triggerErrorAlert(
     title: string,
     description: string,
-    details?: Record<string, any>
+    details?: Record<string, any>,
   ): Promise<PagerDutyResult> {
     return this.triggerAlert({
       title,
       description,
-      severity: 'error',
-      source: 'HaloGate Platform',
-      customDetails: details
+      severity: "error",
+      source: "HaloGate Platform",
+      customDetails: details,
     });
   }
 
@@ -227,14 +215,14 @@ class PagerDutyService {
   async triggerWarningAlert(
     title: string,
     description: string,
-    details?: Record<string, any>
+    details?: Record<string, any>,
   ): Promise<PagerDutyResult> {
     return this.triggerAlert({
       title,
       description,
-      severity: 'warning',
-      source: 'HaloGate Platform',
-      customDetails: details
+      severity: "warning",
+      source: "HaloGate Platform",
+      customDetails: details,
     });
   }
 
@@ -245,7 +233,7 @@ class PagerDutyService {
     metric: string,
     value: number,
     threshold: number,
-    details: Record<string, any>
+    details: Record<string, any>,
   ): Promise<PagerDutyResult> {
     return this.triggerCriticalAlert(
       `AI Quality Alert: ${metric} Degradation`,
@@ -254,8 +242,8 @@ class PagerDutyService {
         metric,
         currentValue: value,
         threshold,
-        ...details
-      }
+        ...details,
+      },
     );
   }
 
@@ -265,17 +253,13 @@ class PagerDutyService {
   async triggerSystemFailureAlert(
     component: string,
     error: string,
-    details?: Record<string, any>
+    details?: Record<string, any>,
   ): Promise<PagerDutyResult> {
-    return this.triggerCriticalAlert(
-      `System Failure: ${component}`,
+    return this.triggerCriticalAlert(`System Failure: ${component}`, error, {
+      component,
       error,
-      {
-        component,
-        error,
-        ...details
-      }
-    );
+      ...details,
+    });
   }
 
   /**
@@ -284,16 +268,12 @@ class PagerDutyService {
   async triggerSecurityAlert(
     incidentType: string,
     description: string,
-    details?: Record<string, any>
+    details?: Record<string, any>,
   ): Promise<PagerDutyResult> {
-    return this.triggerCriticalAlert(
-      `Security Alert: ${incidentType}`,
-      description,
-      {
-        incidentType,
-        ...details
-      }
-    );
+    return this.triggerCriticalAlert(`Security Alert: ${incidentType}`, description, {
+      incidentType,
+      ...details,
+    });
   }
 
   /**
@@ -308,10 +288,10 @@ class PagerDutyService {
    */
   async testConnection(): Promise<PagerDutyResult> {
     return this.triggerAlert({
-      title: 'PagerDuty Integration Test',
-      description: 'This is a test alert to verify PagerDuty integration is working correctly.',
-      severity: 'info',
-      source: 'HaloGate Platform - Integration Test'
+      title: "PagerDuty Integration Test",
+      description: "This is a test alert to verify PagerDuty integration is working correctly.",
+      severity: "info",
+      source: "HaloGate Platform - Integration Test",
     });
   }
 }

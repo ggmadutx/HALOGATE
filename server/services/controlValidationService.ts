@@ -79,7 +79,7 @@
  * - DEEP_LINKING_GUIDE.md - Integration patterns
  */
 
-import { db } from '../db';
+import { db } from "../db";
 import {
   controlMappings,
   controlMappingAuditLog,
@@ -88,14 +88,14 @@ import {
   type InsertControlMapping,
   type InsertControlMappingAuditLog,
   type InsertMappingValidationConfig,
-} from '@shared/schema';
-import { eq, and, desc, sql, gte, lt } from 'drizzle-orm';
-import { logger } from '../logger';
+} from "@shared/schema";
+import { eq, and, desc, sql, gte, lt } from "drizzle-orm";
+import { logger } from "../logger";
 
 export interface ValidationDecision {
   requiresReview: boolean;
   autoApproved: boolean;
-  status: 'pending_review' | 'auto_approved';
+  status: "pending_review" | "auto_approved";
   reason: string;
   appliedThreshold: number;
 }
@@ -111,7 +111,9 @@ export class ControlValidationService {
   /**
    * Get validation configuration for an organization (or global default)
    */
-  static async getValidationConfig(orgProfileId?: number): Promise<typeof mappingValidationConfig.$inferSelect> {
+  static async getValidationConfig(
+    orgProfileId?: number,
+  ): Promise<typeof mappingValidationConfig.$inferSelect> {
     // Try org-specific config first
     if (orgProfileId) {
       const [orgConfig] = await db
@@ -120,8 +122,8 @@ export class ControlValidationService {
         .where(
           and(
             eq(mappingValidationConfig.orgProfileId, orgProfileId),
-            eq(mappingValidationConfig.isActive, true)
-          )
+            eq(mappingValidationConfig.isActive, true),
+          ),
         )
         .limit(1);
 
@@ -137,8 +139,8 @@ export class ControlValidationService {
       .where(
         and(
           sql`${mappingValidationConfig.orgProfileId} IS NULL`,
-          eq(mappingValidationConfig.isActive, true)
-        )
+          eq(mappingValidationConfig.isActive, true),
+        ),
       )
       .limit(1);
 
@@ -148,20 +150,20 @@ export class ControlValidationService {
 
     // If no config exists, return sensible defaults
     return {
-      id: 'default',
+      id: "default",
       orgProfileId: null,
       autoApprovalConfidenceThreshold: 85,
       requireReviewConfidenceThreshold: 85,
       requireMultipleReviewers: false,
       minimumReviewersRequired: 1,
       requireConsensus: false,
-      criticalFrameworks: ['SOC2', 'ISO27001', 'HIPAA', 'PCI-DSS'],
+      criticalFrameworks: ["SOC2", "ISO27001", "HIPAA", "PCI-DSS"],
       criticalControlsRequireExpertReview: true,
       requireCurrentVersionsOnly: false,
       warnOnStalenessThresholdDays: 365,
       requireCertifiedExperts: false,
-      acceptedCertifications: ['CISSP', 'CISA', 'CISM', 'ISO27001_LA', 'ISO27001_LI'],
-      configName: 'Global Default',
+      acceptedCertifications: ["CISSP", "CISA", "CISM", "ISO27001_LA", "ISO27001_LI"],
+      configName: "Global Default",
       isActive: true,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -173,7 +175,7 @@ export class ControlValidationService {
    */
   static async validateMapping(
     mapping: InsertControlMapping,
-    performedBy: number
+    performedBy: number,
   ): Promise<MappingValidationResult> {
     const config = await this.getValidationConfig(mapping.orgProfileId);
     const warnings: string[] = [];
@@ -182,14 +184,14 @@ export class ControlValidationService {
     const decision = this.determineValidationDecision(
       mapping.confidenceScore,
       mapping.targetFramework,
-      config
+      config,
     );
 
     // Check framework version staleness
     const versionWarnings = await this.checkFrameworkVersionStaleness(
       mapping.targetFramework,
-      mapping.targetFrameworkVersion || 'unknown',
-      config
+      mapping.targetFrameworkVersion || "unknown",
+      config,
     );
     warnings.push(...versionWarnings);
 
@@ -204,14 +206,14 @@ export class ControlValidationService {
       .returning();
 
     // Create audit log entry
-    const auditAction = decision.autoApproved ? 'auto_approved' : 'created';
+    const auditAction = decision.autoApproved ? "auto_approved" : "created";
     const [auditEntry] = await db
       .insert(controlMappingAuditLog)
       .values({
         mappingId: createdMapping.id,
         action: auditAction,
         performedBy,
-        performedByType: decision.autoApproved ? 'system' : 'user',
+        performedByType: decision.autoApproved ? "system" : "user",
         previousStatus: null,
         newStatus: decision.status,
         changeDetails: {
@@ -224,7 +226,7 @@ export class ControlValidationService {
       .returning();
 
     logger.info(
-      `[ControlValidation] Mapping ${createdMapping.id} ${decision.autoApproved ? 'auto-approved' : 'pending review'} (confidence: ${mapping.confidenceScore})`
+      `[ControlValidation] Mapping ${createdMapping.id} ${decision.autoApproved ? "auto-approved" : "pending review"} (confidence: ${mapping.confidenceScore})`,
     );
 
     return {
@@ -241,7 +243,7 @@ export class ControlValidationService {
   static determineValidationDecision(
     confidenceScore: number,
     targetFramework: string,
-    config: typeof mappingValidationConfig.$inferSelect
+    config: typeof mappingValidationConfig.$inferSelect,
   ): ValidationDecision {
     const autoApprovalThreshold = config.autoApprovalConfidenceThreshold;
     const isCriticalFramework = config.criticalFrameworks?.includes(targetFramework) || false;
@@ -251,7 +253,7 @@ export class ControlValidationService {
       return {
         requiresReview: true,
         autoApproved: false,
-        status: 'pending_review',
+        status: "pending_review",
         reason: `Critical framework (${targetFramework}) requires expert review`,
         appliedThreshold: autoApprovalThreshold,
       };
@@ -262,7 +264,7 @@ export class ControlValidationService {
       return {
         requiresReview: false,
         autoApproved: true,
-        status: 'auto_approved',
+        status: "auto_approved",
         reason: `High confidence score (${confidenceScore}%) meets auto-approval threshold (${autoApprovalThreshold}%)`,
         appliedThreshold: autoApprovalThreshold,
       };
@@ -272,7 +274,7 @@ export class ControlValidationService {
     return {
       requiresReview: true,
       autoApproved: false,
-      status: 'pending_review',
+      status: "pending_review",
       reason: `Confidence score (${confidenceScore}%) below threshold (${autoApprovalThreshold}%) - expert review required`,
       appliedThreshold: autoApprovalThreshold,
     };
@@ -284,7 +286,7 @@ export class ControlValidationService {
   static async checkFrameworkVersionStaleness(
     frameworkCode: string,
     version: string,
-    config: typeof mappingValidationConfig.$inferSelect
+    config: typeof mappingValidationConfig.$inferSelect,
   ): Promise<string[]> {
     const warnings: string[] = [];
 
@@ -295,14 +297,14 @@ export class ControlValidationService {
       .where(
         and(
           eq(frameworkVersions.frameworkCode, frameworkCode),
-          eq(frameworkVersions.version, version)
-        )
+          eq(frameworkVersions.version, version),
+        ),
       )
       .limit(1);
 
     if (!frameworkVersion) {
       warnings.push(
-        `Framework version not found in database: ${frameworkCode} ${version}. Manual verification recommended.`
+        `Framework version not found in database: ${frameworkCode} ${version}. Manual verification recommended.`,
       );
       return warnings;
     }
@@ -310,7 +312,7 @@ export class ControlValidationService {
     // Check if version is current
     if (!frameworkVersion.isCurrent) {
       warnings.push(
-        `Framework version ${frameworkCode} ${version} is not the current version. Consider updating to the latest version.`
+        `Framework version ${frameworkCode} ${version} is not the current version. Consider updating to the latest version.`,
       );
     }
 
@@ -318,20 +320,20 @@ export class ControlValidationService {
     if (config.warnOnStalenessThresholdDays && frameworkVersion.releaseDate) {
       const releaseDate = new Date(frameworkVersion.releaseDate);
       const daysSinceRelease = Math.floor(
-        (Date.now() - releaseDate.getTime()) / (1000 * 60 * 60 * 24)
+        (Date.now() - releaseDate.getTime()) / (1000 * 60 * 60 * 24),
       );
 
       if (daysSinceRelease > config.warnOnStalenessThresholdDays) {
         warnings.push(
-          `Framework version ${frameworkCode} ${version} is ${daysSinceRelease} days old (threshold: ${config.warnOnStalenessThresholdDays} days). Consider reviewing for updates.`
+          `Framework version ${frameworkCode} ${version} is ${daysSinceRelease} days old (threshold: ${config.warnOnStalenessThresholdDays} days). Consider reviewing for updates.`,
         );
       }
     }
 
     // Check license status
-    if (frameworkVersion.isLicensed && frameworkVersion.licenseStatus !== 'licensed') {
+    if (frameworkVersion.isLicensed && frameworkVersion.licenseStatus !== "licensed") {
       warnings.push(
-        `Framework ${frameworkCode} requires a paid license. Current license status: ${frameworkVersion.licenseStatus}. Official control text may be unavailable.`
+        `Framework ${frameworkCode} requires a paid license. Current license status: ${frameworkVersion.licenseStatus}. Official control text may be unavailable.`,
       );
     }
 
@@ -341,7 +343,7 @@ export class ControlValidationService {
       new Date(frameworkVersion.licenseExpiryDate) < new Date()
     ) {
       warnings.push(
-        `Framework ${frameworkCode} license expired on ${frameworkVersion.licenseExpiryDate}. Renew license to access official control text.`
+        `Framework ${frameworkCode} license expired on ${frameworkVersion.licenseExpiryDate}. Renew license to access official control text.`,
       );
     }
 
@@ -352,7 +354,7 @@ export class ControlValidationService {
    * Get mappings pending expert review
    */
   static async getPendingReviews(orgProfileId?: number, limit = 50, offset = 0) {
-    const conditions = [eq(controlMappings.status, 'pending_review')];
+    const conditions = [eq(controlMappings.status, "pending_review")];
 
     if (orgProfileId) {
       conditions.push(eq(controlMappings.orgProfileId, orgProfileId));
@@ -459,7 +461,7 @@ export class ControlValidationService {
    * Create or update validation configuration
    */
   static async upsertValidationConfig(
-    config: InsertMappingValidationConfig
+    config: InsertMappingValidationConfig,
   ): Promise<typeof mappingValidationConfig.$inferSelect> {
     // Check if config exists
     const existingConfig = await db
@@ -468,7 +470,7 @@ export class ControlValidationService {
       .where(
         config.orgProfileId
           ? eq(mappingValidationConfig.orgProfileId, config.orgProfileId)
-          : sql`${mappingValidationConfig.orgProfileId} IS NULL`
+          : sql`${mappingValidationConfig.orgProfileId} IS NULL`,
       )
       .limit(1);
 
@@ -484,19 +486,16 @@ export class ControlValidationService {
         .returning();
 
       logger.info(
-        `[ControlValidation] Updated validation config ${updated.id} for org ${config.orgProfileId || 'global'}`
+        `[ControlValidation] Updated validation config ${updated.id} for org ${config.orgProfileId || "global"}`,
       );
 
       return updated;
     } else {
       // Create new
-      const [created] = await db
-        .insert(mappingValidationConfig)
-        .values(config)
-        .returning();
+      const [created] = await db.insert(mappingValidationConfig).values(config).returning();
 
       logger.info(
-        `[ControlValidation] Created validation config ${created.id} for org ${config.orgProfileId || 'global'}`
+        `[ControlValidation] Created validation config ${created.id} for org ${config.orgProfileId || "global"}`,
       );
 
       return created;
@@ -507,10 +506,7 @@ export class ControlValidationService {
    * Record audit log entry
    */
   static async logAction(entry: InsertControlMappingAuditLog): Promise<string> {
-    const [log] = await db
-      .insert(controlMappingAuditLog)
-      .values(entry)
-      .returning();
+    const [log] = await db.insert(controlMappingAuditLog).values(entry).returning();
 
     return log.id;
   }
@@ -531,7 +527,7 @@ export class ControlValidationService {
    */
   static async bulkValidateMappings(
     mappings: InsertControlMapping[],
-    performedBy: number
+    performedBy: number,
   ): Promise<MappingValidationResult[]> {
     const results: MappingValidationResult[] = [];
 
@@ -544,7 +540,7 @@ export class ControlValidationService {
     const pendingReview = results.filter((r) => r.decision.requiresReview).length;
 
     logger.info(
-      `[ControlValidation] Bulk validation completed: ${autoApproved} auto-approved, ${pendingReview} pending review`
+      `[ControlValidation] Bulk validation completed: ${autoApproved} auto-approved, ${pendingReview} pending review`,
     );
 
     return results;

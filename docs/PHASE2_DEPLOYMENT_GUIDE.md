@@ -1,4 +1,5 @@
 # Phase 2 Partner Channel - Deployment Guide
+
 **Backend Implementation Complete | Ready for Production**
 
 **Date:** January 30, 2026
@@ -11,6 +12,7 @@
 Phase 2 partner channel automation is **backend complete** and ready for deployment. All service layers, API routes, and email automation are functional. Partners can now be onboarded automatically, request MDF funds, and provision demo environments **entirely via API**.
 
 **What's Ready:**
+
 - ✅ 3 service modules (26 functions total)
 - ✅ 23 REST API endpoints
 - ✅ 10 automated email templates
@@ -18,6 +20,7 @@ Phase 2 partner channel automation is **backend complete** and ready for deploym
 - ✅ Full backend automation
 
 **What's Next:**
+
 - Frontend UI components (4-5 hours)
 - Integration testing
 - Partner portal pages
@@ -36,6 +39,7 @@ psql $DATABASE_URL < migrations/0003_partner_channel_phase2.sql
 ```
 
 **What This Creates:**
+
 - 5 new enums (MDF categories, statuses, demo scenarios, etc.)
 - 6 new tables:
   - `partner_mdf_requests` - MDF request workflow
@@ -47,6 +51,7 @@ psql $DATABASE_URL < migrations/0003_partner_channel_phase2.sql
 - Extensions to `org_profiles` for demo functionality
 
 **Verify Migration:**
+
 ```sql
 -- Check tables created
 \dt partner_*
@@ -69,6 +74,7 @@ pm2 restart halogate
 ```
 
 **Verify Server Started:**
+
 ```bash
 curl http://localhost:5000/api/health
 ```
@@ -76,6 +82,7 @@ curl http://localhost:5000/api/health
 ### Step 3: Test API Endpoints
 
 #### Test 1: MDF Budget Calculation
+
 ```bash
 # Partner must be authenticated
 curl -X GET http://localhost:5000/api/partner-mdf/budget \
@@ -93,6 +100,7 @@ curl -X GET http://localhost:5000/api/partner-mdf/budget \
 ```
 
 #### Test 2: Create MDF Request
+
 ```bash
 curl -X POST http://localhost:5000/api/partner-mdf/requests \
   -H "Authorization: Bearer <partner-jwt-token>" \
@@ -111,6 +119,7 @@ curl -X POST http://localhost:5000/api/partner-mdf/requests \
 ```
 
 #### Test 3: Admin Approve MDF Request
+
 ```bash
 curl -X POST http://localhost:5000/api/partner-mdf/admin/requests/<request-id>/approve \
   -H "Authorization: Bearer <admin-jwt-token>" \
@@ -123,6 +132,7 @@ curl -X POST http://localhost:5000/api/partner-mdf/admin/requests/<request-id>/a
 ```
 
 #### Test 4: Trigger Partner Onboarding
+
 ```bash
 # When partner application is approved, trigger automation
 curl -X POST http://localhost:5000/api/partner-onboarding/admin/trigger/<partner-id> \
@@ -144,6 +154,7 @@ curl -X POST http://localhost:5000/api/partner-onboarding/admin/trigger/<partner
 ```
 
 #### Test 5: Get Onboarding Checklist
+
 ```bash
 curl -X GET http://localhost:5000/api/partner-onboarding/tasks \
   -H "Authorization: Bearer <partner-jwt-token>"
@@ -152,6 +163,7 @@ curl -X GET http://localhost:5000/api/partner-onboarding/tasks \
 ```
 
 #### Test 6: Create Demo Environment
+
 ```bash
 curl -X POST http://localhost:5000/api/partner-demo/environments \
   -H "Authorization: Bearer <partner-jwt-token>" \
@@ -172,6 +184,7 @@ curl -X POST http://localhost:5000/api/partner-demo/environments \
 ```
 
 #### Test 7: Share Demo with Prospect
+
 ```bash
 curl -X POST http://localhost:5000/api/partner-demo/environments/<demo-id>/share \
   -H "Authorization: Bearer <partner-jwt-token>" \
@@ -197,11 +210,13 @@ curl -X POST http://localhost:5000/api/partner-demo/environments/<demo-id>/share
 ### Service Layer
 
 **1. partnerMdfService.ts** (546 lines)
+
 - Budget calculation with tier-based rates (0-5% of ARR)
 - MDF request lifecycle (submit → approve → complete → reimburse)
 - 6 automated emails (submitted, approved, rejected, completed, reimbursed, admin notification)
 
 **2. partnerOnboardingService.ts** (689 lines)
+
 - Partner code generation (`COMPANY-###` format)
 - Portal access provisioning with temp password
 - Demo environment creation
@@ -209,6 +224,7 @@ curl -X POST http://localhost:5000/api/partner-demo/environments/<demo-id>/share
 - 10-task onboarding checklist auto-creation
 
 **3. demoEnvironmentService.ts** (678 lines)
+
 - 6 scenario templates with pre-defined data profiles
 - Demo provisioning + seeding
 - Reset functionality
@@ -219,6 +235,7 @@ curl -X POST http://localhost:5000/api/partner-demo/environments/<demo-id>/share
 ### API Routes
 
 **1. partner-mdf.ts** (8 endpoints)
+
 ```
 Partner Routes:
   GET    /api/partner-mdf/budget
@@ -234,6 +251,7 @@ Admin Routes:
 ```
 
 **2. partner-onboarding.ts** (5 endpoints)
+
 ```
 Partner Routes:
   GET    /api/partner-onboarding/status
@@ -248,6 +266,7 @@ Admin Routes:
 ```
 
 **3. partner-demo.ts** (10 endpoints)
+
 ```
 Public Routes:
   GET    /api/partner-demo/access/:token (for prospects)
@@ -272,6 +291,7 @@ Admin Routes:
 ## Email Automation
 
 ### MDF Emails (6 templates)
+
 1. **Partner: MDF Submitted** - Confirmation with request details
 2. **Admin: New MDF Request** - Notification to review
 3. **Partner: MDF Approved** - Approval with next steps
@@ -280,12 +300,14 @@ Admin Routes:
 6. **Partner: MDF Reimbursed** - Payment confirmation
 
 ### Onboarding Emails (4 templates)
+
 1. **Day 0: Welcome** - Partner activated, portal access, checklist overview
 2. **Day 3: Training Reminder** - Start certification training
 3. **Day 7: First Client Reminder** - Submit your first client
 4. **Day 14: Call Reminder** - Schedule partner success call
 
 ### Demo Emails (1 template)
+
 1. **Demo Share** - Prospect receives access link with partner's custom message
 
 **All emails use `sendEmail()` from `server/email.ts`**
@@ -295,6 +317,7 @@ Admin Routes:
 ## Partner Code Generation
 
 **Algorithm:**
+
 ```typescript
 // Company: "Merkle Science Services"
 // Generated: "MERK-001"
@@ -313,31 +336,37 @@ Admin Routes:
 ## Demo Scenarios
 
 ### 1. Crypto Exchange (`crypto_exchange`)
+
 - **Name:** Demo Exchange Inc.
 - **Frameworks:** MiCA, DORA, GDPR, AML/CTF, Travel Rule
 - **Sample Data:** 24 policies, 18 risks, 12 vendors, 35 assets, 3 incidents
 
 ### 2. DeFi Protocol (`defi_protocol`)
+
 - **Name:** Demo DeFi Protocol
 - **Frameworks:** DORA, MiCA (if tokenized), Smart Contract Audits
 - **Sample Data:** 18 policies, 22 risks, 8 vendors, 28 assets, 2 incidents
 
 ### 3. Stablecoin Issuer (`stablecoin_issuer`)
+
 - **Name:** Demo Stablecoin Foundation
 - **Frameworks:** MiCA (ART/EMT), GDPR, AML/CTF, SOC 2
 - **Sample Data:** 26 policies, 16 risks, 10 vendors, 22 assets, 1 incident
 
 ### 4. NFT Marketplace (`nft_marketplace`)
+
 - **Name:** Demo NFT Marketplace
 - **Frameworks:** GDPR, AML/CTF (if fiat), Consumer Protection
 - **Sample Data:** 16 policies, 14 risks, 9 vendors, 18 assets, 2 incidents
 
 ### 5. DAO Treasury (`dao_treasury`)
+
 - **Name:** Demo DAO Treasury
 - **Frameworks:** DORA, Governance Framework, Multi-Sig Policies
 - **Sample Data:** 12 policies, 10 risks, 6 vendors, 15 assets, 1 incident
 
 ### 6. Crypto Custodian (`crypto_custodian`)
+
 - **Name:** Demo Custody Solutions
 - **Frameworks:** MiCA (CASP), DORA, SOC 2, ISO 27001, AML/CTF
 - **Sample Data:** 28 policies, 20 risks, 14 vendors, 40 assets, 1 incident
@@ -346,14 +375,15 @@ Admin Routes:
 
 ## MDF Budget Tiers
 
-| Partner Tier | MDF Rate | Example ARR | Annual MDF Budget |
-|--------------|----------|-------------|-------------------|
-| **Registered** | 0% | $1,000,000 | $0 |
-| **Silver** | 2% | $1,000,000 | $20,000 |
-| **Gold** | 3% | $1,000,000 | $30,000 |
-| **Platinum** | 5% | $1,000,000 | $50,000 |
+| Partner Tier   | MDF Rate | Example ARR | Annual MDF Budget |
+| -------------- | -------- | ----------- | ----------------- |
+| **Registered** | 0%       | $1,000,000  | $0                |
+| **Silver**     | 2%       | $1,000,000  | $20,000           |
+| **Gold**       | 3%       | $1,000,000  | $30,000           |
+| **Platinum**   | 5%       | $1,000,000  | $50,000           |
 
 **Budget Tracking:**
+
 - Annual budget calculated from partner ARR
 - YTD allocated = sum of approved + completed requests
 - Available budget = annual - ytd allocated
@@ -381,6 +411,7 @@ Admin Routes:
 ## Manual Workarounds (Before UI Built)
 
 ### Approve Partner Manually
+
 ```sql
 -- Trigger onboarding automation via SQL
 INSERT INTO partner_onboarding_status (id, partner_id, partner_code_generated, onboarding_status)
@@ -390,6 +421,7 @@ VALUES (gen_random_uuid(), '<partner-id>', true, 'in_progress');
 ```
 
 ### Create Demo via Database
+
 ```sql
 -- Create org profile for demo
 INSERT INTO org_profiles (id, org_name, is_demo, demo_expires_at, demo_owner_partner_id, demo_scenario)
@@ -404,6 +436,7 @@ VALUES (
 ```
 
 ### Check MDF Budget via SQL
+
 ```sql
 SELECT
   p.company_name,
@@ -421,22 +454,26 @@ GROUP BY p.id;
 ## Next Steps (Frontend UI)
 
 ### Priority 1: MDF UI (2-3 hours)
+
 - Partner MDF request form (React component)
 - Admin MDF review dashboard
 - Budget display widget
 
 ### Priority 2: Onboarding UI (1-2 hours)
+
 - Onboarding checklist widget
 - Progress tracker visualization
 - Task completion interface
 
 ### Priority 3: Demo Management UI (2-3 hours)
+
 - Demo creation modal with scenario selection
 - Demo management dashboard (list, reset, extend)
 - Demo sharing form with prospect details
 - Analytics dashboard (views, shares, engagement)
 
 ### Priority 4: Integration Testing
+
 - End-to-end partner onboarding flow
 - MDF request → approval → completion → reimbursement
 - Demo creation → sharing → prospect access
@@ -468,26 +505,31 @@ GROUP BY p.id;
 ### Common Issues
 
 **1. "Partner not found" errors**
+
 - Ensure partner exists in `reseller_partners` table
 - Check that partner has `isActive = true`
 - Verify JWT token contains correct `partnerId`
 
 **2. "MDF budget exceeded" errors**
+
 - Check current budget: `GET /api/partner-mdf/budget`
 - Review YTD allocated vs. available budget
 - Consider increasing partner tier or manual budget adjustment
 
 **3. Demo not provisioning**
+
 - Check `org_profiles` table for demo record
 - Verify scenario is valid enum value
 - Check logs for data seeding errors
 
 **4. Emails not sending**
+
 - Verify `sendEmail()` function is configured
 - Check email service credentials (AWS SES, SendGrid, etc.)
 - Review `partner_email_log` table for failed sends
 
 **5. Onboarding checklist not created**
+
 - Check `partner_onboarding_tasks` table
 - Verify `onboardingChecklistCreated` flag in `partner_onboarding_status`
 - Re-trigger via admin endpoint if needed
@@ -497,20 +539,24 @@ GROUP BY p.id;
 ## Files Created
 
 ### Services
+
 - `/server/services/partnerMdfService.ts` (546 lines)
 - `/server/services/partnerOnboardingService.ts` (689 lines)
 - `/server/services/demoEnvironmentService.ts` (678 lines)
 
 ### Routes
+
 - `/server/routes/partner-mdf.ts` (256 lines)
 - `/server/routes/partner-onboarding.ts` (155 lines)
 - `/server/routes/partner-demo.ts` (320 lines)
 
 ### Schema
+
 - `/shared/schema-partner-extensions.ts` (288 lines)
 - `/migrations/0003_partner_channel_phase2.sql` (281 lines)
 
 ### Documentation
+
 - `/docs/PHASE2_IMPLEMENTATION_STATUS.md` (updated)
 - `/docs/PHASE2_DEPLOYMENT_GUIDE.md` (this file)
 
@@ -529,6 +575,7 @@ All routes (except public demo access) require authentication:
 ```
 
 **JWT Token Must Include:**
+
 ```json
 {
   "userId": "user-uuid",
@@ -543,12 +590,14 @@ All routes (except public demo access) require authentication:
 ## Success Metrics
 
 **Week 1 (After Deployment):**
+
 - [ ] 3+ partners onboarded via automation
 - [ ] 5+ MDF requests submitted
 - [ ] 10+ demo environments created
 - [ ] 20+ demo shares sent to prospects
 
 **Month 1:**
+
 - [ ] 12+ active partners using portal
 - [ ] $50K+ in MDF allocated
 - [ ] 50+ demos provisioned

@@ -75,7 +75,8 @@ const EVENT_SEVERITY_MAP: Record<string, string> = {
 };
 
 const EVENT_DESCRIPTION_MAP: Record<string, (data: Record<string, unknown>) => string> = {
-  "incident.reported": (d) => `New incident reported: ${d.title || "Unknown"} (Severity: ${d.severity || "unknown"})`,
+  "incident.reported": (d) =>
+    `New incident reported: ${d.title || "Unknown"} (Severity: ${d.severity || "unknown"})`,
   "incident.resolved": (d) => `Incident resolved: ${d.title || "Unknown"}`,
   "dsar.submitted": (d) => `New DSAR request submitted: ${d.ticketNumber || d.type || "Unknown"}`,
   "dsar.completed": (d) => `DSAR request completed: ${d.ticketNumber || "Unknown"}`,
@@ -85,18 +86,24 @@ const EVENT_DESCRIPTION_MAP: Record<string, (data: Record<string, unknown>) => s
   "policy.updated": (d) => `Policy updated: ${d.title || "Unknown"}`,
   "consent.recorded": (d) => `Consent recorded for purpose: ${d.purpose || "general"}`,
   "consent.withdrawn": (d) => `Consent withdrawn for purpose: ${d.purpose || "general"}`,
-  "crypto_shred.completed": (d) => `Cryptographic shredding completed for key: ${d.keyId || "Unknown"}`,
+  "crypto_shred.completed": (d) =>
+    `Cryptographic shredding completed for key: ${d.keyId || "Unknown"}`,
   "crypto_shred.key_destroyed": (d) => `Encryption key destroyed: ${d.keyId || "Unknown"}`,
-  "control.verified": (d) => `Control verified: ${d.controlName || "Unknown"} (${d.framework || ""})`,
+  "control.verified": (d) =>
+    `Control verified: ${d.controlName || "Unknown"} (${d.framework || ""})`,
   "control.implemented": (d) => `Control implemented: ${d.controlName || "Unknown"}`,
-  "health.score_changed": (d) => `Health score changed from ${d.previousScore || "?"} to ${d.newScore || "?"}`,
-  "health.threshold_breach": (d) => `Health threshold breach detected - Score: ${d.newScore || "critical"}`,
+  "health.score_changed": (d) =>
+    `Health score changed from ${d.previousScore || "?"} to ${d.newScore || "?"}`,
+  "health.threshold_breach": (d) =>
+    `Health threshold breach detected - Score: ${d.newScore || "critical"}`,
   "training.completed": (d) => `Training module completed: ${d.moduleName || "Unknown"}`,
   "training.overdue": (d) => `Training overdue: ${d.moduleName || "Unknown"}`,
   "staff.created": (d) => `New staff member added: ${d.username || "Unknown"} (${d.role || ""})`,
-  "staff.role_changed": (d) => `Staff role changed: ${d.username || "Unknown"} from ${d.previousRole || "?"} to ${d.role || "?"}`,
+  "staff.role_changed": (d) =>
+    `Staff role changed: ${d.username || "Unknown"} from ${d.previousRole || "?"} to ${d.role || "?"}`,
   "compliance_process.overdue": (d) => `Compliance process overdue: ${d.processName || "Unknown"}`,
-  "audit_readiness.gap_identified": (d) => `Audit readiness gap identified: ${d.gapTitle || "Unknown"}`,
+  "audit_readiness.gap_identified": (d) =>
+    `Audit readiness gap identified: ${d.gapTitle || "Unknown"}`,
 };
 
 const EVENT_PORTAL_MAP: Record<string, string> = {
@@ -157,7 +164,9 @@ class UnifiedActivityFeedService {
   private flushTimer: NodeJS.Timeout | null = null;
   private flushing = false;
 
-  async publishToFeed(entry: InsertCrossPortalActivityFeedEntry): Promise<CrossPortalActivityFeedEntry | null> {
+  async publishToFeed(
+    entry: InsertCrossPortalActivityFeedEntry,
+  ): Promise<CrossPortalActivityFeedEntry | null> {
     // Direct API for callers that need an immediate row id back. The
     // batched path is used by the event listener (no caller is waiting
     // on it).
@@ -216,7 +225,9 @@ class UnifiedActivityFeedService {
     }
   }
 
-  async getActivityFeed(filters: ActivityFeedFilters = {}): Promise<{ entries: CrossPortalActivityFeedEntry[]; total: number }> {
+  async getActivityFeed(
+    filters: ActivityFeedFilters = {},
+  ): Promise<{ entries: CrossPortalActivityFeedEntry[]; total: number }> {
     try {
       const conditions = [];
 
@@ -284,7 +295,9 @@ class UnifiedActivityFeedService {
     } else {
       this.global.set(id, client);
     }
-    logger.info(`[UnifiedActivityFeed] SSE client connected: ${id}, total: ${this.allClients.size}`);
+    logger.info(
+      `[UnifiedActivityFeed] SSE client connected: ${id}, total: ${this.allClients.size}`,
+    );
   }
 
   removeSSEClient(id: string): void {
@@ -300,7 +313,9 @@ class UnifiedActivityFeedService {
     } else {
       this.global.delete(id);
     }
-    logger.info(`[UnifiedActivityFeed] SSE client disconnected: ${id}, total: ${this.allClients.size}`);
+    logger.info(
+      `[UnifiedActivityFeed] SSE client disconnected: ${id}, total: ${this.allClients.size}`,
+    );
   }
 
   broadcastToFeed(entry: CrossPortalActivityFeedEntry): void {

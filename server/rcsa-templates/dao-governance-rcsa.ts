@@ -1,6 +1,6 @@
 /**
  * DAO Governance Assessment RCSA-Enhanced Control Templates
- * 
+ *
  * This file contains 15 Risk Control Self-Assessment (RCSA) enhanced controls
  * for DAO Governance frameworks:
  * - Token-Based Voting Security (4 controls)
@@ -12,7 +12,7 @@
 import type { RCSAEnhancedControl, RCSARiskScoring, RCSATestProcedure } from "./emerging-rcsa";
 
 function createDAOControl(
-  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">
+  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">,
 ): RCSAEnhancedControl {
   return {
     ...params,
@@ -42,8 +42,8 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Flash loan prevention implementation documentation",
         "Vote weight snapshot methodology records",
         "Anomaly detection algorithm specifications",
-        "Historical vote pattern analysis reports"
-      ]
+        "Historical vote pattern analysis reports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -51,16 +51,17 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "DAO-VOTE-001-T1",
-        description: "Simulate flash loan attack vectors against voting mechanism and verify prevention controls",
+        description:
+          "Simulate flash loan attack vectors against voting mechanism and verify prevention controls",
         testType: "reperformance",
         sampleSize: "All critical governance functions",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DAO-VOTE-001-T2",
@@ -68,25 +69,27 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of voting contracts",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DAO-VOTE-001-T3",
-        description: "Analyze historical voting patterns for suspicious coordination or manipulation indicators",
+        description:
+          "Analyze historical voting patterns for suspicious coordination or manipulation indicators",
         testType: "inspection",
         sampleSize: "All votes in review period",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["MiCA Art. 68", "SEC Token Guidelines", "FATF Virtual Asset Guidance"],
     industryRelevance: ["dao", "defi_protocol", "nft_marketplace", "blockchain"],
     priority: "critical",
-    implementationGuidance: "Implement vote escrowing requiring tokens to be locked before voting period. Use block-based snapshots for vote weight calculation. Deploy monitoring for unusual token movements before votes. Consider quadratic voting or conviction voting mechanisms.",
+    implementationGuidance:
+      "Implement vote escrowing requiring tokens to be locked before voting period. Use block-based snapshots for vote weight calculation. Deploy monitoring for unusual token movements before votes. Consider quadratic voting or conviction voting mechanisms.",
     controlOwner: "DAO Security Lead",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 2. Quorum Management
@@ -105,8 +108,8 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Dynamic quorum adjustment parameters",
         "Historical participation rate analysis",
         "Quorum achievement verification logs",
-        "Governance parameter change records"
-      ]
+        "Governance parameter change records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -114,16 +117,17 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
         procedureId: "DAO-VOTE-002-T1",
-        description: "Verify quorum calculations match documented methodology across sample proposals",
+        description:
+          "Verify quorum calculations match documented methodology across sample proposals",
         testType: "reperformance",
         sampleSize: "25 randomly selected proposals",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DAO-VOTE-002-T2",
@@ -131,17 +135,22 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All proposals in review period",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["Corporate Governance Best Practices", "MiCA Art. 68", "Wyoming DAO LLC Act"],
+    regulationMappings: [
+      "Corporate Governance Best Practices",
+      "MiCA Art. 68",
+      "Wyoming DAO LLC Act",
+    ],
     industryRelevance: ["dao", "defi_protocol", "nft_marketplace", "blockchain"],
     priority: "high",
-    implementationGuidance: "Implement tiered quorum based on proposal impact level. Consider time-weighted participation metrics. Set absolute minimum floors regardless of dynamic adjustments. Monitor for quorum gaming attempts.",
+    implementationGuidance:
+      "Implement tiered quorum based on proposal impact level. Consider time-weighted participation metrics. Set absolute minimum floors regardless of dynamic adjustments. Monitor for quorum gaming attempts.",
     controlOwner: "DAO Governance Lead",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 3. Delegation Security
@@ -160,8 +169,8 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Delegate registry implementation documentation",
         "Delegation transparency reports",
         "Delegate voting history records",
-        "Revocation mechanism testing results"
-      ]
+        "Revocation mechanism testing results",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -169,16 +178,17 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
         procedureId: "DAO-VOTE-003-T1",
-        description: "Test delegation revocation functionality and timing across different scenarios",
+        description:
+          "Test delegation revocation functionality and timing across different scenarios",
         testType: "reperformance",
         sampleSize: "All delegation functions",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DAO-VOTE-003-T2",
@@ -186,7 +196,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Top 50 delegates by voting power",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DAO-VOTE-003-T3",
@@ -194,17 +204,22 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All active delegates",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["Proxy Voting Regulations", "MiCA Governance Requirements", "FATF Guidance"],
+    regulationMappings: [
+      "Proxy Voting Regulations",
+      "MiCA Governance Requirements",
+      "FATF Guidance",
+    ],
     industryRelevance: ["dao", "defi_protocol", "nft_marketplace", "blockchain"],
     priority: "high",
-    implementationGuidance: "Implement delegation with clear expiration periods. Require delegate statements and voting rationale. Monitor for delegation concentration risks. Enable partial delegation and split voting capabilities.",
+    implementationGuidance:
+      "Implement delegation with clear expiration periods. Require delegate statements and voting rationale. Monitor for delegation concentration risks. Enable partial delegation and split voting capabilities.",
     controlOwner: "DAO Governance Lead",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 4. Voting Power Concentration Monitoring
@@ -223,8 +238,8 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Concentration analysis reports",
         "Alert configuration and trigger logs",
         "Whale wallet monitoring records",
-        "Decentralization metric tracking"
-      ]
+        "Decentralization metric tracking",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -232,7 +247,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 3,
       residualLikelihood: 3,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -241,7 +256,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "Current token distribution",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DAO-VOTE-004-T2",
@@ -249,17 +264,18 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All configured alerts",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["Antitrust Guidelines", "MiCA Art. 68", "SEC Decentralization Guidance"],
     industryRelevance: ["dao", "defi_protocol", "nft_marketplace", "blockchain"],
     priority: "high",
-    implementationGuidance: "Track Nakamoto coefficient and Gini index regularly. Set tiered alerts for concentration thresholds. Implement cooling-off periods for large token acquisitions before voting. Consider vote caps for individual addresses.",
+    implementationGuidance:
+      "Track Nakamoto coefficient and Gini index regularly. Set tiered alerts for concentration thresholds. Implement cooling-off periods for large token acquisitions before voting. Consider vote caps for individual addresses.",
     controlOwner: "DAO Analytics Lead",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -282,8 +298,8 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Review committee meeting minutes",
         "Technical feasibility assessment reports",
         "Community discussion summaries",
-        "Proposal revision history"
-      ]
+        "Proposal revision history",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -291,16 +307,17 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
         procedureId: "DAO-PROP-001-T1",
-        description: "Review sample proposals for compliance with template and quality requirements",
+        description:
+          "Review sample proposals for compliance with template and quality requirements",
         testType: "inspection",
         sampleSize: "25 randomly selected proposals",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "DAO-PROP-001-T2",
@@ -308,7 +325,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All committee sessions in period",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "DAO-PROP-001-T3",
@@ -316,17 +333,22 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All proposals in review period",
         frequency: "annual",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["Corporate Governance Standards", "Wyoming DAO LLC Act", "Marshall Islands DAO Act"],
+    regulationMappings: [
+      "Corporate Governance Standards",
+      "Wyoming DAO LLC Act",
+      "Marshall Islands DAO Act",
+    ],
     industryRelevance: ["dao", "defi_protocol", "nft_marketplace", "blockchain"],
     priority: "high",
-    implementationGuidance: "Create tiered proposal categories with appropriate review rigor. Establish minimum discussion periods. Require technical review for smart contract changes. Implement proposal sponsorship requirements.",
+    implementationGuidance:
+      "Create tiered proposal categories with appropriate review rigor. Establish minimum discussion periods. Require technical review for smart contract changes. Implement proposal sponsorship requirements.",
     controlOwner: "DAO Governance Lead",
     frequency: "as_needed",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 6. Timelock Controls
@@ -345,8 +367,8 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Delay period configuration documentation",
         "Queued proposal monitoring logs",
         "Emergency cancellation procedure documentation",
-        "Timelock execution history"
-      ]
+        "Timelock execution history",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -354,7 +376,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -363,7 +385,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All executed proposals in period",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DAO-PROP-002-T2",
@@ -371,17 +393,22 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "Full emergency response drill",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["Smart Contract Security Standards", "MiCA Technical Standards", "NIST Cybersecurity Framework"],
+    regulationMappings: [
+      "Smart Contract Security Standards",
+      "MiCA Technical Standards",
+      "NIST Cybersecurity Framework",
+    ],
     industryRelevance: ["dao", "defi_protocol", "nft_marketplace", "blockchain"],
     priority: "critical",
-    implementationGuidance: "Implement tiered timelock delays based on proposal impact and treasury value. Establish security council with emergency veto capability. Monitor queued proposals for malicious patterns. Document and test all timelock parameters.",
+    implementationGuidance:
+      "Implement tiered timelock delays based on proposal impact and treasury value. Establish security council with emergency veto capability. Monitor queued proposals for malicious patterns. Document and test all timelock parameters.",
     controlOwner: "DAO Security Lead",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 7. Proposal Execution Verification
@@ -400,8 +427,8 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "State change monitoring logs",
         "Transaction verification records",
         "Post-execution audit reports",
-        "Execution failure incident reports"
-      ]
+        "Execution failure incident reports",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -409,7 +436,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -418,7 +445,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All executed proposals in period",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DAO-PROP-003-T2",
@@ -426,17 +453,18 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All alerts in review period",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["Smart Contract Audit Standards", "SOC 2 CC7", "ISO 27001 A.14"],
     industryRelevance: ["dao", "defi_protocol", "nft_marketplace", "blockchain"],
     priority: "high",
-    implementationGuidance: "Implement execution simulation before mainnet deployment. Deploy state change monitoring with anomaly detection. Create execution checklists for complex proposals. Establish rollback procedures where possible.",
+    implementationGuidance:
+      "Implement execution simulation before mainnet deployment. Deploy state change monitoring with anomaly detection. Create execution checklists for complex proposals. Establish rollback procedures where possible.",
     controlOwner: "DAO Operations Lead",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 8. Emergency Proposal Procedures
@@ -455,8 +483,8 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Security council charter and authorities",
         "Emergency proposal execution logs",
         "Post-emergency review reports",
-        "Emergency drill results"
-      ]
+        "Emergency drill results",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -464,16 +492,17 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "DAO-PROP-004-T1",
-        description: "Conduct emergency response tabletop exercise simulating critical vulnerability",
+        description:
+          "Conduct emergency response tabletop exercise simulating critical vulnerability",
         testType: "reperformance",
         sampleSize: "Full emergency scenario",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "DAO-PROP-004-T2",
@@ -481,17 +510,18 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All emergency actions in period",
         frequency: "as_needed",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["Business Continuity Standards", "NIST Incident Response", "SOC 2 CC7.4"],
     industryRelevance: ["dao", "defi_protocol", "nft_marketplace", "blockchain"],
     priority: "critical",
-    implementationGuidance: "Define clear emergency declaration criteria. Establish multi-sig security council with time-limited emergency powers. Require post-emergency ratification votes. Document and drill all emergency procedures.",
+    implementationGuidance:
+      "Define clear emergency declaration criteria. Establish multi-sig security council with time-limited emergency powers. Require post-emergency ratification votes. Document and drill all emergency procedures.",
     controlOwner: "DAO Security Lead",
     frequency: "as_needed",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ============================================================================
@@ -514,8 +544,8 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Key holder registry and rotation records",
         "Transaction approval logs with signatures",
         "Threshold configuration change history",
-        "Key holder background verification records"
-      ]
+        "Key holder background verification records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -523,7 +553,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -532,7 +562,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "25 treasury transactions",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DAO-TRES-001-T2",
@@ -540,7 +570,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All active key holders",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DAO-TRES-001-T3",
@@ -548,17 +578,23 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "Full rotation drill",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["Custody Standards", "MiCA Asset Safeguarding", "SOC 2 CC6.1", "ISO 27001 A.9"],
+    regulationMappings: [
+      "Custody Standards",
+      "MiCA Asset Safeguarding",
+      "SOC 2 CC6.1",
+      "ISO 27001 A.9",
+    ],
     industryRelevance: ["dao", "defi_protocol", "nft_marketplace", "blockchain"],
     priority: "critical",
-    implementationGuidance: "Implement tiered multi-sig based on transaction value. Distribute signers across jurisdictions and time zones. Establish dead-man switch procedures. Use hardware wallets for all signers. Regular signer verification and training.",
+    implementationGuidance:
+      "Implement tiered multi-sig based on transaction value. Distribute signers across jurisdictions and time zones. Establish dead-man switch procedures. Use hardware wallets for all signers. Regular signer verification and training.",
     controlOwner: "DAO Treasury Lead",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 10. Spending Limits and Budgeting
@@ -577,8 +613,8 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Spending limit configuration records",
         "Transaction approval workflow logs",
         "Budget variance analysis reports",
-        "Spending limit breach notifications"
-      ]
+        "Spending limit breach notifications",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -586,7 +622,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -595,7 +631,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All spending limit thresholds",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DAO-TRES-002-T2",
@@ -603,17 +639,22 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All budget categories",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["Financial Control Standards", "SOC 2 CC6.1", "Corporate Treasury Management"],
+    regulationMappings: [
+      "Financial Control Standards",
+      "SOC 2 CC6.1",
+      "Corporate Treasury Management",
+    ],
     industryRelevance: ["dao", "defi_protocol", "nft_marketplace", "blockchain"],
     priority: "high",
-    implementationGuidance: "Implement on-chain budget modules with category tracking. Set daily, weekly, and monthly limits. Require escalated approval for limit overrides. Automate budget reporting and variance alerts.",
+    implementationGuidance:
+      "Implement on-chain budget modules with category tracking. Set daily, weekly, and monthly limits. Require escalated approval for limit overrides. Automate budget reporting and variance alerts.",
     controlOwner: "DAO Finance Lead",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 11. Treasury Auditing
@@ -632,8 +673,8 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Transaction reconciliation records",
         "External auditor engagement letters and reports",
         "Public treasury transparency reports",
-        "Audit finding remediation tracking"
-      ]
+        "Audit finding remediation tracking",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -641,7 +682,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -650,7 +691,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All treasury wallets",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DAO-TRES-003-T2",
@@ -658,7 +699,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All audit findings",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "DAO-TRES-003-T3",
@@ -666,17 +707,23 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "100% of treasury holdings",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["GAAP/IFRS Standards", "SOC 2 Type II", "MiCA Financial Reporting", "ISO 27001 A.12.4"],
+    regulationMappings: [
+      "GAAP/IFRS Standards",
+      "SOC 2 Type II",
+      "MiCA Financial Reporting",
+      "ISO 27001 A.12.4",
+    ],
     industryRelevance: ["dao", "defi_protocol", "nft_marketplace", "blockchain"],
     priority: "high",
-    implementationGuidance: "Establish real-time treasury dashboards. Engage qualified blockchain auditors annually. Publish treasury reports to community. Implement audit trail for all treasury activities. Track audit recommendations to closure.",
+    implementationGuidance:
+      "Establish real-time treasury dashboards. Engage qualified blockchain auditors annually. Publish treasury reports to community. Implement audit trail for all treasury activities. Track audit recommendations to closure.",
     controlOwner: "DAO Audit Lead",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 12. Investment and Asset Management
@@ -695,8 +742,8 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Asset allocation compliance reports",
         "Protocol risk assessment records",
         "Portfolio diversification analysis",
-        "Investment committee meeting minutes"
-      ]
+        "Investment committee meeting minutes",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -704,7 +751,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 3,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -713,7 +760,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All treasury positions",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DAO-TRES-004-T2",
@@ -721,17 +768,22 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All DeFi protocol exposures",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["Investment Company Act Guidance", "MiCA Reserve Requirements", "Prudent Investor Standards"],
+    regulationMappings: [
+      "Investment Company Act Guidance",
+      "MiCA Reserve Requirements",
+      "Prudent Investor Standards",
+    ],
     industryRelevance: ["dao", "defi_protocol", "nft_marketplace", "blockchain"],
     priority: "high",
-    implementationGuidance: "Define risk appetite and investment mandate via governance. Set concentration limits per asset and protocol. Require security audits for DeFi deployments. Establish yield strategy approval process. Monitor for impermanent loss and protocol risks.",
+    implementationGuidance:
+      "Define risk appetite and investment mandate via governance. Set concentration limits per asset and protocol. Require security audits for DeFi deployments. Establish yield strategy approval process. Monitor for impermanent loss and protocol risks.",
     controlOwner: "DAO Investment Lead",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ============================================================================
@@ -754,8 +806,8 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Operating agreement/bylaws",
         "Regulatory registration filings",
         "Annual compliance certifications",
-        "Legal opinion letters on structure"
-      ]
+        "Legal opinion letters on structure",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -763,7 +815,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -772,7 +824,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All legal entities",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "DAO-LEGAL-001-T2",
@@ -780,7 +832,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Complete governance structure",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "DAO-LEGAL-001-T3",
@@ -788,17 +840,23 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "All operating jurisdictions",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["Wyoming DAO LLC Act", "Marshall Islands DAO Act", "Swiss Association Law", "Cayman Foundation Companies"],
+    regulationMappings: [
+      "Wyoming DAO LLC Act",
+      "Marshall Islands DAO Act",
+      "Swiss Association Law",
+      "Cayman Foundation Companies",
+    ],
     industryRelevance: ["dao", "defi_protocol", "nft_marketplace", "blockchain"],
     priority: "critical",
-    implementationGuidance: "Evaluate jurisdiction options based on activities and member locations. Ensure legal wrapper reflects on-chain governance. Maintain registered agent and filing compliance. Regular legal review of structure adequacy.",
+    implementationGuidance:
+      "Evaluate jurisdiction options based on activities and member locations. Ensure legal wrapper reflects on-chain governance. Maintain registered agent and filing compliance. Regular legal review of structure adequacy.",
     controlOwner: "DAO Legal Counsel",
     frequency: "annual",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 14. Tax Compliance
@@ -817,8 +875,8 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Transaction records for tax reporting",
         "Contributor tax form collection records",
         "Filed tax returns and extensions",
-        "Tax payment receipts"
-      ]
+        "Tax payment receipts",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -826,7 +884,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 3,
       residualLikelihood: 3,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -835,7 +893,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All required filings",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DAO-LEGAL-002-T2",
@@ -843,17 +901,18 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All compensated contributors",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["IRS Cryptocurrency Guidance", "OECD CARF", "EU DAC8", "FATCA/CRS"],
     industryRelevance: ["dao", "defi_protocol", "nft_marketplace", "blockchain"],
     priority: "high",
-    implementationGuidance: "Engage crypto-specialized tax advisors. Implement transaction tracking for cost basis. Establish contributor onboarding with tax form collection. Monitor regulatory developments across jurisdictions. Consider tax-advantaged structures where appropriate.",
+    implementationGuidance:
+      "Engage crypto-specialized tax advisors. Implement transaction tracking for cost basis. Establish contributor onboarding with tax form collection. Monitor regulatory developments across jurisdictions. Consider tax-advantaged structures where appropriate.",
     controlOwner: "DAO Finance Lead",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "developing"
+    maturityLevel: "developing",
   }),
 
   // 15. Liability Management
@@ -872,8 +931,8 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Liability limitation documentation",
         "Insurance policy certificates",
         "Indemnification provisions",
-        "Legal opinions on liability structure"
-      ]
+        "Legal opinions on liability structure",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -881,7 +940,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -890,7 +949,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All active contributors",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DAO-LEGAL-003-T2",
@@ -898,7 +957,7 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All insurance policies",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "DAO-LEGAL-003-T3",
@@ -906,16 +965,22 @@ export const DAO_GOVERNANCE_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Indemnification reserves",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["LLC Liability Protection", "D&O Insurance Standards", "Wyoming DAO LLC Act", "UNA Provisions"],
+    regulationMappings: [
+      "LLC Liability Protection",
+      "D&O Insurance Standards",
+      "Wyoming DAO LLC Act",
+      "UNA Provisions",
+    ],
     industryRelevance: ["dao", "defi_protocol", "nft_marketplace", "blockchain"],
     priority: "high",
-    implementationGuidance: "Require contributor agreements for all compensated work. Secure D&O and E&O insurance coverage. Establish indemnification fund via governance. Limit liability through legal wrapper structure. Regular legal review of emerging liability risks.",
+    implementationGuidance:
+      "Require contributor agreements for all compensated work. Secure D&O and E&O insurance coverage. Establish indemnification fund via governance. Limit liability through legal wrapper structure. Regular legal review of emerging liability risks.",
     controlOwner: "DAO Legal Counsel",
     frequency: "annual",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 ];

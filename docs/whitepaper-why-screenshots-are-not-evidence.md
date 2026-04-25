@@ -2,7 +2,7 @@
 
 **A Guide to Cryptographic Proof in Compliance**
 
-*Halogate Whitepaper | January 2026*
+_Halogate Whitepaper | January 2026_
 
 ---
 
@@ -29,6 +29,7 @@ When a SOC 2 auditor asks for evidence that your access controls are working, th
 5. Wait for follow-up questions
 
 This process assumes trust at every step:
+
 - Trust that the screenshot wasn't edited
 - Trust that the CSV wasn't modified
 - Trust that the timestamp is accurate
@@ -39,6 +40,7 @@ This process assumes trust at every step:
 ### The Forgery Problem
 
 Modern image editing tools can modify screenshots in seconds:
+
 - Change dates and timestamps
 - Add or remove users from permission lists
 - Alter configuration settings
@@ -49,6 +51,7 @@ A 2024 study by the Association of Certified Fraud Examiners found that 21% of f
 ### The Chain of Custody Problem
 
 Even if evidence isn't intentionally altered, the chain of custody is often broken:
+
 - Screenshots are saved to personal laptops
 - Evidence is shared via email (which can be intercepted)
 - Files are renamed, moved, or duplicated
@@ -57,6 +60,7 @@ Even if evidence isn't intentionally altered, the chain of custody is often brok
 ### The Point-in-Time Problem
 
 A screenshot captures a single moment. It doesn't prove:
+
 - The control was working before the screenshot
 - The control continued working after the screenshot
 - The screenshot was taken when claimed
@@ -84,20 +88,23 @@ Instead of capturing a screenshot, the system:
 A cryptographic hash function takes any input (a document, a configuration file, a database export) and produces a fixed-size output called a hash or digest.
 
 **Key properties:**
+
 - **Deterministic**: The same input always produces the same hash
 - **One-way**: You cannot reverse-engineer the input from the hash
 - **Collision-resistant**: It's computationally infeasible to find two different inputs that produce the same hash
 - **Avalanche effect**: Changing even one character completely changes the hash
 
 **Example:**
+
 ```
 Input: "MFA is enabled for all admin users"
 SHA-256 Hash: 7d8f3a2b1c4e5d6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f
 ```
 
 Change one character:
+
 ```
-Input: "MFA is enabled for all Admin users"  
+Input: "MFA is enabled for all Admin users"
 SHA-256 Hash: 2a9c4e7f1b3d8a5c2e6f9b0d4a7c3e8f1b5d2a9c6e3f8b0d5a2c7e4f9b1d3a8c
 ```
 
@@ -141,6 +148,7 @@ The entire verification takes seconds and requires no trust in the organization 
 ### For Regulators
 
 Regulators can:
+
 - Verify evidence independently without requesting access
 - Confirm exact timestamps of compliance activities
 - Detect any tampering or modification
@@ -153,11 +161,13 @@ Regulators can:
 ### SOC 2 Audits
 
 **Traditional approach:**
+
 - Screenshot of access review spreadsheet
 - Email confirmation that review was completed
 - Auditor asks 15 follow-up questions
 
 **Cryptographic proof approach:**
+
 - System exports access review data programmatically
 - Hash computed and timestamped automatically
 - Auditor verifies hash matches, timestamp is valid
@@ -166,11 +176,13 @@ Regulators can:
 ### GDPR Data Subject Requests
 
 **Traditional approach:**
+
 - Screenshot of DSAR response email
 - PDF export of data provided
 - No proof of deletion for "right to be forgotten" requests
 
 **Cryptographic proof approach:**
+
 - Hash of original data before deletion
 - Cryptographic proof of deletion (crypto-shredding)
 - Timestamped record of compliance with 30-day requirement
@@ -178,11 +190,13 @@ Regulators can:
 ### Continuous Compliance
 
 **Traditional approach:**
+
 - Annual audit with point-in-time evidence
 - 364 days of uncertainty
 - Scramble to collect evidence before audit
 
 **Cryptographic proof approach:**
+
 - Daily automated evidence collection
 - Continuous hash generation and timestamping
 - Always audit-ready with verifiable history
@@ -288,4 +302,4 @@ Halogate is the first unified GRC platform that turns compliance evidence into c
 
 ---
 
-*Copyright 2026 Halogate. All rights reserved.*
+_Copyright 2026 Halogate. All rights reserved._

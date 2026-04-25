@@ -1,18 +1,18 @@
 # CEO Privacy Commitment Statement
 
-| Field | Detail |
-|---|---|
-| **Document ID** | GOV-008 |
-| **Version** | 1.0 |
-| **Classification** | Internal |
-| **Effective Date** | February 6, 2026 |
-| **Next Review Date** | February 6, 2027 |
-| **Author** | CEO / Founder |
-| **Reviewer** | Security Governance Committee |
-| **Approver** | CEO / Founder |
-| **Owner** | CEO / Founder |
+| Field                         | Detail                                                                                                                       |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **Document ID**               | GOV-008                                                                                                                      |
+| **Version**                   | 1.0                                                                                                                          |
+| **Classification**            | Internal                                                                                                                     |
+| **Effective Date**            | February 6, 2026                                                                                                             |
+| **Next Review Date**          | February 6, 2027                                                                                                             |
+| **Author**                    | CEO / Founder                                                                                                                |
+| **Reviewer**                  | Security Governance Committee                                                                                                |
+| **Approver**                  | CEO / Founder                                                                                                                |
+| **Owner**                     | CEO / Founder                                                                                                                |
 | **ISO 27701:2019 References** | Clause 5.3.1 (Leadership and commitment), Clause 5.3.2 (Policy), Clause 5.4.2 (Privacy objectives), Clause 5.5.1 (Resources) |
-| **ISO 27001:2022 References** | Clause 5.1 (Leadership and commitment), Clause 5.2 (Policy) |
+| **ISO 27001:2022 References** | Clause 5.1 (Leadership and commitment), Clause 5.2 (Policy)                                                                  |
 
 ---
 
@@ -134,10 +134,10 @@ Halogate is targeting ISO 27701:2019 certification by Q1 2027. This commitment s
 
 ## 7. Document Control
 
-| Version | Date | Author | Changes |
-|---|---|---|---|
-| 1.0 | February 6, 2026 | CEO / Founder | Initial CEO Privacy Commitment Statement |
+| Version | Date             | Author        | Changes                                  |
+| ------- | ---------------- | ------------- | ---------------------------------------- |
+| 1.0     | February 6, 2026 | CEO / Founder | Initial CEO Privacy Commitment Statement |
 
 ---
 
-*This document is controlled. The latest version is maintained in the Halogate document management system. Printed copies are uncontrolled.*
+_This document is controlled. The latest version is maintained in the Halogate document management system. Printed copies are uncontrolled._

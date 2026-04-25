@@ -16,6 +16,7 @@ This policy establishes requirements for selecting, assessing, and managing thir
 ## 2. Scope
 
 This policy applies to all third parties that:
+
 - Access Halogate systems or data
 - Process customer data on Halogate's behalf
 - Provide critical infrastructure or services
@@ -25,12 +26,12 @@ This policy applies to all third parties that:
 
 ### 3.1 Risk-Based Classification
 
-| Tier | Criteria | Assessment Rigor |
-|------|----------|------------------|
-| **Critical** | Processes customer data, production infrastructure | Full security assessment |
-| **High** | Accesses internal systems, business-critical service | Security questionnaire + review |
-| **Medium** | Limited system access, non-critical service | Basic security review |
-| **Low** | No data access, commodity service | Terms review only |
+| Tier         | Criteria                                             | Assessment Rigor                |
+| ------------ | ---------------------------------------------------- | ------------------------------- |
+| **Critical** | Processes customer data, production infrastructure   | Full security assessment        |
+| **High**     | Accesses internal systems, business-critical service | Security questionnaire + review |
+| **Medium**   | Limited system access, non-critical service          | Basic security review           |
+| **Low**      | No data access, commodity service                    | Terms review only               |
 
 ### 3.2 Classification Factors
 
@@ -45,26 +46,31 @@ This policy applies to all third parties that:
 ### 4.1 Due Diligence Requirements
 
 **Critical Tier:**
+
 - Security certifications (SOC 2, ISO 27001, or equivalent)
 - Security questionnaire completion
 - Review of incident history
 - DPA negotiation and execution
 
 **High Tier:**
+
 - Security questionnaire or self-assessment
 - Review of security practices
 - DPA execution if data processing
 
 **Medium Tier:**
+
 - Basic security review
 - Terms and privacy policy review
 
 **Low Tier:**
+
 - Standard terms acceptance
 
 ### 4.2 Minimum Security Requirements
 
 All vendors accessing sensitive data must demonstrate:
+
 - Encryption in transit (TLS 1.2+)
 - Access controls and authentication
 - Incident response capabilities
@@ -75,18 +81,19 @@ All vendors accessing sensitive data must demonstrate:
 
 ### 5.1 Required Contract Terms
 
-| Requirement | Critical/High | Medium | Low |
-|-------------|---------------|--------|-----|
-| Data Processing Agreement | Required | If data processing | No |
-| Security requirements | Required | Required | No |
-| Audit rights | Required | Preferred | No |
-| Incident notification | Required | Required | No |
-| Confidentiality | Required | Required | Preferred |
-| Insurance | Required | Preferred | No |
+| Requirement               | Critical/High | Medium             | Low       |
+| ------------------------- | ------------- | ------------------ | --------- |
+| Data Processing Agreement | Required      | If data processing | No        |
+| Security requirements     | Required      | Required           | No        |
+| Audit rights              | Required      | Preferred          | No        |
+| Incident notification     | Required      | Required           | No        |
+| Confidentiality           | Required      | Required           | Preferred |
+| Insurance                 | Required      | Preferred          | No        |
 
 ### 5.2 Data Processing Agreements
 
 For vendors processing customer data:
+
 - GDPR-compliant DPA terms
 - Subprocessor disclosure requirements
 - Data deletion upon termination
@@ -96,16 +103,17 @@ For vendors processing customer data:
 
 ### 6.1 Periodic Review
 
-| Tier | Review Frequency | Review Scope |
-|------|------------------|--------------|
-| Critical | Annual | Full reassessment |
-| High | Annual | Security questionnaire update |
-| Medium | Every 2 years | Basic review |
-| Low | As needed | N/A |
+| Tier     | Review Frequency | Review Scope                  |
+| -------- | ---------------- | ----------------------------- |
+| Critical | Annual           | Full reassessment             |
+| High     | Annual           | Security questionnaire update |
+| Medium   | Every 2 years    | Basic review                  |
+| Low      | As needed        | N/A                           |
 
 ### 6.2 Continuous Monitoring
 
 For critical vendors:
+
 - Monitor security news and breach disclosures
 - Track service uptime and performance
 - Review access logs periodically
@@ -117,14 +125,14 @@ For critical vendors:
 
 Current subprocessors (vendors processing customer data):
 
-| Vendor | Service | Data Processed | Location |
-|--------|---------|----------------|----------|
-| Replit | Application hosting | Customer data | USA |
-| Neon | Database hosting | Customer data | USA |
-| OpenAI | AI features | Template generation (no training per DPA) | USA |
-| Resend | Email delivery | Email addresses | USA |
+| Vendor | Service             | Data Processed                            | Location |
+| ------ | ------------------- | ----------------------------------------- | -------- |
+| Replit | Application hosting | Customer data                             | USA      |
+| Neon   | Database hosting    | Customer data                             | USA      |
+| OpenAI | AI features         | Template generation (no training per DPA) | USA      |
+| Resend | Email delivery      | Email addresses                           | USA      |
 
-*Full list maintained at: Trust Center > Subprocessors*
+_Full list maintained at: Trust Center > Subprocessors_
 
 ### 7.2 Customer Notification
 
@@ -135,6 +143,7 @@ Current subprocessors (vendors processing customer data):
 ## 8. Vendor Offboarding
 
 When vendor relationship ends:
+
 - Revoke all access immediately
 - Confirm data deletion/return
 - Update subprocessor list
@@ -144,6 +153,7 @@ When vendor relationship ends:
 ## 9. Exceptions
 
 Vendor policy exceptions require:
+
 - Written justification
 - Risk assessment
 - Founder/CEO approval
@@ -160,13 +170,14 @@ Vendor policy exceptions require:
 
 **Approval:**
 
-| Role | Name | Date |
-|------|------|------|
+| Role        | Name              | Date      |
+| ----------- | ----------------- | --------- |
 | Founder/CEO | GEOFFREY MADU JR. | 1/10/2026 |
 
 ## Contact
 
 For questions about this policy:
+
 - **Policy Owner:** Founder/CEO
 - **Email:** compliance@halogate.io
 - **Location:** Dallas, Texas 75228
@@ -174,4 +185,4 @@ For questions about this policy:
 
 ---
 
-*Document Control: This policy was generated for Halogate's internal compliance program.*
+_Document Control: This policy was generated for Halogate's internal compliance program._

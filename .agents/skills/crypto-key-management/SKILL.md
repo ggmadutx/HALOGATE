@@ -6,9 +6,11 @@ description: Cryptographic key lifecycle management — generation, rotation, st
 # Cryptographic Key Management Skill
 
 ## Purpose
+
 Manage the full lifecycle of cryptographic keys — generation, distribution, storage, rotation, archival, and destruction — across local, AWS KMS, Azure Key Vault, GCP KMS, and HashiCorp Vault providers. Ensure compliance with NIST SP 800-57, ISO 27001 A.8.24, and DORA ICT risk requirements.
 
 ## When to Use
+
 - Building or modifying key management features (KMSManagement, BYOKManagement pages)
 - Implementing key rotation schedules or policies
 - Configuring KMS provider integrations
@@ -17,6 +19,7 @@ Manage the full lifecycle of cryptographic keys — generation, distribution, st
 - Auditing key usage and access patterns
 
 ## Halogate Crypto Architecture Reference
+
 - **Core module**: `server/cryptoArchitecture.ts`
 - **Crypto-shredding**: `server/operational-sops/crypto-shredding.ts`
 - **KMS UI**: `client/src/pages/security/KMSManagement.tsx`
@@ -39,27 +42,27 @@ Master Key (KMS-hosted, never exported)
 
 ## Key Lifecycle States
 
-| State | Description | Allowed Transitions |
-|-------|-------------|-------------------|
-| **pre-active** | Generated, not yet activated | → active |
-| **active** | In use for encryption and decryption | → rotating, suspended |
-| **rotating** | New key active, old key decrypt-only | → retired |
-| **retired** | Decrypt-only, no new encryptions | → destroyed |
-| **suspended** | Temporarily disabled (incident response) | → active, destroyed |
-| **destroyed** | Cryptographically erased, irrecoverable | terminal |
+| State          | Description                              | Allowed Transitions   |
+| -------------- | ---------------------------------------- | --------------------- |
+| **pre-active** | Generated, not yet activated             | → active              |
+| **active**     | In use for encryption and decryption     | → rotating, suspended |
+| **rotating**   | New key active, old key decrypt-only     | → retired             |
+| **retired**    | Decrypt-only, no new encryptions         | → destroyed           |
+| **suspended**  | Temporarily disabled (incident response) | → active, destroyed   |
+| **destroyed**  | Cryptographically erased, irrecoverable  | terminal              |
 
 ## Algorithms & Parameters
 
-| Purpose | Algorithm | Key Length | Standard |
-|---------|-----------|-----------|----------|
-| Data encryption | AES-256-GCM | 256-bit | NIST SP 800-38D |
-| Key wrapping | AES-256-KW | 256-bit | NIST SP 800-38F |
-| Hashing | SHA-256, SHA-3-256 | 256-bit | FIPS 180-4, FIPS 202 |
-| Digital signatures | ECDSA P-256, Ed25519 | 256-bit | FIPS 186-5 |
-| HMAC | HMAC-SHA-256 | 256-bit | FIPS 198-1 |
-| Key derivation | HKDF-SHA-256 | 256-bit | NIST SP 800-56C |
-| Password hashing | Argon2id | N/A | RFC 9106 |
-| Bitcoin signing | ECDSA secp256k1 | 256-bit | SEC 2 |
+| Purpose            | Algorithm            | Key Length | Standard             |
+| ------------------ | -------------------- | ---------- | -------------------- |
+| Data encryption    | AES-256-GCM          | 256-bit    | NIST SP 800-38D      |
+| Key wrapping       | AES-256-KW           | 256-bit    | NIST SP 800-38F      |
+| Hashing            | SHA-256, SHA-3-256   | 256-bit    | FIPS 180-4, FIPS 202 |
+| Digital signatures | ECDSA P-256, Ed25519 | 256-bit    | FIPS 186-5           |
+| HMAC               | HMAC-SHA-256         | 256-bit    | FIPS 198-1           |
+| Key derivation     | HKDF-SHA-256         | 256-bit    | NIST SP 800-56C      |
+| Password hashing   | Argon2id             | N/A        | RFC 9106             |
+| Bitcoin signing    | ECDSA secp256k1      | 256-bit    | SEC 2                |
 
 ## Rotation Policy
 
@@ -88,6 +91,7 @@ Bitcoin Anchor    | Manual            | N/A          | No (ceremony required)
 ## KMS Provider Configuration
 
 ### AWS KMS
+
 ```typescript
 {
   kmsProvider: "aws",
@@ -100,6 +104,7 @@ Bitcoin Anchor    | Manual            | N/A          | No (ceremony required)
 ```
 
 ### BYOK (Bring Your Own Key)
+
 ```
 1. Customer generates key in their HSM
 2. Customer wraps key with Halogate import key (RSA-OAEP)
@@ -124,17 +129,18 @@ NIST SP 800-88 Cryptographic Erasure:
 
 ## Compliance Mapping
 
-| Requirement | Standard | Halogate Control |
-|-------------|----------|-----------------|
-| Key generation in approved HSM | NIST SP 800-57 §5.1 | AWS KMS FIPS 140-2 L3 |
-| Dual control for master keys | ISO 27001 A.8.24 | Key ceremony with split knowledge |
-| Key rotation policy | PCI DSS 3.6.4 | Automated rotation per schedule |
-| Key destruction procedures | NIST SP 800-88 | Crypto-shredding workflow |
-| Key access logging | SOC 2 CC6.1 | Immutable audit log |
-| Separation of duties | DORA Art. 9 | Role-based key access |
-| Key escrow/recovery | ISO 27001 A.8.24 | KMS-managed backup |
+| Requirement                    | Standard            | Halogate Control                  |
+| ------------------------------ | ------------------- | --------------------------------- |
+| Key generation in approved HSM | NIST SP 800-57 §5.1 | AWS KMS FIPS 140-2 L3             |
+| Dual control for master keys   | ISO 27001 A.8.24    | Key ceremony with split knowledge |
+| Key rotation policy            | PCI DSS 3.6.4       | Automated rotation per schedule   |
+| Key destruction procedures     | NIST SP 800-88      | Crypto-shredding workflow         |
+| Key access logging             | SOC 2 CC6.1         | Immutable audit log               |
+| Separation of duties           | DORA Art. 9         | Role-based key access             |
+| Key escrow/recovery            | ISO 27001 A.8.24    | KMS-managed backup                |
 
 ## Audit Evidence for Key Management
+
 - Key rotation logs showing timely rotation
 - KMS access logs showing authorized-only access
 - Key ceremony records (for master key creation)

@@ -17,6 +17,7 @@ This technical specification defines cryptographically sound methods for achievi
 ### 2.1 Encryption Standards
 
 **Minimum Requirements**:
+
 - **Algorithm**: AES-256-GCM or ChaCha20-Poly1305
 - **Key Length**: 256 bits minimum
 - **Mode**: Authenticated encryption (AEAD)
@@ -36,6 +37,7 @@ Master Key (stored in HSM)
 ```
 
 **Benefits**:
+
 - **Key segregation**: Individual erasure without affecting other data
 - **Performance**: DEKs can be software-resident, encrypted by KEK
 - **Security**: Master key never leaves HSM
@@ -67,6 +69,7 @@ def generate_dek(master_key: bytes, data_subject_id: str, timestamp: int) -> byt
 ```
 
 **Security Properties**:
+
 - Forward secrecy: Compromise of one DEK doesn't reveal others
 - Deterministic: Same inputs produce same key (for key recovery if needed)
 - Pseudo-random: Computationally indistinguishable from random
@@ -110,6 +113,7 @@ def decrypt_personal_data(
 ```
 
 **Associated Data**: Include metadata that must remain authentic:
+
 - Data subject ID
 - Data category
 - Encryption timestamp
@@ -125,6 +129,7 @@ def decrypt_personal_data(
 **Recommended**: FIPS 140-3 Level 3 or Common Criteria EAL4+
 
 **FIPS 140-2 Levels**:
+
 - **Level 1**: Software encryption (insufficient for CoC)
 - **Level 2**: Physical tamper-evidence, role-based authentication
 - **Level 3**: Physical tamper-response, identity-based authentication
@@ -133,18 +138,21 @@ def decrypt_personal_data(
 ### 3.2 Cloud HSM Options
 
 **AWS CloudHSM**:
+
 - FIPS 140-2 Level 3 validated
 - Customer-exclusive HSM instances
 - Integration with AWS KMS
 - Multi-AZ deployment for availability
 
 **Azure Dedicated HSM**:
+
 - FIPS 140-2 Level 3 certified
 - Thales Luna Network HSM
 - Customer-managed, single-tenant
 - VNet injection for network isolation
 
 **Google Cloud HSM**:
+
 - FIPS 140-2 Level 3 certified
 - Cloud KMS managed service
 - Automatic key rotation
@@ -165,6 +173,7 @@ def decrypt_personal_data(
 ### 4.1 Destruction Methods
 
 **Cryptographic Zeroization** (software keys):
+
 ```python
 def secure_key_destruction(key_bytes: bytearray):
     """
@@ -185,11 +194,13 @@ def secure_key_destruction(key_bytes: bytearray):
 ```
 
 **HSM Key Destruction**:
+
 - Invoke HSM deletion command
 - Verify deletion via HSM audit log
 - Confirm key no longer retrievable
 
 **Physical Destruction** (backup media):
+
 - Degaussing for magnetic media
 - Physical shredding for solid-state media
 - Certificate of destruction from certified vendor
@@ -197,6 +208,7 @@ def secure_key_destruction(key_bytes: bytearray):
 ### 4.2 Destruction Certificate
 
 **Required Fields**:
+
 ```json
 {
   "certificate_id": "uuid-v4",
@@ -216,11 +228,13 @@ def secure_key_destruction(key_bytes: bytearray):
 ### 4.3 Timeline Requirements
 
 Per CoC Requirement 3.4:
+
 - **Verification**: ≤24 hours from erasure request receipt
 - **Destruction**: ≤72 hours from verified request
 - **Notification**: ≤7 days confirmation to data subject
 
 **Implementation Workflow**:
+
 1. Data subject submits erasure request (Day 0)
 2. Identity verification (Day 0-1)
 3. Key destruction executed (Day 1-3)
@@ -255,6 +269,7 @@ Per CoC Requirement 3.4:
 ### 5.2 Audit Requirements
 
 **Annual Third-Party Audit** (CoC Requirement 3.6):
+
 - Key management procedures review
 - HSM configuration assessment
 - Destruction procedure testing
@@ -263,6 +278,7 @@ Per CoC Requirement 3.4:
 - Penetration testing of key storage
 
 **Auditor Qualifications**:
+
 - CISA, CISSP, or equivalent certification
 - HSM/cryptography expertise
 - GDPR compliance knowledge
@@ -277,6 +293,7 @@ Per CoC Requirement 3.4:
 **Concept**: Split master key into N shares, require M shares for reconstruction (M-of-N threshold)
 
 **Implementation**: Shamir's Secret Sharing
+
 ```python
 # Pseudocode for secret sharing
 from secretsharing import ShamirSecretSharing
@@ -297,12 +314,14 @@ assert reconstructed == master_key
 ```
 
 **Benefits**:
+
 - No single point of failure
 - Protection against internal threats
 - Disaster recovery capability
 - Governance and oversight
 
 **Trade-offs**:
+
 - Operational complexity
 - Reconstruction latency
 - Coordination overhead
@@ -312,16 +331,19 @@ assert reconstructed == master_key
 **Concept**: Keys automatically destroyed after retention period expires
 
 **Implementation**: Smart contract or time-lock puzzle
+
 - Encrypt DEK with time-specific key
 - Time-specific key only available during retention period
 - After retention expires, key mathematically unrecoverable
 
 **Benefits**:
+
 - Automated compliance
 - Reduced operational overhead
 - Verifiable deletion timeline
 
 **Limitations**:
+
 - Relies on time-lock mechanism security
 - Early deletion still requires manual intervention
 - Immature technology (use with caution)
@@ -355,6 +377,7 @@ assert reconstructed == master_key
 ```
 
 **Workflow**:
+
 1. Personal data encrypted with DEK
 2. Hash of encrypted data stored on-chain
 3. Encrypted data stored off-chain
@@ -381,6 +404,7 @@ Implementation: zk-SNARKs (Groth16, PLONK)
 ```
 
 **Benefits**:
+
 - Privacy-preserving audits
 - Public verifiability (if desired)
 - Reduced auditor access to sensitive data
@@ -420,17 +444,20 @@ Implementation: zk-SNARKs (Groth16, PLONK)
 ## 9. References
 
 **GDPR Guidance**:
+
 - EDPB Guidelines 5/2019 on "consent" criteria (key generation timing)
 - CNIL guidance on pseudonymization (2019)
 - German DPA guidance on crypto-shredding (2020)
 
 **Technical Standards**:
+
 - NIST SP 800-57: Key Management Recommendations
 - NIST SP 800-88: Guidelines for Media Sanitization
 - FIPS 140-3: Security Requirements for Cryptographic Modules
 - ISO/IEC 19790: Security requirements for cryptographic modules
 
 **Cryptographic References**:
+
 - RFC 5869: HKDF (HMAC-based Key Derivation Function)
 - RFC 5116: AEAD Cipher Interface
 - RFC 7539: ChaCha20-Poly1305 AEAD
@@ -438,6 +465,7 @@ Implementation: zk-SNARKs (Groth16, PLONK)
 ---
 
 **Document Control**:
+
 - Version: 1.0
 - Date: January 2026
 - Author: Halogate Technical Team

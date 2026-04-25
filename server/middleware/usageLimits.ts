@@ -32,7 +32,7 @@ export function enforceUsageLimit(metric: string) {
       if (!orgProfileId) {
         return res.status(401).json({
           error: "Organization not found",
-          message: "User must be associated with an organization"
+          message: "User must be associated with an organization",
         });
       }
 
@@ -48,8 +48,8 @@ export function enforceUsageLimit(metric: string) {
           and(
             eq(tenantUsageLedger.orgProfileId, orgProfileId),
             eq(tenantUsageLedger.metric, metric),
-            eq(tenantUsageLedger.billingPeriodStart, periodStart)
-          )
+            eq(tenantUsageLedger.billingPeriodStart, periodStart),
+          ),
         )
         .limit(1);
 
@@ -63,10 +63,12 @@ export function enforceUsageLimit(metric: string) {
             used: usage.used,
             limit: usage.hardCap,
             billingPeriod: periodStart.toISOString().slice(0, 7),
-            resetDate: new Date(now.getFullYear(), now.getMonth() + 1, 1).toISOString().slice(0, 10),
+            resetDate: new Date(now.getFullYear(), now.getMonth() + 1, 1)
+              .toISOString()
+              .slice(0, 10),
             upgradeRequired: true,
             upgradeUrl: "/billing/upgrade",
-            contactSupport: "Contact support to increase your limit"
+            contactSupport: "Contact support to increase your limit",
           });
         }
 
@@ -82,7 +84,7 @@ export function enforceUsageLimit(metric: string) {
               limit: usage.softCap,
               enforcementType: "hard",
               upgradeRequired: true,
-              upgradeUrl: "/billing/upgrade"
+              upgradeUrl: "/billing/upgrade",
             });
           }
 
@@ -101,11 +103,13 @@ export function enforceUsageLimit(metric: string) {
             .where(eq(tenantUsageLedger.id, usage.id));
 
           // Warn user about overage charges
-          res.setHeader('X-Usage-Warning', `Overage charges apply: $${overageCharge.toFixed(2)}`);
-          res.setHeader('X-Usage-Overage', overageUnits.toString());
-          res.setHeader('X-Usage-Overage-Cost', `$${overageCharge.toFixed(2)}`);
+          res.setHeader("X-Usage-Warning", `Overage charges apply: $${overageCharge.toFixed(2)}`);
+          res.setHeader("X-Usage-Overage", overageUnits.toString());
+          res.setHeader("X-Usage-Overage-Cost", `$${overageCharge.toFixed(2)}`);
 
-          logger.info(`[UsageLimits] Overage: Org ${orgProfileId} - ${metric} - ${overageUnits} units over - $${overageCharge.toFixed(2)}`);
+          logger.info(
+            `[UsageLimits] Overage: Org ${orgProfileId} - ${metric} - ${overageUnits} units over - $${overageCharge.toFixed(2)}`,
+          );
         }
 
         // Increment usage counter for successful requests
@@ -113,18 +117,23 @@ export function enforceUsageLimit(metric: string) {
           .update(tenantUsageLedger)
           .set({
             used: usage.used + 1,
-            lastUsedAt: now
+            lastUsedAt: now,
           })
           .where(eq(tenantUsageLedger.id, usage.id));
 
         // Add usage info to response headers
-        res.setHeader('X-Usage-Current', (usage.used + 1).toString());
-        res.setHeader('X-Usage-Limit', (usage.hardCap || usage.softCap).toString());
-        res.setHeader('X-Usage-Remaining', Math.max(0, (usage.hardCap || usage.softCap) - usage.used - 1).toString());
+        res.setHeader("X-Usage-Current", (usage.used + 1).toString());
+        res.setHeader("X-Usage-Limit", (usage.hardCap || usage.softCap).toString());
+        res.setHeader(
+          "X-Usage-Remaining",
+          Math.max(0, (usage.hardCap || usage.softCap) - usage.used - 1).toString(),
+        );
       } else {
         // No usage record exists - this might be a new org or metric
         // Allow the request but log warning
-        logger.warn(`[UsageLimits] No usage record found for org ${orgProfileId}, metric ${metric}`);
+        logger.warn(
+          `[UsageLimits] No usage record found for org ${orgProfileId}, metric ${metric}`,
+        );
       }
 
       next();
@@ -191,20 +200,23 @@ export async function initializeUsageTracking(
   softCap: number,
   hardCap: number | null,
   overageUnitCost: string = "0",
-  enforcementType: "soft" | "hard" = "soft"
+  enforcementType: "soft" | "hard" = "soft",
 ) {
   const now = new Date();
   const periodStart = new Date(now.getFullYear(), now.getMonth(), 1);
 
-  await db.insert(tenantUsageLedger).values({
-    orgProfileId,
-    metric,
-    used: 0,
-    softCap,
-    hardCap,
-    overageUnitCost,
-    enforcementType,
-    billingPeriodStart: periodStart,
-    lastUsedAt: now,
-  }).onConflictDoNothing();
+  await db
+    .insert(tenantUsageLedger)
+    .values({
+      orgProfileId,
+      metric,
+      used: 0,
+      softCap,
+      hardCap,
+      overageUnitCost,
+      enforcementType,
+      billingPeriodStart: periodStart,
+      lastUsedAt: now,
+    })
+    .onConflictDoNothing();
 }

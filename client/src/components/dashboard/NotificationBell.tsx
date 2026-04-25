@@ -1,7 +1,19 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { Bell, Calendar, FileText, AlertTriangle, BookOpen, GraduationCap, Info, Check, Scale, Globe, X } from "lucide-react";
+import {
+  Bell,
+  Calendar,
+  FileText,
+  AlertTriangle,
+  BookOpen,
+  GraduationCap,
+  Info,
+  Check,
+  Scale,
+  Globe,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -57,12 +69,18 @@ export function NotificationBell() {
   const [, navigate] = useLocation();
   const [open, setOpen] = useState(false);
 
-  const { data } = useQuery<{ success: boolean; data: { notifications: Notification[]; unreadCount: number } }>({
+  const { data } = useQuery<{
+    success: boolean;
+    data: { notifications: Notification[]; unreadCount: number };
+  }>({
     queryKey: ["/api/notifications"],
     refetchInterval: 30000,
   });
 
-  const { data: crossPortalData } = useQuery<{ notifications: CrossPortalNotification[]; unreadCount: number }>({
+  const { data: crossPortalData } = useQuery<{
+    notifications: CrossPortalNotification[];
+    unreadCount: number;
+  }>({
     queryKey: ["/api/cross-portal-notifications"],
     refetchInterval: 30000,
   });
@@ -114,7 +132,8 @@ export function NotificationBell() {
   const notificationUnreadCount = data?.data?.unreadCount ?? 0;
   const crossPortalUnreadCount = crossPortalData?.unreadCount ?? 0;
   const regulatoryAlertsUnreadCount = alertsData?.unreadCount ?? 0;
-  const totalUnreadCount = notificationUnreadCount + crossPortalUnreadCount + regulatoryAlertsUnreadCount;
+  const totalUnreadCount =
+    notificationUnreadCount + crossPortalUnreadCount + regulatoryAlertsUnreadCount;
 
   // Map impact level to severity for display
   const impactToSeverity = (impact: string | null | undefined): string => {
@@ -196,12 +215,15 @@ export function NotificationBell() {
 
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger asChild><Button
+      <DropdownMenuTrigger asChild>
+        <Button
           variant="ghost"
           size="icon"
           className="relative"
           data-testid="button-notification-bell"
-          aria-label={totalUnreadCount > 0 ? `${totalUnreadCount} unread notifications` : "Notifications"}
+          aria-label={
+            totalUnreadCount > 0 ? `${totalUnreadCount} unread notifications` : "Notifications"
+          }
         >
           <Bell className="h-5 w-5" aria-hidden="true" />
           {totalUnreadCount > 0 && (
@@ -214,8 +236,13 @@ export function NotificationBell() {
               {totalUnreadCount > 99 ? "99+" : totalUnreadCount}
             </span>
           )}
-        </Button></DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-80 z-[100]" data-testid="dropdown-notifications">
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="end"
+        className="w-80 z-[100]"
+        data-testid="dropdown-notifications"
+      >
         <div className="flex items-center justify-between gap-2 px-3 py-2 border-b">
           <span className="font-semibold text-sm">Notifications</span>
           {totalUnreadCount > 0 && (
@@ -224,7 +251,14 @@ export function NotificationBell() {
             </Badge>
           )}
           {regulatoryAlertsUnreadCount > 0 && (
-            <Badge variant="outline" className="text-xs cursor-pointer" onClick={() => { setOpen(false); navigate("/regulatory-intelligence"); }}>
+            <Badge
+              variant="outline"
+              className="text-xs cursor-pointer"
+              onClick={() => {
+                setOpen(false);
+                navigate("/regulatory-intelligence");
+              }}
+            >
               {regulatoryAlertsUnreadCount} alerts
             </Badge>
           )}
@@ -237,14 +271,16 @@ export function NotificationBell() {
             </div>
           ) : (
             combinedNotifications.map((notification) => {
-              const IconComponent = notification.type === "cross_portal" 
-                ? typeIcons["cross_portal"]
-                : notification.type === "regulatory"
-                ? typeIcons["regulatory"]
-                : (typeIcons["system"] || Bell);
-              const colorClass = notification.type === "cross_portal" || notification.type === "regulatory"
-                ? severityColors[notification.severity || "info"]
-                : priorityColors[notification.priority || "normal"];
+              const IconComponent =
+                notification.type === "cross_portal"
+                  ? typeIcons["cross_portal"]
+                  : notification.type === "regulatory"
+                    ? typeIcons["regulatory"]
+                    : typeIcons["system"] || Bell;
+              const colorClass =
+                notification.type === "cross_portal" || notification.type === "regulatory"
+                  ? severityColors[notification.severity || "info"]
+                  : priorityColors[notification.priority || "normal"];
               return (
                 <DropdownMenuItem
                   key={`${notification.type}-${notification.id}`}
@@ -260,14 +296,20 @@ export function NotificationBell() {
                       {!notification.isRead && (
                         <span className="h-2 w-2 rounded-full bg-primary shrink-0" />
                       )}
-                      <span className={`text-sm font-medium truncate ${!notification.isRead ? "" : "text-muted-foreground"}`}>
+                      <span
+                        className={`text-sm font-medium truncate ${!notification.isRead ? "" : "text-muted-foreground"}`}
+                      >
                         {notification.title}
                       </span>
                       {notification.type === "cross_portal" && (
-                        <Badge variant="outline" className="text-xs shrink-0">Portal</Badge>
+                        <Badge variant="outline" className="text-xs shrink-0">
+                          Portal
+                        </Badge>
                       )}
                       {notification.type === "regulatory" && (
-                        <Badge variant="outline" className="text-xs shrink-0">Regulatory</Badge>
+                        <Badge variant="outline" className="text-xs shrink-0">
+                          Regulatory
+                        </Badge>
                       )}
                     </div>
                     {notification.message && (
@@ -282,9 +324,7 @@ export function NotificationBell() {
                     </span>
                   </div>
                   <div className="flex items-center gap-1 shrink-0 mt-1">
-                    {notification.isRead && (
-                      <Check className="h-3 w-3 text-muted-foreground" />
-                    )}
+                    {notification.isRead && <Check className="h-3 w-3 text-muted-foreground" />}
                     {notification.type === "cross_portal" && (
                       <Button
                         variant="ghost"

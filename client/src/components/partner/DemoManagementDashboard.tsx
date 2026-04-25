@@ -1,12 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -134,22 +128,13 @@ export function DemoManagementDashboard() {
 
   // Share demo mutation
   const shareDemoMutation = useMutation({
-    mutationFn: async ({
-      demoId,
-      data,
-    }: {
-      demoId: string;
-      data: typeof shareForm;
-    }) => {
-      const response = await fetch(
-        `/api/partner-demo/environments/${demoId}/share`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data),
-          credentials: "include",
-        }
-      );
+    mutationFn: async ({ demoId, data }: { demoId: string; data: typeof shareForm }) => {
+      const response = await fetch(`/api/partner-demo/environments/${demoId}/share`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
       if (!response.ok) throw new Error("Failed to share demo");
       return response.json();
     },
@@ -170,13 +155,10 @@ export function DemoManagementDashboard() {
   // Reset demo mutation
   const resetDemoMutation = useMutation({
     mutationFn: async (demoId: string) => {
-      const response = await fetch(
-        `/api/partner-demo/environments/${demoId}/reset`,
-        {
-          method: "POST",
-          credentials: "include",
-        }
-      );
+      const response = await fetch(`/api/partner-demo/environments/${demoId}/reset`, {
+        method: "POST",
+        credentials: "include",
+      });
       if (!response.ok) throw new Error("Failed to reset demo");
       return response.json();
     },
@@ -202,9 +184,7 @@ export function DemoManagementDashboard() {
   };
 
   const getDaysUntilExpiration = (expiresAt: string) => {
-    const days = Math.ceil(
-      (new Date(expiresAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
-    );
+    const days = Math.ceil((new Date(expiresAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
     return days;
   };
 
@@ -214,9 +194,7 @@ export function DemoManagementDashboard() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-3xl font-bold tracking-tight">Demo Environments</h2>
-          <p className="text-muted-foreground">
-            Create and manage demo sandboxes for prospects
-          </p>
+          <p className="text-muted-foreground">Create and manage demo sandboxes for prospects</p>
         </div>
         <Button onClick={() => setShowCreateDialog(true)}>
           <Plus className="mr-2 h-4 w-4" />
@@ -250,10 +228,7 @@ export function DemoManagementDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {demos.reduce(
-                (sum, d) => sum + (d.sharedWithEmails?.length || 0),
-                0
-              )}
+              {demos.reduce((sum, d) => sum + (d.sharedWithEmails?.length || 0), 0)}
             </div>
           </CardContent>
         </Card>
@@ -263,9 +238,7 @@ export function DemoManagementDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {Math.round(
-                demos.reduce((sum, d) => sum + d.totalTimeSpentSeconds, 0) / 3600
-              )}h
+              {Math.round(demos.reduce((sum, d) => sum + d.totalTimeSpentSeconds, 0) / 3600)}h
             </div>
           </CardContent>
         </Card>
@@ -282,9 +255,7 @@ export function DemoManagementDashboard() {
             <div className="text-center py-8">Loading demos...</div>
           ) : demos.length === 0 ? (
             <div className="text-center py-12">
-              <div className="text-muted-foreground mb-4">
-                No demo environments yet
-              </div>
+              <div className="text-muted-foreground mb-4">No demo environments yet</div>
               <Button onClick={() => setShowCreateDialog(true)}>
                 <Plus className="mr-2 h-4 w-4" />
                 Create Your First Demo
@@ -323,14 +294,8 @@ export function DemoManagementDashboard() {
                       </TableCell>
                       <TableCell>{demo.sharedWithEmails?.length || 0}</TableCell>
                       <TableCell>
-                        <span
-                          className={
-                            isExpiringSoon ? "text-red-600 font-semibold" : ""
-                          }
-                        >
-                          {daysLeft > 0
-                            ? `${daysLeft} days`
-                            : "Expired"}
+                        <span className={isExpiringSoon ? "text-red-600 font-semibold" : ""}>
+                          {daysLeft > 0 ? `${daysLeft} days` : "Expired"}
                         </span>
                       </TableCell>
                       <TableCell>
@@ -379,9 +344,7 @@ export function DemoManagementDashboard() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Create Demo Environment</DialogTitle>
-            <DialogDescription>
-              Set up a new demo sandbox with pre-populated data
-            </DialogDescription>
+            <DialogDescription>Set up a new demo sandbox with pre-populated data</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
@@ -390,9 +353,7 @@ export function DemoManagementDashboard() {
               <Input
                 placeholder="e.g., Binance Pitch Demo"
                 value={createForm.demoName}
-                onChange={(e) =>
-                  setCreateForm({ ...createForm, demoName: e.target.value })
-                }
+                onChange={(e) => setCreateForm({ ...createForm, demoName: e.target.value })}
               />
             </div>
 
@@ -400,9 +361,7 @@ export function DemoManagementDashboard() {
               <Label>Scenario *</Label>
               <Select
                 value={createForm.scenario}
-                onValueChange={(value) =>
-                  setCreateForm({ ...createForm, scenario: value })
-                }
+                onValueChange={(value) => setCreateForm({ ...createForm, scenario: value })}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Select scenario" />
@@ -436,18 +395,13 @@ export function DemoManagementDashboard() {
           </div>
 
           <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setShowCreateDialog(false)}
-            >
+            <Button variant="outline" onClick={() => setShowCreateDialog(false)}>
               Cancel
             </Button>
             <Button
               onClick={() => createDemoMutation.mutate(createForm)}
               disabled={
-                !createForm.demoName ||
-                !createForm.scenario ||
-                createDemoMutation.isPending
+                !createForm.demoName || !createForm.scenario || createDemoMutation.isPending
               }
             >
               {createDemoMutation.isPending ? "Creating..." : "Create Demo"}
@@ -461,9 +415,7 @@ export function DemoManagementDashboard() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Share Demo with Prospect</DialogTitle>
-            <DialogDescription>
-              {selectedDemo?.demoName}
-            </DialogDescription>
+            <DialogDescription>{selectedDemo?.demoName}</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
@@ -472,9 +424,7 @@ export function DemoManagementDashboard() {
               <Input
                 placeholder="John Doe"
                 value={shareForm.prospectName}
-                onChange={(e) =>
-                  setShareForm({ ...shareForm, prospectName: e.target.value })
-                }
+                onChange={(e) => setShareForm({ ...shareForm, prospectName: e.target.value })}
               />
             </div>
 
@@ -484,9 +434,7 @@ export function DemoManagementDashboard() {
                 type="email"
                 placeholder="john@company.com"
                 value={shareForm.prospectEmail}
-                onChange={(e) =>
-                  setShareForm({ ...shareForm, prospectEmail: e.target.value })
-                }
+                onChange={(e) => setShareForm({ ...shareForm, prospectEmail: e.target.value })}
               />
             </div>
 
@@ -495,9 +443,7 @@ export function DemoManagementDashboard() {
               <Input
                 placeholder="Company Name"
                 value={shareForm.prospectCompany}
-                onChange={(e) =>
-                  setShareForm({ ...shareForm, prospectCompany: e.target.value })
-                }
+                onChange={(e) => setShareForm({ ...shareForm, prospectCompany: e.target.value })}
               />
             </div>
 
@@ -506,9 +452,7 @@ export function DemoManagementDashboard() {
               <Textarea
                 placeholder="Add a personalized message for your prospect..."
                 value={shareForm.customMessage}
-                onChange={(e) =>
-                  setShareForm({ ...shareForm, customMessage: e.target.value })
-                }
+                onChange={(e) => setShareForm({ ...shareForm, customMessage: e.target.value })}
                 rows={3}
               />
             </div>
@@ -531,18 +475,13 @@ export function DemoManagementDashboard() {
           </div>
 
           <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setShowShareDialog(false)}
-            >
+            <Button variant="outline" onClick={() => setShowShareDialog(false)}>
               Cancel
             </Button>
             <Button
               onClick={handleShare}
               disabled={
-                !shareForm.prospectName ||
-                !shareForm.prospectEmail ||
-                shareDemoMutation.isPending
+                !shareForm.prospectName || !shareForm.prospectEmail || shareDemoMutation.isPending
               }
             >
               <Share2 className="mr-2 h-4 w-4" />
@@ -557,9 +496,7 @@ export function DemoManagementDashboard() {
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Demo Analytics</DialogTitle>
-            <DialogDescription>
-              {selectedDemo?.demoName}
-            </DialogDescription>
+            <DialogDescription>{selectedDemo?.demoName}</DialogDescription>
           </DialogHeader>
 
           {selectedDemo && (
@@ -568,25 +505,19 @@ export function DemoManagementDashboard() {
               <div className="grid grid-cols-3 gap-4">
                 <div className="text-center p-4 border rounded-lg">
                   <div className="text-3xl font-bold">{selectedDemo.viewCount}</div>
-                  <div className="text-sm text-muted-foreground mt-1">
-                    Total Views
-                  </div>
+                  <div className="text-sm text-muted-foreground mt-1">Total Views</div>
                 </div>
                 <div className="text-center p-4 border rounded-lg">
                   <div className="text-3xl font-bold">
                     {Math.round(selectedDemo.totalTimeSpentSeconds / 60)}m
                   </div>
-                  <div className="text-sm text-muted-foreground mt-1">
-                    Time Spent
-                  </div>
+                  <div className="text-sm text-muted-foreground mt-1">Time Spent</div>
                 </div>
                 <div className="text-center p-4 border rounded-lg">
                   <div className="text-3xl font-bold">
                     {selectedDemo.sharedWithEmails?.length || 0}
                   </div>
-                  <div className="text-sm text-muted-foreground mt-1">
-                    Prospects
-                  </div>
+                  <div className="text-sm text-muted-foreground mt-1">Prospects</div>
                 </div>
               </div>
 
@@ -621,10 +552,7 @@ export function DemoManagementDashboard() {
                   <div className="text-sm text-muted-foreground mt-1">
                     Reset {selectedDemo.resetCount} time(s)
                     {selectedDemo.lastResetAt &&
-                      ` (last: ${format(
-                        new Date(selectedDemo.lastResetAt),
-                        "MMM d, yyyy"
-                      )})`}
+                      ` (last: ${format(new Date(selectedDemo.lastResetAt), "MMM d, yyyy")})`}
                   </div>
                 </div>
               )}

@@ -14,7 +14,7 @@ interface AgentIAM {
 
 /**
  * SecOps Engineer Agent ("The Hardener")
- * 
+ *
  * Root of Trust for HALOGATE Agent Identity and Least Privilege.
  * Manages Drizzle dry-runs and Shadow Migrations.
  */
@@ -27,7 +27,7 @@ class SecOpsAgent {
 
   private initialize() {
     logger.info("[SecOpsAgent] Root of Trust Initialized.");
-    
+
     // Default system agent roles
     this.assignRole("sentinel", "AUDIT_ONLY");
     this.assignRole("diplomat", "READ_WRITE");
@@ -61,7 +61,10 @@ class SecOpsAgent {
   /**
    * Verifies if an agent has permission to perform an action
    */
-  public verifyPrivilege(agentId: string, actionGroup: "METADATA" | "DATA_WRITE" | "SECURITY"): boolean {
+  public verifyPrivilege(
+    agentId: string,
+    actionGroup: "METADATA" | "DATA_WRITE" | "SECURITY",
+  ): boolean {
     const iam = this.agentTrustRegistry.get(agentId);
     if (!iam || iam.status === "suspended") return false;
 
@@ -85,12 +88,12 @@ class SecOpsAgent {
    */
   public async validateMigration(sql: string): Promise<{ valid: boolean; report: string }> {
     logger.info("[SecOpsAgent] Running Shadow Migration Validation...");
-    
+
     // In a real 2026 environment, this would call 'drizzle-kit push --preview'
     // or run the SQL in a temporary Neon branch with global check constraints.
-    
+
     const rlsKeywords = ["ALTER TABLE", "ENABLE ROW LEVEL SECURITY", "POLICY"];
-    const containsRLSMod = rlsKeywords.some(kw => sql.toUpperCase().includes(kw));
+    const containsRLSMod = rlsKeywords.some((kw) => sql.toUpperCase().includes(kw));
 
     if (containsRLSMod) {
       return {
@@ -109,8 +112,8 @@ class SecOpsAgent {
    * Signs a security approval artifact
    */
   public async signApproval(action: string, metadata: any): Promise<string> {
-    const signature = `SIG_SECOPS_${Date.now()}_${crypto.randomBytes(6).toString('hex')}`;
-    
+    const signature = `SIG_SECOPS_${Date.now()}_${crypto.randomBytes(6).toString("hex")}`;
+
     await db.insert(auditLogs).values({
       action: "SECOPS_APPROVAL",
       resourceType: "SECURITY_PROTOCOL",

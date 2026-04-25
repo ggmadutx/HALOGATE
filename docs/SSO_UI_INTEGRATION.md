@@ -10,6 +10,7 @@
 ## OVERVIEW
 
 The SSO UI integration provides a user-friendly login page that allows users to choose between:
+
 1. **Traditional Login** - Existing Replit OIDC session-based authentication
 2. **Enterprise SSO** - New AWS Cognito + SAML federation for enterprise customers
 
@@ -22,6 +23,7 @@ This closes Gap #1 (HIGH PRIORITY) identified in the portal ecosystem audit.
 ### Files Created/Modified
 
 #### New Files
+
 1. **`client/src/pages/Login.tsx`** (280 lines)
    - Dual-tab login interface (Standard vs Enterprise SSO)
    - Organization identifier input
@@ -29,6 +31,7 @@ This closes Gap #1 (HIGH PRIORITY) identified in the portal ecosystem audit.
    - Automatic redirect to appropriate auth system
 
 #### Modified Files
+
 2. **`client/src/App.tsx`**
    - Added Login component import
    - Added `/login` route to PublicRouter
@@ -133,6 +136,7 @@ const [error, setError] = useState("");
 ### API Integration
 
 #### Check SSO Status
+
 ```typescript
 GET /api/auth/sso/status/:orgId
 
@@ -145,6 +149,7 @@ Response:
 ```
 
 #### Initiate SSO Login
+
 ```typescript
 GET /api/auth/sso/login/:orgId
 
@@ -154,6 +159,7 @@ Behavior:
 ```
 
 #### SSO Callback
+
 ```typescript
 POST /api/auth/sso/callback
 
@@ -177,13 +183,13 @@ Behavior:
 
 The dual authentication system strategy is documented in `DUAL_AUTH_STRATEGY.md`. Key points:
 
-| Aspect | OLD System (Replit OIDC) | NEW System (Cognito + SAML) |
-|--------|--------------------------|------------------------------|
+| Aspect        | OLD System (Replit OIDC)                     | NEW System (Cognito + SAML)      |
+| ------------- | -------------------------------------------- | -------------------------------- |
 | **Endpoints** | `/api/login`, `/api/callback`, `/api/logout` | `/api/auth/*`, `/api/auth/sso/*` |
-| **Login UI** | Server-side redirect (no UI) | `/login` page (new) |
-| **Session** | Express sessions in PostgreSQL | JWT tokens in cookies |
-| **Users** | All existing customers | Enterprise SSO customers |
-| **Status** | ✅ Production | ✅ Production |
+| **Login UI**  | Server-side redirect (no UI)                 | `/login` page (new)              |
+| **Session**   | Express sessions in PostgreSQL               | JWT tokens in cookies            |
+| **Users**     | All existing customers                       | Enterprise SSO customers         |
+| **Status**    | ✅ Production                                | ✅ Production                    |
 
 **Decision:** Both systems coexist indefinitely. No migration required.
 
@@ -192,6 +198,7 @@ The dual authentication system strategy is documented in `DUAL_AUTH_STRATEGY.md`
 ## ROUTING CHANGES
 
 ### Before
+
 ```typescript
 // Protected routes redirected directly to OLD system
 window.location.href = "/api/login";
@@ -200,6 +207,7 @@ window.location.href = "/api/login";
 ```
 
 ### After
+
 ```typescript
 // Protected routes redirect to new Login page
 window.location.href = "/login";
@@ -209,6 +217,7 @@ window.location.href = "/login";
 ```
 
 ### Updated Redirects
+
 - `client/src/App.tsx` - 5 locations
 - `client/src/pages/Landing.tsx` - 2 locations
 - `client/src/pages/*.tsx` - 23 marketing pages
@@ -266,17 +275,20 @@ window.location.href = "/login";
 ### Client-Side Errors
 
 1. **Empty Organization Identifier**
+
    ```
    Error: "Please enter your organization identifier"
    ```
 
 2. **Organization Not Found**
+
    ```
    Error: "Organization not found or SSO not configured"
    Status: 404 from API
    ```
 
 3. **SSO Not Enabled**
+
    ```
    Error: "SSO is not enabled for this organization.
            Please use traditional login."
@@ -298,6 +310,7 @@ Handled by backend at `/api/auth/sso/*` endpoints. See `SAML_FEDERATION_GUIDE.md
 ### Manual Testing Checklist
 
 #### Traditional Login Flow
+
 - [ ] Visit `/login` page
 - [ ] Verify "Standard" tab is active by default
 - [ ] Click "Continue to Login" button
@@ -306,6 +319,7 @@ Handled by backend at `/api/auth/sso/*` endpoints. See `SAML_FEDERATION_GUIDE.md
 - [ ] Verify returned to intended destination
 
 #### SSO Login Flow - Happy Path
+
 - [ ] Visit `/login` page
 - [ ] Click "Enterprise SSO" tab
 - [ ] Enter valid organization identifier
@@ -316,12 +330,14 @@ Handled by backend at `/api/auth/sso/*` endpoints. See `SAML_FEDERATION_GUIDE.md
 - [ ] Verify returned to app with session
 
 #### SSO Login Flow - Error Cases
+
 - [ ] Enter empty org identifier → Shows error
 - [ ] Enter non-existent org → Shows 404 error
 - [ ] Enter org without SSO → Shows "not enabled" error
 - [ ] Network failure → Shows generic error
 
 #### Protected Routes
+
 - [ ] Visit protected route while logged out
 - [ ] Verify redirected to `/login`
 - [ ] Verify return URL preserved
@@ -329,6 +345,7 @@ Handled by backend at `/api/auth/sso/*` endpoints. See `SAML_FEDERATION_GUIDE.md
 - [ ] Verify returned to protected route
 
 #### Marketing Pages
+
 - [ ] Click "Sign In" button on landing page
 - [ ] Verify redirected to `/login`
 - [ ] Repeat for multiple marketing pages
@@ -338,15 +355,15 @@ Handled by backend at `/api/auth/sso/*` endpoints. See `SAML_FEDERATION_GUIDE.md
 No automated tests created yet. Recommended additions:
 
 ```typescript
-describe('Login Page', () => {
-  it('should render login page with tabs');
-  it('should switch between Standard and SSO tabs');
-  it('should validate org identifier input');
-  it('should check SSO status on submit');
-  it('should redirect to traditional login');
-  it('should redirect to SSO login');
-  it('should handle SSO errors gracefully');
-  it('should preserve return URL');
+describe("Login Page", () => {
+  it("should render login page with tabs");
+  it("should switch between Standard and SSO tabs");
+  it("should validate org identifier input");
+  it("should check SSO status on submit");
+  it("should redirect to traditional login");
+  it("should redirect to SSO login");
+  it("should handle SSO errors gracefully");
+  it("should preserve return URL");
 });
 ```
 
@@ -370,6 +387,7 @@ describe('Login Page', () => {
 ### Deployment Steps
 
 1. **Backend Verification**
+
    ```bash
    # Verify SSO endpoints exist
    grep -r "router.get.*sso/status" server/auth/ssoRoutes.ts
@@ -378,12 +396,14 @@ describe('Login Page', () => {
    ```
 
 2. **Database Verification**
+
    ```sql
    -- Verify SAML connections table exists
    SELECT COUNT(*) FROM saml_connections;
    ```
 
 3. **Frontend Build**
+
    ```bash
    npm run build
    ```
@@ -406,6 +426,7 @@ describe('Login Page', () => {
 ### For Platform Admins
 
 No additional configuration required. SSO UI automatically detects:
+
 - Available authentication methods
 - Organization SSO status
 - Return URLs from session storage
@@ -480,20 +501,20 @@ Recommended tracking:
 
 ```typescript
 // Page view
-analytics.track('Login Page Viewed');
+analytics.track("Login Page Viewed");
 
 // Tab selection
-analytics.track('Login Method Selected', { method: 'sso' | 'traditional' });
+analytics.track("Login Method Selected", { method: "sso" | "traditional" });
 
 // SSO status check
-analytics.track('SSO Status Checked', {
+analytics.track("SSO Status Checked", {
   orgId,
   enabled: boolean,
-  success: boolean
+  success: boolean,
 });
 
 // Login initiated
-analytics.track('Login Initiated', { method: 'sso' | 'traditional' });
+analytics.track("Login Initiated", { method: "sso" | "traditional" });
 ```
 
 ---
@@ -505,6 +526,7 @@ analytics.track('Login Initiated', { method: 'sso' | 'traditional' });
 **Symptoms:** Redirected directly to `/api/login`
 **Diagnosis:** Old code not updated
 **Fix:**
+
 ```bash
 # Check for remaining /api/login redirects
 grep -r "window.location.*=.*\"/api/login\"" client/src
@@ -518,6 +540,7 @@ grep -r "href=\"/api/login\"" client/src
 **Symptoms:** All org identifiers show "not found"
 **Diagnosis:** SSO routes not registered or org ID format wrong
 **Fix:**
+
 ```typescript
 // Check server/index.ts
 app.use('/api/auth/sso', ssoRoutes);
@@ -531,6 +554,7 @@ SELECT org_profile_id FROM saml_connections WHERE enabled = true;
 **Symptoms:** Redirected to IdP but not logged in after callback
 **Diagnosis:** Callback endpoint failing, SAML validation failing
 **Fix:**
+
 ```bash
 # Check server logs
 grep "SSO.*callback" logs/server.log
@@ -544,6 +568,7 @@ SELECT * FROM saml_connections WHERE org_profile_id = 'ORG_ID';
 **Symptoms:** Always redirected to home after SSO login
 **Diagnosis:** RelayState not being passed through SAML flow
 **Fix:**
+
 ```typescript
 // Check SSO login endpoint passes RelayState
 const returnUrl = sessionStorage.getItem("halogate_return_to");
@@ -586,6 +611,7 @@ const returnUrl = sessionStorage.getItem("halogate_return_to");
 ### Analytics Dashboard Integration
 
 Build admin dashboard for login analytics:
+
 - Login method distribution
 - SSO adoption by organization
 - Failed login attempts
@@ -609,6 +635,7 @@ See Gap #2 in `PORTAL_ECOSYSTEM_MAP.md`.
 ## CHANGELOG
 
 ### Version 1.0 (2026-01-24)
+
 - ✅ Created Login.tsx component with dual-tab interface
 - ✅ Added /login route to App.tsx
 - ✅ Updated 31+ redirect locations across codebase
@@ -627,18 +654,21 @@ See Gap #2 in `PORTAL_ECOSYSTEM_MAP.md`.
 The SSO UI integration is **complete and production-ready**. Key achievements:
 
 ✅ **User Experience**
+
 - Clean, intuitive login page
 - Clear choice between auth methods
 - Real-time SSO status checking
 - Comprehensive error handling
 
 ✅ **Technical Implementation**
+
 - Minimal changes to existing code
 - No breaking changes to OLD auth system
 - Coexistence with traditional login
 - Full SSO flow integration
 
 ✅ **Gap Closure**
+
 - Resolves Gap #1 (HIGH PRIORITY) from portal audit
 - Enables enterprise SSO adoption
 - Maintains backward compatibility

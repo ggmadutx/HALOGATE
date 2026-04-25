@@ -19,6 +19,7 @@
 ## Critical Fixes (Priority 1 - Day 1)
 
 ### Fix #1: requireRole Middleware Authentication Check
+
 **Time:** 30 minutes
 **File:** `server/routes.ts` (line ~450)
 
@@ -29,6 +30,7 @@
 - [ ] Save file
 
 **Test:**
+
 ```bash
 # Test 1: Unauthenticated access blocked
 curl http://localhost:5000/api/policies
@@ -46,6 +48,7 @@ curl http://localhost:5000/api/policies
 ---
 
 ### Fix #2: requirePlatformRole Middleware Authentication Check
+
 **Time:** 15 minutes
 **File:** `server/routes.ts` (line ~472)
 
@@ -56,6 +59,7 @@ curl http://localhost:5000/api/policies
 - [ ] Save file
 
 **Test:**
+
 ```bash
 # Test platform endpoint requires auth
 curl http://localhost:5000/api/platform/tenants
@@ -67,6 +71,7 @@ curl http://localhost:5000/api/platform/tenants
 ---
 
 ### Fix #3: Create Tier Validation Middleware
+
 **Time:** 15 minutes
 **File:** NEW - `server/middleware/tierValidation.ts`
 
@@ -76,10 +81,16 @@ curl http://localhost:5000/api/platform/tenants
 - [ ] Save file
 
 **Content:**
+
 ```typescript
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import { getOrCreateSubscription } from "../entitlements";
-import { isRoleAvailableForTier, getMinimumTierForRole, type SubscriptionTier, type UserRole } from "@shared/schema";
+import {
+  isRoleAvailableForTier,
+  getMinimumTierForRole,
+  type SubscriptionTier,
+  type UserRole,
+} from "@shared/schema";
 
 export function requireTierForRole(): RequestHandler {
   return async (req: Request, res: Response, next: NextFunction) => {
@@ -87,7 +98,7 @@ export function requireTierForRole(): RequestHandler {
     if (!dbUser?.role || !dbUser?.orgProfileId) {
       return next();
     }
-    if (dbUser.role === 'halogate_admin' || dbUser.role === 'halogate_support') {
+    if (dbUser.role === "halogate_admin" || dbUser.role === "halogate_support") {
       return next();
     }
     try {
@@ -101,7 +112,7 @@ export function requireTierForRole(): RequestHandler {
           upgradeRequired: true,
           currentTier: tier,
           minimumTier: getMinimumTierForRole(userRole),
-          upgradeUrl: "/billing/upgrade"
+          upgradeUrl: "/billing/upgrade",
         });
       }
       next();
@@ -119,6 +130,7 @@ export function requireTierForRole(): RequestHandler {
 ---
 
 ### Fix #4: Apply Tier Validation Globally
+
 **Time:** 15 minutes
 **File:** `server/index.ts` (line ~142)
 
@@ -127,12 +139,14 @@ export function requireTierForRole(): RequestHandler {
 - [ ] Add tier validation import and middleware AFTER `registerRoutes`
 
 **Before:**
+
 ```typescript
 await registerRoutes(httpServer, app);
 app.use(globalTenantIsolationMiddleware);
 ```
 
 **After:**
+
 ```typescript
 app.use(globalTenantIsolationMiddleware);
 await registerRoutes(httpServer, app);
@@ -142,6 +156,7 @@ app.use("/api/*", requireTierForRole());
 ```
 
 **Test:**
+
 ```bash
 # Test tier validation blocks incorrect role-tier combo
 # 1. Create user with DPO role on Essentials tier
@@ -157,6 +172,7 @@ app.use("/api/*", requireTierForRole());
 ## Additional Fixes (Priority 2 - Day 2)
 
 ### Fix #5: Session Cookie Security
+
 **Time:** 15 minutes
 **File:** `server/replit_integrations/auth/replitAuth.ts` (line ~36)
 
@@ -166,6 +182,7 @@ app.use("/api/*", requireTierForRole());
 - [ ] Add domain configuration
 
 **Before:**
+
 ```typescript
 cookie: {
   httpOnly: true,
@@ -175,6 +192,7 @@ cookie: {
 ```
 
 **After:**
+
 ```typescript
 cookie: {
   httpOnly: true,
@@ -186,6 +204,7 @@ cookie: {
 ```
 
 **Test:**
+
 ```bash
 # In development: cookies work without HTTPS
 # In production: cookies require HTTPS
@@ -199,6 +218,7 @@ cookie: {
 ---
 
 ### Fix #6: Secure Capacity Endpoints
+
 **Time:** 30 minutes
 **File:** `server/routes.ts` (lines ~1578-1608)
 
@@ -207,6 +227,7 @@ cookie: {
 - [ ] Add `requirePlatformRole("halogate_admin")` to each
 
 **Example:**
+
 ```typescript
 // Before
 app.get("/api/capacity/circuit-breakers", async (req, res) => {
@@ -221,6 +242,7 @@ app.get("/api/capacity/circuit-breakers", isAuthenticated, requirePlatformRole("
 - [ ] `/api/capacity/load-tests` secured
 
 **Test:**
+
 ```bash
 # Test non-admin cannot access
 curl http://localhost:5000/api/capacity/circuit-breakers
@@ -234,12 +256,14 @@ curl http://localhost:5000/api/capacity/circuit-breakers
 ## Testing Phase
 
 ### Unit Tests
+
 - [ ] Authentication middleware tests pass
 - [ ] Role validation tests pass
 - [ ] Tier validation tests pass
 - [ ] Session management tests pass
 
 ### Integration Tests
+
 - [ ] Login flow works
 - [ ] Logout flow works
 - [ ] Deactivated users blocked
@@ -249,6 +273,7 @@ curl http://localhost:5000/api/capacity/circuit-breakers
 - [ ] CSRF protection works
 
 ### Manual Testing
+
 - [ ] Create test users for each role
 - [ ] Test each role against their allowed endpoints
 - [ ] Test tier restrictions
@@ -285,6 +310,7 @@ curl http://localhost:5000/api/capacity/circuit-breakers
 ## Production Deployment
 
 ### Pre-Deploy
+
 - [ ] All staging tests passed
 - [ ] Rollback plan documented
 - [ ] Team notified of deployment
@@ -292,6 +318,7 @@ curl http://localhost:5000/api/capacity/circuit-breakers
 - [ ] Database backup completed
 
 ### Deploy
+
 - [ ] Deploy code to production
 - [ ] Verify deployment successful
 - [ ] Run smoke tests
@@ -300,6 +327,7 @@ curl http://localhost:5000/api/capacity/circuit-breakers
 - [ ] Check for any 403/401 spikes
 
 ### Post-Deploy (First 24 hours)
+
 - [ ] Monitor error logs continuously
 - [ ] Check authentication success rate
 - [ ] Verify no legitimate users blocked
@@ -340,6 +368,7 @@ curl http://localhost:5000/api/capacity/circuit-breakers
 - [ ] Security monitoring active
 
 ### Metrics to Monitor
+
 - [ ] Authentication success rate: >99%
 - [ ] Authorization error rate: <1%
 - [ ] Session timeout rate: expected baseline
@@ -351,16 +380,19 @@ curl http://localhost:5000/api/capacity/circuit-breakers
 ## Sign-Off
 
 ### Engineering
-- [ ] Engineering Lead: _________________ Date: _______
-- [ ] Developer: _________________ Date: _______
-- [ ] QA Engineer: _________________ Date: _______
+
+- [ ] Engineering Lead: ********\_******** Date: **\_\_\_**
+- [ ] Developer: ********\_******** Date: **\_\_\_**
+- [ ] QA Engineer: ********\_******** Date: **\_\_\_**
 
 ### Security
-- [ ] Security Lead: _________________ Date: _______
-- [ ] CTO: _________________ Date: _______
+
+- [ ] Security Lead: ********\_******** Date: **\_\_\_**
+- [ ] CTO: ********\_******** Date: **\_\_\_**
 
 ### Compliance
-- [ ] Compliance Officer: _________________ Date: _______
+
+- [ ] Compliance Officer: ********\_******** Date: **\_\_\_**
 
 ---
 
@@ -372,6 +404,7 @@ curl http://localhost:5000/api/capacity/circuit-breakers
    - [ ] Performance degradation
 
 2. **Execute Rollback** (within 5 minutes)
+
    ```bash
    git revert <commit-hash>
    npm run build

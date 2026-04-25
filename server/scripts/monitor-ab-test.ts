@@ -97,8 +97,8 @@ async function fetchActiveVersions(templateName: string): Promise<any[]> {
     .where(
       and(
         eq(aiPromptTemplates.templateName, templateName),
-        sql`${aiPromptTemplates.trafficPercentage} > 0`
-      )
+        sql`${aiPromptTemplates.trafficPercentage} > 0`,
+      ),
     )
     .orderBy(aiPromptTemplates.version);
 }
@@ -111,7 +111,7 @@ async function fetchVersionMetrics(
   version: string,
   lookbackDays: number,
   trafficPercentage: number,
-  status: string
+  status: string,
 ): Promise<ABTestMetrics> {
   const lookbackDate = new Date();
   lookbackDate.setDate(lookbackDate.getDate() - lookbackDays);
@@ -134,8 +134,8 @@ async function fetchVersionMetrics(
       and(
         eq(aiGenerationHistory.templateName, templateName),
         eq(aiGenerationHistory.templateVersion, version),
-        gte(aiGenerationHistory.createdAt, lookbackDate)
-      )
+        gte(aiGenerationHistory.createdAt, lookbackDate),
+      ),
     );
 
   // Fetch feedback metrics
@@ -152,22 +152,21 @@ async function fetchVersionMetrics(
       `,
     })
     .from(aiContentFeedback)
-    .innerJoin(
-      aiGenerationHistory,
-      eq(aiContentFeedback.generationId, aiGenerationHistory.id)
-    )
+    .innerJoin(aiGenerationHistory, eq(aiContentFeedback.generationId, aiGenerationHistory.id))
     .where(
       and(
         eq(aiGenerationHistory.templateName, templateName),
         eq(aiGenerationHistory.templateVersion, version),
-        gte(aiGenerationHistory.createdAt, lookbackDate)
-      )
+        gte(aiGenerationHistory.createdAt, lookbackDate),
+      ),
     );
 
   // Calculate days active
   let daysActive = 0;
   if (generationMetrics.firstGenerationDate && generationMetrics.lastGenerationDate) {
-    const diffTime = generationMetrics.lastGenerationDate.getTime() - generationMetrics.firstGenerationDate.getTime();
+    const diffTime =
+      generationMetrics.lastGenerationDate.getTime() -
+      generationMetrics.firstGenerationDate.getTime();
     daysActive = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
   }
 
@@ -193,7 +192,7 @@ async function fetchVersionMetrics(
  */
 function calculateSignificance(
   control: ABTestMetrics,
-  test: ABTestMetrics
+  test: ABTestMetrics,
 ): {
   ratingSignificant: boolean;
   costSignificant: boolean;
@@ -204,8 +203,7 @@ function calculateSignificance(
   const Z_CRITICAL = 1.96; // 95% confidence
 
   const sampleSizeAdequate =
-    control.generationCount >= MIN_SAMPLE_SIZE &&
-    test.generationCount >= MIN_SAMPLE_SIZE;
+    control.generationCount >= MIN_SAMPLE_SIZE && test.generationCount >= MIN_SAMPLE_SIZE;
 
   // Simple significance checks (simplified Z-test approximation)
   // In production, use proper statistical library
@@ -242,26 +240,42 @@ function displayDashboard(
   templateName: string,
   control: ABTestMetrics,
   test: ABTestMetrics,
-  lookbackDays: number
+  lookbackDays: number,
 ) {
-  logger.info(`\n${colors.bright}${colors.blue}═══════════════════════════════════════════════════════════${colors.reset}`);
-  logger.info(`${colors.bright}${colors.blue}        A/B Test Daily Monitor - ${templateName}${colors.reset}`);
-  logger.info(`${colors.bright}${colors.blue}═══════════════════════════════════════════════════════════${colors.reset}\n`);
+  logger.info(
+    `\n${colors.bright}${colors.blue}═══════════════════════════════════════════════════════════${colors.reset}`,
+  );
+  logger.info(
+    `${colors.bright}${colors.blue}        A/B Test Daily Monitor - ${templateName}${colors.reset}`,
+  );
+  logger.info(
+    `${colors.bright}${colors.blue}═══════════════════════════════════════════════════════════${colors.reset}\n`,
+  );
 
   logger.info(`${colors.bright}Period:${colors.reset} Last ${lookbackDays} days`);
-  logger.info(`${colors.bright}Report Date:${colors.reset} ${new Date().toISOString().split("T")[0]}\n`);
+  logger.info(
+    `${colors.bright}Report Date:${colors.reset} ${new Date().toISOString().split("T")[0]}\n`,
+  );
 
   // Traffic split
   logger.info(`${colors.bright}${colors.cyan}Traffic Split:${colors.reset}`);
-  logger.info(`  Control v${control.version}: ${colors.green}${control.trafficPercentage}%${colors.reset} (${control.status})`);
-  logger.info(`  Test v${test.version}:    ${colors.yellow}${test.trafficPercentage}%${colors.reset} (${test.status})\n`);
+  logger.info(
+    `  Control v${control.version}: ${colors.green}${control.trafficPercentage}%${colors.reset} (${control.status})`,
+  );
+  logger.info(
+    `  Test v${test.version}:    ${colors.yellow}${test.trafficPercentage}%${colors.reset} (${test.status})\n`,
+  );
 
   // Sample sizes
   logger.info(`${colors.bright}${colors.cyan}Sample Sizes:${colors.reset}`);
   const controlColor = control.generationCount >= 100 ? colors.green : colors.yellow;
   const testColor = test.generationCount >= 100 ? colors.green : colors.yellow;
-  logger.info(`  Control: ${controlColor}${control.generationCount.toLocaleString()}${colors.reset} generations`);
-  logger.info(`  Test:    ${testColor}${test.generationCount.toLocaleString()}${colors.reset} generations`);
+  logger.info(
+    `  Control: ${controlColor}${control.generationCount.toLocaleString()}${colors.reset} generations`,
+  );
+  logger.info(
+    `  Test:    ${testColor}${test.generationCount.toLocaleString()}${colors.reset} generations`,
+  );
   logger.info(`  ${colors.bright}Target:${colors.reset} 1,000+ per version over 7+ days\n`);
 
   // Days active
@@ -273,42 +287,50 @@ function displayDashboard(
   logger.info(`${colors.bright}${colors.cyan}Metrics Comparison:${colors.reset}\n`);
 
   // Rating
-  const ratingDiff =
-    control.avgRating && test.avgRating ? test.avgRating - control.avgRating : 0;
-  const ratingColor = ratingDiff > 0.1 ? colors.green : ratingDiff < -0.1 ? colors.red : colors.yellow;
+  const ratingDiff = control.avgRating && test.avgRating ? test.avgRating - control.avgRating : 0;
+  const ratingColor =
+    ratingDiff > 0.1 ? colors.green : ratingDiff < -0.1 ? colors.red : colors.yellow;
   logger.info(`  ${colors.bright}Average Rating:${colors.reset}`);
   logger.info(`    Control: ${control.avgRating?.toFixed(2) || "N/A"}`);
   logger.info(`    Test:    ${test.avgRating?.toFixed(2) || "N/A"}`);
   if (control.avgRating && test.avgRating) {
     const ratingChange = ratingDiff > 0 ? "+" : "";
-    logger.info(`    Difference: ${ratingColor}${ratingChange}${ratingDiff.toFixed(2)} (${((ratingDiff / control.avgRating) * 100).toFixed(1)}%)${colors.reset}`);
+    logger.info(
+      `    Difference: ${ratingColor}${ratingChange}${ratingDiff.toFixed(2)} (${((ratingDiff / control.avgRating) * 100).toFixed(1)}%)${colors.reset}`,
+    );
   }
   logger.info();
 
   // Cost
   const costDiff = control.avgCost && test.avgCost ? test.avgCost - control.avgCost : 0;
-  const costColor = costDiff < -0.0001 ? colors.green : costDiff > 0.0001 ? colors.red : colors.yellow;
+  const costColor =
+    costDiff < -0.0001 ? colors.green : costDiff > 0.0001 ? colors.red : colors.yellow;
   logger.info(`  ${colors.bright}Average Cost:${colors.reset}`);
   logger.info(`    Control: $${control.avgCost?.toFixed(4) || "N/A"}`);
   logger.info(`    Test:    $${test.avgCost?.toFixed(4) || "N/A"}`);
   if (control.avgCost && test.avgCost) {
     const costChange = costDiff > 0 ? "+" : "";
     const costPctChange = ((costDiff / control.avgCost) * 100).toFixed(1);
-    logger.info(`    Difference: ${costColor}${costChange}$${costDiff.toFixed(4)} (${costChange}${costPctChange}%)${colors.reset}`);
+    logger.info(
+      `    Difference: ${costColor}${costChange}$${costDiff.toFixed(4)} (${costChange}${costPctChange}%)${colors.reset}`,
+    );
   }
   logger.info();
 
   // Latency
   const latencyDiff =
     control.avgLatency && test.avgLatency ? test.avgLatency - control.avgLatency : 0;
-  const latencyColor = latencyDiff < -100 ? colors.green : latencyDiff > 100 ? colors.red : colors.yellow;
+  const latencyColor =
+    latencyDiff < -100 ? colors.green : latencyDiff > 100 ? colors.red : colors.yellow;
   logger.info(`  ${colors.bright}Average Latency:${colors.reset}`);
   logger.info(`    Control: ${control.avgLatency?.toFixed(0) || "N/A"}ms`);
   logger.info(`    Test:    ${test.avgLatency?.toFixed(0) || "N/A"}ms`);
   if (control.avgLatency && test.avgLatency) {
     const latencyChange = latencyDiff > 0 ? "+" : "";
     const latencyPctChange = ((latencyDiff / control.avgLatency) * 100).toFixed(1);
-    logger.info(`    Difference: ${latencyColor}${latencyChange}${latencyDiff.toFixed(0)}ms (${latencyChange}${latencyPctChange}%)${colors.reset}`);
+    logger.info(
+      `    Difference: ${latencyColor}${latencyChange}${latencyDiff.toFixed(0)}ms (${latencyChange}${latencyPctChange}%)${colors.reset}`,
+    );
   }
   logger.info();
 
@@ -339,16 +361,24 @@ function displaySignificance(control: ABTestMetrics, test: ABTestMetrics) {
   logger.info(`${colors.bright}${colors.cyan}Statistical Significance:${colors.reset}\n`);
 
   if (!significance.sampleSizeAdequate) {
-    logger.info(`  ${colors.yellow}⚠️  Sample size not yet adequate for statistical significance${colors.reset}`);
+    logger.info(
+      `  ${colors.yellow}⚠️  Sample size not yet adequate for statistical significance${colors.reset}`,
+    );
     logger.info(`  ${colors.yellow}   Collect at least 100 samples per version${colors.reset}\n`);
     return;
   }
 
   logger.info(`  Sample Size: ${colors.green}✓ Adequate${colors.reset} (100+ per version)\n`);
 
-  logger.info(`  Rating Difference:  ${significance.ratingSignificant ? colors.green + "✓ Significant" : colors.yellow + "○ Not significant"}${colors.reset}`);
-  logger.info(`  Cost Difference:    ${significance.costSignificant ? colors.green + "✓ Significant" : colors.yellow + "○ Not significant"}${colors.reset}`);
-  logger.info(`  Latency Difference: ${significance.latencySignificant ? colors.green + "✓ Significant" : colors.yellow + "○ Not significant"}${colors.reset}\n`);
+  logger.info(
+    `  Rating Difference:  ${significance.ratingSignificant ? colors.green + "✓ Significant" : colors.yellow + "○ Not significant"}${colors.reset}`,
+  );
+  logger.info(
+    `  Cost Difference:    ${significance.costSignificant ? colors.green + "✓ Significant" : colors.yellow + "○ Not significant"}${colors.reset}`,
+  );
+  logger.info(
+    `  Latency Difference: ${significance.latencySignificant ? colors.green + "✓ Significant" : colors.yellow + "○ Not significant"}${colors.reset}\n`,
+  );
 }
 
 /**
@@ -359,53 +389,67 @@ function generateRecommendation(control: ABTestMetrics, test: ABTestMetrics): st
   const MIN_DAYS = 7;
 
   // Check if test is ready for decision
-  const hasEnoughSamples = control.generationCount >= MIN_GENERATIONS && test.generationCount >= MIN_GENERATIONS;
+  const hasEnoughSamples =
+    control.generationCount >= MIN_GENERATIONS && test.generationCount >= MIN_GENERATIONS;
   const hasEnoughDays = control.daysActive >= MIN_DAYS && test.daysActive >= MIN_DAYS;
 
   if (!hasEnoughSamples || !hasEnoughDays) {
     const daysRemaining = Math.max(0, MIN_DAYS - Math.min(control.daysActive, test.daysActive));
     const samplesRemaining = Math.max(
       0,
-      MIN_GENERATIONS - Math.min(control.generationCount, test.generationCount)
+      MIN_GENERATIONS - Math.min(control.generationCount, test.generationCount),
     );
 
-    return `${colors.yellow}⏳ CONTINUE TESTING${colors.reset}\n\n` +
+    return (
+      `${colors.yellow}⏳ CONTINUE TESTING${colors.reset}\n\n` +
       `  The A/B test needs more time and data:\n` +
       `  • Days remaining: ${daysRemaining > 0 ? daysRemaining + " days" : colors.green + "✓ Met" + colors.reset}\n` +
       `  • Samples needed: ${samplesRemaining > 0 ? samplesRemaining.toLocaleString() + " more" : colors.green + "✓ Met" + colors.reset}\n\n` +
-      `  ${colors.bright}Action:${colors.reset} Continue monitoring. Check back tomorrow.`;
+      `  ${colors.bright}Action:${colors.reset} Continue monitoring. Check back tomorrow.`
+    );
   }
 
   // Calculate weighted score (same as analysis script)
   const ratingDiff = (test.avgRating || 0) - (control.avgRating || 0);
-  const costDiff = control.avgCost && test.avgCost ? ((control.avgCost - test.avgCost) / control.avgCost) * 100 : 0;
-  const latencyDiff = control.avgLatency && test.avgLatency ? ((control.avgLatency - test.avgLatency) / control.avgLatency) * 100 : 0;
+  const costDiff =
+    control.avgCost && test.avgCost
+      ? ((control.avgCost - test.avgCost) / control.avgCost) * 100
+      : 0;
+  const latencyDiff =
+    control.avgLatency && test.avgLatency
+      ? ((control.avgLatency - test.avgLatency) / control.avgLatency) * 100
+      : 0;
   const feedbackDiff = test.positiveFeedbackRate - control.positiveFeedbackRate;
 
-  const weightedScore =
-    ratingDiff * 0.4 + costDiff * 0.3 + latencyDiff * 0.2 + feedbackDiff * 0.1;
+  const weightedScore = ratingDiff * 0.4 + costDiff * 0.3 + latencyDiff * 0.2 + feedbackDiff * 0.1;
 
   // Determine recommendation
   if (weightedScore > 5) {
-    return `${colors.green}${colors.bright}✅ PROMOTE TEST VERSION${colors.reset}\n\n` +
+    return (
+      `${colors.green}${colors.bright}✅ PROMOTE TEST VERSION${colors.reset}\n\n` +
       `  Test version v${test.version} shows significant improvement!\n` +
       `  Weighted score: ${colors.green}+${weightedScore.toFixed(2)}${colors.reset}\n\n` +
       `  ${colors.bright}Action:${colors.reset} Run analysis script to confirm:\n` +
-      `  ${colors.cyan}npx tsx server/scripts/analyze-ab-test.ts ${control.version} ${test.version}${colors.reset}`;
+      `  ${colors.cyan}npx tsx server/scripts/analyze-ab-test.ts ${control.version} ${test.version}${colors.reset}`
+    );
   } else if (weightedScore < -5) {
-    return `${colors.red}${colors.bright}⛔ ROLLBACK TEST${colors.reset}\n\n` +
+    return (
+      `${colors.red}${colors.bright}⛔ ROLLBACK TEST${colors.reset}\n\n` +
       `  Test version v${test.version} is underperforming.\n` +
       `  Weighted score: ${colors.red}${weightedScore.toFixed(2)}${colors.reset}\n\n` +
       `  ${colors.bright}Action:${colors.reset} Rollback to control version:\n` +
-      `  ${colors.cyan}npx tsx server/scripts/rollback-ab-test.ts ${test.version}${colors.reset}`;
+      `  ${colors.cyan}npx tsx server/scripts/rollback-ab-test.ts ${test.version}${colors.reset}`
+    );
   } else {
-    return `${colors.yellow}⚖️  INCONCLUSIVE${colors.reset}\n\n` +
+    return (
+      `${colors.yellow}⚖️  INCONCLUSIVE${colors.reset}\n\n` +
       `  Test version v${test.version} shows mixed results.\n` +
       `  Weighted score: ${colors.yellow}${weightedScore.toFixed(2)}${colors.reset}\n\n` +
       `  ${colors.bright}Options:${colors.reset}\n` +
       `  1. Continue testing for another week\n` +
       `  2. Keep control version (no significant benefit)\n` +
-      `  3. Review qualitative feedback for insights`;
+      `  3. Review qualitative feedback for insights`
+    );
   }
 }
 
@@ -431,20 +475,30 @@ async function main() {
     const activeVersions = await fetchActiveVersions(templateName);
 
     if (activeVersions.length === 0) {
-      logger.info(`\n${colors.yellow}No active A/B test found for template "${templateName}"${colors.reset}\n`);
+      logger.info(
+        `\n${colors.yellow}No active A/B test found for template "${templateName}"${colors.reset}\n`,
+      );
       logger.info(`To activate an A/B test, run:`);
-      logger.info(`  ${colors.cyan}npx tsx server/scripts/activate-ab-test.ts ${templateName} <control_version> <test_version> <test_percentage>${colors.reset}\n`);
+      logger.info(
+        `  ${colors.cyan}npx tsx server/scripts/activate-ab-test.ts ${templateName} <control_version> <test_version> <test_percentage>${colors.reset}\n`,
+      );
       process.exit(0);
     }
 
     if (activeVersions.length === 1) {
-      logger.info(`\n${colors.yellow}Only one version active for "${templateName}" (no A/B test)${colors.reset}`);
-      logger.info(`  Version: ${activeVersions[0].version} at ${activeVersions[0].trafficPercentage}%\n`);
+      logger.info(
+        `\n${colors.yellow}Only one version active for "${templateName}" (no A/B test)${colors.reset}`,
+      );
+      logger.info(
+        `  Version: ${activeVersions[0].version} at ${activeVersions[0].trafficPercentage}%\n`,
+      );
       process.exit(0);
     }
 
     if (activeVersions.length > 2) {
-      logger.info(`\n${colors.red}Warning: More than 2 versions active (${activeVersions.length})${colors.reset}`);
+      logger.info(
+        `\n${colors.red}Warning: More than 2 versions active (${activeVersions.length})${colors.reset}`,
+      );
       logger.info(`This monitoring tool expects exactly 2 active versions.\n`);
     }
 
@@ -457,7 +511,7 @@ async function main() {
       controlTemplate.version,
       lookbackDays,
       controlTemplate.trafficPercentage,
-      controlTemplate.status
+      controlTemplate.status,
     );
 
     const test = await fetchVersionMetrics(
@@ -465,7 +519,7 @@ async function main() {
       testTemplate.version,
       lookbackDays,
       testTemplate.trafficPercentage,
-      testTemplate.status
+      testTemplate.status,
     );
 
     // Display dashboard
@@ -477,7 +531,9 @@ async function main() {
     // Display recommendation
     displayRecommendation(control, test);
 
-    logger.info(`${colors.bright}${colors.blue}═══════════════════════════════════════════════════════════${colors.reset}\n`);
+    logger.info(
+      `${colors.bright}${colors.blue}═══════════════════════════════════════════════════════════${colors.reset}\n`,
+    );
 
     process.exit(0);
   } catch (error) {

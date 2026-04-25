@@ -26,11 +26,31 @@ export interface PolicyTemplate {
 }
 
 export const DOCUMENT_TYPE_HIERARCHY = {
-  policy: { level: 1, label: "Policy", description: "High-level intent and principles approved by executives" },
-  standard: { level: 2, label: "Standard", description: "Mandatory requirements that support policies" },
-  procedure: { level: 3, label: "Procedure", description: "Step-by-step instructions for implementation" },
-  guideline: { level: 4, label: "Guideline", description: "Recommendations and best practices (optional)" },
-  work_instruction: { level: 5, label: "Work Instruction", description: "Task-level details for specific activities" },
+  policy: {
+    level: 1,
+    label: "Policy",
+    description: "High-level intent and principles approved by executives",
+  },
+  standard: {
+    level: 2,
+    label: "Standard",
+    description: "Mandatory requirements that support policies",
+  },
+  procedure: {
+    level: 3,
+    label: "Procedure",
+    description: "Step-by-step instructions for implementation",
+  },
+  guideline: {
+    level: 4,
+    label: "Guideline",
+    description: "Recommendations and best practices (optional)",
+  },
+  work_instruction: {
+    level: 5,
+    label: "Work Instruction",
+    description: "Task-level details for specific activities",
+  },
 };
 
 export const policyTemplates: PolicyTemplate[] = [
@@ -47,13 +67,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3500,
     complexity: "intermediate",
-    description: "Comprehensive privacy policy template covering data collection, use, sharing, retention, and individual rights. Adaptable for multiple jurisdictions and business types.",
+    description:
+      "Comprehensive privacy policy template covering data collection, use, sharing, retention, and individual rights. Adaptable for multiple jurisdictions and business types.",
     applicableTo: ["All Industries", "B2B", "B2C", "E-Commerce", "SaaS"],
     requiredFor: ["GDPR", "CCPA", "LGPD", "General Compliance"],
     relatedTemplates: ["pol-core-cookie-001", "pol-core-retention-001"],
     downloadCount: 15420,
     rating: 4.8,
-    tags: ["privacy policy", "data protection", "transparency", "notice"]
+    tags: ["privacy policy", "data protection", "transparency", "notice"],
   },
   {
     id: "pol-core-cookie-001",
@@ -67,13 +88,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2200,
     complexity: "intermediate",
-    description: "Detailed cookie policy explaining types of cookies used, purposes, third-party cookies, and user consent mechanisms. Includes cookie table template.",
+    description:
+      "Detailed cookie policy explaining types of cookies used, purposes, third-party cookies, and user consent mechanisms. Includes cookie table template.",
     applicableTo: ["Websites", "Web Applications", "E-Commerce", "Publishers"],
     requiredFor: ["GDPR", "ePrivacy", "CCPA", "UK GDPR"],
     relatedTemplates: ["pol-core-privacy-001", "proc-consent-cookie-001"],
     downloadCount: 12890,
     rating: 4.7,
-    tags: ["cookies", "tracking", "consent", "analytics", "advertising"]
+    tags: ["cookies", "tracking", "consent", "analytics", "advertising"],
   },
   {
     id: "pol-core-retention-001",
@@ -87,13 +109,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2800,
     complexity: "intermediate",
-    description: "Establishes retention periods for all data categories, destruction procedures, legal hold requirements, and retention schedule management.",
+    description:
+      "Establishes retention periods for all data categories, destruction procedures, legal hold requirements, and retention schedule management.",
     applicableTo: ["All Industries", "Enterprise", "SMB"],
     requiredFor: ["GDPR Art. 5(1)(e)", "CCPA", "SOC 2", "ISO 27001"],
     relatedTemplates: ["pol-core-classification-001", "proc-destruction-001"],
     downloadCount: 9870,
     rating: 4.6,
-    tags: ["retention", "destruction", "storage limitation", "legal hold"]
+    tags: ["retention", "destruction", "storage limitation", "legal hold"],
   },
   {
     id: "pol-core-classification-001",
@@ -107,13 +130,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2400,
     complexity: "intermediate",
-    description: "Four-tier classification system (Public, Internal, Confidential, Secret) with handling requirements, labeling standards, and access controls for each level.",
+    description:
+      "Four-tier classification system (Public, Internal, Confidential, Secret) with handling requirements, labeling standards, and access controls for each level.",
     applicableTo: ["Enterprise", "Government", "Healthcare", "Financial Services"],
     requiredFor: ["ISO 27001", "SOC 2", "NIST CSF", "HIPAA"],
     relatedTemplates: ["pol-core-access-001", "pol-core-retention-001"],
     downloadCount: 8540,
     rating: 4.7,
-    tags: ["classification", "data governance", "access control", "labeling"]
+    tags: ["classification", "data governance", "access control", "labeling"],
   },
   {
     id: "pol-core-protection-001",
@@ -127,13 +151,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 15,
     wordCount: 4200,
     complexity: "advanced",
-    description: "Comprehensive data protection framework covering technical and organizational measures, encryption standards, access management, and incident handling.",
+    description:
+      "Comprehensive data protection framework covering technical and organizational measures, encryption standards, access management, and incident handling.",
     applicableTo: ["All Industries", "Enterprise", "SMB"],
     requiredFor: ["GDPR Art. 32", "ISO 27001", "SOC 2", "HIPAA Security Rule"],
     relatedTemplates: ["pol-core-security-001", "pol-core-incident-001"],
     downloadCount: 11230,
     rating: 4.8,
-    tags: ["data protection", "security", "encryption", "access control"]
+    tags: ["data protection", "security", "encryption", "access control"],
   },
   {
     id: "pol-core-website-notice-001",
@@ -147,13 +172,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2600,
     complexity: "basic",
-    description: "User-friendly website privacy notice with layered approach, clear language, and comprehensive coverage of data practices for online visitors.",
+    description:
+      "User-friendly website privacy notice with layered approach, clear language, and comprehensive coverage of data practices for online visitors.",
     applicableTo: ["Websites", "Web Applications", "Landing Pages"],
     requiredFor: ["GDPR", "CCPA", "ePrivacy"],
     relatedTemplates: ["pol-core-cookie-001", "pol-core-mobile-notice-001"],
     downloadCount: 14560,
     rating: 4.6,
-    tags: ["website", "privacy notice", "transparency", "online"]
+    tags: ["website", "privacy notice", "transparency", "online"],
   },
   {
     id: "pol-core-mobile-notice-001",
@@ -167,13 +193,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "Mobile-specific privacy notice covering device permissions, location data, push notifications, analytics SDKs, and app store requirements.",
+    description:
+      "Mobile-specific privacy notice covering device permissions, location data, push notifications, analytics SDKs, and app store requirements.",
     applicableTo: ["Mobile Apps", "iOS", "Android", "Cross-Platform"],
     requiredFor: ["GDPR", "CCPA", "Apple App Store", "Google Play"],
     relatedTemplates: ["pol-core-website-notice-001", "pol-special-location-001"],
     downloadCount: 7890,
     rating: 4.5,
-    tags: ["mobile", "app", "permissions", "location", "SDK"]
+    tags: ["mobile", "app", "permissions", "location", "SDK"],
   },
   {
     id: "pol-core-employee-001",
@@ -187,13 +214,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 3800,
     complexity: "advanced",
-    description: "Comprehensive employee data handling policy covering recruitment, employment records, monitoring, benefits administration, and post-employment retention.",
+    description:
+      "Comprehensive employee data handling policy covering recruitment, employment records, monitoring, benefits administration, and post-employment retention.",
     applicableTo: ["All Employers", "HR Departments", "Enterprise"],
     requiredFor: ["GDPR", "Local Labor Laws", "Works Council Requirements"],
     relatedTemplates: ["pol-hr-monitoring-001", "pol-hr-background-001"],
     downloadCount: 6540,
     rating: 4.7,
-    tags: ["employee", "HR", "workplace", "monitoring", "personnel"]
+    tags: ["employee", "HR", "workplace", "monitoring", "personnel"],
   },
   {
     id: "pol-core-customer-001",
@@ -207,13 +235,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3200,
     complexity: "intermediate",
-    description: "Customer-focused privacy policy covering CRM data, purchase history, support interactions, marketing preferences, and loyalty programs.",
+    description:
+      "Customer-focused privacy policy covering CRM data, purchase history, support interactions, marketing preferences, and loyalty programs.",
     applicableTo: ["B2C", "Retail", "E-Commerce", "Services"],
     requiredFor: ["GDPR", "CCPA", "TCPA", "CAN-SPAM"],
     relatedTemplates: ["pol-retail-loyalty-001", "proc-consent-marketing-001"],
     downloadCount: 8920,
     rating: 4.6,
-    tags: ["customer", "CRM", "marketing", "B2C", "retail"]
+    tags: ["customer", "CRM", "marketing", "B2C", "retail"],
   },
   {
     id: "pol-core-acceptable-use-001",
@@ -227,13 +256,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2500,
     complexity: "basic",
-    description: "Defines acceptable use of company IT resources, internet access, email, social media, and personal device policies with privacy implications.",
+    description:
+      "Defines acceptable use of company IT resources, internet access, email, social media, and personal device policies with privacy implications.",
     applicableTo: ["All Organizations", "Enterprise", "SMB"],
     requiredFor: ["ISO 27001", "SOC 2", "Internal Governance"],
     relatedTemplates: ["pol-core-security-001", "pol-hr-monitoring-001"],
     downloadCount: 7650,
     rating: 4.4,
-    tags: ["acceptable use", "IT policy", "internet", "email", "BYOD"]
+    tags: ["acceptable use", "IT policy", "internet", "email", "BYOD"],
   },
   {
     id: "pol-core-security-001",
@@ -247,13 +277,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 18,
     wordCount: 5500,
     complexity: "advanced",
-    description: "Enterprise information security policy establishing security governance, risk management, asset protection, access control, and compliance requirements.",
+    description:
+      "Enterprise information security policy establishing security governance, risk management, asset protection, access control, and compliance requirements.",
     applicableTo: ["Enterprise", "Government", "Regulated Industries"],
     requiredFor: ["ISO 27001", "SOC 2", "NIST CSF", "PCI DSS"],
     relatedTemplates: ["pol-core-access-001", "pol-core-incident-001"],
     downloadCount: 10890,
     rating: 4.9,
-    tags: ["information security", "ISO 27001", "NIST", "governance"]
+    tags: ["information security", "ISO 27001", "NIST", "governance"],
   },
   {
     id: "pol-core-access-001",
@@ -267,13 +298,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3400,
     complexity: "intermediate",
-    description: "Role-based access control framework with user provisioning, privileged access management, access reviews, and segregation of duties requirements.",
+    description:
+      "Role-based access control framework with user provisioning, privileged access management, access reviews, and segregation of duties requirements.",
     applicableTo: ["All Organizations", "IT Departments"],
     requiredFor: ["ISO 27001", "SOC 2", "HIPAA", "PCI DSS"],
     relatedTemplates: ["pol-core-security-001", "proc-access-review-001"],
     downloadCount: 8120,
     rating: 4.7,
-    tags: ["access control", "RBAC", "privileged access", "IAM"]
+    tags: ["access control", "RBAC", "privileged access", "IAM"],
   },
   {
     id: "pol-core-incident-001",
@@ -287,13 +319,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 4100,
     complexity: "advanced",
-    description: "Comprehensive incident response framework covering detection, classification, containment, eradication, recovery, and lessons learned processes.",
+    description:
+      "Comprehensive incident response framework covering detection, classification, containment, eradication, recovery, and lessons learned processes.",
     applicableTo: ["All Organizations", "Security Teams"],
     requiredFor: ["ISO 27001", "SOC 2", "GDPR Art. 33-34", "HIPAA"],
     relatedTemplates: ["pol-core-breach-001", "proc-incident-detection-001"],
     downloadCount: 9340,
     rating: 4.8,
-    tags: ["incident response", "security incident", "breach", "CSIRT"]
+    tags: ["incident response", "security incident", "breach", "CSIRT"],
   },
   {
     id: "pol-core-breach-001",
@@ -307,13 +340,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3600,
     complexity: "advanced",
-    description: "Data breach notification requirements across jurisdictions, severity assessment, notification timelines, templates, and regulatory reporting procedures.",
+    description:
+      "Data breach notification requirements across jurisdictions, severity assessment, notification timelines, templates, and regulatory reporting procedures.",
     applicableTo: ["All Organizations", "Legal", "Privacy Teams"],
     requiredFor: ["GDPR Art. 33-34", "US State Breach Laws", "HIPAA"],
     relatedTemplates: ["pol-core-incident-001", "proc-breach-notification-001"],
     downloadCount: 11560,
     rating: 4.9,
-    tags: ["breach notification", "data breach", "regulatory reporting"]
+    tags: ["breach notification", "data breach", "regulatory reporting"],
   },
   {
     id: "pol-core-sharing-001",
@@ -327,13 +361,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2900,
     complexity: "intermediate",
-    description: "Governs sharing of personal data with third parties, due diligence requirements, contractual protections, and ongoing monitoring obligations.",
+    description:
+      "Governs sharing of personal data with third parties, due diligence requirements, contractual protections, and ongoing monitoring obligations.",
     applicableTo: ["All Organizations", "Procurement", "Legal"],
     requiredFor: ["GDPR Art. 28", "CCPA", "Vendor Management"],
     relatedTemplates: ["pol-core-transfer-001", "proc-vendor-onboarding-001"],
     downloadCount: 7890,
     rating: 4.6,
-    tags: ["third party", "data sharing", "vendors", "processors"]
+    tags: ["third party", "data sharing", "vendors", "processors"],
   },
   {
     id: "pol-core-transfer-001",
@@ -347,13 +382,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3800,
     complexity: "advanced",
-    description: "International data transfer framework covering adequacy decisions, SCCs, BCRs, derogations, and transfer impact assessments.",
+    description:
+      "International data transfer framework covering adequacy decisions, SCCs, BCRs, derogations, and transfer impact assessments.",
     applicableTo: ["Multinational Organizations", "Global Operations"],
     requiredFor: ["GDPR Art. 44-49", "UK GDPR", "Swiss DPA"],
     relatedTemplates: ["pol-special-sccs-001", "pol-special-bcr-001"],
     downloadCount: 6780,
     rating: 4.7,
-    tags: ["cross-border", "international transfer", "SCCs", "adequacy"]
+    tags: ["cross-border", "international transfer", "SCCs", "adequacy"],
   },
   {
     id: "pol-core-rights-001",
@@ -367,13 +403,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 13,
     wordCount: 4200,
     complexity: "advanced",
-    description: "Comprehensive policy for handling data subject requests including access, deletion, rectification, portability, objection, and restriction rights.",
+    description:
+      "Comprehensive policy for handling data subject requests including access, deletion, rectification, portability, objection, and restriction rights.",
     applicableTo: ["All Organizations", "Privacy Teams"],
     requiredFor: ["GDPR Art. 12-23", "CCPA", "LGPD", "VCDPA"],
     relatedTemplates: ["proc-dsar-intake-001", "proc-dsar-fulfillment-001"],
     downloadCount: 10230,
     rating: 4.8,
-    tags: ["data subject rights", "DSAR", "access", "deletion", "portability"]
+    tags: ["data subject rights", "DSAR", "access", "deletion", "portability"],
   },
   {
     id: "pol-core-consent-001",
@@ -387,13 +424,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3300,
     complexity: "intermediate",
-    description: "Consent collection, storage, withdrawal, and audit requirements. Covers valid consent criteria, granularity, and consent management platforms.",
+    description:
+      "Consent collection, storage, withdrawal, and audit requirements. Covers valid consent criteria, granularity, and consent management platforms.",
     applicableTo: ["All Organizations", "Marketing", "Product"],
     requiredFor: ["GDPR Art. 7", "ePrivacy", "TCPA", "CASL"],
     relatedTemplates: ["proc-consent-collection-001", "proc-consent-withdrawal-001"],
     downloadCount: 8670,
     rating: 4.6,
-    tags: ["consent", "opt-in", "opt-out", "consent management"]
+    tags: ["consent", "opt-in", "opt-out", "consent management"],
   },
   {
     id: "pol-core-pbd-001",
@@ -407,13 +445,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "Embeds privacy into product development lifecycle, including privacy requirements gathering, design reviews, and privacy testing checkpoints.",
+    description:
+      "Embeds privacy into product development lifecycle, including privacy requirements gathering, design reviews, and privacy testing checkpoints.",
     applicableTo: ["Product Teams", "Engineering", "Development"],
     requiredFor: ["GDPR Art. 25", "ISO 27701", "Privacy Engineering"],
     relatedTemplates: ["proc-privacy-review-001", "pol-core-minimization-001"],
     downloadCount: 5890,
     rating: 4.5,
-    tags: ["privacy by design", "PbD", "product privacy", "SDLC"]
+    tags: ["privacy by design", "PbD", "product privacy", "SDLC"],
   },
   {
     id: "pol-core-minimization-001",
@@ -427,13 +466,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2400,
     complexity: "intermediate",
-    description: "Ensures collection of only necessary data, with guidelines for data inventory, purpose specification, and collection limitation controls.",
+    description:
+      "Ensures collection of only necessary data, with guidelines for data inventory, purpose specification, and collection limitation controls.",
     applicableTo: ["All Organizations", "Data Governance"],
     requiredFor: ["GDPR Art. 5(1)(c)", "CCPA", "LGPD"],
     relatedTemplates: ["pol-core-pbd-001", "pol-core-purpose-001"],
     downloadCount: 4560,
     rating: 4.4,
-    tags: ["data minimization", "collection limitation", "necessity"]
+    tags: ["data minimization", "collection limitation", "necessity"],
   },
   {
     id: "pol-core-retention-schedule-001",
@@ -447,13 +487,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 6,
     wordCount: 8500,
     complexity: "advanced",
-    description: "Comprehensive retention schedule covering 150+ record types with regulatory references, retention periods, and disposition instructions.",
+    description:
+      "Comprehensive retention schedule covering 150+ record types with regulatory references, retention periods, and disposition instructions.",
     applicableTo: ["All Organizations", "Records Management", "Legal"],
     requiredFor: ["GDPR", "SOX", "HIPAA", "Industry-Specific"],
     relatedTemplates: ["pol-core-retention-001", "proc-destruction-001"],
     downloadCount: 7890,
     rating: 4.8,
-    tags: ["retention schedule", "records management", "disposition"]
+    tags: ["retention schedule", "records management", "disposition"],
   },
   {
     id: "pol-core-training-001",
@@ -467,13 +508,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2700,
     complexity: "basic",
-    description: "Establishes privacy training requirements, role-based curricula, frequency, tracking, and effectiveness measurement for all personnel.",
+    description:
+      "Establishes privacy training requirements, role-based curricula, frequency, tracking, and effectiveness measurement for all personnel.",
     applicableTo: ["All Organizations", "HR", "L&D"],
     requiredFor: ["GDPR", "HIPAA", "SOC 2", "ISO 27001"],
     relatedTemplates: ["proc-training-program-001", "proc-training-tracking-001"],
     downloadCount: 6230,
     rating: 4.5,
-    tags: ["training", "awareness", "education", "compliance training"]
+    tags: ["training", "awareness", "education", "compliance training"],
   },
   {
     id: "pol-core-dsar-001",
@@ -487,13 +529,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 15,
     wordCount: 4800,
     complexity: "advanced",
-    description: "End-to-end DSAR handling procedures including intake, verification, search, review, redaction, response, and appeal processes.",
+    description:
+      "End-to-end DSAR handling procedures including intake, verification, search, review, redaction, response, and appeal processes.",
     applicableTo: ["All Organizations", "Privacy Teams", "Legal"],
     requiredFor: ["GDPR Art. 12-23", "CCPA", "VCDPA", "CPA"],
     relatedTemplates: ["pol-core-rights-001", "proc-dsar-intake-001"],
     downloadCount: 11890,
     rating: 4.9,
-    tags: ["DSAR", "subject access request", "SAR", "consumer request"]
+    tags: ["DSAR", "subject access request", "SAR", "consumer request"],
   },
   {
     id: "pol-core-lawful-basis-001",
@@ -507,13 +550,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3400,
     complexity: "advanced",
-    description: "Framework for documenting and maintaining lawful basis for processing, including legitimate interest assessments and purpose compatibility analysis.",
+    description:
+      "Framework for documenting and maintaining lawful basis for processing, including legitimate interest assessments and purpose compatibility analysis.",
     applicableTo: ["GDPR-Subject Organizations", "Legal", "Privacy"],
     requiredFor: ["GDPR Art. 6", "UK GDPR", "LGPD"],
     relatedTemplates: ["pol-core-lia-001", "proc-lawful-basis-001"],
     downloadCount: 5670,
     rating: 4.6,
-    tags: ["lawful basis", "legal basis", "legitimate interest", "consent"]
+    tags: ["lawful basis", "legal basis", "legitimate interest", "consent"],
   },
   {
     id: "pol-core-special-categories-001",
@@ -527,15 +571,15 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3900,
     complexity: "advanced",
-    description: "Handling requirements for special categories including health, biometric, genetic, racial, political, religious, and sexual orientation data.",
+    description:
+      "Handling requirements for special categories including health, biometric, genetic, racial, political, religious, and sexual orientation data.",
     applicableTo: ["Healthcare", "HR", "Research", "Insurance"],
     requiredFor: ["GDPR Art. 9", "HIPAA", "Genetic Privacy Laws"],
     relatedTemplates: ["pol-health-hipaa-001", "pol-special-biometric-001"],
     downloadCount: 6780,
     rating: 4.7,
-    tags: ["special categories", "sensitive data", "Article 9", "health data"]
+    tags: ["special categories", "sensitive data", "Article 9", "health data"],
   },
-
 
   // ==================== JURISDICTION-SPECIFIC POLICIES - GDPR (15) ====================
   {
@@ -551,13 +595,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 4200,
     complexity: "advanced",
-    description: "GDPR-compliant privacy policy with all required disclosures including legal basis, data subject rights, international transfers, and DPO contact.",
+    description:
+      "GDPR-compliant privacy policy with all required disclosures including legal basis, data subject rights, international transfers, and DPO contact.",
     applicableTo: ["EU Operations", "EU Customers", "EU Employees"],
     requiredFor: ["GDPR Art. 13-14"],
     relatedTemplates: ["pol-gdpr-cookie-001", "pol-gdpr-dsar-001"],
     downloadCount: 18920,
     rating: 4.9,
-    tags: ["GDPR", "EU", "privacy policy", "Article 13", "Article 14"]
+    tags: ["GDPR", "EU", "privacy policy", "Article 13", "Article 14"],
   },
   {
     id: "pol-gdpr-cookie-001",
@@ -572,13 +617,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2800,
     complexity: "intermediate",
-    description: "EU-specific cookie policy with consent requirements, cookie categories, legitimate interest considerations, and CJEU case law compliance.",
+    description:
+      "EU-specific cookie policy with consent requirements, cookie categories, legitimate interest considerations, and CJEU case law compliance.",
     applicableTo: ["EU Websites", "EU Apps"],
     requiredFor: ["GDPR", "ePrivacy Directive", "Planet49 Ruling"],
     relatedTemplates: ["pol-gdpr-privacy-001", "proc-cookie-consent-001"],
     downloadCount: 14560,
     rating: 4.7,
-    tags: ["cookies", "GDPR", "ePrivacy", "consent", "EU"]
+    tags: ["cookies", "GDPR", "ePrivacy", "consent", "EU"],
   },
   {
     id: "pol-gdpr-dsar-001",
@@ -593,13 +639,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 16,
     wordCount: 5200,
     complexity: "advanced",
-    description: "GDPR-specific data subject access request procedures with 30-day timeline, fee policies, exemptions, and supervisory authority escalation.",
+    description:
+      "GDPR-specific data subject access request procedures with 30-day timeline, fee policies, exemptions, and supervisory authority escalation.",
     applicableTo: ["EU Operations", "Privacy Teams"],
     requiredFor: ["GDPR Art. 12-23"],
     relatedTemplates: ["pol-gdpr-privacy-001", "proc-dsar-verification-001"],
     downloadCount: 12890,
     rating: 4.9,
-    tags: ["DSAR", "SAR", "GDPR", "data subject rights", "access request"]
+    tags: ["DSAR", "SAR", "GDPR", "data subject rights", "access request"],
   },
   {
     id: "pol-gdpr-dpa-001",
@@ -614,13 +661,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 4800,
     complexity: "advanced",
-    description: "Article 28 compliant DPA template with all mandatory clauses, sub-processor requirements, audit rights, and data breach notification obligations.",
+    description:
+      "Article 28 compliant DPA template with all mandatory clauses, sub-processor requirements, audit rights, and data breach notification obligations.",
     applicableTo: ["Controllers", "Processors", "Legal Teams"],
     requiredFor: ["GDPR Art. 28"],
     relatedTemplates: ["pol-gdpr-sccs-001", "proc-vendor-onboarding-001"],
     downloadCount: 16780,
     rating: 4.9,
-    tags: ["DPA", "data processing agreement", "Article 28", "processor"]
+    tags: ["DPA", "data processing agreement", "Article 28", "processor"],
   },
   {
     id: "pol-gdpr-sccs-001",
@@ -635,13 +683,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 18,
     wordCount: 8500,
     complexity: "advanced",
-    description: "2021 EU SCCs implementation guide with module selection, supplementary measures, TIA integration, and practical completion instructions.",
+    description:
+      "2021 EU SCCs implementation guide with module selection, supplementary measures, TIA integration, and practical completion instructions.",
     applicableTo: ["International Transfers", "Legal Teams"],
     requiredFor: ["GDPR Art. 46", "Schrems II Compliance"],
     relatedTemplates: ["pol-gdpr-tia-001", "pol-gdpr-dpa-001"],
     downloadCount: 11230,
     rating: 4.8,
-    tags: ["SCCs", "standard contractual clauses", "international transfer", "Schrems II"]
+    tags: ["SCCs", "standard contractual clauses", "international transfer", "Schrems II"],
   },
   {
     id: "pol-gdpr-lia-001",
@@ -656,13 +705,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3400,
     complexity: "advanced",
-    description: "Framework for conducting and documenting legitimate interest assessments including three-part test, balancing exercise, and safeguards.",
+    description:
+      "Framework for conducting and documenting legitimate interest assessments including three-part test, balancing exercise, and safeguards.",
     applicableTo: ["Privacy Teams", "Legal", "Marketing"],
     requiredFor: ["GDPR Art. 6(1)(f)"],
     relatedTemplates: ["pol-core-lawful-basis-001", "proc-lia-001"],
     downloadCount: 7890,
     rating: 4.7,
-    tags: ["legitimate interest", "LIA", "balancing test", "Article 6"]
+    tags: ["legitimate interest", "LIA", "balancing test", "Article 6"],
   },
   {
     id: "pol-gdpr-ropa-001",
@@ -677,13 +727,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2600,
     complexity: "intermediate",
-    description: "Article 30 RoPA requirements with template, maintenance procedures, controller/processor distinctions, and supervisory authority submission guidance.",
+    description:
+      "Article 30 RoPA requirements with template, maintenance procedures, controller/processor distinctions, and supervisory authority submission guidance.",
     applicableTo: ["All GDPR-Subject Organizations"],
     requiredFor: ["GDPR Art. 30"],
     relatedTemplates: ["pol-gdpr-privacy-001", "proc-data-inventory-001"],
     downloadCount: 9450,
     rating: 4.6,
-    tags: ["RoPA", "records of processing", "Article 30", "data inventory"]
+    tags: ["RoPA", "records of processing", "Article 30", "data inventory"],
   },
   {
     id: "pol-gdpr-dpo-001",
@@ -698,13 +749,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3200,
     complexity: "intermediate",
-    description: "Data Protection Officer charter defining role, responsibilities, independence requirements, resources, and reporting lines per GDPR requirements.",
+    description:
+      "Data Protection Officer charter defining role, responsibilities, independence requirements, resources, and reporting lines per GDPR requirements.",
     applicableTo: ["Organizations with DPO", "Privacy Governance"],
     requiredFor: ["GDPR Art. 37-39"],
     relatedTemplates: ["pol-gdpr-privacy-001", "proc-dpo-reporting-001"],
     downloadCount: 5670,
     rating: 4.5,
-    tags: ["DPO", "data protection officer", "governance", "independence"]
+    tags: ["DPO", "data protection officer", "governance", "independence"],
   },
   {
     id: "pol-gdpr-consent-001",
@@ -719,13 +771,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3600,
     complexity: "intermediate",
-    description: "GDPR consent requirements including freely given, specific, informed, unambiguous criteria, withdrawal mechanisms, and consent records.",
+    description:
+      "GDPR consent requirements including freely given, specific, informed, unambiguous criteria, withdrawal mechanisms, and consent records.",
     applicableTo: ["Marketing", "Product", "Legal"],
     requiredFor: ["GDPR Art. 7", "ePrivacy"],
     relatedTemplates: ["pol-core-consent-001", "proc-consent-collection-001"],
     downloadCount: 8920,
     rating: 4.7,
-    tags: ["consent", "GDPR", "opt-in", "Article 7", "withdrawal"]
+    tags: ["consent", "GDPR", "opt-in", "Article 7", "withdrawal"],
   },
   {
     id: "pol-gdpr-children-001",
@@ -740,13 +793,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3100,
     complexity: "advanced",
-    description: "Processing children's data under GDPR including parental consent, age verification, member state variations, and child-friendly notices.",
+    description:
+      "Processing children's data under GDPR including parental consent, age verification, member state variations, and child-friendly notices.",
     applicableTo: ["EdTech", "Gaming", "Social Media", "Apps for Children"],
     requiredFor: ["GDPR Art. 8"],
     relatedTemplates: ["pol-special-coppa-001", "proc-age-verification-001"],
     downloadCount: 4560,
     rating: 4.6,
-    tags: ["children", "minors", "parental consent", "age verification", "Article 8"]
+    tags: ["children", "minors", "parental consent", "age verification", "Article 8"],
   },
 
   // ==================== JURISDICTION-SPECIFIC - US STATE LAWS (15) ====================
@@ -763,13 +817,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 15,
     wordCount: 4800,
     complexity: "advanced",
-    description: "California-specific privacy policy with CCPA/CPRA disclosures, consumer rights, sale/sharing opt-out, sensitive personal information, and CPPA enforcement provisions.",
+    description:
+      "California-specific privacy policy with CCPA/CPRA disclosures, consumer rights, sale/sharing opt-out, sensitive personal information, and CPPA enforcement provisions.",
     applicableTo: ["California Consumers", "US Operations"],
     requiredFor: ["CCPA", "CPRA"],
     relatedTemplates: ["pol-ccpa-notice-001", "proc-ccpa-request-001"],
     downloadCount: 14560,
     rating: 4.9,
-    tags: ["CCPA", "CPRA", "California", "do not sell", "consumer rights"]
+    tags: ["CCPA", "CPRA", "California", "do not sell", "consumer rights"],
   },
   {
     id: "pol-ccpa-notice-001",
@@ -784,13 +839,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 1800,
     complexity: "intermediate",
-    description: "Point-of-collection notice for California consumers with required disclosures about categories, purposes, retention, and opt-out rights.",
+    description:
+      "Point-of-collection notice for California consumers with required disclosures about categories, purposes, retention, and opt-out rights.",
     applicableTo: ["California Operations", "E-Commerce", "Apps"],
     requiredFor: ["CCPA 1798.100", "CPRA"],
     relatedTemplates: ["pol-ccpa-privacy-001", "proc-ccpa-request-001"],
     downloadCount: 9870,
     rating: 4.7,
-    tags: ["notice at collection", "CCPA", "California", "point of collection"]
+    tags: ["notice at collection", "CCPA", "California", "point of collection"],
   },
   {
     id: "pol-vcdpa-privacy-001",
@@ -805,13 +861,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3600,
     complexity: "intermediate",
-    description: "Virginia-specific privacy disclosures including consumer rights, targeted advertising opt-out, and sensitive data consent requirements.",
+    description:
+      "Virginia-specific privacy disclosures including consumer rights, targeted advertising opt-out, and sensitive data consent requirements.",
     applicableTo: ["Virginia Consumers", "US Operations"],
     requiredFor: ["VCDPA"],
     relatedTemplates: ["pol-ccpa-privacy-001", "proc-vcdpa-request-001"],
     downloadCount: 5670,
     rating: 4.5,
-    tags: ["VCDPA", "Virginia", "consumer rights", "opt-out"]
+    tags: ["VCDPA", "Virginia", "consumer rights", "opt-out"],
   },
   {
     id: "pol-cpa-privacy-001",
@@ -826,13 +883,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3500,
     complexity: "intermediate",
-    description: "Colorado Privacy Act compliant policy with universal opt-out mechanism support, profiling disclosures, and consumer rights provisions.",
+    description:
+      "Colorado Privacy Act compliant policy with universal opt-out mechanism support, profiling disclosures, and consumer rights provisions.",
     applicableTo: ["Colorado Consumers", "US Operations"],
     requiredFor: ["Colorado Privacy Act"],
     relatedTemplates: ["pol-ccpa-privacy-001", "proc-cpa-request-001"],
     downloadCount: 4890,
     rating: 4.5,
-    tags: ["CPA", "Colorado", "universal opt-out", "consumer rights"]
+    tags: ["CPA", "Colorado", "universal opt-out", "consumer rights"],
   },
   {
     id: "pol-ctdpa-privacy-001",
@@ -847,13 +905,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3300,
     complexity: "intermediate",
-    description: "Connecticut Data Privacy Act compliant policy with consumer rights, sensitive data provisions, and loyalty program exceptions.",
+    description:
+      "Connecticut Data Privacy Act compliant policy with consumer rights, sensitive data provisions, and loyalty program exceptions.",
     applicableTo: ["Connecticut Consumers", "US Operations"],
     requiredFor: ["CTDPA"],
     relatedTemplates: ["pol-ccpa-privacy-001", "proc-ctdpa-request-001"],
     downloadCount: 3450,
     rating: 4.4,
-    tags: ["CTDPA", "Connecticut", "consumer rights"]
+    tags: ["CTDPA", "Connecticut", "consumer rights"],
   },
   {
     id: "pol-ucpa-privacy-001",
@@ -868,13 +927,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2900,
     complexity: "intermediate",
-    description: "Utah Consumer Privacy Act policy with business-friendly approach, consumer rights, and sensitive data handling requirements.",
+    description:
+      "Utah Consumer Privacy Act policy with business-friendly approach, consumer rights, and sensitive data handling requirements.",
     applicableTo: ["Utah Consumers", "US Operations"],
     requiredFor: ["UCPA"],
     relatedTemplates: ["pol-ccpa-privacy-001"],
     downloadCount: 2890,
     rating: 4.3,
-    tags: ["UCPA", "Utah", "consumer rights"]
+    tags: ["UCPA", "Utah", "consumer rights"],
   },
   {
     id: "pol-tdpsa-privacy-001",
@@ -889,13 +949,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3200,
     complexity: "intermediate",
-    description: "Texas Data Privacy and Security Act compliant policy with small business exemptions, consumer rights, and data security requirements.",
+    description:
+      "Texas Data Privacy and Security Act compliant policy with small business exemptions, consumer rights, and data security requirements.",
     applicableTo: ["Texas Consumers", "US Operations"],
     requiredFor: ["TDPSA"],
     relatedTemplates: ["pol-ccpa-privacy-001"],
     downloadCount: 4120,
     rating: 4.4,
-    tags: ["TDPSA", "Texas", "consumer rights", "data security"]
+    tags: ["TDPSA", "Texas", "consumer rights", "data security"],
   },
   {
     id: "pol-ocpa-privacy-001",
@@ -910,13 +971,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3400,
     complexity: "intermediate",
-    description: "Oregon Consumer Privacy Act policy with nonprofit applicability, consumer rights, and sensitive data processing requirements.",
+    description:
+      "Oregon Consumer Privacy Act policy with nonprofit applicability, consumer rights, and sensitive data processing requirements.",
     applicableTo: ["Oregon Consumers", "US Operations", "Nonprofits"],
     requiredFor: ["OCPA"],
     relatedTemplates: ["pol-ccpa-privacy-001"],
     downloadCount: 2340,
     rating: 4.3,
-    tags: ["OCPA", "Oregon", "consumer rights", "nonprofits"]
+    tags: ["OCPA", "Oregon", "consumer rights", "nonprofits"],
   },
   {
     id: "pol-mtcdpa-privacy-001",
@@ -931,13 +993,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2800,
     complexity: "intermediate",
-    description: "Montana Consumer Data Privacy Act policy with lower thresholds, consumer rights, and targeted advertising disclosures.",
+    description:
+      "Montana Consumer Data Privacy Act policy with lower thresholds, consumer rights, and targeted advertising disclosures.",
     applicableTo: ["Montana Consumers", "US Operations"],
     requiredFor: ["MTCDPA"],
     relatedTemplates: ["pol-ccpa-privacy-001"],
     downloadCount: 1890,
     rating: 4.2,
-    tags: ["MTCDPA", "Montana", "consumer rights"]
+    tags: ["MTCDPA", "Montana", "consumer rights"],
   },
   {
     id: "pol-icdpa-privacy-001",
@@ -952,15 +1015,15 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2600,
     complexity: "basic",
-    description: "Iowa Consumer Data Protection Act policy with 90-day cure period, consumer rights, and business-friendly provisions.",
+    description:
+      "Iowa Consumer Data Protection Act policy with 90-day cure period, consumer rights, and business-friendly provisions.",
     applicableTo: ["Iowa Consumers", "US Operations"],
     requiredFor: ["ICDPA"],
     relatedTemplates: ["pol-ccpa-privacy-001"],
     downloadCount: 1560,
     rating: 4.2,
-    tags: ["ICDPA", "Iowa", "consumer rights"]
+    tags: ["ICDPA", "Iowa", "consumer rights"],
   },
-
 
   // ==================== JURISDICTION-SPECIFIC - INTERNATIONAL (20) ====================
   {
@@ -976,13 +1039,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 4100,
     complexity: "advanced",
-    description: "Brazilian General Data Protection Law compliant policy with ANPD requirements, data subject rights, and legal basis documentation.",
+    description:
+      "Brazilian General Data Protection Law compliant policy with ANPD requirements, data subject rights, and legal basis documentation.",
     applicableTo: ["Brazil Operations", "Brazilian Customers"],
     requiredFor: ["LGPD"],
     relatedTemplates: ["pol-gdpr-privacy-001"],
     downloadCount: 6780,
     rating: 4.7,
-    tags: ["LGPD", "Brazil", "ANPD", "data protection"]
+    tags: ["LGPD", "Brazil", "ANPD", "data protection"],
   },
   {
     id: "pol-dpdpa-privacy-001",
@@ -997,13 +1061,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3600,
     complexity: "intermediate",
-    description: "Digital Personal Data Protection Act 2023 compliant policy with consent management, data fiduciary obligations, and cross-border transfer rules.",
+    description:
+      "Digital Personal Data Protection Act 2023 compliant policy with consent management, data fiduciary obligations, and cross-border transfer rules.",
     applicableTo: ["India Operations", "Indian Customers"],
     requiredFor: ["DPDPA 2023"],
     relatedTemplates: ["pol-gdpr-privacy-001"],
     downloadCount: 5890,
     rating: 4.6,
-    tags: ["DPDPA", "India", "data fiduciary", "digital personal data"]
+    tags: ["DPDPA", "India", "data fiduciary", "digital personal data"],
   },
   {
     id: "pol-pipl-privacy-001",
@@ -1018,13 +1083,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 15,
     wordCount: 4500,
     complexity: "advanced",
-    description: "Personal Information Protection Law policy with CAC requirements, cross-border security assessments, and data localization provisions.",
+    description:
+      "Personal Information Protection Law policy with CAC requirements, cross-border security assessments, and data localization provisions.",
     applicableTo: ["China Operations", "Chinese Customers"],
     requiredFor: ["PIPL", "Cybersecurity Law", "Data Security Law"],
     relatedTemplates: ["pol-gdpr-privacy-001"],
     downloadCount: 4560,
     rating: 4.7,
-    tags: ["PIPL", "China", "CAC", "data localization", "security assessment"]
+    tags: ["PIPL", "China", "CAC", "data localization", "security assessment"],
   },
   {
     id: "pol-appi-privacy-001",
@@ -1039,13 +1105,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3400,
     complexity: "intermediate",
-    description: "Act on Protection of Personal Information compliant policy with PPC guidance, opt-out provisions, and pseudonymization requirements.",
+    description:
+      "Act on Protection of Personal Information compliant policy with PPC guidance, opt-out provisions, and pseudonymization requirements.",
     applicableTo: ["Japan Operations", "Japanese Customers"],
     requiredFor: ["APPI"],
     relatedTemplates: ["pol-gdpr-privacy-001"],
     downloadCount: 3890,
     rating: 4.5,
-    tags: ["APPI", "Japan", "PPC", "pseudonymization"]
+    tags: ["APPI", "Japan", "PPC", "pseudonymization"],
   },
   {
     id: "pol-pipa-privacy-001",
@@ -1060,13 +1127,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 13,
     wordCount: 3700,
     complexity: "advanced",
-    description: "Personal Information Protection Act policy with PIPC requirements, consent mechanisms, and resident registration number restrictions.",
+    description:
+      "Personal Information Protection Act policy with PIPC requirements, consent mechanisms, and resident registration number restrictions.",
     applicableTo: ["South Korea Operations", "Korean Customers"],
     requiredFor: ["PIPA"],
     relatedTemplates: ["pol-gdpr-privacy-001"],
     downloadCount: 3120,
     rating: 4.5,
-    tags: ["PIPA", "South Korea", "PIPC", "RRN protection"]
+    tags: ["PIPA", "South Korea", "PIPC", "RRN protection"],
   },
   {
     id: "pol-pdpa-sg-privacy-001",
@@ -1081,13 +1149,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3200,
     complexity: "intermediate",
-    description: "Personal Data Protection Act 2012 compliant policy with PDPC guidance, DNC provisions, and mandatory breach notification.",
+    description:
+      "Personal Data Protection Act 2012 compliant policy with PDPC guidance, DNC provisions, and mandatory breach notification.",
     applicableTo: ["Singapore Operations", "Singaporean Customers"],
     requiredFor: ["PDPA Singapore"],
     relatedTemplates: ["pol-gdpr-privacy-001"],
     downloadCount: 4230,
     rating: 4.6,
-    tags: ["PDPA", "Singapore", "PDPC", "DNC"]
+    tags: ["PDPA", "Singapore", "PDPC", "DNC"],
   },
   {
     id: "pol-apa-privacy-001",
@@ -1102,13 +1171,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 13,
     wordCount: 3800,
     complexity: "intermediate",
-    description: "Australian Privacy Principles compliant policy with APP disclosures, cross-border transfers, and Notifiable Data Breaches scheme.",
+    description:
+      "Australian Privacy Principles compliant policy with APP disclosures, cross-border transfers, and Notifiable Data Breaches scheme.",
     applicableTo: ["Australia Operations", "Australian Customers"],
     requiredFor: ["Privacy Act 1988", "APPs"],
     relatedTemplates: ["pol-gdpr-privacy-001"],
     downloadCount: 5670,
     rating: 4.6,
-    tags: ["Privacy Act", "Australia", "APPs", "NDB scheme"]
+    tags: ["Privacy Act", "Australia", "APPs", "NDB scheme"],
   },
   {
     id: "pol-pipeda-privacy-001",
@@ -1123,13 +1193,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3500,
     complexity: "intermediate",
-    description: "PIPEDA compliant privacy policy with meaningful consent requirements, breach notification, and OPC guidance integration.",
+    description:
+      "PIPEDA compliant privacy policy with meaningful consent requirements, breach notification, and OPC guidance integration.",
     applicableTo: ["Canada Operations", "Canadian Customers"],
     requiredFor: ["PIPEDA", "Provincial Laws"],
     relatedTemplates: ["pol-gdpr-privacy-001"],
     downloadCount: 6120,
     rating: 4.6,
-    tags: ["PIPEDA", "Canada", "OPC", "meaningful consent"]
+    tags: ["PIPEDA", "Canada", "OPC", "meaningful consent"],
   },
   {
     id: "pol-ukgdpr-privacy-001",
@@ -1144,13 +1215,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 4200,
     complexity: "advanced",
-    description: "UK GDPR and Data Protection Act 2018 compliant policy with ICO guidance, UK-specific derogations, and IDTA transfer mechanisms.",
+    description:
+      "UK GDPR and Data Protection Act 2018 compliant policy with ICO guidance, UK-specific derogations, and IDTA transfer mechanisms.",
     applicableTo: ["UK Operations", "UK Customers"],
     requiredFor: ["UK GDPR", "DPA 2018"],
     relatedTemplates: ["pol-gdpr-privacy-001"],
     downloadCount: 8920,
     rating: 4.8,
-    tags: ["UK GDPR", "United Kingdom", "ICO", "IDTA", "DPA 2018"]
+    tags: ["UK GDPR", "United Kingdom", "ICO", "IDTA", "DPA 2018"],
   },
   {
     id: "pol-fadp-privacy-001",
@@ -1165,13 +1237,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "Revised Federal Act on Data Protection compliant policy with FDPIC requirements, profiling disclosures, and cross-border provisions.",
+    description:
+      "Revised Federal Act on Data Protection compliant policy with FDPIC requirements, profiling disclosures, and cross-border provisions.",
     applicableTo: ["Switzerland Operations", "Swiss Customers"],
     requiredFor: ["revFADP"],
     relatedTemplates: ["pol-gdpr-privacy-001"],
     downloadCount: 2890,
     rating: 4.5,
-    tags: ["FADP", "Switzerland", "FDPIC", "profiling"]
+    tags: ["FADP", "Switzerland", "FDPIC", "profiling"],
   },
   {
     id: "pol-popia-privacy-001",
@@ -1186,13 +1259,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3400,
     complexity: "intermediate",
-    description: "Protection of Personal Information Act compliant policy with Information Regulator requirements and responsible party obligations.",
+    description:
+      "Protection of Personal Information Act compliant policy with Information Regulator requirements and responsible party obligations.",
     applicableTo: ["South Africa Operations", "South African Customers"],
     requiredFor: ["POPIA"],
     relatedTemplates: ["pol-gdpr-privacy-001"],
     downloadCount: 2340,
     rating: 4.4,
-    tags: ["POPIA", "South Africa", "Information Regulator"]
+    tags: ["POPIA", "South Africa", "Information Regulator"],
   },
   {
     id: "pol-ndpa-privacy-001",
@@ -1207,13 +1281,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 3800,
     complexity: "intermediate",
-    description: "Nigeria Data Protection Act 2023 compliant privacy policy covering NDPC registration, data subject rights (Part IV), breach notification (Section 40 — 72 hours), cross-border transfer safeguards (Section 34), data localization, and annual DPCO audit requirements.",
+    description:
+      "Nigeria Data Protection Act 2023 compliant privacy policy covering NDPC registration, data subject rights (Part IV), breach notification (Section 40 — 72 hours), cross-border transfer safeguards (Section 34), data localization, and annual DPCO audit requirements.",
     applicableTo: ["Nigeria Operations", "Nigerian Customers", "Web3/VASP Operations in Nigeria"],
     requiredFor: ["NDPA"],
     relatedTemplates: ["pol-gdpr-privacy-001", "pol-popia-privacy-001"],
     downloadCount: 890,
     rating: 4.5,
-    tags: ["NDPA", "Nigeria", "NDPC", "Data Localization", "DPCO Audit"]
+    tags: ["NDPA", "Nigeria", "NDPC", "Data Localization", "DPCO Audit"],
   },
   {
     id: "pol-ke-dpa-privacy-001",
@@ -1228,13 +1303,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3200,
     complexity: "intermediate",
-    description: "Kenya Data Protection Act 2019 compliant privacy policy covering ODPC registration, data subject rights (Sections 26-30), breach notification (Section 43 — 72 hours), cross-border transfers (Section 48), and sensitive personal data safeguards.",
+    description:
+      "Kenya Data Protection Act 2019 compliant privacy policy covering ODPC registration, data subject rights (Sections 26-30), breach notification (Section 43 — 72 hours), cross-border transfers (Section 48), and sensitive personal data safeguards.",
     applicableTo: ["Kenya Operations", "Kenyan Customers", "East Africa Operations"],
     requiredFor: ["KE-DPA"],
     relatedTemplates: ["pol-gdpr-privacy-001", "pol-ndpa-privacy-001"],
     downloadCount: 620,
     rating: 4.4,
-    tags: ["KE-DPA", "Kenya", "ODPC", "East Africa"]
+    tags: ["KE-DPA", "Kenya", "ODPC", "East Africa"],
   },
   {
     id: "pol-gh-dpa-privacy-001",
@@ -1249,13 +1325,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2800,
     complexity: "intermediate",
-    description: "Ghana Data Protection Act 2012 (Act 843) compliant privacy policy covering Data Protection Commission registration, eight data protection principles (Sections 17-23), cross-border transfers (Section 36), and sensitive data protections.",
+    description:
+      "Ghana Data Protection Act 2012 (Act 843) compliant privacy policy covering Data Protection Commission registration, eight data protection principles (Sections 17-23), cross-border transfers (Section 36), and sensitive data protections.",
     applicableTo: ["Ghana Operations", "Ghanaian Customers", "West Africa Operations"],
     requiredFor: ["GH-DPA"],
     relatedTemplates: ["pol-gdpr-privacy-001", "pol-ndpa-privacy-001"],
     downloadCount: 410,
     rating: 4.3,
-    tags: ["GH-DPA", "Ghana", "Data Protection Commission", "West Africa"]
+    tags: ["GH-DPA", "Ghana", "Data Protection Commission", "West Africa"],
   },
   {
     id: "pol-pdpa-th-privacy-001",
@@ -1270,13 +1347,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "Thailand Personal Data Protection Act compliant policy with PDPC Thailand requirements and cross-border transfer provisions.",
+    description:
+      "Thailand Personal Data Protection Act compliant policy with PDPC Thailand requirements and cross-border transfer provisions.",
     applicableTo: ["Thailand Operations", "Thai Customers"],
     requiredFor: ["PDPA Thailand"],
     relatedTemplates: ["pol-gdpr-privacy-001"],
     downloadCount: 1890,
     rating: 4.3,
-    tags: ["PDPA", "Thailand", "PDPC Thailand"]
+    tags: ["PDPA", "Thailand", "PDPC Thailand"],
   },
 
   // ==================== INDUSTRY-SPECIFIC - HEALTHCARE (12) ====================
@@ -1293,13 +1371,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 18,
     wordCount: 6200,
     complexity: "advanced",
-    description: "Comprehensive HIPAA Privacy Rule policy covering PHI uses and disclosures, patient rights, minimum necessary, and Notice of Privacy Practices.",
+    description:
+      "Comprehensive HIPAA Privacy Rule policy covering PHI uses and disclosures, patient rights, minimum necessary, and Notice of Privacy Practices.",
     applicableTo: ["Covered Entities", "Business Associates", "Healthcare Providers"],
     requiredFor: ["HIPAA Privacy Rule"],
     relatedTemplates: ["pol-health-hipaa-security-001", "pol-health-npp-001"],
     downloadCount: 12890,
     rating: 4.9,
-    tags: ["HIPAA", "PHI", "healthcare", "privacy rule", "covered entity"]
+    tags: ["HIPAA", "PHI", "healthcare", "privacy rule", "covered entity"],
   },
   {
     id: "pol-health-hipaa-security-001",
@@ -1314,13 +1393,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 22,
     wordCount: 7500,
     complexity: "advanced",
-    description: "HIPAA Security Rule policy covering administrative, physical, and technical safeguards for electronic PHI protection.",
+    description:
+      "HIPAA Security Rule policy covering administrative, physical, and technical safeguards for electronic PHI protection.",
     applicableTo: ["Covered Entities", "Business Associates"],
     requiredFor: ["HIPAA Security Rule"],
     relatedTemplates: ["pol-health-hipaa-privacy-001", "pol-health-baa-001"],
     downloadCount: 11560,
     rating: 4.9,
-    tags: ["HIPAA", "ePHI", "security", "safeguards", "encryption"]
+    tags: ["HIPAA", "ePHI", "security", "safeguards", "encryption"],
   },
   {
     id: "pol-health-npp-001",
@@ -1335,13 +1415,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3800,
     complexity: "intermediate",
-    description: "HIPAA-compliant Notice of Privacy Practices template with all required elements, patient acknowledgment, and distribution procedures.",
+    description:
+      "HIPAA-compliant Notice of Privacy Practices template with all required elements, patient acknowledgment, and distribution procedures.",
     applicableTo: ["Healthcare Providers", "Health Plans"],
     requiredFor: ["HIPAA 164.520"],
     relatedTemplates: ["pol-health-hipaa-privacy-001"],
     downloadCount: 9870,
     rating: 4.8,
-    tags: ["NPP", "HIPAA", "patient rights", "notice"]
+    tags: ["NPP", "HIPAA", "patient rights", "notice"],
   },
   {
     id: "pol-health-baa-001",
@@ -1356,13 +1437,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 4500,
     complexity: "advanced",
-    description: "Model BAA with required provisions, subcontractor requirements, breach notification, and termination provisions per HIPAA requirements.",
+    description:
+      "Model BAA with required provisions, subcontractor requirements, breach notification, and termination provisions per HIPAA requirements.",
     applicableTo: ["Covered Entities", "Business Associates"],
     requiredFor: ["HIPAA 164.504(e)"],
     relatedTemplates: ["pol-health-hipaa-privacy-001", "pol-health-hipaa-security-001"],
     downloadCount: 13450,
     rating: 4.9,
-    tags: ["BAA", "HIPAA", "business associate", "subcontractor"]
+    tags: ["BAA", "HIPAA", "business associate", "subcontractor"],
   },
   {
     id: "pol-health-phi-handling-001",
@@ -1377,13 +1459,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 15,
     wordCount: 4800,
     complexity: "advanced",
-    description: "Detailed PHI handling procedures including creation, storage, transmission, access, and destruction of protected health information.",
+    description:
+      "Detailed PHI handling procedures including creation, storage, transmission, access, and destruction of protected health information.",
     applicableTo: ["Healthcare Organizations", "BA Workforce"],
     requiredFor: ["HIPAA"],
     relatedTemplates: ["pol-health-hipaa-privacy-001", "proc-phi-access-001"],
     downloadCount: 7890,
     rating: 4.7,
-    tags: ["PHI", "handling", "HIPAA", "minimum necessary"]
+    tags: ["PHI", "handling", "HIPAA", "minimum necessary"],
   },
   {
     id: "pol-health-telehealth-001",
@@ -1398,13 +1481,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3600,
     complexity: "intermediate",
-    description: "Privacy and security requirements for telehealth services including platform security, consent, recording, and multi-state compliance.",
+    description:
+      "Privacy and security requirements for telehealth services including platform security, consent, recording, and multi-state compliance.",
     applicableTo: ["Telehealth Providers", "Digital Health"],
     requiredFor: ["HIPAA", "State Telehealth Laws"],
     relatedTemplates: ["pol-health-hipaa-privacy-001"],
     downloadCount: 5670,
     rating: 4.6,
-    tags: ["telehealth", "telemedicine", "HIPAA", "remote care"]
+    tags: ["telehealth", "telemedicine", "HIPAA", "remote care"],
   },
   {
     id: "pol-health-research-001",
@@ -1419,13 +1503,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 4200,
     complexity: "advanced",
-    description: "Research data handling policy covering HIPAA research provisions, IRB requirements, informed consent, and de-identification standards.",
+    description:
+      "Research data handling policy covering HIPAA research provisions, IRB requirements, informed consent, and de-identification standards.",
     applicableTo: ["Research Institutions", "Clinical Trials"],
     requiredFor: ["HIPAA", "45 CFR 46", "21 CFR 50"],
     relatedTemplates: ["pol-health-hipaa-privacy-001", "proc-research-consent-001"],
     downloadCount: 4120,
     rating: 4.6,
-    tags: ["research", "clinical trial", "IRB", "HIPAA research"]
+    tags: ["research", "clinical trial", "IRB", "HIPAA research"],
   },
   {
     id: "pol-health-mental-001",
@@ -1440,13 +1525,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 13,
     wordCount: 3900,
     complexity: "advanced",
-    description: "Enhanced protections for mental health and substance use disorder records including 42 CFR Part 2 requirements and psychotherapy notes.",
+    description:
+      "Enhanced protections for mental health and substance use disorder records including 42 CFR Part 2 requirements and psychotherapy notes.",
     applicableTo: ["Mental Health Providers", "SUD Programs"],
     requiredFor: ["HIPAA", "42 CFR Part 2"],
     relatedTemplates: ["pol-health-hipaa-privacy-001"],
     downloadCount: 3450,
     rating: 4.6,
-    tags: ["mental health", "substance use", "42 CFR Part 2", "psychotherapy notes"]
+    tags: ["mental health", "substance use", "42 CFR Part 2", "psychotherapy notes"],
   },
 
   // ==================== INDUSTRY-SPECIFIC - FINANCIAL SERVICES (10) ====================
@@ -1463,13 +1549,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 4500,
     complexity: "advanced",
-    description: "Gramm-Leach-Bliley Act compliant privacy policy with privacy notice, opt-out provisions, and information sharing disclosures.",
+    description:
+      "Gramm-Leach-Bliley Act compliant privacy policy with privacy notice, opt-out provisions, and information sharing disclosures.",
     applicableTo: ["Financial Institutions", "Banks", "Insurance"],
     requiredFor: ["GLBA Privacy Rule"],
     relatedTemplates: ["pol-fin-glba-safeguards-001", "pol-fin-privacy-notice-001"],
     downloadCount: 8920,
     rating: 4.8,
-    tags: ["GLBA", "financial", "privacy notice", "opt-out", "NPI"]
+    tags: ["GLBA", "financial", "privacy notice", "opt-out", "NPI"],
   },
   {
     id: "pol-fin-glba-safeguards-001",
@@ -1484,13 +1571,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 16,
     wordCount: 5200,
     complexity: "advanced",
-    description: "FTC Safeguards Rule compliant information security program including risk assessment, qualified individual, and incident response.",
+    description:
+      "FTC Safeguards Rule compliant information security program including risk assessment, qualified individual, and incident response.",
     applicableTo: ["Financial Institutions", "Non-Bank Financials"],
     requiredFor: ["GLBA Safeguards Rule", "FTC Safeguards"],
     relatedTemplates: ["pol-fin-glba-privacy-001", "pol-core-security-001"],
     downloadCount: 7650,
     rating: 4.8,
-    tags: ["GLBA", "safeguards", "FTC", "information security program"]
+    tags: ["GLBA", "safeguards", "FTC", "information security program"],
   },
   {
     id: "pol-fin-pci-001",
@@ -1505,13 +1593,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 18,
     wordCount: 6500,
     complexity: "advanced",
-    description: "PCI DSS 4.0 compliant cardholder data protection policy with all 12 requirements, customized approach options, and SAQ alignment.",
+    description:
+      "PCI DSS 4.0 compliant cardholder data protection policy with all 12 requirements, customized approach options, and SAQ alignment.",
     applicableTo: ["Payment Card Processors", "Merchants", "Service Providers"],
     requiredFor: ["PCI DSS 4.0"],
     relatedTemplates: ["pol-fin-glba-safeguards-001"],
     downloadCount: 9120,
     rating: 4.9,
-    tags: ["PCI DSS", "cardholder data", "payment card", "CHD", "SAD"]
+    tags: ["PCI DSS", "cardholder data", "payment card", "CHD", "SAD"],
   },
   {
     id: "pol-fin-customer-001",
@@ -1526,13 +1615,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3800,
     complexity: "intermediate",
-    description: "Handling of customer financial information including NPI categories, permitted disclosures, and affiliate sharing.",
+    description:
+      "Handling of customer financial information including NPI categories, permitted disclosures, and affiliate sharing.",
     applicableTo: ["Financial Institutions"],
     requiredFor: ["GLBA", "Reg P"],
     relatedTemplates: ["pol-fin-glba-privacy-001"],
     downloadCount: 5670,
     rating: 4.6,
-    tags: ["NPI", "financial information", "GLBA", "affiliate sharing"]
+    tags: ["NPI", "financial information", "GLBA", "affiliate sharing"],
   },
   {
     id: "pol-fin-aml-001",
@@ -1547,15 +1637,15 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3400,
     complexity: "advanced",
-    description: "Balancing AML/KYC requirements with data privacy obligations, including SAR confidentiality, CDD data handling, and retention periods.",
+    description:
+      "Balancing AML/KYC requirements with data privacy obligations, including SAR confidentiality, CDD data handling, and retention periods.",
     applicableTo: ["Financial Institutions", "AML Compliance"],
     requiredFor: ["BSA", "AML Directives"],
     relatedTemplates: ["pol-fin-glba-privacy-001"],
     downloadCount: 4230,
     rating: 4.5,
-    tags: ["AML", "KYC", "BSA", "SAR", "CDD"]
+    tags: ["AML", "KYC", "BSA", "SAR", "CDD"],
   },
-
 
   // ==================== INDUSTRY-SPECIFIC - TECHNOLOGY/SAAS (10) ====================
   {
@@ -1571,13 +1661,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 4200,
     complexity: "advanced",
-    description: "Comprehensive SaaS privacy policy covering user data, service data, telemetry, third-party integrations, and multi-tenant considerations.",
+    description:
+      "Comprehensive SaaS privacy policy covering user data, service data, telemetry, third-party integrations, and multi-tenant considerations.",
     applicableTo: ["SaaS Providers", "Cloud Services", "B2B Software"],
     requiredFor: ["GDPR", "CCPA", "SOC 2"],
     relatedTemplates: ["pol-tech-dpa-001", "pol-tech-security-001"],
     downloadCount: 11230,
     rating: 4.8,
-    tags: ["SaaS", "cloud", "B2B", "multi-tenant", "service data"]
+    tags: ["SaaS", "cloud", "B2B", "multi-tenant", "service data"],
   },
   {
     id: "pol-tech-dpa-001",
@@ -1592,13 +1683,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 16,
     wordCount: 5500,
     complexity: "advanced",
-    description: "Customer-ready DPA for SaaS providers covering GDPR Article 28, CCPA service provider provisions, and sub-processor management.",
+    description:
+      "Customer-ready DPA for SaaS providers covering GDPR Article 28, CCPA service provider provisions, and sub-processor management.",
     applicableTo: ["SaaS Providers", "Cloud Services"],
     requiredFor: ["GDPR Art. 28", "CCPA"],
     relatedTemplates: ["pol-tech-saas-privacy-001", "pol-tech-subprocessor-001"],
     downloadCount: 14560,
     rating: 4.9,
-    tags: ["DPA", "SaaS", "data processing", "Article 28", "service provider"]
+    tags: ["DPA", "SaaS", "data processing", "Article 28", "service provider"],
   },
   {
     id: "pol-tech-api-001",
@@ -1613,13 +1705,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "API data handling policy for platform providers covering developer data access, rate limits, data retention, and privacy requirements.",
+    description:
+      "API data handling policy for platform providers covering developer data access, rate limits, data retention, and privacy requirements.",
     applicableTo: ["API Platforms", "Developer Ecosystems"],
     requiredFor: ["Platform Governance", "GDPR"],
     relatedTemplates: ["pol-tech-saas-privacy-001", "pol-tech-developer-001"],
     downloadCount: 5670,
     rating: 4.5,
-    tags: ["API", "developer", "platform", "data access", "rate limiting"]
+    tags: ["API", "developer", "platform", "data access", "rate limiting"],
   },
   {
     id: "pol-tech-telemetry-001",
@@ -1634,13 +1727,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2800,
     complexity: "intermediate",
-    description: "Product telemetry and analytics collection policy with privacy controls, opt-out mechanisms, and data minimization requirements.",
+    description:
+      "Product telemetry and analytics collection policy with privacy controls, opt-out mechanisms, and data minimization requirements.",
     applicableTo: ["Software Products", "Apps", "IoT Devices"],
     requiredFor: ["GDPR", "Privacy by Design"],
     relatedTemplates: ["pol-tech-saas-privacy-001", "pol-core-pbd-001"],
     downloadCount: 4230,
     rating: 4.4,
-    tags: ["telemetry", "analytics", "product data", "crash reports"]
+    tags: ["telemetry", "analytics", "product data", "crash reports"],
   },
   {
     id: "pol-tech-ai-training-001",
@@ -1655,13 +1749,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3600,
     complexity: "advanced",
-    description: "AI/ML training data governance policy covering data sourcing, consent, bias mitigation, and customer data usage restrictions.",
+    description:
+      "AI/ML training data governance policy covering data sourcing, consent, bias mitigation, and customer data usage restrictions.",
     applicableTo: ["AI Companies", "ML Platforms"],
     requiredFor: ["EU AI Act", "GDPR"],
     relatedTemplates: ["pol-special-ai-001", "pol-tech-saas-privacy-001"],
     downloadCount: 3890,
     rating: 4.6,
-    tags: ["AI", "ML", "training data", "bias", "data sourcing"]
+    tags: ["AI", "ML", "training data", "bias", "data sourcing"],
   },
 
   // ==================== INDUSTRY-SPECIFIC - RETAIL/ECOMMERCE (8) ====================
@@ -1678,13 +1773,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 13,
     wordCount: 3900,
     complexity: "intermediate",
-    description: "Online retail privacy policy covering order processing, payment data, marketing, product recommendations, and customer accounts.",
+    description:
+      "Online retail privacy policy covering order processing, payment data, marketing, product recommendations, and customer accounts.",
     applicableTo: ["E-Commerce", "Online Retail", "Marketplaces"],
     requiredFor: ["GDPR", "CCPA", "PCI DSS"],
     relatedTemplates: ["pol-retail-loyalty-001", "pol-retail-marketing-001"],
     downloadCount: 9870,
     rating: 4.7,
-    tags: ["e-commerce", "retail", "online shopping", "payments", "marketing"]
+    tags: ["e-commerce", "retail", "online shopping", "payments", "marketing"],
   },
   {
     id: "pol-retail-loyalty-001",
@@ -1699,13 +1795,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "Loyalty and rewards program privacy policy with data collection, partner sharing, personalization, and program-specific disclosures.",
+    description:
+      "Loyalty and rewards program privacy policy with data collection, partner sharing, personalization, and program-specific disclosures.",
     applicableTo: ["Loyalty Programs", "Retail", "Hospitality"],
     requiredFor: ["GDPR", "CCPA"],
     relatedTemplates: ["pol-retail-ecommerce-001", "pol-retail-marketing-001"],
     downloadCount: 5670,
     rating: 4.5,
-    tags: ["loyalty", "rewards", "points", "personalization", "partners"]
+    tags: ["loyalty", "rewards", "points", "personalization", "partners"],
   },
   {
     id: "pol-retail-marketing-001",
@@ -1720,13 +1817,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2600,
     complexity: "basic",
-    description: "Marketing communications policy with email, SMS, push notification preferences, and frequency management.",
+    description:
+      "Marketing communications policy with email, SMS, push notification preferences, and frequency management.",
     applicableTo: ["Retail", "E-Commerce", "Marketing Teams"],
     requiredFor: ["CAN-SPAM", "TCPA", "GDPR"],
     relatedTemplates: ["pol-retail-ecommerce-001", "proc-consent-marketing-001"],
     downloadCount: 7230,
     rating: 4.4,
-    tags: ["marketing", "email", "SMS", "push notifications", "preferences"]
+    tags: ["marketing", "email", "SMS", "push notifications", "preferences"],
   },
 
   // ==================== INDUSTRY-SPECIFIC - EDUCATION (6) ====================
@@ -1743,13 +1841,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 4200,
     complexity: "advanced",
-    description: "Family Educational Rights and Privacy Act policy covering student education records, directory information, and parental rights.",
+    description:
+      "Family Educational Rights and Privacy Act policy covering student education records, directory information, and parental rights.",
     applicableTo: ["Educational Institutions", "K-12", "Higher Education"],
     requiredFor: ["FERPA"],
     relatedTemplates: ["pol-edu-student-001", "pol-edu-edtech-001"],
     downloadCount: 6780,
     rating: 4.7,
-    tags: ["FERPA", "education records", "student privacy", "directory information"]
+    tags: ["FERPA", "education records", "student privacy", "directory information"],
   },
   {
     id: "pol-edu-student-001",
@@ -1764,13 +1863,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3600,
     complexity: "intermediate",
-    description: "Comprehensive student data protection covering collection, use, sharing, and security of student information.",
+    description:
+      "Comprehensive student data protection covering collection, use, sharing, and security of student information.",
     applicableTo: ["Schools", "Districts", "Higher Ed"],
     requiredFor: ["FERPA", "State Student Privacy Laws"],
     relatedTemplates: ["pol-edu-ferpa-001", "pol-edu-edtech-001"],
     downloadCount: 5450,
     rating: 4.6,
-    tags: ["student data", "education", "K-12", "higher education"]
+    tags: ["student data", "education", "K-12", "higher education"],
   },
   {
     id: "pol-edu-edtech-001",
@@ -1785,13 +1885,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 13,
     wordCount: 3900,
     complexity: "advanced",
-    description: "Educational technology privacy policy with Student Data Privacy Consortium alignment, school service provisions, and COPPA compliance.",
+    description:
+      "Educational technology privacy policy with Student Data Privacy Consortium alignment, school service provisions, and COPPA compliance.",
     applicableTo: ["EdTech Companies", "LMS Providers", "Educational Apps"],
     requiredFor: ["FERPA", "COPPA", "State EdTech Laws"],
     relatedTemplates: ["pol-edu-ferpa-001", "pol-special-coppa-001"],
     downloadCount: 4890,
     rating: 4.6,
-    tags: ["EdTech", "LMS", "student data", "COPPA", "school service"]
+    tags: ["EdTech", "LMS", "student data", "COPPA", "school service"],
   },
 
   // ==================== INDUSTRY-SPECIFIC - HR/EMPLOYMENT (8) ====================
@@ -1808,13 +1909,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3600,
     complexity: "advanced",
-    description: "Workplace monitoring policy covering email, internet, device monitoring, CCTV, and productivity tracking with proportionality requirements.",
+    description:
+      "Workplace monitoring policy covering email, internet, device monitoring, CCTV, and productivity tracking with proportionality requirements.",
     applicableTo: ["All Employers", "HR", "IT Security"],
     requiredFor: ["GDPR", "Labor Laws", "Works Council Requirements"],
     relatedTemplates: ["pol-core-employee-001", "pol-hr-byod-001"],
     downloadCount: 7890,
     rating: 4.6,
-    tags: ["monitoring", "surveillance", "workplace", "employee", "productivity"]
+    tags: ["monitoring", "surveillance", "workplace", "employee", "productivity"],
   },
   {
     id: "pol-hr-background-001",
@@ -1829,13 +1931,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "Background screening policy with FCRA compliance, adverse action procedures, and ban-the-box law considerations.",
+    description:
+      "Background screening policy with FCRA compliance, adverse action procedures, and ban-the-box law considerations.",
     applicableTo: ["Employers", "Staffing Agencies", "HR"],
     requiredFor: ["FCRA", "EEOC Guidance", "State Ban-the-Box"],
     relatedTemplates: ["pol-core-employee-001"],
     downloadCount: 5670,
     rating: 4.5,
-    tags: ["background check", "FCRA", "screening", "hiring", "adverse action"]
+    tags: ["background check", "FCRA", "screening", "hiring", "adverse action"],
   },
   {
     id: "pol-hr-records-001",
@@ -1850,13 +1953,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3400,
     complexity: "intermediate",
-    description: "Employee records retention schedule with regulatory requirements, post-employment retention, and destruction procedures.",
+    description:
+      "Employee records retention schedule with regulatory requirements, post-employment retention, and destruction procedures.",
     applicableTo: ["All Employers", "HR Departments"],
     requiredFor: ["GDPR", "FLSA", "EEOC", "State Laws"],
     relatedTemplates: ["pol-core-retention-001", "pol-core-employee-001"],
     downloadCount: 6230,
     rating: 4.5,
-    tags: ["employee records", "retention", "HR", "personnel files"]
+    tags: ["employee records", "retention", "HR", "personnel files"],
   },
   {
     id: "pol-hr-remote-001",
@@ -1871,13 +1975,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2900,
     complexity: "intermediate",
-    description: "Remote work privacy considerations including home office monitoring, personal device use, video conferencing, and data security.",
+    description:
+      "Remote work privacy considerations including home office monitoring, personal device use, video conferencing, and data security.",
     applicableTo: ["Remote Workers", "Hybrid Workplaces"],
     requiredFor: ["GDPR", "Labor Laws"],
     relatedTemplates: ["pol-hr-monitoring-001", "pol-hr-byod-001"],
     downloadCount: 5120,
     rating: 4.4,
-    tags: ["remote work", "WFH", "home office", "video calls", "hybrid"]
+    tags: ["remote work", "WFH", "home office", "video calls", "hybrid"],
   },
 
   // ==================== OPERATIONAL PROCEDURES - DSAR (12) ====================
@@ -1893,13 +1998,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3200,
     complexity: "intermediate",
-    description: "Step-by-step DSAR intake procedure covering request channels, logging, acknowledgment, and initial categorization.",
+    description:
+      "Step-by-step DSAR intake procedure covering request channels, logging, acknowledgment, and initial categorization.",
     applicableTo: ["Privacy Teams", "Customer Service"],
     requiredFor: ["GDPR", "CCPA", "All Privacy Laws"],
     relatedTemplates: ["proc-dsar-verification-001", "proc-dsar-fulfillment-001"],
     downloadCount: 9870,
     rating: 4.8,
-    tags: ["DSAR", "intake", "request", "logging", "acknowledgment"]
+    tags: ["DSAR", "intake", "request", "logging", "acknowledgment"],
   },
   {
     id: "proc-dsar-verification-001",
@@ -1913,13 +2019,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2800,
     complexity: "intermediate",
-    description: "Identity verification methods for DSAR requesters with proportionality guidance, authorized agent handling, and fraud prevention.",
+    description:
+      "Identity verification methods for DSAR requesters with proportionality guidance, authorized agent handling, and fraud prevention.",
     applicableTo: ["Privacy Teams"],
     requiredFor: ["GDPR Art. 12", "CCPA Reg. 999.323"],
     relatedTemplates: ["proc-dsar-intake-001", "proc-dsar-fulfillment-001"],
     downloadCount: 7650,
     rating: 4.7,
-    tags: ["verification", "identity", "DSAR", "authentication", "authorized agent"]
+    tags: ["verification", "identity", "DSAR", "authentication", "authorized agent"],
   },
   {
     id: "proc-dsar-fulfillment-001",
@@ -1933,13 +2040,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3800,
     complexity: "advanced",
-    description: "End-to-end access request fulfillment including data search, collection, review, redaction, and secure delivery procedures.",
+    description:
+      "End-to-end access request fulfillment including data search, collection, review, redaction, and secure delivery procedures.",
     applicableTo: ["Privacy Teams", "IT", "Legal"],
     requiredFor: ["GDPR Art. 15", "CCPA 1798.110"],
     relatedTemplates: ["proc-dsar-intake-001", "proc-dsar-redaction-001"],
     downloadCount: 8920,
     rating: 4.8,
-    tags: ["access request", "fulfillment", "data collection", "delivery"]
+    tags: ["access request", "fulfillment", "data collection", "delivery"],
   },
   {
     id: "proc-dsar-deletion-001",
@@ -1953,13 +2061,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3500,
     complexity: "advanced",
-    description: "Erasure/deletion request handling including scope determination, exemptions, third-party notification, and verification.",
+    description:
+      "Erasure/deletion request handling including scope determination, exemptions, third-party notification, and verification.",
     applicableTo: ["Privacy Teams", "IT", "Data Owners"],
     requiredFor: ["GDPR Art. 17", "CCPA 1798.105"],
     relatedTemplates: ["proc-dsar-fulfillment-001", "proc-destruction-001"],
     downloadCount: 8450,
     rating: 4.8,
-    tags: ["deletion", "erasure", "right to be forgotten", "data removal"]
+    tags: ["deletion", "erasure", "right to be forgotten", "data removal"],
   },
   {
     id: "proc-dsar-portability-001",
@@ -1973,13 +2082,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2600,
     complexity: "intermediate",
-    description: "Data portability request handling including format requirements, scope limitations, and direct transfer to third parties.",
+    description:
+      "Data portability request handling including format requirements, scope limitations, and direct transfer to third parties.",
     applicableTo: ["Privacy Teams", "IT"],
     requiredFor: ["GDPR Art. 20"],
     relatedTemplates: ["proc-dsar-fulfillment-001"],
     downloadCount: 4560,
     rating: 4.5,
-    tags: ["portability", "data export", "machine-readable", "transfer"]
+    tags: ["portability", "data export", "machine-readable", "transfer"],
   },
   {
     id: "proc-dsar-templates-001",
@@ -1993,13 +2103,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 15,
     wordCount: 5200,
     complexity: "basic",
-    description: "Ready-to-use response templates for all DSAR types including acknowledgments, extensions, exemptions, and fulfillment letters.",
+    description:
+      "Ready-to-use response templates for all DSAR types including acknowledgments, extensions, exemptions, and fulfillment letters.",
     applicableTo: ["Privacy Teams"],
     requiredFor: ["GDPR", "CCPA", "All Privacy Laws"],
     relatedTemplates: ["proc-dsar-intake-001", "proc-dsar-fulfillment-001"],
     downloadCount: 12890,
     rating: 4.9,
-    tags: ["templates", "response letters", "DSAR", "acknowledgment"]
+    tags: ["templates", "response letters", "DSAR", "acknowledgment"],
   },
 
   // ==================== OPERATIONAL PROCEDURES - INCIDENT RESPONSE (10) ====================
@@ -2015,13 +2126,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "Breach detection methods, indicators of compromise, monitoring alerts, and initial incident identification procedures.",
+    description:
+      "Breach detection methods, indicators of compromise, monitoring alerts, and initial incident identification procedures.",
     applicableTo: ["Security Teams", "IT Operations"],
     requiredFor: ["ISO 27001", "SOC 2", "GDPR"],
     relatedTemplates: ["proc-breach-classification-001", "proc-breach-containment-001"],
     downloadCount: 6780,
     rating: 4.6,
-    tags: ["breach detection", "monitoring", "IOC", "alerts", "SIEM"]
+    tags: ["breach detection", "monitoring", "IOC", "alerts", "SIEM"],
   },
   {
     id: "proc-breach-classification-001",
@@ -2035,13 +2147,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2400,
     complexity: "intermediate",
-    description: "Risk-based breach severity classification with notification threshold determination and escalation triggers.",
+    description:
+      "Risk-based breach severity classification with notification threshold determination and escalation triggers.",
     applicableTo: ["Security Teams", "Privacy Teams", "Legal"],
     requiredFor: ["GDPR Art. 33-34", "HIPAA", "State Breach Laws"],
     relatedTemplates: ["proc-breach-detection-001", "proc-breach-notification-001"],
     downloadCount: 7230,
     rating: 4.7,
-    tags: ["severity", "classification", "risk assessment", "threshold"]
+    tags: ["severity", "classification", "risk assessment", "threshold"],
   },
   {
     id: "proc-breach-notification-001",
@@ -2055,13 +2168,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 4500,
     complexity: "advanced",
-    description: "Regulatory and individual breach notification procedures with timing requirements, content checklists, and delivery methods.",
+    description:
+      "Regulatory and individual breach notification procedures with timing requirements, content checklists, and delivery methods.",
     applicableTo: ["Privacy Teams", "Legal", "Communications"],
     requiredFor: ["GDPR Art. 33-34", "US State Laws", "HIPAA"],
     relatedTemplates: ["proc-breach-classification-001", "proc-breach-templates-001"],
     downloadCount: 9450,
     rating: 4.9,
-    tags: ["breach notification", "regulatory reporting", "data subject notification"]
+    tags: ["breach notification", "regulatory reporting", "data subject notification"],
   },
   {
     id: "proc-breach-templates-001",
@@ -2075,13 +2189,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 4200,
     complexity: "intermediate",
-    description: "Ready-to-use breach notification templates for regulators, affected individuals, and media statements.",
+    description:
+      "Ready-to-use breach notification templates for regulators, affected individuals, and media statements.",
     applicableTo: ["Privacy Teams", "Legal", "PR"],
     requiredFor: ["GDPR", "HIPAA", "State Laws"],
     relatedTemplates: ["proc-breach-notification-001"],
     downloadCount: 8890,
     rating: 4.8,
-    tags: ["templates", "notification letters", "breach", "press release"]
+    tags: ["templates", "notification letters", "breach", "press release"],
   },
   {
     id: "proc-incident-postmortem-001",
@@ -2095,13 +2210,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3200,
     complexity: "intermediate",
-    description: "Post-incident review process including root cause analysis, lessons learned, and remediation tracking.",
+    description:
+      "Post-incident review process including root cause analysis, lessons learned, and remediation tracking.",
     applicableTo: ["Security Teams", "Privacy Teams"],
     requiredFor: ["ISO 27001", "SOC 2"],
     relatedTemplates: ["proc-breach-notification-001", "proc-breach-remediation-001"],
     downloadCount: 5670,
     rating: 4.6,
-    tags: ["postmortem", "lessons learned", "root cause", "remediation"]
+    tags: ["postmortem", "lessons learned", "root cause", "remediation"],
   },
 
   // ==================== OPERATIONAL PROCEDURES - VENDOR MANAGEMENT (8) ====================
@@ -2117,13 +2233,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3800,
     complexity: "advanced",
-    description: "Comprehensive vendor privacy assessment procedure with questionnaire, scoring methodology, and risk categorization.",
+    description:
+      "Comprehensive vendor privacy assessment procedure with questionnaire, scoring methodology, and risk categorization.",
     applicableTo: ["Procurement", "Privacy Teams", "Legal"],
     requiredFor: ["GDPR Art. 28", "ISO 27001"],
     relatedTemplates: ["proc-vendor-onboarding-001", "proc-vendor-questionnaire-001"],
     downloadCount: 8920,
     rating: 4.8,
-    tags: ["vendor assessment", "due diligence", "risk scoring", "procurement"]
+    tags: ["vendor assessment", "due diligence", "risk scoring", "procurement"],
   },
   {
     id: "proc-vendor-onboarding-001",
@@ -2137,13 +2254,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "Vendor onboarding workflow including assessment, DPA execution, security requirements, and system provisioning.",
+    description:
+      "Vendor onboarding workflow including assessment, DPA execution, security requirements, and system provisioning.",
     applicableTo: ["Procurement", "IT", "Legal"],
     requiredFor: ["GDPR Art. 28", "SOC 2"],
     relatedTemplates: ["proc-vendor-assessment-001", "proc-dpa-negotiation-001"],
     downloadCount: 7650,
     rating: 4.7,
-    tags: ["onboarding", "vendor", "DPA", "provisioning"]
+    tags: ["onboarding", "vendor", "DPA", "provisioning"],
   },
   {
     id: "proc-vendor-questionnaire-001",
@@ -2157,13 +2275,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 18,
     wordCount: 8500,
     complexity: "advanced",
-    description: "Comprehensive vendor security questionnaire aligned with SIG and CAIQ covering 18 security domains.",
+    description:
+      "Comprehensive vendor security questionnaire aligned with SIG and CAIQ covering 18 security domains.",
     applicableTo: ["Procurement", "Security Teams"],
     requiredFor: ["Vendor Risk Management", "SOC 2"],
     relatedTemplates: ["proc-vendor-assessment-001"],
     downloadCount: 11230,
     rating: 4.9,
-    tags: ["questionnaire", "SIG", "CAIQ", "security assessment"]
+    tags: ["questionnaire", "SIG", "CAIQ", "security assessment"],
   },
   {
     id: "proc-vendor-audit-001",
@@ -2177,15 +2296,15 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3400,
     complexity: "advanced",
-    description: "Vendor audit rights exercise including audit planning, execution, findings management, and remediation tracking.",
+    description:
+      "Vendor audit rights exercise including audit planning, execution, findings management, and remediation tracking.",
     applicableTo: ["Audit Teams", "Privacy Teams"],
     requiredFor: ["GDPR Art. 28(3)(h)", "ISO 27001"],
     relatedTemplates: ["proc-vendor-assessment-001", "proc-vendor-termination-001"],
     downloadCount: 4890,
     rating: 4.5,
-    tags: ["audit", "vendor audit", "right to audit", "inspection"]
+    tags: ["audit", "vendor audit", "right to audit", "inspection"],
   },
-
 
   // ==================== SPECIAL PURPOSE TEMPLATES (35) ====================
   {
@@ -2200,13 +2319,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 16,
     wordCount: 5200,
     complexity: "advanced",
-    description: "Comprehensive AI governance policy covering risk classification, transparency, human oversight, and bias mitigation requirements.",
+    description:
+      "Comprehensive AI governance policy covering risk classification, transparency, human oversight, and bias mitigation requirements.",
     applicableTo: ["AI Companies", "AI Users", "All Organizations Using AI"],
     requiredFor: ["EU AI Act", "NIST AI RMF", "IEEE Ethics"],
     relatedTemplates: ["pol-special-adm-001", "pol-tech-ai-training-001"],
     downloadCount: 8920,
     rating: 4.8,
-    tags: ["AI", "artificial intelligence", "machine learning", "governance", "ethics"]
+    tags: ["AI", "artificial intelligence", "machine learning", "governance", "ethics"],
   },
   {
     id: "pol-special-adm-001",
@@ -2220,13 +2340,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3800,
     complexity: "advanced",
-    description: "Policy for automated individual decision-making including profiling, legal effects, safeguards, and human intervention rights.",
+    description:
+      "Policy for automated individual decision-making including profiling, legal effects, safeguards, and human intervention rights.",
     applicableTo: ["AI Users", "Credit", "HR", "Insurance"],
     requiredFor: ["GDPR Art. 22", "CCPA Profiling"],
     relatedTemplates: ["pol-special-ai-001", "pol-special-profiling-001"],
     downloadCount: 6780,
     rating: 4.7,
-    tags: ["automated decision", "ADM", "profiling", "Article 22", "human intervention"]
+    tags: ["automated decision", "ADM", "profiling", "Article 22", "human intervention"],
   },
   {
     id: "pol-special-biometric-001",
@@ -2240,13 +2361,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 13,
     wordCount: 4100,
     complexity: "advanced",
-    description: "Biometric data collection, storage, and use policy with BIPA compliance, consent requirements, and retention limitations.",
+    description:
+      "Biometric data collection, storage, and use policy with BIPA compliance, consent requirements, and retention limitations.",
     applicableTo: ["Employers", "Security", "Technology Companies"],
     requiredFor: ["BIPA", "GDPR Art. 9", "State Biometric Laws"],
     relatedTemplates: ["pol-special-facial-001", "pol-core-special-categories-001"],
     downloadCount: 5670,
     rating: 4.7,
-    tags: ["biometric", "fingerprint", "facial recognition", "BIPA", "special category"]
+    tags: ["biometric", "fingerprint", "facial recognition", "BIPA", "special category"],
   },
   {
     id: "pol-special-genetic-001",
@@ -2260,13 +2382,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3400,
     complexity: "advanced",
-    description: "Genetic information handling policy with GINA employment provisions, research consent, and de-identification requirements.",
+    description:
+      "Genetic information handling policy with GINA employment provisions, research consent, and de-identification requirements.",
     applicableTo: ["Healthcare", "Research", "DTC Genetic Testing"],
     requiredFor: ["GINA", "GDPR Art. 9", "State Genetic Privacy Laws"],
     relatedTemplates: ["pol-core-special-categories-001", "pol-health-research-001"],
     downloadCount: 2890,
     rating: 4.5,
-    tags: ["genetic", "DNA", "GINA", "genomic", "hereditary"]
+    tags: ["genetic", "DNA", "GINA", "genomic", "hereditary"],
   },
   {
     id: "pol-special-coppa-001",
@@ -2280,13 +2403,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 4500,
     complexity: "advanced",
-    description: "COPPA compliance policy with verifiable parental consent, notice requirements, and data minimization for children under 13.",
+    description:
+      "COPPA compliance policy with verifiable parental consent, notice requirements, and data minimization for children under 13.",
     applicableTo: ["Children's Apps", "EdTech", "Gaming", "Family Services"],
     requiredFor: ["COPPA", "FTC Enforcement"],
     relatedTemplates: ["pol-gdpr-children-001", "pol-edu-edtech-001"],
     downloadCount: 7230,
     rating: 4.8,
-    tags: ["COPPA", "children", "parental consent", "under 13", "FTC"]
+    tags: ["COPPA", "children", "parental consent", "under 13", "FTC"],
   },
   {
     id: "pol-special-location-001",
@@ -2300,13 +2424,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3300,
     complexity: "intermediate",
-    description: "Location data collection and use policy covering GPS, WiFi, cell tower, and IP-based location with precision controls.",
+    description:
+      "Location data collection and use policy covering GPS, WiFi, cell tower, and IP-based location with precision controls.",
     applicableTo: ["Mobile Apps", "IoT", "Fleet Management", "Retail"],
     requiredFor: ["GDPR", "CCPA Sensitive PI", "State Location Laws"],
     relatedTemplates: ["pol-core-mobile-notice-001", "pol-special-iot-001"],
     downloadCount: 5120,
     rating: 4.5,
-    tags: ["location", "GPS", "geolocation", "tracking", "precise location"]
+    tags: ["location", "GPS", "geolocation", "tracking", "precise location"],
   },
   {
     id: "pol-special-voice-001",
@@ -2320,13 +2445,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3000,
     complexity: "intermediate",
-    description: "Voice recording and audio data policy covering call recording consent, voice assistants, and biometric voice prints.",
+    description:
+      "Voice recording and audio data policy covering call recording consent, voice assistants, and biometric voice prints.",
     applicableTo: ["Call Centers", "Voice AI", "Smart Devices"],
     requiredFor: ["State Wiretap Laws", "GDPR", "CCPA"],
     relatedTemplates: ["pol-special-biometric-001", "pol-special-iot-001"],
     downloadCount: 3890,
     rating: 4.4,
-    tags: ["voice", "audio", "recording", "call recording", "voice assistant"]
+    tags: ["voice", "audio", "recording", "call recording", "voice assistant"],
   },
   {
     id: "pol-special-cctv-001",
@@ -2340,13 +2466,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3600,
     complexity: "intermediate",
-    description: "CCTV and video surveillance policy with signage requirements, retention limits, access controls, and employee notification.",
+    description:
+      "CCTV and video surveillance policy with signage requirements, retention limits, access controls, and employee notification.",
     applicableTo: ["Physical Security", "Retail", "Offices", "Warehouses"],
     requiredFor: ["GDPR", "Labor Laws", "Data Protection Laws"],
     relatedTemplates: ["pol-special-facial-001", "pol-hr-monitoring-001"],
     downloadCount: 5670,
     rating: 4.5,
-    tags: ["CCTV", "video surveillance", "cameras", "security cameras"]
+    tags: ["CCTV", "video surveillance", "cameras", "security cameras"],
   },
   {
     id: "pol-special-facial-001",
@@ -2360,13 +2487,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 13,
     wordCount: 4000,
     complexity: "advanced",
-    description: "Facial recognition technology policy with use case limitations, consent requirements, and prohibitions on certain uses.",
+    description:
+      "Facial recognition technology policy with use case limitations, consent requirements, and prohibitions on certain uses.",
     applicableTo: ["Security", "Retail", "Technology Companies"],
     requiredFor: ["BIPA", "EU AI Act", "Municipal Bans"],
     relatedTemplates: ["pol-special-biometric-001", "pol-special-cctv-001"],
     downloadCount: 4230,
     rating: 4.6,
-    tags: ["facial recognition", "FRT", "biometric", "AI", "identification"]
+    tags: ["facial recognition", "FRT", "biometric", "AI", "identification"],
   },
   {
     id: "pol-special-profiling-001",
@@ -2380,13 +2508,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "Profiling activities policy with transparency requirements, opt-out mechanisms, and prohibited profiling categories.",
+    description:
+      "Profiling activities policy with transparency requirements, opt-out mechanisms, and prohibited profiling categories.",
     applicableTo: ["Marketing", "Credit", "Insurance", "Ad Tech"],
     requiredFor: ["GDPR", "CCPA Profiling"],
     relatedTemplates: ["pol-special-adm-001", "pol-special-marketing-001"],
     downloadCount: 4560,
     rating: 4.5,
-    tags: ["profiling", "behavioral targeting", "predictive analytics"]
+    tags: ["profiling", "behavioral targeting", "predictive analytics"],
   },
   {
     id: "pol-special-marketing-001",
@@ -2400,13 +2529,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3600,
     complexity: "intermediate",
-    description: "Direct marketing policy covering email, SMS, phone, and postal marketing with consent and opt-out requirements.",
+    description:
+      "Direct marketing policy covering email, SMS, phone, and postal marketing with consent and opt-out requirements.",
     applicableTo: ["Marketing Teams", "All Organizations"],
     requiredFor: ["GDPR", "ePrivacy", "CAN-SPAM", "TCPA", "CASL"],
     relatedTemplates: ["pol-retail-marketing-001", "proc-consent-marketing-001"],
     downloadCount: 8450,
     rating: 4.6,
-    tags: ["marketing", "email marketing", "SMS", "telemarketing", "opt-out"]
+    tags: ["marketing", "email marketing", "SMS", "telemarketing", "opt-out"],
   },
   {
     id: "pol-special-research-001",
@@ -2420,13 +2550,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 13,
     wordCount: 4100,
     complexity: "advanced",
-    description: "Research data governance policy covering ethical review, informed consent, data sharing, and publication requirements.",
+    description:
+      "Research data governance policy covering ethical review, informed consent, data sharing, and publication requirements.",
     applicableTo: ["Research Institutions", "Academia", "Pharma"],
     requiredFor: ["45 CFR 46", "GDPR Recital 159"],
     relatedTemplates: ["pol-health-research-001", "pol-special-clinical-001"],
     downloadCount: 3890,
     rating: 4.6,
-    tags: ["research", "IRB", "ethics", "informed consent", "academic"]
+    tags: ["research", "IRB", "ethics", "informed consent", "academic"],
   },
   {
     id: "pol-special-whistleblower-001",
@@ -2440,13 +2571,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3400,
     complexity: "intermediate",
-    description: "Whistleblower reporting and data handling policy with confidentiality protections, retention limits, and retaliation prohibition.",
+    description:
+      "Whistleblower reporting and data handling policy with confidentiality protections, retention limits, and retaliation prohibition.",
     applicableTo: ["All Organizations", "Compliance Teams"],
     requiredFor: ["EU Whistleblower Directive", "SOX", "Dodd-Frank"],
     relatedTemplates: ["pol-core-employee-001"],
     downloadCount: 4120,
     rating: 4.5,
-    tags: ["whistleblower", "hotline", "ethics", "reporting", "retaliation"]
+    tags: ["whistleblower", "hotline", "ethics", "reporting", "retaliation"],
   },
   {
     id: "pol-special-law-enforcement-001",
@@ -2460,13 +2592,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3800,
     complexity: "advanced",
-    description: "Handling law enforcement and government data requests with legal review, user notification, and transparency reporting.",
+    description:
+      "Handling law enforcement and government data requests with legal review, user notification, and transparency reporting.",
     applicableTo: ["Technology Companies", "Service Providers"],
     requiredFor: ["Constitutional Rights", "Privacy Laws"],
     relatedTemplates: ["pol-special-government-001"],
     downloadCount: 3450,
     rating: 4.6,
-    tags: ["law enforcement", "subpoena", "warrant", "government request"]
+    tags: ["law enforcement", "subpoena", "warrant", "government request"],
   },
   {
     id: "pol-special-sccs-001",
@@ -2480,13 +2613,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 4500,
     complexity: "advanced",
-    description: "Implementation guide for 2021 EU SCCs with module selection, supplementary measures, and TIA requirements.",
+    description:
+      "Implementation guide for 2021 EU SCCs with module selection, supplementary measures, and TIA requirements.",
     applicableTo: ["International Operations", "Legal Teams"],
     requiredFor: ["GDPR Art. 46", "Schrems II"],
     relatedTemplates: ["pol-gdpr-sccs-001", "pol-special-tia-001"],
     downloadCount: 6780,
     rating: 4.7,
-    tags: ["SCCs", "standard contractual clauses", "international transfer", "modules"]
+    tags: ["SCCs", "standard contractual clauses", "international transfer", "modules"],
   },
   {
     id: "pol-special-bcr-001",
@@ -2500,13 +2634,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 18,
     wordCount: 12000,
     complexity: "advanced",
-    description: "Binding Corporate Rules framework for controller and processor BCRs with all WP256/257 requirements.",
+    description:
+      "Binding Corporate Rules framework for controller and processor BCRs with all WP256/257 requirements.",
     applicableTo: ["Multinational Corporations"],
     requiredFor: ["GDPR Art. 47"],
     relatedTemplates: ["pol-special-sccs-001", "pol-core-transfer-001"],
     downloadCount: 2340,
     rating: 4.7,
-    tags: ["BCR", "binding corporate rules", "intra-group transfer", "Article 47"]
+    tags: ["BCR", "binding corporate rules", "intra-group transfer", "Article 47"],
   },
   {
     id: "pol-special-anonymization-001",
@@ -2520,13 +2655,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3500,
     complexity: "advanced",
-    description: "Data anonymization techniques and standards including k-anonymity, differential privacy, and re-identification risk assessment.",
+    description:
+      "Data anonymization techniques and standards including k-anonymity, differential privacy, and re-identification risk assessment.",
     applicableTo: ["Data Science", "Analytics", "Research"],
     requiredFor: ["GDPR Recital 26", "HIPAA De-identification"],
     relatedTemplates: ["pol-special-pseudonymization-001"],
     downloadCount: 4560,
     rating: 4.6,
-    tags: ["anonymization", "de-identification", "k-anonymity", "differential privacy"]
+    tags: ["anonymization", "de-identification", "k-anonymity", "differential privacy"],
   },
   {
     id: "pol-special-pseudonymization-001",
@@ -2540,13 +2676,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "Pseudonymization techniques, key management, and re-identification controls for privacy-preserving data processing.",
+    description:
+      "Pseudonymization techniques, key management, and re-identification controls for privacy-preserving data processing.",
     applicableTo: ["Data Processing", "Analytics", "Research"],
     requiredFor: ["GDPR Art. 25", "GDPR Art. 32"],
     relatedTemplates: ["pol-special-anonymization-001", "pol-special-encryption-001"],
     downloadCount: 4120,
     rating: 4.5,
-    tags: ["pseudonymization", "tokenization", "key management", "re-identification"]
+    tags: ["pseudonymization", "tokenization", "key management", "re-identification"],
   },
   {
     id: "pol-special-encryption-001",
@@ -2560,13 +2697,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 13,
     wordCount: 4200,
     complexity: "advanced",
-    description: "Encryption requirements for data at rest, in transit, and in use with algorithm standards and key management procedures.",
+    description:
+      "Encryption requirements for data at rest, in transit, and in use with algorithm standards and key management procedures.",
     applicableTo: ["IT Security", "All Organizations"],
     requiredFor: ["GDPR Art. 32", "HIPAA", "PCI DSS"],
     relatedTemplates: ["pol-core-security-001", "pol-special-key-management-001"],
     downloadCount: 7890,
     rating: 4.8,
-    tags: ["encryption", "AES", "TLS", "key management", "cryptography"]
+    tags: ["encryption", "AES", "TLS", "key management", "cryptography"],
   },
   {
     id: "pol-special-destruction-001",
@@ -2580,13 +2718,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3800,
     complexity: "intermediate",
-    description: "Secure data destruction procedures for electronic and physical media with certification and audit trail requirements.",
+    description:
+      "Secure data destruction procedures for electronic and physical media with certification and audit trail requirements.",
     applicableTo: ["IT Operations", "Records Management"],
     requiredFor: ["GDPR Art. 17", "NIST 800-88", "ISO 27001"],
     relatedTemplates: ["pol-core-retention-001", "proc-destruction-001"],
     downloadCount: 5670,
     rating: 4.6,
-    tags: ["destruction", "sanitization", "disposal", "NIST 800-88", "shredding"]
+    tags: ["destruction", "sanitization", "disposal", "NIST 800-88", "shredding"],
   },
   {
     id: "pol-special-iot-001",
@@ -2600,13 +2739,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3600,
     complexity: "intermediate",
-    description: "IoT device data collection policy covering sensor data, connectivity, firmware updates, and end-user transparency.",
+    description:
+      "IoT device data collection policy covering sensor data, connectivity, firmware updates, and end-user transparency.",
     applicableTo: ["IoT Manufacturers", "Smart Home", "Industrial IoT"],
     requiredFor: ["GDPR", "California IoT Law", "UK PSTI"],
     relatedTemplates: ["pol-special-location-001", "pol-core-mobile-notice-001"],
     downloadCount: 3450,
     rating: 4.4,
-    tags: ["IoT", "smart devices", "sensors", "connected devices", "firmware"]
+    tags: ["IoT", "smart devices", "sensors", "connected devices", "firmware"],
   },
   {
     id: "pol-special-blockchain-001",
@@ -2620,13 +2760,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3400,
     complexity: "advanced",
-    description: "Privacy considerations for blockchain and DLT including on-chain data, wallet addresses, and right to erasure challenges.",
+    description:
+      "Privacy considerations for blockchain and DLT including on-chain data, wallet addresses, and right to erasure challenges.",
     applicableTo: ["Blockchain Companies", "Web3", "Crypto"],
     requiredFor: ["GDPR", "MiCA", "DORA"],
     relatedTemplates: ["pol-special-crypto-shredding-001"],
     downloadCount: 2890,
     rating: 4.5,
-    tags: ["blockchain", "DLT", "crypto", "Web3", "on-chain data"]
+    tags: ["blockchain", "DLT", "crypto", "Web3", "on-chain data"],
   },
   {
     id: "pol-special-crypto-shredding-001",
@@ -2640,13 +2781,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2800,
     complexity: "advanced",
-    description: "Cryptographic erasure techniques for achieving GDPR compliance with immutable storage and blockchain data.",
+    description:
+      "Cryptographic erasure techniques for achieving GDPR compliance with immutable storage and blockchain data.",
     applicableTo: ["Blockchain", "Distributed Storage", "Backup Systems"],
     requiredFor: ["GDPR Art. 17"],
     relatedTemplates: ["pol-special-blockchain-001", "pol-special-encryption-001"],
     downloadCount: 1890,
     rating: 4.4,
-    tags: ["crypto-shredding", "cryptographic erasure", "blockchain", "key destruction"]
+    tags: ["crypto-shredding", "cryptographic erasure", "blockchain", "key destruction"],
   },
 
   // ==================== GOVERNANCE TEMPLATES (15) ====================
@@ -2662,13 +2804,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3600,
     complexity: "intermediate",
-    description: "Privacy program charter establishing governance structure, roles, responsibilities, and strategic objectives.",
+    description:
+      "Privacy program charter establishing governance structure, roles, responsibilities, and strategic objectives.",
     applicableTo: ["All Organizations", "Privacy Programs"],
     requiredFor: ["Privacy Program Governance"],
     relatedTemplates: ["pol-gov-committee-001", "pol-gov-metrics-001"],
     downloadCount: 6780,
     rating: 4.7,
-    tags: ["charter", "governance", "privacy program", "strategy"]
+    tags: ["charter", "governance", "privacy program", "strategy"],
   },
   {
     id: "pol-gov-committee-001",
@@ -2682,13 +2825,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2900,
     complexity: "intermediate",
-    description: "Privacy steering committee charter with membership, meeting cadence, decision authority, and reporting requirements.",
+    description:
+      "Privacy steering committee charter with membership, meeting cadence, decision authority, and reporting requirements.",
     applicableTo: ["All Organizations", "Governance"],
     requiredFor: ["Privacy Governance"],
     relatedTemplates: ["pol-gov-program-charter-001", "proc-privacy-reporting-001"],
     downloadCount: 4560,
     rating: 4.5,
-    tags: ["committee", "steering", "governance", "terms of reference"]
+    tags: ["committee", "steering", "governance", "terms of reference"],
   },
   {
     id: "pol-gov-metrics-001",
@@ -2702,13 +2846,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3300,
     complexity: "intermediate",
-    description: "Privacy KPIs, metrics collection, dashboard requirements, and executive reporting standards.",
+    description:
+      "Privacy KPIs, metrics collection, dashboard requirements, and executive reporting standards.",
     applicableTo: ["Privacy Teams", "Leadership"],
     requiredFor: ["Privacy Program Governance"],
     relatedTemplates: ["pol-gov-program-charter-001", "proc-privacy-reporting-001"],
     downloadCount: 5120,
     rating: 4.6,
-    tags: ["metrics", "KPIs", "reporting", "dashboard", "measurement"]
+    tags: ["metrics", "KPIs", "reporting", "dashboard", "measurement"],
   },
   {
     id: "pol-gov-regulatory-change-001",
@@ -2722,13 +2867,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "Process for monitoring, assessing, and implementing regulatory changes affecting privacy and data protection.",
+    description:
+      "Process for monitoring, assessing, and implementing regulatory changes affecting privacy and data protection.",
     applicableTo: ["Privacy Teams", "Legal", "Compliance"],
     requiredFor: ["Continuous Compliance"],
     relatedTemplates: ["pol-gov-program-charter-001"],
     downloadCount: 4230,
     rating: 4.5,
-    tags: ["regulatory change", "horizon scanning", "compliance", "updates"]
+    tags: ["regulatory change", "horizon scanning", "compliance", "updates"],
   },
   {
     id: "pol-gov-annual-review-001",
@@ -2742,13 +2888,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2700,
     complexity: "intermediate",
-    description: "Annual privacy program review procedure including policy updates, risk reassessment, and strategic planning.",
+    description:
+      "Annual privacy program review procedure including policy updates, risk reassessment, and strategic planning.",
     applicableTo: ["Privacy Programs", "Governance"],
     requiredFor: ["ISO 27701", "Program Governance"],
     relatedTemplates: ["pol-gov-program-charter-001", "proc-privacy-audit-001"],
     downloadCount: 3890,
     rating: 4.4,
-    tags: ["annual review", "program review", "strategic planning"]
+    tags: ["annual review", "program review", "strategic planning"],
   },
 
   // ==================== GUIDELINES (Level 4) - 25 Templates ====================
@@ -2765,13 +2912,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2200,
     complexity: "intermediate",
-    description: "Best practices for embedding privacy considerations into product and system design from inception through deployment.",
+    description:
+      "Best practices for embedding privacy considerations into product and system design from inception through deployment.",
     applicableTo: ["Product Teams", "Engineering", "UX Design"],
     requiredFor: ["GDPR Art. 25", "Privacy Engineering"],
     relatedTemplates: ["pol-core-protection-001", "proc-pia-001"],
     downloadCount: 5240,
     rating: 4.7,
-    tags: ["privacy by design", "PbD", "engineering", "product development"]
+    tags: ["privacy by design", "PbD", "engineering", "product development"],
   },
   {
     id: "guide-data-minimization-001",
@@ -2786,13 +2934,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 6,
     wordCount: 1800,
     complexity: "basic",
-    description: "Practical recommendations for collecting only necessary data, avoiding over-collection, and implementing purpose limitation controls.",
+    description:
+      "Practical recommendations for collecting only necessary data, avoiding over-collection, and implementing purpose limitation controls.",
     applicableTo: ["All Teams", "Product", "Marketing"],
     requiredFor: ["GDPR Art. 5(1)(c)", "Data Minimization"],
     relatedTemplates: ["pol-core-collection-001", "std-data-collection-001"],
     downloadCount: 4890,
     rating: 4.6,
-    tags: ["data minimization", "purpose limitation", "collection", "necessity"]
+    tags: ["data minimization", "purpose limitation", "collection", "necessity"],
   },
   {
     id: "guide-consent-ux-001",
@@ -2807,13 +2956,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 7,
     wordCount: 2100,
     complexity: "intermediate",
-    description: "UX best practices for designing consent interfaces that are clear, accessible, and compliant with regulatory requirements.",
+    description:
+      "UX best practices for designing consent interfaces that are clear, accessible, and compliant with regulatory requirements.",
     applicableTo: ["UX Designers", "Frontend Teams", "Product"],
     requiredFor: ["GDPR", "ePrivacy", "Accessibility"],
     relatedTemplates: ["pol-core-consent-001", "proc-consent-collection-001"],
     downloadCount: 4520,
     rating: 4.8,
-    tags: ["consent", "UX", "user experience", "dark patterns", "accessibility"]
+    tags: ["consent", "UX", "user experience", "dark patterns", "accessibility"],
   },
   {
     id: "guide-vendor-selection-001",
@@ -2828,13 +2978,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2400,
     complexity: "intermediate",
-    description: "Recommendations for evaluating vendor privacy practices, conducting due diligence, and ongoing monitoring of third-party relationships.",
+    description:
+      "Recommendations for evaluating vendor privacy practices, conducting due diligence, and ongoing monitoring of third-party relationships.",
     applicableTo: ["Procurement", "Legal", "Privacy Teams"],
     requiredFor: ["GDPR Art. 28", "Vendor Management"],
     relatedTemplates: ["pol-vendor-management-001", "proc-vendor-assessment-001"],
     downloadCount: 4210,
     rating: 4.5,
-    tags: ["vendor", "third party", "due diligence", "assessment", "procurement"]
+    tags: ["vendor", "third party", "due diligence", "assessment", "procurement"],
   },
   {
     id: "guide-secure-development-001",
@@ -2849,13 +3000,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3200,
     complexity: "advanced",
-    description: "Security best practices for software development including code review, dependency management, and security testing recommendations.",
+    description:
+      "Security best practices for software development including code review, dependency management, and security testing recommendations.",
     applicableTo: ["Engineering", "DevOps", "Security Teams"],
     requiredFor: ["SOC 2", "ISO 27001", "Secure SDLC"],
     relatedTemplates: ["pol-security-development-001", "proc-code-review-001"],
     downloadCount: 5680,
     rating: 4.9,
-    tags: ["secure development", "SDLC", "code review", "OWASP", "security testing"]
+    tags: ["secure development", "SDLC", "code review", "OWASP", "security testing"],
   },
   {
     id: "guide-incident-communication-001",
@@ -2870,13 +3022,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 6,
     wordCount: 1900,
     complexity: "intermediate",
-    description: "Best practices for internal and external communication during security and privacy incidents, including notification templates and timing.",
+    description:
+      "Best practices for internal and external communication during security and privacy incidents, including notification templates and timing.",
     applicableTo: ["Incident Response Team", "Communications", "Legal"],
     requiredFor: ["GDPR Art. 33-34", "Incident Management"],
     relatedTemplates: ["pol-incident-response-001", "proc-breach-notification-001"],
     downloadCount: 3890,
     rating: 4.6,
-    tags: ["incident", "communication", "notification", "breach", "crisis"]
+    tags: ["incident", "communication", "notification", "breach", "crisis"],
   },
   {
     id: "guide-remote-work-privacy-001",
@@ -2891,13 +3044,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 7,
     wordCount: 2000,
     complexity: "basic",
-    description: "Privacy and security recommendations for remote and hybrid work environments including home office security and data handling.",
+    description:
+      "Privacy and security recommendations for remote and hybrid work environments including home office security and data handling.",
     applicableTo: ["All Employees", "HR", "IT"],
     requiredFor: ["Workforce Privacy", "Data Security"],
     relatedTemplates: ["pol-employee-privacy-001", "std-remote-work-001"],
     downloadCount: 4150,
     rating: 4.5,
-    tags: ["remote work", "work from home", "hybrid", "employee", "security"]
+    tags: ["remote work", "work from home", "hybrid", "employee", "security"],
   },
   {
     id: "guide-ai-ethics-001",
@@ -2912,13 +3066,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2800,
     complexity: "advanced",
-    description: "Ethical guidelines for AI development and deployment including fairness, transparency, accountability, and human oversight recommendations.",
+    description:
+      "Ethical guidelines for AI development and deployment including fairness, transparency, accountability, and human oversight recommendations.",
     applicableTo: ["AI/ML Teams", "Data Science", "Product"],
     requiredFor: ["EU AI Act", "AI Governance"],
     relatedTemplates: ["pol-ai-governance-001", "proc-ai-risk-assessment-001"],
     downloadCount: 4780,
     rating: 4.8,
-    tags: ["AI ethics", "machine learning", "fairness", "transparency", "governance"]
+    tags: ["AI ethics", "machine learning", "fairness", "transparency", "governance"],
   },
   {
     id: "guide-cross-border-transfers-001",
@@ -2933,13 +3088,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2500,
     complexity: "advanced",
-    description: "Practical guidance for lawful international data transfers including mechanism selection, TIAs, and supplementary measures.",
+    description:
+      "Practical guidance for lawful international data transfers including mechanism selection, TIAs, and supplementary measures.",
     applicableTo: ["Legal", "Privacy Teams", "IT"],
     requiredFor: ["GDPR Art. 44-49", "International Operations"],
     relatedTemplates: ["pol-international-transfer-001", "proc-tia-001"],
     downloadCount: 3650,
     rating: 4.7,
-    tags: ["cross-border", "international", "transfer", "SCCs", "adequacy"]
+    tags: ["cross-border", "international", "transfer", "SCCs", "adequacy"],
   },
   {
     id: "guide-children-privacy-001",
@@ -2954,13 +3110,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 7,
     wordCount: 2200,
     complexity: "intermediate",
-    description: "Best practices for protecting children's data including age verification, parental consent, and child-appropriate privacy notices.",
+    description:
+      "Best practices for protecting children's data including age verification, parental consent, and child-appropriate privacy notices.",
     applicableTo: ["Product Teams", "Legal", "UX Design"],
     requiredFor: ["COPPA", "GDPR Art. 8", "Children's Privacy"],
     relatedTemplates: ["pol-children-privacy-001", "proc-age-verification-001"],
     downloadCount: 3420,
     rating: 4.6,
-    tags: ["children", "COPPA", "parental consent", "age verification", "minors"]
+    tags: ["children", "COPPA", "parental consent", "age verification", "minors"],
   },
   {
     id: "guide-cookie-implementation-001",
@@ -2975,13 +3132,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 6,
     wordCount: 1800,
     complexity: "intermediate",
-    description: "Technical and UX recommendations for implementing compliant cookie consent management including banner design and preference centers.",
+    description:
+      "Technical and UX recommendations for implementing compliant cookie consent management including banner design and preference centers.",
     applicableTo: ["Frontend Teams", "Marketing", "Product"],
     requiredFor: ["ePrivacy", "GDPR", "Cookie Compliance"],
     relatedTemplates: ["pol-core-cookie-001", "proc-consent-cookie-001"],
     downloadCount: 4890,
     rating: 4.7,
-    tags: ["cookies", "consent", "implementation", "CMP", "banner"]
+    tags: ["cookies", "consent", "implementation", "CMP", "banner"],
   },
   {
     id: "guide-encryption-001",
@@ -2996,13 +3154,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2600,
     complexity: "advanced",
-    description: "Best practices for encryption at rest, in transit, and in use including algorithm selection, key management, and implementation patterns.",
+    description:
+      "Best practices for encryption at rest, in transit, and in use including algorithm selection, key management, and implementation patterns.",
     applicableTo: ["Engineering", "Security Teams", "DevOps"],
     requiredFor: ["Data Protection", "SOC 2", "Encryption Standards"],
     relatedTemplates: ["pol-core-encryption-001", "std-encryption-001"],
     downloadCount: 4320,
     rating: 4.8,
-    tags: ["encryption", "cryptography", "key management", "TLS", "AES"]
+    tags: ["encryption", "cryptography", "key management", "TLS", "AES"],
   },
   {
     id: "guide-access-control-001",
@@ -3017,13 +3176,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 7,
     wordCount: 2100,
     complexity: "intermediate",
-    description: "Recommendations for implementing least privilege, role-based access, and access review processes across systems and applications.",
+    description:
+      "Recommendations for implementing least privilege, role-based access, and access review processes across systems and applications.",
     applicableTo: ["IT", "Security Teams", "System Administrators"],
     requiredFor: ["ISO 27001", "SOC 2", "Access Control"],
     relatedTemplates: ["pol-core-access-001", "proc-access-review-001"],
     downloadCount: 4560,
     rating: 4.6,
-    tags: ["access control", "RBAC", "least privilege", "IAM", "permissions"]
+    tags: ["access control", "RBAC", "least privilege", "IAM", "permissions"],
   },
   {
     id: "guide-dsar-handling-001",
@@ -3038,13 +3198,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2400,
     complexity: "intermediate",
-    description: "Best practices for efficiently processing data subject requests including identity verification, data discovery, and response formatting.",
+    description:
+      "Best practices for efficiently processing data subject requests including identity verification, data discovery, and response formatting.",
     applicableTo: ["Privacy Teams", "Customer Service", "IT"],
     requiredFor: ["GDPR Art. 15-22", "CCPA", "Rights Management"],
     relatedTemplates: ["pol-dsar-001", "proc-dsar-fulfillment-001"],
     downloadCount: 5120,
     rating: 4.7,
-    tags: ["DSAR", "subject rights", "access request", "deletion", "portability"]
+    tags: ["DSAR", "subject rights", "access request", "deletion", "portability"],
   },
   {
     id: "guide-privacy-training-001",
@@ -3059,13 +3220,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 6,
     wordCount: 1700,
     complexity: "basic",
-    description: "Recommendations for developing and delivering effective privacy awareness training including content, frequency, and measurement approaches.",
+    description:
+      "Recommendations for developing and delivering effective privacy awareness training including content, frequency, and measurement approaches.",
     applicableTo: ["HR", "Privacy Teams", "Training"],
     requiredFor: ["GDPR Art. 39", "Privacy Program"],
     relatedTemplates: ["pol-training-001", "proc-training-delivery-001"],
     downloadCount: 3890,
     rating: 4.5,
-    tags: ["training", "awareness", "education", "culture", "learning"]
+    tags: ["training", "awareness", "education", "culture", "learning"],
   },
   {
     id: "guide-blockchain-privacy-001",
@@ -3080,13 +3242,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2800,
     complexity: "advanced",
-    description: "Best practices for implementing privacy in blockchain applications including off-chain storage, pseudonymization, and right to erasure strategies.",
+    description:
+      "Best practices for implementing privacy in blockchain applications including off-chain storage, pseudonymization, and right to erasure strategies.",
     applicableTo: ["Blockchain Teams", "Web3 Developers", "Privacy"],
     requiredFor: ["GDPR + Blockchain", "Crypto Privacy"],
     relatedTemplates: ["pol-blockchain-privacy-001", "std-crypto-shredding-001"],
     downloadCount: 3240,
     rating: 4.8,
-    tags: ["blockchain", "Web3", "crypto", "immutability", "erasure"]
+    tags: ["blockchain", "Web3", "crypto", "immutability", "erasure"],
   },
   {
     id: "guide-smart-contract-security-001",
@@ -3101,13 +3264,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3200,
     complexity: "advanced",
-    description: "Security best practices for smart contract development including common vulnerabilities, testing approaches, and audit preparation.",
+    description:
+      "Security best practices for smart contract development including common vulnerabilities, testing approaches, and audit preparation.",
     applicableTo: ["Blockchain Developers", "Security Teams", "Auditors"],
     requiredFor: ["Smart Contract Security", "DeFi Compliance"],
     relatedTemplates: ["pol-smart-contract-001", "proc-smart-contract-audit-001"],
     downloadCount: 2980,
     rating: 4.9,
-    tags: ["smart contract", "Solidity", "security", "audit", "DeFi"]
+    tags: ["smart contract", "Solidity", "security", "audit", "DeFi"],
   },
   {
     id: "guide-defi-compliance-001",
@@ -3122,13 +3286,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2600,
     complexity: "advanced",
-    description: "Compliance recommendations for DeFi protocols including AML considerations, transaction monitoring, and regulatory engagement strategies.",
+    description:
+      "Compliance recommendations for DeFi protocols including AML considerations, transaction monitoring, and regulatory engagement strategies.",
     applicableTo: ["DeFi Projects", "Compliance Teams", "Legal"],
     requiredFor: ["MiCA", "AML/KYC", "DeFi Regulation"],
     relatedTemplates: ["pol-defi-001", "std-aml-kyc-001"],
     downloadCount: 2760,
     rating: 4.7,
-    tags: ["DeFi", "compliance", "AML", "regulation", "protocol"]
+    tags: ["DeFi", "compliance", "AML", "regulation", "protocol"],
   },
   {
     id: "guide-dao-governance-001",
@@ -3143,13 +3308,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2700,
     complexity: "advanced",
-    description: "Best practices for DAO governance including voting mechanisms, treasury management, proposal processes, and legal considerations.",
+    description:
+      "Best practices for DAO governance including voting mechanisms, treasury management, proposal processes, and legal considerations.",
     applicableTo: ["DAOs", "Web3 Projects", "Community Managers"],
     requiredFor: ["DAO Governance", "Decentralized Organizations"],
     relatedTemplates: ["pol-dao-governance-001", "proc-dao-voting-001"],
     downloadCount: 2540,
     rating: 4.6,
-    tags: ["DAO", "governance", "voting", "treasury", "decentralization"]
+    tags: ["DAO", "governance", "voting", "treasury", "decentralization"],
   },
   {
     id: "guide-hipaa-safeguards-001",
@@ -3164,13 +3330,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3000,
     complexity: "advanced",
-    description: "Implementation guidance for HIPAA administrative safeguards including risk analysis, workforce training, and contingency planning.",
+    description:
+      "Implementation guidance for HIPAA administrative safeguards including risk analysis, workforce training, and contingency planning.",
     applicableTo: ["Healthcare", "Covered Entities", "Business Associates"],
     requiredFor: ["HIPAA Security Rule", "Administrative Safeguards"],
     relatedTemplates: ["pol-hipaa-privacy-001", "std-hipaa-security-001"],
     downloadCount: 3890,
     rating: 4.8,
-    tags: ["HIPAA", "safeguards", "healthcare", "PHI", "security"]
+    tags: ["HIPAA", "safeguards", "healthcare", "PHI", "security"],
   },
   {
     id: "guide-soc2-evidence-001",
@@ -3185,13 +3352,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2400,
     complexity: "intermediate",
-    description: "Best practices for collecting and organizing evidence for SOC 2 audits including documentation standards and common evidence types.",
+    description:
+      "Best practices for collecting and organizing evidence for SOC 2 audits including documentation standards and common evidence types.",
     applicableTo: ["Compliance Teams", "IT", "Operations"],
     requiredFor: ["SOC 2 Type I", "SOC 2 Type II"],
     relatedTemplates: ["pol-soc2-compliance-001", "proc-evidence-collection-001"],
     downloadCount: 4560,
     rating: 4.7,
-    tags: ["SOC 2", "audit", "evidence", "documentation", "compliance"]
+    tags: ["SOC 2", "audit", "evidence", "documentation", "compliance"],
   },
   {
     id: "guide-pci-segmentation-001",
@@ -3206,13 +3374,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 7,
     wordCount: 2200,
     complexity: "advanced",
-    description: "Network segmentation recommendations for reducing PCI DSS scope including architecture patterns and validation testing approaches.",
+    description:
+      "Network segmentation recommendations for reducing PCI DSS scope including architecture patterns and validation testing approaches.",
     applicableTo: ["Payment Processing", "Network Teams", "Security"],
     requiredFor: ["PCI DSS", "Payment Security"],
     relatedTemplates: ["pol-pci-dss-001", "std-network-security-001"],
     downloadCount: 3120,
     rating: 4.6,
-    tags: ["PCI DSS", "segmentation", "cardholder data", "network", "scope"]
+    tags: ["PCI DSS", "segmentation", "cardholder data", "network", "scope"],
   },
   {
     id: "guide-dora-ict-001",
@@ -3227,13 +3396,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2800,
     complexity: "advanced",
-    description: "Implementation guidance for DORA ICT risk management requirements including risk assessment, incident reporting, and third-party oversight.",
+    description:
+      "Implementation guidance for DORA ICT risk management requirements including risk assessment, incident reporting, and third-party oversight.",
     applicableTo: ["Financial Institutions", "ICT Teams", "Risk Management"],
     requiredFor: ["DORA", "Digital Operational Resilience"],
     relatedTemplates: ["pol-dora-compliance-001", "std-ict-risk-001"],
     downloadCount: 2890,
     rating: 4.7,
-    tags: ["DORA", "ICT risk", "resilience", "financial services", "EU"]
+    tags: ["DORA", "ICT risk", "resilience", "financial services", "EU"],
   },
   {
     id: "guide-mica-authorization-001",
@@ -3248,13 +3418,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3200,
     complexity: "advanced",
-    description: "Guidance for preparing MiCA authorization applications including entity classification, capital requirements, and documentation preparation.",
+    description:
+      "Guidance for preparing MiCA authorization applications including entity classification, capital requirements, and documentation preparation.",
     applicableTo: ["Crypto Exchanges", "CASPs", "Stablecoin Issuers"],
     requiredFor: ["MiCA Authorization", "EU Crypto Regulation"],
     relatedTemplates: ["pol-mica-compliance-001", "proc-mica-application-001"],
     downloadCount: 2680,
     rating: 4.8,
-    tags: ["MiCA", "authorization", "CASP", "EU", "crypto regulation"]
+    tags: ["MiCA", "authorization", "CASP", "EU", "crypto regulation"],
   },
   {
     id: "guide-travel-rule-001",
@@ -3269,13 +3440,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2500,
     complexity: "advanced",
-    description: "Best practices for implementing Travel Rule compliance including IVMS101 messaging, protocol selection, and counterparty verification.",
+    description:
+      "Best practices for implementing Travel Rule compliance including IVMS101 messaging, protocol selection, and counterparty verification.",
     applicableTo: ["VASPs", "Crypto Exchanges", "Compliance Teams"],
     requiredFor: ["FATF Travel Rule", "EU TFR"],
     relatedTemplates: ["pol-travel-rule-001", "proc-travel-rule-messaging-001"],
     downloadCount: 2420,
     rating: 4.7,
-    tags: ["Travel Rule", "FATF", "VASP", "IVMS101", "AML"]
+    tags: ["Travel Rule", "FATF", "VASP", "IVMS101", "AML"],
   },
 
   // ==================== WORK INSTRUCTIONS (Level 5) - 25 Templates ====================
@@ -3292,13 +3464,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 5,
     wordCount: 1200,
     complexity: "basic",
-    description: "Step-by-step instructions for verifying the identity of data subjects submitting access or deletion requests.",
+    description:
+      "Step-by-step instructions for verifying the identity of data subjects submitting access or deletion requests.",
     applicableTo: ["Privacy Teams", "Customer Service"],
     requiredFor: ["DSAR Processing", "Identity Verification"],
     relatedTemplates: ["guide-dsar-handling-001", "proc-dsar-fulfillment-001"],
     downloadCount: 3240,
     rating: 4.6,
-    tags: ["identity verification", "DSAR", "authentication", "request"]
+    tags: ["identity verification", "DSAR", "authentication", "request"],
   },
   {
     id: "wi-cookie-consent-audit-001",
@@ -3313,13 +3486,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 6,
     wordCount: 1400,
     complexity: "basic",
-    description: "Detailed steps for auditing cookie consent implementation including banner testing, consent storage verification, and compliance checks.",
+    description:
+      "Detailed steps for auditing cookie consent implementation including banner testing, consent storage verification, and compliance checks.",
     applicableTo: ["Privacy Teams", "QA", "Compliance"],
     requiredFor: ["Cookie Compliance", "Audit"],
     relatedTemplates: ["guide-cookie-implementation-001", "proc-consent-cookie-001"],
     downloadCount: 2980,
     rating: 4.5,
-    tags: ["cookie audit", "consent", "testing", "verification"]
+    tags: ["cookie audit", "consent", "testing", "verification"],
   },
   {
     id: "wi-encryption-key-rotation-001",
@@ -3334,13 +3508,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 7,
     wordCount: 1600,
     complexity: "intermediate",
-    description: "Step-by-step procedure for rotating encryption keys including pre-rotation checks, execution, and post-rotation validation.",
+    description:
+      "Step-by-step procedure for rotating encryption keys including pre-rotation checks, execution, and post-rotation validation.",
     applicableTo: ["Security Teams", "DevOps", "IT"],
     requiredFor: ["Key Management", "Encryption Compliance"],
     relatedTemplates: ["guide-encryption-001", "std-encryption-001"],
     downloadCount: 2760,
     rating: 4.7,
-    tags: ["key rotation", "encryption", "cryptography", "security"]
+    tags: ["key rotation", "encryption", "cryptography", "security"],
   },
   {
     id: "wi-access-review-execution-001",
@@ -3355,13 +3530,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 6,
     wordCount: 1300,
     complexity: "basic",
-    description: "Detailed instructions for conducting periodic user access reviews including manager approvals and access revocation.",
+    description:
+      "Detailed instructions for conducting periodic user access reviews including manager approvals and access revocation.",
     applicableTo: ["IT", "Security Teams", "Managers"],
     requiredFor: ["Access Control", "SOC 2"],
     relatedTemplates: ["guide-access-control-001", "proc-access-review-001"],
     downloadCount: 3120,
     rating: 4.6,
-    tags: ["access review", "user access", "permissions", "audit"]
+    tags: ["access review", "user access", "permissions", "audit"],
   },
   {
     id: "wi-incident-triage-001",
@@ -3376,13 +3552,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 1800,
     complexity: "intermediate",
-    description: "Step-by-step triage process for security incidents including severity classification, escalation triggers, and initial containment.",
+    description:
+      "Step-by-step triage process for security incidents including severity classification, escalation triggers, and initial containment.",
     applicableTo: ["Security Operations", "Incident Response Team"],
     requiredFor: ["Incident Response", "SOC Operations"],
     relatedTemplates: ["guide-incident-communication-001", "proc-incident-response-001"],
     downloadCount: 3540,
     rating: 4.8,
-    tags: ["incident triage", "security", "classification", "escalation"]
+    tags: ["incident triage", "security", "classification", "escalation"],
   },
   {
     id: "wi-vendor-questionnaire-001",
@@ -3397,13 +3574,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 5,
     wordCount: 1100,
     complexity: "basic",
-    description: "Instructions for sending, tracking, and reviewing vendor privacy and security questionnaire responses.",
+    description:
+      "Instructions for sending, tracking, and reviewing vendor privacy and security questionnaire responses.",
     applicableTo: ["Procurement", "Privacy Teams", "Vendor Management"],
     requiredFor: ["Vendor Assessment", "Due Diligence"],
     relatedTemplates: ["guide-vendor-selection-001", "proc-vendor-assessment-001"],
     downloadCount: 2890,
     rating: 4.5,
-    tags: ["vendor questionnaire", "assessment", "due diligence", "third party"]
+    tags: ["vendor questionnaire", "assessment", "due diligence", "third party"],
   },
   {
     id: "wi-data-discovery-scan-001",
@@ -3418,13 +3596,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 7,
     wordCount: 1500,
     complexity: "intermediate",
-    description: "Step-by-step instructions for running data discovery scans including tool configuration, scan execution, and results analysis.",
+    description:
+      "Step-by-step instructions for running data discovery scans including tool configuration, scan execution, and results analysis.",
     applicableTo: ["Privacy Teams", "IT", "Data Governance"],
     requiredFor: ["Data Discovery", "Data Inventory"],
     relatedTemplates: ["guide-data-minimization-001", "proc-data-inventory-001"],
     downloadCount: 2650,
     rating: 4.6,
-    tags: ["data discovery", "scan", "PII", "sensitive data", "inventory"]
+    tags: ["data discovery", "scan", "PII", "sensitive data", "inventory"],
   },
   {
     id: "wi-consent-withdrawal-processing-001",
@@ -3439,13 +3618,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 6,
     wordCount: 1200,
     complexity: "basic",
-    description: "Detailed steps for processing consent withdrawal requests including system updates, communication, and documentation.",
+    description:
+      "Detailed steps for processing consent withdrawal requests including system updates, communication, and documentation.",
     applicableTo: ["Privacy Teams", "Customer Service", "IT"],
     requiredFor: ["Consent Management", "GDPR Art. 7(3)"],
     relatedTemplates: ["guide-consent-ux-001", "proc-consent-collection-001"],
     downloadCount: 2780,
     rating: 4.5,
-    tags: ["consent withdrawal", "opt-out", "preference", "processing"]
+    tags: ["consent withdrawal", "opt-out", "preference", "processing"],
   },
   {
     id: "wi-breach-notification-drafting-001",
@@ -3460,13 +3640,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 6,
     wordCount: 1400,
     complexity: "intermediate",
-    description: "Instructions for drafting data breach notifications to supervisory authorities and affected individuals including templates and timing.",
+    description:
+      "Instructions for drafting data breach notifications to supervisory authorities and affected individuals including templates and timing.",
     applicableTo: ["Privacy Teams", "Legal", "Communications"],
     requiredFor: ["Breach Notification", "GDPR Compliance"],
     relatedTemplates: ["guide-incident-communication-001", "proc-breach-notification-001"],
     downloadCount: 3210,
     rating: 4.7,
-    tags: ["breach notification", "GDPR", "supervisory authority", "communication"]
+    tags: ["breach notification", "GDPR", "supervisory authority", "communication"],
   },
   {
     id: "wi-pia-scoping-001",
@@ -3481,13 +3662,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 5,
     wordCount: 1100,
     complexity: "basic",
-    description: "Step-by-step instructions for scoping a Privacy Impact Assessment including stakeholder identification and data flow documentation.",
+    description:
+      "Step-by-step instructions for scoping a Privacy Impact Assessment including stakeholder identification and data flow documentation.",
     applicableTo: ["Privacy Teams", "Product", "Engineering"],
     requiredFor: ["PIA/DPIA", "Privacy Engineering"],
     relatedTemplates: ["guide-privacy-by-design-001", "proc-pia-001"],
     downloadCount: 2540,
     rating: 4.6,
-    tags: ["PIA", "DPIA", "scoping", "assessment", "privacy impact"]
+    tags: ["PIA", "DPIA", "scoping", "assessment", "privacy impact"],
   },
   {
     id: "wi-training-completion-tracking-001",
@@ -3502,13 +3684,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 5,
     wordCount: 1000,
     complexity: "basic",
-    description: "Instructions for tracking and reporting on privacy training completion rates including escalation for non-compliance.",
+    description:
+      "Instructions for tracking and reporting on privacy training completion rates including escalation for non-compliance.",
     applicableTo: ["HR", "Privacy Teams", "Training"],
     requiredFor: ["Training Compliance", "Awareness Program"],
     relatedTemplates: ["guide-privacy-training-001", "proc-training-delivery-001"],
     downloadCount: 2320,
     rating: 4.4,
-    tags: ["training tracking", "completion", "compliance", "reporting"]
+    tags: ["training tracking", "completion", "compliance", "reporting"],
   },
   {
     id: "wi-data-retention-purge-001",
@@ -3523,13 +3706,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 7,
     wordCount: 1500,
     complexity: "intermediate",
-    description: "Step-by-step instructions for executing data purge operations including pre-purge validation, execution, and audit logging.",
+    description:
+      "Step-by-step instructions for executing data purge operations including pre-purge validation, execution, and audit logging.",
     applicableTo: ["IT", "Data Governance", "Database Teams"],
     requiredFor: ["Retention Compliance", "Data Destruction"],
     relatedTemplates: ["pol-core-retention-001", "proc-destruction-001"],
     downloadCount: 2890,
     rating: 4.7,
-    tags: ["data purge", "retention", "deletion", "destruction", "lifecycle"]
+    tags: ["data purge", "retention", "deletion", "destruction", "lifecycle"],
   },
   {
     id: "wi-scc-execution-001",
@@ -3544,13 +3728,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 6,
     wordCount: 1300,
     complexity: "intermediate",
-    description: "Instructions for executing SCCs including module selection, annex completion, and signature collection.",
+    description:
+      "Instructions for executing SCCs including module selection, annex completion, and signature collection.",
     applicableTo: ["Legal", "Privacy Teams", "Procurement"],
     requiredFor: ["International Transfers", "SCCs"],
     relatedTemplates: ["guide-cross-border-transfers-001", "proc-tia-001"],
     downloadCount: 2680,
     rating: 4.6,
-    tags: ["SCCs", "standard contractual clauses", "transfer", "EU", "contract"]
+    tags: ["SCCs", "standard contractual clauses", "transfer", "EU", "contract"],
   },
   {
     id: "wi-code-security-review-001",
@@ -3565,13 +3750,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 1700,
     complexity: "intermediate",
-    description: "Checklist and instructions for conducting security-focused code reviews including OWASP Top 10 verification.",
+    description:
+      "Checklist and instructions for conducting security-focused code reviews including OWASP Top 10 verification.",
     applicableTo: ["Engineering", "Security Teams", "QA"],
     requiredFor: ["Secure SDLC", "Code Review"],
     relatedTemplates: ["guide-secure-development-001", "proc-code-review-001"],
     downloadCount: 3450,
     rating: 4.8,
-    tags: ["code review", "security", "OWASP", "SDLC", "checklist"]
+    tags: ["code review", "security", "OWASP", "SDLC", "checklist"],
   },
   {
     id: "wi-crypto-wallet-setup-001",
@@ -3586,13 +3772,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 1600,
     complexity: "intermediate",
-    description: "Step-by-step instructions for securely setting up and managing cryptocurrency wallets including key backup and recovery.",
+    description:
+      "Step-by-step instructions for securely setting up and managing cryptocurrency wallets including key backup and recovery.",
     applicableTo: ["Crypto Teams", "Treasury", "Security"],
     requiredFor: ["Wallet Security", "Key Management"],
     relatedTemplates: ["guide-blockchain-privacy-001", "std-key-management-001"],
     downloadCount: 2340,
     rating: 4.7,
-    tags: ["crypto wallet", "key backup", "security", "setup", "recovery"]
+    tags: ["crypto wallet", "key backup", "security", "setup", "recovery"],
   },
   {
     id: "wi-smart-contract-deployment-001",
@@ -3607,13 +3794,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 1800,
     complexity: "advanced",
-    description: "Pre-deployment checklist and verification steps for smart contract deployments including audit verification and mainnet procedures.",
+    description:
+      "Pre-deployment checklist and verification steps for smart contract deployments including audit verification and mainnet procedures.",
     applicableTo: ["Blockchain Developers", "DevOps", "Security"],
     requiredFor: ["Smart Contract Deployment", "Production Readiness"],
     relatedTemplates: ["guide-smart-contract-security-001", "proc-smart-contract-audit-001"],
     downloadCount: 2120,
     rating: 4.8,
-    tags: ["smart contract", "deployment", "checklist", "mainnet", "verification"]
+    tags: ["smart contract", "deployment", "checklist", "mainnet", "verification"],
   },
   {
     id: "wi-kyc-verification-001",
@@ -3628,13 +3816,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 7,
     wordCount: 1500,
     complexity: "intermediate",
-    description: "Step-by-step instructions for verifying KYC documents including ID validation, sanctions screening, and PEP checks.",
+    description:
+      "Step-by-step instructions for verifying KYC documents including ID validation, sanctions screening, and PEP checks.",
     applicableTo: ["Compliance Teams", "Customer Onboarding"],
     requiredFor: ["KYC", "AML Compliance"],
     relatedTemplates: ["guide-defi-compliance-001", "std-aml-kyc-001"],
     downloadCount: 2560,
     rating: 4.6,
-    tags: ["KYC", "verification", "AML", "sanctions", "PEP"]
+    tags: ["KYC", "verification", "AML", "sanctions", "PEP"],
   },
   {
     id: "wi-dao-proposal-submission-001",
@@ -3649,13 +3838,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 6,
     wordCount: 1200,
     complexity: "basic",
-    description: "Instructions for submitting governance proposals in a DAO including formatting requirements, discussion periods, and voting activation.",
+    description:
+      "Instructions for submitting governance proposals in a DAO including formatting requirements, discussion periods, and voting activation.",
     applicableTo: ["DAO Contributors", "Community Managers"],
     requiredFor: ["DAO Governance", "Proposal Process"],
     relatedTemplates: ["guide-dao-governance-001", "proc-dao-voting-001"],
     downloadCount: 1890,
     rating: 4.5,
-    tags: ["DAO", "proposal", "governance", "voting", "submission"]
+    tags: ["DAO", "proposal", "governance", "voting", "submission"],
   },
   {
     id: "wi-hipaa-access-log-review-001",
@@ -3670,13 +3860,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 6,
     wordCount: 1300,
     complexity: "intermediate",
-    description: "Step-by-step instructions for reviewing PHI access logs including anomaly detection and investigation procedures.",
+    description:
+      "Step-by-step instructions for reviewing PHI access logs including anomaly detection and investigation procedures.",
     applicableTo: ["Healthcare IT", "Compliance", "Security"],
     requiredFor: ["HIPAA", "Access Monitoring"],
     relatedTemplates: ["guide-hipaa-safeguards-001", "std-hipaa-security-001"],
     downloadCount: 2780,
     rating: 4.7,
-    tags: ["HIPAA", "access log", "PHI", "review", "monitoring"]
+    tags: ["HIPAA", "access log", "PHI", "review", "monitoring"],
   },
   {
     id: "wi-soc2-evidence-screenshot-001",
@@ -3691,13 +3882,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 5,
     wordCount: 1100,
     complexity: "basic",
-    description: "Instructions for capturing compliant evidence screenshots including timestamp requirements, metadata, and file naming conventions.",
+    description:
+      "Instructions for capturing compliant evidence screenshots including timestamp requirements, metadata, and file naming conventions.",
     applicableTo: ["Compliance Teams", "IT", "Operations"],
     requiredFor: ["SOC 2 Audit", "Evidence Collection"],
     relatedTemplates: ["guide-soc2-evidence-001", "proc-evidence-collection-001"],
     downloadCount: 3120,
     rating: 4.5,
-    tags: ["SOC 2", "evidence", "screenshot", "documentation", "audit"]
+    tags: ["SOC 2", "evidence", "screenshot", "documentation", "audit"],
   },
   {
     id: "wi-pci-vulnerability-scan-001",
@@ -3712,13 +3904,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 7,
     wordCount: 1500,
     complexity: "intermediate",
-    description: "Step-by-step instructions for executing quarterly ASV scans and internal vulnerability scans for PCI compliance.",
+    description:
+      "Step-by-step instructions for executing quarterly ASV scans and internal vulnerability scans for PCI compliance.",
     applicableTo: ["Security Teams", "IT", "Compliance"],
     requiredFor: ["PCI DSS", "Vulnerability Management"],
     relatedTemplates: ["guide-pci-segmentation-001", "std-vulnerability-management-001"],
     downloadCount: 2450,
     rating: 4.6,
-    tags: ["PCI", "vulnerability scan", "ASV", "security", "quarterly"]
+    tags: ["PCI", "vulnerability scan", "ASV", "security", "quarterly"],
   },
   {
     id: "wi-dora-incident-reporting-001",
@@ -3733,13 +3926,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 7,
     wordCount: 1600,
     complexity: "intermediate",
-    description: "Instructions for reporting major ICT incidents to competent authorities under DORA including timelines and content requirements.",
+    description:
+      "Instructions for reporting major ICT incidents to competent authorities under DORA including timelines and content requirements.",
     applicableTo: ["Financial Institutions", "Incident Response", "Compliance"],
     requiredFor: ["DORA", "Incident Reporting"],
     relatedTemplates: ["guide-dora-ict-001", "proc-incident-response-001"],
     downloadCount: 2180,
     rating: 4.7,
-    tags: ["DORA", "incident reporting", "ICT", "financial services", "authority"]
+    tags: ["DORA", "incident reporting", "ICT", "financial services", "authority"],
   },
   {
     id: "wi-mica-whitepaper-review-001",
@@ -3754,13 +3948,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 1700,
     complexity: "intermediate",
-    description: "Checklist and instructions for reviewing and validating crypto-asset whitepapers for MiCA compliance requirements.",
+    description:
+      "Checklist and instructions for reviewing and validating crypto-asset whitepapers for MiCA compliance requirements.",
     applicableTo: ["Legal", "Compliance", "Product Teams"],
     requiredFor: ["MiCA", "Token Issuance"],
     relatedTemplates: ["guide-mica-authorization-001", "proc-mica-application-001"],
     downloadCount: 1980,
     rating: 4.6,
-    tags: ["MiCA", "whitepaper", "crypto-asset", "review", "compliance"]
+    tags: ["MiCA", "whitepaper", "crypto-asset", "review", "compliance"],
   },
   {
     id: "wi-travel-rule-message-validation-001",
@@ -3775,13 +3970,14 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 6,
     wordCount: 1400,
     complexity: "intermediate",
-    description: "Instructions for validating incoming and outgoing Travel Rule messages including IVMS101 field verification and counterparty authentication.",
+    description:
+      "Instructions for validating incoming and outgoing Travel Rule messages including IVMS101 field verification and counterparty authentication.",
     applicableTo: ["Compliance Teams", "Operations"],
     requiredFor: ["Travel Rule", "VASP Compliance"],
     relatedTemplates: ["guide-travel-rule-001", "proc-travel-rule-messaging-001"],
     downloadCount: 1870,
     rating: 4.7,
-    tags: ["Travel Rule", "IVMS101", "validation", "message", "VASP"]
+    tags: ["Travel Rule", "IVMS101", "validation", "message", "VASP"],
   },
   {
     id: "wi-ai-model-bias-testing-001",
@@ -3796,65 +3992,65 @@ export const policyTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 1800,
     complexity: "advanced",
-    description: "Step-by-step instructions for testing AI models for bias including demographic parity analysis, disparate impact assessment, and mitigation strategies.",
+    description:
+      "Step-by-step instructions for testing AI models for bias including demographic parity analysis, disparate impact assessment, and mitigation strategies.",
     applicableTo: ["AI/ML Teams", "Data Science", "Compliance"],
     requiredFor: ["AI Ethics", "EU AI Act"],
     relatedTemplates: ["guide-ai-ethics-001", "proc-ai-risk-assessment-001"],
     downloadCount: 2340,
     rating: 4.8,
-    tags: ["AI bias", "fairness", "testing", "machine learning", "ethics"]
+    tags: ["AI bias", "fairness", "testing", "machine learning", "ethics"],
   },
 ];
 
 // ==================== HELPER FUNCTIONS ====================
 
 export function getTemplatesByCategory(category: string): PolicyTemplate[] {
-  return policyTemplates.filter(t => t.category === category);
+  return policyTemplates.filter((t) => t.category === category);
 }
 
 export function getTemplatesBySubcategory(subcategory: string): PolicyTemplate[] {
-  return policyTemplates.filter(t => t.subcategory === subcategory);
+  return policyTemplates.filter((t) => t.subcategory === subcategory);
 }
 
 export function getTemplatesByJurisdiction(jurisdiction: string): PolicyTemplate[] {
-  return policyTemplates.filter(t => t.jurisdiction === jurisdiction);
+  return policyTemplates.filter((t) => t.jurisdiction === jurisdiction);
 }
 
 export function getTemplatesByIndustry(industry: string): PolicyTemplate[] {
-  return policyTemplates.filter(t => t.industry === industry);
+  return policyTemplates.filter((t) => t.industry === industry);
 }
 
 export function getTemplatesByFramework(framework: string): PolicyTemplate[] {
-  return policyTemplates.filter(t => t.framework.includes(framework));
+  return policyTemplates.filter((t) => t.framework.includes(framework));
 }
 
-export function getTemplatesByComplexity(complexity: "basic" | "intermediate" | "advanced"): PolicyTemplate[] {
-  return policyTemplates.filter(t => t.complexity === complexity);
+export function getTemplatesByComplexity(
+  complexity: "basic" | "intermediate" | "advanced",
+): PolicyTemplate[] {
+  return policyTemplates.filter((t) => t.complexity === complexity);
 }
 
 export function getTemplateById(id: string): PolicyTemplate | undefined {
-  return policyTemplates.find(t => t.id === id);
+  return policyTemplates.find((t) => t.id === id);
 }
 
 export function searchTemplates(query: string): PolicyTemplate[] {
   const lowerQuery = query.toLowerCase();
-  return policyTemplates.filter(t =>
-    t.name.toLowerCase().includes(lowerQuery) ||
-    t.description.toLowerCase().includes(lowerQuery) ||
-    t.tags.some(tag => tag.toLowerCase().includes(lowerQuery))
+  return policyTemplates.filter(
+    (t) =>
+      t.name.toLowerCase().includes(lowerQuery) ||
+      t.description.toLowerCase().includes(lowerQuery) ||
+      t.tags.some((tag) => tag.toLowerCase().includes(lowerQuery)),
   );
 }
 
 export function getMostDownloadedTemplates(limit: number = 10): PolicyTemplate[] {
-  return [...policyTemplates]
-    .sort((a, b) => b.downloadCount - a.downloadCount)
-    .slice(0, limit);
+  return [...policyTemplates].sort((a, b) => b.downloadCount - a.downloadCount).slice(0, limit);
 }
 
 export function getHighestRatedTemplates(limit: number = 10): PolicyTemplate[] {
-  return [...policyTemplates]
-    .sort((a, b) => b.rating - a.rating)
-    .slice(0, limit);
+  return [...policyTemplates].sort((a, b) => b.rating - a.rating).slice(0, limit);
 }
 
 export function getRecentlyUpdatedTemplates(limit: number = 10): PolicyTemplate[] {
@@ -3864,30 +4060,36 @@ export function getRecentlyUpdatedTemplates(limit: number = 10): PolicyTemplate[
 }
 
 export function getDocumentTypeStats(): { type: DocumentType; count: number }[] {
-  const types: DocumentType[] = ["policy", "standard", "procedure", "guideline", "work_instruction"];
-  return types.map(type => ({
+  const types: DocumentType[] = [
+    "policy",
+    "standard",
+    "procedure",
+    "guideline",
+    "work_instruction",
+  ];
+  return types.map((type) => ({
     type,
-    count: policyTemplates.filter(t => t.documentType === type).length
+    count: policyTemplates.filter((t) => t.documentType === type).length,
   }));
 }
 
 export function getCategoryStats(): { category: string; count: number; avgRating: number }[] {
-  const categories = Array.from(new Set(policyTemplates.map(t => t.category)));
-  return categories.map(category => {
+  const categories = Array.from(new Set(policyTemplates.map((t) => t.category)));
+  return categories.map((category) => {
     const templates = getTemplatesByCategory(category);
     return {
       category,
       count: templates.length,
-      avgRating: templates.reduce((sum, t) => sum + t.rating, 0) / templates.length
+      avgRating: templates.reduce((sum, t) => sum + t.rating, 0) / templates.length,
     };
   });
 }
 
 export function getSubcategoryStats(): { subcategory: string; count: number }[] {
-  const subcategories = Array.from(new Set(policyTemplates.map(t => t.subcategory)));
-  return subcategories.map(subcategory => ({
+  const subcategories = Array.from(new Set(policyTemplates.map((t) => t.subcategory)));
+  return subcategories.map((subcategory) => ({
     subcategory,
-    count: getTemplatesBySubcategory(subcategory).length
+    count: getTemplatesBySubcategory(subcategory).length,
   }));
 }
 
@@ -3909,13 +4111,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "Step-by-step consent collection with timing, granularity, and documentation requirements for valid consent.",
+    description:
+      "Step-by-step consent collection with timing, granularity, and documentation requirements for valid consent.",
     applicableTo: ["Marketing", "Product", "Legal"],
     requiredFor: ["GDPR Art. 7", "ePrivacy"],
     relatedTemplates: ["pol-core-consent-001", "proc-consent-withdrawal-001"],
     downloadCount: 7890,
     rating: 4.7,
-    tags: ["consent", "collection", "opt-in", "granularity"]
+    tags: ["consent", "collection", "opt-in", "granularity"],
   },
   {
     id: "proc-consent-withdrawal-001",
@@ -3929,13 +4132,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2400,
     complexity: "basic",
-    description: "Easy-to-implement consent withdrawal process with same-effort requirement and downstream notification.",
+    description:
+      "Easy-to-implement consent withdrawal process with same-effort requirement and downstream notification.",
     applicableTo: ["All Organizations"],
     requiredFor: ["GDPR Art. 7(3)"],
     relatedTemplates: ["proc-consent-collection-001", "pol-core-consent-001"],
     downloadCount: 6230,
     rating: 4.6,
-    tags: ["consent", "withdrawal", "opt-out", "unsubscribe"]
+    tags: ["consent", "withdrawal", "opt-out", "unsubscribe"],
   },
   {
     id: "proc-consent-audit-001",
@@ -3949,13 +4153,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2700,
     complexity: "intermediate",
-    description: "Consent record auditing and validation including consent receipts, proof of consent, and gap identification.",
+    description:
+      "Consent record auditing and validation including consent receipts, proof of consent, and gap identification.",
     applicableTo: ["Privacy Teams", "Compliance"],
     requiredFor: ["GDPR Accountability"],
     relatedTemplates: ["proc-consent-collection-001"],
     downloadCount: 4120,
     rating: 4.4,
-    tags: ["consent", "audit", "records", "proof"]
+    tags: ["consent", "audit", "records", "proof"],
   },
   {
     id: "proc-cookie-consent-001",
@@ -3969,13 +4174,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3400,
     complexity: "intermediate",
-    description: "Cookie consent mechanism implementation with banner requirements, CMP configuration, and IAB TCF integration.",
+    description:
+      "Cookie consent mechanism implementation with banner requirements, CMP configuration, and IAB TCF integration.",
     applicableTo: ["Websites", "Web Applications"],
     requiredFor: ["ePrivacy", "GDPR"],
     relatedTemplates: ["pol-core-cookie-001", "pol-gdpr-cookie-001"],
     downloadCount: 8920,
     rating: 4.7,
-    tags: ["cookies", "CMP", "banner", "TCF", "consent"]
+    tags: ["cookies", "CMP", "banner", "TCF", "consent"],
   },
   {
     id: "proc-training-program-001",
@@ -3989,13 +4195,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3600,
     complexity: "intermediate",
-    description: "Comprehensive privacy training program including curriculum development, delivery methods, and effectiveness measurement.",
+    description:
+      "Comprehensive privacy training program including curriculum development, delivery methods, and effectiveness measurement.",
     applicableTo: ["HR", "L&D", "Privacy Teams"],
     requiredFor: ["GDPR", "ISO 27001", "HIPAA"],
     relatedTemplates: ["pol-core-training-001", "proc-training-tracking-001"],
     downloadCount: 5670,
     rating: 4.6,
-    tags: ["training", "curriculum", "awareness", "education"]
+    tags: ["training", "curriculum", "awareness", "education"],
   },
   {
     id: "proc-training-tracking-001",
@@ -4009,13 +4216,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2200,
     complexity: "basic",
-    description: "Training completion tracking, reporting, and follow-up procedures for compliance documentation.",
+    description:
+      "Training completion tracking, reporting, and follow-up procedures for compliance documentation.",
     applicableTo: ["HR", "L&D"],
     requiredFor: ["Training Compliance"],
     relatedTemplates: ["pol-core-training-001", "proc-training-program-001"],
     downloadCount: 4560,
     rating: 4.4,
-    tags: ["training", "tracking", "completion", "LMS"]
+    tags: ["training", "tracking", "completion", "LMS"],
   },
   {
     id: "proc-privacy-reporting-001",
@@ -4029,13 +4237,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "Executive and board privacy reporting with KPIs, risk updates, and strategic recommendations.",
+    description:
+      "Executive and board privacy reporting with KPIs, risk updates, and strategic recommendations.",
     applicableTo: ["Privacy Leadership", "Legal", "Board"],
     requiredFor: ["Corporate Governance"],
     relatedTemplates: ["pol-gov-metrics-001", "pol-gov-program-charter-001"],
     downloadCount: 3890,
     rating: 4.5,
-    tags: ["reporting", "board", "executive", "KPIs"]
+    tags: ["reporting", "board", "executive", "KPIs"],
   },
   {
     id: "proc-privacy-audit-001",
@@ -4049,13 +4258,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 4500,
     complexity: "advanced",
-    description: "Internal privacy audit planning, execution, and reporting with sampling methodology and finding classification.",
+    description:
+      "Internal privacy audit planning, execution, and reporting with sampling methodology and finding classification.",
     applicableTo: ["Internal Audit", "Privacy Teams"],
     requiredFor: ["ISO 27701", "SOC 2"],
     relatedTemplates: ["proc-privacy-gap-001", "proc-remediation-001"],
     downloadCount: 6120,
     rating: 4.7,
-    tags: ["audit", "internal audit", "privacy audit", "ISO 27701"]
+    tags: ["audit", "internal audit", "privacy audit", "ISO 27701"],
   },
   {
     id: "proc-privacy-gap-001",
@@ -4069,13 +4279,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3400,
     complexity: "intermediate",
-    description: "Privacy gap assessment methodology comparing current state to regulatory requirements and best practices.",
+    description:
+      "Privacy gap assessment methodology comparing current state to regulatory requirements and best practices.",
     applicableTo: ["Privacy Teams", "Compliance"],
     requiredFor: ["Compliance Assessment"],
     relatedTemplates: ["proc-privacy-audit-001", "proc-remediation-001"],
     downloadCount: 5230,
     rating: 4.6,
-    tags: ["gap assessment", "compliance", "maturity", "benchmark"]
+    tags: ["gap assessment", "compliance", "maturity", "benchmark"],
   },
   {
     id: "proc-remediation-001",
@@ -4089,13 +4300,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2700,
     complexity: "intermediate",
-    description: "Audit finding remediation workflow with prioritization, assignment, tracking, and closure verification.",
+    description:
+      "Audit finding remediation workflow with prioritization, assignment, tracking, and closure verification.",
     applicableTo: ["Privacy Teams", "Project Management"],
     requiredFor: ["Audit Remediation"],
     relatedTemplates: ["proc-privacy-audit-001", "proc-privacy-gap-001"],
     downloadCount: 4890,
     rating: 4.5,
-    tags: ["remediation", "tracking", "findings", "action items"]
+    tags: ["remediation", "tracking", "findings", "action items"],
   },
   {
     id: "proc-evidence-collection-001",
@@ -4109,13 +4321,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "Compliance evidence collection, organization, and management for audit readiness and regulatory inquiries.",
+    description:
+      "Compliance evidence collection, organization, and management for audit readiness and regulatory inquiries.",
     applicableTo: ["Privacy Teams", "Compliance"],
     requiredFor: ["Audit Readiness"],
     relatedTemplates: ["proc-privacy-audit-001"],
     downloadCount: 5670,
     rating: 4.6,
-    tags: ["evidence", "documentation", "audit", "compliance proof"]
+    tags: ["evidence", "documentation", "audit", "compliance proof"],
   },
   {
     id: "proc-data-inventory-001",
@@ -4129,13 +4342,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 13,
     wordCount: 4100,
     complexity: "advanced",
-    description: "Data mapping and inventory procedure covering discovery, classification, flow mapping, and ongoing maintenance.",
+    description:
+      "Data mapping and inventory procedure covering discovery, classification, flow mapping, and ongoing maintenance.",
     applicableTo: ["Privacy Teams", "Data Governance"],
     requiredFor: ["GDPR Art. 30", "CCPA"],
     relatedTemplates: ["pol-gdpr-ropa-001", "proc-data-flow-001"],
     downloadCount: 8450,
     rating: 4.8,
-    tags: ["data inventory", "data mapping", "RoPA", "discovery"]
+    tags: ["data inventory", "data mapping", "RoPA", "discovery"],
   },
   {
     id: "proc-data-flow-001",
@@ -4149,13 +4363,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3400,
     complexity: "intermediate",
-    description: "Data flow documentation including collection points, processing systems, third-party transfers, and storage locations.",
+    description:
+      "Data flow documentation including collection points, processing systems, third-party transfers, and storage locations.",
     applicableTo: ["Privacy Teams", "IT", "Architecture"],
     requiredFor: ["Privacy by Design"],
     relatedTemplates: ["proc-data-inventory-001", "pol-core-pbd-001"],
     downloadCount: 6780,
     rating: 4.6,
-    tags: ["data flow", "mapping", "diagrams", "data lifecycle"]
+    tags: ["data flow", "mapping", "diagrams", "data lifecycle"],
   },
   {
     id: "proc-destruction-001",
@@ -4169,13 +4384,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3800,
     complexity: "intermediate",
-    description: "Secure destruction of electronic and physical data with certification, verification, and audit trail.",
+    description:
+      "Secure destruction of electronic and physical data with certification, verification, and audit trail.",
     applicableTo: ["IT Operations", "Records Management"],
     requiredFor: ["GDPR Art. 17", "NIST 800-88"],
     relatedTemplates: ["pol-core-retention-001", "pol-special-destruction-001"],
     downloadCount: 5120,
     rating: 4.6,
-    tags: ["destruction", "sanitization", "disposal", "shredding"]
+    tags: ["destruction", "sanitization", "disposal", "shredding"],
   },
   {
     id: "proc-access-review-001",
@@ -4189,13 +4405,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3000,
     complexity: "intermediate",
-    description: "Periodic access review procedure covering user accounts, privileges, and system access certification.",
+    description:
+      "Periodic access review procedure covering user accounts, privileges, and system access certification.",
     applicableTo: ["IT Security", "IAM Teams"],
     requiredFor: ["ISO 27001", "SOC 2", "PCI DSS"],
     relatedTemplates: ["pol-core-access-001"],
     downloadCount: 6890,
     rating: 4.7,
-    tags: ["access review", "certification", "IAM", "privileges"]
+    tags: ["access review", "certification", "IAM", "privileges"],
   },
   {
     id: "proc-privacy-review-001",
@@ -4209,13 +4426,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3400,
     complexity: "intermediate",
-    description: "Product/project privacy review with checklist, risk assessment, and sign-off requirements.",
+    description:
+      "Product/project privacy review with checklist, risk assessment, and sign-off requirements.",
     applicableTo: ["Product", "Engineering", "Privacy"],
     requiredFor: ["GDPR Art. 25"],
     relatedTemplates: ["pol-core-pbd-001"],
     downloadCount: 5670,
     rating: 4.6,
-    tags: ["privacy review", "product privacy", "SDLC", "PbD"]
+    tags: ["privacy review", "product privacy", "SDLC", "PbD"],
   },
   {
     id: "proc-lia-001",
@@ -4229,13 +4447,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3200,
     complexity: "advanced",
-    description: "Three-part legitimate interest test with purpose test, necessity test, and balancing test documentation.",
+    description:
+      "Three-part legitimate interest test with purpose test, necessity test, and balancing test documentation.",
     applicableTo: ["Privacy Teams", "Legal"],
     requiredFor: ["GDPR Art. 6(1)(f)"],
     relatedTemplates: ["pol-gdpr-lia-001", "pol-core-lawful-basis-001"],
     downloadCount: 5890,
     rating: 4.7,
-    tags: ["LIA", "legitimate interest", "balancing test", "Article 6"]
+    tags: ["LIA", "legitimate interest", "balancing test", "Article 6"],
   },
   {
     id: "proc-dpa-negotiation-001",
@@ -4249,13 +4468,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "Data processing agreement negotiation workflow with redline review, approval escalation, and execution.",
+    description:
+      "Data processing agreement negotiation workflow with redline review, approval escalation, and execution.",
     applicableTo: ["Legal", "Procurement", "Privacy"],
     requiredFor: ["GDPR Art. 28"],
     relatedTemplates: ["pol-gdpr-dpa-001", "proc-vendor-onboarding-001"],
     downloadCount: 6120,
     rating: 4.6,
-    tags: ["DPA", "negotiation", "contract", "processor agreement"]
+    tags: ["DPA", "negotiation", "contract", "processor agreement"],
   },
   {
     id: "proc-vendor-termination-001",
@@ -4269,13 +4489,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2700,
     complexity: "intermediate",
-    description: "Vendor offboarding with data return/destruction, access revocation, and contract closure.",
+    description:
+      "Vendor offboarding with data return/destruction, access revocation, and contract closure.",
     applicableTo: ["Procurement", "IT", "Privacy"],
     requiredFor: ["GDPR Art. 28(3)(g)"],
     relatedTemplates: ["proc-vendor-onboarding-001"],
     downloadCount: 3890,
     rating: 4.4,
-    tags: ["vendor", "termination", "offboarding", "data return"]
+    tags: ["vendor", "termination", "offboarding", "data return"],
   },
   {
     id: "proc-subprocessor-001",
@@ -4289,13 +4510,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3000,
     complexity: "intermediate",
-    description: "Sub-processor approval workflow including customer notification, objection handling, and due diligence.",
+    description:
+      "Sub-processor approval workflow including customer notification, objection handling, and due diligence.",
     applicableTo: ["SaaS Providers", "Processors"],
     requiredFor: ["GDPR Art. 28(2)"],
     relatedTemplates: ["pol-gdpr-dpa-001"],
     downloadCount: 5230,
     rating: 4.6,
-    tags: ["sub-processor", "approval", "notification", "objection"]
+    tags: ["sub-processor", "approval", "notification", "objection"],
   },
   {
     id: "proc-breach-containment-001",
@@ -4309,13 +4531,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "Immediate breach containment actions with isolation, evidence preservation, and escalation triggers.",
+    description:
+      "Immediate breach containment actions with isolation, evidence preservation, and escalation triggers.",
     applicableTo: ["Security Teams", "IT Operations"],
     requiredFor: ["Incident Response"],
     relatedTemplates: ["proc-breach-detection-001", "proc-breach-eradication-001"],
     downloadCount: 5670,
     rating: 4.6,
-    tags: ["containment", "incident", "breach", "isolation"]
+    tags: ["containment", "incident", "breach", "isolation"],
   },
   {
     id: "proc-breach-eradication-001",
@@ -4329,13 +4552,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2800,
     complexity: "intermediate",
-    description: "Root cause elimination with malware removal, vulnerability patching, and system hardening.",
+    description:
+      "Root cause elimination with malware removal, vulnerability patching, and system hardening.",
     applicableTo: ["Security Teams", "IT Operations"],
     requiredFor: ["Incident Response"],
     relatedTemplates: ["proc-breach-containment-001", "proc-breach-recovery-001"],
     downloadCount: 4890,
     rating: 4.5,
-    tags: ["eradication", "incident", "malware", "patching"]
+    tags: ["eradication", "incident", "malware", "patching"],
   },
   {
     id: "proc-breach-recovery-001",
@@ -4355,7 +4579,7 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     relatedTemplates: ["proc-breach-eradication-001"],
     downloadCount: 4560,
     rating: 4.5,
-    tags: ["recovery", "restoration", "incident", "business continuity"]
+    tags: ["recovery", "restoration", "incident", "business continuity"],
   },
   {
     id: "proc-breach-remediation-001",
@@ -4369,13 +4593,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3400,
     complexity: "intermediate",
-    description: "Long-term remediation actions including control improvements, policy updates, and monitoring enhancements.",
+    description:
+      "Long-term remediation actions including control improvements, policy updates, and monitoring enhancements.",
     applicableTo: ["Security Teams", "Privacy Teams"],
     requiredFor: ["Continuous Improvement"],
     relatedTemplates: ["proc-incident-postmortem-001"],
     downloadCount: 4120,
     rating: 4.5,
-    tags: ["remediation", "improvement", "controls", "lessons learned"]
+    tags: ["remediation", "improvement", "controls", "lessons learned"],
   },
   {
     id: "proc-annual-vendor-review-001",
@@ -4389,13 +4614,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "Annual vendor reassessment including security updates, compliance verification, and risk re-scoring.",
+    description:
+      "Annual vendor reassessment including security updates, compliance verification, and risk re-scoring.",
     applicableTo: ["Procurement", "Privacy Teams"],
     requiredFor: ["Vendor Risk Management"],
     relatedTemplates: ["proc-vendor-assessment-001"],
     downloadCount: 5120,
     rating: 4.5,
-    tags: ["vendor review", "annual", "reassessment", "VRM"]
+    tags: ["vendor review", "annual", "reassessment", "VRM"],
   },
   {
     id: "proc-age-verification-001",
@@ -4409,13 +4635,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2700,
     complexity: "intermediate",
-    description: "Age verification methods for children's services with neutral age gates and parental verification.",
+    description:
+      "Age verification methods for children's services with neutral age gates and parental verification.",
     applicableTo: ["Children's Apps", "EdTech", "Gaming"],
     requiredFor: ["COPPA", "GDPR Art. 8"],
     relatedTemplates: ["pol-special-coppa-001", "pol-gdpr-children-001"],
     downloadCount: 3890,
     rating: 4.4,
-    tags: ["age verification", "children", "parental consent", "age gate"]
+    tags: ["age verification", "children", "parental consent", "age gate"],
   },
   {
     id: "proc-research-consent-001",
@@ -4429,13 +4656,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3400,
     complexity: "advanced",
-    description: "Research informed consent with IRB requirements, participant information sheets, and consent documentation.",
+    description:
+      "Research informed consent with IRB requirements, participant information sheets, and consent documentation.",
     applicableTo: ["Research Institutions", "Pharma"],
     requiredFor: ["45 CFR 46", "GDPR"],
     relatedTemplates: ["pol-special-research-001", "pol-health-research-001"],
     downloadCount: 3450,
     rating: 4.5,
-    tags: ["research", "consent", "IRB", "informed consent"]
+    tags: ["research", "consent", "IRB", "informed consent"],
   },
   {
     id: "proc-dpo-reporting-001",
@@ -4449,13 +4677,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2600,
     complexity: "intermediate",
-    description: "DPO reporting to highest management with independence assurance, escalation paths, and documentation.",
+    description:
+      "DPO reporting to highest management with independence assurance, escalation paths, and documentation.",
     applicableTo: ["DPO", "Privacy Leadership"],
     requiredFor: ["GDPR Art. 38(3)"],
     relatedTemplates: ["pol-gdpr-dpo-001"],
     downloadCount: 3120,
     rating: 4.4,
-    tags: ["DPO", "reporting", "governance", "independence"]
+    tags: ["DPO", "reporting", "governance", "independence"],
   },
   {
     id: "proc-lawful-basis-001",
@@ -4469,13 +4698,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "Documenting lawful basis selection with rationale, supporting evidence, and periodic review.",
+    description:
+      "Documenting lawful basis selection with rationale, supporting evidence, and periodic review.",
     applicableTo: ["Privacy Teams", "Legal"],
     requiredFor: ["GDPR Art. 5(2)"],
     relatedTemplates: ["pol-core-lawful-basis-001", "proc-lia-001"],
     downloadCount: 4560,
     rating: 4.5,
-    tags: ["lawful basis", "documentation", "accountability", "Article 6"]
+    tags: ["lawful basis", "documentation", "accountability", "Article 6"],
   },
   {
     id: "proc-tia-001",
@@ -4489,13 +4719,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3800,
     complexity: "advanced",
-    description: "TIA methodology for assessing third country laws, supplementary measures, and transfer documentation.",
+    description:
+      "TIA methodology for assessing third country laws, supplementary measures, and transfer documentation.",
     applicableTo: ["Privacy Teams", "Legal"],
     requiredFor: ["GDPR Art. 46", "Schrems II"],
     relatedTemplates: ["pol-gdpr-sccs-001", "pol-special-tia-001"],
     downloadCount: 6230,
     rating: 4.7,
-    tags: ["TIA", "transfer impact", "Schrems II", "supplementary measures"]
+    tags: ["TIA", "transfer impact", "Schrems II", "supplementary measures"],
   },
   {
     id: "proc-phi-access-001",
@@ -4510,13 +4741,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3000,
     complexity: "intermediate",
-    description: "HIPAA-compliant patient access request handling with 30-day timeline, fee policies, and format options.",
+    description:
+      "HIPAA-compliant patient access request handling with 30-day timeline, fee policies, and format options.",
     applicableTo: ["Healthcare Providers", "Health Plans"],
     requiredFor: ["HIPAA 164.524"],
     relatedTemplates: ["pol-health-hipaa-privacy-001"],
     downloadCount: 5670,
     rating: 4.6,
-    tags: ["PHI", "access request", "HIPAA", "patient rights"]
+    tags: ["PHI", "access request", "HIPAA", "patient rights"],
   },
   {
     id: "proc-ccpa-request-001",
@@ -4531,13 +4763,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3800,
     complexity: "intermediate",
-    description: "California consumer request handling with 45-day timeline, verification requirements, and sale opt-out.",
+    description:
+      "California consumer request handling with 45-day timeline, verification requirements, and sale opt-out.",
     applicableTo: ["California Operations"],
     requiredFor: ["CCPA", "CPRA"],
     relatedTemplates: ["pol-ccpa-privacy-001"],
     downloadCount: 7890,
     rating: 4.7,
-    tags: ["CCPA", "consumer request", "California", "opt-out"]
+    tags: ["CCPA", "consumer request", "California", "opt-out"],
   },
   {
     id: "proc-marketing-consent-001",
@@ -4551,13 +4784,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3000,
     complexity: "intermediate",
-    description: "Marketing consent collection for email, SMS, and phone with preference center integration.",
+    description:
+      "Marketing consent collection for email, SMS, and phone with preference center integration.",
     applicableTo: ["Marketing Teams"],
     requiredFor: ["GDPR", "TCPA", "CAN-SPAM"],
     relatedTemplates: ["pol-special-marketing-001", "proc-consent-collection-001"],
     downloadCount: 6780,
     rating: 4.6,
-    tags: ["marketing", "consent", "email", "SMS", "preferences"]
+    tags: ["marketing", "consent", "email", "SMS", "preferences"],
   },
   {
     id: "proc-preference-center-001",
@@ -4571,13 +4805,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3300,
     complexity: "intermediate",
-    description: "Customer preference center implementation with communication channels, frequency, and topic preferences.",
+    description:
+      "Customer preference center implementation with communication channels, frequency, and topic preferences.",
     applicableTo: ["Marketing", "Product"],
     requiredFor: ["Marketing Compliance"],
     relatedTemplates: ["proc-marketing-consent-001"],
     downloadCount: 5120,
     rating: 4.5,
-    tags: ["preference center", "marketing", "channels", "frequency"]
+    tags: ["preference center", "marketing", "channels", "frequency"],
   },
   {
     id: "proc-phishing-simulation-001",
@@ -4591,13 +4826,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2900,
     complexity: "intermediate",
-    description: "Security awareness phishing simulation program with campaign design, metrics, and remedial training.",
+    description:
+      "Security awareness phishing simulation program with campaign design, metrics, and remedial training.",
     applicableTo: ["Security Teams", "HR"],
     requiredFor: ["Security Awareness"],
     relatedTemplates: ["pol-core-training-001"],
     downloadCount: 4560,
     rating: 4.5,
-    tags: ["phishing", "simulation", "security awareness", "training"]
+    tags: ["phishing", "simulation", "security awareness", "training"],
   },
   {
     id: "proc-new-employee-001",
@@ -4611,13 +4847,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2400,
     complexity: "basic",
-    description: "Day-one privacy orientation covering policies, responsibilities, and acknowledgment requirements.",
+    description:
+      "Day-one privacy orientation covering policies, responsibilities, and acknowledgment requirements.",
     applicableTo: ["HR", "Privacy Teams"],
     requiredFor: ["Employee Onboarding"],
     relatedTemplates: ["pol-core-training-001"],
     downloadCount: 4230,
     rating: 4.4,
-    tags: ["onboarding", "orientation", "new hire", "training"]
+    tags: ["onboarding", "orientation", "new hire", "training"],
   },
   {
     id: "proc-contractor-training-001",
@@ -4631,13 +4868,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2600,
     complexity: "basic",
-    description: "Privacy training requirements for contractors, consultants, and temporary workers.",
+    description:
+      "Privacy training requirements for contractors, consultants, and temporary workers.",
     applicableTo: ["HR", "Procurement"],
     requiredFor: ["Contractor Management"],
     relatedTemplates: ["pol-core-training-001"],
     downloadCount: 3450,
     rating: 4.3,
-    tags: ["contractor", "training", "temporary workers", "consultants"]
+    tags: ["contractor", "training", "temporary workers", "consultants"],
   },
   {
     id: "proc-compliance-calendar-001",
@@ -4651,13 +4889,14 @@ const additionalOperationalTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2700,
     complexity: "basic",
-    description: "Annual compliance calendar with recurring obligations, review deadlines, and regulatory filings.",
+    description:
+      "Annual compliance calendar with recurring obligations, review deadlines, and regulatory filings.",
     applicableTo: ["Privacy Teams", "Compliance"],
     requiredFor: ["Compliance Management"],
     relatedTemplates: ["pol-gov-program-charter-001"],
     downloadCount: 5670,
     rating: 4.6,
-    tags: ["calendar", "deadlines", "recurring", "obligations"]
+    tags: ["calendar", "deadlines", "recurring", "obligations"],
   },
 ];
 
@@ -4683,13 +4922,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 15,
     wordCount: 4800,
     complexity: "advanced",
-    description: "Digital Operational Resilience Act ICT risk management framework for financial entities.",
+    description:
+      "Digital Operational Resilience Act ICT risk management framework for financial entities.",
     applicableTo: ["Financial Institutions", "Crypto Asset Service Providers"],
     requiredFor: ["DORA"],
     relatedTemplates: ["pol-fin-glba-safeguards-001"],
     downloadCount: 4560,
     rating: 4.7,
-    tags: ["DORA", "ICT risk", "operational resilience", "financial"]
+    tags: ["DORA", "ICT risk", "operational resilience", "financial"],
   },
   {
     id: "pol-mica-001",
@@ -4704,13 +4944,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3600,
     complexity: "advanced",
-    description: "Markets in Crypto-Assets Regulation privacy requirements for crypto asset service providers.",
+    description:
+      "Markets in Crypto-Assets Regulation privacy requirements for crypto asset service providers.",
     applicableTo: ["Crypto Exchanges", "Wallet Providers", "CASPs"],
     requiredFor: ["MiCA"],
     relatedTemplates: ["pol-special-blockchain-001"],
     downloadCount: 3120,
     rating: 4.5,
-    tags: ["MiCA", "crypto", "digital assets", "CASP"]
+    tags: ["MiCA", "crypto", "digital assets", "CASP"],
   },
   {
     id: "pol-nis2-001",
@@ -4725,13 +4966,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 4500,
     complexity: "advanced",
-    description: "NIS2 Directive cybersecurity risk management and incident reporting requirements.",
+    description:
+      "NIS2 Directive cybersecurity risk management and incident reporting requirements.",
     applicableTo: ["Essential Entities", "Important Entities"],
     requiredFor: ["NIS2 Directive"],
     relatedTemplates: ["pol-core-security-001"],
     downloadCount: 5230,
     rating: 4.7,
-    tags: ["NIS2", "cybersecurity", "essential entities", "incident reporting"]
+    tags: ["NIS2", "cybersecurity", "essential entities", "incident reporting"],
   },
   {
     id: "pol-euai-high-risk-001",
@@ -4746,13 +4988,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 16,
     wordCount: 5500,
     complexity: "advanced",
-    description: "EU AI Act requirements for high-risk AI systems including conformity assessment and CE marking.",
+    description:
+      "EU AI Act requirements for high-risk AI systems including conformity assessment and CE marking.",
     applicableTo: ["AI Providers", "AI Deployers"],
     requiredFor: ["EU AI Act"],
     relatedTemplates: ["pol-special-ai-001"],
     downloadCount: 6780,
     rating: 4.8,
-    tags: ["EU AI Act", "high-risk AI", "conformity assessment", "CE marking"]
+    tags: ["EU AI Act", "high-risk AI", "conformity assessment", "CE marking"],
   },
   {
     id: "pol-euai-gpai-001",
@@ -4767,13 +5010,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3900,
     complexity: "advanced",
-    description: "EU AI Act requirements for general-purpose AI models including systemic risk assessment.",
+    description:
+      "EU AI Act requirements for general-purpose AI models including systemic risk assessment.",
     applicableTo: ["Foundation Model Providers", "GPAI Providers"],
     requiredFor: ["EU AI Act"],
     relatedTemplates: ["pol-special-ai-001"],
     downloadCount: 4890,
     rating: 4.7,
-    tags: ["GPAI", "foundation models", "EU AI Act", "systemic risk"]
+    tags: ["GPAI", "foundation models", "EU AI Act", "systemic risk"],
   },
   {
     id: "pol-dpdpa-fiduciary-001",
@@ -4788,13 +5032,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3300,
     complexity: "intermediate",
-    description: "Data Fiduciary obligations under India DPDPA including Significant Data Fiduciary requirements.",
+    description:
+      "Data Fiduciary obligations under India DPDPA including Significant Data Fiduciary requirements.",
     applicableTo: ["India Operations"],
     requiredFor: ["DPDPA 2023"],
     relatedTemplates: ["pol-dpdpa-privacy-001"],
     downloadCount: 3450,
     rating: 4.5,
-    tags: ["DPDPA", "India", "data fiduciary", "SDF"]
+    tags: ["DPDPA", "India", "data fiduciary", "SDF"],
   },
   {
     id: "pol-quebec-law25-001",
@@ -4809,13 +5054,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3500,
     complexity: "intermediate",
-    description: "Quebec Law 25 privacy requirements with transparency, consent, and governance obligations.",
+    description:
+      "Quebec Law 25 privacy requirements with transparency, consent, and governance obligations.",
     applicableTo: ["Quebec Operations"],
     requiredFor: ["Law 25"],
     relatedTemplates: ["pol-pipeda-privacy-001"],
     downloadCount: 2890,
     rating: 4.4,
-    tags: ["Quebec", "Law 25", "Canada", "privacy officer"]
+    tags: ["Quebec", "Law 25", "Canada", "privacy officer"],
   },
   {
     id: "pol-nhdpa-001",
@@ -4836,7 +5082,7 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     relatedTemplates: ["pol-ccpa-privacy-001"],
     downloadCount: 1560,
     rating: 4.2,
-    tags: ["NHDPA", "New Hampshire", "consumer rights"]
+    tags: ["NHDPA", "New Hampshire", "consumer rights"],
   },
   {
     id: "pol-njdpa-001",
@@ -4851,13 +5097,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "New Jersey Data Privacy Act requirements with universal opt-out mechanism support.",
+    description:
+      "New Jersey Data Privacy Act requirements with universal opt-out mechanism support.",
     applicableTo: ["New Jersey Operations"],
     requiredFor: ["NJDPA"],
     relatedTemplates: ["pol-ccpa-privacy-001"],
     downloadCount: 2120,
     rating: 4.3,
-    tags: ["NJDPA", "New Jersey", "universal opt-out"]
+    tags: ["NJDPA", "New Jersey", "universal opt-out"],
   },
   {
     id: "pol-mndpa-001",
@@ -4872,13 +5119,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2800,
     complexity: "intermediate",
-    description: "Minnesota Consumer Data Privacy Act with profiling consent and facial recognition provisions.",
+    description:
+      "Minnesota Consumer Data Privacy Act with profiling consent and facial recognition provisions.",
     applicableTo: ["Minnesota Operations"],
     requiredFor: ["MCDPA"],
     relatedTemplates: ["pol-ccpa-privacy-001"],
     downloadCount: 1890,
     rating: 4.2,
-    tags: ["MCDPA", "Minnesota", "profiling", "facial recognition"]
+    tags: ["MCDPA", "Minnesota", "profiling", "facial recognition"],
   },
   {
     id: "pol-mdpa-001",
@@ -4893,13 +5141,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3000,
     complexity: "intermediate",
-    description: "Maryland Online Data Privacy Act with data minimization and children's privacy provisions.",
+    description:
+      "Maryland Online Data Privacy Act with data minimization and children's privacy provisions.",
     applicableTo: ["Maryland Operations"],
     requiredFor: ["MODPA"],
     relatedTemplates: ["pol-ccpa-privacy-001"],
     downloadCount: 1780,
     rating: 4.2,
-    tags: ["MODPA", "Maryland", "data minimization", "children"]
+    tags: ["MODPA", "Maryland", "data minimization", "children"],
   },
   {
     id: "pol-nebdpa-001",
@@ -4914,13 +5163,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2700,
     complexity: "intermediate",
-    description: "Nebraska Data Privacy Act requirements with consumer rights and opt-out mechanisms.",
+    description:
+      "Nebraska Data Privacy Act requirements with consumer rights and opt-out mechanisms.",
     applicableTo: ["Nebraska Operations"],
     requiredFor: ["NEDPA"],
     relatedTemplates: ["pol-ccpa-privacy-001"],
     downloadCount: 1450,
     rating: 4.1,
-    tags: ["NEDPA", "Nebraska", "consumer rights"]
+    tags: ["NEDPA", "Nebraska", "consumer rights"],
   },
   {
     id: "pol-special-saas-terms-001",
@@ -4935,13 +5185,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 4200,
     complexity: "advanced",
-    description: "Privacy-related terms for SaaS agreements including data ownership, processing rights, and exit provisions.",
+    description:
+      "Privacy-related terms for SaaS agreements including data ownership, processing rights, and exit provisions.",
     applicableTo: ["SaaS Providers"],
     requiredFor: ["Customer Contracts"],
     relatedTemplates: ["pol-tech-saas-privacy-001", "pol-tech-dpa-001"],
     downloadCount: 7890,
     rating: 4.7,
-    tags: ["SaaS", "terms of service", "ToS", "data ownership"]
+    tags: ["SaaS", "terms of service", "ToS", "data ownership"],
   },
   {
     id: "pol-special-api-terms-001",
@@ -4956,13 +5207,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3400,
     complexity: "intermediate",
-    description: "API developer terms covering data usage restrictions, rate limits, and privacy obligations.",
+    description:
+      "API developer terms covering data usage restrictions, rate limits, and privacy obligations.",
     applicableTo: ["API Platforms", "Developer Ecosystems"],
     requiredFor: ["Platform Governance"],
     relatedTemplates: ["pol-tech-api-001"],
     downloadCount: 5230,
     rating: 4.5,
-    tags: ["API", "developer terms", "data usage", "restrictions"]
+    tags: ["API", "developer terms", "data usage", "restrictions"],
   },
   {
     id: "pol-insurance-customer-001",
@@ -4977,13 +5229,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 13,
     wordCount: 4000,
     complexity: "advanced",
-    description: "Insurance customer privacy policy covering underwriting data, claims information, and agent/broker sharing.",
+    description:
+      "Insurance customer privacy policy covering underwriting data, claims information, and agent/broker sharing.",
     applicableTo: ["Insurance Companies", "Brokers"],
     requiredFor: ["GLBA", "State Insurance Regs"],
     relatedTemplates: ["pol-fin-glba-privacy-001"],
     downloadCount: 4560,
     rating: 4.6,
-    tags: ["insurance", "underwriting", "claims", "GLBA"]
+    tags: ["insurance", "underwriting", "claims", "GLBA"],
   },
   {
     id: "pol-investment-client-001",
@@ -4998,13 +5251,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3700,
     complexity: "advanced",
-    description: "Investment advisor privacy policy with SEC Regulation S-P requirements and client data protection.",
+    description:
+      "Investment advisor privacy policy with SEC Regulation S-P requirements and client data protection.",
     applicableTo: ["Investment Advisors", "Wealth Management"],
     requiredFor: ["SEC Reg S-P", "GLBA"],
     relatedTemplates: ["pol-fin-glba-privacy-001"],
     downloadCount: 3890,
     rating: 4.5,
-    tags: ["investment", "Reg S-P", "SEC", "wealth management"]
+    tags: ["investment", "Reg S-P", "SEC", "wealth management"],
   },
   {
     id: "pol-hr-byod-001",
@@ -5019,13 +5273,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3300,
     complexity: "intermediate",
-    description: "Bring Your Own Device policy covering personal device use, MDM, data separation, and wipe provisions.",
+    description:
+      "Bring Your Own Device policy covering personal device use, MDM, data separation, and wipe provisions.",
     applicableTo: ["All Employers"],
     requiredFor: ["Device Management"],
     relatedTemplates: ["pol-hr-monitoring-001", "pol-core-acceptable-use-001"],
     downloadCount: 5670,
     rating: 4.5,
-    tags: ["BYOD", "personal devices", "MDM", "mobile"]
+    tags: ["BYOD", "personal devices", "MDM", "mobile"],
   },
   {
     id: "pol-hr-social-media-001",
@@ -5040,13 +5295,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2900,
     complexity: "intermediate",
-    description: "Social media policy covering personal use, company representation, and privacy considerations.",
+    description:
+      "Social media policy covering personal use, company representation, and privacy considerations.",
     applicableTo: ["All Employers"],
     requiredFor: ["Social Media Governance"],
     relatedTemplates: ["pol-core-acceptable-use-001"],
     downloadCount: 4230,
     rating: 4.4,
-    tags: ["social media", "employee", "reputation", "personal use"]
+    tags: ["social media", "employee", "reputation", "personal use"],
   },
   {
     id: "pol-health-medical-records-001",
@@ -5061,13 +5317,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3600,
     complexity: "intermediate",
-    description: "Medical record retention requirements by state with adult, minor, and specialty-specific schedules.",
+    description:
+      "Medical record retention requirements by state with adult, minor, and specialty-specific schedules.",
     applicableTo: ["Healthcare Providers"],
     requiredFor: ["HIPAA", "State Medical Records Laws"],
     relatedTemplates: ["pol-health-hipaa-privacy-001", "pol-core-retention-001"],
     downloadCount: 6120,
     rating: 4.7,
-    tags: ["medical records", "retention", "HIPAA", "healthcare"]
+    tags: ["medical records", "retention", "HIPAA", "healthcare"],
   },
   {
     id: "pol-health-patient-portal-001",
@@ -5082,13 +5339,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3000,
     complexity: "intermediate",
-    description: "Patient portal privacy and security notice covering access, authentication, and audit logging.",
+    description:
+      "Patient portal privacy and security notice covering access, authentication, and audit logging.",
     applicableTo: ["Healthcare Providers", "Health IT"],
     requiredFor: ["HIPAA", "ONC Certification"],
     relatedTemplates: ["pol-health-hipaa-security-001"],
     downloadCount: 4890,
     rating: 4.5,
-    tags: ["patient portal", "EHR", "HIPAA", "health IT"]
+    tags: ["patient portal", "EHR", "HIPAA", "health IT"],
   },
   {
     id: "pol-retail-pos-001",
@@ -5103,13 +5361,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2600,
     complexity: "intermediate",
-    description: "POS data handling policy covering payment processing, receipt data, and transaction records.",
+    description:
+      "POS data handling policy covering payment processing, receipt data, and transaction records.",
     applicableTo: ["Retail", "Hospitality"],
     requiredFor: ["PCI DSS", "Privacy Laws"],
     relatedTemplates: ["pol-fin-pci-001", "pol-retail-ecommerce-001"],
     downloadCount: 3670,
     rating: 4.4,
-    tags: ["POS", "payment", "retail", "transactions"]
+    tags: ["POS", "payment", "retail", "transactions"],
   },
   {
     id: "pol-retail-returns-001",
@@ -5124,13 +5383,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2300,
     complexity: "basic",
-    description: "Returns data handling including ID collection limits, return tracking, and fraud prevention balance.",
+    description:
+      "Returns data handling including ID collection limits, return tracking, and fraud prevention balance.",
     applicableTo: ["Retail", "E-Commerce"],
     requiredFor: ["Consumer Protection"],
     relatedTemplates: ["pol-retail-ecommerce-001"],
     downloadCount: 2890,
     rating: 4.3,
-    tags: ["returns", "refunds", "ID collection", "fraud prevention"]
+    tags: ["returns", "refunds", "ID collection", "fraud prevention"],
   },
   {
     id: "pol-gaming-privacy-001",
@@ -5145,13 +5405,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 13,
     wordCount: 3900,
     complexity: "intermediate",
-    description: "Gaming platform privacy policy covering player data, in-game purchases, chat logs, and anti-cheat.",
+    description:
+      "Gaming platform privacy policy covering player data, in-game purchases, chat logs, and anti-cheat.",
     applicableTo: ["Game Publishers", "Esports Platforms"],
     requiredFor: ["GDPR", "CCPA", "COPPA"],
     relatedTemplates: ["pol-special-coppa-001"],
     downloadCount: 4560,
     rating: 4.5,
-    tags: ["gaming", "esports", "player data", "in-game", "anti-cheat"]
+    tags: ["gaming", "esports", "player data", "in-game", "anti-cheat"],
   },
   {
     id: "pol-media-content-001",
@@ -5166,13 +5427,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3500,
     complexity: "intermediate",
-    description: "Streaming and content platform privacy covering viewing history, recommendations, and ad targeting.",
+    description:
+      "Streaming and content platform privacy covering viewing history, recommendations, and ad targeting.",
     applicableTo: ["Streaming Services", "Publishers"],
     requiredFor: ["GDPR", "CCPA", "VPPA"],
     relatedTemplates: ["pol-core-privacy-001"],
     downloadCount: 5230,
     rating: 4.5,
-    tags: ["streaming", "content", "viewing history", "VPPA", "recommendations"]
+    tags: ["streaming", "content", "viewing history", "VPPA", "recommendations"],
   },
   {
     id: "pol-hospitality-guest-001",
@@ -5187,13 +5449,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3200,
     complexity: "intermediate",
-    description: "Hotel guest data handling covering reservations, loyalty programs, room keys, and surveillance.",
+    description:
+      "Hotel guest data handling covering reservations, loyalty programs, room keys, and surveillance.",
     applicableTo: ["Hotels", "Resorts", "Hospitality"],
     requiredFor: ["GDPR", "CCPA", "PCI DSS"],
     relatedTemplates: ["pol-retail-loyalty-001"],
     downloadCount: 3890,
     rating: 4.4,
-    tags: ["hotel", "guest", "hospitality", "loyalty", "reservations"]
+    tags: ["hotel", "guest", "hospitality", "loyalty", "reservations"],
   },
   {
     id: "pol-transport-passenger-001",
@@ -5208,13 +5471,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3300,
     complexity: "intermediate",
-    description: "Passenger data handling for airlines, rail, and rideshare covering booking, travel history, and location.",
+    description:
+      "Passenger data handling for airlines, rail, and rideshare covering booking, travel history, and location.",
     applicableTo: ["Airlines", "Rail", "Rideshare"],
     requiredFor: ["GDPR", "CCPA", "DOT Regs"],
     relatedTemplates: ["pol-special-location-001"],
     downloadCount: 4120,
     rating: 4.4,
-    tags: ["transportation", "passenger", "travel", "booking", "PNR"]
+    tags: ["transportation", "passenger", "travel", "booking", "PNR"],
   },
   {
     id: "pol-nonprofit-donor-001",
@@ -5229,13 +5493,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2900,
     complexity: "intermediate",
-    description: "Donor data handling covering donations, communications, gift acknowledgments, and list sharing.",
+    description:
+      "Donor data handling covering donations, communications, gift acknowledgments, and list sharing.",
     applicableTo: ["Nonprofits", "Charities", "Foundations"],
     requiredFor: ["State Charitable Laws", "Privacy Laws"],
     relatedTemplates: ["pol-core-privacy-001"],
     downloadCount: 3560,
     rating: 4.4,
-    tags: ["nonprofit", "donor", "charitable", "donations", "fundraising"]
+    tags: ["nonprofit", "donor", "charitable", "donations", "fundraising"],
   },
   {
     id: "pol-gov-citizen-001",
@@ -5250,13 +5515,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 4500,
     complexity: "advanced",
-    description: "Government agency citizen data handling with Privacy Act requirements, SORN, and access provisions.",
+    description:
+      "Government agency citizen data handling with Privacy Act requirements, SORN, and access provisions.",
     applicableTo: ["Government Agencies"],
     requiredFor: ["Privacy Act of 1974", "E-Government Act"],
     relatedTemplates: ["pol-core-privacy-001"],
     downloadCount: 4230,
     rating: 4.6,
-    tags: ["government", "Privacy Act", "SORN", "citizen data"]
+    tags: ["government", "Privacy Act", "SORN", "citizen data"],
   },
   {
     id: "pol-legal-client-001",
@@ -5271,13 +5537,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3300,
     complexity: "advanced",
-    description: "Law firm client data protection balancing attorney-client privilege, ethics rules, and privacy requirements.",
+    description:
+      "Law firm client data protection balancing attorney-client privilege, ethics rules, and privacy requirements.",
     applicableTo: ["Law Firms", "Legal Services"],
     requiredFor: ["Bar Ethics Rules", "Privacy Laws"],
     relatedTemplates: ["pol-core-privacy-001"],
     downloadCount: 3120,
     rating: 4.5,
-    tags: ["law firm", "attorney-client privilege", "legal", "confidential"]
+    tags: ["law firm", "attorney-client privilege", "legal", "confidential"],
   },
   {
     id: "pol-real-estate-001",
@@ -5292,13 +5559,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2900,
     complexity: "intermediate",
-    description: "Real estate client data handling covering buyers, sellers, financial information, and MLS data.",
+    description:
+      "Real estate client data handling covering buyers, sellers, financial information, and MLS data.",
     applicableTo: ["Real Estate Brokers", "Agents"],
     requiredFor: ["GLBA", "State Real Estate Laws"],
     relatedTemplates: ["pol-fin-glba-privacy-001"],
     downloadCount: 2670,
     rating: 4.3,
-    tags: ["real estate", "MLS", "property", "mortgage"]
+    tags: ["real estate", "MLS", "property", "mortgage"],
   },
   {
     id: "pol-manufacturing-supply-001",
@@ -5313,13 +5581,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2800,
     complexity: "intermediate",
-    description: "Supply chain partner data handling covering supplier information, logistics, and IoT sensor data.",
+    description:
+      "Supply chain partner data handling covering supplier information, logistics, and IoT sensor data.",
     applicableTo: ["Manufacturers", "Supply Chain"],
     requiredFor: ["GDPR", "Industry Standards"],
     relatedTemplates: ["pol-special-iot-001"],
     downloadCount: 2340,
     rating: 4.2,
-    tags: ["manufacturing", "supply chain", "IoT", "logistics", "suppliers"]
+    tags: ["manufacturing", "supply chain", "IoT", "logistics", "suppliers"],
   },
   {
     id: "pol-telecom-subscriber-001",
@@ -5334,13 +5603,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 13,
     wordCount: 4000,
     complexity: "advanced",
-    description: "Telecom subscriber privacy covering CPNI, call records, location data, and marketing restrictions.",
+    description:
+      "Telecom subscriber privacy covering CPNI, call records, location data, and marketing restrictions.",
     applicableTo: ["Telecom Carriers", "MVNOs"],
     requiredFor: ["FCC CPNI Rules", "TCPA"],
     relatedTemplates: ["pol-special-location-001"],
     downloadCount: 3890,
     rating: 4.5,
-    tags: ["telecom", "CPNI", "subscriber", "call records", "FCC"]
+    tags: ["telecom", "CPNI", "subscriber", "call records", "FCC"],
   },
   {
     id: "pol-energy-customer-001",
@@ -5355,13 +5625,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3200,
     complexity: "intermediate",
-    description: "Utility customer data handling covering smart meter data, usage patterns, and third-party access.",
+    description:
+      "Utility customer data handling covering smart meter data, usage patterns, and third-party access.",
     applicableTo: ["Utilities", "Energy Providers"],
     requiredFor: ["State Utility Laws", "Smart Grid Privacy"],
     relatedTemplates: ["pol-special-iot-001"],
     downloadCount: 2560,
     rating: 4.3,
-    tags: ["energy", "utility", "smart meter", "usage data"]
+    tags: ["energy", "utility", "smart meter", "usage data"],
   },
   // ==================== LGPD (BRAZIL) POLICY TEMPLATES (10) ====================
   {
@@ -5377,13 +5648,18 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 4200,
     complexity: "advanced",
-    description: "Comprehensive LGPD-compliant privacy policy in Brazilian Portuguese covering all Article 9 transparency requirements, legal bases, data subject rights, and ANPD contact information.",
-    applicableTo: ["All Industries Operating in Brazil", "Brazilian Companies", "Companies Processing Brazilian Data"],
+    description:
+      "Comprehensive LGPD-compliant privacy policy in Brazilian Portuguese covering all Article 9 transparency requirements, legal bases, data subject rights, and ANPD contact information.",
+    applicableTo: [
+      "All Industries Operating in Brazil",
+      "Brazilian Companies",
+      "Companies Processing Brazilian Data",
+    ],
     requiredFor: ["LGPD Art. 9", "LGPD Compliance", "Brazilian Operations"],
     relatedTemplates: ["pol-lgpd-cookie-001", "pol-lgpd-consent-001"],
     downloadCount: 8920,
     rating: 4.8,
-    tags: ["LGPD", "Brazil", "política de privacidade", "proteção de dados", "ANPD"]
+    tags: ["LGPD", "Brazil", "política de privacidade", "proteção de dados", "ANPD"],
   },
   {
     id: "pol-lgpd-cookie-001",
@@ -5398,13 +5674,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2400,
     complexity: "intermediate",
-    description: "Brazilian Portuguese cookie policy aligned with LGPD consent requirements and Marco Civil da Internet. Includes cookie classification tables and consent mechanisms.",
+    description:
+      "Brazilian Portuguese cookie policy aligned with LGPD consent requirements and Marco Civil da Internet. Includes cookie classification tables and consent mechanisms.",
     applicableTo: ["Websites", "Web Applications", "E-Commerce Brazil"],
     requiredFor: ["LGPD", "Marco Civil da Internet"],
     relatedTemplates: ["pol-lgpd-privacy-001", "pol-lgpd-consent-001"],
     downloadCount: 6540,
     rating: 4.6,
-    tags: ["LGPD", "cookies", "Brazil", "consentimento", "Marco Civil"]
+    tags: ["LGPD", "cookies", "Brazil", "consentimento", "Marco Civil"],
   },
   {
     id: "pol-lgpd-consent-001",
@@ -5419,13 +5696,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "Complete consent management framework for LGPD compliance covering consent collection, documentation, withdrawal mechanisms, and specific purpose requirements.",
+    description:
+      "Complete consent management framework for LGPD compliance covering consent collection, documentation, withdrawal mechanisms, and specific purpose requirements.",
     applicableTo: ["All Organizations", "Marketing Teams", "Data Controllers"],
     requiredFor: ["LGPD Art. 7", "LGPD Art. 8", "Consent-based Processing"],
     relatedTemplates: ["pol-lgpd-privacy-001", "proc-lgpd-dsar-001"],
     downloadCount: 5890,
     rating: 4.7,
-    tags: ["LGPD", "consent", "consentimento", "Brazil", "opt-in"]
+    tags: ["LGPD", "consent", "consentimento", "Brazil", "opt-in"],
   },
   {
     id: "pol-lgpd-dpa-001",
@@ -5440,13 +5718,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 4500,
     complexity: "advanced",
-    description: "Controller-Operator data processing agreement meeting LGPD Article 39 requirements. Bilingual template with Brazilian legal requirements for processor relationships.",
+    description:
+      "Controller-Operator data processing agreement meeting LGPD Article 39 requirements. Bilingual template with Brazilian legal requirements for processor relationships.",
     applicableTo: ["Service Providers", "Vendors", "Data Processors"],
     requiredFor: ["LGPD Art. 39", "Controller-Operator Relationships"],
     relatedTemplates: ["pol-lgpd-privacy-001", "pol-lgpd-security-001"],
     downloadCount: 7230,
     rating: 4.8,
-    tags: ["LGPD", "DPA", "operator", "controlador", "operador", "Brazil"]
+    tags: ["LGPD", "DPA", "operator", "controlador", "operador", "Brazil"],
   },
   {
     id: "pol-lgpd-retention-001",
@@ -5461,13 +5740,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2800,
     complexity: "intermediate",
-    description: "Data retention and deletion policy aligned with LGPD Articles 15-16 termination of processing requirements. Includes Brazilian-specific retention schedules.",
+    description:
+      "Data retention and deletion policy aligned with LGPD Articles 15-16 termination of processing requirements. Includes Brazilian-specific retention schedules.",
     applicableTo: ["All Organizations", "Data Governance Teams"],
     requiredFor: ["LGPD Art. 15", "LGPD Art. 16", "Data Lifecycle"],
     relatedTemplates: ["pol-lgpd-privacy-001", "proc-lgpd-destruction-001"],
     downloadCount: 4560,
     rating: 4.5,
-    tags: ["LGPD", "retention", "retenção", "eliminação", "Brazil"]
+    tags: ["LGPD", "retention", "retenção", "eliminação", "Brazil"],
   },
   {
     id: "pol-lgpd-security-001",
@@ -5482,13 +5762,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 15,
     wordCount: 5200,
     complexity: "advanced",
-    description: "Technical and organizational security measures policy aligned with LGPD Articles 46-47. Includes ANPD security best practices and incident response procedures.",
+    description:
+      "Technical and organizational security measures policy aligned with LGPD Articles 46-47. Includes ANPD security best practices and incident response procedures.",
     applicableTo: ["IT Security Teams", "All Organizations"],
     requiredFor: ["LGPD Art. 46", "LGPD Art. 47", "Security Compliance"],
     relatedTemplates: ["pol-lgpd-incident-001", "pol-lgpd-dpa-001"],
     downloadCount: 5120,
     rating: 4.7,
-    tags: ["LGPD", "security", "segurança", "medidas técnicas", "Brazil"]
+    tags: ["LGPD", "security", "segurança", "medidas técnicas", "Brazil"],
   },
   {
     id: "pol-lgpd-incident-001",
@@ -5503,13 +5784,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3800,
     complexity: "advanced",
-    description: "Security incident and breach response policy meeting LGPD Article 48 requirements. Includes 72-hour ANPD notification procedures and data subject communication templates.",
+    description:
+      "Security incident and breach response policy meeting LGPD Article 48 requirements. Includes 72-hour ANPD notification procedures and data subject communication templates.",
     applicableTo: ["Security Teams", "Privacy Officers", "DPOs"],
     requiredFor: ["LGPD Art. 48", "ANPD Notification", "Breach Response"],
     relatedTemplates: ["pol-lgpd-security-001", "proc-lgpd-anpd-notify-001"],
     downloadCount: 6780,
     rating: 4.9,
-    tags: ["LGPD", "incident", "breach", "ANPD", "notificação", "Brazil"]
+    tags: ["LGPD", "incident", "breach", "ANPD", "notificação", "Brazil"],
   },
   {
     id: "pol-lgpd-employee-001",
@@ -5524,13 +5806,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 13,
     wordCount: 3600,
     complexity: "advanced",
-    description: "Employee data protection policy aligned with LGPD and Brazilian labor law (CLT). Covers recruitment, employment, monitoring, and post-employment data handling.",
+    description:
+      "Employee data protection policy aligned with LGPD and Brazilian labor law (CLT). Covers recruitment, employment, monitoring, and post-employment data handling.",
     applicableTo: ["HR Departments", "All Employers in Brazil"],
     requiredFor: ["LGPD", "CLT", "Employment Data"],
     relatedTemplates: ["pol-lgpd-privacy-001", "pol-hr-monitoring-001"],
     downloadCount: 4230,
     rating: 4.6,
-    tags: ["LGPD", "employee", "CLT", "colaborador", "RH", "Brazil"]
+    tags: ["LGPD", "employee", "CLT", "colaborador", "RH", "Brazil"],
   },
   {
     id: "pol-lgpd-transfer-001",
@@ -5545,13 +5828,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3400,
     complexity: "advanced",
-    description: "International data transfer policy for LGPD compliance covering adequacy decisions, standard contractual clauses, binding corporate rules, and transfer mechanisms.",
+    description:
+      "International data transfer policy for LGPD compliance covering adequacy decisions, standard contractual clauses, binding corporate rules, and transfer mechanisms.",
     applicableTo: ["Multinational Companies", "Cloud Users", "Global Operations"],
     requiredFor: ["LGPD Art. 33-36", "Cross-Border Transfers"],
     relatedTemplates: ["pol-lgpd-dpa-001", "assess-lgpd-tia-001"],
     downloadCount: 5670,
     rating: 4.7,
-    tags: ["LGPD", "transfer", "transferência internacional", "SCC", "Brazil"]
+    tags: ["LGPD", "transfer", "transferência internacional", "SCC", "Brazil"],
   },
   {
     id: "pol-lgpd-dpo-001",
@@ -5566,13 +5850,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2600,
     complexity: "intermediate",
-    description: "Data Protection Officer (Encarregado) charter defining roles, responsibilities, reporting lines, and independence requirements under LGPD Article 41.",
+    description:
+      "Data Protection Officer (Encarregado) charter defining roles, responsibilities, reporting lines, and independence requirements under LGPD Article 41.",
     applicableTo: ["DPOs", "Privacy Officers", "Executive Leadership"],
     requiredFor: ["LGPD Art. 41", "DPO Appointment"],
     relatedTemplates: ["pol-lgpd-privacy-001", "pol-lgpd-governance-001"],
     downloadCount: 3890,
     rating: 4.5,
-    tags: ["LGPD", "DPO", "encarregado", "governance", "Brazil"]
+    tags: ["LGPD", "DPO", "encarregado", "governance", "Brazil"],
   },
   {
     id: "pol-ftc-deceptive-001",
@@ -5587,13 +5872,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2200,
     complexity: "intermediate",
-    description: "Establishes a framework for identifying and preventing unfair or deceptive acts or practices (UDAP) in commerce, ensuring compliance with Section 5 of the FTC Act.",
+    description:
+      "Establishes a framework for identifying and preventing unfair or deceptive acts or practices (UDAP) in commerce, ensuring compliance with Section 5 of the FTC Act.",
     applicableTo: ["All Industries", "Marketing", "Sales", "Product"],
     requiredFor: ["FTC Act Section 5", "Consumer Protection Compliance"],
     relatedTemplates: ["pol-ftc-advertising-001", "pol-ftc-privacy-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["FTC", "deceptive practices", "unfair practices", "UDAP", "compliance"]
+    tags: ["FTC", "deceptive practices", "unfair practices", "UDAP", "compliance"],
   },
   {
     id: "pol-ftc-safeguards-001",
@@ -5609,13 +5895,19 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3500,
     complexity: "advanced",
-    description: "Comprehensive information security program template for financial institutions to protect the security, confidentiality, and integrity of customer information under the FTC Safeguards Rule.",
-    applicableTo: ["Non-Banking Financial Institutions", "Mortgage Brokers", "Auto Dealers", "Payday Lenders"],
+    description:
+      "Comprehensive information security program template for financial institutions to protect the security, confidentiality, and integrity of customer information under the FTC Safeguards Rule.",
+    applicableTo: [
+      "Non-Banking Financial Institutions",
+      "Mortgage Brokers",
+      "Auto Dealers",
+      "Payday Lenders",
+    ],
     requiredFor: ["FTC Safeguards Rule", "GLBA"],
     relatedTemplates: ["pol-core-security-001", "pol-ftc-security-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["Safeguards Rule", "FTC", "financial security", "data protection", "GLBA"]
+    tags: ["Safeguards Rule", "FTC", "financial security", "data protection", "GLBA"],
   },
   {
     id: "pol-ftc-privacy-001",
@@ -5630,13 +5922,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2800,
     complexity: "intermediate",
-    description: "General consumer-facing privacy policy aligned with FTC expectations for transparency, choice, and accountability in data handling practices.",
+    description:
+      "General consumer-facing privacy policy aligned with FTC expectations for transparency, choice, and accountability in data handling practices.",
     applicableTo: ["B2C", "E-Commerce", "SaaS", "Mobile Apps"],
     requiredFor: ["FTC Act Section 5", "Consumer Privacy Expectations"],
     relatedTemplates: ["pol-core-privacy-001", "pol-ftc-deceptive-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["FTC", "consumer privacy", "transparency", "data practices"]
+    tags: ["FTC", "consumer privacy", "transparency", "data practices"],
   },
   {
     id: "pol-ftc-coppa-001",
@@ -5651,13 +5944,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2400,
     complexity: "intermediate",
-    description: "Policy for operators of websites or online services directed to children under 13, ensuring compliance with the Children's Online Privacy Protection Act (COPPA).",
+    description:
+      "Policy for operators of websites or online services directed to children under 13, ensuring compliance with the Children's Online Privacy Protection Act (COPPA).",
     applicableTo: ["Education Tech", "Gaming", "Social Media", "Child-Directed Services"],
     requiredFor: ["COPPA", "FTC Enforcement"],
     relatedTemplates: ["pol-ftc-privacy-001", "proc-consent-parental-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["COPPA", "children's privacy", "parental consent", "FTC"]
+    tags: ["COPPA", "children's privacy", "parental consent", "FTC"],
   },
   {
     id: "pol-ftc-security-001",
@@ -5672,13 +5966,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3100,
     complexity: "intermediate",
-    description: "Sets out the FTC's expectations for reasonable data security measures to protect personal information from unauthorized access and misuse.",
+    description:
+      "Sets out the FTC's expectations for reasonable data security measures to protect personal information from unauthorized access and misuse.",
     applicableTo: ["All Industries", "SMB", "Enterprise"],
     requiredFor: ["FTC Act Section 5", "Data Security Reasonable Measures"],
     relatedTemplates: ["pol-core-protection-001", "pol-ftc-safeguards-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["FTC", "data security", "reasonable security", "protection"]
+    tags: ["FTC", "data security", "reasonable security", "protection"],
   },
   {
     id: "pol-ftc-breach-001",
@@ -5694,13 +5989,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 7,
     wordCount: 1800,
     complexity: "intermediate",
-    description: "Notification procedures for vendors of personal health records and related entities not covered by HIPAA in the event of a security breach.",
+    description:
+      "Notification procedures for vendors of personal health records and related entities not covered by HIPAA in the event of a security breach.",
     applicableTo: ["Health Apps", "Fitness Trackers", "Personal Health Record Vendors"],
     requiredFor: ["FTC Health Breach Notification Rule"],
     relatedTemplates: ["pol-core-breach-001", "pol-health-hipaa-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["FTC", "health breach", "notification", "health tech"]
+    tags: ["FTC", "health breach", "notification", "health tech"],
   },
   {
     id: "pol-ftc-advertising-001",
@@ -5715,13 +6011,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 6,
     wordCount: 1500,
     complexity: "basic",
-    description: "Guidelines for clear and conspicuous disclosures in advertising, endorsements, and social media marketing to prevent deceptive practices.",
+    description:
+      "Guidelines for clear and conspicuous disclosures in advertising, endorsements, and social media marketing to prevent deceptive practices.",
     applicableTo: ["Marketing Teams", "Influencers", "Social Media", "Affiliates"],
     requiredFor: ["FTC Endorsement Guides", "FTC Advertising Disclosures"],
     relatedTemplates: ["pol-ftc-deceptive-001", "proc-marketing-review-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["FTC", "advertising", "disclosure", "endorsements", "marketing"]
+    tags: ["FTC", "advertising", "disclosure", "endorsements", "marketing"],
   },
   {
     id: "pol-ftc-fipp-001",
@@ -5736,13 +6033,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 5,
     wordCount: 1200,
     complexity: "basic",
-    description: "Implementation of the core Fair Information Practice Principles (FIPPs): Notice/Awareness, Choice/Consent, Access/Participation, and Integrity/Security.",
+    description:
+      "Implementation of the core Fair Information Practice Principles (FIPPs): Notice/Awareness, Choice/Consent, Access/Participation, and Integrity/Security.",
     applicableTo: ["All Organizations", "Privacy Governance"],
     requiredFor: ["FTC Privacy Framework", "Privacy by Design"],
     relatedTemplates: ["pol-ftc-privacy-001", "pol-core-pbd-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["FIPPs", "privacy principles", "FTC", "fair information practices"]
+    tags: ["FIPPs", "privacy principles", "FTC", "fair information practices"],
   },
 
   // ==================== EPRIVACY DIRECTIVE TEMPLATES (10) ====================
@@ -5759,13 +6057,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2200,
     complexity: "intermediate",
-    description: "Comprehensive cookie policy specifically aligned with the ePrivacy Directive and GDPR requirements for prior, informed consent.",
+    description:
+      "Comprehensive cookie policy specifically aligned with the ePrivacy Directive and GDPR requirements for prior, informed consent.",
     applicableTo: ["Websites", "Online Services", "E-Commerce"],
     requiredFor: ["ePrivacy Directive Art. 5(3)", "GDPR Compliance"],
     relatedTemplates: ["pol-core-cookie-001", "proc-consent-cookie-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["ePrivacy", "cookies", "consent", "tracking"]
+    tags: ["ePrivacy", "cookies", "consent", "tracking"],
   },
   {
     id: "pol-eprivacy-marketing-001",
@@ -5780,13 +6079,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 7,
     wordCount: 1800,
     complexity: "intermediate",
-    description: "Governs electronic marketing communications, including email, SMS, and automated calling systems, in compliance with ePrivacy opt-in rules.",
+    description:
+      "Governs electronic marketing communications, including email, SMS, and automated calling systems, in compliance with ePrivacy opt-in rules.",
     applicableTo: ["Marketing Teams", "Sales", "B2C Companies"],
     requiredFor: ["ePrivacy Directive Art. 13", "GDPR Art. 21"],
     relatedTemplates: ["pol-core-customer-001", "proc-consent-marketing-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["ePrivacy", "marketing", "email", "SMS", "opt-in"]
+    tags: ["ePrivacy", "marketing", "email", "SMS", "opt-in"],
   },
   {
     id: "pol-eprivacy-tracking-001",
@@ -5801,13 +6101,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 6,
     wordCount: 1500,
     complexity: "advanced",
-    description: "Detailed disclosure policy for advanced tracking techniques, including fingerprinting and cross-device tracking, requiring explicit user consent.",
+    description:
+      "Detailed disclosure policy for advanced tracking techniques, including fingerprinting and cross-device tracking, requiring explicit user consent.",
     applicableTo: ["AdTech", "Publishers", "Data Aggregators"],
     requiredFor: ["ePrivacy Directive Transparency", "EDPB Guidelines"],
     relatedTemplates: ["pol-core-cookie-001", "pol-eprivacy-browser-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["ePrivacy", "tracking", "fingerprinting", "transparency"]
+    tags: ["ePrivacy", "tracking", "fingerprinting", "transparency"],
   },
   {
     id: "pol-eprivacy-communication-001",
@@ -5822,13 +6123,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2800,
     complexity: "advanced",
-    description: "Policy for providers of electronic communications services regarding the confidentiality of communications and security of services.",
+    description:
+      "Policy for providers of electronic communications services regarding the confidentiality of communications and security of services.",
     applicableTo: ["Telecoms", "ISP", "Messaging Apps", "VoIP"],
     requiredFor: ["ePrivacy Directive Art. 4", "ePrivacy Directive Art. 5"],
     relatedTemplates: ["pol-core-security-001", "pol-eprivacy-metadata-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["ePrivacy", "communications", "confidentiality", "security"]
+    tags: ["ePrivacy", "communications", "confidentiality", "security"],
   },
   {
     id: "pol-eprivacy-location-001",
@@ -5843,13 +6145,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2100,
     complexity: "advanced",
-    description: "Governs the processing of location data other than traffic data, emphasizing the need for user consent or anonymization.",
+    description:
+      "Governs the processing of location data other than traffic data, emphasizing the need for user consent or anonymization.",
     applicableTo: ["Mobile Apps", "Navigation Services", "IoT Providers"],
     requiredFor: ["ePrivacy Directive Art. 9", "GDPR"],
     relatedTemplates: ["pol-core-mobile-notice-001", "pol-special-location-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["ePrivacy", "location data", "consent", "anonymization"]
+    tags: ["ePrivacy", "location data", "consent", "anonymization"],
   },
   {
     id: "pol-eprivacy-traffic-001",
@@ -5864,13 +6167,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2400,
     complexity: "advanced",
-    description: "Defines the rules for processing and storing traffic data related to communications, ensuring timely erasure or anonymization.",
+    description:
+      "Defines the rules for processing and storing traffic data related to communications, ensuring timely erasure or anonymization.",
     applicableTo: ["Telecoms", "ISPs", "Network Operators"],
     requiredFor: ["ePrivacy Directive Art. 6", "Data Retention Jurisprudence"],
     relatedTemplates: ["pol-core-retention-001", "pol-eprivacy-metadata-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["ePrivacy", "traffic data", "retention", "erasure"]
+    tags: ["ePrivacy", "traffic data", "retention", "erasure"],
   },
   {
     id: "pol-eprivacy-spam-001",
@@ -5885,13 +6189,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 5,
     wordCount: 1400,
     complexity: "basic",
-    description: "Specific operational guidelines to prevent unsolicited communications and ensure clear identification of marketing messages.",
+    description:
+      "Specific operational guidelines to prevent unsolicited communications and ensure clear identification of marketing messages.",
     applicableTo: ["Marketing Teams", "Email Service Providers", "SaaS"],
     requiredFor: ["ePrivacy Directive Art. 13"],
     relatedTemplates: ["pol-eprivacy-marketing-001", "proc-consent-marketing-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["ePrivacy", "spam", "anti-spam", "communications"]
+    tags: ["ePrivacy", "spam", "anti-spam", "communications"],
   },
   {
     id: "pol-eprivacy-metadata-001",
@@ -5906,13 +6211,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2300,
     complexity: "advanced",
-    description: "Governs the processing of metadata derived from electronic communications, ensuring high levels of protection and confidentiality.",
+    description:
+      "Governs the processing of metadata derived from electronic communications, ensuring high levels of protection and confidentiality.",
     applicableTo: ["Communication Platform Providers", "Cloud Services"],
     requiredFor: ["ePrivacy Directive Confidentiality", "Proposed ePrivacy Regulation Alignment"],
     relatedTemplates: ["pol-eprivacy-communication-001", "pol-eprivacy-traffic-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["ePrivacy", "metadata", "confidentiality", "privacy"]
+    tags: ["ePrivacy", "metadata", "confidentiality", "privacy"],
   },
   {
     id: "pol-eprivacy-dnt-001",
@@ -5927,13 +6233,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 6,
     wordCount: 1600,
     complexity: "intermediate",
-    description: "Policy outlining how the organization responds to 'Do Not Track' (DNT) signals and other browser-based privacy preferences.",
+    description:
+      "Policy outlining how the organization responds to 'Do Not Track' (DNT) signals and other browser-based privacy preferences.",
     applicableTo: ["Web Developers", "AdTech", "Analytics Providers"],
     requiredFor: ["ePrivacy Transparency", "User Empowerment"],
     relatedTemplates: ["pol-eprivacy-browser-001", "pol-core-cookie-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["ePrivacy", "DNT", "browser signals", "privacy preferences"]
+    tags: ["ePrivacy", "DNT", "browser signals", "privacy preferences"],
   },
   {
     id: "pol-eprivacy-browser-001",
@@ -5948,13 +6255,14 @@ const finalAdditionalTemplates: PolicyTemplate[] = [
     sections: 7,
     wordCount: 1700,
     complexity: "intermediate",
-    description: "Explains how technical browser settings interact with the organization's cookie and tracking mechanisms under ePrivacy rules.",
+    description:
+      "Explains how technical browser settings interact with the organization's cookie and tracking mechanisms under ePrivacy rules.",
     applicableTo: ["B2C Websites", "Publishers", "SaaS"],
     requiredFor: ["ePrivacy Directive Information Obligations"],
     relatedTemplates: ["pol-eprivacy-cookie-001", "pol-eprivacy-dnt-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["ePrivacy", "browser settings", "privacy", "technical controls"]
+    tags: ["ePrivacy", "browser settings", "privacy", "technical controls"],
   },
 ];
 
@@ -5975,13 +6283,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2400,
     complexity: "intermediate",
-    description: "Mandatory requirements for lawful data collection including purpose limitation, data minimization, and transparency obligations.",
+    description:
+      "Mandatory requirements for lawful data collection including purpose limitation, data minimization, and transparency obligations.",
     applicableTo: ["All Industries", "Data Controllers", "Data Processors"],
     requiredFor: ["GDPR Art. 5", "CCPA 1798.100"],
     relatedTemplates: ["pol-core-privacy-001", "proc-data-collection-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "data collection", "purpose limitation", "minimization"]
+    tags: ["standard", "data collection", "purpose limitation", "minimization"],
   },
   {
     id: "std-privacy-consent-001",
@@ -5996,13 +6305,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2800,
     complexity: "advanced",
-    description: "Mandatory requirements for obtaining, recording, and managing valid consent including granularity, withdrawal, and documentation.",
+    description:
+      "Mandatory requirements for obtaining, recording, and managing valid consent including granularity, withdrawal, and documentation.",
     applicableTo: ["All Industries", "Marketing", "Online Services"],
     requiredFor: ["GDPR Art. 7", "GDPR Art. 4(11)"],
     relatedTemplates: ["pol-consent-management-001", "proc-consent-capture-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "consent", "opt-in", "withdrawal", "GDPR"]
+    tags: ["standard", "consent", "opt-in", "withdrawal", "GDPR"],
   },
   {
     id: "std-privacy-retention-001",
@@ -6017,13 +6327,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3200,
     complexity: "advanced",
-    description: "Mandatory retention periods by data category, legal hold requirements, and archival standards with specific timelines.",
+    description:
+      "Mandatory retention periods by data category, legal hold requirements, and archival standards with specific timelines.",
     applicableTo: ["All Industries", "Records Management", "Legal"],
     requiredFor: ["GDPR Art. 5(1)(e)", "SOC 2", "ISO 27001"],
     relatedTemplates: ["pol-core-retention-001", "proc-destruction-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "retention", "storage limitation", "archival", "legal hold"]
+    tags: ["standard", "retention", "storage limitation", "archival", "legal hold"],
   },
   {
     id: "std-privacy-rights-001",
@@ -6038,13 +6349,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 3600,
     complexity: "advanced",
-    description: "Mandatory requirements for handling access, deletion, portability, and objection requests with response timelines.",
+    description:
+      "Mandatory requirements for handling access, deletion, portability, and objection requests with response timelines.",
     applicableTo: ["All Industries", "Customer Service", "Privacy Team"],
     requiredFor: ["GDPR Chapter III", "CCPA 1798.100-1798.135"],
     relatedTemplates: ["pol-dsar-001", "proc-dsar-processing-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "individual rights", "access", "deletion", "portability", "DSAR"]
+    tags: ["standard", "individual rights", "access", "deletion", "portability", "DSAR"],
   },
   {
     id: "std-privacy-transfer-001",
@@ -6059,13 +6371,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2800,
     complexity: "advanced",
-    description: "Mandatory requirements for international data transfers including adequacy decisions, SCCs, and supplementary measures.",
+    description:
+      "Mandatory requirements for international data transfers including adequacy decisions, SCCs, and supplementary measures.",
     applicableTo: ["Multinational", "Cloud Services", "Outsourcing"],
     requiredFor: ["GDPR Art. 44-49", "Schrems II"],
     relatedTemplates: ["pol-international-transfer-001", "proc-tia-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "transfer", "international", "SCC", "adequacy", "Schrems II"]
+    tags: ["standard", "transfer", "international", "SCC", "adequacy", "Schrems II"],
   },
   // Security Standards
   {
@@ -6081,13 +6394,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3000,
     complexity: "advanced",
-    description: "Mandatory requirements for identity management, authentication, authorization, and privileged access with specific controls.",
+    description:
+      "Mandatory requirements for identity management, authentication, authorization, and privileged access with specific controls.",
     applicableTo: ["All Industries", "IT Security", "Systems Admin"],
     requiredFor: ["ISO 27001 A.9", "SOC 2 CC6", "NIST AC"],
     relatedTemplates: ["pol-core-access-001", "proc-access-provisioning-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "access control", "authentication", "authorization", "RBAC", "MFA"]
+    tags: ["standard", "access control", "authentication", "authorization", "RBAC", "MFA"],
   },
   {
     id: "std-security-encryption-001",
@@ -6102,13 +6416,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2600,
     complexity: "advanced",
-    description: "Mandatory encryption requirements for data at rest, in transit, and key management with approved algorithms and key lengths.",
+    description:
+      "Mandatory encryption requirements for data at rest, in transit, and key management with approved algorithms and key lengths.",
     applicableTo: ["All Industries", "IT Security", "Development"],
     requiredFor: ["GDPR Art. 32", "PCI-DSS 3.4", "HIPAA 164.312(a)(2)(iv)"],
     relatedTemplates: ["pol-core-protection-001", "proc-key-management-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "encryption", "cryptography", "key management", "AES", "TLS"]
+    tags: ["standard", "encryption", "cryptography", "key management", "AES", "TLS"],
   },
   {
     id: "std-security-logging-001",
@@ -6123,13 +6438,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2200,
     complexity: "intermediate",
-    description: "Mandatory requirements for security event logging, log retention, monitoring, and alerting with specific log formats.",
+    description:
+      "Mandatory requirements for security event logging, log retention, monitoring, and alerting with specific log formats.",
     applicableTo: ["All Industries", "IT Operations", "Security"],
     requiredFor: ["ISO 27001 A.12.4", "SOC 2 CC7", "PCI-DSS 10"],
     relatedTemplates: ["pol-core-security-001", "proc-log-review-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "logging", "monitoring", "SIEM", "audit trail"]
+    tags: ["standard", "logging", "monitoring", "SIEM", "audit trail"],
   },
   {
     id: "std-security-vulnerability-001",
@@ -6144,13 +6460,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2400,
     complexity: "advanced",
-    description: "Mandatory requirements for vulnerability scanning, prioritization, patching timelines, and remediation tracking.",
+    description:
+      "Mandatory requirements for vulnerability scanning, prioritization, patching timelines, and remediation tracking.",
     applicableTo: ["All Industries", "IT Security", "Development"],
     requiredFor: ["ISO 27001 A.12.6", "PCI-DSS 6.1", "SOC 2 CC7.1"],
     relatedTemplates: ["pol-core-security-001", "proc-patch-management-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "vulnerability", "patching", "scanning", "remediation"]
+    tags: ["standard", "vulnerability", "patching", "scanning", "remediation"],
   },
   {
     id: "std-security-incident-001",
@@ -6165,13 +6482,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 2800,
     complexity: "advanced",
-    description: "Mandatory requirements for incident detection, classification, escalation, containment, and reporting timelines.",
+    description:
+      "Mandatory requirements for incident detection, classification, escalation, containment, and reporting timelines.",
     applicableTo: ["All Industries", "Security Operations", "IR Team"],
     requiredFor: ["GDPR Art. 33-34", "ISO 27001 A.16", "SOC 2 CC7.3"],
     relatedTemplates: ["pol-core-incident-001", "proc-incident-response-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "incident", "response", "escalation", "containment", "breach"]
+    tags: ["standard", "incident", "response", "escalation", "containment", "breach"],
   },
   // Data Governance Standards
   {
@@ -6187,13 +6505,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2600,
     complexity: "intermediate",
-    description: "Mandatory classification levels (Public, Internal, Confidential, Secret), labeling requirements, and handling rules per level.",
+    description:
+      "Mandatory classification levels (Public, Internal, Confidential, Secret), labeling requirements, and handling rules per level.",
     applicableTo: ["All Industries", "Information Governance"],
     requiredFor: ["ISO 27001 A.8.2", "NIST SP 800-60"],
     relatedTemplates: ["pol-core-classification-001", "proc-data-labeling-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "classification", "labeling", "handling", "sensitivity"]
+    tags: ["standard", "classification", "labeling", "handling", "sensitivity"],
   },
   {
     id: "std-governance-quality-001",
@@ -6208,13 +6527,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2200,
     complexity: "intermediate",
-    description: "Mandatory requirements for data accuracy, completeness, timeliness, consistency, and integrity with quality metrics.",
+    description:
+      "Mandatory requirements for data accuracy, completeness, timeliness, consistency, and integrity with quality metrics.",
     applicableTo: ["All Industries", "Data Management", "Analytics"],
     requiredFor: ["GDPR Art. 5(1)(d)", "SOX", "Basel III"],
     relatedTemplates: ["pol-core-data-governance-001", "proc-data-validation-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "data quality", "accuracy", "completeness", "integrity"]
+    tags: ["standard", "data quality", "accuracy", "completeness", "integrity"],
   },
   {
     id: "std-governance-metadata-001",
@@ -6229,13 +6549,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 7,
     wordCount: 1800,
     complexity: "intermediate",
-    description: "Mandatory requirements for metadata capture, cataloging, lineage tracking, and data dictionary maintenance.",
+    description:
+      "Mandatory requirements for metadata capture, cataloging, lineage tracking, and data dictionary maintenance.",
     applicableTo: ["All Industries", "Data Management", "IT"],
     requiredFor: ["GDPR Art. 30", "Data Lineage Requirements"],
     relatedTemplates: ["pol-core-data-governance-001", "proc-data-cataloging-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "metadata", "catalog", "lineage", "data dictionary"]
+    tags: ["standard", "metadata", "catalog", "lineage", "data dictionary"],
   },
   // Vendor Management Standards
   {
@@ -6251,13 +6572,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2600,
     complexity: "advanced",
-    description: "Mandatory requirements for vendor assessment, security questionnaires, risk scoring, and approval thresholds.",
+    description:
+      "Mandatory requirements for vendor assessment, security questionnaires, risk scoring, and approval thresholds.",
     applicableTo: ["All Industries", "Procurement", "Vendor Management"],
     requiredFor: ["ISO 27001 A.15", "SOC 2 CC9.2", "GDPR Art. 28"],
     relatedTemplates: ["pol-vendor-management-001", "proc-vendor-onboarding-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "vendor", "due diligence", "assessment", "third-party"]
+    tags: ["standard", "vendor", "due diligence", "assessment", "third-party"],
   },
   {
     id: "std-vendor-dpa-001",
@@ -6272,13 +6594,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3200,
     complexity: "advanced",
-    description: "Mandatory DPA clauses, sub-processor requirements, audit rights, and breach notification obligations for all data processors.",
+    description:
+      "Mandatory DPA clauses, sub-processor requirements, audit rights, and breach notification obligations for all data processors.",
     applicableTo: ["All Industries", "Legal", "Procurement"],
     requiredFor: ["GDPR Art. 28", "UK GDPR", "LGPD"],
     relatedTemplates: ["pol-vendor-management-001", "proc-dpa-negotiation-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "DPA", "processor", "contract", "GDPR Art. 28"]
+    tags: ["standard", "DPA", "processor", "contract", "GDPR Art. 28"],
   },
   {
     id: "std-vendor-monitoring-001",
@@ -6293,13 +6616,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2000,
     complexity: "intermediate",
-    description: "Mandatory requirements for ongoing vendor monitoring, SLA tracking, security reassessment schedules, and exit planning.",
+    description:
+      "Mandatory requirements for ongoing vendor monitoring, SLA tracking, security reassessment schedules, and exit planning.",
     applicableTo: ["All Industries", "Vendor Management", "IT"],
     requiredFor: ["ISO 27001 A.15.2", "DORA Art. 28"],
     relatedTemplates: ["pol-vendor-management-001", "proc-vendor-review-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "vendor", "monitoring", "SLA", "performance"]
+    tags: ["standard", "vendor", "monitoring", "SLA", "performance"],
   },
   // HR/Employee Standards
   {
@@ -6315,13 +6639,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2400,
     complexity: "intermediate",
-    description: "Mandatory rules for acceptable use of IT systems, email, internet, BYOD, and social media with specific prohibitions.",
+    description:
+      "Mandatory rules for acceptable use of IT systems, email, internet, BYOD, and social media with specific prohibitions.",
     applicableTo: ["All Industries", "All Employees"],
     requiredFor: ["ISO 27001 A.7", "Employment Law"],
     relatedTemplates: ["pol-core-employee-001", "proc-device-enrollment-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "acceptable use", "IT systems", "email", "BYOD"]
+    tags: ["standard", "acceptable use", "IT systems", "email", "BYOD"],
   },
   {
     id: "std-hr-background-check-001",
@@ -6336,13 +6661,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2000,
     complexity: "intermediate",
-    description: "Mandatory requirements for pre-employment screening, ongoing checks, and role-based verification requirements.",
+    description:
+      "Mandatory requirements for pre-employment screening, ongoing checks, and role-based verification requirements.",
     applicableTo: ["All Industries", "HR", "Security"],
     requiredFor: ["ISO 27001 A.7.1.1", "Financial Services Requirements"],
     relatedTemplates: ["pol-hr-background-001", "proc-hiring-screening-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "background check", "screening", "hiring", "verification"]
+    tags: ["standard", "background check", "screening", "hiring", "verification"],
   },
   {
     id: "std-hr-termination-001",
@@ -6357,13 +6683,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 9,
     wordCount: 2200,
     complexity: "intermediate",
-    description: "Mandatory requirements for access revocation, asset return, exit interviews, and data handling upon employee departure.",
+    description:
+      "Mandatory requirements for access revocation, asset return, exit interviews, and data handling upon employee departure.",
     applicableTo: ["All Industries", "HR", "IT"],
     requiredFor: ["ISO 27001 A.7.3", "Employment Law"],
     relatedTemplates: ["pol-core-employee-001", "proc-offboarding-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "termination", "offboarding", "access revocation", "exit"]
+    tags: ["standard", "termination", "offboarding", "access revocation", "exit"],
   },
   // Blockchain/Web3 Standards (differentiator)
   {
@@ -6379,13 +6706,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3200,
     complexity: "advanced",
-    description: "Mandatory requirements for hot/cold wallet segregation, key management, multi-sig thresholds, and custody controls.",
+    description:
+      "Mandatory requirements for hot/cold wallet segregation, key management, multi-sig thresholds, and custody controls.",
     applicableTo: ["Crypto Exchanges", "Custodians", "DeFi Protocols"],
     requiredFor: ["MiCA Art. 67", "VASP Requirements"],
     relatedTemplates: ["pol-blockchain-custody-001", "proc-wallet-operations-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "wallet", "custody", "key management", "MiCA", "blockchain"]
+    tags: ["standard", "wallet", "custody", "key management", "MiCA", "blockchain"],
   },
   {
     id: "std-blockchain-kyc-001",
@@ -6400,13 +6728,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 3800,
     complexity: "advanced",
-    description: "Mandatory requirements for customer identification, wallet screening, transaction monitoring, and suspicious activity reporting.",
+    description:
+      "Mandatory requirements for customer identification, wallet screening, transaction monitoring, and suspicious activity reporting.",
     applicableTo: ["Crypto Exchanges", "VASPs", "Payment Processors"],
     requiredFor: ["Travel Rule", "MiCA Art. 76", "5AMLD/6AMLD"],
     relatedTemplates: ["pol-blockchain-aml-001", "proc-transaction-monitoring-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "KYC", "AML", "Travel Rule", "blockchain", "VASP"]
+    tags: ["standard", "KYC", "AML", "Travel Rule", "blockchain", "VASP"],
   },
   {
     id: "std-blockchain-travel-rule-001",
@@ -6421,13 +6750,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2800,
     complexity: "advanced",
-    description: "Mandatory requirements for originator/beneficiary information exchange, threshold triggers, and VASP interoperability protocols.",
+    description:
+      "Mandatory requirements for originator/beneficiary information exchange, threshold triggers, and VASP interoperability protocols.",
     applicableTo: ["Crypto Exchanges", "VASPs", "Custodians"],
     requiredFor: ["FATF R.16", "EU Travel Rule", "FinCEN Travel Rule"],
     relatedTemplates: ["pol-blockchain-aml-001", "proc-travel-rule-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "Travel Rule", "FATF", "VASP", "originator", "beneficiary"]
+    tags: ["standard", "Travel Rule", "FATF", "VASP", "originator", "beneficiary"],
   },
   {
     id: "std-blockchain-smart-contract-001",
@@ -6442,13 +6772,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3000,
     complexity: "advanced",
-    description: "Mandatory requirements for smart contract auditing, testing, access controls, upgrade mechanisms, and vulnerability disclosure.",
+    description:
+      "Mandatory requirements for smart contract auditing, testing, access controls, upgrade mechanisms, and vulnerability disclosure.",
     applicableTo: ["DeFi Protocols", "NFT Platforms", "Blockchain Developers"],
     requiredFor: ["MiCA Tech Standards", "Industry Best Practice"],
     relatedTemplates: ["pol-blockchain-development-001", "proc-smart-contract-audit-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "smart contract", "audit", "security", "Solidity", "DeFi"]
+    tags: ["standard", "smart contract", "audit", "security", "Solidity", "DeFi"],
   },
   {
     id: "std-blockchain-stablecoin-001",
@@ -6463,13 +6794,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 13,
     wordCount: 3400,
     complexity: "advanced",
-    description: "Mandatory requirements for reserve composition, segregation, auditing, attestation, and redemption right guarantees.",
+    description:
+      "Mandatory requirements for reserve composition, segregation, auditing, attestation, and redemption right guarantees.",
     applicableTo: ["Stablecoin Issuers", "EMT Providers", "ART Issuers"],
     requiredFor: ["MiCA Art. 36-38", "MiCA Art. 52-54"],
     relatedTemplates: ["pol-blockchain-stablecoin-001", "proc-reserve-attestation-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "stablecoin", "reserve", "MiCA", "EMT", "ART", "attestation"]
+    tags: ["standard", "stablecoin", "reserve", "MiCA", "EMT", "ART", "attestation"],
   },
   {
     id: "std-blockchain-dao-001",
@@ -6484,13 +6816,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2600,
     complexity: "advanced",
-    description: "Mandatory requirements for voting mechanisms, quorum thresholds, proposal processes, and treasury management in decentralized governance.",
+    description:
+      "Mandatory requirements for voting mechanisms, quorum thresholds, proposal processes, and treasury management in decentralized governance.",
     applicableTo: ["DAOs", "Protocol Governance", "Token Holders"],
     requiredFor: ["Securities Law Considerations", "Governance Best Practice"],
     relatedTemplates: ["pol-blockchain-dao-001", "proc-governance-proposal-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "DAO", "governance", "voting", "treasury", "decentralized"]
+    tags: ["standard", "DAO", "governance", "voting", "treasury", "decentralized"],
   },
   // DORA Standards (EU Financial)
   {
@@ -6506,13 +6839,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 3600,
     complexity: "advanced",
-    description: "Mandatory requirements for ICT risk identification, assessment, treatment, and monitoring as required by DORA Article 6-15.",
+    description:
+      "Mandatory requirements for ICT risk identification, assessment, treatment, and monitoring as required by DORA Article 6-15.",
     applicableTo: ["Financial Institutions", "Banks", "Insurance", "Investment Firms"],
     requiredFor: ["DORA Art. 6-15", "EBA/ESMA RTS"],
     relatedTemplates: ["pol-dora-ict-001", "proc-ict-risk-assessment-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "DORA", "ICT risk", "financial", "operational resilience"]
+    tags: ["standard", "DORA", "ICT risk", "financial", "operational resilience"],
   },
   {
     id: "std-dora-third-party-001",
@@ -6527,13 +6861,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3200,
     complexity: "advanced",
-    description: "Mandatory requirements for ICT third-party provider oversight, concentration risk, and contractual requirements under DORA.",
+    description:
+      "Mandatory requirements for ICT third-party provider oversight, concentration risk, and contractual requirements under DORA.",
     applicableTo: ["Financial Institutions", "Banks", "Insurance"],
     requiredFor: ["DORA Art. 28-30", "Critical ICT TPP Register"],
     relatedTemplates: ["pol-dora-third-party-001", "proc-tpp-assessment-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "DORA", "third-party", "ICT", "concentration risk"]
+    tags: ["standard", "DORA", "third-party", "ICT", "concentration risk"],
   },
   {
     id: "std-dora-incident-001",
@@ -6548,13 +6883,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2800,
     complexity: "advanced",
-    description: "Mandatory requirements for major ICT incident classification, reporting timelines, and regulator notification under DORA.",
+    description:
+      "Mandatory requirements for major ICT incident classification, reporting timelines, and regulator notification under DORA.",
     applicableTo: ["Financial Institutions", "Banks", "Insurance"],
     requiredFor: ["DORA Art. 17-23", "EBA ITS on Incident Reporting"],
     relatedTemplates: ["pol-dora-incident-001", "proc-incident-reporting-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "DORA", "incident", "reporting", "regulator notification"]
+    tags: ["standard", "DORA", "incident", "reporting", "regulator notification"],
   },
   {
     id: "std-dora-testing-001",
@@ -6569,13 +6905,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 3000,
     complexity: "advanced",
-    description: "Mandatory requirements for TLPT, scenario testing, and resilience testing programs as required by DORA Article 24-27.",
+    description:
+      "Mandatory requirements for TLPT, scenario testing, and resilience testing programs as required by DORA Article 24-27.",
     applicableTo: ["Financial Institutions", "Banks", "Insurance", "Critical TPPs"],
     requiredFor: ["DORA Art. 24-27", "TIBER-EU Framework"],
     relatedTemplates: ["pol-dora-testing-001", "proc-tlpt-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "DORA", "TLPT", "resilience testing", "penetration testing"]
+    tags: ["standard", "DORA", "TLPT", "resilience testing", "penetration testing"],
   },
   // Industry-Specific Standards
   {
@@ -6591,13 +6928,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 3600,
     complexity: "advanced",
-    description: "Mandatory requirements for Protected Health Information handling including minimum necessary, access controls, and disclosure rules.",
+    description:
+      "Mandatory requirements for Protected Health Information handling including minimum necessary, access controls, and disclosure rules.",
     applicableTo: ["Healthcare", "Covered Entities", "Business Associates"],
     requiredFor: ["HIPAA Privacy Rule", "45 CFR 164.500-534"],
     relatedTemplates: ["pol-health-hipaa-001", "proc-phi-access-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "HIPAA", "PHI", "healthcare", "minimum necessary"]
+    tags: ["standard", "HIPAA", "PHI", "healthcare", "minimum necessary"],
   },
   {
     id: "std-hipaa-security-001",
@@ -6612,13 +6950,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 16,
     wordCount: 4000,
     complexity: "advanced",
-    description: "Mandatory requirements for electronic PHI safeguards including administrative, physical, and technical controls per HIPAA Security Rule.",
+    description:
+      "Mandatory requirements for electronic PHI safeguards including administrative, physical, and technical controls per HIPAA Security Rule.",
     applicableTo: ["Healthcare", "Covered Entities", "Business Associates"],
     requiredFor: ["HIPAA Security Rule", "45 CFR 164.302-318"],
     relatedTemplates: ["pol-health-hipaa-001", "proc-risk-analysis-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "HIPAA", "ePHI", "security", "safeguards"]
+    tags: ["standard", "HIPAA", "ePHI", "security", "safeguards"],
   },
   {
     id: "std-pci-cardholder-001",
@@ -6633,13 +6972,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3200,
     complexity: "advanced",
-    description: "Mandatory requirements for cardholder data protection, storage, transmission, and display masking per PCI-DSS requirements.",
+    description:
+      "Mandatory requirements for cardholder data protection, storage, transmission, and display masking per PCI-DSS requirements.",
     applicableTo: ["Payment Processing", "E-Commerce", "Retail"],
     requiredFor: ["PCI-DSS Req. 3-4", "Card Brand Requirements"],
     relatedTemplates: ["pol-pci-001", "proc-pci-scanning-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "PCI-DSS", "cardholder", "payment", "encryption"]
+    tags: ["standard", "PCI-DSS", "cardholder", "payment", "encryption"],
   },
   {
     id: "std-sox-controls-001",
@@ -6654,13 +6994,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2800,
     complexity: "advanced",
-    description: "Mandatory IT general controls for change management, access controls, and system operations supporting SOX financial reporting.",
+    description:
+      "Mandatory IT general controls for change management, access controls, and system operations supporting SOX financial reporting.",
     applicableTo: ["Public Companies", "Financial Reporting", "IT"],
     requiredFor: ["SOX Section 404", "PCAOB AS 2201"],
     relatedTemplates: ["pol-sox-001", "proc-change-management-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "SOX", "ITGC", "controls", "financial reporting"]
+    tags: ["standard", "SOX", "ITGC", "controls", "financial reporting"],
   },
   // AI/ML Standards
   {
@@ -6676,13 +7017,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3200,
     complexity: "advanced",
-    description: "Mandatory requirements for AI model development including data quality, bias testing, documentation, and validation.",
+    description:
+      "Mandatory requirements for AI model development including data quality, bias testing, documentation, and validation.",
     applicableTo: ["AI/ML Teams", "Data Science", "Product Development"],
     requiredFor: ["EU AI Act", "NIST AI RMF"],
     relatedTemplates: ["pol-ai-governance-001", "proc-model-validation-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "AI", "ML", "model development", "bias", "EU AI Act"]
+    tags: ["standard", "AI", "ML", "model development", "bias", "EU AI Act"],
   },
   {
     id: "std-ai-risk-001",
@@ -6697,13 +7039,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2600,
     complexity: "advanced",
-    description: "Mandatory requirements for AI system risk classification (unacceptable, high, limited, minimal) and corresponding obligations.",
+    description:
+      "Mandatory requirements for AI system risk classification (unacceptable, high, limited, minimal) and corresponding obligations.",
     applicableTo: ["AI/ML Teams", "Product", "Compliance"],
     requiredFor: ["EU AI Act Art. 6-7", "High-Risk AI Systems"],
     relatedTemplates: ["pol-ai-governance-001", "proc-ai-risk-assessment-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "AI", "risk classification", "EU AI Act", "high-risk"]
+    tags: ["standard", "AI", "risk classification", "EU AI Act", "high-risk"],
   },
   {
     id: "std-ai-transparency-001",
@@ -6718,13 +7061,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 8,
     wordCount: 2200,
     complexity: "intermediate",
-    description: "Mandatory requirements for AI system transparency including user notification, explainability, and documentation obligations.",
+    description:
+      "Mandatory requirements for AI system transparency including user notification, explainability, and documentation obligations.",
     applicableTo: ["AI/ML Teams", "Product", "Customer Service"],
     requiredFor: ["EU AI Act Art. 13-14", "Transparency Obligations"],
     relatedTemplates: ["pol-ai-governance-001", "proc-ai-disclosure-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "AI", "transparency", "explainability", "EU AI Act"]
+    tags: ["standard", "AI", "transparency", "explainability", "EU AI Act"],
   },
   // Additional Privacy Standards
   {
@@ -6740,13 +7084,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2600,
     complexity: "advanced",
-    description: "Mandatory requirements for conducting DPIAs including triggers, methodology, risk assessment, and mitigation measures.",
+    description:
+      "Mandatory requirements for conducting DPIAs including triggers, methodology, risk assessment, and mitigation measures.",
     applicableTo: ["All Industries", "Privacy Team", "Project Management"],
     requiredFor: ["GDPR Art. 35", "UK GDPR", "LGPD"],
     relatedTemplates: ["pol-core-pia-001", "proc-dpia-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "PIA", "DPIA", "risk assessment", "GDPR Art. 35"]
+    tags: ["standard", "PIA", "DPIA", "risk assessment", "GDPR Art. 35"],
   },
   {
     id: "std-privacy-breach-001",
@@ -6761,13 +7106,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3200,
     complexity: "advanced",
-    description: "Mandatory requirements for breach detection, assessment, notification timelines, and documentation across jurisdictions.",
+    description:
+      "Mandatory requirements for breach detection, assessment, notification timelines, and documentation across jurisdictions.",
     applicableTo: ["All Industries", "Privacy Team", "Legal", "Security"],
     requiredFor: ["GDPR Art. 33-34", "CCPA", "State Breach Laws"],
     relatedTemplates: ["pol-core-breach-001", "proc-breach-response-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "breach", "notification", "response", "72 hours"]
+    tags: ["standard", "breach", "notification", "response", "72 hours"],
   },
   {
     id: "std-privacy-dpd-001",
@@ -6782,13 +7128,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 2800,
     complexity: "advanced",
-    description: "Mandatory requirements for embedding privacy into system design including privacy patterns, default settings, and lifecycle integration.",
+    description:
+      "Mandatory requirements for embedding privacy into system design including privacy patterns, default settings, and lifecycle integration.",
     applicableTo: ["Development", "Product", "Architecture"],
     requiredFor: ["GDPR Art. 25", "Privacy Engineering"],
     relatedTemplates: ["pol-core-pbd-001", "proc-design-review-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "privacy by design", "PbD", "GDPR Art. 25", "engineering"]
+    tags: ["standard", "privacy by design", "PbD", "GDPR Art. 25", "engineering"],
   },
   // Business Continuity Standards
   {
@@ -6804,13 +7151,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3200,
     complexity: "advanced",
-    description: "Mandatory requirements for BIA, recovery strategies, plan development, testing, and maintenance for business continuity.",
+    description:
+      "Mandatory requirements for BIA, recovery strategies, plan development, testing, and maintenance for business continuity.",
     applicableTo: ["All Industries", "Operations", "IT"],
     requiredFor: ["ISO 22301", "SOC 2 A1", "DORA"],
     relatedTemplates: ["pol-bc-001", "proc-bcp-testing-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "business continuity", "BCP", "recovery", "ISO 22301"]
+    tags: ["standard", "business continuity", "BCP", "recovery", "ISO 22301"],
   },
   {
     id: "std-bc-disaster-recovery-001",
@@ -6825,13 +7173,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 11,
     wordCount: 2800,
     complexity: "advanced",
-    description: "Mandatory requirements for RTO/RPO targets, backup procedures, failover testing, and recovery verification.",
+    description:
+      "Mandatory requirements for RTO/RPO targets, backup procedures, failover testing, and recovery verification.",
     applicableTo: ["All Industries", "IT Operations", "Infrastructure"],
     requiredFor: ["ISO 27001 A.17", "SOC 2 A1.2"],
     relatedTemplates: ["pol-bc-001", "proc-dr-testing-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "disaster recovery", "DR", "RTO", "RPO", "backup"]
+    tags: ["standard", "disaster recovery", "DR", "RTO", "RPO", "backup"],
   },
   // MiCA Standards (Key Differentiator)
   {
@@ -6847,13 +7196,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 3800,
     complexity: "advanced",
-    description: "Mandatory requirements for CASP authorization including capital, governance, complaints handling, and ongoing obligations.",
+    description:
+      "Mandatory requirements for CASP authorization including capital, governance, complaints handling, and ongoing obligations.",
     applicableTo: ["Crypto Exchanges", "Custodians", "VASPs"],
     requiredFor: ["MiCA Art. 59-66", "NCA Authorization"],
     relatedTemplates: ["pol-mica-001", "proc-mica-application-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "MiCA", "authorization", "CASP", "crypto licensing"]
+    tags: ["standard", "MiCA", "authorization", "CASP", "crypto licensing"],
   },
   {
     id: "std-mica-whitepaper-001",
@@ -6868,13 +7218,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3200,
     complexity: "advanced",
-    description: "Mandatory requirements for crypto-asset white paper content, format, publication, and liability as required by MiCA.",
+    description:
+      "Mandatory requirements for crypto-asset white paper content, format, publication, and liability as required by MiCA.",
     applicableTo: ["Token Issuers", "ICO/IEO Projects", "Crypto Projects"],
     requiredFor: ["MiCA Art. 5-12", "White Paper Requirements"],
     relatedTemplates: ["pol-mica-001", "proc-whitepaper-review-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "MiCA", "white paper", "token issuance", "crypto"]
+    tags: ["standard", "MiCA", "white paper", "token issuance", "crypto"],
   },
   // ==================== GENIUS ACT STABLECOIN COMPLIANCE (US Federal) ====================
   {
@@ -6890,13 +7241,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 4500,
     complexity: "advanced",
-    description: "Comprehensive reserve management policy for payment stablecoin issuers. Covers 1:1 backing requirements, permitted reserve assets (T-bills, insured deposits, government MMFs), segregation, qualified custodians, valuation, and liquidity management per GENIUS Act Section 4.",
+    description:
+      "Comprehensive reserve management policy for payment stablecoin issuers. Covers 1:1 backing requirements, permitted reserve assets (T-bills, insured deposits, government MMFs), segregation, qualified custodians, valuation, and liquidity management per GENIUS Act Section 4.",
     applicableTo: ["Payment Stablecoin Issuers", "Banks", "Non-Bank Issuers", "Trust Companies"],
     requiredFor: ["GENIUS Act", "OCC Stablecoin", "State Stablecoin"],
     relatedTemplates: ["std-genius-reserve-001", "pol-genius-disclosure-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["stablecoin", "reserves", "GENIUS Act", "1:1 backing", "custodian"]
+    tags: ["stablecoin", "reserves", "GENIUS Act", "1:1 backing", "custodian"],
   },
   {
     id: "pol-genius-redemption-001",
@@ -6911,13 +7263,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3200,
     complexity: "intermediate",
-    description: "Redemption procedures policy ensuring stablecoin holders can redeem at par value. Covers redemption request processing, timing requirements, customer communication, dispute resolution, and Gramm-Leach-Bliley privacy protections.",
+    description:
+      "Redemption procedures policy ensuring stablecoin holders can redeem at par value. Covers redemption request processing, timing requirements, customer communication, dispute resolution, and Gramm-Leach-Bliley privacy protections.",
     applicableTo: ["Payment Stablecoin Issuers", "Redemption Agents", "Customer Service"],
     requiredFor: ["GENIUS Act", "Consumer Protection"],
     relatedTemplates: ["pol-genius-reserve-001", "pol-genius-disclosure-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["redemption", "par value", "consumer protection", "stablecoin"]
+    tags: ["redemption", "par value", "consumer protection", "stablecoin"],
   },
   {
     id: "pol-genius-aml-001",
@@ -6932,13 +7285,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 16,
     wordCount: 5000,
     complexity: "advanced",
-    description: "Comprehensive AML/BSA policy for payment stablecoin issuers classified as 'financial institutions' under the Bank Secrecy Act. Covers CIP, CDD, EDD, SAR filing, CTR reporting, OFAC screening, Travel Rule compliance, and FinCEN regulatory engagement.",
+    description:
+      "Comprehensive AML/BSA policy for payment stablecoin issuers classified as 'financial institutions' under the Bank Secrecy Act. Covers CIP, CDD, EDD, SAR filing, CTR reporting, OFAC screening, Travel Rule compliance, and FinCEN regulatory engagement.",
     applicableTo: ["Payment Stablecoin Issuers", "Compliance Teams", "AML Officers"],
     requiredFor: ["GENIUS Act", "FinCEN", "BSA", "OFAC"],
     relatedTemplates: ["std-blockchain-kyc-001", "std-blockchain-travel-rule-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["AML", "BSA", "sanctions", "OFAC", "FinCEN", "stablecoin"]
+    tags: ["AML", "BSA", "sanctions", "OFAC", "FinCEN", "stablecoin"],
   },
   {
     id: "pol-genius-governance-001",
@@ -6953,13 +7307,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3800,
     complexity: "advanced",
-    description: "Governance standards for stablecoin issuer boards and officers. Covers prohibited persons screening, background check requirements, board composition, risk committee structure, compliance officer designation, and GENIUS Act Section 5(c) officer/director requirements.",
+    description:
+      "Governance standards for stablecoin issuer boards and officers. Covers prohibited persons screening, background check requirements, board composition, risk committee structure, compliance officer designation, and GENIUS Act Section 5(c) officer/director requirements.",
     applicableTo: ["Payment Stablecoin Issuers", "Board of Directors", "Executive Management"],
     requiredFor: ["GENIUS Act", "OCC Stablecoin", "State Stablecoin"],
     relatedTemplates: ["pol-genius-disclosure-001", "proc-genius-licensing-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["governance", "board", "officers", "prohibited persons", "stablecoin"]
+    tags: ["governance", "board", "officers", "prohibited persons", "stablecoin"],
   },
   {
     id: "pol-genius-disclosure-001",
@@ -6974,13 +7329,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 10,
     wordCount: 3500,
     complexity: "advanced",
-    description: "Disclosure and reporting policy for stablecoin issuers. Covers public reserve composition disclosure, executive certification requirements, periodic reports to regulators, annual audit requirements (>$50B issuers), and material event disclosure obligations.",
+    description:
+      "Disclosure and reporting policy for stablecoin issuers. Covers public reserve composition disclosure, executive certification requirements, periodic reports to regulators, annual audit requirements (>$50B issuers), and material event disclosure obligations.",
     applicableTo: ["Payment Stablecoin Issuers", "Finance Teams", "Legal/Compliance"],
     requiredFor: ["GENIUS Act", "OCC Stablecoin", "SEC"],
     relatedTemplates: ["pol-genius-reserve-001", "std-genius-reserve-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["disclosure", "reporting", "certification", "audit", "stablecoin"]
+    tags: ["disclosure", "reporting", "certification", "audit", "stablecoin"],
   },
   {
     id: "std-genius-reserve-001",
@@ -6996,13 +7352,14 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 12,
     wordCount: 3800,
     complexity: "advanced",
-    description: "Technical standards for reserve asset composition. Specifies permitted assets (coins/currency, insured deposits, Treasury bills, repo agreements, government MMFs, central bank reserves), prohibited assets (rehypothecation restrictions), and concentration limits.",
+    description:
+      "Technical standards for reserve asset composition. Specifies permitted assets (coins/currency, insured deposits, Treasury bills, repo agreements, government MMFs, central bank reserves), prohibited assets (rehypothecation restrictions), and concentration limits.",
     applicableTo: ["Payment Stablecoin Issuers", "Treasury Teams", "Custodians"],
     requiredFor: ["GENIUS Act Section 4", "Reserve Requirements"],
     relatedTemplates: ["pol-genius-reserve-001", "pol-genius-disclosure-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["standard", "stablecoin", "reserves", "GENIUS Act", "T-bills", "permitted assets"]
+    tags: ["standard", "stablecoin", "reserves", "GENIUS Act", "T-bills", "permitted assets"],
   },
   {
     id: "proc-genius-licensing-001",
@@ -7018,17 +7375,18 @@ const standardsTemplates: PolicyTemplate[] = [
     sections: 14,
     wordCount: 4200,
     complexity: "advanced",
-    description: "Step-by-step procedure for applying for federal stablecoin issuer authorization. Covers application preparation, Section 5(c) documentation, 120-day review timeline, auto-approval provisions, and regulatory engagement strategy.",
+    description:
+      "Step-by-step procedure for applying for federal stablecoin issuer authorization. Covers application preparation, Section 5(c) documentation, 120-day review timeline, auto-approval provisions, and regulatory engagement strategy.",
     applicableTo: ["Payment Stablecoin Issuers", "Legal Teams", "Regulatory Affairs"],
     requiredFor: ["GENIUS Act", "OCC Stablecoin Charter", "FDIC Insurance"],
     relatedTemplates: ["pol-genius-governance-001", "pol-genius-reserve-001"],
     downloadCount: 0,
     rating: 0,
-    tags: ["procedure", "licensing", "OCC", "FDIC", "stablecoin", "authorization", "GENIUS Act"]
-  }
+    tags: ["procedure", "licensing", "OCC", "FDIC", "stablecoin", "authorization", "GENIUS Act"],
+  },
 ];
 
-// Add final templates to the main array  
+// Add final templates to the main array
 policyTemplates.push(...finalAdditionalTemplates);
 policyTemplates.push(...standardsTemplates);
 

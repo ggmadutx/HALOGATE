@@ -1,9 +1,9 @@
-import fs from 'fs';
-import path from 'path';
-import { db } from '../db';
-import { aiSystems } from '@shared/schema';
-import { eq } from 'drizzle-orm';
-import { logger } from '../logger';
+import fs from "fs";
+import path from "path";
+import { db } from "../db";
+import { aiSystems } from "@shared/schema";
+import { eq } from "drizzle-orm";
+import { logger } from "../logger";
 
 export class AssetIndexingService {
   private readonly projectRoot: string;
@@ -23,42 +23,47 @@ export class AssetIndexingService {
     const agents = await this.extractAgents();
 
     const assets = [
-      ...capabilities.map(c => ({
+      ...capabilities.map((c) => ({
         name: c.name,
         description: `HALOGATE Core Capability: ${c.name}`,
-        purpose: 'Compliance automation and infrastructure enforcement.',
-        aiType: 'other' as const,
-        riskCategory: 'minimal' as const,
-        deploymentStatus: 'production' as const,
-        vendor: 'HALOGATE Native',
+        purpose: "Compliance automation and infrastructure enforcement.",
+        aiType: "other" as const,
+        riskCategory: "minimal" as const,
+        deploymentStatus: "production" as const,
+        vendor: "HALOGATE Native",
         isThirdParty: false,
-        status: 'active',
+        status: "active",
         orgProfileId,
       })),
-      ...agents.map(a => ({
+      ...agents.map((a) => ({
         name: a.name,
         description: `HALOGATE Intelligent Agent: ${a.description}`,
-        purpose: 'Autonomous compliance orchestration and evidence harvesting.',
-        aiType: 'agent' as const,
-        riskCategory: 'low' as const,
-        deploymentStatus: 'production' as const,
-        vendor: 'HALOGATE Native',
+        purpose: "Autonomous compliance orchestration and evidence harvesting.",
+        aiType: "agent" as const,
+        riskCategory: "low" as const,
+        deploymentStatus: "production" as const,
+        vendor: "HALOGATE Native",
         isThirdParty: false,
-        status: 'active',
+        status: "active",
         orgProfileId,
-      }))
+      })),
     ];
 
-    logger.info(`[AssetIndexing] Identified ${assets.length} total assets. Upserting to ai_systems...`);
+    logger.info(
+      `[AssetIndexing] Identified ${assets.length} total assets. Upserting to ai_systems...`,
+    );
 
     // Skip DB persistence for SYSTEM_ADMIN scope to avoid FK violations on org_profiles
     if (orgProfileId === "SYSTEM_ADMIN") {
-      logger.info("[AssetIndexing] SYSTEM_ADMIN scope detected. Skipping DB persistence (Heartbeat mode).");
+      logger.info(
+        "[AssetIndexing] SYSTEM_ADMIN scope detected. Skipping DB persistence (Heartbeat mode).",
+      );
     } else {
       for (const asset of assets) {
         // Basic upsert logic (check by name and org)
         const existing = await db.query.aiSystems.findFirst({
-          where: (as, { and, eq }) => and(eq(as.name, asset.name), eq(as.orgProfileId, orgProfileId))
+          where: (as, { and, eq }) =>
+            and(eq(as.name, asset.name), eq(as.orgProfileId, orgProfileId)),
         });
 
         if (existing) {
@@ -69,19 +74,19 @@ export class AssetIndexingService {
       }
     }
 
-    logger.info('[AssetIndexing] Inventory complete.');
+    logger.info("[AssetIndexing] Inventory complete.");
     return {
       capabilitiesCount: capabilities.length,
       agentsCount: agents.length,
-      totalAssets: assets.length
+      totalAssets: assets.length,
     };
   }
 
   private async extractCapabilities() {
-    const routesPath = path.join(this.projectRoot, 'server', 'routes.ts');
+    const routesPath = path.join(this.projectRoot, "server", "routes.ts");
     if (!fs.existsSync(routesPath)) return [];
 
-    const content = fs.readFileSync(routesPath, 'utf-8');
+    const content = fs.readFileSync(routesPath, "utf-8");
     const matches = content.matchAll(/register(\w+)Routes\(/g);
     const uniqueCaps = new Set<string>();
 
@@ -89,21 +94,21 @@ export class AssetIndexingService {
       uniqueCaps.add(match[1]);
     }
 
-    return Array.from(uniqueCaps).map(name => ({ name }));
+    return Array.from(uniqueCaps).map((name) => ({ name }));
   }
 
   private async extractAgents() {
-    const servicesDir = path.join(this.projectRoot, 'server', 'services');
+    const servicesDir = path.join(this.projectRoot, "server", "services");
     if (!fs.existsSync(servicesDir)) return [];
 
     const files = fs.readdirSync(servicesDir);
     return files
-      .filter(f => f.endsWith('Agent.ts') || f.endsWith('Service.ts'))
-      .map(f => {
-        const name = f.replace('.ts', '');
+      .filter((f) => f.endsWith("Agent.ts") || f.endsWith("Service.ts"))
+      .map((f) => {
+        const name = f.replace(".ts", "");
         return {
           name,
-          description: name.replace(/([A-Z])/g, ' $1').trim()
+          description: name.replace(/([A-Z])/g, " $1").trim(),
         };
       });
   }

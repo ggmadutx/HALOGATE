@@ -5,29 +5,40 @@ vi.mock("../../db", () => ({
   db: {
     query: {
       orgProfiles: {
-        findMany: vi.fn(() => Promise.resolve([
-          { id: "org1", subscriptionTier: "professional", createdAt: new Date() },
-          { id: "org2", subscriptionTier: "essentials", createdAt: new Date() },
-        ])),
+        findMany: vi.fn(() =>
+          Promise.resolve([
+            { id: "org1", subscriptionTier: "professional", createdAt: new Date() },
+            { id: "org2", subscriptionTier: "essentials", createdAt: new Date() },
+          ]),
+        ),
       },
       users: {
         lastLoginAt: new Date(),
       },
       resellerPartners: {
-        findMany: vi.fn(() => Promise.resolve([
-          { id: "partner1", status: "active", companyName: "Partner 1" },
-          { id: "partner2", status: "active", companyName: "Partner 2" },
-        ])),
+        findMany: vi.fn(() =>
+          Promise.resolve([
+            { id: "partner1", status: "active", companyName: "Partner 1" },
+            { id: "partner2", status: "active", companyName: "Partner 2" },
+          ]),
+        ),
       },
       resellerClientSubmissions: {
-        findMany: vi.fn(() => Promise.resolve([
-          { id: "sub1", resellerPartnerId: "partner1", companyName: "Client 1", createdAt: new Date() },
-        ])),
+        findMany: vi.fn(() =>
+          Promise.resolve([
+            {
+              id: "sub1",
+              resellerPartnerId: "partner1",
+              companyName: "Client 1",
+              createdAt: new Date(),
+            },
+          ]),
+        ),
       },
       customerActivityEvents: {
-        findMany: vi.fn(() => Promise.resolve([
-          { id: "event1", eventType: "api_call", timestamp: new Date() },
-        ])),
+        findMany: vi.fn(() =>
+          Promise.resolve([{ id: "event1", eventType: "api_call", timestamp: new Date() }]),
+        ),
       },
     },
     select: vi.fn(() => ({
@@ -41,7 +52,10 @@ vi.mock("../../db", () => ({
 }));
 
 import { adminOperationsService } from "../../services/adminOperationsService";
-import type { PlatformHealthMetrics, CustomerSuccessMetrics } from "../../services/adminOperationsService";
+import type {
+  PlatformHealthMetrics,
+  CustomerSuccessMetrics,
+} from "../../services/adminOperationsService";
 
 describe("AdminOperationsService", () => {
   describe("getPlatformHealth", () => {
@@ -110,7 +124,10 @@ describe("AdminOperationsService", () => {
       expect(typeof metrics.tierDistribution).toBe("object");
 
       // Sum of tier counts should equal total organizations
-      const tierSum = Object.values(metrics.tierDistribution).reduce((sum, count) => sum + count, 0);
+      const tierSum = Object.values(metrics.tierDistribution).reduce(
+        (sum, count) => sum + count,
+        0,
+      );
       expect(tierSum).toBe(metrics.totalOrganizations);
     });
 
@@ -146,7 +163,7 @@ describe("AdminOperationsService", () => {
       // Verify top performers are sorted by performance score
       for (let i = 0; i < metrics.topPerformers.length - 1; i++) {
         expect(metrics.topPerformers[i].performanceScore).toBeGreaterThanOrEqual(
-          metrics.topPerformers[i + 1].performanceScore
+          metrics.topPerformers[i + 1].performanceScore,
         );
       }
 
@@ -203,7 +220,7 @@ describe("AdminOperationsService", () => {
 
       for (let i = 0; i < metrics.topApiEndpoints.length - 1; i++) {
         expect(metrics.topApiEndpoints[i].calls).toBeGreaterThanOrEqual(
-          metrics.topApiEndpoints[i + 1].calls
+          metrics.topApiEndpoints[i + 1].calls,
         );
       }
     });
@@ -218,7 +235,7 @@ describe("AdminOperationsService", () => {
       const severityOrder = { critical: 3, warning: 2, info: 1 };
       for (let i = 0; i < alerts.length - 1; i++) {
         expect(severityOrder[alerts[i].severity]).toBeGreaterThanOrEqual(
-          severityOrder[alerts[i + 1].severity]
+          severityOrder[alerts[i + 1].severity],
         );
       }
     });

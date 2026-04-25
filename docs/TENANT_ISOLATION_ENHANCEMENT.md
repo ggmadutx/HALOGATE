@@ -29,6 +29,7 @@ Risk Level:            CRITICAL
 ### Impact Assessment
 
 Without proper tenant isolation:
+
 - **Data Breach Risk:** Users could potentially access other organizations' data
 - **Compliance Violation:** GDPR, HIPAA, SOC 2 requirements not met
 - **Audit Trail Gap:** Difficult to track cross-tenant access patterns
@@ -109,12 +110,12 @@ Each authenticated API request generates a structured log entry:
 
 #### Log Levels
 
-| Scenario | Level | When | Action |
-|----------|-------|------|--------|
-| Valid authenticated request with context | DEBUG | Normal operation | Logged for audit |
-| Missing tenant context on authenticated route | ERROR | Security violation | Investigation required |
-| Org access denied (user accessing wrong org) | WARN | Access violation | Block request, log attempt |
-| Failed request due to missing context | WARN | Request failure | Log for debugging |
+| Scenario                                      | Level | When               | Action                     |
+| --------------------------------------------- | ----- | ------------------ | -------------------------- |
+| Valid authenticated request with context      | DEBUG | Normal operation   | Logged for audit           |
+| Missing tenant context on authenticated route | ERROR | Security violation | Investigation required     |
+| Org access denied (user accessing wrong org)  | WARN  | Access violation   | Block request, log attempt |
+| Failed request due to missing context         | WARN  | Request failure    | Log for debugging          |
 
 ### 3. Enforcement Utilities
 
@@ -125,11 +126,7 @@ The middleware exports additional functions for optional per-route enforcement:
 Use on routes that absolutely require tenant context:
 
 ```typescript
-app.post(
-  "/api/organizations/:orgId/policies",
-  enforceTenantContext(),
-  handler
-);
+app.post("/api/organizations/:orgId/policies", enforceTenantContext(), handler);
 ```
 
 Returns 403 if tenant context is missing.
@@ -139,11 +136,7 @@ Returns 403 if tenant context is missing.
 Verify user belongs to an organization:
 
 ```typescript
-app.get(
-  "/api/my-org/data",
-  ensureOrgMembership(),
-  handler
-);
+app.get("/api/my-org/data", ensureOrgMembership(), handler);
 ```
 
 Returns 403 if user has no organization membership.
@@ -153,11 +146,7 @@ Returns 403 if user has no organization membership.
 Verify user can access a specific organization:
 
 ```typescript
-app.get(
-  "/api/orgs/:orgId/data",
-  verifyOrgAccess("orgId"),
-  handler
-);
+app.get("/api/orgs/:orgId/data", verifyOrgAccess("orgId"), handler);
 ```
 
 Returns 403 if user is trying to access another organization's data.
@@ -215,6 +204,7 @@ The middleware is applied AFTER auth setup to ensure `req.user` is available:
 These routes access sensitive data and MUST scope queries to tenant:
 
 #### Organization Data
+
 - `/api/organizations/:orgId/*` - All org-specific endpoints
 - `/api/policies/*` - Policy management
 - `/api/controls/*` - Control framework data
@@ -222,6 +212,7 @@ These routes access sensitive data and MUST scope queries to tenant:
 - `/api/compliance/*` - Compliance status and reports
 
 **Required Action:**
+
 ```typescript
 const ctx = req.tenantContext;
 const query = { ...userQuery };
@@ -230,24 +221,28 @@ const results = await db.query(scopedQuery);
 ```
 
 #### User Management
+
 - `/api/users/*` - User management
 - `/api/roles/*` - Role assignments
 - `/api/permissions/*` - Permission management
 - `/api/access-reviews/*` - Access control
 
 **Required Action:**
+
 ```typescript
 // Ensure user can only modify their org's members
 app.post("/api/users/:userId/role", verifyOrgAccess("orgId"), handler);
 ```
 
 #### Document Management
+
 - `/api/documents/*` - Document storage
 - `/api/policies/*` - Policy documents
 - `/api/evidence/*` - Evidence packages
 - `/api/audit-logs/*` - Audit trail
 
 **Required Action:**
+
 ```typescript
 const filtered = filterResultsByTenant(ctx, documents);
 ```
@@ -302,6 +297,7 @@ auditTenantAccess(ctx, action, resourceType, id, success);
 #### 1. Verify Middleware Loads
 
 Check logs for startup message:
+
 ```
 [TenantIsolation] Global tenant isolation middleware initialized
 ```
@@ -323,6 +319,7 @@ curl http://localhost:5000/api/my-profile \
 ```
 
 Should see debug log with tenant context:
+
 ```
 [debug] [TenantIsolation] Authenticated request with valid tenant context
 ```
@@ -389,23 +386,27 @@ if (accessDenialCount > threshold) {
 ## Migration Path
 
 ### Phase 1: Monitor (Current)
+
 - Global middleware deployed
 - Logging all access patterns
 - No enforcement yet
 - Duration: 1-2 weeks
 
 ### Phase 2: Enforce Critical Routes (Planned)
+
 - Add `enforceTenantContext()` to high-value routes
 - Monitor for breaking changes
 - Duration: 2-4 weeks
 
 ### Phase 3: Full Coverage (Planned)
+
 - All 856 routes reviewed
 - Manual scope updates applied
 - Full enforcement enabled
 - Duration: 4-8 weeks
 
 ### Phase 4: Hardening (Planned)
+
 - Advanced isolation checks
 - Noisy neighbor detection
 - Enterprise exemptions
@@ -418,6 +419,7 @@ if (accessDenialCount > threshold) {
 **Cause:** Route handler not receiving proper context setup.
 
 **Solution:**
+
 1. Verify `tenantContextMiddleware` is applied before route
 2. Check that user is authenticated
 3. Check database user record exists
@@ -436,6 +438,7 @@ Remove `enforceTenantContext()` from platform admin routes. Use `verifyOrgAccess
 
 **Solution:**
 Adjust log level in middleware:
+
 - Change `logger.debug()` to `logger.trace()` for verbose logs
 - Use structured logging for easy filtering
 - Set up log aggregation with proper retention
@@ -445,6 +448,7 @@ Adjust log level in middleware:
 ### Tenant Context Validation
 
 The tenant context is set based on:
+
 1. User's OpenID Connect claims
 2. Database user record
 3. Organization assignment
@@ -455,6 +459,7 @@ The tenant context is set based on:
 ### Platform Admin Detection
 
 Platform admins are identified by role:
+
 - `halogate_admin` - Full platform access
 - `halogate_support` - Support access (limited platform)
 
@@ -463,6 +468,7 @@ Platform admins are identified by role:
 ### Cross-Tenant Isolation
 
 The middleware ensures:
+
 1. User can only see their organization's context
 2. Regular users cannot access `/api/platform/*` routes
 3. Users cannot modify other organizations' data
@@ -496,6 +502,7 @@ The middleware ensures:
 ## Questions & Support
 
 For questions about implementation:
+
 1. Check the middleware comments in `globalTenantIsolationMiddleware.ts`
 2. Review existing usage in `tenantSecurity.ts`
 3. Look for examples in route handlers using tenant context

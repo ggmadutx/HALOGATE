@@ -1,16 +1,16 @@
 /**
  * Regulatory Intelligence Service
- * 
+ *
  * Automated service that fetches regulatory news from public sources,
  * analyzes content with OpenAI, and stores alerts in the database.
- * 
+ *
  * Sources monitored:
  * - EU Official Journal RSS (EUR-Lex)
  * - ICO (UK Information Commissioner's Office)
  * - EDPB (European Data Protection Board)
  * - FTC Privacy announcements
  * - IAPP Privacy news
- * 
+ *
  * Circuit Breaker Protection:
  * - External RSS/HTTP fetches are protected by circuit breakers
  * - OpenAI calls use the AI service resilience layer
@@ -57,15 +57,15 @@ function getOpenAI(): OpenAI | null {
 }
 
 const REGULATORY_BREAKER_CONFIGS = {
-  'regulatory-rss-fetch': {
-    serviceName: 'Regulatory RSS Fetcher',
+  "regulatory-rss-fetch": {
+    serviceName: "Regulatory RSS Fetcher",
     threshold: 5,
     resetTimeout: 30000,
     cooldownPeriod: 60000,
     timeoutMs: 30000,
   },
-  'regulatory-ai-analysis': {
-    serviceName: 'Regulatory AI Analysis',
+  "regulatory-ai-analysis": {
+    serviceName: "Regulatory AI Analysis",
     threshold: 5,
     resetTimeout: 30000,
     cooldownPeriod: 60000,
@@ -84,26 +84,26 @@ function initializeRegulatoryBreakers(): void {
       resetTimeout: config.resetTimeout,
       cooldownPeriod: config.cooldownPeriod,
     });
-    initializeDegradationState(breakerId, config.serviceName, 'integration');
+    initializeDegradationState(breakerId, config.serviceName, "integration");
     logger.info(`[RegulatoryIntelligence] Circuit breaker initialized for ${config.serviceName}`);
   }
 
   initializeAIServiceResilience();
   regulatoryBreakersInitialized = true;
-  logger.info('[RegulatoryIntelligence] Circuit breakers initialized');
+  logger.info("[RegulatoryIntelligence] Circuit breakers initialized");
 }
 
 initializeRegulatoryBreakers();
 
 export function getRegulatoryCircuitStatus(): Record<string, CircuitBreakerStatus | null> {
   return {
-    rssFetch: getCircuitBreakerStatus('regulatory-rss-fetch'),
-    aiAnalysis: getCircuitBreakerStatus('regulatory-ai-analysis'),
+    rssFetch: getCircuitBreakerStatus("regulatory-rss-fetch"),
+    aiAnalysis: getCircuitBreakerStatus("regulatory-ai-analysis"),
   };
 }
 
-export function resetRegulatoryCircuit(service: 'rss' | 'ai'): boolean {
-  const breakerId = service === 'rss' ? 'regulatory-rss-fetch' : 'regulatory-ai-analysis';
+export function resetRegulatoryCircuit(service: "rss" | "ai"): boolean {
+  const breakerId = service === "rss" ? "regulatory-rss-fetch" : "regulatory-ai-analysis";
   const result = resetCircuitBreaker(breakerId);
   if (result) {
     exitDegradedMode(breakerId);
@@ -224,7 +224,7 @@ const REGULATORY_SOURCES: RegulatorySource[] = [
     region: "EU-Ireland",
     rssUrl: "https://www.dataprotection.ie/rss.xml",
   },
-  
+
   // ============================================
   // UNITED STATES SOURCES
   // ============================================
@@ -300,7 +300,7 @@ const REGULATORY_SOURCES: RegulatorySource[] = [
     region: "US-New York",
     rssUrl: "https://ag.ny.gov/rss/press-releases.xml",
   },
-  
+
   // ============================================
   // CANADA SOURCES
   // ============================================
@@ -328,7 +328,7 @@ const REGULATORY_SOURCES: RegulatorySource[] = [
     region: "Canada-Quebec",
     rssUrl: "https://www.cai.gouv.qc.ca/rss/actualites.xml",
   },
-  
+
   // ============================================
   // ASIA-PACIFIC SOURCES
   // ============================================
@@ -380,7 +380,7 @@ const REGULATORY_SOURCES: RegulatorySource[] = [
     region: "India",
     rssUrl: "https://www.meity.gov.in/rss/notifications.xml",
   },
-  
+
   // ============================================
   // LATIN AMERICA SOURCES
   // ============================================
@@ -408,7 +408,7 @@ const REGULATORY_SOURCES: RegulatorySource[] = [
     region: "Argentina",
     rssUrl: "https://www.argentina.gob.ar/aaip/rss.xml",
   },
-  
+
   // ============================================
   // FINANCIAL REGULATORS
   // ============================================
@@ -452,7 +452,7 @@ const REGULATORY_SOURCES: RegulatorySource[] = [
     region: "Switzerland",
     rssUrl: "https://www.finma.ch/en/rss/news.xml",
   },
-  
+
   // ============================================
   // BLOCKCHAIN & CRYPTO REGULATORS
   // ============================================
@@ -480,7 +480,7 @@ const REGULATORY_SOURCES: RegulatorySource[] = [
     region: "Global",
     rssUrl: "https://www.fatf-gafi.org/rss/news.xml",
   },
-  
+
   // ============================================
   // AI GOVERNANCE & ETHICS
   // ============================================
@@ -508,7 +508,7 @@ const REGULATORY_SOURCES: RegulatorySource[] = [
     region: "US",
     rssUrl: "https://www.nist.gov/itl/ai-risk-management-framework/rss.xml",
   },
-  
+
   // ============================================
   // INDUSTRY & STANDARDS BODIES
   // ============================================
@@ -552,7 +552,7 @@ const REGULATORY_SOURCES: RegulatorySource[] = [
     region: "EU",
     rssUrl: "https://www.enisa.europa.eu/rss/rss-news.xml",
   },
-  
+
   // ============================================
   // HEALTHCARE & SECTOR-SPECIFIC
   // ============================================
@@ -562,7 +562,8 @@ const REGULATORY_SOURCES: RegulatorySource[] = [
     url: "https://www.fda.gov/medical-devices/digital-health-center-excellence/cybersecurity",
     type: "rss",
     region: "US",
-    rssUrl: "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/medical-devices/rss.xml",
+    rssUrl:
+      "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/medical-devices/rss.xml",
   },
   {
     id: "ncsc_uk",
@@ -636,12 +637,29 @@ const REGULATORY_SOURCES: RegulatorySource[] = [
 
 // Must match regulationTypeEnum in shared/schema.ts
 const VALID_REGULATIONS = [
-  "gdpr", "ccpa", "soc2", "mica", "dora", "privacy", "data_protection",
-  "security", "financial", "healthcare", "ai_governance", "blockchain",
-  "human_rights", "lgpd", "pipl", "hipaa", "pci_dss", "iso_27001", "iso_27701", "nist_csf"
+  "gdpr",
+  "ccpa",
+  "soc2",
+  "mica",
+  "dora",
+  "privacy",
+  "data_protection",
+  "security",
+  "financial",
+  "healthcare",
+  "ai_governance",
+  "blockchain",
+  "human_rights",
+  "lgpd",
+  "pipl",
+  "hipaa",
+  "pci_dss",
+  "iso_27001",
+  "iso_27701",
+  "nist_csf",
 ] as const;
 
-type ValidRegulation = typeof VALID_REGULATIONS[number];
+type ValidRegulation = (typeof VALID_REGULATIONS)[number];
 const VALID_IMPACT_LEVELS = ["low", "medium", "high", "critical"] as const;
 
 class RegulatoryIntelligenceService {
@@ -649,7 +667,7 @@ class RegulatoryIntelligenceService {
   private lastFetchTime: Date | null = null;
   private isRunning: boolean = false;
   private fetchHistory: FetchResult[] = [];
-  
+
   // With 50+ sources, we run every 2 hours to ensure timely updates
   // Each source has 1.5s delay = ~75s total fetch time per cycle
   private readonly FETCH_INTERVAL_MS = 2 * 60 * 60 * 1000; // 2 hours (reduced from 4 due to more sources)
@@ -688,9 +706,11 @@ class RegulatoryIntelligenceService {
     try {
       // Check if circuit breaker is open before iterating through all sources
       // This prevents log spam when external network access is unavailable
-      const breakerStatus = getCircuitBreakerStatus('regulatory-rss-fetch');
-      if (breakerStatus?.state === 'open') {
-        logger.info(`[RegulatoryIntelligence] Circuit breaker open - skipping ${REGULATORY_SOURCES.length} RSS sources. Using seeded fallback data. Breaker resets in ${Math.round((breakerStatus.timeUntilRetry || 30000) / 1000)}s`);
+      const breakerStatus = getCircuitBreakerStatus("regulatory-rss-fetch");
+      if (breakerStatus?.state === "open") {
+        logger.info(
+          `[RegulatoryIntelligence] Circuit breaker open - skipping ${REGULATORY_SOURCES.length} RSS sources. Using seeded fallback data. Breaker resets in ${Math.round((breakerStatus.timeUntilRetry || 30000) / 1000)}s`,
+        );
         result.success = true; // Not a failure - graceful degradation
         result.duration = Date.now() - startTime;
         this.isRunning = false;
@@ -712,19 +732,23 @@ class RegulatoryIntelligenceService {
           allItems.push(...items);
           result.itemsFetched += items.length;
           logger.info(`[RegulatoryIntelligence] Fetched ${items.length} items from ${source.name}`);
-          
+
           // Rate limiting between sources
           await this.delay(this.REQUEST_DELAY_MS);
         } catch (error) {
           const errorMessage = error instanceof Error ? error.message : String(error);
-          const isCircuitBreakerOpen = errorMessage.includes('Circuit breaker') && errorMessage.includes('is open');
-          
+          const isCircuitBreakerOpen =
+            errorMessage.includes("Circuit breaker") && errorMessage.includes("is open");
+
           if (isCircuitBreakerOpen) {
             // Circuit breaker just opened - log once and stop iterating
             circuitBreakerTripped = true;
-            const remainingSources = REGULATORY_SOURCES.length - REGULATORY_SOURCES.indexOf(source) - 1;
-            logger.info(`[RegulatoryIntelligence] Circuit breaker opened at ${source.name} - skipping ${remainingSources} remaining sources. Using seeded fallback data.`);
-            result.errors.push('Circuit breaker opened - using fallback data');
+            const remainingSources =
+              REGULATORY_SOURCES.length - REGULATORY_SOURCES.indexOf(source) - 1;
+            logger.info(
+              `[RegulatoryIntelligence] Circuit breaker opened at ${source.name} - skipping ${remainingSources} remaining sources. Using seeded fallback data.`,
+            );
+            result.errors.push("Circuit breaker opened - using fallback data");
           } else {
             // Regular error - log normally
             const errorMsg = `Failed to fetch from ${source.name}: ${errorMessage}`;
@@ -745,7 +769,9 @@ class RegulatoryIntelligenceService {
 
       // Filter out duplicates based on URL
       const uniqueItems = this.deduplicateItems(allItems);
-      logger.info(`[RegulatoryIntelligence] ${uniqueItems.length} unique items after deduplication`);
+      logger.info(
+        `[RegulatoryIntelligence] ${uniqueItems.length} unique items after deduplication`,
+      );
 
       // Check which items are already in the database
       const newItems = await this.filterExistingItems(uniqueItems);
@@ -760,7 +786,7 @@ class RegulatoryIntelligenceService {
             await this.saveRegulatoryAlert(analyzed);
             result.itemsSaved++;
           }
-          
+
           // Rate limiting between AI calls
           await this.delay(500);
         } catch (error) {
@@ -777,18 +803,26 @@ class RegulatoryIntelligenceService {
       // Store in history
       this.addToHistory(result);
 
-      logger.info(`[RegulatoryIntelligence] Fetch complete. Fetched: ${result.itemsFetched}, Analyzed: ${result.itemsAnalyzed}, Saved: ${result.itemsSaved}, Duration: ${result.duration}ms`);
+      logger.info(
+        `[RegulatoryIntelligence] Fetch complete. Fetched: ${result.itemsFetched}, Analyzed: ${result.itemsAnalyzed}, Saved: ${result.itemsSaved}, Duration: ${result.duration}ms`,
+      );
 
       await forensicLedgerService.logAgentDecision(
         "RegulatoryIntelligenceAgent",
         "FETCH_REGULATORY_NEWS",
-        { itemsFetched: result.itemsFetched, itemsSaved: result.itemsSaved, success: result.success },
+        {
+          itemsFetched: result.itemsFetched,
+          itemsSaved: result.itemsSaved,
+          success: result.success,
+        },
         "platform", // Global monitoring is platform-scoped
-        { confidence: 1.0, logicBranch: "regulatory_ingestion" }
+        { confidence: 1.0, logicBranch: "regulatory_ingestion" },
       );
     } catch (error) {
       result.success = false;
-      result.errors.push(`Unexpected error: ${error instanceof Error ? error.message : String(error)}`);
+      result.errors.push(
+        `Unexpected error: ${error instanceof Error ? error.message : String(error)}`,
+      );
       logger.error("[RegulatoryIntelligence] Unexpected error during fetch:", error);
     } finally {
       this.isRunning = false;
@@ -815,53 +849,50 @@ class RegulatoryIntelligenceService {
    * Fetch and parse RSS feed
    */
   private async fetchRSS(url: string, sourceName: string): Promise<RawRegulatoryItem[]> {
-    return executeWithCircuitBreakerAndTimeout(
-      'regulatory-rss-fetch',
-      async () => {
-        try {
-          const response = await fetch(url, {
-            headers: {
-              'User-Agent': 'Halogate Regulatory Bot/1.0',
-            },
-          });
+    return executeWithCircuitBreakerAndTimeout("regulatory-rss-fetch", async () => {
+      try {
+        const response = await fetch(url, {
+          headers: {
+            "User-Agent": "Halogate Regulatory Bot/1.0",
+          },
+        });
 
-          if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-          }
-
-          const xml = await response.text();
-          // Simplified RSS parsing using regex since we want to avoid extra heavy dependencies
-          // In production, we'd use a real RSS parser, but this is tailored for our specific sources
-          const items: RawRegulatoryItem[] = [];
-          const itemRegex = /<item>([\s\S]*?)<\/item>/g;
-          let match;
-
-          while ((match = itemRegex.exec(xml)) !== null && items.length < this.MAX_ITEMS_PER_SOURCE) {
-            const content = match[1];
-            const titleMatch = content.match(/<title>([\s\S]*?)<\/title>/);
-            const linkMatch = content.match(/<link>([\s\S]*?)<\/link>/);
-            const descMatch = content.match(/<description>([\s\S]*?)<\/description>/);
-            const dateMatch = content.match(/<pubDate>([\s\S]*?)<\/pubDate>/);
-
-            if (titleMatch && linkMatch) {
-              items.push({
-                title: this.cleanText(titleMatch[1]),
-                link: this.cleanText(linkMatch[1]),
-                content: this.cleanText(descMatch ? descMatch[1] : ""),
-                pubDate: dateMatch ? dateMatch[1] : undefined,
-                source: sourceName,
-              });
-            }
-          }
-
-          recordHealthCheck('regulatory-rss-fetch', true);
-          return items;
-        } catch (error) {
-          recordHealthCheck('regulatory-rss-fetch', false);
-          throw error;
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
+
+        const xml = await response.text();
+        // Simplified RSS parsing using regex since we want to avoid extra heavy dependencies
+        // In production, we'd use a real RSS parser, but this is tailored for our specific sources
+        const items: RawRegulatoryItem[] = [];
+        const itemRegex = /<item>([\s\S]*?)<\/item>/g;
+        let match;
+
+        while ((match = itemRegex.exec(xml)) !== null && items.length < this.MAX_ITEMS_PER_SOURCE) {
+          const content = match[1];
+          const titleMatch = content.match(/<title>([\s\S]*?)<\/title>/);
+          const linkMatch = content.match(/<link>([\s\S]*?)<\/link>/);
+          const descMatch = content.match(/<description>([\s\S]*?)<\/description>/);
+          const dateMatch = content.match(/<pubDate>([\s\S]*?)<\/pubDate>/);
+
+          if (titleMatch && linkMatch) {
+            items.push({
+              title: this.cleanText(titleMatch[1]),
+              link: this.cleanText(linkMatch[1]),
+              content: this.cleanText(descMatch ? descMatch[1] : ""),
+              pubDate: dateMatch ? dateMatch[1] : undefined,
+              source: sourceName,
+            });
+          }
+        }
+
+        recordHealthCheck("regulatory-rss-fetch", true);
+        return items;
+      } catch (error) {
+        recordHealthCheck("regulatory-rss-fetch", false);
+        throw error;
       }
-    );
+    });
   }
 
   private cleanText(text: string): string {
@@ -878,7 +909,7 @@ class RegulatoryIntelligenceService {
 
   private deduplicateItems(items: RawRegulatoryItem[]): RawRegulatoryItem[] {
     const seen = new Set<string>();
-    return items.filter(item => {
+    return items.filter((item) => {
       if (seen.has(item.link)) return false;
       seen.add(item.link);
       return true;
@@ -890,11 +921,12 @@ class RegulatoryIntelligenceService {
     // For now, we process them individually
     const results: RawRegulatoryItem[] = [];
     for (const item of items) {
-      const existing = await db.select()
+      const existing = await db
+        .select()
         .from(regulatoryAlerts)
         .where(eq(regulatoryAlerts.sourceUrl, item.link))
         .limit(1);
-      
+
       if (existing.length === 0) {
         results.push(item);
       }
@@ -919,7 +951,7 @@ class RegulatoryIntelligenceService {
     }`;
 
     const result = await executeAICallWithResilience(
-      'regulatory-ai-analysis',
+      "regulatory-ai-analysis",
       async () => {
         const client = getOpenAI();
         if (!client) throw new Error("OpenAI client not initialized");
@@ -942,7 +974,7 @@ class RegulatoryIntelligenceService {
           remappedControls: [],
         };
       },
-      () => this.fallbackAnalysis(rawContent)
+      () => this.fallbackAnalysis(rawContent),
     );
 
     // Validate AI regulatory analysis output
@@ -950,22 +982,26 @@ class RegulatoryIntelligenceService {
       try {
         const analysisText = `${result.data.title}\n${result.data.summary}`;
         const validation = await validateRegulatoryAnalysis(analysisText, {
-          aiService: 'regulatoryIntelligenceService',
-          contentType: 'regulatory_analysis',
+          aiService: "regulatoryIntelligenceService",
+          contentType: "regulatory_analysis",
           contentId: rawContent.link,
           minWordCount: 10,
         });
-        if (validation.status === 'failed') {
-          logger.warn(`[RegulatoryIntelligence] Analysis validation failed for "${rawContent.title.substring(0, 50)}": score=${validation.overallScore}`);
+        if (validation.status === "failed") {
+          logger.warn(
+            `[RegulatoryIntelligence] Analysis validation failed for "${rawContent.title.substring(0, 50)}": score=${validation.overallScore}`,
+          );
         }
       } catch (err) {
-        logger.error('[RegulatoryIntelligence] Validation error (non-blocking):', err);
+        logger.error("[RegulatoryIntelligence] Validation error (non-blocking):", err);
       }
     }
 
     if (result.success && result.data) {
       if (result.fallback) {
-        logger.info(`[RegulatoryIntelligence] AI analysis used fallback for: ${rawContent.title.substring(0, 50)}...`);
+        logger.info(
+          `[RegulatoryIntelligence] AI analysis used fallback for: ${rawContent.title.substring(0, 50)}...`,
+        );
       }
       return result.data;
     }
@@ -977,7 +1013,8 @@ class RegulatoryIntelligenceService {
     return {
       regulation: "privacy",
       title: rawContent.title.substring(0, 500),
-      summary: rawContent.content.substring(0, 1000) || `Regulatory update from ${rawContent.source}`,
+      summary:
+        rawContent.content.substring(0, 1000) || `Regulatory update from ${rawContent.source}`,
       impactLevel: "medium",
       effectiveDate: null,
       sourceUrl: rawContent.link,
@@ -1002,7 +1039,7 @@ class RegulatoryIntelligenceService {
       };
 
       const [saved] = await db.insert(regulatoryAlerts).values(insertData).returning();
-      
+
       try {
         await crossPortalEventService.publishEvent("regulatory.alert_published", {
           alertId: saved.id,
@@ -1012,7 +1049,7 @@ class RegulatoryIntelligenceService {
           summary: saved.summary,
           sourceUrl: saved.sourceUrl,
           affectedArticles: saved.affectedArticles,
-          remappedControls: saved.remappedControls
+          remappedControls: saved.remappedControls,
         });
       } catch (err) {
         logger.error("[RegulatoryIntelligence] Failed to publish alert event:", err);
@@ -1045,14 +1082,16 @@ class RegulatoryIntelligenceService {
       return;
     }
 
-    logger.info(`[RegulatoryIntelligence] Starting monitoring (interval: ${this.FETCH_INTERVAL_MS / 1000 / 60 / 60} hours)`);
-    
-    this.fetchRegulatoryNews().catch(err => {
+    logger.info(
+      `[RegulatoryIntelligence] Starting monitoring (interval: ${this.FETCH_INTERVAL_MS / 1000 / 60 / 60} hours)`,
+    );
+
+    this.fetchRegulatoryNews().catch((err) => {
       logger.error("[RegulatoryIntelligence] Initial fetch error:", err);
     });
 
     this.monitoringInterval = setInterval(() => {
-      this.fetchRegulatoryNews().catch(err => {
+      this.fetchRegulatoryNews().catch((err) => {
         logger.error("[RegulatoryIntelligence] Scheduled fetch error:", err);
       });
     }, this.FETCH_INTERVAL_MS);
@@ -1074,7 +1113,10 @@ class RegulatoryIntelligenceService {
     return this.fetchRegulatoryNews();
   }
 
-  getMonitoringStatus(orgProfileId: string, role: string): {
+  getMonitoringStatus(
+    orgProfileId: string,
+    role: string,
+  ): {
     isMonitoring: boolean;
     isRunning: boolean;
     lastFetchTime: Date | null;
@@ -1090,7 +1132,7 @@ class RegulatoryIntelligenceService {
       lastFetchTime: this.lastFetchTime,
       intervalHours: this.FETCH_INTERVAL_MS / 1000 / 60 / 60,
       sourcesCount: REGULATORY_SOURCES.length,
-      sources: REGULATORY_SOURCES.map(s => ({ id: s.id, name: s.name, region: s.region })),
+      sources: REGULATORY_SOURCES.map((s) => ({ id: s.id, name: s.name, region: s.region })),
       circuitBreakers: getRegulatoryCircuitStatus(),
     };
   }
@@ -1107,7 +1149,7 @@ class RegulatoryIntelligenceService {
 
   addSource(orgProfileId: string, role: string, source: RegulatorySource): void {
     TenantEnforcement.validateContext(orgProfileId, role, "Add Regulatory Source");
-    if (!REGULATORY_SOURCES.find(s => s.id === source.id)) {
+    if (!REGULATORY_SOURCES.find((s) => s.id === source.id)) {
       REGULATORY_SOURCES.push(source);
       logger.info(`[RegulatoryIntelligence] Added new source: ${source.name}`);
     }
@@ -1117,10 +1159,14 @@ class RegulatoryIntelligenceService {
     return this.lastFetchTime;
   }
 
-  async getRecentAlerts(orgProfileId: string, limit: number = 20): Promise<typeof regulatoryAlerts.$inferSelect[]> {
+  async getRecentAlerts(
+    orgProfileId: string,
+    limit: number = 20,
+  ): Promise<(typeof regulatoryAlerts.$inferSelect)[]> {
     TenantEnforcement.requireTenant(orgProfileId, "Get Recent Alerts");
     try {
-      return await db.select()
+      return await db
+        .select()
         .from(regulatoryAlerts)
         .orderBy(desc(regulatoryAlerts.createdAt))
         .limit(limit);
@@ -1132,7 +1178,7 @@ class RegulatoryIntelligenceService {
 
   // Helper for internal use (not hardened context check here as it's private delay)
   private delay(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
+    return new Promise((resolve) => setTimeout(resolve, ms));
   }
 }
 
@@ -1140,9 +1186,4 @@ class RegulatoryIntelligenceService {
 export const regulatoryIntelligenceService = new RegulatoryIntelligenceService();
 
 // Export types
-export type { 
-  RegulatorySource, 
-  RawRegulatoryItem, 
-  AnalyzedRegulatoryItem, 
-  FetchResult 
-};
+export type { RegulatorySource, RawRegulatoryItem, AnalyzedRegulatoryItem, FetchResult };

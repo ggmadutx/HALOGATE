@@ -1,6 +1,6 @@
 /**
  * Template Auto-Generator System
- * 
+ *
  * Automatically generates policy and assessment templates based on
  * identified coverage gaps in the Template Landscape.
  */
@@ -81,7 +81,7 @@ Return ONLY a valid JSON array of template objects. No markdown, no explanations
 export async function generateTemplatesForGap(gap: TemplateGap): Promise<GenerationResult> {
   try {
     const templateCount = gap.suggestedTemplateCount || 5;
-    
+
     const prompt = `${TEMPLATE_GENERATION_PROMPT}
 
 Gap Details:
@@ -91,23 +91,30 @@ Gap Details:
 - Description: ${gap.description}
 
 Generate exactly ${templateCount} unique, professional policy templates to address this gap.
-Today's date: ${new Date().toISOString().split('T')[0]}`;
+Today's date: ${new Date().toISOString().split("T")[0]}`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
-        { role: "system", content: "You are an expert compliance template generator. Always respond with valid JSON only." },
-        { role: "user", content: prompt }
+        {
+          role: "system",
+          content:
+            "You are an expert compliance template generator. Always respond with valid JSON only.",
+        },
+        { role: "user", content: prompt },
       ],
       temperature: 0.7,
       max_tokens: 4000,
     });
 
     const content = response.choices[0]?.message?.content || "[]";
-    
+
     let templates: GeneratedTemplate[];
     try {
-      const cleanedContent = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+      const cleanedContent = content
+        .replace(/```json\n?/g, "")
+        .replace(/```\n?/g, "")
+        .trim();
       templates = JSON.parse(cleanedContent);
     } catch (parseError) {
       logger.error("Failed to parse AI response:", parseError);
@@ -116,7 +123,7 @@ Today's date: ${new Date().toISOString().split('T')[0]}`;
         gapId: gap.id,
         templatesGenerated: 0,
         templates: [],
-        error: "Failed to parse AI-generated templates"
+        error: "Failed to parse AI-generated templates",
       };
     }
 
@@ -126,11 +133,11 @@ Today's date: ${new Date().toISOString().split('T')[0]}`;
 
     const validatedTemplates = templates.map((t, index) => ({
       ...t,
-      id: t.id || `pol-auto-${gap.id}-${String(index + 1).padStart(3, '0')}`,
+      id: t.id || `pol-auto-${gap.id}-${String(index + 1).padStart(3, "0")}`,
       downloadCount: 0,
       rating: 0,
       version: t.version || "1.0",
-      lastUpdated: t.lastUpdated || new Date().toISOString().split('T')[0],
+      lastUpdated: t.lastUpdated || new Date().toISOString().split("T")[0],
     }));
 
     return {
@@ -146,7 +153,7 @@ Today's date: ${new Date().toISOString().split('T')[0]}`;
       gapId: gap.id,
       templatesGenerated: 0,
       templates: [],
-      error: error instanceof Error ? error.message : "Unknown error"
+      error: error instanceof Error ? error.message : "Unknown error",
     };
   }
 }
@@ -155,14 +162,16 @@ export async function appendTemplatesToFile(templates: GeneratedTemplate[]): Pro
   try {
     const filePath = path.join(process.cwd(), "server/templateLibrary/policyTemplates.ts");
     const content = fs.readFileSync(filePath, "utf-8");
-    
+
     const lastTemplateClosingBracket = content.lastIndexOf("  },");
     if (lastTemplateClosingBracket === -1) {
       logger.error("Could not find insertion point in policyTemplates.ts");
       return false;
     }
 
-    const templateStrings = templates.map(t => `  {
+    const templateStrings = templates
+      .map(
+        (t) => `  {
     id: "${t.id}",
     name: "${t.name}",
     category: "${t.category}",
@@ -181,13 +190,15 @@ export async function appendTemplatesToFile(templates: GeneratedTemplate[]): Pro
     downloadCount: ${t.downloadCount},
     rating: ${t.rating},
     tags: ${JSON.stringify(t.tags)}
-  }`).join(",\n");
+  }`,
+      )
+      .join(",\n");
 
     const insertPosition = lastTemplateClosingBracket + 4;
-    const newContent = 
-      content.slice(0, insertPosition) + 
+    const newContent =
+      content.slice(0, insertPosition) +
       ",\n  // ==================== AUTO-GENERATED TEMPLATES ====================\n" +
-      templateStrings + 
+      templateStrings +
       content.slice(insertPosition);
 
     fs.writeFileSync(filePath, newContent);
@@ -206,8 +217,9 @@ export function getKnownGaps(): TemplateGap[] {
       name: "ePrivacy Directive",
       aliases: ["eprivacy", "e-privacy", "eprivacy directive", "eu eprivacy"],
       priority: "high",
-      description: "Insufficient ePrivacy Directive framework coverage. Develop additional ePrivacy Directive-aligned templates.",
-      suggestedTemplateCount: 10
+      description:
+        "Insufficient ePrivacy Directive framework coverage. Develop additional ePrivacy Directive-aligned templates.",
+      suggestedTemplateCount: 10,
     },
     {
       id: "telecom",
@@ -215,8 +227,9 @@ export function getKnownGaps(): TemplateGap[] {
       name: "Telecommunications",
       aliases: ["telecom", "telco", "telecommunications industry"],
       priority: "medium",
-      description: "Telecommunications industry needs more specialized templates. Create industry-specific templates for Telecommunications.",
-      suggestedTemplateCount: 8
+      description:
+        "Telecommunications industry needs more specialized templates. Create industry-specific templates for Telecommunications.",
+      suggestedTemplateCount: 8,
     },
     {
       id: "media",
@@ -224,26 +237,38 @@ export function getKnownGaps(): TemplateGap[] {
       name: "Media & Entertainment",
       aliases: ["media", "entertainment", "media industry", "media entertainment"],
       priority: "medium",
-      description: "Media & Entertainment industry needs more specialized templates. Create industry-specific templates for Media & Entertainment.",
-      suggestedTemplateCount: 8
+      description:
+        "Media & Entertainment industry needs more specialized templates. Create industry-specific templates for Media & Entertainment.",
+      suggestedTemplateCount: 8,
     },
     {
       id: "ai-act",
       type: "framework",
       name: "EU AI Act",
-      aliases: ["ai act", "artificial intelligence act", "ai regulation", "ai governance", "eu ai act"],
+      aliases: [
+        "ai act",
+        "artificial intelligence act",
+        "ai regulation",
+        "ai governance",
+        "eu ai act",
+      ],
       priority: "high",
       description: "AI governance and EU AI Act compliance templates for AI risk management.",
-      suggestedTemplateCount: 10
+      suggestedTemplateCount: 10,
     },
     {
       id: "dora",
-      type: "framework", 
+      type: "framework",
       name: "DORA",
-      aliases: ["digital operational resilience act", "digital operational resilience", "dora regulation"],
+      aliases: [
+        "digital operational resilience act",
+        "digital operational resilience",
+        "dora regulation",
+      ],
       priority: "high",
-      description: "Digital Operational Resilience Act templates for financial services ICT risk management.",
-      suggestedTemplateCount: 8
-    }
+      description:
+        "Digital Operational Resilience Act templates for financial services ICT risk management.",
+      suggestedTemplateCount: 8,
+    },
   ];
 }

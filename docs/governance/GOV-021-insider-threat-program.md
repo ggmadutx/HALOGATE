@@ -1,15 +1,15 @@
 # Insider Threat Program
 
-| Field | Detail |
-|---|---|
-| **Document ID** | GOV-021 |
-| **Version** | 1.0 |
-| **Classification** | Internal |
-| **Effective Date** | March 10, 2026 |
-| **Next Review Date** | March 10, 2027 |
-| **Author** | CEO / Founder |
-| **Approver** | CEO / Founder |
-| **Owner** | CEO / Founder |
+| Field                         | Detail                               |
+| ----------------------------- | ------------------------------------ |
+| **Document ID**               | GOV-021                              |
+| **Version**                   | 1.0                                  |
+| **Classification**            | Internal                             |
+| **Effective Date**            | March 10, 2026                       |
+| **Next Review Date**          | March 10, 2027                       |
+| **Author**                    | CEO / Founder                        |
+| **Approver**                  | CEO / Founder                        |
+| **Owner**                     | CEO / Founder                        |
 | **ISO 27001:2022 References** | EXT-6.12 (Insider threat management) |
 
 ---
@@ -74,54 +74,54 @@ Halogate currently operates with a team of three (3) persons. This reality shape
 
 ## 4. Insider Threat Categories
 
-| Category | Description | Risk Level at Current Team Size |
-|---|---|---|
-| **Malicious Insider** | A person who intentionally misuses authorized access to harm the organization, steal data, or commit fraud | Low probability, very high impact |
-| **Negligent Insider** | A person who unintentionally causes a security incident through carelessness, error, or failure to follow procedures | Highest probability at current scale |
-| **Compromised Insider** | A person whose credentials or devices have been compromised by an external attacker, who then uses the insider's access to attack the organization | Moderate probability, high impact |
-| **Departing Insider** | A person who is leaving the organization (voluntarily or involuntarily) and may take data or access with them | Managed through GOV-019 exit process |
+| Category                | Description                                                                                                                                        | Risk Level at Current Team Size      |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| **Malicious Insider**   | A person who intentionally misuses authorized access to harm the organization, steal data, or commit fraud                                         | Low probability, very high impact    |
+| **Negligent Insider**   | A person who unintentionally causes a security incident through carelessness, error, or failure to follow procedures                               | Highest probability at current scale |
+| **Compromised Insider** | A person whose credentials or devices have been compromised by an external attacker, who then uses the insider's access to attack the organization | Moderate probability, high impact    |
+| **Departing Insider**   | A person who is leaving the organization (voluntarily or involuntarily) and may take data or access with them                                      | Managed through GOV-019 exit process |
 
 ## 5. Technical Controls
 
 ### 5.1 Audit Logging
 
-| Control | Implementation Status | Description |
-|---|---|---|
-| Application audit log | Implemented | All user actions within the Halogate platform are logged with user ID, timestamp, action, and affected resource |
-| Database query logging | Implemented | All database queries are logged with the executing user and query content |
-| AWS CloudTrail | Implemented | All AWS API calls are logged, including IAM actions, S3 access, and infrastructure changes |
-| Authentication logging | Implemented | All login attempts (success and failure), MFA events, and session management events are logged |
-| Source code repository logging | Implemented | All commits, pull requests, branch operations, and access events are logged |
-| Admin action logging | Implemented | All administrative actions (user creation, permission changes, configuration changes) are logged separately |
+| Control                        | Implementation Status | Description                                                                                                     |
+| ------------------------------ | --------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Application audit log          | Implemented           | All user actions within the Halogate platform are logged with user ID, timestamp, action, and affected resource |
+| Database query logging         | Implemented           | All database queries are logged with the executing user and query content                                       |
+| AWS CloudTrail                 | Implemented           | All AWS API calls are logged, including IAM actions, S3 access, and infrastructure changes                      |
+| Authentication logging         | Implemented           | All login attempts (success and failure), MFA events, and session management events are logged                  |
+| Source code repository logging | Implemented           | All commits, pull requests, branch operations, and access events are logged                                     |
+| Admin action logging           | Implemented           | All administrative actions (user creation, permission changes, configuration changes) are logged separately     |
 
 ### 5.2 Access Monitoring
 
-| Control | Implementation Status | Description |
-|---|---|---|
-| RBAC enforcement | Implemented | Role-Based Access Control with 10 compliance roles, enforced at API and database layers |
-| Multi-tenant isolation monitoring | Implemented | Cross-tenant access attempts are logged and alerted |
-| Privileged access monitoring | Implemented | All actions performed with administrative or elevated privileges are logged and reviewed |
-| Session monitoring | Implemented | Active sessions are tracked; concurrent session limits are enforced |
-| Failed access attempt tracking | Implemented | Repeated failed access attempts trigger alerts |
+| Control                           | Implementation Status | Description                                                                              |
+| --------------------------------- | --------------------- | ---------------------------------------------------------------------------------------- |
+| RBAC enforcement                  | Implemented           | Role-Based Access Control with 10 compliance roles, enforced at API and database layers  |
+| Multi-tenant isolation monitoring | Implemented           | Cross-tenant access attempts are logged and alerted                                      |
+| Privileged access monitoring      | Implemented           | All actions performed with administrative or elevated privileges are logged and reviewed |
+| Session monitoring                | Implemented           | Active sessions are tracked; concurrent session limits are enforced                      |
+| Failed access attempt tracking    | Implemented           | Repeated failed access attempts trigger alerts                                           |
 
 ### 5.3 Data Loss Prevention (DLP) Indicators
 
-| Indicator | Detection Method | Alert Threshold |
-|---|---|---|
-| Bulk data export | Application and database log analysis | Export of more than 100 records in a single operation outside of normal reporting workflows |
-| Unusual data download volume | Network and application monitoring | Download volume exceeding 2x the individual's 30-day average |
-| Access to data outside normal scope | RBAC and application logging | Any access attempt to resources outside the individual's assigned role permissions |
-| Data transfer to external services | Network monitoring | Any transfer of data to unapproved external storage or communication services |
-| Source code exfiltration | Repository monitoring | Cloning of repositories outside of normal development workflow patterns |
+| Indicator                           | Detection Method                      | Alert Threshold                                                                             |
+| ----------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Bulk data export                    | Application and database log analysis | Export of more than 100 records in a single operation outside of normal reporting workflows |
+| Unusual data download volume        | Network and application monitoring    | Download volume exceeding 2x the individual's 30-day average                                |
+| Access to data outside normal scope | RBAC and application logging          | Any access attempt to resources outside the individual's assigned role permissions          |
+| Data transfer to external services  | Network monitoring                    | Any transfer of data to unapproved external storage or communication services               |
+| Source code exfiltration            | Repository monitoring                 | Cloning of repositories outside of normal development workflow patterns                     |
 
 ### 5.4 Behavioral Analytics (Current and Planned)
 
-| Control | Status | Description |
-|---|---|---|
-| After-hours access alerting | Implemented | Alerts for system access outside defined business hours (configurable per user's time zone) |
-| Geographic anomaly detection | Implemented | Alerts for access from unexpected geographic locations |
-| Access pattern baseline | Planned (as team grows) | Establishment of normal access patterns per individual, with alerts for significant deviations |
-| User and Entity Behavior Analytics (UEBA) | Planned (when team exceeds 10) | Automated behavioral analytics platform for pattern detection at scale |
+| Control                                   | Status                         | Description                                                                                    |
+| ----------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------- |
+| After-hours access alerting               | Implemented                    | Alerts for system access outside defined business hours (configurable per user's time zone)    |
+| Geographic anomaly detection              | Implemented                    | Alerts for access from unexpected geographic locations                                         |
+| Access pattern baseline                   | Planned (as team grows)        | Establishment of normal access patterns per individual, with alerts for significant deviations |
+| User and Entity Behavior Analytics (UEBA) | Planned (when team exceeds 10) | Automated behavioral analytics platform for pattern detection at scale                         |
 
 ## 6. Behavioral Indicators of Concern
 
@@ -129,25 +129,25 @@ The following behavioral indicators, when observed in combination or in context,
 
 ### 6.1 Technical Indicators
 
-| Indicator | Concern Level | Description |
-|---|---|---|
-| Unusual data access patterns | Medium | Accessing customer data, systems, or records outside of normal job responsibilities |
-| After-hours system access | Low | Sustained or unusual access outside normal working hours (relevant for remote work across time zones) |
-| Bulk data exports or downloads | High | Large-scale data extraction that exceeds normal workflow requirements |
-| Repeated failed access attempts | Medium | Multiple attempts to access systems or data the individual is not authorized to use |
-| Unauthorized tool installation | Medium | Installing data exfiltration tools, unauthorized VPN clients, or encrypted communication tools on Company devices |
-| Disabling security controls | High | Disabling endpoint protection, logging, or monitoring on Company devices |
-| Access after notice of departure | High | Increased data access or downloads after submitting a resignation |
+| Indicator                        | Concern Level | Description                                                                                                       |
+| -------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Unusual data access patterns     | Medium        | Accessing customer data, systems, or records outside of normal job responsibilities                               |
+| After-hours system access        | Low           | Sustained or unusual access outside normal working hours (relevant for remote work across time zones)             |
+| Bulk data exports or downloads   | High          | Large-scale data extraction that exceeds normal workflow requirements                                             |
+| Repeated failed access attempts  | Medium        | Multiple attempts to access systems or data the individual is not authorized to use                               |
+| Unauthorized tool installation   | Medium        | Installing data exfiltration tools, unauthorized VPN clients, or encrypted communication tools on Company devices |
+| Disabling security controls      | High          | Disabling endpoint protection, logging, or monitoring on Company devices                                          |
+| Access after notice of departure | High          | Increased data access or downloads after submitting a resignation                                                 |
 
 ### 6.2 Behavioral Indicators (Non-Technical)
 
-| Indicator | Concern Level | Description |
-|---|---|---|
-| Expressed dissatisfaction | Low | Consistent expressions of dissatisfaction with compensation, recognition, or company direction (in context, not isolated comments) |
-| Financial pressure | Low | Known significant financial difficulties (observed, not surveilled) |
-| Reluctance to take leave | Low | Reluctance to allow others to review or take over work responsibilities |
-| Unauthorized external contacts | Medium | Unexplained contact with competitors, unauthorized parties, or entities that could benefit from Halogate's confidential information |
-| Resistance to security controls | Medium | Consistent pushback against security policies, monitoring, or access restrictions |
+| Indicator                       | Concern Level | Description                                                                                                                         |
+| ------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Expressed dissatisfaction       | Low           | Consistent expressions of dissatisfaction with compensation, recognition, or company direction (in context, not isolated comments)  |
+| Financial pressure              | Low           | Known significant financial difficulties (observed, not surveilled)                                                                 |
+| Reluctance to take leave        | Low           | Reluctance to allow others to review or take over work responsibilities                                                             |
+| Unauthorized external contacts  | Medium        | Unexplained contact with competitors, unauthorized parties, or entities that could benefit from Halogate's confidential information |
+| Resistance to security controls | Medium        | Consistent pushback against security policies, monitoring, or access restrictions                                                   |
 
 **Important:** Behavioral indicators are used only in combination with technical indicators and are never the sole basis for an investigation. Individual behavioral observations are not recorded unless they are part of a documented investigation.
 
@@ -173,7 +173,7 @@ The following behavioral indicators, when observed in combination or in context,
        ↓
 6a. Unsubstantiated → Document and close, review controls
 6b. Confirmed negligence → Disciplinary process (GOV-017), corrective action
-6c. Confirmed malicious activity → Immediate access suspension, disciplinary process, 
+6c. Confirmed malicious activity → Immediate access suspension, disciplinary process,
     potential law enforcement referral
 6d. Confirmed compromise → Incident response, credential rotation, forensic analysis
 ```
@@ -182,25 +182,25 @@ The following behavioral indicators, when observed in combination or in context,
 
 When an active insider threat is confirmed or strongly suspected:
 
-| Action | Timeline | Owner |
-|---|---|---|
-| Suspend the individual's system access | Immediately | CEO / Founder |
-| Preserve evidence (logs, files, device forensic image) | Within 1 hour | CEO / Founder |
-| Rotate all credentials the individual had access to | Within 4 hours | CEO / Founder |
-| Assess the scope of data accessed or exfiltrated | Within 24 hours | CEO / Founder |
-| Notify affected customers (if customer data was compromised) | Per incident response plan | CEO / Founder |
-| Engage legal counsel | Immediately for suspected criminal activity | CEO / Founder |
+| Action                                                       | Timeline                                    | Owner         |
+| ------------------------------------------------------------ | ------------------------------------------- | ------------- |
+| Suspend the individual's system access                       | Immediately                                 | CEO / Founder |
+| Preserve evidence (logs, files, device forensic image)       | Within 1 hour                               | CEO / Founder |
+| Rotate all credentials the individual had access to          | Within 4 hours                              | CEO / Founder |
+| Assess the scope of data accessed or exfiltrated             | Within 24 hours                             | CEO / Founder |
+| Notify affected customers (if customer data was compromised) | Per incident response plan                  | CEO / Founder |
+| Engage legal counsel                                         | Immediately for suspected criminal activity | CEO / Founder |
 
 ## 8. Escalation Path
 
 ### 8.1 Current Escalation Structure (3-Person Team)
 
-| Level | Escalation To | Trigger |
-|---|---|---|
-| **Level 1** | CEO / Founder | Any technical indicator alert or behavioral concern |
+| Level       | Escalation To          | Trigger                                                                                                    |
+| ----------- | ---------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Level 1** | CEO / Founder          | Any technical indicator alert or behavioral concern                                                        |
 | **Level 2** | External Legal Counsel | Confirmed or suspected insider threat involving data breach, criminal activity, or regulatory implications |
-| **Level 3** | Law Enforcement | Confirmed criminal activity (theft, fraud, sabotage) following legal counsel advice |
-| **Level 4** | Regulatory Authorities | Confirmed data breach requiring mandatory notification |
+| **Level 3** | Law Enforcement        | Confirmed criminal activity (theft, fraud, sabotage) following legal counsel advice                        |
+| **Level 4** | Regulatory Authorities | Confirmed data breach requiring mandatory notification                                                     |
 
 ### 8.2 Conflict of Interest
 
@@ -223,13 +223,13 @@ Halogate is committed to maintaining a workplace culture built on trust, transpa
 
 ### 9.2 What We Monitor
 
-| We Monitor | We Do Not Monitor |
-|---|---|
-| System login events and session data | Personal email or messaging |
-| Data access and download patterns | Personal web browsing (on personal devices) |
-| Administrative and privileged actions | Social media activity |
-| Source code repository activity | Off-duty activities |
-| Multi-tenant boundary access attempts | Personal communications |
+| We Monitor                              | We Do Not Monitor                                             |
+| --------------------------------------- | ------------------------------------------------------------- |
+| System login events and session data    | Personal email or messaging                                   |
+| Data access and download patterns       | Personal web browsing (on personal devices)                   |
+| Administrative and privileged actions   | Social media activity                                         |
+| Source code repository activity         | Off-duty activities                                           |
+| Multi-tenant boundary access attempts   | Personal communications                                       |
 | Failed access and authentication events | Physical location (beyond IP geolocation for access security) |
 
 ### 9.3 Employee Rights
@@ -278,44 +278,44 @@ As Halogate grows, the insider threat program will evolve:
 
 ### 11.1 Review Schedule
 
-| Review Activity | Frequency | Owner |
-|---|---|---|
-| Review of insider threat alerts and incidents | Monthly | CEO / Founder |
-| Review of technical control effectiveness | Quarterly | CEO / Founder |
-| Full program review and update | Annually | CEO / Founder |
-| Post-incident program review | After any confirmed insider threat incident | CEO / Founder |
+| Review Activity                               | Frequency                                   | Owner         |
+| --------------------------------------------- | ------------------------------------------- | ------------- |
+| Review of insider threat alerts and incidents | Monthly                                     | CEO / Founder |
+| Review of technical control effectiveness     | Quarterly                                   | CEO / Founder |
+| Full program review and update                | Annually                                    | CEO / Founder |
+| Post-incident program review                  | After any confirmed insider threat incident | CEO / Founder |
 
 ### 11.2 Metrics
 
-| Metric | Target |
-|---|---|
-| Time to detect anomalous access pattern | < 24 hours |
-| Time to investigate and triage an alert | < 48 hours |
-| Percentage of alerts that are false positives | Track and reduce over time |
-| Percentage of team members who have completed insider threat awareness briefing | 100% |
-| Time to revoke access upon confirmed threat | < 1 hour |
+| Metric                                                                          | Target                     |
+| ------------------------------------------------------------------------------- | -------------------------- |
+| Time to detect anomalous access pattern                                         | < 24 hours                 |
+| Time to investigate and triage an alert                                         | < 48 hours                 |
+| Percentage of alerts that are false positives                                   | Track and reduce over time |
+| Percentage of team members who have completed insider threat awareness briefing | 100%                       |
+| Time to revoke access upon confirmed threat                                     | < 1 hour                   |
 
 ---
 
 ## 12. Related Documents
 
-| Document | Reference |
-|---|---|
-| Background Screening Policy | GOV-014 |
-| Employment Security Terms Template | GOV-015 |
-| Confidentiality & NDA Agreement | GOV-016 |
-| Disciplinary Process for Security Violations | GOV-017 |
-| Security Onboarding Checklist & Process | GOV-018 |
-| Security Exit/Offboarding Process | GOV-019 |
-| Contractor Security Management Policy | GOV-020 |
+| Document                                     | Reference |
+| -------------------------------------------- | --------- |
+| Background Screening Policy                  | GOV-014   |
+| Employment Security Terms Template           | GOV-015   |
+| Confidentiality & NDA Agreement              | GOV-016   |
+| Disciplinary Process for Security Violations | GOV-017   |
+| Security Onboarding Checklist & Process      | GOV-018   |
+| Security Exit/Offboarding Process            | GOV-019   |
+| Contractor Security Management Policy        | GOV-020   |
 
 ---
 
 ## 13. Document Approval
 
-| Role | Name | Signature | Date |
-|---|---|---|---|
-| **Author** | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
+| Role         | Name          | Signature         | Date           |
+| ------------ | ------------- | ----------------- | -------------- |
+| **Author**   | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
 | **Approver** | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
 
 By signing above, the approver confirms that this Insider Threat Program has been reviewed and is approved for implementation across Halogate
@@ -324,6 +324,6 @@ By signing above, the approver confirms that this Insider Threat Program has bee
 
 ## 14. Version History
 
-| Version | Date | Author | Changes |
-|---|---|---|---|
-| 1.0 | March 10, 2026 | CEO / Founder | Initial program creation |
+| Version | Date           | Author        | Changes                  |
+| ------- | -------------- | ------------- | ------------------------ |
+| 1.0     | March 10, 2026 | CEO / Founder | Initial program creation |

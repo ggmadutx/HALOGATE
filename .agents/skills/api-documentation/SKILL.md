@@ -1,9 +1,11 @@
 # API Documentation Generator Skill
 
 ## When to Use
+
 Activate when the user asks to generate, update, or review API documentation. Also use when adding new API endpoints to ensure they're documented. Halogate has 160+ route files in `server/routes/` — documentation is critical for partner integrations and white-label deployments.
 
 ## Project Context
+
 - **Framework**: Express.js with TypeScript
 - **Route directory**: `server/routes/` (160+ files)
 - **Main router registration**: `server/routes.ts`
@@ -14,8 +16,10 @@ Activate when the user asks to generate, update, or review API documentation. Al
 ## Documentation Format
 
 ### Per-Endpoint Documentation
+
 For each endpoint, document:
-```
+
+````
 ### METHOD /api/path
 
 **Auth**: Required | Public | Role-based (specify roles)
@@ -32,14 +36,16 @@ For each endpoint, document:
 **Response** (200):
 ```json
 { "example": "response" }
-```
+````
 
 **Errors**:
+
 - 401: Unauthorized
 - 403: Insufficient role
 - 404: Resource not found
 - 422: Validation error
-```
+
+````
 
 ### Grouping
 Group endpoints by domain area matching the route file organization:
@@ -61,10 +67,12 @@ Group endpoints by domain area matching the route file organization:
 ```bash
 # Find all route registration patterns
 grep -rn "router\.\(get\|post\|put\|patch\|delete\)" server/routes/ --include="*.ts"
-```
+````
 
 ### Step 2: Extract Metadata Per Route
+
 For each route, identify:
+
 1. HTTP method and path
 2. Middleware chain (auth requirements)
 3. Request body validation schema (Zod)
@@ -72,16 +80,20 @@ For each route, identify:
 5. Error cases from conditionals
 
 ### Step 3: Generate OpenAPI-Compatible Spec
+
 Output as either:
+
 - Markdown documentation (for human consumption)
 - OpenAPI 3.0 YAML/JSON (for tooling like Swagger UI)
 
 ### Step 4: Validate
+
 - Every registered route has documentation
 - Request/response examples match actual schemas
 - Auth requirements match middleware chain
 
 ## OpenAPI 3.0 Template
+
 ```yaml
 openapi: 3.0.0
 info:
@@ -99,7 +111,7 @@ paths:
         - bearerAuth: []
       parameters: []
       responses:
-        '200':
+        "200":
           description: Success
           content:
             application/json:
@@ -113,6 +125,7 @@ components:
 ```
 
 ## Best Practices
+
 - Keep descriptions action-oriented ("Create a new audit finding" not "This endpoint is used to create...")
 - Document rate limits if applicable
 - Include example curl commands for critical endpoints

@@ -13,13 +13,14 @@ The platform currently has **three conflicting vendor table schemas** causing da
 
 ### Current State
 
-| Schema | Purpose | Status | Issues |
-|--------|---------|--------|--------|
-| **vendorRegistry** | GDPR/DPA focused | ✅ Most Complete | ⚠️ Missing tenant filter (FIXED) |
-| **moduleVendors** | Module-based assessments | ⚠️ Partial Use | Duplicate functionality |
-| **thirdPartyVendors** | Risk assessments | ⚠️ Partial Use | Duplicate functionality |
+| Schema                | Purpose                  | Status           | Issues                           |
+| --------------------- | ------------------------ | ---------------- | -------------------------------- |
+| **vendorRegistry**    | GDPR/DPA focused         | ✅ Most Complete | ⚠️ Missing tenant filter (FIXED) |
+| **moduleVendors**     | Module-based assessments | ⚠️ Partial Use   | Duplicate functionality          |
+| **thirdPartyVendors** | Risk assessments         | ⚠️ Partial Use   | Duplicate functionality          |
 
 **Impact**:
+
 - DPA links may point to wrong vendor table
 - Duplicate vendor entries across tables
 - Inconsistent risk assessments
@@ -77,6 +78,7 @@ export const vendorRegistry = pgTable("vendor_registry", {
 ```
 
 **Storage Methods** (Fixed):
+
 - `getVendors(orgProfileId?)` - ✅ Now properly filters by org
 - `getVendor(id)` - ⚠️ No tenant validation
 - `createVendor(vendor)`
@@ -117,9 +119,11 @@ export const thirdPartyVendors = pgTable("third_party_vendors", {
 ```
 
 **Child Tables**:
+
 - `vendorAssessments` - Risk assessment records
 
 **Storage Methods**:
+
 - `getThirdPartyVendors(orgProfileId?)` - ✅ Proper tenant filtering
 - `getThirdPartyVendor(id)` - ⚠️ No tenant validation
 - `createThirdPartyVendor(data)`
@@ -165,9 +169,11 @@ export const moduleVendors = pgTable("module_vendors", {
 ```
 
 **Child Tables**:
+
 - `moduleVendorAssessments` - Module-specific assessments
 
 **Storage Methods**:
+
 - `getModuleVendors(orgProfileId)` - ✅ Proper tenant filtering (required param)
 - `getModuleVendor(id)` - ⚠️ No tenant validation
 - `createModuleVendor(data)`
@@ -180,11 +186,13 @@ export const moduleVendors = pgTable("module_vendors", {
 ## 🔴 Critical Issues Identified
 
 ### 1. Data Fragmentation
+
 - Vendors may exist in multiple tables with different IDs
 - No referential integrity between tables
 - DPA foreign keys may point to wrong table
 
 ### 2. Inconsistent Enums
+
 - **Risk Level Enums**:
   - `vendorRiskLevelEnum`: low, medium, high, critical
   - `tpVendorRiskLevelEnum`: low, medium, high, critical (duplicate!)
@@ -200,12 +208,14 @@ export const moduleVendors = pgTable("module_vendors", {
   - `moduleVendors`: Plain text, no enum
 
 ### 3. Broken Foreign Key Relationships
+
 - DPAs may reference `vendorRegistry.id`
 - Risk assessments reference `thirdPartyVendors.id`
 - Module assessments reference `moduleVendors.id`
 - No way to link the same vendor across tables
 
 ### 4. Missing Tenant Validation
+
 - `getVendor(id)` methods don't validate orgProfileId
 - Could access vendors from other organizations
 
@@ -214,6 +224,7 @@ export const moduleVendors = pgTable("module_vendors", {
 ## ✅ Consolidation Strategy
 
 ### Phase 1: Immediate Security Fix (COMPLETED)
+
 - [x] Fix `vendorRegistry.getVendors()` tenant filtering
 - [x] Document the schema conflicts
 - [x] Mark as technical debt for post-launch
@@ -314,11 +325,15 @@ async function consolidateVendors() {
 
     for (const vendor of tpVendors) {
       // Check if already exists in vendorRegistry
-      const existing = await tx.select().from(vendorRegistry)
-        .where(and(
-          eq(vendorRegistry.orgProfileId, vendor.orgProfileId),
-          eq(vendorRegistry.name, vendor.vendorName)
-        ));
+      const existing = await tx
+        .select()
+        .from(vendorRegistry)
+        .where(
+          and(
+            eq(vendorRegistry.orgProfileId, vendor.orgProfileId),
+            eq(vendorRegistry.name, vendor.vendorName),
+          ),
+        );
 
       if (existing.length === 0) {
         // Migrate to vendorRegistry
@@ -331,7 +346,7 @@ async function consolidateVendors() {
           status: mapTpStatusToVendorStatus(vendor.status),
           contractStartDate: vendor.contractStartDate,
           contractEndDate: vendor.contractEndDate,
-          dpaStatus: vendor.dataProcessingAgreement ? 'executed' : 'pending',
+          dpaStatus: vendor.dataProcessingAgreement ? "executed" : "pending",
           privacyContact: vendor.privacyContact,
           website: vendor.website,
           description: vendor.description,
@@ -344,9 +359,9 @@ async function consolidateVendors() {
         // Update mapping table for FK references
         await tx.insert(vendorIdMappings).values({
           oldId: vendor.id,
-          oldTable: 'third_party_vendors',
+          oldTable: "third_party_vendors",
           newId: existing[0].id,
-          newTable: 'vendor_registry',
+          newTable: "vendor_registry",
         });
       }
     }
@@ -360,10 +375,10 @@ async function consolidateVendors() {
     }
 
     await tx.commit();
-    console.log('✅ Vendor consolidation complete');
+    console.log("✅ Vendor consolidation complete");
   } catch (error) {
     await tx.rollback();
-    console.error('❌ Vendor consolidation failed:', error);
+    console.error("❌ Vendor consolidation failed:", error);
     throw error;
   }
 }
@@ -407,6 +422,7 @@ SELECT * FROM vendor_registry;
 ## 📋 Implementation Checklist
 
 ### Pre-Migration (Development)
+
 - [ ] Create test environment with sample data
 - [ ] Test unified view performance
 - [ ] Validate all foreign key relationships
@@ -415,6 +431,7 @@ SELECT * FROM vendor_registry;
 - [ ] Create rollback scripts
 
 ### Migration (Production)
+
 - [ ] Backup database before migration
 - [ ] Run consolidation script in transaction
 - [ ] Verify data integrity (counts, foreign keys)
@@ -424,6 +441,7 @@ SELECT * FROM vendor_registry;
 - [ ] Archive deprecated tables after 30 days
 
 ### Post-Migration
+
 - [ ] Update documentation
 - [ ] Train users on new vendor management
 - [ ] Remove deprecated table views
@@ -434,23 +452,24 @@ SELECT * FROM vendor_registry;
 ## 🧪 Testing Requirements
 
 ### Unit Tests
+
 ```typescript
-describe('Vendor Consolidation', () => {
-  it('should migrate all thirdPartyVendors to vendorRegistry', async () => {
+describe("Vendor Consolidation", () => {
+  it("should migrate all thirdPartyVendors to vendorRegistry", async () => {
     // Setup: Create vendors in thirdPartyVendors
     // Execute: Run migration
     // Assert: All vendors exist in vendorRegistry
     // Assert: Foreign keys updated correctly
   });
 
-  it('should deduplicate vendors across tables', async () => {
+  it("should deduplicate vendors across tables", async () => {
     // Setup: Create same vendor in multiple tables
     // Execute: Run migration
     // Assert: Only one entry in vendorRegistry
     // Assert: All FKs point to consolidated entry
   });
 
-  it('should preserve tenant isolation', async () => {
+  it("should preserve tenant isolation", async () => {
     // Setup: Vendors from different orgs
     // Execute: Run migration
     // Assert: Each org can only see their vendors
@@ -459,6 +478,7 @@ describe('Vendor Consolidation', () => {
 ```
 
 ### Integration Tests
+
 - [ ] Verify DPA creation with consolidated vendors
 - [ ] Verify risk assessment workflow
 - [ ] Verify vendor search/filter across all data
@@ -511,6 +531,7 @@ DROP VIEW IF EXISTS module_vendors;
 ## 💰 Cost/Benefit Analysis
 
 ### Benefits
+
 - **Data Integrity**: Single source of truth for vendors
 - **Simplified Queries**: No need to join multiple tables
 - **Better UX**: Consistent vendor management across features
@@ -518,12 +539,14 @@ DROP VIEW IF EXISTS module_vendors;
 - **Reduced Risk**: Fewer chances for data fragmentation
 
 ### Costs
+
 - **Development Time**: 3-5 days
 - **Testing Time**: 2-3 days
 - **Migration Risk**: Medium (reversible with backups)
 - **Downtime**: 1-2 hours (during migration)
 
 ### ROI
+
 - **High** - Prevents ongoing data quality issues
 - **Medium** - Improves developer productivity
 - **Medium** - Reduces support tickets about vendor data
@@ -535,12 +558,14 @@ DROP VIEW IF EXISTS module_vendors;
 **Recommended**: Post-Launch (Week of February 10, 2026)
 
 **Rationale**:
+
 - Not blocking for launch (security fix applied)
 - Requires significant testing
 - Low immediate risk (tenant isolation fixed)
 - High value for long-term data quality
 
 **Milestones**:
+
 1. **Week 1 (Feb 10-14)**: Schema design + migration script
 2. **Week 2 (Feb 17-21)**: Testing + UI updates
 3. **Week 3 (Feb 24-28)**: Production migration
@@ -562,5 +587,5 @@ DROP VIEW IF EXISTS module_vendors;
 
 ---
 
-*Generated by: Claude Sonnet 4.5*
-*Date: January 17, 2026*
+_Generated by: Claude Sonnet 4.5_
+_Date: January 17, 2026_

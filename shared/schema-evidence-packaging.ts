@@ -23,6 +23,9 @@ export const auditEvidencePackages = pgTable("audit_evidence_packages", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertAuditEvidencePackageSchema = createInsertSchema(auditEvidencePackages).omit({ createdAt: true, updatedAt: true });
+export const insertAuditEvidencePackageSchema = createInsertSchema(auditEvidencePackages).omit({
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertAuditEvidencePackage = z.infer<typeof insertAuditEvidencePackageSchema>;
 export type AuditEvidencePackage = typeof auditEvidencePackages.$inferSelect;

@@ -265,7 +265,7 @@ class AWSS3Service {
     key: string | undefined,
     success: boolean,
     errorMessage?: string,
-    metadata: Record<string, unknown> = {}
+    metadata: Record<string, unknown> = {},
   ): void {
     const audit: S3OperationAudit = {
       id: nanoid(),
@@ -419,7 +419,7 @@ class AWSS3Service {
     const resolvedTenantId = params.tenantId || getTenantContext()?.organizationId;
     // We only fail if no tenant context is available at all
     if (!resolvedTenantId && !params.bucket) {
-       throw new Error("tenantId is required for Rule 6 compliance");
+      throw new Error("tenantId is required for Rule 6 compliance");
     }
 
     const bucket = params.bucket || this.defaultBucket;
@@ -504,11 +504,7 @@ class AWSS3Service {
     }
   }
 
-  async deleteObject(params: {
-    bucket?: string;
-    key: string;
-    tenantId?: string;
-  }): Promise<void> {
+  async deleteObject(params: { bucket?: string; key: string; tenantId?: string }): Promise<void> {
     if (!this.s3Client) throw new Error("AWS S3 not initialized");
 
     const resolvedTenantId = params.tenantId || getTenantContext()?.organizationId;
@@ -776,20 +772,14 @@ class AWSS3Service {
     });
   }
 
-  async listTenantExports(
-    tenantId?: string,
-    exportType?: string
-  ): Promise<S3ObjectInfo[]> {
+  async listTenantExports(tenantId?: string, exportType?: string): Promise<S3ObjectInfo[]> {
     const resolvedTenantId = tenantId || getTenantContext()?.organizationId;
     if (!resolvedTenantId) throw new Error("tenantId is required for Rule 6 compliance");
     const prefix = exportType ? `exports/${exportType}/` : "exports/";
     return this.listObjects({ prefix, tenantId: resolvedTenantId });
   }
 
-  async listTenantReports(
-    tenantId?: string,
-    framework?: string
-  ): Promise<S3ObjectInfo[]> {
+  async listTenantReports(tenantId?: string, framework?: string): Promise<S3ObjectInfo[]> {
     const resolvedTenantId = tenantId || getTenantContext()?.organizationId;
     if (!resolvedTenantId) throw new Error("tenantId is required for Rule 6 compliance");
     const prefix = framework ? `reports/${framework}/` : "reports/";
@@ -821,16 +811,17 @@ class AWSS3Service {
     lastModified?: Date;
   }> {
     const objects = await this.listObjects({ bucket, maxKeys: 10000 });
-    
+
     return {
       objectCount: objects.length,
       totalSize: objects.reduce((sum, obj) => sum + obj.size, 0),
-      lastModified: objects.length > 0
-        ? objects.reduce((latest, obj) =>
-            obj.lastModified > latest ? obj.lastModified : latest,
-            objects[0].lastModified
-          )
-        : undefined,
+      lastModified:
+        objects.length > 0
+          ? objects.reduce(
+              (latest, obj) => (obj.lastModified > latest ? obj.lastModified : latest),
+              objects[0].lastModified,
+            )
+          : undefined,
     };
   }
 

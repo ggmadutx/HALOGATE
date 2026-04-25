@@ -6,20 +6,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
-import { 
-  BarChart3, 
-  Info, 
-  AlertTriangle, 
-  Zap,
-  ArrowUpRight,
-  Target
-} from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { BarChart3, Info, AlertTriangle, Zap, ArrowUpRight, Target } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { motion } from "framer-motion";
 
 interface ControlImpact {
@@ -41,14 +29,18 @@ interface Regulation {
 
 export function ImpactMatrix() {
   const { toast } = useToast();
-  const [selectedCell, setSelectedCell] = useState<{ reg: string, control: string, impact: ControlImpact } | null>(null);
+  const [selectedCell, setSelectedCell] = useState<{
+    reg: string;
+    control: string;
+    impact: ControlImpact;
+  } | null>(null);
 
   const { data: regulations, isLoading } = useQuery<Regulation[]>({
     queryKey: ["/api/regulatory-ingestion/pending"], // We'll show pending impacts
   });
 
   const healMutation = useMutation({
-    mutationFn: async (vars: { framework: string, clause: string }) => {
+    mutationFn: async (vars: { framework: string; clause: string }) => {
       const res = await apiRequest("POST", "/api/remediation/initiate-healing", vars);
       return res.json();
     },
@@ -61,16 +53,16 @@ export function ImpactMatrix() {
           <Link href={`/operations/remediation-dashboard`}>
             <Badge className="cursor-pointer bg-primary">VIEW PLAN</Badge>
           </Link>
-        )
+        ),
       });
     },
     onError: (err: any) => {
       toast({
         title: "Healing Failed",
         description: err.message,
-        variant: "destructive"
+        variant: "destructive",
       });
-    }
+    },
   });
 
   if (isLoading) {
@@ -78,12 +70,18 @@ export function ImpactMatrix() {
   }
 
   // Aggregate all unique controls from the regulations
-  const allControls = Array.from(new Set(
-    regulations?.flatMap(r => r.griotSummary.control_impacts?.map(ci => `${ci.framework}:${ci.clause}`) || [])
-  )).slice(0, 10); // Limit for the matrix view
+  const allControls = Array.from(
+    new Set(
+      regulations?.flatMap(
+        (r) => r.griotSummary.control_impacts?.map((ci) => `${ci.framework}:${ci.clause}`) || [],
+      ),
+    ),
+  ).slice(0, 10); // Limit for the matrix view
 
   const getImpact = (reg: Regulation, controlKey: string) => {
-    return reg.griotSummary.control_impacts?.find(ci => `${ci.framework}:${ci.clause}` === controlKey);
+    return reg.griotSummary.control_impacts?.find(
+      (ci) => `${ci.framework}:${ci.clause}` === controlKey,
+    );
   };
 
   const getSeverityColor = (severity: number) => {
@@ -117,9 +115,14 @@ export function ImpactMatrix() {
               <table className="min-w-full divide-y divide-primary/10 border-collapse">
                 <thead>
                   <tr>
-                    <th className="p-2 text-left text-[10px] uppercase font-black tracking-widest text-muted-foreground w-32 border-b border-r border-primary/10">CONTROL</th>
-                    {regulations?.map(reg => (
-                      <th key={reg.id} className="p-2 text-center text-[10px] uppercase font-black tracking-widest text-muted-foreground border-b border-primary/10 min-w-[100px]">
+                    <th className="p-2 text-left text-[10px] uppercase font-black tracking-widest text-muted-foreground w-32 border-b border-r border-primary/10">
+                      CONTROL
+                    </th>
+                    {regulations?.map((reg) => (
+                      <th
+                        key={reg.id}
+                        className="p-2 text-center text-[10px] uppercase font-black tracking-widest text-muted-foreground border-b border-primary/10 min-w-[100px]"
+                      >
                         <div className="rotate-[-45deg] origin-bottom-left inline-block truncate w-24">
                           {reg.sourceName}
                         </div>
@@ -128,7 +131,7 @@ export function ImpactMatrix() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-primary/5">
-                  {allControls.map(controlKey => {
+                  {allControls.map((controlKey) => {
                     const [framework, clause] = controlKey.split(":");
                     return (
                       <tr key={controlKey} className="hover:bg-primary/5 transition-colors">
@@ -136,11 +139,11 @@ export function ImpactMatrix() {
                           <span className="text-primary font-bold">{framework}</span>
                           <span className="text-muted-foreground ml-1">{clause}</span>
                         </td>
-                        {regulations?.map(reg => {
+                        {regulations?.map((reg) => {
                           const impact = getImpact(reg, controlKey);
                           return (
-                            <td 
-                              key={`${reg.id}-${controlKey}`} 
+                            <td
+                              key={`${reg.id}-${controlKey}`}
                               className="p-1 border-r border-primary/5 last:border-r-0 text-center"
                             >
                               <TooltipProvider>
@@ -148,16 +151,29 @@ export function ImpactMatrix() {
                                   <TooltipTrigger asChild>
                                     <motion.div
                                       whileHover={{ scale: 1.1 }}
-                                      onClick={() => impact && setSelectedCell({ reg: reg.sourceName, control: controlKey, impact })}
+                                      onClick={() =>
+                                        impact &&
+                                        setSelectedCell({
+                                          reg: reg.sourceName,
+                                          control: controlKey,
+                                          impact,
+                                        })
+                                      }
                                       className={`h-6 w-full rounded-sm cursor-pointer transition-all ${
-                                        impact ? getSeverityColor(impact.severity) : "bg-muted/20 opacity-20"
-                                      } ${selectedCell?.reg === reg.sourceName && selectedCell?.control === controlKey ? 'ring-2 ring-primary ring-offset-1' : ''}`}
+                                        impact
+                                          ? getSeverityColor(impact.severity)
+                                          : "bg-muted/20 opacity-20"
+                                      } ${selectedCell?.reg === reg.sourceName && selectedCell?.control === controlKey ? "ring-2 ring-primary ring-offset-1" : ""}`}
                                     />
                                   </TooltipTrigger>
                                   {impact && (
                                     <TooltipContent className="bg-black/90 text-white border-primary/20">
-                                      <p className="font-bold text-xs">{impact.framework} {impact.clause}</p>
-                                      <p className="text-[10px] text-primary">Severity: {impact.severity}/10</p>
+                                      <p className="font-bold text-xs">
+                                        {impact.framework} {impact.clause}
+                                      </p>
+                                      <p className="text-[10px] text-primary">
+                                        Severity: {impact.severity}/10
+                                      </p>
                                     </TooltipContent>
                                   )}
                                 </Tooltip>
@@ -176,7 +192,7 @@ export function ImpactMatrix() {
           {/* Impact Details Panel */}
           <div className="w-full lg:w-72 space-y-4">
             {selectedCell ? (
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 className="space-y-4 p-4 rounded-2xl bg-primary/5 border border-primary/10"
@@ -185,28 +201,34 @@ export function ImpactMatrix() {
                   <h4 className="text-xs font-semibold text-primary">Drift analysis</h4>
                   <Zap className="h-3 w-3 text-primary" />
                 </div>
-                
+
                 <div className="space-y-1">
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Target Control</p>
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-widest">
+                    Target Control
+                  </p>
                   <p className="text-sm font-bold">{selectedCell.control}</p>
                 </div>
 
                 <div className="space-y-1">
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Source Regulator</p>
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-widest">
+                    Source Regulator
+                  </p>
                   <p className="text-sm font-bold">{selectedCell.reg}</p>
                 </div>
 
                 <div className="p-3 rounded-xl bg-background/50 border border-primary/5 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-bold">Predicted Drift</span>
-                    <span className={`text-[10px] font-black ${selectedCell.impact.severity >= 7 ? 'text-red-500' : 'text-orange-500'}`}>
+                    <span
+                      className={`text-[10px] font-black ${selectedCell.impact.severity >= 7 ? "text-red-500" : "text-orange-500"}`}
+                    >
                       {selectedCell.impact.severity * 10}% SEVERITY
                     </span>
                   </div>
                   <div className="h-1 w-full bg-muted rounded-full overflow-hidden">
-                    <div 
-                      className={`h-full transition-all duration-1000 ${selectedCell.impact.severity >= 7 ? 'bg-red-500' : 'bg-primary'}`} 
-                      style={{ width: `${selectedCell.impact.severity * 10}%` }} 
+                    <div
+                      className={`h-full transition-all duration-1000 ${selectedCell.impact.severity >= 7 ? "bg-red-500" : "bg-primary"}`}
+                      style={{ width: `${selectedCell.impact.severity * 10}%` }}
                     />
                   </div>
                 </div>
@@ -220,15 +242,19 @@ export function ImpactMatrix() {
                   </p>
                 </div>
 
-                <Button 
+                <Button
                   className="w-full h-8 text-[10px] font-black uppercase tracking-widest bg-primary hover:bg-primary/90"
-                  onClick={() => selectedCell && healMutation.mutate({ 
-                    framework: selectedCell.impact.framework, 
-                    clause: selectedCell.impact.clause 
-                  })}
+                  onClick={() =>
+                    selectedCell &&
+                    healMutation.mutate({
+                      framework: selectedCell.impact.framework,
+                      clause: selectedCell.impact.clause,
+                    })
+                  }
                   disabled={healMutation.isPending}
                 >
-                  {healMutation.isPending ? "GENERATING PLAN..." : "INITIATE HEALING"} <ArrowUpRight className="ml-1 h-3 w-3" />
+                  {healMutation.isPending ? "GENERATING PLAN..." : "INITIATE HEALING"}{" "}
+                  <ArrowUpRight className="ml-1 h-3 w-3" />
                 </Button>
               </motion.div>
             ) : (

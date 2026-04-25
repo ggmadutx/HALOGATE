@@ -24,6 +24,7 @@ This appendix provides detailed specifications for evidence documentation requir
 All evidence documents must meet the following standards:
 
 **Format Requirements**:
+
 - **File Formats**: PDF/A for long-term preservation, DOCX for working documents, MD for technical documentation
 - **Language**: English or French (preferred for CNIL submission), with certified translations for other languages
 - **Version Control**: All documents must include version number, date, and change history
@@ -31,18 +32,21 @@ All evidence documents must meet the following standards:
 - **Metadata**: Include author, creation date, last modified date, classification level
 
 **Retention Standards**:
+
 - **Active Compliance Period**: Minimum 3 years from document creation
 - **Post-Adherence**: 5 years after Code adherence termination
 - **Incident Records**: 7 years for breach notifications and enforcement actions
 - **Destruction**: Secure deletion with documented destruction certificate
 
 **Update Frequencies**:
+
 - **Critical Documents** (Privacy Notices, DPIAs): Quarterly review, update as needed
 - **Operational Documents** (Procedures, Policies): Annual review minimum
 - **Audit Evidence** (Test Results, Logs): Continuous generation, monthly review
 - **Training Records**: Updated per training event, quarterly aggregate reporting
 
 **Audit Trail Requirements**:
+
 - All evidence documents must be tracked in Document Management System (DMS)
 - Access logs maintained showing who viewed/modified documents
 - Change history preserved with before/after versions
@@ -84,6 +88,7 @@ All evidence documents must meet the following standards:
    - Article 6(1)(f) Legitimate Interest: LIA documentation per Article 13(1)(d)
 
 **Supporting Documents**:
+
 - Network architecture diagrams
 - API documentation showing data collection endpoints
 - Database schema documentation
@@ -127,6 +132,7 @@ All evidence documents must meet the following standards:
    - Data minimization checkpoints
 
 **Supporting Documents**:
+
 - Processor due diligence assessments
 - Sub-processor approval logs
 - Amendment records to DPAs
@@ -160,6 +166,7 @@ All evidence documents must meet the following standards:
    - Incident response plans (GDPR breach + MiCA operational incidents)
 
 **Supporting Documents**:
+
 - MiCA authorization certificate (if applicable)
 - Competent authority correspondence
 - Joint audit reports addressing both frameworks
@@ -201,6 +208,7 @@ All evidence documents must meet the following standards:
    - Risk issues escalated to management
 
 **Supporting Documents**:
+
 - DPO independence assessment
 - Conflict of interest declarations
 - Professional liability insurance certificate
@@ -232,6 +240,7 @@ All evidence documents must meet the following standards:
    - Storage location documentation
 
 **Supporting Documents**:
+
 - Processing activity creation/modification logs
 - Annual register review sign-off
 - Supervisory authority disclosure records (if requested)
@@ -267,6 +276,7 @@ All evidence documents must meet the following standards:
    - Special category data processing
 
 **Supporting Documents**:
+
 - Board-level risk reports
 - Risk committee meeting minutes
 - External risk assessments (penetration tests, audits)
@@ -301,6 +311,7 @@ All evidence documents must meet the following standards:
    - User consent refresh records (if applicable)
 
 **Supporting Documents**:
+
 - Legal review approval of privacy notice
 - Plain language assessment results
 - Accessibility audit reports
@@ -346,6 +357,7 @@ All evidence documents must meet the following standards:
    - Periodic reassessment records (annually minimum)
 
 **Supporting Documents**:
+
 - EDPB guidelines interpretation memos
 - Legal counsel opinions
 - Data subject expectation surveys
@@ -386,6 +398,7 @@ All evidence documents must meet the following standards:
    - Re-consent campaigns documentation
 
 **Supporting Documents**:
+
 - A/B testing results for consent request clarity
 - User feedback on consent mechanisms
 - Legal review of consent language
@@ -424,6 +437,7 @@ All evidence documents must meet the following standards:
    - User notification (if breach threshold met)
 
 **Supporting Documents**:
+
 - Technical specification for data validation rules
 - Test results demonstrating blocking effectiveness
 - Penetration testing reports
@@ -456,6 +470,7 @@ All evidence documents must meet the following standards:
    - Default privacy settings documentation
 
 **Supporting Documents**:
+
 - User complaints about excessive data collection
 - Comparative analysis with industry standards
 - EDPB Guidelines 04/2019 application evidence
@@ -489,6 +504,7 @@ All evidence documents must meet the following standards:
    - Data subject expectations analysis
 
 **Supporting Documents**:
+
 - Privacy notice purpose statements
 - User consent records for purpose expansion
 - Legal counsel opinions on compatibility
@@ -529,6 +545,7 @@ All evidence documents must meet the following standards:
    - Automated decision-making information ✓
 
 **Supporting Documents**:
+
 - User surveys on privacy notice comprehension
 - Accessibility audit reports
 - Translations certification
@@ -566,6 +583,7 @@ All evidence documents must meet the following standards:
    - Backlog aging reports
 
 **Supporting Documents**:
+
 - Staff training on rights handling
 - Audit trails for request processing
 - User communications (anonymized samples)
@@ -605,6 +623,7 @@ All evidence documents must meet the following standards:
      - Automated decision-making ✓
 
 **Supporting Documents**:
+
 - User feedback on access response quality
 - Legal review of response templates
 - Technical specifications for data export
@@ -639,6 +658,7 @@ All evidence documents must meet the following standards:
    - User notification of on-chain append
 
 **Supporting Documents**:
+
 - Technical specifications for rectification workflows
 - Test results for correction mechanisms
 - Recipient notification templates
@@ -680,6 +700,7 @@ All evidence documents must meet the following standards:
    - DPO review of rejections
 
 **Supporting Documents**:
+
 - Legal counsel opinions on erasure obligations
 - Technical specifications for crypto-shredding
 - NIST 800-88 compliance evidence
@@ -713,6 +734,7 @@ All evidence documents must meet the following standards:
    - User notification confirmations
 
 **Supporting Documents**:
+
 - Technical specifications for restriction mechanisms
 - Test results demonstrating access prevention
 - Legal review of restriction grounds assessment
@@ -752,6 +774,7 @@ All evidence documents must meet the following standards:
    - User feedback on export usability
 
 **Supporting Documents**:
+
 - Technical documentation on export formats
 - Sample exported data packages (anonymized)
 - Legal analysis of portability scope
@@ -785,6 +808,7 @@ All evidence documents must meet the following standards:
    - Processing time
 
 **Supporting Documents**:
+
 - Legal analysis of compelling legitimate grounds
 - Technical specifications for processing cessation
 - Marketing suppression list audit
@@ -832,6 +856,7 @@ All evidence documents must meet the following standards:
    - Blockchain-specific security audits (smart contract audits)
 
 **Supporting Documents**:
+
 - Security budget allocation
 - Security awareness training records
 - Vendor security assessments
@@ -873,6 +898,7 @@ All evidence documents must meet the following standards:
    - Annual third-party audit of crypto-shredding effectiveness
 
 **Supporting Documents**:
+
 - Cryptographic algorithm change management
 - HSM vendor certifications
 - NIST compliance documentation
@@ -914,6 +940,7 @@ All evidence documents must meet the following standards:
    - Separation of duties violation detection
 
 **Supporting Documents**:
+
 - Identity and Access Management (IAM) system documentation
 - User provisioning/deprovisioning procedures
 - Privileged access management (PAM) solution configuration
@@ -952,6 +979,7 @@ All evidence documents must meet the following standards:
    - Mapping table access attempt logs (should show restricted access)
 
 **Supporting Documents**:
+
 - EDPB Opinion 05/2014 on Anonymisation Techniques application
 - Data scientist reports on pseudonymized data utility
 - Legal opinions on pseudonymization sufficiency
@@ -995,6 +1023,7 @@ All evidence documents must meet the following standards:
    - Plan update actions
 
 **Supporting Documents**:
+
 - DPA notification confirmations
 - Data subject notification samples
 - External legal counsel engagement records
@@ -1036,8 +1065,9 @@ All evidence documents must meet the following standards:
    - Executive escalation for critical delays
 
 **Supporting Documents**:
+
 - Internal audit charter
-   - External auditor independence documentation
+  - External auditor independence documentation
 - Audit committee meeting minutes
 
 **Retention**: 7 years per audit
@@ -1076,6 +1106,7 @@ All evidence documents must meet the following standards:
    - Restoration request logs (with reason and approver)
 
 **Supporting Documents**:
+
 - Business continuity plan
 - Disaster declaration procedures
 - Vendor SLAs for backup services
@@ -1114,6 +1145,7 @@ All evidence documents must meet the following standards:
    - Data importer audit rights exercised
 
 **Supporting Documents**:
+
 - Legal counsel opinions on transfer legality
 - Data importer questionnaires
 - Contractual documentation with data importers
@@ -1146,6 +1178,7 @@ All evidence documents must meet the following standards:
    - Review status and next review date
 
 **Supporting Documents**:
+
 - Legal review of SCC annexes
 - Data importer audit reports
 - Sub-processor due diligence
@@ -1189,6 +1222,7 @@ All evidence documents must meet the following standards:
    - Implementation verification evidence
 
 **Supporting Documents**:
+
 - EDPB Recommendations 01/2020 and 02/2020 application
 - Legal opinions on destination country laws
 - Supplementary measures technical specifications
@@ -1221,6 +1255,7 @@ All evidence documents must meet the following standards:
    - EDPB Guidelines 2/2018 compliance
 
 **Supporting Documents**:
+
 - Blockchain network technical documentation
 - Legal counsel opinions on blockchain transfers
 - User notifications of on-chain transfer implications
@@ -1254,6 +1289,7 @@ All evidence documents must meet the following standards:
    - Stakeholder notifications sent
 
 **Supporting Documents**:
+
 - Subscription to legal update services
 - EDPB guidance download confirmations
 - Internal legal memos on transfer developments
@@ -1293,6 +1329,7 @@ All evidence documents must meet the following standards:
    - Post-deployment monitoring plan
 
 **Supporting Documents**:
+
 - WP248 DPIA criteria application
 - Smart contract security audit reports
 - DPO risk opinions
@@ -1327,6 +1364,7 @@ All evidence documents must meet the following standards:
    - Final approval sign-off
 
 **Supporting Documents**:
+
 - Privacy engineering training records
 - Smart contract development standards
 - Open-source library privacy assessments
@@ -1361,6 +1399,7 @@ All evidence documents must meet the following standards:
    - Executive review for unresolved issues
 
 **Supporting Documents**:
+
 - Auditor engagement letters
 - Audit methodology documentation
 - Remediation code diffs
@@ -1393,6 +1432,7 @@ All evidence documents must meet the following standards:
    - Disclosure improvement actions
 
 **Supporting Documents**:
+
 - Legal review of disclosure adequacy
 - Plain language assessment results
 - User feedback on disclosures
@@ -1436,6 +1476,7 @@ All evidence documents must meet the following standards:
    - Last audit date and next audit date
 
 **Supporting Documents**:
+
 - Vendor security questionnaires
 - Vendor certifications (ISO 27001, SOC 2)
 - Vendor audit reports
@@ -1476,6 +1517,7 @@ All evidence documents must meet the following standards:
    - Data subject rights assistance responsiveness
 
 **Supporting Documents**:
+
 - Legal review of DPA adequacy
 - Processor audit reports
 - Breach notification logs
@@ -1516,6 +1558,7 @@ All evidence documents must meet the following standards:
    - Escalation to primary processor
 
 **Supporting Documents**:
+
 - Sub-processor due diligence assessments
 - Flow-down DPAs with sub-processors
 - Customer communications on sub-processors
@@ -1557,6 +1600,7 @@ All evidence documents must meet the following standards:
    - Supplemental testing (if scope gaps identified)
 
 **Supporting Documents**:
+
 - Audit engagement letters
 - Auditor qualifications documentation
 - Processor remediation verification
@@ -1600,6 +1644,7 @@ All evidence documents must meet the following standards:
    - Vendor compliance scores
 
 **Supporting Documents**:
+
 - Board-level privacy reports
 - Privacy budget documentation
 - Organizational charts showing privacy function
@@ -1640,6 +1685,7 @@ All evidence documents must meet the following standards:
    - User feedback on training quality
 
 **Supporting Documents**:
+
 - External training provider credentials
 - Training needs assessments
 - Training ROI analysis
@@ -1684,6 +1730,7 @@ All evidence documents must meet the following standards:
    - DPA approval confirmation
 
 **Supporting Documents**:
+
 - WP248 DPIA List application evidence
 - Stakeholder consultation records
 - Risk register entries
@@ -1725,6 +1772,7 @@ All evidence documents must meet the following standards:
    - Privacy setting persistence across sessions
 
 **Supporting Documents**:
+
 - SDLC documentation with privacy gates
 - Privacy engineering training records
 - User interface design specifications
@@ -1768,6 +1816,7 @@ All evidence documents must meet the following standards:
    - Documented justification per Article 17(3) exceptions
 
 **Supporting Documents**:
+
 - Legal obligations inventory
 - Deletion procedure technical specifications
 - NIST 800-88 compliance for data sanitization
@@ -1809,6 +1858,7 @@ All evidence documents must meet the following standards:
    - Final audit or certification of data deletion
 
 **Supporting Documents**:
+
 - Vendor contracts with performance standards
 - Vendor scorecard reports
 - Vendor escalation logs
@@ -1851,6 +1901,7 @@ All evidence documents must meet the following standards:
    - Privacy maturity score progression
 
 **Supporting Documents**:
+
 - Executive management reports on privacy improvements
 - Board-level privacy strategy reviews
 - Benchmarking against industry peers
@@ -1888,6 +1939,7 @@ All evidence documents must meet the following standards:
    - Progress tracking and reporting
 
 **Supporting Documents**:
+
 - DPO review and sign-off on self-assessment
 - Management responses to gaps
 - Board reporting on compliance status
@@ -1921,6 +1973,7 @@ All evidence documents must meet the following standards:
    - Timeline for remediation completion
 
 **Supporting Documents**:
+
 - Monitoring Body accreditation certificate (per Appendix H)
 - Audit work papers (if requested)
 - Corrective action verification evidence
@@ -1955,6 +2008,7 @@ All evidence documents must meet the following standards:
    - DPA closure confirmation
 
 **Supporting Documents**:
+
 - Legal counsel involvement records
 - Executive escalation for DPA matters
 - Public disclosures (if enforcement actions)
@@ -1983,6 +2037,7 @@ All evidence documents must meet the following standards:
    - Stakeholder communications (email, blog post)
 
 **Supporting Documents**:
+
 - Executive approval of transparency report
 - Legal review for confidentiality
 - User feedback on transparency reporting
@@ -1999,6 +2054,7 @@ All evidence documents must meet the following standards:
 When applying for Code of Conduct adherence, submit the following to the Monitoring Body:
 
 **Package Contents**:
+
 1. **Covering Letter**
    - Organization introduction
    - Scope of adherence application (which services/operations)
@@ -2028,6 +2084,7 @@ When applying for Code of Conduct adherence, submit the following to the Monitor
    - Cooperation with supervisory authorities
 
 **Submission Format**:
+
 - Secure electronic submission (encrypted email or secure portal)
 - Organized folder structure matching Appendix B section numbering
 - Total package size estimate: 200-500 pages depending on organization size
@@ -2040,6 +2097,7 @@ When applying for Code of Conduct adherence, submit the following to the Monitor
 For annual verification of continued adherence:
 
 **Package Contents**:
+
 1. **Annual Compliance Report**
    - Year-over-year compliance summary
    - Changes in processing activities
@@ -2089,11 +2147,12 @@ Before submitting evidence package, verify:
 
 **Version History**:
 
-| Version | Date | Author | Changes |
-|---------|------|--------|---------|
-| 1.0 | January 2026 | Code of Conduct Drafting Committee | Initial release for CNIL submission |
+| Version | Date         | Author                             | Changes                             |
+| ------- | ------------ | ---------------------------------- | ----------------------------------- |
+| 1.0     | January 2026 | Code of Conduct Drafting Committee | Initial release for CNIL submission |
 
 **Approval**:
+
 - **Drafted by**: GDPR Article 40 Code of Conduct Drafting Committee
 - **Reviewed by**: Data Protection Officers Working Group
 - **Approved by**: [To be completed upon CNIL approval]

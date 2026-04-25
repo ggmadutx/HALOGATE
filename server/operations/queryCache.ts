@@ -57,10 +57,17 @@ class QueryCache {
     this.cache.clear();
   }
 
-  getStats(): { size: number; maxSize: number; hits: number; misses: number; hitRate: number; evictions: number } {
+  getStats(): {
+    size: number;
+    maxSize: number;
+    hits: number;
+    misses: number;
+    hitRate: number;
+    evictions: number;
+  } {
     const total = this.hits + this.misses;
-    return { 
-      size: this.cache.size, 
+    return {
+      size: this.cache.size,
       maxSize: this.maxSize,
       hits: this.hits,
       misses: this.misses,

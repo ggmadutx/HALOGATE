@@ -118,7 +118,7 @@ export async function seedMarketAccessPathways() {
       estimatedWeeks: step.estimatedWeeks,
       halogateModule: step.halogate_module,
       isRequired: true,
-    }))
+    })),
   );
 
   await db.insert(pathwaySteps).values(stepRows).onConflictDoNothing();
@@ -139,44 +139,164 @@ export async function seedJurisdictionFrameworkApplicability() {
     notes?: string;
   }[] = [
     // Mauritius
-    { jurisdictionCode: "MU", frameworkId: "MU-VAITOS",  applicabilityType: "mandatory", notes: "Primary licensing framework for VASPs in Mauritius" },
-    { jurisdictionCode: "MU", frameworkId: "AML-KYC",    applicabilityType: "mandatory", notes: "FATF-compliant AML/CFT required by FSC" },
-    { jurisdictionCode: "MU", frameworkId: "TravelRule", applicabilityType: "mandatory", notes: "FATF Rec 16 — Travel Rule required" },
-    { jurisdictionCode: "MU", frameworkId: "GDPR",       applicabilityType: "recommended", notes: "GDPR adequacy decision — EU data flows require alignment" },
-    { jurisdictionCode: "MU", frameworkId: "MiCA",       applicabilityType: "recommended", notes: "MiCA Article 60 third-country pathway — MiCA alignment recommended" },
+    {
+      jurisdictionCode: "MU",
+      frameworkId: "MU-VAITOS",
+      applicabilityType: "mandatory",
+      notes: "Primary licensing framework for VASPs in Mauritius",
+    },
+    {
+      jurisdictionCode: "MU",
+      frameworkId: "AML-KYC",
+      applicabilityType: "mandatory",
+      notes: "FATF-compliant AML/CFT required by FSC",
+    },
+    {
+      jurisdictionCode: "MU",
+      frameworkId: "TravelRule",
+      applicabilityType: "mandatory",
+      notes: "FATF Rec 16 — Travel Rule required",
+    },
+    {
+      jurisdictionCode: "MU",
+      frameworkId: "GDPR",
+      applicabilityType: "recommended",
+      notes: "GDPR adequacy decision — EU data flows require alignment",
+    },
+    {
+      jurisdictionCode: "MU",
+      frameworkId: "MiCA",
+      applicabilityType: "recommended",
+      notes: "MiCA Article 60 third-country pathway — MiCA alignment recommended",
+    },
     // South Africa
-    { jurisdictionCode: "ZA", frameworkId: "ZA-FSCA",   applicabilityType: "mandatory", notes: "FSCA FAIS licence required for crypto assets" },
-    { jurisdictionCode: "ZA", frameworkId: "ZA-POPIA",  applicabilityType: "mandatory", notes: "POPIA — SA data protection law" },
-    { jurisdictionCode: "ZA", frameworkId: "AML-KYC",   applicabilityType: "mandatory", notes: "FIC Act AML/CFT compliance required" },
+    {
+      jurisdictionCode: "ZA",
+      frameworkId: "ZA-FSCA",
+      applicabilityType: "mandatory",
+      notes: "FSCA FAIS licence required for crypto assets",
+    },
+    {
+      jurisdictionCode: "ZA",
+      frameworkId: "ZA-POPIA",
+      applicabilityType: "mandatory",
+      notes: "POPIA — SA data protection law",
+    },
+    {
+      jurisdictionCode: "ZA",
+      frameworkId: "AML-KYC",
+      applicabilityType: "mandatory",
+      notes: "FIC Act AML/CFT compliance required",
+    },
     { jurisdictionCode: "ZA", frameworkId: "TravelRule", applicabilityType: "mandatory" },
-    { jurisdictionCode: "ZA", frameworkId: "MiCA",       applicabilityType: "recommended", notes: "MiCA Art 60 — SA firms can apply for EU third-country recognition" },
+    {
+      jurisdictionCode: "ZA",
+      frameworkId: "MiCA",
+      applicabilityType: "recommended",
+      notes: "MiCA Art 60 — SA firms can apply for EU third-country recognition",
+    },
     // Kenya
-    { jurisdictionCode: "KE", frameworkId: "KE-VASP",   applicabilityType: "mandatory", notes: "Kenya VASP Act 2025 — CMA/CBK dual-regulator" },
-    { jurisdictionCode: "KE", frameworkId: "KE-DPA",    applicabilityType: "mandatory", notes: "Kenya Data Protection Act 2019" },
-    { jurisdictionCode: "KE", frameworkId: "AML-KYC",   applicabilityType: "mandatory" },
+    {
+      jurisdictionCode: "KE",
+      frameworkId: "KE-VASP",
+      applicabilityType: "mandatory",
+      notes: "Kenya VASP Act 2025 — CMA/CBK dual-regulator",
+    },
+    {
+      jurisdictionCode: "KE",
+      frameworkId: "KE-DPA",
+      applicabilityType: "mandatory",
+      notes: "Kenya Data Protection Act 2019",
+    },
+    { jurisdictionCode: "KE", frameworkId: "AML-KYC", applicabilityType: "mandatory" },
     { jurisdictionCode: "KE", frameworkId: "TravelRule", applicabilityType: "mandatory" },
     // Nigeria
-    { jurisdictionCode: "NG", frameworkId: "NG-SEC-VASP", applicabilityType: "mandatory", notes: "SEC Nigeria VASP/ARIP licence" },
-    { jurisdictionCode: "NG", frameworkId: "NG-NDPA",    applicabilityType: "mandatory", notes: "Nigeria Data Protection Act 2023" },
-    { jurisdictionCode: "NG", frameworkId: "AML-KYC",    applicabilityType: "mandatory" },
-    { jurisdictionCode: "NG", frameworkId: "TravelRule",  applicabilityType: "mandatory" },
+    {
+      jurisdictionCode: "NG",
+      frameworkId: "NG-SEC-VASP",
+      applicabilityType: "mandatory",
+      notes: "SEC Nigeria VASP/ARIP licence",
+    },
+    {
+      jurisdictionCode: "NG",
+      frameworkId: "NG-NDPA",
+      applicabilityType: "mandatory",
+      notes: "Nigeria Data Protection Act 2023",
+    },
+    { jurisdictionCode: "NG", frameworkId: "AML-KYC", applicabilityType: "mandatory" },
+    { jurisdictionCode: "NG", frameworkId: "TravelRule", applicabilityType: "mandatory" },
     // Rwanda
-    { jurisdictionCode: "RW", frameworkId: "AML-KYC",   applicabilityType: "mandatory" },
+    { jurisdictionCode: "RW", frameworkId: "AML-KYC", applicabilityType: "mandatory" },
     { jurisdictionCode: "RW", frameworkId: "TravelRule", applicabilityType: "mandatory" },
     // EU
-    { jurisdictionCode: "EU", frameworkId: "MiCA",       applicabilityType: "mandatory", notes: "MiCA CASP authorisation — passports across all 27 member states" },
-    { jurisdictionCode: "EU", frameworkId: "DORA",       applicabilityType: "mandatory", notes: "ICT resilience regulation for financial entities" },
-    { jurisdictionCode: "EU", frameworkId: "GDPR",       applicabilityType: "mandatory" },
-    { jurisdictionCode: "EU", frameworkId: "AML-KYC",   applicabilityType: "mandatory", notes: "6AMLD compliance required" },
-    { jurisdictionCode: "EU", frameworkId: "TravelRule", applicabilityType: "mandatory", notes: "EU Transfer of Funds Regulation (TFR) — FATF R16 implementation" },
-    { jurisdictionCode: "EU", frameworkId: "MiFID II",   applicabilityType: "mandatory", notes: "For investment services in addition to crypto assets" },
+    {
+      jurisdictionCode: "EU",
+      frameworkId: "MiCA",
+      applicabilityType: "mandatory",
+      notes: "MiCA CASP authorisation — passports across all 27 member states",
+    },
+    {
+      jurisdictionCode: "EU",
+      frameworkId: "DORA",
+      applicabilityType: "mandatory",
+      notes: "ICT resilience regulation for financial entities",
+    },
+    { jurisdictionCode: "EU", frameworkId: "GDPR", applicabilityType: "mandatory" },
+    {
+      jurisdictionCode: "EU",
+      frameworkId: "AML-KYC",
+      applicabilityType: "mandatory",
+      notes: "6AMLD compliance required",
+    },
+    {
+      jurisdictionCode: "EU",
+      frameworkId: "TravelRule",
+      applicabilityType: "mandatory",
+      notes: "EU Transfer of Funds Regulation (TFR) — FATF R16 implementation",
+    },
+    {
+      jurisdictionCode: "EU",
+      frameworkId: "MiFID II",
+      applicabilityType: "mandatory",
+      notes: "For investment services in addition to crypto assets",
+    },
     // US
-    { jurisdictionCode: "US", frameworkId: "US-FINCEN",    applicabilityType: "mandatory", notes: "FinCEN MSB registration required for money transmission" },
-    { jurisdictionCode: "US", frameworkId: "US-SEC",        applicabilityType: "mandatory", notes: "SEC registration for securities-related crypto activities" },
-    { jurisdictionCode: "US", frameworkId: "AML-KYC",       applicabilityType: "mandatory", notes: "BSA AML programme required" },
-    { jurisdictionCode: "US", frameworkId: "TravelRule",    applicabilityType: "mandatory", notes: "FinCEN Travel Rule — 31 CFR 1010.410" },
-    { jurisdictionCode: "US", frameworkId: "NY-BITLICENSE", applicabilityType: "recommended", notes: "Required for NY operations — mandatory if serving NY customers" },
-    { jurisdictionCode: "US", frameworkId: "US-GENIUS",     applicabilityType: "recommended", notes: "Federal stablecoin framework — mandatory for stablecoin issuers" },
+    {
+      jurisdictionCode: "US",
+      frameworkId: "US-FINCEN",
+      applicabilityType: "mandatory",
+      notes: "FinCEN MSB registration required for money transmission",
+    },
+    {
+      jurisdictionCode: "US",
+      frameworkId: "US-SEC",
+      applicabilityType: "mandatory",
+      notes: "SEC registration for securities-related crypto activities",
+    },
+    {
+      jurisdictionCode: "US",
+      frameworkId: "AML-KYC",
+      applicabilityType: "mandatory",
+      notes: "BSA AML programme required",
+    },
+    {
+      jurisdictionCode: "US",
+      frameworkId: "TravelRule",
+      applicabilityType: "mandatory",
+      notes: "FinCEN Travel Rule — 31 CFR 1010.410",
+    },
+    {
+      jurisdictionCode: "US",
+      frameworkId: "NY-BITLICENSE",
+      applicabilityType: "recommended",
+      notes: "Required for NY operations — mandatory if serving NY customers",
+    },
+    {
+      jurisdictionCode: "US",
+      frameworkId: "US-GENIUS",
+      applicabilityType: "recommended",
+      notes: "Federal stablecoin framework — mandatory for stablecoin issuers",
+    },
   ];
 
   await db.insert(jurisdictionFrameworkApplicability).values(rows).onConflictDoNothing();

@@ -1,4 +1,5 @@
 # Security Questionnaire Response Guide
+
 ## CSA STAR Level 1 & SIG Lite Preparation
 
 Last Updated: January 9, 2026
@@ -18,12 +19,14 @@ Last Updated: January 9, 2026
 #### Questions About: Data Centers, Physical Security, Network Security
 
 **Sample Questions:**
+
 - Do you maintain physical security controls for data centers?
 - Do you perform network segmentation?
 - Do you have DDoS protection?
 - Do you maintain redundant infrastructure?
 
 **Your Answer Template:**
+
 ```
 Status: Inherited from Provider
 
@@ -41,6 +44,7 @@ eliminates entire categories of infrastructure security risks.
 ```
 
 **Compensating Control Strength**: VERY HIGH
+
 - You inherit enterprise-grade controls without the overhead
 - Providers maintain SOC 2, ISO 27001, etc.
 - 24/7 operations teams you could never afford
@@ -52,12 +56,14 @@ eliminates entire categories of infrastructure security risks.
 #### Questions About: Data Encryption, Key Management
 
 **Sample Questions:**
+
 - Do you encrypt data at rest?
 - Do you encrypt data in transit?
 - How do you manage encryption keys?
 - Do you use FIPS 140-2 validated encryption?
 
 **Your Answer:**
+
 ```
 Status: Yes - Multi-Layer
 
@@ -72,6 +78,7 @@ FIPS Validation: AWS KMS uses FIPS 140-2 validated hardware security modules.
 ```
 
 **Compensating Control Strength**: HIGH
+
 - Full encryption coverage
 - Enterprise-grade key management
 - FIPS compliance through AWS
@@ -83,6 +90,7 @@ FIPS Validation: AWS KMS uses FIPS 140-2 validated hardware security modules.
 #### Questions About: Patching, Vulnerability Scanning, Penetration Testing
 
 **Sample Questions:**
+
 - Do you perform regular vulnerability scans?
 - How quickly do you patch critical vulnerabilities?
 - Do you conduct annual penetration testing?
@@ -91,6 +99,7 @@ FIPS Validation: AWS KMS uses FIPS 140-2 validated hardware security modules.
 **Your Answers:**
 
 **Infrastructure Patching:**
+
 ```
 Status: Inherited from Provider
 
@@ -103,6 +112,7 @@ Application dependencies are monitored via dependency scanning (continuous).
 ```
 
 **Application Vulnerability Scanning:**
+
 ```
 Status: In Progress - Target Q1 2026
 
@@ -115,6 +125,7 @@ Infrastructure vulnerability scanning is handled by platform providers.
 ```
 
 **Penetration Testing:**
+
 ```
 Status: Planned Q2 2026
 
@@ -132,6 +143,7 @@ direct ownership. Platform providers maintain their own security testing program
 ```
 
 **Compensating Control Strength**: MEDIUM
+
 - You have some gaps here
 - But the roadmap and compensating controls help
 - Managed infrastructure argument is strong
@@ -143,6 +155,7 @@ direct ownership. Platform providers maintain their own security testing program
 #### Questions About: Authentication, Authorization, MFA, Password Policies
 
 **Sample Questions:**
+
 - Do you enforce multi-factor authentication?
 - What is your password policy?
 - Do you implement role-based access control?
@@ -151,6 +164,7 @@ direct ownership. Platform providers maintain their own security testing program
 **Your Answers:**
 
 **Authentication:**
+
 ```
 Status: Yes - Enterprise SSO
 
@@ -165,6 +179,7 @@ from our application layer.
 ```
 
 **Authorization:**
+
 ```
 Status: Yes - Role-Based Access Control (RBAC)
 
@@ -179,6 +194,7 @@ Permissions are enforced at API layer. All authorization decisions are logged.
 ```
 
 **Access Reviews:**
+
 ```
 Status: Manual Process
 
@@ -191,6 +207,7 @@ Formal automated access review system planned for Q3 2026 as team scales.
 ```
 
 **Compensating Control Strength**: HIGH
+
 - SSO is actually stronger than password-based auth
 - RBAC is implemented
 - Small team makes manual reviews feasible
@@ -202,6 +219,7 @@ Formal automated access review system planned for Q3 2026 as team scales.
 #### Questions About: Security Monitoring, Log Management, SIEM
 
 **Sample Questions:**
+
 - Do you maintain security logs?
 - How long do you retain logs?
 - Do you have a SIEM solution?
@@ -210,6 +228,7 @@ Formal automated access review system planned for Q3 2026 as team scales.
 **Your Answers:**
 
 **Application Logging:**
+
 ```
 Status: Yes - Comprehensive Audit Logs
 
@@ -224,6 +243,7 @@ Logs are immutable once written and retained for 2 years for compliance purposes
 ```
 
 **Security Monitoring:**
+
 ```
 Status: Partial - Hybrid Approach
 
@@ -244,6 +264,7 @@ effective manual review. Alert thresholds configured for critical events.
 ```
 
 **Compensating Control Strength**: MEDIUM
+
 - Good logging exists
 - No formal SIEM is a gap
 - But manual review is acceptable for current scale
@@ -255,12 +276,14 @@ effective manual review. Alert thresholds configured for critical events.
 #### Questions About: Incident Response Plan, Breach Notification
 
 **Sample Questions:**
+
 - Do you have an incident response plan?
 - How quickly do you notify customers of breaches?
 - Do you conduct incident response drills?
 - Who is responsible for incident response?
 
 **Your Answer:**
+
 ```
 Status: Yes - Documented Process
 
@@ -287,6 +310,7 @@ providers with 24/7 operations teams.
 ```
 
 **Compensating Control Strength**: MEDIUM-HIGH
+
 - Process is documented
 - No drill history is a gap
 - But commitment is clear
@@ -298,6 +322,7 @@ providers with 24/7 operations teams.
 #### Questions About: Backups, Recovery Testing, BC/DR Plan
 
 **Sample Questions:**
+
 - Do you maintain backups?
 - How often do you test recovery?
 - What is your RTO/RPO?
@@ -306,6 +331,7 @@ providers with 24/7 operations teams.
 **Your Answers:**
 
 **Backups:**
+
 ```
 Status: Yes - Automated
 
@@ -326,6 +352,7 @@ Application architecture minimizes stateful components requiring backup.
 ```
 
 **Recovery Objectives:**
+
 ```
 Status: Defined - Target Objectives
 
@@ -346,6 +373,7 @@ Platform providers maintain their own BC/DR programs with tested procedures.
 ```
 
 **Compensating Control Strength**: MEDIUM
+
 - Backups exist automatically
 - No test results is a gap
 - But managed providers have tested recovery
@@ -357,12 +385,14 @@ Platform providers maintain their own BC/DR programs with tested procedures.
 #### Questions About: Vendor Management, Subprocessor Vetting
 
 **Sample Questions:**
+
 - Do you maintain a vendor management program?
 - How do you vet third-party providers?
 - Do you review vendor security annually?
 - Do you have vendor contracts with security requirements?
 
 **Your Answer:**
+
 ```
 Status: Partial - Documented Subprocessors
 
@@ -392,6 +422,7 @@ Customer Notice: 30-day advance notice for any subprocessor changes.
 ```
 
 **Compensating Control Strength**: MEDIUM
+
 - Transparency is good
 - No formal program is a gap
 - But small vendor count mitigates risk
@@ -403,12 +434,14 @@ Customer Notice: 30-day advance notice for any subprocessor changes.
 #### Questions About: SDLC Security, Code Review, Security Testing
 
 **Sample Questions:**
+
 - Do you follow secure development practices?
 - Do you perform code review?
 - Do you conduct security testing before deployment?
 - Do you maintain separate dev/staging/production environments?
 
 **Your Answer:**
+
 ```
 Status: Yes - Security in SDLC
 
@@ -435,6 +468,7 @@ Dynamic application security testing (DAST) planned for Q2 2026.
 ```
 
 **Compensating Control Strength**: HIGH
+
 - Strong practices in place
 - Code review prevents most issues
 - Automated scanning catches known vulnerabilities
@@ -446,6 +480,7 @@ Dynamic application security testing (DAST) planned for Q2 2026.
 #### Questions About: Background Checks, Training, Offboarding
 
 **Sample Questions:**
+
 - Do you conduct background checks?
 - Do you provide security training?
 - Do you have confidentiality agreements?
@@ -454,6 +489,7 @@ Dynamic application security testing (DAST) planned for Q2 2026.
 **Your Answers:**
 
 **Background Checks:**
+
 ```
 Status: Not Applicable - Sole Proprietorship
 
@@ -464,6 +500,7 @@ access to customer data or production systems.
 ```
 
 **Security Training:**
+
 ```
 Status: Informal
 
@@ -477,6 +514,7 @@ Compensating Control: Small team size and technical leadership reduce human erro
 ```
 
 **Confidentiality Agreements:**
+
 ```
 Status: Planned for Future Hires
 
@@ -487,6 +525,7 @@ Customer data confidentiality is covered in Terms of Service and Data Processing
 ```
 
 **Offboarding:**
+
 ```
 Status: Documented Process
 
@@ -501,6 +540,7 @@ credentials to manage.
 ```
 
 **Compensating Control Strength**: WEAK
+
 - Sole proprietor situation is unique
 - Most buyers will understand at startup stage
 - But this limits some enterprise deals
@@ -512,12 +552,14 @@ credentials to manage.
 #### Questions About: Privacy Program, Data Subject Rights, Regulatory Compliance
 
 **Sample Questions:**
+
 - Do you have a privacy program?
 - How do you handle data subject rights requests?
 - Are you GDPR compliant?
 - Do you have a DPO?
 
 **Your Answer:**
+
 ```
 Status: Yes - Core Product Capability
 
@@ -550,6 +592,7 @@ practices reflect the capabilities we provide to customers.
 ```
 
 **Compensating Control Strength**: VERY HIGH
+
 - Privacy is your product
 - Strong automation
 - This is your differentiator
@@ -561,12 +604,14 @@ practices reflect the capabilities we provide to customers.
 #### Questions About: SOC 2, ISO 27001, Certifications
 
 **Sample Questions:**
+
 - Do you have SOC 2 certification?
 - Are you ISO 27001 certified?
 - When was your last security audit?
 - Can we see your audit reports?
 
 **Your HONEST Answer:**
+
 ```
 Status: In Progress - Transparent Roadmap
 
@@ -599,6 +644,7 @@ We welcome security discussions with prospective customers' security teams.
 ```
 
 **Compensating Control Strength**: VARIABLE
+
 - Honesty is respected by some buyers
 - Lack of SOC 2 blocks others
 - Roadmap shows commitment
@@ -668,6 +714,7 @@ security level."
 ## What NOT to Say
 
 ### ❌ AVOID:
+
 - "We're too small to need that" (sounds dismissive)
 - "That's overkill for us" (buyer decides what's overkill)
 - "We'll do that someday" (no commitment)
@@ -675,6 +722,7 @@ security level."
 - "That's industry standard" (prove it)
 
 ### ✅ INSTEAD SAY:
+
 - "We're implementing that in [specific timeline]"
 - "We have compensating controls: [specific details]"
 - "Our providers handle that: [link to their documentation]"
@@ -718,6 +766,7 @@ Status: [Yes / Partial / No / Inherited / Planned]
 Based on common questionnaire requirements, consider these quick wins:
 
 ### Can Do This Week:
+
 1. ✅ Create formal incident response runbook
 2. ✅ Document offboarding checklist
 3. ✅ Write acceptable use policy (even for team of 1)
@@ -725,6 +774,7 @@ Based on common questionnaire requirements, consider these quick wins:
 5. ✅ Document change management process
 
 ### Can Do This Month:
+
 1. ⚠️ Start dependency scanning (GitHub Dependabot - free)
 2. ⚠️ Set up automated backup testing reminder
 3. ⚠️ Create vendor assessment template
@@ -732,6 +782,7 @@ Based on common questionnaire requirements, consider these quick wins:
 5. ⚠️ Create incident response drill plan
 
 ### These Actually Take Time:
+
 1. ❌ Penetration testing (Q2 2026)
 2. ❌ SOC 2 audit (Q3 2026)
 3. ❌ Vulnerability scanning platform (Q1 2026)

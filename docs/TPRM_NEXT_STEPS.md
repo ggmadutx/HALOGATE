@@ -1,4 +1,5 @@
 # TPRM Next Steps - Quick Reference Guide
+
 **Customer Launch:** 2 weeks (2026-01-31)
 **Current Status:** 75% Ready
 **Priority:** Execute migration and complete UI updates
@@ -8,6 +9,7 @@
 ## ⚡ Immediate Actions (Today - 2026-01-17)
 
 ### 1. Database Migration (1 hour)
+
 ```bash
 # Backup database
 pg_dump halogate_db > /backups/pre_tprm_migration_20260117.sql
@@ -21,7 +23,9 @@ psql halogate_db -c "SELECT * FROM get_vendors_needing_renewal(90);"
 ```
 
 ### 2. Verify Existing Features (2 hours)
+
 **Test these workflows:**
+
 - [ ] Create vendor
 - [ ] Edit vendor
 - [ ] Delete vendor
@@ -31,15 +35,18 @@ psql halogate_db -c "SELECT * FROM get_vendors_needing_renewal(90);"
 - [ ] Run DPA expiry check
 
 **Test query:**
+
 ```bash
 curl http://localhost:3000/api/vendors
 curl http://localhost:3000/api/dpas
 ```
 
 ### 3. Add Contract Renewal Alerts to UI (4 hours)
+
 **File:** `/client/src/pages/VendorManagement.tsx`
 
 **Add column to vendor table:**
+
 ```typescript
 // Around line 400 in table definition
 <TableHead>Contract Renewal</TableHead>
@@ -63,6 +70,7 @@ curl http://localhost:3000/api/dpas
 ```
 
 **Helper function:**
+
 ```typescript
 const getDaysUntilRenewal = (renewalDate: string | Date) => {
   const now = new Date();
@@ -77,9 +85,11 @@ const getDaysUntilRenewal = (renewalDate: string | Date) => {
 ## 🔧 Week 1 Tasks (2026-01-18 to 2026-01-22)
 
 ### Day 1 (Saturday): DPA Management UI
+
 **Estimated:** 6 hours
 
 **Task 1:** Add DPA expiry warnings to vendor detail panel
+
 ```typescript
 // In VendorManagement.tsx vendor detail sheet
 const { data: dpaExpiry } = useQuery({
@@ -97,6 +107,7 @@ const { data: dpaExpiry } = useQuery({
 ```
 
 **Task 2:** Add DPA document upload
+
 ```typescript
 // Add file upload button
 <Button onClick={handleDpaUpload}>
@@ -118,9 +129,11 @@ const handleDpaUpload = async (file: File) => {
 ```
 
 ### Day 2 (Sunday): Questionnaire Integration
+
 **Estimated:** 8 hours
 
 **Task 1:** Add "Send Questionnaire" button to vendor detail
+
 ```typescript
 <Button onClick={() => handleSendQuestionnaire(selectedVendor.id)}>
   <Mail className="h-4 w-4 mr-2" />
@@ -130,6 +143,7 @@ const handleDpaUpload = async (file: File) => {
 
 **Task 2:** Create email notification service
 **File:** `/server/services/questionnaireEmailService.ts`
+
 ```typescript
 export async function sendQuestionnaireInvitation(vendorId: string) {
   const vendor = await storage.getVendor(vendorId);
@@ -142,13 +156,13 @@ export async function sendQuestionnaireInvitation(vendorId: string) {
   const link = `${process.env.APP_URL}/vendor-questionnaire/${token}`;
   await sendEmail({
     to: vendor.contactEmail,
-    subject: 'Security Questionnaire Request',
+    subject: "Security Questionnaire Request",
     body: `Please complete our security questionnaire: ${link}`,
   });
 
   // Update vendor status
   await storage.updateVendor(vendorId, {
-    questionnaireStatus: 'sent',
+    questionnaireStatus: "sent",
     questionnaireLastSentDate: new Date(),
   });
 }
@@ -156,6 +170,7 @@ export async function sendQuestionnaireInvitation(vendorId: string) {
 
 **Task 3:** Create public questionnaire response page
 **File:** `/client/src/pages/VendorQuestionnairePortal.tsx`
+
 ```typescript
 export default function VendorQuestionnairePortal() {
   const { token } = useParams();
@@ -169,6 +184,7 @@ export default function VendorQuestionnairePortal() {
 ```
 
 ### Day 3 (Monday): Contract Renewal Dashboard
+
 **Estimated:** 6 hours
 
 **Create new page:** `/client/src/pages/ContractRenewalDashboard.tsx`
@@ -212,6 +228,7 @@ export default function ContractRenewalDashboard() {
 ```
 
 **Add API endpoint:** `/server/routes.ts`
+
 ```typescript
 app.get("/api/vendors/renewal-alerts", isAuthenticated, async (req, res) => {
   const critical = await db
@@ -222,8 +239,8 @@ app.get("/api/vendors/renewal-alerts", isAuthenticated, async (req, res) => {
         eq(vendorRegistry.orgProfileId, req.user.orgProfileId),
         gte(vendorRegistry.contractRenewalDate, new Date()),
         lt(vendorRegistry.contractRenewalDate, addDays(new Date(), 30)),
-        eq(vendorRegistry.autoRenew, false)
-      )
+        eq(vendorRegistry.autoRenew, false),
+      ),
     );
 
   const upcoming = await db
@@ -234,8 +251,8 @@ app.get("/api/vendors/renewal-alerts", isAuthenticated, async (req, res) => {
         eq(vendorRegistry.orgProfileId, req.user.orgProfileId),
         gte(vendorRegistry.contractRenewalDate, addDays(new Date(), 30)),
         lt(vendorRegistry.contractRenewalDate, addDays(new Date(), 60)),
-        eq(vendorRegistry.autoRenew, false)
-      )
+        eq(vendorRegistry.autoRenew, false),
+      ),
     );
 
   res.json({ critical, upcoming });
@@ -243,6 +260,7 @@ app.get("/api/vendors/renewal-alerts", isAuthenticated, async (req, res) => {
 ```
 
 ### Day 4 (Tuesday): Vendor Compliance Dashboard
+
 **Estimated:** 8 hours
 
 **Create new page:** `/client/src/pages/VendorComplianceDashboard.tsx`
@@ -333,9 +351,11 @@ export default function VendorComplianceDashboard() {
 ```
 
 ### Day 5 (Wednesday): Testing & Bug Fixes
+
 **Estimated:** 8 hours
 
 **Test Checklist:**
+
 - [ ] End-to-end vendor lifecycle:
   - Add vendor
   - Send questionnaire
@@ -354,23 +374,29 @@ export default function VendorComplianceDashboard() {
 ## 🚀 Week 2 Tasks (2026-01-23 to 2026-01-29)
 
 ### Day 6-7: SLA Monitoring
+
 **File:** `/client/src/pages/VendorSLADashboard.tsx`
+
 - Display SLA targets vs actuals
 - Show recent violations
 - Calculate compliance %
 
 ### Day 8: Incident Tracking
+
 **File:** `/client/src/pages/VendorIncidentTracker.tsx`
+
 - Incident creation form
 - Incident history per vendor
 - Link to risk score updates
 
 ### Day 9: Sub-Processor Integration
+
 - Mark vendors as sub-processors
 - Display parent-child relationships
 - Auto-publish to public registry
 
 ### Day 10: Final Testing & Documentation
+
 - User acceptance testing
 - Update user documentation
 - Create video tutorials
@@ -381,6 +407,7 @@ export default function VendorComplianceDashboard() {
 ## 📋 Testing Scenarios
 
 ### Scenario 1: Vendor Onboarding
+
 1. Navigate to Vendor Management
 2. Click "Add Vendor"
 3. Fill in all required fields
@@ -392,6 +419,7 @@ export default function VendorComplianceDashboard() {
 9. Verify questionnaire status updated to "sent"
 
 ### Scenario 2: DPA Lifecycle
+
 1. Select vendor
 2. Click "Create DPA"
 3. Set expiry date (90 days from now)
@@ -403,6 +431,7 @@ export default function VendorComplianceDashboard() {
 9. Verify alert generated
 
 ### Scenario 3: Compliance Monitoring
+
 1. Navigate to Vendor Compliance Dashboard
 2. Verify all vendors categorized correctly
 3. Select non-compliant vendor
@@ -417,6 +446,7 @@ export default function VendorComplianceDashboard() {
 ## 🔍 Validation Queries
 
 ### Check Migration Success
+
 ```sql
 -- Verify new columns
 SELECT column_name
@@ -433,6 +463,7 @@ AND column_name IN (
 ```
 
 ### Check Data Integrity
+
 ```sql
 -- Vendors with expiring contracts
 SELECT id, name, contract_renewal_date,
@@ -457,6 +488,7 @@ ORDER BY last_assessment_date DESC;
 ```
 
 ### Performance Testing
+
 ```sql
 -- Query performance for vendor list (should be < 500ms)
 EXPLAIN ANALYZE
@@ -472,6 +504,7 @@ ORDER BY name;
 ## 📚 Documentation Files
 
 ### Files Created ✅
+
 1. `/TPRM_AUDIT_REPORT.md` - Full audit findings
 2. `/SCHEMA_CONSOLIDATION_PLAN.md` - Implementation roadmap
 3. `/TPRM_FIXES_IMPLEMENTED.md` - What's been fixed
@@ -479,6 +512,7 @@ ORDER BY name;
 5. `/migrations/0100_enhance_vendor_registry_tprm.sql` - Migration script
 
 ### Files to Create 📝
+
 1. `/docs/vendor-management-guide.md` - User guide
 2. `/docs/api/vendor-endpoints.md` - API documentation
 3. `/docs/database/vendor-schema.md` - Schema documentation
@@ -488,6 +522,7 @@ ORDER BY name;
 ## 🎯 Success Criteria
 
 ### Must Pass Before Launch
+
 - ✅ Database migration executed successfully
 - ✅ All existing features still work
 - ✅ Contract renewal alerts functional
@@ -499,6 +534,7 @@ ORDER BY name;
 - ✅ Multi-tenant isolation maintained
 
 ### Launch Readiness Checklist
+
 - [ ] All critical bugs fixed
 - [ ] User documentation complete
 - [ ] API documentation updated
@@ -513,6 +549,7 @@ ORDER BY name;
 ## 🆘 Troubleshooting
 
 ### Migration Fails
+
 ```bash
 # Rollback
 psql halogate_db < /backups/pre_tprm_migration_20260117.sql
@@ -527,6 +564,7 @@ tail -f /var/log/postgresql/postgresql.log
 ```
 
 ### Vendor CRUD Broken
+
 ```bash
 # Check API logs
 tail -f /var/log/halogate/api.log
@@ -541,6 +579,7 @@ curl -X GET http://localhost:3000/api/vendors -H "Authorization: Bearer $TOKEN"
 ```
 
 ### Performance Issues
+
 ```sql
 -- Check missing indexes
 SELECT schemaname, tablename, indexname
@@ -560,12 +599,14 @@ REINDEX TABLE vendor_registry;
 ## 📞 Support Contacts
 
 ### Technical Issues
+
 - Database: DBA Team
 - API: Backend Team
 - UI: Frontend Team
 - Deployment: DevOps Team
 
 ### Business Questions
+
 - Product: Product Manager
 - Customer Success: CS Team
 - Sales: Sales Team

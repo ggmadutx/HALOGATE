@@ -19,7 +19,7 @@ const GlobalAlertContext = createContext<GlobalAlertContextType | undefined>(und
 /**
  * GlobalAlertProvider: Centralized ARIA-live orchestration.
  * Implements WCAG 2.2 compliant dynamic announcements for screen readers.
- * Prevents "alert collision" by queuing messages and ensuring critical 
+ * Prevents "alert collision" by queuing messages and ensuring critical
  * security breaches (assertive) take precedence.
  */
 export function GlobalAlertProvider({ children }: { children: React.ReactNode }) {
@@ -55,19 +55,22 @@ export function GlobalAlertProvider({ children }: { children: React.ReactNode })
     }
   }, []);
 
-  const announce = useCallback((message: string, priority: AlertPriority = "polite") => {
-    const id = Math.random().toString(36).substring(2, 9);
-    const newAlert: QueuedAlert = { id, message, priority, timestamp: Date.now() };
-    
-    if (priority === "assertive") {
-      // Put assertive alerts at the front of the queue
-      queenRef.current.unshift(newAlert);
-    } else {
-      queenRef.current.push(newAlert);
-    }
+  const announce = useCallback(
+    (message: string, priority: AlertPriority = "polite") => {
+      const id = Math.random().toString(36).substring(2, 9);
+      const newAlert: QueuedAlert = { id, message, priority, timestamp: Date.now() };
 
-    processQueue();
-  }, [processQueue]);
+      if (priority === "assertive") {
+        // Put assertive alerts at the front of the queue
+        queenRef.current.unshift(newAlert);
+      } else {
+        queenRef.current.push(newAlert);
+      }
+
+      processQueue();
+    },
+    [processQueue],
+  );
 
   const clearAlerts = useCallback(() => {
     queenRef.current = [];
@@ -79,18 +82,13 @@ export function GlobalAlertProvider({ children }: { children: React.ReactNode })
     <GlobalAlertContext.Provider value={{ announce, clearAlerts }}>
       {children}
       {/* Hidden ARIA-live regions for global orchestration */}
-      <div 
-        className="sr-only" 
-        aria-live="polite" 
-        aria-atomic="true"
-        data-testid="aria-live-polite"
-      >
+      <div className="sr-only" aria-live="polite" aria-atomic="true" data-testid="aria-live-polite">
         {activePolite}
       </div>
-      <div 
-        className="sr-only" 
-        role="alert" 
-        aria-live="assertive" 
+      <div
+        className="sr-only"
+        role="alert"
+        aria-live="assertive"
         aria-atomic="true"
         data-testid="aria-live-assertive"
       >

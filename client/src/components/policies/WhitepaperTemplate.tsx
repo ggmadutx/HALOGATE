@@ -131,9 +131,17 @@ export function WhitepaperTemplate({
       <article className="py-16 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto">
           <div className="mb-6">
-            <Button asChild variant="ghost" size="icon" data-testid="button-back" aria-label="Go back"><Link href="/insights">
+            <Button
+              asChild
+              variant="ghost"
+              size="icon"
+              data-testid="button-back"
+              aria-label="Go back"
+            >
+              <Link href="/insights">
                 <ArrowLeft className="h-5 w-5" />
-              </Link></Button>
+              </Link>
+            </Button>
           </div>
           {/* Header */}
           <div className="mb-12">
@@ -152,22 +160,16 @@ export function WhitepaperTemplate({
               </span>
             </div>
 
-            <h1 className="text-4xl md:text-6xl font-bold mb-6">
-              {title}
-            </h1>
+            <h1 className="text-4xl md:text-6xl font-bold mb-6">{title}</h1>
 
-            <p className="text-2xl text-gray-600 dark:text-gray-400 mb-4">
-              {tagline}
-            </p>
+            <p className="text-2xl text-gray-600 dark:text-gray-400 mb-4">{tagline}</p>
           </div>
 
           {/* Abstract Box */}
           <Card className="my-12 border-teal-500/30 bg-gradient-to-r from-teal-500/5 to-cyan-500/5">
             <CardContent className="py-8">
               <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">Abstract</h2>
-              <div className="text-gray-700 dark:text-gray-300 leading-relaxed">
-                {abstract}
-              </div>
+              <div className="text-gray-700 dark:text-gray-300 leading-relaxed">{abstract}</div>
             </CardContent>
           </Card>
 
@@ -196,10 +198,15 @@ export function WhitepaperTemplate({
                   <p className="font-semibold">{ctaDemo.title}</p>
                   <p className="text-sm text-gray-600 dark:text-gray-400">{ctaDemo.description}</p>
                 </div>
-                <Button asChild className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 text-white border-0"><Link href={ctaDemo.url}>
+                <Button
+                  asChild
+                  className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 text-white border-0"
+                >
+                  <Link href={ctaDemo.url}>
                     {ctaDemo.buttonText}
                     <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link></Button>
+                  </Link>
+                </Button>
               </div>
             </div>
           )}
@@ -277,7 +284,9 @@ export function WhitepaperTemplate({
                     <div className="flex items-start gap-2 text-xs text-gray-500 dark:text-gray-500 bg-gray-50 dark:bg-white/[0.02] p-3 rounded-lg">
                       <Shield className="h-4 w-4 flex-shrink-0 mt-0.5" />
                       <p>
-                        <strong>Privacy Notice:</strong> Your email is optional and will only be used to respond to your comment if needed. We do not share, sell, or track your data.
+                        <strong>Privacy Notice:</strong> Your email is optional and will only be
+                        used to respond to your comment if needed. We do not share, sell, or track
+                        your data.
                       </p>
                     </div>
 
@@ -316,9 +325,7 @@ export function WhitepaperTemplate({
                               {c.timestamp}
                             </span>
                           </div>
-                          <p className="text-gray-600 dark:text-gray-400 text-sm">
-                            {c.content}
-                          </p>
+                          <p className="text-gray-600 dark:text-gray-400 text-sm">{c.content}</p>
                         </div>
                       </div>
                     </CardContent>
@@ -333,18 +340,23 @@ export function WhitepaperTemplate({
           {/* Bottom CTA */}
           {ctaDemo && ctaSecondary && (
             <div className="rounded-xl border border-gray-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02] p-8 text-center">
-              <h3 className="text-2xl font-bold mb-4 text-gray-900 dark:text-white">{ctaDemo.title}</h3>
-              <p className="text-gray-600 dark:text-gray-400 mb-6">
-                {ctaDemo.description}
-              </p>
+              <h3 className="text-2xl font-bold mb-4 text-gray-900 dark:text-white">
+                {ctaDemo.title}
+              </h3>
+              <p className="text-gray-600 dark:text-gray-400 mb-6">{ctaDemo.description}</p>
               <div className="flex flex-wrap justify-center gap-4">
-                <Button asChild className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 text-white border-0"><Link href={ctaDemo.url}>
+                <Button
+                  asChild
+                  className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 text-white border-0"
+                >
+                  <Link href={ctaDemo.url}>
                     {ctaDemo.buttonText}
                     <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link></Button>
-                <Button asChild variant="outline"><Link href={ctaSecondary.url}>
-                    {ctaSecondary.text}
-                  </Link></Button>
+                  </Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href={ctaSecondary.url}>{ctaSecondary.text}</Link>
+                </Button>
               </div>
             </div>
           )}
@@ -355,23 +367,29 @@ export function WhitepaperTemplate({
               <AlertTriangle className="h-5 w-5 text-amber-500" />
               Methodology & Data Sources
             </h4>
-            <p className="text-sm text-gray-700 dark:text-gray-300">
-              {methodologyNote}
-            </p>
+            <p className="text-sm text-gray-700 dark:text-gray-300">{methodologyNote}</p>
           </div>
 
           {/* Research Foundation & Citations */}
           <div className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/[0.02] p-8 my-12">
-            <h3 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">Research Foundation & Citations</h3>
+            <h3 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">
+              Research Foundation & Citations
+            </h3>
             <p className="text-gray-600 dark:text-gray-400 mb-6 text-sm">
-              This whitepaper builds on peer-reviewed regulatory frameworks, published research, and authoritative data sources:
+              This whitepaper builds on peer-reviewed regulatory frameworks, published research, and
+              authoritative data sources:
             </p>
             <ul className="space-y-3 text-sm text-gray-600 dark:text-gray-400">
               {citations.map((citation, index) => (
                 <li key={index} className="flex items-start gap-3">
                   <CheckCircle2 className="h-4 w-4 text-teal-500 mt-0.5 flex-shrink-0" />
                   <span>
-                    <a href={citation.url} target="_blank" rel="noopener noreferrer" className="text-teal-600 dark:text-teal-400 hover:underline font-semibold">
+                    <a
+                      href={citation.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-teal-600 dark:text-teal-400 hover:underline font-semibold"
+                    >
                       {citation.title}
                     </a>
                     <span className="text-gray-900 dark:text-white"> - {citation.description}</span>

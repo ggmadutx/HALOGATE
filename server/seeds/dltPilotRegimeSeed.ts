@@ -14,7 +14,8 @@ import {
 const DLT_PILOT_FRAMEWORK = {
   name: "EU DLT Pilot Regime",
   shortCode: "EU-DLTPR",
-  description: "EU Regulation 2022/858 establishing a regulatory sandbox (pilot regime) for trading and settlement of tokenized securities on distributed ledger technology. Comprehensive framework covering DLT Multilateral Trading Facilities (DLT MTF), DLT Settlement Systems (DLT SS), and combined DLT Trading and Settlement Systems (DLT TSS). Effective March 23, 2023, with pilot duration through March 23, 2026 (extendable), enabling innovation in blockchain-based market infrastructure while maintaining investor protection and market integrity.",
+  description:
+    "EU Regulation 2022/858 establishing a regulatory sandbox (pilot regime) for trading and settlement of tokenized securities on distributed ledger technology. Comprehensive framework covering DLT Multilateral Trading Facilities (DLT MTF), DLT Settlement Systems (DLT SS), and combined DLT Trading and Settlement Systems (DLT TSS). Effective March 23, 2023, with pilot duration through March 23, 2026 (extendable), enabling innovation in blockchain-based market infrastructure while maintaining investor protection and market integrity.",
   jurisdiction: "European Union",
   category: "blockchain" as const,
   blockchainRelevant: true,
@@ -28,28 +29,45 @@ const DLT_PILOT_FRAMEWORK = {
  */
 export async function seedDltPilotFramework() {
   logger.info("🏛️ DLT Pilot Regime Framework Summary:");
-  logger.info(`    - DLT MTF Authorization: ${DLT_PILOT_CONTROL_SUMMARY.dltMtfAuthorization} controls`);
-  logger.info(`    - DLT SS Authorization: ${DLT_PILOT_CONTROL_SUMMARY.dltSsAuthorization} controls`);
-  logger.info(`    - DLT TSS Authorization: ${DLT_PILOT_CONTROL_SUMMARY.dltTssAuthorization} controls`);
-  logger.info(`    - Technical Requirements: ${DLT_PILOT_CONTROL_SUMMARY.technicalRequirements} controls`);
-  logger.info(`    - Financial Instruments: ${DLT_PILOT_CONTROL_SUMMARY.financialInstruments} controls`);
-  logger.info(`    - Investor Protection: ${DLT_PILOT_CONTROL_SUMMARY.investorProtection} controls`);
-  logger.info(`    - Regulatory Engagement: ${DLT_PILOT_CONTROL_SUMMARY.regulatoryEngagement} controls`);
+  logger.info(
+    `    - DLT MTF Authorization: ${DLT_PILOT_CONTROL_SUMMARY.dltMtfAuthorization} controls`,
+  );
+  logger.info(
+    `    - DLT SS Authorization: ${DLT_PILOT_CONTROL_SUMMARY.dltSsAuthorization} controls`,
+  );
+  logger.info(
+    `    - DLT TSS Authorization: ${DLT_PILOT_CONTROL_SUMMARY.dltTssAuthorization} controls`,
+  );
+  logger.info(
+    `    - Technical Requirements: ${DLT_PILOT_CONTROL_SUMMARY.technicalRequirements} controls`,
+  );
+  logger.info(
+    `    - Financial Instruments: ${DLT_PILOT_CONTROL_SUMMARY.financialInstruments} controls`,
+  );
+  logger.info(
+    `    - Investor Protection: ${DLT_PILOT_CONTROL_SUMMARY.investorProtection} controls`,
+  );
+  logger.info(
+    `    - Regulatory Engagement: ${DLT_PILOT_CONTROL_SUMMARY.regulatoryEngagement} controls`,
+  );
   logger.info(`    - Total: ${DLT_PILOT_CONTROL_SUMMARY.total} controls`);
 
   logger.info("  📋 Seeding DLT Pilot Regime framework to compliance_frameworks table...");
 
-  await db.insert(complianceFrameworks).values({
-    name: DLT_PILOT_FRAMEWORK.name,
-    shortCode: DLT_PILOT_FRAMEWORK.shortCode,
-    category: DLT_PILOT_FRAMEWORK.category,
-    description: DLT_PILOT_FRAMEWORK.description,
-    jurisdiction: DLT_PILOT_FRAMEWORK.jurisdiction,
-    blockchainRelevant: DLT_PILOT_FRAMEWORK.blockchainRelevant,
-    estimatedMonths: DLT_PILOT_FRAMEWORK.estimatedMonths,
-    controlCount: DLT_PILOT_FRAMEWORK.controlCount,
-    isActive: DLT_PILOT_FRAMEWORK.isActive,
-  }).onConflictDoNothing();
+  await db
+    .insert(complianceFrameworks)
+    .values({
+      name: DLT_PILOT_FRAMEWORK.name,
+      shortCode: DLT_PILOT_FRAMEWORK.shortCode,
+      category: DLT_PILOT_FRAMEWORK.category,
+      description: DLT_PILOT_FRAMEWORK.description,
+      jurisdiction: DLT_PILOT_FRAMEWORK.jurisdiction,
+      blockchainRelevant: DLT_PILOT_FRAMEWORK.blockchainRelevant,
+      estimatedMonths: DLT_PILOT_FRAMEWORK.estimatedMonths,
+      controlCount: DLT_PILOT_FRAMEWORK.controlCount,
+      isActive: DLT_PILOT_FRAMEWORK.isActive,
+    })
+    .onConflictDoNothing();
 
   logger.info("  ✅ Seeded DLT Pilot Regime framework");
 }
@@ -62,7 +80,7 @@ export async function seedDltPilotControlsToComplianceControls() {
   logger.info("🏛️ Seeding DLT Pilot Regime controls to compliance_controls table...");
 
   // Transform to compliance_controls table schema
-  const complianceControlRecords = DLT_PILOT_CONTROLS.map(control => ({
+  const complianceControlRecords = DLT_PILOT_CONTROLS.map((control) => ({
     controlId: control.id,
     name: control.name,
     description: control.description || null,
@@ -71,13 +89,20 @@ export async function seedDltPilotControlsToComplianceControls() {
     domain: control.domain || null,
     framework: control.framework || "DLT Pilot Regime",
     regulatoryReference: null,
-    severity: control.priority === "critical" ? "critical" : control.priority === "high" ? "high" : "medium",
+    severity:
+      control.priority === "critical"
+        ? "critical"
+        : control.priority === "high"
+          ? "high"
+          : "medium",
     implementationStatus: "not_started",
     evidence: control.evidenceRequired ? JSON.stringify(control.evidenceRequired) : null,
-    notes: control.testingProcedure ? JSON.stringify({
-      testingProcedure: control.testingProcedure,
-      implementationGuidance: control.implementationGuidance,
-    }) : null,
+    notes: control.testingProcedure
+      ? JSON.stringify({
+          testingProcedure: control.testingProcedure,
+          implementationGuidance: control.implementationGuidance,
+        })
+      : null,
   }));
 
   // Insert controls into compliance_controls table in batches
@@ -87,15 +112,31 @@ export async function seedDltPilotControlsToComplianceControls() {
     await db.insert(complianceControls).values(batch).onConflictDoNothing();
   }
 
-  logger.info(`  ✅ Seeded ${complianceControlRecords.length} DLT Pilot Regime controls to compliance_controls table`);
+  logger.info(
+    `  ✅ Seeded ${complianceControlRecords.length} DLT Pilot Regime controls to compliance_controls table`,
+  );
   logger.info(`    Categories:`);
-  logger.info(`      - DLT MTF Authorization: ${DLT_PILOT_CONTROL_SUMMARY.dltMtfAuthorization} controls`);
-  logger.info(`      - DLT SS Authorization: ${DLT_PILOT_CONTROL_SUMMARY.dltSsAuthorization} controls`);
-  logger.info(`      - DLT TSS Authorization: ${DLT_PILOT_CONTROL_SUMMARY.dltTssAuthorization} controls`);
-  logger.info(`      - Technical Requirements: ${DLT_PILOT_CONTROL_SUMMARY.technicalRequirements} controls`);
-  logger.info(`      - Financial Instruments: ${DLT_PILOT_CONTROL_SUMMARY.financialInstruments} controls`);
-  logger.info(`      - Investor Protection: ${DLT_PILOT_CONTROL_SUMMARY.investorProtection} controls`);
-  logger.info(`      - Regulatory Engagement: ${DLT_PILOT_CONTROL_SUMMARY.regulatoryEngagement} controls`);
+  logger.info(
+    `      - DLT MTF Authorization: ${DLT_PILOT_CONTROL_SUMMARY.dltMtfAuthorization} controls`,
+  );
+  logger.info(
+    `      - DLT SS Authorization: ${DLT_PILOT_CONTROL_SUMMARY.dltSsAuthorization} controls`,
+  );
+  logger.info(
+    `      - DLT TSS Authorization: ${DLT_PILOT_CONTROL_SUMMARY.dltTssAuthorization} controls`,
+  );
+  logger.info(
+    `      - Technical Requirements: ${DLT_PILOT_CONTROL_SUMMARY.technicalRequirements} controls`,
+  );
+  logger.info(
+    `      - Financial Instruments: ${DLT_PILOT_CONTROL_SUMMARY.financialInstruments} controls`,
+  );
+  logger.info(
+    `      - Investor Protection: ${DLT_PILOT_CONTROL_SUMMARY.investorProtection} controls`,
+  );
+  logger.info(
+    `      - Regulatory Engagement: ${DLT_PILOT_CONTROL_SUMMARY.regulatoryEngagement} controls`,
+  );
   logger.info(`    Total: ${DLT_PILOT_CONTROL_SUMMARY.total} controls`);
 }
 

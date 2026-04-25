@@ -4,11 +4,11 @@
  */
 
 import { db } from "../db";
-import { 
-  serviceKillSwitches, 
-  knownIssues, 
-  readOnlyModeState, 
-  fireDrillResults 
+import {
+  serviceKillSwitches,
+  knownIssues,
+  readOnlyModeState,
+  fireDrillResults,
 } from "@shared/schema";
 import { eq, isNull } from "drizzle-orm";
 
@@ -19,28 +19,30 @@ export async function getServicesFromDB() {
 }
 
 export async function updateServiceState(
-  serviceId: string, 
-  enabled: boolean, 
-  disabledBy?: string, 
-  reason?: string
+  serviceId: string,
+  enabled: boolean,
+  disabledBy?: string,
+  reason?: string,
 ) {
   if (enabled) {
-    return db.update(serviceKillSwitches)
-      .set({ 
-        enabled: true, 
-        disabledAt: null, 
-        disabledBy: null, 
-        reason: null 
+    return db
+      .update(serviceKillSwitches)
+      .set({
+        enabled: true,
+        disabledAt: null,
+        disabledBy: null,
+        reason: null,
       })
       .where(eq(serviceKillSwitches.serviceId, serviceId))
       .returning();
   } else {
-    return db.update(serviceKillSwitches)
-      .set({ 
-        enabled: false, 
-        disabledAt: new Date(), 
-        disabledBy: disabledBy || 'system', 
-        reason: reason || 'Manually disabled' 
+    return db
+      .update(serviceKillSwitches)
+      .set({
+        enabled: false,
+        disabledAt: new Date(),
+        disabledBy: disabledBy || "system",
+        reason: reason || "Manually disabled",
       })
       .where(eq(serviceKillSwitches.serviceId, serviceId))
       .returning();
@@ -60,26 +62,30 @@ export async function getAllKnownIssuesFromDB() {
 export async function addKnownIssueToDB(
   title: string,
   description: string,
-  severity: 'low' | 'medium' | 'high' | 'critical',
+  severity: "low" | "medium" | "high" | "critical",
   affectedFeatures: string[],
   workaround?: string,
-  createdBy?: string
+  createdBy?: string,
 ) {
-  return db.insert(knownIssues).values({
-    title,
-    description,
-    severity,
-    affectedFeatures,
-    workaround,
-    createdBy,
-  }).returning();
+  return db
+    .insert(knownIssues)
+    .values({
+      title,
+      description,
+      severity,
+      affectedFeatures,
+      workaround,
+      createdBy,
+    })
+    .returning();
 }
 
 export async function resolveKnownIssueInDB(issueId: number, resolvedBy?: string) {
-  return db.update(knownIssues)
-    .set({ 
-      resolvedAt: new Date(), 
-      resolvedBy: resolvedBy || 'system' 
+  return db
+    .update(knownIssues)
+    .set({
+      resolvedAt: new Date(),
+      resolvedBy: resolvedBy || "system",
     })
     .where(eq(knownIssues.id, issueId))
     .returning();
@@ -89,32 +95,32 @@ export async function resolveKnownIssueInDB(issueId: number, resolvedBy?: string
 
 export async function getReadOnlyStateFromDB() {
   const [state] = await db.select().from(readOnlyModeState).limit(1);
-  return state || { 
-    id: 1, 
-    enabled: false, 
-    allowedPaths: ['/api/auth', '/api/health'] 
-  };
+  return (
+    state || {
+      id: 1,
+      enabled: false,
+      allowedPaths: ["/api/auth", "/api/health"],
+    }
+  );
 }
 
-export async function setReadOnlyModeInDB(
-  enabled: boolean, 
-  enabledBy?: string, 
-  reason?: string
-) {
+export async function setReadOnlyModeInDB(enabled: boolean, enabledBy?: string, reason?: string) {
   const existing = await getReadOnlyStateFromDB();
-  
+
   if (enabled) {
-    return db.update(readOnlyModeState)
+    return db
+      .update(readOnlyModeState)
       .set({
         enabled: true,
         enabledAt: new Date(),
-        enabledBy: enabledBy || 'system',
-        reason: reason || 'System maintenance',
+        enabledBy: enabledBy || "system",
+        reason: reason || "System maintenance",
       })
       .where(eq(readOnlyModeState.id, existing.id))
       .returning();
   } else {
-    return db.update(readOnlyModeState)
+    return db
+      .update(readOnlyModeState)
       .set({
         enabled: false,
         enabledAt: null,
@@ -139,17 +145,20 @@ export async function recordFireDrillInDB(
   passed: boolean,
   notes?: string,
   participants?: string[],
-  improvementsIdentified?: string[]
+  improvementsIdentified?: string[],
 ) {
-  return db.insert(fireDrillResults).values({
-    scenarioId,
-    scenarioName,
-    conductedBy,
-    passed,
-    notes,
-    participants: participants || [],
-    improvementsIdentified: improvementsIdentified || [],
-  }).returning();
+  return db
+    .insert(fireDrillResults)
+    .values({
+      scenarioId,
+      scenarioName,
+      conductedBy,
+      passed,
+      notes,
+      participants: participants || [],
+      improvementsIdentified: improvementsIdentified || [],
+    })
+    .returning();
 }
 
 export async function getFireDrillCountFromDB() {

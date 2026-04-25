@@ -46,12 +46,12 @@
 
 ### Discount Authority Matrix
 
-| Discount Level | Approver |
-|----------------|----------|
-| Up to 10% | Account Executive |
-| 10-20% | Sales Director |
-| 20-30% | VP Sales |
-| 30%+ | CEO approval required |
+| Discount Level | Approver              |
+| -------------- | --------------------- |
+| Up to 10%      | Account Executive     |
+| 10-20%         | Sales Director        |
+| 20-30%         | VP Sales              |
+| 30%+           | CEO approval required |
 
 ---
 
@@ -83,24 +83,24 @@
 
 ### Add-On Modules (Upsell Opportunities)
 
-| Module | Price |
-|--------|-------|
-| Zero-Knowledge Proof Integration | $15K/year |
-| Custom DPIA Workflows | $8K/year |
+| Module                                | Price     |
+| ------------------------------------- | --------- |
+| Zero-Knowledge Proof Integration      | $15K/year |
+| Custom DPIA Workflows                 | $8K/year  |
 | Regional Compliance Pack (per region) | $10K/year |
-| White-Label Portal | $20K/year |
-| Advanced Analytics | $12K/year |
+| White-Label Portal                    | $20K/year |
+| Advanced Analytics                    | $12K/year |
 
 ---
 
 ### Competitive Positioning
 
-| Competitor | Price Range | Notes |
-|------------|-------------|-------|
-| OneTrust | $60K-$200K+ | Broader scope, less blockchain focus |
-| TrustArc | $40K-$150K | Legacy platform |
-| Securiti | $50K-$180K | AI-focused |
-| Drata | $15K-$60K | SOC 2 focused only |
+| Competitor | Price Range | Notes                                |
+| ---------- | ----------- | ------------------------------------ |
+| OneTrust   | $60K-$200K+ | Broader scope, less blockchain focus |
+| TrustArc   | $40K-$150K  | Legacy platform                      |
+| Securiti   | $50K-$180K  | AI-focused                           |
+| Drata      | $15K-$60K   | SOC 2 focused only                   |
 
 **Our Differentiators:**
 

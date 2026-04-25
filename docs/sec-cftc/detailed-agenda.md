@@ -1,4 +1,5 @@
 # SEC-CFTC Harmonization Initiative
+
 # Detailed Meeting Agenda — Halogate
 
 ---
@@ -100,5 +101,5 @@ Halogate's platform generates compliance evidence using the following architectu
 
 ---
 
-*Halogate | Dallas, Texas | halogate.io*
-*Geoffrey Madu Jr., Founder & CEO*
+_Halogate | Dallas, Texas | halogate.io_
+_Geoffrey Madu Jr., Founder & CEO_

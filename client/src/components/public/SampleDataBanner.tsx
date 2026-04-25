@@ -7,15 +7,15 @@ interface SampleDataBannerProps {
   className?: string;
 }
 
-export function SampleDataBanner({ 
-  variant = "banner", 
+export function SampleDataBanner({
+  variant = "banner",
   message = "Sample data for demonstration purposes",
-  className = ""
+  className = "",
 }: SampleDataBannerProps) {
   if (variant === "badge") {
     return (
-      <Badge 
-        variant="outline" 
+      <Badge
+        variant="outline"
         className={`bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30 ${className}`}
         data-testid="badge-sample-data"
       >
@@ -27,7 +27,7 @@ export function SampleDataBanner({
 
   if (variant === "inline") {
     return (
-      <span 
+      <span
         className={`text-xs text-amber-600 dark:text-amber-400 ${className}`}
         data-testid="text-sample-indicator"
       >
@@ -37,14 +37,12 @@ export function SampleDataBanner({
   }
 
   return (
-    <div 
+    <div
       className={`bg-amber-500/10 border border-amber-500/30 rounded-md px-4 py-3 flex items-center gap-3 ${className}`}
       data-testid="banner-sample-data"
     >
       <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
-      <p className="text-sm text-amber-700 dark:text-amber-300">
-        {message}
-      </p>
+      <p className="text-sm text-amber-700 dark:text-amber-300">{message}</p>
     </div>
   );
 }

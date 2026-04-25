@@ -12,6 +12,7 @@
 Traditional DSAR (Data Subject Access Request) workflows were designed for centralized databases where deletion means `DELETE FROM users WHERE id = ?`. Blockchain companies face a fundamentally different challenge: **immutable ledgers don't delete**.
 
 Halogate's blockchain-specific DSAR flow solves this through:
+
 1. **Cryptographic identity verification** (no PII collection just to verify PII)
 2. **Tiered vault architecture** (on-chain references, off-chain PII)
 3. **Crypto-shredding** (destroy keys, render data unrecoverable)
@@ -51,7 +52,8 @@ Halogate's blockchain-specific DSAR flow solves this through:
 ## Stage 1: Intake & Request Classification
 
 ### The Problem
-Traditional DSAR intake asks for name, email, phone - collecting *more* PII just to verify existing PII. This creates "data bloat" and additional regulatory liability.
+
+Traditional DSAR intake asks for name, email, phone - collecting _more_ PII just to verify existing PII. This creates "data bloat" and additional regulatory liability.
 
 ### The Halogate Solution: Sovereignty Portal
 
@@ -77,27 +79,27 @@ Traditional DSAR intake asks for name, email, phone - collecting *more* PII just
 
 ### Request Types Supported
 
-| Type | GDPR Article | Blockchain Complexity | SLA |
-|------|--------------|----------------------|-----|
-| Access | Art. 15 | Must aggregate on-chain + off-chain | 30 days |
-| Deletion | Art. 17 | Requires crypto-shredding | 30 days |
-| Rectification | Art. 16 | Off-chain only (chain is immutable) | 30 days |
-| Portability | Art. 20 | JSON export + on-chain tx references | 30 days |
-| Restriction | Art. 18 | Requires processing flags | 30 days |
+| Type          | GDPR Article | Blockchain Complexity                | SLA     |
+| ------------- | ------------ | ------------------------------------ | ------- |
+| Access        | Art. 15      | Must aggregate on-chain + off-chain  | 30 days |
+| Deletion      | Art. 17      | Requires crypto-shredding            | 30 days |
+| Rectification | Art. 16      | Off-chain only (chain is immutable)  | 30 days |
+| Portability   | Art. 20      | JSON export + on-chain tx references | 30 days |
+| Restriction   | Art. 18      | Requires processing flags            | 30 days |
 
 ### Technical Implementation
 
 ```typescript
 interface BlockchainDSARRequest {
-  id: string;                          // DSAR-{timestamp}-{random}
-  walletAddress: string;               // 0x... or similar
-  signedMessage: string;               // Cryptographic signature
-  messageHash: string;                 // Hash of signed message
-  requestType: DSARType;               // access | deletion | rectification | portability | restriction
-  jurisdiction: string;                // gdpr | ccpa | lgpd | etc.
-  chainIds: number[];                  // Which chains to search
+  id: string; // DSAR-{timestamp}-{random}
+  walletAddress: string; // 0x... or similar
+  signedMessage: string; // Cryptographic signature
+  messageHash: string; // Hash of signed message
+  requestType: DSARType; // access | deletion | rectification | portability | restriction
+  jurisdiction: string; // gdpr | ccpa | lgpd | etc.
+  chainIds: number[]; // Which chains to search
   submittedAt: Date;
-  deadline: Date;                      // Calculated from jurisdiction
+  deadline: Date; // Calculated from jurisdiction
   status: DSARStatus;
 }
 ```
@@ -107,6 +109,7 @@ interface BlockchainDSARRequest {
 ## Stage 2: Cryptographic Identity Verification
 
 ### The Problem
+
 How do you verify "Alice" owns wallet `0x7a3B...4f2E` without asking for her driver's license?
 
 ### The Solution: Wallet Signature Verification
@@ -144,19 +147,21 @@ How do you verify "Alice" owns wallet `0x7a3B...4f2E` without asking for her dri
 
 ### Why This Matters for Compliance
 
-| Traditional DSAR | Blockchain DSAR (Halogate) |
-|-----------------|---------------------------|
-| Collect name, email, DOB to verify | Wallet signature only |
-| Creates new processing record | Zero new PII intake |
-| Risk of identity fraud | Cryptographically impossible to spoof |
-| Manual verification by staff | Automated, instant, auditable |
+| Traditional DSAR                   | Blockchain DSAR (Halogate)            |
+| ---------------------------------- | ------------------------------------- |
+| Collect name, email, DOB to verify | Wallet signature only                 |
+| Creates new processing record      | Zero new PII intake                   |
+| Risk of identity fraud             | Cryptographically impossible to spoof |
+| Manual verification by staff       | Automated, instant, auditable         |
 
 ---
 
 ## Stage 3: Tiered Vault Query
 
 ### The Problem
+
 Blockchain companies store data across multiple locations:
+
 - On-chain (immutable)
 - Off-chain databases (mutable)
 - Third-party integrations (custody, analytics, etc.)
@@ -202,7 +207,7 @@ Blockchain companies store data across multiple locations:
 class HalogateDSARProcessor:
     def __init__(self, vault_url, vault_token):
         self.client = hvac.Client(url=vault_url, token=vault_token)
-        
+
     def fetch_user_data(self, user_uuid):
         """
         Orchestrates retrieval across the 3-Tier Vault.
@@ -211,25 +216,25 @@ class HalogateDSARProcessor:
         3. Compile into a standard DSAR JSON.
         """
         dsar_package = {"user_uuid": user_uuid, "data": {}}
-        
+
         # Tier 1: Identity data (HSM-decrypted)
         identity_data = self._decrypt_identity_tier(user_uuid)
         dsar_package["data"]["identity"] = identity_data
-        
+
         # Tier 2: Activity metadata
         activity_data = self._query_activity_tier(user_uuid)
         dsar_package["data"]["activity"] = activity_data
-        
+
         # Tier 3: On-chain references
         chain_data = self._query_chain_tier(user_uuid)
         dsar_package["data"]["blockchain"] = chain_data
-        
+
         return dsar_package
-    
+
     def _decrypt_identity_tier(self, user_uuid):
         """Decrypt via HSM Transit Engine - keys never leave the HSM."""
         encrypted_blobs = self._get_encrypted_blobs(user_uuid)
-        
+
         decrypted = {}
         for key, ciphertext in encrypted_blobs.items():
             decrypt_response = self.client.secrets.transit.decrypt_data(
@@ -241,7 +246,7 @@ class HalogateDSARProcessor:
                 decrypt_response['data']['plaintext']
             ).decode('utf-8')
             decrypted[key] = plaintext
-            
+
         return decrypted
 ```
 
@@ -250,6 +255,7 @@ class HalogateDSARProcessor:
 ## Stage 4: Multi-Chain Data Discovery
 
 ### The Problem
+
 A user might have interacted with your protocol on Ethereum, Polygon, Arbitrum, and Base. How do you find all their data?
 
 ### The Solution: Chain Evidence Mesh
@@ -284,15 +290,15 @@ A user might have interacted with your protocol on Ethereum, Polygon, Arbitrum, 
 
 ### What Gets Included vs. Excluded
 
-| Data Type | Included in DSAR | Reason |
-|-----------|-----------------|--------|
-| Transaction hashes | Yes | User activity record |
-| Transaction timestamps | Yes | Activity log |
-| Gas fees paid | Yes | Financial record |
-| Token amounts | Yes | User's financial data |
-| Counterparty addresses | **Redacted** | Third-party PII |
-| Smart contract bytecode | No | Not user data |
-| Block metadata | No | Public infrastructure |
+| Data Type               | Included in DSAR | Reason                |
+| ----------------------- | ---------------- | --------------------- |
+| Transaction hashes      | Yes              | User activity record  |
+| Transaction timestamps  | Yes              | Activity log          |
+| Gas fees paid           | Yes              | Financial record      |
+| Token amounts           | Yes              | User's financial data |
+| Counterparty addresses  | **Redacted**     | Third-party PII       |
+| Smart contract bytecode | No               | Not user data         |
+| Block metadata          | No               | Public infrastructure |
 
 ---
 
@@ -320,26 +326,32 @@ A user might have interacted with your protocol on Ethereum, Polygon, Arbitrum, 
       "last_interaction": "2026-02-04T18:30:00Z",
       "total_logins": 47,
       "consent_changes": [
-        {"timestamp": "2024-11-20T10:05:00Z", "action": "marketing_opt_in"},
-        {"timestamp": "2025-06-15T09:00:00Z", "action": "marketing_opt_out"}
+        { "timestamp": "2024-11-20T10:05:00Z", "action": "marketing_opt_in" },
+        { "timestamp": "2025-06-15T09:00:00Z", "action": "marketing_opt_out" }
       ]
     },
     "blockchain": {
       "chains_active": ["ethereum", "polygon", "arbitrum"],
       "total_transactions": 62,
       "transaction_references": [
-        {"chain": "ethereum", "hash": "0xabc...123", "type": "swap", "date": "2024-12-01"},
-        {"chain": "polygon", "hash": "0xdef...456", "type": "deposit", "date": "2024-12-15"}
+        { "chain": "ethereum", "hash": "0xabc...123", "type": "swap", "date": "2024-12-01" },
+        { "chain": "polygon", "hash": "0xdef...456", "type": "deposit", "date": "2024-12-15" }
       ],
       "token_holdings_snapshot": [
-        {"token": "USDC", "chain": "ethereum", "balance": "1,500.00"},
-        {"token": "MATIC", "chain": "polygon", "balance": "250.00"}
+        { "token": "USDC", "chain": "ethereum", "balance": "1,500.00" },
+        { "token": "MATIC", "chain": "polygon", "balance": "250.00" }
       ]
     }
   },
   "processing_metadata": {
     "compiled_at": "2026-02-05T14:35:00Z",
-    "data_sources_queried": ["identity_vault", "activity_db", "ethereum_node", "polygon_node", "arbitrum_node"],
+    "data_sources_queried": [
+      "identity_vault",
+      "activity_db",
+      "ethereum_node",
+      "polygon_node",
+      "arbitrum_node"
+    ],
     "redactions_applied": 3,
     "compliance_checks_passed": true
   }
@@ -351,7 +363,9 @@ A user might have interacted with your protocol on Ethereum, Polygon, Arbitrum, 
 ## Stage 6: Redaction & Compliance Seal
 
 ### The Problem
+
 The DSAR package might accidentally include:
+
 - Another user's wallet address (in a transaction)
 - Third-party emails (from support tickets)
 - Data under legal hold (AML investigation)
@@ -393,6 +407,7 @@ The DSAR package might accidentally include:
 ## Stage 7: Certification & Blockchain Anchoring
 
 ### The Problem
+
 How do you **prove** the DSAR was fulfilled correctly? A PDF signed by a human is not auditable.
 
 ### The Solution: Cryptographic Proof of Fulfillment
@@ -451,6 +466,7 @@ How do you **prove** the DSAR was fulfilled correctly? A PDF signed by a human i
 ### Certificate Verification
 
 Anyone (user, regulator, auditor) can verify:
+
 1. **Hash matches**: Recompute hash of DSAR package, compare to anchored hash
 2. **Timestamp authentic**: Blockchain timestamp is immutable, independent of Halogate
 3. **No tampering**: Any change to package would produce different hash
@@ -502,15 +518,15 @@ For **Right to Erasure (Art. 17)** requests, the flow extends:
 
 ## Regulatory Alignment
 
-| Regulation | Article | How Halogate Addresses |
-|------------|---------|----------------------|
-| **GDPR** | Art. 12 | Transparent, intelligible response within 30 days |
-| **GDPR** | Art. 15 | Complete data access with all processing purposes |
-| **GDPR** | Art. 17 | Crypto-shredding with destruction certificate |
-| **GDPR** | Art. 20 | Machine-readable JSON export for portability |
-| **CCPA** | 1798.100 | 45-day response with 12-month lookback |
-| **LGPD** | Art. 18 | 15-day response for Brazilian subjects |
-| **MiCA** | Various | Wallet-based verification, chain evidence |
+| Regulation | Article  | How Halogate Addresses                            |
+| ---------- | -------- | ------------------------------------------------- |
+| **GDPR**   | Art. 12  | Transparent, intelligible response within 30 days |
+| **GDPR**   | Art. 15  | Complete data access with all processing purposes |
+| **GDPR**   | Art. 17  | Crypto-shredding with destruction certificate     |
+| **GDPR**   | Art. 20  | Machine-readable JSON export for portability      |
+| **CCPA**   | 1798.100 | 45-day response with 12-month lookback            |
+| **LGPD**   | Art. 18  | 15-day response for Brazilian subjects            |
+| **MiCA**   | Various  | Wallet-based verification, chain evidence         |
 
 ---
 
@@ -518,7 +534,8 @@ For **Right to Erasure (Art. 17)** requests, the flow extends:
 
 ### Q: "Why wallet signature instead of email verification?"
 
-**Answer**: Email verification requires collecting *more* PII to verify existing PII - this creates data bloat and additional liability. Wallet signatures are:
+**Answer**: Email verification requires collecting _more_ PII to verify existing PII - this creates data bloat and additional liability. Wallet signatures are:
+
 - Zero additional data collection
 - Cryptographically impossible to spoof
 - Instant verification (no email delay)
@@ -527,6 +544,7 @@ For **Right to Erasure (Art. 17)** requests, the flow extends:
 ### Q: "What if the user lost access to their wallet?"
 
 **Answer**: We support fallback identity verification through:
+
 1. Recovery email + government ID verification (traditional path)
 2. Social recovery if user configured it
 3. Multi-sig wallet recovery proofs
@@ -536,6 +554,7 @@ This is documented in the intake flow and triggers manual review.
 ### Q: "How do you handle data that's literally on-chain and immutable?"
 
 **Answer**: We distinguish between:
+
 - **On-chain PII** (should never exist per our architecture) → If found, this is a design failure by the customer
 - **On-chain transaction data** (public, not PII under GDPR) → Included in DSAR as activity record
 - **Off-chain PII linked to on-chain identity** → This is what we encrypt, shred, and delete
@@ -544,18 +563,20 @@ Our architecture prevents PII from ever being written on-chain. If a customer's 
 
 ### Q: "Why blockchain-anchor the certificate? Isn't a signed PDF enough?"
 
-**Answer**: A signed PDF proves *what we claim happened*. A blockchain anchor proves *when it happened* with a timestamp independent of Halogate. This matters because:
+**Answer**: A signed PDF proves _what we claim happened_. A blockchain anchor proves _when it happened_ with a timestamp independent of Halogate. This matters because:
+
 - Regulators can verify independently
 - We cannot backdate compliance
 - Auditors trust immutable third-party timestamps over self-reported ones
 
 ### Q: "What if the blockchain we anchor to goes down?"
 
-**Answer**: We anchor to Ethereum mainnet (highest security) with Polygon as backup. Both would need to fail simultaneously. The certificate is still valid without the anchor - the anchor is *additional* proof, not the sole proof.
+**Answer**: We anchor to Ethereum mainnet (highest security) with Polygon as backup. Both would need to fail simultaneously. The certificate is still valid without the anchor - the anchor is _additional_ proof, not the sole proof.
 
 ### Q: "How do you prove deletion actually happened?"
 
 **Answer**: Crypto-shredding is mathematically provable:
+
 1. Pre-shred: We can decrypt the data (demonstrated)
 2. Shred: We destroy the encryption key in the HSM
 3. Post-shred: We attempt decryption and it fails
@@ -597,4 +618,4 @@ The data still exists as ciphertext, but without the key, it's indistinguishable
 
 ---
 
-*This is what it means to replace screenshots with cryptographic proof.*
+_This is what it means to replace screenshots with cryptographic proof._

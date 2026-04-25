@@ -6,9 +6,11 @@ description: Digital signature creation, verification, and lifecycle management 
 # Digital Signatures Skill
 
 ## Purpose
+
 Manage digital signatures across compliance workflows — document signing, evidence authentication, policy approvals, audit sign-offs, and blockchain transaction signing. Ensure non-repudiation, integrity, and regulatory compliance with eIDAS, ESIGN Act, and UETA.
 
 ## When to Use
+
 - Building or extending the Digital Signature Hub
 - Implementing document signing workflows (policy approvals, audit sign-offs)
 - Configuring signNow integration for e-signatures
@@ -19,6 +21,7 @@ Manage digital signatures across compliance workflows — document signing, evid
 ## Halogate Signature Architecture
 
 ### Core Files
+
 - **Digital Signature Hub**: `client/src/pages/security/DigitalSignatureHub.tsx`
 - **Legal sign-off workflows**: `server/legalSignoffWorkflows.ts`
 - **Agreements**: `client/src/pages/security/Agreements.tsx`
@@ -26,27 +29,28 @@ Manage digital signatures across compliance workflows — document signing, evid
 
 ## Signature Types
 
-| Type | Standard | Use Case | Legal Weight |
-|------|----------|----------|-------------|
-| **Simple Electronic** | ESIGN, UETA | Internal acknowledgments | Basic |
-| **Advanced Electronic (AES)** | eIDAS Art. 26 | Policy approvals, audit sign-offs | Strong |
-| **Qualified Electronic (QES)** | eIDAS Art. 25 | Regulatory filings, cross-border contracts | Equivalent to handwritten |
-| **Cryptographic (detached)** | PKCS#7, CAdES | Evidence integrity, anchoring certificates | Technical proof |
-| **Blockchain-anchored** | Custom | Compliance attestations | Immutable timestamp + integrity |
+| Type                           | Standard      | Use Case                                   | Legal Weight                    |
+| ------------------------------ | ------------- | ------------------------------------------ | ------------------------------- |
+| **Simple Electronic**          | ESIGN, UETA   | Internal acknowledgments                   | Basic                           |
+| **Advanced Electronic (AES)**  | eIDAS Art. 26 | Policy approvals, audit sign-offs          | Strong                          |
+| **Qualified Electronic (QES)** | eIDAS Art. 25 | Regulatory filings, cross-border contracts | Equivalent to handwritten       |
+| **Cryptographic (detached)**   | PKCS#7, CAdES | Evidence integrity, anchoring certificates | Technical proof                 |
+| **Blockchain-anchored**        | Custom        | Compliance attestations                    | Immutable timestamp + integrity |
 
 ## Signature Algorithms
 
-| Algorithm | Key Type | Use Case | Standard |
-|-----------|----------|----------|----------|
-| ECDSA P-256 | Asymmetric | Document signing, API auth | FIPS 186-5 |
-| Ed25519 | Asymmetric | High-performance signing | RFC 8032 |
-| ECDSA secp256k1 | Asymmetric | Bitcoin transactions | SEC 2 |
-| RSA-PSS 2048+ | Asymmetric | Legacy system compatibility | FIPS 186-5 |
-| HMAC-SHA-256 | Symmetric | API request signing, webhooks | RFC 2104 |
+| Algorithm       | Key Type   | Use Case                      | Standard   |
+| --------------- | ---------- | ----------------------------- | ---------- |
+| ECDSA P-256     | Asymmetric | Document signing, API auth    | FIPS 186-5 |
+| Ed25519         | Asymmetric | High-performance signing      | RFC 8032   |
+| ECDSA secp256k1 | Asymmetric | Bitcoin transactions          | SEC 2      |
+| RSA-PSS 2048+   | Asymmetric | Legacy system compatibility   | FIPS 186-5 |
+| HMAC-SHA-256    | Symmetric  | API request signing, webhooks | RFC 2104   |
 
 ## Signing Workflows
 
 ### Policy Approval Signing
+
 ```
 1. Policy document finalized (draft → review)
 2. Approval workflow triggered
@@ -59,6 +63,7 @@ Manage digital signatures across compliance workflows — document signing, evid
 ```
 
 ### Audit Evidence Signing
+
 ```
 1. Evidence collected (screenshot, config, log)
 2. SHA-256 hash computed
@@ -70,6 +75,7 @@ Manage digital signatures across compliance workflows — document signing, evid
 ```
 
 ### Legal Document Signing (signNow)
+
 ```
 1. Document uploaded to Halogate
 2. signNow envelope created via API
@@ -82,6 +88,7 @@ Manage digital signatures across compliance workflows — document signing, evid
 ```
 
 ### Multi-Party Signing Ceremony (Key Ceremonies)
+
 ```
 1. Ceremony scheduled with required participants
 2. Each participant generates key share
@@ -94,6 +101,7 @@ Manage digital signatures across compliance workflows — document signing, evid
 ## Signature Verification
 
 ### Document Verification
+
 ```
 Input: document, signature, signer_public_key
 
@@ -106,6 +114,7 @@ Input: document, signature, signer_public_key
 ```
 
 ### Anchoring Certificate Verification
+
 ```
 Input: evidence, merkle_proof, bitcoin_txid
 
@@ -119,13 +128,16 @@ Input: evidence, merkle_proof, bitcoin_txid
 ## eIDAS Compliance Requirements
 
 ### Advanced Electronic Signature (Art. 26)
+
 - [ ] Uniquely linked to the signatory
 - [ ] Capable of identifying the signatory
 - [ ] Created using data under signatory's sole control
 - [ ] Linked to data in such a way that any change is detectable
 
 ### Qualified Electronic Signature (Art. 25)
+
 All AES requirements plus:
+
 - [ ] Created by a qualified signature creation device (QSCD)
 - [ ] Based on a qualified certificate issued by a qualified trust service provider
 - [ ] Legal effect equivalent to handwritten signature across all EU member states
@@ -143,6 +155,7 @@ Verification         → Anyone can replay chain independently
 ```
 
 ## Integration Points
+
 - **signNow**: E-signature platform (sandbox mode configured)
 - **Bitcoin Anchoring**: Signed document hashes feed into Merkle trees
 - **Document Version Control**: Signatures linked to document versions
@@ -151,6 +164,7 @@ Verification         → Anyone can replay chain independently
 - **Key Management**: Signing keys managed via crypto-key-management skill
 
 ## Halogate-Specific Notes
+
 - signNow integration in sandbox/mock mode (see `server/config/envValidation.ts`)
 - Document hashes feed into the Bitcoin anchoring pipeline automatically
 - All signing events logged to immutable audit trail

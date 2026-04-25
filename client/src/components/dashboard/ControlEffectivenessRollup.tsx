@@ -24,7 +24,10 @@ function StackedBar({ category }: { category: CategoryEffectiveness }) {
   const ineffectivePct = (category.ineffective / category.total) * 100;
 
   return (
-    <div className="space-y-1.5" data-testid={`effectiveness-category-${category.name.toLowerCase()}`}>
+    <div
+      className="space-y-1.5"
+      data-testid={`effectiveness-category-${category.name.toLowerCase()}`}
+    >
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-medium">{category.name}</span>
         <span className="text-xs text-muted-foreground">{category.total} controls</span>
@@ -116,8 +119,8 @@ export function ControlEffectivenessRollup() {
                 data.overallEffectiveness >= 70
                   ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                   : data.overallEffectiveness >= 50
-                  ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                  : "bg-red-500/10 text-red-600 dark:text-red-400"
+                    ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                    : "bg-red-500/10 text-red-600 dark:text-red-400"
               }`}
             >
               {data.overallEffectiveness}% Effective

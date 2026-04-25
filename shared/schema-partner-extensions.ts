@@ -63,7 +63,9 @@ export const onboardingTaskStatusEnum = pgEnum("onboarding_task_status", [
 // ============================================================================
 
 export const partnerMdfRequests = pgTable("mdf_requests", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  id: varchar("id")
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   partnerId: varchar("partner_id", { length: 255 }).notNull(),
   partnerCode: varchar("partner_code", { length: 50 }).notNull(),
 
@@ -115,7 +117,9 @@ export const partnerMdfRequests = pgTable("mdf_requests", {
 // ============================================================================
 
 export const partnerOnboardingStatus = pgTable("partner_onboarding_status", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  id: varchar("id")
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   partnerId: varchar("partner_id", { length: 255 }).notNull().unique(),
 
   // Automation Steps Completed
@@ -145,7 +149,9 @@ export const partnerOnboardingStatus = pgTable("partner_onboarding_status", {
 });
 
 export const partnerOnboardingTasks = pgTable("partner_onboarding_tasks", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  id: varchar("id")
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   partnerId: varchar("partner_id", { length: 255 }).notNull(),
 
   taskTitle: varchar("task_title", { length: 255 }).notNull(),
@@ -177,7 +183,9 @@ ALTER TABLE org_profiles ADD COLUMN demo_scenario demo_scenario;
 */
 
 export const demoEnvironments = pgTable("demo_environments", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  id: varchar("id")
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   orgProfileId: varchar("org_profile_id", { length: 255 }).notNull().unique(),
   partnerId: varchar("partner_id", { length: 255 }).notNull(),
   partnerCode: varchar("partner_code", { length: 50 }).notNull(),
@@ -194,17 +202,23 @@ export const demoEnvironments = pgTable("demo_environments", {
   // Demo Analytics
   viewCount: integer("view_count").default(0),
   totalTimeSpentSeconds: integer("total_time_spent_seconds").default(0),
-  featuresAccessed: jsonb("features_accessed").$type<string[]>().default(sql`'[]'`),
+  featuresAccessed: jsonb("features_accessed")
+    .$type<string[]>()
+    .default(sql`'[]'`),
 
   // Sharing
-  sharedWithEmails: jsonb("shared_with_emails").$type<string[]>().default(sql`'[]'`),
+  sharedWithEmails: jsonb("shared_with_emails")
+    .$type<string[]>()
+    .default(sql`'[]'`),
 
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const demoAccessShares = pgTable("demo_access_shares", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  id: varchar("id")
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   demoEnvironmentId: varchar("demo_environment_id", { length: 255 }).notNull(),
   partnerId: varchar("partner_id", { length: 255 }).notNull(),
 
@@ -222,7 +236,9 @@ export const demoAccessShares = pgTable("demo_access_shares", {
   // Usage Tracking
   pageViews: integer("page_views").default(0),
   timeSpentSeconds: integer("time_spent_seconds").default(0),
-  featuresViewed: jsonb("features_viewed").$type<string[]>().default(sql`'[]'`),
+  featuresViewed: jsonb("features_viewed")
+    .$type<string[]>()
+    .default(sql`'[]'`),
 
   // Message from partner
   customMessage: text("custom_message"),
@@ -236,7 +252,9 @@ export const demoAccessShares = pgTable("demo_access_shares", {
 // ============================================================================
 
 export const partnerEmailLog = pgTable("partner_email_log", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  id: varchar("id")
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   partnerId: varchar("partner_id", { length: 255 }).notNull(),
 
   emailType: varchar("email_type", { length: 100 }).notNull(),

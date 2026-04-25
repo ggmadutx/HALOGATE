@@ -4,7 +4,7 @@
 **Effective Date:** February 1, 2026  
 **Last Reviewed:** February 5, 2026  
 **Policy Owner:** Geoffrey Madu Jr., Founder/CEO  
-**Classification:** Internal  
+**Classification:** Internal
 
 ---
 
@@ -15,6 +15,7 @@ This policy establishes secure software development practices to ensure security
 ## 2. Scope
 
 This policy applies to:
+
 - All software developed by Halogate
 - All development, staging, and production environments
 - All developers and contributors
@@ -39,11 +40,11 @@ This policy applies to:
 
 ### 4.1 Environment Separation
 
-| Environment | Purpose | Data |
-|-------------|---------|------|
-| Development | Active development | Synthetic only |
-| Staging | Pre-production testing | Anonymized |
-| Production | Live service | Real customer data |
+| Environment | Purpose                | Data               |
+| ----------- | ---------------------- | ------------------ |
+| Development | Active development     | Synthetic only     |
+| Staging     | Pre-production testing | Anonymized         |
+| Production  | Live service           | Real customer data |
 
 ### 4.2 Environment Requirements
 
@@ -56,18 +57,18 @@ This policy applies to:
 
 ### 5.1 OWASP Top 10 Mitigations
 
-| Risk | Mitigation |
-|------|------------|
-| Injection | Parameterized queries, ORM usage |
-| Broken Authentication | MFA, secure session management |
-| Sensitive Data Exposure | Encryption, data classification |
-| XML External Entities | Disable external entities |
-| Broken Access Control | RBAC, tenant isolation |
+| Risk                      | Mitigation                          |
+| ------------------------- | ----------------------------------- |
+| Injection                 | Parameterized queries, ORM usage    |
+| Broken Authentication     | MFA, secure session management      |
+| Sensitive Data Exposure   | Encryption, data classification     |
+| XML External Entities     | Disable external entities           |
+| Broken Access Control     | RBAC, tenant isolation              |
 | Security Misconfiguration | Hardened defaults, security headers |
-| Cross-Site Scripting | Output encoding, CSP |
-| Insecure Deserialization | Input validation, type checking |
-| Vulnerable Components | Dependency scanning |
-| Insufficient Logging | Comprehensive audit logging |
+| Cross-Site Scripting      | Output encoding, CSP                |
+| Insecure Deserialization  | Input validation, type checking     |
+| Vulnerable Components     | Dependency scanning                 |
+| Insufficient Logging      | Comprehensive audit logging         |
 
 ### 5.2 Required Practices
 
@@ -91,12 +92,12 @@ This policy applies to:
 
 ### 6.1 Review Requirements
 
-| Change Type | Review Required |
-|-------------|----------------|
-| All code changes | Peer review |
-| Security-sensitive | Security review |
-| Database changes | Database + security review |
-| Authentication/authorization | Security review mandatory |
+| Change Type                  | Review Required            |
+| ---------------------------- | -------------------------- |
+| All code changes             | Peer review                |
+| Security-sensitive           | Security review            |
+| Database changes             | Database + security review |
+| Authentication/authorization | Security review mandatory  |
 
 ### 6.2 Security Review Checklist
 
@@ -119,20 +120,20 @@ This policy applies to:
 
 ### 7.2 Vulnerability Scanning
 
-| Scan Type | Frequency | Tool |
-|-----------|-----------|------|
-| Dependency audit | Weekly | npm audit |
-| SAST | On commit | Automated |
-| Container scan | On build | Automated |
+| Scan Type        | Frequency | Tool      |
+| ---------------- | --------- | --------- |
+| Dependency audit | Weekly    | npm audit |
+| SAST             | On commit | Automated |
+| Container scan   | On build  | Automated |
 
 ### 7.3 Vulnerability SLAs
 
 | Severity | Remediation SLA |
-|----------|----------------|
-| Critical | 24 hours |
-| High | 7 days |
-| Medium | 30 days |
-| Low | 90 days |
+| -------- | --------------- |
+| Critical | 24 hours        |
+| High     | 7 days          |
+| Medium   | 30 days         |
+| Low      | 90 days         |
 
 ## 8. Secrets Management
 
@@ -145,23 +146,23 @@ This policy applies to:
 
 ### 8.2 Secret Types and Handling
 
-| Type | Storage | Rotation |
-|------|---------|----------|
-| API keys | Secrets manager | 90 days |
-| Database credentials | Environment variables | 90 days |
-| Encryption keys | KMS | Annual |
-| Service tokens | Secrets manager | 90 days |
+| Type                 | Storage               | Rotation |
+| -------------------- | --------------------- | -------- |
+| API keys             | Secrets manager       | 90 days  |
+| Database credentials | Environment variables | 90 days  |
+| Encryption keys      | KMS                   | Annual   |
+| Service tokens       | Secrets manager       | 90 days  |
 
 ## 9. Testing
 
 ### 9.1 Security Testing Requirements
 
-| Test Type | When | Scope |
-|-----------|------|-------|
-| Unit tests | Every commit | All code |
-| Integration tests | Every PR | API boundaries |
-| Security tests | Every PR | Auth, authz, input validation |
-| Penetration test | Annually | Full application |
+| Test Type         | When         | Scope                         |
+| ----------------- | ------------ | ----------------------------- |
+| Unit tests        | Every commit | All code                      |
+| Integration tests | Every PR     | API boundaries                |
+| Security tests    | Every PR     | Auth, authz, input validation |
+| Penetration test  | Annually     | Full application              |
 
 ### 9.2 Test Environment
 
@@ -205,6 +206,6 @@ This policy applies to:
 
 **Approval:**
 
-| Name | Title | Signature | Date |
-|------|-------|-----------|------|
+| Name              | Title       | Signature             | Date             |
+| ----------------- | ----------- | --------------------- | ---------------- |
 | Geoffrey Madu Jr. | Founder/CEO | /s/ Geoffrey Madu Jr. | February 1, 2026 |

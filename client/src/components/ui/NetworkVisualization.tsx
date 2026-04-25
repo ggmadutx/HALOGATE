@@ -98,10 +98,12 @@ export function NetworkVisualization({ className = "" }: { className?: string })
       })}
 
       <style>{`
-        ${connections.slice(0, 2).map((conn, i) => {
-          const from = nodes[conn.from];
-          const to = nodes[conn.to];
-          return `
+        ${connections
+          .slice(0, 2)
+          .map((conn, i) => {
+            const from = nodes[conn.from];
+            const to = nodes[conn.to];
+            return `
             @keyframes movePacket${i} {
               0% { left: ${from.x}%; top: ${from.y}%; opacity: 0; }
               15% { opacity: 0.6; }
@@ -109,7 +111,8 @@ export function NetworkVisualization({ className = "" }: { className?: string })
               100% { left: ${to.x}%; top: ${to.y}%; opacity: 0; }
             }
           `;
-        }).join('\n')}
+          })
+          .join("\n")}
       `}</style>
     </div>
   );

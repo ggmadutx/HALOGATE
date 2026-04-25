@@ -8,7 +8,7 @@ import {
   detectPiiTypes,
   getSeverityLevel,
   validateNoLeakage,
-} from '../lib/piiMasking';
+} from "../lib/piiMasking";
 
 export type { PIIPattern };
 
@@ -99,7 +99,7 @@ class PIIProtectionService {
           table: source.includes("TABLE:") ? source.split("TABLE:")[1] : "unknown",
           severity,
           detectedPatterns,
-          metadata: { timestamp, node: process.env.NODE_ID || "NG-LAGOS-01" }
+          metadata: { timestamp, node: process.env.NODE_ID || "NG-LAGOS-01" },
         });
       }
     }
@@ -111,10 +111,7 @@ class PIIProtectionService {
     return maskPii(data);
   }
 
-  public maskObject<T extends Record<string, unknown>>(
-    obj: T,
-    depth: number = 0
-  ): T {
+  public maskObject<T extends Record<string, unknown>>(obj: T, depth: number = 0): T {
     return maskPiiInObject(obj, depth);
   }
 
@@ -140,7 +137,7 @@ class PIIProtectionService {
 
   public maskForLogging(
     data: unknown,
-    context?: { source?: string; organizationId?: string; userId?: string }
+    context?: { source?: string; organizationId?: string; userId?: string },
   ): string {
     const stringData = typeof data === "string" ? data : JSON.stringify(data);
     const result = this.scan(stringData, context?.source);
@@ -162,7 +159,7 @@ class PIIProtectionService {
 
   public createSafeLogger(
     baseLogger: { log: (...args: unknown[]) => void },
-    source: string
+    source: string,
   ): { log: (...args: unknown[]) => void } {
     return {
       log: (...args: unknown[]) => {
@@ -190,15 +187,17 @@ class PIIProtectionService {
    */
   public async scanByEmail(orgId: string, email: string): Promise<any[]> {
     const { logger } = await import("../logger");
-    logger.info(`[PIIProtectionService] Auto-Discovery run started for [${email}] in Org [${orgId}]`);
-    
-    // 2026 Simulation: In production, this would query the Data Inventory 
+    logger.info(
+      `[PIIProtectionService] Auto-Discovery run started for [${email}] in Org [${orgId}]`,
+    );
+
+    // 2026 Simulation: In production, this would query the Data Inventory
     // and execute targeted SQL scans on columns tagged with 'contains_pii'.
     return [
       { table: "users", found: true, count: 1, type: "identity" },
       { table: "audit_logs", found: true, count: 15, type: "activity" },
       { table: "consent_records", found: true, count: 3, type: "legal" },
-      { table: "marketing_subscribers", found: true, count: 1, type: "preferences" }
+      { table: "marketing_subscribers", found: true, count: 1, type: "preferences" },
     ];
   }
 

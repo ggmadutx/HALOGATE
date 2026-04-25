@@ -31,10 +31,14 @@ export async function seedMicaModulesData(): Promise<void> {
         assetType: "utility_token",
         version: "2.1",
         status: "published",
-        riskDisclosures: "Market volatility risk, regulatory risk, technology risk, liquidity risk. Token value may fluctuate significantly.",
-        technologyDescription: "ERC-20 token on Ethereum mainnet with cross-chain bridge to Polygon. Smart contract audited by CertiK.",
-        rightsAndObligations: "Token holders gain access to platform governance voting and premium compliance features.",
-        issuerInformation: "Halogate Technologies Ltd, registered in EU under MiCA framework. LEI: 529900T8BM49AXXJ5Z12",
+        riskDisclosures:
+          "Market volatility risk, regulatory risk, technology risk, liquidity risk. Token value may fluctuate significantly.",
+        technologyDescription:
+          "ERC-20 token on Ethereum mainnet with cross-chain bridge to Polygon. Smart contract audited by CertiK.",
+        rightsAndObligations:
+          "Token holders gain access to platform governance voting and premium compliance features.",
+        issuerInformation:
+          "Halogate Technologies Ltd, registered in EU under MiCA framework. LEI: 529900T8BM49AXXJ5Z12",
         approvedBy: "Chief Compliance Officer",
         approvedAt: sixtyDaysAgo,
         publishedAt: thirtyDaysAgo,
@@ -46,10 +50,14 @@ export async function seedMicaModulesData(): Promise<void> {
         assetType: "e_money_token",
         version: "1.3",
         status: "published",
-        riskDisclosures: "Redemption risk, reserve adequacy risk, operational risk. Pegged 1:1 to EUR.",
-        technologyDescription: "ERC-20 compliant e-money token backed by EUR reserves held in segregated accounts.",
-        rightsAndObligations: "Holders have right to redeem at par value. Monthly reserve attestation reports published.",
-        issuerInformation: "Halogate Payments AG, licensed EMI under MiCA Title IV. Supervised by BaFin.",
+        riskDisclosures:
+          "Redemption risk, reserve adequacy risk, operational risk. Pegged 1:1 to EUR.",
+        technologyDescription:
+          "ERC-20 compliant e-money token backed by EUR reserves held in segregated accounts.",
+        rightsAndObligations:
+          "Holders have right to redeem at par value. Monthly reserve attestation reports published.",
+        issuerInformation:
+          "Halogate Payments AG, licensed EMI under MiCA Title IV. Supervised by BaFin.",
         approvedBy: "Regulatory Affairs Director",
         approvedAt: ninetyDaysAgo,
         publishedAt: sixtyDaysAgo,
@@ -61,10 +69,14 @@ export async function seedMicaModulesData(): Promise<void> {
         assetType: "asset_referenced_token",
         version: "1.0",
         status: "approved",
-        riskDisclosures: "Gold price volatility, custodian risk, redemption delays possible during market stress.",
-        technologyDescription: "Asset-referenced token backed by allocated gold bars stored in Swiss vaults. Real-time proof of reserves.",
-        rightsAndObligations: "Each token represents 1/1000th troy ounce of gold. Quarterly independent audit of reserves.",
-        issuerInformation: "Halogate Asset Management SA, Luxembourg. Authorized under MiCA Title III.",
+        riskDisclosures:
+          "Gold price volatility, custodian risk, redemption delays possible during market stress.",
+        technologyDescription:
+          "Asset-referenced token backed by allocated gold bars stored in Swiss vaults. Real-time proof of reserves.",
+        rightsAndObligations:
+          "Each token represents 1/1000th troy ounce of gold. Quarterly independent audit of reserves.",
+        issuerInformation:
+          "Halogate Asset Management SA, Luxembourg. Authorized under MiCA Title III.",
         approvedBy: "Board of Directors",
         approvedAt: thirtyDaysAgo,
         nextReviewDate: oneYearFromNow,
@@ -75,10 +87,14 @@ export async function seedMicaModulesData(): Promise<void> {
         assetType: "utility_token",
         version: "1.2",
         status: "approved",
-        riskDisclosures: "Governance participation risk, smart contract risk, regulatory classification risk.",
-        technologyDescription: "Governance token for decentralized compliance protocol. Built on Polygon with Snapshot voting.",
-        rightsAndObligations: "Token provides voting rights on protocol upgrades and treasury allocation proposals.",
-        issuerInformation: "Halogate DAO Foundation, Cayman Islands. MiCA whitepaper filed with ESMA.",
+        riskDisclosures:
+          "Governance participation risk, smart contract risk, regulatory classification risk.",
+        technologyDescription:
+          "Governance token for decentralized compliance protocol. Built on Polygon with Snapshot voting.",
+        rightsAndObligations:
+          "Token provides voting rights on protocol upgrades and treasury allocation proposals.",
+        issuerInformation:
+          "Halogate DAO Foundation, Cayman Islands. MiCA whitepaper filed with ESMA.",
         approvedBy: "Legal Counsel",
         approvedAt: thirtyDaysAgo,
         nextReviewDate: oneYearFromNow,
@@ -90,8 +106,10 @@ export async function seedMicaModulesData(): Promise<void> {
         version: "0.9",
         status: "under_review",
         riskDisclosures: "Draft - pending risk assessment completion.",
-        technologyDescription: "Privacy-preserving utility token using ZK-proofs for compliant anonymous transactions.",
-        rightsAndObligations: "Access to privacy-enhanced compliance tools and zero-knowledge audit services.",
+        technologyDescription:
+          "Privacy-preserving utility token using ZK-proofs for compliant anonymous transactions.",
+        rightsAndObligations:
+          "Access to privacy-enhanced compliance tools and zero-knowledge audit services.",
         issuerInformation: "Halogate Privacy Labs GmbH, Berlin.",
         nextReviewDate: sixMonthsFromNow,
       },
@@ -102,7 +120,8 @@ export async function seedMicaModulesData(): Promise<void> {
         version: "0.1",
         status: "draft",
         riskDisclosures: "Early draft - comprehensive risk disclosures to be developed.",
-        technologyDescription: "Multi-asset referenced token tracking a diversified basket of EU government bonds.",
+        technologyDescription:
+          "Multi-asset referenced token tracking a diversified basket of EU government bonds.",
         issuerInformation: "Halogate Capital Markets, pending registration.",
         nextReviewDate: oneYearFromNow,
       },
@@ -337,7 +356,9 @@ export async function seedMicaModulesData(): Promise<void> {
       },
     ]);
 
-    logger.info("[MiCA Modules Seed] Successfully seeded MiCA compliance module data: 6 whitepapers, 8 reserve assets, 5 client funds, 6 market abuse monitors");
+    logger.info(
+      "[MiCA Modules Seed] Successfully seeded MiCA compliance module data: 6 whitepapers, 8 reserve assets, 5 client funds, 6 market abuse monitors",
+    );
   } catch (error) {
     logger.error("[MiCA Modules Seed] Error seeding MiCA modules data:", error);
   }

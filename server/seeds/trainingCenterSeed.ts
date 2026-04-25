@@ -1,6 +1,6 @@
 /**
  * Training Center Seed Data
- * 
+ *
  * Comprehensive training courses for blockchain/crypto compliance
  * Covers GDPR, MiCA, DORA, DPO training, incident response, and more
  */
@@ -53,7 +53,8 @@ const trainingCourses: TrainingCourse[] = [
   // ============================================
   {
     title: "GDPR Fundamentals",
-    description: "Master the essential principles of the General Data Protection Regulation including data subject rights, lawful bases for processing, and cross-border data transfers.",
+    description:
+      "Master the essential principles of the General Data Protection Regulation including data subject rights, lawful bases for processing, and cross-border data transfers.",
     category: "Privacy Regulations",
     difficultyLevel: "beginner",
     durationMinutes: 90,
@@ -63,7 +64,8 @@ const trainingCourses: TrainingCourse[] = [
       {
         id: `gdpr-fundamentals-${nanoid(8)}`,
         title: "GDPR Principles & Scope",
-        description: "Understanding the core principles of data protection and GDPR territorial scope",
+        description:
+          "Understanding the core principles of data protection and GDPR territorial scope",
         content: `# GDPR Principles & Scope
 
 ## Introduction to GDPR
@@ -94,15 +96,17 @@ For blockchain companies, GDPR creates unique challenges around immutability ver
         certificationAvailable: false,
         questions: [
           {
-            question: "Which of the following is NOT one of the seven key principles of GDPR under Article 5?",
+            question:
+              "Which of the following is NOT one of the seven key principles of GDPR under Article 5?",
             options: [
               { id: "a", text: "Purpose Limitation" },
               { id: "b", text: "Data Minimization" },
               { id: "c", text: "Profit Maximization" },
-              { id: "d", text: "Accountability" }
+              { id: "d", text: "Accountability" },
             ],
             correctOptionId: "c",
-            explanation: "Profit Maximization is not a GDPR principle. The seven principles are: Lawfulness/Fairness/Transparency, Purpose Limitation, Data Minimization, Accuracy, Storage Limitation, Integrity/Confidentiality, and Accountability."
+            explanation:
+              "Profit Maximization is not a GDPR principle. The seven principles are: Lawfulness/Fairness/Transparency, Purpose Limitation, Data Minimization, Accuracy, Storage Limitation, Integrity/Confidentiality, and Accountability.",
           },
           {
             question: "When did GDPR come into effect?",
@@ -110,10 +114,11 @@ For blockchain companies, GDPR creates unique challenges around immutability ver
               { id: "a", text: "January 1, 2016" },
               { id: "b", text: "May 25, 2018" },
               { id: "c", text: "December 31, 2019" },
-              { id: "d", text: "March 15, 2020" }
+              { id: "d", text: "March 15, 2020" },
             ],
             correctOptionId: "b",
-            explanation: "GDPR came into effect on May 25, 2018, after a two-year transition period following its adoption in April 2016."
+            explanation:
+              "GDPR came into effect on May 25, 2018, after a two-year transition period following its adoption in April 2016.",
           },
           {
             question: "GDPR applies to organizations outside the EU if they:",
@@ -121,12 +126,13 @@ For blockchain companies, GDPR creates unique challenges around immutability ver
               { id: "a", text: "Have more than 250 employees" },
               { id: "b", text: "Process data of any person worldwide" },
               { id: "c", text: "Offer goods/services to EU residents or monitor their behavior" },
-              { id: "d", text: "Have any EU citizen as an employee" }
+              { id: "d", text: "Have any EU citizen as an employee" },
             ],
             correctOptionId: "c",
-            explanation: "Under Article 3 (Territorial Scope), GDPR applies to non-EU organizations that offer goods/services to EU residents or monitor their behavior."
-          }
-        ]
+            explanation:
+              "Under Article 3 (Territorial Scope), GDPR applies to non-EU organizations that offer goods/services to EU residents or monitor their behavior.",
+          },
+        ],
       },
       {
         id: `gdpr-rights-${nanoid(8)}`,
@@ -170,15 +176,17 @@ Controllers must respond to DSAR requests within **30 days** (extendable by 60 d
         certificationAvailable: false,
         questions: [
           {
-            question: "How long does an organization have to respond to a Data Subject Access Request (DSAR)?",
+            question:
+              "How long does an organization have to respond to a Data Subject Access Request (DSAR)?",
             options: [
               { id: "a", text: "7 days" },
               { id: "b", text: "14 days" },
               { id: "c", text: "30 days" },
-              { id: "d", text: "90 days" }
+              { id: "d", text: "90 days" },
             ],
             correctOptionId: "c",
-            explanation: "Organizations must respond to DSARs within 30 days. This can be extended by an additional 60 days for complex requests, but the data subject must be informed of the extension within the first 30 days."
+            explanation:
+              "Organizations must respond to DSARs within 30 days. This can be extended by an additional 60 days for complex requests, but the data subject must be informed of the extension within the first 30 days.",
           },
           {
             question: "Which right is also known as the 'right to be forgotten'?",
@@ -186,10 +194,11 @@ Controllers must respond to DSAR requests within **30 days** (extendable by 60 d
               { id: "a", text: "Right to Access" },
               { id: "b", text: "Right to Erasure" },
               { id: "c", text: "Right to Portability" },
-              { id: "d", text: "Right to Rectification" }
+              { id: "d", text: "Right to Rectification" },
             ],
             correctOptionId: "b",
-            explanation: "The Right to Erasure (Article 17) is commonly referred to as the 'right to be forgotten', allowing individuals to request deletion of their personal data under certain circumstances."
+            explanation:
+              "The Right to Erasure (Article 17) is commonly referred to as the 'right to be forgotten', allowing individuals to request deletion of their personal data under certain circumstances.",
           },
           {
             question: "The Right to Data Portability allows individuals to:",
@@ -197,12 +206,13 @@ Controllers must respond to DSAR requests within **30 days** (extendable by 60 d
               { id: "a", text: "Delete all their data permanently" },
               { id: "b", text: "Prevent any processing of their data" },
               { id: "c", text: "Obtain and reuse their data across different services" },
-              { id: "d", text: "Correct inaccurate information" }
+              { id: "d", text: "Correct inaccurate information" },
             ],
             correctOptionId: "c",
-            explanation: "The Right to Data Portability (Article 20) enables individuals to receive their personal data in a structured, commonly used format and transfer it to another controller."
-          }
-        ]
+            explanation:
+              "The Right to Data Portability (Article 20) enables individuals to receive their personal data in a structured, commonly used format and transfer it to another controller.",
+          },
+        ],
       },
       {
         id: `gdpr-legal-basis-${nanoid(8)}`,
@@ -259,21 +269,24 @@ Additional protections for sensitive data including:
               { id: "a", text: "4" },
               { id: "b", text: "5" },
               { id: "c", text: "6" },
-              { id: "d", text: "8" }
+              { id: "d", text: "8" },
             ],
             correctOptionId: "c",
-            explanation: "GDPR Article 6 defines six lawful bases for processing: Consent, Contract, Legal Obligation, Vital Interests, Public Task, and Legitimate Interests."
+            explanation:
+              "GDPR Article 6 defines six lawful bases for processing: Consent, Contract, Legal Obligation, Vital Interests, Public Task, and Legitimate Interests.",
           },
           {
-            question: "Which lawful basis requires a balancing test between the controller's interests and the individual's rights?",
+            question:
+              "Which lawful basis requires a balancing test between the controller's interests and the individual's rights?",
             options: [
               { id: "a", text: "Consent" },
               { id: "b", text: "Contract" },
               { id: "c", text: "Legal Obligation" },
-              { id: "d", text: "Legitimate Interests" }
+              { id: "d", text: "Legitimate Interests" },
             ],
             correctOptionId: "d",
-            explanation: "Legitimate Interests requires a Legitimate Interest Assessment (LIA) that balances the controller's interests against the individual's rights and freedoms."
+            explanation:
+              "Legitimate Interests requires a Legitimate Interest Assessment (LIA) that balances the controller's interests against the individual's rights and freedoms.",
           },
           {
             question: "What is a key requirement for consent to be valid under GDPR?",
@@ -281,14 +294,15 @@ Additional protections for sensitive data including:
               { id: "a", text: "It must be obtained through a phone call" },
               { id: "b", text: "It must be freely given, specific, informed, and unambiguous" },
               { id: "c", text: "It must be obtained from a legal representative" },
-              { id: "d", text: "It cannot be withdrawn once given" }
+              { id: "d", text: "It cannot be withdrawn once given" },
             ],
             correctOptionId: "b",
-            explanation: "Under GDPR, consent must be freely given, specific, informed, and unambiguous. It must also be as easy to withdraw as it was to give."
-          }
-        ]
-      }
-    ]
+            explanation:
+              "Under GDPR, consent must be freely given, specific, informed, and unambiguous. It must also be as easy to withdraw as it was to give.",
+          },
+        ],
+      },
+    ],
   },
 
   // ============================================
@@ -296,7 +310,8 @@ Additional protections for sensitive data including:
   // ============================================
   {
     title: "MiCA Compliance Training",
-    description: "Comprehensive training on the Markets in Crypto-Assets Regulation covering licensing requirements, operational standards, and consumer protection measures for crypto asset service providers.",
+    description:
+      "Comprehensive training on the Markets in Crypto-Assets Regulation covering licensing requirements, operational standards, and consumer protection measures for crypto asset service providers.",
     category: "Crypto Regulations",
     difficultyLevel: "intermediate",
     durationMinutes: 120,
@@ -341,15 +356,17 @@ MiCA applies to:
         certificationAvailable: false,
         questions: [
           {
-            question: "When did MiCA become fully applicable to all Crypto-Asset Service Providers (CASPs)?",
+            question:
+              "When did MiCA become fully applicable to all Crypto-Asset Service Providers (CASPs)?",
             options: [
               { id: "a", text: "January 1, 2024" },
               { id: "b", text: "June 30, 2024" },
               { id: "c", text: "December 30, 2024" },
-              { id: "d", text: "March 15, 2025" }
+              { id: "d", text: "March 15, 2025" },
             ],
             correctOptionId: "c",
-            explanation: "MiCA became fully applicable to all CASPs on December 30, 2024. Earlier provisions for ARTs and EMTs came into effect on June 30, 2024."
+            explanation:
+              "MiCA became fully applicable to all CASPs on December 30, 2024. Earlier provisions for ARTs and EMTs came into effect on June 30, 2024.",
           },
           {
             question: "Which of the following is NOT covered by MiCA?",
@@ -357,10 +374,11 @@ MiCA applies to:
               { id: "a", text: "Crypto-Asset Service Providers" },
               { id: "b", text: "Asset-Referenced Tokens" },
               { id: "c", text: "Truly unique NFTs" },
-              { id: "d", text: "E-Money Tokens" }
+              { id: "d", text: "E-Money Tokens" },
             ],
             correctOptionId: "c",
-            explanation: "Truly unique NFTs are excluded from MiCA's scope. However, fractional NFTs or NFTs issued in large series may fall under MiCA regulation."
+            explanation:
+              "Truly unique NFTs are excluded from MiCA's scope. However, fractional NFTs or NFTs issued in large series may fall under MiCA regulation.",
           },
           {
             question: "What is one of MiCA's primary objectives?",
@@ -368,12 +386,13 @@ MiCA applies to:
               { id: "a", text: "Eliminating all crypto-asset trading in the EU" },
               { id: "b", text: "Consumer protection and market integrity" },
               { id: "c", text: "Replacing traditional banking with crypto" },
-              { id: "d", text: "Mandating Bitcoin as legal tender" }
+              { id: "d", text: "Mandating Bitcoin as legal tender" },
             ],
             correctOptionId: "b",
-            explanation: "MiCA's key objectives include consumer protection, market integrity, financial stability, and fostering innovation with regulatory clarity."
-          }
-        ]
+            explanation:
+              "MiCA's key objectives include consumer protection, market integrity, financial stability, and fostering innovation with regulatory clarity.",
+          },
+        ],
       },
       {
         id: `mica-casp-${nanoid(8)}`,
@@ -419,15 +438,17 @@ Authorized CASPs can operate across all EU member states with a single license.`
         certificationAvailable: false,
         questions: [
           {
-            question: "What is the minimum capital requirement for a CASP operating a trading platform under MiCA?",
+            question:
+              "What is the minimum capital requirement for a CASP operating a trading platform under MiCA?",
             options: [
               { id: "a", text: "€50,000" },
               { id: "b", text: "€100,000" },
               { id: "c", text: "€150,000" },
-              { id: "d", text: "€500,000" }
+              { id: "d", text: "€500,000" },
             ],
             correctOptionId: "c",
-            explanation: "CASPs operating trading platforms must maintain a minimum capital of €150,000 under MiCA requirements."
+            explanation:
+              "CASPs operating trading platforms must maintain a minimum capital of €150,000 under MiCA requirements.",
           },
           {
             question: "How many types of crypto-asset services are defined under MiCA?",
@@ -435,23 +456,28 @@ Authorized CASPs can operate across all EU member states with a single license.`
               { id: "a", text: "5" },
               { id: "b", text: "7" },
               { id: "c", text: "9" },
-              { id: "d", text: "12" }
+              { id: "d", text: "12" },
             ],
             correctOptionId: "c",
-            explanation: "MiCA defines 9 types of crypto-asset services: custody, trading platforms, exchange, order execution, placing, reception/transmission, advice, portfolio management, and transfer services."
+            explanation:
+              "MiCA defines 9 types of crypto-asset services: custody, trading platforms, exchange, order execution, placing, reception/transmission, advice, portfolio management, and transfer services.",
           },
           {
             question: "What does 'passporting' mean for authorized CASPs?",
             options: [
               { id: "a", text: "They must apply for separate licenses in each EU country" },
-              { id: "b", text: "They can operate across all EU member states with a single license" },
+              {
+                id: "b",
+                text: "They can operate across all EU member states with a single license",
+              },
               { id: "c", text: "They can only operate in their home country" },
-              { id: "d", text: "They must relocate their headquarters to Brussels" }
+              { id: "d", text: "They must relocate their headquarters to Brussels" },
             ],
             correctOptionId: "b",
-            explanation: "Passporting rights allow authorized CASPs to provide services across all EU member states using their single home country authorization."
-          }
-        ]
+            explanation:
+              "Passporting rights allow authorized CASPs to provide services across all EU member states using their single home country authorization.",
+          },
+        ],
       },
       {
         id: `mica-consumer-protection-${nanoid(8)}`,
@@ -498,15 +524,17 @@ CASPs must have:
         certificationAvailable: false,
         questions: [
           {
-            question: "What is the cooling-off period for retail crypto-asset purchases under MiCA?",
+            question:
+              "What is the cooling-off period for retail crypto-asset purchases under MiCA?",
             options: [
               { id: "a", text: "7 days" },
               { id: "b", text: "14 days" },
               { id: "c", text: "30 days" },
-              { id: "d", text: "No cooling-off period exists" }
+              { id: "d", text: "No cooling-off period exists" },
             ],
             correctOptionId: "b",
-            explanation: "MiCA provides a 14-day right of withdrawal for retail purchasers, allowing them to cancel their purchase and receive a full refund."
+            explanation:
+              "MiCA provides a 14-day right of withdrawal for retail purchasers, allowing them to cancel their purchase and receive a full refund.",
           },
           {
             question: "Which of the following must be included in a crypto-asset white paper?",
@@ -514,10 +542,11 @@ CASPs must have:
               { id: "a", text: "Environmental impact assessment" },
               { id: "b", text: "Guaranteed return projections" },
               { id: "c", text: "Celebrity endorsements" },
-              { id: "d", text: "Future token price predictions" }
+              { id: "d", text: "Future token price predictions" },
             ],
             correctOptionId: "a",
-            explanation: "White papers must include an environmental impact assessment, among other disclosures including issuer description, rights/obligations, technology description, and risk factors."
+            explanation:
+              "White papers must include an environmental impact assessment, among other disclosures including issuer description, rights/obligations, technology description, and risk factors.",
           },
           {
             question: "What does MiCA require regarding client assets held by CASPs?",
@@ -525,12 +554,13 @@ CASPs must have:
               { id: "a", text: "They can be pooled with CASP operating funds" },
               { id: "b", text: "They must be segregated from CASP funds" },
               { id: "c", text: "They must be converted to stablecoins" },
-              { id: "d", text: "They must be held in cold storage only" }
+              { id: "d", text: "They must be held in cold storage only" },
             ],
             correctOptionId: "b",
-            explanation: "MiCA requires client funds to be segregated from CASP operational funds, with additional requirements for third-party custody and insurance/guarantees."
-          }
-        ]
+            explanation:
+              "MiCA requires client funds to be segregated from CASP operational funds, with additional requirements for third-party custody and insurance/guarantees.",
+          },
+        ],
       },
       {
         id: `mica-stablecoins-${nanoid(8)}`,
@@ -579,26 +609,33 @@ Same thresholds as ARTs for enhanced supervision.
         certificationAvailable: true,
         questions: [
           {
-            question: "What distinguishes an E-Money Token (EMT) from an Asset-Referenced Token (ART)?",
+            question:
+              "What distinguishes an E-Money Token (EMT) from an Asset-Referenced Token (ART)?",
             options: [
               { id: "a", text: "EMTs reference multiple currencies, ARTs reference one" },
-              { id: "b", text: "EMTs reference a single official currency, ARTs reference multiple assets" },
+              {
+                id: "b",
+                text: "EMTs reference a single official currency, ARTs reference multiple assets",
+              },
               { id: "c", text: "EMTs are not regulated under MiCA" },
-              { id: "d", text: "There is no difference" }
+              { id: "d", text: "There is no difference" },
             ],
             correctOptionId: "b",
-            explanation: "EMTs reference a single official currency (e.g., EUR-backed stablecoins), while ARTs maintain value by referencing multiple assets like currencies, commodities, or crypto-assets."
+            explanation:
+              "EMTs reference a single official currency (e.g., EUR-backed stablecoins), while ARTs maintain value by referencing multiple assets like currencies, commodities, or crypto-assets.",
           },
           {
-            question: "At what token value threshold does an ART become classified as 'significant'?",
+            question:
+              "At what token value threshold does an ART become classified as 'significant'?",
             options: [
               { id: "a", text: "€1 billion" },
               { id: "b", text: "€5 billion" },
               { id: "c", text: "€10 billion" },
-              { id: "d", text: "€50 billion" }
+              { id: "d", text: "€50 billion" },
             ],
             correctOptionId: "b",
-            explanation: "An ART becomes 'significant' when the value of issued tokens exceeds €5 billion, along with other thresholds for customer base (10 million) and transaction volume (€500 million/day)."
+            explanation:
+              "An ART becomes 'significant' when the value of issued tokens exceeds €5 billion, along with other thresholds for customer base (10 million) and transaction volume (€500 million/day).",
           },
           {
             question: "What is required for EMT reserve backing?",
@@ -606,14 +643,15 @@ Same thresholds as ARTs for enhanced supervision.
               { id: "a", text: "50% backing with the official currency" },
               { id: "b", text: "1:1 backing with the official currency" },
               { id: "c", text: "Backing with a basket of crypto-assets" },
-              { id: "d", text: "No specific backing requirements" }
+              { id: "d", text: "No specific backing requirements" },
             ],
             correctOptionId: "b",
-            explanation: "EMTs require 1:1 backing with the referenced official currency, ensuring holders can redeem tokens at par value on demand."
-          }
-        ]
-      }
-    ]
+            explanation:
+              "EMTs require 1:1 backing with the referenced official currency, ensuring holders can redeem tokens at par value on demand.",
+          },
+        ],
+      },
+    ],
   },
 
   // ============================================
@@ -621,7 +659,8 @@ Same thresholds as ARTs for enhanced supervision.
   // ============================================
   {
     title: "DORA Operational Resilience",
-    description: "Complete training on the Digital Operational Resilience Act covering ICT risk management, incident reporting, testing requirements, and third-party risk management for financial entities.",
+    description:
+      "Complete training on the Digital Operational Resilience Act covering ICT risk management, incident reporting, testing requirements, and third-party risk management for financial entities.",
     category: "Operational Resilience",
     difficultyLevel: "advanced",
     durationMinutes: 150,
@@ -631,7 +670,8 @@ Same thresholds as ARTs for enhanced supervision.
       {
         id: `dora-framework-${nanoid(8)}`,
         title: "DORA Framework & Scope",
-        description: "Understanding the Digital Operational Resilience Act objectives and applicability",
+        description:
+          "Understanding the Digital Operational Resilience Act objectives and applicability",
         content: `# DORA Framework & Scope
 
 ## What is DORA?
@@ -674,10 +714,11 @@ Requirements are proportionate to size, risk profile, and complexity of the enti
               { id: "a", text: "January 16, 2023" },
               { id: "b", text: "January 17, 2025" },
               { id: "c", text: "December 30, 2024" },
-              { id: "d", text: "July 1, 2025" }
+              { id: "d", text: "July 1, 2025" },
             ],
             correctOptionId: "b",
-            explanation: "While DORA entered into force on January 16, 2023, it became fully applicable on January 17, 2025. As of 2026, full compliance is mandatory with no transition periods remaining."
+            explanation:
+              "While DORA entered into force on January 16, 2023, it became fully applicable on January 17, 2025. As of 2026, full compliance is mandatory with no transition periods remaining.",
           },
           {
             question: "How many pillars does the DORA framework consist of?",
@@ -685,23 +726,28 @@ Requirements are proportionate to size, risk profile, and complexity of the enti
               { id: "a", text: "3" },
               { id: "b", text: "4" },
               { id: "c", text: "5" },
-              { id: "d", text: "7" }
+              { id: "d", text: "7" },
             ],
             correctOptionId: "c",
-            explanation: "DORA has five pillars: ICT Risk Management, Incident Management, Resilience Testing, Third-Party Risk Management, and Information Sharing."
+            explanation:
+              "DORA has five pillars: ICT Risk Management, Incident Management, Resilience Testing, Third-Party Risk Management, and Information Sharing.",
           },
           {
             question: "Which entities are in scope for DORA compliance?",
             options: [
               { id: "a", text: "Only traditional banks" },
               { id: "b", text: "Only crypto-asset service providers" },
-              { id: "c", text: "All financial entities including CASPs and critical ICT providers" },
-              { id: "d", text: "Only entities with over 500 employees" }
+              {
+                id: "c",
+                text: "All financial entities including CASPs and critical ICT providers",
+              },
+              { id: "d", text: "Only entities with over 500 employees" },
             ],
             correctOptionId: "c",
-            explanation: "DORA applies broadly to financial entities including banks, payment institutions, investment firms, insurers, CASPs, and critical ICT third-party service providers."
-          }
-        ]
+            explanation:
+              "DORA applies broadly to financial entities including banks, payment institutions, investment firms, insurers, CASPs, and critical ICT third-party service providers.",
+          },
+        ],
       },
       {
         id: `dora-ict-risk-${nanoid(8)}`,
@@ -769,10 +815,10 @@ The management body must:
               { id: "a", text: "Every 6 months" },
               { id: "b", text: "Annually" },
               { id: "c", text: "Every 2 years" },
-              { id: "d", text: "Only after an incident" }
+              { id: "d", text: "Only after an incident" },
             ],
             correctOptionId: "b",
-            explanation: "DORA requires annual review of ICT risk policies by the management body."
+            explanation: "DORA requires annual review of ICT risk policies by the management body.",
           },
           {
             question: "Who bears ultimate responsibility for ICT risk management under DORA?",
@@ -780,23 +826,26 @@ The management body must:
               { id: "a", text: "The IT department" },
               { id: "b", text: "The Chief Information Security Officer (CISO)" },
               { id: "c", text: "The management body (board level)" },
-              { id: "d", text: "External auditors" }
+              { id: "d", text: "External auditors" },
             ],
             correctOptionId: "c",
-            explanation: "Under DORA, the management body (board level) bears ultimate responsibility for ICT risk management and must define and approve the ICT risk management framework."
+            explanation:
+              "Under DORA, the management body (board level) bears ultimate responsibility for ICT risk management and must define and approve the ICT risk management framework.",
           },
           {
-            question: "Which of the following is NOT a core element of the ICT Risk Management Framework?",
+            question:
+              "Which of the following is NOT a core element of the ICT Risk Management Framework?",
             options: [
               { id: "a", text: "Identification" },
               { id: "b", text: "Detection" },
               { id: "c", text: "Profit optimization" },
-              { id: "d", text: "Response & Recovery" }
+              { id: "d", text: "Response & Recovery" },
             ],
             correctOptionId: "c",
-            explanation: "The ICT Risk Management Framework includes Governance, Identification, Protection/Prevention, Detection, and Response/Recovery - not profit optimization."
-          }
-        ]
+            explanation:
+              "The ICT Risk Management Framework includes Governance, Identification, Protection/Prevention, Detection, and Response/Recovery - not profit optimization.",
+          },
+        ],
       },
       {
         id: `dora-incident-${nanoid(8)}`,
@@ -848,15 +897,17 @@ Maintain incident register with all ICT incidents (not just major ones) for supe
         certificationAvailable: false,
         questions: [
           {
-            question: "What is the deadline for initial notification of a major ICT incident under DORA?",
+            question:
+              "What is the deadline for initial notification of a major ICT incident under DORA?",
             options: [
               { id: "a", text: "Within 1 hour" },
               { id: "b", text: "Within 4 hours" },
               { id: "c", text: "Within 24 hours" },
-              { id: "d", text: "Within 72 hours" }
+              { id: "d", text: "Within 72 hours" },
             ],
             correctOptionId: "b",
-            explanation: "Initial notification of a major ICT incident must be submitted within 4 hours of classification as a major incident."
+            explanation:
+              "Initial notification of a major ICT incident must be submitted within 4 hours of classification as a major incident.",
           },
           {
             question: "When must the final incident report be submitted?",
@@ -864,23 +915,26 @@ Maintain incident register with all ICT incidents (not just major ones) for supe
               { id: "a", text: "Within 72 hours" },
               { id: "b", text: "Within 1 week" },
               { id: "c", text: "Within 1 month of incident resolution" },
-              { id: "d", text: "Within 3 months" }
+              { id: "d", text: "Within 3 months" },
             ],
             correctOptionId: "c",
-            explanation: "The final report must be submitted within 1 month of incident resolution, following the initial notification (4 hours) and intermediate report (72 hours)."
+            explanation:
+              "The final report must be submitted within 1 month of incident resolution, following the initial notification (4 hours) and intermediate report (72 hours).",
           },
           {
-            question: "An incident affecting more than what percentage of clients may be classified as major?",
+            question:
+              "An incident affecting more than what percentage of clients may be classified as major?",
             options: [
               { id: "a", text: "5%" },
               { id: "b", text: "10%" },
               { id: "c", text: "25%" },
-              { id: "d", text: "50%" }
+              { id: "d", text: "50%" },
             ],
             correctOptionId: "b",
-            explanation: "An incident affecting more than 10% of clients (or more than 100,000 clients in absolute terms) meets the threshold for classification as a major incident."
-          }
-        ]
+            explanation:
+              "An incident affecting more than 10% of clients (or more than 100,000 clients in absolute terms) meets the threshold for classification as a major incident.",
+          },
+        ],
       },
       {
         id: `dora-testing-${nanoid(8)}`,
@@ -947,21 +1001,26 @@ Testing must cover critical ICT third-party service providers.`,
               { id: "a", text: "Monthly" },
               { id: "b", text: "Annually" },
               { id: "c", text: "At least every 3 years" },
-              { id: "d", text: "Every 5 years" }
+              { id: "d", text: "Every 5 years" },
             ],
             correctOptionId: "c",
-            explanation: "TLPT must be conducted at least every 3 years for significant entities, testing live production systems based on real threat intelligence."
+            explanation:
+              "TLPT must be conducted at least every 3 years for significant entities, testing live production systems based on real threat intelligence.",
           },
           {
             question: "What distinguishes TLPT from regular penetration testing?",
             options: [
               { id: "a", text: "TLPT uses automated tools only" },
-              { id: "b", text: "TLPT is based on real threat intelligence and tests live production" },
+              {
+                id: "b",
+                text: "TLPT is based on real threat intelligence and tests live production",
+              },
               { id: "c", text: "TLPT only tests network security" },
-              { id: "d", text: "TLPT is conducted by internal teams only" }
+              { id: "d", text: "TLPT is conducted by internal teams only" },
             ],
             correctOptionId: "b",
-            explanation: "TLPT is distinguished by being based on real threat intelligence, testing live production systems, and being conducted by qualified external testers."
+            explanation:
+              "TLPT is distinguished by being based on real threat intelligence, testing live production systems, and being conducted by qualified external testers.",
           },
           {
             question: "What is the minimum frequency for basic ICT testing?",
@@ -969,14 +1028,15 @@ Testing must cover critical ICT third-party service providers.`,
               { id: "a", text: "Quarterly" },
               { id: "b", text: "Semi-annually" },
               { id: "c", text: "Annually" },
-              { id: "d", text: "Every 2 years" }
+              { id: "d", text: "Every 2 years" },
             ],
             correctOptionId: "c",
-            explanation: "Basic testing must be conducted at minimum annually, with more frequent testing required for critical systems."
-          }
-        ]
-      }
-    ]
+            explanation:
+              "Basic testing must be conducted at minimum annually, with more frequent testing required for critical systems.",
+          },
+        ],
+      },
+    ],
   },
 
   // ============================================
@@ -984,7 +1044,8 @@ Testing must cover critical ICT third-party service providers.`,
   // ============================================
   {
     title: "Data Protection Officer Training",
-    description: "Comprehensive training for Data Protection Officers covering appointment requirements, responsibilities, independence, and practical DPO duties under GDPR.",
+    description:
+      "Comprehensive training for Data Protection Officers covering appointment requirements, responsibilities, independence, and practical DPO duties under GDPR.",
     category: "Professional Development",
     difficultyLevel: "advanced",
     durationMinutes: 180,
@@ -1039,21 +1100,26 @@ DPO function can be outsourced based on a service contract, common for SMEs.`,
               { id: "a", text: "Article 25" },
               { id: "b", text: "Article 32" },
               { id: "c", text: "Article 37" },
-              { id: "d", text: "Article 45" }
+              { id: "d", text: "Article 45" },
             ],
             correctOptionId: "c",
-            explanation: "Article 37 of GDPR specifies when a DPO must be appointed, including for public authorities and organizations with large-scale monitoring or special category data processing."
+            explanation:
+              "Article 37 of GDPR specifies when a DPO must be appointed, including for public authorities and organizations with large-scale monitoring or special category data processing.",
           },
           {
             question: "Can a group of companies share a single DPO?",
             options: [
               { id: "a", text: "No, each company must have its own DPO" },
-              { id: "b", text: "Yes, provided the DPO is easily accessible from each establishment" },
+              {
+                id: "b",
+                text: "Yes, provided the DPO is easily accessible from each establishment",
+              },
               { id: "c", text: "Only if they are in the same EU member state" },
-              { id: "d", text: "Only for companies with fewer than 250 employees" }
+              { id: "d", text: "Only for companies with fewer than 250 employees" },
             ],
             correctOptionId: "b",
-            explanation: "A group of undertakings may appoint a single DPO, provided they are easily accessible from each establishment."
+            explanation:
+              "A group of undertakings may appoint a single DPO, provided they are easily accessible from each establishment.",
           },
           {
             question: "Which of the following is NOT a mandatory DPO appointment trigger?",
@@ -1061,12 +1127,13 @@ DPO function can be outsourced based on a service contract, common for SMEs.`,
               { id: "a", text: "Being a public authority" },
               { id: "b", text: "Processing more than 1000 customer records" },
               { id: "c", text: "Large-scale systematic monitoring as core activity" },
-              { id: "d", text: "Large-scale processing of special category data" }
+              { id: "d", text: "Large-scale processing of special category data" },
             ],
             correctOptionId: "b",
-            explanation: "Processing a specific number of records is not a DPO appointment trigger. The triggers are: being a public authority, large-scale monitoring, or large-scale special category data processing."
-          }
-        ]
+            explanation:
+              "Processing a specific number of records is not a DPO appointment trigger. The triggers are: being a public authority, large-scale monitoring, or large-scale special category data processing.",
+          },
+        ],
       },
       {
         id: `dpo-tasks-${nanoid(8)}`,
@@ -1125,10 +1192,11 @@ DPO cannot hold positions that determine purposes and means of processing.`,
               { id: "a", text: "Article 37" },
               { id: "b", text: "Article 38" },
               { id: "c", text: "Article 39" },
-              { id: "d", text: "Article 40" }
+              { id: "d", text: "Article 40" },
             ],
             correctOptionId: "c",
-            explanation: "Article 39 outlines the minimum tasks of the DPO, including informing, monitoring compliance, advising on DPIAs, and cooperating with supervisory authorities."
+            explanation:
+              "Article 39 outlines the minimum tasks of the DPO, including informing, monitoring compliance, advising on DPIAs, and cooperating with supervisory authorities.",
           },
           {
             question: "Which of the following is a core DPO task?",
@@ -1136,10 +1204,11 @@ DPO cannot hold positions that determine purposes and means of processing.`,
               { id: "a", text: "Making final decisions on data processing operations" },
               { id: "b", text: "Monitoring GDPR compliance and advising on DPIAs" },
               { id: "c", text: "Signing data processing agreements" },
-              { id: "d", text: "Determining budgets for data protection" }
+              { id: "d", text: "Determining budgets for data protection" },
             ],
             correctOptionId: "b",
-            explanation: "Core DPO tasks include monitoring compliance, advising on DPIAs, informing employees, and cooperating with supervisory authorities."
+            explanation:
+              "Core DPO tasks include monitoring compliance, advising on DPIAs, informing employees, and cooperating with supervisory authorities.",
           },
           {
             question: "What position creates a conflict of interest for a DPO?",
@@ -1147,12 +1216,13 @@ DPO cannot hold positions that determine purposes and means of processing.`,
               { id: "a", text: "Legal counsel" },
               { id: "b", text: "Position that determines purposes and means of processing" },
               { id: "c", text: "Internal auditor" },
-              { id: "d", text: "Compliance officer" }
+              { id: "d", text: "Compliance officer" },
             ],
             correctOptionId: "b",
-            explanation: "A DPO cannot hold positions that determine the purposes and means of processing, such as CEO, COO, CFO, Head of Marketing, or Head of HR."
-          }
-        ]
+            explanation:
+              "A DPO cannot hold positions that determine the purposes and means of processing, such as CEO, COO, CFO, Head of Marketing, or Head of HR.",
+          },
+        ],
       },
       {
         id: `dpo-independence-${nanoid(8)}`,
@@ -1211,21 +1281,27 @@ Organization must provide:
               { id: "a", text: "IT department head" },
               { id: "b", text: "HR director" },
               { id: "c", text: "Directly to the highest management level" },
-              { id: "d", text: "Legal department head" }
+              { id: "d", text: "Legal department head" },
             ],
             correctOptionId: "c",
-            explanation: "Article 38 requires the DPO to report directly to the highest management level, ensuring independence and appropriate visibility."
+            explanation:
+              "Article 38 requires the DPO to report directly to the highest management level, ensuring independence and appropriate visibility.",
           },
           {
-            question: "Can management instruct the DPO on how to handle a specific data protection issue?",
+            question:
+              "Can management instruct the DPO on how to handle a specific data protection issue?",
             options: [
               { id: "a", text: "Yes, management has final authority" },
-              { id: "b", text: "No, DPO must be free from instructions regarding task performance" },
+              {
+                id: "b",
+                text: "No, DPO must be free from instructions regarding task performance",
+              },
               { id: "c", text: "Only if the DPO agrees" },
-              { id: "d", text: "Only for major decisions" }
+              { id: "d", text: "Only for major decisions" },
             ],
             correctOptionId: "b",
-            explanation: "The DPO must be independent and cannot receive instructions regarding the exercise of their tasks. They make independent professional judgments."
+            explanation:
+              "The DPO must be independent and cannot receive instructions regarding the exercise of their tasks. They make independent professional judgments.",
           },
           {
             question: "What protection does the DPO have regarding employment?",
@@ -1233,12 +1309,13 @@ Organization must provide:
               { id: "a", text: "No special protection" },
               { id: "b", text: "Cannot be dismissed or penalized for performing DPO tasks" },
               { id: "c", text: "Guaranteed lifetime employment" },
-              { id: "d", text: "Only protected during first year" }
+              { id: "d", text: "Only protected during first year" },
             ],
             correctOptionId: "b",
-            explanation: "DPOs are protected from dismissal or penalization for performing their tasks, ensuring they can act independently without fear of retaliation."
-          }
-        ]
+            explanation:
+              "DPOs are protected from dismissal or penalization for performing their tasks, ensuring they can act independently without fear of retaliation.",
+          },
+        ],
       },
       {
         id: `dpo-practical-${nanoid(8)}`,
@@ -1308,10 +1385,11 @@ Organization must provide:
               { id: "a", text: "Risk of Processing Assessment" },
               { id: "b", text: "Records of Processing Activities" },
               { id: "c", text: "Register of Privacy Authorities" },
-              { id: "d", text: "Rights of Personal Access" }
+              { id: "d", text: "Rights of Personal Access" },
             ],
             correctOptionId: "b",
-            explanation: "RoPA stands for Records of Processing Activities, a mandatory documentation requirement under GDPR Article 30."
+            explanation:
+              "RoPA stands for Records of Processing Activities, a mandatory documentation requirement under GDPR Article 30.",
           },
           {
             question: "How often should a comprehensive compliance audit be conducted?",
@@ -1319,10 +1397,11 @@ Organization must provide:
               { id: "a", text: "Monthly" },
               { id: "b", text: "Quarterly" },
               { id: "c", text: "Annually" },
-              { id: "d", text: "Every 5 years" }
+              { id: "d", text: "Every 5 years" },
             ],
             correctOptionId: "c",
-            explanation: "A comprehensive compliance audit should be conducted annually, supplemented by quarterly spot checks and monthly KPI monitoring."
+            explanation:
+              "A comprehensive compliance audit should be conducted annually, supplemented by quarterly spot checks and monthly KPI monitoring.",
           },
           {
             question: "Which of the following is a key metric a DPO should track?",
@@ -1330,14 +1409,15 @@ Organization must provide:
               { id: "a", text: "Revenue growth" },
               { id: "b", text: "Customer acquisition cost" },
               { id: "c", text: "DSAR response times" },
-              { id: "d", text: "Employee satisfaction scores" }
+              { id: "d", text: "Employee satisfaction scores" },
             ],
             correctOptionId: "c",
-            explanation: "DPOs should track metrics like DSAR response times, breach notification compliance, training completion rates, and policy acknowledgment rates."
-          }
-        ]
-      }
-    ]
+            explanation:
+              "DPOs should track metrics like DSAR response times, breach notification compliance, training completion rates, and policy acknowledgment rates.",
+          },
+        ],
+      },
+    ],
   },
 
   // ============================================
@@ -1345,7 +1425,8 @@ Organization must provide:
   // ============================================
   {
     title: "Incident Response Training",
-    description: "Essential training on data breach detection, response procedures, notification requirements, and post-incident analysis for privacy and security professionals.",
+    description:
+      "Essential training on data breach detection, response procedures, notification requirements, and post-incident analysis for privacy and security professionals.",
     category: "Security & Compliance",
     difficultyLevel: "intermediate",
     durationMinutes: 120,
@@ -1405,21 +1486,26 @@ Accidental or unauthorized loss of access to personal data.
               { id: "a", text: "Misdirected email with customer data" },
               { id: "b", text: "Ransomware encrypting database" },
               { id: "c", text: "Phishing attack obtaining credentials" },
-              { id: "d", text: "Unauthorized database modifications" }
+              { id: "d", text: "Unauthorized database modifications" },
             ],
             correctOptionId: "b",
-            explanation: "Ransomware encrypting a database is an availability breach because it causes loss of access to personal data. Misdirected email is a confidentiality breach."
+            explanation:
+              "Ransomware encrypting a database is an availability breach because it causes loss of access to personal data. Misdirected email is a confidentiality breach.",
           },
           {
             question: "Under GDPR, what constitutes a personal data breach?",
             options: [
               { id: "a", text: "Only external hacking incidents" },
               { id: "b", text: "Only intentional malicious attacks" },
-              { id: "c", text: "Any security breach leading to destruction, loss, alteration, or unauthorized disclosure" },
-              { id: "d", text: "Only breaches affecting more than 1000 people" }
+              {
+                id: "c",
+                text: "Any security breach leading to destruction, loss, alteration, or unauthorized disclosure",
+              },
+              { id: "d", text: "Only breaches affecting more than 1000 people" },
             ],
             correctOptionId: "c",
-            explanation: "GDPR Article 4(12) defines a breach broadly as any security breach leading to destruction, loss, alteration, or unauthorized disclosure - including accidental incidents."
+            explanation:
+              "GDPR Article 4(12) defines a breach broadly as any security breach leading to destruction, loss, alteration, or unauthorized disclosure - including accidental incidents.",
           },
           {
             question: "What is the first question to ask when assessing a potential breach?",
@@ -1427,12 +1513,13 @@ Accidental or unauthorized loss of access to personal data.
               { id: "a", text: "Who should we blame?" },
               { id: "b", text: "What type of data is affected?" },
               { id: "c", text: "Should we notify the press?" },
-              { id: "d", text: "How much will this cost us?" }
+              { id: "d", text: "How much will this cost us?" },
             ],
             correctOptionId: "b",
-            explanation: "The first assessment question should focus on understanding what type of data is affected to determine the severity and notification requirements."
-          }
-        ]
+            explanation:
+              "The first assessment question should focus on understanding what type of data is affected to determine the severity and notification requirements.",
+          },
+        ],
       },
       {
         id: `incident-response-${nanoid(8)}`,
@@ -1494,21 +1581,26 @@ Accidental or unauthorized loss of access to personal data.
               { id: "a", text: "Notify all affected individuals immediately" },
               { id: "b", text: "Stop the breach and preserve evidence" },
               { id: "c", text: "Identify who caused the breach" },
-              { id: "d", text: "Issue a press release" }
+              { id: "d", text: "Issue a press release" },
             ],
             correctOptionId: "b",
-            explanation: "The containment phase focuses on stopping the breach (isolating systems, stopping exfiltration) and preserving evidence for investigation."
+            explanation:
+              "The containment phase focuses on stopping the breach (isolating systems, stopping exfiltration) and preserving evidence for investigation.",
           },
           {
             question: "Who should be part of an Incident Response Team?",
             options: [
               { id: "a", text: "Only IT staff" },
               { id: "b", text: "Only legal and compliance" },
-              { id: "c", text: "Cross-functional team including technical, legal, communications, and executive" },
-              { id: "d", text: "Only external consultants" }
+              {
+                id: "c",
+                text: "Cross-functional team including technical, legal, communications, and executive",
+              },
+              { id: "d", text: "Only external consultants" },
             ],
             correctOptionId: "c",
-            explanation: "An effective IRT requires cross-functional representation including Incident Commander, Technical Lead, Legal/Compliance, Communications, and Executive Sponsor."
+            explanation:
+              "An effective IRT requires cross-functional representation including Incident Commander, Technical Lead, Legal/Compliance, Communications, and Executive Sponsor.",
           },
           {
             question: "During which phase should lessons learned be conducted?",
@@ -1516,12 +1608,13 @@ Accidental or unauthorized loss of access to personal data.
               { id: "a", text: "Containment" },
               { id: "b", text: "Assessment" },
               { id: "c", text: "Eradication" },
-              { id: "d", text: "Post-Incident" }
+              { id: "d", text: "Post-Incident" },
             ],
             correctOptionId: "d",
-            explanation: "Lessons learned should be conducted during the Post-Incident phase, after the breach has been contained, eradicated, and systems recovered."
-          }
-        ]
+            explanation:
+              "Lessons learned should be conducted during the Post-Incident phase, after the breach has been contained, eradicated, and systems recovered.",
+          },
+        ],
       },
       {
         id: `incident-notification-${nanoid(8)}`,
@@ -1579,15 +1672,17 @@ Maintain breach register documenting:
         certificationAvailable: false,
         questions: [
           {
-            question: "What is the GDPR deadline for notifying the supervisory authority of a personal data breach?",
+            question:
+              "What is the GDPR deadline for notifying the supervisory authority of a personal data breach?",
             options: [
               { id: "a", text: "24 hours" },
               { id: "b", text: "48 hours" },
               { id: "c", text: "72 hours" },
-              { id: "d", text: "7 days" }
+              { id: "d", text: "7 days" },
             ],
             correctOptionId: "c",
-            explanation: "Under GDPR Article 33, supervisory authority notification must occur within 72 hours of becoming aware of the breach."
+            explanation:
+              "Under GDPR Article 33, supervisory authority notification must occur within 72 hours of becoming aware of the breach.",
           },
           {
             question: "When must data subjects be notified of a breach under GDPR?",
@@ -1595,10 +1690,11 @@ Maintain breach register documenting:
               { id: "a", text: "Always, for any breach" },
               { id: "b", text: "When the breach is likely to result in high risk to individuals" },
               { id: "c", text: "Only if more than 5000 people affected" },
-              { id: "d", text: "Only for financial data breaches" }
+              { id: "d", text: "Only for financial data breaches" },
             ],
             correctOptionId: "b",
-            explanation: "Data subjects must be notified when the breach is likely to result in a high risk to their rights and freedoms."
+            explanation:
+              "Data subjects must be notified when the breach is likely to result in a high risk to their rights and freedoms.",
           },
           {
             question: "What is the DORA timeline for reporting major ICT incidents?",
@@ -1606,12 +1702,13 @@ Maintain breach register documenting:
               { id: "a", text: "4 hours" },
               { id: "b", text: "24 hours" },
               { id: "c", text: "72 hours" },
-              { id: "d", text: "7 days" }
+              { id: "d", text: "7 days" },
             ],
             correctOptionId: "a",
-            explanation: "Under DORA, major ICT incidents must be reported within 4 hours, significantly faster than GDPR's 72-hour requirement."
-          }
-        ]
+            explanation:
+              "Under DORA, major ICT incidents must be reported within 4 hours, significantly faster than GDPR's 72-hour requirement.",
+          },
+        ],
       },
       {
         id: `incident-analysis-${nanoid(8)}`,
@@ -1685,10 +1782,11 @@ Keep asking "why" to get to root cause:
               { id: "a", text: "During the incident" },
               { id: "b", text: "Within 2 weeks of incident resolution" },
               { id: "c", text: "6 months after the incident" },
-              { id: "d", text: "Only for major incidents" }
+              { id: "d", text: "Only for major incidents" },
             ],
             correctOptionId: "b",
-            explanation: "Post-incident reviews should be conducted within 2 weeks of incident resolution, while details are still fresh."
+            explanation:
+              "Post-incident reviews should be conducted within 2 weeks of incident resolution, while details are still fresh.",
           },
           {
             question: "What technique involves repeatedly asking 'why' to identify root cause?",
@@ -1696,10 +1794,11 @@ Keep asking "why" to get to root cause:
               { id: "a", text: "SWOT Analysis" },
               { id: "b", text: "5 Whys" },
               { id: "c", text: "RACI Matrix" },
-              { id: "d", text: "Risk Register" }
+              { id: "d", text: "Risk Register" },
             ],
             correctOptionId: "b",
-            explanation: "The '5 Whys' technique involves repeatedly asking 'why' to drill down from symptoms to the underlying root cause."
+            explanation:
+              "The '5 Whys' technique involves repeatedly asking 'why' to drill down from symptoms to the underlying root cause.",
           },
           {
             question: "What does MTTD stand for in incident response metrics?",
@@ -1707,14 +1806,15 @@ Keep asking "why" to get to root cause:
               { id: "a", text: "Mean Time to Deploy" },
               { id: "b", text: "Mean Time to Detect" },
               { id: "c", text: "Maximum Time to Document" },
-              { id: "d", text: "Minimum Time to Disclose" }
+              { id: "d", text: "Minimum Time to Disclose" },
             ],
             correctOptionId: "b",
-            explanation: "MTTD stands for Mean Time to Detect - the average time between a breach occurring and being detected."
-          }
-        ]
-      }
-    ]
+            explanation:
+              "MTTD stands for Mean Time to Detect - the average time between a breach occurring and being detected.",
+          },
+        ],
+      },
+    ],
   },
 
   // ============================================
@@ -1722,7 +1822,8 @@ Keep asking "why" to get to root cause:
   // ============================================
   {
     title: "Third-Party Risk Management",
-    description: "Comprehensive training on managing vendor and third-party privacy risks including due diligence, contractual requirements, and ongoing monitoring.",
+    description:
+      "Comprehensive training on managing vendor and third-party privacy risks including due diligence, contractual requirements, and ongoing monitoring.",
     category: "Risk Management",
     difficultyLevel: "intermediate",
     durationMinutes: 100,
@@ -1794,26 +1895,30 @@ Keep asking "why" to get to root cause:
         certificationAvailable: false,
         questions: [
           {
-            question: "Under GDPR, who is responsible for ensuring processors have sufficient guarantees?",
+            question:
+              "Under GDPR, who is responsible for ensuring processors have sufficient guarantees?",
             options: [
               { id: "a", text: "The processor themselves" },
               { id: "b", text: "The controller" },
               { id: "c", text: "The supervisory authority" },
-              { id: "d", text: "Data subjects" }
+              { id: "d", text: "Data subjects" },
             ],
             correctOptionId: "b",
-            explanation: "Under GDPR Article 28, controllers are responsible for using only processors providing sufficient guarantees to implement appropriate technical and organizational measures."
+            explanation:
+              "Under GDPR Article 28, controllers are responsible for using only processors providing sufficient guarantees to implement appropriate technical and organizational measures.",
           },
           {
-            question: "Which phase of third-party risk management includes security questionnaires?",
+            question:
+              "Which phase of third-party risk management includes security questionnaires?",
             options: [
               { id: "a", text: "Planning" },
               { id: "b", text: "Due Diligence" },
               { id: "c", text: "Contracting" },
-              { id: "d", text: "Exit" }
+              { id: "d", text: "Exit" },
             ],
             correctOptionId: "b",
-            explanation: "Security questionnaires, certification reviews, and reference checks are part of the Due Diligence phase."
+            explanation:
+              "Security questionnaires, certification reviews, and reference checks are part of the Due Diligence phase.",
           },
           {
             question: "What must happen during the Exit phase of third-party management?",
@@ -1821,12 +1926,13 @@ Keep asking "why" to get to root cause:
               { id: "a", text: "Initial risk assessment" },
               { id: "b", text: "Contract negotiation" },
               { id: "c", text: "Data return or deletion and certification" },
-              { id: "d", text: "Security questionnaire review" }
+              { id: "d", text: "Security questionnaire review" },
             ],
             correctOptionId: "c",
-            explanation: "The Exit phase includes data return or deletion, transition planning, and certification that data has been properly handled."
-          }
-        ]
+            explanation:
+              "The Exit phase includes data return or deletion, transition planning, and certification that data has been properly handled.",
+          },
+        ],
       },
       {
         id: `tprm-dpa-${nanoid(8)}`,
@@ -1889,15 +1995,17 @@ EU Commission-approved SCCs can satisfy DPA requirements for processor relations
         certificationAvailable: false,
         questions: [
           {
-            question: "Which GDPR article specifies the requirements for data processing agreements?",
+            question:
+              "Which GDPR article specifies the requirements for data processing agreements?",
             options: [
               { id: "a", text: "Article 6" },
               { id: "b", text: "Article 17" },
               { id: "c", text: "Article 28" },
-              { id: "d", text: "Article 35" }
+              { id: "d", text: "Article 35" },
             ],
             correctOptionId: "c",
-            explanation: "Article 28 sets out the requirements for the relationship between controllers and processors, including mandatory DPA elements."
+            explanation:
+              "Article 28 sets out the requirements for the relationship between controllers and processors, including mandatory DPA elements.",
           },
           {
             question: "What happens to personal data at the end of processing services?",
@@ -1905,10 +2013,11 @@ EU Commission-approved SCCs can satisfy DPA requirements for processor relations
               { id: "a", text: "Processor keeps it for future use" },
               { id: "b", text: "Processor must delete or return it and certify deletion" },
               { id: "c", text: "Data is automatically transferred to another processor" },
-              { id: "d", text: "No specific requirements apply" }
+              { id: "d", text: "No specific requirements apply" },
             ],
             correctOptionId: "b",
-            explanation: "At the end of processing services, the processor must delete or return all personal data and delete existing copies, unless law requires retention."
+            explanation:
+              "At the end of processing services, the processor must delete or return all personal data and delete existing copies, unless law requires retention.",
           },
           {
             question: "What must happen before a processor engages a sub-processor?",
@@ -1916,12 +2025,13 @@ EU Commission-approved SCCs can satisfy DPA requirements for processor relations
               { id: "a", text: "No requirements - processors can freely engage sub-processors" },
               { id: "b", text: "Prior authorization from the controller" },
               { id: "c", text: "Notification to data subjects" },
-              { id: "d", text: "Supervisory authority approval" }
+              { id: "d", text: "Supervisory authority approval" },
             ],
             correctOptionId: "b",
-            explanation: "Processors must obtain prior written authorization from the controller before engaging sub-processors."
-          }
-        ]
+            explanation:
+              "Processors must obtain prior written authorization from the controller before engaging sub-processors.",
+          },
+        ],
       },
       {
         id: `tprm-monitoring-${nanoid(8)}`,
@@ -2004,10 +2114,11 @@ EU Commission-approved SCCs can satisfy DPA requirements for processor relations
               { id: "a", text: "All tiers equally" },
               { id: "b", text: "Tier 1 (Critical vendors)" },
               { id: "c", text: "Tier 3 (Standard vendors)" },
-              { id: "d", text: "No tier requires on-site audits" }
+              { id: "d", text: "No tier requires on-site audits" },
             ],
             correctOptionId: "b",
-            explanation: "Tier 1 critical vendors, who process large volumes of sensitive data and have core business dependency, require annual on-site audits."
+            explanation:
+              "Tier 1 critical vendors, who process large volumes of sensitive data and have core business dependency, require annual on-site audits.",
           },
           {
             question: "What is SIG in the context of vendor assessment?",
@@ -2015,10 +2126,11 @@ EU Commission-approved SCCs can satisfy DPA requirements for processor relations
               { id: "a", text: "Security Intelligence Gateway" },
               { id: "b", text: "Standard Information Gathering questionnaire" },
               { id: "c", text: "Security Incident Guide" },
-              { id: "d", text: "System Integration Group" }
+              { id: "d", text: "System Integration Group" },
             ],
             correctOptionId: "b",
-            explanation: "SIG (Standard Information Gathering) is a widely-used standardized security questionnaire for vendor assessments."
+            explanation:
+              "SIG (Standard Information Gathering) is a widely-used standardized security questionnaire for vendor assessments.",
           },
           {
             question: "What type of report provides independent assurance on a vendor's controls?",
@@ -2026,17 +2138,19 @@ EU Commission-approved SCCs can satisfy DPA requirements for processor relations
               { id: "a", text: "Marketing brochure" },
               { id: "b", text: "SOC 2 Type II report" },
               { id: "c", text: "Annual financial report" },
-              { id: "d", text: "Employee satisfaction survey" }
+              { id: "d", text: "Employee satisfaction survey" },
             ],
             correctOptionId: "b",
-            explanation: "SOC 2 Type II reports provide independent third-party assurance on the operating effectiveness of a vendor's security, availability, processing integrity, confidentiality, and privacy controls."
-          }
-        ]
+            explanation:
+              "SOC 2 Type II reports provide independent third-party assurance on the operating effectiveness of a vendor's security, availability, processing integrity, confidentiality, and privacy controls.",
+          },
+        ],
       },
       {
         id: `tprm-blockchain-${nanoid(8)}`,
         title: "Third-Party Risks in Blockchain",
-        description: "Special considerations for third-party risks in blockchain and DeFi ecosystems",
+        description:
+          "Special considerations for third-party risks in blockchain and DeFi ecosystems",
         content: `# Third-Party Risks in Blockchain Ecosystems
 
 ## Unique Blockchain Third-Party Considerations
@@ -2111,10 +2225,11 @@ EU Commission-approved SCCs can satisfy DPA requirements for processor relations
               { id: "a", text: "Employee background checks" },
               { id: "b", text: "Composability and cascading failure potential" },
               { id: "c", text: "Physical security of data centers" },
-              { id: "d", text: "Traditional credit risk" }
+              { id: "d", text: "Traditional credit risk" },
             ],
             correctOptionId: "b",
-            explanation: "DeFi's composability ('money legos') creates unique risks where failures in one protocol can cascade through interconnected protocols."
+            explanation:
+              "DeFi's composability ('money legos') creates unique risks where failures in one protocol can cascade through interconnected protocols.",
           },
           {
             question: "How many smart contract auditors should review a critical DeFi protocol?",
@@ -2122,25 +2237,30 @@ EU Commission-approved SCCs can satisfy DPA requirements for processor relations
               { id: "a", text: "None needed if open source" },
               { id: "b", text: "One is sufficient" },
               { id: "c", text: "Multiple auditors recommended" },
-              { id: "d", text: "Audits are not relevant for blockchain" }
+              { id: "d", text: "Audits are not relevant for blockchain" },
             ],
             correctOptionId: "c",
-            explanation: "Multiple independent smart contract auditors are recommended for critical protocols, as different auditors may catch different vulnerabilities."
+            explanation:
+              "Multiple independent smart contract auditors are recommended for critical protocols, as different auditors may catch different vulnerabilities.",
           },
           {
             question: "What should be monitored for blockchain custody providers?",
             options: [
               { id: "a", text: "Only transaction volumes" },
-              { id: "b", text: "Key management practices, multi-sig requirements, and insurance coverage" },
+              {
+                id: "b",
+                text: "Key management practices, multi-sig requirements, and insurance coverage",
+              },
               { id: "c", text: "Only their token price" },
-              { id: "d", text: "Social media followers" }
+              { id: "d", text: "Social media followers" },
             ],
             correctOptionId: "b",
-            explanation: "Custody providers should be assessed on key management practices, multi-signature requirements, insurance coverage, and regulatory compliance."
-          }
-        ]
-      }
-    ]
+            explanation:
+              "Custody providers should be assessed on key management practices, multi-signature requirements, insurance coverage, and regulatory compliance.",
+          },
+        ],
+      },
+    ],
   },
 
   // ============================================
@@ -2148,7 +2268,8 @@ EU Commission-approved SCCs can satisfy DPA requirements for processor relations
   // ============================================
   {
     title: "Crypto-Shredding & Data Erasure",
-    description: "Technical training on implementing the right to erasure in blockchain environments using crypto-shredding and other privacy-preserving techniques.",
+    description:
+      "Technical training on implementing the right to erasure in blockchain environments using crypto-shredding and other privacy-preserving techniques.",
     category: "Technical Privacy",
     difficultyLevel: "advanced",
     durationMinutes: 90,
@@ -2209,10 +2330,11 @@ Crypto-shredding provides "effective erasure" by destroying the encryption keys 
               { id: "a", text: "Blockchain is too slow for GDPR compliance" },
               { id: "b", text: "Blockchain immutability vs. right to erasure" },
               { id: "c", text: "GDPR prohibits all blockchain use" },
-              { id: "d", text: "Blockchain is too expensive" }
+              { id: "d", text: "Blockchain is too expensive" },
             ],
             correctOptionId: "b",
-            explanation: "The fundamental tension is between blockchain's immutability and GDPR's right to erasure, which requires personal data to be erased upon request."
+            explanation:
+              "The fundamental tension is between blockchain's immutability and GDPR's right to erasure, which requires personal data to be erased upon request.",
           },
           {
             question: "What is crypto-shredding?",
@@ -2220,10 +2342,11 @@ Crypto-shredding provides "effective erasure" by destroying the encryption keys 
               { id: "a", text: "Deleting cryptocurrency wallets" },
               { id: "b", text: "Destroying encryption keys to render encrypted data inaccessible" },
               { id: "c", text: "Removing blockchain nodes" },
-              { id: "d", text: "Burning physical hardware" }
+              { id: "d", text: "Burning physical hardware" },
             ],
             correctOptionId: "b",
-            explanation: "Crypto-shredding destroys the encryption keys that protect personal data, rendering the encrypted data permanently inaccessible and achieving effective erasure."
+            explanation:
+              "Crypto-shredding destroys the encryption keys that protect personal data, rendering the encrypted data permanently inaccessible and achieving effective erasure.",
           },
           {
             question: "When can the right to erasure be refused?",
@@ -2231,12 +2354,13 @@ Crypto-shredding provides "effective erasure" by destroying the encryption keys 
               { id: "a", text: "Never - it is an absolute right" },
               { id: "b", text: "When the controller doesn't want to delete data" },
               { id: "c", text: "For legal obligations, legal claims, or public interest" },
-              { id: "d", text: "Only during business hours" }
+              { id: "d", text: "Only during business hours" },
             ],
             correctOptionId: "c",
-            explanation: "The right to erasure can be refused for specific grounds including legal obligations, public health, archiving/research, and establishment/defense of legal claims."
-          }
-        ]
+            explanation:
+              "The right to erasure can be refused for specific grounds including legal obligations, public health, archiving/research, and establishment/defense of legal claims.",
+          },
+        ],
       },
       {
         id: `crypto-shred-implementation-${nanoid(8)}`,
@@ -2309,21 +2433,24 @@ Crypto-shredding provides "effective erasure" by destroying the encryption keys 
               { id: "a", text: "Local text files" },
               { id: "b", text: "Hardware Security Module (HSM)" },
               { id: "c", text: "Public cloud storage" },
-              { id: "d", text: "Email attachments" }
+              { id: "d", text: "Email attachments" },
             ],
             correctOptionId: "b",
-            explanation: "Hardware Security Modules (HSMs) are recommended for secure key storage as they provide tamper-resistant, certified key management."
+            explanation:
+              "Hardware Security Modules (HSMs) are recommended for secure key storage as they provide tamper-resistant, certified key management.",
           },
           {
-            question: "What encryption algorithm strength is recommended for crypto-shredding implementations?",
+            question:
+              "What encryption algorithm strength is recommended for crypto-shredding implementations?",
             options: [
               { id: "a", text: "DES (56-bit)" },
               { id: "b", text: "AES-128" },
               { id: "c", text: "AES-256" },
-              { id: "d", text: "No encryption needed" }
+              { id: "d", text: "No encryption needed" },
             ],
             correctOptionId: "c",
-            explanation: "AES-256 is the recommended encryption standard for crypto-shredding implementations, providing strong security for personal data protection."
+            explanation:
+              "AES-256 is the recommended encryption standard for crypto-shredding implementations, providing strong security for personal data protection.",
           },
           {
             question: "What must be generated after crypto-shredding completion?",
@@ -2331,12 +2458,13 @@ Crypto-shredding provides "effective erasure" by destroying the encryption keys 
               { id: "a", text: "New encryption keys" },
               { id: "b", text: "Audit trail and certificate of destruction" },
               { id: "c", text: "Backup copies of the data" },
-              { id: "d", text: "Public announcement" }
+              { id: "d", text: "Public announcement" },
             ],
             correctOptionId: "b",
-            explanation: "After crypto-shredding, an audit trail must be generated along with a certificate of destruction to document compliance with the erasure request."
-          }
-        ]
+            explanation:
+              "After crypto-shredding, an audit trail must be generated along with a certificate of destruction to document compliance with the erasure request.",
+          },
+        ],
       },
       {
         id: `crypto-shred-verification-${nanoid(8)}`,
@@ -2415,21 +2543,26 @@ Document including:
               { id: "a", text: "Only when the blockchain is deleted" },
               { id: "b", text: "When data cannot be recovered with reasonable effort" },
               { id: "c", text: "When any employee says it's deleted" },
-              { id: "d", text: "Never - blockchain data can never be erased" }
+              { id: "d", text: "Never - blockchain data can never be erased" },
             ],
             correctOptionId: "b",
-            explanation: "Regulators accept effective erasure when data cannot be recovered with reasonable effort, no practical means to access exists, and reconstruction is mathematically infeasible."
+            explanation:
+              "Regulators accept effective erasure when data cannot be recovered with reasonable effort, no practical means to access exists, and reconstruction is mathematically infeasible.",
           },
           {
             question: "What must a Certificate of Destruction include?",
             options: [
               { id: "a", text: "Only the deletion date" },
-              { id: "b", text: "Data subject ID, date/time, systems affected, verification method, and signatures" },
+              {
+                id: "b",
+                text: "Data subject ID, date/time, systems affected, verification method, and signatures",
+              },
               { id: "c", text: "The original data that was deleted" },
-              { id: "d", text: "No documentation is required" }
+              { id: "d", text: "No documentation is required" },
             ],
             correctOptionId: "b",
-            explanation: "A Certificate of Destruction must include data subject identifier, date/time of key destruction, systems affected, verification method, and authorized personnel signatures."
+            explanation:
+              "A Certificate of Destruction must include data subject identifier, date/time of key destruction, systems affected, verification method, and authorized personnel signatures.",
           },
           {
             question: "What type of verification can prove destroyed data is inaccessible?",
@@ -2437,14 +2570,15 @@ Document including:
               { id: "a", text: "User survey" },
               { id: "b", text: "Penetration testing of destroyed data access" },
               { id: "c", text: "Marketing review" },
-              { id: "d", text: "No verification is possible" }
+              { id: "d", text: "No verification is possible" },
             ],
             correctOptionId: "b",
-            explanation: "Penetration testing can verify that destroyed data is truly inaccessible, providing technical evidence of effective erasure."
-          }
-        ]
-      }
-    ]
+            explanation:
+              "Penetration testing can verify that destroyed data is truly inaccessible, providing technical evidence of effective erasure.",
+          },
+        ],
+      },
+    ],
   },
 
   // ============================================
@@ -2452,7 +2586,8 @@ Document including:
   // ============================================
   {
     title: "Travel Rule Compliance",
-    description: "Complete training on FATF Travel Rule implementation for virtual asset service providers, covering originator/beneficiary information requirements and technical solutions.",
+    description:
+      "Complete training on FATF Travel Rule implementation for virtual asset service providers, covering originator/beneficiary information requirements and technical solutions.",
     category: "AML/CFT Compliance",
     difficultyLevel: "intermediate",
     durationMinutes: 90,
@@ -2511,10 +2646,11 @@ Most major jurisdictions now require Travel Rule compliance for VASPs.`,
               { id: "a", text: "Recommendation 10" },
               { id: "b", text: "Recommendation 14" },
               { id: "c", text: "Recommendation 16" },
-              { id: "d", text: "Recommendation 25" }
+              { id: "d", text: "Recommendation 25" },
             ],
             correctOptionId: "c",
-            explanation: "FATF Recommendation 16 establishes the Travel Rule, requiring VASPs to obtain, hold, and transmit originator and beneficiary information."
+            explanation:
+              "FATF Recommendation 16 establishes the Travel Rule, requiring VASPs to obtain, hold, and transmit originator and beneficiary information.",
           },
           {
             question: "Which jurisdiction has NO threshold for Travel Rule application?",
@@ -2522,10 +2658,11 @@ Most major jurisdictions now require Travel Rule compliance for VASPs.`,
               { id: "a", text: "United States" },
               { id: "b", text: "European Union (TFR)" },
               { id: "c", text: "Singapore" },
-              { id: "d", text: "Japan" }
+              { id: "d", text: "Japan" },
             ],
             correctOptionId: "b",
-            explanation: "The EU's Transfer of Funds Regulation (TFR) applies the Travel Rule to all crypto transfers regardless of amount, with no de minimis threshold."
+            explanation:
+              "The EU's Transfer of Funds Regulation (TFR) applies the Travel Rule to all crypto transfers regardless of amount, with no de minimis threshold.",
           },
           {
             question: "What is the primary purpose of the Travel Rule?",
@@ -2533,12 +2670,13 @@ Most major jurisdictions now require Travel Rule compliance for VASPs.`,
               { id: "a", text: "Increase transaction fees" },
               { id: "b", text: "Combat money laundering and terrorist financing" },
               { id: "c", text: "Slow down blockchain transactions" },
-              { id: "d", text: "Promote specific cryptocurrencies" }
+              { id: "d", text: "Promote specific cryptocurrencies" },
             ],
             correctOptionId: "b",
-            explanation: "The Travel Rule's primary purpose is to combat money laundering and terrorist financing by ensuring transparency in virtual asset transfers."
-          }
-        ]
+            explanation:
+              "The Travel Rule's primary purpose is to combat money laundering and terrorist financing by ensuring transparency in virtual asset transfers.",
+          },
+        ],
       },
       {
         id: `travel-rule-technical-${nanoid(8)}`,
@@ -2610,10 +2748,11 @@ Most major jurisdictions now require Travel Rule compliance for VASPs.`,
               { id: "a", text: "A cryptocurrency" },
               { id: "b", text: "An interVASP Messaging Standard for Travel Rule data" },
               { id: "c", text: "A hardware wallet" },
-              { id: "d", text: "A blockchain consensus mechanism" }
+              { id: "d", text: "A blockchain consensus mechanism" },
             ],
             correctOptionId: "b",
-            explanation: "IVMS 101 (interVASP Messaging Standard 101) is the standardized data format for Travel Rule information exchange between VASPs."
+            explanation:
+              "IVMS 101 (interVASP Messaging Standard 101) is the standardized data format for Travel Rule information exchange between VASPs.",
           },
           {
             question: "Which of the following is an open-source Travel Rule protocol?",
@@ -2621,10 +2760,11 @@ Most major jurisdictions now require Travel Rule compliance for VASPs.`,
               { id: "a", text: "TRISA" },
               { id: "b", text: "SWIFT" },
               { id: "c", text: "VISA" },
-              { id: "d", text: "ACH" }
+              { id: "d", text: "ACH" },
             ],
             correctOptionId: "a",
-            explanation: "TRISA (Travel Rule Information Sharing Architecture) is an open-source protocol for Travel Rule compliance with certificate-based identity verification."
+            explanation:
+              "TRISA (Travel Rule Information Sharing Architecture) is an open-source protocol for Travel Rule compliance with certificate-based identity verification.",
           },
           {
             question: "What type of identifier is recommended for VASP identification?",
@@ -2632,12 +2772,13 @@ Most major jurisdictions now require Travel Rule compliance for VASPs.`,
               { id: "a", text: "Social media handle" },
               { id: "b", text: "Legal Entity Identifier (LEI)" },
               { id: "c", text: "Employee badge number" },
-              { id: "d", text: "Personal email address" }
+              { id: "d", text: "Personal email address" },
             ],
             correctOptionId: "b",
-            explanation: "The Legal Entity Identifier (LEI) is the recommended identifier for VASPs, providing a standardized global identification system."
-          }
-        ]
+            explanation:
+              "The Legal Entity Identifier (LEI) is the recommended identifier for VASPs, providing a standardized global identification system.",
+          },
+        ],
       },
       {
         id: `travel-rule-operational-${nanoid(8)}`,
@@ -2708,15 +2849,17 @@ Retain for minimum 5 years:
         certificationAvailable: true,
         questions: [
           {
-            question: "What is the first step when processing an outgoing transfer under the Travel Rule?",
+            question:
+              "What is the first step when processing an outgoing transfer under the Travel Rule?",
             options: [
               { id: "a", text: "Execute the transfer immediately" },
               { id: "b", text: "Collect originator information" },
               { id: "c", text: "Notify the regulator" },
-              { id: "d", text: "Post on social media" }
+              { id: "d", text: "Post on social media" },
             ],
             correctOptionId: "b",
-            explanation: "The first step for outgoing transfers is collecting originator information, followed by beneficiary information, screening, and data transmission."
+            explanation:
+              "The first step for outgoing transfers is collecting originator information, followed by beneficiary information, screening, and data transmission.",
           },
           {
             question: "How long must Travel Rule records be retained?",
@@ -2724,10 +2867,11 @@ Retain for minimum 5 years:
               { id: "a", text: "1 year" },
               { id: "b", text: "3 years" },
               { id: "c", text: "Minimum 5 years" },
-              { id: "d", text: "Records are not required" }
+              { id: "d", text: "Records are not required" },
             ],
             correctOptionId: "c",
-            explanation: "Travel Rule records must be retained for a minimum of 5 years, including all transaction details, communications, and screening results."
+            explanation:
+              "Travel Rule records must be retained for a minimum of 5 years, including all transaction details, communications, and screening results.",
           },
           {
             question: "What should happen if a counterparty VASP cannot be identified?",
@@ -2735,14 +2879,15 @@ Retain for minimum 5 years:
               { id: "a", text: "Proceed with the transaction anyway" },
               { id: "b", text: "Enhanced due diligence and risk-based decision" },
               { id: "c", text: "Automatic approval" },
-              { id: "d", text: "Report to media" }
+              { id: "d", text: "Report to media" },
             ],
             correctOptionId: "b",
-            explanation: "When a counterparty VASP cannot be identified, enhanced due diligence should be performed and a risk-based decision made on whether to proceed."
-          }
-        ]
-      }
-    ]
+            explanation:
+              "When a counterparty VASP cannot be identified, enhanced due diligence should be performed and a risk-based decision made on whether to proceed.",
+          },
+        ],
+      },
+    ],
   },
 
   // ============================================
@@ -2750,7 +2895,8 @@ Retain for minimum 5 years:
   // ============================================
   {
     title: "Annual Privacy Compliance Refresher",
-    description: "Mandatory annual training covering key privacy principles, data handling practices, and security awareness for all employees.",
+    description:
+      "Mandatory annual training covering key privacy principles, data handling practices, and security awareness for all employees.",
     category: "Required Training",
     difficultyLevel: "beginner",
     durationMinutes: 45,
@@ -2813,10 +2959,11 @@ Any information relating to an identified or identifiable person:
               { id: "a", text: "Access it anyway for future reference" },
               { id: "b", text: "Don't access it - only access data needed for your role" },
               { id: "c", text: "Share it with colleagues who might need it" },
-              { id: "d", text: "Download it for personal use" }
+              { id: "d", text: "Download it for personal use" },
             ],
             correctOptionId: "b",
-            explanation: "You should only access data that is necessary for your job function. Accessing unnecessary data violates privacy principles and policies."
+            explanation:
+              "You should only access data that is necessary for your job function. Accessing unnecessary data violates privacy principles and policies.",
           },
           {
             question: "What should you do if you suspect a data incident?",
@@ -2824,10 +2971,11 @@ Any information relating to an identified or identifiable person:
               { id: "a", text: "Wait to see if it resolves itself" },
               { id: "b", text: "Report it immediately to your manager or security team" },
               { id: "c", text: "Try to fix it yourself without telling anyone" },
-              { id: "d", text: "Post about it on social media" }
+              { id: "d", text: "Post about it on social media" },
             ],
             correctOptionId: "b",
-            explanation: "All suspected data incidents must be reported immediately to enable quick response and minimize potential harm."
+            explanation:
+              "All suspected data incidents must be reported immediately to enable quick response and minimize potential harm.",
           },
           {
             question: "Is a wallet address personal data under GDPR?",
@@ -2835,12 +2983,13 @@ Any information relating to an identified or identifiable person:
               { id: "a", text: "Never" },
               { id: "b", text: "Always" },
               { id: "c", text: "When it can be linked to an identified individual" },
-              { id: "d", text: "Only for Bitcoin wallets" }
+              { id: "d", text: "Only for Bitcoin wallets" },
             ],
             correctOptionId: "c",
-            explanation: "A wallet address becomes personal data when it can be linked to an identified or identifiable individual, either by the controller or with additional information."
-          }
-        ]
+            explanation:
+              "A wallet address becomes personal data when it can be linked to an identified or identifiable individual, either by the controller or with additional information.",
+          },
+        ],
       },
       {
         id: `annual-security-${nanoid(8)}`,
@@ -2902,10 +3051,11 @@ What to do:
               { id: "a", text: "Comes from a colleague you work with daily" },
               { id: "b", text: "Contains your company's official logo" },
               { id: "c", text: "Creates a sense of urgency with threatening language" },
-              { id: "d", text: "Is about an expected meeting" }
+              { id: "d", text: "Is about an expected meeting" },
             ],
             correctOptionId: "c",
-            explanation: "Phishing emails often create artificial urgency or use threats to pressure you into taking immediate action without thinking carefully."
+            explanation:
+              "Phishing emails often create artificial urgency or use threats to pressure you into taking immediate action without thinking carefully.",
           },
           {
             question: "What should you do before using public Wi-Fi for work?",
@@ -2913,10 +3063,11 @@ What to do:
               { id: "a", text: "Nothing special, just connect" },
               { id: "b", text: "Connect to the company VPN first" },
               { id: "c", text: "Ask others if it's safe" },
-              { id: "d", text: "Only use it after midnight" }
+              { id: "d", text: "Only use it after midnight" },
             ],
             correctOptionId: "b",
-            explanation: "Always use the company VPN when connecting to public Wi-Fi networks to encrypt your traffic and protect sensitive data."
+            explanation:
+              "Always use the company VPN when connecting to public Wi-Fi networks to encrypt your traffic and protect sensitive data.",
           },
           {
             question: "What is the minimum recommended password length?",
@@ -2924,12 +3075,13 @@ What to do:
               { id: "a", text: "6 characters" },
               { id: "b", text: "8 characters" },
               { id: "c", text: "12+ characters" },
-              { id: "d", text: "4 characters" }
+              { id: "d", text: "4 characters" },
             ],
             correctOptionId: "c",
-            explanation: "Strong passwords should be at least 12 characters long, combining letters, numbers, and special characters."
-          }
-        ]
+            explanation:
+              "Strong passwords should be at least 12 characters long, combining letters, numbers, and special characters.",
+          },
+        ],
       },
       {
         id: `annual-incident-reporting-${nanoid(8)}`,
@@ -2990,15 +3142,17 @@ Any event that may involve:
         certificationAvailable: true,
         questions: [
           {
-            question: "You accidentally sent an email with customer data to the wrong person. What should you do?",
+            question:
+              "You accidentally sent an email with customer data to the wrong person. What should you do?",
             options: [
               { id: "a", text: "Delete the email and hope no one notices" },
               { id: "b", text: "Ask the recipient to delete it and move on" },
               { id: "c", text: "Report it immediately through official channels" },
-              { id: "d", text: "Wait until your annual review to mention it" }
+              { id: "d", text: "Wait until your annual review to mention it" },
             ],
             correctOptionId: "c",
-            explanation: "All incidents, including accidental disclosures, must be reported immediately. Early reporting allows proper assessment and minimizes potential harm."
+            explanation:
+              "All incidents, including accidental disclosures, must be reported immediately. Early reporting allows proper assessment and minimizes potential harm.",
           },
           {
             question: "Which of the following should be reported as a potential incident?",
@@ -3006,10 +3160,11 @@ Any event that may involve:
               { id: "a", text: "Receiving a work email from your manager" },
               { id: "b", text: "Finding unsecured sensitive documents in a public area" },
               { id: "c", text: "Completing your work on time" },
-              { id: "d", text: "Updating your password as scheduled" }
+              { id: "d", text: "Updating your password as scheduled" },
             ],
             correctOptionId: "b",
-            explanation: "Finding unsecured sensitive documents in a public area is a potential security incident that should be reported immediately."
+            explanation:
+              "Finding unsecured sensitive documents in a public area is a potential security incident that should be reported immediately.",
           },
           {
             question: "What is the correct attitude toward incident reporting?",
@@ -3017,14 +3172,15 @@ Any event that may involve:
               { id: "a", text: "Only report major incidents" },
               { id: "b", text: "Better to over-report than under-report" },
               { id: "c", text: "Wait until you're certain it's an incident" },
-              { id: "d", text: "Let IT handle everything on their own" }
+              { id: "d", text: "Let IT handle everything on their own" },
             ],
             correctOptionId: "b",
-            explanation: "It's always better to over-report than under-report. Early and honest reporting is essential for effective incident response."
-          }
-        ]
-      }
-    ]
+            explanation:
+              "It's always better to over-report than under-report. Early and honest reporting is essential for effective incident response.",
+          },
+        ],
+      },
+    ],
   },
 
   // ============================================
@@ -3032,7 +3188,8 @@ Any event that may involve:
   // ============================================
   {
     title: "Blockchain Analytics & Compliance",
-    description: "Advanced training on blockchain analytics tools, transaction monitoring, and compliance investigation techniques for crypto compliance professionals.",
+    description:
+      "Advanced training on blockchain analytics tools, transaction monitoring, and compliance investigation techniques for crypto compliance professionals.",
     category: "Crypto Compliance",
     difficultyLevel: "advanced",
     durationMinutes: 120,
@@ -3099,10 +3256,11 @@ Assigning risk levels to addresses based on:
               { id: "a", text: "Creating new wallet addresses" },
               { id: "b", text: "Grouping addresses likely controlled by the same entity" },
               { id: "c", text: "Deleting unused addresses" },
-              { id: "d", text: "Encrypting address data" }
+              { id: "d", text: "Encrypting address data" },
             ],
             correctOptionId: "b",
-            explanation: "Address clustering groups together addresses that are likely controlled by the same entity, using heuristics like common input spending patterns."
+            explanation:
+              "Address clustering groups together addresses that are likely controlled by the same entity, using heuristics like common input spending patterns.",
           },
           {
             question: "What is the 'common input heuristic' used for?",
@@ -3110,10 +3268,11 @@ Assigning risk levels to addresses based on:
               { id: "a", text: "Generating new addresses" },
               { id: "b", text: "Identifying addresses that are likely owned by the same entity" },
               { id: "c", text: "Mining cryptocurrency" },
-              { id: "d", text: "Creating smart contracts" }
+              { id: "d", text: "Creating smart contracts" },
             ],
             correctOptionId: "b",
-            explanation: "The common input heuristic assumes that addresses used as inputs in the same transaction are likely controlled by the same entity."
+            explanation:
+              "The common input heuristic assumes that addresses used as inputs in the same transaction are likely controlled by the same entity.",
           },
           {
             question: "Which factor is NOT typically used in blockchain risk scoring?",
@@ -3121,12 +3280,13 @@ Assigning risk levels to addresses based on:
               { id: "a", text: "Connection to known illicit addresses" },
               { id: "b", text: "Exposure to high-risk services" },
               { id: "c", text: "Token price performance" },
-              { id: "d", text: "Jurisdictional factors" }
+              { id: "d", text: "Jurisdictional factors" },
             ],
             correctOptionId: "c",
-            explanation: "Token price performance is not a compliance risk factor. Risk scoring focuses on illicit connections, high-risk services, patterns, and jurisdictions."
-          }
-        ]
+            explanation:
+              "Token price performance is not a compliance risk factor. Risk scoring focuses on illicit connections, high-risk services, patterns, and jurisdictions.",
+          },
+        ],
       },
       {
         id: `blockchain-monitoring-${nanoid(8)}`,
@@ -3195,21 +3355,26 @@ Assigning risk levels to addresses based on:
               { id: "a", text: "Organizing transaction data in databases" },
               { id: "b", text: "Breaking transactions into smaller amounts to avoid thresholds" },
               { id: "c", text: "Building smart contracts" },
-              { id: "d", text: "Creating new cryptocurrency protocols" }
+              { id: "d", text: "Creating new cryptocurrency protocols" },
             ],
             correctOptionId: "b",
-            explanation: "Structuring refers to intentionally breaking up transactions into smaller amounts to avoid reporting thresholds or detection."
+            explanation:
+              "Structuring refers to intentionally breaking up transactions into smaller amounts to avoid reporting thresholds or detection.",
           },
           {
             question: "What should happen when a high-risk alert is triggered?",
             options: [
               { id: "a", text: "Ignore it if it seems like a false positive" },
-              { id: "b", text: "Follow the investigation workflow: triage, investigate, escalate if needed" },
+              {
+                id: "b",
+                text: "Follow the investigation workflow: triage, investigate, escalate if needed",
+              },
               { id: "c", text: "Immediately block the customer" },
-              { id: "d", text: "Post about it publicly" }
+              { id: "d", text: "Post about it publicly" },
             ],
             correctOptionId: "b",
-            explanation: "Alerts should follow a structured workflow: triage, initial investigation, enhanced review if needed, escalation, and proper documentation."
+            explanation:
+              "Alerts should follow a structured workflow: triage, initial investigation, enhanced review if needed, escalation, and proper documentation.",
           },
           {
             question: "What is 'indirect exposure' in blockchain risk assessment?",
@@ -3217,12 +3382,13 @@ Assigning risk levels to addresses based on:
               { id: "a", text: "Using VPN to hide transactions" },
               { id: "b", text: "Being 1-2 hops away from a high-risk address" },
               { id: "c", text: "Having a private key" },
-              { id: "d", text: "Mining cryptocurrency" }
+              { id: "d", text: "Mining cryptocurrency" },
             ],
             correctOptionId: "b",
-            explanation: "Indirect exposure refers to being 1-2 hops (transactions) away from a known high-risk address, indicating potential connection through intermediaries."
-          }
-        ]
+            explanation:
+              "Indirect exposure refers to being 1-2 hops (transactions) away from a known high-risk address, indicating potential connection through intermediaries.",
+          },
+        ],
       },
       {
         id: `blockchain-investigation-${nanoid(8)}`,
@@ -3301,39 +3467,49 @@ Assigning risk levels to addresses based on:
               { id: "a", text: "Tracing transactions across different blockchain networks" },
               { id: "b", text: "Creating new blockchains" },
               { id: "c", text: "Mining on multiple chains simultaneously" },
-              { id: "d", text: "Deleting transaction history" }
+              { id: "d", text: "Deleting transaction history" },
             ],
             correctOptionId: "a",
-            explanation: "Cross-chain tracing involves following funds as they move across different blockchain networks through bridges, wrapped tokens, and DEX swaps."
+            explanation:
+              "Cross-chain tracing involves following funds as they move across different blockchain networks through bridges, wrapped tokens, and DEX swaps.",
           },
           {
             question: "What must be included in an investigation report?",
             options: [
               { id: "a", text: "Only the conclusion" },
-              { id: "b", text: "Case summary, methodology, findings with evidence, timeline, conclusions" },
+              {
+                id: "b",
+                text: "Case summary, methodology, findings with evidence, timeline, conclusions",
+              },
               { id: "c", text: "Only transaction hashes" },
-              { id: "d", text: "Customer complaints" }
+              { id: "d", text: "Customer complaints" },
             ],
             correctOptionId: "b",
-            explanation: "Investigation reports should include case summary, methodology, findings with supporting evidence, timeline of events, conclusions, and evidence appendices."
+            explanation:
+              "Investigation reports should include case summary, methodology, findings with supporting evidence, timeline of events, conclusions, and evidence appendices.",
           },
           {
             question: "Why is temporal analysis useful in investigations?",
             options: [
               { id: "a", text: "It predicts future transactions" },
-              { id: "b", text: "It reveals timing patterns, activity changes, and event correlations" },
+              {
+                id: "b",
+                text: "It reveals timing patterns, activity changes, and event correlations",
+              },
               { id: "c", text: "It speeds up blockchain transactions" },
-              { id: "d", text: "It encrypts transaction data" }
+              { id: "d", text: "It encrypts transaction data" },
             ],
             correctOptionId: "b",
-            explanation: "Temporal analysis reveals patterns in transaction timing, changes in activity frequency, correlations with external events, and potential time zone indicators."
-          }
-        ]
+            explanation:
+              "Temporal analysis reveals patterns in transaction timing, changes in activity frequency, correlations with external events, and potential time zone indicators.",
+          },
+        ],
       },
       {
         id: `blockchain-reporting-${nanoid(8)}`,
         title: "Regulatory Reporting",
-        description: "Filing requirements and best practices for blockchain-related regulatory reports",
+        description:
+          "Filing requirements and best practices for blockchain-related regulatory reports",
         content: `# Regulatory Reporting for Crypto
 
 ## Suspicious Activity Reports (SARs)
@@ -3399,36 +3575,44 @@ As covered in dedicated module:
               { id: "a", text: "Providing a gratuity to regulators" },
               { id: "b", text: "Informing a subject that a SAR has been filed about them" },
               { id: "c", text: "Filing multiple SARs" },
-              { id: "d", text: "Using cryptocurrency for tips" }
+              { id: "d", text: "Using cryptocurrency for tips" },
             ],
             correctOptionId: "b",
-            explanation: "Tipping off is illegally informing a subject that a SAR has been filed about them, which is prohibited as it could allow criminals to evade detection."
+            explanation:
+              "Tipping off is illegally informing a subject that a SAR has been filed about them, which is prohibited as it could allow criminals to evade detection.",
           },
           {
-            question: "What blockchain-specific information should be included in a crypto-related SAR?",
+            question:
+              "What blockchain-specific information should be included in a crypto-related SAR?",
             options: [
               { id: "a", text: "Only the customer's name" },
-              { id: "b", text: "Wallet addresses, transaction hashes, and blockchain analytics reports" },
+              {
+                id: "b",
+                text: "Wallet addresses, transaction hashes, and blockchain analytics reports",
+              },
               { id: "c", text: "Token prices" },
-              { id: "d", text: "Mining pool information" }
+              { id: "d", text: "Mining pool information" },
             ],
             correctOptionId: "b",
-            explanation: "Crypto-related SARs should include wallet addresses, transaction hashes, blockchain analytics reports, and documentation of on-chain evidence."
+            explanation:
+              "Crypto-related SARs should include wallet addresses, transaction hashes, blockchain analytics reports, and documentation of on-chain evidence.",
           },
           {
-            question: "Is there a minimum transaction amount for filing a SAR related to suspected terrorism financing?",
+            question:
+              "Is there a minimum transaction amount for filing a SAR related to suspected terrorism financing?",
             options: [
               { id: "a", text: "Yes, $10,000" },
               { id: "b", text: "Yes, $5,000" },
               { id: "c", text: "No, there is no minimum" },
-              { id: "d", text: "Yes, $25,000" }
+              { id: "d", text: "Yes, $25,000" },
             ],
             correctOptionId: "c",
-            explanation: "There is typically no minimum transaction amount for filing a SAR related to suspected terrorism financing - any suspicious activity should be reported."
-          }
-        ]
-      }
-    ]
+            explanation:
+              "There is typically no minimum transaction amount for filing a SAR related to suspected terrorism financing - any suspicious activity should be reported.",
+          },
+        ],
+      },
+    ],
   },
 
   // ============================================
@@ -3436,7 +3620,8 @@ As covered in dedicated module:
   // ============================================
   {
     title: "DEA Controlled Substance Compliance",
-    description: "Comprehensive training on DEA regulations for controlled substances including recordkeeping, storage, disposal, and reporting requirements for veterinary and healthcare practices.",
+    description:
+      "Comprehensive training on DEA regulations for controlled substances including recordkeeping, storage, disposal, and reporting requirements for veterinary and healthcare practices.",
     category: "Professional Services",
     difficultyLevel: "intermediate",
     durationMinutes: 120,
@@ -3446,7 +3631,8 @@ As covered in dedicated module:
       {
         id: `dea-fundamentals-${nanoid(8)}`,
         title: "DEA Registration & Scheduling Fundamentals",
-        description: "Understanding DEA registration requirements and controlled substance scheduling",
+        description:
+          "Understanding DEA registration requirements and controlled substance scheduling",
         content: `# DEA Registration & Scheduling Fundamentals
 
 ## DEA Registration Requirements
@@ -3496,15 +3682,17 @@ All practitioners who prescribe, administer, or dispense controlled substances m
         certificationAvailable: false,
         questions: [
           {
-            question: "Which schedule contains substances with no accepted medical use and high abuse potential?",
+            question:
+              "Which schedule contains substances with no accepted medical use and high abuse potential?",
             options: [
               { id: "a", text: "Schedule I" },
               { id: "b", text: "Schedule II" },
               { id: "c", text: "Schedule III" },
-              { id: "d", text: "Schedule V" }
+              { id: "d", text: "Schedule V" },
             ],
             correctOptionId: "a",
-            explanation: "Schedule I substances have high abuse potential and no currently accepted medical use in treatment in the United States."
+            explanation:
+              "Schedule I substances have high abuse potential and no currently accepted medical use in treatment in the United States.",
           },
           {
             question: "Ketamine is classified under which DEA Schedule?",
@@ -3512,28 +3700,34 @@ All practitioners who prescribe, administer, or dispense controlled substances m
               { id: "a", text: "Schedule I" },
               { id: "b", text: "Schedule II" },
               { id: "c", text: "Schedule III" },
-              { id: "d", text: "Schedule IV" }
+              { id: "d", text: "Schedule IV" },
             ],
             correctOptionId: "c",
-            explanation: "Ketamine is classified as a Schedule III controlled substance due to its moderate potential for abuse."
+            explanation:
+              "Ketamine is classified as a Schedule III controlled substance due to its moderate potential for abuse.",
           },
           {
             question: "Which of the following is TRUE about DEA registration?",
             options: [
-              { id: "a", text: "State licenses alone are sufficient for prescribing controlled substances" },
+              {
+                id: "a",
+                text: "State licenses alone are sufficient for prescribing controlled substances",
+              },
               { id: "b", text: "DEA registration must be renewed every 5 years" },
               { id: "c", text: "DEA registration exempts practitioners from state requirements" },
-              { id: "d", text: "DEA registration is only required for Schedule II substances" }
+              { id: "d", text: "DEA registration is only required for Schedule II substances" },
             ],
             correctOptionId: "b",
-            explanation: "DEA registrations must be renewed every three years. Practitioners must also comply with separate state requirements."
-          }
-        ]
+            explanation:
+              "DEA registrations must be renewed every three years. Practitioners must also comply with separate state requirements.",
+          },
+        ],
       },
       {
         id: `dea-recordkeeping-${nanoid(8)}`,
         title: "Controlled Substance Recordkeeping",
-        description: "Proper documentation, logs, and inventory management for controlled substances",
+        description:
+          "Proper documentation, logs, and inventory management for controlled substances",
         content: `# Controlled Substance Recordkeeping
 
 ## Federal Recordkeeping Requirements (21 CFR 1304)
@@ -3601,10 +3795,11 @@ All controlled substances must be tracked with a perpetual inventory showing:
               { id: "a", text: "Monthly" },
               { id: "b", text: "Annually" },
               { id: "c", text: "Every two years (biennially)" },
-              { id: "d", text: "Every five years" }
+              { id: "d", text: "Every five years" },
             ],
             correctOptionId: "c",
-            explanation: "Federal regulations require a complete biennial (every two years) inventory of all controlled substances."
+            explanation:
+              "Federal regulations require a complete biennial (every two years) inventory of all controlled substances.",
           },
           {
             question: "What is required when wasting a Schedule II controlled substance?",
@@ -3612,28 +3807,32 @@ All controlled substances must be tracked with a perpetual inventory showing:
               { id: "a", text: "No documentation required" },
               { id: "b", text: "Only the person wasting needs to sign" },
               { id: "c", text: "A witness must be present and both parties must sign" },
-              { id: "d", text: "Only the DEA needs to be notified" }
+              { id: "d", text: "Only the DEA needs to be notified" },
             ],
             correctOptionId: "c",
-            explanation: "Schedule II waste must be witnessed by a second authorized person, with both parties signing the waste log."
+            explanation:
+              "Schedule II waste must be witnessed by a second authorized person, with both parties signing the waste log.",
           },
           {
-            question: "What is the federal minimum record retention period for controlled substance logs?",
+            question:
+              "What is the federal minimum record retention period for controlled substance logs?",
             options: [
               { id: "a", text: "1 year" },
               { id: "b", text: "2 years" },
               { id: "c", text: "5 years" },
-              { id: "d", text: "7 years" }
+              { id: "d", text: "7 years" },
             ],
             correctOptionId: "b",
-            explanation: "Federal minimum is 2 years, but many states require longer retention periods (5-7 years)."
-          }
-        ]
+            explanation:
+              "Federal minimum is 2 years, but many states require longer retention periods (5-7 years).",
+          },
+        ],
       },
       {
         id: `dea-storage-security-${nanoid(8)}`,
         title: "Storage & Security Requirements",
-        description: "Physical security, access controls, and storage requirements for controlled substances",
+        description:
+          "Physical security, access controls, and storage requirements for controlled substances",
         content: `# Storage & Security Requirements
 
 ## Physical Security Standards (21 CFR 1301.71-76)
@@ -3708,21 +3907,24 @@ All controlled substances must be tracked with a perpetual inventory showing:
               { id: "a", text: "Any locked cabinet" },
               { id: "b", text: "A substantially constructed steel safe bolted to floor or wall" },
               { id: "c", text: "The practitioner's office desk" },
-              { id: "d", text: "Any room with a door that locks" }
+              { id: "d", text: "Any room with a door that locks" },
             ],
             correctOptionId: "b",
-            explanation: "Schedule I and II substances require storage in a substantially constructed steel cabinet or safe that is bolted to the floor or wall."
+            explanation:
+              "Schedule I and II substances require storage in a substantially constructed steel cabinet or safe that is bolted to the floor or wall.",
           },
           {
-            question: "Within what timeframe must theft or significant loss be reported to the DEA?",
+            question:
+              "Within what timeframe must theft or significant loss be reported to the DEA?",
             options: [
               { id: "a", text: "Within 24 hours" },
               { id: "b", text: "Within one business day" },
               { id: "c", text: "Within one week" },
-              { id: "d", text: "At the next biennial inventory" }
+              { id: "d", text: "At the next biennial inventory" },
             ],
             correctOptionId: "b",
-            explanation: "Theft or significant loss must be reported to the DEA within one business day of discovery."
+            explanation:
+              "Theft or significant loss must be reported to the DEA within one business day of discovery.",
           },
           {
             question: "Which form is used to report theft or loss of controlled substances?",
@@ -3730,12 +3932,13 @@ All controlled substances must be tracked with a perpetual inventory showing:
               { id: "a", text: "DEA Form 41" },
               { id: "b", text: "DEA Form 222" },
               { id: "c", text: "DEA Form 106" },
-              { id: "d", text: "DEA Form 224" }
+              { id: "d", text: "DEA Form 224" },
             ],
             correctOptionId: "c",
-            explanation: "DEA Form 106 is the official form for reporting theft or significant loss of controlled substances."
-          }
-        ]
+            explanation:
+              "DEA Form 106 is the official form for reporting theft or significant loss of controlled substances.",
+          },
+        ],
       },
       {
         id: `dea-pdmp-${nanoid(8)}`,
@@ -3817,10 +4020,11 @@ Prescription Drug Monitoring Programs (PDMPs) are state-run databases that track
               { id: "a", text: "To track drug manufacturer profits" },
               { id: "b", text: "To prevent controlled substance misuse, addiction, and diversion" },
               { id: "c", text: "To regulate drug pricing" },
-              { id: "d", text: "To replace DEA oversight" }
+              { id: "d", text: "To replace DEA oversight" },
             ],
             correctOptionId: "b",
-            explanation: "PDMPs are designed to prevent controlled substance misuse, addiction, and diversion by tracking prescriptions."
+            explanation:
+              "PDMPs are designed to prevent controlled substance misuse, addiction, and diversion by tracking prescriptions.",
           },
           {
             question: "How many US states have operational PDMPs?",
@@ -3828,25 +4032,27 @@ Prescription Drug Monitoring Programs (PDMPs) are state-run databases that track
               { id: "a", text: "25 states" },
               { id: "b", text: "38 states" },
               { id: "c", text: "All 50 states" },
-              { id: "d", text: "No states have PDMPs" }
+              { id: "d", text: "No states have PDMPs" },
             ],
             correctOptionId: "c",
-            explanation: "All 50 states plus DC, Puerto Rico, and Guam have operational PDMPs."
+            explanation: "All 50 states plus DC, Puerto Rico, and Guam have operational PDMPs.",
           },
           {
-            question: "For veterinary controlled substance prescriptions, whose information is typically reported to the PDMP?",
+            question:
+              "For veterinary controlled substance prescriptions, whose information is typically reported to the PDMP?",
             options: [
               { id: "a", text: "The animal patient's name" },
               { id: "b", text: "The client (owner) information" },
               { id: "c", text: "Only the prescriber information" },
-              { id: "d", text: "Veterinary prescriptions are not reported to PDMPs" }
+              { id: "d", text: "Veterinary prescriptions are not reported to PDMPs" },
             ],
             correctOptionId: "b",
-            explanation: "Since human PDMPs track human patients, veterinary controlled substances are reported using the client (owner) information."
-          }
-        ]
-      }
-    ]
+            explanation:
+              "Since human PDMPs track human patients, veterinary controlled substances are reported using the client (owner) information.",
+          },
+        ],
+      },
+    ],
   },
 
   // ============================================
@@ -3854,7 +4060,8 @@ Prescription Drug Monitoring Programs (PDMPs) are state-run databases that track
   // ============================================
   {
     title: "VCPR & Veterinary Privacy Compliance",
-    description: "Understanding the Veterinary-Client-Patient Relationship requirements, client record privacy, consent management, and state licensing obligations for veterinary practices.",
+    description:
+      "Understanding the Veterinary-Client-Patient Relationship requirements, client record privacy, consent management, and state licensing obligations for veterinary practices.",
     category: "Professional Services",
     difficultyLevel: "beginner",
     durationMinutes: 90,
@@ -3935,13 +4142,17 @@ A valid VCPR exists when:
           {
             question: "Which of the following is NOT a requirement for a valid VCPR?",
             options: [
-              { id: "a", text: "The veterinarian has assumed responsibility for clinical judgments" },
+              {
+                id: "a",
+                text: "The veterinarian has assumed responsibility for clinical judgments",
+              },
               { id: "b", text: "The veterinarian has sufficient knowledge of the animal" },
               { id: "c", text: "The client has paid all outstanding bills" },
-              { id: "d", text: "The veterinarian is readily available for follow-up" }
+              { id: "d", text: "The veterinarian is readily available for follow-up" },
             ],
             correctOptionId: "c",
-            explanation: "Payment status is not a requirement for VCPR. The three elements are: assumed responsibility, sufficient knowledge, and availability for follow-up."
+            explanation:
+              "Payment status is not a requirement for VCPR. The three elements are: assumed responsibility, sufficient knowledge, and availability for follow-up.",
           },
           {
             question: "Can controlled substances be prescribed without a valid VCPR?",
@@ -3949,17 +4160,19 @@ A valid VCPR exists when:
               { id: "a", text: "Yes, in emergency situations only" },
               { id: "b", text: "Yes, for Schedule IV and V only" },
               { id: "c", text: "No, VCPR is required before prescribing controlled substances" },
-              { id: "d", text: "Only if the client signs a waiver" }
+              { id: "d", text: "Only if the client signs a waiver" },
             ],
             correctOptionId: "c",
-            explanation: "A valid VCPR must be established before prescribing any controlled substances to ensure proper patient care."
-          }
-        ]
+            explanation:
+              "A valid VCPR must be established before prescribing any controlled substances to ensure proper patient care.",
+          },
+        ],
       },
       {
         id: `veterinary-privacy-${nanoid(8)}`,
         title: "Client Record Privacy & Retention",
-        description: "Privacy obligations and record retention requirements for veterinary practices",
+        description:
+          "Privacy obligations and record retention requirements for veterinary practices",
         content: `# Client Record Privacy & Retention
 
 ## Privacy Considerations
@@ -4035,28 +4248,32 @@ A valid VCPR exists when:
               { id: "a", text: "Keep records for 1 year" },
               { id: "b", text: "Keep records for 3 years" },
               { id: "c", text: "Keep records minimum 7 years" },
-              { id: "d", text: "Delete records immediately after patient passes" }
+              { id: "d", text: "Delete records immediately after patient passes" },
             ],
             correctOptionId: "c",
-            explanation: "Keeping records for a minimum of 7 years is the best practice as it exceeds most state requirements."
+            explanation:
+              "Keeping records for a minimum of 7 years is the best practice as it exceeds most state requirements.",
           },
           {
-            question: "Can a veterinary practice withhold records from a client because of unpaid bills?",
+            question:
+              "Can a veterinary practice withhold records from a client because of unpaid bills?",
             options: [
               { id: "a", text: "Yes, in all states" },
               { id: "b", text: "No, in most states records cannot be withheld for unpaid bills" },
               { id: "c", text: "Only for bills over $500" },
-              { id: "d", text: "Only for controlled substance records" }
+              { id: "d", text: "Only for controlled substance records" },
             ],
             correctOptionId: "b",
-            explanation: "Most states prohibit withholding medical records due to unpaid bills as it may compromise patient care."
-          }
-        ]
+            explanation:
+              "Most states prohibit withholding medical records due to unpaid bills as it may compromise patient care.",
+          },
+        ],
       },
       {
         id: `state-licensing-${nanoid(8)}`,
         title: "State Licensing & CE Requirements",
-        description: "Understanding state veterinary board requirements and continuing education obligations",
+        description:
+          "Understanding state veterinary board requirements and continuing education obligations",
         content: `# State Licensing & CE Requirements
 
 ## State Veterinary Licensing
@@ -4132,13 +4349,26 @@ Some states require specific topics:
           {
             question: "What does AAVSB RACE stand for?",
             options: [
-              { id: "a", text: "American Association of Veterinary State Boards Registry of Approved Continuing Education" },
-              { id: "b", text: "American Animal Veterinary Science Board Registry And Continuing Education" },
-              { id: "c", text: "Animal and Veterinary Service Bureau Resource for Approved Course Evaluation" },
-              { id: "d", text: "American Association of Veterinary Standards Board Registered and Certified Experts" }
+              {
+                id: "a",
+                text: "American Association of Veterinary State Boards Registry of Approved Continuing Education",
+              },
+              {
+                id: "b",
+                text: "American Animal Veterinary Science Board Registry And Continuing Education",
+              },
+              {
+                id: "c",
+                text: "Animal and Veterinary Service Bureau Resource for Approved Course Evaluation",
+              },
+              {
+                id: "d",
+                text: "American Association of Veterinary Standards Board Registered and Certified Experts",
+              },
             ],
             correctOptionId: "a",
-            explanation: "AAVSB RACE is the American Association of Veterinary State Boards Registry of Approved Continuing Education."
+            explanation:
+              "AAVSB RACE is the American Association of Veterinary State Boards Registry of Approved Continuing Education.",
           },
           {
             question: "What happens if a veterinary license lapses?",
@@ -4146,52 +4376,60 @@ Some states require specific topics:
               { id: "a", text: "Nothing, there is a grace period" },
               { id: "b", text: "The veterinarian cannot legally practice" },
               { id: "c", text: "They can still prescribe non-controlled substances" },
-              { id: "d", text: "Only an administrative fee is required" }
+              { id: "d", text: "Only an administrative fee is required" },
             ],
             correctOptionId: "b",
-            explanation: "A lapsed license means the veterinarian cannot legally practice until the license is renewed or reinstated."
-          }
-        ]
-      }
-    ]
-  }
+            explanation:
+              "A lapsed license means the veterinarian cannot legally practice until the license is renewed or reinstated.",
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export async function seedTrainingCenter() {
   logger.info("🎓 Seeding Training Center data...");
-  
+
   try {
     let modulesCreated = 0;
     let questionsCreated = 0;
 
     for (const course of trainingCourses) {
       logger.info(`  📚 Creating course: ${course.title}`);
-      
+
       for (const moduleData of course.modules) {
-        const module = await db.insert(trainingModules).values({
-          id: moduleData.id,
-          title: moduleData.title,
-          description: moduleData.description,
-          content: moduleData.content,
-          duration: moduleData.duration,
-          order: moduleData.order,
-          isRequired: moduleData.isRequired,
-        }).onConflictDoNothing().returning();
+        const module = await db
+          .insert(trainingModules)
+          .values({
+            id: moduleData.id,
+            title: moduleData.title,
+            description: moduleData.description,
+            content: moduleData.content,
+            duration: moduleData.duration,
+            order: moduleData.order,
+            isRequired: moduleData.isRequired,
+          })
+          .onConflictDoNothing()
+          .returning();
 
         if (module.length > 0) {
           modulesCreated++;
-          
+
           for (let i = 0; i < moduleData.questions.length; i++) {
             const q = moduleData.questions[i];
-            await db.insert(trainingQuestions).values({
-              id: `${moduleData.id}-q${i + 1}`,
-              moduleId: moduleData.id,
-              question: q.question,
-              options: q.options,
-              correctOptionId: q.correctOptionId,
-              explanation: q.explanation,
-              order: i + 1,
-            }).onConflictDoNothing();
+            await db
+              .insert(trainingQuestions)
+              .values({
+                id: `${moduleData.id}-q${i + 1}`,
+                moduleId: moduleData.id,
+                question: q.question,
+                options: q.options,
+                correctOptionId: q.correctOptionId,
+                explanation: q.explanation,
+                order: i + 1,
+              })
+              .onConflictDoNothing();
             questionsCreated++;
           }
         }
@@ -4206,7 +4444,7 @@ Summary:
 - ${questionsCreated} quiz questions created
 
 Courses:
-${trainingCourses.map(c => `  • ${c.title} (${c.modules.length} modules, ${c.durationMinutes} min)`).join('\n')}
+${trainingCourses.map((c) => `  • ${c.title} (${c.modules.length} modules, ${c.durationMinutes} min)`).join("\n")}
 `);
 
     return {
@@ -4220,4 +4458,3 @@ ${trainingCourses.map(c => `  • ${c.title} (${c.modules.length} modules, ${c.d
     throw error;
   }
 }
-

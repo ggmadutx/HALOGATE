@@ -43,18 +43,34 @@ export default function CapaHub() {
       <Tabs value={tab} onValueChange={(v) => setTab(v as TabId)} className="w-full">
         <div className="px-4 sm:px-6">
           <TabsList data-testid="tabs-capa">
-            <TabsTrigger value="tracker" data-testid="tab-capa-tracker">CAPA Tracker</TabsTrigger>
-            <TabsTrigger value="improvement" data-testid="tab-continual-improvement">Continual Improvement</TabsTrigger>
+            <TabsTrigger value="tracker" data-testid="tab-capa-tracker">
+              CAPA Tracker
+            </TabsTrigger>
+            <TabsTrigger value="improvement" data-testid="tab-continual-improvement">
+              Continual Improvement
+            </TabsTrigger>
           </TabsList>
         </div>
-        <TabsContent value="tracker" forceMount={tab === "tracker" ? true : undefined} hidden={tab !== "tracker"}>
+        <TabsContent
+          value="tracker"
+          forceMount={tab === "tracker" ? true : undefined}
+          hidden={tab !== "tracker"}
+        >
           {tab === "tracker" && (
-            <Suspense fallback={fallback}><CAPARegister /></Suspense>
+            <Suspense fallback={fallback}>
+              <CAPARegister />
+            </Suspense>
           )}
         </TabsContent>
-        <TabsContent value="improvement" forceMount={tab === "improvement" ? true : undefined} hidden={tab !== "improvement"}>
+        <TabsContent
+          value="improvement"
+          forceMount={tab === "improvement" ? true : undefined}
+          hidden={tab !== "improvement"}
+        >
           {tab === "improvement" && (
-            <Suspense fallback={fallback}><ContinualImprovement /></Suspense>
+            <Suspense fallback={fallback}>
+              <ContinualImprovement />
+            </Suspense>
           )}
         </TabsContent>
       </Tabs>

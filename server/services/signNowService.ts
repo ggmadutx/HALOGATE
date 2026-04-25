@@ -113,7 +113,7 @@ class SignNowService {
       const response = await fetch(`${this.apiUrl}/oauth2/token`, {
         method: "POST",
         headers: {
-          "Authorization": `Basic ${basicAuth}`,
+          Authorization: `Basic ${basicAuth}`,
           "Content-Type": "application/x-www-form-urlencoded",
         },
         body: new URLSearchParams({
@@ -127,7 +127,9 @@ class SignNowService {
         const errorText = await response.text();
         logger.error(`[SignNow] OAuth token request failed: ${response.status} ${errorText}`);
         if (isProduction()) {
-          throw new Error(`SignNow authentication failed: ${response.status} — check SIGNNOW credentials`);
+          throw new Error(
+            `SignNow authentication failed: ${response.status} — check SIGNNOW credentials`,
+          );
         }
         this.isMockMode = true;
         logger.warn("[SignNow] Falling back to MOCK/SANDBOX mode due to authentication failure.");
@@ -166,7 +168,7 @@ class SignNowService {
     const response = await fetch(`${this.apiUrl}/document`, {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
       },
       body: formData,
     });
@@ -180,7 +182,10 @@ class SignNowService {
     return { id: data.id, mock: false };
   }
 
-  async uploadDocumentFromBuffer(buffer: Buffer, fileName: string): Promise<{ id: string; mock: boolean }> {
+  async uploadDocumentFromBuffer(
+    buffer: Buffer,
+    fileName: string,
+  ): Promise<{ id: string; mock: boolean }> {
     if (this.isMockMode) {
       const mockId = `mock_doc_${Date.now()}_${crypto.randomBytes(6).toString("hex")}`;
       logger.info(`[SignNow][MOCK] Upload document from buffer: ${fileName} -> ${mockId}`);
@@ -196,14 +201,16 @@ class SignNowService {
     const response = await fetch(`${this.apiUrl}/document`, {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
       },
       body: formData,
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`[SignNow] Upload document from buffer failed: ${response.status} ${errorText}`);
+      throw new Error(
+        `[SignNow] Upload document from buffer failed: ${response.status} ${errorText}`,
+      );
     }
 
     const data = (await response.json()) as SignNowDocumentResponse;
@@ -212,11 +219,13 @@ class SignNowService {
 
   async createSigningInvite(
     documentId: string,
-    signatories: SignatoryInput[]
+    signatories: SignatoryInput[],
   ): Promise<{ id: string; status: string; mock: boolean }> {
     if (this.isMockMode) {
       const mockInviteId = `mock_invite_${Date.now()}_${crypto.randomBytes(6).toString("hex")}`;
-      logger.info(`[SignNow][MOCK] Create signing invite for doc ${documentId} with ${signatories.length} signatories -> ${mockInviteId}`);
+      logger.info(
+        `[SignNow][MOCK] Create signing invite for doc ${documentId} with ${signatories.length} signatories -> ${mockInviteId}`,
+      );
       return { id: mockInviteId, status: "pending", mock: true };
     }
 
@@ -238,7 +247,7 @@ class SignNowService {
     const response = await fetch(`${this.apiUrl}/document/${documentId}/invite`, {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -272,7 +281,7 @@ class SignNowService {
     const response = await fetch(`${this.apiUrl}/link`, {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -282,7 +291,9 @@ class SignNowService {
 
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`[SignNow] Create embedded signing link failed: ${response.status} ${errorText}`);
+      throw new Error(
+        `[SignNow] Create embedded signing link failed: ${response.status} ${errorText}`,
+      );
     }
 
     const data = (await response.json()) as SignNowLinkResponse;
@@ -292,7 +303,9 @@ class SignNowService {
     };
   }
 
-  async getDocumentStatus(documentId: string): Promise<{ status: SignNowDocumentStatus; mock: boolean }> {
+  async getDocumentStatus(
+    documentId: string,
+  ): Promise<{ status: SignNowDocumentStatus; mock: boolean }> {
     if (this.isMockMode) {
       logger.info(`[SignNow][MOCK] Get document status for ${documentId}`);
       const mockSignedAt = new Date(Date.now() - 60000).toISOString();
@@ -323,7 +336,7 @@ class SignNowService {
     const response = await fetch(`${this.apiUrl}/document/${documentId}`, {
       method: "GET",
       headers: {
-        "Authorization": `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
       },
     });
 
@@ -336,12 +349,17 @@ class SignNowService {
     return { status: data, mock: false };
   }
 
-  async mockDemoSign(documentId: string, signerEmail: string): Promise<{ success: boolean; signatureId: string }> {
+  async mockDemoSign(
+    documentId: string,
+    signerEmail: string,
+  ): Promise<{ success: boolean; signatureId: string }> {
     if (!this.isMockMode) {
       throw new Error("Demo signing is only available in mock mode");
     }
     const signatureId = `mock_sig_${Date.now()}_${crypto.randomBytes(6).toString("hex")}`;
-    logger.info(`[SignNow][MOCK] Demo sign document ${documentId} by ${signerEmail} -> ${signatureId}`);
+    logger.info(
+      `[SignNow][MOCK] Demo sign document ${documentId} by ${signerEmail} -> ${signatureId}`,
+    );
     return { success: true, signatureId };
   }
 
@@ -354,15 +372,12 @@ class SignNowService {
 
     const token = await this.getAccessToken();
 
-    const response = await fetch(
-      `${this.apiUrl}/document/${documentId}/download?type=collapsed`,
-      {
-        method: "GET",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-        },
-      }
-    );
+    const response = await fetch(`${this.apiUrl}/document/${documentId}/download?type=collapsed`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
     if (!response.ok) {
       const errorText = await response.text();
@@ -373,7 +388,11 @@ class SignNowService {
     return { buffer: Buffer.from(arrayBuffer), mock: false };
   }
 
-  verifyWebhookPayload(payload: SignNowWebhookPayload): { valid: boolean; event?: string; documentId?: string } {
+  verifyWebhookPayload(payload: SignNowWebhookPayload): {
+    valid: boolean;
+    event?: string;
+    documentId?: string;
+  } {
     if (!payload || typeof payload !== "object") {
       return { valid: false };
     }
@@ -392,10 +411,15 @@ class SignNowService {
     };
   }
 
-  async registerWebhook(eventType: string, callbackUrl: string): Promise<{ id: string; mock: boolean }> {
+  async registerWebhook(
+    eventType: string,
+    callbackUrl: string,
+  ): Promise<{ id: string; mock: boolean }> {
     if (this.isMockMode) {
       const mockWebhookId = `mock_webhook_${Date.now()}`;
-      logger.info(`[SignNow][MOCK] Register webhook: ${eventType} -> ${callbackUrl} -> ${mockWebhookId}`);
+      logger.info(
+        `[SignNow][MOCK] Register webhook: ${eventType} -> ${callbackUrl} -> ${mockWebhookId}`,
+      );
       return { id: mockWebhookId, mock: true };
     }
 
@@ -404,7 +428,7 @@ class SignNowService {
     const response = await fetch(`${this.apiUrl}/api/v2/events`, {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({

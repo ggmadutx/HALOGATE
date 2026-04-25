@@ -1,18 +1,8 @@
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { HelpCircle, Lightbulb, Target, BookOpen, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
@@ -28,7 +18,8 @@ interface PageHelp {
 const ADMIN_PAGE_HELP: Record<string, PageHelp> = {
   "/halogate-admin": {
     title: "Admin Dashboard",
-    whyHere: "This is your operations hub. Monitor platform health, key metrics, and system status across all tenants, partners, and compliance workstreams.",
+    whyHere:
+      "This is your operations hub. Monitor platform health, key metrics, and system status across all tenants, partners, and compliance workstreams.",
     whatToDo: [
       "Review system health indicators and active alerts",
       "Check pending partner applications and demo requests",
@@ -48,7 +39,8 @@ const ADMIN_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/halogate-admin/pre-flight": {
     title: "Pre-Flight Audit Check",
-    whyHere: "Run comprehensive readiness checks before an external audit. This validates that policies, evidence, controls, and documentation are complete and current.",
+    whyHere:
+      "Run comprehensive readiness checks before an external audit. This validates that policies, evidence, controls, and documentation are complete and current.",
     whatToDo: [
       "Run the full pre-flight checklist against your target framework",
       "Review any failing checks and their remediation steps",
@@ -68,7 +60,8 @@ const ADMIN_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/halogate-admin/policies": {
     title: "Policy Workspace",
-    whyHere: "Create, review, and manage organizational policies. Policies form the governance foundation that controls, procedures, and audit evidence are measured against.",
+    whyHere:
+      "Create, review, and manage organizational policies. Policies form the governance foundation that controls, procedures, and audit evidence are measured against.",
     whatToDo: [
       "Draft or update policies using the built-in templates",
       "Send policies for review and governance sign-off",
@@ -88,7 +81,8 @@ const ADMIN_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/halogate-admin/risk-register": {
     title: "Risk Treatment Plan",
-    whyHere: "Identify, assess, and treat risks across the organization. The risk register maps risks to controls and tracks treatment plans through to completion.",
+    whyHere:
+      "Identify, assess, and treat risks across the organization. The risk register maps risks to controls and tracks treatment plans through to completion.",
     whatToDo: [
       "Review open risks and their current treatment status",
       "Assess new risks with impact and likelihood scoring",
@@ -108,7 +102,8 @@ const ADMIN_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/halogate-admin/audit-log": {
     title: "Audit Log",
-    whyHere: "The system-wide audit trail records every significant action, change, and access event. Essential for compliance evidence and security incident investigation.",
+    whyHere:
+      "The system-wide audit trail records every significant action, change, and access event. Essential for compliance evidence and security incident investigation.",
     whatToDo: [
       "Search for specific user actions or system events",
       "Filter by date range, user, or event type",
@@ -128,7 +123,8 @@ const ADMIN_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/halogate-admin/organizations": {
     title: "Organizations Management",
-    whyHere: "View and manage all tenant organizations on the platform. Each organization represents a separate client with isolated data, users, and compliance state.",
+    whyHere:
+      "View and manage all tenant organizations on the platform. Each organization represents a separate client with isolated data, users, and compliance state.",
     whatToDo: [
       "Review the full list of registered organizations",
       "Check activation status and subscription tier",
@@ -148,7 +144,8 @@ const ADMIN_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/halogate-admin/customer-health": {
     title: "Customer Health Dashboard",
-    whyHere: "Monitor the health scores and engagement levels across all client organizations. Identify at-risk accounts before they churn.",
+    whyHere:
+      "Monitor the health scores and engagement levels across all client organizations. Identify at-risk accounts before they churn.",
     whatToDo: [
       "Review overall health distribution across clients",
       "Identify organizations with declining health scores",
@@ -168,7 +165,8 @@ const ADMIN_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/halogate-admin/infrastructure": {
     title: "Infrastructure Monitor",
-    whyHere: "Monitor the technical health of the platform infrastructure. Track server resources, database connections, queue depths, and service availability.",
+    whyHere:
+      "Monitor the technical health of the platform infrastructure. Track server resources, database connections, queue depths, and service availability.",
     whatToDo: [
       "Check current system resource utilization",
       "Review database connection pool status",
@@ -188,7 +186,8 @@ const ADMIN_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/halogate-admin/kms": {
     title: "KMS Management",
-    whyHere: "Manage the Key Management Service - cryptographic key lifecycle, rotation schedules, and encryption infrastructure that protects all platform data.",
+    whyHere:
+      "Manage the Key Management Service - cryptographic key lifecycle, rotation schedules, and encryption infrastructure that protects all platform data.",
     whatToDo: [
       "Review active key inventory and rotation status",
       "Check for keys approaching rotation deadlines",
@@ -208,7 +207,8 @@ const ADMIN_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/halogate-admin/partners": {
     title: "Partner Management",
-    whyHere: "View and manage all reseller partners. Track their tiers, client portfolios, commission rates, and overall partner program health.",
+    whyHere:
+      "View and manage all reseller partners. Track their tiers, client portfolios, commission rates, and overall partner program health.",
     whatToDo: [
       "Review active partner roster and tier distribution",
       "Check partner performance against tier thresholds",
@@ -228,7 +228,8 @@ const ADMIN_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/halogate-admin/chain-evidence": {
     title: "Chain Evidence Dashboard",
-    whyHere: "Monitor blockchain-anchored evidence records. Every piece of compliance evidence can be cryptographically anchored to Bitcoin for tamper-proof verification.",
+    whyHere:
+      "Monitor blockchain-anchored evidence records. Every piece of compliance evidence can be cryptographically anchored to Bitcoin for tamper-proof verification.",
     whatToDo: [
       "Review recent evidence anchoring transactions",
       "Verify Merkle proof integrity for specific records",
@@ -248,7 +249,8 @@ const ADMIN_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/halogate-admin/billing": {
     title: "Billing Dashboard",
-    whyHere: "Monitor platform revenue, subscription billing, and financial metrics. Track MRR, churn, and payment health across the client base.",
+    whyHere:
+      "Monitor platform revenue, subscription billing, and financial metrics. Track MRR, churn, and payment health across the client base.",
     whatToDo: [
       "Review current MRR and revenue trends",
       "Check for failed payments or past-due invoices",
@@ -268,7 +270,8 @@ const ADMIN_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/halogate-admin/findings": {
     title: "Audit Findings",
-    whyHere: "View and manage all audit findings across organizations. Track severity, remediation status, and corrective action plans for identified compliance gaps.",
+    whyHere:
+      "View and manage all audit findings across organizations. Track severity, remediation status, and corrective action plans for identified compliance gaps.",
     whatToDo: [
       "Review open findings by severity and status",
       "Assign findings to responsible owners",
@@ -288,7 +291,8 @@ const ADMIN_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/halogate-admin/helpdesk": {
     title: "Helpdesk",
-    whyHere: "Manage support tickets and client inquiries. Track resolution times, categorize issues, and ensure SLA compliance for support operations.",
+    whyHere:
+      "Manage support tickets and client inquiries. Track resolution times, categorize issues, and ensure SLA compliance for support operations.",
     whatToDo: [
       "Review open ticket queue by priority",
       "Assign tickets to appropriate team members",
@@ -308,7 +312,8 @@ const ADMIN_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/halogate-admin/frameworks": {
     title: "Framework Management",
-    whyHere: "Manage the compliance frameworks available on the platform. Configure framework requirements, control mappings, and assessment criteria.",
+    whyHere:
+      "Manage the compliance frameworks available on the platform. Configure framework requirements, control mappings, and assessment criteria.",
     whatToDo: [
       "Review available frameworks and their status",
       "Configure framework-specific control requirements",
@@ -328,7 +333,8 @@ const ADMIN_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/halogate-admin/bitcoin-anchoring": {
     title: "Bitcoin Anchoring Oversight",
-    whyHere: "Monitor and manage the Bitcoin-based evidence anchoring pipeline. Track anchoring batches, confirmation status, and the health of the anchoring infrastructure.",
+    whyHere:
+      "Monitor and manage the Bitcoin-based evidence anchoring pipeline. Track anchoring batches, confirmation status, and the health of the anchoring infrastructure.",
     whatToDo: [
       "Review anchoring batch queue and processing status",
       "Monitor Bitcoin transaction confirmations",
@@ -378,7 +384,10 @@ export function AdminContextualHelpButton() {
         <TooltipContent>Page Guide</TooltipContent>
       </Tooltip>
 
-      <SheetContent className="w-[360px] sm:w-[400px] overflow-y-auto" data-testid="sheet-admin-contextual-help">
+      <SheetContent
+        className="w-[360px] sm:w-[400px] overflow-y-auto"
+        data-testid="sheet-admin-contextual-help"
+      >
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-primary" />
@@ -434,7 +443,7 @@ export function AdminContextualHelpButton() {
                     <button
                       className={cn(
                         "w-full flex items-center justify-between p-2 rounded-md text-sm",
-                        "hover:bg-muted/50 transition-colors text-left"
+                        "hover:bg-muted/50 transition-colors text-left",
                       )}
                       data-testid={`link-admin-help-related-${page.label.toLowerCase().replace(/\s+/g, "-")}`}
                     >

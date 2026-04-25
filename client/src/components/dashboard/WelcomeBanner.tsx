@@ -37,7 +37,7 @@ export function WelcomeBanner({
     <Card
       className={cn(
         "border-primary/20 bg-gradient-to-r from-primary/5 to-transparent relative overflow-hidden",
-        "transition-all duration-300 ease-out animate-in fade-in slide-in-from-top-4"
+        "transition-all duration-300 ease-out animate-in fade-in slide-in-from-top-4",
       )}
     >
       <div className="absolute inset-0 bg-grid-white/10 [mask-image:linear-gradient(0deg,transparent,black)]" />
@@ -61,9 +61,7 @@ export function WelcomeBanner({
           </div>
 
           <div className="flex-1 space-y-2">
-            <h3 className="text-lg font-semibold">
-              Welcome to Griot, {userName}
-            </h3>
+            <h3 className="text-lg font-semibold">Welcome to Griot, {userName}</h3>
 
             <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               <span>You're set up as:</span>
@@ -81,11 +79,7 @@ export function WelcomeBanner({
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                 <span>Primary Frameworks:</span>
                 {frameworks.map((framework) => (
-                  <Badge
-                    key={framework}
-                    variant="secondary"
-                    className="font-medium"
-                  >
+                  <Badge key={framework} variant="secondary" className="font-medium">
                     {framework}
                   </Badge>
                 ))}
@@ -94,22 +88,12 @@ export function WelcomeBanner({
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <Button
-              variant="default"
-              size="sm"
-              onClick={onTakeTour}
-              className="gap-2"
-            >
+            <Button variant="default" size="sm" onClick={onTakeTour} className="gap-2">
               <Rocket className="h-4 w-4" />
               Take Quick Tour
             </Button>
             {onCompleteSetup && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={onCompleteSetup}
-                className="gap-2"
-              >
+              <Button variant="outline" size="sm" onClick={onCompleteSetup} className="gap-2">
                 <CheckSquare className="h-4 w-4" />
                 Complete Setup
               </Button>

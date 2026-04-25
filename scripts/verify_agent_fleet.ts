@@ -24,58 +24,71 @@ async function verifyAgentFleet() {
     regulation: "mica",
     impactLevel: "critical",
     title: "TEST: MiCA Emergency Bridge Protocol Update",
-    summary: "A simulated critical update to the MiCA framework regarding cross-border liquidity bridges.",
-    sourceUrl: "https://example.com/mica-test"
+    summary:
+      "A simulated critical update to the MiCA framework regarding cross-border liquidity bridges.",
+    sourceUrl: "https://example.com/mica-test",
   };
 
   logger.info(`[Step 1] Publishing regulatory alert: ${mockAlert.alertId} for Org: ${TEST_ORG_ID}`);
-  
+
   // Ensure the regulatory_updates record exists for foreign key constraints
-  await db.insert(regulatoryUpdates).values({
-    id: TEST_ALERT_ID,
-    regulation: "mica",
-    title: mockAlert.title,
-    summary: mockAlert.summary,
-    sourceUrl: mockAlert.sourceUrl,
-    impactLevel: "critical",
-    status: "new"
-  }).onConflictDoNothing();
+  await db
+    .insert(regulatoryUpdates)
+    .values({
+      id: TEST_ALERT_ID,
+      regulation: "mica",
+      title: mockAlert.title,
+      summary: mockAlert.summary,
+      sourceUrl: mockAlert.sourceUrl,
+      impactLevel: "critical",
+      status: "new",
+    })
+    .onConflictDoNothing();
 
   await crossPortalEventService.publishEvent("regulatory.alert_published", mockAlert, {
     sourcePortal: "regulatory-intelligence",
-    sourceUserId: "AGENT:horizon_scanner"
+    sourceUserId: "AGENT:horizon_scanner",
   });
 
   // 2. Wait for SentinelAgent to process (async in-memory subscriber)
   logger.info("[Step 2] Waiting for Sentinel Agent processing (10s for AI reasoning)...");
-  await new Promise(resolve => setTimeout(resolve, 10000));
+  await new Promise((resolve) => setTimeout(resolve, 10000));
 
   // 3. Verify Regulatory Impact Analysis record
   logger.info(`[Step 3] Verifying impact analysis record for alert ${TEST_ALERT_ID}...`);
-  const impactRecords = await db.select().from(regulatoryImpactAnalysis).where(
-    and(
-      eq(regulatoryImpactAnalysis.updateId, TEST_ALERT_ID),
-      eq(regulatoryImpactAnalysis.orgProfileId, TEST_ORG_ID)
-    )
-  );
+  const impactRecords = await db
+    .select()
+    .from(regulatoryImpactAnalysis)
+    .where(
+      and(
+        eq(regulatoryImpactAnalysis.updateId, TEST_ALERT_ID),
+        eq(regulatoryImpactAnalysis.orgProfileId, TEST_ORG_ID),
+      ),
+    );
 
   if (impactRecords.length > 0) {
     logger.info(`SUCCESS: Found ${impactRecords.length} impact analysis records.`);
-    logger.info(`Status: ${impactRecords[0].status}, Description: ${impactRecords[0].actionDescription}`);
+    logger.info(
+      `Status: ${impactRecords[0].status}, Description: ${impactRecords[0].actionDescription}`,
+    );
   } else {
     logger.error("FAILURE: No impact analysis record found for the test alert.");
   }
 
   // 4. Verify Logic Trace in Burn-In Telemetry (Maturity Level 3)
   logger.info("[Step 4] Verifying Logic Trace telemetry...");
-  const traces = await db.select().from(burnInTelemetry).where(
-    and(
-      eq(burnInTelemetry.orgProfileId, TEST_ORG_ID),
-      eq(burnInTelemetry.type, 'logic_trace')
+  const traces = await db
+    .select()
+    .from(burnInTelemetry)
+    .where(
+      and(eq(burnInTelemetry.orgProfileId, TEST_ORG_ID), eq(burnInTelemetry.type, "logic_trace")),
     )
-  ).orderBy(desc(burnInTelemetry.timestamp)).limit(5);
+    .orderBy(desc(burnInTelemetry.timestamp))
+    .limit(5);
 
-  const routingTrace = traces.find(t => t.event === 'REGULATORY_IMPACT_ROUTING' && (t.metadata as any).alertId === TEST_ALERT_ID);
+  const routingTrace = traces.find(
+    (t) => t.event === "REGULATORY_IMPACT_ROUTING" && (t.metadata as any).alertId === TEST_ALERT_ID,
+  );
 
   if (routingTrace) {
     logger.info("SUCCESS: Found REGULATORY_IMPACT_ROUTING logic trace.");
@@ -88,7 +101,7 @@ async function verifyAgentFleet() {
   process.exit(0);
 }
 
-verifyAgentFleet().catch(err => {
+verifyAgentFleet().catch((err) => {
   logger.error("Verification failed:", err);
   process.exit(1);
 });

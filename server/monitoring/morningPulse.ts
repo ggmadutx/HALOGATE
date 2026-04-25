@@ -1,9 +1,9 @@
 /**
  * Morning Pulse Automation Service
- * 
+ *
  * This is the "Lean Team's Best Friend" - automates the daily pulse check
  * to provide total oversight without manually clicking through dashboards.
- * 
+ *
  * Key principles:
  * - Exception-Only Rule: Slack should be silent 90% of the time
  * - Posts simple summary when green
@@ -81,7 +81,7 @@ function getDailySeed(date: Date = new Date()): number {
   let hash = 0;
   for (let i = 0; i < dateStr.length; i++) {
     const char = dateStr.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
+    hash = (hash << 5) - hash + char;
     hash = hash & hash;
   }
   return Math.abs(hash);
@@ -140,37 +140,42 @@ class MorningPulseService {
       { id: "tenant_oscorp", name: "Oscorp Technologies" },
     ];
 
-    return tenants.map((t, idx) => {
-      const rps = Math.floor(seededRandom(seed, idx) * 200 + 10);
-      const errorRateNum = seededRandom(seed, idx + 100) < 0.85 ? 
-        seededRandom(seed, idx + 200) * 0.5 : 
-        seededRandom(seed, idx + 200) * 3;
-      const avgResponseTime = Math.floor(seededRandom(seed, idx + 300) * 400 + 50);
-      
-      let status: "healthy" | "warning" | "critical" = "healthy";
-      if (errorRateNum > 2 || avgResponseTime > 500) {
-        status = "critical";
-      } else if (errorRateNum > 1 || avgResponseTime > 300) {
-        status = "warning";
-      }
+    return tenants
+      .map((t, idx) => {
+        const rps = Math.floor(seededRandom(seed, idx) * 200 + 10);
+        const errorRateNum =
+          seededRandom(seed, idx + 100) < 0.85
+            ? seededRandom(seed, idx + 200) * 0.5
+            : seededRandom(seed, idx + 200) * 3;
+        const avgResponseTime = Math.floor(seededRandom(seed, idx + 300) * 400 + 50);
 
-      return {
-        id: t.id,
-        name: t.name,
-        rps,
-        errorRate: `${errorRateNum.toFixed(2)}%`,
-        avgResponseTime,
-        status,
-      };
-    }).sort((a, b) => b.rps - a.rps).slice(0, 5);
+        let status: "healthy" | "warning" | "critical" = "healthy";
+        if (errorRateNum > 2 || avgResponseTime > 500) {
+          status = "critical";
+        } else if (errorRateNum > 1 || avgResponseTime > 300) {
+          status = "warning";
+        }
+
+        return {
+          id: t.id,
+          name: t.name,
+          rps,
+          errorRate: `${errorRateNum.toFixed(2)}%`,
+          avgResponseTime,
+          status,
+        };
+      })
+      .sort((a, b) => b.rps - a.rps)
+      .slice(0, 5);
   }
 
   private getInfrastructureStatus(date: Date): InfrastructureStatus {
     const seed = getDailySeed(date);
     const diskPercent = Math.floor(seededRandom(seed, 1000) * 40 + 40);
     const dlqSize = seededRandom(seed, 1001) < 0.9 ? 0 : Math.floor(seededRandom(seed, 1002) * 20);
-    const activeAlerts = seededRandom(seed, 1003) < 0.8 ? 0 : Math.floor(seededRandom(seed, 1004) * 5);
-    
+    const activeAlerts =
+      seededRandom(seed, 1003) < 0.8 ? 0 : Math.floor(seededRandom(seed, 1004) * 5);
+
     return {
       diskUsage: `${diskPercent}%`,
       diskUsagePercent: diskPercent,
@@ -183,13 +188,17 @@ class MorningPulseService {
     };
   }
 
-  private generateAlerts(tenants: TenantHealth[], infra: InfrastructureStatus, date: Date): PulseAlert[] {
+  private generateAlerts(
+    tenants: TenantHealth[],
+    infra: InfrastructureStatus,
+    date: Date,
+  ): PulseAlert[] {
     const alerts: PulseAlert[] = [];
     const timestamp = date.toISOString();
     const baseTime = Date.now();
     let alertCounter = 0;
 
-    tenants.forEach(t => {
+    tenants.forEach((t) => {
       const errorNum = parseFloat(t.errorRate);
       if (errorNum > this.configuration.errorRateThreshold) {
         alerts.push({
@@ -240,10 +249,14 @@ class MorningPulseService {
     return alerts;
   }
 
-  private determineOverallStatus(tenants: TenantHealth[], infra: InfrastructureStatus, alerts: PulseAlert[]): "green" | "yellow" | "red" {
-    const criticalAlerts = alerts.filter(a => a.severity === "critical").length;
-    const warningAlerts = alerts.filter(a => a.severity === "warning").length;
-    const criticalTenants = tenants.filter(t => t.status === "critical").length;
+  private determineOverallStatus(
+    tenants: TenantHealth[],
+    infra: InfrastructureStatus,
+    alerts: PulseAlert[],
+  ): "green" | "yellow" | "red" {
+    const criticalAlerts = alerts.filter((a) => a.severity === "critical").length;
+    const warningAlerts = alerts.filter((a) => a.severity === "warning").length;
+    const criticalTenants = tenants.filter((t) => t.status === "critical").length;
 
     if (criticalAlerts > 0 || criticalTenants > 0 || infra.dlqSize > 50) {
       return "red";
@@ -256,13 +269,19 @@ class MorningPulseService {
 
   private getStatusEmoji(status: "green" | "yellow" | "red"): string {
     switch (status) {
-      case "green": return "green_circle";
-      case "yellow": return "yellow_circle";
-      case "red": return "red_circle";
+      case "green":
+        return "green_circle";
+      case "yellow":
+        return "yellow_circle";
+      case "red":
+        return "red_circle";
     }
   }
 
-  generatePulseReport(date: Date = new Date(), generatedBy: "automated" | "manual" = "manual"): PulseReport {
+  generatePulseReport(
+    date: Date = new Date(),
+    generatedBy: "automated" | "manual" = "manual",
+  ): PulseReport {
     const dateStr = date.toISOString().split("T")[0];
     const tenants = this.getTenantHealthData(date);
     const infra = this.getInfrastructureStatus(date);
@@ -271,12 +290,16 @@ class MorningPulseService {
 
     const exceptions: string[] = [];
     if (overallStatus !== "green") {
-      if (alerts.some(a => a.severity === "critical")) {
-        exceptions.push(`CRITICAL: ${alerts.filter(a => a.severity === "critical").length} critical alert(s) require immediate attention`);
+      if (alerts.some((a) => a.severity === "critical")) {
+        exceptions.push(
+          `CRITICAL: ${alerts.filter((a) => a.severity === "critical").length} critical alert(s) require immediate attention`,
+        );
       }
-      tenants.filter(t => t.status === "critical").forEach(t => {
-        exceptions.push(`Tenant ${t.name} in critical state - error rate: ${t.errorRate}`);
-      });
+      tenants
+        .filter((t) => t.status === "critical")
+        .forEach((t) => {
+          exceptions.push(`Tenant ${t.name} in critical state - error rate: ${t.errorRate}`);
+        });
       if (infra.dlqSize > 0) {
         exceptions.push(`DLQ contains ${infra.dlqSize} unprocessed messages`);
       }
@@ -307,8 +330,8 @@ class MorningPulseService {
 
     const reports = Array.from(this.reports.values());
     if (reports.length === 0) return null;
-    return reports.sort((a, b) => 
-      new Date(b.generatedAt).getTime() - new Date(a.generatedAt).getTime()
+    return reports.sort(
+      (a, b) => new Date(b.generatedAt).getTime() - new Date(a.generatedAt).getTime(),
     )[0];
   }
 
@@ -334,11 +357,11 @@ class MorningPulseService {
   }
 
   getActiveAlerts(): PulseAlert[] {
-    return this.alerts.filter(a => !a.acknowledged);
+    return this.alerts.filter((a) => !a.acknowledged);
   }
 
   acknowledgeAlert(alertId: string, acknowledgedBy: string): PulseAlert | null {
-    const alert = this.alerts.find(a => a.id === alertId);
+    const alert = this.alerts.find((a) => a.id === alertId);
     if (alert) {
       alert.acknowledged = true;
       alert.acknowledgedBy = acknowledgedBy;
@@ -358,18 +381,18 @@ class MorningPulseService {
     automationEnabled: boolean;
   } {
     const reports = Array.from(this.reports.values());
-    const greenDays = reports.filter(r => r.overallStatus === "green").length;
-    const yellowDays = reports.filter(r => r.overallStatus === "yellow").length;
-    const redDays = reports.filter(r => r.overallStatus === "red").length;
+    const greenDays = reports.filter((r) => r.overallStatus === "green").length;
+    const yellowDays = reports.filter((r) => r.overallStatus === "yellow").length;
+    const redDays = reports.filter((r) => r.overallStatus === "red").length;
 
     const today = new Date().toISOString().split("T")[0];
-    const todayAlerts = this.alerts.filter(a => a.timestamp.startsWith(today)).length;
+    const todayAlerts = this.alerts.filter((a) => a.timestamp.startsWith(today)).length;
 
     let totalErrorRate = 0;
     let totalResponseTime = 0;
     let tenantCount = 0;
-    reports.forEach(r => {
-      r.topTenants.forEach(t => {
+    reports.forEach((r) => {
+      r.topTenants.forEach((t) => {
         totalErrorRate += parseFloat(t.errorRate);
         totalResponseTime += t.avgResponseTime;
         tenantCount++;
@@ -392,10 +415,10 @@ class MorningPulseService {
     const blocks: object[] = [
       {
         type: "header",
-        text: { 
-          type: "plain_text", 
-          text: `${report.statusEmoji === "green_circle" ? "Green" : report.statusEmoji === "yellow_circle" ? "Yellow" : "Red"} Morning Pulse Report - ${new Date(report.generatedAt).toLocaleDateString()}`
-        }
+        text: {
+          type: "plain_text",
+          text: `${report.statusEmoji === "green_circle" ? "Green" : report.statusEmoji === "yellow_circle" ? "Yellow" : "Red"} Morning Pulse Report - ${new Date(report.generatedAt).toLocaleDateString()}`,
+        },
       },
       {
         type: "section",
@@ -403,36 +426,40 @@ class MorningPulseService {
           { type: "mrkdwn", text: `*Disk Usage:* ${report.infrastructure.diskUsage}` },
           { type: "mrkdwn", text: `*DLQ Count:* ${report.infrastructure.dlqSize}` },
           { type: "mrkdwn", text: `*Active Alerts:* ${report.alerts.length}` },
-          { type: "mrkdwn", text: `*DB Connections:* ${report.infrastructure.databaseConnections}/${report.infrastructure.maxDatabaseConnections}` },
-        ]
+          {
+            type: "mrkdwn",
+            text: `*DB Connections:* ${report.infrastructure.databaseConnections}/${report.infrastructure.maxDatabaseConnections}`,
+          },
+        ],
       },
       {
         type: "section",
-        text: { type: "mrkdwn", text: "*Top 5 Tenants by Volume:*" }
-      }
+        text: { type: "mrkdwn", text: "*Top 5 Tenants by Volume:*" },
+      },
     ];
 
-    report.topTenants.forEach(t => {
-      const statusIcon = t.status === "healthy" ? "white_check_mark" : t.status === "warning" ? "warning" : "x";
+    report.topTenants.forEach((t) => {
+      const statusIcon =
+        t.status === "healthy" ? "white_check_mark" : t.status === "warning" ? "warning" : "x";
       blocks.push({
         type: "section",
-        text: { 
-          type: "mrkdwn", 
-          text: `${statusIcon} *${t.name}*: ${t.rps} RPS | Errors: ${t.errorRate} | Latency: ${t.avgResponseTime}ms`
-        }
+        text: {
+          type: "mrkdwn",
+          text: `${statusIcon} *${t.name}*: ${t.rps} RPS | Errors: ${t.errorRate} | Latency: ${t.avgResponseTime}ms`,
+        },
       });
     });
 
     if (report.exceptions.length > 0) {
       blocks.push({
-        type: "divider"
+        type: "divider",
       });
       blocks.push({
         type: "section",
-        text: { 
-          type: "mrkdwn", 
-          text: `*Exceptions Requiring Attention:*\n${report.exceptions.map(e => `• ${e}`).join("\n")}`
-        }
+        text: {
+          type: "mrkdwn",
+          text: `*Exceptions Requiring Attention:*\n${report.exceptions.map((e) => `• ${e}`).join("\n")}`,
+        },
       });
     }
 

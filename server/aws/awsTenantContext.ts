@@ -1,4 +1,8 @@
-import { getTenantContext as getAsyncTenantContext, tenantStorage, type TenantContext as AsyncTenantContext } from "../lib/asyncTenantContext";
+import {
+  getTenantContext as getAsyncTenantContext,
+  tenantStorage,
+  type TenantContext as AsyncTenantContext,
+} from "../lib/asyncTenantContext";
 
 export interface TenantContext {
   organizationId: string;
@@ -105,8 +109,7 @@ class AWSTenantContextService {
         try {
           const { logger } = await import("../logger");
           logger.error("[AWSTenantContext] Failed to flush audit entry:", error);
-        } catch {
-        }
+        } catch {}
       }
     }
   }
@@ -155,17 +158,12 @@ class AWSTenantContextService {
       return asyncContext;
     }
     if (!this.currentContext) {
-      throw new Error(
-        "Tenant context required but not set. Multi-tenant isolation violation."
-      );
+      throw new Error("Tenant context required but not set. Multi-tenant isolation violation.");
     }
     return this.currentContext;
   }
 
-  public validateTenantAccess(
-    requestedTenantId: string,
-    resourceType: string
-  ): boolean {
+  public validateTenantAccess(requestedTenantId: string, resourceType: string): boolean {
     const context = this.requireContext();
 
     if (context.tenantId !== requestedTenantId) {
@@ -179,9 +177,7 @@ class AWSTenantContextService {
         crossTenantAttempt: true,
       });
 
-      throw new Error(
-        `Cross-tenant access denied. Tenant isolation policy enforced.`
-      );
+      throw new Error(`Cross-tenant access denied. Tenant isolation policy enforced.`);
     }
 
     return true;
@@ -244,8 +240,9 @@ class AWSTenantContextService {
     return `${config.snsTopicPrefix}-${topicType}`;
   }
 
-
-  public auditAccess(entry: Omit<TenantAuditEntry, "timestamp" | "tenantId" | "organizationId">): void {
+  public auditAccess(
+    entry: Omit<TenantAuditEntry, "timestamp" | "tenantId" | "organizationId">,
+  ): void {
     if (!this.isolationPolicy.auditAllAccess) return;
 
     const context = this.getContext();
@@ -266,16 +263,12 @@ class AWSTenantContextService {
         try {
           const { logger } = await import("../logger");
           logger.warn("[AWSTenantContext] Security Event:", auditEntry);
-        } catch {
-        }
+        } catch {}
       })();
     }
   }
 
-  public wrapWithTenantContext<T>(
-    context: TenantContext,
-    fn: () => T
-  ): T {
+  public wrapWithTenantContext<T>(context: TenantContext, fn: () => T): T {
     this.setContext(context);
     try {
       return fn();
@@ -286,7 +279,7 @@ class AWSTenantContextService {
 
   public async wrapWithTenantContextAsync<T>(
     context: TenantContext,
-    fn: () => Promise<T>
+    fn: () => Promise<T>,
   ): Promise<T> {
     this.setContext(context);
     try {
@@ -300,9 +293,7 @@ class AWSTenantContextService {
     return { ...this.isolationPolicy };
   }
 
-  public updateIsolationPolicy(
-    updates: Partial<TenantIsolationPolicy>
-  ): void {
+  public updateIsolationPolicy(updates: Partial<TenantIsolationPolicy>): void {
     this.isolationPolicy = { ...this.isolationPolicy, ...updates };
 
     this.auditAccess({
@@ -327,16 +318,12 @@ class AWSTenantContextService {
     };
   }
 
-  public validateResourceBelongsToTenant(
-    resourceArn: string,
-    tenantId?: string
-  ): boolean {
+  public validateResourceBelongsToTenant(resourceArn: string, tenantId?: string): boolean {
     const context = this.requireContext();
     const targetTenantId = tenantId || context.tenantId;
 
     const belongsToTenant =
-      resourceArn.includes(targetTenantId) ||
-      resourceArn.includes(context.organizationId);
+      resourceArn.includes(targetTenantId) || resourceArn.includes(context.organizationId);
 
     if (!belongsToTenant) {
       this.auditAccess({
@@ -355,14 +342,13 @@ class AWSTenantContextService {
 
   public createTenantContext(
     organizationId: string,
-    options?: Partial<TenantContext>
+    options?: Partial<TenantContext>,
   ): TenantContext {
     return {
       organizationId,
       tenantId: organizationId,
       dataClassification: "confidential",
-      environment:
-        (process.env.NODE_ENV as TenantContext["environment"]) || "development",
+      environment: (process.env.NODE_ENV as TenantContext["environment"]) || "development",
       ...options,
     };
   }
@@ -381,7 +367,7 @@ export const awsTenantContext = AWSTenantContextService.getInstance();
 export function withTenantContext<T>(
   organizationId: string,
   fn: () => T,
-  options?: Partial<TenantContext>
+  options?: Partial<TenantContext>,
 ): T {
   const context = awsTenantContext.createTenantContext(organizationId, options);
   return awsTenantContext.wrapWithTenantContext(context, fn);
@@ -390,7 +376,7 @@ export function withTenantContext<T>(
 export async function withTenantContextAsync<T>(
   organizationId: string,
   fn: () => Promise<T>,
-  options?: Partial<TenantContext>
+  options?: Partial<TenantContext>,
 ): Promise<T> {
   const context = awsTenantContext.createTenantContext(organizationId, options);
   return awsTenantContext.wrapWithTenantContextAsync(context, fn);
@@ -400,10 +386,7 @@ export function requireTenantContext(): TenantContext {
   return awsTenantContext.requireContext();
 }
 
-export function validateTenantAccess(
-  requestedTenantId: string,
-  resourceType: string
-): boolean {
+export function validateTenantAccess(requestedTenantId: string, resourceType: string): boolean {
   return awsTenantContext.validateTenantAccess(requestedTenantId, resourceType);
 }
 

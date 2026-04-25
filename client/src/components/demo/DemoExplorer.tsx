@@ -85,7 +85,12 @@ export function DemoExplorer({ demoLabel, demoScenario, demoScenarioMeta }: Demo
 
   return (
     <>
-      <Dialog open={showWelcome} onOpenChange={(open) => { if (!open) handleDismissWelcome(); }}>
+      <Dialog
+        open={showWelcome}
+        onOpenChange={(open) => {
+          if (!open) handleDismissWelcome();
+        }}
+      >
         <DialogContent data-testid="demo-welcome-dialog">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -107,7 +112,9 @@ export function DemoExplorer({ demoLabel, demoScenario, demoScenarioMeta }: Demo
                   <p className="text-sm text-muted-foreground">{demoScenarioMeta.description}</p>
                 </div>
                 <div className="space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">What's included</p>
+                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                    What's included
+                  </p>
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     <div className="flex items-center gap-2">
                       <Shield className="h-3.5 w-3.5 text-muted-foreground" />
@@ -139,7 +146,8 @@ export function DemoExplorer({ demoLabel, demoScenario, demoScenarioMeta }: Demo
             ) : (
               <p className="text-sm text-muted-foreground">
                 Explore the full platform with sample data. Navigate through compliance dashboards,
-                policy libraries, risk registers, and more to see how HALOGATE can help your organization.
+                policy libraries, risk registers, and more to see how HALOGATE can help your
+                organization.
               </p>
             )}
           </div>
@@ -199,7 +207,9 @@ export function DemoExplorer({ demoLabel, demoScenario, demoScenarioMeta }: Demo
             <div className="max-h-72 overflow-y-auto p-2 space-y-3">
               {navGroups.map((group) => (
                 <div key={group.category} className="space-y-1">
-                  <p className="text-xs font-medium text-muted-foreground px-2 py-1">{group.category}</p>
+                  <p className="text-xs font-medium text-muted-foreground px-2 py-1">
+                    {group.category}
+                  </p>
                   {group.items.map((item) => (
                     <Link key={item.path} href={item.path}>
                       <button
@@ -225,11 +235,7 @@ export function DemoExplorer({ demoLabel, demoScenario, demoScenarioMeta }: Demo
           onClick={() => setPanelOpen(!panelOpen)}
           data-testid="button-toggle-explorer"
         >
-          {panelOpen ? (
-            <ChevronDown className="h-4 w-4" />
-          ) : (
-            <Compass className="h-4 w-4" />
-          )}
+          {panelOpen ? <ChevronDown className="h-4 w-4" /> : <Compass className="h-4 w-4" />}
         </Button>
       </div>
     </>

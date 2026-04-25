@@ -22,7 +22,7 @@ export function useAuditDisclaimer() {
     requiresAcceptance: false,
     hasAccepted: false,
     lastAcceptanceDate: null,
-    context: null
+    context: null,
   });
   const [isLoading, setIsLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -41,7 +41,7 @@ export function useAuditDisclaimer() {
           requiresAcceptance: false,
           hasAccepted: true,
           lastAcceptanceDate: new Date().toISOString(),
-          context: "feature_access"
+          context: "feature_access",
         });
         setIsLoading(false);
         return;
@@ -51,7 +51,7 @@ export function useAuditDisclaimer() {
         // Check acceptance status via API
         const res = await apiRequest(
           "GET",
-          `/api/document-acceptances/check/${user.id}/audit-disclaimer`
+          `/api/document-acceptances/check/${user.id}/audit-disclaimer`,
         );
         const response = await res.json();
 
@@ -59,7 +59,7 @@ export function useAuditDisclaimer() {
           requiresAcceptance: response.requiresAcceptance,
           hasAccepted: response.hasAccepted,
           lastAcceptanceDate: response.lastAcceptanceDate,
-          context: response.context as any
+          context: response.context as any,
         });
 
         // Show modal if acceptance is required
@@ -73,7 +73,7 @@ export function useAuditDisclaimer() {
           requiresAcceptance: true,
           hasAccepted: false,
           lastAcceptanceDate: null,
-          context: "feature_access"
+          context: "feature_access",
         });
       } finally {
         setIsLoading(false);
@@ -86,7 +86,9 @@ export function useAuditDisclaimer() {
   /**
    * Record user acceptance of audit disclaimer
    */
-  const recordAcceptance = async (context: "onboarding" | "feature_access" | "annual_reacceptance") => {
+  const recordAcceptance = async (
+    context: "onboarding" | "feature_access" | "annual_reacceptance",
+  ) => {
     if (!user?.id) {
       throw new Error("User not authenticated");
     }
@@ -100,7 +102,7 @@ export function useAuditDisclaimer() {
         version: "1.0",
         acceptanceMethod: "click_through",
         acceptanceContext: context,
-        verified: true
+        verified: true,
       });
 
       // Update local state
@@ -108,7 +110,7 @@ export function useAuditDisclaimer() {
         requiresAcceptance: false,
         hasAccepted: true,
         lastAcceptanceDate: new Date().toISOString(),
-        context
+        context,
       });
 
       setShowModal(false);
@@ -140,6 +142,6 @@ export function useAuditDisclaimer() {
     setShowModal,
     recordAcceptance,
     handleDecline,
-    forceShow
+    forceShow,
   };
 }

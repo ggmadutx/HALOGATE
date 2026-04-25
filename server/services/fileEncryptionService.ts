@@ -12,13 +12,13 @@
  * - Constant-time operations to prevent timing attacks
  */
 
-import crypto from 'crypto';
-import { logger } from '../logger';
+import crypto from "crypto";
+import { logger } from "../logger";
 
-const ALGORITHM = 'aes-256-gcm';
-const IV_LENGTH = 16;  // 128 bits
-const AUTH_TAG_LENGTH = 16;  // 128 bits
-const KEY_LENGTH = 32;  // 256 bits
+const ALGORITHM = "aes-256-gcm";
+const IV_LENGTH = 16; // 128 bits
+const AUTH_TAG_LENGTH = 16; // 128 bits
+const KEY_LENGTH = 32; // 256 bits
 
 /**
  * Whether encryption is available (key is configured)
@@ -35,22 +35,19 @@ function getEncryptionKey(): Buffer {
 
   if (!keyHex) {
     throw new Error(
-      'FILE_ENCRYPTION_KEY environment variable not set. ' +
-      'Generate with: openssl rand -hex 32'
+      "FILE_ENCRYPTION_KEY environment variable not set. " + "Generate with: openssl rand -hex 32",
     );
   }
 
   if (keyHex.length !== 64) {
-    throw new Error(
-      'FILE_ENCRYPTION_KEY must be 64 hex characters (32 bytes)'
-    );
+    throw new Error("FILE_ENCRYPTION_KEY must be 64 hex characters (32 bytes)");
   }
 
   // Validate key buffer length (must be 32 bytes)
-  const keyBuffer = Buffer.from(keyHex, 'hex');
+  const keyBuffer = Buffer.from(keyHex, "hex");
   if (keyBuffer.length < KEY_LENGTH) {
     throw new Error(
-      `FILE_ENCRYPTION_KEY must be at least 256 bits (32 bytes), got ${keyBuffer.length} bytes`
+      `FILE_ENCRYPTION_KEY must be at least 256 bits (32 bytes), got ${keyBuffer.length} bytes`,
     );
   }
 
@@ -79,36 +76,32 @@ function getEncryptionKeyByVersion(version: number): Buffer {
   } else if (version === currentVersion - 1 && oldKeyHex) {
     // Use old key (during transition period)
     if (oldKeyHex.length !== 64) {
-      throw new Error(
-        'FILE_ENCRYPTION_OLD_KEY must be 64 hex characters (32 bytes)'
-      );
+      throw new Error("FILE_ENCRYPTION_OLD_KEY must be 64 hex characters (32 bytes)");
     }
-    const oldKeyBuffer = Buffer.from(oldKeyHex, 'hex');
+    const oldKeyBuffer = Buffer.from(oldKeyHex, "hex");
     if (oldKeyBuffer.length < KEY_LENGTH) {
       throw new Error(
-        `FILE_ENCRYPTION_OLD_KEY must be at least 256 bits (32 bytes), got ${oldKeyBuffer.length} bytes`
+        `FILE_ENCRYPTION_OLD_KEY must be at least 256 bits (32 bytes), got ${oldKeyBuffer.length} bytes`,
       );
     }
     return oldKeyBuffer;
   } else if (version === currentVersion + 1 && newKeyHex) {
     // Use new key (for encryption during rotation)
     if (newKeyHex.length !== 64) {
-      throw new Error(
-        'FILE_ENCRYPTION_NEW_KEY must be 64 hex characters (32 bytes)'
-      );
+      throw new Error("FILE_ENCRYPTION_NEW_KEY must be 64 hex characters (32 bytes)");
     }
-    const newKeyBuffer = Buffer.from(newKeyHex, 'hex');
+    const newKeyBuffer = Buffer.from(newKeyHex, "hex");
     if (newKeyBuffer.length < KEY_LENGTH) {
       throw new Error(
-        `FILE_ENCRYPTION_NEW_KEY must be at least 256 bits (32 bytes), got ${newKeyBuffer.length} bytes`
+        `FILE_ENCRYPTION_NEW_KEY must be at least 256 bits (32 bytes), got ${newKeyBuffer.length} bytes`,
       );
     }
     return newKeyBuffer;
   } else {
     throw new Error(
       `Encryption key for version ${version} not available. ` +
-      `Current version: ${currentVersion}. ` +
-      `Set FILE_ENCRYPTION_OLD_KEY or FILE_ENCRYPTION_NEW_KEY as needed.`
+        `Current version: ${currentVersion}. ` +
+        `Set FILE_ENCRYPTION_OLD_KEY or FILE_ENCRYPTION_NEW_KEY as needed.`,
     );
   }
 }
@@ -118,7 +111,7 @@ function getEncryptionKeyByVersion(version: number): Buffer {
  * Defaults to 1 if not set
  */
 function getCurrentKeyVersion(): number {
-  return parseInt(process.env.FILE_ENCRYPTION_KEY_VERSION || '1', 10);
+  return parseInt(process.env.FILE_ENCRYPTION_KEY_VERSION || "1", 10);
 }
 
 export class FileEncryptionService {
@@ -138,29 +131,29 @@ export class FileEncryptionService {
   static initialize(): void {
     try {
       this.key = getEncryptionKey();
-      
+
       // Validate key length
       if (this.key.length < KEY_LENGTH) {
         logger.error(
-          '[Encryption] FILE_ENCRYPTION_KEY must be at least 256 bits (32 bytes). ' +
-          'Key validation failed at startup.'
+          "[Encryption] FILE_ENCRYPTION_KEY must be at least 256 bits (32 bytes). " +
+            "Key validation failed at startup.",
         );
         encryptionAvailable = false;
         this.key = null;
         return;
       }
-      
+
       encryptionAvailable = true;
-      logger.info('[FileEncryption] Service initialized successfully');
+      logger.info("[FileEncryption] Service initialized successfully");
     } catch (error) {
       encryptionAvailable = false;
       this.key = null;
       logger.warn(
-        '[FileEncryption] *** WARNING: FILE_ENCRYPTION_KEY not configured ***\n' +
-        '  File encryption/decryption will be unavailable.\n' +
-        '  The application will continue to function without file encryption.\n' +
-        '  To enable: set FILE_ENCRYPTION_KEY as a 64-character hex string.\n' +
-        '  Generate with: openssl rand -hex 32'
+        "[FileEncryption] *** WARNING: FILE_ENCRYPTION_KEY not configured ***\n" +
+          "  File encryption/decryption will be unavailable.\n" +
+          "  The application will continue to function without file encryption.\n" +
+          "  To enable: set FILE_ENCRYPTION_KEY as a 64-character hex string.\n" +
+          "  Generate with: openssl rand -hex 32",
       );
     }
   }
@@ -172,8 +165,8 @@ export class FileEncryptionService {
     if (!this.key) {
       if (!encryptionAvailable) {
         throw new Error(
-          'File encryption is not available: FILE_ENCRYPTION_KEY is not configured. ' +
-          'Generate with: openssl rand -hex 32'
+          "File encryption is not available: FILE_ENCRYPTION_KEY is not configured. " +
+            "Generate with: openssl rand -hex 32",
         );
       }
       this.key = getEncryptionKey();
@@ -193,9 +186,9 @@ export class FileEncryptionService {
   static encryptFile(plaintext: Buffer): Buffer {
     if (!encryptionAvailable) {
       throw new Error(
-        'File encryption unavailable: FILE_ENCRYPTION_KEY not configured. ' +
-        'Set this environment variable to enable file encryption. ' +
-        'Generate with: openssl rand -hex 32'
+        "File encryption unavailable: FILE_ENCRYPTION_KEY not configured. " +
+          "Set this environment variable to enable file encryption. " +
+          "Generate with: openssl rand -hex 32",
       );
     }
 
@@ -204,18 +197,15 @@ export class FileEncryptionService {
       const iv = crypto.randomBytes(IV_LENGTH);
       const cipher = crypto.createCipheriv(ALGORITHM, key, iv);
 
-      const encrypted = Buffer.concat([
-        cipher.update(plaintext),
-        cipher.final(),
-      ]);
+      const encrypted = Buffer.concat([cipher.update(plaintext), cipher.final()]);
 
       const authTag = cipher.getAuthTag();
 
       return Buffer.concat([iv, authTag, encrypted]);
     } catch (error) {
       // Don't log the actual error - it may contain sensitive key information
-      logger.error('[FileEncryption] Encryption failed');
-      throw new Error('Failed to encrypt file');
+      logger.error("[FileEncryption] Encryption failed");
+      throw new Error("Failed to encrypt file");
     }
   }
 
@@ -231,16 +221,16 @@ export class FileEncryptionService {
   static decryptFile(encryptedBuffer: Buffer): Buffer {
     if (!encryptionAvailable) {
       throw new Error(
-        'File decryption unavailable: FILE_ENCRYPTION_KEY not configured. ' +
-        'Set this environment variable to enable file decryption. ' +
-        'Generate with: openssl rand -hex 32'
+        "File decryption unavailable: FILE_ENCRYPTION_KEY not configured. " +
+          "Set this environment variable to enable file decryption. " +
+          "Generate with: openssl rand -hex 32",
       );
     }
 
     try {
       if (encryptedBuffer.length < IV_LENGTH + AUTH_TAG_LENGTH) {
         throw new Error(
-          `Invalid encrypted file format: buffer too small (${encryptedBuffer.length} bytes)`
+          `Invalid encrypted file format: buffer too small (${encryptedBuffer.length} bytes)`,
         );
       }
 
@@ -252,21 +242,18 @@ export class FileEncryptionService {
       const decipher = crypto.createDecipheriv(ALGORITHM, key, iv);
       decipher.setAuthTag(authTag);
 
-      const decrypted = Buffer.concat([
-        decipher.update(encryptedData),
-        decipher.final(),
-      ]);
+      const decrypted = Buffer.concat([decipher.update(encryptedData), decipher.final()]);
 
       return decrypted;
     } catch (error) {
       // Don't log the actual error - it may contain sensitive information
-      if (error instanceof Error && error.message.includes('Unsupported state')) {
-        logger.error('[FileEncryption] Decryption failed: authentication check failed');
-        throw new Error('Failed to decrypt file: authentication failed');
+      if (error instanceof Error && error.message.includes("Unsupported state")) {
+        logger.error("[FileEncryption] Decryption failed: authentication check failed");
+        throw new Error("Failed to decrypt file: authentication failed");
       }
 
-      logger.error('[FileEncryption] Decryption failed');
-      throw new Error('Failed to decrypt file');
+      logger.error("[FileEncryption] Decryption failed");
+      throw new Error("Failed to decrypt file");
     }
   }
 
@@ -300,19 +287,19 @@ export class FileEncryptionService {
    */
   static async healthCheck(): Promise<boolean> {
     try {
-      const testData = Buffer.from('test encryption data');
+      const testData = Buffer.from("test encryption data");
       const encrypted = this.encryptFile(testData);
       const decrypted = this.decryptFile(encrypted);
 
       if (!testData.equals(decrypted)) {
-        logger.error('[FileEncryption] Health check failed: data mismatch after round-trip');
+        logger.error("[FileEncryption] Health check failed: data mismatch after round-trip");
         return false;
       }
 
       return true;
     } catch (error) {
       // Don't log the actual error - it may contain sensitive information
-      logger.error('[FileEncryption] Health check failed');
+      logger.error("[FileEncryption] Health check failed");
       return false;
     }
   }
@@ -323,7 +310,7 @@ export class FileEncryptionService {
    * @returns 64-character hex string
    */
   static generateNewKey(): string {
-    return crypto.randomBytes(KEY_LENGTH).toString('hex');
+    return crypto.randomBytes(KEY_LENGTH).toString("hex");
   }
 
   /**
@@ -334,7 +321,7 @@ export class FileEncryptionService {
    * @returns Array of encrypted buffers
    */
   static encryptBatch(files: Buffer[]): Buffer[] {
-    return files.map(file => this.encryptFile(file));
+    return files.map((file) => this.encryptFile(file));
   }
 
   /**
@@ -344,7 +331,7 @@ export class FileEncryptionService {
    * @returns Array of decrypted buffers
    */
   static decryptBatch(encryptedFiles: Buffer[]): Buffer[] {
-    return encryptedFiles.map(file => this.decryptFile(file));
+    return encryptedFiles.map((file) => this.decryptFile(file));
   }
 
   /**
@@ -361,10 +348,7 @@ export class FileEncryptionService {
       const iv = crypto.randomBytes(IV_LENGTH);
       const cipher = crypto.createCipheriv(ALGORITHM, key, iv);
 
-      const encrypted = Buffer.concat([
-        cipher.update(plaintext),
-        cipher.final(),
-      ]);
+      const encrypted = Buffer.concat([cipher.update(plaintext), cipher.final()]);
 
       const authTag = cipher.getAuthTag();
 
@@ -390,7 +374,7 @@ export class FileEncryptionService {
     try {
       if (encryptedBuffer.length < IV_LENGTH + AUTH_TAG_LENGTH) {
         throw new Error(
-          `Invalid encrypted file format: buffer too small (${encryptedBuffer.length} bytes)`
+          `Invalid encrypted file format: buffer too small (${encryptedBuffer.length} bytes)`,
         );
       }
 
@@ -402,17 +386,18 @@ export class FileEncryptionService {
       const decipher = crypto.createDecipheriv(ALGORITHM, key, iv);
       decipher.setAuthTag(authTag);
 
-      const decrypted = Buffer.concat([
-        decipher.update(encryptedData),
-        decipher.final(),
-      ]);
+      const decrypted = Buffer.concat([decipher.update(encryptedData), decipher.final()]);
 
       return decrypted;
     } catch (error) {
       // Don't log the actual error - it may contain sensitive key information
-      if (error instanceof Error && error.message.includes('Unsupported state')) {
-        logger.error(`[FileEncryption] Decryption with key version ${keyVersion} failed: authentication check failed`);
-        throw new Error(`Failed to decrypt file with key version ${keyVersion}: authentication failed`);
+      if (error instanceof Error && error.message.includes("Unsupported state")) {
+        logger.error(
+          `[FileEncryption] Decryption with key version ${keyVersion} failed: authentication check failed`,
+        );
+        throw new Error(
+          `Failed to decrypt file with key version ${keyVersion}: authentication failed`,
+        );
       }
 
       logger.error(`[FileEncryption] Decryption with key version ${keyVersion} failed`);

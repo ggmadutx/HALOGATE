@@ -4,12 +4,15 @@ import { eq } from "drizzle-orm";
 import { logger } from "../logger";
 
 export async function seedSecurityTrainingData(orgProfileId: string): Promise<void> {
-  const existingPrograms = await db.select({ id: trainingPrograms.id })
+  const existingPrograms = await db
+    .select({ id: trainingPrograms.id })
     .from(trainingPrograms)
     .where(eq(trainingPrograms.orgProfileId, orgProfileId));
 
   if (existingPrograms.length > 0) {
-    logger.info(`[SecurityTrainingSeed] Data already exists for org ${orgProfileId} (${existingPrograms.length} programs). Skipping.`);
+    logger.info(
+      `[SecurityTrainingSeed] Data already exists for org ${orgProfileId} (${existingPrograms.length} programs). Skipping.`,
+    );
     return;
   }
 
@@ -28,7 +31,8 @@ export async function seedSecurityTrainingData(orgProfileId: string): Promise<vo
     {
       orgProfileId,
       title: "Information Security Awareness",
-      description: "Comprehensive information security awareness training covering organizational security policies, acceptable use, password hygiene, and incident reporting procedures.",
+      description:
+        "Comprehensive information security awareness training covering organizational security policies, acceptable use, password hygiene, and incident reporting procedures.",
       category: "security_awareness",
       targetRoles: ["all_staff"],
       regulatoryRequirement: "ISO 27001 A.6.3",
@@ -41,7 +45,8 @@ export async function seedSecurityTrainingData(orgProfileId: string): Promise<vo
     {
       orgProfileId,
       title: "GDPR & Privacy Fundamentals",
-      description: "Training on GDPR principles, data subject rights, lawful bases for processing, cross-border data transfers, and privacy by design concepts.",
+      description:
+        "Training on GDPR principles, data subject rights, lawful bases for processing, cross-border data transfers, and privacy by design concepts.",
       category: "privacy",
       targetRoles: ["all_staff"],
       regulatoryRequirement: "GDPR",
@@ -54,7 +59,8 @@ export async function seedSecurityTrainingData(orgProfileId: string): Promise<vo
     {
       orgProfileId,
       title: "Secure Development Practices",
-      description: "OWASP Top 10, secure coding guidelines, code review best practices, dependency management, and vulnerability remediation workflows.",
+      description:
+        "OWASP Top 10, secure coding guidelines, code review best practices, dependency management, and vulnerability remediation workflows.",
       category: "secure_development",
       targetRoles: ["engineering"],
       regulatoryRequirement: "OWASP",
@@ -67,7 +73,8 @@ export async function seedSecurityTrainingData(orgProfileId: string): Promise<vo
     {
       orgProfileId,
       title: "Incident Response Procedures",
-      description: "Incident detection, classification, containment, eradication, and recovery procedures. Includes breach notification requirements and post-mortem analysis.",
+      description:
+        "Incident detection, classification, containment, eradication, and recovery procedures. Includes breach notification requirements and post-mortem analysis.",
       category: "incident_response",
       targetRoles: ["security_team"],
       regulatoryRequirement: "ISO 27001",
@@ -80,7 +87,8 @@ export async function seedSecurityTrainingData(orgProfileId: string): Promise<vo
     {
       orgProfileId,
       title: "Phishing Awareness",
-      description: "Identifying phishing attempts, social engineering tactics, safe email practices, and reporting suspicious communications.",
+      description:
+        "Identifying phishing attempts, social engineering tactics, safe email practices, and reporting suspicious communications.",
       category: "security_awareness",
       targetRoles: ["all_staff"],
       regulatoryRequirement: null,
@@ -93,7 +101,8 @@ export async function seedSecurityTrainingData(orgProfileId: string): Promise<vo
     {
       orgProfileId,
       title: "Crypto Asset Security",
-      description: "Wallet security, key management, smart contract risks, DeFi protocols, and regulatory requirements under MiCA for crypto asset operations.",
+      description:
+        "Wallet security, key management, smart contract risks, DeFi protocols, and regulatory requirements under MiCA for crypto asset operations.",
       category: "crypto_security",
       targetRoles: ["operations"],
       regulatoryRequirement: "MiCA",
@@ -106,7 +115,8 @@ export async function seedSecurityTrainingData(orgProfileId: string): Promise<vo
     {
       orgProfileId,
       title: "Data Classification & Handling",
-      description: "Understanding data classification levels (public, internal, confidential, restricted), proper handling procedures, storage requirements, and disposal methods.",
+      description:
+        "Understanding data classification levels (public, internal, confidential, restricted), proper handling procedures, storage requirements, and disposal methods.",
       category: "data_management",
       targetRoles: ["all_staff"],
       regulatoryRequirement: "ISO 27001",
@@ -119,7 +129,8 @@ export async function seedSecurityTrainingData(orgProfileId: string): Promise<vo
     {
       orgProfileId,
       title: "Third-Party Risk Management",
-      description: "Vendor assessment procedures, due diligence requirements, contract security clauses, ongoing monitoring, and supply chain risk management.",
+      description:
+        "Vendor assessment procedures, due diligence requirements, contract security clauses, ongoing monitoring, and supply chain risk management.",
       category: "risk_management",
       targetRoles: ["procurement"],
       regulatoryRequirement: "ISO 27001",
@@ -376,9 +387,13 @@ export async function seedSecurityTrainingData(orgProfileId: string): Promise<vo
   ];
 
   await db.insert(trainingCompletions).values(completionData);
-  logger.info(`[SecurityTrainingSeed] Inserted ${completionData.length} training completion records.`);
+  logger.info(
+    `[SecurityTrainingSeed] Inserted ${completionData.length} training completion records.`,
+  );
 
-  logger.info(`[SecurityTrainingSeed] Completed seeding security training data for org ${orgProfileId}.`);
+  logger.info(
+    `[SecurityTrainingSeed] Completed seeding security training data for org ${orgProfileId}.`,
+  );
 }
 
 function seventyDaysAgo(): Date {

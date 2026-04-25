@@ -31,7 +31,7 @@ export function RoundedStatCard({
     <Card
       className={cn(
         "overflow-visible transition-shadow duration-200",
-        href && "hover-elevate cursor-pointer hover:shadow-md"
+        href && "hover-elevate cursor-pointer hover:shadow-md",
       )}
       data-testid={testId || `stat-${label.toLowerCase().replace(/\s+/g, "-")}`}
     >
@@ -46,12 +46,16 @@ export function RoundedStatCard({
           </div>
         ) : (
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-full ${bgColor} flex items-center justify-center shrink-0`}>
+            <div
+              className={`w-10 h-10 rounded-full ${bgColor} flex items-center justify-center shrink-0`}
+            >
               {Icon ? (
                 <Icon className={`w-4 h-4 ${color}`} />
               ) : (
                 <span className={`text-sm font-bold ${color}`}>
-                  {typeof value === "number" ? value : String(value).replace(/[^0-9]/g, "") || value}
+                  {typeof value === "number"
+                    ? value
+                    : String(value).replace(/[^0-9]/g, "") || value}
                 </span>
               )}
             </div>
@@ -89,9 +93,5 @@ export function StatGrid({ children, columns = 4 }: StatGridProps) {
     6: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6",
   };
 
-  return (
-    <div className={`grid ${colClasses[columns]} gap-4`}>
-      {children}
-    </div>
-  );
+  return <div className={`grid ${colClasses[columns]} gap-4`}>{children}</div>;
 }

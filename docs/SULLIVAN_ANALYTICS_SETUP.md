@@ -12,6 +12,7 @@
 **Event**: `whitepaper_view`
 **Trigger**: Page load of `/insights/sullivan-precedent`
 **Parameters**:
+
 ```javascript
 {
   content_name: 'Sullivan Precedent',
@@ -28,6 +29,7 @@
 
 **Trigger**: User scrolls to 25%, 50%, 75%, 100% of page
 **Parameters**:
+
 ```javascript
 {
   content_name: 'Sullivan Precedent',
@@ -36,12 +38,14 @@
 ```
 
 **Purpose**: Measure engagement depth
+
 - 25% = Read abstract + section 1
 - 50% = Read through section 4-5
 - 75% = Read through section 7-8
 - 100% = Complete read
 
 **Success Metrics**:
+
 - Target: 50%+ readers reach 50% scroll depth
 - Target: 25%+ readers reach 100% (full read)
 
@@ -52,6 +56,7 @@
 **Event**: `section_view`
 **Trigger**: User clicks Table of Contents link or scrolls to section
 **Parameters**:
+
 ```javascript
 {
   content_name: 'Sullivan Precedent',
@@ -69,6 +74,7 @@
 **Event**: `cta_click`
 **Trigger**: User clicks any CTA button
 **Parameters**:
+
 ```javascript
 {
   content_name: 'Sullivan Precedent',
@@ -79,12 +85,14 @@
 ```
 
 **CTAs to Track**:
+
 1. Quick CTA (top): "See Cryptographic Proof in Action" → `/verify-hash`
 2. Section 6 CTA: Cryptographic proof explanation
 3. Section 9 CTAs: Demo + Assessment buttons
 4. Bottom CTA: "See Cryptographic Proof in Action" + "Request a Full Demo"
 
 **Success Metrics**:
+
 - Target: 15%+ CTA click-through rate
 - Track which CTA position performs best
 
@@ -95,6 +103,7 @@
 **Event**: `citation_click`
 **Trigger**: User clicks external citation link
 **Parameters**:
+
 ```javascript
 {
   content_name: 'Sullivan Precedent',
@@ -112,6 +121,7 @@
 **Event**: `comment_submit`
 **Trigger**: User submits comment via form
 **Parameters**:
+
 ```javascript
 {
   content_name: 'Sullivan Precedent',
@@ -121,6 +131,7 @@
 ```
 
 **Success Metrics**:
+
 - Target: 50+ comments in first month
 - Track email capture rate (conversion to lead)
 
@@ -133,6 +144,7 @@
 **Event**: `demo_request`
 **Trigger**: User submits demo request form (from Sullivan CTA)
 **Parameters**:
+
 ```javascript
 {
   source: 'Sullivan Precedent',
@@ -144,6 +156,7 @@
 ```
 
 **Success Metrics**:
+
 - Week 1 Target: 15-25 demo requests
 - Month 1 Target: 50-75 demo requests
 - Conversion Rate Target: 2-3% (page views → demo)
@@ -155,6 +168,7 @@
 **Event**: `assessment_start`
 **Trigger**: User clicks "Take CISO Liability Assessment" CTA
 **Parameters**:
+
 ```javascript
 {
   source: 'Sullivan Precedent',
@@ -163,6 +177,7 @@
 ```
 
 **Success Metrics**:
+
 - Week 1 Target: 100-150 assessment starts
 - Completion Rate Target: 80%+
 
@@ -173,6 +188,7 @@
 **Event**: `newsletter_signup`
 **Trigger**: User subscribes via any Sullivan page element
 **Parameters**:
+
 ```javascript
 {
   source: 'Sullivan Precedent',
@@ -181,6 +197,7 @@
 ```
 
 **Success Metrics**:
+
 - Week 1 Target: 100-150 signups
 - Month 1 Target: 500+ signups
 
@@ -191,11 +208,13 @@
 ### UTM Parameters (LinkedIn Launch)
 
 **Campaign URL**:
+
 ```
 https://halogate.io/insights/sullivan-precedent?utm_source=linkedin&utm_medium=social&utm_campaign=sullivan-launch&utm_content=founder-post
 ```
 
 **Parameters**:
+
 - `utm_source`: linkedin
 - `utm_medium`: social
 - `utm_campaign`: sullivan-launch
@@ -206,11 +225,13 @@ https://halogate.io/insights/sullivan-precedent?utm_source=linkedin&utm_medium=s
 ### UTM Parameters (Hacker News)
 
 **Campaign URL**:
+
 ```
 https://halogate.io/insights/sullivan-precedent?utm_source=hackernews&utm_medium=referral&utm_campaign=sullivan-launch
 ```
 
 **Parameters**:
+
 - `utm_source`: hackernews
 - `utm_medium`: referral
 - `utm_campaign`: sullivan-launch
@@ -220,6 +241,7 @@ https://halogate.io/insights/sullivan-precedent?utm_source=hackernews&utm_medium
 ### Referral Tracking
 
 **Track All Referrers**:
+
 - LinkedIn (linkedin.com)
 - Hacker News (news.ycombinator.com)
 - Twitter/X (twitter.com, x.com)
@@ -235,6 +257,7 @@ https://halogate.io/insights/sullivan-precedent?utm_source=hackernews&utm_medium
 ### Lead Source Tagging
 
 **HubSpot/Salesforce Fields**:
+
 ```
 Lead Source: Sullivan Precedent Whitepaper
 Lead Source Detail: [Specific CTA clicked]
@@ -245,6 +268,7 @@ First Touch Date: [Timestamp]
 ```
 
 **Lead Scoring**:
+
 - Read 100% of whitepaper: +20 points
 - Clicked demo CTA: +30 points
 - Submitted demo request: +50 points
@@ -257,11 +281,13 @@ First Touch Date: [Timestamp]
 ### Pipeline Attribution
 
 **Track Full Funnel**:
+
 ```
 Sullivan Page View → CTA Click → Demo Request → Demo Completed → Opportunity Created → Closed Won
 ```
 
 **Revenue Attribution**:
+
 - Tag all deals with "Sullivan Precedent" as marketing source
 - Calculate pipeline value generated
 - Calculate closed ARR attributed to Sullivan
@@ -274,6 +300,7 @@ Sullivan Page View → CTA Click → Demo Request → Demo Completed → Opportu
 ### Launch Day Dashboard (First 24 Hours)
 
 **Key Metrics to Watch**:
+
 - **Page Views**: Track hourly (target: 200+ first 24h)
 - **Avg Time on Page**: Track real-time (target: 15+ minutes)
 - **Scroll Depth**: Track 50% and 100% rates
@@ -288,17 +315,17 @@ Sullivan Page View → CTA Click → Demo Request → Demo Completed → Opportu
 **Metrics**:
 | Metric | Target | Actual | Status |
 |--------|--------|--------|--------|
-| Page Views | 1,000+ | ___ | ___ |
-| Avg Time on Page | 15+ min | ___ | ___ |
-| 50% Scroll Depth | 50%+ readers | ___ | ___ |
-| 100% Scroll Depth | 25%+ readers | ___ | ___ |
-| CTA Click Rate | 15%+ | ___ | ___ |
-| Demo Requests | 15-25 | ___ | ___ |
-| Assessment Starts | 100-150 | ___ | ___ |
-| Email Signups | 100-150 | ___ | ___ |
-| LinkedIn Impressions | 10K+ | ___ | ___ |
-| LinkedIn Reactions | 200+ | ___ | ___ |
-| HN Upvotes | 100+ (if posted) | ___ | ___ |
+| Page Views | 1,000+ | **_ | _** |
+| Avg Time on Page | 15+ min | **_ | _** |
+| 50% Scroll Depth | 50%+ readers | **_ | _** |
+| 100% Scroll Depth | 25%+ readers | **_ | _** |
+| CTA Click Rate | 15%+ | **_ | _** |
+| Demo Requests | 15-25 | **_ | _** |
+| Assessment Starts | 100-150 | **_ | _** |
+| Email Signups | 100-150 | **_ | _** |
+| LinkedIn Impressions | 10K+ | **_ | _** |
+| LinkedIn Reactions | 200+ | **_ | _** |
+| HN Upvotes | 100+ (if posted) | **_ | _** |
 
 ---
 
@@ -307,18 +334,18 @@ Sullivan Page View → CTA Click → Demo Request → Demo Completed → Opportu
 **Metrics**:
 | Metric | Target | Actual | Status |
 |--------|--------|--------|--------|
-| Total Page Views | 5,000+ | ___ | ___ |
-| Unique Visitors | 3,000+ | ___ | ___ |
-| Returning Visitors | 10%+ | ___ | ___ |
-| Avg Time on Page | 15+ min | ___ | ___ |
-| Bounce Rate | <40% | ___ | ___ |
-| Demo Requests | 50-75 | ___ | ___ |
-| Assessment Completes | 400-500 | ___ | ___ |
-| Email Signups | 500+ | ___ | ___ |
-| Comments Submitted | 50+ | ___ | ___ |
-| Social Shares | 300+ | ___ | ___ |
-| Media Mentions | 2-3 | ___ | ___ |
-| Pipeline Value | $500K+ | ___ | ___ |
+| Total Page Views | 5,000+ | **_ | _** |
+| Unique Visitors | 3,000+ | **_ | _** |
+| Returning Visitors | 10%+ | **_ | _** |
+| Avg Time on Page | 15+ min | **_ | _** |
+| Bounce Rate | <40% | **_ | _** |
+| Demo Requests | 50-75 | **_ | _** |
+| Assessment Completes | 400-500 | **_ | _** |
+| Email Signups | 500+ | **_ | _** |
+| Comments Submitted | 50+ | **_ | _** |
+| Social Shares | 300+ | **_ | _** |
+| Media Mentions | 2-3 | **_ | _** |
+| Pipeline Value | $500K+ | **_ | _** |
 
 ---
 
@@ -327,18 +354,21 @@ Sullivan Page View → CTA Click → Demo Request → Demo Completed → Opportu
 ### Week 2-4: Optimization Tests
 
 **Test 1: CTA Button Text**
+
 - Control: "See Cryptographic Proof in Action"
 - Variant A: "See How Cryptographic Proof Works"
 - Variant B: "Protect Your CISO License"
 - Measure: Click-through rate
 
 **Test 2: CTA Button Position**
+
 - Control: Top + Bottom
 - Variant A: Top + Middle (Section 6) + Bottom
 - Variant B: Every section end
 - Measure: Overall CTA click rate
 
 **Test 3: Headline A/B**
+
 - Control: "The Sullivan Precedent: When 'I Didn't Know' Becomes a Felony"
 - Variant A: "Your CISO Could Go to Jail: The Sullivan Precedent"
 - Variant B: "The First CISO Ever Convicted: What It Means for You"
@@ -351,6 +381,7 @@ Sullivan Page View → CTA Click → Demo Request → Demo Completed → Opportu
 ### LinkedIn Analytics
 
 **Track**:
+
 - Impressions (target: 10K+ Week 1)
 - Reactions (target: 200+ Week 1)
 - Comments (target: 50+ Week 1)
@@ -359,6 +390,7 @@ Sullivan Page View → CTA Click → Demo Request → Demo Completed → Opportu
 - Website clicks (track via UTM)
 
 **Engagement Rate Formula**:
+
 ```
 (Reactions + Comments + Shares) / Impressions × 100
 Target: 3%+ engagement rate
@@ -369,6 +401,7 @@ Target: 3%+ engagement rate
 ### Hacker News Monitoring
 
 **Track** (if posted):
+
 - Upvotes (target: 100+ for front page)
 - Comments (target: 50+)
 - Position on front page (target: top 30)
@@ -380,6 +413,7 @@ Target: 3%+ engagement rate
 ### Media Mentions Tracking
 
 **Monitor**:
+
 - Google Alerts for "Sullivan Precedent" + "Halogate"
 - Twitter/X mentions (@halogate, #Sullivan)
 - Reddit discussions (r/cybersecurity, r/netsec, r/ciso)
@@ -387,6 +421,7 @@ Target: 3%+ engagement rate
 - Trade publications (CSO Online, Security Magazine)
 
 **Track**:
+
 - Number of mentions
 - Sentiment (positive, neutral, negative)
 - Reach (publication audience size)
@@ -397,6 +432,7 @@ Target: 3%+ engagement rate
 ## Implementation Checklist
 
 ### Google Analytics 4 Setup
+
 - [ ] Create custom events (whitepaper_view, scroll_depth, etc.)
 - [ ] Set up conversion goals (demo_request, assessment_start)
 - [ ] Configure enhanced measurement (scroll depth, outbound links)
@@ -404,6 +440,7 @@ Target: 3%+ engagement rate
 - [ ] Set up real-time monitoring
 
 ### CRM Integration
+
 - [ ] Create "Sullivan Precedent" lead source option
 - [ ] Set up UTM parameter capture
 - [ ] Configure lead scoring rules
@@ -411,6 +448,7 @@ Target: 3%+ engagement rate
 - [ ] Set up automated lead assignment
 
 ### Social Media Tracking
+
 - [ ] Set up LinkedIn post analytics monitoring
 - [ ] Create UTM-tagged links for all platforms
 - [ ] Set up Google Alerts
@@ -418,6 +456,7 @@ Target: 3%+ engagement rate
 - [ ] Create tracking spreadsheet for manual metrics
 
 ### Testing
+
 - [ ] Test all GA4 events fire correctly
 - [ ] Test UTM parameters capture correctly
 - [ ] Test CRM lead source attribution
@@ -429,12 +468,14 @@ Target: 3%+ engagement rate
 ## Reporting Schedule
 
 ### Daily (Launch Week)
+
 - Check page views, time on page, demo requests
 - Monitor LinkedIn impressions and engagement
 - Respond to comments (goal: <2 hour response time)
 - Track referral sources
 
 ### Weekly (Month 1)
+
 - Compile Week 1, Week 2, Week 3, Week 4 dashboards
 - Analyze top-performing CTAs
 - Review scroll depth and engagement
@@ -442,6 +483,7 @@ Target: 3%+ engagement rate
 - Identify optimization opportunities
 
 ### Monthly (Ongoing)
+
 - Full analytics report (views, conversions, revenue)
 - ROI calculation (pipeline value vs. creation cost)
 - Content performance comparison (Sullivan vs. Screenshots whitepaper)
@@ -452,6 +494,7 @@ Target: 3%+ engagement rate
 ## Success Criteria
 
 ### Launch Success (Week 1)
+
 - ✅ 1,000+ page views
 - ✅ 15-25 demo requests
 - ✅ 10K+ LinkedIn impressions
@@ -459,12 +502,14 @@ Target: 3%+ engagement rate
 - ✅ Industry discussion sparked
 
 ### Month 1 Success
+
 - ✅ 5,000+ page views
 - ✅ 50-75 demo requests
 - ✅ 2-3 media mentions
 - ✅ $500K+ pipeline value
 
 ### Long-Term Success (6 Months)
+
 - ✅ 20K+ page views
 - ✅ 200+ demo requests
 - ✅ $2M+ pipeline value
@@ -476,6 +521,7 @@ Target: 3%+ engagement rate
 ## Data Privacy Compliance
 
 ### GDPR/Privacy Considerations
+
 - ✅ Cookie consent banner (if not already)
 - ✅ Analytics anonymize IP addresses
 - ✅ CRM lead capture: explicit consent
@@ -487,21 +533,25 @@ Target: 3%+ engagement rate
 ## Tools Required
 
 **Analytics**:
+
 - Google Analytics 4
 - Google Tag Manager (optional, for event tracking)
 - Hotjar or similar (optional, for heatmaps)
 
 **CRM**:
+
 - HubSpot or Salesforce (lead attribution)
 - UTM parameter capture
 - Pipeline reporting
 
 **Social Monitoring**:
+
 - LinkedIn Analytics (native)
 - Google Alerts (free)
 - Mention.com or similar (optional, paid)
 
 **Reporting**:
+
 - Google Data Studio (dashboards)
 - Google Sheets (manual tracking)
 - CRM native reporting

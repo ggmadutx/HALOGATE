@@ -83,9 +83,9 @@ export const defaultPolicies: DeploymentPolicy[] = [
         type: "testing",
         condition: () => true, // Always pass for dev
         required: false,
-        message: "Code must have valid syntax"
-      }
-    ]
+        message: "Code must have valid syntax",
+      },
+    ],
   },
 
   // Staging policy - moderate checks
@@ -103,7 +103,7 @@ export const defaultPolicies: DeploymentPolicy[] = [
           return ctx.testResults.failed === 0;
         },
         required: true,
-        message: "All tests must pass"
+        message: "All tests must pass",
       },
       {
         name: "test-coverage",
@@ -113,7 +113,7 @@ export const defaultPolicies: DeploymentPolicy[] = [
           return ctx.testResults.coverage >= 70;
         },
         required: true,
-        message: "Test coverage must be at least 70%"
+        message: "Test coverage must be at least 70%",
       },
       {
         name: "no-critical-vulnerabilities",
@@ -123,7 +123,7 @@ export const defaultPolicies: DeploymentPolicy[] = [
           return ctx.securityScan.vulnerabilities.critical === 0;
         },
         required: true,
-        message: "No critical security vulnerabilities allowed (security scan required)"
+        message: "No critical security vulnerabilities allowed (security scan required)",
       },
       {
         name: "no-high-vulnerabilities",
@@ -133,9 +133,9 @@ export const defaultPolicies: DeploymentPolicy[] = [
           return ctx.securityScan.vulnerabilities.high === 0;
         },
         required: false,
-        message: "High severity vulnerabilities should be fixed (security scan required)"
-      }
-    ]
+        message: "High severity vulnerabilities should be fixed (security scan required)",
+      },
+    ],
   },
 
   // Production policy - strict checks
@@ -153,7 +153,7 @@ export const defaultPolicies: DeploymentPolicy[] = [
           return ctx.testResults.failed === 0;
         },
         required: true,
-        message: "All tests must pass"
+        message: "All tests must pass",
       },
       {
         name: "test-coverage",
@@ -163,19 +163,21 @@ export const defaultPolicies: DeploymentPolicy[] = [
           return ctx.testResults.coverage >= 80;
         },
         required: true,
-        message: "Test coverage must be at least 80%"
+        message: "Test coverage must be at least 80%",
       },
       {
         name: "security-scan-pass",
         type: "security",
         condition: async (ctx) => {
           if (!ctx.securityScan) return false;
-          return ctx.securityScan.passed &&
-                 ctx.securityScan.vulnerabilities.critical === 0 &&
-                 ctx.securityScan.vulnerabilities.high === 0;
+          return (
+            ctx.securityScan.passed &&
+            ctx.securityScan.vulnerabilities.critical === 0 &&
+            ctx.securityScan.vulnerabilities.high === 0
+          );
         },
         required: true,
-        message: "Security scan must pass with no critical/high vulnerabilities"
+        message: "Security scan must pass with no critical/high vulnerabilities",
       },
       {
         name: "approved-by-codeowner",
@@ -185,19 +187,19 @@ export const defaultPolicies: DeploymentPolicy[] = [
           return (ctx.codeOwners?.length || 0) > 0;
         },
         required: true,
-        message: "Deployment must be approved by code owner"
+        message: "Deployment must be approved by code owner",
       },
       {
         name: "staging-deployed",
         type: "testing",
         condition: () => {
-          return process.env.STAGING_VERIFIED === 'true';
+          return process.env.STAGING_VERIFIED === "true";
         },
         required: true,
-        message: "Changes must be deployed to staging first"
-      }
-    ]
-  }
+        message: "Changes must be deployed to staging first",
+      },
+    ],
+  },
 ];
 
 /**
@@ -207,7 +209,7 @@ export class PolicyEvaluator {
   private policies: Map<string, DeploymentPolicy> = new Map();
 
   constructor(policies: DeploymentPolicy[] = defaultPolicies) {
-    policies.forEach(p => this.policies.set(p.environment, p));
+    policies.forEach((p) => this.policies.set(p.environment, p));
   }
 
   /**
@@ -215,7 +217,7 @@ export class PolicyEvaluator {
    */
   async evaluate(
     environment: "development" | "staging" | "production",
-    context: DeploymentContext
+    context: DeploymentContext,
   ): Promise<PolicyEvaluationResult> {
     const policy = this.policies.get(environment);
     if (!policy) {
@@ -268,7 +270,7 @@ export class PolicyEvaluator {
       warnings,
       canAutoApprove,
       requiresManualApproval,
-      approvalReason
+      approvalReason,
     };
   }
 
@@ -292,7 +294,7 @@ export class PolicyEvaluator {
  */
 export async function checkDeploymentGate(
   environment: "development" | "staging" | "production",
-  context: DeploymentContext
+  context: DeploymentContext,
 ): Promise<PolicyEvaluationResult> {
   const evaluator = new PolicyEvaluator();
   return await evaluator.evaluate(environment, context);
@@ -312,17 +314,17 @@ export async function exampleCIPipeline() {
       passed: 100,
       failed: 0,
       skipped: 0,
-      coverage: 85
+      coverage: 85,
     },
     securityScan: {
       vulnerabilities: {
         critical: 0,
         high: 0,
         medium: 2,
-        low: 5
+        low: 5,
       },
-      passed: true
-    }
+      passed: true,
+    },
   };
 
   // Check staging deployment
@@ -338,18 +340,18 @@ export async function exampleCIPipeline() {
   logger.info(`Auto-approve: ${stagingResult.canAutoApprove ? "✅ YES" : "❌ NO"}`);
   logger.info("");
   logger.info(`Passed rules: ${stagingResult.passedRules.length}`);
-  stagingResult.passedRules.forEach(r => logger.info(`  ✅ ${r}`));
+  stagingResult.passedRules.forEach((r) => logger.info(`  ✅ ${r}`));
   logger.info("");
 
   if (stagingResult.failedRules.length > 0) {
     logger.info(`Failed rules: ${stagingResult.failedRules.length}`);
-    stagingResult.failedRules.forEach(r => logger.info(`  ❌ ${r}`));
+    stagingResult.failedRules.forEach((r) => logger.info(`  ❌ ${r}`));
     logger.info("");
   }
 
   if (stagingResult.warnings.length > 0) {
     logger.info(`Warnings: ${stagingResult.warnings.length}`);
-    stagingResult.warnings.forEach(w => logger.info(`  ⚠️ ${w}`));
+    stagingResult.warnings.forEach((w) => logger.info(`  ⚠️ ${w}`));
     logger.info("");
   }
 

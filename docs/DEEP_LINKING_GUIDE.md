@@ -30,6 +30,7 @@ This guide explains how different features link together across the Halogate pla
 **Pattern**: Control → Evidence → Audit → Export
 
 **Flow**:
+
 ```
 Control Mapping System
   ↓ (links controls)
@@ -41,12 +42,14 @@ Auditor Export
 ```
 
 **Implementation**:
+
 - `controlEvidence` table links evidence to controls via `controlId`
 - `evidenceControlLinks` table provides many-to-many relationships
 - `auditControlMappings` table maps controls to audit requirements
 - `auditorExports` packages evidence for specific audits
 
 **Code Example**:
+
 ```typescript
 // server/services/controlValidationService.ts
 /**
@@ -67,6 +70,7 @@ Auditor Export
 **Pattern**: Data Discovery → DSAR → Redaction → Export
 
 **Flow**:
+
 ```
 AWS Macie (PII Discovery)
   ↓ (identifies data locations)
@@ -80,12 +84,14 @@ Subject Data Export
 ```
 
 **Implementation**:
+
 - AWS Macie scans S3 buckets → populates `dataDiscoveryFindings`
 - DSAR service queries `dataInventory` to locate subject data
 - Redaction rules from `redactionRules` applied before export
 - Export stored in S3 via `awsS3Service.uploadAuditExport()`
 
 **Code Example**:
+
 ```typescript
 // server/routes/dsar.ts
 /**
@@ -116,6 +122,7 @@ Subject Data Export
 **Pattern**: Risk Identification → Control Mapping → Evidence → Mitigation
 
 **Flow**:
+
 ```
 Risk Register (Identify Risk)
   ↓ (links to controls)
@@ -127,12 +134,14 @@ Risk Mitigation (Update residual risk)
 ```
 
 **Implementation**:
+
 - `privacyRiskRegister` tracks inherent and residual risk
 - Controls linked via `controlRecommendations` or direct FK
 - Evidence attached to controls via `controlEvidence`
 - Risk scoring updated when controls are assessed
 
 **Code Example**:
+
 ```typescript
 // server/risk-register-routes.ts
 /**
@@ -163,6 +172,7 @@ Risk Mitigation (Update residual risk)
 **Pattern**: Vendor Onboarding → DPA → Assessment → Monitoring
 
 **Flow**:
+
 ```
 Vendor Registry (Add Vendor)
   ↓ (creates DPA requirement)
@@ -176,6 +186,7 @@ Vendor Suspension
 ```
 
 **Implementation**:
+
 - Vendor added to `vendorRegistry`
 - DPA created in `dataProcessingAgreements` with expiry date
 - `dpaExpiryScheduler` monitors expiry (90/30/7 day alerts)
@@ -183,6 +194,7 @@ Vendor Suspension
 - `vendorAssessments` track security posture
 
 **Code Example**:
+
 ```typescript
 // server/services/dpaExpiryMonitorService.ts
 /**
@@ -213,6 +225,7 @@ Vendor Suspension
 **Pattern**: Detection → Classification → Notification → Documentation
 
 **Flow**:
+
 ```
 AWS GuardDuty (Threat Detection)
   ↓ (creates security alert)
@@ -226,6 +239,7 @@ Risk Register (Update residual risk)
 ```
 
 **Implementation**:
+
 - GuardDuty finding → `incidents` table
 - PII involvement → promote to `breachIncidents`
 - `breachSlaScheduler` monitors 72-hour GDPR deadline
@@ -233,6 +247,7 @@ Risk Register (Update residual risk)
 - Risk entry created in `privacyRiskRegister`
 
 **Code Example**:
+
 ```typescript
 // server/services/breachSlaMonitorService.ts
 /**
@@ -266,6 +281,7 @@ Risk Register (Update residual risk)
 **Pattern**: Template → Customization → Approval → Publication → Training
 
 **Flow**:
+
 ```
 Policy Templates (5000+ templates)
   ↓ (select template)
@@ -279,6 +295,7 @@ Training Assignments
 ```
 
 **Implementation**:
+
 - Select from `policyTemplates`
 - Create `policyDrafts` with customizations
 - `policyDraftApprovals` tracks approval chain
@@ -286,6 +303,7 @@ Training Assignments
 - Create `trainingAssignments` for employees
 
 **Code Example**:
+
 ```typescript
 // server/routes/templateLibrary.ts
 /**
@@ -316,6 +334,7 @@ Training Assignments
 **Pattern**: Import → AI Mapping → Confidence Scoring → Routing → Review → Approval
 
 **Flow**:
+
 ```
 CSV Import
   ↓ (parse controls)
@@ -332,6 +351,7 @@ Audit Log (Record decision)
 ```
 
 **Implementation**:
+
 - CSV imported via `controlImportService.processControlImport()`
 - AI mapping uses AWS Bedrock Claude 3.5 Sonnet
 - `controlValidationService.determineValidationDecision()` routes based on threshold
@@ -339,6 +359,7 @@ Audit Log (Record decision)
 - All decisions logged in `controlMappingAuditLog`
 
 **Code Example**:
+
 ```typescript
 // server/services/controlValidationService.ts
 /**
@@ -379,6 +400,7 @@ Audit Log (Record decision)
 **Primary Endpoint**: `/api/controls/*`
 
 **Related Endpoints**:
+
 ```typescript
 // Validation workflow
 GET  /api/controls/mappings/pending         → Expert review queue
@@ -404,6 +426,7 @@ GET  /api/audit-readiness/controls          → Export for auditors
 **Primary Endpoint**: `/api/dsar/*`
 
 **Related Endpoints**:
+
 ```typescript
 // Data discovery
 GET  /api/data-discovery/macie/findings     → PII locations
@@ -428,6 +451,7 @@ GET  /api/audit-logs?entity=dsar            → DSAR audit logs
 **Primary Endpoint**: `/api/breach/*`
 
 **Related Endpoints**:
+
 ```typescript
 // Incident management
 GET  /api/incidents                         → All incidents
@@ -452,11 +476,11 @@ POST /api/regulatory/engagement             → Track authority communications
 
 ```typescript
 // server/services/controlValidationService.ts
-import { controlImportService } from './controlImportService';
-import { frameworkVersionService } from './frameworkVersionService';
-import { expertReviewService } from './expertReviewService';
-import { awsBedrockService } from '../aws/awsBedrockService';
-import { db } from '../db';
+import { controlImportService } from "./controlImportService";
+import { frameworkVersionService } from "./frameworkVersionService";
+import { expertReviewService } from "./expertReviewService";
+import { awsBedrockService } from "../aws/awsBedrockService";
+import { db } from "../db";
 
 // Database tables used:
 // - controlMappings
@@ -478,12 +502,12 @@ import { db } from '../db';
 
 ```typescript
 // server/routes/dsar.ts
-import { dsarSlaMonitorService } from '../services/dsarSlaMonitorService';
-import { awsMacieService } from '../aws/awsMacieService';
-import { awsComprehendService } from '../aws/awsComprehendService';
-import { awsS3Service } from '../awsS3Service';
-import { awsSESService } from '../awsSESService';
-import { redactionService } from '../services/redactionService';
+import { dsarSlaMonitorService } from "../services/dsarSlaMonitorService";
+import { awsMacieService } from "../aws/awsMacieService";
+import { awsComprehendService } from "../aws/awsComprehendService";
+import { awsS3Service } from "../awsS3Service";
+import { awsSESService } from "../awsSESService";
+import { redactionService } from "../services/redactionService";
 
 // Database tables used:
 // - dsarRequests
@@ -507,9 +531,9 @@ import { redactionService } from '../services/redactionService';
 
 ```typescript
 // server/services/evidenceManagementService.ts
-import { awsS3Service } from '../awsS3Service';
-import { controlValidationService } from './controlValidationService';
-import { auditReadinessService } from './auditReadinessService';
+import { awsS3Service } from "../awsS3Service";
+import { controlValidationService } from "./controlValidationService";
+import { auditReadinessService } from "./auditReadinessService";
 
 // Database tables used:
 // - evidenceItems
@@ -779,8 +803,8 @@ Use this format at the top of service files:
  * See also: CONTROL_MAPPING_VALIDATION.md, FEATURE_INDEX.md
  */
 
-import { db } from '../db';
-import { controlMappings, controlMappingReviews } from '@shared/schema';
+import { db } from "../db";
+import { controlMappings, controlMappingReviews } from "@shared/schema";
 // ... rest of implementation
 ```
 
@@ -937,6 +961,7 @@ export const controlMappings = pgTable("control_mappings", {
 ### 1. Always Reference Related Features
 
 When writing a new feature, always add a "RELATED FEATURES" comment block linking to:
+
 - Upstream features (what feeds into this feature)
 - Downstream features (what this feature feeds into)
 - Parallel features (features at the same level)
@@ -944,6 +969,7 @@ When writing a new feature, always add a "RELATED FEATURES" comment block linkin
 ### 2. Document API Cross-References
 
 When calling another service's API, add a comment with:
+
 - API endpoint
 - Service file path
 - Purpose of the call
@@ -951,6 +977,7 @@ When calling another service's API, add a comment with:
 ### 3. Update Feature Index
 
 When adding a new feature:
+
 1. Add entry to FEATURE_INDEX.md
 2. Link to related features
 3. Document API endpoints
@@ -976,8 +1003,8 @@ When adding a new feature:
 
 ```typescript
 // Test that all referenced services exist
-import { controlValidationService } from './services/controlValidationService';
-import { expertReviewService } from './services/expertReviewService';
+import { controlValidationService } from "./services/controlValidationService";
+import { expertReviewService } from "./services/expertReviewService";
 // ... etc
 
 // Verify imports don't throw errors

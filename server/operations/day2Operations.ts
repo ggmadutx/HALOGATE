@@ -1,6 +1,6 @@
 /**
  * Day 2 Operations - Production Resilience Features
- * 
+ *
  * Implements:
  * 1. API Version Control (Stale Client Detection)
  * 2. Database Hygiene Monitoring
@@ -25,14 +25,14 @@ export function apiVersionMiddleware(req: Request, res: Response, next: NextFunc
   // Set API version header on all responses
   res.setHeader("X-API-Version", API_VERSION);
   res.setHeader("X-Min-Compatible-Version", MIN_COMPATIBLE_VERSION);
-  
+
   // Check client version if provided
   const clientVersion = req.headers["x-client-version"] as string;
   if (clientVersion && !isVersionCompatible(clientVersion)) {
     res.setHeader("X-Version-Mismatch", "true");
     res.setHeader("X-Upgrade-Required", "true");
   }
-  
+
   next();
 }
 
@@ -100,19 +100,19 @@ export class DatabaseHygieneService {
       { name: "tenant_telemetry", baseRows: 180000, baseDead: 8500 },
       { name: "circuit_breaker_states", baseRows: 640, baseDead: 18 },
     ];
-    
+
     const metrics = new Map<string, DatabaseHealthMetrics>();
     const baseSeed = getDailySeed();
-    
+
     tables.forEach((table, idx) => {
       const seed = baseSeed + idx;
       const variation = 0.9 + seededRandom(seed) * 0.2; // 90-110% variation
-      
+
       const liveRows = Math.floor(table.baseRows * variation);
       const deadTuples = Math.floor(table.baseDead * variation);
       const deadTupleRatio = (deadTuples / liveRows) * 100;
       const indexBloatPercent = 3 + seededRandom(seed + 1000) * 12; // 3-15% bloat
-      
+
       const recommendedActions: string[] = [];
       if (deadTupleRatio > 5) {
         recommendedActions.push(`VACUUM ANALYZE ${table.name}`);
@@ -123,11 +123,11 @@ export class DatabaseHygieneService {
       if (deadTupleRatio > 20) {
         recommendedActions.push(`VACUUM FULL ${table.name} (requires downtime)`);
       }
-      
+
       // Deterministic timestamps based on table index
       const hoursAgoVacuum = 6 + idx * 2;
       const hoursAgoAnalyze = 12 + idx * 4;
-      
+
       metrics.set(table.name, {
         deadTuples,
         liveRows,
@@ -135,38 +135,56 @@ export class DatabaseHygieneService {
         lastAutoVacuum: new Date(Date.now() - hoursAgoVacuum * 3600000).toISOString(),
         lastAnalyze: new Date(Date.now() - hoursAgoAnalyze * 3600000).toISOString(),
         indexBloatPercent: parseFloat(indexBloatPercent.toFixed(2)),
-        tableSize: `${Math.floor(liveRows * 0.5 / 1024)} MB`,
-        indexSize: `${Math.floor(liveRows * 0.2 / 1024)} MB`,
+        tableSize: `${Math.floor((liveRows * 0.5) / 1024)} MB`,
+        indexSize: `${Math.floor((liveRows * 0.2) / 1024)} MB`,
         recommendedActions,
       });
     });
-    
+
     return metrics;
   }
-  
+
   static getIndexHealthMetrics(): IndexHealthMetrics[] {
     const indexes = [
       { name: "idx_users_email", table: "users", scans: 50000, sizeKb: 2400, bloat: 4.2 },
       { name: "idx_users_org_id", table: "users", scans: 35000, sizeKb: 1800, bloat: 3.8 },
-      { name: "idx_audit_logs_tenant", table: "audit_logs", scans: 120000, sizeKb: 45000, bloat: 8.5 },
-      { name: "idx_audit_logs_timestamp", table: "audit_logs", scans: 85000, sizeKb: 38000, bloat: 12.3 },
+      {
+        name: "idx_audit_logs_tenant",
+        table: "audit_logs",
+        scans: 120000,
+        sizeKb: 45000,
+        bloat: 8.5,
+      },
+      {
+        name: "idx_audit_logs_timestamp",
+        table: "audit_logs",
+        scans: 85000,
+        sizeKb: 38000,
+        bloat: 12.3,
+      },
       { name: "idx_policies_org", table: "policies", scans: 25000, sizeKb: 5200, bloat: 5.1 },
       { name: "idx_regulations_code", table: "regulations", scans: 15000, sizeKb: 890, bloat: 2.4 },
       { name: "idx_dsar_status", table: "dsar_requests", scans: 8000, sizeKb: 3100, bloat: 6.7 },
-      { name: "idx_vendors_risk", table: "third_party_vendors", scans: 500, sizeKb: 420, bloat: 1.2 },
+      {
+        name: "idx_vendors_risk",
+        table: "third_party_vendors",
+        scans: 500,
+        sizeKb: 420,
+        bloat: 1.2,
+      },
       { name: "idx_legacy_deprecated", table: "old_table", scans: 0, sizeKb: 180, bloat: 18.5 },
     ];
-    
+
     const baseSeed = getDailySeed();
-    
+
     return indexes.map((idx, i) => {
       const seed = baseSeed + i + 500;
       const variation = 0.95 + seededRandom(seed) * 0.1;
-      
+
       const sizeBytes = Math.floor(idx.sizeKb * 1024 * variation);
       const bloatEstimate = idx.bloat * variation;
       const isUnused = idx.scans < 100;
-      
+
       let recommendation = "Healthy";
       if (isUnused) {
         recommendation = "Consider dropping (unused for 30+ days)";
@@ -175,7 +193,7 @@ export class DatabaseHygieneService {
       } else if (bloatEstimate > 10) {
         recommendation = "Monitor bloat levels";
       }
-      
+
       return {
         indexName: idx.name,
         tableName: idx.table,
@@ -190,7 +208,7 @@ export class DatabaseHygieneService {
       };
     });
   }
-  
+
   static generateMaintenanceScript(): string {
     const metrics = this.getTableHealthMetrics();
     const scripts: string[] = [
@@ -201,22 +219,22 @@ export class DatabaseHygieneService {
       "BEGIN;",
       "",
     ];
-    
+
     metrics.forEach((health, table) => {
       if (health.recommendedActions.length > 0) {
         scripts.push(`-- Table: ${table} (${health.deadTupleRatio}% dead tuples)`);
-        health.recommendedActions.forEach(action => {
+        health.recommendedActions.forEach((action) => {
           scripts.push(action + ";");
         });
         scripts.push("");
       }
     });
-    
+
     scripts.push("COMMIT;");
     scripts.push("");
     scripts.push("-- Post-maintenance: Update statistics");
     scripts.push("ANALYZE;");
-    
+
     return scripts.join("\n");
   }
 }
@@ -251,7 +269,7 @@ export interface TenantSLAStatus {
 
 export class SLABreachService {
   private static incidents: SLAIncident[] = [];
-  
+
   static recordIncident(incident: Omit<SLAIncident, "id">): SLAIncident {
     const newIncident: SLAIncident = {
       ...incident,
@@ -260,23 +278,25 @@ export class SLABreachService {
     this.incidents.push(newIncident);
     return newIncident;
   }
-  
+
   static getActiveIncidents(): SLAIncident[] {
-    return this.incidents.filter(i => i.status === "active");
+    return this.incidents.filter((i) => i.status === "active");
   }
-  
+
   static getAllIncidents(): SLAIncident[] {
     return [...this.incidents];
   }
-  
+
   /**
    * Calculate affected tenants for a time window from real telemetry data
    */
   static async calculateImpactedTenants(
     startTime: Date,
     endTime: Date,
-    errorRateThreshold: number = 0.99
-  ): Promise<{ tenantId: string; tenantName: string; errorRate: number; affectedRequests: number }[]> {
+    errorRateThreshold: number = 0.99,
+  ): Promise<
+    { tenantId: string; tenantName: string; errorRate: number; affectedRequests: number }[]
+  > {
     try {
       const rows = await db
         .select({
@@ -288,15 +308,12 @@ export class SLABreachService {
         .from(tenantTelemetry)
         .leftJoin(orgProfiles, eq(tenantTelemetry.orgProfileId, orgProfiles.id))
         .where(
-          and(
-            gte(tenantTelemetry.periodStart, startTime),
-            lte(tenantTelemetry.periodEnd, endTime)
-          )
+          and(gte(tenantTelemetry.periodStart, startTime), lte(tenantTelemetry.periodEnd, endTime)),
         )
         .groupBy(tenantTelemetry.orgProfileId, orgProfiles.name);
 
       return rows
-        .map(r => {
+        .map((r) => {
           const total = Number(r.totalRequests) || 0;
           const failed = Number(r.failedRequests) || 0;
           const errorRate = total > 0 ? failed / total : 0;
@@ -307,19 +324,19 @@ export class SLABreachService {
             affectedRequests: failed,
           };
         })
-        .filter(t => t.errorRate >= errorRateThreshold);
+        .filter((t) => t.errorRate >= errorRateThreshold);
     } catch {
       return [];
     }
   }
-  
+
   /**
    * Generate SLA credit report for affected tenants
    */
   static generateCreditReport(incidentId: string): string {
-    const incident = this.incidents.find(i => i.id === incidentId);
+    const incident = this.incidents.find((i) => i.id === incidentId);
     if (!incident) return "Incident not found";
-    
+
     const report = [
       "# SLA Credit Report",
       `Incident ID: ${incident.id}`,
@@ -327,23 +344,28 @@ export class SLABreachService {
       `Severity: ${incident.severity}`,
       "",
       "## Affected Tenants",
-      ...incident.affectedTenants.map(t => `- ${t}`),
+      ...incident.affectedTenants.map((t) => `- ${t}`),
       "",
       `## Estimated Credits: $${incident.estimatedCreditAmount.toFixed(2)}`,
       "",
       "## Proactive Communication Required: YES",
     ];
-    
+
     return report.join("\n");
   }
-  
+
   /**
    * Get tenant SLA status summary from real telemetry data
    */
   static async getTenantSLAStatus(): Promise<TenantSLAStatus[]> {
     const slaBySla: Record<string, number> = {
-      custom: 99.99, enterprise_plus: 99.99, enterprise: 99.99,
-      professional: 99.9, starter: 99.9, diy: 99.5, essentials: 99.5,
+      custom: 99.99,
+      enterprise_plus: 99.99,
+      enterprise: 99.99,
+      professional: 99.9,
+      starter: 99.9,
+      diy: 99.5,
+      essentials: 99.5,
     };
 
     try {
@@ -365,7 +387,7 @@ export class SLABreachService {
 
       if (rows.length === 0) return [];
 
-      return rows.map(r => {
+      return rows.map((r) => {
         const total = Number(r.totalRequests) || 0;
         const failed = Number(r.failedRequests) || 0;
         const errorRate = total > 0 ? failed / total : 0;
@@ -374,8 +396,7 @@ export class SLABreachService {
         const monthlyUptimeSLA = slaBySla[tier] || 99.9;
         const isBreached = currentUptime < monthlyUptimeSLA;
         const incidentsThisMonth = this.incidents.filter(
-          i => i.affectedTenants.includes(r.orgProfileId) &&
-               new Date(i.startTime) >= monthStart
+          (i) => i.affectedTenants.includes(r.orgProfileId) && new Date(i.startTime) >= monthStart,
         ).length;
 
         return {
@@ -430,21 +451,21 @@ export class RollForwardService {
     fixForwardRequired: false,
     hotfixPending: false,
   };
-  
+
   static getDeploymentState(): DeploymentState {
     // Calculate if rollback is still possible
     const deployTime = new Date(this.deploymentState.deploymentTime);
     const minutesSinceDeployment = (Date.now() - deployTime.getTime()) / 1000 / 60;
-    
+
     const canRollback = minutesSinceDeployment < this.deploymentState.rollbackWindow;
     let rollbackReason = null;
-    
+
     if (!canRollback) {
       rollbackReason = `Rollback window expired (${this.deploymentState.rollbackWindow} min)`;
     } else if (this.deploymentState.dataMigrationStatus === "in_progress") {
       rollbackReason = "Data migration in progress - rollback would cause data loss";
     }
-    
+
     return {
       ...this.deploymentState,
       canRollback: canRollback && this.deploymentState.dataMigrationStatus !== "in_progress",
@@ -452,7 +473,7 @@ export class RollForwardService {
       fixForwardRequired: !canRollback,
     };
   }
-  
+
   static getRollbackCriteria(): RollbackCriteria {
     return {
       maxRollbackWindow: 60, // 1 hour
@@ -461,7 +482,7 @@ export class RollForwardService {
       requiresVPApproval: true,
     };
   }
-  
+
   static assessRollbackRisk(): {
     riskLevel: "low" | "medium" | "high" | "critical";
     factors: string[];
@@ -470,36 +491,36 @@ export class RollForwardService {
     const state = this.getDeploymentState();
     const factors: string[] = [];
     let riskLevel: "low" | "medium" | "high" | "critical" = "low";
-    
+
     if (!state.canRollback) {
       factors.push("Rollback window expired");
       riskLevel = "high";
     }
-    
+
     if (state.dataMigrationStatus === "in_progress") {
       factors.push("Data migration in progress");
       riskLevel = "critical";
     }
-    
+
     if (state.dataMigrationStatus === "completed") {
       factors.push("Data has been migrated - rollback may cause inconsistencies");
       riskLevel = riskLevel === "low" ? "medium" : riskLevel;
     }
-    
+
     let recommendation: "rollback" | "fix_forward" | "escalate" = "rollback";
     if (riskLevel === "critical") {
       recommendation = "escalate";
     } else if (riskLevel === "high" || riskLevel === "medium") {
       recommendation = "fix_forward";
     }
-    
+
     return { riskLevel, factors, recommendation };
   }
-  
+
   static initiateHotfix(approvedBy: string): { success: boolean; message: string } {
     // In production, this would trigger CI/CD pipeline bypass
     this.deploymentState.hotfixPending = true;
-    
+
     return {
       success: true,
       message: `Hotfix pipeline initiated. Bypassing standard 2-hour integration test suite. Approved by: ${approvedBy}`,
@@ -574,7 +595,17 @@ Customer Success should prepare for inbound inquiries.
 
 Next Assessment: T+30 or upon significant change.`,
         audience: "internal",
-        variables: ["INCIDENT_ID", "ASSESSMENT_TIME", "IC_NAME", "TENANT_COUNT", "DATA_RISK_LEVEL", "REVENUE_IMPACT", "SLA_RISK", "HIGH_VALUE_ACCOUNTS", "COMMUNICATION_TIER"],
+        variables: [
+          "INCIDENT_ID",
+          "ASSESSMENT_TIME",
+          "IC_NAME",
+          "TENANT_COUNT",
+          "DATA_RISK_LEVEL",
+          "REVENUE_IMPACT",
+          "SLA_RISK",
+          "HIGH_VALUE_ACCOUNTS",
+          "COMMUNICATION_TIER",
+        ],
       },
       {
         id: "investigating",
@@ -626,7 +657,14 @@ Thank you for your patience.
 
 Halogate Operations Team`,
         audience: "external",
-        variables: ["INCIDENT_TITLE", "INCIDENT_START", "CURRENT_STATUS", "ETA", "INVESTIGATION_SUMMARY", "CURRENT_ACTIONS"],
+        variables: [
+          "INCIDENT_TITLE",
+          "INCIDENT_START",
+          "CURRENT_STATUS",
+          "ETA",
+          "INVESTIGATION_SUMMARY",
+          "CURRENT_ACTIONS",
+        ],
       },
       {
         id: "executive_briefing",
@@ -662,7 +700,22 @@ RECOMMENDED EXECUTIVE ACTIONS:
 
 Post-Incident Review scheduled for: {{PIR_DATE}}`,
         audience: "internal",
-        variables: ["INCIDENT_ID", "BRIEFING_TIME", "PREPARED_BY", "EXECUTIVE_SUMMARY", "IMPACT_SCORE", "REVENUE_AT_RISK", "BRAND_RISK", "REG_NOTIFICATION", "KEY_CUSTOMERS", "ROOT_CAUSE", "FIX_STATUS", "ETA", "RECOMMENDED_ACTIONS", "PIR_DATE"],
+        variables: [
+          "INCIDENT_ID",
+          "BRIEFING_TIME",
+          "PREPARED_BY",
+          "EXECUTIVE_SUMMARY",
+          "IMPACT_SCORE",
+          "REVENUE_AT_RISK",
+          "BRAND_RISK",
+          "REG_NOTIFICATION",
+          "KEY_CUSTOMERS",
+          "ROOT_CAUSE",
+          "FIX_STATUS",
+          "ETA",
+          "RECOMMENDED_ACTIONS",
+          "PIR_DATE",
+        ],
       },
       {
         id: "identified",
@@ -740,10 +793,18 @@ Escalation Path:
 DO NOT communicate externally until approved by Incident Commander.`,
         audience: "internal",
         variables: [
-          "PRIORITY", "INCIDENT_TYPE", "SEVERITY", "DETECTION_TIME",
-          "AFFECTED_SYSTEMS", "TENANT_COUNT", "INITIAL_ASSESSMENT",
-          "WAR_ROOM_LINK", "RUNBOOK_LINK", "ONCALL_ENGINEER",
-          "ENG_MANAGER", "VP_ENG"
+          "PRIORITY",
+          "INCIDENT_TYPE",
+          "SEVERITY",
+          "DETECTION_TIME",
+          "AFFECTED_SYSTEMS",
+          "TENANT_COUNT",
+          "INITIAL_ASSESSMENT",
+          "WAR_ROOM_LINK",
+          "RUNBOOK_LINK",
+          "ONCALL_ENGINEER",
+          "ENG_MANAGER",
+          "VP_ENG",
         ],
       },
       {
@@ -772,8 +833,12 @@ Customer Success Team
 Halogate`,
         audience: "external",
         variables: [
-          "CUSTOMER_NAME", "INCIDENT_DATE", "DURATION",
-          "SLA_TIER", "ACTUAL_UPTIME", "CREDIT_AMOUNT"
+          "CUSTOMER_NAME",
+          "INCIDENT_DATE",
+          "DURATION",
+          "SLA_TIER",
+          "ACTUAL_UPTIME",
+          "CREDIT_AMOUNT",
         ],
       },
       {
@@ -808,7 +873,16 @@ Thank you for your patience and understanding.
 
 Halogate Operations Team`,
         audience: "external",
-        variables: ["INCIDENT_TITLE", "INCIDENT_ID", "INCIDENT_START", "RESOLUTION_TIME", "DURATION", "ROOT_CAUSE_SUMMARY", "RESOLUTION_SUMMARY", "PREVENTION_MEASURES"],
+        variables: [
+          "INCIDENT_TITLE",
+          "INCIDENT_ID",
+          "INCIDENT_START",
+          "RESOLUTION_TIME",
+          "DURATION",
+          "ROOT_CAUSE_SUMMARY",
+          "RESOLUTION_SUMMARY",
+          "PREVENTION_MEASURES",
+        ],
       },
       {
         id: "post_incident_review",
@@ -850,20 +924,32 @@ Note: This is a blameless review focused on system and process improvement.
 
 Operations Team`,
         audience: "internal",
-        variables: ["INCIDENT_ID", "PIR_DATE", "PIR_TIME", "MEETING_LINK", "DURATION", "SEVERITY", "TENANT_COUNT", "REQUIRED_ATTENDEES", "OPTIONAL_ATTENDEES", "TIMELINE_LINK", "PREWORK_DEADLINE"],
+        variables: [
+          "INCIDENT_ID",
+          "PIR_DATE",
+          "PIR_TIME",
+          "MEETING_LINK",
+          "DURATION",
+          "SEVERITY",
+          "TENANT_COUNT",
+          "REQUIRED_ATTENDEES",
+          "OPTIONAL_ATTENDEES",
+          "TIMELINE_LINK",
+          "PREWORK_DEADLINE",
+        ],
       },
     ];
   }
-  
+
   static renderTemplate(templateId: string, variables: Record<string, string>): string {
-    const template = this.getTemplates().find(t => t.id === templateId);
+    const template = this.getTemplates().find((t) => t.id === templateId);
     if (!template) return "Template not found";
-    
+
     let rendered = template.body;
     Object.entries(variables).forEach(([key, value]) => {
       rendered = rendered.replace(new RegExp(`{{${key}}}`, "g"), value);
     });
-    
+
     return rendered;
   }
 }

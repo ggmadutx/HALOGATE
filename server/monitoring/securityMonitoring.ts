@@ -4,7 +4,12 @@ import { logger } from "../logger";
 import { hashIp } from "../utils/logSanitizer";
 
 export interface SecurityEvent {
-  type: "auth_failure" | "rate_limit" | "validation_failure" | "suspicious_activity" | "privilege_escalation";
+  type:
+    | "auth_failure"
+    | "rate_limit"
+    | "validation_failure"
+    | "suspicious_activity"
+    | "privilege_escalation";
   timestamp: Date;
   ip: string;
   path: string;
@@ -28,7 +33,10 @@ export interface SecurityAlert {
 }
 
 const securityEvents: SecurityEvent[] = [];
-const failedAuthAttempts = new Map<string, { count: number; firstAttempt: Date; lastAttempt: Date }>();
+const failedAuthAttempts = new Map<
+  string,
+  { count: number; firstAttempt: Date; lastAttempt: Date }
+>();
 const securityAlerts: Map<string, SecurityAlert> = new Map();
 
 const MAX_EVENTS = 10000;
@@ -56,17 +64,19 @@ function getClientIp(req: Request): string {
 export function logSecurityEvent(event: Omit<SecurityEvent, "timestamp">): void {
   const fullEvent: SecurityEvent = {
     ...event,
-    timestamp: new Date()
+    timestamp: new Date(),
   };
-  
+
   securityEvents.push(fullEvent);
-  
+
   if (securityEvents.length > MAX_EVENTS) {
     securityEvents.shift();
   }
-  
-  logger.info(`[Security] ${event.severity.toUpperCase()}: ${event.type} - ${event.details} (IP: ${hashIp(event.ip)})`);
-  
+
+  logger.info(
+    `[Security] ${event.severity.toUpperCase()}: ${event.type} - ${event.details} (IP: ${hashIp(event.ip)})`,
+  );
+
   checkForAlertConditions(fullEvent);
 }
 
@@ -75,18 +85,18 @@ function checkForAlertConditions(event: SecurityEvent): void {
     const key = `auth_${event.ip}`;
     const existing = failedAuthAttempts.get(key);
     const now = new Date();
-    
+
     if (existing) {
       if (now.getTime() - existing.firstAttempt.getTime() < AUTH_FAILURE_WINDOW_MS) {
         existing.count++;
         existing.lastAttempt = now;
-        
+
         if (existing.count >= AUTH_FAILURE_THRESHOLD) {
           createOrUpdateAlert({
             type: "brute_force_attempt",
             message: `Multiple failed auth attempts from IP ${event.ip}`,
             severity: "high",
-            ip: event.ip
+            ip: event.ip,
           });
         }
       } else {
@@ -96,31 +106,36 @@ function checkForAlertConditions(event: SecurityEvent): void {
       failedAuthAttempts.set(key, { count: 1, firstAttempt: now, lastAttempt: now });
     }
   }
-  
+
   if (event.type === "privilege_escalation") {
     createOrUpdateAlert({
       type: "privilege_escalation",
       message: `Privilege escalation attempt: ${event.details}`,
       severity: "critical",
-      ip: event.ip
+      ip: event.ip,
     });
   }
-  
+
   if (event.type === "suspicious_activity") {
     createOrUpdateAlert({
       type: "suspicious_activity",
       message: event.details,
       severity: event.severity,
-      ip: event.ip
+      ip: event.ip,
     });
   }
 }
 
-function createOrUpdateAlert(params: { type: string; message: string; severity: SecurityAlert["severity"]; ip: string }): void {
+function createOrUpdateAlert(params: {
+  type: string;
+  message: string;
+  severity: SecurityAlert["severity"];
+  ip: string;
+}): void {
   const alertKey = `${params.type}_${params.ip}`;
   const existing = securityAlerts.get(alertKey);
   const now = new Date();
-  
+
   if (existing && !existing.acknowledged) {
     existing.count++;
     existing.lastSeen = now;
@@ -134,40 +149,33 @@ function createOrUpdateAlert(params: { type: string; message: string; severity: 
       firstSeen: now,
       lastSeen: now,
       severity: params.severity,
-      acknowledged: false
+      acknowledged: false,
     });
   }
-  
+
   logger.info(`[SecurityAlert] ${params.severity.toUpperCase()}: ${params.message}`);
 }
 
-const AUTH_TRACKING_PATHS = [
-  "/api/auth",
-  "/api/login",
-  "/api/register",
-  "/api/session"
-];
+const AUTH_TRACKING_PATHS = ["/api/auth", "/api/login", "/api/register", "/api/session"];
 
-const EXCLUDED_FROM_TRACKING = [
-  "/api/webhooks",
-  "/api/integrations",
-  "/api/callback"
-];
+const EXCLUDED_FROM_TRACKING = ["/api/webhooks", "/api/integrations", "/api/callback"];
 
 export function trackAuthFailure(): RequestHandler {
   return (req: Request, res: Response, next: NextFunction) => {
-    const shouldTrack = AUTH_TRACKING_PATHS.some(p => req.path.startsWith(p)) ||
-      (req.path.startsWith("/api/") && !EXCLUDED_FROM_TRACKING.some(p => req.path.startsWith(p)));
-    
+    const shouldTrack =
+      AUTH_TRACKING_PATHS.some((p) => req.path.startsWith(p)) ||
+      (req.path.startsWith("/api/") && !EXCLUDED_FROM_TRACKING.some((p) => req.path.startsWith(p)));
+
     if (!shouldTrack) {
       return next();
     }
-    
+
     const originalSend = res.send.bind(res);
-    
-    res.send = function(body: any) {
+
+    res.send = function (body: any) {
       if (res.statusCode === 401 || res.statusCode === 403) {
-        const isWebhookChallenge = req.path.includes("webhook") || req.headers["x-webhook-signature"];
+        const isWebhookChallenge =
+          req.path.includes("webhook") || req.headers["x-webhook-signature"];
         if (!isWebhookChallenge) {
           logSecurityEvent({
             type: "auth_failure",
@@ -176,13 +184,13 @@ export function trackAuthFailure(): RequestHandler {
             method: req.method,
             userId: (req as any).user?.id,
             details: `Authentication failed: ${res.statusCode === 401 ? "Unauthorized" : "Forbidden"}`,
-            severity: "medium"
+            severity: "medium",
           });
         }
       }
       return originalSend(body);
     };
-    
+
     next();
   };
 }
@@ -194,7 +202,7 @@ export function trackRateLimitViolation(ip: string, path: string): void {
     path,
     method: "ANY",
     details: `Rate limit exceeded for path: ${path}`,
-    severity: "low"
+    severity: "low",
   });
 }
 
@@ -206,11 +214,15 @@ export function trackValidationFailure(req: Request, error: string): void {
     method: req.method,
     userId: (req as any).user?.id,
     details: `Validation failed: ${error}`,
-    severity: "low"
+    severity: "low",
   });
 }
 
-export function trackSuspiciousActivity(req: Request, details: string, severity: "low" | "medium" | "high" | "critical" = "medium"): void {
+export function trackSuspiciousActivity(
+  req: Request,
+  details: string,
+  severity: "low" | "medium" | "high" | "critical" = "medium",
+): void {
   logSecurityEvent({
     type: "suspicious_activity",
     ip: getClientIp(req),
@@ -218,7 +230,7 @@ export function trackSuspiciousActivity(req: Request, details: string, severity:
     method: req.method,
     userId: (req as any).user?.id,
     details,
-    severity
+    severity,
   });
 }
 
@@ -230,7 +242,7 @@ export function trackPrivilegeEscalation(req: Request, details: string): void {
     method: req.method,
     userId: (req as any).user?.id,
     details,
-    severity: "critical"
+    severity: "critical",
   });
 }
 
@@ -241,43 +253,43 @@ export function getSecurityEvents(options?: {
   limit?: number;
 }): SecurityEvent[] {
   let filtered = [...securityEvents];
-  
+
   if (options?.type) {
-    filtered = filtered.filter(e => e.type === options.type);
+    filtered = filtered.filter((e) => e.type === options.type);
   }
-  
+
   if (options?.severity) {
-    filtered = filtered.filter(e => e.severity === options.severity);
+    filtered = filtered.filter((e) => e.severity === options.severity);
   }
-  
+
   if (options?.since) {
     const sinceDate = options.since;
-    filtered = filtered.filter(e => e.timestamp >= sinceDate);
+    filtered = filtered.filter((e) => e.timestamp >= sinceDate);
   }
-  
+
   filtered.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
-  
+
   if (options?.limit) {
     filtered = filtered.slice(0, options.limit);
   }
-  
+
   return filtered;
 }
 
 export function getSecurityAlerts(includeAcknowledged: boolean = false): SecurityAlert[] {
   const alerts: SecurityAlert[] = [];
-  securityAlerts.forEach(alert => alerts.push(alert));
-  
+  securityAlerts.forEach((alert) => alerts.push(alert));
+
   if (!includeAcknowledged) {
-    return alerts.filter(a => !a.acknowledged);
+    return alerts.filter((a) => !a.acknowledged);
   }
-  
+
   return alerts.sort((a, b) => b.lastSeen.getTime() - a.lastSeen.getTime());
 }
 
 export function acknowledgeAlert(alertId: string, userId: string): boolean {
   let found = false;
-  securityAlerts.forEach(alert => {
+  securityAlerts.forEach((alert) => {
     if (alert.id === alertId) {
       alert.acknowledged = true;
       alert.acknowledgedBy = userId;
@@ -297,48 +309,48 @@ export function getSecurityStats(): {
   recentHighSeverity: number;
 } {
   const last24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
-  const recentEvents = securityEvents.filter(e => e.timestamp >= last24h);
-  
+  const recentEvents = securityEvents.filter((e) => e.timestamp >= last24h);
+
   const eventsByType: Record<string, number> = {};
   const eventsBySeverity: Record<string, number> = {};
-  
+
   for (const event of recentEvents) {
     eventsByType[event.type] = (eventsByType[event.type] || 0) + 1;
     eventsBySeverity[event.severity] = (eventsBySeverity[event.severity] || 0) + 1;
   }
-  
-  const activeAlerts = Array.from(securityAlerts.values()).filter(a => !a.acknowledged).length;
-  
-  const blockedIps = Array.from(failedAuthAttempts.entries())
-    .filter(([_, data]) => data.count >= AUTH_FAILURE_THRESHOLD)
-    .length;
-  
-  const recentHighSeverity = recentEvents.filter(
-    e => e.severity === "high" || e.severity === "critical"
+
+  const activeAlerts = Array.from(securityAlerts.values()).filter((a) => !a.acknowledged).length;
+
+  const blockedIps = Array.from(failedAuthAttempts.entries()).filter(
+    ([_, data]) => data.count >= AUTH_FAILURE_THRESHOLD,
   ).length;
-  
+
+  const recentHighSeverity = recentEvents.filter(
+    (e) => e.severity === "high" || e.severity === "critical",
+  ).length;
+
   return {
     totalEvents: recentEvents.length,
     eventsByType,
     eventsBySeverity,
     activeAlerts,
     blockedIps,
-    recentHighSeverity
+    recentHighSeverity,
   };
 }
 
 export function isIpBlocked(ip: string): boolean {
   const key = `auth_${ip}`;
   const attempts = failedAuthAttempts.get(key);
-  
+
   if (!attempts) return false;
-  
+
   const now = Date.now();
   if (now - attempts.firstAttempt.getTime() > AUTH_FAILURE_WINDOW_MS) {
     failedAuthAttempts.delete(key);
     return false;
   }
-  
+
   return attempts.count >= AUTH_FAILURE_THRESHOLD;
 }
 
@@ -357,7 +369,7 @@ const BLOCK_EXEMPT_PATHS = [
   "/api/integrations",
   "/api/callback",
   "/api/health",
-  "/api/public"
+  "/api/public",
 ];
 
 export function blockSuspiciousRequests(): RequestHandler {
@@ -368,33 +380,36 @@ export function blockSuspiciousRequests(): RequestHandler {
       return next();
     }
 
-    const isExempt = BLOCK_EXEMPT_PATHS.some(p => req.path.startsWith(p));
+    const isExempt = BLOCK_EXEMPT_PATHS.some((p) => req.path.startsWith(p));
     if (isExempt) {
       return next();
     }
-    
+
     const ip = getClientIp(req);
-    
+
     if (isIpBlocked(ip)) {
       res.status(429).json({
         error: "Too many failed attempts. Please try again later.",
-        retryAfter: Math.ceil(AUTH_FAILURE_WINDOW_MS / 1000)
+        retryAfter: Math.ceil(AUTH_FAILURE_WINDOW_MS / 1000),
       });
       return;
     }
-    
+
     next();
   };
 }
 
-setInterval(() => {
-  const now = Date.now();
-  
-  for (const [key, data] of Array.from(failedAuthAttempts.entries())) {
-    if (now - data.lastAttempt.getTime() > AUTH_FAILURE_WINDOW_MS * 2) {
-      failedAuthAttempts.delete(key);
+setInterval(
+  () => {
+    const now = Date.now();
+
+    for (const [key, data] of Array.from(failedAuthAttempts.entries())) {
+      if (now - data.lastAttempt.getTime() > AUTH_FAILURE_WINDOW_MS * 2) {
+        failedAuthAttempts.delete(key);
+      }
     }
-  }
-}, 5 * 60 * 1000);
+  },
+  5 * 60 * 1000,
+);
 
 logger.info("[SecurityMonitoring] Security monitoring service initialized");

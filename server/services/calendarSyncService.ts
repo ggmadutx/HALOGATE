@@ -19,7 +19,7 @@ export class CalendarSyncService {
   public async generateComplianceFeed(): Promise<string> {
     // In a real implementation, we would fetch from the DB using the orgId
     // For this 2026 orchestration, we'll return a structured feed template.
-    
+
     const events: string[] = [];
     events.push("BEGIN:VCALENDAR");
     events.push("VERSION:2.0");
@@ -31,39 +31,54 @@ export class CalendarSyncService {
 
     // Add Roadmap Deadlines
     // Mocking the feed content for the 2026 platform architecture
-    events.push(this.createEvent({
-      id: `audit-soc2-${this.orgId}`,
-      summary: "🚨 HALOGATE: SOC2 Type II Audit Window",
-      description: "Evidence collection window for 2026 SOC2 Type II audit. RLS/BYOK proof generation required.",
-      start: addDays(new Date(), 30),
-      end: addDays(new Date(), 31),
-    }));
+    events.push(
+      this.createEvent({
+        id: `audit-soc2-${this.orgId}`,
+        summary: "🚨 HALOGATE: SOC2 Type II Audit Window",
+        description:
+          "Evidence collection window for 2026 SOC2 Type II audit. RLS/BYOK proof generation required.",
+        start: addDays(new Date(), 30),
+        end: addDays(new Date(), 31),
+      }),
+    );
 
-    events.push(this.createEvent({
-      id: `ndpa-check-${this.orgId}`,
-      summary: "📍 NDPA (Nigeria) Annual Compliance Review",
-      description: "Automated verification of Lagos-based server isolation and PII discovery logs.",
-      start: addDays(new Date(), 45),
-      end: addDays(new Date(), 45),
-    }));
+    events.push(
+      this.createEvent({
+        id: `ndpa-check-${this.orgId}`,
+        summary: "📍 NDPA (Nigeria) Annual Compliance Review",
+        description:
+          "Automated verification of Lagos-based server isolation and PII discovery logs.",
+        start: addDays(new Date(), 45),
+        end: addDays(new Date(), 45),
+      }),
+    );
 
     // Add DSAR SLA (Privacy Rights)
-    events.push(this.createEvent({
-      id: `dsar-ke-dpa-${this.orgId}`,
-      summary: "⚖️ DSAR SLA Deadline (KE-DPA)",
-      description: "Final deadline for Data Subject Access Request. Automated redaction pending approval.",
-      start: addDays(new Date(), 12),
-      end: addDays(new Date(), 12),
-    }));
+    events.push(
+      this.createEvent({
+        id: `dsar-ke-dpa-${this.orgId}`,
+        summary: "⚖️ DSAR SLA Deadline (KE-DPA)",
+        description:
+          "Final deadline for Data Subject Access Request. Automated redaction pending approval.",
+        start: addDays(new Date(), 12),
+        end: addDays(new Date(), 12),
+      }),
+    );
 
     events.push("END:VCALENDAR");
     return events.join("\r\n");
   }
 
-  private createEvent(data: { id: string, summary: string, description: string, start: Date, end: Date }): string {
+  private createEvent(data: {
+    id: string;
+    summary: string;
+    description: string;
+    start: Date;
+    end: Date;
+  }): string {
     const formatDate = (date: Date) => format(date, "yyyyMMdd'T'HHmmss'Z'");
     const stamp = formatDate(new Date());
-    
+
     return [
       "BEGIN:VEVENT",
       `UID:${data.id}@halogate.com`,
@@ -74,7 +89,7 @@ export class CalendarSyncService {
       `DESCRIPTION:${data.description.replace(/\n/g, "\\n")}`,
       "STATUS:CONFIRMED",
       "CLASS:PUBLIC",
-      "END:VEVENT"
+      "END:VEVENT",
     ].join("\r\n");
   }
 }

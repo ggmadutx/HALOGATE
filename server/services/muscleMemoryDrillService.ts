@@ -7,7 +7,7 @@ import { burnInTelemetryService } from "./burnInTelemetryService";
 
 /**
  * Muscle Memory Drill Service
- * 
+ *
  * Conducts automated strengthening drills to cross-train Griot's reasoning
  * and verify the "Remediation-Validation-Justification" pipeline.
  */
@@ -18,33 +18,37 @@ class MuscleMemoryDrillService {
    */
   async runStrengtheningDrill(orgProfileId: string) {
     logger.info(`[MuscleMemoryDrill] Init: Strengthening drill for Org: ${orgProfileId}`);
-    
+
     try {
       // 1. Identify a candidate control for the strengthening exercise
       // Prefer high-severity controls that are 'implemented' to test the justification loop
       const [targetControl] = await db
         .select()
         .from(complianceControls)
-        .where(eq(complianceControls.implementationStatus, 'implemented'))
+        .where(eq(complianceControls.implementationStatus, "implemented"))
         .limit(1);
 
       if (!targetControl) {
-        logger.warn(`[MuscleMemoryDrill] Abort: No suitable 'implemented' control found for Org: ${orgProfileId}`);
+        logger.warn(
+          `[MuscleMemoryDrill] Abort: No suitable 'implemented' control found for Org: ${orgProfileId}`,
+        );
         return { success: false, reason: "no_candidate_control" };
       }
 
-      logger.info(`[MuscleMemoryDrill] Stimulus: Targeting ${targetControl.name} (${targetControl.id})`);
+      logger.info(
+        `[MuscleMemoryDrill] Stimulus: Targeting ${targetControl.name} (${targetControl.id})`,
+      );
 
       // 2. Log 'Black Box' Stimulus for Telemetry
       await burnInTelemetryService.logEvent({
         orgProfileId,
-        type: 'logic_trace',
-        event: 'STRENGTHENING_STIMULUS',
+        type: "logic_trace",
+        event: "STRENGTHENING_STIMULUS",
         metadata: {
           controlId: targetControl.id,
           framework: targetControl.framework,
-          scenario: 'AUTONOMOUS_JUSTIFICATION_RECOVERY'
-        }
+          scenario: "AUTONOMOUS_JUSTIFICATION_RECOVERY",
+        },
       });
 
       // 3. Trigger the Autonomous Pipeline
@@ -54,24 +58,24 @@ class MuscleMemoryDrillService {
         orgProfileId,
         controlId: targetControl.id,
         taskId: `drill-muscle-${Date.now()}`,
-        sourceControlId: targetControl.id
+        sourceControlId: targetControl.id,
       });
 
       // 4. Log Success and wait for pipeline propagation
       await burnInTelemetryService.logEvent({
         orgProfileId,
-        type: 'logic_trace',
-        event: 'STRENGTHENING_DRILL_LAUNCHED',
+        type: "logic_trace",
+        event: "STRENGTHENING_DRILL_LAUNCHED",
         metadata: {
           target: targetControl.id,
-          expectedOutcome: 'autonomous_justification_generation'
-        }
+          expectedOutcome: "autonomous_justification_generation",
+        },
       });
 
-      return { 
-        success: true, 
+      return {
+        success: true,
         targetControlId: targetControl.id,
-        logicTrace: 'STRENGTHENING_DRILL_LAUNCHED'
+        logicTrace: "STRENGTHENING_DRILL_LAUNCHED",
       };
     } catch (error) {
       logger.error(`[MuscleMemoryDrill] Critical Error:`, error);

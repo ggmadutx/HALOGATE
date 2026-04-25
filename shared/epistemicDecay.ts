@@ -31,11 +31,17 @@ function toDate(value?: string | Date | null): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-export function getStalenessThresholdDays(isCritical: boolean, policy: EpistemicDecayPolicy = DEFAULT_EPISTEMIC_DECAY_POLICY): number {
+export function getStalenessThresholdDays(
+  isCritical: boolean,
+  policy: EpistemicDecayPolicy = DEFAULT_EPISTEMIC_DECAY_POLICY,
+): number {
   return isCritical ? policy.criticalStalenessDays : policy.standardStalenessDays;
 }
 
-export function getFreshnessAgeDays(verifiedAt?: string | Date | null, now = new Date()): number | null {
+export function getFreshnessAgeDays(
+  verifiedAt?: string | Date | null,
+  now = new Date(),
+): number | null {
   const date = toDate(verifiedAt);
   if (!date) return null;
   return Math.max(0, differenceInDays(now, date));
@@ -44,7 +50,7 @@ export function getFreshnessAgeDays(verifiedAt?: string | Date | null, now = new
 export function getEpistemicFreshnessStatus(
   signal: EpistemicSignal,
   policy: EpistemicDecayPolicy = DEFAULT_EPISTEMIC_DECAY_POLICY,
-  now = new Date()
+  now = new Date(),
 ): EpistemicFreshnessStatus {
   const verifiedAt = toDate(signal.verifiedAt);
   const expiresAt = toDate(signal.expiresAt);
@@ -54,7 +60,10 @@ export function getEpistemicFreshnessStatus(
   if (!verifiedAt) return "unverified";
 
   const ageDays = differenceInDays(now, verifiedAt);
-  const threshold = ageDays >= policy.criticalStalenessDays ? policy.criticalStalenessDays : policy.standardStalenessDays;
+  const threshold =
+    ageDays >= policy.criticalStalenessDays
+      ? policy.criticalStalenessDays
+      : policy.standardStalenessDays;
   if (ageDays >= threshold) return "stale";
   return "verified";
 }
@@ -63,7 +72,7 @@ export function isEpistemicallyTrusted(
   signal: EpistemicSignal,
   isCritical: boolean,
   policy: EpistemicDecayPolicy = DEFAULT_EPISTEMIC_DECAY_POLICY,
-  now = new Date()
+  now = new Date(),
 ): boolean {
   const status = getEpistemicFreshnessStatus(signal, policy, now);
   if (status !== "verified") return false;
@@ -76,7 +85,7 @@ export function getEpistemicDecaySummary(
   signal: EpistemicSignal,
   isCritical: boolean,
   policy: EpistemicDecayPolicy = DEFAULT_EPISTEMIC_DECAY_POLICY,
-  now = new Date()
+  now = new Date(),
 ) {
   const status = getEpistemicFreshnessStatus(signal, policy, now);
   const ageDays = getFreshnessAgeDays(signal.verifiedAt, now);
@@ -93,7 +102,11 @@ export function getEpistemicDecaySummary(
   };
 }
 
-export function buildEpistemicRemediationDraft(resourceType: string, resourceId: string, issue: string) {
+export function buildEpistemicRemediationDraft(
+  resourceType: string,
+  resourceId: string,
+  issue: string,
+) {
   return {
     resourceType,
     resourceId,

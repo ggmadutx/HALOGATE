@@ -35,8 +35,7 @@ const VerdictSchema = z.object({
 });
 export type Verdict = z.infer<typeof VerdictSchema>;
 
-const apiKey =
-  process.env.ANTHROPIC_API_KEY || process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY;
+const apiKey = process.env.ANTHROPIC_API_KEY || process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY;
 const anthropic = apiKey ? new Anthropic({ apiKey }) : null;
 
 const SYSTEM_PROMPT = `You are a Senior Compliance Auditor reviewing whether a piece of evidence satisfies a specific compliance control.
@@ -97,14 +96,13 @@ async function callVerdictLLM(userPrompt: string): Promise<{
 }
 
 export class EvidenceValidationGate {
-  public async verifyEvidenceContent(
-    orgProfileId: string,
-    evidenceId: string,
-    controlId: string,
-  ) {
+  public async verifyEvidenceContent(orgProfileId: string, evidenceId: string, controlId: string) {
     logger.info(`[ValidationGate] Verifying Evidence ${evidenceId} for Control ${controlId}`);
 
-    const [evidence] = await db.select().from(evidenceItems).where(eq(evidenceItems.id, evidenceId));
+    const [evidence] = await db
+      .select()
+      .from(evidenceItems)
+      .where(eq(evidenceItems.id, evidenceId));
     const [control] = await db
       .select()
       .from(complianceControls)
@@ -129,10 +127,14 @@ Verify whether the EVIDENCE satisfies the CONTROL. Respond with the JSON verdict
     // evidence — hold it for human review. Same posture for unparseable
     // responses in production.
     const blockedInProd =
-      isProduction() && !verdict && (refused || refusalReason === "no_json" || refusalReason === "schema_invalid");
+      isProduction() &&
+      !verdict &&
+      (refused || refusalReason === "no_json" || refusalReason === "schema_invalid");
 
     if (refused || blockedInProd) {
-      const reason = refused ? `LLM refused (${refusalReason ?? "unknown"})` : `LLM output unusable (${refusalReason})`;
+      const reason = refused
+        ? `LLM refused (${refusalReason ?? "unknown"})`
+        : `LLM output unusable (${refusalReason})`;
       logger.warn(`[ValidationGate] ${reason} — evidence ${evidenceId} held for human review.`);
       await db
         .update(evidenceItems)

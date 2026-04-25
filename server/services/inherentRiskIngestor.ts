@@ -78,10 +78,7 @@ export async function ingestVendorAssessment(
     .select()
     .from(vendorAssessments)
     .where(
-      and(
-        eq(vendorAssessments.id, assessmentId),
-        eq(vendorAssessments.orgProfileId, orgProfileId),
-      ),
+      and(eq(vendorAssessments.id, assessmentId), eq(vendorAssessments.orgProfileId, orgProfileId)),
     )
     .limit(1);
 
@@ -95,12 +92,7 @@ export async function ingestVendorAssessment(
   const existing = await db
     .select({ id: riskRegister.id })
     .from(riskRegister)
-    .where(
-      and(
-        eq(riskRegister.orgProfileId, orgProfileId),
-        eq(riskRegister.threatSource, lineage),
-      ),
-    )
+    .where(and(eq(riskRegister.orgProfileId, orgProfileId), eq(riskRegister.threatSource, lineage)))
     .limit(1);
 
   if (existing.length > 0) return "skipped";
@@ -159,9 +151,7 @@ export async function ingestVendorAssessment(
  * Bulk-ingest all completed assessments for the tenant that have not yet
  * been mirrored into the risk register.
  */
-export async function ingestAllOpenAssessments(
-  orgProfileId: string,
-): Promise<IngestionSummary> {
+export async function ingestAllOpenAssessments(orgProfileId: string): Promise<IngestionSummary> {
   const summary: IngestionSummary = {
     scanned: 0,
     created: 0,
@@ -175,11 +165,7 @@ export async function ingestAllOpenAssessments(
     .where(
       and(
         eq(vendorAssessments.orgProfileId, orgProfileId),
-        inArray(vendorAssessments.status, [
-          "completed",
-          "approved",
-          "submitted",
-        ]),
+        inArray(vendorAssessments.status, ["completed", "approved", "submitted"]),
       ),
     );
 
@@ -195,9 +181,7 @@ export async function ingestAllOpenAssessments(
         like(riskRegister.threatSource, `${SOURCE_PREFIX}%`),
       ),
     );
-  const alreadyIngested = new Set(
-    existing.map((r) => r.src).filter((s): s is string => !!s),
-  );
+  const alreadyIngested = new Set(existing.map((r) => r.src).filter((s): s is string => !!s));
 
   for (const c of candidates) {
     const lineage = `${SOURCE_PREFIX}${c.id}`;

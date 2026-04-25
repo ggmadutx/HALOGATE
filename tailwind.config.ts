@@ -6,9 +6,9 @@ export default {
   theme: {
     extend: {
       borderRadius: {
-        lg: ".5625rem", /* 9px */
-        md: ".375rem", /* 6px */
-        sm: ".1875rem", /* 3px */
+        lg: ".5625rem" /* 9px */,
+        md: ".375rem" /* 6px */,
+        sm: ".1875rem" /* 3px */,
       },
       colors: {
         // Flat / base colors (regular buttons)
@@ -73,7 +73,7 @@ export default {
         "sidebar-accent": {
           DEFAULT: "hsl(var(--sidebar-accent) / <alpha-value>)",
           foreground: "hsl(var(--sidebar-accent-foreground) / <alpha-value>)",
-          border: "var(--sidebar-accent-border)"
+          border: "var(--sidebar-accent-border)",
         },
         status: {
           online: "rgb(34 197 94)",
@@ -109,8 +109,14 @@ export default {
           to: { opacity: "1", transform: "scale(1)" },
         },
         heartbeat: {
-          "0%, 100%": { "border-color": "rgba(16, 185, 129, 0.1)", "box-shadow": "0 0 0 rgba(16, 185, 129, 0)" },
-          "50%": { "border-color": "rgba(16, 185, 129, 0.4)", "box-shadow": "0 0 15px rgba(16, 185, 129, 0.15)" },
+          "0%, 100%": {
+            "border-color": "rgba(16, 185, 129, 0.1)",
+            "box-shadow": "0 0 0 rgba(16, 185, 129, 0)",
+          },
+          "50%": {
+            "border-color": "rgba(16, 185, 129, 0.4)",
+            "box-shadow": "0 0 15px rgba(16, 185, 129, 0.15)",
+          },
         },
       },
       animation: {
@@ -124,6 +130,12 @@ export default {
   },
   plugins: [
     require("tailwindcss-animate"),
-    ...((() => { try { return [require("@tailwindcss/typography")]; } catch { return []; } })()),
+    ...(() => {
+      try {
+        return [require("@tailwindcss/typography")];
+      } catch {
+        return [];
+      }
+    })(),
   ],
 } satisfies Config;

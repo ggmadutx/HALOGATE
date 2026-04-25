@@ -17,6 +17,7 @@ This technical specification defines privacy-preserving architecture patterns fo
 ### 2.1 Personal Data Taxonomy
 
 **Tier 1: High-Risk Personal Data** (NEVER on-chain)
+
 - Identity documents (passports, drivers licenses)
 - Biometric data
 - Health records
@@ -26,6 +27,7 @@ This technical specification defines privacy-preserving architecture patterns fo
 - Special category data (GDPR Article 9)
 
 **Tier 2: Moderate-Risk Personal Data** (Minimize on-chain)
+
 - Names and contact information
 - Email addresses
 - Phone numbers
@@ -34,12 +36,14 @@ This technical specification defines privacy-preserving architecture patterns fo
 - IP addresses
 
 **Tier 3: Low-Risk Pseudonymous Data** (May be on-chain with controls)
+
 - Wallet addresses (without KYC linkage)
 - Transaction hashes
 - Block numbers and timestamps
 - Token IDs (if not linkable)
 
 **Tier 4: Anonymous/Aggregate Data** (Safe on-chain)
+
 - Aggregate statistics (k-anonymity ≥ 10)
 - Truly anonymous data (no re-identification risk)
 - Public blockchain metadata
@@ -66,6 +70,7 @@ Is the data necessary for blockchain functionality?
 **Use Case**: Timestamping, data integrity, without revealing data
 
 **Architecture**:
+
 ```
 Off-Chain Storage                 On-Chain Storage
 ┌──────────────────┐             ┌──────────────────┐
@@ -82,6 +87,7 @@ destruction
 ```
 
 **Implementation**:
+
 ```solidity
 // Smart contract
 contract DataCommitment {
@@ -124,6 +130,7 @@ contract DataCommitment {
 ```
 
 **Privacy Properties**:
+
 - ✅ Data confidentiality (hash reveals nothing)
 - ✅ Integrity verification
 - ✅ Timestamp proof
@@ -137,6 +144,7 @@ contract DataCommitment {
 **Use Case**: Batch commitments, selective disclosure, privacy-preserving verification
 
 **Architecture**:
+
 ```
 Off-Chain Database                On-Chain Storage
 ┌────────────────────┐           ┌──────────────┐
@@ -156,6 +164,7 @@ Verification requires:
 ```
 
 **Implementation**:
+
 ```solidity
 // Smart contract
 contract MerkleCommitment {
@@ -196,6 +205,7 @@ contract MerkleCommitment {
 ```
 
 **Privacy Properties**:
+
 - ✅ Batch efficiency (one root = many records)
 - ✅ Selective disclosure (prove membership without revealing others)
 - ✅ Scalability (off-chain storage, on-chain verification)
@@ -208,6 +218,7 @@ contract MerkleCommitment {
 **Use Case**: When on-chain storage absolutely necessary (rare)
 
 **Architecture**:
+
 ```
 ┌─────────────────────────────────────┐
 │          Blockchain                 │
@@ -227,6 +238,7 @@ contract MerkleCommitment {
 ```
 
 **Implementation**:
+
 ```solidity
 // Smart contract
 contract EncryptedStorage {
@@ -265,6 +277,7 @@ contract EncryptedStorage {
 ```
 
 **Privacy Properties**:
+
 - ⚠️ Data on-chain (gas costs, storage concerns)
 - ✅ Confidential while key exists
 - ✅ Crypto-shredding compatible
@@ -279,6 +292,7 @@ contract EncryptedStorage {
 **Use Case**: Prove properties without revealing data
 
 **Architecture**:
+
 ```
 Off-Chain (Prover)                On-Chain (Verifier)
 ┌───────────────────┐            ┌──────────────────┐
@@ -293,12 +307,14 @@ Proven: age >= 18                └──────────────�
 ```
 
 **Use Cases**:
+
 - Age verification without revealing birthdate
 - Balance sufficiency without revealing amount
 - Membership proof without revealing identity
 - Compliance proof without revealing transaction details
 
 **Example: Age Verification Circuit** (Circom)
+
 ```circom
 template AgeVerification() {
     signal input birthYear;
@@ -316,6 +332,7 @@ template AgeVerification() {
 ```
 
 **Solidity Verifier**:
+
 ```solidity
 contract AgeVerifier {
     function verifyAge(
@@ -333,6 +350,7 @@ contract AgeVerifier {
 ```
 
 **Privacy Properties**:
+
 - ✅ Maximum privacy (zero knowledge)
 - ✅ Trustless verification
 - ✅ No personal data revealed
@@ -346,6 +364,7 @@ contract AgeVerifier {
 **Use Case**: Multiple systems, unified identity, flexible data management
 
 **Architecture**:
+
 ```
 ┌──────────────────────────────────────────────────────┐
 │                   Blockchain                         │
@@ -370,6 +389,7 @@ contract AgeVerifier {
 ```
 
 **Implementation**:
+
 ```solidity
 // Smart contract - DID Registry
 contract DIDRegistry {
@@ -399,6 +419,7 @@ contract DIDRegistry {
 ```
 
 **Privacy Properties**:
+
 - ✅ Flexible data updates (change off-chain pointer)
 - ✅ User-controlled identity
 - ✅ GDPR erasure compatible (delete off-chain data, revoke DID)
@@ -408,15 +429,15 @@ contract DIDRegistry {
 
 ## 4. Architecture Selection Matrix
 
-| Use Case | Recommended Pattern | Privacy Level | Complexity | GDPR Erasure |
-|----------|-------------------|---------------|------------|--------------|
-| KYC verification | Hash Commitment | High | Low | ✅ Full |
-| Batch document timestamps | Merkle Tree | High | Medium | ✅ Full |
-| Decentralized identity | Linked Data (DID) | High | Medium | ✅ Full |
-| Age/eligibility verification | Zero-Knowledge Proof | Maximum | High | ✅ No data stored |
-| Data portability records | Off-chain DB + hash | High | Low | ✅ Full |
-| Transaction metadata | Encrypted On-Chain | Medium | Medium | ⚠️ Crypto-shred only |
-| Public compliance status | On-chain (minimal) | Low | Low | ❌ Immutable |
+| Use Case                     | Recommended Pattern  | Privacy Level | Complexity | GDPR Erasure         |
+| ---------------------------- | -------------------- | ------------- | ---------- | -------------------- |
+| KYC verification             | Hash Commitment      | High          | Low        | ✅ Full              |
+| Batch document timestamps    | Merkle Tree          | High          | Medium     | ✅ Full              |
+| Decentralized identity       | Linked Data (DID)    | High          | Medium     | ✅ Full              |
+| Age/eligibility verification | Zero-Knowledge Proof | Maximum       | High       | ✅ No data stored    |
+| Data portability records     | Off-chain DB + hash  | High          | Low        | ✅ Full              |
+| Transaction metadata         | Encrypted On-Chain   | Medium        | Medium     | ⚠️ Crypto-shred only |
+| Public compliance status     | On-chain (minimal)   | Low           | Low        | ❌ Immutable         |
 
 ---
 
@@ -439,6 +460,7 @@ contract BadExample {
 ```
 
 **Why Bad**:
+
 - ❌ Irreversible data exposure
 - ❌ Cannot satisfy erasure requests
 - ❌ Public blockchain = worldwide publication
@@ -464,6 +486,7 @@ contract RiskyExample {
 ```
 
 **Why Risky**:
+
 - ⚠️ Pseudonymous ≠ Anonymous
 - ⚠️ Transaction graph analysis enables re-identification
 - ⚠️ Off-chain KYC creates linkage
@@ -493,6 +516,7 @@ contract ProblematicExample {
 ```
 
 **Why Problematic**:
+
 - ❌ Events cannot be deleted (part of blockchain history)
 - ❌ Indexed by block explorers
 - ❌ Exposed via JSON-RPC APIs
@@ -555,11 +579,13 @@ event UserRegistered(
 ### Example 1: KYC System (Hash Commitment Pattern)
 
 **Requirements**:
+
 - Store KYC status on-chain for compliance verification
 - Keep PII off-chain for privacy and erasure
 - Enable auditor verification without revealing PII
 
 **Solution**:
+
 ```solidity
 // On-Chain: KYC Status Contract
 contract KYCRegistry {
@@ -603,21 +629,23 @@ contract KYCRegistry {
 ```
 
 **Off-Chain: Encrypted Database**
+
 ```json
 {
   "user_address": "0xabc123",
-  "kyc_hash": "0xdef456",  // Matches on-chain hash
+  "kyc_hash": "0xdef456", // Matches on-chain hash
   "encrypted_data": {
     "nonce": "random12bytes",
     "ciphertext": "encrypted_kyc_documents",
     "dek_id": "key-uuid-in-hsm"
   },
-  "original_data_hash": "sha256(...)",  // For integrity
+  "original_data_hash": "sha256(...)", // For integrity
   "created_at": "2026-01-15T10:00:00Z"
 }
 ```
 
 **Erasure Procedure**:
+
 1. User requests KYC data deletion
 2. Verify identity
 3. Destroy DEK in HSM (renders encrypted_data gibberish)
@@ -630,11 +658,13 @@ contract KYCRegistry {
 ### Example 2: NFT Marketplace (Merkle Tree Pattern)
 
 **Requirements**:
+
 - Track NFT ownership on-chain
 - Store NFT metadata (may contain personal data: names, images)
 - Enable metadata updates and deletion
 
 **Solution**:
+
 ```solidity
 // On-Chain: NFT Contract
 contract PrivacyNFT is ERC721 {
@@ -678,6 +708,7 @@ contract PrivacyNFT is ERC721 {
 ```
 
 **Off-Chain: IPFS + Database**
+
 - Store full metadata on IPFS (decentralized, content-addressed)
 - Store encrypted personal data in database with crypto-shredding
 - On-chain merkleRoot commits to metadata integrity
@@ -686,13 +717,13 @@ contract PrivacyNFT is ERC721 {
 
 ## 8. GDPR Compliance Matrix
 
-| Pattern | Erasure Method | Rectification | Portability | Data Min. |
-|---------|---------------|---------------|-------------|-----------|
-| Hash Commitment | Delete off-chain data | Update off-chain, new hash | Export off-chain data | ✅ Excellent |
-| Merkle Tree | Delete leaf, update root | Update leaf, new root | Export leaves | ✅ Excellent |
-| Encrypted On-Chain | Crypto-shred key | Not possible (immutable) | Export + decrypt | ⚠️ Medium |
-| ZK Proof | No storage (prove only) | N/A | Export witness data | ✅ Perfect |
-| Linked Data | Revoke DID, delete data | Update DID document | Export via DID | ✅ Excellent |
+| Pattern            | Erasure Method           | Rectification              | Portability           | Data Min.    |
+| ------------------ | ------------------------ | -------------------------- | --------------------- | ------------ |
+| Hash Commitment    | Delete off-chain data    | Update off-chain, new hash | Export off-chain data | ✅ Excellent |
+| Merkle Tree        | Delete leaf, update root | Update leaf, new root      | Export leaves         | ✅ Excellent |
+| Encrypted On-Chain | Crypto-shred key         | Not possible (immutable)   | Export + decrypt      | ⚠️ Medium    |
+| ZK Proof           | No storage (prove only)  | N/A                        | Export witness data   | ✅ Perfect   |
+| Linked Data        | Revoke DID, delete data  | Update DID document        | Export via DID        | ✅ Excellent |
 
 ---
 
@@ -700,31 +731,32 @@ contract PrivacyNFT is ERC721 {
 
 ### Gas Costs (Ethereum Mainnet estimates)
 
-| Operation | Pattern | Gas Cost | USD @ 30 gwei |
-|-----------|---------|----------|---------------|
-| Store 32-byte hash | Hash Commitment | ~20,000 | ~$2 |
-| Store Merkle root | Merkle Tree | ~20,000 | ~$2 |
-| Store encrypted data (1KB) | Encrypted On-Chain | ~600,000 | ~$60 |
-| Verify ZK proof | Zero-Knowledge | ~250,000 | ~$25 |
-| Update DID pointer | Linked Data | ~25,000 | ~$2.50 |
+| Operation                  | Pattern            | Gas Cost | USD @ 30 gwei |
+| -------------------------- | ------------------ | -------- | ------------- |
+| Store 32-byte hash         | Hash Commitment    | ~20,000  | ~$2           |
+| Store Merkle root          | Merkle Tree        | ~20,000  | ~$2           |
+| Store encrypted data (1KB) | Encrypted On-Chain | ~600,000 | ~$60          |
+| Verify ZK proof            | Zero-Knowledge     | ~250,000 | ~$25          |
+| Update DID pointer         | Linked Data        | ~25,000  | ~$2.50        |
 
 **Recommendation**: Prefer off-chain storage patterns (Hash Commitment, Merkle Tree, Linked Data) for cost efficiency
 
 ### Scalability
 
-| Pattern | Scalability | Limitation |
-|---------|------------|------------|
-| Hash Commitment | Excellent | One transaction per commitment |
-| Merkle Tree | Excellent | Batches unlimited records |
-| Encrypted On-Chain | Poor | Block gas limit constraints |
-| ZK Proof | Good | Proof generation time (seconds) |
-| Linked Data | Excellent | Off-chain storage unlimited |
+| Pattern            | Scalability | Limitation                      |
+| ------------------ | ----------- | ------------------------------- |
+| Hash Commitment    | Excellent   | One transaction per commitment  |
+| Merkle Tree        | Excellent   | Batches unlimited records       |
+| Encrypted On-Chain | Poor        | Block gas limit constraints     |
+| ZK Proof           | Good        | Proof generation time (seconds) |
+| Linked Data        | Excellent   | Off-chain storage unlimited     |
 
 ---
 
 ## 10. Conclusion
 
 **Golden Rules**:
+
 1. **Default to off-chain**: Store personal data off-chain unless technically impossible
 2. **Use commitments**: On-chain hashes commit to off-chain data
 3. **Enable erasure**: Crypto-shredding or true deletion must be possible
@@ -732,6 +764,7 @@ contract PrivacyNFT is ERC721 {
 5. **Test erasure**: Verify data inaccessibility post-deletion
 
 **Pattern Selection Priority**:
+
 1. Hash Commitment or Merkle Tree (first choice)
 2. Linked Data / DID (for identity systems)
 3. Zero-Knowledge Proof (maximum privacy)
@@ -740,6 +773,7 @@ contract PrivacyNFT is ERC721 {
 ---
 
 **Document Control**:
+
 - Version: 1.0
 - Date: January 2026
 - Author: Halogate Architecture Team

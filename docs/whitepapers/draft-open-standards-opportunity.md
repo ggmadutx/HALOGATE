@@ -2,7 +2,7 @@
 
 **A Whitepaper by Halogate**
 
-*Building the collaborative infrastructure for modern privacy compliance*
+_Building the collaborative infrastructure for modern privacy compliance_
 
 ---
 
@@ -33,12 +33,12 @@ The result? Significant duplication of effort, inconsistent interpretations, and
 
 This fragmentation creates a hidden tax on every organization subject to privacy regulations:
 
-| Activity | What Happens |
-|----------|-------------|
-| Control mapping | Each organization builds the same framework crosswalks independently |
-| Policy template creation | Similar policies drafted from scratch at every company |
-| Evidence format design | No interoperability between tools or audit firms |
-| Auditor onboarding | Every engagement starts with education on the organization's approach |
+| Activity                 | What Happens                                                          |
+| ------------------------ | --------------------------------------------------------------------- |
+| Control mapping          | Each organization builds the same framework crosswalks independently  |
+| Policy template creation | Similar policies drafted from scratch at every company                |
+| Evidence format design   | No interoperability between tools or audit firms                      |
+| Auditor onboarding       | Every engagement starts with education on the organization's approach |
 
 When we multiply this across every regulation, every jurisdiction, and every compliance cycle, the cumulative inefficiency is significant.
 
@@ -63,11 +63,11 @@ We're not proposing that compliance become a commodity or that differentiation d
 
 Consider the analogy to software development:
 
-| Software | Compliance Equivalent |
-|----------|----------------------|
-| Open-source libraries (React, PostgreSQL) | Open control libraries |
-| API specifications (REST, GraphQL) | Evidence format standards |
-| Shared protocols (HTTP, TLS) | Regulatory mapping conventions |
+| Software                                        | Compliance Equivalent             |
+| ----------------------------------------------- | --------------------------------- |
+| Open-source libraries (React, PostgreSQL)       | Open control libraries            |
+| API specifications (REST, GraphQL)              | Evidence format standards         |
+| Shared protocols (HTTP, TLS)                    | Regulatory mapping conventions    |
 | Commercial products (built on open foundations) | Compliance platforms and services |
 
 The existence of React didn't eliminate competition in web development—it elevated the entire industry by removing duplicative infrastructure work.
@@ -92,6 +92,7 @@ Organizations could adopt this mapping, extend it for their context, and contrib
 **2. Standardized Evidence Formats**
 
 Today, every organization presents compliance evidence differently:
+
 - Screenshots with timestamps
 - PDF exports from various tools
 - Spreadsheets with manual attestations
@@ -100,6 +101,7 @@ Today, every organization presents compliance evidence differently:
 What if there were a common evidence specification—similar to how IVMS 101 standardized data formats for Travel Rule compliance?
 
 An open evidence format could include:
+
 - **Cryptographic timestamps** (RFC 3161) for immutability
 - **Structured metadata** for machine-readable parsing
 - **Cross-framework tagging** for multi-regulation compliance
@@ -108,6 +110,7 @@ An open evidence format could include:
 **3. Regulatory Interpretation Registries**
 
 When regulators publish guidance, interpretations vary. A community-maintained registry could:
+
 - Document common interpretations with citations
 - Flag areas of uncertainty or divergence
 - Track regulatory clarifications over time
@@ -127,14 +130,14 @@ Mutual recognition frameworks—already common in international trade—could re
 
 Building open compliance standards requires collaboration across traditional boundaries:
 
-| Stakeholder | Contribution | Benefit |
-|-------------|--------------|---------|
-| **Privacy Professionals (DPOs, CCOs)** | Real-world requirements, practical constraints | Reduced duplication, faster compliance |
-| **Auditors & Assessors** | Rigor, verification standards, quality gates | Efficient audits, consistent expectations |
-| **Regulators** | Authoritative guidance, clarity on intent | Better compliance outcomes, reduced enforcement burden |
-| **Technology Vendors** | Implementation, tooling, automation | Larger addressable market, interoperability |
-| **Legal Practitioners** | Interpretation frameworks, liability considerations | Clearer standards, reduced ambiguity |
-| **Academic Researchers** | Methodology, measurement, long-term thinking | Evidence-based standards, continuous improvement |
+| Stakeholder                            | Contribution                                        | Benefit                                                |
+| -------------------------------------- | --------------------------------------------------- | ------------------------------------------------------ |
+| **Privacy Professionals (DPOs, CCOs)** | Real-world requirements, practical constraints      | Reduced duplication, faster compliance                 |
+| **Auditors & Assessors**               | Rigor, verification standards, quality gates        | Efficient audits, consistent expectations              |
+| **Regulators**                         | Authoritative guidance, clarity on intent           | Better compliance outcomes, reduced enforcement burden |
+| **Technology Vendors**                 | Implementation, tooling, automation                 | Larger addressable market, interoperability            |
+| **Legal Practitioners**                | Interpretation frameworks, liability considerations | Clearer standards, reduced ambiguity                   |
+| **Academic Researchers**               | Methodology, measurement, long-term thinking        | Evidence-based standards, continuous improvement       |
 
 ### Governance Models That Work
 
@@ -147,6 +150,7 @@ Open standards succeed when governance balances openness with quality control:
 **The Linux Foundation Model**: Neutral home for competing interests. Companies collaborate on infrastructure while competing on products.
 
 For privacy compliance, a hybrid approach makes sense:
+
 - **Open contribution** from practitioners
 - **Expert review** from auditors and regulators
 - **Versioned releases** with clear deprecation paths
@@ -224,6 +228,7 @@ But we can't build this alone. We need:
 What standards would make your job easier? What's the first problem we should solve together? Who else should be at the table?
 
 Connect with us:
+
 - **Email**: standards@halogate.io
 - **LinkedIn**: [Halogate Company Page]
 - **Comment below**: Share your perspective
@@ -258,5 +263,5 @@ Learn more: [halogate.io](https://halogate.io)
 
 ---
 
-*Version 1.0 | February 2026*
-*© 2026 Halogate. This whitepaper is licensed under CC BY 4.0 for non-commercial use.*
+_Version 1.0 | February 2026_
+_© 2026 Halogate. This whitepaper is licensed under CC BY 4.0 for non-commercial use._

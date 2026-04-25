@@ -22,7 +22,7 @@ router.post("/generate-live-package", async (req, res) => {
     const result = await auditExecutionService.executeAuditPackageFlow(
       orgProfileId,
       requestedBy || "User",
-      frameworkScope
+      frameworkScope,
     );
 
     res.json(result);
@@ -44,7 +44,7 @@ router.get("/delta-check", async (req, res) => {
     const result = await gapReportingAgent.runJurisdictionalDeltaCheck(
       orgProfileId,
       (source as string) || "US-EAST-1",
-      (target as string) || "AF-SOUTH-1"
+      (target as string) || "AF-SOUTH-1",
     );
 
     res.json(result);
@@ -63,11 +63,7 @@ router.post("/extract-evidence", async (req, res) => {
     const orgProfileId = getSecureOrgProfileId(req);
     const { controlId, provider } = req.body;
 
-    const result = await extractionAgent.extractEvidence(
-      orgProfileId,
-      controlId,
-      provider
-    );
+    const result = await extractionAgent.extractEvidence(orgProfileId, controlId, provider);
 
     res.json(result);
   } catch (error: any) {
@@ -101,16 +97,16 @@ router.post("/execute-remediation", async (req, res) => {
     const { controlId, remediationSql } = req.body;
 
     logger.info(`[AuditActionAPI] Executing remediation for ${controlId} in org ${orgProfileId}`);
-    
+
     // In a production environment, this would use Neon MCP to execute the SQL securely.
     // For this demonstration, we log the bypass and return a success receipt.
-    
+
     res.json({
       success: true,
       controlId,
       receiptId: `REM-${Date.now()}`,
       status: "executed",
-      message: "Sovereign remediation successfully applied via automated SQL execution."
+      message: "Sovereign remediation successfully applied via automated SQL execution.",
     });
   } catch (error: any) {
     logger.error(`[AuditActionAPI] Remediation failed: ${error.message}`);

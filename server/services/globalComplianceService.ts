@@ -51,7 +51,7 @@ export class GlobalComplianceService {
       `;
 
       const result = await db.execute(query);
-      return result.rows.map(row => ({
+      return result.rows.map((row) => ({
         controlId: row.controlId,
         occurrenceCount: Number(row.occurrenceCount),
         sampleReasoning: row.sampleReasoning,

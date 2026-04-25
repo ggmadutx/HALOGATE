@@ -6,7 +6,14 @@ import { logger } from "../logger";
 
 export interface ReserveAsset {
   id: string;
-  assetType: "cash" | "treasury_bills" | "commercial_paper" | "money_market" | "bonds" | "reverse_repo" | "other";
+  assetType:
+    | "cash"
+    | "treasury_bills"
+    | "commercial_paper"
+    | "money_market"
+    | "bonds"
+    | "reverse_repo"
+    | "other";
   name: string;
   amount: number;
   currency: string;
@@ -128,8 +135,11 @@ function generateAttestationId(): string {
   return `ATT-${Date.now().toString(36).toUpperCase()}-${generateHexString(4).toUpperCase()}`;
 }
 
-function generateSampleReserveAssets(totalSupply: number, tokenType: "EMT" | "ART"): ReserveAsset[] {
-  const reserveMultiplier = tokenType === "ART" ? 1.02 : 1.00;
+function generateSampleReserveAssets(
+  totalSupply: number,
+  tokenType: "EMT" | "ART",
+): ReserveAsset[] {
+  const reserveMultiplier = tokenType === "ART" ? 1.02 : 1.0;
   const totalReserves = totalSupply * reserveMultiplier;
 
   const assets: ReserveAsset[] = [
@@ -178,7 +188,7 @@ function generateSampleReserveAssets(totalSupply: number, tokenType: "EMT" | "AR
       id: `asset-${generateHexString(8)}`,
       assetType: "reverse_repo",
       name: "ECB Reverse Repo",
-      amount: totalReserves * 0.10,
+      amount: totalReserves * 0.1,
       currency: "EUR",
       custodian: "ECB",
       maturityDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
@@ -341,34 +351,42 @@ function dbSessionToSession(dbSession: any): StablecoinSession {
     chain: dbSession.chain || "Ethereum",
     createdAt: dbSession.createdAt?.toISOString() || new Date().toISOString(),
     status: dbSession.status as "active" | "completed" | "expired",
-    reserveSnapshot: dbSession.reserveAssets ? {
-      timestamp: dbSession.snapshotTimestamp?.toISOString() || new Date().toISOString(),
-      totalReserves: parseFloat(dbSession.totalReserves || "0"),
-      totalLiabilities: parseFloat(dbSession.totalSupply),
-      backingRatio: parseFloat(dbSession.backingRatio || "100"),
-      assets: dbSession.reserveAssets as ReserveAsset[],
-      currency: "EUR",
-      snapshotHash: dbSession.snapshotHash || "",
-    } : undefined,
-    merkleTree: dbSession.merkleRoot ? {
-      root: dbSession.merkleRoot,
-      leaves: dbSession.merkleLeaves || [],
-      levels: dbSession.merkleLevels || [],
-      totalNodes: (dbSession.merkleLeaves || []).length,
-    } : undefined,
-    onChainPublication: dbSession.onChainTxHash ? {
-      txHash: dbSession.onChainTxHash,
-      blockNumber: dbSession.blockNumber || 0,
-      blockHash: dbSession.blockHash || "",
-      timestamp: dbSession.publishedTimestamp?.toISOString() || new Date().toISOString(),
-      gasUsed: dbSession.gasUsed || 0,
-      confirmations: dbSession.confirmations || 0,
-      network: dbSession.network || "Ethereum Mainnet",
-      contractAddress: dbSession.contractAddress || "",
-      status: "confirmed",
-      explorerUrl: `https://etherscan.io/tx/${dbSession.onChainTxHash}`,
-    } : undefined,
-    auditorSignature: dbSession.auditorSignature ? dbSession.auditorSignature as AuditorSignature : undefined,
+    reserveSnapshot: dbSession.reserveAssets
+      ? {
+          timestamp: dbSession.snapshotTimestamp?.toISOString() || new Date().toISOString(),
+          totalReserves: parseFloat(dbSession.totalReserves || "0"),
+          totalLiabilities: parseFloat(dbSession.totalSupply),
+          backingRatio: parseFloat(dbSession.backingRatio || "100"),
+          assets: dbSession.reserveAssets as ReserveAsset[],
+          currency: "EUR",
+          snapshotHash: dbSession.snapshotHash || "",
+        }
+      : undefined,
+    merkleTree: dbSession.merkleRoot
+      ? {
+          root: dbSession.merkleRoot,
+          leaves: dbSession.merkleLeaves || [],
+          levels: dbSession.merkleLevels || [],
+          totalNodes: (dbSession.merkleLeaves || []).length,
+        }
+      : undefined,
+    onChainPublication: dbSession.onChainTxHash
+      ? {
+          txHash: dbSession.onChainTxHash,
+          blockNumber: dbSession.blockNumber || 0,
+          blockHash: dbSession.blockHash || "",
+          timestamp: dbSession.publishedTimestamp?.toISOString() || new Date().toISOString(),
+          gasUsed: dbSession.gasUsed || 0,
+          confirmations: dbSession.confirmations || 0,
+          network: dbSession.network || "Ethereum Mainnet",
+          contractAddress: dbSession.contractAddress || "",
+          status: "confirmed",
+          explorerUrl: `https://etherscan.io/tx/${dbSession.onChainTxHash}`,
+        }
+      : undefined,
+    auditorSignature: dbSession.auditorSignature
+      ? (dbSession.auditorSignature as AuditorSignature)
+      : undefined,
   };
 }
 
@@ -407,9 +425,14 @@ function generateAttestationReport(session: StablecoinSession): AttestationRepor
     onChainPublication: session.onChainPublication,
     auditorSignature: session.auditorSignature,
     attestationHash,
-    status: session.auditorSignature && session.onChainPublication ? "verified" : 
-           session.auditorSignature ? "signed" : 
-           session.onChainPublication ? "published" : "draft",
+    status:
+      session.auditorSignature && session.onChainPublication
+        ? "verified"
+        : session.auditorSignature
+          ? "signed"
+          : session.onChainPublication
+            ? "published"
+            : "draft",
     regulatoryFramework: session.tokenType === "ART" ? "MiCA Article 16" : "MiCA Article 48",
     disclosures: [
       "Reserve assets are held in segregated custody accounts",
@@ -465,11 +488,15 @@ export const stablecoinReserveService = {
     return session;
   },
 
-  async getSession(sessionId: string, orgProfileId?: string | null): Promise<StablecoinSession | undefined> {
+  async getSession(
+    sessionId: string,
+    orgProfileId?: string | null,
+  ): Promise<StablecoinSession | undefined> {
     try {
-      const [dbSession] = await db.select().from(stablecoinReserveSessions).where(
-        eq(stablecoinReserveSessions.id, sessionId)
-      );
+      const [dbSession] = await db
+        .select()
+        .from(stablecoinReserveSessions)
+        .where(eq(stablecoinReserveSessions.id, sessionId));
       if (!dbSession) return undefined;
       return dbSessionToSession(dbSession);
     } catch (err: any) {
@@ -483,20 +510,25 @@ export const stablecoinReserveService = {
     const inMemorySession = inMemorySessions.get(sessionId);
     let totalSupply: number;
     let tokenType: "EMT" | "ART";
-    
+
     if (inMemorySession) {
       totalSupply = inMemorySession.totalSupply;
       tokenType = inMemorySession.tokenType;
     } else {
       try {
-        const [dbSession] = await db.select().from(stablecoinReserveSessions).where(eq(stablecoinReserveSessions.id, sessionId));
+        const [dbSession] = await db
+          .select()
+          .from(stablecoinReserveSessions)
+          .where(eq(stablecoinReserveSessions.id, sessionId));
         if (!dbSession) {
           throw new Error("Session not found");
         }
         totalSupply = parseFloat(dbSession.totalSupply);
         tokenType = dbSession.tokenType as "EMT" | "ART";
       } catch (err: any) {
-        logger.error(`[StablecoinReserve] Failed to fetch session ${sessionId} for snapshot: ${err.message}`);
+        logger.error(
+          `[StablecoinReserve] Failed to fetch session ${sessionId} for snapshot: ${err.message}`,
+        );
         throw new Error("Session not found");
       }
     }
@@ -532,7 +564,8 @@ export const stablecoinReserveService = {
       inMemorySessions.set(sessionId, inMemorySession);
     } else {
       try {
-        await db.update(stablecoinReserveSessions)
+        await db
+          .update(stablecoinReserveSessions)
           .set({
             totalReserves: totalReserves.toString(),
             backingRatio: backingRatio.toString(),
@@ -543,7 +576,9 @@ export const stablecoinReserveService = {
           })
           .where(eq(stablecoinReserveSessions.id, sessionId));
       } catch (err: any) {
-        logger.error(`[StablecoinReserve] Failed to update reserve snapshot for session ${sessionId}: ${err.message}`);
+        logger.error(
+          `[StablecoinReserve] Failed to update reserve snapshot for session ${sessionId}: ${err.message}`,
+        );
       }
     }
 
@@ -558,7 +593,7 @@ export const stablecoinReserveService = {
     let totalSupply: number;
     let backingRatio: number;
     let timestamp: string;
-    
+
     if (inMemorySession) {
       if (!inMemorySession.reserveSnapshot) {
         throw new Error("Reserve snapshot required before generating Merkle tree");
@@ -570,7 +605,10 @@ export const stablecoinReserveService = {
       timestamp = inMemorySession.reserveSnapshot.timestamp;
     } else {
       try {
-        const [dbSession] = await db.select().from(stablecoinReserveSessions).where(eq(stablecoinReserveSessions.id, sessionId));
+        const [dbSession] = await db
+          .select()
+          .from(stablecoinReserveSessions)
+          .where(eq(stablecoinReserveSessions.id, sessionId));
         if (!dbSession) {
           throw new Error("Session not found");
         }
@@ -583,7 +621,9 @@ export const stablecoinReserveService = {
         backingRatio = parseFloat(dbSession.backingRatio || "100");
         timestamp = dbSession.snapshotTimestamp?.toISOString() || new Date().toISOString();
       } catch (err: any) {
-        logger.error(`[StablecoinReserve] Failed to fetch session ${sessionId} for Merkle tree: ${err.message}`);
+        logger.error(
+          `[StablecoinReserve] Failed to fetch session ${sessionId} for Merkle tree: ${err.message}`,
+        );
         throw new Error("Session not found");
       }
     }
@@ -594,7 +634,7 @@ export const stablecoinReserveService = {
         type: asset.assetType,
         amount: asset.amount,
         custodian: asset.custodian,
-      })
+      }),
     );
 
     dataItems.push(
@@ -604,7 +644,7 @@ export const stablecoinReserveService = {
         totalLiabilities: totalSupply,
         backingRatio,
         timestamp,
-      })
+      }),
     );
 
     const merkleTree = buildMerkleTree(dataItems);
@@ -616,7 +656,8 @@ export const stablecoinReserveService = {
       inMemorySessions.set(sessionId, inMemorySession);
     } else {
       try {
-        await db.update(stablecoinReserveSessions)
+        await db
+          .update(stablecoinReserveSessions)
           .set({
             merkleRoot: merkleTree.root,
             merkleLeaves: merkleTree.leaves,
@@ -625,7 +666,9 @@ export const stablecoinReserveService = {
           })
           .where(eq(stablecoinReserveSessions.id, sessionId));
       } catch (err: any) {
-        logger.error(`[StablecoinReserve] Failed to update Merkle root for session ${sessionId}: ${err.message}`);
+        logger.error(
+          `[StablecoinReserve] Failed to update Merkle root for session ${sessionId}: ${err.message}`,
+        );
       }
     }
 
@@ -636,7 +679,7 @@ export const stablecoinReserveService = {
     // Check in-memory first
     const inMemorySession = inMemorySessions.get(sessionId);
     let tree: MerkleTree;
-    
+
     if (inMemorySession) {
       if (!inMemorySession.merkleTree) {
         throw new Error("Merkle tree not generated");
@@ -644,7 +687,10 @@ export const stablecoinReserveService = {
       tree = inMemorySession.merkleTree;
     } else {
       try {
-        const [dbSession] = await db.select().from(stablecoinReserveSessions).where(eq(stablecoinReserveSessions.id, sessionId));
+        const [dbSession] = await db
+          .select()
+          .from(stablecoinReserveSessions)
+          .where(eq(stablecoinReserveSessions.id, sessionId));
         if (!dbSession) {
           throw new Error("Session not found");
         }
@@ -658,7 +704,9 @@ export const stablecoinReserveService = {
           totalNodes: (dbSession.merkleLeaves as MerkleTree["leaves"]).length,
         };
       } catch (err: any) {
-        logger.error(`[StablecoinReserve] Failed to fetch session ${sessionId} for Merkle proof: ${err.message}`);
+        logger.error(
+          `[StablecoinReserve] Failed to fetch session ${sessionId} for Merkle proof: ${err.message}`,
+        );
         throw new Error("Session not found");
       }
     }
@@ -670,7 +718,7 @@ export const stablecoinReserveService = {
     // Check in-memory first
     const inMemorySession = inMemorySessions.get(sessionId);
     let merkleRoot: string;
-    
+
     if (inMemorySession) {
       if (!inMemorySession.merkleTree) {
         throw new Error("Merkle tree required before publishing");
@@ -678,7 +726,10 @@ export const stablecoinReserveService = {
       merkleRoot = inMemorySession.merkleTree.root;
     } else {
       try {
-        const [dbSession] = await db.select().from(stablecoinReserveSessions).where(eq(stablecoinReserveSessions.id, sessionId));
+        const [dbSession] = await db
+          .select()
+          .from(stablecoinReserveSessions)
+          .where(eq(stablecoinReserveSessions.id, sessionId));
         if (!dbSession) {
           throw new Error("Session not found");
         }
@@ -687,7 +738,9 @@ export const stablecoinReserveService = {
         }
         merkleRoot = dbSession.merkleRoot;
       } catch (err: any) {
-        logger.error(`[StablecoinReserve] Failed to fetch session ${sessionId} for on-chain publication: ${err.message}`);
+        logger.error(
+          `[StablecoinReserve] Failed to fetch session ${sessionId} for on-chain publication: ${err.message}`,
+        );
         throw new Error("Session not found");
       }
     }
@@ -701,7 +754,8 @@ export const stablecoinReserveService = {
       inMemorySessions.set(sessionId, inMemorySession);
     } else {
       try {
-        await db.update(stablecoinReserveSessions)
+        await db
+          .update(stablecoinReserveSessions)
           .set({
             onChainTxHash: publication.txHash,
             blockNumber: publication.blockNumber,
@@ -714,20 +768,25 @@ export const stablecoinReserveService = {
           })
           .where(eq(stablecoinReserveSessions.id, sessionId));
       } catch (err: any) {
-        logger.error(`[StablecoinReserve] Failed to update on-chain publication for session ${sessionId}: ${err.message}`);
+        logger.error(
+          `[StablecoinReserve] Failed to update on-chain publication for session ${sessionId}: ${err.message}`,
+        );
       }
     }
 
     return publication;
   },
 
-  async signWithAuditor(sessionId: string, auditorName: string = "John Smith, CPA"): Promise<AuditorSignature> {
+  async signWithAuditor(
+    sessionId: string,
+    auditorName: string = "John Smith, CPA",
+  ): Promise<AuditorSignature> {
     // Check in-memory first
     const inMemorySession = inMemorySessions.get(sessionId);
     let merkleRoot: string;
     let totalReserves: string;
     let backingRatio: string;
-    
+
     if (inMemorySession) {
       if (!inMemorySession.merkleTree) {
         throw new Error("Merkle tree required before signing");
@@ -737,7 +796,10 @@ export const stablecoinReserveService = {
       backingRatio = inMemorySession.reserveSnapshot?.backingRatio?.toString() || "100";
     } else {
       try {
-        const [dbSession] = await db.select().from(stablecoinReserveSessions).where(eq(stablecoinReserveSessions.id, sessionId));
+        const [dbSession] = await db
+          .select()
+          .from(stablecoinReserveSessions)
+          .where(eq(stablecoinReserveSessions.id, sessionId));
         if (!dbSession) {
           throw new Error("Session not found");
         }
@@ -748,7 +810,9 @@ export const stablecoinReserveService = {
         totalReserves = dbSession.totalReserves || "0";
         backingRatio = dbSession.backingRatio || "100";
       } catch (err: any) {
-        logger.error(`[StablecoinReserve] Failed to fetch session ${sessionId} for auditor signature: ${err.message}`);
+        logger.error(
+          `[StablecoinReserve] Failed to fetch session ${sessionId} for auditor signature: ${err.message}`,
+        );
         throw new Error("Session not found");
       }
     }
@@ -770,7 +834,8 @@ export const stablecoinReserveService = {
       inMemorySessions.set(sessionId, inMemorySession);
     } else {
       try {
-        await db.update(stablecoinReserveSessions)
+        await db
+          .update(stablecoinReserveSessions)
           .set({
             auditorSignature: signature,
             attestationHash,
@@ -778,7 +843,9 @@ export const stablecoinReserveService = {
           })
           .where(eq(stablecoinReserveSessions.id, sessionId));
       } catch (err: any) {
-        logger.error(`[StablecoinReserve] Failed to update auditor signature for session ${sessionId}: ${err.message}`);
+        logger.error(
+          `[StablecoinReserve] Failed to update auditor signature for session ${sessionId}: ${err.message}`,
+        );
       }
     }
 
@@ -802,7 +869,8 @@ export const stablecoinReserveService = {
       inMemorySessions.set(sessionId, inMemorySession);
     } else {
       try {
-        await db.update(stablecoinReserveSessions)
+        await db
+          .update(stablecoinReserveSessions)
           .set({
             status: "completed",
             attestationHash: report.attestationHash,
@@ -810,7 +878,9 @@ export const stablecoinReserveService = {
           })
           .where(eq(stablecoinReserveSessions.id, sessionId));
       } catch (err: any) {
-        logger.error(`[StablecoinReserve] Failed to update session status to completed for ${sessionId}: ${err.message}`);
+        logger.error(
+          `[StablecoinReserve] Failed to update session status to completed for ${sessionId}: ${err.message}`,
+        );
       }
     }
 

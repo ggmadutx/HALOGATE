@@ -2,12 +2,17 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
-import { Grid3X3, Layers, Blocks, Shield, Brain, Gavel, ChevronDown, ListChecks } from "lucide-react";
+  Grid3X3,
+  Layers,
+  Blocks,
+  Shield,
+  Brain,
+  Gavel,
+  ChevronDown,
+  ListChecks,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { apiRequest } from "@/lib/queryClient";
 import { featureRegistry, type FeatureDomain } from "@/lib/featureRegistry";
@@ -21,7 +26,10 @@ import { GuidedTour, RestartTourButton } from "@/components/guidance/GuidedTour"
 import { MissionControlSetupWizard } from "@/components/dashboard/MissionControlSetupWizard";
 import ProgramStatusWidget from "@/components/dashboard/ProgramStatusWidget";
 import { TodaysFocusWidget } from "@/components/dashboard/TodaysFocusWidget";
-import { DashboardPresetSelector, useSelectedPreset } from "@/components/dashboard/DashboardPresetSelector";
+import {
+  DashboardPresetSelector,
+  useSelectedPreset,
+} from "@/components/dashboard/DashboardPresetSelector";
 import { DASHBOARD_PRESETS, resolvePreset } from "@/lib/roleConfig";
 import { useCustomerArchetype } from "@/hooks/useCustomerArchetype";
 import {
@@ -34,18 +42,30 @@ import { JourneyProgressWidget } from "@/components/journey/JourneyProgress";
 import { ContextualHelpButton } from "@/components/help/ContextualHelp";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Progress } from "@/components/ui/progress";
-import { 
-  FileSearch, FileCheck, AlertTriangle, Lock, Target, Database,
-  ClipboardCheck, FolderOpen, Scale, HeartHandshake, Building2,
-  HeartPulse, Users, ShieldCheck, Bell, ExternalLink
+import {
+  FileSearch,
+  FileCheck,
+  AlertTriangle,
+  Lock,
+  Target,
+  Database,
+  ClipboardCheck,
+  FolderOpen,
+  Scale,
+  HeartHandshake,
+  Building2,
+  HeartPulse,
+  Users,
+  ShieldCheck,
+  Bell,
+  ExternalLink,
 } from "lucide-react";
-import { ChainMonitorWidget, ChainNetworkStatusWidget } from "@/components/integrations/ChainMonitorWidget";
+import {
+  ChainMonitorWidget,
+  ChainNetworkStatusWidget,
+} from "@/components/integrations/ChainMonitorWidget";
 import { useQuery } from "@tanstack/react-query";
 import { BridgePicker } from "@/components/bridge/BridgePicker";
 import { useBridge } from "@/hooks/useBridge";
@@ -101,9 +121,7 @@ function DomainZoneItem({
   const recommendations = domainData.data?.recommendations ?? [];
 
   const useCompact = viewMode === "grid";
-  const isExpanded = useCompact
-    ? expandedDomains.includes(domain)
-    : true;
+  const isExpanded = useCompact ? expandedDomains.includes(domain) : true;
 
   return (
     <div data-tour-step={`domain-${domain}`}>
@@ -200,7 +218,7 @@ export function MissionControlGrid() {
   const { user } = useUserProfile();
   const { selectedArchetype, archetype: customerArchetype } = useCustomerArchetype();
   const { selectedPreset } = useSelectedPreset();
-  
+
   // CONSOLIDATED TELEMETRY HOOK
   const { data: telemetry, isLoading: isTelemetryLoading } = useTodaysFocus();
   const { data: statsData } = useFeatureStats();
@@ -208,7 +226,8 @@ export function MissionControlGrid() {
     queryKey: ["/api/compliance-enforcement/affirmation-status"],
   });
 
-  const isAffirmed = affirmationStatus?.status === "SEALED" && affirmationStatus?.clearance === "LEVEL_9_SOVEREIGN";
+  const isAffirmed =
+    affirmationStatus?.status === "SEALED" && affirmationStatus?.clearance === "LEVEL_9_SOVEREIGN";
 
   const currentPresetConfig = DASHBOARD_PRESETS[selectedPreset];
   const score = telemetry?.summary?.overallHealth ?? 0;
@@ -240,7 +259,7 @@ export function MissionControlGrid() {
   const { favoriteFeatures, recentFeatures } = useFavoriteAndRecentFeatures(
     preferences.favorites,
     preferences.recent,
-    featureRegistry
+    featureRegistry,
   );
 
   const userIndustry = user?.industry || "default";
@@ -304,9 +323,7 @@ export function MissionControlGrid() {
   ];
 
   const defaultExpandedDomain =
-    preferences.expandedDomains.length > 0
-      ? preferences.expandedDomains[0]
-      : "market_intelligence";
+    preferences.expandedDomains.length > 0 ? preferences.expandedDomains[0] : "market_intelligence";
 
   const hasIncompleteTasks = quickStartTasks.some((t) => !t.completed);
   const hasPriorityActions = priorityActions.length > 0;
@@ -315,20 +332,25 @@ export function MissionControlGrid() {
     <div className="p-4 sm:p-6 space-y-6">
       {isAffirmed && (
         <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-lg p-3 flex items-center justify-between mb-2 animate-in fade-in slide-in-from-top-4 duration-1000">
-           <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-cyan-500 text-black">
-                 <ShieldCheck className="h-5 w-5" />
+          <div className="flex items-center gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-cyan-500 text-black">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 leading-none mb-1">
+                Platform integrity verified
               </div>
-              <div>
-                 <div className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 leading-none mb-1">Platform integrity verified</div>
-                 <div className="text-[10px] font-mono text-muted-foreground">
-                    Last affirmed Apr 9 · {affirmationStatus.governanceHash}
-                 </div>
+              <div className="text-[10px] font-mono text-muted-foreground">
+                Last affirmed Apr 9 · {affirmationStatus.governanceHash}
               </div>
-           </div>
-           <Badge variant="outline" className="border-cyan-500 text-cyan-500 font-bold uppercase tracking-widest text-[10px] px-3 py-1 bg-cyan-500/5">
-              Structural Finality
-           </Badge>
+            </div>
+          </div>
+          <Badge
+            variant="outline"
+            className="border-cyan-500 text-cyan-500 font-bold uppercase tracking-widest text-[10px] px-3 py-1 bg-cyan-500/5"
+          >
+            Structural Finality
+          </Badge>
         </div>
       )}
       {/* ── Page header ── */}
@@ -348,10 +370,7 @@ export function MissionControlGrid() {
         <div className="flex items-center gap-2" data-tour-step="view-toggle">
           <ArchetypeSelectorDialog />
           <DashboardPresetSelector />
-          <Tabs
-            value={viewMode}
-            onValueChange={(v) => setViewMode(v as "grid" | "expanded")}
-          >
+          <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as "grid" | "expanded")}>
             <TabsList className="h-9">
               <TabsTrigger value="grid" className="gap-1.5" data-testid="button-view-grid">
                 <Grid3X3 className="h-4 w-4" />
@@ -371,12 +390,10 @@ export function MissionControlGrid() {
         <WelcomeBanner
           userName={user.name ?? "User"}
           role={user.role ?? "Compliance Officer"}
-          industry={
-            (user.industry || "crypto-exchange")
-              .split("-")
-              .map((word: string) => word.charAt(0).toUpperCase() + word.slice(1))
-              .join(" ")
-          }
+          industry={(user.industry || "crypto-exchange")
+            .split("-")
+            .map((word: string) => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(" ")}
           frameworks={user.frameworks}
           onDismiss={dismissWelcomeBanner}
           onTakeTour={handleTakeTour}
@@ -384,9 +401,7 @@ export function MissionControlGrid() {
         />
       )}
 
-      {!selectedArchetype && (
-        <ArchetypeOnboardingPrompt />
-      )}
+      {!selectedArchetype && <ArchetypeOnboardingPrompt />}
 
       {selectedArchetype && customerArchetype && (
         <>
@@ -435,34 +450,25 @@ export function MissionControlGrid() {
       </div>
 
       {/* View-specific widgets — consolidated to 6 actionable views */}
-      {resolvePreset(selectedPreset) === "privacy_data" && (
-        <PrivacyDataCards />
-      )}
+      {resolvePreset(selectedPreset) === "privacy_data" && <PrivacyDataCards />}
 
       {resolvePreset(selectedPreset) === "compliance_governance" && (
         <ComplianceGovernanceCards score={score} />
       )}
 
-      {resolvePreset(selectedPreset) === "audit_prep" && (
-        <AuditEvidenceCards />
-      )}
+      {resolvePreset(selectedPreset) === "audit_prep" && <AuditEvidenceCards />}
 
-      {resolvePreset(selectedPreset) === "security_ops" && (
-        <SecurityOpsCards />
-      )}
+      {resolvePreset(selectedPreset) === "security_ops" && <SecurityOpsCards />}
 
-      {resolvePreset(selectedPreset) === "blockchain_ops" && (
-        <BlockchainOpsCards />
-      )}
+      {resolvePreset(selectedPreset) === "blockchain_ops" && <BlockchainOpsCards />}
 
-      {resolvePreset(selectedPreset) === "healthcare_compliance" && (
-        <HealthcareDashboardCards />
-      )}
+      {resolvePreset(selectedPreset) === "healthcare_compliance" && <HealthcareDashboardCards />}
 
-      {hasIncompleteTasks && (
-        hasPriorityActions ? (
+      {hasIncompleteTasks &&
+        (hasPriorityActions ? (
           <Collapsible open={showQuickStart} onOpenChange={setShowQuickStart}>
-            <CollapsibleTrigger asChild><Button
+            <CollapsibleTrigger asChild>
+              <Button
                 variant="ghost"
                 className="w-full justify-between h-auto py-3 px-4 border rounded-lg bg-muted/30"
                 data-testid="button-toggle-quickstart"
@@ -471,11 +477,14 @@ export function MissionControlGrid() {
                   <ListChecks className="h-4 w-4" />
                   Quick Start Checklist
                   <span className="text-xs text-muted-foreground">
-                    ({quickStartTasks.filter(t => !t.completed).length} remaining)
+                    ({quickStartTasks.filter((t) => !t.completed).length} remaining)
                   </span>
                 </span>
-                <ChevronDown className={cn("h-4 w-4 transition-transform", showQuickStart && "rotate-180")} />
-              </Button></CollapsibleTrigger>
+                <ChevronDown
+                  className={cn("h-4 w-4 transition-transform", showQuickStart && "rotate-180")}
+                />
+              </Button>
+            </CollapsibleTrigger>
             <CollapsibleContent className="mt-3">
               <div data-tour-step="quick-start">
                 <QuickStartChecklist
@@ -494,8 +503,7 @@ export function MissionControlGrid() {
               onToggleTask={handleToggleTask}
             />
           </div>
-        )
-      )}
+        ))}
 
       {/* ── Section: Program Status ── */}
       <div>
@@ -538,9 +546,16 @@ export function MissionControlGrid() {
               <span className="flex items-center gap-2">
                 <Layers className="h-4 w-4 text-muted-foreground" />
                 Core GRC Capabilities
-                <span className="text-xs text-muted-foreground font-normal">18 tools across 5 pillars</span>
+                <span className="text-xs text-muted-foreground font-normal">
+                  18 tools across 5 pillars
+                </span>
               </span>
-              <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", showCoreCapabilities && "rotate-180")} />
+              <ChevronDown
+                className={cn(
+                  "h-4 w-4 text-muted-foreground transition-transform",
+                  showCoreCapabilities && "rotate-180",
+                )}
+              />
             </Button>
           </CollapsibleTrigger>
           <CollapsibleContent className="mt-3">
@@ -564,15 +579,17 @@ export function MissionControlGrid() {
                   {featureRegistry.length} capabilities across {domains.length} domains
                 </span>
               </span>
-              <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", showDomainZones && "rotate-180")} />
+              <ChevronDown
+                className={cn(
+                  "h-4 w-4 text-muted-foreground transition-transform",
+                  showDomainZones && "rotate-180",
+                )}
+              />
             </Button>
           </CollapsibleTrigger>
           <CollapsibleContent className="mt-3">
             <div
-              className={cn(
-                "grid gap-4",
-                viewMode === "grid" ? "md:grid-cols-2" : "grid-cols-1"
-              )}
+              className={cn("grid gap-4", viewMode === "grid" ? "md:grid-cols-2" : "grid-cols-1")}
             >
               {domains.map((domain) => (
                 <DomainZoneItem
@@ -607,10 +624,7 @@ export function MissionControlGrid() {
 
       {isTourCompleted && (
         <div className="fixed bottom-4 right-4 z-50">
-          <RestartTourButton
-            isCompleted={isTourCompleted}
-            onRestart={restartTour}
-          />
+          <RestartTourButton isCompleted={isTourCompleted} onRestart={restartTour} />
         </div>
       )}
 
@@ -623,8 +637,20 @@ export function MissionControlGrid() {
   );
 }
 
-function ActionCard({ title, icon: Icon, iconColor, href, children, testId }: {
-  title: string; icon: any; iconColor: string; href: string; children: React.ReactNode; testId?: string;
+function ActionCard({
+  title,
+  icon: Icon,
+  iconColor,
+  href,
+  children,
+  testId,
+}: {
+  title: string;
+  icon: any;
+  iconColor: string;
+  href: string;
+  children: React.ReactNode;
+  testId?: string;
 }) {
   const [, navigate] = useLocation();
   return (
@@ -646,52 +672,110 @@ function ActionCard({ title, icon: Icon, iconColor, href, children, testId }: {
 }
 
 function PrivacyDataCards() {
-  const { data: consentData } = useQuery<{ policies: any[] }>({ queryKey: ["/api/consent/policies"] });
+  const { data: consentData } = useQuery<{ policies: any[] }>({
+    queryKey: ["/api/consent/policies"],
+  });
   const { data: inventoryData } = useQuery<{ items: any[] }>({ queryKey: ["/api/data-inventory"] });
-  const { data: transferData } = useQuery<{ transfers: any[]; stats?: any }>({ queryKey: ["/api/cross-border-transfers"] });
+  const { data: transferData } = useQuery<{ transfers: any[]; stats?: any }>({
+    queryKey: ["/api/cross-border-transfers"],
+  });
 
   const consentCount = consentData?.policies?.length ?? 0;
   const inventoryCount = inventoryData?.items?.length ?? 0;
   const transferCount = transferData?.transfers?.length ?? 0;
-  const pendingTransfers = transferData?.transfers?.filter((t: any) => t.status === "pending")?.length ?? 0;
+  const pendingTransfers =
+    transferData?.transfers?.filter((t: any) => t.status === "pending")?.length ?? 0;
 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <ActionCard title="DSAR Queue" icon={FileSearch} iconColor="text-blue-500" href="/sovereign/rights" testId="card-action-dsar">
+        <ActionCard
+          title="DSAR Queue"
+          icon={FileSearch}
+          iconColor="text-blue-500"
+          href="/sovereign/rights"
+          testId="card-action-dsar"
+        >
           <p className="text-sm text-muted-foreground">Process data subject access requests</p>
-          <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-open-dsar">
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-3 w-full"
+            data-testid="button-open-dsar"
+          >
             Open DSAR Manager
           </Button>
         </ActionCard>
 
-        <ActionCard title="Consent Management" icon={HeartHandshake} iconColor="text-pink-500" href="/sovereign/consent" testId="card-action-consent">
+        <ActionCard
+          title="Consent Management"
+          icon={HeartHandshake}
+          iconColor="text-pink-500"
+          href="/sovereign/consent"
+          testId="card-action-consent"
+        >
           <div className="text-3xl font-bold">{consentCount}</div>
           <p className="text-sm text-muted-foreground">consent policies configured</p>
         </ActionCard>
 
-        <ActionCard title="Impact Assessments" icon={Scale} iconColor="text-indigo-500" href="/dpia" testId="card-action-dpia">
+        <ActionCard
+          title="Impact Assessments"
+          icon={Scale}
+          iconColor="text-indigo-500"
+          href="/dpia"
+          testId="card-action-dpia"
+        >
           <p className="text-sm text-muted-foreground">DPIAs and privacy impact assessments</p>
-          <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-open-dpia">
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-3 w-full"
+            data-testid="button-open-dpia"
+          >
             Open Assessment Hub
           </Button>
         </ActionCard>
 
-        <ActionCard title="Data Inventory" icon={Database} iconColor="text-amber-500" href="/sovereign/inventory" testId="card-action-inventory">
+        <ActionCard
+          title="Data Inventory"
+          icon={Database}
+          iconColor="text-amber-500"
+          href="/sovereign/inventory"
+          testId="card-action-inventory"
+        >
           <div className="text-3xl font-bold">{inventoryCount}</div>
           <p className="text-sm text-muted-foreground">data assets inventoried</p>
         </ActionCard>
 
-        <ActionCard title="Data Discovery" icon={FileSearch} iconColor="text-teal-500" href="/data-discovery" testId="card-action-discovery">
+        <ActionCard
+          title="Data Discovery"
+          icon={FileSearch}
+          iconColor="text-teal-500"
+          href="/data-discovery"
+          testId="card-action-discovery"
+        >
           <p className="text-sm text-muted-foreground">Classification, scanning, and retention</p>
-          <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-open-discovery">
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-3 w-full"
+            data-testid="button-open-discovery"
+          >
             Run Discovery Scan
           </Button>
         </ActionCard>
 
-        <ActionCard title="Cross-Border Transfers" icon={Building2} iconColor="text-cyan-500" href="/cross-border-transfers" testId="card-action-transfers">
+        <ActionCard
+          title="Cross-Border Transfers"
+          icon={Building2}
+          iconColor="text-cyan-500"
+          href="/cross-border-transfers"
+          testId="card-action-transfers"
+        >
           <div className="text-3xl font-bold">{transferCount}</div>
-          <p className="text-sm text-muted-foreground">transfers logged{pendingTransfers > 0 && `, ${pendingTransfers} pending`}</p>
+          <p className="text-sm text-muted-foreground">
+            transfers logged{pendingTransfers > 0 && `, ${pendingTransfers} pending`}
+          </p>
         </ActionCard>
       </div>
     </div>
@@ -699,13 +783,20 @@ function PrivacyDataCards() {
 }
 
 function ComplianceGovernanceCards({ score }: { score: number }) {
-  const { data: controlsData } = useQuery<{ controls: any[] }>({ queryKey: ["/api/enterprise/controls"] });
+  const { data: controlsData } = useQuery<{ controls: any[] }>({
+    queryKey: ["/api/enterprise/controls"],
+  });
   const { data: policiesData } = useQuery<{ policies: any[] }>({ queryKey: ["/api/policies"] });
-  const { data: readinessData } = useQuery<{ paths: any[] }>({ queryKey: ["/api/readiness-paths"] });
+  const { data: readinessData } = useQuery<{ paths: any[] }>({
+    queryKey: ["/api/readiness-paths"],
+  });
 
   const totalControls = controlsData?.controls?.length ?? 0;
-  const implementedControls = controlsData?.controls?.filter((c: any) => c.status === "implemented" || c.status === "active")?.length ?? 0;
-  const controlPct = totalControls > 0 ? Math.round((implementedControls / totalControls) * 100) : 0;
+  const implementedControls =
+    controlsData?.controls?.filter((c: any) => c.status === "implemented" || c.status === "active")
+      ?.length ?? 0;
+  const controlPct =
+    totalControls > 0 ? Math.round((implementedControls / totalControls) * 100) : 0;
   const policyCount = policiesData?.policies?.length ?? 0;
   const readinessPaths = readinessData?.paths ?? [];
   const activePaths = readinessPaths.filter((p: any) => p.stage !== "not_started").length;
@@ -714,39 +805,93 @@ function ComplianceGovernanceCards({ score }: { score: number }) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <ActionCard title="Compliance Health" icon={Target} iconColor="text-emerald-500" href="/unified-progress" testId="card-action-health">
+        <ActionCard
+          title="Compliance Health"
+          icon={Target}
+          iconColor="text-emerald-500"
+          href="/unified-progress"
+          testId="card-action-health"
+        >
           <div className="text-3xl font-bold text-emerald-500">{score}%</div>
           <p className="text-sm text-muted-foreground">overall compliance score</p>
           <Progress value={score} className="mt-2" />
         </ActionCard>
 
-        <ActionCard title="Controls" icon={Shield} iconColor="text-blue-500" href="/enterprise-controls" testId="card-action-controls">
-          <div className="text-3xl font-bold">{implementedControls}/{totalControls}</div>
+        <ActionCard
+          title="Controls"
+          icon={Shield}
+          iconColor="text-blue-500"
+          href="/enterprise-controls"
+          testId="card-action-controls"
+        >
+          <div className="text-3xl font-bold">
+            {implementedControls}/{totalControls}
+          </div>
           <p className="text-sm text-muted-foreground">controls active ({controlPct}%)</p>
           <Progress value={controlPct} className="mt-2" />
         </ActionCard>
 
-        <ActionCard title="Policies" icon={FileCheck} iconColor="text-purple-500" href="/policy-workspace" testId="card-action-policies">
+        <ActionCard
+          title="Policies"
+          icon={FileCheck}
+          iconColor="text-purple-500"
+          href="/policy-workspace"
+          testId="card-action-policies"
+        >
           <div className="text-3xl font-bold">{policyCount}</div>
           <p className="text-sm text-muted-foreground">policies managed</p>
         </ActionCard>
 
-        <ActionCard title="Readiness Paths" icon={ListChecks} iconColor="text-orange-500" href="/compliance-autopilot?tab=readiness" testId="card-action-readiness">
-          <div className="text-3xl font-bold">{activePaths}/{readinessPaths.length}</div>
+        <ActionCard
+          title="Readiness Paths"
+          icon={ListChecks}
+          iconColor="text-orange-500"
+          href="/compliance-autopilot?tab=readiness"
+          testId="card-action-readiness"
+        >
+          <div className="text-3xl font-bold">
+            {activePaths}/{readinessPaths.length}
+          </div>
           <p className="text-sm text-muted-foreground">paths in progress</p>
-          {certifiedPaths > 0 && <Badge variant="secondary" className="mt-2 bg-emerald-500/10 text-emerald-600">{certifiedPaths} certified</Badge>}
+          {certifiedPaths > 0 && (
+            <Badge variant="secondary" className="mt-2 bg-emerald-500/10 text-emerald-600">
+              {certifiedPaths} certified
+            </Badge>
+          )}
         </ActionCard>
 
-        <ActionCard title="Frameworks" icon={ClipboardCheck} iconColor="text-indigo-500" href="/compliance-gap-assessment" testId="card-action-frameworks">
+        <ActionCard
+          title="Frameworks"
+          icon={ClipboardCheck}
+          iconColor="text-indigo-500"
+          href="/compliance-gap-assessment"
+          testId="card-action-frameworks"
+        >
           <p className="text-sm text-muted-foreground">Framework scores and gap analysis</p>
-          <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-open-frameworks">
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-3 w-full"
+            data-testid="button-open-frameworks"
+          >
             View Assessments
           </Button>
         </ActionCard>
 
-        <ActionCard title="Training" icon={Users} iconColor="text-cyan-500" href="/training" testId="card-action-training">
+        <ActionCard
+          title="Training"
+          icon={Users}
+          iconColor="text-cyan-500"
+          href="/training"
+          testId="card-action-training"
+        >
           <p className="text-sm text-muted-foreground">Workforce compliance training</p>
-          <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-open-training">
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-3 w-full"
+            data-testid="button-open-training"
+          >
             Manage Training
           </Button>
         </ActionCard>
@@ -756,41 +901,89 @@ function ComplianceGovernanceCards({ score }: { score: number }) {
 }
 
 function AuditEvidenceCards() {
-  const { data: readinessData } = useQuery<{ overallScore?: number; readinessScore?: number; categories?: any[] }>({ queryKey: ["/api/audit-readiness/dashboard"] });
-  const { data: findingsData } = useQuery<{ findings: any[] }>({ queryKey: ["/api/audit-findings"] });
-  const { data: evidenceData } = useQuery<{ packages: any[] }>({ queryKey: ["/api/audit-evidence/packages"] });
+  const { data: readinessData } = useQuery<{
+    overallScore?: number;
+    readinessScore?: number;
+    categories?: any[];
+  }>({ queryKey: ["/api/audit-readiness/dashboard"] });
+  const { data: findingsData } = useQuery<{ findings: any[] }>({
+    queryKey: ["/api/audit-findings"],
+  });
+  const { data: evidenceData } = useQuery<{ packages: any[] }>({
+    queryKey: ["/api/audit-evidence/packages"],
+  });
 
   const readinessScore = readinessData?.overallScore ?? readinessData?.readinessScore ?? 0;
   const totalFindings = findingsData?.findings?.length ?? 0;
-  const openFindings = findingsData?.findings?.filter((f: any) => f.status === "open" || f.status === "in_progress")?.length ?? 0;
+  const openFindings =
+    findingsData?.findings?.filter((f: any) => f.status === "open" || f.status === "in_progress")
+      ?.length ?? 0;
   const evidenceCount = evidenceData?.packages?.length ?? 0;
 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <ActionCard title="Evidence Hub" icon={FolderOpen} iconColor="text-purple-500" href="/evidence-hub" testId="card-action-evidence">
+        <ActionCard
+          title="Evidence Hub"
+          icon={FolderOpen}
+          iconColor="text-purple-500"
+          href="/evidence-hub"
+          testId="card-action-evidence"
+        >
           <div className="text-3xl font-bold">{evidenceCount}</div>
           <p className="text-sm text-muted-foreground">evidence packages</p>
-          <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-open-evidence">
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-3 w-full"
+            data-testid="button-open-evidence"
+          >
             Collect Evidence
           </Button>
         </ActionCard>
 
-        <ActionCard title="Audit Findings" icon={AlertTriangle} iconColor="text-amber-500" href="/evidence-hub?tab=findings" testId="card-action-findings">
+        <ActionCard
+          title="Audit Findings"
+          icon={AlertTriangle}
+          iconColor="text-amber-500"
+          href="/evidence-hub?tab=findings"
+          testId="card-action-findings"
+        >
           <div className="text-3xl font-bold">{openFindings}</div>
           <p className="text-sm text-muted-foreground">open findings of {totalFindings} total</p>
-          {openFindings > 0 && <Badge variant="destructive" className="mt-2">{openFindings} need remediation</Badge>}
+          {openFindings > 0 && (
+            <Badge variant="destructive" className="mt-2">
+              {openFindings} need remediation
+            </Badge>
+          )}
         </ActionCard>
 
-        <ActionCard title="Audit Readiness" icon={Target} iconColor="text-emerald-500" href="/evidence-hub?tab=audit-overview" testId="card-action-readiness">
+        <ActionCard
+          title="Audit Readiness"
+          icon={Target}
+          iconColor="text-emerald-500"
+          href="/evidence-hub?tab=audit-overview"
+          testId="card-action-readiness"
+        >
           <div className="text-3xl font-bold text-emerald-500">{readinessScore}%</div>
           <p className="text-sm text-muted-foreground">overall readiness</p>
           <Progress value={readinessScore} className="mt-2" />
         </ActionCard>
 
-        <ActionCard title="Pre-Flight Check" icon={ClipboardCheck} iconColor="text-blue-500" href="/pre-flight-audit-check" testId="card-action-preflight">
+        <ActionCard
+          title="Pre-Flight Check"
+          icon={ClipboardCheck}
+          iconColor="text-blue-500"
+          href="/pre-flight-audit-check"
+          testId="card-action-preflight"
+        >
           <p className="text-sm text-muted-foreground">Validate readiness before audit</p>
-          <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-run-preflight">
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-3 w-full"
+            data-testid="button-run-preflight"
+          >
             Run Pre-Flight
           </Button>
         </ActionCard>
@@ -800,37 +993,79 @@ function AuditEvidenceCards() {
 }
 
 function SecurityOpsCards() {
-  const { data: incidentData } = useQuery<{ incidents: any[]; summary?: any }>({ queryKey: ["/api/incident-response/incidents"] });
-  const { data: reviewData } = useQuery<{ stats?: any; totalPending?: number }>({ queryKey: ["/api/access-reviews/stats"] });
+  const { data: incidentData } = useQuery<{ incidents: any[]; summary?: any }>({
+    queryKey: ["/api/incident-response/incidents"],
+  });
+  const { data: reviewData } = useQuery<{ stats?: any; totalPending?: number }>({
+    queryKey: ["/api/access-reviews/stats"],
+  });
   const { data: vulnData } = useQuery<any[]>({ queryKey: ["/api/vulnerabilities"] });
 
-  const openIncidents = incidentData?.incidents?.filter((i: any) => i.status === "open" || i.status === "investigating" || i.status === "active")?.length ?? 0;
-  const criticalIncidents = incidentData?.incidents?.filter((i: any) => i.severity === "critical" || i.severity === "P1")?.length ?? 0;
+  const openIncidents =
+    incidentData?.incidents?.filter(
+      (i: any) => i.status === "open" || i.status === "investigating" || i.status === "active",
+    )?.length ?? 0;
+  const criticalIncidents =
+    incidentData?.incidents?.filter((i: any) => i.severity === "critical" || i.severity === "P1")
+      ?.length ?? 0;
   const pendingReviews = reviewData?.totalPending ?? reviewData?.stats?.pending ?? 0;
   const totalVulns = Array.isArray(vulnData) ? vulnData.length : 0;
-  const criticalVulns = Array.isArray(vulnData) ? vulnData.filter((v: any) => v.status === "open" && v.severity === "critical").length : 0;
+  const criticalVulns = Array.isArray(vulnData)
+    ? vulnData.filter((v: any) => v.status === "open" && v.severity === "critical").length
+    : 0;
 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <ActionCard title="Incident Hub" icon={AlertTriangle} iconColor="text-red-500" href="/system/incidents" testId="card-action-incidents">
+        <ActionCard
+          title="Incident Hub"
+          icon={AlertTriangle}
+          iconColor="text-red-500"
+          href="/system/incidents"
+          testId="card-action-incidents"
+        >
           <div className="text-3xl font-bold">{openIncidents}</div>
           <p className="text-sm text-muted-foreground">open incidents</p>
-          {criticalIncidents > 0 && <Badge variant="destructive" className="mt-2">{criticalIncidents} critical</Badge>}
+          {criticalIncidents > 0 && (
+            <Badge variant="destructive" className="mt-2">
+              {criticalIncidents} critical
+            </Badge>
+          )}
         </ActionCard>
 
-        <ActionCard title="Access Reviews" icon={Lock} iconColor="text-cyan-500" href="/access-reviews" testId="card-action-access-reviews">
+        <ActionCard
+          title="Access Reviews"
+          icon={Lock}
+          iconColor="text-cyan-500"
+          href="/access-reviews"
+          testId="card-action-access-reviews"
+        >
           <div className="text-3xl font-bold">{pendingReviews}</div>
           <p className="text-sm text-muted-foreground">reviews pending</p>
-          <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-open-access-reviews">
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-3 w-full"
+            data-testid="button-open-access-reviews"
+          >
             Start Review
           </Button>
         </ActionCard>
 
-        <ActionCard title="Vulnerabilities" icon={Shield} iconColor="text-amber-500" href="/vulnerability-management" testId="card-action-vulns">
+        <ActionCard
+          title="Vulnerabilities"
+          icon={Shield}
+          iconColor="text-amber-500"
+          href="/vulnerability-management"
+          testId="card-action-vulns"
+        >
           <div className="text-3xl font-bold">{totalVulns}</div>
           <p className="text-sm text-muted-foreground">tracked vulnerabilities</p>
-          {criticalVulns > 0 && <Badge variant="destructive" className="mt-2">{criticalVulns} critical</Badge>}
+          {criticalVulns > 0 && (
+            <Badge variant="destructive" className="mt-2">
+              {criticalVulns} critical
+            </Badge>
+          )}
         </ActionCard>
       </div>
     </div>
@@ -839,41 +1074,84 @@ function SecurityOpsCards() {
 
 function BlockchainOpsCards() {
   const [, navigate] = useLocation();
-  const { data: chainData } = useQuery<{ health?: any; stats?: any }>({ queryKey: ["/api/chain-evidence/dashboard-stats"] });
-  const { data: transferData } = useQuery<{ transfers: any[] }>({ queryKey: ["/api/cross-border-transfers"] });
+  const { data: chainData } = useQuery<{ health?: any; stats?: any }>({
+    queryKey: ["/api/chain-evidence/dashboard-stats"],
+  });
+  const { data: transferData } = useQuery<{ transfers: any[] }>({
+    queryKey: ["/api/cross-border-transfers"],
+  });
 
   const totalAnchored = chainData?.stats?.totalAnchored ?? 0;
-  const compliantTransfers = transferData?.transfers?.filter((t: any) => t.status === "compliant" || t.status === "approved")?.length ?? 0;
+  const compliantTransfers =
+    transferData?.transfers?.filter((t: any) => t.status === "compliant" || t.status === "approved")
+      ?.length ?? 0;
   const totalTransfers = transferData?.transfers?.length ?? 0;
-  const compliancePct = totalTransfers > 0 ? Math.round((compliantTransfers / totalTransfers) * 100) : 0;
+  const compliancePct =
+    totalTransfers > 0 ? Math.round((compliantTransfers / totalTransfers) * 100) : 0;
 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <ChainMonitorWidget />
 
-        <ActionCard title="Travel Rule" icon={Shield} iconColor="text-emerald-500" href="/cross-border-transfers" testId="card-action-travel-rule">
+        <ActionCard
+          title="Travel Rule"
+          icon={Shield}
+          iconColor="text-emerald-500"
+          href="/cross-border-transfers"
+          testId="card-action-travel-rule"
+        >
           <div className="text-3xl font-bold">{totalTransfers}</div>
-          <p className="text-sm text-muted-foreground">transfers tracked{compliancePct > 0 && ` (${compliancePct}% compliant)`}</p>
+          <p className="text-sm text-muted-foreground">
+            transfers tracked{compliancePct > 0 && ` (${compliancePct}% compliant)`}
+          </p>
         </ActionCard>
 
-        <ActionCard title="Crypto-Shredding" icon={Lock} iconColor="text-cyan-500" href="/crypto-shredding" testId="card-action-shredding">
+        <ActionCard
+          title="Crypto-Shredding"
+          icon={Lock}
+          iconColor="text-cyan-500"
+          href="/crypto-shredding"
+          testId="card-action-shredding"
+        >
           <p className="text-sm text-muted-foreground">Secure data erasure operations</p>
-          <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-open-shredding">
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-3 w-full"
+            data-testid="button-open-shredding"
+          >
             Manage Shredding
           </Button>
         </ActionCard>
 
         <ChainNetworkStatusWidget />
 
-        <ActionCard title="Chain Evidence" icon={FolderOpen} iconColor="text-purple-500" href="/evidence-anchoring" testId="card-action-chain-evidence">
+        <ActionCard
+          title="Chain Evidence"
+          icon={FolderOpen}
+          iconColor="text-purple-500"
+          href="/evidence-anchoring"
+          testId="card-action-chain-evidence"
+        >
           <div className="text-3xl font-bold">{totalAnchored}</div>
           <p className="text-sm text-muted-foreground">evidence records anchored</p>
         </ActionCard>
 
-        <ActionCard title="CASP Licensing" icon={FileCheck} iconColor="text-blue-500" href="/casp-licensing" testId="card-action-casp">
+        <ActionCard
+          title="CASP Licensing"
+          icon={FileCheck}
+          iconColor="text-blue-500"
+          href="/casp-licensing"
+          testId="card-action-casp"
+        >
           <p className="text-sm text-muted-foreground">MiCA licensing and compliance</p>
-          <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-open-casp">
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-3 w-full"
+            data-testid="button-open-casp"
+          >
             Manage Licenses
           </Button>
         </ActionCard>
@@ -893,15 +1171,20 @@ function HealthcareDashboardCards() {
     queryKey: ["/api/healthcare-governance/dashboard"],
   });
 
-  const scores = dashboardData?.scores || { privacy: 0, security: 0, administrative: 0, overall: 0 };
+  const scores = dashboardData?.scores || {
+    privacy: 0,
+    security: 0,
+    administrative: 0,
+    overall: 0,
+  };
   const hipaaControls = dashboardData?.hipaaControls || [];
   const baaVendors = dashboardData?.baaVendors || [];
   const breachRules = dashboardData?.breachRules || [];
 
-  const implementedControls = hipaaControls.filter(c => c.status === "implemented").length;
+  const implementedControls = hipaaControls.filter((c) => c.status === "implemented").length;
   const totalControls = hipaaControls.length || 142;
-  const expiredBaas = baaVendors.filter(v => v.status === "expired").length;
-  const activeBreachRules = breachRules.filter(r => r.status === "active").length;
+  const expiredBaas = baaVendors.filter((v) => v.status === "expired").length;
+  const activeBreachRules = breachRules.filter((r) => r.status === "active").length;
 
   return (
     <div className="space-y-4">
@@ -916,15 +1199,39 @@ function HealthcareDashboardCards() {
           <CardContent>
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-3xl font-bold text-emerald-500" data-testid="text-hipaa-score">{scores.overall}%</div>
-                <p className="text-xs text-muted-foreground">{implementedControls}/{totalControls} safeguards active</p>
+                <div className="text-3xl font-bold text-emerald-500" data-testid="text-hipaa-score">
+                  {scores.overall}%
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {implementedControls}/{totalControls} safeguards active
+                </p>
               </div>
               <div className="relative h-14 w-14">
                 <svg className="h-14 w-14 -rotate-90" viewBox="0 0 56 56">
-                  <circle cx="28" cy="28" r="24" fill="none" stroke="currentColor" className="text-muted/20" strokeWidth="4" />
-                  <circle cx="28" cy="28" r="24" fill="none" stroke="currentColor" className="text-emerald-500" strokeWidth="4" strokeDasharray={`${(scores.overall / 100) * 150.8} 150.8`} strokeLinecap="round" />
+                  <circle
+                    cx="28"
+                    cy="28"
+                    r="24"
+                    fill="none"
+                    stroke="currentColor"
+                    className="text-muted/20"
+                    strokeWidth="4"
+                  />
+                  <circle
+                    cx="28"
+                    cy="28"
+                    r="24"
+                    fill="none"
+                    stroke="currentColor"
+                    className="text-emerald-500"
+                    strokeWidth="4"
+                    strokeDasharray={`${(scores.overall / 100) * 150.8} 150.8`}
+                    strokeLinecap="round"
+                  />
                 </svg>
-                <span className="absolute inset-0 flex items-center justify-center text-xs font-bold">{scores.overall}%</span>
+                <span className="absolute inset-0 flex items-center justify-center text-xs font-bold">
+                  {scores.overall}%
+                </span>
               </div>
             </div>
           </CardContent>
@@ -938,7 +1245,9 @@ function HealthcareDashboardCards() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold" data-testid="text-training-rate-dashboard">94%</div>
+            <div className="text-3xl font-bold" data-testid="text-training-rate-dashboard">
+              94%
+            </div>
             <p className="text-xs text-muted-foreground">231/247 trained</p>
             <Progress value={94} className="mt-2" />
           </CardContent>
@@ -952,9 +1261,13 @@ function HealthcareDashboardCards() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold" data-testid="text-baa-count">{baaVendors.length}</div>
+            <div className="text-3xl font-bold" data-testid="text-baa-count">
+              {baaVendors.length}
+            </div>
             {expiredBaas > 0 ? (
-              <Badge variant="destructive" className="mt-1">{expiredBaas} BAA(s) expired</Badge>
+              <Badge variant="destructive" className="mt-1">
+                {expiredBaas} BAA(s) expired
+              </Badge>
             ) : (
               <p className="text-xs text-muted-foreground">All agreements current</p>
             )}
@@ -969,7 +1282,9 @@ function HealthcareDashboardCards() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold" data-testid="text-breach-rules">{activeBreachRules}</div>
+            <div className="text-3xl font-bold" data-testid="text-breach-rules">
+              {activeBreachRules}
+            </div>
             <p className="text-xs text-muted-foreground">Notification rules active</p>
           </CardContent>
         </Card>
@@ -987,13 +1302,19 @@ function HealthcareDashboardCards() {
             <div className="space-y-3">
               {[
                 { label: "Administrative", score: scores.administrative, color: "text-blue-500" },
-                { label: "Physical", score: Math.round((scores.privacy + scores.security) / 2), color: "text-emerald-500" },
+                {
+                  label: "Physical",
+                  score: Math.round((scores.privacy + scores.security) / 2),
+                  color: "text-emerald-500",
+                },
                 { label: "Technical", score: scores.security, color: "text-purple-500" },
               ].map((domain) => (
                 <div key={domain.label} className="flex items-center gap-3">
                   <span className="text-sm w-28 text-muted-foreground">{domain.label}</span>
                   <Progress value={domain.score} className="flex-1" />
-                  <span className={`text-sm font-medium w-10 text-right ${domain.color}`}>{domain.score}%</span>
+                  <span className={`text-sm font-medium w-10 text-right ${domain.color}`}>
+                    {domain.score}%
+                  </span>
                 </div>
               ))}
             </div>
@@ -1048,10 +1369,42 @@ function HealthcareDashboardCards() {
 function AutomatedFeedCard() {
   const [, navigate] = useLocation();
   const feedItems = [
-    { id: "f1", agent: "Agent Halo", action: "harvested 14 logs from your AWS Dublin instance", time: "2m ago", status: "pending" as const, cta: "Approve & Anchor", href: "/evidence-hub" },
-    { id: "f2", agent: "Policy Engine", action: "detected new MiCA requirement for Stablecoin asset", time: "18m ago", status: "pending" as const, cta: "View Auto-Drafted Whitepaper", href: "/policies" },
-    { id: "f3", agent: "Drift Scanner", action: "flagged NDPA §43 data localization conflict with EU SCC", time: "1h ago", status: "resolved" as const, cta: "View Resolution", href: "/cross-border-bridge" },
-    { id: "f4", agent: "Evidence Bot", action: "auto-generated encryption audit report for ISO 27001 A.8.24", time: "3h ago", status: "anchored" as const, cta: "View on Chain", href: "/evidence-hub" },
+    {
+      id: "f1",
+      agent: "Agent Halo",
+      action: "harvested 14 logs from your AWS Dublin instance",
+      time: "2m ago",
+      status: "pending" as const,
+      cta: "Approve & Anchor",
+      href: "/evidence-hub",
+    },
+    {
+      id: "f2",
+      agent: "Policy Engine",
+      action: "detected new MiCA requirement for Stablecoin asset",
+      time: "18m ago",
+      status: "pending" as const,
+      cta: "View Auto-Drafted Whitepaper",
+      href: "/policies",
+    },
+    {
+      id: "f3",
+      agent: "Drift Scanner",
+      action: "flagged NDPA §43 data localization conflict with EU SCC",
+      time: "1h ago",
+      status: "resolved" as const,
+      cta: "View Resolution",
+      href: "/cross-border-bridge",
+    },
+    {
+      id: "f4",
+      agent: "Evidence Bot",
+      action: "auto-generated encryption audit report for ISO 27001 A.8.24",
+      time: "3h ago",
+      status: "anchored" as const,
+      cta: "View on Chain",
+      href: "/evidence-hub",
+    },
   ];
 
   const statusStyles = {
@@ -1068,7 +1421,9 @@ function AutomatedFeedCard() {
             <Bot className="w-4 h-4 text-primary" />
             Automated Feed
           </CardTitle>
-          <Badge variant="outline" className="text-xs tabular-nums">{feedItems.filter(f => f.status === "pending").length} pending</Badge>
+          <Badge variant="outline" className="text-xs tabular-nums">
+            {feedItems.filter((f) => f.status === "pending").length} pending
+          </Badge>
         </div>
       </CardHeader>
       <CardContent className="space-y-1.5">
@@ -1084,18 +1439,27 @@ function AutomatedFeedCard() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs">
-                <span className="font-semibold text-primary">{item.agent}</span>
-                {" "}{item.action}.
+                <span className="font-semibold text-primary">{item.agent}</span> {item.action}.
               </p>
               <div className="flex items-center gap-2 mt-1">
                 <span className="text-[10px] text-muted-foreground">{item.time}</span>
-                <span className={cn("text-[10px] px-1.5 py-0.5 rounded-full border font-medium capitalize", statusStyles[item.status])}>
+                <span
+                  className={cn(
+                    "text-[10px] px-1.5 py-0.5 rounded-full border font-medium capitalize",
+                    statusStyles[item.status],
+                  )}
+                >
                   {item.status}
                 </span>
               </div>
             </div>
             {item.status === "pending" && (
-              <Button variant="outline" size="sm" className="text-[10px] h-6 px-2 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" data-testid={`button-feed-action-${item.id}`}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-[10px] h-6 px-2 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                data-testid={`button-feed-action-${item.id}`}
+              >
                 {item.cta}
               </Button>
             )}

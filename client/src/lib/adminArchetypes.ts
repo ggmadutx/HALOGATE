@@ -1,7 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import {
-  Shield, Server, HeartPulse, DollarSign, Key,
-} from "lucide-react";
+import { Shield, Server, HeartPulse, DollarSign, Key } from "lucide-react";
 
 export type AdminArchetypeId =
   | "compliance_officer"
@@ -42,7 +40,8 @@ export const ADMIN_ARCHETYPES: Record<AdminArchetypeId, AdminArchetype> = {
     id: "compliance_officer",
     name: "Compliance Officer",
     tagline: "Governance, audit readiness, and regulatory oversight",
-    description: "You oversee organizational compliance posture, manage policies, run internal audits, and ensure the platform meets regulatory requirements across all frameworks.",
+    description:
+      "You oversee organizational compliance posture, manage policies, run internal audits, and ensure the platform meets regulatory requirements across all frameworks.",
     icon: Shield,
     color: "text-blue-600 dark:text-blue-400",
     sidebarGroups: ["command-center", "audit-readiness", "governance-risk", "evidence-integrity"],
@@ -72,32 +71,66 @@ export const ADMIN_ARCHETYPES: Record<AdminArchetypeId, AdminArchetype> = {
         id: "policy_foundation",
         name: "Policy Foundation",
         description: "Establish governance policies and sign-off workflows",
-        features: ["/halogate-admin/policies", "/halogate-admin/governance-signoff", "/halogate-admin/soa"],
+        features: [
+          "/halogate-admin/policies",
+          "/halogate-admin/governance-signoff",
+          "/halogate-admin/soa",
+        ],
       },
       {
         id: "risk_assessment",
         name: "Risk Assessment",
         description: "Map risks, controls, and run gap analysis",
-        features: ["/halogate-admin/risk-register", "/halogate-admin/controls-library", "/halogate-admin/rcsa-controls", "/halogate-admin/iso-gap-analysis"],
+        features: [
+          "/halogate-admin/risk-register",
+          "/halogate-admin/controls-library",
+          "/halogate-admin/rcsa-controls",
+          "/halogate-admin/iso-gap-analysis",
+        ],
       },
       {
         id: "audit_preparation",
         name: "Audit Preparation",
         description: "Run pre-flight checks and package evidence for auditors",
-        features: ["/halogate-admin/pre-flight", "/halogate-admin/mandatory-rules", "/halogate-admin/audit-package", "/halogate-admin/findings"],
+        features: [
+          "/halogate-admin/pre-flight",
+          "/halogate-admin/mandatory-rules",
+          "/halogate-admin/audit-package",
+          "/halogate-admin/findings",
+        ],
       },
       {
         id: "continuous_monitoring",
         name: "Continuous Monitoring",
         description: "Monitor audit trails and ensure ongoing compliance",
-        features: ["/halogate-admin/audit-log", "/halogate-admin/access-reviews", "/halogate-admin/change-management"],
+        features: [
+          "/halogate-admin/audit-log",
+          "/halogate-admin/access-reviews",
+          "/halogate-admin/change-management",
+        ],
       },
     ],
     quickActions: [
-      { label: "Pre-Flight Check", href: "/halogate-admin/pre-flight", description: "Verify audit readiness" },
-      { label: "Manage Policies", href: "/halogate-admin/policies", description: "Review and update policies" },
-      { label: "Risk Register", href: "/halogate-admin/risk-register", description: "Assess and treat risks" },
-      { label: "Audit Package", href: "/halogate-admin/audit-package", description: "Export evidence bundle" },
+      {
+        label: "Pre-Flight Check",
+        href: "/halogate-admin/pre-flight",
+        description: "Verify audit readiness",
+      },
+      {
+        label: "Manage Policies",
+        href: "/halogate-admin/policies",
+        description: "Review and update policies",
+      },
+      {
+        label: "Risk Register",
+        href: "/halogate-admin/risk-register",
+        description: "Assess and treat risks",
+      },
+      {
+        label: "Audit Package",
+        href: "/halogate-admin/audit-package",
+        description: "Export evidence bundle",
+      },
     ],
   },
 
@@ -105,7 +138,8 @@ export const ADMIN_ARCHETYPES: Record<AdminArchetypeId, AdminArchetype> = {
     id: "platform_engineer",
     name: "Platform Engineer",
     tagline: "Infrastructure, monitoring, and platform reliability",
-    description: "You maintain platform health, monitor system performance, manage infrastructure, and ensure the technical backbone is running smoothly for all tenants.",
+    description:
+      "You maintain platform health, monitor system performance, manage infrastructure, and ensure the technical backbone is running smoothly for all tenants.",
     icon: Server,
     color: "text-violet-600 dark:text-violet-400",
     sidebarGroups: ["command-center", "platform", "evidence-integrity"],
@@ -133,32 +167,65 @@ export const ADMIN_ARCHETYPES: Record<AdminArchetypeId, AdminArchetype> = {
         id: "infra_baseline",
         name: "Infrastructure Baseline",
         description: "Assess current platform health and capacity",
-        features: ["/halogate-admin/infrastructure", "/halogate-admin/tenant-health", "/halogate-admin/cache-monitoring"],
+        features: [
+          "/halogate-admin/infrastructure",
+          "/halogate-admin/tenant-health",
+          "/halogate-admin/cache-monitoring",
+        ],
       },
       {
         id: "automation_setup",
         name: "Automation & Ops",
         description: "Configure pulse automation and operational workflows",
-        features: ["/halogate-admin/pulse", "/halogate-admin/ops-center", "/halogate-admin/bulk-operations"],
+        features: [
+          "/halogate-admin/pulse",
+          "/halogate-admin/ops-center",
+          "/halogate-admin/bulk-operations",
+        ],
       },
       {
         id: "performance_tuning",
         name: "Performance Tuning",
         description: "Optimize throttling, caching, and AI workloads",
-        features: ["/halogate-admin/throttle", "/halogate-admin/ai-monitoring", "/halogate-admin/auth-analytics"],
+        features: [
+          "/halogate-admin/throttle",
+          "/halogate-admin/ai-monitoring",
+          "/halogate-admin/auth-analytics",
+        ],
       },
       {
         id: "platform_governance",
         name: "Platform Governance",
         description: "Manage staff access, API docs, and system settings",
-        features: ["/halogate-admin/staff", "/halogate-admin/settings", "/halogate-admin/api-docs", "/halogate-admin/portal-analytics"],
+        features: [
+          "/halogate-admin/staff",
+          "/halogate-admin/settings",
+          "/halogate-admin/api-docs",
+          "/halogate-admin/portal-analytics",
+        ],
       },
     ],
     quickActions: [
-      { label: "Infrastructure", href: "/halogate-admin/infrastructure", description: "System health overview" },
-      { label: "Cache Monitor", href: "/halogate-admin/cache-monitoring", description: "Cache hit rates & memory" },
-      { label: "Pulse Automation", href: "/halogate-admin/pulse", description: "Scheduled job status" },
-      { label: "Tenant Health", href: "/halogate-admin/tenant-health", description: "Multi-tenant monitoring" },
+      {
+        label: "Infrastructure",
+        href: "/halogate-admin/infrastructure",
+        description: "System health overview",
+      },
+      {
+        label: "Cache Monitor",
+        href: "/halogate-admin/cache-monitoring",
+        description: "Cache hit rates & memory",
+      },
+      {
+        label: "Pulse Automation",
+        href: "/halogate-admin/pulse",
+        description: "Scheduled job status",
+      },
+      {
+        label: "Tenant Health",
+        href: "/halogate-admin/tenant-health",
+        description: "Multi-tenant monitoring",
+      },
     ],
   },
 
@@ -166,7 +233,8 @@ export const ADMIN_ARCHETYPES: Record<AdminArchetypeId, AdminArchetype> = {
     id: "customer_success",
     name: "Customer Success",
     tagline: "Client onboarding, health monitoring, and support",
-    description: "You manage the client lifecycle from onboarding through ongoing engagement, monitor organizational health, handle escalations, and ensure customer satisfaction.",
+    description:
+      "You manage the client lifecycle from onboarding through ongoing engagement, monitor organizational health, handle escalations, and ensure customer satisfaction.",
     icon: HeartPulse,
     color: "text-emerald-600 dark:text-emerald-400",
     sidebarGroups: ["command-center", "customers", "platform"],
@@ -192,7 +260,11 @@ export const ADMIN_ARCHETYPES: Record<AdminArchetypeId, AdminArchetype> = {
         id: "client_intake",
         name: "Client Intake",
         description: "Onboard new organizations and run sanctions checks",
-        features: ["/halogate-admin/organizations", "/halogate-admin/onboarding", "/halogate-admin/sanctions"],
+        features: [
+          "/halogate-admin/organizations",
+          "/halogate-admin/onboarding",
+          "/halogate-admin/sanctions",
+        ],
       },
       {
         id: "health_monitoring",
@@ -204,20 +276,44 @@ export const ADMIN_ARCHETYPES: Record<AdminArchetypeId, AdminArchetype> = {
         id: "support_engagement",
         name: "Support & Engagement",
         description: "Manage helpdesk tickets, escalations, and communications",
-        features: ["/halogate-admin/helpdesk", "/halogate-admin/escalations", "/halogate-admin/communications"],
+        features: [
+          "/halogate-admin/helpdesk",
+          "/halogate-admin/escalations",
+          "/halogate-admin/communications",
+        ],
       },
       {
         id: "enablement",
         name: "Enablement",
         description: "Provide training and demo access for prospects",
-        features: ["/halogate-admin/training-admin", "/halogate-admin/demo-requests", "/halogate-admin/demo-access"],
+        features: [
+          "/halogate-admin/training-admin",
+          "/halogate-admin/demo-requests",
+          "/halogate-admin/demo-access",
+        ],
       },
     ],
     quickActions: [
-      { label: "Client Onboarding", href: "/halogate-admin/onboarding", description: "Start new client setup" },
-      { label: "Customer Health", href: "/halogate-admin/customer-health", description: "Monitor client scores" },
-      { label: "Helpdesk", href: "/halogate-admin/helpdesk", description: "Support queue & tickets" },
-      { label: "Escalations", href: "/halogate-admin/escalations", description: "Active escalation cases" },
+      {
+        label: "Client Onboarding",
+        href: "/halogate-admin/onboarding",
+        description: "Start new client setup",
+      },
+      {
+        label: "Customer Health",
+        href: "/halogate-admin/customer-health",
+        description: "Monitor client scores",
+      },
+      {
+        label: "Helpdesk",
+        href: "/halogate-admin/helpdesk",
+        description: "Support queue & tickets",
+      },
+      {
+        label: "Escalations",
+        href: "/halogate-admin/escalations",
+        description: "Active escalation cases",
+      },
     ],
   },
 
@@ -225,7 +321,8 @@ export const ADMIN_ARCHETYPES: Record<AdminArchetypeId, AdminArchetype> = {
     id: "revenue_operations",
     name: "Revenue Operations",
     tagline: "Partners, commissions, billing, and revenue growth",
-    description: "You manage the partner ecosystem, review applications, track commissions, oversee billing, and optimize demo-to-close conversion across the platform.",
+    description:
+      "You manage the partner ecosystem, review applications, track commissions, oversee billing, and optimize demo-to-close conversion across the platform.",
     icon: DollarSign,
     color: "text-amber-600 dark:text-amber-400",
     sidebarGroups: ["command-center", "customers", "partners"],
@@ -254,7 +351,11 @@ export const ADMIN_ARCHETYPES: Record<AdminArchetypeId, AdminArchetype> = {
         id: "revenue_tracking",
         name: "Revenue Tracking",
         description: "Monitor commissions, billing, and partner analytics",
-        features: ["/halogate-admin/commissions", "/halogate-admin/billing", "/halogate-admin/partner-analytics"],
+        features: [
+          "/halogate-admin/commissions",
+          "/halogate-admin/billing",
+          "/halogate-admin/partner-analytics",
+        ],
       },
       {
         id: "demand_gen",
@@ -266,14 +367,34 @@ export const ADMIN_ARCHETYPES: Record<AdminArchetypeId, AdminArchetype> = {
         id: "expansion",
         name: "Expansion",
         description: "Grow existing accounts and track organization health",
-        features: ["/halogate-admin/organizations", "/halogate-admin/customer-health", "/halogate-admin/onboarding"],
+        features: [
+          "/halogate-admin/organizations",
+          "/halogate-admin/customer-health",
+          "/halogate-admin/onboarding",
+        ],
       },
     ],
     quickActions: [
-      { label: "Partner Applications", href: "/halogate-admin/partner-applications", description: "Pending approvals" },
-      { label: "Commissions", href: "/halogate-admin/commissions", description: "Process partner payouts" },
-      { label: "Billing Dashboard", href: "/halogate-admin/billing", description: "Revenue & invoicing" },
-      { label: "Demo Requests", href: "/halogate-admin/demo-requests", description: "Prospect demo queue" },
+      {
+        label: "Partner Applications",
+        href: "/halogate-admin/partner-applications",
+        description: "Pending approvals",
+      },
+      {
+        label: "Commissions",
+        href: "/halogate-admin/commissions",
+        description: "Process partner payouts",
+      },
+      {
+        label: "Billing Dashboard",
+        href: "/halogate-admin/billing",
+        description: "Revenue & invoicing",
+      },
+      {
+        label: "Demo Requests",
+        href: "/halogate-admin/demo-requests",
+        description: "Prospect demo queue",
+      },
     ],
   },
 
@@ -281,7 +402,8 @@ export const ADMIN_ARCHETYPES: Record<AdminArchetypeId, AdminArchetype> = {
     id: "security_evidence",
     name: "Security & Evidence",
     tagline: "KMS, blockchain anchoring, chain-of-custody, and security ops",
-    description: "You manage cryptographic infrastructure, oversee blockchain evidence anchoring, maintain chain-of-custody records, and ensure the security posture of the platform.",
+    description:
+      "You manage cryptographic infrastructure, oversee blockchain evidence anchoring, maintain chain-of-custody records, and ensure the security posture of the platform.",
     icon: Key,
     color: "text-red-600 dark:text-red-400",
     sidebarGroups: ["command-center", "evidence-integrity", "governance-risk", "platform"],
@@ -318,27 +440,51 @@ export const ADMIN_ARCHETYPES: Record<AdminArchetypeId, AdminArchetype> = {
         id: "access_security",
         name: "Access & Security",
         description: "Run access reviews and sanctions screening",
-        features: ["/halogate-admin/access-reviews", "/halogate-admin/sanctions", "/halogate-admin/auth-analytics"],
+        features: [
+          "/halogate-admin/access-reviews",
+          "/halogate-admin/sanctions",
+          "/halogate-admin/auth-analytics",
+        ],
       },
       {
         id: "audit_trail",
         name: "Audit Trail",
         description: "Monitor audit logs and data transfer compliance",
-        features: ["/halogate-admin/audit-log", "/halogate-admin/data-transfers", "/halogate-admin/change-management"],
+        features: [
+          "/halogate-admin/audit-log",
+          "/halogate-admin/data-transfers",
+          "/halogate-admin/change-management",
+        ],
       },
     ],
     quickActions: [
-      { label: "KMS Management", href: "/halogate-admin/kms", description: "Key lifecycle & rotation" },
-      { label: "Chain Evidence", href: "/halogate-admin/chain-evidence", description: "Blockchain proof dashboard" },
-      { label: "Bitcoin Anchoring", href: "/halogate-admin/bitcoin-anchoring", description: "Anchoring oversight" },
-      { label: "Audit Log", href: "/halogate-admin/audit-log", description: "System-wide audit trail" },
+      {
+        label: "KMS Management",
+        href: "/halogate-admin/kms",
+        description: "Key lifecycle & rotation",
+      },
+      {
+        label: "Chain Evidence",
+        href: "/halogate-admin/chain-evidence",
+        description: "Blockchain proof dashboard",
+      },
+      {
+        label: "Bitcoin Anchoring",
+        href: "/halogate-admin/bitcoin-anchoring",
+        description: "Anchoring oversight",
+      },
+      {
+        label: "Audit Log",
+        href: "/halogate-admin/audit-log",
+        description: "System-wide audit trail",
+      },
     ],
   },
 };
 
 export function isAdminSidebarGroupRelevant(
   groupId: string,
-  archetypeId: AdminArchetypeId | null
+  archetypeId: AdminArchetypeId | null,
 ): boolean {
   if (!archetypeId) return true;
   const archetype = ADMIN_ARCHETYPES[archetypeId];
@@ -348,7 +494,8 @@ export function isAdminSidebarGroupRelevant(
 
 export function getAdminArchetypeFeatures(archetypeId: AdminArchetypeId) {
   const archetype = ADMIN_ARCHETYPES[archetypeId];
-  if (!archetype) return { primary: [] as string[], secondary: [] as string[], all: [] as string[] };
+  if (!archetype)
+    return { primary: [] as string[], secondary: [] as string[], all: [] as string[] };
   return {
     primary: archetype.primaryFeatures,
     secondary: archetype.secondaryFeatures,
@@ -356,10 +503,7 @@ export function getAdminArchetypeFeatures(archetypeId: AdminArchetypeId) {
   };
 }
 
-export function getAdminJourneyProgress(
-  archetypeId: AdminArchetypeId,
-  visitedPaths: Set<string>
-) {
+export function getAdminJourneyProgress(archetypeId: AdminArchetypeId, visitedPaths: Set<string>) {
   const archetype = ADMIN_ARCHETYPES[archetypeId];
   if (!archetype) return [];
   return archetype.journeyPhases.map((phase) => {
@@ -368,15 +512,13 @@ export function getAdminJourneyProgress(
       ...phase,
       completed,
       total: phase.features.length,
-      percentage: phase.features.length > 0 ? Math.round((completed / phase.features.length) * 100) : 0,
+      percentage:
+        phase.features.length > 0 ? Math.round((completed / phase.features.length) * 100) : 0,
     };
   });
 }
 
-export function getAdminOverallProgress(
-  archetypeId: AdminArchetypeId,
-  visitedPaths: Set<string>
-) {
+export function getAdminOverallProgress(archetypeId: AdminArchetypeId, visitedPaths: Set<string>) {
   const archetype = ADMIN_ARCHETYPES[archetypeId];
   if (!archetype) return { completed: 0, total: 0, percentage: 0 };
   const allFeatures = archetype.journeyPhases.flatMap((p) => p.features);

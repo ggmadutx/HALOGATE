@@ -3,9 +3,8 @@ const plugins = {
 };
 
 try {
-  require.resolve('autoprefixer');
+  require.resolve("autoprefixer");
   plugins.autoprefixer = {};
-} catch (e) {
-}
+} catch (e) {}
 
 export default { plugins };

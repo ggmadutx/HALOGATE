@@ -10,7 +10,9 @@ export default function BillingDashboard() {
   return (
     <div className="space-y-6" data-testid="billing-dashboard">
       <div>
-        <h1 className="text-2xl font-bold" data-testid="text-page-title">Billing Dashboard</h1>
+        <h1 className="text-2xl font-bold" data-testid="text-page-title">
+          Billing Dashboard
+        </h1>
         <p className="text-muted-foreground">Manage billing accounts, invoices, payments</p>
       </div>
       <Tabs defaultValue="overview" className="space-y-4">
@@ -31,11 +33,21 @@ export default function BillingDashboard() {
             <Clock className="h-4 w-4 mr-2" /> Aging Report
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="overview"><OverviewTab /></TabsContent>
-        <TabsContent value="accounts"><AccountsTab /></TabsContent>
-        <TabsContent value="invoices"><InvoicesTab /></TabsContent>
-        <TabsContent value="payments"><PaymentsTab /></TabsContent>
-        <TabsContent value="aging"><AgingReportTab /></TabsContent>
+        <TabsContent value="overview">
+          <OverviewTab />
+        </TabsContent>
+        <TabsContent value="accounts">
+          <AccountsTab />
+        </TabsContent>
+        <TabsContent value="invoices">
+          <InvoicesTab />
+        </TabsContent>
+        <TabsContent value="payments">
+          <PaymentsTab />
+        </TabsContent>
+        <TabsContent value="aging">
+          <AgingReportTab />
+        </TabsContent>
       </Tabs>
     </div>
   );

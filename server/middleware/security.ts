@@ -10,11 +10,11 @@
  * Compliance: Addresses SOC 2 CC6.1, ISO 27001 A.14.2.8
  */
 
-import crypto from 'crypto';
-import { rateLimit } from 'express-rate-limit';
-import type { Request, Response, NextFunction } from 'express';
+import crypto from "crypto";
+import { rateLimit } from "express-rate-limit";
+import type { Request, Response, NextFunction } from "express";
 import { logger } from "../logger";
-import { z } from 'zod';
+import { z } from "zod";
 
 /**
  * Standard rate limiter for general API endpoints
@@ -25,17 +25,17 @@ export const standardRateLimiter = rateLimit({
   max: 100, // Limit each IP to 100 requests per windowMs
   standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
   legacyHeaders: false, // Disable the `X-RateLimit-*` headers
-  message: 'Too many requests from this IP, please try again later.',
+  message: "Too many requests from this IP, please try again later.",
   handler: (req, res) => {
-    securityLogger.warn('Rate limit exceeded', {
+    securityLogger.warn("Rate limit exceeded", {
       ip: req.ip,
       path: req.path,
       method: req.method,
       userId: (req as any).user?.id,
     });
     res.status(429).json({
-      error: 'Too many requests',
-      message: 'Rate limit exceeded. Please try again later.',
+      error: "Too many requests",
+      message: "Rate limit exceeded. Please try again later.",
       retryAfter: Math.ceil(15 * 60), // seconds
     });
   },
@@ -51,9 +51,9 @@ export const strictRateLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   skipSuccessfulRequests: false,
-  message: 'Too many requests to this sensitive endpoint.',
+  message: "Too many requests to this sensitive endpoint.",
   handler: (req, res) => {
-    securityLogger.error('Strict rate limit exceeded on sensitive endpoint', {
+    securityLogger.error("Strict rate limit exceeded on sensitive endpoint", {
       ip: req.ip,
       path: req.path,
       method: req.method,
@@ -61,8 +61,8 @@ export const strictRateLimiter = rateLimit({
       orgProfileId: (req as any).orgProfileId,
     });
     res.status(429).json({
-      error: 'Too many requests',
-      message: 'Rate limit exceeded for this sensitive operation.',
+      error: "Too many requests",
+      message: "Rate limit exceeded for this sensitive operation.",
       retryAfter: Math.ceil(15 * 60),
     });
   },
@@ -77,16 +77,16 @@ export const authRateLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   skipSuccessfulRequests: true, // Only count failed requests
-  message: 'Too many authentication attempts.',
+  message: "Too many authentication attempts.",
   handler: (req, res) => {
-    securityLogger.error('Authentication rate limit exceeded', {
+    securityLogger.error("Authentication rate limit exceeded", {
       ip: req.ip,
       path: req.path,
-      userAgent: req.get('user-agent'),
+      userAgent: req.get("user-agent"),
     });
     res.status(429).json({
-      error: 'Too many authentication attempts',
-      message: 'Account temporarily locked. Please try again later.',
+      error: "Too many authentication attempts",
+      message: "Account temporarily locked. Please try again later.",
       retryAfter: Math.ceil(15 * 60),
     });
   },
@@ -97,13 +97,13 @@ export const authRateLimiter = rateLimit({
  * Implements best-practice security headers including CSP
  */
 export const securityHeaders = (req: Request, res: Response, next: NextFunction) => {
-  const nonce = crypto.randomBytes(16).toString('base64');
+  const nonce = crypto.randomBytes(16).toString("base64");
   res.locals.cspNonce = nonce;
 
-  const isDev = process.env.NODE_ENV !== 'production' && !process.env.REPLIT_DEPLOYMENT;
+  const isDev = process.env.NODE_ENV !== "production" && !process.env.REPLIT_DEPLOYMENT;
 
   res.setHeader(
-    'Content-Security-Policy',
+    "Content-Security-Policy",
     [
       "default-src 'self'",
       isDev
@@ -116,39 +116,38 @@ export const securityHeaders = (req: Request, res: Response, next: NextFunction)
       isDev ? "" : "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
-    ].filter(Boolean).join('; ')
+    ]
+      .filter(Boolean)
+      .join("; "),
   );
 
   if (!isDev) {
-    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader("X-Frame-Options", "DENY");
   }
 
   // Prevent MIME type sniffing
-  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader("X-Content-Type-Options", "nosniff");
 
   // Enable XSS protection (legacy but still useful)
-  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader("X-XSS-Protection", "1; mode=block");
 
   // Referrer policy - limit information leakage
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
 
   // Permissions policy - disable unnecessary features
-  res.setHeader(
-    'Permissions-Policy',
-    'geolocation=(), microphone=(), camera=(), payment=()'
-  );
+  res.setHeader("Permissions-Policy", "geolocation=(), microphone=(), camera=(), payment=()");
 
   // Prevent IE from opening downloads in site context
-  res.setHeader('X-Download-Options', 'noopen');
+  res.setHeader("X-Download-Options", "noopen");
 
   // Disable DNS prefetching to prevent information leakage
-  res.setHeader('X-DNS-Prefetch-Control', 'off');
+  res.setHeader("X-DNS-Prefetch-Control", "off");
 
   if (!isDev) {
-    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
-    res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
+    res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+    res.setHeader("Cross-Origin-Resource-Policy", "same-site");
   } else {
-    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
   }
 
   // HSTS — only set when NOT behind Replit's edge proxy.
@@ -158,10 +157,7 @@ export const securityHeaders = (req: Request, res: Response, next: NextFunction)
   // only on self-hosted / custom-domain deployments.
   const behindReplitProxy = !!process.env.REPLIT_DEPLOYMENT || !!process.env.REPL_ID;
   if (!isDev && !behindReplitProxy) {
-    res.setHeader(
-      'Strict-Transport-Security',
-      'max-age=31536000; includeSubDomains; preload'
-    );
+    res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
   }
 
   next();
@@ -173,43 +169,51 @@ export const securityHeaders = (req: Request, res: Response, next: NextFunction)
  */
 export const securityLogger = {
   info: (message: string, context?: Record<string, any>) => {
-    logger.info(JSON.stringify({
-      level: 'info',
-      type: 'security',
-      message,
-      timestamp: new Date().toISOString(),
-      ...context,
-    }));
+    logger.info(
+      JSON.stringify({
+        level: "info",
+        type: "security",
+        message,
+        timestamp: new Date().toISOString(),
+        ...context,
+      }),
+    );
   },
 
   warn: (message: string, context?: Record<string, any>) => {
-    logger.warn(JSON.stringify({
-      level: 'warn',
-      type: 'security',
-      message,
-      timestamp: new Date().toISOString(),
-      ...context,
-    }));
+    logger.warn(
+      JSON.stringify({
+        level: "warn",
+        type: "security",
+        message,
+        timestamp: new Date().toISOString(),
+        ...context,
+      }),
+    );
   },
 
   error: (message: string, context?: Record<string, any>) => {
-    logger.error(JSON.stringify({
-      level: 'error',
-      type: 'security',
-      message,
-      timestamp: new Date().toISOString(),
-      ...context,
-    }));
+    logger.error(
+      JSON.stringify({
+        level: "error",
+        type: "security",
+        message,
+        timestamp: new Date().toISOString(),
+        ...context,
+      }),
+    );
   },
 
   audit: (action: string, context: Record<string, any>) => {
-    logger.info(JSON.stringify({
-      level: 'audit',
-      type: 'security_audit',
-      action,
-      timestamp: new Date().toISOString(),
-      ...context,
-    }));
+    logger.info(
+      JSON.stringify({
+        level: "audit",
+        type: "security_audit",
+        action,
+        timestamp: new Date().toISOString(),
+        ...context,
+      }),
+    );
   },
 };
 
@@ -227,12 +231,12 @@ export const auditLog = (action: string) => {
       method: req.method,
       userId: (req as any).user?.id,
       orgProfileId: (req as any).orgProfileId,
-      userAgent: req.get('user-agent'),
-      requestId: req.get('x-request-id'),
+      userAgent: req.get("user-agent"),
+      requestId: req.get("x-request-id"),
     });
 
     // Log the response
-    res.on('finish', () => {
+    res.on("finish", () => {
       const duration = Date.now() - startTime;
       securityLogger.audit(`${action}_completed`, {
         statusCode: res.statusCode,
@@ -270,15 +274,15 @@ export const validate = (schema: {
       next();
     } catch (error) {
       if (error instanceof z.ZodError) {
-        securityLogger.warn('Validation failed', {
+        securityLogger.warn("Validation failed", {
           path: req.path,
           errors: error.errors,
           userId: (req as any).user?.id,
         });
         return res.status(400).json({
-          error: 'Validation failed',
-          details: error.errors.map(e => ({
-            path: e.path.join('.'),
+          error: "Validation failed",
+          details: error.errors.map((e) => ({
+            path: e.path.join("."),
             message: e.message,
           })),
         });
@@ -296,7 +300,10 @@ export const validateInput = {
    * Validate and sanitize string input
    */
   string: (value: any, maxLength: number = 1000): string | null => {
-    const schema = z.string().max(maxLength).transform(s => s.replace(/\0/g, '').trim());
+    const schema = z
+      .string()
+      .max(maxLength)
+      .transform((s) => s.replace(/\0/g, "").trim());
     const result = schema.safeParse(value);
     return result.success ? result.data : null;
   },
@@ -307,7 +314,7 @@ export const validateInput = {
   uuid: (value: any): string | null => {
     const result = z.string().uuid().safeParse(value);
     if (!result.success) {
-      securityLogger.warn('Invalid UUID format detected', { value });
+      securityLogger.warn("Invalid UUID format detected", { value });
       return null;
     }
     return result.data.toLowerCase();
@@ -319,7 +326,7 @@ export const validateInput = {
   email: (value: any): string | null => {
     const result = z.string().email().safeParse(value);
     if (!result.success) {
-      securityLogger.warn('Invalid email format detected', { value });
+      securityLogger.warn("Invalid email format detected", { value });
       return null;
     }
     return result.data.toLowerCase().trim();
@@ -331,7 +338,7 @@ export const validateInput = {
   stringArray: (value: any, maxLength: number = 100): string[] | null => {
     const result = z.array(z.string().max(maxLength)).safeParse(value);
     if (!result.success) return null;
-    return result.data.map(s => s.replace(/\0/g, '').trim());
+    return result.data.map((s) => s.replace(/\0/g, "").trim());
   },
 
   /**
@@ -341,7 +348,7 @@ export const validateInput = {
     let schema = z.coerce.number().int();
     if (min !== undefined) schema = (schema as any).min(min);
     if (max !== undefined) schema = (schema as any).max(max);
-    
+
     const result = schema.safeParse(value);
     return result.success ? result.data : null;
   },
@@ -365,8 +372,8 @@ export const corsConfig = {
     if (!origin) {
       // In production, block requests with no origin header
       // In development, allow for API testing tools (Postman, curl)
-      if (process.env.NODE_ENV === 'production') {
-        return callback(new Error('Origin required'));
+      if (process.env.NODE_ENV === "production") {
+        return callback(new Error("Origin required"));
       }
       return callback(null, true);
     }
@@ -374,15 +381,17 @@ export const corsConfig = {
     // Allowlist of permitted origins (both string literals and regex patterns)
     const allowedOrigins: (string | RegExp)[] = [
       process.env.FRONTEND_URL,
-      ...(process.env.NODE_ENV !== 'production' ? ['http://localhost:5173', 'http://localhost:3000'] : []),
-      'https://compliance.griot.ai',
+      ...(process.env.NODE_ENV !== "production"
+        ? ["http://localhost:5173", "http://localhost:3000"]
+        : []),
+      "https://compliance.griot.ai",
       // Replit development domains
       /https:\/\/.*\.replit\.dev$/,
       /https:\/\/.*\.replit\.app$/,
     ].filter(Boolean) as (string | RegExp)[];
 
     // Check if origin is in allowlist (support both string and regex matching)
-    const isAllowed = allowedOrigins.some(allowedOrigin => {
+    const isAllowed = allowedOrigins.some((allowedOrigin) => {
       if (allowedOrigin instanceof RegExp) {
         return allowedOrigin.test(origin);
       }
@@ -392,14 +401,14 @@ export const corsConfig = {
     if (isAllowed) {
       callback(null, true);
     } else {
-      securityLogger.warn('CORS request from disallowed origin', { origin });
-      callback(new Error('Not allowed by CORS'));
+      securityLogger.warn("CORS request from disallowed origin", { origin });
+      callback(new Error("Not allowed by CORS"));
     }
   },
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-ID'],
-  exposedHeaders: ['RateLimit-Limit', 'RateLimit-Remaining', 'RateLimit-Reset'],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "X-Request-ID"],
+  exposedHeaders: ["RateLimit-Limit", "RateLimit-Remaining", "RateLimit-Reset"],
   maxAge: 600, // Cache preflight requests for 10 minutes
 };
 
@@ -408,19 +417,19 @@ export const corsConfig = {
  * Sanitizes request body to prevent injection attacks
  */
 export const sanitizeRequest = (req: Request, res: Response, next: NextFunction) => {
-  if (req.body && typeof req.body === 'object') {
+  if (req.body && typeof req.body === "object") {
     // Recursively sanitize all string values in the request body
     const sanitize = (obj: any): any => {
-      if (typeof obj === 'string') {
+      if (typeof obj === "string") {
         // Remove any null bytes
-        return obj.replace(/\0/g, '');
+        return obj.replace(/\0/g, "");
       }
 
       if (Array.isArray(obj)) {
         return obj.map(sanitize);
       }
 
-      if (obj && typeof obj === 'object') {
+      if (obj && typeof obj === "object") {
         const sanitized: any = {};
         for (const [key, value] of Object.entries(obj)) {
           sanitized[key] = sanitize(value);
@@ -446,7 +455,7 @@ export const detectSQLInjection = (req: Request, res: Response, next: NextFuncti
   // Path-based bypass is intentionally omitted — the specific ingest path is in exemptRoutes below.
   const ripSecret = req.header("x-rip-secret");
   const pathToCheck = req.originalUrl || req.path;
-  const isDev = process.env.NODE_ENV !== 'production' && !process.env.REPLIT_DEPLOYMENT;
+  const isDev = process.env.NODE_ENV !== "production" && !process.env.REPLIT_DEPLOYMENT;
 
   if (isDev && process.env.RIP_SECRET && ripSecret === process.env.RIP_SECRET) {
     return next();
@@ -456,21 +465,23 @@ export const detectSQLInjection = (req: Request, res: Response, next: NextFuncti
   // Note: When middleware is mounted on /api, req.path is relative to that mount point
   // Use req.originalUrl for full path matching or handle both cases
   const exemptRoutes = [
-    '/demos',
-    '/smart-contract-audit-demo',
-    '/dao-governance-demo',
-    '/travel-rule-demo',
-    '/vasp-licensing-demo',
-    '/dora-resilience-demo',
-    '/mica-readiness-demo',
-    '/crypto-shredding-demo',
-    '/stablecoin-demo',
-    '/api/stablecoin-reserve-demo',
-    '/api/regulatory-ingestion/ingest',
+    "/demos",
+    "/smart-contract-audit-demo",
+    "/dao-governance-demo",
+    "/travel-rule-demo",
+    "/vasp-licensing-demo",
+    "/dora-resilience-demo",
+    "/mica-readiness-demo",
+    "/crypto-shredding-demo",
+    "/stablecoin-demo",
+    "/api/stablecoin-reserve-demo",
+    "/api/regulatory-ingestion/ingest",
   ];
 
   // Check both req.path (relative) and req.originalUrl (full) to handle both mount scenarios
-  const isExempt = exemptRoutes.some(route => pathToCheck === route || pathToCheck.startsWith(route));
+  const isExempt = exemptRoutes.some(
+    (route) => pathToCheck === route || pathToCheck.startsWith(route),
+  );
 
   if (isExempt) {
     return next();
@@ -482,10 +493,10 @@ export const detectSQLInjection = (req: Request, res: Response, next: NextFuncti
   ];
 
   const checkValue = (value: any, path: string): boolean => {
-    if (typeof value === 'string') {
+    if (typeof value === "string") {
       for (const pattern of sqlPatterns) {
         if (pattern.test(value)) {
-          securityLogger.error('Potential SQL injection detected', {
+          securityLogger.error("Potential SQL injection detected", {
             path,
             value: value.substring(0, 100), // Log first 100 chars only
             ip: req.ip,
@@ -502,14 +513,14 @@ export const detectSQLInjection = (req: Request, res: Response, next: NextFuncti
   for (const [key, value] of Object.entries(req.query)) {
     if (checkValue(value, `query.${key}`)) {
       return res.status(400).json({
-        error: 'Invalid input',
-        message: 'Request contains potentially malicious content.',
+        error: "Invalid input",
+        message: "Request contains potentially malicious content.",
       });
     }
   }
 
   // Check body parameters
-  if (req.body && typeof req.body === 'object') {
+  if (req.body && typeof req.body === "object") {
     const checkObject = (obj: any, prefix: string): boolean => {
       for (const [key, value] of Object.entries(obj)) {
         const path = prefix ? `${prefix}.${key}` : key;
@@ -518,7 +529,7 @@ export const detectSQLInjection = (req: Request, res: Response, next: NextFuncti
           return true;
         }
 
-        if (value && typeof value === 'object' && !Array.isArray(value)) {
+        if (value && typeof value === "object" && !Array.isArray(value)) {
           if (checkObject(value, path)) {
             return true;
           }
@@ -527,10 +538,10 @@ export const detectSQLInjection = (req: Request, res: Response, next: NextFuncti
       return false;
     };
 
-    if (checkObject(req.body, '')) {
+    if (checkObject(req.body, "")) {
       return res.status(400).json({
-        error: 'Invalid input',
-        message: 'Request contains potentially malicious content.',
+        error: "Invalid input",
+        message: "Request contains potentially malicious content.",
       });
     }
   }

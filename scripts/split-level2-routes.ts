@@ -73,7 +73,7 @@ const GROUPS: RouteGroup[] = [
 interface Block {
   group: RouteGroup;
   start: number; // 0-indexed inclusive
-  end: number;   // 0-indexed inclusive
+  end: number; // 0-indexed inclusive
 }
 
 function findBlocks(lines: string[]): Block[] {
@@ -169,9 +169,7 @@ function main() {
       continue;
     }
     writeFileSync(outPath, buildSubFile(b.group, b, lines), "utf8");
-    console.log(
-      `[split-level2] wrote ${b.group.file} (lines ${b.start + 1}-${b.end + 1})`,
-    );
+    console.log(`[split-level2] wrote ${b.group.file} (lines ${b.start + 1}-${b.end + 1})`);
   }
 
   // Rewrite source: replace each extracted range with a stub (bottom-up).

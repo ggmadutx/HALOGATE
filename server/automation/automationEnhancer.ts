@@ -1,6 +1,6 @@
 /**
  * Automation Enhancer System
- * 
+ *
  * Provides comprehensive capabilities to upgrade control automation levels.
  * Enables moving controls from "manual" to "partial" and from "partial" to "full" automation.
  */
@@ -14,7 +14,12 @@ export interface AutomationCapability {
   id: string;
   name: string;
   description: string;
-  type: "apiIntegration" | "evidenceCollection" | "policyGeneration" | "continuousMonitoring" | "workflowAutomation";
+  type:
+    | "apiIntegration"
+    | "evidenceCollection"
+    | "policyGeneration"
+    | "continuousMonitoring"
+    | "workflowAutomation";
   enablesLevel: AutomationLevel;
   prerequisites: string[];
   confidenceScore: number;
@@ -202,8 +207,8 @@ const AUTOMATION_CAPABILITIES: AutomationCapability[] = [
 const CONTROL_AUTOMATION_MAPPINGS: ControlAutomationMapping[] = [
   {
     controlCategory: "access_control",
-    capabilities: AUTOMATION_CAPABILITIES.filter(c => 
-      ["api_identity", "monitor_realtime", "workflow_task"].includes(c.id)
+    capabilities: AUTOMATION_CAPABILITIES.filter((c) =>
+      ["api_identity", "monitor_realtime", "workflow_task"].includes(c.id),
     ),
     defaultLevel: "manual",
     upgradeableToPartial: true,
@@ -211,8 +216,8 @@ const CONTROL_AUTOMATION_MAPPINGS: ControlAutomationMapping[] = [
   },
   {
     controlCategory: "data_protection",
-    capabilities: AUTOMATION_CAPABILITIES.filter(c => 
-      ["api_cloud", "evidence_config", "monitor_drift"].includes(c.id)
+    capabilities: AUTOMATION_CAPABILITIES.filter((c) =>
+      ["api_cloud", "evidence_config", "monitor_drift"].includes(c.id),
     ),
     defaultLevel: "manual",
     upgradeableToPartial: true,
@@ -220,8 +225,8 @@ const CONTROL_AUTOMATION_MAPPINGS: ControlAutomationMapping[] = [
   },
   {
     controlCategory: "encryption",
-    capabilities: AUTOMATION_CAPABILITIES.filter(c => 
-      ["api_cloud", "evidence_config", "monitor_realtime"].includes(c.id)
+    capabilities: AUTOMATION_CAPABILITIES.filter((c) =>
+      ["api_cloud", "evidence_config", "monitor_realtime"].includes(c.id),
     ),
     defaultLevel: "manual",
     upgradeableToPartial: true,
@@ -229,8 +234,8 @@ const CONTROL_AUTOMATION_MAPPINGS: ControlAutomationMapping[] = [
   },
   {
     controlCategory: "incident_response",
-    capabilities: AUTOMATION_CAPABILITIES.filter(c => 
-      ["api_security", "workflow_escalation", "workflow_task"].includes(c.id)
+    capabilities: AUTOMATION_CAPABILITIES.filter((c) =>
+      ["api_security", "workflow_escalation", "workflow_task"].includes(c.id),
     ),
     defaultLevel: "manual",
     upgradeableToPartial: true,
@@ -238,8 +243,8 @@ const CONTROL_AUTOMATION_MAPPINGS: ControlAutomationMapping[] = [
   },
   {
     controlCategory: "audit_logging",
-    capabilities: AUTOMATION_CAPABILITIES.filter(c => 
-      ["evidence_logs", "monitor_realtime", "evidence_api"].includes(c.id)
+    capabilities: AUTOMATION_CAPABILITIES.filter((c) =>
+      ["evidence_logs", "monitor_realtime", "evidence_api"].includes(c.id),
     ),
     defaultLevel: "partial",
     upgradeableToPartial: true,
@@ -247,8 +252,8 @@ const CONTROL_AUTOMATION_MAPPINGS: ControlAutomationMapping[] = [
   },
   {
     controlCategory: "vulnerability_management",
-    capabilities: AUTOMATION_CAPABILITIES.filter(c => 
-      ["api_security", "workflow_remediation", "monitor_realtime"].includes(c.id)
+    capabilities: AUTOMATION_CAPABILITIES.filter((c) =>
+      ["api_security", "workflow_remediation", "monitor_realtime"].includes(c.id),
     ),
     defaultLevel: "manual",
     upgradeableToPartial: true,
@@ -256,8 +261,8 @@ const CONTROL_AUTOMATION_MAPPINGS: ControlAutomationMapping[] = [
   },
   {
     controlCategory: "training",
-    capabilities: AUTOMATION_CAPABILITIES.filter(c => 
-      ["workflow_task", "monitor_drift"].includes(c.id)
+    capabilities: AUTOMATION_CAPABILITIES.filter((c) =>
+      ["workflow_task", "monitor_drift"].includes(c.id),
     ),
     defaultLevel: "partial",
     upgradeableToPartial: true,
@@ -265,8 +270,8 @@ const CONTROL_AUTOMATION_MAPPINGS: ControlAutomationMapping[] = [
   },
   {
     controlCategory: "policy",
-    capabilities: AUTOMATION_CAPABILITIES.filter(c => 
-      ["policy_ai", "policy_template", "workflow_task"].includes(c.id)
+    capabilities: AUTOMATION_CAPABILITIES.filter((c) =>
+      ["policy_ai", "policy_template", "workflow_task"].includes(c.id),
     ),
     defaultLevel: "manual",
     upgradeableToPartial: true,
@@ -274,8 +279,8 @@ const CONTROL_AUTOMATION_MAPPINGS: ControlAutomationMapping[] = [
   },
   {
     controlCategory: "vendor_management",
-    capabilities: AUTOMATION_CAPABILITIES.filter(c => 
-      ["workflow_task", "evidence_api", "monitor_drift"].includes(c.id)
+    capabilities: AUTOMATION_CAPABILITIES.filter((c) =>
+      ["workflow_task", "evidence_api", "monitor_drift"].includes(c.id),
     ),
     defaultLevel: "manual",
     upgradeableToPartial: true,
@@ -283,8 +288,8 @@ const CONTROL_AUTOMATION_MAPPINGS: ControlAutomationMapping[] = [
   },
   {
     controlCategory: "data_inventory",
-    capabilities: AUTOMATION_CAPABILITIES.filter(c => 
-      ["api_cloud", "evidence_config", "monitor_drift"].includes(c.id)
+    capabilities: AUTOMATION_CAPABILITIES.filter((c) =>
+      ["api_cloud", "evidence_config", "monitor_drift"].includes(c.id),
     ),
     defaultLevel: "manual",
     upgradeableToPartial: true,
@@ -292,8 +297,8 @@ const CONTROL_AUTOMATION_MAPPINGS: ControlAutomationMapping[] = [
   },
   {
     controlCategory: "consent_management",
-    capabilities: AUTOMATION_CAPABILITIES.filter(c => 
-      ["evidence_api", "workflow_task", "monitor_realtime"].includes(c.id)
+    capabilities: AUTOMATION_CAPABILITIES.filter((c) =>
+      ["evidence_api", "workflow_task", "monitor_realtime"].includes(c.id),
     ),
     defaultLevel: "partial",
     upgradeableToPartial: true,
@@ -301,8 +306,8 @@ const CONTROL_AUTOMATION_MAPPINGS: ControlAutomationMapping[] = [
   },
   {
     controlCategory: "privacy_rights",
-    capabilities: AUTOMATION_CAPABILITIES.filter(c => 
-      ["workflow_task", "workflow_escalation", "evidence_api"].includes(c.id)
+    capabilities: AUTOMATION_CAPABILITIES.filter((c) =>
+      ["workflow_task", "workflow_escalation", "evidence_api"].includes(c.id),
     ),
     defaultLevel: "partial",
     upgradeableToPartial: true,
@@ -317,8 +322,20 @@ const EVIDENCE_SOURCE_MAPPINGS: Record<string, EvidenceSource[]> = {
       integrationId: "okta",
       captureSchedule: "daily",
       validationRules: [
-        { ruleId: "ac-1", ruleName: "User List Freshness", ruleType: "freshness", parameters: { maxAgeDays: 1 }, failureAction: "flag" },
-        { ruleId: "ac-2", ruleName: "MFA Enabled Check", ruleType: "presence", parameters: { field: "mfaEnabled" }, failureAction: "escalate" },
+        {
+          ruleId: "ac-1",
+          ruleName: "User List Freshness",
+          ruleType: "freshness",
+          parameters: { maxAgeDays: 1 },
+          failureAction: "flag",
+        },
+        {
+          ruleId: "ac-2",
+          ruleName: "MFA Enabled Check",
+          ruleType: "presence",
+          parameters: { field: "mfaEnabled" },
+          failureAction: "escalate",
+        },
       ],
     },
     {
@@ -326,7 +343,13 @@ const EVIDENCE_SOURCE_MAPPINGS: Record<string, EvidenceSource[]> = {
       integrationId: "azure_ad",
       captureSchedule: "daily",
       validationRules: [
-        { ruleId: "ac-3", ruleName: "Role Assignment Audit", ruleType: "completeness", parameters: { requiredFields: ["userId", "role", "assignedDate"] }, failureAction: "flag" },
+        {
+          ruleId: "ac-3",
+          ruleName: "Role Assignment Audit",
+          ruleType: "completeness",
+          parameters: { requiredFields: ["userId", "role", "assignedDate"] },
+          failureAction: "flag",
+        },
       ],
     },
   ],
@@ -336,8 +359,20 @@ const EVIDENCE_SOURCE_MAPPINGS: Record<string, EvidenceSource[]> = {
       integrationId: "aws",
       captureSchedule: "daily",
       validationRules: [
-        { ruleId: "enc-1", ruleName: "Encryption at Rest", ruleType: "presence", parameters: { field: "encryptionEnabled" }, failureAction: "escalate" },
-        { ruleId: "enc-2", ruleName: "Key Rotation", ruleType: "freshness", parameters: { maxAgeDays: 90 }, failureAction: "flag" },
+        {
+          ruleId: "enc-1",
+          ruleName: "Encryption at Rest",
+          ruleType: "presence",
+          parameters: { field: "encryptionEnabled" },
+          failureAction: "escalate",
+        },
+        {
+          ruleId: "enc-2",
+          ruleName: "Key Rotation",
+          ruleType: "freshness",
+          parameters: { maxAgeDays: 90 },
+          failureAction: "flag",
+        },
       ],
     },
   ],
@@ -347,8 +382,20 @@ const EVIDENCE_SOURCE_MAPPINGS: Record<string, EvidenceSource[]> = {
       integrationId: "splunk",
       captureSchedule: "realtime",
       validationRules: [
-        { ruleId: "log-1", ruleName: "Log Completeness", ruleType: "completeness", parameters: { requiredFields: ["timestamp", "action", "user", "resource"] }, failureAction: "flag" },
-        { ruleId: "log-2", ruleName: "Retention Check", ruleType: "threshold", parameters: { minRetentionDays: 365 }, failureAction: "escalate" },
+        {
+          ruleId: "log-1",
+          ruleName: "Log Completeness",
+          ruleType: "completeness",
+          parameters: { requiredFields: ["timestamp", "action", "user", "resource"] },
+          failureAction: "flag",
+        },
+        {
+          ruleId: "log-2",
+          ruleName: "Retention Check",
+          ruleType: "threshold",
+          parameters: { minRetentionDays: 365 },
+          failureAction: "escalate",
+        },
       ],
     },
   ],
@@ -358,8 +405,20 @@ const EVIDENCE_SOURCE_MAPPINGS: Record<string, EvidenceSource[]> = {
       integrationId: "crowdstrike",
       captureSchedule: "hourly",
       validationRules: [
-        { ruleId: "vuln-1", ruleName: "Critical Vuln Check", ruleType: "threshold", parameters: { maxCritical: 0 }, failureAction: "escalate" },
-        { ruleId: "vuln-2", ruleName: "Scan Freshness", ruleType: "freshness", parameters: { maxAgeDays: 7 }, failureAction: "flag" },
+        {
+          ruleId: "vuln-1",
+          ruleName: "Critical Vuln Check",
+          ruleType: "threshold",
+          parameters: { maxCritical: 0 },
+          failureAction: "escalate",
+        },
+        {
+          ruleId: "vuln-2",
+          ruleName: "Scan Freshness",
+          ruleType: "freshness",
+          parameters: { maxAgeDays: 7 },
+          failureAction: "flag",
+        },
       ],
     },
   ],
@@ -369,8 +428,20 @@ const EVIDENCE_SOURCE_MAPPINGS: Record<string, EvidenceSource[]> = {
       integrationId: "aws",
       captureSchedule: "daily",
       validationRules: [
-        { ruleId: "dp-1", ruleName: "Backup Enabled", ruleType: "presence", parameters: { field: "backupEnabled" }, failureAction: "flag" },
-        { ruleId: "dp-2", ruleName: "DLP Policy Active", ruleType: "presence", parameters: { field: "dlpPolicyId" }, failureAction: "escalate" },
+        {
+          ruleId: "dp-1",
+          ruleName: "Backup Enabled",
+          ruleType: "presence",
+          parameters: { field: "backupEnabled" },
+          failureAction: "flag",
+        },
+        {
+          ruleId: "dp-2",
+          ruleName: "DLP Policy Active",
+          ruleType: "presence",
+          parameters: { field: "dlpPolicyId" },
+          failureAction: "escalate",
+        },
       ],
     },
   ],
@@ -380,21 +451,33 @@ const EVIDENCE_SOURCE_MAPPINGS: Record<string, EvidenceSource[]> = {
       integrationId: "servicenow",
       captureSchedule: "realtime",
       validationRules: [
-        { ruleId: "ir-1", ruleName: "Response Time SLA", ruleType: "threshold", parameters: { maxResponseHours: 4 }, failureAction: "escalate" },
-        { ruleId: "ir-2", ruleName: "Incident Documentation", ruleType: "completeness", parameters: { requiredFields: ["title", "severity", "assignee", "timeline"] }, failureAction: "flag" },
+        {
+          ruleId: "ir-1",
+          ruleName: "Response Time SLA",
+          ruleType: "threshold",
+          parameters: { maxResponseHours: 4 },
+          failureAction: "escalate",
+        },
+        {
+          ruleId: "ir-2",
+          ruleName: "Incident Documentation",
+          ruleType: "completeness",
+          parameters: { requiredFields: ["title", "severity", "assignee", "timeline"] },
+          failureAction: "flag",
+        },
       ],
     },
   ],
 };
 
 function getActiveIntegrations(): string[] {
-  return CONNECTOR_TEMPLATES
-    .filter((c: { status: string }) => c.status === "active")
-    .map((c: { id: string }) => c.id);
+  return CONNECTOR_TEMPLATES.filter((c: { status: string }) => c.status === "active").map(
+    (c: { id: string }) => c.id,
+  );
 }
 
 function inferAutomationLevel(domain: string): AutomationLevel {
-  const mapping = CONTROL_AUTOMATION_MAPPINGS.find(m => m.controlCategory === domain);
+  const mapping = CONTROL_AUTOMATION_MAPPINGS.find((m) => m.controlCategory === domain);
   return mapping?.defaultLevel || "manual";
 }
 
@@ -406,8 +489,8 @@ function getCapabilityReadiness(): Record<string, boolean> {
     if (capability.prerequisites.length === 0) {
       readiness[capability.id] = true;
     } else {
-      readiness[capability.id] = capability.prerequisites.some(prereq => 
-        activeIntegrations.includes(prereq)
+      readiness[capability.id] = capability.prerequisites.some((prereq) =>
+        activeIntegrations.includes(prereq),
       );
     }
   }
@@ -416,10 +499,10 @@ function getCapabilityReadiness(): Record<string, boolean> {
 }
 
 export async function analyzeControlAutomationPotential(
-  controlId: string
+  controlId: string,
 ): Promise<AutomationPotentialAnalysis> {
   const controls = await storage.getPrivacyControls();
-  const control = controls.find(c => c.id === controlId);
+  const control = controls.find((c) => c.id === controlId);
 
   if (!control) {
     return {
@@ -437,7 +520,7 @@ export async function analyzeControlAutomationPotential(
 
   const domain = control.domain || "general";
   const currentLevel = inferAutomationLevel(domain);
-  const mapping = CONTROL_AUTOMATION_MAPPINGS.find(m => m.controlCategory === domain);
+  const mapping = CONTROL_AUTOMATION_MAPPINGS.find((m) => m.controlCategory === domain);
 
   if (!mapping) {
     return {
@@ -463,7 +546,7 @@ export async function analyzeControlAutomationPotential(
     targetLevel = "full";
   }
 
-  const requiredCapabilities = mapping.capabilities.filter(cap => {
+  const requiredCapabilities = mapping.capabilities.filter((cap) => {
     if (targetLevel === "partial") {
       return cap.enablesLevel === "partial" || cap.enablesLevel === "full";
     }
@@ -479,23 +562,32 @@ export async function analyzeControlAutomationPotential(
     }
   }
 
-  const readyCapabilities = requiredCapabilities.filter(cap => capabilityReadiness[cap.id]);
+  const readyCapabilities = requiredCapabilities.filter((cap) => capabilityReadiness[cap.id]);
   const canUpgrade = targetLevel !== null && readyCapabilities.length > 0;
 
-  const confidenceScore = readyCapabilities.length > 0
-    ? Math.round(readyCapabilities.reduce((sum, cap) => sum + cap.confidenceScore, 0) / readyCapabilities.length)
-    : 0;
+  const confidenceScore =
+    readyCapabilities.length > 0
+      ? Math.round(
+          readyCapabilities.reduce((sum, cap) => sum + cap.confidenceScore, 0) /
+            readyCapabilities.length,
+        )
+      : 0;
 
-  const estimatedEffort: "low" | "medium" | "high" = 
-    missingPrerequisites.length === 0 ? "low" :
-    missingPrerequisites.length <= 2 ? "medium" : "high";
+  const estimatedEffort: "low" | "medium" | "high" =
+    missingPrerequisites.length === 0
+      ? "low"
+      : missingPrerequisites.length <= 2
+        ? "medium"
+        : "high";
 
   const recommendations: string[] = [];
   if (canUpgrade) {
     recommendations.push(`Control can be upgraded from ${currentLevel} to ${targetLevel}`);
   }
   if (missingPrerequisites.length > 0) {
-    recommendations.push(`Enable integrations: ${missingPrerequisites.join(", ")} to unlock full automation`);
+    recommendations.push(
+      `Enable integrations: ${missingPrerequisites.join(", ")} to unlock full automation`,
+    );
   }
   for (const cap of readyCapabilities) {
     recommendations.push(`Enable "${cap.name}" capability for automated ${cap.type}`);
@@ -515,20 +607,20 @@ export async function analyzeControlAutomationPotential(
 }
 
 export async function getAutomationUpgradePath(
-  controls?: any[]
+  controls?: any[],
 ): Promise<AutomationUpgradeRecommendation[]> {
-  const allControls = controls || await storage.getPrivacyControls();
+  const allControls = controls || (await storage.getPrivacyControls());
   const recommendations: AutomationUpgradeRecommendation[] = [];
   const capabilityReadiness = getCapabilityReadiness();
 
   for (const control of allControls) {
     const analysis = await analyzeControlAutomationPotential(control.id);
-    
+
     if (!analysis.canUpgrade || !analysis.targetLevel) continue;
 
     const capabilitiesToEnable = analysis.requiredCapabilities
-      .filter(cap => capabilityReadiness[cap.id])
-      .map(cap => cap.name);
+      .filter((cap) => capabilityReadiness[cap.id])
+      .map((cap) => cap.name);
 
     const impactScore = calculateImpactScore(control, analysis);
 
@@ -559,7 +651,7 @@ export async function getAutomationUpgradePath(
 
 function calculateImpactScore(control: any, analysis: AutomationPotentialAnalysis): number {
   let score = 0;
-  
+
   const priorityScores: Record<string, number> = {
     critical: 40,
     high: 30,
@@ -582,7 +674,7 @@ function calculateImpactScore(control: any, analysis: AutomationPotentialAnalysi
 function determinePriority(
   control: any,
   analysis: AutomationPotentialAnalysis,
-  impactScore: number
+  impactScore: number,
 ): "critical" | "high" | "medium" | "low" {
   if (control.priority === "critical" && analysis.estimatedEffort === "low") return "critical";
   if (impactScore >= 80) return "critical";
@@ -591,7 +683,10 @@ function determinePriority(
   return "low";
 }
 
-function generateImplementationSteps(control: any, analysis: AutomationPotentialAnalysis): string[] {
+function generateImplementationSteps(
+  control: any,
+  analysis: AutomationPotentialAnalysis,
+): string[] {
   const steps: string[] = [];
 
   if (analysis.missingPrerequisites.length > 0) {
@@ -647,13 +742,11 @@ export async function calculateNewAutomationRate(): Promise<{
     }
   }
 
-  const currentRate = Math.round(
-    ((breakdown.full * 100 + breakdown.partial * 50) / totalControls)
-  );
+  const currentRate = Math.round((breakdown.full * 100 + breakdown.partial * 50) / totalControls);
 
   let projectedFull = breakdown.full;
   let projectedPartial = breakdown.partial;
-  
+
   for (const control of controls) {
     const analysis = await analyzeControlAutomationPotential(control.id);
     if (analysis.canUpgrade && analysis.targetLevel) {
@@ -670,9 +763,7 @@ export async function calculateNewAutomationRate(): Promise<{
     }
   }
 
-  const projectedRate = Math.round(
-    ((projectedFull * 100 + projectedPartial * 50) / totalControls)
-  );
+  const projectedRate = Math.round((projectedFull * 100 + projectedPartial * 50) / totalControls);
 
   return {
     currentRate,
@@ -684,7 +775,7 @@ export async function calculateNewAutomationRate(): Promise<{
 
 export async function upgradeControlAutomation(
   controlId: string,
-  capabilityId: string
+  capabilityId: string,
 ): Promise<{
   success: boolean;
   newLevel: AutomationLevel | null;
@@ -702,7 +793,7 @@ export async function upgradeControlAutomation(
     };
   }
 
-  const capability = AUTOMATION_CAPABILITIES.find(c => c.id === capabilityId);
+  const capability = AUTOMATION_CAPABILITIES.find((c) => c.id === capabilityId);
   if (!capability) {
     return {
       success: false,
@@ -723,7 +814,7 @@ export async function upgradeControlAutomation(
   }
 
   const controls = await storage.getPrivacyControls();
-  const control = controls.find(c => c.id === controlId);
+  const control = controls.find((c) => c.id === controlId);
   if (!control) {
     return {
       success: false,
@@ -767,7 +858,7 @@ export function getAvailableCapabilities(): AutomationCapability[] {
 }
 
 export function getCapabilityById(capabilityId: string): AutomationCapability | undefined {
-  return AUTOMATION_CAPABILITIES.find(c => c.id === capabilityId);
+  return AUTOMATION_CAPABILITIES.find((c) => c.id === capabilityId);
 }
 
 export function getControlAutomationMappings(): ControlAutomationMapping[] {
@@ -779,30 +870,31 @@ export function getEvidenceSources(controlCategory: string): EvidenceSource[] {
 }
 
 export async function getUpgradeRecommendationsByPriority(
-  priority?: "critical" | "high" | "medium" | "low"
+  priority?: "critical" | "high" | "medium" | "low",
 ): Promise<AutomationUpgradeRecommendation[]> {
   const allRecommendations = await getAutomationUpgradePath();
-  
+
   if (!priority) {
     return allRecommendations;
   }
 
-  return allRecommendations.filter(r => r.priority === priority);
+  return allRecommendations.filter((r) => r.priority === priority);
 }
 
 export async function getQuickWins(): Promise<AutomationUpgradeRecommendation[]> {
   const recommendations = await getAutomationUpgradePath();
-  
-  return recommendations.filter(r => 
-    r.prerequisites.length === 0 && 
-    (r.priority === "critical" || r.priority === "high")
-  ).slice(0, 10);
+
+  return recommendations
+    .filter(
+      (r) => r.prerequisites.length === 0 && (r.priority === "critical" || r.priority === "high"),
+    )
+    .slice(0, 10);
 }
 
 export function getAutomationCapabilitiesByType(
-  type: AutomationCapability["type"]
+  type: AutomationCapability["type"],
 ): AutomationCapability[] {
-  return AUTOMATION_CAPABILITIES.filter(c => c.type === type);
+  return AUTOMATION_CAPABILITIES.filter((c) => c.type === type);
 }
 
 export async function calculateAutomationROI(): Promise<{
@@ -812,18 +904,18 @@ export async function calculateAutomationROI(): Promise<{
   percentageReduction: number;
 }> {
   const stats = await getAutomationStatistics();
-  
+
   const hoursPerManualControl = 4;
   const hoursPerPartialControl = 1.5;
   const hoursPerFullControl = 0.25;
 
-  const currentManualHoursPerMonth = 
-    (stats.manualControls * hoursPerManualControl) +
-    (stats.partialControls * hoursPerPartialControl) +
-    (stats.fullControls * hoursPerFullControl);
+  const currentManualHoursPerMonth =
+    stats.manualControls * hoursPerManualControl +
+    stats.partialControls * hoursPerPartialControl +
+    stats.fullControls * hoursPerFullControl;
 
   const recommendations = await getAutomationUpgradePath();
-  
+
   let projectedManual = stats.manualControls;
   let projectedPartial = stats.partialControls;
   let projectedFull = stats.fullControls;
@@ -841,15 +933,16 @@ export async function calculateAutomationROI(): Promise<{
     }
   }
 
-  const projectedManualHoursPerMonth = 
-    (projectedManual * hoursPerManualControl) +
-    (projectedPartial * hoursPerPartialControl) +
-    (projectedFull * hoursPerFullControl);
+  const projectedManualHoursPerMonth =
+    projectedManual * hoursPerManualControl +
+    projectedPartial * hoursPerPartialControl +
+    projectedFull * hoursPerFullControl;
 
   const hoursSavedPerMonth = currentManualHoursPerMonth - projectedManualHoursPerMonth;
-  const percentageReduction = currentManualHoursPerMonth > 0
-    ? Math.round((hoursSavedPerMonth / currentManualHoursPerMonth) * 100)
-    : 0;
+  const percentageReduction =
+    currentManualHoursPerMonth > 0
+      ? Math.round((hoursSavedPerMonth / currentManualHoursPerMonth) * 100)
+      : 0;
 
   return {
     currentManualHoursPerMonth: Math.round(currentManualHoursPerMonth * 10) / 10,

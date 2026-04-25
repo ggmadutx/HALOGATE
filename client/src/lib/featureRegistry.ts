@@ -1,37 +1,122 @@
 import {
-  LayoutDashboard, FileText, Database, Key, GraduationCap, FileCheck, Shield, AlertTriangle,
-  BookOpen, Workflow, Bot, Brain, Rocket, Activity, ClipboardCheck, Building2, Cookie, Target,
-  Home, FolderOpen, Scale, Cog, PieChart, Globe, Calendar, Link2, Users, HelpCircle, Compass,
-  Zap, Settings, TrendingUp, FileCode, ClipboardList, FileSearch, Gavel, Siren, ShieldCheck,
-  Lock, UserCheck, Fingerprint, MapPin, Landmark, Building, FileX, BarChart3, Laptop, Blocks,
-  ScrollText, Handshake, ScanSearch, HeartHandshake, UserCog, Coins, ImageIcon, Wallet,
-  ArrowLeftRight, Layers, Network, FlaskConical, Calculator, Award, Vote, MessageSquare,
-  ArrowUpCircle, Droplet, Gift, Eye, Radio, Cpu, CheckCircle2, Search, Mail, Route, RefreshCw,
-  Package, Bell
+  LayoutDashboard,
+  FileText,
+  Database,
+  Key,
+  GraduationCap,
+  FileCheck,
+  Shield,
+  AlertTriangle,
+  BookOpen,
+  Workflow,
+  Bot,
+  Brain,
+  Rocket,
+  Activity,
+  ClipboardCheck,
+  Building2,
+  Cookie,
+  Target,
+  Home,
+  FolderOpen,
+  Scale,
+  Cog,
+  PieChart,
+  Globe,
+  Calendar,
+  Link2,
+  Users,
+  HelpCircle,
+  Compass,
+  Zap,
+  Settings,
+  TrendingUp,
+  FileCode,
+  ClipboardList,
+  FileSearch,
+  Gavel,
+  Siren,
+  ShieldCheck,
+  Lock,
+  UserCheck,
+  Fingerprint,
+  MapPin,
+  Landmark,
+  Building,
+  FileX,
+  BarChart3,
+  Laptop,
+  Blocks,
+  ScrollText,
+  Handshake,
+  ScanSearch,
+  HeartHandshake,
+  UserCog,
+  Coins,
+  ImageIcon,
+  Wallet,
+  ArrowLeftRight,
+  Layers,
+  Network,
+  FlaskConical,
+  Calculator,
+  Award,
+  Vote,
+  MessageSquare,
+  ArrowUpCircle,
+  Droplet,
+  Gift,
+  Eye,
+  Radio,
+  Cpu,
+  CheckCircle2,
+  Search,
+  Mail,
+  Route,
+  RefreshCw,
+  Package,
+  Bell,
 } from "lucide-react";
 import type { FeatureKey } from "@shared/roleAccessMatrix";
 
-export type FeatureDomain = 
-  | "sovereign_data" 
-  | "audit_workspace" 
-  | "market_intelligence" 
+export type FeatureDomain =
+  | "sovereign_data"
+  | "audit_workspace"
+  | "market_intelligence"
   | "tprm_hub"
   | "ops_intel"
   | "system_enterprise";
 
-export type FeatureCluster = 
+export type FeatureCluster =
   // Sovereign Data Engine
-  | "data_engine" | "rights_ops" | "consent_prefs" | "privacy_design" | "transparency"
+  | "data_engine"
+  | "rights_ops"
+  | "consent_prefs"
+  | "privacy_design"
+  | "transparency"
   // Audit-Ready Workspace
-  | "evidence_management" | "audit_ops" | "controls_risk" | "cert_journeys" | "iso_artifacts" | "remediation"
+  | "evidence_management"
+  | "audit_ops"
+  | "controls_risk"
+  | "cert_journeys"
+  | "iso_artifacts"
+  | "remediation"
   // Market Access Intelligence
-  | "regulatory_mesh" | "mica_dora" | "blockchain_compliance"
+  | "regulatory_mesh"
+  | "mica_dora"
+  | "blockchain_compliance"
   // TPRM Hub
-  | "vendor_ops" | "partner_health" | "supply_chain"
+  | "vendor_ops"
+  | "partner_health"
+  | "supply_chain"
   // Operations & Intelligence
-  | "ops_center" | "griot_ai" | "ai_gov" | "reg_intel"
+  | "ops_center"
+  | "griot_ai"
+  | "ai_gov"
+  | "reg_intel"
   // System & Enterprise
-  | "enterprise_sec" | "system_admin";
+  | "enterprise_sec"
+  | "system_admin";
 
 export interface Feature {
   id: string;
@@ -65,7 +150,7 @@ export const featureRegistry: Feature[] = [
     cluster: "data_engine",
     roleKey: "data_inventory",
     keywords: ["data", "inventory", "pii", "discovery", "mapping", "scanning", "engine"],
-    new: true
+    new: true,
   },
   {
     id: "rights_ops",
@@ -77,7 +162,7 @@ export const featureRegistry: Feature[] = [
     domain: "sovereign_data",
     cluster: "rights_ops",
     roleKey: "dsar_management",
-    keywords: ["dsar", "rights", "access", "retention", "gdpr", "ccpa"]
+    keywords: ["dsar", "rights", "access", "retention", "gdpr", "ccpa"],
   },
   {
     id: "consent_hub",
@@ -89,7 +174,7 @@ export const featureRegistry: Feature[] = [
     domain: "sovereign_data",
     cluster: "consent_prefs",
     roleKey: "consent_management",
-    keywords: ["consent", "cookie", "preferences", "biometric", "opt-in"]
+    keywords: ["consent", "cookie", "preferences", "biometric", "opt-in"],
   },
   {
     id: "privacy_design",
@@ -101,7 +186,7 @@ export const featureRegistry: Feature[] = [
     domain: "sovereign_data",
     cluster: "privacy_design",
     roleKey: "privacy_design",
-    keywords: ["pia", "dpia", "design", "architecture", "linter", "privacy"]
+    keywords: ["pia", "dpia", "design", "architecture", "linter", "privacy"],
   },
   {
     id: "transparency_gateway",
@@ -113,7 +198,7 @@ export const featureRegistry: Feature[] = [
     domain: "sovereign_data",
     cluster: "transparency",
     keywords: ["public", "trust", "portal", "transparency", "gateway"],
-    new: true
+    new: true,
   },
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -130,7 +215,7 @@ export const featureRegistry: Feature[] = [
     cluster: "evidence_management",
     roleKey: "evidence_vault",
     keywords: ["evidence", "vault", "collection", "hash", "attestation", "blockchain"],
-    premium: true
+    premium: true,
   },
   {
     id: "audit_manager",
@@ -142,7 +227,7 @@ export const featureRegistry: Feature[] = [
     domain: "audit_workspace",
     cluster: "audit_ops",
     roleKey: "audit_manager",
-    keywords: ["audit", "readiness", "score", "checks", "exports", "auditor"]
+    keywords: ["audit", "readiness", "score", "checks", "exports", "auditor"],
   },
   {
     id: "controls_risk",
@@ -154,7 +239,7 @@ export const featureRegistry: Feature[] = [
     domain: "audit_workspace",
     cluster: "controls_risk",
     roleKey: "controls_library",
-    keywords: ["controls", "risk", "register", "testing", "soc2", "iso", "gdpr"]
+    keywords: ["controls", "risk", "register", "testing", "soc2", "iso", "gdpr"],
   },
   {
     id: "cert_journeys",
@@ -167,7 +252,7 @@ export const featureRegistry: Feature[] = [
     cluster: "cert_journeys",
     roleKey: "certifications",
     keywords: ["iso", "soc2", "hipaa", "certification", "readiness", "journey"],
-    premium: true
+    premium: true,
   },
   {
     id: "iso_artifacts",
@@ -180,7 +265,7 @@ export const featureRegistry: Feature[] = [
     cluster: "iso_artifacts",
     roleKey: "iso27001_gateway",
     keywords: ["soa", "iso", "27001", "clause", "mapping", "review"],
-    new: true
+    new: true,
   },
   {
     id: "remediation_hub",
@@ -192,7 +277,7 @@ export const featureRegistry: Feature[] = [
     domain: "audit_workspace",
     cluster: "remediation",
     roleKey: "gap_analysis",
-    keywords: ["remediation", "capa", "root-cause", "tasks", "fixing"]
+    keywords: ["remediation", "capa", "root-cause", "tasks", "fixing"],
   },
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -209,7 +294,7 @@ export const featureRegistry: Feature[] = [
     cluster: "regulatory_mesh",
     roleKey: "regulatory_intel",
     keywords: ["mesh", "global", "jurisdiction", "regulatory", "licensing", "filings"],
-    new: true
+    new: true,
   },
   {
     id: "mica_dora_hub",
@@ -221,7 +306,7 @@ export const featureRegistry: Feature[] = [
     domain: "market_intelligence",
     cluster: "mica_dora",
     roleKey: "mica_dora",
-    keywords: ["mica", "dora", "eu", "casp", "whitepapers", "resilience"]
+    keywords: ["mica", "dora", "eu", "casp", "whitepapers", "resilience"],
   },
   {
     id: "blockchain_compliance",
@@ -233,7 +318,7 @@ export const featureRegistry: Feature[] = [
     domain: "market_intelligence",
     cluster: "blockchain_compliance",
     roleKey: "blockchain_compliance",
-    keywords: ["blockchain", "vasp", "travel-rule", "shredding", "zk", "l2"]
+    keywords: ["blockchain", "vasp", "travel-rule", "shredding", "zk", "l2"],
   },
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -249,7 +334,7 @@ export const featureRegistry: Feature[] = [
     domain: "tprm_hub",
     cluster: "vendor_ops",
     roleKey: "vendor_management",
-    keywords: ["vendor", "supplier", "third-party", "contract", "baa", "outsourcing"]
+    keywords: ["vendor", "supplier", "third-party", "contract", "baa", "outsourcing"],
   },
   {
     id: "partner_health",
@@ -261,7 +346,7 @@ export const featureRegistry: Feature[] = [
     domain: "tprm_hub",
     cluster: "partner_health",
     keywords: ["partner", "health", "vulnerability", "risk", "security", "rating"],
-    new: true
+    new: true,
   },
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -277,18 +362,19 @@ export const featureRegistry: Feature[] = [
     domain: "ops_intel",
     cluster: "ops_center",
     keywords: ["operations", "command", "center", "action", "dispatcher", "automation"],
-    new: true
+    new: true,
   },
   {
     id: "griot_ai",
     title: "Griot: The Living Archive",
     shortTitle: "Griot",
-    description: "Sovereign AI memory and context-aware conversational assistant for compliance automation",
+    description:
+      "Sovereign AI memory and context-aware conversational assistant for compliance automation",
     url: "/ops/griot",
     icon: Bot,
     domain: "ops_intel",
     cluster: "griot_ai",
-    keywords: ["assistant", "chat", "griot", "ai", "copilot", "memory", "archive"]
+    keywords: ["assistant", "chat", "griot", "ai", "copilot", "memory", "archive"],
   },
   {
     id: "ai_governance",
@@ -300,7 +386,7 @@ export const featureRegistry: Feature[] = [
     domain: "ops_intel",
     cluster: "ai_gov",
     roleKey: "compliance_frameworks",
-    keywords: ["ai", "act", "governance", "verification", "risk"]
+    keywords: ["ai", "act", "governance", "verification", "risk"],
   },
   {
     id: "reg_intel",
@@ -312,7 +398,7 @@ export const featureRegistry: Feature[] = [
     domain: "ops_intel",
     cluster: "reg_intel",
     roleKey: "regulatory_intel",
-    keywords: ["intel", "monitoring", "regulatory", "updates", "predictions"]
+    keywords: ["intel", "monitoring", "regulatory", "updates", "predictions"],
   },
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -328,7 +414,7 @@ export const featureRegistry: Feature[] = [
     domain: "system_enterprise",
     cluster: "enterprise_sec",
     roleKey: "technical_security",
-    keywords: ["enterprise", "sox", "bcdr", "change", "physical", "security"]
+    keywords: ["enterprise", "sox", "bcdr", "change", "physical", "security"],
   },
   {
     id: "system_admin",
@@ -340,7 +426,7 @@ export const featureRegistry: Feature[] = [
     domain: "system_enterprise",
     cluster: "system_admin",
     roleKey: "system_settings",
-    keywords: ["iam", "billing", "settings", "admin", "roles"]
+    keywords: ["iam", "billing", "settings", "admin", "roles"],
   },
   {
     id: "incident_hub",
@@ -352,48 +438,51 @@ export const featureRegistry: Feature[] = [
     domain: "system_enterprise",
     cluster: "enterprise_sec",
     roleKey: "incident_management",
-    keywords: ["incident", "breach", "response", "siren"]
-  }
+    keywords: ["incident", "breach", "response", "siren"],
+  },
 ];
 
 // Domain metadata
-export const domainMeta: Record<FeatureDomain, { title: string; description: string; icon: any; color: string }> = {
+export const domainMeta: Record<
+  FeatureDomain,
+  { title: string; description: string; icon: any; color: string }
+> = {
   sovereign_data: {
     title: "Sovereign Data Engine",
     description: "Integrated data inventory, discovery, and rights operations",
     icon: Database,
-    color: "blue"
+    color: "blue",
   },
   audit_workspace: {
     title: "Audit-Ready Workspace",
     description: "Relational evidence graph and certification automation",
     icon: Gavel,
-    color: "emerald"
+    color: "emerald",
   },
   market_intelligence: {
     title: "Market Access Intelligence",
     description: "Unified regulatory mesh and global compliance bridge",
     icon: Globe,
-    color: "cyan"
+    color: "cyan",
   },
   tprm_hub: {
     title: "Third-Party Risk Hub",
     description: "Partner health scoring and supply chain compliance",
     icon: Building2,
-    color: "amber"
+    color: "amber",
   },
   ops_intel: {
     title: "Operations & Intelligence",
     description: "AI-driven automation, Griot Copilot, and regulatory intel",
     icon: Cpu,
-    color: "purple"
+    color: "purple",
   },
   system_enterprise: {
     title: "System & Enterprise",
     description: "Core infrastructure, IAM, and enterprise security controls",
     icon: Settings,
-    color: "slate"
-  }
+    color: "slate",
+  },
 };
 
 // Cluster metadata
@@ -426,32 +515,33 @@ export const clusterMeta: Record<FeatureCluster, { title: string; domain: Featur
   reg_intel: { title: "Regulatory Intel", domain: "ops_intel" },
   // System & Enterprise
   enterprise_sec: { title: "Enterprise Security", domain: "system_enterprise" },
-  system_admin: { title: "System Administration", domain: "system_enterprise" }
+  system_admin: { title: "System Administration", domain: "system_enterprise" },
 };
 
 // Helper functions
 export function getFeaturesByDomain(domain: FeatureDomain): Feature[] {
-  return featureRegistry.filter(f => f.domain === domain);
+  return featureRegistry.filter((f) => f.domain === domain);
 }
 
 export function getFeaturesByCluster(cluster: FeatureCluster): Feature[] {
-  return featureRegistry.filter(f => f.cluster === cluster);
+  return featureRegistry.filter((f) => f.cluster === cluster);
 }
 
 export function searchFeatures(query: string): Feature[] {
   const q = query.toLowerCase();
-  return featureRegistry.filter(f => 
-    f.title.toLowerCase().includes(q) ||
-    f.shortTitle.toLowerCase().includes(q) ||
-    f.description.toLowerCase().includes(q) ||
-    f.keywords.some(k => k.includes(q))
+  return featureRegistry.filter(
+    (f) =>
+      f.title.toLowerCase().includes(q) ||
+      f.shortTitle.toLowerCase().includes(q) ||
+      f.description.toLowerCase().includes(q) ||
+      f.keywords.some((k) => k.includes(q)),
   );
 }
 
 export function getNewFeatures(): Feature[] {
-  return featureRegistry.filter(f => f.new);
+  return featureRegistry.filter((f) => f.new);
 }
 
 export function getPremiumFeatures(): Feature[] {
-  return featureRegistry.filter(f => f.premium);
+  return featureRegistry.filter((f) => f.premium);
 }

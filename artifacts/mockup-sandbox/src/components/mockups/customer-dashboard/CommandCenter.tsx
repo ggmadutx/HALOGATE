@@ -34,7 +34,9 @@ export function CommandCenter() {
         </nav>
         <div className="p-3 border-t border-white/5">
           <div className="flex items-center gap-2 px-2 py-1.5">
-            <div className="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center text-xs font-bold text-emerald-400">A</div>
+            <div className="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center text-xs font-bold text-emerald-400">
+              A
+            </div>
             <div className="text-xs text-slate-400">Acme Corp</div>
           </div>
         </div>
@@ -47,8 +49,8 @@ export function CommandCenter() {
           <div className="flex items-center gap-3 px-4 py-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20">
             <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
             <span className="text-sm text-amber-200">
-              <span className="font-semibold">MICA deadline in 47 days.</span>{" "}
-              3 evidence items need your attention before the audit window opens.
+              <span className="font-semibold">MICA deadline in 47 days.</span> 3 evidence items need
+              your attention before the audit window opens.
             </span>
             <button className="ml-auto text-xs text-amber-400 font-medium hover:text-amber-300 whitespace-nowrap">
               View items →
@@ -64,7 +66,10 @@ export function CommandCenter() {
             { label: "Evidence Gaps", value: "7", color: "text-rose-400", trend: "+1" },
             { label: "Corridors Active", value: "3/4", color: "text-violet-400", trend: "" },
           ].map(({ label, value, color, trend }) => (
-            <div key={label} className="bg-white/[0.03] border border-white/5 rounded-lg px-4 py-2.5 flex items-center justify-between">
+            <div
+              key={label}
+              className="bg-white/[0.03] border border-white/5 rounded-lg px-4 py-2.5 flex items-center justify-between"
+            >
               <div>
                 <div className="text-xs text-slate-500 mb-0.5">{label}</div>
                 <div className={`text-xl font-bold ${color}`}>{value}</div>
@@ -93,19 +98,41 @@ export function CommandCenter() {
             <div className="flex-1 px-5 py-4 space-y-4 overflow-auto">
               <p className="text-sm text-slate-300 leading-relaxed">
                 Good morning. Your MICA compliance posture is{" "}
-                <span className="text-emerald-400 font-medium">stable at 84%</span>. The EU-Africa corridor opened yesterday with no incidents.
+                <span className="text-emerald-400 font-medium">stable at 84%</span>. The EU-Africa
+                corridor opened yesterday with no incidents.
               </p>
               <div className="space-y-2">
-                <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Today's priorities</div>
+                <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  Today's priorities
+                </div>
                 {[
-                  { label: "Review AML transaction report — flagged 2 patterns", tag: "Compliance", urgent: true },
-                  { label: "Upload Q1 evidence pack for SOC 2 audit window", tag: "Evidence", urgent: false },
-                  { label: "FATF Travel Rule update affects US-EU corridor", tag: "Regulatory", urgent: false },
+                  {
+                    label: "Review AML transaction report — flagged 2 patterns",
+                    tag: "Compliance",
+                    urgent: true,
+                  },
+                  {
+                    label: "Upload Q1 evidence pack for SOC 2 audit window",
+                    tag: "Evidence",
+                    urgent: false,
+                  },
+                  {
+                    label: "FATF Travel Rule update affects US-EU corridor",
+                    tag: "Regulatory",
+                    urgent: false,
+                  },
                 ].map(({ label, tag, urgent }) => (
-                  <div key={label} className="flex items-start gap-3 p-3 rounded-lg bg-white/[0.03] border border-white/5">
-                    <div className={`w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0 ${urgent ? "bg-rose-400" : "bg-slate-600"}`} />
+                  <div
+                    key={label}
+                    className="flex items-start gap-3 p-3 rounded-lg bg-white/[0.03] border border-white/5"
+                  >
+                    <div
+                      className={`w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0 ${urgent ? "bg-rose-400" : "bg-slate-600"}`}
+                    />
                     <span className="text-sm text-slate-300 flex-1">{label}</span>
-                    <span className="text-xs text-slate-600 bg-white/5 px-2 py-0.5 rounded-full">{tag}</span>
+                    <span className="text-xs text-slate-600 bg-white/5 px-2 py-0.5 rounded-full">
+                      {tag}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -115,7 +142,9 @@ export function CommandCenter() {
                   placeholder="Ask Griot anything..."
                   readOnly
                 />
-                <button className="px-4 py-2 bg-violet-600 rounded-lg text-sm font-medium hover:bg-violet-500">Ask</button>
+                <button className="px-4 py-2 bg-violet-600 rounded-lg text-sm font-medium hover:bg-violet-500">
+                  Ask
+                </button>
               </div>
             </div>
           </div>
@@ -126,7 +155,9 @@ export function CommandCenter() {
             <div className="bg-white/[0.03] border border-white/5 rounded-xl flex-shrink-0">
               <div className="px-4 py-3 border-b border-white/5 flex items-center justify-between">
                 <span className="text-sm font-semibold text-slate-200">Action Items</span>
-                <span className="text-xs text-rose-400 bg-rose-400/10 px-2 py-0.5 rounded-full">5 due</span>
+                <span className="text-xs text-rose-400 bg-rose-400/10 px-2 py-0.5 rounded-full">
+                  5 due
+                </span>
               </div>
               <div className="px-4 py-3 space-y-2">
                 {[
@@ -159,10 +190,15 @@ export function CommandCenter() {
                   <div key={name}>
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-xs text-slate-300">{name}</span>
-                      <span className="text-xs text-slate-500">{status} · {pct}%</span>
+                      <span className="text-xs text-slate-500">
+                        {status} · {pct}%
+                      </span>
                     </div>
                     <div className="h-1.5 bg-white/5 rounded-full">
-                      <div className={`h-full ${color} rounded-full`} style={{ width: `${pct}%` }} />
+                      <div
+                        className={`h-full ${color} rounded-full`}
+                        style={{ width: `${pct}%` }}
+                      />
                     </div>
                   </div>
                 ))}

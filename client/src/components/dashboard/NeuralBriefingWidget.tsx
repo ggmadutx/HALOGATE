@@ -1,11 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { 
-  MessageSquare, 
-  ArrowRight, 
-  ChevronRight, 
-  Terminal,
-  AlertCircle
-} from "lucide-react";
+import { MessageSquare, ArrowRight, ChevronRight, Terminal, AlertCircle } from "lucide-react";
 import { GriotIcon } from "@/components/icons/GriotIcon";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -17,14 +11,18 @@ import { useLocation } from "wouter";
 
 /**
  * NeuralBriefingWidget
- * 
+ *
  * The platform's flagship AI surface: The Griot Morning Brief.
  * Presents synthesized narratives with premium aesthetics (glassmorphism/gradients).
  */
 export function NeuralBriefingWidget() {
   const [, setLocation] = useLocation();
-  
-  const { data: briefing, isLoading, error } = useQuery<NeuralBriefing>({
+
+  const {
+    data: briefing,
+    isLoading,
+    error,
+  } = useQuery<NeuralBriefing>({
     queryKey: ["/api/neural-briefings/latest"],
   });
 
@@ -53,7 +51,9 @@ export function NeuralBriefingWidget() {
         <CardContent className="flex flex-col items-center justify-center py-10 text-center">
           <AlertCircle className="h-10 w-10 text-muted-foreground mb-4 opacity-20" />
           <p className="text-sm text-muted-foreground">Neural sync in progress...</p>
-          <p className="text-xs text-muted-foreground/60 mt-1">Briefing will be available shortly.</p>
+          <p className="text-xs text-muted-foreground/60 mt-1">
+            Briefing will be available shortly.
+          </p>
         </CardContent>
       </Card>
     );
@@ -80,7 +80,10 @@ export function NeuralBriefingWidget() {
               Neural Briefing
             </CardTitle>
           </div>
-          <Badge variant="outline" className="bg-indigo-500/10 border-indigo-500/30 text-indigo-300 backdrop-blur-md">
+          <Badge
+            variant="outline"
+            className="bg-indigo-500/10 border-indigo-500/30 text-indigo-300 backdrop-blur-md"
+          >
             Griot v2.4
           </Badge>
         </div>
@@ -90,7 +93,7 @@ export function NeuralBriefingWidget() {
         <h3 className="text-2xl font-semibold text-indigo-100 leading-tight mb-4 group-hover:text-white transition-colors">
           {briefing.headline}
         </h3>
-        
+
         <div className="prose prose-sm prose-invert max-w-none">
           <p className="text-slate-300 leading-relaxed text-base line-clamp-4 group-hover:line-clamp-none transition-all duration-500">
             {briefing.narrative}
@@ -101,7 +104,7 @@ export function NeuralBriefingWidget() {
         {briefing.actionItems && (briefing.actionItems as any[]).length > 0 && (
           <div className="mt-6 space-y-2">
             {(briefing.actionItems as any[]).slice(0, 2).map((item, idx) => (
-              <div 
+              <div
                 key={idx}
                 className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors cursor-pointer"
               >
@@ -117,8 +120,8 @@ export function NeuralBriefingWidget() {
           <div className="text-xs text-slate-500 font-mono">
             SYNC_TIME: {new Date(briefing.createdAt).toLocaleTimeString()}
           </div>
-          <Button 
-            variant="link" 
+          <Button
+            variant="link"
             className="text-indigo-400 hover:text-indigo-300 p-0 h-auto group/btn flex items-center gap-2"
             onClick={() => setLocation("/regulatory-intelligence")}
           >

@@ -13,12 +13,9 @@ import {
   subProcessorChangeHistory,
   SUBPROCESSOR_NOTICE_REQUIREMENTS,
   type SubProcessor,
-  type SubProcessorChange
+  type SubProcessorChange,
 } from "../compliance-data/subprocessor-registry";
-import {
-  subprocessorSubscriptions,
-  subprocessorObjections,
-} from "@shared/schema";
+import { subprocessorSubscriptions, subprocessorObjections } from "@shared/schema";
 import { asyncHandler } from "../asyncHandler";
 import { isAuthenticated } from "../replit_integrations/auth";
 
@@ -36,7 +33,7 @@ router.get("/subprocessors", (req, res) => {
       lastUpdated: new Date().toISOString(),
       totalCount: active.length,
       noticeRequirements: SUBPROCESSOR_NOTICE_REQUIREMENTS,
-      subProcessors: active.map(sp => ({
+      subProcessors: active.map((sp) => ({
         name: sp.name,
         description: sp.description,
         category: sp.category,
@@ -47,8 +44,8 @@ router.get("/subprocessors", (req, res) => {
         addedDate: sp.addedDate,
         effectiveDate: sp.effectiveDate,
         privacyPolicyLink: sp.privacyPolicyLink,
-        dpaLink: sp.dpaLink
-      }))
+        dpaLink: sp.dpaLink,
+      })),
     });
   } catch (error) {
     logger.error("[Sub-Processor Registry] Error fetching sub-processors:", error);
@@ -68,7 +65,7 @@ router.get("/subprocessors/category/:category", (req, res) => {
     res.json({
       category,
       count: filtered.length,
-      subProcessors: filtered
+      subProcessors: filtered,
     });
   } catch (error) {
     logger.error("[Sub-Processor Registry] Error fetching by category:", error);
@@ -83,10 +80,10 @@ router.get("/subprocessors/category/:category", (req, res) => {
 router.get("/subprocessors/changes", (req, res) => {
   try {
     res.json({
-      changeHistory: subProcessorChangeHistory.sort((a, b) =>
-        new Date(b.changeDate).getTime() - new Date(a.changeDate).getTime()
+      changeHistory: subProcessorChangeHistory.sort(
+        (a, b) => new Date(b.changeDate).getTime() - new Date(a.changeDate).getTime(),
       ),
-      noticeRequirements: SUBPROCESSOR_NOTICE_REQUIREMENTS
+      noticeRequirements: SUBPROCESSOR_NOTICE_REQUIREMENTS,
     });
   } catch (error) {
     logger.error("[Sub-Processor Registry] Error fetching change history:", error);
@@ -98,74 +95,85 @@ router.get("/subprocessors/changes", (req, res) => {
  * POST /api/legal/subprocessors/subscribe
  * Subscribe to sub-processor change notifications
  */
-router.post("/subprocessors/subscribe", isAuthenticated, asyncHandler(async (req, res) => {
-  try {
-    const { email } = req.body;
-    const user = req.user as any;
-    const orgId = user?.claims?.org_id ?? null;
+router.post(
+  "/subprocessors/subscribe",
+  isAuthenticated,
+  asyncHandler(async (req, res) => {
+    try {
+      const { email } = req.body;
+      const user = req.user as any;
+      const orgId = user?.claims?.org_id ?? null;
 
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return res.status(400).json({ error: "Valid email address required" });
-    }
-
-    await db.insert(subprocessorSubscriptions).values({ email, organizationId: orgId });
-    logger.info(`[Sub-Processor Registry] New subscription: ${email} (org: ${orgId})`);
-
-    res.json({
-      success: true,
-      message: "Successfully subscribed to sub-processor change notifications",
-      email,
-      noticeRequirements: {
-        advanceNoticeDays: 30,
-        objectionPeriodDays: 14
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).json({ error: "Valid email address required" });
       }
-    });
-  } catch (error) {
-    logger.error("[Sub-Processor Registry] Error subscribing:", error);
-    res.status(500).json({ error: "Failed to subscribe to notifications" });
-  }
-}));
+
+      await db.insert(subprocessorSubscriptions).values({ email, organizationId: orgId });
+      logger.info(`[Sub-Processor Registry] New subscription: ${email} (org: ${orgId})`);
+
+      res.json({
+        success: true,
+        message: "Successfully subscribed to sub-processor change notifications",
+        email,
+        noticeRequirements: {
+          advanceNoticeDays: 30,
+          objectionPeriodDays: 14,
+        },
+      });
+    } catch (error) {
+      logger.error("[Sub-Processor Registry] Error subscribing:", error);
+      res.status(500).json({ error: "Failed to subscribe to notifications" });
+    }
+  }),
+);
 
 /**
  * POST /api/legal/subprocessors/object
  * Submit objection to new sub-processor
  */
-router.post("/subprocessors/object", isAuthenticated, asyncHandler(async (req, res) => {
-  try {
-    const { subProcessorId, objectionReason, contactEmail } = req.body;
-    const user = req.user as any;
-    const organizationId = user?.claims?.org_id;
+router.post(
+  "/subprocessors/object",
+  isAuthenticated,
+  asyncHandler(async (req, res) => {
+    try {
+      const { subProcessorId, objectionReason, contactEmail } = req.body;
+      const user = req.user as any;
+      const organizationId = user?.claims?.org_id;
 
-    if (!organizationId || !subProcessorId || !objectionReason || !contactEmail) {
-      return res.status(400).json({
-        error: "Sub-processor ID, objection reason, and contact email required"
+      if (!organizationId || !subProcessorId || !objectionReason || !contactEmail) {
+        return res.status(400).json({
+          error: "Sub-processor ID, objection reason, and contact email required",
+        });
+      }
+
+      const objectionRef = `OBJ-${Date.now()}`;
+      await db.insert(subprocessorObjections).values({
+        organizationId,
+        subProcessorId,
+        objectionReason,
+        contactEmail,
+        objectionRef,
       });
+      logger.info(
+        `[Sub-Processor Registry] Objection received from org ${organizationId} for ${subProcessorId}`,
+      );
+
+      res.json({
+        success: true,
+        message:
+          "Your objection has been received and will be reviewed by our legal team within 2 business days",
+        objectionId: objectionRef,
+        nextSteps: [
+          "Our legal team will contact you within 2 business days",
+          "If we cannot resolve your concerns, you may terminate affected services without penalty",
+          "You will receive written confirmation of resolution or termination options",
+        ],
+      });
+    } catch (error) {
+      logger.error("[Sub-Processor Registry] Error submitting objection:", error);
+      res.status(500).json({ error: "Failed to submit objection" });
     }
-
-    const objectionRef = `OBJ-${Date.now()}`;
-    await db.insert(subprocessorObjections).values({
-      organizationId,
-      subProcessorId,
-      objectionReason,
-      contactEmail,
-      objectionRef,
-    });
-    logger.info(`[Sub-Processor Registry] Objection received from org ${organizationId} for ${subProcessorId}`);
-
-    res.json({
-      success: true,
-      message: "Your objection has been received and will be reviewed by our legal team within 2 business days",
-      objectionId: objectionRef,
-      nextSteps: [
-        "Our legal team will contact you within 2 business days",
-        "If we cannot resolve your concerns, you may terminate affected services without penalty",
-        "You will receive written confirmation of resolution or termination options"
-      ]
-    });
-  } catch (error) {
-    logger.error("[Sub-Processor Registry] Error submitting objection:", error);
-    res.status(500).json({ error: "Failed to submit objection" });
-  }
-}));
+  }),
+);
 
 export default router;

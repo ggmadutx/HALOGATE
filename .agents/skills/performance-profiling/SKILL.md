@@ -1,9 +1,11 @@
 # Performance Profiling Skill
 
 ## When to Use
+
 Activate when the user reports slowness, asks to optimize performance, or when building features that handle large data sets. Also use proactively when adding complex queries, large page components, or heavy data processing.
 
 ## Project Context
+
 - **Frontend**: React + Vite, 419 page files, heavy component tree
 - **Backend**: Express.js + PostgreSQL (Drizzle ORM)
 - **Caching**: Redis-based cache layer with TTL-based invalidation
@@ -13,12 +15,14 @@ Activate when the user reports slowness, asks to optimize performance, or when b
 ## Frontend Performance
 
 ### Bundle Analysis
+
 ```bash
 # Analyze Vite bundle size
 npx vite-bundle-visualizer
 ```
 
 ### Code Splitting & Lazy Loading
+
 ```tsx
 // Lazy load heavy pages — critical for 419 pages
 const TokenLaunchCompliance = lazy(() => import("@/pages/blockchain/TokenLaunchCompliance"));
@@ -27,13 +31,14 @@ const HealthcareGovernance = lazy(() => import("@/pages/healthcare/HealthcareGov
 // Wrap lazy components in Suspense
 <Suspense fallback={<PageSkeleton />}>
   <Route path="/token-launch" component={TokenLaunchCompliance} />
-</Suspense>
+</Suspense>;
 ```
 
 ### React Performance Patterns
+
 ```tsx
 // Memoize expensive computations
-const filteredItems = useMemo(() => 
+const filteredItems = useMemo(() =>
   items.filter(item => matchesSearch(item, searchQuery)),
   [items, searchQuery]
 );
@@ -54,12 +59,13 @@ const ControlRow = memo(({ control }: { control: Control }) => (
 ```
 
 ### TanStack Query Optimization
+
 ```tsx
 // Set appropriate stale times to reduce refetches
 useQuery({
   queryKey: ["/api/controls"],
-  staleTime: 5 * 60 * 1000,    // 5 min before considered stale
-  gcTime: 30 * 60 * 1000,      // 30 min garbage collection
+  staleTime: 5 * 60 * 1000, // 5 min before considered stale
+  gcTime: 30 * 60 * 1000, // 30 min garbage collection
 });
 
 // Prefetch data for likely navigation targets
@@ -76,12 +82,14 @@ useQuery({
 ```
 
 ### Image Optimization
+
 - Use WebP format where possible
 - Set explicit `width` and `height` to prevent layout shift
 - Lazy load images below the fold: `loading="lazy"`
 - Use appropriate sizes — don't serve 2000px images in 200px containers
 
 ### CSS Performance
+
 - Avoid deeply nested Tailwind `group-hover:` chains (generates large CSS)
 - Use `will-change` sparingly and only on elements that actually animate
 - Minimize layout thrashing — batch DOM reads and writes
@@ -89,16 +97,21 @@ useQuery({
 ## Backend Performance
 
 ### Database Query Optimization
+
 ```typescript
 // Add indexes for frequently filtered columns
 // In schema:
-export const privacyControls = pgTable("privacy_controls", {
-  // ...columns
-}, (table) => ({
-  orgIdIdx: index("privacy_controls_org_id_idx").on(table.orgId),
-  frameworkIdx: index("privacy_controls_framework_idx").on(table.framework),
-  statusIdx: index("privacy_controls_status_idx").on(table.status),
-}));
+export const privacyControls = pgTable(
+  "privacy_controls",
+  {
+    // ...columns
+  },
+  (table) => ({
+    orgIdIdx: index("privacy_controls_org_id_idx").on(table.orgId),
+    frameworkIdx: index("privacy_controls_framework_idx").on(table.framework),
+    statusIdx: index("privacy_controls_status_idx").on(table.status),
+  }),
+);
 
 // Use SELECT only needed columns (not SELECT *)
 const controls = await db
@@ -123,6 +136,7 @@ const [{ count }] = await db
 ```
 
 ### Caching Strategy
+
 ```typescript
 // Cache hierarchy (already implemented):
 // 1. Redis cache (TTL-based, per org)
@@ -140,6 +154,7 @@ await cacheService.deletePattern(`compliance:*:${orgId}`);
 ```
 
 ### API Response Optimization
+
 ```typescript
 // Compress responses
 import compression from "compression";
@@ -162,6 +177,7 @@ app.use(compression());
 ```
 
 ### Slow Query Detection
+
 ```typescript
 // Log queries taking >500ms
 const start = Date.now();
@@ -173,17 +189,19 @@ if (duration > 500) {
 ```
 
 ## Performance Budgets
-| Metric | Target | Critical |
-|--------|--------|----------|
-| First Contentful Paint | <1.5s | >3s |
-| Time to Interactive | <3s | >5s |
-| API response (cached) | <50ms | >200ms |
-| API response (uncached) | <200ms | >1s |
-| Database query | <100ms | >500ms |
-| Bundle size (initial) | <500KB | >1MB |
-| Page component size | <50KB | >100KB |
+
+| Metric                  | Target | Critical |
+| ----------------------- | ------ | -------- |
+| First Contentful Paint  | <1.5s  | >3s      |
+| Time to Interactive     | <3s    | >5s      |
+| API response (cached)   | <50ms  | >200ms   |
+| API response (uncached) | <200ms | >1s      |
+| Database query          | <100ms | >500ms   |
+| Bundle size (initial)   | <500KB | >1MB     |
+| Page component size     | <50KB  | >100KB   |
 
 ## Profiling Process
+
 1. Identify the slow page/endpoint from user report or logs
 2. Check backend: is the query slow? (look at cache hit rate and query time logs)
 3. Check frontend: is the component heavy? (React DevTools Profiler)

@@ -18,6 +18,7 @@ This document establishes Halogate's security awareness training program to ensu
 ## Scope
 
 Applies to:
+
 - All employees (full-time, part-time, contractors)
 - Third-party personnel with system access
 - New hires during onboarding
@@ -27,23 +28,25 @@ Applies to:
 
 ## Training Requirements Matrix
 
-| Role | Initial Training | Annual Refresh | Specialized Training |
-|------|------------------|----------------|---------------------|
-| All Staff | Required (Day 1) | Required | Role-specific |
-| Developers | Required | Required | Secure coding, OWASP |
-| Administrators | Required | Required | Privileged access, incident response |
-| Customer Support | Required | Required | Social engineering, data handling |
-| Leadership | Required | Required | Risk management, compliance |
+| Role             | Initial Training | Annual Refresh | Specialized Training                 |
+| ---------------- | ---------------- | -------------- | ------------------------------------ |
+| All Staff        | Required (Day 1) | Required       | Role-specific                        |
+| Developers       | Required         | Required       | Secure coding, OWASP                 |
+| Administrators   | Required         | Required       | Privileged access, incident response |
+| Customer Support | Required         | Required       | Social engineering, data handling    |
+| Leadership       | Required         | Required       | Risk management, compliance          |
 
 ---
 
 ## Training Curriculum
 
 ### Module 1: Security Fundamentals (All Staff)
+
 **Duration:** 45 minutes
 **Frequency:** Onboarding + Annual
 
 **Topics:**
+
 1. Information security principles (CIA triad)
 2. Halogate security policies overview
 3. Acceptable use policy
@@ -56,10 +59,12 @@ Applies to:
 ---
 
 ### Module 2: Phishing & Social Engineering (All Staff)
+
 **Duration:** 30 minutes
 **Frequency:** Onboarding + Quarterly simulations
 
 **Topics:**
+
 1. Recognizing phishing emails
 2. Spear phishing and whaling attacks
 3. Voice phishing (vishing)
@@ -67,6 +72,7 @@ Applies to:
 5. Reporting suspicious communications
 
 **Practical Component:**
+
 - Quarterly phishing simulations via email
 - Click rate tracking and follow-up training for failures
 - Target: <5% click rate organization-wide
@@ -74,10 +80,12 @@ Applies to:
 ---
 
 ### Module 3: Data Protection & Privacy (All Staff)
+
 **Duration:** 30 minutes
 **Frequency:** Onboarding + Annual
 
 **Topics:**
+
 1. Data classification (Public, Internal, Confidential, Restricted)
 2. Handling customer data
 3. GDPR and privacy principles
@@ -90,10 +98,12 @@ Applies to:
 ---
 
 ### Module 4: Secure Development (Developers Only)
+
 **Duration:** 2 hours
 **Frequency:** Onboarding + Annual
 
 **Topics:**
+
 1. OWASP Top 10 vulnerabilities
 2. Secure coding practices
 3. Input validation and output encoding
@@ -108,10 +118,12 @@ Applies to:
 ---
 
 ### Module 5: Privileged Access Security (Administrators Only)
+
 **Duration:** 1 hour
 **Frequency:** Onboarding + Annual
 
 **Topics:**
+
 1. Principle of least privilege
 2. Privileged account management
 3. Session logging and monitoring
@@ -124,16 +136,19 @@ Applies to:
 ---
 
 ### Module 6: Incident Response (All Staff - Role-Specific Depth)
+
 **Duration:** 30 minutes (All) / 2 hours (Response Team)
 **Frequency:** Onboarding + Annual
 
 **Topics - All Staff:**
+
 1. What constitutes a security incident
 2. How to report incidents
 3. Preservation of evidence
 4. Communication protocols
 
 **Topics - Response Team:**
+
 1. Incident classification and severity
 2. Containment procedures
 3. Evidence collection
@@ -145,14 +160,16 @@ Applies to:
 ## Training Delivery Methods
 
 ### Primary Methods
-| Method | Use Case | Tracking |
-|--------|----------|----------|
-| Self-paced online modules | Core curriculum | LMS completion records |
-| Live virtual sessions | Interactive topics, Q&A | Attendance log |
-| Hands-on workshops | Secure coding, incident response | Participation records |
-| Phishing simulations | Social engineering awareness | Click rate metrics |
+
+| Method                    | Use Case                         | Tracking               |
+| ------------------------- | -------------------------------- | ---------------------- |
+| Self-paced online modules | Core curriculum                  | LMS completion records |
+| Live virtual sessions     | Interactive topics, Q&A          | Attendance log         |
+| Hands-on workshops        | Secure coding, incident response | Participation records  |
+| Phishing simulations      | Social engineering awareness     | Click rate metrics     |
 
 ### Training Platforms
+
 - **LMS:** Internal documentation + tracked acknowledgments
 - **Phishing Simulation:** (To be implemented - options: KnowBe4, Proofpoint, or manual campaigns)
 - **Code Training:** Internal workshops + external resources (OWASP, Secure Code Warrior)
@@ -162,29 +179,33 @@ Applies to:
 ## Training Schedule
 
 ### New Hire Onboarding (Week 1)
-| Day | Training | Duration |
-|-----|----------|----------|
-| Day 1 | Security Fundamentals (Module 1) | 45 min |
-| Day 1 | Policy acknowledgment signing | 15 min |
-| Day 2 | Data Protection & Privacy (Module 3) | 30 min |
-| Day 3 | Phishing & Social Engineering (Module 2) | 30 min |
-| Day 3-5 | Role-specific modules (as applicable) | 1-2 hours |
+
+| Day     | Training                                 | Duration  |
+| ------- | ---------------------------------------- | --------- |
+| Day 1   | Security Fundamentals (Module 1)         | 45 min    |
+| Day 1   | Policy acknowledgment signing            | 15 min    |
+| Day 2   | Data Protection & Privacy (Module 3)     | 30 min    |
+| Day 3   | Phishing & Social Engineering (Module 2) | 30 min    |
+| Day 3-5 | Role-specific modules (as applicable)    | 1-2 hours |
 
 ### Annual Refresh Calendar
-| Quarter | Activity |
-|---------|----------|
+
+| Quarter      | Activity                                      |
+| ------------ | --------------------------------------------- |
 | Q1 (January) | Annual security awareness refresh (all staff) |
-| Q1-Q4 | Quarterly phishing simulations |
-| Q2 (April) | Secure development refresh (developers) |
-| Q3 (July) | Incident response tabletop exercise |
-| Q4 (October) | Privacy and data protection refresh |
+| Q1-Q4        | Quarterly phishing simulations                |
+| Q2 (April)   | Secure development refresh (developers)       |
+| Q3 (July)    | Incident response tabletop exercise           |
+| Q4 (October) | Privacy and data protection refresh           |
 
 ---
 
 ## Completion Tracking
 
 ### Individual Records
+
 Each employee record includes:
+
 - Training modules completed
 - Completion dates
 - Assessment scores
@@ -192,29 +213,33 @@ Each employee record includes:
 - Acknowledgments signed
 
 ### Compliance Metrics
-| Metric | Target | Measurement |
-|--------|--------|-------------|
-| New hire training completion | 100% within 7 days | LMS tracking |
-| Annual refresh completion | 100% by January 31 | LMS tracking |
-| Assessment pass rate | >95% | Quiz scores |
-| Phishing simulation click rate | <5% | Simulation platform |
-| Policy acknowledgment rate | 100% | Signed records |
+
+| Metric                         | Target             | Measurement         |
+| ------------------------------ | ------------------ | ------------------- |
+| New hire training completion   | 100% within 7 days | LMS tracking        |
+| Annual refresh completion      | 100% by January 31 | LMS tracking        |
+| Assessment pass rate           | >95%               | Quiz scores         |
+| Phishing simulation click rate | <5%                | Simulation platform |
+| Policy acknowledgment rate     | 100%               | Signed records      |
 
 ---
 
 ## Non-Compliance Handling
 
 ### First Instance
+
 - Immediate notification to complete training
 - 48-hour deadline extension
 - Manager notification
 
 ### Second Instance
+
 - Meeting with manager and HR
 - Performance documentation
 - Access restrictions until completion
 
 ### Repeated Non-Compliance
+
 - Formal performance action
 - Potential access revocation
 - Employment review (for egregious cases)
@@ -224,12 +249,14 @@ Each employee record includes:
 ## Training Content Maintenance
 
 ### Annual Review
+
 - Update content for new threats and regulations
 - Incorporate lessons learned from incidents
 - Refresh examples and case studies
 - Update policy references
 
 ### Trigger-Based Updates
+
 - Major security incident (internal or industry)
 - New regulation or compliance requirement
 - Significant policy change
@@ -240,6 +267,7 @@ Each employee record includes:
 ## Evidence for SOC 2 Audits
 
 ### Documentation to Provide
+
 1. Training curriculum and materials
 2. Training completion records (by employee)
 3. Assessment scores and pass rates
@@ -249,6 +277,7 @@ Each employee record includes:
 7. Content update history
 
 ### Sample Evidence Package
+
 ```
 /evidence/security-training/
 ├── curriculum/
@@ -277,7 +306,7 @@ Each employee record includes:
 
 ### Security Training Completion Acknowledgment
 
-I, _________________________, acknowledge that I have:
+I, ************\_************, acknowledge that I have:
 
 - [ ] Completed all required security awareness training modules
 - [ ] Passed all required assessments with minimum passing scores
@@ -290,9 +319,9 @@ I, _________________________, acknowledge that I have:
 - [ ] Understand my responsibility to report security incidents immediately
 - [ ] Understand that non-compliance may result in disciplinary action
 
-**Signature:** _________________________
-**Date:** _________________________
-**Manager Approval:** _________________________
+**Signature:** ************\_************
+**Date:** ************\_************
+**Manager Approval:** ************\_************
 
 ---
 
@@ -304,6 +333,7 @@ I, _________________________, acknowledge that I have:
 **Slack Channel:** #security-incidents
 
 **Report Immediately:**
+
 - Suspicious emails or messages
 - Unusual system behavior
 - Lost or stolen devices
@@ -312,6 +342,7 @@ I, _________________________, acknowledge that I have:
 - Malware or ransomware alerts
 
 **Remember:**
+
 - Lock your screen (Win+L / Cmd+Ctrl+Q)
 - Use MFA everywhere
 - Never share passwords
@@ -322,8 +353,8 @@ I, _________________________, acknowledge that I have:
 
 ## Document Control
 
-| Version | Date | Author | Changes |
-|---------|------|--------|---------|
-| 1.0 | February 5, 2026 | Geoffrey Madu Jr. | Initial release |
+| Version | Date             | Author            | Changes         |
+| ------- | ---------------- | ----------------- | --------------- |
+| 1.0     | February 5, 2026 | Geoffrey Madu Jr. | Initial release |
 
 **Next Review:** February 2027

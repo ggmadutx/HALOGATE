@@ -1,11 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { 
-  Card, 
-  CardContent, 
-  CardHeader, 
-  CardTitle, 
-  CardDescription 
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import {
   ShieldCheck,
   Activity,
@@ -18,18 +12,18 @@ import {
   Zap,
   Globe,
   Database,
-  Eye
+  Eye,
 } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion } from "framer-motion";
@@ -37,23 +31,35 @@ import { format } from "date-fns";
 
 /**
  * Auditor Dashboard
- * 
+ *
  * A high-fidelity, read-only portal for third-party compliance verification.
  * Showcases the "Sovereign Pulse" and "Ghost Auditor" adversarial results.
  */
 export default function AuditorDashboard() {
   // 1. Fetch Pulse Status
-  const { data: pulseStatus, isLoading: isPulseLoading, isError: isErrorPulse } = useQuery<any>({
+  const {
+    data: pulseStatus,
+    isLoading: isPulseLoading,
+    isError: isErrorPulse,
+  } = useQuery<any>({
     queryKey: ["/api/admin/pulse/status"],
   });
 
   // 2. Fetch Auditor Logs (specifically for Ghost Auditor Results)
-  const { data: auditLogs, isLoading: isLogsLoading, isError: isErrorLogs } = useQuery<any[]>({
+  const {
+    data: auditLogs,
+    isLoading: isLogsLoading,
+    isError: isErrorLogs,
+  } = useQuery<any[]>({
     queryKey: ["/api/compliance/audit-logs", { action: "PENETRATION_AUDIT_EXECUTION" }],
   });
 
   // 3. Fetch Signed Evidence Packs
-  const { data: evidencePacks, isLoading: isPacksLoading, isError: isErrorPacks } = useQuery<any[]>({
+  const {
+    data: evidencePacks,
+    isLoading: isPacksLoading,
+    isError: isErrorPacks,
+  } = useQuery<any[]>({
     queryKey: ["/api/compliance/evidence-packages"],
   });
 
@@ -82,7 +88,8 @@ export default function AuditorDashboard() {
             Auditor Verification Portal
           </h1>
           <p className="text-muted-foreground mt-2 text-lg">
-            Real-time infrastructure compliance verification. Operations are cryptographically locked and read-only.
+            Real-time infrastructure compliance verification. Operations are cryptographically
+            locked and read-only.
           </p>
         </div>
         <div className="flex items-center gap-2 bg-green-500/10 border border-green-500/20 px-4 py-2 rounded-full">
@@ -109,15 +116,25 @@ export default function AuditorDashboard() {
           <CardContent className="space-y-4">
             <div className="flex justify-between items-center bg-muted/30 p-3 rounded-lg border border-border/50">
               <span className="text-sm font-medium">Status</span>
-              <Badge variant="outline" className="bg-green-500/10 text-green-500 border-green-500/20">HEALTHY</Badge>
+              <Badge
+                variant="outline"
+                className="bg-green-500/10 text-green-500 border-green-500/20"
+              >
+                HEALTHY
+              </Badge>
             </div>
             <div className="flex justify-between items-center bg-muted/30 p-3 rounded-lg border border-border/50">
               <span className="text-sm font-medium">Last Proof</span>
               <span className="text-xs font-mono">
-                {pulseStatus?.lastPulse ? format(new Date(pulseStatus.lastPulse.createdAt), "HH:mm:ss") : "Awaiting..."}
+                {pulseStatus?.lastPulse
+                  ? format(new Date(pulseStatus.lastPulse.createdAt), "HH:mm:ss")
+                  : "Awaiting..."}
               </span>
             </div>
-            <Button variant="ghost" className="w-full text-xs gap-2 border-dashed border-border hover:bg-green-500/5 hover:text-green-500">
+            <Button
+              variant="ghost"
+              className="w-full text-xs gap-2 border-dashed border-border hover:bg-green-500/5 hover:text-green-500"
+            >
               <RefreshCw className="h-3 w-3" />
               Recalculate Proof
             </Button>
@@ -126,7 +143,7 @@ export default function AuditorDashboard() {
 
         {/* Isolation Integrity (The Ghost Check) */}
         <Card className="bg-background/50 border-orange-500/20 backdrop-blur-sm relative overflow-hidden group">
-           <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+          <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
             <Search className="h-24 w-24" />
           </div>
           <CardHeader>
@@ -137,22 +154,32 @@ export default function AuditorDashboard() {
             <CardDescription>Live multi-tenant boundary validation</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-             <div className="flex justify-between items-center bg-muted/30 p-3 rounded-lg border border-border/50">
+            <div className="flex justify-between items-center bg-muted/30 p-3 rounded-lg border border-border/50">
               <span className="text-sm font-medium">Boundary Status</span>
-              <Badge variant="outline" className={isolationAudit?.secure ? "bg-green-500/10 text-green-500 border-green-500/20" : "bg-red-500/10 text-red-500 border-red-500/20"}>
+              <Badge
+                variant="outline"
+                className={
+                  isolationAudit?.secure
+                    ? "bg-green-500/10 text-green-500 border-green-500/20"
+                    : "bg-red-500/10 text-red-500 border-red-500/20"
+                }
+              >
                 {isolationAudit?.secure ? "SECURE" : "VULNERABLE"}
               </Badge>
             </div>
-             <div className="flex justify-between items-center bg-muted/30 p-3 rounded-lg border border-border/50">
+            <div className="flex justify-between items-center bg-muted/30 p-3 rounded-lg border border-border/50">
               <span className="text-sm font-medium">Orphaned Rows</span>
-              <span className={`text-xs font-mono font-bold ${isolationAudit?.findings?.length > 0 ? "text-red-500" : "text-green-500"}`}>
+              <span
+                className={`text-xs font-mono font-bold ${isolationAudit?.findings?.length > 0 ? "text-red-500" : "text-green-500"}`}
+              >
                 {isolationAudit?.findings?.reduce((acc: number, f: any) => acc + f.orphans, 0) || 0}
               </span>
             </div>
             <div className="bg-orange-500/5 border border-orange-500/20 p-3 rounded-lg flex items-start gap-3">
               <AlertTriangle className="h-4 w-4 text-orange-500 mt-0.5" />
               <p className="text-[10px] leading-relaxed text-orange-500/80 uppercase font-bold tracking-tight">
-                SENTINEL LOG: Every change is probed by the Tenant Guard. Detected leakage triggers immediate protocol override.
+                SENTINEL LOG: Every change is probed by the Tenant Guard. Detected leakage triggers
+                immediate protocol override.
               </p>
             </div>
           </CardContent>
@@ -160,7 +187,7 @@ export default function AuditorDashboard() {
 
         {/* Signed Evidence Packs */}
         <Card className="bg-background/50 border-primary/20 backdrop-blur-sm relative overflow-hidden group h-full">
-           <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+          <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
             <FileCheck className="h-24 w-24" />
           </div>
           <CardHeader>
@@ -171,18 +198,23 @@ export default function AuditorDashboard() {
             <CardDescription>Cryptographically sealed SOC 2 bundles</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col justify-between">
-             <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3">
               {(evidencePacks || []).slice(0, 2).map((pack, idx) => (
-                <div key={idx} className="flex flex-col gap-1 p-2 bg-muted/30 rounded border border-border/50 text-[10px]">
-                  <span className="font-bold uppercase tracking-widest text-primary">{pack.type}</span>
+                <div
+                  key={idx}
+                  className="flex flex-col gap-1 p-2 bg-muted/30 rounded border border-border/50 text-[10px]"
+                >
+                  <span className="font-bold uppercase tracking-widest text-primary">
+                    {pack.type}
+                  </span>
                   <span className="font-mono text-muted-foreground truncate">{pack.id}</span>
                 </div>
               ))}
               {(!evidencePacks || evidencePacks.length === 0) && (
-                <EmptyState 
-                  variant="forensic" 
+                <EmptyState
+                  variant="forensic"
                   showGriot={true}
-                  title="Awaiting Institutional Evidence" 
+                  title="Awaiting Institutional Evidence"
                   description="No signed evidence packages are currently registered in the integrity ledger."
                   className="border-none shadow-none bg-transparent py-2"
                 />
@@ -204,30 +236,36 @@ export default function AuditorDashboard() {
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-4">
             <div className="space-y-2 p-3 bg-muted/30 rounded border border-border/50">
-              <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Global Confidence</span>
+              <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">
+                Global Confidence
+              </span>
               <div className="text-2xl font-mono text-cyan-500 font-bold">
                 {Math.round((coherenceStats?.globalConfidence || 0.98) * 100)}%
               </div>
             </div>
             <div className="space-y-2 p-3 bg-muted/30 rounded border border-border/50">
-              <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Logic Branches</span>
+              <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">
+                Logic Branches
+              </span>
               <div className="text-2xl font-mono text-foreground font-bold">
                 {coherenceStats?.activeBranches?.length || 4}
               </div>
             </div>
             <div className="col-span-2 p-2 bg-cyan-500/5 border border-cyan-500/10 rounded overflow-hidden">
-               <div className="flex items-center gap-2 text-[10px] font-mono text-cyan-500 mb-2">
-                 <Activity className="h-3 w-3 animate-pulse" />
-                 LATEST_TRAILS: {coherenceStats?.activeBranches?.join(" :: ") || "COMPLIANCE_ENFORCEMENT :: SECURITY_PROBE"}
-               </div>
-               <div className="h-1 bg-cyan-500/20 rounded-full w-full overflow-hidden">
-                 <motion.div 
-                   className="h-full bg-cyan-500"
-                   initial={{ width: 0 }}
-                   animate={{ width: "98%" }}
-                   transition={{ duration: 1, repeat: Infinity, repeatType: "reverse" }}
-                 />
-               </div>
+              <div className="flex items-center gap-2 text-[10px] font-mono text-cyan-500 mb-2">
+                <Activity className="h-3 w-3 animate-pulse" />
+                LATEST_TRAILS:{" "}
+                {coherenceStats?.activeBranches?.join(" :: ") ||
+                  "COMPLIANCE_ENFORCEMENT :: SECURITY_PROBE"}
+              </div>
+              <div className="h-1 bg-cyan-500/20 rounded-full w-full overflow-hidden">
+                <motion.div
+                  className="h-full bg-cyan-500"
+                  initial={{ width: 0 }}
+                  animate={{ width: "98%" }}
+                  transition={{ duration: 1, repeat: Infinity, repeatType: "reverse" }}
+                />
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -246,15 +284,27 @@ export default function AuditorDashboard() {
               <div className="flex items-center gap-3">
                 <ShieldCheck className="h-8 w-8 text-green-500" />
                 <div>
-                   <div className="text-sm font-bold text-green-500 uppercase">State: SEALED</div>
-                   <div className="text-[10px] text-green-500/70 font-mono">HASH: {affirmationStatus?.governanceHash}</div>
+                  <div className="text-sm font-bold text-green-500 uppercase">State: SEALED</div>
+                  <div className="text-[10px] text-green-500/70 font-mono">
+                    HASH: {affirmationStatus?.governanceHash}
+                  </div>
                 </div>
               </div>
               <Badge className="bg-green-500 text-black font-bold">ACTIVE</Badge>
             </div>
             <div className="grid grid-cols-2 gap-2 text-[10px] font-mono uppercase">
-               <div className="p-2 border border-border/50 bg-muted/20">INIT: {affirmationStatus?.initiatedAt ? format(new Date(affirmationStatus.initiatedAt), "MM/dd HH:mm") : "0x01"}</div>
-               <div className="p-2 border border-border/50 bg-muted/20">AFFIRM: {affirmationStatus?.expiresAt ? format(new Date(affirmationStatus.expiresAt), "04/09 09:00") : "0x02"}</div>
+              <div className="p-2 border border-border/50 bg-muted/20">
+                INIT:{" "}
+                {affirmationStatus?.initiatedAt
+                  ? format(new Date(affirmationStatus.initiatedAt), "MM/dd HH:mm")
+                  : "0x01"}
+              </div>
+              <div className="p-2 border border-border/50 bg-muted/20">
+                AFFIRM:{" "}
+                {affirmationStatus?.expiresAt
+                  ? format(new Date(affirmationStatus.expiresAt), "04/09 09:00")
+                  : "0x02"}
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -263,8 +313,12 @@ export default function AuditorDashboard() {
       {/* Adversarial Audit Log Table */}
       <Card className="bg-background/50 border-border/50 backdrop-blur-sm">
         <CardHeader>
-          <CardTitle className="text-2xl font-mono uppercase tracking-tighter">Recent Adversarial Assertions</CardTitle>
-          <CardDescription>Raw logs of the Ghost Auditor's attempts to breach tenant boundaries.</CardDescription>
+          <CardTitle className="text-2xl font-mono uppercase tracking-tighter">
+            Recent Adversarial Assertions
+          </CardTitle>
+          <CardDescription>
+            Raw logs of the Ghost Auditor's attempts to breach tenant boundaries.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="rounded-md border border-border/50 bg-muted/10 overflow-hidden">
@@ -273,10 +327,14 @@ export default function AuditorDashboard() {
                 <TableRow>
                   <TableHead className="font-bold uppercase text-[10px]">Timestamp</TableHead>
                   <TableHead className="font-bold uppercase text-[10px]">Test Type</TableHead>
-                  <TableHead className="font-bold uppercase text-[10px]">Attacker Context</TableHead>
+                  <TableHead className="font-bold uppercase text-[10px]">
+                    Attacker Context
+                  </TableHead>
                   <TableHead className="font-bold uppercase text-[10px]">Target Data</TableHead>
                   <TableHead className="font-bold uppercase text-[10px]">Status</TableHead>
-                  <TableHead className="text-right font-bold uppercase text-[10px]">Proof Hash</TableHead>
+                  <TableHead className="text-right font-bold uppercase text-[10px]">
+                    Proof Hash
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -295,7 +353,14 @@ export default function AuditorDashboard() {
                       {log.details?.targetOrgId || "0xTARGET_01"}
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className={log.severity === "critical" ? "bg-red-500/10 text-red-500 border-red-500/20" : "bg-green-500/10 text-green-500 border-green-500/20"}>
+                      <Badge
+                        variant="outline"
+                        className={
+                          log.severity === "critical"
+                            ? "bg-red-500/10 text-red-500 border-red-500/20"
+                            : "bg-green-500/10 text-green-500 border-green-500/20"
+                        }
+                      >
                         {log.severity === "critical" ? "BREACH" : "ENFORCED"}
                       </Badge>
                     </TableCell>
@@ -307,7 +372,7 @@ export default function AuditorDashboard() {
                 {(!auditLogs || auditLogs.length === 0) && (
                   <TableRow>
                     <TableCell colSpan={6} className="p-0 border-none">
-                      <EmptyState 
+                      <EmptyState
                         variant="inline"
                         showGriot={true}
                         title="No Adversarial Breaches Detected"

@@ -3,6 +3,7 @@
 Complete guide for configuring enterprise SSO with Halogate using SAML 2.0.
 
 **Supported Identity Providers:**
+
 - ✅ Okta
 - ✅ Azure Active Directory (Microsoft Entra ID)
 - ✅ Google Workspace
@@ -33,6 +34,7 @@ Complete guide for configuring enterprise SSO with Halogate using SAML 2.0.
 SAML (Security Assertion Markup Language) is an open standard for exchanging authentication and authorization data between an Identity Provider (IdP) and a Service Provider (SP).
 
 **Benefits:**
+
 - ✅ Single Sign-On - Users log in once at their IdP
 - ✅ Centralized access control - Manage users in one place
 - ✅ Enhanced security - MFA, conditional access policies
@@ -86,11 +88,13 @@ SAML (Security Assertion Markup Language) is an open standard for exchanging aut
 ### Information You'll Need
 
 From **Halogate** (provided during setup):
+
 - SP Entity ID: `halogate:<your-org-id>`
 - ACS URL: `https://app.halogate.io/api/auth/sso/callback`
 - SP Metadata URL: `https://app.halogate.io/api/auth/sso/metadata/<your-org-id>`
 
 From **your IdP** (you'll configure this):
+
 - IdP Entity ID
 - IdP SSO URL
 - IdP Certificate (X.509)
@@ -119,6 +123,7 @@ From **your IdP** (you'll configure this):
 ### Step 2: Configure SAML Settings
 
 **General SAML Settings:**
+
 - Single sign on URL: `https://app.halogate.io/api/auth/sso/callback`
 - Audience URI (SP Entity ID): `halogate:<your-org-id>`
 - Name ID format: `EmailAddress`
@@ -134,9 +139,10 @@ From **your IdP** (you'll configure this):
 **Group Attribute Statements (optional):**
 | Name | Name Format | Filter | Value |
 |------|-------------|--------|-------|
-| groups | Unspecified | Matches regex: .* | appuser.groups |
+| groups | Unspecified | Matches regex: .\* | appuser.groups |
 
 **Advanced Settings:**
+
 - Response: Signed
 - Assertion Signature: Signed
 - Signature Algorithm: RSA-SHA256
@@ -304,26 +310,31 @@ Click **Next** → **Finish**
 ### Step 3: Service Provider Details
 
 **ACS URL:**
+
 ```
 https://app.halogate.io/api/auth/sso/callback
 ```
 
 **Entity ID:**
+
 ```
 halogate:<your-org-id>
 ```
 
 **Start URL:** (optional)
+
 ```
 https://app.halogate.io
 ```
 
 **Name ID format:**
+
 ```
 EMAIL
 ```
 
 **Name ID:**
+
 ```
 Basic Information > Primary email
 ```
@@ -333,10 +344,10 @@ Click **Continue**
 ### Step 4: Attribute Mapping
 
 | Google Directory attributes | App attributes |
-|----------------------------|----------------|
-| Primary email | email |
-| First name | firstName |
-| Last name | lastName |
+| --------------------------- | -------------- |
+| Primary email               | email          |
+| First name                  | firstName      |
+| Last name                   | lastName       |
 
 Click **Finish**
 
@@ -401,6 +412,7 @@ For any SAML 2.0 compliant identity provider:
 ### Step 3: Configure Attribute Mapping
 
 Map your IdP attributes to Halogate attributes:
+
 - email → user email (required)
 - firstName → user first name (optional)
 - lastName → user last name (optional)
@@ -451,6 +463,7 @@ Map your IdP attributes to Halogate attributes:
 ### Common Test Scenarios
 
 **Scenario 1: New User (JIT Provisioning)**
+
 1. User has never logged into Halogate
 2. User clicks "Login with Okta"
 3. User authenticates at Okta
@@ -458,6 +471,7 @@ Map your IdP attributes to Halogate attributes:
 5. User is logged in
 
 **Scenario 2: Existing User**
+
 1. User already has Halogate account
 2. User clicks "Login with Okta"
 3. User authenticates at Okta
@@ -465,6 +479,7 @@ Map your IdP attributes to Halogate attributes:
 5. User is logged in (no duplicate account)
 
 **Scenario 3: Domain Restriction**
+
 1. SSO configured with allowed domain: company.com
 2. User with @company.com email → Success
 3. User with @gmail.com email → Error (domain not allowed)
@@ -478,6 +493,7 @@ Map your IdP attributes to Halogate attributes:
 **Cause:** Invalid signature or certificate mismatch
 
 **Solution:**
+
 1. Verify IdP certificate is correct (copy/paste error is common)
 2. Ensure certificate includes `-----BEGIN CERTIFICATE-----` and `-----END CERTIFICATE-----` headers
 3. Check that signature algorithm matches (RSA-SHA256 recommended)
@@ -488,6 +504,7 @@ Map your IdP attributes to Halogate attributes:
 **Cause:** Email attribute not mapped correctly
 
 **Solution:**
+
 1. Check attribute mapping in Halogate
 2. Verify IdP is sending email attribute in SAML assertion
 3. Update attribute mapping to match IdP attribute name
@@ -498,6 +515,7 @@ Map your IdP attributes to Halogate attributes:
 **Cause:** User email domain not in allowed domains list
 
 **Solution:**
+
 1. Check allowed domains in Halogate SSO config
 2. Add user's email domain to list
 3. OR remove domain restriction for testing
@@ -507,6 +525,7 @@ Map your IdP attributes to Halogate attributes:
 **Cause:** ACS URL mismatch or network issue
 
 **Solution:**
+
 1. Verify ACS URL in IdP matches Halogate ACS URL exactly
 2. Check for HTTPS (not HTTP)
 3. Verify firewall allows traffic from IdP
@@ -517,6 +536,7 @@ Map your IdP attributes to Halogate attributes:
 **Cause:** Clock skew between IdP and Halogate
 
 **Solution:**
+
 1. Verify server times are synchronized (NTP)
 2. Allow for clock skew (±5 minutes typical)
 3. Check IdP assertion validity period
@@ -526,6 +546,7 @@ Map your IdP attributes to Halogate attributes:
 **Cause:** Default role or attribute mapping issue
 
 **Solution:**
+
 1. Check "Default Role" setting in Halogate
 2. Update to desired role (e.g., `user`, `admin`)
 3. Or configure groups attribute mapping for dynamic roles
@@ -533,16 +554,19 @@ Map your IdP attributes to Halogate attributes:
 ### Debug Tools
 
 **Check SAML Assertion:**
+
 1. Use browser DevTools Network tab
 2. Find POST to `/api/auth/sso/callback`
 3. Decode SAMLResponse (Base64 → XML)
 4. Verify attributes are present
 
 **SAML Decoder Tools:**
+
 - https://www.samltool.com/decode.php
 - https://www.base64decode.org/
 
 **Check Halogate Logs:**
+
 ```bash
 # View SSO logs
 grep "SSO" logs/app.log
@@ -702,6 +726,7 @@ For SSO configuration assistance:
 - **Status Page:** https://status.halogate.io
 
 **Enterprise Support:**
+
 - 24/7 phone support
 - Dedicated SSO implementation engineer
 - Priority ticket response (<1 hour)

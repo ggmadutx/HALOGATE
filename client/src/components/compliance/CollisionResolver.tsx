@@ -1,26 +1,12 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { 
-  Card, 
-  CardContent, 
-  CardDescription, 
-  CardHeader, 
-  CardTitle 
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { 
-  ShieldAlert, 
-  ShieldCheck, 
-  Globe, 
-  Cpu, 
-  Layers, 
-  History,
-  Zap
-} from "lucide-react";
+import { ShieldAlert, ShieldCheck, Globe, Cpu, Layers, History, Zap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface CollisionResult {
@@ -58,9 +44,7 @@ export default function CollisionResolver() {
   });
 
   const toggleJurisdiction = (id: string) => {
-    setSelected(prev => 
-      prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
-    );
+    setSelected((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
   };
 
   const handleResolve = () => {
@@ -94,15 +78,17 @@ export default function CollisionResolver() {
             <p className="text-sm text-muted-foreground animate-pulse">Loading manifest...</p>
           ) : (
             jurisdictions?.map((j) => (
-              <div 
-                key={j} 
+              <div
+                key={j}
                 className={`flex items-center space-x-2 p-3 rounded-lg border transition-all cursor-pointer ${
-                  selected.includes(j) ? "border-primary bg-primary/5 shadow-inner" : "border-border hover:border-primary/50"
+                  selected.includes(j)
+                    ? "border-primary bg-primary/5 shadow-inner"
+                    : "border-border hover:border-primary/50"
                 }`}
                 onClick={() => toggleJurisdiction(j)}
               >
-                <Checkbox 
-                  checked={selected.includes(j)} 
+                <Checkbox
+                  checked={selected.includes(j)}
                   onCheckedChange={() => toggleJurisdiction(j)}
                 />
                 <label className="text-xs font-mono font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer">
@@ -113,8 +99,8 @@ export default function CollisionResolver() {
           )}
         </div>
 
-        <Button 
-          className="w-full h-12 text-lg font-bold gap-2" 
+        <Button
+          className="w-full h-12 text-lg font-bold gap-2"
           onClick={handleResolve}
           disabled={resolveMutation.isPending || selected.length === 0}
         >
@@ -137,7 +123,9 @@ export default function CollisionResolver() {
               <div className="bg-orange-500/5 border border-orange-500/20 rounded-lg p-4 space-y-2">
                 {result.resolutions.length > 0 ? (
                   result.resolutions.map((r, i) => (
-                    <p key={i} className="text-xs text-orange-200/80 leading-relaxed">• {r}</p>
+                    <p key={i} className="text-xs text-orange-200/80 leading-relaxed">
+                      • {r}
+                    </p>
                   ))
                 ) : (
                   <div className="flex items-center gap-2 text-green-500">
@@ -157,7 +145,11 @@ export default function CollisionResolver() {
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {result.mandatoryProofs.map((p) => (
-                    <Badge key={p} variant="outline" className="bg-primary/5 text-primary border-primary/20 px-3 py-1 font-mono text-[10px]">
+                    <Badge
+                      key={p}
+                      variant="outline"
+                      className="bg-primary/5 text-primary border-primary/20 px-3 py-1 font-mono text-[10px]"
+                    >
                       {p}
                     </Badge>
                   ))}
@@ -173,17 +165,25 @@ export default function CollisionResolver() {
                 <div className="bg-cyan-500/5 border border-cyan-500/20 rounded-lg p-3 space-y-3">
                   <div className="flex justify-between items-center text-xs">
                     <span className="text-muted-foreground italic">Target Perimeter</span>
-                    <span className="font-mono text-cyan-400">{result.sovereign.primaryProviderLocation}</span>
+                    <span className="font-mono text-cyan-400">
+                      {result.sovereign.primaryProviderLocation}
+                    </span>
                   </div>
                   <div className="flex justify-between items-center text-xs">
                     <span className="text-muted-foreground italic">Isolated VPC Enclave</span>
-                    <Badge variant={result.sovereign.requiresSovereignVpc ? "default" : "secondary"} className="text-[9px]">
+                    <Badge
+                      variant={result.sovereign.requiresSovereignVpc ? "default" : "secondary"}
+                      className="text-[9px]"
+                    >
                       {result.sovereign.requiresSovereignVpc ? "MANDATORY" : "OPTIONAL"}
                     </Badge>
                   </div>
                   <div className="flex justify-between items-center text-xs">
                     <span className="text-muted-foreground italic">ZK-Adequacy Proofs</span>
-                    <Badge variant={result.sovereign.requiresZkAdequacy ? "default" : "secondary"} className="text-[9px]">
+                    <Badge
+                      variant={result.sovereign.requiresZkAdequacy ? "default" : "secondary"}
+                      className="text-[9px]"
+                    >
                       {result.sovereign.requiresZkAdequacy ? "ENFORCED" : "DEFERRED"}
                     </Badge>
                   </div>

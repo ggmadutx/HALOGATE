@@ -28,14 +28,24 @@ interface SmartDomainZoneProps {
 }
 
 const activityBadges: Record<ActivityLevel, { label: string; className: string }> = {
-  high: { label: "High Activity", className: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" },
-  medium: { label: "Medium Activity", className: "bg-amber-500/10 text-amber-500 border-amber-500/20" },
+  high: {
+    label: "High Activity",
+    className: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
+  },
+  medium: {
+    label: "Medium Activity",
+    className: "bg-amber-500/10 text-amber-500 border-amber-500/20",
+  },
   low: { label: "Low Activity", className: "bg-slate-500/10 text-slate-500 border-slate-500/20" },
 };
 
 // Calculate star rating for a cluster based on usage
-function getClusterRating(featureCount: number, favorites: string[], clusterFeatures: Feature[]): number {
-  const favoritesInCluster = clusterFeatures.filter(f => favorites.includes(f.id)).length;
+function getClusterRating(
+  featureCount: number,
+  favorites: string[],
+  clusterFeatures: Feature[],
+): number {
+  const favoritesInCluster = clusterFeatures.filter((f) => favorites.includes(f.id)).length;
   const favoriteRatio = favoritesInCluster / clusterFeatures.length;
 
   // Star rating: 5 stars if >50% favorited, 4 stars if >30%, etc.
@@ -67,7 +77,7 @@ function ClusterHubSection({
 }) {
   const [, setLocation] = useLocation();
   const clusterInfo = clusterMeta[cluster as FeatureCluster];
-  const newCount = features.filter(f => f.new).length;
+  const newCount = features.filter((f) => f.new).length;
   const rating = getClusterRating(features.length, favorites, features);
 
   // If only 1 feature, show it directly
@@ -104,7 +114,7 @@ function ClusterHubSection({
               key={i}
               className={cn(
                 "h-2.5 w-2.5",
-                i < rating ? "text-amber-500 fill-amber-500" : "text-muted-foreground/30"
+                i < rating ? "text-amber-500 fill-amber-500" : "text-muted-foreground/30",
               )}
             />
           ))}
@@ -148,7 +158,7 @@ export function SmartDomainZone({
   const [, setLocation] = useLocation();
   const features = getFeaturesByDomain(domain);
 
-  const clusterSet = new Set(features.map(f => f.cluster));
+  const clusterSet = new Set(features.map((f) => f.cluster));
   const clusters = Array.from(clusterSet);
 
   const meta = {
@@ -175,7 +185,7 @@ export function SmartDomainZone({
   }[domain];
 
   const activityBadge = activityBadges[activityLevel];
-  const favCount = features.filter(f => favorites.includes(f.id)).length;
+  const favCount = features.filter((f) => favorites.includes(f.id)).length;
   const topFeatures = features.slice(0, 6);
 
   if (compactCard) {
@@ -184,12 +194,17 @@ export function SmartDomainZone({
         className={cn(
           "relative overflow-hidden cursor-pointer transition-all hover:shadow-md group",
           colors.border,
-          "hover:border-primary/30"
+          "hover:border-primary/30",
         )}
         onClick={onToggleExpand}
         data-testid={`card-domain-${domain}`}
       >
-        <div className={cn("absolute inset-0 bg-gradient-to-br opacity-30 group-hover:opacity-50 transition-opacity", colors.gradient)} />
+        <div
+          className={cn(
+            "absolute inset-0 bg-gradient-to-br opacity-30 group-hover:opacity-50 transition-opacity",
+            colors.gradient,
+          )}
+        />
         <CardContent className="relative p-5">
           <div className="flex items-start gap-3 mb-4">
             <div className={cn("p-2.5 rounded-lg shrink-0", colors.bg, colors.border, "border")}>
@@ -202,7 +217,10 @@ export function SmartDomainZone({
               </p>
             </div>
             {activityLevel && (
-              <Badge variant="outline" className={cn("text-[10px] px-1.5 py-0 shrink-0", activityBadge.className)}>
+              <Badge
+                variant="outline"
+                className={cn("text-[10px] px-1.5 py-0 shrink-0", activityBadge.className)}
+              >
                 {activityBadge.label}
               </Badge>
             )}
@@ -211,8 +229,13 @@ export function SmartDomainZone({
           <div className="flex items-center gap-3 mb-3">
             <div className="flex-1 bg-muted/50 rounded-full h-1.5 overflow-hidden">
               <div
-                className={cn("h-full rounded-full transition-all", colors.text.replace("text-", "bg-"))}
-                style={{ width: `${Math.min(100, (favCount / Math.max(features.length, 1)) * 100 + 20)}%` }}
+                className={cn(
+                  "h-full rounded-full transition-all",
+                  colors.text.replace("text-", "bg-"),
+                )}
+                style={{
+                  width: `${Math.min(100, (favCount / Math.max(features.length, 1)) * 100 + 20)}%`,
+                }}
               />
             </div>
             <span className="text-[10px] text-muted-foreground shrink-0">
@@ -288,7 +311,10 @@ export function SmartDomainZone({
               </Badge>
             )}
             {activityLevel && (
-              <Badge variant="outline" className={cn("text-[10px] px-1.5 py-0", activityBadge.className)}>
+              <Badge
+                variant="outline"
+                className={cn("text-[10px] px-1.5 py-0", activityBadge.className)}
+              >
                 {activityBadge.label}
               </Badge>
             )}
@@ -296,9 +322,7 @@ export function SmartDomainZone({
         </div>
 
         {!expanded && recommendations.length > 0 && (
-          <div className="text-xs text-muted-foreground mt-2">
-            {recommendations[0]}
-          </div>
+          <div className="text-xs text-muted-foreground mt-2">{recommendations[0]}</div>
         )}
       </CardHeader>
 
@@ -320,7 +344,7 @@ export function SmartDomainZone({
 
           <div className="space-y-4">
             {clusters.map((cluster) => {
-              const clusterFeatures = features.filter(f => f.cluster === cluster);
+              const clusterFeatures = features.filter((f) => f.cluster === cluster);
               return (
                 <ClusterHubSection
                   key={cluster}

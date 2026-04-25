@@ -1,4 +1,5 @@
 # Demo Environment Provisioning Specification
+
 ## Self-Serve Sandbox Creation for Partner Demos
 
 **Version:** 1.0
@@ -18,12 +19,14 @@ Enable partners to provision self-serve demo environments (sandbox tenants) for 
 ### Demo Tenant Characteristics
 
 **1. Isolated Sandbox:**
+
 - Completely separate from production tenants
 - No real customer data
 - Cannot interact with production systems
 - Clearly labeled as "DEMO" in UI
 
 **2. Pre-Populated Data:**
+
 - Sample compliance program (50% complete)
 - Realistic company profile (crypto exchange example)
 - Sample policies, controls, and evidence
@@ -31,12 +34,14 @@ Enable partners to provision self-serve demo environments (sandbox tenants) for 
 - Sample audit findings and remediation plans
 
 **3. Demo-Specific Features:**
+
 - "Fast-forward" button (simulate 90 days of activity)
 - Reset functionality (restore to initial state)
 - Demo watermark in UI ("DEMO ENVIRONMENT")
 - 6-month expiration (auto-delete or prompt renewal)
 
 **4. Access Control:**
+
 - Partner can access as admin
 - Partner can create demo user accounts
 - Demo credentials shared with prospects
@@ -80,6 +85,7 @@ export const demoScenarioEnum = pgEnum("demo_scenario", [
 ### Scenario #1: Crypto Exchange (Default)
 
 **Company Profile:**
+
 ```typescript
 {
   name: "CryptoVault Exchange (Demo)",
@@ -93,6 +99,7 @@ export const demoScenarioEnum = pgEnum("demo_scenario", [
 ```
 
 **Frameworks Enabled:**
+
 - MiCA (EU Markets in Crypto-Assets)
 - DORA (Digital Operational Resilience Act)
 - GDPR (EU Data Protection)
@@ -100,6 +107,7 @@ export const demoScenarioEnum = pgEnum("demo_scenario", [
 - SOC 2 Type II
 
 **Compliance Progress:**
+
 - Overall: 52% complete
 - MiCA: 45% complete
 - DORA: 60% complete
@@ -107,6 +115,7 @@ export const demoScenarioEnum = pgEnum("demo_scenario", [
 - SOC 2: 48% complete
 
 **Sample Users (5):**
+
 1. Alex Rivera - Chief Compliance Officer (admin role)
 2. Sarah Chen - Privacy Officer (DPO role)
 3. Mike Johnson - Security Engineer (security_architect role)
@@ -114,6 +123,7 @@ export const demoScenarioEnum = pgEnum("demo_scenario", [
 5. Demo User - External Auditor (auditor role, read-only)
 
 **Sample Policies (12):**
+
 - Privacy Policy
 - Terms of Service
 - AML/KYC Policy
@@ -128,12 +138,14 @@ export const demoScenarioEnum = pgEnum("demo_scenario", [
 - Employee Code of Conduct
 
 **Sample Controls (140 implemented, 120 pending):**
+
 - SOC 2 controls: 95/140 (68%)
 - GDPR controls: 45/82 (55%)
 - MiCA controls: 38/95 (40%)
 - DORA ICT controls: 52/78 (67%)
 
 **Sample Evidence (85 items):**
+
 - Policy PDFs (12)
 - Penetration test reports (3)
 - Vulnerability scan results (4)
@@ -148,16 +160,19 @@ export const demoScenarioEnum = pgEnum("demo_scenario", [
 - Employee background check confirmations (11)
 
 **Sample DSARs (8):**
+
 - 3 completed (access requests)
 - 2 in progress (erasure requests)
 - 3 pending (portability requests)
 
 **Sample Incidents (4):**
+
 - 1 P1 Critical (resolved): Unauthorized access attempt - 2023-08-15
 - 2 P2 High (resolved): Phishing email campaign - 2023-09-22
 - 1 P3 Medium (in progress): Failed backup job - 2023-12-10
 
 **Sample Audit Findings (6):**
+
 - 2 high severity (remediated)
 - 3 medium severity (in progress)
 - 1 low severity (accepted risk)
@@ -167,6 +182,7 @@ export const demoScenarioEnum = pgEnum("demo_scenario", [
 ### Scenario #2: DeFi Protocol
 
 **Company Profile:**
+
 ```typescript
 {
   name: "DeFiYield Protocol (Demo)",
@@ -180,12 +196,14 @@ export const demoScenarioEnum = pgEnum("demo_scenario", [
 ```
 
 **Frameworks Enabled:**
+
 - DORA (ICT Risk Management)
 - GDPR (Privacy Compliance)
 - SOC 2 Type II (Security Certification)
 - Smart Contract Security Standards
 
 **Focus Areas:**
+
 - Smart contract risk management
 - Oracle security
 - DAO governance compliance
@@ -196,6 +214,7 @@ export const demoScenarioEnum = pgEnum("demo_scenario", [
 ### Scenario #3: Stablecoin Issuer
 
 **Company Profile:**
+
 ```typescript
 {
   name: "StableCore (Demo)",
@@ -209,6 +228,7 @@ export const demoScenarioEnum = pgEnum("demo_scenario", [
 ```
 
 **Frameworks Enabled:**
+
 - MiCA (Asset-Referenced Token requirements)
 - DORA (Operational Resilience)
 - GDPR (Privacy Compliance)
@@ -216,6 +236,7 @@ export const demoScenarioEnum = pgEnum("demo_scenario", [
 - SOC 2 Type II
 
 **Focus Areas:**
+
 - Reserve attestation
 - MiCA white paper compliance
 - Crypto-shredding for GDPR
@@ -230,6 +251,7 @@ export const demoScenarioEnum = pgEnum("demo_scenario", [
 **Partner Portal: "Demo Environments" Page**
 
 **UI:**
+
 ```
 [Create New Demo Environment] button
 
@@ -248,6 +270,7 @@ Existing Demo Environments:
 **Click "Create New Demo Environment":**
 
 **Modal:**
+
 ```
 Create Demo Environment
 
@@ -273,7 +296,7 @@ Expiration: [6 months] (renewable)
 async function provisionDemoEnvironment(
   partnerId: string,
   scenario: DemoScenario,
-  demoName: string
+  demoName: string,
 ): Promise<string> {
   // 1. Create demo tenant (org_profile)
   const demoTenant = await db.insert(orgProfiles).values({
@@ -304,19 +327,19 @@ async function provisionDemoEnvironment(
 ### Seed Demo Data Function
 
 ```typescript
-async function seedDemoData(
-  orgProfileId: string,
-  scenario: DemoScenario
-): Promise<void> {
+async function seedDemoData(orgProfileId: string, scenario: DemoScenario): Promise<void> {
   // Get scenario template
   const template = getDemoScenarioTemplate(scenario);
 
   // 1. Create company profile
-  await db.update(orgProfiles).set({
-    industry: template.industry,
-    companySize: template.companySize,
-    headquarters: template.headquarters,
-  }).where(eq(orgProfiles.id, orgProfileId));
+  await db
+    .update(orgProfiles)
+    .set({
+      industry: template.industry,
+      companySize: template.companySize,
+      headquarters: template.headquarters,
+    })
+    .where(eq(orgProfiles.id, orgProfileId));
 
   // 2. Enable frameworks
   for (const framework of template.frameworks) {
@@ -431,6 +454,7 @@ async function seedDemoData(
 **Button in Demo:** [Fast-Forward 90 Days]
 
 **Actions:**
+
 - Advance all date fields by 90 days
 - Mark 10 pending controls as "implemented"
 - Add 5 new evidence items
@@ -450,6 +474,7 @@ async function seedDemoData(
 **Button in Demo:** [Reset Demo]
 
 **Confirmation Modal:**
+
 ```
 Reset Demo Environment?
 
@@ -463,11 +488,13 @@ This will:
 ```
 
 **Actions:**
+
 - Delete all demo tenant data
 - Re-run seedDemoData() function
 - Notify partner: "Demo environment reset successfully"
 
 **Limitations:**
+
 - Maximum 4 resets per month (prevent abuse)
 - Shows warning if limit reached
 
@@ -480,6 +507,7 @@ This will:
 **Button in Partner Portal:** [Share Access]
 
 **Modal:**
+
 ```
 Share Demo Access
 
@@ -496,12 +524,14 @@ Message (optional):
 ```
 
 **Backend:**
+
 - Create temporary user account for prospect
 - Send email with demo login credentials
 - Access expires after duration
 - Track prospect activity (pages viewed, time spent)
 
 **Email to Prospect:**
+
 ```
 Subject: [Partner Company] invited you to explore Halogate
 
@@ -527,6 +557,7 @@ Explore Halogate: [Login Link]
 **Purpose:** Clearly identify demo environment
 
 **UI Display:**
+
 - Fixed banner at top of demo: "🟡 DEMO ENVIRONMENT - Data is simulated"
 - Footer: "Powered by Halogate | Demo created by [Partner Company]"
 - All reports include "DEMO" watermark
@@ -540,6 +571,7 @@ Explore Halogate: [Login Link]
 **Partner Portal: Demo Analytics**
 
 **Metrics:**
+
 - Page views (which features did they explore?)
 - Time spent (total session duration)
 - Features accessed (controls, policies, evidence, dashboards)
@@ -555,21 +587,26 @@ Explore Halogate: [Login Link]
 ### Expiration Handling
 
 **30 Days Before Expiration:**
+
 - Email to partner: "Your demo environment expires in 30 days. Renew now?"
 - Button in Partner Portal: [Renew Demo] (extends by 6 months)
 
 **7 Days Before Expiration:**
+
 - Email reminder: "Your demo environment expires in 7 days."
 
 **On Expiration Date:**
+
 - Demo becomes read-only (no edits, no resets)
 - Email: "Your demo environment has expired. Renew to continue using."
 
 **7 Days After Expiration:**
+
 - Demo deleted permanently
 - Email: "Your demo environment has been deleted. Create a new one anytime."
 
 **Renewal:**
+
 - Partner clicks [Renew Demo]
 - Extends expiration by 6 months
 - No limit on renewals

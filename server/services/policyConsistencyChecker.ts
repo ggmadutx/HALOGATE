@@ -1,4 +1,3 @@
-
 import { CONTROL_MAPPINGS, REGULATORY_FRAMEWORKS } from "../../shared/regulatoryData";
 import { logger } from "../logger";
 import { agentLLMService } from "./agentLLMService";
@@ -11,18 +10,15 @@ export class PolicyConsistencyChecker {
   /**
    * Validates a policy draft against known jurisdictional conflicts
    */
-  public async validateDraft(
-    orgProfileId: string,
-    content: string,
-    frameworkIds: string[]
-  ) {
+  public async validateDraft(orgProfileId: string, content: string, frameworkIds: string[]) {
     logger.info(`[ConsistencyChecker] Validating draft for frameworks: ${frameworkIds.join(", ")}`);
 
     // 1. Identify relevant conflicts from our mapping registry
-    const registeredConflicts = CONTROL_MAPPINGS.filter(m => 
-      frameworkIds.includes(m.sourceFramework) && 
-      frameworkIds.includes(m.targetFramework) && 
-      m.mappingStrength === 'conflict'
+    const registeredConflicts = CONTROL_MAPPINGS.filter(
+      (m) =>
+        frameworkIds.includes(m.sourceFramework) &&
+        frameworkIds.includes(m.targetFramework) &&
+        m.mappingStrength === "conflict",
     );
 
     // 2. Perform AI-powered semantic analysis
@@ -36,22 +32,25 @@ export class PolicyConsistencyChecker {
         
         Selected Frameworks: ${frameworkIds.join(", ")}
         Known Jurisdictional Clashes:
-        ${registeredConflicts.map(c => `- ${c.sourceFramework} vs ${c.targetFramework}: ${c.notes}`).join("\n")}
+        ${registeredConflicts.map((c) => `- ${c.sourceFramework} vs ${c.targetFramework}: ${c.notes}`).join("\n")}
       `,
-      findings: [{ title: "Policy consistency check", context: content }]
+      findings: [{ title: "Policy consistency check", context: content }],
     });
 
     const analysis = result.enrichedFindings[0];
 
     // 3. Score the draft
-    const score = this.calculateConsistencyScore(analysis?.detailedAnalysis || "", registeredConflicts.length);
+    const score = this.calculateConsistencyScore(
+      analysis?.detailedAnalysis || "",
+      registeredConflicts.length,
+    );
 
     return {
       score,
       conflictsFound: registeredConflicts,
       aiFoundIssues: analysis?.summary,
       detailedBreakdown: analysis?.detailedAnalysis,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
   }
 
@@ -60,14 +59,14 @@ export class PolicyConsistencyChecker {
    */
   private calculateConsistencyScore(analysis: string, conflictCount: number): number {
     let score = 100;
-    
+
     // Deduct for registered conflicts not addressed
-    score -= (conflictCount * 10);
-    
+    score -= conflictCount * 10;
+
     // Deduct for AI detections (rough keyword scan since the actual analyzer returns structured text)
     if (analysis.includes("INCONSISTENT") || analysis.includes("CLASH")) score -= 20;
     if (analysis.includes("GAP") || analysis.includes("MISSING")) score -= 15;
-    
+
     return Math.max(0, score);
   }
 }

@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Download, FileText, File, Loader2 } from "lucide-react";
-import { getCsrfToken, fetchWithCsrf} from "@/lib/queryClient";
+import { getCsrfToken, fetchWithCsrf } from "@/lib/queryClient";
 
 interface RCSAControlExportDialogProps {
   open: boolean;
@@ -57,16 +57,19 @@ export default function RCSAControlExportDialog({
         if (csrfToken) {
           headers["x-csrf-token"] = csrfToken;
         }
-        
-        const response = await fetchWithCsrf(`/api/orgs/${orgProfileId}/rcsa-controls/bulk-export/download`, {
-          method: "POST",
-          headers,
-          credentials: "include",
-          body: JSON.stringify({
-            controlIds,
-            exportType: format,
-          }),
-        });
+
+        const response = await fetchWithCsrf(
+          `/api/orgs/${orgProfileId}/rcsa-controls/bulk-export/download`,
+          {
+            method: "POST",
+            headers,
+            credentials: "include",
+            body: JSON.stringify({
+              controlIds,
+              exportType: format,
+            }),
+          },
+        );
 
         if (!response.ok) {
           throw new Error("Failed to generate bulk export");
@@ -74,7 +77,7 @@ export default function RCSAControlExportDialog({
 
         const blob = await response.blob();
         const filename = `rcsa-controls-bulk-export.${format}`;
-        
+
         const downloadUrl = window.URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = downloadUrl;
@@ -102,7 +105,7 @@ export default function RCSAControlExportDialog({
 
         const blob = await response.blob();
         const filename = `rcsa-control-${controlId}.${format}`;
-        
+
         const downloadUrl = window.URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = downloadUrl;
@@ -180,9 +183,14 @@ export default function RCSAControlExportDialog({
           <div className="bg-muted/50 rounded-md p-3 text-sm">
             <p className="text-muted-foreground">
               {format === "pdf" ? (
-                <>PDF format is ideal for sharing and printing. It includes full control details with professional Griot branding.</>
+                <>
+                  PDF format is ideal for sharing and printing. It includes full control details
+                  with professional Griot branding.
+                </>
               ) : (
-                <>DOCX format allows further editing in Microsoft Word or compatible applications.</>
+                <>
+                  DOCX format allows further editing in Microsoft Word or compatible applications.
+                </>
               )}
             </p>
           </div>

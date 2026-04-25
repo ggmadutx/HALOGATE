@@ -67,7 +67,10 @@ async function seedTemplatesV110() {
     log("     SET status = 'active', traffic_percentage = 80", colors.yellow);
     log("     WHERE template_name = 'policy_suggestion' AND version = '1.0.0';\n", colors.yellow);
     log("     UPDATE ai_prompt_templates", colors.yellow);
-    log("     SET status = 'testing', traffic_percentage = 20, activated_at = NOW()", colors.yellow);
+    log(
+      "     SET status = 'testing', traffic_percentage = 20, activated_at = NOW()",
+      colors.yellow,
+    );
     log("     WHERE template_name = 'policy_suggestion' AND version = '1.1.0';\n", colors.yellow);
 
     log("📊 Monitor A/B tests:", colors.cyan);
@@ -90,7 +93,6 @@ async function seedTemplatesV110() {
         log(`    Previous: v${template.previousVersion}\n`, colors.reset);
       }
     }
-
   } catch (error: any) {
     log("\n" + "=".repeat(80), colors.red);
     log(`  ❌ Error seeding v1.1.0 templates`, colors.red);

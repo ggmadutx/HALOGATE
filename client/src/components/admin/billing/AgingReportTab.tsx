@@ -2,7 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { AlertCircle, Building2, CheckCircle, Clock, DollarSign, RefreshCw } from "lucide-react";
 import { AgingReport, formatCurrency } from "./billingTypes";
 
@@ -17,8 +24,12 @@ export function AgingReportTab() {
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {[...Array(4)].map((_, i) => (
             <Card key={i}>
-              <CardHeader className="pb-2"><Skeleton className="h-4 w-24" /></CardHeader>
-              <CardContent><Skeleton className="h-8 w-32" /></CardContent>
+              <CardHeader className="pb-2">
+                <Skeleton className="h-4 w-24" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-8 w-32" />
+              </CardContent>
             </Card>
           ))}
         </div>
@@ -28,10 +39,15 @@ export function AgingReportTab() {
 
   if (isError) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-muted-foreground" data-testid="aging-report-error">
+      <div
+        className="flex flex-col items-center justify-center py-12 text-muted-foreground"
+        data-testid="aging-report-error"
+      >
         <AlertCircle className="h-10 w-10 text-amber-500 mb-3" />
         <p className="text-sm font-medium">Failed to load aging report</p>
-        <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>Retry</Button>
+        <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
+          Retry
+        </Button>
       </div>
     );
   }
@@ -50,7 +66,9 @@ export function AgingReportTab() {
             <CheckCircle className="h-4 w-4 text-green-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600 dark:text-green-400">{formatCurrency(data?.current || 0)}</div>
+            <div className="text-2xl font-bold text-green-600 dark:text-green-400">
+              {formatCurrency(data?.current || 0)}
+            </div>
             <p className="text-xs text-muted-foreground mt-1">0-30 days</p>
           </CardContent>
         </Card>
@@ -60,7 +78,9 @@ export function AgingReportTab() {
             <Clock className="h-4 w-4 text-yellow-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{formatCurrency(data?.thirtyDays || 0)}</div>
+            <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+              {formatCurrency(data?.thirtyDays || 0)}
+            </div>
             <p className="text-xs text-muted-foreground mt-1">31-60 days</p>
           </CardContent>
         </Card>
@@ -70,7 +90,9 @@ export function AgingReportTab() {
             <AlertCircle className="h-4 w-4 text-orange-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">{formatCurrency(data?.sixtyDays || 0)}</div>
+            <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">
+              {formatCurrency(data?.sixtyDays || 0)}
+            </div>
             <p className="text-xs text-muted-foreground mt-1">61-90 days</p>
           </CardContent>
         </Card>
@@ -80,7 +102,9 @@ export function AgingReportTab() {
             <AlertCircle className="h-4 w-4 text-red-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600 dark:text-red-400">{formatCurrency(data?.ninetyPlusDays || 0)}</div>
+            <div className="text-2xl font-bold text-red-600 dark:text-red-400">
+              {formatCurrency(data?.ninetyPlusDays || 0)}
+            </div>
             <p className="text-xs text-muted-foreground mt-1">Over 90 days</p>
           </CardContent>
         </Card>
@@ -123,10 +147,18 @@ export function AgingReportTab() {
                       </div>
                     </TableCell>
                     <TableCell className="text-right">{formatCurrency(account.current)}</TableCell>
-                    <TableCell className="text-right">{formatCurrency(account.thirtyDays)}</TableCell>
-                    <TableCell className="text-right">{formatCurrency(account.sixtyDays)}</TableCell>
-                    <TableCell className="text-right">{formatCurrency(account.ninetyPlusDays)}</TableCell>
-                    <TableCell className="text-right font-semibold">{formatCurrency(account.total)}</TableCell>
+                    <TableCell className="text-right">
+                      {formatCurrency(account.thirtyDays)}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {formatCurrency(account.sixtyDays)}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {formatCurrency(account.ninetyPlusDays)}
+                    </TableCell>
+                    <TableCell className="text-right font-semibold">
+                      {formatCurrency(account.total)}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

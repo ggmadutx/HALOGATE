@@ -34,22 +34,25 @@ When adding any new feature that stores customer data:
 ```typescript
 // shared/schema.ts
 
-export const myNewTable = pgTable("my_new_table", {
-  id: varchar("id").primaryKey(),
+export const myNewTable = pgTable(
+  "my_new_table",
+  {
+    id: varchar("id").primaryKey(),
 
-  // ✅ REQUIRED: Add orgProfileId column
-  orgProfileId: varchar("org_profile_id")
-    .references(() => orgProfiles.id, { onDelete: "cascade" })
-    .notNull(),
+    // ✅ REQUIRED: Add orgProfileId column
+    orgProfileId: varchar("org_profile_id")
+      .references(() => orgProfiles.id, { onDelete: "cascade" })
+      .notNull(),
 
-  // ... other fields
+    // ... other fields
 
-  createdAt: timestamp("created_at").defaultNow(),
-}, (table) => ({
-  // ✅ REQUIRED: Add index for performance
-  orgProfileIdIdx: index("my_new_table_org_profile_id_idx")
-    .on(table.orgProfileId),
-}));
+    createdAt: timestamp("created_at").defaultNow(),
+  },
+  (table) => ({
+    // ✅ REQUIRED: Add index for performance
+    orgProfileIdIdx: index("my_new_table_org_profile_id_idx").on(table.orgProfileId),
+  }),
+);
 ```
 
 ### Step 2: Storage Methods
@@ -61,22 +64,17 @@ class Storage {
   // ✅ GET ALL - Filter by orgProfileId
   async getMyResources(orgProfileId?: string): Promise<MyResource[]> {
     if (orgProfileId) {
-      return db.select()
-        .from(myNewTable)
-        .where(eq(myNewTable.orgProfileId, orgProfileId));
+      return db.select().from(myNewTable).where(eq(myNewTable.orgProfileId, orgProfileId));
     }
 
     // ✅ Platform admin: no filter
-    console.warn('[Security] getMyResources() called without orgProfileId');
+    console.warn("[Security] getMyResources() called without orgProfileId");
     return db.select().from(myNewTable);
   }
 
   // ✅ GET ONE - Return without filtering (validation in endpoint)
   async getMyResource(id: string): Promise<MyResource | undefined> {
-    const [resource] = await db.select()
-      .from(myNewTable)
-      .where(eq(myNewTable.id, id))
-      .limit(1);
+    const [resource] = await db.select().from(myNewTable).where(eq(myNewTable.id, id)).limit(1);
 
     return resource;
   }
@@ -84,12 +82,10 @@ class Storage {
   // ✅ CREATE - Require orgProfileId
   async createMyResource(data: InsertMyResource): Promise<MyResource> {
     if (!data.orgProfileId) {
-      throw new Error('orgProfileId is required');
+      throw new Error("orgProfileId is required");
     }
 
-    const [resource] = await db.insert(myNewTable)
-      .values(data)
-      .returning();
+    const [resource] = await db.insert(myNewTable).values(data).returning();
 
     return resource;
   }
@@ -117,7 +113,7 @@ app.get("/api/my-resources", isAuthenticated, async (req, res) => {
 
     // ✅ Get resources with proper filtering
     const resources = await storage.getMyResources(
-      req.tenantContext?.isPlatformAdmin ? undefined : orgProfileId
+      req.tenantContext?.isPlatformAdmin ? undefined : orgProfileId,
     );
 
     res.json(resources);
@@ -146,12 +142,14 @@ app.get("/api/my-resources/:id", isAuthenticated, async (req, res) => {
     }
 
     // ✅ CRITICAL: Validate ownership
-    if (String(resource.orgProfileId) !== String(userOrgId)
-        && !req.tenantContext?.isPlatformAdmin) {
+    if (
+      String(resource.orgProfileId) !== String(userOrgId) &&
+      !req.tenantContext?.isPlatformAdmin
+    ) {
       console.warn(
         `[Security] Cross-tenant access attempt: ` +
-        `user org ${userOrgId} tried to access resource ${id} ` +
-        `from org ${resource.orgProfileId}`
+          `user org ${userOrgId} tried to access resource ${id} ` +
+          `from org ${resource.orgProfileId}`,
       );
       return res.status(403).json({ error: "Access denied" });
     }
@@ -208,8 +206,10 @@ app.patch("/api/my-resources/:id", isAuthenticated, async (req, res) => {
     }
 
     // ✅ Validate ownership before update
-    if (String(existing.orgProfileId) !== String(userOrgId)
-        && !req.tenantContext?.isPlatformAdmin) {
+    if (
+      String(existing.orgProfileId) !== String(userOrgId) &&
+      !req.tenantContext?.isPlatformAdmin
+    ) {
       console.warn(`[Security] Cross-tenant update attempt`);
       return res.status(403).json({ error: "Access denied" });
     }
@@ -303,12 +303,16 @@ export const myNewTable = pgTable("my_new_table", {
 });
 
 // ✅ CORRECT - Has index for performance
-export const myNewTable = pgTable("my_new_table", {
-  id: varchar("id").primaryKey(),
-  orgProfileId: varchar("org_profile_id").notNull(),
-}, (table) => ({
-  orgProfileIdIdx: index("my_new_table_org_idx").on(table.orgProfileId), // ✅ Index
-}));
+export const myNewTable = pgTable(
+  "my_new_table",
+  {
+    id: varchar("id").primaryKey(),
+    orgProfileId: varchar("org_profile_id").notNull(),
+  },
+  (table) => ({
+    orgProfileIdIdx: index("my_new_table_org_idx").on(table.orgProfileId), // ✅ Index
+  }),
+);
 ```
 
 ### Mistake 5: Allowing orgProfileId Change
@@ -336,15 +340,15 @@ app.patch("/api/my-resources/:id", isAuthenticated, async (req, res) => {
 ### Test 1: Cross-Tenant Access Prevention
 
 ```typescript
-it('should prevent Org A from accessing Org B resources', async () => {
+it("should prevent Org A from accessing Org B resources", async () => {
   const resourcesA = await storage.getMyResources(orgA.id);
   const resourcesB = await storage.getMyResources(orgB.id);
 
-  const idsA = resourcesA.map(r => r.id);
-  const idsB = resourcesB.map(r => r.id);
+  const idsA = resourcesA.map((r) => r.id);
+  const idsB = resourcesB.map((r) => r.id);
 
   // ✅ Zero overlap
-  const overlap = idsA.filter(id => idsB.includes(id));
+  const overlap = idsA.filter((id) => idsB.includes(id));
   expect(overlap.length).toBe(0);
 });
 ```
@@ -352,41 +356,41 @@ it('should prevent Org A from accessing Org B resources', async () => {
 ### Test 2: Query Parameter Bypass Prevention
 
 ```typescript
-it('should NOT trust orgProfileId from query parameter', async () => {
+it("should NOT trust orgProfileId from query parameter", async () => {
   // Simulate malicious request
   const response = await request(app)
-    .get('/api/my-resources?orgProfileId=other-org-id')
-    .set('Authorization', `Bearer ${orgAUserToken}`);
+    .get("/api/my-resources?orgProfileId=other-org-id")
+    .set("Authorization", `Bearer ${orgAUserToken}`);
 
   // ✅ Should return only user's org data, not query param org
   const resources = response.body;
-  expect(resources.every(r => r.orgProfileId === orgA.id)).toBe(true);
+  expect(resources.every((r) => r.orgProfileId === orgA.id)).toBe(true);
 });
 ```
 
 ### Test 3: Direct ID Access Validation
 
 ```typescript
-it('should block direct access to other org resources', async () => {
+it("should block direct access to other org resources", async () => {
   const response = await request(app)
     .get(`/api/my-resources/${orgBResourceId}`)
-    .set('Authorization', `Bearer ${orgAUserToken}`);
+    .set("Authorization", `Bearer ${orgAUserToken}`);
 
   // ✅ Should return 403 Forbidden
   expect(response.status).toBe(403);
-  expect(response.body.error).toBe('Access denied');
+  expect(response.body.error).toBe("Access denied");
 });
 ```
 
 ### Test 4: Platform Admin Access
 
 ```typescript
-it('should allow platform admin to see all resources', async () => {
+it("should allow platform admin to see all resources", async () => {
   const allResources = await storage.getMyResources(); // No orgProfileId
 
   // ✅ Should include resources from multiple orgs
-  expect(allResources.some(r => r.orgProfileId === orgA.id)).toBe(true);
-  expect(allResources.some(r => r.orgProfileId === orgB.id)).toBe(true);
+  expect(allResources.some((r) => r.orgProfileId === orgA.id)).toBe(true);
+  expect(allResources.some((r) => r.orgProfileId === orgB.id)).toBe(true);
 });
 ```
 

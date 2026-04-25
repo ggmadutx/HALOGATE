@@ -44,7 +44,9 @@ const RegulatoryDeadlines = lazy(() => import("@/pages/regulatory/RegulatoryDead
 const PilotSignup = lazy(() => import("@/pages/public/PilotSignup"));
 const PenaltyCalculator = lazy(() => import("@/pages/compliance/PenaltyCalculator"));
 const ComplianceCalculator = lazy(() => import("@/pages/compliance/ComplianceCalculator"));
-const PartnerCommissionCalculator = lazy(() => import("@/pages/public/PartnerCommissionCalculator"));
+const PartnerCommissionCalculator = lazy(
+  () => import("@/pages/public/PartnerCommissionCalculator"),
+);
 const IndustryLanding = lazy(() => import("@/pages/public/IndustryLanding"));
 const DemoHub = lazy(() => import("@/pages/public/DemoHub"));
 const MicaReadinessLanding = lazy(() => import("@/pages/public/MicaReadinessLanding"));
@@ -92,7 +94,9 @@ const PartnerProgram = lazy(() => import("@/pages/public/PartnerProgram"));
 const PartnerApply = lazy(() => import("@/pages/public/PartnerApply"));
 const PartnerShowcase = lazy(() => import("@/pages/public/PartnerShowcase"));
 const SystemsIntegrationDemo = lazy(() => import("@/pages/public/SystemsIntegrationDemo"));
-const OccCryptoCustodyAuditProgram = lazy(() => import("@/pages/blockchain/OccCryptoCustodyAuditProgram"));
+const OccCryptoCustodyAuditProgram = lazy(
+  () => import("@/pages/blockchain/OccCryptoCustodyAuditProgram"),
+);
 const SalesBattlecard = lazy(() => import("@/pages/public/SalesBattlecard"));
 const ChainNetworksDashboard = lazy(() => import("@/pages/blockchain/ChainNetworksDashboard"));
 const AuditorVerificationGuide = lazy(() => import("@/pages/public/AuditorVerificationGuide"));
@@ -128,7 +132,12 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/metrics", component: InvestorMetrics, category: "public" },
   { path: "/cookie-policy", component: CookiePolicy, category: "public" },
   { path: "/subprocessor-registry", component: SubProcessorRegistry, category: "public" },
-  { path: "/subprocessors", component: SubProcessorRegistry, category: "public", redirectTo: "/subprocessor-registry" },
+  {
+    path: "/subprocessors",
+    component: SubProcessorRegistry,
+    category: "public",
+    redirectTo: "/subprocessor-registry",
+  },
   { path: "/about", component: About, category: "public" },
   { path: "/ai-transparency", component: AITransparency, category: "public" },
   { path: "/compliance-guide", component: ComplianceGuide, category: "public" },
@@ -139,7 +148,11 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/pilot", component: PilotSignup, category: "public" },
   { path: "/penalty-calculator", component: PenaltyCalculator, category: "public" },
   { path: "/compliance-calculator", component: ComplianceCalculator, category: "public" },
-  { path: "/partner-commission-calculator", component: PartnerCommissionCalculator, category: "public" },
+  {
+    path: "/partner-commission-calculator",
+    component: PartnerCommissionCalculator,
+    category: "public",
+  },
   { path: "/industry/:type", component: IndustryLanding, category: "public" },
   { path: "/demos", component: DemoHub, category: "public" },
   { path: "/demos/mica-readiness", component: MicaReadinessDemo, category: "public" },
@@ -152,10 +165,22 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/demos/dao-governance", component: DaoGovernanceDemo, category: "public" },
   { path: "/demos/blockchain-compliance", component: MicaReadinessDemo, category: "public" },
   { path: "/demos/occ-custody-readiness", component: OccCustodyReadinessDemo, category: "public" },
-  { path: "/occ-crypto-custody-audit-program", component: OccCryptoCustodyAuditProgram, category: "public" },
-  { path: "/demos/bank-crypto-integration", component: BankCryptoIntegrationDemo, category: "public" },
+  {
+    path: "/occ-crypto-custody-audit-program",
+    component: OccCryptoCustodyAuditProgram,
+    category: "public",
+  },
+  {
+    path: "/demos/bank-crypto-integration",
+    component: BankCryptoIntegrationDemo,
+    category: "public",
+  },
   { path: "/demos/nist-key-management", component: Nist80057KeyManagementDemo, category: "public" },
-  { path: "/demos/blockchain-anchoring", component: LiveBlockchainAnchoringDemo, category: "public" },
+  {
+    path: "/demos/blockchain-anchoring",
+    component: LiveBlockchainAnchoringDemo,
+    category: "public",
+  },
   { path: "/demos/capacity", component: CapacityDashboard, category: "public" },
   { path: "/demos/regional", component: RegionalDemos, category: "public" },
   { path: "/demos/automated-program", component: AutomatedProgramDemo, category: "public" },
@@ -186,7 +211,11 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/guides/hipaa", component: HIPAAGuide, category: "public" },
   { path: "/compare", component: CompetitiveComparison, category: "public" },
   { path: "/case-studies", component: CaseStudies, category: "public" },
-  { path: "/case-studies/compliance-journey", component: ComplianceJourneyCaseStudy, category: "public" },
+  {
+    path: "/case-studies/compliance-journey",
+    component: ComplianceJourneyCaseStudy,
+    category: "public",
+  },
   { path: "/trust", component: PublicTrustCenter, category: "public" },
   { path: "/trust-center", component: PublicTrustCenter, category: "public" },
   { path: "/verify", component: AuditorVerificationPortal, category: "public" },

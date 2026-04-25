@@ -26,7 +26,7 @@ export function isFirstBusinessDayOfMonth(date: Date = new Date()): boolean {
 
 /**
  * Monthly AI Governance Posture Job
- * 
+ *
  * Scheduled to run daily to check for the first business day,
  * then broadcasts the boardroom-level digest to all organizations.
  */
@@ -36,11 +36,13 @@ async function runAiGovernanceMonthlyDigest(): Promise<void> {
     return;
   }
 
-  logger.info("[AiGovernanceJob] First business day detected. Starting monthly AI Governance digest broadcast.");
+  logger.info(
+    "[AiGovernanceJob] First business day detected. Starting monthly AI Governance digest broadcast.",
+  );
 
   try {
     const orgs = await db.select({ id: orgProfiles.id }).from(orgProfiles);
-    
+
     for (const org of orgs) {
       try {
         await aiGovernanceExporterService.sendMonthlyGovernanceDigest(org.id);
@@ -49,7 +51,9 @@ async function runAiGovernanceMonthlyDigest(): Promise<void> {
       }
     }
 
-    logger.info(`[AiGovernanceJob] Monthly digest broadcast complete for ${orgs.length} organizations.`);
+    logger.info(
+      `[AiGovernanceJob] Monthly digest broadcast complete for ${orgs.length} organizations.`,
+    );
   } catch (err) {
     logger.error("[AiGovernanceJob] Critical failure in digest broadcast", err);
   }
@@ -57,15 +61,15 @@ async function runAiGovernanceMonthlyDigest(): Promise<void> {
 
 export function registerAiGovernanceMonthlyJob(): void {
   registerScheduledJob(
-    'ai-governance-monthly-digest',
-    '0 9 * * *', // Run at 09:00 daily - the handler checks if it's the 1BDoM
+    "ai-governance-monthly-digest",
+    "0 9 * * *", // Run at 09:00 daily - the handler checks if it's the 1BDoM
     runAiGovernanceMonthlyDigest,
     {
-      id: 'ai-governance-monthly-digest',
-      description: 'Monthly AI Governance Stakeholder Digest (Boardroom level)',
-      priority: 'high',
-      category: 'ai_governance',
-      enabled: true
-    }
+      id: "ai-governance-monthly-digest",
+      description: "Monthly AI Governance Stakeholder Digest (Boardroom level)",
+      priority: "high",
+      category: "ai_governance",
+      enabled: true,
+    },
   );
 }

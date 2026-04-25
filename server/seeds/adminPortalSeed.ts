@@ -1,5 +1,11 @@
 import { db } from "../db";
-import { customerAlerts, demoRequests, ticketComments, supportTickets, orgProfiles } from "@shared/schema";
+import {
+  customerAlerts,
+  demoRequests,
+  ticketComments,
+  supportTickets,
+  orgProfiles,
+} from "@shared/schema";
 import { eq, sql } from "drizzle-orm";
 import { logger } from "../logger";
 
@@ -20,7 +26,10 @@ async function seedCustomerAlerts(): Promise<void> {
     return;
   }
 
-  const orgs = await db.select({ id: orgProfiles.id, name: orgProfiles.name }).from(orgProfiles).limit(10);
+  const orgs = await db
+    .select({ id: orgProfiles.id, name: orgProfiles.name })
+    .from(orgProfiles)
+    .limit(10);
   if (orgs.length === 0) {
     logger.info("[Seed] No organizations found. Skipping customer alerts seeding.");
     return;
@@ -31,10 +40,11 @@ async function seedCustomerAlerts(): Promise<void> {
       alertType: "declining_health" as const,
       severity: "critical",
       title: "Compliance Health Score Below Threshold",
-      description: "Organization health score dropped below 60%. Multiple controls may be out of compliance.",
+      description:
+        "Organization health score dropped below 60%. Multiple controls may be out of compliance.",
       triggerValue: "58",
       thresholdValue: "60",
-      suggestedAction: "Schedule urgent customer success call to review compliance gaps."
+      suggestedAction: "Schedule urgent customer success call to review compliance gaps.",
     },
     {
       alertType: "inactivity" as const,
@@ -43,7 +53,7 @@ async function seedCustomerAlerts(): Promise<void> {
       description: "The designated primary contact has not logged in for 14 days.",
       triggerValue: "14 days",
       thresholdValue: "7 days",
-      suggestedAction: "Send re-engagement email and verify contact information is current."
+      suggestedAction: "Send re-engagement email and verify contact information is current.",
     },
     {
       alertType: "churn_risk" as const,
@@ -52,7 +62,7 @@ async function seedCustomerAlerts(): Promise<void> {
       description: "Annual subscription expires in 60 days. Initiate renewal conversation.",
       triggerValue: "60 days",
       thresholdValue: "90 days",
-      suggestedAction: "Schedule renewal discussion and prepare pricing options."
+      suggestedAction: "Schedule renewal discussion and prepare pricing options.",
     },
     {
       alertType: "onboarding_stuck" as const,
@@ -61,7 +71,7 @@ async function seedCustomerAlerts(): Promise<void> {
       description: "Customer has not completed onboarding steps for 10 days.",
       triggerValue: "10 days",
       thresholdValue: "5 days",
-      suggestedAction: "Reach out to customer to offer onboarding assistance."
+      suggestedAction: "Reach out to customer to offer onboarding assistance.",
     },
     {
       alertType: "feature_underutilization" as const,
@@ -70,7 +80,7 @@ async function seedCustomerAlerts(): Promise<void> {
       description: "Customer has not used the DSAR automation feature in 30 days.",
       triggerValue: "30 days",
       thresholdValue: "14 days",
-      suggestedAction: "Schedule feature training session to demonstrate value."
+      suggestedAction: "Schedule feature training session to demonstrate value.",
     },
     {
       alertType: "support_escalation" as const,
@@ -79,7 +89,7 @@ async function seedCustomerAlerts(): Promise<void> {
       description: "Customer has 3+ unresolved support tickets. Risk of dissatisfaction.",
       triggerValue: "3 tickets",
       thresholdValue: "2 tickets",
-      suggestedAction: "Prioritize ticket resolution and consider CSM outreach."
+      suggestedAction: "Prioritize ticket resolution and consider CSM outreach.",
     },
     {
       alertType: "declining_health" as const,
@@ -88,7 +98,7 @@ async function seedCustomerAlerts(): Promise<void> {
       description: "SOC 2 audit evidence has not been updated for 45 days.",
       triggerValue: "45 days",
       thresholdValue: "30 days",
-      suggestedAction: "Review evidence gaps and prioritize automated collection setup."
+      suggestedAction: "Review evidence gaps and prioritize automated collection setup.",
     },
     {
       alertType: "churn_risk" as const,
@@ -97,7 +107,7 @@ async function seedCustomerAlerts(): Promise<void> {
       description: "Platform usage dropped by 40% compared to last month.",
       triggerValue: "-40%",
       thresholdValue: "-25%",
-      suggestedAction: "Investigate usage patterns and schedule check-in call."
+      suggestedAction: "Investigate usage patterns and schedule check-in call.",
     },
     {
       alertType: "inactivity" as const,
@@ -106,7 +116,7 @@ async function seedCustomerAlerts(): Promise<void> {
       description: "Customer has not updated any compliance policies in 60 days.",
       triggerValue: "60 days",
       thresholdValue: "30 days",
-      suggestedAction: "Send reminder about policy review best practices."
+      suggestedAction: "Send reminder about policy review best practices.",
     },
     {
       alertType: "onboarding_stuck" as const,
@@ -115,8 +125,8 @@ async function seedCustomerAlerts(): Promise<void> {
       description: "Customer started but did not complete blockchain integration setup.",
       triggerValue: "7 days",
       thresholdValue: "3 days",
-      suggestedAction: "Offer technical assistance for integration completion."
-    }
+      suggestedAction: "Offer technical assistance for integration completion.",
+    },
   ];
 
   const statuses = ["active", "active", "active", "acknowledged", "resolved"] as const;
@@ -171,7 +181,8 @@ async function seedDemoRequests(): Promise<void> {
       annualBudget: "$50,000-$100,000",
       timezone: "America/Los_Angeles",
       referralSource: "website",
-      message: "Need to achieve MiCA compliance for EU expansion. Currently managing compliance in spreadsheets.",
+      message:
+        "Need to achieve MiCA compliance for EU expansion. Currently managing compliance in spreadsheets.",
     },
     {
       fullName: "Sarah Williams",
@@ -229,7 +240,11 @@ async function seedDemoRequests(): Promise<void> {
 
   let seeded = 0;
   for (const demo of demoTemplates) {
-    const exists = await db.select({ id: demoRequests.id }).from(demoRequests).where(eq(demoRequests.workEmail, demo.workEmail)).limit(1);
+    const exists = await db
+      .select({ id: demoRequests.id })
+      .from(demoRequests)
+      .where(eq(demoRequests.workEmail, demo.workEmail))
+      .limit(1);
     if (exists.length > 0) continue;
 
     try {
@@ -259,31 +274,36 @@ async function seedTicketComments(): Promise<void> {
 
   const commentTemplates = [
     {
-      content: "Thank you for reaching out. I've reviewed your request and am looking into the configuration options for your MiCA authorization workflow.",
+      content:
+        "Thank you for reaching out. I've reviewed your request and am looking into the configuration options for your MiCA authorization workflow.",
       isInternal: false,
       authorRole: "support",
       authorName: "Support Team",
     },
     {
-      content: "INTERNAL: Customer is Enterprise tier, prioritize this ticket. Check integration logs for the reported issue.",
+      content:
+        "INTERNAL: Customer is Enterprise tier, prioritize this ticket. Check integration logs for the reported issue.",
       isInternal: true,
       authorRole: "admin",
       authorName: "Admin Team",
     },
     {
-      content: "I've identified the issue with your DORA resilience testing configuration. The ICT register needs to be updated before running the simulation.",
+      content:
+        "I've identified the issue with your DORA resilience testing configuration. The ICT register needs to be updated before running the simulation.",
       isInternal: false,
       authorRole: "support",
       authorName: "Technical Support",
     },
     {
-      content: "Could you please provide more details about which specific controls are showing as incomplete? A screenshot would be helpful.",
+      content:
+        "Could you please provide more details about which specific controls are showing as incomplete? A screenshot would be helpful.",
       isInternal: false,
       authorRole: "support",
       authorName: "Support Team",
     },
     {
-      content: "INTERNAL: Escalated to engineering - potential bug in the Travel Rule transmission module affecting this customer.",
+      content:
+        "INTERNAL: Escalated to engineering - potential bug in the Travel Rule transmission module affecting this customer.",
       isInternal: true,
       authorRole: "admin",
       authorName: "Platform Admin",

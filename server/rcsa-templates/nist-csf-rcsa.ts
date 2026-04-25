@@ -1,6 +1,6 @@
 /**
  * NIST CSF 2.0 RCSA-Enhanced Control Templates
- * 
+ *
  * This file contains 45+ Risk Control Self-Assessment (RCSA) enhanced controls
  * mapped to the NIST Cybersecurity Framework 2.0 categories:
  * GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, RECOVER
@@ -9,7 +9,7 @@
 import type { RCSAEnhancedControl, RCSARiskScoring, RCSATestProcedure } from "./rcsa-types";
 
 export function createRCSAControl(
-  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">
+  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">,
 ): RCSAEnhancedControl {
   return {
     ...params,
@@ -22,7 +22,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
   // ============================================================================
   // GOVERN (GV) - 10 Controls
   // ============================================================================
-  
+
   // GV.OC: Organizational Context
   createRCSAControl({
     controlId: "NIST-GV.OC-01",
@@ -38,8 +38,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Approved mission statement with cybersecurity alignment",
         "Risk appetite statement signed by Board",
         "Stakeholder register with cybersecurity requirements",
-        "Annual strategic cybersecurity roadmap"
-      ]
+        "Annual strategic cybersecurity roadmap",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -47,7 +47,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -56,7 +56,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of governance documents",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "GV.OC-01-T2",
@@ -64,17 +64,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "5 key executives",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 24", "SOC2 CC1.1", "ISO27001 A.5.1"],
     industryRelevance: ["all", "financial_services", "healthcare", "technology"],
     priority: "high",
-    implementationGuidance: "Conduct annual strategic planning sessions that explicitly connect business objectives to cybersecurity investment priorities. Document risk tolerance thresholds for key asset categories.",
+    implementationGuidance:
+      "Conduct annual strategic planning sessions that explicitly connect business objectives to cybersecurity investment priorities. Document risk tolerance thresholds for key asset categories.",
     controlOwner: "CISO",
     frequency: "annual",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createRCSAControl({
@@ -91,8 +92,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Regulatory requirements inventory spreadsheet",
         "Quarterly compliance gap analysis reports",
         "Legal counsel attestation letters",
-        "Contract obligation tracking system exports"
-      ]
+        "Contract obligation tracking system exports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -100,7 +101,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -109,7 +110,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 randomly selected regulations",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "GV.OC-02-T2",
@@ -117,17 +118,24 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of quarterly reviews",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["GDPR Art. 5", "CCPA 1798.100", "HIPAA 164.530", "SOC2 CC2.1", "ISO27001 A.18.1"],
+    regulationMappings: [
+      "GDPR Art. 5",
+      "CCPA 1798.100",
+      "HIPAA 164.530",
+      "SOC2 CC2.1",
+      "ISO27001 A.18.1",
+    ],
     industryRelevance: ["all", "financial_services", "healthcare", "retail"],
     priority: "critical",
-    implementationGuidance: "Implement a GRC platform with regulatory change management capabilities. Subscribe to regulatory intelligence feeds for proactive compliance tracking.",
+    implementationGuidance:
+      "Implement a GRC platform with regulatory change management capabilities. Subscribe to regulatory intelligence feeds for proactive compliance tracking.",
     controlOwner: "Compliance Officer",
     frequency: "monthly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // GV.RM: Risk Management Strategy
@@ -145,8 +153,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Approved risk management framework document",
         "Risk register with current assessments",
         "Risk treatment plans with owner assignments",
-        "Quarterly risk committee meeting minutes"
-      ]
+        "Quarterly risk committee meeting minutes",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -154,16 +162,17 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "GV.RM-01-T1",
-        description: "Review risk management framework for completeness against NIST RMF requirements",
+        description:
+          "Review risk management framework for completeness against NIST RMF requirements",
         testType: "inspection",
         sampleSize: "100% of framework documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "GV.RM-01-T2",
@@ -171,17 +180,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "30 randomly selected risks",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC3.1", "ISO27001 A.6.1", "HIPAA 164.308(a)(1)"],
     industryRelevance: ["all", "financial_services", "healthcare", "government"],
     priority: "critical",
-    implementationGuidance: "Adopt a risk management framework (NIST RMF, ISO 31000, or FAIR) and integrate with enterprise GRC platform. Ensure board-level visibility into top risks.",
+    implementationGuidance:
+      "Adopt a risk management framework (NIST RMF, ISO 31000, or FAIR) and integrate with enterprise GRC platform. Ensure board-level visibility into top risks.",
     controlOwner: "CRO",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createRCSAControl({
@@ -198,8 +208,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Board-approved risk appetite statement",
         "Quantified risk tolerance thresholds by category",
         "Risk escalation procedures document",
-        "Board meeting minutes showing approval"
-      ]
+        "Board meeting minutes showing approval",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -207,7 +217,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 3,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -216,7 +226,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of risk appetite documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "GV.RM-02-T2",
@@ -224,17 +234,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "3 escalation scenarios",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 CC3.2", "ISO27001 A.5.1", "DORA Art. 6"],
     industryRelevance: ["all", "financial_services", "insurance"],
     priority: "high",
-    implementationGuidance: "Develop quantitative risk appetite statements using financial impact thresholds. Align with business unit KRIs and integrate into risk reporting dashboards.",
+    implementationGuidance:
+      "Develop quantitative risk appetite statements using financial impact thresholds. Align with business unit KRIs and integrate into risk reporting dashboards.",
     controlOwner: "CRO",
     frequency: "annual",
     automationLevel: "manual",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // GV.RR: Roles & Responsibilities
@@ -252,8 +263,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Cybersecurity RACI matrix",
         "Job descriptions with security responsibilities",
         "Signed responsibility acknowledgment forms",
-        "Organizational chart showing reporting lines"
-      ]
+        "Organizational chart showing reporting lines",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -261,7 +272,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -270,7 +281,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of security functions",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "GV.RR-01-T2",
@@ -278,17 +289,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 security personnel",
         frequency: "annual",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 37-39", "SOC2 CC1.3", "ISO27001 A.5.2", "HIPAA 164.308(a)(2)"],
     industryRelevance: ["all"],
     priority: "high",
-    implementationGuidance: "Create detailed RACI matrices for key security processes. Integrate security responsibilities into HR onboarding and annual review processes.",
+    implementationGuidance:
+      "Create detailed RACI matrices for key security processes. Integrate security responsibilities into HR onboarding and annual review processes.",
     controlOwner: "CISO",
     frequency: "annual",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createRCSAControl({
@@ -305,8 +317,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Board cybersecurity committee charter",
         "Executive performance objectives with security KPIs",
         "Quarterly board security reports",
-        "Annual executive security attestations"
-      ]
+        "Annual executive security attestations",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -314,7 +326,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -323,7 +335,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of governance documents",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "GV.RR-02-T2",
@@ -331,17 +343,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "4 quarterly reports",
         frequency: "annual",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC1.2", "ISO27001 A.5.1", "DORA Art. 5", "NIS2 Art. 20"],
     industryRelevance: ["all", "financial_services", "critical_infrastructure"],
     priority: "critical",
-    implementationGuidance: "Establish dedicated board cybersecurity committee. Tie executive compensation to measurable security outcomes and incident reduction metrics.",
+    implementationGuidance:
+      "Establish dedicated board cybersecurity committee. Tie executive compensation to measurable security outcomes and incident reduction metrics.",
     controlOwner: "Board Chair",
     frequency: "quarterly",
     automationLevel: "manual",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // GV.PO: Policy
@@ -359,8 +372,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Complete policy library with version control",
         "Policy approval workflows and sign-offs",
         "Policy distribution and acknowledgment records",
-        "Annual policy review schedule and completion records"
-      ]
+        "Annual policy review schedule and completion records",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -368,7 +381,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -377,7 +390,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of required policies",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "GV.PO-01-T2",
@@ -385,17 +398,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "15 randomly selected policies",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 24", "SOC2 CC1.4", "ISO27001 A.5.1", "HIPAA 164.316"],
     industryRelevance: ["all"],
     priority: "critical",
-    implementationGuidance: "Implement policy management platform with workflow automation. Create policy templates aligned with industry frameworks. Establish annual review calendar.",
+    implementationGuidance:
+      "Implement policy management platform with workflow automation. Create policy templates aligned with industry frameworks. Establish annual review calendar.",
     controlOwner: "CISO",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createRCSAControl({
@@ -412,8 +426,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Policy acknowledgment completion reports",
         "LMS training completion records",
         "New hire onboarding checklists",
-        "Annual re-acknowledgment campaign results"
-      ]
+        "Annual re-acknowledgment campaign results",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -421,7 +435,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -430,7 +444,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "System-wide completion report",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "GV.PO-02-T2",
@@ -438,17 +452,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "20 recent new hires",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 39", "SOC2 CC1.4", "ISO27001 A.5.1", "HIPAA 164.530(c)"],
     industryRelevance: ["all"],
     priority: "high",
-    implementationGuidance: "Integrate policy acknowledgment into HR onboarding workflows. Use LMS for tracking and automated reminders. Target 100% completion within 30 days of policy updates.",
+    implementationGuidance:
+      "Integrate policy acknowledgment into HR onboarding workflows. Use LMS for tracking and automated reminders. Target 100% completion within 30 days of policy updates.",
     controlOwner: "HR Director",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // GV.OV: Oversight
@@ -466,8 +481,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Security KPI/KRI dashboard screenshots",
         "Monthly security metrics reports",
         "Trend analysis documentation",
-        "Executive presentation materials"
-      ]
+        "Executive presentation materials",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -475,7 +490,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -484,7 +499,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10 key metrics",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "GV.OV-01-T2",
@@ -492,17 +507,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "3 monthly reports",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 CC4.1", "ISO27001 A.5.35", "DORA Art. 13"],
     industryRelevance: ["all", "financial_services", "technology"],
     priority: "high",
-    implementationGuidance: "Deploy security metrics dashboard with automated data collection. Define meaningful KPIs aligned with business objectives. Establish monthly reporting cadence.",
+    implementationGuidance:
+      "Deploy security metrics dashboard with automated data collection. Define meaningful KPIs aligned with business objectives. Establish monthly reporting cadence.",
     controlOwner: "CISO",
     frequency: "monthly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // GV.SC: Supply Chain Risk Management
@@ -520,8 +536,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Vendor risk assessment questionnaires",
         "Third-party SOC 2 reports",
         "Vendor risk ratings and tier classifications",
-        "Remediation tracking for identified issues"
-      ]
+        "Remediation tracking for identified issues",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -529,7 +545,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -538,7 +554,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of critical vendors (Tier 1)",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "GV.SC-01-T2",
@@ -546,17 +562,24 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All open vendor findings",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["GDPR Art. 28", "SOC2 CC9.2", "ISO27001 A.5.19-5.23", "HIPAA 164.308(b)", "DORA Art. 28-30"],
+    regulationMappings: [
+      "GDPR Art. 28",
+      "SOC2 CC9.2",
+      "ISO27001 A.5.19-5.23",
+      "HIPAA 164.308(b)",
+      "DORA Art. 28-30",
+    ],
     industryRelevance: ["all", "financial_services", "healthcare", "technology"],
     priority: "critical",
-    implementationGuidance: "Implement TPRM platform with automated questionnaire distribution. Establish vendor tiering based on data access and criticality. Require SOC 2 Type II for critical vendors.",
+    implementationGuidance:
+      "Implement TPRM platform with automated questionnaire distribution. Establish vendor tiering based on data access and criticality. Require SOC 2 Type II for critical vendors.",
     controlOwner: "Vendor Management Director",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ============================================================================
@@ -578,8 +601,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "CMDB export with asset details",
         "Network discovery scan reports",
         "Quarterly reconciliation reports",
-        "Asset disposal certificates"
-      ]
+        "Asset disposal certificates",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -587,7 +610,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -596,7 +619,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "observation",
         sampleSize: "50 randomly selected devices",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ID.AM-01-T2",
@@ -604,17 +627,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of network segments",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC6.1", "ISO27001 A.5.9", "HIPAA 164.310(d)", "PCI-DSS 9.9"],
     industryRelevance: ["all"],
     priority: "high",
-    implementationGuidance: "Deploy endpoint management platform with automated asset discovery. Integrate with CMDB for single source of truth. Implement barcode/RFID tracking for physical verification.",
+    implementationGuidance:
+      "Deploy endpoint management platform with automated asset discovery. Integrate with CMDB for single source of truth. Implement barcode/RFID tracking for physical verification.",
     controlOwner: "IT Asset Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createRCSAControl({
@@ -631,8 +655,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Software inventory reports",
         "License compliance reports",
         "Unauthorized software detection alerts",
-        "Monthly reconciliation documentation"
-      ]
+        "Monthly reconciliation documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -640,7 +664,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -649,7 +673,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "30 randomly selected endpoints",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ID.AM-02-T2",
@@ -657,17 +681,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All detected instances in quarter",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC6.1", "ISO27001 A.5.9", "HIPAA 164.312(a)", "PCI-DSS 2.4"],
     industryRelevance: ["all"],
     priority: "high",
-    implementationGuidance: "Deploy software asset management platform with real-time monitoring. Implement application whitelisting where feasible. Integrate with vulnerability management.",
+    implementationGuidance:
+      "Deploy software asset management platform with real-time monitoring. Implement application whitelisting where feasible. Integrate with vulnerability management.",
     controlOwner: "IT Asset Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createRCSAControl({
@@ -684,8 +709,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Data classification schema document",
         "Data inventory/catalog exports",
         "Data owner assignments",
-        "Classification review records"
-      ]
+        "Classification review records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -693,7 +718,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 3,
       residualLikelihood: 3,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -702,7 +727,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 data repositories",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ID.AM-03-T2",
@@ -710,17 +735,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "15 data owners",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["GDPR Art. 30", "SOC2 CC6.1", "ISO27001 A.5.12-5.13", "HIPAA 164.312(c)"],
     industryRelevance: ["all", "healthcare", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Implement data discovery and classification platform. Define 4-5 tier classification schema aligned with handling requirements. Assign data stewards per business unit.",
+    implementationGuidance:
+      "Implement data discovery and classification platform. Define 4-5 tier classification schema aligned with handling requirements. Assign data stewards per business unit.",
     controlOwner: "Chief Data Officer",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createRCSAControl({
@@ -737,8 +763,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Network architecture diagrams",
         "Data flow diagrams",
         "Network segmentation documentation",
-        "External connection inventory"
-      ]
+        "External connection inventory",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -746,7 +772,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -755,7 +781,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "3 network segments",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ID.AM-04-T2",
@@ -763,17 +789,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "15 recent network changes",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 CC6.6", "ISO27001 A.8.20", "PCI-DSS 1.1", "HIPAA 164.312(e)"],
     industryRelevance: ["all"],
     priority: "high",
-    implementationGuidance: "Implement network documentation platform with automated discovery. Integrate with change management for mandatory updates. Conduct quarterly architecture reviews.",
+    implementationGuidance:
+      "Implement network documentation platform with automated discovery. Integrate with change management for mandatory updates. Conduct quarterly architecture reviews.",
     controlOwner: "Network Architect",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ID.RA: Risk Assessment
@@ -791,8 +818,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Vulnerability scan reports",
         "Remediation tracking dashboards",
         "SLA compliance reports",
-        "Exception documentation with approvals"
-      ]
+        "Exception documentation with approvals",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -800,7 +827,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 3,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -809,7 +836,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of production systems",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ID.RA-01-T2",
@@ -817,17 +844,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All critical/high findings",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC7.1", "ISO27001 A.8.8", "HIPAA 164.308(a)(8)", "PCI-DSS 11.2"],
     industryRelevance: ["all"],
     priority: "critical",
-    implementationGuidance: "Deploy enterprise vulnerability management platform. Establish risk-based SLAs (Critical: 7 days, High: 30 days). Integrate with ticketing for remediation tracking.",
+    implementationGuidance:
+      "Deploy enterprise vulnerability management platform. Establish risk-based SLAs (Critical: 7 days, High: 30 days). Integrate with ticketing for remediation tracking.",
     controlOwner: "Security Operations Manager",
     frequency: "weekly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createRCSAControl({
@@ -844,8 +872,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Threat intelligence platform dashboards",
         "Weekly threat briefing presentations",
         "Indicator of compromise (IOC) correlation reports",
-        "Threat hunting campaign results"
-      ]
+        "Threat hunting campaign results",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -853,7 +881,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 3,
       residualLikelihood: 3,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -862,7 +890,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 known IOCs",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ID.RA-02-T2",
@@ -870,17 +898,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "4 weekly briefings",
         frequency: "monthly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 CC7.2", "ISO27001 A.5.7", "DORA Art. 13"],
     industryRelevance: ["all", "financial_services", "critical_infrastructure", "government"],
     priority: "high",
-    implementationGuidance: "Subscribe to multiple threat intelligence feeds (commercial and open source). Integrate with SIEM for automated correlation. Establish threat hunting cadence.",
+    implementationGuidance:
+      "Subscribe to multiple threat intelligence feeds (commercial and open source). Integrate with SIEM for automated correlation. Establish threat hunting cadence.",
     controlOwner: "Threat Intelligence Lead",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createRCSAControl({
@@ -897,8 +926,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Penetration test reports with findings",
         "Remediation tracking documentation",
         "Retest verification reports",
-        "Executive summary presentations"
-      ]
+        "Executive summary presentations",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -906,7 +935,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -915,7 +944,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of test reports",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ID.RA-03-T2",
@@ -923,17 +952,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All critical/high findings",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC7.1", "ISO27001 A.8.8", "PCI-DSS 11.3", "DORA Art. 26"],
     industryRelevance: ["all", "financial_services", "healthcare"],
     priority: "critical",
-    implementationGuidance: "Engage qualified third-party penetration testers annually. Establish internal red team for continuous testing. Integrate findings into vulnerability management.",
+    implementationGuidance:
+      "Engage qualified third-party penetration testers annually. Establish internal red team for continuous testing. Integrate findings into vulnerability management.",
     controlOwner: "CISO",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ID.IM: Improvement
@@ -951,8 +981,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "After-action review reports",
         "Maturity assessment results",
         "Improvement initiative tracking",
-        "Strategic roadmap updates"
-      ]
+        "Strategic roadmap updates",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -960,7 +990,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -969,7 +999,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All improvement initiatives",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ID.IM-01-T2",
@@ -977,17 +1007,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "5 incident after-action reviews",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 CC4.2", "ISO27001 A.5.36", "NIST CSF ID.IM"],
     industryRelevance: ["all"],
     priority: "medium",
-    implementationGuidance: "Establish formal after-action review process for incidents and projects. Conduct annual maturity assessment. Maintain improvement backlog with prioritization.",
+    implementationGuidance:
+      "Establish formal after-action review process for incidents and projects. Conduct annual maturity assessment. Maintain improvement backlog with prioritization.",
     controlOwner: "CISO",
     frequency: "monthly",
     automationLevel: "partial",
-    maturityLevel: "optimizing"
+    maturityLevel: "optimizing",
   }),
 
   // ============================================================================
@@ -1009,8 +1040,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Provisioning workflow logs",
         "Termination processing SLA reports",
         "Quarterly access review completion records",
-        "Orphan account remediation reports"
-      ]
+        "Orphan account remediation reports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1018,7 +1049,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1027,7 +1058,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 recent terminations",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PR.AA-01-T2",
@@ -1035,17 +1066,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "20 recent new hires",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC6.2", "ISO27001 A.5.16", "HIPAA 164.312(a)(2)(i)"],
     industryRelevance: ["all"],
     priority: "critical",
-    implementationGuidance: "Implement IGA platform with HR system integration. Establish SLA of same-day termination processing. Automate role-based provisioning.",
+    implementationGuidance:
+      "Implement IGA platform with HR system integration. Establish SLA of same-day termination processing. Automate role-based provisioning.",
     controlOwner: "IAM Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createRCSAControl({
@@ -1062,8 +1094,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "MFA enrollment reports",
         "MFA enforcement policy configurations",
         "Authentication logs showing MFA usage",
-        "Exception documentation with approvals"
-      ]
+        "Exception documentation with approvals",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1071,7 +1103,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1080,7 +1112,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All Tier 1 systems",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PR.AA-02-T2",
@@ -1088,17 +1120,24 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of user population",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["GDPR Art. 32", "SOC2 CC6.1", "ISO27001 A.8.5", "HIPAA 164.312(d)", "PCI-DSS 8.3"],
+    regulationMappings: [
+      "GDPR Art. 32",
+      "SOC2 CC6.1",
+      "ISO27001 A.8.5",
+      "HIPAA 164.312(d)",
+      "PCI-DSS 8.3",
+    ],
     industryRelevance: ["all"],
     priority: "critical",
-    implementationGuidance: "Deploy enterprise MFA solution supporting multiple authentication factors. Implement conditional access policies. Achieve 100% MFA coverage for remote and privileged access.",
+    implementationGuidance:
+      "Deploy enterprise MFA solution supporting multiple authentication factors. Implement conditional access policies. Achieve 100% MFA coverage for remote and privileged access.",
     controlOwner: "IAM Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createRCSAControl({
@@ -1115,8 +1154,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "PAM platform access logs",
         "Session recording archives",
         "Privilege access review certifications",
-        "JIT access request and approval logs"
-      ]
+        "JIT access request and approval logs",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1124,7 +1163,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1133,7 +1172,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of privileged accounts",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PR.AA-03-T2",
@@ -1141,17 +1180,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "30 privileged sessions",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC6.1", "ISO27001 A.8.2", "PCI-DSS 8.7", "HIPAA 164.312(a)(1)"],
     industryRelevance: ["all", "financial_services", "healthcare"],
     priority: "critical",
-    implementationGuidance: "Deploy PAM solution with password vaulting, session recording, and JIT access. Eliminate standing privileged access where possible. Implement break-glass procedures.",
+    implementationGuidance:
+      "Deploy PAM solution with password vaulting, session recording, and JIT access. Eliminate standing privileged access where possible. Implement break-glass procedures.",
     controlOwner: "IAM Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // PR.AT: Awareness & Training
@@ -1169,8 +1209,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Training completion reports",
         "Phishing simulation results",
         "Training content review records",
-        "New hire onboarding checklists"
-      ]
+        "New hire onboarding checklists",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1178,7 +1218,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 3,
       residualLikelihood: 3,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1187,7 +1227,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of workforce",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PR.AT-01-T2",
@@ -1195,17 +1235,24 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All simulation campaigns",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["GDPR Art. 39", "SOC2 CC1.4", "ISO27001 A.6.3", "HIPAA 164.308(a)(5)", "PCI-DSS 12.6"],
+    regulationMappings: [
+      "GDPR Art. 39",
+      "SOC2 CC1.4",
+      "ISO27001 A.6.3",
+      "HIPAA 164.308(a)(5)",
+      "PCI-DSS 12.6",
+    ],
     industryRelevance: ["all"],
     priority: "high",
-    implementationGuidance: "Deploy security awareness platform with engaging content. Conduct monthly phishing simulations. Target <5% click rate on simulations. Provide targeted training for high-risk roles.",
+    implementationGuidance:
+      "Deploy security awareness platform with engaging content. Conduct monthly phishing simulations. Target <5% click rate on simulations. Provide targeted training for high-risk roles.",
     controlOwner: "Security Awareness Manager",
     frequency: "monthly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createRCSAControl({
@@ -1222,8 +1269,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Role-based training matrices",
         "Training completion by role",
         "Certification achievement records",
-        "Competency assessment results"
-      ]
+        "Competency assessment results",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1231,7 +1278,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1240,7 +1287,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All developers and administrators",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PR.AT-02-T2",
@@ -1248,17 +1295,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All role-based modules",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 CC1.4", "ISO27001 A.6.3", "HIPAA 164.308(a)(5)", "PCI-DSS 12.6"],
     industryRelevance: ["all", "technology", "financial_services"],
     priority: "high",
-    implementationGuidance: "Define training requirements by role. Include secure coding for developers, secure administration for IT. Track certifications and require renewals.",
+    implementationGuidance:
+      "Define training requirements by role. Include secure coding for developers, secure administration for IT. Track certifications and require renewals.",
     controlOwner: "Security Training Manager",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // PR.DS: Data Security
@@ -1276,8 +1324,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Encryption coverage reports",
         "Key management audit logs",
         "Key rotation completion records",
-        "Encryption standard configurations"
-      ]
+        "Encryption standard configurations",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1285,7 +1333,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1294,7 +1342,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All classified data repositories",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PR.DS-01-T2",
@@ -1302,17 +1350,24 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All encryption keys",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["GDPR Art. 32", "SOC2 CC6.7", "ISO27001 A.8.24", "HIPAA 164.312(a)(2)(iv)", "PCI-DSS 3.4"],
+    regulationMappings: [
+      "GDPR Art. 32",
+      "SOC2 CC6.7",
+      "ISO27001 A.8.24",
+      "HIPAA 164.312(a)(2)(iv)",
+      "PCI-DSS 3.4",
+    ],
     industryRelevance: ["all", "financial_services", "healthcare"],
     priority: "critical",
-    implementationGuidance: "Deploy enterprise key management system. Use AES-256 minimum. Implement automated key rotation. Achieve 100% encryption for sensitive data classifications.",
+    implementationGuidance:
+      "Deploy enterprise key management system. Use AES-256 minimum. Implement automated key rotation. Achieve 100% encryption for sensitive data classifications.",
     controlOwner: "Security Architect",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createRCSAControl({
@@ -1329,8 +1384,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "TLS configuration scan reports",
         "Certificate inventory and expiration tracking",
         "Network traffic encryption analysis",
-        "Exception documentation with approvals"
-      ]
+        "Exception documentation with approvals",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1338,7 +1393,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1347,7 +1402,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "100% of external endpoints",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PR.DS-02-T2",
@@ -1355,17 +1410,24 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All certificates expiring in 90 days",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["GDPR Art. 32", "SOC2 CC6.7", "ISO27001 A.8.24", "HIPAA 164.312(e)(2)", "PCI-DSS 4.1"],
+    regulationMappings: [
+      "GDPR Art. 32",
+      "SOC2 CC6.7",
+      "ISO27001 A.8.24",
+      "HIPAA 164.312(e)(2)",
+      "PCI-DSS 4.1",
+    ],
     industryRelevance: ["all"],
     priority: "critical",
-    implementationGuidance: "Enforce TLS 1.2+ across all services. Deploy automated certificate management. Conduct regular SSL/TLS configuration scans. Disable deprecated protocols.",
+    implementationGuidance:
+      "Enforce TLS 1.2+ across all services. Deploy automated certificate management. Conduct regular SSL/TLS configuration scans. Disable deprecated protocols.",
     controlOwner: "Network Security Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createRCSAControl({
@@ -1382,8 +1444,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "DLP incident reports",
         "Policy violation statistics",
         "Investigation and remediation records",
-        "DLP coverage reports"
-      ]
+        "DLP coverage reports",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1391,7 +1453,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1400,7 +1462,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10 test scenarios per channel",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PR.DS-03-T2",
@@ -1408,17 +1470,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 recent incidents",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 32", "SOC2 CC6.7", "ISO27001 A.8.12", "HIPAA 164.312(c)"],
     industryRelevance: ["all", "financial_services", "healthcare", "technology"],
     priority: "high",
-    implementationGuidance: "Deploy enterprise DLP across endpoint, network, and cloud channels. Define policies based on data classification. Establish incident response workflow for violations.",
+    implementationGuidance:
+      "Deploy enterprise DLP across endpoint, network, and cloud channels. Define policies based on data classification. Establish incident response workflow for violations.",
     controlOwner: "Data Protection Officer",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // PR.PS: Platform Security
@@ -1436,8 +1499,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Configuration baseline documents",
         "Compliance scan reports",
         "Deviation remediation tickets",
-        "Configuration change logs"
-      ]
+        "Configuration change logs",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1445,7 +1508,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1454,7 +1517,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "50 systems across all platforms",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PR.PS-01-T2",
@@ -1462,17 +1525,24 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All critical deviations",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["SOC2 CC6.6", "ISO27001 A.8.9", "HIPAA 164.312(a)(1)", "PCI-DSS 2.2", "CIS Controls"],
+    regulationMappings: [
+      "SOC2 CC6.6",
+      "ISO27001 A.8.9",
+      "HIPAA 164.312(a)(1)",
+      "PCI-DSS 2.2",
+      "CIS Controls",
+    ],
     industryRelevance: ["all"],
     priority: "high",
-    implementationGuidance: "Adopt CIS Benchmarks or equivalent standards. Implement configuration management and compliance scanning. Automate baseline enforcement where possible.",
+    implementationGuidance:
+      "Adopt CIS Benchmarks or equivalent standards. Implement configuration management and compliance scanning. Automate baseline enforcement where possible.",
     controlOwner: "Security Engineering Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createRCSAControl({
@@ -1489,8 +1559,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Patch compliance reports",
         "Patch testing documentation",
         "Deployment success/failure logs",
-        "Exception documentation with approvals"
-      ]
+        "Exception documentation with approvals",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1498,7 +1568,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 3,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1507,7 +1577,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of managed systems",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PR.PS-02-T2",
@@ -1515,17 +1585,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "10 recent patch cycles",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 CC6.6", "ISO27001 A.8.8", "HIPAA 164.308(a)(5)", "PCI-DSS 6.3"],
     industryRelevance: ["all"],
     priority: "critical",
-    implementationGuidance: "Implement enterprise patch management solution. Establish risk-based SLAs aligned with CVSS scores. Automate testing and deployment where safe to do so.",
+    implementationGuidance:
+      "Implement enterprise patch management solution. Establish risk-based SLAs aligned with CVSS scores. Automate testing and deployment where safe to do so.",
     controlOwner: "IT Operations Manager",
     frequency: "monthly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // PR.IR: Technology Infrastructure Resilience
@@ -1543,8 +1614,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "BCP/DR plan documentation",
         "Test exercise reports with results",
         "Recovery time achievement records",
-        "Lessons learned and improvement actions"
-      ]
+        "Lessons learned and improvement actions",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -1552,7 +1623,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1561,7 +1632,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All critical systems",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PR.IR-01-T2",
@@ -1569,17 +1640,23 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10 critical system backups",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["SOC2 A1.2", "ISO27001 A.5.29-5.30", "HIPAA 164.308(a)(7)", "DORA Art. 11-12"],
+    regulationMappings: [
+      "SOC2 A1.2",
+      "ISO27001 A.5.29-5.30",
+      "HIPAA 164.308(a)(7)",
+      "DORA Art. 11-12",
+    ],
     industryRelevance: ["all", "financial_services", "healthcare", "critical_infrastructure"],
     priority: "critical",
-    implementationGuidance: "Develop comprehensive BCP/DR plans. Implement backup automation with offsite replication. Conduct annual tabletop and technical recovery exercises.",
+    implementationGuidance:
+      "Develop comprehensive BCP/DR plans. Implement backup automation with offsite replication. Conduct annual tabletop and technical recovery exercises.",
     controlOwner: "Business Continuity Manager",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ============================================================================
@@ -1601,8 +1678,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "SIEM log source inventory",
         "Detection rule library",
         "Alert investigation records",
-        "Mean time to detect metrics"
-      ]
+        "Mean time to detect metrics",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1610,7 +1687,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 3,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1619,7 +1696,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of critical systems",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DE.CM-01-T2",
@@ -1627,17 +1704,23 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10 attack scenarios",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["SOC2 CC7.2", "ISO27001 A.8.15-8.16", "HIPAA 164.312(b)", "PCI-DSS 10.1-10.7"],
+    regulationMappings: [
+      "SOC2 CC7.2",
+      "ISO27001 A.8.15-8.16",
+      "HIPAA 164.312(b)",
+      "PCI-DSS 10.1-10.7",
+    ],
     industryRelevance: ["all"],
     priority: "critical",
-    implementationGuidance: "Deploy enterprise SIEM with comprehensive log collection. Develop detection rules aligned with MITRE ATT&CK. Establish 24/7 SOC monitoring capability.",
+    implementationGuidance:
+      "Deploy enterprise SIEM with comprehensive log collection. Develop detection rules aligned with MITRE ATT&CK. Establish 24/7 SOC monitoring capability.",
     controlOwner: "SOC Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createRCSAControl({
@@ -1654,8 +1737,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Network monitoring coverage reports",
         "Network anomaly detection alerts",
         "Traffic analysis reports",
-        "Investigation and response records"
-      ]
+        "Investigation and response records",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1663,7 +1746,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1672,7 +1755,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All network segments",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DE.CM-02-T2",
@@ -1680,17 +1763,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 attack patterns",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC7.2", "ISO27001 A.8.16", "PCI-DSS 11.4", "NIST 800-53 SI-4"],
     industryRelevance: ["all", "financial_services", "critical_infrastructure"],
     priority: "high",
-    implementationGuidance: "Deploy NDR solution at network boundaries and critical segments. Establish traffic baselines for anomaly detection. Integrate alerts with SIEM.",
+    implementationGuidance:
+      "Deploy NDR solution at network boundaries and critical segments. Establish traffic baselines for anomaly detection. Integrate alerts with SIEM.",
     controlOwner: "Network Security Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createRCSAControl({
@@ -1707,8 +1791,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "EDR deployment coverage reports",
         "Endpoint detection alerts and investigations",
         "Threat hunting campaign results",
-        "Automated response action logs"
-      ]
+        "Automated response action logs",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1716,7 +1800,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1725,7 +1809,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of managed endpoints",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DE.CM-03-T2",
@@ -1733,17 +1817,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10 malware samples",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC7.1", "ISO27001 A.8.7", "HIPAA 164.308(a)(5)", "PCI-DSS 5.1"],
     industryRelevance: ["all"],
     priority: "critical",
-    implementationGuidance: "Deploy enterprise EDR with behavioral detection. Achieve 100% endpoint coverage. Enable automated containment for confirmed threats. Conduct regular threat hunting.",
+    implementationGuidance:
+      "Deploy enterprise EDR with behavioral detection. Achieve 100% endpoint coverage. Enable automated containment for confirmed threats. Conduct regular threat hunting.",
     controlOwner: "Endpoint Security Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createRCSAControl({
@@ -1760,8 +1845,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "CSPM dashboard reports",
         "Cloud compliance scores",
         "Misconfiguration remediation records",
-        "Cloud security event logs"
-      ]
+        "Cloud security event logs",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1769,7 +1854,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1778,7 +1863,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of cloud accounts",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DE.CM-04-T2",
@@ -1786,17 +1871,23 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All critical findings",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["SOC2 CC6.6", "ISO27001 A.5.23", "CIS Cloud Benchmarks", "NIST 800-53 CM-8"],
+    regulationMappings: [
+      "SOC2 CC6.6",
+      "ISO27001 A.5.23",
+      "CIS Cloud Benchmarks",
+      "NIST 800-53 CM-8",
+    ],
     industryRelevance: ["all", "technology", "financial_services"],
     priority: "high",
-    implementationGuidance: "Deploy CSPM solution across all cloud providers. Implement CIS Benchmarks as compliance baseline. Automate remediation for common misconfigurations.",
+    implementationGuidance:
+      "Deploy CSPM solution across all cloud providers. Implement CIS Benchmarks as compliance baseline. Automate remediation for common misconfigurations.",
     controlOwner: "Cloud Security Architect",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // DE.AE: Adverse Event Analysis
@@ -1814,8 +1905,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Alert triage statistics",
         "Correlation analysis documentation",
         "Escalation records",
-        "False positive reduction metrics"
-      ]
+        "False positive reduction metrics",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1823,7 +1914,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 3,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1832,7 +1923,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100 recent alerts",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DE.AE-01-T2",
@@ -1840,17 +1931,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 multi-stage attack scenarios",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC7.3", "ISO27001 A.5.25", "NIST 800-53 IR-4"],
     industryRelevance: ["all"],
     priority: "high",
-    implementationGuidance: "Implement SOAR platform for automated triage. Develop correlation rules for attack chain detection. Track and reduce false positive rates continuously.",
+    implementationGuidance:
+      "Implement SOAR platform for automated triage. Develop correlation rules for attack chain detection. Track and reduce false positive rates continuously.",
     controlOwner: "SOC Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   createRCSAControl({
@@ -1867,8 +1959,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Impact assessment documentation",
         "Escalation decision records",
         "Business stakeholder notifications",
-        "Post-incident impact reports"
-      ]
+        "Post-incident impact reports",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1876,7 +1968,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1885,7 +1977,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "10 recent incidents",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "DE.AE-02-T2",
@@ -1893,17 +1985,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "3 escalation scenarios",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 CC7.4", "ISO27001 A.5.26", "GDPR Art. 33", "HIPAA 164.308(a)(6)"],
     industryRelevance: ["all"],
     priority: "high",
-    implementationGuidance: "Develop impact assessment framework tied to asset criticality. Train analysts on consistent impact evaluation. Establish clear escalation thresholds.",
+    implementationGuidance:
+      "Develop impact assessment framework tied to asset criticality. Train analysts on consistent impact evaluation. Establish clear escalation thresholds.",
     controlOwner: "Incident Response Manager",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createRCSAControl({
@@ -1920,8 +2013,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "ATT&CK mapping for incidents",
         "Threat actor profiles",
         "IOC reports shared with community",
-        "Defense gap analysis from attacks"
-      ]
+        "Defense gap analysis from attacks",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1929,7 +2022,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -1938,7 +2031,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All significant incidents",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "DE.AE-03-T2",
@@ -1946,17 +2039,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "5 recent attack analyses",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 CC7.4", "ISO27001 A.5.7", "NIST 800-53 RA-5"],
     industryRelevance: ["all", "critical_infrastructure", "financial_services", "government"],
     priority: "medium",
-    implementationGuidance: "Map all incidents to MITRE ATT&CK framework. Develop threat actor profiles for relevant threats. Use analysis to improve detection and prevention.",
+    implementationGuidance:
+      "Map all incidents to MITRE ATT&CK framework. Develop threat actor profiles for relevant threats. Use analysis to improve detection and prevention.",
     controlOwner: "Threat Intelligence Lead",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "optimizing"
+    maturityLevel: "optimizing",
   }),
 
   // ============================================================================
@@ -1978,8 +2072,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Incident response plan document",
         "Annual plan review records",
         "Tabletop exercise reports",
-        "Incident execution records"
-      ]
+        "Incident execution records",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -1987,7 +2081,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1996,7 +2090,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of plan documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "RS.MA-01-T2",
@@ -2004,17 +2098,24 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "3 incident scenarios",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["GDPR Art. 33-34", "SOC2 CC7.4", "ISO27001 A.5.24-5.28", "HIPAA 164.308(a)(6)", "PCI-DSS 12.10"],
+    regulationMappings: [
+      "GDPR Art. 33-34",
+      "SOC2 CC7.4",
+      "ISO27001 A.5.24-5.28",
+      "HIPAA 164.308(a)(6)",
+      "PCI-DSS 12.10",
+    ],
     industryRelevance: ["all"],
     priority: "critical",
-    implementationGuidance: "Develop comprehensive IRP aligned with NIST 800-61. Assign clear roles and responsibilities. Conduct quarterly tabletop exercises. Test technical procedures annually.",
+    implementationGuidance:
+      "Develop comprehensive IRP aligned with NIST 800-61. Assign clear roles and responsibilities. Conduct quarterly tabletop exercises. Test technical procedures annually.",
     controlOwner: "Incident Response Manager",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createRCSAControl({
@@ -2031,8 +2132,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Containment action logs",
         "Network isolation records",
         "Account suspension records",
-        "Evidence preservation documentation"
-      ]
+        "Evidence preservation documentation",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -2040,7 +2141,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -2049,7 +2150,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All incidents in past quarter",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "RS.MA-02-T2",
@@ -2057,17 +2158,23 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 containment scenarios",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["SOC2 CC7.4", "ISO27001 A.5.26", "HIPAA 164.308(a)(6)", "NIST 800-53 IR-4"],
+    regulationMappings: [
+      "SOC2 CC7.4",
+      "ISO27001 A.5.26",
+      "HIPAA 164.308(a)(6)",
+      "NIST 800-53 IR-4",
+    ],
     industryRelevance: ["all"],
     priority: "critical",
-    implementationGuidance: "Develop containment playbooks for common incident types. Enable automated isolation in EDR/SOAR. Establish evidence preservation procedures. Define containment SLAs by severity.",
+    implementationGuidance:
+      "Develop containment playbooks for common incident types. Enable automated isolation in EDR/SOAR. Establish evidence preservation procedures. Define containment SLAs by severity.",
     controlOwner: "SOC Manager",
     frequency: "as_needed",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // RS.AN: Incident Analysis
@@ -2085,8 +2192,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Root cause analysis reports",
         "Timeline reconstruction documents",
         "Remediation recommendations",
-        "Control gap assessments"
-      ]
+        "Control gap assessments",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -2094,7 +2201,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -2103,7 +2210,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All significant incident RCAs",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "RS.AN-01-T2",
@@ -2111,17 +2218,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All remediation items from RCAs",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC7.5", "ISO27001 A.5.27", "NIST 800-53 IR-4"],
     industryRelevance: ["all"],
     priority: "high",
-    implementationGuidance: "Establish formal RCA methodology (5-Whys, fishbone). Require RCA for all significant incidents. Track remediation to closure. Share lessons learned organization-wide.",
+    implementationGuidance:
+      "Establish formal RCA methodology (5-Whys, fishbone). Require RCA for all significant incidents. Track remediation to closure. Share lessons learned organization-wide.",
     controlOwner: "Incident Response Manager",
     frequency: "as_needed",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // RS.CO: Incident Response Reporting
@@ -2139,8 +2247,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Notification decision records",
         "Regulatory filings and receipts",
         "Affected party notifications",
-        "Communication tracking logs"
-      ]
+        "Communication tracking logs",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -2148,7 +2256,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -2157,7 +2265,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All reportable incidents",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "RS.CO-01-T2",
@@ -2165,17 +2273,24 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All notification templates",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["GDPR Art. 33-34", "HIPAA 164.404-410", "SOC2 CC7.4", "State breach laws", "SEC 8-K"],
+    regulationMappings: [
+      "GDPR Art. 33-34",
+      "HIPAA 164.404-410",
+      "SOC2 CC7.4",
+      "State breach laws",
+      "SEC 8-K",
+    ],
     industryRelevance: ["all", "healthcare", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Document notification requirements by regulation. Develop pre-approved templates. Establish rapid legal review process. Track all notifications with timestamps.",
+    implementationGuidance:
+      "Document notification requirements by regulation. Develop pre-approved templates. Establish rapid legal review process. Track all notifications with timestamps.",
     controlOwner: "General Counsel",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // RS.MI: Incident Mitigation
@@ -2193,8 +2308,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Eradication action logs",
         "System rebuild documentation",
         "Credential rotation records",
-        "Validation testing results"
-      ]
+        "Validation testing results",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -2202,7 +2317,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -2211,7 +2326,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All affected systems",
         frequency: "as_needed",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "RS.MI-01-T2",
@@ -2219,17 +2334,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All recovered systems",
         frequency: "as_needed",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC7.4", "ISO27001 A.5.26", "NIST 800-53 IR-4"],
     industryRelevance: ["all"],
     priority: "critical",
-    implementationGuidance: "Develop eradication playbooks for common threats. Establish rebuild procedures using clean images. Require security validation before production return.",
+    implementationGuidance:
+      "Develop eradication playbooks for common threats. Establish rebuild procedures using clean images. Require security validation before production return.",
     controlOwner: "Incident Response Manager",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ============================================================================
@@ -2251,8 +2367,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Recovery execution logs",
         "RTO/RPO achievement records",
         "Service restoration timelines",
-        "Post-recovery validation results"
-      ]
+        "Post-recovery validation results",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -2260,7 +2376,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -2269,7 +2385,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All recovery events",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "RC.RP-01-T2",
@@ -2277,17 +2393,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 critical system backups",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 A1.3", "ISO27001 A.5.30", "HIPAA 164.308(a)(7)", "DORA Art. 11"],
     industryRelevance: ["all"],
     priority: "critical",
-    implementationGuidance: "Document recovery procedures for all critical systems. Test backup restoration regularly. Establish service restoration priority sequencing. Track RTO/RPO achievement.",
+    implementationGuidance:
+      "Document recovery procedures for all critical systems. Test backup restoration regularly. Establish service restoration priority sequencing. Track RTO/RPO achievement.",
     controlOwner: "Business Continuity Manager",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createRCSAControl({
@@ -2304,8 +2421,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "After-action review reports",
         "Improvement tracking records",
         "Updated procedure documentation",
-        "Training update records"
-      ]
+        "Training update records",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -2313,7 +2430,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -2322,7 +2439,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All significant incidents",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "RC.RP-02-T2",
@@ -2330,17 +2447,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All improvement items",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC7.5", "ISO27001 A.5.27", "NIST 800-53 IR-4"],
     industryRelevance: ["all"],
     priority: "high",
-    implementationGuidance: "Establish mandatory after-action review process. Track improvement items through closure. Update playbooks and training based on lessons learned.",
+    implementationGuidance:
+      "Establish mandatory after-action review process. Track improvement items through closure. Update playbooks and training based on lessons learned.",
     controlOwner: "CISO",
     frequency: "as_needed",
     automationLevel: "manual",
-    maturityLevel: "optimizing"
+    maturityLevel: "optimizing",
   }),
 
   // RC.CO: Incident Recovery Communication
@@ -2358,8 +2476,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Status update communications",
         "Management briefing records",
         "Stakeholder notification logs",
-        "Recovery completion announcements"
-      ]
+        "Recovery completion announcements",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -2367,7 +2485,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 4,
       residualLikelihood: 1,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -2376,7 +2494,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All significant incidents",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "RC.CO-01-T2",
@@ -2384,17 +2502,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All communication templates",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOC2 CC7.4", "ISO27001 A.5.26", "NIST 800-53 IR-4"],
     industryRelevance: ["all"],
     priority: "medium",
-    implementationGuidance: "Develop status update templates. Define communication cadence by incident severity. Establish stakeholder distribution lists. Train incident commanders on communications.",
+    implementationGuidance:
+      "Develop status update templates. Define communication cadence by incident severity. Establish stakeholder distribution lists. Train incident commanders on communications.",
     controlOwner: "Incident Commander",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createRCSAControl({
@@ -2411,8 +2530,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "External communication records",
         "Media statement approvals",
         "Customer notification tracking",
-        "Regulatory status updates"
-      ]
+        "Regulatory status updates",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -2420,7 +2539,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 1,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -2429,7 +2548,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All external communications",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "RC.CO-02-T2",
@@ -2437,17 +2556,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All required notifications",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["GDPR Art. 34", "SOC2 CC7.4", "State breach laws", "SEC requirements"],
     industryRelevance: ["all", "public_companies", "regulated_industries"],
     priority: "high",
-    implementationGuidance: "Develop external communication playbook. Establish approval workflows for external statements. Pre-draft holding statements. Coordinate with PR/IR teams.",
+    implementationGuidance:
+      "Develop external communication playbook. Establish approval workflows for external statements. Pre-draft holding statements. Coordinate with PR/IR teams.",
     controlOwner: "Chief Communications Officer",
     frequency: "as_needed",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   createRCSAControl({
@@ -2464,8 +2584,8 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Stakeholder outreach records",
         "Trust restoration initiatives",
         "Customer satisfaction surveys",
-        "Media coverage tracking"
-      ]
+        "Media coverage tracking",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -2473,7 +2593,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 3,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -2482,7 +2602,7 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All significant incidents",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "RC.CO-03-T2",
@@ -2490,17 +2610,18 @@ export const NIST_CSF_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Customer satisfaction data",
         frequency: "annual",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOC2 CC7.5", "ISO27001 A.5.27"],
     industryRelevance: ["all", "consumer_facing", "b2b_services"],
     priority: "medium",
-    implementationGuidance: "Develop reputation management playbook. Plan proactive transparency initiatives. Track stakeholder sentiment. Demonstrate remediation actions publicly where appropriate.",
+    implementationGuidance:
+      "Develop reputation management playbook. Plan proactive transparency initiatives. Track stakeholder sentiment. Demonstrate remediation actions publicly where appropriate.",
     controlOwner: "Chief Communications Officer",
     frequency: "as_needed",
     automationLevel: "manual",
-    maturityLevel: "optimizing"
+    maturityLevel: "optimizing",
   }),
 ];
 

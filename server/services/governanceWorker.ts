@@ -10,22 +10,25 @@ export class GovernanceWorker {
 
   start() {
     logger.info("[GovernanceWorker] Initializing autonomous release loop...");
-    
+
     // Check every 5 minutes
-    this.interval = setInterval(() => {
-      this.processReleases().catch(err => {
-        logger.error("[GovernanceWorker] Release processing error:", err);
-      });
-    }, 5 * 60 * 1000);
+    this.interval = setInterval(
+      () => {
+        this.processReleases().catch((err) => {
+          logger.error("[GovernanceWorker] Release processing error:", err);
+        });
+      },
+      5 * 60 * 1000,
+    );
 
     // Initial run
-    this.processReleases().catch(err => {
+    this.processReleases().catch((err) => {
       logger.error("[GovernanceWorker] Initial release processing error:", err);
     });
-    
+
     // Graceful shutdown
-    process.on('SIGTERM', () => this.stop());
-    process.on('SIGINT', () => this.stop());
+    process.on("SIGTERM", () => this.stop());
+    process.on("SIGINT", () => this.stop());
   }
 
   stop() {
@@ -40,13 +43,14 @@ export class GovernanceWorker {
     const releaseThreshold = new Date(now.getTime() - this.LOCK_PERIOD_MS);
 
     // Find pending changes that have passed the 24h lock
-    const toRelease = await db.select()
+    const toRelease = await db
+      .select()
       .from(pendingControlChanges)
       .where(
         and(
           eq(pendingControlChanges.status, "pending"),
-          lte(pendingControlChanges.scheduledAt, releaseThreshold)
-        )
+          lte(pendingControlChanges.scheduledAt, releaseThreshold),
+        ),
       );
 
     if (toRelease.length === 0) return;
@@ -57,33 +61,37 @@ export class GovernanceWorker {
       try {
         // In a full implementation, we would re-dispatch the original action here.
         // For the 48-hour burn-in, we simulate the autonomous fulfillment of the requirement.
-        
-        await db.update(pendingControlChanges)
+
+        await db
+          .update(pendingControlChanges)
           .set({
             status: "executed",
-            executedAt: new Date()
+            executedAt: new Date(),
           })
           .where(eq(pendingControlChanges.id, change.id));
 
         // Log the autonomous success pulse
         await burnInTelemetryService.logEvent({
           orgProfileId: change.orgProfileId,
-          type: 'security_pulse',
-          event: 'Autonomous Control Fulfillment',
+          type: "security_pulse",
+          event: "Autonomous Control Fulfillment",
           metadata: {
             changeType: change.changeType,
             controlId: change.controlId,
             releaseTime: new Date().toISOString(),
             originalWaitTimeMs: this.LOCK_PERIOD_MS,
-            status: 'executed'
-          }
+            status: "executed",
+          },
         });
 
-        logger.info(`[GovernanceWorker] Successfully released control ${change.controlId} (${change.changeType})`);
+        logger.info(
+          `[GovernanceWorker] Successfully released control ${change.controlId} (${change.changeType})`,
+        );
       } catch (error) {
         logger.error(`[GovernanceWorker] Failed to release change ${change.id}:`, error);
-        
-        await db.update(pendingControlChanges)
+
+        await db
+          .update(pendingControlChanges)
           .set({ status: "failed" })
           .where(eq(pendingControlChanges.id, change.id));
       }

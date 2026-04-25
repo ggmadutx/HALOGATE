@@ -1,6 +1,6 @@
 /**
  * AWS Security Hub Service
- * 
+ *
  * Production-grade Security Hub integration for compliance and security posture
  * - List and manage enabled security standards
  * - Track security findings and compliance controls
@@ -176,11 +176,11 @@ class AWSSecurityHubService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.debug(`[AWSSecurityHubService] Auto-initialized from environment variables (region: ${region})`);
-    } else {
-      logger.info(
-        "[AWSSecurityHubService] Waiting for configuration - missing AWS credentials"
+      logger.debug(
+        `[AWSSecurityHubService] Auto-initialized from environment variables (region: ${region})`,
       );
+    } else {
+      logger.info("[AWSSecurityHubService] Waiting for configuration - missing AWS credentials");
     }
   }
 
@@ -221,7 +221,7 @@ class AWSSecurityHubService {
     operation: string,
     success: boolean,
     errorMessage?: string,
-    metadata: Record<string, unknown> = {}
+    metadata: Record<string, unknown> = {},
   ): void {
     const audit: SecurityHubOperationAudit = {
       id: nanoid(),
@@ -368,7 +368,8 @@ class AWSSecurityHubService {
         title: f.Title || "",
         description: f.Description,
         resourceType: f.ResourceType || "",
-        severity: (f.SeverityLabel as "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" | "INFORMATIONAL") || "LOW",
+        severity:
+          (f.SeverityLabel as "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" | "INFORMATIONAL") || "LOW",
         status: (f.Workflow?.Status as "NEW" | "NOTIFIED" | "SUPPRESSED" | "RESOLVED") || "NEW",
         recordState: (f.RecordState as "ACTIVE" | "ARCHIVED") || "ACTIVE",
         complianceStatus: f.Compliance?.Status as "PASSED" | "FAILED" | undefined,
@@ -463,7 +464,7 @@ class AWSSecurityHubService {
    */
   async batchUpdateFindings(
     findingIds: Array<string | { id: string; productArn: string }>,
-    updates: FindingUpdate
+    updates: FindingUpdate,
   ): Promise<{ successful: number; failed: number; errors: { id: string; error: string }[] }> {
     if (!this.securityHubClient) throw new Error("AWS Security Hub not initialized");
 
@@ -604,18 +605,11 @@ class AWSSecurityHubService {
             resourceType: [],
           });
 
-          const controlsPassed = findings.filter(
-            (f) => f.complianceStatus === "PASSED"
-          ).length;
-          const controlsFailed = findings.filter(
-            (f) => f.complianceStatus === "FAILED"
-          ).length;
+          const controlsPassed = findings.filter((f) => f.complianceStatus === "PASSED").length;
+          const controlsFailed = findings.filter((f) => f.complianceStatus === "FAILED").length;
           const controlsTotal = controls.length || 1;
 
-          const score =
-            controlsTotal > 0
-              ? Math.round((controlsPassed / controlsTotal) * 100)
-              : 0;
+          const score = controlsTotal > 0 ? Math.round((controlsPassed / controlsTotal) * 100) : 0;
 
           return {
             standardArn: standard.arn,
@@ -625,15 +619,12 @@ class AWSSecurityHubService {
             controlsFailed,
             controlsTotal,
           };
-        })
+        }),
       );
 
       const totalScore =
         standardScores.length > 0
-          ? Math.round(
-              standardScores.reduce((sum, s) => sum + s.score, 0) /
-                standardScores.length
-            )
+          ? Math.round(standardScores.reduce((sum, s) => sum + s.score, 0) / standardScores.length)
           : 0;
 
       const complianceScore: ComplianceScore = {

@@ -1,15 +1,15 @@
 # Security Onboarding Checklist & Process
 
-| Field | Detail |
-|---|---|
-| **Document ID** | GOV-018 |
-| **Version** | 1.0 |
-| **Classification** | Internal |
-| **Effective Date** | February 6, 2026 |
-| **Next Review Date** | February 6, 2027 |
-| **Author** | CEO / Founder |
-| **Approver** | CEO / Founder |
-| **Owner** | CEO / Founder |
+| Field                         | Detail                         |
+| ----------------------------- | ------------------------------ |
+| **Document ID**               | GOV-018                        |
+| **Version**                   | 1.0                            |
+| **Classification**            | Internal                       |
+| **Effective Date**            | February 6, 2026               |
+| **Next Review Date**          | February 6, 2027               |
+| **Author**                    | CEO / Founder                  |
+| **Approver**                  | CEO / Founder                  |
+| **Owner**                     | CEO / Founder                  |
 | **ISO 27001:2022 References** | EXT-6.13 (Security onboarding) |
 
 ---
@@ -50,11 +50,11 @@ For contractors and third parties, the Pre-Start and Day 1 phases are mandatory.
 
 ## 3. Roles and Responsibilities
 
-| Role | Responsibility |
-|---|---|
-| **CEO / Founder** | Overall accountability for the onboarding process; approves access requests; conducts security briefing (until a dedicated manager or HR function is established) |
-| **Direct Manager / Sponsor** | Ensures all checklist items are completed on schedule; provides role-specific context; validates access is appropriate |
-| **New Joiner** | Completes all required training, acknowledgments, and setup tasks; asks questions if any obligation is unclear |
+| Role                         | Responsibility                                                                                                                                                    |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **CEO / Founder**            | Overall accountability for the onboarding process; approves access requests; conducts security briefing (until a dedicated manager or HR function is established) |
+| **Direct Manager / Sponsor** | Ensures all checklist items are completed on schedule; provides role-specific context; validates access is appropriate                                            |
+| **New Joiner**               | Completes all required training, acknowledgments, and setup tasks; asks questions if any obligation is unclear                                                    |
 
 As the team grows beyond three (3) persons, the Direct Manager role will be formalized and a dedicated IT/Security function will assume responsibility for technical provisioning.
 
@@ -64,16 +64,16 @@ As the team grows beyond three (3) persons, the Direct Manager role will be form
 
 **Timeline:** Complete all items before the new joiner's first day.
 
-| # | Item | Owner | Status |
-|---|---|---|---|
-| PS-1 | Background screening completed at appropriate level (per GOV-014) | CEO / Founder | [ ] Complete |
-| PS-2 | Confidentiality & NDA Agreement (GOV-016) signed and filed | CEO / Founder | [ ] Complete |
-| PS-3 | Employment Security Terms (GOV-015) signed and filed | CEO / Founder | [ ] Complete |
-| PS-4 | Employment agreement or engagement contract fully executed | CEO / Founder | [ ] Complete |
-| PS-5 | Laptop / workstation ordered and configured with endpoint protection, disk encryption, and MDM enrollment | CEO / Founder | [ ] Complete |
-| PS-6 | Hardware security token (YubiKey) ordered | CEO / Founder | [ ] Complete |
-| PS-7 | Role-based access requirements determined (principle of least privilege) | CEO / Founder / Manager | [ ] Complete |
-| PS-8 | Onboarding schedule prepared and shared with new joiner | CEO / Founder / Manager | [ ] Complete |
+| #    | Item                                                                                                      | Owner                   | Status       |
+| ---- | --------------------------------------------------------------------------------------------------------- | ----------------------- | ------------ |
+| PS-1 | Background screening completed at appropriate level (per GOV-014)                                         | CEO / Founder           | [ ] Complete |
+| PS-2 | Confidentiality & NDA Agreement (GOV-016) signed and filed                                                | CEO / Founder           | [ ] Complete |
+| PS-3 | Employment Security Terms (GOV-015) signed and filed                                                      | CEO / Founder           | [ ] Complete |
+| PS-4 | Employment agreement or engagement contract fully executed                                                | CEO / Founder           | [ ] Complete |
+| PS-5 | Laptop / workstation ordered and configured with endpoint protection, disk encryption, and MDM enrollment | CEO / Founder           | [ ] Complete |
+| PS-6 | Hardware security token (YubiKey) ordered                                                                 | CEO / Founder           | [ ] Complete |
+| PS-7 | Role-based access requirements determined (principle of least privilege)                                  | CEO / Founder / Manager | [ ] Complete |
+| PS-8 | Onboarding schedule prepared and shared with new joiner                                                   | CEO / Founder / Manager | [ ] Complete |
 
 **Gate:** The new joiner may not begin work or access any Halogate system until items PS-1 through PS-4 are confirmed complete.
 
@@ -83,22 +83,22 @@ As the team grows beyond three (3) persons, the Direct Manager role will be form
 
 **Timeline:** Complete all items on the new joiner's first working day.
 
-| # | Item | Owner | Status |
-|---|---|---|---|
-| D1-1 | Corporate email account created | CEO / Founder | [ ] Complete |
-| D1-2 | Multi-Factor Authentication (MFA) set up on all accounts (authenticator app + hardware token) | New Joiner (guided) | [ ] Complete |
-| D1-3 | Password manager account provisioned; master password set | New Joiner (guided) | [ ] Complete |
-| D1-4 | VPN access configured and tested | CEO / Founder | [ ] Complete |
-| D1-5 | Communication platform access granted (Slack/Teams) | CEO / Founder | [ ] Complete |
-| D1-6 | Security Policy Review: new joiner reads and acknowledges the following policies: | New Joiner | |
-| | - Information Security Policy | | [ ] Acknowledged |
-| | - Acceptable Use Policy | | [ ] Acknowledged |
-| | - Data Classification Policy | | [ ] Acknowledged |
-| | - Incident Response Plan (overview) | | [ ] Acknowledged |
-| D1-7 | Acceptable Use Agreement signed | New Joiner | [ ] Complete |
-| D1-8 | Security briefing conducted: overview of Halogate's security posture, multi-tenant architecture, data handling obligations, and incident reporting procedures | CEO / Founder | [ ] Complete |
-| D1-9 | Emergency contact information collected and filed | New Joiner | [ ] Complete |
-| D1-10 | Access to internal documentation repository granted (read-only initially) | CEO / Founder | [ ] Complete |
+| #     | Item                                                                                                                                                          | Owner               | Status           |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ---------------- |
+| D1-1  | Corporate email account created                                                                                                                               | CEO / Founder       | [ ] Complete     |
+| D1-2  | Multi-Factor Authentication (MFA) set up on all accounts (authenticator app + hardware token)                                                                 | New Joiner (guided) | [ ] Complete     |
+| D1-3  | Password manager account provisioned; master password set                                                                                                     | New Joiner (guided) | [ ] Complete     |
+| D1-4  | VPN access configured and tested                                                                                                                              | CEO / Founder       | [ ] Complete     |
+| D1-5  | Communication platform access granted (Slack/Teams)                                                                                                           | CEO / Founder       | [ ] Complete     |
+| D1-6  | Security Policy Review: new joiner reads and acknowledges the following policies:                                                                             | New Joiner          |                  |
+|       | - Information Security Policy                                                                                                                                 |                     | [ ] Acknowledged |
+|       | - Acceptable Use Policy                                                                                                                                       |                     | [ ] Acknowledged |
+|       | - Data Classification Policy                                                                                                                                  |                     | [ ] Acknowledged |
+|       | - Incident Response Plan (overview)                                                                                                                           |                     | [ ] Acknowledged |
+| D1-7  | Acceptable Use Agreement signed                                                                                                                               | New Joiner          | [ ] Complete     |
+| D1-8  | Security briefing conducted: overview of Halogate's security posture, multi-tenant architecture, data handling obligations, and incident reporting procedures | CEO / Founder       | [ ] Complete     |
+| D1-9  | Emergency contact information collected and filed                                                                                                             | New Joiner          | [ ] Complete     |
+| D1-10 | Access to internal documentation repository granted (read-only initially)                                                                                     | CEO / Founder       | [ ] Complete     |
 
 ---
 
@@ -106,23 +106,23 @@ As the team grows beyond three (3) persons, the Direct Manager role will be form
 
 **Timeline:** Complete all items within the first five (5) working days.
 
-| # | Item | Owner | Status |
-|---|---|---|---|
-| W1-1 | Security awareness training completed (general security fundamentals module) | New Joiner | [ ] Complete |
-| W1-2 | Data protection training completed (GDPR, CCPA, data handling obligations) | New Joiner | [ ] Complete |
-| W1-3 | Role-specific training completed (based on role category): | New Joiner | |
-| | - Engineering: secure development practices, code review process, production access procedures | | [ ] Complete (if applicable) |
-| | - Compliance: customer data handling, audit evidence management, regulatory obligations | | [ ] Complete (if applicable) |
-| | - Administrative: customer communication security, document handling | | [ ] Complete (if applicable) |
-| W1-4 | Access provisioned per role-based access control matrix (least privilege) | CEO / Founder | [ ] Complete |
-| W1-5 | Multi-tenant isolation briefing: specific training on tenant separation controls, cross-tenant data prevention, and RBAC roles | CEO / Founder | [ ] Complete |
-| W1-6 | Access to required tools and platforms provisioned: | CEO / Founder | |
-| | - Source code repository (if applicable) | | [ ] Complete |
-| | - Project management tools | | [ ] Complete |
-| | - Monitoring / logging dashboards (if applicable) | | [ ] Complete |
-| | - Customer-facing platforms (if applicable) | | [ ] Complete |
-| W1-7 | Emergency contact registration confirmed in internal directory | CEO / Founder | [ ] Complete |
-| W1-8 | Introduction to incident reporting channel and escalation path | CEO / Founder | [ ] Complete |
+| #    | Item                                                                                                                           | Owner         | Status                       |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------ | ------------- | ---------------------------- |
+| W1-1 | Security awareness training completed (general security fundamentals module)                                                   | New Joiner    | [ ] Complete                 |
+| W1-2 | Data protection training completed (GDPR, CCPA, data handling obligations)                                                     | New Joiner    | [ ] Complete                 |
+| W1-3 | Role-specific training completed (based on role category):                                                                     | New Joiner    |                              |
+|      | - Engineering: secure development practices, code review process, production access procedures                                 |               | [ ] Complete (if applicable) |
+|      | - Compliance: customer data handling, audit evidence management, regulatory obligations                                        |               | [ ] Complete (if applicable) |
+|      | - Administrative: customer communication security, document handling                                                           |               | [ ] Complete (if applicable) |
+| W1-4 | Access provisioned per role-based access control matrix (least privilege)                                                      | CEO / Founder | [ ] Complete                 |
+| W1-5 | Multi-tenant isolation briefing: specific training on tenant separation controls, cross-tenant data prevention, and RBAC roles | CEO / Founder | [ ] Complete                 |
+| W1-6 | Access to required tools and platforms provisioned:                                                                            | CEO / Founder |                              |
+|      | - Source code repository (if applicable)                                                                                       |               | [ ] Complete                 |
+|      | - Project management tools                                                                                                     |               | [ ] Complete                 |
+|      | - Monitoring / logging dashboards (if applicable)                                                                              |               | [ ] Complete                 |
+|      | - Customer-facing platforms (if applicable)                                                                                    |               | [ ] Complete                 |
+| W1-7 | Emergency contact registration confirmed in internal directory                                                                 | CEO / Founder | [ ] Complete                 |
+| W1-8 | Introduction to incident reporting channel and escalation path                                                                 | CEO / Founder | [ ] Complete                 |
 
 ---
 
@@ -130,18 +130,18 @@ As the team grows beyond three (3) persons, the Direct Manager role will be form
 
 **Timeline:** Complete all items within the first thirty (30) calendar days.
 
-| # | Item | Owner | Status |
-|---|---|---|---|
-| M1-1 | Phishing awareness training completed (simulated phishing exercise or training module) | New Joiner | [ ] Complete |
-| M1-2 | Verify understanding of incident reporting: new joiner can describe the process for reporting a security incident, including who to contact and what information to provide | CEO / Founder / Manager | [ ] Verified |
-| M1-3 | Access review: confirm all provisioned access is appropriate for the role and no excessive permissions exist | CEO / Founder | [ ] Complete |
-| M1-4 | Clean desk / clean screen practices verified (for remote workers: secure workspace practices verified) | CEO / Founder / Manager | [ ] Complete |
-| M1-5 | New joiner confirms they have read and understand: | New Joiner | |
-| | - Disciplinary Process for Security Violations (GOV-017) | | [ ] Acknowledged |
-| | - Insider Threat Program overview (GOV-021) | | [ ] Acknowledged |
-| | - Contractor Security Policy (if applicable) (GOV-020) | | [ ] Acknowledged |
-| M1-6 | One-on-one security check-in: address any questions, concerns, or observations the new joiner has about security practices | CEO / Founder / Manager | [ ] Complete |
-| M1-7 | Onboarding security checklist signed off by new joiner and manager | Both | [ ] Complete |
+| #    | Item                                                                                                                                                                        | Owner                   | Status           |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | ---------------- |
+| M1-1 | Phishing awareness training completed (simulated phishing exercise or training module)                                                                                      | New Joiner              | [ ] Complete     |
+| M1-2 | Verify understanding of incident reporting: new joiner can describe the process for reporting a security incident, including who to contact and what information to provide | CEO / Founder / Manager | [ ] Verified     |
+| M1-3 | Access review: confirm all provisioned access is appropriate for the role and no excessive permissions exist                                                                | CEO / Founder           | [ ] Complete     |
+| M1-4 | Clean desk / clean screen practices verified (for remote workers: secure workspace practices verified)                                                                      | CEO / Founder / Manager | [ ] Complete     |
+| M1-5 | New joiner confirms they have read and understand:                                                                                                                          | New Joiner              |                  |
+|      | - Disciplinary Process for Security Violations (GOV-017)                                                                                                                    |                         | [ ] Acknowledged |
+|      | - Insider Threat Program overview (GOV-021)                                                                                                                                 |                         | [ ] Acknowledged |
+|      | - Contractor Security Policy (if applicable) (GOV-020)                                                                                                                      |                         | [ ] Acknowledged |
+| M1-6 | One-on-one security check-in: address any questions, concerns, or observations the new joiner has about security practices                                                  | CEO / Founder / Manager | [ ] Complete     |
+| M1-7 | Onboarding security checklist signed off by new joiner and manager                                                                                                          | Both                    | [ ] Complete     |
 
 ---
 
@@ -181,36 +181,36 @@ The manager (currently the CEO / Founder for all personnel) is responsible for:
 
 ### Completion Sign-Off
 
-| Field | Detail |
-|---|---|
-| **New Joiner Name** | _________________________________ |
-| **Role / Title** | _________________________________ |
-| **Start Date** | _________________________________ |
-| **Pre-Start Completed** | Date: __________ Verified by: _________________ |
-| **Day 1 Completed** | Date: __________ Verified by: _________________ |
-| **Week 1 Completed** | Date: __________ Verified by: _________________ |
-| **Month 1 Completed** | Date: __________ Verified by: _________________ |
+| Field                   | Detail                                             |
+| ----------------------- | -------------------------------------------------- |
+| **New Joiner Name**     | ****************\_****************                 |
+| **Role / Title**        | ****************\_****************                 |
+| **Start Date**          | ****************\_****************                 |
+| **Pre-Start Completed** | Date: ****\_\_**** Verified by: ********\_******** |
+| **Day 1 Completed**     | Date: ****\_\_**** Verified by: ********\_******** |
+| **Week 1 Completed**    | Date: ****\_\_**** Verified by: ********\_******** |
+| **Month 1 Completed**   | Date: ****\_\_**** Verified by: ********\_******** |
 
 ### Signatures
 
 **New Joiner:**
 
-| Field | Detail |
-|---|---|
-| **Name** | _________________________________ |
-| **Signature** | _________________________________ |
-| **Date** | _________________________________ |
+| Field         | Detail                             |
+| ------------- | ---------------------------------- |
+| **Name**      | ****************\_**************** |
+| **Signature** | ****************\_**************** |
+| **Date**      | ****************\_**************** |
 
 I confirm that I have completed all required onboarding activities, read and understood all referenced policies, and accept my security responsibilities as outlined in this checklist and the Employment Security Terms (GOV-015).
 
 **Manager / CEO:**
 
-| Field | Detail |
-|---|---|
-| **Name** | _________________________________ |
-| **Title** | _________________________________ |
-| **Signature** | _________________________________ |
-| **Date** | _________________________________ |
+| Field         | Detail                             |
+| ------------- | ---------------------------------- |
+| **Name**      | ****************\_**************** |
+| **Title**     | ****************\_**************** |
+| **Signature** | ****************\_**************** |
+| **Date**      | ****************\_**************** |
 
 I confirm that all onboarding checklist items have been completed, that access has been provisioned in accordance with the principle of least privilege, and that the new joiner has demonstrated understanding of their security obligations.
 
@@ -218,24 +218,24 @@ I confirm that all onboarding checklist items have been completed, that access h
 
 ## 10. Related Documents
 
-| Document | Reference |
-|---|---|
-| Background Screening Policy | GOV-014 |
-| Employment Security Terms Template | GOV-015 |
-| Confidentiality & NDA Agreement | GOV-016 |
-| Disciplinary Process for Security Violations | GOV-017 |
-| Security Exit/Offboarding Process | GOV-019 |
-| Contractor Security Management Policy | GOV-020 |
-| Insider Threat Program | GOV-021 |
+| Document                                     | Reference |
+| -------------------------------------------- | --------- |
+| Background Screening Policy                  | GOV-014   |
+| Employment Security Terms Template           | GOV-015   |
+| Confidentiality & NDA Agreement              | GOV-016   |
+| Disciplinary Process for Security Violations | GOV-017   |
+| Security Exit/Offboarding Process            | GOV-019   |
+| Contractor Security Management Policy        | GOV-020   |
+| Insider Threat Program                       | GOV-021   |
 
 ---
 
 ## 11. Document Approval
 
-| Role | Name | Signature | Date |
-|---|---|---|---|
-| **Author** | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
-| **Approver** | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026|
+| Role         | Name          | Signature         | Date             |
+| ------------ | ------------- | ----------------- | ---------------- |
+| **Author**   | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
+| **Approver** | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
 
 By signing above, the approver confirms that this onboarding checklist and process has been reviewed and is approved for use with all new Halogate personnel.
 
@@ -243,6 +243,6 @@ By signing above, the approver confirms that this onboarding checklist and proce
 
 ## 12. Version History
 
-| Version | Date | Author | Changes |
-|---|---|---|---|
-| 1.0 | February 6, 2026 | CEO / Founder | Initial checklist and process creation |
+| Version | Date             | Author        | Changes                                |
+| ------- | ---------------- | ------------- | -------------------------------------- |
+| 1.0     | February 6, 2026 | CEO / Founder | Initial checklist and process creation |

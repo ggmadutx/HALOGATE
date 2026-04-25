@@ -4,7 +4,15 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Loader2, Plus, CheckCircle2, Shield, Activity, AlertTriangle, FileQuestion } from "lucide-react";
+import {
+  Loader2,
+  Plus,
+  CheckCircle2,
+  Shield,
+  Activity,
+  AlertTriangle,
+  FileQuestion,
+} from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useMemo } from "react";
@@ -26,7 +34,11 @@ interface SmartCascadePanelProps {
   onAddToPackage?: (id: string) => void;
 }
 
-export function SmartCascadePanel({ templateId, onDeployAll, onAddToPackage }: SmartCascadePanelProps) {
+export function SmartCascadePanel({
+  templateId,
+  onDeployAll,
+  onAddToPackage,
+}: SmartCascadePanelProps) {
   const { toast } = useToast();
   const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
 
@@ -41,19 +53,22 @@ export function SmartCascadePanel({ templateId, onDeployAll, onAddToPackage }: S
   });
 
   const { currentTemplate, relatedDocuments, missingRefs } = useMemo(() => {
-    if (!templatesData?.templates) return { currentTemplate: null, relatedDocuments: [], missingRefs: [] };
-    
-    const current = templatesData.templates.find(t => t.id === templateId);
-    if (!current || !current.relatedTemplates) return { currentTemplate: current, relatedDocuments: [], missingRefs: [] };
+    if (!templatesData?.templates)
+      return { currentTemplate: null, relatedDocuments: [], missingRefs: [] };
 
-    const allTemplateIds = new Set(templatesData.templates.map(t => t.id));
-    
+    const current = templatesData.templates.find((t) => t.id === templateId);
+    if (!current || !current.relatedTemplates)
+      return { currentTemplate: current, relatedDocuments: [], missingRefs: [] };
+
+    const allTemplateIds = new Set(templatesData.templates.map((t) => t.id));
+
     // Find missing references (IDs that don't exist in the template library)
-    const missing = current.relatedTemplates.filter(refId => !allTemplateIds.has(refId));
-    
-    const related = templatesData.templates.filter(t => 
-      current.relatedTemplates?.includes(t.id) && 
-      (t.documentType === "standard" || t.documentType === "procedure")
+    const missing = current.relatedTemplates.filter((refId) => !allTemplateIds.has(refId));
+
+    const related = templatesData.templates.filter(
+      (t) =>
+        current.relatedTemplates?.includes(t.id) &&
+        (t.documentType === "standard" || t.documentType === "procedure"),
     );
 
     // Grouping: Standards first, then Procedures
@@ -71,7 +86,7 @@ export function SmartCascadePanel({ templateId, onDeployAll, onAddToPackage }: S
       return apiRequest("POST", `/api/template-library/templates/${id}/deploy`, {});
     },
     onSuccess: (_, id) => {
-      setAddedIds(prev => new Set(prev).add(id));
+      setAddedIds((prev) => new Set(prev).add(id));
       queryClient.invalidateQueries({ queryKey: ["/api/policies"] });
       toast({
         title: "Document Added",
@@ -83,12 +98,14 @@ export function SmartCascadePanel({ templateId, onDeployAll, onAddToPackage }: S
 
   const deployAllMutation = useMutation({
     mutationFn: async (ids: string[]) => {
-      return Promise.all(ids.map(id => apiRequest("POST", `/api/template-library/templates/${id}/deploy`, {})));
+      return Promise.all(
+        ids.map((id) => apiRequest("POST", `/api/template-library/templates/${id}/deploy`, {})),
+      );
     },
     onSuccess: (_, ids) => {
-      setAddedIds(prev => {
+      setAddedIds((prev) => {
         const next = new Set(prev);
-        ids.forEach(id => next.add(id));
+        ids.forEach((id) => next.add(id));
         return next;
       });
       queryClient.invalidateQueries({ queryKey: ["/api/policies"] });
@@ -105,7 +122,7 @@ export function SmartCascadePanel({ templateId, onDeployAll, onAddToPackage }: S
 
   const generateMissingMutation = useMutation({
     mutationFn: async (missingRefId: string) => {
-      setGeneratingIds(prev => new Set(prev).add(missingRefId));
+      setGeneratingIds((prev) => new Set(prev).add(missingRefId));
       return apiRequest("POST", "/api/template-library/integrity/generate-missing", {
         missingRefId,
         sourceTemplateId: templateId,
@@ -113,12 +130,12 @@ export function SmartCascadePanel({ templateId, onDeployAll, onAddToPackage }: S
       });
     },
     onSuccess: (_, missingRefId) => {
-      setGeneratingIds(prev => {
+      setGeneratingIds((prev) => {
         const next = new Set(prev);
         next.delete(missingRefId);
         return next;
       });
-      setGeneratedIds(prev => new Set(prev).add(missingRefId));
+      setGeneratedIds((prev) => new Set(prev).add(missingRefId));
       queryClient.invalidateQueries({ queryKey: ["/api/template-library/templates"] });
       toast({
         title: "Document Generated",
@@ -126,7 +143,7 @@ export function SmartCascadePanel({ templateId, onDeployAll, onAddToPackage }: S
       });
     },
     onError: (_, missingRefId) => {
-      setGeneratingIds(prev => {
+      setGeneratingIds((prev) => {
         const next = new Set(prev);
         next.delete(missingRefId);
         return next;
@@ -150,13 +167,16 @@ export function SmartCascadePanel({ templateId, onDeployAll, onAddToPackage }: S
   // Don't show panel if no related templates AND no missing references
   if (relatedDocuments.length === 0 && missingRefs.length === 0) return null;
 
-  const standards = relatedDocuments.filter(d => d.documentType === "standard");
-  const procedures = relatedDocuments.filter(d => d.documentType === "procedure");
+  const standards = relatedDocuments.filter((d) => d.documentType === "standard");
+  const procedures = relatedDocuments.filter((d) => d.documentType === "procedure");
   const hasMissingDocs = missingRefs.length > 0;
-  const allDeployable = relatedDocuments.filter(d => !addedIds.has(d.id));
+  const allDeployable = relatedDocuments.filter((d) => !addedIds.has(d.id));
 
   return (
-    <Card className={`${hasMissingDocs ? 'border-amber-500/30 bg-amber-50/5' : 'border-accent/20 bg-accent/5'}`} data-testid="smart-cascade-panel">
+    <Card
+      className={`${hasMissingDocs ? "border-amber-500/30 bg-amber-50/5" : "border-accent/20 bg-accent/5"}`}
+      data-testid="smart-cascade-panel"
+    >
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div>
@@ -168,33 +188,49 @@ export function SmartCascadePanel({ templateId, onDeployAll, onAddToPackage }: S
               Deploy these related documents to complete your {currentTemplate?.name} framework.
             </CardDescription>
           </div>
-          <Button 
+          <Button
             variant={hasMissingDocs ? "secondary" : "outline"}
             size="sm"
-            onClick={() => deployAllMutation.mutate(allDeployable.map(d => d.id))}
+            onClick={() => deployAllMutation.mutate(allDeployable.map((d) => d.id))}
             disabled={deployAllMutation.isPending || allDeployable.length === 0}
             data-testid="button-deploy-all"
           >
-            {deployAllMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
+            {deployAllMutation.isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+            ) : (
+              <Plus className="h-4 w-4 mr-2" />
+            )}
             {hasMissingDocs ? `Deploy ${allDeployable.length} Available` : "Deploy All"}
           </Button>
         </div>
       </CardHeader>
       <CardContent>
         {hasMissingDocs && (
-          <Alert className="mb-4 border-amber-500/30 bg-amber-50/10" data-testid="alert-missing-templates">
+          <Alert
+            className="mb-4 border-amber-500/30 bg-amber-50/10"
+            data-testid="alert-missing-templates"
+          >
             <AlertTriangle className="h-4 w-4 text-amber-500" />
             <AlertDescription className="text-sm">
-              <span className="font-medium">{missingRefs.length} required document{missingRefs.length > 1 ? 's' : ''} can be auto-generated:</span>
+              <span className="font-medium">
+                {missingRefs.length} required document{missingRefs.length > 1 ? "s" : ""} can be
+                auto-generated:
+              </span>
               <div className="mt-2 space-y-2">
-                {missingRefs.slice(0, 5).map(refId => (
-                  <div key={refId} className="flex items-center justify-between gap-2 p-2 rounded-md bg-background/50">
+                {missingRefs.slice(0, 5).map((refId) => (
+                  <div
+                    key={refId}
+                    className="flex items-center justify-between gap-2 p-2 rounded-md bg-background/50"
+                  >
                     <div className="flex items-center gap-2 text-muted-foreground min-w-0">
                       <FileQuestion className="h-3 w-3 shrink-0" />
                       <span className="text-xs font-mono truncate">{refId}</span>
                     </div>
                     {generatedIds.has(refId) ? (
-                      <Badge variant="outline" className="text-[9px] h-5 px-1.5 bg-green-500/10 text-green-600 border-green-500/30 shrink-0">
+                      <Badge
+                        variant="outline"
+                        className="text-[9px] h-5 px-1.5 bg-green-500/10 text-green-600 border-green-500/30 shrink-0"
+                      >
                         <CheckCircle2 className="h-2.5 w-2.5 mr-0.5" />
                         Generated
                       </Badge>
@@ -226,7 +262,8 @@ export function SmartCascadePanel({ templateId, onDeployAll, onAddToPackage }: S
                 )}
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
-                Click "Generate" to create missing documents using AI. They'll be ready for deployment immediately.
+                Click "Generate" to create missing documents using AI. They'll be ready for
+                deployment immediately.
               </p>
             </AlertDescription>
           </Alert>
@@ -239,10 +276,10 @@ export function SmartCascadePanel({ templateId, onDeployAll, onAddToPackage }: S
                   <Shield className="h-4 w-4" />
                   Standards
                 </h4>
-                {standards.map(doc => (
-                  <DocumentRow 
-                    key={doc.id} 
-                    doc={doc} 
+                {standards.map((doc) => (
+                  <DocumentRow
+                    key={doc.id}
+                    doc={doc}
                     isAdded={addedIds.has(doc.id)}
                     isPending={deployMutation.isPending && deployMutation.variables === doc.id}
                     onAdd={() => deployMutation.mutate(doc.id)}
@@ -257,10 +294,10 @@ export function SmartCascadePanel({ templateId, onDeployAll, onAddToPackage }: S
                   <Activity className="h-4 w-4" />
                   Procedures
                 </h4>
-                {procedures.map(doc => (
-                  <DocumentRow 
-                    key={doc.id} 
-                    doc={doc} 
+                {procedures.map((doc) => (
+                  <DocumentRow
+                    key={doc.id}
+                    doc={doc}
                     isAdded={addedIds.has(doc.id)}
                     isPending={deployMutation.isPending && deployMutation.variables === doc.id}
                     onAdd={() => deployMutation.mutate(doc.id)}
@@ -275,14 +312,19 @@ export function SmartCascadePanel({ templateId, onDeployAll, onAddToPackage }: S
   );
 }
 
-function DocumentRow({ doc, isAdded, onAdd, isPending }: { 
-  doc: UnifiedTemplate; 
-  isAdded: boolean; 
+function DocumentRow({
+  doc,
+  isAdded,
+  onAdd,
+  isPending,
+}: {
+  doc: UnifiedTemplate;
+  isAdded: boolean;
   onAdd: () => void;
   isPending: boolean;
 }) {
   return (
-    <div 
+    <div
       className="flex items-start justify-between p-3 rounded-lg border bg-card hover:bg-accent/5 transition-colors group"
       data-testid={`document-row-${doc.id}`}
     >

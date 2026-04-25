@@ -391,16 +391,16 @@ class OamSubmissionService {
   }
 
   async getOamByCountry(countryCode: string): Promise<OamConfig | undefined> {
-    return EU_OAM_REGISTRY.find(oam => oam.countryCode === countryCode);
+    return EU_OAM_REGISTRY.find((oam) => oam.countryCode === countryCode);
   }
 
   async getOamByCode(code: string): Promise<OamConfig | undefined> {
-    return EU_OAM_REGISTRY.find(oam => oam.code === code);
+    return EU_OAM_REGISTRY.find((oam) => oam.code === code);
   }
 
   generateEsmaManifest(report: SovereignReport, files: string[]): string {
     const now = new Date().toISOString();
-    const periodEnd = (report as any).periodEnd || now.split('T')[0];
+    const periodEnd = (report as any).periodEnd || now.split("T")[0];
     const manifest = `<?xml version="1.0" encoding="UTF-8"?>
 <filing xmlns="http://www.esma.europa.eu/xsd/filing" 
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
@@ -417,13 +417,17 @@ class OamSubmissionService {
   </header>
   <documentInfo>
     <files>
-      ${files.map((file, idx) => `
+      ${files
+        .map(
+          (file, idx) => `
       <file sequence="${idx + 1}">
         <name>${file}</name>
         <type>xhtml</type>
-      </file>`).join('')}
+      </file>`,
+        )
+        .join("")}
     </files>
-    <checksum algorithm="SHA-256">${this.generateChecksum(files.join(''))}</checksum>
+    <checksum algorithm="SHA-256">${this.generateChecksum(files.join(""))}</checksum>
   </documentInfo>
   <submission>
     <submittedBy>Halogate Sovereign Reporting Engine</submittedBy>
@@ -437,10 +441,10 @@ class OamSubmissionService {
     let hash = 0;
     for (let i = 0; i < content.length; i++) {
       const char = content.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
+      hash = (hash << 5) - hash + char;
       hash = hash & hash;
     }
-    return Math.abs(hash).toString(16).padStart(64, '0');
+    return Math.abs(hash).toString(16).padStart(64, "0");
   }
 
   async prepareSubmissionPackage(reportId: number): Promise<SubmissionPackage | null> {
@@ -449,20 +453,25 @@ class OamSubmissionService {
       return null;
     }
 
-    const periodEnd = (report as any).periodEnd || new Date().toISOString().split('T')[0];
-    const files = [{
-      name: `${report.reportType}_${periodEnd}.xhtml`,
-      content: report.ixbrlContent || '',
-      mimeType: 'application/xhtml+xml',
-    }];
+    const periodEnd = (report as any).periodEnd || new Date().toISOString().split("T")[0];
+    const files = [
+      {
+        name: `${report.reportType}_${periodEnd}.xhtml`,
+        content: report.ixbrlContent || "",
+        mimeType: "application/xhtml+xml",
+      },
+    ];
 
-    const manifestXml = this.generateEsmaManifest(report, files.map(f => f.name));
+    const manifestXml = this.generateEsmaManifest(
+      report,
+      files.map((f) => f.name),
+    );
 
     return {
       reportId: String(reportId),
       files,
       manifestXml,
-      checksum: this.generateChecksum(files.map(f => f.content).join('')),
+      checksum: this.generateChecksum(files.map((f) => f.content).join("")),
     };
   }
 
@@ -472,7 +481,9 @@ class OamSubmissionService {
   }
 
   async getSubmissionsByOrganization(organizationId: string): Promise<OamSubmission[]> {
-    return await db.select().from(oamSubmissions)
+    return await db
+      .select()
+      .from(oamSubmissions)
       .where(eq(oamSubmissions.organizationId, organizationId))
       .orderBy(desc(oamSubmissions.createdAt));
   }
@@ -481,29 +492,37 @@ class OamSubmissionService {
     if (!organizationId) {
       throw new Error("organizationId is required to get submissions by report");
     }
-    return await db.select().from(oamSubmissions)
-      .where(and(eq(oamSubmissions.reportId, reportId), eq(oamSubmissions.organizationId, organizationId)))
+    return await db
+      .select()
+      .from(oamSubmissions)
+      .where(
+        and(
+          eq(oamSubmissions.reportId, reportId),
+          eq(oamSubmissions.organizationId, organizationId),
+        ),
+      )
       .orderBy(desc(oamSubmissions.createdAt));
   }
 
   async updateSubmissionStatus(
-    id: string, 
-    status: string, 
+    id: string,
+    status: string,
     organizationId: string,
     acknowledgmentId?: string,
-    errorDetails?: string
+    errorDetails?: string,
   ): Promise<OamSubmission | null> {
     if (!organizationId) {
       throw new Error("organizationId is required to update submission status");
     }
-    const [updated] = await db.update(oamSubmissions)
+    const [updated] = await db
+      .update(oamSubmissions)
       .set({
         status,
         acknowledgmentId,
         errorDetails,
         updatedAt: new Date(),
-        ...(status === 'submitted' ? { submittedAt: new Date() } : {}),
-        ...(status === 'acknowledged' ? { acknowledgedAt: new Date() } : {}),
+        ...(status === "submitted" ? { submittedAt: new Date() } : {}),
+        ...(status === "acknowledged" ? { acknowledgedAt: new Date() } : {}),
       })
       .where(and(eq(oamSubmissions.id, id), eq(oamSubmissions.organizationId, organizationId)))
       .returning();
@@ -543,11 +562,11 @@ class OamSubmissionService {
       reportId: String(reportId),
       oamCode,
       submissionType: report.reportType,
-      status: 'pending',
+      status: "pending",
       manifestXml: pkg.manifestXml,
     });
 
-    await this.updateSubmissionStatus(submission.id, 'submitted', String(report.organizationId));
+    await this.updateSubmissionStatus(submission.id, "submitted", String(report.organizationId));
 
     return {
       success: true,
@@ -558,20 +577,22 @@ class OamSubmissionService {
   }
 
   validateFileFormat(fileName: string, oamCode: string): { valid: boolean; errors: string[] } {
-    const oam = EU_OAM_REGISTRY.find(o => o.code === oamCode);
+    const oam = EU_OAM_REGISTRY.find((o) => o.code === oamCode);
     if (!oam) {
       return { valid: false, errors: [`Unknown OAM: ${oamCode}`] };
     }
 
-    const extension = fileName.split('.').pop()?.toLowerCase();
+    const extension = fileName.split(".").pop()?.toLowerCase();
     if (!extension) {
-      return { valid: false, errors: ['File must have an extension'] };
+      return { valid: false, errors: ["File must have an extension"] };
     }
 
     if (!oam.acceptedFormats.includes(extension)) {
       return {
         valid: false,
-        errors: [`Format '${extension}' not accepted by ${oam.name}. Accepted formats: ${oam.acceptedFormats.join(', ')}`],
+        errors: [
+          `Format '${extension}' not accepted by ${oam.name}. Accepted formats: ${oam.acceptedFormats.join(", ")}`,
+        ],
       };
     }
 
@@ -579,7 +600,7 @@ class OamSubmissionService {
   }
 
   validateFileSizeMb(fileSizeMb: number, oamCode: string): { valid: boolean; errors: string[] } {
-    const oam = EU_OAM_REGISTRY.find(o => o.code === oamCode);
+    const oam = EU_OAM_REGISTRY.find((o) => o.code === oamCode);
     if (!oam) {
       return { valid: false, errors: [`Unknown OAM: ${oamCode}`] };
     }
@@ -594,14 +615,17 @@ class OamSubmissionService {
     return { valid: true, errors: [] };
   }
 
-  async prepareSftpSubmission(reportId: number, oamCode: string): Promise<{
-    protocol: 'sftp';
+  async prepareSftpSubmission(
+    reportId: number,
+    oamCode: string,
+  ): Promise<{
+    protocol: "sftp";
     host: string;
     port: number;
     remotePath: string;
     files: Array<{ localPath: string; remoteName: string }>;
-    credentials: { 
-      type: 'key' | 'password'; 
+    credentials: {
+      type: "key" | "password";
       username: string;
       keyPath?: string;
       privateKey?: string;
@@ -609,7 +633,7 @@ class OamSubmissionService {
     };
   } | null> {
     const oam = await this.getOamByCode(oamCode);
-    if (!oam || oam.protocol !== 'sftp') {
+    if (!oam || oam.protocol !== "sftp") {
       return null;
     }
 
@@ -618,23 +642,32 @@ class OamSubmissionService {
       return null;
     }
 
-    const urlParts = new URL(oam.submissionUrl.replace('sftp://', 'https://'));
-    
+    const urlParts = new URL(oam.submissionUrl.replace("sftp://", "https://"));
+
     return {
-      protocol: 'sftp',
+      protocol: "sftp",
       host: urlParts.hostname,
       port: 22,
       remotePath: `/submissions/${new Date().getFullYear()}/${pkg.reportId}/`,
-      files: pkg.files.map(f => ({
+      files: pkg.files.map((f) => ({
         localPath: `/tmp/oam-submissions/${pkg.reportId}/${f.name}`,
         remoteName: f.name,
       })),
       credentials: {
-        type: 'key',
-        username: process.env[`OAM_SFTP_${oamCode.toUpperCase()}_USERNAME`] || process.env.OAM_SFTP_USERNAME || 'halogate',
-        keyPath: process.env[`OAM_SFTP_${oamCode.toUpperCase()}_KEY_PATH`] || process.env.OAM_SFTP_KEY_PATH,
-        privateKey: process.env[`OAM_SFTP_${oamCode.toUpperCase()}_PRIVATE_KEY`] || process.env.OAM_SFTP_PRIVATE_KEY,
-        password: process.env[`OAM_SFTP_${oamCode.toUpperCase()}_PASSWORD`] || process.env.OAM_SFTP_PASSWORD,
+        type: "key",
+        username:
+          process.env[`OAM_SFTP_${oamCode.toUpperCase()}_USERNAME`] ||
+          process.env.OAM_SFTP_USERNAME ||
+          "halogate",
+        keyPath:
+          process.env[`OAM_SFTP_${oamCode.toUpperCase()}_KEY_PATH`] ||
+          process.env.OAM_SFTP_KEY_PATH,
+        privateKey:
+          process.env[`OAM_SFTP_${oamCode.toUpperCase()}_PRIVATE_KEY`] ||
+          process.env.OAM_SFTP_PRIVATE_KEY,
+        password:
+          process.env[`OAM_SFTP_${oamCode.toUpperCase()}_PASSWORD`] ||
+          process.env.OAM_SFTP_PASSWORD,
       },
     };
   }
@@ -644,7 +677,7 @@ class OamSubmissionService {
     if (!sftpConfig) {
       return {
         success: false,
-        errors: ['SFTP submission not available for this OAM or report not found'],
+        errors: ["SFTP submission not available for this OAM or report not found"],
         timestamp: new Date(),
       };
     }
@@ -672,24 +705,27 @@ class OamSubmissionService {
       reportId: String(reportId),
       oamCode,
       submissionType: report.reportType,
-      status: 'pending',
+      status: "pending",
       manifestXml: pkg.manifestXml,
     });
 
     try {
-      const { sftpClientService } = await import('./sftpClientService');
-      const fs = await import('fs');
-      
+      const { sftpClientService } = await import("./sftpClientService");
+      const fs = await import("fs");
+
       let privateKeyContent: string | undefined = sftpConfig.credentials.privateKey;
-      if (!privateKeyContent && sftpConfig.credentials.type === 'key' && sftpConfig.credentials.keyPath) {
+      if (
+        !privateKeyContent &&
+        sftpConfig.credentials.type === "key" &&
+        sftpConfig.credentials.keyPath
+      ) {
         try {
           if (fs.existsSync(sftpConfig.credentials.keyPath)) {
-            privateKeyContent = fs.readFileSync(sftpConfig.credentials.keyPath, 'utf-8');
+            privateKeyContent = fs.readFileSync(sftpConfig.credentials.keyPath, "utf-8");
           }
-        } catch (e) {
-        }
+        } catch (e) {}
       }
-      
+
       const sftpConnectionConfig = {
         host: sftpConfig.host,
         port: sftpConfig.port,
@@ -701,18 +737,18 @@ class OamSubmissionService {
       const filesToUpload: Array<{ localPath: string; remotePath: string }> = [];
       const tempDir = `/tmp/oam-submissions/${pkg.reportId}`;
       await fs.promises.mkdir(tempDir, { recursive: true });
-      
+
       for (const file of pkg.files) {
         const localPath = `${tempDir}/${file.name}`;
-        await fs.promises.writeFile(localPath, file.content, 'utf-8');
+        await fs.promises.writeFile(localPath, file.content, "utf-8");
         filesToUpload.push({
           localPath,
           remotePath: `${sftpConfig.remotePath}${file.name}`,
         });
       }
-      
+
       const manifestPath = `${tempDir}/manifest.xml`;
-      await fs.promises.writeFile(manifestPath, pkg.manifestXml, 'utf-8');
+      await fs.promises.writeFile(manifestPath, pkg.manifestXml, "utf-8");
       filesToUpload.push({
         localPath: manifestPath,
         remotePath: `${sftpConfig.remotePath}manifest.xml`,
@@ -720,26 +756,30 @@ class OamSubmissionService {
 
       const batchResult = await sftpClientService.uploadMultipleFiles(
         sftpConnectionConfig,
-        filesToUpload
+        filesToUpload,
       );
 
       for (const file of filesToUpload) {
-        try { 
-          await fs.promises.unlink(file.localPath); 
+        try {
+          await fs.promises.unlink(file.localPath);
         } catch (e) {
-          logger.warn(`[OamSubmissionService] Failed to unlink temporary file: ${file.localPath}`, { error: e });
+          logger.warn(`[OamSubmissionService] Failed to unlink temporary file: ${file.localPath}`, {
+            error: e,
+          });
         }
       }
-      try { 
-        await fs.promises.rmdir(tempDir); 
+      try {
+        await fs.promises.rmdir(tempDir);
       } catch (e) {
-        logger.warn(`[OamSubmissionService] Failed to remove temporary directory: ${tempDir}`, { error: e });
+        logger.warn(`[OamSubmissionService] Failed to remove temporary directory: ${tempDir}`, {
+          error: e,
+        });
       }
 
       if (batchResult.success) {
         await this.updateSubmissionStatus(
           submission.id,
-          'sftp_submitted',
+          "sftp_submitted",
           `SFTP-${oamCode}-${Date.now()}`,
           JSON.stringify({
             host: sftpConfig.host,
@@ -747,7 +787,7 @@ class OamSubmissionService {
             filesTransferred: batchResult.successfulTransfers,
             totalDuration: batchResult.totalDuration,
             completedAt: new Date().toISOString(),
-          })
+          }),
         );
 
         return {
@@ -757,37 +797,37 @@ class OamSubmissionService {
           timestamp: new Date(),
         };
       } else {
-        const failedFiles = batchResult.results.filter(r => !r.success);
+        const failedFiles = batchResult.results.filter((r) => !r.success);
         await this.updateSubmissionStatus(
           submission.id,
-          'sftp_failed',
+          "sftp_failed",
           undefined,
           JSON.stringify({
             host: sftpConfig.host,
-            failedFiles: failedFiles.map(r => ({ file: r.fileName, error: r.error })),
+            failedFiles: failedFiles.map((r) => ({ file: r.fileName, error: r.error })),
             failedAt: new Date().toISOString(),
-          })
+          }),
         );
 
         return {
           success: false,
           submissionId: submission.id,
-          errors: failedFiles.map(r => `${r.fileName}: ${r.error}`),
+          errors: failedFiles.map((r) => `${r.fileName}: ${r.error}`),
           timestamp: new Date(),
         };
       }
     } catch (error) {
       await this.updateSubmissionStatus(
         submission.id,
-        'sftp_error',
+        "sftp_error",
         undefined,
-        error instanceof Error ? error.message : 'Unknown SFTP error'
+        error instanceof Error ? error.message : "Unknown SFTP error",
       );
 
       return {
         success: false,
         submissionId: submission.id,
-        errors: [error instanceof Error ? error.message : 'Unknown SFTP error'],
+        errors: [error instanceof Error ? error.message : "Unknown SFTP error"],
         timestamp: new Date(),
       };
     }
@@ -799,10 +839,10 @@ class OamSubmissionService {
 
   async submitViaApi(reportId: number, oamCode: string): Promise<SubmissionResult> {
     const oam = await this.getOamByCode(oamCode);
-    if (!oam || oam.protocol !== 'api') {
+    if (!oam || oam.protocol !== "api") {
       return {
         success: false,
-        errors: ['API submission not available for this OAM'],
+        errors: ["API submission not available for this OAM"],
         timestamp: new Date(),
       };
     }
@@ -830,11 +870,11 @@ class OamSubmissionService {
       reportId: String(reportId),
       oamCode,
       submissionType: report.reportType,
-      status: 'pending',
+      status: "pending",
       manifestXml: pkg.manifestXml,
     });
 
-    await this.updateSubmissionStatus(submission.id, 'api_submitted');
+    await this.updateSubmissionStatus(submission.id, "api_submitted");
 
     return {
       success: true,
@@ -855,30 +895,30 @@ class OamSubmissionService {
     }
 
     switch (oam.protocol) {
-      case 'sftp':
+      case "sftp":
         return this.submitViaSftp(reportId, oamCode);
-      case 'api':
+      case "api":
         return this.submitViaApi(reportId, oamCode);
-      case 'https':
+      case "https":
       default:
         return this.submitViaHttps(reportId, oamCode);
     }
   }
 
-  getOamsByProtocol(protocol: 'sftp' | 'https' | 'api'): OamConfig[] {
-    return EU_OAM_REGISTRY.filter(oam => oam.protocol === protocol);
+  getOamsByProtocol(protocol: "sftp" | "https" | "api"): OamConfig[] {
+    return EU_OAM_REGISTRY.filter((oam) => oam.protocol === protocol);
   }
 
   getSftpOams(): OamConfig[] {
-    return this.getOamsByProtocol('sftp');
+    return this.getOamsByProtocol("sftp");
   }
 
   getApiOams(): OamConfig[] {
-    return this.getOamsByProtocol('api');
+    return this.getOamsByProtocol("api");
   }
 
   getSubmissionInstructions(oamCode: string): string[] {
-    const oam = EU_OAM_REGISTRY.find(o => o.code === oamCode);
+    const oam = EU_OAM_REGISTRY.find((o) => o.code === oamCode);
     if (!oam) return [];
 
     const baseInstructions = [
@@ -890,10 +930,10 @@ class OamSubmissionService {
       `Submit and save the acknowledgment reference number`,
     ];
 
-    if (oam.protocol === 'api') {
+    if (oam.protocol === "api") {
       baseInstructions.push(
         `Alternative: Use API submission with OAuth 2.0 authentication`,
-        `API endpoint: ${oam.submissionUrl}api/v1/filings`
+        `API endpoint: ${oam.submissionUrl}api/v1/filings`,
       );
     }
 

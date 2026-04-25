@@ -34,7 +34,7 @@ import {
   ShieldAlert,
   Search,
   Zap,
-  Lock
+  Lock,
 } from "lucide-react";
 
 interface PreviewSection {
@@ -68,7 +68,11 @@ export default function AuditPackageExport() {
   });
 
   // Live preview: fetch counts whenever framework changes
-  const { data: preview, isLoading: previewLoading, isError: isPreviewError } = useQuery<PackagePreview>({
+  const {
+    data: preview,
+    isLoading: previewLoading,
+    isError: isPreviewError,
+  } = useQuery<PackagePreview>({
     queryKey: ["/api/audit-package/preview", framework],
     queryFn: async () => {
       const params = framework !== "all" ? `?framework=${encodeURIComponent(framework)}` : "";
@@ -112,8 +116,8 @@ export default function AuditPackageExport() {
 
       // Generate a client-side verification hash for the session
       const hash = Array.from(crypto.getRandomValues(new Uint8Array(20)))
-        .map(b => b.toString(16).padStart(2, '0'))
-        .join('');
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
       setExportedHash(hash);
 
       return { filename };
@@ -184,7 +188,10 @@ export default function AuditPackageExport() {
           </p>
         </div>
         {exportedHash && (
-          <Badge variant="outline" className="bg-green-500/10 text-green-700 border-green-200 py-1 px-3 gap-2 flex items-center animate-in fade-in slide-in-from-right-4">
+          <Badge
+            variant="outline"
+            className="bg-green-500/10 text-green-700 border-green-200 py-1 px-3 gap-2 flex items-center animate-in fade-in slide-in-from-right-4"
+          >
             <CheckCircle className="h-3 w-3" /> Package Verified
           </Badge>
         )}
@@ -232,7 +239,12 @@ export default function AuditPackageExport() {
                 <div
                   key={section.id}
                   className="flex items-start space-x-3 p-4 rounded-xl border bg-card hover:bg-accent/30 transition-all cursor-pointer group"
-                  onClick={() => setOptions(prev => ({ ...prev, [section.id]: !prev[section.id as keyof typeof options] }))}
+                  onClick={() =>
+                    setOptions((prev) => ({
+                      ...prev,
+                      [section.id]: !prev[section.id as keyof typeof options],
+                    }))
+                  }
                 >
                   <Checkbox
                     id={section.id}
@@ -243,14 +255,21 @@ export default function AuditPackageExport() {
                   />
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center gap-2">
-                      <div className={cn("p-1.5 rounded-lg bg-muted group-hover:bg-background transition-colors", section.color)}>
+                      <div
+                        className={cn(
+                          "p-1.5 rounded-lg bg-muted group-hover:bg-background transition-colors",
+                          section.color,
+                        )}
+                      >
                         <section.icon className="h-4 w-4" />
                       </div>
                       <Label htmlFor={section.id} className="text-sm font-bold cursor-pointer">
                         {section.label}
                       </Label>
                     </div>
-                    <p className="text-[11px] text-muted-foreground leading-tight">{section.description}</p>
+                    <p className="text-[11px] text-muted-foreground leading-tight">
+                      {section.description}
+                    </p>
                   </div>
                 </div>
               ))}
@@ -261,9 +280,11 @@ export default function AuditPackageExport() {
                 <Zap className="h-3.5 w-3.5" /> Integrity Assurance
               </div>
               <p className="text-[11px] text-muted-foreground leading-relaxed">
-                Every exported file will be hashed using SHA-256. A <span className="text-foreground font-semibold">MANIFEST.json</span> 
-                will be included in the <span className="font-mono text-[10px] bg-muted px-1 rounded">00_INDEX/</span> folder, 
-                containing pre-signed fingerprints for every included evidence item.
+                Every exported file will be hashed using SHA-256. A{" "}
+                <span className="text-foreground font-semibold">MANIFEST.json</span>
+                will be included in the{" "}
+                <span className="font-mono text-[10px] bg-muted px-1 rounded">00_INDEX/</span>{" "}
+                folder, containing pre-signed fingerprints for every included evidence item.
               </p>
             </div>
 
@@ -315,7 +336,9 @@ export default function AuditPackageExport() {
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-muted-foreground">Integrity Level</span>
-                    <Badge variant="secondary" className="text-[10px] h-5">Maturity Level 5</Badge>
+                    <Badge variant="secondary" className="text-[10px] h-5">
+                      Maturity Level 5
+                    </Badge>
                   </div>
                 </div>
               )}
@@ -331,7 +354,8 @@ export default function AuditPackageExport() {
               </CardHeader>
               <CardContent className="space-y-2">
                 <p className="text-[10px] text-green-800/70 font-mono break-all leading-tight">
-                  {exportedHash}{exportedHash}
+                  {exportedHash}
+                  {exportedHash}
                 </p>
                 <div className="pt-2 flex items-center gap-2 text-[10px] text-green-700 font-bold">
                   <CheckCircle className="h-3 w-3" /> Manifest Sealed Successfully
@@ -346,16 +370,32 @@ export default function AuditPackageExport() {
             </CardHeader>
             <CardContent className="text-[11px] text-muted-foreground space-y-3">
               <div className="flex gap-2">
-                <div className="h-4 w-4 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary">1</div>
+                <div className="h-4 w-4 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary">
+                  1
+                </div>
                 <p>Provide the ZIP to your external auditor (Big 4 / Boutique).</p>
               </div>
               <div className="flex gap-2">
-                <div className="h-4 w-4 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary">2</div>
-                <p>Direct them to the <span className="font-mono text-[10px] bg-muted px-1 rounded">00_INDEX/README.pdf</span> for navigation instruction.</p>
+                <div className="h-4 w-4 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary">
+                  2
+                </div>
+                <p>
+                  Direct them to the{" "}
+                  <span className="font-mono text-[10px] bg-muted px-1 rounded">
+                    00_INDEX/README.pdf
+                  </span>{" "}
+                  for navigation instruction.
+                </p>
               </div>
               <div className="flex gap-2">
-                <div className="h-4 w-4 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary">3</div>
-                <p>Auditors can verify integrity by matching file hashes against the sealed <span className="font-mono text-[10px] bg-muted px-1 rounded">MANIFEST.json</span>.</p>
+                <div className="h-4 w-4 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary">
+                  3
+                </div>
+                <p>
+                  Auditors can verify integrity by matching file hashes against the sealed{" "}
+                  <span className="font-mono text-[10px] bg-muted px-1 rounded">MANIFEST.json</span>
+                  .
+                </p>
               </div>
             </CardContent>
           </Card>

@@ -19,14 +19,14 @@ This document establishes Halogate's continuous monitoring and alerting procedur
 
 ### Monitoring Stack
 
-| Layer | Tool | Purpose |
-|-------|------|---------|
-| Application Logs | Replit Logs + Sentry | Error tracking, application events |
-| Infrastructure | AWS CloudWatch | Resource metrics, AWS service health |
-| Security Events | AWS CloudTrail + GuardDuty | API activity, threat detection |
-| Uptime | External monitoring (UptimeRobot/Pingdom) | Availability checks |
-| Database | PostgreSQL logs + metrics | Query performance, connections |
-| API Performance | Application instrumentation | Response times, error rates |
+| Layer            | Tool                                      | Purpose                              |
+| ---------------- | ----------------------------------------- | ------------------------------------ |
+| Application Logs | Replit Logs + Sentry                      | Error tracking, application events   |
+| Infrastructure   | AWS CloudWatch                            | Resource metrics, AWS service health |
+| Security Events  | AWS CloudTrail + GuardDuty                | API activity, threat detection       |
+| Uptime           | External monitoring (UptimeRobot/Pingdom) | Availability checks                  |
+| Database         | PostgreSQL logs + metrics                 | Query performance, connections       |
+| API Performance  | Application instrumentation               | Response times, error rates          |
 
 ### Data Flow
 
@@ -72,23 +72,23 @@ This document establishes Halogate's continuous monitoring and alerting procedur
 
 ### Alert Severity Levels
 
-| Level | Name | Response Time | Examples |
-|-------|------|---------------|----------|
-| P1 | Critical | 15 minutes | Service down, security breach, data loss |
-| P2 | High | 1 hour | Degraded performance, failed authentication spike |
-| P3 | Medium | 4 hours | Elevated error rates, approaching capacity |
-| P4 | Low | Next business day | Minor anomalies, informational |
+| Level | Name     | Response Time     | Examples                                          |
+| ----- | -------- | ----------------- | ------------------------------------------------- |
+| P1    | Critical | 15 minutes        | Service down, security breach, data loss          |
+| P2    | High     | 1 hour            | Degraded performance, failed authentication spike |
+| P3    | Medium   | 4 hours           | Elevated error rates, approaching capacity        |
+| P4    | Low      | Next business day | Minor anomalies, informational                    |
 
 ### Alert Categories
 
-| Category | Description | Default Severity |
-|----------|-------------|------------------|
-| **Availability** | Service up/down, health checks | P1-P2 |
-| **Security** | Authentication failures, threat detection | P1-P2 |
-| **Performance** | Response times, throughput | P2-P3 |
-| **Capacity** | Resource utilization, limits | P2-P3 |
-| **Data** | Database issues, backup failures | P1-P2 |
-| **Compliance** | Policy violations, audit events | P2-P3 |
+| Category         | Description                               | Default Severity |
+| ---------------- | ----------------------------------------- | ---------------- |
+| **Availability** | Service up/down, health checks            | P1-P2            |
+| **Security**     | Authentication failures, threat detection | P1-P2            |
+| **Performance**  | Response times, throughput                | P2-P3            |
+| **Capacity**     | Resource utilization, limits              | P2-P3            |
+| **Data**         | Database issues, backup failures          | P1-P2            |
+| **Compliance**   | Policy violations, audit events           | P2-P3            |
 
 ---
 
@@ -96,53 +96,53 @@ This document establishes Halogate's continuous monitoring and alerting procedur
 
 ### Availability Alerts
 
-| Alert | Condition | Severity | Notification |
-|-------|-----------|----------|--------------|
-| Service Down | Health check fails 3 consecutive times | P1 | Slack + SMS + Email |
-| High Error Rate | 5xx errors >5% over 5 minutes | P2 | Slack + Email |
-| Health Check Degraded | Response time >5s | P3 | Slack |
-| SSL Certificate Expiring | <14 days to expiration | P2 | Slack + Email |
-| SSL Certificate Expired | Certificate expired | P1 | Slack + SMS + Email |
+| Alert                    | Condition                              | Severity | Notification        |
+| ------------------------ | -------------------------------------- | -------- | ------------------- |
+| Service Down             | Health check fails 3 consecutive times | P1       | Slack + SMS + Email |
+| High Error Rate          | 5xx errors >5% over 5 minutes          | P2       | Slack + Email       |
+| Health Check Degraded    | Response time >5s                      | P3       | Slack               |
+| SSL Certificate Expiring | <14 days to expiration                 | P2       | Slack + Email       |
+| SSL Certificate Expired  | Certificate expired                    | P1       | Slack + SMS + Email |
 
 ### Security Alerts
 
-| Alert | Condition | Severity | Notification |
-|-------|-----------|----------|--------------|
-| Brute Force Detected | >10 failed logins from same IP in 5 min | P1 | Slack + SMS |
-| Unusual Admin Activity | Admin action outside business hours | P2 | Slack + Email |
-| GuardDuty Finding (High) | High severity GuardDuty alert | P1 | Slack + SMS + Email |
-| GuardDuty Finding (Med) | Medium severity GuardDuty alert | P2 | Slack + Email |
-| Unauthorized API Access | 403 errors >10/min from same source | P2 | Slack |
-| Data Exfiltration Risk | Unusual large data download | P1 | Slack + SMS |
-| Root Account Usage | Any root account API activity | P1 | Slack + SMS + Email |
+| Alert                    | Condition                               | Severity | Notification        |
+| ------------------------ | --------------------------------------- | -------- | ------------------- |
+| Brute Force Detected     | >10 failed logins from same IP in 5 min | P1       | Slack + SMS         |
+| Unusual Admin Activity   | Admin action outside business hours     | P2       | Slack + Email       |
+| GuardDuty Finding (High) | High severity GuardDuty alert           | P1       | Slack + SMS + Email |
+| GuardDuty Finding (Med)  | Medium severity GuardDuty alert         | P2       | Slack + Email       |
+| Unauthorized API Access  | 403 errors >10/min from same source     | P2       | Slack               |
+| Data Exfiltration Risk   | Unusual large data download             | P1       | Slack + SMS         |
+| Root Account Usage       | Any root account API activity           | P1       | Slack + SMS + Email |
 
 ### Performance Alerts
 
-| Alert | Condition | Severity | Notification |
-|-------|-----------|----------|--------------|
-| High Response Time | p95 latency >2s for 5 minutes | P2 | Slack |
-| Database Slow Queries | Queries >5s detected | P3 | Slack |
-| API Rate Limit Reached | Rate limit triggered | P3 | Slack |
-| Memory Pressure | Memory usage >85% | P2 | Slack |
-| CPU Spike | CPU >90% for 10 minutes | P2 | Slack |
+| Alert                  | Condition                     | Severity | Notification |
+| ---------------------- | ----------------------------- | -------- | ------------ |
+| High Response Time     | p95 latency >2s for 5 minutes | P2       | Slack        |
+| Database Slow Queries  | Queries >5s detected          | P3       | Slack        |
+| API Rate Limit Reached | Rate limit triggered          | P3       | Slack        |
+| Memory Pressure        | Memory usage >85%             | P2       | Slack        |
+| CPU Spike              | CPU >90% for 10 minutes       | P2       | Slack        |
 
 ### Capacity Alerts
 
-| Alert | Condition | Severity | Notification |
-|-------|-----------|----------|--------------|
-| Database Storage | >80% storage used | P2 | Slack + Email |
-| Database Connections | >80% max connections | P2 | Slack |
-| Object Storage Quota | >80% quota used | P3 | Slack |
-| API Quota Warning | >80% monthly API quota | P3 | Email |
+| Alert                | Condition              | Severity | Notification  |
+| -------------------- | ---------------------- | -------- | ------------- |
+| Database Storage     | >80% storage used      | P2       | Slack + Email |
+| Database Connections | >80% max connections   | P2       | Slack         |
+| Object Storage Quota | >80% quota used        | P3       | Slack         |
+| API Quota Warning    | >80% monthly API quota | P3       | Email         |
 
 ### Data/Backup Alerts
 
-| Alert | Condition | Severity | Notification |
-|-------|-----------|----------|--------------|
-| Backup Failed | Automated backup did not complete | P1 | Slack + SMS + Email |
-| Backup Delayed | Backup >1 hour late | P2 | Slack + Email |
-| Replication Lag | DB replication lag >60s | P2 | Slack |
-| Data Integrity Check Failed | Checksum mismatch detected | P1 | Slack + SMS |
+| Alert                       | Condition                         | Severity | Notification        |
+| --------------------------- | --------------------------------- | -------- | ------------------- |
+| Backup Failed               | Automated backup did not complete | P1       | Slack + SMS + Email |
+| Backup Delayed              | Backup >1 hour late               | P2       | Slack + Email       |
+| Replication Lag             | DB replication lag >60s           | P2       | Slack               |
+| Data Integrity Check Failed | Checksum mismatch detected        | P1       | Slack + SMS         |
 
 ---
 
@@ -150,29 +150,30 @@ This document establishes Halogate's continuous monitoring and alerting procedur
 
 ### Channel Configuration
 
-| Channel | Use Case | Configuration |
-|---------|----------|---------------|
-| **Slack #alerts-critical** | P1 alerts | @channel notification |
-| **Slack #alerts-high** | P2 alerts | @here notification |
-| **Slack #alerts-info** | P3-P4 alerts | No mention |
-| **Email** | All P1-P3 + summaries | Team distribution list |
-| **SMS/PagerDuty** | P1 only | On-call rotation |
+| Channel                    | Use Case              | Configuration          |
+| -------------------------- | --------------------- | ---------------------- |
+| **Slack #alerts-critical** | P1 alerts             | @channel notification  |
+| **Slack #alerts-high**     | P2 alerts             | @here notification     |
+| **Slack #alerts-info**     | P3-P4 alerts          | No mention             |
+| **Email**                  | All P1-P3 + summaries | Team distribution list |
+| **SMS/PagerDuty**          | P1 only               | On-call rotation       |
 
 ### Escalation Matrix
 
-| Time Since Alert | Action |
-|------------------|--------|
-| 0 minutes | Primary on-call notified |
-| 15 minutes (P1) | Secondary on-call notified |
-| 30 minutes (P1) | Engineering Lead notified |
-| 1 hour (P1) | CEO notified |
-| 4 hours (P2) | Engineering Lead notified |
+| Time Since Alert | Action                     |
+| ---------------- | -------------------------- |
+| 0 minutes        | Primary on-call notified   |
+| 15 minutes (P1)  | Secondary on-call notified |
+| 30 minutes (P1)  | Engineering Lead notified  |
+| 1 hour (P1)      | CEO notified               |
+| 4 hours (P2)     | Engineering Lead notified  |
 
 ### On-Call Rotation
 
 **Schedule:** Weekly rotation (Monday 9AM to Monday 9AM UTC)
 
 **Responsibilities:**
+
 - Monitor alert channels during on-call period
 - Acknowledge alerts within response SLA
 - Triage and begin remediation or escalate
@@ -188,6 +189,7 @@ This document establishes Halogate's continuous monitoring and alerting procedur
 **Refresh Rate:** Real-time (30-second intervals)
 
 **Panels:**
+
 1. **Service Health Overview**
    - All service status (green/yellow/red)
    - Current uptime percentage
@@ -213,6 +215,7 @@ This document establishes Halogate's continuous monitoring and alerting procedur
 **Refresh Rate:** 5-minute intervals
 
 **Panels:**
+
 1. **Authentication Activity**
    - Login success/failure rates
    - Failed logins by source
@@ -239,16 +242,16 @@ This document establishes Halogate's continuous monitoring and alerting procedur
 
 ### Required Log Events
 
-| Category | Events to Log | Retention |
-|----------|---------------|-----------|
-| **Authentication** | Login success/failure, logout, MFA events | 2 years |
-| **Authorization** | Access granted/denied, permission changes | 2 years |
-| **Data Access** | Read/write/delete of sensitive data | 2 years |
-| **Admin Actions** | All administrative operations | 2 years |
-| **System Events** | Startup, shutdown, configuration changes | 1 year |
-| **Security Events** | Alerts, blocked requests, anomalies | 2 years |
-| **API Calls** | All API requests with metadata | 1 year |
-| **Errors** | All application errors with stack traces | 1 year |
+| Category            | Events to Log                             | Retention |
+| ------------------- | ----------------------------------------- | --------- |
+| **Authentication**  | Login success/failure, logout, MFA events | 2 years   |
+| **Authorization**   | Access granted/denied, permission changes | 2 years   |
+| **Data Access**     | Read/write/delete of sensitive data       | 2 years   |
+| **Admin Actions**   | All administrative operations             | 2 years   |
+| **System Events**   | Startup, shutdown, configuration changes  | 1 year    |
+| **Security Events** | Alerts, blocked requests, anomalies       | 2 years   |
+| **API Calls**       | All API requests with metadata            | 1 year    |
+| **Errors**          | All application errors with stack traces  | 1 year    |
 
 ### Log Format Standard
 
@@ -275,6 +278,7 @@ This document establishes Halogate's continuous monitoring and alerting procedur
 ### PII Masking
 
 **Always Mask:**
+
 - Email addresses → `j***@example.com`
 - Phone numbers → `***-***-1234`
 - API keys → `sk-***...***abc`
@@ -354,12 +358,14 @@ This document establishes Halogate's continuous monitoring and alerting procedur
 ## Monitoring Maintenance
 
 ### Daily Checks
+
 - [ ] Review overnight P1/P2 alerts
 - [ ] Check dashboard for anomalies
 - [ ] Verify all monitoring agents healthy
 - [ ] Review alert noise (tune if needed)
 
 ### Weekly Reviews
+
 - [ ] Alert volume and trends
 - [ ] False positive rate
 - [ ] Response time metrics
@@ -367,6 +373,7 @@ This document establishes Halogate's continuous monitoring and alerting procedur
 - [ ] Threshold adjustment needs
 
 ### Monthly Reviews
+
 - [ ] Dashboard effectiveness
 - [ ] New monitoring requirements
 - [ ] Tool/integration updates
@@ -374,6 +381,7 @@ This document establishes Halogate's continuous monitoring and alerting procedur
 - [ ] Alert rule optimization
 
 ### Quarterly Reviews
+
 - [ ] Full monitoring coverage audit
 - [ ] SLA compliance review
 - [ ] Tool evaluation (keep/replace)
@@ -384,6 +392,7 @@ This document establishes Halogate's continuous monitoring and alerting procedur
 ## Evidence for SOC 2 Audits
 
 ### Documentation to Provide
+
 1. Monitoring architecture diagram
 2. Alert definitions and thresholds
 3. Notification channel configurations
@@ -394,6 +403,7 @@ This document establishes Halogate's continuous monitoring and alerting procedur
 8. On-call rotation records
 
 ### Sample Evidence Package
+
 ```
 /evidence/continuous-monitoring/
 ├── architecture/
@@ -431,12 +441,14 @@ This document establishes Halogate's continuous monitoring and alerting procedur
 ### Reducing Alert Fatigue
 
 **Symptoms of Alert Fatigue:**
+
 - Team ignoring or delaying acknowledgment
 - High false positive rate (>20%)
 - Alerts not leading to action
 - On-call burnout
 
 **Tuning Actions:**
+
 1. Raise thresholds for noisy alerts
 2. Add time-based conditions (sustained duration)
 3. Correlate related alerts into single notification
@@ -446,18 +458,19 @@ This document establishes Halogate's continuous monitoring and alerting procedur
 
 ### Alert Quality Metrics
 
-| Metric | Target | Action if Missed |
-|--------|--------|------------------|
-| Actionable rate | >80% | Tune or remove non-actionable |
-| False positive rate | <20% | Adjust thresholds |
-| Mean time to acknowledge | <15min (P1) | Review notification channels |
-| Alert-to-incident ratio | >50% for P1 | Review severity assignments |
+| Metric                   | Target      | Action if Missed              |
+| ------------------------ | ----------- | ----------------------------- |
+| Actionable rate          | >80%        | Tune or remove non-actionable |
+| False positive rate      | <20%        | Adjust thresholds             |
+| Mean time to acknowledge | <15min (P1) | Review notification channels  |
+| Alert-to-incident ratio  | >50% for P1 | Review severity assignments   |
 
 ---
 
 ## Implementation Checklist
 
 ### Phase 1: Foundation (Complete by Feb 15, 2026)
+
 - [ ] Configure Sentry for application error tracking
 - [ ] Enable CloudTrail for API activity logging
 - [ ] Set up basic uptime monitoring
@@ -465,18 +478,21 @@ This document establishes Halogate's continuous monitoring and alerting procedur
 - [ ] Define on-call rotation
 
 ### Phase 2: Security Monitoring (Complete by Feb 28, 2026)
+
 - [ ] Enable GuardDuty
 - [ ] Configure authentication failure alerts
 - [ ] Set up admin activity monitoring
 - [ ] Create security dashboard
 
 ### Phase 3: Performance & Capacity (Complete by Mar 15, 2026)
+
 - [ ] Implement response time tracking
 - [ ] Configure resource utilization alerts
 - [ ] Set up database monitoring
 - [ ] Create operations dashboard
 
 ### Phase 4: Optimization (Ongoing)
+
 - [ ] Weekly alert tuning reviews
 - [ ] Monthly coverage audits
 - [ ] Quarterly tool evaluation
@@ -485,8 +501,8 @@ This document establishes Halogate's continuous monitoring and alerting procedur
 
 ## Document Control
 
-| Version | Date | Author | Changes |
-|---------|------|--------|---------|
-| 1.0 | February 5, 2026 | Geoffrey Madu Jr. | Initial release |
+| Version | Date             | Author            | Changes         |
+| ------- | ---------------- | ----------------- | --------------- |
+| 1.0     | February 5, 2026 | Geoffrey Madu Jr. | Initial release |
 
 **Next Review:** May 2026

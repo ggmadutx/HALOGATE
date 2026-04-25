@@ -6,27 +6,28 @@
 
 import { db } from "../db";
 import { logger } from "../logger";
-import { 
-  consentRecords, 
-  ropaRecords, 
+import {
+  consentRecords,
+  ropaRecords,
   complianceEvents,
   type InsertConsentRecord,
   type InsertRopaRecord,
-  type InsertComplianceEvent 
+  type InsertComplianceEvent,
 } from "@shared/schema";
 
 // ============================================
 // CONSENT RECORDS - 18 sample records
 // ============================================
 
-const sampleConsentRecords: Omit<InsertConsentRecord, 'id'>[] = [
+const sampleConsentRecords: Omit<InsertConsentRecord, "id">[] = [
   // Marketing consent records
   {
     dataSubjectId: "DS-001",
     purpose: "marketing",
     status: "granted",
     legalBasis: "consent",
-    consentText: "I agree to receive marketing communications including newsletters, product updates, and promotional offers via email.",
+    consentText:
+      "I agree to receive marketing communications including newsletters, product updates, and promotional offers via email.",
     version: "v2.1",
     collectionMethod: "web_form",
     collectionPoint: "/signup",
@@ -41,7 +42,8 @@ const sampleConsentRecords: Omit<InsertConsentRecord, 'id'>[] = [
     purpose: "marketing",
     status: "withdrawn",
     legalBasis: "consent",
-    consentText: "I agree to receive marketing communications including newsletters, product updates, and promotional offers via email.",
+    consentText:
+      "I agree to receive marketing communications including newsletters, product updates, and promotional offers via email.",
     version: "v2.0",
     collectionMethod: "checkbox",
     collectionPoint: "/account/preferences",
@@ -56,7 +58,8 @@ const sampleConsentRecords: Omit<InsertConsentRecord, 'id'>[] = [
     purpose: "marketing",
     status: "granted",
     legalBasis: "consent",
-    consentText: "I consent to receiving promotional materials and updates about new crypto products and services.",
+    consentText:
+      "I consent to receiving promotional materials and updates about new crypto products and services.",
     version: "v2.1",
     collectionMethod: "web_form",
     collectionPoint: "/onboarding/step-3",
@@ -73,7 +76,8 @@ const sampleConsentRecords: Omit<InsertConsentRecord, 'id'>[] = [
     purpose: "analytics",
     status: "granted",
     legalBasis: "consent",
-    consentText: "I consent to the collection and processing of my usage data for platform analytics and service improvement purposes.",
+    consentText:
+      "I consent to the collection and processing of my usage data for platform analytics and service improvement purposes.",
     version: "v1.0",
     collectionMethod: "checkbox",
     collectionPoint: "/cookie-preferences",
@@ -88,7 +92,8 @@ const sampleConsentRecords: Omit<InsertConsentRecord, 'id'>[] = [
     purpose: "analytics",
     status: "expired",
     legalBasis: "consent",
-    consentText: "I consent to the collection of anonymized usage statistics to improve our blockchain services.",
+    consentText:
+      "I consent to the collection of anonymized usage statistics to improve our blockchain services.",
     version: "v1.0",
     collectionMethod: "web_form",
     collectionPoint: "/privacy-center",
@@ -118,7 +123,8 @@ const sampleConsentRecords: Omit<InsertConsentRecord, 'id'>[] = [
     purpose: "personalization",
     status: "granted",
     legalBasis: "consent",
-    consentText: "I agree to personalized content and recommendations based on my trading activity and portfolio preferences.",
+    consentText:
+      "I agree to personalized content and recommendations based on my trading activity and portfolio preferences.",
     version: "v1.0",
     collectionMethod: "web_form",
     collectionPoint: "/dashboard/customize",
@@ -148,7 +154,8 @@ const sampleConsentRecords: Omit<InsertConsentRecord, 'id'>[] = [
     purpose: "third_party_sharing",
     status: "granted",
     legalBasis: "consent",
-    consentText: "I consent to sharing my data with trusted third-party partners for enhanced services including fiat on-ramp providers and DeFi protocols.",
+    consentText:
+      "I consent to sharing my data with trusted third-party partners for enhanced services including fiat on-ramp providers and DeFi protocols.",
     version: "v2.0",
     collectionMethod: "web_form",
     collectionPoint: "/integrations/connect",
@@ -180,7 +187,8 @@ const sampleConsentRecords: Omit<InsertConsentRecord, 'id'>[] = [
     purpose: "kyc_verification",
     status: "granted",
     legalBasis: "legal_obligation",
-    consentText: "I consent to the processing of my identity documents and personal information for KYC/AML verification as required by applicable regulations.",
+    consentText:
+      "I consent to the processing of my identity documents and personal information for KYC/AML verification as required by applicable regulations.",
     version: "v3.0",
     collectionMethod: "web_form",
     collectionPoint: "/kyc/submit",
@@ -195,7 +203,8 @@ const sampleConsentRecords: Omit<InsertConsentRecord, 'id'>[] = [
     purpose: "kyc_verification",
     status: "granted",
     legalBasis: "legal_obligation",
-    consentText: "I acknowledge and consent to identity verification processing for regulatory compliance purposes.",
+    consentText:
+      "I acknowledge and consent to identity verification processing for regulatory compliance purposes.",
     version: "v3.0",
     collectionMethod: "written",
     collectionPoint: "institutional_onboarding",
@@ -210,7 +219,8 @@ const sampleConsentRecords: Omit<InsertConsentRecord, 'id'>[] = [
     purpose: "wallet_linking",
     status: "granted",
     legalBasis: "consent",
-    consentText: "I consent to linking my external wallet addresses to my account for portfolio tracking and transaction monitoring.",
+    consentText:
+      "I consent to linking my external wallet addresses to my account for portfolio tracking and transaction monitoring.",
     version: "v1.0",
     collectionMethod: "web_form",
     collectionPoint: "/wallets/connect",
@@ -240,7 +250,8 @@ const sampleConsentRecords: Omit<InsertConsentRecord, 'id'>[] = [
     purpose: "cross_border_transfer",
     status: "granted",
     legalBasis: "consent",
-    consentText: "I consent to the transfer of my personal data to our service providers located outside the European Economic Area, subject to appropriate safeguards including Standard Contractual Clauses.",
+    consentText:
+      "I consent to the transfer of my personal data to our service providers located outside the European Economic Area, subject to appropriate safeguards including Standard Contractual Clauses.",
     version: "v2.0",
     collectionMethod: "web_form",
     collectionPoint: "/account/data-transfers",
@@ -258,7 +269,8 @@ const sampleConsentRecords: Omit<InsertConsentRecord, 'id'>[] = [
     purpose: "biometric_processing",
     status: "granted",
     legalBasis: "consent",
-    consentText: "I consent to the processing of my biometric data (facial recognition) for enhanced account security and identity verification.",
+    consentText:
+      "I consent to the processing of my biometric data (facial recognition) for enhanced account security and identity verification.",
     version: "v1.0",
     collectionMethod: "web_form",
     collectionPoint: "/security/biometrics",
@@ -276,7 +288,8 @@ const sampleConsentRecords: Omit<InsertConsentRecord, 'id'>[] = [
     purpose: "profiling",
     status: "granted",
     legalBasis: "consent",
-    consentText: "I consent to profiling activities to assess my risk profile, trading behavior, and suitability for advanced trading features.",
+    consentText:
+      "I consent to profiling activities to assess my risk profile, trading behavior, and suitability for advanced trading features.",
     version: "v1.0",
     collectionMethod: "checkbox",
     collectionPoint: "/trading/advanced-features",
@@ -293,7 +306,8 @@ const sampleConsentRecords: Omit<InsertConsentRecord, 'id'>[] = [
     purpose: "automated_decisions",
     status: "withdrawn",
     legalBasis: "consent",
-    consentText: "I consent to automated decision-making processes for transaction approvals and account limits based on my verified identity and activity history.",
+    consentText:
+      "I consent to automated decision-making processes for transaction approvals and account limits based on my verified identity and activity history.",
     version: "v1.0",
     collectionMethod: "web_form",
     collectionPoint: "/account/automation",
@@ -309,10 +323,11 @@ const sampleConsentRecords: Omit<InsertConsentRecord, 'id'>[] = [
 // ROPA RECORDS - 12 sample processing activities
 // ============================================
 
-const sampleRopaRecords: Omit<InsertRopaRecord, 'id'>[] = [
+const sampleRopaRecords: Omit<InsertRopaRecord, "id">[] = [
   {
     processingActivityName: "Customer Account Management",
-    description: "Processing of customer personal data for account creation, maintenance, authentication, and profile management on the crypto exchange platform.",
+    description:
+      "Processing of customer personal data for account creation, maintenance, authentication, and profile management on the crypto exchange platform.",
     department: "Customer Operations",
     role: "controller",
     controllerName: "CryptoVault Exchange Ltd",
@@ -320,19 +335,45 @@ const sampleRopaRecords: Omit<InsertRopaRecord, 'id'>[] = [
     dpoContact: "dpo@cryptovault.example",
     representativeContact: "eu-rep@cryptovault.example",
     categoriesOfDataSubjects: ["customers", "account_holders", "traders"],
-    categoriesOfPersonalData: ["name", "email", "phone", "date_of_birth", "address", "nationality", "wallet_addresses"],
+    categoriesOfPersonalData: [
+      "name",
+      "email",
+      "phone",
+      "date_of_birth",
+      "address",
+      "nationality",
+      "wallet_addresses",
+    ],
     specialCategoryData: false,
     legalBasis: "contract",
-    legalBasisDescription: "Processing necessary for the performance of the service agreement with the customer",
-    processingPurposes: ["account_creation", "authentication", "profile_management", "customer_communication"],
+    legalBasisDescription:
+      "Processing necessary for the performance of the service agreement with the customer",
+    processingPurposes: [
+      "account_creation",
+      "authentication",
+      "profile_management",
+      "customer_communication",
+    ],
     categoriesOfRecipients: ["internal_teams", "cloud_providers", "email_service_providers"],
     thirdCountryTransfers: true,
     transferCountries: ["United States"],
     transferSafeguards: "scc",
     retentionPeriod: "7 years after account closure",
-    retentionJustification: "Regulatory requirement for financial record retention under AML regulations",
-    technicalMeasures: ["encryption_at_rest", "encryption_in_transit", "access_controls", "mfa", "audit_logging"],
-    organizationalMeasures: ["privacy_training", "access_reviews", "data_handling_policy", "incident_response_plan"],
+    retentionJustification:
+      "Regulatory requirement for financial record retention under AML regulations",
+    technicalMeasures: [
+      "encryption_at_rest",
+      "encryption_in_transit",
+      "access_controls",
+      "mfa",
+      "audit_logging",
+    ],
+    organizationalMeasures: [
+      "privacy_training",
+      "access_reviews",
+      "data_handling_policy",
+      "incident_response_plan",
+    ],
     status: "active",
     riskLevel: "medium",
     dpiaRequired: false,
@@ -340,7 +381,8 @@ const sampleRopaRecords: Omit<InsertRopaRecord, 'id'>[] = [
   },
   {
     processingActivityName: "KYC/AML Verification",
-    description: "Identity verification and anti-money laundering checks including document verification, sanctions screening, PEP checks, and ongoing transaction monitoring.",
+    description:
+      "Identity verification and anti-money laundering checks including document verification, sanctions screening, PEP checks, and ongoing transaction monitoring.",
     department: "Compliance",
     role: "controller",
     controllerName: "CryptoVault Exchange Ltd",
@@ -348,20 +390,50 @@ const sampleRopaRecords: Omit<InsertRopaRecord, 'id'>[] = [
     dpoContact: "dpo@cryptovault.example",
     representativeContact: "eu-rep@cryptovault.example",
     categoriesOfDataSubjects: ["customers", "beneficial_owners", "authorized_representatives"],
-    categoriesOfPersonalData: ["identity_documents", "biometric_data", "proof_of_address", "source_of_funds", "tax_identification"],
+    categoriesOfPersonalData: [
+      "identity_documents",
+      "biometric_data",
+      "proof_of_address",
+      "source_of_funds",
+      "tax_identification",
+    ],
     specialCategoryData: true,
     specialCategoryTypes: ["biometric"],
     legalBasis: "legal_obligation",
-    legalBasisDescription: "Processing required under MiCA, 5AMLD/6AMLD, and local financial regulations",
-    processingPurposes: ["identity_verification", "sanctions_screening", "pep_checks", "risk_assessment", "regulatory_reporting"],
-    categoriesOfRecipients: ["kyc_providers", "sanctions_databases", "regulators", "law_enforcement"],
+    legalBasisDescription:
+      "Processing required under MiCA, 5AMLD/6AMLD, and local financial regulations",
+    processingPurposes: [
+      "identity_verification",
+      "sanctions_screening",
+      "pep_checks",
+      "risk_assessment",
+      "regulatory_reporting",
+    ],
+    categoriesOfRecipients: [
+      "kyc_providers",
+      "sanctions_databases",
+      "regulators",
+      "law_enforcement",
+    ],
     thirdCountryTransfers: true,
     transferCountries: ["United States", "United Kingdom"],
     transferSafeguards: "scc",
     retentionPeriod: "10 years after relationship termination",
-    retentionJustification: "MiCA and AML directive requirements for customer due diligence records",
-    technicalMeasures: ["encryption_at_rest", "pseudonymization", "access_controls", "secure_document_storage", "audit_trails"],
-    organizationalMeasures: ["aml_training", "four_eyes_principle", "compliance_procedures", "regular_audits"],
+    retentionJustification:
+      "MiCA and AML directive requirements for customer due diligence records",
+    technicalMeasures: [
+      "encryption_at_rest",
+      "pseudonymization",
+      "access_controls",
+      "secure_document_storage",
+      "audit_trails",
+    ],
+    organizationalMeasures: [
+      "aml_training",
+      "four_eyes_principle",
+      "compliance_procedures",
+      "regular_audits",
+    ],
     status: "active",
     riskLevel: "high",
     dpiaRequired: true,
@@ -370,26 +442,47 @@ const sampleRopaRecords: Omit<InsertRopaRecord, 'id'>[] = [
   },
   {
     processingActivityName: "Transaction Monitoring",
-    description: "Real-time and batch monitoring of cryptocurrency and fiat transactions for suspicious activity detection, compliance with travel rule, and regulatory reporting.",
+    description:
+      "Real-time and batch monitoring of cryptocurrency and fiat transactions for suspicious activity detection, compliance with travel rule, and regulatory reporting.",
     department: "Compliance",
     role: "controller",
     controllerName: "CryptoVault Exchange Ltd",
     controllerContact: "compliance@cryptovault.example",
     dpoContact: "dpo@cryptovault.example",
     categoriesOfDataSubjects: ["customers", "transaction_counterparties"],
-    categoriesOfPersonalData: ["wallet_addresses", "transaction_amounts", "transaction_timestamps", "ip_addresses", "device_fingerprints"],
+    categoriesOfPersonalData: [
+      "wallet_addresses",
+      "transaction_amounts",
+      "transaction_timestamps",
+      "ip_addresses",
+      "device_fingerprints",
+    ],
     specialCategoryData: false,
     legalBasis: "legal_obligation",
     legalBasisDescription: "Required under MiCA Travel Rule and anti-money laundering regulations",
-    processingPurposes: ["suspicious_activity_detection", "travel_rule_compliance", "regulatory_reporting", "fraud_prevention"],
+    processingPurposes: [
+      "suspicious_activity_detection",
+      "travel_rule_compliance",
+      "regulatory_reporting",
+      "fraud_prevention",
+    ],
     categoriesOfRecipients: ["blockchain_analytics_providers", "counterparty_vasps", "regulators"],
     thirdCountryTransfers: true,
     transferCountries: ["United States"],
     transferSafeguards: "scc",
     retentionPeriod: "10 years from transaction date",
     retentionJustification: "AML regulations require retention of transaction records",
-    technicalMeasures: ["real_time_monitoring", "machine_learning_detection", "blockchain_analytics", "encrypted_storage"],
-    organizationalMeasures: ["compliance_procedures", "alert_investigation_process", "escalation_protocols"],
+    technicalMeasures: [
+      "real_time_monitoring",
+      "machine_learning_detection",
+      "blockchain_analytics",
+      "encrypted_storage",
+    ],
+    organizationalMeasures: [
+      "compliance_procedures",
+      "alert_investigation_process",
+      "escalation_protocols",
+    ],
     status: "active",
     riskLevel: "high",
     dpiaRequired: true,
@@ -398,7 +491,8 @@ const sampleRopaRecords: Omit<InsertRopaRecord, 'id'>[] = [
   },
   {
     processingActivityName: "Marketing Communications",
-    description: "Processing of customer data for marketing purposes including newsletters, promotional campaigns, product announcements, and personalized recommendations.",
+    description:
+      "Processing of customer data for marketing purposes including newsletters, promotional campaigns, product announcements, and personalized recommendations.",
     department: "Marketing",
     role: "controller",
     controllerName: "CryptoVault Exchange Ltd",
@@ -408,16 +502,32 @@ const sampleRopaRecords: Omit<InsertRopaRecord, 'id'>[] = [
     categoriesOfPersonalData: ["name", "email", "marketing_preferences", "engagement_metrics"],
     specialCategoryData: false,
     legalBasis: "consent",
-    legalBasisDescription: "Processing based on explicit opt-in consent for marketing communications",
-    processingPurposes: ["newsletter_delivery", "promotional_campaigns", "product_announcements", "personalized_recommendations"],
+    legalBasisDescription:
+      "Processing based on explicit opt-in consent for marketing communications",
+    processingPurposes: [
+      "newsletter_delivery",
+      "promotional_campaigns",
+      "product_announcements",
+      "personalized_recommendations",
+    ],
     categoriesOfRecipients: ["email_service_providers", "analytics_platforms"],
     thirdCountryTransfers: true,
     transferCountries: ["United States"],
     transferSafeguards: "scc",
     retentionPeriod: "Until consent withdrawal + 30 days",
-    retentionJustification: "Retained only while consent is valid; removed within 30 days of withdrawal",
-    technicalMeasures: ["consent_management", "preference_center", "unsubscribe_mechanisms", "data_minimization"],
-    organizationalMeasures: ["marketing_guidelines", "consent_verification", "suppression_list_management"],
+    retentionJustification:
+      "Retained only while consent is valid; removed within 30 days of withdrawal",
+    technicalMeasures: [
+      "consent_management",
+      "preference_center",
+      "unsubscribe_mechanisms",
+      "data_minimization",
+    ],
+    organizationalMeasures: [
+      "marketing_guidelines",
+      "consent_verification",
+      "suppression_list_management",
+    ],
     status: "active",
     riskLevel: "low",
     dpiaRequired: false,
@@ -425,25 +535,55 @@ const sampleRopaRecords: Omit<InsertRopaRecord, 'id'>[] = [
   },
   {
     processingActivityName: "Employee Data Processing",
-    description: "Processing of employee personal data for HR management, payroll, benefits administration, performance management, and workplace compliance.",
+    description:
+      "Processing of employee personal data for HR management, payroll, benefits administration, performance management, and workplace compliance.",
     department: "Human Resources",
     role: "controller",
     controllerName: "CryptoVault Exchange Ltd",
     controllerContact: "hr@cryptovault.example",
     dpoContact: "dpo@cryptovault.example",
     categoriesOfDataSubjects: ["employees", "contractors", "job_applicants"],
-    categoriesOfPersonalData: ["name", "contact_details", "national_id", "bank_details", "salary_information", "performance_data"],
+    categoriesOfPersonalData: [
+      "name",
+      "contact_details",
+      "national_id",
+      "bank_details",
+      "salary_information",
+      "performance_data",
+    ],
     specialCategoryData: true,
     specialCategoryTypes: ["health"],
     legalBasis: "contract",
-    legalBasisDescription: "Processing necessary for employment contract performance and legal obligations",
-    processingPurposes: ["payroll", "benefits_administration", "performance_management", "legal_compliance", "training_records"],
-    categoriesOfRecipients: ["payroll_providers", "benefits_providers", "tax_authorities", "pension_providers"],
+    legalBasisDescription:
+      "Processing necessary for employment contract performance and legal obligations",
+    processingPurposes: [
+      "payroll",
+      "benefits_administration",
+      "performance_management",
+      "legal_compliance",
+      "training_records",
+    ],
+    categoriesOfRecipients: [
+      "payroll_providers",
+      "benefits_providers",
+      "tax_authorities",
+      "pension_providers",
+    ],
     thirdCountryTransfers: false,
     retentionPeriod: "7 years after employment termination",
     retentionJustification: "Legal requirements for employment and tax records retention",
-    technicalMeasures: ["access_controls", "encrypted_storage", "role_based_access", "audit_logging"],
-    organizationalMeasures: ["hr_policies", "confidentiality_agreements", "background_checks", "training_programs"],
+    technicalMeasures: [
+      "access_controls",
+      "encrypted_storage",
+      "role_based_access",
+      "audit_logging",
+    ],
+    organizationalMeasures: [
+      "hr_policies",
+      "confidentiality_agreements",
+      "background_checks",
+      "training_programs",
+    ],
     status: "active",
     riskLevel: "medium",
     dpiaRequired: false,
@@ -451,25 +591,42 @@ const sampleRopaRecords: Omit<InsertRopaRecord, 'id'>[] = [
   },
   {
     processingActivityName: "Vendor Management",
-    description: "Processing of vendor and third-party service provider data for procurement, contract management, due diligence, and ongoing relationship management.",
+    description:
+      "Processing of vendor and third-party service provider data for procurement, contract management, due diligence, and ongoing relationship management.",
     department: "Procurement",
     role: "controller",
     controllerName: "CryptoVault Exchange Ltd",
     controllerContact: "procurement@cryptovault.example",
     dpoContact: "dpo@cryptovault.example",
     categoriesOfDataSubjects: ["vendor_contacts", "supplier_representatives"],
-    categoriesOfPersonalData: ["business_contact_details", "contractual_information", "due_diligence_records"],
+    categoriesOfPersonalData: [
+      "business_contact_details",
+      "contractual_information",
+      "due_diligence_records",
+    ],
     specialCategoryData: false,
     legalBasis: "legitimate_interests",
-    legalBasisDescription: "Legitimate interest in managing vendor relationships and ensuring service quality",
-    legitimateInterestAssessment: "LIA completed - vendor management is necessary for business operations; minimal privacy impact on business contacts",
-    processingPurposes: ["vendor_onboarding", "contract_management", "due_diligence", "payment_processing", "performance_monitoring"],
+    legalBasisDescription:
+      "Legitimate interest in managing vendor relationships and ensuring service quality",
+    legitimateInterestAssessment:
+      "LIA completed - vendor management is necessary for business operations; minimal privacy impact on business contacts",
+    processingPurposes: [
+      "vendor_onboarding",
+      "contract_management",
+      "due_diligence",
+      "payment_processing",
+      "performance_monitoring",
+    ],
     categoriesOfRecipients: ["internal_teams", "auditors"],
     thirdCountryTransfers: false,
     retentionPeriod: "Duration of contract + 6 years",
     retentionJustification: "Contract law statute of limitations and audit requirements",
     technicalMeasures: ["access_controls", "contract_management_system", "secure_storage"],
-    organizationalMeasures: ["vendor_assessment_process", "contract_review_procedures", "regular_vendor_reviews"],
+    organizationalMeasures: [
+      "vendor_assessment_process",
+      "contract_review_procedures",
+      "regular_vendor_reviews",
+    ],
     status: "active",
     riskLevel: "low",
     dpiaRequired: false,
@@ -477,26 +634,46 @@ const sampleRopaRecords: Omit<InsertRopaRecord, 'id'>[] = [
   },
   {
     processingActivityName: "Wallet Analytics and Risk Scoring",
-    description: "On-chain analysis of wallet addresses for risk scoring, sanctions screening, and compliance with MiCA requirements for crypto-asset transactions.",
+    description:
+      "On-chain analysis of wallet addresses for risk scoring, sanctions screening, and compliance with MiCA requirements for crypto-asset transactions.",
     department: "Compliance",
     role: "controller",
     controllerName: "CryptoVault Exchange Ltd",
     controllerContact: "compliance@cryptovault.example",
     dpoContact: "dpo@cryptovault.example",
     categoriesOfDataSubjects: ["customers", "transaction_counterparties"],
-    categoriesOfPersonalData: ["wallet_addresses", "transaction_history", "risk_scores", "sanctions_flags"],
+    categoriesOfPersonalData: [
+      "wallet_addresses",
+      "transaction_history",
+      "risk_scores",
+      "sanctions_flags",
+    ],
     specialCategoryData: false,
     legalBasis: "legal_obligation",
     legalBasisDescription: "Required under MiCA and AML regulations for CASP operations",
-    processingPurposes: ["risk_assessment", "sanctions_screening", "compliance_monitoring", "fraud_detection"],
+    processingPurposes: [
+      "risk_assessment",
+      "sanctions_screening",
+      "compliance_monitoring",
+      "fraud_detection",
+    ],
     categoriesOfRecipients: ["chainalysis", "elliptic", "regulators"],
     thirdCountryTransfers: true,
     transferCountries: ["United States"],
     transferSafeguards: "scc",
     retentionPeriod: "10 years from analysis date",
     retentionJustification: "AML record retention requirements",
-    technicalMeasures: ["blockchain_analytics_integration", "automated_screening", "secure_api_connections", "encrypted_storage"],
-    organizationalMeasures: ["risk_assessment_procedures", "escalation_protocols", "analyst_training"],
+    technicalMeasures: [
+      "blockchain_analytics_integration",
+      "automated_screening",
+      "secure_api_connections",
+      "encrypted_storage",
+    ],
+    organizationalMeasures: [
+      "risk_assessment_procedures",
+      "escalation_protocols",
+      "analyst_training",
+    ],
     status: "active",
     riskLevel: "high",
     dpiaRequired: true,
@@ -505,18 +682,31 @@ const sampleRopaRecords: Omit<InsertRopaRecord, 'id'>[] = [
   },
   {
     processingActivityName: "Customer Support",
-    description: "Processing of customer data for support ticket management, inquiry resolution, and service quality improvement.",
+    description:
+      "Processing of customer data for support ticket management, inquiry resolution, and service quality improvement.",
     department: "Customer Support",
     role: "controller",
     controllerName: "CryptoVault Exchange Ltd",
     controllerContact: "support@cryptovault.example",
     dpoContact: "dpo@cryptovault.example",
     categoriesOfDataSubjects: ["customers", "platform_users"],
-    categoriesOfPersonalData: ["name", "email", "account_id", "support_history", "chat_transcripts"],
+    categoriesOfPersonalData: [
+      "name",
+      "email",
+      "account_id",
+      "support_history",
+      "chat_transcripts",
+    ],
     specialCategoryData: false,
     legalBasis: "contract",
-    legalBasisDescription: "Processing necessary to provide customer support as part of service agreement",
-    processingPurposes: ["ticket_resolution", "inquiry_handling", "service_improvement", "quality_assurance"],
+    legalBasisDescription:
+      "Processing necessary to provide customer support as part of service agreement",
+    processingPurposes: [
+      "ticket_resolution",
+      "inquiry_handling",
+      "service_improvement",
+      "quality_assurance",
+    ],
     categoriesOfRecipients: ["support_platform_provider", "internal_teams"],
     thirdCountryTransfers: false,
     retentionPeriod: "3 years after ticket closure",
@@ -530,7 +720,8 @@ const sampleRopaRecords: Omit<InsertRopaRecord, 'id'>[] = [
   },
   {
     processingActivityName: "Stablecoin Reserve Reporting",
-    description: "Processing and reporting of reserve asset data for stablecoin issuance in compliance with MiCA requirements for asset-referenced tokens.",
+    description:
+      "Processing and reporting of reserve asset data for stablecoin issuance in compliance with MiCA requirements for asset-referenced tokens.",
     department: "Treasury",
     role: "controller",
     controllerName: "CryptoVault Exchange Ltd",
@@ -555,7 +746,8 @@ const sampleRopaRecords: Omit<InsertRopaRecord, 'id'>[] = [
   },
   {
     processingActivityName: "ICT Risk Management",
-    description: "Processing of system and user data for ICT risk management, incident detection, and digital operational resilience testing under DORA requirements.",
+    description:
+      "Processing of system and user data for ICT risk management, incident detection, and digital operational resilience testing under DORA requirements.",
     department: "Information Security",
     role: "controller",
     controllerName: "CryptoVault Exchange Ltd",
@@ -566,13 +758,23 @@ const sampleRopaRecords: Omit<InsertRopaRecord, 'id'>[] = [
     specialCategoryData: false,
     legalBasis: "legal_obligation",
     legalBasisDescription: "Required under DORA for ICT risk management framework",
-    processingPurposes: ["security_monitoring", "incident_detection", "resilience_testing", "vulnerability_management"],
+    processingPurposes: [
+      "security_monitoring",
+      "incident_detection",
+      "resilience_testing",
+      "vulnerability_management",
+    ],
     categoriesOfRecipients: ["siem_providers", "security_auditors", "regulators"],
     thirdCountryTransfers: false,
     retentionPeriod: "5 years from event date",
     retentionJustification: "DORA requirements for ICT incident records",
     technicalMeasures: ["siem", "intrusion_detection", "log_aggregation", "automated_alerting"],
-    organizationalMeasures: ["incident_response_plan", "security_training", "penetration_testing", "tabletop_exercises"],
+    organizationalMeasures: [
+      "incident_response_plan",
+      "security_training",
+      "penetration_testing",
+      "tabletop_exercises",
+    ],
     status: "active",
     riskLevel: "high",
     dpiaRequired: true,
@@ -581,7 +783,8 @@ const sampleRopaRecords: Omit<InsertRopaRecord, 'id'>[] = [
   },
   {
     processingActivityName: "DAO Governance Participation",
-    description: "Processing of participant data for decentralized governance voting, proposal management, and community participation tracking.",
+    description:
+      "Processing of participant data for decentralized governance voting, proposal management, and community participation tracking.",
     department: "Product",
     role: "controller",
     controllerName: "CryptoVault Exchange Ltd",
@@ -606,18 +809,28 @@ const sampleRopaRecords: Omit<InsertRopaRecord, 'id'>[] = [
   },
   {
     processingActivityName: "Regulatory Reporting and Submissions",
-    description: "Preparation and submission of regulatory reports to supervisory authorities including MiCA notifications, suspicious activity reports, and periodic compliance filings.",
+    description:
+      "Preparation and submission of regulatory reports to supervisory authorities including MiCA notifications, suspicious activity reports, and periodic compliance filings.",
     department: "Compliance",
     role: "controller",
     controllerName: "CryptoVault Exchange Ltd",
     controllerContact: "regulatory@cryptovault.example",
     dpoContact: "dpo@cryptovault.example",
     categoriesOfDataSubjects: ["customers", "employees", "transaction_parties"],
-    categoriesOfPersonalData: ["aggregated_data", "suspicious_activity_details", "compliance_metrics"],
+    categoriesOfPersonalData: [
+      "aggregated_data",
+      "suspicious_activity_details",
+      "compliance_metrics",
+    ],
     specialCategoryData: false,
     legalBasis: "legal_obligation",
     legalBasisDescription: "Required regulatory reporting under MiCA, DORA, and AML directives",
-    processingPurposes: ["regulatory_compliance", "suspicious_activity_reporting", "periodic_filings", "audit_support"],
+    processingPurposes: [
+      "regulatory_compliance",
+      "suspicious_activity_reporting",
+      "periodic_filings",
+      "audit_support",
+    ],
     categoriesOfRecipients: ["regulators", "fiu", "supervisory_authorities"],
     thirdCountryTransfers: false,
     retentionPeriod: "10 years from submission",
@@ -635,11 +848,12 @@ const sampleRopaRecords: Omit<InsertRopaRecord, 'id'>[] = [
 // COMPLIANCE CALENDAR EVENTS - 25 events
 // ============================================
 
-const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
+const sampleComplianceEvents: Omit<InsertComplianceEvent, "id">[] = [
   // MiCA Transition Deadlines
   {
     title: "MiCA Full Application - CASPs",
-    description: "Markets in Crypto-Assets Regulation fully applies to Crypto-Asset Service Providers. All CASPs must be authorized under MiCA to continue operations in the EU.",
+    description:
+      "Markets in Crypto-Assets Regulation fully applies to Crypto-Asset Service Providers. All CASPs must be authorized under MiCA to continue operations in the EU.",
     eventType: "compliance_deadline",
     startDate: new Date("2026-06-30"),
     isAllDay: true,
@@ -648,7 +862,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   },
   {
     title: "MiCA Stablecoin Compliance Deadline",
-    description: "Asset-referenced token and e-money token issuers must fully comply with MiCA reserve requirements and operational standards.",
+    description:
+      "Asset-referenced token and e-money token issuers must fully comply with MiCA reserve requirements and operational standards.",
     eventType: "compliance_deadline",
     startDate: new Date("2026-06-30"),
     isAllDay: true,
@@ -657,7 +872,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   },
   {
     title: "MiCA Authorization Application Submission",
-    description: "Final deadline to submit CASP authorization application to competent authority to ensure approval before transition period ends.",
+    description:
+      "Final deadline to submit CASP authorization application to competent authority to ensure approval before transition period ends.",
     eventType: "compliance_deadline",
     startDate: new Date("2026-03-31"),
     isAllDay: true,
@@ -666,7 +882,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   },
   {
     title: "MiCA Travel Rule Implementation Review",
-    description: "Internal review of travel rule implementation including VASP connectivity, data fields, and threshold monitoring.",
+    description:
+      "Internal review of travel rule implementation including VASP connectivity, data fields, and threshold monitoring.",
     eventType: "policy_review",
     startDate: new Date("2026-02-15"),
     isAllDay: true,
@@ -677,7 +894,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   // DORA Compliance Deadlines
   {
     title: "DORA Full Application Date",
-    description: "Digital Operational Resilience Act becomes fully applicable. All financial entities must have ICT risk management frameworks, incident reporting, and resilience testing in place.",
+    description:
+      "Digital Operational Resilience Act becomes fully applicable. All financial entities must have ICT risk management frameworks, incident reporting, and resilience testing in place.",
     eventType: "compliance_deadline",
     startDate: new Date("2025-01-17"),
     isAllDay: true,
@@ -686,7 +904,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   },
   {
     title: "DORA Third-Party ICT Provider Register Update",
-    description: "Quarterly update of the register of third-party ICT service providers including contractual arrangements and criticality assessments.",
+    description:
+      "Quarterly update of the register of third-party ICT service providers including contractual arrangements and criticality assessments.",
     eventType: "compliance_deadline",
     startDate: new Date("2026-04-01"),
     isAllDay: true,
@@ -696,7 +915,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   },
   {
     title: "DORA Threat-Led Penetration Testing",
-    description: "Annual TLPT exercise as required for significant financial entities under DORA. Engage approved testing provider.",
+    description:
+      "Annual TLPT exercise as required for significant financial entities under DORA. Engage approved testing provider.",
     eventType: "audit",
     startDate: new Date("2026-05-01"),
     endDate: new Date("2026-05-31"),
@@ -707,7 +927,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   },
   {
     title: "DORA ICT Incident Reporting Drill",
-    description: "Tabletop exercise to test ICT incident classification and reporting procedures within 4-hour and 24-hour windows.",
+    description:
+      "Tabletop exercise to test ICT incident classification and reporting procedures within 4-hour and 24-hour windows.",
     eventType: "training_deadline",
     startDate: new Date("2026-03-15"),
     isAllDay: true,
@@ -719,7 +940,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   // SOC 2 Audit Dates
   {
     title: "SOC 2 Type II Audit - Fieldwork Start",
-    description: "External auditor begins SOC 2 Type II fieldwork examining security, availability, and confidentiality controls over the audit period.",
+    description:
+      "External auditor begins SOC 2 Type II fieldwork examining security, availability, and confidentiality controls over the audit period.",
     eventType: "audit",
     startDate: new Date("2026-02-01"),
     endDate: new Date("2026-02-28"),
@@ -730,7 +952,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   },
   {
     title: "SOC 2 Evidence Collection Deadline",
-    description: "All control evidence and documentation must be compiled for SOC 2 audit submission. Coordinate with all control owners.",
+    description:
+      "All control evidence and documentation must be compiled for SOC 2 audit submission. Coordinate with all control owners.",
     eventType: "compliance_deadline",
     startDate: new Date("2026-01-15"),
     isAllDay: true,
@@ -740,7 +963,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   },
   {
     title: "SOC 2 Report Issuance Expected",
-    description: "Expected date for receipt of final SOC 2 Type II audit report from external auditors.",
+    description:
+      "Expected date for receipt of final SOC 2 Type II audit report from external auditors.",
     eventType: "audit",
     startDate: new Date("2026-04-15"),
     isAllDay: true,
@@ -752,7 +976,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   // ISO 27001 Recertification
   {
     title: "ISO 27001 Surveillance Audit",
-    description: "Annual surveillance audit by certification body to maintain ISO 27001 certification. Prepare ISMS documentation and control evidence.",
+    description:
+      "Annual surveillance audit by certification body to maintain ISO 27001 certification. Prepare ISMS documentation and control evidence.",
     eventType: "audit",
     startDate: new Date("2026-07-15"),
     endDate: new Date("2026-07-17"),
@@ -763,7 +988,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   },
   {
     title: "ISO 27001 Recertification Audit",
-    description: "Three-year recertification audit for ISO 27001. Full scope assessment of ISMS including all Annex A controls.",
+    description:
+      "Three-year recertification audit for ISO 27001. Full scope assessment of ISMS including all Annex A controls.",
     eventType: "audit",
     startDate: new Date("2027-07-01"),
     endDate: new Date("2027-07-05"),
@@ -773,7 +999,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   },
   {
     title: "ISO 27001 Management Review Meeting",
-    description: "Annual ISMS management review covering security objectives, risk treatment plans, audit findings, and continuous improvement.",
+    description:
+      "Annual ISMS management review covering security objectives, risk treatment plans, audit findings, and continuous improvement.",
     eventType: "policy_review",
     startDate: new Date("2026-06-01"),
     isAllDay: true,
@@ -785,7 +1012,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   // GDPR Annual Reviews
   {
     title: "GDPR Article 30 RoPA Annual Review",
-    description: "Annual review and update of Records of Processing Activities to ensure accuracy and completeness of all processing activity documentation.",
+    description:
+      "Annual review and update of Records of Processing Activities to ensure accuracy and completeness of all processing activity documentation.",
     eventType: "policy_review",
     startDate: new Date("2026-01-15"),
     isAllDay: true,
@@ -795,7 +1023,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   },
   {
     title: "Data Protection Impact Assessment Review",
-    description: "Annual review of existing DPIAs for high-risk processing activities. Update assessments for any processing changes.",
+    description:
+      "Annual review of existing DPIAs for high-risk processing activities. Update assessments for any processing changes.",
     eventType: "policy_review",
     startDate: new Date("2026-03-01"),
     isAllDay: true,
@@ -805,7 +1034,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   },
   {
     title: "Vendor Data Processing Agreement Review",
-    description: "Annual review of all Data Processing Agreements with third-party processors. Verify SCC updates and transfer impact assessments.",
+    description:
+      "Annual review of all Data Processing Agreements with third-party processors. Verify SCC updates and transfer impact assessments.",
     eventType: "vendor_assessment",
     startDate: new Date("2026-04-01"),
     endDate: new Date("2026-04-30"),
@@ -816,7 +1046,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   },
   {
     title: "Privacy Notice Annual Update",
-    description: "Annual review and update of external privacy notices and internal privacy policies to reflect current processing activities.",
+    description:
+      "Annual review and update of external privacy notices and internal privacy policies to reflect current processing activities.",
     eventType: "policy_review",
     startDate: new Date("2026-02-01"),
     isAllDay: true,
@@ -828,7 +1059,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   // Privacy Training Deadlines
   {
     title: "Annual Privacy Awareness Training",
-    description: "Mandatory privacy and data protection awareness training for all employees. Track completion rates and issue reminders.",
+    description:
+      "Mandatory privacy and data protection awareness training for all employees. Track completion rates and issue reminders.",
     eventType: "training_deadline",
     startDate: new Date("2026-01-31"),
     isAllDay: true,
@@ -838,7 +1070,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   },
   {
     title: "DSAR Handling Training - Customer Support",
-    description: "Specialized training for customer support team on Data Subject Access Request identification, escalation, and handling procedures.",
+    description:
+      "Specialized training for customer support team on Data Subject Access Request identification, escalation, and handling procedures.",
     eventType: "training_deadline",
     startDate: new Date("2026-02-15"),
     isAllDay: true,
@@ -848,7 +1081,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   },
   {
     title: "Incident Response Tabletop Exercise",
-    description: "Privacy incident response tabletop exercise for the incident response team. Practice breach notification procedures and timelines.",
+    description:
+      "Privacy incident response tabletop exercise for the incident response team. Practice breach notification procedures and timelines.",
     eventType: "training_deadline",
     startDate: new Date("2026-05-20"),
     isAllDay: true,
@@ -860,7 +1094,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   // Policy Review Dates
   {
     title: "Information Security Policy Annual Review",
-    description: "Annual review of information security policy suite including acceptable use, access control, and incident response policies.",
+    description:
+      "Annual review of information security policy suite including acceptable use, access control, and incident response policies.",
     eventType: "policy_review",
     startDate: new Date("2026-01-01"),
     endDate: new Date("2026-01-31"),
@@ -871,7 +1106,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   },
   {
     title: "AML/KYC Policy Review",
-    description: "Annual review of anti-money laundering and KYC policies to incorporate regulatory updates and lessons learned.",
+    description:
+      "Annual review of anti-money laundering and KYC policies to incorporate regulatory updates and lessons learned.",
     eventType: "policy_review",
     startDate: new Date("2026-03-15"),
     isAllDay: true,
@@ -883,7 +1119,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   // Quarterly Board Reporting
   {
     title: "Q1 2026 Board Compliance Report",
-    description: "Quarterly compliance and privacy program status report to the Board of Directors including KPIs, incidents, and regulatory updates.",
+    description:
+      "Quarterly compliance and privacy program status report to the Board of Directors including KPIs, incidents, and regulatory updates.",
     eventType: "custom",
     startDate: new Date("2026-04-15"),
     isAllDay: true,
@@ -894,7 +1131,8 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
   },
   {
     title: "Q2 2026 Board Compliance Report",
-    description: "Quarterly compliance and privacy program status report to the Board of Directors including KPIs, incidents, and regulatory updates.",
+    description:
+      "Quarterly compliance and privacy program status report to the Board of Directors including KPIs, incidents, and regulatory updates.",
     eventType: "custom",
     startDate: new Date("2026-07-15"),
     isAllDay: true,
@@ -909,7 +1147,7 @@ const sampleComplianceEvents: Omit<InsertComplianceEvent, 'id'>[] = [
 // SEED FUNCTION
 // ============================================
 
-export async function seedCustomerData(): Promise<{ 
+export async function seedCustomerData(): Promise<{
   consent: { seeded: number; skipped: number };
   ropa: { seeded: number; skipped: number };
   calendar: { seeded: number; skipped: number };
@@ -927,14 +1165,14 @@ export async function seedCustomerData(): Promise<{
   for (const record of sampleConsentRecords) {
     try {
       const existing = await db.query.consentRecords.findFirst({
-        where: (cr, { and, eq }) => and(
-          eq(cr.dataSubjectId, record.dataSubjectId),
-          eq(cr.purpose, record.purpose)
-        ),
+        where: (cr, { and, eq }) =>
+          and(eq(cr.dataSubjectId, record.dataSubjectId), eq(cr.purpose, record.purpose)),
       });
 
       if (existing) {
-        logger.info(`[Seed] Consent record already exists: ${record.dataSubjectId} - ${record.purpose}`);
+        logger.info(
+          `[Seed] Consent record already exists: ${record.dataSubjectId} - ${record.purpose}`,
+        );
         results.consent.skipped++;
         continue;
       }
@@ -956,13 +1194,17 @@ export async function seedCustomerData(): Promise<{
       });
 
       if (existing) {
-        logger.info(`[Seed] RoPA record already exists: ${record.processingActivityName.substring(0, 40)}...`);
+        logger.info(
+          `[Seed] RoPA record already exists: ${record.processingActivityName.substring(0, 40)}...`,
+        );
         results.ropa.skipped++;
         continue;
       }
 
       await db.insert(ropaRecords).values(record as any);
-      logger.info(`[Seed] Created RoPA record: ${record.processingActivityName.substring(0, 40)}...`);
+      logger.info(
+        `[Seed] Created RoPA record: ${record.processingActivityName.substring(0, 40)}...`,
+      );
       results.ropa.seeded++;
     } catch (error) {
       logger.error(`[Seed] Failed to seed RoPA record: ${record.processingActivityName}`, error);
@@ -974,10 +1216,8 @@ export async function seedCustomerData(): Promise<{
   for (const event of sampleComplianceEvents) {
     try {
       const existing = await db.query.complianceEvents.findFirst({
-        where: (ce, { and, eq }) => and(
-          eq(ce.title, event.title),
-          eq(ce.startDate, event.startDate)
-        ),
+        where: (ce, { and, eq }) =>
+          and(eq(ce.title, event.title), eq(ce.startDate, event.startDate)),
       });
 
       if (existing) {
@@ -995,9 +1235,15 @@ export async function seedCustomerData(): Promise<{
   }
 
   logger.info("[Seed] Customer data seeding complete.");
-  logger.info(`[Seed] Consent records - Seeded: ${results.consent.seeded}, Skipped: ${results.consent.skipped}`);
-  logger.info(`[Seed] RoPA records - Seeded: ${results.ropa.seeded}, Skipped: ${results.ropa.skipped}`);
-  logger.info(`[Seed] Calendar events - Seeded: ${results.calendar.seeded}, Skipped: ${results.calendar.skipped}`);
+  logger.info(
+    `[Seed] Consent records - Seeded: ${results.consent.seeded}, Skipped: ${results.consent.skipped}`,
+  );
+  logger.info(
+    `[Seed] RoPA records - Seeded: ${results.ropa.seeded}, Skipped: ${results.ropa.skipped}`,
+  );
+  logger.info(
+    `[Seed] Calendar events - Seeded: ${results.calendar.seeded}, Skipped: ${results.calendar.skipped}`,
+  );
 
   return results;
 }

@@ -24,7 +24,7 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
         role: "griot_admin",
         orgProfileId: "F4R5_VnJ6rP3JqF97g8_k", // Institutional Nexus ID
         claims: { sub: "burn-in-ghost-admin", email: "burnin@halogate.com" },
-        expires_at: Math.floor(Date.now() / 1000) + 86400
+        expires_at: Math.floor(Date.now() / 1000) + 86400,
       };
       (req as any).isAuthenticated = () => true;
       return next();
@@ -56,7 +56,7 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
         logger.error("[RIP] Ingestion error:", error);
         res.status(400).json({ error: "Invalid ingestion data" });
       }
-    })
+    }),
   );
 
   /**
@@ -73,7 +73,7 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
       const offset = Number(req.query.offset);
       const pending = await regulatoryIngestionService.getPendingRegulations({ limit, offset });
       res.json(pending);
-    })
+    }),
   );
 
   /**
@@ -90,7 +90,7 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
       const offset = Number(req.query.offset);
       const history = await regulatoryIngestionService.getApprovedHistory({ limit, offset });
       res.json(history);
-    })
+    }),
   );
 
   /**
@@ -105,15 +105,12 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
     burnInTelemetryService.sovereignLockMiddleware("Regulatory Approval"),
     asyncHandler(async (req: Request, res: Response) => {
       const user = req.user as any;
-      const result = await regulatoryIngestionService.approveRegulation(
-        req.params.id,
-        user.id
-      );
+      const result = await regulatoryIngestionService.approveRegulation(req.params.id, user.id);
       if (!result) {
         return res.status(404).json({ error: "Regulation not found or processing failed" });
       }
       res.json(result);
-    })
+    }),
   );
 
   /**
@@ -128,9 +125,12 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
       const user = req.user as any;
       const limit = Number(req.query.limit);
       const offset = Number(req.query.offset);
-      const alerts = await regulatoryIngestionService.getActiveAlerts(user?.orgProfileId, { limit, offset });
+      const alerts = await regulatoryIngestionService.getActiveAlerts(user?.orgProfileId, {
+        limit,
+        offset,
+      });
       res.json(alerts);
-    })
+    }),
   );
 
   /**
@@ -160,7 +160,7 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
         });
       }
       res.json(result);
-    })
+    }),
   );
 
   /**
@@ -175,14 +175,14 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
     asyncHandler(async (req: Request, res: Response) => {
       const heatmap = await regulatoryIngestionService.getGlobalDriftAnalysis();
       res.json(heatmap);
-    })
+    }),
   );
   /**
    * GET /api/compliance/mesh-events
    * Returns actionable events derived from the maturity level 5 Sovereignty Mesh.
    */
   app.get(
-    "/api/compliance/mesh-events", 
+    "/api/compliance/mesh-events",
     isAuthenticated,
     asyncHandler(async (req: Request, res: Response) => {
       const orgProfileId = await getSecureOrgProfileIdFromDb(req);
@@ -191,9 +191,9 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
       const { MeshEventSignalService } = await import("../services/meshEventSignalService");
       const meshEventSignalService = MeshEventSignalService.getInstance();
       const events = await meshEventSignalService.getActionableEvents(orgProfileId);
-      
+
       res.json(events);
-    })
+    }),
   );
 
   /**
@@ -212,8 +212,8 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
         signals: pulse,
         synchrony: distributedMeshService.calculateSynchrony(pulse),
         activeNodes: 4, // Simulation baseline
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       });
-    })
+    }),
   );
 }

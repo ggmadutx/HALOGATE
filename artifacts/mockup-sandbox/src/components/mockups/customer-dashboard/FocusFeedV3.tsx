@@ -16,7 +16,13 @@ const CheckCircle = ({ done }: { done?: boolean }) => (
   >
     {done && (
       <svg viewBox="0 0 12 12" fill="none" className="w-3 h-3">
-        <path d="M2 6l3 3 5-5" stroke="#34d399" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M2 6l3 3 5-5"
+          stroke="#34d399"
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
     )}
   </div>
@@ -78,21 +84,27 @@ export function FocusFeedV3() {
             <div
               className="w-7 h-7 rounded-lg flex items-center justify-center"
               style={{
-                background: "linear-gradient(135deg, rgba(91,112,245,0.35) 0%, rgba(67,56,202,0.2) 100%)",
+                background:
+                  "linear-gradient(135deg, rgba(91,112,245,0.35) 0%, rgba(67,56,202,0.2) 100%)",
                 border: "1px solid rgba(91,112,245,0.4)",
                 boxShadow: "0 0 12px rgba(91,112,245,0.2), inset 0 1px 0 rgba(255,255,255,0.07)",
               }}
             >
               <svg viewBox="0 0 14 14" fill="none" className="w-3.5 h-3.5">
-                <path d="M7 1L13 4.5V9.5L7 13L1 9.5V4.5L7 1Z" stroke="rgba(165,180,252,0.9)" strokeWidth={1.2} />
-                <path d="M7 1L7 13M1 4.5L13 9.5M13 4.5L1 9.5" stroke="rgba(165,180,252,0.35)" strokeWidth={0.8} />
+                <path
+                  d="M7 1L13 4.5V9.5L7 13L1 9.5V4.5L7 1Z"
+                  stroke="rgba(165,180,252,0.9)"
+                  strokeWidth={1.2}
+                />
+                <path
+                  d="M7 1L7 13M1 4.5L13 9.5M13 4.5L1 9.5"
+                  stroke="rgba(165,180,252,0.35)"
+                  strokeWidth={0.8}
+                />
               </svg>
             </div>
             <div>
-              <span
-                className="font-bold text-sm text-white"
-                style={{ letterSpacing: "-0.02em" }}
-              >
+              <span className="font-bold text-sm text-white" style={{ letterSpacing: "-0.02em" }}>
                 Halogate
               </span>
               <div className="flex items-center gap-1 mt-px">
@@ -127,7 +139,8 @@ export function FocusFeedV3() {
               style={
                 active
                   ? {
-                      background: "linear-gradient(90deg, rgba(91,112,245,0.18) 0%, rgba(91,112,245,0.04) 100%)",
+                      background:
+                        "linear-gradient(90deg, rgba(91,112,245,0.18) 0%, rgba(91,112,245,0.04) 100%)",
                       borderLeft: "2px solid rgba(91,112,245,0.75)",
                       paddingLeft: "10px",
                       paddingRight: "12px",
@@ -147,7 +160,8 @@ export function FocusFeedV3() {
                 <span
                   className="text-[9px] px-1.5 py-0.5 rounded-full font-bold tabular-nums"
                   style={{
-                    background: label === "Evidence Hub" ? "rgba(245,158,11,0.12)" : "rgba(251,113,133,0.12)",
+                    background:
+                      label === "Evidence Hub" ? "rgba(245,158,11,0.12)" : "rgba(251,113,133,0.12)",
                     color: label === "Evidence Hub" ? "#f59e0b" : "#fb7185",
                     border: `1px solid ${label === "Evidence Hub" ? "rgba(245,158,11,0.25)" : "rgba(251,113,133,0.25)"}`,
                   }}
@@ -194,10 +208,16 @@ export function FocusFeedV3() {
           style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}
         >
           <div className="flex items-baseline gap-3">
-            <h1 className="text-base font-semibold text-white/95" style={{ letterSpacing: "-0.02em" }}>
+            <h1
+              className="text-base font-semibold text-white/95"
+              style={{ letterSpacing: "-0.02em" }}
+            >
               Good morning, Acme
             </h1>
-            <span className="text-[10px] text-slate-600 tracking-widest uppercase" style={{ fontFamily: "monospace" }}>
+            <span
+              className="text-[10px] text-slate-600 tracking-widest uppercase"
+              style={{ fontFamily: "monospace" }}
+            >
               Apr 09 · 09:41 UTC
             </span>
           </div>
@@ -205,20 +225,46 @@ export function FocusFeedV3() {
             {/* Active framework chips — brand-coloured */}
             <div
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg"
-              style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)" }}
+              style={{
+                background: "rgba(255,255,255,0.02)",
+                border: "1px solid rgba(255,255,255,0.06)",
+              }}
             >
-              <span className="text-[9px] text-slate-600 uppercase tracking-widest font-medium" style={{ fontFamily: "monospace" }}>
+              <span
+                className="text-[9px] text-slate-600 uppercase tracking-widest font-medium"
+                style={{ fontFamily: "monospace" }}
+              >
                 active
               </span>
               {[
-                { label: "SOC2",  bg: "rgba(91,112,245,0.12)",  color: "#a5b4fc", border: "rgba(91,112,245,0.25)"  },
-                { label: "MICA",  bg: "rgba(251,113,133,0.10)", color: "#fb7185", border: "rgba(251,113,133,0.2)" },
-                { label: "GDPR",  bg: "rgba(24,201,232,0.09)",  color: "#67e8f9", border: "rgba(24,201,232,0.2)"  },
+                {
+                  label: "SOC2",
+                  bg: "rgba(91,112,245,0.12)",
+                  color: "#a5b4fc",
+                  border: "rgba(91,112,245,0.25)",
+                },
+                {
+                  label: "MICA",
+                  bg: "rgba(251,113,133,0.10)",
+                  color: "#fb7185",
+                  border: "rgba(251,113,133,0.2)",
+                },
+                {
+                  label: "GDPR",
+                  bg: "rgba(24,201,232,0.09)",
+                  color: "#67e8f9",
+                  border: "rgba(24,201,232,0.2)",
+                },
               ].map(({ label, bg, color, border }) => (
                 <span
                   key={label}
                   className="text-[9px] px-1.5 py-0.5 rounded font-medium tracking-widest uppercase"
-                  style={{ fontFamily: "monospace", background: bg, color, border: `1px solid ${border}` }}
+                  style={{
+                    fontFamily: "monospace",
+                    background: bg,
+                    color,
+                    border: `1px solid ${border}`,
+                  }}
                 >
                   {label}
                 </span>
@@ -240,7 +286,8 @@ export function FocusFeedV3() {
         <div
           className="flex-shrink-0 mx-6 my-3 rounded-xl overflow-hidden"
           style={{
-            background: "linear-gradient(90deg, rgba(67,56,202,0.16) 0%, rgba(91,112,245,0.05) 60%, transparent 100%)",
+            background:
+              "linear-gradient(90deg, rgba(67,56,202,0.16) 0%, rgba(91,112,245,0.05) 60%, transparent 100%)",
             border: "1px solid rgba(91,112,245,0.2)",
             boxShadow: "0 0 20px rgba(91,112,245,0.07), inset 0 1px 0 rgba(255,255,255,0.04)",
           }}
@@ -264,7 +311,10 @@ export function FocusFeedV3() {
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-0.5">
-                <span className="text-[9px] font-bold text-indigo-400 uppercase tracking-widest" style={{ fontFamily: "monospace" }}>
+                <span
+                  className="text-[9px] font-bold text-indigo-400 uppercase tracking-widest"
+                  style={{ fontFamily: "monospace" }}
+                >
                   GRIOT · MORNING BRIEF
                 </span>
                 <span
@@ -283,12 +333,20 @@ export function FocusFeedV3() {
                 </span>
               </div>
               <p className="text-xs text-slate-300 leading-relaxed truncate">
-                FATF Travel Rule update (May 15) requires US–EU corridor data flow changes. MICA deadline in 47 days — 3 sub-tasks open. SOC 2 window opens July 1.
+                FATF Travel Rule update (May 15) requires US–EU corridor data flow changes. MICA
+                deadline in 47 days — 3 sub-tasks open. SOC 2 window opens July 1.
               </p>
             </div>
             <button className="flex-shrink-0 flex items-center gap-1.5 text-[11px] text-indigo-400 hover:text-indigo-300 pl-4">
               <span>Read more</span>
-              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" className="w-3 h-3">
+              <svg
+                viewBox="0 0 12 12"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.5}
+                strokeLinecap="round"
+                className="w-3 h-3"
+              >
                 <path d="M2 6h8M6 2l4 4-4 4" />
               </svg>
             </button>
@@ -297,15 +355,20 @@ export function FocusFeedV3() {
 
         {/* ── Two-column content ── */}
         <div className="flex-1 flex overflow-hidden">
-
           {/* Feed — left */}
-          <div className="flex-1 flex flex-col overflow-hidden" style={{ borderRight: "1px solid rgba(255,255,255,0.05)" }}>
+          <div
+            className="flex-1 flex flex-col overflow-hidden"
+            style={{ borderRight: "1px solid rgba(255,255,255,0.05)" }}
+          >
             <div
               className="flex items-center justify-between px-6 py-2.5"
               style={{ borderBottom: "1px solid rgba(255,255,255,0.04)" }}
             >
               <div className="flex items-center gap-2">
-                <span className="text-[9px] font-semibold text-slate-500 uppercase tracking-widest" style={{ fontFamily: "monospace" }}>
+                <span
+                  className="text-[9px] font-semibold text-slate-500 uppercase tracking-widest"
+                  style={{ fontFamily: "monospace" }}
+                >
                   Priority Queue
                 </span>
                 <span
@@ -322,7 +385,9 @@ export function FocusFeedV3() {
               </div>
               <button className="text-[11px] text-slate-600 hover:text-slate-400 flex items-center gap-1">
                 Sort by due date
-                <svg viewBox="0 0 10 10" fill="currentColor" className="w-2 h-2"><path d="M5 7L1 3h8L5 7z" /></svg>
+                <svg viewBox="0 0 10 10" fill="currentColor" className="w-2 h-2">
+                  <path d="M5 7L1 3h8L5 7z" />
+                </svg>
               </button>
             </div>
 
@@ -331,7 +396,8 @@ export function FocusFeedV3() {
               <div
                 className="group flex items-start gap-3 p-4 rounded-xl cursor-pointer"
                 style={{
-                  background: "linear-gradient(90deg, rgba(251,113,133,0.07) 0%, rgba(251,113,133,0.02) 100%)",
+                  background:
+                    "linear-gradient(90deg, rgba(251,113,133,0.07) 0%, rgba(251,113,133,0.02) 100%)",
                   border: "1px solid rgba(251,113,133,0.2)",
                   boxShadow: "0 0 14px rgba(251,113,133,0.05)",
                 }}
@@ -339,18 +405,29 @@ export function FocusFeedV3() {
                 <CheckCircle />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className="text-[9px] font-bold text-rose-400 uppercase tracking-widest" style={{ fontFamily: "monospace" }}>
+                    <span
+                      className="text-[9px] font-bold text-rose-400 uppercase tracking-widest"
+                      style={{ fontFamily: "monospace" }}
+                    >
                       URGENT
                     </span>
                     <FrameworkChip name="MICA" color="rgba(251,113,133,0.12)" />
-                    <span className="text-[9px] text-rose-400/60 ml-auto flex-shrink-0" style={{ fontFamily: "monospace" }}>
+                    <span
+                      className="text-[9px] text-rose-400/60 ml-auto flex-shrink-0"
+                      style={{ fontFamily: "monospace" }}
+                    >
                       T–2D
                     </span>
                   </div>
-                  <p className="text-sm font-semibold text-white/95 leading-snug" style={{ letterSpacing: "-0.01em" }}>
+                  <p
+                    className="text-sm font-semibold text-white/95 leading-snug"
+                    style={{ letterSpacing: "-0.01em" }}
+                  >
                     Complete MICA risk assessment — 47 days to regulatory deadline
                   </p>
-                  <p className="text-[11px] text-slate-500 mt-1">3 sub-tasks open · AML report needs review first</p>
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    3 sub-tasks open · AML report needs review first
+                  </p>
                   <div className="flex gap-2 mt-3">
                     <button
                       className="px-3 py-1.5 text-[11px] rounded-lg text-white font-medium"
@@ -380,7 +457,8 @@ export function FocusFeedV3() {
                 {
                   tag: "EVIDENCE",
                   tagColor: "#f59e0b",
-                  cardBg: "linear-gradient(90deg, rgba(245,158,11,0.06) 0%, rgba(245,158,11,0.01) 100%)",
+                  cardBg:
+                    "linear-gradient(90deg, rgba(245,158,11,0.06) 0%, rgba(245,158,11,0.01) 100%)",
                   cardBorder: "rgba(245,158,11,0.14)",
                   framework: "SOC2",
                   chipBg: "rgba(91,112,245,0.12)",
@@ -392,7 +470,8 @@ export function FocusFeedV3() {
                 {
                   tag: "POLICY",
                   tagColor: "#67e8f9",
-                  cardBg: "linear-gradient(90deg, rgba(24,201,232,0.05) 0%, rgba(24,201,232,0.01) 100%)",
+                  cardBg:
+                    "linear-gradient(90deg, rgba(24,201,232,0.05) 0%, rgba(24,201,232,0.01) 100%)",
                   cardBorder: "rgba(24,201,232,0.14)",
                   framework: "AML",
                   chipBg: "rgba(24,201,232,0.10)",
@@ -404,7 +483,8 @@ export function FocusFeedV3() {
                 {
                   tag: "CORRIDORS",
                   tagColor: "#34d399",
-                  cardBg: "linear-gradient(90deg, rgba(16,185,129,0.05) 0%, rgba(16,185,129,0.01) 100%)",
+                  cardBg:
+                    "linear-gradient(90deg, rgba(16,185,129,0.05) 0%, rgba(16,185,129,0.01) 100%)",
                   cardBorder: "rgba(16,185,129,0.14)",
                   framework: "FATF",
                   chipBg: "rgba(16,185,129,0.10)",
@@ -425,42 +505,59 @@ export function FocusFeedV3() {
                   due: "T–18D",
                   done: true,
                 },
-              ].map(({ tag, tagColor, cardBg, cardBorder, framework, chipBg, title, detail, due, done }) => (
-                <div
-                  key={title}
-                  className={`flex items-start gap-3 p-4 rounded-xl cursor-pointer ${done ? "opacity-35" : ""}`}
-                  style={{
-                    background: cardBg,
-                    border: `1px solid ${cardBorder}`,
-                  }}
-                >
-                  <CheckCircle done={done} />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span
-                        className="text-[9px] font-bold uppercase tracking-widest"
-                        style={{ color: tagColor, fontFamily: "monospace" }}
+              ].map(
+                ({
+                  tag,
+                  tagColor,
+                  cardBg,
+                  cardBorder,
+                  framework,
+                  chipBg,
+                  title,
+                  detail,
+                  due,
+                  done,
+                }) => (
+                  <div
+                    key={title}
+                    className={`flex items-start gap-3 p-4 rounded-xl cursor-pointer ${done ? "opacity-35" : ""}`}
+                    style={{
+                      background: cardBg,
+                      border: `1px solid ${cardBorder}`,
+                    }}
+                  >
+                    <CheckCircle done={done} />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span
+                          className="text-[9px] font-bold uppercase tracking-widest"
+                          style={{ color: tagColor, fontFamily: "monospace" }}
+                        >
+                          {tag}
+                        </span>
+                        <FrameworkChip name={framework} color={chipBg} />
+                        <span
+                          className="text-[9px] ml-auto flex-shrink-0"
+                          style={{
+                            color: done ? "#475569" : tagColor,
+                            opacity: 0.65,
+                            fontFamily: "monospace",
+                          }}
+                        >
+                          {due}
+                        </span>
+                      </div>
+                      <p
+                        className={`text-sm leading-snug ${done ? "line-through text-slate-500" : "text-slate-200 font-medium"}`}
+                        style={{ letterSpacing: "-0.01em" }}
                       >
-                        {tag}
-                      </span>
-                      <FrameworkChip name={framework} color={chipBg} />
-                      <span
-                        className="text-[9px] ml-auto flex-shrink-0"
-                        style={{ color: done ? "#475569" : tagColor, opacity: 0.65, fontFamily: "monospace" }}
-                      >
-                        {due}
-                      </span>
+                        {title}
+                      </p>
+                      <p className="text-[11px] text-slate-600 mt-0.5">{detail}</p>
                     </div>
-                    <p
-                      className={`text-sm leading-snug ${done ? "line-through text-slate-500" : "text-slate-200 font-medium"}`}
-                      style={{ letterSpacing: "-0.01em" }}
-                    >
-                      {title}
-                    </p>
-                    <p className="text-[11px] text-slate-600 mt-0.5">{detail}</p>
                   </div>
-                </div>
-              ))}
+                ),
+              )}
             </div>
           </div>
 
@@ -470,8 +567,14 @@ export function FocusFeedV3() {
             style={{ background: "linear-gradient(180deg, #090b14 0%, #070810 100%)" }}
           >
             {/* Health score */}
-            <div className="flex-shrink-0 px-5 pt-5 pb-4" style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-              <span className="text-[9px] text-slate-600 uppercase tracking-widest" style={{ fontFamily: "monospace" }}>
+            <div
+              className="flex-shrink-0 px-5 pt-5 pb-4"
+              style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}
+            >
+              <span
+                className="text-[9px] text-slate-600 uppercase tracking-widest"
+                style={{ fontFamily: "monospace" }}
+              >
                 Compliance Score
               </span>
               <div className="flex items-center gap-4 mt-3">
@@ -482,12 +585,26 @@ export function FocusFeedV3() {
                     style={{ background: "rgba(10,155,96,0.1)", filter: "blur(8px)" }}
                   />
                   <svg viewBox="0 0 68 68" className="w-full h-full -rotate-90">
-                    <circle cx={34} cy={34} r={28} fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth={6} />
                     <circle
-                      cx={34} cy={34} r={28} fill="none"
-                      strokeWidth={6} strokeLinecap="round"
+                      cx={34}
+                      cy={34}
+                      r={28}
+                      fill="none"
+                      stroke="rgba(255,255,255,0.04)"
+                      strokeWidth={6}
+                    />
+                    <circle
+                      cx={34}
+                      cy={34}
+                      r={28}
+                      fill="none"
+                      strokeWidth={6}
+                      strokeLinecap="round"
                       strokeDasharray={`${2 * Math.PI * 28 * 0.84} ${2 * Math.PI * 28}`}
-                      style={{ stroke: "url(#brandHealthGrad)", filter: "drop-shadow(0 0 4px rgba(16,185,129,0.5))" }}
+                      style={{
+                        stroke: "url(#brandHealthGrad)",
+                        filter: "drop-shadow(0 0 4px rgba(16,185,129,0.5))",
+                      }}
                     />
                     <defs>
                       <linearGradient id="brandHealthGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -499,7 +616,10 @@ export function FocusFeedV3() {
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
                     <span
                       className="text-xl font-bold text-emerald-400 tabular-nums leading-none"
-                      style={{ fontFamily: "'SF Mono',monospace", textShadow: "0 0 10px rgba(16,185,129,0.4)" }}
+                      style={{
+                        fontFamily: "'SF Mono',monospace",
+                        textShadow: "0 0 10px rgba(16,185,129,0.4)",
+                      }}
                     >
                       84
                     </span>
@@ -507,11 +627,17 @@ export function FocusFeedV3() {
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <div className="text-[10px] text-emerald-400 flex items-center gap-1" style={{ textShadow: "0 0 8px rgba(16,185,129,0.3)" }}>
+                  <div
+                    className="text-[10px] text-emerald-400 flex items-center gap-1"
+                    style={{ textShadow: "0 0 8px rgba(16,185,129,0.3)" }}
+                  >
                     ↑ +2% this week
                   </div>
                   <div className="text-[10px] text-slate-500">
-                    Target: <span className="text-slate-400" style={{ fontFamily: "monospace" }}>90%</span>
+                    Target:{" "}
+                    <span className="text-slate-400" style={{ fontFamily: "monospace" }}>
+                      90%
+                    </span>
                   </div>
                   <span
                     className="text-[9px] px-1.5 py-0.5 rounded font-medium tracking-widest uppercase inline-block"
@@ -530,22 +656,49 @@ export function FocusFeedV3() {
               {/* Metric tiles */}
               <div className="mt-4 grid grid-cols-2 gap-1.5">
                 {[
-                  { label: "Open Risks",    value: "12",   color: "#f59e0b", glow: "rgba(245,158,11,0.15)"  },
-                  { label: "Evidence Gaps", value: "7",    color: "#fb7185", glow: "rgba(251,113,133,0.15)" },
-                  { label: "Corridors",     value: "3/4",  color: "#a5b4fc", glow: "rgba(91,112,245,0.15)"  },
-                  { label: "Controls",      value: "94%",  color: "#34d399", glow: "rgba(16,185,129,0.15)"  },
+                  {
+                    label: "Open Risks",
+                    value: "12",
+                    color: "#f59e0b",
+                    glow: "rgba(245,158,11,0.15)",
+                  },
+                  {
+                    label: "Evidence Gaps",
+                    value: "7",
+                    color: "#fb7185",
+                    glow: "rgba(251,113,133,0.15)",
+                  },
+                  {
+                    label: "Corridors",
+                    value: "3/4",
+                    color: "#a5b4fc",
+                    glow: "rgba(91,112,245,0.15)",
+                  },
+                  {
+                    label: "Controls",
+                    value: "94%",
+                    color: "#34d399",
+                    glow: "rgba(16,185,129,0.15)",
+                  },
                 ].map(({ label, value, color, glow }) => (
                   <div
                     key={label}
                     className="rounded-lg px-2.5 py-2"
                     style={{ background: "rgba(255,255,255,0.025)", border: `1px solid ${glow}` }}
                   >
-                    <div className="text-[9px] text-slate-600 mb-1 uppercase tracking-wide" style={{ fontFamily: "monospace" }}>
+                    <div
+                      className="text-[9px] text-slate-600 mb-1 uppercase tracking-wide"
+                      style={{ fontFamily: "monospace" }}
+                    >
                       {label}
                     </div>
                     <div
                       className="text-lg font-bold tabular-nums leading-none"
-                      style={{ color, fontFamily: "'SF Mono',monospace", textShadow: `0 0 8px ${glow}` }}
+                      style={{
+                        color,
+                        fontFamily: "'SF Mono',monospace",
+                        textShadow: `0 0 8px ${glow}`,
+                      }}
                     >
                       {value}
                     </div>
@@ -555,18 +708,26 @@ export function FocusFeedV3() {
             </div>
 
             {/* Corridors */}
-            <div className="flex-shrink-0 px-5 py-4" style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-              <span className="text-[9px] text-slate-600 uppercase tracking-widest" style={{ fontFamily: "monospace" }}>
+            <div
+              className="flex-shrink-0 px-5 py-4"
+              style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}
+            >
+              <span
+                className="text-[9px] text-slate-600 uppercase tracking-widest"
+                style={{ fontFamily: "monospace" }}
+              >
                 Corridor Health
               </span>
               <div className="mt-3 space-y-3">
                 {[
-                  { name: "EU–Africa", pct: 96, glow: "#10b981",  tc: "#34d399" },
-                  { name: "US–EU",     pct: 71, glow: "#f59e0b",  tc: "#fbbf24" },
-                  { name: "Africa–US", pct: 88, glow: "#18c9e8",  tc: "#67e8f9" },
+                  { name: "EU–Africa", pct: 96, glow: "#10b981", tc: "#34d399" },
+                  { name: "US–EU", pct: 71, glow: "#f59e0b", tc: "#fbbf24" },
+                  { name: "Africa–US", pct: 88, glow: "#18c9e8", tc: "#67e8f9" },
                 ].map(({ name, pct, glow, tc }) => (
                   <div key={name} className="flex items-center gap-2">
-                    <span className="text-[10px] text-slate-500 w-[72px] flex-shrink-0">{name}</span>
+                    <span className="text-[10px] text-slate-500 w-[72px] flex-shrink-0">
+                      {name}
+                    </span>
                     <GlowBar pct={pct} glowColor={glow} />
                     <span
                       className="text-[10px] font-bold tabular-nums w-8 text-right flex-shrink-0"
@@ -584,7 +745,10 @@ export function FocusFeedV3() {
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <span className="text-sm leading-none">🦁</span>
-                  <span className="text-xs font-semibold text-indigo-300" style={{ letterSpacing: "-0.01em" }}>
+                  <span
+                    className="text-xs font-semibold text-indigo-300"
+                    style={{ letterSpacing: "-0.01em" }}
+                  >
                     Ask the Vault
                   </span>
                 </div>
@@ -610,9 +774,15 @@ export function FocusFeedV3() {
                 }}
               >
                 {[
-                  { from: "griot", text: "Your fastest path to 90% is closing the 7 evidence gaps. I can generate an upload checklist." },
-                  { from: "user",  text: "What's the MICA deadline status?" },
-                  { from: "griot", text: "MICA due in 47 days (Jun 8). 3 sub-tasks remain — AML report prioritised first." },
+                  {
+                    from: "griot",
+                    text: "Your fastest path to 90% is closing the 7 evidence gaps. I can generate an upload checklist.",
+                  },
+                  { from: "user", text: "What's the MICA deadline status?" },
+                  {
+                    from: "griot",
+                    text: "MICA due in 47 days (Jun 8). 3 sub-tasks remain — AML report prioritised first.",
+                  },
                 ].map(({ from, text }, i) =>
                   from === "griot" ? (
                     <div key={i} className="flex gap-2">
@@ -628,7 +798,10 @@ export function FocusFeedV3() {
                       </div>
                       <div
                         className="text-[11px] text-slate-300 leading-relaxed rounded-lg rounded-tl-none px-2.5 py-2"
-                        style={{ background: "rgba(91,112,245,0.06)", border: "1px solid rgba(91,112,245,0.1)" }}
+                        style={{
+                          background: "rgba(91,112,245,0.06)",
+                          border: "1px solid rgba(91,112,245,0.1)",
+                        }}
                       >
                         {text}
                       </div>
@@ -637,12 +810,15 @@ export function FocusFeedV3() {
                     <div key={i} className="flex gap-2 justify-end">
                       <div
                         className="text-[11px] text-slate-300 leading-relaxed rounded-lg rounded-tr-none px-2.5 py-2"
-                        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
+                        style={{
+                          background: "rgba(255,255,255,0.04)",
+                          border: "1px solid rgba(255,255,255,0.07)",
+                        }}
                       >
                         {text}
                       </div>
                     </div>
-                  )
+                  ),
                 )}
               </div>
 
@@ -668,7 +844,13 @@ export function FocusFeedV3() {
                   }}
                 >
                   <svg viewBox="0 0 14 14" fill="none" className="w-3.5 h-3.5">
-                    <path d="M7 11V3M7 3L3.5 6.5M7 3L10.5 6.5" stroke="white" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+                    <path
+                      d="M7 11V3M7 3L3.5 6.5M7 3L10.5 6.5"
+                      stroke="white"
+                      strokeWidth={1.8}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
                   </svg>
                 </button>
               </div>

@@ -4,11 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   Globe,
   ArrowRight,
@@ -28,22 +24,26 @@ function getCorridorHealth(corridor: RegulatoryCorridor): {
   label: string;
   detail: string;
 } {
-  const criticalGaps = corridor.criticalGaps.filter(g => g.severity === "critical").length;
-  const highGaps = corridor.criticalGaps.filter(g => g.severity === "high").length;
+  const criticalGaps = corridor.criticalGaps.filter((g) => g.severity === "critical").length;
+  const highGaps = corridor.criticalGaps.filter((g) => g.severity === "high").length;
 
   if (criticalGaps >= 3) {
     return { status: "red", label: "Action Required", detail: `${criticalGaps} critical gaps` };
   }
   if (criticalGaps >= 1 || highGaps >= 3) {
-    return { status: "amber", label: "Attention Needed", detail: `${criticalGaps} critical, ${highGaps} high` };
+    return {
+      status: "amber",
+      label: "Attention Needed",
+      detail: `${criticalGaps} critical, ${highGaps} high`,
+    };
   }
   return { status: "green", label: "On Track", detail: `${corridor.overlapPercent}% aligned` };
 }
 
 function getCorridorReasoning(corridor: RegulatoryCorridor): string {
   const health = getCorridorHealth(corridor);
-  const criticalGaps = corridor.criticalGaps.filter(g => g.severity === "critical");
-  const highGaps = corridor.criticalGaps.filter(g => g.severity === "high");
+  const criticalGaps = corridor.criticalGaps.filter((g) => g.severity === "critical");
+  const highGaps = corridor.criticalGaps.filter((g) => g.severity === "high");
 
   if (health.status === "red" && criticalGaps.length > 0) {
     return `${corridor.label.split("→")[0].trim()} corridor blocked: ${criticalGaps[0].gapName}. ${criticalGaps.length} critical gap${criticalGaps.length > 1 ? "s" : ""} require remediation before cross-border operations.`;
@@ -64,13 +64,36 @@ function StatusOrb({ status }: { status: "emerald" | "amber" | "red" }) {
     amber: "bg-amber-500 shadow-amber-500/40",
     red: "bg-red-500 shadow-red-500/40",
   };
-  return <span className={`inline-block h-2 w-2 rounded-full shadow-sm ${colors[status]}`} aria-hidden="true" />;
+  return (
+    <span
+      className={`inline-block h-2 w-2 rounded-full shadow-sm ${colors[status]}`}
+      aria-hidden="true"
+    />
+  );
 }
 
 const statusConfig = {
-  green: { bg: "bg-emerald-500/10", border: "border-emerald-500/30", text: "text-emerald-600", orb: "emerald" as const, Icon: CheckCircle2 },
-  amber: { bg: "bg-amber-500/10", border: "border-amber-500/30", text: "text-amber-600", orb: "amber" as const, Icon: AlertTriangle },
-  red: { bg: "bg-red-500/10", border: "border-red-500/30", text: "text-red-600", orb: "red" as const, Icon: XCircle },
+  green: {
+    bg: "bg-emerald-500/10",
+    border: "border-emerald-500/30",
+    text: "text-emerald-600",
+    orb: "emerald" as const,
+    Icon: CheckCircle2,
+  },
+  amber: {
+    bg: "bg-amber-500/10",
+    border: "border-amber-500/30",
+    text: "text-amber-600",
+    orb: "amber" as const,
+    Icon: AlertTriangle,
+  },
+  red: {
+    bg: "bg-red-500/10",
+    border: "border-red-500/30",
+    text: "text-red-600",
+    orb: "red" as const,
+    Icon: XCircle,
+  },
 };
 
 const regionFlags: Record<string, string> = {
@@ -83,7 +106,11 @@ const regionFlags: Record<string, string> = {
 function GriotMark({ size = 10 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path fill="currentColor" className="text-amber-400" d="M10 0h4v24h-4z M0 10h24v4H0z M3 2h7v2H3z M3 6h7v2H3z M14 2h7v2h-7z M14 6h7v2h-7z M3 16h7v2H3z M3 20h7v2H3z M14 16h7v2h-7z M14 20h7v2h-7z M2 3h2v7H2z M6 3h2v7H6z M2 14h2v7H2z M6 14h2v7H6z M16 3h2v7h-2z M20 3h2v7h-2z M16 14h2v7h-2z M20 14h2v7h-2z" />
+      <path
+        fill="currentColor"
+        className="text-amber-400"
+        d="M10 0h4v24h-4z M0 10h24v4H0z M3 2h7v2H3z M3 6h7v2H3z M14 2h7v2h-7z M14 6h7v2h-7z M3 16h7v2H3z M3 20h7v2H3z M14 16h7v2h-7z M14 20h7v2h-7z M2 3h2v7H2z M6 3h2v7H6z M2 14h2v7H2z M6 14h2v7H6z M16 3h2v7h-2z M20 3h2v7h-2z M16 14h2v7h-2z M20 14h2v7h-2z"
+      />
     </svg>
   );
 }
@@ -96,7 +123,9 @@ function CorridorRow({ corridor }: { corridor: RegulatoryCorridor }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Link href={`/cross-border-bridge?source=${corridor.sourceRegion}&target=${corridor.targetRegion}`}>
+        <Link
+          href={`/cross-border-bridge?source=${corridor.sourceRegion}&target=${corridor.targetRegion}`}
+        >
           <div
             className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer group"
             data-testid={`corridor-health-${corridor.id}`}
@@ -110,10 +139,15 @@ function CorridorRow({ corridor }: { corridor: RegulatoryCorridor }) {
               <p className="text-xs font-medium truncate">{corridor.label.split("→")[0].trim()}</p>
               <div className="flex items-center gap-2 mt-0.5">
                 <Progress value={corridor.overlapPercent} className="h-1 flex-1 max-w-[80px]" />
-                <span className="text-[10px] text-muted-foreground">{corridor.overlapPercent}%</span>
+                <span className="text-[10px] text-muted-foreground">
+                  {corridor.overlapPercent}%
+                </span>
               </div>
             </div>
-            <Badge variant="outline" className={`${cfg.bg} ${cfg.border} ${cfg.text} text-[9px] gap-1 shrink-0`}>
+            <Badge
+              variant="outline"
+              className={`${cfg.bg} ${cfg.border} ${cfg.text} text-[9px] gap-1 shrink-0`}
+            >
               <StatusOrb status={cfg.orb} />
               {health.label}
             </Badge>
@@ -121,11 +155,17 @@ function CorridorRow({ corridor }: { corridor: RegulatoryCorridor }) {
           </div>
         </Link>
       </TooltipTrigger>
-      <TooltipContent side="left" className="max-w-[280px] p-3" data-testid={`tooltip-corridor-${corridor.id}`}>
+      <TooltipContent
+        side="left"
+        className="max-w-[280px] p-3"
+        data-testid={`tooltip-corridor-${corridor.id}`}
+      >
         <div className="flex items-start gap-2">
           <GriotMark size={12} />
           <div className="space-y-1">
-            <p className="text-[10px] font-mono text-amber-500/70 uppercase tracking-wider">Griot Analysis</p>
+            <p className="text-[10px] font-mono text-amber-500/70 uppercase tracking-wider">
+              Griot Analysis
+            </p>
             <p className="text-xs leading-relaxed">{reasoning}</p>
           </div>
         </div>
@@ -138,22 +178,25 @@ export function MeshHealthWidget() {
   const corridors = BRIDGE_CORRIDORS;
 
   const summary = useMemo(() => {
-    const statuses = corridors.map(c => getCorridorHealth(c).status);
+    const statuses = corridors.map((c) => getCorridorHealth(c).status);
     return {
       total: corridors.length,
-      green: statuses.filter(s => s === "green").length,
-      amber: statuses.filter(s => s === "amber").length,
-      red: statuses.filter(s => s === "red").length,
-      avgOverlap: Math.round(corridors.reduce((sum, c) => sum + c.overlapPercent, 0) / corridors.length),
+      green: statuses.filter((s) => s === "green").length,
+      amber: statuses.filter((s) => s === "amber").length,
+      red: statuses.filter((s) => s === "red").length,
+      avgOverlap: Math.round(
+        corridors.reduce((sum, c) => sum + c.overlapPercent, 0) / corridors.length,
+      ),
     };
   }, [corridors]);
 
-  const sorted = useMemo(() =>
-    [...corridors].sort((a, b) => {
-      const order: Record<CorridorHealth, number> = { red: 0, amber: 1, green: 2 };
-      return order[getCorridorHealth(a).status] - order[getCorridorHealth(b).status];
-    }),
-    [corridors]
+  const sorted = useMemo(
+    () =>
+      [...corridors].sort((a, b) => {
+        const order: Record<CorridorHealth, number> = { red: 0, amber: 1, green: 2 };
+        return order[getCorridorHealth(a).status] - order[getCorridorHealth(b).status];
+      }),
+    [corridors],
   );
 
   return (
@@ -167,7 +210,12 @@ export function MeshHealthWidget() {
             Corridor Health
           </CardTitle>
           <Link href="/global-market-access">
-            <Button variant="ghost" size="sm" className="text-xs gap-1" data-testid="button-view-mesh">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-xs gap-1"
+              data-testid="button-view-mesh"
+            >
               View Mesh <ChevronRight className="h-3 w-3" />
             </Button>
           </Link>
@@ -195,7 +243,9 @@ export function MeshHealthWidget() {
 
         <div className="rounded-lg border bg-muted/30 p-2.5">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Avg. Regulatory Overlap</span>
+            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+              Avg. Regulatory Overlap
+            </span>
             <span className="text-sm font-bold text-primary">{summary.avgOverlap}%</span>
           </div>
           <Progress value={summary.avgOverlap} className="h-1.5" />
@@ -205,20 +255,30 @@ export function MeshHealthWidget() {
         </div>
 
         <div className="space-y-0.5 max-h-[280px] overflow-y-auto">
-          {sorted.map(corridor => (
+          {sorted.map((corridor) => (
             <CorridorRow key={corridor.id} corridor={corridor} />
           ))}
         </div>
 
         <div className="flex items-center gap-2 pt-1 border-t">
           <Link href="/cross-border-bridge" className="flex-1">
-            <Button variant="outline" size="sm" className="w-full text-xs gap-1.5" data-testid="button-open-bridge">
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full text-xs gap-1.5"
+              data-testid="button-open-bridge"
+            >
               <Globe className="h-3.5 w-3.5" />
               Open Cross-Border Bridge
             </Button>
           </Link>
           <Link href="/global-market-access">
-            <Button variant="outline" size="sm" className="text-xs gap-1.5" data-testid="button-open-mesh">
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-xs gap-1.5"
+              data-testid="button-open-mesh"
+            >
               <Shield className="h-3.5 w-3.5" />
               Mesh
             </Button>

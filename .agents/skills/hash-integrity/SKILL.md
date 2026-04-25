@@ -6,9 +6,11 @@ description: Cryptographic hashing for data integrity verification — hash chai
 # Hash Integrity & Tamper Detection Skill
 
 ## Purpose
+
 Implement and manage cryptographic hash-based integrity verification across the platform — evidence fingerprinting, hash chains for audit trails, tamper detection for stored data, and continuous integrity monitoring. This is the foundation that makes Bitcoin anchoring meaningful.
 
 ## When to Use
+
 - Building or extending data integrity verification features
 - Implementing hash chains for audit trail tamper detection
 - Creating evidence fingerprinting on upload/creation
@@ -19,6 +21,7 @@ Implement and manage cryptographic hash-based integrity verification across the 
 ## Halogate Integrity Architecture
 
 ### Core Components
+
 - **Daily integrity jobs**: `server/cron/bitcoinAnchoringJobs.ts` (verification portion)
 - **Evidence hashing**: Computed on evidence creation/upload
 - **Audit log integrity**: Hash chain linking log entries
@@ -26,21 +29,22 @@ Implement and manage cryptographic hash-based integrity verification across the 
 
 ## Hashing Standards
 
-| Purpose | Algorithm | Output | Standard |
-|---------|-----------|--------|----------|
-| Evidence fingerprinting | SHA-256 | 32 bytes (64 hex) | FIPS 180-4 |
-| Audit log chain | SHA-256 | 32 bytes | FIPS 180-4 |
-| File integrity | SHA-256 | 32 bytes | FIPS 180-4 |
-| Fast deduplication | SHA-3-256 | 32 bytes | FIPS 202 |
-| Password storage | Argon2id | Variable | RFC 9106 |
-| HMAC (API auth) | HMAC-SHA-256 | 32 bytes | FIPS 198-1 |
-| PII masking | SHA-256 + salt | 32 bytes | Internal |
+| Purpose                 | Algorithm      | Output            | Standard   |
+| ----------------------- | -------------- | ----------------- | ---------- |
+| Evidence fingerprinting | SHA-256        | 32 bytes (64 hex) | FIPS 180-4 |
+| Audit log chain         | SHA-256        | 32 bytes          | FIPS 180-4 |
+| File integrity          | SHA-256        | 32 bytes          | FIPS 180-4 |
+| Fast deduplication      | SHA-3-256      | 32 bytes          | FIPS 202   |
+| Password storage        | Argon2id       | Variable          | RFC 9106   |
+| HMAC (API auth)         | HMAC-SHA-256   | 32 bytes          | FIPS 198-1 |
+| PII masking             | SHA-256 + salt | 32 bytes          | Internal   |
 
 **Rule**: Never use MD5 or SHA-1 for any integrity purpose. Both are broken.
 
 ## Evidence Fingerprinting
 
 ### On Creation/Upload
+
 ```
 1. Accept evidence (file, text, config dump, screenshot)
 2. Normalize: strip metadata that changes between reads
@@ -53,6 +57,7 @@ Implement and manage cryptographic hash-based integrity verification across the 
 ```
 
 ### Verification
+
 ```
 1. Retrieve evidence from storage
 2. Re-normalize using same rules
@@ -65,6 +70,7 @@ Implement and manage cryptographic hash-based integrity verification across the 
 ## Hash Chain (Audit Trail)
 
 ### Structure
+
 ```
 Entry 0: H0 = SHA-256(data_0 || "genesis")
 Entry 1: H1 = SHA-256(data_1 || H0)
@@ -76,6 +82,7 @@ Modifying any entry breaks the chain from that point forward.
 ```
 
 ### Chain Verification
+
 ```
 1. Start at entry 0 (genesis)
 2. For each entry i:
@@ -87,17 +94,19 @@ Modifying any entry breaks the chain from that point forward.
 ```
 
 ### What Gets Chained
-| Event Type | Data Included in Hash |
-|------------|----------------------|
-| Data mutation | table, record_id, field, old_value_hash, new_value_hash, user_id, timestamp |
-| Auth event | user_id, event_type, ip, user_agent, timestamp |
-| Admin action | admin_id, action, target, parameters_hash, timestamp |
-| Config change | setting_key, old_value_hash, new_value_hash, changed_by, timestamp |
-| Evidence upload | evidence_id, file_hash, uploader_id, control_id, timestamp |
+
+| Event Type      | Data Included in Hash                                                       |
+| --------------- | --------------------------------------------------------------------------- |
+| Data mutation   | table, record_id, field, old_value_hash, new_value_hash, user_id, timestamp |
+| Auth event      | user_id, event_type, ip, user_agent, timestamp                              |
+| Admin action    | admin_id, action, target, parameters_hash, timestamp                        |
+| Config change   | setting_key, old_value_hash, new_value_hash, changed_by, timestamp          |
+| Evidence upload | evidence_id, file_hash, uploader_id, control_id, timestamp                  |
 
 ## Daily Integrity Verification Job
 
 ### What It Checks
+
 ```
 Schedule: Daily at 02:00 UTC
 
@@ -123,13 +132,14 @@ Schedule: Daily at 02:00 UTC
 ```
 
 ### Alert Thresholds
-| Finding | Severity | Action |
-|---------|----------|--------|
-| Single evidence hash mismatch | Critical | Quarantine evidence, alert DPO, investigate |
-| Audit log chain break | Critical | Alert CISO, freeze affected period, forensic review |
-| Multiple mismatches (>3) | Critical | System-wide integrity audit, potential breach investigation |
-| Anchoring certificate invalid | High | Re-verify against blockchain, investigate |
-| Job failure (timeout/error) | High | Retry, alert ops team |
+
+| Finding                       | Severity | Action                                                      |
+| ----------------------------- | -------- | ----------------------------------------------------------- |
+| Single evidence hash mismatch | Critical | Quarantine evidence, alert DPO, investigate                 |
+| Audit log chain break         | Critical | Alert CISO, freeze affected period, forensic review         |
+| Multiple mismatches (>3)      | Critical | System-wide integrity audit, potential breach investigation |
+| Anchoring certificate invalid | High     | Re-verify against blockchain, investigate                   |
+| Job failure (timeout/error)   | High     | Retry, alert ops team                                       |
 
 ## Tamper Detection Response
 
@@ -167,6 +177,7 @@ TAMPER DETECTED:
 ```
 
 ## Integration Points
+
 - **Bitcoin Anchoring**: Integrity hashes feed into Merkle trees for anchoring
 - **Evidence Library**: Auto-hash on upload, verify on access
 - **Audit Log**: Hash chain links every log entry
@@ -176,6 +187,7 @@ TAMPER DETECTED:
 - **Executive Dashboard**: Integrity status indicator
 
 ## Halogate-Specific Notes
+
 - All hashing uses Node.js `crypto` module (FIPS-validated on AWS)
 - Evidence hashes stored in evidence records alongside metadata
 - Hash chain state persisted in database per org (`orgProfileId` scoped)

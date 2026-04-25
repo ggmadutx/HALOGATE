@@ -1,6 +1,6 @@
 /**
  * AWS CloudTrail Service
- * 
+ *
  * Production-grade CloudTrail integration for audit logging and compliance
  * - Create and manage audit trails
  * - Start/stop trail logging
@@ -218,7 +218,7 @@ class AWSCloudTrailService {
     trailName: string | undefined,
     success: boolean,
     errorMessage?: string,
-    metadata: Record<string, unknown> = {}
+    metadata: Record<string, unknown> = {},
   ): void {
     const audit: CloudTrailOperationAudit = {
       id: nanoid(),
@@ -243,7 +243,7 @@ class AWSCloudTrailService {
   async createTrail(
     trailName: string,
     s3BucketName: string,
-    options?: CreateTrailOptions
+    options?: CreateTrailOptions,
   ): Promise<CloudTrailTrail> {
     if (!this.cloudtrailClient) throw new Error("AWS CloudTrail not initialized");
 
@@ -417,9 +417,7 @@ class AWSCloudTrailService {
   }
 
   // Event Query Operations
-  async lookupEvents(
-    filters?: CloudTrailEventFilter
-  ): Promise<CloudTrailEvent[]> {
+  async lookupEvents(filters?: CloudTrailEventFilter): Promise<CloudTrailEvent[]> {
     if (!this.cloudtrailClient) throw new Error("AWS CloudTrail not initialized");
 
     try {
@@ -448,7 +446,7 @@ class AWSCloudTrailService {
         cloudTrailEvent: event.CloudTrailEvent
           ? (JSON.parse(event.CloudTrailEvent) as Record<string, unknown>)
           : undefined,
-        readOnly: (event.ReadOnly as unknown as boolean),
+        readOnly: event.ReadOnly as unknown as boolean,
         accessKeyId: event.AccessKeyId,
       }));
 

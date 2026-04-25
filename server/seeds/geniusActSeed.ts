@@ -1,10 +1,7 @@
 import { db } from "../db";
 import { complianceControls, complianceFrameworks } from "../../shared/schema";
 import { logger } from "../logger";
-import {
-  GENIUS_ACT_CONTROLS,
-  GENIUS_ACT_CONTROL_SUMMARY,
-} from "../compliance-controls/genius-act";
+import { GENIUS_ACT_CONTROLS, GENIUS_ACT_CONTROL_SUMMARY } from "../compliance-controls/genius-act";
 
 /**
  * GENIUS Act Framework Definition
@@ -13,7 +10,8 @@ import {
 const GENIUS_ACT_FRAMEWORK = {
   name: "GENIUS Act (US Stablecoin)",
   shortCode: "US-GENIUS",
-  description: "Guiding and Establishing National Innovation for U.S. Stablecoins Act - First comprehensive federal stablecoin framework covering reserve requirements, issuer licensing, AML/CFT compliance, consumer protection, and foreign issuer registration",
+  description:
+    "Guiding and Establishing National Innovation for U.S. Stablecoins Act - First comprehensive federal stablecoin framework covering reserve requirements, issuer licensing, AML/CFT compliance, consumer protection, and foreign issuer registration",
   jurisdiction: "United States",
   category: "blockchain" as const,
   blockchainRelevant: true,
@@ -27,29 +25,40 @@ const GENIUS_ACT_FRAMEWORK = {
  */
 export async function seedGeniusActFramework() {
   logger.info("🏛️ GENIUS Act Framework Summary:");
-  logger.info(`    - Reserve Requirements: ${GENIUS_ACT_CONTROL_SUMMARY.reserveRequirements} controls`);
+  logger.info(
+    `    - Reserve Requirements: ${GENIUS_ACT_CONTROL_SUMMARY.reserveRequirements} controls`,
+  );
   logger.info(`    - Issuer Licensing: ${GENIUS_ACT_CONTROL_SUMMARY.issuerLicensing} controls`);
   logger.info(`    - AML/CFT/Sanctions: ${GENIUS_ACT_CONTROL_SUMMARY.amlCftSanctions} controls`);
-  logger.info(`    - Reporting & Disclosure: ${GENIUS_ACT_CONTROL_SUMMARY.reportingDisclosure} controls`);
+  logger.info(
+    `    - Reporting & Disclosure: ${GENIUS_ACT_CONTROL_SUMMARY.reportingDisclosure} controls`,
+  );
   logger.info(`    - Governance: ${GENIUS_ACT_CONTROL_SUMMARY.governance} controls`);
   logger.info(`    - Capital & Liquidity: ${GENIUS_ACT_CONTROL_SUMMARY.capitalLiquidity} controls`);
-  logger.info(`    - Foreign Issuer Compliance: ${GENIUS_ACT_CONTROL_SUMMARY.foreignIssuer} controls`);
-  logger.info(`    - Consumer Protection: ${GENIUS_ACT_CONTROL_SUMMARY.consumerProtection} controls`);
+  logger.info(
+    `    - Foreign Issuer Compliance: ${GENIUS_ACT_CONTROL_SUMMARY.foreignIssuer} controls`,
+  );
+  logger.info(
+    `    - Consumer Protection: ${GENIUS_ACT_CONTROL_SUMMARY.consumerProtection} controls`,
+  );
   logger.info(`    - Total: ${GENIUS_ACT_CONTROL_SUMMARY.total} controls`);
 
   logger.info("  📋 Seeding GENIUS Act framework to compliance_frameworks table...");
 
-  await db.insert(complianceFrameworks).values({
-    name: GENIUS_ACT_FRAMEWORK.name,
-    shortCode: GENIUS_ACT_FRAMEWORK.shortCode,
-    category: GENIUS_ACT_FRAMEWORK.category,
-    description: GENIUS_ACT_FRAMEWORK.description,
-    jurisdiction: GENIUS_ACT_FRAMEWORK.jurisdiction,
-    blockchainRelevant: GENIUS_ACT_FRAMEWORK.blockchainRelevant,
-    estimatedMonths: GENIUS_ACT_FRAMEWORK.estimatedMonths,
-    controlCount: GENIUS_ACT_FRAMEWORK.controlCount,
-    isActive: GENIUS_ACT_FRAMEWORK.isActive,
-  }).onConflictDoNothing();
+  await db
+    .insert(complianceFrameworks)
+    .values({
+      name: GENIUS_ACT_FRAMEWORK.name,
+      shortCode: GENIUS_ACT_FRAMEWORK.shortCode,
+      category: GENIUS_ACT_FRAMEWORK.category,
+      description: GENIUS_ACT_FRAMEWORK.description,
+      jurisdiction: GENIUS_ACT_FRAMEWORK.jurisdiction,
+      blockchainRelevant: GENIUS_ACT_FRAMEWORK.blockchainRelevant,
+      estimatedMonths: GENIUS_ACT_FRAMEWORK.estimatedMonths,
+      controlCount: GENIUS_ACT_FRAMEWORK.controlCount,
+      isActive: GENIUS_ACT_FRAMEWORK.isActive,
+    })
+    .onConflictDoNothing();
 
   logger.info("  ✅ Seeded GENIUS Act framework");
 }
@@ -62,7 +71,7 @@ export async function seedGeniusActControlsToComplianceControls() {
   logger.info("🏛️ Seeding GENIUS Act controls to compliance_controls table...");
 
   // Transform to compliance_controls table schema
-  const complianceControlRecords = GENIUS_ACT_CONTROLS.map(control => ({
+  const complianceControlRecords = GENIUS_ACT_CONTROLS.map((control) => ({
     controlId: control.id,
     name: control.name,
     description: control.description || null,
@@ -71,13 +80,20 @@ export async function seedGeniusActControlsToComplianceControls() {
     domain: control.domain || null,
     framework: control.framework || "GENIUS Act",
     regulatoryReference: null,
-    severity: control.priority === "critical" ? "critical" : control.priority === "high" ? "high" : "medium",
+    severity:
+      control.priority === "critical"
+        ? "critical"
+        : control.priority === "high"
+          ? "high"
+          : "medium",
     implementationStatus: "not_started",
     evidence: control.evidenceRequired ? JSON.stringify(control.evidenceRequired) : null,
-    notes: control.testingProcedure ? JSON.stringify({
-      testingProcedure: control.testingProcedure,
-      implementationGuidance: control.implementationGuidance,
-    }) : null,
+    notes: control.testingProcedure
+      ? JSON.stringify({
+          testingProcedure: control.testingProcedure,
+          implementationGuidance: control.implementationGuidance,
+        })
+      : null,
   }));
 
   // Insert controls into compliance_controls table in batches
@@ -87,16 +103,26 @@ export async function seedGeniusActControlsToComplianceControls() {
     await db.insert(complianceControls).values(batch).onConflictDoNothing();
   }
 
-  logger.info(`  ✅ Seeded ${complianceControlRecords.length} GENIUS Act controls to compliance_controls table`);
+  logger.info(
+    `  ✅ Seeded ${complianceControlRecords.length} GENIUS Act controls to compliance_controls table`,
+  );
   logger.info(`    Categories:`);
-  logger.info(`      - Reserve Requirements: ${GENIUS_ACT_CONTROL_SUMMARY.reserveRequirements} controls`);
+  logger.info(
+    `      - Reserve Requirements: ${GENIUS_ACT_CONTROL_SUMMARY.reserveRequirements} controls`,
+  );
   logger.info(`      - Issuer Licensing: ${GENIUS_ACT_CONTROL_SUMMARY.issuerLicensing} controls`);
   logger.info(`      - AML/CFT/Sanctions: ${GENIUS_ACT_CONTROL_SUMMARY.amlCftSanctions} controls`);
-  logger.info(`      - Reporting & Disclosure: ${GENIUS_ACT_CONTROL_SUMMARY.reportingDisclosure} controls`);
+  logger.info(
+    `      - Reporting & Disclosure: ${GENIUS_ACT_CONTROL_SUMMARY.reportingDisclosure} controls`,
+  );
   logger.info(`      - Governance: ${GENIUS_ACT_CONTROL_SUMMARY.governance} controls`);
-  logger.info(`      - Capital & Liquidity: ${GENIUS_ACT_CONTROL_SUMMARY.capitalLiquidity} controls`);
+  logger.info(
+    `      - Capital & Liquidity: ${GENIUS_ACT_CONTROL_SUMMARY.capitalLiquidity} controls`,
+  );
   logger.info(`      - Foreign Issuer: ${GENIUS_ACT_CONTROL_SUMMARY.foreignIssuer} controls`);
-  logger.info(`      - Consumer Protection: ${GENIUS_ACT_CONTROL_SUMMARY.consumerProtection} controls`);
+  logger.info(
+    `      - Consumer Protection: ${GENIUS_ACT_CONTROL_SUMMARY.consumerProtection} controls`,
+  );
   logger.info(`    Total: ${GENIUS_ACT_CONTROL_SUMMARY.total} controls`);
 }
 

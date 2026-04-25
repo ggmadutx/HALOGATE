@@ -19,10 +19,7 @@ export class AiImpactAssessmentService implements PredictiveObserver {
       .select()
       .from(aiImpactAssessments)
       .where(
-        and(
-          eq(aiImpactAssessments.id, id),
-          eq(aiImpactAssessments.orgProfileId, orgProfileId)
-        )
+        and(eq(aiImpactAssessments.id, id), eq(aiImpactAssessments.orgProfileId, orgProfileId)),
       )
       .limit(1);
     return assessment;
@@ -30,11 +27,11 @@ export class AiImpactAssessmentService implements PredictiveObserver {
 
   static async createAssessment(data: any) {
     const [assessment] = await db.insert(aiImpactAssessments).values(data).returning();
-    
+
     // Trigger Interconnect Signal (Mission Control: Engineer)
     const service = new AiImpactAssessmentService();
     await service.emitSignal("assessment.created", "AI-GOV-CONTROL", data.orgProfileId);
-    
+
     return assessment;
   }
 
@@ -43,10 +40,7 @@ export class AiImpactAssessmentService implements PredictiveObserver {
       .update(aiImpactAssessments)
       .set({ ...data, updatedAt: new Date() })
       .where(
-        and(
-          eq(aiImpactAssessments.id, id),
-          eq(aiImpactAssessments.orgProfileId, orgProfileId)
-        )
+        and(eq(aiImpactAssessments.id, id), eq(aiImpactAssessments.orgProfileId, orgProfileId)),
       )
       .returning();
 
@@ -55,7 +49,7 @@ export class AiImpactAssessmentService implements PredictiveObserver {
       const service = new AiImpactAssessmentService();
       await service.emitSignal("assessment.updated", "AI-GOV-CONTROL", orgProfileId);
     }
-    
+
     return updated;
   }
 
@@ -63,10 +57,7 @@ export class AiImpactAssessmentService implements PredictiveObserver {
     return db
       .delete(aiImpactAssessments)
       .where(
-        and(
-          eq(aiImpactAssessments.id, id),
-          eq(aiImpactAssessments.orgProfileId, orgProfileId)
-        )
+        and(eq(aiImpactAssessments.id, id), eq(aiImpactAssessments.orgProfileId, orgProfileId)),
       )
       .returning();
   }
@@ -86,7 +77,7 @@ export class AiImpactAssessmentService implements PredictiveObserver {
     const synthesis = await agentLLMService.analyzeFindings({
       agentType: "risk_assessment",
       orgProfileId,
-      orgContext: `AI System: ${assessment.name}, Purpose: ${assessment.purpose}, Industry: ${assessment.industry}, Target Jurisdictions: ${(assessment.jurisdictions as string[] || []).join(", ")}`,
+      orgContext: `AI System: ${assessment.name}, Purpose: ${assessment.purpose}, Industry: ${assessment.industry}, Target Jurisdictions: ${((assessment.jurisdictions as string[]) || []).join(", ")}`,
       findings: [
         {
           id: "CORE_ASSESSMENT",
@@ -95,9 +86,9 @@ export class AiImpactAssessmentService implements PredictiveObserver {
           purpose: assessment.purpose,
           dataTypes: assessment.dataTypesProcessed,
           humanOversight: assessment.humanOversightMeasures,
-          technicalMeasures: assessment.technicalSafeguards
-        }
-      ]
+          technicalMeasures: assessment.technicalSafeguards,
+        },
+      ],
     });
 
     const advice = synthesis.enrichedFindings[0];
@@ -108,21 +99,28 @@ export class AiImpactAssessmentService implements PredictiveObserver {
 
     // Update assessment with AI findings
     const updated = await this.updateAssessment(id, orgProfileId, {
-      status: (advice.suggestedSeverity === "critical" || advice.suggestedSeverity === "high") ? "rejected" : "approved",
+      status:
+        advice.suggestedSeverity === "critical" || advice.suggestedSeverity === "high"
+          ? "rejected"
+          : "approved",
       griotFindings: findings,
       remediationPlan: remediationSteps,
-      lastAssessmentDate: new Date()
+      lastAssessmentDate: new Date(),
     });
 
     // If there are significant findings, publish a remediation event
     if (findings.length > 0) {
-      await crossPortalEventService.publishEvent("ai.assessment.remediation_required", {
-        assessmentId: assessment.id,
-        name: assessment.name,
-        findings,
-        remediationSteps,
-        severity: advice.suggestedSeverity || "medium"
-      }, { targetOrgId: orgProfileId });
+      await crossPortalEventService.publishEvent(
+        "ai.assessment.remediation_required",
+        {
+          assessmentId: assessment.id,
+          name: assessment.name,
+          findings,
+          remediationSteps,
+          severity: advice.suggestedSeverity || "medium",
+        },
+        { targetOrgId: orgProfileId },
+      );
     }
 
     return updated;

@@ -13,59 +13,60 @@ import { sanitizeObject } from "../logging/logSanitizer";
 
 describe("Log sanitizer - PII leakage prevention (SOC 2 CC7.2)", () => {
   describe("string masking via maskPii", () => {
-    const cases: Array<{ name: string; input: string; sensitive: string; expectedToken: string }> = [
-      {
-        name: "email",
-        input: "User contact: jane.doe@example.com",
-        sensitive: "jane.doe@example.com",
-        expectedToken: "[EMAIL]",
-      },
-      {
-        name: "ssn_dashed",
-        input: "SSN 123-45-6789 on file",
-        sensitive: "123-45-6789",
-        expectedToken: "[SSN]",
-      },
-      {
-        name: "credit_card",
-        input: "Card 4111 1111 1111 1111 charged",
-        sensitive: "4111 1111 1111 1111",
-        expectedToken: "[CC]",
-      },
-      {
-        name: "jwt",
-        input: "Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abcDEF123",
-        sensitive: "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abcDEF123",
-        expectedToken: "[JWT]",
-      },
-      {
-        name: "aws_key",
-        input: "Leaked AKIAABCDEFGHIJKLMNOP in config",
-        sensitive: "AKIAABCDEFGHIJKLMNOP",
-        expectedToken: "[AWS_KEY]",
-      },
-      {
-        name: "eth_address",
-        input: "Wallet 0x742d35cc6634c0532925a3b844bc9e7595f0beb1",
-        sensitive: "0x742d35cc6634c0532925a3b844bc9e7595f0beb1",
-        expectedToken: "[ETH_ADDR]",
-      },
-      {
-        name: "postgres_url",
-        // NOTE: email pattern fires first and consumes "admin:secretpw@db.local",
-        // producing "[EMAIL]". The secret is still masked, which is what matters
-        // for CC7.2. We only assert the sensitive substring is gone.
-        input: "DB postgres://admin:secretpw@db.local:5432/app",
-        sensitive: "secretpw",
-        expectedToken: "[",
-      },
-      {
-        name: "bearer",
-        input: "Authorization: Bearer abc.def.ghi",
-        sensitive: "abc.def.ghi",
-        expectedToken: "Bearer [TOKEN]",
-      },
-    ];
+    const cases: Array<{ name: string; input: string; sensitive: string; expectedToken: string }> =
+      [
+        {
+          name: "email",
+          input: "User contact: jane.doe@example.com",
+          sensitive: "jane.doe@example.com",
+          expectedToken: "[EMAIL]",
+        },
+        {
+          name: "ssn_dashed",
+          input: "SSN 123-45-6789 on file",
+          sensitive: "123-45-6789",
+          expectedToken: "[SSN]",
+        },
+        {
+          name: "credit_card",
+          input: "Card 4111 1111 1111 1111 charged",
+          sensitive: "4111 1111 1111 1111",
+          expectedToken: "[CC]",
+        },
+        {
+          name: "jwt",
+          input: "Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abcDEF123",
+          sensitive: "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abcDEF123",
+          expectedToken: "[JWT]",
+        },
+        {
+          name: "aws_key",
+          input: "Leaked AKIAABCDEFGHIJKLMNOP in config",
+          sensitive: "AKIAABCDEFGHIJKLMNOP",
+          expectedToken: "[AWS_KEY]",
+        },
+        {
+          name: "eth_address",
+          input: "Wallet 0x742d35cc6634c0532925a3b844bc9e7595f0beb1",
+          sensitive: "0x742d35cc6634c0532925a3b844bc9e7595f0beb1",
+          expectedToken: "[ETH_ADDR]",
+        },
+        {
+          name: "postgres_url",
+          // NOTE: email pattern fires first and consumes "admin:secretpw@db.local",
+          // producing "[EMAIL]". The secret is still masked, which is what matters
+          // for CC7.2. We only assert the sensitive substring is gone.
+          input: "DB postgres://admin:secretpw@db.local:5432/app",
+          sensitive: "secretpw",
+          expectedToken: "[",
+        },
+        {
+          name: "bearer",
+          input: "Authorization: Bearer abc.def.ghi",
+          sensitive: "abc.def.ghi",
+          expectedToken: "Bearer [TOKEN]",
+        },
+      ];
 
     for (const { name, input, sensitive, expectedToken } of cases) {
       it(`masks ${name}`, () => {
@@ -119,9 +120,7 @@ describe("Log sanitizer - PII leakage prevention (SOC 2 CC7.2)", () => {
 
   describe("sanitizeError - error objects lose their sensitive payload", () => {
     it("strips secrets out of error messages", () => {
-      const err = new Error(
-        "DB connect failed: postgres://admin:supersecret@db.local/app",
-      );
+      const err = new Error("DB connect failed: postgres://admin:supersecret@db.local/app");
       const sanitized = sanitizeError(err) as any;
       const serialized = JSON.stringify(sanitized);
       expect(serialized).not.toContain("supersecret");

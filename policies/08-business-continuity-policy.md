@@ -16,6 +16,7 @@ This policy establishes requirements for maintaining business operations during 
 ## 2. Scope
 
 This policy covers:
+
 - Halogate platform and infrastructure
 - Customer data and services
 - Business operations and communications
@@ -25,37 +26,37 @@ This policy covers:
 
 ### 3.1 Critical Services
 
-| Service | RTO | RPO | Priority |
-|---------|-----|-----|----------|
-| Customer platform access | 4 hours | 1 hour | Critical |
-| Customer data integrity | 1 hour | 15 minutes | Critical |
-| Authentication services | 4 hours | 1 hour | Critical |
-| API services | 4 hours | 1 hour | High |
-| Email communications | 24 hours | 24 hours | Medium |
-| Marketing website | 24 hours | N/A | Low |
+| Service                  | RTO      | RPO        | Priority |
+| ------------------------ | -------- | ---------- | -------- |
+| Customer platform access | 4 hours  | 1 hour     | Critical |
+| Customer data integrity  | 1 hour   | 15 minutes | Critical |
+| Authentication services  | 4 hours  | 1 hour     | Critical |
+| API services             | 4 hours  | 1 hour     | High     |
+| Email communications     | 24 hours | 24 hours   | Medium   |
+| Marketing website        | 24 hours | N/A        | Low      |
 
 **RTO:** Recovery Time Objective (max downtime)  
 **RPO:** Recovery Point Objective (max data loss)
 
 ### 3.2 Dependencies
 
-| Dependency | Service Provided | Mitigation |
-|------------|------------------|------------|
-| Replit | Application hosting | Monitor status, escalation contacts |
-| Neon | Database hosting | Automated backups, point-in-time recovery |
-| OpenAI | AI features | Graceful degradation, queue requests |
-| Resend | Email delivery | Queue emails, alternative SMTP fallback |
+| Dependency | Service Provided    | Mitigation                                |
+| ---------- | ------------------- | ----------------------------------------- |
+| Replit     | Application hosting | Monitor status, escalation contacts       |
+| Neon       | Database hosting    | Automated backups, point-in-time recovery |
+| OpenAI     | AI features         | Graceful degradation, queue requests      |
+| Resend     | Email delivery      | Queue emails, alternative SMTP fallback   |
 
 ## 4. Backup Strategy
 
 ### 4.1 Database Backups
 
-| Backup Type | Frequency | Retention | Location |
-|-------------|-----------|-----------|----------|
-| Automated snapshots | Continuous | 7 days | Provider (Neon) |
-| Point-in-time recovery | Continuous | 7 days | Provider (Neon) |
-| Application backups | Every 6 hours | 90 days | Secure storage |
-| Full exports | Weekly | 1 year | Encrypted archive |
+| Backup Type            | Frequency     | Retention | Location          |
+| ---------------------- | ------------- | --------- | ----------------- |
+| Automated snapshots    | Continuous    | 7 days    | Provider (Neon)   |
+| Point-in-time recovery | Continuous    | 7 days    | Provider (Neon)   |
+| Application backups    | Every 6 hours | 90 days   | Secure storage    |
+| Full exports           | Weekly        | 1 year    | Encrypted archive |
 
 ### 4.2 Backup Verification
 
@@ -75,32 +76,36 @@ This policy covers:
 ### 5.1 Recovery Procedures
 
 **Tier 1: Application Issues**
+
 - Issue: Application errors, performance degradation
 - Response: Rollback deployment, scale resources
 - Timeframe: < 1 hour
 
 **Tier 2: Infrastructure Issues**
+
 - Issue: Hosting provider outage
 - Response: Monitor provider status, customer communication
 - Timeframe: Dependent on provider
 
 **Tier 3: Data Recovery**
+
 - Issue: Data corruption or loss
 - Response: Restore from backups
 - Timeframe: 1-4 hours
 
 **Tier 4: Full Disaster**
+
 - Issue: Complete system failure
 - Response: Rebuild from backups and configuration
 - Timeframe: 4-24 hours
 
 ### 5.2 Recovery Team
 
-| Role | Responsibility | Contact |
-|------|----------------|---------|
-| Incident Commander | Coordination, decisions | Founder/CEO |
-| Technical Lead | System recovery | Senior Developer |
-| Communications | Customer updates | Designated team member |
+| Role               | Responsibility          | Contact                |
+| ------------------ | ----------------------- | ---------------------- |
+| Incident Commander | Coordination, decisions | Founder/CEO            |
+| Technical Lead     | System recovery         | Senior Developer       |
+| Communications     | Customer updates        | Designated team member |
 
 ## 6. Communication Plan
 
@@ -112,16 +117,17 @@ This policy covers:
 
 ### 6.2 Customer Communication
 
-| Situation | Timing | Method |
-|-----------|--------|--------|
+| Situation           | Timing           | Method             |
+| ------------------- | ---------------- | ------------------ |
 | Planned maintenance | 72 hours advance | Email, status page |
-| Unplanned outage | Within 1 hour | Status page, email |
-| Data incident | Within 72 hours | Direct contact |
-| Recovery complete | Immediate | Status page, email |
+| Unplanned outage    | Within 1 hour    | Status page, email |
+| Data incident       | Within 72 hours  | Direct contact     |
+| Recovery complete   | Immediate        | Status page, email |
 
 ### 6.3 Status Page
 
 Maintain status page for real-time updates:
+
 - Service status indicators
 - Incident history
 - Scheduled maintenance
@@ -131,16 +137,17 @@ Maintain status page for real-time updates:
 
 ### 7.1 Test Schedule
 
-| Test Type | Frequency | Scope |
-|-----------|-----------|-------|
-| Backup restoration | Monthly | Random backup |
-| Failover testing | Quarterly | Critical services |
-| Full DR exercise | Annually | Complete recovery |
-| Tabletop exercise | Semi-annually | Team walkthrough |
+| Test Type          | Frequency     | Scope             |
+| ------------------ | ------------- | ----------------- |
+| Backup restoration | Monthly       | Random backup     |
+| Failover testing   | Quarterly     | Critical services |
+| Full DR exercise   | Annually      | Complete recovery |
+| Tabletop exercise  | Semi-annually | Team walkthrough  |
 
 ### 7.2 Test Documentation
 
 Each test documented with:
+
 - Date and participants
 - Scenarios tested
 - Results and findings
@@ -151,12 +158,12 @@ Each test documented with:
 
 ### 8.1 Severity Levels
 
-| Level | Definition | Response |
-|-------|------------|----------|
-| P1 | Platform down, all customers affected | Immediate, all hands |
-| P2 | Major feature down, many customers affected | Within 1 hour |
-| P3 | Minor issue, limited impact | Within 4 hours |
-| P4 | No customer impact | Next business day |
+| Level | Definition                                  | Response             |
+| ----- | ------------------------------------------- | -------------------- |
+| P1    | Platform down, all customers affected       | Immediate, all hands |
+| P2    | Major feature down, many customers affected | Within 1 hour        |
+| P3    | Minor issue, limited impact                 | Within 4 hours       |
+| P4    | No customer impact                          | Next business day    |
 
 ### 8.2 Escalation Path
 
@@ -168,12 +175,12 @@ Each test documented with:
 
 ### 9.1 Provider SLAs
 
-| Provider | SLA | Credits |
-|----------|-----|---------|
-| Replit | Per provider terms | Per provider terms |
-| Neon | 99.95% uptime | Per provider terms |
-| OpenAI | Best effort | N/A |
-| Resend | 99.9% uptime | Per provider terms |
+| Provider | SLA                | Credits            |
+| -------- | ------------------ | ------------------ |
+| Replit   | Per provider terms | Per provider terms |
+| Neon     | 99.95% uptime      | Per provider terms |
+| OpenAI   | Best effort        | N/A                |
+| Resend   | 99.9% uptime       | Per provider terms |
 
 ### 9.2 Vendor Communication
 
@@ -184,6 +191,7 @@ Each test documented with:
 ## 10. Annual Review
 
 Business continuity plan reviewed annually for:
+
 - Changes in business operations
 - New dependencies or services
 - Lessons from incidents or tests
@@ -200,13 +208,14 @@ Business continuity plan reviewed annually for:
 
 **Approval:**
 
-| Role | Name | Date |
-|------|------|------|
+| Role        | Name              | Date      |
+| ----------- | ----------------- | --------- |
 | Founder/CEO | GEOFFREY MADU JR. | 1/10/2026 |
 
 ## Contact
 
 For questions about this policy:
+
 - **Policy Owner:** Founder/CEO
 - **Email:** compliance@halogate.io
 - **Location:** Dallas, Texas 75228
@@ -214,4 +223,4 @@ For questions about this policy:
 
 ---
 
-*Document Control: This policy was generated for Halogate's internal compliance program.*
+_Document Control: This policy was generated for Halogate's internal compliance program._

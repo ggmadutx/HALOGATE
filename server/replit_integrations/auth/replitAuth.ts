@@ -22,10 +22,12 @@ function applyTenantContextFromUser(req: any): void {
   const orgId = u?.orgProfileId || u?.orgId;
   if (!orgId) return;
   try {
-    tenantStorage.enterWith(createTenantContext(orgId, {
-      userId: u?.id || u?.claims?.sub,
-      sessionId: req?.sessionID,
-    }));
+    tenantStorage.enterWith(
+      createTenantContext(orgId, {
+        userId: u?.id || u?.claims?.sub,
+        sessionId: req?.sessionID,
+      }),
+    );
   } catch (err) {
     // enterWith is supported on Node 14+; fail open if not available
     logger.warn("[Auth] Failed to apply tenant context context via enterWith", { error: err });
@@ -45,14 +47,13 @@ const getOidcConfig = memoize(
   async () => {
     const clientId = getClientId();
     if (!clientId) {
-      throw new Error("Client ID not configured. Set AUTH_CLIENT_ID or REPL_ID environment variable.");
+      throw new Error(
+        "Client ID not configured. Set AUTH_CLIENT_ID or REPL_ID environment variable.",
+      );
     }
-    return await client.discovery(
-      new URL(getIssuerUrl()),
-      clientId
-    );
+    return await client.discovery(new URL(getIssuerUrl()), clientId);
   },
-  { maxAge: 3600 * 1000 }
+  { maxAge: 3600 * 1000 },
 );
 
 export function getSession() {
@@ -71,7 +72,7 @@ export function getSession() {
   // No fallback — boot must fail loudly rather than sign sessions with a known constant.
   if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
     throw new Error(
-      "SESSION_SECRET is missing or weak. validateEnvironment() should have caught this — refusing to construct a session with a fallback secret."
+      "SESSION_SECRET is missing or weak. validateEnvironment() should have caught this — refusing to construct a session with a fallback secret.",
     );
   }
   return session({
@@ -83,7 +84,7 @@ export function getSession() {
     cookie: {
       httpOnly: true,
       secure: true,
-      sameSite: 'lax',
+      sameSite: "lax",
       maxAge: idleTimeoutMs, // Session expires 30 min after last request
     },
   });
@@ -91,7 +92,7 @@ export function getSession() {
 
 function updateUserSession(
   user: any,
-  tokens: client.TokenEndpointResponse & client.TokenEndpointResponseHelpers
+  tokens: client.TokenEndpointResponse & client.TokenEndpointResponseHelpers,
 ) {
   user.claims = tokens.claims();
   user.access_token = tokens.access_token;
@@ -136,24 +137,26 @@ export async function setupAuth(app: Express) {
     logger.info("[Auth] OIDC configuration loaded successfully");
   } catch (error) {
     logger.warn("[Auth] OIDC discovery failed - auth will be disabled:", (error as Error).message);
-    logger.warn("[Auth] App will continue without authentication. Public endpoints will still work.");
-    
+    logger.warn(
+      "[Auth] App will continue without authentication. Public endpoints will still work.",
+    );
+
     // Set up stub endpoints that return helpful errors
     app.get("/api/login", (_req, res) => {
-      res.status(503).json({ 
+      res.status(503).json({
         message: "Authentication is not available in this deployment",
-        hint: "Configure Auth0 or deploy on Replit for authentication"
+        hint: "Configure Auth0 or deploy on Replit for authentication",
       });
     });
-    
+
     app.get("/api/callback", (_req, res) => {
       res.redirect("/?auth_error=unavailable");
     });
-    
+
     app.get("/api/logout", (_req, res) => {
       res.redirect("/");
     });
-    
+
     return; // Skip the rest of auth setup
   }
 
@@ -161,18 +164,23 @@ export async function setupAuth(app: Express) {
 
   const verify: VerifyFunction = async (
     tokens: client.TokenEndpointResponse & client.TokenEndpointResponseHelpers,
-    verified: passport.AuthenticateCallback
+    verified: passport.AuthenticateCallback,
   ) => {
     const user: any = {};
     updateUserSession(user, tokens);
     const dbUser = await upsertUser(tokens.claims());
-    
+
     // SECURITY: Block deactivated or suspended users from logging in
-    if (dbUser.status === 'deactivated' || dbUser.status === 'suspended') {
-      verified(new Error('Your account has been deactivated. Please contact your organization administrator.'), undefined);
+    if (dbUser.status === "deactivated" || dbUser.status === "suspended") {
+      verified(
+        new Error(
+          "Your account has been deactivated. Please contact your organization administrator.",
+        ),
+        undefined,
+      );
       return;
     }
-    
+
     // Attach organization and role info to the session user
     user.role = dbUser.role;
     user.orgProfileId = dbUser.orgProfileId;
@@ -180,7 +188,7 @@ export async function setupAuth(app: Express) {
     user.status = dbUser.status;
     user.hasSeenGriotOnboarding = dbUser.hasSeenGriotOnboarding;
     user.lastAuthenticatedAt = Date.now();
-    
+
     verified(null, user);
   };
 
@@ -198,7 +206,7 @@ export async function setupAuth(app: Express) {
           scope: "openid email profile offline_access",
           callbackURL: `https://${domain}/api/callback`,
         },
-        verify
+        verify,
       );
       passport.use(strategy);
       registeredStrategies.add(strategyName);
@@ -230,7 +238,7 @@ export async function setupAuth(app: Express) {
         client.buildEndSessionUrl(config, {
           client_id: getClientId(),
           post_logout_redirect_uri: `${req.protocol}://${req.hostname}`,
-        }).href
+        }).href,
       );
     });
   });
@@ -256,7 +264,7 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const ripSecret = req.header("x-rip-secret");
   const envRipSecret = process.env.RIP_SECRET;
   if (
-    (process.env.RIP_SECRET && ripSecret === process.env.RIP_SECRET) || 
+    (process.env.RIP_SECRET && ripSecret === process.env.RIP_SECRET) ||
     (ripSecret && envRipSecret && ripSecret === envRipSecret)
   ) {
     if (!(req as any).user) {
@@ -265,7 +273,7 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
         role: "admin",
         orgProfileId: "F4R5_VnJ6rP3JqF97g8_k",
         claims: { sub: "burn-in-ghost-admin" },
-        expires_at: Math.floor(Date.now() / 1000) + 86400
+        expires_at: Math.floor(Date.now() / 1000) + 86400,
       };
     }
     (req as any).isAuthenticated = () => true;
@@ -278,14 +286,47 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
       return res.status(401).json({ message: "Unauthorized" });
     }
     const devRole = (req.query?.role as string) || "halogate_admin";
-    const devNames: Record<string, { name: string; firstName: string; lastName: string; email: string }> = {
-      halogate_admin: { name: "Halogate Admin", firstName: "Halogate", lastName: "Admin", email: "admin@halogate.io" },
-      halogate_support: { name: "Halogate Support", firstName: "Halogate", lastName: "Support", email: "support@halogate.io" },
-      reseller: { name: "Partner Manager", firstName: "Partner", lastName: "Manager", email: "partner@halogate.io" },
-      admin: { name: "Org Admin", firstName: "Org", lastName: "Admin", email: "orgadmin@halogate.io" },
-      compliance_officer: { name: "Compliance Officer", firstName: "Compliance", lastName: "Officer", email: "compliance@halogate.io" },
+    const devNames: Record<
+      string,
+      { name: string; firstName: string; lastName: string; email: string }
+    > = {
+      halogate_admin: {
+        name: "Halogate Admin",
+        firstName: "Halogate",
+        lastName: "Admin",
+        email: "admin@halogate.io",
+      },
+      halogate_support: {
+        name: "Halogate Support",
+        firstName: "Halogate",
+        lastName: "Support",
+        email: "support@halogate.io",
+      },
+      reseller: {
+        name: "Partner Manager",
+        firstName: "Partner",
+        lastName: "Manager",
+        email: "partner@halogate.io",
+      },
+      admin: {
+        name: "Org Admin",
+        firstName: "Org",
+        lastName: "Admin",
+        email: "orgadmin@halogate.io",
+      },
+      compliance_officer: {
+        name: "Compliance Officer",
+        firstName: "Compliance",
+        lastName: "Officer",
+        email: "compliance@halogate.io",
+      },
     };
-    const identity = devNames[devRole] || { name: devRole, firstName: devRole, lastName: "User", email: `${devRole}@halogate.io` };
+    const identity = devNames[devRole] || {
+      name: devRole,
+      firstName: devRole,
+      lastName: "User",
+      email: `${devRole}@halogate.io`,
+    };
     try {
       const { upsertUser } = await import("../../storage/userStorage");
       await upsertUser({
@@ -336,7 +377,7 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
         .from(demoAccessLinks)
         .where(eq(demoAccessLinks.id, user.demoLinkId))
         .limit(1);
-      
+
       if (!link || !link.isActive || link.revokedAt) {
         return res.status(401).json({ message: "Demo access has been revoked" });
       }
@@ -350,7 +391,7 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
   // MFA enforcement: MFA is enforced at the Identity Provider (Replit Auth/OIDC) level.
   // The mfa_enabled flag in the database is a compliance record showing MFA enrollment status.
   // Log a warning if an admin user does not have mfa_enabled=true for audit trail purposes.
-  if (user.role === 'admin' || user.role === 'superadmin') {
+  if (user.role === "admin" || user.role === "superadmin") {
     try {
       const { db: authDb } = await import("../../db");
       const { sql: authSql } = await import("drizzle-orm");
@@ -359,11 +400,15 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
       `);
       const mfaRow = (mfaCheck.rows || [])[0] as any;
       if (mfaRow && !mfaRow.mfa_enabled) {
-        logger.warn(`[Auth/MFA] Admin user ${user.claims?.sub} does not have MFA enabled in compliance records. MFA is enforced at IdP level.`);
+        logger.warn(
+          `[Auth/MFA] Admin user ${user.claims?.sub} does not have MFA enabled in compliance records. MFA is enforced at IdP level.`,
+        );
       }
     } catch (_mfaErr) {
       // Non-blocking: MFA check is for audit logging only
-      logger.warn(`[Auth/MFA] Failed to check MFA status for user ${user.claims?.sub}`, { error: _mfaErr });
+      logger.warn(`[Auth/MFA] Failed to check MFA status for user ${user.claims?.sub}`, {
+        error: _mfaErr,
+      });
     }
   }
 

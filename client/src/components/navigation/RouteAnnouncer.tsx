@@ -2,7 +2,7 @@ import * as React from "react";
 import { useLocation } from "wouter";
 
 /**
- * RouteAnnouncer provides a visually hidden aria-live region 
+ * RouteAnnouncer provides a visually hidden aria-live region
  * to announce page changes to screen reader users.
  */
 export function RouteAnnouncer() {
@@ -13,7 +13,7 @@ export function RouteAnnouncer() {
   React.useEffect(() => {
     // Only announce if the location actually changed (ignore query updates if preferred)
     if (location !== prevLocation.current) {
-      // Use document title as the announcement source, 
+      // Use document title as the announcement source,
       // ensuring we capture the most accurate page name.
       // Small timeout to allow usePageTitle hook to update the title first.
       const timer = setTimeout(() => {

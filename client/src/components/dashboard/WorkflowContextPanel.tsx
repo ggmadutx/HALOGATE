@@ -8,12 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
   Select,
   SelectContent,
@@ -21,11 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   ChevronLeft,
   ChevronRight,
@@ -67,16 +58,10 @@ const modeIcons: Record<WorkflowMode, React.ElementType> = {
 export function WorkflowContextPanel() {
   const [location] = useLocation();
   const isMobile = useIsMobile();
-  const {
-    state,
-    setActiveMode,
-    deactivateMode,
-    toggleMinimized,
-    setMinimized,
-  } = useWorkflowMode();
+  const { state, setActiveMode, deactivateMode, toggleMinimized, setMinimized } = useWorkflowMode();
 
   const { mode, config, isActive, isMinimized, serverData, isLoading } = state;
-  
+
   // Track if we've already auto-minimized for this mode activation
   // This prevents re-collapsing when user explicitly expands via FAB
   const hasAutoMinimizedRef = useRef(false);
@@ -109,7 +94,7 @@ export function WorkflowContextPanel() {
   // Minimized state - shows floating button
   if (isMinimized || isMobile) {
     const showSheet = isMobile && !isMinimized;
-    
+
     return (
       <>
         {/* Floating action button - always visible when minimized or on mobile */}
@@ -118,7 +103,8 @@ export function WorkflowContextPanel() {
           className="fixed right-4 bottom-20 md:top-1/2 md:bottom-auto md:-translate-y-1/2 z-50"
         >
           <Tooltip>
-            <TooltipTrigger asChild><Button
+            <TooltipTrigger asChild>
+              <Button
                 size="icon"
                 variant="default"
                 className={cn(
@@ -127,13 +113,15 @@ export function WorkflowContextPanel() {
                   colorClass === "red" && "bg-red-600 hover:bg-red-700",
                   colorClass === "blue" && "bg-blue-600 hover:bg-blue-700",
                   colorClass === "emerald" && "bg-emerald-600 hover:bg-emerald-700",
-                  colorClass === "amber" && "bg-amber-600 hover:bg-amber-700"
+                  colorClass === "amber" && "bg-amber-600 hover:bg-amber-700",
                 )}
                 onClick={toggleMinimized}
                 data-testid="workflow-panel-expand"
-               aria-label="Action">
+                aria-label="Action"
+              >
                 <ModeIcon className="h-5 w-5 text-white" />
-              </Button></TooltipTrigger>
+              </Button>
+            </TooltipTrigger>
             <TooltipContent side="left">
               <p>{config.label}</p>
               <p className="text-xs text-muted-foreground">Click to expand</p>
@@ -154,7 +142,7 @@ export function WorkflowContextPanel() {
                       colorClass === "red" && "text-red-600",
                       colorClass === "blue" && "text-blue-600",
                       colorClass === "emerald" && "text-emerald-600",
-                      colorClass === "amber" && "text-amber-600"
+                      colorClass === "amber" && "text-amber-600",
                     )}
                   />
                   {config.label}
@@ -187,7 +175,7 @@ export function WorkflowContextPanel() {
         colorClass === "red" && "border-red-300 dark:border-red-700",
         colorClass === "blue" && "border-blue-300 dark:border-blue-700",
         colorClass === "emerald" && "border-emerald-300 dark:border-emerald-700",
-        colorClass === "amber" && "border-amber-300 dark:border-amber-700"
+        colorClass === "amber" && "border-amber-300 dark:border-amber-700",
       )}
     >
       <div
@@ -197,7 +185,7 @@ export function WorkflowContextPanel() {
           colorClass === "red" && "bg-red-50 dark:bg-red-950",
           colorClass === "blue" && "bg-blue-50 dark:bg-blue-950",
           colorClass === "emerald" && "bg-emerald-50 dark:bg-emerald-950",
-          colorClass === "amber" && "bg-amber-50 dark:bg-amber-950"
+          colorClass === "amber" && "bg-amber-50 dark:bg-amber-950",
         )}
       >
         <div className="flex items-center gap-2">
@@ -208,7 +196,7 @@ export function WorkflowContextPanel() {
               colorClass === "red" && "text-red-600",
               colorClass === "blue" && "text-blue-600",
               colorClass === "emerald" && "text-emerald-600",
-              colorClass === "amber" && "text-amber-600"
+              colorClass === "amber" && "text-amber-600",
             )}
           />
           <span className="font-semibold text-sm">{config.label}</span>
@@ -220,7 +208,8 @@ export function WorkflowContextPanel() {
             className="h-7 w-7"
             onClick={toggleMinimized}
             data-testid="workflow-panel-minimize"
-           aria-label="Next">
+            aria-label="Next"
+          >
             <ChevronRight className="h-4 w-4" />
           </Button>
           <Button
@@ -229,7 +218,8 @@ export function WorkflowContextPanel() {
             className="h-7 w-7"
             onClick={deactivateMode}
             data-testid="workflow-panel-close"
-           aria-label="Close">
+            aria-label="Close"
+          >
             <X className="h-4 w-4" />
           </Button>
         </div>
@@ -252,7 +242,7 @@ export function WorkflowContextPanel() {
 // Extracted panel content component for reuse
 interface WorkflowPanelContentProps {
   mode: WorkflowMode;
-  config: typeof WORKFLOW_MODES[WorkflowMode];
+  config: (typeof WORKFLOW_MODES)[WorkflowMode];
   colorClass: string;
   serverData: WorkflowServerData | null;
   isLoading: boolean;
@@ -300,7 +290,8 @@ function WorkflowPanelContent({
                 size="sm"
                 className="w-full justify-start gap-2"
                 data-testid={`workflow-quick-link-${link.url.replace("/", "")}`}
-              ><Link href={link.url}>
+              >
+                <Link href={link.url}>
                   <LinkIcon className="h-4 w-4" />
                   {link.label}
                   {isCurrentPage && (
@@ -308,7 +299,8 @@ function WorkflowPanelContent({
                       Current
                     </Badge>
                   )}
-                </Link></Button>
+                </Link>
+              </Button>
             );
           })}
         </div>
@@ -434,16 +426,16 @@ function IncidentResponseContent({ data }: { data?: WorkflowServerData["incident
       {data?.incidentId && (
         <div className="flex items-center justify-between">
           <span className="text-sm text-muted-foreground">Incident ID</span>
-          <Badge variant="outline" className="font-mono">{data.incidentId}</Badge>
+          <Badge variant="outline" className="font-mono">
+            {data.incidentId}
+          </Badge>
         </div>
       )}
 
       {data?.severity && (
         <div className="flex items-center justify-between">
           <span className="text-sm text-muted-foreground">Severity</span>
-          <Badge className={severityColors[data.severity]}>
-            {data.severity.toUpperCase()}
-          </Badge>
+          <Badge className={severityColors[data.severity]}>{data.severity.toUpperCase()}</Badge>
         </div>
       )}
 
@@ -467,7 +459,9 @@ function IncidentResponseContent({ data }: { data?: WorkflowServerData["incident
       {data?.status && (
         <div className="flex items-center gap-2 p-2 bg-red-50 dark:bg-red-950 rounded-lg">
           <AlertTriangle className="h-4 w-4 text-red-600" />
-          <span className="text-sm">Status: <strong>{data.status}</strong></span>
+          <span className="text-sm">
+            Status: <strong>{data.status}</strong>
+          </span>
         </div>
       )}
     </div>
@@ -578,10 +572,7 @@ export function WorkflowModeActivator() {
 
   return (
     <Select onValueChange={(v) => setActiveMode(v as WorkflowMode)}>
-      <SelectTrigger
-        className="w-48"
-        data-testid="workflow-mode-activator"
-      >
+      <SelectTrigger className="w-48" data-testid="workflow-mode-activator">
         <SelectValue placeholder="Activate Workflow Mode" />
       </SelectTrigger>
       <SelectContent>

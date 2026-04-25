@@ -47,7 +47,7 @@ export class ErrorBoundary extends Component<Props, State> {
       const reportKey = "halogate_error_report_last";
       const lastReport = sessionStorage.getItem(reportKey);
       const now = Date.now();
-      
+
       // Throttle reports to once every 10 seconds to prevent DDoS loops
       if (!lastReport || now - parseInt(lastReport, 10) > 10000) {
         sessionStorage.setItem(reportKey, now.toString());
@@ -118,9 +118,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 </div>
                 <div>
                   <CardTitle>Something went wrong</CardTitle>
-                  <CardDescription>
-                    We encountered an unexpected error
-                  </CardDescription>
+                  <CardDescription>We encountered an unexpected error</CardDescription>
                 </div>
               </div>
             </CardHeader>

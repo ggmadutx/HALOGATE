@@ -4,12 +4,15 @@ import { eq } from "drizzle-orm";
 import { logger } from "../logger";
 
 export async function seedRiskAssessmentData(orgProfileId: string): Promise<void> {
-  const existingRisks = await db.select({ id: riskRegister.id })
+  const existingRisks = await db
+    .select({ id: riskRegister.id })
     .from(riskRegister)
     .where(eq(riskRegister.orgProfileId, orgProfileId));
 
   if (existingRisks.length > 0) {
-    logger.info(`[RiskAssessmentSeed] Data already exists for org ${orgProfileId} (${existingRisks.length} risks). Skipping.`);
+    logger.info(
+      `[RiskAssessmentSeed] Data already exists for org ${orgProfileId} (${existingRisks.length} risks). Skipping.`,
+    );
     return;
   }
 
@@ -24,7 +27,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
     {
       orgProfileId,
       title: "Private Key Compromise",
-      description: "Unauthorized access to private keys used for signing blockchain transactions, leading to asset theft or unauthorized operations.",
+      description:
+        "Unauthorized access to private keys used for signing blockchain transactions, leading to asset theft or unauthorized operations.",
       assetOrProcess: "Key Management System",
       threatSource: "External Attacker / Insider Threat",
       vulnerability: "Insufficient key storage controls, lack of HSM usage",
@@ -33,7 +37,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
       impact: 5,
       inherentRiskScore: 20,
       treatmentOption: "mitigate",
-      treatmentPlan: "Implement HSM-backed key storage, enforce multi-signature requirements, enable real-time key usage monitoring.",
+      treatmentPlan:
+        "Implement HSM-backed key storage, enforce multi-signature requirements, enable real-time key usage monitoring.",
       treatmentOwner: "CISO",
       treatmentDueDate: sixtyDaysFromNow,
       treatmentStatus: "in_progress",
@@ -48,7 +53,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
     {
       orgProfileId,
       title: "Smart Contract Exploit",
-      description: "Vulnerabilities in deployed smart contracts exploited by malicious actors, resulting in fund loss or protocol manipulation.",
+      description:
+        "Vulnerabilities in deployed smart contracts exploited by malicious actors, resulting in fund loss or protocol manipulation.",
       assetOrProcess: "Smart Contract Infrastructure",
       threatSource: "External Attacker",
       vulnerability: "Unaudited or insufficiently tested smart contract code",
@@ -57,7 +63,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
       impact: 5,
       inherentRiskScore: 15,
       treatmentOption: "mitigate",
-      treatmentPlan: "Mandatory third-party audit before deployment, implement formal verification, establish bug bounty program.",
+      treatmentPlan:
+        "Mandatory third-party audit before deployment, implement formal verification, establish bug bounty program.",
       treatmentOwner: "Head of Engineering",
       treatmentDueDate: ninetyDaysFromNow,
       treatmentStatus: "planned",
@@ -72,7 +79,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
     {
       orgProfileId,
       title: "Regulatory Non-Compliance (MiCA)",
-      description: "Failure to comply with EU Markets in Crypto-Assets regulation, resulting in fines, operational restrictions, or license revocation.",
+      description:
+        "Failure to comply with EU Markets in Crypto-Assets regulation, resulting in fines, operational restrictions, or license revocation.",
       assetOrProcess: "Compliance Program",
       threatSource: "Regulatory Authority",
       vulnerability: "Incomplete MiCA compliance framework and reporting capabilities",
@@ -81,7 +89,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
       impact: 4,
       inherentRiskScore: 12,
       treatmentOption: "mitigate",
-      treatmentPlan: "Engage external legal counsel for MiCA gap analysis, implement automated regulatory reporting, train compliance team.",
+      treatmentPlan:
+        "Engage external legal counsel for MiCA gap analysis, implement automated regulatory reporting, train compliance team.",
       treatmentOwner: "Chief Compliance Officer",
       treatmentDueDate: ninetyDaysFromNow,
       treatmentStatus: "in_progress",
@@ -96,7 +105,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
     {
       orgProfileId,
       title: "Third-Party Custody Failure",
-      description: "Custodian provider experiences security breach, insolvency, or operational failure, jeopardizing held digital assets.",
+      description:
+        "Custodian provider experiences security breach, insolvency, or operational failure, jeopardizing held digital assets.",
       assetOrProcess: "Digital Asset Custody",
       threatSource: "Third-Party Service Provider",
       vulnerability: "Over-reliance on single custodian without diversification",
@@ -105,7 +115,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
       impact: 5,
       inherentRiskScore: 10,
       treatmentOption: "transfer",
-      treatmentPlan: "Diversify across multiple licensed custodians, maintain insurance coverage, implement proof-of-reserves monitoring.",
+      treatmentPlan:
+        "Diversify across multiple licensed custodians, maintain insurance coverage, implement proof-of-reserves monitoring.",
       treatmentOwner: "CFO",
       treatmentDueDate: sixtyDaysFromNow,
       treatmentStatus: "in_progress",
@@ -120,7 +131,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
     {
       orgProfileId,
       title: "Data Breach via API Vulnerability",
-      description: "Exploitation of API endpoints exposing customer PII, wallet addresses, or transaction history to unauthorized parties.",
+      description:
+        "Exploitation of API endpoints exposing customer PII, wallet addresses, or transaction history to unauthorized parties.",
       assetOrProcess: "API Gateway",
       threatSource: "External Attacker",
       vulnerability: "Insufficient input validation, missing rate limiting, broken access controls",
@@ -129,7 +141,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
       impact: 4,
       inherentRiskScore: 16,
       treatmentOption: "mitigate",
-      treatmentPlan: "Deploy WAF, implement API rate limiting, conduct quarterly penetration testing, enforce OAuth 2.0 with PKCE.",
+      treatmentPlan:
+        "Deploy WAF, implement API rate limiting, conduct quarterly penetration testing, enforce OAuth 2.0 with PKCE.",
       treatmentOwner: "CISO",
       treatmentDueDate: sixtyDaysFromNow,
       treatmentStatus: "in_progress",
@@ -144,7 +157,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
     {
       orgProfileId,
       title: "Blockchain Fork Impact",
-      description: "Network hard fork or chain reorganization causes transaction inconsistencies, replay attacks, or asset duplication issues.",
+      description:
+        "Network hard fork or chain reorganization causes transaction inconsistencies, replay attacks, or asset duplication issues.",
       assetOrProcess: "Blockchain Integration Layer",
       threatSource: "Network Event",
       vulnerability: "Insufficient fork detection and handling mechanisms",
@@ -153,13 +167,15 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
       impact: 3,
       inherentRiskScore: 6,
       treatmentOption: "accept",
-      treatmentPlan: "Monitor chain health indicators, implement replay protection, maintain fork response playbook.",
+      treatmentPlan:
+        "Monitor chain health indicators, implement replay protection, maintain fork response playbook.",
       treatmentOwner: "Head of Engineering",
       treatmentStatus: "completed",
       riskAccepted: true,
       acceptedBy: "CTO",
       acceptedAt: thirtyDaysAgo,
-      acceptanceCriteria: "Residual risk within tolerance; fork events are infrequent and managed via existing monitoring.",
+      acceptanceCriteria:
+        "Residual risk within tolerance; fork events are infrequent and managed via existing monitoring.",
       isoControlRef: "A.8.16",
       reviewFrequency: "semi-annual",
       lastReviewedAt: thirtyDaysAgo,
@@ -168,7 +184,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
     {
       orgProfileId,
       title: "AML/KYC Process Failure",
-      description: "Deficiencies in anti-money laundering and know-your-customer processes leading to regulatory sanctions or facilitating illicit activity.",
+      description:
+        "Deficiencies in anti-money laundering and know-your-customer processes leading to regulatory sanctions or facilitating illicit activity.",
       assetOrProcess: "Customer Onboarding",
       threatSource: "Regulatory Authority / Criminal Actors",
       vulnerability: "Manual KYC processes with insufficient screening coverage",
@@ -177,7 +194,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
       impact: 5,
       inherentRiskScore: 15,
       treatmentOption: "mitigate",
-      treatmentPlan: "Integrate automated identity verification (IDV) provider, implement transaction monitoring with ML-based anomaly detection.",
+      treatmentPlan:
+        "Integrate automated identity verification (IDV) provider, implement transaction monitoring with ML-based anomaly detection.",
       treatmentOwner: "MLRO",
       treatmentDueDate: sixtyDaysFromNow,
       treatmentStatus: "in_progress",
@@ -192,7 +210,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
     {
       orgProfileId,
       title: "DeFi Protocol Integration Risk",
-      description: "Integration with third-party DeFi protocols introduces cascading risk from protocol exploits, liquidity crises, or oracle manipulation.",
+      description:
+        "Integration with third-party DeFi protocols introduces cascading risk from protocol exploits, liquidity crises, or oracle manipulation.",
       assetOrProcess: "DeFi Integration Layer",
       threatSource: "External Protocol Vulnerability",
       vulnerability: "Lack of protocol risk assessment framework and circuit breakers",
@@ -201,7 +220,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
       impact: 4,
       inherentRiskScore: 12,
       treatmentOption: "avoid",
-      treatmentPlan: "Restrict integration to audited, top-tier protocols only. Implement exposure limits and automated circuit breakers.",
+      treatmentPlan:
+        "Restrict integration to audited, top-tier protocols only. Implement exposure limits and automated circuit breakers.",
       treatmentOwner: "Head of Risk",
       treatmentDueDate: ninetyDaysFromNow,
       treatmentStatus: "planned",
@@ -216,7 +236,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
     {
       orgProfileId,
       title: "Reputational Damage from Security Incident",
-      description: "Public disclosure of a security breach or data leak erodes customer trust, impacts partnerships, and reduces market confidence.",
+      description:
+        "Public disclosure of a security breach or data leak erodes customer trust, impacts partnerships, and reduces market confidence.",
       assetOrProcess: "Brand & Public Relations",
       threatSource: "Media / Social Media",
       vulnerability: "Inadequate incident communication plan and PR response capabilities",
@@ -225,7 +246,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
       impact: 4,
       inherentRiskScore: 8,
       treatmentOption: "mitigate",
-      treatmentPlan: "Develop crisis communication playbook, establish media response team, conduct tabletop exercises for public-facing incidents.",
+      treatmentPlan:
+        "Develop crisis communication playbook, establish media response team, conduct tabletop exercises for public-facing incidents.",
       treatmentOwner: "Head of Communications",
       treatmentDueDate: ninetyDaysFromNow,
       treatmentStatus: "planned",
@@ -240,7 +262,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
     {
       orgProfileId,
       title: "Insider Trading with Non-Public Blockchain Data",
-      description: "Employees with access to unconfirmed transaction data or token listing information engage in front-running or insider trading.",
+      description:
+        "Employees with access to unconfirmed transaction data or token listing information engage in front-running or insider trading.",
       assetOrProcess: "Trading Operations",
       threatSource: "Insider Threat",
       vulnerability: "Insufficient information barriers and trading surveillance",
@@ -249,7 +272,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
       impact: 5,
       inherentRiskScore: 10,
       treatmentOption: "mitigate",
-      treatmentPlan: "Implement Chinese walls, mandatory trade pre-clearance, deploy employee trading monitoring system.",
+      treatmentPlan:
+        "Implement Chinese walls, mandatory trade pre-clearance, deploy employee trading monitoring system.",
       treatmentOwner: "Chief Compliance Officer",
       treatmentDueDate: sixtyDaysFromNow,
       treatmentStatus: "in_progress",
@@ -264,7 +288,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
     {
       orgProfileId,
       title: "Cloud Infrastructure Misconfiguration",
-      description: "Misconfigured cloud resources (S3 buckets, security groups, IAM policies) expose sensitive data or enable unauthorized access.",
+      description:
+        "Misconfigured cloud resources (S3 buckets, security groups, IAM policies) expose sensitive data or enable unauthorized access.",
       assetOrProcess: "Cloud Infrastructure (AWS)",
       threatSource: "Human Error / Configuration Drift",
       vulnerability: "Lack of infrastructure-as-code enforcement and drift detection",
@@ -273,7 +298,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
       impact: 3,
       inherentRiskScore: 9,
       treatmentOption: "mitigate",
-      treatmentPlan: "Enforce Terraform/IaC for all deployments, deploy CSPM tool, conduct monthly configuration audits.",
+      treatmentPlan:
+        "Enforce Terraform/IaC for all deployments, deploy CSPM tool, conduct monthly configuration audits.",
       treatmentOwner: "DevOps Lead",
       treatmentDueDate: sixtyDaysFromNow,
       treatmentStatus: "in_progress",
@@ -288,7 +314,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
     {
       orgProfileId,
       title: "Sanctions Screening Evasion",
-      description: "Failure to detect sanctioned wallet addresses or entities, exposing the organization to OFAC/EU sanctions violations.",
+      description:
+        "Failure to detect sanctioned wallet addresses or entities, exposing the organization to OFAC/EU sanctions violations.",
       assetOrProcess: "Transaction Monitoring",
       threatSource: "Sanctioned Entity",
       vulnerability: "Incomplete sanctions list coverage and delayed screening updates",
@@ -297,7 +324,8 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
       impact: 5,
       inherentRiskScore: 10,
       treatmentOption: "mitigate",
-      treatmentPlan: "Integrate real-time blockchain analytics provider (Chainalysis/Elliptic), automate wallet screening on every transaction.",
+      treatmentPlan:
+        "Integrate real-time blockchain analytics provider (Chainalysis/Elliptic), automate wallet screening on every transaction.",
       treatmentOwner: "MLRO",
       treatmentDueDate: sixtyDaysFromNow,
       treatmentStatus: "planned",
@@ -314,7 +342,9 @@ export async function seedRiskAssessmentData(orgProfileId: string): Promise<void
   await db.insert(riskRegister).values(riskData);
   logger.info(`[RiskAssessmentSeed] Inserted ${riskData.length} risk register entries.`);
 
-  logger.info(`[RiskAssessmentSeed] Completed seeding risk assessment data for org ${orgProfileId}.`);
+  logger.info(
+    `[RiskAssessmentSeed] Completed seeding risk assessment data for org ${orgProfileId}.`,
+  );
 }
 
 export async function seedRiskAssessment(): Promise<void> {

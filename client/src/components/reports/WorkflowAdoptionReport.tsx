@@ -79,9 +79,24 @@ interface AdoptionSummary {
     underutilizedMode: string;
   };
   trends: {
-    last30Days: Array<{ mode: string; adoptionRate: number; avgSessionsPerClient: number; avgMinutesPerSession: number }>;
-    last60Days: Array<{ mode: string; adoptionRate: number; avgSessionsPerClient: number; avgMinutesPerSession: number }>;
-    last90Days: Array<{ mode: string; adoptionRate: number; avgSessionsPerClient: number; avgMinutesPerSession: number }>;
+    last30Days: Array<{
+      mode: string;
+      adoptionRate: number;
+      avgSessionsPerClient: number;
+      avgMinutesPerSession: number;
+    }>;
+    last60Days: Array<{
+      mode: string;
+      adoptionRate: number;
+      avgSessionsPerClient: number;
+      avgMinutesPerSession: number;
+    }>;
+    last90Days: Array<{
+      mode: string;
+      adoptionRate: number;
+      avgSessionsPerClient: number;
+      avgMinutesPerSession: number;
+    }>;
   };
   featureRecommendations: Array<{ mode: string; message: string; priority: string }>;
 }
@@ -114,11 +129,32 @@ function formatDuration(minutes: number): string {
 function getPriorityBadge(priority: string) {
   switch (priority) {
     case "high":
-      return <Badge className="bg-destructive/20 text-destructive" data-testid="badge-priority-high"><AlertTriangle className="h-3 w-3 mr-1" />High Priority</Badge>;
+      return (
+        <Badge className="bg-destructive/20 text-destructive" data-testid="badge-priority-high">
+          <AlertTriangle className="h-3 w-3 mr-1" />
+          High Priority
+        </Badge>
+      );
     case "medium":
-      return <Badge className="bg-amber-500/20 text-amber-600 dark:text-amber-400" data-testid="badge-priority-medium"><Info className="h-3 w-3 mr-1" />Medium</Badge>;
+      return (
+        <Badge
+          className="bg-amber-500/20 text-amber-600 dark:text-amber-400"
+          data-testid="badge-priority-medium"
+        >
+          <Info className="h-3 w-3 mr-1" />
+          Medium
+        </Badge>
+      );
     default:
-      return <Badge className="bg-blue-500/20 text-blue-600 dark:text-blue-400" data-testid="badge-priority-info"><CheckCircle2 className="h-3 w-3 mr-1" />Info</Badge>;
+      return (
+        <Badge
+          className="bg-blue-500/20 text-blue-600 dark:text-blue-400"
+          data-testid="badge-priority-info"
+        >
+          <CheckCircle2 className="h-3 w-3 mr-1" />
+          Info
+        </Badge>
+      );
   }
 }
 
@@ -153,9 +189,10 @@ export function WorkflowAdoptionReport() {
 
   const isLoading = usageLoading || summaryLoading;
 
-  const trendData = summaryData?.trends?.[`last${timePeriod}Days` as keyof typeof summaryData.trends] || [];
+  const trendData =
+    summaryData?.trends?.[`last${timePeriod}Days` as keyof typeof summaryData.trends] || [];
 
-  const chartData = (usageData?.aggregatedByMode ?? []).map(m => ({
+  const chartData = (usageData?.aggregatedByMode ?? []).map((m) => ({
     mode: modeLabels[m.mode] || m.mode,
     sessions: m.totalSessions,
     clients: m.clientsUsing,
@@ -163,25 +200,33 @@ export function WorkflowAdoptionReport() {
     fill: modeColors[m.mode] || "#6B7280",
   }));
 
-  const pieData = (usageData?.aggregatedByMode ?? []).map(m => ({
+  const pieData = (usageData?.aggregatedByMode ?? []).map((m) => ({
     name: modeLabels[m.mode] || m.mode,
     value: m.clientsUsing,
   }));
 
-  const clientTableData = (usageData?.clientUsage ?? []).map(client => {
-    const totalSessions = Object.values(client.usageByMode).reduce((sum, m) => sum + m.count, 0);
-    const totalMinutes = Object.values(client.usageByMode).reduce((sum, m) => sum + m.totalMinutes, 0);
-    const modesUsed = Object.values(client.usageByMode).filter(m => m.count > 0).length;
-    const utilizationScore = Math.round((modesUsed / 5) * 40 + Math.min((totalMinutes / 1000), 1) * 60);
-    return {
-      orgId: client.orgId,
-      totalSessions,
-      totalMinutes,
-      modesUsed,
-      utilizationScore,
-      topMode: Object.entries(client.usageByMode).sort((a, b) => b[1].count - a[1].count)[0]?.[0] || "none",
-    };
-  }) || [];
+  const clientTableData =
+    (usageData?.clientUsage ?? []).map((client) => {
+      const totalSessions = Object.values(client.usageByMode).reduce((sum, m) => sum + m.count, 0);
+      const totalMinutes = Object.values(client.usageByMode).reduce(
+        (sum, m) => sum + m.totalMinutes,
+        0,
+      );
+      const modesUsed = Object.values(client.usageByMode).filter((m) => m.count > 0).length;
+      const utilizationScore = Math.round(
+        (modesUsed / 5) * 40 + Math.min(totalMinutes / 1000, 1) * 60,
+      );
+      return {
+        orgId: client.orgId,
+        totalSessions,
+        totalMinutes,
+        modesUsed,
+        utilizationScore,
+        topMode:
+          Object.entries(client.usageByMode).sort((a, b) => b[1].count - a[1].count)[0]?.[0] ||
+          "none",
+      };
+    }) || [];
 
   if (isLoading) {
     return (
@@ -259,7 +304,9 @@ export function WorkflowAdoptionReport() {
                 <Target className="h-5 w-5 text-amber-500" />
               </div>
               <div>
-                <p className={`text-2xl font-bold ${getUtilizationColor(summaryData?.overallStats.avgUtilizationScore || 0)}`}>
+                <p
+                  className={`text-2xl font-bold ${getUtilizationColor(summaryData?.overallStats.avgUtilizationScore || 0)}`}
+                >
                   {summaryData?.overallStats.avgUtilizationScore || 0}%
                 </p>
                 <p className="text-sm text-muted-foreground">Avg Utilization</p>
@@ -275,7 +322,9 @@ export function WorkflowAdoptionReport() {
                 <Zap className="h-5 w-5 text-purple-500" />
               </div>
               <div>
-                <p className="text-2xl font-bold capitalize">{summaryData?.overallStats.topMode || "N/A"}</p>
+                <p className="text-2xl font-bold capitalize">
+                  {summaryData?.overallStats.topMode || "N/A"}
+                </p>
                 <p className="text-sm text-muted-foreground">Most Used Mode</p>
               </div>
             </div>
@@ -299,13 +348,16 @@ export function WorkflowAdoptionReport() {
                   <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
                   <XAxis type="number" />
                   <YAxis dataKey="mode" type="category" width={100} />
-                  <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: "hsl(var(--card))", 
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "hsl(var(--card))",
                       border: "1px solid hsl(var(--border))",
-                      borderRadius: "8px"
+                      borderRadius: "8px",
                     }}
-                    formatter={(value: number, name: string) => [value, name === "clients" ? "Clients" : "Sessions"]}
+                    formatter={(value: number, name: string) => [
+                      value,
+                      name === "clients" ? "Clients" : "Sessions",
+                    ]}
                   />
                   <Bar dataKey="clients" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
                 </BarChart>
@@ -338,14 +390,17 @@ export function WorkflowAdoptionReport() {
                     labelLine={false}
                   >
                     {pieData.map((_, index) => (
-                      <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                      <Cell
+                        key={`cell-${index}`}
+                        fill={CHART_COLORS[index % CHART_COLORS.length]}
+                      />
                     ))}
                   </Pie>
-                  <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: "hsl(var(--card))", 
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "hsl(var(--card))",
                       border: "1px solid hsl(var(--border))",
-                      borderRadius: "8px"
+                      borderRadius: "8px",
                     }}
                   />
                 </PieChart>
@@ -370,19 +425,19 @@ export function WorkflowAdoptionReport() {
                 <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
                 <XAxis dataKey="mode" tickFormatter={(v) => modeLabels[v] || v} />
                 <YAxis domain={[0, 100]} tickFormatter={(v) => `${v}%`} />
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: "hsl(var(--card))", 
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "hsl(var(--card))",
                     border: "1px solid hsl(var(--border))",
-                    borderRadius: "8px"
+                    borderRadius: "8px",
                   }}
                   formatter={(value: number) => [`${value}%`, "Adoption Rate"]}
                 />
                 <Legend />
-                <Line 
-                  type="monotone" 
-                  dataKey="adoptionRate" 
-                  stroke="hsl(var(--primary))" 
+                <Line
+                  type="monotone"
+                  dataKey="adoptionRate"
+                  stroke="hsl(var(--primary))"
                   strokeWidth={2}
                   dot={{ fill: "hsl(var(--primary))" }}
                   name="Adoption Rate"
@@ -404,7 +459,11 @@ export function WorkflowAdoptionReport() {
         <CardContent>
           <div className="space-y-3">
             {summaryData?.featureRecommendations.map((rec, i) => (
-              <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-muted/50" data-testid={`recommendation-${i}`}>
+              <div
+                key={i}
+                className="flex items-start gap-3 p-3 rounded-lg bg-muted/50"
+                data-testid={`recommendation-${i}`}
+              >
                 {getPriorityBadge(rec.priority)}
                 <div className="flex-1">
                   <p className="font-medium capitalize">{modeLabels[rec.mode] || rec.mode} Mode</p>
@@ -448,9 +507,9 @@ export function WorkflowAdoptionReport() {
                   clientTableData.slice(0, 10).map((client) => (
                     <TableRow key={client.orgId} data-testid={`row-client-${client.orgId}`}>
                       <TableCell className="font-medium">
-                        <Button 
-                          variant="link" 
-                          className="p-0 h-auto" 
+                        <Button
+                          variant="link"
+                          className="p-0 h-auto"
                           onClick={() => setSelectedClient(client.orgId)}
                           data-testid={`button-view-client-${client.orgId}`}
                         >
@@ -465,8 +524,11 @@ export function WorkflowAdoptionReport() {
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <Badge 
-                          style={{ backgroundColor: `${modeColors[client.topMode] || "#6B7280"}20`, color: modeColors[client.topMode] || "#6B7280" }}
+                        <Badge
+                          style={{
+                            backgroundColor: `${modeColors[client.topMode] || "#6B7280"}20`,
+                            color: modeColors[client.topMode] || "#6B7280",
+                          }}
                           data-testid={`badge-top-mode-${client.orgId}`}
                         >
                           {modeLabels[client.topMode] || client.topMode}
@@ -474,11 +536,10 @@ export function WorkflowAdoptionReport() {
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          <Progress 
-                            value={client.utilizationScore} 
-                            className="w-16 h-2"
-                          />
-                          <span className={`text-sm font-medium ${getUtilizationColor(client.utilizationScore)}`}>
+                          <Progress value={client.utilizationScore} className="w-16 h-2" />
+                          <span
+                            className={`text-sm font-medium ${getUtilizationColor(client.utilizationScore)}`}
+                          >
                             {client.utilizationScore}%
                           </span>
                         </div>

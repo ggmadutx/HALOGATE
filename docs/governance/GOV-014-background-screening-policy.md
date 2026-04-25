@@ -1,15 +1,15 @@
 # Background Screening Policy
 
-| Field | Detail |
-|---|---|
-| **Document ID** | GOV-014 |
-| **Version** | 1.0 |
-| **Classification** | Internal |
-| **Effective Date** | February 6, 2026 |
-| **Next Review Date** | February 6, 2027 |
-| **Author** | CEO / Founder |
-| **Approver** | CEO / Founder |
-| **Owner** | CEO / Founder |
+| Field                         | Detail            |
+| ----------------------------- | ----------------- |
+| **Document ID**               | GOV-014           |
+| **Version**                   | 1.0               |
+| **Classification**            | Internal          |
+| **Effective Date**            | February 6, 2026  |
+| **Next Review Date**          | February 6, 2027  |
+| **Author**                    | CEO / Founder     |
+| **Approver**                  | CEO / Founder     |
+| **Owner**                     | CEO / Founder     |
 | **ISO 27001:2022 References** | A.6.1 (Screening) |
 
 ---
@@ -60,13 +60,13 @@ Halogate applies three levels of background screening based on the sensitivity o
 
 **Applies to:** All personnel, regardless of role.
 
-| Check | Description |
-|---|---|
-| Identity Verification | Verification of government-issued photo identification |
-| Right to Work | Confirmation of legal authorization to work in the applicable jurisdiction |
-| Reference Checks | Minimum of two (2) professional references from previous employers or professional contacts |
-| Education Verification | Confirmation of highest claimed educational qualification |
-| Employment History | Verification of employment for the most recent five (5) years |
+| Check                  | Description                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| Identity Verification  | Verification of government-issued photo identification                                      |
+| Right to Work          | Confirmation of legal authorization to work in the applicable jurisdiction                  |
+| Reference Checks       | Minimum of two (2) professional references from previous employers or professional contacts |
+| Education Verification | Confirmation of highest claimed educational qualification                                   |
+| Employment History     | Verification of employment for the most recent five (5) years                               |
 
 ### 4.2 Elevated Screening
 
@@ -74,11 +74,11 @@ Halogate applies three levels of background screening based on the sensitivity o
 
 Elevated screening includes all Standard Screening checks, plus:
 
-| Check | Description |
-|---|---|
-| Criminal Background Check | Criminal records search covering applicable jurisdictions for the past seven (7) years |
-| Credit Check | Credit history review (where legally permitted) to identify financial pressures that could increase insider threat risk |
-| Professional License Verification | Verification of any claimed professional certifications or licenses relevant to the role |
+| Check                             | Description                                                                                                             |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Criminal Background Check         | Criminal records search covering applicable jurisdictions for the past seven (7) years                                  |
+| Credit Check                      | Credit history review (where legally permitted) to identify financial pressures that could increase insider threat risk |
+| Professional License Verification | Verification of any claimed professional certifications or licenses relevant to the role                                |
 
 ### 4.3 Enhanced Screening
 
@@ -86,24 +86,24 @@ Elevated screening includes all Standard Screening checks, plus:
 
 Enhanced screening includes all Elevated Screening checks, plus:
 
-| Check | Description |
-|---|---|
-| Comprehensive Background Investigation | Extended background investigation including civil litigation history and regulatory sanctions |
-| Sanctions and Watchlist Screening | Screening against OFAC, EU sanctions lists, and PEP (Politically Exposed Persons) databases, particularly relevant given Halogate's blockchain/Web3 customer base |
-| Social Media and Open Source Review | Review of publicly available information for indicators of concern (conducted in compliance with applicable privacy laws) |
-| Additional Reference Checks | A minimum of three (3) additional professional references beyond Standard requirements |
+| Check                                  | Description                                                                                                                                                       |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Comprehensive Background Investigation | Extended background investigation including civil litigation history and regulatory sanctions                                                                     |
+| Sanctions and Watchlist Screening      | Screening against OFAC, EU sanctions lists, and PEP (Politically Exposed Persons) databases, particularly relevant given Halogate's blockchain/Web3 customer base |
+| Social Media and Open Source Review    | Review of publicly available information for indicators of concern (conducted in compliance with applicable privacy laws)                                         |
+| Additional Reference Checks            | A minimum of three (3) additional professional references beyond Standard requirements                                                                            |
 
 ### 4.4 Role-to-Screening Level Mapping
 
-| Role Category | Screening Level | Rationale |
-|---|---|---|
-| CEO / Founder | Enhanced | Full administrative access, risk acceptance authority |
-| CTO / Technical Co-Founder | Enhanced | Production admin access, cryptographic key management |
-| All Engineering Roles | Elevated | Access to source code, production data, customer environments |
-| Compliance Analysts | Elevated | Access to customer compliance data and regulatory records |
-| Sales / Marketing | Standard | No direct access to production systems or customer data |
-| Administrative / Support | Standard | Limited system access, no customer data access |
-| External Auditors | Elevated | Temporary access to sensitive compliance evidence |
+| Role Category              | Screening Level | Rationale                                                     |
+| -------------------------- | --------------- | ------------------------------------------------------------- |
+| CEO / Founder              | Enhanced        | Full administrative access, risk acceptance authority         |
+| CTO / Technical Co-Founder | Enhanced        | Production admin access, cryptographic key management         |
+| All Engineering Roles      | Elevated        | Access to source code, production data, customer environments |
+| Compliance Analysts        | Elevated        | Access to customer compliance data and regulatory records     |
+| Sales / Marketing          | Standard        | No direct access to production systems or customer data       |
+| Administrative / Support   | Standard        | Limited system access, no customer data access                |
+| External Auditors          | Elevated        | Temporary access to sensitive compliance evidence             |
 
 ## 5. Pre-Employment Screening
 
@@ -131,10 +131,10 @@ Enhanced screening includes all Elevated Screening checks, plus:
 ### 6.1 Schedule
 
 | Screening Level | Re-Screening Frequency |
-|---|---|
-| Enhanced | Every two (2) years |
-| Elevated | Every three (3) years |
-| Standard | Every five (5) years |
+| --------------- | ---------------------- |
+| Enhanced        | Every two (2) years    |
+| Elevated        | Every three (3) years  |
+| Standard        | Every five (5) years   |
 
 ### 6.2 Trigger-Based Re-Screening
 
@@ -171,12 +171,12 @@ For managed service providers and other third-party organizations:
 
 ### 7.3 Screening Responsibility
 
-| Personnel Type | Screening Conducted By | Verification By |
-|---|---|---|
-| Employees | Halogate (via approved screening provider) | CEO / Founder |
-| Contractors (individual) | Halogate (via approved screening provider) | CEO / Founder |
-| Managed Service Provider Staff | Service provider (contractual obligation) | CEO / Founder (verification of provider's process) |
-| Auditors | Audit firm (contractual obligation) | CEO / Founder (verification of firm's process) |
+| Personnel Type                 | Screening Conducted By                     | Verification By                                    |
+| ------------------------------ | ------------------------------------------ | -------------------------------------------------- |
+| Employees                      | Halogate (via approved screening provider) | CEO / Founder                                      |
+| Contractors (individual)       | Halogate (via approved screening provider) | CEO / Founder                                      |
+| Managed Service Provider Staff | Service provider (contractual obligation)  | CEO / Founder (verification of provider's process) |
+| Auditors                       | Audit firm (contractual obligation)        | CEO / Founder (verification of firm's process)     |
 
 ## 8. Privacy Considerations
 
@@ -188,12 +188,12 @@ For managed service providers and other third-party organizations:
 
 ### 8.2 Data Retention
 
-| Record Type | Retention Period |
-|---|---|
-| Screening consent forms | Duration of employment/engagement + 3 years |
-| Screening results (summary) | Duration of employment/engagement + 3 years |
-| Screening results (detailed reports) | 1 year from screening date, then destroyed |
-| Adverse finding assessments | Duration of employment/engagement + 5 years |
+| Record Type                              | Retention Period                            |
+| ---------------------------------------- | ------------------------------------------- |
+| Screening consent forms                  | Duration of employment/engagement + 3 years |
+| Screening results (summary)              | Duration of employment/engagement + 3 years |
+| Screening results (detailed reports)     | 1 year from screening date, then destroyed  |
+| Adverse finding assessments              | Duration of employment/engagement + 5 years |
 | Unsuccessful candidate screening records | 6 months from decision date, then destroyed |
 
 ### 8.3 Access to Screening Records
@@ -252,23 +252,23 @@ Exceptions are tracked in the Security Exception Register per GOV-006.
 
 ## 11. Related Documents
 
-| Document | Reference |
-|---|---|
-| Security Onboarding Checklist & Process | GOV-018 |
-| Security Exit/Offboarding Process | GOV-019 |
-| Contractor Security Management Policy | GOV-020 |
-| Insider Threat Program | GOV-021 |
-| Employment Security Terms Template | GOV-015 |
-| Confidentiality & NDA Agreement | GOV-016 |
-| Security Exception Management | GOV-006 |
+| Document                                | Reference |
+| --------------------------------------- | --------- |
+| Security Onboarding Checklist & Process | GOV-018   |
+| Security Exit/Offboarding Process       | GOV-019   |
+| Contractor Security Management Policy   | GOV-020   |
+| Insider Threat Program                  | GOV-021   |
+| Employment Security Terms Template      | GOV-015   |
+| Confidentiality & NDA Agreement         | GOV-016   |
+| Security Exception Management           | GOV-006   |
 
 ---
 
 ## 12. Document Approval
 
-| Role | Name | Signature | Date |
-|---|---|---|---|
-| **Author** | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
+| Role         | Name          | Signature         | Date             |
+| ------------ | ------------- | ----------------- | ---------------- |
+| **Author**   | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
 | **Approver** | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
 
 By signing above, the approver confirms that this policy has been reviewed and is approved for implementation across Halogate
@@ -277,6 +277,6 @@ By signing above, the approver confirms that this policy has been reviewed and i
 
 ## 13. Version History
 
-| Version | Date | Author | Changes |
-|---|---|---|---|
-| 1.0 | February 6, 2026 | CEO / Founder | Initial policy creation |
+| Version | Date             | Author        | Changes                 |
+| ------- | ---------------- | ------------- | ----------------------- |
+| 1.0     | February 6, 2026 | CEO / Founder | Initial policy creation |

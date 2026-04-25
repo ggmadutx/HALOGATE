@@ -1,4 +1,9 @@
-import type { SecurityAssessment, SecurityAssessmentDomain, SecurityAssessmentQuestion, SecurityAssessmentResponse } from "@shared/schema";
+import type {
+  SecurityAssessment,
+  SecurityAssessmentDomain,
+  SecurityAssessmentQuestion,
+  SecurityAssessmentResponse,
+} from "@shared/schema";
 import { securityAssessments } from "@shared/schema";
 import { db } from "../db";
 import { eq, desc } from "drizzle-orm";
@@ -618,13 +623,13 @@ export class SecurityAssessmentService {
 
   // Get questions for a specific domain
   getDomainQuestions(domainId: string): AssessmentQuestion[] {
-    const domain = ASSESSMENT_DOMAINS.find(d => d.id === domainId);
+    const domain = ASSESSMENT_DOMAINS.find((d) => d.id === domainId);
     return domain?.questions || [];
   }
 
   // Get all questions flattened
   getAllQuestions(): AssessmentQuestion[] {
-    return ASSESSMENT_DOMAINS.flatMap(d => d.questions);
+    return ASSESSMENT_DOMAINS.flatMap((d) => d.questions);
   }
 
   // Get total question count
@@ -635,10 +640,10 @@ export class SecurityAssessmentService {
   // Calculate domain score from responses
   private calculateDomainScore(
     domain: AssessmentDomainWithQuestions,
-    responses: AssessmentResponse[]
+    responses: AssessmentResponse[],
   ): DomainScore {
-    const domainResponses = responses.filter(r => 
-      domain.questions.some(q => q.id === r.questionId)
+    const domainResponses = responses.filter((r) =>
+      domain.questions.some((q) => q.id === r.questionId),
     );
 
     if (domainResponses.length === 0) {
@@ -654,7 +659,7 @@ export class SecurityAssessmentService {
 
     const totalScore = domainResponses.reduce(
       (sum, r) => sum + MATURITY_SCORES[r.maturityLevel],
-      0
+      0,
     );
     const avgScore = Math.round(totalScore / domainResponses.length);
 
@@ -679,8 +684,8 @@ export class SecurityAssessmentService {
   private calculateOverallScore(domainScores: DomainScore[]): number {
     const totalWeight = ASSESSMENT_DOMAINS.reduce((sum, d) => sum + d.weight, 0);
     const weightedSum = domainScores.reduce((sum, ds) => {
-      const domain = ASSESSMENT_DOMAINS.find(d => d.id === ds.domainId);
-      return sum + (ds.score * (domain?.weight || 1));
+      const domain = ASSESSMENT_DOMAINS.find((d) => d.id === ds.domainId);
+      return sum + ds.score * (domain?.weight || 1);
     }, 0);
     return Math.round(weightedSum / totalWeight);
   }
@@ -724,30 +729,38 @@ export class SecurityAssessmentService {
 
   private getRecommendationForDomain(domainId: string, score: number): string {
     const recommendations: Record<string, string> = {
-      "dom-iam": score < 25 
-        ? "Implement multi-factor authentication immediately across all systems"
-        : "Establish formal access review processes and RBAC policies",
-      "dom-asset": score < 25
-        ? "Create a comprehensive IT asset inventory as a foundation for security"
-        : "Implement data classification and flow tracking",
-      "dom-infra": score < 25
-        ? "Deploy basic network segmentation and firewall protection"
-        : "Document cloud security configurations and implement IaC scanning",
-      "dom-app": score < 25
-        ? "Establish a secure software development lifecycle (SSDLC)"
-        : "Implement regular vulnerability scanning and code reviews",
-      "dom-data": score < 25
-        ? "Enable encryption for all sensitive data at rest and in transit"
-        : "Formalize key management processes with rotation policies",
-      "dom-incident": score < 25
-        ? "Create a basic incident response plan and designate responders"
-        : "Conduct regular incident response drills and tabletop exercises",
-      "dom-vendor": score < 25
-        ? "Establish vendor security assessment process before onboarding"
-        : "Create vendor inventory with risk ratings and contractual requirements",
-      "dom-governance": score < 25
-        ? "Document core security policies and implement awareness training"
-        : "Establish executive oversight and regular security reporting",
+      "dom-iam":
+        score < 25
+          ? "Implement multi-factor authentication immediately across all systems"
+          : "Establish formal access review processes and RBAC policies",
+      "dom-asset":
+        score < 25
+          ? "Create a comprehensive IT asset inventory as a foundation for security"
+          : "Implement data classification and flow tracking",
+      "dom-infra":
+        score < 25
+          ? "Deploy basic network segmentation and firewall protection"
+          : "Document cloud security configurations and implement IaC scanning",
+      "dom-app":
+        score < 25
+          ? "Establish a secure software development lifecycle (SSDLC)"
+          : "Implement regular vulnerability scanning and code reviews",
+      "dom-data":
+        score < 25
+          ? "Enable encryption for all sensitive data at rest and in transit"
+          : "Formalize key management processes with rotation policies",
+      "dom-incident":
+        score < 25
+          ? "Create a basic incident response plan and designate responders"
+          : "Conduct regular incident response drills and tabletop exercises",
+      "dom-vendor":
+        score < 25
+          ? "Establish vendor security assessment process before onboarding"
+          : "Create vendor inventory with risk ratings and contractual requirements",
+      "dom-governance":
+        score < 25
+          ? "Document core security policies and implement awareness training"
+          : "Establish executive oversight and regular security reporting",
     };
     return recommendations[domainId] || "Review and improve security controls in this area";
   }
@@ -770,10 +783,10 @@ export class SecurityAssessmentService {
   async submitAssessment(
     orgProfileId: string,
     responses: AssessmentResponse[],
-    isOnboarding: boolean = false
+    isOnboarding: boolean = false,
   ): Promise<AssessmentResult> {
-    const domainScores = ASSESSMENT_DOMAINS.map(domain =>
-      this.calculateDomainScore(domain, responses)
+    const domainScores = ASSESSMENT_DOMAINS.map((domain) =>
+      this.calculateDomainScore(domain, responses),
     );
     const overallScore = this.calculateOverallScore(domainScores);
     const posture = this.determinePosture(overallScore);
@@ -783,24 +796,29 @@ export class SecurityAssessmentService {
     const expiresAt = new Date(now);
     expiresAt.setMonth(expiresAt.getMonth() + 6);
 
-    const [inserted] = await db.insert(securityAssessments).values({
-      orgProfileId,
-      overallScore,
-      posture,
-      status: "completed",
-      domainScores: domainScores as any,
-      recommendations: recommendations as any,
-      completedAt: now,
-      expiresAt,
-      isOnboarding,
-    }).returning();
+    const [inserted] = await db
+      .insert(securityAssessments)
+      .values({
+        orgProfileId,
+        overallScore,
+        posture,
+        status: "completed",
+        domainScores: domainScores as any,
+        recommendations: recommendations as any,
+        completedAt: now,
+        expiresAt,
+        isOnboarding,
+      })
+      .returning();
 
     return this.rowToResult(inserted);
   }
 
   // Get assessment by ID
   async getAssessment(id: string): Promise<AssessmentResult | undefined> {
-    const [row] = await db.select().from(securityAssessments)
+    const [row] = await db
+      .select()
+      .from(securityAssessments)
       .where(eq(securityAssessments.id, id))
       .limit(1);
     return row ? this.rowToResult(row) : undefined;
@@ -808,7 +826,9 @@ export class SecurityAssessmentService {
 
   // Get latest assessment for an organization
   async getLatestAssessment(orgProfileId: string): Promise<AssessmentResult | undefined> {
-    const [row] = await db.select().from(securityAssessments)
+    const [row] = await db
+      .select()
+      .from(securityAssessments)
       .where(eq(securityAssessments.orgProfileId, orgProfileId))
       .orderBy(desc(securityAssessments.completedAt))
       .limit(1);
@@ -817,10 +837,12 @@ export class SecurityAssessmentService {
 
   // Get all assessments for an organization
   async getOrgAssessments(orgProfileId: string): Promise<AssessmentResult[]> {
-    const rows = await db.select().from(securityAssessments)
+    const rows = await db
+      .select()
+      .from(securityAssessments)
       .where(eq(securityAssessments.orgProfileId, orgProfileId))
       .orderBy(desc(securityAssessments.completedAt));
-    return rows.map(row => this.rowToResult(row));
+    return rows.map((row) => this.rowToResult(row));
   }
 
   // Check if assessment is needed (expired or none exists)
@@ -840,7 +862,7 @@ export class SecurityAssessmentService {
 
   // Generate default responses (for "Complete Later" with middle maturity)
   generateDefaultResponses(): AssessmentResponse[] {
-    return this.getAllQuestions().map(q => ({
+    return this.getAllQuestions().map((q) => ({
       questionId: q.id,
       maturityLevel: "developing" as const, // Middle maturity as default
     }));

@@ -1,6 +1,6 @@
 /**
  * Halogate Client Onboarding Checklist Service
- * 
+ *
  * A comprehensive onboarding workflow system designed for lean teams (1-3 engineers).
  * Bridges legal protection with technical resilience for multi-tenant SaaS operations.
  */
@@ -70,7 +70,7 @@ const onboardingPhases: OnboardingPhase[] = [
     id: "phase-1-legal",
     name: "Legal & Compliance",
     shortName: "Legal",
-    description: "The \"Guardrails\" - Before a single byte of data is moved",
+    description: 'The "Guardrails" - Before a single byte of data is moved',
     icon: "Scale",
     order: 1,
     tasks: [
@@ -85,7 +85,8 @@ const onboardingPhases: OnboardingPhase[] = [
       {
         id: "task-1-2",
         title: "DPA Alignment",
-        description: "Verify if the client has specific regional requirements (e.g., data must stay in EU) that differ from your standard setup",
+        description:
+          "Verify if the client has specific regional requirements (e.g., data must stay in EU) that differ from your standard setup",
         automatable: false,
         required: true,
         order: 2,
@@ -93,7 +94,8 @@ const onboardingPhases: OnboardingPhase[] = [
       {
         id: "task-1-3",
         title: "SLA Tier Assignment",
-        description: "Tag the client in your CRM/Ticketing system (e.g., \"Gold\", \"Silver\", \"Free\") to automate alert priority",
+        description:
+          'Tag the client in your CRM/Ticketing system (e.g., "Gold", "Silver", "Free") to automate alert priority',
         automatable: true,
         automationScript: "assign_sla_tier.py",
         required: true,
@@ -105,14 +107,15 @@ const onboardingPhases: OnboardingPhase[] = [
     id: "phase-2-provisioning",
     name: "Technical Provisioning",
     shortName: "Provisioning",
-    description: "The \"Sandbox\" - Automated setup to prevent human error",
+    description: 'The "Sandbox" - Automated setup to prevent human error',
     icon: "Server",
     order: 2,
     tasks: [
       {
         id: "task-2-1",
         title: "Tenant ID Allocation",
-        description: "Generate a unique tenant_id and initialize their logical partition in the database",
+        description:
+          "Generate a unique tenant_id and initialize their logical partition in the database",
         automatable: true,
         automationScript: "provision_tenant.py --allocate-id",
         required: true,
@@ -121,7 +124,8 @@ const onboardingPhases: OnboardingPhase[] = [
       {
         id: "task-2-2",
         title: "Encryption Key Generation",
-        description: "Create a unique KMS (Key Management Service) key for this tenant's data-at-rest",
+        description:
+          "Create a unique KMS (Key Management Service) key for this tenant's data-at-rest",
         automatable: true,
         automationScript: "provision_tenant.py --generate-keys",
         required: true,
@@ -130,7 +134,8 @@ const onboardingPhases: OnboardingPhase[] = [
       {
         id: "task-2-3",
         title: "Resource Quotas",
-        description: "Apply the \"Noisy Neighbor\" guardrails at the API Gateway level (e.g., set their specific RPS limit based on their contract)",
+        description:
+          'Apply the "Noisy Neighbor" guardrails at the API Gateway level (e.g., set their specific RPS limit based on their contract)',
         automatable: true,
         automationScript: "provision_tenant.py --set-quotas",
         required: true,
@@ -149,7 +154,7 @@ const onboardingPhases: OnboardingPhase[] = [
       {
         id: "task-3-1",
         title: "Schema Validation",
-        description: "Run a test import of the client's data into a \"Staging\" environment",
+        description: 'Run a test import of the client\'s data into a "Staging" environment',
         automatable: true,
         automationScript: "validate_schema.py --staging",
         required: true,
@@ -158,7 +163,8 @@ const onboardingPhases: OnboardingPhase[] = [
       {
         id: "task-3-2",
         title: "Regulatory Scan",
-        description: "Run an automated scan (e.g., PII detection) to ensure the client isn't uploading prohibited data types",
+        description:
+          "Run an automated scan (e.g., PII detection) to ensure the client isn't uploading prohibited data types",
         automatable: true,
         automationScript: "scan_pii.py --enforce-policy",
         required: true,
@@ -179,14 +185,15 @@ const onboardingPhases: OnboardingPhase[] = [
     id: "phase-4-observability",
     name: "Observability Integration",
     shortName: "Monitoring",
-    description: "The \"Monitoring\" - Ensuring the team isn't \"blind\" to the new user",
+    description: 'The "Monitoring" - Ensuring the team isn\'t "blind" to the new user',
     icon: "Activity",
     order: 4,
     tasks: [
       {
         id: "task-4-1",
         title: "Dashboard Update",
-        description: "Ensure the \"Morning Pulse\" script and Grafana boards automatically pick up the new tenant_id",
+        description:
+          'Ensure the "Morning Pulse" script and Grafana boards automatically pick up the new tenant_id',
         automatable: true,
         automationScript: "update_dashboards.py --add-tenant",
         required: true,
@@ -195,7 +202,8 @@ const onboardingPhases: OnboardingPhase[] = [
       {
         id: "task-4-2",
         title: "Custom Alerts",
-        description: "If the client has a specific SLA, set up a dedicated alert for their P99 latency",
+        description:
+          "If the client has a specific SLA, set up a dedicated alert for their P99 latency",
         automatable: true,
         automationScript: "configure_alerts.py --sla-based",
         required: false,
@@ -223,7 +231,8 @@ const onboardingPhases: OnboardingPhase[] = [
       {
         id: "task-5-1",
         title: "Support Documentation",
-        description: "Create a 1-page \"Tenant Profile\" for the on-call team (e.g., \"This client uses a custom legacy API version, expect higher latencies\")",
+        description:
+          'Create a 1-page "Tenant Profile" for the on-call team (e.g., "This client uses a custom legacy API version, expect higher latencies")',
         automatable: false,
         required: true,
         order: 1,
@@ -231,7 +240,8 @@ const onboardingPhases: OnboardingPhase[] = [
       {
         id: "task-5-2",
         title: "Client Welcome Kit",
-        description: "Send the client their access credentials and the \"How to Report a Bug\" guide (aligning with your SLA)",
+        description:
+          'Send the client their access credentials and the "How to Report a Bug" guide (aligning with your SLA)',
         automatable: true,
         automationScript: "send_welcome_kit.py --include-credentials",
         required: true,
@@ -254,7 +264,11 @@ const regionConfig = {
   "us-west": { datacenter: "US West (Oregon)", gdprCompliant: false, dataResidency: "US" },
   "eu-west": { datacenter: "EU West (Ireland)", gdprCompliant: true, dataResidency: "EU" },
   "eu-central": { datacenter: "EU Central (Frankfurt)", gdprCompliant: true, dataResidency: "EU" },
-  "ap-southeast": { datacenter: "Asia Pacific (Singapore)", gdprCompliant: false, dataResidency: "APAC" },
+  "ap-southeast": {
+    datacenter: "Asia Pacific (Singapore)",
+    gdprCompliant: false,
+    dataResidency: "APAC",
+  },
 };
 
 // In-memory storage for onboardings (would be database in production)
@@ -288,7 +302,18 @@ function seedDemoOnboardings() {
       status: "in_progress" as const,
       assignedTo: "Platform Admin",
       currentPhase: 4,
-      completedTasks: ["task-1-1", "task-1-2", "task-1-3", "task-2-1", "task-2-2", "task-2-3", "task-3-1", "task-3-2", "task-3-3", "task-4-1"],
+      completedTasks: [
+        "task-1-1",
+        "task-1-2",
+        "task-1-3",
+        "task-2-1",
+        "task-2-2",
+        "task-2-3",
+        "task-3-1",
+        "task-3-2",
+        "task-3-3",
+        "task-4-1",
+      ],
       source: "partner" as const,
       partnerName: "CompliancePro Partners",
       daysAgo: 15,
@@ -303,7 +328,7 @@ function seedDemoOnboardings() {
       status: "completed" as const,
       assignedTo: "Platform Admin",
       currentPhase: 5,
-      completedTasks: onboardingPhases.flatMap(p => p.tasks.map(t => t.id)),
+      completedTasks: onboardingPhases.flatMap((p) => p.tasks.map((t) => t.id)),
       source: "partner" as const,
       partnerName: "SecureGRC Solutions",
       daysAgo: 45,
@@ -329,12 +354,13 @@ function seedDemoOnboardings() {
 
   for (const client of demoClients) {
     const startedAt = new Date(now.getTime() - client.daysAgo * 24 * 60 * 60 * 1000);
-    const completedAt = client.status === "completed"
-      ? new Date(startedAt.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString()
-      : null;
+    const completedAt =
+      client.status === "completed"
+        ? new Date(startedAt.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString()
+        : null;
 
-    const phases: OnboardingPhaseProgress[] = onboardingPhases.map(phase => {
-      const phaseTasks = phase.tasks.map(task => ({
+    const phases: OnboardingPhaseProgress[] = onboardingPhases.map((phase) => {
+      const phaseTasks = phase.tasks.map((task) => ({
         taskId: task.id,
         completed: client.completedTasks.includes(task.id),
         completedAt: client.completedTasks.includes(task.id)
@@ -344,14 +370,20 @@ function seedDemoOnboardings() {
         notes: null,
       }));
 
-      const allCompleted = phaseTasks.every(t => t.completed);
-      const anyCompleted = phaseTasks.some(t => t.completed);
+      const allCompleted = phaseTasks.every((t) => t.completed);
+      const anyCompleted = phaseTasks.some((t) => t.completed);
 
       return {
         phaseId: phase.id,
-        status: allCompleted ? "completed" as const : anyCompleted ? "in_progress" as const : "pending" as const,
+        status: allCompleted
+          ? ("completed" as const)
+          : anyCompleted
+            ? ("in_progress" as const)
+            : ("pending" as const),
         startedAt: anyCompleted ? startedAt.toISOString() : null,
-        completedAt: allCompleted ? new Date(startedAt.getTime() + phase.order * 24 * 60 * 60 * 1000).toISOString() : null,
+        completedAt: allCompleted
+          ? new Date(startedAt.getTime() + phase.order * 24 * 60 * 60 * 1000).toISOString()
+          : null,
         tasks: phaseTasks,
       };
     });
@@ -369,9 +401,10 @@ function seedDemoOnboardings() {
       phases,
       notes: "",
       assignedTo: client.assignedTo,
-      postMortemScheduled: client.status === "completed" 
-        ? new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString()
-        : null,
+      postMortemScheduled:
+        client.status === "completed"
+          ? new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString()
+          : null,
       postMortemCompleted: false,
       source: client.source,
       partnerName: client.partnerName,
@@ -398,8 +431,8 @@ export const clientOnboardingService = {
   },
 
   getAllOnboardings(): ClientOnboarding[] {
-    return Array.from(onboardings.values()).sort((a, b) => 
-      new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime()
+    return Array.from(onboardings.values()).sort(
+      (a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime(),
     );
   },
 
@@ -421,12 +454,12 @@ export const clientOnboardingService = {
     const id = `onb-${Date.now().toString(36)}`;
     const now = new Date().toISOString();
 
-    const phases: OnboardingPhaseProgress[] = onboardingPhases.map(phase => ({
+    const phases: OnboardingPhaseProgress[] = onboardingPhases.map((phase) => ({
       phaseId: phase.id,
       status: phase.order === 1 ? "in_progress" : "pending",
       startedAt: phase.order === 1 ? now : null,
       completedAt: null,
-      tasks: phase.tasks.map(task => ({
+      tasks: phase.tasks.map((task) => ({
         taskId: task.id,
         completed: false,
         completedAt: null,
@@ -463,7 +496,7 @@ export const clientOnboardingService = {
     taskId: string,
     completed: boolean,
     completedBy: string,
-    notes?: string
+    notes?: string,
   ): ClientOnboarding | null {
     const onboarding = onboardings.get(onboardingId);
     if (!onboarding) return null;
@@ -471,7 +504,7 @@ export const clientOnboardingService = {
     const now = new Date().toISOString();
 
     for (const phase of onboarding.phases) {
-      const task = phase.tasks.find(t => t.taskId === taskId);
+      const task = phase.tasks.find((t) => t.taskId === taskId);
       if (task) {
         task.completed = completed;
         task.completedAt = completed ? now : null;
@@ -479,13 +512,13 @@ export const clientOnboardingService = {
         if (notes) task.notes = notes;
 
         // Update phase status
-        const allCompleted = phase.tasks.every(t => t.completed);
-        const anyCompleted = phase.tasks.some(t => t.completed);
-        
+        const allCompleted = phase.tasks.every((t) => t.completed);
+        const anyCompleted = phase.tasks.some((t) => t.completed);
+
         if (allCompleted) {
           phase.status = "completed";
           phase.completedAt = now;
-          
+
           // Start next phase if available
           const phaseIndex = onboarding.phases.indexOf(phase);
           if (phaseIndex < onboarding.phases.length - 1) {
@@ -505,7 +538,7 @@ export const clientOnboardingService = {
     }
 
     // Check if all phases are completed
-    const allPhasesCompleted = onboarding.phases.every(p => p.status === "completed");
+    const allPhasesCompleted = onboarding.phases.every((p) => p.status === "completed");
     if (allPhasesCompleted && onboarding.status !== "completed") {
       onboarding.status = "completed";
       onboarding.completedAt = now;
@@ -522,7 +555,7 @@ export const clientOnboardingService = {
   runAutomation(
     onboardingId: string,
     taskId: string,
-    executedBy: string
+    executedBy: string,
   ): { success: boolean; output: string; onboarding: ClientOnboarding | null } {
     const onboarding = onboardings.get(onboardingId);
     if (!onboarding) {
@@ -532,13 +565,13 @@ export const clientOnboardingService = {
     // Find the task
     let targetTask: OnboardingTaskProgress | null = null;
     let taskDef: OnboardingTask | null = null;
-    
+
     for (const phase of onboarding.phases) {
-      const task = phase.tasks.find(t => t.taskId === taskId);
+      const task = phase.tasks.find((t) => t.taskId === taskId);
       if (task) {
         targetTask = task;
-        const phaseDef = onboardingPhases.find(p => p.id === phase.phaseId);
-        taskDef = phaseDef?.tasks.find(t => t.id === taskId) || null;
+        const phaseDef = onboardingPhases.find((p) => p.id === phase.phaseId);
+        taskDef = phaseDef?.tasks.find((t) => t.id === taskId) || null;
         break;
       }
     }
@@ -554,7 +587,7 @@ export const clientOnboardingService = {
     // Simulate automation execution (always succeeds in demo mode)
     const success = true;
     const now = new Date().toISOString();
-    
+
     const outputs = {
       "task-1-3": `SLA tier "${onboarding.slaTier}" assigned to ${onboarding.clientName} in CRM`,
       "task-2-1": `Tenant ID "tenant_${onboarding.id}" allocated and database partition initialized`,
@@ -569,7 +602,7 @@ export const clientOnboardingService = {
       "task-5-2": `Welcome kit sent to ${onboarding.clientEmail} with credentials and support guide`,
     };
 
-    const output = success 
+    const output = success
       ? outputs[taskId as keyof typeof outputs] || `Task ${taskId} executed successfully`
       : `Automation failed: Connection timeout. Please retry or complete manually.`;
 
@@ -589,7 +622,7 @@ export const clientOnboardingService = {
 
   updateOnboardingStatus(
     onboardingId: string,
-    status: ClientOnboarding["status"]
+    status: ClientOnboarding["status"],
   ): ClientOnboarding | null {
     const onboarding = onboardings.get(onboardingId);
     if (!onboarding) return null;
@@ -610,7 +643,7 @@ export const clientOnboardingService = {
       supportCheck: boolean;
       legalCheck: boolean;
       notes: string;
-    }
+    },
   ): ClientOnboarding | null {
     const onboarding = onboardings.get(onboardingId);
     if (!onboarding) return null;
@@ -628,20 +661,20 @@ export const clientOnboardingService = {
 
   getStats() {
     const all = Array.from(onboardings.values());
-    const inProgress = all.filter(o => o.status === "in_progress").length;
-    const completed = all.filter(o => o.status === "completed").length;
-    const onHold = all.filter(o => o.status === "on_hold").length;
-    
+    const inProgress = all.filter((o) => o.status === "in_progress").length;
+    const completed = all.filter((o) => o.status === "completed").length;
+    const onHold = all.filter((o) => o.status === "on_hold").length;
+
     const totalTasks = onboardingPhases.reduce((sum, p) => sum + p.tasks.length, 0);
-    const completedTasks = all.reduce((sum, o) => 
-      sum + o.phases.reduce((pSum, p) => 
-        pSum + p.tasks.filter(t => t.completed).length, 0
-      ), 0
+    const completedTasks = all.reduce(
+      (sum, o) =>
+        sum + o.phases.reduce((pSum, p) => pSum + p.tasks.filter((t) => t.completed).length, 0),
+      0,
     );
 
     const avgCompletionDays = all
-      .filter(o => o.completedAt)
-      .map(o => {
+      .filter((o) => o.completedAt)
+      .map((o) => {
         const start = new Date(o.startedAt).getTime();
         const end = new Date(o.completedAt!).getTime();
         return (end - start) / (1000 * 60 * 60 * 24);
@@ -654,13 +687,14 @@ export const clientOnboardingService = {
       onHold,
       totalTasks: totalTasks * all.length,
       completedTasks,
-      avgCompletionDays: avgCompletionDays.length > 0
-        ? Math.round(avgCompletionDays.reduce((a, b) => a + b, 0) / avgCompletionDays.length)
-        : 0,
+      avgCompletionDays:
+        avgCompletionDays.length > 0
+          ? Math.round(avgCompletionDays.reduce((a, b) => a + b, 0) / avgCompletionDays.length)
+          : 0,
       automatableTasksPercent: Math.round(
-        (onboardingPhases.reduce((sum, p) => 
-          sum + p.tasks.filter(t => t.automatable).length, 0
-        ) / totalTasks) * 100
+        (onboardingPhases.reduce((sum, p) => sum + p.tasks.filter((t) => t.automatable).length, 0) /
+          totalTasks) *
+          100,
       ),
     };
   },
@@ -670,7 +704,7 @@ export const clientOnboardingService = {
     if (!onboarding) return "";
 
     const tierConfig = slaTierConfig[onboarding.slaTier];
-    
+
     return `#!/usr/bin/env python3
 """
 Lean Team Automation Script

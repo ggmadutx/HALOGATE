@@ -14,7 +14,15 @@
 
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
 import { db } from "../db";
-import { aiPromptTemplates, aiGenerationHistory, aiContentFeedback, users, orgProfiles, accessReviewCertifications, privilegedSessionLogs } from "../../shared/schema";
+import {
+  aiPromptTemplates,
+  aiGenerationHistory,
+  aiContentFeedback,
+  users,
+  orgProfiles,
+  accessReviewCertifications,
+  privilegedSessionLogs,
+} from "../../shared/schema";
 import { eq, and, sql } from "drizzle-orm";
 import { aiQualityMonitor } from "../services/aiQualityMonitor";
 import * as crypto from "crypto";
@@ -28,22 +36,28 @@ const TEST_ORG_ID = `test-org-${id}`;
 // Setup test user and organization
 async function setupTestData() {
   // Create test user
-  await db.insert(users).values({
-    id: TEST_USER_ID,
-    email: `test_${id}@example.com`,
-    firstName: "Test",
-    lastName: "User",
-    role: "admin",
-    status: "active",
-  }).onConflictDoNothing();
+  await db
+    .insert(users)
+    .values({
+      id: TEST_USER_ID,
+      email: `test_${id}@example.com`,
+      firstName: "Test",
+      lastName: "User",
+      role: "admin",
+      status: "active",
+    })
+    .onConflictDoNothing();
 
   // Create test organization
-  await db.insert(orgProfiles).values({
-    id: TEST_ORG_ID,
-    name: `Test Organization ${id}`,
-    industry: "technology",
-    size: "small",
-  }).onConflictDoNothing();
+  await db
+    .insert(orgProfiles)
+    .values({
+      id: TEST_ORG_ID,
+      name: `Test Organization ${id}`,
+      industry: "technology",
+      size: "small",
+    })
+    .onConflictDoNothing();
 }
 
 // Test database cleanup - Delete in correct order to avoid foreign key violations
@@ -51,18 +65,22 @@ async function cleanupTestData() {
   // 1. Delete dependent logs first
   await db.delete(privilegedSessionLogs).where(eq(privilegedSessionLogs.userId, TEST_USER_ID));
   // 2. Delete access review certifications first (depends on users)
-  await db.delete(accessReviewCertifications).where(eq(accessReviewCertifications.userId, TEST_USER_ID));
+  await db
+    .delete(accessReviewCertifications)
+    .where(eq(accessReviewCertifications.userId, TEST_USER_ID));
   // 3. Delete generation history (depends on feedback, templates, and users)
   await db.delete(aiGenerationHistory).where(eq(aiGenerationHistory.orgProfileId, TEST_ORG_ID));
   // 4. Delete feedback (depends on users)
   await db.delete(aiContentFeedback).where(eq(aiContentFeedback.orgProfileId, TEST_ORG_ID));
   // 5. Delete test templates (using version filter to only target test versions)
-  await db.delete(aiPromptTemplates).where(
-    and(
-      eq(aiPromptTemplates.templateName, "policy_suggestion"),
-      sql`${aiPromptTemplates.version} IN ('1.0.0', '1.1.0', '2.0.0')`
-    )
-  );
+  await db
+    .delete(aiPromptTemplates)
+    .where(
+      and(
+        eq(aiPromptTemplates.templateName, "policy_suggestion"),
+        sql`${aiPromptTemplates.version} IN ('1.0.0', '1.1.0', '2.0.0')`,
+      ),
+    );
   // 6. Clean up test data (users and orgs)
   await db.delete(users).where(eq(users.id, TEST_USER_ID));
   await db.delete(orgProfiles).where(eq(orgProfiles.id, TEST_ORG_ID));
@@ -139,7 +157,11 @@ describe("AI Deployment Integration Tests", () => {
       const template = {
         templateName: "policy_suggestion",
         version: "1.0.0",
-        versionHash: crypto.createHash("sha256").update(`test-policy-v1-${id}`).digest("hex").substring(0, 16),
+        versionHash: crypto
+          .createHash("sha256")
+          .update(`test-policy-v1-${id}`)
+          .digest("hex")
+          .substring(0, 16),
         systemPrompt: "You are a privacy compliance expert.",
         userPromptTemplate: "Generate policy content...",
         temperature: "0.7",
@@ -158,7 +180,7 @@ describe("AI Deployment Integration Tests", () => {
       const inserted = await db.query.aiPromptTemplates.findFirst({
         where: and(
           eq(aiPromptTemplates.templateName, "policy_suggestion"),
-          eq(aiPromptTemplates.version, "1.0.0")
+          eq(aiPromptTemplates.version, "1.0.0"),
         ),
       });
 
@@ -167,7 +189,7 @@ describe("AI Deployment Integration Tests", () => {
     });
 
     it("should enforce unique constraint on template_name + version", async () => {
-      // Note: We use a known collision version here. 
+      // Note: We use a known collision version here.
       // This test might be sensitive to concurrent runs if multiple tests seed the same template name.
       // But policy_suggestion is a standard name.
       const duplicate = {
@@ -185,9 +207,7 @@ describe("AI Deployment Integration Tests", () => {
         totalUsages: 0,
       };
 
-      await expect(
-        db.insert(aiPromptTemplates).values(duplicate)
-      ).rejects.toThrow();
+      await expect(db.insert(aiPromptTemplates).values(duplicate)).rejects.toThrow();
     });
   });
 
@@ -196,7 +216,11 @@ describe("AI Deployment Integration Tests", () => {
       const template = {
         templateName: "policy_suggestion",
         version: "1.1.0",
-        versionHash: crypto.createHash("sha256").update(`test-policy-v1.1-${id}`).digest("hex").substring(0, 16),
+        versionHash: crypto
+          .createHash("sha256")
+          .update(`test-policy-v1.1-${id}`)
+          .digest("hex")
+          .substring(0, 16),
         systemPrompt: "You are a privacy compliance expert with 10+ years experience.",
         userPromptTemplate: "Generate policy content with specific citations...",
         temperature: "0.6",
@@ -215,7 +239,7 @@ describe("AI Deployment Integration Tests", () => {
       const inserted = await db.query.aiPromptTemplates.findFirst({
         where: and(
           eq(aiPromptTemplates.templateName, "policy_suggestion"),
-          eq(aiPromptTemplates.version, "1.1.0")
+          eq(aiPromptTemplates.version, "1.1.0"),
         ),
       });
 
@@ -229,7 +253,7 @@ describe("AI Deployment Integration Tests", () => {
       const templates = await db.query.aiPromptTemplates.findMany({
         where: and(
           eq(aiPromptTemplates.templateName, "policy_suggestion"),
-          eq(aiPromptTemplates.status, "active")
+          eq(aiPromptTemplates.status, "active"),
         ),
       });
 
@@ -238,19 +262,25 @@ describe("AI Deployment Integration Tests", () => {
 
     it("should support A/B test traffic allocation", async () => {
       // Simulate A/B test setup: v1.0.0 at 80%, v1.1.0 at 20%
-      await db.update(aiPromptTemplates)
+      await db
+        .update(aiPromptTemplates)
         .set({ trafficPercentage: 80 })
-        .where(and(
-          eq(aiPromptTemplates.templateName, "policy_suggestion"),
-          eq(aiPromptTemplates.version, "1.0.0")
-        ));
+        .where(
+          and(
+            eq(aiPromptTemplates.templateName, "policy_suggestion"),
+            eq(aiPromptTemplates.version, "1.0.0"),
+          ),
+        );
 
-      await db.update(aiPromptTemplates)
+      await db
+        .update(aiPromptTemplates)
         .set({ status: "testing", trafficPercentage: 20, activatedAt: new Date() })
-        .where(and(
-          eq(aiPromptTemplates.templateName, "policy_suggestion"),
-          eq(aiPromptTemplates.version, "1.1.0")
-        ));
+        .where(
+          and(
+            eq(aiPromptTemplates.templateName, "policy_suggestion"),
+            eq(aiPromptTemplates.version, "1.1.0"),
+          ),
+        );
 
       const activeTemplates = await db.query.aiPromptTemplates.findMany({
         where: eq(aiPromptTemplates.templateName, "policy_suggestion"),
@@ -268,7 +298,7 @@ describe("AI Deployment Integration Tests", () => {
       const template = await db.query.aiPromptTemplates.findFirst({
         where: and(
           eq(aiPromptTemplates.templateName, "policy_suggestion"),
-          eq(aiPromptTemplates.version, "1.0.0")
+          eq(aiPromptTemplates.version, "1.0.0"),
         ),
       });
 
@@ -310,18 +340,21 @@ describe("AI Deployment Integration Tests", () => {
         where: eq(aiPromptTemplates.templateName, "policy_suggestion"),
       });
 
-      const [generation] = await db.insert(aiGenerationHistory).values({
-        templateId: template!.id,
-        templateName: "policy_suggestion",
-        templateVersion: "1.0.0",
-        contentType: "policy",
-        userId: TEST_USER_ID,
-        orgProfileId: TEST_ORG_ID,
-        modelName: "gpt-4o-2024-08-06",
-        wasFromCache: false,
-        costUsd: "0.0085",
-        latencyMs: 2500,
-      }).returning();
+      const [generation] = await db
+        .insert(aiGenerationHistory)
+        .values({
+          templateId: template!.id,
+          templateName: "policy_suggestion",
+          templateVersion: "1.0.0",
+          contentType: "policy",
+          userId: TEST_USER_ID,
+          orgProfileId: TEST_ORG_ID,
+          modelName: "gpt-4o-2024-08-06",
+          wasFromCache: false,
+          costUsd: "0.0085",
+          latencyMs: 2500,
+        })
+        .returning();
 
       generationId = generation.id;
     });

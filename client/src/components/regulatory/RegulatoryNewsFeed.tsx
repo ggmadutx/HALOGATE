@@ -3,17 +3,23 @@ import { Link } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { 
-  Newspaper, 
-  ExternalLink, 
-  Calendar, 
+import {
+  Newspaper,
+  ExternalLink,
+  Calendar,
   ChevronRight,
   AlertTriangle,
   AlertCircle,
   Info,
-  Filter
+  Filter,
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 
@@ -47,7 +53,10 @@ const regulationLabels: Record<string, string> = {
   all: "All Regulations",
 };
 
-const impactLevelConfig: Record<string, { label: string; className: string; icon: typeof AlertTriangle }> = {
+const impactLevelConfig: Record<
+  string,
+  { label: string; className: string; icon: typeof AlertTriangle }
+> = {
   low: {
     label: "Low Impact",
     className: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
@@ -74,7 +83,8 @@ const seedNewsData: RegulatoryNewsItem[] = [
   {
     id: "1",
     title: "GDPR AI Guidelines Update: New Requirements for Automated Decision-Making",
-    summary: "The European Data Protection Board has released updated guidelines on AI and automated decision-making under GDPR Article 22, introducing stricter transparency and consent requirements for organizations using AI systems that affect individuals.",
+    summary:
+      "The European Data Protection Board has released updated guidelines on AI and automated decision-making under GDPR Article 22, introducing stricter transparency and consent requirements for organizations using AI systems that affect individuals.",
     regulation: "gdpr",
     impactLevel: "high",
     publishedDate: "2025-12-20",
@@ -87,7 +97,8 @@ const seedNewsData: RegulatoryNewsItem[] = [
   {
     id: "2",
     title: "California CPRA Enforcement Actions: First Wave of Penalties Announced",
-    summary: "The California Privacy Protection Agency (CPPA) has announced its first enforcement actions under CPRA, issuing penalties to three organizations for data minimization violations and inadequate opt-out mechanisms.",
+    summary:
+      "The California Privacy Protection Agency (CPPA) has announced its first enforcement actions under CPRA, issuing penalties to three organizations for data minimization violations and inadequate opt-out mechanisms.",
     regulation: "ccpa",
     impactLevel: "critical",
     publishedDate: "2025-12-18",
@@ -99,7 +110,8 @@ const seedNewsData: RegulatoryNewsItem[] = [
   {
     id: "3",
     title: "Texas Data Privacy Act Takes Effect January 2026",
-    summary: "Texas joins the growing list of US states with comprehensive privacy legislation. The Texas Data Privacy and Security Act establishes consumer rights and business obligations similar to other state laws but with unique provisions for data processing assessments.",
+    summary:
+      "Texas joins the growing list of US states with comprehensive privacy legislation. The Texas Data Privacy and Security Act establishes consumer rights and business obligations similar to other state laws but with unique provisions for data processing assessments.",
     regulation: "state_privacy",
     impactLevel: "medium",
     publishedDate: "2025-12-15",
@@ -112,7 +124,8 @@ const seedNewsData: RegulatoryNewsItem[] = [
   {
     id: "4",
     title: "MiCA Stablecoin Requirements: Final Technical Standards Published",
-    summary: "The European Banking Authority has published final regulatory technical standards for stablecoin issuers under MiCA, detailing reserve requirements, redemption procedures, and liquidity management obligations.",
+    summary:
+      "The European Banking Authority has published final regulatory technical standards for stablecoin issuers under MiCA, detailing reserve requirements, redemption procedures, and liquidity management obligations.",
     regulation: "mica",
     impactLevel: "high",
     publishedDate: "2025-12-12",
@@ -125,7 +138,8 @@ const seedNewsData: RegulatoryNewsItem[] = [
   {
     id: "5",
     title: "DORA Compliance Deadline Approaching: ICT Risk Management Framework Updates",
-    summary: "Financial entities have until January 17, 2025 to comply with the Digital Operational Resilience Act. The latest guidance clarifies third-party ICT service provider requirements and incident reporting obligations.",
+    summary:
+      "Financial entities have until January 17, 2025 to comply with the Digital Operational Resilience Act. The latest guidance clarifies third-party ICT service provider requirements and incident reporting obligations.",
     regulation: "dora",
     impactLevel: "critical",
     publishedDate: "2025-12-10",
@@ -138,7 +152,8 @@ const seedNewsData: RegulatoryNewsItem[] = [
   {
     id: "6",
     title: "EU AI Act: High-Risk AI Systems Classification Updated",
-    summary: "The European Commission has updated the classification criteria for high-risk AI systems, expanding the scope to include certain blockchain-based automated systems that impact individual rights.",
+    summary:
+      "The European Commission has updated the classification criteria for high-risk AI systems, expanding the scope to include certain blockchain-based automated systems that impact individual rights.",
     regulation: "ai_act",
     impactLevel: "high",
     publishedDate: "2025-12-08",
@@ -151,7 +166,8 @@ const seedNewsData: RegulatoryNewsItem[] = [
   {
     id: "7",
     title: "HIPAA Security Rule Modernization Proposed",
-    summary: "HHS has proposed significant updates to the HIPAA Security Rule, including new requirements for multi-factor authentication, encryption standards, and incident response procedures for healthcare organizations.",
+    summary:
+      "HHS has proposed significant updates to the HIPAA Security Rule, including new requirements for multi-factor authentication, encryption standards, and incident response procedures for healthcare organizations.",
     regulation: "hipaa",
     impactLevel: "medium",
     publishedDate: "2025-12-05",
@@ -163,7 +179,8 @@ const seedNewsData: RegulatoryNewsItem[] = [
   {
     id: "8",
     title: "Brazil LGPD: New Data Transfer Adequacy Mechanisms Released",
-    summary: "The Brazilian National Data Protection Authority (ANPD) has approved new standard contractual clauses for international data transfers, providing organizations with clearer pathways for cross-border data flows.",
+    summary:
+      "The Brazilian National Data Protection Authority (ANPD) has approved new standard contractual clauses for international data transfers, providing organizations with clearer pathways for cross-border data flows.",
     regulation: "lgpd",
     impactLevel: "medium",
     publishedDate: "2025-12-03",
@@ -176,7 +193,8 @@ const seedNewsData: RegulatoryNewsItem[] = [
   {
     id: "9",
     title: "SOC 2 Trust Services Criteria: 2025 Updates Published",
-    summary: "The AICPA has released updates to the Trust Services Criteria used for SOC 2 examinations, incorporating new points of focus for AI governance, privacy engineering, and supply chain security.",
+    summary:
+      "The AICPA has released updates to the Trust Services Criteria used for SOC 2 examinations, incorporating new points of focus for AI governance, privacy engineering, and supply chain security.",
     regulation: "soc2",
     impactLevel: "low",
     publishedDate: "2025-12-01",
@@ -188,7 +206,8 @@ const seedNewsData: RegulatoryNewsItem[] = [
   {
     id: "10",
     title: "New Hampshire Privacy Act Signed Into Law",
-    summary: "New Hampshire becomes the latest state to enact comprehensive privacy legislation, with requirements effective July 2026. The law includes unique provisions for biometric data and requires data protection impact assessments.",
+    summary:
+      "New Hampshire becomes the latest state to enact comprehensive privacy legislation, with requirements effective July 2026. The law includes unique provisions for biometric data and requires data protection impact assessments.",
     regulation: "state_privacy",
     impactLevel: "low",
     publishedDate: "2025-11-28",
@@ -208,18 +227,19 @@ interface RegulatoryNewsFeedProps {
   className?: string;
 }
 
-export function RegulatoryNewsFeed({ 
-  maxItems, 
-  showFilters = true, 
+export function RegulatoryNewsFeed({
+  maxItems,
+  showFilters = true,
   showViewAll = true,
   compact = false,
-  className = ""
+  className = "",
 }: RegulatoryNewsFeedProps) {
   const [regulationFilter, setRegulationFilter] = useState<string>("all");
 
-  const filteredNews = regulationFilter === "all" 
-    ? seedNewsData 
-    : seedNewsData.filter(item => item.regulation === regulationFilter);
+  const filteredNews =
+    regulationFilter === "all"
+      ? seedNewsData
+      : seedNewsData.filter((item) => item.regulation === regulationFilter);
 
   const displayNews = maxItems ? filteredNews.slice(0, maxItems) : filteredNews;
 
@@ -276,7 +296,7 @@ export function RegulatoryNewsFeed({
               {displayNews.map((item) => {
                 const impactConfig = impactLevelConfig[item.impactLevel] || impactLevelConfig.low;
                 const ImpactIcon = impactConfig.icon;
-                
+
                 return (
                   <article
                     key={item.id}
@@ -298,15 +318,16 @@ export function RegulatoryNewsFeed({
                           </Badge>
                         )}
                       </div>
-                      
-                      <h3 className="font-semibold leading-tight text-foreground" data-testid={`text-news-title-${item.id}`}>
+
+                      <h3
+                        className="font-semibold leading-tight text-foreground"
+                        data-testid={`text-news-title-${item.id}`}
+                      >
                         {item.title}
                       </h3>
-                      
-                      <p className="text-sm text-muted-foreground line-clamp-3">
-                        {item.summary}
-                      </p>
-                      
+
+                      <p className="text-sm text-muted-foreground line-clamp-3">{item.summary}</p>
+
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
                           <span className="flex items-center gap-1">
@@ -318,27 +339,27 @@ export function RegulatoryNewsFeed({
                               Effective: {format(new Date(item.effectiveDate), "MMM d, yyyy")}
                             </span>
                           )}
-                          {item.sourceName && (
-                            <span>Source: {item.sourceName}</span>
-                          )}
+                          {item.sourceName && <span>Source: {item.sourceName}</span>}
                         </div>
-                        
+
                         {item.sourceUrl && (
                           <Button
                             size="sm"
                             variant="ghost"
                             asChild
                             data-testid={`link-source-${item.id}`}
-                          ><a href={item.sourceUrl} target="_blank" rel="noopener noreferrer">
+                          >
+                            <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer">
                               Read More
                               <ExternalLink className="h-3 w-3 ml-1" />
-                            </a></Button>
+                            </a>
+                          </Button>
                         )}
                       </div>
-                      
+
                       {item.tags && item.tags.length > 0 && (
                         <div className="flex flex-wrap gap-1 pt-1">
-                          {item.tags.map(tag => (
+                          {item.tags.map((tag) => (
                             <Badge key={tag} variant="outline" className="text-xs px-2 py-0">
                               {tag}
                             </Badge>
@@ -352,13 +373,15 @@ export function RegulatoryNewsFeed({
             </div>
           </ScrollArea>
         )}
-        
+
         {showViewAll && maxItems && filteredNews.length > maxItems && (
           <div className="mt-4 pt-4 border-t">
-            <Button variant="ghost" className="w-full" asChild><Link href="/regulatory-news" data-testid="link-view-all-news">
+            <Button variant="ghost" className="w-full" asChild>
+              <Link href="/regulatory-news" data-testid="link-view-all-news">
                 View all {filteredNews.length} regulatory updates
                 <ChevronRight className="h-4 w-4 ml-1" />
-              </Link></Button>
+              </Link>
+            </Button>
           </div>
         )}
       </CardContent>

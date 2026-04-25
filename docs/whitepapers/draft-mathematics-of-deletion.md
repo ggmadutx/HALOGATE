@@ -8,6 +8,7 @@
 ---
 
 ## Pre-Publication Checklist
+
 - [ ] All statistics verified with linked sources
 - [ ] Technical standards cited with official documentation
 - [ ] No fabricated testimonials or case studies
@@ -35,12 +36,14 @@ The delete button was a lie. The data never left.
 ### The Lie: "Deleted Means Gone"
 
 Modern software applications almost universally implement "logical deletion"—marking records as deleted without physically removing them from storage. This design choice exists for legitimate reasons:
+
 - Easier data recovery from accidental deletions
 - Simpler audit trails
 - Better performance (no need to reorganize storage)
 - Reduced risk of cascading failures
 
 But the consequence is that "deleted" data persists indefinitely across:
+
 - Production databases (soft-deleted with flags)
 - Database replicas and read replicas
 - Automated backups (daily, weekly, monthly, yearly)
@@ -55,6 +58,7 @@ But the consequence is that "deleted" data persists indefinitely across:
 **The Backup Problem**
 
 Enterprise backup systems are designed for data durability, not data deletion:
+
 - Backups are typically immutable for their retention period
 - Retention periods often extend 7 years or more for compliance
 - Backup systems are rarely designed for granular record-level deletion
@@ -65,6 +69,7 @@ Enterprise backup systems are designed for data durability, not data deletion:
 **The Replication Problem**
 
 Modern distributed systems replicate data across multiple locations:
+
 - Cloud databases typically maintain 3+ copies across availability zones
 - CDN edge caches may retain copies of served content
 - Search indexes contain copies of indexed data
@@ -76,6 +81,7 @@ Deleting from the "primary" source doesn't propagate automatically to all copies
 **Legal Discovery: The Data That Returns**
 
 In litigation, parties are entitled to discovery of relevant evidence. "Deleted" data that remains on backups, replicas, or archives is:
+
 - Subject to discovery requests
 - Potentially recoverable with forensic tools
 - Evidence of what you knew and when
@@ -109,13 +115,14 @@ If "deleted" data still exists in accessible form—whether in backups, replicas
 **GDPR Enforcement**
 
 GDPR fines for Article 17 violations are increasing:
+
 - Fines can reach €20 million or 4% of global annual turnover
 - Regulators are asking for proof of deletion, not just confirmation
 - Backups and replicas are explicitly within scope
 
 **Illustrative Scenario: The Deletion That Wasn't**
 
-*Note: This is a composite example illustrating common challenges, not a specific case.*
+_Note: This is a composite example illustrating common challenges, not a specific case._
 
 A healthcare organization receives a patient's GDPR Article 17 request. The IT team deletes the record from the EHR system. A year later, a backup restoration for unrelated purposes resurrects the record. The patient's data appears in a breach notification.
 
@@ -137,6 +144,7 @@ This approach is documented in [NIST SP 800-88 Rev 1](https://csrc.nist.gov/publ
 **The Mathematics: Why Key Destruction Works**
 
 Modern encryption (AES-256) has a key space of 2^256 possible keys. To brute-force recover a destroyed key would require:
+
 - More computational operations than atoms in the observable universe
 - More time than the age of the universe
 - Energy expenditure exceeding total solar output
@@ -148,6 +156,7 @@ With proper key destruction, data recovery is not merely "difficult"—it is mat
 Not all key destruction is equal. Software-based key deletion can leave traces in memory, swap files, or storage.
 
 [FIPS 140-2 Level 3](https://csrc.nist.gov/publications/detail/fips/140/2/final) certification (and its successor FIPS 140-3) requires:
+
 - Physical tamper-resistance for cryptographic modules
 - Key zeroization that renders keys unrecoverable
 - Hardware-enforced access controls
@@ -181,13 +190,13 @@ The result: when you "delete" data in Halogate, the encryption key is destroyed 
 
 ## Sources & Citations
 
-| Claim | Source | Link |
-|-------|--------|------|
-| NIST SP 800-88 Rev 1 (Media Sanitization) | NIST | https://csrc.nist.gov/publications/detail/sp/800-88/rev-1/final |
-| GDPR Article 17 (Right to Erasure) | GDPR Info | https://gdpr-info.eu/art-17-gdpr/ |
-| UK ICO Right to Erasure Guidance | ICO | https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/right-to-erasure/ |
-| IBM Cost of a Data Breach Report 2024 | IBM | https://www.ibm.com/reports/data-breach |
-| FIPS 140-2 Security Requirements | NIST | https://csrc.nist.gov/publications/detail/fips/140/2/final |
+| Claim                                     | Source    | Link                                                                                                    |
+| ----------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------- |
+| NIST SP 800-88 Rev 1 (Media Sanitization) | NIST      | https://csrc.nist.gov/publications/detail/sp/800-88/rev-1/final                                         |
+| GDPR Article 17 (Right to Erasure)        | GDPR Info | https://gdpr-info.eu/art-17-gdpr/                                                                       |
+| UK ICO Right to Erasure Guidance          | ICO       | https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/right-to-erasure/ |
+| IBM Cost of a Data Breach Report 2024     | IBM       | https://www.ibm.com/reports/data-breach                                                                 |
+| FIPS 140-2 Security Requirements          | NIST      | https://csrc.nist.gov/publications/detail/fips/140/2/final                                              |
 
 ---
 

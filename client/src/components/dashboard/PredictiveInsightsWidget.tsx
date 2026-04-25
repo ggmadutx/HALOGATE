@@ -3,11 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
 import {
@@ -90,9 +86,7 @@ const DEFAULT_CATEGORY = {
 
 function formatDue(dueDate: string | null): string {
   if (!dueDate) return "";
-  const days = Math.ceil(
-    (new Date(dueDate).getTime() - Date.now()) / 86_400_000
-  );
+  const days = Math.ceil((new Date(dueDate).getTime() - Date.now()) / 86_400_000);
   if (days < 0) return `${Math.abs(days)}d overdue`;
   if (days === 0) return "Due today";
   if (days === 1) return "Due tomorrow";
@@ -101,18 +95,16 @@ function formatDue(dueDate: string | null): string {
 
 function PriorityBadge({ priority }: { priority: string }) {
   const styles: Record<string, string> = {
-    critical:
-      "bg-red-500/15 text-red-600 border-red-200 dark:text-red-400 dark:border-red-800",
+    critical: "bg-red-500/15 text-red-600 border-red-200 dark:text-red-400 dark:border-red-800",
     high: "bg-amber-500/15 text-amber-600 border-amber-200 dark:text-amber-400 dark:border-amber-800",
-    medium:
-      "bg-blue-500/15 text-blue-600 border-blue-200 dark:text-blue-400 dark:border-blue-800",
+    medium: "bg-blue-500/15 text-blue-600 border-blue-200 dark:text-blue-400 dark:border-blue-800",
     low: "bg-muted text-muted-foreground border-border",
   };
   return (
     <span
       className={cn(
         "inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
-        styles[priority] ?? styles.low
+        styles[priority] ?? styles.low,
       )}
     >
       {priority}
@@ -126,9 +118,7 @@ function TaskRow({ task }: { task: PredictiveTask }) {
   const cat = CATEGORY_CONFIG[task.sourceEntityType] ?? DEFAULT_CATEGORY;
   const Icon = cat.icon;
   const due = formatDue(task.dueDate);
-  const isOverdue = task.dueDate
-    ? new Date(task.dueDate) < new Date()
-    : false;
+  const isOverdue = task.dueDate ? new Date(task.dueDate) < new Date() : false;
 
   return (
     <Link href="/lifecycle">
@@ -136,7 +126,7 @@ function TaskRow({ task }: { task: PredictiveTask }) {
         <div
           className={cn(
             "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md",
-            cat.bg
+            cat.bg,
           )}
         >
           <Icon className={cn("h-3.5 w-3.5", cat.color)} />
@@ -152,16 +142,14 @@ function TaskRow({ task }: { task: PredictiveTask }) {
             </div>
           </div>
           <div className="mt-0.5 flex items-center gap-2">
-            <span className="text-[11px] text-muted-foreground">
-              {cat.label}
-            </span>
+            <span className="text-[11px] text-muted-foreground">{cat.label}</span>
             {due && (
               <>
                 <span className="text-muted-foreground/40">·</span>
                 <span
                   className={cn(
                     "text-[11px]",
-                    isOverdue ? "text-red-500 font-medium" : "text-muted-foreground"
+                    isOverdue ? "text-red-500 font-medium" : "text-muted-foreground",
                   )}
                 >
                   {due}
@@ -199,7 +187,7 @@ function SummaryStrip({ tasks }: { tasks: PredictiveTask[] }) {
             className={cn(
               "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium",
               cat.bg,
-              cat.color
+              cat.color,
             )}
           >
             <Icon className="h-3 w-3" />
@@ -242,15 +230,37 @@ export function PredictiveInsightsWidget() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl glass-spatial elevate-3d-1 bg-primary/5">
-              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-primary">
-                <circle cx="12" cy="12" r="3.5" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="1.5" />
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-6 w-6 text-primary"
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="3.5"
+                  fill="currentColor"
+                  fillOpacity="0.2"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                />
                 <circle cx="12" cy="12" r="1.2" fill="currentColor" />
                 <g className="orbit-rotate origin-center">
                   <circle cx="12" cy="5" r="1.2" fill="currentColor" />
                   <circle cx="12" cy="19" r="1.2" fill="currentColor" />
                   <circle cx="5" cy="12" r="1.2" fill="currentColor" />
                   <circle cx="19" cy="12" r="1.2" fill="currentColor" />
-                  <ellipse cx="12" cy="12" rx="7" ry="7" stroke="currentColor" strokeWidth="0.5" strokeDasharray="2 2" opacity="0.3" />
+                  <ellipse
+                    cx="12"
+                    cy="12"
+                    rx="7"
+                    ry="7"
+                    stroke="currentColor"
+                    strokeWidth="0.5"
+                    strokeDasharray="2 2"
+                    opacity="0.3"
+                  />
                 </g>
               </svg>
             </div>
@@ -327,17 +337,14 @@ export function PredictiveInsightsWidget() {
                     ))}
                   </div>
                 </CollapsibleContent>
-                <CollapsibleTrigger asChild><button className="flex w-full items-center justify-center gap-1.5 px-3 py-2 text-xs text-muted-foreground hover:text-foreground transition-colors">
+                <CollapsibleTrigger asChild>
+                  <button className="flex w-full items-center justify-center gap-1.5 px-3 py-2 text-xs text-muted-foreground hover:text-foreground transition-colors">
                     <ChevronDown
-                      className={cn(
-                        "h-3.5 w-3.5 transition-transform",
-                        expanded && "rotate-180"
-                      )}
+                      className={cn("h-3.5 w-3.5 transition-transform", expanded && "rotate-180")}
                     />
-                    {expanded
-                      ? "Show less"
-                      : `Show ${overflow.length} more`}
-                  </button></CollapsibleTrigger>
+                    {expanded ? "Show less" : `Show ${overflow.length} more`}
+                  </button>
+                </CollapsibleTrigger>
               </Collapsible>
             )}
 

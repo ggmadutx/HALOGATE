@@ -24,7 +24,7 @@ interface AuditEntry {
 class AuditLogger {
   private async generateIntegrityHash(entry: Record<string, unknown>): Promise<string> {
     const content = JSON.stringify(entry);
-    return crypto.createHash('sha256').update(content).digest('hex');
+    return crypto.createHash("sha256").update(content).digest("hex");
   }
 
   private async getPreviousHash(): Promise<string | null> {
@@ -74,9 +74,9 @@ class AuditLogger {
       timestamp: entry.timestamp || new Date().toISOString(),
       category,
     };
-    
+
     logger.info(`[Audit] ${category}`, auditEntry);
-    
+
     this.persistToDatabase(auditEntry, "info").catch((error) => {
       logger.warn("Unhandled error persisting audit log:", error);
     });
@@ -88,9 +88,9 @@ class AuditLogger {
       timestamp: entry.timestamp || new Date().toISOString(),
       category,
     };
-    
+
     logger.warn(`[Audit] ${category}`, auditEntry);
-    
+
     this.persistToDatabase(auditEntry, "warning").catch((error) => {
       logger.warn("Unhandled error persisting audit log:", error);
     });
@@ -102,9 +102,9 @@ class AuditLogger {
       timestamp: entry.timestamp || new Date().toISOString(),
       category,
     };
-    
+
     logger.error(`[Audit] ${category}`, auditEntry);
-    
+
     this.persistToDatabase(auditEntry, "error").catch((error) => {
       logger.warn("Unhandled error persisting audit log:", error);
     });

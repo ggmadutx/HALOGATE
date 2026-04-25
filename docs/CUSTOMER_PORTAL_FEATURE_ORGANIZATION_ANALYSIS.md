@@ -57,19 +57,19 @@ The customer portal has evolved into a powerful platform with **200+ features** 
 
 **11 Hub Pages Identified** (creating nested navigation):
 
-| Hub Name | Feature Count | Nesting Level | Access Pattern |
-|----------|--------------|---------------|----------------|
-| BlockchainHub | 9+ sub-features | 2 levels | Domain → Hub → Feature |
-| IntegrationHub | 54 connectors | 2 levels | Domain → Hub → Connector |
-| ConsentHub | 5+ sub-features | 2 levels | Direct → Hub → Feature |
-| AutomationHub | 30 workflows | 2 levels | Direct → Hub → Workflow |
-| MicaDoraHub | 2 regulations | 2 levels | Domain → Hub → Regulation |
-| TravelRuleHub | 3+ features | 2 levels | Domain → Hub → Feature |
-| EUCertificationHub | 5+ certifications | 2 levels | Direct → Hub → Cert |
-| DemoHub | 20+ demos | 2 levels | Direct → Hub → Demo |
-| ComplianceGuidanceHub | 10+ guides | 2 levels | Direct → Hub → Guide |
-| GuidesHub | Educational content | 2 levels | Direct → Hub → Article |
-| DigitalSignatureHub | 3+ features | 2 levels | Direct → Hub → Feature |
+| Hub Name              | Feature Count       | Nesting Level | Access Pattern            |
+| --------------------- | ------------------- | ------------- | ------------------------- |
+| BlockchainHub         | 9+ sub-features     | 2 levels      | Domain → Hub → Feature    |
+| IntegrationHub        | 54 connectors       | 2 levels      | Domain → Hub → Connector  |
+| ConsentHub            | 5+ sub-features     | 2 levels      | Direct → Hub → Feature    |
+| AutomationHub         | 30 workflows        | 2 levels      | Direct → Hub → Workflow   |
+| MicaDoraHub           | 2 regulations       | 2 levels      | Domain → Hub → Regulation |
+| TravelRuleHub         | 3+ features         | 2 levels      | Domain → Hub → Feature    |
+| EUCertificationHub    | 5+ certifications   | 2 levels      | Direct → Hub → Cert       |
+| DemoHub               | 20+ demos           | 2 levels      | Direct → Hub → Demo       |
+| ComplianceGuidanceHub | 10+ guides          | 2 levels      | Direct → Hub → Guide      |
+| GuidesHub             | Educational content | 2 levels      | Direct → Hub → Article    |
+| DigitalSignatureHub   | 3+ features         | 2 levels      | Direct → Hub → Feature    |
 
 ---
 
@@ -86,6 +86,7 @@ Dashboard → Mega Drawer → Technical Domain → Automation Hub → DSAR Workf
 ```
 
 **Optimal (Goal):**
+
 ```
 Dashboard → Mega Drawer → DSAR Management (direct access)
 ```
@@ -98,12 +99,12 @@ Dashboard → Mega Drawer → DSAR Management (direct access)
 
 **From CustomerPortalManual.tsx lines 1569-1574:**
 
-| Role | Permissions | Most-Used Features | Current Clicks to Access |
-|------|-------------|-------------------|-------------------------|
-| **Auditor** | View all records, Export reports | Evidence Library, Audit Logs, Controls Library | 3-4 clicks through hubs |
-| **Viewer** | Basic read-only | Dashboards, Policies, Training | 2-3 clicks |
-| **Privacy Analyst** | DSAR, Vendor reviews, Data mapping | DSAR Management, Data Inventory, Assessment Support | 3-4 clicks (often through hubs) |
-| **Security Architect** | Technical approvals | Data Flow Reviews, Technical Controls, Integration Approval | 3-5 clicks (Integration Hub adds layer) |
+| Role                   | Permissions                        | Most-Used Features                                          | Current Clicks to Access                |
+| ---------------------- | ---------------------------------- | ----------------------------------------------------------- | --------------------------------------- |
+| **Auditor**            | View all records, Export reports   | Evidence Library, Audit Logs, Controls Library              | 3-4 clicks through hubs                 |
+| **Viewer**             | Basic read-only                    | Dashboards, Policies, Training                              | 2-3 clicks                              |
+| **Privacy Analyst**    | DSAR, Vendor reviews, Data mapping | DSAR Management, Data Inventory, Assessment Support         | 3-4 clicks (often through hubs)         |
+| **Security Architect** | Technical approvals                | Data Flow Reviews, Technical Controls, Integration Approval | 3-5 clicks (Integration Hub adds layer) |
 
 ---
 
@@ -114,6 +115,7 @@ Dashboard → Mega Drawer → DSAR Management (direct access)
 **Issue**: Users must click through multiple layers to reach features they use daily.
 
 **Example**: Privacy Analyst needs to respond to DSAR
+
 - Current: `Dashboard → Mega Drawer → Operations → DSAR Management` (3 clicks)
 - If automated workflow needed: `Dashboard → Mega Drawer → Technical → Automation Hub → DSAR Workflows → Select Template` (5 clicks)
 
@@ -126,6 +128,7 @@ Dashboard → Mega Drawer → DSAR Management (direct access)
 **Issue**: Features are organized by implementation phase, not by user role or task.
 
 **Example**: A Privacy Analyst working on consent management needs:
+
 - Consent records (Consent Hub)
 - Cookie scanning (Technical Phase → Integration Hub)
 - Geo-rules (Consent Hub)
@@ -141,6 +144,7 @@ These are scattered across 3 different navigation paths despite being part of th
 **Issue**: Blockchain features are siloed in their own domain, making them hard to discover for non-blockchain-focused users who still need them.
 
 **Example**: A Security Architect needs:
+
 - Standard security controls (Technical Phase → Controls Library)
 - Smart contract audits (Blockchain Domain → Blockchain Hub → Smart Contract Security)
 
@@ -153,6 +157,7 @@ The separation by domain forces context switching even though both are security-
 **Issue**: Some hubs are navigation aggregators (BlockchainHub), others are feature containers (IntegrationHub), and some are both.
 
 **Inconsistency**:
+
 - `BlockchainHub` = Dashboard with links to 9 blockchain features
 - `IntegrationHub` = Active feature with 54 connectors (lazy-loaded)
 - `ConsentHub` = Feature aggregator with sub-features
@@ -185,6 +190,7 @@ Instead of "Discovery → Policy → Technical → Blockchain", organize by **us
 **Purpose**: Features used daily by privacy/compliance teams
 
 **Features** (direct access, no sub-hubs):
+
 - DSAR Management (top priority)
 - Consent Management (combines Consent Hub features)
 - Cookie Governance (flattened from Integration Hub)
@@ -197,6 +203,7 @@ Instead of "Discovery → Policy → Technical → Blockchain", organize by **us
 **Target Roles**: Privacy Analyst, DPO, Privacy Manager, Compliance Officer
 
 **Mega Drawer View**:
+
 ```
 Privacy Operations
 ├─ DSAR Management ★
@@ -216,6 +223,7 @@ Privacy Operations
 **Purpose**: Technical controls, integrations, and security
 
 **Features** (with selective hubs):
+
 - Controls Library (1,390 controls - direct access)
 - Security Posture Dashboard
 - Data Discovery & Classification
@@ -228,6 +236,7 @@ Privacy Operations
 **Target Roles**: Security Architect, IT Admin, Information Security Manager
 
 **Mega Drawer View**:
+
 ```
 Technical & Security
 ├─ Controls Library ★
@@ -241,6 +250,7 @@ Technical & Security
 ```
 
 **Note**: Integration Hub and Workflow Builder remain hubs because:
+
 - High cardinality (54 connectors, 30 workflows)
 - Users need sub-navigation/search within them
 - They are **destination pages**, not just navigation layers
@@ -252,6 +262,7 @@ Technical & Security
 **Purpose**: Blockchain-specific compliance (but integrated, not isolated)
 
 **Features** (flattened from Blockchain Hub):
+
 - Blockchain Compliance Dashboard (replaces BlockchainHub as command center)
 - MiCA & DORA Compliance
 - Travel Rule & VASP
@@ -264,6 +275,7 @@ Technical & Security
 **Target Roles**: Blockchain Compliance Officer, Crypto Exchange Admin, DeFi Protocol Manager
 
 **Mega Drawer View**:
+
 ```
 Blockchain & Digital Assets
 ├─ Blockchain Dashboard [Hub - overview only]
@@ -285,6 +297,7 @@ Blockchain & Digital Assets
 **Purpose**: Executive oversight, audits, certifications, compliance reporting
 
 **Features** (executive-focused):
+
 - Executive Dashboard (7 preset views)
 - Compliance Health Score
 - Audit Preparation Center (replaces EUCertificationHub functionality)
@@ -297,6 +310,7 @@ Blockchain & Digital Assets
 **Target Roles**: CISO, DPO, Executive Leadership, External Auditors
 
 **Mega Drawer View**:
+
 ```
 Governance & Reporting
 ├─ Executive Dashboard ★
@@ -318,6 +332,7 @@ Governance & Reporting
 #### Example: Privacy Analyst View
 
 **Mega Drawer (filtered)**:
+
 ```
 ★ Frequently Used (AI-powered, top 5)
   • DSAR Management
@@ -350,6 +365,7 @@ Governance & Reporting (show 2 of 8)
 ```
 
 **Benefits**:
+
 - ✅ Top 5 features always accessible (1 click)
 - ✅ Full domain expanded for primary role (Privacy Operations)
 - ✅ Secondary domains collapsed but accessible
@@ -360,6 +376,7 @@ Governance & Reporting (show 2 of 8)
 #### Example: Security Architect View
 
 **Mega Drawer (filtered)**:
+
 ```
 ★ Frequently Used
   • Controls Library
@@ -401,6 +418,7 @@ Governance & Reporting (show all 8)
 ### Phase 1: Navigation Flattening (Weeks 1-2)
 
 **Actions**:
+
 1. ✅ Eliminate nested hubs that are pure navigation:
    - `BlockchainHub` → Convert to "Blockchain Dashboard" (destination page)
    - `MicaDoraHub` → Split MiCA and DORA into separate pages
@@ -416,6 +434,7 @@ Governance & Reporting (show all 8)
 3. ✅ Create role-specific "Frequently Used" section (AI-powered suggestions)
 
 **Deliverables**:
+
 - 40% reduction in navigation depth
 - Updated CustomerPortalManual.tsx with new structure
 - Migration guide for users
@@ -425,6 +444,7 @@ Governance & Reporting (show all 8)
 ### Phase 2: Role-Based Mega Drawer (Weeks 3-4)
 
 **Actions**:
+
 1. ✅ Implement role-based filtering in mega drawer component
 2. ✅ Add "Frequently Used" section with usage analytics
 3. ✅ Create domain-level permissions in database
@@ -432,6 +452,7 @@ Governance & Reporting (show all 8)
 5. ✅ Add search within mega drawer for power users
 
 **Deliverables**:
+
 - Mega drawer component with role filtering
 - Feature access analytics tracking
 - A/B test comparison (old vs new navigation)
@@ -441,6 +462,7 @@ Governance & Reporting (show all 8)
 ### Phase 3: Context-Aware Navigation (Weeks 5-6)
 
 **Actions**:
+
 1. ✅ Implement "Today's Focus" recommendations on dashboard
 2. ✅ Add quick actions for common tasks (e.g., "New DSAR" button always visible)
 3. ✅ Create breadcrumb navigation showing domain > feature path
@@ -448,6 +470,7 @@ Governance & Reporting (show all 8)
 5. ✅ Build keyboard shortcuts for power users (Cmd+K command palette)
 
 **Deliverables**:
+
 - Enhanced dashboard with context-aware recommendations
 - Command palette for feature discovery
 - User satisfaction survey results
@@ -457,6 +480,7 @@ Governance & Reporting (show all 8)
 ### Phase 4: Analytics & Optimization (Weeks 7-8)
 
 **Actions**:
+
 1. ✅ Track feature access patterns by role
 2. ✅ Measure clicks-to-feature metrics
 3. ✅ A/B test domain ordering per role
@@ -464,6 +488,7 @@ Governance & Reporting (show all 8)
 5. ✅ Create navigation heatmaps
 
 **Deliverables**:
+
 - Navigation analytics dashboard
 - Optimized domain ordering per role
 - Feature discovery rate improvement report
@@ -474,19 +499,20 @@ Governance & Reporting (show all 8)
 
 ### Before Reorganization (Current Baseline)
 
-| Metric | Current | Target | Method |
-|--------|---------|--------|--------|
-| Average clicks to feature | 3.5 clicks | ≤ 2 clicks | Analytics tracking |
-| Time to common task | 8-12 seconds | ≤ 5 seconds | User session recording |
-| Feature discovery rate | 45% | > 75% | Feature usage analytics |
-| User satisfaction (navigation) | 6.8/10 | > 8.5/10 | In-app NPS survey |
-| Support tickets (navigation) | 12/month | < 5/month | Support ticket analysis |
+| Metric                         | Current      | Target      | Method                  |
+| ------------------------------ | ------------ | ----------- | ----------------------- |
+| Average clicks to feature      | 3.5 clicks   | ≤ 2 clicks  | Analytics tracking      |
+| Time to common task            | 8-12 seconds | ≤ 5 seconds | User session recording  |
+| Feature discovery rate         | 45%          | > 75%       | Feature usage analytics |
+| User satisfaction (navigation) | 6.8/10       | > 8.5/10    | In-app NPS survey       |
+| Support tickets (navigation)   | 12/month     | < 5/month   | Support ticket analysis |
 
 ---
 
 ### After Reorganization (Target)
 
 **Expected Improvements**:
+
 - ✅ **43% reduction** in clicks to feature (3.5 → 2 clicks)
 - ✅ **58% faster** task completion (12s → 5s)
 - ✅ **67% increase** in feature discovery (45% → 75%)
@@ -500,6 +526,7 @@ Governance & Reporting (show all 8)
 ### Risk 1: User Confusion from Change
 
 **Mitigation**:
+
 - ✅ Show in-app tutorial overlay highlighting changes
 - ✅ Provide "Switch to Legacy Navigation" toggle for 30 days
 - ✅ Send email announcement with video walkthrough
@@ -510,6 +537,7 @@ Governance & Reporting (show all 8)
 ### Risk 2: Power Users Prefer Depth
 
 **Mitigation**:
+
 - ✅ Add keyboard shortcuts (Cmd+K command palette)
 - ✅ Preserve deep links (URLs still work)
 - ✅ Create "Advanced Mode" toggle in settings
@@ -520,6 +548,7 @@ Governance & Reporting (show all 8)
 ### Risk 3: Role Definitions Too Rigid
 
 **Mitigation**:
+
 - ✅ Allow custom role creation with permission selection
 - ✅ Add "Customize Mega Drawer" feature for users
 - ✅ Smart defaults based on role, but fully customizable
@@ -560,15 +589,15 @@ Governance & Reporting (show all 8)
 
 **Document Control**
 
-| Metadata | Value |
-|----------|-------|
-| Document Type | Feature Organization Analysis |
-| Version | 1.0 |
-| Date | January 17, 2026 |
-| Status | Assessment Complete |
-| Stakeholders | Product, Engineering, UX |
-| Location | docs/CUSTOMER_PORTAL_FEATURE_ORGANIZATION_ANALYSIS.md |
+| Metadata      | Value                                                 |
+| ------------- | ----------------------------------------------------- |
+| Document Type | Feature Organization Analysis                         |
+| Version       | 1.0                                                   |
+| Date          | January 17, 2026                                      |
+| Status        | Assessment Complete                                   |
+| Stakeholders  | Product, Engineering, UX                              |
+| Location      | docs/CUSTOMER_PORTAL_FEATURE_ORGANIZATION_ANALYSIS.md |
 
 ---
 
-*End of Feature Organization Analysis*
+_End of Feature Organization Analysis_

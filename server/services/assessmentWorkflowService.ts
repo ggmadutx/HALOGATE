@@ -18,10 +18,7 @@
  */
 import crypto from "crypto";
 import { db } from "../db";
-import {
-  assessmentStatusTransitions,
-  type InsertAssessmentStatusTransition,
-} from "@shared/schema";
+import { assessmentStatusTransitions, type InsertAssessmentStatusTransition } from "@shared/schema";
 import { and, desc, eq } from "drizzle-orm";
 import { AuditLogService } from "./auditLogService";
 import { logger } from "../lib/logger";
@@ -44,13 +41,7 @@ export const APPROVAL_ROLES_BY_TYPE: Record<AssessmentType, string[]> = {
   dpia: ["dpo", "compliance_officer", "privacy_officer", "admin"],
   lia: ["dpo", "compliance_officer", "privacy_officer", "admin"],
   tia: ["dpo", "compliance_officer", "privacy_officer", "admin"],
-  aiia: [
-    "dpo",
-    "compliance_officer",
-    "privacy_officer",
-    "ai_governance_officer",
-    "admin",
-  ],
+  aiia: ["dpo", "compliance_officer", "privacy_officer", "ai_governance_officer", "admin"],
 };
 
 export const REQUIRED_APPROVAL_FIELDS: Record<AssessmentType, string[]> = {
@@ -74,11 +65,7 @@ export interface WorkflowError extends Error {
   code: string;
 }
 
-function workflowError(
-  statusCode: number,
-  code: string,
-  message: string,
-): WorkflowError {
+function workflowError(statusCode: number, code: string, message: string): WorkflowError {
   const err = new Error(message) as WorkflowError;
   err.statusCode = statusCode;
   err.code = code;
@@ -111,8 +98,7 @@ export class AssessmentWorkflowService {
       );
     }
 
-    const isApproval =
-      toStatus === "approved" || toStatus === "approved_with_conditions";
+    const isApproval = toStatus === "approved" || toStatus === "approved_with_conditions";
 
     if (!isApproval) {
       return { isApproval: false };
@@ -228,9 +214,7 @@ export class AssessmentWorkflowService {
       eq(assessmentStatusTransitions.assessmentId, assessmentId),
     ];
     if (orgProfileId) {
-      conditions.push(
-        eq(assessmentStatusTransitions.orgProfileId, orgProfileId),
-      );
+      conditions.push(eq(assessmentStatusTransitions.orgProfileId, orgProfileId));
     }
     const [last] = await db
       .select({ integrityHash: assessmentStatusTransitions.integrityHash })
@@ -282,9 +266,7 @@ export class AssessmentWorkflowService {
         .returning({ id: assessmentStatusTransitions.id });
       insertedId = row?.id;
     } catch (err: any) {
-      logger.error(
-        `[AssessmentWorkflow] Failed to insert transition: ${err.message}`,
-      );
+      logger.error(`[AssessmentWorkflow] Failed to insert transition: ${err.message}`);
     }
 
     // Mirror to central audit log so the global hash chain also records it
@@ -296,9 +278,7 @@ export class AssessmentWorkflowService {
         action: `${assessmentType.toUpperCase()}_${toStatus.toUpperCase()}`,
         resourceType: `assessment.${assessmentType}`,
         resourceId: assessmentId,
-        severity: ["approved", "approved_with_conditions", "rejected"].includes(
-          toStatus,
-        )
+        severity: ["approved", "approved_with_conditions", "rejected"].includes(toStatus)
           ? "warning"
           : "info",
         details: {
@@ -314,9 +294,7 @@ export class AssessmentWorkflowService {
         userAgent: req?.headers?.["user-agent"],
       });
     } catch (err: any) {
-      logger.error(
-        `[AssessmentWorkflow] Failed to mirror to audit log: ${err.message}`,
-      );
+      logger.error(`[AssessmentWorkflow] Failed to mirror to audit log: ${err.message}`);
     }
 
     return integrityHash;

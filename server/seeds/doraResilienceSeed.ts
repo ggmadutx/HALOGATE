@@ -8,9 +8,14 @@ import { sql, eq } from "drizzle-orm";
 
 export async function seedDoraResilienceData(orgProfileId: string = "1"): Promise<void> {
   try {
-    const existing = await db.select({ count: sql<number>`count(*)` }).from(doraResilienceTestingProgram).where(eq(doraResilienceTestingProgram.orgProfileId, orgProfileId));
+    const existing = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(doraResilienceTestingProgram)
+      .where(eq(doraResilienceTestingProgram.orgProfileId, orgProfileId));
     if (Number(existing[0]?.count) > 0) {
-      logger.info(`[DORA Resilience Seed] Data already exists for org ${orgProfileId}, skipping seed`);
+      logger.info(
+        `[DORA Resilience Seed] Data already exists for org ${orgProfileId}, skipping seed`,
+      );
       return;
     }
 
@@ -28,7 +33,8 @@ export async function seedDoraResilienceData(orgProfileId: string = "1"): Promis
         orgProfileId,
         programName: "Continuous Vulnerability Scanning Program",
         testType: "vulnerability_scanning",
-        scope: "All production infrastructure, containers, cloud configurations, and external-facing assets across AWS and Azure environments",
+        scope:
+          "All production infrastructure, containers, cloud configurations, and external-facing assets across AWS and Azure environments",
         frequency: "continuous",
         lastExecutionDate: now,
         nextScheduledDate: now,
@@ -44,7 +50,8 @@ export async function seedDoraResilienceData(orgProfileId: string = "1"): Promis
         orgProfileId,
         programName: "Quarterly Network Security Assessment",
         testType: "network_security",
-        scope: "Internal and external network perimeter, firewall rules, VPN configurations, segmentation validation, and wireless security",
+        scope:
+          "Internal and external network perimeter, firewall rules, VPN configurations, segmentation validation, and wireless security",
         frequency: "quarterly",
         lastExecutionDate: thirtyDaysAgo,
         nextScheduledDate: threeMonthsFromNow,
@@ -60,7 +67,8 @@ export async function seedDoraResilienceData(orgProfileId: string = "1"): Promis
         orgProfileId,
         programName: "Annual Penetration Testing - Full Scope",
         testType: "penetration_testing",
-        scope: "Core banking systems, payment processing infrastructure, customer-facing APIs, internal admin portals, mobile applications",
+        scope:
+          "Core banking systems, payment processing infrastructure, customer-facing APIs, internal admin portals, mobile applications",
         frequency: "annual",
         lastExecutionDate: sixtyDaysAgo,
         nextScheduledDate: oneYearFromNow,
@@ -76,7 +84,8 @@ export async function seedDoraResilienceData(orgProfileId: string = "1"): Promis
         orgProfileId,
         programName: "Threat-Led Penetration Testing (TLPT) Program",
         testType: "threat_led_penetration_testing",
-        scope: "Critical and important functions as identified by competent authority. Red team exercises against live production with TIBER-EU methodology",
+        scope:
+          "Critical and important functions as identified by competent authority. Red team exercises against live production with TIBER-EU methodology",
         frequency: "annual",
         lastExecutionDate: ninetyDaysAgo,
         nextScheduledDate: oneYearFromNow,
@@ -93,7 +102,8 @@ export async function seedDoraResilienceData(orgProfileId: string = "1"): Promis
         orgProfileId,
         programName: "Semi-Annual Source Code Security Review",
         testType: "source_code_review",
-        scope: "All critical application source code including authentication modules, payment processing, data handling, and cryptographic implementations",
+        scope:
+          "All critical application source code including authentication modules, payment processing, data handling, and cryptographic implementations",
         frequency: "semi_annual",
         lastExecutionDate: sixtyDaysAgo,
         nextScheduledDate: sixMonthsFromNow,
@@ -109,7 +119,8 @@ export async function seedDoraResilienceData(orgProfileId: string = "1"): Promis
         orgProfileId,
         programName: "Quarterly Scenario-Based Resilience Testing",
         testType: "scenario_based",
-        scope: "Business continuity scenarios including ransomware attack, cloud provider outage, DDoS attack, insider threat, and supply chain compromise",
+        scope:
+          "Business continuity scenarios including ransomware attack, cloud provider outage, DDoS attack, insider threat, and supply chain compromise",
         frequency: "quarterly",
         lastExecutionDate: thirtyDaysAgo,
         nextScheduledDate: threeMonthsFromNow,
@@ -125,7 +136,8 @@ export async function seedDoraResilienceData(orgProfileId: string = "1"): Promis
         orgProfileId,
         programName: "Annual ICT Gap Analysis",
         testType: "gap_analysis",
-        scope: "DORA compliance gap analysis covering ICT risk management framework, incident reporting, resilience testing, and third-party risk management",
+        scope:
+          "DORA compliance gap analysis covering ICT risk management framework, incident reporting, resilience testing, and third-party risk management",
         frequency: "annual",
         lastExecutionDate: oneHundredEightyDaysAgo,
         nextScheduledDate: sixMonthsFromNow,
@@ -141,7 +153,8 @@ export async function seedDoraResilienceData(orgProfileId: string = "1"): Promis
         orgProfileId,
         programName: "Quarterly Performance & Load Testing",
         testType: "performance_testing",
-        scope: "API response times, transaction throughput, database performance under load, failover timing, and capacity planning validation",
+        scope:
+          "API response times, transaction throughput, database performance under load, failover timing, and capacity planning validation",
         frequency: "quarterly",
         lastExecutionDate: thirtyDaysAgo,
         nextScheduledDate: threeMonthsFromNow,
@@ -166,7 +179,11 @@ export async function seedDoraResilienceData(orgProfileId: string = "1"): Promis
         exitPlanDocumented: true,
         exitPlanLastReview: thirtyDaysAgo,
         transitionPeriodDays: 180,
-        alternativeProviders: ["Microsoft Azure", "Google Cloud Platform", "Oracle Cloud Infrastructure"],
+        alternativeProviders: [
+          "Microsoft Azure",
+          "Google Cloud Platform",
+          "Oracle Cloud Infrastructure",
+        ],
         dataPortabilityVerified: true,
         contractualExitClause: true,
         exitTestConducted: true,
@@ -260,7 +277,9 @@ export async function seedDoraResilienceData(orgProfileId: string = "1"): Promis
       },
     ]);
 
-    logger.info("[DORA Resilience Seed] Successfully seeded DORA resilience testing program (8 entries) and exit strategies (6 entries)");
+    logger.info(
+      "[DORA Resilience Seed] Successfully seeded DORA resilience testing program (8 entries) and exit strategies (6 entries)",
+    );
   } catch (error) {
     logger.error("[DORA Resilience Seed] Error seeding DORA resilience data:", error);
   }

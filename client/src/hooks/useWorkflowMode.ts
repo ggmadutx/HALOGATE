@@ -1,6 +1,9 @@
 import { useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useMissionControlPreferences, type WorkflowContextData } from "./useMissionControlPreferences";
+import {
+  useMissionControlPreferences,
+  type WorkflowContextData,
+} from "./useMissionControlPreferences";
 import { WORKFLOW_MODES, type WorkflowMode, type WorkflowModeConfig } from "@/lib/roleConfig";
 
 export interface WorkflowContextState {
@@ -69,7 +72,7 @@ export function useWorkflowMode() {
         workflowPanelMinimized: false,
       }));
     },
-    [updatePreferences]
+    [updatePreferences],
   );
 
   const deactivateMode = useCallback(() => {
@@ -95,7 +98,7 @@ export function useWorkflowMode() {
         workflowPanelMinimized: minimized,
       }));
     },
-    [updatePreferences]
+    [updatePreferences],
   );
 
   const setWorkflowContext = useCallback(
@@ -108,7 +111,7 @@ export function useWorkflowMode() {
         },
       }));
     },
-    [updatePreferences]
+    [updatePreferences],
   );
 
   const state: WorkflowContextState = useMemo(
@@ -121,7 +124,13 @@ export function useWorkflowMode() {
       serverData: workflowContextQuery.data || null,
       isLoading: workflowContextQuery.isLoading,
     }),
-    [activeMode, isMinimized, contextData, workflowContextQuery.data, workflowContextQuery.isLoading]
+    [
+      activeMode,
+      isMinimized,
+      contextData,
+      workflowContextQuery.data,
+      workflowContextQuery.isLoading,
+    ],
   );
 
   return {

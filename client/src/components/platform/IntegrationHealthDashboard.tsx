@@ -47,7 +47,10 @@ const categoryIcons: Record<string, typeof Cloud> = {
   Database: Database,
 };
 
-const statusStyles: Record<string, { badge: "success" | "warning" | "destructive" | "secondary"; label: string }> = {
+const statusStyles: Record<
+  string,
+  { badge: "success" | "warning" | "destructive" | "secondary"; label: string }
+> = {
   healthy: { badge: "success", label: "Healthy" },
   degraded: { badge: "warning", label: "Degraded" },
   down: { badge: "destructive", label: "Down" },
@@ -143,7 +146,9 @@ export default function IntegrationHealthDashboard() {
               disabled={checkAllMutation.isPending}
               data-testid="button-check-all"
             >
-              <RefreshCw className={`h-4 w-4 ${checkAllMutation.isPending ? "animate-spin" : ""}`} />
+              <RefreshCw
+                className={`h-4 w-4 ${checkAllMutation.isPending ? "animate-spin" : ""}`}
+              />
               {checkAllMutation.isPending ? "Checking..." : "Check All Now"}
             </Button>
           </div>
@@ -151,7 +156,9 @@ export default function IntegrationHealthDashboard() {
         <CardContent>
           <div className="flex items-center gap-6 flex-wrap">
             <div className="text-center">
-              <div className="text-4xl font-bold" data-testid="text-health-score">{healthScore}%</div>
+              <div className="text-4xl font-bold" data-testid="text-health-score">
+                {healthScore}%
+              </div>
               <p className="text-sm text-muted-foreground">Overall Health</p>
             </div>
             <div className="flex-1 max-w-xs">
@@ -159,19 +166,28 @@ export default function IntegrationHealthDashboard() {
             </div>
             <div className="flex items-center gap-4 flex-wrap">
               <div className="text-center">
-                <div className="text-lg font-semibold text-green-600 dark:text-green-400" data-testid="text-healthy-count">
+                <div
+                  className="text-lg font-semibold text-green-600 dark:text-green-400"
+                  data-testid="text-healthy-count"
+                >
                   {summary?.healthy ?? 0}
                 </div>
                 <p className="text-xs text-muted-foreground">Healthy</p>
               </div>
               <div className="text-center">
-                <div className="text-lg font-semibold text-yellow-600 dark:text-yellow-400" data-testid="text-degraded-count">
+                <div
+                  className="text-lg font-semibold text-yellow-600 dark:text-yellow-400"
+                  data-testid="text-degraded-count"
+                >
                   {summary?.degraded ?? 0}
                 </div>
                 <p className="text-xs text-muted-foreground">Degraded</p>
               </div>
               <div className="text-center">
-                <div className="text-lg font-semibold text-red-600 dark:text-red-400" data-testid="text-down-count">
+                <div
+                  className="text-lg font-semibold text-red-600 dark:text-red-400"
+                  data-testid="text-down-count"
+                >
                   {summary?.down ?? 0}
                 </div>
                 <p className="text-xs text-muted-foreground">Down</p>
@@ -204,7 +220,9 @@ export default function IntegrationHealthDashboard() {
             <div key={category} className="space-y-2">
               <div className="flex items-center gap-2">
                 <Icon className="h-4 w-4 text-muted-foreground" />
-                <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{category}</h3>
+                <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+                  {category}
+                </h3>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {categoryServices.map((svc) => {
@@ -213,18 +231,28 @@ export default function IntegrationHealthDashboard() {
                     <Card key={svc.id} data-testid={`card-service-${svc.id}`}>
                       <CardContent className="p-4">
                         <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
-                          <span className="text-sm font-medium">{svc.displayName || svc.serviceName}</span>
-                          <Badge variant={style.badge} className="no-default-hover-elevate">{style.label}</Badge>
+                          <span className="text-sm font-medium">
+                            {svc.displayName || svc.serviceName}
+                          </span>
+                          <Badge variant={style.badge} className="no-default-hover-elevate">
+                            {style.label}
+                          </Badge>
                         </div>
                         <div className="space-y-1">
                           {svc.latencyMs != null && (
-                            <p className="text-xs text-muted-foreground">Latency: {svc.latencyMs}ms</p>
+                            <p className="text-xs text-muted-foreground">
+                              Latency: {svc.latencyMs}ms
+                            </p>
                           )}
                           {svc.lastCheckedAt && (
-                            <p className="text-xs text-muted-foreground">Checked {timeAgo(svc.lastCheckedAt)}</p>
+                            <p className="text-xs text-muted-foreground">
+                              Checked {timeAgo(svc.lastCheckedAt)}
+                            </p>
                           )}
                           {svc.errorMessage && (
-                            <p className="text-xs text-red-500 dark:text-red-400 truncate">{svc.errorMessage}</p>
+                            <p className="text-xs text-red-500 dark:text-red-400 truncate">
+                              {svc.errorMessage}
+                            </p>
                           )}
                         </div>
                       </CardContent>

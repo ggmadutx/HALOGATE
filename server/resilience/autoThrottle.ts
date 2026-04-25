@@ -1,6 +1,6 @@
 /**
  * Auto-Throttling Service
- * 
+ *
  * Implements intelligent rate limiting with:
  * - Token bucket algorithm for smooth rate limiting
  * - Tier-based limits (Core/Growth/Enterprise)
@@ -185,19 +185,22 @@ class AutoThrottleService {
     bucket.lastRefill = now;
   }
 
-  private tryConsumeToken(bucket: TokenBucket, count: number = 1, effectiveMultiplier: number = 1.0): boolean {
+  private tryConsumeToken(
+    bucket: TokenBucket,
+    count: number = 1,
+    effectiveMultiplier: number = 1.0,
+  ): boolean {
     this.refillBucket(bucket);
     // Apply effective multiplier to available tokens (reduces capacity under pressure)
     // Ensure minimum of 1 effective token to prevent complete denial under emergency override
     const rawEffectiveTokens = bucket.tokens * effectiveMultiplier;
     const effectiveTokens = Math.max(rawEffectiveTokens, bucket.tokens >= count ? 1 : 0);
-    
+
     if (effectiveTokens >= count) {
       // Consume proportionally more tokens when under pressure
       // But cap consumption to available tokens to prevent negative values
-      const tokensToConsume = effectiveMultiplier < 1.0 
-        ? Math.min(count / effectiveMultiplier, bucket.tokens) 
-        : count;
+      const tokensToConsume =
+        effectiveMultiplier < 1.0 ? Math.min(count / effectiveMultiplier, bucket.tokens) : count;
       bucket.tokens = Math.max(0, bucket.tokens - tokensToConsume);
       return true;
     }
@@ -207,22 +210,22 @@ class AutoThrottleService {
   private getOrCreateTenantState(tenantId: string, tier: string = "growth"): TenantThrottleState {
     let state = this.tenantStates.get(tenantId);
     const limits = TIER_LIMITS[tier] || TIER_LIMITS.growth;
-    
+
     if (!state) {
       state = {
         tenantId,
         tier,
         apiRequests: this.createTokenBucket(
           limits.requestsPerMinute + limits.burstAllowance,
-          limits.requestsPerMinute
+          limits.requestsPerMinute,
         ),
         blockchainQueries: this.createTokenBucket(
           limits.blockchainQueriesPerMinute + 10,
-          limits.blockchainQueriesPerMinute
+          limits.blockchainQueriesPerMinute,
         ),
         aiCalls: this.createTokenBucket(
           Math.ceil(limits.aiCallsPerHour / 60) + 5,
-          limits.aiCallsPerHour / 60
+          limits.aiCallsPerHour / 60,
         ),
         activeWorkflows: 0,
         throttledRequests: 0,
@@ -240,23 +243,23 @@ class AutoThrottleService {
       // Tier changed - update the state to reflect new limits
       // Preserve counters but rebuild buckets with new tier limits
       state.tier = tier;
-      
+
       // Rebuild API bucket with new limits (preserve remaining tokens proportionally)
       const oldApiMax = state.apiRequests.maxTokens;
       const newApiMax = limits.requestsPerMinute + limits.burstAllowance;
       state.apiRequests.maxTokens = newApiMax;
       state.apiRequests.refillRate = limits.requestsPerMinute / 60;
       state.apiRequests.tokens = Math.min(
-        newApiMax, 
-        Math.floor((state.apiRequests.tokens / oldApiMax) * newApiMax)
+        newApiMax,
+        Math.floor((state.apiRequests.tokens / oldApiMax) * newApiMax),
       );
-      
+
       // Rebuild blockchain bucket
       const newBlockchainMax = limits.blockchainQueriesPerMinute + 10;
       state.blockchainQueries.maxTokens = newBlockchainMax;
       state.blockchainQueries.refillRate = limits.blockchainQueriesPerMinute / 60;
       state.blockchainQueries.tokens = Math.min(newBlockchainMax, state.blockchainQueries.tokens);
-      
+
       // Rebuild AI bucket
       const newAiMax = Math.ceil(limits.aiCallsPerHour / 60) + 5;
       state.aiCalls.maxTokens = newAiMax;
@@ -273,7 +276,7 @@ class AutoThrottleService {
     endpoint: string,
     retryAfterSeconds: number,
     currentUsage: number,
-    limit: number
+    limit: number,
   ): ThrottleEvent {
     const event: ThrottleEvent = {
       id: `throttle-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`,
@@ -302,7 +305,7 @@ class AutoThrottleService {
     tenantId: string,
     tier: string = "growth",
     endpoint: string,
-    requestType: "api" | "blockchain" | "ai" = "api"
+    requestType: "api" | "blockchain" | "ai" = "api",
   ): ThrottleEvent | null {
     if (!this.enabled) return null;
 
@@ -310,7 +313,9 @@ class AutoThrottleService {
     const limits = TIER_LIMITS[tier] || TIER_LIMITS.growth;
 
     // Apply global throttle multiplier
-    const effectiveMultiplier = this.globalOverride ? 0.1 : this.systemState.globalThrottleMultiplier;
+    const effectiveMultiplier = this.globalOverride
+      ? 0.1
+      : this.systemState.globalThrottleMultiplier;
 
     // Track request counts
     state.totalRequests++;
@@ -341,7 +346,7 @@ class AutoThrottleService {
         endpoint,
         Math.min(secondsUntilReset, 300),
         state.requestsThisHour,
-        effectiveHourlyLimit
+        effectiveHourlyLimit,
       );
     }
 
@@ -356,7 +361,7 @@ class AutoThrottleService {
         endpoint,
         30,
         this.systemState.cpuUsagePercent,
-        100
+        100,
       );
     }
 
@@ -380,7 +385,7 @@ class AutoThrottleService {
           endpoint,
           Math.min(secondsUntilReset, 300),
           state.aiCallsThisHour,
-          effectiveAILimit
+          effectiveAILimit,
         );
       }
     }
@@ -418,7 +423,7 @@ class AutoThrottleService {
         endpoint,
         retryAfter,
         Math.floor(limit - bucket.tokens),
-        limit
+        limit,
       );
     }
 
@@ -434,8 +439,13 @@ class AutoThrottleService {
     const state = this.getOrCreateTenantState(tenantId, tier);
     const limits = TIER_LIMITS[tier] || TIER_LIMITS.growth;
     // Apply emergency override to workflow limits (0.1 = 90% reduction)
-    const effectiveMultiplier = this.globalOverride ? 0.1 : this.systemState.globalThrottleMultiplier;
-    const effectiveLimit = Math.max(1, Math.floor(limits.concurrentWorkflows * effectiveMultiplier));
+    const effectiveMultiplier = this.globalOverride
+      ? 0.1
+      : this.systemState.globalThrottleMultiplier;
+    const effectiveLimit = Math.max(
+      1,
+      Math.floor(limits.concurrentWorkflows * effectiveMultiplier),
+    );
 
     if (state.activeWorkflows >= effectiveLimit) {
       state.throttledRequests++;
@@ -447,7 +457,7 @@ class AutoThrottleService {
         "workflow_start",
         60,
         state.activeWorkflows,
-        effectiveLimit
+        effectiveLimit,
       );
     }
 
@@ -526,7 +536,10 @@ class AutoThrottleService {
         res.setHeader("Retry-After", throttleResult.retryAfterSeconds.toString());
         res.setHeader("X-RateLimit-Limit", throttleResult.limit.toString());
         res.setHeader("X-RateLimit-Remaining", "0");
-        res.setHeader("X-RateLimit-Reset", new Date(Date.now() + throttleResult.retryAfterSeconds * 1000).toISOString());
+        res.setHeader(
+          "X-RateLimit-Reset",
+          new Date(Date.now() + throttleResult.retryAfterSeconds * 1000).toISOString(),
+        );
         res.setHeader("X-Throttle-Reason", throttleResult.reason);
 
         return res.status(429).json({
@@ -597,10 +610,10 @@ class AutoThrottleService {
   updateTierLimits(tier: string, updates: Partial<TierLimits>): TierLimits | null {
     if (!TIER_LIMITS[tier]) return null;
     TIER_LIMITS[tier] = { ...TIER_LIMITS[tier], ...updates };
-    
+
     // Apply new limits to all existing tenants of this tier
     this.applyTierLimitsToExistingTenants(tier);
-    
+
     return TIER_LIMITS[tier];
   }
 
@@ -656,7 +669,7 @@ class AutoThrottleService {
   } {
     const fiveMinAgo = Date.now() - 5 * 60 * 1000;
     const recentEvents = this.throttleEvents.filter(
-      (e) => new Date(e.timestamp).getTime() > fiveMinAgo
+      (e) => new Date(e.timestamp).getTime() > fiveMinAgo,
     );
 
     const throttledTenants = new Set(recentEvents.map((e) => e.tenantId)).size;

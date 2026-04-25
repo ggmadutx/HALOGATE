@@ -10,12 +10,12 @@
 
 Halogate operates **THREE DISTINCT PORTAL ECOSYSTEMS** serving different user types:
 
-| Portal Type | User Base | Access Level | Path |
-|-------------|-----------|--------------|------|
-| **Halogate Admin** | Platform Staff | Internal Operations | `/halogate-admin/*` |
-| **Partner/Reseller** | Channel Partners | Reseller Management | `/partners/*` |
-| **Customer/Enterprise** | Privacy Teams | Compliance Platform | `/` (authenticated) |
-| **Public Portals** | General Public | No Authentication | `/privacy-portal/*`, `/trust-center` |
+| Portal Type             | User Base        | Access Level        | Path                                 |
+| ----------------------- | ---------------- | ------------------- | ------------------------------------ |
+| **Halogate Admin**      | Platform Staff   | Internal Operations | `/halogate-admin/*`                  |
+| **Partner/Reseller**    | Channel Partners | Reseller Management | `/partners/*`                        |
+| **Customer/Enterprise** | Privacy Teams    | Compliance Platform | `/` (authenticated)                  |
+| **Public Portals**      | General Public   | No Authentication   | `/privacy-portal/*`, `/trust-center` |
 
 **Total Portal Pages:** 100+
 **Authentication Systems:** 2 (OLD: Replit OIDC, NEW: AWS Cognito + SAML)
@@ -68,52 +68,64 @@ Halogate operates **THREE DISTINCT PORTAL ECOSYSTEMS** serving different user ty
 ### Key Features
 
 #### 1. Operations Management
+
 **File:** `client/src/pages/halogate-admin/OperationsCommandCenter.tsx`
 **APIs:**
+
 - `GET /api/admin/operations/queue` - Priority queue
 - `GET /api/admin/operations/health` - System health
 - `GET /api/admin/operations/alerts` - Critical alerts
 
 **Features:**
+
 - ✅ Priority queue management
 - ✅ Real-time health monitoring
 - ✅ Critical alert dashboard
 - ✅ Escalation tracking
 
 #### 2. Customer Success Dashboard
+
 **File:** `client/src/pages/halogate-admin/CustomerHealthDashboard.tsx`
 **APIs:**
+
 - `GET /api/admin/customers/health` - Customer health metrics
 - `GET /api/admin/customers/at-risk` - At-risk customers
 - `GET /api/admin/customers/mrr` - Revenue tracking
 
 **Features:**
+
 - ✅ Customer health scoring
 - ✅ At-risk customer alerts
 - ✅ MRR tracking
 - ✅ Usage analytics
 
 #### 3. Partner Management
+
 **File:** `client/src/pages/halogate-admin/PartnersManagement.tsx`
 **APIs:**
+
 - `GET /api/admin/partners` - Partner list
 - `GET /api/admin/partner-applications` - Applications
 - `POST /api/admin/partner-applications/:id/approve` - Approve partner
 
 **Features:**
+
 - ✅ Partner application approval
 - ✅ Partner tier management
 - ✅ Commission tracking
 - ✅ Performance analytics
 
 #### 4. Billing Dashboard
+
 **File:** `client/src/pages/halogate-admin/BillingDashboard.tsx`
 **APIs:**
+
 - `GET /api/admin/billing/overview` - Billing overview
 - `GET /api/admin/billing/mrr` - MRR metrics
 - `GET /api/admin/billing/invoices` - Invoice management
 
 **Features:**
+
 - ✅ Organization billing data
 - ✅ MRR tracking
 - ✅ Invoice management
@@ -122,6 +134,7 @@ Halogate operates **THREE DISTINCT PORTAL ECOSYSTEMS** serving different user ty
 ### Authentication & Access
 
 **Access Function:**
+
 ```typescript
 // server/routes/shared/middleware.ts
 export const requirePlatformRole = () => {
@@ -130,21 +143,24 @@ export const requirePlatformRole = () => {
 ```
 
 **Frontend Guard:**
+
 ```typescript
 // hooks/use-auth.ts
 export function isPlatformStaff(user?: User): boolean {
-  return user?.role === 'halogate_admin' || user?.role === 'halogate_support';
+  return user?.role === "halogate_admin" || user?.role === "halogate_support";
 }
 ```
 
 ### Navigation & Links
 
 **Links TO Other Portals:**
+
 - Customer org cards → Customer portal instances
 - Partner analytics → Partner portal
 - Organizations page → Customer setup
 
 **API Integrations:**
+
 - `/api/admin/*` - Admin operations
 - `/api/admin/operations/*` - Operations APIs
 - `/api/mission-control/*` - Shared mission control
@@ -184,14 +200,17 @@ export function isPlatformStaff(user?: User): boolean {
 ### Key Features
 
 #### 1. Partner Command Center
+
 **File:** `client/src/pages/partner/PartnerCommandCenter.tsx`
 **APIs:**
+
 - `GET /api/reseller/dashboard` - Dashboard overview
 - `GET /api/reseller/clients` - Client list
 - `GET /api/reseller/commissions` - Commission data
 - `GET /api/reseller/tier-status` - Tier progression
 
 **Features:**
+
 - ✅ Client pipeline visualization
 - ✅ Commission tracking
 - ✅ Performance scoring
@@ -201,53 +220,63 @@ export function isPlatformStaff(user?: User): boolean {
 - ✅ MDF balance
 
 **Widgets:**
+
 ```typescript
 const widgets = [
-  'Pipeline Overview',
-  'Commission Summary',
-  'Tier Progress',
-  'Training Status',
-  'Client Health',
-  'MDF Balance',
-  'Recent Alerts',
-  'Performance Score'
+  "Pipeline Overview",
+  "Commission Summary",
+  "Tier Progress",
+  "Training Status",
+  "Client Health",
+  "MDF Balance",
+  "Recent Alerts",
+  "Performance Score",
 ];
 ```
 
 #### 2. Deal Registration
+
 **File:** `client/src/pages/partner/DealRegistration.tsx`
 **APIs:**
+
 - `GET /api/reseller/deals` - Deal list
 - `POST /api/reseller/deals` - Register deal
 - `GET /api/reseller/commissions/calculator` - Commission calculator
 
 **Features:**
+
 - ✅ Deal submission
 - ✅ Deal tracking
 - ✅ Commission calculation
 - ✅ Status updates
 
 #### 3. Client Management
+
 **File:** `client/src/pages/partner/PartnerClients.tsx`
 **APIs:**
+
 - `GET /api/reseller/clients` - Client list
 - `GET /api/reseller/clients/:id/health` - Client health
 - `POST /api/reseller/clients` - Submit new client
 
 **Features:**
+
 - ✅ Client list with health scores
 - ✅ Submission tracking
 - ✅ Client activity monitoring
 - ✅ Direct portal access links
 
 #### 4. Commission Dashboard
+
 **File:** `client/src/pages/partner/CommissionDashboard.tsx`
 **APIs:**
+
 - `GET /api/reseller/commissions` - Commission data
 - `GET /api/reseller/commissions/history` - Payout history
 - `GET /api/reseller/commissions/pending` - Pending payouts
 
 **Features:**
+
 - ✅ Earnings tracking
 - ✅ Payout schedule
 - ✅ Commission breakdown
@@ -256,6 +285,7 @@ const widgets = [
 ### Authentication & Access
 
 **Access Function:**
+
 ```typescript
 // server/routes/shared/middleware.ts
 export const requireResellerRole = () => {
@@ -264,21 +294,24 @@ export const requireResellerRole = () => {
 ```
 
 **Frontend Guard:**
+
 ```typescript
 // hooks/use-auth.ts
 export function canAccessPartnerPortal(user?: User): boolean {
-  return user?.role === 'reseller' || user?.role === 'halogate_admin';
+  return user?.role === "reseller" || user?.role === "halogate_admin";
 }
 ```
 
 ### Navigation & Links
 
 **Links TO Other Portals:**
+
 - Client cards → Customer portal instances (with reseller context)
 - Escalations → Customer support tickets
 - Resources → Public documentation
 
 **API Integrations:**
+
 - `/api/reseller/*` - Partner operations
 - `/api/reseller-operations/*` - Extended operations
 
@@ -303,6 +336,7 @@ export function canAccessPartnerPortal(user?: User): boolean {
 **Path:** `/mission-control`
 
 **APIs:**
+
 ```typescript
 GET /api/mission-control/focus           - Today's focus metrics
 GET /api/mission-control/health          - Org health score
@@ -317,6 +351,7 @@ GET /api/mission-control/predictive-alerts - Workload alerts
 ```
 
 **Features:**
+
 - ✅ Context-aware dashboard
 - ✅ Workflow modes (Audit Prep, Incident Response, DSAR, Policy Review, Vendor Assessment)
 - ✅ Priority action recommendations
@@ -326,19 +361,21 @@ GET /api/mission-control/predictive-alerts - Workload alerts
 - ✅ Domain-specific deep dives
 
 **Workflow Modes:**
+
 ```typescript
 enum WorkflowMode {
-  AUDIT_PREP = 'audit_prep',
-  INCIDENT_RESPONSE = 'incident_response',
-  DSAR_PROCESSING = 'dsar_processing',
-  POLICY_REVIEW = 'policy_review',
-  VENDOR_ASSESSMENT = 'vendor_assessment'
+  AUDIT_PREP = "audit_prep",
+  INCIDENT_RESPONSE = "incident_response",
+  DSAR_PROCESSING = "dsar_processing",
+  POLICY_REVIEW = "policy_review",
+  VENDOR_ASSESSMENT = "vendor_assessment",
 }
 ```
 
 ### Module Categories
 
 #### A. Executive & Reporting
+
 ```
 /executive-dashboard           → Executive Dashboard
 /reports                      → Reports & Analytics
@@ -346,6 +383,7 @@ enum WorkflowMode {
 ```
 
 #### B. Privacy Program
+
 ```
 /dsar-management              → DSAR Management
 /privacy-controls             → Privacy Controls
@@ -355,6 +393,7 @@ enum WorkflowMode {
 ```
 
 #### C. Compliance Framework
+
 ```
 /policies                     → Policy Management
 /policy-workspace             → Collaborative Drafting
@@ -365,6 +404,7 @@ enum WorkflowMode {
 ```
 
 #### D. Audit & Evidence
+
 ```
 /audit-readiness              → Audit Preparation
 /evidence-library             → Evidence Management
@@ -373,6 +413,7 @@ enum WorkflowMode {
 ```
 
 #### E. Specialized Modules
+
 ```
 /training-center              → Training Platform
 /automation-hub               → Workflow Automation
@@ -384,7 +425,9 @@ enum WorkflowMode {
 ### Complete Feature List by Module
 
 #### Privacy Module Features
+
 **DSAR Management** (`/dsar-management`)
+
 - ✅ Request intake (web form, email, API)
 - ✅ Identity verification
 - ✅ Request routing
@@ -394,6 +437,7 @@ enum WorkflowMode {
 - ✅ Analytics dashboard
 
 **Consent Management** (`/consent-preference-center`)
+
 - ✅ Consent collection
 - ✅ Preference center
 - ✅ Withdrawal management
@@ -402,6 +446,7 @@ enum WorkflowMode {
 - ✅ Third-party consent tracking
 
 **Access Control** (`/access-control`, `/access-reviews`)
+
 - ✅ IAM governance
 - ✅ Periodic access reviews
 - ✅ Role-based access control
@@ -410,7 +455,9 @@ enum WorkflowMode {
 - ✅ Privileged access management
 
 #### Compliance Module Features
+
 **Policy Management** (`/policies`, `/policy-workspace`)
+
 - ✅ Policy authoring (AI-assisted)
 - ✅ Version control
 - ✅ Review workflows
@@ -421,6 +468,7 @@ enum WorkflowMode {
 - ✅ Collaborative editing
 
 **Data Inventory** (`/data-inventory`)
+
 - ✅ System registration
 - ✅ Data flow mapping
 - ✅ PII classification
@@ -429,6 +477,7 @@ enum WorkflowMode {
 - ✅ Integration discovery
 
 **Vendor Management** (`/vendor-management`)
+
 - ✅ Vendor assessments
 - ✅ DPA management
 - ✅ Risk scoring
@@ -437,6 +486,7 @@ enum WorkflowMode {
 - ✅ Annual reviews
 
 **Incident Response** (`/incident-command`)
+
 - ✅ Breach detection
 - ✅ Incident classification
 - ✅ Response coordination
@@ -446,7 +496,9 @@ enum WorkflowMode {
 - ✅ SLA monitoring
 
 #### Audit Module Features
+
 **Audit Readiness** (`/audit-readiness`)
+
 - ✅ Pre-audit checklist
 - ✅ Control testing
 - ✅ Evidence collection
@@ -455,6 +507,7 @@ enum WorkflowMode {
 - ✅ Audit package generation
 
 **Evidence Library** (`/evidence-library`)
+
 - ✅ Document storage
 - ✅ Control mapping
 - ✅ Version control
@@ -463,6 +516,7 @@ enum WorkflowMode {
 - ✅ Encryption at rest
 
 **Audit Findings** (`/audit-findings`)
+
 - ✅ Finding intake
 - ✅ Remediation planning
 - ✅ Status tracking
@@ -471,7 +525,9 @@ enum WorkflowMode {
 - ✅ Trend analysis
 
 #### Specialized Modules
+
 **Training Center** (`/training-center`)
+
 - ✅ Course catalog
 - ✅ Assignment management
 - ✅ Completion tracking
@@ -480,6 +536,7 @@ enum WorkflowMode {
 - ✅ Compliance training
 
 **Automation Hub** (`/automation-hub`)
+
 - ✅ Workflow builder
 - ✅ Trigger configuration
 - ✅ Action library
@@ -488,6 +545,7 @@ enum WorkflowMode {
 - ✅ Execution history
 
 **AI Agents** (`/autonomous-agents`)
+
 - ✅ Predictive analytics
 - ✅ Smart recommendations
 - ✅ Risk forecasting
@@ -496,6 +554,7 @@ enum WorkflowMode {
 - ✅ Auto-remediation
 
 **Blockchain Suite** (`/blockchain/*`)
+
 - ✅ Travel Rule Gateway
 - ✅ VASP Licensing
 - ✅ Multi-chain compliance
@@ -506,23 +565,25 @@ enum WorkflowMode {
 ### Authentication & Access
 
 **Role-Based Access Control:**
+
 ```typescript
 // 9 Customer Role Types
 export enum CustomerRole {
-  ADMIN = 'admin',                        // Full org control
-  COMPLIANCE_OFFICER = 'compliance_officer', // Program management
-  AUDITOR = 'auditor',                    // Audit & review
-  VIEWER = 'viewer',                      // Read-only
-  DPO = 'dpo',                           // Data Protection Officer
-  PRIVACY_MANAGER = 'privacy_manager',    // Privacy operations
-  PRIVACY_ANALYST = 'privacy_analyst',    // Analysis & reporting
-  SECURITY_ARCHITECT = 'security_architect', // Security design
-  DATA_STEWARD = 'data_steward',         // Data governance
-  EXECUTIVE_SPONSOR = 'executive_sponsor' // Executive oversight
+  ADMIN = "admin", // Full org control
+  COMPLIANCE_OFFICER = "compliance_officer", // Program management
+  AUDITOR = "auditor", // Audit & review
+  VIEWER = "viewer", // Read-only
+  DPO = "dpo", // Data Protection Officer
+  PRIVACY_MANAGER = "privacy_manager", // Privacy operations
+  PRIVACY_ANALYST = "privacy_analyst", // Analysis & reporting
+  SECURITY_ARCHITECT = "security_architect", // Security design
+  DATA_STEWARD = "data_steward", // Data governance
+  EXECUTIVE_SPONSOR = "executive_sponsor", // Executive oversight
 }
 ```
 
 **Access Functions:**
+
 ```typescript
 // hooks/use-auth.ts
 export function canAccessMainApp(user?: User): boolean {
@@ -531,9 +592,16 @@ export function canAccessMainApp(user?: User): boolean {
 
 export function isCustomerUser(user?: User): boolean {
   const customerRoles = [
-    'admin', 'compliance_officer', 'auditor', 'viewer',
-    'dpo', 'privacy_manager', 'privacy_analyst',
-    'security_architect', 'data_steward', 'executive_sponsor'
+    "admin",
+    "compliance_officer",
+    "auditor",
+    "viewer",
+    "dpo",
+    "privacy_manager",
+    "privacy_analyst",
+    "security_architect",
+    "data_steward",
+    "executive_sponsor",
   ];
   return user?.role ? customerRoles.includes(user.role) : false;
 }
@@ -544,11 +612,13 @@ export function isCustomerUser(user?: User): boolean {
 **Primary Navigation:** `AppSidebar` component
 
 **Links TO Other Portals:**
+
 - Privacy Portal Builder → Public Privacy Portal
 - Trust Center Config → Public Trust Center
 - Settings → SSO Configuration (NEW: `/api/auth/sso/*`)
 
 **API Integrations:**
+
 - `/api/*` - Main application APIs (100+ endpoints)
 - `/api/mission-control/*` - Mission Control APIs
 - `/api/auth/*` - Authentication (NEW: Cognito + SAML)
@@ -565,6 +635,7 @@ export function isCustomerUser(user?: User): boolean {
 **File:** `client/src/pages/PublicPrivacyPortal.tsx`
 
 **Features:**
+
 - ✅ DSAR submission form
 - ✅ Request status tracking (with token)
 - ✅ Customizable branding
@@ -575,6 +646,7 @@ export function isCustomerUser(user?: User): boolean {
 - ✅ Cookie consent banner
 
 **API Endpoints:**
+
 ```
 POST /api/public/dsar/submit          - Submit request
 GET /api/public/dsar/status/:token    - Check status
@@ -587,6 +659,7 @@ GET /api/public/privacy-portal/:slug  - Portal config
 **File:** `client/src/pages/PublicTrustCenter.tsx`
 
 **Features:**
+
 - ✅ Security certifications display
 - ✅ Compliance documentation
 - ✅ Transparency reports
@@ -601,16 +674,16 @@ GET /api/public/privacy-portal/:slug  - Portal config
 
 ### Link Verification
 
-| From Portal | To Portal | Link Type | Status |
-|-------------|-----------|-----------|--------|
-| **Halogate Admin** → Customer | Organization card → Customer instance | Direct navigation | ✅ Working |
-| **Halogate Admin** → Partner | Partner analytics → Partner portal | Direct navigation | ✅ Working |
-| **Partner** → Customer | Client card → Customer instance | Context-aware link | ✅ Working |
-| **Partner** → Public | Resources → Documentation | External link | ✅ Working |
-| **Customer** → Public Privacy | Privacy Portal Config → Live portal | Generated link | ✅ Working |
-| **Customer** → Public Trust | Settings → Trust Center | Direct link | ✅ Working |
-| **Customer** → SSO Config | Settings → SSO Setup | NEW: `/api/sso/config` | ✅ Working |
-| **Customer** → Auth Analytics | Admin → Auth Dashboard | NEW: `/api/admin/auth/*` | ✅ Working |
+| From Portal                   | To Portal                             | Link Type                | Status     |
+| ----------------------------- | ------------------------------------- | ------------------------ | ---------- |
+| **Halogate Admin** → Customer | Organization card → Customer instance | Direct navigation        | ✅ Working |
+| **Halogate Admin** → Partner  | Partner analytics → Partner portal    | Direct navigation        | ✅ Working |
+| **Partner** → Customer        | Client card → Customer instance       | Context-aware link       | ✅ Working |
+| **Partner** → Public          | Resources → Documentation             | External link            | ✅ Working |
+| **Customer** → Public Privacy | Privacy Portal Config → Live portal   | Generated link           | ✅ Working |
+| **Customer** → Public Trust   | Settings → Trust Center               | Direct link              | ✅ Working |
+| **Customer** → SSO Config     | Settings → SSO Setup                  | NEW: `/api/sso/config`   | ✅ Working |
+| **Customer** → Auth Analytics | Admin → Auth Dashboard                | NEW: `/api/admin/auth/*` | ✅ Working |
 
 ---
 
@@ -619,6 +692,7 @@ GET /api/public/privacy-portal/:slug  - Portal config
 ### OLD Authentication System (Replit OIDC)
 
 **Protected Routes:**
+
 - ✅ All Halogate Admin routes (`/halogate-admin/*`)
 - ✅ All Partner routes (`/partners/*`)
 - ✅ All Customer routes (main app)
@@ -629,6 +703,7 @@ GET /api/public/privacy-portal/:slug  - Portal config
 ### NEW Authentication System (AWS Cognito + SAML)
 
 **New Routes:**
+
 - ✅ `/api/auth/login` - Email/password login
 - ✅ `/api/auth/signup` - User registration
 - ✅ `/api/auth/sso/login/:orgId` - SSO login
@@ -646,6 +721,7 @@ GET /api/public/privacy-portal/:slug  - Portal config
 ### ✅ COMPLETE FEATURES
 
 **Halogate Admin Portal:**
+
 - ✅ Operations queue management
 - ✅ Customer health monitoring
 - ✅ Partner management
@@ -655,6 +731,7 @@ GET /api/public/privacy-portal/:slug  - Portal config
 - ✅ Analytics dashboards
 
 **Partner Portal:**
+
 - ✅ Command center dashboard
 - ✅ Client management
 - ✅ Commission tracking
@@ -664,6 +741,7 @@ GET /api/public/privacy-portal/:slug  - Portal config
 - ✅ MDF management
 
 **Customer Portal:**
+
 - ✅ Mission Control with workflow modes
 - ✅ DSAR management (intake, processing, reporting)
 - ✅ Policy management (authoring, review, approval)
@@ -677,6 +755,7 @@ GET /api/public/privacy-portal/:slug  - Portal config
 - ✅ Blockchain compliance (Travel Rule, VASP)
 
 **Public Portals:**
+
 - ✅ Privacy portal (DSAR submission, status tracking)
 - ✅ Trust center (certifications, documentation)
 
@@ -691,6 +770,7 @@ GET /api/public/privacy-portal/:slug  - Portal config
 **Impact:** Users can't access enterprise SSO from login page
 
 **Recommendation:**
+
 ```typescript
 // Add to login page
 <Button onClick={() => navigate(`/api/auth/sso/login/${orgId}`)}>
@@ -709,6 +789,7 @@ GET /api/public/privacy-portal/:slug  - Portal config
 
 **Recommendation:**
 Create `/halogate-admin/auth-analytics` page:
+
 - Authentication statistics
 - SSO adoption metrics
 - Security alerts
@@ -726,6 +807,7 @@ Create `/halogate-admin/auth-analytics` page:
 
 **Recommendation:**
 Add portal switcher in header:
+
 ```typescript
 <PortalSwitcher>
   {isPlatformStaff && <Item href="/halogate-admin">Admin Portal</Item>}
@@ -757,6 +839,7 @@ Add `/privacy-portals` directory page or org lookup
 
 **Recommendation:**
 Add global search to Halogate Admin portal:
+
 - Search across all organizations
 - Search customer data
 - Search partner clients
@@ -768,22 +851,22 @@ Add global search to Halogate Admin portal:
 
 ## PORTAL FEATURE MATRIX
 
-| Feature | Halogate Admin | Partner | Customer | Public |
-|---------|----------------|---------|----------|--------|
-| **Dashboard** | ✅ Command Center | ✅ Command Center | ✅ Mission Control | ❌ |
-| **Real-time Updates** | ✅ SSE events | ✅ Live stats | ✅ Activity feed | ❌ |
-| **AI/ML Features** | ✅ Predictive alerts | ✅ Performance scoring | ✅ Recommendations | ❌ |
-| **RBAC** | ✅ Staff roles | ✅ Reseller only | ✅ 9 role types | ❌ N/A |
-| **Multi-tenant** | ✅ All orgs | ✅ Partner clients | ✅ Single org | ✅ Per org |
-| **Analytics** | ✅ Platform-wide | ✅ Partner metrics | ✅ Org metrics | ❌ |
-| **Workflows** | ✅ Operations queue | ✅ Deal pipeline | ✅ Automation hub | ❌ |
-| **Integrations** | ✅ All systems | ⚠️ Limited | ✅ Full API | ❌ |
-| **Mobile Support** | ⚠️ Responsive | ⚠️ Responsive | ⚠️ Responsive | ✅ Optimized |
-| **Offline Support** | ❌ | ❌ | ❌ | ⚠️ Limited |
-| **Export/Reporting** | ✅ Full | ✅ Commission | ✅ Audit reports | ❌ |
-| **Customization** | ❌ Fixed | ⚠️ Limited | ✅ Configurable | ✅ Branded |
-| **SSO Support** | ⚠️ NEW system | ⚠️ NEW system | ✅ NEW system | ❌ N/A |
-| **API Access** | ✅ Full | ✅ Reseller APIs | ✅ Full | ⚠️ Public only |
+| Feature               | Halogate Admin       | Partner                | Customer           | Public         |
+| --------------------- | -------------------- | ---------------------- | ------------------ | -------------- |
+| **Dashboard**         | ✅ Command Center    | ✅ Command Center      | ✅ Mission Control | ❌             |
+| **Real-time Updates** | ✅ SSE events        | ✅ Live stats          | ✅ Activity feed   | ❌             |
+| **AI/ML Features**    | ✅ Predictive alerts | ✅ Performance scoring | ✅ Recommendations | ❌             |
+| **RBAC**              | ✅ Staff roles       | ✅ Reseller only       | ✅ 9 role types    | ❌ N/A         |
+| **Multi-tenant**      | ✅ All orgs          | ✅ Partner clients     | ✅ Single org      | ✅ Per org     |
+| **Analytics**         | ✅ Platform-wide     | ✅ Partner metrics     | ✅ Org metrics     | ❌             |
+| **Workflows**         | ✅ Operations queue  | ✅ Deal pipeline       | ✅ Automation hub  | ❌             |
+| **Integrations**      | ✅ All systems       | ⚠️ Limited             | ✅ Full API        | ❌             |
+| **Mobile Support**    | ⚠️ Responsive        | ⚠️ Responsive          | ⚠️ Responsive      | ✅ Optimized   |
+| **Offline Support**   | ❌                   | ❌                     | ❌                 | ⚠️ Limited     |
+| **Export/Reporting**  | ✅ Full              | ✅ Commission          | ✅ Audit reports   | ❌             |
+| **Customization**     | ❌ Fixed             | ⚠️ Limited             | ✅ Configurable    | ✅ Branded     |
+| **SSO Support**       | ⚠️ NEW system        | ⚠️ NEW system          | ✅ NEW system      | ❌ N/A         |
+| **API Access**        | ✅ Full              | ✅ Reseller APIs       | ✅ Full            | ⚠️ Public only |
 
 ---
 
@@ -854,6 +937,7 @@ Enterprise User visits /login
 **UI Library:** Shadcn/ui + Tailwind CSS
 
 **Key Files:**
+
 ```
 client/src/
   App.tsx                          - Main app with routing
@@ -876,6 +960,7 @@ client/src/
 **Real-time:** Server-Sent Events (SSE)
 
 **Key Files:**
+
 ```
 server/
   routes.ts                        - Main routing file
@@ -894,6 +979,7 @@ server/
 ### Database Schema
 
 **Portal-Related Tables:**
+
 ```sql
 -- User authentication
 users                              - User accounts
@@ -923,6 +1009,7 @@ partner_deals                      - Deal registrations
 ### Portal-Specific Environment Variables
 
 **Halogate Admin:**
+
 ```bash
 # Required
 ADMIN_PORTAL_URL=https://admin.halogate.io
@@ -934,6 +1021,7 @@ ADMIN_API_KEY=...
 ```
 
 **Partner Portal:**
+
 ```bash
 # Required
 PARTNER_PORTAL_URL=https://partners.halogate.io
@@ -945,6 +1033,7 @@ PARTNER_TIER_AUTO_PROMOTE=true
 ```
 
 **Customer Portal:**
+
 ```bash
 # Required
 APP_URL=https://app.halogate.io
@@ -957,6 +1046,7 @@ SAML_CALLBACK_URL=https://app.halogate.io/api/auth/sso/callback
 ```
 
 **Public Portals:**
+
 ```bash
 # Required
 PUBLIC_PORTAL_URL=https://privacy.halogate.io
@@ -970,6 +1060,7 @@ RATE_LIMIT_PUBLIC=100
 ### Deployment Checklist
 
 **Halogate Admin Portal:**
+
 - [ ] Deploy to `/halogate-admin` subdomain or path
 - [ ] Configure platform staff access
 - [ ] Set up operations queue workers
@@ -977,6 +1068,7 @@ RATE_LIMIT_PUBLIC=100
 - [ ] Configure alerting thresholds
 
 **Partner Portal:**
+
 - [ ] Deploy to `/partners` subdomain or path
 - [ ] Configure commission calculation rules
 - [ ] Set up tier progression logic
@@ -984,6 +1076,7 @@ RATE_LIMIT_PUBLIC=100
 - [ ] Configure partner onboarding flows
 
 **Customer Portal:**
+
 - [ ] Deploy main application
 - [ ] Configure mission control workflows
 - [ ] Enable AI/ML features
@@ -992,6 +1085,7 @@ RATE_LIMIT_PUBLIC=100
 - [ ] Enable auth analytics dashboard (NEW)
 
 **Public Portals:**
+
 - [ ] Deploy privacy portal builder
 - [ ] Configure trust center
 - [ ] Set up rate limiting
@@ -1005,6 +1099,7 @@ RATE_LIMIT_PUBLIC=100
 ### Portal-Specific Metrics
 
 **Halogate Admin:**
+
 - Operations queue depth
 - Critical alert count
 - Customer health score trends
@@ -1012,6 +1107,7 @@ RATE_LIMIT_PUBLIC=100
 - API response times
 
 **Partner:**
+
 - Active partner count
 - Commission payouts
 - Deal velocity
@@ -1019,6 +1115,7 @@ RATE_LIMIT_PUBLIC=100
 - Training completion rate
 
 **Customer:**
+
 - Daily active users (DAU)
 - Feature adoption rates
 - DSAR processing time
@@ -1026,6 +1123,7 @@ RATE_LIMIT_PUBLIC=100
 - Incident response time
 
 **Public:**
+
 - DSAR submission rate
 - Privacy portal visits
 - Trust center page views
@@ -1049,28 +1147,31 @@ GET /api/admin/auth/health         - NEW: Auth system health
 
 ### Portal Ownership
 
-| Portal | Owner Team | On-Call Rotation |
-|--------|------------|------------------|
-| **Halogate Admin** | Platform Ops | 24/7 |
-| **Partner** | Channel Ops | Business hours |
-| **Customer** | Product Eng | 24/7 |
-| **Public** | Product Eng | 24/7 |
-| **Auth Systems** | Security Eng | 24/7 |
+| Portal             | Owner Team   | On-Call Rotation |
+| ------------------ | ------------ | ---------------- |
+| **Halogate Admin** | Platform Ops | 24/7             |
+| **Partner**        | Channel Ops  | Business hours   |
+| **Customer**       | Product Eng  | 24/7             |
+| **Public**         | Product Eng  | 24/7             |
+| **Auth Systems**   | Security Eng | 24/7             |
 
 ### Escalation Paths
 
 **Critical Issues (P0):**
+
 1. On-call engineer (PagerDuty)
 2. Engineering manager
 3. VP Engineering
 4. CTO
 
 **High Priority (P1):**
+
 1. Assigned engineer
 2. Team lead
 3. Engineering manager
 
 **Medium/Low (P2/P3):**
+
 1. Assigned engineer
 2. Team lead (as needed)
 
@@ -1081,6 +1182,7 @@ GET /api/admin/auth/health         - NEW: Auth system health
 ### Portal Ecosystem Status: ✅ COMPLETE & OPERATIONAL
 
 **Summary:**
+
 - ✅ 3 main portal ecosystems fully implemented
 - ✅ 100+ portal pages operational
 - ✅ 11 role types with proper RBAC
@@ -1091,6 +1193,7 @@ GET /api/admin/auth/health         - NEW: Auth system health
 **Production Readiness:** 95%
 
 **Recommended Actions:**
+
 1. **HIGH Priority:** Integrate SSO login UI (2-4 hours)
 2. **MEDIUM Priority:** Build auth analytics dashboard (6-8 hours)
 3. **LOW Priority:** Add portal switcher (2-3 hours)
@@ -1102,6 +1205,7 @@ GET /api/admin/auth/health         - NEW: Auth system health
 **Document Maintained By:** Engineering Team
 **Last Updated:** 2026-01-24
 **Related Documents:**
+
 - `AUTHENTICATION_STATUS.md` - Auth system status
 - `DUAL_AUTH_STRATEGY.md` - Auth coexistence strategy
 - `AUTHENTICATION_DEPLOYMENT_GUIDE.md` - Deployment guide

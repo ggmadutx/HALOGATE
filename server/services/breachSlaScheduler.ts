@@ -13,49 +13,47 @@
  * Deadline logic is percentage-based — works correctly for any window size.
  */
 
-import { BreachSlaMonitorService } from './breachSlaMonitorService';
-import { logger } from '../logger';
-import { registerScheduledJob, unifiedJobScheduler } from './unifiedJobScheduler';
+import { BreachSlaMonitorService } from "./breachSlaMonitorService";
+import { logger } from "../logger";
+import { registerScheduledJob, unifiedJobScheduler } from "./unifiedJobScheduler";
 
-const SLA_CHECK_SCHEDULE = process.env.BREACH_SLA_CHECK_SCHEDULE || '*/15 * * * *';
-const SLA_MONITORING_ENABLED = process.env.BREACH_SLA_MONITORING_ENABLED !== 'false';
-const REPORT_SCHEDULE = process.env.BREACH_SLA_REPORT_SCHEDULE || '0 8 * * *';
+const SLA_CHECK_SCHEDULE = process.env.BREACH_SLA_CHECK_SCHEDULE || "*/15 * * * *";
+const SLA_MONITORING_ENABLED = process.env.BREACH_SLA_MONITORING_ENABLED !== "false";
+const REPORT_SCHEDULE = process.env.BREACH_SLA_REPORT_SCHEDULE || "0 8 * * *";
 
 export async function checkBreachSlaCompliance(): Promise<void> {
-  logger.info('[BreachSLA] Running scheduled SLA compliance check...');
+  logger.info("[BreachSLA] Running scheduled SLA compliance check...");
   try {
     const result = await BreachSlaMonitorService.checkSlaCompliance();
 
     const { summary } = result;
     if (summary.exceeded > 0) {
       logger.error(
-        `[BreachSLA] COMPLIANCE FAILURE: ${summary.exceeded} breach(es) exceeded notification deadline (GDPR 72h / HIPAA 60-day / regulation-specific)`
+        `[BreachSLA] COMPLIANCE FAILURE: ${summary.exceeded} breach(es) exceeded notification deadline (GDPR 72h / HIPAA 60-day / regulation-specific)`,
       );
     }
 
     if (summary.needsAttention > 0) {
-      logger.warn(
-        `[BreachSLA] ${summary.needsAttention} breach(es) require immediate attention`
-      );
+      logger.warn(`[BreachSLA] ${summary.needsAttention} breach(es) require immediate attention`);
     }
 
     if (summary.total === 0) {
-      logger.info('[BreachSLA] No open breaches requiring notification');
+      logger.info("[BreachSLA] No open breaches requiring notification");
     } else if (summary.exceeded === 0 && summary.needsAttention === 0) {
       logger.info(`[BreachSLA] All ${summary.total} breach(es) within SLA compliance`);
     }
   } catch (error) {
-    logger.error('[BreachSLA] Scheduled SLA check failed:', error);
+    logger.error("[BreachSLA] Scheduled SLA check failed:", error);
     throw error;
   }
 }
 
 export async function generateBreachSlaReport(): Promise<void> {
-  logger.info('[BreachSLA] Generating daily compliance report...');
+  logger.info("[BreachSLA] Generating daily compliance report...");
   try {
     const report = await BreachSlaMonitorService.generateComplianceReport();
 
-    logger.info('[BreachSLA] Daily compliance report:', {
+    logger.info("[BreachSLA] Daily compliance report:", {
       timestamp: report.timestamp,
       summary: report.globalSummary,
     });
@@ -70,7 +68,7 @@ export async function generateBreachSlaReport(): Promise<void> {
       }
     });
   } catch (error) {
-    logger.error('[BreachSLA] Daily report generation failed:', error);
+    logger.error("[BreachSLA] Daily report generation failed:", error);
     throw error;
   }
 }
@@ -81,47 +79,48 @@ export class BreachSlaScheduler {
 
   static start(): void {
     if (!SLA_MONITORING_ENABLED) {
-      logger.info('Breach SLA monitoring disabled (BREACH_SLA_MONITORING_ENABLED=false)');
+      logger.info("Breach SLA monitoring disabled (BREACH_SLA_MONITORING_ENABLED=false)");
       return;
     }
 
-    logger.info('Registering breach SLA monitoring jobs with unified scheduler...');
+    logger.info("Registering breach SLA monitoring jobs with unified scheduler...");
 
     this.slaCheckJobId = registerScheduledJob(
-      'breach-sla-check',
+      "breach-sla-check",
       SLA_CHECK_SCHEDULE,
       checkBreachSlaCompliance,
       {
-        id: 'breach-sla-check',
-        description: 'Check breach notification SLA compliance (GDPR 72h / HIPAA 60-day / multi-regulation)',
-        priority: 'critical',
-        category: 'compliance',
+        id: "breach-sla-check",
+        description:
+          "Check breach notification SLA compliance (GDPR 72h / HIPAA 60-day / multi-regulation)",
+        priority: "critical",
+        category: "compliance",
         timeoutMs: 120000,
         retryOnFailure: true,
         maxRetries: 2,
-      }
+      },
     );
 
     this.reportJobId = registerScheduledJob(
-      'breach-sla-daily-report',
+      "breach-sla-daily-report",
       REPORT_SCHEDULE,
       generateBreachSlaReport,
       {
-        id: 'breach-sla-daily-report',
-        description: 'Generate daily breach SLA compliance report',
-        priority: 'high',
-        category: 'compliance',
+        id: "breach-sla-daily-report",
+        description: "Generate daily breach SLA compliance report",
+        priority: "high",
+        category: "compliance",
         timeoutMs: 180000,
-      }
+      },
     );
 
-    logger.info('Breach SLA monitoring jobs registered:');
+    logger.info("Breach SLA monitoring jobs registered:");
     logger.info(`  - SLA checks: ${SLA_CHECK_SCHEDULE} (every 15 minutes)`);
     logger.info(`  - Daily report: ${REPORT_SCHEDULE} (8:00 AM daily)`);
   }
 
   static stop(): void {
-    logger.info('Stopping breach SLA monitoring scheduler...');
+    logger.info("Stopping breach SLA monitoring scheduler...");
 
     if (this.slaCheckJobId) {
       unifiedJobScheduler.disableJob(this.slaCheckJobId);
@@ -133,7 +132,7 @@ export class BreachSlaScheduler {
       this.reportJobId = null;
     }
 
-    logger.info('Breach SLA monitoring scheduler stopped');
+    logger.info("Breach SLA monitoring scheduler stopped");
   }
 
   static getStatus(): {
@@ -164,12 +163,12 @@ export class BreachSlaScheduler {
   }
 
   static async runImmediateCheck(): Promise<void> {
-    logger.info('[BreachSLA] Running immediate SLA compliance check...');
+    logger.info("[BreachSLA] Running immediate SLA compliance check...");
     await checkBreachSlaCompliance();
   }
 
   static async runImmediateReport(): Promise<void> {
-    logger.info('[BreachSLA] Generating immediate compliance report...');
+    logger.info("[BreachSLA] Generating immediate compliance report...");
     await generateBreachSlaReport();
   }
 }

@@ -45,16 +45,16 @@ Halogate is an enterprise privacy compliance platform designed for Web3, blockch
 
 ### Planned Initiatives
 
-| Initiative | Status | Target Date | Description |
-|-----------|--------|-------------|-------------|
-| **Continuous Vulnerability Scanning** | ✅ Complete | Q1 2026 | Automated vulnerability detection and monitoring — operational since Feb 5, 2026 |
-| **CSA STAR Level 1 Self-Assessment** | ✅ Complete | Q1 2026 | Listed on CSA STAR Registry since February 10, 2026 |
-| **Independent Penetration Test** | Planned | Q2 2026 | Third-party security assessment by certified firm |
-| **SOC 2 Type I Audit** | Planned | Q3 2026 | Point-in-time assessment of security controls |
-| **SOC 2 Type II Audit** | Planned | Q1 2027 | Operational effectiveness over 6-12 month period |
-| **ISO 27001 Certification** | Planned | Q2 2027 | International information security management certification |
+| Initiative                            | Status      | Target Date | Description                                                                      |
+| ------------------------------------- | ----------- | ----------- | -------------------------------------------------------------------------------- |
+| **Continuous Vulnerability Scanning** | ✅ Complete | Q1 2026     | Automated vulnerability detection and monitoring — operational since Feb 5, 2026 |
+| **CSA STAR Level 1 Self-Assessment**  | ✅ Complete | Q1 2026     | Listed on CSA STAR Registry since February 10, 2026                              |
+| **Independent Penetration Test**      | Planned     | Q2 2026     | Third-party security assessment by certified firm                                |
+| **SOC 2 Type I Audit**                | Planned     | Q3 2026     | Point-in-time assessment of security controls                                    |
+| **SOC 2 Type II Audit**               | Planned     | Q1 2027     | Operational effectiveness over 6-12 month period                                 |
+| **ISO 27001 Certification**           | Planned     | Q2 2027     | International information security management certification                      |
 
-*Timeline is subject to change based on business priorities. For the latest status, contact security@halogate.io*
+_Timeline is subject to change based on business priorities. For the latest status, contact security@halogate.io_
 
 ---
 
@@ -62,7 +62,7 @@ Halogate is an enterprise privacy compliance platform designed for Web3, blockch
 
 Independent security assessments and continuous monitoring.
 
-### Penetration Testing - *Planned Q2 2026*
+### Penetration Testing - _Planned Q2 2026_
 
 Independent penetration test by a certified third-party security firm. Executive summary will be available to customers under NDA upon completion.
 
@@ -70,7 +70,7 @@ Independent penetration test by a certified third-party security firm. Executive
 - **Standard:** OWASP Top 10, PTES methodology
 - **Firm:** To be announced
 
-### Vulnerability Scanning - *In Progress*
+### Vulnerability Scanning - _In Progress_
 
 Continuous automated vulnerability detection across our infrastructure and application layers.
 
@@ -82,7 +82,7 @@ Continuous automated vulnerability detection across our infrastructure and appli
 
 Custom security questionnaires completed within 5 business days upon request.
 
-### CSA STAR Assessment - *Complete*
+### CSA STAR Assessment - _Complete_
 
 Halogate is listed on the Cloud Security Alliance STAR Registry (Level 1, CAIQ self-assessment) as of February 10, 2026.
 
@@ -103,23 +103,25 @@ Halogate operates on managed cloud infrastructure. Security is a shared responsi
 
 ### Security Responsibility Matrix
 
-| Security Domain | Halogate Responsibility | Provider Responsibility |
-|-----------------|-------------------------|-------------------------|
-| **Application Security** | **Halogate Owns:** Code security, authentication, authorization, input validation, business logic | N/A |
-| **Data Encryption** | **Halogate Owns:** Application-level encryption, key management for crypto-shredding | **Provider Owns:** Database encryption at rest, TLS termination |
-| **Infrastructure Security** | N/A | **Provider Owns:** Physical security, network security, hypervisor, OS patching |
-| **Availability** | **Halogate Owns:** Application uptime, error handling, graceful degradation | **Provider Owns:** Platform uptime, infrastructure redundancy |
-| **Backups** | **Halogate Owns:** Backup verification, retention policies, recovery testing | **Provider Owns:** Automated database backups, point-in-time recovery |
+| Security Domain             | Halogate Responsibility                                                                           | Provider Responsibility                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| **Application Security**    | **Halogate Owns:** Code security, authentication, authorization, input validation, business logic | N/A                                                                             |
+| **Data Encryption**         | **Halogate Owns:** Application-level encryption, key management for crypto-shredding              | **Provider Owns:** Database encryption at rest, TLS termination                 |
+| **Infrastructure Security** | N/A                                                                                               | **Provider Owns:** Physical security, network security, hypervisor, OS patching |
+| **Availability**            | **Halogate Owns:** Application uptime, error handling, graceful degradation                       | **Provider Owns:** Platform uptime, infrastructure redundancy                   |
+| **Backups**                 | **Halogate Owns:** Backup verification, retention policies, recovery testing                      | **Provider Owns:** Automated database backups, point-in-time recovery           |
 
 ### Provider Security Posture
 
 Our infrastructure providers maintain their own security certifications and compliance programs. We inherit security controls from these providers for infrastructure-layer protections.
 
 **Replit (Application Hosting)**
+
 - Provides compute, deployment, and runtime environment
 - Security Page: https://replit.com/security
 
 **Neon (Database Hosting)**
+
 - Provides PostgreSQL with automatic backups and encryption
 - Security Documentation: https://neon.tech/docs/security/security-overview
 
@@ -131,10 +133,10 @@ Our infrastructure providers maintain their own security certifications and comp
 
 Halogate is a sole proprietorship based in Dallas, Texas. As an early-stage business, roles are combined and handled by the owner.
 
-| Function | Responsibility |
-|----------|----------------|
-| Privacy Lead | Privacy compliance oversight, DSAR handling, regulatory liaison |
-| Security Lead | Security program management, risk assessment, incident response |
+| Function         | Responsibility                                                      |
+| ---------------- | ------------------------------------------------------------------- |
+| Privacy Lead     | Privacy compliance oversight, DSAR handling, regulatory liaison     |
+| Security Lead    | Security program management, risk assessment, incident response     |
 | Engineering Lead | Secure development practices, code review, vulnerability management |
 
 ### 13.2 Framework Alignment
@@ -142,18 +144,21 @@ Halogate is a sole proprietorship based in Dallas, Texas. As an early-stage busi
 Halogate's security and privacy program is **designed and architected** to align with the following frameworks. Note: Formal certification audits are planned but not yet completed.
 
 **Security Standards (Architected to Meet):**
-- SOC 2 Type II (Trust Services Criteria) - *Audit planned*
-- ISO 27001:2022 (Information Security Management) - *Certification planned*
-- NIST Cybersecurity Framework (CSF) - *Used as guidance*
-- CIS Controls v8 - *Used as guidance*
+
+- SOC 2 Type II (Trust Services Criteria) - _Audit planned_
+- ISO 27001:2022 (Information Security Management) - _Certification planned_
+- NIST Cybersecurity Framework (CSF) - _Used as guidance_
+- CIS Controls v8 - _Used as guidance_
 
 **Privacy Regulations (Compliance Supported):**
+
 - GDPR (EU General Data Protection Regulation)
 - CCPA/CPRA (California Consumer Privacy Act)
 - LGPD (Brazil General Data Protection Law)
 - PIPEDA (Canada Personal Information Protection)
 
 **Industry-Specific (Compliance Tools Provided):**
+
 - MiCA (EU Markets in Crypto-Assets Regulation)
 - DORA (Digital Operational Resilience Act)
 - VASP Requirements (Virtual Asset Service Provider)
@@ -163,13 +168,13 @@ Halogate's security and privacy program is **designed and architected** to align
 
 Our information security program includes the following policy areas:
 
-| Policy Area | Purpose | Status |
-|-------------|---------|--------|
+| Policy Area          | Purpose                     | Status      |
+| -------------------- | --------------------------- | ----------- |
 | Information Security | Overall security governance | Implemented |
-| Data Protection | Privacy and data handling | Implemented |
-| Access Control | User access management | Implemented |
-| Incident Response | Security incident handling | Implemented |
-| Data Retention | Data lifecycle management | Implemented |
+| Data Protection      | Privacy and data handling   | Implemented |
+| Access Control       | User access management      | Implemented |
+| Incident Response    | Security incident handling  | Implemented |
+| Data Retention       | Data lifecycle management   | Implemented |
 
 **Note:** As an early-stage company, policies are maintained and reviewed as needed. Formal annual review cycles will be established as part of SOC 2 preparation.
 
@@ -181,46 +186,46 @@ Our information security program includes the following policy areas:
 
 Halogate operates a four-tier data classification system:
 
-| Classification | Description | Examples | Controls |
-|----------------|-------------|----------|----------|
-| **Public** | Non-sensitive, freely shareable | Marketing content, public documentation | Standard access |
-| **Internal** | Business operational data | Process documentation, metrics | Employee access only |
-| **Confidential** | Sensitive business data | Customer configurations, compliance data | Role-based access |
-| **Restricted** | Highest sensitivity | Encryption keys, credentials, PII | Strict need-to-know |
+| Classification   | Description                     | Examples                                 | Controls             |
+| ---------------- | ------------------------------- | ---------------------------------------- | -------------------- |
+| **Public**       | Non-sensitive, freely shareable | Marketing content, public documentation  | Standard access      |
+| **Internal**     | Business operational data       | Process documentation, metrics           | Employee access only |
+| **Confidential** | Sensitive business data         | Customer configurations, compliance data | Role-based access    |
+| **Restricted**   | Highest sensitivity             | Encryption keys, credentials, PII        | Strict need-to-know  |
 
 ### 14.2 Data We Process
 
 **On Behalf of Customers (Processor Role):**
 
-| Data Category | Description | Legal Basis | Retention |
-|---------------|-------------|-------------|-----------|
-| User Account Data | Names, emails, roles | Contract performance | Account lifetime + 30 days |
-| Compliance Records | Policies, assessments, controls | Contract performance | Customer-defined |
-| DSAR Requests | Subject access request details | Legal obligation | 3 years post-completion |
-| Audit Logs | System activity records | Legitimate interest | 7 years |
-| Consent Records | User consent preferences | Legal obligation | 7 years post-withdrawal |
+| Data Category      | Description                     | Legal Basis          | Retention                  |
+| ------------------ | ------------------------------- | -------------------- | -------------------------- |
+| User Account Data  | Names, emails, roles            | Contract performance | Account lifetime + 30 days |
+| Compliance Records | Policies, assessments, controls | Contract performance | Customer-defined           |
+| DSAR Requests      | Subject access request details  | Legal obligation     | 3 years post-completion    |
+| Audit Logs         | System activity records         | Legitimate interest  | 7 years                    |
+| Consent Records    | User consent preferences        | Legal obligation     | 7 years post-withdrawal    |
 
 **For Our Own Purposes (Controller Role):**
 
-| Data Category | Description | Legal Basis | Retention |
-|---------------|-------------|-------------|-----------|
-| Customer Contact Info | Billing contacts, admins | Contract performance | Account lifetime + 7 years |
-| Usage Analytics | Feature usage, performance | Legitimate interest | 2 years (aggregated) |
-| Support Tickets | Issue reports, resolutions | Contract performance | 3 years |
+| Data Category         | Description                | Legal Basis          | Retention                  |
+| --------------------- | -------------------------- | -------------------- | -------------------------- |
+| Customer Contact Info | Billing contacts, admins   | Contract performance | Account lifetime + 7 years |
+| Usage Analytics       | Feature usage, performance | Legitimate interest  | 2 years (aggregated)       |
+| Support Tickets       | Issue reports, resolutions | Contract performance | 3 years                    |
 
 ### 14.3 Data Subject Rights
 
 We support the following data subject rights for end-users:
 
-| Right | Description | Response Time |
-|-------|-------------|---------------|
-| Access | Copy of personal data processed | 30 days |
-| Rectification | Correction of inaccurate data | 30 days |
-| Erasure | Deletion of personal data | 30 days |
-| Portability | Data export in machine-readable format | 30 days |
-| Restriction | Limit processing of data | 30 days |
-| Objection | Object to specific processing | 30 days |
-| Withdraw Consent | Revoke previously given consent | Immediate |
+| Right            | Description                            | Response Time |
+| ---------------- | -------------------------------------- | ------------- |
+| Access           | Copy of personal data processed        | 30 days       |
+| Rectification    | Correction of inaccurate data          | 30 days       |
+| Erasure          | Deletion of personal data              | 30 days       |
+| Portability      | Data export in machine-readable format | 30 days       |
+| Restriction      | Limit processing of data               | 30 days       |
+| Objection        | Object to specific processing          | 30 days       |
+| Withdraw Consent | Revoke previously given consent        | Immediate     |
 
 **DSAR Handling:** Requests are managed through our DSAR Management system with automated tracking, deadline monitoring, and audit trails.
 
@@ -252,37 +257,38 @@ For blockchain and Web3 customers, we provide cryptographic data destruction:
 
 ### 15.1 Encryption
 
-| Data State | Standard | Implementation |
-|------------|----------|----------------|
-| In Transit | TLS | HTTPS enforced by Replit hosting platform |
-| At Rest | AES-256 | Database encryption (provided by Neon PostgreSQL) |
-| Backups | AES-256 | Encrypted backup storage (provided by database provider) |
-| Keys | AWS KMS | Used for crypto-shredding feature key management |
+| Data State | Standard | Implementation                                           |
+| ---------- | -------- | -------------------------------------------------------- |
+| In Transit | TLS      | HTTPS enforced by Replit hosting platform                |
+| At Rest    | AES-256  | Database encryption (provided by Neon PostgreSQL)        |
+| Backups    | AES-256  | Encrypted backup storage (provided by database provider) |
+| Keys       | AWS KMS  | Used for crypto-shredding feature key management         |
 
 **Note:** Infrastructure encryption is provided by our hosting and database providers (Replit, Neon). Application-level encryption (crypto-shredding) uses AWS KMS.
 
 ### 15.2 Application Security
 
-| Control | Implementation |
-|---------|----------------|
-| Secure SDLC | Security integrated into development lifecycle |
-| Code Review | Mandatory peer review for all changes |
-| Static Analysis | Automated code scanning pre-deployment |
-| Dependency Scanning | Continuous monitoring for vulnerable packages |
-| Input Validation | Zod schema validation on all inputs |
-| Output Encoding | Prevention of injection attacks |
-| Session Management | Secure token handling with expiration |
-| Rate Limiting | API throttling to prevent abuse |
+| Control             | Implementation                                 |
+| ------------------- | ---------------------------------------------- |
+| Secure SDLC         | Security integrated into development lifecycle |
+| Code Review         | Mandatory peer review for all changes          |
+| Static Analysis     | Automated code scanning pre-deployment         |
+| Dependency Scanning | Continuous monitoring for vulnerable packages  |
+| Input Validation    | Zod schema validation on all inputs            |
+| Output Encoding     | Prevention of injection attacks                |
+| Session Management  | Secure token handling with expiration          |
+| Rate Limiting       | API throttling to prevent abuse                |
 
 ### 15.3 Monitoring and Logging
 
-| Capability | Implementation | Purpose |
-|------------|----------------|---------|
-| Application Logs | Console logging, structured format | Debugging, performance monitoring |
-| Audit Logs | Database-persisted activity records | Compliance evidence, user actions |
-| Platform Events | Real-time event system (26 event types) | Cross-feature synchronization |
+| Capability       | Implementation                          | Purpose                           |
+| ---------------- | --------------------------------------- | --------------------------------- |
+| Application Logs | Console logging, structured format      | Debugging, performance monitoring |
+| Audit Logs       | Database-persisted activity records     | Compliance evidence, user actions |
+| Platform Events  | Real-time event system (26 event types) | Cross-feature synchronization     |
 
 **Logged Events Include:**
+
 - Authentication attempts (success/failure)
 - Administrative actions
 - API calls (method, endpoint, response code)
@@ -293,12 +299,12 @@ For blockchain and Web3 customers, we provide cryptographic data destruction:
 
 ### 15.4 Vulnerability Management
 
-| Activity | Status | Scope |
-|----------|--------|-------|
-| Dependency Scanning | Implemented | Package vulnerability monitoring |
-| Code Review | Implemented | All code changes |
-| Penetration Testing | Planned | Full application stack |
-| Security Assessments | Planned | Risk-based evaluation |
+| Activity             | Status      | Scope                            |
+| -------------------- | ----------- | -------------------------------- |
+| Dependency Scanning  | Implemented | Package vulnerability monitoring |
+| Code Review          | Implemented | All code changes                 |
+| Penetration Testing  | Planned     | Full application stack           |
+| Security Assessments | Planned     | Risk-based evaluation            |
 
 **Note:** As an early-stage company, formal penetration testing and third-party security assessments are planned as part of our SOC 2 readiness program.
 
@@ -308,38 +314,39 @@ For blockchain and Web3 customers, we provide cryptographic data destruction:
 
 ### 13.1 Authentication
 
-| Control | Implementation |
-|---------|----------------|
-| Identity Provider | Replit Auth (OpenID Connect) |
-| Multi-Factor Authentication | Supported via IdP |
-| Single Sign-On | OIDC-compliant SSO |
-| Session Timeout | 24 hours inactive |
-| Password Requirements | Managed by identity provider |
+| Control                     | Implementation               |
+| --------------------------- | ---------------------------- |
+| Identity Provider           | Replit Auth (OpenID Connect) |
+| Multi-Factor Authentication | Supported via IdP            |
+| Single Sign-On              | OIDC-compliant SSO           |
+| Session Timeout             | 24 hours inactive            |
+| Password Requirements       | Managed by identity provider |
 
 ### 13.2 Authorization Model
 
 **Role-Based Access Control (RBAC):**
 
-| Role | Description | Access Level |
-|------|-------------|--------------|
-| Organization Admin | Primary customer contact | Full organization access |
-| Compliance Officer | Day-to-day compliance work | Operational access |
-| Auditor | Review and audit functions | Read-only access |
-| Viewer | Basic access | Dashboard viewing only |
+| Role               | Description                | Access Level             |
+| ------------------ | -------------------------- | ------------------------ |
+| Organization Admin | Primary customer contact   | Full organization access |
+| Compliance Officer | Day-to-day compliance work | Operational access       |
+| Auditor            | Review and audit functions | Read-only access         |
+| Viewer             | Basic access               | Dashboard viewing only   |
 
 **Principle of Least Privilege:**
+
 - Users granted minimum permissions needed
 - Regular access reviews (quarterly)
 - Automated provisioning/deprovisioning
 
 ### 13.3 Multi-Tenancy Isolation
 
-| Control | Implementation |
-|---------|----------------|
-| Data Segregation | Tenant ID on all data records |
-| Query Filtering | Automatic tenant scoping |
+| Control                 | Implementation                  |
+| ----------------------- | ------------------------------- |
+| Data Segregation        | Tenant ID on all data records   |
+| Query Filtering         | Automatic tenant scoping        |
 | Cross-Tenant Prevention | API-level isolation enforcement |
-| Audit Trails | Per-tenant activity logging |
+| Audit Trails            | Per-tenant activity logging     |
 
 ---
 
@@ -347,11 +354,11 @@ For blockchain and Web3 customers, we provide cryptographic data destruction:
 
 ### 14.1 Hosting Environment
 
-| Component | Provider | Security Measures |
-|-----------|----------|-------------------|
-| Application Hosting | Replit | Containerized, isolated workloads |
-| Database | Neon (PostgreSQL) | Encrypted at rest, automated backups |
-| Key Management | AWS KMS | Used for crypto-shredding keys |
+| Component           | Provider          | Security Measures                    |
+| ------------------- | ----------------- | ------------------------------------ |
+| Application Hosting | Replit            | Containerized, isolated workloads    |
+| Database            | Neon (PostgreSQL) | Encrypted at rest, automated backups |
+| Key Management      | AWS KMS           | Used for crypto-shredding keys       |
 
 **Note:** Infrastructure security controls (firewalls, DDoS protection, network segmentation) are provided and managed by our hosting providers. We inherit their security posture for infrastructure-level controls.
 
@@ -359,20 +366,20 @@ For blockchain and Web3 customers, we provide cryptographic data destruction:
 
 Network security is primarily provided by our hosting infrastructure:
 
-| Control | Provider |
-|---------|----------|
-| Firewall | Replit infrastructure |
-| HTTPS Enforcement | Platform default |
-| Container Isolation | Replit workloads |
+| Control             | Provider              |
+| ------------------- | --------------------- |
+| Firewall            | Replit infrastructure |
+| HTTPS Enforcement   | Platform default      |
+| Container Isolation | Replit workloads      |
 
 ### 14.3 Production Environment
 
-| Control | Status |
-|---------|--------|
-| Development/Production Separation | Enforced |
-| Infrastructure as Code | Version controlled |
-| Change Management | Approved deployments only |
-| Rollback Capability | Automatic checkpoints |
+| Control                           | Status                    |
+| --------------------------------- | ------------------------- |
+| Development/Production Separation | Enforced                  |
+| Infrastructure as Code            | Version controlled        |
+| Change Management                 | Approved deployments only |
+| Rollback Capability               | Automatic checkpoints     |
 
 ---
 
@@ -391,12 +398,12 @@ Halogate enters into Data Processing Agreements (DPAs) with all customers that i
 
 ### 15.2 Current Subprocessors
 
-| Subprocessor | Purpose | Location | Data Processed |
-|--------------|---------|----------|----------------|
-| Replit, Inc. | Application hosting | United States | Application data, session data |
-| Neon, Inc. | Database hosting | United States | Customer data, compliance records |
-| Amazon Web Services | Key management (KMS) | United States | Encryption key references only |
-| OpenAI | AI-powered document generation | United States | Template prompts (no customer PII) |
+| Subprocessor        | Purpose                        | Location      | Data Processed                     |
+| ------------------- | ------------------------------ | ------------- | ---------------------------------- |
+| Replit, Inc.        | Application hosting            | United States | Application data, session data     |
+| Neon, Inc.          | Database hosting               | United States | Customer data, compliance records  |
+| Amazon Web Services | Key management (KMS)           | United States | Encryption key references only     |
+| OpenAI              | AI-powered document generation | United States | Template prompts (no customer PII) |
 
 **Note:** This list is current as of the document date. Updates will be communicated per section 6.3.
 
@@ -408,11 +415,11 @@ Halogate enters into Data Processing Agreements (DPAs) with all customers that i
 
 ### 15.4 Cross-Border Data Transfers
 
-| Mechanism | Applicable Regions |
-|-----------|-------------------|
+| Mechanism                           | Applicable Regions |
+| ----------------------------------- | ------------------ |
 | Standard Contractual Clauses (SCCs) | EU to US transfers |
-| UK Addendum | UK to US transfers |
-| Data Processing Agreements | All regions |
+| UK Addendum                         | UK to US transfers |
+| Data Processing Agreements          | All regions        |
 
 **Data Residency:** Currently US-based. Contact us for regional requirements.
 
@@ -422,25 +429,26 @@ Halogate enters into Data Processing Agreements (DPAs) with all customers that i
 
 ### 13.1 Incident Classification
 
-| Severity | Description | Response Time | Escalation |
-|----------|-------------|---------------|------------|
-| Critical | Data breach, system compromise | Immediate | Executive team |
-| High | Service outage, security vulnerability | 1 hour | Security lead |
-| Medium | Degraded service, potential risk | 4 hours | Engineering lead |
-| Low | Minor issues, no data impact | 24 hours | Support team |
+| Severity | Description                            | Response Time | Escalation       |
+| -------- | -------------------------------------- | ------------- | ---------------- |
+| Critical | Data breach, system compromise         | Immediate     | Executive team   |
+| High     | Service outage, security vulnerability | 1 hour        | Security lead    |
+| Medium   | Degraded service, potential risk       | 4 hours       | Engineering lead |
+| Low      | Minor issues, no data impact           | 24 hours      | Support team     |
 
 ### 13.2 Breach Notification
 
-| Notification | Timeline | Recipient |
-|--------------|----------|-----------|
-| Internal Detection | Immediate | Security team |
-| Executive Notification | 4 hours | Leadership |
-| Customer Notification | 72 hours | Affected customers |
-| Regulatory Notification | 72 hours | Relevant DPAs (GDPR) |
+| Notification            | Timeline  | Recipient            |
+| ----------------------- | --------- | -------------------- |
+| Internal Detection      | Immediate | Security team        |
+| Executive Notification  | 4 hours   | Leadership           |
+| Customer Notification   | 72 hours  | Affected customers   |
+| Regulatory Notification | 72 hours  | Relevant DPAs (GDPR) |
 
 ### 13.3 Post-Incident Review
 
 Following any significant incident:
+
 - Root cause analysis conducted
 - Lessons learned documented
 - Preventive measures implemented
@@ -452,31 +460,31 @@ Following any significant incident:
 
 ### 14.1 Availability Commitment
 
-| Metric | Target | Notes |
-|--------|--------|-------|
-| Uptime Goal | Best effort | Dependent on hosting provider SLAs |
-| RPO (Recovery Point Objective) | Same day | Database provider automated backups |
-| RTO (Recovery Time Objective) | Same day | Redeployment from source control |
+| Metric                         | Target      | Notes                               |
+| ------------------------------ | ----------- | ----------------------------------- |
+| Uptime Goal                    | Best effort | Dependent on hosting provider SLAs  |
+| RPO (Recovery Point Objective) | Same day    | Database provider automated backups |
+| RTO (Recovery Time Objective)  | Same day    | Redeployment from source control    |
 
 **Note:** Formal SLAs with guaranteed uptime percentages will be offered with Enterprise tier subscriptions. Current availability is subject to Replit and Neon platform availability.
 
 ### 14.2 Disaster Recovery
 
-| Capability | Implementation |
-|------------|----------------|
-| Database Backups | Automated, encrypted, daily |
-| Point-in-Time Recovery | 7-day window |
-| Geographic Redundancy | Multi-region capable |
-| Failover Procedures | Documented and tested |
+| Capability             | Implementation              |
+| ---------------------- | --------------------------- |
+| Database Backups       | Automated, encrypted, daily |
+| Point-in-Time Recovery | 7-day window                |
+| Geographic Redundancy  | Multi-region capable        |
+| Failover Procedures    | Documented and tested       |
 
 ### 14.3 Business Continuity Testing
 
-| Activity | Frequency |
-|----------|-----------|
-| Backup Restoration Tests | Quarterly |
-| Failover Drills | Annual |
-| Incident Response Exercises | Quarterly |
-| Tabletop Exercises | Semi-annual |
+| Activity                    | Frequency   |
+| --------------------------- | ----------- |
+| Backup Restoration Tests    | Quarterly   |
+| Failover Drills             | Annual      |
+| Incident Response Exercises | Quarterly   |
+| Tabletop Exercises          | Semi-annual |
 
 ---
 
@@ -484,25 +492,26 @@ Following any significant incident:
 
 ### 15.1 Personnel Security
 
-| Control | Status |
-|---------|--------|
+| Control                    | Status                        |
+| -------------------------- | ----------------------------- |
 | Confidentiality Agreements | Required for all team members |
-| Security Awareness | Ongoing education |
-| Access Reviews | Performed regularly |
+| Security Awareness         | Ongoing education             |
+| Access Reviews             | Performed regularly           |
 
 **Note:** As a small team, we maintain close oversight of all access and security practices. Formal training programs will scale with team growth.
 
 ### 15.2 Access Management
 
-| Event | Action | Timeline |
-|-------|--------|----------|
-| Onboarding | Role-appropriate access granted | Day 1 |
-| Role Change | Access reviewed and adjusted | Same day |
-| Termination | All access revoked | Immediate |
+| Event       | Action                          | Timeline  |
+| ----------- | ------------------------------- | --------- |
+| Onboarding  | Role-appropriate access granted | Day 1     |
+| Role Change | Access reviewed and adjusted    | Same day  |
+| Termination | All access revoked              | Immediate |
 
 ### 15.3 Secure Development Training
 
 Developers receive training on:
+
 - OWASP Top 10 vulnerabilities
 - Secure coding practices
 - Privacy-preserving design
@@ -552,42 +561,42 @@ As a shared responsibility model, customers are responsible for:
 
 **Updated:** March 10, 2026
 
-| Initiative | Status | Target Date | Description |
-|-----------|--------|-------------|-------------|
-| **Continuous Vulnerability Scanning** | ✅ Complete | Q1 2026 | Automated vulnerability detection and monitoring — operational since Feb 5, 2026 |
-| **CSA STAR Level 1 Self-Assessment** | ✅ Complete | Q1 2026 | Listed on CSA STAR Registry since February 10, 2026 |
-| **Independent Penetration Test** | Planned | Q2 2026 | Third-party security assessment by certified firm |
-| **SOC 2 Type I Audit** | Planned | Q3 2026 | Point-in-time assessment of security controls |
-| **SOC 2 Type II Audit** | Planned | Q1 2027 | Operational effectiveness over 6-12 month period |
-| **ISO 27001 Certification** | Planned | Q2 2027 | International information security management certification |
+| Initiative                            | Status      | Target Date | Description                                                                      |
+| ------------------------------------- | ----------- | ----------- | -------------------------------------------------------------------------------- |
+| **Continuous Vulnerability Scanning** | ✅ Complete | Q1 2026     | Automated vulnerability detection and monitoring — operational since Feb 5, 2026 |
+| **CSA STAR Level 1 Self-Assessment**  | ✅ Complete | Q1 2026     | Listed on CSA STAR Registry since February 10, 2026                              |
+| **Independent Penetration Test**      | Planned     | Q2 2026     | Third-party security assessment by certified firm                                |
+| **SOC 2 Type I Audit**                | Planned     | Q3 2026     | Point-in-time assessment of security controls                                    |
+| **SOC 2 Type II Audit**               | Planned     | Q1 2027     | Operational effectiveness over 6-12 month period                                 |
+| **ISO 27001 Certification**           | Planned     | Q2 2027     | International information security management certification                      |
 
-*Timeline is subject to change based on business priorities. For the latest status, contact security@halogate.io*
+_Timeline is subject to change based on business priorities. For the latest status, contact security@halogate.io_
 
 ### 14.2 Halogate's Own Compliance Status
 
 **⚠️ Honest Disclosure:** Halogate is a startup. We have architected our platform to meet enterprise security requirements, but we do not yet hold formal SOC 2 or ISO 27001 certifications. We are transparent about this and are actively pursuing certifications on the roadmap above.
 
-| Framework | Status | Target Date | Notes |
-|-----------|--------|-------------|-------|
-| **SOC 2 Type I** | Architected | Q3 2026 | Controls designed; audit engagement planned |
-| **SOC 2 Type II** | Planned | Q1 2027 | Following successful Type I completion |
-| **ISO 27001** | Planned | Q2 2027 | ISMS designed; formal certification to follow SOC 2 |
-| **CSA STAR Level 1** | ✅ Complete | Q1 2026 | Listed on CSA STAR Registry since February 10, 2026 |
-| **Penetration Test** | Planned | Q2 2026 | Third-party security assessment |
+| Framework            | Status      | Target Date | Notes                                               |
+| -------------------- | ----------- | ----------- | --------------------------------------------------- |
+| **SOC 2 Type I**     | Architected | Q3 2026     | Controls designed; audit engagement planned         |
+| **SOC 2 Type II**    | Planned     | Q1 2027     | Following successful Type I completion              |
+| **ISO 27001**        | Planned     | Q2 2027     | ISMS designed; formal certification to follow SOC 2 |
+| **CSA STAR Level 1** | ✅ Complete | Q1 2026     | Listed on CSA STAR Registry since February 10, 2026 |
+| **Penetration Test** | Planned     | Q2 2026     | Third-party security assessment                     |
 
 ### 14.3 Customer Compliance Capabilities
 
 Frameworks and regulations that Halogate helps customers achieve compliance with:
 
-| Framework | Platform Capability | Notes |
-|-----------|-------------------|-------|
-| **SOC 2** | Full Support | Controls library, evidence collection, audit prep |
-| **ISO 27001** | Full Support | ISMS templates, control mapping, gap analysis |
-| **GDPR** | Full Support | DSAR automation, consent management, DPA templates |
-| **CCPA/CPRA** | Full Support | Consumer rights management, disclosure tools |
-| **MiCA** | Blockchain-Native | Authorization readiness, whitepaper requirements |
-| **DORA** | Blockchain-Native | ICT risk management, resilience testing |
-| **Travel Rule** | Blockchain-Native | IVMS101 messaging, counterparty verification |
+| Framework       | Platform Capability | Notes                                              |
+| --------------- | ------------------- | -------------------------------------------------- |
+| **SOC 2**       | Full Support        | Controls library, evidence collection, audit prep  |
+| **ISO 27001**   | Full Support        | ISMS templates, control mapping, gap analysis      |
+| **GDPR**        | Full Support        | DSAR automation, consent management, DPA templates |
+| **CCPA/CPRA**   | Full Support        | Consumer rights management, disclosure tools       |
+| **MiCA**        | Blockchain-Native   | Authorization readiness, whitepaper requirements   |
+| **DORA**        | Blockchain-Native   | ICT risk management, resilience testing            |
+| **Travel Rule** | Blockchain-Native   | IVMS101 messaging, counterparty verification       |
 
 **Important:** Halogate provides tools to help customers achieve compliance with the above frameworks. We do not claim that using our platform automatically makes customers compliant. Compliance requires customer action and is a shared responsibility. Our platform supports 21 frameworks with 2,336 pre-built controls.
 
@@ -604,6 +613,7 @@ Frameworks and regulations that Halogate helps customers achieve compliance with
 ### 14.5 Audit Rights
 
 Customers with appropriate contractual provisions may:
+
 - Request security documentation
 - Review subprocessor information
 - Ask questions about our security practices
@@ -614,12 +624,12 @@ Customers with appropriate contractual provisions may:
 
 ### 15.1 Security and Privacy Contacts
 
-| Purpose | Contact |
-|---------|---------|
-| Security Issues | security@halogate.io |
-| Privacy Inquiries | privacy@halogate.io |
-| Data Protection Officer | dpo@halogate.io |
-| General Support | support@halogate.io |
+| Purpose                 | Contact              |
+| ----------------------- | -------------------- |
+| Security Issues         | security@halogate.io |
+| Privacy Inquiries       | privacy@halogate.io  |
+| Data Protection Officer | dpo@halogate.io      |
+| General Support         | support@halogate.io  |
 
 ### 15.2 Reporting Security Vulnerabilities
 
@@ -632,6 +642,7 @@ We welcome responsible disclosure of security vulnerabilities:
 ### 15.3 Data Subject Requests
 
 For personal data inquiries:
+
 - **Email:** privacy@halogate.io
 - **Response Time:** 30 days
 - **Required Information:** Name, email, organization (if applicable)
@@ -640,9 +651,9 @@ For personal data inquiries:
 
 ## Document Control
 
-| Version | Date | Author | Changes |
-|---------|------|--------|---------|
-| 1.0 | January 1, 2026 | Security Team | Initial release |
+| Version | Date            | Author        | Changes         |
+| ------- | --------------- | ------------- | --------------- |
+| 1.0     | January 1, 2026 | Security Team | Initial release |
 
 **Review Schedule:** This document is reviewed quarterly and updated as needed.
 
@@ -650,4 +661,4 @@ For personal data inquiries:
 
 ---
 
-*Halogate is committed to protecting the data entrusted to us. For questions about this document or our security practices, please contact security@halogate.io.*
+_Halogate is committed to protecting the data entrusted to us. For questions about this document or our security practices, please contact security@halogate.io._

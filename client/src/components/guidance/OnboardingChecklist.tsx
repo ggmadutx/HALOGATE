@@ -1,34 +1,24 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { 
-  Card, 
-  CardContent, 
-  CardHeader, 
-  CardTitle, 
-  CardDescription 
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
-import { 
-  Collapsible, 
-  CollapsibleContent, 
-  CollapsibleTrigger 
-} from "@/components/ui/collapsible";
-import { 
-  CheckCircle2, 
-  Circle, 
-  ArrowRight, 
-  Trophy, 
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import {
+  CheckCircle2,
+  Circle,
+  ArrowRight,
+  Trophy,
   PartyPopper,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { 
-  OnboardingChecklist as ChecklistType, 
-  OnboardingProgress as ProgressType 
+import {
+  OnboardingChecklist as ChecklistType,
+  OnboardingProgress as ProgressType,
 } from "@shared/schema";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -48,8 +38,8 @@ export function OnboardingChecklist() {
 
   const updateProgressMutation = useMutation({
     mutationFn: async ({ checklistId, status }: { checklistId: string; status: string }) => {
-      const existingProgress = progress?.find(p => p.checklistId === checklistId);
-      
+      const existingProgress = progress?.find((p) => p.checklistId === checklistId);
+
       if (existingProgress) {
         return apiRequest("PATCH", `/api/guidance/progress/${existingProgress.id}`, { status });
       } else {
@@ -69,11 +59,11 @@ export function OnboardingChecklist() {
         description: error.message,
         variant: "destructive",
       });
-    }
+    },
   });
 
   const toggleExpand = (id: string) => {
-    setExpandedItems(prev => ({ ...prev, [id]: !prev[id] }));
+    setExpandedItems((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   if (isLoadingChecklists || isLoadingProgress) {
@@ -85,7 +75,7 @@ export function OnboardingChecklist() {
         </CardHeader>
         <CardContent className="space-y-4">
           <Skeleton className="h-4 w-full" />
-          {[1, 2, 3].map(i => (
+          {[1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-16 w-full" />
           ))}
         </CardContent>
@@ -94,7 +84,7 @@ export function OnboardingChecklist() {
   }
 
   const sortedChecklists = [...(checklists || [])].sort((a, b) => (a.order || 0) - (b.order || 0));
-  const completedCount = progress?.filter(p => p.status === "completed").length || 0;
+  const completedCount = progress?.filter((p) => p.status === "completed").length || 0;
   const totalCount = sortedChecklists.length || 1;
   const percentage = Math.round((completedCount / totalCount) * 100);
   const isComplete = percentage === 100;
@@ -108,9 +98,7 @@ export function OnboardingChecklist() {
               Get Started with Griot
               {isComplete && <PartyPopper className="w-5 h-5 text-halogen-teal" />}
             </CardTitle>
-            <CardDescription>
-              Complete these steps to set up your privacy program
-            </CardDescription>
+            <CardDescription>Complete these steps to set up your privacy program</CardDescription>
           </div>
           {isComplete && (
             <div className="flex items-center gap-1 text-halogen-teal font-medium animate-bounce">
@@ -129,7 +117,7 @@ export function OnboardingChecklist() {
       </CardHeader>
       <CardContent className="space-y-3">
         {sortedChecklists.map((item) => {
-          const itemProgress = progress?.find(p => p.checklistId === item.id);
+          const itemProgress = progress?.find((p) => p.checklistId === item.id);
           const isDone = itemProgress?.status === "completed";
           const isExpanded = expandedItems[item.id];
 
@@ -140,7 +128,7 @@ export function OnboardingChecklist() {
               onOpenChange={() => toggleExpand(item.id)}
               className={cn(
                 "border rounded-lg p-3 transition-colors",
-                isDone ? "bg-muted/30 border-muted" : "border-border hover:border-halogen-teal/30"
+                isDone ? "bg-muted/30 border-muted" : "border-border hover:border-halogen-teal/30",
               )}
             >
               <div className="flex items-start gap-3">
@@ -150,7 +138,7 @@ export function OnboardingChecklist() {
                   onCheckedChange={(checked) => {
                     updateProgressMutation.mutate({
                       checklistId: item.id,
-                      status: checked ? "completed" : "in_progress"
+                      status: checked ? "completed" : "in_progress",
                     });
                   }}
                   className="mt-1"
@@ -162,16 +150,27 @@ export function OnboardingChecklist() {
                       htmlFor={`check-${item.id}`}
                       className={cn(
                         "text-sm font-semibold cursor-pointer",
-                        isDone && "text-muted-foreground line-through"
+                        isDone && "text-muted-foreground line-through",
                       )}
                     >
                       {item.title}
                     </label>
-                    <CollapsibleTrigger asChild><Button variant="ghost" size="sm" className="h-8 w-8 p-0" data-testid={`button-toggle-expand-${item.id}`}>
-                        {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                      </Button></CollapsibleTrigger>
+                    <CollapsibleTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 w-8 p-0"
+                        data-testid={`button-toggle-expand-${item.id}`}
+                      >
+                        {isExpanded ? (
+                          <ChevronUp className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown className="h-4 w-4" />
+                        )}
+                      </Button>
+                    </CollapsibleTrigger>
                   </div>
-                  
+
                   <AnimatePresence>
                     {isExpanded && (
                       <CollapsibleContent forceMount>
@@ -181,20 +180,20 @@ export function OnboardingChecklist() {
                           exit={{ height: 0, opacity: 0 }}
                           className="overflow-hidden"
                         >
-                          <p className="text-sm text-muted-foreground mt-2">
-                            {item.description}
-                          </p>
+                          <p className="text-sm text-muted-foreground mt-2">{item.description}</p>
                           {item.actionUrl && (
-                            <Button 
-                              variant="outline" 
-                              size="sm" 
+                            <Button
+                              variant="outline"
+                              size="sm"
                               className="mt-3 w-full justify-between group"
                               asChild
                               data-testid={`button-action-${item.id}`}
-                            ><a href={item.actionUrl}>
+                            >
+                              <a href={item.actionUrl}>
                                 {item.actionLabel || "Get Started"}
                                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                              </a></Button>
+                              </a>
+                            </Button>
                           )}
                         </motion.div>
                       </CollapsibleContent>

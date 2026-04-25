@@ -1,6 +1,6 @@
 /**
  * AWS EventBridge Service
- * 
+ *
  * Production-grade EventBridge integration for event-driven architecture
  * - Event publishing to event buses
  * - Rule creation, management, and scheduling
@@ -118,11 +118,11 @@ class AWSEventBridgeService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.debug(`[AWSEventBridgeService] Auto-initialized from environment variables (region: ${region})`);
-    } else {
-      logger.info(
-        "[AWSEventBridgeService] Waiting for configuration - missing AWS credentials"
+      logger.debug(
+        `[AWSEventBridgeService] Auto-initialized from environment variables (region: ${region})`,
       );
+    } else {
+      logger.info("[AWSEventBridgeService] Waiting for configuration - missing AWS credentials");
     }
   }
 
@@ -172,7 +172,7 @@ class AWSEventBridgeService {
     resource: string | undefined,
     success: boolean,
     errorMessage?: string,
-    metadata: Record<string, unknown> = {}
+    metadata: Record<string, unknown> = {},
   ): void {
     const audit: EventBridgeOperationAudit = {
       id: nanoid(),
@@ -194,10 +194,7 @@ class AWSEventBridgeService {
   }
 
   // Event Operations
-  async putEvents(
-    entries: EventBridgeEvent[],
-    eventBusName?: string
-  ): Promise<PutEventsResult> {
+  async putEvents(entries: EventBridgeEvent[], eventBusName?: string): Promise<PutEventsResult> {
     if (!this.eventBridgeClient) throw new Error("AWS EventBridge not initialized");
 
     const bus = eventBusName || this.defaultEventBus;
@@ -253,9 +250,7 @@ class AWSEventBridgeService {
     try {
       const command = new PutRuleCommand({
         Name: params.name,
-        EventPattern: params.eventPattern
-          ? JSON.stringify(params.eventPattern)
-          : undefined,
+        EventPattern: params.eventPattern ? JSON.stringify(params.eventPattern) : undefined,
         ScheduleExpression: params.scheduleExpression,
         Description: params.description,
         State: params.state || "ENABLED",
@@ -339,7 +334,7 @@ class AWSEventBridgeService {
         params?.eventBusName || this.defaultEventBus,
         true,
         undefined,
-        { count: result.rules.length }
+        { count: result.rules.length },
       );
 
       return result;
@@ -349,16 +344,13 @@ class AWSEventBridgeService {
         "ListRules",
         params?.eventBusName || this.defaultEventBus,
         false,
-        errorMessage
+        errorMessage,
       );
       throw error;
     }
   }
 
-  async describeRule(params: {
-    name: string;
-    eventBusName?: string;
-  }): Promise<EventBridgeRule> {
+  async describeRule(params: { name: string; eventBusName?: string }): Promise<EventBridgeRule> {
     if (!this.eventBridgeClient) throw new Error("AWS EventBridge not initialized");
 
     try {
@@ -371,9 +363,7 @@ class AWSEventBridgeService {
 
       const rule: EventBridgeRule = {
         name: response.Name!,
-        eventPattern: response.EventPattern
-          ? JSON.parse(response.EventPattern)
-          : undefined,
+        eventPattern: response.EventPattern ? JSON.parse(response.EventPattern) : undefined,
         scheduleExpression: response.ScheduleExpression,
         state: (response.State as "ENABLED" | "DISABLED") || "ENABLED",
         description: response.Description,
@@ -390,10 +380,7 @@ class AWSEventBridgeService {
     }
   }
 
-  async enableRule(params: {
-    name: string;
-    eventBusName?: string;
-  }): Promise<void> {
+  async enableRule(params: { name: string; eventBusName?: string }): Promise<void> {
     if (!this.eventBridgeClient) throw new Error("AWS EventBridge not initialized");
 
     try {
@@ -412,10 +399,7 @@ class AWSEventBridgeService {
     }
   }
 
-  async disableRule(params: {
-    name: string;
-    eventBusName?: string;
-  }): Promise<void> {
+  async disableRule(params: { name: string; eventBusName?: string }): Promise<void> {
     if (!this.eventBridgeClient) throw new Error("AWS EventBridge not initialized");
 
     try {
@@ -482,16 +466,10 @@ class AWSEventBridgeService {
         })),
       };
 
-      this.logOperation(
-        "PutTargets",
-        params.ruleName,
-        result.failedEntryCount === 0,
-        undefined,
-        {
-          targetCount: params.targets.length,
-          failedCount: result.failedEntryCount,
-        }
-      );
+      this.logOperation("PutTargets", params.ruleName, result.failedEntryCount === 0, undefined, {
+        targetCount: params.targets.length,
+        failedCount: result.failedEntryCount,
+      });
 
       return result;
     } catch (error: unknown) {
@@ -535,7 +513,7 @@ class AWSEventBridgeService {
         {
           targetCount: params.targetIds.length,
           failedCount: result.failedEntryCount,
-        }
+        },
       );
 
       return result;

@@ -13,7 +13,7 @@ export function sendError(res: Response, error: string, statusCode = 500, detail
   return res.status(statusCode).json({
     success: false,
     error,
-    ...(details && process.env.NODE_ENV !== 'production' && { details }),
+    ...(details && process.env.NODE_ENV !== "production" && { details }),
   });
 }
 
@@ -34,7 +34,7 @@ export function sendBadRequest(res: Response, message = "Invalid request") {
 }
 
 export function errorSanitizer(err: any, req: Request, res: Response, next: NextFunction) {
-  const isProduction = process.env.NODE_ENV === 'production';
+  const isProduction = process.env.NODE_ENV === "production";
 
   logger.error(`Unhandled error on ${req.method} ${req.path}:`, {
     error: err.message,
@@ -47,47 +47,65 @@ export function errorSanitizer(err: any, req: Request, res: Response, next: Next
   return res.status(statusCode).json({
     success: false,
     error: isProduction ? "An internal error occurred" : err.message,
-    ...((!isProduction && err.code) && { code: err.code }),
+    ...(!isProduction && err.code && { code: err.code }),
   });
 }
 
 export const DATA_CLASSIFICATION_LEVELS = {
-  PUBLIC: 'public',
-  INTERNAL: 'internal',
-  CONFIDENTIAL: 'confidential',
-  RESTRICTED: 'restricted',
+  PUBLIC: "public",
+  INTERNAL: "internal",
+  CONFIDENTIAL: "confidential",
+  RESTRICTED: "restricted",
 } as const;
 
-export type DataClassificationLevel = typeof DATA_CLASSIFICATION_LEVELS[keyof typeof DATA_CLASSIFICATION_LEVELS];
+export type DataClassificationLevel =
+  (typeof DATA_CLASSIFICATION_LEVELS)[keyof typeof DATA_CLASSIFICATION_LEVELS];
 
 const RESTRICTED_FIELDS = [
-  'ssn', 'social_security', 'tax_id', 'bank_account', 'credit_card',
-  'private_key', 'encryption_key', 'api_key', 'secret', 'password',
-  'wallet_address', 'seed_phrase', 'mnemonic',
+  "ssn",
+  "social_security",
+  "tax_id",
+  "bank_account",
+  "credit_card",
+  "private_key",
+  "encryption_key",
+  "api_key",
+  "secret",
+  "password",
+  "wallet_address",
+  "seed_phrase",
+  "mnemonic",
 ];
 
 const CONFIDENTIAL_FIELDS = [
-  'email', 'phone', 'address', 'date_of_birth', 'ip_address',
-  'full_name', 'first_name', 'last_name', 'national_id',
+  "email",
+  "phone",
+  "address",
+  "date_of_birth",
+  "ip_address",
+  "full_name",
+  "first_name",
+  "last_name",
+  "national_id",
 ];
 
 export function maskPII(data: any): any {
-  if (!data || typeof data !== 'object') return data;
+  if (!data || typeof data !== "object") return data;
 
   const masked = Array.isArray(data) ? [...data] : { ...data };
 
   for (const key of Object.keys(masked)) {
     const lowerKey = key.toLowerCase();
 
-    if (RESTRICTED_FIELDS.some(f => lowerKey.includes(f))) {
-      masked[key] = '[RESTRICTED]';
-    } else if (CONFIDENTIAL_FIELDS.some(f => lowerKey.includes(f))) {
-      if (typeof masked[key] === 'string' && masked[key].length > 4) {
-        masked[key] = masked[key].substring(0, 2) + '***' + masked[key].slice(-2);
+    if (RESTRICTED_FIELDS.some((f) => lowerKey.includes(f))) {
+      masked[key] = "[RESTRICTED]";
+    } else if (CONFIDENTIAL_FIELDS.some((f) => lowerKey.includes(f))) {
+      if (typeof masked[key] === "string" && masked[key].length > 4) {
+        masked[key] = masked[key].substring(0, 2) + "***" + masked[key].slice(-2);
       } else {
-        masked[key] = '[REDACTED]';
+        masked[key] = "[REDACTED]";
       }
-    } else if (typeof masked[key] === 'object' && masked[key] !== null) {
+    } else if (typeof masked[key] === "object" && masked[key] !== null) {
       masked[key] = maskPII(masked[key]);
     }
   }

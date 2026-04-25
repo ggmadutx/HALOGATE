@@ -50,6 +50,7 @@ Mark appropriate options with ☑ instead of ☐:
 ### Step 4: Customize Terms (Optional)
 
 You may adjust:
+
 - Billing cycles (monthly, quarterly, annual)
 - Payment discounts
 - Usage limits (seats, storage, API calls)
@@ -59,6 +60,7 @@ You may adjust:
 ### Step 5: Add Exhibits
 
 Attach the following documents as exhibits:
+
 - **Exhibit A:** Data Processing Agreement (DPA)
 - **Exhibit B:** Service Level Agreement (SLA) Details
 - **Exhibit C:** Acceptable Use Policy
@@ -74,6 +76,7 @@ Attach the following documents as exhibits:
 ### Step 7: Electronic Signature
 
 Use DocuSign, Adobe Sign, or similar e-signature platform for execution:
+
 1. Upload completed contract
 2. Add signature fields for both parties
 3. Send to customer for signature
@@ -81,27 +84,28 @@ Use DocuSign, Adobe Sign, or similar e-signature platform for execution:
 
 ## Payment Terms Summary
 
-| Track | Monthly Price | Payment Terms | Methods | Discount (Annual) |
-|-------|--------------|---------------|---------|-------------------|
-| **Traditional** | $974 - $9,099 | Net 30 | Wire, ACH | 10-20% |
-| **Web3** | $14,999 - $120,000 | Net 15 | Wire, USDC, USDT | 10% |
+| Track           | Monthly Price      | Payment Terms | Methods          | Discount (Annual) |
+| --------------- | ------------------ | ------------- | ---------------- | ----------------- |
+| **Traditional** | $974 - $9,099      | Net 30        | Wire, ACH        | 10-20%            |
+| **Web3**        | $14,999 - $120,000 | Net 15        | Wire, USDC, USDT | 10%               |
 
 ## Key Differences: Traditional vs Web3
 
-| Feature | Traditional Track | Web3 Track |
-|---------|------------------|------------|
-| **Payment Terms** | Net 30 | Net 15 |
-| **Renewal Notice** | 30 days | 60 days |
-| **Price Increase Cap** | 10%/year | 15%/year |
-| **SLA Uptime** | 99.5% | 99.5-99.99% |
-| **Support Hours** | Business hours | 24/7 (Ultimate) |
-| **Late Payment Interest** | 1.5%/month | 2%/month |
-| **Crypto Payments** | No | Yes (USDC/USDT) |
-| **Regulatory Rep** | No | Yes (Ultimate only) |
+| Feature                   | Traditional Track | Web3 Track          |
+| ------------------------- | ----------------- | ------------------- |
+| **Payment Terms**         | Net 30            | Net 15              |
+| **Renewal Notice**        | 30 days           | 60 days             |
+| **Price Increase Cap**    | 10%/year          | 15%/year            |
+| **SLA Uptime**            | 99.5%             | 99.5-99.99%         |
+| **Support Hours**         | Business hours    | 24/7 (Ultimate)     |
+| **Late Payment Interest** | 1.5%/month        | 2%/month            |
+| **Crypto Payments**       | No                | Yes (USDC/USDT)     |
+| **Regulatory Rep**        | No                | Yes (Ultimate only) |
 
 ## Pricing Tier Quick Reference
 
 ### Traditional Track
+
 - **Essentials:** $974/mo - 1 seat, basic frameworks
 - **DIY:** $1,299/mo - 2 seats, self-serve
 - **Starter:** $2,499/mo - 8 seats, guided onboarding
@@ -110,6 +114,7 @@ Use DocuSign, Adobe Sign, or similar e-signature platform for execution:
 - **Enterprise Plus:** $9,099/mo - 200 seats, white-glove service
 
 ### Web3 Track
+
 - **Web3 Professional:** $14,999/mo - Blockchain essentials
 - **Web3 Enterprise:** $39,999/mo - Full blockchain suite
 - **Web3 Enterprise Plus:** $69,999/mo - Advanced DeFi + DAO
@@ -129,23 +134,27 @@ For Web3 Enterprise and above:
 ## Common Customizations
 
 ### For Startups (Traditional Track)
+
 - Monthly billing (no annual commitment)
 - Graduated pricing (start low, scale up)
 - Extended payment terms (Net 45 for early-stage)
 
 ### For Enterprise (Traditional Track)
+
 - Annual contracts with quarterly invoicing
 - Volume discounts for multi-year commitments
 - Custom SLA with financial penalties
 - Dedicated account manager
 
 ### For Crypto Exchanges (Web3 Track)
+
 - Quarterly billing for cash flow optimization
 - Stablecoin payment option
 - 24/7 support with 1-hour response SLA
 - Regulatory meeting attendance (Ultimate)
 
 ### For DeFi Protocols (Web3 Track)
+
 - DAO-friendly payment structures
 - Multi-signature wallet integration
 - On-chain payment verification
@@ -197,6 +206,7 @@ Before using these contracts, ensure you have:
 ## Accounting Integration
 
 Compatible with:
+
 - QuickBooks Online
 - Xero
 - Wave Accounting

@@ -9,12 +9,14 @@
 ## Partnership Value Proposition
 
 ### For Audit Firms:
+
 - **Offer your clients continuous compliance monitoring** (MiCA/DORA)
 - **Reduce audit time by 60%** (pre-verified evidence)
 - **Recurring revenue**: Refer clients → earn 20% commission
 - **White-label option**: Brand Halogate as "[Your Firm] Compliance Platform"
 
 ### For Law Firms:
+
 - **Offer clients breach-ready evidence** (Sullivan defense)
 - **Reduce legal exposure** for clients (cryptographic proof)
 - **New service line**: "Continuous Compliance-as-a-Service"
@@ -57,6 +59,7 @@
 **From**: [Founder Name] <[founder]@halogate.io>
 
 **Body**:
+
 ```
 Hi [Partner First Name],
 
@@ -119,6 +122,7 @@ P.S. We're currently working with [Competitor Audit Firm - if applicable] and ha
 **From**: [Founder Name] <[founder]@halogate.io>
 
 **Body**:
+
 ```
 Hi [Partner First Name],
 
@@ -172,6 +176,7 @@ P.S. Attached: One-pager on Halogate's audit partnership program.
 **From**: [Founder Name] <[founder]@halogate.io>
 
 **Body**:
+
 ```
 Hi [Partner First Name],
 
@@ -235,6 +240,7 @@ P.S. If someone else at [Audit Firm] handles compliance tech partnerships, I'd a
 **From**: [Founder Name] <[founder]@halogate.io>
 
 **Body**:
+
 ```
 Hi [Partner First Name],
 
@@ -297,6 +303,7 @@ P.S. We just published a deep-dive analysis of the Sullivan case that's getting 
 **From**: [Founder Name] <[founder]@halogate.io>
 
 **Body**:
+
 ```
 Hi [Partner First Name],
 
@@ -355,6 +362,7 @@ P.S. The SEC is now charging individual CISOs (SolarWinds, Oct 2023). Personal l
 **From**: [Founder Name] <[founder]@halogate.io>
 
 **Body**:
+
 ```
 Hi [Partner First Name],
 
@@ -393,6 +401,7 @@ P.S. If someone else at [Law Firm] handles compliance tech partnerships, I'd app
 | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... |
 
 **Status Values**:
+
 - **Not Contacted**: Ready to send Email 1
 - **Contacted**: Email 1 sent, waiting for response
 - **Engaged**: Replied, scheduling discovery call
@@ -411,6 +420,7 @@ P.S. If someone else at [Law Firm] handles compliance tech partnerships, I'd app
 **File**: `Halogate_Audit_Partnership_One_Pager.pdf` (2 pages)
 
 **Page 1: Value Proposition**
+
 - **Headline**: Reduce Client Audit Time by 60% with Cryptographic Compliance
 - **Problem**: Manual evidence collection, hard-to-verify documentation, evidence gaps
 - **Solution**: Halogate's continuous monitoring + cryptographic timestamps
@@ -421,6 +431,7 @@ P.S. If someone else at [Law Firm] handles compliance tech partnerships, I'd app
   - Client satisfaction (audit-ready at all times)
 
 **Page 2: Partnership Terms**
+
 - **Revenue Share**: 20% commission on referred clients (lifetime)
 - **White-Label Option**: Brand as "[Your Firm] Compliance Platform"
 - **Co-Marketing**: Joint webinars, case studies, whitepapers
@@ -434,6 +445,7 @@ P.S. If someone else at [Law Firm] handles compliance tech partnerships, I'd app
 **File**: `Halogate_Law_Firm_Partnership_One_Pager.pdf` (2 pages)
 
 **Page 1: The Sullivan Defense**
+
 - **Headline**: Protect Your Clients from CISO Criminal Liability
 - **Problem**: Post-Sullivan, CISOs face personal criminal risk (willful blindness doctrine)
 - **Solution**: Cryptographic proof of security controls (pre-breach defense)
@@ -444,6 +456,7 @@ P.S. If someone else at [Law Firm] handles compliance tech partnerships, I'd app
   - Breach-ready evidence (if litigation occurs)
 
 **Page 2: Partnership Terms**
+
 - **Revenue Share**: 15% commission on referred clients (lifetime)
 - **Co-Branded Services**: "[Your Firm] Compliance Monitoring powered by Halogate"
 - **Training**: Legal team training on cryptographic evidence
@@ -457,69 +470,81 @@ P.S. If someone else at [Law Firm] handles compliance tech partnerships, I'd app
 **File**: `Halogate_Partnership_Pitch_Deck.pdf` (12 slides)
 
 **Slide 1: Cover**
+
 - Title: "Halogate Partnership Program"
 - Subtitle: "Cryptographic Proof for MiCA, DORA, and CISO Liability"
 
 **Slide 2: The Problem**
+
 - Manual compliance = evidence gaps
 - Quarterly reports = 75% blind spot
 - CISOs going to jail (Sullivan precedent)
 - Audit cycles taking 8+ weeks
 
 **Slide 3: Our Solution**
+
 - Continuous evidence collection
 - Cryptographic timestamps (SHA-256 + RFC 3161)
 - Real-time compliance dashboard
 - Audit-ready logs (pre-verified)
 
 **Slide 4: How It Works**
+
 - Integration with existing tools (Okta, AWS, Azure)
 - Automated control execution logging
 - Cryptographic hashing + timestamping
 - Immutable audit trail
 
 **Slide 5: Benefits for Audit Firms**
+
 - Reduce audit time by 60%
 - Higher audit quality (cryptographic verification)
 - Recurring revenue (20% commission)
 - Client satisfaction (always audit-ready)
 
 **Slide 6: Benefits for Law Firms**
+
 - New service line (compliance monitoring)
 - Reduced client liability (Sullivan defense)
 - Recurring revenue (15% commission)
 - Breach-ready evidence (litigation support)
 
 **Slide 7: Partnership Tiers**
+
 - **Referral Partner** (20% commission, no integration)
 - **Technology Partner** (White-label option, co-marketing)
 - **Strategic Partner** (Revenue share, joint go-to-market)
 
 **Slide 8: Case Study - Audit Firm**
+
 - Client: [Crypto Exchange]
 - Challenge: MiCA authorization audit (8-week timeline)
 - Solution: Halogate pre-verified evidence
 - Result: Audit completed in 3 weeks (62% faster)
 
 **Slide 9: Case Study - Law Firm Client**
+
 - Client: [CISO under investigation]
 - Challenge: Prove security controls were operational
 - Solution: Cryptographic timestamps showed exact breach timeline
 - Result: Charges dropped (no evidence of willful blindness)
 
 **Slide 10: Revenue Potential**
+
 - Example: Audit firm with 50 clients
 - Average Halogate subscription: $50K/year
 - Total client spend: $2.5M/year
 - Partner commission (20%): $500K/year
 
 **Slide 11: Next Steps**
+
 - Discovery call (15 minutes)
 - Pilot with one client (free, 30 days)
 - Partnership agreement
 - Co-marketing launch
 
 **Slide 12: Contact**
+
 - [Founder Name], Founder
 - Email: [founder]@halogate.io
 - Website: halogate.io
@@ -532,35 +557,41 @@ P.S. If someone else at [Law Firm] handles compliance tech partnerships, I'd app
 ### Call Structure (15 minutes)
 
 **1. Introduction (2 min)**
+
 - Thank them for their time
 - Brief intro to Halogate (1 sentence)
 - Agenda: Understand their practice, show quick demo, discuss partnership
 
 **2. Qualification Questions (3 min)**
+
 - How many crypto/fintech clients do you currently serve?
 - What compliance pain points do they bring up most often?
 - How long does a typical MiCA/DORA audit take?
 - Do you currently offer any compliance technology to clients?
 
 **3. Quick Demo (5 min)**
+
 - Show compliance dashboard (real-time score)
 - Show cryptographic proof (immutable logs)
 - Show MiCA/DORA mapping (pre-mapped controls)
 - Show audit trail (export for regulators)
 
 **4. Partnership Terms (3 min)**
+
 - Revenue share: 20% (auditors) / 15% (law firms)
 - White-label option available
 - Pilot: Free 30-day trial with one client
 - Support: Dedicated partner success manager
 
 **5. Next Steps (2 min)**
+
 - Are they interested in moving forward?
 - If yes: Schedule pilot kickoff
 - If maybe: Send partnership one-pager, follow up in 2 weeks
 - If no: Thank them, ask for feedback
 
 **Questions to Ask**:
+
 - What would make this a "must-have" for your clients?
 - What concerns do you have about the technology?
 - What's your typical sales cycle for new services?
@@ -571,31 +602,37 @@ P.S. If someone else at [Law Firm] handles compliance tech partnerships, I'd app
 ## Partnership Implementation Timeline
 
 ### Week 1: Outreach Launch
+
 - **Monday 9 AM**: Send Email 1 to all 5 auditors
 - **Wednesday 10 AM**: Send Email 1 to all 5 law firms
 - **Track**: Responses, open rates, clicks
 
 ### Week 2: Follow-Up
+
 - **Thursday**: Send Email 2 to auditors (non-responders)
 - **Monday**: Send Email 2 to law firms (non-responders)
 - **Schedule**: Discovery calls with responders
 
 ### Week 3: Discovery Calls
+
 - **Conduct**: 15-minute discovery calls
 - **Send**: Partnership one-pagers to interested parties
 - **Negotiate**: Terms with 2-3 potential partners
 
 ### Week 4-6: Pilot Phase
+
 - **Launch**: 30-day pilot with 1-2 partners
 - **Support**: Weekly check-ins, feedback sessions
 - **Results**: Measure audit time savings, client satisfaction
 
 ### Week 7-8: Partnership Agreement
+
 - **Finalize**: Legal terms, commission structure
 - **Sign**: Partnership agreements
 - **Launch**: Co-marketing campaign
 
 ### Week 9-12: Scale
+
 - **Onboard**: More partner clients
 - **Co-Market**: Webinars, case studies
 - **Optimize**: Partnership process based on feedback
@@ -605,16 +642,19 @@ P.S. If someone else at [Law Firm] handles compliance tech partnerships, I'd app
 ## Success Metrics
 
 **30-Day Targets**:
+
 - 5 auditor discovery calls booked
 - 5 law firm discovery calls booked
 - 2-3 partnerships in pilot phase
 
 **90-Day Targets**:
+
 - 2-3 partnership agreements signed
 - 1 pilot integration live
 - $50K-100K ARR from partner referrals
 
 **180-Day Targets**:
+
 - 4-6 partnerships operational
 - $200K+ ARR from partner channel
 - 2-3 case studies published
@@ -624,16 +664,13 @@ P.S. If someone else at [Law Firm] handles compliance tech partnerships, I'd app
 ## File Deliverables
 
 **Created**:
+
 1. `/docs/partnerships/auditor_email_sequence.md`
 2. `/docs/partnerships/law_firm_email_sequence.md`
 3. `/docs/partnerships/partnership_tracker.xlsx` (template)
 4. `/docs/partnerships/discovery_call_script.md`
 
-**To Be Created** (by design/legal):
-5. `Halogate_Audit_Partnership_One_Pager.pdf`
-6. `Halogate_Law_Firm_Partnership_One_Pager.pdf`
-7. `Halogate_Partnership_Pitch_Deck.pdf`
-8. `Partnership_Agreement_Template.docx` (legal)
+**To Be Created** (by design/legal): 5. `Halogate_Audit_Partnership_One_Pager.pdf` 6. `Halogate_Law_Firm_Partnership_One_Pager.pdf` 7. `Halogate_Partnership_Pitch_Deck.pdf` 8. `Partnership_Agreement_Template.docx` (legal)
 
 ---
 

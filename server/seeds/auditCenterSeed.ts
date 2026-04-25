@@ -1,6 +1,6 @@
 /**
  * Audit Center Seed Data
- * 
+ *
  * Seeds comprehensive audit data for customer portal:
  * - Audit findings with various severities and statuses
  * - Evidence library items linked to compliance frameworks
@@ -26,14 +26,15 @@ import { logger } from "../logger";
 // ============================================
 
 const generateFindingNumber = (index: number): string => {
-  return `AF-2026-${String(index).padStart(4, '0')}`;
+  return `AF-2026-${String(index).padStart(4, "0")}`;
 };
 
-const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = [
+const sampleAuditFindings: Omit<InsertAuditFinding, "id" | "findingNumber">[] = [
   // Critical findings
   {
     title: "Privileged Access Without MFA Enforcement",
-    description: "Critical vulnerability identified: Administrative accounts accessing production systems without mandatory multi-factor authentication. This exposes the organization to significant unauthorized access risks and violates SOC 2 CC6.1 requirements.",
+    description:
+      "Critical vulnerability identified: Administrative accounts accessing production systems without mandatory multi-factor authentication. This exposes the organization to significant unauthorized access risks and violates SOC 2 CC6.1 requirements.",
     severity: "critical",
     source: "external_audit",
     auditName: "SOC 2 Type II Annual Audit 2025",
@@ -43,15 +44,31 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
     affectedSystems: ["AWS IAM", "Production Database", "Admin Portal"],
     complianceFramework: "SOC 2",
     riskRating: 25,
-    businessImpact: "Potential unauthorized access to customer data and critical infrastructure. Regulatory non-compliance risk.",
-    rootCause: "Legacy authentication system migration incomplete. MFA enforcement policy not uniformly applied.",
+    businessImpact:
+      "Potential unauthorized access to customer data and critical infrastructure. Regulatory non-compliance risk.",
+    rootCause:
+      "Legacy authentication system migration incomplete. MFA enforcement policy not uniformly applied.",
     correctiveAction: "Implement mandatory MFA for all privileged accounts within 30 days.",
     preventiveAction: "Deploy automated compliance monitoring for authentication policies.",
-    remediationPlan: "Phase 1: Enable MFA for all admin accounts. Phase 2: Audit and remove legacy access. Phase 3: Implement continuous monitoring.",
+    remediationPlan:
+      "Phase 1: Enable MFA for all admin accounts. Phase 2: Audit and remove legacy access. Phase 3: Implement continuous monitoring.",
     remediationSteps: [
-      { step: "Enable MFA for production admin accounts", status: "completed", dueDate: subDays(new Date(), 20).toISOString(), completedAt: subDays(new Date(), 22).toISOString() },
-      { step: "Audit all privileged access paths", status: "in_progress", dueDate: addDays(new Date(), 5).toISOString() },
-      { step: "Deploy MFA monitoring dashboard", status: "pending", dueDate: addDays(new Date(), 15).toISOString() },
+      {
+        step: "Enable MFA for production admin accounts",
+        status: "completed",
+        dueDate: subDays(new Date(), 20).toISOString(),
+        completedAt: subDays(new Date(), 22).toISOString(),
+      },
+      {
+        step: "Audit all privileged access paths",
+        status: "in_progress",
+        dueDate: addDays(new Date(), 5).toISOString(),
+      },
+      {
+        step: "Deploy MFA monitoring dashboard",
+        status: "pending",
+        dueDate: addDays(new Date(), 15).toISOString(),
+      },
     ],
     targetRemediationDate: addDays(new Date(), 15),
     status: "in_remediation",
@@ -59,7 +76,8 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
   },
   {
     title: "Unencrypted Wallet Private Key Storage",
-    description: "Blockchain wallet private keys stored in plaintext within application configuration files. Critical security vulnerability affecting custodial wallet operations.",
+    description:
+      "Blockchain wallet private keys stored in plaintext within application configuration files. Critical security vulnerability affecting custodial wallet operations.",
     severity: "critical",
     source: "penetration_test",
     auditName: "Q4 2025 Security Assessment",
@@ -69,10 +87,13 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
     affectedSystems: ["Wallet Service", "Key Management", "Configuration Store"],
     complianceFramework: "MiCA",
     riskRating: 25,
-    businessImpact: "Potential loss of customer funds. Critical regulatory violation under MiCA Article 67.",
-    rootCause: "Development oversight during rapid deployment. Missing encryption layer in configuration management.",
+    businessImpact:
+      "Potential loss of customer funds. Critical regulatory violation under MiCA Article 67.",
+    rootCause:
+      "Development oversight during rapid deployment. Missing encryption layer in configuration management.",
     correctiveAction: "Migrate all private keys to HSM-backed secure vault immediately.",
-    preventiveAction: "Implement secrets scanning in CI/CD pipeline. Mandatory security review for crypto operations.",
+    preventiveAction:
+      "Implement secrets scanning in CI/CD pipeline. Mandatory security review for crypto operations.",
     remediationPlan: "Emergency key rotation and migration to HashiCorp Vault with HSM backing.",
     targetRemediationDate: addDays(new Date(), 7),
     status: "in_remediation",
@@ -82,7 +103,8 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
   // High severity findings
   {
     title: "Insufficient Data Breach Notification Procedures",
-    description: "Incident response procedures lack documented 72-hour notification workflow required by GDPR Article 33. No automated escalation paths defined.",
+    description:
+      "Incident response procedures lack documented 72-hour notification workflow required by GDPR Article 33. No automated escalation paths defined.",
     severity: "high",
     source: "internal_audit",
     auditName: "GDPR Compliance Review Q1 2026",
@@ -91,9 +113,12 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
     affectedControls: ["IR-001", "IR-002", "GDPR-33"],
     complianceFramework: "GDPR",
     riskRating: 20,
-    businessImpact: "Risk of regulatory penalties up to 4% of annual revenue for non-compliant breach notifications.",
-    rootCause: "Incident response playbook not updated since 2024. Missing automation for notification workflows.",
-    correctiveAction: "Update incident response procedures with documented 72-hour notification workflow.",
+    businessImpact:
+      "Risk of regulatory penalties up to 4% of annual revenue for non-compliant breach notifications.",
+    rootCause:
+      "Incident response playbook not updated since 2024. Missing automation for notification workflows.",
+    correctiveAction:
+      "Update incident response procedures with documented 72-hour notification workflow.",
     remediationPlan: "Draft new procedures, legal review, staff training, and tabletop exercise.",
     targetRemediationDate: addDays(new Date(), 30),
     status: "remediation_planned",
@@ -101,7 +126,8 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
   },
   {
     title: "Third-Party Vendor Access Without Security Assessment",
-    description: "Multiple SaaS vendors have production data access without completed security questionnaires or SOC 2 attestations on file.",
+    description:
+      "Multiple SaaS vendors have production data access without completed security questionnaires or SOC 2 attestations on file.",
     severity: "high",
     source: "self_assessment",
     auditName: "Vendor Risk Assessment 2026",
@@ -111,15 +137,18 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
     affectedSystems: ["Analytics Platform", "Customer Support Tool", "Marketing Automation"],
     complianceFramework: "SOC 2",
     riskRating: 16,
-    businessImpact: "Supply chain security risk. Potential data exposure through unvetted third parties.",
-    correctiveAction: "Complete security assessments for all vendors with data access. Terminate non-compliant relationships.",
+    businessImpact:
+      "Supply chain security risk. Potential data exposure through unvetted third parties.",
+    correctiveAction:
+      "Complete security assessments for all vendors with data access. Terminate non-compliant relationships.",
     targetRemediationDate: addDays(new Date(), 45),
     status: "in_remediation",
     progressPercent: 35,
   },
   {
     title: "Missing Data Retention Policy Enforcement",
-    description: "Customer transaction data retained beyond defined retention periods. No automated purge mechanisms implemented.",
+    description:
+      "Customer transaction data retained beyond defined retention periods. No automated purge mechanisms implemented.",
     severity: "high",
     source: "regulatory_exam",
     auditName: "Data Protection Authority Examination",
@@ -129,7 +158,8 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
     complianceFramework: "GDPR",
     riskRating: 18,
     businessImpact: "GDPR Article 5(1)(e) violation. Right to erasure non-compliance.",
-    rootCause: "Data lifecycle management tooling not implemented. Manual deletion processes unreliable.",
+    rootCause:
+      "Data lifecycle management tooling not implemented. Manual deletion processes unreliable.",
     correctiveAction: "Implement automated data retention enforcement with audit logging.",
     targetRemediationDate: addDays(new Date(), 60),
     status: "acknowledged",
@@ -137,7 +167,8 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
   },
   {
     title: "Inadequate Logging for Smart Contract Transactions",
-    description: "On-chain transaction logs insufficient for audit trail requirements. Missing correlation between user actions and blockchain events.",
+    description:
+      "On-chain transaction logs insufficient for audit trail requirements. Missing correlation between user actions and blockchain events.",
     severity: "high",
     source: "iso_audit",
     auditName: "ISO 27001 Surveillance Audit",
@@ -157,7 +188,8 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
   // Medium severity findings
   {
     title: "Outdated Information Security Policy",
-    description: "Core information security policy document has not been reviewed in 18 months. Missing coverage for blockchain-specific controls.",
+    description:
+      "Core information security policy document has not been reviewed in 18 months. Missing coverage for blockchain-specific controls.",
     severity: "medium",
     source: "internal_audit",
     auditName: "Annual Policy Review 2026",
@@ -166,15 +198,18 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
     affectedControls: ["POL-001", "A.5.1"],
     complianceFramework: "ISO 27001",
     riskRating: 12,
-    businessImpact: "Policy gaps may lead to inconsistent security practices across the organization.",
-    correctiveAction: "Complete comprehensive policy review and update with blockchain security addendum.",
+    businessImpact:
+      "Policy gaps may lead to inconsistent security practices across the organization.",
+    correctiveAction:
+      "Complete comprehensive policy review and update with blockchain security addendum.",
     targetRemediationDate: addDays(new Date(), 30),
     status: "remediation_planned",
     progressPercent: 15,
   },
   {
     title: "Incomplete Access Review Documentation",
-    description: "Quarterly access reviews conducted but documentation incomplete. Missing evidence of manager approvals for 23% of accounts.",
+    description:
+      "Quarterly access reviews conducted but documentation incomplete. Missing evidence of manager approvals for 23% of accounts.",
     severity: "medium",
     source: "soc2_audit",
     auditName: "SOC 2 Type II Annual Audit 2025",
@@ -184,7 +219,8 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
     complianceFramework: "SOC 2",
     riskRating: 10,
     businessImpact: "Incomplete audit evidence may result in qualified audit opinion.",
-    correctiveAction: "Retroactively obtain approvals and implement automated workflow for future reviews.",
+    correctiveAction:
+      "Retroactively obtain approvals and implement automated workflow for future reviews.",
     targetRemediationDate: addDays(new Date(), 20),
     status: "remediation_complete",
     progressPercent: 95,
@@ -192,7 +228,8 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
   },
   {
     title: "KYC Document Retention Non-Compliance",
-    description: "Customer identification documents retained for 3 years instead of required 5 years under AML regulations.",
+    description:
+      "Customer identification documents retained for 3 years instead of required 5 years under AML regulations.",
     severity: "medium",
     source: "regulatory_exam",
     auditName: "Financial Regulator Examination",
@@ -212,7 +249,8 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
   },
   {
     title: "Insufficient Security Awareness Training Coverage",
-    description: "Security awareness training completion rate at 78% for the year. Blockchain-specific phishing scenarios not included.",
+    description:
+      "Security awareness training completion rate at 78% for the year. Blockchain-specific phishing scenarios not included.",
     severity: "medium",
     source: "self_assessment",
     auditName: "Training Effectiveness Review",
@@ -221,7 +259,8 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
     affectedControls: ["POL-005", "A.7.2.2"],
     complianceFramework: "ISO 27001",
     riskRating: 9,
-    businessImpact: "Increased susceptibility to social engineering attacks targeting crypto operations.",
+    businessImpact:
+      "Increased susceptibility to social engineering attacks targeting crypto operations.",
     correctiveAction: "Launch targeted training campaign with blockchain-specific content.",
     targetRemediationDate: addDays(new Date(), 45),
     status: "in_remediation",
@@ -229,7 +268,8 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
   },
   {
     title: "DeFi Integration Security Review Gap",
-    description: "Integration with external DeFi protocols lacks formal security assessment. Smart contract audit reports not obtained.",
+    description:
+      "Integration with external DeFi protocols lacks formal security assessment. Smart contract audit reports not obtained.",
     severity: "medium",
     source: "internal_audit",
     auditName: "DeFi Security Assessment",
@@ -240,7 +280,8 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
     complianceFramework: "MiCA",
     riskRating: 13,
     businessImpact: "Exposure to smart contract vulnerabilities in integrated protocols.",
-    correctiveAction: "Obtain audit reports for all integrated protocols. Conduct internal security review.",
+    correctiveAction:
+      "Obtain audit reports for all integrated protocols. Conduct internal security review.",
     targetRemediationDate: addDays(new Date(), 30),
     status: "acknowledged",
     progressPercent: 5,
@@ -249,7 +290,8 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
   // Low severity findings
   {
     title: "Password Complexity Requirements Below Best Practice",
-    description: "Current password policy requires 8 characters. Industry best practice recommends 12+ characters with complexity requirements.",
+    description:
+      "Current password policy requires 8 characters. Industry best practice recommends 12+ characters with complexity requirements.",
     severity: "low",
     source: "vulnerability_scan",
     auditName: "Security Configuration Review",
@@ -266,7 +308,8 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
   },
   {
     title: "Backup Restoration Test Not Documented",
-    description: "Annual backup restoration test completed but results not formally documented in BCDR evidence repository.",
+    description:
+      "Annual backup restoration test completed but results not formally documented in BCDR evidence repository.",
     severity: "low",
     source: "internal_audit",
     auditName: "BCDR Review 2026",
@@ -286,7 +329,8 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
   },
   {
     title: "Missing Data Classification Labels in S3 Buckets",
-    description: "Production S3 buckets lack consistent data classification tagging. 15 out of 42 buckets missing classification metadata.",
+    description:
+      "Production S3 buckets lack consistent data classification tagging. 15 out of 42 buckets missing classification metadata.",
     severity: "low",
     source: "self_assessment",
     auditName: "Cloud Security Posture Review",
@@ -304,7 +348,8 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
   },
   {
     title: "Incident Response Contact List Outdated",
-    description: "Incident response escalation contacts include 3 departed employees. Emergency contact information not verified in 6 months.",
+    description:
+      "Incident response escalation contacts include 3 departed employees. Emergency contact information not verified in 6 months.",
     severity: "low",
     source: "incident_review",
     auditName: "Post-Incident Review",
@@ -324,7 +369,8 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
   // Risk accepted finding
   {
     title: "Legacy System Without Current Security Patches",
-    description: "On-premises legacy reporting system running outdated OS version. Vendor support ended December 2024.",
+    description:
+      "On-premises legacy reporting system running outdated OS version. Vendor support ended December 2024.",
     severity: "medium",
     source: "vulnerability_scan",
     auditName: "Vulnerability Assessment Q1 2026",
@@ -337,7 +383,8 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
     businessImpact: "Potential exploitation of known vulnerabilities in unpatched system.",
     correctiveAction: "System decommissioning planned for Q3 2026 during platform migration.",
     riskAccepted: true,
-    riskAcceptanceReason: "System isolated in dedicated network segment with compensating controls. Decommissioning scheduled within 6 months.",
+    riskAcceptanceReason:
+      "System isolated in dedicated network segment with compensating controls. Decommissioning scheduled within 6 months.",
     riskAcceptanceExpiry: addMonths(new Date(), 6),
     status: "risk_accepted",
     progressPercent: 0,
@@ -346,7 +393,8 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
   // Informational finding
   {
     title: "Security Metrics Dashboard Enhancement Opportunity",
-    description: "Current security dashboard lacks real-time compliance scoring and trend analysis. Enhancement recommended for board reporting.",
+    description:
+      "Current security dashboard lacks real-time compliance scoring and trend analysis. Enhancement recommended for board reporting.",
     severity: "informational",
     source: "self_assessment",
     auditName: "Security Program Maturity Review",
@@ -366,11 +414,12 @@ const sampleAuditFindings: Omit<InsertAuditFinding, 'id' | 'findingNumber'>[] = 
 // EVIDENCE LIBRARY ITEMS - 25 sample records
 // ============================================
 
-const sampleEvidenceItems: Omit<InsertEvidenceItem, 'id'>[] = [
+const sampleEvidenceItems: Omit<InsertEvidenceItem, "id">[] = [
   // Policy Documents
   {
     title: "Information Security Policy v3.2",
-    description: "Master information security policy covering organizational security requirements, roles, and responsibilities.",
+    description:
+      "Master information security policy covering organizational security requirements, roles, and responsibilities.",
     documentType: "policy",
     fileName: "InfoSec_Policy_v3.2.pdf",
     fileUrl: "/evidence/policies/infosec-policy-v3.2.pdf",
@@ -382,7 +431,8 @@ const sampleEvidenceItems: Omit<InsertEvidenceItem, 'id'>[] = [
   },
   {
     title: "Data Protection Policy",
-    description: "Comprehensive data protection policy aligned with GDPR requirements and blockchain data handling procedures.",
+    description:
+      "Comprehensive data protection policy aligned with GDPR requirements and blockchain data handling procedures.",
     documentType: "policy",
     fileName: "Data_Protection_Policy_2026.pdf",
     fileUrl: "/evidence/policies/data-protection-2026.pdf",
@@ -394,7 +444,8 @@ const sampleEvidenceItems: Omit<InsertEvidenceItem, 'id'>[] = [
   },
   {
     title: "Access Control Policy",
-    description: "Defines access control requirements for systems, applications, and blockchain infrastructure.",
+    description:
+      "Defines access control requirements for systems, applications, and blockchain infrastructure.",
     documentType: "policy",
     fileName: "Access_Control_Policy.pdf",
     fileUrl: "/evidence/policies/access-control-policy.pdf",
@@ -406,7 +457,8 @@ const sampleEvidenceItems: Omit<InsertEvidenceItem, 'id'>[] = [
   },
   {
     title: "Incident Response Policy",
-    description: "Incident detection, response, and notification procedures including 72-hour GDPR breach notification.",
+    description:
+      "Incident detection, response, and notification procedures including 72-hour GDPR breach notification.",
     documentType: "policy",
     fileName: "Incident_Response_Policy.pdf",
     fileUrl: "/evidence/policies/incident-response.pdf",
@@ -418,7 +470,8 @@ const sampleEvidenceItems: Omit<InsertEvidenceItem, 'id'>[] = [
   },
   {
     title: "Vendor Risk Management Policy",
-    description: "Third-party risk assessment and ongoing monitoring requirements for all service providers.",
+    description:
+      "Third-party risk assessment and ongoing monitoring requirements for all service providers.",
     documentType: "policy",
     fileName: "Vendor_Risk_Policy.pdf",
     fileUrl: "/evidence/policies/vendor-risk-policy.pdf",
@@ -432,7 +485,8 @@ const sampleEvidenceItems: Omit<InsertEvidenceItem, 'id'>[] = [
   // Audit Reports
   {
     title: "SOC 2 Type II Report 2025",
-    description: "Independent auditor's report on controls relevant to security, availability, and confidentiality.",
+    description:
+      "Independent auditor's report on controls relevant to security, availability, and confidentiality.",
     documentType: "audit_report",
     fileName: "SOC2_Type_II_Report_2025.pdf",
     fileUrl: "/evidence/reports/soc2-type2-2025.pdf",
@@ -456,7 +510,8 @@ const sampleEvidenceItems: Omit<InsertEvidenceItem, 'id'>[] = [
   },
   {
     title: "Penetration Test Report Q4 2025",
-    description: "External penetration testing report covering web applications, APIs, and blockchain infrastructure.",
+    description:
+      "External penetration testing report covering web applications, APIs, and blockchain infrastructure.",
     documentType: "audit_report",
     fileName: "PenTest_Q4_2025.pdf",
     fileUrl: "/evidence/reports/pentest-q4-2025.pdf",
@@ -468,7 +523,8 @@ const sampleEvidenceItems: Omit<InsertEvidenceItem, 'id'>[] = [
   },
   {
     title: "Smart Contract Audit Report",
-    description: "Third-party security audit of core smart contracts including token and custody contracts.",
+    description:
+      "Third-party security audit of core smart contracts including token and custody contracts.",
     documentType: "audit_report",
     fileName: "SmartContract_Audit_2025.pdf",
     fileUrl: "/evidence/reports/smart-contract-audit.pdf",
@@ -482,7 +538,8 @@ const sampleEvidenceItems: Omit<InsertEvidenceItem, 'id'>[] = [
   // Screenshots
   {
     title: "MFA Configuration - AWS IAM",
-    description: "Screenshot evidencing MFA enforcement for all IAM users in production AWS account.",
+    description:
+      "Screenshot evidencing MFA enforcement for all IAM users in production AWS account.",
     documentType: "screenshot",
     fileName: "AWS_MFA_Config.png",
     fileUrl: "/evidence/screenshots/aws-mfa-config.png",
@@ -528,7 +585,8 @@ const sampleEvidenceItems: Omit<InsertEvidenceItem, 'id'>[] = [
   // Certificates
   {
     title: "ISO 27001:2022 Certificate",
-    description: "ISO/IEC 27001:2022 certification certificate issued by accredited certification body.",
+    description:
+      "ISO/IEC 27001:2022 certification certificate issued by accredited certification body.",
     documentType: "certificate",
     fileName: "ISO27001_Certificate.pdf",
     fileUrl: "/evidence/certs/iso27001-cert.pdf",
@@ -604,7 +662,8 @@ const sampleEvidenceItems: Omit<InsertEvidenceItem, 'id'>[] = [
   // Assessments
   {
     title: "Data Protection Impact Assessment - Wallet Service",
-    description: "DPIA for custodial wallet service covering personal data processing in blockchain transactions.",
+    description:
+      "DPIA for custodial wallet service covering personal data processing in blockchain transactions.",
     documentType: "assessment",
     fileName: "DPIA_Wallet_Service.pdf",
     fileUrl: "/evidence/assessments/dpia-wallet-service.pdf",
@@ -616,7 +675,8 @@ const sampleEvidenceItems: Omit<InsertEvidenceItem, 'id'>[] = [
   },
   {
     title: "Vendor Security Assessment - Cloud Provider",
-    description: "Security assessment questionnaire and evidence review for primary cloud infrastructure provider.",
+    description:
+      "Security assessment questionnaire and evidence review for primary cloud infrastructure provider.",
     documentType: "assessment",
     fileName: "Vendor_Assessment_AWS.pdf",
     fileUrl: "/evidence/assessments/vendor-aws.pdf",
@@ -628,7 +688,8 @@ const sampleEvidenceItems: Omit<InsertEvidenceItem, 'id'>[] = [
   },
   {
     title: "Risk Assessment Report 2025",
-    description: "Annual enterprise risk assessment including cyber, operational, and regulatory risks.",
+    description:
+      "Annual enterprise risk assessment including cyber, operational, and regulatory risks.",
     documentType: "assessment",
     fileName: "Risk_Assessment_2025.pdf",
     fileUrl: "/evidence/assessments/risk-assessment-2025.pdf",
@@ -664,7 +725,8 @@ const sampleEvidenceItems: Omit<InsertEvidenceItem, 'id'>[] = [
   },
   {
     title: "Blockchain Transaction Audit Log",
-    description: "Complete audit trail of blockchain transactions for regulatory compliance period.",
+    description:
+      "Complete audit trail of blockchain transactions for regulatory compliance period.",
     documentType: "log",
     fileName: "Blockchain_Audit_Log.json",
     fileUrl: "/evidence/logs/blockchain-audit-log.json",
@@ -679,13 +741,15 @@ const sampleEvidenceItems: Omit<InsertEvidenceItem, 'id'>[] = [
 // CERTIFICATION TRACKING - 7 sample records
 // ============================================
 
-const sampleCertifications: Omit<InsertCertification, 'id'>[] = [
+const sampleCertifications: Omit<InsertCertification, "id">[] = [
   {
     name: "SOC 2 Type II",
     certType: "soc2_type2",
     issuer: "Deloitte & Touche LLP",
-    scope: "Security, Availability, and Confidentiality Trust Service Criteria for the Halogate Compliance Platform",
-    description: "Annual SOC 2 Type II examination covering a 12-month audit period. Unqualified opinion received.",
+    scope:
+      "Security, Availability, and Confidentiality Trust Service Criteria for the Halogate Compliance Platform",
+    description:
+      "Annual SOC 2 Type II examination covering a 12-month audit period. Unqualified opinion received.",
     issuedDate: subMonths(new Date(), 2),
     expiryDate: addMonths(new Date(), 22),
     status: "active",
@@ -696,8 +760,10 @@ const sampleCertifications: Omit<InsertCertification, 'id'>[] = [
     name: "ISO 27001:2022",
     certType: "iso_27001",
     issuer: "BSI Group",
-    scope: "Information Security Management System for the development, operation, and support of blockchain compliance solutions",
-    description: "Full ISO/IEC 27001:2022 certification following successful Stage 1 and Stage 2 audits.",
+    scope:
+      "Information Security Management System for the development, operation, and support of blockchain compliance solutions",
+    description:
+      "Full ISO/IEC 27001:2022 certification following successful Stage 1 and Stage 2 audits.",
     issuedDate: subMonths(new Date(), 4),
     expiryDate: addMonths(new Date(), 44),
     status: "active",
@@ -708,8 +774,10 @@ const sampleCertifications: Omit<InsertCertification, 'id'>[] = [
     name: "ISO 27701:2019",
     certType: "iso_27701",
     issuer: "BSI Group",
-    scope: "Privacy Information Management System extending ISO 27001 certification for personal data processing operations",
-    description: "Extension to ISO 27001 covering privacy management requirements aligned with GDPR.",
+    scope:
+      "Privacy Information Management System extending ISO 27001 certification for personal data processing operations",
+    description:
+      "Extension to ISO 27001 covering privacy management requirements aligned with GDPR.",
     issuedDate: subMonths(new Date(), 3),
     expiryDate: addMonths(new Date(), 45),
     status: "active",
@@ -721,7 +789,8 @@ const sampleCertifications: Omit<InsertCertification, 'id'>[] = [
     certType: "soc2_type1",
     issuer: "EY LLP",
     scope: "Initial SOC 2 examination - design of controls assessment",
-    description: "Point-in-time SOC 2 Type I examination completed as prerequisite for Type II. Superseded by Type II certification.",
+    description:
+      "Point-in-time SOC 2 Type I examination completed as prerequisite for Type II. Superseded by Type II certification.",
     issuedDate: subMonths(new Date(), 18),
     expiryDate: addMonths(new Date(), 6),
     status: "active",
@@ -732,8 +801,10 @@ const sampleCertifications: Omit<InsertCertification, 'id'>[] = [
     name: "GDPR Compliance Attestation",
     certType: "gdpr",
     issuer: "Privacy Compliance Partners",
-    scope: "GDPR compliance assessment covering data protection principles, data subject rights, and cross-border transfers",
-    description: "Third-party GDPR compliance attestation report. Renewal assessment scheduled for Q2 2026.",
+    scope:
+      "GDPR compliance assessment covering data protection principles, data subject rights, and cross-border transfers",
+    description:
+      "Third-party GDPR compliance attestation report. Renewal assessment scheduled for Q2 2026.",
     issuedDate: subMonths(new Date(), 8),
     expiryDate: addMonths(new Date(), 16),
     status: "active",
@@ -744,8 +815,10 @@ const sampleCertifications: Omit<InsertCertification, 'id'>[] = [
     name: "MiCA Compliance Certification",
     certType: "other",
     issuer: "European Banking Authority (Pending)",
-    scope: "Markets in Crypto-Assets Regulation compliance for crypto-asset service provider authorization",
-    description: "MiCA Article 63 certification application in progress. Expected authorization Q3 2026.",
+    scope:
+      "Markets in Crypto-Assets Regulation compliance for crypto-asset service provider authorization",
+    description:
+      "MiCA Article 63 certification application in progress. Expected authorization Q3 2026.",
     issuedDate: null,
     expiryDate: null,
     status: "pending_renewal",

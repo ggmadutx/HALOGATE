@@ -9,6 +9,7 @@
 ## AWS SES vs SendGrid
 
 **Why AWS SES is Better for You**:
+
 - ✅ Already on AWS (SDK installed, credentials configured)
 - ✅ Cheaper: $0.10 per 1,000 emails (first 62,000 free if using EC2)
 - ✅ Integrates with existing infrastructure
@@ -16,6 +17,7 @@
 - ✅ Same deliverability as SendGrid
 
 **SendGrid Advantages** (if you cared):
+
 - Better UI for non-technical teams
 - Built-in email templates editor
 - Marketing automation (we'll build our own)
@@ -44,6 +46,7 @@ AWS will provide DNS records to add.
 **DNS Records to Add** (via Route53, Cloudflare, or your DNS provider):
 
 #### DKIM Records (3 CNAME records from SES)
+
 ```
 Type: CNAME
 Host: [random]._domainkey.halogate.io
@@ -54,6 +57,7 @@ TTL: 3600
 ```
 
 #### SPF Record
+
 ```
 Type: TXT
 Host: @
@@ -62,6 +66,7 @@ TTL: 3600
 ```
 
 #### DMARC Record
+
 ```
 Type: TXT
 Host: _dmarc
@@ -135,6 +140,7 @@ To send to anyone:
 You already have `@aws-sdk/client-ses` in your dependencies, so you're good!
 
 If not:
+
 ```bash
 npm install @aws-sdk/client-ses
 ```
@@ -146,19 +152,15 @@ npm install @aws-sdk/client-ses
 **File**: `/server/services/email-ses.ts`
 
 ```typescript
-import {
-  SESv2Client,
-  SendEmailCommand,
-  CreateEmailTemplateCommand,
-} from '@aws-sdk/client-sesv2';
+import { SESv2Client, SendEmailCommand, CreateEmailTemplateCommand } from "@aws-sdk/client-sesv2";
 
 // Initialize SES client
 const ses = new SESv2Client({
-  region: process.env.AWS_REGION || 'us-east-1'
+  region: process.env.AWS_REGION || "us-east-1",
 });
 
-const FROM_EMAIL = process.env.FROM_EMAIL || 'hello@halogate.io';
-const FROM_NAME = process.env.FROM_NAME || 'Halogate Team';
+const FROM_EMAIL = process.env.FROM_EMAIL || "hello@halogate.io";
+const FROM_NAME = process.env.FROM_NAME || "Halogate Team";
 
 /**
  * Send a simple email
@@ -183,7 +185,7 @@ export async function sendEmail(params: {
         },
       },
     },
-    ConfigurationSetName: 'halogate-email-tracking',
+    ConfigurationSetName: "halogate-email-tracking",
   });
 
   try {
@@ -191,7 +193,7 @@ export async function sendEmail(params: {
     console.log(`Email sent to ${params.to}:`, response.MessageId);
     return { success: true, messageId: response.MessageId };
   } catch (error) {
-    console.error('SES send error:', error);
+    console.error("SES send error:", error);
     throw error;
   }
 }
@@ -199,10 +201,7 @@ export async function sendEmail(params: {
 /**
  * Send welcome email to new subscriber
  */
-export async function sendWelcomeEmail(
-  to: string,
-  firstName: string
-) {
+export async function sendWelcomeEmail(to: string, firstName: string) {
   const htmlBody = `
     <!DOCTYPE html>
     <html>
@@ -263,7 +262,7 @@ export async function sendWelcomeEmail(
 
   return sendEmail({
     to,
-    subject: 'Welcome to Halogate - Your Compliance Resources',
+    subject: "Welcome to Halogate - Your Compliance Resources",
     htmlBody,
     textBody: `Hi ${firstName},\n\nThanks for subscribing! You're now part of a community of compliance professionals navigating MiCA, DORA, and crypto regulation.\n\nHere's what you can expect from us:\n\n📬 Weekly Newsletter (Fridays)\n- Regulatory updates from EU and global markets\n- Practical compliance guides\n- Product updates and case studies\n\n🎁 Instant Access to Resources:\n- MiCA Compliance Checklist: https://halogate.io/assets/MiCA_Checklist.pdf\n- DORA Readiness Assessment: https://halogate.io/compliance-scorecard\n- Travel Rule Guide: https://halogate.io/assets/Travel_Rule_Guide.pdf\n\n📞 Need Help? Book a free consultation: https://halogate.io/request-demo\n\nTo your compliance success,\n${FROM_NAME}\n\nP.S. Reply to this email anytime - we read and respond to everything.\n\n---\nHalogate | https://halogate.io | Unsubscribe: https://halogate.io/unsubscribe?email=${encodeURIComponent(to)}`,
   });
@@ -288,15 +287,15 @@ export async function sendScorecardResults(params: {
   if (score >= 80) {
     subject = `Your Compliance Score: ${score}/100 - You're Ahead of the Curve`;
     recommendation = `Great news! Your compliance score is ${score}/100 - you're ahead of 80% of organizations we've assessed.`;
-    ctaText = 'Take It to the Next Level';
+    ctaText = "Take It to the Next Level";
   } else if (score >= 50) {
     subject = `Your Compliance Score: ${score}/100 - Critical Gaps Identified`;
     recommendation = `Your compliance score is ${score}/100. You have a foundation in place, but critical gaps could expose your organization to regulatory enforcement.`;
-    ctaText = 'Fix These Gaps (Fast)';
+    ctaText = "Fix These Gaps (Fast)";
   } else {
     subject = `🚨 Urgent: Your Compliance Score is ${score}/100`;
     recommendation = `Your compliance score is ${score}/100. This indicates significant exposure to regulatory enforcement under MiCA and DORA.`;
-    ctaText = 'Book Emergency Consultation';
+    ctaText = "Book Emergency Consultation";
   }
 
   const htmlBody = `
@@ -306,17 +305,21 @@ export async function sendScorecardResults(params: {
       <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
         <h1 style="color: #0ea5e9;">Your Compliance Assessment Results</h1>
 
-        <div style="background: ${score >= 80 ? '#d1fae5' : score >= 50 ? '#fef3c7' : '#fee2e2'}; padding: 20px; border-radius: 8px; margin: 20px 0;">
-          <h2 style="margin-top: 0; font-size: 36px; color: ${score >= 80 ? '#059669' : score >= 50 ? '#d97706' : '#dc2626'};">${score}/100</h2>
+        <div style="background: ${score >= 80 ? "#d1fae5" : score >= 50 ? "#fef3c7" : "#fee2e2"}; padding: 20px; border-radius: 8px; margin: 20px 0;">
+          <h2 style="margin-top: 0; font-size: 36px; color: ${score >= 80 ? "#059669" : score >= 50 ? "#d97706" : "#dc2626"};">${score}/100</h2>
           <p style="margin: 0; font-size: 18px;">${recommendation}</p>
         </div>
 
-        ${criticalGaps.length > 0 ? `
+        ${
+          criticalGaps.length > 0
+            ? `
           <h2 style="color: #dc2626;">⚠️ Critical Gaps Identified:</h2>
           <ul style="background: #fef2f2; padding: 20px; border-radius: 8px;">
-            ${criticalGaps.map(gap => `<li style="margin-bottom: 10px;">${gap}</li>`).join('')}
+            ${criticalGaps.map((gap) => `<li style="margin-bottom: 10px;">${gap}</li>`).join("")}
           </ul>
-        ` : ''}
+        `
+            : ""
+        }
 
         <div style="background: #f0f9ff; padding: 20px; border-radius: 8px; margin: 30px 0;">
           <h3 style="margin-top: 0; color: #0ea5e9;">📥 Download Your Full Report</h3>
@@ -428,11 +431,11 @@ export async function sendDemoConfirmation(params: {
  */
 function stripHtml(html: string): string {
   return html
-    .replace(/<[^>]*>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
     .trim();
 }
 ```
@@ -462,9 +465,9 @@ AWS_SECRET_ACCESS_KEY=your_secret_key
 
 ```typescript
 // In your API route (e.g., /api/newsletter/subscribe)
-import { sendWelcomeEmail } from '@/services/email-ses';
+import { sendWelcomeEmail } from "@/services/email-ses";
 
-app.post('/api/newsletter/subscribe', async (req, res) => {
+app.post("/api/newsletter/subscribe", async (req, res) => {
   const { email, firstName } = req.body;
 
   // Save to database
@@ -486,6 +489,7 @@ app.post('/api/newsletter/subscribe', async (req, res) => {
 ## Part 3: Email Templates (HTML)
 
 All email templates are already in the code above:
+
 - ✅ Welcome email
 - ✅ Scorecard results (dynamic)
 - ✅ Demo confirmation
@@ -499,10 +503,10 @@ All email templates are already in the code above:
 **File**: `/server/services/email-sequences.ts`
 
 ```typescript
-import { db } from '@/db';
-import { leads, scorecardAssessments } from '@/db/schema-marketing';
-import { eq, and, gte, lte } from 'drizzle-orm';
-import { sendEmail } from './email-ses';
+import { db } from "@/db";
+import { leads, scorecardAssessments } from "@/db/schema-marketing";
+import { eq, and, gte, lte } from "drizzle-orm";
+import { sendEmail } from "./email-ses";
 
 /**
  * Run daily: Send Day 3 follow-up to scorecard leads
@@ -523,21 +527,21 @@ export async function sendScorecardDay3Followup() {
       and(
         gte(leads.createdAt, fourDaysAgo),
         lte(leads.createdAt, threeDaysAgo),
-        eq(leads.emailSequenceStatus, 'day1_sent') // Track sequence state
-      )
+        eq(leads.emailSequenceStatus, "day1_sent"), // Track sequence state
+      ),
     );
 
   for (const lead of leadsToEmail) {
     await sendEmail({
       to: lead.leads.email,
-      subject: '3 Quick Wins to Improve Your Compliance Score',
+      subject: "3 Quick Wins to Improve Your Compliance Score",
       htmlBody: `...`, // Email template here
     });
 
     // Update sequence status
     await db
       .update(leads)
-      .set({ emailSequenceStatus: 'day3_sent' })
+      .set({ emailSequenceStatus: "day3_sent" })
       .where(eq(leads.id, lead.leads.id));
   }
 }
@@ -547,12 +551,12 @@ export async function sendScorecardDay3Followup() {
 
 ```typescript
 // In server/index.ts
-import cron from 'node-cron';
-import { sendScorecardDay3Followup } from './services/email-sequences';
+import cron from "node-cron";
+import { sendScorecardDay3Followup } from "./services/email-sequences";
 
 // Run daily at 10 AM
-cron.schedule('0 10 * * *', async () => {
-  console.log('Running email sequences...');
+cron.schedule("0 10 * * *", async () => {
+  console.log("Running email sequences...");
   await sendScorecardDay3Followup();
 });
 ```
@@ -576,48 +580,48 @@ You already set up SNS notifications. Now handle them:
 **File**: `/server/routes/webhooks/ses.ts`
 
 ```typescript
-import { Router } from 'express';
+import { Router } from "express";
 
 const router = Router();
 
-router.post('/webhooks/ses', async (req, res) => {
+router.post("/webhooks/ses", async (req, res) => {
   const notification = req.body;
 
   // SNS sends a confirmation request first
-  if (notification.Type === 'SubscriptionConfirmation') {
+  if (notification.Type === "SubscriptionConfirmation") {
     // Auto-confirm (or click link in email)
-    console.log('SNS Subscription:', notification.SubscribeURL);
-    return res.status(200).send('OK');
+    console.log("SNS Subscription:", notification.SubscribeURL);
+    return res.status(200).send("OK");
   }
 
   // Handle bounce
-  if (notification.Type === 'Notification') {
+  if (notification.Type === "Notification") {
     const message = JSON.parse(notification.Message);
 
-    if (message.notificationType === 'Bounce') {
+    if (message.notificationType === "Bounce") {
       const bouncedEmail = message.bounce.bouncedRecipients[0].emailAddress;
-      console.log('Bounce:', bouncedEmail);
+      console.log("Bounce:", bouncedEmail);
 
       // Remove from mailing list
       await db
         .update(newsletterSubscriptions)
-        .set({ status: 'bounced' })
+        .set({ status: "bounced" })
         .where(eq(newsletterSubscriptions.email, bouncedEmail));
     }
 
-    if (message.notificationType === 'Complaint') {
+    if (message.notificationType === "Complaint") {
       const complainedEmail = message.complaint.complainedRecipients[0].emailAddress;
-      console.log('Complaint:', complainedEmail);
+      console.log("Complaint:", complainedEmail);
 
       // Immediately unsubscribe
       await db
         .update(newsletterSubscriptions)
-        .set({ status: 'complained', unsubscribedAt: new Date() })
+        .set({ status: "complained", unsubscribedAt: new Date() })
         .where(eq(newsletterSubscriptions.email, complainedEmail));
     }
   }
 
-  res.status(200).send('OK');
+  res.status(200).send("OK");
 });
 
 export default router;
@@ -628,10 +632,12 @@ export default router;
 ## Part 6: Costs
 
 **AWS SES Pricing**:
+
 - First 62,000 emails/month: **Free** (if sent from EC2)
 - Additional: **$0.10 per 1,000 emails**
 
 **Example**:
+
 - 10,000 emails/month = **Free** (under 62K limit)
 - 100,000 emails/month = **$3.80** (62K free + 38K × $0.10)
 - 1,000,000 emails/month = **$93.80**
@@ -642,16 +648,16 @@ export default router;
 
 ## Comparison: AWS SES vs SendGrid
 
-| Feature | AWS SES | SendGrid |
-|---------|---------|----------|
-| **Cost** | $0.10/1K (62K free) | $20/mo (40K included) |
-| **Setup** | AWS Console (15 min) | Create account (5 min) |
-| **Integration** | AWS SDK (already installed) | Third-party SDK |
-| **UI** | Basic AWS console | Better marketing UI |
-| **Templates** | Code-based (better for devs) | Visual editor |
-| **Analytics** | CloudWatch (free) | Built-in dashboard |
-| **Deliverability** | Excellent | Excellent |
-| **Vendor Lock-in** | Already on AWS | New vendor |
+| Feature            | AWS SES                      | SendGrid               |
+| ------------------ | ---------------------------- | ---------------------- |
+| **Cost**           | $0.10/1K (62K free)          | $20/mo (40K included)  |
+| **Setup**          | AWS Console (15 min)         | Create account (5 min) |
+| **Integration**    | AWS SDK (already installed)  | Third-party SDK        |
+| **UI**             | Basic AWS console            | Better marketing UI    |
+| **Templates**      | Code-based (better for devs) | Visual editor          |
+| **Analytics**      | CloudWatch (free)            | Built-in dashboard     |
+| **Deliverability** | Excellent                    | Excellent              |
+| **Vendor Lock-in** | Already on AWS               | New vendor             |
 
 **Winner for you**: AWS SES (cheaper, already integrated, same quality)
 
@@ -660,6 +666,7 @@ export default router;
 ## Implementation Checklist
 
 ### AWS SES Setup (30 min):
+
 - [ ] Verify domain in SES console
 - [ ] Add DNS records (DKIM, SPF, DMARC)
 - [ ] Wait 24-48h for DNS propagation
@@ -668,6 +675,7 @@ export default router;
 - [ ] Set up SNS for bounce/complaint notifications
 
 ### Backend Integration (1-2 hours):
+
 - [ ] Create `email-ses.ts` service (copy code above)
 - [ ] Add environment variables (.env)
 - [ ] Test send welcome email (to your own email)
@@ -675,6 +683,7 @@ export default router;
 - [ ] Add webhook handler for bounces/complaints
 
 ### Testing (30 min):
+
 - [ ] Send test email to Gmail (check spam folder)
 - [ ] Send test email to Outlook
 - [ ] Verify DKIM/SPF pass (use mail-tester.com)

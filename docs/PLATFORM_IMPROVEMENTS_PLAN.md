@@ -25,6 +25,7 @@ Following completion of all high-priority TODOs (10/10 complete) and tenant isol
 ### Current Problem
 
 **Issue**: Users navigate through 2-3 layers (Domain → Hub → Feature) to reach core functionality
+
 - 11+ hub pages creating nested navigation
 - 40-60% more clicks than necessary
 - Domain boundaries don't match user mental models
@@ -37,12 +38,14 @@ Following completion of all high-priority TODOs (10/10 complete) and tenant isol
 **Flatten navigation structure** while maintaining role-based access:
 
 #### Current Structure (Inefficient):
+
 ```
 Dashboard → Mega Drawer → Technical Domain → Automation Hub → DSAR Workflow → Configure
 (5 clicks)
 ```
 
 #### Proposed Structure (Efficient):
+
 ```
 Dashboard → Mega Drawer → DSAR Management
 (2 clicks)
@@ -53,6 +56,7 @@ Dashboard → Mega Drawer → DSAR Management
 #### Phase 1.1: Flatten Unnecessary Hubs (2 weeks)
 
 **Hubs to Flatten** (8 hubs):
+
 1. **BlockchainHub** → Promote 9 blockchain features to top-level
 2. **ConsentHub** → Flatten 5 consent features to Privacy Operations
 3. **MicaDoraHub** → Flatten 2 regulations to Blockchain & Web3
@@ -63,11 +67,13 @@ Dashboard → Mega Drawer → DSAR Management
 8. **DigitalSignatureHub** → Flatten 3 features to Technical & Security
 
 **Hubs to Keep** (3 hubs - justified by high cardinality):
+
 1. **IntegrationHub** - 54 connectors (needs sub-navigation)
 2. **AutomationHub** - 30 workflow templates (needs search/filter)
 3. **DemoHub** - 20+ demos (public showcase feature)
 
 **Files to Modify**:
+
 - `client/src/components/CustomerPortalManual.tsx` (main navigation structure)
 - `client/src/components/MegaDrawer.tsx` (drawer organization)
 - Navigation route definitions
@@ -80,33 +86,30 @@ Dashboard → Mega Drawer → DSAR Management
 **Goal**: Show only relevant features per role in mega drawer
 
 **Role Mappings**:
+
 ```typescript
 const roleFeatureMap = {
-  'Privacy Analyst': [
-    'DSAR Management',
-    'Consent Management',
-    'Data Inventory',
-    'Privacy Assessments',
-    'Cookie Governance'
+  "Privacy Analyst": [
+    "DSAR Management",
+    "Consent Management",
+    "Data Inventory",
+    "Privacy Assessments",
+    "Cookie Governance",
   ],
-  'Security Architect': [
-    'Controls Library',
-    'Security Dashboard',
-    'Data Discovery',
-    'Integration Manager',
-    'Vendor Risk'
+  "Security Architect": [
+    "Controls Library",
+    "Security Dashboard",
+    "Data Discovery",
+    "Integration Manager",
+    "Vendor Risk",
   ],
-  'Auditor': [
-    'Evidence Library',
-    'Audit Logs',
-    'Controls Library',
-    'Compliance Reports'
-  ]
+  Auditor: ["Evidence Library", "Audit Logs", "Controls Library", "Compliance Reports"],
   // ... more roles
 };
 ```
 
 **Implementation**:
+
 - Add role detection to mega drawer component
 - Filter visible features based on user role
 - Add "Show All Features" toggle for exploration
@@ -119,6 +122,7 @@ const roleFeatureMap = {
 **Goal**: Surface most-used features at top of mega drawer
 
 **Implementation**:
+
 - Track feature usage in `navigationAnalytics.ts` (already collecting data)
 - Calculate per-user most frequent features
 - Display top 5 features in dedicated section
@@ -137,6 +141,7 @@ const roleFeatureMap = {
 ### Current Status
 
 From codebase analysis, **19 incomplete features/stubs identified** across:
+
 - Operational SOPs (5 incomplete)
 - Services (7 stub implementations)
 - Templates & Documents (4 incomplete)
@@ -247,6 +252,7 @@ From codebase analysis, **19 incomplete features/stubs identified** across:
 ### Current Performance Issues
 
 Based on codebase analysis:
+
 1. **N+1 Query Patterns** - Multiple locations with sequential DB queries
 2. **Missing Database Indexes** - Some foreign keys lack indexes
 3. **Large Response Payloads** - Some endpoints return too much data
@@ -257,11 +263,13 @@ Based on codebase analysis:
 #### Phase 3.1: Database Query Optimization (2 weeks)
 
 **Task 1: Add Missing Indexes**
+
 - Review all foreign key relationships
 - Add indexes for frequently queried columns
 - Add composite indexes for common query patterns
 
 **Example locations needing indexes**:
+
 ```sql
 -- Add indexes for tenant isolation queries
 CREATE INDEX idx_evidence_items_org_profile ON evidence_items(org_profile_id);
@@ -279,6 +287,7 @@ CREATE INDEX idx_training_user_status ON training_assignments(user_id, status);
 **Task 2: Eliminate N+1 Queries**
 
 **Common pattern to fix**:
+
 ```typescript
 // BEFORE (N+1 queries)
 const users = await storage.getUsers(orgId);
@@ -287,7 +296,8 @@ for (const user of users) {
 }
 
 // AFTER (Single query with JOIN)
-const users = await db.select()
+const users = await db
+  .select()
   .from(users)
   .leftJoin(progress, eq(progress.userId, users.id))
   .where(eq(users.orgProfileId, orgId));
@@ -299,6 +309,7 @@ const users = await db.select()
 **Task 3: Implement Query Result Caching**
 
 Add Redis caching for frequently accessed, rarely changing data:
+
 - Org profiles
 - User roles and permissions
 - Compliance controls library
@@ -314,19 +325,21 @@ Add Redis caching for frequently accessed, rarely changing data:
 **Task 1: Implement Pagination**
 
 Add pagination to endpoints returning large datasets:
+
 - `/api/policies` - Can return 100+ policies
 - `/api/evidence-items` - Can return 1000+ items
 - `/api/audit-findings` - Can return 500+ findings
 - `/api/training/progress` - Can return 1000+ records
 
 **Implementation**:
+
 ```typescript
 // Add pagination parameters
 interface PaginationParams {
   page?: number;
   limit?: number;
   sort?: string;
-  order?: 'asc' | 'desc';
+  order?: "asc" | "desc";
 }
 
 // Return paginated response
@@ -347,6 +360,7 @@ interface PaginatedResponse<T> {
 **Task 2: Add Field Selection**
 
 Allow clients to request only needed fields:
+
 ```typescript
 // Instead of returning full objects
 GET /api/policies?fields=id,title,status,updatedAt
@@ -364,6 +378,7 @@ GET /api/policies?fields=id,title,status,updatedAt
 **Task 1: Implement Virtual Scrolling**
 
 For large lists (1000+ items):
+
 - Evidence library
 - Controls library
 - Training records
@@ -374,6 +389,7 @@ For large lists (1000+ items):
 **Task 2: Code Splitting & Lazy Loading**
 
 Split large feature bundles:
+
 - Blockchain features (52 features)
 - Integration hub (54 connectors)
 - Demo hub (20+ demos)
@@ -393,6 +409,7 @@ Split large feature bundles:
 ### Current Technical Debt
 
 From analysis:
+
 - 119 TODOs/FIXMEs across codebase (excluding node_modules)
 - Duplicate code patterns in multiple locations
 - Inconsistent error handling
@@ -403,6 +420,7 @@ From analysis:
 #### Phase 4.1: Code Cleanup (1 week)
 
 **Tasks**:
+
 1. Review and resolve/document all TODOs
 2. Extract duplicate code into shared utilities
 3. Standardize error handling patterns
@@ -414,6 +432,7 @@ From analysis:
 #### Phase 4.2: Test Coverage Expansion (1 week)
 
 **Tasks**:
+
 1. Add unit tests for new features
 2. Expand integration test coverage
 3. Add E2E tests for critical flows
@@ -427,42 +446,46 @@ From analysis:
 
 ## 📊 Implementation Summary
 
-| Priority | Phase | Effort | Impact | Status |
-|----------|-------|--------|--------|--------|
-| **1. Navigation** | Flatten Hubs | 2 weeks | High | ⏳ Pending |
-| **1. Navigation** | Role Filtering | 1 week | High | ⏳ Pending |
-| **1. Navigation** | Frequently Used | 1 week | Medium | ⏳ Pending |
-| **2. Features** | Operational SOPs | 1 week | High | ⏳ Pending |
-| **2. Features** | Service Layer | 2 weeks | Medium | ⏳ Pending |
-| **2. Features** | Templates | 1 week | Medium | ⏳ Pending |
-| **2. Features** | Frontend | 1 week | Low | ⏳ Pending |
-| **3. Performance** | Database | 2 weeks | High | ⏳ Pending |
-| **3. Performance** | API | 1 week | Medium | ⏳ Pending |
-| **3. Performance** | Frontend | 1 week | Medium | ⏳ Pending |
-| **4. Code Quality** | Cleanup | 1 week | Low | ⏳ Pending |
-| **4. Code Quality** | Tests | 1 week | Low | ⏳ Pending |
-| **TOTAL** | | **17 weeks** | | **0% Complete** |
+| Priority            | Phase            | Effort       | Impact | Status          |
+| ------------------- | ---------------- | ------------ | ------ | --------------- |
+| **1. Navigation**   | Flatten Hubs     | 2 weeks      | High   | ⏳ Pending      |
+| **1. Navigation**   | Role Filtering   | 1 week       | High   | ⏳ Pending      |
+| **1. Navigation**   | Frequently Used  | 1 week       | Medium | ⏳ Pending      |
+| **2. Features**     | Operational SOPs | 1 week       | High   | ⏳ Pending      |
+| **2. Features**     | Service Layer    | 2 weeks      | Medium | ⏳ Pending      |
+| **2. Features**     | Templates        | 1 week       | Medium | ⏳ Pending      |
+| **2. Features**     | Frontend         | 1 week       | Low    | ⏳ Pending      |
+| **3. Performance**  | Database         | 2 weeks      | High   | ⏳ Pending      |
+| **3. Performance**  | API              | 1 week       | Medium | ⏳ Pending      |
+| **3. Performance**  | Frontend         | 1 week       | Medium | ⏳ Pending      |
+| **4. Code Quality** | Cleanup          | 1 week       | Low    | ⏳ Pending      |
+| **4. Code Quality** | Tests            | 1 week       | Low    | ⏳ Pending      |
+| **TOTAL**           |                  | **17 weeks** |        | **0% Complete** |
 
 ---
 
 ## 🚀 Recommended Execution Order
 
 ### Sprint 1-2 (4 weeks): Navigation Reorganization
+
 - **Why First**: Highest user impact, improves daily experience
 - **Deliverable**: Flattened navigation, role-based filtering, frequently used section
 - **Metrics**: 60% reduction in clicks-to-feature
 
 ### Sprint 3-5 (5 weeks): Feature Completeness
+
 - **Why Second**: Completes partially implemented features
 - **Deliverable**: 15-20 features moved from stub to production-ready
 - **Metrics**: 100% feature completeness rate
 
 ### Sprint 6-9 (4 weeks): Performance Optimization
+
 - **Why Third**: Technical improvements, less visible but important
 - **Deliverable**: Database indexes, caching, pagination, virtual scrolling
 - **Metrics**: 30-70% performance improvements
 
 ### Sprint 10-11 (2 weeks): Code Quality
+
 - **Why Last**: Internal improvements, no user-facing changes
 - **Deliverable**: Cleaned codebase, expanded test coverage
 - **Metrics**: 0 critical TODOs, 80%+ test coverage
@@ -497,22 +520,26 @@ From analysis:
 ## 📈 Success Metrics
 
 ### Navigation Improvements
+
 - **Before**: Average 3.5 clicks to reach feature
 - **Target**: Average 1.5 clicks to reach feature
 - **Measurement**: Track via `navigationAnalytics.ts`
 
 ### Feature Completeness
+
 - **Before**: 19 incomplete features
 - **Target**: 0 incomplete features
 - **Measurement**: Code review of TODO/stub markers
 
 ### Performance Improvements
+
 - **Query Performance**: 30-50% faster
 - **Page Load**: 40-50% faster initial load
 - **API Response**: 60-70% smaller payloads
 - **Measurement**: Performance monitoring tools
 
 ### Code Quality
+
 - **Before**: 119 TODOs in codebase
 - **Target**: <20 TODOs (only low-priority future enhancements)
 - **Measurement**: `grep -r "TODO" --exclude-dir=node_modules`
@@ -524,16 +551,19 @@ From analysis:
 ### Decision 1: Which Priority First?
 
 **Option A: Navigation First** (RECOMMENDED)
+
 - Highest user impact
 - Most visible improvement
 - Builds momentum
 
 **Option B: Performance First**
+
 - Technical debt reduction
 - Less user-visible
 - Harder to demonstrate value
 
 **Option C: Features First**
+
 - Completes existing work
 - Moderate user impact
 - Good middle ground
@@ -543,11 +573,13 @@ From analysis:
 ### Decision 2: Full Implementation or Phased?
 
 **Option A: Full 17-week Implementation**
+
 - Complete transformation
 - All improvements delivered
 - Higher risk, longer time-to-value
 
 **Option B: Phased with Quick Wins**
+
 - Start with 1-week quick wins
 - Demonstrate value quickly
 - Iterate based on feedback

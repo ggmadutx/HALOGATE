@@ -1,7 +1,15 @@
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { useRoute, useLocation } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FolderOpen, Target, ShieldCheck, Route, ClipboardList, AlertTriangle, ArrowLeft } from "lucide-react";
+import {
+  FolderOpen,
+  Target,
+  ShieldCheck,
+  Route,
+  ClipboardList,
+  AlertTriangle,
+  ArrowLeft,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const EvidenceHub = lazy(() => import("@/pages/audit/EvidenceHub"));
@@ -43,28 +51,49 @@ export default function AuditReadyWorkspace() {
           </div>
 
           <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-            <TabsList className="h-auto bg-transparent rounded-none border-0 p-0 min-w-max" style={{ scrollbarWidth: "none" }}>
-              <TabsTrigger value="vault" className="relative flex items-center gap-1.5 px-4 py-3 text-sm font-medium rounded-none border-0 bg-transparent shadow-none text-muted-foreground data-[state=active]:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:rounded-full after:bg-primary after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform">
+            <TabsList
+              className="h-auto bg-transparent rounded-none border-0 p-0 min-w-max"
+              style={{ scrollbarWidth: "none" }}
+            >
+              <TabsTrigger
+                value="vault"
+                className="relative flex items-center gap-1.5 px-4 py-3 text-sm font-medium rounded-none border-0 bg-transparent shadow-none text-muted-foreground data-[state=active]:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:rounded-full after:bg-primary after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform"
+              >
                 <FolderOpen className="h-3.5 w-3.5 shrink-0" />
                 Evidence Vault
               </TabsTrigger>
-              <TabsTrigger value="manager" className="relative flex items-center gap-1.5 px-4 py-3 text-sm font-medium rounded-none border-0 bg-transparent shadow-none text-muted-foreground data-[state=active]:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:rounded-full after:bg-primary after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform">
+              <TabsTrigger
+                value="manager"
+                className="relative flex items-center gap-1.5 px-4 py-3 text-sm font-medium rounded-none border-0 bg-transparent shadow-none text-muted-foreground data-[state=active]:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:rounded-full after:bg-primary after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform"
+              >
                 <Target className="h-3.5 w-3.5 shrink-0" />
                 Audit Manager
               </TabsTrigger>
-              <TabsTrigger value="risk-controls" className="relative flex items-center gap-1.5 px-4 py-3 text-sm font-medium rounded-none border-0 bg-transparent shadow-none text-muted-foreground data-[state=active]:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:rounded-full after:bg-primary after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform">
+              <TabsTrigger
+                value="risk-controls"
+                className="relative flex items-center gap-1.5 px-4 py-3 text-sm font-medium rounded-none border-0 bg-transparent shadow-none text-muted-foreground data-[state=active]:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:rounded-full after:bg-primary after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform"
+              >
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                 Controls & Risk
               </TabsTrigger>
-              <TabsTrigger value="journeys" className="relative flex items-center gap-1.5 px-4 py-3 text-sm font-medium rounded-none border-0 bg-transparent shadow-none text-muted-foreground data-[state=active]:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:rounded-full after:bg-primary after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform">
+              <TabsTrigger
+                value="journeys"
+                className="relative flex items-center gap-1.5 px-4 py-3 text-sm font-medium rounded-none border-0 bg-transparent shadow-none text-muted-foreground data-[state=active]:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:rounded-full after:bg-primary after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform"
+              >
                 <Route className="h-3.5 w-3.5 shrink-0" />
                 Cert Journeys
               </TabsTrigger>
-              <TabsTrigger value="iso" className="relative flex items-center gap-1.5 px-4 py-3 text-sm font-medium rounded-none border-0 bg-transparent shadow-none text-muted-foreground data-[state=active]:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:rounded-full after:bg-primary after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform">
+              <TabsTrigger
+                value="iso"
+                className="relative flex items-center gap-1.5 px-4 py-3 text-sm font-medium rounded-none border-0 bg-transparent shadow-none text-muted-foreground data-[state=active]:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:rounded-full after:bg-primary after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform"
+              >
                 <ClipboardList className="h-3.5 w-3.5 shrink-0" />
                 ISO Artifacts
               </TabsTrigger>
-              <TabsTrigger value="remediation" className="relative flex items-center gap-1.5 px-4 py-3 text-sm font-medium rounded-none border-0 bg-transparent shadow-none text-muted-foreground data-[state=active]:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:rounded-full after:bg-primary after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform">
+              <TabsTrigger
+                value="remediation"
+                className="relative flex items-center gap-1.5 px-4 py-3 text-sm font-medium rounded-none border-0 bg-transparent shadow-none text-muted-foreground data-[state=active]:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:rounded-full after:bg-primary after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform"
+              >
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                 Remediation
               </TabsTrigger>
@@ -77,22 +106,40 @@ export default function AuditReadyWorkspace() {
       <div className="flex-1 p-8">
         <div className="max-w-[1600px] mx-auto">
           <Tabs value={activeTab} className="w-full">
-            <TabsContent value="vault" className="mt-0 ring-offset-background focus-visible:outline-none">
+            <TabsContent
+              value="vault"
+              className="mt-0 ring-offset-background focus-visible:outline-none"
+            >
               <EvidenceHub />
             </TabsContent>
-            <TabsContent value="manager" className="mt-0 ring-offset-background focus-visible:outline-none">
+            <TabsContent
+              value="manager"
+              className="mt-0 ring-offset-background focus-visible:outline-none"
+            >
               <AssessmentHub />
             </TabsContent>
-            <TabsContent value="risk-controls" className="mt-0 ring-offset-background focus-visible:outline-none">
+            <TabsContent
+              value="risk-controls"
+              className="mt-0 ring-offset-background focus-visible:outline-none"
+            >
               <ControlsLibrary />
             </TabsContent>
-            <TabsContent value="journeys" className="mt-0 ring-offset-background focus-visible:outline-none">
+            <TabsContent
+              value="journeys"
+              className="mt-0 ring-offset-background focus-visible:outline-none"
+            >
               <ComplianceAutopilot />
             </TabsContent>
-            <TabsContent value="iso" className="mt-0 ring-offset-background focus-visible:outline-none">
+            <TabsContent
+              value="iso"
+              className="mt-0 ring-offset-background focus-visible:outline-none"
+            >
               <CertificationHub />
             </TabsContent>
-            <TabsContent value="remediation" className="mt-0 ring-offset-background focus-visible:outline-none">
+            <TabsContent
+              value="remediation"
+              className="mt-0 ring-offset-background focus-visible:outline-none"
+            >
               <RemediationDashboard />
             </TabsContent>
           </Tabs>

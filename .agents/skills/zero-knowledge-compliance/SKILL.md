@@ -6,9 +6,11 @@ description: Zero-knowledge proof techniques for privacy-preserving compliance v
 # Zero-Knowledge Compliance Skill
 
 ## Purpose
+
 Apply zero-knowledge proof techniques to enable privacy-preserving compliance verification — proving that data handling meets regulatory requirements without exposing the underlying sensitive data to auditors, regulators, or third parties.
 
 ## When to Use
+
 - Building features that prove compliance without revealing raw data
 - Implementing selective disclosure for auditor interactions
 - Creating privacy-preserving attestations for vendor due diligence
@@ -20,17 +22,18 @@ Apply zero-knowledge proof techniques to enable privacy-preserving compliance ve
 
 ### What ZK Proofs Enable
 
-| Traditional Audit | ZK-Enhanced Audit |
-|-------------------|-------------------|
+| Traditional Audit             | ZK-Enhanced Audit                             |
+| ----------------------------- | --------------------------------------------- |
 | Auditor sees all customer PII | Auditor sees proof that PII handling complies |
-| Full database access required | Cryptographic attestation suffices |
-| Data breach risk during audit | Zero additional exposure |
-| Manual sampling | Exhaustive mathematical proof |
-| Point-in-time snapshot | Continuous verification possible |
+| Full database access required | Cryptographic attestation suffices            |
+| Data breach risk during audit | Zero additional exposure                      |
+| Manual sampling               | Exhaustive mathematical proof                 |
+| Point-in-time snapshot        | Continuous verification possible              |
 
 ### Compliance Use Cases
 
 #### 1. Data Inventory Verification
+
 **Claim**: "We process exactly N categories of personal data under M legal bases"
 **ZK Proof**: Commitment to data inventory → proof of cardinality and classification without revealing the actual data categories or specific processing activities
 
@@ -45,6 +48,7 @@ Proof structure:
 ```
 
 #### 2. Retention Compliance
+
 **Claim**: "No personal data is retained beyond its stated retention period"
 **ZK Proof**: For each record, prove deletion_date <= retention_deadline without revealing record contents or exact dates
 
@@ -57,6 +61,7 @@ Range proof:
 ```
 
 #### 3. Access Control Verification
+
 **Claim**: "Only authorized personnel accessed sensitive data in the audit period"
 **ZK Proof**: Access log entries map to authorized user-role-resource tuples
 
@@ -70,6 +75,7 @@ Set membership proof:
 ```
 
 #### 4. Cross-Border Transfer Compliance
+
 **Claim**: "All international transfers have valid legal mechanisms"
 **ZK Proof**: Each transfer record maps to an approved mechanism (SCCs, adequacy, BCRs)
 
@@ -81,6 +87,7 @@ Mapping proof:
 ```
 
 #### 5. Breach Notification Timeliness
+
 **Claim**: "All breach notifications were sent within regulatory deadlines"
 **ZK Proof**: For each breach, prove (notification_time - discovery_time) <= deadline
 
@@ -92,6 +99,7 @@ Range proof:
 ```
 
 #### 6. Vendor Risk Score Attestation
+
 **Claim**: "All active vendors have risk scores above minimum threshold"
 **ZK Proof**: Each vendor score >= minimum, without revealing individual scores
 
@@ -106,6 +114,7 @@ Threshold proof:
 ## Implementation Patterns
 
 ### Commitment Schemes
+
 ```
 Pedersen Commitment: C = g^v * h^r
 - v = value being committed to
@@ -115,6 +124,7 @@ Pedersen Commitment: C = g^v * h^r
 ```
 
 ### Range Proofs (Bulletproofs)
+
 ```
 Prove: v ∈ [0, 2^n) without revealing v
 Use cases:
@@ -125,6 +135,7 @@ Use cases:
 ```
 
 ### Set Membership (Merkle Proofs + ZK)
+
 ```
 Prove: element ∈ set without revealing which element
 Use cases:
@@ -134,6 +145,7 @@ Use cases:
 ```
 
 ### Proof Aggregation
+
 ```
 Batch N individual proofs into 1 aggregate proof
 - Reduces verification cost from O(N) to O(1)
@@ -158,7 +170,7 @@ Batch N individual proofs into 1 aggregate proof
                     │ Verification │
                     │  (Auditor)   │
                     └─────────────┘
-                    
+
 Data flow: Raw data → Proof generation (in-org) → Proof only → Verification
 No sensitive data crosses organizational boundary
 ```
@@ -184,7 +196,9 @@ No sensitive data crosses organizational boundary
 ## Integration with Halogate
 
 ### Anchoring Integration
+
 ZK attestations can be anchored to Bitcoin alongside regular evidence:
+
 ```
 Evidence hash → Merkle tree leaf
 ZK attestation hash → Merkle tree leaf (same tree)
@@ -192,19 +206,24 @@ Both anchored in same OP_RETURN transaction
 ```
 
 ### Audit Evidence
+
 ZK attestations serve as evidence for controls:
+
 - ISO 27001 A.8.24: Cryptographic controls verification
 - GDPR Art. 5(2): Accountability demonstration
 - SOC 2 CC6.1: Logical access effectiveness
 - DORA Art. 15: ICT security testing proof
 
 ### Vendor Due Diligence
+
 Share ZK attestations with customers instead of raw audit data:
+
 - Prove SOC 2 control effectiveness without sharing the report
 - Prove data handling compliance without revealing processing details
 - Prove incident response timeliness without exposing incident details
 
 ## Libraries & Tools
+
 - **snarkjs**: zk-SNARK implementation (Groth16, PLONK)
 - **circom**: Circuit compiler for zk-SNARKs
 - **bulletproofs**: Range proofs (Rust via WASM)
@@ -212,6 +231,7 @@ Share ZK attestations with customers instead of raw audit data:
 - **@noble/hashes**: SHA-256, SHA-3 for commitment schemes
 
 ## Halogate-Specific Notes
+
 - ZK proofs complement (not replace) traditional auditing
 - Start with simple Merkle-proof-based attestations, graduate to full ZK
 - All attestation metadata stored with `orgProfileId` scoping

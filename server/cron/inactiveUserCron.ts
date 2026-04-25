@@ -26,12 +26,13 @@ export async function flagInactiveUsers(): Promise<{ flagged: number; errors: nu
 
   try {
     // Find active users who haven't logged in within the threshold
-    const inactiveUsers = await db.select({
-      id: users.id,
-      email: users.email,
-      orgProfileId: users.orgProfileId,
-      lastLoginAt: users.lastLoginAt,
-    })
+    const inactiveUsers = await db
+      .select({
+        id: users.id,
+        email: users.email,
+        orgProfileId: users.orgProfileId,
+        lastLoginAt: users.lastLoginAt,
+      })
       .from(users)
       .where(
         and(
@@ -39,14 +40,15 @@ export async function flagInactiveUsers(): Promise<{ flagged: number; errors: nu
           isNotNull(users.lastLoginAt),
           lt(users.lastLoginAt, cutoffDate),
           // Skip platform staff — they have separate review process
-          sql`role NOT IN ('halogate_admin', 'halogate_support', 'owner')`
-        )
+          sql`role NOT IN ('halogate_admin', 'halogate_support', 'owner')`,
+        ),
       );
 
     for (const user of inactiveUsers) {
       try {
         // Flag as pending_deactivation for admin review (not auto-deactivate)
-        await db.update(users)
+        await db
+          .update(users)
           .set({
             status: "pending_deactivation" as any,
             updatedAt: new Date(),
@@ -78,7 +80,9 @@ export async function flagInactiveUsers(): Promise<{ flagged: number; errors: nu
       }
     }
 
-    logger.info(`[InactiveUserCron] Flagged ${flagged} inactive users for review (${errors} errors)`);
+    logger.info(
+      `[InactiveUserCron] Flagged ${flagged} inactive users for review (${errors} errors)`,
+    );
   } catch (err) {
     logger.error("[InactiveUserCron] Failed to query inactive users", { err });
     errors++;

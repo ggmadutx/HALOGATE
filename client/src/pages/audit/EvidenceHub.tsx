@@ -14,7 +14,7 @@ import {
   ClipboardList,
   TrendingUp,
   Network,
-  FileCheck
+  FileCheck,
 } from "lucide-react";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { GriotActionButton } from "@/components/griot/GriotActionButton";
@@ -49,15 +49,15 @@ const TAB_ALIASES: Record<string, string> = {
   "audit-center": "audit-overview",
   "readiness-dashboard": "audit-overview",
   "auditor-workspace": "evidence-exports",
-  "exports": "evidence-exports",
+  exports: "evidence-exports",
   "competence-matrix": "improvement",
   "communication-register": "improvement",
   "continual-improvement": "improvement",
-  "overview": "audit-overview",
-  "networks": "blockchain-verification",
-  "evidence": "blockchain-verification",
-  "compliance": "blockchain-verification",
-  "integrations": "blockchain-verification",
+  overview: "audit-overview",
+  networks: "blockchain-verification",
+  evidence: "blockchain-verification",
+  compliance: "blockchain-verification",
+  integrations: "blockchain-verification",
   "blockchain-anchoring": "blockchain-verification",
   "internal-audit-plans": "audit-plans",
 };
@@ -67,7 +67,9 @@ function AuditOverviewTab() {
     <div className="space-y-8">
       <ReadinessDashboardTab />
       <div className="border-t pt-6">
-        <h3 className="text-lg font-semibold mb-4" data-testid="heading-audit-activity">Audit Activity & Logs</h3>
+        <h3 className="text-lg font-semibold mb-4" data-testid="heading-audit-activity">
+          Audit Activity & Logs
+        </h3>
         <AuditCenterContent />
       </div>
     </div>
@@ -80,8 +82,12 @@ function EvidenceExportsTab() {
     <div className="space-y-4">
       <Tabs value={subTab} onValueChange={setSubTab}>
         <TabsList data-testid="subtabs-evidence-exports">
-          <TabsTrigger value="evidence" data-testid="subtab-evidence">Evidence Packages</TabsTrigger>
-          <TabsTrigger value="exports" data-testid="subtab-exports">Audit Exports</TabsTrigger>
+          <TabsTrigger value="evidence" data-testid="subtab-evidence">
+            Evidence Packages
+          </TabsTrigger>
+          <TabsTrigger value="exports" data-testid="subtab-exports">
+            Audit Exports
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="evidence">
           <AuditorWorkspaceContent />
@@ -100,9 +106,15 @@ function ImprovementTab() {
     <div className="space-y-4">
       <Tabs value={subTab} onValueChange={setSubTab}>
         <TabsList data-testid="subtabs-improvement">
-          <TabsTrigger value="continual-improvement" data-testid="subtab-continual-improvement">Continual Improvement</TabsTrigger>
-          <TabsTrigger value="competence" data-testid="subtab-competence">Competence Matrix</TabsTrigger>
-          <TabsTrigger value="communications" data-testid="subtab-communications">Communication Register</TabsTrigger>
+          <TabsTrigger value="continual-improvement" data-testid="subtab-continual-improvement">
+            Continual Improvement
+          </TabsTrigger>
+          <TabsTrigger value="competence" data-testid="subtab-competence">
+            Competence Matrix
+          </TabsTrigger>
+          <TabsTrigger value="communications" data-testid="subtab-communications">
+            Communication Register
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="continual-improvement">
           <ContinualImprovementTab />
@@ -123,8 +135,10 @@ function BlockchainVerificationTab() {
     <div className="space-y-8">
       <ProTip tipKey="blockchain-anchoring" title="Pro Tip: Blockchain Anchoring">
         <p>
-          When you anchor evidence to Bitcoin, a SHA-256 hash of your compliance artifacts is embedded in a blockchain transaction via OP_RETURN. 
-          This creates a timestamped, immutable proof that the evidence existed at a specific point in time — auditors can independently verify it without trusting your infrastructure.
+          When you anchor evidence to Bitcoin, a SHA-256 hash of your compliance artifacts is
+          embedded in a blockchain transaction via OP_RETURN. This creates a timestamped, immutable
+          proof that the evidence existed at a specific point in time — auditors can independently
+          verify it without trusting your infrastructure.
         </p>
         <p className="mt-1.5">
           Anchor evidence <strong>before</strong> your audit window closes for maximum credibility.
@@ -141,10 +155,18 @@ function BlockchainVerificationTab() {
 }
 
 const VALID_TABS = [
-  "evidence-library", "automation", "snapshots", "evidence-portal",
+  "evidence-library",
+  "automation",
+  "snapshots",
+  "evidence-portal",
   "blockchain-verification",
-  "audit-overview", "preparation", "findings", "evidence-exports",
-  "control-testing", "audit-plans", "improvement",
+  "audit-overview",
+  "preparation",
+  "findings",
+  "evidence-exports",
+  "control-testing",
+  "audit-plans",
+  "improvement",
 ] as const;
 
 export default function EvidenceHub() {
@@ -152,19 +174,25 @@ export default function EvidenceHub() {
     const params = new URLSearchParams(window.location.search);
     const raw = params.get("tab") || "evidence-library";
     const aliased = TAB_ALIASES[raw] || raw;
-    return (VALID_TABS as readonly string[]).includes(aliased) ? aliased as typeof VALID_TABS[number] : "evidence-library";
+    return (VALID_TABS as readonly string[]).includes(aliased)
+      ? (aliased as (typeof VALID_TABS)[number])
+      : "evidence-library";
   })();
   const [activeTab, handleTabChange] = useTabUrl("/evidence-hub", resolvedDefault, VALID_TABS);
 
   return (
     <div className="space-y-6">
-      <div data-testid="header-evidence-hub" className="flex flex-wrap items-start justify-between gap-3">
+      <div
+        data-testid="header-evidence-hub"
+        className="flex flex-wrap items-start justify-between gap-3"
+      >
         <div>
           <h1 className="text-2xl font-semibold" data-testid="title-evidence-hub">
             Evidence & Audit
           </h1>
           <p className="text-muted-foreground mt-1" data-testid="description-evidence-hub">
-            Centralized evidence management, <GlossaryTerm termKey="anchor">blockchain anchoring</GlossaryTerm>, and audit workspace
+            Centralized evidence management,{" "}
+            <GlossaryTerm termKey="anchor">blockchain anchoring</GlossaryTerm>, and audit workspace
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -225,64 +253,88 @@ export default function EvidenceHub() {
         </TabsList>
 
         <TabsContent value="evidence-library">
-          <ErrorBoundary><Suspense fallback={<TabLoadingFallback />}>
-            <EvidenceLibraryContent />
-          </Suspense></ErrorBoundary>
+          <ErrorBoundary>
+            <Suspense fallback={<TabLoadingFallback />}>
+              <EvidenceLibraryContent />
+            </Suspense>
+          </ErrorBoundary>
         </TabsContent>
         <TabsContent value="automation">
-          <ErrorBoundary><Suspense fallback={<TabLoadingFallback />}>
-            <EvidenceAutomationContent />
-          </Suspense></ErrorBoundary>
+          <ErrorBoundary>
+            <Suspense fallback={<TabLoadingFallback />}>
+              <EvidenceAutomationContent />
+            </Suspense>
+          </ErrorBoundary>
         </TabsContent>
         <TabsContent value="snapshots">
-          <ErrorBoundary><Suspense fallback={<TabLoadingFallback />}>
-            <EvidenceSnapshotsContent />
-          </Suspense></ErrorBoundary>
+          <ErrorBoundary>
+            <Suspense fallback={<TabLoadingFallback />}>
+              <EvidenceSnapshotsContent />
+            </Suspense>
+          </ErrorBoundary>
         </TabsContent>
         <TabsContent value="evidence-portal">
-          <ErrorBoundary><Suspense fallback={<TabLoadingFallback />}>
-            <ComplianceEvidencePortalContent />
-          </Suspense></ErrorBoundary>
+          <ErrorBoundary>
+            <Suspense fallback={<TabLoadingFallback />}>
+              <ComplianceEvidencePortalContent />
+            </Suspense>
+          </ErrorBoundary>
         </TabsContent>
         <TabsContent value="blockchain-verification">
-          <ErrorBoundary><Suspense fallback={<TabLoadingFallback />}>
-            <BlockchainVerificationTab />
-          </Suspense></ErrorBoundary>
+          <ErrorBoundary>
+            <Suspense fallback={<TabLoadingFallback />}>
+              <BlockchainVerificationTab />
+            </Suspense>
+          </ErrorBoundary>
         </TabsContent>
         <TabsContent value="audit-overview">
-          <ErrorBoundary><Suspense fallback={<TabLoadingFallback />}>
-            <AuditOverviewTab />
-          </Suspense></ErrorBoundary>
+          <ErrorBoundary>
+            <Suspense fallback={<TabLoadingFallback />}>
+              <AuditOverviewTab />
+            </Suspense>
+          </ErrorBoundary>
         </TabsContent>
         <TabsContent value="preparation">
-          <ErrorBoundary><Suspense fallback={<TabLoadingFallback />}>
-            <AuditPreparationContent />
-          </Suspense></ErrorBoundary>
+          <ErrorBoundary>
+            <Suspense fallback={<TabLoadingFallback />}>
+              <AuditPreparationContent />
+            </Suspense>
+          </ErrorBoundary>
         </TabsContent>
         <TabsContent value="findings">
-          <ErrorBoundary><Suspense fallback={<TabLoadingFallback />}>
-            <AuditFindingsContent />
-          </Suspense></ErrorBoundary>
+          <ErrorBoundary>
+            <Suspense fallback={<TabLoadingFallback />}>
+              <AuditFindingsContent />
+            </Suspense>
+          </ErrorBoundary>
         </TabsContent>
         <TabsContent value="evidence-exports">
-          <ErrorBoundary><Suspense fallback={<TabLoadingFallback />}>
-            <EvidenceExportsTab />
-          </Suspense></ErrorBoundary>
+          <ErrorBoundary>
+            <Suspense fallback={<TabLoadingFallback />}>
+              <EvidenceExportsTab />
+            </Suspense>
+          </ErrorBoundary>
         </TabsContent>
         <TabsContent value="control-testing">
-          <ErrorBoundary><Suspense fallback={<TabLoadingFallback />}>
-            <ControlTestingTab />
-          </Suspense></ErrorBoundary>
+          <ErrorBoundary>
+            <Suspense fallback={<TabLoadingFallback />}>
+              <ControlTestingTab />
+            </Suspense>
+          </ErrorBoundary>
         </TabsContent>
         <TabsContent value="audit-plans">
-          <ErrorBoundary><Suspense fallback={<TabLoadingFallback />}>
-            <InternalAuditPlansTab />
-          </Suspense></ErrorBoundary>
+          <ErrorBoundary>
+            <Suspense fallback={<TabLoadingFallback />}>
+              <InternalAuditPlansTab />
+            </Suspense>
+          </ErrorBoundary>
         </TabsContent>
         <TabsContent value="improvement">
-          <ErrorBoundary><Suspense fallback={<TabLoadingFallback />}>
-            <ImprovementTab />
-          </Suspense></ErrorBoundary>
+          <ErrorBoundary>
+            <Suspense fallback={<TabLoadingFallback />}>
+              <ImprovementTab />
+            </Suspense>
+          </ErrorBoundary>
         </TabsContent>
       </Tabs>
     </div>

@@ -6,13 +6,13 @@
  * Backward compatible: if no `page` param is provided, returns all results.
  */
 
-import type { Request } from 'express';
+import type { Request } from "express";
 
 export interface PaginationParams {
   page: number;
   limit: number;
   sort?: string;
-  order?: 'asc' | 'desc';
+  order?: "asc" | "desc";
   isPaginated: boolean;
 }
 
@@ -36,8 +36,8 @@ export function getPaginationParams(req: Request): PaginationParams {
   const hasPageParam = req.query.page !== undefined;
   const page = Math.max(1, parseInt(req.query.page as string) || 1);
   const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
-  const sort = (req.query.sort as string) || 'createdAt';
-  const order = (req.query.order as 'asc' | 'desc') || 'desc';
+  const sort = (req.query.sort as string) || "createdAt";
+  const order = (req.query.order as "asc" | "desc") || "desc";
 
   return { page, limit, sort, order, isPaginated: hasPageParam };
 }
@@ -55,7 +55,7 @@ export function calculateOffset(page: number, limit: number): number {
 export function createPaginatedResponse<T>(
   data: T[],
   total: number,
-  params: PaginationParams
+  params: PaginationParams,
 ): PaginatedResponse<T> {
   const totalPages = Math.ceil(total / params.limit);
   const hasNextPage = params.page < totalPages;
@@ -80,7 +80,7 @@ export function createPaginatedResponse<T>(
  */
 export function paginateArray<T>(
   items: T[],
-  params: PaginationParams
+  params: PaginationParams,
 ): { items: T[]; total: number } {
   if (!params.isPaginated) {
     return { items, total: items.length };
@@ -95,11 +95,7 @@ export function paginateArray<T>(
  * Helper: respond with paginated or full array depending on params.
  * Backward compatible - returns raw array if no pagination requested.
  */
-export function respondWithPagination<T>(
-  items: T[],
-  params: PaginationParams,
-  res: any
-): void {
+export function respondWithPagination<T>(items: T[], params: PaginationParams, res: any): void {
   if (!params.isPaginated) {
     res.json(items);
     return;
@@ -115,14 +111,14 @@ export function addPaginationHeaders(
   res: any,
   total: number,
   params: PaginationParams,
-  baseUrl: string
+  baseUrl: string,
 ): void {
   const totalPages = Math.ceil(total / params.limit);
 
-  res.setHeader('X-Total-Count', total.toString());
-  res.setHeader('X-Page', params.page.toString());
-  res.setHeader('X-Per-Page', params.limit.toString());
-  res.setHeader('X-Total-Pages', totalPages.toString());
+  res.setHeader("X-Total-Count", total.toString());
+  res.setHeader("X-Page", params.page.toString());
+  res.setHeader("X-Per-Page", params.limit.toString());
+  res.setHeader("X-Total-Pages", totalPages.toString());
 
   const links: string[] = [];
 
@@ -143,23 +139,26 @@ export function addPaginationHeaders(
   }
 
   if (links.length > 0) {
-    res.setHeader('Link', links.join(', '));
+    res.setHeader("Link", links.join(", "));
   }
 }
 
 /**
  * Validate pagination parameters
  */
-export function validatePaginationParams(params: PaginationParams): { valid: boolean; error?: string } {
+export function validatePaginationParams(params: PaginationParams): {
+  valid: boolean;
+  error?: string;
+} {
   if (params.page < 1) {
-    return { valid: false, error: 'Page must be >= 1' };
+    return { valid: false, error: "Page must be >= 1" };
   }
 
   if (params.limit < 1 || params.limit > 200) {
-    return { valid: false, error: 'Limit must be between 1 and 200' };
+    return { valid: false, error: "Limit must be between 1 and 200" };
   }
 
-  if (params.order && !['asc', 'desc'].includes(params.order)) {
+  if (params.order && !["asc", "desc"].includes(params.order)) {
     return { valid: false, error: 'Order must be "asc" or "desc"' };
   }
 

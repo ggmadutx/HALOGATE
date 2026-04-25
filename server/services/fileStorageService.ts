@@ -12,18 +12,18 @@
  * - Automatic cleanup of orphaned files
  */
 
-import fs from 'fs/promises';
-import path from 'path';
-import crypto from 'crypto';
-import { db } from '../db';
-import { fileUploads } from '../../shared/schema';
-import { eq, and, sql, lt } from 'drizzle-orm';
-import { FileEncryptionService } from './fileEncryptionService';
-import { MalwareScanService } from './malwareScanService';
-import { logger } from '../logger';
+import fs from "fs/promises";
+import path from "path";
+import crypto from "crypto";
+import { db } from "../db";
+import { fileUploads } from "../../shared/schema";
+import { eq, and, sql, lt } from "drizzle-orm";
+import { FileEncryptionService } from "./fileEncryptionService";
+import { MalwareScanService } from "./malwareScanService";
+import { logger } from "../logger";
 
-const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(process.cwd(), 'secure-uploads');
-const MAX_FILE_AGE_DAYS = parseInt(process.env.MAX_FILE_AGE_DAYS || '365', 10);
+const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(process.cwd(), "secure-uploads");
+const MAX_FILE_AGE_DAYS = parseInt(process.env.MAX_FILE_AGE_DAYS || "365", 10);
 
 export interface FileMetadata {
   id: string;
@@ -60,7 +60,7 @@ export class FileStorageService {
       await fs.mkdir(UPLOAD_DIR, { recursive: true, mode: 0o700 });
       logger.info(`File storage initialized: ${UPLOAD_DIR}`);
     } catch (error) {
-      logger.error('Failed to initialize file storage:', error);
+      logger.error("Failed to initialize file storage:", error);
       throw error;
     }
   }
@@ -85,7 +85,7 @@ export class FileStorageService {
    * Generate secure filename
    */
   private static generateSecureFilename(originalFilename: string): string {
-    const uniqueId = crypto.randomBytes(16).toString('hex');
+    const uniqueId = crypto.randomBytes(16).toString("hex");
     const ext = path.extname(originalFilename);
     const timestamp = Date.now();
     return `${timestamp}-${uniqueId}${ext}.enc`;
@@ -98,16 +98,7 @@ export class FileStorageService {
    * @returns File metadata including file ID
    */
   static async saveFile(options: SaveFileOptions): Promise<FileMetadata> {
-    const {
-      orgProfileId,
-      filename,
-      mimetype,
-      size,
-      buffer,
-      uploadedBy,
-      category,
-      tags,
-    } = options;
+    const { orgProfileId, filename, mimetype, size, buffer, uploadedBy, category, tags } = options;
 
     try {
       // Scan file for malware before encryption
@@ -115,7 +106,9 @@ export class FileStorageService {
 
       if (scanResult.infected) {
         logger.warn(`Malware detected in upload: ${filename} (${scanResult.virusName})`);
-        throw new Error(`File rejected: malware detected (${scanResult.virusName || 'unknown virus'})`);
+        throw new Error(
+          `File rejected: malware detected (${scanResult.virusName || "unknown virus"})`,
+        );
       }
 
       if (scanResult.errorMessage && !scanResult.clean) {
@@ -150,16 +143,14 @@ export class FileStorageService {
           encryptedSize,
           filePath: path.relative(UPLOAD_DIR, filePath),
           uploadedBy,
-          category: category || 'general',
+          category: category || "general",
           tags: tags || [],
           encryptionAlgorithm: algorithm,
-          status: 'active',
+          status: "active",
         })
         .returning();
 
-      logger.info(
-        `File saved: ${filename} (${size} bytes) for org ${orgProfileId}`
-      );
+      logger.info(`File saved: ${filename} (${size} bytes) for org ${orgProfileId}`);
 
       return {
         id: fileRecord.id,
@@ -175,8 +166,8 @@ export class FileStorageService {
         tags: fileRecord.tags,
       };
     } catch (error) {
-      logger.error('Failed to save file:', error);
-      throw new Error('Failed to save file');
+      logger.error("Failed to save file:", error);
+      throw new Error("Failed to save file");
     }
   }
 
@@ -187,10 +178,7 @@ export class FileStorageService {
    * @param orgProfileId - Organization ID (for access control)
    * @returns File metadata
    */
-  static async getFileMetadata(
-    fileId: string,
-    orgProfileId: string
-  ): Promise<FileMetadata | null> {
+  static async getFileMetadata(fileId: string, orgProfileId: string): Promise<FileMetadata | null> {
     try {
       const [file] = await db
         .select()
@@ -199,8 +187,8 @@ export class FileStorageService {
           and(
             eq(fileUploads.id, fileId),
             eq(fileUploads.orgProfileId, orgProfileId),
-            eq(fileUploads.status, 'active')
-          )
+            eq(fileUploads.status, "active"),
+          ),
         );
 
       if (!file) {
@@ -221,8 +209,8 @@ export class FileStorageService {
         tags: file.tags,
       };
     } catch (error) {
-      logger.error('Failed to get file metadata:', error);
-      throw new Error('Failed to retrieve file metadata');
+      logger.error("Failed to get file metadata:", error);
+      throw new Error("Failed to retrieve file metadata");
     }
   }
 
@@ -235,7 +223,7 @@ export class FileStorageService {
    */
   static async downloadFile(
     fileId: string,
-    orgProfileId: string
+    orgProfileId: string,
   ): Promise<{ buffer: Buffer; metadata: FileMetadata }> {
     try {
       // Get file metadata with access control
@@ -246,12 +234,12 @@ export class FileStorageService {
           and(
             eq(fileUploads.id, fileId),
             eq(fileUploads.orgProfileId, orgProfileId),
-            eq(fileUploads.status, 'active')
-          )
+            eq(fileUploads.status, "active"),
+          ),
         );
 
       if (!file) {
-        throw new Error('File not found or access denied');
+        throw new Error("File not found or access denied");
       }
 
       // Read encrypted file from disk
@@ -263,10 +251,8 @@ export class FileStorageService {
 
       // Verify decrypted size matches original size
       if (decryptedBuffer.length !== file.size) {
-        logger.error(
-          `File size mismatch: expected ${file.size}, got ${decryptedBuffer.length}`
-        );
-        throw new Error('File integrity check failed');
+        logger.error(`File size mismatch: expected ${file.size}, got ${decryptedBuffer.length}`);
+        throw new Error("File integrity check failed");
       }
 
       // Update last accessed timestamp
@@ -294,8 +280,8 @@ export class FileStorageService {
         },
       };
     } catch (error) {
-      logger.error('Failed to download file:', error);
-      throw new Error('Failed to download file');
+      logger.error("Failed to download file:", error);
+      throw new Error("Failed to download file");
     }
   }
 
@@ -310,26 +296,26 @@ export class FileStorageService {
       const result = await db
         .update(fileUploads)
         .set({
-          status: 'deleted',
+          status: "deleted",
           deletedAt: new Date(),
         })
         .where(
           and(
             eq(fileUploads.id, fileId),
             eq(fileUploads.orgProfileId, orgProfileId),
-            eq(fileUploads.status, 'active')
-          )
+            eq(fileUploads.status, "active"),
+          ),
         )
         .returning();
 
       if (result.length === 0) {
-        throw new Error('File not found or already deleted');
+        throw new Error("File not found or already deleted");
       }
 
       logger.info(`File deleted: ${fileId} by org ${orgProfileId}`);
     } catch (error) {
-      logger.error('Failed to delete file:', error);
-      throw new Error('Failed to delete file');
+      logger.error("Failed to delete file:", error);
+      throw new Error("Failed to delete file");
     }
   }
 
@@ -341,13 +327,10 @@ export class FileStorageService {
    */
   static async permanentlyDeleteFile(fileId: string): Promise<void> {
     try {
-      const [file] = await db
-        .select()
-        .from(fileUploads)
-        .where(eq(fileUploads.id, fileId));
+      const [file] = await db.select().from(fileUploads).where(eq(fileUploads.id, fileId));
 
       if (!file) {
-        throw new Error('File not found');
+        throw new Error("File not found");
       }
 
       // Delete file from disk
@@ -363,8 +346,8 @@ export class FileStorageService {
 
       logger.info(`File permanently deleted: ${fileId}`);
     } catch (error) {
-      logger.error('Failed to permanently delete file:', error);
-      throw new Error('Failed to permanently delete file');
+      logger.error("Failed to permanently delete file:", error);
+      throw new Error("Failed to permanently delete file");
     }
   }
 
@@ -381,18 +364,13 @@ export class FileStorageService {
       category?: string;
       limit?: number;
       offset?: number;
-    }
+    },
   ): Promise<FileMetadata[]> {
     try {
       let query = db
         .select()
         .from(fileUploads)
-        .where(
-          and(
-            eq(fileUploads.orgProfileId, orgProfileId),
-            eq(fileUploads.status, 'active')
-          )
-        )
+        .where(and(eq(fileUploads.orgProfileId, orgProfileId), eq(fileUploads.status, "active")))
         .orderBy(sql`${fileUploads.uploadedAt} DESC`);
 
       if (options?.category) {
@@ -409,7 +387,7 @@ export class FileStorageService {
 
       const files = await query;
 
-      return files.map(file => ({
+      return files.map((file) => ({
         id: file.id,
         orgProfileId: file.orgProfileId,
         filename: file.filename,
@@ -423,8 +401,8 @@ export class FileStorageService {
         tags: file.tags,
       }));
     } catch (error) {
-      logger.error('Failed to list files:', error);
-      throw new Error('Failed to list files');
+      logger.error("Failed to list files:", error);
+      throw new Error("Failed to list files");
     }
   }
 
@@ -440,12 +418,7 @@ export class FileStorageService {
       const oldFiles = await db
         .select()
         .from(fileUploads)
-        .where(
-          and(
-            eq(fileUploads.status, 'deleted'),
-            lt(fileUploads.deletedAt, cutoffDate)
-          )
-        );
+        .where(and(eq(fileUploads.status, "deleted"), lt(fileUploads.deletedAt, cutoffDate)));
 
       let deletedCount = 0;
 
@@ -461,8 +434,8 @@ export class FileStorageService {
       logger.info(`Cleaned up ${deletedCount} old files`);
       return deletedCount;
     } catch (error) {
-      logger.error('Failed to cleanup old files:', error);
-      throw new Error('Failed to cleanup old files');
+      logger.error("Failed to cleanup old files:", error);
+      throw new Error("Failed to cleanup old files");
     }
   }
 
@@ -482,12 +455,7 @@ export class FileStorageService {
       const files = await db
         .select()
         .from(fileUploads)
-        .where(
-          and(
-            eq(fileUploads.orgProfileId, orgProfileId),
-            eq(fileUploads.status, 'active')
-          )
-        );
+        .where(and(eq(fileUploads.orgProfileId, orgProfileId), eq(fileUploads.status, "active")));
 
       const stats = {
         totalFiles: files.length,
@@ -496,20 +464,20 @@ export class FileStorageService {
         filesByCategory: {} as Record<string, number>,
       };
 
-      files.forEach(file => {
-        const category = file.category || 'general';
+      files.forEach((file) => {
+        const category = file.category || "general";
         stats.filesByCategory[category] = (stats.filesByCategory[category] || 0) + 1;
       });
 
       return stats;
     } catch (error) {
-      logger.error('Failed to get storage stats:', error);
-      throw new Error('Failed to get storage stats');
+      logger.error("Failed to get storage stats:", error);
+      throw new Error("Failed to get storage stats");
     }
   }
 }
 
 // Initialize storage service on module load
-FileStorageService.initialize().catch(error => {
-  logger.error('Failed to initialize file storage service:', error);
+FileStorageService.initialize().catch((error) => {
+  logger.error("Failed to initialize file storage service:", error);
 });

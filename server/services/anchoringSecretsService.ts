@@ -22,8 +22,8 @@
  *   ANCHORING_SECRETS_NAME   Secret name (used if ARN not set)
  */
 
-import awsSecretsManagerService from '../aws/awsSecretsManagerService';
-import { logger } from '../logger';
+import awsSecretsManagerService from "../aws/awsSecretsManagerService";
+import { logger } from "../logger";
 
 const LOADED_KEYS = new Set<string>();
 
@@ -31,7 +31,7 @@ export async function loadAnchoringSecrets(): Promise<void> {
   const secretId = process.env.ANCHORING_SECRETS_ARN || process.env.ANCHORING_SECRETS_NAME;
 
   if (!secretId) {
-    logger.info('[AnchoringSecrets] No ANCHORING_SECRETS_ARN/NAME set — using plain env vars');
+    logger.info("[AnchoringSecrets] No ANCHORING_SECRETS_ARN/NAME set — using plain env vars");
     return;
   }
 
@@ -39,18 +39,18 @@ export async function loadAnchoringSecrets(): Promise<void> {
     const result = await awsSecretsManagerService.getSecretValue(secretId);
 
     if (!result.secretString) {
-      logger.warn('[AnchoringSecrets] Secret found but secretString is empty');
+      logger.warn("[AnchoringSecrets] Secret found but secretString is empty");
       return;
     }
 
     const secrets: Record<string, string> = JSON.parse(result.secretString);
 
     const keysToLoad = [
-      'BTC_WALLET_WIF',
-      'ETH_ANCHOR_PRIVATE_KEY',
-      'ETH_ANCHOR_RPC_URL',
-      'PAGERDUTY_ROUTING_KEY',
-      'SLACK_WEBHOOK_URL',
+      "BTC_WALLET_WIF",
+      "ETH_ANCHOR_PRIVATE_KEY",
+      "ETH_ANCHOR_RPC_URL",
+      "PAGERDUTY_ROUTING_KEY",
+      "SLACK_WEBHOOK_URL",
     ];
 
     for (const key of keysToLoad) {
@@ -62,11 +62,13 @@ export async function loadAnchoringSecrets(): Promise<void> {
 
     logger.info(
       `[AnchoringSecrets] Loaded ${LOADED_KEYS.size} key(s) from Secrets Manager: ` +
-      `[${[...LOADED_KEYS].join(', ')}]`
+        `[${[...LOADED_KEYS].join(", ")}]`,
     );
   } catch (err: any) {
     // Non-fatal — if Secrets Manager is unavailable, fall back to env vars
-    logger.warn(`[AnchoringSecrets] Could not load from Secrets Manager (${secretId}): ${err.message}`);
-    logger.warn('[AnchoringSecrets] Falling back to plain environment variables');
+    logger.warn(
+      `[AnchoringSecrets] Could not load from Secrets Manager (${secretId}): ${err.message}`,
+    );
+    logger.warn("[AnchoringSecrets] Falling back to plain environment variables");
   }
 }

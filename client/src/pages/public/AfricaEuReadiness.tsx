@@ -27,7 +27,11 @@ const localFrameworks = [
   { code: "NDPA", region: "Nigeria", note: "Nigeria Data Protection Act 2023" },
   { code: "FSCA", region: "South Africa", note: "Financial Sector Conduct Authority" },
   { code: "Kenya DPA", region: "Kenya", note: "Data Protection Act 2019" },
-  { code: "VAITOS", region: "Mauritius", note: "Virtual Asset & Initial Token Offering Services Act" },
+  {
+    code: "VAITOS",
+    region: "Mauritius",
+    note: "Virtual Asset & Initial Token Offering Services Act",
+  },
   { code: "Rwanda DPP", region: "Rwanda", note: "Data Protection & Privacy Law" },
 ];
 
@@ -108,12 +112,18 @@ export default function AfricaEuReadiness() {
               Africa → EU Corridor · One Evidence Mesh
             </span>
           </div>
-          <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-8 leading-[1.1]" data-testid="text-hero-title">
-            African license.<br />
+          <h1
+            className="text-5xl md:text-7xl font-bold tracking-tight mb-8 leading-[1.1]"
+            data-testid="text-hero-title"
+          >
+            African license.
+            <br />
             <span className="text-gray-400">EU readiness, no rework.</span>
           </h1>
           <p className="text-xl text-gray-400 max-w-3xl mx-auto mb-12 leading-relaxed">
-            African firms spend months duplicating compliance work to satisfy GDPR, MiCA, and DORA on top of POPIA, NDPA, or FSCA. Halogate's jurisdiction mesh maps your local controls to EU obligations automatically — so you implement once and prove twice.
+            African firms spend months duplicating compliance work to satisfy GDPR, MiCA, and DORA
+            on top of POPIA, NDPA, or FSCA. Halogate's jurisdiction mesh maps your local controls to
+            EU obligations automatically — so you implement once and prove twice.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Button
@@ -134,9 +144,7 @@ export default function AfricaEuReadiness() {
               className="min-h-12 px-8 text-base border-white/15 text-white hover:bg-white/5"
               data-testid="button-hero-consultation"
             >
-              <Link href="/consultation">
-                Book a corridor walkthrough
-              </Link>
+              <Link href="/consultation">Book a corridor walkthrough</Link>
             </Button>
           </div>
         </div>
@@ -146,28 +154,40 @@ export default function AfricaEuReadiness() {
       <section className="py-16 px-6 border-b border-gray-200 dark:border-white/5">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold mb-3" data-testid="text-problem-title">The duplication tax on African firms</h2>
+            <h2 className="text-3xl font-bold mb-3" data-testid="text-problem-title">
+              The duplication tax on African firms
+            </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Most African firms run two parallel compliance programs — one for the local regulator, another for EU readiness. Same evidence, restated four different ways.
+              Most African firms run two parallel compliance programs — one for the local regulator,
+              another for EU readiness. Same evidence, restated four different ways.
             </p>
           </div>
           <div className="grid md:grid-cols-3 gap-4">
             <Card className="bg-muted/30">
               <CardContent className="pt-6">
                 <p className="text-3xl font-bold text-primary mb-2">6–9 mo</p>
-                <p className="text-sm text-muted-foreground">typical time spent re-mapping local controls to GDPR before the first EU customer ships.</p>
+                <p className="text-sm text-muted-foreground">
+                  typical time spent re-mapping local controls to GDPR before the first EU customer
+                  ships.
+                </p>
               </CardContent>
             </Card>
             <Card className="bg-muted/30">
               <CardContent className="pt-6">
                 <p className="text-3xl font-bold text-primary mb-2">3–4×</p>
-                <p className="text-sm text-muted-foreground">evidence is restated across local, GDPR, MiCA, and DORA workstreams when programs run in parallel.</p>
+                <p className="text-sm text-muted-foreground">
+                  evidence is restated across local, GDPR, MiCA, and DORA workstreams when programs
+                  run in parallel.
+                </p>
               </CardContent>
             </Card>
             <Card className="bg-muted/30">
               <CardContent className="pt-6">
                 <p className="text-3xl font-bold text-primary mb-2">Quarterly</p>
-                <p className="text-sm text-muted-foreground">EU regulators ship guidance updates that send local teams back to redo work they already did.</p>
+                <p className="text-sm text-muted-foreground">
+                  EU regulators ship guidance updates that send local teams back to redo work they
+                  already did.
+                </p>
               </CardContent>
             </Card>
           </div>
@@ -178,9 +198,12 @@ export default function AfricaEuReadiness() {
       <section className="py-16 px-6 border-b border-gray-200 dark:border-white/5">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold mb-3" data-testid="text-coverage-title">One mesh, both sides of the corridor</h2>
+            <h2 className="text-3xl font-bold mb-3" data-testid="text-coverage-title">
+              One mesh, both sides of the corridor
+            </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Halogate already ships deep, per-article control libraries for the frameworks that matter on this corridor — and the cross-mappings between them.
+              Halogate already ships deep, per-article control libraries for the frameworks that
+              matter on this corridor — and the cross-mappings between them.
             </p>
           </div>
           <div className="grid md:grid-cols-2 gap-6">
@@ -194,8 +217,14 @@ export default function AfricaEuReadiness() {
               <CardContent>
                 <ul className="space-y-3">
                   {localFrameworks.map((f) => (
-                    <li key={f.code} className="flex items-start gap-3" data-testid={`item-local-${f.code.toLowerCase().replace(/\s/g, "-")}`}>
-                      <Badge variant="outline" className="shrink-0 font-mono">{f.code}</Badge>
+                    <li
+                      key={f.code}
+                      className="flex items-start gap-3"
+                      data-testid={`item-local-${f.code.toLowerCase().replace(/\s/g, "-")}`}
+                    >
+                      <Badge variant="outline" className="shrink-0 font-mono">
+                        {f.code}
+                      </Badge>
                       <div>
                         <p className="text-sm font-medium">{f.region}</p>
                         <p className="text-xs text-muted-foreground">{f.note}</p>
@@ -215,8 +244,14 @@ export default function AfricaEuReadiness() {
               <CardContent>
                 <ul className="space-y-3">
                   {euFrameworks.map((f) => (
-                    <li key={f.code} className="flex items-start gap-3" data-testid={`item-eu-${f.code.toLowerCase()}`}>
-                      <Badge variant="outline" className="shrink-0 font-mono">{f.code}</Badge>
+                    <li
+                      key={f.code}
+                      className="flex items-start gap-3"
+                      data-testid={`item-eu-${f.code.toLowerCase()}`}
+                    >
+                      <Badge variant="outline" className="shrink-0 font-mono">
+                        {f.code}
+                      </Badge>
                       <div>
                         <p className="text-sm font-medium">{f.note}</p>
                       </div>
@@ -226,7 +261,8 @@ export default function AfricaEuReadiness() {
                 <div className="mt-6 pt-6 border-t border-border">
                   <p className="text-xs text-muted-foreground flex items-start gap-2">
                     <Layers className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                    Plus Mauritius VAITOS as a recognised EU-bridge route under MiCA Article 60 third-country access provisions.
+                    Plus Mauritius VAITOS as a recognised EU-bridge route under MiCA Article 60
+                    third-country access provisions.
                   </p>
                 </div>
               </CardContent>
@@ -239,9 +275,12 @@ export default function AfricaEuReadiness() {
       <section className="py-16 px-6 border-b border-gray-200 dark:border-white/5">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold mb-3" data-testid="text-how-title">How the corridor flow works</h2>
+            <h2 className="text-3xl font-bold mb-3" data-testid="text-how-title">
+              How the corridor flow works
+            </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              A single guided path takes you from local posture to EU-ready exports — without standing up a second compliance program.
+              A single guided path takes you from local posture to EU-ready exports — without
+              standing up a second compliance program.
             </p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -262,14 +301,21 @@ export default function AfricaEuReadiness() {
       <section className="py-16 px-6 border-b border-gray-200 dark:border-white/5">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold mb-3" data-testid="text-outputs-title">What you actually get</h2>
+            <h2 className="text-3xl font-bold mb-3" data-testid="text-outputs-title">
+              What you actually get
+            </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Tangible outputs your auditors, buyers, and EU partners can act on — generated from your existing posture, not from scratch.
+              Tangible outputs your auditors, buyers, and EU partners can act on — generated from
+              your existing posture, not from scratch.
             </p>
           </div>
           <div className="grid md:grid-cols-2 gap-4">
             {outputs.map((o) => (
-              <Card key={o.title} className="hover-elevate" data-testid={`card-output-${o.title.toLowerCase().replace(/\s/g, "-")}`}>
+              <Card
+                key={o.title}
+                className="hover-elevate"
+                data-testid={`card-output-${o.title.toLowerCase().replace(/\s/g, "-")}`}
+              >
                 <CardContent className="pt-6">
                   <div className="flex items-start gap-4">
                     <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
@@ -291,14 +337,24 @@ export default function AfricaEuReadiness() {
       <section className="py-16 px-6 border-b border-gray-200 dark:border-white/5">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold mb-3" data-testid="text-buyers-title">Built for the firms doing this work today</h2>
+            <h2 className="text-3xl font-bold mb-3" data-testid="text-buyers-title">
+              Built for the firms doing this work today
+            </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              If you're answering EU due-diligence questionnaires from a local-only compliance posture, this corridor is for you.
+              If you're answering EU due-diligence questionnaires from a local-only compliance
+              posture, this corridor is for you.
             </p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {buyers.map((b) => (
-              <div key={b.label} className="flex items-center gap-3 rounded-md border border-border bg-muted/20 px-4 py-3" data-testid={`item-buyer-${b.label.toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]/g, "")}`}>
+              <div
+                key={b.label}
+                className="flex items-center gap-3 rounded-md border border-border bg-muted/20 px-4 py-3"
+                data-testid={`item-buyer-${b.label
+                  .toLowerCase()
+                  .replace(/\s+/g, "-")
+                  .replace(/[^\w-]/g, "")}`}
+              >
                 <b.icon className="w-5 h-5 text-primary shrink-0" />
                 <span className="text-sm font-medium">{b.label}</span>
               </div>
@@ -311,15 +367,36 @@ export default function AfricaEuReadiness() {
       <section className="py-16 px-6 border-b border-gray-200 dark:border-white/5 bg-muted/20">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold mb-3" data-testid="text-why-title">Why Halogate is the corridor translator</h2>
+            <h2 className="text-3xl font-bold mb-3" data-testid="text-why-title">
+              Why Halogate is the corridor translator
+            </h2>
           </div>
           <div className="grid md:grid-cols-3 gap-4">
             {[
-              { icon: Network, title: "Mesh, not checklists", body: "Frameworks are graph-connected, not stored as separate spreadsheets. Evidence flows where it's needed." },
-              { icon: Shield, title: "African-first, EU-native", body: "Built for firms operating across both — not an EU tool retrofitted with an Africa pack." },
-              { icon: FileCheck2, title: "Big-4 audit shape", body: "Exports already match the format Deloitte, PwC, EY, and KPMG ask for — useful on either side of the corridor." },
+              {
+                icon: Network,
+                title: "Mesh, not checklists",
+                body: "Frameworks are graph-connected, not stored as separate spreadsheets. Evidence flows where it's needed.",
+              },
+              {
+                icon: Shield,
+                title: "African-first, EU-native",
+                body: "Built for firms operating across both — not an EU tool retrofitted with an Africa pack.",
+              },
+              {
+                icon: FileCheck2,
+                title: "Big-4 audit shape",
+                body: "Exports already match the format Deloitte, PwC, EY, and KPMG ask for — useful on either side of the corridor.",
+              },
             ].map((w) => (
-              <Card key={w.title} className="bg-background" data-testid={`card-why-${w.title.toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]/g, "")}`}>
+              <Card
+                key={w.title}
+                className="bg-background"
+                data-testid={`card-why-${w.title
+                  .toLowerCase()
+                  .replace(/\s+/g, "-")
+                  .replace(/[^\w-]/g, "")}`}
+              >
                 <CardContent className="pt-6">
                   <w.icon className="w-6 h-6 text-primary mb-3" />
                   <p className="font-semibold mb-1">{w.title}</p>
@@ -338,7 +415,8 @@ export default function AfricaEuReadiness() {
             Stop running two compliance programs.
           </h2>
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Run a corridor scan in under 10 minutes — see exactly which of your existing controls already satisfy GDPR, MiCA, and DORA, and which gaps are real.
+            Run a corridor scan in under 10 minutes — see exactly which of your existing controls
+            already satisfy GDPR, MiCA, and DORA, and which gaps are real.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Button asChild size="lg" className="min-h-12 px-8" data-testid="button-cta-scanner">
@@ -347,15 +425,24 @@ export default function AfricaEuReadiness() {
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="min-h-12 px-8" data-testid="button-cta-consultation">
-              <Link href="/consultation">
-                Book a corridor walkthrough
-              </Link>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="min-h-12 px-8"
+              data-testid="button-cta-consultation"
+            >
+              <Link href="/consultation">Book a corridor walkthrough</Link>
             </Button>
           </div>
           <div className="mt-8 flex items-center justify-center gap-6 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary" /> POPIA · NDPA · FSCA · Kenya · Mauritius</span>
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary" /> GDPR · MiCA · DORA · NIS2</span>
+            <span className="flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 text-primary" /> POPIA · NDPA · FSCA · Kenya ·
+              Mauritius
+            </span>
+            <span className="flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 text-primary" /> GDPR · MiCA · DORA · NIS2
+            </span>
           </div>
         </div>
       </section>

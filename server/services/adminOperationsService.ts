@@ -138,7 +138,7 @@ class AdminOperationsService {
 
     // Calculate tier distribution
     const tierDist: Record<string, number> = {};
-    totalOrgs.forEach(org => {
+    totalOrgs.forEach((org) => {
       const tier = org.subscriptionTier || "essentials";
       tierDist[tier] = (tierDist[tier] || 0) + 1;
     });
@@ -180,7 +180,7 @@ class AdminOperationsService {
       limit: 100,
     });
 
-    const activePartners = partners.filter(p => p.status === "active");
+    const activePartners = partners.filter((p) => p.status === "active");
 
     // Get client submissions count
     const submissions = await db.query.resellerClientSubmissions.findMany();
@@ -188,7 +188,7 @@ class AdminOperationsService {
     // Calculate top performers
     const partnerStats = new Map<string, { clients: number; revenue: number }>();
 
-    submissions.forEach(sub => {
+    submissions.forEach((sub) => {
       if (sub.resellerPartnerId) {
         const current = partnerStats.get(sub.resellerPartnerId) || { clients: 0, revenue: 0 };
         current.clients++;
@@ -200,20 +200,22 @@ class AdminOperationsService {
 
     const topPerformers = Array.from(partnerStats.entries())
       .map(([partnerId, stats]) => {
-        const partner = partners.find(p => p.id === partnerId);
+        const partner = partners.find((p) => p.id === partnerId);
         return {
           partnerId,
           name: partner?.companyName || "Unknown",
           clientsOnboarded: stats.clients,
           revenue: stats.revenue,
-          performanceScore: Math.min(100, (stats.clients * 10) + (stats.revenue / 100)),
+          performanceScore: Math.min(100, stats.clients * 10 + stats.revenue / 100),
         };
       })
       .sort((a, b) => b.performanceScore - a.performanceScore)
       .slice(0, 5);
 
-    const totalCommissions = Array.from(partnerStats.values())
-      .reduce((sum, stats) => sum + stats.revenue, 0);
+    const totalCommissions = Array.from(partnerStats.values()).reduce(
+      (sum, stats) => sum + stats.revenue,
+      0,
+    );
 
     return {
       totalPartners: partners.length,
@@ -249,7 +251,7 @@ class AdminOperationsService {
     // Calculate top endpoints (simplified)
     const endpointCounts = new Map<string, { count: number; totalTime: number }>();
 
-    todayEvents.forEach(event => {
+    todayEvents.forEach((event) => {
       const endpoint = event.eventType || "unknown";
       const current = endpointCounts.get(endpoint) || { count: 0, totalTime: 0 };
       current.count++;

@@ -1,4 +1,5 @@
 # Smart Contract Audit Integration Technical Specification
+
 **Halogate ↔ Auditor Partnership Integration**
 
 Version 1.0 | January 2026
@@ -62,16 +63,14 @@ This specification defines how smart contract audit reports from partner auditor
 **Authentication:** Bearer token (partner API key)
 
 **Request Body:**
+
 ```json
 {
   "auditor": "certik",
   "clientOrgId": "org_abc123",
   "auditId": "audit_xyz789",
   "projectName": "DeFi Protocol Smart Contracts",
-  "contractAddresses": [
-    "0x1234...abcd",
-    "0x5678...efgh"
-  ],
+  "contractAddresses": ["0x1234...abcd", "0x5678...efgh"],
   "auditDate": "2026-01-15",
   "auditType": "smart_contract",
   "findings": {
@@ -124,6 +123,7 @@ This specification defines how smart contract audit reports from partner auditor
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -165,6 +165,7 @@ This specification defines how smart contract audit reports from partner auditor
 **GET** `/api/controls/audit-coverage?orgId={orgId}`
 
 **Response:**
+
 ```json
 {
   "orgId": "org_abc123",
@@ -224,16 +225,16 @@ Halogate sends webhook when audit evidence is processed:
 
 ### **Smart Contract Audit → MiCA/DORA Controls**
 
-| Audit Category | Findings | MiCA Control | DORA Control |
-|----------------|----------|--------------|--------------|
-| **Access Control** | Owner restrictions, multi-sig | MiCA-ICT-004: Authorization procedures | DORA-ICT-RMF-08: Access management |
-| **Reentrancy** | Guards, CEI pattern | MiCA-ICT-006: Transaction security | DORA-ICT-RMF-05: Software security |
-| **Oracle Security** | Price feed validation | MiCA-ICT-010: Third-party dependencies | DORA-ICT-RMF-11: Third-party risk |
-| **Upgrade Mechanisms** | Proxy patterns, timelock | MiCA-ICT-008: Change management | DORA-ICT-RMF-09: Change procedures |
-| **Integer Overflow** | SafeMath usage | MiCA-ICT-006: Data integrity | DORA-ICT-RMF-05: Software quality |
-| **Front-Running** | Transaction ordering | MiCA-ICT-011: Market integrity | N/A |
-| **Gas Optimization** | Efficiency checks | N/A (not regulatory) | DORA-ICT-RMF-14: Performance monitoring |
-| **Code Documentation** | Comments, NatSpec | MiCA-ICT-009: Documentation | DORA-ICT-RMF-03: Documentation |
+| Audit Category         | Findings                      | MiCA Control                           | DORA Control                            |
+| ---------------------- | ----------------------------- | -------------------------------------- | --------------------------------------- |
+| **Access Control**     | Owner restrictions, multi-sig | MiCA-ICT-004: Authorization procedures | DORA-ICT-RMF-08: Access management      |
+| **Reentrancy**         | Guards, CEI pattern           | MiCA-ICT-006: Transaction security     | DORA-ICT-RMF-05: Software security      |
+| **Oracle Security**    | Price feed validation         | MiCA-ICT-010: Third-party dependencies | DORA-ICT-RMF-11: Third-party risk       |
+| **Upgrade Mechanisms** | Proxy patterns, timelock      | MiCA-ICT-008: Change management        | DORA-ICT-RMF-09: Change procedures      |
+| **Integer Overflow**   | SafeMath usage                | MiCA-ICT-006: Data integrity           | DORA-ICT-RMF-05: Software quality       |
+| **Front-Running**      | Transaction ordering          | MiCA-ICT-011: Market integrity         | N/A                                     |
+| **Gas Optimization**   | Efficiency checks             | N/A (not regulatory)                   | DORA-ICT-RMF-14: Performance monitoring |
+| **Code Documentation** | Comments, NatSpec             | MiCA-ICT-009: Documentation            | DORA-ICT-RMF-03: Documentation          |
 
 **Coverage:** Smart contract audits typically satisfy 15-20 MiCA/DORA controls out of 80+ total.
 
@@ -242,7 +243,9 @@ Halogate sends webhook when audit evidence is processed:
 ## Implementation Phases
 
 ### **Phase 1: MVP (Weeks 1-2)**
+
 **Scope:** Manual upload of audit reports
+
 - Partner uploads PDF audit report via Halogate UI
 - Halogate team manually maps findings to controls
 - Client sees audit badge in dashboard
@@ -252,7 +255,9 @@ Halogate sends webhook when audit evidence is processed:
 ---
 
 ### **Phase 2: API Integration (Weeks 3-4)**
+
 **Scope:** Automated ingestion via API
+
 - Partner sends structured JSON via API (see spec above)
 - Automated control mapping based on finding categories
 - Webhook confirmation back to partner
@@ -262,7 +267,9 @@ Halogate sends webhook when audit evidence is processed:
 ---
 
 ### **Phase 3: Deep Integration (Weeks 5-6)**
+
 **Scope:** Bi-directional sync
+
 - Halogate sends control gaps to partner dashboard
 - Partner system shows "Compliance Status" for each audit
 - Co-branded client experience
@@ -272,7 +279,9 @@ Halogate sends webhook when audit evidence is processed:
 ---
 
 ### **Phase 4: Co-Marketing Launch (Weeks 7-8)**
+
 **Scope:** Public announcement
+
 - Joint press release
 - Updated partner websites
 - Case study with first pilot client
@@ -385,18 +394,21 @@ Halogate sends webhook when audit evidence is processed:
 ## Security & Compliance
 
 ### **API Authentication**
+
 - Partner receives unique API key: `pk_live_abcd1234...`
 - All requests must include header: `Authorization: Bearer {api_key}`
 - Keys rotate every 90 days
 - Rate limit: 100 requests/hour per partner
 
 ### **Data Privacy**
+
 - Audit reports stored encrypted at rest (AES-256)
 - Only client org and partner can access
 - Audit PDFs retained for 7 years (regulatory requirement)
 - GDPR-compliant data processing agreement required
 
 ### **Audit Trail**
+
 - All API calls logged with timestamp, partner ID, request details
 - Client can view "Evidence History" showing when audit was uploaded
 - Immutable on-chain hash of audit report (optional blockchain anchoring)
@@ -451,6 +463,7 @@ MiCA-ICT-004: Access Control Management
 5. **Failed Audit**: Upload audit with `passed: false` → Warning shown → Client notified
 
 ### **Pilot Client Checklist**
+
 - [ ] Client consents to audit ingestion
 - [ ] Partner uploads test audit (sandbox environment)
 - [ ] Halogate team reviews control mapping accuracy
@@ -464,11 +477,13 @@ MiCA-ICT-004: Access Control Management
 ## Success Metrics
 
 **Integration Quality:**
+
 - Control mapping accuracy: >95%
 - API response time: <500ms
 - Uptime SLA: 99.9%
 
 **Business Impact:**
+
 - Time to evidence collection: 3 weeks → 3 hours (94% reduction)
 - Controls auto-satisfied: 0 → 15-20 (per audit)
 - Client compliance score: +15-25 points (average)
@@ -478,16 +493,19 @@ MiCA-ICT-004: Access Control Management
 ## Support & Maintenance
 
 **Partner Support:**
+
 - Dedicated Slack channel: #partner-{auditor}-integration
 - Technical contact: integrations@halogate.io
 - SLA: 4-hour response time for API issues
 
 **Versioning:**
+
 - API version: v1 (current)
 - Backward compatibility: 12 months notice for breaking changes
 - Deprecation policy: 90-day sunset period
 
 **Documentation:**
+
 - API docs: docs.halogate.io/api/audit-integration
 - Changelog: Updated with each release
 - SDK libraries: Python, Node.js, Go (coming soon)
@@ -497,6 +515,7 @@ MiCA-ICT-004: Access Control Management
 ## Appendix: Sample Audit Reports
 
 ### **CertiK Report Structure**
+
 ```json
 {
   "reportId": "CK-2024-001",
@@ -509,18 +528,12 @@ MiCA-ICT-004: Access Control Management
     "minor": 7,
     "informational": 15
   },
-  "sections": [
-    "Access Control",
-    "Arithmetic",
-    "Denial of Service",
-    "Logic",
-    "Oracle",
-    "Reentrancy"
-  ]
+  "sections": ["Access Control", "Arithmetic", "Denial of Service", "Logic", "Oracle", "Reentrancy"]
 }
 ```
 
 ### **Trail of Bits Report Structure**
+
 ```json
 {
   "reportVersion": "1.2",

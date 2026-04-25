@@ -11,24 +11,24 @@ async function syncSchemaDirect() {
     `);
     const rows = (columnsResult as any).rows || columnsResult;
     const foundColumns = Array.isArray(rows) ? rows.map((c: any) => c.column_name) : [];
-    
-    if (!foundColumns.includes('business_driver')) {
+
+    if (!foundColumns.includes("business_driver")) {
       logger.info("[SYNC] Adding column: business_driver");
       await db.execute(sql`ALTER TABLE org_profiles ADD COLUMN business_driver text;`);
     }
-    
-    if (!foundColumns.includes('target_timeline')) {
+
+    if (!foundColumns.includes("target_timeline")) {
       logger.info("[SYNC] Adding column: target_timeline");
       await db.execute(sql`ALTER TABLE org_profiles ADD COLUMN target_timeline varchar;`);
     }
 
     // Also check for target_maturity_level and certifications (audit said they are verified, but just in case)
-    if (!foundColumns.includes('target_maturity_level')) {
+    if (!foundColumns.includes("target_maturity_level")) {
       logger.info("[SYNC] Adding column: target_maturity_level");
       await db.execute(sql`ALTER TABLE org_profiles ADD COLUMN target_maturity_level varchar;`);
     }
-    
-    if (!foundColumns.includes('certifications')) {
+
+    if (!foundColumns.includes("certifications")) {
       logger.info("[SYNC] Adding column: certifications");
       await db.execute(sql`ALTER TABLE org_profiles ADD COLUMN certifications text[];`);
     }

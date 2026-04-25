@@ -6,9 +6,11 @@ description: AI-powered incident and breach triage that analyzes facts against r
 # Incident Triage Skill
 
 ## Purpose
+
 When a data breach or security incident is logged, AI analyzes the facts against applicable notification thresholds and produces a triage report with severity classification, notification obligations, recommended actions, and regulatory deadlines.
 
 ## When to Use
+
 - User reports or logs a breach/incident for assessment
 - Building or extending incident classification and triage features
 - Automating notification deadline calculation
@@ -17,21 +19,22 @@ When a data breach or security incident is logged, AI analyzes the facts against
 ## Triage Pipeline
 
 ### Step 1: Incident Fact Gathering
+
 Required inputs for triage:
 
-| Field | Description | Example |
-|-------|-------------|---------|
-| Incident type | Category of event | Data breach, ransomware, unauthorized access, data loss, system compromise |
-| Discovery date/time | When incident was detected | 2026-03-18T09:00:00Z |
-| Affected data categories | Types of personal data involved | Names, emails, financial data, health data, biometric, blockchain addresses |
-| Volume of records | Number of data subjects affected | ~5,000 records |
-| Volume of data | Size of data involved | 2.3 GB |
-| Affected systems | Systems/services impacted | Customer database, wallet service, KYC platform |
-| Geographic scope | Jurisdictions of affected data subjects | EU, UK, US-CA, US-NY |
-| Containment status | Whether the incident is contained | Contained / Ongoing / Unknown |
-| Root cause | Known or suspected cause | Phishing, misconfiguration, insider, vulnerability exploit |
-| Encryption status | Whether affected data was encrypted | Encrypted at rest, not in transit |
-| Special categories | Whether sensitive/special data involved | Health data, biometric, criminal records, children's data |
+| Field                    | Description                             | Example                                                                     |
+| ------------------------ | --------------------------------------- | --------------------------------------------------------------------------- |
+| Incident type            | Category of event                       | Data breach, ransomware, unauthorized access, data loss, system compromise  |
+| Discovery date/time      | When incident was detected              | 2026-03-18T09:00:00Z                                                        |
+| Affected data categories | Types of personal data involved         | Names, emails, financial data, health data, biometric, blockchain addresses |
+| Volume of records        | Number of data subjects affected        | ~5,000 records                                                              |
+| Volume of data           | Size of data involved                   | 2.3 GB                                                                      |
+| Affected systems         | Systems/services impacted               | Customer database, wallet service, KYC platform                             |
+| Geographic scope         | Jurisdictions of affected data subjects | EU, UK, US-CA, US-NY                                                        |
+| Containment status       | Whether the incident is contained       | Contained / Ongoing / Unknown                                               |
+| Root cause               | Known or suspected cause                | Phishing, misconfiguration, insider, vulnerability exploit                  |
+| Encryption status        | Whether affected data was encrypted     | Encrypted at rest, not in transit                                           |
+| Special categories       | Whether sensitive/special data involved | Health data, biometric, criminal records, children's data                   |
 
 ### Step 2: Severity Classification
 
@@ -68,6 +71,7 @@ LOW (Score 0-39):
 ### Step 3: Notification Obligation Analysis
 
 #### GDPR (Art. 33-34)
+
 ```
 Supervisory Authority (Art. 33):
 - Threshold: Breach likely to result in risk to rights/freedoms
@@ -81,6 +85,7 @@ Data Subjects (Art. 34):
 ```
 
 #### DORA (Art. 19)
+
 ```
 Major ICT Incident:
 - Threshold: Significant adverse impact on network/information systems
@@ -90,6 +95,7 @@ Major ICT Incident:
 ```
 
 #### HIPAA Breach Notification Rule
+
 ```
 Covered Entity to Individuals:
 - Threshold: Unsecured PHI accessed/used/disclosed (4-factor risk assessment)
@@ -104,6 +110,7 @@ Covered Entity to Individuals:
 ```
 
 #### US State Breach Laws
+
 ```
 California (CCPA/CPRA + Civil Code §1798.82):
 - Threshold: Unencrypted personal information
@@ -117,6 +124,7 @@ New York (SHIELD Act):
 ```
 
 #### NIS2 (Art. 23)
+
 ```
 Significant Incident:
 - Deadline: Early warning within 24 hours
@@ -126,6 +134,7 @@ Significant Incident:
 ```
 
 ### Step 4: Deadline Calculator
+
 ```
 From discovery_datetime:
 ├── GDPR SA notification:     discovery + 72 hours
@@ -144,6 +153,7 @@ From discovery_datetime:
 ### Step 5: AI Triage Report
 
 System prompt:
+
 ```
 You are an incident response specialist for a Web3/blockchain compliance platform.
 Analyze the following security incident facts and produce a triage report.
@@ -170,34 +180,42 @@ Flag any missing information that would change the assessment.
 ## Incident Triage Report
 
 ### Incident ID: [Auto-generated]
+
 ### Classification: [CRITICAL/HIGH/MEDIUM/LOW]
+
 ### Risk Score: [X/100]
+
 ### Discovery: [DateTime]
 
 ### Notification Deadlines
-| Authority/Party | Deadline | Status | Framework |
-|----------------|----------|--------|-----------|
-| EU DPA (Lead SA) | 2026-03-20 09:00 UTC | PENDING | GDPR Art. 33 |
-| Affected Individuals | ASAP | PENDING | GDPR Art. 34 |
-| ... | ... | ... | ... |
+
+| Authority/Party      | Deadline             | Status  | Framework    |
+| -------------------- | -------------------- | ------- | ------------ |
+| EU DPA (Lead SA)     | 2026-03-20 09:00 UTC | PENDING | GDPR Art. 33 |
+| Affected Individuals | ASAP                 | PENDING | GDPR Art. 34 |
+| ...                  | ...                  | ...     | ...          |
 
 ### Immediate Actions (First 24 Hours)
+
 1. [ ] Contain the incident — isolate affected systems
 2. [ ] Preserve evidence — forensic imaging
 3. [ ] Activate incident response team
 4. [ ] Begin supervisory authority notification draft
 
 ### Risk Assessment
+
 - Likelihood of harm to data subjects: [High/Medium/Low]
 - Types of potential harm: [Identity theft, financial loss, discrimination, etc.]
 - Mitigating factors: [Encryption, rapid containment, etc.]
 - Aggravating factors: [Special categories, volume, children's data, etc.]
 
 ### Missing Information
+
 - [ ] [Item needed for complete assessment]
 ```
 
 ## Integration Points
+
 - **Incident Management**: Auto-create incident records with triage data
 - **Compliance Calendar**: Auto-generate deadline tasks for each notification obligation
 - **Audit Evidence**: Triage reports stored as evidence of breach assessment process
@@ -205,6 +223,7 @@ Flag any missing information that would change the assessment.
 - **Regulatory Intelligence**: Cross-reference latest enforcement trends
 
 ## Halogate-Specific Notes
+
 - AI integrations: OpenAI or Anthropic (both installed)
 - Link triage to existing incident records in `complianceStorage`
 - Scoped to `orgProfileId` per security model

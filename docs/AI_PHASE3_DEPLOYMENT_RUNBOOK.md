@@ -23,6 +23,7 @@
 ## Pre-Deployment Checklist
 
 ### 1. Team Preparation
+
 - [ ] **AI Quality Lead** assigned and available
 - [ ] **On-Call Engineer** identified for 24hr post-deployment
 - [ ] **DevOps Engineer** available for infrastructure support
@@ -31,6 +32,7 @@
 - [ ] Emergency contact list distributed
 
 ### 2. Environment Validation
+
 - [ ] Staging environment matches production
 - [ ] Database backups completed
 - [ ] Rollback scripts tested in staging
@@ -39,6 +41,7 @@
 - [ ] Code freeze in effect (no other deployments)
 
 ### 3. Dependencies
+
 - [ ] PostgreSQL ≥14.0
 - [ ] Node.js ≥18.0
 - [ ] npm packages up to date
@@ -48,12 +51,14 @@
 - [ ] PagerDuty integration tested
 
 ### 4. Documentation
+
 - [ ] This runbook reviewed by team
 - [ ] Alert configuration reviewed
 - [ ] Monitoring procedures reviewed
 - [ ] On-call engineer trained
 
 ### 5. Timing
+
 - [ ] Deployment window scheduled (recommend: Saturday 2am-6am UTC)
 - [ ] User notification sent (if applicable)
 - [ ] Stakeholders informed
@@ -64,6 +69,7 @@
 ## Deployment Schedule
 
 ### Timeline Overview
+
 ```
 Hour 0 (2:00 AM UTC):  Pre-deployment checks
 Hour 0.5 (2:30 AM):    Database migration
@@ -76,6 +82,7 @@ Hour 4 (6:00 AM):      Go/No-Go decision
 ```
 
 ### Rollback Decision Points
+
 - **After migration**: Can rollback database
 - **After seeding**: Can delete templates
 - **After monitoring**: Can disable cron
@@ -88,6 +95,7 @@ Hour 4 (6:00 AM):      Go/No-Go decision
 ### Phase 1: Pre-Deployment (30 minutes)
 
 #### Step 1.1: Final Staging Validation
+
 ```bash
 # Run all tests in staging
 npm test
@@ -104,6 +112,7 @@ npm run test:coverage
 **Go/No-Go:** ✅ PASS → Continue | ❌ FAIL → Investigate and fix
 
 #### Step 1.2: Database Backup
+
 ```bash
 # Create full database backup
 pg_dump -h $DB_HOST -U $DB_USER -d $DB_NAME -F c -f backup_$(date +%Y%m%d_%H%M%S).dump
@@ -120,6 +129,7 @@ aws s3 cp backup_*.dump s3://backups/ai-deployment/
 **Go/No-Go:** ✅ PASS → Continue | ❌ FAIL → FIX IMMEDIATELY
 
 #### Step 1.3: Enable Maintenance Mode (Optional)
+
 ```bash
 # If deploying during business hours, enable maintenance mode
 # (Not needed for 2am UTC deployment)
@@ -133,12 +143,14 @@ psql -c "UPDATE system_config SET maintenance_mode = true WHERE key = 'global';"
 ### Phase 2: Database Migration (30 minutes)
 
 #### Step 2.1: Review Migration Script
+
 ```bash
 # Review migration one final time
 cat server/migrations/0005_create_ai_tables.sql | less
 ```
 
 **Check for:**
+
 - ✅ CREATE TABLE statements
 - ✅ Index definitions
 - ✅ Trigger definitions
@@ -146,6 +158,7 @@ cat server/migrations/0005_create_ai_tables.sql | less
 - ✅ Rollback script at bottom
 
 #### Step 2.2: Execute Migration
+
 ```bash
 # Run migration in production
 psql -h $PROD_DB_HOST -U $PROD_DB_USER -d $PROD_DB_NAME \
@@ -162,6 +175,7 @@ fi
 ```
 
 **Expected Output:**
+
 ```
 CREATE TYPE
 CREATE TYPE
@@ -178,6 +192,7 @@ GRANT
 ```
 
 **Verification:**
+
 ```bash
 # Verify tables created
 psql -c "SELECT tablename FROM pg_tables WHERE tablename LIKE 'ai_%' ORDER BY tablename;"
@@ -198,6 +213,7 @@ psql -c "SELECT * FROM ai_quality_dashboard LIMIT 1;"
 **Go/No-Go:** ✅ PASS (all tables/indexes exist) → Continue | ❌ FAIL → ROLLBACK
 
 **Rollback if needed:**
+
 ```bash
 # Run rollback section from migration script
 psql -c "DROP MATERIALIZED VIEW ai_quality_dashboard;"
@@ -216,6 +232,7 @@ psql -c "DROP TYPE ai_service_type;"
 ### Phase 3: Seed v1.0.0 Templates (30 minutes)
 
 #### Step 3.1: Seed Baseline Templates
+
 ```bash
 # Seed v1.0.0 templates
 npx tsx server/scripts/seed-ai-templates-v1.0.0.ts 2>&1 | tee seed_v1.0.0.log
@@ -230,6 +247,7 @@ fi
 ```
 
 **Expected Output:**
+
 ```
 ==============================================================================
   AI Prompt Templates Seeder - v1.0.0 (Baseline)
@@ -262,6 +280,7 @@ fi
 ```
 
 #### Step 3.2: Verification Query
+
 ```bash
 # Verify all 7 templates seeded
 psql -c "
@@ -277,6 +296,7 @@ ORDER BY template_name;
 **Go/No-Go:** ✅ PASS → Continue | ❌ FAIL → DELETE and retry
 
 **Rollback if needed:**
+
 ```bash
 # Delete v1.0.0 templates
 psql -c "DELETE FROM ai_prompt_templates WHERE version = '1.0.0';"
@@ -290,6 +310,7 @@ npx tsx server/scripts/seed-ai-templates-v1.0.0.ts
 ### Phase 4: Seed v1.1.0 Templates (30 minutes)
 
 #### Step 4.1: Seed Improved Templates
+
 ```bash
 # Seed v1.1.0 templates (as drafts)
 npx tsx server/scripts/seed-ai-templates-v1.1.0.ts 2>&1 | tee seed_v1.1.0.log
@@ -304,6 +325,7 @@ fi
 ```
 
 **Expected Output:**
+
 ```
 ==============================================================================
   AI Prompt Templates Seeder - v1.1.0 (Improved)
@@ -337,6 +359,7 @@ fi
 ```
 
 #### Step 4.2: Verification
+
 ```bash
 # Verify v1.1.0 templates
 psql -c "
@@ -356,6 +379,7 @@ ORDER BY template_name;
 ### Phase 5: Install Monitoring (30 minutes)
 
 #### Step 5.1: Configure Environment Variables
+
 ```bash
 # Set environment variables for notifications
 export SLACK_AI_QUALITY_WEBHOOK="https://hooks.slack.com/services/YOUR/WEBHOOK/URL"
@@ -376,6 +400,7 @@ EOF
 ```
 
 #### Step 5.2: Test Monitoring Script
+
 ```bash
 # Test monitoring script manually (dry run)
 npx tsx server/scripts/run-daily-quality-check.ts 2>&1 | tee monitoring_test.log
@@ -384,6 +409,7 @@ npx tsx server/scripts/run-daily-quality-check.ts 2>&1 | tee monitoring_test.log
 ```
 
 **Expected Output:**
+
 ```
 ==============================================================================
   AI Quality Monitoring - Daily Check
@@ -408,6 +434,7 @@ npx tsx server/scripts/run-daily-quality-check.ts 2>&1 | tee monitoring_test.log
 ```
 
 #### Step 5.3: Install Cron Job
+
 ```bash
 # Install cron job
 chmod +x server/scripts/install-cron.sh
@@ -418,6 +445,7 @@ crontab -l | grep "run-daily-quality-check"
 ```
 
 **Expected Output:**
+
 ```
 ==============================================================================
   AI Quality Monitoring - Cron Installation
@@ -442,6 +470,7 @@ Current crontab:
 ```
 
 #### Step 5.4: Send Test Alerts
+
 ```bash
 # Force a test alert (create temporary low-quality data)
 # This validates notification channels work
@@ -464,6 +493,7 @@ curl -X POST $SLACK_AI_QUALITY_WEBHOOK \
 ### Phase 6: Verification Testing (30 minutes)
 
 #### Step 6.1: Smoke Tests
+
 ```bash
 # 1. Verify template retrieval works
 psql -c "
@@ -484,6 +514,7 @@ ORDER BY template_name, version;
 ```
 
 #### Step 6.2: End-to-End Test
+
 ```bash
 # Run integration test suite
 npm test server/tests/ai-deployment.test.ts
@@ -492,6 +523,7 @@ npm test server/tests/ai-deployment.test.ts
 ```
 
 **Expected Output:**
+
 ```
  ✓ 1. Database Schema Validation (5 tests)
  ✓ 2. Template Seeding v1.0.0 (2 tests)
@@ -516,6 +548,7 @@ Test Files  1 passed (1)
 #### Decision Criteria
 
 **✅ GO-LIVE if ALL true:**
+
 - [ ] Database migration successful
 - [ ] All 7 v1.0.0 templates seeded and active
 - [ ] All 3 v1.1.0 templates seeded as drafts
@@ -526,6 +559,7 @@ Test Files  1 passed (1)
 - [ ] Team confident
 
 **🛑 NO-GO if ANY true:**
+
 - [ ] Database errors
 - [ ] Missing templates
 - [ ] Cron job not working
@@ -535,6 +569,7 @@ Test Files  1 passed (1)
 - [ ] Team not confident
 
 #### Go-Live Approval
+
 ```
 Date/Time: _________________
 Decision: GO / NO-GO (circle one)
@@ -579,6 +614,7 @@ NODE_ENV="production"
 ### Post-Deployment Checks (First 24 Hours)
 
 #### Hour 1: Immediate Verification
+
 ```bash
 # Check database
 psql -c "SELECT COUNT(*) FROM ai_prompt_templates WHERE status = 'active';"
@@ -592,6 +628,7 @@ tail -f /var/log/ai-quality/daily-check.log
 ```
 
 #### Hour 4: Early Monitoring
+
 ```bash
 # Check for any generations
 psql -c "SELECT COUNT(*) FROM ai_generation_history WHERE created_at >= NOW() - INTERVAL '4 hours';"
@@ -604,6 +641,7 @@ psql -c "SELECT COUNT(*) FROM ai_content_feedback WHERE created_at >= NOW() - IN
 ```
 
 #### Hour 24: Full Day Review
+
 ```bash
 # Run quality check manually
 npx tsx server/scripts/run-daily-quality-check.ts
@@ -625,6 +663,7 @@ ORDER BY generations DESC;
 ### Success Criteria
 
 **✅ Deployment Successful if:**
+
 - Zero critical production incidents
 - Zero data loss
 - All templates operational
@@ -639,6 +678,7 @@ ORDER BY generations DESC;
 ### When to Rollback
 
 **Immediate Rollback if:**
+
 - ❌ Database corruption detected
 - ❌ Data loss occurring
 - ❌ Critical production incident
@@ -646,6 +686,7 @@ ORDER BY generations DESC;
 - ❌ Complete system failure
 
 **Consider Rollback if:**
+
 - ⚠️ Persistent errors in logs
 - ⚠️ Performance degradation
 - ⚠️ Monitoring not working
@@ -654,6 +695,7 @@ ORDER BY generations DESC;
 ### Rollback Procedure
 
 #### Step 1: Disable Monitoring (1 minute)
+
 ```bash
 # Remove cron job
 crontab -l | grep -v 'run-daily-quality-check' | crontab -
@@ -664,6 +706,7 @@ crontab -l | grep 'run-daily-quality-check'
 ```
 
 #### Step 2: Remove Templates (2 minutes)
+
 ```bash
 # Delete all AI templates
 psql -c "DELETE FROM ai_content_feedback;"
@@ -677,6 +720,7 @@ psql -c "SELECT COUNT(*) FROM ai_prompt_templates;"
 ```
 
 #### Step 3: Rollback Database (5 minutes)
+
 ```bash
 # Drop all AI tables
 psql <<EOF
@@ -699,6 +743,7 @@ psql -c "SELECT tablename FROM pg_tables WHERE tablename LIKE 'ai_%';"
 ```
 
 #### Step 4: Restore from Backup (if needed)
+
 ```bash
 # If data corruption, restore from backup
 aws s3 cp s3://backups/ai-deployment/backup_YYYYMMDD_HHMMSS.dump ./
@@ -710,6 +755,7 @@ pg_restore -h $DB_HOST -U $DB_USER -d $DB_NAME backup_*.dump
 ```
 
 #### Step 5: Notify Team
+
 ```bash
 # Post to Slack
 curl -X POST $SLACK_WEBHOOK \
@@ -727,6 +773,7 @@ curl -X POST $SLACK_WEBHOOK \
 ### First 24 Hours
 
 **Hourly checks:**
+
 - Monitor dashboard for anomalies
 - Check logs for errors
 - Review alert channel
@@ -734,6 +781,7 @@ curl -X POST $SLACK_WEBHOOK \
 - Monitor costs
 
 **Responsibilities:**
+
 - **On-Call Engineer:** Monitor continuously
 - **AI Quality Lead:** Check every 4 hours
 - **DevOps:** Available for escalation
@@ -741,12 +789,14 @@ curl -X POST $SLACK_WEBHOOK \
 ### First Week
 
 **Daily checks:**
+
 - Review daily quality report (arrives at 9am)
 - Check cost trends
 - Review any alerts
 - Spot-check AI outputs
 
 **Weekly meeting (Friday):**
+
 - Review week's metrics
 - Discuss any issues
 - Plan improvements
@@ -767,12 +817,14 @@ curl -X POST $SLACK_WEBHOOK \
 **Symptoms:** Error during migration execution
 
 **Diagnosis:**
+
 ```bash
 grep -i "error" migration_output.log
 psql -c "\dt ai_*" # Check which tables created
 ```
 
 **Solution:**
+
 1. Review error message
 2. Fix issue (permissions, syntax, etc.)
 3. Run rollback section
@@ -786,12 +838,14 @@ psql -c "\dt ai_*" # Check which tables created
 **Symptoms:** Seed script reports errors
 
 **Diagnosis:**
+
 ```bash
 grep -i "error" seed_v1.0.0.log
 psql -c "SELECT * FROM ai_prompt_templates LIMIT 5;"
 ```
 
 **Solution:**
+
 1. Check for unique constraint violations (re-running seed?)
 2. Verify database connection
 3. Check user permissions
@@ -808,6 +862,7 @@ psql -c "SELECT * FROM ai_prompt_templates LIMIT 5;"
 **Symptoms:** No daily quality reports, logs empty
 
 **Diagnosis:**
+
 ```bash
 # Check cron job exists
 crontab -l | grep 'run-daily-quality-check'
@@ -820,6 +875,7 @@ npx tsx server/scripts/run-daily-quality-check.ts
 ```
 
 **Solution:**
+
 1. Verify cron job installed correctly
 2. Check log directory permissions: `sudo chmod 755 /var/log/ai-quality`
 3. Verify environment variables available to cron
@@ -836,6 +892,7 @@ npx tsx server/scripts/run-daily-quality-check.ts
 **Symptoms:** No Slack/Email notifications received
 
 **Diagnosis:**
+
 ```bash
 # Check environment variables
 echo $SLACK_AI_QUALITY_WEBHOOK | cut -c1-30
@@ -848,6 +905,7 @@ curl -X POST $SLACK_AI_QUALITY_WEBHOOK \
 ```
 
 **Solution:**
+
 1. Verify environment variables set correctly
 2. Test webhook URLs manually
 3. Check Slack/Email service status
@@ -861,6 +919,7 @@ curl -X POST $SLACK_AI_QUALITY_WEBHOOK \
 **Symptoms:** Many errors in application logs
 
 **Diagnosis:**
+
 ```bash
 # Check application logs
 tail -f /var/log/application.log | grep -i "ai\|template"
@@ -870,6 +929,7 @@ psql -c "SELECT * FROM ai_generation_history WHERE created_at >= NOW() - INTERVA
 ```
 
 **Solution:**
+
 1. Identify error pattern
 2. If template-related: Disable problematic template
    ```sql
@@ -887,13 +947,13 @@ psql -c "SELECT * FROM ai_generation_history WHERE created_at >= NOW() - INTERVA
 
 ### Contact List
 
-| Role | Name | Email | Phone | Slack |
-|------|------|-------|-------|-------|
-| AI Quality Lead | TBD | TBD | TBD | @tbd |
-| On-Call Engineer | TBD | TBD | TBD | @tbd |
-| DevOps Lead | TBD | TBD | TBD | @tbd |
-| Database Admin | TBD | TBD | TBD | @tbd |
-| VP Engineering | TBD | TBD | TBD | @tbd |
+| Role             | Name | Email | Phone | Slack |
+| ---------------- | ---- | ----- | ----- | ----- |
+| AI Quality Lead  | TBD  | TBD   | TBD   | @tbd  |
+| On-Call Engineer | TBD  | TBD   | TBD   | @tbd  |
+| DevOps Lead      | TBD  | TBD   | TBD   | @tbd  |
+| Database Admin   | TBD  | TBD   | TBD   | @tbd  |
+| VP Engineering   | TBD  | TBD   | TBD   | @tbd  |
 
 ### Reference Documents
 
@@ -905,13 +965,13 @@ psql -c "SELECT * FROM ai_generation_history WHERE created_at >= NOW() - INTERVA
 
 ### Change Log
 
-| Version | Date | Author | Changes |
-|---------|------|--------|---------|
-| 1.0.0 | 2026-01-06 | AI Quality Team | Initial deployment runbook |
+| Version | Date       | Author          | Changes                    |
+| ------- | ---------- | --------------- | -------------------------- |
+| 1.0.0   | 2026-01-06 | AI Quality Team | Initial deployment runbook |
 
 ---
 
 **END OF RUNBOOK**
 
-*This document should be reviewed and updated after each deployment.*
-*Lessons learned should be incorporated for future deployments.*
+_This document should be reviewed and updated after each deployment._
+_Lessons learned should be incorporated for future deployments._

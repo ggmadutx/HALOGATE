@@ -8,10 +8,7 @@ import { perUserRateLimiter } from "../middleware/userRateLimiter";
 import { cache } from "../lib/cache";
 import { AuditLogService } from "../services/auditLogService";
 import { aiFeedbackService } from "../services/aiFeedbackService";
-import {
-  buildProviderChain,
-  callWithFailover,
-} from "../services/agentLLMService";
+import { buildProviderChain, callWithFailover } from "../services/agentLLMService";
 import {
   GRIOT_ACTIONS,
   griotResultBaseSchema,
@@ -202,7 +199,9 @@ function buildPrompt(
   orgProfileId: string,
   hydrated: { org: unknown | null; record: unknown | null },
 ): string {
-  const orgBlock = hydrated.org ? safeStringify(hydrated.org, 2_000) : "[org profile not available]";
+  const orgBlock = hydrated.org
+    ? safeStringify(hydrated.org, 2_000)
+    : "[org profile not available]";
   const recordBlock = hydrated.record
     ? safeStringify(hydrated.record)
     : "[no server-side record loaded]";
@@ -280,7 +279,9 @@ export function registerGriotActionRoutes(app: Express): void {
 
       const parsedBody = requestSchema.safeParse(req.body ?? {});
       if (!parsedBody.success) {
-        return res.status(400).json({ error: "invalid_request", details: parsedBody.error.flatten() });
+        return res
+          .status(400)
+          .json({ error: "invalid_request", details: parsedBody.error.flatten() });
       }
       const body = parsedBody.data;
 
@@ -294,7 +295,9 @@ export function registerGriotActionRoutes(app: Express): void {
       const contextHash = hashContext(action.id, body, String(orgProfileId));
       const cacheKey = `griot:action:${action.id}:${orgProfileId}:${contextHash}`;
 
-      const cached = await cache.get<{ result: GriotResult; provider: string; model: string }>(cacheKey);
+      const cached = await cache.get<{ result: GriotResult; provider: string; model: string }>(
+        cacheKey,
+      );
       if (cached) {
         return res.json({
           actionId: action.id,
@@ -317,13 +320,17 @@ export function registerGriotActionRoutes(app: Express): void {
 
       try {
         const chain = buildProviderChain();
-        const call = await callWithFailover(chain, buildPrompt(action, body, orgIdForAudit, hydrated), {
-          primaryModel: "gemini-1.5-pro",
-          secondaryModel: "claude-3-5-sonnet-latest",
-          systemPrompt: ACTION_SYSTEM_PROMPT,
-          responseFormat: "json",
-          temperature: 0.4,
-        });
+        const call = await callWithFailover(
+          chain,
+          buildPrompt(action, body, orgIdForAudit, hydrated),
+          {
+            primaryModel: "gemini-1.5-pro",
+            secondaryModel: "claude-3-5-sonnet-latest",
+            systemPrompt: ACTION_SYSTEM_PROMPT,
+            responseFormat: "json",
+            temperature: 0.4,
+          },
+        );
         providerName = call.provider;
         modelName = call.model;
         usedFallback = call.usedFallback;
@@ -362,7 +369,9 @@ export function registerGriotActionRoutes(app: Express): void {
       }
 
       // 60s cache to avoid duplicate spend for identical (action, context).
-      await cache.set(cacheKey, { result, provider: providerName, model: modelName }, 60).catch((err: any) => logger.warn("[GriotActions] Cache set failed:", err?.message));
+      await cache
+        .set(cacheKey, { result, provider: providerName, model: modelName }, 60)
+        .catch((err: any) => logger.warn("[GriotActions] Cache set failed:", err?.message));
 
       await AuditLogService.log({
         orgProfileId: orgIdForAudit,
@@ -382,7 +391,7 @@ export function registerGriotActionRoutes(app: Express): void {
           latencyMs: Date.now() - startedAt,
           contextHash,
         },
-      }).catch(err => logger.warn("[GriotActions] Audit log failed:", err));
+      }).catch((err) => logger.warn("[GriotActions] Audit log failed:", err));
 
       res.json({
         actionId: action.id,
@@ -420,7 +429,8 @@ export function registerGriotActionRoutes(app: Express): void {
       if (!action) return res.status(404).json({ error: "unknown_action" });
 
       const parsed = decisionSchema.safeParse(req.body ?? {});
-      if (!parsed.success) return res.status(400).json({ error: "invalid_request", details: parsed.error.flatten() });
+      if (!parsed.success)
+        return res.status(400).json({ error: "invalid_request", details: parsed.error.flatten() });
 
       const orgProfileId = await getSecureOrgProfileId(req);
       if (!orgProfileId) return res.status(403).json({ error: "no_tenant_context" });
@@ -434,7 +444,9 @@ export function registerGriotActionRoutes(app: Express): void {
           ? "griot_action.accept_save_failed"
           : `griot_action.${decision.decision}`;
       const severity =
-        decision.decision === "accept" && decision.saveStatus === "save_failed" ? "warning" : "info";
+        decision.decision === "accept" && decision.saveStatus === "save_failed"
+          ? "warning"
+          : "info";
 
       await AuditLogService.log({
         orgProfileId: orgIdForAudit,
@@ -451,7 +463,7 @@ export function registerGriotActionRoutes(app: Express): void {
           saveStatus: decision.saveStatus,
           saveError: decision.saveError,
         },
-      }).catch(err => logger.warn("[GriotActions] Audit log failed:", err));
+      }).catch((err) => logger.warn("[GriotActions] Audit log failed:", err));
 
       // Best-effort write into aiContentFeedback so the existing analytics work.
       // Map Griot actions onto the closest existing aiServiceType bucket; the

@@ -1,32 +1,27 @@
 import { db } from "../db";
-import { 
-  platformStaff, 
-  qbrSessions,
-  supportTickets,
-  orgProfiles,
-  users
-} from "@shared/schema";
+import { platformStaff, qbrSessions, supportTickets, orgProfiles, users } from "@shared/schema";
 import { sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { logger } from "../logger";
 
 /**
  * Halogate Admin Portal Seed - Part 4: Staff & Communications
- * 
+ *
  * Seeds comprehensive data for:
  * - 15 Platform Staff Members (using platformStaff table)
  * - 80 Client Communications (simulated via supportTickets + comments pattern)
  * - 20 QBR (Quarterly Business Review) Sessions
  * - 50 Customer Satisfaction Survey responses (via supportTickets.satisfactionRating)
  * - 200 Portal Analytics Events (logged to console - table TBD)
- * 
+ *
  * Uses onConflictDoNothing() for idempotency
  */
 
 // Helper functions
 const pickRandom = <T>(arr: readonly T[] | T[]): T => arr[Math.floor(Math.random() * arr.length)];
-const randomInt = (min: number, max: number): number => Math.floor(Math.random() * (max - min + 1)) + min;
-const randomFloat = (min: number, max: number, decimals: number = 2): number => 
+const randomInt = (min: number, max: number): number =>
+  Math.floor(Math.random() * (max - min + 1)) + min;
+const randomFloat = (min: number, max: number, decimals: number = 2): number =>
   parseFloat((Math.random() * (max - min) + min).toFixed(decimals));
 
 const randomDate = (daysAgo: number, endDaysAgo: number = 0): Date => {
@@ -65,13 +60,58 @@ interface StaffMember {
   status: "active" | "on_leave" | "offboarded";
 }
 
-const DEPARTMENTS = ["engineering", "customer_success", "sales", "compliance", "operations"] as const;
+const DEPARTMENTS = [
+  "engineering",
+  "customer_success",
+  "sales",
+  "compliance",
+  "operations",
+] as const;
 const SKILLS_BY_DEPARTMENT: Record<string, string[]> = {
-  engineering: ["TypeScript", "React", "Node.js", "PostgreSQL", "AWS", "Docker", "Kubernetes", "CI/CD"],
-  customer_success: ["Account Management", "Onboarding", "Training", "Retention", "Upselling", "CRM"],
-  sales: ["Lead Generation", "Demos", "Negotiation", "Pipeline Management", "Salesforce", "HubSpot"],
-  compliance: ["GDPR", "CCPA", "SOC 2", "ISO 27001", "Risk Assessment", "Audit Prep", "MiCA", "GENIUS Act"],
-  operations: ["Process Optimization", "Vendor Management", "Financial Ops", "HR", "Legal", "Contracts"],
+  engineering: [
+    "TypeScript",
+    "React",
+    "Node.js",
+    "PostgreSQL",
+    "AWS",
+    "Docker",
+    "Kubernetes",
+    "CI/CD",
+  ],
+  customer_success: [
+    "Account Management",
+    "Onboarding",
+    "Training",
+    "Retention",
+    "Upselling",
+    "CRM",
+  ],
+  sales: [
+    "Lead Generation",
+    "Demos",
+    "Negotiation",
+    "Pipeline Management",
+    "Salesforce",
+    "HubSpot",
+  ],
+  compliance: [
+    "GDPR",
+    "CCPA",
+    "SOC 2",
+    "ISO 27001",
+    "Risk Assessment",
+    "Audit Prep",
+    "MiCA",
+    "GENIUS Act",
+  ],
+  operations: [
+    "Process Optimization",
+    "Vendor Management",
+    "Financial Ops",
+    "HR",
+    "Legal",
+    "Contracts",
+  ],
 };
 
 const HALOGATE_ORG_ID = "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca";
@@ -230,7 +270,13 @@ const STAFF_MEMBERS: StaffMember[] = [
     title: "VP of Sales",
     startDate: new Date("2023-08-01"),
     reportingTo: "alex.chen@halogate.io",
-    skills: ["Enterprise Sales", "Team Leadership", "Strategy", "Pipeline Management", "Negotiation"],
+    skills: [
+      "Enterprise Sales",
+      "Team Leadership",
+      "Strategy",
+      "Pipeline Management",
+      "Negotiation",
+    ],
     workloadCurrent: 88,
     status: "active",
   },
@@ -282,7 +328,16 @@ const STAFF_MEMBERS: StaffMember[] = [
     title: "Head of Compliance",
     startDate: new Date("2023-05-01"),
     reportingTo: "alex.chen@halogate.io",
-    skills: ["GDPR", "CCPA", "SOC 2", "ISO 27001", "MiCA", "GENIUS Act", "Risk Assessment", "Team Leadership"],
+    skills: [
+      "GDPR",
+      "CCPA",
+      "SOC 2",
+      "ISO 27001",
+      "MiCA",
+      "GENIUS Act",
+      "Risk Assessment",
+      "Team Leadership",
+    ],
     workloadCurrent: 80,
     status: "active",
   },
@@ -366,11 +421,20 @@ const SENTIMENTS = ["positive", "neutral", "negative"] as const;
 
 const COMMUNICATION_TEMPLATES = {
   email: [
-    { subject: "MiCA Compliance Roadmap Follow-up", outcome: "Client confirmed implementation timeline" },
+    {
+      subject: "MiCA Compliance Roadmap Follow-up",
+      outcome: "Client confirmed implementation timeline",
+    },
     { subject: "Monthly Health Check Summary", outcome: "Sent compliance metrics report" },
-    { subject: "New Feature Announcement - AI Policy Generation", outcome: "Client interested in demo" },
+    {
+      subject: "New Feature Announcement - AI Policy Generation",
+      outcome: "Client interested in demo",
+    },
     { subject: "GENIUS Act Readiness Assessment Results", outcome: "Scheduled follow-up call" },
-    { subject: "Training Module Completion Reminder", outcome: "Client will complete by end of week" },
+    {
+      subject: "Training Module Completion Reminder",
+      outcome: "Client will complete by end of week",
+    },
     { subject: "QBR Scheduling Request", outcome: "QBR scheduled for next quarter" },
     { subject: "Invoice Clarification Response", outcome: "Billing issue resolved" },
     { subject: "Integration Support Documentation", outcome: "Sent API documentation" },
@@ -390,7 +454,10 @@ const COMMUNICATION_TEMPLATES = {
     { subject: "Product Roadmap Review", outcome: "Client feedback incorporated" },
     { subject: "Security Assessment Walkthrough", outcome: "Passed all security requirements" },
     { subject: "Implementation Planning Workshop", outcome: "Defined 90-day rollout plan" },
-    { subject: "Training Session - DSAR Processing", outcome: "Team trained, certification issued" },
+    {
+      subject: "Training Session - DSAR Processing",
+      outcome: "Team trained, certification issued",
+    },
     { subject: "Executive Business Review", outcome: "Renewed for 3 years" },
     { subject: "Integration Architecture Review", outcome: "Approved technical design" },
     { subject: "Compliance Audit Preparation", outcome: "Ready for external audit" },
@@ -431,17 +498,21 @@ const NEXT_ACTIONS = [
   null, // No follow-up needed
 ];
 
-function generateClientCommunications(count: number, orgIds: string[], staffIds: string[]): ClientCommunication[] {
+function generateClientCommunications(
+  count: number,
+  orgIds: string[],
+  staffIds: string[],
+): ClientCommunication[] {
   const communications: ClientCommunication[] = [];
-  
+
   for (let i = 0; i < count; i++) {
     const type = pickRandom(COMMUNICATION_TYPES);
     const template = pickRandom(COMMUNICATION_TEMPLATES[type]);
     const sentiment = pickRandom(SENTIMENTS);
     const followUpRequired = Math.random() > 0.4;
     const communicationDate = randomDate(60, 1);
-    const nextAction = followUpRequired ? pickRandom(NEXT_ACTIONS.filter(a => a !== null)) : null;
-    
+    const nextAction = followUpRequired ? pickRandom(NEXT_ACTIONS.filter((a) => a !== null)) : null;
+
     communications.push({
       id: `comm_${nanoid(12)}`,
       orgId: pickRandom(orgIds),
@@ -454,11 +525,18 @@ function generateClientCommunications(count: number, orgIds: string[], staffIds:
       staffId: pickRandom(staffIds),
       communicationDate,
       nextAction,
-      nextActionDate: nextAction ? new Date(communicationDate.getTime() + randomInt(1, 14) * 24 * 60 * 60 * 1000) : null,
-      durationMinutes: type === "meeting" ? randomInt(30, 90) : type === "call" ? randomInt(15, 45) : randomInt(5, 20),
+      nextActionDate: nextAction
+        ? new Date(communicationDate.getTime() + randomInt(1, 14) * 24 * 60 * 60 * 1000)
+        : null,
+      durationMinutes:
+        type === "meeting"
+          ? randomInt(30, 90)
+          : type === "call"
+            ? randomInt(15, 45)
+            : randomInt(5, 20),
     });
   }
-  
+
   return communications;
 }
 
@@ -486,10 +564,18 @@ interface QbrRecord {
 }
 
 const ORG_NAMES = [
-  "CryptoVault Exchange", "DeFi Nexus Protocol", "StableCoin Labs", 
-  "Fortress Custody", "ChainLink Bridge", "PayCrypto Solutions",
-  "GlobalCoin Exchange", "Glacier Custody", "Validator Network",
-  "RealWorld Assets", "BitSecure Exchange", "USD Digital Reserve"
+  "CryptoVault Exchange",
+  "DeFi Nexus Protocol",
+  "StableCoin Labs",
+  "Fortress Custody",
+  "ChainLink Bridge",
+  "PayCrypto Solutions",
+  "GlobalCoin Exchange",
+  "Glacier Custody",
+  "Validator Network",
+  "RealWorld Assets",
+  "BitSecure Exchange",
+  "USD Digital Reserve",
 ];
 
 const QBR_KEY_WINS = [
@@ -535,14 +621,16 @@ const QBR_ACTION_ITEMS = [
 
 function generateQbrRecords(count: number): QbrRecord[] {
   const records: QbrRecord[] = [];
-  const csms = STAFF_MEMBERS.filter(s => s.department === "customer_success" && s.status === "active");
-  
+  const csms = STAFF_MEMBERS.filter(
+    (s) => s.department === "customer_success" && s.status === "active",
+  );
+
   for (let i = 0; i < count; i++) {
     const reviewDate = randomDate(180, 0);
-    const status = reviewDate < new Date() ? 
-      (Math.random() > 0.1 ? "completed" : "rescheduled") : "scheduled";
+    const status =
+      reviewDate < new Date() ? (Math.random() > 0.1 ? "completed" : "rescheduled") : "scheduled";
     const orgName = pickRandom(ORG_NAMES);
-    
+
     records.push({
       id: `qbr_${nanoid(12)}`,
       orgId: `org_${nanoid(8)}`,
@@ -558,17 +646,30 @@ function generateQbrRecords(count: number): QbrRecord[] {
       healthScore: randomInt(65, 98),
       adoptionScore: randomInt(55, 95),
       satisfactionScore: randomInt(70, 100),
-      keyWins: [pickRandom(QBR_KEY_WINS), pickRandom(QBR_KEY_WINS), pickRandom(QBR_KEY_WINS)].filter((v, i, a) => a.indexOf(v) === i),
-      areasForImprovement: [pickRandom(QBR_IMPROVEMENTS), pickRandom(QBR_IMPROVEMENTS)].filter((v, i, a) => a.indexOf(v) === i),
-      actionItems: [pickRandom(QBR_ACTION_ITEMS), pickRandom(QBR_ACTION_ITEMS), pickRandom(QBR_ACTION_ITEMS)].filter((v, i, a) => a.indexOf(v) === i),
+      keyWins: [
+        pickRandom(QBR_KEY_WINS),
+        pickRandom(QBR_KEY_WINS),
+        pickRandom(QBR_KEY_WINS),
+      ].filter((v, i, a) => a.indexOf(v) === i),
+      areasForImprovement: [pickRandom(QBR_IMPROVEMENTS), pickRandom(QBR_IMPROVEMENTS)].filter(
+        (v, i, a) => a.indexOf(v) === i,
+      ),
+      actionItems: [
+        pickRandom(QBR_ACTION_ITEMS),
+        pickRandom(QBR_ACTION_ITEMS),
+        pickRandom(QBR_ACTION_ITEMS),
+      ].filter((v, i, a) => a.indexOf(v) === i),
       status,
       assignedCsm: pickRandom(csms).email,
-      notes: status === "completed" ? 
-        `QBR completed successfully. Client expressed ${pickRandom(["strong satisfaction", "general satisfaction", "some concerns addressed"])} with progress.` :
-        status === "rescheduled" ? "Rescheduled due to client scheduling conflict" : "",
+      notes:
+        status === "completed"
+          ? `QBR completed successfully. Client expressed ${pickRandom(["strong satisfaction", "general satisfaction", "some concerns addressed"])} with progress.`
+          : status === "rescheduled"
+            ? "Rescheduled due to client scheduling conflict"
+            : "",
     });
   }
-  
+
   return records;
 }
 
@@ -591,8 +692,14 @@ interface SatisfactionSurvey {
 
 const SURVEY_TYPES = ["nps", "csat", "ces"] as const;
 const RESPONDENT_ROLES = [
-  "Compliance Officer", "DPO", "Privacy Manager", "Security Architect",
-  "Admin", "Executive Sponsor", "IT Director", "Legal Counsel"
+  "Compliance Officer",
+  "DPO",
+  "Privacy Manager",
+  "Security Architect",
+  "Admin",
+  "Executive Sponsor",
+  "IT Director",
+  "Legal Counsel",
 ];
 
 const NPS_FEEDBACK: Record<"promoter" | "passive" | "detractor", string[]> = {
@@ -645,10 +752,7 @@ const CES_FEEDBACK: Record<"easy" | "moderate" | "difficult", string[]> = {
     "Required some support but got there eventually.",
     "Process was straightforward once I understood the flow.",
   ],
-  difficult: [
-    "Had to contact support multiple times.",
-    "Process was more complex than expected.",
-  ],
+  difficult: ["Had to contact support multiple times.", "Process was more complex than expected."],
 };
 
 const TRIGGER_EVENTS = [
@@ -664,12 +768,12 @@ const TRIGGER_EVENTS = [
 
 function generateSatisfactionSurveys(count: number, orgIds: string[]): SatisfactionSurvey[] {
   const surveys: SatisfactionSurvey[] = [];
-  
+
   for (let i = 0; i < count; i++) {
     const surveyType = pickRandom(SURVEY_TYPES);
     let score: number;
     let feedbackText: string;
-    
+
     if (surveyType === "nps") {
       // NPS: 0-10, where 9-10 = promoter, 7-8 = passive, 0-6 = detractor
       score = randomInt(0, 10);
@@ -686,17 +790,19 @@ function generateSatisfactionSurveys(count: number, orgIds: string[]): Satisfact
       const category = score <= 2 ? "easy" : score <= 4 ? "moderate" : "difficult";
       feedbackText = pickRandom(CES_FEEDBACK[category]);
     }
-    
+
     const submittedAt = randomDate(90, 1);
-    const needsFollowUp = (surveyType === "nps" && score <= 6) || 
-                          (surveyType === "csat" && score <= 2) ||
-                          (surveyType === "ces" && score >= 5);
-    
+    const needsFollowUp =
+      (surveyType === "nps" && score <= 6) ||
+      (surveyType === "csat" && score <= 2) ||
+      (surveyType === "ces" && score >= 5);
+
     let followUpStatus: "none" | "contacted" | "resolved" = "none";
     if (needsFollowUp) {
-      followUpStatus = Math.random() > 0.3 ? (Math.random() > 0.4 ? "resolved" : "contacted") : "none";
+      followUpStatus =
+        Math.random() > 0.3 ? (Math.random() > 0.4 ? "resolved" : "contacted") : "none";
     }
-    
+
     surveys.push({
       id: `survey_${nanoid(12)}`,
       orgId: pickRandom(orgIds),
@@ -710,7 +816,7 @@ function generateSatisfactionSurveys(count: number, orgIds: string[]): Satisfact
       triggerEvent: pickRandom(TRIGGER_EVENTS),
     });
   }
-  
+
   return surveys;
 }
 
@@ -734,52 +840,91 @@ interface AnalyticsEvent {
 const EVENT_TYPES = ["page_view", "feature_use", "export", "report_generation"] as const;
 
 const PAGE_PATHS = [
-  "/dashboard", "/compliance/controls", "/policies", "/dsars", 
-  "/vendors", "/training", "/reports", "/settings", "/audit-center",
-  "/data-inventory", "/incidents", "/integrations", "/blockchain-hub",
-  "/genius-act", "/mica-compliance", "/qbr-reports", "/analytics"
+  "/dashboard",
+  "/compliance/controls",
+  "/policies",
+  "/dsars",
+  "/vendors",
+  "/training",
+  "/reports",
+  "/settings",
+  "/audit-center",
+  "/data-inventory",
+  "/incidents",
+  "/integrations",
+  "/blockchain-hub",
+  "/genius-act",
+  "/mica-compliance",
+  "/qbr-reports",
+  "/analytics",
 ];
 
 const FEATURE_NAMES = [
-  "AI Policy Generation", "DSAR Automation", "Vendor Risk Assessment",
-  "Compliance Score Widget", "Training Assignment", "Report Builder",
-  "Data Flow Mapping", "Control Assessment", "Incident Response",
-  "Blockchain Analytics", "Integration Connector", "Audit Evidence Export",
-  "Smart Recommendations", "Regulatory Alerts", "Policy Comparison",
+  "AI Policy Generation",
+  "DSAR Automation",
+  "Vendor Risk Assessment",
+  "Compliance Score Widget",
+  "Training Assignment",
+  "Report Builder",
+  "Data Flow Mapping",
+  "Control Assessment",
+  "Incident Response",
+  "Blockchain Analytics",
+  "Integration Connector",
+  "Audit Evidence Export",
+  "Smart Recommendations",
+  "Regulatory Alerts",
+  "Policy Comparison",
 ];
 
 const EXPORT_TYPES = [
-  "compliance_report_pdf", "audit_evidence_zip", "dsar_export_csv",
-  "vendor_assessment_pdf", "policy_document_docx", "training_records_xlsx",
-  "control_matrix_xlsx", "incident_report_pdf", "data_inventory_csv",
+  "compliance_report_pdf",
+  "audit_evidence_zip",
+  "dsar_export_csv",
+  "vendor_assessment_pdf",
+  "policy_document_docx",
+  "training_records_xlsx",
+  "control_matrix_xlsx",
+  "incident_report_pdf",
+  "data_inventory_csv",
 ];
 
 const REPORT_TYPES = [
-  "executive_summary", "compliance_dashboard", "dsar_metrics",
-  "vendor_risk_summary", "training_completion", "audit_readiness",
-  "control_effectiveness", "incident_trend", "blockchain_activity",
+  "executive_summary",
+  "compliance_dashboard",
+  "dsar_metrics",
+  "vendor_risk_summary",
+  "training_completion",
+  "audit_readiness",
+  "control_effectiveness",
+  "incident_trend",
+  "blockchain_activity",
 ];
 
-function generateAnalyticsEvents(count: number, orgIds: string[], userIds: string[]): AnalyticsEvent[] {
+function generateAnalyticsEvents(
+  count: number,
+  orgIds: string[],
+  userIds: string[],
+): AnalyticsEvent[] {
   const events: AnalyticsEvent[] = [];
   const sessions: Map<string, string> = new Map(); // orgId -> sessionId
-  
+
   for (let i = 0; i < count; i++) {
     const orgId = pickRandom(orgIds);
     const eventType = pickRandom(EVENT_TYPES);
     const timestamp = randomDate(30, 0);
-    
+
     // Generate or reuse session ID (sessions last ~30 mins)
     let sessionId = sessions.get(orgId);
     if (!sessionId || Math.random() > 0.7) {
       sessionId = `session_${nanoid(16)}`;
       sessions.set(orgId, sessionId);
     }
-    
+
     let pagePath: string | null = null;
     let featureName: string | null = null;
     let metadata: Record<string, unknown> = {};
-    
+
     switch (eventType) {
       case "page_view":
         pagePath = pickRandom(PAGE_PATHS);
@@ -799,7 +944,7 @@ function generateAnalyticsEvents(count: number, orgIds: string[], userIds: strin
         metadata = { scheduled: Math.random() > 0.7, recipients: randomInt(1, 5) };
         break;
     }
-    
+
     events.push({
       id: `event_${nanoid(16)}`,
       timestamp,
@@ -813,7 +958,7 @@ function generateAnalyticsEvents(count: number, orgIds: string[], userIds: strin
       metadata,
     });
   }
-  
+
   return events.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
 }
 
@@ -825,11 +970,11 @@ export async function seedHalogateAdminStaff() {
   logger.info("═══════════════════════════════════════════════════════════════");
   logger.info("🏢 HALOGATE ADMIN PORTAL SEED - PART 4: STAFF & COMMUNICATIONS");
   logger.info("═══════════════════════════════════════════════════════════════");
-  
+
   try {
     // 0. Seed corresponding records in users table (fundamental for FKs)
     logger.info("\n👤 Seeding corresponding User accounts...");
-    const userRecords = STAFF_MEMBERS.map(staff => ({
+    const userRecords = STAFF_MEMBERS.map((staff) => ({
       id: staff.id,
       email: staff.email,
       firstName: staff.firstName,
@@ -839,24 +984,26 @@ export async function seedHalogateAdminStaff() {
       status: "active" as any,
     }));
 
-    await db.insert(users).values(userRecords).onConflictDoUpdate({
-      target: [users.id],
-      set: {
-        email: sql`EXCLUDED.email`,
-        firstName: sql`EXCLUDED.first_name`,
-        lastName: sql`EXCLUDED.last_name`,
-        role: sql`EXCLUDED.role`,
-        orgProfileId: sql`EXCLUDED.org_profile_id`,
-        status: sql`EXCLUDED.status`,
-      }
-    });
+    await db
+      .insert(users)
+      .values(userRecords)
+      .onConflictDoUpdate({
+        target: [users.id],
+        set: {
+          email: sql`EXCLUDED.email`,
+          firstName: sql`EXCLUDED.first_name`,
+          lastName: sql`EXCLUDED.last_name`,
+          role: sql`EXCLUDED.role`,
+          orgProfileId: sql`EXCLUDED.org_profile_id`,
+          status: sql`EXCLUDED.status`,
+        },
+      });
     logger.info(`  ✅ Synchronized/Seeded ${userRecords.length} user account records`);
-
 
     // 1. Seed Platform Staff (15 records)
     logger.info("\n📋 Seeding Platform Staff (15 records)...");
-    
-    const staffRecords = STAFF_MEMBERS.map(staff => ({
+
+    const staffRecords = STAFF_MEMBERS.map((staff) => ({
       id: staff.id,
       email: staff.email,
       firstName: staff.firstName,
@@ -866,153 +1013,188 @@ export async function seedHalogateAdminStaff() {
       lastLoginAt: staff.lastLoginAt,
       createdById: staff.createdById,
     }));
-    
+
     await db.insert(platformStaff).values(staffRecords).onConflictDoNothing();
     logger.info(`  ✅ Seeded ${staffRecords.length} platform staff members`);
-    
+
     // Log extended staff metadata for future table
     logger.info("  📊 Staff by Department:");
-    const deptCounts = STAFF_MEMBERS.reduce((acc, s) => {
-      acc[s.department] = (acc[s.department] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const deptCounts = STAFF_MEMBERS.reduce(
+      (acc, s) => {
+        acc[s.department] = (acc[s.department] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
     Object.entries(deptCounts).forEach(([dept, count]) => {
       logger.info(`      - ${dept}: ${count} staff`);
     });
-    
+
     // Get org IDs from existing orgProfiles for realistic foreign keys
     const existingOrgs = await db.select({ id: orgProfiles.id }).from(orgProfiles).limit(30);
-    const orgIds = existingOrgs.length > 0 
-      ? existingOrgs.map(o => o.id) 
-      : Array.from({ length: 30 }, (_, i) => `org_sample_${i + 1}`);
-    
+    const orgIds =
+      existingOrgs.length > 0
+        ? existingOrgs.map((o) => o.id)
+        : Array.from({ length: 30 }, (_, i) => `org_sample_${i + 1}`);
+
     // Get user IDs from existing users for realistic foreign keys
     const existingUsers = await db.select({ id: users.id }).from(users).limit(50);
-    const userIds = existingUsers.length > 0
-      ? existingUsers.map(u => u.id)
-      : Array.from({ length: 50 }, (_, i) => `user_sample_${i + 1}`);
-    
-    const staffIds = STAFF_MEMBERS.filter(s => s.status === "active").map(s => s.email);
-    
+    const userIds =
+      existingUsers.length > 0
+        ? existingUsers.map((u) => u.id)
+        : Array.from({ length: 50 }, (_, i) => `user_sample_${i + 1}`);
+
+    const staffIds = STAFF_MEMBERS.filter((s) => s.status === "active").map((s) => s.email);
+
     // 2. Generate Client Communications (80 records) - Log only, table TBD
     logger.info("\n📧 Generating Client Communications (80 records)...");
     const communications = generateClientCommunications(80, orgIds, staffIds);
     logger.info(`  ℹ️  Generated ${communications.length} communication records`);
     logger.info("  📊 Communications by Type:");
-    const commTypeCounts = communications.reduce((acc, c) => {
-      acc[c.type] = (acc[c.type] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const commTypeCounts = communications.reduce(
+      (acc, c) => {
+        acc[c.type] = (acc[c.type] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
     Object.entries(commTypeCounts).forEach(([type, count]) => {
       logger.info(`      - ${type}: ${count} records`);
     });
     logger.info("  📊 Communications by Sentiment:");
-    const sentimentCounts = communications.reduce((acc, c) => {
-      acc[c.sentiment] = (acc[c.sentiment] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const sentimentCounts = communications.reduce(
+      (acc, c) => {
+        acc[c.sentiment] = (acc[c.sentiment] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
     Object.entries(sentimentCounts).forEach(([sentiment, count]) => {
       logger.info(`      - ${sentiment}: ${count} records`);
     });
     logger.info("  ⚠️  Note: client_communications table not yet in schema");
     logger.info("      Data generated and ready for insertion when table is created");
-    
+
     // 3. Generate QBR Records (20 records)
     logger.info("\n📊 Generating QBR Records (20 records)...");
     const qbrRecords = generateQbrRecords(20);
     logger.info(`  ℹ️  Generated ${qbrRecords.length} QBR records`);
     logger.info("  📊 QBRs by Status:");
-    const qbrStatusCounts = qbrRecords.reduce((acc, q) => {
-      acc[q.status] = (acc[q.status] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const qbrStatusCounts = qbrRecords.reduce(
+      (acc, q) => {
+        acc[q.status] = (acc[q.status] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
     Object.entries(qbrStatusCounts).forEach(([status, count]) => {
       logger.info(`      - ${status}: ${count} records`);
     });
     logger.info("  📊 QBRs by Quarter:");
-    const quarterCounts = qbrRecords.reduce((acc, q) => {
-      acc[q.quarter] = (acc[q.quarter] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
-    Object.entries(quarterCounts).sort().forEach(([quarter, count]) => {
-      logger.info(`      - ${quarter}: ${count} records`);
-    });
+    const quarterCounts = qbrRecords.reduce(
+      (acc, q) => {
+        acc[q.quarter] = (acc[q.quarter] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
+    Object.entries(quarterCounts)
+      .sort()
+      .forEach(([quarter, count]) => {
+        logger.info(`      - ${quarter}: ${count} records`);
+      });
     logger.info("  ⚠️  Note: org-level QBR table uses qbrSessions (partner-focused)");
     logger.info("      Consider extending schema for client QBRs");
-    
+
     // 4. Generate Customer Satisfaction Surveys (50 records)
     logger.info("\n⭐ Generating Customer Satisfaction Surveys (50 records)...");
     const surveys = generateSatisfactionSurveys(50, orgIds);
     logger.info(`  ℹ️  Generated ${surveys.length} survey responses`);
     logger.info("  📊 Surveys by Type:");
-    const surveyTypeCounts = surveys.reduce((acc, s) => {
-      acc[s.surveyType] = (acc[s.surveyType] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const surveyTypeCounts = surveys.reduce(
+      (acc, s) => {
+        acc[s.surveyType] = (acc[s.surveyType] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
     Object.entries(surveyTypeCounts).forEach(([type, count]) => {
       logger.info(`      - ${type.toUpperCase()}: ${count} responses`);
     });
-    
+
     // Calculate NPS score
-    const npsResponses = surveys.filter(s => s.surveyType === "nps");
-    const promoters = npsResponses.filter(s => s.score >= 9).length;
-    const detractors = npsResponses.filter(s => s.score <= 6).length;
-    const npsScore = npsResponses.length > 0 
-      ? Math.round(((promoters - detractors) / npsResponses.length) * 100) 
-      : 0;
+    const npsResponses = surveys.filter((s) => s.surveyType === "nps");
+    const promoters = npsResponses.filter((s) => s.score >= 9).length;
+    const detractors = npsResponses.filter((s) => s.score <= 6).length;
+    const npsScore =
+      npsResponses.length > 0
+        ? Math.round(((promoters - detractors) / npsResponses.length) * 100)
+        : 0;
     logger.info(`  📊 NPS Score: ${npsScore} (${promoters} promoters, ${detractors} detractors)`);
-    
+
     // Calculate CSAT average
-    const csatResponses = surveys.filter(s => s.surveyType === "csat");
-    const csatAvg = csatResponses.length > 0 
-      ? (csatResponses.reduce((sum, s) => sum + s.score, 0) / csatResponses.length).toFixed(2) 
-      : 0;
+    const csatResponses = surveys.filter((s) => s.surveyType === "csat");
+    const csatAvg =
+      csatResponses.length > 0
+        ? (csatResponses.reduce((sum, s) => sum + s.score, 0) / csatResponses.length).toFixed(2)
+        : 0;
     logger.info(`  📊 CSAT Average: ${csatAvg}/5`);
-    
+
     logger.info("  📊 Follow-up Status:");
-    const followUpCounts = surveys.reduce((acc, s) => {
-      acc[s.followUpStatus] = (acc[s.followUpStatus] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const followUpCounts = surveys.reduce(
+      (acc, s) => {
+        acc[s.followUpStatus] = (acc[s.followUpStatus] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
     Object.entries(followUpCounts).forEach(([status, count]) => {
       logger.info(`      - ${status}: ${count} records`);
     });
     logger.info("  ⚠️  Note: satisfaction_surveys table not yet in schema");
     logger.info("      Consider creating dedicated survey response table");
-    
+
     // 5. Generate Portal Analytics Events (200 records)
     logger.info("\n📈 Generating Portal Analytics Events (200 records)...");
     const analyticsEvents = generateAnalyticsEvents(200, orgIds, userIds);
     logger.info(`  ℹ️  Generated ${analyticsEvents.length} analytics events (past 30 days)`);
     logger.info("  📊 Events by Type:");
-    const eventTypeCounts = analyticsEvents.reduce((acc, e) => {
-      acc[e.eventType] = (acc[e.eventType] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const eventTypeCounts = analyticsEvents.reduce(
+      (acc, e) => {
+        acc[e.eventType] = (acc[e.eventType] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
     Object.entries(eventTypeCounts).forEach(([type, count]) => {
       logger.info(`      - ${type}: ${count} events`);
     });
-    
+
     // Top pages
-    const pageViews = analyticsEvents.filter(e => e.eventType === "page_view");
-    const topPages = pageViews.reduce((acc, e) => {
-      if (e.pagePath) {
-        acc[e.pagePath] = (acc[e.pagePath] || 0) + 1;
-      }
-      return acc;
-    }, {} as Record<string, number>);
-    const sortedPages = Object.entries(topPages).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const pageViews = analyticsEvents.filter((e) => e.eventType === "page_view");
+    const topPages = pageViews.reduce(
+      (acc, e) => {
+        if (e.pagePath) {
+          acc[e.pagePath] = (acc[e.pagePath] || 0) + 1;
+        }
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
+    const sortedPages = Object.entries(topPages)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
     logger.info("  📊 Top 5 Pages:");
     sortedPages.forEach(([page, views]) => {
       logger.info(`      - ${page}: ${views} views`);
     });
-    
+
     // Unique sessions
-    const uniqueSessions = new Set(analyticsEvents.map(e => e.sessionId)).size;
+    const uniqueSessions = new Set(analyticsEvents.map((e) => e.sessionId)).size;
     logger.info(`  📊 Unique Sessions: ${uniqueSessions}`);
     logger.info("  ⚠️  Note: analytics_events table not yet in schema");
     logger.info("      Consider creating dedicated analytics table");
-    
+
     logger.info("\n═══════════════════════════════════════════════════════════════");
     logger.info("✅ HALOGATE ADMIN STAFF & COMMUNICATIONS SEED COMPLETE");
     logger.info("═══════════════════════════════════════════════════════════════");
@@ -1022,7 +1204,7 @@ export async function seedHalogateAdminStaff() {
     logger.info("  ⭐ Satisfaction Surveys: 50 records generated (table TBD)");
     logger.info("  📈 Analytics Events: 200 records generated (table TBD)");
     logger.info("═══════════════════════════════════════════════════════════════\n");
-    
+
     // Return generated data for potential use by callers
     return {
       staffMembers: STAFF_MEMBERS,
@@ -1031,7 +1213,6 @@ export async function seedHalogateAdminStaff() {
       surveys,
       analyticsEvents,
     };
-    
   } catch (error) {
     logger.error("\n❌ HALOGATE ADMIN STAFF SEED FAILED");
     logger.error("   Error:", error instanceof Error ? error.message : error);
@@ -1040,7 +1221,7 @@ export async function seedHalogateAdminStaff() {
 }
 
 // Export data generators for reuse
-export { 
+export {
   STAFF_MEMBERS,
   generateClientCommunications,
   generateQbrRecords,

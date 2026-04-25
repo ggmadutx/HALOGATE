@@ -1,4 +1,5 @@
 # AWS Marketplace Product Listing Content
+
 ## Halogate Free Privacy Tools for Blockchain
 
 **Status:** Ready for submission
@@ -10,6 +11,7 @@
 ## Product Information
 
 ### Product Title (120 characters max)
+
 ```
 Halogate Free PII Scanner & Hash Verifier - Privacy Tools for SOC 2 & GDPR Compliance
 ```
@@ -19,6 +21,7 @@ Halogate Free PII Scanner & Hash Verifier - Privacy Tools for SOC 2 & GDPR Compl
 ---
 
 ### Short Description (200 characters max)
+
 ```
 Free PII scanning and cryptographic hash verification tools for blockchain companies. Detect sensitive data and create tamper-proof audit evidence for SOC 2 and GDPR compliance.
 ```
@@ -37,6 +40,7 @@ Halogate provides two essential free tools to help blockchain and Web3 companies
 ## 🔍 PII Scanner - Detect Sensitive Data Before It Becomes a Problem
 
 **What it does:**
+
 - Scans CSV, JSON, and text files for personally identifiable information (PII)
 - Detects SSNs, credit cards, emails, phone numbers, addresses, dates of birth, and IP addresses
 - Provides risk scoring (low, medium, high, critical) based on data sensitivity
@@ -44,6 +48,7 @@ Halogate provides two essential free tools to help blockchain and Web3 companies
 - Privacy by design: Your data is never stored on our servers
 
 **Who needs it:**
+
 - Crypto exchanges handling KYC data
 - DeFi protocols collecting user information
 - NFT marketplaces with email/wallet linkage
@@ -62,6 +67,7 @@ Halogate provides two essential free tools to help blockchain and Web3 companies
 ## 🔐 Hash Verifier - Create Cryptographic Proof for Audit Evidence
 
 **What it does:**
+
 - Generates SHA-256 cryptographic hashes of compliance evidence
 - Verifies evidence authenticity by comparing hashes
 - Demonstrates tamper detection with sample evidence
@@ -69,6 +75,7 @@ Halogate provides two essential free tools to help blockchain and Web3 companies
 - Supports SOC 2 Type II audit requirements
 
 **Who needs it:**
+
 - Companies undergoing SOC 2 audits
 - Compliance teams documenting controls
 - Security teams tracking evidence chains
@@ -88,6 +95,7 @@ Halogate provides two essential free tools to help blockchain and Web3 companies
 
 **The Problem:**
 Blockchain companies face unique compliance challenges:
+
 - Immutable data makes GDPR Article 17 (right to erasure) seemingly impossible
 - Traditional privacy tools don't understand crypto-native architectures
 - Auditors are skeptical of "decentralized" compliance claims
@@ -95,6 +103,7 @@ Blockchain companies face unique compliance challenges:
 
 **The Solution:**
 Our free tools help you:
+
 1. **Identify PII exposure** before auditors find it
 2. **Create cryptographic proof** that evidence hasn't been tampered with
 3. **Build trust with auditors** using NIST-certified methods
@@ -105,6 +114,7 @@ Our free tools help you:
 ## Technical Specifications
 
 **PII Scanner:**
+
 - Supported formats: CSV, JSON, TXT
 - File size limit: 10 MB per scan
 - Detection patterns: 8 PII types (SSN, credit cards, emails, phone, addresses, DOB, IP, names)
@@ -113,6 +123,7 @@ Our free tools help you:
 - API: RESTful endpoint available
 
 **Hash Verifier:**
+
 - Algorithm: SHA-256 (NIST FIPS 180-4 certified)
 - Input: Any text-based evidence
 - Output: 64-character hexadecimal hash
@@ -124,6 +135,7 @@ Our free tools help you:
 ## Security & Privacy
 
 **Data Protection:**
+
 - ✅ All scans processed in memory only
 - ✅ Zero data retention on servers
 - ✅ No PII storage or logging
@@ -131,6 +143,7 @@ Our free tools help you:
 - ✅ No third-party tracking or analytics
 
 **Compliance:**
+
 - ✅ GDPR-compliant (privacy by design)
 - ✅ SOC 2 Type II audit-ready architecture
 - ✅ ISO 27001 security standards
@@ -158,11 +171,11 @@ Our free tools help you:
 
 ## What Customers Say
 
-*"The hash verifier saved our SOC 2 audit. Our auditor was impressed that we had cryptographic proof of evidence integrity."* - CTO, Crypto Exchange
+_"The hash verifier saved our SOC 2 audit. Our auditor was impressed that we had cryptographic proof of evidence integrity."_ - CTO, Crypto Exchange
 
-*"We found 847 PII records we didn't know existed. Fixed them before the audit. Absolute lifesaver."* - Compliance Lead, DeFi Protocol
+_"We found 847 PII records we didn't know existed. Fixed them before the audit. Absolute lifesaver."_ - Compliance Lead, DeFi Protocol
 
-*"Finally, privacy tools that understand blockchain architecture. Not another generic compliance SaaS."* - Head of Legal, NFT Marketplace
+_"Finally, privacy tools that understand blockchain architecture. Not another generic compliance SaaS."_ - Head of Legal, NFT Marketplace
 
 ---
 
@@ -171,6 +184,7 @@ Our free tools help you:
 Halogate is the leading privacy compliance platform for blockchain and Web3 companies. We've helped over 50 crypto companies achieve SOC 2, GDPR, and MiCA compliance using blockchain-native solutions like crypto-shredding.
 
 **Why trust us:**
+
 - 100% audit pass rate across all clients
 - NIST-certified crypto-shredding implementation
 - First-ever GDPR Article 40 Code of Conduct for Blockchain (in progress)
@@ -178,6 +192,7 @@ Halogate is the leading privacy compliance platform for blockchain and Web3 comp
 
 **Ready to go beyond free tools?**
 Our full platform includes:
+
 - Automated DSAR processing
 - Crypto-shredding for GDPR Article 17 compliance
 - SOC 2 & ISO 27001 audit preparation
@@ -222,20 +237,24 @@ Learn more at halogate.com
 ## Support Information
 
 ### Support Email
+
 ```
 support@halogate.com
 ```
 
 ### Support URL
+
 ```
 https://docs.halogate.com/free-tools
 ```
 
 ### Response Times
+
 - **Free Tier:** 1 business day (M-F, 9am-5pm EST)
 - **Paid Platform:** 4-hour response, 24/7 critical issue support
 
 ### Knowledge Base
+
 ```
 https://docs.halogate.com/free-tools/getting-started
 https://docs.halogate.com/free-tools/pii-scanner
@@ -244,6 +263,7 @@ https://docs.halogate.com/free-tools/faq
 ```
 
 ### Refund Policy
+
 ```
 N/A - Free product, no refunds applicable.
 Users can unsubscribe at any time via their AWS Marketplace account.
@@ -258,6 +278,7 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 **Location:** `/legal/EULA.md`
 
 **Summary:**
+
 - Free tools provided "as-is" with no warranty
 - Users own their data (we don't store it anyway)
 - No liability for compliance outcomes
@@ -270,6 +291,7 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 **Location:** `/legal/PRIVACY_POLICY.md`
 
 **Key Points:**
+
 - We don't collect or store your scan data
 - Only email addresses collected for account creation
 - AWS Marketplace handles payment (N/A for free tier)
@@ -281,6 +303,7 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 **Location:** `/legal/TERMS_OF_SERVICE.md`
 
 **Key Points:**
+
 - Free tier is perpetual but can be modified
 - Rate limits may be adjusted
 - Service availability best-effort (no SLA for free)
@@ -292,9 +315,11 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 ## Screenshot Requirements (5+ images, 1280x720 recommended)
 
 ### Screenshot 1: PII Scanner - Upload Interface
+
 **Filename:** `01-pii-scanner-upload.png`
 **Description:** "Upload CSV, JSON, or text files to scan for sensitive data. No setup required."
 **Key elements to show:**
+
 - Clean, modern interface
 - File upload drag-and-drop area
 - Text input option
@@ -302,9 +327,11 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 - "No data stored" badge
 
 ### Screenshot 2: PII Scanner - Results Dashboard
+
 **Filename:** `02-pii-scanner-results.png`
 **Description:** "Instant PII detection with risk scoring and actionable recommendations."
 **Key elements to show:**
+
 - Risk level indicator (Critical/High/Medium/Low)
 - PII findings breakdown (SSN: 12, Emails: 847, etc.)
 - Recommendations list
@@ -312,9 +339,11 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 - Scan ID for reference
 
 ### Screenshot 3: PII Scanner - Detailed Findings
+
 **Filename:** `03-pii-scanner-findings.png`
 **Description:** "See exactly what PII was detected and where in your data."
 **Key elements to show:**
+
 - Detailed findings table
 - PII type, count, severity columns
 - Sample data (redacted)
@@ -322,9 +351,11 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 - Remediation suggestions
 
 ### Screenshot 4: Hash Verifier - Evidence Input
+
 **Filename:** `04-hash-verifier-input.png`
 **Description:** "Create cryptographic hashes of audit evidence for tamper-proof documentation."
 **Key elements to show:**
+
 - Evidence text input area
 - Sample evidence button
 - "Compute Hash" button
@@ -332,9 +363,11 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 - NIST certification mention
 
 ### Screenshot 5: Hash Verifier - Verification Results
+
 **Filename:** `05-hash-verifier-results.png`
 **Description:** "Verify evidence authenticity by comparing hashes. Detect tampering instantly."
 **Key elements to show:**
+
 - Computed hash display
 - Hash comparison fields
 - ✓ Match / ✗ Mismatch indicator
@@ -342,18 +375,22 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 - Tamper detection demo
 
 ### Screenshot 6: Hash Verifier - Tamper Detection Demo
+
 **Filename:** `06-hash-verifier-tamper.png`
 **Description:** "See how even tiny changes to evidence are immediately detected."
 **Key elements to show:**
+
 - Original vs tampered evidence
 - Hash mismatch visualization
 - Red warning indicator
 - Explanation of detection
 
 ### Screenshot 7: Welcome Page (Post-Registration)
+
 **Filename:** `07-welcome-dashboard.png`
 **Description:** "Access both tools immediately after subscribing via AWS Marketplace."
 **Key elements to show:**
+
 - Welcome message
 - Links to PII Scanner and Hash Verifier
 - Getting started guide
@@ -372,11 +409,13 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 **Outline:**
 
 **[0:00-0:30] Introduction**
+
 - "Hi, I'm [name] from Halogate"
 - "Today I'll show you our free PII Scanner and Hash Verifier"
 - "These tools help blockchain companies pass SOC 2 audits and achieve GDPR compliance"
 
 **[0:30-1:30] PII Scanner Demo**
+
 - Upload sample CSV file with user data
 - Show real-time scanning
 - Review results: "Found 847 email addresses, 12 phone numbers"
@@ -384,17 +423,20 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 - Show recommendations
 
 **[1:30-2:30] Hash Verifier Demo**
+
 - Paste sample audit evidence
 - Compute SHA-256 hash
 - Show verification against known hash
 - Demonstrate tamper detection with modified evidence
 
 **[2:30-3:00] Call to Action**
+
 - "Subscribe for free via AWS Marketplace"
 - "No credit card, no setup, immediate access"
 - "Start passing your audits today"
 
 **Production Notes:**
+
 - Screen recording with voiceover
 - High quality (1080p minimum)
 - Clear audio
@@ -406,18 +448,21 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 ## Product Logo
 
 ### Specifications
+
 - **Minimum size:** 110 x 110 pixels
 - **Recommended:** 512 x 512 pixels
 - **Format:** PNG with transparent background
 - **File size:** <500 KB
 
 ### Design Elements
+
 - Halogate logo (shield with blockchain symbol)
 - "FREE" badge overlay
 - Blue/cyan color scheme (#1a237e primary, #00e5ff accent)
 - Clean, modern, professional
 
 ### Logo Variations
+
 1. **Square logo** (512x512) - Primary marketplace listing
 2. **Wide logo** (1200x600) - Feature image
 3. **Icon only** (256x256) - Compact view
@@ -427,6 +472,7 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 ## SEO & Keywords
 
 ### Primary Keywords
+
 - PII scanner
 - Privacy compliance tools
 - SOC 2 audit tools
@@ -436,6 +482,7 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 - Data privacy scanner
 
 ### Secondary Keywords
+
 - Blockchain compliance
 - Crypto GDPR
 - Web3 privacy
@@ -445,6 +492,7 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 - Audit evidence integrity
 
 ### Category Tags
+
 - Security
 - Compliance
 - Data Privacy
@@ -457,6 +505,7 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 ## Competitive Positioning
 
 ### Differentiation
+
 1. **Only blockchain-native privacy tools** on AWS Marketplace
 2. **Truly free** (not a limited trial)
 3. **Privacy by design** (no data storage)
@@ -465,19 +514,20 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 
 ### Competitive Advantage Matrix
 
-| Feature | Halogate Free Tools | OneTrust | TrustArc | BigID |
-|---------|-------------------|----------|----------|-------|
-| Free Tier | ✅ Unlimited | ❌ Trial only | ❌ Trial only | ❌ Trial only |
-| Blockchain-specific | ✅ Yes | ❌ No | ❌ No | ❌ No |
-| Cryptographic proof | ✅ SHA-256 | ❌ No | ❌ No | ❌ No |
-| No data storage | ✅ Yes | ❌ Stores data | ❌ Stores data | ❌ Stores data |
-| SOC 2 focused | ✅ Yes | ⚠️ Generic | ⚠️ Generic | ⚠️ Generic |
+| Feature             | Halogate Free Tools | OneTrust       | TrustArc       | BigID          |
+| ------------------- | ------------------- | -------------- | -------------- | -------------- |
+| Free Tier           | ✅ Unlimited        | ❌ Trial only  | ❌ Trial only  | ❌ Trial only  |
+| Blockchain-specific | ✅ Yes              | ❌ No          | ❌ No          | ❌ No          |
+| Cryptographic proof | ✅ SHA-256          | ❌ No          | ❌ No          | ❌ No          |
+| No data storage     | ✅ Yes              | ❌ Stores data | ❌ Stores data | ❌ Stores data |
+| SOC 2 focused       | ✅ Yes              | ⚠️ Generic     | ⚠️ Generic     | ⚠️ Generic     |
 
 ---
 
 ## Launch Checklist
 
 ### Pre-Submission
+
 - [ ] All text content written and reviewed
 - [ ] Screenshots captured (7 images minimum)
 - [ ] Logo designed and exported (3 variations)
@@ -488,6 +538,7 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 - [ ] Knowledge base articles written
 
 ### AWS Marketplace Seller Account
+
 - [ ] Seller account verified
 - [ ] Tax information submitted
 - [ ] Banking information configured
@@ -495,6 +546,7 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 - [ ] Contact information updated
 
 ### Product Listing
+
 - [ ] Product title and descriptions entered
 - [ ] Screenshots uploaded (PNG, 1280x720)
 - [ ] Logo uploaded (PNG, 512x512)
@@ -505,6 +557,7 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 - [ ] Category and keywords selected
 
 ### Technical Integration
+
 - [ ] Fulfillment URL configured (https://yourdomain.com/marketplace/register)
 - [ ] SNS topic created and subscribed
 - [ ] IAM roles configured
@@ -513,6 +566,7 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 - [ ] Integration tested in sandbox
 
 ### Final Review
+
 - [ ] Spelling and grammar checked
 - [ ] Links tested and working
 - [ ] Screenshots show actual product
@@ -525,6 +579,7 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 ## Post-Launch Monitoring
 
 ### Metrics to Track (First 30 Days)
+
 - AWS Marketplace impressions
 - Product page views
 - Click-through rate
@@ -536,10 +591,11 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 - Support ticket volume
 
 ### Success Criteria
+
 - 100+ subscriptions in first 30 days
 - <1% unsubscribe rate
-- >10% conversion to email nurture
-- >2% conversion to paid platform inquiries
+- > 10% conversion to email nurture
+- > 2% conversion to paid platform inquiries
 - 4.5+ star rating
 
 ---
@@ -547,6 +603,7 @@ Users can unsubscribe at any time via their AWS Marketplace account.
 **Document Status:** ✅ Ready for AWS Marketplace submission
 
 **Next Steps:**
+
 1. Create screenshots (use actual product)
 2. Design and export logos
 3. Record video demo (optional)

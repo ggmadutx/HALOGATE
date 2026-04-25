@@ -201,7 +201,9 @@ export function parseControlCSV(buffer: Buffer): ImportedControl[] {
     });
   } catch (error) {
     logger.error("[ControlImport] CSV parsing failed:", error);
-    throw new Error(`CSV parsing failed: ${error instanceof Error ? error.message : "Unknown error"}`);
+    throw new Error(
+      `CSV parsing failed: ${error instanceof Error ? error.message : "Unknown error"}`,
+    );
   }
 }
 
@@ -254,9 +256,7 @@ async function invokeAI(options: {
 /**
  * Map a single control to Halogate's 55+ frameworks using AI
  */
-export async function mapControlToFrameworks(
-  control: ImportedControl
-): Promise<MappingResult> {
+export async function mapControlToFrameworks(control: ImportedControl): Promise<MappingResult> {
   try {
     // Prepare control library context (sample of available frameworks)
     const frameworkSummary = Object.keys(ALL_CONTROLS).slice(0, 25).join(", ");
@@ -322,9 +322,11 @@ Provide top 5 best matches, sorted by confidence (highest first). Only include f
     }
 
     const mappings = parsed.mappings || [];
-    const overallConfidence = mappings.length > 0
-      ? mappings.slice(0, 3).reduce((sum, m) => sum + m.confidence, 0) / Math.min(3, mappings.length)
-      : 0;
+    const overallConfidence =
+      mappings.length > 0
+        ? mappings.slice(0, 3).reduce((sum, m) => sum + m.confidence, 0) /
+          Math.min(3, mappings.length)
+        : 0;
 
     // Determine status
     let status: "mapped" | "needs_review" | "unmapped";
@@ -342,7 +344,11 @@ Provide top 5 best matches, sorted by confidence (highest first). Only include f
       status,
       detectedIndustry: parsed.detectedIndustry || null,
       recommendedFrameworks: parsed.recommendedFrameworks || [],
-      gapAnalysis: parsed.gapAnalysis || (status === "unmapped" ? "This control does not have clear matches in standard frameworks. Consider if this is a custom organizational control." : null),
+      gapAnalysis:
+        parsed.gapAnalysis ||
+        (status === "unmapped"
+          ? "This control does not have clear matches in standard frameworks. Consider if this is a custom organizational control."
+          : null),
       overallConfidence: Math.round(overallConfidence),
     };
   } catch (error) {
@@ -371,7 +377,7 @@ export async function processControlImport(
     orgProfileId?: number;
     userId?: number;
     enableValidation?: boolean;
-  }
+  },
 ): Promise<ImportResponse & { validationSummary?: any }> {
   const startTime = Date.now();
   const maxParallel = options?.maxParallel || 5;
@@ -391,30 +397,33 @@ export async function processControlImport(
   const results: MappingResult[] = [];
   for (let i = 0; i < controls.length; i += maxParallel) {
     const batch = controls.slice(i, i + maxParallel);
-    logger.info(`[ControlImport] Processing batch ${Math.floor(i / maxParallel) + 1} (${batch.length} controls)`);
-
-    const batchResults = await Promise.all(
-      batch.map(control => mapControlToFrameworks(control))
+    logger.info(
+      `[ControlImport] Processing batch ${Math.floor(i / maxParallel) + 1} (${batch.length} controls)`,
     );
+
+    const batchResults = await Promise.all(batch.map((control) => mapControlToFrameworks(control)));
 
     results.push(...batchResults);
   }
 
   // Generate summary
-  const mapped = results.filter(r => r.status === "mapped").length;
-  const needsReview = results.filter(r => r.status === "needs_review").length;
-  const unmapped = results.filter(r => r.status === "unmapped").length;
+  const mapped = results.filter((r) => r.status === "mapped").length;
+  const needsReview = results.filter((r) => r.status === "needs_review").length;
+  const unmapped = results.filter((r) => r.status === "unmapped").length;
 
   const allIndustries = results
-    .map(r => r.detectedIndustry)
+    .map((r) => r.detectedIndustry)
     .filter((industry): industry is string => industry !== null);
   const detectedIndustries = Array.from(new Set(allIndustries));
 
-  const allRecommendedFrameworks = results.flatMap(r => r.recommendedFrameworks);
-  const frameworkCounts = allRecommendedFrameworks.reduce((acc, fw) => {
-    acc[fw] = (acc[fw] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
+  const allRecommendedFrameworks = results.flatMap((r) => r.recommendedFrameworks);
+  const frameworkCounts = allRecommendedFrameworks.reduce(
+    (acc, fw) => {
+      acc[fw] = (acc[fw] || 0) + 1;
+      return acc;
+    },
+    {} as Record<string, number>,
+  );
   const recommendedFrameworks = Object.entries(frameworkCounts)
     .sort(([, a], [, b]) => b - a)
     .slice(0, 10)
@@ -422,7 +431,9 @@ export async function processControlImport(
 
   const processingTimeMs = Date.now() - startTime;
 
-  logger.info(`[ControlImport] Import complete: ${mapped} mapped, ${needsReview} needs review, ${unmapped} unmapped`);
+  logger.info(
+    `[ControlImport] Import complete: ${mapped} mapped, ${needsReview} needs review, ${unmapped} unmapped`,
+  );
 
   // Store mappings in validation system if enabled and credentials provided
   let validationSummary: any = undefined;
@@ -434,8 +445,8 @@ export async function processControlImport(
       const importBatchId = nanoid();
 
       // Convert mapping results to control mappings for storage
-      const mappingsToStore = results.flatMap(result =>
-        result.mappings.map(mapping => ({
+      const mappingsToStore = results.flatMap((result) =>
+        result.mappings.map((mapping) => ({
           orgProfileId: options.orgProfileId!,
           importBatchId,
           sourceControlName: result.importedControl.controlName,
@@ -456,17 +467,17 @@ export async function processControlImport(
             originalRowNumber: result.importedControl.rowNumber,
             importTimestamp: new Date().toISOString(),
           },
-        }))
+        })),
       );
 
       // Bulk validate and store mappings
       const validationResults = await ControlValidationService.bulkValidateMappings(
         mappingsToStore,
-        options.userId
+        options.userId,
       );
 
-      const autoApproved = validationResults.filter(r => r.decision.autoApproved).length;
-      const pendingReview = validationResults.filter(r => r.decision.requiresReview).length;
+      const autoApproved = validationResults.filter((r) => r.decision.autoApproved).length;
+      const pendingReview = validationResults.filter((r) => r.decision.requiresReview).length;
       const totalMappings = validationResults.length;
 
       validationSummary = {
@@ -479,7 +490,7 @@ export async function processControlImport(
       };
 
       logger.info(
-        `[ControlImport] Validation complete: ${autoApproved} auto-approved, ${pendingReview} pending review`
+        `[ControlImport] Validation complete: ${autoApproved} auto-approved, ${pendingReview} pending review`,
       );
     } catch (error) {
       logger.error("[ControlImport] Validation failed, continuing without validation:", error);

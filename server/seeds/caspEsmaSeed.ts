@@ -235,8 +235,12 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
   try {
     const effectiveOrgId = orgProfileId || "org_default";
 
-    const existing = await db.select({ count: sql<number>`count(*)` }).from(caspAuthorizationRequirements);
-    const existingOrderBookCheck = await db.select({ count: sql<number>`count(*)` }).from(esmaOrderBookRecords);
+    const existing = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(caspAuthorizationRequirements);
+    const existingOrderBookCheck = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(esmaOrderBookRecords);
     const needsOrderBookSeed = Number(existingOrderBookCheck[0]?.count) === 0;
 
     if (Number(existing[0]?.count) > 0 && !needsOrderBookSeed) {
@@ -257,7 +261,8 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         articleReference: "MiCA Art. 59(1)",
         category: "Organizational",
         title: "EU Registered Office",
-        description: "Applicant must have a registered office in an EU Member State where it carries out at least part of its crypto-asset services.",
+        description:
+          "Applicant must have a registered office in an EU Member State where it carries out at least part of its crypto-asset services.",
         status: "completed",
         priority: "critical",
         evidenceRef: "EVD-CASP-001",
@@ -272,7 +277,8 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         articleReference: "MiCA Art. 59(2)",
         category: "Organizational",
         title: "Place of Effective Management",
-        description: "The place of effective management must be within the EU with at least one director resident in the EU.",
+        description:
+          "The place of effective management must be within the EU with at least one director resident in the EU.",
         status: "completed",
         priority: "critical",
         evidenceRef: "EVD-CASP-002",
@@ -287,7 +293,8 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         articleReference: "MiCA Art. 59(3)",
         category: "Organizational",
         title: "EU-Resident Director",
-        description: "At least one member of the management body must be resident in the EU and possess sufficient knowledge and experience.",
+        description:
+          "At least one member of the management body must be resident in the EU and possess sufficient knowledge and experience.",
         status: "completed",
         priority: "high",
         evidenceRef: "EVD-CASP-003",
@@ -302,13 +309,15 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         articleReference: "MiCA Art. 59(4)",
         category: "Organizational",
         title: "Governance Arrangements",
-        description: "Robust governance arrangements including clear organizational structure, effective risk management, adequate internal control mechanisms.",
+        description:
+          "Robust governance arrangements including clear organizational structure, effective risk management, adequate internal control mechanisms.",
         status: "in_progress",
         priority: "high",
         evidenceRef: "EVD-CASP-004",
         responsiblePerson: "Isabelle Moreau",
         targetCompletionDate: "2026-04-30",
-        remediationPlan: "Finalizing three-lines-of-defense model documentation and board committee charters.",
+        remediationPlan:
+          "Finalizing three-lines-of-defense model documentation and board committee charters.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -316,14 +325,16 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         articleReference: "MiCA Art. 60(1)",
         category: "Prudential",
         title: "Minimum Capital Requirements",
-        description: "CASPs must maintain minimum permanent own funds equal to the higher of EUR 50,000-150,000 depending on service type, or one quarter of fixed overheads.",
+        description:
+          "CASPs must maintain minimum permanent own funds equal to the higher of EUR 50,000-150,000 depending on service type, or one quarter of fixed overheads.",
         status: "completed",
         priority: "critical",
         evidenceRef: "EVD-CASP-005",
         responsiblePerson: "Hans Mueller",
         targetCompletionDate: "2026-03-01",
         completedDate: "2026-01-25",
-        gapNotes: "Own funds of EUR 2.4M exceed minimum threshold of EUR 150,000 for Class 3 services.",
+        gapNotes:
+          "Own funds of EUR 2.4M exceed minimum threshold of EUR 150,000 for Class 3 services.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -331,13 +342,15 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         articleReference: "MiCA Art. 60(2)",
         category: "Prudential",
         title: "Professional Indemnity Insurance",
-        description: "Professional indemnity insurance or comparable guarantee covering the territories where services are actively provided.",
+        description:
+          "Professional indemnity insurance or comparable guarantee covering the territories where services are actively provided.",
         status: "in_progress",
         priority: "high",
         evidenceRef: "EVD-CASP-006",
         responsiblePerson: "Hans Mueller",
         targetCompletionDate: "2026-05-15",
-        remediationPlan: "Insurance broker evaluating quotes from Lloyd's syndicate and Allianz for EU-wide PII coverage.",
+        remediationPlan:
+          "Insurance broker evaluating quotes from Lloyd's syndicate and Allianz for EU-wide PII coverage.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -345,12 +358,14 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         articleReference: "MiCA Art. 60(3)",
         category: "Prudential",
         title: "Own Funds Calculation",
-        description: "Ongoing calculation and reporting of own funds ensuring continuous compliance with prudential requirements.",
+        description:
+          "Ongoing calculation and reporting of own funds ensuring continuous compliance with prudential requirements.",
         status: "in_progress",
         priority: "medium",
         responsiblePerson: "Sofia Andersen",
         targetCompletionDate: "2026-06-01",
-        remediationPlan: "Implementing automated own funds monitoring dashboard with monthly reporting to NCA.",
+        remediationPlan:
+          "Implementing automated own funds monitoring dashboard with monthly reporting to NCA.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -358,14 +373,16 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         articleReference: "MiCA Art. 61(1)",
         category: "Conduct",
         title: "Client Asset Safeguarding",
-        description: "Adequate arrangements to safeguard client crypto-assets and funds, including segregation requirements and custody procedures.",
+        description:
+          "Adequate arrangements to safeguard client crypto-assets and funds, including segregation requirements and custody procedures.",
         status: "completed",
         priority: "critical",
         evidenceRef: "EVD-CASP-007",
         responsiblePerson: "Thomas Richter",
         targetCompletionDate: "2026-03-15",
         completedDate: "2026-02-05",
-        gapNotes: "Multi-sig cold storage with Fireblocks MPC technology. Segregated omnibus wallets per client.",
+        gapNotes:
+          "Multi-sig cold storage with Fireblocks MPC technology. Segregated omnibus wallets per client.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -373,12 +390,14 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         articleReference: "MiCA Art. 61(2)",
         category: "Conduct",
         title: "Complaints Handling Procedure",
-        description: "Effective and transparent procedures for the prompt, fair and consistent handling of client complaints.",
+        description:
+          "Effective and transparent procedures for the prompt, fair and consistent handling of client complaints.",
         status: "in_progress",
         priority: "medium",
         responsiblePerson: "Amelie Dubois",
         targetCompletionDate: "2026-05-01",
-        remediationPlan: "Complaints portal under development. SLA framework drafted: acknowledge within 2 business days, resolve within 15.",
+        remediationPlan:
+          "Complaints portal under development. SLA framework drafted: acknowledge within 2 business days, resolve within 15.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -386,14 +405,16 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         articleReference: "MiCA Art. 62(1)",
         category: "Conduct",
         title: "Conflict of Interest Policy",
-        description: "Written policy to identify, prevent, manage and disclose conflicts of interest between the CASP and its clients.",
+        description:
+          "Written policy to identify, prevent, manage and disclose conflicts of interest between the CASP and its clients.",
         status: "completed",
         priority: "high",
         evidenceRef: "EVD-CASP-008",
         responsiblePerson: "Isabelle Moreau",
         targetCompletionDate: "2026-02-28",
         completedDate: "2026-02-10",
-        gapNotes: "Comprehensive COI policy approved by board. Includes proprietary trading restrictions and Chinese wall procedures.",
+        gapNotes:
+          "Comprehensive COI policy approved by board. Includes proprietary trading restrictions and Chinese wall procedures.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -401,12 +422,14 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         articleReference: "MiCA Art. 62(2)",
         category: "Conduct",
         title: "Outsourcing Arrangements",
-        description: "Policies and due diligence procedures for outsourcing critical or important operational functions to third parties.",
+        description:
+          "Policies and due diligence procedures for outsourcing critical or important operational functions to third parties.",
         status: "not_started",
         priority: "medium",
         responsiblePerson: "Lars Petersen",
         targetCompletionDate: "2026-07-15",
-        gapNotes: "Outsourcing register to be compiled. Third-party risk assessment framework required per EBA guidelines.",
+        gapNotes:
+          "Outsourcing register to be compiled. Third-party risk assessment framework required per EBA guidelines.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -414,12 +437,14 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         articleReference: "MiCA Art. 63(1)",
         category: "Transparency",
         title: "Pre-contractual Disclosures",
-        description: "Clear, fair and not misleading information provided to clients before providing crypto-asset services.",
+        description:
+          "Clear, fair and not misleading information provided to clients before providing crypto-asset services.",
         status: "in_progress",
         priority: "high",
         responsiblePerson: "Amelie Dubois",
         targetCompletionDate: "2026-04-15",
-        remediationPlan: "Legal team reviewing disclosure templates against ESMA Level 2 RTS requirements.",
+        remediationPlan:
+          "Legal team reviewing disclosure templates against ESMA Level 2 RTS requirements.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -427,12 +452,14 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         articleReference: "MiCA Art. 63(2)",
         category: "Transparency",
         title: "Pricing Transparency",
-        description: "Publication of pricing policies including all applicable fees, costs and charges on the CASP's website.",
+        description:
+          "Publication of pricing policies including all applicable fees, costs and charges on the CASP's website.",
         status: "not_started",
         priority: "medium",
         responsiblePerson: "Sofia Andersen",
         targetCompletionDate: "2026-06-30",
-        gapNotes: "Fee schedule redesign required to comply with standardized cost disclosure format.",
+        gapNotes:
+          "Fee schedule redesign required to comply with standardized cost disclosure format.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -440,12 +467,14 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         articleReference: "MiCA Art. 63(3)",
         category: "Transparency",
         title: "Best Execution Policy",
-        description: "Policy to obtain the best possible result for clients when executing orders for crypto-assets.",
+        description:
+          "Policy to obtain the best possible result for clients when executing orders for crypto-assets.",
         status: "not_started",
         priority: "high",
         responsiblePerson: "Thomas Richter",
         targetCompletionDate: "2026-08-01",
-        gapNotes: "Best execution framework to be modeled on MiFID II requirements adapted for crypto-asset markets.",
+        gapNotes:
+          "Best execution framework to be modeled on MiFID II requirements adapted for crypto-asset markets.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -453,12 +482,14 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         articleReference: "MiCA Art. 63(4)",
         category: "Transparency",
         title: "Record-Keeping Systems",
-        description: "Systems and procedures for adequate record-keeping of all services, activities, orders and transactions.",
+        description:
+          "Systems and procedures for adequate record-keeping of all services, activities, orders and transactions.",
         status: "not_started",
         priority: "medium",
         responsiblePerson: "Lars Petersen",
         targetCompletionDate: "2026-09-01",
-        gapNotes: "Evaluating enterprise archival solutions with minimum 5-year retention and NCA access capabilities.",
+        gapNotes:
+          "Evaluating enterprise archival solutions with minimum 5-year retention and NCA access capabilities.",
       },
     ]);
 
@@ -470,7 +501,8 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         entityName: "Halogate Technologies SAS",
         ncaAuthority: "AMF (Autorite des marches financiers)",
         memberState: "France",
-        servicesAuthorized: "Custody and administration, Operation of a trading platform, Exchange of crypto-assets for funds",
+        servicesAuthorized:
+          "Custody and administration, Operation of a trading platform, Exchange of crypto-assets for funds",
         passportingNotifications: "DE, NL, ES, IT",
         reportingFormat: "json",
         xbrlTaxonomyVersion: "ESMA_CASP_2.1.0",
@@ -571,7 +603,8 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         lastTransferDate: "2026-02-18",
         status: "active",
         integrationStatus: "connected",
-        notes: "Primary counterparty. Full Travel Rule integration via TRISA protocol since Q3 2025.",
+        notes:
+          "Primary counterparty. Full Travel Rule integration via TRISA protocol since Q3 2025.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -587,7 +620,8 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         lastTransferDate: "2026-02-17",
         status: "active",
         integrationStatus: "connected",
-        notes: "High-volume counterparty. Notabene integration operational. Minor data gaps in beneficiary fields for legacy transfers.",
+        notes:
+          "High-volume counterparty. Notabene integration operational. Minor data gaps in beneficiary fields for legacy transfers.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -603,7 +637,8 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         lastTransferDate: "2026-02-16",
         status: "active",
         integrationStatus: "connected",
-        notes: "OpenVASP protocol integration. Reliable data exchange with occasional beneficiary address format discrepancies.",
+        notes:
+          "OpenVASP protocol integration. Reliable data exchange with occasional beneficiary address format discrepancies.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -619,7 +654,8 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         lastTransferDate: "2026-02-15",
         status: "active",
         integrationStatus: "connected",
-        notes: "Established counterparty relationship. Excellent data quality and compliance track record.",
+        notes:
+          "Established counterparty relationship. Excellent data quality and compliance track record.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -635,7 +671,8 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         lastTransferDate: "2026-02-14",
         status: "active",
         integrationStatus: "connected",
-        notes: "Sygna Bridge protocol. Compliance rate improving after Q4 2025 integration upgrade.",
+        notes:
+          "Sygna Bridge protocol. Compliance rate improving after Q4 2025 integration upgrade.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -651,7 +688,8 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         lastTransferDate: "2026-02-13",
         status: "active",
         integrationStatus: "connected",
-        notes: "Recently licensed in NL. Integration maturity improving, beneficiary coverage trending upward.",
+        notes:
+          "Recently licensed in NL. Integration maturity improving, beneficiary coverage trending upward.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -683,7 +721,8 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         lastTransferDate: "2026-02-10",
         status: "active",
         integrationStatus: "connected",
-        notes: "Swiss-based issuer. Cross-border Travel Rule compliance via TRISA. Lower beneficiary coverage due to institutional transfer structures.",
+        notes:
+          "Swiss-based issuer. Cross-border Travel Rule compliance via TRISA. Lower beneficiary coverage due to institutional transfer structures.",
       },
     ]);
 
@@ -755,7 +794,8 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         applicationSubmittedDate: "2025-08-20",
         operatingUnderGrandfathering: true,
         riskLevel: "medium",
-        notes: "Application under review by CBI. Operating under grandfathering provisions pending decision.",
+        notes:
+          "Application under review by CBI. Operating under grandfathering provisions pending decision.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -781,7 +821,8 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         applicationSubmittedDate: "2026-01-15",
         operatingUnderGrandfathering: true,
         riskLevel: "medium",
-        notes: "AMF application filed. Leveraging existing DASP registration for transitional operations.",
+        notes:
+          "AMF application filed. Leveraging existing DASP registration for transitional operations.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -794,7 +835,8 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         applicationSubmittedDate: "2026-02-01",
         operatingUnderGrandfathering: true,
         riskLevel: "medium",
-        notes: "MFSA application in progress. Strong existing VFA Class 4 license supporting transition.",
+        notes:
+          "MFSA application in progress. Strong existing VFA Class 4 license supporting transition.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -806,7 +848,8 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         applicationStatus: "not_started",
         operatingUnderGrandfathering: false,
         riskLevel: "high",
-        notes: "Application preparation underway. Engaging local legal counsel for CNMV submission requirements.",
+        notes:
+          "Application preparation underway. Engaging local legal counsel for CNMV submission requirements.",
       },
       {
         orgProfileId: effectiveOrgId,
@@ -818,13 +861,16 @@ export async function seedCaspEsmaData(orgProfileId?: string): Promise<void> {
         applicationStatus: "not_started",
         operatingUnderGrandfathering: false,
         riskLevel: "high",
-        notes: "Strategic market for fund administration services. CSSF engagement planned for Q2 2026.",
+        notes:
+          "Strategic market for fund administration services. CSSF engagement planned for Q2 2026.",
       },
     ]);
 
     await seedOrderBookRecords(effectiveOrgId);
 
-    logger.info("[CASP/ESMA Seed] Successfully seeded CASP/ESMA compliance data: 15 authorization requirements, 6 ESMA register entries, 8 travel rule records, 10 transitional deadlines, 8 order book records");
+    logger.info(
+      "[CASP/ESMA Seed] Successfully seeded CASP/ESMA compliance data: 15 authorization requirements, 6 ESMA register entries, 8 travel rule records, 10 transitional deadlines, 8 order book records",
+    );
   } catch (error) {
     logger.error("[CASP/ESMA Seed] Error seeding CASP/ESMA data:", error);
   }

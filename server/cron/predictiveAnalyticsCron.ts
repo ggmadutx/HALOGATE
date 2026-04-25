@@ -31,7 +31,7 @@ export function registerPredictiveAnalyticsJobs(): void {
       timeoutMs: 300000,
       retryOnFailure: true,
       maxRetries: 2,
-    }
+    },
   );
 
   logger.info("[PredictiveAnalytics] Registered daily job at 1:00 AM");

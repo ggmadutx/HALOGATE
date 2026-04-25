@@ -1,4 +1,5 @@
 # Partner Training Academy Content
+
 ## Complete Training Modules for Partner Success
 
 **Version:** 1.0
@@ -14,25 +15,31 @@
 ### Module 1: Platform Foundations (90 minutes)
 
 **Learning Objectives:**
+
 - Navigate the Halogate platform confidently
 - Understand role-based dashboards and presets
 - Demonstrate workflow modes activation
 - Complete basic client onboarding
 
 #### Lesson 1.1: Platform Overview (15 min)
+
 **Content:**
+
 - What is Halogate? (System of Record for GRC)
 - Target markets: Crypto exchanges, DeFi, stablecoins, NFT, DAOs, custodians
 - 18 frameworks covered: GDPR, SOC 2, MiCA, DORA, Travel Rule, etc.
 - Platform architecture: Evidence collection, control automation, AI recommendations
 
 **Practice Exercise:**
+
 - Log in to demo environment
 - Explore main navigation
 - View sample compliance dashboard
 
 #### Lesson 1.2: Role-Based Dashboards (20 min)
+
 **Content:**
+
 - Why role-based experiences matter (persona-to-preset mapping)
 - Available presets:
   - Privacy Officer (`privacy_officer`)
@@ -45,13 +52,16 @@
 - Customizing dashboard widgets
 
 **Practice Exercise:**
+
 - Switch to Privacy Officer preset
 - View DSAR queue and consent metrics
 - Switch to Compliance Manager preset
 - View control coverage and policy status
 
 #### Lesson 1.3: Workflow Modes (20 min)
+
 **Content:**
+
 - What are workflow modes? (purpose-built experiences)
 - Five modes:
   1. Audit Prep Mode (evidence collection, readiness checks)
@@ -63,13 +73,16 @@
 - How workflow modes change navigation and features
 
 **Practice Exercise:**
+
 - Activate Audit Prep Mode
 - Navigate to Evidence Library
 - Run Pre-Flight Audit Check
 - View control testing status
 
 #### Lesson 1.4: Framework Selection & Control Mapping (20 min)
+
 **Content:**
+
 - Selecting frameworks for a client (GDPR, SOC 2, MiCA, etc.)
 - Understanding control libraries
 - How controls map to frameworks
@@ -77,13 +90,16 @@
 - Automated control mapping
 
 **Practice Exercise:**
+
 - Select MiCA framework for demo client
 - View MiCA control inventory
 - Map a control to evidence
 - Mark a control as "implemented"
 
 #### Lesson 1.5: Client Onboarding Walkthrough (15 min)
+
 **Content:**
+
 - Partner client submission workflow
 - Required client information
 - Approval process (1-2 business days)
@@ -91,11 +107,13 @@
 - First-time client setup
 
 **Practice Exercise:**
+
 - Submit a test client via Partner Portal
 - Review submission status
 - View approved client in your partner dashboard
 
 **Assessment Quiz (15 questions, 80% to pass):**
+
 1. What are the three main dashboards presets?
 2. When should you activate Audit Prep Mode?
 3. How do you submit a new client?
@@ -107,13 +125,16 @@
 ### Module 2: Compliance Frameworks Primer (60 minutes)
 
 **Learning Objectives:**
+
 - Understand key compliance frameworks
 - Position Halogate for each framework
 - Handle framework-specific client questions
 - Identify cross-framework requirements
 
 #### Lesson 2.1: GDPR & CCPA (Privacy Frameworks) (15 min)
+
 **Content:**
+
 - GDPR overview (EU personal data protection)
 - CCPA overview (California privacy law)
 - Key requirements: DSARs, consent management, data inventory, DPIAs
@@ -127,7 +148,9 @@
 **Demo Script:** Show DSAR queue, consent metrics, data map
 
 #### Lesson 2.2: SOC 2 & ISO 27001 (Security Certifications) (15 min)
+
 **Content:**
+
 - SOC 2 overview (Trust Services Criteria: security, availability, confidentiality)
 - ISO 27001 overview (information security management system)
 - Key requirements: control documentation, evidence collection, access management
@@ -140,7 +163,9 @@
 **Demo Script:** Show control testing status, evidence progress, audit timeline
 
 #### Lesson 2.3: MiCA & DORA (Crypto-Specific EU Regulations) (15 min)
+
 **Content:**
+
 - MiCA overview (Markets in Crypto-Assets - EU framework)
 - DORA overview (Digital Operational Resilience Act - ICT risk management)
 - Key requirements:
@@ -156,7 +181,9 @@
 **Demo Script:** Show MiCA readiness dashboard, custody controls, DORA incident management
 
 #### Lesson 2.4: Travel Rule & VASP Licensing (Crypto AML) (15 min)
+
 **Content:**
+
 - FATF Travel Rule overview (originator/beneficiary information sharing)
 - VASP licensing (Virtual Asset Service Provider registration)
 - Key requirements:
@@ -173,6 +200,7 @@
 **Demo Script:** Show Travel Rule workflow, VASP verification, transaction screening
 
 **Assessment Quiz (25 questions, 80% to pass):**
+
 - GDPR vs. CCPA differences
 - SOC 2 Trust Services Criteria
 - MiCA authorization requirements
@@ -184,21 +212,26 @@
 ### Module 3: Use Case Demo Scripts (45 minutes)
 
 **Learning Objectives:**
+
 - Deliver confident product demos
 - Tailor demos to specific personas
 - Handle common objections
 - Close with strong call-to-action
 
 #### Lesson 3.1: Demo for Crypto Exchange (MiCA Compliance) (15 min)
+
 **Demo Script:**
 
 **Opening (2 min):**
+
 > "Thanks for taking the time. I understand you're preparing for MiCA authorization in the EU. I'm going to show you how Halogate makes that process 3-6 months faster with 80% less manual work."
 
 **Discovery (3 min):**
+
 > "Before I dive in, quick question: What's your current approach to MiCA compliance? [Listen] And when's your target authorization date? [Listen] Perfect, let me show you how we can help."
 
 **Demo Flow (7 min):**
+
 1. **MiCA Readiness Dashboard:** "This is your real-time view of MiCA authorization progress. You're at 42% complete. Red items = gaps that need attention. Green = compliant."
 
 2. **Custody Controls:** "MiCA requires segregation of client assets and proof of reserves. Halogate automates reserve tracking and generates quarterly proof-of-reserves reports."
@@ -208,22 +241,28 @@
 4. **Evidence Collection:** "When your NCA auditor requests documentation, everything's here in the Evidence Library - policies, procedures, test results, audit reports."
 
 **Objection Handling (2 min):**
+
 > "What questions do you have? [Listen and address]"
 > Common objection: "We're using OneTrust" → "OneTrust doesn't support MiCA or crypto-shredding. You'd need Halogate alongside it, or replace OneTrust entirely."
 
 **Close (1 min):**
+
 > "Based on what you've seen, does Halogate solve your MiCA compliance challenges? [Yes] Great. Next step is a 4-week implementation. Let's get you on the onboarding calendar."
 
 #### Lesson 3.2: Demo for DeFi Protocol (DORA + GDPR) (15 min)
+
 **Demo Script:**
 
 **Opening:**
+
 > "I know DeFi protocols face unique compliance challenges - you're decentralized but still subject to EU regulations if you have a legal entity or EU users. Let me show you how Halogate helps."
 
 **Discovery:**
+
 > "Tell me about your protocol - is there a foundation or DAO controlling it? Do you have EU users or market there?"
 
 **Demo Flow:**
+
 1. **DORA ICT Risk Management:** "Smart contracts are ICT systems under DORA. Here's how we map your protocol risks - re-entrancy, oracle failures, governance attacks."
 
 2. **Incident Response:** "If your protocol gets exploited, Incident Response Mode guides you through the 4-hour NCA reporting requirement and breach notifications."
@@ -231,10 +270,13 @@
 3. **GDPR for User Data:** "If you collect any personal data (emails, KYC), GDPR applies. Here's DSAR automation, consent management, and data mapping."
 
 **Close:**
+
 > "DeFi compliance is new territory - regulators are still figuring it out. The protocols that get ahead of it will win institutional capital. Ready to start?"
 
 #### Lesson 3.3: Objection Handling Guide (15 min)
+
 **Content:**
+
 - Top 10 objections and responses
 - Price objections: "Too expensive" → Show ROI calculator
 - Feature objections: "Missing feature X" → Roadmap or workaround
@@ -242,10 +284,12 @@
 - Competitor objections: "Why not OneTrust/Vanta?" → Battle cards
 
 **Practice Exercise:**
+
 - Role-play handling 5 common objections
 - Partner Success Manager provides feedback
 
 **Assessment: Live Demo Evaluation**
+
 - Schedule 30-minute live demo to Partner Success Manager
 - Demonstrate one use case
 - Handle 3 objections
@@ -260,6 +304,7 @@
 ### Advanced Track 1: Blockchain Compliance Expert (6 hours)
 
 **Curriculum:**
+
 1. MiCA Deep Dive (2 hours)
    - Authorization process, white paper requirements
    - Reserve requirements for stablecoins
@@ -287,6 +332,7 @@
 ### Advanced Track 2: Privacy Expert (8 hours)
 
 **Curriculum:**
+
 1. GDPR Masterclass (3 hours)
    - All 99 articles, detailed requirements
    - Data transfers (SCCs, Adequacy Decisions, BCRs)
@@ -314,6 +360,7 @@
 ### Advanced Track 3: Managed Services Delivery (10 hours)
 
 **Curriculum:**
+
 1. Service Scoping & Pricing (2 hours)
    - How to scope managed services engagements
    - Pricing models (retainer, per-request, hybrid)
@@ -347,6 +394,7 @@
 ## Certification Exam Details
 
 ### Halogate Platform Professional
+
 - **Format:** Online proctored exam
 - **Duration:** 90 minutes
 - **Questions:** 60 multiple choice
@@ -355,6 +403,7 @@
 - **Validity:** 2 years
 
 ### Halogate Privacy Specialist
+
 - **Format:** Online proctored exam
 - **Duration:** 120 minutes
 - **Questions:** 75 multiple choice + 5 scenario-based
@@ -363,6 +412,7 @@
 - **Validity:** 2 years
 
 ### Halogate Blockchain Expert
+
 - **Format:** Online proctored exam
 - **Duration:** 90 minutes
 - **Questions:** 60 multiple choice
@@ -371,6 +421,7 @@
 - **Validity:** 2 years
 
 ### Halogate Delivery Specialist
+
 - **Format:** Practical assessment
 - **Duration:** 4 hours
 - **Task:** Deliver complete managed service engagement (mock client)
@@ -382,12 +433,14 @@
 ## Training Completion Tracking
 
 **Partner Portal Dashboard:**
+
 - Progress bar: "Basic Training 60% Complete"
 - Next recommended module
 - Certification exam eligibility
 - Badges earned
 
 **Partner Tier Advancement:**
+
 - Silver Tier: Complete 3 basic modules (Platform Foundations, Frameworks Primer, Demo Scripts)
 - Gold Tier: Complete all 5 basic modules + 2 certifications
 - Platinum Tier: All basic + 2 advanced tracks + team certifications
@@ -397,21 +450,25 @@
 ## Ongoing Enablement
 
 **Quarterly Product Briefings:**
+
 - New features, roadmap updates, release highlights
 - Live webinars (60 min) + recorded
 - Q&A with product team
 
 **Regulatory Change Alerts:**
+
 - Email notifications when regulations change
 - Guidance on client impact
 - Updated training materials
 
 **Competitive Battlecards:**
+
 - Updated quarterly
 - New competitor intelligence
 - Win/loss analysis sharing
 
 **Marketing Kit:**
+
 - Co-branded materials (presentations, one-pagers)
 - Case studies (with client permission)
 - Social media templates
@@ -421,12 +478,14 @@
 ## Training Resources
 
 **Partner Portal:**
+
 - Access all training modules
 - Track your progress
 - Download certificates
 - Schedule certification exams
 
 **Support:**
+
 - Training questions: training@halogate.io
 - Technical support: support@halogate.io
 - Partner Success Manager (Gold+ tier)

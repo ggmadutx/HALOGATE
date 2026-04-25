@@ -79,10 +79,12 @@ Drop a comment. Let's start the conversation.
 ## Engagement Strategy
 
 **Before posting:**
+
 - Ensure whitepaper is live on website with proper tracking UTMs
 - Prepare 2-3 follow-up comments to add after posting
 
 **After posting:**
+
 - Respond to every comment within 2 hours
 - Ask follow-up questions to keep threads going
 - Tag relevant privacy professionals who might have perspectives
@@ -90,6 +92,7 @@ Drop a comment. Let's start the conversation.
 **Follow-up comments to add:**
 
 **Comment 1** (add 30 min after posting):
+
 ```
 To be clear: I'm not saying consultants or auditors should give away their expertise.
 
@@ -99,6 +102,7 @@ The value is in execution, insight, and relationships. Not in secret spreadsheet
 ```
 
 **Comment 2** (add 2 hours after posting):
+
 ```
 Some early reactions to the whitepaper:
 
@@ -110,6 +114,7 @@ The best practitioners I know would welcome shared infrastructure—because it l
 ```
 
 **Comment 3** (if engagement is high):
+
 ```
 The most interesting pushback I've received:
 
@@ -132,7 +137,8 @@ https://halogate.io/insights/whitepapers/open-standards-opportunity?utm_source=l
 
 ## Internal Planning Notes (Not for Publication)
 
-*These are internal hypotheses for planning purposes only:*
+_These are internal hypotheses for planning purposes only:_
+
 - Target engagement: Build conversation in comments
 - Goal: Drive whitepaper traffic and position as thought leader
 

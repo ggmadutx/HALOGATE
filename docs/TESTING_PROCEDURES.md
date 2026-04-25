@@ -27,6 +27,7 @@
 ### 1. Environment Preparation
 
 **Staging Environment:**
+
 ```bash
 # Verify DATABASE_URL is set
 echo $DATABASE_URL
@@ -40,6 +41,7 @@ psql $DATABASE_URL -c "SELECT tablename FROM pg_tables WHERE tablename LIKE 'doc
 
 **Test User Accounts:**
 Create test accounts with different roles:
+
 - `test-user-basic@halogate.io` - Basic user
 - `test-user-premium@halogate.io` - Premium user
 - `test-user-enterprise@halogate.io` - Enterprise user
@@ -48,6 +50,7 @@ Create test accounts with different roles:
 ### 2. Test Data Preparation
 
 **Clear existing test data:**
+
 ```sql
 DELETE FROM document_acceptances WHERE user_id IN (
   SELECT id FROM users WHERE email LIKE 'test-%@halogate.io'
@@ -65,6 +68,7 @@ DELETE FROM document_acceptances WHERE user_id IN (
 **Test Cases:**
 
 #### DB-001: Verify document_versions table
+
 ```sql
 -- Expected: Table exists with all columns
 SELECT column_name, data_type, is_nullable, column_default
@@ -74,6 +78,7 @@ ORDER BY ordinal_position;
 ```
 
 **Expected Columns:**
+
 - id (serial, NOT NULL, PK)
 - document_id (varchar(255), NOT NULL)
 - document_name (varchar(255), NOT NULL)
@@ -90,6 +95,7 @@ ORDER BY ordinal_position;
 **Pass Criteria:** All columns present with correct types and constraints
 
 #### DB-002: Verify document_acceptances table
+
 ```sql
 SELECT column_name, data_type, is_nullable
 FROM information_schema.columns
@@ -98,6 +104,7 @@ ORDER BY ordinal_position;
 ```
 
 **Expected Columns:**
+
 - id (serial, PK)
 - user_id (integer, NOT NULL, FK to users)
 - document_id (varchar(255), NOT NULL)
@@ -110,6 +117,7 @@ ORDER BY ordinal_position;
 **Pass Criteria:** All columns present, foreign keys enforced
 
 #### DB-003: Verify indexes created
+
 ```sql
 SELECT indexname, indexdef
 FROM pg_indexes
@@ -118,6 +126,7 @@ ORDER BY indexname;
 ```
 
 **Expected Indexes:** 14 total
+
 - idx_document_versions_document_id
 - idx_document_versions_status
 - idx_document_versions_effective_date
@@ -133,6 +142,7 @@ ORDER BY indexname;
 ### Test Suite 2: Data Integrity Tests
 
 #### DB-004: Initial version record exists
+
 ```sql
 SELECT document_id, document_name, version, status, effective_date
 FROM document_versions
@@ -140,6 +150,7 @@ WHERE document_id = 'audit-disclaimer' AND version = '1.0';
 ```
 
 **Expected Result:**
+
 - 1 row returned
 - document_name = 'Audit Disclaimer'
 - version = '1.0'
@@ -149,6 +160,7 @@ WHERE document_id = 'audit-disclaimer' AND version = '1.0';
 **Pass Criteria:** Initial record exists and is published
 
 #### DB-005: Foreign key constraints enforced
+
 ```sql
 -- Should fail with FK violation
 INSERT INTO document_acceptances (user_id, document_id, version, acceptance_method, acceptance_timestamp)
@@ -160,6 +172,7 @@ VALUES (999999, 'audit-disclaimer', '1.0', 'click_through', NOW());
 **Pass Criteria:** FK constraint prevents invalid user_id
 
 #### DB-006: NOT NULL constraints enforced
+
 ```sql
 -- Should fail with NOT NULL violation
 INSERT INTO document_versions (document_id, version, content, content_checksum, effective_date)
@@ -177,6 +190,7 @@ VALUES ('test-doc', NULL, 'content', 'checksum', NOW());
 ### Test Suite 3: Document Version API
 
 **Test Environment Setup:**
+
 ```bash
 # Set base URL
 BASE_URL="http://staging.halogate.io"
@@ -189,11 +203,13 @@ TOKEN=$(curl -s -X POST $BASE_URL/api/login \
 ```
 
 #### API-001: GET /api/document-versions/:documentId/latest (Public)
+
 ```bash
 curl -s $BASE_URL/api/document-versions/audit-disclaimer/latest | jq .
 ```
 
 **Expected Response:**
+
 ```json
 {
   "id": 1,
@@ -211,16 +227,19 @@ curl -s $BASE_URL/api/document-versions/audit-disclaimer/latest | jq .
 ```
 
 **Pass Criteria:**
+
 - Status 200
 - Returns latest published version
 - All required fields present
 
 #### API-002: GET /api/document-versions/:documentId (Public)
+
 ```bash
 curl -s "$BASE_URL/api/document-versions/audit-disclaimer" | jq '.[] | {version, status}'
 ```
 
 **Expected Response:**
+
 ```json
 [
   {
@@ -231,11 +250,13 @@ curl -s "$BASE_URL/api/document-versions/audit-disclaimer" | jq '.[] | {version,
 ```
 
 **Pass Criteria:**
+
 - Status 200
 - Returns array of all versions
 - Ordered by effective_date DESC
 
 #### API-003: POST /api/document-acceptances (Authenticated)
+
 ```bash
 curl -s -X POST $BASE_URL/api/document-acceptances \
   -H "Authorization: Bearer $TOKEN" \
@@ -250,6 +271,7 @@ curl -s -X POST $BASE_URL/api/document-acceptances \
 ```
 
 **Expected Response:**
+
 ```json
 {
   "message": "Document acceptance recorded successfully",
@@ -266,18 +288,21 @@ curl -s -X POST $BASE_URL/api/document-acceptances \
 ```
 
 **Pass Criteria:**
+
 - Status 201
 - Acceptance recorded
 - IP address auto-captured
 - User agent auto-captured
 
 #### API-004: GET /api/document-acceptances/check/:userId/:documentId (Authenticated)
+
 ```bash
 curl -s "$BASE_URL/api/document-acceptances/check/123/audit-disclaimer" \
   -H "Authorization: Bearer $TOKEN" | jq .
 ```
 
 **Expected Response (Before Acceptance):**
+
 ```json
 {
   "requiresAcceptance": true,
@@ -287,6 +312,7 @@ curl -s "$BASE_URL/api/document-acceptances/check/123/audit-disclaimer" \
 ```
 
 **Expected Response (After Acceptance):**
+
 ```json
 {
   "requiresAcceptance": false,
@@ -297,17 +323,20 @@ curl -s "$BASE_URL/api/document-acceptances/check/123/audit-disclaimer" \
 ```
 
 **Pass Criteria:**
+
 - Status 200
 - Correct acceptance status returned
 - lastAcceptanceDate present after acceptance
 
 #### API-005: GET /api/document-acceptances/user/:userId (Authenticated)
+
 ```bash
 curl -s "$BASE_URL/api/document-acceptances/user/123" \
   -H "Authorization: Bearer $TOKEN" | jq .
 ```
 
 **Expected Response:**
+
 ```json
 [
   {
@@ -321,17 +350,20 @@ curl -s "$BASE_URL/api/document-acceptances/user/123" \
 ```
 
 **Pass Criteria:**
+
 - Status 200
 - Returns array of all user acceptances
 - Ordered by timestamp DESC
 
 #### API-006: GET /api/document-acceptance-certificate/:acceptanceId (Authenticated)
+
 ```bash
 curl -s "$BASE_URL/api/document-acceptance-certificate/1" \
   -H "Authorization: Bearer $TOKEN" | jq .
 ```
 
 **Expected Response:**
+
 ```json
 {
   "certificateId": "CERT-1-...",
@@ -343,6 +375,7 @@ curl -s "$BASE_URL/api/document-acceptance-certificate/1" \
 ```
 
 **Pass Criteria:**
+
 - Status 200
 - Certificate data complete
 - Unique certificate ID generated
@@ -350,6 +383,7 @@ curl -s "$BASE_URL/api/document-acceptance-certificate/1" \
 ### Test Suite 4: Error Handling
 
 #### API-007: Authentication required
+
 ```bash
 # Should fail without token
 curl -i -X POST $BASE_URL/api/document-acceptances \
@@ -362,6 +396,7 @@ curl -i -X POST $BASE_URL/api/document-acceptances \
 **Pass Criteria:** API rejects unauthenticated requests
 
 #### API-008: Invalid document ID
+
 ```bash
 curl -s "$BASE_URL/api/document-versions/nonexistent-doc/latest" | jq .
 ```
@@ -377,12 +412,15 @@ curl -s "$BASE_URL/api/document-versions/nonexistent-doc/latest" | jq .
 ### Test Suite 5: Audit Disclaimer Modal
 
 #### UI-001: Modal appears on first visit
+
 **Steps:**
+
 1. Clear browser cookies and local storage
 2. Log in as `test-user-basic@halogate.io`
 3. Navigate to `/audit-center`
 
 **Expected Result:**
+
 - ✓ Disclaimer modal appears immediately
 - ✓ Modal blocks access to content behind it
 - ✓ Modal cannot be dismissed without accepting
@@ -391,7 +429,9 @@ curl -s "$BASE_URL/api/document-versions/nonexistent-doc/latest" | jq .
 **Pass Criteria:** Modal blocks access successfully
 
 #### UI-002: Modal content displays correctly
+
 **Verify:**
+
 - [ ] Title: "Audit Preparation Tools Disclaimer"
 - [ ] 4 sections visible:
   1. No Audit Guarantee
@@ -405,12 +445,15 @@ curl -s "$BASE_URL/api/document-versions/nonexistent-doc/latest" | jq .
 **Pass Criteria:** All content renders correctly
 
 #### UI-003: Checkbox validation
+
 **Steps:**
+
 1. Try clicking "Accept & Continue" without checking boxes
 2. Check only 1-3 checkboxes
 3. Check all 4 checkboxes
 
 **Expected Result:**
+
 - ✓ Button remains disabled until all boxes checked
 - ✓ Button becomes enabled after all boxes checked
 - ✓ Visual feedback when boxes are checked
@@ -418,11 +461,14 @@ curl -s "$BASE_URL/api/document-versions/nonexistent-doc/latest" | jq .
 **Pass Criteria:** Validation prevents acceptance without all checkboxes
 
 #### UI-004: Accept button behavior
+
 **Steps:**
+
 1. Check all 4 checkboxes
 2. Click "Accept & Continue"
 
 **Expected Result:**
+
 - ✓ API call to `/api/document-acceptances` succeeds
 - ✓ Modal closes smoothly
 - ✓ Audit center content becomes accessible
@@ -431,10 +477,13 @@ curl -s "$BASE_URL/api/document-versions/nonexistent-doc/latest" | jq .
 **Pass Criteria:** Acceptance flow completes successfully
 
 #### UI-005: Decline button behavior
+
 **Steps:**
+
 1. Click "Decline" button
 
 **Expected Result:**
+
 - ✓ Modal closes
 - ✓ User is redirected away from audit page
 - ✓ No acceptance recorded in database
@@ -443,13 +492,16 @@ curl -s "$BASE_URL/api/document-versions/nonexistent-doc/latest" | jq .
 **Pass Criteria:** Decline flow works correctly
 
 #### UI-006: Persistence after acceptance
+
 **Steps:**
+
 1. Accept disclaimer
 2. Refresh the page
 3. Navigate to another audit page
 4. Return to `/audit-center`
 
 **Expected Result:**
+
 - ✓ Modal does NOT appear again on refresh
 - ✓ Modal does NOT appear on other audit pages
 - ✓ Access to audit features remains granted
@@ -460,7 +512,9 @@ curl -s "$BASE_URL/api/document-versions/nonexistent-doc/latest" | jq .
 ### Test Suite 6: Protected Routes
 
 #### UI-007: All 8 routes protected
+
 **Test each route:**
+
 1. `/audit-center`
 2. `/audit-preparation`
 3. `/auditor-workspace`
@@ -471,6 +525,7 @@ curl -s "$BASE_URL/api/document-versions/nonexistent-doc/latest" | jq .
 8. `/blockchain-audit-readiness`
 
 **For each route:**
+
 - [ ] Navigate as new user (no prior acceptance)
 - [ ] Verify modal appears
 - [ ] Accept disclaimer
@@ -479,7 +534,9 @@ curl -s "$BASE_URL/api/document-versions/nonexistent-doc/latest" | jq .
 **Pass Criteria:** All 8 routes correctly protected
 
 #### UI-008: Non-audit routes unaffected
+
 **Test these routes do NOT show modal:**
+
 - `/` (Landing)
 - `/dashboard`
 - `/policies`
@@ -495,8 +552,10 @@ curl -s "$BASE_URL/api/document-versions/nonexistent-doc/latest" | jq .
 ### Test Suite 7: Cross-Browser Testing
 
 #### Browser-001: Chrome/Edge (Chromium)
+
 **Version:** Latest stable
 **Tests:**
+
 - [ ] Modal displays correctly
 - [ ] Checkboxes functional
 - [ ] Accept button works
@@ -504,8 +563,10 @@ curl -s "$BASE_URL/api/document-versions/nonexistent-doc/latest" | jq .
 - [ ] No console errors
 
 #### Browser-002: Firefox
+
 **Version:** Latest stable
 **Tests:**
+
 - [ ] Modal displays correctly
 - [ ] Checkboxes functional
 - [ ] Accept button works
@@ -513,8 +574,10 @@ curl -s "$BASE_URL/api/document-versions/nonexistent-doc/latest" | jq .
 - [ ] No console errors
 
 #### Browser-003: Safari (macOS)
+
 **Version:** Latest stable
 **Tests:**
+
 - [ ] Modal displays correctly
 - [ ] Checkboxes functional
 - [ ] Accept button works
@@ -522,8 +585,10 @@ curl -s "$BASE_URL/api/document-versions/nonexistent-doc/latest" | jq .
 - [ ] No console errors
 
 #### Browser-004: Safari (iOS)
+
 **Device:** iPhone 12+
 **Tests:**
+
 - [ ] Modal is responsive
 - [ ] Checkboxes tappable
 - [ ] Scrolling works
@@ -531,8 +596,10 @@ curl -s "$BASE_URL/api/document-versions/nonexistent-doc/latest" | jq .
 - [ ] Text is readable
 
 #### Browser-005: Chrome (Android)
+
 **Device:** Samsung Galaxy S21+
 **Tests:**
+
 - [ ] Modal is responsive
 - [ ] Checkboxes tappable
 - [ ] Scrolling works
@@ -546,21 +613,26 @@ curl -s "$BASE_URL/api/document-versions/nonexistent-doc/latest" | jq .
 ### Test Suite 8: Performance Metrics
 
 #### Perf-001: Modal render time
+
 **Test:** Measure time from route access to modal fully rendered
 
 **Acceptance Criteria:**
+
 - ✓ Modal appears within 1 second
 - ✓ No layout shift
 - ✓ Smooth animation
 
 #### Perf-002: API response time
+
 **Test:** Measure `/api/document-acceptances` response time
 
 **Acceptance Criteria:**
+
 - ✓ POST request completes in < 500ms (p95)
 - ✓ GET requests complete in < 300ms (p95)
 
 #### Perf-003: Database query performance
+
 ```sql
 EXPLAIN ANALYZE
 SELECT * FROM document_acceptances
@@ -570,13 +642,16 @@ LIMIT 1;
 ```
 
 **Acceptance Criteria:**
+
 - ✓ Query uses index scan (not seq scan)
 - ✓ Execution time < 10ms
 
 #### Perf-004: Page load impact
+
 **Test:** Compare audit page load time before/after guard implementation
 
 **Acceptance Criteria:**
+
 - ✓ Load time increase < 200ms
 - ✓ No blocking JavaScript
 
@@ -587,7 +662,9 @@ LIMIT 1;
 ### Test Suite 9: Security Verification
 
 #### Sec-001: SQL injection protection
+
 **Test:** Attempt SQL injection in document_id parameter
+
 ```bash
 curl -s "$BASE_URL/api/document-versions/audit-disclaimer' OR '1'='1/latest"
 ```
@@ -597,7 +674,9 @@ curl -s "$BASE_URL/api/document-versions/audit-disclaimer' OR '1'='1/latest"
 **Pass Criteria:** No SQL injection possible
 
 #### Sec-002: XSS protection
+
 **Test:** Attempt XSS in acceptance_context field
+
 ```bash
 curl -X POST $BASE_URL/api/document-acceptances \
   -H "Authorization: Bearer $TOKEN" \
@@ -609,7 +688,9 @@ curl -X POST $BASE_URL/api/document-acceptances \
 **Pass Criteria:** XSS prevented
 
 #### Sec-003: Authentication bypass attempt
+
 **Test:** Try accessing protected endpoints without token
+
 ```bash
 curl -i $BASE_URL/api/document-acceptances/user/123
 ```
@@ -619,7 +700,9 @@ curl -i $BASE_URL/api/document-acceptances/user/123
 **Pass Criteria:** Authentication cannot be bypassed
 
 #### Sec-004: Authorization check
+
 **Test:** User A tries to access User B's acceptances
+
 ```bash
 # Login as user 123
 TOKEN_A=$(...)
@@ -634,6 +717,7 @@ curl -s "$BASE_URL/api/document-acceptances/user/456" \
 **Pass Criteria:** Users cannot access others' data
 
 #### Sec-005: CSRF protection
+
 **Test:** Verify CSRF token required for state-changing operations
 
 **Pass Criteria:** CSRF protection in place
@@ -645,8 +729,10 @@ curl -s "$BASE_URL/api/document-acceptances/user/456" \
 ### Test Suite 10: UAT Scenarios
 
 #### UAT-001: New user onboarding
+
 **Persona:** Sarah, new compliance officer
 **Scenario:**
+
 1. Sarah receives login credentials
 2. Logs in for first time
 3. Tries to access audit tools
@@ -656,14 +742,17 @@ curl -s "$BASE_URL/api/document-acceptances/user/456" \
 7. Successfully accesses audit tools
 
 **Success Criteria:**
+
 - [ ] Process is intuitive
 - [ ] Disclaimer is clear
 - [ ] No confusion about what's being accepted
 - [ ] Can complete in < 3 minutes
 
 #### UAT-002: Returning user
+
 **Persona:** John, experienced auditor
 **Scenario:**
+
 1. John has already accepted disclaimer
 2. Logs in
 3. Navigates to audit tools
@@ -671,12 +760,15 @@ curl -s "$BASE_URL/api/document-acceptances/user/456" \
 5. Works normally
 
 **Success Criteria:**
+
 - [ ] No interruption to workflow
 - [ ] Previous acceptance respected
 
 #### UAT-003: Declined disclaimer
+
 **Persona:** Mike, curious visitor
 **Scenario:**
+
 1. Mike clicks on audit tools
 2. Sees disclaimer
 3. Reads it and decides not to accept
@@ -684,6 +776,7 @@ curl -s "$BASE_URL/api/document-acceptances/user/456" \
 5. Is redirected with explanation
 
 **Success Criteria:**
+
 - [ ] Clear explanation of why access was denied
 - [ ] Alternative actions suggested
 - [ ] No error or broken experience
@@ -695,7 +788,9 @@ curl -s "$BASE_URL/api/document-acceptances/user/456" \
 ### Test Suite 11: Existing Functionality
 
 #### Reg-001: Non-audit features unaffected
+
 **Test:** Verify these features still work:
+
 - [ ] User login/logout
 - [ ] Policy management
 - [ ] Training modules
@@ -706,6 +801,7 @@ curl -s "$BASE_URL/api/document-acceptances/user/456" \
 **Pass Criteria:** No regression in existing features
 
 #### Reg-002: Database performance
+
 **Test:** Measure query performance for existing queries
 
 **Pass Criteria:** No performance degradation
@@ -717,24 +813,28 @@ curl -s "$BASE_URL/api/document-acceptances/user/456" \
 ### Deployment Approval Checklist
 
 **Database:**
+
 - [ ] All tables created successfully
 - [ ] All indexes performing well
 - [ ] Initial data seeded correctly
 - [ ] Rollback tested and working
 
 **API:**
+
 - [ ] All 10 endpoints tested
 - [ ] Authentication working
 - [ ] Error handling appropriate
 - [ ] Performance acceptable
 
 **Frontend:**
+
 - [ ] All 8 routes protected
 - [ ] Modal displays correctly
 - [ ] Acceptance flow works
 - [ ] Persistence working
 
 **Cross-Browser:**
+
 - [ ] Chrome/Edge tested
 - [ ] Firefox tested
 - [ ] Safari (macOS) tested
@@ -742,37 +842,41 @@ curl -s "$BASE_URL/api/document-acceptances/user/456" \
 - [ ] Mobile (Android) tested
 
 **Security:**
+
 - [ ] SQL injection protected
 - [ ] XSS protected
 - [ ] Authentication enforced
 - [ ] Authorization enforced
 
 **Performance:**
+
 - [ ] Modal renders quickly
 - [ ] API responses fast
 - [ ] Database queries optimized
 - [ ] No page load impact
 
 **UAT:**
+
 - [ ] New user flow smooth
 - [ ] Returning user uninterrupted
 - [ ] Decline flow clear
 - [ ] Legal team approved
 
 **Regression:**
+
 - [ ] Existing features working
 - [ ] No performance degradation
 - [ ] No broken functionality
 
 ### Final Sign-Off
 
-**QA Lead:** _________________ Date: _______
+**QA Lead:** ********\_******** Date: **\_\_\_**
 
-**Engineering Lead:** _________________ Date: _______
+**Engineering Lead:** ********\_******** Date: **\_\_\_**
 
-**Legal Counsel:** _________________ Date: _______
+**Legal Counsel:** ********\_******** Date: **\_\_\_**
 
-**Product Owner:** _________________ Date: _______
+**Product Owner:** ********\_******** Date: **\_\_\_**
 
 ---
 
@@ -789,6 +893,7 @@ curl -s "$BASE_URL/api/document-acceptances/user/456" \
 **Build:** Commit hash
 
 ### Summary
+
 - Total Tests: X
 - Passed: X
 - Failed: X
@@ -796,16 +901,19 @@ curl -s "$BASE_URL/api/document-acceptances/user/456" \
 - Pass Rate: X%
 
 ### Failed Tests
-| Test ID | Description | Failure Reason | Priority |
-|---------|-------------|----------------|----------|
-| API-003 | POST acceptance | 500 error | High |
+
+| Test ID | Description     | Failure Reason | Priority |
+| ------- | --------------- | -------------- | -------- |
+| API-003 | POST acceptance | 500 error      | High     |
 
 ### Blockers
-| Issue ID | Description | Impact | Assigned To |
-|----------|-------------|--------|-------------|
-| BUG-123 | Modal not appearing | Blocks all testing | Frontend Team |
+
+| Issue ID | Description         | Impact             | Assigned To   |
+| -------- | ------------------- | ------------------ | ------------- |
+| BUG-123  | Modal not appearing | Blocks all testing | Frontend Team |
 
 ### Recommendations
+
 - Issue 1: Fix XYZ before production
 - Issue 2: Monitor ABC metric after deployment
 ```
@@ -815,6 +923,7 @@ curl -s "$BASE_URL/api/document-acceptances/user/456" \
 ## Appendix: Test Data
 
 ### Sample Users
+
 ```json
 {
   "basic_user": {
@@ -836,6 +945,7 @@ curl -s "$BASE_URL/api/document-acceptances/user/456" \
 ```
 
 ### Sample API Payloads
+
 ```json
 {
   "acceptance": {

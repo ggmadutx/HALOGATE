@@ -24,14 +24,14 @@
  * - server/auth/cognitoAuthService.ts - Cognito service
  */
 
-import { Request, Response, NextFunction } from 'express';
-import { getCognitoAuthService } from './cognitoAuthService';
-import { logger } from '../logger';
-import { hashIp } from '../utils/logSanitizer';
-import crypto from 'crypto';
-import { db } from '../db';
-import { userSessions, users } from '@shared/schema';
-import { eq, and, gt } from 'drizzle-orm';
+import { Request, Response, NextFunction } from "express";
+import { getCognitoAuthService } from "./cognitoAuthService";
+import { logger } from "../logger";
+import { hashIp } from "../utils/logSanitizer";
+import crypto from "crypto";
+import { db } from "../db";
+import { userSessions, users } from "@shared/schema";
+import { eq, and, gt } from "drizzle-orm";
 
 /**
  * Extract JWT token from request
@@ -39,7 +39,7 @@ import { eq, and, gt } from 'drizzle-orm';
 function extractToken(req: Request): string | null {
   // 1. Check Authorization header (preferred)
   const authHeader = req.headers.authorization;
-  if (authHeader && authHeader.startsWith('Bearer ')) {
+  if (authHeader && authHeader.startsWith("Bearer ")) {
     return authHeader.substring(7);
   }
 
@@ -49,8 +49,8 @@ function extractToken(req: Request): string | null {
   }
 
   // 3. Check query parameter (fallback, not recommended for security)
-  if (req.query.access_token && typeof req.query.access_token === 'string') {
-    logger.warn('[CognitoMiddleware] Token passed via query parameter - not recommended', {
+  if (req.query.access_token && typeof req.query.access_token === "string") {
+    logger.warn("[CognitoMiddleware] Token passed via query parameter - not recommended", {
       path: req.path,
       ipHash: hashIp(req.ip),
     });
@@ -71,7 +71,7 @@ async function validateSessionToken(token: string): Promise<{
   role?: string;
 } | null> {
   try {
-    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
 
     const [session] = await db
       .select()
@@ -80,8 +80,8 @@ async function validateSessionToken(token: string): Promise<{
         and(
           eq(userSessions.sessionTokenHash, tokenHash),
           eq(userSessions.isActive, true),
-          gt(userSessions.expiresAt, new Date())
-        )
+          gt(userSessions.expiresAt, new Date()),
+        ),
       )
       .limit(1);
 
@@ -89,15 +89,12 @@ async function validateSessionToken(token: string): Promise<{
       return null;
     }
 
-    await db.update(userSessions)
+    await db
+      .update(userSessions)
       .set({ lastActivityAt: new Date() })
       .where(eq(userSessions.id, session.id));
 
-    const [user] = await db
-      .select()
-      .from(users)
-      .where(eq(users.id, session.userId))
-      .limit(1);
+    const [user] = await db.select().from(users).where(eq(users.id, session.userId)).limit(1);
 
     if (!user) {
       return null;
@@ -110,7 +107,7 @@ async function validateSessionToken(token: string): Promise<{
       role: user.role || undefined,
     };
   } catch (error: any) {
-    logger.warn('[CognitoMiddleware] Session token validation error', {
+    logger.warn("[CognitoMiddleware] Session token validation error", {
       error: error.message,
     });
     return null;
@@ -143,14 +140,14 @@ export async function isAuthenticated(req: Request, res: Response, next: NextFun
     const token = extractToken(req);
 
     if (!token) {
-      logger.warn('[CognitoMiddleware] No token provided', {
+      logger.warn("[CognitoMiddleware] No token provided", {
         path: req.path,
         ipHash: hashIp(req.ip),
-        userAgent: req.headers['user-agent'],
+        userAgent: req.headers["user-agent"],
       });
       return res.status(401).json({
-        error: 'Authentication required',
-        message: 'No access token provided',
+        error: "Authentication required",
+        message: "No access token provided",
       });
     }
 
@@ -163,14 +160,14 @@ export async function isAuthenticated(req: Request, res: Response, next: NextFun
         const user = {
           id: payload.sub,
           email: payload.email || payload.username,
-          orgProfileId: payload['custom:orgProfileId'],
-          role: payload['custom:role'],
+          orgProfileId: payload["custom:orgProfileId"],
+          role: payload["custom:role"],
           tokenPayload: payload,
         };
 
         req.user = user;
 
-        logger.info('[CognitoMiddleware] User authenticated via Cognito JWT', {
+        logger.info("[CognitoMiddleware] User authenticated via Cognito JWT", {
           userId: user.id,
           email: user.email,
           orgProfileId: user.orgProfileId,
@@ -179,7 +176,7 @@ export async function isAuthenticated(req: Request, res: Response, next: NextFun
 
         return next();
       } catch (jwtError: any) {
-        logger.debug('[CognitoMiddleware] Cognito JWT verification failed, trying session token', {
+        logger.debug("[CognitoMiddleware] Cognito JWT verification failed, trying session token", {
           path: req.path,
         });
       }
@@ -190,7 +187,7 @@ export async function isAuthenticated(req: Request, res: Response, next: NextFun
     if (sessionUser) {
       req.user = sessionUser;
 
-      logger.info('[CognitoMiddleware] User authenticated via session token', {
+      logger.info("[CognitoMiddleware] User authenticated via session token", {
         userId: sessionUser.id,
         email: sessionUser.email,
         path: req.path,
@@ -200,29 +197,29 @@ export async function isAuthenticated(req: Request, res: Response, next: NextFun
     }
 
     return res.status(401).json({
-      error: 'Invalid token',
-      message: 'Access token is invalid or malformed',
-      code: 'INVALID_TOKEN',
+      error: "Invalid token",
+      message: "Access token is invalid or malformed",
+      code: "INVALID_TOKEN",
     });
   } catch (error: any) {
-    logger.error('[CognitoMiddleware] Authentication failed', {
+    logger.error("[CognitoMiddleware] Authentication failed", {
       path: req.path,
       error: error.message,
       ipHash: hashIp(req.ip),
     });
 
-    if (error.message?.includes('expired') || error.name === 'TokenExpiredError') {
+    if (error.message?.includes("expired") || error.name === "TokenExpiredError") {
       return res.status(401).json({
-        error: 'Token expired',
-        message: 'Access token has expired. Please refresh your token.',
-        code: 'TOKEN_EXPIRED',
+        error: "Token expired",
+        message: "Access token has expired. Please refresh your token.",
+        code: "TOKEN_EXPIRED",
       });
     }
 
     return res.status(401).json({
-      error: 'Invalid token',
-      message: 'Access token is invalid or malformed',
-      code: 'INVALID_TOKEN',
+      error: "Invalid token",
+      message: "Access token is invalid or malformed",
+      code: "INVALID_TOKEN",
     });
   }
 }
@@ -264,8 +261,8 @@ export async function optionalAuth(req: Request, res: Response, next: NextFuncti
         req.user = {
           id: payload.sub,
           email: payload.email || payload.username,
-          orgProfileId: payload['custom:orgProfileId'],
-          role: payload['custom:role'],
+          orgProfileId: payload["custom:orgProfileId"],
+          role: payload["custom:role"],
           tokenPayload: payload,
         };
         authenticated = true;
@@ -283,13 +280,13 @@ export async function optionalAuth(req: Request, res: Response, next: NextFuncti
     }
 
     if (authenticated) {
-      logger.info('[CognitoMiddleware] Optional auth succeeded', {
+      logger.info("[CognitoMiddleware] Optional auth succeeded", {
         userId: req.user!.id,
         path: req.path,
       });
     }
   } catch (error: any) {
-    logger.warn('[CognitoMiddleware] Optional auth failed, continuing as anonymous', {
+    logger.warn("[CognitoMiddleware] Optional auth failed, continuing as anonymous", {
       path: req.path,
       error: error.message,
     });
@@ -309,7 +306,7 @@ export const requireCognitoAuth = isAuthenticated;
 export async function requireEmailVerified(req: Request, res: Response, next: NextFunction) {
   if (!req.user) {
     return res.status(401).json({
-      error: 'Authentication required',
+      error: "Authentication required",
     });
   }
 
@@ -318,25 +315,25 @@ export async function requireEmailVerified(req: Request, res: Response, next: Ne
     const token = extractToken(req);
 
     if (!token) {
-      return res.status(401).json({ error: 'No token provided' });
+      return res.status(401).json({ error: "No token provided" });
     }
 
     const user = await cognitoAuth.getUserFromToken(token);
 
     if (!user.emailVerified) {
       return res.status(403).json({
-        error: 'Email verification required',
-        message: 'Please verify your email address before accessing this resource.',
-        code: 'EMAIL_NOT_VERIFIED',
+        error: "Email verification required",
+        message: "Please verify your email address before accessing this resource.",
+        code: "EMAIL_NOT_VERIFIED",
       });
     }
 
     next();
   } catch (error: any) {
-    logger.error('[CognitoMiddleware] Email verification check failed', {
+    logger.error("[CognitoMiddleware] Email verification check failed", {
       error: error.message,
     });
-    return res.status(500).json({ error: 'Email verification check failed' });
+    return res.status(500).json({ error: "Email verification check failed" });
   }
 }
 

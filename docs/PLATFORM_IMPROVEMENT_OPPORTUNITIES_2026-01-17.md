@@ -12,6 +12,7 @@
 With **100% operational gap closure** achieved (47 of 47 gaps resolved), the platform is production-ready and fully compliant with SOC 2, ISO 27001, and GDPR requirements.
 
 This document identifies **opportunities for continued improvement** across five categories:
+
 1. Test Infrastructure (4 items)
 2. Performance Optimization (3 items)
 3. User Experience Enhancements (5 items)
@@ -31,6 +32,7 @@ This document identifies **opportunities for continued improvement** across five
 **Description**: Test cleanup functions fail due to foreign key constraints
 
 **Failing Tests**:
+
 ```
 ❌ ai-deployment.test.ts (2 failures)
    - Error: Cannot delete users - foreign key constraint "access_review_certifications_user_id_fkey"
@@ -46,31 +48,28 @@ This document identifies **opportunities for continued improvement** across five
 **Root Cause**: Cleanup order doesn't respect foreign key dependencies
 
 **Recommended Fix**:
+
 ```typescript
 // Update cleanup order in test files
 async function cleanupTestData() {
   // 1. Delete child records first
-  await db.delete(accessReviewCertifications)
+  await db
+    .delete(accessReviewCertifications)
     .where(eq(accessReviewCertifications.userId, TEST_USER_ID));
 
-  await db.delete(aiGenerationHistory)
-    .where(eq(aiGenerationHistory.userId, TEST_USER_ID));
+  await db.delete(aiGenerationHistory).where(eq(aiGenerationHistory.userId, TEST_USER_ID));
 
   // 2. Delete feedback
-  await db.delete(aiContentFeedback)
-    .where(eq(aiContentFeedback.userId, TEST_USER_ID));
+  await db.delete(aiContentFeedback).where(eq(aiContentFeedback.userId, TEST_USER_ID));
 
   // 3. Delete templates
-  await db.delete(aiPromptTemplates)
-    .where(eq(aiPromptTemplates.orgProfileId, TEST_ORG_ID));
+  await db.delete(aiPromptTemplates).where(eq(aiPromptTemplates.orgProfileId, TEST_ORG_ID));
 
   // 4. Delete users (now safe)
-  await db.delete(users)
-    .where(eq(users.id, TEST_USER_ID));
+  await db.delete(users).where(eq(users.id, TEST_USER_ID));
 
   // 5. Delete orgs (now safe)
-  await db.delete(orgProfiles)
-    .where(eq(orgProfiles.id, TEST_ORG_ID));
+  await db.delete(orgProfiles).where(eq(orgProfiles.id, TEST_ORG_ID));
 }
 ```
 
@@ -88,6 +87,7 @@ async function cleanupTestData() {
 **Root Cause**: Test creates 1000+ generation records which takes >10s
 
 **Recommended Fix**:
+
 ```typescript
 // Option 1: Increase timeout for this specific test
 it("should validate adequate sample size (1000+)", async () => {
@@ -98,7 +98,7 @@ it("should validate adequate sample size (1000+)", async () => {
 it("should validate adequate sample size (1000+)", async () => {
   // Create just a few records
   // Mock the metrics calculation to return sample size
-  vi.spyOn(metricsService, 'getMetrics').mockResolvedValue({
+  vi.spyOn(metricsService, "getMetrics").mockResolvedValue({
     sampleSize: 1200,
     // ... other metrics
   });
@@ -117,6 +117,7 @@ it("should validate adequate sample size (1000+)", async () => {
 **Description**: Entire AI deployment test suite is skipped
 
 **Current Status**:
+
 ```
 ↓ should have ai_prompt_templates table
 ↓ should have ai_generation_history table
@@ -127,6 +128,7 @@ it("should validate adequate sample size (1000+)", async () => {
 **Reason**: Tests were likely skipped during development or temporarily disabled
 
 **Recommended Action**:
+
 - Review why tests were skipped
 - Re-enable tests if infrastructure is ready
 - Remove `.skip` or `skip()` calls
@@ -144,12 +146,14 @@ it("should validate adequate sample size (1000+)", async () => {
 **Recommendation**: Add tests for newly implemented features:
 
 **Missing Test Coverage**:
+
 1. ✅ PolicyDraftEditor component (NEW - needs E2E tests)
 2. ✅ Policy revision workflow (needs integration tests)
 3. ✅ Revision draft creation flow (needs tests)
 4. ✅ Version increment logic (needs unit tests)
 
 **Recommended Tests**:
+
 ```typescript
 // client/src/pages/__tests__/PolicyDraftEditor.test.tsx
 describe("PolicyDraftEditor", () => {
@@ -198,6 +202,7 @@ describe("Policy Revision Workflow", () => {
 **Description**: Some queries may benefit from additional compound indexes
 
 **Current State**:
+
 - 142 tables have multi-tenant orgProfileId indexes ✅
 - Most foreign keys have indexes ✅
 - Some compound queries could be faster
@@ -236,6 +241,7 @@ ON policy_version_history(policy_id, created_at DESC);
 **Current State**: Most pages use lazy loading ✅
 
 **Opportunities**:
+
 ```typescript
 // client/src/App.tsx - Add lazy loading for heavy components
 const MarkdownRenderer = lazy(() => import("@/components/MarkdownRenderer"));
@@ -258,6 +264,7 @@ const RichTextEditor = lazy(() => import("@/components/RichTextEditor"));
 **Description**: Frontend bundle could be analyzed for optimization opportunities
 
 **Recommended Tools**:
+
 ```bash
 # Install bundle analyzer
 npm install --save-dev vite-plugin-visualizer
@@ -281,6 +288,7 @@ npm run build
 ```
 
 **Targets**:
+
 - Look for large dependencies that could be replaced
 - Check for duplicate code
 - Identify heavy components
@@ -299,6 +307,7 @@ npm run build
 **Current State**: User must manually click "Save" button
 
 **Enhancement**:
+
 ```typescript
 // client/src/pages/PolicyDraftEditor.tsx
 useEffect(() => {
@@ -337,6 +346,7 @@ useEffect(() => {
 **Current State**: Side-by-side view shows full content
 
 **Enhancement**:
+
 ```typescript
 // Use a diff library like react-diff-viewer
 import ReactDiffViewer from 'react-diff-viewer-continued';
@@ -362,6 +372,7 @@ import ReactDiffViewer from 'react-diff-viewer-continued';
 **Current State**: Single author workflow
 
 **Enhancement**:
+
 ```typescript
 // Add comments schema
 export const policyDraftComments = pgTable("policy_draft_comments", {
@@ -393,6 +404,7 @@ export const policyDraftComments = pgTable("policy_draft_comments", {
 **Current State**: Only compare draft vs. current version
 
 **Enhancement**:
+
 ```typescript
 // client/src/pages/PolicyVersionComparison.tsx
 export default function PolicyVersionComparison() {
@@ -422,6 +434,7 @@ export default function PolicyVersionComparison() {
 **Description**: Add keyboard shortcuts for common actions
 
 **Enhancement**:
+
 ```typescript
 // Add keyboard shortcut library
 import { useHotkeys } from 'react-hotkeys-hook';
@@ -459,6 +472,7 @@ useHotkeys('mod+shift+p', () => setActiveTab('preview'), []);
 **Location**: `server/routes.ts:29701`
 
 **Code**:
+
 ```typescript
 findingsCount: 0, // TODO: Calculate from findings table
 ```
@@ -466,6 +480,7 @@ findingsCount: 0, // TODO: Calculate from findings table
 **Issue**: Findings count is hardcoded to 0 instead of calculated
 
 **Fix**:
+
 ```typescript
 // Calculate findings count from parsedFindings table
 const [findingsResult] = await db.select({
@@ -489,6 +504,7 @@ findingsCount: findingsResult?.count || 0,
 **Location**: `server/routes.ts:6825`
 
 **Code**:
+
 ```typescript
 nationalIdentification: {
   nationalIdentifier: "XXX-XX-1234", // Test data
@@ -511,11 +527,13 @@ nationalIdentification: {
 **Description**: Remove unused imports, commented code, old route files
 
 **Files to Check**:
+
 - `server/routes.ts.bak` - Backup file (can be deleted)
 - Unused imports throughout codebase
 - Commented-out code blocks
 
 **Tool**:
+
 ```bash
 # Use ESLint to find unused vars
 npx eslint . --ext .ts,.tsx --rule 'no-unused-vars: error'
@@ -538,6 +556,7 @@ grep -r "\/\/" server/ | wc -l  # Count comments
 **Current State**: Anyone can publish a revision draft
 
 **Enhancement**:
+
 ```typescript
 // Add approval schema
 export const policyDraftApprovals = pgTable("policy_draft_approvals", {
@@ -567,6 +586,7 @@ export const policyDraftApprovals = pgTable("policy_draft_approvals", {
 **Current State**: Only minor version increments (1.0 → 1.1)
 
 **Enhancement**:
+
 ```typescript
 // Add version type to draft
 export const policyDrafts = pgTable("policy_drafts", {
@@ -595,6 +615,7 @@ if (draft.versionType === "major") {
 **Description**: Create policies from previous versions (use old version as template)
 
 **Enhancement**:
+
 ```tsx
 // In PolicyDetail page
 <Button onClick={() => createDraftFromVersion(selectedVersion)}>
@@ -615,6 +636,7 @@ if (draft.versionType === "major") {
 **Current State**: PolicyWorkspace has selection UI but limited bulk actions
 
 **Enhancement**:
+
 ```typescript
 // Add bulk operations
 const bulkOperations = {
@@ -645,14 +667,18 @@ const bulkOperations = {
 **Current State**: Filter by title, status, framework
 
 **Enhancement**:
+
 ```typescript
 // Add full-text search
-const searchResults = await db.select()
+const searchResults = await db
+  .select()
   .from(policies)
-  .where(and(
-    eq(policies.orgProfileId, orgProfileId),
-    sql`to_tsvector('english', ${policies.content}) @@ plainto_tsquery('english', ${searchQuery})`
-  ));
+  .where(
+    and(
+      eq(policies.orgProfileId, orgProfileId),
+      sql`to_tsvector('english', ${policies.content}) @@ plainto_tsquery('english', ${searchQuery})`,
+    ),
+  );
 
 // Add search ranking
 // Highlight matching text
@@ -666,40 +692,42 @@ const searchResults = await db.select()
 
 ## Summary Matrix
 
-| Category | Item | Effort | Priority | Impact |
-|----------|------|--------|----------|--------|
-| **Test Infrastructure** | | | | |
-| 1.1 | Test cleanup FK violations | 1h | MEDIUM | Test stability |
-| 1.2 | Test timeout fix | 30m | LOW | Test speed |
-| 1.3 | Re-enable skipped tests | 2-3h | MEDIUM | Test coverage |
-| 1.4 | Add revision workflow tests | 4-6h | HIGH | Quality assurance |
-| **Performance** | | | | |
-| 2.1 | Additional compound indexes | 2-3h | MEDIUM | Query speed |
-| 2.2 | Lazy loading components | 2h | LOW | Page load |
-| 2.3 | Bundle size analysis | 3-4h | LOW | Performance |
-| **User Experience** | | | | |
-| 3.1 | Draft auto-save | 2h | MEDIUM | UX quality |
-| 3.2 | Diff highlighting | 3h | LOW | Visual clarity |
-| 3.3 | Draft collaboration | 8-10h | LOW | Teamwork |
-| 3.4 | Version comparison tool | 4-5h | LOW | Advanced feature |
-| 3.5 | Keyboard shortcuts | 3h | LOW | Power users |
-| **Technical Debt** | | | | |
-| 4.1 | Findings count TODO | 30m | MEDIUM | Data accuracy |
-| 4.2 | Remove test data | 15m | LOW | Code cleanup |
-| 4.3 | Dead code removal | 2-3h | LOW | Codebase health |
-| **Features** | | | | |
-| 5.1 | Approval workflow | 12-15h | MEDIUM | SOC 2 Type II |
-| 5.2 | Major version control | 4-5h | LOW | Semantic versioning |
-| 5.3 | Template from version | 3h | LOW | Convenience |
-| 5.4 | Bulk operations | 6-8h | LOW | Efficiency |
-| 5.5 | Full-text search | 6-8h | MEDIUM | Usability |
+| Category                | Item                        | Effort | Priority | Impact              |
+| ----------------------- | --------------------------- | ------ | -------- | ------------------- |
+| **Test Infrastructure** |                             |        |          |                     |
+| 1.1                     | Test cleanup FK violations  | 1h     | MEDIUM   | Test stability      |
+| 1.2                     | Test timeout fix            | 30m    | LOW      | Test speed          |
+| 1.3                     | Re-enable skipped tests     | 2-3h   | MEDIUM   | Test coverage       |
+| 1.4                     | Add revision workflow tests | 4-6h   | HIGH     | Quality assurance   |
+| **Performance**         |                             |        |          |                     |
+| 2.1                     | Additional compound indexes | 2-3h   | MEDIUM   | Query speed         |
+| 2.2                     | Lazy loading components     | 2h     | LOW      | Page load           |
+| 2.3                     | Bundle size analysis        | 3-4h   | LOW      | Performance         |
+| **User Experience**     |                             |        |          |                     |
+| 3.1                     | Draft auto-save             | 2h     | MEDIUM   | UX quality          |
+| 3.2                     | Diff highlighting           | 3h     | LOW      | Visual clarity      |
+| 3.3                     | Draft collaboration         | 8-10h  | LOW      | Teamwork            |
+| 3.4                     | Version comparison tool     | 4-5h   | LOW      | Advanced feature    |
+| 3.5                     | Keyboard shortcuts          | 3h     | LOW      | Power users         |
+| **Technical Debt**      |                             |        |          |                     |
+| 4.1                     | Findings count TODO         | 30m    | MEDIUM   | Data accuracy       |
+| 4.2                     | Remove test data            | 15m    | LOW      | Code cleanup        |
+| 4.3                     | Dead code removal           | 2-3h   | LOW      | Codebase health     |
+| **Features**            |                             |        |          |                     |
+| 5.1                     | Approval workflow           | 12-15h | MEDIUM   | SOC 2 Type II       |
+| 5.2                     | Major version control       | 4-5h   | LOW      | Semantic versioning |
+| 5.3                     | Template from version       | 3h     | LOW      | Convenience         |
+| 5.4                     | Bulk operations             | 6-8h   | LOW      | Efficiency          |
+| 5.5                     | Full-text search            | 6-8h   | MEDIUM   | Usability           |
 
 ---
 
 ## Recommended Roadmap
 
 ### Phase 1: Critical (Next Sprint)
+
 **Effort**: 10-12 hours
+
 1. ✅ Add tests for policy revision workflow (4-6h) - HIGH priority
 2. ✅ Fix test cleanup FK violations (1h) - MEDIUM priority
 3. ✅ Fix findings count TODO (30m) - MEDIUM priority
@@ -707,13 +735,17 @@ const searchResults = await db.select()
 5. ✅ Add draft auto-save (2h) - MEDIUM priority
 
 ### Phase 2: Important (Next Month)
+
 **Effort**: 15-20 hours
+
 1. Additional compound indexes (2-3h)
 2. Full-text policy search (6-8h)
 3. Policy approval workflow (12-15h)
 
 ### Phase 3: Nice-to-Have (Future)
+
 **Effort**: 30-40 hours
+
 1. Diff highlighting (3h)
 2. Keyboard shortcuts (3h)
 3. Major version control (4-5h)
@@ -742,15 +774,15 @@ The improvements identified in this document are **enhancements and optimization
 
 **Document Control**
 
-| Metadata | Value |
-|----------|-------|
-| Document Type | Improvement Opportunities Analysis |
-| Version | 1.0 |
-| Date | January 17, 2026 |
-| Status | Analysis Complete |
-| Platform Status | ✅ 100% Gap Closure - Production Ready |
-| Location | docs/PLATFORM_IMPROVEMENT_OPPORTUNITIES_2026-01-17.md |
+| Metadata        | Value                                                 |
+| --------------- | ----------------------------------------------------- |
+| Document Type   | Improvement Opportunities Analysis                    |
+| Version         | 1.0                                                   |
+| Date            | January 17, 2026                                      |
+| Status          | Analysis Complete                                     |
+| Platform Status | ✅ 100% Gap Closure - Production Ready                |
+| Location        | docs/PLATFORM_IMPROVEMENT_OPPORTUNITIES_2026-01-17.md |
 
 ---
 
-*End of Analysis*
+_End of Analysis_

@@ -4,7 +4,7 @@
 **Effective Date:** February 1, 2026  
 **Last Reviewed:** February 5, 2026  
 **Policy Owner:** Geoffrey Madu Jr., Founder/CEO  
-**Classification:** Internal  
+**Classification:** Internal
 
 ---
 
@@ -15,6 +15,7 @@ This policy establishes requirements for managing changes to Halogate's systems,
 ## 2. Scope
 
 This policy applies to:
+
 - All changes to production systems
 - Application code changes
 - Infrastructure and configuration changes
@@ -25,19 +26,19 @@ This policy applies to:
 
 ### 3.1 Change Types
 
-| Type | Description | Approval | Examples |
-|------|-------------|----------|----------|
-| **Standard** | Pre-approved, low risk | Pre-approved | Dependency updates, minor UI fixes |
-| **Normal** | Planned, assessed risk | Required | New features, API changes |
-| **Emergency** | Urgent, unplanned | Post-approval | Security patches, critical bugs |
+| Type          | Description            | Approval      | Examples                           |
+| ------------- | ---------------------- | ------------- | ---------------------------------- |
+| **Standard**  | Pre-approved, low risk | Pre-approved  | Dependency updates, minor UI fixes |
+| **Normal**    | Planned, assessed risk | Required      | New features, API changes          |
+| **Emergency** | Urgent, unplanned      | Post-approval | Security patches, critical bugs    |
 
 ### 3.2 Risk Assessment
 
-| Risk Level | Criteria | Additional Review |
-|------------|----------|-------------------|
-| **High** | Production data, security controls, core functionality | Security review required |
-| **Medium** | User-facing features, integrations | Code review required |
-| **Low** | Documentation, non-production | Standard review |
+| Risk Level | Criteria                                               | Additional Review        |
+| ---------- | ------------------------------------------------------ | ------------------------ |
+| **High**   | Production data, security controls, core functionality | Security review required |
+| **Medium** | User-facing features, integrations                     | Code review required     |
+| **Low**    | Documentation, non-production                          | Standard review          |
 
 ## 4. Change Process
 
@@ -56,13 +57,13 @@ Request → Review → Approve → Test → Deploy → Verify
 
 ### 4.2 Normal Change Requirements
 
-| Requirement | Standard | Normal | Emergency |
-|-------------|----------|--------|-----------|
-| Code review | ✅ | ✅ | Post-deploy |
-| Automated tests | ✅ | ✅ | Best effort |
-| Security review | - | If high-risk | Post-deploy |
-| Staging deploy | ✅ | ✅ | Optional |
-| Rollback plan | ✅ | ✅ | ✅ |
+| Requirement     | Standard | Normal       | Emergency   |
+| --------------- | -------- | ------------ | ----------- |
+| Code review     | ✅       | ✅           | Post-deploy |
+| Automated tests | ✅       | ✅           | Best effort |
+| Security review | -        | If high-risk | Post-deploy |
+| Staging deploy  | ✅       | ✅           | Optional    |
+| Rollback plan   | ✅       | ✅           | ✅          |
 
 ### 4.3 Emergency Change Process
 
@@ -76,12 +77,12 @@ Request → Review → Approve → Test → Deploy → Verify
 
 ### 5.1 Role Separation
 
-| Action | Developer | Reviewer | Security |
-|--------|-----------|----------|----------|
-| Write code | ✅ | - | - |
-| Review code | - | ✅ | Optional |
-| Approve merge | - | ✅ | Required for high-risk |
-| Deploy | ✅ | - | - |
+| Action        | Developer | Reviewer | Security               |
+| ------------- | --------- | -------- | ---------------------- |
+| Write code    | ✅        | -        | -                      |
+| Review code   | -         | ✅       | Optional               |
+| Approve merge | -         | ✅       | Required for high-risk |
+| Deploy        | ✅        | -        | -                      |
 
 ### 5.2 Requirements
 
@@ -100,6 +101,7 @@ Request → Review → Approve → Test → Deploy → Verify
 ### 6.2 Manual Testing
 
 Required for:
+
 - User interface changes
 - Complex integrations
 - Security-sensitive features
@@ -117,11 +119,11 @@ Required for:
 
 ### 7.2 Deployment Windows
 
-| Change Type | Window | Notification |
-|-------------|--------|--------------|
-| Standard | Anytime | None required |
-| Normal | Business hours | Team notification |
-| High-risk | Scheduled maintenance | Customer notification |
+| Change Type | Window                | Notification          |
+| ----------- | --------------------- | --------------------- |
+| Standard    | Anytime               | None required         |
+| Normal      | Business hours        | Team notification     |
+| High-risk   | Scheduled maintenance | Customer notification |
 
 ### 7.3 Rollback
 
@@ -151,6 +153,7 @@ Required for:
 ### 9.1 Change Records
 
 Each change documented with:
+
 - Description and business justification
 - Risk assessment
 - Testing performed
@@ -184,6 +187,6 @@ Each change documented with:
 
 **Approval:**
 
-| Name | Title | Signature | Date |
-|------|-------|-----------|------|
+| Name              | Title       | Signature             | Date             |
+| ----------------- | ----------- | --------------------- | ---------------- |
 | Geoffrey Madu Jr. | Founder/CEO | /s/ Geoffrey Madu Jr. | February 1, 2026 |

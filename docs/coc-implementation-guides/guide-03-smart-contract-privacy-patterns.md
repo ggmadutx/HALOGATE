@@ -28,13 +28,13 @@
 
 Traditional smart contracts are **permanently public and immutable**. This creates fundamental tensions with GDPR:
 
-| GDPR Requirement | Blockchain Challenge | Privacy Pattern Solution |
-|------------------|---------------------|-------------------------|
-| Right to Erasure (Art. 17) | Immutable ledger | Hash commitments + crypto-shredding |
-| Data Minimization (Art. 5) | Public transactions | Minimal events + off-chain storage |
-| Purpose Limitation (Art. 5) | Permanent records | Access controls + time locks |
-| Rectification (Art. 16) | Can't edit history | Pointers to off-chain data |
-| Restricted Processing (Art. 18) | Always executable | Pausable contracts |
+| GDPR Requirement                | Blockchain Challenge | Privacy Pattern Solution            |
+| ------------------------------- | -------------------- | ----------------------------------- |
+| Right to Erasure (Art. 17)      | Immutable ledger     | Hash commitments + crypto-shredding |
+| Data Minimization (Art. 5)      | Public transactions  | Minimal events + off-chain storage  |
+| Purpose Limitation (Art. 5)     | Permanent records    | Access controls + time locks        |
+| Rectification (Art. 16)         | Can't edit history   | Pointers to off-chain data          |
+| Restricted Processing (Art. 18) | Always executable    | Pausable contracts                  |
 
 ### Design Philosophy
 
@@ -76,6 +76,7 @@ Traditional smart contracts are **permanently public and immutable**. This creat
 Events are **permanently public** and **cannot be deleted**. Emitting PII in events violates GDPR.
 
 **Bad Example**:
+
 ```solidity
 // ❌ BAD: PII in events
 event UserRegistered(
@@ -189,7 +190,7 @@ contract MinimalEventExample {
 
 ```typescript
 // off-chain-integration.ts
-import { ethers } from 'ethers';
+import { ethers } from "ethers";
 
 interface UserData {
   email: string;
@@ -201,7 +202,7 @@ class UserService {
   constructor(
     private contract: ethers.Contract,
     private database: Database,
-    private encryption: EncryptionService
+    private encryption: EncryptionService,
   ) {}
 
   /**
@@ -235,7 +236,7 @@ class UserService {
     const record = await this.contract.users(wallet);
 
     if (!record.active) {
-      throw new Error('User deactivated (data erased)');
+      throw new Error("User deactivated (data erased)");
     }
 
     // 2. Fetch encrypted data from database
@@ -249,7 +250,7 @@ class UserService {
     const computedHash = ethers.utils.keccak256(ethers.utils.toUtf8Bytes(dataJson));
 
     if (computedHash !== record.dataHash) {
-      throw new Error('Data integrity check failed');
+      throw new Error("Data integrity check failed");
     }
 
     return decrypted;
@@ -454,13 +455,13 @@ contract PrivacyAccessControl is AccessControl {
 ### Access Policy Matrix
 
 ```markdown
-| Role | Can Access Own Data | Can Access Others' Data | Can Modify Data | Can Grant Roles |
-|------|-------------------|------------------------|----------------|----------------|
-| **Data Subject** | ✅ Yes | ❌ No | ✅ Own only | ❌ No |
-| **Privacy Officer** | ✅ Yes | ✅ Yes (logged) | ✅ Yes | ✅ Limited |
-| **Data Processor** | ✅ Yes | ✅ With consent | ✅ With consent | ❌ No |
-| **Auditor** | ❌ No | ✅ Logs only | ❌ No | ❌ No |
-| **Admin** | ✅ Yes | ❌ No | ❌ No | ✅ Yes |
+| Role                | Can Access Own Data | Can Access Others' Data | Can Modify Data | Can Grant Roles |
+| ------------------- | ------------------- | ----------------------- | --------------- | --------------- |
+| **Data Subject**    | ✅ Yes              | ❌ No                   | ✅ Own only     | ❌ No           |
+| **Privacy Officer** | ✅ Yes              | ✅ Yes (logged)         | ✅ Yes          | ✅ Limited      |
+| **Data Processor**  | ✅ Yes              | ✅ With consent         | ✅ With consent | ❌ No           |
+| **Auditor**         | ❌ No               | ✅ Logs only            | ❌ No           | ❌ No           |
+| **Admin**           | ✅ Yes              | ❌ No                   | ❌ No           | ✅ Yes          |
 ```
 
 ---
@@ -637,24 +638,28 @@ contract EmergencyPrivacyPause is Pausable, AccessControl {
 
 ### Incident Response Playbook
 
-```markdown
+````markdown
 ## Privacy Incident Response Procedure
 
 ### Severity Levels
 
 **LOW**: Minor data exposure (internal only, < 10 subjects)
+
 - Response time: 24 hours
 - Action: Investigate, document, no pause
 
 **MEDIUM**: Moderate exposure (< 100 subjects, non-sensitive data)
+
 - Response time: 6 hours
 - Action: Investigate, notify DPO, consider pause
 
 **HIGH**: Significant exposure (> 100 subjects OR sensitive data)
+
 - Response time: 1 hour
 - Action: **IMMEDIATE PAUSE**, notify DPO, notify DPA within 72 hours
 
 **CRITICAL**: Mass exposure (> 1000 subjects OR highly sensitive)
+
 - Response time: **IMMEDIATE**
 - Action: **IMMEDIATE PAUSE**, notify CEO/DPO, notify DPA within 72 hours, public disclosure
 
@@ -665,13 +670,16 @@ contract EmergencyPrivacyPause is Pausable, AccessControl {
    # Monitor for suspicious events
    npx hardhat run scripts/monitor-privacy-events.ts
    ```
+````
 
 2. **Report** (Privacy Officer)
+
    ```solidity
    contract.reportIncident("Unauthorized data access detected", IncidentSeverity.HIGH);
    ```
 
 3. **Pause** (Automatic for HIGH/CRITICAL)
+
    ```solidity
    // Contract auto-pauses, or manual:
    contract.emergencyPause();
@@ -688,6 +696,7 @@ contract EmergencyPrivacyPause is Pausable, AccessControl {
    - Notify affected data subjects
 
 6. **Resume** (Privacy Officer approval)
+
    ```solidity
    contract.resolveAndUnpause(incidentId);
    ```
@@ -696,7 +705,8 @@ contract EmergencyPrivacyPause is Pausable, AccessControl {
    - Update incident log
    - File DPA notification (if required)
    - Conduct post-mortem
-```
+
+````
 
 ---
 
@@ -881,13 +891,13 @@ contract GDPRCompliantContract is IGDPR {
         return profiles[subject].processingRestricted;
     }
 }
-```
+````
 
 ### DSAR Processing Workflow
 
 ```typescript
 // dsar-processor.ts
-import { ethers } from 'ethers';
+import { ethers } from "ethers";
 
 class DSARProcessor {
   /**
@@ -914,7 +924,7 @@ class DSARProcessor {
       generatedAt: new Date().toISOString(),
       onChainData: {
         dataHash: onChainData[0],
-        blockchainExplorer: `https://etherscan.io/address/${wallet}`
+        blockchainExplorer: `https://etherscan.io/address/${wallet}`,
       },
       personalData: offChainData,
       processingActivities: processingLog,
@@ -925,8 +935,8 @@ class DSARProcessor {
         "Erasure (Article 17)",
         "Restriction (Article 18)",
         "Portability (Article 20)",
-        "Objection (Article 21)"
-      ]
+        "Objection (Article 21)",
+      ],
     };
 
     // 6. Deliver report (encrypted email or secure portal)
@@ -946,13 +956,13 @@ class DSARProcessor {
     // 1. Verify identity
     const verified = await this.verifyIdentity(wallet);
     if (!verified) {
-      throw new Error('Identity verification failed');
+      throw new Error("Identity verification failed");
     }
 
     // 2. Check for legal holds
     const legalHolds = await this.checkLegalHolds(wallet);
     if (legalHolds.length > 0) {
-      throw new Error(`Erasure blocked by legal holds: ${legalHolds.join(', ')}`);
+      throw new Error(`Erasure blocked by legal holds: ${legalHolds.join(", ")}`);
     }
 
     // 3. Erase on-chain (soft delete)
@@ -973,8 +983,8 @@ class DSARProcessor {
       cryptoShreddingCertificate: certificate.hash,
       thirdPartiesNotified: certificate.thirdParties,
       verificationHash: ethers.utils.keccak256(
-        ethers.utils.toUtf8Bytes(JSON.stringify(certificate))
-      )
+        ethers.utils.toUtf8Bytes(JSON.stringify(certificate)),
+      ),
     };
 
     console.log(`✓ Erasure completed for ${wallet}`);
@@ -1003,22 +1013,22 @@ class DSARProcessor {
 
     // 5. Package exports
     const package: PortabilityPackage = {
-      format: 'JSON and CSV',
+      format: "JSON and CSV",
       dataSubject: wallet,
       exportedAt: new Date().toISOString(),
       files: [
         {
-          name: 'personal_data.json',
+          name: "personal_data.json",
           content: jsonExport,
-          hash: ethers.utils.keccak256(ethers.utils.toUtf8Bytes(jsonExport))
+          hash: ethers.utils.keccak256(ethers.utils.toUtf8Bytes(jsonExport)),
         },
         {
-          name: 'personal_data.csv',
+          name: "personal_data.csv",
           content: csvExport,
-          hash: ethers.utils.keccak256(ethers.utils.toUtf8Bytes(csvExport))
-        }
+          hash: ethers.utils.keccak256(ethers.utils.toUtf8Bytes(csvExport)),
+        },
       ],
-      onChainExportHash: exportHash
+      onChainExportHash: exportHash,
     };
 
     // 6. Deliver package (encrypted download)
@@ -1125,32 +1135,31 @@ contract UpgradeablePrivacyContract is
 
 ```typescript
 // upgrade-contract.ts
-import { ethers, upgrades } from 'hardhat';
+import { ethers, upgrades } from "hardhat";
 
 async function upgradeContract() {
-  console.log('\n[UPGRADE] Upgrading privacy contract...');
+  console.log("\n[UPGRADE] Upgrading privacy contract...");
 
   // 1. Get current implementation address
-  const proxyAddress = '0x...'; // Your proxy address
+  const proxyAddress = "0x..."; // Your proxy address
 
   // 2. Deploy new implementation
   const UpgradeablePrivacyContractV2 = await ethers.getContractFactory(
-    'UpgradeablePrivacyContractV2'
+    "UpgradeablePrivacyContractV2",
   );
 
-  console.log('Deploying new implementation...');
+  console.log("Deploying new implementation...");
 
   // 3. Upgrade proxy to new implementation
-  const upgraded = await upgrades.upgradeProxy(
-    proxyAddress,
-    UpgradeablePrivacyContractV2
-  );
+  const upgraded = await upgrades.upgradeProxy(proxyAddress, UpgradeablePrivacyContractV2);
 
   await upgraded.deployed();
 
-  console.log('✓ Contract upgraded to V2');
+  console.log("✓ Contract upgraded to V2");
   console.log(`  Proxy address: ${upgraded.address}`);
-  console.log(`  New implementation: ${await upgrades.erc1967.getImplementationAddress(upgraded.address)}`);
+  console.log(
+    `  New implementation: ${await upgrades.erc1967.getImplementationAddress(upgraded.address)}`,
+  );
 
   // 4. Verify version
   const version = await upgraded.version();
@@ -1335,34 +1344,32 @@ component main {public [commitment, currentYear]} = AgeVerification();
 
 ```javascript
 // generate-zk-proof.js
-const snarkjs = require('snarkjs');
-const { buildPoseidon } = require('circomlibjs');
+const snarkjs = require("snarkjs");
+const { buildPoseidon } = require("circomlibjs");
 
 async function generateAgeProof(birthYear, currentYear, secret) {
-  console.log('\n[ZK] Generating age verification proof...');
+  console.log("\n[ZK] Generating age verification proof...");
 
   // 1. Compute commitment (hash of private data)
   const poseidon = await buildPoseidon();
-  const commitment = poseidon.F.toString(
-    poseidon([birthYear, secret])
-  );
+  const commitment = poseidon.F.toString(poseidon([birthYear, secret]));
 
   // 2. Prepare inputs
   const inputs = {
     birthYear: birthYear,
     currentYear: currentYear,
     secret: secret,
-    commitment: commitment
+    commitment: commitment,
   };
 
   // 3. Generate witness
   const { proof, publicSignals } = await snarkjs.groth16.fullProve(
     inputs,
-    'circuits/age_verification.wasm',
-    'circuits/age_verification_final.zkey'
+    "circuits/age_verification.wasm",
+    "circuits/age_verification_final.zkey",
   );
 
-  console.log('✓ ZK proof generated');
+  console.log("✓ ZK proof generated");
   console.log(`  Proof size: ~${JSON.stringify(proof).length} bytes`);
 
   return { proof, publicSignals, commitment };
@@ -1370,21 +1377,18 @@ async function generateAgeProof(birthYear, currentYear, secret) {
 
 async function submitProofToContract(proof, publicSignals) {
   // Convert proof to contract format
-  const calldata = await snarkjs.groth16.exportSolidityCallData(
-    proof,
-    publicSignals
-  );
+  const calldata = await snarkjs.groth16.exportSolidityCallData(proof, publicSignals);
 
   // Parse calldata
   const argv = calldata
-    .replace(/["[\]\s]/g, '')
-    .split(',')
+    .replace(/["[\]\s]/g, "")
+    .split(",")
     .map((x) => BigInt(x));
 
   const a = [argv[0], argv[1]];
   const b = [
     [argv[2], argv[3]],
-    [argv[4], argv[5]]
+    [argv[4], argv[5]],
   ];
   const c = [argv[6], argv[7]];
   const input = [argv[8]];
@@ -1393,7 +1397,7 @@ async function submitProofToContract(proof, publicSignals) {
   const tx = await contract.verifyUserWithZKProof(a, b, c, input);
   await tx.wait();
 
-  console.log('✓ Proof verified on-chain');
+  console.log("✓ Proof verified on-chain");
   console.log(`  Transaction: ${tx.hash}`);
 }
 
@@ -1402,19 +1406,19 @@ async function submitProofToContract(proof, publicSignals) {
   // User's private data (NEVER goes on-chain)
   const birthYear = 1990;
   const currentYear = 2026;
-  const secret = 12345;  // User's secret
+  const secret = 12345; // User's secret
 
   // Generate proof
   const { proof, publicSignals, commitment } = await generateAgeProof(
     birthYear,
     currentYear,
-    secret
+    secret,
   );
 
   // Submit to blockchain
   await submitProofToContract(proof, publicSignals);
 
-  console.log('\n✓ User verified as over 18 WITHOUT revealing birthdate');
+  console.log("\n✓ User verified as over 18 WITHOUT revealing birthdate");
 })();
 ```
 
@@ -1557,51 +1561,48 @@ contract HashCommitmentPattern {
 
 ```typescript
 // test/privacy-patterns.test.ts
-import { expect } from 'chai';
-import { ethers } from 'hardhat';
+import { expect } from "chai";
+import { ethers } from "hardhat";
 
-describe('Privacy Patterns', function () {
-
-  describe('Minimal Event Emission', function () {
-    it('should NOT emit PII in events', async function () {
+describe("Privacy Patterns", function () {
+  describe("Minimal Event Emission", function () {
+    it("should NOT emit PII in events", async function () {
       const [user] = await ethers.getSigners();
 
-      const Contract = await ethers.getContractFactory('MinimalEventExample');
+      const Contract = await ethers.getContractFactory("MinimalEventExample");
       const contract = await Contract.deploy();
 
       const userData = {
-        email: 'user@example.com',
-        name: 'John Doe'
+        email: "user@example.com",
+        name: "John Doe",
       };
 
       // Hash data
-      const dataHash = ethers.utils.keccak256(
-        ethers.utils.toUtf8Bytes(JSON.stringify(userData))
-      );
+      const dataHash = ethers.utils.keccak256(ethers.utils.toUtf8Bytes(JSON.stringify(userData)));
 
       // Register user
       const tx = await contract.registerUser(dataHash);
       const receipt = await tx.wait();
 
       // Verify event does NOT contain PII
-      const event = receipt.events?.find(e => e.event === 'UserRegistered');
+      const event = receipt.events?.find((e) => e.event === "UserRegistered");
       expect(event?.args?.dataHash).to.equal(dataHash);
 
       // Verify event does NOT have email or name
-      expect(JSON.stringify(event?.args)).to.not.include('user@example.com');
-      expect(JSON.stringify(event?.args)).to.not.include('John Doe');
+      expect(JSON.stringify(event?.args)).to.not.include("user@example.com");
+      expect(JSON.stringify(event?.args)).to.not.include("John Doe");
     });
   });
 
-  describe('GDPR Rights Interface', function () {
-    it('should allow data subject to erase their data', async function () {
+  describe("GDPR Rights Interface", function () {
+    it("should allow data subject to erase their data", async function () {
       const [user] = await ethers.getSigners();
 
-      const Contract = await ethers.getContractFactory('GDPRCompliantContract');
+      const Contract = await ethers.getContractFactory("GDPRCompliantContract");
       const contract = await Contract.deploy();
 
       // Register user data
-      const dataHash = ethers.utils.id('user data');
+      const dataHash = ethers.utils.id("user data");
       await contract.connect(user).storeData(dataHash);
 
       // Erase data
@@ -1609,35 +1610,33 @@ describe('Privacy Patterns', function () {
       await tx.wait();
 
       // Verify data is erased
-      await expect(
-        contract.connect(user).getMyData()
-      ).to.be.revertedWith('Data erased');
+      await expect(contract.connect(user).getMyData()).to.be.revertedWith("Data erased");
     });
 
-    it('should generate export for portability', async function () {
+    it("should generate export for portability", async function () {
       const [user] = await ethers.getSigners();
 
-      const Contract = await ethers.getContractFactory('GDPRCompliantContract');
+      const Contract = await ethers.getContractFactory("GDPRCompliantContract");
       const contract = await Contract.deploy();
 
       // Export data
       const exportHash = await contract.connect(user).exportMyData();
 
-      expect(exportHash).to.not.equal('0x');
+      expect(exportHash).to.not.equal("0x");
     });
   });
 
-  describe('Emergency Privacy Pause', function () {
-    it('should pause contract on HIGH severity incident', async function () {
+  describe("Emergency Privacy Pause", function () {
+    it("should pause contract on HIGH severity incident", async function () {
       const [owner] = await ethers.getSigners();
 
-      const Contract = await ethers.getContractFactory('EmergencyPrivacyPause');
+      const Contract = await ethers.getContractFactory("EmergencyPrivacyPause");
       const contract = await Contract.deploy();
 
       // Report HIGH severity incident
       await contract.reportIncident(
-        'Data leak detected',
-        2  // IncidentSeverity.HIGH
+        "Data leak detected",
+        2, // IncidentSeverity.HIGH
       );
 
       // Verify contract is paused
@@ -1645,8 +1644,8 @@ describe('Privacy Patterns', function () {
     });
   });
 
-  describe('Zero-Knowledge Proofs', function () {
-    it('should verify age proof without revealing birthdate', async function () {
+  describe("Zero-Knowledge Proofs", function () {
+    it("should verify age proof without revealing birthdate", async function () {
       // This test requires circom circuit compilation
       // See generate-zk-proof.js for full example
 
@@ -1655,16 +1654,19 @@ describe('Privacy Patterns', function () {
       // Mock proof (in production, generated by snarkjs)
       const mockProof = {
         a: [1n, 2n],
-        b: [[3n, 4n], [5n, 6n]],
+        b: [
+          [3n, 4n],
+          [5n, 6n],
+        ],
         c: [7n, 8n],
-        input: [9n]
+        input: [9n],
       };
 
       // Deploy verifier + contract
-      const Verifier = await ethers.getContractFactory('Groth16Verifier');
+      const Verifier = await ethers.getContractFactory("Groth16Verifier");
       const verifier = await Verifier.deploy();
 
-      const Contract = await ethers.getContractFactory('ZKPrivacyContract');
+      const Contract = await ethers.getContractFactory("ZKPrivacyContract");
       const contract = await Contract.deploy(verifier.address);
 
       // In production: verify real ZK proof
@@ -1685,6 +1687,7 @@ describe('Privacy Patterns', function () {
 ## Smart Contract Privacy Deployment Checklist
 
 ### 1. DPIA (Data Protection Impact Assessment)
+
 - [ ] Completed privacy DPIA for smart contract
 - [ ] Identified personal data processing
 - [ ] Assessed risks to data subjects
@@ -1692,6 +1695,7 @@ describe('Privacy Patterns', function () {
 - [ ] Obtained DPO approval
 
 ### 2. Code Review
+
 - [ ] No PII in events (use hashes only)
 - [ ] Access controls implemented (RBAC)
 - [ ] Emergency pause mechanism
@@ -1701,6 +1705,7 @@ describe('Privacy Patterns', function () {
 - [ ] Comments don't reveal business logic vulnerabilities
 
 ### 3. Testing
+
 - [ ] Unit tests pass (100% coverage on privacy functions)
 - [ ] Integration tests with off-chain crypto-shredding
 - [ ] Penetration testing completed
@@ -1708,6 +1713,7 @@ describe('Privacy Patterns', function () {
 - [ ] Event emission tested (no PII leaks)
 
 ### 4. Documentation
+
 - [ ] Privacy notice updated (on-chain data disclosure)
 - [ ] User guide for GDPR rights exercise
 - [ ] Developer documentation (off-chain integration)
@@ -1715,6 +1721,7 @@ describe('Privacy Patterns', function () {
 - [ ] Upgrade procedure documented
 
 ### 5. Infrastructure
+
 - [ ] Off-chain database ready (encrypted)
 - [ ] HSM configured for crypto-shredding
 - [ ] Event listeners deployed (MetadataErased, etc.)
@@ -1722,6 +1729,7 @@ describe('Privacy Patterns', function () {
 - [ ] Backup and recovery tested
 
 ### 6. Legal
+
 - [ ] Privacy policy reviewed by counsel
 - [ ] Consent mechanisms compliant
 - [ ] Data processing agreements (DPAs) signed
@@ -1729,6 +1737,7 @@ describe('Privacy Patterns', function () {
 - [ ] Cross-border transfer mechanisms (SCCs/TIAs)
 
 ### 7. Deployment
+
 - [ ] Deploy to testnet first
 - [ ] Verify on block explorer
 - [ ] Test all GDPR rights functions
@@ -1741,20 +1750,16 @@ describe('Privacy Patterns', function () {
 
 ```typescript
 // monitor-privacy-events.ts
-import { ethers } from 'ethers';
+import { ethers } from "ethers";
 
 async function monitorPrivacyEvents(contractAddress: string) {
   const provider = new ethers.providers.JsonRpcProvider(process.env.RPC_URL);
-  const contract = new ethers.Contract(
-    contractAddress,
-    ABI,
-    provider
-  );
+  const contract = new ethers.Contract(contractAddress, ABI, provider);
 
   console.log(`\n[MONITOR] Monitoring privacy events for ${contractAddress}`);
 
   // Monitor erasure requests
-  contract.on('DataErased', async (dataSubject, timestamp) => {
+  contract.on("DataErased", async (dataSubject, timestamp) => {
     console.log(`\n[ERASURE] Data erased for ${dataSubject}`);
 
     // Trigger crypto-shredding
@@ -1765,7 +1770,7 @@ async function monitorPrivacyEvents(contractAddress: string) {
   });
 
   // Monitor privacy incidents
-  contract.on('PrivacyIncidentReported', async (incidentId, severity, reporter, timestamp) => {
+  contract.on("PrivacyIncidentReported", async (incidentId, severity, reporter, timestamp) => {
     console.log(`\n[INCIDENT] Privacy incident ${incidentId} (severity: ${severity})`);
 
     // Alert privacy officer
@@ -1778,7 +1783,7 @@ async function monitorPrivacyEvents(contractAddress: string) {
   });
 
   // Monitor access patterns (detect anomalies)
-  contract.on('DataAccessed', async (accessor, dataSubject, purpose, timestamp) => {
+  contract.on("DataAccessed", async (accessor, dataSubject, purpose, timestamp) => {
     // Check for suspicious patterns
     const accessCount = await getRecentAccessCount(accessor);
 
@@ -1790,8 +1795,7 @@ async function monitorPrivacyEvents(contractAddress: string) {
 }
 
 // Run monitor
-monitorPrivacyEvents(process.env.CONTRACT_ADDRESS)
-  .catch(console.error);
+monitorPrivacyEvents(process.env.CONTRACT_ADDRESS).catch(console.error);
 ```
 
 ---
@@ -1812,7 +1816,7 @@ You now have **7 production-ready privacy patterns**:
 
 ---
 
-*Document Version*: 1.0
-*Last Updated*: January 2026
-*Compliance Framework*: GDPR Article 40 Code of Conduct
-*Contact*: coc@halogate.io
+_Document Version_: 1.0
+_Last Updated_: January 2026
+_Compliance Framework_: GDPR Article 40 Code of Conduct
+_Contact_: coc@halogate.io

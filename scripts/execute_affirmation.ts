@@ -17,12 +17,13 @@ async function executeAffirmationCeremony() {
     logger.info("🔓 Administrative RLS Bypass Enabled.");
 
     // 1. DYNAMICALLY import services after RLS bypass is set
-    const { sovereignAffirmationService } = await import("../server/services/SovereignAffirmationService");
+    const { sovereignAffirmationService } =
+      await import("../server/services/SovereignAffirmationService");
 
     // 2. Execute the Root Affirmation
     logger.info("➡️  Affirming Root Governance Structure...");
     const result = await sovereignAffirmationService.executeRootAffirmation();
-    
+
     if (result.success) {
       logger.info("✅ ROOT AFFIRMED.");
       logger.info(`📡 Platform Integrity Score: ${result.score.toFixed(2)}%`);
@@ -33,7 +34,7 @@ async function executeAffirmationCeremony() {
     // 3. Deploy the Master Seal (Final Immutable Lock)
     logger.info("➡️  Deploying MASTER SEAL...");
     const sealResult = await sovereignAffirmationService.deployMasterSeal();
-    
+
     if (sealResult) {
       logger.info("🔒 MASTER SEAL DEPLOYED. Platform is now SEALED.");
     }
@@ -41,17 +42,19 @@ async function executeAffirmationCeremony() {
     // 4. Generate Final Manifest
     logger.info("\n➡️  Generating Final Sovereign Manifest...");
     const manifest = await sovereignAffirmationService.generateFinalSovereignManifest();
-    
+
     logger.info("----------------------------------------------------------------");
     logger.info("🏆 SOVEREIGNTY AFFIRMATION COMPLETE");
     logger.info("----------------------------------------------------------------");
     logger.info(`Manifest Signature: ${manifest.signature}`);
     logger.info(`Status: ${manifest.status}`);
     logger.info("----------------------------------------------------------------");
-    
+
     process.exit(0);
   } catch (error) {
-    logger.error(`\n❌ CEREMONY FAILURE: ${error instanceof Error ? error.message : String(error)}`);
+    logger.error(
+      `\n❌ CEREMONY FAILURE: ${error instanceof Error ? error.message : String(error)}`,
+    );
     process.exit(1);
   }
 }

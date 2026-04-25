@@ -10,6 +10,7 @@ import { registerDpiaRoutes } from "./level2/dpiaRoutes";
 import { registerPoliciesSeedRoutes } from "./level2/policiesSeedRoutes";
 import { registerDestructionCertificatesRoutes } from "./level2/destructionCertificatesRoutes";
 import { registerPricingInquiryRoutes } from "./level2/pricingRoutes";
+import { registerJurisdictionalRoutes } from "./level2/jurisdictionalRoutes";
 
 export function registerLevel2ComplianceAssessmentRoutes(app: Express): void {
   registerPiaRoutes(app);
@@ -17,4 +18,5 @@ export function registerLevel2ComplianceAssessmentRoutes(app: Express): void {
   registerPoliciesSeedRoutes(app);
   registerDestructionCertificatesRoutes(app);
   registerPricingInquiryRoutes(app);
+  registerJurisdictionalRoutes(app);
 }

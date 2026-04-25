@@ -1,6 +1,6 @@
 /**
  * Adaptive Playbooks System
- * 
+ *
  * Provides:
  * - Dynamic step adjustment based on org maturity
  * - Smart prerequisite detection
@@ -50,23 +50,31 @@ export async function assessOrgMaturity(orgProfileId: string): Promise<MaturityA
   const policies = await storage.getPolicies();
   const controls = await storage.getPrivacyControls();
   const training = await storage.getAllTrainingProgress(orgProfileId);
-  
+
   const metrics = {
-    policiesPublished: policies.filter(p => p.status === "published").length,
+    policiesPublished: policies.filter((p) => p.status === "published").length,
     policiesTotal: policies.length || 1,
-    controlsImplemented: controls.filter(c => c.status === "implemented" || c.status === "verified").length,
+    controlsImplemented: controls.filter(
+      (c) => c.status === "implemented" || c.status === "verified",
+    ).length,
     controlsTotal: controls.length || 1,
-    trainingCompleted: training.filter(t => t.status === "completed").length,
+    trainingCompleted: training.filter((t) => t.status === "completed").length,
     trainingTotal: training.length || 1,
-    hasDataInventory: controls.some(c => c.domain === "data_minimization" && c.status === "implemented"),
-    hasIncidentPlan: controls.some(c => c.domain === "security_incident" && c.status === "implemented"),
-    hasVendorManagement: controls.some(c => c.domain === "vendor_risk" && c.status === "implemented"),
+    hasDataInventory: controls.some(
+      (c) => c.domain === "data_minimization" && c.status === "implemented",
+    ),
+    hasIncidentPlan: controls.some(
+      (c) => c.domain === "security_incident" && c.status === "implemented",
+    ),
+    hasVendorManagement: controls.some(
+      (c) => c.domain === "vendor_risk" && c.status === "implemented",
+    ),
   };
 
   const policyScore = (metrics.policiesPublished / metrics.policiesTotal) * 25;
   const controlScore = (metrics.controlsImplemented / metrics.controlsTotal) * 30;
   const trainingScore = (metrics.trainingCompleted / metrics.trainingTotal) * 20;
-  const processScore = 
+  const processScore =
     (metrics.hasDataInventory ? 10 : 0) +
     (metrics.hasIncidentPlan ? 8 : 0) +
     (metrics.hasVendorManagement ? 7 : 0);
@@ -106,7 +114,7 @@ export async function assessOrgMaturity(orgProfileId: string): Promise<MaturityA
 
 export async function adaptPlaybookForOrg(
   playbookId: string,
-  orgProfileId: string
+  orgProfileId: string,
 ): Promise<{
   originalSteps: number;
   adaptedSteps: number;
@@ -123,14 +131,19 @@ export async function adaptPlaybookForOrg(
   const controls = await storage.getPrivacyControls();
 
   const phases = await storage.getPlaybookPhases(playbookId);
-  const steps = phases.map(p => ({ id: p.id, title: p.name, description: p.description, status: p.status }));
+  const steps = phases.map((p) => ({
+    id: p.id,
+    title: p.name,
+    description: p.description,
+    status: p.status,
+  }));
   const adaptations: PlaybookAdaptation[] = [];
   const recommendedOrder: string[] = [];
   let adaptedStepCount = steps.length;
 
   for (const step of steps) {
     const stepId = step.id || step.title || `step-${steps.indexOf(step)}`;
-    
+
     if (isStepAlreadyCompleted(step, policies, controls)) {
       adaptations.push({
         type: "skipped",
@@ -165,7 +178,9 @@ export async function adaptPlaybookForOrg(
     recommendedOrder.push(stepId);
   }
 
-  const prioritySteps = maturity.weaknesses.map(w => findRelatedStep(w, steps)).filter(Boolean) as string[];
+  const prioritySteps = maturity.weaknesses
+    .map((w) => findRelatedStep(w, steps))
+    .filter(Boolean) as string[];
   for (const priorityStep of prioritySteps) {
     const index = recommendedOrder.indexOf(priorityStep);
     if (index > 0) {
@@ -200,19 +215,23 @@ export async function adaptPlaybookForOrg(
 function isStepAlreadyCompleted(step: any, policies: any[], controls: any[]): boolean {
   const stepTitle = (step.title || "").toLowerCase();
   const stepDesc = (step.description || "").toLowerCase();
-  
+
   if (stepTitle.includes("policy") || stepDesc.includes("policy")) {
-    const relatedPolicy = policies.find(p => 
-      p.status === "published" && 
-      (p.title?.toLowerCase().includes(stepTitle) || stepTitle.includes(p.title?.toLowerCase() || ""))
+    const relatedPolicy = policies.find(
+      (p) =>
+        p.status === "published" &&
+        (p.title?.toLowerCase().includes(stepTitle) ||
+          stepTitle.includes(p.title?.toLowerCase() || "")),
     );
     if (relatedPolicy) return true;
   }
 
   if (stepTitle.includes("control") || stepDesc.includes("implement")) {
-    const relatedControl = controls.find(c => 
-      (c.status === "implemented" || c.status === "verified") &&
-      (c.title?.toLowerCase().includes(stepTitle) || stepTitle.includes(c.title?.toLowerCase() || ""))
+    const relatedControl = controls.find(
+      (c) =>
+        (c.status === "implemented" || c.status === "verified") &&
+        (c.title?.toLowerCase().includes(stepTitle) ||
+          stepTitle.includes(c.title?.toLowerCase() || "")),
     );
     if (relatedControl) return true;
   }
@@ -223,13 +242,20 @@ function isStepAlreadyCompleted(step: any, policies: any[], controls: any[]): bo
 function isBasicStep(step: any): boolean {
   const basicKeywords = ["define", "document", "establish", "create", "initial", "basic"];
   const stepText = `${step.title || ""} ${step.description || ""}`.toLowerCase();
-  return basicKeywords.some(keyword => stepText.includes(keyword));
+  return basicKeywords.some((keyword) => stepText.includes(keyword));
 }
 
 function isAdvancedStep(step: any): boolean {
-  const advancedKeywords = ["optimize", "automate", "advanced", "integrate", "continuous", "real-time"];
+  const advancedKeywords = [
+    "optimize",
+    "automate",
+    "advanced",
+    "integrate",
+    "continuous",
+    "real-time",
+  ];
   const stepText = `${step.title || ""} ${step.description || ""}`.toLowerCase();
-  return advancedKeywords.some(keyword => stepText.includes(keyword));
+  return advancedKeywords.some((keyword) => stepText.includes(keyword));
 }
 
 function findRelatedStep(weakness: string, steps: any[]): string | null {
@@ -251,7 +277,7 @@ function findRelatedStep(weakness: string, steps: any[]): string | null {
 
 export async function getPlaybookProgress(
   playbookId: string,
-  orgProfileId: string
+  orgProfileId: string,
 ): Promise<PlaybookProgress> {
   const playbook = await storage.getPlaybookScenario(playbookId);
   if (!playbook) {
@@ -259,21 +285,29 @@ export async function getPlaybookProgress(
   }
 
   const phases = await storage.getPlaybookPhases(playbookId);
-  const steps = phases.map(p => ({ id: p.id, title: p.name, description: p.description, status: p.status }));
+  const steps = phases.map((p) => ({
+    id: p.id,
+    title: p.name,
+    description: p.description,
+    status: p.status,
+  }));
   const completedSteps = steps.filter((s) => s.status === "completed").length;
   const totalSteps = steps.length;
   const currentStep = steps.findIndex((s) => s.status === "in_progress");
 
   const adaptation = await adaptPlaybookForOrg(playbookId, orgProfileId);
-  
+
   const avgHoursPerStep = 2;
   const remainingSteps = adaptation.adaptedSteps - completedSteps;
   const estimatedRemainingHours = remainingSteps * avgHoursPerStep;
 
   const effectiveTotal = adaptation.adaptedSteps > 0 ? adaptation.adaptedSteps : 1;
-  const percentComplete = adaptation.adaptedSteps > 0 
-    ? Math.round((completedSteps / effectiveTotal) * 100) 
-    : (completedSteps > 0 ? 100 : 0);
+  const percentComplete =
+    adaptation.adaptedSteps > 0
+      ? Math.round((completedSteps / effectiveTotal) * 100)
+      : completedSteps > 0
+        ? 100
+        : 0;
 
   return {
     playbookId,
@@ -287,11 +321,21 @@ export async function getPlaybookProgress(
 }
 
 export async function getNextRecommendedActions(orgProfileId: string): Promise<{
-  actions: { type: string; title: string; priority: "high" | "medium" | "low"; estimatedMinutes: number }[];
+  actions: {
+    type: string;
+    title: string;
+    priority: "high" | "medium" | "low";
+    estimatedMinutes: number;
+  }[];
   maturityLevel: string;
 }> {
   const maturity = await assessOrgMaturity(orgProfileId);
-  const actions: { type: string; title: string; priority: "high" | "medium" | "low"; estimatedMinutes: number }[] = [];
+  const actions: {
+    type: string;
+    title: string;
+    priority: "high" | "medium" | "low";
+    estimatedMinutes: number;
+  }[] = [];
 
   for (const rec of maturity.recommendations) {
     actions.push({
@@ -303,7 +347,11 @@ export async function getNextRecommendedActions(orgProfileId: string): Promise<{
   }
 
   for (const weakness of maturity.weaknesses) {
-    if (!maturity.recommendations.some(r => r.toLowerCase().includes(weakness.toLowerCase().split(" ")[0]))) {
+    if (
+      !maturity.recommendations.some((r) =>
+        r.toLowerCase().includes(weakness.toLowerCase().split(" ")[0]),
+      )
+    ) {
       actions.push({
         type: "improvement",
         title: `Address: ${weakness}`,

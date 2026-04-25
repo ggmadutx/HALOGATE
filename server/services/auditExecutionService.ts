@@ -13,7 +13,11 @@ export class AuditExecutionService {
   /**
    * Generates a signed, encrypted "Live Audit Package"
    */
-  async executeAuditPackageFlow(orgProfileId: number, requestedBy: string, frameworkScope?: string[]) {
+  async executeAuditPackageFlow(
+    orgProfileId: number,
+    requestedBy: string,
+    frameworkScope?: string[],
+  ) {
     logger.info(`[AuditExecution] Starting Live Audit Package flow for org ${orgProfileId}`);
 
     // 1. Generate the evidence metadata package
@@ -21,20 +25,23 @@ export class AuditExecutionService {
       orgProfileId,
       requestedBy,
       "sovereign_audit",
-      frameworkScope
+      frameworkScope,
     );
 
     // 2. Sign the package with the Sovereign Shield (BYOK)
-    const signedPackage = await this.signPackageWithSovereignShield(packageResult.packageId, requestedBy);
+    const signedPackage = await this.signPackageWithSovereignShield(
+      packageResult.packageId,
+      requestedBy,
+    );
 
     // 3. Trigger the ZIP exporter for external auditor use
-    // In a real environment, this would stream to S3. 
+    // In a real environment, this would stream to S3.
     // Here we prepare the metadata for the Export UI.
     return {
       ...packageResult,
       signature: signedPackage.signature,
       signedBy: requestedBy,
-      status: "signed_and_ready"
+      status: "signed_and_ready",
     };
   }
 
@@ -45,11 +52,13 @@ export class AuditExecutionService {
     const pkg = await auditEvidencePackagingService.getPackageById(packageId);
     if (!pkg) throw new Error("Package not found");
 
-    logger.info(`[AuditExecution] Signing package ${packageId} with Sovereign Shield for org ${pkg.orgProfileId}`);
+    logger.info(
+      `[AuditExecution] Signing package ${packageId} with Sovereign Shield for org ${pkg.orgProfileId}`,
+    );
 
     // Fetch active BYOK keys for this organization
     const keys = await byokService.getOrganizationKeys(Number(pkg.orgProfileId));
-    const activeKey = keys.find(k => k.status === "active" && k.supportsSigning);
+    const activeKey = keys.find((k) => k.status === "active" && k.supportsSigning);
 
     let signature: Buffer | string;
     let algorithm = "SYSTEM_VAULT_HMAC_SHA256";
@@ -59,7 +68,7 @@ export class AuditExecutionService {
       const signResult = await byokService.signDocument(
         activeKey.id,
         Buffer.from(pkg.integrityHash),
-        signedBy
+        signedBy,
       );
       signature = signResult.signature.toString("base64");
       algorithm = signResult.algorithm;
@@ -67,21 +76,24 @@ export class AuditExecutionService {
     } else {
       // Fallback to System-Level Sovereign Vault signing (HSM simulation)
       signature = `SYS-SIG-${Buffer.from(pkg.integrityHash).slice(0, 16).toString("hex")}`;
-      logger.warn(`[AuditExecution] No active BYOK key found for org ${pkg.orgProfileId}. Using System Vault fallback.`);
+      logger.warn(
+        `[AuditExecution] No active BYOK key found for org ${pkg.orgProfileId}. Using System Vault fallback.`,
+      );
     }
 
-    await db.update(auditEvidencePackages)
+    await db
+      .update(auditEvidencePackages)
       .set({
         status: "signed",
         // @ts-ignore - Update metadata with cryptographic proof
         metadata: {
-          ...(pkg.metadata as object || {}),
+          ...((pkg.metadata as object) || {}),
           signature: signature.toString(),
           signatureAlgorithm: algorithm,
           signedBy,
           signedAt: new Date().toISOString(),
-          isSovereignSigned: !!activeKey
-        }
+          isSovereignSigned: !!activeKey,
+        },
       })
       .where(eq(auditEvidencePackages.id, packageId));
 
@@ -93,7 +105,8 @@ export class AuditExecutionService {
    */
   async exportPackageToZip(packageId: string, orgProfileId: number) {
     const pkg = await auditEvidencePackagingService.getPackageById(packageId);
-    if (!pkg || pkg.orgProfileId !== orgProfileId) throw new Error("Unauthorized or package not found");
+    if (!pkg || pkg.orgProfileId !== orgProfileId)
+      throw new Error("Unauthorized or package not found");
 
     const options = {
       orgId: String(orgProfileId),
@@ -102,7 +115,7 @@ export class AuditExecutionService {
       includePolicies: true,
       includeControls: true,
       includeFindings: true,
-      format: "zip" as const
+      format: "zip" as const,
     };
 
     return auditPackageExporter.generatePackage(options);

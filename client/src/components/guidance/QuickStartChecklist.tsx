@@ -184,22 +184,15 @@ export function QuickStartChecklist({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Rocket className="h-5 w-5 text-blue-500" />
-            <CardTitle className="text-base">
-              Quick Start for {industryTitle}
-            </CardTitle>
+            <CardTitle className="text-base">Quick Start for {industryTitle}</CardTitle>
           </div>
           {completedCount > 0 && (
-            <Badge
-              variant="secondary"
-              className="bg-blue-500/10 text-blue-500 border-blue-500/20"
-            >
+            <Badge variant="secondary" className="bg-blue-500/10 text-blue-500 border-blue-500/20">
               {completedCount}/{totalCount} complete
             </Badge>
           )}
         </div>
-        <p className="text-sm text-muted-foreground mt-1">
-          Essential tasks for your first 30 days
-        </p>
+        <p className="text-sm text-muted-foreground mt-1">Essential tasks for your first 30 days</p>
       </CardHeader>
 
       <CardContent className="space-y-4">
@@ -219,7 +212,7 @@ export function QuickStartChecklist({
                 "flex items-start gap-3 p-3 rounded-lg border transition-all",
                 task.completed
                   ? "bg-muted/50 border-border opacity-75"
-                  : "bg-background border-border hover:border-primary/50 hover:bg-accent/50"
+                  : "bg-background border-border hover:border-primary/50 hover:bg-accent/50",
               )}
             >
               <Checkbox
@@ -234,18 +227,14 @@ export function QuickStartChecklist({
                   htmlFor={task.id}
                   className={cn(
                     "text-sm font-medium leading-none cursor-pointer",
-                    task.completed && "line-through text-muted-foreground"
+                    task.completed && "line-through text-muted-foreground",
                   )}
                 >
                   {task.title}
                 </label>
-                <p className="text-xs text-muted-foreground line-clamp-1">
-                  {task.description}
-                </p>
+                <p className="text-xs text-muted-foreground line-clamp-1">{task.description}</p>
                 {task.estimatedMinutes && !task.completed && (
-                  <p className="text-xs text-muted-foreground">
-                    ~{task.estimatedMinutes} minutes
-                  </p>
+                  <p className="text-xs text-muted-foreground">~{task.estimatedMinutes} minutes</p>
                 )}
               </div>
 
@@ -256,9 +245,11 @@ export function QuickStartChecklist({
                   size="sm"
                   className="h-8 w-8 p-0 shrink-0"
                   aria-label={`Go to ${task.title}`}
-                ><Link href={task.url}>
+                >
+                  <Link href={task.url}>
                     <ArrowRight className="h-4 w-4" />
-                  </Link></Button>
+                  </Link>
+                </Button>
               )}
 
               {task.completed && (

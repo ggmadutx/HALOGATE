@@ -19,11 +19,13 @@ Successfully implemented end-to-end functionality for creating enterprise contro
 ### Backend API Endpoints
 
 #### 1. Create Control from Single Suggestion
+
 **Endpoint:** `POST /api/controls/create-from-suggestion`
 
 **Authentication:** Required (Admin, Compliance Officer)
 
 **Request Body:**
+
 ```json
 {
   "controlSuggestion": {
@@ -40,13 +42,14 @@ Successfully implemented end-to-end functionality for creating enterprise contro
     "relevanceReason": "Directly addresses incident management requirements mentioned in the policy",
     "framework": "ISO27001"
   },
-  "customControlId": "CTRL-SEC-001",  // Optional
-  "additionalGuidance": "Ensure integration with SIEM tools",  // Optional
-  "assignOwner": "user-id-123"  // Optional
+  "customControlId": "CTRL-SEC-001", // Optional
+  "additionalGuidance": "Ensure integration with SIEM tools", // Optional
+  "assignOwner": "user-id-123" // Optional
 }
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -58,12 +61,14 @@ Successfully implemented end-to-end functionality for creating enterprise contro
     "controlCategory": "organizational",
     "controlObjective": "Enable effective and consistent incident response",
     "implementationGuidance": "Ensure integration with SIEM tools",
-    "regulatoryMappings": [{
-      "regulation": "ISO27001",
-      "article": "A.5.24",
-      "requirement": "Security Incident Management Planning",
-      "coverageLevel": "full"
-    }],
+    "regulatoryMappings": [
+      {
+        "regulation": "ISO27001",
+        "article": "A.5.24",
+        "requirement": "Security Incident Management Planning",
+        "coverageLevel": "full"
+      }
+    ],
     "implementationStatus": "not_started",
     "orgProfileId": "org-123",
     "controlOwner": "user-id-123",
@@ -80,6 +85,7 @@ Successfully implemented end-to-end functionality for creating enterprise contro
 ```
 
 **Features:**
+
 - Converts AI suggestions to enterprise controls
 - Auto-generates control IDs if not provided (format: `CTRL-AI-{timestamp}`)
 - Maps framework references to regulatory mappings
@@ -89,23 +95,32 @@ Successfully implemented end-to-end functionality for creating enterprise contro
 - Logs audit event with AI metadata
 
 #### 2. Bulk Create Controls from Suggestions
+
 **Endpoint:** `POST /api/controls/create-bulk-from-suggestions`
 
 **Authentication:** Required (Admin, Compliance Officer)
 
 **Request Body:**
+
 ```json
 {
   "controlSuggestions": [
-    { /* suggestion 1 */ },
-    { /* suggestion 2 */ },
-    { /* suggestion 3 */ }
+    {
+      /* suggestion 1 */
+    },
+    {
+      /* suggestion 2 */
+    },
+    {
+      /* suggestion 3 */
+    }
   ],
-  "assignOwner": "user-id-123"  // Optional, applies to all controls
+  "assignOwner": "user-id-123" // Optional, applies to all controls
 }
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -113,13 +128,15 @@ Successfully implemented end-to-end functionality for creating enterprise contro
   "errorCount": 2,
   "controls": [
     {
-      "control": { /* enterprise control object */ },
+      "control": {
+        /* enterprise control object */
+      },
       "aiMetadata": {
         "sourceFramework": "ISO27001",
         "confidence": 0.85,
         "relevanceReason": "..."
       }
-    },
+    }
     // ... more controls
   ],
   "errors": [
@@ -133,6 +150,7 @@ Successfully implemented end-to-end functionality for creating enterprise contro
 ```
 
 **Features:**
+
 - Batch creation for efficiency
 - Continues processing even if some controls fail
 - Returns detailed error information for failed controls
@@ -142,9 +160,11 @@ Successfully implemented end-to-end functionality for creating enterprise contro
 ### Frontend Components
 
 #### 1. Single Control Creation Dialog
+
 **Component:** `AiControlSuggestionDialog`
 
 **Usage:**
+
 ```tsx
 import { AiControlSuggestionDialog } from "@/components/AiControlSuggestionDialog";
 
@@ -167,6 +187,7 @@ function MyComponent() {
 ```
 
 **Features:**
+
 - Visual confidence indicator (green ≥80%, yellow ≥60%, orange <60%)
 - Framework badge display
 - Full control details preview
@@ -178,9 +199,11 @@ function MyComponent() {
 - Query invalidation for auto-refresh
 
 #### 2. Bulk Control Creation Dialog
+
 **Component:** `BulkCreateControlsDialog`
 
 **Usage:**
+
 ```tsx
 import { BulkCreateControlsDialog } from "@/components/AiControlSuggestionDialog";
 
@@ -202,6 +225,7 @@ function MyComponent() {
 ```
 
 **Features:**
+
 - Checkbox selection for each suggestion
 - "Select All" / "Clear All" buttons
 - Shows confidence and framework for each control
@@ -240,6 +264,7 @@ function MyComponent() {
 ### Integration Points
 
 **Existing Systems:**
+
 - ✅ AI Control Suggestions (`aiControlSuggestions.ts`)
 - ✅ Enterprise Controls Storage (`storage.ts`)
 - ✅ Audit Logging (`logAuditEvent`)
@@ -247,6 +272,7 @@ function MyComponent() {
 - ✅ Query Invalidation (React Query)
 
 **New Capabilities:**
+
 - ✅ AI suggestion → Control conversion
 - ✅ Bulk control creation
 - ✅ Custom control ID support
@@ -287,8 +313,8 @@ const response = await fetch("/api/controls/suggest", {
   body: JSON.stringify({
     content: policyContent,
     title: "Data Retention Policy",
-    preferredFrameworks: ["GDPR", "ISO27001"]
-  })
+    preferredFrameworks: ["GDPR", "ISO27001"],
+  }),
 });
 
 const { suggestions } = await response.json();
@@ -306,8 +332,8 @@ const createResponse = await fetch("/api/controls/create-from-suggestion", {
   body: JSON.stringify({
     controlSuggestion: suggestions[0],
     customControlId: "CTRL-GDPR-001",
-    additionalGuidance: "Integrate with data lifecycle management system"
-  })
+    additionalGuidance: "Integrate with data lifecycle management system",
+  }),
 });
 
 const { control } = await createResponse.json();
@@ -326,8 +352,8 @@ const response = await fetch("/api/controls/suggest", {
   body: JSON.stringify({
     content: comprehensivePolicyContent,
     title: "Information Security Policy",
-    preferredFrameworks: ["ISO27001", "SOC2"]
-  })
+    preferredFrameworks: ["ISO27001", "SOC2"],
+  }),
 });
 
 const { suggestions } = await response.json();
@@ -338,9 +364,9 @@ const bulkResponse = await fetch("/api/controls/create-bulk-from-suggestions", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
-    controlSuggestions: suggestions.filter(s => s.confidence >= 0.7),
-    assignOwner: currentUserId
-  })
+    controlSuggestions: suggestions.filter((s) => s.confidence >= 0.7),
+    assignOwner: currentUserId,
+  }),
 });
 
 const { createdCount, controls, errors } = await bulkResponse.json();
@@ -361,7 +387,9 @@ function ControlSuggestionsPage() {
   const [selectedSuggestion, setSelectedSuggestion] = useState(null);
 
   // Fetch suggestions from API...
-  const suggestions = [/* ... */];
+  const suggestions = [
+    /* ... */
+  ];
 
   return (
     <div>
@@ -452,12 +480,14 @@ curl -X POST http://localhost:5000/api/controls/create-bulk-from-suggestions \
 ## Performance & Cost Considerations
 
 ### Performance
+
 - **Control Creation:** < 100ms per control
 - **Bulk Creation:** ~50ms per control (parallelizable)
 - **Database Impact:** Minimal (single insert per control)
 - **Frontend:** No additional API calls (uses existing suggestions)
 
 ### Cost Savings
+
 - **Zero AI API cost** for control creation (uses existing suggestions)
 - **Caching benefit:** Suggestions are cached for 24 hours (see AI Caching implementation)
 - **Bulk efficiency:** Process multiple controls in one request
@@ -465,15 +495,18 @@ curl -X POST http://localhost:5000/api/controls/create-bulk-from-suggestions \
 ## Security & Authorization
 
 ### Authentication
+
 - All endpoints require authentication (`isAuthenticated`)
 - Uses existing session-based auth
 
 ### Authorization
+
 - Only `admin` and `compliance_officer` roles can create controls
 - Control owner defaults to creating user
 - Audit logs track all control creations
 
 ### Data Validation
+
 - Validates control suggestion structure
 - Validates confidence scores (0-1 range)
 - Sanitizes custom control IDs
@@ -484,6 +517,7 @@ curl -X POST http://localhost:5000/api/controls/create-bulk-from-suggestions \
 ### Events Logged
 
 **Single Control Creation:**
+
 ```json
 {
   "action": "CREATE",
@@ -496,6 +530,7 @@ curl -X POST http://localhost:5000/api/controls/create-bulk-from-suggestions \
 ```
 
 **Bulk Control Creation:**
+
 ```json
 {
   "action": "CREATE",
@@ -510,6 +545,7 @@ curl -X POST http://localhost:5000/api/controls/create-bulk-from-suggestions \
 ## Future Enhancements
 
 ### Phase 2 Improvements
+
 1. **Auto-Implementation Guidance Generation**
    - Use AI to generate detailed implementation steps
    - Include tool/vendor recommendations
@@ -538,6 +574,7 @@ curl -X POST http://localhost:5000/api/controls/create-bulk-from-suggestions \
 ## Dependencies
 
 ### Backend
+
 - ✅ `aiControlSuggestions.ts` (existing)
 - ✅ `storage.ts` (existing)
 - ✅ `routes.ts` (modified)
@@ -545,17 +582,20 @@ curl -X POST http://localhost:5000/api/controls/create-bulk-from-suggestions \
 - ✅ Audit logging (existing)
 
 ### Frontend
+
 - ✅ React Query (`@tanstack/react-query`)
 - ✅ UI Components (`@/components/ui/*`)
 - ✅ Toast notifications (`useToast`)
 - ✅ TypeScript interfaces from backend
 
 ### External Services
+
 - None (uses existing AI suggestions, no new API calls)
 
 ## Metrics & Success Criteria
 
 ### Implementation Metrics
+
 - ✅ 2 new API endpoints created
 - ✅ 2 new React components created
 - ✅ Zero schema changes required
@@ -563,6 +603,7 @@ curl -X POST http://localhost:5000/api/controls/create-bulk-from-suggestions \
 - ✅ Full TypeScript type safety
 
 ### Success Criteria (Post-Deployment)
+
 - [ ] 80%+ of AI suggestions result in control creation
 - [ ] <5% error rate in bulk creation
 - [ ] User satisfaction ≥4/5 stars
@@ -571,17 +612,20 @@ curl -X POST http://localhost:5000/api/controls/create-bulk-from-suggestions \
 ## Rollout Plan
 
 ### Phase 1: Internal Testing (Week 1)
+
 1. Deploy to staging environment
 2. Test all endpoints manually
 3. Verify audit logging
 4. Test with real policy documents
 
 ### Phase 2: Beta Release (Week 2)
+
 1. Enable for select customers
 2. Collect feedback via AI Feedback system
 3. Monitor error rates and performance
 
 ### Phase 3: General Availability (Week 3)
+
 1. Deploy to production
 2. Update documentation
 3. Train customer success team
@@ -592,18 +636,22 @@ curl -X POST http://localhost:5000/api/controls/create-bulk-from-suggestions \
 ### Common Issues
 
 **Issue:** "Control ID already exists"
+
 - **Cause:** Duplicate control ID
 - **Solution:** Use auto-generated ID or provide unique custom ID
 
 **Issue:** "Organization profile not found"
+
 - **Cause:** User session invalid or user not assigned to organization
 - **Solution:** Re-authenticate user
 
 **Issue:** "Control suggestion is required"
+
 - **Cause:** Malformed request body
 - **Solution:** Ensure controlSuggestion object is present and valid
 
 ### Debug Mode
+
 ```typescript
 // Add to request for detailed logging
 {

@@ -1,6 +1,6 @@
 # The Open Standards Opportunity: Why Privacy Compliance Needs an Industry-Wide Approach
 
-*February 2026 | 5 min read*
+_February 2026 | 5 min read_
 
 **Summary**: Privacy compliance is fragmented and expensive. Every organization reinvents the same frameworks in isolation. What if we collaborated on shared infrastructure instead?
 
@@ -31,11 +31,11 @@ We're not proposing that compliance become commoditized. We're proposing that **
 
 Think about how software development evolved:
 
-| Software Development | Compliance Equivalent |
-|---------------------|----------------------|
-| Open-source libraries (React, PostgreSQL) | Open control libraries |
-| API specifications (REST, GraphQL) | Evidence format standards |
-| Shared protocols (HTTP, TLS) | Regulatory mapping conventions |
+| Software Development                      | Compliance Equivalent          |
+| ----------------------------------------- | ------------------------------ |
+| Open-source libraries (React, PostgreSQL) | Open control libraries         |
+| API specifications (REST, GraphQL)        | Evidence format standards      |
+| Shared protocols (HTTP, TLS)              | Regulatory mapping conventions |
 
 The existence of open-source libraries didn't eliminate competition—it elevated the entire industry by removing duplicative infrastructure work.
 
@@ -102,6 +102,6 @@ What standards would make your job easier? What's the first problem we should so
 
 ---
 
-*Connect with us: standards@halogate.io*
+_Connect with us: standards@halogate.io_
 
 **Tags**: #OpenStandards #PrivacyCompliance #Collaboration #GDPR #IndustryInnovation

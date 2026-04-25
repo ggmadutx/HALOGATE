@@ -5,7 +5,7 @@ import { logger } from "../logger";
 
 /**
  * Audit Brief Service
- * 
+ *
  * Generates formatted, professional briefs for Counsel or Board review.
  * Packages Statutory Compliance and Societal Resilience narratives.
  */
@@ -14,7 +14,9 @@ export class AuditBriefService {
    * Generates a Markdown brief for a specific justification
    */
   async generateBrief(justificationId: string): Promise<string> {
-    logger.info(`[AuditBriefService] Generating professional brief for Justification ${justificationId}`);
+    logger.info(
+      `[AuditBriefService] Generating professional brief for Justification ${justificationId}`,
+    );
 
     const [justification] = await db
       .select({
@@ -27,7 +29,7 @@ export class AuditBriefService {
         controlId: complianceJustifications.controlId,
         citations: complianceJustifications.verifiableCitations,
         traceId: complianceJustifications.reasoningTraceId,
-        createdAt: complianceJustifications.createdAt
+        createdAt: complianceJustifications.createdAt,
       })
       .from(complianceJustifications)
       .where(eq(complianceJustifications.id, justificationId));
@@ -41,7 +43,9 @@ export class AuditBriefService {
       .from(complianceControls)
       .where(eq(complianceControls.id, justification.controlId));
 
-    const dateStr = justification.createdAt ? new Date(justification.createdAt).toLocaleDateString() : new Date().toLocaleDateString();
+    const dateStr = justification.createdAt
+      ? new Date(justification.createdAt).toLocaleDateString()
+      : new Date().toLocaleDateString();
 
     return `
 # SOVEREIGN INTELLIGENCE BRIEF: ${control?.name || justification.controlId}
@@ -66,7 +70,7 @@ This brief provides a dual-lens analysis of the compliance evidence collected fo
 ${justification.justificationText}
 
 ### Regulatory Anchors
-${(justification.citations as any)?.citations?.map((c: any) => `- ${c.article || c}`).join('\n') || 'No citations provided.'}
+${(justification.citations as any)?.citations?.map((c: any) => `- ${c.article || c}`).join("\n") || "No citations provided."}
 
 ---
 
@@ -74,7 +78,7 @@ ${(justification.citations as any)?.citations?.map((c: any) => `- ${c.article ||
 **Adequacy Score: ${justification.ethicalScore}%**
 
 ### Resilience Narrative
-${justification.ethicalJustificationText || 'Analysis of societal impact and corporate digital responsibility.'}
+${justification.ethicalJustificationText || "Analysis of societal impact and corporate digital responsibility."}
 
 ---
 

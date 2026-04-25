@@ -70,32 +70,134 @@ interface NavItem {
 }
 
 const partnerNavItems: NavItem[] = [
-  { id: "dashboard", title: "Dashboard", href: "/partners/portal", icon: LayoutDashboard, category: "Overview" },
+  {
+    id: "dashboard",
+    title: "Dashboard",
+    href: "/partners/portal",
+    icon: LayoutDashboard,
+    category: "Overview",
+  },
 
-  { id: "clients", title: "Client Posture", href: "/partners/clients", icon: Users, category: "Ecosystem" },
-  { id: "client-health", title: "Client Health", href: "/partners/client-health", icon: ShieldCheck, category: "Ecosystem" },
-  { id: "submit-client", title: "Add Client", href: "/partners/submit-client", icon: UserPlus, category: "Ecosystem" },
+  {
+    id: "clients",
+    title: "Client Posture",
+    href: "/partners/clients",
+    icon: Users,
+    category: "Ecosystem",
+  },
+  {
+    id: "client-health",
+    title: "Client Health",
+    href: "/partners/client-health",
+    icon: ShieldCheck,
+    category: "Ecosystem",
+  },
+  {
+    id: "submit-client",
+    title: "Add Client",
+    href: "/partners/submit-client",
+    icon: UserPlus,
+    category: "Ecosystem",
+  },
 
-  { id: "governance", title: "Governance Builder", href: "/partners/governance-builder", icon: Building2, category: "Revenue" },
+  {
+    id: "governance",
+    title: "Governance Builder",
+    href: "/partners/governance-builder",
+    icon: Building2,
+    category: "Revenue",
+  },
   { id: "deals", title: "Deals", href: "/partners/deals", icon: TrendingUp, category: "Revenue" },
-  { id: "demo-access", title: "Demo Access", href: "/partners/demo-access", icon: Gauge, category: "Revenue" },
-  { id: "managed-services", title: "Managed Services", href: "/partners/managed-services", icon: Briefcase, category: "Revenue" },
+  {
+    id: "demo-access",
+    title: "Demo Access",
+    href: "/partners/demo-access",
+    icon: Gauge,
+    category: "Revenue",
+  },
+  {
+    id: "managed-services",
+    title: "Managed Services",
+    href: "/partners/managed-services",
+    icon: Briefcase,
+    category: "Revenue",
+  },
 
-  { id: "commissions", title: "Commissions", href: "/partners/revenue", icon: DollarSign, category: "Profitability" },
-  { id: "profitability", title: "Margins", href: "/partners/revenue", icon: BarChart3, category: "Profitability" },
-  { id: "mdf", title: "MDF Budget", href: "/partners/revenue", icon: Gift, category: "Profitability" },
+  {
+    id: "commissions",
+    title: "Commissions",
+    href: "/partners/revenue",
+    icon: DollarSign,
+    category: "Profitability",
+  },
+  {
+    id: "profitability",
+    title: "Margins",
+    href: "/partners/revenue",
+    icon: BarChart3,
+    category: "Profitability",
+  },
+  {
+    id: "mdf",
+    title: "MDF Budget",
+    href: "/partners/revenue",
+    icon: Gift,
+    category: "Profitability",
+  },
 
-  { id: "command-center", title: "Command Center", href: "/partners/command-center", icon: Gauge, category: "Operations" },
-  { id: "dora-roi", title: "DORA Register", href: "/partners/dora-roi", icon: ScrollText, category: "Operations" },
+  {
+    id: "command-center",
+    title: "Command Center",
+    href: "/partners/command-center",
+    icon: Gauge,
+    category: "Operations",
+  },
+  {
+    id: "dora-roi",
+    title: "DORA Register",
+    href: "/partners/dora-roi",
+    icon: ScrollText,
+    category: "Operations",
+  },
   { id: "qbr", title: "QBR", href: "/partners/revenue", icon: Calendar, category: "Operations" },
-  { id: "escalations", title: "Escalations", href: "/partners/support", icon: FileText, category: "Operations" },
+  {
+    id: "escalations",
+    title: "Escalations",
+    href: "/partners/support",
+    icon: FileText,
+    category: "Operations",
+  },
 
-  { id: "training", title: "Training", href: "/partners/training", icon: GraduationCap, category: "Team" },
+  {
+    id: "training",
+    title: "Training",
+    href: "/partners/training",
+    icon: GraduationCap,
+    category: "Team",
+  },
   { id: "tier", title: "Tier Status", href: "/partners/revenue", icon: Award, category: "Team" },
 
-  { id: "resources", title: "Knowledge Base", href: "/partners/resources", icon: BookOpen, category: "RESOURCES" },
-  { id: "support", title: "Support", href: "/partners/support", icon: Headphones, category: "RESOURCES" },
-  { id: "settings", title: "Settings", href: "/partners/settings", icon: Settings, category: "RESOURCES" },
+  {
+    id: "resources",
+    title: "Knowledge Base",
+    href: "/partners/resources",
+    icon: BookOpen,
+    category: "RESOURCES",
+  },
+  {
+    id: "support",
+    title: "Support",
+    href: "/partners/support",
+    icon: Headphones,
+    category: "RESOURCES",
+  },
+  {
+    id: "settings",
+    title: "Settings",
+    href: "/partners/settings",
+    icon: Settings,
+    category: "RESOURCES",
+  },
 ];
 
 export function PartnerSidebar() {
@@ -114,14 +216,14 @@ export function PartnerSidebar() {
   const visibleItems = useMemo(() => {
     let items = partnerNavItems;
     if (selectedArchetype && !showAllFeatures) {
-      items = items.filter(item => isFeatureRelevant(item.href));
+      items = items.filter((item) => isFeatureRelevant(item.href));
     }
     return items;
   }, [selectedArchetype, showAllFeatures, isFeatureRelevant]);
 
   const groupedItems = useMemo(() => {
     const groups: Record<string, NavItem[]> = {};
-    visibleItems.forEach(item => {
+    visibleItems.forEach((item) => {
       if (!groups[item.category]) groups[item.category] = [];
       groups[item.category].push(item);
     });
@@ -149,7 +251,11 @@ export function PartnerSidebar() {
           <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-indigo-500/5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2">
             <div className="flex items-center gap-3 min-w-0">
               <div className="relative shrink-0">
-                <img src={halogateLogoUrl} className="h-8 w-8 rounded-lg object-cover" alt="Halogate" />
+                <img
+                  src={halogateLogoUrl}
+                  className="h-8 w-8 rounded-lg object-cover"
+                  alt="Halogate"
+                />
                 <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-indigo-500 border-2 border-background group-data-[collapsible=icon]:hidden" />
               </div>
               <div className="min-w-0 group-data-[collapsible=icon]:hidden">
@@ -187,15 +293,23 @@ export function PartnerSidebar() {
                             active
                               ? "bg-primary/8 text-primary font-medium"
                               : "text-muted-foreground hover:text-foreground hover:bg-accent/60",
-                            isGated && "opacity-40 cursor-not-allowed"
+                            isGated && "opacity-40 cursor-not-allowed",
                           )}
                           data-testid={`nav-${item.id}`}
                         >
-                          <Link href={isGated ? "#" : item.href} onClick={(e) => isGated && e.preventDefault()}>
+                          <Link
+                            href={isGated ? "#" : item.href}
+                            onClick={(e) => isGated && e.preventDefault()}
+                          >
                             <Icon className="h-4 w-4 shrink-0" />
-                            <span className="truncate group-data-[collapsible=icon]:hidden">{item.title}</span>
+                            <span className="truncate group-data-[collapsible=icon]:hidden">
+                              {item.title}
+                            </span>
                             {isGated && (
-                              <Badge variant="outline" className="ml-auto text-[9px] px-1 py-0 border-amber-500/30 text-amber-600 dark:text-amber-400 group-data-[collapsible=icon]:hidden">
+                              <Badge
+                                variant="outline"
+                                className="ml-auto text-[9px] px-1 py-0 border-amber-500/30 text-amber-600 dark:text-amber-400 group-data-[collapsible=icon]:hidden"
+                              >
                                 {item.tierRequired}
                               </Badge>
                             )}
@@ -234,7 +348,9 @@ export function PartnerSidebar() {
                 </div>
                 <div className="min-w-0 flex-1 text-left group-data-[collapsible=icon]:hidden">
                   <p className="text-sm font-medium text-foreground truncate">{userName}</p>
-                  <p className="text-[11px] text-muted-foreground truncate">{currentTier.toLowerCase()} Partner</p>
+                  <p className="text-[11px] text-muted-foreground truncate">
+                    {currentTier.toLowerCase()} Partner
+                  </p>
                 </div>
                 <ChevronUp className="h-4 w-4 text-muted-foreground shrink-0 group-data-[collapsible=icon]:hidden" />
               </button>
@@ -243,15 +359,21 @@ export function PartnerSidebar() {
               <DropdownMenuLabel>Partner Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <div className="px-2 py-1.5">
-                <p className="text-xs text-muted-foreground">{partnerProfile?.companyName || "Organization"}</p>
+                <p className="text-xs text-muted-foreground">
+                  {partnerProfile?.companyName || "Organization"}
+                </p>
                 <Badge variant="outline" className="mt-1 text-[10px]">
                   {currentTier} Tier
                 </Badge>
               </div>
               <DropdownMenuSeparator />
-              <DropdownMenuItem asChild><Link href="/partners/settings">Settings</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/partners/settings">Settings</Link>
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => logout()} className="text-destructive">Sign Out</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => logout()} className="text-destructive">
+                Sign Out
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </SidebarFooter>

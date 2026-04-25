@@ -6,7 +6,12 @@
  */
 
 import { db } from "../db";
-import { aiGenerationHistory, aiContentFeedback, aiPromptTemplates, aiOutputValidations } from "@shared/schema";
+import {
+  aiGenerationHistory,
+  aiContentFeedback,
+  aiPromptTemplates,
+  aiOutputValidations,
+} from "@shared/schema";
 import { eq, and, gte, sql } from "drizzle-orm";
 
 export interface QualityAlert {
@@ -48,14 +53,17 @@ export class AiQualityMonitor {
     LATENCY_INCREASE_MAX: 50, // percentage
     MIN_SAMPLE_SIZE: 100,
     // Operational monitoring (NIST AI 800-4)
-    SCORE_DRIFT_MIN: 10,        // points drop triggers drift alert
-    LATENCY_SLA_P95_MS: 8000,  // absolute p95 latency SLA in ms
+    SCORE_DRIFT_MIN: 10, // points drop triggers drift alert
+    LATENCY_SLA_P95_MS: 8000, // absolute p95 latency SLA in ms
   };
 
   // AI service types that must show recent validation activity for compliance freshness
   private readonly COMPLIANCE_SERVICES = [
-    "control_suggestions", "framework_mapping", "gap_analysis",
-    "compliance_narrative", "risk_prediction",
+    "control_suggestions",
+    "framework_mapping",
+    "gap_analysis",
+    "compliance_narrative",
+    "risk_prediction",
   ];
 
   /**
@@ -63,7 +71,7 @@ export class AiQualityMonitor {
    */
   async checkQualityMetrics(
     templateName: string,
-    daysBack: number = 7
+    daysBack: number = 7,
   ): Promise<{
     metrics: QualityMetrics;
     alerts: QualityAlert[];
@@ -90,7 +98,8 @@ export class AiQualityMonitor {
         message: `Average rating dropped to ${metrics.average_rating.toFixed(2)}`,
         current_value: metrics.average_rating,
         threshold: this.THRESHOLDS.RATING_MIN,
-        recommendation: "Review recent feedback for common issues. Consider reverting to previous version or implementing prompt improvements.",
+        recommendation:
+          "Review recent feedback for common issues. Consider reverting to previous version or implementing prompt improvements.",
         created_at: new Date(),
       });
     }
@@ -105,13 +114,14 @@ export class AiQualityMonitor {
         message: `Negative feedback rate at ${metrics.negative_feedback_rate.toFixed(1)}%`,
         current_value: metrics.negative_feedback_rate,
         threshold: this.THRESHOLDS.NEGATIVE_FEEDBACK_MAX,
-        recommendation: "Analyze negative feedback for patterns. Consider A/B testing an improved version.",
+        recommendation:
+          "Analyze negative feedback for patterns. Consider A/B testing an improved version.",
         created_at: new Date(),
       });
     }
 
     // Check 3: "too_generic" issue frequency
-    const tooGenericIssue = metrics.common_issues.find(i => i.issue === "too_generic");
+    const tooGenericIssue = metrics.common_issues.find((i) => i.issue === "too_generic");
     if (tooGenericIssue) {
       const tooGenericRate = (tooGenericIssue.count / metrics.total_generations) * 100;
       if (tooGenericRate > this.THRESHOLDS.TOO_GENERIC_MAX) {
@@ -123,7 +133,8 @@ export class AiQualityMonitor {
           message: `"Too generic" issues at ${tooGenericRate.toFixed(1)}%`,
           current_value: tooGenericRate,
           threshold: this.THRESHOLDS.TOO_GENERIC_MAX,
-          recommendation: "Enhance prompt with requirements for specific citations, concrete details, and examples. See v1.1.0 policy_suggestion for reference.",
+          recommendation:
+            "Enhance prompt with requirements for specific citations, concrete details, and examples. See v1.1.0 policy_suggestion for reference.",
           created_at: new Date(),
         });
       }
@@ -139,7 +150,8 @@ export class AiQualityMonitor {
         message: `Cache hit rate dropped to ${metrics.cache_hit_rate.toFixed(1)}%`,
         current_value: metrics.cache_hit_rate,
         threshold: this.THRESHOLDS.CACHE_HIT_RATE_MIN,
-        recommendation: "Review recent prompt changes that may have affected caching. Consider adjusting variable usage or cache TTL.",
+        recommendation:
+          "Review recent prompt changes that may have affected caching. Consider adjusting variable usage or cache TTL.",
         created_at: new Date(),
       });
     }
@@ -147,7 +159,9 @@ export class AiQualityMonitor {
     // Check 5: Cost increase (compare to previous period)
     const previousMetrics = await this.getTemplateMetrics(templateName, daysBack, daysBack * 2);
     if (previousMetrics.total_generations >= this.THRESHOLDS.MIN_SAMPLE_SIZE) {
-      const costIncrease = ((metrics.average_cost - previousMetrics.average_cost) / previousMetrics.average_cost) * 100;
+      const costIncrease =
+        ((metrics.average_cost - previousMetrics.average_cost) / previousMetrics.average_cost) *
+        100;
       if (costIncrease > this.THRESHOLDS.COST_INCREASE_MAX) {
         alerts.push({
           severity: "medium",
@@ -157,13 +171,17 @@ export class AiQualityMonitor {
           message: `Cost increased ${costIncrease.toFixed(1)}% (${previousMetrics.average_cost.toFixed(6)} → ${metrics.average_cost.toFixed(6)})`,
           current_value: costIncrease,
           threshold: this.THRESHOLDS.COST_INCREASE_MAX,
-          recommendation: "If rating improved significantly, cost increase may be acceptable. Otherwise, review prompt length and temperature settings.",
+          recommendation:
+            "If rating improved significantly, cost increase may be acceptable. Otherwise, review prompt length and temperature settings.",
           created_at: new Date(),
         });
       }
 
       // Check 6: Latency increase
-      const latencyIncrease = ((metrics.average_latency_ms - previousMetrics.average_latency_ms) / previousMetrics.average_latency_ms) * 100;
+      const latencyIncrease =
+        ((metrics.average_latency_ms - previousMetrics.average_latency_ms) /
+          previousMetrics.average_latency_ms) *
+        100;
       if (latencyIncrease > this.THRESHOLDS.LATENCY_INCREASE_MAX) {
         alerts.push({
           severity: "low",
@@ -173,7 +191,8 @@ export class AiQualityMonitor {
           message: `Latency increased ${latencyIncrease.toFixed(1)}% (${previousMetrics.average_latency_ms.toFixed(0)}ms → ${metrics.average_latency_ms.toFixed(0)}ms)`,
           current_value: latencyIncrease,
           threshold: this.THRESHOLDS.LATENCY_INCREASE_MAX,
-          recommendation: "Check OpenAI API status. If issue persists, consider reducing max_tokens or optimizing prompt length.",
+          recommendation:
+            "Check OpenAI API status. If issue persists, consider reducing max_tokens or optimizing prompt length.",
           created_at: new Date(),
         });
       }
@@ -189,7 +208,8 @@ export class AiQualityMonitor {
         message: "Quality metrics show declining trend over past 7 days",
         current_value: "declining",
         threshold: "stable",
-        recommendation: "Investigate recent changes. Review daily metrics to identify when decline started.",
+        recommendation:
+          "Investigate recent changes. Review daily metrics to identify when decline started.",
         created_at: new Date(),
       });
     }
@@ -211,7 +231,7 @@ export class AiQualityMonitor {
   private async getTemplateMetrics(
     templateName: string,
     daysBack: number,
-    daysOffset: number = 0
+    daysOffset: number = 0,
   ): Promise<QualityMetrics> {
     const endDate = new Date();
     endDate.setDate(endDate.getDate() - daysOffset);
@@ -231,8 +251,8 @@ export class AiQualityMonitor {
         and(
           eq(aiGenerationHistory.templateName, templateName),
           gte(aiGenerationHistory.createdAt, startDate),
-          sql`${aiGenerationHistory.createdAt} < ${endDate}`
-        )
+          sql`${aiGenerationHistory.createdAt} < ${endDate}`,
+        ),
       );
 
     // Get feedback stats
@@ -247,8 +267,8 @@ export class AiQualityMonitor {
         and(
           eq(aiContentFeedback.aiService, templateName),
           gte(aiContentFeedback.createdAt, startDate),
-          sql`${aiContentFeedback.createdAt} < ${endDate}`
-        )
+          sql`${aiContentFeedback.createdAt} < ${endDate}`,
+        ),
       );
 
     // Get common issues
@@ -283,8 +303,8 @@ export class AiQualityMonitor {
         and(
           eq(aiContentFeedback.aiService, templateName),
           gte(aiContentFeedback.createdAt, previousStartDate),
-          sql`${aiContentFeedback.createdAt} < ${previousEndDate}`
-        )
+          sql`${aiContentFeedback.createdAt} < ${previousEndDate}`,
+        ),
       );
 
     let trend: "improving" | "declining" | "stable" = "stable";
@@ -298,7 +318,7 @@ export class AiQualityMonitor {
     const template = await db.query.aiPromptTemplates.findFirst({
       where: and(
         eq(aiPromptTemplates.templateName, templateName),
-        eq(aiPromptTemplates.status, "active")
+        eq(aiPromptTemplates.status, "active"),
       ),
     });
 
@@ -324,7 +344,7 @@ export class AiQualityMonitor {
    */
   async detectOutputDrift(
     service: string,
-    daysBack: number = 7
+    daysBack: number = 7,
   ): Promise<{ detected: boolean; scoreDelta: number; alert?: QualityAlert }> {
     const now = new Date();
     const periodStart = new Date(now);
@@ -336,20 +356,24 @@ export class AiQualityMonitor {
     const [current] = await db
       .select({ avgScore: sql<number>`AVG(${aiOutputValidations.overallScore})::float` })
       .from(aiOutputValidations)
-      .where(and(
-        eq(aiOutputValidations.aiService, service),
-        gte(aiOutputValidations.createdAt, periodStart),
-        sql`${aiOutputValidations.createdAt} < ${now}`
-      ));
+      .where(
+        and(
+          eq(aiOutputValidations.aiService, service),
+          gte(aiOutputValidations.createdAt, periodStart),
+          sql`${aiOutputValidations.createdAt} < ${now}`,
+        ),
+      );
 
     const [previous] = await db
       .select({ avgScore: sql<number>`AVG(${aiOutputValidations.overallScore})::float` })
       .from(aiOutputValidations)
-      .where(and(
-        eq(aiOutputValidations.aiService, service),
-        gte(aiOutputValidations.createdAt, previousStart),
-        sql`${aiOutputValidations.createdAt} < ${previousEnd}`
-      ));
+      .where(
+        and(
+          eq(aiOutputValidations.aiService, service),
+          gte(aiOutputValidations.createdAt, previousStart),
+          sql`${aiOutputValidations.createdAt} < ${previousEnd}`,
+        ),
+      );
 
     const currentScore = current?.avgScore ?? 0;
     const previousScore = previous?.avgScore ?? 0;
@@ -367,7 +391,8 @@ export class AiQualityMonitor {
           message: `Output quality drift: score dropped ${scoreDelta.toFixed(1)} pts (${previousScore.toFixed(0)} → ${currentScore.toFixed(0)})`,
           current_value: currentScore,
           threshold: previousScore - this.THRESHOLDS.SCORE_DRIFT_MIN,
-          recommendation: "Review recent AI outputs for systematic quality degradation. Check for model version changes, prompt modifications, or input distribution shift.",
+          recommendation:
+            "Review recent AI outputs for systematic quality degradation. Check for model version changes, prompt modifications, or input distribution shift.",
           created_at: new Date(),
         },
       };
@@ -382,7 +407,7 @@ export class AiQualityMonitor {
    */
   async checkAbsoluteLatencySLA(
     templateName: string,
-    daysBack: number = 7
+    daysBack: number = 7,
   ): Promise<QualityAlert | null> {
     const cutoff = new Date();
     cutoff.setDate(cutoff.getDate() - daysBack);
@@ -404,7 +429,8 @@ export class AiQualityMonitor {
         message: `P95 latency ${p95.toFixed(0)}ms exceeds SLA of ${this.THRESHOLDS.LATENCY_SLA_P95_MS}ms`,
         current_value: p95,
         threshold: this.THRESHOLDS.LATENCY_SLA_P95_MS,
-        recommendation: "Investigate AI inference endpoint performance. Consider request queuing strategy or fallback to a faster model tier for non-critical paths.",
+        recommendation:
+          "Investigate AI inference endpoint performance. Consider request queuing strategy or fallback to a faster model tier for non-critical paths.",
         created_at: new Date(),
       };
     }
@@ -425,10 +451,12 @@ export class AiQualityMonitor {
       const [row] = await db
         .select({ cnt: sql<number>`COUNT(*)::int` })
         .from(aiOutputValidations)
-        .where(and(
-          eq(aiOutputValidations.aiService, service),
-          gte(aiOutputValidations.createdAt, cutoff)
-        ));
+        .where(
+          and(
+            eq(aiOutputValidations.aiService, service),
+            gte(aiOutputValidations.createdAt, cutoff),
+          ),
+        );
 
       if ((row?.cnt ?? 0) === 0) {
         alerts.push({
@@ -464,7 +492,7 @@ export class AiQualityMonitor {
       where: eq(aiPromptTemplates.status, "active"),
     });
 
-    const uniqueTemplateNames = [...new Set(activeTemplates.map(t => t.templateName))];
+    const uniqueTemplateNames = [...new Set(activeTemplates.map((t) => t.templateName))];
 
     const alertsByTemplate: Record<string, QualityAlert[]> = {};
     let totalAlerts = 0;
@@ -476,8 +504,8 @@ export class AiQualityMonitor {
       if (alerts.length > 0) {
         alertsByTemplate[templateName] = alerts;
         totalAlerts += alerts.length;
-        criticalAlerts += alerts.filter(a => a.severity === "critical").length;
-        highAlerts += alerts.filter(a => a.severity === "high").length;
+        criticalAlerts += alerts.filter((a) => a.severity === "critical").length;
+        highAlerts += alerts.filter((a) => a.severity === "high").length;
       }
     }
 
@@ -504,13 +532,13 @@ export class AiQualityMonitor {
       where: eq(aiPromptTemplates.status, "active"),
     });
 
-    const uniqueTemplateNames = [...new Set(activeTemplates.map(t => t.templateName))];
+    const uniqueTemplateNames = [...new Set(activeTemplates.map((t) => t.templateName))];
 
     const metrics = await Promise.all(
-      uniqueTemplateNames.map(name => this.getTemplateMetrics(name, daysBack))
+      uniqueTemplateNames.map((name) => this.getTemplateMetrics(name, daysBack)),
     );
 
-    return metrics.filter(m => m.total_generations > 0);
+    return metrics.filter((m) => m.total_generations > 0);
   }
 }
 

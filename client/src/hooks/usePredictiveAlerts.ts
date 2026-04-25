@@ -33,7 +33,7 @@ export function usePredictiveAlerts() {
   });
 
   const visibleAlerts = (query.data?.alerts || []).filter(
-    (alert) => !dismissedAlerts.includes(alert.id)
+    (alert) => !dismissedAlerts.includes(alert.id),
   );
 
   const dismissAlert = useCallback(
@@ -43,7 +43,7 @@ export function usePredictiveAlerts() {
         dismissedAlerts: [...(prev.dismissedAlerts || []), alertId],
       }));
     },
-    [updatePreferences]
+    [updatePreferences],
   );
 
   const restoreAlert = useCallback(
@@ -53,7 +53,7 @@ export function usePredictiveAlerts() {
         dismissedAlerts: (prev.dismissedAlerts || []).filter((id) => id !== alertId),
       }));
     },
-    [updatePreferences]
+    [updatePreferences],
   );
 
   const restoreAllAlerts = useCallback(() => {

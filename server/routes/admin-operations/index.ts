@@ -123,8 +123,8 @@ export function registerAdminOperationsRoutes(app: Express) {
         partners,
         system,
         alerts: {
-          critical: alerts.filter(a => a.severity === "critical").length,
-          warning: alerts.filter(a => a.severity === "warning").length,
+          critical: alerts.filter((a) => a.severity === "critical").length,
+          warning: alerts.filter((a) => a.severity === "warning").length,
           total: alerts.length,
           items: alerts.slice(0, 5), // Top 5 alerts
         },
@@ -171,23 +171,79 @@ export function registerAdminOperationsRoutes(app: Express) {
         )
         .orderBy(desc(sql`count(*)`));
 
-      const frameworkConfig: Record<string, { name: string; version: string; description: string }> = {
-        sox_404: { name: "SOX 404", version: "2024", description: "Sarbanes-Oxley Section 404 Internal Controls" },
-        fedramp_moderate: { name: "FedRAMP Moderate", version: "Rev 5", description: "Federal Risk and Authorization Management Program" },
-        fedramp_high: { name: "FedRAMP High", version: "Rev 5", description: "Federal Risk and Authorization Management Program (High)" },
-        fedramp_low: { name: "FedRAMP Low", version: "Rev 5", description: "Federal Risk and Authorization Management Program (Low)" },
-        cmmc_level_1: { name: "CMMC Level 1", version: "2.0", description: "Cybersecurity Maturity Model Certification" },
-        cmmc_level_2: { name: "CMMC Level 2", version: "2.0", description: "Cybersecurity Maturity Model Certification" },
-        cmmc_level_3: { name: "CMMC Level 3", version: "2.0", description: "Cybersecurity Maturity Model Certification" },
-        tisax: { name: "TISAX", version: "5.1", description: "Trusted Information Security Assessment Exchange" },
-        hitrust: { name: "HITRUST CSF", version: "11.0", description: "HITRUST Common Security Framework" },
-        nerc_cip: { name: "NERC CIP", version: "v7", description: "North American Electric Reliability Corporation Critical Infrastructure Protection" },
+      const frameworkConfig: Record<
+        string,
+        { name: string; version: string; description: string }
+      > = {
+        sox_404: {
+          name: "SOX 404",
+          version: "2024",
+          description: "Sarbanes-Oxley Section 404 Internal Controls",
+        },
+        fedramp_moderate: {
+          name: "FedRAMP Moderate",
+          version: "Rev 5",
+          description: "Federal Risk and Authorization Management Program",
+        },
+        fedramp_high: {
+          name: "FedRAMP High",
+          version: "Rev 5",
+          description: "Federal Risk and Authorization Management Program (High)",
+        },
+        fedramp_low: {
+          name: "FedRAMP Low",
+          version: "Rev 5",
+          description: "Federal Risk and Authorization Management Program (Low)",
+        },
+        cmmc_level_1: {
+          name: "CMMC Level 1",
+          version: "2.0",
+          description: "Cybersecurity Maturity Model Certification",
+        },
+        cmmc_level_2: {
+          name: "CMMC Level 2",
+          version: "2.0",
+          description: "Cybersecurity Maturity Model Certification",
+        },
+        cmmc_level_3: {
+          name: "CMMC Level 3",
+          version: "2.0",
+          description: "Cybersecurity Maturity Model Certification",
+        },
+        tisax: {
+          name: "TISAX",
+          version: "5.1",
+          description: "Trusted Information Security Assessment Exchange",
+        },
+        hitrust: {
+          name: "HITRUST CSF",
+          version: "11.0",
+          description: "HITRUST Common Security Framework",
+        },
+        nerc_cip: {
+          name: "NERC CIP",
+          version: "v7",
+          description:
+            "North American Electric Reliability Corporation Critical Infrastructure Protection",
+        },
         gdpr: { name: "GDPR", version: "2018", description: "General Data Protection Regulation" },
         soc2: { name: "SOC 2", version: "2024", description: "Service Organization Control 2" },
-        iso27001: { name: "ISO 27001", version: "2022", description: "Information Security Management System" },
+        iso27001: {
+          name: "ISO 27001",
+          version: "2022",
+          description: "Information Security Management System",
+        },
         nist_csf: { name: "NIST CSF", version: "2.0", description: "NIST Cybersecurity Framework" },
-        pci_dss: { name: "PCI DSS", version: "4.0", description: "Payment Card Industry Data Security Standard" },
-        hipaa: { name: "HIPAA", version: "2023", description: "Health Insurance Portability and Accountability Act" },
+        pci_dss: {
+          name: "PCI DSS",
+          version: "4.0",
+          description: "Payment Card Industry Data Security Standard",
+        },
+        hipaa: {
+          name: "HIPAA",
+          version: "2023",
+          description: "Health Insurance Portability and Accountability Act",
+        },
         ccpa: { name: "CCPA", version: "2023", description: "California Consumer Privacy Act" },
       };
 
@@ -200,9 +256,10 @@ export function registerAdminOperationsRoutes(app: Express) {
           version: "1.0",
           description: stat.frameworkDescription || `${stat.framework} compliance framework`,
         };
-        const compliancePercentage = stat.controlCount > 0
-          ? Math.round((Number(stat.implementedCount) / Number(stat.controlCount)) * 100)
-          : 0;
+        const compliancePercentage =
+          stat.controlCount > 0
+            ? Math.round((Number(stat.implementedCount) / Number(stat.controlCount)) * 100)
+            : 0;
 
         return {
           id: stat.framework,
@@ -215,11 +272,12 @@ export function registerAdminOperationsRoutes(app: Express) {
           implementedCount: Number(stat.implementedCount),
           inProgressCount: Number(stat.inProgressCount),
           compliancePercentage,
-          status: compliancePercentage === 100
-            ? "certified"
-            : compliancePercentage > 0
-            ? "implementation"
-            : "gap_analysis",
+          status:
+            compliancePercentage === 100
+              ? "certified"
+              : compliancePercentage > 0
+                ? "implementation"
+                : "gap_analysis",
           seededAt: new Date().toISOString(),
           lastUpdated: new Date().toISOString(),
         };
@@ -256,23 +314,79 @@ export function registerAdminOperationsRoutes(app: Express) {
         .from(complianceControls)
         .where(eq(complianceControls.framework, id));
 
-      const frameworkConfig: Record<string, { name: string; version: string; description: string }> = {
-        sox_404: { name: "SOX 404", version: "2024", description: "Sarbanes-Oxley Section 404 Internal Controls" },
-        fedramp_moderate: { name: "FedRAMP Moderate", version: "Rev 5", description: "Federal Risk and Authorization Management Program" },
-        fedramp_high: { name: "FedRAMP High", version: "Rev 5", description: "Federal Risk and Authorization Management Program (High)" },
-        fedramp_low: { name: "FedRAMP Low", version: "Rev 5", description: "Federal Risk and Authorization Management Program (Low)" },
-        cmmc_level_1: { name: "CMMC Level 1", version: "2.0", description: "Cybersecurity Maturity Model Certification" },
-        cmmc_level_2: { name: "CMMC Level 2", version: "2.0", description: "Cybersecurity Maturity Model Certification" },
-        cmmc_level_3: { name: "CMMC Level 3", version: "2.0", description: "Cybersecurity Maturity Model Certification" },
-        tisax: { name: "TISAX", version: "5.1", description: "Trusted Information Security Assessment Exchange" },
-        hitrust: { name: "HITRUST CSF", version: "11.0", description: "HITRUST Common Security Framework" },
-        nerc_cip: { name: "NERC CIP", version: "v7", description: "North American Electric Reliability Corporation Critical Infrastructure Protection" },
+      const frameworkConfig: Record<
+        string,
+        { name: string; version: string; description: string }
+      > = {
+        sox_404: {
+          name: "SOX 404",
+          version: "2024",
+          description: "Sarbanes-Oxley Section 404 Internal Controls",
+        },
+        fedramp_moderate: {
+          name: "FedRAMP Moderate",
+          version: "Rev 5",
+          description: "Federal Risk and Authorization Management Program",
+        },
+        fedramp_high: {
+          name: "FedRAMP High",
+          version: "Rev 5",
+          description: "Federal Risk and Authorization Management Program (High)",
+        },
+        fedramp_low: {
+          name: "FedRAMP Low",
+          version: "Rev 5",
+          description: "Federal Risk and Authorization Management Program (Low)",
+        },
+        cmmc_level_1: {
+          name: "CMMC Level 1",
+          version: "2.0",
+          description: "Cybersecurity Maturity Model Certification",
+        },
+        cmmc_level_2: {
+          name: "CMMC Level 2",
+          version: "2.0",
+          description: "Cybersecurity Maturity Model Certification",
+        },
+        cmmc_level_3: {
+          name: "CMMC Level 3",
+          version: "2.0",
+          description: "Cybersecurity Maturity Model Certification",
+        },
+        tisax: {
+          name: "TISAX",
+          version: "5.1",
+          description: "Trusted Information Security Assessment Exchange",
+        },
+        hitrust: {
+          name: "HITRUST CSF",
+          version: "11.0",
+          description: "HITRUST Common Security Framework",
+        },
+        nerc_cip: {
+          name: "NERC CIP",
+          version: "v7",
+          description:
+            "North American Electric Reliability Corporation Critical Infrastructure Protection",
+        },
         gdpr: { name: "GDPR", version: "2018", description: "General Data Protection Regulation" },
         soc2: { name: "SOC 2", version: "2024", description: "Service Organization Control 2" },
-        iso27001: { name: "ISO 27001", version: "2022", description: "Information Security Management System" },
+        iso27001: {
+          name: "ISO 27001",
+          version: "2022",
+          description: "Information Security Management System",
+        },
         nist_csf: { name: "NIST CSF", version: "2.0", description: "NIST Cybersecurity Framework" },
-        pci_dss: { name: "PCI DSS", version: "4.0", description: "Payment Card Industry Data Security Standard" },
-        hipaa: { name: "HIPAA", version: "2023", description: "Health Insurance Portability and Accountability Act" },
+        pci_dss: {
+          name: "PCI DSS",
+          version: "4.0",
+          description: "Payment Card Industry Data Security Standard",
+        },
+        hipaa: {
+          name: "HIPAA",
+          version: "2023",
+          description: "Health Insurance Portability and Accountability Act",
+        },
         ccpa: { name: "CCPA", version: "2023", description: "California Consumer Privacy Act" },
       };
 
@@ -283,9 +397,10 @@ export function registerAdminOperationsRoutes(app: Express) {
       };
 
       const statData = stats[0] || { total: 0, implemented: 0, inProgress: 0, notStarted: 0 };
-      const compliancePercentage = Number(statData.total) > 0
-        ? Math.round((Number(statData.implemented) / Number(statData.total)) * 100)
-        : 0;
+      const compliancePercentage =
+        Number(statData.total) > 0
+          ? Math.round((Number(statData.implemented) / Number(statData.total)) * 100)
+          : 0;
 
       res.json({
         id,
@@ -300,11 +415,12 @@ export function registerAdminOperationsRoutes(app: Express) {
           compliancePercentage,
         },
         controls,
-        status: compliancePercentage === 100
-          ? "certified"
-          : compliancePercentage > 0
-          ? "implementation"
-          : "gap_analysis",
+        status:
+          compliancePercentage === 100
+            ? "certified"
+            : compliancePercentage > 0
+              ? "implementation"
+              : "gap_analysis",
         seededAt: new Date().toISOString(),
         lastUpdated: new Date().toISOString(),
       });
@@ -382,8 +498,8 @@ export function registerAdminOperationsRoutes(app: Express) {
           tests: [
             { name: "Neon RLS Isolation", status: "passed" },
             { name: "Sealed Secrets Integrity", status: "passed" },
-            { name: "Cross-Tenant Access", status: "passed" }
-          ]
+            { name: "Cross-Tenant Access", status: "passed" },
+          ],
         });
       }
 
@@ -395,9 +511,9 @@ export function registerAdminOperationsRoutes(app: Express) {
         tests: details?.tests ?? [
           { name: "Neon RLS Isolation", status: "passed" },
           { name: "Sealed Secrets Integrity", status: "passed" },
-          { name: "Cross-Tenant Access", status: "passed" }
+          { name: "Cross-Tenant Access", status: "passed" },
         ],
-        lastRun: latest.createdAt
+        lastRun: latest.createdAt,
       });
     } catch (error) {
       logger.error("Error fetching RTA results:", error);

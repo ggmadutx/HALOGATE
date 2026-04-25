@@ -111,7 +111,8 @@ Provide JSON with:
       maxTokens: 1500,
       modelName: "gpt-4o-2024-08-06",
       description: "Generates step-by-step implementation guidance for controls",
-      changeNotes: "Initial v1.0.0 extracted from aiPolicyGap.ts generateControlImplementationGuidance()",
+      changeNotes:
+        "Initial v1.0.0 extracted from aiPolicyGap.ts generateControlImplementationGuidance()",
       status: "active" as const,
       trafficPercentage: 100,
       totalUsages: 0,
@@ -217,7 +218,8 @@ Available Controls:
       maxTokens: 4000,
       modelName: "gpt-4o-2024-08-06",
       description: "Suggests relevant controls based on document analysis",
-      changeNotes: "Initial v1.0.0 extracted from aiControlSuggestions.ts suggestControlsForDocument()",
+      changeNotes:
+        "Initial v1.0.0 extracted from aiControlSuggestions.ts suggestControlsForDocument()",
       status: "active" as const,
       trafficPercentage: 100,
       totalUsages: 0,
@@ -247,7 +249,8 @@ Available controls (sample):
       maxTokens: 2000,
       modelName: "gpt-4o-2024-08-06",
       description: "Maps controls across compliance frameworks",
-      changeNotes: "Initial v1.0.0 extracted from aiControlSuggestions.ts getCrossFrameworkMappings()",
+      changeNotes:
+        "Initial v1.0.0 extracted from aiControlSuggestions.ts getCrossFrameworkMappings()",
       status: "active" as const,
       trafficPercentage: 100,
       totalUsages: 0,
@@ -255,7 +258,7 @@ Available controls (sample):
   ];
 
   // Calculate hashes and insert
-  const templatesWithHashes = templates.map(t => {
+  const templatesWithHashes = templates.map((t) => {
     const contentToHash = t.systemPrompt + t.userPromptTemplate + t.temperature + t.maxTokens;
     return {
       ...t,
@@ -269,7 +272,8 @@ Available controls (sample):
       await db.insert(aiPromptTemplates).values(template);
       logger.info(`  ✓ Created template: ${template.templateName} v${template.version}`);
     } catch (error: any) {
-      if (error.code === "23505") { // Duplicate key
+      if (error.code === "23505") {
+        // Duplicate key
         logger.info(`  ⚠ Template ${template.templateName} v${template.version} already exists`);
       } else {
         throw error;
@@ -289,51 +293,249 @@ export async function seedAiPromptVariables(db: any, aiPromptVariables: any) {
 
   const variables = [
     // Policy Suggestion variables
-    { templateName: "policy_suggestion", variableName: "companyName", variableType: "string", required: true, description: "Organization name" },
-    { templateName: "policy_suggestion", variableName: "industry", variableType: "string", required: true, description: "Industry sector" },
-    { templateName: "policy_suggestion", variableName: "regulation", variableType: "string", required: true, description: "Applicable regulation (e.g., GDPR, CCPA)" },
-    { templateName: "policy_suggestion", variableName: "requirement", variableType: "string", required: true, description: "Specific requirement to address" },
-    { templateName: "policy_suggestion", variableName: "policyType", variableType: "string", required: true, description: "Type of policy to generate" },
-    { templateName: "policy_suggestion", variableName: "policyDescription", variableType: "string", required: true, description: "Policy template description" },
+    {
+      templateName: "policy_suggestion",
+      variableName: "companyName",
+      variableType: "string",
+      required: true,
+      description: "Organization name",
+    },
+    {
+      templateName: "policy_suggestion",
+      variableName: "industry",
+      variableType: "string",
+      required: true,
+      description: "Industry sector",
+    },
+    {
+      templateName: "policy_suggestion",
+      variableName: "regulation",
+      variableType: "string",
+      required: true,
+      description: "Applicable regulation (e.g., GDPR, CCPA)",
+    },
+    {
+      templateName: "policy_suggestion",
+      variableName: "requirement",
+      variableType: "string",
+      required: true,
+      description: "Specific requirement to address",
+    },
+    {
+      templateName: "policy_suggestion",
+      variableName: "policyType",
+      variableType: "string",
+      required: true,
+      description: "Type of policy to generate",
+    },
+    {
+      templateName: "policy_suggestion",
+      variableName: "policyDescription",
+      variableType: "string",
+      required: true,
+      description: "Policy template description",
+    },
 
     // Policy Auto-Fill variables
-    { templateName: "policy_auto_fill", variableName: "companyName", variableType: "string", required: true, description: "Organization name" },
-    { templateName: "policy_auto_fill", variableName: "industry", variableType: "string", required: true, description: "Industry sector" },
-    { templateName: "policy_auto_fill", variableName: "size", variableType: "string", required: true, description: "Company size (startup, small, medium, enterprise)" },
-    { templateName: "policy_auto_fill", variableName: "dataTypes", variableType: "array", required: true, description: "Types of data processed" },
-    { templateName: "policy_auto_fill", variableName: "geographies", variableType: "array", required: true, description: "Operating regions" },
-    { templateName: "policy_auto_fill", variableName: "riskAppetite", variableType: "string", required: false, description: "Risk tolerance level" },
-    { templateName: "policy_auto_fill", variableName: "existingControls", variableType: "array", required: false, description: "Current controls in place" },
-    { templateName: "policy_auto_fill", variableName: "policyType", variableType: "string", required: true, description: "Type of policy" },
-    { templateName: "policy_auto_fill", variableName: "templateDescription", variableType: "string", required: true, description: "Policy template description" },
-    { templateName: "policy_auto_fill", variableName: "applicableRegulations", variableType: "array", required: true, description: "Relevant regulations" },
+    {
+      templateName: "policy_auto_fill",
+      variableName: "companyName",
+      variableType: "string",
+      required: true,
+      description: "Organization name",
+    },
+    {
+      templateName: "policy_auto_fill",
+      variableName: "industry",
+      variableType: "string",
+      required: true,
+      description: "Industry sector",
+    },
+    {
+      templateName: "policy_auto_fill",
+      variableName: "size",
+      variableType: "string",
+      required: true,
+      description: "Company size (startup, small, medium, enterprise)",
+    },
+    {
+      templateName: "policy_auto_fill",
+      variableName: "dataTypes",
+      variableType: "array",
+      required: true,
+      description: "Types of data processed",
+    },
+    {
+      templateName: "policy_auto_fill",
+      variableName: "geographies",
+      variableType: "array",
+      required: true,
+      description: "Operating regions",
+    },
+    {
+      templateName: "policy_auto_fill",
+      variableName: "riskAppetite",
+      variableType: "string",
+      required: false,
+      description: "Risk tolerance level",
+    },
+    {
+      templateName: "policy_auto_fill",
+      variableName: "existingControls",
+      variableType: "array",
+      required: false,
+      description: "Current controls in place",
+    },
+    {
+      templateName: "policy_auto_fill",
+      variableName: "policyType",
+      variableType: "string",
+      required: true,
+      description: "Type of policy",
+    },
+    {
+      templateName: "policy_auto_fill",
+      variableName: "templateDescription",
+      variableType: "string",
+      required: true,
+      description: "Policy template description",
+    },
+    {
+      templateName: "policy_auto_fill",
+      variableName: "applicableRegulations",
+      variableType: "array",
+      required: true,
+      description: "Relevant regulations",
+    },
 
     // Control Guidance variables
-    { templateName: "control_implementation_guidance", variableName: "controlId", variableType: "string", required: true, description: "Control identifier" },
-    { templateName: "control_implementation_guidance", variableName: "relatedRequirements", variableType: "string", required: false, description: "Related regulatory requirements" },
-    { templateName: "control_implementation_guidance", variableName: "requiredEvidence", variableType: "string", required: false, description: "Evidence needed for control" },
+    {
+      templateName: "control_implementation_guidance",
+      variableName: "controlId",
+      variableType: "string",
+      required: true,
+      description: "Control identifier",
+    },
+    {
+      templateName: "control_implementation_guidance",
+      variableName: "relatedRequirements",
+      variableType: "string",
+      required: false,
+      description: "Related regulatory requirements",
+    },
+    {
+      templateName: "control_implementation_guidance",
+      variableName: "requiredEvidence",
+      variableType: "string",
+      required: false,
+      description: "Evidence needed for control",
+    },
 
     // Control Assessment variables
-    { templateName: "control_assessment", variableName: "controlId", variableType: "string", required: true, description: "Control identifier" },
-    { templateName: "control_assessment", variableName: "controlRequirements", variableType: "string", required: true, description: "Control requirements list" },
-    { templateName: "control_assessment", variableName: "providedEvidence", variableType: "string", required: true, description: "Evidence provided for assessment" },
+    {
+      templateName: "control_assessment",
+      variableName: "controlId",
+      variableType: "string",
+      required: true,
+      description: "Control identifier",
+    },
+    {
+      templateName: "control_assessment",
+      variableName: "controlRequirements",
+      variableType: "string",
+      required: true,
+      description: "Control requirements list",
+    },
+    {
+      templateName: "control_assessment",
+      variableName: "providedEvidence",
+      variableType: "string",
+      required: true,
+      description: "Evidence provided for assessment",
+    },
 
     // Compliance Narrative variables
-    { templateName: "compliance_narrative", variableName: "controlId", variableType: "string", required: true, description: "Control identifier" },
-    { templateName: "compliance_narrative", variableName: "applicableRequirements", variableType: "string", required: true, description: "Relevant regulatory requirements" },
+    {
+      templateName: "compliance_narrative",
+      variableName: "controlId",
+      variableType: "string",
+      required: true,
+      description: "Control identifier",
+    },
+    {
+      templateName: "compliance_narrative",
+      variableName: "applicableRequirements",
+      variableType: "string",
+      required: true,
+      description: "Relevant regulatory requirements",
+    },
 
     // Control Suggestions variables
-    { templateName: "control_suggestions", variableName: "documentTitle", variableType: "string", required: true, description: "Document title" },
-    { templateName: "control_suggestions", variableName: "documentContent", variableType: "string", required: true, description: "Document content to analyze" },
-    { templateName: "control_suggestions", variableName: "availableControls", variableType: "array", required: true, description: "Control library to suggest from" },
+    {
+      templateName: "control_suggestions",
+      variableName: "documentTitle",
+      variableType: "string",
+      required: true,
+      description: "Document title",
+    },
+    {
+      templateName: "control_suggestions",
+      variableName: "documentContent",
+      variableType: "string",
+      required: true,
+      description: "Document content to analyze",
+    },
+    {
+      templateName: "control_suggestions",
+      variableName: "availableControls",
+      variableType: "array",
+      required: true,
+      description: "Control library to suggest from",
+    },
 
     // Cross-Framework Mapping variables
-    { templateName: "cross_framework_mapping", variableName: "sourceControlId", variableType: "string", required: true, description: "Source control ID" },
-    { templateName: "cross_framework_mapping", variableName: "sourceControlName", variableType: "string", required: true, description: "Source control name" },
-    { templateName: "cross_framework_mapping", variableName: "sourceControlObjective", variableType: "string", required: true, description: "Source control objective" },
-    { templateName: "cross_framework_mapping", variableName: "sourceControlDomain", variableType: "string", required: true, description: "Source control domain" },
-    { templateName: "cross_framework_mapping", variableName: "targetFrameworks", variableType: "array", required: true, description: "Target frameworks to map to" },
-    { templateName: "cross_framework_mapping", variableName: "availableControls", variableType: "array", required: true, description: "Available controls for mapping" },
+    {
+      templateName: "cross_framework_mapping",
+      variableName: "sourceControlId",
+      variableType: "string",
+      required: true,
+      description: "Source control ID",
+    },
+    {
+      templateName: "cross_framework_mapping",
+      variableName: "sourceControlName",
+      variableType: "string",
+      required: true,
+      description: "Source control name",
+    },
+    {
+      templateName: "cross_framework_mapping",
+      variableName: "sourceControlObjective",
+      variableType: "string",
+      required: true,
+      description: "Source control objective",
+    },
+    {
+      templateName: "cross_framework_mapping",
+      variableName: "sourceControlDomain",
+      variableType: "string",
+      required: true,
+      description: "Source control domain",
+    },
+    {
+      templateName: "cross_framework_mapping",
+      variableName: "targetFrameworks",
+      variableType: "array",
+      required: true,
+      description: "Target frameworks to map to",
+    },
+    {
+      templateName: "cross_framework_mapping",
+      variableName: "availableControls",
+      variableType: "array",
+      required: true,
+      description: "Available controls for mapping",
+    },
   ];
 
   // Get template IDs

@@ -1,7 +1,12 @@
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { useTodaysFocus, type FocusMetricData } from "@/hooks/useMissionControlData";
-import { getRolePersona, getFocusMetricsForRole, FOCUS_METRICS, type FocusMetricConfig } from "@/lib/roleConfig";
+import {
+  getRolePersona,
+  getFocusMetricsForRole,
+  FOCUS_METRICS,
+  type FocusMetricConfig,
+} from "@/lib/roleConfig";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -64,7 +69,7 @@ function FocusMetricCard({ config, data, isLoading }: FocusMetricCardProps) {
       <Card
         className={cn(
           "flex-1 min-w-[140px] cursor-pointer transition-all hover-elevate border",
-          bgStyles[urgency]
+          bgStyles[urgency],
         )}
         data-testid={`focus-metric-${config.id}`}
       >
@@ -74,17 +79,11 @@ function FocusMetricCard({ config, data, isLoading }: FocusMetricCardProps) {
               <Icon className="h-4 w-4" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs text-muted-foreground truncate">
-                {config.shortLabel}
-              </p>
+              <p className="text-xs text-muted-foreground truncate">{config.shortLabel}</p>
               <div className="flex items-baseline gap-1">
-                <span className={cn("text-xl font-bold", textStyles[urgency])}>
-                  {count}
-                </span>
+                <span className={cn("text-xl font-bold", textStyles[urgency])}>{count}</span>
                 {config.unit !== "%" && (
-                  <span className="text-xs text-muted-foreground">
-                    {config.unit}
-                  </span>
+                  <span className="text-xs text-muted-foreground">{config.unit}</span>
                 )}
                 {config.unit === "%" && (
                   <span className={cn("text-xs", textStyles[urgency])}>%</span>
@@ -109,7 +108,10 @@ export function TodaysFocusWidget() {
   const metricsToShow = focusMetricTypes.slice(0, 5);
 
   return (
-    <Card data-testid="todays-focus-widget" className="w-full overflow-hidden border-none shadow-lg bg-gradient-to-br from-background to-muted/30">
+    <Card
+      data-testid="todays-focus-widget"
+      className="w-full overflow-hidden border-none shadow-lg bg-gradient-to-br from-background to-muted/30"
+    >
       <CardHeader className="pb-2 border-b bg-background/50 backdrop-blur-sm">
         <CardTitle className="flex items-center gap-3 text-lg font-bold tracking-tight">
           <div className="p-2 rounded-lg bg-primary/10 shadow-inner">
@@ -121,23 +123,27 @@ export function TodaysFocusWidget() {
               {persona.label} Mode
             </span>
           </div>
-          
+
           <div className="ml-auto flex items-center gap-4">
             <div className="flex flex-col items-end">
-              <span className="text-[10px] text-muted-foreground uppercase font-semibold">Overall Health</span>
-              <span className={cn(
-                "text-sm font-bold",
-                (data?.summary?.overallHealth ?? 0) > 70 ? "text-emerald-500" : "text-amber-500"
-              )}>
+              <span className="text-[10px] text-muted-foreground uppercase font-semibold">
+                Overall Health
+              </span>
+              <span
+                className={cn(
+                  "text-sm font-bold",
+                  (data?.summary?.overallHealth ?? 0) > 70 ? "text-emerald-500" : "text-amber-500",
+                )}
+              >
                 {data?.summary?.overallHealth ?? 0}%
               </span>
             </div>
             <div className="h-8 w-[1px] bg-border hidden sm:block" />
             <div className="flex flex-col items-end hidden sm:flex">
-              <span className="text-[10px] text-muted-foreground uppercase font-semibold">Active Paths</span>
-              <span className="text-sm font-bold">
-                {data?.summary?.activePathsCount ?? 0}
+              <span className="text-[10px] text-muted-foreground uppercase font-semibold">
+                Active Paths
               </span>
+              <span className="text-sm font-bold">{data?.summary?.activePathsCount ?? 0}</span>
             </div>
           </div>
         </CardTitle>

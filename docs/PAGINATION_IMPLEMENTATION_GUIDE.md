@@ -20,10 +20,10 @@ This guide provides copy-paste ready code for adding pagination to the top 5 end
 ### Standard Pattern (All Endpoints)
 
 ```typescript
-import { getPaginationParams, createPaginatedResponse, count } from '../utils/pagination';
-import { db } from '../db';
-import { tableName } from '@shared/schema';
-import { eq, desc } from 'drizzle-orm';
+import { getPaginationParams, createPaginatedResponse, count } from "../utils/pagination";
+import { db } from "../db";
+import { tableName } from "@shared/schema";
+import { eq, desc } from "drizzle-orm";
 
 app.get("/api/endpoint", isAuthenticated, async (req: Request, res: Response) => {
   try {
@@ -54,8 +54,8 @@ app.get("/api/endpoint", isAuthenticated, async (req: Request, res: Response) =>
     // 5. Return response
     res.json(response);
   } catch (error) {
-    console.error('Error fetching data:', error);
-    res.status(500).json({ error: 'Failed to fetch data' });
+    console.error("Error fetching data:", error);
+    res.status(500).json({ error: "Failed to fetch data" });
   }
 });
 ```
@@ -73,8 +73,8 @@ app.get("/api/endpoint", isAuthenticated, async (req: Request, res: Response) =>
 ```typescript
 // Replace the existing /api/policies GET endpoint with this:
 
-import { getPaginationParams, createPaginatedResponse } from '../utils/pagination';
-import { count } from 'drizzle-orm';
+import { getPaginationParams, createPaginatedResponse } from "../utils/pagination";
+import { count } from "drizzle-orm";
 
 app.get("/api/policies", isAuthenticated, async (req: Request, res: Response) => {
   try {
@@ -117,8 +117,8 @@ app.get("/api/policies", isAuthenticated, async (req: Request, res: Response) =>
       query = query.where(
         or(
           like(policies.title, `%${searchQuery}%`),
-          like(policies.description, `%${searchQuery}%`)
-        )
+          like(policies.description, `%${searchQuery}%`),
+        ),
       );
     }
 
@@ -130,7 +130,9 @@ app.get("/api/policies", isAuthenticated, async (req: Request, res: Response) =>
     // Create paginated response
     const response = createPaginatedResponse(data, total, paginationParams);
 
-    console.log(`[Policies] Fetched page ${paginationParams.page} of ${response.pagination.totalPages} (${total} total policies)`);
+    console.log(
+      `[Policies] Fetched page ${paginationParams.page} of ${response.pagination.totalPages} (${total} total policies)`,
+    );
 
     res.json(response);
   } catch (error) {
@@ -141,6 +143,7 @@ app.get("/api/policies", isAuthenticated, async (req: Request, res: Response) =>
 ```
 
 **Query Examples**:
+
 - `GET /api/policies` - Default (page 1, limit 20)
 - `GET /api/policies?page=2&limit=50` - Page 2 with 50 items
 - `GET /api/policies?search=GDPR&page=1&limit=10` - Search with pagination
@@ -218,9 +221,16 @@ app.get("/api/evidence-items", isAuthenticated, async (req: Request, res: Respon
       .offset((page - 1) * limit);
 
     // Create paginated response
-    const response = createPaginatedResponse(data, total, { page, limit, order: 'desc', sort: 'uploadedAt' });
+    const response = createPaginatedResponse(data, total, {
+      page,
+      limit,
+      order: "desc",
+      sort: "uploadedAt",
+    });
 
-    console.log(`[Evidence] Fetched page ${page} of ${response.pagination.totalPages} (${total} total items)`);
+    console.log(
+      `[Evidence] Fetched page ${page} of ${response.pagination.totalPages} (${total} total items)`,
+    );
 
     res.json(response);
   } catch (error) {
@@ -231,6 +241,7 @@ app.get("/api/evidence-items", isAuthenticated, async (req: Request, res: Respon
 ```
 
 **Query Examples**:
+
 - `GET /api/evidence-items` - Default (page 1, limit 50)
 - `GET /api/evidence-items?page=2&limit=100` - Page 2 with 100 items
 - `GET /api/evidence-items?status=approved&page=1` - Filter + pagination
@@ -293,7 +304,9 @@ app.get("/api/audit-findings", isAuthenticated, async (req: Request, res: Respon
     // Create paginated response
     const response = createPaginatedResponse(data, total, paginationParams);
 
-    console.log(`[Audit Findings] Fetched page ${paginationParams.page} of ${response.pagination.totalPages} (${total} total findings)`);
+    console.log(
+      `[Audit Findings] Fetched page ${paginationParams.page} of ${response.pagination.totalPages} (${total} total findings)`,
+    );
 
     res.json(response);
   } catch (error) {
@@ -304,6 +317,7 @@ app.get("/api/audit-findings", isAuthenticated, async (req: Request, res: Respon
 ```
 
 **Query Examples**:
+
 - `GET /api/audit-findings` - Default (page 1, limit 20)
 - `GET /api/audit-findings?severity=critical&page=1` - Filter by severity
 - `GET /api/audit-findings?status=open&page=2&limit=50` - Filter + pagination
@@ -381,7 +395,9 @@ app.get("/api/training/progress", isAuthenticated, async (req: Request, res: Res
     // Create paginated response
     const response = createPaginatedResponse(data, total, { ...paginationParams, limit });
 
-    console.log(`[Training Progress] Fetched page ${paginationParams.page} of ${response.pagination.totalPages} (${total} total records)`);
+    console.log(
+      `[Training Progress] Fetched page ${paginationParams.page} of ${response.pagination.totalPages} (${total} total records)`,
+    );
 
     res.json(response);
   } catch (error) {
@@ -392,6 +408,7 @@ app.get("/api/training/progress", isAuthenticated, async (req: Request, res: Res
 ```
 
 **Query Examples**:
+
 - `GET /api/training/progress` - Default (page 1, limit 50)
 - `GET /api/training/progress?userId=123&page=1` - Filter by user
 - `GET /api/training/progress?status=in_progress&limit=100` - Filter + custom limit
@@ -459,7 +476,9 @@ app.get("/api/incidents", isAuthenticated, async (req: Request, res: Response) =
     // Create paginated response
     const response = createPaginatedResponse(data, total, paginationParams);
 
-    console.log(`[Incidents] Fetched page ${paginationParams.page} of ${response.pagination.totalPages} (${total} total incidents)`);
+    console.log(
+      `[Incidents] Fetched page ${paginationParams.page} of ${response.pagination.totalPages} (${total} total incidents)`,
+    );
 
     res.json(response);
   } catch (error) {
@@ -470,6 +489,7 @@ app.get("/api/incidents", isAuthenticated, async (req: Request, res: Response) =
 ```
 
 **Query Examples**:
+
 - `GET /api/incidents` - Default (page 1, limit 20)
 - `GET /api/incidents?status=open&page=1` - Filter by status
 - `GET /api/incidents?severity=critical&type=data_breach&page=2` - Multiple filters
@@ -598,32 +618,32 @@ curl -I "http://localhost:5000/api/policies?page=2&limit=20"
 ### Integration Test
 
 ```typescript
-describe('Pagination', () => {
-  it('should return paginated policies', async () => {
+describe("Pagination", () => {
+  it("should return paginated policies", async () => {
     const response = await request(app)
-      .get('/api/policies?page=1&limit=10')
-      .set('Authorization', `Bearer ${token}`);
+      .get("/api/policies?page=1&limit=10")
+      .set("Authorization", `Bearer ${token}`);
 
     expect(response.status).toBe(200);
-    expect(response.body).toHaveProperty('data');
-    expect(response.body).toHaveProperty('pagination');
+    expect(response.body).toHaveProperty("data");
+    expect(response.body).toHaveProperty("pagination");
     expect(response.body.data).toHaveLength(10);
     expect(response.body.pagination.page).toBe(1);
     expect(response.body.pagination.limit).toBe(10);
   });
 
-  it('should respect limit parameter', async () => {
+  it("should respect limit parameter", async () => {
     const response = await request(app)
-      .get('/api/policies?limit=5')
-      .set('Authorization', `Bearer ${token}`);
+      .get("/api/policies?limit=5")
+      .set("Authorization", `Bearer ${token}`);
 
     expect(response.body.data).toHaveLength(5);
   });
 
-  it('should cap limit at 100', async () => {
+  it("should cap limit at 100", async () => {
     const response = await request(app)
-      .get('/api/policies?limit=500')
-      .set('Authorization', `Bearer ${token}`);
+      .get("/api/policies?limit=500")
+      .set("Authorization", `Bearer ${token}`);
 
     expect(response.body.pagination.limit).toBe(100);
   });
@@ -635,18 +655,21 @@ describe('Pagination', () => {
 ## Performance Impact
 
 ### Before Pagination:
+
 - **Request**: `GET /api/policies`
 - **Response Size**: ~500KB (100 policies × ~5KB each)
 - **Response Time**: ~2-3 seconds
 - **Memory**: ~50MB client-side
 
 ### After Pagination:
+
 - **Request**: `GET /api/policies?page=1&limit=20`
 - **Response Size**: ~100KB (20 policies × ~5KB each)
 - **Response Time**: ~300-500ms
 - **Memory**: ~10MB client-side
 
 ### Improvement:
+
 - ✅ **80% smaller response**
 - ✅ **80% faster load time**
 - ✅ **80% less memory usage**

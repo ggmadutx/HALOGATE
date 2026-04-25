@@ -40,18 +40,51 @@ interface EscalationMetrics {
   avgResolutionTimeByIssueType: { issueType: string; avgMinutes: number; count: number }[];
   escalationVolumeTrends: { date: string; count: number; issueType: string }[];
   topRecurringIssues: { subject: string; count: number; issueType: string }[];
-  handlerPerformance: { handler: string; escalationsHandled: number; avgResolutionMinutes: number }[];
+  handlerPerformance: {
+    handler: string;
+    escalationsHandled: number;
+    avgResolutionMinutes: number;
+  }[];
   slaCompliance: { total: number; withinSla: number; breached: number; complianceRate: number };
-  summary: { totalEscalations: number; openEscalations: number; resolvedThisMonth: number; avgResolutionMinutes: number };
+  summary: {
+    totalEscalations: number;
+    openEscalations: number;
+    resolvedThisMonth: number;
+    avgResolutionMinutes: number;
+  };
 }
 
 const issueTypeConfig: Record<string, { label: string; icon: typeof Puzzle; color: string }> = {
-  technical: { label: "Technical", icon: Puzzle, color: "bg-blue-500/10 text-blue-600 dark:text-blue-400" },
-  billing: { label: "Billing", icon: CreditCard, color: "bg-green-500/10 text-green-600 dark:text-green-400" },
-  compliance: { label: "Compliance", icon: Scale, color: "bg-purple-500/10 text-purple-600 dark:text-purple-400" },
-  security: { label: "Security", icon: Lock, color: "bg-red-500/10 text-red-600 dark:text-red-400" },
-  integration: { label: "Integration", icon: Puzzle, color: "bg-amber-500/10 text-amber-600 dark:text-amber-400" },
-  training: { label: "Training", icon: GraduationCap, color: "bg-teal-500/10 text-teal-600 dark:text-teal-400" },
+  technical: {
+    label: "Technical",
+    icon: Puzzle,
+    color: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+  },
+  billing: {
+    label: "Billing",
+    icon: CreditCard,
+    color: "bg-green-500/10 text-green-600 dark:text-green-400",
+  },
+  compliance: {
+    label: "Compliance",
+    icon: Scale,
+    color: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
+  },
+  security: {
+    label: "Security",
+    icon: Lock,
+    color: "bg-red-500/10 text-red-600 dark:text-red-400",
+  },
+  integration: {
+    label: "Integration",
+    icon: Puzzle,
+    color: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+  },
+  training: {
+    label: "Training",
+    icon: GraduationCap,
+    color: "bg-teal-500/10 text-teal-600 dark:text-teal-400",
+  },
 };
 
 const chartColors = {
@@ -73,7 +106,11 @@ function formatMinutes(minutes: number): string {
 }
 
 export default function EscalationPerformanceMetrics() {
-  const { data: metrics, isLoading, error } = useQuery<EscalationMetrics>({
+  const {
+    data: metrics,
+    isLoading,
+    error,
+  } = useQuery<EscalationMetrics>({
     queryKey: ["/api/partner-escalations/metrics"],
   });
 
@@ -120,7 +157,7 @@ export default function EscalationPerformanceMetrics() {
     }
     volumeByDate.get(trend.date)![trend.issueType] = trend.count;
   }
-  
+
   const volumeTrendData = Array.from(volumeByDate.entries())
     .sort((a, b) => a[0].localeCompare(b[0]))
     .slice(-14)
@@ -130,7 +167,7 @@ export default function EscalationPerformanceMetrics() {
     }));
 
   const issueTypesInTrends = Array.from(
-    new Set(metrics.escalationVolumeTrends.map((t) => t.issueType))
+    new Set(metrics.escalationVolumeTrends.map((t) => t.issueType)),
   );
 
   return (
@@ -208,14 +245,16 @@ export default function EscalationPerformanceMetrics() {
               <Clock className="h-5 w-5 text-primary" />
               Avg Resolution Time by Issue Type
             </CardTitle>
-            <CardDescription>
-              Average time to resolve escalations by category
-            </CardDescription>
+            <CardDescription>Average time to resolve escalations by category</CardDescription>
           </CardHeader>
           <CardContent>
             {resolutionChartData.length > 0 ? (
               <ResponsiveContainer width="100%" height={280}>
-                <BarChart data={resolutionChartData} layout="vertical" margin={{ left: 20, right: 20 }}>
+                <BarChart
+                  data={resolutionChartData}
+                  layout="vertical"
+                  margin={{ left: 20, right: 20 }}
+                >
                   <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
                   <XAxis type="number" tick={{ fill: "hsl(var(--muted-foreground))" }} />
                   <YAxis
@@ -249,9 +288,7 @@ export default function EscalationPerformanceMetrics() {
               <TrendingUp className="h-5 w-5 text-primary" />
               Escalation Volume Trends
             </CardTitle>
-            <CardDescription>
-              Daily escalation volume over the past 14 days
-            </CardDescription>
+            <CardDescription>Daily escalation volume over the past 14 days</CardDescription>
           </CardHeader>
           <CardContent>
             {volumeTrendData.length > 0 ? (
@@ -277,7 +314,9 @@ export default function EscalationPerformanceMetrics() {
                       type="monotone"
                       dataKey={type}
                       name={issueTypeConfig[type]?.label || type}
-                      stroke={chartColors[type as keyof typeof chartColors] || "hsl(var(--primary))"}
+                      stroke={
+                        chartColors[type as keyof typeof chartColors] || "hsl(var(--primary))"
+                      }
                       strokeWidth={2}
                       dot={false}
                     />
@@ -300,9 +339,7 @@ export default function EscalationPerformanceMetrics() {
               <AlertCircle className="h-5 w-5 text-primary" />
               Top Recurring Issues
             </CardTitle>
-            <CardDescription>
-              Most frequently reported escalation topics
-            </CardDescription>
+            <CardDescription>Most frequently reported escalation topics</CardDescription>
           </CardHeader>
           <CardContent>
             {metrics.topRecurringIssues.length > 0 ? (
@@ -327,11 +364,17 @@ export default function EscalationPerformanceMetrics() {
                           {issue.subject}
                         </TableCell>
                         <TableCell>
-                          <Badge className={config?.color} data-testid={`badge-issue-type-${index}`}>
+                          <Badge
+                            className={config?.color}
+                            data-testid={`badge-issue-type-${index}`}
+                          >
                             {config?.label || issue.issueType}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-right font-medium" data-testid={`text-issue-count-${index}`}>
+                        <TableCell
+                          className="text-right font-medium"
+                          data-testid={`text-issue-count-${index}`}
+                        >
                           {issue.count}
                         </TableCell>
                       </TableRow>
@@ -400,9 +443,7 @@ export default function EscalationPerformanceMetrics() {
             <ShieldCheck className="h-5 w-5 text-primary" />
             SLA Compliance Summary
           </CardTitle>
-          <CardDescription>
-            Overall SLA performance across all escalations
-          </CardDescription>
+          <CardDescription>Overall SLA performance across all escalations</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -413,13 +454,19 @@ export default function EscalationPerformanceMetrics() {
               <p className="text-sm text-muted-foreground mt-1">Total Escalations</p>
             </div>
             <div className="text-center p-4 rounded-lg bg-green-500/10">
-              <p className="text-3xl font-bold text-green-600 dark:text-green-400" data-testid="text-sla-within">
+              <p
+                className="text-3xl font-bold text-green-600 dark:text-green-400"
+                data-testid="text-sla-within"
+              >
                 {metrics.slaCompliance.withinSla}
               </p>
               <p className="text-sm text-muted-foreground mt-1">Within SLA</p>
             </div>
             <div className="text-center p-4 rounded-lg bg-red-500/10">
-              <p className="text-3xl font-bold text-red-600 dark:text-red-400" data-testid="text-sla-breached">
+              <p
+                className="text-3xl font-bold text-red-600 dark:text-red-400"
+                data-testid="text-sla-breached"
+              >
                 {metrics.slaCompliance.breached}
               </p>
               <p className="text-sm text-muted-foreground mt-1">Breached</p>

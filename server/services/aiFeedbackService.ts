@@ -29,7 +29,9 @@ export class AiFeedbackService {
       })
       .returning();
 
-    logger.info(`[AiFeedbackService] Feedback submitted for ${feedback.aiService} by user ${feedback.userId}`);
+    logger.info(
+      `[AiFeedbackService] Feedback submitted for ${feedback.aiService} by user ${feedback.userId}`,
+    );
 
     return result;
   }
@@ -39,12 +41,12 @@ export class AiFeedbackService {
    */
   async getFeedbackForContent(
     contentId: string,
-    orgProfileId: string
+    orgProfileId: string,
   ): Promise<AiContentFeedback[]> {
     return await db.query.aiContentFeedback.findMany({
       where: and(
         eq(aiContentFeedback.contentId, contentId),
-        eq(aiContentFeedback.orgProfileId, orgProfileId)
+        eq(aiContentFeedback.orgProfileId, orgProfileId),
       ),
       orderBy: [desc(aiContentFeedback.createdAt)],
     });
@@ -53,10 +55,7 @@ export class AiFeedbackService {
   /**
    * Get recent feedback for an organization
    */
-  async getRecentFeedback(
-    orgProfileId: string,
-    limit: number = 20
-  ): Promise<AiContentFeedback[]> {
+  async getRecentFeedback(orgProfileId: string, limit: number = 20): Promise<AiContentFeedback[]> {
     return await db.query.aiContentFeedback.findMany({
       where: eq(aiContentFeedback.orgProfileId, orgProfileId),
       orderBy: [desc(aiContentFeedback.createdAt)],
@@ -69,7 +68,7 @@ export class AiFeedbackService {
    */
   async getFeedbackAnalytics(
     orgProfileId: string,
-    daysBack: number = 30
+    daysBack: number = 30,
   ): Promise<AiFeedbackAnalytics[]> {
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - daysBack);
@@ -90,8 +89,8 @@ export class AiFeedbackService {
       .where(
         and(
           eq(aiContentFeedback.orgProfileId, orgProfileId),
-          gte(aiContentFeedback.createdAt, cutoffDate)
-        )
+          gte(aiContentFeedback.createdAt, cutoffDate),
+        ),
       )
       .groupBy(aiContentFeedback.aiService);
 
@@ -109,8 +108,8 @@ export class AiFeedbackService {
           and(
             eq(aiContentFeedback.orgProfileId, orgProfileId),
             eq(aiContentFeedback.aiService, result.service),
-            gte(aiContentFeedback.createdAt, cutoffDate)
-          )
+            gte(aiContentFeedback.createdAt, cutoffDate),
+          ),
         )
         .groupBy(sql`unnest(${aiContentFeedback.issuesFound})`)
         .orderBy(desc(sql`COUNT(*)`))
@@ -168,8 +167,8 @@ export class AiFeedbackService {
         .where(
           and(
             eq(aiContentFeedback.aiService, result.service),
-            gte(aiContentFeedback.createdAt, cutoffDate)
-          )
+            gte(aiContentFeedback.createdAt, cutoffDate),
+          ),
         )
         .groupBy(sql`unnest(${aiContentFeedback.issuesFound})`)
         .orderBy(desc(sql`COUNT(*)`))
@@ -200,7 +199,7 @@ export class AiFeedbackService {
     status: "reviewed" | "actioned" | "dismissed",
     reviewedBy: string,
     reviewNotes?: string,
-    actionTaken?: string
+    actionTaken?: string,
   ): Promise<AiContentFeedback> {
     const [result] = await db
       .update(aiContentFeedback)
@@ -237,7 +236,7 @@ export class AiFeedbackService {
    */
   async getSatisfactionTrend(
     orgProfileId: string,
-    weeks: number = 8
+    weeks: number = 8,
   ): Promise<{ week: string; averageRating: number; totalFeedback: number }[]> {
     const cutoff = new Date();
     cutoff.setDate(cutoff.getDate() - weeks * 7);
@@ -254,11 +253,13 @@ export class AiFeedbackService {
       ORDER BY DATE_TRUNC('week', created_at) ASC
     `);
 
-    return (rows.rows as { week: string; average_rating: number; total_feedback: number }[]).map(r => ({
-      week: r.week,
-      averageRating: Math.round(r.average_rating * 10) / 10,
-      totalFeedback: r.total_feedback,
-    }));
+    return (rows.rows as { week: string; average_rating: number; total_feedback: number }[]).map(
+      (r) => ({
+        week: r.week,
+        averageRating: Math.round(r.average_rating * 10) / 10,
+        totalFeedback: r.total_feedback,
+      }),
+    );
   }
 
   /**

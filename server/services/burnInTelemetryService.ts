@@ -7,7 +7,7 @@ import { emitPlatformEvent, PLATFORM_EVENTS } from "../events/events";
 
 /**
  * Burn-in Telemetry Service
- * 
+ *
  * Infrastructure for the 48-hour 'Dark Forge Burn-in' (April 7-9, 2026).
  * Handles logic reasoning traces, security pulses, and autonomous state locking.
  */
@@ -17,15 +17,17 @@ class BurnInTelemetryService {
    */
   public async logEvent(params: {
     orgProfileId: string;
-    type: 'logic_trace' | 'security_pulse' | 'latency_drift';
+    type: "logic_trace" | "security_pulse" | "latency_drift";
     event: string;
     metadata: Record<string, any>;
     latencyMs?: number;
   }): Promise<void> {
     // Guard: skip DB insert for virtual/platform org IDs that have no FK record
-    const VIRTUAL_ORG_IDS = ['global', 'platform', 'PLATFORM_ORG', 'system'];
+    const VIRTUAL_ORG_IDS = ["global", "platform", "PLATFORM_ORG", "system"];
     if (!params.orgProfileId || VIRTUAL_ORG_IDS.includes(params.orgProfileId)) {
-      logger.debug(`[BURN-IN] Skipping telemetry insert for virtual org [${params.orgProfileId}]: ${params.event}`);
+      logger.debug(
+        `[BURN-IN] Skipping telemetry insert for virtual org [${params.orgProfileId}]: ${params.event}`,
+      );
       return;
     }
     try {
@@ -33,16 +35,16 @@ class BurnInTelemetryService {
         ...params,
         timestamp: new Date(),
       });
-      
+
       // Emit platform event for logic traces to trigger anchoring bridge
-      if (params.type === 'logic_trace') {
+      if (params.type === "logic_trace") {
         emitPlatformEvent(PLATFORM_EVENTS.LOGIC_TRACE_RECORDED, params.orgProfileId, {
           telemetryType: params.type,
           event: params.event,
           metadata: params.metadata,
         });
       }
-      
+
       logger.info(`[BURN-IN] Recorded ${params.type}: ${params.event}`);
     } catch (error) {
       logger.error(`[BURN-IN] Failed to record telemetry: ${error}`);
@@ -57,22 +59,28 @@ class BurnInTelemetryService {
     orgProfileId: string,
     type: string,
     payload: any,
-    severity?: string
+    severity?: string,
   ): Promise<any> {
     try {
-      const eventName = typeof payload === 'string' ? payload : `Event: ${type}`;
-      const metadata = typeof payload === 'object' ? { ...payload, severity } : { originalPayload: payload, severity };
-      
-      const [entry] = await db.insert(burnInTelemetry).values({
-        orgProfileId,
-        type,
-        event: eventName,
-        metadata,
-        timestamp: new Date(),
-      }).returning();
-      
+      const eventName = typeof payload === "string" ? payload : `Event: ${type}`;
+      const metadata =
+        typeof payload === "object"
+          ? { ...payload, severity }
+          : { originalPayload: payload, severity };
+
+      const [entry] = await db
+        .insert(burnInTelemetry)
+        .values({
+          orgProfileId,
+          type,
+          event: eventName,
+          metadata,
+          timestamp: new Date(),
+        })
+        .returning();
+
       // Emit platform event for logic traces to trigger anchoring bridge
-      if (type === 'logic_trace') {
+      if (type === "logic_trace") {
         emitPlatformEvent(PLATFORM_EVENTS.LOGIC_TRACE_RECORDED, orgProfileId, {
           telemetryId: entry.id,
           telemetryType: type,
@@ -80,8 +88,8 @@ class BurnInTelemetryService {
           metadata,
         });
       }
-      
-      logger.info(`[BURN-IN] Recorded ${type}: ${eventName} (${severity || 'info'})`);
+
+      logger.info(`[BURN-IN] Recorded ${type}: ${eventName} (${severity || "info"})`);
       return entry;
     } catch (error) {
       logger.error(`[BURN-IN] logTelemetry failed: ${error}`);
@@ -100,13 +108,13 @@ class BurnInTelemetryService {
   }): Promise<void> {
     return this.logEvent({
       orgProfileId: params.orgProfileId,
-      type: 'logic_trace',
+      type: "logic_trace",
       event: `Jurisdictional Resolution: ${params.resolution}`,
       metadata: {
         ...params.metadata,
         jurisdictions: params.jurisdictions,
-        engine: 'TaxonomyService_v1'
-      }
+        engine: "TaxonomyService_v1",
+      },
     });
   }
 
@@ -120,7 +128,7 @@ class BurnInTelemetryService {
         where: and(
           eq(burnInState.orgProfileId, orgProfileId),
           eq(burnInState.isActive, true),
-          gt(burnInState.endTime, now)
+          gt(burnInState.endTime, now),
         ),
       });
 
@@ -140,24 +148,29 @@ class BurnInTelemetryService {
     const startTime = new Date();
     const endTime = new Date(startTime.getTime() + durationHours * 60 * 60 * 1000);
 
-    await db.insert(burnInState).values({
-      orgProfileId,
-      isActive: true,
-      startTime,
-      endTime,
-      lockStatus: "enforced",
-    }).onConflictDoUpdate({
-      target: burnInState.orgProfileId,
-      set: {
+    await db
+      .insert(burnInState)
+      .values({
+        orgProfileId,
         isActive: true,
         startTime,
         endTime,
         lockStatus: "enforced",
-        updatedAt: new Date(),
-      },
-    });
+      })
+      .onConflictDoUpdate({
+        target: burnInState.orgProfileId,
+        set: {
+          isActive: true,
+          startTime,
+          endTime,
+          lockStatus: "enforced",
+          updatedAt: new Date(),
+        },
+      });
 
-    logger.info(`[BURN-IN] Sovereign Burn-in initiated for ${orgProfileId}. Window ends: ${endTime.toISOString()}`);
+    logger.info(
+      `[BURN-IN] Sovereign Burn-in initiated for ${orgProfileId}. Window ends: ${endTime.toISOString()}`,
+    );
   }
 
   /**
@@ -167,25 +180,29 @@ class BurnInTelemetryService {
    */
   public async enforceLock(orgProfileId: string, actionName: string, user?: any): Promise<void> {
     // Super Admin Bypass
-    if (user && (user.role === 'halogate_admin' || user.platformStaffRole === 'owner')) {
-      logger.info(`[BURN-IN] Administrative Bypass: ${user.email || user.id} permitted for '${actionName}'`);
+    if (user && (user.role === "halogate_admin" || user.platformStaffRole === "owner")) {
+      logger.info(
+        `[BURN-IN] Administrative Bypass: ${user.email || user.id} permitted for '${actionName}'`,
+      );
       await this.logEvent({
         orgProfileId,
-        type: 'security_pulse',
-        event: 'ADMIN_BYPASS',
+        type: "security_pulse",
+        event: "ADMIN_BYPASS",
         metadata: {
           action: actionName,
           user: user.email || user.id,
           role: user.role,
           staffRole: user.platformStaffRole,
-          source: 'direct_enforcement'
-        }
+          source: "direct_enforcement",
+        },
       });
       return;
     }
 
     if (await this.isBurnInActive(orgProfileId)) {
-      throw new Error(`[BURN-IN ERROR] Sovereign Affirmation Lock: Manual modification of '${actionName}' is disabled during the 48-hour autonomous burn-in.`);
+      throw new Error(
+        `[BURN-IN ERROR] Sovereign Affirmation Lock: Manual modification of '${actionName}' is disabled during the 48-hour autonomous burn-in.`,
+      );
     }
   }
 
@@ -198,28 +215,30 @@ class BurnInTelemetryService {
       try {
         const user = req.user;
         const orgProfileId = user?.orgProfileId;
-        
+
         if (!orgProfileId) {
           return next(); // Skip if no orgProfileId (should be handled by auth middleware)
         }
 
         // Super Admin / Owner Bypass Logic
-        if (user && (user.role === 'halogate_admin' || user.platformStaffRole === 'owner')) {
-          logger.info(`[BURN-IN] Middleware Bypass: ${user.email || user.id} permitted for '${actionName}'`);
+        if (user && (user.role === "halogate_admin" || user.platformStaffRole === "owner")) {
+          logger.info(
+            `[BURN-IN] Middleware Bypass: ${user.email || user.id} permitted for '${actionName}'`,
+          );
           // Record the bypass event asynchronously to ensure the audit log is captured
           this.logEvent({
             orgProfileId,
-            type: 'security_pulse',
-            event: 'ADMIN_BYPASS',
+            type: "security_pulse",
+            event: "ADMIN_BYPASS",
             metadata: {
               action: actionName,
               user: user.email || user.id,
               role: user.role,
               staffRole: user.platformStaffRole,
-              source: 'middleware'
-            }
-          }).catch(err => logger.error(`[BURN-IN] Failed to log middleware bypass: ${err}`));
-          
+              source: "middleware",
+            },
+          }).catch((err) => logger.error(`[BURN-IN] Failed to log middleware bypass: ${err}`));
+
           return next();
         }
 
@@ -241,9 +260,10 @@ class BurnInTelemetryService {
    * Get recent logic traces for the Burn-In HUD
    */
   public async getLogicTraces(limit: number = 10) {
-    return await db.select()
+    return await db
+      .select()
       .from(burnInTelemetry)
-      .where(eq(burnInTelemetry.type, 'logic_trace'))
+      .where(eq(burnInTelemetry.type, "logic_trace"))
       .orderBy(sql`${burnInTelemetry.timestamp} DESC`)
       .limit(limit);
   }
@@ -252,7 +272,8 @@ class BurnInTelemetryService {
    * Get all recent telemetry events
    */
   public async getRecentEvents(limit: number = 50) {
-    return await db.select()
+    return await db
+      .select()
       .from(burnInTelemetry)
       .orderBy(sql`${burnInTelemetry.timestamp} DESC`)
       .limit(limit);
@@ -265,48 +286,54 @@ class BurnInTelemetryService {
   public async syncRealTimeTelemetry(orgProfileId: string): Promise<void> {
     try {
       // 1. Sync Critical Audit Logs as Logic Traces
-      const recentAudit = await db.select()
+      const recentAudit = await db
+        .select()
         .from(auditLogs)
-        .where(and(
-          eq(auditLogs.orgProfileId, orgProfileId),
-          sql`${auditLogs.createdAt} > NOW() - INTERVAL '1 hour'`,
-          sql`${auditLogs.severity} IN ('critical', 'high')`
-        ))
+        .where(
+          and(
+            eq(auditLogs.orgProfileId, orgProfileId),
+            sql`${auditLogs.createdAt} > NOW() - INTERVAL '1 hour'`,
+            sql`${auditLogs.severity} IN ('critical', 'high')`,
+          ),
+        )
         .limit(5);
 
       for (const log of recentAudit) {
         await this.logEvent({
           orgProfileId,
-          type: 'logic_trace',
+          type: "logic_trace",
           event: `Audit Vigilance: ${log.action}`,
           metadata: {
             actor: log.actorId,
             resource: log.targetResource,
             status: log.status,
-            source: 'audit_log_sync'
-          }
+            source: "audit_log_sync",
+          },
         });
       }
 
       // 2. Sync Incidents as Security Pulses
-      const recentIncidents = await db.select()
+      const recentIncidents = await db
+        .select()
         .from(incidents)
-        .where(and(
-          eq(incidents.orgProfileId, orgProfileId),
-          sql`${incidents.createdAt} > NOW() - INTERVAL '24 hours'`
-        ))
+        .where(
+          and(
+            eq(incidents.orgProfileId, orgProfileId),
+            sql`${incidents.createdAt} > NOW() - INTERVAL '24 hours'`,
+          ),
+        )
         .limit(5);
 
       for (const incident of recentIncidents) {
         await this.logEvent({
           orgProfileId,
-          type: 'security_pulse',
+          type: "security_pulse",
           event: `Incident Pulse: ${incident.title}`,
           metadata: {
             severity: incident.severity,
             status: incident.status,
-            source: 'incident_sync'
-          }
+            source: "incident_sync",
+          },
         });
       }
     } catch (error) {
@@ -322,39 +349,42 @@ class BurnInTelemetryService {
     try {
       // Logic: Search for audit logs with missing orgProfileId or mismatched context
       // This is a high-level heuristic check for 'The Sealed State'
-      const violations = await db.select()
+      const violations = await db
+        .select()
         .from(auditLogs)
-        .where(and(
-          sql`${auditLogs.orgProfileId} IS NULL`,
-          sql`${auditLogs.createdAt} > NOW() - INTERVAL '1 hour'`
-        ))
+        .where(
+          and(
+            sql`${auditLogs.orgProfileId} IS NULL`,
+            sql`${auditLogs.createdAt} > NOW() - INTERVAL '1 hour'`,
+          ),
+        )
         .limit(10);
 
       if (violations.length > 0) {
         await this.logEvent({
           orgProfileId,
-          type: 'security_pulse',
-          event: 'ISOLATION_ANOMALY_DETECTED',
+          type: "security_pulse",
+          event: "ISOLATION_ANOMALY_DETECTED",
           metadata: {
             violationCount: violations.length,
-            sampleActions: violations.map(v => v.action),
-            severity: 'critical'
-          }
+            sampleActions: violations.map((v) => v.action),
+            severity: "critical",
+          },
         });
 
         emitPlatformEvent(PLATFORM_EVENTS.BITCOIN_ANCHOR_STALLED, orgProfileId, {
-          type: 'SOVEREIGN_INTEGRITY_VIOLATION',
-          detail: 'Null orgProfileId detected in recent audit logs'
+          type: "SOVEREIGN_INTEGRITY_VIOLATION",
+          detail: "Null orgProfileId detected in recent audit logs",
         });
       } else {
         await this.logEvent({
           orgProfileId,
-          type: 'security_pulse',
-          event: 'SOVEREIGN_INTEGRITY_VERIFIED',
+          type: "security_pulse",
+          event: "SOVEREIGN_INTEGRITY_VERIFIED",
           metadata: {
-            status: 'intact',
-            checkedAt: new Date()
-          }
+            status: "intact",
+            checkedAt: new Date(),
+          },
         });
       }
     } catch (error) {

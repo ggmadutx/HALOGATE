@@ -3,10 +3,10 @@ import { logger } from "../logger";
 
 /**
  * THE FINAL ACT: SOVEREIGN ROOT AFFIRMATION
- * 
+ *
  * Target DATE: April 9th, 2026
  * Clearace: LEVEL_9_SOVEREIGN
- * 
+ *
  * This script triggers the definitive platform-wide lock-down.
  */
 async function runFinalAffirmation() {
@@ -20,7 +20,9 @@ async function runFinalAffirmation() {
     logger.info(`[Pre-Flight] Analysis Complete. Sovereignty Score: ${score.toFixed(2)}%`);
 
     if (score < 99) {
-      logger.error("[Pre-Flight] AFFIRMATION ABORTED: Sovereignty Score below threshold (99.00%). Further hardening required.");
+      logger.error(
+        "[Pre-Flight] AFFIRMATION ABORTED: Sovereignty Score below threshold (99.00%). Further hardening required.",
+      );
       process.exit(1);
     }
 
@@ -36,7 +38,6 @@ async function runFinalAffirmation() {
       logger.info("----------------------------------------------------");
       logger.warn("PLATFORM IS NOW IN A PERMANENTLY SEALED STATE.");
     }
-
   } catch (error: any) {
     logger.error(`[CRITICAL] Affirmation failed: ${error.message}`);
     process.exit(1);

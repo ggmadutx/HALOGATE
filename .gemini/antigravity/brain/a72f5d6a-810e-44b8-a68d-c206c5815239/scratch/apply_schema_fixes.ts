@@ -1,10 +1,9 @@
-
 import { db } from "/Users/ggmadu/Downloads/HALOGATE/server/db";
 import { sql } from "drizzle-orm";
 
 async function applyFixes() {
   console.log("Applying schema fixes...");
-  
+
   const queries = [
     `ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS jurisdiction_id VARCHAR(255)`,
     `ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS sovereign_region VARCHAR(255)`,
@@ -49,7 +48,7 @@ async function applyFixes() {
     `ALTER TABLE law_enforcement_requests ADD COLUMN IF NOT EXISTS jurisdiction_id VARCHAR(255)`,
     `ALTER TABLE law_enforcement_requests ADD COLUMN IF NOT EXISTS sovereign_region VARCHAR(255)`,
     `CREATE INDEX IF NOT EXISTS law_enforcement_jurisdiction_idx ON law_enforcement_requests (jurisdiction_id)`,
-    `CREATE INDEX IF NOT EXISTS law_enforcement_region_idx ON law_enforcement_requests (sovereign_region)`
+    `CREATE INDEX IF NOT EXISTS law_enforcement_region_idx ON law_enforcement_requests (sovereign_region)`,
   ];
 
   for (const query of queries) {
@@ -64,7 +63,9 @@ async function applyFixes() {
   console.log("Schema fixes applied.");
 }
 
-applyFixes().then(() => process.exit(0)).catch(err => {
-  console.error(err);
-  process.exit(1);
-});
+applyFixes()
+  .then(() => process.exit(0))
+  .catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });

@@ -1,15 +1,15 @@
 /**
  * Auto-Anchoring Service
- * 
+ *
  * Listens for compliance events and automatically anchors evidence on blockchain testnets.
  * Provides immutable, verifiable proof of compliance actions.
  */
 
-import crypto from 'crypto';
-import { testnetAnchorService } from './testnetAnchor';
-import { 
-  platformEvents, 
-  PLATFORM_EVENTS, 
+import crypto from "crypto";
+import { testnetAnchorService } from "./testnetAnchor";
+import {
+  platformEvents,
+  PLATFORM_EVENTS,
   PlatformEventData,
   DSAREventData,
   ConsentEventData,
@@ -20,13 +20,13 @@ import {
   TravelRuleEventData,
   ReserveProofEventData,
   AuditReadinessEventData,
-  ControlEventData
-} from '../events/events';
-import { db } from '../db';
-import { chainEvidence as chainEvidenceTable } from '@shared/schema';
-import { evidenceChainEntries } from '@shared/schema-audit-phase4';
-import { desc, eq, and, isNotNull } from 'drizzle-orm';
-import type { ChainNetwork } from './chainConnector/types';
+  ControlEventData,
+} from "../events/events";
+import { db } from "../db";
+import { chainEvidence as chainEvidenceTable } from "@shared/schema";
+import { evidenceChainEntries } from "@shared/schema-audit-phase4";
+import { desc, eq, and, isNotNull } from "drizzle-orm";
+import type { ChainNetwork } from "./chainConnector/types";
 import { logger } from "../logger";
 
 interface AnchoringConfig {
@@ -49,7 +49,7 @@ interface AnchoredRecord {
   network: ChainNetwork;
   explorerUrl: string;
   timestamp: Date;
-  status: 'pending' | 'confirmed' | 'failed';
+  status: "pending" | "confirmed" | "failed";
   metadata: Record<string, unknown>;
 }
 
@@ -63,7 +63,7 @@ class AutoAnchoringService {
   constructor() {
     this.config = {
       enabled: true,
-      defaultNetwork: 'ethereum-sepolia',
+      defaultNetwork: "ethereum-sepolia",
       anchorDSAR: true,
       anchorConsent: true,
       anchorCryptoShred: true,
@@ -75,37 +75,67 @@ class AutoAnchoringService {
 
   initialize(): void {
     if (this.isListening) {
-      logger.info('[AutoAnchoring] Already initialized');
+      logger.info("[AutoAnchoring] Already initialized");
       return;
     }
 
     const walletAvailable = testnetAnchorService.isReady();
     if (!walletAvailable) {
-      logger.info('[AutoAnchoring] Testnet wallet not configured - operating in Simulation/Bridge-only mode');
+      logger.info(
+        "[AutoAnchoring] Testnet wallet not configured - operating in Simulation/Bridge-only mode",
+      );
     }
 
-    logger.info('[AutoAnchoring] Initializing event listeners...');
+    logger.info("[AutoAnchoring] Initializing event listeners...");
     this.registerEventListeners();
     this.isListening = true;
-    logger.info('[AutoAnchoring] Event listeners registered - auto-anchoring active');
+    logger.info("[AutoAnchoring] Event listeners registered - auto-anchoring active");
   }
 
   private registerEventListeners(): void {
     platformEvents.on(PLATFORM_EVENTS.DSAR_COMPLETED, (event) => this.handleDSARCompleted(event));
-    platformEvents.on(PLATFORM_EVENTS.CONSENT_RECORDED, (event) => this.handleConsentRecorded(event));
-    platformEvents.on(PLATFORM_EVENTS.CONSENT_WITHDRAWN, (event) => this.handleConsentWithdrawn(event));
-    platformEvents.on(PLATFORM_EVENTS.INCIDENT_RESOLVED, (event) => this.handleIncidentResolved(event));
-    platformEvents.on(PLATFORM_EVENTS.AUDIT_READINESS_GAP_RESOLVED, (event) => this.handleControlVerified(event));
-    platformEvents.on(PLATFORM_EVENTS.READINESS_PATH_COMPLETED, (event) => this.handleReadinessCompleted(event));
-    platformEvents.on(PLATFORM_EVENTS.PLAYBOOK_COMPLETED, (event) => this.handlePlaybookCompleted(event));
-    platformEvents.on(PLATFORM_EVENTS.CRYPTO_SHRED_COMPLETED, (event) => this.handleCryptoShredCompleted(event));
-    platformEvents.on(PLATFORM_EVENTS.CRYPTO_SHRED_KEY_DESTROYED, (event) => this.handleCryptoShredCompleted(event));
-    platformEvents.on(PLATFORM_EVENTS.CONTROL_VERIFIED, (event) => this.handleControlVerified(event));
-    platformEvents.on(PLATFORM_EVENTS.CONTROL_IMPLEMENTED, (event) => this.handleControlVerified(event));
-    platformEvents.on(PLATFORM_EVENTS.TRAVEL_RULE_VERIFIED, (event) => this.handleTravelRuleVerified(event));
-    platformEvents.on(PLATFORM_EVENTS.RESERVE_PROOF_ATTESTED, (event) => this.handleReserveProofAttested(event));
-    platformEvents.on(PLATFORM_EVENTS.LOGIC_TRACE_RECORDED, (event) => this.handleLogicTraceRecorded(event));
-    platformEvents.on("governance.critical_decision", (event) => this.handleCriticalGovernanceDecision(event));
+    platformEvents.on(PLATFORM_EVENTS.CONSENT_RECORDED, (event) =>
+      this.handleConsentRecorded(event),
+    );
+    platformEvents.on(PLATFORM_EVENTS.CONSENT_WITHDRAWN, (event) =>
+      this.handleConsentWithdrawn(event),
+    );
+    platformEvents.on(PLATFORM_EVENTS.INCIDENT_RESOLVED, (event) =>
+      this.handleIncidentResolved(event),
+    );
+    platformEvents.on(PLATFORM_EVENTS.AUDIT_READINESS_GAP_RESOLVED, (event) =>
+      this.handleControlVerified(event),
+    );
+    platformEvents.on(PLATFORM_EVENTS.READINESS_PATH_COMPLETED, (event) =>
+      this.handleReadinessCompleted(event),
+    );
+    platformEvents.on(PLATFORM_EVENTS.PLAYBOOK_COMPLETED, (event) =>
+      this.handlePlaybookCompleted(event),
+    );
+    platformEvents.on(PLATFORM_EVENTS.CRYPTO_SHRED_COMPLETED, (event) =>
+      this.handleCryptoShredCompleted(event),
+    );
+    platformEvents.on(PLATFORM_EVENTS.CRYPTO_SHRED_KEY_DESTROYED, (event) =>
+      this.handleCryptoShredCompleted(event),
+    );
+    platformEvents.on(PLATFORM_EVENTS.CONTROL_VERIFIED, (event) =>
+      this.handleControlVerified(event),
+    );
+    platformEvents.on(PLATFORM_EVENTS.CONTROL_IMPLEMENTED, (event) =>
+      this.handleControlVerified(event),
+    );
+    platformEvents.on(PLATFORM_EVENTS.TRAVEL_RULE_VERIFIED, (event) =>
+      this.handleTravelRuleVerified(event),
+    );
+    platformEvents.on(PLATFORM_EVENTS.RESERVE_PROOF_ATTESTED, (event) =>
+      this.handleReserveProofAttested(event),
+    );
+    platformEvents.on(PLATFORM_EVENTS.LOGIC_TRACE_RECORDED, (event) =>
+      this.handleLogicTraceRecorded(event),
+    );
+    platformEvents.on("governance.critical_decision", (event) =>
+      this.handleCriticalGovernanceDecision(event),
+    );
   }
 
   private async queueAnchoringTask(event: PlatformEventData): Promise<void> {
@@ -117,9 +147,9 @@ class AutoAnchoringService {
 
   private async processQueue(): Promise<void> {
     if (this.processingQueue || this.anchoringQueue.length === 0) return;
-    
+
     this.processingQueue = true;
-    
+
     while (this.anchoringQueue.length > 0) {
       const task = this.anchoringQueue.shift();
       if (!task) continue;
@@ -134,9 +164,9 @@ class AutoAnchoringService {
         }
       }
 
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      await new Promise((resolve) => setTimeout(resolve, 2000));
     }
-    
+
     this.processingQueue = false;
   }
 
@@ -148,14 +178,16 @@ class AutoAnchoringService {
     if (!this.config.enabled || !this.config.anchorDSAR) return;
 
     const data = event.data as unknown as DSAREventData;
-    logger.info(`[AutoAnchoring] DSAR completed - anchoring proof for request ${data.ticketNumber || data.id}`);
+    logger.info(
+      `[AutoAnchoring] DSAR completed - anchoring proof for request ${data.ticketNumber || data.id}`,
+    );
 
     try {
       const result = await testnetAnchorService.anchorDSAREvidence(
         data.id || data.ticketNumber || `DSAR-${Date.now()}`,
-        data.type || 'access',
+        data.type || "access",
         new Date(),
-        this.config.defaultNetwork
+        this.config.defaultNetwork,
       );
 
       if (result) {
@@ -171,14 +203,16 @@ class AutoAnchoringService {
     if (!this.config.enabled || !this.config.anchorConsent) return;
 
     const data = event.data as unknown as ConsentEventData;
-    logger.info(`[AutoAnchoring] Consent recorded - anchoring proof for ${data.id || 'new consent'}`);
+    logger.info(
+      `[AutoAnchoring] Consent recorded - anchoring proof for ${data.id || "new consent"}`,
+    );
 
     try {
       const result = await testnetAnchorService.anchorConsentEvidence(
         data.id || `CONSENT-${Date.now()}`,
-        data.userId || 'anonymous',
-        data.purposes || ['general'],
-        this.config.defaultNetwork
+        data.userId || "anonymous",
+        data.purposes || ["general"],
+        this.config.defaultNetwork,
       );
 
       if (result) {
@@ -194,14 +228,16 @@ class AutoAnchoringService {
     if (!this.config.enabled || !this.config.anchorConsent) return;
 
     const data = event.data as unknown as ConsentEventData;
-    logger.info(`[AutoAnchoring] Consent withdrawn - anchoring proof for ${data.id || 'consent withdrawal'}`);
+    logger.info(
+      `[AutoAnchoring] Consent withdrawn - anchoring proof for ${data.id || "consent withdrawal"}`,
+    );
 
     try {
       const result = await testnetAnchorService.anchorConsentEvidence(
         data.id || `CONSENT-WITHDRAW-${Date.now()}`,
-        data.userId || 'anonymous',
-        ['withdrawal'],
-        this.config.defaultNetwork
+        data.userId || "anonymous",
+        ["withdrawal"],
+        this.config.defaultNetwork,
       );
 
       if (result) {
@@ -221,15 +257,15 @@ class AutoAnchoringService {
 
     try {
       const result = await testnetAnchorService.anchorEvidence(
-        'audit_trail',
+        "audit_trail",
         {
           incidentId: data.id,
           title: data.title,
           severity: data.severity,
           resolvedAt: new Date().toISOString(),
-          resolution: data.resolution || 'resolved',
+          resolution: data.resolution || "resolved",
         },
-        this.config.defaultNetwork
+        this.config.defaultNetwork,
       );
 
       if (result) {
@@ -247,22 +283,22 @@ class AutoAnchoringService {
     const data = event.data as unknown as ControlEventData;
     const controlId = data.controlId || (data as any).gapId || data.id;
     const controlName = data.controlName || (data as any).title || (data as any).name;
-    const status = data.status || 'verified';
-    
-    logger.info(`[AutoAnchoring] Control verified - anchoring proof for ${controlId || 'control'}`);
+    const status = data.status || "verified";
+
+    logger.info(`[AutoAnchoring] Control verified - anchoring proof for ${controlId || "control"}`);
 
     try {
       const result = await testnetAnchorService.anchorEvidence(
-        'audit_trail',
+        "audit_trail",
         {
           controlId: controlId,
           controlName: controlName,
           framework: data.framework,
           status: status,
           verifiedAt: new Date().toISOString(),
-          verificationStatus: 'verified',
+          verificationStatus: "verified",
         },
-        this.config.defaultNetwork
+        this.config.defaultNetwork,
       );
 
       if (result) {
@@ -282,7 +318,7 @@ class AutoAnchoringService {
 
     try {
       const result = await testnetAnchorService.anchorEvidence(
-        'audit_trail',
+        "audit_trail",
         {
           pathId: data.pathId,
           pathName: data.pathName,
@@ -290,7 +326,7 @@ class AutoAnchoringService {
           completedAt: new Date().toISOString(),
           progressPercent: 100,
         },
-        this.config.defaultNetwork
+        this.config.defaultNetwork,
       );
 
       if (result) {
@@ -310,7 +346,7 @@ class AutoAnchoringService {
 
     try {
       const result = await testnetAnchorService.anchorEvidence(
-        'audit_trail',
+        "audit_trail",
         {
           playbookId: data.playbookId,
           playbookName: data.playbookName,
@@ -318,7 +354,7 @@ class AutoAnchoringService {
           completedSteps: data.completedSteps,
           completedAt: new Date().toISOString(),
         },
-        this.config.defaultNetwork
+        this.config.defaultNetwork,
       );
 
       if (result) {
@@ -339,8 +375,8 @@ class AutoAnchoringService {
     try {
       const result = await testnetAnchorService.anchorCryptoShredEvidence(
         data.keyId || `KEY-${Date.now()}`,
-        data.encryptedDataHash || 'deletion-proof',
-        this.config.defaultNetwork
+        data.encryptedDataHash || "deletion-proof",
+        this.config.defaultNetwork,
       );
 
       if (result) {
@@ -356,15 +392,17 @@ class AutoAnchoringService {
     if (!this.config.enabled) return;
 
     const data = event.data as unknown as TravelRuleEventData;
-    logger.info(`[AutoAnchoring] Travel Rule verified - anchoring proof for transfer ${data.transferId}`);
+    logger.info(
+      `[AutoAnchoring] Travel Rule verified - anchoring proof for transfer ${data.transferId}`,
+    );
 
     try {
       const result = await testnetAnchorService.anchorTravelRuleEvidence(
-        data.originatorWallet || '0x0000000000000000000000000000000000000001',
-        data.beneficiaryWallet || '0x0000000000000000000000000000000000000002',
-        data.amount || '0',
-        data.asset || 'ETH',
-        this.config.defaultNetwork
+        data.originatorWallet || "0x0000000000000000000000000000000000000001",
+        data.beneficiaryWallet || "0x0000000000000000000000000000000000000002",
+        data.amount || "0",
+        data.asset || "ETH",
+        this.config.defaultNetwork,
       );
 
       if (result) {
@@ -380,14 +418,16 @@ class AutoAnchoringService {
     if (!this.config.enabled) return;
 
     const data = event.data as unknown as ReserveProofEventData;
-    logger.info(`[AutoAnchoring] Reserve proof attested - anchoring proof for ${data.attestationId}`);
+    logger.info(
+      `[AutoAnchoring] Reserve proof attested - anchoring proof for ${data.attestationId}`,
+    );
 
     try {
       const result = await testnetAnchorService.anchorReserveProofEvidence(
-        data.stablecoinAddress || '0x0000000000000000000000000000000000000001',
+        data.stablecoinAddress || "0x0000000000000000000000000000000000000001",
         data.reserveAddresses || [],
-        data.totalReserves || '0',
-        this.config.defaultNetwork
+        data.totalReserves || "0",
+        this.config.defaultNetwork,
       );
 
       if (result) {
@@ -403,18 +443,20 @@ class AutoAnchoringService {
     if (!this.config.enabled) return;
 
     const data = event.data as any;
-    logger.info(`[AutoAnchoring] CRITICAL GOVERNANCE DECISION - Anchoring immediately: ${data.action}`);
+    logger.info(
+      `[AutoAnchoring] CRITICAL GOVERNANCE DECISION - Anchoring immediately: ${data.action}`,
+    );
 
     try {
       const result = await testnetAnchorService.anchorEvidence(
-        'governance_proof',
+        "governance_proof",
         {
           agentId: data.agentId,
           action: data.action,
           decisionHash: data.integrityHash,
-          timestamp: new Date().toISOString()
+          timestamp: new Date().toISOString(),
         },
-        this.config.defaultNetwork
+        this.config.defaultNetwork,
       );
 
       if (result) {
@@ -422,7 +464,9 @@ class AutoAnchoringService {
         logger.info(`[AutoAnchoring] Critical governance decision anchored: ${result.explorerUrl}`);
       }
     } catch (error: any) {
-      logger.error(`[AutoAnchoring] Failed to anchor critical governance decision: ${error.message}`);
+      logger.error(
+        `[AutoAnchoring] Failed to anchor critical governance decision: ${error.message}`,
+      );
     }
   }
 
@@ -430,21 +474,23 @@ class AutoAnchoringService {
     if (!this.config.enabled) return;
 
     const data = event.data as any;
-    logger.info(`[AutoAnchoring] Logic trace recorded - bridging to evidence chain for Bitcoin anchoring`);
+    logger.info(
+      `[AutoAnchoring] Logic trace recorded - bridging to evidence chain for Bitcoin anchoring`,
+    );
 
     try {
       // Bridge logic traces directly to the monthly Bitcoin anchoring pipeline
       // We use a dedicated entry that doesn't necessarily need a testnet anchor first
       const record: AnchoredRecord = {
-        eventType: 'logic_trace',
+        eventType: "logic_trace",
         orgId: event.orgId,
         evidenceId: data.telemetryId || `TR-${Date.now()}`,
-        txHash: '', // Pending Bitcoin anchoring
+        txHash: "", // Pending Bitcoin anchoring
         blockNumber: 0,
         network: this.config.defaultNetwork,
-        explorerUrl: '',
+        explorerUrl: "",
         timestamp: event.timestamp,
-        status: 'pending',
+        status: "pending",
         metadata: data.metadata || {},
       };
 
@@ -458,7 +504,7 @@ class AutoAnchoringService {
     keyId: string,
     encryptedDataHash: string,
     orgId: string,
-    network: ChainNetwork = 'ethereum-sepolia'
+    network: ChainNetwork = "ethereum-sepolia",
   ): Promise<AnchoredRecord | null> {
     if (!this.config.enabled || !this.config.anchorCryptoShred) return null;
 
@@ -468,12 +514,12 @@ class AutoAnchoringService {
       const result = await testnetAnchorService.anchorCryptoShredEvidence(
         keyId,
         encryptedDataHash,
-        network
+        network,
       );
 
       if (result) {
         const record: AnchoredRecord = {
-          eventType: 'crypto_shred',
+          eventType: "crypto_shred",
           orgId,
           evidenceId: result.id,
           txHash: result.txHash,
@@ -504,7 +550,7 @@ class AutoAnchoringService {
     amount: string,
     asset: string,
     orgId: string,
-    network: ChainNetwork = 'ethereum-sepolia'
+    network: ChainNetwork = "ethereum-sepolia",
   ): Promise<AnchoredRecord | null> {
     logger.info(`[AutoAnchoring] Travel Rule event - anchoring proof`);
 
@@ -514,12 +560,12 @@ class AutoAnchoringService {
         beneficiaryWallet,
         amount,
         asset,
-        network
+        network,
       );
 
       if (result) {
         const record: AnchoredRecord = {
-          eventType: 'travel_rule',
+          eventType: "travel_rule",
           orgId,
           evidenceId: result.id,
           txHash: result.txHash,
@@ -549,7 +595,7 @@ class AutoAnchoringService {
     reserveAddresses: string[],
     totalReserve: string,
     orgId: string,
-    network: ChainNetwork = 'ethereum-sepolia'
+    network: ChainNetwork = "ethereum-sepolia",
   ): Promise<AnchoredRecord | null> {
     logger.info(`[AutoAnchoring] Reserve Proof event - anchoring proof`);
 
@@ -558,12 +604,12 @@ class AutoAnchoringService {
         stablecoinAddress,
         reserveAddresses,
         totalReserve,
-        network
+        network,
       );
 
       if (result) {
         const record: AnchoredRecord = {
-          eventType: 'reserve_proof',
+          eventType: "reserve_proof",
           orgId,
           evidenceId: result.id,
           txHash: result.txHash,
@@ -617,7 +663,9 @@ class AutoAnchoringService {
         .limit(1);
       return mostRecent?.dataHash || null;
     } catch (error: any) {
-      logger.warn(`[AutoAnchoring] Failed to lookup previous hash for org ${orgId}: ${error.message}`);
+      logger.warn(
+        `[AutoAnchoring] Failed to lookup previous hash for org ${orgId}: ${error.message}`,
+      );
       return null;
     }
   }
@@ -625,27 +673,27 @@ class AutoAnchoringService {
   private async persistToDatabase(record: AnchoredRecord): Promise<void> {
     try {
       const complianceUseMap: Record<string, string> = {
-        'dsar.completed': 'dsar_completion',
-        'consent.recorded': 'consent_recording',
-        'consent.withdrawn': 'consent_withdrawal',
-        'incident.resolved': 'incident_resolution',
-        'audit_readiness.gap_resolved': 'control_verification',
-        'readiness.path_completed': 'readiness_completion',
-        'playbook.completed': 'playbook_completion',
-        'crypto_shred': 'crypto_shred',
-        'travel_rule': 'travel_rule',
-        'reserve_proof': 'reserve_proof',
+        "dsar.completed": "dsar_completion",
+        "consent.recorded": "consent_recording",
+        "consent.withdrawn": "consent_withdrawal",
+        "incident.resolved": "incident_resolution",
+        "audit_readiness.gap_resolved": "control_verification",
+        "readiness.path_completed": "readiness_completion",
+        "playbook.completed": "playbook_completion",
+        crypto_shred: "crypto_shred",
+        travel_rule: "travel_rule",
+        reserve_proof: "reserve_proof",
       };
 
       const previousHash = await this.lookupPreviousHash(record.orgId);
 
       await db.insert(chainEvidenceTable).values({
         network: record.network as any,
-        evidenceType: 'transaction',
+        evidenceType: "transaction",
         dataHash: record.txHash,
         blockNumber: record.blockNumber,
         blockHash: record.txHash,
-        complianceUse: [complianceUseMap[record.eventType] || 'audit_trail'],
+        complianceUse: [complianceUseMap[record.eventType] || "audit_trail"],
         previousHash: previousHash,
         rawPayload: {
           evidenceId: record.evidenceId,
@@ -655,7 +703,7 @@ class AutoAnchoringService {
           autoAnchored: true,
           previousHash: previousHash,
         },
-        isVerified: record.status === 'confirmed',
+        isVerified: record.status === "confirmed",
         orgProfileId: record.orgId,
       });
 
@@ -676,24 +724,29 @@ class AutoAnchoringService {
       try {
         await this.bridgeToEvidenceChain(record);
       } catch (bridgeError: any) {
-        logger.error(`[AutoAnchoring] Bridge to evidenceChainEntries failed: ${bridgeError.message}`);
+        logger.error(
+          `[AutoAnchoring] Bridge to evidenceChainEntries failed: ${bridgeError.message}`,
+        );
       }
     }
   }
 
   private async bridgeToEvidenceChain(record: AnchoredRecord): Promise<void> {
     try {
-      const CHAIN_ID = 'compliance-events';
+      const CHAIN_ID = "compliance-events";
 
       // Get next sequence number and previous chain hash for this org
       const [latest] = await db
-        .select({ seq: evidenceChainEntries.sequenceNumber, chainHash: evidenceChainEntries.chainHash })
+        .select({
+          seq: evidenceChainEntries.sequenceNumber,
+          chainHash: evidenceChainEntries.chainHash,
+        })
         .from(evidenceChainEntries)
         .where(
           and(
             eq(evidenceChainEntries.orgProfileId, record.orgId),
             eq(evidenceChainEntries.chainId, CHAIN_ID),
-          )
+          ),
         )
         .orderBy(desc(evidenceChainEntries.sequenceNumber))
         .limit(1);
@@ -710,11 +763,14 @@ class AutoAnchoringService {
         network: record.network,
         timestamp: record.timestamp.toISOString(),
       });
-      const contentHash = crypto.createHash('sha256').update(canonical).digest('hex');
+      const contentHash = crypto.createHash("sha256").update(canonical).digest("hex");
 
       // Chain hash: links this entry to the previous one
       const chainHash = previousChainHash
-        ? crypto.createHash('sha256').update(previousChainHash + contentHash).digest('hex')
+        ? crypto
+            .createHash("sha256")
+            .update(previousChainHash + contentHash)
+            .digest("hex")
         : contentHash;
 
       await db.insert(evidenceChainEntries).values({
@@ -734,7 +790,7 @@ class AutoAnchoringService {
 
       logger.info(
         `[AutoAnchoring] Bridge: evidenceChainEntry written for org ${record.orgId} ` +
-        `seq=${sequenceNumber} chainId=${CHAIN_ID} (will be included in next Bitcoin cycle)`,
+          `seq=${sequenceNumber} chainId=${CHAIN_ID} (will be included in next Bitcoin cycle)`,
       );
     } catch (err: any) {
       // Non-fatal: bridge failure should not block the primary testnet anchor record
@@ -748,7 +804,7 @@ class AutoAnchoringService {
 
   updateConfig(updates: Partial<AnchoringConfig>): void {
     this.config = { ...this.config, ...updates };
-    logger.info('[AutoAnchoring] Config updated:', this.config);
+    logger.info("[AutoAnchoring] Config updated:", this.config);
   }
 
   setDefaultNetwork(network: ChainNetwork): void {
@@ -757,16 +813,17 @@ class AutoAnchoringService {
   }
 
   getAnchoredRecords(): AnchoredRecord[] {
-    return Array.from(this.anchoredRecords.values())
-      .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
+    return Array.from(this.anchoredRecords.values()).sort(
+      (a, b) => b.timestamp.getTime() - a.timestamp.getTime(),
+    );
   }
 
   getAnchoredRecordsByOrg(orgId: string): AnchoredRecord[] {
-    return this.getAnchoredRecords().filter(r => r.orgId === orgId);
+    return this.getAnchoredRecords().filter((r) => r.orgId === orgId);
   }
 
   getAnchoredRecordsByType(eventType: string): AnchoredRecord[] {
-    return this.getAnchoredRecords().filter(r => r.eventType === eventType);
+    return this.getAnchoredRecords().filter((r) => r.eventType === eventType);
   }
 
   getStats(): {
@@ -788,9 +845,9 @@ class AutoAnchoringService {
 
     return {
       total: records.length,
-      confirmed: records.filter(r => r.status === 'confirmed').length,
-      pending: records.filter(r => r.status === 'pending').length,
-      failed: records.filter(r => r.status === 'failed').length,
+      confirmed: records.filter((r) => r.status === "confirmed").length,
+      pending: records.filter((r) => r.status === "pending").length,
+      failed: records.filter((r) => r.status === "failed").length,
       byEventType,
       byNetwork,
     };

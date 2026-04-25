@@ -19,10 +19,10 @@ async function executeGithubAuditFreeze() {
     // 1. Get the current Sovereign Affirmation data
     const affirmation = await sovereignAffirmationService.getAffirmationStatus();
     const rootHash = affirmation.governanceHash || "0xHALO_PENDING";
-    
+
     const octokit = new Octokit({ auth: GITHUB_TOKEN });
 
-    const tagName = `v1.0.0-SOV_FINALITY_${new Date().toISOString().split('T')[0].replace(/-/g, '')}`;
+    const tagName = `v1.0.0-SOV_FINALITY_${new Date().toISOString().split("T")[0].replace(/-/g, "")}`;
     const releaseName = `Sovereign Singularity: April 9th Affirmation`;
     const releaseBody = `
 ## HALOGATE Sovereign Finality Release
@@ -40,7 +40,7 @@ The platform has entered an immutable state under the Sovereign Shield.
 
     // 2. Create the Release
     logger.info(`[GitHubFreeze] Creating release ${tagName} on ${REPO_OWNER}/${REPO_NAME}...`);
-    
+
     const response = await octokit.rest.repos.createRelease({
       owner: REPO_OWNER,
       repo: REPO_NAME,
@@ -58,15 +58,14 @@ The platform has entered an immutable state under the Sovereign Shield.
     await forensicLedgerService.logAgentDecision(
       "sentinel",
       "GITHUB_AUDIT_FREEZE_COMPLETED",
-      { 
-        releaseTag: tagName, 
+      {
+        releaseTag: tagName,
         releaseUrl: response.data.html_url,
-        rootHash 
+        rootHash,
       },
       undefined,
-      { confidence: 1.0, logicBranch: "governance-lock" }
+      { confidence: 1.0, logicBranch: "governance-lock" },
     );
-
   } catch (error: any) {
     logger.error(`[GitHubFreeze] CRITICAL ERROR: ${error.message}`);
     if (error.stack) logger.error(error.stack);

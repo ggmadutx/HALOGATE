@@ -5,12 +5,35 @@ import { logger } from "../logger";
 import { merkleTreeService } from "./merkleTreeService";
 
 import { auditEvidencePackages } from "@shared/schema-evidence-packaging";
-import { evidenceChainEntries, controlEffectivenessRollups, auditorEvidenceRequests, auditorEvidenceResponses } from "@shared/schema-audit-phase4";
+import {
+  evidenceChainEntries,
+  controlEffectivenessRollups,
+  auditorEvidenceRequests,
+  auditorEvidenceResponses,
+} from "@shared/schema-audit-phase4";
 import { capaRegister, policies, vendorRegistry, trainingProgress } from "@shared/schema";
-import { isoSecurityObjectives, isoCommunicationRecords, isoContinualImprovement } from "@shared/schema-iso-completion";
-import { doraIctRiskManagement, doraIncidentManagement, doraOversightRequirements, doraInformationSharing } from "@shared/schema-dora-completion";
-import { micaUtilityTokenRequirements, micaAssetReferencedTokenObligations, micaEmoneyTokenObligations, micaCaspOperatingConditions } from "@shared/schema-mica-completion";
-import { occExaminationEvidence, occSupervisoryActions, occInterpretiveLetterCompliance } from "@shared/schema-occ-evidence";
+import {
+  isoSecurityObjectives,
+  isoCommunicationRecords,
+  isoContinualImprovement,
+} from "@shared/schema-iso-completion";
+import {
+  doraIctRiskManagement,
+  doraIncidentManagement,
+  doraOversightRequirements,
+  doraInformationSharing,
+} from "@shared/schema-dora-completion";
+import {
+  micaUtilityTokenRequirements,
+  micaAssetReferencedTokenObligations,
+  micaEmoneyTokenObligations,
+  micaCaspOperatingConditions,
+} from "@shared/schema-mica-completion";
+import {
+  occExaminationEvidence,
+  occSupervisoryActions,
+  occInterpretiveLetterCompliance,
+} from "@shared/schema-occ-evidence";
 
 interface FrameworkCoverage {
   frameworkName: string;
@@ -65,7 +88,7 @@ class AuditEvidencePackagingService {
     orgProfileId: number,
     generatedBy: string,
     packageType: string = "full_audit",
-    frameworkScope?: string[]
+    frameworkScope?: string[],
   ): Promise<EvidencePackageResult> {
     const orgId = String(orgProfileId);
     const scope = frameworkScope || ["ISO 27001", "DORA", "MiCA", "CASP/ESMA", "OCC"];
@@ -87,7 +110,11 @@ class AuditEvidencePackagingService {
 
     try {
       const evidenceSections = await this.collectEvidence(orgId, scope);
-      const frameworkCoverage = await this.calculateFrameworkCoverage(orgId, scope, evidenceSections);
+      const frameworkCoverage = await this.calculateFrameworkCoverage(
+        orgId,
+        scope,
+        evidenceSections,
+      );
       const sectionHashes = this.hashEvidenceSections(evidenceSections);
       const merkleResult = this.buildMerkleTree(sectionHashes);
       const totalItems = evidenceSections.reduce((sum, s) => sum + s.itemCount, 0);
@@ -128,7 +155,9 @@ class AuditEvidencePackagingService {
         })
         .where(eq(auditEvidencePackages.id, packageId));
 
-      logger.info(`[AuditEvidencePackaging] Package ${packageId} complete. ${totalItems} evidence items, integrity=${integrityHash.slice(0, 16)}...`);
+      logger.info(
+        `[AuditEvidencePackaging] Package ${packageId} complete. ${totalItems} evidence items, integrity=${integrityHash.slice(0, 16)}...`,
+      );
 
       return {
         ...packageData,
@@ -148,25 +177,26 @@ class AuditEvidencePackagingService {
   private async collectEvidence(orgId: string, scope: string[]): Promise<EvidenceSection[]> {
     const sections: EvidenceSection[] = [];
 
-    const [
-      chainEntries,
-      rollups,
-      requests,
-      responses,
-      capas,
-      policyRecords,
-      vendors,
-      training,
-    ] = await Promise.all([
-      db.select().from(evidenceChainEntries).where(eq(evidenceChainEntries.orgProfileId, orgId)),
-      db.select().from(controlEffectivenessRollups).where(eq(controlEffectivenessRollups.orgProfileId, orgId)),
-      db.select().from(auditorEvidenceRequests).where(eq(auditorEvidenceRequests.orgProfileId, orgId)),
-      db.select().from(auditorEvidenceResponses).where(eq(auditorEvidenceResponses.orgProfileId, orgId)),
-      db.select().from(capaRegister).where(eq(capaRegister.orgProfileId, orgId)),
-      db.select().from(policies).where(eq(policies.orgProfileId, orgId)),
-      db.select().from(vendorRegistry).where(eq(vendorRegistry.orgProfileId, orgId)),
-      db.select().from(trainingProgress),
-    ]);
+    const [chainEntries, rollups, requests, responses, capas, policyRecords, vendors, training] =
+      await Promise.all([
+        db.select().from(evidenceChainEntries).where(eq(evidenceChainEntries.orgProfileId, orgId)),
+        db
+          .select()
+          .from(controlEffectivenessRollups)
+          .where(eq(controlEffectivenessRollups.orgProfileId, orgId)),
+        db
+          .select()
+          .from(auditorEvidenceRequests)
+          .where(eq(auditorEvidenceRequests.orgProfileId, orgId)),
+        db
+          .select()
+          .from(auditorEvidenceResponses)
+          .where(eq(auditorEvidenceResponses.orgProfileId, orgId)),
+        db.select().from(capaRegister).where(eq(capaRegister.orgProfileId, orgId)),
+        db.select().from(policies).where(eq(policies.orgProfileId, orgId)),
+        db.select().from(vendorRegistry).where(eq(vendorRegistry.orgProfileId, orgId)),
+        db.select().from(trainingProgress),
+      ]);
 
     sections.push(
       this.buildSection("evidence_chain", chainEntries),
@@ -181,9 +211,18 @@ class AuditEvidencePackagingService {
 
     if (scope.includes("ISO 27001")) {
       const [objectives, communications, improvements] = await Promise.all([
-        db.select().from(isoSecurityObjectives).where(eq(isoSecurityObjectives.orgProfileId, orgId)),
-        db.select().from(isoCommunicationRecords).where(eq(isoCommunicationRecords.orgProfileId, orgId)),
-        db.select().from(isoContinualImprovement).where(eq(isoContinualImprovement.orgProfileId, orgId)),
+        db
+          .select()
+          .from(isoSecurityObjectives)
+          .where(eq(isoSecurityObjectives.orgProfileId, orgId)),
+        db
+          .select()
+          .from(isoCommunicationRecords)
+          .where(eq(isoCommunicationRecords.orgProfileId, orgId)),
+        db
+          .select()
+          .from(isoContinualImprovement)
+          .where(eq(isoContinualImprovement.orgProfileId, orgId)),
       ]);
       sections.push(
         this.buildSection("iso_security_objectives", objectives),
@@ -194,10 +233,22 @@ class AuditEvidencePackagingService {
 
     if (scope.includes("DORA")) {
       const [riskMgmt, incidents, oversight, infoSharing] = await Promise.all([
-        db.select().from(doraIctRiskManagement).where(eq(doraIctRiskManagement.orgProfileId, orgId)),
-        db.select().from(doraIncidentManagement).where(eq(doraIncidentManagement.orgProfileId, orgId)),
-        db.select().from(doraOversightRequirements).where(eq(doraOversightRequirements.orgProfileId, orgId)),
-        db.select().from(doraInformationSharing).where(eq(doraInformationSharing.orgProfileId, orgId)),
+        db
+          .select()
+          .from(doraIctRiskManagement)
+          .where(eq(doraIctRiskManagement.orgProfileId, orgId)),
+        db
+          .select()
+          .from(doraIncidentManagement)
+          .where(eq(doraIncidentManagement.orgProfileId, orgId)),
+        db
+          .select()
+          .from(doraOversightRequirements)
+          .where(eq(doraOversightRequirements.orgProfileId, orgId)),
+        db
+          .select()
+          .from(doraInformationSharing)
+          .where(eq(doraInformationSharing.orgProfileId, orgId)),
       ]);
       sections.push(
         this.buildSection("dora_ict_risk_management", riskMgmt),
@@ -209,10 +260,22 @@ class AuditEvidencePackagingService {
 
     if (scope.includes("MiCA")) {
       const [utility, art, emt, casp] = await Promise.all([
-        db.select().from(micaUtilityTokenRequirements).where(eq(micaUtilityTokenRequirements.orgProfileId, orgId)),
-        db.select().from(micaAssetReferencedTokenObligations).where(eq(micaAssetReferencedTokenObligations.orgProfileId, orgId)),
-        db.select().from(micaEmoneyTokenObligations).where(eq(micaEmoneyTokenObligations.orgProfileId, orgId)),
-        db.select().from(micaCaspOperatingConditions).where(eq(micaCaspOperatingConditions.orgProfileId, orgId)),
+        db
+          .select()
+          .from(micaUtilityTokenRequirements)
+          .where(eq(micaUtilityTokenRequirements.orgProfileId, orgId)),
+        db
+          .select()
+          .from(micaAssetReferencedTokenObligations)
+          .where(eq(micaAssetReferencedTokenObligations.orgProfileId, orgId)),
+        db
+          .select()
+          .from(micaEmoneyTokenObligations)
+          .where(eq(micaEmoneyTokenObligations.orgProfileId, orgId)),
+        db
+          .select()
+          .from(micaCaspOperatingConditions)
+          .where(eq(micaCaspOperatingConditions.orgProfileId, orgId)),
       ]);
       sections.push(
         this.buildSection("mica_utility_token", utility),
@@ -224,9 +287,18 @@ class AuditEvidencePackagingService {
 
     if (scope.includes("OCC")) {
       const [exams, supervisory, interpretive] = await Promise.all([
-        db.select().from(occExaminationEvidence).where(eq(occExaminationEvidence.orgProfileId, orgId)),
-        db.select().from(occSupervisoryActions).where(eq(occSupervisoryActions.orgProfileId, orgId)),
-        db.select().from(occInterpretiveLetterCompliance).where(eq(occInterpretiveLetterCompliance.orgProfileId, orgId)),
+        db
+          .select()
+          .from(occExaminationEvidence)
+          .where(eq(occExaminationEvidence.orgProfileId, orgId)),
+        db
+          .select()
+          .from(occSupervisoryActions)
+          .where(eq(occSupervisoryActions.orgProfileId, orgId)),
+        db
+          .select()
+          .from(occInterpretiveLetterCompliance)
+          .where(eq(occInterpretiveLetterCompliance.orgProfileId, orgId)),
       ]);
       sections.push(
         this.buildSection("occ_examination_evidence", exams),
@@ -251,13 +323,20 @@ class AuditEvidencePackagingService {
   private async calculateFrameworkCoverage(
     orgId: string,
     scope: string[],
-    sections: EvidenceSection[]
+    sections: EvidenceSection[],
   ): Promise<FrameworkCoverage[]> {
     const coverage: FrameworkCoverage[] = [];
 
     if (scope.includes("ISO 27001")) {
       const isoSections = sections.filter((s) =>
-        ["iso_security_objectives", "iso_communication_records", "iso_continual_improvement", "evidence_chain", "control_effectiveness", "policies"].includes(s.sectionName)
+        [
+          "iso_security_objectives",
+          "iso_communication_records",
+          "iso_continual_improvement",
+          "evidence_chain",
+          "control_effectiveness",
+          "policies",
+        ].includes(s.sectionName),
       );
       const itemCount = isoSections.reduce((sum, s) => sum + s.itemCount, 0);
       const totalControls = 114;
@@ -307,7 +386,9 @@ class AuditEvidencePackagingService {
 
     if (scope.includes("CASP/ESMA")) {
       const caspSections = sections.filter((s) =>
-        ["mica_casp_operating_conditions", "vendor_assessments", "policies"].includes(s.sectionName)
+        ["mica_casp_operating_conditions", "vendor_assessments", "policies"].includes(
+          s.sectionName,
+        ),
       );
       const itemCount = caspSections.reduce((sum, s) => sum + s.itemCount, 0);
       const totalControls = 42;
@@ -375,7 +456,8 @@ class AuditEvidencePackagingService {
       totalScore += fw.coveragePercentage;
     }
 
-    const overallReadiness = frameworkCoverage.length > 0 ? Math.round(totalScore / frameworkCoverage.length) : 0;
+    const overallReadiness =
+      frameworkCoverage.length > 0 ? Math.round(totalScore / frameworkCoverage.length) : 0;
 
     return { overallReadiness, frameworkScores };
   }
@@ -406,7 +488,10 @@ class AuditEvidencePackagingService {
     return pkg || null;
   }
 
-  async getPackageDownload(packageId: string, orgProfileId: number): Promise<EvidencePackageResult | null> {
+  async getPackageDownload(
+    packageId: string,
+    orgProfileId: number,
+  ): Promise<EvidencePackageResult | null> {
     const pkg = await this.getPackageById(packageId);
     if (!pkg || pkg.orgProfileId !== orgProfileId) return null;
     if (pkg.status !== "complete") return null;

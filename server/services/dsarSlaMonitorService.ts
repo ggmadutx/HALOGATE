@@ -20,10 +20,10 @@
  * - GDPR Article 23 - Extensions with justification
  */
 
-import { db } from '../db';
-import { dsarRequests } from '@shared/schema';
-import { eq, and, isNotNull, inArray, sql } from 'drizzle-orm';
-import { logger } from '../logger';
+import { db } from "../db";
+import { dsarRequests } from "@shared/schema";
+import { eq, and, isNotNull, inArray, sql } from "drizzle-orm";
+import { logger } from "../logger";
 
 export interface DsarSlaStatus {
   id: string;
@@ -35,9 +35,9 @@ export interface DsarSlaStatus {
   isExtended: boolean;
   extensionReason: string | null;
   hoursUntilDeadline: number;
-  slaStatus: 'on_track' | 'at_risk' | 'overdue';
+  slaStatus: "on_track" | "at_risk" | "overdue";
   daysRemaining: number;
-  alertLevel: 'none' | 'warning' | 'urgent' | 'critical';
+  alertLevel: "none" | "warning" | "urgent" | "critical";
   message: string;
 }
 
@@ -57,7 +57,7 @@ export class DsarSlaMonitorService {
    * Check all pending/in-progress DSARs for SLA compliance
    */
   static async checkSlaCompliance(): Promise<DsarSlaResult> {
-    logger.info('[DSAR SLA] Starting SLA compliance check...');
+    logger.info("[DSAR SLA] Starting SLA compliance check...");
 
     const now = new Date();
     const result: DsarSlaResult = {
@@ -78,9 +78,9 @@ export class DsarSlaMonitorService {
         .from(dsarRequests)
         .where(
           and(
-            inArray(dsarRequests.status, ['pending', 'in_progress', 'under_review']),
-            isNotNull(dsarRequests.deadlineDate)
-          )
+            inArray(dsarRequests.status, ["pending", "in_progress", "under_review"]),
+            isNotNull(dsarRequests.deadlineDate),
+          ),
         );
 
       logger.info(`[DSAR SLA] Found ${activeDsars.length} active DSAR(s) to check`);
@@ -91,63 +91,60 @@ export class DsarSlaMonitorService {
       for (const dsar of activeDsars) {
         const deadline = new Date(dsar.deadlineDate!);
         const hoursUntilDeadline = Math.floor(
-          (deadline.getTime() - now.getTime()) / (1000 * 60 * 60)
+          (deadline.getTime() - now.getTime()) / (1000 * 60 * 60),
         );
         const daysRemaining = Math.floor(hoursUntilDeadline / 24);
 
-        let slaStatus: 'on_track' | 'at_risk' | 'overdue' = 'on_track';
-        let alertLevel: 'none' | 'warning' | 'urgent' | 'critical' = 'none';
-        let message = '';
+        let slaStatus: "on_track" | "at_risk" | "overdue" = "on_track";
+        let alertLevel: "none" | "warning" | "urgent" | "critical" = "none";
+        let message = "";
 
         // Determine SLA status and alert level
         if (hoursUntilDeadline <= 0) {
-          slaStatus = 'overdue';
-          alertLevel = 'critical';
+          slaStatus = "overdue";
+          alertLevel = "critical";
           message = `CRITICAL: DSAR response deadline exceeded by ${Math.abs(daysRemaining)} day(s)`;
           result.summary.overdue++;
 
           // Auto-update SLA status in database
           await db
             .update(dsarRequests)
-            .set({ slaStatus: 'overdue' })
+            .set({ slaStatus: "overdue" })
             .where(eq(dsarRequests.id, dsar.id));
-
         } else if (daysRemaining <= 3) {
-          slaStatus = 'at_risk';
-          alertLevel = 'urgent';
+          slaStatus = "at_risk";
+          alertLevel = "urgent";
           message = `URGENT: DSAR response deadline in ${daysRemaining} day(s)`;
           result.summary.atRisk++;
 
           await db
             .update(dsarRequests)
-            .set({ slaStatus: 'at_risk' })
+            .set({ slaStatus: "at_risk" })
             .where(eq(dsarRequests.id, dsar.id));
-
         } else if (daysRemaining <= 7) {
-          slaStatus = 'at_risk';
-          alertLevel = 'warning';
+          slaStatus = "at_risk";
+          alertLevel = "warning";
           message = `WARNING: DSAR response deadline in ${daysRemaining} day(s)`;
           result.summary.atRisk++;
 
           await db
             .update(dsarRequests)
-            .set({ slaStatus: 'at_risk' })
+            .set({ slaStatus: "at_risk" })
             .where(eq(dsarRequests.id, dsar.id));
-
         } else {
-          slaStatus = 'on_track';
-          alertLevel = 'none';
+          slaStatus = "on_track";
+          alertLevel = "none";
           message = `On track: ${daysRemaining} day(s) remaining`;
           result.summary.onTrack++;
 
           await db
             .update(dsarRequests)
-            .set({ slaStatus: 'on_track' })
+            .set({ slaStatus: "on_track" })
             .where(eq(dsarRequests.id, dsar.id));
         }
 
         // Add to alerts if needs attention
-        if (alertLevel !== 'none') {
+        if (alertLevel !== "none") {
           result.alerts.push({
             id: dsar.id,
             ticketNumber: dsar.ticketNumber,
@@ -167,12 +164,12 @@ export class DsarSlaMonitorService {
       }
 
       logger.info(
-        `[DSAR SLA] Check complete: ${result.summary.total} total, ${result.summary.overdue} overdue, ${result.summary.atRisk} at risk`
+        `[DSAR SLA] Check complete: ${result.summary.total} total, ${result.summary.overdue} overdue, ${result.summary.atRisk} at risk`,
       );
 
       return result;
     } catch (error) {
-      logger.error('[DSAR SLA] SLA compliance check failed:', error);
+      logger.error("[DSAR SLA] SLA compliance check failed:", error);
       throw error;
     }
   }
@@ -191,7 +188,7 @@ export class DsarSlaMonitorService {
     };
     dsars: DsarSlaStatus[];
   }> {
-    logger.info('[DSAR SLA] Generating compliance report...');
+    logger.info("[DSAR SLA] Generating compliance report...");
 
     const now = new Date();
     const result = await this.checkSlaCompliance();
@@ -203,10 +200,10 @@ export class DsarSlaMonitorService {
       .from(dsarRequests)
       .where(
         and(
-          eq(dsarRequests.status, 'completed'),
+          eq(dsarRequests.status, "completed"),
           isNotNull(dsarRequests.completedAt),
-          sql`${dsarRequests.completedAt} >= ${thirtyDaysAgo}`
-        )
+          sql`${dsarRequests.completedAt} >= ${thirtyDaysAgo}`,
+        ),
       );
 
     let averageResponseTime = 0;
@@ -238,10 +235,7 @@ export class DsarSlaMonitorService {
    */
   static async getDsarSlaStatus(dsarId: string): Promise<DsarSlaStatus | null> {
     try {
-      const [dsar] = await db
-        .select()
-        .from(dsarRequests)
-        .where(eq(dsarRequests.id, dsarId));
+      const [dsar] = await db.select().from(dsarRequests).where(eq(dsarRequests.id, dsarId));
 
       if (!dsar || !dsar.deadlineDate) {
         return null;
@@ -250,28 +244,28 @@ export class DsarSlaMonitorService {
       const now = new Date();
       const deadline = new Date(dsar.deadlineDate);
       const hoursUntilDeadline = Math.floor(
-        (deadline.getTime() - now.getTime()) / (1000 * 60 * 60)
+        (deadline.getTime() - now.getTime()) / (1000 * 60 * 60),
       );
       const daysRemaining = Math.floor(hoursUntilDeadline / 24);
 
-      let slaStatus: 'on_track' | 'at_risk' | 'overdue' = 'on_track';
-      let alertLevel: 'none' | 'warning' | 'urgent' | 'critical' = 'none';
-      let message = '';
+      let slaStatus: "on_track" | "at_risk" | "overdue" = "on_track";
+      let alertLevel: "none" | "warning" | "urgent" | "critical" = "none";
+      let message = "";
 
       if (hoursUntilDeadline <= 0) {
-        slaStatus = 'overdue';
-        alertLevel = 'critical';
+        slaStatus = "overdue";
+        alertLevel = "critical";
         message = `CRITICAL: DSAR response deadline exceeded by ${Math.abs(daysRemaining)} day(s)`;
       } else if (daysRemaining <= 3) {
-        slaStatus = 'at_risk';
-        alertLevel = 'urgent';
+        slaStatus = "at_risk";
+        alertLevel = "urgent";
         message = `URGENT: DSAR response deadline in ${daysRemaining} day(s)`;
       } else if (daysRemaining <= 7) {
-        slaStatus = 'at_risk';
-        alertLevel = 'warning';
+        slaStatus = "at_risk";
+        alertLevel = "warning";
         message = `WARNING: DSAR response deadline in ${daysRemaining} day(s)`;
       } else {
-        slaStatus = 'on_track';
+        slaStatus = "on_track";
         message = `On track: ${daysRemaining} day(s) remaining`;
       }
 

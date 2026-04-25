@@ -2,8 +2,18 @@ import { memo } from "react";
 import { Handle, Position, type NodeProps, type Node } from "@xyflow/react";
 import { Badge } from "@/components/ui/badge";
 import {
-  Zap, GitBranch, Bell, CheckCircle2, Clock, Play, Settings, AlertTriangle,
-  Mail, FileText, UserCheck, Shield,
+  Zap,
+  GitBranch,
+  Bell,
+  CheckCircle2,
+  Clock,
+  Play,
+  Settings,
+  AlertTriangle,
+  Mail,
+  FileText,
+  UserCheck,
+  Shield,
 } from "lucide-react";
 
 type WorkflowNodeData = {
@@ -76,7 +86,10 @@ export const WorkflowNode = memo(({ data, selected }: NodeProps<WorkflowNodeType
         )}
         <div className="flex items-center gap-1 flex-wrap">
           {data.status && (
-            <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${statusBadgeMap[data.status] || ""}`}>
+            <Badge
+              variant="outline"
+              className={`text-[10px] px-1.5 py-0 ${statusBadgeMap[data.status] || ""}`}
+            >
               {data.status}
             </Badge>
           )}

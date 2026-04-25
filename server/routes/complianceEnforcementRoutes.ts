@@ -66,7 +66,7 @@ router.post(
       (req as any).user = {
         id: "burn-in-ghost-admin",
         role: "admin",
-        orgProfileId: "F4R5_VnJ6rP3JqF97g8_k"
+        orgProfileId: "F4R5_VnJ6rP3JqF97g8_k",
       };
       (req as any).isAuthenticated = () => true;
       return next();
@@ -75,14 +75,15 @@ router.post(
   },
   requireRole("admin", "halogate_admin"),
   async (req, res) => {
-  try {
-    const results = await tenantGuardService.runChaosSingularityTest();
-    res.json(results);
-  } catch (error: any) {
-    logger.error("[ComplianceRoute] Chaos test failed", { error: error.message });
-    res.status(500).json({ error: "Chaos stress test failed" });
-  }
-});
+    try {
+      const results = await tenantGuardService.runChaosSingularityTest();
+      res.json(results);
+    } catch (error: any) {
+      logger.error("[ComplianceRoute] Chaos test failed", { error: error.message });
+      res.status(500).json({ error: "Chaos stress test failed" });
+    }
+  },
+);
 
 /**
  * GET /api/compliance/final-manifest
@@ -112,7 +113,7 @@ router.post(
         role: "admin",
         orgProfileId: "F4R5_VnJ6rP3JqF97g8_k",
         claims: { sub: "burn-in-ghost-admin" },
-        expires_at: Math.floor(Date.now() / 1000) + 86400
+        expires_at: Math.floor(Date.now() / 1000) + 86400,
       };
       (req as any).isAuthenticated = () => true;
       return next();
@@ -121,14 +122,15 @@ router.post(
   },
   requireRole("admin", "halogate_admin"),
   async (req, res) => {
-  try {
-    const orgProfileId = getSecureOrgProfileId(req);
-    const result = await sovereignAffirmationService.executeRootAffirmation(orgProfileId);
-    res.json(result);
-  } catch (error: any) {
-    res.status(500).json({ error: "Sovereign Root Affirmation execution failed" });
-  }
-});
+    try {
+      const orgProfileId = getSecureOrgProfileId(req);
+      const result = await sovereignAffirmationService.executeRootAffirmation(orgProfileId);
+      res.json(result);
+    } catch (error: any) {
+      res.status(500).json({ error: "Sovereign Root Affirmation execution failed" });
+    }
+  },
+);
 
 /**
  * GET /api/compliance/verify-manifest/:hash
@@ -149,32 +151,43 @@ router.get("/verify-manifest/:hash", isAuthenticated, async (req, res) => {
  * GET /api/compliance/generate-certificate
  * Returns the PDF certificate for the Sovereign Root Affirmation.
  */
-router.get("/generate-certificate", isAuthenticated, requireRole("admin", "halogate_admin"), async (req, res) => {
-  try {
-    const orgProfileId = getSecureOrgProfileId(req);
-    const pdfBuffer = await sovereignAffirmationService.generateSovereignCertificate(orgProfileId);
-    res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Disposition", "attachment; filename=Sovereign_Root_Affirmation.pdf");
-    res.send(pdfBuffer);
-  } catch (error: any) {
-    logger.error("[ComplianceRoute] Failed to generate certificate", { error: error.message });
-    res.status(500).json({ error: "Certificate generation failed" });
-  }
-});
+router.get(
+  "/generate-certificate",
+  isAuthenticated,
+  requireRole("admin", "halogate_admin"),
+  async (req, res) => {
+    try {
+      const orgProfileId = getSecureOrgProfileId(req);
+      const pdfBuffer =
+        await sovereignAffirmationService.generateSovereignCertificate(orgProfileId);
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", "attachment; filename=Sovereign_Root_Affirmation.pdf");
+      res.send(pdfBuffer);
+    } catch (error: any) {
+      logger.error("[ComplianceRoute] Failed to generate certificate", { error: error.message });
+      res.status(500).json({ error: "Certificate generation failed" });
+    }
+  },
+);
 
 /**
  * GET /api/compliance/ledger-integrity
  * Performs a full-chain integrity check on the Forensic Ledger.
  */
-router.get("/ledger-integrity", isAuthenticated, requireRole("admin", "halogate_admin", "auditor"), async (req, res) => {
-  try {
-    const orgProfileId = getSecureOrgProfileId(req);
-    const result = await forensicLedgerService.verifyChainIntegrity(orgProfileId);
-    res.json(result);
-  } catch (error: any) {
-    res.status(500).json({ error: "Ledger integrity check failed" });
-  }
-});
+router.get(
+  "/ledger-integrity",
+  isAuthenticated,
+  requireRole("admin", "halogate_admin", "auditor"),
+  async (req, res) => {
+    try {
+      const orgProfileId = getSecureOrgProfileId(req);
+      const result = await forensicLedgerService.verifyChainIntegrity(orgProfileId);
+      res.json(result);
+    } catch (error: any) {
+      res.status(500).json({ error: "Ledger integrity check failed" });
+    }
+  },
+);
 
 /**
  * GET /api/compliance/forensic-ledger
@@ -222,14 +235,19 @@ router.get("/resilience-pulse", isAuthenticated, async (req, res) => {
  * POST /api/compliance/trigger-healing
  * Triggers a manual self-healing remediation cycle.
  */
-router.post("/trigger-healing", isAuthenticated, requireRole("admin", "halogate_admin"), async (req, res) => {
-  try {
-    const orgProfileId = getSecureOrgProfileId(req);
-    const result = await sovereignResilienceService.monitorDrift(orgProfileId);
-    res.json({ success: true, result });
-  } catch (error: any) {
-    res.status(500).json({ error: "Failed to trigger self-healing loop" });
-  }
-});
+router.post(
+  "/trigger-healing",
+  isAuthenticated,
+  requireRole("admin", "halogate_admin"),
+  async (req, res) => {
+    try {
+      const orgProfileId = getSecureOrgProfileId(req);
+      const result = await sovereignResilienceService.monitorDrift(orgProfileId);
+      res.json({ success: true, result });
+    } catch (error: any) {
+      res.status(500).json({ error: "Failed to trigger self-healing loop" });
+    }
+  },
+);
 
 export default router;

@@ -1,10 +1,10 @@
 import { db } from "../db";
-import { 
-  partnerDeals, 
-  partnerCommissions, 
-  partnerTierHistory, 
+import {
+  partnerDeals,
+  partnerCommissions,
+  partnerTierHistory,
   partnerPerformanceSnapshots,
-  resellerPartners 
+  resellerPartners,
 } from "@shared/schema";
 import { sql } from "drizzle-orm";
 import { logger } from "../logger";
@@ -27,11 +27,14 @@ async function seedPartnerDeals(): Promise<void> {
     return;
   }
 
-  const partners = await db.select({ 
-    id: resellerPartners.id, 
-    partnerCode: resellerPartners.partnerCode 
-  }).from(resellerPartners).limit(5);
-  
+  const partners = await db
+    .select({
+      id: resellerPartners.id,
+      partnerCode: resellerPartners.partnerCode,
+    })
+    .from(resellerPartners)
+    .limit(5);
+
   if (partners.length === 0) {
     logger.info("[Seed] No partners found. Skipping partner deals seeding.");
     return;
@@ -44,7 +47,8 @@ async function seedPartnerDeals(): Promise<void> {
       contactEmail: "alex.rivera@nexgencrypto.io",
       estimatedValue: 7500000, // $75,000
       productsInterested: ["MiCA Compliance", "Travel Rule", "SOC 2"],
-      notes: "Large EU expansion planned for Q2 2026. Looking for comprehensive compliance solution.",
+      notes:
+        "Large EU expansion planned for Q2 2026. Looking for comprehensive compliance solution.",
       status: "approved" as const,
     },
     {
@@ -119,18 +123,25 @@ async function seedPartnerDeals(): Promise<void> {
 }
 
 async function seedPartnerCommissions(): Promise<void> {
-  const existingCommissions = await db.select({ count: sql<number>`count(*)` }).from(partnerCommissions);
+  const existingCommissions = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(partnerCommissions);
   if (existingCommissions[0]?.count > 0) {
-    logger.info(`[Seed] Partner commissions already exist (${existingCommissions[0].count}). Skipping.`);
+    logger.info(
+      `[Seed] Partner commissions already exist (${existingCommissions[0].count}). Skipping.`,
+    );
     return;
   }
 
-  const partners = await db.select({ 
-    id: resellerPartners.id, 
-    partnerCode: resellerPartners.partnerCode,
-    companyName: resellerPartners.companyName
-  }).from(resellerPartners).limit(5);
-  
+  const partners = await db
+    .select({
+      id: resellerPartners.id,
+      partnerCode: resellerPartners.partnerCode,
+      companyName: resellerPartners.companyName,
+    })
+    .from(resellerPartners)
+    .limit(5);
+
   if (partners.length === 0) {
     logger.info("[Seed] No partners found. Skipping partner commissions seeding.");
     return;
@@ -240,18 +251,25 @@ async function seedPartnerCommissions(): Promise<void> {
 }
 
 async function seedPartnerTierHistory(): Promise<void> {
-  const existingHistory = await db.select({ count: sql<number>`count(*)` }).from(partnerTierHistory);
+  const existingHistory = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(partnerTierHistory);
   if (existingHistory[0]?.count > 0) {
-    logger.info(`[Seed] Partner tier history already exists (${existingHistory[0].count}). Skipping.`);
+    logger.info(
+      `[Seed] Partner tier history already exists (${existingHistory[0].count}). Skipping.`,
+    );
     return;
   }
 
-  const partners = await db.select({ 
-    id: resellerPartners.id, 
-    partnerCode: resellerPartners.partnerCode,
-    currentTier: resellerPartners.tier
-  }).from(resellerPartners).limit(5);
-  
+  const partners = await db
+    .select({
+      id: resellerPartners.id,
+      partnerCode: resellerPartners.partnerCode,
+      currentTier: resellerPartners.tier,
+    })
+    .from(resellerPartners)
+    .limit(5);
+
   if (partners.length === 0) {
     logger.info("[Seed] No partners found. Skipping tier history seeding.");
     return;
@@ -292,17 +310,24 @@ async function seedPartnerTierHistory(): Promise<void> {
 }
 
 async function seedPartnerPerformanceSnapshots(): Promise<void> {
-  const existingSnapshots = await db.select({ count: sql<number>`count(*)` }).from(partnerPerformanceSnapshots);
+  const existingSnapshots = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(partnerPerformanceSnapshots);
   if (existingSnapshots[0]?.count > 0) {
-    logger.info(`[Seed] Partner performance snapshots already exist (${existingSnapshots[0].count}). Skipping.`);
+    logger.info(
+      `[Seed] Partner performance snapshots already exist (${existingSnapshots[0].count}). Skipping.`,
+    );
     return;
   }
 
-  const partners = await db.select({ 
-    id: resellerPartners.id,
-    partnerCode: resellerPartners.partnerCode
-  }).from(resellerPartners).limit(5);
-  
+  const partners = await db
+    .select({
+      id: resellerPartners.id,
+      partnerCode: resellerPartners.partnerCode,
+    })
+    .from(resellerPartners)
+    .limit(5);
+
   if (partners.length === 0) {
     logger.info("[Seed] No partners found. Skipping performance snapshots seeding.");
     return;
@@ -313,12 +338,12 @@ async function seedPartnerPerformanceSnapshots(): Promise<void> {
 
   for (let i = 0; i < partners.length; i++) {
     const partner = partners[i];
-    
+
     for (let monthOffset = 0; monthOffset < 3; monthOffset++) {
       const snapshotMonth = now.getMonth() - monthOffset;
       const snapshotYear = snapshotMonth < 0 ? now.getFullYear() - 1 : now.getFullYear();
       const actualMonth = snapshotMonth < 0 ? snapshotMonth + 12 : snapshotMonth;
-      
+
       const baseArr = 5000000 + i * 2500000; // $50K - $100K+ base ARR
       const variance = Math.floor((Math.random() - 0.5) * 1000000);
 

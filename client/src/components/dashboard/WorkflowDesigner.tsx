@@ -48,7 +48,18 @@ import {
   AlertCircle,
 } from "lucide-react";
 
-export type StepType = "task" | "approval" | "notification" | "integration" | "decision" | "delay" | "form" | "review" | "automation" | "document" | "verification";
+export type StepType =
+  | "task"
+  | "approval"
+  | "notification"
+  | "integration"
+  | "decision"
+  | "delay"
+  | "form"
+  | "review"
+  | "automation"
+  | "document"
+  | "verification";
 
 export type AssigneeRole =
   | "privacy_officer"
@@ -103,7 +114,10 @@ interface WorkflowDesignerProps {
   readOnly?: boolean;
 }
 
-const stepTypeConfig: Record<StepType, { icon: typeof ClipboardList; color: string; label: string }> = {
+const stepTypeConfig: Record<
+  StepType,
+  { icon: typeof ClipboardList; color: string; label: string }
+> = {
   task: { icon: ClipboardList, color: "from-blue-500 to-blue-600", label: "Task" },
   approval: { icon: CheckCircle2, color: "from-green-500 to-green-600", label: "Approval" },
   notification: { icon: Bell, color: "from-yellow-500 to-yellow-600", label: "Notification" },
@@ -114,7 +128,11 @@ const stepTypeConfig: Record<StepType, { icon: typeof ClipboardList; color: stri
   review: { icon: Search, color: "from-indigo-500 to-indigo-600", label: "Review" },
   automation: { icon: Zap, color: "from-pink-500 to-pink-600", label: "Automation" },
   document: { icon: FileText, color: "from-teal-500 to-teal-600", label: "Document" },
-  verification: { icon: ShieldCheck, color: "from-emerald-500 to-emerald-600", label: "Verification" },
+  verification: {
+    icon: ShieldCheck,
+    color: "from-emerald-500 to-emerald-600",
+    label: "Verification",
+  },
 };
 
 const roleOptions: { value: AssigneeRole; label: string }[] = [
@@ -136,7 +154,14 @@ const roleOptions: { value: AssigneeRole; label: string }[] = [
   { value: "system", label: "System" },
 ];
 
-const paletteStepTypes: StepType[] = ["task", "approval", "notification", "integration", "decision", "delay"];
+const paletteStepTypes: StepType[] = [
+  "task",
+  "approval",
+  "notification",
+  "integration",
+  "decision",
+  "delay",
+];
 
 function generateId(): string {
   return `step-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
@@ -192,16 +217,12 @@ function StepNode({
     >
       <Card
         className={`w-48 transition-all ${
-          isSelected
-            ? "ring-2 ring-primary shadow-lg"
-            : "hover:shadow-md"
+          isSelected ? "ring-2 ring-primary shadow-lg" : "hover:shadow-md"
         }`}
       >
         <CardHeader className="p-3 pb-2">
           <div className="flex items-center gap-2">
-            {!readOnly && (
-              <GripVertical className="h-4 w-4 text-muted-foreground cursor-grab" />
-            )}
+            {!readOnly && <GripVertical className="h-4 w-4 text-muted-foreground cursor-grab" />}
             <div className={`p-1.5 rounded-md bg-gradient-to-br ${config.color} text-white`}>
               <Icon className="h-3 w-3" />
             </div>
@@ -211,7 +232,9 @@ function StepNode({
           </div>
         </CardHeader>
         <CardContent className="p-3 pt-0">
-          <p className="text-xs text-muted-foreground line-clamp-2 mb-2">{step.description || "No description"}</p>
+          <p className="text-xs text-muted-foreground line-clamp-2 mb-2">
+            {step.description || "No description"}
+          </p>
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <Badge variant="outline" className="text-xs">
               <Users className="h-2.5 w-2.5 mr-1" />
@@ -324,11 +347,16 @@ function StepConfigPanel({
   readOnly: boolean;
 }) {
   const [formFields, setFormFields] = useState<string>(step.config.formFields?.join(", ") || "");
-  const [notificationTemplate, setNotificationTemplate] = useState<string>(step.config.notificationTemplate || "");
+  const [notificationTemplate, setNotificationTemplate] = useState<string>(
+    step.config.notificationTemplate || "",
+  );
 
   const handleFormFieldsChange = (value: string) => {
     setFormFields(value);
-    const fields = value.split(",").map((f) => f.trim()).filter(Boolean);
+    const fields = value
+      .split(",")
+      .map((f) => f.trim())
+      .filter(Boolean);
     onUpdate({
       config: { ...step.config, formFields: fields },
     });
@@ -338,7 +366,13 @@ function StepConfigPanel({
     <div className="w-80 border-l bg-muted/30 flex flex-col">
       <div className="p-4 border-b flex items-center justify-between gap-2">
         <h3 className="font-semibold text-sm">Step Configuration</h3>
-        <Button size="icon" variant="ghost" onClick={onClose} data-testid="button-close-config" aria-label="Close">
+        <Button
+          size="icon"
+          variant="ghost"
+          onClick={onClose}
+          data-testid="button-close-config"
+          aria-label="Close"
+        >
           <X className="h-4 w-4" />
         </Button>
       </div>
@@ -522,7 +556,10 @@ export function WorkflowDesigner({
   const [steps, setSteps] = useState<WorkflowStep[]>(() => {
     return initialSteps.map((step, index) => ({
       ...step,
-      position: step.position || { x: 100 + (index % 3) * 220, y: 50 + Math.floor(index / 3) * 150 },
+      position: step.position || {
+        x: 100 + (index % 3) * 220,
+        y: 50 + Math.floor(index / 3) * 150,
+      },
     }));
   });
   const [connections, setConnections] = useState<WorkflowConnection[]>(() => {
@@ -565,26 +602,26 @@ export function WorkflowDesigner({
       setSelectedStepId(newStep.id);
       onChange?.(newSteps, connections);
     },
-    [steps, connections, onChange]
+    [steps, connections, onChange],
   );
 
   const handleUpdateStep = useCallback(
     (updates: Partial<WorkflowStep>) => {
       if (!selectedStepId) return;
       const newSteps = steps.map((step) =>
-        step.id === selectedStepId ? { ...step, ...updates } : step
+        step.id === selectedStepId ? { ...step, ...updates } : step,
       );
       setSteps(newSteps);
       onChange?.(newSteps, connections);
     },
-    [selectedStepId, steps, connections, onChange]
+    [selectedStepId, steps, connections, onChange],
   );
 
   const handleDeleteStep = useCallback(() => {
     if (!selectedStepId) return;
     const newSteps = steps.filter((s) => s.id !== selectedStepId);
     const newConnections = connections.filter(
-      (c) => c.from !== selectedStepId && c.to !== selectedStepId
+      (c) => c.from !== selectedStepId && c.to !== selectedStepId,
     );
     setSteps(newSteps);
     setConnections(newConnections);
@@ -597,13 +634,13 @@ export function WorkflowDesigner({
       const newSteps = steps.map((step) =>
         step.id === stepId
           ? { ...step, position: { x: Math.max(0, position.x), y: Math.max(0, position.y) } }
-          : step
+          : step,
       );
       setSteps(newSteps);
       setIsDragging(false);
       onChange?.(newSteps, connections);
     },
-    [steps, connections, onChange]
+    [steps, connections, onChange],
   );
 
   const handleZoomIn = () => setZoom((z) => Math.min(z + 0.1, 2));
@@ -622,7 +659,10 @@ export function WorkflowDesigner({
     if (initialSteps.length > 0 && steps.length === 0) {
       const stepsWithPositions = initialSteps.map((step, index) => ({
         ...step,
-        position: step.position || { x: 100 + (index % 3) * 220, y: 50 + Math.floor(index / 3) * 150 },
+        position: step.position || {
+          x: 100 + (index % 3) * 220,
+          y: 50 + Math.floor(index / 3) * 150,
+        },
       }));
       setSteps(stepsWithPositions);
     }
@@ -683,15 +723,34 @@ export function WorkflowDesigner({
             )}
           </div>
           <div className="flex items-center gap-2">
-            <Button size="icon" variant="outline" onClick={handleZoomOut} data-testid="button-zoom-out" aria-label="Zoom out">
+            <Button
+              size="icon"
+              variant="outline"
+              onClick={handleZoomOut}
+              data-testid="button-zoom-out"
+              aria-label="Zoom out"
+            >
               <ZoomOut className="h-4 w-4" />
             </Button>
-            <span className="text-sm text-muted-foreground w-12 text-center">{Math.round(zoom * 100)}%</span>
-            <Button size="icon" variant="outline" onClick={handleZoomIn} data-testid="button-zoom-in" aria-label="Zoom in">
+            <span className="text-sm text-muted-foreground w-12 text-center">
+              {Math.round(zoom * 100)}%
+            </span>
+            <Button
+              size="icon"
+              variant="outline"
+              onClick={handleZoomIn}
+              data-testid="button-zoom-in"
+              aria-label="Zoom in"
+            >
               <ZoomIn className="h-4 w-4" />
             </Button>
             {!readOnly && (
-              <Button size="sm" onClick={handleSave} disabled={previewMode} data-testid="button-save-workflow">
+              <Button
+                size="sm"
+                onClick={handleSave}
+                disabled={previewMode}
+                data-testid="button-save-workflow"
+              >
                 <Save className="h-4 w-4 mr-2" />
                 Save
               </Button>
@@ -807,7 +866,11 @@ export function WorkflowDesigner({
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowSaveDialog(false)} data-testid="button-cancel-save">
+            <Button
+              variant="outline"
+              onClick={() => setShowSaveDialog(false)}
+              data-testid="button-cancel-save"
+            >
               Cancel
             </Button>
             <Button onClick={confirmSave} data-testid="button-confirm-save">

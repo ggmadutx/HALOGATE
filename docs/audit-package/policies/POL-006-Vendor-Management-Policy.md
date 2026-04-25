@@ -4,7 +4,7 @@
 **Effective Date:** February 1, 2026  
 **Last Reviewed:** February 5, 2026  
 **Policy Owner:** Geoffrey Madu Jr., Founder/CEO  
-**Classification:** Internal  
+**Classification:** Internal
 
 ---
 
@@ -15,6 +15,7 @@ This policy establishes requirements for assessing, onboarding, and managing thi
 ## 2. Scope
 
 This policy applies to:
+
 - All third-party vendors providing services to Halogate
 - All vendors with access to Halogate systems or data
 - All vendor relationships involving customer data
@@ -23,21 +24,21 @@ This policy applies to:
 
 ### 3.1 Risk Tiers
 
-| Tier | Criteria | Due Diligence | Review Frequency |
-|------|----------|---------------|------------------|
-| **Critical** | Access to customer data, production systems | Full assessment | Annually |
-| **High** | Access to internal systems, sensitive data | Standard assessment | Annually |
-| **Medium** | Limited system access, business data | Basic assessment | Every 2 years |
-| **Low** | No data/system access | Minimal review | As needed |
+| Tier         | Criteria                                    | Due Diligence       | Review Frequency |
+| ------------ | ------------------------------------------- | ------------------- | ---------------- |
+| **Critical** | Access to customer data, production systems | Full assessment     | Annually         |
+| **High**     | Access to internal systems, sensitive data  | Standard assessment | Annually         |
+| **Medium**   | Limited system access, business data        | Basic assessment    | Every 2 years    |
+| **Low**      | No data/system access                       | Minimal review      | As needed        |
 
 ### 3.2 Current Critical Vendors
 
-| Vendor | Service | Data Access | Last Review |
-|--------|---------|-------------|-------------|
-| Replit | Hosting platform | Full | Feb 2026 |
-| Neon | PostgreSQL database | Customer data | Feb 2026 |
-| OpenAI | AI services | Processed data | Feb 2026 |
-| AWS | Cloud infrastructure | Backups, storage | Feb 2026 |
+| Vendor | Service              | Data Access      | Last Review |
+| ------ | -------------------- | ---------------- | ----------- |
+| Replit | Hosting platform     | Full             | Feb 2026    |
+| Neon   | PostgreSQL database  | Customer data    | Feb 2026    |
+| OpenAI | AI services          | Processed data   | Feb 2026    |
+| AWS    | Cloud infrastructure | Backups, storage | Feb 2026    |
 
 ## 4. Vendor Assessment
 
@@ -63,17 +64,18 @@ Before engaging a new vendor:
 
 ### 4.2 Required Documentation
 
-| Tier | Required Documents |
-|------|-------------------|
+| Tier          | Required Documents                                 |
+| ------------- | -------------------------------------------------- |
 | Critical/High | SOC 2, DPA, NDA, Security questionnaire, Insurance |
-| Medium | DPA (if data access), NDA, Basic questionnaire |
-| Low | NDA (if applicable) |
+| Medium        | DPA (if data access), NDA, Basic questionnaire     |
+| Low           | NDA (if applicable)                                |
 
 ## 5. Contractual Requirements
 
 ### 5.1 Security Clauses
 
 All vendor contracts must include:
+
 - Security requirements and standards
 - Breach notification obligations (24-48 hours)
 - Right to audit
@@ -83,6 +85,7 @@ All vendor contracts must include:
 ### 5.2 Data Protection Agreements
 
 For vendors processing personal data:
+
 - Data Processing Agreement (DPA)
 - GDPR Standard Contractual Clauses (if applicable)
 - Data residency requirements
@@ -92,12 +95,12 @@ For vendors processing personal data:
 
 ### 6.1 Review Schedule
 
-| Activity | Frequency | Responsibility |
-|----------|-----------|---------------|
-| SOC 2 report review | Annually | Security |
-| Security questionnaire | Annually (Critical) | Security |
-| Contract review | At renewal | Legal/Security |
-| Performance review | Quarterly | Business owner |
+| Activity               | Frequency           | Responsibility |
+| ---------------------- | ------------------- | -------------- |
+| SOC 2 report review    | Annually            | Security       |
+| Security questionnaire | Annually (Critical) | Security       |
+| Contract review        | At renewal          | Legal/Security |
+| Performance review     | Quarterly           | Business owner |
 
 ### 6.2 Continuous Monitoring
 
@@ -126,6 +129,7 @@ For vendors processing personal data:
 ### 8.2 Access Logging
 
 All vendor access logged including:
+
 - Authentication events
 - Data access
 - Configuration changes
@@ -136,6 +140,7 @@ All vendor access logged including:
 ### 9.1 Vendor Breach Notification
 
 Vendors must notify Halogate:
+
 - Within 24 hours of confirmed breach
 - Within 48 hours of suspected breach
 - Including scope, impact, and remediation
@@ -165,6 +170,6 @@ Vendors must notify Halogate:
 
 **Approval:**
 
-| Name | Title | Signature | Date |
-|------|-------|-----------|------|
+| Name              | Title       | Signature             | Date             |
+| ----------------- | ----------- | --------------------- | ---------------- |
 | Geoffrey Madu Jr. | Founder/CEO | /s/ Geoffrey Madu Jr. | February 1, 2026 |

@@ -25,8 +25,8 @@ export function MetricCard({ title, value, trend, trendLabel, icon }: MetricCard
   };
 
   return (
-    <Card 
-      className="hover-elevate overflow-hidden" 
+    <Card
+      className="hover-elevate overflow-hidden"
       data-testid={`card-metric-${title.toLowerCase().replace(/\s+/g, "-")}`}
     >
       <CardContent className="p-5 text-center">

@@ -77,7 +77,10 @@ function detectTargetRegion(req: Request): string | null {
   return null;
 }
 
-function tenantCoversRegion(tenantJurisdictions: string[] | null | undefined, region: string): boolean {
+function tenantCoversRegion(
+  tenantJurisdictions: string[] | null | undefined,
+  region: string,
+): boolean {
   if (!tenantJurisdictions || tenantJurisdictions.length === 0) return false;
   const allowed = new Set(tenantJurisdictions.map((j) => j.toLowerCase()));
   const equivalents = REGION_TO_JURISDICTION[region] || [region.toUpperCase()];
@@ -119,7 +122,7 @@ export function residencyGuard() {
     if (!tenantJurisdictions || tenantJurisdictions.length === 0) {
       logger.warn(
         { orgProfileId, region, path: req.path },
-        "[residencyGuard] tenant has no declared jurisdictions; allowing with warning"
+        "[residencyGuard] tenant has no declared jurisdictions; allowing with warning",
       );
       try {
         await AuditLogService.log({
@@ -151,7 +154,7 @@ export function residencyGuard() {
     // VIOLATION — log a Residency Protection Event and refuse.
     logger.warn(
       { orgProfileId, region, tenantJurisdictions, path: req.path },
-      "[residencyGuard] residency violation — denying request"
+      "[residencyGuard] residency violation — denying request",
     );
     try {
       await AuditLogService.log({

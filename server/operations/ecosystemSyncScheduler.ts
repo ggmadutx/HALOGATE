@@ -22,7 +22,9 @@ export function startEcosystemSyncScheduler() {
 
     try {
       const result = await ecosystemSync.startSync("scheduled");
-      logger.info(`[EcosystemSync] Scheduled sync completed - Health Score: ${result.healthScore}%, Findings: ${(result.operationsFindings || 0) + (result.functionalityFindings || 0) + (result.gapFindings || 0) + (result.improvementFindings || 0)}`);
+      logger.info(
+        `[EcosystemSync] Scheduled sync completed - Health Score: ${result.healthScore}%, Findings: ${(result.operationsFindings || 0) + (result.functionalityFindings || 0) + (result.gapFindings || 0) + (result.improvementFindings || 0)}`,
+      );
     } catch (error) {
       logger.error("[EcosystemSync] Scheduled sync failed:", error);
     } finally {
@@ -63,7 +65,7 @@ export function getNextScheduledRun(): string {
   const now = new Date();
   const hours = now.getHours();
   const nextRunHour = Math.ceil(hours / 6) * 6;
-  
+
   const nextRun = new Date(now);
   if (nextRunHour >= 24) {
     nextRun.setDate(nextRun.getDate() + 1);
@@ -77,6 +79,6 @@ export function getNextScheduledRun(): string {
   } else {
     nextRun.setHours(nextRunHour, 0, 0, 0);
   }
-  
+
   return nextRun.toISOString();
 }

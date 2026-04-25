@@ -1,15 +1,15 @@
 /**
  * AI Framework Controls Library
- * 
+ *
  * Comprehensive controls for AI governance frameworks:
  * - NIST AI Risk Management Framework (AI RMF 1.0)
  * - ISO/IEC 42001:2023 AI Management System
- * 
+ *
  * These controls integrate with the existing EU AI Act controls
  * to provide complete AI governance coverage.
  */
 
-import { ComprehensiveControl } from '../compliance-data/comprehensive-controls-library';
+import { ComprehensiveControl } from "../compliance-data/comprehensive-controls-library";
 import { logger } from "../logger";
 
 // ==========================================
@@ -26,15 +26,22 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     category: "Govern",
     subcategory: "Governance Structure",
     title: "AI Governance Framework Establishment",
-    description: "Establish organizational AI governance structures including roles, responsibilities, and accountability mechanisms",
-    implementationGuidance: "Define AI governance charter, establish AI ethics board or committee, document decision-making authority for AI initiatives",
-    evidenceRequired: ["AI governance charter", "Org chart with AI roles", "RACI matrix for AI decisions", "Board meeting minutes"],
+    description:
+      "Establish organizational AI governance structures including roles, responsibilities, and accountability mechanisms",
+    implementationGuidance:
+      "Define AI governance charter, establish AI ethics board or committee, document decision-making authority for AI initiatives",
+    evidenceRequired: [
+      "AI governance charter",
+      "Org chart with AI roles",
+      "RACI matrix for AI decisions",
+      "Board meeting minutes",
+    ],
     frequency: "annual",
     automationLevel: "manual",
     regulationMappings: ["NIST AI RMF", "EU AI Act", "ISO42001"],
     industryRelevance: ["all", "fintech", "healthcare"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "NIST-AI-GOV-02",
@@ -43,15 +50,22 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     category: "Govern",
     subcategory: "Risk Culture",
     title: "AI Risk Culture Development",
-    description: "Foster a culture that considers and communicates AI risk through training, awareness, and leadership commitment",
-    implementationGuidance: "Develop AI ethics training program, establish regular AI risk communications, integrate AI considerations into performance metrics",
-    evidenceRequired: ["Training completion records", "AI ethics guidelines", "Communication logs", "Leadership statements"],
+    description:
+      "Foster a culture that considers and communicates AI risk through training, awareness, and leadership commitment",
+    implementationGuidance:
+      "Develop AI ethics training program, establish regular AI risk communications, integrate AI considerations into performance metrics",
+    evidenceRequired: [
+      "Training completion records",
+      "AI ethics guidelines",
+      "Communication logs",
+      "Leadership statements",
+    ],
     frequency: "quarterly",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "ISO42001"],
     industryRelevance: ["all"],
     maturityLevel: "developing",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "NIST-AI-GOV-03",
@@ -60,15 +74,22 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     category: "Govern",
     subcategory: "Legal Compliance",
     title: "AI Legal and Regulatory Compliance",
-    description: "Ensure AI systems comply with applicable laws, regulations, and industry standards",
-    implementationGuidance: "Map AI systems to regulatory requirements, conduct regular compliance assessments, maintain regulatory tracking system",
-    evidenceRequired: ["Regulatory mapping matrix", "Compliance assessment reports", "Legal review documentation", "Regulatory tracking logs"],
+    description:
+      "Ensure AI systems comply with applicable laws, regulations, and industry standards",
+    implementationGuidance:
+      "Map AI systems to regulatory requirements, conduct regular compliance assessments, maintain regulatory tracking system",
+    evidenceRequired: [
+      "Regulatory mapping matrix",
+      "Compliance assessment reports",
+      "Legal review documentation",
+      "Regulatory tracking logs",
+    ],
     frequency: "quarterly",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "EU AI Act", "GDPR", "CCPA"],
     industryRelevance: ["all", "fintech", "healthcare"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "NIST-AI-GOV-04",
@@ -77,15 +98,22 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     category: "Govern",
     subcategory: "Third-Party Management",
     title: "AI Third-Party Risk Management",
-    description: "Manage risks associated with third-party AI components, services, and data providers",
-    implementationGuidance: "Implement AI vendor assessment process, include AI-specific clauses in contracts, conduct ongoing third-party monitoring",
-    evidenceRequired: ["Vendor AI assessments", "Contract AI provisions", "Third-party monitoring reports", "Due diligence documentation"],
+    description:
+      "Manage risks associated with third-party AI components, services, and data providers",
+    implementationGuidance:
+      "Implement AI vendor assessment process, include AI-specific clauses in contracts, conduct ongoing third-party monitoring",
+    evidenceRequired: [
+      "Vendor AI assessments",
+      "Contract AI provisions",
+      "Third-party monitoring reports",
+      "Due diligence documentation",
+    ],
     frequency: "annual",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "SOC2", "ISO27001"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "NIST-AI-GOV-05",
@@ -94,15 +122,22 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     category: "Govern",
     subcategory: "Resource Allocation",
     title: "AI Risk Management Resources",
-    description: "Allocate sufficient resources (budget, personnel, tools) for effective AI risk management",
-    implementationGuidance: "Develop AI risk management budget, staff AI governance roles, procure necessary tools and technologies",
-    evidenceRequired: ["AI budget allocation", "Staffing plans", "Tool procurement records", "Resource utilization reports"],
+    description:
+      "Allocate sufficient resources (budget, personnel, tools) for effective AI risk management",
+    implementationGuidance:
+      "Develop AI risk management budget, staff AI governance roles, procure necessary tools and technologies",
+    evidenceRequired: [
+      "AI budget allocation",
+      "Staffing plans",
+      "Tool procurement records",
+      "Resource utilization reports",
+    ],
     frequency: "annual",
     automationLevel: "manual",
     regulationMappings: ["NIST AI RMF", "ISO42001"],
     industryRelevance: ["all"],
     maturityLevel: "developing",
-    priority: "medium"
+    priority: "medium",
   },
   {
     controlId: "NIST-AI-GOV-06",
@@ -111,15 +146,22 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     category: "Govern",
     subcategory: "Policy Development",
     title: "AI Policies and Procedures",
-    description: "Develop and maintain comprehensive AI policies addressing development, deployment, and operations",
-    implementationGuidance: "Create AI development standards, establish deployment procedures, document operational guidelines",
-    evidenceRequired: ["AI policy documentation", "Development standards", "Deployment procedures", "Policy review records"],
+    description:
+      "Develop and maintain comprehensive AI policies addressing development, deployment, and operations",
+    implementationGuidance:
+      "Create AI development standards, establish deployment procedures, document operational guidelines",
+    evidenceRequired: [
+      "AI policy documentation",
+      "Development standards",
+      "Deployment procedures",
+      "Policy review records",
+    ],
     frequency: "annual",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "ISO42001", "EU AI Act"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "NIST-AI-GOV-07",
@@ -128,15 +170,22 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     category: "Govern",
     subcategory: "Stakeholder Engagement",
     title: "AI Stakeholder Engagement",
-    description: "Engage diverse stakeholders in AI system design, development, and deployment decisions",
-    implementationGuidance: "Identify AI stakeholders, establish engagement mechanisms, document stakeholder feedback and responses",
-    evidenceRequired: ["Stakeholder registry", "Engagement records", "Feedback documentation", "Response tracking"],
+    description:
+      "Engage diverse stakeholders in AI system design, development, and deployment decisions",
+    implementationGuidance:
+      "Identify AI stakeholders, establish engagement mechanisms, document stakeholder feedback and responses",
+    evidenceRequired: [
+      "Stakeholder registry",
+      "Engagement records",
+      "Feedback documentation",
+      "Response tracking",
+    ],
     frequency: "quarterly",
     automationLevel: "manual",
     regulationMappings: ["NIST AI RMF", "EU AI Act"],
     industryRelevance: ["all"],
     maturityLevel: "developing",
-    priority: "medium"
+    priority: "medium",
   },
 
   // MAP Function - Understand AI context and categorize risks
@@ -147,15 +196,22 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     category: "Map",
     subcategory: "Context Establishment",
     title: "AI System Context Documentation",
-    description: "Document the context in which AI systems operate including intended use, users, and deployment environment",
-    implementationGuidance: "Create AI system cards, document intended vs actual use cases, identify deployment environments and constraints",
-    evidenceRequired: ["AI system cards", "Use case documentation", "Environmental analysis", "User profiles"],
+    description:
+      "Document the context in which AI systems operate including intended use, users, and deployment environment",
+    implementationGuidance:
+      "Create AI system cards, document intended vs actual use cases, identify deployment environments and constraints",
+    evidenceRequired: [
+      "AI system cards",
+      "Use case documentation",
+      "Environmental analysis",
+      "User profiles",
+    ],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "EU AI Act", "ISO42001"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "NIST-AI-MAP-02",
@@ -164,15 +220,22 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     category: "Map",
     subcategory: "Risk Identification",
     title: "AI Risk Identification",
-    description: "Identify risks associated with AI systems across technical, societal, and organizational dimensions",
-    implementationGuidance: "Conduct AI risk assessments, categorize risks by type and severity, maintain risk register",
-    evidenceRequired: ["Risk assessment reports", "Risk register", "Risk categorization matrix", "Assessment methodology"],
+    description:
+      "Identify risks associated with AI systems across technical, societal, and organizational dimensions",
+    implementationGuidance:
+      "Conduct AI risk assessments, categorize risks by type and severity, maintain risk register",
+    evidenceRequired: [
+      "Risk assessment reports",
+      "Risk register",
+      "Risk categorization matrix",
+      "Assessment methodology",
+    ],
     frequency: "quarterly",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "ISO31000", "ISO42001"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "NIST-AI-MAP-03",
@@ -181,15 +244,22 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     category: "Map",
     subcategory: "Impact Assessment",
     title: "AI Impact Assessment",
-    description: "Assess potential positive and negative impacts of AI systems on individuals, groups, and society",
-    implementationGuidance: "Conduct algorithmic impact assessments, evaluate disparate impact, document benefit-harm analysis",
-    evidenceRequired: ["Impact assessment reports", "Disparate impact analysis", "Benefit-harm documentation", "Stakeholder impact reviews"],
+    description:
+      "Assess potential positive and negative impacts of AI systems on individuals, groups, and society",
+    implementationGuidance:
+      "Conduct algorithmic impact assessments, evaluate disparate impact, document benefit-harm analysis",
+    evidenceRequired: [
+      "Impact assessment reports",
+      "Disparate impact analysis",
+      "Benefit-harm documentation",
+      "Stakeholder impact reviews",
+    ],
     frequency: "quarterly",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "EU AI Act", "GDPR"],
     industryRelevance: ["all", "fintech", "healthcare"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "NIST-AI-MAP-04",
@@ -199,14 +269,20 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Data Characterization",
     title: "AI Training Data Characterization",
     description: "Characterize and document data used for AI training, validation, and testing",
-    implementationGuidance: "Create data documentation, assess data quality and representativeness, document data lineage",
-    evidenceRequired: ["Data cards/sheets", "Quality assessment reports", "Representativeness analysis", "Data lineage documentation"],
+    implementationGuidance:
+      "Create data documentation, assess data quality and representativeness, document data lineage",
+    evidenceRequired: [
+      "Data cards/sheets",
+      "Quality assessment reports",
+      "Representativeness analysis",
+      "Data lineage documentation",
+    ],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "EU AI Act", "GDPR"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "NIST-AI-MAP-05",
@@ -215,15 +291,22 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     category: "Map",
     subcategory: "Model Documentation",
     title: "AI Model Documentation",
-    description: "Document AI model characteristics including architecture, training process, and known limitations",
-    implementationGuidance: "Create model cards, document training methodology, identify and record limitations and failure modes",
-    evidenceRequired: ["Model cards", "Training documentation", "Limitation records", "Performance benchmarks"],
+    description:
+      "Document AI model characteristics including architecture, training process, and known limitations",
+    implementationGuidance:
+      "Create model cards, document training methodology, identify and record limitations and failure modes",
+    evidenceRequired: [
+      "Model cards",
+      "Training documentation",
+      "Limitation records",
+      "Performance benchmarks",
+    ],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "EU AI Act", "ISO42001"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "NIST-AI-MAP-06",
@@ -232,15 +315,22 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     category: "Map",
     subcategory: "Dependency Mapping",
     title: "AI System Dependency Mapping",
-    description: "Map dependencies between AI systems and other organizational systems, processes, and data flows",
-    implementationGuidance: "Create dependency diagrams, identify upstream and downstream integrations, document data flow paths",
-    evidenceRequired: ["Dependency maps", "Integration documentation", "Data flow diagrams", "System architecture records"],
+    description:
+      "Map dependencies between AI systems and other organizational systems, processes, and data flows",
+    implementationGuidance:
+      "Create dependency diagrams, identify upstream and downstream integrations, document data flow paths",
+    evidenceRequired: [
+      "Dependency maps",
+      "Integration documentation",
+      "Data flow diagrams",
+      "System architecture records",
+    ],
     frequency: "quarterly",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "ISO27001", "SOC2"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "medium"
+    priority: "medium",
   },
 
   // MEASURE Function - Analyze and assess AI risks
@@ -251,15 +341,22 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     category: "Measure",
     subcategory: "Performance Testing",
     title: "AI Performance Measurement",
-    description: "Measure AI system performance using appropriate metrics for accuracy, reliability, and robustness",
-    implementationGuidance: "Define performance metrics, establish testing protocols, conduct regular performance evaluations",
-    evidenceRequired: ["Performance metrics definition", "Test protocols", "Evaluation reports", "Benchmark comparisons"],
+    description:
+      "Measure AI system performance using appropriate metrics for accuracy, reliability, and robustness",
+    implementationGuidance:
+      "Define performance metrics, establish testing protocols, conduct regular performance evaluations",
+    evidenceRequired: [
+      "Performance metrics definition",
+      "Test protocols",
+      "Evaluation reports",
+      "Benchmark comparisons",
+    ],
     frequency: "continuous",
     automationLevel: "full",
     regulationMappings: ["NIST AI RMF", "EU AI Act", "ISO42001"],
     industryRelevance: ["all"],
     maturityLevel: "optimizing",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "NIST-AI-MEA-02",
@@ -268,15 +365,22 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     category: "Measure",
     subcategory: "Bias Detection",
     title: "AI Bias Detection and Assessment",
-    description: "Detect and assess bias in AI systems across protected characteristics and demographic groups",
-    implementationGuidance: "Implement bias testing frameworks, conduct fairness assessments, document bias mitigation efforts",
-    evidenceRequired: ["Bias testing results", "Fairness assessments", "Demographic analysis", "Mitigation documentation"],
+    description:
+      "Detect and assess bias in AI systems across protected characteristics and demographic groups",
+    implementationGuidance:
+      "Implement bias testing frameworks, conduct fairness assessments, document bias mitigation efforts",
+    evidenceRequired: [
+      "Bias testing results",
+      "Fairness assessments",
+      "Demographic analysis",
+      "Mitigation documentation",
+    ],
     frequency: "quarterly",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "EU AI Act", "GDPR"],
     industryRelevance: ["all", "fintech", "hr_tech"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "NIST-AI-MEA-03",
@@ -286,14 +390,20 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Explainability Testing",
     title: "AI Explainability Assessment",
     description: "Assess AI system explainability and interpretability for relevant stakeholders",
-    implementationGuidance: "Implement explainability tools, test explanation quality with users, document interpretability limitations",
-    evidenceRequired: ["Explainability tool outputs", "User comprehension tests", "Interpretation guides", "Limitation documentation"],
+    implementationGuidance:
+      "Implement explainability tools, test explanation quality with users, document interpretability limitations",
+    evidenceRequired: [
+      "Explainability tool outputs",
+      "User comprehension tests",
+      "Interpretation guides",
+      "Limitation documentation",
+    ],
     frequency: "quarterly",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "EU AI Act", "GDPR Art. 22"],
     industryRelevance: ["all", "fintech", "healthcare"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "NIST-AI-MEA-04",
@@ -302,15 +412,22 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     category: "Measure",
     subcategory: "Security Testing",
     title: "AI Security Testing",
-    description: "Test AI systems for security vulnerabilities including adversarial attacks and data poisoning",
-    implementationGuidance: "Conduct adversarial testing, assess model extraction risks, test for prompt injection vulnerabilities",
-    evidenceRequired: ["Adversarial test results", "Vulnerability assessments", "Penetration test reports", "Security scan logs"],
+    description:
+      "Test AI systems for security vulnerabilities including adversarial attacks and data poisoning",
+    implementationGuidance:
+      "Conduct adversarial testing, assess model extraction risks, test for prompt injection vulnerabilities",
+    evidenceRequired: [
+      "Adversarial test results",
+      "Vulnerability assessments",
+      "Penetration test reports",
+      "Security scan logs",
+    ],
     frequency: "quarterly",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "ISO27001", "SOC2"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "NIST-AI-MEA-05",
@@ -320,14 +437,20 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Privacy Testing",
     title: "AI Privacy Risk Assessment",
     description: "Assess privacy risks in AI systems including data leakage and inference attacks",
-    implementationGuidance: "Conduct privacy impact assessments, test for data memorization, assess membership inference risks",
-    evidenceRequired: ["Privacy impact assessments", "Memorization tests", "Inference attack assessments", "Privacy risk register"],
+    implementationGuidance:
+      "Conduct privacy impact assessments, test for data memorization, assess membership inference risks",
+    evidenceRequired: [
+      "Privacy impact assessments",
+      "Memorization tests",
+      "Inference attack assessments",
+      "Privacy risk register",
+    ],
     frequency: "quarterly",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "GDPR", "CCPA"],
     industryRelevance: ["all", "healthcare", "fintech"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "NIST-AI-MEA-06",
@@ -337,14 +460,20 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Drift Detection",
     title: "AI Model Drift Monitoring",
     description: "Monitor AI models for performance drift, data drift, and concept drift over time",
-    implementationGuidance: "Implement drift detection systems, establish drift thresholds, automate drift alerting",
-    evidenceRequired: ["Drift monitoring dashboards", "Alert logs", "Drift analysis reports", "Threshold documentation"],
+    implementationGuidance:
+      "Implement drift detection systems, establish drift thresholds, automate drift alerting",
+    evidenceRequired: [
+      "Drift monitoring dashboards",
+      "Alert logs",
+      "Drift analysis reports",
+      "Threshold documentation",
+    ],
     frequency: "continuous",
     automationLevel: "full",
     regulationMappings: ["NIST AI RMF", "EU AI Act", "ISO42001"],
     industryRelevance: ["all"],
     maturityLevel: "optimizing",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "NIST-AI-MEA-07",
@@ -354,14 +483,20 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Continuous Monitoring",
     title: "AI Continuous Monitoring",
     description: "Implement continuous monitoring of AI system behavior in production environments",
-    implementationGuidance: "Deploy production monitoring, implement anomaly detection, establish escalation procedures",
-    evidenceRequired: ["Monitoring dashboards", "Anomaly detection logs", "Escalation records", "Incident reports"],
+    implementationGuidance:
+      "Deploy production monitoring, implement anomaly detection, establish escalation procedures",
+    evidenceRequired: [
+      "Monitoring dashboards",
+      "Anomaly detection logs",
+      "Escalation records",
+      "Incident reports",
+    ],
     frequency: "continuous",
     automationLevel: "full",
     regulationMappings: ["NIST AI RMF", "SOC2", "ISO27001"],
     industryRelevance: ["all"],
     maturityLevel: "optimizing",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "NIST-AI-MEA-08",
@@ -371,14 +506,20 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Human Oversight",
     title: "AI Human Oversight Effectiveness",
     description: "Measure the effectiveness of human oversight mechanisms for AI systems",
-    implementationGuidance: "Assess human-AI interaction quality, measure override frequency, evaluate operator training effectiveness",
-    evidenceRequired: ["Override logs", "Operator assessments", "Training effectiveness metrics", "Interaction quality reports"],
+    implementationGuidance:
+      "Assess human-AI interaction quality, measure override frequency, evaluate operator training effectiveness",
+    evidenceRequired: [
+      "Override logs",
+      "Operator assessments",
+      "Training effectiveness metrics",
+      "Interaction quality reports",
+    ],
     frequency: "quarterly",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "EU AI Act"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
 
   // MANAGE Function - Prioritize and act on AI risks
@@ -390,14 +531,20 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Risk Prioritization",
     title: "AI Risk Prioritization",
     description: "Prioritize AI risks based on severity, likelihood, and organizational impact",
-    implementationGuidance: "Develop risk scoring methodology, maintain prioritized risk list, align with organizational risk appetite",
-    evidenceRequired: ["Risk scoring framework", "Prioritized risk list", "Risk appetite documentation", "Prioritization methodology"],
+    implementationGuidance:
+      "Develop risk scoring methodology, maintain prioritized risk list, align with organizational risk appetite",
+    evidenceRequired: [
+      "Risk scoring framework",
+      "Prioritized risk list",
+      "Risk appetite documentation",
+      "Prioritization methodology",
+    ],
     frequency: "quarterly",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "ISO31000", "ISO42001"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "NIST-AI-MAN-02",
@@ -407,14 +554,20 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Risk Treatment",
     title: "AI Risk Treatment Planning",
     description: "Develop and implement risk treatment plans for identified AI risks",
-    implementationGuidance: "Create treatment plans for prioritized risks, assign ownership, track remediation progress",
-    evidenceRequired: ["Treatment plans", "Owner assignments", "Progress tracking", "Effectiveness assessments"],
+    implementationGuidance:
+      "Create treatment plans for prioritized risks, assign ownership, track remediation progress",
+    evidenceRequired: [
+      "Treatment plans",
+      "Owner assignments",
+      "Progress tracking",
+      "Effectiveness assessments",
+    ],
     frequency: "quarterly",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "ISO31000", "ISO42001"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "NIST-AI-MAN-03",
@@ -424,14 +577,20 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Incident Response",
     title: "AI Incident Response",
     description: "Establish incident response procedures specific to AI system failures and harms",
-    implementationGuidance: "Develop AI incident playbooks, train response teams, conduct tabletop exercises",
-    evidenceRequired: ["Incident playbooks", "Training records", "Exercise reports", "Incident logs"],
+    implementationGuidance:
+      "Develop AI incident playbooks, train response teams, conduct tabletop exercises",
+    evidenceRequired: [
+      "Incident playbooks",
+      "Training records",
+      "Exercise reports",
+      "Incident logs",
+    ],
     frequency: "annual",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "EU AI Act", "ISO27001"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "NIST-AI-MAN-04",
@@ -440,15 +599,22 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     category: "Manage",
     subcategory: "Decommissioning",
     title: "AI System Decommissioning",
-    description: "Establish procedures for safe decommissioning of AI systems including data disposal",
-    implementationGuidance: "Create decommissioning procedures, ensure data destruction, document system retirement",
-    evidenceRequired: ["Decommissioning procedures", "Data destruction certificates", "Retirement documentation", "Stakeholder notifications"],
+    description:
+      "Establish procedures for safe decommissioning of AI systems including data disposal",
+    implementationGuidance:
+      "Create decommissioning procedures, ensure data destruction, document system retirement",
+    evidenceRequired: [
+      "Decommissioning procedures",
+      "Data destruction certificates",
+      "Retirement documentation",
+      "Stakeholder notifications",
+    ],
     frequency: "as_needed",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "GDPR", "ISO27001"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "medium"
+    priority: "medium",
   },
   {
     controlId: "NIST-AI-MAN-05",
@@ -457,15 +623,22 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     category: "Manage",
     subcategory: "Communication",
     title: "AI Risk Communication",
-    description: "Communicate AI risks to relevant stakeholders including users, affected parties, and regulators",
-    implementationGuidance: "Develop communication templates, establish disclosure procedures, maintain stakeholder registry",
-    evidenceRequired: ["Communication templates", "Disclosure logs", "Stakeholder registry", "Notification records"],
+    description:
+      "Communicate AI risks to relevant stakeholders including users, affected parties, and regulators",
+    implementationGuidance:
+      "Develop communication templates, establish disclosure procedures, maintain stakeholder registry",
+    evidenceRequired: [
+      "Communication templates",
+      "Disclosure logs",
+      "Stakeholder registry",
+      "Notification records",
+    ],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "EU AI Act", "GDPR"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "NIST-AI-MAN-06",
@@ -475,14 +648,20 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Feedback Integration",
     title: "AI Feedback Loop Management",
     description: "Integrate stakeholder and system feedback into AI risk management processes",
-    implementationGuidance: "Establish feedback channels, analyze feedback systematically, implement improvements based on feedback",
-    evidenceRequired: ["Feedback collection logs", "Analysis reports", "Improvement documentation", "Response tracking"],
+    implementationGuidance:
+      "Establish feedback channels, analyze feedback systematically, implement improvements based on feedback",
+    evidenceRequired: [
+      "Feedback collection logs",
+      "Analysis reports",
+      "Improvement documentation",
+      "Response tracking",
+    ],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "ISO42001"],
     industryRelevance: ["all"],
     maturityLevel: "optimizing",
-    priority: "medium"
+    priority: "medium",
   },
   {
     controlId: "NIST-AI-MAN-07",
@@ -492,14 +671,20 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Audit Trail",
     title: "AI Decision Audit Trail",
     description: "Maintain comprehensive audit trails for AI system decisions and actions",
-    implementationGuidance: "Implement decision logging, ensure log integrity, establish retention policies",
-    evidenceRequired: ["Decision logs", "Log integrity verification", "Retention policy", "Audit access records"],
+    implementationGuidance:
+      "Implement decision logging, ensure log integrity, establish retention policies",
+    evidenceRequired: [
+      "Decision logs",
+      "Log integrity verification",
+      "Retention policy",
+      "Audit access records",
+    ],
     frequency: "continuous",
     automationLevel: "full",
     regulationMappings: ["NIST AI RMF", "EU AI Act", "SOC2"],
     industryRelevance: ["all", "fintech", "healthcare"],
     maturityLevel: "optimizing",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "NIST-AI-MAN-08",
@@ -509,14 +694,20 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Model Updates",
     title: "AI Model Update Management",
     description: "Manage AI model updates including testing, approval, and rollback procedures",
-    implementationGuidance: "Establish model versioning, implement staged rollouts, maintain rollback capabilities",
-    evidenceRequired: ["Version control logs", "Update approval records", "Rollback procedures", "Testing documentation"],
+    implementationGuidance:
+      "Establish model versioning, implement staged rollouts, maintain rollback capabilities",
+    evidenceRequired: [
+      "Version control logs",
+      "Update approval records",
+      "Rollback procedures",
+      "Testing documentation",
+    ],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["NIST AI RMF", "EU AI Act", "ISO42001"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "NIST-AI-MAN-09",
@@ -525,15 +716,22 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     category: "Manage",
     subcategory: "Residual Risk",
     title: "AI Residual Risk Acceptance",
-    description: "Document and obtain appropriate approval for residual AI risks that cannot be fully mitigated",
-    implementationGuidance: "Identify residual risks, document risk acceptance decisions, obtain management approval",
-    evidenceRequired: ["Residual risk documentation", "Acceptance decisions", "Management approvals", "Risk register updates"],
+    description:
+      "Document and obtain appropriate approval for residual AI risks that cannot be fully mitigated",
+    implementationGuidance:
+      "Identify residual risks, document risk acceptance decisions, obtain management approval",
+    evidenceRequired: [
+      "Residual risk documentation",
+      "Acceptance decisions",
+      "Management approvals",
+      "Risk register updates",
+    ],
     frequency: "quarterly",
     automationLevel: "manual",
     regulationMappings: ["NIST AI RMF", "ISO31000", "ISO42001"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "NIST-AI-MAN-10",
@@ -542,16 +740,23 @@ export const NIST_AI_RMF_CONTROLS: ComprehensiveControl[] = [
     category: "Manage",
     subcategory: "Continuous Improvement",
     title: "AI Risk Management Improvement",
-    description: "Continuously improve AI risk management practices based on lessons learned and industry developments",
-    implementationGuidance: "Conduct periodic program reviews, incorporate lessons learned, track industry best practices",
-    evidenceRequired: ["Program review reports", "Lessons learned documentation", "Improvement plans", "Benchmark comparisons"],
+    description:
+      "Continuously improve AI risk management practices based on lessons learned and industry developments",
+    implementationGuidance:
+      "Conduct periodic program reviews, incorporate lessons learned, track industry best practices",
+    evidenceRequired: [
+      "Program review reports",
+      "Lessons learned documentation",
+      "Improvement plans",
+      "Benchmark comparisons",
+    ],
     frequency: "annual",
     automationLevel: "manual",
     regulationMappings: ["NIST AI RMF", "ISO42001"],
     industryRelevance: ["all"],
     maturityLevel: "optimizing",
-    priority: "medium"
-  }
+    priority: "medium",
+  },
 ];
 
 // ==========================================
@@ -568,15 +773,22 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     category: "Context of the Organization",
     subcategory: "Clause 4.1",
     title: "Understanding the Organization and Context",
-    description: "Determine external and internal issues relevant to AI management system purpose and strategic direction",
-    implementationGuidance: "Conduct environmental scanning for AI-related issues, analyze organizational AI maturity, document contextual factors",
-    evidenceRequired: ["Context analysis document", "SWOT analysis", "AI maturity assessment", "Strategic AI alignment"],
+    description:
+      "Determine external and internal issues relevant to AI management system purpose and strategic direction",
+    implementationGuidance:
+      "Conduct environmental scanning for AI-related issues, analyze organizational AI maturity, document contextual factors",
+    evidenceRequired: [
+      "Context analysis document",
+      "SWOT analysis",
+      "AI maturity assessment",
+      "Strategic AI alignment",
+    ],
     frequency: "annual",
     automationLevel: "manual",
     regulationMappings: ["ISO42001", "NIST AI RMF", "EU AI Act"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "ISO42001-4.2",
@@ -585,15 +797,22 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     category: "Context of the Organization",
     subcategory: "Clause 4.2",
     title: "Interested Parties Requirements",
-    description: "Identify interested parties relevant to AI management system and determine their requirements",
-    implementationGuidance: "Map AI stakeholders, document requirements and expectations, prioritize stakeholder needs",
-    evidenceRequired: ["Stakeholder registry", "Requirements documentation", "Prioritization matrix", "Engagement records"],
+    description:
+      "Identify interested parties relevant to AI management system and determine their requirements",
+    implementationGuidance:
+      "Map AI stakeholders, document requirements and expectations, prioritize stakeholder needs",
+    evidenceRequired: [
+      "Stakeholder registry",
+      "Requirements documentation",
+      "Prioritization matrix",
+      "Engagement records",
+    ],
     frequency: "annual",
     automationLevel: "manual",
     regulationMappings: ["ISO42001", "EU AI Act"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "ISO42001-4.3",
@@ -603,14 +822,20 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Clause 4.3",
     title: "AI Management System Scope",
     description: "Determine boundaries and applicability of AI management system scope",
-    implementationGuidance: "Define scope boundaries, document inclusions and exclusions, justify scope decisions",
-    evidenceRequired: ["Scope statement", "Boundary documentation", "Exclusion justifications", "Scope diagrams"],
+    implementationGuidance:
+      "Define scope boundaries, document inclusions and exclusions, justify scope decisions",
+    evidenceRequired: [
+      "Scope statement",
+      "Boundary documentation",
+      "Exclusion justifications",
+      "Scope diagrams",
+    ],
     frequency: "annual",
     automationLevel: "manual",
     regulationMappings: ["ISO42001", "ISO27001"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "ISO42001-4.4",
@@ -620,14 +845,20 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Clause 4.4",
     title: "AI Management System Establishment",
     description: "Establish, implement, maintain and continually improve AI management system",
-    implementationGuidance: "Define AIMS processes, establish process interactions, implement improvement mechanisms",
-    evidenceRequired: ["AIMS documentation", "Process maps", "Improvement records", "System architecture"],
+    implementationGuidance:
+      "Define AIMS processes, establish process interactions, implement improvement mechanisms",
+    evidenceRequired: [
+      "AIMS documentation",
+      "Process maps",
+      "Improvement records",
+      "System architecture",
+    ],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "ISO27001", "ISO9001"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
 
   // Clause 5: Leadership
@@ -639,14 +870,20 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Clause 5.1",
     title: "Leadership and Commitment",
     description: "Top management demonstrates leadership and commitment to AI management system",
-    implementationGuidance: "Obtain executive sponsorship, integrate AI into business processes, ensure resource availability",
-    evidenceRequired: ["Executive commitment statements", "Resource allocation records", "Strategic alignment documentation", "Review meeting minutes"],
+    implementationGuidance:
+      "Obtain executive sponsorship, integrate AI into business processes, ensure resource availability",
+    evidenceRequired: [
+      "Executive commitment statements",
+      "Resource allocation records",
+      "Strategic alignment documentation",
+      "Review meeting minutes",
+    ],
     frequency: "annual",
     automationLevel: "manual",
     regulationMappings: ["ISO42001", "ISO27001"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "ISO42001-5.2",
@@ -655,15 +892,22 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     category: "Leadership",
     subcategory: "Clause 5.2",
     title: "AI Policy Establishment",
-    description: "Establish AI policy appropriate to organization's purpose and providing framework for objectives",
-    implementationGuidance: "Develop AI policy aligned with organizational values, communicate policy, review regularly",
-    evidenceRequired: ["AI policy document", "Communication records", "Policy review logs", "Employee acknowledgments"],
+    description:
+      "Establish AI policy appropriate to organization's purpose and providing framework for objectives",
+    implementationGuidance:
+      "Develop AI policy aligned with organizational values, communicate policy, review regularly",
+    evidenceRequired: [
+      "AI policy document",
+      "Communication records",
+      "Policy review logs",
+      "Employee acknowledgments",
+    ],
     frequency: "annual",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "EU AI Act", "NIST AI RMF"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "ISO42001-5.3",
@@ -672,15 +916,22 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     category: "Leadership",
     subcategory: "Clause 5.3",
     title: "Organizational Roles and Responsibilities",
-    description: "Assign and communicate responsibilities and authorities for AI management system roles",
-    implementationGuidance: "Define AI-specific roles, document responsibilities, establish reporting relationships",
-    evidenceRequired: ["Role descriptions", "RACI matrix", "Org charts", "Authority delegation records"],
+    description:
+      "Assign and communicate responsibilities and authorities for AI management system roles",
+    implementationGuidance:
+      "Define AI-specific roles, document responsibilities, establish reporting relationships",
+    evidenceRequired: [
+      "Role descriptions",
+      "RACI matrix",
+      "Org charts",
+      "Authority delegation records",
+    ],
     frequency: "annual",
     automationLevel: "manual",
     regulationMappings: ["ISO42001", "ISO27001"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
 
   // Clause 6: Planning
@@ -691,15 +942,22 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     category: "Planning",
     subcategory: "Clause 6.1.1",
     title: "AI Risk and Opportunity Identification",
-    description: "Identify risks and opportunities related to AI management system to ensure intended outcomes",
-    implementationGuidance: "Conduct AI risk assessments, identify improvement opportunities, document risk-opportunity analysis",
-    evidenceRequired: ["Risk assessment reports", "Opportunity analysis", "Risk-opportunity register", "Analysis methodology"],
+    description:
+      "Identify risks and opportunities related to AI management system to ensure intended outcomes",
+    implementationGuidance:
+      "Conduct AI risk assessments, identify improvement opportunities, document risk-opportunity analysis",
+    evidenceRequired: [
+      "Risk assessment reports",
+      "Opportunity analysis",
+      "Risk-opportunity register",
+      "Analysis methodology",
+    ],
     frequency: "quarterly",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "ISO31000", "NIST AI RMF"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "ISO42001-6.1.2",
@@ -709,14 +967,20 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Clause 6.1.2",
     title: "AI System Impact Assessment",
     description: "Assess impacts of AI systems on individuals, groups of individuals, and society",
-    implementationGuidance: "Conduct systematic impact assessments, consider diverse stakeholder perspectives, document findings",
-    evidenceRequired: ["Impact assessment reports", "Stakeholder analysis", "Mitigation plans", "Review records"],
+    implementationGuidance:
+      "Conduct systematic impact assessments, consider diverse stakeholder perspectives, document findings",
+    evidenceRequired: [
+      "Impact assessment reports",
+      "Stakeholder analysis",
+      "Mitigation plans",
+      "Review records",
+    ],
     frequency: "quarterly",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "EU AI Act", "GDPR"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "ISO42001-6.1.3",
@@ -726,14 +990,20 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Clause 6.1.3",
     title: "AI System Risk Assessment",
     description: "Assess risks to and from AI systems across the system lifecycle",
-    implementationGuidance: "Implement lifecycle risk assessment, evaluate technical and non-technical risks, maintain risk treatment records",
-    evidenceRequired: ["Lifecycle risk assessments", "Risk treatment plans", "Residual risk documentation", "Assessment methodology"],
+    implementationGuidance:
+      "Implement lifecycle risk assessment, evaluate technical and non-technical risks, maintain risk treatment records",
+    evidenceRequired: [
+      "Lifecycle risk assessments",
+      "Risk treatment plans",
+      "Residual risk documentation",
+      "Assessment methodology",
+    ],
     frequency: "quarterly",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "NIST AI RMF", "EU AI Act"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "ISO42001-6.2",
@@ -742,15 +1012,22 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     category: "Planning",
     subcategory: "Clause 6.2",
     title: "AI Objectives and Planning",
-    description: "Establish AI objectives at relevant functions and levels and plans to achieve them",
-    implementationGuidance: "Set measurable AI objectives, align with policy, develop achievement plans",
-    evidenceRequired: ["Objectives documentation", "Achievement plans", "Progress tracking", "Alignment evidence"],
+    description:
+      "Establish AI objectives at relevant functions and levels and plans to achieve them",
+    implementationGuidance:
+      "Set measurable AI objectives, align with policy, develop achievement plans",
+    evidenceRequired: [
+      "Objectives documentation",
+      "Achievement plans",
+      "Progress tracking",
+      "Alignment evidence",
+    ],
     frequency: "annual",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "ISO9001"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
 
   // Clause 7: Support
@@ -761,15 +1038,22 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     category: "Support",
     subcategory: "Clause 7.1",
     title: "AI Management Resources",
-    description: "Determine and provide resources needed for AI management system establishment and improvement",
-    implementationGuidance: "Assess resource needs, allocate budget and personnel, acquire necessary tools",
-    evidenceRequired: ["Resource assessments", "Budget allocations", "Procurement records", "Capacity planning"],
+    description:
+      "Determine and provide resources needed for AI management system establishment and improvement",
+    implementationGuidance:
+      "Assess resource needs, allocate budget and personnel, acquire necessary tools",
+    evidenceRequired: [
+      "Resource assessments",
+      "Budget allocations",
+      "Procurement records",
+      "Capacity planning",
+    ],
     frequency: "annual",
     automationLevel: "manual",
     regulationMappings: ["ISO42001", "NIST AI RMF"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "ISO42001-7.2",
@@ -778,15 +1062,22 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     category: "Support",
     subcategory: "Clause 7.2",
     title: "AI Competence Management",
-    description: "Determine necessary competence for AI management and ensure personnel are competent",
-    implementationGuidance: "Define AI competency requirements, provide training, evaluate competence",
-    evidenceRequired: ["Competency frameworks", "Training records", "Competence assessments", "Development plans"],
+    description:
+      "Determine necessary competence for AI management and ensure personnel are competent",
+    implementationGuidance:
+      "Define AI competency requirements, provide training, evaluate competence",
+    evidenceRequired: [
+      "Competency frameworks",
+      "Training records",
+      "Competence assessments",
+      "Development plans",
+    ],
     frequency: "annual",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "EU AI Act"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "ISO42001-7.3",
@@ -795,15 +1086,22 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     category: "Support",
     subcategory: "Clause 7.3",
     title: "AI Awareness Program",
-    description: "Ensure relevant personnel are aware of AI policy, objectives, and their contribution",
-    implementationGuidance: "Develop awareness programs, communicate AI initiatives, measure awareness levels",
-    evidenceRequired: ["Awareness program materials", "Communication records", "Awareness surveys", "Participation logs"],
+    description:
+      "Ensure relevant personnel are aware of AI policy, objectives, and their contribution",
+    implementationGuidance:
+      "Develop awareness programs, communicate AI initiatives, measure awareness levels",
+    evidenceRequired: [
+      "Awareness program materials",
+      "Communication records",
+      "Awareness surveys",
+      "Participation logs",
+    ],
     frequency: "annual",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "ISO27001"],
     industryRelevance: ["all"],
     maturityLevel: "developing",
-    priority: "medium"
+    priority: "medium",
   },
   {
     controlId: "ISO42001-7.4",
@@ -813,14 +1111,20 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Clause 7.4",
     title: "AI Communication Management",
     description: "Determine internal and external communications relevant to AI management system",
-    implementationGuidance: "Establish communication channels, define communication protocols, document communications",
-    evidenceRequired: ["Communication plan", "Channel documentation", "Communication logs", "Stakeholder notifications"],
+    implementationGuidance:
+      "Establish communication channels, define communication protocols, document communications",
+    evidenceRequired: [
+      "Communication plan",
+      "Channel documentation",
+      "Communication logs",
+      "Stakeholder notifications",
+    ],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "EU AI Act"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "medium"
+    priority: "medium",
   },
   {
     controlId: "ISO42001-7.5",
@@ -830,14 +1134,20 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Clause 7.5",
     title: "Documented Information Control",
     description: "Control documented information required by AI management system",
-    implementationGuidance: "Establish document control procedures, implement version control, ensure appropriate access",
-    evidenceRequired: ["Document control procedures", "Version control logs", "Access controls", "Retention schedules"],
+    implementationGuidance:
+      "Establish document control procedures, implement version control, ensure appropriate access",
+    evidenceRequired: [
+      "Document control procedures",
+      "Version control logs",
+      "Access controls",
+      "Retention schedules",
+    ],
     frequency: "continuous",
     automationLevel: "full",
     regulationMappings: ["ISO42001", "ISO27001", "SOC2"],
     industryRelevance: ["all"],
     maturityLevel: "optimizing",
-    priority: "high"
+    priority: "high",
   },
 
   // Clause 8: Operation
@@ -849,14 +1159,20 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Clause 8.1",
     title: "Operational Planning and Control",
     description: "Plan, implement and control processes needed to meet AI system requirements",
-    implementationGuidance: "Define operational procedures, establish process controls, manage outsourced processes",
-    evidenceRequired: ["Operational procedures", "Process controls", "Outsourcing agreements", "Control effectiveness records"],
+    implementationGuidance:
+      "Define operational procedures, establish process controls, manage outsourced processes",
+    evidenceRequired: [
+      "Operational procedures",
+      "Process controls",
+      "Outsourcing agreements",
+      "Control effectiveness records",
+    ],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "ISO27001"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "ISO42001-8.2",
@@ -866,14 +1182,20 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Clause 8.2",
     title: "AI System Lifecycle Management",
     description: "Manage AI systems throughout their lifecycle from design to retirement",
-    implementationGuidance: "Implement lifecycle processes, document stage transitions, ensure appropriate controls at each stage",
-    evidenceRequired: ["Lifecycle procedures", "Stage gate records", "Transition documentation", "Retirement records"],
+    implementationGuidance:
+      "Implement lifecycle processes, document stage transitions, ensure appropriate controls at each stage",
+    evidenceRequired: [
+      "Lifecycle procedures",
+      "Stage gate records",
+      "Transition documentation",
+      "Retirement records",
+    ],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "EU AI Act", "NIST AI RMF"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "ISO42001-8.3",
@@ -883,14 +1205,20 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Clause 8.3",
     title: "AI Data Management",
     description: "Manage data used for developing, training, and operating AI systems",
-    implementationGuidance: "Implement data governance, ensure data quality, manage data throughout AI lifecycle",
-    evidenceRequired: ["Data governance procedures", "Quality assessments", "Data lineage documentation", "Retention records"],
+    implementationGuidance:
+      "Implement data governance, ensure data quality, manage data throughout AI lifecycle",
+    evidenceRequired: [
+      "Data governance procedures",
+      "Quality assessments",
+      "Data lineage documentation",
+      "Retention records",
+    ],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "GDPR", "EU AI Act"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "ISO42001-8.4",
@@ -899,15 +1227,22 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     category: "Operation",
     subcategory: "Clause 8.4",
     title: "AI System Documentation",
-    description: "Document AI systems including purpose, capabilities, limitations, and operational parameters",
-    implementationGuidance: "Create comprehensive AI system documentation, maintain model cards, document limitations",
-    evidenceRequired: ["System documentation", "Model cards", "Limitation documentation", "Operational parameters"],
+    description:
+      "Document AI systems including purpose, capabilities, limitations, and operational parameters",
+    implementationGuidance:
+      "Create comprehensive AI system documentation, maintain model cards, document limitations",
+    evidenceRequired: [
+      "System documentation",
+      "Model cards",
+      "Limitation documentation",
+      "Operational parameters",
+    ],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "EU AI Act", "NIST AI RMF"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "ISO42001-8.5",
@@ -917,14 +1252,15 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Clause 8.5",
     title: "AI System Verification and Validation",
     description: "Verify and validate AI systems against intended requirements and use cases",
-    implementationGuidance: "Implement V&V procedures, conduct testing, document results and deviations",
+    implementationGuidance:
+      "Implement V&V procedures, conduct testing, document results and deviations",
     evidenceRequired: ["V&V procedures", "Test plans", "Test results", "Deviation records"],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "EU AI Act"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "ISO42001-8.6",
@@ -934,14 +1270,20 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     subcategory: "Clause 8.6",
     title: "AI Third-Party Component Management",
     description: "Manage third-party AI components including models, data, and services",
-    implementationGuidance: "Assess third-party components, implement supply chain controls, maintain component inventory",
-    evidenceRequired: ["Component assessments", "Supply chain documentation", "Component inventory", "Risk assessments"],
+    implementationGuidance:
+      "Assess third-party components, implement supply chain controls, maintain component inventory",
+    evidenceRequired: [
+      "Component assessments",
+      "Supply chain documentation",
+      "Component inventory",
+      "Risk assessments",
+    ],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "EU AI Act", "SOC2"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
 
   // Clause 9: Performance Evaluation
@@ -952,15 +1294,22 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     category: "Performance Evaluation",
     subcategory: "Clause 9.1",
     title: "AI Performance Monitoring and Measurement",
-    description: "Determine what needs to be monitored and measured for AI management system effectiveness",
-    implementationGuidance: "Define AI KPIs, implement monitoring systems, analyze performance data",
-    evidenceRequired: ["KPI definitions", "Monitoring dashboards", "Performance reports", "Trend analysis"],
+    description:
+      "Determine what needs to be monitored and measured for AI management system effectiveness",
+    implementationGuidance:
+      "Define AI KPIs, implement monitoring systems, analyze performance data",
+    evidenceRequired: [
+      "KPI definitions",
+      "Monitoring dashboards",
+      "Performance reports",
+      "Trend analysis",
+    ],
     frequency: "continuous",
     automationLevel: "full",
     regulationMappings: ["ISO42001", "ISO27001"],
     industryRelevance: ["all"],
     maturityLevel: "optimizing",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "ISO42001-9.2",
@@ -969,15 +1318,17 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     category: "Performance Evaluation",
     subcategory: "Clause 9.2",
     title: "AI Internal Audit Program",
-    description: "Conduct internal audits at planned intervals to assess AI management system conformity",
-    implementationGuidance: "Establish audit program, train auditors, conduct audits, track findings",
+    description:
+      "Conduct internal audits at planned intervals to assess AI management system conformity",
+    implementationGuidance:
+      "Establish audit program, train auditors, conduct audits, track findings",
     evidenceRequired: ["Audit program", "Audit reports", "Finding tracking", "Corrective actions"],
     frequency: "annual",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "ISO27001", "SOC2"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "ISO42001-9.3",
@@ -986,15 +1337,22 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     category: "Performance Evaluation",
     subcategory: "Clause 9.3",
     title: "Management Review",
-    description: "Review AI management system at planned intervals to ensure continuing suitability and effectiveness",
-    implementationGuidance: "Schedule management reviews, prepare review inputs, document decisions and actions",
-    evidenceRequired: ["Review meeting minutes", "Input documentation", "Decision records", "Action tracking"],
+    description:
+      "Review AI management system at planned intervals to ensure continuing suitability and effectiveness",
+    implementationGuidance:
+      "Schedule management reviews, prepare review inputs, document decisions and actions",
+    evidenceRequired: [
+      "Review meeting minutes",
+      "Input documentation",
+      "Decision records",
+      "Action tracking",
+    ],
     frequency: "annual",
     automationLevel: "manual",
     regulationMappings: ["ISO42001", "ISO27001"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
 
   // Clause 10: Improvement
@@ -1005,15 +1363,22 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     category: "Improvement",
     subcategory: "Clause 10.1",
     title: "Nonconformity and Corrective Action",
-    description: "React to nonconformities and implement corrective actions for AI management system issues",
-    implementationGuidance: "Establish nonconformity handling procedures, conduct root cause analysis, implement corrective actions",
-    evidenceRequired: ["Nonconformity records", "Root cause analysis", "Corrective action plans", "Effectiveness verification"],
+    description:
+      "React to nonconformities and implement corrective actions for AI management system issues",
+    implementationGuidance:
+      "Establish nonconformity handling procedures, conduct root cause analysis, implement corrective actions",
+    evidenceRequired: [
+      "Nonconformity records",
+      "Root cause analysis",
+      "Corrective action plans",
+      "Effectiveness verification",
+    ],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "ISO27001", "ISO9001"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "ISO42001-10.2",
@@ -1022,15 +1387,22 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     category: "Improvement",
     subcategory: "Clause 10.2",
     title: "Continual Improvement",
-    description: "Continually improve suitability, adequacy and effectiveness of AI management system",
-    implementationGuidance: "Identify improvement opportunities, implement improvements, measure improvement outcomes",
-    evidenceRequired: ["Improvement proposals", "Implementation records", "Outcome measurements", "Lessons learned"],
+    description:
+      "Continually improve suitability, adequacy and effectiveness of AI management system",
+    implementationGuidance:
+      "Identify improvement opportunities, implement improvements, measure improvement outcomes",
+    evidenceRequired: [
+      "Improvement proposals",
+      "Implementation records",
+      "Outcome measurements",
+      "Lessons learned",
+    ],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "ISO27001", "ISO9001"],
     industryRelevance: ["all"],
     maturityLevel: "optimizing",
-    priority: "medium"
+    priority: "medium",
   },
 
   // Annex A: AI System-specific Controls
@@ -1041,15 +1413,22 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     category: "Annex A Controls",
     subcategory: "A.2 Policies",
     title: "AI System Development Policy",
-    description: "Establish policies for responsible AI system development including ethical considerations",
-    implementationGuidance: "Develop comprehensive development policies, address ethical AI principles, ensure policy accessibility",
-    evidenceRequired: ["Development policy", "Ethics guidelines", "Policy acknowledgments", "Review records"],
+    description:
+      "Establish policies for responsible AI system development including ethical considerations",
+    implementationGuidance:
+      "Develop comprehensive development policies, address ethical AI principles, ensure policy accessibility",
+    evidenceRequired: [
+      "Development policy",
+      "Ethics guidelines",
+      "Policy acknowledgments",
+      "Review records",
+    ],
     frequency: "annual",
     automationLevel: "manual",
     regulationMappings: ["ISO42001", "EU AI Act", "NIST AI RMF"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "ISO42001-A.4.2",
@@ -1058,15 +1437,22 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     category: "Annex A Controls",
     subcategory: "A.4 Resources",
     title: "AI Tools and Environments",
-    description: "Provide appropriate tools and environments for AI system development and operation",
-    implementationGuidance: "Assess tool requirements, implement MLOps infrastructure, maintain secure environments",
-    evidenceRequired: ["Tool inventory", "Environment documentation", "Security configurations", "Access controls"],
+    description:
+      "Provide appropriate tools and environments for AI system development and operation",
+    implementationGuidance:
+      "Assess tool requirements, implement MLOps infrastructure, maintain secure environments",
+    evidenceRequired: [
+      "Tool inventory",
+      "Environment documentation",
+      "Security configurations",
+      "Access controls",
+    ],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "ISO27001"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "medium"
+    priority: "medium",
   },
   {
     controlId: "ISO42001-A.5.3",
@@ -1076,14 +1462,20 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     subcategory: "A.5 Data",
     title: "Training Data Quality Management",
     description: "Ensure quality and appropriateness of data used for AI training and validation",
-    implementationGuidance: "Implement data quality metrics, conduct quality assessments, document data issues",
-    evidenceRequired: ["Quality metrics", "Assessment reports", "Issue logs", "Remediation records"],
+    implementationGuidance:
+      "Implement data quality metrics, conduct quality assessments, document data issues",
+    evidenceRequired: [
+      "Quality metrics",
+      "Assessment reports",
+      "Issue logs",
+      "Remediation records",
+    ],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "EU AI Act", "GDPR"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "ISO42001-A.5.4",
@@ -1093,14 +1485,20 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     subcategory: "A.5 Data",
     title: "Data Bias Assessment",
     description: "Assess and address bias in data used for AI systems",
-    implementationGuidance: "Conduct bias assessments, document bias findings, implement mitigation measures",
-    evidenceRequired: ["Bias assessment reports", "Mitigation plans", "Monitoring results", "Remediation documentation"],
+    implementationGuidance:
+      "Conduct bias assessments, document bias findings, implement mitigation measures",
+    evidenceRequired: [
+      "Bias assessment reports",
+      "Mitigation plans",
+      "Monitoring results",
+      "Remediation documentation",
+    ],
     frequency: "quarterly",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "EU AI Act", "NIST AI RMF"],
     industryRelevance: ["all", "fintech", "hr_tech"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "ISO42001-A.6.2",
@@ -1109,15 +1507,22 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     category: "Annex A Controls",
     subcategory: "A.6 AI System",
     title: "AI Model Explainability",
-    description: "Ensure AI models provide appropriate levels of explainability for their use context",
-    implementationGuidance: "Implement explainability methods, assess explanation quality, document limitations",
-    evidenceRequired: ["Explainability implementation", "Quality assessments", "User testing results", "Limitation documentation"],
+    description:
+      "Ensure AI models provide appropriate levels of explainability for their use context",
+    implementationGuidance:
+      "Implement explainability methods, assess explanation quality, document limitations",
+    evidenceRequired: [
+      "Explainability implementation",
+      "Quality assessments",
+      "User testing results",
+      "Limitation documentation",
+    ],
     frequency: "quarterly",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "EU AI Act", "GDPR Art. 22"],
     industryRelevance: ["all", "fintech", "healthcare"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "ISO42001-A.6.4",
@@ -1127,14 +1532,20 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     subcategory: "A.6 AI System",
     title: "AI Robustness Testing",
     description: "Test AI systems for robustness against perturbations and edge cases",
-    implementationGuidance: "Conduct robustness testing, assess edge case handling, document failure modes",
-    evidenceRequired: ["Robustness test results", "Edge case documentation", "Failure mode analysis", "Remediation records"],
+    implementationGuidance:
+      "Conduct robustness testing, assess edge case handling, document failure modes",
+    evidenceRequired: [
+      "Robustness test results",
+      "Edge case documentation",
+      "Failure mode analysis",
+      "Remediation records",
+    ],
     frequency: "quarterly",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "EU AI Act", "NIST AI RMF"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "ISO42001-A.7.3",
@@ -1143,15 +1554,22 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     category: "Annex A Controls",
     subcategory: "A.7 Third Party",
     title: "AI Supply Chain Security",
-    description: "Ensure security of AI supply chain including models, data, and services from third parties",
-    implementationGuidance: "Assess supply chain risks, implement security controls, monitor third-party compliance",
-    evidenceRequired: ["Supply chain assessments", "Security controls", "Compliance monitoring", "Incident records"],
+    description:
+      "Ensure security of AI supply chain including models, data, and services from third parties",
+    implementationGuidance:
+      "Assess supply chain risks, implement security controls, monitor third-party compliance",
+    evidenceRequired: [
+      "Supply chain assessments",
+      "Security controls",
+      "Compliance monitoring",
+      "Incident records",
+    ],
     frequency: "annual",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "ISO27001", "SOC2"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "high"
+    priority: "high",
   },
   {
     controlId: "ISO42001-A.8.2",
@@ -1161,14 +1579,20 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     subcategory: "A.8 Deployment",
     title: "AI Deployment Approval",
     description: "Implement approval processes for AI system deployment including risk acceptance",
-    implementationGuidance: "Establish deployment gates, document approval criteria, implement sign-off procedures",
-    evidenceRequired: ["Approval procedures", "Gate criteria", "Sign-off records", "Risk acceptance documentation"],
+    implementationGuidance:
+      "Establish deployment gates, document approval criteria, implement sign-off procedures",
+    evidenceRequired: [
+      "Approval procedures",
+      "Gate criteria",
+      "Sign-off records",
+      "Risk acceptance documentation",
+    ],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "EU AI Act"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "ISO42001-A.9.2",
@@ -1178,14 +1602,15 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     subcategory: "A.9 Operation",
     title: "AI Production Monitoring",
     description: "Monitor AI systems in production for performance, drift, and anomalies",
-    implementationGuidance: "Implement production monitoring, establish alerting, conduct regular reviews",
+    implementationGuidance:
+      "Implement production monitoring, establish alerting, conduct regular reviews",
     evidenceRequired: ["Monitoring dashboards", "Alert logs", "Review records", "Incident reports"],
     frequency: "continuous",
     automationLevel: "full",
     regulationMappings: ["ISO42001", "NIST AI RMF", "SOC2"],
     industryRelevance: ["all"],
     maturityLevel: "optimizing",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "ISO42001-A.9.4",
@@ -1195,14 +1620,20 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     subcategory: "A.9 Operation",
     title: "AI Incident Management",
     description: "Manage incidents related to AI system failures, errors, or harmful outputs",
-    implementationGuidance: "Establish AI incident procedures, train response teams, conduct post-incident reviews",
-    evidenceRequired: ["Incident procedures", "Training records", "Incident logs", "Post-incident reviews"],
+    implementationGuidance:
+      "Establish AI incident procedures, train response teams, conduct post-incident reviews",
+    evidenceRequired: [
+      "Incident procedures",
+      "Training records",
+      "Incident logs",
+      "Post-incident reviews",
+    ],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "EU AI Act", "ISO27001"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
+    priority: "critical",
   },
   {
     controlId: "ISO42001-A.10.2",
@@ -1211,16 +1642,23 @@ export const ISO_42001_CONTROLS: ComprehensiveControl[] = [
     category: "Annex A Controls",
     subcategory: "A.10 Impact",
     title: "AI Human Oversight Implementation",
-    description: "Implement appropriate human oversight mechanisms for AI systems based on risk level",
-    implementationGuidance: "Design oversight mechanisms, train operators, implement intervention capabilities",
-    evidenceRequired: ["Oversight design documentation", "Operator training records", "Intervention logs", "Effectiveness assessments"],
+    description:
+      "Implement appropriate human oversight mechanisms for AI systems based on risk level",
+    implementationGuidance:
+      "Design oversight mechanisms, train operators, implement intervention capabilities",
+    evidenceRequired: [
+      "Oversight design documentation",
+      "Operator training records",
+      "Intervention logs",
+      "Effectiveness assessments",
+    ],
     frequency: "continuous",
     automationLevel: "partial",
     regulationMappings: ["ISO42001", "EU AI Act"],
     industryRelevance: ["all"],
     maturityLevel: "defined",
-    priority: "critical"
-  }
+    priority: "critical",
+  },
 ];
 
 // ==========================================
@@ -1235,12 +1673,14 @@ export function getISO42001ControlCount(): number {
   return ISO_42001_CONTROLS.length;
 }
 
-export function getNISTAIRMFControlsByFunction(func: "Govern" | "Map" | "Measure" | "Manage"): ComprehensiveControl[] {
-  return NIST_AI_RMF_CONTROLS.filter(c => c.category === func);
+export function getNISTAIRMFControlsByFunction(
+  func: "Govern" | "Map" | "Measure" | "Manage",
+): ComprehensiveControl[] {
+  return NIST_AI_RMF_CONTROLS.filter((c) => c.category === func);
 }
 
 export function getISO42001ControlsByClause(clause: string): ComprehensiveControl[] {
-  return ISO_42001_CONTROLS.filter(c => c.subcategory?.includes(clause));
+  return ISO_42001_CONTROLS.filter((c) => c.subcategory?.includes(clause));
 }
 
 export function getAllAIFrameworkControls(): ComprehensiveControl[] {
@@ -1254,4 +1694,6 @@ export function getAIFrameworkControlCount(): number {
 // Summary statistics
 logger.info(`[AI Framework Controls] Loaded ${NIST_AI_RMF_CONTROLS.length} NIST AI RMF controls`);
 logger.info(`[AI Framework Controls] Loaded ${ISO_42001_CONTROLS.length} ISO/IEC 42001 controls`);
-logger.info(`[AI Framework Controls] Total: ${NIST_AI_RMF_CONTROLS.length + ISO_42001_CONTROLS.length} AI framework controls`);
+logger.info(
+  `[AI Framework Controls] Total: ${NIST_AI_RMF_CONTROLS.length + ISO_42001_CONTROLS.length} AI framework controls`,
+);

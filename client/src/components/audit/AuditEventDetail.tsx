@@ -1,21 +1,9 @@
 import { format } from "date-fns";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import {
-  User,
-  Calendar,
-  MapPin,
-  FileText,
-  Hash,
-  Info,
-} from "lucide-react";
+import { User, Calendar, MapPin, FileText, Hash, Info } from "lucide-react";
 import type { AuditLog } from "@shared/schema";
 
 function getActionBadgeClass(action: string): string {
@@ -57,10 +45,7 @@ export default function AuditEventDetail({ log, open, onOpenChange }: AuditEvent
 
         <div className="space-y-6">
           <div className="flex items-center gap-3 flex-wrap">
-            <Badge
-              variant="outline"
-              className={`capitalize ${getActionBadgeClass(log.action)}`}
-            >
+            <Badge variant="outline" className={`capitalize ${getActionBadgeClass(log.action)}`}>
               {log.action}
             </Badge>
             <span className="text-sm text-muted-foreground">
@@ -87,13 +72,9 @@ export default function AuditEventDetail({ log, open, onOpenChange }: AuditEvent
               <User className="h-4 w-4 mt-0.5 text-muted-foreground" />
               <div>
                 <p className="text-sm font-medium">User</p>
-                <p className="text-sm text-muted-foreground">
-                  {log.userName || "System"}
-                </p>
+                <p className="text-sm text-muted-foreground">{log.userName || "System"}</p>
                 {log.userId && (
-                  <p className="text-xs text-muted-foreground font-mono mt-1">
-                    ID: {log.userId}
-                  </p>
+                  <p className="text-xs text-muted-foreground font-mono mt-1">ID: {log.userId}</p>
                 )}
               </div>
             </div>
@@ -103,9 +84,7 @@ export default function AuditEventDetail({ log, open, onOpenChange }: AuditEvent
                 <MapPin className="h-4 w-4 mt-0.5 text-muted-foreground" />
                 <div>
                   <p className="text-sm font-medium">IP Address</p>
-                  <p className="text-sm text-muted-foreground font-mono">
-                    {log.ipAddress}
-                  </p>
+                  <p className="text-sm text-muted-foreground font-mono">{log.ipAddress}</p>
                 </div>
               </div>
             )}
@@ -116,9 +95,7 @@ export default function AuditEventDetail({ log, open, onOpenChange }: AuditEvent
                 <div>
                   <p className="text-sm font-medium">Resource</p>
                   {log.resourceName && (
-                    <p className="text-sm text-muted-foreground">
-                      {log.resourceName}
-                    </p>
+                    <p className="text-sm text-muted-foreground">{log.resourceName}</p>
                   )}
                   {log.resourceId && (
                     <p className="text-xs text-muted-foreground font-mono mt-1">
@@ -131,7 +108,11 @@ export default function AuditEventDetail({ log, open, onOpenChange }: AuditEvent
 
             {(() => {
               const details = log.details;
-              if (!details || typeof details !== 'object' || Object.keys(details as object).length === 0) {
+              if (
+                !details ||
+                typeof details !== "object" ||
+                Object.keys(details as object).length === 0
+              ) {
                 return null;
               }
               const detailsStr = JSON.stringify(details, null, 2);

@@ -9,40 +9,46 @@ export async function seedHelpCenterData(): Promise<void> {
 
     const articles = getKnowledgeBaseArticles();
     for (const article of articles) {
-      await db.insert(knowledgeBaseArticles).values(article).onConflictDoUpdate({
-        target: knowledgeBaseArticles.slug,
-        set: {
-          title: sql`excluded.title`,
-          category: sql`excluded.category`,
-          subcategory: sql`excluded.subcategory`,
-          content: sql`excluded.content`,
-          summary: sql`excluded.summary`,
-          tags: sql`excluded.tags`,
-          relatedArticles: sql`excluded.related_articles`,
-          isPublished: sql`excluded.is_published`,
-          isFeatured: sql`excluded.is_featured`,
-          updatedAt: new Date(),
-        },
-      });
+      await db
+        .insert(knowledgeBaseArticles)
+        .values(article)
+        .onConflictDoUpdate({
+          target: knowledgeBaseArticles.slug,
+          set: {
+            title: sql`excluded.title`,
+            category: sql`excluded.category`,
+            subcategory: sql`excluded.subcategory`,
+            content: sql`excluded.content`,
+            summary: sql`excluded.summary`,
+            tags: sql`excluded.tags`,
+            relatedArticles: sql`excluded.related_articles`,
+            isPublished: sql`excluded.is_published`,
+            isFeatured: sql`excluded.is_featured`,
+            updatedAt: new Date(),
+          },
+        });
     }
     logger.info(`[Seed] Upserted ${articles.length} knowledge base articles`);
 
     const panels = getHelpPanels();
     for (const panel of panels) {
-      await db.insert(helpPanels).values(panel).onConflictDoUpdate({
-        target: helpPanels.pageKey,
-        set: {
-          title: sql`excluded.title`,
-          overview: sql`excluded.overview`,
-          whyItMatters: sql`excluded.why_it_matters`,
-          howToUse: sql`excluded.how_to_use`,
-          bestPractices: sql`excluded.best_practices`,
-          relatedLinks: sql`excluded.related_links`,
-          videoUrl: sql`excluded.video_url`,
-          isActive: sql`excluded.is_active`,
-          updatedAt: new Date(),
-        },
-      });
+      await db
+        .insert(helpPanels)
+        .values(panel)
+        .onConflictDoUpdate({
+          target: helpPanels.pageKey,
+          set: {
+            title: sql`excluded.title`,
+            overview: sql`excluded.overview`,
+            whyItMatters: sql`excluded.why_it_matters`,
+            howToUse: sql`excluded.how_to_use`,
+            bestPractices: sql`excluded.best_practices`,
+            relatedLinks: sql`excluded.related_links`,
+            videoUrl: sql`excluded.video_url`,
+            isActive: sql`excluded.is_active`,
+            updatedAt: new Date(),
+          },
+        });
     }
     logger.info(`[Seed] Upserted ${panels.length} help panels`);
 
@@ -60,7 +66,8 @@ function getKnowledgeBaseArticles() {
       slug: "getting-started-with-halogate",
       category: "Getting Started",
       subcategory: "Onboarding",
-      summary: "A comprehensive guide to setting up your Halogate privacy compliance program from initial configuration through your first compliance milestone.",
+      summary:
+        "A comprehensive guide to setting up your Halogate privacy compliance program from initial configuration through your first compliance milestone.",
       tags: ["onboarding", "setup", "quickstart"],
       isFeatured: true,
       isPublished: true,
@@ -128,7 +135,8 @@ Once your initial setup is complete, explore the **Compliance Hub** for a unifie
       slug: "understanding-ndpa-for-blockchain",
       category: "Compliance Frameworks",
       subcategory: "NDPA",
-      summary: "How the Nigeria Data Protection Act 2023 applies to blockchain and crypto companies operating in Nigeria, including NDPC registration requirements, data subject rights, and cross-border transfer obligations.",
+      summary:
+        "How the Nigeria Data Protection Act 2023 applies to blockchain and crypto companies operating in Nigeria, including NDPC registration requirements, data subject rights, and cross-border transfer obligations.",
       tags: ["ndpa", "nigeria", "blockchain", "regulation", "africa", "privacy", "ndpc"],
       isFeatured: true,
       isPublished: true,
@@ -190,7 +198,8 @@ Non-compliance with NDPA can result in fines of up to NGN 10 million or 2% of an
       slug: "popia-compliance-for-crypto",
       category: "Compliance Frameworks",
       subcategory: "POPIA",
-      summary: "How the Protection of Personal Information Act (POPIA) affects crypto businesses in South Africa, including Information Officer registration, data subject rights, and alignment with FSCA licensing requirements.",
+      summary:
+        "How the Protection of Personal Information Act (POPIA) affects crypto businesses in South Africa, including Information Officer registration, data subject rights, and alignment with FSCA licensing requirements.",
       tags: ["popia", "south-africa", "blockchain", "regulation", "africa", "privacy", "fsca"],
       isFeatured: true,
       isPublished: true,
@@ -254,7 +263,8 @@ POPIA violations can result in fines up to ZAR 10 million, imprisonment for up t
       slug: "kenya-dpa-for-crypto",
       category: "Compliance Frameworks",
       subcategory: "KE-DPA",
-      summary: "How the Kenya Data Protection Act 2019 applies to crypto and blockchain businesses, including ODPC registration, the VASP Act 2025 alignment, and excise duty considerations for virtual asset service providers.",
+      summary:
+        "How the Kenya Data Protection Act 2019 applies to crypto and blockchain businesses, including ODPC registration, the VASP Act 2025 alignment, and excise duty considerations for virtual asset service providers.",
       tags: ["ke-dpa", "kenya", "blockchain", "regulation", "africa", "privacy", "vasp", "odpc"],
       isFeatured: false,
       isPublished: true,
@@ -315,7 +325,8 @@ DPA violations can result in fines up to KES 5 million or 1% of annual turnover.
       slug: "understanding-gdpr-for-blockchain",
       category: "Compliance Frameworks",
       subcategory: "GDPR",
-      summary: "How the General Data Protection Regulation applies to blockchain and Web3 organizations, including key challenges around immutability, pseudonymity, and cross-border transfers.",
+      summary:
+        "How the General Data Protection Regulation applies to blockchain and Web3 organizations, including key challenges around immutability, pseudonymity, and cross-border transfers.",
       tags: ["gdpr", "blockchain", "regulation", "eu", "privacy"],
       isFeatured: true,
       isPublished: true,
@@ -378,7 +389,8 @@ Halogate provides blockchain-native GDPR compliance tooling including automated 
       slug: "gdpr-right-to-erasure-blockchain",
       category: "Compliance Frameworks",
       subcategory: "GDPR",
-      summary: "How to reconcile the GDPR right to erasure with blockchain immutability using crypto-shredding and privacy-preserving architecture patterns.",
+      summary:
+        "How to reconcile the GDPR right to erasure with blockchain immutability using crypto-shredding and privacy-preserving architecture patterns.",
       tags: ["gdpr", "right-to-erasure", "blockchain", "crypto-shredding", "immutability"],
       isFeatured: true,
       isPublished: true,
@@ -444,7 +456,8 @@ Halogate's DSAR workflow automates the entire erasure process, from identity ver
       slug: "mica-regulation-complete-guide",
       category: "Compliance Frameworks",
       subcategory: "MiCA",
-      summary: "Comprehensive overview of the Markets in Crypto-Assets (MiCA) regulation, including authorization requirements, whitepaper obligations, and ongoing compliance duties for CASPs.",
+      summary:
+        "Comprehensive overview of the Markets in Crypto-Assets (MiCA) regulation, including authorization requirements, whitepaper obligations, and ongoing compliance duties for CASPs.",
       tags: ["mica", "regulation", "crypto", "eu", "casp", "whitepaper"],
       isFeatured: true,
       isPublished: true,
@@ -515,7 +528,8 @@ Halogate provides automated MiCA compliance workflows including:
       slug: "dora-ict-risk-management",
       category: "Compliance Frameworks",
       subcategory: "DORA",
-      summary: "Detailed guide to the Digital Operational Resilience Act (DORA) ICT risk management framework, including requirements for financial entities and critical third-party ICT service providers.",
+      summary:
+        "Detailed guide to the Digital Operational Resilience Act (DORA) ICT risk management framework, including requirements for financial entities and critical third-party ICT service providers.",
       tags: ["dora", "ict-risk", "operational-resilience", "eu", "financial-services"],
       isFeatured: false,
       isPublished: true,
@@ -619,7 +633,8 @@ Halogate provides comprehensive DORA compliance tooling including automated ICT 
       slug: "iso-27001-implementation-web3",
       category: "Compliance Frameworks",
       subcategory: "ISO 27001",
-      summary: "How to implement ISO 27001:2022 information security management system controls in a Web3 environment, including blockchain-specific control considerations.",
+      summary:
+        "How to implement ISO 27001:2022 information security management system controls in a Web3 environment, including blockchain-specific control considerations.",
       tags: ["iso-27001", "isms", "information-security", "web3", "certification"],
       isFeatured: false,
       isPublished: true,
@@ -688,7 +703,8 @@ Halogate's ISO 27001 module provides automated gap analysis against all 93 contr
       slug: "soc-2-type-ii-crypto-platforms",
       category: "Compliance Frameworks",
       subcategory: "SOC 2",
-      summary: "Guide to achieving SOC 2 Type II attestation for cryptocurrency platforms and blockchain service providers, covering Trust Service Criteria and audit preparation.",
+      summary:
+        "Guide to achieving SOC 2 Type II attestation for cryptocurrency platforms and blockchain service providers, covering Trust Service Criteria and audit preparation.",
       tags: ["soc-2", "audit", "trust-services", "crypto", "attestation"],
       isFeatured: false,
       isPublished: true,
@@ -769,7 +785,8 @@ Halogate streamlines SOC 2 preparation with automated evidence collection, conti
       slug: "ccpa-cpra-compliance-web3",
       category: "Compliance Frameworks",
       subcategory: "CCPA/CPRA",
-      summary: "Understanding California Consumer Privacy Act (CCPA) and California Privacy Rights Act (CPRA) obligations for blockchain and Web3 organizations serving California residents.",
+      summary:
+        "Understanding California Consumer Privacy Act (CCPA) and California Privacy Rights Act (CPRA) obligations for blockchain and Web3 organizations serving California residents.",
       tags: ["ccpa", "cpra", "california", "privacy", "web3", "consumer-rights"],
       isFeatured: false,
       isPublished: true,
@@ -838,7 +855,8 @@ Halogate provides automated CCPA/CPRA compliance workflows including consumer re
       slug: "dsar-processing-workflow",
       category: "Privacy Operations",
       subcategory: "DSAR",
-      summary: "Step-by-step guide to processing Data Subject Access Requests (DSARs) efficiently using Halogate's automated workflow, from intake through fulfillment.",
+      summary:
+        "Step-by-step guide to processing Data Subject Access Requests (DSARs) efficiently using Halogate's automated workflow, from intake through fulfillment.",
       tags: ["dsar", "data-subject-rights", "gdpr", "ccpa", "workflow", "automation"],
       isFeatured: true,
       isPublished: true,
@@ -925,7 +943,8 @@ Halogate tracks deadlines automatically and sends escalation alerts at 7, 3, and
       slug: "dpia-guide-blockchain",
       category: "Assessments",
       subcategory: "DPIA",
-      summary: "How to conduct Data Protection Impact Assessments for blockchain and Web3 projects, including when DPIAs are mandatory and how Halogate streamlines the process.",
+      summary:
+        "How to conduct Data Protection Impact Assessments for blockchain and Web3 projects, including when DPIAs are mandatory and how Halogate streamlines the process.",
       tags: ["dpia", "assessment", "gdpr", "risk", "blockchain", "privacy-by-design"],
       isFeatured: false,
       isPublished: true,
@@ -1006,7 +1025,8 @@ Halogate provides a guided DPIA workflow with blockchain-specific risk templates
       slug: "blockchain-evidence-anchoring",
       category: "Blockchain & Web3",
       subcategory: "Evidence Integrity",
-      summary: "How Halogate uses blockchain anchoring to create tamper-proof, cryptographically verifiable compliance evidence with immutable chain-of-custody records.",
+      summary:
+        "How Halogate uses blockchain anchoring to create tamper-proof, cryptographically verifiable compliance evidence with immutable chain-of-custody records.",
       tags: ["blockchain", "evidence", "integrity", "hash", "anchoring", "audit"],
       isFeatured: true,
       isPublished: true,
@@ -1082,8 +1102,15 @@ Halogate batches multiple evidence hashes into Merkle trees to minimize on-chain
       slug: "privacy-preserving-smart-contracts",
       category: "Blockchain & Web3",
       subcategory: "Smart Contracts",
-      summary: "Best practices for designing smart contracts that comply with privacy regulations, including data minimization patterns and off-chain storage architectures.",
-      tags: ["smart-contracts", "privacy-by-design", "solidity", "data-minimization", "architecture"],
+      summary:
+        "Best practices for designing smart contracts that comply with privacy regulations, including data minimization patterns and off-chain storage architectures.",
+      tags: [
+        "smart-contracts",
+        "privacy-by-design",
+        "solidity",
+        "data-minimization",
+        "architecture",
+      ],
       isFeatured: false,
       isPublished: true,
       content: `# Privacy-Preserving Smart Contract Design
@@ -1158,7 +1185,8 @@ Halogate's data flow analysis tool can scan your smart contract ABIs and deploym
       slug: "crypto-shredding-implementation",
       category: "Blockchain & Web3",
       subcategory: "Data Deletion",
-      summary: "Technical deep-dive into implementing crypto-shredding for GDPR-compliant data erasure in blockchain environments, including key management and verification procedures.",
+      summary:
+        "Technical deep-dive into implementing crypto-shredding for GDPR-compliant data erasure in blockchain environments, including key management and verification procedures.",
       tags: ["crypto-shredding", "gdpr", "erasure", "key-management", "encryption", "deletion"],
       isFeatured: false,
       isPublished: true,
@@ -1242,7 +1270,8 @@ Halogate's crypto-shredding module provides end-to-end implementation of this ar
       slug: "building-data-inventory",
       category: "Data Management",
       subcategory: "Data Inventory",
-      summary: "How to create and maintain a comprehensive data inventory (Records of Processing Activities) that satisfies GDPR Article 30 and serves as the foundation for your privacy program.",
+      summary:
+        "How to create and maintain a comprehensive data inventory (Records of Processing Activities) that satisfies GDPR Article 30 and serves as the foundation for your privacy program.",
       tags: ["data-inventory", "ropa", "gdpr", "data-mapping", "processing-activities"],
       isFeatured: false,
       isPublished: true,
@@ -1332,7 +1361,8 @@ Halogate automates inventory management with integration-driven data discovery, 
       slug: "data-classification-web3",
       category: "Data Management",
       subcategory: "Classification",
-      summary: "Implementing a four-tier data classification framework for Web3 organizations, covering public blockchain data, internal operations data, confidential PII, and secret key material.",
+      summary:
+        "Implementing a four-tier data classification framework for Web3 organizations, covering public blockchain data, internal operations data, confidential PII, and secret key material.",
       tags: ["data-classification", "security", "governance", "web3", "sensitivity-levels"],
       isFeatured: false,
       isPublished: true,
@@ -1436,7 +1466,8 @@ Halogate's data inventory includes built-in classification management, allowing 
       slug: "vendor-risk-management-web3",
       category: "Data Management",
       subcategory: "Vendor Management",
-      summary: "How to assess and manage third-party vendor risks in a Web3 environment, including due diligence for node providers, blockchain infrastructure vendors, and data processors.",
+      summary:
+        "How to assess and manage third-party vendor risks in a Web3 environment, including due diligence for node providers, blockchain infrastructure vendors, and data processors.",
       tags: ["vendor-management", "third-party-risk", "due-diligence", "supply-chain", "web3"],
       isFeatured: false,
       isPublished: true,
@@ -1519,7 +1550,8 @@ Halogate's vendor management module provides structured assessment workflows, au
       slug: "consent-management-defi-dapps",
       category: "Privacy Operations",
       subcategory: "Consent",
-      summary: "Implementing GDPR-compliant consent management for decentralized applications, including wallet-based consent, granular purpose controls, and consent withdrawal mechanisms.",
+      summary:
+        "Implementing GDPR-compliant consent management for decentralized applications, including wallet-based consent, granular purpose controls, and consent withdrawal mechanisms.",
       tags: ["consent", "gdpr", "defi", "dapps", "wallet-connect", "consent-management"],
       isFeatured: false,
       isPublished: true,
@@ -1608,7 +1640,8 @@ Halogate's consent management module integrates with wallet connection flows to 
       slug: "incident-response-blockchain",
       category: "Incident Response",
       subcategory: "Planning",
-      summary: "How to develop and maintain an incident response plan that addresses both traditional cybersecurity incidents and blockchain-specific scenarios like smart contract exploits and key compromises.",
+      summary:
+        "How to develop and maintain an incident response plan that addresses both traditional cybersecurity incidents and blockchain-specific scenarios like smart contract exploits and key compromises.",
       tags: ["incident-response", "breach", "security", "blockchain", "irp", "notification"],
       isFeatured: true,
       isPublished: true,
@@ -1706,7 +1739,8 @@ Halogate's incident response module provides structured incident workflows, auto
       slug: "privacy-training-program",
       category: "Training",
       subcategory: "Program Development",
-      summary: "How to develop and deploy an effective privacy awareness training program for Web3 organizations, including role-based training tracks and compliance tracking.",
+      summary:
+        "How to develop and deploy an effective privacy awareness training program for Web3 organizations, including role-based training tracks and compliance tracking.",
       tags: ["training", "awareness", "gdpr", "compliance", "workforce", "education"],
       isFeatured: false,
       isPublished: true,
@@ -1793,7 +1827,8 @@ Training completion records serve as evidence of your organization's commitment 
       slug: "compliance-reporting-dashboards",
       category: "Reporting",
       subcategory: "Dashboards",
-      summary: "How to use Halogate's reporting capabilities to generate compliance reports, executive dashboards, and regulatory submissions for stakeholders.",
+      summary:
+        "How to use Halogate's reporting capabilities to generate compliance reports, executive dashboards, and regulatory submissions for stakeholders.",
       tags: ["reporting", "dashboards", "executive", "metrics", "kpis", "compliance-posture"],
       isFeatured: false,
       isPublished: true,
@@ -1876,7 +1911,8 @@ All reports can be exported in PDF, CSV, and JSON formats for integration with o
       slug: "audit-readiness-checklist",
       category: "Assessments",
       subcategory: "Audit Preparation",
-      summary: "Pre-audit preparation checklist covering evidence collection, control documentation, and stakeholder preparation for SOC 2, ISO 27001, and regulatory examinations.",
+      summary:
+        "Pre-audit preparation checklist covering evidence collection, control documentation, and stakeholder preparation for SOC 2, ISO 27001, and regulatory examinations.",
       tags: ["audit", "readiness", "soc-2", "iso-27001", "evidence", "preparation"],
       isFeatured: false,
       isPublished: true,
@@ -1975,7 +2011,8 @@ Halogate's audit readiness module provides automated evidence collection, integr
       slug: "risk-assessment-methodology-web3",
       category: "Assessments",
       subcategory: "Risk Assessment",
-      summary: "A structured risk assessment methodology for Web3 organizations covering privacy risks, smart contract risks, and operational risks within a unified framework.",
+      summary:
+        "A structured risk assessment methodology for Web3 organizations covering privacy risks, smart contract risks, and operational risks within a unified framework.",
       tags: ["risk-assessment", "methodology", "web3", "privacy-risk", "smart-contract-risk"],
       isFeatured: false,
       isPublished: true,
@@ -2066,7 +2103,8 @@ Halogate's risk assessment module provides guided assessment workflows, automate
       slug: "platform-integration-guide",
       category: "Integrations",
       subcategory: "Setup",
-      summary: "How to connect Halogate with your existing technology stack, including identity providers, cloud platforms, security tools, and blockchain infrastructure.",
+      summary:
+        "How to connect Halogate with your existing technology stack, including identity providers, cloud platforms, security tools, and blockchain infrastructure.",
       tags: ["integrations", "api", "sso", "connectors", "automation"],
       isFeatured: false,
       isPublished: true,
@@ -2158,7 +2196,8 @@ Contact your account representative for API key provisioning and custom integrat
       slug: "data-retention-policies",
       category: "Data Management",
       subcategory: "Retention",
-      summary: "How to establish and enforce data retention policies that satisfy regulatory requirements while addressing the unique challenges of blockchain data permanence.",
+      summary:
+        "How to establish and enforce data retention policies that satisfy regulatory requirements while addressing the unique challenges of blockchain data permanence.",
       tags: ["retention", "data-lifecycle", "gdpr", "storage-limitation", "deletion"],
       isFeatured: false,
       isPublished: true,
@@ -2237,7 +2276,8 @@ Halogate automates retention policy enforcement:
       slug: "cross-border-data-transfers",
       category: "Privacy Operations",
       subcategory: "International Transfers",
-      summary: "Navigating cross-border data transfer requirements under GDPR Chapter V, including Standard Contractual Clauses, Transfer Impact Assessments, and blockchain-specific considerations.",
+      summary:
+        "Navigating cross-border data transfer requirements under GDPR Chapter V, including Standard Contractual Clauses, Transfer Impact Assessments, and blockchain-specific considerations.",
       tags: ["cross-border", "data-transfers", "sccs", "gdpr", "international", "adequacy"],
       isFeatured: false,
       isPublished: true,
@@ -2321,7 +2361,8 @@ Automated data flow mapping reduces the risk of undocumented transfers and ensur
       slug: "zero-knowledge-proofs-privacy",
       category: "Blockchain & Web3",
       subcategory: "Privacy Technology",
-      summary: "How zero-knowledge proofs can be used to achieve privacy compliance objectives in blockchain environments, including KYC verification, age verification, and proof of reserves.",
+      summary:
+        "How zero-knowledge proofs can be used to achieve privacy compliance objectives in blockchain environments, including KYC verification, age verification, and proof of reserves.",
       tags: ["zkp", "zero-knowledge", "privacy", "blockchain", "verification", "cryptography"],
       isFeatured: false,
       isPublished: true,
@@ -2405,7 +2446,8 @@ Halogate's compliance framework accounts for ZKP-based architectures in data flo
       slug: "multi-chain-compliance-strategy",
       category: "Blockchain & Web3",
       subcategory: "Multi-Chain",
-      summary: "Developing a compliance strategy that spans multiple blockchain networks, addressing varying regulatory requirements, data flow complexities, and evidence collection challenges.",
+      summary:
+        "Developing a compliance strategy that spans multiple blockchain networks, addressing varying regulatory requirements, data flow complexities, and evidence collection challenges.",
       tags: ["multi-chain", "cross-chain", "compliance", "blockchain", "strategy"],
       isFeatured: false,
       isPublished: true,
@@ -2504,7 +2546,8 @@ A well-documented multi-chain strategy demonstrates to auditors and regulators t
       slug: "encryption-key-management",
       category: "Security",
       subcategory: "Cryptography",
-      summary: "Comprehensive guide to encryption standards and key management practices for Web3 organizations, covering both traditional data encryption and blockchain-specific key management.",
+      summary:
+        "Comprehensive guide to encryption standards and key management practices for Web3 organizations, covering both traditional data encryption and blockchain-specific key management.",
       tags: ["encryption", "key-management", "cryptography", "security", "hsm", "aes"],
       isFeatured: false,
       isPublished: true,
@@ -2589,7 +2632,8 @@ Halogate integrates with cloud KMS providers and HSM infrastructure to manage cr
       slug: "access-control-identity-management",
       category: "Security",
       subcategory: "Access Management",
-      summary: "Implementing robust access control and identity management for your privacy compliance platform, including role-based access, least privilege, and privileged access management.",
+      summary:
+        "Implementing robust access control and identity management for your privacy compliance platform, including role-based access, least privilege, and privileged access management.",
       tags: ["access-control", "rbac", "identity", "least-privilege", "pam", "security"],
       isFeatured: false,
       isPublished: true,
@@ -2684,7 +2728,8 @@ Audit logs are tamper-protected and retained for the duration required by applic
       slug: "us-state-privacy-regulations",
       category: "Compliance Frameworks",
       subcategory: "US State Privacy",
-      summary: "Overview of the evolving US state privacy law landscape, including CCPA/CPRA, Virginia VCDPA, Colorado CPA, Connecticut CTDPA, and emerging state regulations relevant to Web3.",
+      summary:
+        "Overview of the evolving US state privacy law landscape, including CCPA/CPRA, Virginia VCDPA, Colorado CPA, Connecticut CTDPA, and emerging state regulations relevant to Web3.",
       tags: ["us-privacy", "state-laws", "ccpa", "vcdpa", "colorado", "connecticut"],
       isFeatured: false,
       isPublished: true,
@@ -2758,7 +2803,8 @@ Halogate's multi-jurisdictional compliance engine automatically maps your obliga
       slug: "policy-management-lifecycle",
       category: "Platform Features",
       subcategory: "Policies",
-      summary: "Managing the complete lifecycle of privacy and security policies in Halogate, from drafting through approval, publication, review, and retirement.",
+      summary:
+        "Managing the complete lifecycle of privacy and security policies in Halogate, from drafting through approval, publication, review, and retirement.",
       tags: ["policies", "governance", "lifecycle", "approval", "review", "documentation"],
       isFeatured: false,
       isPublished: true,
@@ -2848,7 +2894,8 @@ This mapping ensures that your policy framework comprehensively addresses all ap
       slug: "evidence-collection-management",
       category: "Platform Features",
       subcategory: "Evidence",
-      summary: "How to systematically collect, organize, and manage compliance evidence in Halogate for audit readiness and regulatory examination preparation.",
+      summary:
+        "How to systematically collect, organize, and manage compliance evidence in Halogate for audit readiness and regulatory examination preparation.",
       tags: ["evidence", "audit", "collection", "integrity", "management", "blockchain-anchoring"],
       isFeatured: false,
       isPublished: true,
@@ -2942,7 +2989,8 @@ Halogate's evidence management system provides centralized storage, automated co
       slug: "dashboard-navigation-scoring",
       category: "Platform Features",
       subcategory: "Dashboard",
-      summary: "Understanding the Halogate compliance dashboard, including how compliance scores are calculated, how to interpret risk indicators, and how to prioritize remediation activities.",
+      summary:
+        "Understanding the Halogate compliance dashboard, including how compliance scores are calculated, how to interpret risk indicators, and how to prioritize remediation activities.",
       tags: ["dashboard", "compliance-score", "navigation", "kpis", "metrics"],
       isFeatured: false,
       isPublished: true,
@@ -3040,7 +3088,8 @@ Halogate generates prioritized remediation recommendations based on the impact e
       slug: "regulatory-calendar-deadlines",
       category: "Platform Features",
       subcategory: "Compliance Management",
-      summary: "How to use Halogate's regulatory calendar to track filing deadlines, policy review dates, training renewal dates, and regulatory change notifications.",
+      summary:
+        "How to use Halogate's regulatory calendar to track filing deadlines, policy review dates, training renewal dates, and regulatory change notifications.",
       tags: ["calendar", "deadlines", "regulatory", "reminders", "scheduling"],
       isFeatured: false,
       isPublished: true,
@@ -3127,7 +3176,8 @@ Maintaining a centralized compliance calendar demonstrates to auditors and regul
       slug: "wallet-address-management-privacy",
       category: "Blockchain & Web3",
       subcategory: "Wallet Management",
-      summary: "Best practices for managing wallet addresses as personal data, including pseudonymity analysis, address clustering risks, and privacy-preserving wallet architectures.",
+      summary:
+        "Best practices for managing wallet addresses as personal data, including pseudonymity analysis, address clustering risks, and privacy-preserving wallet architectures.",
       tags: ["wallet", "address", "pseudonymity", "privacy", "blockchain", "personal-data"],
       isFeatured: false,
       isPublished: true,
@@ -3203,7 +3253,8 @@ Halogate treats wallet addresses as pseudonymous personal data by default, apply
       slug: "defi-protocol-privacy-compliance",
       category: "Blockchain & Web3",
       subcategory: "DeFi",
-      summary: "Privacy compliance challenges and solutions for DeFi protocols, including controller/processor determination, consent mechanisms, and data minimization in smart contract design.",
+      summary:
+        "Privacy compliance challenges and solutions for DeFi protocols, including controller/processor determination, consent mechanisms, and data minimization in smart contract design.",
       tags: ["defi", "protocol", "privacy", "smart-contracts", "compliance", "decentralization"],
       isFeatured: false,
       isPublished: true,
@@ -3293,7 +3344,8 @@ Halogate helps DeFi protocol teams document their controller analysis, implement
       slug: "nft-digital-asset-privacy",
       category: "Blockchain & Web3",
       subcategory: "NFTs",
-      summary: "Privacy compliance considerations for NFT platforms and digital asset marketplaces, including metadata privacy, creator identity protection, and collector data management.",
+      summary:
+        "Privacy compliance considerations for NFT platforms and digital asset marketplaces, including metadata privacy, creator identity protection, and collector data management.",
       tags: ["nft", "digital-assets", "marketplace", "metadata", "privacy", "creator"],
       isFeatured: false,
       isPublished: true,
@@ -3374,7 +3426,8 @@ Halogate supports NFT platform operators with data inventory templates specific 
       slug: "airdrop-compliance-privacy",
       category: "Blockchain & Web3",
       subcategory: "Token Distribution",
-      summary: "How to conduct token airdrops in compliance with privacy regulations, including data collection minimization, consent requirements, and sanctions screening obligations.",
+      summary:
+        "How to conduct token airdrops in compliance with privacy regulations, including data collection minimization, consent requirements, and sanctions screening obligations.",
       tags: ["airdrop", "token-distribution", "compliance", "sanctions", "kyc", "privacy"],
       isFeatured: false,
       isPublished: true,
@@ -3455,7 +3508,8 @@ Halogate provides airdrop compliance workflows including:
       slug: "security-monitoring-threat-detection",
       category: "Security",
       subcategory: "Monitoring",
-      summary: "Implementing continuous security monitoring and threat detection for Web3 organizations, covering both on-chain and off-chain monitoring strategies.",
+      summary:
+        "Implementing continuous security monitoring and threat detection for Web3 organizations, covering both on-chain and off-chain monitoring strategies.",
       tags: ["monitoring", "threat-detection", "security", "siem", "on-chain", "alerting"],
       isFeatured: false,
       isPublished: true,
@@ -3544,7 +3598,8 @@ Halogate integrates with security monitoring tools to:
       slug: "business-continuity-disaster-recovery",
       category: "Security",
       subcategory: "Resilience",
-      summary: "Developing business continuity and disaster recovery plans for Web3 organizations, addressing both traditional IT and blockchain-specific recovery scenarios.",
+      summary:
+        "Developing business continuity and disaster recovery plans for Web3 organizations, addressing both traditional IT and blockchain-specific recovery scenarios.",
       tags: ["business-continuity", "disaster-recovery", "bcdr", "resilience", "dora"],
       isFeatured: false,
       isPublished: true,
@@ -3634,7 +3689,8 @@ Halogate tracks business continuity documentation, testing schedules, and recove
       slug: "privacy-by-design-default",
       category: "Privacy Operations",
       subcategory: "Privacy Engineering",
-      summary: "Implementing GDPR Article 25 privacy by design and by default principles in Web3 product development, from smart contract design through frontend implementation.",
+      summary:
+        "Implementing GDPR Article 25 privacy by design and by default principles in Web3 product development, from smart contract design through frontend implementation.",
       tags: ["privacy-by-design", "gdpr", "article-25", "engineering", "architecture"],
       isFeatured: false,
       isPublished: true,
@@ -3735,7 +3791,8 @@ Halogate's privacy-by-design assessment tools evaluate your architecture against
       slug: "compliance-hub-overview",
       category: "Platform Features",
       subcategory: "Compliance Hub",
-      summary: "Navigating Halogate's Compliance Hub for a unified view of your compliance posture across all active regulatory frameworks with actionable gap analysis.",
+      summary:
+        "Navigating Halogate's Compliance Hub for a unified view of your compliance posture across all active regulatory frameworks with actionable gap analysis.",
       tags: ["compliance-hub", "frameworks", "gap-analysis", "controls", "unified-view"],
       isFeatured: false,
       isPublished: true,
@@ -3831,7 +3888,8 @@ The Compliance Hub transforms compliance from a reactive, framework-by-framework
       slug: "records-of-processing-activities",
       category: "Privacy Operations",
       subcategory: "ROPA",
-      summary: "Creating and maintaining Records of Processing Activities under GDPR Article 30, with specific guidance for blockchain data processing documentation.",
+      summary:
+        "Creating and maintaining Records of Processing Activities under GDPR Article 30, with specific guidance for blockchain data processing documentation.",
       tags: ["ropa", "gdpr", "article-30", "processing-activities", "documentation"],
       isFeatured: false,
       isPublished: true,
@@ -3926,7 +3984,8 @@ ROPA is a living document that must be updated whenever processing activities ch
       slug: "security-awareness-blockchain-teams",
       category: "Training",
       subcategory: "Security Awareness",
-      summary: "Essential security awareness topics for blockchain development teams, covering social engineering threats, key management hygiene, and secure development practices.",
+      summary:
+        "Essential security awareness topics for blockchain development teams, covering social engineering threats, key management hygiene, and secure development practices.",
       tags: ["security-awareness", "training", "blockchain", "social-engineering", "development"],
       isFeatured: false,
       isPublished: true,
@@ -4014,7 +4073,8 @@ Halogate's training module includes blockchain-specific security awareness cours
       slug: "cookie-consent-web3-frontends",
       category: "Privacy Operations",
       subcategory: "Cookie Consent",
-      summary: "Implementing ePrivacy-compliant cookie consent for dApp frontends, balancing regulatory requirements with Web3 user experience expectations.",
+      summary:
+        "Implementing ePrivacy-compliant cookie consent for dApp frontends, balancing regulatory requirements with Web3 user experience expectations.",
       tags: ["cookies", "consent", "eprivacy", "frontend", "dapp", "tracking"],
       isFeatured: false,
       isPublished: true,
@@ -4103,7 +4163,8 @@ The consent management component integrates with Halogate's broader consent dash
       slug: "getting-started-settings",
       category: "Getting Started",
       subcategory: "Configuration",
-      summary: "Complete guide to configuring your Halogate platform settings, including organization profile, team management, notification preferences, and integration setup.",
+      summary:
+        "Complete guide to configuring your Halogate platform settings, including organization profile, team management, notification preferences, and integration setup.",
       tags: ["settings", "configuration", "setup", "organization", "preferences"],
       isFeatured: false,
       isPublished: true,
@@ -4191,7 +4252,8 @@ Halogate supports data export for:
       slug: "quick-start-first-30-days",
       category: "Getting Started",
       subcategory: "Quick Start",
-      summary: "A structured 30-day plan to establish the foundation of your privacy compliance program using Halogate, with weekly milestones and actionable deliverables.",
+      summary:
+        "A structured 30-day plan to establish the foundation of your privacy compliance program using Halogate, with weekly milestones and actionable deliverables.",
       tags: ["quickstart", "30-day-plan", "onboarding", "milestones", "getting-started"],
       isFeatured: true,
       isPublished: true,
@@ -4296,7 +4358,8 @@ After completing the 30-day foundation, focus on:
       slug: "understanding-subscription-tiers",
       category: "Getting Started",
       subcategory: "Plans",
-      summary: "Overview of Halogate subscription tiers, including feature availability, seat limits, role access, and integration connectors available at each level.",
+      summary:
+        "Overview of Halogate subscription tiers, including feature availability, seat limits, role access, and integration connectors available at each level.",
       tags: ["pricing", "tiers", "subscription", "features", "plans"],
       isFeatured: false,
       isPublished: true,
@@ -4385,8 +4448,18 @@ Contact your account representative to discuss which tier best fits your organiz
       slug: "ai-trust-governance-dashboard",
       category: "AI Governance",
       subcategory: "Trust Dashboard",
-      summary: "Complete guide to using Halogate's AI Trust & Governance Dashboard for monitoring AI agent risk, compliance control coverage, and organizational trust scores across ISO 42001, EU AI Act, SOC 2, and other frameworks.",
-      tags: ["ai governance", "trust score", "iso 42001", "eu ai act", "ai agents", "risk assessment", "control mapping", "guardrails"],
+      summary:
+        "Complete guide to using Halogate's AI Trust & Governance Dashboard for monitoring AI agent risk, compliance control coverage, and organizational trust scores across ISO 42001, EU AI Act, SOC 2, and other frameworks.",
+      tags: [
+        "ai governance",
+        "trust score",
+        "iso 42001",
+        "eu ai act",
+        "ai agents",
+        "risk assessment",
+        "control mapping",
+        "guardrails",
+      ],
       isFeatured: true,
       isPublished: true,
       content: `# AI Trust & Governance Dashboard
@@ -4512,8 +4585,16 @@ Audit events are generated automatically when governance actions are performed. 
       slug: "iso-42001-ai-management-system",
       category: "AI Governance",
       subcategory: "Standards",
-      summary: "Guide to implementing ISO 42001 AI Management System controls within Halogate, covering responsible AI development, risk management, and continuous improvement for organizations deploying AI systems.",
-      tags: ["iso 42001", "ai management system", "responsible ai", "ai risk", "certification", "controls"],
+      summary:
+        "Guide to implementing ISO 42001 AI Management System controls within Halogate, covering responsible AI development, risk management, and continuous improvement for organizations deploying AI systems.",
+      tags: [
+        "iso 42001",
+        "ai management system",
+        "responsible ai",
+        "ai risk",
+        "certification",
+        "controls",
+      ],
       isFeatured: false,
       isPublished: true,
       content: `# ISO 42001 AI Management System Implementation
@@ -4580,8 +4661,17 @@ Halogate's evidence collection, blockchain anchoring, and audit trail features p
       slug: "eu-ai-act-compliance-web3",
       category: "AI Governance",
       subcategory: "Regulations",
-      summary: "Practical guide to EU AI Act compliance for Web3 and blockchain organizations, covering risk classification, conformity assessments, transparency obligations, and how Halogate automates compliance workflows.",
-      tags: ["eu ai act", "regulation", "risk classification", "conformity assessment", "transparency", "web3", "blockchain"],
+      summary:
+        "Practical guide to EU AI Act compliance for Web3 and blockchain organizations, covering risk classification, conformity assessments, transparency obligations, and how Halogate automates compliance workflows.",
+      tags: [
+        "eu ai act",
+        "regulation",
+        "risk classification",
+        "conformity assessment",
+        "transparency",
+        "web3",
+        "blockchain",
+      ],
       isFeatured: false,
       isPublished: true,
       content: `# EU AI Act Compliance for Web3 Organizations
@@ -4665,10 +4755,14 @@ function getHelpPanels() {
     {
       pageKey: "dashboard",
       title: "Compliance Dashboard",
-      overview: "The Dashboard provides a real-time, consolidated view of your organization's privacy compliance posture across all active regulatory frameworks. It displays your overall compliance score, framework-specific metrics, risk indicators, and key operational statistics to help you prioritize actions.",
-      whyItMatters: "Your compliance dashboard is the single source of truth for your privacy program's health. Executives, auditors, and regulators expect organizations to demonstrate continuous awareness of their compliance posture. A well-maintained dashboard reduces audit preparation time by up to 60% and enables proactive risk management rather than reactive scrambling. It also provides the metrics needed for board-level reporting on privacy program effectiveness.",
-      howToUse: "1. Review the overall compliance score at the top of the dashboard — this weighted average reflects control implementation, evidence currency, policy status, training completion, and DSAR timeliness.\n2. Check framework-specific scores (GDPR, MiCA, DORA, ISO 27001, SOC 2) for detailed compliance breakdowns per regulation.\n3. Examine the risk heat map to identify critical gaps (red) requiring immediate attention and high-risk areas (orange) needing action within 30 days.\n4. Monitor key metrics including open DSARs, active incidents, overdue training, and upcoming policy review deadlines.\n5. Click on any metric or score to drill down into detailed views with specific action items and remediation recommendations.",
-      bestPractices: "Review the dashboard at least daily to stay informed of compliance status changes and emerging issues. Address critical (red) items in the risk heat map within 48 hours to maintain regulatory readiness. Use the compliance score trend line to demonstrate program improvement in board reports and regulatory submissions. Set up automated weekly summary reports to distribute key metrics to stakeholders without requiring them to log in. Customize your dashboard widgets to prioritize the metrics most relevant to your current audit cycle or regulatory focus.",
+      overview:
+        "The Dashboard provides a real-time, consolidated view of your organization's privacy compliance posture across all active regulatory frameworks. It displays your overall compliance score, framework-specific metrics, risk indicators, and key operational statistics to help you prioritize actions.",
+      whyItMatters:
+        "Your compliance dashboard is the single source of truth for your privacy program's health. Executives, auditors, and regulators expect organizations to demonstrate continuous awareness of their compliance posture. A well-maintained dashboard reduces audit preparation time by up to 60% and enables proactive risk management rather than reactive scrambling. It also provides the metrics needed for board-level reporting on privacy program effectiveness.",
+      howToUse:
+        "1. Review the overall compliance score at the top of the dashboard — this weighted average reflects control implementation, evidence currency, policy status, training completion, and DSAR timeliness.\n2. Check framework-specific scores (GDPR, MiCA, DORA, ISO 27001, SOC 2) for detailed compliance breakdowns per regulation.\n3. Examine the risk heat map to identify critical gaps (red) requiring immediate attention and high-risk areas (orange) needing action within 30 days.\n4. Monitor key metrics including open DSARs, active incidents, overdue training, and upcoming policy review deadlines.\n5. Click on any metric or score to drill down into detailed views with specific action items and remediation recommendations.",
+      bestPractices:
+        "Review the dashboard at least daily to stay informed of compliance status changes and emerging issues. Address critical (red) items in the risk heat map within 48 hours to maintain regulatory readiness. Use the compliance score trend line to demonstrate program improvement in board reports and regulatory submissions. Set up automated weekly summary reports to distribute key metrics to stakeholders without requiring them to log in. Customize your dashboard widgets to prioritize the metrics most relevant to your current audit cycle or regulatory focus.",
       relatedLinks: [
         { title: "Compliance Hub", url: "/compliance-hub" },
         { title: "Reports", url: "/reports" },
@@ -4679,10 +4773,14 @@ function getHelpPanels() {
     {
       pageKey: "dsar",
       title: "DSAR Management",
-      overview: "The DSAR Management module handles the complete lifecycle of Data Subject Access Requests, from intake and identity verification through data discovery, response preparation, review, and delivery. It supports access, erasure, portability, and rectification requests under GDPR, CCPA, and other privacy regulations.",
-      whyItMatters: "Regulatory deadlines for DSARs are non-negotiable — GDPR requires response within 30 days, CCPA within 45 days. Failure to respond on time can result in supervisory authority complaints, enforcement actions, and significant fines (up to 4% of global annual turnover under GDPR). For blockchain companies, DSARs are particularly complex because of on-chain data immutability, making automated workflows essential. Efficient DSAR processing also demonstrates operational maturity to auditors and regulators.",
-      howToUse: "1. Configure intake channels in Settings — enable the self-service privacy portal for your website and set up email routing for DSAR submissions.\n2. When a request arrives, verify the data subject's identity using the built-in verification workflow (email verification, knowledge-based questions, or wallet signature verification for Web3 users).\n3. Classify the request by type (access, erasure, portability, rectification) and jurisdiction — Halogate automatically determines the applicable deadline.\n4. Initiate data discovery to locate all personal data associated with the data subject across your configured data sources, including on-chain references.\n5. Review the compiled response, apply any exemptions with documented justification, and approve for delivery.\n6. Deliver the response through the data subject's preferred channel and generate the audit trail documentation.",
-      bestPractices: "Set up escalation alerts at 7, 3, and 1 day(s) before DSAR deadlines to prevent overdue responses. Use the identity verification workflow consistently to prevent unauthorized data disclosure. Document all exemptions thoroughly — regulators will ask for justification. For erasure requests involving on-chain data, initiate the crypto-shredding workflow early to allow time for key destruction verification. Track DSAR metrics (volume, response times, completion rates) for inclusion in your annual compliance reports.",
+      overview:
+        "The DSAR Management module handles the complete lifecycle of Data Subject Access Requests, from intake and identity verification through data discovery, response preparation, review, and delivery. It supports access, erasure, portability, and rectification requests under GDPR, CCPA, and other privacy regulations.",
+      whyItMatters:
+        "Regulatory deadlines for DSARs are non-negotiable — GDPR requires response within 30 days, CCPA within 45 days. Failure to respond on time can result in supervisory authority complaints, enforcement actions, and significant fines (up to 4% of global annual turnover under GDPR). For blockchain companies, DSARs are particularly complex because of on-chain data immutability, making automated workflows essential. Efficient DSAR processing also demonstrates operational maturity to auditors and regulators.",
+      howToUse:
+        "1. Configure intake channels in Settings — enable the self-service privacy portal for your website and set up email routing for DSAR submissions.\n2. When a request arrives, verify the data subject's identity using the built-in verification workflow (email verification, knowledge-based questions, or wallet signature verification for Web3 users).\n3. Classify the request by type (access, erasure, portability, rectification) and jurisdiction — Halogate automatically determines the applicable deadline.\n4. Initiate data discovery to locate all personal data associated with the data subject across your configured data sources, including on-chain references.\n5. Review the compiled response, apply any exemptions with documented justification, and approve for delivery.\n6. Deliver the response through the data subject's preferred channel and generate the audit trail documentation.",
+      bestPractices:
+        "Set up escalation alerts at 7, 3, and 1 day(s) before DSAR deadlines to prevent overdue responses. Use the identity verification workflow consistently to prevent unauthorized data disclosure. Document all exemptions thoroughly — regulators will ask for justification. For erasure requests involving on-chain data, initiate the crypto-shredding workflow early to allow time for key destruction verification. Track DSAR metrics (volume, response times, completion rates) for inclusion in your annual compliance reports.",
       relatedLinks: [
         { title: "Data Inventory", url: "/data-inventory" },
         { title: "Consent Management", url: "/consent" },
@@ -4693,10 +4791,14 @@ function getHelpPanels() {
     {
       pageKey: "policies",
       title: "Policy Management",
-      overview: "The Policy Management module provides end-to-end lifecycle management for your privacy and security policies, from AI-assisted drafting through review, approval, publication, and periodic review. It includes a comprehensive template library with blockchain-specific clauses and cross-framework compliance mapping.",
-      whyItMatters: "Policies are the documented foundation of your compliance program. Auditors, regulators, and certification bodies evaluate your policies as evidence of governance commitment. Outdated or missing policies are among the most common audit findings and can delay certification timelines by months. Well-maintained policies also provide legal protection by demonstrating that your organization has established and communicated its data protection obligations. For Web3 companies, policies addressing on-chain data handling and crypto-shredding are increasingly scrutinized.",
-      howToUse: "1. Browse the template library to find policy templates aligned to your active frameworks (GDPR, MiCA, DORA, ISO 27001, SOC 2).\n2. Use the AI-assisted drafting feature to generate initial policy content based on your organization profile and regulatory requirements.\n3. Customize the generated policy to reflect your specific operations, blockchain activities, and organizational structure.\n4. Submit the draft for review by assigning reviewers and setting review deadlines.\n5. After review, route the policy through the approval workflow (configurable approval chains based on your governance structure).\n6. Publish approved policies — they are automatically distributed to affected staff with read acknowledgment tracking.",
-      bestPractices: "Schedule annual policy reviews in the compliance calendar and assign review owners for each policy. Include blockchain-specific clauses in every relevant policy (data retention, incident response, access control) to address on-chain data handling. Use version control to track all policy changes with change reasons documented. Require read acknowledgment from all staff for published policies and track completion for audit evidence. Map every policy to specific regulatory requirements to demonstrate comprehensive coverage during audits.",
+      overview:
+        "The Policy Management module provides end-to-end lifecycle management for your privacy and security policies, from AI-assisted drafting through review, approval, publication, and periodic review. It includes a comprehensive template library with blockchain-specific clauses and cross-framework compliance mapping.",
+      whyItMatters:
+        "Policies are the documented foundation of your compliance program. Auditors, regulators, and certification bodies evaluate your policies as evidence of governance commitment. Outdated or missing policies are among the most common audit findings and can delay certification timelines by months. Well-maintained policies also provide legal protection by demonstrating that your organization has established and communicated its data protection obligations. For Web3 companies, policies addressing on-chain data handling and crypto-shredding are increasingly scrutinized.",
+      howToUse:
+        "1. Browse the template library to find policy templates aligned to your active frameworks (GDPR, MiCA, DORA, ISO 27001, SOC 2).\n2. Use the AI-assisted drafting feature to generate initial policy content based on your organization profile and regulatory requirements.\n3. Customize the generated policy to reflect your specific operations, blockchain activities, and organizational structure.\n4. Submit the draft for review by assigning reviewers and setting review deadlines.\n5. After review, route the policy through the approval workflow (configurable approval chains based on your governance structure).\n6. Publish approved policies — they are automatically distributed to affected staff with read acknowledgment tracking.",
+      bestPractices:
+        "Schedule annual policy reviews in the compliance calendar and assign review owners for each policy. Include blockchain-specific clauses in every relevant policy (data retention, incident response, access control) to address on-chain data handling. Use version control to track all policy changes with change reasons documented. Require read acknowledgment from all staff for published policies and track completion for audit evidence. Map every policy to specific regulatory requirements to demonstrate comprehensive coverage during audits.",
       relatedLinks: [
         { title: "Compliance Hub", url: "/compliance-hub" },
         { title: "Training", url: "/training" },
@@ -4707,10 +4809,14 @@ function getHelpPanels() {
     {
       pageKey: "training",
       title: "Training Management",
-      overview: "The Training module manages your organization's privacy awareness program, including course assignment, progress tracking, assessment scoring, and compliance certification. It supports general awareness training, role-specific modules, and incident-triggered refresher courses.",
-      whyItMatters: "GDPR Article 39(1)(b) assigns the DPO responsibility for staff training, and virtually every compliance framework requires evidence of security awareness programs. Training completion records are among the most frequently requested audit evidence items during SOC 2 and ISO 27001 examinations. Beyond compliance, effective training reduces the likelihood of privacy incidents caused by human error — the leading cause of data breaches. For blockchain teams, specialized training on key management and social engineering is particularly critical.",
-      howToUse: "1. Assign general privacy awareness training to all employees from the training course library.\n2. Set completion deadlines — typically 30 days for new hires and annual renewal for existing staff.\n3. Assign role-specific training modules to specialized staff (engineering, support, legal, compliance).\n4. Monitor completion progress through the training dashboard, which shows completion rates by department and individual.\n5. Review assessment scores to identify knowledge gaps that may require additional attention.\n6. Generate training compliance reports for audit evidence and management review.",
-      bestPractices: "Make training assignment part of your onboarding process so new hires complete awareness training within their first 30 days. Use the training dashboard to identify departments with low completion rates and follow up with department managers. Schedule annual refresher training for all staff and track completion against the compliance calendar deadline. After any privacy incident, assign incident-specific refresher training to the affected team. Include blockchain-specific security awareness topics (phishing for seed phrases, address poisoning, social engineering) in your training program.",
+      overview:
+        "The Training module manages your organization's privacy awareness program, including course assignment, progress tracking, assessment scoring, and compliance certification. It supports general awareness training, role-specific modules, and incident-triggered refresher courses.",
+      whyItMatters:
+        "GDPR Article 39(1)(b) assigns the DPO responsibility for staff training, and virtually every compliance framework requires evidence of security awareness programs. Training completion records are among the most frequently requested audit evidence items during SOC 2 and ISO 27001 examinations. Beyond compliance, effective training reduces the likelihood of privacy incidents caused by human error — the leading cause of data breaches. For blockchain teams, specialized training on key management and social engineering is particularly critical.",
+      howToUse:
+        "1. Assign general privacy awareness training to all employees from the training course library.\n2. Set completion deadlines — typically 30 days for new hires and annual renewal for existing staff.\n3. Assign role-specific training modules to specialized staff (engineering, support, legal, compliance).\n4. Monitor completion progress through the training dashboard, which shows completion rates by department and individual.\n5. Review assessment scores to identify knowledge gaps that may require additional attention.\n6. Generate training compliance reports for audit evidence and management review.",
+      bestPractices:
+        "Make training assignment part of your onboarding process so new hires complete awareness training within their first 30 days. Use the training dashboard to identify departments with low completion rates and follow up with department managers. Schedule annual refresher training for all staff and track completion against the compliance calendar deadline. After any privacy incident, assign incident-specific refresher training to the affected team. Include blockchain-specific security awareness topics (phishing for seed phrases, address poisoning, social engineering) in your training program.",
       relatedLinks: [
         { title: "Dashboard", url: "/dashboard" },
         { title: "Policies", url: "/policies" },
@@ -4721,10 +4827,14 @@ function getHelpPanels() {
     {
       pageKey: "data_inventory",
       title: "Data Inventory",
-      overview: "The Data Inventory is your Records of Processing Activities (ROPA) under GDPR Article 30. It catalogs all personal data processing activities, data categories, data subjects, storage locations, legal bases, retention periods, and cross-border transfers in a structured, searchable format.",
-      whyItMatters: "The data inventory is the foundation of your entire privacy program — every other compliance activity depends on knowing what data you process, where it is stored, and why. It is typically the first document a supervisory authority requests during an examination. An incomplete or inaccurate data inventory undermines your DSAR responses, DPIAs, and compliance scoring. For Web3 companies, the data inventory must distinguish between on-chain and off-chain data storage, which affects deletion capabilities and cross-border transfer analysis.",
-      howToUse: "1. Start by listing your most critical processing activities (user registration, KYC verification, transaction processing).\n2. For each activity, document the data categories collected (names, emails, wallet addresses, government IDs).\n3. Specify storage locations (database, on-chain, IPFS, third-party services) and classify data sensitivity.\n4. Assign a legal basis for each processing activity under GDPR (consent, contract, legal obligation, legitimate interest).\n5. Set retention periods for each data category, including deletion methods (database deletion, crypto-shredding for on-chain references).\n6. Map data flows including internal transfers, external sharing, and cross-border movements.",
-      bestPractices: "Update the data inventory whenever you introduce new processing activities, systems, or data categories. Schedule quarterly reviews of existing entries to ensure accuracy. Tag on-chain data elements explicitly so the platform correctly identifies crypto-shredding requirements for erasure requests. Use the data flow mapping tool to visualize cross-border transfers and identify where Standard Contractual Clauses may be needed. Link data inventory entries to DPIAs, policies, and controls for comprehensive compliance traceability.",
+      overview:
+        "The Data Inventory is your Records of Processing Activities (ROPA) under GDPR Article 30. It catalogs all personal data processing activities, data categories, data subjects, storage locations, legal bases, retention periods, and cross-border transfers in a structured, searchable format.",
+      whyItMatters:
+        "The data inventory is the foundation of your entire privacy program — every other compliance activity depends on knowing what data you process, where it is stored, and why. It is typically the first document a supervisory authority requests during an examination. An incomplete or inaccurate data inventory undermines your DSAR responses, DPIAs, and compliance scoring. For Web3 companies, the data inventory must distinguish between on-chain and off-chain data storage, which affects deletion capabilities and cross-border transfer analysis.",
+      howToUse:
+        "1. Start by listing your most critical processing activities (user registration, KYC verification, transaction processing).\n2. For each activity, document the data categories collected (names, emails, wallet addresses, government IDs).\n3. Specify storage locations (database, on-chain, IPFS, third-party services) and classify data sensitivity.\n4. Assign a legal basis for each processing activity under GDPR (consent, contract, legal obligation, legitimate interest).\n5. Set retention periods for each data category, including deletion methods (database deletion, crypto-shredding for on-chain references).\n6. Map data flows including internal transfers, external sharing, and cross-border movements.",
+      bestPractices:
+        "Update the data inventory whenever you introduce new processing activities, systems, or data categories. Schedule quarterly reviews of existing entries to ensure accuracy. Tag on-chain data elements explicitly so the platform correctly identifies crypto-shredding requirements for erasure requests. Use the data flow mapping tool to visualize cross-border transfers and identify where Standard Contractual Clauses may be needed. Link data inventory entries to DPIAs, policies, and controls for comprehensive compliance traceability.",
       relatedLinks: [
         { title: "DSAR Management", url: "/dsar" },
         { title: "Assessments", url: "/assessments" },
@@ -4735,10 +4845,14 @@ function getHelpPanels() {
     {
       pageKey: "evidence",
       title: "Evidence Collection",
-      overview: "The Evidence module manages the collection, organization, integrity verification, and framework mapping of compliance evidence. It supports automated collection through integrations, manual evidence uploads, blockchain hash anchoring for tamper-proof integrity, and audit-ready evidence packaging.",
-      whyItMatters: "Evidence is what proves your controls are implemented and operating effectively. Without current, verifiable evidence, your compliance scores are theoretical rather than demonstrable. SOC 2 Type II audits specifically evaluate evidence over a 6-12 month observation period, and stale or missing evidence is the most common reason for audit delays or qualified opinions. Blockchain-anchored evidence provides an additional layer of assurance that auditors and regulators increasingly value, as it independently proves evidence integrity without relying on your organization's own systems.",
-      howToUse: "1. Configure automated evidence collection by connecting integrations (cloud platforms, identity providers, security tools).\n2. Set collection schedules — daily for security logs, weekly for configurations, monthly for access reviews.\n3. Upload manual evidence items (meeting minutes, vendor assessments, physical security photos) through the evidence upload interface.\n4. Map each evidence item to one or more control requirements across your active frameworks.\n5. Enable blockchain anchoring to create tamper-proof integrity records for critical evidence items.\n6. Generate audit-ready evidence packages organized by framework, control, and time period.",
-      bestPractices: "Automate evidence collection wherever possible to reduce manual effort and ensure collection consistency. Anchor all critical evidence to the blockchain immediately after collection — the timestamp proves the evidence existed at that point. Map evidence to controls as you collect it rather than retroactively before an audit. Review evidence currency regularly and refresh stale items before they affect your compliance score. Maintain a clear evidence naming convention and metadata tagging system for efficient retrieval during audits.",
+      overview:
+        "The Evidence module manages the collection, organization, integrity verification, and framework mapping of compliance evidence. It supports automated collection through integrations, manual evidence uploads, blockchain hash anchoring for tamper-proof integrity, and audit-ready evidence packaging.",
+      whyItMatters:
+        "Evidence is what proves your controls are implemented and operating effectively. Without current, verifiable evidence, your compliance scores are theoretical rather than demonstrable. SOC 2 Type II audits specifically evaluate evidence over a 6-12 month observation period, and stale or missing evidence is the most common reason for audit delays or qualified opinions. Blockchain-anchored evidence provides an additional layer of assurance that auditors and regulators increasingly value, as it independently proves evidence integrity without relying on your organization's own systems.",
+      howToUse:
+        "1. Configure automated evidence collection by connecting integrations (cloud platforms, identity providers, security tools).\n2. Set collection schedules — daily for security logs, weekly for configurations, monthly for access reviews.\n3. Upload manual evidence items (meeting minutes, vendor assessments, physical security photos) through the evidence upload interface.\n4. Map each evidence item to one or more control requirements across your active frameworks.\n5. Enable blockchain anchoring to create tamper-proof integrity records for critical evidence items.\n6. Generate audit-ready evidence packages organized by framework, control, and time period.",
+      bestPractices:
+        "Automate evidence collection wherever possible to reduce manual effort and ensure collection consistency. Anchor all critical evidence to the blockchain immediately after collection — the timestamp proves the evidence existed at that point. Map evidence to controls as you collect it rather than retroactively before an audit. Review evidence currency regularly and refresh stale items before they affect your compliance score. Maintain a clear evidence naming convention and metadata tagging system for efficient retrieval during audits.",
       relatedLinks: [
         { title: "Blockchain Anchoring", url: "/blockchain" },
         { title: "Compliance Hub", url: "/compliance-hub" },
@@ -4749,10 +4863,14 @@ function getHelpPanels() {
     {
       pageKey: "blockchain",
       title: "Blockchain & Evidence Anchoring",
-      overview: "The Blockchain module provides evidence integrity verification through cryptographic hash anchoring, multi-chain support for evidence timestamps, and blockchain-specific compliance monitoring. It connects to Ethereum, Polygon, Base, and Sepolia testnet for evidence anchoring operations.",
-      whyItMatters: "Blockchain anchoring provides independently verifiable proof that compliance evidence has not been tampered with since collection. This exceeds the assurance level of traditional evidence management systems and demonstrates to auditors and regulators a commitment to evidence integrity that goes beyond standard requirements. For Web3 companies, blockchain anchoring also serves as a practical demonstration of your organization's technical competence with the technology you build on. Multi-chain support ensures you can choose the optimal balance of cost, speed, and assurance level for each evidence category.",
-      howToUse: "1. Navigate to Blockchain settings and select your preferred anchoring network (Sepolia for testing, Polygon for cost-effective production, Ethereum Mainnet for highest assurance).\n2. Enable automatic anchoring for evidence categories that require tamper-proof integrity verification.\n3. View the anchoring dashboard to monitor transaction status, confirmation times, and anchoring costs.\n4. Verify evidence integrity at any time by clicking the verification badge on any anchored evidence item.\n5. Export verification reports showing blockchain transaction hashes, block numbers, and timestamps for auditor review.",
-      bestPractices: "Use Sepolia testnet during initial setup and testing to avoid unnecessary costs. For production evidence anchoring, Polygon offers the best balance of cost and reliability for most organizations. Anchor critical audit evidence (access review reports, configuration snapshots, incident response logs) immediately after collection. Batch routine evidence into Merkle trees to minimize transaction costs while maintaining individual item verifiability. Include blockchain verification reports in your audit evidence packages to demonstrate evidence chain of custody.",
+      overview:
+        "The Blockchain module provides evidence integrity verification through cryptographic hash anchoring, multi-chain support for evidence timestamps, and blockchain-specific compliance monitoring. It connects to Ethereum, Polygon, Base, and Sepolia testnet for evidence anchoring operations.",
+      whyItMatters:
+        "Blockchain anchoring provides independently verifiable proof that compliance evidence has not been tampered with since collection. This exceeds the assurance level of traditional evidence management systems and demonstrates to auditors and regulators a commitment to evidence integrity that goes beyond standard requirements. For Web3 companies, blockchain anchoring also serves as a practical demonstration of your organization's technical competence with the technology you build on. Multi-chain support ensures you can choose the optimal balance of cost, speed, and assurance level for each evidence category.",
+      howToUse:
+        "1. Navigate to Blockchain settings and select your preferred anchoring network (Sepolia for testing, Polygon for cost-effective production, Ethereum Mainnet for highest assurance).\n2. Enable automatic anchoring for evidence categories that require tamper-proof integrity verification.\n3. View the anchoring dashboard to monitor transaction status, confirmation times, and anchoring costs.\n4. Verify evidence integrity at any time by clicking the verification badge on any anchored evidence item.\n5. Export verification reports showing blockchain transaction hashes, block numbers, and timestamps for auditor review.",
+      bestPractices:
+        "Use Sepolia testnet during initial setup and testing to avoid unnecessary costs. For production evidence anchoring, Polygon offers the best balance of cost and reliability for most organizations. Anchor critical audit evidence (access review reports, configuration snapshots, incident response logs) immediately after collection. Batch routine evidence into Merkle trees to minimize transaction costs while maintaining individual item verifiability. Include blockchain verification reports in your audit evidence packages to demonstrate evidence chain of custody.",
       relatedLinks: [
         { title: "Evidence Collection", url: "/evidence" },
         { title: "Audit Readiness", url: "/audit-readiness" },
@@ -4763,10 +4881,14 @@ function getHelpPanels() {
     {
       pageKey: "risk_assessment",
       title: "Risk Assessment",
-      overview: "The Risk Assessment module provides a structured methodology for identifying, analyzing, evaluating, and treating privacy and security risks. It includes Web3-specific risk templates covering smart contract vulnerabilities, key management risks, and blockchain-specific threat scenarios alongside traditional IT and privacy risks.",
-      whyItMatters: "Risk assessment is the engine that drives your entire compliance program. Without a clear understanding of your risk landscape, you cannot prioritize controls, allocate resources effectively, or demonstrate to regulators that your compliance measures are proportionate to your risk profile. GDPR Article 32 explicitly requires security measures appropriate to the risk, and ISO 27001 is fundamentally a risk-based framework. For Web3 companies, the unique risk profile (smart contract exploits, key compromise, oracle manipulation) requires specialized assessment templates that traditional risk frameworks do not cover.",
-      howToUse: "1. Begin by using Halogate's risk template library to identify potential risks across privacy, smart contract, operational, and regulatory risk categories.\n2. For each risk, assess likelihood (1-5) and impact (1-5) to calculate a risk score.\n3. Evaluate each risk against your risk tolerance — critical risks (score 20-25) require immediate action, high risks (15-19) need action within 30 days.\n4. For risks above tolerance, select a treatment strategy: mitigate (implement controls), transfer (insurance), avoid (eliminate the activity), or accept (with documented justification).\n5. Map mitigation controls to the identified risks and track implementation progress.\n6. Schedule periodic reassessment (quarterly minimum) and update risk scores based on new information.",
-      bestPractices: "Involve stakeholders from technical, legal, and compliance teams in risk identification sessions. Use Web3-specific risk templates to ensure blockchain risks are not overlooked. Document risk acceptance decisions with clear business justification signed by appropriate authority. Review and update risk assessments after every significant incident or organizational change. Track Key Risk Indicators (KRIs) for critical risks and configure threshold alerts for early warning.",
+      overview:
+        "The Risk Assessment module provides a structured methodology for identifying, analyzing, evaluating, and treating privacy and security risks. It includes Web3-specific risk templates covering smart contract vulnerabilities, key management risks, and blockchain-specific threat scenarios alongside traditional IT and privacy risks.",
+      whyItMatters:
+        "Risk assessment is the engine that drives your entire compliance program. Without a clear understanding of your risk landscape, you cannot prioritize controls, allocate resources effectively, or demonstrate to regulators that your compliance measures are proportionate to your risk profile. GDPR Article 32 explicitly requires security measures appropriate to the risk, and ISO 27001 is fundamentally a risk-based framework. For Web3 companies, the unique risk profile (smart contract exploits, key compromise, oracle manipulation) requires specialized assessment templates that traditional risk frameworks do not cover.",
+      howToUse:
+        "1. Begin by using Halogate's risk template library to identify potential risks across privacy, smart contract, operational, and regulatory risk categories.\n2. For each risk, assess likelihood (1-5) and impact (1-5) to calculate a risk score.\n3. Evaluate each risk against your risk tolerance — critical risks (score 20-25) require immediate action, high risks (15-19) need action within 30 days.\n4. For risks above tolerance, select a treatment strategy: mitigate (implement controls), transfer (insurance), avoid (eliminate the activity), or accept (with documented justification).\n5. Map mitigation controls to the identified risks and track implementation progress.\n6. Schedule periodic reassessment (quarterly minimum) and update risk scores based on new information.",
+      bestPractices:
+        "Involve stakeholders from technical, legal, and compliance teams in risk identification sessions. Use Web3-specific risk templates to ensure blockchain risks are not overlooked. Document risk acceptance decisions with clear business justification signed by appropriate authority. Review and update risk assessments after every significant incident or organizational change. Track Key Risk Indicators (KRIs) for critical risks and configure threshold alerts for early warning.",
       relatedLinks: [
         { title: "Dashboard", url: "/dashboard" },
         { title: "Compliance Hub", url: "/compliance-hub" },
@@ -4777,10 +4899,14 @@ function getHelpPanels() {
     {
       pageKey: "vendor_management",
       title: "Vendor Management",
-      overview: "The Vendor Management module enables structured assessment and ongoing monitoring of third-party vendors who process personal data or provide critical services. It covers due diligence questionnaires, risk tiering, DPA tracking, and continuous vendor risk monitoring for both traditional and Web3-specific vendors.",
-      whyItMatters: "GDPR Article 28 requires controllers to use only processors providing 'sufficient guarantees' of GDPR compliance. Third-party vendor breaches account for a significant percentage of data incidents, and regulators increasingly scrutinize vendor management programs during examinations. For Web3 companies, the vendor landscape includes unique categories (node providers, chain analytics firms, bridge operators, custody services) that require specialized assessment criteria. Strong vendor management also supports SOC 2 and ISO 27001 compliance requirements.",
-      howToUse: "1. Add vendors to the vendor registry, categorizing them by type (blockchain infrastructure, KYC/AML, custody, traditional SaaS).\n2. Assign a risk tier based on the vendor's access to personal data and criticality to operations (Critical, High, Medium, Low).\n3. Send assessment questionnaires appropriate to the vendor's risk tier — full assessments for critical vendors, standard questionnaires for medium-risk vendors.\n4. Review assessment responses, verify certifications (SOC 2, ISO 27001), and confirm Data Processing Agreements are signed and current.\n5. Set up ongoing monitoring with assessment renewal schedules and continuous risk scoring.\n6. Track vendor incidents and assess their impact on your compliance posture.",
-      bestPractices: "Classify all vendors that process personal data or provide blockchain infrastructure as at least Medium risk. Verify that DPAs include GDPR Article 28 compliant terms including sub-processor notification and audit rights. Request SOC 2 Type II or ISO 27001 certificates from critical vendors and track their expiration dates. Reassess critical vendors annually and after any reported security incident. Include bridge operators and node providers in your vendor registry — they handle transaction data that may include personal data.",
+      overview:
+        "The Vendor Management module enables structured assessment and ongoing monitoring of third-party vendors who process personal data or provide critical services. It covers due diligence questionnaires, risk tiering, DPA tracking, and continuous vendor risk monitoring for both traditional and Web3-specific vendors.",
+      whyItMatters:
+        "GDPR Article 28 requires controllers to use only processors providing 'sufficient guarantees' of GDPR compliance. Third-party vendor breaches account for a significant percentage of data incidents, and regulators increasingly scrutinize vendor management programs during examinations. For Web3 companies, the vendor landscape includes unique categories (node providers, chain analytics firms, bridge operators, custody services) that require specialized assessment criteria. Strong vendor management also supports SOC 2 and ISO 27001 compliance requirements.",
+      howToUse:
+        "1. Add vendors to the vendor registry, categorizing them by type (blockchain infrastructure, KYC/AML, custody, traditional SaaS).\n2. Assign a risk tier based on the vendor's access to personal data and criticality to operations (Critical, High, Medium, Low).\n3. Send assessment questionnaires appropriate to the vendor's risk tier — full assessments for critical vendors, standard questionnaires for medium-risk vendors.\n4. Review assessment responses, verify certifications (SOC 2, ISO 27001), and confirm Data Processing Agreements are signed and current.\n5. Set up ongoing monitoring with assessment renewal schedules and continuous risk scoring.\n6. Track vendor incidents and assess their impact on your compliance posture.",
+      bestPractices:
+        "Classify all vendors that process personal data or provide blockchain infrastructure as at least Medium risk. Verify that DPAs include GDPR Article 28 compliant terms including sub-processor notification and audit rights. Request SOC 2 Type II or ISO 27001 certificates from critical vendors and track their expiration dates. Reassess critical vendors annually and after any reported security incident. Include bridge operators and node providers in your vendor registry — they handle transaction data that may include personal data.",
       relatedLinks: [
         { title: "Data Inventory", url: "/data-inventory" },
         { title: "Compliance Hub", url: "/compliance-hub" },
@@ -4791,10 +4917,14 @@ function getHelpPanels() {
     {
       pageKey: "consent",
       title: "Consent Management",
-      overview: "The Consent Management module tracks and manages user consent across all processing activities, including wallet-based consent for Web3 interactions, cookie consent for dApp frontends, and marketing communication preferences. It provides a unified view of consent status per data subject.",
-      whyItMatters: "Under GDPR, consent must be freely given, specific, informed, and unambiguous — and controllers must be able to demonstrate that consent was obtained (Article 7). Invalid consent can undermine the legal basis for your entire processing activity, exposing your organization to enforcement action. For Web3 companies, integrating consent with wallet connection flows creates a seamless user experience while maintaining compliance. The CCPA/CPRA right to opt-out of sale/sharing also requires robust consent tracking to ensure honored preferences.",
-      howToUse: "1. Define your processing purposes in the consent configuration — each purpose should be specific and clearly described.\n2. Configure consent collection points for each user touchpoint (website registration, wallet connection, KYC submission, marketing sign-up).\n3. Enable the embeddable consent banner for your dApp frontend to handle cookie consent.\n4. For Web3 interactions, configure wallet-based consent to capture cryptographic proof of consent via wallet signatures.\n5. Monitor consent status per data subject through the consent dashboard, showing active consents, withdrawals, and preference changes.\n6. Process consent withdrawals promptly — when consent is withdrawn, cease the associated processing and initiate data deletion if consent was the sole legal basis.",
-      bestPractices: "Never bundle consent with terms of service — each processing purpose should have its own consent toggle. Record consent with as much detail as possible (timestamp, version of notice presented, method of consent). Implement withdrawal mechanisms that are at least as easy as giving consent. Regularly audit consent records to identify stale or potentially invalid consents. Integrate cookie consent with your analytics platform to ensure blocked scripts respect user preferences.",
+      overview:
+        "The Consent Management module tracks and manages user consent across all processing activities, including wallet-based consent for Web3 interactions, cookie consent for dApp frontends, and marketing communication preferences. It provides a unified view of consent status per data subject.",
+      whyItMatters:
+        "Under GDPR, consent must be freely given, specific, informed, and unambiguous — and controllers must be able to demonstrate that consent was obtained (Article 7). Invalid consent can undermine the legal basis for your entire processing activity, exposing your organization to enforcement action. For Web3 companies, integrating consent with wallet connection flows creates a seamless user experience while maintaining compliance. The CCPA/CPRA right to opt-out of sale/sharing also requires robust consent tracking to ensure honored preferences.",
+      howToUse:
+        "1. Define your processing purposes in the consent configuration — each purpose should be specific and clearly described.\n2. Configure consent collection points for each user touchpoint (website registration, wallet connection, KYC submission, marketing sign-up).\n3. Enable the embeddable consent banner for your dApp frontend to handle cookie consent.\n4. For Web3 interactions, configure wallet-based consent to capture cryptographic proof of consent via wallet signatures.\n5. Monitor consent status per data subject through the consent dashboard, showing active consents, withdrawals, and preference changes.\n6. Process consent withdrawals promptly — when consent is withdrawn, cease the associated processing and initiate data deletion if consent was the sole legal basis.",
+      bestPractices:
+        "Never bundle consent with terms of service — each processing purpose should have its own consent toggle. Record consent with as much detail as possible (timestamp, version of notice presented, method of consent). Implement withdrawal mechanisms that are at least as easy as giving consent. Regularly audit consent records to identify stale or potentially invalid consents. Integrate cookie consent with your analytics platform to ensure blocked scripts respect user preferences.",
       relatedLinks: [
         { title: "Data Inventory", url: "/data-inventory" },
         { title: "DSAR Management", url: "/dsar" },
@@ -4805,10 +4935,14 @@ function getHelpPanels() {
     {
       pageKey: "incident_response",
       title: "Incident Response",
-      overview: "The Incident Response module provides structured workflows for detecting, classifying, containing, and resolving security and privacy incidents. It includes GDPR breach notification preparation, DORA ICT incident reporting, blockchain-specific incident playbooks, and post-incident review templates.",
-      whyItMatters: "GDPR Article 33 requires notification to supervisory authorities within 72 hours of becoming aware of a personal data breach. DORA mandates even stricter ICT incident reporting timelines for financial entities. Missing these deadlines can result in significant fines and regulatory scrutiny independent of the breach itself. For blockchain companies, incident types like smart contract exploits, key compromises, and bridge vulnerabilities require specialized response procedures that traditional incident response plans do not cover. Having a well-practiced incident response capability demonstrates operational maturity and can mitigate regulatory penalties.",
-      howToUse: "1. When an incident is detected, create an incident record and classify its severity (low, medium, high, critical) and type (data breach, smart contract exploit, key compromise, infrastructure failure).\n2. Activate the containment workflow — pause affected contracts, isolate compromised systems, and preserve forensic evidence.\n3. Assess the scope of the incident, including whether personal data was affected and how many data subjects are impacted.\n4. If the incident constitutes a personal data breach under GDPR, prepare the supervisory authority notification using the structured notification template.\n5. Execute remediation actions and document all steps taken with timestamps.\n6. After resolution, conduct a post-incident review to identify root causes and implement preventive measures.",
-      bestPractices: "Pre-designate an incident response team with clear roles (incident commander, technical lead, legal counsel, communications lead, DPO). Test your incident response plan through tabletop exercises at least twice per year. Maintain up-to-date contact information for supervisory authorities in all jurisdictions where you process personal data. Document everything during an incident — contemporaneous records are essential for regulatory submissions. Include blockchain-specific scenarios (smart contract exploit, key compromise, oracle manipulation) in your incident response playbooks.",
+      overview:
+        "The Incident Response module provides structured workflows for detecting, classifying, containing, and resolving security and privacy incidents. It includes GDPR breach notification preparation, DORA ICT incident reporting, blockchain-specific incident playbooks, and post-incident review templates.",
+      whyItMatters:
+        "GDPR Article 33 requires notification to supervisory authorities within 72 hours of becoming aware of a personal data breach. DORA mandates even stricter ICT incident reporting timelines for financial entities. Missing these deadlines can result in significant fines and regulatory scrutiny independent of the breach itself. For blockchain companies, incident types like smart contract exploits, key compromises, and bridge vulnerabilities require specialized response procedures that traditional incident response plans do not cover. Having a well-practiced incident response capability demonstrates operational maturity and can mitigate regulatory penalties.",
+      howToUse:
+        "1. When an incident is detected, create an incident record and classify its severity (low, medium, high, critical) and type (data breach, smart contract exploit, key compromise, infrastructure failure).\n2. Activate the containment workflow — pause affected contracts, isolate compromised systems, and preserve forensic evidence.\n3. Assess the scope of the incident, including whether personal data was affected and how many data subjects are impacted.\n4. If the incident constitutes a personal data breach under GDPR, prepare the supervisory authority notification using the structured notification template.\n5. Execute remediation actions and document all steps taken with timestamps.\n6. After resolution, conduct a post-incident review to identify root causes and implement preventive measures.",
+      bestPractices:
+        "Pre-designate an incident response team with clear roles (incident commander, technical lead, legal counsel, communications lead, DPO). Test your incident response plan through tabletop exercises at least twice per year. Maintain up-to-date contact information for supervisory authorities in all jurisdictions where you process personal data. Document everything during an incident — contemporaneous records are essential for regulatory submissions. Include blockchain-specific scenarios (smart contract exploit, key compromise, oracle manipulation) in your incident response playbooks.",
       relatedLinks: [
         { title: "Dashboard", url: "/dashboard" },
         { title: "Evidence Collection", url: "/evidence" },
@@ -4819,10 +4953,14 @@ function getHelpPanels() {
     {
       pageKey: "reports",
       title: "Reports & Analytics",
-      overview: "The Reports module generates compliance reports, executive dashboards, operational metrics, and regulatory submissions. It supports scheduled automated report generation, on-demand custom reports, and export in multiple formats (PDF, CSV, JSON) for distribution to different stakeholder audiences.",
-      whyItMatters: "Compliance reporting transforms raw data into actionable intelligence for executives, board members, auditors, and regulators. Regular reporting demonstrates program governance and continuous oversight — both essential for SOC 2 and ISO 27001 compliance. Automated reporting reduces the manual effort required for recurring deliverables and ensures consistency in metrics calculation. Executive-level reports with trend analysis help secure ongoing budget and executive support for your privacy program by demonstrating measurable value.",
-      howToUse: "1. Select from pre-built report templates (Compliance Posture, DSAR Activity, Incident Summary, Training Compliance, Audit Readiness) or create custom reports.\n2. Configure report parameters including date range, framework filter, and department scope.\n3. Generate the report and review the output for accuracy before distribution.\n4. Set up automated scheduling for recurring reports — weekly operational summaries, monthly board reports, quarterly regulatory filings.\n5. Export reports in your preferred format (PDF for executives, CSV for data analysis, JSON for system integration).\n6. Use the executive dashboard view for real-time stakeholder access without requiring scheduled reports.",
-      bestPractices: "Establish a regular reporting cadence — weekly for operations, monthly for management, quarterly for the board. Include trend analysis in executive reports to show compliance improvement over time. Automate recurring reports to reduce manual effort and ensure timely delivery. Customize report content for each audience — executives need high-level metrics, privacy teams need operational detail. Archive all generated reports as evidence of ongoing compliance program governance.",
+      overview:
+        "The Reports module generates compliance reports, executive dashboards, operational metrics, and regulatory submissions. It supports scheduled automated report generation, on-demand custom reports, and export in multiple formats (PDF, CSV, JSON) for distribution to different stakeholder audiences.",
+      whyItMatters:
+        "Compliance reporting transforms raw data into actionable intelligence for executives, board members, auditors, and regulators. Regular reporting demonstrates program governance and continuous oversight — both essential for SOC 2 and ISO 27001 compliance. Automated reporting reduces the manual effort required for recurring deliverables and ensures consistency in metrics calculation. Executive-level reports with trend analysis help secure ongoing budget and executive support for your privacy program by demonstrating measurable value.",
+      howToUse:
+        "1. Select from pre-built report templates (Compliance Posture, DSAR Activity, Incident Summary, Training Compliance, Audit Readiness) or create custom reports.\n2. Configure report parameters including date range, framework filter, and department scope.\n3. Generate the report and review the output for accuracy before distribution.\n4. Set up automated scheduling for recurring reports — weekly operational summaries, monthly board reports, quarterly regulatory filings.\n5. Export reports in your preferred format (PDF for executives, CSV for data analysis, JSON for system integration).\n6. Use the executive dashboard view for real-time stakeholder access without requiring scheduled reports.",
+      bestPractices:
+        "Establish a regular reporting cadence — weekly for operations, monthly for management, quarterly for the board. Include trend analysis in executive reports to show compliance improvement over time. Automate recurring reports to reduce manual effort and ensure timely delivery. Customize report content for each audience — executives need high-level metrics, privacy teams need operational detail. Archive all generated reports as evidence of ongoing compliance program governance.",
       relatedLinks: [
         { title: "Dashboard", url: "/dashboard" },
         { title: "Compliance Hub", url: "/compliance-hub" },
@@ -4833,10 +4971,14 @@ function getHelpPanels() {
     {
       pageKey: "compliance_hub",
       title: "Compliance Hub",
-      overview: "The Compliance Hub is the central command center for managing your multi-framework compliance program. It provides unified control mapping across all active regulatory frameworks, automated gap analysis, remediation tracking, and cross-framework analytics to maximize compliance efficiency.",
-      whyItMatters: "Most organizations comply with multiple frameworks simultaneously (GDPR + ISO 27001 + SOC 2 + MiCA + DORA). Without a unified approach, teams duplicate effort maintaining separate control documentation for each framework. The Compliance Hub eliminates this redundancy by mapping single controls to multiple framework requirements, reducing total compliance effort by 30-50%. The cross-framework view also reveals gaps that might be missed when frameworks are managed independently, and helps prioritize actions that improve compliance across multiple regulations simultaneously.",
-      howToUse: "1. Select your active frameworks in the Compliance Hub settings to configure which regulations are displayed.\n2. Review the unified control framework, which maps your organizational controls to requirements across all selected frameworks.\n3. Examine the gap analysis to identify controls that are missing, have stale evidence, or are untested.\n4. Create remediation tasks for identified gaps, assigning owners and target completion dates.\n5. Use cross-framework analytics to identify quick wins — actions that improve compliance scores across multiple frameworks.\n6. Generate framework-specific compliance reports for auditors and regulators, drawing from the unified control set.",
-      bestPractices: "Start by mapping your existing controls before identifying gaps — you may have more coverage than you realize. Focus remediation effort on controls that serve multiple frameworks (encryption, access control, incident response) for maximum efficiency. Use the coverage heat map to identify concentration risks where gaps affect multiple frameworks. Review the Compliance Hub weekly to track remediation progress and score improvements. Update control mappings when frameworks are revised or new frameworks are added to your scope.",
+      overview:
+        "The Compliance Hub is the central command center for managing your multi-framework compliance program. It provides unified control mapping across all active regulatory frameworks, automated gap analysis, remediation tracking, and cross-framework analytics to maximize compliance efficiency.",
+      whyItMatters:
+        "Most organizations comply with multiple frameworks simultaneously (GDPR + ISO 27001 + SOC 2 + MiCA + DORA). Without a unified approach, teams duplicate effort maintaining separate control documentation for each framework. The Compliance Hub eliminates this redundancy by mapping single controls to multiple framework requirements, reducing total compliance effort by 30-50%. The cross-framework view also reveals gaps that might be missed when frameworks are managed independently, and helps prioritize actions that improve compliance across multiple regulations simultaneously.",
+      howToUse:
+        "1. Select your active frameworks in the Compliance Hub settings to configure which regulations are displayed.\n2. Review the unified control framework, which maps your organizational controls to requirements across all selected frameworks.\n3. Examine the gap analysis to identify controls that are missing, have stale evidence, or are untested.\n4. Create remediation tasks for identified gaps, assigning owners and target completion dates.\n5. Use cross-framework analytics to identify quick wins — actions that improve compliance scores across multiple frameworks.\n6. Generate framework-specific compliance reports for auditors and regulators, drawing from the unified control set.",
+      bestPractices:
+        "Start by mapping your existing controls before identifying gaps — you may have more coverage than you realize. Focus remediation effort on controls that serve multiple frameworks (encryption, access control, incident response) for maximum efficiency. Use the coverage heat map to identify concentration risks where gaps affect multiple frameworks. Review the Compliance Hub weekly to track remediation progress and score improvements. Update control mappings when frameworks are revised or new frameworks are added to your scope.",
       relatedLinks: [
         { title: "Dashboard", url: "/dashboard" },
         { title: "Evidence Collection", url: "/evidence" },
@@ -4847,10 +4989,14 @@ function getHelpPanels() {
     {
       pageKey: "audit_readiness",
       title: "Audit Readiness",
-      overview: "The Audit Readiness module tracks your preparation status for upcoming audits and certifications, including evidence collection progress, control testing results, outstanding findings from previous audits, and stakeholder preparation checklists. It generates audit-ready evidence packages for SOC 2, ISO 27001, and regulatory examinations.",
-      whyItMatters: "Audit preparation is typically the most resource-intensive compliance activity, consuming weeks of staff time in evidence gathering and organization. Poor preparation leads to audit delays, additional auditor fees, qualified opinions, and potentially failed certifications. Continuous audit readiness — maintaining evidence and controls throughout the year rather than scrambling before an audit — reduces preparation effort by up to 70% and improves audit outcomes. For Web3 companies pursuing SOC 2 or ISO 27001, demonstrating audit readiness signals enterprise-grade operational maturity to institutional clients and partners.",
-      howToUse: "1. Set your audit timeline in the module — target audit date, auditor engagement date, and evidence freeze date.\n2. Review the automated evidence inventory showing required vs. collected evidence items for your audit scope.\n3. Identify and assign remediation for any missing or stale evidence items.\n4. Run control effectiveness tests and document results for each in-scope control.\n5. Prepare stakeholder interview materials using the interview preparation guides.\n6. Generate the audit evidence package — a comprehensive, organized collection of all evidence mapped to audit requirements.",
-      bestPractices: "Begin continuous evidence collection from day one rather than collecting retroactively before an audit. Use blockchain anchoring for all audit-critical evidence to provide independent integrity verification. Schedule a 90-day pre-audit readiness review to identify and remediate gaps well before the audit window. Maintain a single point of contact for auditor communications to ensure consistent messaging. Archive audit packages after each audit cycle as baseline evidence for the next cycle.",
+      overview:
+        "The Audit Readiness module tracks your preparation status for upcoming audits and certifications, including evidence collection progress, control testing results, outstanding findings from previous audits, and stakeholder preparation checklists. It generates audit-ready evidence packages for SOC 2, ISO 27001, and regulatory examinations.",
+      whyItMatters:
+        "Audit preparation is typically the most resource-intensive compliance activity, consuming weeks of staff time in evidence gathering and organization. Poor preparation leads to audit delays, additional auditor fees, qualified opinions, and potentially failed certifications. Continuous audit readiness — maintaining evidence and controls throughout the year rather than scrambling before an audit — reduces preparation effort by up to 70% and improves audit outcomes. For Web3 companies pursuing SOC 2 or ISO 27001, demonstrating audit readiness signals enterprise-grade operational maturity to institutional clients and partners.",
+      howToUse:
+        "1. Set your audit timeline in the module — target audit date, auditor engagement date, and evidence freeze date.\n2. Review the automated evidence inventory showing required vs. collected evidence items for your audit scope.\n3. Identify and assign remediation for any missing or stale evidence items.\n4. Run control effectiveness tests and document results for each in-scope control.\n5. Prepare stakeholder interview materials using the interview preparation guides.\n6. Generate the audit evidence package — a comprehensive, organized collection of all evidence mapped to audit requirements.",
+      bestPractices:
+        "Begin continuous evidence collection from day one rather than collecting retroactively before an audit. Use blockchain anchoring for all audit-critical evidence to provide independent integrity verification. Schedule a 90-day pre-audit readiness review to identify and remediate gaps well before the audit window. Maintain a single point of contact for auditor communications to ensure consistent messaging. Archive audit packages after each audit cycle as baseline evidence for the next cycle.",
       relatedLinks: [
         { title: "Evidence Collection", url: "/evidence" },
         { title: "Compliance Hub", url: "/compliance-hub" },
@@ -4861,10 +5007,14 @@ function getHelpPanels() {
     {
       pageKey: "settings",
       title: "Platform Settings",
-      overview: "Settings is where you configure your organization profile, manage team access and roles, set up integrations with your technology stack, customize notification preferences, and manage your subscription. Proper configuration ensures that Halogate's automation and compliance recommendations are accurately tailored to your organization.",
-      whyItMatters: "Accurate platform configuration directly impacts the quality of your compliance program. An incorrectly configured regulatory scope means you may miss required controls; incomplete team setup means tasks may not be assigned to the right people; missing integrations mean you are collecting evidence manually when automation is available. Taking time to properly configure Settings during onboarding saves significant effort throughout your compliance journey and ensures that Halogate's AI-driven recommendations are relevant to your specific situation.",
-      howToUse: "1. Complete your Organization Profile with legal entity details, operating jurisdictions, and blockchain network configuration.\n2. Configure your Regulatory Scope by selecting all applicable frameworks — this drives control mapping and gap analysis.\n3. Set up Team Management by inviting team members with appropriate roles based on their privacy program responsibilities.\n4. Connect Integrations by authenticating with your identity provider, cloud platforms, and security tools for automated evidence collection.\n5. Customize Notification Preferences to configure how alerts are delivered (email, in-platform, Slack/Teams) and set escalation rules for overdue items.\n6. Review your Subscription details to confirm your tier provides the seats, roles, and integration access your program requires.",
-      bestPractices: "Review and update your organization profile whenever your jurisdictional footprint, blockchain networks, or business activities change. Conduct quarterly access reviews of all team member roles and permissions. Test integrations after configuration to verify data is flowing correctly. Set up notification escalation rules so overdue compliance items are automatically escalated to management. Document your configuration decisions for audit purposes — auditors may ask why certain frameworks or controls were included or excluded.",
+      overview:
+        "Settings is where you configure your organization profile, manage team access and roles, set up integrations with your technology stack, customize notification preferences, and manage your subscription. Proper configuration ensures that Halogate's automation and compliance recommendations are accurately tailored to your organization.",
+      whyItMatters:
+        "Accurate platform configuration directly impacts the quality of your compliance program. An incorrectly configured regulatory scope means you may miss required controls; incomplete team setup means tasks may not be assigned to the right people; missing integrations mean you are collecting evidence manually when automation is available. Taking time to properly configure Settings during onboarding saves significant effort throughout your compliance journey and ensures that Halogate's AI-driven recommendations are relevant to your specific situation.",
+      howToUse:
+        "1. Complete your Organization Profile with legal entity details, operating jurisdictions, and blockchain network configuration.\n2. Configure your Regulatory Scope by selecting all applicable frameworks — this drives control mapping and gap analysis.\n3. Set up Team Management by inviting team members with appropriate roles based on their privacy program responsibilities.\n4. Connect Integrations by authenticating with your identity provider, cloud platforms, and security tools for automated evidence collection.\n5. Customize Notification Preferences to configure how alerts are delivered (email, in-platform, Slack/Teams) and set escalation rules for overdue items.\n6. Review your Subscription details to confirm your tier provides the seats, roles, and integration access your program requires.",
+      bestPractices:
+        "Review and update your organization profile whenever your jurisdictional footprint, blockchain networks, or business activities change. Conduct quarterly access reviews of all team member roles and permissions. Test integrations after configuration to verify data is flowing correctly. Set up notification escalation rules so overdue compliance items are automatically escalated to management. Document your configuration decisions for audit purposes — auditors may ask why certain frameworks or controls were included or excluded.",
       relatedLinks: [
         { title: "Dashboard", url: "/dashboard" },
         { title: "Compliance Hub", url: "/compliance-hub" },
@@ -4875,10 +5025,14 @@ function getHelpPanels() {
     {
       pageKey: "gh-dpa",
       title: "Ghana Data Protection Act (DPA 2012) Compliance",
-      overview: "The Ghana DPA 2012 module helps organizations processing personal data in Ghana comply with the Data Protection Act, 2012 (Act 843). It covers Data Protection Commission registration, data controller/processor obligations, lawful processing principles, consent management, cross-border transfer restrictions, and data subject rights. For crypto and blockchain businesses, it additionally addresses SEC Ghana Digital Asset Guidelines and Bank of Ghana Electronic Money Issuers Rules requirements that intersect with data protection obligations.",
-      whyItMatters: "Ghana's Data Protection Act 2012 was one of the first comprehensive data protection laws in West Africa. The Data Protection Commission actively enforces compliance, with penalties including fines up to GHS 36,000 and imprisonment up to 2 years for serious violations. For crypto businesses, the SEC Ghana has issued digital asset guidelines that require robust data governance, and the Bank of Ghana's no-objection process examines data protection practices as a licensing prerequisite. Organizations operating in Ghana's growing digital economy must demonstrate DPA 2012 compliance to obtain and maintain regulatory approvals. Cross-border data transfer restrictions require adequacy assessments before moving Ghanaian personal data to other jurisdictions, which is particularly important for crypto platforms with distributed infrastructure.",
-      howToUse: "1. Register as a data controller or data processor with the Data Protection Commission through the Registration module — this is a mandatory prerequisite for any organization processing personal data in Ghana.\n2. Map your data inventory to identify all personal data processing activities, paying particular attention to wallet addresses, KYC documents, and transaction data that constitute personal data under DPA 2012.\n3. Implement the consent management framework for all user data collection, ensuring consent is freely given, specific, informed, and unambiguous per DPA 2012 Section 17.\n4. Configure cross-border transfer controls — DPA 2012 restricts transfers to countries with adequate data protection unless the Data Protection Commission grants approval.\n5. Set up data subject access request (DSAR) workflows to handle access, correction, and deletion requests within the 28-day statutory response period.\n6. For SEC Ghana licensing, use the VASP Licensing module to prepare your digital asset exchange application alongside DPA 2012 compliance evidence.\n7. Generate compliance reports combining DPA 2012 controls, SEC guidelines adherence, and AML/CFT program status for regulatory submissions.",
-      bestPractices: "Complete Data Protection Commission registration before initiating SEC Ghana license application — it is a prerequisite reviewers verify. Conduct DPA 2012 gap analysis using the GDPR cross-mapping feature since DPA 2012 principles closely mirror GDPR, allowing organizations already GDPR-compliant to accelerate Ghana compliance. Appoint a Data Protection Officer even though DPA 2012 does not explicitly mandate one — SEC Ghana reviewers expect dedicated privacy oversight. Maintain separate consent records for AML/KYC data (which has legal basis under Anti-Money Laundering Act 2020) versus marketing data (which requires explicit consent). Document all cross-border transfers with adequacy assessments, particularly for cloud infrastructure hosting KYC documents or wallet data outside Ghana. Review FIC Ghana reporting obligations quarterly since AML transaction monitoring and STR filing intersect with data protection record-keeping requirements.",
+      overview:
+        "The Ghana DPA 2012 module helps organizations processing personal data in Ghana comply with the Data Protection Act, 2012 (Act 843). It covers Data Protection Commission registration, data controller/processor obligations, lawful processing principles, consent management, cross-border transfer restrictions, and data subject rights. For crypto and blockchain businesses, it additionally addresses SEC Ghana Digital Asset Guidelines and Bank of Ghana Electronic Money Issuers Rules requirements that intersect with data protection obligations.",
+      whyItMatters:
+        "Ghana's Data Protection Act 2012 was one of the first comprehensive data protection laws in West Africa. The Data Protection Commission actively enforces compliance, with penalties including fines up to GHS 36,000 and imprisonment up to 2 years for serious violations. For crypto businesses, the SEC Ghana has issued digital asset guidelines that require robust data governance, and the Bank of Ghana's no-objection process examines data protection practices as a licensing prerequisite. Organizations operating in Ghana's growing digital economy must demonstrate DPA 2012 compliance to obtain and maintain regulatory approvals. Cross-border data transfer restrictions require adequacy assessments before moving Ghanaian personal data to other jurisdictions, which is particularly important for crypto platforms with distributed infrastructure.",
+      howToUse:
+        "1. Register as a data controller or data processor with the Data Protection Commission through the Registration module — this is a mandatory prerequisite for any organization processing personal data in Ghana.\n2. Map your data inventory to identify all personal data processing activities, paying particular attention to wallet addresses, KYC documents, and transaction data that constitute personal data under DPA 2012.\n3. Implement the consent management framework for all user data collection, ensuring consent is freely given, specific, informed, and unambiguous per DPA 2012 Section 17.\n4. Configure cross-border transfer controls — DPA 2012 restricts transfers to countries with adequate data protection unless the Data Protection Commission grants approval.\n5. Set up data subject access request (DSAR) workflows to handle access, correction, and deletion requests within the 28-day statutory response period.\n6. For SEC Ghana licensing, use the VASP Licensing module to prepare your digital asset exchange application alongside DPA 2012 compliance evidence.\n7. Generate compliance reports combining DPA 2012 controls, SEC guidelines adherence, and AML/CFT program status for regulatory submissions.",
+      bestPractices:
+        "Complete Data Protection Commission registration before initiating SEC Ghana license application — it is a prerequisite reviewers verify. Conduct DPA 2012 gap analysis using the GDPR cross-mapping feature since DPA 2012 principles closely mirror GDPR, allowing organizations already GDPR-compliant to accelerate Ghana compliance. Appoint a Data Protection Officer even though DPA 2012 does not explicitly mandate one — SEC Ghana reviewers expect dedicated privacy oversight. Maintain separate consent records for AML/KYC data (which has legal basis under Anti-Money Laundering Act 2020) versus marketing data (which requires explicit consent). Document all cross-border transfers with adequacy assessments, particularly for cloud infrastructure hosting KYC documents or wallet data outside Ghana. Review FIC Ghana reporting obligations quarterly since AML transaction monitoring and STR filing intersect with data protection record-keeping requirements.",
       relatedLinks: [
         { title: "Regional Compliance", url: "/regional-compliance" },
         { title: "Consent Management", url: "/consent-management" },
@@ -4891,10 +5045,14 @@ function getHelpPanels() {
     {
       pageKey: "ai_trust_dashboard",
       title: "AI Trust & Governance Dashboard",
-      overview: "The AI Trust & Governance Dashboard provides a consolidated view of your organization's AI agent inventory, risk posture, compliance control coverage, and overall trust score. It tracks governance maturity across 10 frameworks including ISO 42001, EU AI Act, SOC 2, GDPR, and NIST CSF, giving you a single pane of glass for AI compliance.",
-      whyItMatters: "AI regulation is no longer theoretical. The EU AI Act imposes mandatory risk classification and conformity assessments, with penalties up to 35 million euros or 7% of global turnover. ISO 42001 certification is becoming a procurement requirement for enterprise AI vendors. Without systematic governance, organizations face regulatory penalties, audit failures, and loss of client trust. The AI Trust Dashboard provides the continuous monitoring and evidence trail that auditors and regulators expect, while the trust score gives executives a clear metric for board-level reporting on AI governance maturity.",
-      howToUse: "1. Review the Trust Score at the top of the dashboard — this weighted metric (0–100) combines control coverage (40%), low-risk agent ratio (30%), and assessment freshness (30%).\n2. Check the Agent Registry Summary cards to see agent counts by status (active, suspended, retired) and risk level (critical, high, medium, low, minimal).\n3. Examine Framework Coverage progress bars to identify which frameworks have gaps in control mapping — prioritize frameworks below 80% coverage.\n4. Review Recent Audit Events to track governance activities including agent registrations, risk assessments, and control mapping changes.\n5. Check Guardrail Status to identify agents with incomplete control mappings that need attention.\n6. Click on any metric to drill down into the underlying data for detailed analysis.",
-      bestPractices: "Register all AI agents — including low-risk ones — to maintain a complete inventory for auditors. Reassess agent risk quarterly or whenever deployment context changes. Target 100% control mapping coverage for high-risk and critical agents before certification audits. Monitor the trust score trend weekly and investigate any decline greater than 5 points. Use audit events as evidence for ISO 42001 and EU AI Act conformity assessments. Set up automated alerts for agents whose risk assessments are older than 60 days to maintain assessment freshness. Review guardrail gaps during weekly governance meetings and assign remediation owners.",
+      overview:
+        "The AI Trust & Governance Dashboard provides a consolidated view of your organization's AI agent inventory, risk posture, compliance control coverage, and overall trust score. It tracks governance maturity across 10 frameworks including ISO 42001, EU AI Act, SOC 2, GDPR, and NIST CSF, giving you a single pane of glass for AI compliance.",
+      whyItMatters:
+        "AI regulation is no longer theoretical. The EU AI Act imposes mandatory risk classification and conformity assessments, with penalties up to 35 million euros or 7% of global turnover. ISO 42001 certification is becoming a procurement requirement for enterprise AI vendors. Without systematic governance, organizations face regulatory penalties, audit failures, and loss of client trust. The AI Trust Dashboard provides the continuous monitoring and evidence trail that auditors and regulators expect, while the trust score gives executives a clear metric for board-level reporting on AI governance maturity.",
+      howToUse:
+        "1. Review the Trust Score at the top of the dashboard — this weighted metric (0–100) combines control coverage (40%), low-risk agent ratio (30%), and assessment freshness (30%).\n2. Check the Agent Registry Summary cards to see agent counts by status (active, suspended, retired) and risk level (critical, high, medium, low, minimal).\n3. Examine Framework Coverage progress bars to identify which frameworks have gaps in control mapping — prioritize frameworks below 80% coverage.\n4. Review Recent Audit Events to track governance activities including agent registrations, risk assessments, and control mapping changes.\n5. Check Guardrail Status to identify agents with incomplete control mappings that need attention.\n6. Click on any metric to drill down into the underlying data for detailed analysis.",
+      bestPractices:
+        "Register all AI agents — including low-risk ones — to maintain a complete inventory for auditors. Reassess agent risk quarterly or whenever deployment context changes. Target 100% control mapping coverage for high-risk and critical agents before certification audits. Monitor the trust score trend weekly and investigate any decline greater than 5 points. Use audit events as evidence for ISO 42001 and EU AI Act conformity assessments. Set up automated alerts for agents whose risk assessments are older than 60 days to maintain assessment freshness. Review guardrail gaps during weekly governance meetings and assign remediation owners.",
       relatedLinks: [
         { title: "AI Agent Governance", url: "/ai-agent-governance" },
         { title: "Compliance Hub", url: "/compliance-hub" },

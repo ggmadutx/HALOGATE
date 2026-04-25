@@ -1,9 +1,9 @@
 /**
  * AI Service Resilience Layer
- * 
+ *
  * Provides circuit breaker protection for AI/OpenAI service calls.
  * Ensures graceful degradation when AI services are unavailable or rate-limited.
- * 
+ *
  * Features:
  * - Circuit breaker pattern for OpenAI API calls
  * - Graceful fallback responses when circuits are open
@@ -47,43 +47,43 @@ export interface AICallResult<T> {
   data?: T;
   fallback?: boolean;
   error?: string;
-  circuitState?: 'closed' | 'open' | 'half-open';
+  circuitState?: "closed" | "open" | "half-open";
 }
 
 const AI_SERVICE_CONFIGS: Record<string, AIServiceConfig> = {
-  'ai-policy-gap': {
-    serviceName: 'AI Policy Gap Analysis',
-    breakerProfile: 'high-warmup',
+  "ai-policy-gap": {
+    serviceName: "AI Policy Gap Analysis",
+    breakerProfile: "high-warmup",
     timeoutMs: 60000,
     enableFallback: true,
   },
-  'ai-template-generator': {
-    serviceName: 'AI Template Generator',
-    breakerProfile: 'high-warmup',
+  "ai-template-generator": {
+    serviceName: "AI Template Generator",
+    breakerProfile: "high-warmup",
     timeoutMs: 90000,
     enableFallback: true,
   },
-  'ai-control-suggestions': {
-    serviceName: 'AI Control Suggestions',
-    breakerProfile: 'standard',
+  "ai-control-suggestions": {
+    serviceName: "AI Control Suggestions",
+    breakerProfile: "standard",
     timeoutMs: 45000,
     enableFallback: true,
   },
-  'ai-evidence-generator': {
-    serviceName: 'AI Evidence Generator',
-    breakerProfile: 'standard',
+  "ai-evidence-generator": {
+    serviceName: "AI Evidence Generator",
+    breakerProfile: "standard",
     timeoutMs: 60000,
     enableFallback: true,
   },
-  'ai-cross-framework': {
-    serviceName: 'AI Cross-Framework Mapping',
-    breakerProfile: 'standard',
+  "ai-cross-framework": {
+    serviceName: "AI Cross-Framework Mapping",
+    breakerProfile: "standard",
     timeoutMs: 45000,
     enableFallback: true,
   },
-  'griot-chat': {
-    serviceName: 'Griot Chat Assistant',
-    breakerProfile: 'high-warmup',
+  "griot-chat": {
+    serviceName: "Griot Chat Assistant",
+    breakerProfile: "high-warmup",
     timeoutMs: 30000,
     enableFallback: true,
   },
@@ -97,14 +97,16 @@ export function initializeAIServiceResilience(): void {
   if (initialized) return;
 
   for (const [serviceId, config] of Object.entries(AI_SERVICE_CONFIGS)) {
-    const profile = config.breakerProfile || 'standard';
+    const profile = config.breakerProfile || "standard";
     createCircuitBreakerWithProfile(serviceId, config.serviceName, profile);
-    initializeDegradationState(serviceId, config.serviceName, 'ai_service');
-    logger.info(`[AIServiceResilience] Initialized circuit breaker for ${config.serviceName} (${serviceId}) with profile: ${profile}`);
+    initializeDegradationState(serviceId, config.serviceName, "ai_service");
+    logger.info(
+      `[AIServiceResilience] Initialized circuit breaker for ${config.serviceName} (${serviceId}) with profile: ${profile}`,
+    );
   }
 
   initialized = true;
-  logger.info('[AIServiceResilience] AI service resilience layer initialized');
+  logger.info("[AIServiceResilience] AI service resilience layer initialized");
 }
 
 export function getOrCreateBreaker(serviceId: string, serviceName?: string): void {
@@ -112,22 +114,26 @@ export function getOrCreateBreaker(serviceId: string, serviceName?: string): voi
   if (!status) {
     const config = AI_SERVICE_CONFIGS[serviceId] || {
       serviceName: serviceName || serviceId,
-      breakerProfile: 'standard',
+      breakerProfile: "standard",
       timeoutMs: DEFAULT_TIMEOUT_MS,
       enableFallback: true,
     };
-    createCircuitBreakerWithProfile(serviceId, config.serviceName, config.breakerProfile || 'standard');
-    initializeDegradationState(serviceId, config.serviceName, 'ai_service');
+    createCircuitBreakerWithProfile(
+      serviceId,
+      config.serviceName,
+      config.breakerProfile || "standard",
+    );
+    initializeDegradationState(serviceId, config.serviceName, "ai_service");
   }
 }
 
 export async function executeAICallWithResilience<T>(
   serviceId: string,
   operation: () => Promise<T>,
-  fallbackFn?: () => T | Promise<T>
+  fallbackFn?: () => T | Promise<T>,
 ): Promise<AICallResult<T>> {
   getOrCreateBreaker(serviceId);
-  
+
   const config = AI_SERVICE_CONFIGS[serviceId] || { timeoutMs: DEFAULT_TIMEOUT_MS };
   const startTime = Date.now();
 
@@ -135,13 +141,13 @@ export async function executeAICallWithResilience<T>(
     const result = await executeWithCircuitBreakerAndTimeout(
       serviceId,
       operation,
-      config.timeoutMs || DEFAULT_TIMEOUT_MS
+      config.timeoutMs || DEFAULT_TIMEOUT_MS,
     );
 
     recordHealthCheck(serviceId, true, Date.now() - startTime);
-    
+
     const degradationState = getDegradationState(serviceId);
-    if (degradationState?.mode !== 'normal') {
+    if (degradationState?.mode !== "normal") {
       exitDegradedMode(serviceId);
     }
 
@@ -155,9 +161,10 @@ export async function executeAICallWithResilience<T>(
     const errorMessage = error instanceof Error ? error.message : String(error);
     recordHealthCheck(serviceId, false, Date.now() - startTime, errorMessage);
 
-    const isCircuitOpen = errorMessage.includes('Circuit breaker') && errorMessage.includes('is open');
-    const isRateLimited = errorMessage.includes('rate_limit') || errorMessage.includes('429');
-    const isTimeout = errorMessage.includes('timed out') || errorMessage.includes('timeout');
+    const isCircuitOpen =
+      errorMessage.includes("Circuit breaker") && errorMessage.includes("is open");
+    const isRateLimited = errorMessage.includes("rate_limit") || errorMessage.includes("429");
+    const isTimeout = errorMessage.includes("timed out") || errorMessage.includes("timeout");
 
     if (isCircuitOpen || isRateLimited || isTimeout) {
       enterDegradedMode(serviceId, errorMessage);
@@ -192,13 +199,9 @@ export async function executeOpenAICall<T>(
   serviceId: string,
   openaiClient: OpenAI,
   callFn: (client: OpenAI) => Promise<T>,
-  fallbackFn?: () => T | Promise<T>
+  fallbackFn?: () => T | Promise<T>,
 ): Promise<AICallResult<T>> {
-  return executeAICallWithResilience(
-    serviceId,
-    () => callFn(openaiClient),
-    fallbackFn
-  );
+  return executeAICallWithResilience(serviceId, () => callFn(openaiClient), fallbackFn);
 }
 
 export function getAIServiceStatus(serviceId: string): {
@@ -208,9 +211,8 @@ export function getAIServiceStatus(serviceId: string): {
 } {
   const circuitBreaker = getCircuitBreakerStatus(serviceId);
   const degradationState = getDegradationState(serviceId);
-  
-  const isAvailable = circuitBreaker?.isAvailable !== false && 
-                       degradationState?.mode === 'normal';
+
+  const isAvailable = circuitBreaker?.isAvailable !== false && degradationState?.mode === "normal";
 
   return {
     circuitBreaker,
@@ -221,7 +223,7 @@ export function getAIServiceStatus(serviceId: string): {
 
 export function getAllAIServiceStatuses(): Record<string, ReturnType<typeof getAIServiceStatus>> {
   const statuses: Record<string, ReturnType<typeof getAIServiceStatus>> = {};
-  
+
   for (const serviceId of Object.keys(AI_SERVICE_CONFIGS)) {
     statuses[serviceId] = getAIServiceStatus(serviceId);
   }
@@ -257,7 +259,10 @@ Recommended steps:
 4. Create or update policy documentation`;
 }
 
-export function createFallbackEvidence(controlId: string, controlTitle: string): {
+export function createFallbackEvidence(
+  controlId: string,
+  controlTitle: string,
+): {
   content: string;
   isComplete: boolean;
   strengthAssessment: string;
@@ -272,7 +277,7 @@ Control: ${controlId}
 Status: Pending manual review
 Generated: ${new Date().toISOString()}`,
     isComplete: false,
-    strengthAssessment: 'pending_review',
+    strengthAssessment: "pending_review",
   };
 }
 
@@ -282,11 +287,15 @@ export function createFallbackControlSuggestions(): {
 } {
   return {
     suggestions: [],
-    analysisNotes: '[AI Unavailable] Control suggestions could not be generated. The AI service is temporarily unavailable. Please try again later or manually identify relevant controls for your document.',
+    analysisNotes:
+      "[AI Unavailable] Control suggestions could not be generated. The AI service is temporarily unavailable. Please try again later or manually identify relevant controls for your document.",
   };
 }
 
-export function createFallbackTemplateSection(sectionHeading: string, templateName: string): {
+export function createFallbackTemplateSection(
+  sectionHeading: string,
+  templateName: string,
+): {
   content: string;
   guidance: string;
   placeholders: string[];
@@ -310,11 +319,11 @@ Effective Date: [Effective Date]
 Document Owner: [Document Owner]
 Approved By: [Approved By]`,
     guidance: `The AI service was unavailable when generating this section. Please write content for "${sectionHeading}" manually or regenerate when the service is available.`,
-    placeholders: ['[Effective Date]', '[Document Owner]', '[Approved By]'],
+    placeholders: ["[Effective Date]", "[Document Owner]", "[Approved By]"],
   };
 }
 
-export { 
+export {
   executeWithCircuitBreaker,
   executeWithCircuitBreakerAndTimeout,
   getCircuitBreakerStatus,

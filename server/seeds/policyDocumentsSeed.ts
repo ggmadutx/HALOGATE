@@ -1,6 +1,6 @@
 /**
  * Policy Documents Seed Data
- * 
+ *
  * Production-ready policy documents for crypto/blockchain compliance
  * Covers GDPR, SOC 2, ISO 27001, MiCA, and DORA frameworks
  */
@@ -27,7 +27,8 @@ export async function seedPolicyDocuments() {
         status: "published" as const,
         version: "3.2",
         owner: "Data Protection Officer",
-        description: "Comprehensive privacy policy governing the collection, processing, and protection of personal data across all jurisdictions.",
+        description:
+          "Comprehensive privacy policy governing the collection, processing, and protection of personal data across all jurisdictions.",
         content: `# Global Privacy Policy
 
 ## 1. Introduction and Scope
@@ -110,9 +111,9 @@ We implement comprehensive technical and organizational measures including:
 Data Protection Officer: dpo@${"{COMPANY_DOMAIN}"}
 Data Subject Access Requests: dsar@${"{COMPANY_DOMAIN}"}
 
-**Effective Date**: ${now.toISOString().split('T')[0]}
-**Last Updated**: ${now.toISOString().split('T')[0]}
-**Next Review**: ${addMonths(now, 12).toISOString().split('T')[0]}`,
+**Effective Date**: ${now.toISOString().split("T")[0]}
+**Last Updated**: ${now.toISOString().split("T")[0]}
+**Next Review**: ${addMonths(now, 12).toISOString().split("T")[0]}`,
         publishedAt: subDays(now, 30),
         nextReviewDate: addMonths(now, 12),
         lastReviewedAt: subDays(now, 30),
@@ -130,7 +131,8 @@ Data Subject Access Requests: dsar@${"{COMPANY_DOMAIN}"}
         status: "published" as const,
         version: "2.1",
         owner: "Chief Privacy Officer",
-        description: "Framework establishing data protection principles, governance structure, and accountability mechanisms.",
+        description:
+          "Framework establishing data protection principles, governance structure, and accountability mechanisms.",
         content: `# Data Protection and Privacy Framework
 
 ## 1. Purpose
@@ -209,7 +211,7 @@ Notifiable breaches reported to supervisory authorities within 72 hours.
 High-risk breaches communicated to affected individuals without undue delay.
 
 **Document Control**
-Version: 2.1 | Approved by: Board of Directors | Next Review: ${addMonths(now, 12).toISOString().split('T')[0]}`,
+Version: 2.1 | Approved by: Board of Directors | Next Review: ${addMonths(now, 12).toISOString().split("T")[0]}`,
         publishedAt: subDays(now, 60),
         nextReviewDate: addMonths(now, 12),
         lastReviewedAt: subDays(now, 60),
@@ -227,7 +229,8 @@ Version: 2.1 | Approved by: Board of Directors | Next Review: ${addMonths(now, 1
         status: "published" as const,
         version: "4.0",
         owner: "Chief Information Security Officer",
-        description: "Defines requirements for user authentication, authorization, and access management across all systems and applications.",
+        description:
+          "Defines requirements for user authentication, authorization, and access management across all systems and applications.",
         content: `# Access Control and Identity Management Policy
 
 ## 1. Purpose and Scope
@@ -348,7 +351,8 @@ Version: 4.0 | Classification: Internal | Owner: CISO`,
         status: "published" as const,
         version: "3.5",
         owner: "Chief Information Security Officer",
-        description: "Comprehensive incident response procedures for identifying, containing, eradicating, and recovering from security incidents.",
+        description:
+          "Comprehensive incident response procedures for identifying, containing, eradicating, and recovering from security incidents.",
         content: `# Security Incident Response Plan
 
 ## 1. Purpose
@@ -468,7 +472,7 @@ Pre-approved templates maintained for:
 - Plan review and updates: After each exercise
 
 **Document Control**
-Version: 3.5 | Classification: Confidential | Last Tested: ${subDays(now, 45).toISOString().split('T')[0]}`,
+Version: 3.5 | Classification: Confidential | Last Tested: ${subDays(now, 45).toISOString().split("T")[0]}`,
         publishedAt: subDays(now, 45),
         nextReviewDate: addMonths(now, 6),
         lastReviewedAt: subDays(now, 45),
@@ -486,7 +490,8 @@ Version: 3.5 | Classification: Confidential | Last Tested: ${subDays(now, 45).to
         status: "published" as const,
         version: "2.0",
         owner: "Data Protection Officer",
-        description: "Establishes retention periods for all data categories and secure disposal procedures.",
+        description:
+          "Establishes retention periods for all data categories and secure disposal procedures.",
         content: `# Data Retention and Disposal Policy
 
 ## 1. Purpose
@@ -611,7 +616,8 @@ Version: 2.0 | Owner: DPO | Schedule Review: Annual`,
         status: "published" as const,
         version: "2.5",
         owner: "Chief Risk Officer",
-        description: "Framework for assessing, managing, and monitoring risks associated with third-party vendors and service providers.",
+        description:
+          "Framework for assessing, managing, and monitoring risks associated with third-party vendors and service providers.",
         content: `# Third-Party Risk Management Policy
 
 ## 1. Purpose
@@ -759,7 +765,8 @@ Version: 2.5 | Owner: CRO | Governance: Risk Committee`,
         status: "published" as const,
         version: "5.0",
         owner: "Chief Information Security Officer",
-        description: "Master information security policy establishing the security framework, governance, and control objectives.",
+        description:
+          "Master information security policy establishing the security framework, governance, and control objectives.",
         content: `# Information Security Policy
 
 ## 1. Policy Statement
@@ -914,7 +921,8 @@ Version: 5.0 | Classification: Internal | Approved: Board of Directors`,
         status: "published" as const,
         version: "3.0",
         owner: "Chief Operating Officer",
-        description: "Framework for maintaining business operations during disruptions and recovering from disasters.",
+        description:
+          "Framework for maintaining business operations during disruptions and recovering from disasters.",
         content: `# Business Continuity and Disaster Recovery Policy
 
 ## 1. Purpose
@@ -1054,7 +1062,7 @@ Applies to:
 - Media statement approval process
 
 **Document Control**
-Version: 3.0 | Classification: Confidential | Last Tested: ${subDays(now, 60).toISOString().split('T')[0]}`,
+Version: 3.0 | Classification: Confidential | Last Tested: ${subDays(now, 60).toISOString().split("T")[0]}`,
         publishedAt: subDays(now, 100),
         nextReviewDate: addMonths(now, 6),
         lastReviewedAt: subDays(now, 60),
@@ -1072,7 +1080,8 @@ Version: 3.0 | Classification: Confidential | Last Tested: ${subDays(now, 60).to
         status: "published" as const,
         version: "1.5",
         owner: "Chief Compliance Officer",
-        description: "Policy ensuring compliance with EU Markets in Crypto-Assets Regulation for crypto-asset service providers.",
+        description:
+          "Policy ensuring compliance with EU Markets in Crypto-Assets Regulation for crypto-asset service providers.",
         content: `# Markets in Crypto-Assets (MiCA) Compliance Policy
 
 ## 1. Purpose
@@ -1206,7 +1215,8 @@ Version: 1.5 | Approved by: Compliance Committee | Regulatory Authority: [NCA]`,
         status: "published" as const,
         version: "2.0",
         owner: "Chief Information Security Officer",
-        description: "ICT risk management framework compliant with Digital Operational Resilience Act requirements.",
+        description:
+          "ICT risk management framework compliant with Digital Operational Resilience Act requirements.",
         content: `# Digital Operational Resilience (DORA) ICT Risk Management Policy
 
 ## 1. Purpose
@@ -1388,7 +1398,8 @@ Version: 2.0 | Classification: Confidential | NCA Notification: Completed`,
         status: "published" as const,
         version: "3.0",
         owner: "Chief Information Security Officer",
-        description: "Defines acceptable and prohibited use of company information systems and resources.",
+        description:
+          "Defines acceptable and prohibited use of company information systems and resources.",
         content: `# Acceptable Use Policy
 
 ## 1. Purpose
@@ -1534,7 +1545,8 @@ Version: 3.0 | Classification: Internal | Acknowledgment Required: Yes`,
         status: "published" as const,
         version: "2.5",
         owner: "Chief Information Security Officer",
-        description: "Governs the generation, storage, use, and destruction of cryptographic keys including blockchain private keys.",
+        description:
+          "Governs the generation, storage, use, and destruction of cryptographic keys including blockchain private keys.",
         content: `# Cryptographic Key Management Policy
 
 ## 1. Purpose
@@ -1866,7 +1878,8 @@ Version: 4.0 | MLRO: [Name] | Last Regulatory Exam: [Date]`,
         status: "published" as const,
         version: "1.5",
         owner: "Chief Technology Officer",
-        description: "Requirements for secure development, testing, and deployment of smart contracts.",
+        description:
+          "Requirements for secure development, testing, and deployment of smart contracts.",
         content: `# Smart Contract Security and Audit Policy
 
 ## 1. Purpose
@@ -2041,7 +2054,8 @@ Version: 1.5 | Classification: Internal | Bug Bounty Platform: [Platform]`,
         status: "published" as const,
         version: "2.0",
         owner: "Data Protection Officer",
-        description: "Procedures for detecting, responding to, and reporting personal data breaches under GDPR.",
+        description:
+          "Procedures for detecting, responding to, and reporting personal data breaches under GDPR.",
         content: `# Personal Data Breach Response Procedure
 
 ## 1. Purpose
@@ -2212,7 +2226,8 @@ Version: 2.0 | Classification: Confidential | Lead Supervisory Authority: [Autho
         status: "under_review" as const,
         version: "1.0-draft",
         owner: "Chief Risk Officer",
-        description: "Standard methodology for assessing and monitoring third-party vendor security posture.",
+        description:
+          "Standard methodology for assessing and monitoring third-party vendor security posture.",
         content: `# Vendor Security Assessment Standard
 
 ## 1. Purpose
@@ -2281,7 +2296,7 @@ This document is in draft form and pending:
 - Risk Committee approval
 
 **Document Control**
-Version: 1.0-draft | Status: Under Review | Target Approval: ${addMonths(now, 1).toISOString().split('T')[0]}`,
+Version: 1.0-draft | Status: Under Review | Target Approval: ${addMonths(now, 1).toISOString().split("T")[0]}`,
         nextReviewDate: addMonths(now, 1),
         reviewFrequencyMonths: 12,
       },
@@ -2297,7 +2312,8 @@ Version: 1.0-draft | Status: Under Review | Target Approval: ${addMonths(now, 1)
         status: "draft" as const,
         version: "0.9",
         owner: "Human Resources Director",
-        description: "Policy governing the collection, processing, and protection of employee personal data.",
+        description:
+          "Policy governing the collection, processing, and protection of employee personal data.",
         content: `# Employee Data Protection Policy
 
 ## 1. Purpose
@@ -2401,7 +2417,7 @@ Pending:
 - Employee communication plan
 
 **Document Control**
-Version: 0.9 | Status: Draft | Target Completion: ${addMonths(now, 2).toISOString().split('T')[0]}`,
+Version: 0.9 | Status: Draft | Target Completion: ${addMonths(now, 2).toISOString().split("T")[0]}`,
         nextReviewDate: addMonths(now, 2),
         reviewFrequencyMonths: 12,
       },
@@ -2571,7 +2587,8 @@ Version: 2.0 | Classification: Internal | Audit Period: [Current Year]`,
         status: "published" as const,
         version: "2.1",
         owner: "Privacy Officer",
-        description: "Notice of Privacy Practices describing how medical information about individuals may be used and disclosed, as required by 45 CFR 164.520.",
+        description:
+          "Notice of Privacy Practices describing how medical information about individuals may be used and disclosed, as required by 45 CFR 164.520.",
         content: `# Notice of Privacy Practices
 
 ## THIS NOTICE DESCRIBES HOW MEDICAL INFORMATION ABOUT YOU MAY BE USED AND DISCLOSED AND HOW YOU CAN GET ACCESS TO THIS INFORMATION. PLEASE REVIEW IT CAREFULLY.
@@ -2685,7 +2702,8 @@ Version: 2.1 | Classification: Public | CFR Reference: 45 CFR 164.520`,
         status: "published" as const,
         version: "3.0",
         owner: "Security Officer",
-        description: "Comprehensive security policies implementing the administrative, physical, and technical safeguards required by the HIPAA Security Rule (45 CFR Part 164, Subpart C).",
+        description:
+          "Comprehensive security policies implementing the administrative, physical, and technical safeguards required by the HIPAA Security Rule (45 CFR Part 164, Subpart C).",
         content: `# HIPAA Security Policies and Procedures
 
 ## 1. Purpose and Authority
@@ -2841,7 +2859,8 @@ Version: 3.0 | Classification: Internal | CFR Reference: 45 CFR 164.308-164.316`
         status: "published" as const,
         version: "1.4",
         owner: "Privacy Officer",
-        description: "Procedures for identifying, investigating, and reporting breaches of unsecured PHI per the HIPAA Breach Notification Rule (45 CFR Part 164, Subpart D).",
+        description:
+          "Procedures for identifying, investigating, and reporting breaches of unsecured PHI per the HIPAA Breach Notification Rule (45 CFR Part 164, Subpart D).",
         content: `# HIPAA Breach Notification Procedures
 
 ## 1. Purpose
@@ -2943,7 +2962,8 @@ Version: 1.4 | Classification: Internal | CFR Reference: 45 CFR 164.400-414`,
         status: "published" as const,
         version: "4.0",
         owner: "Privacy Officer",
-        description: "Master Business Associate Agreement template satisfying requirements of 45 CFR 164.504(e) and the HIPAA Omnibus Rule for all entities handling PHI.",
+        description:
+          "Master Business Associate Agreement template satisfying requirements of 45 CFR 164.504(e) and the HIPAA Omnibus Rule for all entities handling PHI.",
         content: `# Master Business Associate Agreement
 
 ## BUSINESS ASSOCIATE AGREEMENT
@@ -3060,7 +3080,8 @@ Version: 4.0 | Classification: Confidential | CFR Reference: 45 CFR 164.504(e)`,
         status: "published" as const,
         version: "2.2",
         owner: "Security Officer",
-        description: "Contingency plan covering data backup, disaster recovery, and emergency mode operations for ePHI systems per 45 CFR 164.308(a)(7).",
+        description:
+          "Contingency plan covering data backup, disaster recovery, and emergency mode operations for ePHI systems per 45 CFR 164.308(a)(7).",
         content: `# HIPAA Contingency and Disaster Recovery Plan
 
 ## 1. Purpose
@@ -3180,7 +3201,8 @@ Version: 2.2 | Classification: Internal | CFR Reference: 45 CFR 164.308(a)(7)`,
         status: "published" as const,
         version: "2.0",
         owner: "Privacy Officer",
-        description: "Workforce training program documentation covering privacy and security awareness requirements per 45 CFR 164.308(a)(5) and 164.530(b).",
+        description:
+          "Workforce training program documentation covering privacy and security awareness requirements per 45 CFR 164.308(a)(5) and 164.530(b).",
         content: `# HIPAA Workforce Training Program
 
 ## 1. Purpose
@@ -3307,7 +3329,8 @@ Version: 2.0 | Classification: Internal | CFR Reference: 45 CFR 164.308(a)(5), 1
         status: "under_review" as const,
         version: "1.8",
         owner: "Security Officer",
-        description: "Access control and encryption policy for ePHI implementing technical safeguards per 45 CFR 164.312(a)(1) and 164.312(e)(1).",
+        description:
+          "Access control and encryption policy for ePHI implementing technical safeguards per 45 CFR 164.312(a)(1) and 164.312(e)(1).",
         content: `# ePHI Access Control and Encryption Policy
 
 ## 1. Purpose
@@ -3404,7 +3427,8 @@ Version: 1.8 | Classification: Internal | Status: Under Review | CFR Reference: 
         status: "published" as const,
         version: "2.5",
         owner: "IT Operations Manager",
-        description: "Comprehensive change management policy governing all changes to information systems, infrastructure, applications, and configurations.",
+        description:
+          "Comprehensive change management policy governing all changes to information systems, infrastructure, applications, and configurations.",
         content: `# Change Management Policy
 
 ## 1. Purpose
@@ -3526,7 +3550,8 @@ Version: 2.5 | Classification: Internal | Review Cycle: Annual`,
         status: "published" as const,
         version: "2.0",
         owner: "IT Operations Manager",
-        description: "Policy governing the identification, classification, handling, and lifecycle management of all information assets including hardware, software, data, and cloud resources.",
+        description:
+          "Policy governing the identification, classification, handling, and lifecycle management of all information assets including hardware, software, data, and cloud resources.",
         content: `# Asset Management Policy
 
 ## 1. Purpose
@@ -3654,7 +3679,8 @@ Version: 2.0 | Classification: Internal | Review Cycle: Annual`,
         status: "published" as const,
         version: "1.5",
         owner: "Chief Information Security Officer",
-        description: "ICT risk management framework implementing DORA Articles 5-16 requirements for digital operational resilience, ICT incident management, and third-party risk oversight.",
+        description:
+          "ICT risk management framework implementing DORA Articles 5-16 requirements for digital operational resilience, ICT incident management, and third-party risk oversight.",
         content: `# DORA ICT Risk Management Framework
 
 ## 1. Purpose and Regulatory Basis
@@ -3813,7 +3839,8 @@ Version: 1.5 | Classification: Internal | Regulatory Reference: EU Regulation 20
         status: "published" as const,
         version: "2.0",
         owner: "Chief Compliance Officer",
-        description: "Governance framework for Crypto-Asset Service Providers implementing MiCA Regulation requirements for authorization, organizational standards, and market integrity.",
+        description:
+          "Governance framework for Crypto-Asset Service Providers implementing MiCA Regulation requirements for authorization, organizational standards, and market integrity.",
         content: `# MiCA CASP Governance and Market Integrity Policy
 
 ## 1. Purpose
@@ -3955,7 +3982,8 @@ Version: 2.0 | Classification: Internal | Regulatory Reference: EU Regulation 20
         status: "published" as const,
         version: "1.2",
         owner: "Chief Information Security Officer",
-        description: "Cybersecurity risk management measures implementing NIS2 Directive (EU) 2022/2555 Article 21 requirements for essential and important entities.",
+        description:
+          "Cybersecurity risk management measures implementing NIS2 Directive (EU) 2022/2555 Article 21 requirements for essential and important entities.",
         content: `# NIS2 Cybersecurity Risk Management Measures
 
 ## 1. Purpose and Regulatory Basis
@@ -4086,7 +4114,8 @@ Version: 1.2 | Classification: Internal | Regulatory Reference: EU Directive 202
         status: "published" as const,
         version: "4.0",
         owner: "Security Officer",
-        description: "Cardholder data protection policy implementing PCI DSS v4.0 requirements for organizations that store, process, or transmit payment card data.",
+        description:
+          "Cardholder data protection policy implementing PCI DSS v4.0 requirements for organizations that store, process, or transmit payment card data.",
         content: `# PCI DSS Cardholder Data Protection Policy
 
 ## 1. Purpose
@@ -4211,7 +4240,8 @@ Version: 4.0 | Classification: Internal | Standard Reference: PCI DSS v4.0`,
         status: "published" as const,
         version: "3.0",
         owner: "Privacy Officer",
-        description: "Consumer privacy rights policy implementing California Consumer Privacy Act (CCPA) and California Privacy Rights Act (CPRA) requirements for businesses handling California consumer personal information.",
+        description:
+          "Consumer privacy rights policy implementing California Consumer Privacy Act (CCPA) and California Privacy Rights Act (CPRA) requirements for businesses handling California consumer personal information.",
         content: `# CCPA/CPRA Consumer Privacy Rights Policy
 
 ## 1. Purpose
@@ -4339,7 +4369,8 @@ Version: 3.0 | Classification: Public-Facing | Regulatory Reference: Cal. Civ. C
         status: "published" as const,
         version: "1.5",
         owner: "Chief Technology Officer",
-        description: "Governance framework for the responsible development, deployment, and monitoring of AI and algorithmic systems, including automated compliance decision-making.",
+        description:
+          "Governance framework for the responsible development, deployment, and monitoring of AI and algorithmic systems, including automated compliance decision-making.",
         content: `# AI Governance and Algorithmic Accountability Policy
 
 ## 1. Purpose
@@ -4485,7 +4516,9 @@ Version: 1.5 | Classification: Internal | Review Cycle: Semi-Annual`,
           lastReviewedAt: policy.lastReviewedAt,
           reviewFrequencyMonths: policy.reviewFrequencyMonths,
         });
-        logger.info(`  ✓ Created policy: ${created.title} (${created.status}, v${created.version})`);
+        logger.info(
+          `  ✓ Created policy: ${created.title} (${created.status}, v${created.version})`,
+        );
         createdCount++;
       } catch (error) {
         logger.error(`  ✗ Failed to create policy: ${policy.title}`, error);
@@ -4494,19 +4527,19 @@ Version: 1.5 | Classification: Internal | Review Cycle: Semi-Annual`,
     }
 
     // Summary statistics
-    const publishedCount = policyDocuments.filter(p => p.status === "published").length;
-    const draftCount = policyDocuments.filter(p => p.status === "draft").length;
-    const reviewCount = policyDocuments.filter(p => p.status === "under_review").length;
+    const publishedCount = policyDocuments.filter((p) => p.status === "published").length;
+    const draftCount = policyDocuments.filter((p) => p.status === "draft").length;
+    const reviewCount = policyDocuments.filter((p) => p.status === "under_review").length;
 
     const frameworkCounts: Record<string, number> = {};
-    policyDocuments.forEach(p => {
-      p.frameworks.forEach(f => {
+    policyDocuments.forEach((p) => {
+      p.frameworks.forEach((f) => {
         frameworkCounts[f] = (frameworkCounts[f] || 0) + 1;
       });
     });
 
     const categoryCounts: Record<string, number> = {};
-    policyDocuments.forEach(p => {
+    policyDocuments.forEach((p) => {
       categoryCounts[p.category] = (categoryCounts[p.category] || 0) + 1;
     });
 
@@ -4523,10 +4556,14 @@ Status Distribution:
   • Draft: ${draftCount}
 
 Framework Coverage:
-${Object.entries(frameworkCounts).map(([f, c]) => `  • ${f}: ${c}`).join('\n')}
+${Object.entries(frameworkCounts)
+  .map(([f, c]) => `  • ${f}: ${c}`)
+  .join("\n")}
 
 Category Coverage:
-${Object.entries(categoryCounts).map(([c, n]) => `  • ${c}: ${n}`).join('\n')}
+${Object.entries(categoryCounts)
+  .map(([c, n]) => `  • ${c}: ${n}`)
+  .join("\n")}
 `);
 
     return {
@@ -4540,4 +4577,3 @@ ${Object.entries(categoryCounts).map(([c, n]) => `  • ${c}: ${n}`).join('\n')}
     throw error;
   }
 }
-

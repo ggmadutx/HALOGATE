@@ -55,18 +55,17 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
     }
   }, [reducedMotion, highContrast]);
 
-  const value = React.useMemo(() => ({
-    reducedMotion,
-    highContrast,
-    toggleReducedMotion,
-    toggleHighContrast,
-  }), [reducedMotion, highContrast, toggleReducedMotion, toggleHighContrast]);
-
-  return (
-    <AccessibilityContext.Provider value={value}>
-      {children}
-    </AccessibilityContext.Provider>
+  const value = React.useMemo(
+    () => ({
+      reducedMotion,
+      highContrast,
+      toggleReducedMotion,
+      toggleHighContrast,
+    }),
+    [reducedMotion, highContrast, toggleReducedMotion, toggleHighContrast],
   );
+
+  return <AccessibilityContext.Provider value={value}>{children}</AccessibilityContext.Provider>;
 }
 
 export function useAccessibility() {

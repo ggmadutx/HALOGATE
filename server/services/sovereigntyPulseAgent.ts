@@ -16,7 +16,7 @@ export interface SovereigntyResult {
 
 /**
  * Sovereignty Pulse Agent (Jurisdictional Firewall)
- * 
+ *
  * Enforces data residency and context-aware routing requirements.
  * Critical for the US-Africa-EU bridge (Compliance with NDPA Section 24, GDPR).
  * Maturity Level 3: Forensic auditability and automated healing.
@@ -36,7 +36,7 @@ class SovereigntyPulseAgent {
    */
   public async syncMeshNodes() {
     const now = Date.now();
-    
+
     // If a sync is already in progress, return its promise
     if (this.syncPromise) {
       return this.syncPromise;
@@ -51,17 +51,19 @@ class SovereigntyPulseAgent {
       try {
         logger.info("[SovereigntyPulse] Syncing jurisdictional node cache from Mesh...");
         const nodes = await db.select().from(jurisdictionNodes);
-        
+
         const newCache = new Map<string, string[]>();
         for (const node of nodes) {
           if (node.computeNodes) {
             newCache.set(node.code, node.computeNodes as string[]);
           }
         }
-        
+
         this.nodeCache = newCache;
         this.lastSync = Date.now();
-        logger.info(`[SovereigntyPulse] Mesh sync complete. Cached ${this.nodeCache.size} jurisdictions.`);
+        logger.info(
+          `[SovereigntyPulse] Mesh sync complete. Cached ${this.nodeCache.size} jurisdictions.`,
+        );
       } catch (error) {
         logger.error("[SovereigntyPulse] Failed to sync mesh nodes:", error);
       } finally {
@@ -76,66 +78,78 @@ class SovereigntyPulseAgent {
    * Verifies if the data being processed is compliant with the jurisdictional routing policy
    */
   public async verifySovereignty(
-    orgId: string, 
-    dataOrigin: Jurisdiction, 
-    currentNode: string, 
-    isDrill: boolean = false
+    orgId: string,
+    dataOrigin: Jurisdiction,
+    currentNode: string,
+    isDrill: boolean = false,
   ): Promise<SovereigntyResult> {
     await this.syncMeshNodes();
 
-    logger.info(`[SovereigntyPulse] Verifying residency for org [${orgId}] from Origin [${dataOrigin}] on Node [${currentNode}]${isDrill ? " (DRILL MODE)" : ""}`);
+    logger.info(
+      `[SovereigntyPulse] Verifying residency for org [${orgId}] from Origin [${dataOrigin}] on Node [${currentNode}]${isDrill ? " (DRILL MODE)" : ""}`,
+    );
 
     const compliantNodes = this.nodeCache.get(dataOrigin) || [];
-    logger.info(`[SovereigntyPulse] Compliant nodes for ${dataOrigin}: ${JSON.stringify(compliantNodes)}`);
+    logger.info(
+      `[SovereigntyPulse] Compliant nodes for ${dataOrigin}: ${JSON.stringify(compliantNodes)}`,
+    );
     const isCompliant = compliantNodes.includes(currentNode);
 
     // [Maturity Level 3] Record Residency Affirmation Trace
     await burnInTelemetryService.logEvent({
       orgProfileId: orgId,
-      type: 'logic_trace',
-      event: 'SOVEREIGNTY_RESIDENCY_AFFIRMATION',
+      type: "logic_trace",
+      event: "SOVEREIGNTY_RESIDENCY_AFFIRMATION",
       metadata: {
         dataOrigin,
         currentNode,
         isCompliant,
         isDrill,
-        timestamp: new Date().toISOString()
-      }
+        timestamp: new Date().toISOString(),
+      },
     });
 
     if (!isCompliant) {
       const healedNode = compliantNodes.length > 0 ? compliantNodes[0] : undefined;
       const message = `RESIDENCY VIOLATION: ${dataOrigin} data routed to non-compliant node [${currentNode}].`;
-      
-      logger.error(`[SovereigntyPulse] ${message}${healedNode ? ` Suggesting healing node: ${healedNode}` : ""}`);
+
+      logger.error(
+        `[SovereigntyPulse] ${message}${healedNode ? ` Suggesting healing node: ${healedNode}` : ""}`,
+      );
 
       if (!isDrill) {
-        crossPortalEventService.publishEvent("compliance.cross_border_signal", {
-          origin: dataOrigin,
-          node: currentNode,
-          message,
-          severity: "critical",
-          healedNode,
-          timestamp: new Date().toISOString(),
-          isDrill
-        }, {
-          sourceOrgId: orgId,
-          sourceUserId: "AGENT:sovereignty_pulse",
-          sourcePortal: "compliance-engine"
-        }).catch(err => logger.error("[SovereigntyPulse] Failed to emit violation event:", err));
+        crossPortalEventService
+          .publishEvent(
+            "compliance.cross_border_signal",
+            {
+              origin: dataOrigin,
+              node: currentNode,
+              message,
+              severity: "critical",
+              healedNode,
+              timestamp: new Date().toISOString(),
+              isDrill,
+            },
+            {
+              sourceOrgId: orgId,
+              sourceUserId: "AGENT:sovereignty_pulse",
+              sourcePortal: "compliance-engine",
+            },
+          )
+          .catch((err) => logger.error("[SovereigntyPulse] Failed to emit violation event:", err));
       }
 
       return {
         compliant: false,
         error: message,
         healedNode,
-        jurisdiction: dataOrigin
+        jurisdiction: dataOrigin,
       };
     }
 
     return {
       compliant: true,
-      jurisdiction: dataOrigin
+      jurisdiction: dataOrigin,
     };
   }
 
@@ -148,11 +162,11 @@ class SovereigntyPulseAgent {
     if (country === "NIGERIA" || country === "NG") return "NG";
     if (country === "SOUTH AFRICA" || country === "ZA") return "ZA";
     if (country === "MAURITIUS" || country === "MU") return "MU";
-    
+
     // Simplified EU check
     const euCountries = ["DE", "FR", "IE", "NL", "BE", "ES", "IT"];
     if (euCountries.includes(country)) return "EU";
-    
+
     return "US";
   }
 }

@@ -4,7 +4,7 @@
 **Effective Date:** February 1, 2026  
 **Last Reviewed:** February 5, 2026  
 **Policy Owner:** Geoffrey Madu Jr., Founder/CEO  
-**Classification:** Internal  
+**Classification:** Internal
 
 ---
 
@@ -15,6 +15,7 @@ This policy establishes requirements for maintaining business operations during 
 ## 2. Scope
 
 This policy applies to:
+
 - All critical business functions
 - All production systems and data
 - All personnel with recovery responsibilities
@@ -23,34 +24,34 @@ This policy applies to:
 
 ### 3.1 Service Level Objectives
 
-| Metric | Target | Description |
-|--------|--------|-------------|
-| **RTO** (Recovery Time Objective) | 4 hours | Maximum acceptable downtime |
-| **RPO** (Recovery Point Objective) | 1 hour | Maximum acceptable data loss |
-| **MTTR** (Mean Time to Recovery) | 2 hours | Target recovery time |
-| **Availability** | 99.9% | Annual uptime target |
+| Metric                             | Target  | Description                  |
+| ---------------------------------- | ------- | ---------------------------- |
+| **RTO** (Recovery Time Objective)  | 4 hours | Maximum acceptable downtime  |
+| **RPO** (Recovery Point Objective) | 1 hour  | Maximum acceptable data loss |
+| **MTTR** (Mean Time to Recovery)   | 2 hours | Target recovery time         |
+| **Availability**                   | 99.9%   | Annual uptime target         |
 
 ### 3.2 Critical Systems Priority
 
-| Priority | System | RTO | RPO |
-|----------|--------|-----|-----|
-| P1 | Production application | 1 hour | 15 min |
-| P1 | Database | 1 hour | 15 min |
-| P2 | Authentication | 2 hours | 1 hour |
-| P2 | Monitoring | 4 hours | 1 hour |
-| P3 | Development environment | 24 hours | 24 hours |
+| Priority | System                  | RTO      | RPO      |
+| -------- | ----------------------- | -------- | -------- |
+| P1       | Production application  | 1 hour   | 15 min   |
+| P1       | Database                | 1 hour   | 15 min   |
+| P2       | Authentication          | 2 hours  | 1 hour   |
+| P2       | Monitoring              | 4 hours  | 1 hour   |
+| P3       | Development environment | 24 hours | 24 hours |
 
 ## 4. Backup Strategy
 
 ### 4.1 Backup Schedule
 
-| Data Type | Frequency | Retention | Location |
-|-----------|-----------|-----------|----------|
-| Database (full) | Daily | 30 days | Cloud storage |
-| Database (incremental) | Hourly | 7 days | Cloud storage |
-| Database (WAL/PITR) | Continuous | 7 days | Cloud storage |
-| Application config | On change | 90 days | Git repository |
-| Secrets | On change | 90 days | Secrets manager |
+| Data Type              | Frequency  | Retention | Location        |
+| ---------------------- | ---------- | --------- | --------------- |
+| Database (full)        | Daily      | 30 days   | Cloud storage   |
+| Database (incremental) | Hourly     | 7 days    | Cloud storage   |
+| Database (WAL/PITR)    | Continuous | 7 days    | Cloud storage   |
+| Application config     | On change  | 90 days   | Git repository  |
+| Secrets                | On change  | 90 days   | Secrets manager |
 
 ### 4.2 Backup Requirements
 
@@ -62,24 +63,24 @@ This policy applies to:
 
 ### 4.3 Restore Testing
 
-| Test Type | Frequency | Scope |
-|-----------|-----------|-------|
-| Backup integrity | Weekly | Automated verification |
-| Point-in-time recovery | Monthly | Single table restore |
-| Full database restore | Quarterly | Complete database |
-| Full system recovery | Annually | Complete application stack |
+| Test Type              | Frequency | Scope                      |
+| ---------------------- | --------- | -------------------------- |
+| Backup integrity       | Weekly    | Automated verification     |
+| Point-in-time recovery | Monthly   | Single table restore       |
+| Full database restore  | Quarterly | Complete database          |
+| Full system recovery   | Annually  | Complete application stack |
 
 ## 5. Disaster Scenarios
 
 ### 5.1 Scenario Planning
 
-| Scenario | Likelihood | Impact | Response |
-|----------|------------|--------|----------|
-| Cloud provider outage | Low | Critical | Failover to backup region |
-| Database corruption | Low | Critical | Restore from backup |
-| Security breach | Medium | High | Incident response + restore |
-| Human error | Medium | Medium | Rollback/restore |
-| Natural disaster | Low | Critical | Geographic failover |
+| Scenario              | Likelihood | Impact   | Response                    |
+| --------------------- | ---------- | -------- | --------------------------- |
+| Cloud provider outage | Low        | Critical | Failover to backup region   |
+| Database corruption   | Low        | Critical | Restore from backup         |
+| Security breach       | Medium     | High     | Incident response + restore |
+| Human error           | Medium     | Medium   | Rollback/restore            |
+| Natural disaster      | Low        | Critical | Geographic failover         |
 
 ### 5.2 Mitigation Strategies
 
@@ -124,19 +125,19 @@ This policy applies to:
 
 ### 7.1 Internal Communication
 
-| Stakeholder | Method | Timing |
-|-------------|--------|--------|
-| Recovery team | Phone/Slack | Immediate |
-| All staff | Email | Within 1 hour |
-| Leadership | Direct | Throughout incident |
+| Stakeholder   | Method      | Timing              |
+| ------------- | ----------- | ------------------- |
+| Recovery team | Phone/Slack | Immediate           |
+| All staff     | Email       | Within 1 hour       |
+| Leadership    | Direct      | Throughout incident |
 
 ### 7.2 External Communication
 
-| Stakeholder | Method | Timing |
-|-------------|--------|--------|
-| Customers | Status page, email | Within 30 min |
-| Partners | Direct contact | As needed |
-| Regulators | Per requirements | If applicable |
+| Stakeholder | Method             | Timing        |
+| ----------- | ------------------ | ------------- |
+| Customers   | Status page, email | Within 30 min |
+| Partners    | Direct contact     | As needed     |
+| Regulators  | Per requirements   | If applicable |
 
 ### 7.3 Status Page
 
@@ -149,16 +150,17 @@ This policy applies to:
 
 ### 8.1 Test Schedule
 
-| Test Type | Frequency | Participants |
-|-----------|-----------|--------------|
-| Backup restore | Monthly | Operations |
-| Tabletop exercise | Quarterly | All teams |
-| Technical drill | Semi-annually | Technical team |
-| Full DR test | Annually | All personnel |
+| Test Type         | Frequency     | Participants   |
+| ----------------- | ------------- | -------------- |
+| Backup restore    | Monthly       | Operations     |
+| Tabletop exercise | Quarterly     | All teams      |
+| Technical drill   | Semi-annually | Technical team |
+| Full DR test      | Annually      | All personnel  |
 
 ### 8.2 Test Documentation
 
 Each test documented with:
+
 - Scenario tested
 - Participants
 - Timeline
@@ -168,12 +170,12 @@ Each test documented with:
 
 ## 9. Roles and Responsibilities
 
-| Role | Responsibility |
-|------|---------------|
+| Role               | Responsibility       |
+| ------------------ | -------------------- |
 | Incident Commander | Overall coordination |
-| Technical Lead | System recovery |
-| Communications | Stakeholder updates |
-| CEO | Executive decisions |
+| Technical Lead     | System recovery      |
+| Communications     | Stakeholder updates  |
+| CEO                | Executive decisions  |
 
 ## 10. Plan Maintenance
 
@@ -186,6 +188,6 @@ Each test documented with:
 
 **Approval:**
 
-| Name | Title | Signature | Date |
-|------|-------|-----------|------|
+| Name              | Title       | Signature             | Date             |
+| ----------------- | ----------- | --------------------- | ---------------- |
 | Geoffrey Madu Jr. | Founder/CEO | /s/ Geoffrey Madu Jr. | February 1, 2026 |

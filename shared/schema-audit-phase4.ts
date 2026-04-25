@@ -1,4 +1,13 @@
-import { pgTable, varchar, text, integer, boolean, timestamp, jsonb, serial } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  varchar,
+  text,
+  integer,
+  boolean,
+  timestamp,
+  jsonb,
+  serial,
+} from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -24,7 +33,10 @@ export const evidenceChainEntries = pgTable("evidence_chain_entries", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const insertEvidenceChainEntrySchema = createInsertSchema(evidenceChainEntries).omit({ id: true, createdAt: true });
+export const insertEvidenceChainEntrySchema = createInsertSchema(evidenceChainEntries).omit({
+  id: true,
+  createdAt: true,
+});
 export type InsertEvidenceChainEntry = z.infer<typeof insertEvidenceChainEntrySchema>;
 export type EvidenceChainEntry = typeof evidenceChainEntries.$inferSelect;
 
@@ -43,8 +55,12 @@ export const evidenceIntegrityVerifications = pgTable("evidence_integrity_verifi
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const insertEvidenceIntegrityVerificationSchema = createInsertSchema(evidenceIntegrityVerifications).omit({ id: true, createdAt: true });
-export type InsertEvidenceIntegrityVerification = z.infer<typeof insertEvidenceIntegrityVerificationSchema>;
+export const insertEvidenceIntegrityVerificationSchema = createInsertSchema(
+  evidenceIntegrityVerifications,
+).omit({ id: true, createdAt: true });
+export type InsertEvidenceIntegrityVerification = z.infer<
+  typeof insertEvidenceIntegrityVerificationSchema
+>;
 export type EvidenceIntegrityVerification = typeof evidenceIntegrityVerifications.$inferSelect;
 
 // Module 2: Control Operating Effectiveness Rollups
@@ -75,8 +91,12 @@ export const controlEffectivenessRollups = pgTable("control_effectiveness_rollup
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertControlEffectivenessRollupSchema = createInsertSchema(controlEffectivenessRollups).omit({ id: true, createdAt: true, updatedAt: true });
-export type InsertControlEffectivenessRollup = z.infer<typeof insertControlEffectivenessRollupSchema>;
+export const insertControlEffectivenessRollupSchema = createInsertSchema(
+  controlEffectivenessRollups,
+).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertControlEffectivenessRollup = z.infer<
+  typeof insertControlEffectivenessRollupSchema
+>;
 export type ControlEffectivenessRollup = typeof controlEffectivenessRollups.$inferSelect;
 
 // Module 3: Auditor Evidence Requests & Responses
@@ -106,7 +126,11 @@ export const auditorEvidenceRequests = pgTable("auditor_evidence_requests", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertAuditorEvidenceRequestSchema = createInsertSchema(auditorEvidenceRequests).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertAuditorEvidenceRequestSchema = createInsertSchema(auditorEvidenceRequests).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertAuditorEvidenceRequest = z.infer<typeof insertAuditorEvidenceRequestSchema>;
 export type AuditorEvidenceRequest = typeof auditorEvidenceRequests.$inferSelect;
 
@@ -129,6 +153,8 @@ export const auditorEvidenceResponses = pgTable("auditor_evidence_responses", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const insertAuditorEvidenceResponseSchema = createInsertSchema(auditorEvidenceResponses).omit({ id: true, createdAt: true });
+export const insertAuditorEvidenceResponseSchema = createInsertSchema(
+  auditorEvidenceResponses,
+).omit({ id: true, createdAt: true });
 export type InsertAuditorEvidenceResponse = z.infer<typeof insertAuditorEvidenceResponseSchema>;
 export type AuditorEvidenceResponse = typeof auditorEvidenceResponses.$inferSelect;

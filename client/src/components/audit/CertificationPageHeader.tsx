@@ -12,11 +12,7 @@ import {
   Shield,
   Target,
 } from "lucide-react";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 export interface AuditorExpectation {
@@ -52,13 +48,13 @@ export function CertificationPageHeader({
   const readinessPercent =
     totalExpectations > 0 ? Math.round((metCount / totalExpectations) * 100) : 0;
 
-  const standardBadges =
-    standard === "Both"
-      ? ["ISO 27001:2022", "ISO 27701:2019"]
-      : [standard];
+  const standardBadges = standard === "Both" ? ["ISO 27001:2022", "ISO 27701:2019"] : [standard];
 
   return (
-    <Card className="border-primary/20 bg-primary/[0.02] dark:bg-primary/[0.04]" data-testid="certification-page-header">
+    <Card
+      className="border-primary/20 bg-primary/[0.02] dark:bg-primary/[0.04]"
+      data-testid="certification-page-header"
+    >
       <CardContent className="pt-4 pb-3 px-4">
         <div className="flex flex-col gap-3">
           <div className="flex items-start justify-between gap-4 flex-wrap">
@@ -68,19 +64,26 @@ export function CertificationPageHeader({
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <Badge variant="outline" className="text-xs font-mono shrink-0" data-testid="badge-iso-clause">
+                  <Badge
+                    variant="outline"
+                    className="text-xs font-mono shrink-0"
+                    data-testid="badge-iso-clause"
+                  >
                     {isoClause}
                   </Badge>
                   {standardBadges.map((s) => (
-                    <Badge key={s} variant="secondary" className="text-xs shrink-0" data-testid={`badge-standard-${s.replace(/[:\s]/g, "-").toLowerCase()}`}>
+                    <Badge
+                      key={s}
+                      variant="secondary"
+                      className="text-xs shrink-0"
+                      data-testid={`badge-standard-${s.replace(/[:\s]/g, "-").toLowerCase()}`}
+                    >
                       {s}
                     </Badge>
                   ))}
                 </div>
                 <h3 className="text-sm font-semibold mt-1">{clauseTitle}</h3>
-                <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
-                  {description}
-                </p>
+                <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{description}</p>
               </div>
             </div>
 
@@ -93,14 +96,18 @@ export function CertificationPageHeader({
               )}
               {completionPercent !== undefined && (
                 <div className="text-center px-3" data-testid="text-completion-percent">
-                  <div className={`text-lg font-bold ${completionPercent >= 80 ? "text-emerald-600 dark:text-emerald-400" : completionPercent >= 50 ? "text-amber-600 dark:text-amber-400" : "text-red-600 dark:text-red-400"}`}>
+                  <div
+                    className={`text-lg font-bold ${completionPercent >= 80 ? "text-emerald-600 dark:text-emerald-400" : completionPercent >= 50 ? "text-amber-600 dark:text-amber-400" : "text-red-600 dark:text-red-400"}`}
+                  >
                     {completionPercent}%
                   </div>
                   <div className="text-xs text-muted-foreground">Complete</div>
                 </div>
               )}
               <div className="text-center px-3" data-testid="text-audit-readiness">
-                <div className={`text-lg font-bold ${readinessPercent >= 80 ? "text-emerald-600 dark:text-emerald-400" : readinessPercent >= 50 ? "text-amber-600 dark:text-amber-400" : "text-red-600 dark:text-red-400"}`}>
+                <div
+                  className={`text-lg font-bold ${readinessPercent >= 80 ? "text-emerald-600 dark:text-emerald-400" : readinessPercent >= 50 ? "text-amber-600 dark:text-amber-400" : "text-red-600 dark:text-red-400"}`}
+                >
                   {readinessPercent}%
                 </div>
                 <div className="text-xs text-muted-foreground">Audit Ready</div>
@@ -109,7 +116,8 @@ export function CertificationPageHeader({
           </div>
 
           <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
-            <CollapsibleTrigger asChild><Button
+            <CollapsibleTrigger asChild>
+              <Button
                 variant="ghost"
                 size="sm"
                 className="w-full justify-between text-xs text-muted-foreground"
@@ -124,7 +132,8 @@ export function CertificationPageHeader({
                 ) : (
                   <ChevronDown className="w-3.5 h-3.5" />
                 )}
-              </Button></CollapsibleTrigger>
+              </Button>
+            </CollapsibleTrigger>
             <CollapsibleContent>
               <div className="mt-2 space-y-3">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -138,9 +147,7 @@ export function CertificationPageHeader({
                         <li key={i} className="flex items-start gap-1.5 text-xs">
                           <CheckCircle2
                             className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${
-                              exp.met
-                                ? "text-emerald-500"
-                                : "text-muted-foreground/40"
+                              exp.met ? "text-emerald-500" : "text-muted-foreground/40"
                             }`}
                           />
                           <span className={exp.met ? "" : "text-muted-foreground"}>
@@ -181,7 +188,7 @@ export function CertificationEmptyState({
   actionLabel,
   onAction,
   steps,
-  variant = "inline"
+  variant = "inline",
 }: any) {
   return (
     <EmptyState
@@ -193,4 +200,3 @@ export function CertificationEmptyState({
     />
   );
 }
-

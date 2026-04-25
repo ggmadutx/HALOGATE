@@ -119,7 +119,9 @@ function SessionTimer({ startedAt }: { startedAt: string }) {
       const hours = Math.floor(diff / (1000 * 60 * 60));
       const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
       const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-      setElapsed(`${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`);
+      setElapsed(
+        `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`,
+      );
     };
 
     updateElapsed();
@@ -171,19 +173,31 @@ function FocusRecordDetailPanel({
     icon = <FileText className="h-4 w-4 text-primary" />;
     fields = [
       { label: "Type", value: txt(record.type), testId: "field-policy-type" },
-      { label: "Status", value: <Badge variant="outline">{txt(record.status)}</Badge>, testId: "field-policy-status" },
+      {
+        label: "Status",
+        value: <Badge variant="outline">{txt(record.status)}</Badge>,
+        testId: "field-policy-status",
+      },
       { label: "Version", value: txt(record.version), testId: "field-policy-version" },
       { label: "Category", value: txt(record.category), testId: "field-policy-category" },
       { label: "Owner", value: txt(record.owner), testId: "field-policy-owner" },
       { label: "Last updated", value: fmtDate(record.updatedAt), testId: "field-policy-updated" },
-      { label: "Next review", value: fmtDate(record.nextReviewDate), testId: "field-policy-next-review" },
+      {
+        label: "Next review",
+        value: fmtDate(record.nextReviewDate),
+        testId: "field-policy-next-review",
+      },
     ];
   } else if (type === "dsar") {
     title = `DSAR · ${txt(record.ticketNumber)}`;
     icon = <Users className="h-4 w-4 text-primary" />;
     fields = [
       { label: "Type", value: txt(record.type), testId: "field-dsar-type" },
-      { label: "Status", value: <Badge variant="outline">{txt(record.status)}</Badge>, testId: "field-dsar-status" },
+      {
+        label: "Status",
+        value: <Badge variant="outline">{txt(record.status)}</Badge>,
+        testId: "field-dsar-status",
+      },
       { label: "Requester", value: txt(record.requesterEmail), testId: "field-dsar-requester" },
       { label: "Deadline", value: fmtDate(record.deadlineDate), testId: "field-dsar-deadline" },
       { label: "SLA", value: txt(record.slaStatus), testId: "field-dsar-sla" },
@@ -195,17 +209,29 @@ function FocusRecordDetailPanel({
     fields = [
       { label: "Type", value: txt(record.vendorType), testId: "field-vendor-type" },
       { label: "Category", value: txt(record.category), testId: "field-vendor-category" },
-      { label: "Risk", value: <Badge variant="outline">{txt(record.riskLevel)}</Badge>, testId: "field-vendor-risk" },
+      {
+        label: "Risk",
+        value: <Badge variant="outline">{txt(record.riskLevel)}</Badge>,
+        testId: "field-vendor-risk",
+      },
       { label: "Status", value: txt(record.status), testId: "field-vendor-status" },
       { label: "HQ country", value: txt(record.headquartersCountry), testId: "field-vendor-hq" },
-      { label: "Next review", value: fmtDate(record.nextReviewDate), testId: "field-vendor-next-review" },
+      {
+        label: "Next review",
+        value: fmtDate(record.nextReviewDate),
+        testId: "field-vendor-next-review",
+      },
       { label: "Contact", value: txt(record.contactEmail), testId: "field-vendor-contact" },
     ];
   } else if (type === "incident") {
     title = txt(record.title);
     icon = <AlertCircle className="h-4 w-4 text-primary" />;
     fields = [
-      { label: "Severity", value: <Badge variant="outline">{txt(record.severity)}</Badge>, testId: "field-incident-severity" },
+      {
+        label: "Severity",
+        value: <Badge variant="outline">{txt(record.severity)}</Badge>,
+        testId: "field-incident-severity",
+      },
       { label: "Status", value: txt(record.status), testId: "field-incident-status" },
       { label: "Opened", value: fmtDate(record.createdAt), testId: "field-incident-created" },
       { label: "Resolved", value: fmtDate(record.resolvedAt), testId: "field-incident-resolved" },
@@ -214,18 +240,35 @@ function FocusRecordDetailPanel({
     title = `${txt(record.targetFramework)} · ${txt(record.targetControlId)}`;
     icon = <Shield className="h-4 w-4 text-primary" />;
     fields = [
-      { label: "Source control", value: txt(record.sourceControlName), testId: "field-control-source" },
-      { label: "Target control", value: txt(record.targetControlName), testId: "field-control-target" },
+      {
+        label: "Source control",
+        value: txt(record.sourceControlName),
+        testId: "field-control-source",
+      },
+      {
+        label: "Target control",
+        value: txt(record.targetControlName),
+        testId: "field-control-target",
+      },
       { label: "Coverage", value: txt(record.coverageLevel), testId: "field-control-coverage" },
-      { label: "Confidence", value: `${txt(record.confidenceScore)}%`, testId: "field-control-confidence" },
-      { label: "Status", value: <Badge variant="outline">{txt(record.status)}</Badge>, testId: "field-control-status" },
+      {
+        label: "Confidence",
+        value: `${txt(record.confidenceScore)}%`,
+        testId: "field-control-confidence",
+      },
+      {
+        label: "Status",
+        value: <Badge variant="outline">{txt(record.status)}</Badge>,
+        testId: "field-control-status",
+      },
       { label: "Last updated", value: fmtDate(record.updatedAt), testId: "field-control-updated" },
     ];
   }
 
-  const description = typeof record.description === "string" && record.description.trim().length > 0
-    ? record.description
-    : null;
+  const description =
+    typeof record.description === "string" && record.description.trim().length > 0
+      ? record.description
+      : null;
 
   return (
     <div
@@ -285,9 +328,7 @@ export function PartnerCoachMode() {
       recordId: params.get("focusRecordId") ?? undefined,
     };
   }, [search]);
-  const focusTarget = focus.recordType
-    ? recordTypeFocusTarget[focus.recordType]
-    : undefined;
+  const focusTarget = focus.recordType ? recordTypeFocusTarget[focus.recordType] : undefined;
   const focusedCardRef = useRef<HTMLDivElement | null>(null);
   const [selectedClientId, setSelectedClientId] = useState<string>("");
   const [sessionType, setSessionType] = useState<"shadow" | "support">("shadow");
@@ -299,17 +340,26 @@ export function PartnerCoachMode() {
     queryKey: ["/api/partner/coach/clients"],
   });
 
-  const { data: activeSessionData, isLoading: activeSessionLoading } = useQuery<{ activeSession: CoachSession | null }>({
+  const { data: activeSessionData, isLoading: activeSessionLoading } = useQuery<{
+    activeSession: CoachSession | null;
+  }>({
     queryKey: ["/api/partner/coach/active-session"],
     refetchInterval: 30000,
   });
 
-  const { data: sessionsData, isLoading: sessionsLoading } = useQuery<{ sessions: CoachSession[]; total: number }>({
+  const { data: sessionsData, isLoading: sessionsLoading } = useQuery<{
+    sessions: CoachSession[];
+    total: number;
+  }>({
     queryKey: ["/api/partner/coach/sessions"],
   });
 
   const { data: dashboardData, isLoading: dashboardLoading } = useQuery<DashboardData>({
-    queryKey: ["/api/partner/coach/client", activeSessionData?.activeSession?.orgProfileId, "dashboard"],
+    queryKey: [
+      "/api/partner/coach/client",
+      activeSessionData?.activeSession?.orgProfileId,
+      "dashboard",
+    ],
     enabled: !!activeSessionData?.activeSession,
   });
 
@@ -318,9 +368,7 @@ export function PartnerCoachMode() {
   // scoped to the partner's active coaching session on the server side, so we
   // do not require the URL's optional coachClientId hint to enable the query.
   const focusRecordEnabled =
-    !!activeSessionData?.activeSession &&
-    !!focus.recordType &&
-    !!focus.recordId;
+    !!activeSessionData?.activeSession && !!focus.recordType && !!focus.recordId;
   const focusClientMismatch =
     !!focus.coachClientId &&
     !!activeSessionData?.activeSession &&
@@ -434,8 +482,12 @@ export function PartnerCoachMode() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold" data-testid="text-coach-mode-title">Partner Coach Mode</h2>
-          <p className="text-muted-foreground">Shadow client dashboards for support and training purposes</p>
+          <h2 className="text-2xl font-bold" data-testid="text-coach-mode-title">
+            Partner Coach Mode
+          </h2>
+          <p className="text-muted-foreground">
+            Shadow client dashboards for support and training purposes
+          </p>
         </div>
         <div className="flex gap-2">
           <Button
@@ -459,7 +511,10 @@ export function PartnerCoachMode() {
               <div>
                 <CardTitle className="flex items-center gap-2">
                   Active Session
-                  <Badge className="bg-green-500/20 text-green-600" data-testid="badge-session-type">
+                  <Badge
+                    className="bg-green-500/20 text-green-600"
+                    data-testid="badge-session-type"
+                  >
                     {activeSession.sessionType === "shadow" ? "Shadowing" : "Support"}
                   </Badge>
                 </CardTitle>
@@ -507,9 +562,11 @@ export function PartnerCoachMode() {
                           Referenced from Command Palette
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          Highlighting the {focusTarget.label} for this client.
-                          Record id:{" "}
-                          <span className="font-mono break-all" data-testid="text-coach-focus-record-id">
+                          Highlighting the {focusTarget.label} for this client. Record id:{" "}
+                          <span
+                            className="font-mono break-all"
+                            data-testid="text-coach-focus-record-id"
+                          >
                             {focus.recordId}
                           </span>
                         </p>
@@ -523,8 +580,8 @@ export function PartnerCoachMode() {
                       >
                         <AlertTriangle className="h-3.5 w-3.5 text-amber-600 mt-0.5 shrink-0" />
                         <span className="text-amber-700 dark:text-amber-400">
-                          Heads up: this deep link references a different client than your
-                          current coaching session. Showing the record from your active session.
+                          Heads up: this deep link references a different client than your current
+                          coaching session. Showing the record from your active session.
                         </span>
                       </div>
                     )}
@@ -546,8 +603,8 @@ export function PartnerCoachMode() {
                           (focusRecordError as Error)?.message?.toLowerCase().includes("not found")
                             ? "Record not found in this client's workspace — it may have been deleted, or the client hasn't been provisioned yet."
                             : (focusRecordError as Error)?.message?.includes("403")
-                            ? "Access denied for this record."
-                            : "Could not load record details."}
+                              ? "Access denied for this record."
+                              : "Could not load record details."}
                         </span>
                       </div>
                     ) : focusRecordData ? (
@@ -571,17 +628,24 @@ export function PartnerCoachMode() {
                       <div className="flex items-center justify-between">
                         <div>
                           <p className="text-sm text-muted-foreground">Compliance Score</p>
-                          <p className="text-2xl font-bold text-primary">{dashboardData.complianceMetrics.overallScore}%</p>
+                          <p className="text-2xl font-bold text-primary">
+                            {dashboardData.complianceMetrics.overallScore}%
+                          </p>
                         </div>
                         <Shield className="h-8 w-8 text-primary/30" />
                       </div>
-                      <Progress value={dashboardData.complianceMetrics.overallScore} className="mt-2" />
+                      <Progress
+                        value={dashboardData.complianceMetrics.overallScore}
+                        className="mt-2"
+                      />
                     </CardContent>
                   </Card>
 
                   <Card
                     data-testid="card-metric-policies"
-                    ref={focusTarget?.testId === "card-metric-policies" ? focusedCardRef : undefined}
+                    ref={
+                      focusTarget?.testId === "card-metric-policies" ? focusedCardRef : undefined
+                    }
                     className={cn(
                       focusTarget?.testId === "card-metric-policies" &&
                         "ring-2 ring-primary/60 shadow-[0_0_25px_rgba(255,215,0,0.25)] transition-shadow",
@@ -592,7 +656,8 @@ export function PartnerCoachMode() {
                         <div>
                           <p className="text-sm text-muted-foreground">Policies</p>
                           <p className="text-2xl font-bold">
-                            {dashboardData.complianceMetrics.policiesCompleted}/{dashboardData.complianceMetrics.totalPolicies}
+                            {dashboardData.complianceMetrics.policiesCompleted}/
+                            {dashboardData.complianceMetrics.totalPolicies}
                           </p>
                         </div>
                         <FileText className="h-8 w-8 text-muted-foreground/30" />
@@ -612,7 +677,9 @@ export function PartnerCoachMode() {
                       <div className="flex items-center justify-between">
                         <div>
                           <p className="text-sm text-muted-foreground">DSARs This Month</p>
-                          <p className="text-2xl font-bold">{dashboardData.complianceMetrics.dsarsThisMonth}</p>
+                          <p className="text-2xl font-bold">
+                            {dashboardData.complianceMetrics.dsarsThisMonth}
+                          </p>
                         </div>
                         <Users className="h-8 w-8 text-muted-foreground/30" />
                       </div>
@@ -631,7 +698,9 @@ export function PartnerCoachMode() {
                       <div className="flex items-center justify-between">
                         <div>
                           <p className="text-sm text-muted-foreground">Pending Tasks</p>
-                          <p className="text-2xl font-bold">{dashboardData.complianceMetrics.pendingTasks}</p>
+                          <p className="text-2xl font-bold">
+                            {dashboardData.complianceMetrics.pendingTasks}
+                          </p>
                         </div>
                         <AlertCircle className="h-8 w-8 text-amber-500/30" />
                       </div>
@@ -669,14 +738,18 @@ export function PartnerCoachMode() {
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Primary Contact</span>
-                        <span className="font-medium">{dashboardData.client.primaryContact.name}</span>
+                        <span className="font-medium">
+                          {dashboardData.client.primaryContact.name}
+                        </span>
                       </div>
                       {dashboardData.targetRegulations.length > 0 && (
                         <div className="pt-2">
                           <p className="text-sm text-muted-foreground mb-2">Target Regulations</p>
                           <div className="flex flex-wrap gap-1">
                             {dashboardData.targetRegulations.map((reg, i) => (
-                              <Badge key={i} variant="outline" className="text-xs">{reg}</Badge>
+                              <Badge key={i} variant="outline" className="text-xs">
+                                {reg}
+                              </Badge>
                             ))}
                           </div>
                         </div>
@@ -694,14 +767,21 @@ export function PartnerCoachMode() {
                     <CardContent>
                       <div className="space-y-3">
                         {dashboardData.recentActivity.map((activity) => (
-                          <div key={activity.id} className="flex items-start gap-3 p-2 rounded-lg bg-muted/50">
+                          <div
+                            key={activity.id}
+                            className="flex items-start gap-3 p-2 rounded-lg bg-muted/50"
+                          >
                             <CheckCircle2 className="h-4 w-4 text-green-500 mt-0.5" />
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-medium truncate">{activity.action}</p>
-                              <p className="text-xs text-muted-foreground truncate">{activity.item}</p>
+                              <p className="text-xs text-muted-foreground truncate">
+                                {activity.item}
+                              </p>
                             </div>
                             <span className="text-xs text-muted-foreground whitespace-nowrap">
-                              {formatDistanceToNow(new Date(activity.timestamp), { addSuffix: true })}
+                              {formatDistanceToNow(new Date(activity.timestamp), {
+                                addSuffix: true,
+                              })}
                             </span>
                           </div>
                         ))}
@@ -746,7 +826,9 @@ export function PartnerCoachMode() {
                             <div className="flex items-center gap-2">
                               <Building2 className="h-4 w-4" />
                               <span>{client.clientCompanyName}</span>
-                              <Badge variant="outline" className="ml-2 text-xs">{client.selectedTier}</Badge>
+                              <Badge variant="outline" className="ml-2 text-xs">
+                                {client.selectedTier}
+                              </Badge>
                             </div>
                           </SelectItem>
                         ))}
@@ -756,7 +838,10 @@ export function PartnerCoachMode() {
 
                   <div className="space-y-2">
                     <label className="text-sm font-medium">Session Type</label>
-                    <Select value={sessionType} onValueChange={(v) => setSessionType(v as "shadow" | "support")}>
+                    <Select
+                      value={sessionType}
+                      onValueChange={(v) => setSessionType(v as "shadow" | "support")}
+                    >
                       <SelectTrigger data-testid="select-session-type">
                         <SelectValue />
                       </SelectTrigger>
@@ -800,9 +885,7 @@ export function PartnerCoachMode() {
               <History className="h-5 w-5" />
               Session History
             </CardTitle>
-            <CardDescription>
-              View your past coaching sessions and notes
-            </CardDescription>
+            <CardDescription>View your past coaching sessions and notes</CardDescription>
           </CardHeader>
           <CardContent>
             {sessionsLoading ? (
@@ -847,9 +930,7 @@ export function PartnerCoachMode() {
                             <Badge className="bg-green-500/20 text-green-600">Active</Badge>
                           )}
                         </TableCell>
-                        <TableCell className="max-w-xs truncate">
-                          {session.notes || "-"}
-                        </TableCell>
+                        <TableCell className="max-w-xs truncate">{session.notes || "-"}</TableCell>
                       </TableRow>
                     );
                   })}

@@ -14,7 +14,7 @@
  * - Query metrics via getCacheMetrics() or getMetricsSummary()
  */
 
-import { cache } from './cache';
+import { cache } from "./cache";
 import { logger } from "../logger";
 
 /**
@@ -60,7 +60,7 @@ class CacheMetricsTracker {
   private enabled: boolean;
 
   constructor() {
-    this.enabled = process.env.CACHE_METRICS_ENABLED !== 'false';
+    this.enabled = process.env.CACHE_METRICS_ENABLED !== "false";
   }
 
   /**
@@ -78,8 +78,7 @@ class CacheMetricsTracker {
     if (responseTime !== undefined) {
       // Update running average
       metric.avgResponseTime =
-        (metric.avgResponseTime * (metric.totalRequests - 1) + responseTime) /
-        metric.totalRequests;
+        (metric.avgResponseTime * (metric.totalRequests - 1) + responseTime) / metric.totalRequests;
     }
 
     this.metrics.set(endpoint, metric);
@@ -100,8 +99,7 @@ class CacheMetricsTracker {
     if (responseTime !== undefined) {
       // Update running average
       metric.avgResponseTime =
-        (metric.avgResponseTime * (metric.totalRequests - 1) + responseTime) /
-        metric.totalRequests;
+        (metric.avgResponseTime * (metric.totalRequests - 1) + responseTime) / metric.totalRequests;
     }
 
     this.metrics.set(endpoint, metric);
@@ -157,7 +155,7 @@ class CacheMetricsTracker {
     const topEndpoints = allMetrics
       .sort((a, b) => b.totalRequests - a.totalRequests)
       .slice(0, 10)
-      .map(m => ({
+      .map((m) => ({
         endpoint: m.endpoint,
         hitRate: m.hitRate,
         requests: m.totalRequests,
@@ -165,11 +163,11 @@ class CacheMetricsTracker {
 
     // Find endpoints with low hit rates (need optimization)
     const poorPerformers = allMetrics
-      .filter(m => m.totalRequests > 10) // Only consider endpoints with meaningful traffic
-      .filter(m => m.hitRate < 50) // Less than 50% hit rate
+      .filter((m) => m.totalRequests > 10) // Only consider endpoints with meaningful traffic
+      .filter((m) => m.hitRate < 50) // Less than 50% hit rate
       .sort((a, b) => a.hitRate - b.hitRate)
       .slice(0, 5)
-      .map(m => ({
+      .map((m) => ({
         endpoint: m.endpoint,
         hitRate: m.hitRate,
         requests: m.totalRequests,
@@ -235,7 +233,7 @@ class CacheMetricsTracker {
         });
       }
     } catch (error) {
-      logger.error('[Cache Metrics] Error importing metrics:', error);
+      logger.error("[Cache Metrics] Error importing metrics:", error);
     }
   }
 }
@@ -250,7 +248,7 @@ export async function withCacheMetrics<T>(
   endpoint: string,
   cacheKey: string,
   fetchFn: () => Promise<T>,
-  ttl: number
+  ttl: number,
 ): Promise<T> {
   const startTime = Date.now();
 
@@ -289,7 +287,7 @@ export async function getComprehensiveCacheStats(): Promise<{
   metrics: MetricsSummary;
   redis: any;
   cacheHealth: {
-    status: 'healthy' | 'degraded' | 'unhealthy';
+    status: "healthy" | "degraded" | "unhealthy";
     issues: string[];
   };
 }> {
@@ -298,24 +296,24 @@ export async function getComprehensiveCacheStats(): Promise<{
 
   // Determine cache health
   const issues: string[] = [];
-  let status: 'healthy' | 'degraded' | 'unhealthy' = 'healthy';
+  let status: "healthy" | "degraded" | "unhealthy" = "healthy";
 
   // Check hit rate
   if (metrics.overallHitRate < 50) {
-    issues.push('Low cache hit rate (<50%)');
-    status = 'degraded';
+    issues.push("Low cache hit rate (<50%)");
+    status = "degraded";
   }
 
   // Check for poor performers
   if (metrics.poorPerformers.length > 0) {
     issues.push(`${metrics.poorPerformers.length} endpoints with <50% hit rate`);
-    if (status === 'healthy') status = 'degraded';
+    if (status === "healthy") status = "degraded";
   }
 
   // Check total requests
   if (metrics.totalRequests === 0) {
-    issues.push('No cache requests recorded');
-    status = 'unhealthy';
+    issues.push("No cache requests recorded");
+    status = "unhealthy";
   }
 
   return {
@@ -335,7 +333,7 @@ export function getPrometheusMetrics(): string {
   const allMetrics = cacheMetrics.getAllMetrics();
   const summary = cacheMetrics.getSummary();
 
-  let output = '';
+  let output = "";
 
   // Overall metrics
   output += `# HELP cache_hits_total Total number of cache hits\n`;
@@ -353,24 +351,24 @@ export function getPrometheusMetrics(): string {
   // Per-endpoint metrics
   output += `# HELP cache_endpoint_hits Cache hits by endpoint\n`;
   output += `# TYPE cache_endpoint_hits counter\n`;
-  allMetrics.forEach(m => {
+  allMetrics.forEach((m) => {
     output += `cache_endpoint_hits{endpoint="${m.endpoint}"} ${m.hits}\n`;
   });
-  output += '\n';
+  output += "\n";
 
   output += `# HELP cache_endpoint_misses Cache misses by endpoint\n`;
   output += `# TYPE cache_endpoint_misses counter\n`;
-  allMetrics.forEach(m => {
+  allMetrics.forEach((m) => {
     output += `cache_endpoint_misses{endpoint="${m.endpoint}"} ${m.misses}\n`;
   });
-  output += '\n';
+  output += "\n";
 
   output += `# HELP cache_endpoint_hit_rate Cache hit rate by endpoint\n`;
   output += `# TYPE cache_endpoint_hit_rate gauge\n`;
-  allMetrics.forEach(m => {
+  allMetrics.forEach((m) => {
     output += `cache_endpoint_hit_rate{endpoint="${m.endpoint}"} ${m.hitRate.toFixed(2)}\n`;
   });
-  output += '\n';
+  output += "\n";
 
   return output;
 }

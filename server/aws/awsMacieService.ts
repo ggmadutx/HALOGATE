@@ -1,6 +1,6 @@
 /**
  * AWS Macie Service
- * 
+ *
  * Production-grade Macie integration for automated PII/sensitive data discovery
  * - Monitor S3 buckets for sensitive data
  * - Create and manage classification jobs
@@ -127,7 +127,9 @@ class AWSMacieService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.debug(`[AWSMacieService] Auto-initialized from environment variables (region: ${region})`);
+      logger.debug(
+        `[AWSMacieService] Auto-initialized from environment variables (region: ${region})`,
+      );
     } else {
       logger.info("[AWSMacieService] Waiting for configuration - missing AWS credentials");
     }
@@ -171,7 +173,7 @@ class AWSMacieService {
     resourceId: string | undefined,
     success: boolean,
     errorMessage?: string,
-    metadata: Record<string, unknown> = {}
+    metadata: Record<string, unknown> = {},
   ): void {
     const audit: MacieOperationAudit = {
       id: nanoid(),
@@ -301,7 +303,8 @@ class AWSMacieService {
         bucketName: response.s3JobDefinition?.bucketDefinitions?.[0]?.buckets?.[0] || "Unknown",
         status: response.jobStatus || "UNKNOWN",
         createdAt: response.createdAt,
-        progressPercent: (response as any).progressSummary?.perJobRunProgressSummaries?.[0]?.progressPercent,
+        progressPercent: (response as any).progressSummary?.perJobRunProgressSummaries?.[0]
+          ?.progressPercent,
         findingsCount: 0,
       };
 
@@ -514,7 +517,7 @@ class AWSMacieService {
       const command = new GetBucketStatisticsCommand({});
       const response = await this.macieClient.send(command);
 
-      let buckets = ((response as any).bucketStatisticsPerBucket || []);
+      let buckets = (response as any).bucketStatisticsPerBucket || [];
 
       // Filter by bucket name if provided
       if (bucketName) {
@@ -536,7 +539,7 @@ class AWSMacieService {
               acc[category] = (acc[category] || 0) + 1;
               return acc;
             },
-            {} as Record<string, number>
+            {} as Record<string, number>,
           ),
         },
       }));

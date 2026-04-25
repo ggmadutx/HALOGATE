@@ -1,22 +1,34 @@
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SmartCascadePanel } from "@/components/guidance/SmartCascadePanel";
-import { 
-  Search, 
-  FileText, 
-  ClipboardCheck, 
-  Plus, 
-  Eye, 
-  X, 
+import {
+  Search,
+  FileText,
+  ClipboardCheck,
+  Plus,
+  Eye,
+  X,
   Star,
   Clock,
   Layers,
@@ -33,7 +45,7 @@ import {
   Loader2,
   FileDown,
   AlertCircle,
-  FileType
+  FileType,
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -88,7 +100,7 @@ const categoryIcons: Record<string, typeof FileText> = {
   "Third-Party & Vendor Assessments": Scale,
   "Operational Procedures": Activity,
   "Special Purpose": Star,
-  "Governance": CheckCircle2,
+  Governance: CheckCircle2,
 };
 
 const complexityColors: Record<string, string> = {
@@ -107,11 +119,11 @@ interface TemplateBrowserModalProps {
   initialType?: "policy" | "assessment" | "all";
 }
 
-export function TemplateBrowserModal({ 
-  open, 
-  onOpenChange, 
+export function TemplateBrowserModal({
+  open,
+  onOpenChange,
   initialCategory,
-  initialType = "all"
+  initialType = "all",
 }: TemplateBrowserModalProps) {
   const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
@@ -121,7 +133,7 @@ export function TemplateBrowserModal({
   const [selectedTemplate, setSelectedTemplate] = useState<UnifiedTemplate | null>(null);
   const [downloadDialogOpen, setDownloadDialogOpen] = useState(false);
   const [downloadTemplate, setDownloadTemplate] = useState<UnifiedTemplate | null>(null);
-  
+
   const prevOpenRef = useRef(open);
   const prevInitialTypeRef = useRef(initialType);
   const prevInitialCategoryRef = useRef(initialCategory);
@@ -130,10 +142,10 @@ export function TemplateBrowserModal({
     const wasOpen = prevOpenRef.current;
     const prevType = prevInitialTypeRef.current;
     const prevCategory = prevInitialCategoryRef.current;
-    
+
     const isNewOpen = open && !wasOpen;
     const propsChanged = initialType !== prevType || initialCategory !== prevCategory;
-    
+
     if (isNewOpen || (open && propsChanged)) {
       setTypeFilter(initialType);
       setCategoryFilter(initialCategory || "all");
@@ -141,7 +153,7 @@ export function TemplateBrowserModal({
       setComplexityFilter("all");
       setSelectedTemplate(null);
     }
-    
+
     prevOpenRef.current = open;
     prevInitialTypeRef.current = initialType;
     prevInitialCategoryRef.current = initialCategory;
@@ -157,7 +169,13 @@ export function TemplateBrowserModal({
   };
 
   const { data: templatesData, isLoading } = useQuery<TemplatesResponse>({
-    queryKey: ["/api/template-library/templates", searchQuery, typeFilter, categoryFilter, complexityFilter],
+    queryKey: [
+      "/api/template-library/templates",
+      searchQuery,
+      typeFilter,
+      categoryFilter,
+      complexityFilter,
+    ],
     queryFn: async () => {
       const params = buildQueryParams();
       const url = `/api/template-library/templates${params ? `?${params}` : ""}`;
@@ -202,10 +220,11 @@ export function TemplateBrowserModal({
     setDownloadDialogOpen(true);
   };
 
-  const hasActiveFilters = searchQuery || typeFilter !== "all" || categoryFilter !== "all" || complexityFilter !== "all";
+  const hasActiveFilters =
+    searchQuery || typeFilter !== "all" || categoryFilter !== "all" || complexityFilter !== "all";
 
   const templates = templatesData?.templates || [];
-  const categories = Array.from(new Set(templates.map(t => t.category)));
+  const categories = Array.from(new Set(templates.map((t) => t.category)));
 
   if (selectedTemplate) {
     return (
@@ -213,9 +232,9 @@ export function TemplateBrowserModal({
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
           <DialogHeader>
             <div className="flex items-center gap-2">
-              <Button 
-                variant="ghost" 
-                size="icon" 
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => setSelectedTemplate(null)}
                 data-testid="button-back-to-list"
               >
@@ -224,11 +243,25 @@ export function TemplateBrowserModal({
               <div>
                 <DialogTitle className="text-xl">{selectedTemplate.name}</DialogTitle>
                 <DialogDescription className="flex items-center gap-2 mt-1">
-                  <Badge variant="outline" className={selectedTemplate.type === "policy" ? "bg-blue-500/10 text-blue-600 border-blue-500/20" : "bg-purple-500/10 text-purple-600 border-purple-500/20"}>
-                    {selectedTemplate.type === "policy" ? <FileText className="h-3 w-3 mr-1" /> : <ClipboardCheck className="h-3 w-3 mr-1" />}
+                  <Badge
+                    variant="outline"
+                    className={
+                      selectedTemplate.type === "policy"
+                        ? "bg-blue-500/10 text-blue-600 border-blue-500/20"
+                        : "bg-purple-500/10 text-purple-600 border-purple-500/20"
+                    }
+                  >
+                    {selectedTemplate.type === "policy" ? (
+                      <FileText className="h-3 w-3 mr-1" />
+                    ) : (
+                      <ClipboardCheck className="h-3 w-3 mr-1" />
+                    )}
                     {selectedTemplate.type === "policy" ? "Policy" : "Assessment"}
                   </Badge>
-                  <Badge variant="outline" className={complexityColors[selectedTemplate.complexity] || ""}>
+                  <Badge
+                    variant="outline"
+                    className={complexityColors[selectedTemplate.complexity] || ""}
+                  >
                     {selectedTemplate.complexity}
                   </Badge>
                 </DialogDescription>
@@ -266,7 +299,9 @@ export function TemplateBrowserModal({
                 )}
                 {selectedTemplate.estimatedTime && (
                   <div>
-                    <h4 className="text-sm font-medium text-muted-foreground mb-1">Estimated Time</h4>
+                    <h4 className="text-sm font-medium text-muted-foreground mb-1">
+                      Estimated Time
+                    </h4>
                     <p>{selectedTemplate.estimatedTime}</p>
                   </div>
                 )}
@@ -294,29 +329,36 @@ export function TemplateBrowserModal({
                   <h3 className="font-semibold mb-2">Required For</h3>
                   <div className="flex flex-wrap gap-2">
                     {selectedTemplate.requiredFor.map((req, idx) => (
-                      <Badge key={idx} variant="secondary">{req}</Badge>
+                      <Badge key={idx} variant="secondary">
+                        {req}
+                      </Badge>
                     ))}
                   </div>
                 </div>
               )}
 
-              {selectedTemplate.regulatoryAlignment && selectedTemplate.regulatoryAlignment.length > 0 && (
-                <div>
-                  <h3 className="font-semibold mb-2">Regulatory Alignment</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedTemplate.regulatoryAlignment.map((reg, idx) => (
-                      <Badge key={idx} variant="secondary">{reg}</Badge>
-                    ))}
+              {selectedTemplate.regulatoryAlignment &&
+                selectedTemplate.regulatoryAlignment.length > 0 && (
+                  <div>
+                    <h3 className="font-semibold mb-2">Regulatory Alignment</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedTemplate.regulatoryAlignment.map((reg, idx) => (
+                        <Badge key={idx} variant="secondary">
+                          {reg}
+                        </Badge>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
               {selectedTemplate.applicableTo && selectedTemplate.applicableTo.length > 0 && (
                 <div>
                   <h3 className="font-semibold mb-2">Applicable To</h3>
                   <div className="flex flex-wrap gap-2">
                     {selectedTemplate.applicableTo.map((item, idx) => (
-                      <Badge key={idx} variant="outline">{item}</Badge>
+                      <Badge key={idx} variant="outline">
+                        {item}
+                      </Badge>
                     ))}
                   </div>
                 </div>
@@ -327,7 +369,9 @@ export function TemplateBrowserModal({
                   <h3 className="font-semibold mb-2">Tags</h3>
                   <div className="flex flex-wrap gap-2">
                     {selectedTemplate.tags.map((tag, idx) => (
-                      <Badge key={idx} variant="outline" className="text-xs">{tag}</Badge>
+                      <Badge key={idx} variant="outline" className="text-xs">
+                        {tag}
+                      </Badge>
                     ))}
                   </div>
                 </div>
@@ -366,7 +410,7 @@ export function TemplateBrowserModal({
             <Button variant="outline" onClick={() => setSelectedTemplate(null)}>
               Back to List
             </Button>
-            <Button 
+            <Button
               variant="outline"
               onClick={() => handleDownload(selectedTemplate)}
               data-testid="button-download-template"
@@ -374,7 +418,7 @@ export function TemplateBrowserModal({
               <FileDown className="h-4 w-4 mr-2" />
               Download
             </Button>
-            <Button 
+            <Button
               onClick={() => deployMutation.mutate(selectedTemplate.id)}
               disabled={deployMutation.isPending}
               data-testid="button-deploy-template"
@@ -414,11 +458,18 @@ export function TemplateBrowserModal({
         <Tabs defaultValue="browse" className="flex-1 flex flex-col overflow-hidden">
           <TabsList className="mb-4">
             <TabsTrigger value="browse">Browse Templates</TabsTrigger>
-            <TabsTrigger value="policies">Policies ({templatesData?.breakdown?.policies || 199})</TabsTrigger>
-            <TabsTrigger value="assessments">Assessments ({templatesData?.breakdown?.assessments || 46})</TabsTrigger>
+            <TabsTrigger value="policies">
+              Policies ({templatesData?.breakdown?.policies || 199})
+            </TabsTrigger>
+            <TabsTrigger value="assessments">
+              Assessments ({templatesData?.breakdown?.assessments || 46})
+            </TabsTrigger>
           </TabsList>
 
-          <div className="flex flex-col md:flex-row gap-3 mb-4" data-testid="container-template-filters">
+          <div
+            className="flex flex-col md:flex-row gap-3 mb-4"
+            data-testid="container-template-filters"
+          >
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
@@ -438,7 +489,9 @@ export function TemplateBrowserModal({
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
                 {categories.map((cat) => (
-                  <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                  <SelectItem key={cat} value={cat}>
+                    {cat}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -470,9 +523,9 @@ export function TemplateBrowserModal({
           )}
 
           <TabsContent value="browse" className="flex-1 overflow-hidden m-0">
-            <TemplateGrid 
-              templates={templates} 
-              isLoading={isLoading} 
+            <TemplateGrid
+              templates={templates}
+              isLoading={isLoading}
               onSelect={setSelectedTemplate}
               onDeploy={(id) => deployMutation.mutate(id)}
               onDownload={handleDownload}
@@ -481,8 +534,8 @@ export function TemplateBrowserModal({
           </TabsContent>
 
           <TabsContent value="policies" className="flex-1 overflow-hidden m-0">
-            <TemplateGrid 
-              templates={templates.filter(t => t.type === "policy")} 
+            <TemplateGrid
+              templates={templates.filter((t) => t.type === "policy")}
               isLoading={isLoading}
               onSelect={setSelectedTemplate}
               onDeploy={(id) => deployMutation.mutate(id)}
@@ -492,8 +545,8 @@ export function TemplateBrowserModal({
           </TabsContent>
 
           <TabsContent value="assessments" className="flex-1 overflow-hidden m-0">
-            <TemplateGrid 
-              templates={templates.filter(t => t.type === "assessment")} 
+            <TemplateGrid
+              templates={templates.filter((t) => t.type === "assessment")}
               isLoading={isLoading}
               onSelect={setSelectedTemplate}
               onDeploy={(id) => deployMutation.mutate(id)}
@@ -513,15 +566,15 @@ export function TemplateBrowserModal({
   );
 }
 
-function TemplateGrid({ 
-  templates, 
-  isLoading, 
+function TemplateGrid({
+  templates,
+  isLoading,
   onSelect,
   onDeploy,
   onDownload,
-  isDeploying
-}: { 
-  templates: UnifiedTemplate[]; 
+  isDeploying,
+}: {
+  templates: UnifiedTemplate[];
   isLoading: boolean;
   onSelect: (template: UnifiedTemplate) => void;
   onDeploy: (id: string) => void;
@@ -562,8 +615,8 @@ function TemplateGrid({
         {templates.map((template) => {
           const Icon = categoryIcons[template.category] || FileText;
           return (
-            <Card 
-              key={template.id} 
+            <Card
+              key={template.id}
               className="hover-elevate cursor-pointer group"
               data-testid={`card-template-${template.id}`}
             >
@@ -573,16 +626,20 @@ function TemplateGrid({
                     <Icon className="h-4 w-4 text-primary" />
                   </div>
                   <div className="flex gap-1">
-                    <Badge 
-                      variant="outline" 
-                      className={template.type === "policy" 
-                        ? "bg-blue-500/10 text-blue-600 border-blue-500/20 text-xs" 
-                        : "bg-purple-500/10 text-purple-600 border-purple-500/20 text-xs"
+                    <Badge
+                      variant="outline"
+                      className={
+                        template.type === "policy"
+                          ? "bg-blue-500/10 text-blue-600 border-blue-500/20 text-xs"
+                          : "bg-purple-500/10 text-purple-600 border-purple-500/20 text-xs"
                       }
                     >
                       {template.type === "policy" ? "Policy" : "Assessment"}
                     </Badge>
-                    <Badge variant="outline" className={`${complexityColors[template.complexity] || ""} text-xs`}>
+                    <Badge
+                      variant="outline"
+                      className={`${complexityColors[template.complexity] || ""} text-xs`}
+                    >
                       {template.complexity}
                     </Badge>
                   </div>
@@ -603,9 +660,9 @@ function TemplateGrid({
                   )}
                 </div>
                 <div className="flex gap-2">
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
+                  <Button
+                    variant="outline"
+                    size="sm"
                     className="flex-1"
                     onClick={() => onSelect(template)}
                     data-testid={`button-preview-${template.id}`}
@@ -613,7 +670,7 @@ function TemplateGrid({
                     <Eye className="h-3 w-3 mr-1" />
                     Preview
                   </Button>
-                  <Button 
+                  <Button
                     variant="outline"
                     size="sm"
                     onClick={(e) => {
@@ -624,8 +681,8 @@ function TemplateGrid({
                   >
                     <FileDown className="h-3 w-3" />
                   </Button>
-                  <Button 
-                    size="sm" 
+                  <Button
+                    size="sm"
                     className="flex-1"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -662,7 +719,11 @@ interface TemplateDownloadDialogProps {
   template: UnifiedTemplate | null;
 }
 
-export function TemplateDownloadDialog({ open, onOpenChange, template }: TemplateDownloadDialogProps) {
+export function TemplateDownloadDialog({
+  open,
+  onOpenChange,
+  template,
+}: TemplateDownloadDialogProps) {
   const { toast } = useToast();
   const [isDownloading, setIsDownloading] = useState<string | null>(null);
 
@@ -670,8 +731,8 @@ export function TemplateDownloadDialog({ open, onOpenChange, template }: Templat
     queryKey: ["/api/template-library/documents/by-template", template?.id],
     queryFn: async () => {
       if (!template?.id) return { document: null };
-      const response = await fetch(`/api/template-library/documents/by-template/${template.id}`, { 
-        credentials: "include" 
+      const response = await fetch(`/api/template-library/documents/by-template/${template.id}`, {
+        credentials: "include",
       });
       if (!response.ok) {
         if (response.status === 404) return { document: null };
@@ -682,23 +743,24 @@ export function TemplateDownloadDialog({ open, onOpenChange, template }: Templat
     enabled: open && !!template?.id,
   });
 
-  const hasApprovedContent = documentData?.document && 
+  const hasApprovedContent =
+    documentData?.document &&
     (documentData.document.status === "approved" || documentData.document.status === "published");
 
   const handleDownload = async (format: "docx" | "pdf") => {
     if (!documentData?.document?.id) return;
-    
+
     setIsDownloading(format);
     try {
       const response = await fetch(
         `/api/template-library/documents/${documentData.document.id}/export/${format}`,
-        { credentials: "include" }
+        { credentials: "include" },
       );
-      
+
       if (!response.ok) {
         throw new Error("Download failed");
       }
-      
+
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -708,12 +770,12 @@ export function TemplateDownloadDialog({ open, onOpenChange, template }: Templat
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
-      
+
       toast({
         title: "Download Started",
         description: `Your ${format.toUpperCase()} file is downloading.`,
       });
-      
+
       onOpenChange(false);
     } catch (error) {
       toast({
@@ -734,9 +796,7 @@ export function TemplateDownloadDialog({ open, onOpenChange, template }: Templat
             <FileDown className="h-5 w-5 text-cyan-500" />
             Download Template
           </DialogTitle>
-          <DialogDescription>
-            {template?.name}
-          </DialogDescription>
+          <DialogDescription>{template?.name}</DialogDescription>
         </DialogHeader>
 
         <div className="py-4">
@@ -753,11 +813,9 @@ export function TemplateDownloadDialog({ open, onOpenChange, template }: Templat
                   Template content is ready for download
                 </span>
               </div>
-              
-              <p className="text-sm text-muted-foreground">
-                Choose your preferred format:
-              </p>
-              
+
+              <p className="text-sm text-muted-foreground">Choose your preferred format:</p>
+
               <div className="grid grid-cols-2 gap-3">
                 <Button
                   variant="outline"
@@ -774,7 +832,7 @@ export function TemplateDownloadDialog({ open, onOpenChange, template }: Templat
                   <span className="font-medium">DOCX</span>
                   <span className="text-xs text-muted-foreground">Microsoft Word</span>
                 </Button>
-                
+
                 <Button
                   variant="outline"
                   className="h-24 flex-col gap-2"
@@ -800,12 +858,12 @@ export function TemplateDownloadDialog({ open, onOpenChange, template }: Templat
                   Content is being prepared
                 </span>
               </div>
-              
+
               <p className="text-sm text-muted-foreground">
-                This template's content is currently being generated or reviewed. 
-                Once the content is approved, you'll be able to download it in DOCX or PDF format.
+                This template's content is currently being generated or reviewed. Once the content
+                is approved, you'll be able to download it in DOCX or PDF format.
               </p>
-              
+
               <p className="text-xs text-muted-foreground">
                 Check back soon or deploy the template to your library to customize it.
               </p>

@@ -20,38 +20,41 @@ router.post(
   "/authorize-policy",
   burnInTelemetryService.sovereignLockMiddleware("Authorize Policy"),
   async (req: any, res) => {
-  try {
-    const orgProfileId = getSecureOrgProfileId(req);
-    if (!orgProfileId) {
-      return res.status(400).json({ error: "Organization Profile ID is required" });
+    try {
+      const orgProfileId = getSecureOrgProfileId(req);
+      if (!orgProfileId) {
+        return res.status(400).json({ error: "Organization Profile ID is required" });
+      }
+      const { versionId } = authorizePolicySchema.parse(req.body);
+      const userId = req.user?.id || req.user?.claims?.sub;
+
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized: No active user session" });
+      }
+
+      const metadata = {
+        ip: req.ip || req.headers["x-forwarded-for"]?.toString().split(",")[0] || "unknown",
+        userAgent: req.headers["user-agent"] || "unknown",
+      };
+
+      logger.info(
+        `[GovernanceRoute] Authorize attempt: version ${versionId} by user ${userId} for org ${orgProfileId}`,
+      );
+
+      const result = await governanceService.authorizePolicy(
+        orgProfileId,
+        versionId,
+        userId,
+        metadata,
+      );
+
+      res.json(result);
+    } catch (error: any) {
+      logger.error(`[GovernanceRoute] Authorization failed: ${error.message}`);
+      res.status(400).json({ error: error.message });
     }
-    const { versionId } = authorizePolicySchema.parse(req.body);
-    const userId = req.user?.id || req.user?.claims?.sub;
-
-    if (!userId) {
-      return res.status(401).json({ error: "Unauthorized: No active user session" });
-    }
-
-    const metadata = {
-      ip: req.ip || req.headers["x-forwarded-for"]?.toString().split(",")[0] || "unknown",
-      userAgent: req.headers["user-agent"] || "unknown",
-    };
-
-    logger.info(`[GovernanceRoute] Authorize attempt: version ${versionId} by user ${userId} for org ${orgProfileId}`);
-
-    const result = await governanceService.authorizePolicy(
-      orgProfileId,
-      versionId,
-      userId,
-      metadata
-    );
-
-    res.json(result);
-  } catch (error: any) {
-    logger.error(`[GovernanceRoute] Authorization failed: ${error.message}`);
-    res.status(400).json({ error: error.message });
-  }
-});
+  },
+);
 
 const batchAuthorizeSchema = z.object({
   versionIds: z.array(z.string().uuid()),
@@ -61,36 +64,37 @@ router.post(
   "/batch-authorize",
   burnInTelemetryService.sovereignLockMiddleware("Batch Authorize"),
   async (req: any, res) => {
-  try {
-    const orgProfileId = getSecureOrgProfileId(req);
-    if (!orgProfileId) {
-      return res.status(400).json({ error: "Organization Profile ID is required" });
+    try {
+      const orgProfileId = getSecureOrgProfileId(req);
+      if (!orgProfileId) {
+        return res.status(400).json({ error: "Organization Profile ID is required" });
+      }
+      const { versionIds } = batchAuthorizeSchema.parse(req.body);
+      const userId = req.user?.id || req.user?.claims?.sub;
+
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const metadata = {
+        ip: req.ip || "unknown",
+        userAgent: req.headers["user-agent"] || "unknown",
+      };
+
+      const result = await governanceService.batchAuthorizePolicies(
+        orgProfileId,
+        versionIds,
+        userId,
+        metadata,
+      );
+
+      res.json(result);
+    } catch (error: any) {
+      logger.error(`[GovernanceRoute] Batch authorization failed: ${error.message}`);
+      res.status(400).json({ error: error.message });
     }
-    const { versionIds } = batchAuthorizeSchema.parse(req.body);
-    const userId = req.user?.id || req.user?.claims?.sub;
-
-    if (!userId) {
-      return res.status(401).json({ error: "Unauthorized" });
-    }
-
-    const metadata = {
-      ip: req.ip || "unknown",
-      userAgent: req.headers["user-agent"] || "unknown",
-    };
-
-    const result = await governanceService.batchAuthorizePolicies(
-      orgProfileId,
-      versionIds,
-      userId,
-      metadata
-    );
-
-    res.json(result);
-  } catch (error: any) {
-    logger.error(`[GovernanceRoute] Batch authorization failed: ${error.message}`);
-    res.status(400).json({ error: error.message });
-  }
-});
+  },
+);
 
 router.post("/generate-audit-pack", async (req: any, res) => {
   try {
@@ -115,7 +119,7 @@ router.post("/generate-audit-pack", async (req: any, res) => {
 const generateDraftSchema = z.object({
   policyTitle: z.string(),
   context: z.string(),
-  frameworks: z.array(z.string())
+  frameworks: z.array(z.string()),
 });
 
 router.post("/generate-draft", async (req: any, res) => {
@@ -127,7 +131,7 @@ router.post("/generate-draft", async (req: any, res) => {
     const validated = generateDraftSchema.parse(req.body);
     const result = await governanceService.generatePolicyDraft({
       ...validated,
-      orgProfileId
+      orgProfileId,
     });
     res.json(result);
   } catch (error: any) {
@@ -137,12 +141,14 @@ router.post("/generate-draft", async (req: any, res) => {
 });
 
 const bulkRemediateSchema = z.object({
-  gaps: z.array(z.object({
-    category: z.string(),
-    issue: z.string(),
-    recommendation: z.string(),
-    priority: z.string()
-  }))
+  gaps: z.array(
+    z.object({
+      category: z.string(),
+      issue: z.string(),
+      recommendation: z.string(),
+      priority: z.string(),
+    }),
+  ),
 });
 
 router.post("/bulk-remediate", async (req: any, res) => {
@@ -154,7 +160,7 @@ router.post("/bulk-remediate", async (req: any, res) => {
     const { gaps } = bulkRemediateSchema.parse(req.body);
     const result = await governanceService.bulkRemediateGaps({
       orgProfileId,
-      gaps
+      gaps,
     });
     res.json(result);
   } catch (error: any) {

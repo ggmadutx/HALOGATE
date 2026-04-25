@@ -23,8 +23,13 @@ export interface AIRecommendation {
   description: string;
   impact: string;
   url?: string;
-  category: "quick_win" | "compliance_gap" | "best_practice" | "feature_discovery" | "time_sensitive";
-  relevanceScore: number;  // 0-100
+  category:
+    | "quick_win"
+    | "compliance_gap"
+    | "best_practice"
+    | "feature_discovery"
+    | "time_sensitive";
+  relevanceScore: number; // 0-100
 }
 
 export interface RecommendationsResponse {
@@ -52,11 +57,7 @@ class RecommendationEngine {
   private activityLogger: any;
   private healthCalculator: any;
 
-  constructor(
-    dbInstance?: any,
-    activityLoggerInstance?: any,
-    healthCalculatorInstance?: any
-  ) {
+  constructor(dbInstance?: any, activityLoggerInstance?: any, healthCalculatorInstance?: any) {
     this.db = dbInstance || db;
     this.activityLogger = activityLoggerInstance || activityLogger;
     this.healthCalculator = healthCalculatorInstance || healthCalculator;
@@ -84,8 +85,8 @@ class RecommendationEngine {
       .slice(0, 5);
 
     // Determine activity level
-    const activityLevel = context.activityCount > 50 ? "high" :
-                          context.activityCount > 20 ? "medium" : "low";
+    const activityLevel =
+      context.activityCount > 50 ? "high" : context.activityCount > 20 ? "medium" : "low";
 
     return {
       recommendations: sortedRecommendations,
@@ -131,15 +132,13 @@ class RecommendationEngine {
     let avgDSARCompletionDays: number | undefined;
     try {
       const orgDsars = await this.db.query.dsarRequests.findMany({
-        where: (dsarRequests, { eq, and }) => and(
-          eq(dsarRequests.orgProfileId, orgId),
-          eq(dsarRequests.status, "completed")
-        ),
+        where: (dsarRequests, { eq, and }) =>
+          and(eq(dsarRequests.orgProfileId, orgId), eq(dsarRequests.status, "completed")),
       });
       if (orgDsars.length > 0) {
         const completionDays = orgDsars
-          .filter(d => d.createdAt && d.updatedAt)
-          .map(d => {
+          .filter((d) => d.createdAt && d.updatedAt)
+          .map((d) => {
             const created = new Date(d.createdAt!);
             const completed = new Date(d.updatedAt!);
             return (completed.getTime() - created.getTime()) / (1000 * 60 * 60 * 24);
@@ -152,8 +151,8 @@ class RecommendationEngine {
 
     // Helper function to check feature usage
     const hasFeatureUsage = (featureKey: string): boolean => {
-      return activities.some(a =>
-        a.description?.toLowerCase().includes(featureKey.toLowerCase())
+      return activities.some((a) =>
+        a.description?.toLowerCase().includes(featureKey.toLowerCase()),
       );
     };
 
@@ -178,7 +177,8 @@ class RecommendationEngine {
       recommendations.push({
         id: "qw-dsar-automation",
         title: "Enable automated DSAR response",
-        description: "Set up auto-response templates for common DSAR requests to reduce manual work",
+        description:
+          "Set up auto-response templates for common DSAR requests to reduce manual work",
         impact: `Saves ~8hrs/week (current avg: ${Math.round(context.avgDSARCompletionDays)} days)`,
         url: "/dsar/automation",
         category: "quick_win",
@@ -204,7 +204,8 @@ class RecommendationEngine {
       recommendations.push({
         id: "qw-bulk-import",
         title: "Import controls in bulk",
-        description: "Upload your existing controls spreadsheet instead of entering them one-by-one",
+        description:
+          "Upload your existing controls spreadsheet instead of entering them one-by-one",
         impact: "Saves ~5hrs of data entry",
         url: "/enterprise-controls?action=import",
         category: "quick_win",
@@ -261,8 +262,10 @@ class RecommendationEngine {
     }
 
     // Rule 4: Travel Rule compliance for crypto
-    if ((context.org.industry === "crypto-exchange" || context.org.industry === "crypto-wallet")
-        && !context.hasFeatureUsage("travel rule")) {
+    if (
+      (context.org.industry === "crypto-exchange" || context.org.industry === "crypto-wallet") &&
+      !context.hasFeatureUsage("travel rule")
+    ) {
       recommendations.push({
         id: "cg-travel-rule",
         title: "Implement Travel Rule compliance",
@@ -345,8 +348,11 @@ class RecommendationEngine {
     }
 
     // Rule 2: Policy gap analysis
-    if (context.org.regulationsToComply && context.org.regulationsToComply.length > 0
-        && !context.hasFeatureUsage("gap analysis")) {
+    if (
+      context.org.regulationsToComply &&
+      context.org.regulationsToComply.length > 0 &&
+      !context.hasFeatureUsage("gap analysis")
+    ) {
       recommendations.push({
         id: "fd-gap-analysis",
         title: "Run AI policy gap analysis",
@@ -359,8 +365,10 @@ class RecommendationEngine {
     }
 
     // Rule 3: Smart contract audit for blockchain industry
-    if ((context.org.industry === "crypto-exchange" || context.org.industry?.includes("defi"))
-        && !context.hasFeatureUsage("smart contract")) {
+    if (
+      (context.org.industry === "crypto-exchange" || context.org.industry?.includes("defi")) &&
+      !context.hasFeatureUsage("smart contract")
+    ) {
       recommendations.push({
         id: "fd-smart-contract",
         title: "Get smart contract security audit",
@@ -385,7 +393,9 @@ class RecommendationEngine {
     const now = new Date();
     const micaDeadline = new Date("2026-06-30");
     if (context.org.regulationsToComply?.includes("mica") && now < micaDeadline) {
-      const daysUntil = Math.floor((micaDeadline.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+      const daysUntil = Math.floor(
+        (micaDeadline.getTime() - now.getTime()) / (1000 * 60 * 60 * 24),
+      );
       recommendations.push({
         id: "ts-mica-deadline",
         title: "MiCA compliance deadline approaching",
@@ -399,7 +409,8 @@ class RecommendationEngine {
 
     // Rule 2: Annual SOC 2 audit prep (Q4)
     const month = now.getMonth();
-    if (context.org.regulationsToComply?.includes("soc_2") && month >= 9) { // Oct, Nov, Dec
+    if (context.org.regulationsToComply?.includes("soc_2") && month >= 9) {
+      // Oct, Nov, Dec
       recommendations.push({
         id: "ts-soc2-prep",
         title: "Prepare for year-end SOC 2 audit",
@@ -412,7 +423,8 @@ class RecommendationEngine {
     }
 
     // Rule 3: GDPR annual review
-    if (context.org.regulationsToComply?.includes("gdpr") && (month === 0 || month === 11)) { // Jan or Dec
+    if (context.org.regulationsToComply?.includes("gdpr") && (month === 0 || month === 11)) {
+      // Jan or Dec
       recommendations.push({
         id: "ts-gdpr-review",
         title: "Annual GDPR compliance review",

@@ -84,7 +84,8 @@ export function QuickStartTemplates() {
       <div className="flex flex-col gap-4">
         <h2 className="text-2xl font-semibold tracking-tight">Quick Start Templates</h2>
         <p className="text-muted-foreground">
-          Bootstrap your compliance program with industry-specific templates designed for speed and rigor.
+          Bootstrap your compliance program with industry-specific templates designed for speed and
+          rigor.
         </p>
       </div>
 
@@ -130,7 +131,11 @@ export function QuickStartTemplates() {
                           <Icon className="w-5 h-5" />
                         </div>
                         {template.estimatedSetupTime && (
-                          <Badge variant="secondary" className="font-medium" data-testid={`badge-setup-time-${template.id}`}>
+                          <Badge
+                            variant="secondary"
+                            className="font-medium"
+                            data-testid={`badge-setup-time-${template.id}`}
+                          >
                             <Clock className="w-3 h-3 mr-1" />
                             {template.estimatedSetupTime}
                           </Badge>
@@ -146,16 +151,24 @@ export function QuickStartTemplates() {
 
                     <CardContent className="flex-1">
                       <div className="space-y-4">
-                        <div className="text-sm font-medium text-foreground/80">Included in this template:</div>
+                        <div className="text-sm font-medium text-foreground/80">
+                          Included in this template:
+                        </div>
                         <ul className="grid grid-cols-1 gap-2">
                           {(template.policies as any[])?.slice(0, 3).map((policy, idx) => (
-                            <li key={idx} className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <li
+                              key={idx}
+                              className="flex items-center gap-2 text-sm text-muted-foreground"
+                            >
                               <CheckCircle2 className="w-4 h-4 text-halogen-teal shrink-0" />
                               <span className="truncate">{policy.title}</span>
                             </li>
                           ))}
                           {(template.regulations as string[])?.slice(0, 2).map((reg, idx) => (
-                            <li key={idx} className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <li
+                              key={idx}
+                              className="flex items-center gap-2 text-sm text-muted-foreground"
+                            >
                               <CheckCircle2 className="w-4 h-4 text-halogen-teal shrink-0" />
                               <span className="truncate">{reg} Compliance</span>
                             </li>
@@ -189,7 +202,8 @@ export function QuickStartTemplates() {
               </div>
               <h3 className="text-lg font-medium">No templates found</h3>
               <p className="text-muted-foreground max-w-sm mx-auto mt-2">
-                We couldn't find any templates for the selected industry. Try selecting a different category.
+                We couldn't find any templates for the selected industry. Try selecting a different
+                category.
               </p>
             </div>
           )}

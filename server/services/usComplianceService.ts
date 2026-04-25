@@ -1,10 +1,10 @@
 import { db } from "../db";
 import { eq, and } from "drizzle-orm";
-import { 
-  usStateLicenses, 
-  usAmlProgramStatus, 
+import {
+  usStateLicenses,
+  usAmlProgramStatus,
   ofacSanctionsAudit,
-  type InsertOfacAudit
+  type InsertOfacAudit,
 } from "@shared/schema/us-compliance";
 import { agentLLMService } from "./agentLLMService";
 import { regulatoryRAGService } from "./regulatoryRAGService";
@@ -12,7 +12,7 @@ import { logger } from "../logger";
 
 /**
  * US Compliance Service
- * 
+ *
  * Logic for the "US-First" product tier, including digital asset classification,
  * MTL tracking, and OFAC screening evidence.
  */
@@ -20,11 +20,15 @@ export class UsComplianceService {
   /**
    * Generates a "Self-Assessment Report" for a digital asset based on FIT21/Howey logic.
    */
-  async generateAssetSelfAssessment(orgProfileId: string, assetName: string, assetDescription: string) {
+  async generateAssetSelfAssessment(
+    orgProfileId: string,
+    assetName: string,
+    assetDescription: string,
+  ) {
     logger.info(`[UsComplianceService] Generating RAG-backed Self-Assessment for: ${assetName}`);
 
     const query = `Analyze the digital asset '${assetName}' and provide a classification under US FIT21 and the Howey Test. Asset Description: ${assetDescription}. Provide reasoning and citations.`;
-    
+
     // Call the Verifiable Advice flow
     const ragResult = await regulatoryRAGService.getVerifiableAdvice(query, "US-FIT21-2024");
 
@@ -74,27 +78,75 @@ export class UsComplianceService {
     logger.info(`[UsComplianceService] Seeding 50-state gap profile for org: ${orgProfileId}`);
 
     const stateCodes = [
-      'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 
-      'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD', 
-      'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ', 
-      'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 
-      'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY'
+      "AL",
+      "AK",
+      "AZ",
+      "AR",
+      "CA",
+      "CO",
+      "CT",
+      "DE",
+      "FL",
+      "GA",
+      "HI",
+      "ID",
+      "IL",
+      "IN",
+      "IA",
+      "KS",
+      "KY",
+      "LA",
+      "ME",
+      "MD",
+      "MA",
+      "MI",
+      "MN",
+      "MS",
+      "MO",
+      "MT",
+      "NE",
+      "NV",
+      "NH",
+      "NJ",
+      "NM",
+      "NY",
+      "NC",
+      "ND",
+      "OH",
+      "OK",
+      "OR",
+      "PA",
+      "RI",
+      "SC",
+      "SD",
+      "TN",
+      "TX",
+      "UT",
+      "VT",
+      "VA",
+      "WA",
+      "WV",
+      "WI",
+      "WY",
     ];
 
     for (const stateCode of stateCodes) {
-      await db.insert(usStateLicenses).values({
-        orgProfileId,
-        stateCode,
-        status: 'not_applied',
-        notes: 'Initial gap identified. Regulatory assessment required.'
-      }).onConflictDoUpdate({
-        target: [usStateLicenses.orgProfileId, usStateLicenses.stateCode],
-        set: { status: 'not_applied', updatedAt: new Date() }
-      });
+      await db
+        .insert(usStateLicenses)
+        .values({
+          orgProfileId,
+          stateCode,
+          status: "not_applied",
+          notes: "Initial gap identified. Regulatory assessment required.",
+        })
+        .onConflictDoUpdate({
+          target: [usStateLicenses.orgProfileId, usStateLicenses.stateCode],
+          set: { status: "not_applied", updatedAt: new Date() },
+        });
     }
 
     logger.info(`[UsComplianceService] 50-state profile seeded with 'Not Applied' gaps.`);
-    
+
     // Seed the 5-pillar AML gaps as well
     await this.seedAmlInitialProgram(orgProfileId);
   }
@@ -106,22 +158,25 @@ export class UsComplianceService {
     logger.info(`[UsComplianceService] Seeding 5-pillar AML program for org: ${orgProfileId}`);
 
     const components = [
-      { component: 'internal_controls', status: 'gap' },
-      { component: 'officer_designation', status: 'gap' },
-      { component: 'training', status: 'gap' },
-      { component: 'independent_audit', status: 'gap' },
-      { component: 'cdd_kyc', status: 'gap' }
+      { component: "internal_controls", status: "gap" },
+      { component: "officer_designation", status: "gap" },
+      { component: "training", status: "gap" },
+      { component: "independent_audit", status: "gap" },
+      { component: "cdd_kyc", status: "gap" },
     ];
 
     for (const comp of components) {
-      await db.insert(usAmlProgramStatus).values({
-        orgProfileId,
-        component: comp.component,
-        status: 'gap'
-      }).onConflictDoUpdate({
-        target: [usAmlProgramStatus.orgProfileId, usAmlProgramStatus.component],
-        set: { status: 'gap', updatedAt: new Date() }
-      });
+      await db
+        .insert(usAmlProgramStatus)
+        .values({
+          orgProfileId,
+          component: comp.component,
+          status: "gap",
+        })
+        .onConflictDoUpdate({
+          target: [usAmlProgramStatus.orgProfileId, usAmlProgramStatus.component],
+          set: { status: "gap", updatedAt: new Date() },
+        });
     }
 
     logger.info(`[UsComplianceService] 5-pillar AML program seeded.`);
@@ -130,22 +185,34 @@ export class UsComplianceService {
   /**
    * Performs a manual OFAC sanctions screen on a batch of wallet addresses.
    */
-  async performManualOfacScreen(orgProfileId: string, walletAddresses: string[], screenedBy: string) {
-    logger.info(`[UsComplianceService] Initiating manual OFAC screen for ${walletAddresses.length} wallets`);
+  async performManualOfacScreen(
+    orgProfileId: string,
+    walletAddresses: string[],
+    screenedBy: string,
+  ) {
+    logger.info(
+      `[UsComplianceService] Initiating manual OFAC screen for ${walletAddresses.length} wallets`,
+    );
 
     const results = [];
     for (const address of walletAddresses) {
       // Simulation logic: Clear all unless it's a known "Sanctioned" address (Mock)
-      const result = address.startsWith('0xDEAD') ? 'match' : 'cleared';
-      
-      const [auditEntry] = await db.insert(ofacSanctionsAudit).values({
-        orgProfileId,
-        walletAddress: address,
-        screeningResult: result,
-        screenedBy,
-        investigationNotes: result === 'match' ? 'FLAGGED: Address associated with SDN list in simulation.' : 'No matches found.'
-      }).returning();
-      
+      const result = address.startsWith("0xDEAD") ? "match" : "cleared";
+
+      const [auditEntry] = await db
+        .insert(ofacSanctionsAudit)
+        .values({
+          orgProfileId,
+          walletAddress: address,
+          screeningResult: result,
+          screenedBy,
+          investigationNotes:
+            result === "match"
+              ? "FLAGGED: Address associated with SDN list in simulation."
+              : "No matches found.",
+        })
+        .returning();
+
       results.push(auditEntry);
     }
 

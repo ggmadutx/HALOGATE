@@ -8,20 +8,60 @@
  * - Data processing agreements
  */
 
-import { storage } from '../storage';
+import { storage } from "../storage";
 import { logger } from "../logger";
 import { db } from "../db";
 import { capaRegister, bcdrPlans, bcdrTests, trainingProgress, users } from "@shared/schema";
-import { evidenceChainEntries, evidenceIntegrityVerifications, controlEffectivenessRollups, auditorEvidenceRequests, auditorEvidenceResponses } from "@shared/schema-audit-phase4";
-import { micaWhitepaperRecords, micaReserveAssets, micaClientFunds, micaMarketAbuseMonitoring } from "@shared/schema-mica-modules";
-import { doraIctThirdPartyRegister, doraIctIncidentReports, doraResilienceTestResults } from "@shared/schema-dora-modules";
-import { doraResilienceTestingProgram, doraThirdPartyExitStrategies } from "@shared/schema-dora-resilience";
-import { doraIctRiskManagement, doraIncidentManagement, doraOversightRequirements, doraInformationSharing } from "@shared/schema-dora-completion";
-import { isoInternalAuditEvidence, isoRiskTreatmentEvidence, isoPerformanceEvaluation } from "@shared/schema-iso-evidence";
-import { isoSecurityObjectives, isoCommunicationRecords, isoContinualImprovement } from "@shared/schema-iso-completion";
-import { micaConsumerProtection, micaFinancialPromotions, micaRegistrationRequirements } from "@shared/schema-mica-extended";
+import {
+  evidenceChainEntries,
+  evidenceIntegrityVerifications,
+  controlEffectivenessRollups,
+  auditorEvidenceRequests,
+  auditorEvidenceResponses,
+} from "@shared/schema-audit-phase4";
+import {
+  micaWhitepaperRecords,
+  micaReserveAssets,
+  micaClientFunds,
+  micaMarketAbuseMonitoring,
+} from "@shared/schema-mica-modules";
+import {
+  doraIctThirdPartyRegister,
+  doraIctIncidentReports,
+  doraResilienceTestResults,
+} from "@shared/schema-dora-modules";
+import {
+  doraResilienceTestingProgram,
+  doraThirdPartyExitStrategies,
+} from "@shared/schema-dora-resilience";
+import {
+  doraIctRiskManagement,
+  doraIncidentManagement,
+  doraOversightRequirements,
+  doraInformationSharing,
+} from "@shared/schema-dora-completion";
+import {
+  isoInternalAuditEvidence,
+  isoRiskTreatmentEvidence,
+  isoPerformanceEvaluation,
+} from "@shared/schema-iso-evidence";
+import {
+  isoSecurityObjectives,
+  isoCommunicationRecords,
+  isoContinualImprovement,
+} from "@shared/schema-iso-completion";
+import {
+  micaConsumerProtection,
+  micaFinancialPromotions,
+  micaRegistrationRequirements,
+} from "@shared/schema-mica-extended";
 import { micaComplaintsHandling, micaGovernanceContinuity } from "@shared/schema-mica-governance";
-import { micaUtilityTokenRequirements, micaAssetReferencedTokenObligations, micaEmoneyTokenObligations, micaCaspOperatingConditions } from "@shared/schema-mica-completion";
+import {
+  micaUtilityTokenRequirements,
+  micaAssetReferencedTokenObligations,
+  micaEmoneyTokenObligations,
+  micaCaspOperatingConditions,
+} from "@shared/schema-mica-completion";
 import {
   occExaminationEvidence,
   occSupervisoryActions,
@@ -64,7 +104,9 @@ export interface CategoryResult {
 
 export class PreFlightAuditChecker {
   async runCheck(orgId: number, framework?: string): Promise<PreFlightCheckResult> {
-    logger.info(`[PreFlightAuditChecker] Running pre-flight check for org ${orgId}, framework: ${framework || 'all'}`);
+    logger.info(
+      `[PreFlightAuditChecker] Running pre-flight check for org ${orgId}, framework: ${framework || "all"}`,
+    );
 
     const criticalBlockers: CheckItem[] = [];
     const warnings: CheckItem[] = [];
@@ -322,7 +364,7 @@ export class PreFlightAuditChecker {
       // Check 2: Recent evidence
       const thirtyDaysAgo = new Date();
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-      const recentEvidence = evidence.filter(e => new Date(e.uploadedAt) > thirtyDaysAgo);
+      const recentEvidence = evidence.filter((e) => new Date(e.uploadedAt) > thirtyDaysAgo);
 
       if (recentEvidence.length === 0 && evidence.length > 0) {
         warnings.push({
@@ -338,7 +380,7 @@ export class PreFlightAuditChecker {
       }
 
       // Check 3: Evidence coverage
-      const uniqueControlTypes = new Set(evidence.map(e => e.documentType || 'unknown'));
+      const uniqueControlTypes = new Set(evidence.map((e) => e.documentType || "unknown"));
       if (uniqueControlTypes.size < 3) {
         warnings.push({
           id: "limited-coverage",
@@ -401,7 +443,7 @@ export class PreFlightAuditChecker {
 
       // Check 1: Open critical findings
       const openCriticalFindings = findings.filter(
-        f => (f.status === 'open' || f.status === 'in_progress') && f.severity === 'critical'
+        (f) => (f.status === "open" || f.status === "in_progress") && f.severity === "critical",
       );
 
       if (openCriticalFindings.length > 0) {
@@ -412,14 +454,16 @@ export class PreFlightAuditChecker {
           severity: "high",
           category: "findings",
           fixAction: "Resolve all critical findings before audit",
-          affectedItems: openCriticalFindings.map(f => f.title),
+          affectedItems: openCriticalFindings.map((f) => f.title),
         });
       } else {
         passed++;
       }
 
       // Check 2: Remediation plan for open findings
-      const openFindings = findings.filter(f => f.status === 'open' || f.status === 'in_progress');
+      const openFindings = findings.filter(
+        (f) => f.status === "open" || f.status === "in_progress",
+      );
       if (openFindings.length > 5) {
         warnings.push({
           id: "many-open-findings",
@@ -477,8 +521,12 @@ export class PreFlightAuditChecker {
     try {
       const vendors = await storage.getVendors(orgProfileId);
 
-      const highRiskVendors = vendors.filter(v => v.riskLevel === 'high' || v.riskLevel === 'critical');
-      const assessedHighRisk = highRiskVendors.filter(v => v.questionnaireStatus === 'completed' || v.complianceStatus === 'compliant');
+      const highRiskVendors = vendors.filter(
+        (v) => v.riskLevel === "high" || v.riskLevel === "critical",
+      );
+      const assessedHighRisk = highRiskVendors.filter(
+        (v) => v.questionnaireStatus === "completed" || v.complianceStatus === "compliant",
+      );
 
       if (highRiskVendors.length > assessedHighRisk.length) {
         warnings.push({
@@ -489,15 +537,20 @@ export class PreFlightAuditChecker {
           category: "vendors",
           fixAction: "Complete assessments for all high-risk vendors",
           affectedItems: highRiskVendors
-            .filter(v => v.questionnaireStatus !== 'completed' && v.complianceStatus !== 'compliant')
-            .map(v => v.name),
+            .filter(
+              (v) => v.questionnaireStatus !== "completed" && v.complianceStatus !== "compliant",
+            )
+            .map((v) => v.name),
         });
       } else {
         passed++;
       }
 
-      const vendorsWithContracts = vendors.filter(v => v.status === 'approved' || v.status === 'active');
-      const coveragePercent = vendors.length > 0 ? (vendorsWithContracts.length / vendors.length) * 100 : 0;
+      const vendorsWithContracts = vendors.filter(
+        (v) => v.status === "approved" || v.status === "active",
+      );
+      const coveragePercent =
+        vendors.length > 0 ? (vendorsWithContracts.length / vendors.length) * 100 : 0;
 
       if (coveragePercent < 80) {
         warnings.push({
@@ -571,7 +624,9 @@ export class PreFlightAuditChecker {
         passed++;
       }
 
-      const approvedPolicies = policies.filter(p => p.status === 'approved' || p.status === 'published' || p.status === 'active');
+      const approvedPolicies = policies.filter(
+        (p) => p.status === "approved" || p.status === "published" || p.status === "active",
+      );
       if (approvedPolicies.length < policies.length * 0.8) {
         blockers.push({
           id: "unapproved-policies",
@@ -629,10 +684,16 @@ export class PreFlightAuditChecker {
     const total = 3;
 
     try {
-      const allCapas = await db.select().from(capaRegister).where(eq(capaRegister.orgProfileId, orgProfileId));
+      const allCapas = await db
+        .select()
+        .from(capaRegister)
+        .where(eq(capaRegister.orgProfileId, orgProfileId));
 
       const openHighCritical = allCapas.filter(
-        c => c.status !== 'closed' && c.status !== 'verified_closed' && (c.priority === 'critical' || c.priority === 'high')
+        (c) =>
+          c.status !== "closed" &&
+          c.status !== "verified_closed" &&
+          (c.priority === "critical" || c.priority === "high"),
       );
 
       if (openHighCritical.length > 0) {
@@ -643,14 +704,15 @@ export class PreFlightAuditChecker {
           severity: "critical",
           category: "capa",
           fixAction: "Resolve all high and critical priority CAPAs before audit",
-          affectedItems: openHighCritical.map(c => c.capaNumber),
+          affectedItems: openHighCritical.map((c) => c.capaNumber),
         });
       } else {
         passed++;
       }
 
       const unverifiedClosures = allCapas.filter(
-        c => c.verificationRequired === true && c.verificationDate === null && c.status === 'closed'
+        (c) =>
+          c.verificationRequired === true && c.verificationDate === null && c.status === "closed",
       );
 
       if (unverifiedClosures.length > 0) {
@@ -661,7 +723,7 @@ export class PreFlightAuditChecker {
           severity: "medium",
           category: "capa",
           fixAction: "Complete verification for all closed CAPAs that require it",
-          affectedItems: unverifiedClosures.map(c => c.capaNumber),
+          affectedItems: unverifiedClosures.map((c) => c.capaNumber),
         });
       } else {
         passed++;
@@ -669,7 +731,11 @@ export class PreFlightAuditChecker {
 
       const now = new Date();
       const overdueCapas = allCapas.filter(
-        c => c.targetCompletionDate && new Date(c.targetCompletionDate) < now && c.status !== 'closed' && c.status !== 'verified_closed'
+        (c) =>
+          c.targetCompletionDate &&
+          new Date(c.targetCompletionDate) < now &&
+          c.status !== "closed" &&
+          c.status !== "verified_closed",
       );
 
       if (overdueCapas.length > 0) {
@@ -680,7 +746,7 @@ export class PreFlightAuditChecker {
           severity: "high",
           category: "capa",
           fixAction: "Address overdue CAPAs or update target completion dates",
-          affectedItems: overdueCapas.map(c => c.capaNumber),
+          affectedItems: overdueCapas.map((c) => c.capaNumber),
         });
       } else {
         passed++;
@@ -732,7 +798,10 @@ export class PreFlightAuditChecker {
     const total = 3;
 
     try {
-      const plans = await db.select().from(bcdrPlans).where(eq(bcdrPlans.orgProfileId, orgProfileId));
+      const plans = await db
+        .select()
+        .from(bcdrPlans)
+        .where(eq(bcdrPlans.orgProfileId, orgProfileId));
 
       if (plans.length < 2) {
         blockers.push({
@@ -748,12 +817,15 @@ export class PreFlightAuditChecker {
         passed++;
       }
 
-      const tests = await db.select().from(bcdrTests).where(eq(bcdrTests.orgProfileId, orgProfileId));
-      const completedStatuses = ['passed', 'passed_with_findings'];
-      const completedTests = tests.filter(t => completedStatuses.includes(t.status || ''));
+      const tests = await db
+        .select()
+        .from(bcdrTests)
+        .where(eq(bcdrTests.orgProfileId, orgProfileId));
+      const completedStatuses = ["passed", "passed_with_findings"];
+      const completedTests = tests.filter((t) => completedStatuses.includes(t.status || ""));
 
       const plansWithoutTests = plans.filter(
-        plan => !completedTests.some(test => test.planId === plan.id)
+        (plan) => !completedTests.some((test) => test.planId === plan.id),
       );
 
       if (plansWithoutTests.length > 0) {
@@ -764,7 +836,7 @@ export class PreFlightAuditChecker {
           severity: "high",
           category: "bcdr",
           fixAction: "Conduct test exercises for all BC/DR plans",
-          affectedItems: plansWithoutTests.map(p => p.planName),
+          affectedItems: plansWithoutTests.map((p) => p.planName),
         });
       } else {
         passed++;
@@ -773,7 +845,7 @@ export class PreFlightAuditChecker {
       const rtoExceeded: string[] = [];
       for (const test of completedTests) {
         if (test.rtoAchieved != null) {
-          const parentPlan = plans.find(p => p.id === test.planId);
+          const parentPlan = plans.find((p) => p.id === test.planId);
           if (parentPlan && parentPlan.rto != null && test.rtoAchieved > parentPlan.rto) {
             rtoExceeded.push(test.testName);
           }
@@ -838,8 +910,11 @@ export class PreFlightAuditChecker {
     const total = 2;
 
     try {
-      const orgUsers = await db.select({ id: users.id }).from(users).where(eq(users.orgProfileId, orgProfileId));
-      const orgUserIds = orgUsers.map(u => u.id);
+      const orgUsers = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.orgProfileId, orgProfileId));
+      const orgUserIds = orgUsers.map((u) => u.id);
 
       if (orgUserIds.length === 0) {
         const score = 100;
@@ -857,9 +932,12 @@ export class PreFlightAuditChecker {
         };
       }
 
-      const progress = await db.select().from(trainingProgress).where(inArray(trainingProgress.userId, orgUserIds));
+      const progress = await db
+        .select()
+        .from(trainingProgress)
+        .where(inArray(trainingProgress.userId, orgUserIds));
 
-      const completedCount = progress.filter(p => p.status === 'completed').length;
+      const completedCount = progress.filter((p) => p.status === "completed").length;
       const completionRate = progress.length > 0 ? (completedCount / progress.length) * 100 : 0;
 
       if (completionRate < 80) {
@@ -877,7 +955,7 @@ export class PreFlightAuditChecker {
 
       const now = new Date();
       const overdueTraining = progress.filter(
-        p => p.dueDate && new Date(p.dueDate) < now && p.status !== 'completed'
+        (p) => p.dueDate && new Date(p.dueDate) < now && p.status !== "completed",
       );
 
       if (overdueTraining.length > 3) {
@@ -937,19 +1015,24 @@ export class PreFlightAuditChecker {
     const total = 3;
 
     try {
-      const entries = await db.select().from(evidenceChainEntries).where(eq(evidenceChainEntries.orgProfileId, orgProfileId));
+      const entries = await db
+        .select()
+        .from(evidenceChainEntries)
+        .where(eq(evidenceChainEntries.orgProfileId, orgProfileId));
 
-      const uniqueChains = new Set(entries.map(e => e.chainId));
+      const uniqueChains = new Set(entries.map((e) => e.chainId));
 
       if (uniqueChains.size < 3) {
         if (uniqueChains.size === 0) {
           blockers.push({
             id: "no-evidence-chains",
             title: "No Evidence Chain of Custody",
-            description: "No evidence chain of custody established. Evidence chains are required for audit-grade traceability.",
+            description:
+              "No evidence chain of custody established. Evidence chains are required for audit-grade traceability.",
             severity: "critical",
             category: "evidence_chain",
-            fixAction: "Establish evidence chains with cryptographic hashing for all major audit domains",
+            fixAction:
+              "Establish evidence chains with cryptographic hashing for all major audit domains",
             link: "/audit/evidence-chains",
           });
         } else {
@@ -967,14 +1050,19 @@ export class PreFlightAuditChecker {
         passed++;
       }
 
-      const verifications = await db.select().from(evidenceIntegrityVerifications).where(
-        and(
-          eq(evidenceIntegrityVerifications.orgProfileId, orgProfileId),
-          eq(evidenceIntegrityVerifications.chainIntact, true)
-        )
+      const verifications = await db
+        .select()
+        .from(evidenceIntegrityVerifications)
+        .where(
+          and(
+            eq(evidenceIntegrityVerifications.orgProfileId, orgProfileId),
+            eq(evidenceIntegrityVerifications.chainIntact, true),
+          ),
+        );
+      const verifiedChainIds = new Set(verifications.map((v) => v.chainId));
+      const unverifiedChains = [...uniqueChains].filter(
+        (chainId) => !verifiedChainIds.has(chainId),
       );
-      const verifiedChainIds = new Set(verifications.map(v => v.chainId));
-      const unverifiedChains = [...uniqueChains].filter(chainId => !verifiedChainIds.has(chainId));
 
       if (unverifiedChains.length > 0) {
         warnings.push({
@@ -990,8 +1078,9 @@ export class PreFlightAuditChecker {
         passed++;
       }
 
-      const anchoredEntries = entries.filter(e => e.anchoredToBlockchain === true);
-      const anchoringRate = entries.length > 0 ? (anchoredEntries.length / entries.length) * 100 : 0;
+      const anchoredEntries = entries.filter((e) => e.anchoredToBlockchain === true);
+      const anchoringRate =
+        entries.length > 0 ? (anchoredEntries.length / entries.length) * 100 : 0;
 
       if (anchoringRate < 50) {
         warnings.push({
@@ -1052,7 +1141,10 @@ export class PreFlightAuditChecker {
     const total = 4;
 
     try {
-      const rollups = await db.select().from(controlEffectivenessRollups).where(eq(controlEffectivenessRollups.orgProfileId, orgProfileId));
+      const rollups = await db
+        .select()
+        .from(controlEffectivenessRollups)
+        .where(eq(controlEffectivenessRollups.orgProfileId, orgProfileId));
 
       if (rollups.length < 10) {
         blockers.push({
@@ -1085,7 +1177,7 @@ export class PreFlightAuditChecker {
         passed++;
       }
 
-      const ineffectiveControls = rollups.filter(r => r.operatingStatus === "ineffective");
+      const ineffectiveControls = rollups.filter((r) => r.operatingStatus === "ineffective");
       if (ineffectiveControls.length > 0) {
         blockers.push({
           id: "ineffective-controls",
@@ -1094,13 +1186,13 @@ export class PreFlightAuditChecker {
           severity: "critical",
           category: "control_effectiveness",
           fixAction: "Remediate ineffective controls before audit engagement",
-          affectedItems: ineffectiveControls.map(c => c.controlName),
+          affectedItems: ineffectiveControls.map((c) => c.controlName),
         });
       } else {
         passed++;
       }
 
-      const lockedRollups = rollups.filter(r => r.lockedAt !== null);
+      const lockedRollups = rollups.filter((r) => r.lockedAt !== null);
       if (lockedRollups.length < 5) {
         warnings.push({
           id: "insufficient-locked-rollups",
@@ -1160,8 +1252,14 @@ export class PreFlightAuditChecker {
     const total = 3;
 
     try {
-      const requests = await db.select().from(auditorEvidenceRequests).where(eq(auditorEvidenceRequests.orgProfileId, orgProfileId));
-      const responses = await db.select().from(auditorEvidenceResponses).where(eq(auditorEvidenceResponses.orgProfileId, orgProfileId));
+      const requests = await db
+        .select()
+        .from(auditorEvidenceRequests)
+        .where(eq(auditorEvidenceRequests.orgProfileId, orgProfileId));
+      const responses = await db
+        .select()
+        .from(auditorEvidenceResponses)
+        .where(eq(auditorEvidenceResponses.orgProfileId, orgProfileId));
 
       if (requests.length === 0) {
         const score = 100;
@@ -1182,7 +1280,11 @@ export class PreFlightAuditChecker {
 
       const now = new Date();
       const overdueRequests = requests.filter(
-        r => r.dueDate && new Date(r.dueDate) < now && r.status !== 'accepted' && r.status !== 'closed'
+        (r) =>
+          r.dueDate &&
+          new Date(r.dueDate) < now &&
+          r.status !== "accepted" &&
+          r.status !== "closed",
       );
 
       if (overdueRequests.length > 0) {
@@ -1193,7 +1295,7 @@ export class PreFlightAuditChecker {
           severity: "critical",
           category: "auditor_requests",
           fixAction: "Submit evidence for all overdue auditor requests",
-          affectedItems: overdueRequests.map(r => r.requestNumber),
+          affectedItems: overdueRequests.map((r) => r.requestNumber),
         });
       } else {
         passed++;
@@ -1204,7 +1306,8 @@ export class PreFlightAuditChecker {
         responsesByRequest.set(resp.requestId, (responsesByRequest.get(resp.requestId) || 0) + 1);
       }
       const unansweredRequests = requests.filter(
-        r => !responsesByRequest.has(r.requestId) && r.status !== 'accepted' && r.status !== 'closed'
+        (r) =>
+          !responsesByRequest.has(r.requestId) && r.status !== "accepted" && r.status !== "closed",
       );
 
       if (unansweredRequests.length > 0) {
@@ -1215,13 +1318,13 @@ export class PreFlightAuditChecker {
           severity: "high",
           category: "auditor_requests",
           fixAction: "Submit evidence responses for all pending auditor requests",
-          affectedItems: unansweredRequests.map(r => r.requestNumber),
+          affectedItems: unansweredRequests.map((r) => r.requestNumber),
         });
       } else {
         passed++;
       }
 
-      const requestsWithSla = requests.filter(r => r.slaDays && r.slaDays > 0);
+      const requestsWithSla = requests.filter((r) => r.slaDays && r.slaDays > 0);
       let slaCompliantCount = 0;
       for (const req of requestsWithSla) {
         const createdDate = req.createdAt ? new Date(req.createdAt) : now;
@@ -1235,7 +1338,8 @@ export class PreFlightAuditChecker {
         }
       }
 
-      const slaCompliance = requestsWithSla.length > 0 ? (slaCompliantCount / requestsWithSla.length) * 100 : 100;
+      const slaCompliance =
+        requestsWithSla.length > 0 ? (slaCompliantCount / requestsWithSla.length) * 100 : 100;
 
       if (slaCompliance < 90) {
         warnings.push({
@@ -1296,27 +1400,37 @@ export class PreFlightAuditChecker {
     const total = 4;
 
     try {
-      const whitepapers = await db.select().from(micaWhitepaperRecords).where(eq(micaWhitepaperRecords.orgProfileId, orgProfileId));
-      const publishedWhitepapers = whitepapers.filter(w => w.status === 'published');
+      const whitepapers = await db
+        .select()
+        .from(micaWhitepaperRecords)
+        .where(eq(micaWhitepaperRecords.orgProfileId, orgProfileId));
+      const publishedWhitepapers = whitepapers.filter((w) => w.status === "published");
 
       if (publishedWhitepapers.length < 1) {
         blockers.push({
           id: "no-published-whitepaper",
           title: "No Published Crypto-Asset Whitepaper",
-          description: "MiCA Articles 6-12 require at least one published crypto-asset whitepaper. None found.",
+          description:
+            "MiCA Articles 6-12 require at least one published crypto-asset whitepaper. None found.",
           severity: "critical",
           category: "mica_compliance",
-          fixAction: "Publish at least one crypto-asset whitepaper through the whitepaper governance module",
+          fixAction:
+            "Publish at least one crypto-asset whitepaper through the whitepaper governance module",
           link: "/compliance/mica/whitepapers",
         });
       } else {
         passed++;
       }
 
-      const reserves = await db.select().from(micaReserveAssets).where(eq(micaReserveAssets.orgProfileId, orgProfileId));
+      const reserves = await db
+        .select()
+        .from(micaReserveAssets)
+        .where(eq(micaReserveAssets.orgProfileId, orgProfileId));
       const ninetyDaysAgo = new Date();
       ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
-      const staleReserves = reserves.filter(r => !r.lastAuditDate || new Date(r.lastAuditDate) < ninetyDaysAgo);
+      const staleReserves = reserves.filter(
+        (r) => !r.lastAuditDate || new Date(r.lastAuditDate) < ninetyDaysAgo,
+      );
 
       if (staleReserves.length > 0) {
         warnings.push({
@@ -1325,15 +1439,19 @@ export class PreFlightAuditChecker {
           description: `${staleReserves.length} reserve asset(s) have not been audited in the last 90 days (MiCA Articles 36-37).`,
           severity: "high",
           category: "mica_compliance",
-          fixAction: "Schedule reserve asset audits for all assets with audit dates older than 90 days",
-          affectedItems: staleReserves.map(r => r.assetClass),
+          fixAction:
+            "Schedule reserve asset audits for all assets with audit dates older than 90 days",
+          affectedItems: staleReserves.map((r) => r.assetClass),
         });
       } else {
         passed++;
       }
 
-      const clientFunds = await db.select().from(micaClientFunds).where(eq(micaClientFunds.orgProfileId, orgProfileId));
-      const unverifiedFunds = clientFunds.filter(f => !f.segregationVerified);
+      const clientFunds = await db
+        .select()
+        .from(micaClientFunds)
+        .where(eq(micaClientFunds.orgProfileId, orgProfileId));
+      const unverifiedFunds = clientFunds.filter((f) => !f.segregationVerified);
 
       if (unverifiedFunds.length > 0) {
         warnings.push({
@@ -1343,20 +1461,24 @@ export class PreFlightAuditChecker {
           severity: "high",
           category: "mica_compliance",
           fixAction: "Verify segregation status for all client fund records",
-          affectedItems: unverifiedFunds.map(f => f.fundType),
+          affectedItems: unverifiedFunds.map((f) => f.fundType),
         });
       } else {
         passed++;
       }
 
-      const monitors = await db.select().from(micaMarketAbuseMonitoring).where(eq(micaMarketAbuseMonitoring.orgProfileId, orgProfileId));
-      const activeMonitors = monitors.filter(m => m.status === 'active');
+      const monitors = await db
+        .select()
+        .from(micaMarketAbuseMonitoring)
+        .where(eq(micaMarketAbuseMonitoring.orgProfileId, orgProfileId));
+      const activeMonitors = monitors.filter((m) => m.status === "active");
 
       if (activeMonitors.length === 0) {
         warnings.push({
           id: "no-active-market-abuse-monitors",
           title: "No Active Market Abuse Monitors",
-          description: "No active market abuse monitoring configurations found (MiCA Articles 86-92).",
+          description:
+            "No active market abuse monitoring configurations found (MiCA Articles 86-92).",
           severity: "high",
           category: "mica_compliance",
           fixAction: "Configure and activate at least one market abuse monitoring rule",
@@ -1412,7 +1534,10 @@ export class PreFlightAuditChecker {
     const total = 4;
 
     try {
-      const providers = await db.select().from(doraIctThirdPartyRegister).where(eq(doraIctThirdPartyRegister.orgProfileId, orgProfileId));
+      const providers = await db
+        .select()
+        .from(doraIctThirdPartyRegister)
+        .where(eq(doraIctThirdPartyRegister.orgProfileId, orgProfileId));
 
       if (providers.length < 3) {
         blockers.push({
@@ -1424,8 +1549,10 @@ export class PreFlightAuditChecker {
           fixAction: "Register all ICT third-party providers in the DORA register",
         });
       } else {
-        const criticalProviders = providers.filter(p => p.criticality === 'critical');
-        const uncompletedCritical = criticalProviders.filter(p => p.riskAssessmentStatus !== 'completed');
+        const criticalProviders = providers.filter((p) => p.criticality === "critical");
+        const uncompletedCritical = criticalProviders.filter(
+          (p) => p.riskAssessmentStatus !== "completed",
+        );
         if (uncompletedCritical.length > 0) {
           warnings.push({
             id: "incomplete-critical-provider-assessments",
@@ -1434,14 +1561,19 @@ export class PreFlightAuditChecker {
             severity: "high",
             category: "dora_compliance",
             fixAction: "Complete risk assessments for all critical ICT third-party providers",
-            affectedItems: uncompletedCritical.map(p => p.providerName),
+            affectedItems: uncompletedCritical.map((p) => p.providerName),
           });
         }
         passed++;
       }
 
-      const incidents = await db.select().from(doraIctIncidentReports).where(eq(doraIctIncidentReports.orgProfileId, orgProfileId));
-      const openMajorIncidents = incidents.filter(i => i.status === 'open' && i.classification === 'major');
+      const incidents = await db
+        .select()
+        .from(doraIctIncidentReports)
+        .where(eq(doraIctIncidentReports.orgProfileId, orgProfileId));
+      const openMajorIncidents = incidents.filter(
+        (i) => i.status === "open" && i.classification === "major",
+      );
 
       if (openMajorIncidents.length > 0) {
         warnings.push({
@@ -1451,13 +1583,16 @@ export class PreFlightAuditChecker {
           severity: "high",
           category: "dora_compliance",
           fixAction: "Resolve all major ICT incidents before audit",
-          affectedItems: openMajorIncidents.map(i => i.incidentReference),
+          affectedItems: openMajorIncidents.map((i) => i.incidentReference),
         });
       } else {
         passed++;
       }
 
-      const testResults = await db.select().from(doraResilienceTestResults).where(eq(doraResilienceTestResults.orgProfileId, orgProfileId));
+      const testResults = await db
+        .select()
+        .from(doraResilienceTestResults)
+        .where(eq(doraResilienceTestResults.orgProfileId, orgProfileId));
 
       if (testResults.length < 3) {
         warnings.push({
@@ -1469,7 +1604,7 @@ export class PreFlightAuditChecker {
           fixAction: "Conduct additional resilience tests to meet DORA requirements",
         });
       } else {
-        const failedTests = testResults.filter(t => t.result === 'failed');
+        const failedTests = testResults.filter((t) => t.result === "failed");
         if (failedTests.length > 0) {
           blockers.push({
             id: "failed-resilience-tests",
@@ -1478,15 +1613,15 @@ export class PreFlightAuditChecker {
             severity: "critical",
             category: "dora_compliance",
             fixAction: "Remediate all failed resilience tests and re-test",
-            affectedItems: failedTests.map(t => t.testName),
+            affectedItems: failedTests.map((t) => t.testName),
           });
         } else {
           passed++;
         }
       }
 
-      const majorIncidents = incidents.filter(i => i.classification === 'major');
-      const unnotifiedMajor = majorIncidents.filter(i => !i.ncaNotified);
+      const majorIncidents = incidents.filter((i) => i.classification === "major");
+      const unnotifiedMajor = majorIncidents.filter((i) => !i.ncaNotified);
 
       if (unnotifiedMajor.length > 0) {
         blockers.push({
@@ -1496,7 +1631,7 @@ export class PreFlightAuditChecker {
           severity: "critical",
           category: "dora_compliance",
           fixAction: "Notify the NCA of all major ICT incidents as required by DORA",
-          affectedItems: unnotifiedMajor.map(i => i.incidentReference),
+          affectedItems: unnotifiedMajor.map((i) => i.incidentReference),
         });
       } else {
         passed++;
@@ -1548,7 +1683,10 @@ export class PreFlightAuditChecker {
     const total = 3;
 
     try {
-      const auditEvidence = await db.select().from(isoInternalAuditEvidence).where(eq(isoInternalAuditEvidence.orgProfileId, orgProfileId));
+      const auditEvidence = await db
+        .select()
+        .from(isoInternalAuditEvidence)
+        .where(eq(isoInternalAuditEvidence.orgProfileId, orgProfileId));
 
       if (auditEvidence.length < 5) {
         blockers.push({
@@ -1560,7 +1698,9 @@ export class PreFlightAuditChecker {
           fixAction: "Complete additional internal audit evidence records",
         });
       } else {
-        const completedAudits = auditEvidence.filter(a => a.status === 'completed' || a.status === 'closed');
+        const completedAudits = auditEvidence.filter(
+          (a) => a.status === "completed" || a.status === "closed",
+        );
         const completionRate = (completedAudits.length / auditEvidence.length) * 100;
         if (completionRate < 70) {
           warnings.push({
@@ -1576,7 +1716,10 @@ export class PreFlightAuditChecker {
         }
       }
 
-      const riskTreatment = await db.select().from(isoRiskTreatmentEvidence).where(eq(isoRiskTreatmentEvidence.orgProfileId, orgProfileId));
+      const riskTreatment = await db
+        .select()
+        .from(isoRiskTreatmentEvidence)
+        .where(eq(isoRiskTreatmentEvidence.orgProfileId, orgProfileId));
 
       if (riskTreatment.length < 5) {
         warnings.push({
@@ -1588,7 +1731,9 @@ export class PreFlightAuditChecker {
           fixAction: "Document additional risk treatment evidence",
         });
       } else {
-        const verifiedEffective = riskTreatment.filter(r => r.implementationStatus === 'verified' || r.effectivenessRating === 'effective');
+        const verifiedEffective = riskTreatment.filter(
+          (r) => r.implementationStatus === "verified" || r.effectivenessRating === "effective",
+        );
         const verifiedRate = (verifiedEffective.length / riskTreatment.length) * 100;
         if (verifiedRate <= 60) {
           warnings.push({
@@ -1604,7 +1749,10 @@ export class PreFlightAuditChecker {
         }
       }
 
-      const perfEvals = await db.select().from(isoPerformanceEvaluation).where(eq(isoPerformanceEvaluation.orgProfileId, orgProfileId));
+      const perfEvals = await db
+        .select()
+        .from(isoPerformanceEvaluation)
+        .where(eq(isoPerformanceEvaluation.orgProfileId, orgProfileId));
 
       if (perfEvals.length < 6) {
         warnings.push({
@@ -1616,7 +1764,7 @@ export class PreFlightAuditChecker {
           fixAction: "Define and track additional performance evaluation metrics",
         });
       } else {
-        const onTarget = perfEvals.filter(p => p.status === 'on_target');
+        const onTarget = perfEvals.filter((p) => p.status === "on_target");
         const onTargetRate = (onTarget.length / perfEvals.length) * 100;
         if (onTargetRate <= 70) {
           warnings.push({
@@ -1678,7 +1826,10 @@ export class PreFlightAuditChecker {
     const total = 3;
 
     try {
-      const consumerProtections = await db.select().from(micaConsumerProtection).where(eq(micaConsumerProtection.orgProfileId, orgProfileId));
+      const consumerProtections = await db
+        .select()
+        .from(micaConsumerProtection)
+        .where(eq(micaConsumerProtection.orgProfileId, orgProfileId));
 
       if (consumerProtections.length < 3) {
         warnings.push({
@@ -1690,7 +1841,7 @@ export class PreFlightAuditChecker {
           fixAction: "Create additional consumer protection policies and records",
         });
       } else {
-        const nonCompliant = consumerProtections.filter(c => c.status === 'non_compliant');
+        const nonCompliant = consumerProtections.filter((c) => c.status === "non_compliant");
         if (nonCompliant.length > 0) {
           warnings.push({
             id: "non-compliant-consumer-protection",
@@ -1699,16 +1850,19 @@ export class PreFlightAuditChecker {
             severity: "high",
             category: "mica_extended",
             fixAction: "Remediate all non-compliant consumer protection records",
-            affectedItems: nonCompliant.map(c => c.title),
+            affectedItems: nonCompliant.map((c) => c.title),
           });
         } else {
           passed++;
         }
       }
 
-      const promotions = await db.select().from(micaFinancialPromotions).where(eq(micaFinancialPromotions.orgProfileId, orgProfileId));
+      const promotions = await db
+        .select()
+        .from(micaFinancialPromotions)
+        .where(eq(micaFinancialPromotions.orgProfileId, orgProfileId));
       const publishedNonCompliant = promotions.filter(
-        p => p.publishedAt !== null && (!p.riskWarningsIncluded || !p.regulatoryDisclosures)
+        (p) => p.publishedAt !== null && (!p.riskWarningsIncluded || !p.regulatoryDisclosures),
       );
 
       if (publishedNonCompliant.length > 0) {
@@ -1718,17 +1872,23 @@ export class PreFlightAuditChecker {
           description: `${publishedNonCompliant.length} published promotion(s) are missing required risk warnings or regulatory disclosures.`,
           severity: "high",
           category: "mica_extended",
-          fixAction: "Update all published promotions to include risk warnings and regulatory disclosures",
-          affectedItems: publishedNonCompliant.map(p => p.title),
+          fixAction:
+            "Update all published promotions to include risk warnings and regulatory disclosures",
+          affectedItems: publishedNonCompliant.map((p) => p.title),
         });
       } else {
         passed++;
       }
 
-      const requirements = await db.select().from(micaRegistrationRequirements).where(eq(micaRegistrationRequirements.orgProfileId, orgProfileId));
+      const requirements = await db
+        .select()
+        .from(micaRegistrationRequirements)
+        .where(eq(micaRegistrationRequirements.orgProfileId, orgProfileId));
 
       if (requirements.length > 0) {
-        const implemented = requirements.filter(r => r.status === 'implemented' || r.status === 'verified');
+        const implemented = requirements.filter(
+          (r) => r.status === "implemented" || r.status === "verified",
+        );
         const implementationRate = (implemented.length / requirements.length) * 100;
         if (implementationRate < 50) {
           warnings.push({
@@ -1792,8 +1952,11 @@ export class PreFlightAuditChecker {
     const total = 4;
 
     try {
-      const examinations = await db.select().from(occExaminationEvidence).where(eq(occExaminationEvidence.orgProfileId, orgId));
-      const completedExams = examinations.filter(e => e.status === 'completed');
+      const examinations = await db
+        .select()
+        .from(occExaminationEvidence)
+        .where(eq(occExaminationEvidence.orgProfileId, orgId));
+      const completedExams = examinations.filter((e) => e.status === "completed");
 
       if (completedExams.length < 2) {
         blockers.push({
@@ -1817,11 +1980,16 @@ export class PreFlightAuditChecker {
         passed++;
       }
 
-      const supervisoryActions = await db.select().from(occSupervisoryActions).where(eq(occSupervisoryActions.orgProfileId, orgId));
-      const openActions = supervisoryActions.filter(a => a.status === 'open');
-      const openMrias = openActions.filter(a => a.actionType === 'MRIA');
+      const supervisoryActions = await db
+        .select()
+        .from(occSupervisoryActions)
+        .where(eq(occSupervisoryActions.orgProfileId, orgId));
+      const openActions = supervisoryActions.filter((a) => a.status === "open");
+      const openMrias = openActions.filter((a) => a.actionType === "MRIA");
       const now = new Date();
-      const overdueMras = openActions.filter(a => a.actionType === 'MRA' && a.dueDate && new Date(a.dueDate) < now);
+      const overdueMras = openActions.filter(
+        (a) => a.actionType === "MRA" && a.dueDate && new Date(a.dueDate) < now,
+      );
 
       if (openMrias.length > 0) {
         blockers.push({
@@ -1831,7 +1999,7 @@ export class PreFlightAuditChecker {
           severity: "critical",
           category: "occ_banking_compliance",
           fixAction: "Resolve all open MRIAs immediately",
-          affectedItems: openMrias.map(a => a.actionReference),
+          affectedItems: openMrias.map((a) => a.actionReference),
         });
       } else if (overdueMras.length > 0) {
         warnings.push({
@@ -1841,14 +2009,19 @@ export class PreFlightAuditChecker {
           severity: "high",
           category: "occ_banking_compliance",
           fixAction: "Address overdue MRAs or request deadline extensions",
-          affectedItems: overdueMras.map(a => a.actionReference),
+          affectedItems: overdueMras.map((a) => a.actionReference),
         });
       } else {
         passed++;
       }
 
-      const ilRecords = await db.select().from(occInterpretiveLetterCompliance).where(eq(occInterpretiveLetterCompliance.orgProfileId, orgId));
-      const activeApprovedIl = ilRecords.filter(r => r.status === 'active' || r.status === 'approved');
+      const ilRecords = await db
+        .select()
+        .from(occInterpretiveLetterCompliance)
+        .where(eq(occInterpretiveLetterCompliance.orgProfileId, orgId));
+      const activeApprovedIl = ilRecords.filter(
+        (r) => r.status === "active" || r.status === "approved",
+      );
 
       if (activeApprovedIl.length < 3) {
         blockers.push({
@@ -1857,7 +2030,8 @@ export class PreFlightAuditChecker {
           description: `Only ${activeApprovedIl.length} IL compliance record(s) in active/approved status. Minimum 4 required.`,
           severity: "critical",
           category: "occ_banking_compliance",
-          fixAction: "Obtain approval or activate additional interpretive letter compliance records",
+          fixAction:
+            "Obtain approval or activate additional interpretive letter compliance records",
         });
       } else if (activeApprovedIl.length === 3) {
         warnings.push({
@@ -1872,8 +2046,9 @@ export class PreFlightAuditChecker {
         passed++;
       }
 
-      const bsaCompliantCount = ilRecords.filter(r => r.bsaAmlCompliance === true).length;
-      const bsaComplianceRate = ilRecords.length > 0 ? (bsaCompliantCount / ilRecords.length) * 100 : 0;
+      const bsaCompliantCount = ilRecords.filter((r) => r.bsaAmlCompliance === true).length;
+      const bsaComplianceRate =
+        ilRecords.length > 0 ? (bsaCompliantCount / ilRecords.length) * 100 : 0;
 
       if (ilRecords.length === 0 || bsaComplianceRate < 60) {
         blockers.push({
@@ -1947,35 +2122,87 @@ export class PreFlightAuditChecker {
     const total = 4;
 
     try {
-      const authReqs = await db.execute(sql`SELECT COUNT(*) as count, SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed FROM casp_authorization_requirements WHERE org_profile_id = ${orgId}`);
+      const authReqs = await db.execute(
+        sql`SELECT COUNT(*) as count, SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed FROM casp_authorization_requirements WHERE org_profile_id = ${orgId}`,
+      );
       const authTotal = Number((authReqs.rows[0] as any)?.count || 0);
       const authCompleted = Number((authReqs.rows[0] as any)?.completed || 0);
-      if (authTotal > 0 && authCompleted / authTotal >= 0.3) { passed++; }
-      else if (authTotal === 0) {
-        warnings.push({ id: "no-casp-auth-requirements", title: "No CASP Authorization Requirements", description: "No CASP authorization requirements tracked yet", severity: "medium", category: "casp_esma_compliance", fixAction: "Set up CASP authorization requirement tracking" });
+      if (authTotal > 0 && authCompleted / authTotal >= 0.3) {
+        passed++;
+      } else if (authTotal === 0) {
+        warnings.push({
+          id: "no-casp-auth-requirements",
+          title: "No CASP Authorization Requirements",
+          description: "No CASP authorization requirements tracked yet",
+          severity: "medium",
+          category: "casp_esma_compliance",
+          fixAction: "Set up CASP authorization requirement tracking",
+        });
       }
 
-      const esmaRegs = await db.execute(sql`SELECT COUNT(*) as count, SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) as active FROM esma_register_entries WHERE org_profile_id = ${orgId}`);
+      const esmaRegs = await db.execute(
+        sql`SELECT COUNT(*) as count, SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) as active FROM esma_register_entries WHERE org_profile_id = ${orgId}`,
+      );
       const esmaTotal = Number((esmaRegs.rows[0] as any)?.count || 0);
-      if (esmaTotal > 0) { passed++; }
-      else { warnings.push({ id: "no-esma-register", title: "No ESMA Register Entries", description: "No ESMA register entries tracked", severity: "medium", category: "casp_esma_compliance", fixAction: "Create ESMA register entries for NCA submissions" }); }
+      if (esmaTotal > 0) {
+        passed++;
+      } else {
+        warnings.push({
+          id: "no-esma-register",
+          title: "No ESMA Register Entries",
+          description: "No ESMA register entries tracked",
+          severity: "medium",
+          category: "casp_esma_compliance",
+          fixAction: "Create ESMA register entries for NCA submissions",
+        });
+      }
 
-      const travelRule = await db.execute(sql`SELECT COUNT(*) as count, AVG(CASE WHEN compliance_rate ~ '^[0-9.]+$' THEN CAST(compliance_rate AS NUMERIC) ELSE 0 END) as avg_rate FROM travel_rule_compliance_records WHERE org_profile_id = ${orgId}`);
+      const travelRule = await db.execute(
+        sql`SELECT COUNT(*) as count, AVG(CASE WHEN compliance_rate ~ '^[0-9.]+$' THEN CAST(compliance_rate AS NUMERIC) ELSE 0 END) as avg_rate FROM travel_rule_compliance_records WHERE org_profile_id = ${orgId}`,
+      );
       const trCount = Number((travelRule.rows[0] as any)?.count || 0);
-      if (trCount > 0) { passed++; }
-      else { warnings.push({ id: "no-travel-rule", title: "No Travel Rule Records", description: "No Travel Rule compliance records", severity: "high", category: "casp_esma_compliance", fixAction: "Set up Travel Rule compliance tracking with counterparties" }); }
+      if (trCount > 0) {
+        passed++;
+      } else {
+        warnings.push({
+          id: "no-travel-rule",
+          title: "No Travel Rule Records",
+          description: "No Travel Rule compliance records",
+          severity: "high",
+          category: "casp_esma_compliance",
+          fixAction: "Set up Travel Rule compliance tracking with counterparties",
+        });
+      }
 
-      const deadlines = await db.execute(sql`SELECT COUNT(*) as count FROM casp_transitional_deadlines WHERE org_profile_id = ${orgId}`);
+      const deadlines = await db.execute(
+        sql`SELECT COUNT(*) as count FROM casp_transitional_deadlines WHERE org_profile_id = ${orgId}`,
+      );
       const dlCount = Number((deadlines.rows[0] as any)?.count || 0);
-      if (dlCount > 0) { passed++; }
-      else { warnings.push({ id: "no-transitional-deadlines", title: "No Transitional Deadlines", description: "No EU member state transitional deadlines tracked", severity: "medium", category: "casp_esma_compliance", fixAction: "Track transitional deadlines for target EU member states" }); }
+      if (dlCount > 0) {
+        passed++;
+      } else {
+        warnings.push({
+          id: "no-transitional-deadlines",
+          title: "No Transitional Deadlines",
+          description: "No EU member state transitional deadlines tracked",
+          severity: "medium",
+          category: "casp_esma_compliance",
+          fixAction: "Track transitional deadlines for target EU member states",
+        });
+      }
     } catch (error) {
       logger.error("[PreFlightAuditChecker] Error checking CASP/ESMA compliance:", error);
     }
 
     const score = total > 0 ? Math.round((passed / total) * 100) : 0;
     return {
-      category: { category: "CASP/ESMA Compliance", score, status: score >= 75 ? "good" : score >= 50 ? "fair" : "needs_work", passed, total },
+      category: {
+        category: "CASP/ESMA Compliance",
+        score,
+        status: score >= 75 ? "good" : score >= 50 ? "fair" : "needs_work",
+        passed,
+        total,
+      },
       warnings,
       passed,
       total,
@@ -1993,7 +2220,10 @@ export class PreFlightAuditChecker {
     const total = 3;
 
     try {
-      const objectives = await db.select().from(isoSecurityObjectives).where(eq(isoSecurityObjectives.orgProfileId, orgProfileId));
+      const objectives = await db
+        .select()
+        .from(isoSecurityObjectives)
+        .where(eq(isoSecurityObjectives.orgProfileId, orgProfileId));
 
       if (objectives.length < 6) {
         warnings.push({
@@ -2005,7 +2235,7 @@ export class PreFlightAuditChecker {
           fixAction: "Define additional measurable information security objectives",
         });
       } else {
-        const achieved = objectives.filter(o => o.status === "achieved");
+        const achieved = objectives.filter((o) => o.status === "achieved");
         const achievedRate = (achieved.length / objectives.length) * 100;
         if (achievedRate < 60) {
           warnings.push({
@@ -2021,8 +2251,11 @@ export class PreFlightAuditChecker {
         }
       }
 
-      const communications = await db.select().from(isoCommunicationRecords).where(eq(isoCommunicationRecords.orgProfileId, orgProfileId));
-      const activeCommunications = communications.filter(c => c.status === "active");
+      const communications = await db
+        .select()
+        .from(isoCommunicationRecords)
+        .where(eq(isoCommunicationRecords.orgProfileId, orgProfileId));
+      const activeCommunications = communications.filter((c) => c.status === "active");
 
       if (activeCommunications.length < 8) {
         warnings.push({
@@ -2037,7 +2270,10 @@ export class PreFlightAuditChecker {
         passed++;
       }
 
-      const improvements = await db.select().from(isoContinualImprovement).where(eq(isoContinualImprovement.orgProfileId, orgProfileId));
+      const improvements = await db
+        .select()
+        .from(isoContinualImprovement)
+        .where(eq(isoContinualImprovement.orgProfileId, orgProfileId));
 
       if (improvements.length < 8) {
         warnings.push({
@@ -2050,7 +2286,7 @@ export class PreFlightAuditChecker {
         });
       } else {
         const completedStatuses = ["implemented", "verified", "closed"];
-        const completed = improvements.filter(i => completedStatuses.includes(i.status || ""));
+        const completed = improvements.filter((i) => completedStatuses.includes(i.status || ""));
         const completedRate = (completed.length / improvements.length) * 100;
         if (completedRate < 50) {
           warnings.push({
@@ -2110,8 +2346,11 @@ export class PreFlightAuditChecker {
     const total = 4;
 
     try {
-      const programs = await db.select().from(doraResilienceTestingProgram).where(eq(doraResilienceTestingProgram.orgProfileId, orgProfileId));
-      const activePrograms = programs.filter(p => p.status === "active");
+      const programs = await db
+        .select()
+        .from(doraResilienceTestingProgram)
+        .where(eq(doraResilienceTestingProgram.orgProfileId, orgProfileId));
+      const activePrograms = programs.filter((p) => p.status === "active");
 
       if (activePrograms.length < 5) {
         blockers.push({
@@ -2120,18 +2359,23 @@ export class PreFlightAuditChecker {
           description: `Only ${activePrograms.length} active resilience testing program(s) found. Minimum 5 required for DORA Art. 24-27 compliance.`,
           severity: "critical",
           category: "dora_resilience",
-          fixAction: "Establish additional resilience testing programs covering vulnerability scanning, penetration testing, and scenario-based testing",
+          fixAction:
+            "Establish additional resilience testing programs covering vulnerability scanning, penetration testing, and scenario-based testing",
         });
       } else {
         passed++;
       }
 
-      const hasPenTest = activePrograms.some(p => p.testType === "penetration_testing" || p.testType === "threat_led_penetration_testing");
+      const hasPenTest = activePrograms.some(
+        (p) =>
+          p.testType === "penetration_testing" || p.testType === "threat_led_penetration_testing",
+      );
       if (!hasPenTest) {
         blockers.push({
           id: "missing-penetration-testing",
           title: "Missing Penetration Testing Program",
-          description: "No active penetration testing or threat-led penetration testing program found. Required by DORA Art. 25-26.",
+          description:
+            "No active penetration testing or threat-led penetration testing program found. Required by DORA Art. 25-26.",
           severity: "critical",
           category: "dora_resilience",
           fixAction: "Establish a penetration testing program with qualified external testers",
@@ -2140,7 +2384,12 @@ export class PreFlightAuditChecker {
         passed++;
       }
 
-      const unremediated = activePrograms.filter(p => (p.criticalFindings || 0) > 0 && p.remediationStatus !== "completed" && p.remediationStatus !== "verified");
+      const unremediated = activePrograms.filter(
+        (p) =>
+          (p.criticalFindings || 0) > 0 &&
+          p.remediationStatus !== "completed" &&
+          p.remediationStatus !== "verified",
+      );
       if (unremediated.length > 0) {
         warnings.push({
           id: "unremediated-critical-findings",
@@ -2149,13 +2398,18 @@ export class PreFlightAuditChecker {
           severity: "high",
           category: "dora_resilience",
           fixAction: "Complete remediation for all critical findings from resilience tests",
-          affectedItems: unremediated.map(p => p.programName),
+          affectedItems: unremediated.map((p) => p.programName),
         });
       }
 
-      const exitStrategies = await db.select().from(doraThirdPartyExitStrategies).where(eq(doraThirdPartyExitStrategies.orgProfileId, orgProfileId));
-      const criticalImportant = exitStrategies.filter(e => e.criticality === "critical" || e.criticality === "important");
-      const documented = criticalImportant.filter(e => e.exitPlanDocumented);
+      const exitStrategies = await db
+        .select()
+        .from(doraThirdPartyExitStrategies)
+        .where(eq(doraThirdPartyExitStrategies.orgProfileId, orgProfileId));
+      const criticalImportant = exitStrategies.filter(
+        (e) => e.criticality === "critical" || e.criticality === "important",
+      );
+      const documented = criticalImportant.filter((e) => e.exitPlanDocumented);
 
       if (documented.length < 3) {
         blockers.push({
@@ -2164,14 +2418,16 @@ export class PreFlightAuditChecker {
           description: `Only ${documented.length} documented exit plan(s) for critical/important providers. Minimum 3 required for DORA Art. 28 compliance.`,
           severity: "critical",
           category: "dora_resilience",
-          fixAction: "Document exit strategies for all critical and important ICT third-party providers",
+          fixAction:
+            "Document exit strategies for all critical and important ICT third-party providers",
         });
       } else {
         passed++;
       }
 
-      const exitTested = criticalImportant.filter(e => e.exitTestConducted);
-      const exitTestRate = criticalImportant.length > 0 ? (exitTested.length / criticalImportant.length) * 100 : 0;
+      const exitTested = criticalImportant.filter((e) => e.exitTestConducted);
+      const exitTestRate =
+        criticalImportant.length > 0 ? (exitTested.length / criticalImportant.length) * 100 : 0;
 
       if (exitTestRate < 50) {
         warnings.push({
@@ -2180,8 +2436,11 @@ export class PreFlightAuditChecker {
           description: `Only ${Math.round(exitTestRate)}% of critical/important provider exit strategies have been tested. Target is >=50%.`,
           severity: "high",
           category: "dora_resilience",
-          fixAction: "Conduct exit tests for remaining critical and important ICT third-party providers",
-          affectedItems: criticalImportant.filter(e => !e.exitTestConducted).map(e => e.providerName),
+          fixAction:
+            "Conduct exit tests for remaining critical and important ICT third-party providers",
+          affectedItems: criticalImportant
+            .filter((e) => !e.exitTestConducted)
+            .map((e) => e.providerName),
         });
       } else {
         passed++;
@@ -2203,7 +2462,10 @@ export class PreFlightAuditChecker {
         total,
       };
     } catch (error) {
-      logger.error("[PreFlightAuditChecker] Error checking DORA resilience & exit strategy:", error);
+      logger.error(
+        "[PreFlightAuditChecker] Error checking DORA resilience & exit strategy:",
+        error,
+      );
       return {
         category: {
           category: "DORA Resilience & Exit Strategy",
@@ -2233,14 +2495,18 @@ export class PreFlightAuditChecker {
     const total = 4;
 
     try {
-      const complaints = await db.select().from(micaComplaintsHandling).where(eq(micaComplaintsHandling.orgProfileId, orgProfileId));
-      const activeComplaints = complaints.filter(c => c.status === "active");
+      const complaints = await db
+        .select()
+        .from(micaComplaintsHandling)
+        .where(eq(micaComplaintsHandling.orgProfileId, orgProfileId));
+      const activeComplaints = complaints.filter((c) => c.status === "active");
 
       if (activeComplaints.length < 1) {
         blockers.push({
           id: "no-active-complaints-policy",
           title: "No Active Complaints Handling Policy",
-          description: "MiCA Article 71 requires at least one active complaints handling policy. None found.",
+          description:
+            "MiCA Article 71 requires at least one active complaints handling policy. None found.",
           severity: "critical",
           category: "mica_governance",
           fixAction: "Create and activate at least one complaints handling policy",
@@ -2250,7 +2516,7 @@ export class PreFlightAuditChecker {
         passed++;
       }
 
-      const withinTimeline = activeComplaints.filter(c => (c.responseTimelineDays || 15) <= 15);
+      const withinTimeline = activeComplaints.filter((c) => (c.responseTimelineDays || 15) <= 15);
       if (activeComplaints.length > 0 && withinTimeline.length < activeComplaints.length) {
         warnings.push({
           id: "complaints-response-timeline-exceeded",
@@ -2259,13 +2525,18 @@ export class PreFlightAuditChecker {
           severity: "high",
           category: "mica_governance",
           fixAction: "Reduce response timelines to 15 business days or fewer",
-          affectedItems: activeComplaints.filter(c => (c.responseTimelineDays || 15) > 15).map(c => c.policyTitle),
+          affectedItems: activeComplaints
+            .filter((c) => (c.responseTimelineDays || 15) > 15)
+            .map((c) => c.policyTitle),
         });
       } else {
         passed++;
       }
 
-      const totalReceived = complaints.reduce((sum, c) => sum + (c.totalComplaintsReceived || 0), 0);
+      const totalReceived = complaints.reduce(
+        (sum, c) => sum + (c.totalComplaintsReceived || 0),
+        0,
+      );
       const totalResolved = complaints.reduce((sum, c) => sum + (c.resolvedWithinTimeline || 0), 0);
       const resolutionRate = totalReceived > 0 ? (totalResolved / totalReceived) * 100 : 100;
 
@@ -2276,15 +2547,22 @@ export class PreFlightAuditChecker {
           description: `Only ${Math.round(resolutionRate)}% of complaints resolved within timeline. MiCA Art. 71 target is >=80%.`,
           severity: "high",
           category: "mica_governance",
-          fixAction: "Improve complaints resolution processes to achieve >=80% within-timeline resolution",
+          fixAction:
+            "Improve complaints resolution processes to achieve >=80% within-timeline resolution",
         });
       } else {
         passed++;
       }
 
-      const governance = await db.select().from(micaGovernanceContinuity).where(eq(micaGovernanceContinuity.orgProfileId, orgProfileId));
-      const implementedOrVerified = governance.filter(g => g.implementationStatus === "implemented" || g.implementationStatus === "verified");
-      const implementationRate = governance.length > 0 ? (implementedOrVerified.length / governance.length) * 100 : 0;
+      const governance = await db
+        .select()
+        .from(micaGovernanceContinuity)
+        .where(eq(micaGovernanceContinuity.orgProfileId, orgProfileId));
+      const implementedOrVerified = governance.filter(
+        (g) => g.implementationStatus === "implemented" || g.implementationStatus === "verified",
+      );
+      const implementationRate =
+        governance.length > 0 ? (implementedOrVerified.length / governance.length) * 100 : 0;
 
       if (governance.length < 8) {
         warnings.push({
@@ -2293,7 +2571,8 @@ export class PreFlightAuditChecker {
           description: `Only ${governance.length} governance/continuity requirement(s) documented. Minimum 8 required for MiCA Art. 64-66 compliance.`,
           severity: "high",
           category: "mica_governance",
-          fixAction: "Document all required governance and continuity requirements per MiCA Articles 64-66",
+          fixAction:
+            "Document all required governance and continuity requirements per MiCA Articles 64-66",
         });
       } else if (implementationRate < 60) {
         warnings.push({
@@ -2303,7 +2582,12 @@ export class PreFlightAuditChecker {
           severity: "high",
           category: "mica_governance",
           fixAction: "Accelerate implementation of remaining governance requirements",
-          affectedItems: governance.filter(g => g.implementationStatus !== "implemented" && g.implementationStatus !== "verified").map(g => g.requirementTitle),
+          affectedItems: governance
+            .filter(
+              (g) =>
+                g.implementationStatus !== "implemented" && g.implementationStatus !== "verified",
+            )
+            .map((g) => g.requirementTitle),
         });
       } else {
         passed++;
@@ -2355,7 +2639,9 @@ export class PreFlightAuditChecker {
     const total = 4;
 
     try {
-      const ictRiskRecords = await db.select({ count: sql<number>`count(*)` }).from(doraIctRiskManagement)
+      const ictRiskRecords = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(doraIctRiskManagement)
         .where(eq(doraIctRiskManagement.orgProfileId, orgProfileId));
       const ictRiskCount = Number(ictRiskRecords[0]?.count) || 0;
 
@@ -2363,16 +2649,20 @@ export class PreFlightAuditChecker {
         blockers.push({
           id: "no-ict-risk-management",
           title: "No ICT Risk Management Framework",
-          description: "No DORA ICT risk management framework records found. DORA Art. 5-15 requires a documented ICT risk management framework.",
+          description:
+            "No DORA ICT risk management framework records found. DORA Art. 5-15 requires a documented ICT risk management framework.",
           severity: "critical",
           category: "dora_completion",
-          fixAction: "Create ICT risk management framework documentation covering governance, risk appetite, asset classification, and control framework",
+          fixAction:
+            "Create ICT risk management framework documentation covering governance, risk appetite, asset classification, and control framework",
         });
       } else {
         passed++;
       }
 
-      const incidentRecords = await db.select({ count: sql<number>`count(*)` }).from(doraIncidentManagement)
+      const incidentRecords = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(doraIncidentManagement)
         .where(eq(doraIncidentManagement.orgProfileId, orgProfileId));
       const incidentCount = Number(incidentRecords[0]?.count) || 0;
 
@@ -2380,16 +2670,20 @@ export class PreFlightAuditChecker {
         blockers.push({
           id: "no-incident-management",
           title: "No Incident Management Records",
-          description: "No DORA incident management records found. DORA Art. 17-23 requires incident classification, reporting, and post-incident review procedures.",
+          description:
+            "No DORA incident management records found. DORA Art. 17-23 requires incident classification, reporting, and post-incident review procedures.",
           severity: "critical",
           category: "dora_completion",
-          fixAction: "Document incident classification taxonomy, escalation procedures, and regulatory reporting timelines",
+          fixAction:
+            "Document incident classification taxonomy, escalation procedures, and regulatory reporting timelines",
         });
       } else {
         passed++;
       }
 
-      const oversightRecords = await db.select({ count: sql<number>`count(*)` }).from(doraOversightRequirements)
+      const oversightRecords = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(doraOversightRequirements)
         .where(eq(doraOversightRequirements.orgProfileId, orgProfileId));
       const oversightCount = Number(oversightRecords[0]?.count) || 0;
 
@@ -2397,16 +2691,20 @@ export class PreFlightAuditChecker {
         warnings.push({
           id: "no-oversight-requirements",
           title: "No Oversight Requirements Documented",
-          description: "No DORA oversight requirement records found. DORA Art. 31-44 requires documentation of critical ICT provider oversight, audit rights, and remediation tracking.",
+          description:
+            "No DORA oversight requirement records found. DORA Art. 31-44 requires documentation of critical ICT provider oversight, audit rights, and remediation tracking.",
           severity: "high",
           category: "dora_completion",
-          fixAction: "Document critical ICT provider designations, audit rights clauses, and oversight engagement records",
+          fixAction:
+            "Document critical ICT provider designations, audit rights clauses, and oversight engagement records",
         });
       } else {
         passed++;
       }
 
-      const sharingRecords = await db.select({ count: sql<number>`count(*)` }).from(doraInformationSharing)
+      const sharingRecords = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(doraInformationSharing)
         .where(eq(doraInformationSharing.orgProfileId, orgProfileId));
       const sharingCount = Number(sharingRecords[0]?.count) || 0;
 
@@ -2414,10 +2712,12 @@ export class PreFlightAuditChecker {
         warnings.push({
           id: "no-information-sharing",
           title: "No Information Sharing Arrangements",
-          description: "No DORA information sharing arrangements found. DORA Art. 45 encourages participation in cyber threat intelligence sharing.",
+          description:
+            "No DORA information sharing arrangements found. DORA Art. 45 encourages participation in cyber threat intelligence sharing.",
           severity: "medium",
           category: "dora_completion",
-          fixAction: "Establish information sharing arrangements with industry consortia and regulatory bodies",
+          fixAction:
+            "Establish information sharing arrangements with industry consortia and regulatory bodies",
         });
       } else {
         passed++;
@@ -2469,7 +2769,9 @@ export class PreFlightAuditChecker {
     const total = 4;
 
     try {
-      const utilityTokenRecords = await db.select({ count: sql<number>`count(*)` }).from(micaUtilityTokenRequirements)
+      const utilityTokenRecords = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(micaUtilityTokenRequirements)
         .where(eq(micaUtilityTokenRequirements.orgProfileId, orgProfileId));
       const utilityTokenCount = Number(utilityTokenRecords[0]?.count) || 0;
 
@@ -2477,16 +2779,20 @@ export class PreFlightAuditChecker {
         blockers.push({
           id: "no-utility-token-requirements",
           title: "No Utility Token Requirements",
-          description: "No MiCA utility token requirement records found. MiCA Art. 16-26 requires documented whitepaper updates, marketing limitations, and issuer obligations.",
+          description:
+            "No MiCA utility token requirement records found. MiCA Art. 16-26 requires documented whitepaper updates, marketing limitations, and issuer obligations.",
           severity: "critical",
           category: "mica_token_casp",
-          fixAction: "Create utility token requirement records covering whitepaper updates, marketing restrictions, and issuer obligations",
+          fixAction:
+            "Create utility token requirement records covering whitepaper updates, marketing restrictions, and issuer obligations",
         });
       } else {
         passed++;
       }
 
-      const artRecords = await db.select({ count: sql<number>`count(*)` }).from(micaAssetReferencedTokenObligations)
+      const artRecords = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(micaAssetReferencedTokenObligations)
         .where(eq(micaAssetReferencedTokenObligations.orgProfileId, orgProfileId));
       const artCount = Number(artRecords[0]?.count) || 0;
 
@@ -2494,16 +2800,20 @@ export class PreFlightAuditChecker {
         blockers.push({
           id: "no-art-obligations",
           title: "No Asset-Referenced Token Obligations",
-          description: "No MiCA ART obligation records found. MiCA Art. 27-42 requires governance arrangements, stabilisation mechanisms, custody segregation, and reserve audits.",
+          description:
+            "No MiCA ART obligation records found. MiCA Art. 27-42 requires governance arrangements, stabilisation mechanisms, custody segregation, and reserve audits.",
           severity: "critical",
           category: "mica_token_casp",
-          fixAction: "Document ART obligations including governance, stabilisation, custody, redemption, and reserve audit procedures",
+          fixAction:
+            "Document ART obligations including governance, stabilisation, custody, redemption, and reserve audit procedures",
         });
       } else {
         passed++;
       }
 
-      const emtRecords = await db.select({ count: sql<number>`count(*)` }).from(micaEmoneyTokenObligations)
+      const emtRecords = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(micaEmoneyTokenObligations)
         .where(eq(micaEmoneyTokenObligations.orgProfileId, orgProfileId));
       const emtCount = Number(emtRecords[0]?.count) || 0;
 
@@ -2511,16 +2821,20 @@ export class PreFlightAuditChecker {
         warnings.push({
           id: "no-emt-obligations",
           title: "No E-Money Token Obligations",
-          description: "No MiCA EMT obligation records found. MiCA Art. 43-58 requires issuance authorization, redemption at par, safeguarding, and capital requirements.",
+          description:
+            "No MiCA EMT obligation records found. MiCA Art. 43-58 requires issuance authorization, redemption at par, safeguarding, and capital requirements.",
           severity: "high",
           category: "mica_token_casp",
-          fixAction: "Create EMT obligation records covering issuance authorization, redemption policies, and safeguarding methods",
+          fixAction:
+            "Create EMT obligation records covering issuance authorization, redemption policies, and safeguarding methods",
         });
       } else {
         passed++;
       }
 
-      const caspRecords = await db.select({ count: sql<number>`count(*)` }).from(micaCaspOperatingConditions)
+      const caspRecords = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(micaCaspOperatingConditions)
         .where(eq(micaCaspOperatingConditions.orgProfileId, orgProfileId));
       const caspCount = Number(caspRecords[0]?.count) || 0;
 
@@ -2528,10 +2842,12 @@ export class PreFlightAuditChecker {
         blockers.push({
           id: "no-casp-operating-conditions",
           title: "No CASP Operating Conditions",
-          description: "No MiCA CASP operating condition records found. MiCA Art. 67-83 requires prudential requirements, organisational requirements, and best execution policies.",
+          description:
+            "No MiCA CASP operating condition records found. MiCA Art. 67-83 requires prudential requirements, organisational requirements, and best execution policies.",
           severity: "critical",
           category: "mica_token_casp",
-          fixAction: "Document CASP operating conditions including prudential safeguards, organisational requirements, and client asset custody",
+          fixAction:
+            "Document CASP operating conditions including prudential safeguards, organisational requirements, and client asset custody",
         });
       } else {
         passed++;
@@ -2589,14 +2905,19 @@ export class PreFlightAuditChecker {
       const signoffs = await db
         .select()
         .from(governanceSignoffs)
-        .where(and(
-          eq(governanceSignoffs.orgProfileId, orgProfileId),
-          eq(governanceSignoffs.status, "signed"),
-        ));
+        .where(
+          and(
+            eq(governanceSignoffs.orgProfileId, orgProfileId),
+            eq(governanceSignoffs.status, "signed"),
+          ),
+        );
 
-      const latestByType: Record<string, typeof signoffs[0]> = {};
+      const latestByType: Record<string, (typeof signoffs)[0]> = {};
       for (const s of signoffs) {
-        if (!latestByType[s.documentType] || new Date(s.signedAt) > new Date(latestByType[s.documentType].signedAt)) {
+        if (
+          !latestByType[s.documentType] ||
+          new Date(s.signedAt) > new Date(latestByType[s.documentType].signedAt)
+        ) {
           latestByType[s.documentType] = s;
         }
       }
@@ -2604,18 +2925,26 @@ export class PreFlightAuditChecker {
       const isValid = (docType: string, renewalMonths: number): boolean => {
         const s = latestByType[docType];
         if (!s) return false;
-        const monthsOld = (now.getTime() - new Date(s.signedAt).getTime()) / (1000 * 60 * 60 * 24 * 30);
+        const monthsOld =
+          (now.getTime() - new Date(s.signedAt).getTime()) / (1000 * 60 * 60 * 24 * 30);
         return monthsOld <= renewalMonths;
       };
 
       // Sub-check 1: Core SOC 2 policy documents signed
       const coreSoc2Docs = [
-        "soc2-system-description", "soc2-management-assertion", "soc2-risk-assessment",
-        "soc2-control-environment", "soc2-infosec-policy", "soc2-incident-response",
-        "soc2-change-management", "soc2-vendor-management", "soc2-data-classification",
-        "soc2-bcdr-plan", "soc2-logical-access",
+        "soc2-system-description",
+        "soc2-management-assertion",
+        "soc2-risk-assessment",
+        "soc2-control-environment",
+        "soc2-infosec-policy",
+        "soc2-incident-response",
+        "soc2-change-management",
+        "soc2-vendor-management",
+        "soc2-data-classification",
+        "soc2-bcdr-plan",
+        "soc2-logical-access",
       ];
-      const coreSigned = coreSoc2Docs.filter(d => isValid(d, 12)).length;
+      const coreSigned = coreSoc2Docs.filter((d) => isValid(d, 12)).length;
       if (coreSigned < coreSoc2Docs.length) {
         blockers.push({
           id: "soc2-core-policies-incomplete",
@@ -2632,14 +2961,24 @@ export class PreFlightAuditChecker {
 
       // Sub-check 2: SOC 2 Evidence documents signed
       const evidenceDocs = [
-        "soc2-fraud-risk-assessment", "soc2-risk-acceptance-register", "soc2-ir-tabletop-report",
-        "soc2-security-awareness-attestation", "soc2-background-check-attestation",
-        "soc2-aws-vendor-assessment", "soc2-ai-vendor-assessment", "soc2-subprocessor-register",
-        "soc2-encryption-policy", "soc2-secure-development-policy", "soc2-availability-commitments",
-        "soc2-bcdr-test-record", "soc2-monitoring-procedures", "soc2-data-retention-policy",
-        "soc2-org-chart-roles", "soc2-management-representation-letter",
+        "soc2-fraud-risk-assessment",
+        "soc2-risk-acceptance-register",
+        "soc2-ir-tabletop-report",
+        "soc2-security-awareness-attestation",
+        "soc2-background-check-attestation",
+        "soc2-aws-vendor-assessment",
+        "soc2-ai-vendor-assessment",
+        "soc2-subprocessor-register",
+        "soc2-encryption-policy",
+        "soc2-secure-development-policy",
+        "soc2-availability-commitments",
+        "soc2-bcdr-test-record",
+        "soc2-monitoring-procedures",
+        "soc2-data-retention-policy",
+        "soc2-org-chart-roles",
+        "soc2-management-representation-letter",
       ];
-      const evidenceSigned = evidenceDocs.filter(d => isValid(d, 12)).length;
+      const evidenceSigned = evidenceDocs.filter((d) => isValid(d, 12)).length;
       if (evidenceSigned < evidenceDocs.length) {
         warnings.push({
           id: "soc2-evidence-incomplete",
@@ -2656,11 +2995,15 @@ export class PreFlightAuditChecker {
 
       // Sub-check 3: Monthly records current (within 1 month)
       const monthlyDocs = [
-        "monthly-backup-restoration-test", "monthly-access-rights-review",
-        "monthly-vulnerability-scan", "monthly-incident-log",
-        "monthly-change-log", "monthly-vendor-status-review", "monthly-ai-governance-report",
+        "monthly-backup-restoration-test",
+        "monthly-access-rights-review",
+        "monthly-vulnerability-scan",
+        "monthly-incident-log",
+        "monthly-change-log",
+        "monthly-vendor-status-review",
+        "monthly-ai-governance-report",
       ];
-      const monthlyCurrent = monthlyDocs.filter(d => isValid(d, 1)).length;
+      const monthlyCurrent = monthlyDocs.filter((d) => isValid(d, 1)).length;
       if (monthlyCurrent < monthlyDocs.length) {
         warnings.push({
           id: "monthly-records-stale",
@@ -2678,13 +3021,13 @@ export class PreFlightAuditChecker {
       // Sub-check 4: Trust Services Criteria — CC (Common Criteria) coverage
       // Verify key controls map to CC categories: CC1 (COSO), CC2 (Communication), CC3 (Risk), CC4 (Monitoring), CC5 (Control Activities), CC6 (Logical Access), CC7 (System Ops), CC8 (Change Mgmt), CC9 (Risk Mitigation)
       const tscDocs = [
-        "soc2-risk-assessment",       // CC3 Risk Assessment
-        "soc2-logical-access",        // CC6 Logical & Physical Access
-        "soc2-change-management",     // CC8 Change Management
+        "soc2-risk-assessment", // CC3 Risk Assessment
+        "soc2-logical-access", // CC6 Logical & Physical Access
+        "soc2-change-management", // CC8 Change Management
         "soc2-monitoring-procedures", // CC7 System Operations / CC4 Monitoring
-        "soc2-control-environment",   // CC1 Control Environment
+        "soc2-control-environment", // CC1 Control Environment
       ];
-      const tscSigned = tscDocs.filter(d => isValid(d, 12)).length;
+      const tscSigned = tscDocs.filter((d) => isValid(d, 12)).length;
       if (tscSigned < tscDocs.length) {
         blockers.push({
           id: "soc2-tsc-coverage-gap",
@@ -2701,11 +3044,15 @@ export class PreFlightAuditChecker {
 
       // Sub-check 5: Policy reviews signed (annual governance attestation)
       const policyReviewDocs = [
-        "gov-001-annual-review", "gov-002-risk-appetite-review", "gov-003-security-metrics-review",
-        "gov-004-budget-review", "gov-007-pims-reaffirmation", "gov-009-privacy-policy-review",
+        "gov-001-annual-review",
+        "gov-002-risk-appetite-review",
+        "gov-003-security-metrics-review",
+        "gov-004-budget-review",
+        "gov-007-pims-reaffirmation",
+        "gov-009-privacy-policy-review",
         "gov-026-incident-process-review",
       ];
-      const policyReviewsSigned = policyReviewDocs.filter(d => isValid(d, 12)).length;
+      const policyReviewsSigned = policyReviewDocs.filter((d) => isValid(d, 12)).length;
       if (policyReviewsSigned < policyReviewDocs.length) {
         warnings.push({
           id: "policy-reviews-incomplete",

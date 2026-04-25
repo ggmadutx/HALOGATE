@@ -13,6 +13,7 @@ Phase 3 builds on Phase 1 (Partner Portal) and Phase 2 (MDF, Onboarding, Demos) 
 **Goal**: 5 closed deals with partner influence by Week 16
 
 **Key Deliverables**:
+
 1. Joint QBR (Quarterly Business Review) automation
 2. Co-marketing campaign management system
 3. Deal influence tracking and attribution
@@ -24,6 +25,7 @@ Phase 3 builds on Phase 1 (Partner Portal) and Phase 2 (MDF, Onboarding, Demos) 
 ## Phase 2 Recap (Complete ✅)
 
 **What was built:**
+
 - ✅ MDF request and approval system
 - ✅ Partner onboarding workflow (7-step checklist)
 - ✅ Demo environment provisioning
@@ -31,6 +33,7 @@ Phase 3 builds on Phase 1 (Partner Portal) and Phase 2 (MDF, Onboarding, Demos) 
 - ✅ Automated partner notifications
 
 **Database tables created:**
+
 - `partner_mdf_requests`
 - `partner_onboarding_status`
 - `partner_onboarding_tasks`
@@ -48,6 +51,7 @@ Phase 3 builds on Phase 1 (Partner Portal) and Phase 2 (MDF, Onboarding, Demos) 
 **Problem**: Manual QBR scheduling, prep, and follow-up is time-consuming and doesn't scale.
 
 **Solution**: Automated QBR system with:
+
 - Scheduled QBR dates (quarterly per partner)
 - Auto-generated QBR prep reports (pipeline, commissions, MDF usage)
 - QBR agenda templates
@@ -149,6 +153,7 @@ POST /api/partners/:partnerId/qbr/:qbrId/reschedule
 ```
 
 **Automation:**
+
 - Send QBR reminder email 1 week before scheduled date
 - Auto-generate prep report 3 days before QBR
 - Send follow-up email with action items 1 day after QBR
@@ -163,6 +168,7 @@ POST /api/partners/:partnerId/qbr/:qbrId/reschedule
 **Problem**: No centralized system to track co-marketing campaigns, measure results, or attribute leads.
 
 **Solution**: Co-marketing campaign management system with:
+
 - Campaign creation and tracking
 - Lead attribution to campaigns
 - Campaign performance metrics
@@ -332,6 +338,7 @@ POST /api/partners/:partnerId/campaigns/:campaignId/complete
 **Problem**: No way to attribute pipeline or revenue to partner activities.
 
 **Solution**: Deal registration and influence tracking system with:
+
 - Deal registration workflow
 - Influence type tracking (sourced, assisted, co-sold)
 - Commission calculation based on influence
@@ -507,6 +514,7 @@ GET /api/partners/:partnerId/dashboard/advanced
 ```
 
 **Dashboard visualizations:**
+
 - QBR calendar widget
 - Active campaigns summary
 - Deal pipeline funnel
@@ -550,6 +558,7 @@ CREATE INDEX idx_co_sell_status ON partner_co_sell_opportunities(status);
 ## Implementation Plan
 
 ### Week 9-10: QBR Automation
+
 - [ ] Create database migration (`0004_partner_channel_phase3_qbr.sql`)
 - [ ] Build QBR API endpoints (`server/routes/partner-qbr.ts`)
 - [ ] Create QBR prep report generator
@@ -558,6 +567,7 @@ CREATE INDEX idx_co_sell_status ON partner_co_sell_opportunities(status);
 - [ ] Add QBR email notifications
 
 ### Week 11-12: Co-Marketing Campaign System
+
 - [ ] Create database migration (`0005_partner_channel_phase3_campaigns.sql`)
 - [ ] Build campaigns API endpoints (`server/routes/partner-campaigns.ts`)
 - [ ] Create campaign dashboard UI
@@ -566,6 +576,7 @@ CREATE INDEX idx_co_sell_status ON partner_co_sell_opportunities(status);
 - [ ] Create campaign ROI calculator
 
 ### Week 13-14: Deal Influence Tracking
+
 - [ ] Create database migration (`0006_partner_channel_phase3_deals.sql`)
 - [ ] Build deal registration API (`server/routes/partner-deals.ts`)
 - [ ] Create deal registration form UI
@@ -574,6 +585,7 @@ CREATE INDEX idx_co_sell_status ON partner_co_sell_opportunities(status);
 - [ ] Add commission calculation logic
 
 ### Week 15-16: Gold/Platinum Dashboard & Co-Sell
+
 - [ ] Enhance partner dashboard with Phase 3 metrics
 - [ ] Create co-sell opportunity tracker
 - [ ] Build partner success scorecard
@@ -586,6 +598,7 @@ CREATE INDEX idx_co_sell_status ON partner_co_sell_opportunities(status);
 ## Success Metrics
 
 ### Week 16 Goals:
+
 - 2-3 partners upgraded to Gold/Platinum tier
 - 5 joint QBRs completed with action items tracked
 - 3+ active co-marketing campaigns launched
@@ -603,27 +616,27 @@ CREATE INDEX idx_co_sell_status ON partner_co_sell_opportunities(status);
 ```typescript
 // server/services/partnerQbrService.ts
 export class PartnerQbrService {
-  async scheduleQbr(partnerId, quarterData)
-  async generatePrepReport(qbrId)
-  async completeQbr(qbrId, notesAndActionItems)
-  async sendQbrReminders()
+  async scheduleQbr(partnerId, quarterData);
+  async generatePrepReport(qbrId);
+  async completeQbr(qbrId, notesAndActionItems);
+  async sendQbrReminders();
 }
 
 // server/services/partnerCampaignService.ts
 export class PartnerCampaignService {
-  async createCampaign(partnerId, campaignData)
-  async trackCampaignLead(campaignId, leadData)
-  async updateCampaignMetrics(campaignId, metrics)
-  async calculateCampaignRoi(campaignId)
+  async createCampaign(partnerId, campaignData);
+  async trackCampaignLead(campaignId, leadData);
+  async updateCampaignMetrics(campaignId, metrics);
+  async calculateCampaignRoi(campaignId);
 }
 
 // server/services/partnerDealService.ts
 export class PartnerDealService {
-  async registerDeal(partnerId, dealData)
-  async approveDealRegistration(dealId)
-  async updateDealStage(dealId, newStage)
-  async calculateInfluencedPipeline(partnerId)
-  async calculateDealCommission(dealId)
+  async registerDeal(partnerId, dealData);
+  async approveDealRegistration(dealId);
+  async updateDealStage(dealId, newStage);
+  async calculateInfluencedPipeline(partnerId);
+  async calculateDealCommission(dealId);
 }
 ```
 
@@ -632,12 +645,14 @@ export class PartnerDealService {
 ## Dependencies
 
 **Required for Phase 3:**
+
 - ✅ Phase 1 Partner Portal (complete)
 - ✅ Phase 2 MDF & Onboarding (complete)
 - CRM integration (optional but recommended)
 - Email notification system (Resend already configured)
 
 **Blocked by:**
+
 - None - Phase 3 can proceed immediately
 
 ---
@@ -645,10 +660,12 @@ export class PartnerDealService {
 ## ROI Projection
 
 **Investment:**
+
 - Development: 2 weeks (Phase 3 build)
 - Partner success time: 4 hours/week (QBR prep, campaign support)
 
 **Expected Returns (by Week 16):**
+
 - Partner-influenced pipeline: $500K-1M
 - Partner-sourced ARR: $150K-300K
 - Co-marketing leads: 100-200

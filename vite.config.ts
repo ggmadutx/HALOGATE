@@ -7,15 +7,10 @@ export default defineConfig({
   plugins: [
     react(),
     runtimeErrorOverlay(),
-    ...(process.env.NODE_ENV !== "production" &&
-    process.env.REPL_ID !== undefined
+    ...(process.env.NODE_ENV !== "production" && process.env.REPL_ID !== undefined
       ? [
-          await import("@replit/vite-plugin-cartographer").then((m) =>
-            m.cartographer(),
-          ),
-          await import("@replit/vite-plugin-dev-banner").then((m) =>
-            m.devBanner(),
-          ),
+          await import("@replit/vite-plugin-cartographer").then((m) => m.cartographer()),
+          await import("@replit/vite-plugin-dev-banner").then((m) => m.devBanner()),
         ]
       : []),
   ],
@@ -36,211 +31,216 @@ export default defineConfig({
         // Manual chunk splitting for better caching and parallel loading
         manualChunks: (id) => {
           // Vendor chunks - separate large dependencies
-          if (id.includes('node_modules')) {
+          if (id.includes("node_modules")) {
             // React ecosystem
-            if (id.includes('react') || id.includes('react-dom') || id.includes('react-router') || id.includes('wouter')) {
-              return 'vendor-react';
+            if (
+              id.includes("react") ||
+              id.includes("react-dom") ||
+              id.includes("react-router") ||
+              id.includes("wouter")
+            ) {
+              return "vendor-react";
             }
             // Tanstack Query (formerly React Query)
-            if (id.includes('@tanstack')) {
-              return 'vendor-tanstack';
+            if (id.includes("@tanstack")) {
+              return "vendor-tanstack";
             }
             // UI libraries (Radix UI components)
-            if (id.includes('@radix-ui')) {
-              return 'vendor-ui';
+            if (id.includes("@radix-ui")) {
+              return "vendor-ui";
             }
             // Chart libraries
-            if (id.includes('recharts') || id.includes('d3-')) {
-              return 'vendor-charts';
+            if (id.includes("recharts") || id.includes("d3-")) {
+              return "vendor-charts";
             }
             // Date libraries
-            if (id.includes('date-fns')) {
-              return 'vendor-date';
+            if (id.includes("date-fns")) {
+              return "vendor-date";
             }
             // Diff library
-            if (id.includes('diff')) {
-              return 'vendor-diff';
+            if (id.includes("diff")) {
+              return "vendor-diff";
             }
             // PDF/document libraries
-            if (id.includes('docx') || id.includes('pdfkit') || id.includes('pdf')) {
-              return 'vendor-documents';
+            if (id.includes("docx") || id.includes("pdfkit") || id.includes("pdf")) {
+              return "vendor-documents";
             }
             // All other node_modules
-            return 'vendor';
+            return "vendor";
           }
 
           // Application code chunking by feature
           // Crypto/blockchain pages
-          if (id.includes('/pages/') && (
-            id.includes('Crypto') ||
-            id.includes('Chain') ||
-            id.includes('Blockchain') ||
-            id.includes('VASP') ||
-            id.includes('Travel')
-          )) {
-            return 'app-crypto';
+          if (
+            id.includes("/pages/") &&
+            (id.includes("Crypto") ||
+              id.includes("Chain") ||
+              id.includes("Blockchain") ||
+              id.includes("VASP") ||
+              id.includes("Travel"))
+          ) {
+            return "app-crypto";
           }
 
           // Audit/compliance pages
-          if (id.includes('/pages/') && (
-            id.includes('Audit') ||
-            id.includes('Compliance') ||
-            id.includes('DPIA') ||
-            id.includes('Assessment')
-          )) {
-            return 'app-audit';
+          if (
+            id.includes("/pages/") &&
+            (id.includes("Audit") ||
+              id.includes("Compliance") ||
+              id.includes("DPIA") ||
+              id.includes("Assessment"))
+          ) {
+            return "app-audit";
           }
 
           // Policy management pages
-          if (id.includes('/pages/') && (
-            id.includes('Policy') ||
-            id.includes('Template')
-          )) {
-            return 'app-policies';
+          if (id.includes("/pages/") && (id.includes("Policy") || id.includes("Template"))) {
+            return "app-policies";
           }
 
           // Incident management pages
-          if (id.includes('/pages/') && (
-            id.includes('Incident') ||
-            id.includes('Breach')
-          )) {
-            return 'app-incidents';
+          if (id.includes("/pages/") && (id.includes("Incident") || id.includes("Breach"))) {
+            return "app-incidents";
           }
 
           // Training pages
-          if (id.includes('/pages/') && id.includes('Training')) {
-            return 'app-training';
+          if (id.includes("/pages/") && id.includes("Training")) {
+            return "app-training";
           }
 
           // Privacy/consent pages
-          if (id.includes('/pages/') && (
-            id.includes('Privacy') ||
-            id.includes('Consent') ||
-            id.includes('DSAR') ||
-            id.includes('DataSubject') ||
-            id.includes('DataMap') ||
-            id.includes('RoPA')
-          )) {
-            return 'app-privacy';
+          if (
+            id.includes("/pages/") &&
+            (id.includes("Privacy") ||
+              id.includes("Consent") ||
+              id.includes("DSAR") ||
+              id.includes("DataSubject") ||
+              id.includes("DataMap") ||
+              id.includes("RoPA"))
+          ) {
+            return "app-privacy";
           }
 
           // Security pages
-          if (id.includes('/pages/') && (
-            id.includes('Security') ||
-            id.includes('KMS') ||
-            id.includes('Encryption') ||
-            id.includes('Vendor') ||
-            id.includes('ThirdParty')
-          )) {
-            return 'app-security';
+          if (
+            id.includes("/pages/") &&
+            (id.includes("Security") ||
+              id.includes("KMS") ||
+              id.includes("Encryption") ||
+              id.includes("Vendor") ||
+              id.includes("ThirdParty"))
+          ) {
+            return "app-security";
           }
 
           // Risk/governance pages
-          if (id.includes('/pages/') && (
-            id.includes('Risk') ||
-            id.includes('Governance') ||
-            id.includes('Control') ||
-            id.includes('Maturity') ||
-            id.includes('SOC')
-          )) {
-            return 'app-risk';
+          if (
+            id.includes("/pages/") &&
+            (id.includes("Risk") ||
+              id.includes("Governance") ||
+              id.includes("Control") ||
+              id.includes("Maturity") ||
+              id.includes("SOC"))
+          ) {
+            return "app-risk";
           }
 
           // Evidence/certification pages
-          if (id.includes('/pages/') && (
-            id.includes('Evidence') ||
-            id.includes('Certification') ||
-            id.includes('ReadinessPath')
-          )) {
-            return 'app-evidence';
+          if (
+            id.includes("/pages/") &&
+            (id.includes("Evidence") ||
+              id.includes("Certification") ||
+              id.includes("ReadinessPath"))
+          ) {
+            return "app-evidence";
           }
 
           // Admin/partner portal pages
-          if (id.includes('/pages/') && (
-            id.includes('Admin') ||
-            id.includes('Partner') ||
-            id.includes('Halogate')
-          )) {
-            return 'app-portals';
+          if (
+            id.includes("/pages/") &&
+            (id.includes("Admin") || id.includes("Partner") || id.includes("Halogate"))
+          ) {
+            return "app-portals";
           }
 
           // Automation/workflow pages
-          if (id.includes('/pages/') && (
-            id.includes('Automation') ||
-            id.includes('Workflow') ||
-            id.includes('Playbook')
-          )) {
-            return 'app-automation';
+          if (
+            id.includes("/pages/") &&
+            (id.includes("Automation") || id.includes("Workflow") || id.includes("Playbook"))
+          ) {
+            return "app-automation";
           }
 
           // AI/analytics pages
-          if (id.includes('/pages/') && (
-            id.includes('/ai/') ||
-            id.includes('AIAgent') ||
-            id.includes('AIAssistant') ||
-            id.includes('AIGovernance') ||
-            id.includes('AIMonitoring') ||
-            id.includes('AIRecommendation') ||
-            id.includes('AITrust')
-          )) {
-            return 'app-ai';
+          if (
+            id.includes("/pages/") &&
+            (id.includes("/ai/") ||
+              id.includes("AIAgent") ||
+              id.includes("AIAssistant") ||
+              id.includes("AIGovernance") ||
+              id.includes("AIMonitoring") ||
+              id.includes("AIRecommendation") ||
+              id.includes("AITrust"))
+          ) {
+            return "app-ai";
           }
 
           // Analytics pages
-          if (id.includes('/pages/analytics/')) {
-            return 'app-analytics';
+          if (id.includes("/pages/analytics/")) {
+            return "app-analytics";
           }
 
           // Healthcare/regulatory pages
-          if (id.includes('/pages/') && (
-            id.includes('Healthcare') ||
-            id.includes('/regulatory/')
-          )) {
-            return 'app-regulatory';
+          if (
+            id.includes("/pages/") &&
+            (id.includes("Healthcare") || id.includes("/regulatory/"))
+          ) {
+            return "app-regulatory";
           }
 
           // Onboarding/guides/guidance pages
-          if (id.includes('/pages/') && (
-            id.includes('/onboarding/') ||
-            id.includes('/guides/') ||
-            id.includes('/guidance/') ||
-            id.includes('/demos/')
-          )) {
-            return 'app-onboarding';
+          if (
+            id.includes("/pages/") &&
+            (id.includes("/onboarding/") ||
+              id.includes("/guides/") ||
+              id.includes("/guidance/") ||
+              id.includes("/demos/"))
+          ) {
+            return "app-onboarding";
           }
 
           // Public/marketing pages
-          if (id.includes('/pages/public/')) {
-            return 'app-public';
+          if (id.includes("/pages/public/")) {
+            return "app-public";
           }
 
           // Settings/integrations pages
-          if (id.includes('/pages/') && (
-            id.includes('/settings/') ||
-            id.includes('/integrations/')
-          )) {
-            return 'app-settings';
+          if (
+            id.includes("/pages/") &&
+            (id.includes("/settings/") || id.includes("/integrations/"))
+          ) {
+            return "app-settings";
           }
 
           // Shared UI components
-          if (id.includes('/components/ui/')) {
-            return 'app-ui';
+          if (id.includes("/components/ui/")) {
+            return "app-ui";
           }
 
           // Shared non-UI components
-          if (id.includes('/components/') && !id.includes('/components/ui/')) {
-            return 'app-components';
+          if (id.includes("/components/") && !id.includes("/components/ui/")) {
+            return "app-components";
           }
         },
       },
     },
     // Enable minification
-    minify: 'terser',
+    minify: "terser",
     terserOptions: {
       compress: {
         drop_console: true, // Remove console.log in production
         drop_debugger: true,
-        pure_funcs: ['console.log', 'console.info', 'console.debug', 'console.trace'], // Remove specific console methods
+        pure_funcs: ["console.log", "console.info", "console.debug", "console.trace"], // Remove specific console methods
       },
     },
     // Warn on chunks larger than 1MB
@@ -273,9 +273,6 @@ export default defineConfig({
     // Tailwind plugins are consumed by tailwind.config.ts at CSS build time
     // only; they are never imported by app JS. Excluding them stops Vite
     // from speculatively bundling them as JS deps and triggering reloads.
-    exclude: [
-      "tailwindcss-animate",
-      "@tailwindcss/typography",
-    ],
+    exclude: ["tailwindcss-animate", "@tailwindcss/typography"],
   },
 });

@@ -1,17 +1,17 @@
 # Information Security Governance Committee Charter
 
-| Field | Detail |
-|---|---|
-| **Document ID** | GOV-001 |
-| **Version** | 1.0 |
-| **Classification** | Internal |
-| **Effective Date** | March 10, 2026 |
-| **Next Review Date** | March 10, 2027 |
-| **Author** | CEO / Founder |
-| **Approver** | CEO / Founder |
-| **Owner** | Security Governance Committee |
+| Field                         | Detail                                                                                                                                                                                                                                           |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Document ID**               | GOV-001                                                                                                                                                                                                                                          |
+| **Version**                   | 1.0                                                                                                                                                                                                                                              |
+| **Classification**            | Internal                                                                                                                                                                                                                                         |
+| **Effective Date**            | March 10, 2026                                                                                                                                                                                                                                   |
+| **Next Review Date**          | March 10, 2027                                                                                                                                                                                                                                   |
+| **Author**                    | CEO / Founder                                                                                                                                                                                                                                    |
+| **Approver**                  | CEO / Founder                                                                                                                                                                                                                                    |
+| **Owner**                     | Security Governance Committee                                                                                                                                                                                                                    |
 | **ISO 27001:2022 References** | Clause 5.1 (Leadership and commitment), Clause 5.2 (Policy), Clause 5.3 (Organizational roles, responsibilities and authorities), Clause 9.3 (Management review), A.5.1 (Policies for information security), A.5.4 (Management responsibilities) |
-| **ISO 27701:2019 References** | Clause 5.3.1 (Leadership and commitment), Clause 5.3.3 (Organizational roles), Clause 5.7.3 (Management review) |
+| **ISO 27701:2019 References** | Clause 5.3.1 (Leadership and commitment), Clause 5.3.3 (Organizational roles), Clause 5.7.3 (Management review)                                                                                                                                  |
 
 ---
 
@@ -55,11 +55,11 @@ The Committee's authority and oversight extends to:
 
 Given Halogate's current team size of three (3) persons, the Committee comprises all team members. This structure ensures full organizational visibility and shared accountability for security governance.
 
-| Role | Committee Title | Responsibilities |
-|---|---|---|
-| CEO / Founder | Committee Chair, ISMS Owner, DPO | Sets strategic direction, final approval authority, chairs meetings, risk acceptance authority |
-| Team Member 2 | Committee Member, Technical Lead | Technical security oversight, architecture review, vulnerability management reporting |
-| Team Member 3 | Committee Member, Operations Lead | Operational security monitoring, incident response coordination, compliance tracking |
+| Role          | Committee Title                   | Responsibilities                                                                               |
+| ------------- | --------------------------------- | ---------------------------------------------------------------------------------------------- |
+| CEO / Founder | Committee Chair, ISMS Owner, DPO  | Sets strategic direction, final approval authority, chairs meetings, risk acceptance authority |
+| Team Member 2 | Committee Member, Technical Lead  | Technical security oversight, architecture review, vulnerability management reporting          |
+| Team Member 3 | Committee Member, Operations Lead | Operational security monitoring, incident response coordination, compliance tracking           |
 
 ### 3.2 Quorum
 
@@ -137,12 +137,12 @@ The Committee has authority to:
 
 ### 5.3 Escalation Path
 
-| Situation | Escalation Action |
-|---|---|
-| Unresolved risk disagreement | Chair makes final determination; dissent documented |
-| Risk above organizational appetite | Chair determines whether to accept with documented justification or escalate to external advisors/board |
-| Active security incident (Critical) | Chair invokes Incident Response Plan; Committee convenes within 4 hours |
-| Regulatory inquiry or enforcement action | Chair engages external legal counsel; Committee convenes within 24 hours |
+| Situation                                    | Escalation Action                                                                                           |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Unresolved risk disagreement                 | Chair makes final determination; dissent documented                                                         |
+| Risk above organizational appetite           | Chair determines whether to accept with documented justification or escalate to external advisors/board     |
+| Active security incident (Critical)          | Chair invokes Incident Response Plan; Committee convenes within 4 hours                                     |
+| Regulatory inquiry or enforcement action     | Chair engages external legal counsel; Committee convenes within 24 hours                                    |
 | Budget request exceeding approved allocation | Chair approves emergency spend up to 25% overage; greater amounts require documented business justification |
 
 ## 6. Responsibilities
@@ -201,13 +201,13 @@ The Committee has authority to:
 
 The Committee produces the following reports and ensures all team members are informed of security governance activities:
 
-| Report | Frequency | Audience |
-|---|---|---|
-| Meeting minutes | Per meeting | All Committee members, governance repository |
-| Security posture summary | Monthly | All team members |
-| Risk register status | Quarterly | Committee, audit evidence repository |
-| Policy review status | Annually | Committee, audit evidence repository |
-| ISMS/PIMS management review | Annually | Committee, certification body (as required) |
+| Report                      | Frequency   | Audience                                     |
+| --------------------------- | ----------- | -------------------------------------------- |
+| Meeting minutes             | Per meeting | All Committee members, governance repository |
+| Security posture summary    | Monthly     | All team members                             |
+| Risk register status        | Quarterly   | Committee, audit evidence repository         |
+| Policy review status        | Annually    | Committee, audit evidence repository         |
+| ISMS/PIMS management review | Annually    | Committee, certification body (as required)  |
 
 Downward communication mechanisms include:
 
@@ -220,12 +220,12 @@ Downward communication mechanisms include:
 
 The Committee Chair (CEO) is responsible for communicating security governance matters to external stakeholders:
 
-| Audience | Content | Frequency |
-|---|---|---|
+| Audience                      | Content                                                                                   | Frequency                                 |
+| ----------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------- |
 | Board of Advisors / Investors | Security posture summary, certification progress, material risk changes, incident summary | Quarterly (aligned with investor updates) |
-| Customers (via Trust Center) | Certification status, security architecture overview, compliance posture | Updated as changes occur |
-| Regulatory authorities | Breach notifications, compliance filings, DPA inquiries | As required by applicable law |
-| Insurance providers | Security posture updates, incident history, control attestations | Annually or as requested |
+| Customers (via Trust Center)  | Certification status, security architecture overview, compliance posture                  | Updated as changes occur                  |
+| Regulatory authorities        | Breach notifications, compliance filings, DPA inquiries                                   | As required by applicable law             |
+| Insurance providers           | Security posture updates, incident history, control attestations                          | Annually or as requested                  |
 
 Upward reporting escalation triggers:
 
@@ -250,15 +250,15 @@ All external communications regarding Halogate's security posture require Commit
 
 The Committee's effectiveness is measured by the following indicators:
 
-| Metric | Target | Measurement Frequency |
-|---|---|---|
-| Scheduled meetings held vs. planned | 100% | Quarterly |
-| Policies reviewed within scheduled cycle | 100% | Annually |
-| Risk register reviewed and updated | Current within 30 days | Quarterly |
-| Audit findings closed within target timeframes | ≥ 90% | Quarterly |
-| Security incidents reviewed within 5 business days | 100% | Per incident |
-| Certification milestones met on schedule | Per roadmap | Per milestone |
-| Security KPI thresholds maintained | ≥ 85% of KPIs in acceptable range | Monthly |
+| Metric                                             | Target                            | Measurement Frequency |
+| -------------------------------------------------- | --------------------------------- | --------------------- |
+| Scheduled meetings held vs. planned                | 100%                              | Quarterly             |
+| Policies reviewed within scheduled cycle           | 100%                              | Annually              |
+| Risk register reviewed and updated                 | Current within 30 days            | Quarterly             |
+| Audit findings closed within target timeframes     | ≥ 90%                             | Quarterly             |
+| Security incidents reviewed within 5 business days | 100%                              | Per incident          |
+| Certification milestones met on schedule           | Per roadmap                       | Per milestone         |
+| Security KPI thresholds maintained                 | ≥ 85% of KPIs in acceptable range | Monthly               |
 
 ## 9. Charter Review
 
@@ -283,14 +283,14 @@ Amendments to this charter require:
 
 ## 10. Related Documents
 
-| Document ID | Document Title |
-|---|---|
-| GOV-002 | Risk Appetite Statement |
-| GOV-003 | Security Metrics & KPI Framework |
-| GOV-004 | Security Budget Allocation |
-| GOV-005 | Management Responsibilities Acknowledgment |
-| POL-001 | Information Security Policy |
-| POL-006 | Vendor Management Policy |
+| Document ID | Document Title                             |
+| ----------- | ------------------------------------------ |
+| GOV-002     | Risk Appetite Statement                    |
+| GOV-003     | Security Metrics & KPI Framework           |
+| GOV-004     | Security Budget Allocation                 |
+| GOV-005     | Management Responsibilities Acknowledgment |
+| POL-001     | Information Security Policy                |
+| POL-006     | Vendor Management Policy                   |
 
 ---
 
@@ -300,17 +300,17 @@ Amendments to this charter require:
 
 I, the undersigned, as CEO and Founder of Halogate, hereby approve this Security Governance Committee Charter. By this approval, I affirm my commitment to providing the leadership, resources, and organizational support necessary for effective information security and privacy governance.
 
-| Field | Detail |
-|---|---|
-| **Name** | Geoffrey Madu Jr. |
-| **Title** | CEO / Founder, Halogate |
-| **Signature** | Geoffrey Madu Jr. |
-| **Date** | March 10, 2026 |
+| Field         | Detail                  |
+| ------------- | ----------------------- |
+| **Name**      | Geoffrey Madu Jr.       |
+| **Title**     | CEO / Founder, Halogate |
+| **Signature** | Geoffrey Madu Jr.       |
+| **Date**      | March 10, 2026          |
 
 ---
 
 ## Version History
 
-| Version | Date | Author | Changes |
-|---|---|---|---|
-| 1.0 | March 10, 2026 | CEO / Founder | Initial charter establishment |
+| Version | Date           | Author        | Changes                       |
+| ------- | -------------- | ------------- | ----------------------------- |
+| 1.0     | March 10, 2026 | CEO / Founder | Initial charter establishment |

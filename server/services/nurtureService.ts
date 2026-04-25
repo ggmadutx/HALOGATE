@@ -1,22 +1,22 @@
-import { 
-  getNurtureSequence, 
-  sendEmail, 
+import {
+  getNurtureSequence,
+  sendEmail,
   processNurtureSequence,
   type LeadMagnetType,
-  type NurtureEmail 
-} from './emailNurtureService';
+  type NurtureEmail,
+} from "./emailNurtureService";
 import { logger } from "../lib/logger";
 
 /**
  * Nurture Email Service
- * 
+ *
  * Provides methods to manage automated email nurture sequences for lead magnet downloads.
  * Integrates with emailNurtureService for sequence management and AWS SES for delivery.
  */
 export const nurtureEmailService = {
   /**
    * Send a specific nurture email in a sequence
-   * 
+   *
    * @param to - Recipient email address
    * @param sequenceId - Lead magnet type identifier
    * @param emailIndex - Position in the nurture sequence (0-6)
@@ -26,14 +26,16 @@ export const nurtureEmailService = {
     to: string,
     sequenceId: string,
     emailIndex: number,
-    vars: Record<string, string>
+    vars: Record<string, string>,
   ): Promise<boolean> {
     try {
       const leadMagnet = sequenceId as LeadMagnetType;
       const sequence = getNurtureSequence(leadMagnet);
 
       if (emailIndex < 0 || emailIndex >= sequence.length) {
-        logger.warn(`[NurtureService] Invalid email index ${emailIndex} for sequence ${leadMagnet}`);
+        logger.warn(
+          `[NurtureService] Invalid email index ${emailIndex} for sequence ${leadMagnet}`,
+        );
         return false;
       }
 
@@ -42,7 +44,7 @@ export const nurtureEmailService = {
 
       // Replace template variables
       Object.entries(vars).forEach(([key, value]) => {
-        body = body.replace(new RegExp(`{${key}}`, 'g'), value || 'there');
+        body = body.replace(new RegExp(`{${key}}`, "g"), value || "there");
       });
 
       const sent = await sendEmail({
@@ -80,7 +82,7 @@ export const nurtureEmailService = {
 
   /**
    * Get the complete nurture sequence for a lead magnet type
-   * 
+   *
    * @param sequenceId - Lead magnet type identifier
    * @returns Array of nurture emails in the sequence
    */
@@ -99,7 +101,7 @@ export const nurtureEmailService = {
 
   /**
    * Process all pending nurture emails
-   * 
+   *
    * This method should be called daily by a scheduled job to send pending nurture emails
    * to subscribed contacts based on their subscription date and email delay.
    */
@@ -116,29 +118,31 @@ export const nurtureEmailService = {
 
   /**
    * Get sequence metadata
-   * 
+   *
    * @returns Object containing information about available nurture sequences
    */
   getSequenceMetadata(): Record<string, { name: string; description: string; emailCount: number }> {
     return {
-      'gdpr-checklist': {
-        name: 'GDPR Blockchain Checklist',
-        description: 'A 7-email nurture sequence about GDPR compliance for blockchain companies',
+      "gdpr-checklist": {
+        name: "GDPR Blockchain Checklist",
+        description: "A 7-email nurture sequence about GDPR compliance for blockchain companies",
         emailCount: 7,
       },
-      'crypto-shredding': {
-        name: 'Crypto-Shredding Guide',
-        description: 'A 7-email nurture sequence about key destruction and GDPR Article 17 compliance',
+      "crypto-shredding": {
+        name: "Crypto-Shredding Guide",
+        description:
+          "A 7-email nurture sequence about key destruction and GDPR Article 17 compliance",
         emailCount: 7,
       },
-      'mica-tool': {
-        name: 'MiCA Readiness Tool',
-        description: 'A 7-email nurture sequence about Markets in Crypto-Assets (MiCA) regulation',
+      "mica-tool": {
+        name: "MiCA Readiness Tool",
+        description: "A 7-email nurture sequence about Markets in Crypto-Assets (MiCA) regulation",
         emailCount: 7,
       },
-      'soc2-prep': {
-        name: 'SOC 2 Audit Prep',
-        description: 'A 7-email nurture sequence about SOC 2 Type II certification and audit preparation',
+      "soc2-prep": {
+        name: "SOC 2 Audit Prep",
+        description:
+          "A 7-email nurture sequence about SOC 2 Type II certification and audit preparation",
         emailCount: 7,
       },
     };
@@ -150,35 +154,35 @@ export const nurtureEmailService = {
  */
 function convertMarkdownToHtml(markdown: string): string {
   return markdown
-    .split('\n\n')
+    .split("\n\n")
     .map((paragraph) => {
       // Headers
-      if (paragraph.startsWith('# ')) {
+      if (paragraph.startsWith("# ")) {
         return `<h1>${paragraph.substring(2)}</h1>`;
       }
-      if (paragraph.startsWith('## ')) {
+      if (paragraph.startsWith("## ")) {
         return `<h2>${paragraph.substring(3)}</h2>`;
       }
-      if (paragraph.startsWith('### ')) {
+      if (paragraph.startsWith("### ")) {
         return `<h3>${paragraph.substring(4)}</h3>`;
       }
 
       // Bold
-      paragraph = paragraph.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      paragraph = paragraph.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 
       // Lists
-      if (paragraph.trim().startsWith('-') || paragraph.trim().startsWith('•')) {
+      if (paragraph.trim().startsWith("-") || paragraph.trim().startsWith("•")) {
         const items = paragraph
-          .split('\n')
+          .split("\n")
           .map((line) => line.trim().substring(1).trim())
           .filter(Boolean)
           .map((item) => `<li>${item}</li>`)
-          .join('');
+          .join("");
         return `<ul>${items}</ul>`;
       }
 
       // Regular paragraphs
-      return `<p>${paragraph.replace(/\n/g, '<br>')}</p>`;
+      return `<p>${paragraph.replace(/\n/g, "<br>")}</p>`;
     })
-    .join('\n');
+    .join("\n");
 }

@@ -1,8 +1,8 @@
 import { db } from "../db";
-import { 
-  resellerPartners, 
-  partnerCommissions, 
-  partnerPerformanceSnapshots 
+import {
+  resellerPartners,
+  partnerCommissions,
+  partnerPerformanceSnapshots,
 } from "@shared/schema/partner";
 import { orgProfiles } from "@shared/schema/enterprise-org";
 import { eq, and, sql, desc } from "drizzle-orm";
@@ -14,7 +14,9 @@ export class PartnerRevenueService {
    * Calculates and records commission for the linked partner.
    */
   async recordRevenueEvent(orgProfileId: string, amountInCents: number, description: string) {
-    logger.info(`[PartnerRevenue] Processing revenue event for Org: ${orgProfileId}, Amount: ${amountInCents}`);
+    logger.info(
+      `[PartnerRevenue] Processing revenue event for Org: ${orgProfileId}, Amount: ${amountInCents}`,
+    );
 
     // 1. Resolve Partner
     const [org] = await db
@@ -24,7 +26,9 @@ export class PartnerRevenueService {
       .limit(1);
 
     if (!org || !org.resellerPartnerId) {
-      logger.debug(`[PartnerRevenue] Org ${orgProfileId} has no linked reseller partner. Skipping commission.`);
+      logger.debug(
+        `[PartnerRevenue] Org ${orgProfileId} has no linked reseller partner. Skipping commission.`,
+      );
       return;
     }
 
@@ -40,33 +44,38 @@ export class PartnerRevenueService {
     }
 
     // 2. Calculate Commission
-    const rate = partner.commissionRate || 0.20;
+    const rate = partner.commissionRate || 0.2;
     const commissionAmount = Math.floor(amountInCents * rate);
 
     // 3. Persist Commission Transaction
-    const [commission] = await db.insert(partnerCommissions).values({
-      partnerId: partner.id,
-      partnerCode: partner.partnerCode,
-      clientOrgId: org.id,
-      clientName: org.name,
-      dealValue: amountInCents,
-      commissionRate: Math.floor(rate * 100),
-      commissionAmount: commissionAmount,
-      commissionType: "residual", // Default for recurring revenue
-      status: "pending",
-      description: description || `Commission for ${org.name} subscription payment`,
-    }).returning();
+    const [commission] = await db
+      .insert(partnerCommissions)
+      .values({
+        partnerId: partner.id,
+        partnerCode: partner.partnerCode,
+        clientOrgId: org.id,
+        clientName: org.name,
+        dealValue: amountInCents,
+        commissionRate: Math.floor(rate * 100),
+        commissionAmount: commissionAmount,
+        commissionType: "residual", // Default for recurring revenue
+        status: "pending",
+        description: description || `Commission for ${org.name} subscription payment`,
+      })
+      .returning();
 
     // 4. Update Partner Total Revenue (Aggregate for quick lookup)
     await db
       .update(resellerPartners)
       .set({
         totalRevenue: sql`${resellerPartners.totalRevenue} + ${amountInCents}`,
-        updatedAt: new Date()
+        updatedAt: new Date(),
       })
       .where(eq(resellerPartners.id, partner.id));
 
-    logger.info(`[PartnerRevenue] Recorded $${(commissionAmount / 100).toFixed(2)} commission for partner ${partner.partnerCode}`);
+    logger.info(
+      `[PartnerRevenue] Recorded $${(commissionAmount / 100).toFixed(2)} commission for partner ${partner.partnerCode}`,
+    );
     return commission;
   }
 
@@ -97,8 +106,9 @@ export class PartnerRevenueService {
         totalCommission: totals.totalCommission,
         paidCommission: totals.paidCommission,
         pendingCommission: totals.pendingCommission,
-        partnerShare: totals.totalRevenue > 0 ? (totals.totalCommission / totals.totalRevenue) * 100 : 0
-      }
+        partnerShare:
+          totals.totalRevenue > 0 ? (totals.totalCommission / totals.totalRevenue) * 100 : 0,
+      },
     };
   }
 }

@@ -29,19 +29,29 @@ import type {
 } from "@shared/work-items";
 
 const PRIORITY_RANK: Record<WorkItemPriority, number> = {
-  critical: 0, high: 1, medium: 2, low: 3,
+  critical: 0,
+  high: 1,
+  medium: 2,
+  low: 3,
 };
 
 const BAND_RANK: Record<WorkItemUrgencyBand, number> = {
-  overdue: 0, today: 1, thisWeek: 2, later: 3,
+  overdue: 0,
+  today: 1,
+  thisWeek: 2,
+  later: 3,
 };
 
 function severityToPriority(sev?: string | null): WorkItemPriority {
   switch (sev) {
-    case "critical": return "critical";
-    case "high":     return "high";
-    case "medium":   return "medium";
-    default:         return "low";
+    case "critical":
+      return "critical";
+    case "high":
+      return "high";
+    case "medium":
+      return "medium";
+    default:
+      return "low";
   }
 }
 
@@ -50,15 +60,18 @@ function daysUntil(date: Date | null | undefined): number | null {
   return Math.ceil((date.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
 }
 
-function urgencyFromDue(dueAt: Date | null | undefined, fallbackPriority: WorkItemPriority): WorkItemUrgencyBand {
+function urgencyFromDue(
+  dueAt: Date | null | undefined,
+  fallbackPriority: WorkItemPriority,
+): WorkItemUrgencyBand {
   if (!dueAt) {
     if (fallbackPriority === "critical") return "today";
-    if (fallbackPriority === "high")     return "thisWeek";
+    if (fallbackPriority === "high") return "thisWeek";
     return "later";
   }
   const days = daysUntil(dueAt);
   if (days === null) return "later";
-  if (days < 0)  return "overdue";
+  if (days < 0) return "overdue";
   if (days <= 1) return "today";
   if (days <= 7) return "thisWeek";
   return "later";
@@ -86,12 +99,16 @@ type Adapter = (ctx: AdapterCtx) => Promise<WorkItem[]>;
 const adaptIncidents: Adapter = async ({ orgProfileId, portal }) => {
   if (portal === "partner" || portal === "admin") return [];
   try {
-    const rows = await db.select().from(incidents)
-      .where(and(
-        eq(incidents.orgProfileId, orgProfileId),
-        ne(incidents.status, "resolved"),
-        ne(incidents.status, "closed"),
-      ))
+    const rows = await db
+      .select()
+      .from(incidents)
+      .where(
+        and(
+          eq(incidents.orgProfileId, orgProfileId),
+          ne(incidents.status, "resolved"),
+          ne(incidents.status, "closed"),
+        ),
+      )
       .orderBy(desc(incidents.createdAt))
       .limit(20);
     return rows.map((r): WorkItem => {
@@ -122,18 +139,22 @@ const adaptDsars: Adapter = async ({ orgProfileId, portal }) => {
   // against the projection. This keeps the projection consistent for everyone.
   if (portal === "partner" || portal === "admin") return [];
   try {
-    const rows = await db.select().from(dsarRequests)
-      .where(and(
-        eq(dsarRequests.orgProfileId, orgProfileId),
-        or(eq(dsarRequests.status, "pending"), eq(dsarRequests.status, "in_progress")),
-      ))
+    const rows = await db
+      .select()
+      .from(dsarRequests)
+      .where(
+        and(
+          eq(dsarRequests.orgProfileId, orgProfileId),
+          or(eq(dsarRequests.status, "pending"), eq(dsarRequests.status, "in_progress")),
+        ),
+      )
       .orderBy(desc(dsarRequests.createdAt))
       .limit(50);
     return rows.map((r): WorkItem => {
       const due = r.deadlineDate as Date | null;
       const days = daysUntil(due);
       const overdue = days !== null && days < 0;
-      const urgent  = days !== null && days <= 3;
+      const urgent = days !== null && days <= 3;
       const priority: WorkItemPriority = overdue ? "critical" : urgent ? "high" : "medium";
       return {
         id: `dsar-${r.id}`,
@@ -143,7 +164,9 @@ const adaptDsars: Adapter = async ({ orgProfileId, portal }) => {
         title: `DSAR · ${r.type || "request"}`,
         description: overdue
           ? `Overdue by ${Math.abs(days!)} day(s)`
-          : days !== null ? `Due in ${days} day(s)` : "Awaiting action",
+          : days !== null
+            ? `Due in ${days} day(s)`
+            : "Awaiting action",
         priority,
         urgencyBand: urgencyFromDue(due, priority),
         href: `/sovereign/rights?id=${r.id}`,
@@ -161,10 +184,12 @@ const adaptDsars: Adapter = async ({ orgProfileId, portal }) => {
 const adaptVendorReviews: Adapter = async ({ orgProfileId, portal }) => {
   if (portal === "partner" || portal === "admin") return [];
   try {
-    const rows = await db.select().from(vendorRegistry)
+    const rows = await db
+      .select()
+      .from(vendorRegistry)
       .where(eq(vendorRegistry.orgProfileId, orgProfileId))
       .limit(50);
-    const due = rows.filter(r => {
+    const due = rows.filter((r) => {
       const d = daysUntil(r.nextReviewDate as Date | null);
       return d !== null && d <= 30;
     });
@@ -197,11 +222,15 @@ const adaptVendorReviews: Adapter = async ({ orgProfileId, portal }) => {
 const adaptRemediation: Adapter = async ({ orgProfileId, portal }) => {
   if (portal === "partner" || portal === "admin") return [];
   try {
-    const rows = await db.select().from(remediationTasks)
-      .where(and(
-        eq(remediationTasks.orgProfileId, orgProfileId),
-        or(eq(remediationTasks.status, "pending"), eq(remediationTasks.status, "in_progress")),
-      ))
+    const rows = await db
+      .select()
+      .from(remediationTasks)
+      .where(
+        and(
+          eq(remediationTasks.orgProfileId, orgProfileId),
+          or(eq(remediationTasks.status, "pending"), eq(remediationTasks.status, "in_progress")),
+        ),
+      )
       .orderBy(desc(remediationTasks.createdAt))
       .limit(20);
     return rows.map((r): WorkItem => {
@@ -211,7 +240,9 @@ const adaptRemediation: Adapter = async ({ orgProfileId, portal }) => {
         sourceId: r.id,
         source: "remediation_task",
         portal,
-        title: r.action ? `Remediation · ${r.action.slice(0, 80)}` : `Remediation task ${r.stepNumber}`,
+        title: r.action
+          ? `Remediation · ${r.action.slice(0, 80)}`
+          : `Remediation task ${r.stepNumber}`,
         description: `Owner: ${r.role}${r.estimatedHours ? ` · ~${r.estimatedHours}h` : ""}`,
         priority,
         urgencyBand: urgencyFromDue(null, priority),
@@ -228,21 +259,26 @@ const adaptRemediation: Adapter = async ({ orgProfileId, portal }) => {
 const adaptBreachNotifications: Adapter = async ({ orgProfileId, portal }) => {
   if (portal === "partner" || portal === "admin") return [];
   try {
-    const rows = await db.select().from(breachNotifications)
-      .where(and(
-        eq(breachNotifications.orgProfileId, orgProfileId),
-        or(
-          eq(breachNotifications.status, "notification_required"),
-          eq(breachNotifications.status, "assessment"),
+    const rows = await db
+      .select()
+      .from(breachNotifications)
+      .where(
+        and(
+          eq(breachNotifications.orgProfileId, orgProfileId),
+          or(
+            eq(breachNotifications.status, "notification_required"),
+            eq(breachNotifications.status, "assessment"),
+          ),
         ),
-      ))
+      )
       .orderBy(desc(breachNotifications.createdAt))
       .limit(15);
     return rows.map((r): WorkItem => {
       const deadline = (r as { gdpr72HourDeadline?: Date | null }).gdpr72HourDeadline ?? null;
       const days = daysUntil(deadline);
       const overdue = days !== null && days < 0;
-      const priority: WorkItemPriority = overdue || (days !== null && days <= 1) ? "critical" : "high";
+      const priority: WorkItemPriority =
+        overdue || (days !== null && days <= 1) ? "critical" : "high";
       return {
         id: `breach-${r.id}`,
         sourceId: r.id,
@@ -250,7 +286,9 @@ const adaptBreachNotifications: Adapter = async ({ orgProfileId, portal }) => {
         portal,
         title: `Breach notification · ${r.status}`,
         description: deadline
-          ? overdue ? `GDPR deadline missed by ${Math.abs(days!)} day(s)` : `GDPR deadline in ${days} day(s)`
+          ? overdue
+            ? `GDPR deadline missed by ${Math.abs(days!)} day(s)`
+            : `GDPR deadline in ${days} day(s)`
           : "Notification assessment required",
         priority,
         urgencyBand: urgencyFromDue(deadline, priority),
@@ -269,51 +307,112 @@ const adaptAdminQueue: Adapter = async ({ portal, isPlatformStaff }) => {
   if (portal !== "admin" || !isPlatformStaff) return [];
   try {
     const out: WorkItem[] = [];
-    const s = storage as unknown as Record<string, ((...a: unknown[]) => Promise<unknown[]>) | undefined>;
+    const s = storage as unknown as Record<
+      string,
+      ((...a: unknown[]) => Promise<unknown[]>) | undefined
+    >;
 
     const safe = async <T>(fn: undefined | (() => Promise<T[]>)): Promise<T[]> => {
       if (!fn) return [];
-      try { return await fn(); } catch { return []; }
+      try {
+        return await fn();
+      } catch {
+        return [];
+      }
     };
 
-    const partnerApps = await safe(s.getPartnerApplications as unknown as () => Promise<Array<{ id: string; companyName?: string; name?: string; status?: string }>>);
-    const demoReqs   = await safe(s.getDemoRequests        as unknown as () => Promise<Array<{ id: string; companyName?: string; email?: string; status?: string }>>);
-    const mdfReqs    = await safe(s.getMdfRequests         as unknown as () => Promise<Array<{ id: string; amount?: number; partnerName?: string; status?: string }>>);
-    const commissions = await safe(s.getCommissions       as unknown as () => Promise<Array<{ id: string; amount?: number; status?: string }>>);
+    const partnerApps = await safe(
+      s.getPartnerApplications as unknown as () => Promise<
+        Array<{ id: string; companyName?: string; name?: string; status?: string }>
+      >,
+    );
+    const demoReqs = await safe(
+      s.getDemoRequests as unknown as () => Promise<
+        Array<{ id: string; companyName?: string; email?: string; status?: string }>
+      >,
+    );
+    const mdfReqs = await safe(
+      s.getMdfRequests as unknown as () => Promise<
+        Array<{ id: string; amount?: number; partnerName?: string; status?: string }>
+      >,
+    );
+    const commissions = await safe(
+      s.getCommissions as unknown as () => Promise<
+        Array<{ id: string; amount?: number; status?: string }>
+      >,
+    );
 
-    partnerApps.filter(a => a.status === "pending" || a.status === "submitted")
-      .slice(0, 10).forEach(a => out.push({
-        id: `partner-app-${a.id}`, sourceId: a.id, source: "partner_application", portal,
-        title: `Partner application · ${a.companyName || a.name || a.id}`,
-        description: "Awaiting review", priority: "high", urgencyBand: "today",
-        href: `/halogate-admin/partner-applications?id=${a.id}`, badge: "Review",
-      }));
+    partnerApps
+      .filter((a) => a.status === "pending" || a.status === "submitted")
+      .slice(0, 10)
+      .forEach((a) =>
+        out.push({
+          id: `partner-app-${a.id}`,
+          sourceId: a.id,
+          source: "partner_application",
+          portal,
+          title: `Partner application · ${a.companyName || a.name || a.id}`,
+          description: "Awaiting review",
+          priority: "high",
+          urgencyBand: "today",
+          href: `/halogate-admin/partner-applications?id=${a.id}`,
+          badge: "Review",
+        }),
+      );
 
-    demoReqs.filter(d => d.status === "pending" || d.status === "new")
-      .slice(0, 10).forEach(d => out.push({
-        id: `demo-req-${d.id}`, sourceId: d.id, source: "demo_request", portal,
-        title: `Demo request · ${d.companyName || d.email || d.id}`,
-        description: "Awaiting scheduling", priority: "medium", urgencyBand: "thisWeek",
-        href: `/halogate-admin/demo-requests?id=${d.id}`, badge: "Schedule",
-      }));
+    demoReqs
+      .filter((d) => d.status === "pending" || d.status === "new")
+      .slice(0, 10)
+      .forEach((d) =>
+        out.push({
+          id: `demo-req-${d.id}`,
+          sourceId: d.id,
+          source: "demo_request",
+          portal,
+          title: `Demo request · ${d.companyName || d.email || d.id}`,
+          description: "Awaiting scheduling",
+          priority: "medium",
+          urgencyBand: "thisWeek",
+          href: `/halogate-admin/demo-requests?id=${d.id}`,
+          badge: "Schedule",
+        }),
+      );
 
-    mdfReqs.filter(m => m.status === "pending" || m.status === "submitted")
-      .slice(0, 10).forEach(m => out.push({
-        id: `mdf-${m.id}`, sourceId: m.id, source: "mdf_request", portal,
-        title: `MDF claim · $${m.amount ?? 0}`,
-        description: m.partnerName || "Awaiting approval",
-        priority: "medium", urgencyBand: "thisWeek",
-        href: `/halogate-admin/partners?mdf=${m.id}`, badge: "Approve",
-      }));
+    mdfReqs
+      .filter((m) => m.status === "pending" || m.status === "submitted")
+      .slice(0, 10)
+      .forEach((m) =>
+        out.push({
+          id: `mdf-${m.id}`,
+          sourceId: m.id,
+          source: "mdf_request",
+          portal,
+          title: `MDF claim · $${m.amount ?? 0}`,
+          description: m.partnerName || "Awaiting approval",
+          priority: "medium",
+          urgencyBand: "thisWeek",
+          href: `/halogate-admin/partners?mdf=${m.id}`,
+          badge: "Approve",
+        }),
+      );
 
-    commissions.filter(c => c.status === "pending")
-      .slice(0, 10).forEach(c => out.push({
-        id: `commission-${c.id}`, sourceId: c.id, source: "commission_approval", portal,
-        title: `Commission · $${c.amount ?? 0}`,
-        description: "Pending payout approval",
-        priority: "medium", urgencyBand: "thisWeek",
-        href: `/halogate-admin/commissions?id=${c.id}`, badge: "Approve",
-      }));
+    commissions
+      .filter((c) => c.status === "pending")
+      .slice(0, 10)
+      .forEach((c) =>
+        out.push({
+          id: `commission-${c.id}`,
+          sourceId: c.id,
+          source: "commission_approval",
+          portal,
+          title: `Commission · $${c.amount ?? 0}`,
+          description: "Pending payout approval",
+          priority: "medium",
+          urgencyBand: "thisWeek",
+          href: `/halogate-admin/commissions?id=${c.id}`,
+          badge: "Approve",
+        }),
+      );
 
     return out;
   } catch (e) {
@@ -326,17 +425,32 @@ const adaptPartnerQueue: Adapter = async ({ portal, partnerId }) => {
   if (portal !== "partner" || !partnerId) return [];
   try {
     const out: WorkItem[] = [];
-    const s = storage as unknown as { getMdfRequestsByPartner?: (id: string) => Promise<Array<{ id: string; amount?: number; status?: string }>> };
-    const mdf = s.getMdfRequestsByPartner ? await s.getMdfRequestsByPartner(partnerId).catch(() => []) : [];
-    mdf.filter(m => m.status === "draft" || m.status === "needs_revision")
-      .slice(0, 10).forEach(m => out.push({
-        id: `partner-mdf-${m.id}`, sourceId: m.id, source: "mdf_request", portal,
-        title: `MDF draft · $${m.amount ?? 0}`,
-        description: m.status === "needs_revision" ? "Revision requested" : "Draft awaiting submission",
-        priority: m.status === "needs_revision" ? "high" : "medium",
-        urgencyBand: m.status === "needs_revision" ? "today" : "thisWeek",
-        href: `/partner-portal/mdf?id=${m.id}`, badge: m.status,
-      }));
+    const s = storage as unknown as {
+      getMdfRequestsByPartner?: (
+        id: string,
+      ) => Promise<Array<{ id: string; amount?: number; status?: string }>>;
+    };
+    const mdf = s.getMdfRequestsByPartner
+      ? await s.getMdfRequestsByPartner(partnerId).catch(() => [])
+      : [];
+    mdf
+      .filter((m) => m.status === "draft" || m.status === "needs_revision")
+      .slice(0, 10)
+      .forEach((m) =>
+        out.push({
+          id: `partner-mdf-${m.id}`,
+          sourceId: m.id,
+          source: "mdf_request",
+          portal,
+          title: `MDF draft · $${m.amount ?? 0}`,
+          description:
+            m.status === "needs_revision" ? "Revision requested" : "Draft awaiting submission",
+          priority: m.status === "needs_revision" ? "high" : "medium",
+          urgencyBand: m.status === "needs_revision" ? "today" : "thisWeek",
+          href: `/partner-portal/mdf?id=${m.id}`,
+          badge: m.status,
+        }),
+      );
     return out;
   } catch (e) {
     logger.warn(`[workItems] partner adapter failed: ${(e as Error).message}`);
@@ -347,11 +461,15 @@ const adaptPartnerQueue: Adapter = async ({ portal, partnerId }) => {
 const adaptEvidenceReviews: Adapter = async ({ orgProfileId, portal }) => {
   if (portal === "partner" || portal === "admin") return [];
   try {
-    const rows = await db.select().from(evidenceVault)
-      .where(and(
-        eq(evidenceVault.orgProfileId, orgProfileId),
-        or(eq(evidenceVault.status, "pending"), eq(evidenceVault.status, "disputed")),
-      ))
+    const rows = await db
+      .select()
+      .from(evidenceVault)
+      .where(
+        and(
+          eq(evidenceVault.orgProfileId, orgProfileId),
+          or(eq(evidenceVault.status, "pending"), eq(evidenceVault.status, "disputed")),
+        ),
+      )
       .limit(20);
     return rows.map((r): WorkItem => {
       const priority: WorkItemPriority = r.status === "disputed" ? "high" : "medium";
@@ -361,9 +479,10 @@ const adaptEvidenceReviews: Adapter = async ({ orgProfileId, portal }) => {
         source: "evidence_review",
         portal,
         title: `Evidence review · ${r.status}`,
-        description: r.status === "disputed"
-          ? "Evidence disputed — re-validation required"
-          : "Awaiting verification",
+        description:
+          r.status === "disputed"
+            ? "Evidence disputed — re-validation required"
+            : "Awaiting verification",
         priority,
         urgencyBand: urgencyFromDue(null, priority),
         href: `/evidence-vault?id=${r.id}&action=review&workItemId=evidence-${r.id}`,
@@ -387,12 +506,16 @@ const adaptEvidenceReviews: Adapter = async ({ orgProfileId, portal }) => {
 const adaptTrainingOverdue: Adapter = async ({ orgProfileId, portal }) => {
   if (portal === "partner" || portal === "admin") return [];
   try {
-    const rows = await db.select().from(trainingProgress)
-      .where(and(
-        eq(trainingProgress.orgProfileId, orgProfileId),
-        ne(trainingProgress.status, "completed"),
-        lt(trainingProgress.dueDate, new Date()),
-      ))
+    const rows = await db
+      .select()
+      .from(trainingProgress)
+      .where(
+        and(
+          eq(trainingProgress.orgProfileId, orgProfileId),
+          ne(trainingProgress.status, "completed"),
+          lt(trainingProgress.dueDate, new Date()),
+        ),
+      )
       .limit(30);
     return rows.map((r): WorkItem => {
       const due = r.dueDate as Date | null;
@@ -430,31 +553,35 @@ const adaptTrainingOverdue: Adapter = async ({ orgProfileId, portal }) => {
 const adaptAccessRequests: Adapter = async ({ portal, isPlatformStaff }) => {
   if (portal !== "admin" || !isPlatformStaff) return [];
   try {
-    const rows = await db.select().from(jitAccessRequests)
+    const rows = await db
+      .select()
+      .from(jitAccessRequests)
       .where(eq(jitAccessRequests.status, "pending"))
       .orderBy(desc(jitAccessRequests.requestedAt))
       .limit(20);
-    return rows.map((r): WorkItem => ({
-      id: `access-${r.id}`,
-      sourceId: r.id,
-      source: "access_request",
-      portal,
-      title: `Just-in-time access request`,
-      description: r.reason?.slice(0, 140) || "Approval required",
-      priority: "high",
-      urgencyBand: "today",
-      href: `/halogate-admin/access-requests?id=${r.id}&workItemId=access-${r.id}`,
-      badge: "Approve",
-      ownerUserId: r.requesterId ?? undefined,
-      actions: {
-        primary: {
-          kind: "approve",
-          label: "Approve / deny",
-          href: `/halogate-admin/access-requests?id=${r.id}&workItemId=access-${r.id}`,
-          payload: { requestId: r.id, action: "review" },
+    return rows.map(
+      (r): WorkItem => ({
+        id: `access-${r.id}`,
+        sourceId: r.id,
+        source: "access_request",
+        portal,
+        title: `Just-in-time access request`,
+        description: r.reason?.slice(0, 140) || "Approval required",
+        priority: "high",
+        urgencyBand: "today",
+        href: `/halogate-admin/access-requests?id=${r.id}&workItemId=access-${r.id}`,
+        badge: "Approve",
+        ownerUserId: r.requesterId ?? undefined,
+        actions: {
+          primary: {
+            kind: "approve",
+            label: "Approve / deny",
+            href: `/halogate-admin/access-requests?id=${r.id}&workItemId=access-${r.id}`,
+            payload: { requestId: r.id, action: "review" },
+          },
         },
-      },
-    }));
+      }),
+    );
   } catch (e) {
     logger.warn(`[workItems] access adapter failed: ${(e as Error).message}`);
     return [];
@@ -486,10 +613,10 @@ async function syncWorkItems(ctx: AdapterCtx, items: WorkItem[]): Promise<void> 
   // rows that have NOT been synced in this round (we set syncedAt=now below for
   // every upserted row), and only those still in 'open' state. Manually-completed
   // rows stay 'completed' regardless.
-  const presentIds = items.map(i => i.id);
+  const presentIds = items.map((i) => i.id);
 
   if (items.length > 0) {
-    const rows: InsertWorkItem[] = items.map(i => ({
+    const rows: InsertWorkItem[] = items.map((i) => ({
       id: i.id,
       orgProfileId: ctx.orgProfileId,
       source: i.source,
@@ -510,26 +637,29 @@ async function syncWorkItems(ctx: AdapterCtx, items: WorkItem[]): Promise<void> 
       completedBy: null,
     }));
 
-    await db.insert(workItems).values(rows).onConflictDoUpdate({
-      target: workItems.id,
-      set: {
-        title: sql`excluded.title`,
-        description: sql`excluded.description`,
-        priority: sql`excluded.priority`,
-        urgencyBand: sql`excluded.urgency_band`,
-        href: sql`excluded.href`,
-        badge: sql`excluded.badge`,
-        dueAt: sql`excluded.due_at`,
-        // Keep assignedTo unless adapter provides one (DSAR carries it).
-        assignedTo: sql`COALESCE(excluded.assigned_to, ${workItems.assignedTo})`,
-        ownerUserId: sql`COALESCE(excluded.owner_user_id, ${workItems.ownerUserId})`,
-        actions: sql`excluded.actions`,
-        // If previously completed by a user action, leave terminal state.
-        status: sql`CASE WHEN ${workItems.status} = 'completed' THEN 'completed' ELSE 'open' END`,
-        syncedAt: now,
-        updatedAt: now,
-      },
-    });
+    await db
+      .insert(workItems)
+      .values(rows)
+      .onConflictDoUpdate({
+        target: workItems.id,
+        set: {
+          title: sql`excluded.title`,
+          description: sql`excluded.description`,
+          priority: sql`excluded.priority`,
+          urgencyBand: sql`excluded.urgency_band`,
+          href: sql`excluded.href`,
+          badge: sql`excluded.badge`,
+          dueAt: sql`excluded.due_at`,
+          // Keep assignedTo unless adapter provides one (DSAR carries it).
+          assignedTo: sql`COALESCE(excluded.assigned_to, ${workItems.assignedTo})`,
+          ownerUserId: sql`COALESCE(excluded.owner_user_id, ${workItems.ownerUserId})`,
+          actions: sql`excluded.actions`,
+          // If previously completed by a user action, leave terminal state.
+          status: sql`CASE WHEN ${workItems.status} = 'completed' THEN 'completed' ELSE 'open' END`,
+          syncedAt: now,
+          updatedAt: now,
+        },
+      });
   }
 
   // Reconcile: any open row in this (org, portal) NOT in the present set is
@@ -541,13 +671,21 @@ async function syncWorkItems(ctx: AdapterCtx, items: WorkItem[]): Promise<void> 
     eq(workItems.status, "open"),
   ];
   if (presentIds.length > 0) {
-    reconcileConditions.push(sql`${workItems.id} NOT IN (${sql.join(presentIds.map(id => sql`${id}`), sql`, `)})`);
+    reconcileConditions.push(
+      sql`${workItems.id} NOT IN (${sql.join(
+        presentIds.map((id) => sql`${id}`),
+        sql`, `,
+      )})`,
+    );
   }
-  await db.update(workItems).set({
-    status: "closed",
-    syncedAt: now,
-    updatedAt: now,
-  }).where(and(...reconcileConditions));
+  await db
+    .update(workItems)
+    .set({
+      status: "closed",
+      syncedAt: now,
+      updatedAt: now,
+    })
+    .where(and(...reconcileConditions));
 }
 
 // ============================================================
@@ -557,12 +695,13 @@ async function syncWorkItems(ctx: AdapterCtx, items: WorkItem[]): Promise<void> 
 async function getActiveSnoozedItemIds(userId: string | undefined): Promise<Set<string>> {
   if (!userId) return new Set();
   try {
-    const rows = await db.select({ itemId: workItemSnoozes.itemId }).from(workItemSnoozes)
-      .where(and(
-        eq(workItemSnoozes.userId, userId),
-        gte(workItemSnoozes.snoozedUntil, new Date()),
-      ));
-    return new Set(rows.map(r => r.itemId));
+    const rows = await db
+      .select({ itemId: workItemSnoozes.itemId })
+      .from(workItemSnoozes)
+      .where(
+        and(eq(workItemSnoozes.userId, userId), gte(workItemSnoozes.snoozedUntil, new Date())),
+      );
+    return new Set(rows.map((r) => r.itemId));
   } catch (e) {
     logger.warn(`[workItems] snooze fetch failed: ${(e as Error).message}`);
     return new Set();
@@ -591,11 +730,14 @@ function rowToWorkItem(r: WorkItemRow): WorkItem {
 
 export async function aggregateWorkItems(ctx: AdapterCtx): Promise<WorkItemsResponse> {
   // 1. Compute fresh items from sources
-  const computed = (await Promise.all(ADAPTERS.map(a => a(ctx).catch(() => [] as WorkItem[])))).flat();
+  const computed = (
+    await Promise.all(ADAPTERS.map((a) => a(ctx).catch(() => [] as WorkItem[])))
+  ).flat();
 
   // 2. Persist into projection (upsert)
-  await syncWorkItems(ctx, computed).catch(e =>
-    logger.warn(`[workItems] sync upsert failed: ${(e as Error).message}`));
+  await syncWorkItems(ctx, computed).catch((e) =>
+    logger.warn(`[workItems] sync upsert failed: ${(e as Error).message}`),
+  );
 
   // 3. Read back from projection — only "open" items, in this org+portal
   const conditions = [
@@ -615,15 +757,19 @@ export async function aggregateWorkItems(ctx: AdapterCtx): Promise<WorkItemsResp
     const me = ctx.userId;
     conditions.push(or(eq(workItems.assignedTo, me), eq(workItems.ownerUserId, me))!);
   }
-  const rows = await db.select().from(workItems).where(and(...conditions)).limit(500);
+  const rows = await db
+    .select()
+    .from(workItems)
+    .where(and(...conditions))
+    .limit(500);
 
   // 4. Filter snoozed items (per-user)
   const snoozed = await getActiveSnoozedItemIds(ctx.userId);
   const sourceSet = ctx.sourceFilter?.length ? new Set(ctx.sourceFilter) : null;
   const items = rows
     .map(rowToWorkItem)
-    .filter(i => !snoozed.has(i.id))
-    .filter(i => !sourceSet || sourceSet.has(i.source))
+    .filter((i) => !snoozed.has(i.id))
+    .filter((i) => !sourceSet || sourceSet.has(i.source))
     .sort((a, b) => {
       const bandDiff = BAND_RANK[a.urgencyBand] - BAND_RANK[b.urgencyBand];
       if (bandDiff !== 0) return bandDiff;
@@ -634,20 +780,30 @@ export async function aggregateWorkItems(ctx: AdapterCtx): Promise<WorkItemsResp
 }
 
 function emptyCounts() {
-  return { total: 0, critical: 0, high: 0, medium: 0, low: 0, overdue: 0, today: 0, thisWeek: 0, later: 0 };
+  return {
+    total: 0,
+    critical: 0,
+    high: 0,
+    medium: 0,
+    low: 0,
+    overdue: 0,
+    today: 0,
+    thisWeek: 0,
+    later: 0,
+  };
 }
 
 function countItems(items: WorkItem[]) {
   return {
-    total:    items.length,
-    critical: items.filter(i => i.priority === "critical").length,
-    high:     items.filter(i => i.priority === "high").length,
-    medium:   items.filter(i => i.priority === "medium").length,
-    low:      items.filter(i => i.priority === "low").length,
-    overdue:  items.filter(i => i.urgencyBand === "overdue").length,
-    today:    items.filter(i => i.urgencyBand === "today").length,
-    thisWeek: items.filter(i => i.urgencyBand === "thisWeek").length,
-    later:    items.filter(i => i.urgencyBand === "later").length,
+    total: items.length,
+    critical: items.filter((i) => i.priority === "critical").length,
+    high: items.filter((i) => i.priority === "high").length,
+    medium: items.filter((i) => i.priority === "medium").length,
+    low: items.filter((i) => i.priority === "low").length,
+    overdue: items.filter((i) => i.urgencyBand === "overdue").length,
+    today: items.filter((i) => i.urgencyBand === "today").length,
+    thisWeek: items.filter((i) => i.urgencyBand === "thisWeek").length,
+    later: items.filter((i) => i.urgencyBand === "later").length,
   };
 }
 
@@ -665,7 +821,9 @@ export interface ActionDispatchCtx {
 }
 
 async function getWorkItemRow(itemId: string, orgProfileId: string): Promise<WorkItemRow | null> {
-  const [row] = await db.select().from(workItems)
+  const [row] = await db
+    .select()
+    .from(workItems)
     .where(and(eq(workItems.id, itemId), eq(workItems.orgProfileId, orgProfileId)))
     .limit(1);
   return row ?? null;
@@ -713,7 +871,10 @@ export async function completeWorkItem(
     return { ok: false, error: "forbidden" };
   }
 
-  const before: Pick<WorkItemRow, "status" | "assignedTo"> = { status: row.status, assignedTo: row.assignedTo };
+  const before: Pick<WorkItemRow, "status" | "assignedTo"> = {
+    status: row.status,
+    assignedTo: row.assignedTo,
+  };
   const now = new Date();
 
   // 1. Mirror terminal state into the source record FIRST. If this fails, we
@@ -730,7 +891,8 @@ export async function completeWorkItem(
           resolvedBy: ctx.userId,
           resolvedAt: now,
         };
-        const updated = await db.update(incidents)
+        const updated = await db
+          .update(incidents)
           .set(update)
           .where(and(eq(incidents.id, row.sourceId), eq(incidents.orgProfileId, ctx.orgProfileId)))
           .returning({ id: incidents.id });
@@ -744,26 +906,45 @@ export async function completeWorkItem(
         break;
       }
       case "remediation_task": {
-        const updated = await db.update(remediationTasks)
+        const updated = await db
+          .update(remediationTasks)
           .set({ status: "completed", completedAt: now, updatedAt: now })
-          .where(and(eq(remediationTasks.id, row.sourceId), eq(remediationTasks.orgProfileId, ctx.orgProfileId)))
+          .where(
+            and(
+              eq(remediationTasks.id, row.sourceId),
+              eq(remediationTasks.orgProfileId, ctx.orgProfileId),
+            ),
+          )
           .returning({ id: remediationTasks.id });
         if (updated.length === 0) return { ok: false, error: "source_not_found" };
         break;
       }
       case "vendor_review": {
-        const oneYear = new Date(now); oneYear.setFullYear(oneYear.getFullYear() + 1);
-        const updated = await db.update(vendorRegistry)
+        const oneYear = new Date(now);
+        oneYear.setFullYear(oneYear.getFullYear() + 1);
+        const updated = await db
+          .update(vendorRegistry)
           .set({ nextReviewDate: oneYear, updatedAt: now })
-          .where(and(eq(vendorRegistry.id, row.sourceId), eq(vendorRegistry.orgProfileId, ctx.orgProfileId)))
+          .where(
+            and(
+              eq(vendorRegistry.id, row.sourceId),
+              eq(vendorRegistry.orgProfileId, ctx.orgProfileId),
+            ),
+          )
           .returning({ id: vendorRegistry.id });
         if (updated.length === 0) return { ok: false, error: "source_not_found" };
         break;
       }
       case "breach_notification": {
-        const updated = await db.update(breachNotifications)
+        const updated = await db
+          .update(breachNotifications)
           .set({ status: "notified", updatedAt: now })
-          .where(and(eq(breachNotifications.id, row.sourceId), eq(breachNotifications.orgProfileId, ctx.orgProfileId)))
+          .where(
+            and(
+              eq(breachNotifications.id, row.sourceId),
+              eq(breachNotifications.orgProfileId, ctx.orgProfileId),
+            ),
+          )
           .returning({ id: breachNotifications.id });
         if (updated.length === 0) return { ok: false, error: "source_not_found" };
         break;
@@ -771,18 +952,30 @@ export async function completeWorkItem(
       case "training_overdue": {
         // Marking training "complete" from the inbox means the user finished
         // the course in the training module; mirror status+completedAt.
-        const updated = await db.update(trainingProgress)
+        const updated = await db
+          .update(trainingProgress)
           .set({ status: "completed", completedAt: now })
-          .where(and(eq(trainingProgress.id, row.sourceId), eq(trainingProgress.orgProfileId, ctx.orgProfileId)))
+          .where(
+            and(
+              eq(trainingProgress.id, row.sourceId),
+              eq(trainingProgress.orgProfileId, ctx.orgProfileId),
+            ),
+          )
           .returning({ id: trainingProgress.id });
         if (updated.length === 0) return { ok: false, error: "source_not_found" };
         break;
       }
       case "evidence_review": {
         // Reviewing evidence from the inbox transitions pending/disputed → verified.
-        const updated = await db.update(evidenceVault)
+        const updated = await db
+          .update(evidenceVault)
           .set({ status: "verified" })
-          .where(and(eq(evidenceVault.id, row.sourceId), eq(evidenceVault.orgProfileId, ctx.orgProfileId)))
+          .where(
+            and(
+              eq(evidenceVault.id, row.sourceId),
+              eq(evidenceVault.orgProfileId, ctx.orgProfileId),
+            ),
+          )
           .returning({ id: evidenceVault.id });
         if (updated.length === 0) return { ok: false, error: "source_not_found" };
         break;
@@ -791,7 +984,8 @@ export async function completeWorkItem(
         // Admin-only (enforced by isAdminSource above). "Complete" from the
         // inbox approves the JIT access request; full review screen is the
         // dedicated admin page linked via actions.primary.
-        const updated = await db.update(jitAccessRequests)
+        const updated = await db
+          .update(jitAccessRequests)
           .set({ status: "approved", approvedAt: now })
           .where(eq(jitAccessRequests.id, row.sourceId))
           .returning({ id: jitAccessRequests.id });
@@ -808,17 +1002,22 @@ export async function completeWorkItem(
         break;
     }
   } catch (e) {
-    logger.warn(`[workItems] source-mirror failed for ${row.source}/${row.sourceId}: ${(e as Error).message}`);
+    logger.warn(
+      `[workItems] source-mirror failed for ${row.source}/${row.sourceId}: ${(e as Error).message}`,
+    );
     return { ok: false, error: "source_update_failed" };
   }
 
   // 2. Source mutation succeeded — persist the projection and audit.
-  await db.update(workItems).set({
-    status: "completed",
-    completedAt: now,
-    completedBy: ctx.userId,
-    updatedAt: now,
-  }).where(eq(workItems.id, itemId));
+  await db
+    .update(workItems)
+    .set({
+      status: "completed",
+      completedAt: now,
+      completedBy: ctx.userId,
+      updatedAt: now,
+    })
+    .where(eq(workItems.id, itemId));
 
   await audit(ctx, "work_item.complete", row, { before, after: { status: "completed" } });
   return { ok: true };
@@ -827,7 +1026,12 @@ export async function completeWorkItem(
 async function isAssigneeInTenant(userId: string, orgProfileId: string): Promise<boolean> {
   try {
     const s = storage as unknown as {
-      getUser?: (id: string) => Promise<{ orgProfileId?: string | null; platformStaffRole?: string | null; role?: string | null } | undefined>;
+      getUser?: (
+        id: string,
+      ) => Promise<
+        | { orgProfileId?: string | null; platformStaffRole?: string | null; role?: string | null }
+        | undefined
+      >;
       getOrgUsers?: (org: string) => Promise<Array<{ id: string }>>;
     };
     if (s.getUser) {
@@ -839,7 +1043,7 @@ async function isAssigneeInTenant(userId: string, orgProfileId: string): Promise
     }
     if (s.getOrgUsers) {
       const list = await s.getOrgUsers(orgProfileId).catch(() => []);
-      return list.some(x => x.id === userId);
+      return list.some((x) => x.id === userId);
     }
     // Fail closed if we can't verify.
     return false;
@@ -849,11 +1053,13 @@ async function isAssigneeInTenant(userId: string, orgProfileId: string): Promise
 }
 
 function isAdminSource(source: string): boolean {
-  return source === "partner_application"
-      || source === "demo_request"
-      || source === "mdf_request"
-      || source === "commission_approval"
-      || source === "access_request";
+  return (
+    source === "partner_application" ||
+    source === "demo_request" ||
+    source === "mdf_request" ||
+    source === "commission_approval" ||
+    source === "access_request"
+  );
 }
 
 export async function snoozeWorkItem(
@@ -865,10 +1071,9 @@ export async function snoozeWorkItem(
   const row = await getWorkItemRow(itemId, ctx.orgProfileId);
   if (!row) return { ok: false, error: "not_found" };
   try {
-    await db.delete(workItemSnoozes).where(and(
-      eq(workItemSnoozes.userId, ctx.userId),
-      eq(workItemSnoozes.itemId, itemId),
-    ));
+    await db
+      .delete(workItemSnoozes)
+      .where(and(eq(workItemSnoozes.userId, ctx.userId), eq(workItemSnoozes.itemId, itemId)));
     await db.insert(workItemSnoozes).values({
       userId: ctx.userId,
       itemId,
@@ -905,7 +1110,9 @@ export async function assignWorkItem(
   const before = { assignedTo: row.assignedTo };
   const now = new Date();
 
-  await db.update(workItems).set({ assignedTo: assignTo, updatedAt: now })
+  await db
+    .update(workItems)
+    .set({ assignedTo: assignTo, updatedAt: now })
     .where(eq(workItems.id, itemId));
 
   // Mirror to source where supported
@@ -929,16 +1136,16 @@ export async function listWorkItemsForExport(ctx: AdapterCtx): Promise<WorkItem[
 
 export function parseCompositeId(itemId: string): { source: string; sourceId: string } | null {
   const map: Record<string, string> = {
-    "incident":       "incident",
-    "dsar":           "dsar",
-    "vendor":         "vendor_review",
-    "remediation":    "remediation_task",
-    "breach":         "breach_notification",
-    "partner-app":    "partner_application",
-    "demo-req":       "demo_request",
-    "mdf":            "mdf_request",
-    "commission":     "commission_approval",
-    "partner-mdf":    "mdf_request",
+    incident: "incident",
+    dsar: "dsar",
+    vendor: "vendor_review",
+    remediation: "remediation_task",
+    breach: "breach_notification",
+    "partner-app": "partner_application",
+    "demo-req": "demo_request",
+    mdf: "mdf_request",
+    commission: "commission_approval",
+    "partner-mdf": "mdf_request",
   };
   const prefixes = Object.keys(map).sort((a, b) => b.length - a.length);
   for (const p of prefixes) {

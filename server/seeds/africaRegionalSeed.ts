@@ -115,7 +115,5 @@ export async function seedAfricaRegionalControlsToComplianceControls() {
     await db.insert(complianceControls).values(batch).onConflictDoNothing();
   }
 
-  logger.info(
-    `  ✅ Seeded ${records.length} African regional controls (Malabo/ECOWAS/SADC)`,
-  );
+  logger.info(`  ✅ Seeded ${records.length} African regional controls (Malabo/ECOWAS/SADC)`);
 }

@@ -1,6 +1,6 @@
 /**
  * Financial Regulations RCSA-Enhanced Control Templates
- * 
+ *
  * This file contains 30+ Risk Control Self-Assessment (RCSA) enhanced controls
  * for financial regulatory frameworks:
  * - PCI-DSS 4.0 (Payment Card Industry Data Security Standard)
@@ -33,8 +33,8 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         "Firewall ruleset documentation",
         "Network topology diagrams showing CDE boundaries",
         "Quarterly firewall review reports",
-        "Change management tickets for rule modifications"
-      ]
+        "Change management tickets for rule modifications",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -42,7 +42,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -51,7 +51,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of production firewalls",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-1.1-T2",
@@ -59,7 +59,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "observation",
         sampleSize: "All CDE network segments",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-1.1-T3",
@@ -67,17 +67,29 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10 critical firewall rules",
         frequency: "annual",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["PCI-DSS 4.0 Req 1.2", "PCI-DSS 4.0 Req 1.3", "NIST CSF PR.AC-5", "ISO27001 A.13.1"],
-    industryRelevance: ["financial_services", "banking", "payment_processing", "retail", "e_commerce"],
+    regulationMappings: [
+      "PCI-DSS 4.0 Req 1.2",
+      "PCI-DSS 4.0 Req 1.3",
+      "NIST CSF PR.AC-5",
+      "ISO27001 A.13.1",
+    ],
+    industryRelevance: [
+      "financial_services",
+      "banking",
+      "payment_processing",
+      "retail",
+      "e_commerce",
+    ],
     priority: "critical",
-    implementationGuidance: "Deploy next-generation firewalls with application-layer filtering at all CDE boundaries. Implement deny-all default rules with explicit allow rules. Document business justification for each permitted service.",
+    implementationGuidance:
+      "Deploy next-generation firewalls with application-layer filtering at all CDE boundaries. Implement deny-all default rules with explicit allow rules. Document business justification for each permitted service.",
     controlOwner: "Network Security Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   },
 
   // Requirement 1: Network Security - Network Segmentation
@@ -97,8 +109,8 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         "Network segmentation architecture documentation",
         "VLAN configuration exports",
         "Segmentation penetration test results",
-        "Scope validation documentation"
-      ]
+        "Scope validation documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -106,7 +118,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -115,7 +127,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All CDE segment boundaries",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-1.2-T2",
@@ -123,17 +135,18 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of CDE-connected switches",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["PCI-DSS 4.0 Req 1.4", "PCI-DSS 4.0 Req 11.4.5", "NIST CSF PR.AC-5"],
     industryRelevance: ["financial_services", "banking", "payment_processing", "retail"],
     priority: "critical",
-    implementationGuidance: "Implement zero-trust network architecture with micro-segmentation for CDE. Use software-defined networking for dynamic segmentation. Conduct annual segmentation penetration tests.",
+    implementationGuidance:
+      "Implement zero-trust network architecture with micro-segmentation for CDE. Use software-defined networking for dynamic segmentation. Conduct annual segmentation penetration tests.",
     controlOwner: "Network Architect",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   },
 
   // Requirement 2: Secure Configurations - System Hardening
@@ -153,8 +166,8 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         "System hardening standards documentation",
         "CIS Benchmark compliance scan reports",
         "Configuration baseline deviation reports",
-        "Remediation tickets for non-compliant systems"
-      ]
+        "Remediation tickets for non-compliant systems",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -162,7 +175,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -171,7 +184,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "100% of CDE systems",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-2.1-T2",
@@ -179,17 +192,18 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All system types in CDE",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["PCI-DSS 4.0 Req 2.2", "CIS Controls v8.5", "NIST CSF PR.IP-1"],
     industryRelevance: ["financial_services", "banking", "payment_processing"],
     priority: "high",
-    implementationGuidance: "Adopt CIS Benchmarks Level 2 for all CDE systems. Implement infrastructure-as-code for consistent hardening. Use SCCM/Ansible for automated baseline enforcement.",
+    implementationGuidance:
+      "Adopt CIS Benchmarks Level 2 for all CDE systems. Implement infrastructure-as-code for consistent hardening. Use SCCM/Ansible for automated baseline enforcement.",
     controlOwner: "Security Engineering Lead",
     frequency: "monthly",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   },
 
   // Requirement 2: Secure Configurations - Vendor Defaults
@@ -209,8 +223,8 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         "Pre-deployment security checklist sign-offs",
         "Default credential scan reports",
         "Password change audit logs",
-        "Account inventory showing disabled defaults"
-      ]
+        "Account inventory showing disabled defaults",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -218,7 +232,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -227,7 +241,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "100% of CDE systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-2.2-T2",
@@ -235,17 +249,18 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 recent system deployments",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["PCI-DSS 4.0 Req 2.3", "NIST CSF PR.AC-1", "CIS Controls v8.4"],
     industryRelevance: ["financial_services", "banking", "payment_processing", "retail"],
     priority: "critical",
-    implementationGuidance: "Implement automated credential scanning in CI/CD pipeline. Integrate with privileged access management for automatic password rotation. Maintain vendor default credential database for scanning.",
+    implementationGuidance:
+      "Implement automated credential scanning in CI/CD pipeline. Integrate with privileged access management for automatic password rotation. Maintain vendor default credential database for scanning.",
     controlOwner: "IT Security Manager",
     frequency: "quarterly",
     automationLevel: "full",
-    maturityLevel: "optimizing"
+    maturityLevel: "optimizing",
   },
 
   // Requirement 3: Protect Stored Data - Encryption
@@ -265,8 +280,8 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         "Encryption implementation documentation",
         "Cryptographic algorithm and key length inventory",
         "TDE configuration verification reports",
-        "Tokenization mapping documentation"
-      ]
+        "Tokenization mapping documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -274,7 +289,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -283,7 +298,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of data stores containing CHD",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-3.1-T2",
@@ -291,17 +306,24 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All encryption implementations",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["PCI-DSS 4.0 Req 3.5", "PCI-DSS 4.0 Req 3.6", "NIST CSF PR.DS-1"],
-    industryRelevance: ["financial_services", "banking", "payment_processing", "retail", "e_commerce"],
+    industryRelevance: [
+      "financial_services",
+      "banking",
+      "payment_processing",
+      "retail",
+      "e_commerce",
+    ],
     priority: "critical",
-    implementationGuidance: "Implement AES-256 encryption for all stored PAN data. Use hardware security modules (HSM) for key protection. Consider tokenization to reduce encryption scope.",
+    implementationGuidance:
+      "Implement AES-256 encryption for all stored PAN data. Use hardware security modules (HSM) for key protection. Consider tokenization to reduce encryption scope.",
     controlOwner: "Data Security Officer",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   },
 
   // Requirement 3: Protect Stored Data - Key Management
@@ -322,8 +344,8 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         "HSM audit logs",
         "Key rotation records",
         "Key custodian acknowledgment forms",
-        "Key destruction certificates"
-      ]
+        "Key destruction certificates",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -331,7 +353,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -340,7 +362,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of encryption keys",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-3.2-T2",
@@ -348,17 +370,18 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "observation",
         sampleSize: "3 key management procedures",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["PCI-DSS 4.0 Req 3.7", "NIST SP 800-57", "ISO27001 A.10.1"],
     industryRelevance: ["financial_services", "banking", "payment_processing"],
     priority: "critical",
-    implementationGuidance: "Deploy FIPS 140-2 Level 3 HSMs for key protection. Implement automated key rotation with zero-downtime procedures. Maintain key inventory with cryptoperiod tracking.",
+    implementationGuidance:
+      "Deploy FIPS 140-2 Level 3 HSMs for key protection. Implement automated key rotation with zero-downtime procedures. Maintain key inventory with cryptoperiod tracking.",
     controlOwner: "Key Management Officer",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   },
 
   // Requirement 4: Encrypt Transmissions
@@ -367,7 +390,8 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
     framework: "PCI-DSS",
     frameworkVersion: "4.0",
     category: "Transmission Security",
-    subcategory: "Requirement 4: Protect Cardholder Data with Strong Cryptography During Transmission",
+    subcategory:
+      "Requirement 4: Protect Cardholder Data with Strong Cryptography During Transmission",
     title: "Cardholder Data Transmission Encryption",
     controlStatement: {
       who: "Network Security and Application Development Teams",
@@ -378,8 +402,8 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         "TLS configuration documentation",
         "SSL/TLS certificate inventory",
         "Network traffic analysis reports",
-        "Cipher suite configuration exports"
-      ]
+        "Cipher suite configuration exports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -387,7 +411,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -396,7 +420,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "100% of external endpoints",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-4.1-T2",
@@ -404,17 +428,18 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All TLS certificates",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["PCI-DSS 4.0 Req 4.2", "NIST CSF PR.DS-2", "ISO27001 A.13.2"],
     industryRelevance: ["financial_services", "banking", "payment_processing", "e_commerce"],
     priority: "critical",
-    implementationGuidance: "Mandate TLS 1.3 where possible; minimum TLS 1.2 with strong cipher suites. Implement certificate monitoring with automated renewal. Disable all weak protocols and ciphers.",
+    implementationGuidance:
+      "Mandate TLS 1.3 where possible; minimum TLS 1.2 with strong cipher suites. Implement certificate monitoring with automated renewal. Disable all weak protocols and ciphers.",
     controlOwner: "Network Security Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "optimizing"
+    maturityLevel: "optimizing",
   },
 
   // Requirement 5: Anti-Malware
@@ -434,8 +459,8 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         "Anti-malware deployment coverage reports",
         "Signature update logs",
         "Malware detection and response reports",
-        "EDR console compliance dashboard"
-      ]
+        "EDR console compliance dashboard",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -443,7 +468,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -452,7 +477,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of CDE endpoints",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-5.1-T2",
@@ -460,17 +485,18 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10% of CDE systems",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["PCI-DSS 4.0 Req 5.2", "PCI-DSS 4.0 Req 5.3", "NIST CSF DE.CM-4"],
     industryRelevance: ["financial_services", "banking", "payment_processing", "retail"],
     priority: "high",
-    implementationGuidance: "Deploy next-generation EDR with behavioral analysis capabilities. Integrate with SIEM for centralized alerting. Implement automated response for confirmed malware.",
+    implementationGuidance:
+      "Deploy next-generation EDR with behavioral analysis capabilities. Integrate with SIEM for centralized alerting. Implement automated response for confirmed malware.",
     controlOwner: "SOC Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   },
 
   // Requirement 6: Secure Development - SDLC
@@ -491,8 +517,8 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         "Threat modeling documentation",
         "Static analysis scan reports",
         "Secure code review checklists",
-        "Developer training completion records"
-      ]
+        "Developer training completion records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -500,7 +526,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -509,7 +535,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All payment applications",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-6.1-T2",
@@ -517,17 +543,18 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "5 recent application projects",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["PCI-DSS 4.0 Req 6.2", "OWASP SAMM", "NIST SSDF"],
     industryRelevance: ["financial_services", "banking", "payment_processing", "technology"],
     priority: "high",
-    implementationGuidance: "Integrate SAST/DAST into CI/CD pipeline with quality gates. Require threat modeling for all new payment applications. Mandate annual secure coding training for developers.",
+    implementationGuidance:
+      "Integrate SAST/DAST into CI/CD pipeline with quality gates. Require threat modeling for all new payment applications. Mandate annual secure coding training for developers.",
     controlOwner: "Application Security Lead",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   },
 
   // Requirement 6: Secure Development - Vulnerability Management
@@ -547,8 +574,8 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         "Vulnerability scan reports",
         "Remediation tracking dashboard",
         "Penetration test reports",
-        "Vulnerability aging reports"
-      ]
+        "Vulnerability aging reports",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -556,7 +583,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -565,7 +592,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All critical/high vulnerabilities",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-6.2-T2",
@@ -573,17 +600,18 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of penetration test findings",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["PCI-DSS 4.0 Req 6.3", "PCI-DSS 4.0 Req 11.3", "NIST CSF ID.RA-1"],
     industryRelevance: ["financial_services", "banking", "payment_processing"],
     priority: "high",
-    implementationGuidance: "Implement risk-based vulnerability prioritization using CVSS and business context. Integrate vulnerability tracking with development sprint planning. Conduct quarterly internal and annual external penetration tests.",
+    implementationGuidance:
+      "Implement risk-based vulnerability prioritization using CVSS and business context. Integrate vulnerability tracking with development sprint planning. Conduct quarterly internal and annual external penetration tests.",
     controlOwner: "Application Security Lead",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   },
 
   // Requirement 7: Access Control
@@ -592,7 +620,8 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
     framework: "PCI-DSS",
     frameworkVersion: "4.0",
     category: "Access Control",
-    subcategory: "Requirement 7: Restrict Access to System Components and Cardholder Data by Business Need to Know",
+    subcategory:
+      "Requirement 7: Restrict Access to System Components and Cardholder Data by Business Need to Know",
     title: "Least Privilege Access Control",
     controlStatement: {
       who: "Identity and Access Management Team",
@@ -603,8 +632,8 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         "Role-based access matrix",
         "Access request and approval records",
         "Quarterly access certification reports",
-        "Access revocation logs"
-      ]
+        "Access revocation logs",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -612,7 +641,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -621,7 +650,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of CDE access",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-7.1-T2",
@@ -629,17 +658,18 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10 recent access requests",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["PCI-DSS 4.0 Req 7.2", "PCI-DSS 4.0 Req 7.3", "NIST CSF PR.AC-4"],
     industryRelevance: ["financial_services", "banking", "payment_processing"],
     priority: "critical",
-    implementationGuidance: "Implement identity governance platform with automated access certifications. Define granular roles aligned with job functions. Integrate with HR for automated joiner/mover/leaver processes.",
+    implementationGuidance:
+      "Implement identity governance platform with automated access certifications. Define granular roles aligned with job functions. Integrate with HR for automated joiner/mover/leaver processes.",
     controlOwner: "IAM Manager",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   },
 
   // Requirement 8: User Authentication - MFA
@@ -659,8 +689,8 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         "MFA policy documentation",
         "MFA enrollment completion reports",
         "Authentication logs showing MFA usage",
-        "Remote access configuration with MFA enforcement"
-      ]
+        "Remote access configuration with MFA enforcement",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -668,7 +698,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -677,7 +707,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All CDE access methods",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-8.1-T2",
@@ -685,17 +715,18 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 bypass attempt scenarios",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["PCI-DSS 4.0 Req 8.4", "PCI-DSS 4.0 Req 8.5", "NIST SP 800-63B"],
     industryRelevance: ["financial_services", "banking", "payment_processing"],
     priority: "critical",
-    implementationGuidance: "Deploy phishing-resistant MFA (FIDO2/WebAuthn) where possible. Mandate MFA for all administrative access and remote connections. Integrate with identity provider for centralized MFA management.",
+    implementationGuidance:
+      "Deploy phishing-resistant MFA (FIDO2/WebAuthn) where possible. Mandate MFA for all administrative access and remote connections. Integrate with identity provider for centralized MFA management.",
     controlOwner: "IAM Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "optimizing"
+    maturityLevel: "optimizing",
   },
 
   // Requirement 8: User Authentication - Password Policy
@@ -715,8 +746,8 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         "Password policy configuration exports",
         "Password complexity enforcement logs",
         "Password age compliance reports",
-        "Account lockout configuration"
-      ]
+        "Account lockout configuration",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -724,7 +755,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -733,7 +764,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All authentication systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-8.2-T2",
@@ -741,17 +772,18 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 test accounts",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["PCI-DSS 4.0 Req 8.3", "NIST SP 800-63B", "ISO27001 A.9.4"],
     industryRelevance: ["financial_services", "banking", "payment_processing"],
     priority: "high",
-    implementationGuidance: "Implement 12+ character minimum passwords with complexity requirements. Use password history to prevent reuse. Integrate with breach password databases to block compromised credentials.",
+    implementationGuidance:
+      "Implement 12+ character minimum passwords with complexity requirements. Use password history to prevent reuse. Integrate with breach password databases to block compromised credentials.",
     controlOwner: "IAM Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   },
 
   // Requirement 10: Logging and Monitoring
@@ -760,7 +792,8 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
     framework: "PCI-DSS",
     frameworkVersion: "4.0",
     category: "Logging and Monitoring",
-    subcategory: "Requirement 10: Log and Monitor All Access to System Components and Cardholder Data",
+    subcategory:
+      "Requirement 10: Log and Monitor All Access to System Components and Cardholder Data",
     title: "Security Event Logging and Monitoring",
     controlStatement: {
       who: "Security Operations Center and IT Operations",
@@ -772,8 +805,8 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         "Log source inventory",
         "Alert rules and thresholds documentation",
         "Daily log review checklists",
-        "Incident response tickets from alerts"
-      ]
+        "Incident response tickets from alerts",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -781,7 +814,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -790,7 +823,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of CDE systems",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "PCI-10.1-T2",
@@ -798,17 +831,18 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10 critical alert scenarios",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["PCI-DSS 4.0 Req 10.2", "PCI-DSS 4.0 Req 10.4", "NIST CSF DE.AE-3"],
     industryRelevance: ["financial_services", "banking", "payment_processing"],
     priority: "critical",
-    implementationGuidance: "Deploy SIEM with pre-built PCI-DSS correlation rules. Ensure log retention meets 12-month requirement. Implement 24/7 monitoring for critical alerts with defined escalation procedures.",
+    implementationGuidance:
+      "Deploy SIEM with pre-built PCI-DSS correlation rules. Ensure log retention meets 12-month requirement. Implement 24/7 monitoring for critical alerts with defined escalation procedures.",
     controlOwner: "SOC Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   },
 
   // Requirement 12: Security Policy
@@ -817,7 +851,8 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
     framework: "PCI-DSS",
     frameworkVersion: "4.0",
     category: "Information Security Policy",
-    subcategory: "Requirement 12: Support Information Security with Organizational Policies and Programs",
+    subcategory:
+      "Requirement 12: Support Information Security with Organizational Policies and Programs",
     title: "Information Security Policy Program",
     controlStatement: {
       who: "CISO and Information Security Governance Team",
@@ -828,8 +863,8 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         "Information security policy document",
         "Policy approval records",
         "Employee acknowledgment records",
-        "Annual review completion documentation"
-      ]
+        "Annual review completion documentation",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -837,7 +872,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -846,7 +881,7 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of PCI requirements",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "PCI-12.1-T2",
@@ -854,18 +889,19 @@ const PCI_DSS_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "System-wide acknowledgment report",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["PCI-DSS 4.0 Req 12.1", "ISO27001 A.5.1", "NIST CSF ID.GV-1"],
     industryRelevance: ["financial_services", "banking", "payment_processing", "retail"],
     priority: "high",
-    implementationGuidance: "Create modular policy framework mapped to PCI-DSS requirements. Integrate policy acknowledgment with HR onboarding. Implement version control and approval workflows.",
+    implementationGuidance:
+      "Create modular policy framework mapped to PCI-DSS requirements. Integrate policy acknowledgment with HR onboarding. Implement version control and approval workflows.",
     controlOwner: "CISO",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
-  }
+    maturityLevel: "defined",
+  },
 ];
 
 // ============================================================================
@@ -890,8 +926,8 @@ const SOX_CONTROLS: RCSAEnhancedControl[] = [
         "Signed CEO/CFO certification statements",
         "Sub-certification forms from business units",
         "Disclosure committee meeting minutes",
-        "Management representation letters"
-      ]
+        "Management representation letters",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -899,7 +935,7 @@ const SOX_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -908,7 +944,7 @@ const SOX_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "4 quarterly + 1 annual filing",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "SOX-302-T2",
@@ -916,17 +952,18 @@ const SOX_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All business units",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOX Section 302", "SEC Rule 13a-14", "SEC Rule 15d-14"],
     industryRelevance: ["financial_services", "banking", "publicly_traded", "insurance"],
     priority: "critical",
-    implementationGuidance: "Implement automated sub-certification workflow with deadline tracking. Establish disclosure committee with cross-functional representation. Document CEO/CFO review of supporting materials.",
+    implementationGuidance:
+      "Implement automated sub-certification workflow with deadline tracking. Establish disclosure committee with cross-functional representation. Document CEO/CFO review of supporting materials.",
     controlOwner: "CFO",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   },
 
   // Section 404 - Internal Control Assessment
@@ -947,8 +984,8 @@ const SOX_CONTROLS: RCSAEnhancedControl[] = [
         "Control documentation and flowcharts",
         "Control testing results and workpapers",
         "Deficiency evaluation and remediation plans",
-        "Management assertion on ICFR effectiveness"
-      ]
+        "Management assertion on ICFR effectiveness",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -956,7 +993,7 @@ const SOX_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -965,7 +1002,7 @@ const SOX_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All key controls",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "SOX-404-T2",
@@ -973,17 +1010,18 @@ const SOX_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All identified deficiencies",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOX Section 404", "PCAOB AS 2201", "COSO 2013"],
     industryRelevance: ["financial_services", "banking", "publicly_traded", "insurance"],
     priority: "critical",
-    implementationGuidance: "Adopt COSO 2013 framework for ICFR. Implement GRC platform for control documentation and testing. Establish quarterly management control attestation process.",
+    implementationGuidance:
+      "Adopt COSO 2013 framework for ICFR. Implement GRC platform for control documentation and testing. Establish quarterly management control attestation process.",
     controlOwner: "Controller",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   },
 
   // Section 409 - Real-Time Disclosure
@@ -1003,8 +1041,8 @@ const SOX_CONTROLS: RCSAEnhancedControl[] = [
         "Material event monitoring logs",
         "Disclosure committee escalation records",
         "8-K filing records with timestamps",
-        "Legal review and approval documentation"
-      ]
+        "Legal review and approval documentation",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -1012,7 +1050,7 @@ const SOX_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1021,7 +1059,7 @@ const SOX_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All 8-K filings in period",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SOX-409-T2",
@@ -1029,17 +1067,18 @@ const SOX_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "2 disclosure scenarios",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOX Section 409", "SEC Form 8-K", "Regulation FD"],
     industryRelevance: ["financial_services", "banking", "publicly_traded"],
     priority: "high",
-    implementationGuidance: "Establish 24/7 material event monitoring with automated escalation. Train key personnel on disclosure triggers. Maintain pre-approved 8-K templates for common events.",
+    implementationGuidance:
+      "Establish 24/7 material event monitoring with automated escalation. Train key personnel on disclosure triggers. Maintain pre-approved 8-K templates for common events.",
     controlOwner: "General Counsel",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   },
 
   // IT General Controls - Access & Change Management
@@ -1059,8 +1098,8 @@ const SOX_CONTROLS: RCSAEnhancedControl[] = [
         "Access provisioning and review documentation",
         "Change management tickets and approvals",
         "Segregation of duties matrix",
-        "Privileged access audit logs"
-      ]
+        "Privileged access audit logs",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1068,7 +1107,7 @@ const SOX_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1077,7 +1116,7 @@ const SOX_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "25 new users, 25 terminated users",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "SOX-ITGC-01-T2",
@@ -1085,17 +1124,18 @@ const SOX_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 production changes",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["SOX Section 404", "COBIT 2019", "COSO 2013"],
     industryRelevance: ["financial_services", "banking", "publicly_traded", "insurance"],
     priority: "critical",
-    implementationGuidance: "Implement identity governance with automated access certification. Deploy change management system with mandatory approval workflows. Monitor privileged access with real-time alerting.",
+    implementationGuidance:
+      "Implement identity governance with automated access certification. Deploy change management system with mandatory approval workflows. Monitor privileged access with real-time alerting.",
     controlOwner: "IT Director",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   },
 
   // Financial Reporting Controls
@@ -1115,8 +1155,8 @@ const SOX_CONTROLS: RCSAEnhancedControl[] = [
         "Journal entry approval records",
         "Supporting documentation for entries",
         "Management review and sign-off",
-        "Automated validation exception reports"
-      ]
+        "Automated validation exception reports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1124,7 +1164,7 @@ const SOX_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1133,7 +1173,7 @@ const SOX_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "40 journal entries across periods",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "SOX-FRC-01-T2",
@@ -1141,18 +1181,19 @@ const SOX_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All entries over materiality threshold",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["SOX Section 404", "COSO 2013", "AS 2401"],
     industryRelevance: ["financial_services", "banking", "publicly_traded", "insurance"],
     priority: "critical",
-    implementationGuidance: "Implement ERP workflow controls with mandatory approval routing. Establish materiality thresholds for enhanced review. Deploy continuous monitoring for unusual entry patterns.",
+    implementationGuidance:
+      "Implement ERP workflow controls with mandatory approval routing. Establish materiality thresholds for enhanced review. Deploy continuous monitoring for unusual entry patterns.",
     controlOwner: "Controller",
     frequency: "monthly",
     automationLevel: "partial",
-    maturityLevel: "managed"
-  }
+    maturityLevel: "managed",
+  },
 ];
 
 // ============================================================================
@@ -1177,8 +1218,8 @@ const DORA_CONTROLS: RCSAEnhancedControl[] = [
         "ICT risk management framework documentation",
         "ICT asset inventory and criticality assessment",
         "ICT risk register with treatment plans",
-        "Management body approval and oversight records"
-      ]
+        "Management body approval and oversight records",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -1186,7 +1227,7 @@ const DORA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1195,7 +1236,7 @@ const DORA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of framework elements",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "DORA-Art5-T2",
@@ -1203,17 +1244,18 @@ const DORA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Board/management ICT risk reports",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["DORA Art. 5-16", "EBA Guidelines ICT Risk", "NIS2 Directive", "ISO27001"],
     industryRelevance: ["financial_services", "banking", "insurance", "investment_firms", "crypto"],
     priority: "critical",
-    implementationGuidance: "Develop comprehensive ICT risk framework aligned with DORA Articles 5-16. Ensure management body accountability with documented oversight. Integrate with enterprise risk management.",
+    implementationGuidance:
+      "Develop comprehensive ICT risk framework aligned with DORA Articles 5-16. Ensure management body accountability with documented oversight. Integrate with enterprise risk management.",
     controlOwner: "CIO",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   },
 
   // ICT Incident Management
@@ -1234,8 +1276,8 @@ const DORA_CONTROLS: RCSAEnhancedControl[] = [
         "Incident classification matrix",
         "Regulatory reporting records",
         "Root cause analysis reports",
-        "Incident trend analysis dashboards"
-      ]
+        "Incident trend analysis dashboards",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1243,7 +1285,7 @@ const DORA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1252,7 +1294,7 @@ const DORA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "15 historical incidents",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "DORA-Art17-T2",
@@ -1260,17 +1302,24 @@ const DORA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All major ICT incidents",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["DORA Art. 17-23", "EBA Guidelines Incident Reporting", "NIS2 Art. 23"],
-    industryRelevance: ["financial_services", "banking", "insurance", "payment_processing", "crypto"],
+    industryRelevance: [
+      "financial_services",
+      "banking",
+      "insurance",
+      "payment_processing",
+      "crypto",
+    ],
     priority: "critical",
-    implementationGuidance: "Implement automated incident classification using DORA RTS criteria. Establish direct reporting channels to competent authorities. Conduct quarterly incident response exercises.",
+    implementationGuidance:
+      "Implement automated incident classification using DORA RTS criteria. Establish direct reporting channels to competent authorities. Conduct quarterly incident response exercises.",
     controlOwner: "CISO",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   },
 
   // Digital Operational Resilience Testing
@@ -1291,8 +1340,8 @@ const DORA_CONTROLS: RCSAEnhancedControl[] = [
         "Threat intelligence assessment",
         "TLPT execution reports",
         "Remediation plans and closure evidence",
-        "Regulator notification records"
-      ]
+        "Regulator notification records",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1300,7 +1349,7 @@ const DORA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1309,7 +1358,7 @@ const DORA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of critical functions",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "DORA-Art24-T2",
@@ -1317,17 +1366,24 @@ const DORA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All critical/high findings",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["DORA Art. 24-27", "TIBER-EU Framework", "ECB Cyber Resilience"],
-    industryRelevance: ["financial_services", "banking", "insurance", "payment_processing", "crypto"],
+    industryRelevance: [
+      "financial_services",
+      "banking",
+      "insurance",
+      "payment_processing",
+      "crypto",
+    ],
     priority: "high",
-    implementationGuidance: "Engage approved TLPT provider with financial sector expertise. Coordinate with competent authority on TLPT planning. Establish purple team approach for accelerated remediation.",
+    implementationGuidance:
+      "Engage approved TLPT provider with financial sector expertise. Coordinate with competent authority on TLPT planning. Establish purple team approach for accelerated remediation.",
     controlOwner: "CISO",
     frequency: "annual",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   },
 
   // Third-Party ICT Risk Management
@@ -1348,8 +1404,8 @@ const DORA_CONTROLS: RCSAEnhancedControl[] = [
         "Due diligence assessment reports",
         "DORA-compliant contract provisions",
         "Performance monitoring dashboards",
-        "Exit strategy documentation"
-      ]
+        "Exit strategy documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1357,7 +1413,7 @@ const DORA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1366,7 +1422,7 @@ const DORA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All critical ICT provider contracts",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "DORA-Art28-T2",
@@ -1374,17 +1430,24 @@ const DORA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Critical ICT providers",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["DORA Art. 28-44", "EBA Outsourcing Guidelines", "PSD2 Art. 19"],
-    industryRelevance: ["financial_services", "banking", "insurance", "payment_processing", "crypto"],
+    industryRelevance: [
+      "financial_services",
+      "banking",
+      "insurance",
+      "payment_processing",
+      "crypto",
+    ],
     priority: "critical",
-    implementationGuidance: "Develop DORA-compliant contract templates with all Article 30 provisions. Implement concentration risk monitoring for cloud providers. Maintain tested exit plans for critical providers.",
+    implementationGuidance:
+      "Develop DORA-compliant contract templates with all Article 30 provisions. Implement concentration risk monitoring for cloud providers. Maintain tested exit plans for critical providers.",
     controlOwner: "Vendor Management Director",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   },
 
   // Information Sharing
@@ -1404,8 +1467,8 @@ const DORA_CONTROLS: RCSAEnhancedControl[] = [
         "ISAC membership documentation",
         "Threat intelligence sharing agreements",
         "Intelligence contribution logs",
-        "Received intelligence integration records"
-      ]
+        "Received intelligence integration records",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1413,7 +1476,7 @@ const DORA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 3,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1422,7 +1485,7 @@ const DORA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Sharing platform activity logs",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "DORA-Art45-T2",
@@ -1430,18 +1493,25 @@ const DORA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "10 threat intelligence items",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["DORA Art. 45", "NIS2 Art. 29", "ECB TIBER-EU"],
-    industryRelevance: ["financial_services", "banking", "insurance", "payment_processing", "crypto"],
+    industryRelevance: [
+      "financial_services",
+      "banking",
+      "insurance",
+      "payment_processing",
+      "crypto",
+    ],
     priority: "medium",
-    implementationGuidance: "Join financial sector ISAC (FS-ISAC or regional equivalent). Implement STIX/TAXII for automated intelligence sharing. Establish procedures for intelligence vetting and integration.",
+    implementationGuidance:
+      "Join financial sector ISAC (FS-ISAC or regional equivalent). Implement STIX/TAXII for automated intelligence sharing. Establish procedures for intelligence vetting and integration.",
     controlOwner: "Threat Intelligence Lead",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "developing"
-  }
+    maturityLevel: "developing",
+  },
 ];
 
 // ============================================================================
@@ -1467,8 +1537,8 @@ const MICA_CONTROLS: RCSAEnhancedControl[] = [
         "Governance structure documentation",
         "Prudential capital calculations",
         "Fit and proper assessments for management",
-        "Ongoing regulatory filings"
-      ]
+        "Ongoing regulatory filings",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -1476,7 +1546,7 @@ const MICA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1485,7 +1555,7 @@ const MICA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Authorization documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "MiCA-Art59-T2",
@@ -1493,17 +1563,18 @@ const MICA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Quarterly capital calculations",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["MiCA Art. 59-64", "MiCA Art. 67", "AMLD6"],
     industryRelevance: ["crypto", "digital_assets", "financial_services", "payment_processing"],
     priority: "critical",
-    implementationGuidance: "Engage regulatory counsel early in authorization process. Establish robust governance structure meeting MiCA requirements. Implement automated prudential monitoring.",
+    implementationGuidance:
+      "Engage regulatory counsel early in authorization process. Establish robust governance structure meeting MiCA requirements. Implement automated prudential monitoring.",
     controlOwner: "Chief Compliance Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   },
 
   // White Paper Requirements
@@ -1523,8 +1594,8 @@ const MICA_CONTROLS: RCSAEnhancedControl[] = [
         "Published white papers",
         "Competent authority notification records",
         "Material change update logs",
-        "Legal review and sign-off documentation"
-      ]
+        "Legal review and sign-off documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1532,7 +1603,7 @@ const MICA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1541,7 +1612,7 @@ const MICA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All published white papers",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "MiCA-Art6-T2",
@@ -1549,17 +1620,18 @@ const MICA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All material changes in period",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["MiCA Art. 6-15", "MiCA Annex I", "MiCA Art. 51-54 (ARTs)"],
     industryRelevance: ["crypto", "digital_assets", "token_issuers"],
     priority: "high",
-    implementationGuidance: "Develop white paper template covering all Annex I requirements. Establish legal review workflow for white paper publication. Implement change monitoring for timely updates.",
+    implementationGuidance:
+      "Develop white paper template covering all Annex I requirements. Establish legal review workflow for white paper publication. Implement change monitoring for timely updates.",
     controlOwner: "General Counsel",
     frequency: "as_needed",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   },
 
   // Market Abuse Prevention
@@ -1580,8 +1652,8 @@ const MICA_CONTROLS: RCSAEnhancedControl[] = [
         "Insider list maintenance records",
         "Suspicious transaction reports filed",
         "Market abuse training completion records",
-        "Alert investigation documentation"
-      ]
+        "Alert investigation documentation",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1589,7 +1661,7 @@ const MICA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1598,7 +1670,7 @@ const MICA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "20 surveillance alerts",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "MiCA-Art86-T2",
@@ -1606,17 +1678,18 @@ const MICA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Current insider list",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["MiCA Art. 86-92", "MAR (adapted for crypto)", "AMLD6"],
     industryRelevance: ["crypto", "digital_assets", "exchanges", "trading_platforms"],
     priority: "critical",
-    implementationGuidance: "Deploy crypto-native trade surveillance solution with ML-based pattern detection. Implement robust insider list management procedures. Establish direct reporting channel to competent authority.",
+    implementationGuidance:
+      "Deploy crypto-native trade surveillance solution with ML-based pattern detection. Implement robust insider list management procedures. Establish direct reporting channel to competent authority.",
     controlOwner: "Chief Compliance Officer",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   },
 
   // Reserve Asset Requirements
@@ -1637,8 +1710,8 @@ const MICA_CONTROLS: RCSAEnhancedControl[] = [
         "Reserve asset composition reports",
         "Independent attestation reports",
         "Investment policy compliance records",
-        "Real-time reserve monitoring logs"
-      ]
+        "Real-time reserve monitoring logs",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1646,7 +1719,7 @@ const MICA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1655,7 +1728,7 @@ const MICA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All custody relationships",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "MiCA-Art36-T2",
@@ -1663,17 +1736,18 @@ const MICA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Daily reserve composition",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["MiCA Art. 36-39", "MiCA Art. 52 (EMTs)", "EBA RTS on Reserve Assets"],
     industryRelevance: ["crypto", "stablecoins", "digital_assets", "payment_processing"],
     priority: "critical",
-    implementationGuidance: "Engage regulated custodians with crypto-asset expertise. Implement conservative investment policy (high-quality liquid assets). Publish real-time or daily reserve attestation.",
+    implementationGuidance:
+      "Engage regulated custodians with crypto-asset expertise. Implement conservative investment policy (high-quality liquid assets). Publish real-time or daily reserve attestation.",
     controlOwner: "CFO",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   },
 
   // Client Asset Segregation
@@ -1694,8 +1768,8 @@ const MICA_CONTROLS: RCSAEnhancedControl[] = [
         "Multi-signature configuration records",
         "Daily reconciliation reports",
         "Proof of reserves attestation",
-        "Client asset register"
-      ]
+        "Client asset register",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1703,7 +1777,7 @@ const MICA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 5,
       residualLikelihood: 1,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1712,7 +1786,7 @@ const MICA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "observation",
         sampleSize: "All custody wallet addresses",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "MiCA-Art70-T2",
@@ -1720,18 +1794,19 @@ const MICA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "Full client asset reconciliation",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["MiCA Art. 70", "MiCA Art. 75", "EBA Guidelines CASP"],
     industryRelevance: ["crypto", "digital_assets", "exchanges", "custody_providers"],
     priority: "critical",
-    implementationGuidance: "Implement hierarchical deterministic wallet structure for client segregation. Deploy multi-signature with independent key holders. Publish cryptographic proof of reserves.",
+    implementationGuidance:
+      "Implement hierarchical deterministic wallet structure for client segregation. Deploy multi-signature with independent key holders. Publish cryptographic proof of reserves.",
     controlOwner: "Chief Operations Officer",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "optimizing"
-  }
+    maturityLevel: "optimizing",
+  },
 ];
 
 // ============================================================================
@@ -1742,7 +1817,7 @@ export const FINANCIAL_RCSA_CONTROLS: RCSAEnhancedControl[] = [
   ...PCI_DSS_CONTROLS,
   ...SOX_CONTROLS,
   ...DORA_CONTROLS,
-  ...MICA_CONTROLS
+  ...MICA_CONTROLS,
 ];
 
 export const PCI_DSS_4_CONTROLS = PCI_DSS_CONTROLS;

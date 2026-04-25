@@ -14,7 +14,8 @@ const router = Router();
 router.get("/:orgId", async (req, res) => {
   try {
     const { orgId } = req.params;
-    const tasks = await db.select()
+    const tasks = await db
+      .select()
       .from(roadmapTasks)
       .where(eq(roadmapTasks.orgProfileId, orgId))
       .orderBy(roadmapTasks.order);
@@ -33,13 +34,14 @@ router.get("/:orgId", async (req, res) => {
 router.post("/:orgId/generate", async (req, res) => {
   try {
     const { orgId } = req.params;
-    
+
     // In a real environment, we'd verify the user has access to this org
     // For this implementation, we assume the middleware handles org scoping
-    
+
     await complianceRoadmapService.generateRoadmapForOrg(orgId);
-    
-    const tasks = await db.select()
+
+    const tasks = await db
+      .select()
       .from(roadmapTasks)
       .where(eq(roadmapTasks.orgProfileId, orgId))
       .orderBy(roadmapTasks.order);
@@ -47,7 +49,7 @@ router.post("/:orgId/generate", async (req, res) => {
     res.json({
       success: true,
       message: "Roadmap generated successfully",
-      tasks
+      tasks,
     });
   } catch (err) {
     logger.error(`[RoadmapRoute] Failed to generate roadmap`, err);

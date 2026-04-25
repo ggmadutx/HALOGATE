@@ -1,15 +1,15 @@
 # Disciplinary Process for Security Violations
 
-| Field | Detail |
-|---|---|
-| **Document ID** | GOV-017 |
-| **Version** | 1.0 |
-| **Classification** | Internal |
-| **Effective Date** | February 6, 2026 |
-| **Next Review Date** | February 6, 2027 |
-| **Author** | CEO / Founder |
-| **Approver** | CEO / Founder |
-| **Owner** | CEO / Founder |
+| Field                         | Detail                       |
+| ----------------------------- | ---------------------------- |
+| **Document ID**               | GOV-017                      |
+| **Version**                   | 1.0                          |
+| **Classification**            | Internal                     |
+| **Effective Date**            | February 6, 2026             |
+| **Next Review Date**          | February 6, 2027             |
+| **Author**                    | CEO / Founder                |
+| **Approver**                  | CEO / Founder                |
+| **Owner**                     | CEO / Founder                |
 | **ISO 27001:2022 References** | A.6.4 (Disciplinary process) |
 
 ---
@@ -60,54 +60,54 @@ Halogate currently operates with a team of three (3) persons. In this context:
 
 Minor violations are unintentional lapses or first-time non-compliance with security policies where no actual harm or data exposure occurred.
 
-| Example | Description |
-|---|---|
-| Late training completion | Failure to complete mandatory security awareness training within the required timeframe |
-| Unlocked workstation | Leaving a workstation unlocked and unattended in a shared or public space |
-| Weak password (corrected) | Using a password that does not meet complexity requirements, corrected upon notification |
-| Late incident report | Delayed reporting of a minor security observation (no actual incident occurred) |
-| Policy acknowledgment overdue | Failure to acknowledge updated security policies within the required timeframe |
+| Example                        | Description                                                                                             |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| Late training completion       | Failure to complete mandatory security awareness training within the required timeframe                 |
+| Unlocked workstation           | Leaving a workstation unlocked and unattended in a shared or public space                               |
+| Weak password (corrected)      | Using a password that does not meet complexity requirements, corrected upon notification                |
+| Late incident report           | Delayed reporting of a minor security observation (no actual incident occurred)                         |
+| Policy acknowledgment overdue  | Failure to acknowledge updated security policies within the required timeframe                          |
 | Minor acceptable use deviation | Use of Company systems for limited personal purposes outside policy guidelines, with no security impact |
 
 ### 4.2 Major Violations
 
 Major violations involve deliberate or negligent actions that create significant security risk or result in limited harm.
 
-| Example | Description |
-|---|---|
-| Credential sharing | Sharing passwords, API tokens, MFA codes, or access credentials with another person |
-| Bypassing security controls | Intentionally circumventing security controls, such as disabling endpoint protection, bypassing MFA, or using unauthorized VPN services |
-| Unauthorized data access | Accessing customer data, systems, or environments without a legitimate business need or authorization |
-| Unauthorized software installation | Installing unapproved software on Company-managed devices that introduces security risk |
-| Data handling violations | Storing customer data or classified information in unapproved locations (personal email, personal cloud storage, unencrypted media) |
-| Failed to report a known incident | Awareness of a security incident or breach but failure to report it through proper channels |
-| Repeated minor violations | Three or more minor violations within a twelve (12) month period |
+| Example                            | Description                                                                                                                             |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Credential sharing                 | Sharing passwords, API tokens, MFA codes, or access credentials with another person                                                     |
+| Bypassing security controls        | Intentionally circumventing security controls, such as disabling endpoint protection, bypassing MFA, or using unauthorized VPN services |
+| Unauthorized data access           | Accessing customer data, systems, or environments without a legitimate business need or authorization                                   |
+| Unauthorized software installation | Installing unapproved software on Company-managed devices that introduces security risk                                                 |
+| Data handling violations           | Storing customer data or classified information in unapproved locations (personal email, personal cloud storage, unencrypted media)     |
+| Failed to report a known incident  | Awareness of a security incident or breach but failure to report it through proper channels                                             |
+| Repeated minor violations          | Three or more minor violations within a twelve (12) month period                                                                        |
 
 ### 4.3 Critical Violations
 
 Critical violations involve deliberate, malicious, or grossly negligent actions that result in or could result in significant harm to the Company, its customers, or its data.
 
-| Example | Description |
-|---|---|
-| Deliberate data breach | Intentional unauthorized disclosure, exfiltration, or destruction of customer data or Company data |
-| Malicious activity | Introduction of malware, backdoors, or other malicious code into Company systems |
-| Multi-tenant isolation breach | Deliberate circumvention of tenant isolation controls to access another customer's data |
-| Regulatory violation | Actions that directly cause a violation of applicable laws or regulations (GDPR, CCPA, financial regulations) |
-| Theft of intellectual property | Unauthorized copying, transfer, or disclosure of source code, trade secrets, or proprietary methodologies |
-| Sabotage | Intentional damage to Company systems, infrastructure, data, or reputation |
-| Criminal activity | Any criminal activity involving Company systems, data, or resources |
-| Retaliation | Retaliation against an individual who reported a security incident or violation in good faith |
+| Example                        | Description                                                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| Deliberate data breach         | Intentional unauthorized disclosure, exfiltration, or destruction of customer data or Company data            |
+| Malicious activity             | Introduction of malware, backdoors, or other malicious code into Company systems                              |
+| Multi-tenant isolation breach  | Deliberate circumvention of tenant isolation controls to access another customer's data                       |
+| Regulatory violation           | Actions that directly cause a violation of applicable laws or regulations (GDPR, CCPA, financial regulations) |
+| Theft of intellectual property | Unauthorized copying, transfer, or disclosure of source code, trade secrets, or proprietary methodologies     |
+| Sabotage                       | Intentional damage to Company systems, infrastructure, data, or reputation                                    |
+| Criminal activity              | Any criminal activity involving Company systems, data, or resources                                           |
+| Retaliation                    | Retaliation against an individual who reported a security incident or violation in good faith                 |
 
 ## 5. Progressive Discipline Steps
 
 ### 5.1 Discipline Framework
 
-| Step | Action | Applies To | Issued By |
-|---|---|---|---|
-| **Step 1** | Verbal Warning | Minor violations (first occurrence) | CEO / Founder or direct manager |
-| **Step 2** | Written Warning | Minor violations (repeated) or first Major violation | CEO / Founder |
-| **Step 3** | Final Written Warning | Continued Major violations or failure to correct after Written Warning | CEO / Founder |
-| **Step 4** | Termination | Failure to correct after Final Written Warning, or any Critical violation | CEO / Founder |
+| Step       | Action                | Applies To                                                                | Issued By                       |
+| ---------- | --------------------- | ------------------------------------------------------------------------- | ------------------------------- |
+| **Step 1** | Verbal Warning        | Minor violations (first occurrence)                                       | CEO / Founder or direct manager |
+| **Step 2** | Written Warning       | Minor violations (repeated) or first Major violation                      | CEO / Founder                   |
+| **Step 3** | Final Written Warning | Continued Major violations or failure to correct after Written Warning    | CEO / Founder                   |
+| **Step 4** | Termination           | Failure to correct after Final Written Warning, or any Critical violation | CEO / Founder                   |
 
 ### 5.2 Step 1: Verbal Warning
 
@@ -199,11 +199,11 @@ Any individual subject to disciplinary action has the right to appeal the decisi
 
 ### 7.2 Appeal Procedure
 
-| Step | Action | Timeline |
-|---|---|---|
-| 1 | Submit written appeal stating grounds for appeal | Within ten (10) business days of receiving the disciplinary decision |
-| 2 | Appeal reviewed by an independent party (advisory board member, legal counsel, or external HR consultant) | Within fifteen (15) business days of receiving the appeal |
-| 3 | Appeal decision communicated in writing | Within five (5) business days of completing the review |
+| Step | Action                                                                                                    | Timeline                                                             |
+| ---- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| 1    | Submit written appeal stating grounds for appeal                                                          | Within ten (10) business days of receiving the disciplinary decision |
+| 2    | Appeal reviewed by an independent party (advisory board member, legal counsel, or external HR consultant) | Within fifteen (15) business days of receiving the appeal            |
+| 3    | Appeal decision communicated in writing                                                                   | Within five (5) business days of completing the review               |
 
 ### 7.3 Grounds for Appeal
 
@@ -229,15 +229,15 @@ The appeal decision is final.
 
 ### 8.1 Records to Maintain
 
-| Record | Retention Period |
-|---|---|
-| Verbal warning records | Duration of employment + 1 year |
-| Written warning letters | Duration of employment + 3 years |
-| Final written warning letters | Duration of employment + 3 years |
-| Investigation reports | Duration of employment + 5 years |
+| Record                                  | Retention Period                 |
+| --------------------------------------- | -------------------------------- |
+| Verbal warning records                  | Duration of employment + 1 year  |
+| Written warning letters                 | Duration of employment + 3 years |
+| Final written warning letters           | Duration of employment + 3 years |
+| Investigation reports                   | Duration of employment + 5 years |
 | Evidence collected during investigation | Duration of employment + 5 years |
-| Appeal submissions and decisions | Duration of employment + 5 years |
-| Termination documentation | 7 years after termination |
+| Appeal submissions and decisions        | Duration of employment + 5 years |
+| Termination documentation               | 7 years after termination        |
 
 ### 8.2 Documentation Standards
 
@@ -279,23 +279,23 @@ Where a security violation results in a personal data breach or regulatory viola
 
 ## 10. Related Documents
 
-| Document | Reference |
-|---|---|
-| Background Screening Policy | GOV-014 |
-| Employment Security Terms Template | GOV-015 |
-| Confidentiality & NDA Agreement | GOV-016 |
-| Security Onboarding Checklist & Process | GOV-018 |
-| Security Exit/Offboarding Process | GOV-019 |
-| Contractor Security Management Policy | GOV-020 |
-| Insider Threat Program | GOV-021 |
+| Document                                | Reference |
+| --------------------------------------- | --------- |
+| Background Screening Policy             | GOV-014   |
+| Employment Security Terms Template      | GOV-015   |
+| Confidentiality & NDA Agreement         | GOV-016   |
+| Security Onboarding Checklist & Process | GOV-018   |
+| Security Exit/Offboarding Process       | GOV-019   |
+| Contractor Security Management Policy   | GOV-020   |
+| Insider Threat Program                  | GOV-021   |
 
 ---
 
 ## 11. Document Approval
 
-| Role | Name | Signature | Date |
-|---|---|---|---|
-| **Author** | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
+| Role         | Name          | Signature         | Date             |
+| ------------ | ------------- | ----------------- | ---------------- |
+| **Author**   | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
 | **Approver** | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
 
 By signing above, the approver confirms that this disciplinary process has been reviewed, is consistent with applicable employment law, and is approved for implementation across Halogate
@@ -304,6 +304,6 @@ By signing above, the approver confirms that this disciplinary process has been 
 
 ## 12. Version History
 
-| Version | Date | Author | Changes |
-|---|---|---|---|
-| 1.0 | February 6, 2026 | CEO / Founder | Initial process creation |
+| Version | Date             | Author        | Changes                  |
+| ------- | ---------------- | ------------- | ------------------------ |
+| 1.0     | February 6, 2026 | CEO / Founder | Initial process creation |

@@ -6,15 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { 
-  FileText, 
-  Search, 
-  Clock,
-  ArrowRight,
-  Tag,
-  BookOpen,
-  ChevronLeft
-} from "lucide-react";
+import { FileText, Search, Clock, ArrowRight, Tag, BookOpen, ChevronLeft } from "lucide-react";
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
@@ -47,21 +39,21 @@ export function KnowledgeBase() {
     enabled: !!selectedArticle,
   });
 
-  const categories = articles 
-    ? Array.from(new Set(articles.map(a => a.category)))
-    : [];
+  const categories = articles ? Array.from(new Set(articles.map((a) => a.category))) : [];
 
-  const filteredArticles = articles?.filter(article => {
-    const matchesSearch = !searchQuery || 
-      article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      article.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      article.tags?.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
-    const matchesCategory = !selectedCategory || article.category === selectedCategory;
-    return matchesSearch && matchesCategory;
-  }) || [];
+  const filteredArticles =
+    articles?.filter((article) => {
+      const matchesSearch =
+        !searchQuery ||
+        article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        article.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        article.tags?.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase()));
+      const matchesCategory = !selectedCategory || article.category === selectedCategory;
+      return matchesSearch && matchesCategory;
+    }) || [];
 
-  const featuredArticles = filteredArticles.filter(a => a.featured);
-  const regularArticles = filteredArticles.filter(a => !a.featured);
+  const featuredArticles = filteredArticles.filter((a) => a.featured);
+  const regularArticles = filteredArticles.filter((a) => !a.featured);
 
   if (isLoading) {
     return (
@@ -132,7 +124,7 @@ export function KnowledgeBase() {
                 <h4 className="text-sm font-medium mb-2">Related Articles</h4>
                 <div className="space-y-1">
                   {article.relatedArticles.map((slug) => {
-                    const related = articles?.find(a => a.slug === slug);
+                    const related = articles?.find((a) => a.slug === slug);
                     if (!related) return null;
                     return (
                       <button
@@ -192,7 +184,7 @@ export function KnowledgeBase() {
               variant={selectedCategory === category ? "default" : "outline"}
               size="sm"
               onClick={() => setSelectedCategory(category)}
-              data-testid={`button-kb-filter-${category.toLowerCase().replace(/\s+/g, '-')}`}
+              data-testid={`button-kb-filter-${category.toLowerCase().replace(/\s+/g, "-")}`}
             >
               {category}
             </Button>
@@ -210,9 +202,7 @@ export function KnowledgeBase() {
             <div className="space-y-4">
               {featuredArticles.length > 0 && (
                 <div>
-                  <h3 className="text-sm font-medium text-muted-foreground mb-2">
-                    Featured
-                  </h3>
+                  <h3 className="text-sm font-medium text-muted-foreground mb-2">Featured</h3>
                   <div className="space-y-2">
                     {featuredArticles.map((article) => (
                       <ArticleCard
@@ -229,9 +219,7 @@ export function KnowledgeBase() {
               {regularArticles.length > 0 && (
                 <div>
                   {featuredArticles.length > 0 && (
-                    <h3 className="text-sm font-medium text-muted-foreground mb-2">
-                      All Articles
-                    </h3>
+                    <h3 className="text-sm font-medium text-muted-foreground mb-2">All Articles</h3>
                   )}
                   <div className="space-y-2">
                     {regularArticles.map((article) => (
@@ -252,12 +240,12 @@ export function KnowledgeBase() {
   );
 }
 
-function ArticleCard({ 
-  article, 
+function ArticleCard({
+  article,
   onClick,
-  featured = false 
-}: { 
-  article: KnowledgeBaseArticle; 
+  featured = false,
+}: {
+  article: KnowledgeBaseArticle;
   onClick: () => void;
   featured?: boolean;
 }) {
@@ -266,7 +254,7 @@ function ArticleCard({
       onClick={onClick}
       className={cn(
         "w-full p-3 rounded-md border text-left hover-elevate",
-        featured && "bg-primary/5"
+        featured && "bg-primary/5",
       )}
       data-testid={`card-article-${article.id}`}
     >
@@ -275,7 +263,9 @@ function ArticleCard({
           <div className="flex items-center gap-2 flex-wrap mb-1">
             <h4 className="font-medium truncate">{article.title}</h4>
             {featured && (
-              <Badge variant="default" className="text-xs">Featured</Badge>
+              <Badge variant="default" className="text-xs">
+                Featured
+              </Badge>
             )}
           </div>
           <p className="text-sm text-muted-foreground line-clamp-2">
@@ -286,7 +276,9 @@ function ArticleCard({
               <Clock className="w-3 h-3" />
               {article.readingTime} min
             </span>
-            <Badge variant="outline" className="text-xs">{article.category}</Badge>
+            <Badge variant="outline" className="text-xs">
+              {article.category}
+            </Badge>
           </div>
         </div>
         <ArrowRight className="w-4 h-4 flex-shrink-0 text-muted-foreground" />
@@ -300,7 +292,7 @@ export function KnowledgeBaseWidget() {
     queryKey: ["/api/guidance/knowledge-base"],
   });
 
-  const featuredArticles = articles?.filter(a => a.featured).slice(0, 2) || [];
+  const featuredArticles = articles?.filter((a) => a.featured).slice(0, 2) || [];
 
   return (
     <div className="space-y-2" data-testid="widget-knowledge-base">
@@ -313,14 +305,12 @@ export function KnowledgeBaseWidget() {
       ) : (
         featuredArticles.map((article) => (
           <Link key={article.id} href="/guidance-center">
-            <div 
+            <div
               className="p-2 rounded-md border hover-elevate cursor-pointer"
               data-testid={`link-kb-article-${article.id}`}
             >
               <p className="text-sm font-medium">{article.title}</p>
-              <p className="text-xs text-muted-foreground">
-                {article.readingTime} min read
-              </p>
+              <p className="text-xs text-muted-foreground">{article.readingTime} min read</p>
             </div>
           </Link>
         ))

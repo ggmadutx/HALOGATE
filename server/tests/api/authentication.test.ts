@@ -1,8 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { Request, Response, NextFunction, RequestHandler } from 'express';
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import type { Request, Response, NextFunction, RequestHandler } from "express";
 
-import { requireRole, requirePlatformRole, validateBody } from '../../routes/shared/middleware';
-import { z } from 'zod';
+import { requireRole, requirePlatformRole, validateBody } from "../../routes/shared/middleware";
+import { z } from "zod";
 
 function createMockReq(overrides: Record<string, any> = {}): Partial<Request> {
   return {
@@ -17,15 +17,21 @@ function createMockRes(): Partial<Response> & { _status: number; _json: any } {
     _status: 0,
     _json: null,
   };
-  res.status = vi.fn((code: number) => { res._status = code; return res; });
-  res.json = vi.fn((data: any) => { res._json = data; return res; });
+  res.status = vi.fn((code: number) => {
+    res._status = code;
+    return res;
+  });
+  res.json = vi.fn((data: any) => {
+    res._json = data;
+    return res;
+  });
   return res;
 }
 
-describe('Authentication Middleware Tests', () => {
-  describe('requireRole', () => {
-    it('should return 401 when user is not authenticated', () => {
-      const middleware = requireRole('admin');
+describe("Authentication Middleware Tests", () => {
+  describe("requireRole", () => {
+    it("should return 401 when user is not authenticated", () => {
+      const middleware = requireRole("admin");
       const req = createMockReq({ isAuthenticated: vi.fn().mockReturnValue(false) });
       const res = createMockRes();
       const next = vi.fn();
@@ -33,15 +39,15 @@ describe('Authentication Middleware Tests', () => {
       middleware(req as Request, res as unknown as Response, next);
 
       expect(res._status).toBe(401);
-      expect(res._json.message).toContain('Authentication required');
+      expect(res._json.message).toContain("Authentication required");
       expect(next).not.toHaveBeenCalled();
     });
 
-    it('should return 403 when user has wrong role', () => {
-      const middleware = requireRole('admin');
+    it("should return 403 when user has wrong role", () => {
+      const middleware = requireRole("admin");
       const req = createMockReq({
         isAuthenticated: vi.fn().mockReturnValue(true),
-        user: { role: 'viewer' },
+        user: { role: "viewer" },
       });
       const res = createMockRes();
       const next = vi.fn();
@@ -49,15 +55,15 @@ describe('Authentication Middleware Tests', () => {
       middleware(req as Request, res as unknown as Response, next);
 
       expect(res._status).toBe(403);
-      expect(res._json.message).toContain('Insufficient permissions');
+      expect(res._json.message).toContain("Insufficient permissions");
       expect(next).not.toHaveBeenCalled();
     });
 
-    it('should call next when user has correct role', () => {
-      const middleware = requireRole('admin', 'compliance_officer');
+    it("should call next when user has correct role", () => {
+      const middleware = requireRole("admin", "compliance_officer");
       const req = createMockReq({
         isAuthenticated: vi.fn().mockReturnValue(true),
-        user: { role: 'admin' },
+        user: { role: "admin" },
       });
       const res = createMockRes();
       const next = vi.fn();
@@ -68,11 +74,11 @@ describe('Authentication Middleware Tests', () => {
       expect(res._status).toBe(0);
     });
 
-    it('should accept any role from the allowed list', () => {
-      const middleware = requireRole('admin', 'compliance_officer', 'dpo');
+    it("should accept any role from the allowed list", () => {
+      const middleware = requireRole("admin", "compliance_officer", "dpo");
       const req = createMockReq({
         isAuthenticated: vi.fn().mockReturnValue(true),
-        user: { role: 'dpo' },
+        user: { role: "dpo" },
       });
       const res = createMockRes();
       const next = vi.fn();
@@ -82,8 +88,8 @@ describe('Authentication Middleware Tests', () => {
       expect(next).toHaveBeenCalled();
     });
 
-    it('should return 403 when user has no role property', () => {
-      const middleware = requireRole('admin');
+    it("should return 403 when user has no role property", () => {
+      const middleware = requireRole("admin");
       const req = createMockReq({
         isAuthenticated: vi.fn().mockReturnValue(true),
         user: {},
@@ -97,8 +103,8 @@ describe('Authentication Middleware Tests', () => {
     });
   });
 
-  describe('requirePlatformRole', () => {
-    it('should return 401 when not authenticated', () => {
+  describe("requirePlatformRole", () => {
+    it("should return 401 when not authenticated", () => {
       const middleware = requirePlatformRole();
       const req = createMockReq({ isAuthenticated: vi.fn().mockReturnValue(false) });
       const res = createMockRes();
@@ -110,11 +116,11 @@ describe('Authentication Middleware Tests', () => {
       expect(next).not.toHaveBeenCalled();
     });
 
-    it('should return 403 for non-platform roles', () => {
+    it("should return 403 for non-platform roles", () => {
       const middleware = requirePlatformRole();
       const req = createMockReq({
         isAuthenticated: vi.fn().mockReturnValue(true),
-        user: { role: 'admin' },
+        user: { role: "admin" },
       });
       const res = createMockRes();
       const next = vi.fn();
@@ -122,14 +128,14 @@ describe('Authentication Middleware Tests', () => {
       middleware(req as Request, res as unknown as Response, next);
 
       expect(res._status).toBe(403);
-      expect(res._json.message).toContain('Platform role required');
+      expect(res._json.message).toContain("Platform role required");
     });
 
-    it('should allow halogate_admin platform role', () => {
+    it("should allow halogate_admin platform role", () => {
       const middleware = requirePlatformRole();
       const req = createMockReq({
         isAuthenticated: vi.fn().mockReturnValue(true),
-        user: { role: 'halogate_admin' },
+        user: { role: "halogate_admin" },
       });
       const res = createMockRes();
       const next = vi.fn();
@@ -139,11 +145,11 @@ describe('Authentication Middleware Tests', () => {
       expect(next).toHaveBeenCalled();
     });
 
-    it('should reject when specific platform role does not match', () => {
-      const middleware = requirePlatformRole('halogate_admin');
+    it("should reject when specific platform role does not match", () => {
+      const middleware = requirePlatformRole("halogate_admin");
       const req = createMockReq({
         isAuthenticated: vi.fn().mockReturnValue(true),
-        user: { role: 'halogate_staff' },
+        user: { role: "halogate_staff" },
       });
       const res = createMockRes();
       const next = vi.fn();
@@ -154,15 +160,15 @@ describe('Authentication Middleware Tests', () => {
     });
   });
 
-  describe('validateBody', () => {
+  describe("validateBody", () => {
     const testSchema = z.object({
       name: z.string().min(1),
       email: z.string().email(),
     });
 
-    it('should call next for valid body', () => {
+    it("should call next for valid body", () => {
       const middleware = validateBody(testSchema);
-      const req = createMockReq({ body: { name: 'Test', email: 'test@example.com' } });
+      const req = createMockReq({ body: { name: "Test", email: "test@example.com" } });
       const res = createMockRes();
       const next = vi.fn();
 
@@ -171,20 +177,20 @@ describe('Authentication Middleware Tests', () => {
       expect(next).toHaveBeenCalled();
     });
 
-    it('should return 400 for invalid body', () => {
+    it("should return 400 for invalid body", () => {
       const middleware = validateBody(testSchema);
-      const req = createMockReq({ body: { name: '', email: 'invalid' } });
+      const req = createMockReq({ body: { name: "", email: "invalid" } });
       const res = createMockRes();
       const next = vi.fn();
 
       middleware(req as Request, res as unknown as Response, next);
 
       expect(res._status).toBe(400);
-      expect(res._json.message).toContain('Validation error');
+      expect(res._json.message).toContain("Validation error");
       expect(next).not.toHaveBeenCalled();
     });
 
-    it('should return 400 for missing required fields', () => {
+    it("should return 400 for missing required fields", () => {
       const middleware = validateBody(testSchema);
       const req = createMockReq({ body: {} });
       const res = createMockRes();
@@ -195,9 +201,11 @@ describe('Authentication Middleware Tests', () => {
       expect(res._status).toBe(400);
     });
 
-    it('should strip unknown fields from body', () => {
+    it("should strip unknown fields from body", () => {
       const middleware = validateBody(testSchema);
-      const req = createMockReq({ body: { name: 'Test', email: 'test@example.com', extra: 'field' } });
+      const req = createMockReq({
+        body: { name: "Test", email: "test@example.com", extra: "field" },
+      });
       const res = createMockRes();
       const next = vi.fn();
 

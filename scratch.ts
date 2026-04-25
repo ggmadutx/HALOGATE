@@ -1,5 +1,5 @@
-import { db } from './server/db';
-import { getDsarRequests, getDsarRequest } from './server/storage/dsarStorage';
+import { db } from "./server/db";
+import { getDsarRequests, getDsarRequest } from "./server/storage/dsarStorage";
 
 async function run() {
   console.log("Fetching all DSARs...");
@@ -7,4 +7,6 @@ async function run() {
   console.log("All DSARs count:", dsars.length);
 }
 
-run().catch(console.error).finally(() => process.exit(0));
+run()
+  .catch(console.error)
+  .finally(() => process.exit(0));

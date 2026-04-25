@@ -55,10 +55,10 @@ interface ActionCandidate {
   category: PriorityAction["category"];
   metadata?: PriorityAction["metadata"];
   // Scoring factors
-  urgency: number;        // 0-100
-  impact: number;         // 0-100
-  effort: number;         // 0-100
-  roleRelevance: number;  // 0-100
+  urgency: number; // 0-100
+  impact: number; // 0-100
+  effort: number; // 0-100
+  roleRelevance: number; // 0-100
 }
 
 interface PriorityCalculation {
@@ -78,14 +78,14 @@ class PriorityActionService {
     const candidates: ActionCandidate[] = [];
 
     // Gather action candidates from all sources
-    candidates.push(...await this.getDSARActions(orgId));
-    candidates.push(...await this.getPolicyActions(orgId));
-    candidates.push(...await this.getControlActions(orgId));
-    candidates.push(...await this.getAuditActions(orgId));
-    candidates.push(...await this.getTrainingActions(orgId));
+    candidates.push(...(await this.getDSARActions(orgId)));
+    candidates.push(...(await this.getPolicyActions(orgId)));
+    candidates.push(...(await this.getControlActions(orgId)));
+    candidates.push(...(await this.getAuditActions(orgId)));
+    candidates.push(...(await this.getTrainingActions(orgId)));
 
     // Calculate priority for each candidate
-    const scoredActions = candidates.map(candidate => {
+    const scoredActions = candidates.map((candidate) => {
       const priority = this.calculatePriority(candidate, user);
       return {
         candidate,
@@ -97,25 +97,23 @@ class PriorityActionService {
     scoredActions.sort((a, b) => b.priority.finalScore - a.priority.finalScore);
 
     // Convert to PriorityAction format (top 10)
-    const actions: PriorityAction[] = scoredActions
-      .slice(0, 10)
-      .map(({ candidate, priority }) => ({
-        id: `${candidate.type}-${Date.now()}-${crypto.randomUUID()}`,
-        title: candidate.title,
-        description: candidate.description,
-        priority: priority.level,
-        dueDate: candidate.dueDate ? this.formatDueDate(candidate.dueDate) : undefined,
-        url: candidate.url,
-        icon: this.getIconForCategory(candidate.category),
-        category: candidate.category,
-        metadata: candidate.metadata,
-      }));
+    const actions: PriorityAction[] = scoredActions.slice(0, 10).map(({ candidate, priority }) => ({
+      id: `${candidate.type}-${Date.now()}-${crypto.randomUUID()}`,
+      title: candidate.title,
+      description: candidate.description,
+      priority: priority.level,
+      dueDate: candidate.dueDate ? this.formatDueDate(candidate.dueDate) : undefined,
+      url: candidate.url,
+      icon: this.getIconForCategory(candidate.category),
+      category: candidate.category,
+      metadata: candidate.metadata,
+    }));
 
     // Calculate summary
     const summary = {
-      critical: actions.filter(a => a.priority === "critical").length,
-      warning: actions.filter(a => a.priority === "warning").length,
-      info: actions.filter(a => a.priority === "info").length,
+      critical: actions.filter((a) => a.priority === "critical").length,
+      warning: actions.filter((a) => a.priority === "warning").length,
+      info: actions.filter((a) => a.priority === "info").length,
     };
 
     return {
@@ -131,8 +129,8 @@ class PriorityActionService {
   calculatePriority(candidate: ActionCandidate, user: User): PriorityCalculation {
     const weights = {
       urgency: 0.35,
-      impact: 0.30,
-      effort: 0.20,
+      impact: 0.3,
+      effort: 0.2,
       roleRelevance: 0.15,
     };
 
@@ -141,10 +139,10 @@ class PriorityActionService {
 
     // Calculate weighted final score
     const finalScore =
-      (candidate.urgency * weights.urgency) +
-      (candidate.impact * weights.impact) +
-      (candidate.effort * weights.effort) +
-      (roleRelevance * weights.roleRelevance);
+      candidate.urgency * weights.urgency +
+      candidate.impact * weights.impact +
+      candidate.effort * weights.effort +
+      roleRelevance * weights.roleRelevance;
 
     // Determine priority level
     let level: "critical" | "warning" | "info";
@@ -237,7 +235,7 @@ class PriorityActionService {
       const orgDsars = await db.query.dsarRequests.findMany();
 
       // Find overdue DSARs
-      const overdueDsars = orgDsars.filter(d => {
+      const overdueDsars = orgDsars.filter((d) => {
         if (!d.deadline || d.status === "completed") return false;
         return new Date(d.deadline) < new Date();
       });
@@ -245,21 +243,21 @@ class PriorityActionService {
       if (overdueDsars.length > 0) {
         actions.push({
           type: "dsar-overdue",
-          title: `${overdueDsars.length} DSAR${overdueDsars.length > 1 ? 's' : ''} overdue`,
+          title: `${overdueDsars.length} DSAR${overdueDsars.length > 1 ? "s" : ""} overdue`,
           description: "Data subject requests past 30-day deadline",
           dueDate: undefined,
           url: "/dsar?filter=overdue",
           category: "Rights",
           metadata: { count: overdueDsars.length },
-          urgency: 100,  // Overdue = maximum urgency
-          impact: 90,    // GDPR compliance risk
-          effort: 60,    // Moderate effort to resolve
+          urgency: 100, // Overdue = maximum urgency
+          impact: 90, // GDPR compliance risk
+          effort: 60, // Moderate effort to resolve
           roleRelevance: 100,
         });
       }
 
       // Find DSARs approaching deadline (within 7 days)
-      const approachingDsars = orgDsars.filter(d => {
+      const approachingDsars = orgDsars.filter((d) => {
         if (!d.deadline || d.status === "completed") return false;
         const deadline = new Date(d.deadline);
         const now = new Date();
@@ -269,12 +267,12 @@ class PriorityActionService {
 
       if (approachingDsars.length > 0) {
         const nearestDeadline = approachingDsars
-          .map(d => new Date(d.deadline!))
+          .map((d) => new Date(d.deadline!))
           .sort((a, b) => a.getTime() - b.getTime())[0];
 
         actions.push({
           type: "dsar-approaching",
-          title: `${approachingDsars.length} DSAR${approachingDsars.length > 1 ? 's' : ''} due soon`,
+          title: `${approachingDsars.length} DSAR${approachingDsars.length > 1 ? "s" : ""} due soon`,
           description: "Requests approaching 30-day deadline",
           dueDate: nearestDeadline,
           url: "/dsar?filter=active",
@@ -304,7 +302,7 @@ class PriorityActionService {
       const orgPolicies = await db.query.policies.findMany();
 
       // Find policies pending review
-      const pendingReview = orgPolicies.filter(p => {
+      const pendingReview = orgPolicies.filter((p) => {
         if (!p.nextReviewDate || p.status !== "published") return false;
         const reviewDate = new Date(p.nextReviewDate);
         const now = new Date();
@@ -314,14 +312,14 @@ class PriorityActionService {
 
       if (pendingReview.length > 0) {
         const nearestReview = pendingReview
-          .map(p => new Date(p.nextReviewDate!))
+          .map((p) => new Date(p.nextReviewDate!))
           .sort((a, b) => a.getTime() - b.getTime())[0];
 
         const isOverdue = nearestReview < new Date();
 
         actions.push({
           type: "policy-review",
-          title: `${pendingReview.length} polic${pendingReview.length === 1 ? 'y' : 'ies'} pending review`,
+          title: `${pendingReview.length} polic${pendingReview.length === 1 ? "y" : "ies"} pending review`,
           description: isOverdue ? "Annual review cycle overdue" : "Annual review cycle due",
           dueDate: nearestReview,
           url: "/policy-workspace?filter=pending",
@@ -350,7 +348,7 @@ class PriorityActionService {
       const scores = await complianceScoringService.getAllComplianceScores(orgId);
 
       // Identify frameworks with critical gaps
-      const criticalGaps = scores.frameworks.filter(f => f.score.score < 70);
+      const criticalGaps = scores.frameworks.filter((f) => f.score.score < 70);
 
       for (const framework of criticalGaps) {
         const gapCount = framework.score.riskFactors.length;
@@ -358,7 +356,7 @@ class PriorityActionService {
         if (gapCount > 0) {
           actions.push({
             type: "control-gap",
-            title: `${gapCount} control${gapCount > 1 ? 's' : ''} need attention`,
+            title: `${gapCount} control${gapCount > 1 ? "s" : ""} need attention`,
             description: `${framework.frameworkName} framework gaps detected`,
             url: "/enterprise-controls?status=gap",
             category: "Controls",
@@ -387,33 +385,34 @@ class PriorityActionService {
       // Sprint 2.2: Query audit findings from audit log
       // Check for open/unresolved audit findings
       const auditFindings = await db.query.auditLogs.findMany({
-        where: (auditLog, { and, eq, like, or }) => and(
-          eq(auditLog.entityType, 'audit_finding'),
-          or(
-            like(auditLog.action, '%FINDING_CREATED%'),
-            like(auditLog.action, '%FINDING_IDENTIFIED%')
-          )
-        ),
+        where: (auditLog, { and, eq, like, or }) =>
+          and(
+            eq(auditLog.entityType, "audit_finding"),
+            or(
+              like(auditLog.action, "%FINDING_CREATED%"),
+              like(auditLog.action, "%FINDING_IDENTIFIED%"),
+            ),
+          ),
         orderBy: (auditLog, { desc }) => [desc(auditLog.createdAt)],
-        limit: 50
+        limit: 50,
       });
 
       // Count unresolved findings (those without corresponding resolution entries)
-      const unresolvedFindings = auditFindings.filter(finding => {
+      const unresolvedFindings = auditFindings.filter((finding) => {
         const details = finding.details as any;
-        return !details?.resolved && !details?.status?.includes('closed');
+        return !details?.resolved && !details?.status?.includes("closed");
       });
 
       if (unresolvedFindings.length > 0) {
-        const criticalFindings = unresolvedFindings.filter(f => {
+        const criticalFindings = unresolvedFindings.filter((f) => {
           const details = f.details as any;
-          return details?.severity === 'critical' || details?.severity === 'high';
+          return details?.severity === "critical" || details?.severity === "high";
         });
 
         if (criticalFindings.length > 0) {
           actions.push({
             type: "audit-findings",
-            title: `${criticalFindings.length} critical audit finding${criticalFindings.length > 1 ? 's' : ''}`,
+            title: `${criticalFindings.length} critical audit finding${criticalFindings.length > 1 ? "s" : ""}`,
             description: "High-priority audit findings require remediation",
             url: "/audit-readiness?filter=findings",
             category: "Audit",
@@ -462,11 +461,12 @@ class PriorityActionService {
 
       // Check for upcoming regulatory audits from calendar
       const upcomingAudits = await db.query.auditLogs.findMany({
-        where: (auditLog, { and, eq, gte, like }) => and(
-          like(auditLog.action, '%AUDIT_SCHEDULED%'),
-          gte(auditLog.createdAt, new Date(Date.now() - 90 * 24 * 60 * 60 * 1000)) // Last 90 days
-        ),
-        limit: 10
+        where: (auditLog, { and, eq, gte, like }) =>
+          and(
+            like(auditLog.action, "%AUDIT_SCHEDULED%"),
+            gte(auditLog.createdAt, new Date(Date.now() - 90 * 24 * 60 * 60 * 1000)), // Last 90 days
+          ),
+        limit: 10,
       });
 
       if (upcomingAudits.length > 0) {
@@ -511,35 +511,32 @@ class PriorityActionService {
       // Sprint 2.2: Query training completion data from audit log
       // Check for training assignments and completion rates
       const trainingEvents = await db.query.auditLogs.findMany({
-        where: (auditLog, { and, like, or, gte }) => and(
-          or(
-            like(auditLog.action, '%TRAINING%'),
-            like(auditLog.entityType, '%training%')
+        where: (auditLog, { and, like, or, gte }) =>
+          and(
+            or(like(auditLog.action, "%TRAINING%"), like(auditLog.entityType, "%training%")),
+            gte(auditLog.createdAt, new Date(Date.now() - 180 * 24 * 60 * 60 * 1000)), // Last 180 days
           ),
-          gte(auditLog.createdAt, new Date(Date.now() - 180 * 24 * 60 * 60 * 1000)) // Last 180 days
-        ),
         orderBy: (auditLog, { desc }) => [desc(auditLog.createdAt)],
-        limit: 100
+        limit: 100,
       });
 
       // Identify incomplete training assignments
-      const assignments = trainingEvents.filter(e =>
-        e.action.includes('ASSIGNED') || e.action.includes('REQUIRED')
+      const assignments = trainingEvents.filter(
+        (e) => e.action.includes("ASSIGNED") || e.action.includes("REQUIRED"),
       );
 
-      const completions = trainingEvents.filter(e =>
-        e.action.includes('COMPLETED') || e.action.includes('FINISHED')
+      const completions = trainingEvents.filter(
+        (e) => e.action.includes("COMPLETED") || e.action.includes("FINISHED"),
       );
 
       // Calculate completion rate
       const assignmentCount = assignments.length;
       const completionCount = completions.length;
-      const completionRate = assignmentCount > 0
-        ? Math.round((completionCount / assignmentCount) * 100)
-        : 100;
+      const completionRate =
+        assignmentCount > 0 ? Math.round((completionCount / assignmentCount) * 100) : 100;
 
       // Check for overdue training (assignments > 90 days old without completion)
-      const overdueAssignments = assignments.filter(assignment => {
+      const overdueAssignments = assignments.filter((assignment) => {
         const assignedDate = assignment.createdAt;
         const daysAgo = (Date.now() - assignedDate.getTime()) / (1000 * 60 * 60 * 24);
 
@@ -550,10 +547,9 @@ class PriorityActionService {
         const userId = assignmentDetails?.userId || assignment.userId;
         const courseId = assignmentDetails?.courseId;
 
-        const hasCompletion = completions.some(completion => {
+        const hasCompletion = completions.some((completion) => {
           const completionDetails = completion.details as any;
-          return completionDetails?.userId === userId &&
-                 completionDetails?.courseId === courseId;
+          return completionDetails?.userId === userId && completionDetails?.courseId === courseId;
         });
 
         return !hasCompletion;
@@ -562,7 +558,7 @@ class PriorityActionService {
       if (overdueAssignments.length > 0) {
         actions.push({
           type: "training-overdue",
-          title: `${overdueAssignments.length} overdue training assignment${overdueAssignments.length > 1 ? 's' : ''}`,
+          title: `${overdueAssignments.length} overdue training assignment${overdueAssignments.length > 1 ? "s" : ""}`,
           description: "Staff training assignments past due date",
           url: "/training?filter=overdue",
           category: "Training",
@@ -584,7 +580,7 @@ class PriorityActionService {
           category: "Training",
           metadata: {
             count: assignmentCount - completionCount,
-            completionPercent: completionRate
+            completionPercent: completionRate,
           },
           urgency: 65,
           impact: 60,
@@ -594,28 +590,32 @@ class PriorityActionService {
       }
 
       // Check for mandatory compliance training requirements
-      const complianceTraining = trainingEvents.filter(e => {
+      const complianceTraining = trainingEvents.filter((e) => {
         const details = e.details as any;
-        return details?.mandatory ||
-               details?.type?.toLowerCase().includes('compliance') ||
-               details?.type?.toLowerCase().includes('gdpr') ||
-               details?.type?.toLowerCase().includes('security');
+        return (
+          details?.mandatory ||
+          details?.type?.toLowerCase().includes("compliance") ||
+          details?.type?.toLowerCase().includes("gdpr") ||
+          details?.type?.toLowerCase().includes("security")
+        );
       });
 
-      const incompleteCompliance = complianceTraining.filter(e =>
-        e.action.includes('ASSIGNED') &&
-        !completions.some(c => {
-          const eDetails = e.details as any;
-          const cDetails = c.details as any;
-          return cDetails?.userId === eDetails?.userId &&
-                 cDetails?.courseId === eDetails?.courseId;
-        })
+      const incompleteCompliance = complianceTraining.filter(
+        (e) =>
+          e.action.includes("ASSIGNED") &&
+          !completions.some((c) => {
+            const eDetails = e.details as any;
+            const cDetails = c.details as any;
+            return (
+              cDetails?.userId === eDetails?.userId && cDetails?.courseId === eDetails?.courseId
+            );
+          }),
       );
 
       if (incompleteCompliance.length > 0) {
         actions.push({
           type: "training-compliance",
-          title: `${incompleteCompliance.length} mandatory compliance training${incompleteCompliance.length > 1 ? 's' : ''} pending`,
+          title: `${incompleteCompliance.length} mandatory compliance training${incompleteCompliance.length > 1 ? "s" : ""} pending`,
           description: "Required compliance training not completed",
           url: "/training?filter=compliance&status=pending",
           category: "Training",
@@ -628,7 +628,7 @@ class PriorityActionService {
       }
 
       // Check for expiring certifications (training completed > 11 months ago)
-      const expiringCertifications = completions.filter(completion => {
+      const expiringCertifications = completions.filter((completion) => {
         const completionDate = completion.createdAt;
         const monthsAgo = (Date.now() - completionDate.getTime()) / (1000 * 60 * 60 * 24 * 30);
         return monthsAgo >= 11 && monthsAgo < 13; // Between 11-13 months (renewal due)
@@ -637,7 +637,7 @@ class PriorityActionService {
       if (expiringCertifications.length > 0) {
         actions.push({
           type: "training-renewal",
-          title: `${expiringCertifications.length} certification${expiringCertifications.length > 1 ? 's' : ''} expiring soon`,
+          title: `${expiringCertifications.length} certification${expiringCertifications.length > 1 ? "s" : ""} expiring soon`,
           description: "Annual training renewal required",
           url: "/training?filter=expiring",
           category: "Training",

@@ -49,15 +49,21 @@ interface AIActionQueueProps {
   showHeader?: boolean;
 }
 
-const statusConfig: Record<ActionStatus, { icon: typeof CheckCircle; label: string; color: string }> = {
+const statusConfig: Record<
+  ActionStatus,
+  { icon: typeof CheckCircle; label: string; color: string }
+> = {
   "auto-handled": { icon: CheckCircle, label: "Auto-Handled", color: "text-green-500" },
   "needs-input": { icon: AlertTriangle, label: "Needs Input", color: "text-amber-500" },
   "insight-ready": { icon: Lightbulb, label: "Insight Ready", color: "text-blue-500" },
-  "pending": { icon: Clock, label: "Pending", color: "text-muted-foreground" },
-  "failed": { icon: AlertTriangle, label: "Failed", color: "text-destructive" },
+  pending: { icon: Clock, label: "Pending", color: "text-muted-foreground" },
+  failed: { icon: AlertTriangle, label: "Failed", color: "text-destructive" },
 };
 
-const priorityBadgeVariant: Record<ActionPriority, "destructive" | "default" | "secondary" | "outline"> = {
+const priorityBadgeVariant: Record<
+  ActionPriority,
+  "destructive" | "default" | "secondary" | "outline"
+> = {
   critical: "destructive",
   high: "destructive",
   medium: "default",
@@ -72,7 +78,6 @@ const categoryIcons: Record<string, typeof Shield> = {
   agent: Bot,
   workflow: Zap,
 };
-
 
 interface AlertItem {
   id?: string;
@@ -120,13 +125,12 @@ interface AutomationSummaryData {
   overdueTasksCount?: number;
 }
 
-
 function buildQueueItems(
   rawAlerts: unknown,
   rawSummary: unknown,
   rawHealth: unknown,
   rawImpact: unknown,
-  rawWorkflows: unknown
+  rawWorkflows: unknown,
 ): QueueItem[] {
   const items: QueueItem[] = [];
 
@@ -143,7 +147,11 @@ function buildQueueItems(
         id: `alert-${alert.id || `idx-${items.length}`}`,
         title: alert.title || alert.message || "Agent Alert",
         description: alert.description || alert.details || "",
-        status: alert.resolved ? "auto-handled" : alert.severity === "critical" ? "needs-input" : "pending",
+        status: alert.resolved
+          ? "auto-handled"
+          : alert.severity === "critical"
+            ? "needs-input"
+            : "pending",
         priority: alert.severity || "medium",
         category: alert.category || "agent",
         source: "agent",
@@ -161,7 +169,8 @@ function buildQueueItems(
         title: ha.title || ha.alertType || "Health Alert",
         description: ha.message || ha.description || "",
         status: ha.acknowledged ? "auto-handled" : "needs-input",
-        priority: ha.severity === "critical" ? "critical" : ha.severity === "warning" ? "high" : "medium",
+        priority:
+          ha.severity === "critical" ? "critical" : ha.severity === "warning" ? "high" : "medium",
         category: "compliance",
         source: "automation",
         timestamp: ha.createdAt || new Date().toISOString(),
@@ -191,11 +200,15 @@ function buildQueueItems(
   if (workflows && Array.isArray(workflows)) {
     for (const wf of workflows.slice(0, 10)) {
       const steps = wf.stepExecutions || [];
-      const completedSteps = steps.filter(s => s.status === "completed").length;
-      const wfStatus: ActionStatus = wf.status === "completed" ? "auto-handled"
-        : wf.status === "failed" ? "failed"
-        : wf.status === "in_progress" ? "pending"
-        : "pending";
+      const completedSteps = steps.filter((s) => s.status === "completed").length;
+      const wfStatus: ActionStatus =
+        wf.status === "completed"
+          ? "auto-handled"
+          : wf.status === "failed"
+            ? "failed"
+            : wf.status === "in_progress"
+              ? "pending"
+              : "pending";
       items.push({
         id: `wf-${wf.id}`,
         title: `Workflow: ${wf.name || "Unnamed"}`,
@@ -244,7 +257,13 @@ function buildQueueItems(
 
   items.sort((a, b) => {
     const priorityOrder = { critical: 0, high: 1, medium: 2, low: 3 };
-    const statusOrder: Record<ActionStatus, number> = { "needs-input": 0, "failed": 1, "insight-ready": 2, "pending": 3, "auto-handled": 4 };
+    const statusOrder: Record<ActionStatus, number> = {
+      "needs-input": 0,
+      failed: 1,
+      "insight-ready": 2,
+      pending: 3,
+      "auto-handled": 4,
+    };
     const pDiff = priorityOrder[a.priority] - priorityOrder[b.priority];
     if (pDiff !== 0) return pDiff;
     return statusOrder[a.status] - statusOrder[b.status];
@@ -256,21 +275,31 @@ function buildQueueItems(
 export function AIActionQueue({ className, maxItems = 20, showHeader = true }: AIActionQueueProps) {
   const { toast } = useToast();
   const [, navigate] = useLocation();
-  const [filter, setFilter] = useState<"all" | "needs-input" | "auto-handled" | "insight-ready">("all");
+  const [filter, setFilter] = useState<"all" | "needs-input" | "auto-handled" | "insight-ready">(
+    "all",
+  );
 
-  const { data: alertsRaw, isLoading: alertsLoading } = useQuery<ApiEnvelope<AlertItem[]> | AlertItem[]>({
+  const { data: alertsRaw, isLoading: alertsLoading } = useQuery<
+    ApiEnvelope<AlertItem[]> | AlertItem[]
+  >({
     queryKey: ["/api/agents/alerts/all"],
   });
 
-  const { data: summaryRaw, isLoading: summaryLoading } = useQuery<ApiEnvelope<AutomationSummaryData> | AutomationSummaryData>({
+  const { data: summaryRaw, isLoading: summaryLoading } = useQuery<
+    ApiEnvelope<AutomationSummaryData> | AutomationSummaryData
+  >({
     queryKey: ["/api/automation/summary"],
   });
 
-  const { data: healthRaw, isLoading: healthLoading } = useQuery<ApiEnvelope<HealthAlertItem[]> | HealthAlertItem[]>({
+  const { data: healthRaw, isLoading: healthLoading } = useQuery<
+    ApiEnvelope<HealthAlertItem[]> | HealthAlertItem[]
+  >({
     queryKey: ["/api/automation/health-alerts"],
   });
 
-  const { data: impactRaw, isLoading: impactLoading } = useQuery<ApiEnvelope<ImpactSummaryData> | ImpactSummaryData>({
+  const { data: impactRaw, isLoading: impactLoading } = useQuery<
+    ApiEnvelope<ImpactSummaryData> | ImpactSummaryData
+  >({
     queryKey: ["/api/automation/impact-summary"],
   });
 
@@ -278,11 +307,12 @@ export function AIActionQueue({ className, maxItems = 20, showHeader = true }: A
     queryKey: ["/api/workflows/instances"],
   });
 
-  const isLoading = alertsLoading || summaryLoading || healthLoading || impactLoading || workflowsLoading;
+  const isLoading =
+    alertsLoading || summaryLoading || healthLoading || impactLoading || workflowsLoading;
 
   const queueItems = useMemo(
     () => buildQueueItems(alertsRaw, summaryRaw, healthRaw, impactRaw, workflowsRaw),
-    [alertsRaw, summaryRaw, healthRaw, impactRaw, workflowsRaw]
+    [alertsRaw, summaryRaw, healthRaw, impactRaw, workflowsRaw],
   );
 
   const filteredItems = useMemo(() => {
@@ -293,12 +323,15 @@ export function AIActionQueue({ className, maxItems = 20, showHeader = true }: A
     return items.slice(0, maxItems);
   }, [queueItems, filter, maxItems]);
 
-  const counts = useMemo(() => ({
-    all: queueItems.length,
-    "needs-input": queueItems.filter((i) => i.status === "needs-input").length,
-    "auto-handled": queueItems.filter((i) => i.status === "auto-handled").length,
-    "insight-ready": queueItems.filter((i) => i.status === "insight-ready").length,
-  }), [queueItems]);
+  const counts = useMemo(
+    () => ({
+      all: queueItems.length,
+      "needs-input": queueItems.filter((i) => i.status === "needs-input").length,
+      "auto-handled": queueItems.filter((i) => i.status === "auto-handled").length,
+      "insight-ready": queueItems.filter((i) => i.status === "insight-ready").length,
+    }),
+    [queueItems],
+  );
 
   const executeMutation = useMutation({
     mutationFn: async ({ actionType, targetId }: { actionType: string; targetId: string }) => {
@@ -360,7 +393,11 @@ export function AIActionQueue({ className, maxItems = 20, showHeader = true }: A
             <TabsTrigger value="needs-input" className="text-xs" data-testid="filter-needs-input">
               Needs Input ({counts["needs-input"]})
             </TabsTrigger>
-            <TabsTrigger value="insight-ready" className="text-xs" data-testid="filter-insight-ready">
+            <TabsTrigger
+              value="insight-ready"
+              className="text-xs"
+              data-testid="filter-insight-ready"
+            >
               Insights ({counts["insight-ready"]})
             </TabsTrigger>
             <TabsTrigger value="auto-handled" className="text-xs" data-testid="filter-auto-handled">
@@ -374,7 +411,9 @@ export function AIActionQueue({ className, maxItems = 20, showHeader = true }: A
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <CheckCircle className="h-10 w-10 text-green-500 mb-3" />
               <p className="text-sm font-medium">All clear</p>
-              <p className="text-xs text-muted-foreground mt-1">No items require your attention right now</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                No items require your attention right now
+              </p>
             </div>
           ) : (
             <div className="space-y-2">
@@ -388,7 +427,7 @@ export function AIActionQueue({ className, maxItems = 20, showHeader = true }: A
                     className={cn(
                       "flex items-start gap-3 p-3 rounded-lg border transition-colors hover:bg-accent/50",
                       item.status === "needs-input" && "border-amber-500/30 bg-amber-500/5",
-                      item.status === "failed" && "border-destructive/30 bg-destructive/5"
+                      item.status === "failed" && "border-destructive/30 bg-destructive/5",
                     )}
                     data-testid={`queue-item-${item.id}`}
                   >
@@ -397,7 +436,10 @@ export function AIActionQueue({ className, maxItems = 20, showHeader = true }: A
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <Badge variant={priorityBadgeVariant[item.priority]} className="text-[10px] px-1.5 py-0">
+                        <Badge
+                          variant={priorityBadgeVariant[item.priority]}
+                          className="text-[10px] px-1.5 py-0"
+                        >
                           {item.priority}
                         </Badge>
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
@@ -405,8 +447,15 @@ export function AIActionQueue({ className, maxItems = 20, showHeader = true }: A
                           {item.source}
                         </span>
                       </div>
-                      <p className="text-sm font-medium mt-1 truncate" data-testid={`queue-title-${item.id}`}>{item.title}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{item.description}</p>
+                      <p
+                        className="text-sm font-medium mt-1 truncate"
+                        data-testid={`queue-title-${item.id}`}
+                      >
+                        {item.title}
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
+                        {item.description}
+                      </p>
                       <div className="flex items-center gap-2 mt-2">
                         {item.actionLabel && item.status !== "auto-handled" && (
                           <Button
@@ -417,7 +466,10 @@ export function AIActionQueue({ className, maxItems = 20, showHeader = true }: A
                               if (item.actionUrl) {
                                 navigate(item.actionUrl);
                               } else {
-                                executeMutation.mutate({ actionType: "create_task", targetId: item.id });
+                                executeMutation.mutate({
+                                  actionType: "create_task",
+                                  targetId: item.id,
+                                });
                               }
                             }}
                             disabled={executeMutation.isPending}

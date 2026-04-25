@@ -1,10 +1,6 @@
-
 import { Request, Response, Express } from "express";
 import { db } from "../db";
-import { 
-  remediationPlans, 
-  remediationTasks 
-} from "@shared/schema";
+import { remediationPlans, remediationTasks } from "@shared/schema";
 import { eq, and, desc } from "drizzle-orm";
 import { isAuthenticated, requireRole, type AuthenticatedRequest } from "./shared/middleware";
 import { logger } from "../logger";
@@ -32,7 +28,8 @@ export function registerRemediationRoutes(app: Express): void {
         const orgProfileId = authReq.user?.orgProfileId;
         if (!orgProfileId) return res.status(403).json({ error: "Org context required" });
 
-        const plans = await db.select()
+        const plans = await db
+          .select()
           .from(remediationPlans)
           .where(eq(remediationPlans.orgProfileId, orgProfileId))
           .orderBy(desc(remediationPlans.createdAt));
@@ -42,7 +39,7 @@ export function registerRemediationRoutes(app: Express): void {
         logger.error("[RemediationRoutes] Fetch plans failed:", error);
         res.status(500).json({ error: "Internal server error" });
       }
-    }
+    },
   );
 
   /**
@@ -59,34 +56,39 @@ export function registerRemediationRoutes(app: Express): void {
         const orgProfileId = authReq.user?.orgProfileId;
         const planId = req.params.id;
 
-        const [plan] = await db.select()
+        const [plan] = await db
+          .select()
           .from(remediationPlans)
-          .where(and(
-            eq(remediationPlans.id, planId),
-            eq(remediationPlans.orgProfileId, orgProfileId)
-          ))
+          .where(
+            and(eq(remediationPlans.id, planId), eq(remediationPlans.orgProfileId, orgProfileId)),
+          )
           .limit(1);
 
         if (!plan) return res.status(404).json({ error: "Plan not found" });
 
-        await db.update(remediationPlans)
+        await db
+          .update(remediationPlans)
           .set({ status: "active", updatedAt: new Date() })
           .where(eq(remediationPlans.id, planId));
 
         // Emit Activation Event
-        await crossPortalEventService.publishEvent("agent.remediation.activated", {
-          orgProfileId,
-          planId: plan.id,
-          title: plan.title,
-          sourceControl: plan.sourceControlId
-        }, { sourceUserId: authReq.user.id });
+        await crossPortalEventService.publishEvent(
+          "agent.remediation.activated",
+          {
+            orgProfileId,
+            planId: plan.id,
+            title: plan.title,
+            sourceControl: plan.sourceControlId,
+          },
+          { sourceUserId: authReq.user.id },
+        );
 
         res.json({ success: true, status: "active" });
       } catch (error) {
         logger.error("[RemediationRoutes] Approve plan failed:", error);
         res.status(500).json({ error: "Internal server error" });
       }
-    }
+    },
   );
 
   /**
@@ -103,34 +105,39 @@ export function registerRemediationRoutes(app: Express): void {
         const orgProfileId = authReq.user?.orgProfileId;
         const planId = req.params.id;
 
-        const [plan] = await db.select()
+        const [plan] = await db
+          .select()
           .from(remediationPlans)
-          .where(and(
-            eq(remediationPlans.id, planId),
-            eq(remediationPlans.orgProfileId, orgProfileId)
-          ))
+          .where(
+            and(eq(remediationPlans.id, planId), eq(remediationPlans.orgProfileId, orgProfileId)),
+          )
           .limit(1);
 
         if (!plan) return res.status(404).json({ error: "Plan not found" });
 
-        await db.update(remediationPlans)
+        await db
+          .update(remediationPlans)
           .set({ status: "completed", updatedAt: new Date() })
           .where(eq(remediationPlans.id, planId));
 
         // Emit Completion Event
-        await crossPortalEventService.publishEvent("agent.remediation.completed", {
-          orgProfileId,
-          planId: plan.id,
-          title: plan.title,
-          sourceControl: plan.sourceControlId
-        }, { sourceUserId: (req as any).user.id });
+        await crossPortalEventService.publishEvent(
+          "agent.remediation.completed",
+          {
+            orgProfileId,
+            planId: plan.id,
+            title: plan.title,
+            sourceControl: plan.sourceControlId,
+          },
+          { sourceUserId: (req as any).user.id },
+        );
 
         res.json({ success: true, status: "completed" });
       } catch (error) {
         logger.error("[RemediationRoutes] Complete plan failed:", error);
         res.status(500).json({ error: "Internal server error" });
       }
-    }
+    },
   );
 
   /**
@@ -145,7 +152,8 @@ export function registerRemediationRoutes(app: Express): void {
       try {
         const authReq = req as AuthenticatedRequest;
         const orgProfileId = authReq.user?.orgProfileId;
-        const tasks = await db.select()
+        const tasks = await db
+          .select()
           .from(remediationTasks)
           .where(eq(remediationTasks.orgProfileId, orgProfileId))
           .orderBy(remediationTasks.stepNumber);
@@ -155,7 +163,7 @@ export function registerRemediationRoutes(app: Express): void {
         logger.error("[RemediationRoutes] Fetch tasks failed:", error);
         res.status(500).json({ error: "Internal server error" });
       }
-    }
+    },
   );
 
   /**
@@ -172,19 +180,19 @@ export function registerRemediationRoutes(app: Express): void {
         const taskId = req.params.id;
         const { status } = req.body;
 
-        await db.update(remediationTasks)
+        await db
+          .update(remediationTasks)
           .set({ status, updatedAt: new Date() })
-          .where(and(
-            eq(remediationTasks.id, taskId),
-            eq(remediationTasks.orgProfileId, orgProfileId)
-          ));
+          .where(
+            and(eq(remediationTasks.id, taskId), eq(remediationTasks.orgProfileId, orgProfileId)),
+          );
 
         res.json({ success: true });
       } catch (error) {
         logger.error("[RemediationRoutes] Update task failed:", error);
         res.status(500).json({ error: "Internal server error" });
       }
-    }
+    },
   );
 
   /**
@@ -205,27 +213,34 @@ export function registerRemediationRoutes(app: Express): void {
           return res.status(400).json({ error: "Framework and clause required" });
         }
 
-        logger.info(`[RemediationRoutes] Healing requested for ${framework}:${clause} (Org: ${orgProfileId})`);
+        logger.info(
+          `[RemediationRoutes] Healing requested for ${framework}:${clause} (Org: ${orgProfileId})`,
+        );
 
         // 1. Resolve Control
-        const [control] = await db.select()
+        const [control] = await db
+          .select()
           .from(complianceControls)
-          .where(and(
-            eq(complianceControls.framework, framework),
-            eq(complianceControls.controlId, clause)
-          ))
+          .where(
+            and(
+              eq(complianceControls.framework, framework),
+              eq(complianceControls.controlId, clause),
+            ),
+          )
           .limit(1);
 
         if (!control) {
           logger.warn(`[RemediationRoutes] No control mapping found for ${framework}:${clause}`);
-          return res.status(404).json({ error: `Control mapping for ${framework}:${clause} not found in library.` });
+          return res
+            .status(404)
+            .json({ error: `Control mapping for ${framework}:${clause} not found in library.` });
         }
 
         // 2. Propose Remediation
         const result = await remediationAgent.proposeRemediation(
-          control.id, 
+          control.id,
           orgProfileId,
-          authReq.user?.id
+          authReq.user?.id,
         );
 
         if (!result) {
@@ -237,6 +252,6 @@ export function registerRemediationRoutes(app: Express): void {
         logger.error("[RemediationRoutes] Initiate healing failed:", error);
         res.status(500).json({ error: "Internal server error" });
       }
-    }
+    },
   );
 }

@@ -16,6 +16,7 @@ This policy establishes requirements for cryptographic controls to protect the c
 ## 2. Scope
 
 This policy applies to:
+
 - All data encryption (at rest and in transit)
 - Cryptographic key management
 - Digital signatures and certificates
@@ -36,6 +37,7 @@ This policy applies to:
 ### 3.2 Cryptographic Standards
 
 Halogate follows industry-standard cryptographic practices:
+
 - NIST cryptographic guidelines
 - OWASP cryptographic storage cheat sheet
 - Industry best practices (TLS, AES, RSA, etc.)
@@ -46,18 +48,21 @@ Halogate follows industry-standard cryptographic practices:
 ### 4.1 Data in Transit
 
 **Requirements:**
+
 - **Protocol:** TLS 1.2 or higher (TLS 1.3 preferred)
 - **Cipher suites:** Strong ciphers only (AES-GCM, ChaCha20-Poly1305)
 - **Key exchange:** ECDHE or DHE for forward secrecy
 - **Certificate validation:** Valid certificates from trusted CAs
 
 **Prohibited:**
+
 - SSL 2.0, SSL 3.0, TLS 1.0, TLS 1.1
 - Weak ciphers (RC4, DES, 3DES, export ciphers)
 - Self-signed certificates in production
 - Unencrypted transmission of sensitive data
 
 **Applications:**
+
 - All HTTPS connections
 - API communications
 - Database connections
@@ -67,6 +72,7 @@ Halogate follows industry-standard cryptographic practices:
 ### 4.2 Data at Rest
 
 **Requirements:**
+
 - **Algorithm:** AES-256 (preferred) or AES-128 (minimum)
 - **Mode:** GCM (authenticated encryption) or CBC with HMAC
 - **Key management:** Secure key storage, rotation
@@ -84,6 +90,7 @@ Halogate follows industry-standard cryptographic practices:
 ### 4.3 Application-Layer Encryption
 
 For highly sensitive data, consider application-layer encryption before storage:
+
 - Crypto-shredding capability (encrypt with customer-specific keys)
 - BYOK (Bring Your Own Key) option for enterprise customers
 - Field-level encryption for specific sensitive fields
@@ -92,24 +99,26 @@ For highly sensitive data, consider application-layer encryption before storage:
 
 ### 5.1 Cryptographic Key Lifecycle
 
-| Phase | Requirements |
-|-------|-------------|
-| **Generation** | Use cryptographically secure random number generator |
-| **Storage** | Store in secure key management system (AWS KMS, Replit Secrets) |
-| **Distribution** | Encrypted channels only, principle of least privilege |
-| **Usage** | Access logged, used only for intended purpose |
-| **Rotation** | Periodic rotation per schedule below |
-| **Destruction** | Secure deletion when no longer needed |
+| Phase            | Requirements                                                    |
+| ---------------- | --------------------------------------------------------------- |
+| **Generation**   | Use cryptographically secure random number generator            |
+| **Storage**      | Store in secure key management system (AWS KMS, Replit Secrets) |
+| **Distribution** | Encrypted channels only, principle of least privilege           |
+| **Usage**        | Access logged, used only for intended purpose                   |
+| **Rotation**     | Periodic rotation per schedule below                            |
+| **Destruction**  | Secure deletion when no longer needed                           |
 
 ### 5.2 Key Storage
 
 **Acceptable Key Storage:**
+
 - AWS Key Management Service (KMS) - Preferred for production
 - Replit Secrets - For application secrets
 - Environment variables (encrypted at rest by provider)
 - Hardware Security Modules (HSM) - For highly sensitive keys
 
 **Prohibited:**
+
 - Hard-coded keys in source code
 - Committed to version control
 - Stored in plain text files
@@ -117,13 +126,13 @@ For highly sensitive data, consider application-layer encryption before storage:
 
 ### 5.3 Key Rotation
 
-| Key Type | Rotation Frequency | Trigger for Immediate Rotation |
-|----------|-------------------|-------------------------------|
-| TLS certificates | 90 days (auto-renewal) | Compromise, expiration |
-| Database encryption keys | Annually | Compromise, suspected exposure |
-| API keys | Quarterly | Compromise, role change, offboarding |
-| Service account keys | Quarterly | Compromise, no longer needed |
-| Customer crypto-shredding keys | On demand | Customer request |
+| Key Type                       | Rotation Frequency     | Trigger for Immediate Rotation       |
+| ------------------------------ | ---------------------- | ------------------------------------ |
+| TLS certificates               | 90 days (auto-renewal) | Compromise, expiration               |
+| Database encryption keys       | Annually               | Compromise, suspected exposure       |
+| API keys                       | Quarterly              | Compromise, role change, offboarding |
+| Service account keys           | Quarterly              | Compromise, no longer needed         |
+| Customer crypto-shredding keys | On demand              | Customer request                     |
 
 ### 5.4 Key Access
 
@@ -137,12 +146,14 @@ For highly sensitive data, consider application-layer encryption before storage:
 ### 6.1 Password Hashing
 
 **Requirements:**
+
 - **Algorithm:** Argon2id (preferred), bcrypt, or scrypt
 - **Work factor:** Tuned for ~200-500ms computation time
 - **Salt:** Unique random salt per password
 - **No plain text storage:** Never store passwords in reversible form
 
 **Prohibited:**
+
 - MD5, SHA-1, SHA-256 (without salting and iteration)
 - Encryption of passwords (use hashing)
 - Truncating passwords before hashing
@@ -158,6 +169,7 @@ For highly sensitive data, consider application-layer encryption before storage:
 ### 7.1 TLS/SSL Certificates
 
 **Requirements:**
+
 - Certificates from trusted Certificate Authorities
 - Minimum 2048-bit RSA or 256-bit ECDSA
 - Valid and not expired
@@ -165,6 +177,7 @@ For highly sensitive data, consider application-layer encryption before storage:
 - Certificate pinning for critical services (optional)
 
 **Management:**
+
 - Automated renewal before expiration
 - Monitor certificate expiration dates
 - Document certificate inventory
@@ -173,6 +186,7 @@ For highly sensitive data, consider application-layer encryption before storage:
 ### 7.2 Code Signing
 
 For production deployments:
+
 - Sign release artifacts (where applicable)
 - Verify signatures before deployment
 - Protect signing keys with high security
@@ -182,12 +196,14 @@ For production deployments:
 ### 8.1 Requirements
 
 For cryptographic purposes, use:
+
 - **Cryptographically Secure Pseudo-Random Number Generators (CSPRNG)**
   - Node.js: `crypto.randomBytes()`
   - JavaScript (browser): `crypto.getRandomValues()`
   - Python: `secrets` module
 
 **Prohibited:**
+
 - `Math.random()` for security-sensitive operations
 - Predictable seed values
 - System time as sole source of entropy
@@ -195,6 +211,7 @@ For cryptographic purposes, use:
 ### 8.2 Applications
 
 Use secure random generation for:
+
 - Cryptographic keys and IVs
 - Session tokens and nonces
 - Password reset tokens
@@ -205,18 +222,19 @@ Use secure random generation for:
 
 ### 9.1 Approved Algorithms
 
-| Purpose | Approved Algorithms |
-|---------|---------------------|
-| **Symmetric Encryption** | AES-256-GCM (preferred), AES-128-GCM, ChaCha20-Poly1305 |
-| **Asymmetric Encryption** | RSA-4096, RSA-2048 (minimum), ECDSA with P-256 or higher |
-| **Hashing (Integrity)** | SHA-256, SHA-384, SHA-512, SHA-3 |
-| **Password Hashing** | Argon2id (preferred), bcrypt, scrypt |
-| **Key Derivation** | PBKDF2, Argon2, scrypt |
-| **Message Authentication** | HMAC-SHA-256, HMAC-SHA-512 |
+| Purpose                    | Approved Algorithms                                      |
+| -------------------------- | -------------------------------------------------------- |
+| **Symmetric Encryption**   | AES-256-GCM (preferred), AES-128-GCM, ChaCha20-Poly1305  |
+| **Asymmetric Encryption**  | RSA-4096, RSA-2048 (minimum), ECDSA with P-256 or higher |
+| **Hashing (Integrity)**    | SHA-256, SHA-384, SHA-512, SHA-3                         |
+| **Password Hashing**       | Argon2id (preferred), bcrypt, scrypt                     |
+| **Key Derivation**         | PBKDF2, Argon2, scrypt                                   |
+| **Message Authentication** | HMAC-SHA-256, HMAC-SHA-512                               |
 
 ### 9.2 Deprecated Algorithms
 
 **Do not use for new implementations:**
+
 - DES, 3DES
 - RC4
 - MD5 (for security)
@@ -235,6 +253,7 @@ Use secure random generation for:
 ### 10.1 Crypto-Shredding Capability
 
 Halogate offers crypto-shredding for immediate data deletion:
+
 - Encrypt customer data with customer-specific encryption keys
 - Store keys separately from data
 - Delete keys to make data irrecoverable
@@ -243,6 +262,7 @@ Halogate offers crypto-shredding for immediate data deletion:
 ### 10.2 Key Destruction
 
 When crypto-shredding:
+
 - Securely delete encryption keys from all locations
 - Verify key deletion
 - Document deletion for audit trail
@@ -253,12 +273,14 @@ When crypto-shredding:
 ### 11.1 Cryptographic Libraries
 
 **Use established libraries:**
+
 - Node.js built-in `crypto` module
 - OpenSSL (via native bindings)
 - libsodium
 - AWS Encryption SDK
 
 **Avoid:**
+
 - Custom cryptographic implementations
 - Unmaintained or obscure libraries
 - Libraries with known vulnerabilities
@@ -266,12 +288,14 @@ When crypto-shredding:
 ### 11.2 Cloud Provider Cryptography
 
 **Leverage provider-managed cryptography:**
+
 - AWS KMS for key management
 - Replit Secrets for secure storage
 - Neon database encryption
 - Provider-managed TLS termination
 
 **Maintain control:**
+
 - Understand what is encrypted and how
 - Know where keys are stored
 - Verify encryption is enabled
@@ -282,6 +306,7 @@ When crypto-shredding:
 ### 12.1 Regulatory Requirements
 
 This policy supports:
+
 - **GDPR Article 32:** Security of processing (encryption)
 - **CCPA:** Reasonable security procedures
 - **SOC 2 CC6.7:** Restricted physical access (key management)
@@ -291,6 +316,7 @@ This policy supports:
 ### 12.2 Audit Trail
 
 Maintain logs of:
+
 - Key generation and rotation events
 - Key access (who accessed which keys when)
 - Certificate renewals and revocations
@@ -302,6 +328,7 @@ Maintain logs of:
 ### 13.1 Key Compromise
 
 If cryptographic key compromised:
+
 1. Immediately revoke/disable the key
 2. Assess impact and data exposure
 3. Rotate affected keys
@@ -313,6 +340,7 @@ If cryptographic key compromised:
 ### 13.2 Algorithm Weakness
 
 If cryptographic algorithm found weak:
+
 1. Assess current usage
 2. Plan migration to stronger algorithm
 3. Prioritize based on risk
@@ -330,13 +358,14 @@ If cryptographic algorithm found weak:
 
 **Approval:**
 
-| Role | Name | Date |
-|------|------|------|
+| Role        | Name              | Date      |
+| ----------- | ----------------- | --------- |
 | Founder/CEO | GEOFFREY MADU JR. | 1/30/2026 |
 
 ## Contact
 
 For questions about this policy:
+
 - **Policy Owner:** Founder/CEO
 - **Email:** security@halogate.io
 - **Location:** Dallas, Texas 75228
@@ -344,4 +373,4 @@ For questions about this policy:
 
 ---
 
-*Document Control: This policy was generated for Halogate's internal compliance program.*
+_Document Control: This policy was generated for Halogate's internal compliance program._

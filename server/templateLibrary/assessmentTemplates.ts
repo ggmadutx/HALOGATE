@@ -1,6 +1,6 @@
 /**
  * Assessment Template Library
- * 
+ *
  * Comprehensive privacy assessment templates matching industry-giant quality (OneTrust/TrustArc level).
  * Covers core privacy assessments, jurisdiction-specific requirements, industry regulations,
  * AI/technology assessments, and third-party vendor evaluations.
@@ -9,7 +9,7 @@
 export interface AssessmentTemplate {
   id: string;
   name: string;
-  category: 
+  category:
     | "Core Privacy Assessments"
     | "Jurisdiction-Specific Assessments"
     | "Industry-Specific Assessments"
@@ -39,7 +39,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 8,
     estimatedTime: "45 min",
     complexity: "medium",
-    description: "Comprehensive PIA following ISO 29100 privacy principles for general data processing activities. Provides structured evaluation of privacy risks and controls aligned with international standards.",
+    description:
+      "Comprehensive PIA following ISO 29100 privacy principles for general data processing activities. Provides structured evaluation of privacy risks and controls aligned with international standards.",
     useCount: 2847,
     sectionsList: [
       "Project Overview & Scope",
@@ -49,9 +50,14 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Mitigation Measures",
       "DPO Consultation Record",
       "Approval Workflow",
-      "Review Schedule & Monitoring"
+      "Review Schedule & Monitoring",
     ],
-    regulatoryAlignment: ["ISO 29100", "NIST Privacy Framework", "APEC Privacy Framework", "OECD Privacy Guidelines"]
+    regulatoryAlignment: [
+      "ISO 29100",
+      "NIST Privacy Framework",
+      "APEC Privacy Framework",
+      "OECD Privacy Guidelines",
+    ],
   },
   {
     id: "dpia-gdpr-article35",
@@ -61,7 +67,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 12,
     estimatedTime: "90 min",
     complexity: "high",
-    description: "Full DPIA compliant with GDPR Article 35 requirements for high-risk processing operations. Includes necessity/proportionality analysis, rights impact assessment, and supervisory authority consultation preparation.",
+    description:
+      "Full DPIA compliant with GDPR Article 35 requirements for high-risk processing operations. Includes necessity/proportionality analysis, rights impact assessment, and supervisory authority consultation preparation.",
     useCount: 5234,
     sectionsList: [
       "Processing Description",
@@ -75,9 +82,14 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Organizational Measures",
       "Cross-Border Transfer Analysis",
       "DPO Consultation & Opinion",
-      "Supervisory Authority Consultation"
+      "Supervisory Authority Consultation",
     ],
-    regulatoryAlignment: ["GDPR Article 35", "EDPB Guidelines 4/2021", "WP248 Guidelines", "ICO DPIA Guidance"]
+    regulatoryAlignment: [
+      "GDPR Article 35",
+      "EDPB Guidelines 4/2021",
+      "WP248 Guidelines",
+      "ICO DPIA Guidance",
+    ],
   },
   {
     id: "pta-privacy-threshold",
@@ -87,16 +99,17 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 5,
     estimatedTime: "15 min",
     complexity: "low",
-    description: "Rapid screening assessment to determine if a full PIA or DPIA is required. Uses threshold questions to evaluate privacy risk level and recommend appropriate assessment pathway.",
+    description:
+      "Rapid screening assessment to determine if a full PIA or DPIA is required. Uses threshold questions to evaluate privacy risk level and recommend appropriate assessment pathway.",
     useCount: 8921,
     sectionsList: [
       "Project Summary",
       "Data Types Checklist",
       "High-Risk Indicator Screening",
       "Threshold Decision Matrix",
-      "Next Steps Recommendation"
+      "Next Steps Recommendation",
     ],
-    regulatoryAlignment: ["Internal Governance", "Privacy by Design", "ISO 29100"]
+    regulatoryAlignment: ["Internal Governance", "Privacy by Design", "ISO 29100"],
   },
   {
     id: "nist-privacy-framework",
@@ -106,7 +119,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 10,
     estimatedTime: "60 min",
     complexity: "medium",
-    description: "Privacy risk assessment aligned with NIST Privacy Framework core functions. Maps current state to target profile and identifies gaps in privacy controls implementation.",
+    description:
+      "Privacy risk assessment aligned with NIST Privacy Framework core functions. Maps current state to target profile and identifies gaps in privacy controls implementation.",
     useCount: 1876,
     sectionsList: [
       "Identify-P: Data Processing Inventory",
@@ -118,9 +132,14 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Current Profile Development",
       "Target Profile Definition",
       "Gap Analysis",
-      "Implementation Roadmap"
+      "Implementation Roadmap",
     ],
-    regulatoryAlignment: ["NIST Privacy Framework", "NIST CSF 2.0", "FTC Privacy Guidelines", "ISO 27701"]
+    regulatoryAlignment: [
+      "NIST Privacy Framework",
+      "NIST CSF 2.0",
+      "FTC Privacy Guidelines",
+      "ISO 27701",
+    ],
   },
   {
     id: "dpia-iso29134-high-risk",
@@ -130,7 +149,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 15,
     estimatedTime: "120 min",
     complexity: "high",
-    description: "Extended DPIA following ISO 29134 methodology for high-risk processing including AI, profiling, and large-scale systematic monitoring. Includes comprehensive risk treatment and residual risk analysis.",
+    description:
+      "Extended DPIA following ISO 29134 methodology for high-risk processing including AI, profiling, and large-scale systematic monitoring. Includes comprehensive risk treatment and residual risk analysis.",
     useCount: 1243,
     sectionsList: [
       "Context & Scope Definition",
@@ -147,9 +167,9 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Audit Trail Documentation",
       "DPO Sign-off",
       "Controller Approval",
-      "Supervisory Authority Consultation"
+      "Supervisory Authority Consultation",
     ],
-    regulatoryAlignment: ["ISO 29134:2017", "GDPR Article 35", "WP248 Guidelines", "ISO 31000"]
+    regulatoryAlignment: ["ISO 29134:2017", "GDPR Article 35", "WP248 Guidelines", "ISO 31000"],
   },
   {
     id: "quick-privacy-screening",
@@ -159,15 +179,16 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 4,
     estimatedTime: "10 min",
     complexity: "low",
-    description: "Rapid pre-assessment screening to quickly identify privacy considerations for new projects or changes. Ideal for initial project intake and privacy team triage.",
+    description:
+      "Rapid pre-assessment screening to quickly identify privacy considerations for new projects or changes. Ideal for initial project intake and privacy team triage.",
     useCount: 12453,
     sectionsList: [
       "Project Quick Summary",
       "Personal Data Checklist",
       "Risk Indicator Flags",
-      "Assessment Pathway Recommendation"
+      "Assessment Pathway Recommendation",
     ],
-    regulatoryAlignment: ["Privacy by Design", "Internal Governance"]
+    regulatoryAlignment: ["Privacy by Design", "Internal Governance"],
   },
   {
     id: "apec-privacy-framework",
@@ -177,7 +198,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 9,
     estimatedTime: "50 min",
     complexity: "medium",
-    description: "Assessment aligned with APEC Privacy Framework principles for organizations operating in Asia-Pacific region. Covers cross-border privacy rules (CBPR) readiness evaluation.",
+    description:
+      "Assessment aligned with APEC Privacy Framework principles for organizations operating in Asia-Pacific region. Covers cross-border privacy rules (CBPR) readiness evaluation.",
     useCount: 743,
     sectionsList: [
       "Preventing Harm",
@@ -188,9 +210,9 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Integrity of Personal Information",
       "Security Safeguards",
       "Access & Correction",
-      "Accountability"
+      "Accountability",
     ],
-    regulatoryAlignment: ["APEC Privacy Framework", "APEC CBPR", "APEC PRP"]
+    regulatoryAlignment: ["APEC Privacy Framework", "APEC CBPR", "APEC PRP"],
   },
   {
     id: "privacy-program-maturity",
@@ -200,7 +222,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 12,
     estimatedTime: "90 min",
     complexity: "high",
-    description: "Comprehensive evaluation of organizational privacy program maturity across key domains. Benchmarks current state against industry best practices and identifies improvement opportunities.",
+    description:
+      "Comprehensive evaluation of organizational privacy program maturity across key domains. Benchmarks current state against industry best practices and identifies improvement opportunities.",
     useCount: 1567,
     sectionsList: [
       "Governance & Leadership",
@@ -214,9 +237,14 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Incident Management",
       "Data Subject Rights",
       "Compliance Monitoring",
-      "Continuous Improvement"
+      "Continuous Improvement",
     ],
-    regulatoryAlignment: ["AICPA Privacy Maturity Model", "ISO 27701", "NIST Privacy Framework", "GDPR Accountability"]
+    regulatoryAlignment: [
+      "AICPA Privacy Maturity Model",
+      "ISO 27701",
+      "NIST Privacy Framework",
+      "GDPR Accountability",
+    ],
   },
   {
     id: "data-minimization-assessment",
@@ -226,7 +254,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 7,
     estimatedTime: "35 min",
     complexity: "medium",
-    description: "Evaluates data collection practices against minimization principles. Identifies unnecessary data elements and recommends reduction strategies to align with privacy-by-design requirements.",
+    description:
+      "Evaluates data collection practices against minimization principles. Identifies unnecessary data elements and recommends reduction strategies to align with privacy-by-design requirements.",
     useCount: 2134,
     sectionsList: [
       "Data Element Inventory",
@@ -235,9 +264,14 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Adequacy Assessment",
       "Relevance Evaluation",
       "Reduction Opportunities",
-      "Implementation Recommendations"
+      "Implementation Recommendations",
     ],
-    regulatoryAlignment: ["GDPR Article 5(1)(c)", "CCPA Data Minimization", "ISO 29100", "Privacy by Design"]
+    regulatoryAlignment: [
+      "GDPR Article 5(1)(c)",
+      "CCPA Data Minimization",
+      "ISO 29100",
+      "Privacy by Design",
+    ],
   },
   {
     id: "purpose-limitation-assessment",
@@ -247,7 +281,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 6,
     estimatedTime: "30 min",
     complexity: "medium",
-    description: "Analyzes processing purposes against original collection purposes and legal basis. Evaluates secondary use compatibility and identifies purpose creep risks.",
+    description:
+      "Analyzes processing purposes against original collection purposes and legal basis. Evaluates secondary use compatibility and identifies purpose creep risks.",
     useCount: 1876,
     sectionsList: [
       "Original Purpose Documentation",
@@ -255,9 +290,14 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Secondary Use Analysis",
       "Compatibility Assessment",
       "Legal Basis Verification",
-      "Purpose Creep Mitigation"
+      "Purpose Creep Mitigation",
     ],
-    regulatoryAlignment: ["GDPR Article 5(1)(b)", "CCPA Purpose Limitation", "ISO 29100", "OECD Guidelines"]
+    regulatoryAlignment: [
+      "GDPR Article 5(1)(b)",
+      "CCPA Purpose Limitation",
+      "ISO 29100",
+      "OECD Guidelines",
+    ],
   },
   {
     id: "storage-limitation-assessment",
@@ -267,7 +307,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 8,
     estimatedTime: "40 min",
     complexity: "medium",
-    description: "Evaluates data retention practices against regulatory requirements and business necessity. Identifies over-retention risks and develops appropriate retention schedules.",
+    description:
+      "Evaluates data retention practices against regulatory requirements and business necessity. Identifies over-retention risks and develops appropriate retention schedules.",
     useCount: 1654,
     sectionsList: [
       "Data Asset Inventory",
@@ -277,9 +318,14 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Retention Period Recommendations",
       "Deletion Procedures",
       "Archival Policies",
-      "Retention Schedule Documentation"
+      "Retention Schedule Documentation",
     ],
-    regulatoryAlignment: ["GDPR Article 5(1)(e)", "CCPA Retention Limits", "SOX", "HIPAA Retention Rules"]
+    regulatoryAlignment: [
+      "GDPR Article 5(1)(e)",
+      "CCPA Retention Limits",
+      "SOX",
+      "HIPAA Retention Rules",
+    ],
   },
   {
     id: "accuracy-assessment",
@@ -289,7 +335,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 6,
     estimatedTime: "30 min",
     complexity: "low",
-    description: "Evaluates processes for maintaining accurate, up-to-date personal data. Assesses data quality controls and rectification mechanisms to ensure data accuracy principles are met.",
+    description:
+      "Evaluates processes for maintaining accurate, up-to-date personal data. Assesses data quality controls and rectification mechanisms to ensure data accuracy principles are met.",
     useCount: 1234,
     sectionsList: [
       "Data Quality Framework",
@@ -297,9 +344,14 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Update Mechanisms",
       "Rectification Procedures",
       "Data Subject Validation",
-      "Quality Monitoring & Reporting"
+      "Quality Monitoring & Reporting",
     ],
-    regulatoryAlignment: ["GDPR Article 5(1)(d)", "ISO 8000", "DAMA DMBOK", "Data Governance Best Practices"]
+    regulatoryAlignment: [
+      "GDPR Article 5(1)(d)",
+      "ISO 8000",
+      "DAMA DMBOK",
+      "Data Governance Best Practices",
+    ],
   },
   {
     id: "transparency-assessment",
@@ -309,7 +361,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 8,
     estimatedTime: "45 min",
     complexity: "medium",
-    description: "Comprehensive evaluation of privacy notice compliance and transparency obligations. Assesses clarity, accessibility, and completeness of data subject communications.",
+    description:
+      "Comprehensive evaluation of privacy notice compliance and transparency obligations. Assesses clarity, accessibility, and completeness of data subject communications.",
     useCount: 2456,
     sectionsList: [
       "Privacy Notice Inventory",
@@ -319,9 +372,14 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Multi-Channel Consistency",
       "Update & Version Control",
       "Collection Point Notices",
-      "Layered Notice Implementation"
+      "Layered Notice Implementation",
     ],
-    regulatoryAlignment: ["GDPR Articles 13-14", "CCPA Notice Requirements", "EDPB Transparency Guidelines", "Plain Language Guidelines"]
+    regulatoryAlignment: [
+      "GDPR Articles 13-14",
+      "CCPA Notice Requirements",
+      "EDPB Transparency Guidelines",
+      "Plain Language Guidelines",
+    ],
   },
   {
     id: "data-subject-rights-assessment",
@@ -331,7 +389,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 10,
     estimatedTime: "60 min",
     complexity: "high",
-    description: "Evaluates organizational capability to fulfill data subject rights requests. Assesses processes, technology, and response times for each right under applicable regulations.",
+    description:
+      "Evaluates organizational capability to fulfill data subject rights requests. Assesses processes, technology, and response times for each right under applicable regulations.",
     useCount: 3123,
     sectionsList: [
       "Right to Access",
@@ -343,9 +402,9 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Automated Decision-Making Rights",
       "Request Handling Procedures",
       "Response Time Compliance",
-      "Exception Management"
+      "Exception Management",
     ],
-    regulatoryAlignment: ["GDPR Chapter III", "CCPA Consumer Rights", "LGPD Rights", "UK GDPR"]
+    regulatoryAlignment: ["GDPR Chapter III", "CCPA Consumer Rights", "LGPD Rights", "UK GDPR"],
   },
   {
     id: "international-transfer-assessment",
@@ -355,7 +414,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 11,
     estimatedTime: "75 min",
     complexity: "high",
-    description: "Comprehensive transfer impact assessment for international data flows. Evaluates adequacy decisions, transfer mechanisms, and supplementary measures requirements per Schrems II.",
+    description:
+      "Comprehensive transfer impact assessment for international data flows. Evaluates adequacy decisions, transfer mechanisms, and supplementary measures requirements per Schrems II.",
     useCount: 2876,
     sectionsList: [
       "Transfer Mapping",
@@ -368,9 +428,15 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Third Country Legal Framework",
       "Government Access Risk",
       "Technical Measures",
-      "Documentation & Record Keeping"
+      "Documentation & Record Keeping",
     ],
-    regulatoryAlignment: ["GDPR Chapter V", "Schrems II", "EDPB Recommendations 01/2020", "EU-US Data Privacy Framework", "UK International Data Transfer Agreement"]
+    regulatoryAlignment: [
+      "GDPR Chapter V",
+      "Schrems II",
+      "EDPB Recommendations 01/2020",
+      "EU-US Data Privacy Framework",
+      "UK International Data Transfer Agreement",
+    ],
   },
 
   // ============================================================================
@@ -384,7 +450,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 10,
     estimatedTime: "75 min",
     complexity: "high",
-    description: "DPIA following CNIL's specific methodology and PIA tool structure. Aligned with French data protection requirements and CNIL enforcement priorities.",
+    description:
+      "DPIA following CNIL's specific methodology and PIA tool structure. Aligned with French data protection requirements and CNIL enforcement priorities.",
     useCount: 1234,
     sectionsList: [
       "Context Definition",
@@ -396,10 +463,10 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Risk Mapping",
       "Risk Treatment Plan",
       "Implementation & Verification",
-      "CNIL Consultation Preparation"
+      "CNIL Consultation Preparation",
     ],
     regulatoryAlignment: ["GDPR", "CNIL PIA Guidelines", "French Data Protection Act"],
-    jurisdiction: "France"
+    jurisdiction: "France",
   },
   {
     id: "ico-uk-dpia",
@@ -409,7 +476,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 9,
     estimatedTime: "60 min",
     complexity: "medium",
-    description: "DPIA template following ICO's specific guidance and screening checklist. Aligned with UK GDPR and Data Protection Act 2018 requirements.",
+    description:
+      "DPIA template following ICO's specific guidance and screening checklist. Aligned with UK GDPR and Data Protection Act 2018 requirements.",
     useCount: 2156,
     sectionsList: [
       "Describe the Processing",
@@ -420,10 +488,10 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Sign Off & Record Outcomes",
       "Integrate DPIA into Project Plan",
       "Keep DPIA Under Review",
-      "ICO Consultation (if required)"
+      "ICO Consultation (if required)",
     ],
     regulatoryAlignment: ["UK GDPR", "Data Protection Act 2018", "ICO Guidance"],
-    jurisdiction: "United Kingdom"
+    jurisdiction: "United Kingdom",
   },
   {
     id: "belgian-dpa-pia",
@@ -433,7 +501,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 8,
     estimatedTime: "55 min",
     complexity: "medium",
-    description: "PIA aligned with Belgian Data Protection Authority (APD/GBA) requirements and guidance. Incorporates Belgian-specific enforcement focus areas.",
+    description:
+      "PIA aligned with Belgian Data Protection Authority (APD/GBA) requirements and guidance. Incorporates Belgian-specific enforcement focus areas.",
     useCount: 456,
     sectionsList: [
       "Processing Description",
@@ -443,10 +512,10 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Technical & Organizational Measures",
       "Data Subject Rights Compliance",
       "DPO Consultation",
-      "APD Notification Requirements"
+      "APD Notification Requirements",
     ],
     regulatoryAlignment: ["GDPR", "Belgian Data Protection Act", "APD/GBA Guidelines"],
-    jurisdiction: "Belgium"
+    jurisdiction: "Belgium",
   },
   {
     id: "ccpa-cpra-assessment",
@@ -456,7 +525,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 11,
     estimatedTime: "70 min",
     complexity: "high",
-    description: "Comprehensive privacy risk assessment required under CPRA for businesses presenting significant risk to consumer privacy. Covers all CPRA-mandated assessment areas.",
+    description:
+      "Comprehensive privacy risk assessment required under CPRA for businesses presenting significant risk to consumer privacy. Covers all CPRA-mandated assessment areas.",
     useCount: 3456,
     sectionsList: [
       "Business & Processing Overview",
@@ -469,10 +539,15 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Consumer Rights Implementation",
       "Third-Party Contracts",
       "Retention Practices",
-      "Annual Review Commitment"
+      "Annual Review Commitment",
     ],
-    regulatoryAlignment: ["CCPA", "CPRA", "California Privacy Rights Act Regulations", "CPPA Guidance"],
-    jurisdiction: "California, USA"
+    regulatoryAlignment: [
+      "CCPA",
+      "CPRA",
+      "California Privacy Rights Act Regulations",
+      "CPPA Guidance",
+    ],
+    jurisdiction: "California, USA",
   },
   {
     id: "lgpd-brazil-impact",
@@ -482,7 +557,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 9,
     estimatedTime: "60 min",
     complexity: "medium",
-    description: "Data Protection Impact Report (RIPD) compliant with Brazilian LGPD requirements. Aligned with ANPD guidance and enforcement priorities.",
+    description:
+      "Data Protection Impact Report (RIPD) compliant with Brazilian LGPD requirements. Aligned with ANPD guidance and enforcement priorities.",
     useCount: 987,
     sectionsList: [
       "Processing Activities Description",
@@ -493,10 +569,10 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Security & Administrative Measures",
       "Data Subject Rights Mechanisms",
       "International Transfer Analysis",
-      "DPO Involvement & Approval"
+      "DPO Involvement & Approval",
     ],
     regulatoryAlignment: ["LGPD", "ANPD Resolutions", "Brazilian Civil Rights Framework"],
-    jurisdiction: "Brazil"
+    jurisdiction: "Brazil",
   },
   {
     id: "india-dpdpa-pipia",
@@ -506,7 +582,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 10,
     estimatedTime: "65 min",
     complexity: "high",
-    description: "Privacy impact assessment aligned with India's DPDPA requirements. Covers Significant Data Fiduciary obligations and cross-border transfer requirements.",
+    description:
+      "Privacy impact assessment aligned with India's DPDPA requirements. Covers Significant Data Fiduciary obligations and cross-border transfer requirements.",
     useCount: 654,
     sectionsList: [
       "Data Fiduciary Assessment",
@@ -518,10 +595,10 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Cross-Border Transfer Evaluation",
       "Security Safeguards",
       "Grievance Redressal Mechanism",
-      "Data Protection Officer Requirements"
+      "Data Protection Officer Requirements",
     ],
     regulatoryAlignment: ["DPDPA 2023", "IT Act 2000", "SPDI Rules"],
-    jurisdiction: "India"
+    jurisdiction: "India",
   },
   {
     id: "china-pipl-assessment",
@@ -531,7 +608,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 12,
     estimatedTime: "90 min",
     complexity: "high",
-    description: "Comprehensive assessment for PIPL compliance including cross-border transfer security assessment requirements. Covers CAC and TC260 guidance.",
+    description:
+      "Comprehensive assessment for PIPL compliance including cross-border transfer security assessment requirements. Covers CAC and TC260 guidance.",
     useCount: 876,
     sectionsList: [
       "Personal Information Processing Overview",
@@ -545,10 +623,16 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Standard Contract Review",
       "Personal Information Protection Officer",
       "Internal Management Systems",
-      "Emergency Response Mechanisms"
+      "Emergency Response Mechanisms",
     ],
-    regulatoryAlignment: ["PIPL", "Cybersecurity Law", "Data Security Law", "CAC Regulations", "TC260 Standards"],
-    jurisdiction: "China"
+    regulatoryAlignment: [
+      "PIPL",
+      "Cybersecurity Law",
+      "Data Security Law",
+      "CAC Regulations",
+      "TC260 Standards",
+    ],
+    jurisdiction: "China",
   },
   {
     id: "japan-appi-assessment",
@@ -558,7 +642,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 9,
     estimatedTime: "55 min",
     complexity: "medium",
-    description: "Privacy assessment aligned with Japan's APPI amendments and PPC guidance. Covers enhanced individual rights and cross-border transfer requirements.",
+    description:
+      "Privacy assessment aligned with Japan's APPI amendments and PPC guidance. Covers enhanced individual rights and cross-border transfer requirements.",
     useCount: 567,
     sectionsList: [
       "Personal Information Handling Business",
@@ -569,10 +654,10 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Third-Party Provision Rules",
       "Cross-Border Transfer Requirements",
       "Anonymized/Pseudonymized Data",
-      "PPC Reporting Obligations"
+      "PPC Reporting Obligations",
     ],
     regulatoryAlignment: ["APPI", "PPC Guidelines", "APEC CBPR"],
-    jurisdiction: "Japan"
+    jurisdiction: "Japan",
   },
   {
     id: "australia-privacy-act",
@@ -582,7 +667,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 13,
     estimatedTime: "70 min",
     complexity: "medium",
-    description: "Assessment against Australian Privacy Principles (APPs). Covers APP entity obligations and OAIC enforcement focus areas.",
+    description:
+      "Assessment against Australian Privacy Principles (APPs). Covers APP entity obligations and OAIC enforcement focus areas.",
     useCount: 789,
     sectionsList: [
       "APP 1: Open & Transparent Management",
@@ -597,10 +683,15 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "APP 10: Quality of Personal Information",
       "APP 11: Security of Personal Information",
       "APP 12: Access to Personal Information",
-      "APP 13: Correction of Personal Information"
+      "APP 13: Correction of Personal Information",
     ],
-    regulatoryAlignment: ["Privacy Act 1988", "Australian Privacy Principles", "OAIC Guidance", "Notifiable Data Breaches Scheme"],
-    jurisdiction: "Australia"
+    regulatoryAlignment: [
+      "Privacy Act 1988",
+      "Australian Privacy Principles",
+      "OAIC Guidance",
+      "Notifiable Data Breaches Scheme",
+    ],
+    jurisdiction: "Australia",
   },
   {
     id: "canada-pipeda-assessment",
@@ -610,7 +701,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 10,
     estimatedTime: "60 min",
     complexity: "medium",
-    description: "Privacy assessment aligned with PIPEDA's ten fair information principles. Covers OPC guidance and provincial privacy legislation considerations.",
+    description:
+      "Privacy assessment aligned with PIPEDA's ten fair information principles. Covers OPC guidance and provincial privacy legislation considerations.",
     useCount: 1234,
     sectionsList: [
       "Accountability",
@@ -622,10 +714,10 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Safeguards",
       "Openness",
       "Individual Access",
-      "Challenging Compliance"
+      "Challenging Compliance",
     ],
     regulatoryAlignment: ["PIPEDA", "OPC Guidance", "Quebec Law 25", "Provincial Privacy Acts"],
-    jurisdiction: "Canada"
+    jurisdiction: "Canada",
   },
   {
     id: "singapore-pdpa-assessment",
@@ -635,7 +727,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 11,
     estimatedTime: "65 min",
     complexity: "medium",
-    description: "Assessment against Singapore PDPA obligations including recent amendments. Covers PDPC guidance and mandatory breach notification requirements.",
+    description:
+      "Assessment against Singapore PDPA obligations including recent amendments. Covers PDPC guidance and mandatory breach notification requirements.",
     useCount: 678,
     sectionsList: [
       "Consent Obligation",
@@ -648,10 +741,10 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Transfer Limitation Obligation",
       "Data Portability Obligation",
       "Openness Obligation",
-      "Data Breach Notification"
+      "Data Breach Notification",
     ],
     regulatoryAlignment: ["PDPA 2012", "PDPC Guidelines", "PDPA Amendments 2020", "APEC CBPR"],
-    jurisdiction: "Singapore"
+    jurisdiction: "Singapore",
   },
   {
     id: "korea-pipa-assessment",
@@ -661,7 +754,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 10,
     estimatedTime: "70 min",
     complexity: "high",
-    description: "Comprehensive assessment for Korean PIPA compliance including enhanced consent and cross-border transfer requirements. Aligned with PIPC enforcement priorities.",
+    description:
+      "Comprehensive assessment for Korean PIPA compliance including enhanced consent and cross-border transfer requirements. Aligned with PIPC enforcement priorities.",
     useCount: 543,
     sectionsList: [
       "Personal Information Processing Policy",
@@ -673,10 +767,10 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Technical & Administrative Safeguards",
       "Data Subject Rights Implementation",
       "Personal Information Protection Officer",
-      "Internal Management Plan"
+      "Internal Management Plan",
     ],
     regulatoryAlignment: ["PIPA", "PIPC Guidelines", "Credit Information Act", "Network Act"],
-    jurisdiction: "South Korea"
+    jurisdiction: "South Korea",
   },
 
   // ============================================================================
@@ -690,7 +784,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 12,
     estimatedTime: "90 min",
     complexity: "high",
-    description: "Comprehensive HIPAA Privacy Rule compliance assessment for healthcare organizations. Covers PHI handling, patient rights, and covered entity obligations.",
+    description:
+      "Comprehensive HIPAA Privacy Rule compliance assessment for healthcare organizations. Covers PHI handling, patient rights, and covered entity obligations.",
     useCount: 4567,
     sectionsList: [
       "Covered Entity Status",
@@ -704,10 +799,15 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Administrative Safeguards",
       "Training & Awareness",
       "Breach Notification Procedures",
-      "Documentation & Record Keeping"
+      "Documentation & Record Keeping",
     ],
-    regulatoryAlignment: ["HIPAA Privacy Rule", "HITECH Act", "HHS OCR Guidance", "State Health Privacy Laws"],
-    industry: "Healthcare"
+    regulatoryAlignment: [
+      "HIPAA Privacy Rule",
+      "HITECH Act",
+      "HHS OCR Guidance",
+      "State Health Privacy Laws",
+    ],
+    industry: "Healthcare",
   },
   {
     id: "glba-financial-assessment",
@@ -717,7 +817,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 10,
     estimatedTime: "75 min",
     complexity: "high",
-    description: "GLBA privacy assessment for financial institutions. Covers Safeguards Rule, Privacy Rule, and FTC enforcement requirements.",
+    description:
+      "GLBA privacy assessment for financial institutions. Covers Safeguards Rule, Privacy Rule, and FTC enforcement requirements.",
     useCount: 2345,
     sectionsList: [
       "Financial Institution Classification",
@@ -729,10 +830,15 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Service Provider Oversight",
       "Risk Assessment Program",
       "Employee Training",
-      "Information Security Program"
+      "Information Security Program",
     ],
-    regulatoryAlignment: ["GLBA", "Regulation P", "FTC Safeguards Rule", "State Financial Privacy Laws"],
-    industry: "Financial Services"
+    regulatoryAlignment: [
+      "GLBA",
+      "Regulation P",
+      "FTC Safeguards Rule",
+      "State Financial Privacy Laws",
+    ],
+    industry: "Financial Services",
   },
   {
     id: "coppa-childrens-privacy",
@@ -742,7 +848,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 9,
     estimatedTime: "60 min",
     complexity: "high",
-    description: "COPPA compliance assessment for websites and apps directed at children under 13. Covers verifiable parental consent and FTC safe harbor requirements.",
+    description:
+      "COPPA compliance assessment for websites and apps directed at children under 13. Covers verifiable parental consent and FTC safe harbor requirements.",
     useCount: 1567,
     sectionsList: [
       "Operator Status Assessment",
@@ -753,10 +860,15 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Parental Rights Implementation",
       "Data Retention & Deletion",
       "Third-Party & Ad Network Review",
-      "Safe Harbor Participation"
+      "Safe Harbor Participation",
     ],
-    regulatoryAlignment: ["COPPA", "FTC COPPA Rule", "COPPA Safe Harbor Programs", "CARU Guidelines"],
-    industry: "Children's Products/Services"
+    regulatoryAlignment: [
+      "COPPA",
+      "FTC COPPA Rule",
+      "COPPA Safe Harbor Programs",
+      "CARU Guidelines",
+    ],
+    industry: "Children's Products/Services",
   },
   {
     id: "employee-privacy-assessment",
@@ -766,7 +878,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 11,
     estimatedTime: "65 min",
     complexity: "medium",
-    description: "Comprehensive employee data privacy assessment covering HR data lifecycle. Addresses recruitment, employment, and post-employment privacy considerations.",
+    description:
+      "Comprehensive employee data privacy assessment covering HR data lifecycle. Addresses recruitment, employment, and post-employment privacy considerations.",
     useCount: 2890,
     sectionsList: [
       "Recruitment & Applicant Data",
@@ -779,10 +892,15 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Background Checks & Screening",
       "Cross-Border Employee Data",
       "Termination Data Handling",
-      "Employee Rights & Access"
+      "Employee Rights & Access",
     ],
-    regulatoryAlignment: ["GDPR Article 88", "CCPA Employee Data", "ECPA", "State Employment Privacy Laws"],
-    industry: "Human Resources"
+    regulatoryAlignment: [
+      "GDPR Article 88",
+      "CCPA Employee Data",
+      "ECPA",
+      "State Employment Privacy Laws",
+    ],
+    industry: "Human Resources",
   },
   {
     id: "marketing-advertising-assessment",
@@ -792,7 +910,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 10,
     estimatedTime: "55 min",
     complexity: "medium",
-    description: "Privacy assessment for marketing and advertising activities. Covers consent management, targeting practices, and cross-device tracking compliance.",
+    description:
+      "Privacy assessment for marketing and advertising activities. Covers consent management, targeting practices, and cross-device tracking compliance.",
     useCount: 3456,
     sectionsList: [
       "Marketing Data Inventory",
@@ -804,10 +923,17 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Cookie & Tracking Compliance",
       "Ad Tech Partner Assessment",
       "Do Not Track/Sell Compliance",
-      "Children's Advertising Safeguards"
+      "Children's Advertising Safeguards",
     ],
-    regulatoryAlignment: ["GDPR ePrivacy", "CCPA/CPRA", "CAN-SPAM", "TCPA", "DAA Principles", "NAI Code"],
-    industry: "Marketing & Advertising"
+    regulatoryAlignment: [
+      "GDPR ePrivacy",
+      "CCPA/CPRA",
+      "CAN-SPAM",
+      "TCPA",
+      "DAA Principles",
+      "NAI Code",
+    ],
+    industry: "Marketing & Advertising",
   },
   {
     id: "biometric-data-assessment",
@@ -817,7 +943,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 9,
     estimatedTime: "60 min",
     complexity: "high",
-    description: "Specialized assessment for biometric data collection and processing. Covers BIPA, GDPR special category requirements, and state biometric laws.",
+    description:
+      "Specialized assessment for biometric data collection and processing. Covers BIPA, GDPR special category requirements, and state biometric laws.",
     useCount: 1234,
     sectionsList: [
       "Biometric Data Identification",
@@ -828,10 +955,16 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Third-Party Sharing Restrictions",
       "Employee vs. Consumer Biometrics",
       "Alternative Accommodation",
-      "Litigation Risk Assessment"
+      "Litigation Risk Assessment",
     ],
-    regulatoryAlignment: ["BIPA", "GDPR Article 9", "CCPA Biometric Data", "Texas CUBI", "Washington State HB 1493"],
-    industry: "Biometric Technology"
+    regulatoryAlignment: [
+      "BIPA",
+      "GDPR Article 9",
+      "CCPA Biometric Data",
+      "Texas CUBI",
+      "Washington State HB 1493",
+    ],
+    industry: "Biometric Technology",
   },
   {
     id: "genetic-data-assessment",
@@ -841,7 +974,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 10,
     estimatedTime: "70 min",
     complexity: "high",
-    description: "Comprehensive assessment for genetic and genomic data processing. Covers GINA, research consent, and direct-to-consumer genetic testing requirements.",
+    description:
+      "Comprehensive assessment for genetic and genomic data processing. Covers GINA, research consent, and direct-to-consumer genetic testing requirements.",
     useCount: 567,
     sectionsList: [
       "Genetic Data Classification",
@@ -853,10 +987,16 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Insurance Discrimination Protections",
       "Data Sharing & Access Controls",
       "De-identification Standards",
-      "Long-term Storage & Deletion"
+      "Long-term Storage & Deletion",
     ],
-    regulatoryAlignment: ["GINA", "GDPR Article 9", "Common Rule", "State Genetic Privacy Laws", "AMA Ethics Guidelines"],
-    industry: "Genetic Testing/Research"
+    regulatoryAlignment: [
+      "GINA",
+      "GDPR Article 9",
+      "Common Rule",
+      "State Genetic Privacy Laws",
+      "AMA Ethics Guidelines",
+    ],
+    industry: "Genetic Testing/Research",
   },
   {
     id: "location-data-assessment",
@@ -866,7 +1006,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 8,
     estimatedTime: "50 min",
     complexity: "medium",
-    description: "Assessment for location data collection and use across mobile, IoT, and connected devices. Covers precise geolocation consent and sensitive location protections.",
+    description:
+      "Assessment for location data collection and use across mobile, IoT, and connected devices. Covers precise geolocation consent and sensitive location protections.",
     useCount: 1876,
     sectionsList: [
       "Location Data Inventory",
@@ -876,10 +1017,15 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Sensitive Location Categories",
       "Retention & Aggregation",
       "Third-Party Data Sharing",
-      "Deceptive Practices Prevention"
+      "Deceptive Practices Prevention",
     ],
-    regulatoryAlignment: ["CCPA Precise Geolocation", "GDPR Location Data", "FTC Location Privacy Guidelines", "Mobile App Privacy Best Practices"],
-    industry: "Location-Based Services"
+    regulatoryAlignment: [
+      "CCPA Precise Geolocation",
+      "GDPR Location Data",
+      "FTC Location Privacy Guidelines",
+      "Mobile App Privacy Best Practices",
+    ],
+    industry: "Location-Based Services",
   },
 
   // ============================================================================
@@ -893,7 +1039,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 14,
     estimatedTime: "120 min",
     complexity: "high",
-    description: "Comprehensive privacy assessment for AI/ML systems addressing EU AI Act requirements alongside GDPR obligations. Covers high-risk AI classification, training data governance, and transparency.",
+    description:
+      "Comprehensive privacy assessment for AI/ML systems addressing EU AI Act requirements alongside GDPR obligations. Covers high-risk AI classification, training data governance, and transparency.",
     useCount: 2345,
     sectionsList: [
       "AI System Description & Purpose",
@@ -909,9 +1056,15 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Post-Market Monitoring",
       "Conformity Assessment",
       "Technical Documentation",
-      "DPO & Legal Review"
+      "DPO & Legal Review",
     ],
-    regulatoryAlignment: ["EU AI Act", "GDPR Article 22", "NIST AI RMF", "IEEE Ethics", "OECD AI Principles"]
+    regulatoryAlignment: [
+      "EU AI Act",
+      "GDPR Article 22",
+      "NIST AI RMF",
+      "IEEE Ethics",
+      "OECD AI Principles",
+    ],
   },
   {
     id: "algorithmic-impact-assessment",
@@ -921,7 +1074,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 11,
     estimatedTime: "90 min",
     complexity: "high",
-    description: "Evaluates algorithmic systems for fairness, accountability, and transparency. Assesses disparate impact risks and implements algorithmic auditing frameworks.",
+    description:
+      "Evaluates algorithmic systems for fairness, accountability, and transparency. Assesses disparate impact risks and implements algorithmic auditing frameworks.",
     useCount: 1567,
     sectionsList: [
       "Algorithm Purpose & Scope",
@@ -934,9 +1088,15 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Human Review Integration",
       "Contestability Mechanisms",
       "Audit Trail & Logging",
-      "Ongoing Monitoring Plan"
+      "Ongoing Monitoring Plan",
     ],
-    regulatoryAlignment: ["EU AI Act", "NYC Local Law 144", "Colorado AI Act", "EEOC Algorithmic Fairness", "ACM FAT Principles"]
+    regulatoryAlignment: [
+      "EU AI Act",
+      "NYC Local Law 144",
+      "Colorado AI Act",
+      "EEOC Algorithmic Fairness",
+      "ACM FAT Principles",
+    ],
   },
   {
     id: "automated-decision-making-gdpr",
@@ -946,7 +1106,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 9,
     estimatedTime: "60 min",
     complexity: "high",
-    description: "Specific assessment for GDPR Article 22 compliance on automated individual decision-making. Evaluates profiling activities and implements required safeguards.",
+    description:
+      "Specific assessment for GDPR Article 22 compliance on automated individual decision-making. Evaluates profiling activities and implements required safeguards.",
     useCount: 1890,
     sectionsList: [
       "Automated Processing Identification",
@@ -957,9 +1118,14 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Human Intervention Mechanisms",
       "Data Subject Rights (Art. 22)",
       "Logic & Significance Transparency",
-      "Special Category Data Restrictions"
+      "Special Category Data Restrictions",
     ],
-    regulatoryAlignment: ["GDPR Article 22", "EDPB Guidelines on ADM", "WP251 Guidelines", "ICO ADM Guidance"]
+    regulatoryAlignment: [
+      "GDPR Article 22",
+      "EDPB Guidelines on ADM",
+      "WP251 Guidelines",
+      "ICO ADM Guidance",
+    ],
   },
   {
     id: "facial-recognition-assessment",
@@ -969,7 +1135,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 12,
     estimatedTime: "90 min",
     complexity: "high",
-    description: "Comprehensive assessment for facial recognition technology deployment. Addresses biometric classification, consent requirements, and ban compliance.",
+    description:
+      "Comprehensive assessment for facial recognition technology deployment. Addresses biometric classification, consent requirements, and ban compliance.",
     useCount: 987,
     sectionsList: [
       "Technology Purpose & Use Case",
@@ -983,9 +1150,15 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Law Enforcement Considerations",
       "Employee vs. Public Deployment",
       "Jurisdictional Ban Compliance",
-      "Alternative Accommodation"
+      "Alternative Accommodation",
     ],
-    regulatoryAlignment: ["BIPA", "GDPR Article 9", "EU AI Act High-Risk", "State/Local FRT Bans", "NIST FRVT Standards"]
+    regulatoryAlignment: [
+      "BIPA",
+      "GDPR Article 9",
+      "EU AI Act High-Risk",
+      "State/Local FRT Bans",
+      "NIST FRVT Standards",
+    ],
   },
   {
     id: "voice-speech-recognition",
@@ -995,7 +1168,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 10,
     estimatedTime: "65 min",
     complexity: "high",
-    description: "Privacy assessment for voice assistants, speech recognition, and audio processing systems. Covers voiceprint biometrics and ambient listening concerns.",
+    description:
+      "Privacy assessment for voice assistants, speech recognition, and audio processing systems. Covers voiceprint biometrics and ambient listening concerns.",
     useCount: 876,
     sectionsList: [
       "Voice Data Collection Overview",
@@ -1007,9 +1181,15 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Child Voice Data Protections",
       "Third-Party Processing",
       "Transcription Data Handling",
-      "User Control & Deletion Rights"
+      "User Control & Deletion Rights",
     ],
-    regulatoryAlignment: ["BIPA Voiceprint", "GDPR Biometric Data", "COPPA Voice Recording", "State Recording Laws", "FTC Voice AI Guidelines"]
+    regulatoryAlignment: [
+      "BIPA Voiceprint",
+      "GDPR Biometric Data",
+      "COPPA Voice Recording",
+      "State Recording Laws",
+      "FTC Voice AI Guidelines",
+    ],
   },
   {
     id: "iot-device-privacy",
@@ -1019,7 +1199,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 11,
     estimatedTime: "70 min",
     complexity: "high",
-    description: "Comprehensive privacy assessment for connected devices and IoT ecosystems. Addresses sensor data, device-to-cloud privacy, and consumer IoT requirements.",
+    description:
+      "Comprehensive privacy assessment for connected devices and IoT ecosystems. Addresses sensor data, device-to-cloud privacy, and consumer IoT requirements.",
     useCount: 1234,
     sectionsList: [
       "Device & Sensor Inventory",
@@ -1032,9 +1213,15 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Firmware Update Privacy",
       "Third-Party Integration Review",
       "End-of-Life Data Handling",
-      "Children's IoT Considerations"
+      "Children's IoT Considerations",
     ],
-    regulatoryAlignment: ["NIST IoT Framework", "California IoT Law", "UK PSTI Act", "ETSI EN 303 645", "GDPR Connected Devices"]
+    regulatoryAlignment: [
+      "NIST IoT Framework",
+      "California IoT Law",
+      "UK PSTI Act",
+      "ETSI EN 303 645",
+      "GDPR Connected Devices",
+    ],
   },
 
   // ============================================================================
@@ -1048,7 +1235,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 12,
     estimatedTime: "75 min",
     complexity: "high",
-    description: "Comprehensive third-party vendor privacy assessment for data processing agreements. Evaluates processor compliance with ISO 27701, GDPR Article 28, and security controls.",
+    description:
+      "Comprehensive third-party vendor privacy assessment for data processing agreements. Evaluates processor compliance with ISO 27701, GDPR Article 28, and security controls.",
     useCount: 4567,
     sectionsList: [
       "Vendor Profile & Classification",
@@ -1062,9 +1250,9 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Audit Rights & Certifications",
       "Contractual Safeguards",
       "Exit & Transition Planning",
-      "Ongoing Monitoring Requirements"
+      "Ongoing Monitoring Requirements",
     ],
-    regulatoryAlignment: ["ISO 27701", "GDPR Article 28", "SOC 2 Type II", "ISO 27001", "NIST CSF"]
+    regulatoryAlignment: ["ISO 27701", "GDPR Article 28", "SOC 2 Type II", "ISO 27001", "NIST CSF"],
   },
   {
     id: "sub-processor-assessment",
@@ -1074,7 +1262,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 9,
     estimatedTime: "50 min",
     complexity: "medium",
-    description: "Assessment for onboarding and monitoring sub-processors in the data processing chain. Ensures adequate contractual and technical safeguards.",
+    description:
+      "Assessment for onboarding and monitoring sub-processors in the data processing chain. Ensures adequate contractual and technical safeguards.",
     useCount: 2345,
     sectionsList: [
       "Sub-Processor Identification",
@@ -1085,9 +1274,13 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Cross-Border Transfer Assessment",
       "Change Notification Procedures",
       "Audit & Inspection Rights",
-      "Liability & Indemnification"
+      "Liability & Indemnification",
     ],
-    regulatoryAlignment: ["GDPR Article 28(4)", "Standard Contractual Clauses", "EDPB Sub-Processing Guidelines"]
+    regulatoryAlignment: [
+      "GDPR Article 28(4)",
+      "Standard Contractual Clauses",
+      "EDPB Sub-Processing Guidelines",
+    ],
   },
   {
     id: "cloud-service-provider",
@@ -1097,7 +1290,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 13,
     estimatedTime: "90 min",
     complexity: "high",
-    description: "Specialized assessment for cloud service providers handling personal data. Covers shared responsibility model, data residency, and cloud-specific security controls.",
+    description:
+      "Specialized assessment for cloud service providers handling personal data. Covers shared responsibility model, data residency, and cloud-specific security controls.",
     useCount: 3456,
     sectionsList: [
       "Cloud Service Model Classification",
@@ -1112,9 +1306,16 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Compliance Certifications",
       "Subcontractor Management",
       "Contractual Provisions",
-      "Exit & Data Retrieval"
+      "Exit & Data Retrieval",
     ],
-    regulatoryAlignment: ["CSA STAR", "ISO 27017", "ISO 27018", "SOC 2 Type II", "C5 (Germany)", "GDPR Cloud Guidelines"]
+    regulatoryAlignment: [
+      "CSA STAR",
+      "ISO 27017",
+      "ISO 27018",
+      "SOC 2 Type II",
+      "C5 (Germany)",
+      "GDPR Cloud Guidelines",
+    ],
   },
   {
     id: "data-sharing-agreement",
@@ -1124,7 +1325,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 10,
     estimatedTime: "55 min",
     complexity: "medium",
-    description: "Assessment for data sharing arrangements between organizations. Evaluates legal basis, purpose limitations, and appropriate safeguards for shared data.",
+    description:
+      "Assessment for data sharing arrangements between organizations. Evaluates legal basis, purpose limitations, and appropriate safeguards for shared data.",
     useCount: 1876,
     sectionsList: [
       "Sharing Purpose & Justification",
@@ -1136,9 +1338,13 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Re-Sharing Prohibitions",
       "Data Subject Rights Coordination",
       "Retention & Deletion Obligations",
-      "Breach Notification Procedures"
+      "Breach Notification Procedures",
     ],
-    regulatoryAlignment: ["GDPR Controller-Controller Sharing", "CCPA Service Provider Rules", "Data Sharing Code of Practice"]
+    regulatoryAlignment: [
+      "GDPR Controller-Controller Sharing",
+      "CCPA Service Provider Rules",
+      "Data Sharing Code of Practice",
+    ],
   },
   {
     id: "joint-controller-assessment",
@@ -1148,7 +1354,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 11,
     estimatedTime: "65 min",
     complexity: "high",
-    description: "Assessment for joint controller arrangements under GDPR Article 26. Defines roles, responsibilities, and transparency requirements between joint controllers.",
+    description:
+      "Assessment for joint controller arrangements under GDPR Article 26. Defines roles, responsibilities, and transparency requirements between joint controllers.",
     useCount: 987,
     sectionsList: [
       "Joint Controller Determination",
@@ -1161,9 +1368,14 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Security Measure Alignment",
       "Breach Notification Coordination",
       "Liability Apportionment",
-      "Arrangement Documentation"
+      "Arrangement Documentation",
     ],
-    regulatoryAlignment: ["GDPR Article 26", "EDPB Joint Controller Guidelines", "Fashion ID Ruling", "Wirtschaftsakademie Ruling"]
+    regulatoryAlignment: [
+      "GDPR Article 26",
+      "EDPB Joint Controller Guidelines",
+      "Fashion ID Ruling",
+      "Wirtschaftsakademie Ruling",
+    ],
   },
   // ============================================================================
   // LGPD (BRAZIL) ASSESSMENT TEMPLATES (5)
@@ -1176,7 +1388,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 14,
     estimatedTime: "90 min",
     complexity: "high",
-    description: "Comprehensive Data Protection Impact Report (RIPD) required by LGPD Article 38 for high-risk processing activities. Includes Brazilian-specific risk assessment methodology and ANPD reporting format.",
+    description:
+      "Comprehensive Data Protection Impact Report (RIPD) required by LGPD Article 38 for high-risk processing activities. Includes Brazilian-specific risk assessment methodology and ANPD reporting format.",
     useCount: 2456,
     jurisdiction: "Brazil",
     sectionsList: [
@@ -1193,9 +1406,14 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Direitos dos Titulares (Data Subject Rights)",
       "Parecer do Encarregado (DPO Opinion)",
       "Aprovação do Controlador (Controller Approval)",
-      "Plano de Monitoramento (Monitoring Plan)"
+      "Plano de Monitoramento (Monitoring Plan)",
     ],
-    regulatoryAlignment: ["LGPD Art. 38", "ANPD Guidance", "LGPD Art. 5", "Brazilian Data Protection Standards"]
+    regulatoryAlignment: [
+      "LGPD Art. 38",
+      "ANPD Guidance",
+      "LGPD Art. 5",
+      "Brazilian Data Protection Standards",
+    ],
   },
   {
     id: "lia-lgpd-legitimate-interest",
@@ -1205,7 +1423,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 10,
     estimatedTime: "60 min",
     complexity: "medium",
-    description: "Legitimate Interest Assessment (LIA) for LGPD Article 10 compliance. Balances controller/third-party interests against data subject rights and freedoms in Brazilian legal context.",
+    description:
+      "Legitimate Interest Assessment (LIA) for LGPD Article 10 compliance. Balances controller/third-party interests against data subject rights and freedoms in Brazilian legal context.",
     useCount: 1987,
     jurisdiction: "Brazil",
     sectionsList: [
@@ -1218,9 +1437,14 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Salvaguardas Adotadas (Safeguards Adopted)",
       "Teste de Balanceamento (Balancing Test)",
       "Conclusão e Decisão (Conclusion and Decision)",
-      "Documentação de Transparência (Transparency Documentation)"
+      "Documentação de Transparência (Transparency Documentation)",
     ],
-    regulatoryAlignment: ["LGPD Art. 10", "LGPD Art. 7 IX", "ANPD LIA Guidelines", "Brazilian Constitutional Rights"]
+    regulatoryAlignment: [
+      "LGPD Art. 10",
+      "LGPD Art. 7 IX",
+      "ANPD LIA Guidelines",
+      "Brazilian Constitutional Rights",
+    ],
   },
   {
     id: "tia-lgpd-transfer",
@@ -1230,7 +1454,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 12,
     estimatedTime: "75 min",
     complexity: "high",
-    description: "Transfer Impact Assessment for international data transfers under LGPD. Evaluates destination country adequacy, legal mechanisms, and supplementary measures for Brazilian data exports.",
+    description:
+      "Transfer Impact Assessment for international data transfers under LGPD. Evaluates destination country adequacy, legal mechanisms, and supplementary measures for Brazilian data exports.",
     useCount: 1543,
     jurisdiction: "Brazil",
     sectionsList: [
@@ -1245,9 +1470,15 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Direitos dos Titulares (Data Subject Rights)",
       "Parecer do Encarregado (DPO Opinion)",
       "Aprovação e Documentação (Approval and Documentation)",
-      "Revisão Periódica (Periodic Review)"
+      "Revisão Periódica (Periodic Review)",
     ],
-    regulatoryAlignment: ["LGPD Art. 33", "LGPD Art. 34", "LGPD Art. 35", "ANPD Transfer Guidelines", "SCCs Brazil"]
+    regulatoryAlignment: [
+      "LGPD Art. 33",
+      "LGPD Art. 34",
+      "LGPD Art. 35",
+      "ANPD Transfer Guidelines",
+      "SCCs Brazil",
+    ],
   },
   {
     id: "pta-lgpd-threshold",
@@ -1257,7 +1488,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 6,
     estimatedTime: "20 min",
     complexity: "low",
-    description: "Quick screening assessment to determine if full RIPD is required under LGPD. Evaluates processing activities against high-risk indicators defined by ANPD.",
+    description:
+      "Quick screening assessment to determine if full RIPD is required under LGPD. Evaluates processing activities against high-risk indicators defined by ANPD.",
     useCount: 4567,
     jurisdiction: "Brazil",
     sectionsList: [
@@ -1266,9 +1498,9 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Indicadores de Alto Risco (High-Risk Indicators)",
       "Tratamento de Dados Sensíveis (Sensitive Data Processing)",
       "Matriz de Decisão (Decision Matrix)",
-      "Recomendação de Próximos Passos (Next Steps Recommendation)"
+      "Recomendação de Próximos Passos (Next Steps Recommendation)",
     ],
-    regulatoryAlignment: ["LGPD Art. 38", "Privacy by Design", "ANPD Risk Criteria"]
+    regulatoryAlignment: ["LGPD Art. 38", "Privacy by Design", "ANPD Risk Criteria"],
   },
   {
     id: "vendor-lgpd-assessment",
@@ -1278,7 +1510,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 11,
     estimatedTime: "50 min",
     complexity: "medium",
-    description: "Third-party/vendor assessment for LGPD Article 39 operator compliance. Evaluates security measures, contractual obligations, and Brazilian law compliance for data processors.",
+    description:
+      "Third-party/vendor assessment for LGPD Article 39 operator compliance. Evaluates security measures, contractual obligations, and Brazilian law compliance for data processors.",
     useCount: 2134,
     jurisdiction: "Brazil",
     sectionsList: [
@@ -1292,9 +1525,14 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Procedimentos de Incidentes (Incident Procedures)",
       "Direitos dos Titulares (Data Subject Rights)",
       "Cláusulas Contratuais (Contractual Clauses)",
-      "Parecer Final (Final Opinion)"
+      "Parecer Final (Final Opinion)",
     ],
-    regulatoryAlignment: ["LGPD Art. 39", "LGPD Art. 46", "LGPD Art. 47", "Controller-Operator Requirements"]
+    regulatoryAlignment: [
+      "LGPD Art. 39",
+      "LGPD Art. 46",
+      "LGPD Art. 47",
+      "Controller-Operator Requirements",
+    ],
   },
   // ============================================================================
   // IAM ACCESS REVIEW ASSESSMENTS (6 templates)
@@ -1307,7 +1545,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 8,
     estimatedTime: "45 min",
     complexity: "medium",
-    description: "Comprehensive assessment to evaluate organizational readiness for implementing or enhancing periodic user access review programs. Covers governance, processes, technology, and compliance requirements.",
+    description:
+      "Comprehensive assessment to evaluate organizational readiness for implementing or enhancing periodic user access review programs. Covers governance, processes, technology, and compliance requirements.",
     useCount: 892,
     sectionsList: [
       "Access Review Governance Structure",
@@ -1317,9 +1556,17 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Technology Capability Assessment",
       "Compliance Gap Analysis",
       "Resource Requirements",
-      "Implementation Roadmap"
+      "Implementation Roadmap",
     ],
-    regulatoryAlignment: ["SOC 2 CC6.1", "SOC 2 CC6.2", "SOC 2 CC6.3", "ISO 27001 A.9.2.5", "GDPR Article 32", "MiCA Article 5", "DORA Article 9"]
+    regulatoryAlignment: [
+      "SOC 2 CC6.1",
+      "SOC 2 CC6.2",
+      "SOC 2 CC6.3",
+      "ISO 27001 A.9.2.5",
+      "GDPR Article 32",
+      "MiCA Article 5",
+      "DORA Article 9",
+    ],
   },
   {
     id: "iam-quarterly-certification-assessment",
@@ -1329,7 +1576,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 6,
     estimatedTime: "30 min",
     complexity: "low",
-    description: "Structured assessment for conducting quarterly user access certifications. Guides managers through the review of their direct reports' access rights with documented approve/revoke decisions.",
+    description:
+      "Structured assessment for conducting quarterly user access certifications. Guides managers through the review of their direct reports' access rights with documented approve/revoke decisions.",
     useCount: 2341,
     sectionsList: [
       "Campaign Scope and Objectives",
@@ -1337,9 +1585,9 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Access Rights Inventory",
       "Certification Decision Matrix",
       "Revocation Action Items",
-      "Campaign Completion Sign-off"
+      "Campaign Completion Sign-off",
     ],
-    regulatoryAlignment: ["SOC 2 CC6.1", "SOC 2 CC6.2", "ISO 27001 A.9.2.5", "PCI-DSS 7.1"]
+    regulatoryAlignment: ["SOC 2 CC6.1", "SOC 2 CC6.2", "ISO 27001 A.9.2.5", "PCI-DSS 7.1"],
   },
   {
     id: "iam-privileged-access-assessment",
@@ -1349,7 +1597,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 10,
     estimatedTime: "60 min",
     complexity: "high",
-    description: "In-depth assessment for reviewing privileged access accounts including system administrators, database administrators, and security personnel with elevated permissions.",
+    description:
+      "In-depth assessment for reviewing privileged access accounts including system administrators, database administrators, and security personnel with elevated permissions.",
     useCount: 1567,
     sectionsList: [
       "Privileged Account Inventory",
@@ -1361,9 +1610,17 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Credential Management Assessment",
       "Segregation of Duties Check",
       "Risk Rating and Classification",
-      "Remediation Action Plan"
+      "Remediation Action Plan",
     ],
-    regulatoryAlignment: ["SOC 2 CC6.1", "SOC 2 CC6.3", "ISO 27001 A.9.2.3", "ISO 27001 A.9.4.4", "DORA Article 9", "MiCA Article 5", "FFIEC CAT"]
+    regulatoryAlignment: [
+      "SOC 2 CC6.1",
+      "SOC 2 CC6.3",
+      "ISO 27001 A.9.2.3",
+      "ISO 27001 A.9.4.4",
+      "DORA Article 9",
+      "MiCA Article 5",
+      "FFIEC CAT",
+    ],
   },
   {
     id: "iam-sod-conflict-assessment",
@@ -1373,7 +1630,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 9,
     estimatedTime: "75 min",
     complexity: "high",
-    description: "Assessment for identifying, evaluating, and remediating segregation of duties conflicts. Essential for financial systems, crypto custody operations, and compliance-critical processes.",
+    description:
+      "Assessment for identifying, evaluating, and remediating segregation of duties conflicts. Essential for financial systems, crypto custody operations, and compliance-critical processes.",
     useCount: 1234,
     sectionsList: [
       "Critical Process Identification",
@@ -1384,9 +1642,16 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Compensating Controls Evaluation",
       "Exception Documentation",
       "Remediation Planning",
-      "Monitoring Framework Design"
+      "Monitoring Framework Design",
     ],
-    regulatoryAlignment: ["SOX Section 404", "SOC 2 CC5.3", "SOC 2 CC6.1", "ISO 27001 A.6.1.2", "DORA Article 9", "MiCA Article 5"]
+    regulatoryAlignment: [
+      "SOX Section 404",
+      "SOC 2 CC5.3",
+      "SOC 2 CC6.1",
+      "ISO 27001 A.6.1.2",
+      "DORA Article 9",
+      "MiCA Article 5",
+    ],
   },
   {
     id: "iam-vendor-access-assessment",
@@ -1396,7 +1661,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 8,
     estimatedTime: "45 min",
     complexity: "medium",
-    description: "Assessment for evaluating and certifying third-party vendor access to organizational systems. Ensures external access remains necessary, appropriately scoped, and contractually justified.",
+    description:
+      "Assessment for evaluating and certifying third-party vendor access to organizational systems. Ensures external access remains necessary, appropriately scoped, and contractually justified.",
     useCount: 987,
     sectionsList: [
       "Vendor Access Inventory",
@@ -1406,9 +1672,16 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Security Control Verification",
       "Time-Bound Access Validation",
       "Relationship Owner Certification",
-      "Risk Assessment and Recommendations"
+      "Risk Assessment and Recommendations",
     ],
-    regulatoryAlignment: ["SOC 2 CC6.1", "SOC 2 CC9.2", "ISO 27001 A.15.1.1", "DORA Article 28", "MiCA Article 5", "GDPR Article 28"]
+    regulatoryAlignment: [
+      "SOC 2 CC6.1",
+      "SOC 2 CC9.2",
+      "ISO 27001 A.15.1.1",
+      "DORA Article 28",
+      "MiCA Article 5",
+      "GDPR Article 28",
+    ],
   },
   {
     id: "iam-termination-access-assessment",
@@ -1418,7 +1691,8 @@ export const assessmentTemplates: AssessmentTemplate[] = [
     sections: 7,
     estimatedTime: "25 min",
     complexity: "low",
-    description: "Assessment template for verifying complete and timely access revocation during employee termination or contractor end-of-engagement. Ensures compliance with access removal SLAs.",
+    description:
+      "Assessment template for verifying complete and timely access revocation during employee termination or contractor end-of-engagement. Ensures compliance with access removal SLAs.",
     useCount: 1876,
     sectionsList: [
       "Termination Trigger Verification",
@@ -1427,71 +1701,87 @@ export const assessmentTemplates: AssessmentTemplate[] = [
       "Physical Access Revocation",
       "Credential Recovery",
       "Knowledge Transfer Verification",
-      "Completion Attestation"
+      "Completion Attestation",
     ],
-    regulatoryAlignment: ["SOC 2 CC6.2", "SOC 2 CC6.3", "ISO 27001 A.9.2.6", "GDPR Article 32", "DORA Article 9"]
+    regulatoryAlignment: [
+      "SOC 2 CC6.2",
+      "SOC 2 CC6.3",
+      "ISO 27001 A.9.2.6",
+      "GDPR Article 32",
+      "DORA Article 9",
+    ],
   },
 ];
 
 // Helper functions for template filtering and categorization
-export function getTemplatesByCategory(category: AssessmentTemplate["category"]): AssessmentTemplate[] {
-  return assessmentTemplates.filter(t => t.category === category);
+export function getTemplatesByCategory(
+  category: AssessmentTemplate["category"],
+): AssessmentTemplate[] {
+  return assessmentTemplates.filter((t) => t.category === category);
 }
 
-export function getTemplatesByComplexity(complexity: AssessmentTemplate["complexity"]): AssessmentTemplate[] {
-  return assessmentTemplates.filter(t => t.complexity === complexity);
+export function getTemplatesByComplexity(
+  complexity: AssessmentTemplate["complexity"],
+): AssessmentTemplate[] {
+  return assessmentTemplates.filter((t) => t.complexity === complexity);
 }
 
 export function getTemplatesByJurisdiction(jurisdiction: string): AssessmentTemplate[] {
-  return assessmentTemplates.filter(t => t.jurisdiction?.toLowerCase().includes(jurisdiction.toLowerCase()));
+  return assessmentTemplates.filter((t) =>
+    t.jurisdiction?.toLowerCase().includes(jurisdiction.toLowerCase()),
+  );
 }
 
 export function getTemplatesByIndustry(industry: string): AssessmentTemplate[] {
-  return assessmentTemplates.filter(t => t.industry?.toLowerCase().includes(industry.toLowerCase()));
+  return assessmentTemplates.filter((t) =>
+    t.industry?.toLowerCase().includes(industry.toLowerCase()),
+  );
 }
 
 export function getTemplatesByFramework(framework: string): AssessmentTemplate[] {
-  return assessmentTemplates.filter(t => 
-    t.framework.toLowerCase().includes(framework.toLowerCase()) ||
-    t.regulatoryAlignment.some(r => r.toLowerCase().includes(framework.toLowerCase()))
+  return assessmentTemplates.filter(
+    (t) =>
+      t.framework.toLowerCase().includes(framework.toLowerCase()) ||
+      t.regulatoryAlignment.some((r) => r.toLowerCase().includes(framework.toLowerCase())),
   );
 }
 
 export function getTemplateById(id: string): AssessmentTemplate | undefined {
-  return assessmentTemplates.find(t => t.id === id);
+  return assessmentTemplates.find((t) => t.id === id);
 }
 
 export function getMostUsedTemplates(limit: number = 10): AssessmentTemplate[] {
-  return [...assessmentTemplates]
-    .sort((a, b) => b.useCount - a.useCount)
-    .slice(0, limit);
+  return [...assessmentTemplates].sort((a, b) => b.useCount - a.useCount).slice(0, limit);
 }
 
 export function getQuickAssessments(): AssessmentTemplate[] {
-  return assessmentTemplates.filter(t => 
-    t.complexity === "low" || 
-    parseInt(t.estimatedTime) <= 30
+  return assessmentTemplates.filter(
+    (t) => t.complexity === "low" || parseInt(t.estimatedTime) <= 30,
   );
 }
 
 // Category statistics
-export function getCategoryStats(): Record<AssessmentTemplate["category"], { count: number; avgTime: number }> {
+export function getCategoryStats(): Record<
+  AssessmentTemplate["category"],
+  { count: number; avgTime: number }
+> {
   const categories: AssessmentTemplate["category"][] = [
     "Core Privacy Assessments",
     "Jurisdiction-Specific Assessments",
     "Industry-Specific Assessments",
     "AI & Technology Assessments",
-    "Third-Party & Vendor Assessments"
+    "Third-Party & Vendor Assessments",
   ];
 
   const stats: Record<string, { count: number; avgTime: number }> = {};
-  
+
   for (const category of categories) {
     const templates = getTemplatesByCategory(category);
-    const avgTime = templates.reduce((sum, t) => sum + parseInt(t.estimatedTime), 0) / templates.length;
+    const avgTime =
+      templates.reduce((sum, t) => sum + parseInt(t.estimatedTime), 0) / templates.length;
     stats[category] = {
       count: templates.length,
-      avgTime: Math.round(avgTime)
+      avgTime: Math.round(avgTime),
     };
   }
 

@@ -1,6 +1,6 @@
 /**
  * AWS Organizations Service
- * 
+ *
  * Production-grade Organizations integration for enterprise multi-account management
  * - Account-level tenant isolation for multi-tenant deployments
  * - Organizational Units (OUs) for hierarchical account grouping
@@ -238,7 +238,9 @@ class AWSOrganizationsService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.debug(`[AWSOrganizationsService] Auto-initialized from environment variables (region: ${region})`);
+      logger.debug(
+        `[AWSOrganizationsService] Auto-initialized from environment variables (region: ${region})`,
+      );
     } else {
       logger.info("[AWSOrganizationsService] Waiting for configuration - missing AWS credentials");
     }
@@ -248,10 +250,13 @@ class AWSOrganizationsService {
    * Check if AWS credentials are available
    */
   hasCredentials(): boolean {
-    return this.simulationMode || !!(
-      process.env.AWS_REGION &&
-      process.env.AWS_ACCESS_KEY_ID &&
-      process.env.AWS_SECRET_ACCESS_KEY
+    return (
+      this.simulationMode ||
+      !!(
+        process.env.AWS_REGION &&
+        process.env.AWS_ACCESS_KEY_ID &&
+        process.env.AWS_SECRET_ACCESS_KEY
+      )
     );
   }
 
@@ -310,7 +315,7 @@ class AWSOrganizationsService {
     success: boolean,
     errorMessage?: string,
     metadata: Record<string, unknown> = {},
-    tenantContext?: OrganizationsOperationAudit["tenantContext"]
+    tenantContext?: OrganizationsOperationAudit["tenantContext"],
   ): void {
     const audit: OrganizationsOperationAudit = {
       id: nanoid(),
@@ -445,7 +450,7 @@ class AWSOrganizationsService {
   async createOrganizationalUnit(
     parentId: string,
     name: string,
-    tenantId?: string
+    tenantId?: string,
   ): Promise<OrganizationalUnit> {
     if (!this.initialized) throw new Error("AWS Organizations not initialized");
 
@@ -468,7 +473,7 @@ class AWSOrganizationsService {
           true,
           undefined,
           { parentId, name },
-          tenantId ? { tenantId } : undefined
+          tenantId ? { tenantId } : undefined,
         );
         return ou;
       }
@@ -498,7 +503,7 @@ class AWSOrganizationsService {
         true,
         undefined,
         { parentId, name },
-        tenantId ? { tenantId, ouId: ou.id } : undefined
+        tenantId ? { tenantId, ouId: ou.id } : undefined,
       );
 
       return ou;
@@ -511,7 +516,7 @@ class AWSOrganizationsService {
         false,
         errorMessage,
         { parentId, name },
-        tenantId ? { tenantId } : undefined
+        tenantId ? { tenantId } : undefined,
       );
       throw error;
     }
@@ -554,16 +559,14 @@ class AWSOrganizationsService {
       });
       const response = await this.organizationsClient.send(command);
 
-      const ous: OrganizationalUnit[] = (response.OrganizationalUnits || []).map(
-        (ou: any) => ({
-          id: ou.Id || "",
-          arn: ou.Arn || "",
-          name: ou.Name || "",
-          parentId,
-          parentArn: `arn:aws:organizations::123456789012:ou/o-1a2b3c4d5e/${parentId}`,
-          createdDate: new Date(),
-        })
-      );
+      const ous: OrganizationalUnit[] = (response.OrganizationalUnits || []).map((ou: any) => ({
+        id: ou.Id || "",
+        arn: ou.Arn || "",
+        name: ou.Name || "",
+        parentId,
+        parentArn: `arn:aws:organizations::123456789012:ou/o-1a2b3c4d5e/${parentId}`,
+        createdDate: new Date(),
+      }));
 
       this.logOperation("ListOrganizationalUnits", parentId, "OU", true, undefined, {
         ouCount: ous.length,
@@ -572,13 +575,7 @@ class AWSOrganizationsService {
       return ous;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "ListOrganizationalUnits",
-        parentId,
-        "OU",
-        false,
-        errorMessage
-      );
+      this.logOperation("ListOrganizationalUnits", parentId, "OU", false, errorMessage);
       throw error;
     }
   }
@@ -589,7 +586,7 @@ class AWSOrganizationsService {
   async createAccount(
     email: string,
     accountName: string,
-    tenantId?: string
+    tenantId?: string,
   ): Promise<AccountCreationStatus> {
     if (!this.initialized) throw new Error("AWS Organizations not initialized");
 
@@ -611,7 +608,7 @@ class AWSOrganizationsService {
           true,
           undefined,
           { email, accountName },
-          tenantId ? { tenantId, accountId: status.accountId } : undefined
+          tenantId ? { tenantId, accountId: status.accountId } : undefined,
         );
         return status;
       }
@@ -641,7 +638,7 @@ class AWSOrganizationsService {
         true,
         undefined,
         { email, accountName },
-        tenantId ? { tenantId, accountId: status.accountId } : undefined
+        tenantId ? { tenantId, accountId: status.accountId } : undefined,
       );
 
       return status;
@@ -654,7 +651,7 @@ class AWSOrganizationsService {
         false,
         errorMessage,
         { email, accountName },
-        tenantId ? { tenantId } : undefined
+        tenantId ? { tenantId } : undefined,
       );
       throw error;
     }
@@ -725,7 +722,7 @@ class AWSOrganizationsService {
     accountId: string,
     sourceParentId: string,
     destinationParentId: string,
-    tenantId?: string
+    tenantId?: string,
   ): Promise<void> {
     if (!this.initialized) throw new Error("AWS Organizations not initialized");
 
@@ -738,7 +735,7 @@ class AWSOrganizationsService {
           true,
           undefined,
           { sourceParentId, destinationParentId },
-          tenantId ? { tenantId, accountId, ouId: destinationParentId } : undefined
+          tenantId ? { tenantId, accountId, ouId: destinationParentId } : undefined,
         );
         return;
       }
@@ -760,7 +757,7 @@ class AWSOrganizationsService {
         true,
         undefined,
         { sourceParentId, destinationParentId },
-        tenantId ? { tenantId, accountId, ouId: destinationParentId } : undefined
+        tenantId ? { tenantId, accountId, ouId: destinationParentId } : undefined,
       );
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
@@ -771,7 +768,7 @@ class AWSOrganizationsService {
         false,
         errorMessage,
         { sourceParentId, destinationParentId },
-        tenantId ? { tenantId, accountId } : undefined
+        tenantId ? { tenantId, accountId } : undefined,
       );
       throw error;
     }
@@ -783,7 +780,7 @@ class AWSOrganizationsService {
   async createServiceControlPolicy(
     name: string,
     description: string,
-    content: Record<string, unknown>
+    content: Record<string, unknown>,
   ): Promise<ServiceControlPolicy> {
     if (!this.initialized) throw new Error("AWS Organizations not initialized");
 
@@ -800,14 +797,10 @@ class AWSOrganizationsService {
           targets: [],
           createdDate: new Date(),
         };
-        this.logOperation(
-          "CreateServiceControlPolicy",
-          policy.id,
-          "Policy",
-          true,
-          undefined,
-          { name, description }
-        );
+        this.logOperation("CreateServiceControlPolicy", policy.id, "Policy", true, undefined, {
+          name,
+          description,
+        });
         return policy;
       }
 
@@ -844,26 +837,18 @@ class AWSOrganizationsService {
         createdDate: new Date(),
       };
 
-      this.logOperation(
-        "CreateServiceControlPolicy",
-        policy.id,
-        "Policy",
-        true,
-        undefined,
-        { name, description }
-      );
+      this.logOperation("CreateServiceControlPolicy", policy.id, "Policy", true, undefined, {
+        name,
+        description,
+      });
 
       return policy;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "CreateServiceControlPolicy",
-        undefined,
-        "Policy",
-        false,
-        errorMessage,
-        { name, description }
-      );
+      this.logOperation("CreateServiceControlPolicy", undefined, "Policy", false, errorMessage, {
+        name,
+        description,
+      });
       throw error;
     }
   }
@@ -874,7 +859,7 @@ class AWSOrganizationsService {
   async attachPolicy(
     policyId: string,
     targetId: string,
-    tenantId?: string
+    tenantId?: string,
   ): Promise<PolicyAttachment> {
     if (!this.initialized) throw new Error("AWS Organizations not initialized");
 
@@ -884,7 +869,11 @@ class AWSOrganizationsService {
           policyId,
           policyName: `Policy-${policyId}`,
           targetId,
-          targetType: targetId.startsWith("ou-") ? "OU" : targetId.startsWith("r-") ? "ROOT" : "ACCOUNT",
+          targetType: targetId.startsWith("ou-")
+            ? "OU"
+            : targetId.startsWith("r-")
+              ? "ROOT"
+              : "ACCOUNT",
           attachedDate: new Date(),
         };
         this.logOperation(
@@ -894,7 +883,7 @@ class AWSOrganizationsService {
           true,
           undefined,
           { targetId },
-          tenantId ? { tenantId, accountId: targetId } : undefined
+          tenantId ? { tenantId, accountId: targetId } : undefined,
         );
         return attachment;
       }
@@ -912,7 +901,11 @@ class AWSOrganizationsService {
         policyId,
         policyName: `Policy-${policyId}`,
         targetId,
-        targetType: targetId.startsWith("ou-") ? "OU" : targetId.startsWith("r-") ? "ROOT" : "ACCOUNT",
+        targetType: targetId.startsWith("ou-")
+          ? "OU"
+          : targetId.startsWith("r-")
+            ? "ROOT"
+            : "ACCOUNT",
         attachedDate: new Date(),
       };
 
@@ -923,7 +916,7 @@ class AWSOrganizationsService {
         true,
         undefined,
         { targetId },
-        tenantId ? { tenantId, accountId: targetId } : undefined
+        tenantId ? { tenantId, accountId: targetId } : undefined,
       );
 
       return attachment;
@@ -936,7 +929,7 @@ class AWSOrganizationsService {
         false,
         errorMessage,
         { targetId },
-        tenantId ? { tenantId, accountId: targetId } : undefined
+        tenantId ? { tenantId, accountId: targetId } : undefined,
       );
       throw error;
     }
@@ -945,11 +938,7 @@ class AWSOrganizationsService {
   /**
    * Detach a policy from an account or OU
    */
-  async detachPolicy(
-    policyId: string,
-    targetId: string,
-    tenantId?: string
-  ): Promise<void> {
+  async detachPolicy(policyId: string, targetId: string, tenantId?: string): Promise<void> {
     if (!this.initialized) throw new Error("AWS Organizations not initialized");
 
     try {
@@ -961,7 +950,7 @@ class AWSOrganizationsService {
           true,
           undefined,
           { targetId },
-          tenantId ? { tenantId, accountId: targetId } : undefined
+          tenantId ? { tenantId, accountId: targetId } : undefined,
         );
         return;
       }
@@ -982,7 +971,7 @@ class AWSOrganizationsService {
         true,
         undefined,
         { targetId },
-        tenantId ? { tenantId, accountId: targetId } : undefined
+        tenantId ? { tenantId, accountId: targetId } : undefined,
       );
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
@@ -993,7 +982,7 @@ class AWSOrganizationsService {
         false,
         errorMessage,
         { targetId },
-        tenantId ? { tenantId, accountId: targetId } : undefined
+        tenantId ? { tenantId, accountId: targetId } : undefined,
       );
       throw error;
     }
@@ -1030,9 +1019,14 @@ class AWSOrganizationsService {
         arn: response.Account?.Arn || "",
         email: response.Account?.Email || "",
         name: response.Account?.Name || "",
-        status: (response.Account?.Status || "ACTIVE") as "ACTIVE" | "SUSPENDED" | "PENDING_CLOSURE",
+        status: (response.Account?.Status || "ACTIVE") as
+          | "ACTIVE"
+          | "SUSPENDED"
+          | "PENDING_CLOSURE",
         joinedMethod: (response.Account?.JoinedMethod || "CREATED") as "INVITED" | "CREATED",
-        joinedDate: response.Account?.JoinedTimestamp ? new Date(response.Account.JoinedTimestamp) : new Date(),
+        joinedDate: response.Account?.JoinedTimestamp
+          ? new Date(response.Account.JoinedTimestamp)
+          : new Date(),
       };
 
       this.logOperation("GetTenantAccount", accountId, "Account", true);
@@ -1051,7 +1045,7 @@ class AWSOrganizationsService {
   async enableAWSService(
     serviceName: string,
     accountIds: string[],
-    tenantId?: string
+    tenantId?: string,
   ): Promise<AccountServiceStatus[]> {
     if (!this.initialized) throw new Error("AWS Organizations not initialized");
 
@@ -1085,7 +1079,7 @@ class AWSOrganizationsService {
         true,
         undefined,
         { serviceName, accountCount: accountIds.length },
-        tenantId ? { tenantId } : undefined
+        tenantId ? { tenantId } : undefined,
       );
 
       return statuses;
@@ -1098,7 +1092,7 @@ class AWSOrganizationsService {
         false,
         errorMessage,
         { serviceName, accountCount: accountIds.length },
-        tenantId ? { tenantId } : undefined
+        tenantId ? { tenantId } : undefined,
       );
       throw error;
     }
@@ -1112,7 +1106,7 @@ class AWSOrganizationsService {
     accountIds: string[],
     primaryAccountId: string,
     primaryOuId?: string,
-    policies?: ServiceControlPolicy[]
+    policies?: ServiceControlPolicy[],
   ): Promise<TenantAccountMapping> {
     const mapping: TenantAccountMapping = {
       tenantId,
@@ -1134,7 +1128,7 @@ class AWSOrganizationsService {
       true,
       undefined,
       { accountCount: accountIds.length, primaryAccountId },
-      { tenantId }
+      { tenantId },
     );
 
     return mapping;
@@ -1156,7 +1150,7 @@ class AWSOrganizationsService {
     accessLevel: "FULL" | "READ_ONLY" | "CUSTOM",
     allowedServices?: string[],
     deniedServices?: string[],
-    expiresAt?: Date
+    expiresAt?: Date,
   ): TenantAccountAccess {
     const access: TenantAccountAccess = {
       tenantId,
@@ -1179,7 +1173,7 @@ class AWSOrganizationsService {
       true,
       undefined,
       { accessLevel },
-      { tenantId, accountId }
+      { tenantId, accountId },
     );
 
     return access;

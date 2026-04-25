@@ -1,10 +1,10 @@
 /**
  * AWS Nitro Enclaves Service
- * 
+ *
  * Production-grade Nitro Enclaves integration for secure PII processing.
  * Nitro Enclaves provide isolated compute environments with cryptographic
  * attestation for processing highly sensitive data like PII.
- * 
+ *
  * FEATURES:
  * - Secure enclave creation and lifecycle management
  * - Cryptographic attestation document handling
@@ -12,7 +12,7 @@
  * - Secure key derivation via KMS integration
  * - Hardware-backed security guarantees
  * - Audit logging for all enclave operations
- * 
+ *
  * NOTE: Actual Nitro Enclaves require EC2 instances with Nitro Enclave support.
  * This service provides a simulation mode for development and testing,
  * with full production capabilities when deployed on Nitro-enabled hardware.
@@ -70,7 +70,15 @@ export interface PIIProcessingRequest {
   tenantId: string;
   enclaveId: string;
   encryptedData: string;
-  dataType: "SSN" | "PASSPORT" | "CREDIT_CARD" | "BANK_ACCOUNT" | "HEALTH_RECORD" | "BIOMETRIC" | "WALLET_ADDRESS" | "KYC_DATA";
+  dataType:
+    | "SSN"
+    | "PASSPORT"
+    | "CREDIT_CARD"
+    | "BANK_ACCOUNT"
+    | "HEALTH_RECORD"
+    | "BIOMETRIC"
+    | "WALLET_ADDRESS"
+    | "KYC_DATA";
   operation: "TOKENIZE" | "HASH" | "ENCRYPT" | "DECRYPT" | "VALIDATE" | "REDACT";
   kmsKeyId?: string;
 }
@@ -130,14 +138,14 @@ class AWSNitroEnclavesService {
   private kmsClient: KMSClient | null = null;
   private initialized: boolean = false;
   private simulationMode: boolean = true;
-  
+
   // SECURITY: Tenant-scoped enclave registry for multi-tenant isolation
   // Structure: Map<tenantId, Map<enclaveId, Enclave>>
   private enclavesByTenant: Map<string, Map<string, NitroEnclave>> = new Map();
   private attestations: Map<string, AttestationDocument> = new Map();
   private metrics: Map<string, EnclaveMetrics> = new Map();
   private auditLog: EnclaveAuditEntry[] = [];
-  
+
   private defaultKmsKeyId: string = "";
 
   private constructor() {
@@ -159,15 +167,17 @@ class AWSNitroEnclavesService {
 
     if (accessKeyId && secretAccessKey) {
       const credentials = { accessKeyId, secretAccessKey };
-      
+
       this.ec2Client = new EC2Client({ region, credentials });
       this.kmsClient = new KMSClient({ region, credentials });
       this.initialized = true;
-      
+
       // Check if running on Nitro-enabled instance
-      this.checkNitroSupport().then(hasNitro => {
+      this.checkNitroSupport().then((hasNitro) => {
         this.simulationMode = !hasNitro;
-        logger.info(`[AWSNitroEnclavesService] Initialized - Mode: ${this.simulationMode ? 'SIMULATION' : 'PRODUCTION'}`);
+        logger.info(
+          `[AWSNitroEnclavesService] Initialized - Mode: ${this.simulationMode ? "SIMULATION" : "PRODUCTION"}`,
+        );
       });
     } else {
       logger.info("[AWSNitroEnclavesService] Running in simulation mode (no AWS credentials)");
@@ -180,7 +190,7 @@ class AWSNitroEnclavesService {
    */
   private async checkNitroSupport(): Promise<boolean> {
     if (!this.ec2Client) return false;
-    
+
     try {
       // In production, check instance metadata for enclave support
       // For now, return false to use simulation mode
@@ -204,10 +214,10 @@ class AWSNitroEnclavesService {
     if (!config.tenantId) {
       throw new Error("SECURITY: tenantId is required for enclave creation");
     }
-    
+
     const enclaveId = `enclave-${nanoid(12)}`;
     const startTime = Date.now();
-    
+
     try {
       const enclave: NitroEnclave = {
         enclaveId,
@@ -222,17 +232,17 @@ class AWSNitroEnclavesService {
 
       // Simulate enclave creation delay
       if (this.simulationMode) {
-        await new Promise(resolve => setTimeout(resolve, 100));
+        await new Promise((resolve) => setTimeout(resolve, 100));
       }
 
       enclave.status = "RUNNING";
-      
+
       // SECURITY: Store enclave in tenant-scoped map
       if (!this.enclavesByTenant.has(config.tenantId)) {
         this.enclavesByTenant.set(config.tenantId, new Map());
       }
       this.enclavesByTenant.get(config.tenantId)!.set(enclaveId, enclave);
-      
+
       // Initialize metrics
       this.metrics.set(enclaveId, {
         enclaveId,
@@ -257,7 +267,9 @@ class AWSNitroEnclavesService {
         processingTimeMs: Date.now() - startTime,
       });
 
-      logger.info(`[AWSNitroEnclavesService] Created enclave ${enclaveId} (${this.simulationMode ? 'simulated' : 'production'})`);
+      logger.info(
+        `[AWSNitroEnclavesService] Created enclave ${enclaveId} (${this.simulationMode ? "simulated" : "production"})`,
+      );
       return enclave;
     } catch (error) {
       this.logAudit({
@@ -280,10 +292,10 @@ class AWSNitroEnclavesService {
       logger.warn("[AWSNitroEnclavesService] SECURITY: getEnclave called without tenantId");
       return null;
     }
-    
+
     const tenantEnclaves = this.enclavesByTenant.get(tenantId);
     if (!tenantEnclaves) return null;
-    
+
     return tenantEnclaves.get(enclaveId) || null;
   }
 
@@ -297,7 +309,7 @@ class AWSNitroEnclavesService {
       logger.warn("[AWSNitroEnclavesService] SECURITY: describeEnclave called without tenantId");
       return null;
     }
-    
+
     const enclave = this.getEnclave(tenantId, enclaveId);
     if (!enclave) return null;
 
@@ -324,16 +336,16 @@ class AWSNitroEnclavesService {
       logger.warn("[AWSNitroEnclavesService] SECURITY: listEnclaves called without tenantId");
       return [];
     }
-    
+
     const tenantEnclaves = this.enclavesByTenant.get(filters.tenantId);
     if (!tenantEnclaves) return [];
-    
+
     let enclaves = Array.from(tenantEnclaves.values());
-    
+
     if (filters?.status) {
-      enclaves = enclaves.filter(e => e.status === filters.status);
+      enclaves = enclaves.filter((e) => e.status === filters.status);
     }
-    
+
     return enclaves;
   }
 
@@ -343,7 +355,7 @@ class AWSNitroEnclavesService {
    */
   async terminateEnclave(tenantId: string, enclaveId: string): Promise<boolean> {
     const startTime = Date.now();
-    
+
     // SECURITY: Deny by default - tenantId is mandatory
     if (!tenantId) {
       logger.warn("[AWSNitroEnclavesService] SECURITY: terminateEnclave called without tenantId");
@@ -356,10 +368,10 @@ class AWSNitroEnclavesService {
       });
       return false;
     }
-    
+
     // SECURITY: Validate tenant owns this enclave
     const enclave = this.getEnclave(tenantId, enclaveId);
-    
+
     if (!enclave) {
       this.logAudit({
         enclaveId,
@@ -374,14 +386,14 @@ class AWSNitroEnclavesService {
 
     try {
       enclave.status = "TERMINATING";
-      
+
       // Simulate termination delay
       if (this.simulationMode) {
-        await new Promise(resolve => setTimeout(resolve, 50));
+        await new Promise((resolve) => setTimeout(resolve, 50));
       }
 
       enclave.status = "TERMINATED";
-      
+
       // Clean up from tenant-scoped storage
       const tenantEnclaves = this.enclavesByTenant.get(tenantId);
       if (tenantEnclaves) {
@@ -389,7 +401,7 @@ class AWSNitroEnclavesService {
       }
       this.attestations.delete(enclaveId);
       this.metrics.delete(enclaveId);
-      
+
       this.logAudit({
         enclaveId,
         operation: "TERMINATE_ENCLAVE",
@@ -398,7 +410,9 @@ class AWSNitroEnclavesService {
         processingTimeMs: Date.now() - startTime,
       });
 
-      logger.info(`[AWSNitroEnclavesService] Terminated enclave ${enclaveId} for tenant ${tenantId}`);
+      logger.info(
+        `[AWSNitroEnclavesService] Terminated enclave ${enclaveId} for tenant ${tenantId}`,
+      );
       return true;
     } catch (error) {
       enclave.status = "ERROR";
@@ -421,7 +435,7 @@ class AWSNitroEnclavesService {
   async processSecurePII(request: PIIProcessingRequest): Promise<PIIProcessingResult> {
     const requestId = `pii-${nanoid(16)}`;
     const startTime = Date.now();
-    
+
     // SECURITY: Deny by default - tenantId is mandatory
     if (!request.tenantId) {
       return {
@@ -432,7 +446,7 @@ class AWSNitroEnclavesService {
         error: "SECURITY: tenantId is required",
       };
     }
-    
+
     // SECURITY: Validate tenant owns this enclave
     const enclave = this.getEnclave(request.tenantId, request.enclaveId);
     if (!enclave || enclave.status !== "RUNNING") {
@@ -479,8 +493,8 @@ class AWSNitroEnclavesService {
       const metrics = this.metrics.get(request.enclaveId);
       if (metrics) {
         metrics.processedRequests++;
-        metrics.averageLatencyMs = 
-          (metrics.averageLatencyMs * (metrics.processedRequests - 1) + (Date.now() - startTime)) / 
+        metrics.averageLatencyMs =
+          (metrics.averageLatencyMs * (metrics.processedRequests - 1) + (Date.now() - startTime)) /
           metrics.processedRequests;
       }
 
@@ -525,24 +539,29 @@ class AWSNitroEnclavesService {
    * Generate or refresh attestation document
    * SECURITY: tenantId is required for multi-tenant isolation
    */
-  async getAttestationDocument(tenantId: string, enclaveId: string): Promise<AttestationDocument | null> {
+  async getAttestationDocument(
+    tenantId: string,
+    enclaveId: string,
+  ): Promise<AttestationDocument | null> {
     // SECURITY: Deny by default - tenantId is mandatory
     if (!tenantId) {
-      logger.warn("[AWSNitroEnclavesService] SECURITY: getAttestationDocument called without tenantId");
+      logger.warn(
+        "[AWSNitroEnclavesService] SECURITY: getAttestationDocument called without tenantId",
+      );
       return null;
     }
-    
+
     // SECURITY: Validate tenant owns this enclave
     const enclave = this.getEnclave(tenantId, enclaveId);
     if (!enclave) return null;
-    
+
     let attestation = this.attestations.get(enclaveId);
-    
+
     // Refresh if older than 5 minutes
     if (!attestation || Date.now() - attestation.timestamp.getTime() > 5 * 60 * 1000) {
       attestation = await this.generateAttestationDocument(tenantId, enclaveId);
     }
-    
+
     return attestation;
   }
 
@@ -554,14 +573,14 @@ class AWSNitroEnclavesService {
     tenantId: string,
     enclaveId: string,
     keyMaterial: string,
-    algorithm: SecureKeyDerivation["algorithm"] = "AES-256-GCM"
+    algorithm: SecureKeyDerivation["algorithm"] = "AES-256-GCM",
   ): Promise<SecureKeyDerivation | null> {
     // SECURITY: Deny by default - tenantId is mandatory
     if (!tenantId) {
       logger.warn("[AWSNitroEnclavesService] SECURITY: deriveSecureKey called without tenantId");
       return null;
     }
-    
+
     // SECURITY: Validate tenant owns this enclave
     const enclave = this.getEnclave(tenantId, enclaveId);
     if (!enclave || enclave.status !== "RUNNING") {
@@ -578,13 +597,13 @@ class AWSNitroEnclavesService {
       }
 
       // Derive key using HKDF with attestation binding
-      const salt = Buffer.from(attestation.pcrs.PCR0, 'hex');
+      const salt = Buffer.from(attestation.pcrs.PCR0, "hex");
       const info = Buffer.from(`halogate-enclave-key-${enclaveId}`);
-      const derivedKey = Buffer.from(crypto.hkdfSync('sha256', keyMaterial, salt, info, 32));
-      
+      const derivedKey = Buffer.from(crypto.hkdfSync("sha256", keyMaterial, salt, info, 32));
+
       const result: SecureKeyDerivation = {
         keyId: `key-${nanoid(12)}`,
-        derivedKeyHash: crypto.createHash('sha256').update(derivedKey).digest('hex'),
+        derivedKeyHash: crypto.createHash("sha256").update(derivedKey).digest("hex"),
         attestationBound: true,
         algorithm,
         expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours
@@ -623,11 +642,11 @@ class AWSNitroEnclavesService {
       logger.warn("[AWSNitroEnclavesService] SECURITY: getEnclaveMetrics called without tenantId");
       return null;
     }
-    
+
     // SECURITY: Validate tenant owns this enclave
     const enclave = this.getEnclave(tenantId, enclaveId);
     if (!enclave) return null;
-    
+
     const metrics = this.metrics.get(enclaveId);
     if (!metrics) return null;
 
@@ -657,23 +676,23 @@ class AWSNitroEnclavesService {
       logger.warn("[AWSNitroEnclavesService] SECURITY: getAuditLog called without tenantId");
       return [];
     }
-    
+
     let entries = [...this.auditLog];
 
     // SECURITY: Always filter by tenantId first
-    entries = entries.filter(e => e.tenantId === filters.tenantId);
-    
+    entries = entries.filter((e) => e.tenantId === filters.tenantId);
+
     if (filters?.enclaveId) {
-      entries = entries.filter(e => e.enclaveId === filters.enclaveId);
+      entries = entries.filter((e) => e.enclaveId === filters.enclaveId);
     }
     if (filters?.operation) {
-      entries = entries.filter(e => e.operation === filters.operation);
+      entries = entries.filter((e) => e.operation === filters.operation);
     }
     if (filters?.startDate) {
-      entries = entries.filter(e => e.timestamp >= filters.startDate!);
+      entries = entries.filter((e) => e.timestamp >= filters.startDate!);
     }
     if (filters?.endDate) {
-      entries = entries.filter(e => e.timestamp <= filters.endDate!);
+      entries = entries.filter((e) => e.timestamp <= filters.endDate!);
     }
 
     entries.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
@@ -700,12 +719,13 @@ class AWSNitroEnclavesService {
         }
       }
     }
-    
+
     const allMetrics = Array.from(this.metrics.values());
     const totalRequests = allMetrics.reduce((sum, m) => sum + m.processedRequests, 0);
-    const avgLatency = allMetrics.length > 0
-      ? allMetrics.reduce((sum, m) => sum + m.averageLatencyMs, 0) / allMetrics.length
-      : 0;
+    const avgLatency =
+      allMetrics.length > 0
+        ? allMetrics.reduce((sum, m) => sum + m.averageLatencyMs, 0) / allMetrics.length
+        : 0;
 
     return {
       healthy: true,
@@ -718,7 +738,10 @@ class AWSNitroEnclavesService {
 
   // ============ Private Helper Methods ============
 
-  private async generateAttestationDocument(tenantId: string, enclaveId: string): Promise<AttestationDocument> {
+  private async generateAttestationDocument(
+    tenantId: string,
+    enclaveId: string,
+  ): Promise<AttestationDocument> {
     const enclave = this.getEnclave(tenantId, enclaveId);
     if (!enclave) {
       throw new Error("Enclave not found or access denied");
@@ -752,23 +775,23 @@ class AWSNitroEnclavesService {
   private generatePCRs(): Record<string, string> {
     // Generate realistic PCR values (in production, these come from the enclave)
     return {
-      PCR0: crypto.randomBytes(48).toString('hex'), // Enclave image
-      PCR1: crypto.randomBytes(48).toString('hex'), // Kernel
-      PCR2: crypto.randomBytes(48).toString('hex'), // Application
-      PCR3: crypto.randomBytes(48).toString('hex'), // IAM role
-      PCR4: crypto.randomBytes(48).toString('hex'), // Instance ID
-      PCR8: crypto.randomBytes(48).toString('hex'), // Signing cert
+      PCR0: crypto.randomBytes(48).toString("hex"), // Enclave image
+      PCR1: crypto.randomBytes(48).toString("hex"), // Kernel
+      PCR2: crypto.randomBytes(48).toString("hex"), // Application
+      PCR3: crypto.randomBytes(48).toString("hex"), // IAM role
+      PCR4: crypto.randomBytes(48).toString("hex"), // Instance ID
+      PCR8: crypto.randomBytes(48).toString("hex"), // Signing cert
     };
   }
 
   private generateEnclavePublicKey(): string {
-    const { publicKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
-    return publicKey.export({ type: 'spki', format: 'pem' }) as string;
+    const { publicKey } = crypto.generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+    return publicKey.export({ type: "spki", format: "pem" }) as string;
   }
 
   private generateAttestationSignature(pcrs: Record<string, string>): string {
-    const data = Object.values(pcrs).join('');
-    return crypto.createHash('sha384').update(data).digest('hex');
+    const data = Object.values(pcrs).join("");
+    return crypto.createHash("sha384").update(data).digest("hex");
   }
 
   private async getInstanceId(): Promise<string> {
@@ -785,7 +808,7 @@ class AWSNitroEnclavesService {
   private async hashPII(data: string, dataType: string): Promise<Partial<PIIProcessingResult>> {
     // HMAC with salt for consistent hashing
     const salt = `halogate-pii-${dataType}`;
-    const hash = crypto.createHmac('sha256', salt).update(data).digest('hex');
+    const hash = crypto.createHmac("sha256", salt).update(data).digest("hex");
     return { hash, processedData: hash };
   }
 
@@ -793,18 +816,23 @@ class AWSNitroEnclavesService {
     // AES-256-GCM encryption
     const key = crypto.randomBytes(32);
     const iv = crypto.randomBytes(12);
-    const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-    
-    let encrypted = cipher.update(data, 'utf8', 'base64');
-    encrypted += cipher.final('base64');
-    const tag = cipher.getAuthTag().toString('base64');
-    
-    const result = JSON.stringify({ iv: iv.toString('base64'), data: encrypted, tag });
-    return { processedData: Buffer.from(result).toString('base64') };
+    const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
+
+    let encrypted = cipher.update(data, "utf8", "base64");
+    encrypted += cipher.final("base64");
+    const tag = cipher.getAuthTag().toString("base64");
+
+    const result = JSON.stringify({ iv: iv.toString("base64"), data: encrypted, tag });
+    return { processedData: Buffer.from(result).toString("base64") };
   }
 
-  private async decryptPII(encryptedData: string, kmsKeyId?: string): Promise<Partial<PIIProcessingResult>> {
-    throw new Error("PII decryption requires KMS key unwrapping — not yet implemented outside Nitro enclave.");
+  private async decryptPII(
+    encryptedData: string,
+    kmsKeyId?: string,
+  ): Promise<Partial<PIIProcessingResult>> {
+    throw new Error(
+      "PII decryption requires KMS key unwrapping — not yet implemented outside Nitro enclave.",
+    );
   }
 
   private async validatePII(data: string, dataType: string): Promise<Partial<PIIProcessingResult>> {
@@ -814,35 +842,36 @@ class AWSNitroEnclavesService {
       CREDIT_CARD: /^\d{13,19}$/,
       WALLET_ADDRESS: /^0x[a-fA-F0-9]{40}$/,
     };
-    
+
     const pattern = patterns[dataType];
     const isValid = pattern ? pattern.test(data) : true;
-    
+
     return { processedData: isValid ? "VALID" : "INVALID" };
   }
 
   private async redactPII(data: string, dataType: string): Promise<Partial<PIIProcessingResult>> {
     // Redact based on data type patterns
     let redacted = data;
-    
+
     switch (dataType) {
       case "SSN":
-        redacted = data.replace(/\d(?=\d{4})/g, '*');
+        redacted = data.replace(/\d(?=\d{4})/g, "*");
         break;
       case "CREDIT_CARD":
-        redacted = data.replace(/\d(?=\d{4})/g, '*');
+        redacted = data.replace(/\d(?=\d{4})/g, "*");
         break;
       case "WALLET_ADDRESS":
-        redacted = data.substring(0, 6) + '...' + data.substring(data.length - 4);
+        redacted = data.substring(0, 6) + "..." + data.substring(data.length - 4);
         break;
       default:
-        redacted = data.substring(0, 2) + '*'.repeat(data.length - 4) + data.substring(data.length - 2);
+        redacted =
+          data.substring(0, 2) + "*".repeat(data.length - 4) + data.substring(data.length - 2);
     }
-    
+
     return { processedData: redacted };
   }
 
-  private logAudit(entry: Omit<EnclaveAuditEntry, 'id' | 'timestamp'>): void {
+  private logAudit(entry: Omit<EnclaveAuditEntry, "id" | "timestamp">): void {
     this.auditLog.push({
       id: `audit-${nanoid(12)}`,
       timestamp: new Date(),
@@ -860,7 +889,4 @@ class AWSNitroEnclavesService {
 const awsNitroEnclavesService = AWSNitroEnclavesService.getInstance();
 export default awsNitroEnclavesService;
 
-export {
-  AWSNitroEnclavesService,
-  awsNitroEnclavesService,
-};
+export { AWSNitroEnclavesService, awsNitroEnclavesService };

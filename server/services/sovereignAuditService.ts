@@ -28,7 +28,7 @@ export interface AuditReport {
 
 /**
  * Sovereign Audit Service
- * 
+ *
  * Aggregates burn-in telemetry into a formal "Sovereign Affirmation" audit report.
  * Provides the grounding for the April 9th post-burn-in transition.
  */
@@ -38,7 +38,9 @@ export class SovereignAuditService {
    */
   public async generateBurnInSummary(orgProfileId: string): Promise<AuditReport> {
     if (!orgProfileId) {
-      throw new Error("Multi-tenant isolation violation: orgProfileId is mandatory for generateBurnInSummary");
+      throw new Error(
+        "Multi-tenant isolation violation: orgProfileId is mandatory for generateBurnInSummary",
+      );
     }
     logger.info(`[AUDIT SERVICE] Generating burn-in summary for org ${orgProfileId}`);
 
@@ -48,23 +50,23 @@ export class SovereignAuditService {
       orderBy: [desc(burnInTelemetry.timestamp)],
     });
 
-    const logicTraces = telemetry.filter(t => t.type === 'logic_trace');
-    const securityPulses = telemetry.filter(t => t.type === 'security_pulse');
-    
+    const logicTraces = telemetry.filter((t) => t.type === "logic_trace");
+    const securityPulses = telemetry.filter((t) => t.type === "security_pulse");
+
     // Calculate drift for each logic trace
-    const tracesWithDrift = logicTraces.map(t => ({
+    const tracesWithDrift = logicTraces.map((t) => ({
       ...t,
-      driftScore: this.calculateDriftScore(t.metadata as any)
+      driftScore: this.calculateDriftScore(t.metadata as any),
     }));
-    
-    const driftEvents = tracesWithDrift.filter(t => t.driftScore > 20);
+
+    const driftEvents = tracesWithDrift.filter((t) => t.driftScore > 20);
 
     // Identify the burn-in window (using metadata from the first initiation event if available, or just timestamps)
     const startTime = telemetry.length > 0 ? telemetry[telemetry.length - 1].timestamp : new Date();
     const endTime = telemetry.length > 0 ? telemetry[0].timestamp : new Date();
-    
+
     // In a real audit, we'd hash the entire result set to prove immutability
-    const integrityHash = `SHA256:${Buffer.from(JSON.stringify(telemetry)).slice(0, 32).toString('hex')}`;
+    const integrityHash = `SHA256:${Buffer.from(JSON.stringify(telemetry)).slice(0, 32).toString("hex")}`;
 
     return {
       id: `HALO-AUDIT-${orgProfileId}-${Date.now()}`,
@@ -73,41 +75,54 @@ export class SovereignAuditService {
         start: startTime.toISOString(),
         end: endTime.toISOString(),
         durationHours: 48, // Defined by policy
-        completionPercentage: Math.min(Math.round(((endTime.getTime() - startTime.getTime()) / (48 * 3600000)) * 100), 100),
+        completionPercentage: Math.min(
+          Math.round(((endTime.getTime() - startTime.getTime()) / (48 * 3600000)) * 100),
+          100,
+        ),
       },
       metrics: {
         totalLogicTraces: logicTraces.length,
         totalSecurityPulses: securityPulses.length,
         driftEvents: driftEvents.length,
-        criticalFailures: telemetry.filter(t => t.type === 'critical_failure' || t.severity === 'critical').length, 
-        sovereignAffirmationScore: this.calculateAffirmationScore(logicTraces.length, driftEvents.length),
+        criticalFailures: telemetry.filter(
+          (t) => t.type === "critical_failure" || t.severity === "critical",
+        ).length,
+        sovereignAffirmationScore: this.calculateAffirmationScore(
+          logicTraces.length,
+          driftEvents.length,
+        ),
       },
-      keyResolutions: await Promise.all(logicTraces.slice(0, 10).map(async (t) => {
-        // Find if this specific trace has an anchor
-        const [anchor] = await db.select({
-          txHash: evidenceChainEntries.blockchainTxHash,
-          isAnchored: evidenceChainEntries.anchoredToBlockchain
-        })
-        .from(evidenceChainEntries)
-        .where(and(
-          eq(evidenceChainEntries.sourceId, t.id),
-          eq(evidenceChainEntries.evidenceType, "logic_trace")
-        ))
-        .limit(1);
+      keyResolutions: await Promise.all(
+        logicTraces.slice(0, 10).map(async (t) => {
+          // Find if this specific trace has an anchor
+          const [anchor] = await db
+            .select({
+              txHash: evidenceChainEntries.blockchainTxHash,
+              isAnchored: evidenceChainEntries.anchoredToBlockchain,
+            })
+            .from(evidenceChainEntries)
+            .where(
+              and(
+                eq(evidenceChainEntries.sourceId, t.id),
+                eq(evidenceChainEntries.evidenceType, "logic_trace"),
+              ),
+            )
+            .limit(1);
 
-        return {
-          id: t.id,
-          timestamp: t.timestamp,
-          event: t.event,
-          resolution: (t.metadata as any)?.resolution || "Standard Mapping",
-          jurisdiction: (t.metadata as any)?.jurisdictions,
-          driftScore: this.calculateDriftScore(t.metadata as any),
-          anchorTxId: anchor?.txHash || null,
-          isAnchored: anchor?.isAnchored || false
-        };
-      })),
+          return {
+            id: t.id,
+            timestamp: t.timestamp,
+            event: t.event,
+            resolution: (t.metadata as any)?.resolution || "Standard Mapping",
+            jurisdiction: (t.metadata as any)?.jurisdictions,
+            driftScore: this.calculateDriftScore(t.metadata as any),
+            anchorTxId: anchor?.txHash || null,
+            isAnchored: anchor?.isAnchored || false,
+          };
+        }),
+      ),
       governanceForensics: await forensicLedgerService.getGlobalDecisions(15), // Fetch recent governance proofs
-      integrityHash
+      integrityHash,
     };
   }
 
@@ -116,15 +131,17 @@ export class SovereignAuditService {
    */
   public async getTaxonomyAuditLog(orgProfileId: string) {
     if (!orgProfileId) {
-      throw new Error("Multi-tenant isolation violation: orgProfileId is mandatory for getTaxonomyAuditLog");
+      throw new Error(
+        "Multi-tenant isolation violation: orgProfileId is mandatory for getTaxonomyAuditLog",
+      );
     }
     const logs = await db.query.burnInTelemetry.findMany({
       where: and(
         eq(burnInTelemetry.orgProfileId, orgProfileId),
-        eq(burnInTelemetry.type, 'logic_trace'),
-        sql`${burnInTelemetry.metadata}->>'source' = 'TaxonomyService'`
+        eq(burnInTelemetry.type, "logic_trace"),
+        sql`${burnInTelemetry.metadata}->>'source' = 'TaxonomyService'`,
       ),
-      orderBy: [desc(burnInTelemetry.timestamp)]
+      orderBy: [desc(burnInTelemetry.timestamp)],
     });
 
     return logs;
@@ -136,13 +153,13 @@ export class SovereignAuditService {
   private calculateDriftScore(metadata: any): number {
     if (!metadata) return 0;
     let score = 0;
-    
+
     // Collisions increase drift risk
-    if (metadata.resolutionCount > 0) score += (metadata.resolutionCount * 15);
-    
+    if (metadata.resolutionCount > 0) score += metadata.resolutionCount * 15;
+
     // High proof requirements lower confidence/increase drift when not met (simulated)
     if (metadata.proofCount < 2) score += 10;
-    
+
     return Math.min(score, 100);
   }
 
@@ -161,24 +178,28 @@ export class SovereignAuditService {
    */
   public async getCertificationRecord(orgProfileId: string) {
     if (!orgProfileId) {
-      throw new Error("Multi-tenant isolation violation: orgProfileId is mandatory for getCertificationRecord");
+      throw new Error(
+        "Multi-tenant isolation violation: orgProfileId is mandatory for getCertificationRecord",
+      );
     }
     const summary = await this.generateBurnInSummary(orgProfileId);
     const forensicProofs = await forensicLedgerService.getAgentDecisions("sovereign-mesh-reasoner");
-    
+
     // Filter forensic proofs relevant to this org
-    const relevantProofs = forensicProofs.filter(p => p.orgProfileId === orgProfileId);
+    const relevantProofs = forensicProofs.filter((p) => p.orgProfileId === orgProfileId);
 
     return {
       ...summary,
       certificationAuthority: "HALOGATE Sovereign Affirmation Engine",
-      complianceStatus: summary.metrics.sovereignAffirmationScore > 90 ? "PASSED" : "REVIEW_REQUIRED",
+      complianceStatus:
+        summary.metrics.sovereignAffirmationScore > 90 ? "PASSED" : "REVIEW_REQUIRED",
       forensicVerification: {
         verifiedBlocks: relevantProofs.length,
         chainIntegrity: "VALIDATED_HALO_CHAIN",
-        genesisBlock: "GENESIS_BLOCK_2026_HALOGATE"
+        genesisBlock: "GENESIS_BLOCK_2026_HALOGATE",
       },
-      disclaimer: "This certificate is cryptographically generated for the April 9th 2026 Sovereign Mesh Affirmation report."
+      disclaimer:
+        "This certificate is cryptographically generated for the April 9th 2026 Sovereign Mesh Affirmation report.",
     };
   }
 }

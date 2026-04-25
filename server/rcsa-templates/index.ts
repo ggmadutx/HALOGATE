@@ -37,11 +37,11 @@ export const ALL_RCSA_CONTROLS = [
 ];
 
 export function getRCSAControlsByFramework(framework: string) {
-  return ALL_RCSA_CONTROLS.filter(c => c.framework.toLowerCase() === framework.toLowerCase());
+  return ALL_RCSA_CONTROLS.filter((c) => c.framework.toLowerCase() === framework.toLowerCase());
 }
 
 export function getRCSAControlById(id: string) {
-  return ALL_RCSA_CONTROLS.find(c => c.controlId === id);
+  return ALL_RCSA_CONTROLS.find((c) => c.controlId === id);
 }
 
 export function getRCSAStats() {
@@ -53,20 +53,20 @@ export function getRCSAStats() {
       low: 0,
       medium: 0,
       high: 0,
-      critical: 0
-    }
+      critical: 0,
+    },
   };
 
-  ALL_RCSA_CONTROLS.forEach(control => {
+  ALL_RCSA_CONTROLS.forEach((control) => {
     // Framework stats
     stats.byFramework[control.framework] = (stats.byFramework[control.framework] || 0) + 1;
-    
+
     // Type stats
     stats.byType[control.controlType] = (stats.byType[control.controlType] || 0) + 1;
-    
+
     // Priority stats
     stats.byPriority[control.priority] = (stats.byPriority[control.priority] || 0) + 1;
-    
+
     // Risk levels based on residual risk score (likelihood * impact)
     const score = control.riskScoring.residualLikelihood * control.riskScoring.residualImpact;
     if (score <= 5) stats.riskLevels.low++;
@@ -80,21 +80,22 @@ export function getRCSAStats() {
 
 export function getRCSAFrameworks() {
   const frameworks = new Map<string, number>();
-  ALL_RCSA_CONTROLS.forEach(c => {
+  ALL_RCSA_CONTROLS.forEach((c) => {
     frameworks.set(c.framework, (frameworks.get(c.framework) || 0) + 1);
   });
   return Array.from(frameworks.entries()).map(([name, count]) => ({ name, count }));
 }
 
 export function getHighRiskRCSAControls() {
-  return ALL_RCSA_CONTROLS.filter(c => 
-    (c.riskScoring.residualLikelihood * c.riskScoring.residualImpact) > 12
+  return ALL_RCSA_CONTROLS.filter(
+    (c) => c.riskScoring.residualLikelihood * c.riskScoring.residualImpact > 12,
   );
 }
 
 export function getRCSAControlsByRegulation(regulation: string) {
-  return ALL_RCSA_CONTROLS.filter(c => 
-    c.framework.toLowerCase().includes(regulation.toLowerCase()) || 
-    c.controlId.toLowerCase().includes(regulation.toLowerCase())
+  return ALL_RCSA_CONTROLS.filter(
+    (c) =>
+      c.framework.toLowerCase().includes(regulation.toLowerCase()) ||
+      c.controlId.toLowerCase().includes(regulation.toLowerCase()),
   );
 }

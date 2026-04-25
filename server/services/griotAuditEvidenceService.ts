@@ -1,9 +1,6 @@
 import { db } from "../db";
 import { eq } from "drizzle-orm";
-import {
-  complianceJustifications,
-  complianceControls,
-} from "@shared/schema/compliance";
+import { complianceJustifications, complianceControls } from "@shared/schema/compliance";
 import { agentLLMService } from "./agentLLMService";
 import { regulatoryRAGService } from "./regulatoryRAGService";
 import { crossPortalEventService } from "./crossPortalEventService";
@@ -31,7 +28,9 @@ export class GriotAuditEvidenceService {
     });
 
     crossPortalEventService.subscribe("socio_economic.shift", async () => {
-      logger.info("[GriotAuditEvidenceService] Socio-Economic shift detected. Contextual weights updated.");
+      logger.info(
+        "[GriotAuditEvidenceService] Socio-Economic shift detected. Contextual weights updated.",
+      );
     });
   }
 
@@ -43,7 +42,9 @@ export class GriotAuditEvidenceService {
   }) {
     const { orgProfileId, controlId, entryId, evidenceType } = payload;
 
-    logger.info(`[GriotAuditEvidenceService] Generating justification for Control ${controlId} (org ${orgProfileId})`);
+    logger.info(
+      `[GriotAuditEvidenceService] Generating justification for Control ${controlId} (org ${orgProfileId})`,
+    );
 
     try {
       const [control] = await db
@@ -65,7 +66,11 @@ export class GriotAuditEvidenceService {
           logger.warn(`[GriotAuditEvidenceService] RAG lookup failed: ${e}`);
           return {
             advice: null as string | null,
-            citations: [] as Array<{ reference: string; regulation: string; contentPreview: string }>,
+            citations: [] as Array<{
+              reference: string;
+              regulation: string;
+              contentPreview: string;
+            }>,
             grounded: false,
           };
         });

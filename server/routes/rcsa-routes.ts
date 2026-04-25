@@ -40,9 +40,7 @@ import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
-const rcsaTemplatesMap = new Map(
-  ALL_RCSA_CONTROLS.map((c) => [c.controlId, c])
-);
+const rcsaTemplatesMap = new Map(ALL_RCSA_CONTROLS.map((c) => [c.controlId, c]));
 
 const updateOrgControlSchema = z.object({
   controlStatement: z
@@ -66,9 +64,7 @@ const updateOrgControlSchema = z.object({
   controlOwner: z.string().optional(),
   frequency: z.string().optional(),
   testProcedures: z.array(z.string()).optional(),
-  implementationStatus: z
-    .enum(["not_started", "in_progress", "implemented", "tested"])
-    .optional(),
+  implementationStatus: z.enum(["not_started", "in_progress", "implemented", "tested"]).optional(),
   notes: z.string().optional(),
   changeReason: z.string().optional(),
 });
@@ -96,9 +92,7 @@ const createOrgControlSchema = z.object({
   controlOwner: z.string().optional(),
   frequency: z.string().optional(),
   testProcedures: z.array(z.string()).optional(),
-  implementationStatus: z
-    .enum(["not_started", "in_progress", "implemented", "tested"])
-    .optional(),
+  implementationStatus: z.enum(["not_started", "in_progress", "implemented", "tested"]).optional(),
   notes: z.string().optional(),
 });
 
@@ -136,29 +130,29 @@ router.get("/controls", isAuthenticated, (req: Request, res: Response) => {
 
     if (framework) {
       filtered = filtered.filter(
-        (c) => c.framework.toLowerCase() === String(framework).toLowerCase()
+        (c) => c.framework.toLowerCase() === String(framework).toLowerCase(),
       );
     }
     if (category) {
       filtered = filtered.filter(
-        (c) => c.category.toLowerCase() === String(category).toLowerCase()
+        (c) => c.category.toLowerCase() === String(category).toLowerCase(),
       );
     }
     if (controlType) {
       filtered = filtered.filter(
-        (c) => c.controlType.toLowerCase() === String(controlType).toLowerCase()
+        (c) => c.controlType.toLowerCase() === String(controlType).toLowerCase(),
       );
     }
     if (priority) {
       filtered = filtered.filter(
-        (c) => c.priority.toLowerCase() === String(priority).toLowerCase()
+        (c) => c.priority.toLowerCase() === String(priority).toLowerCase(),
       );
     }
     if (regulation) {
       filtered = filtered.filter(
         (c) =>
           c.framework.toLowerCase().includes(String(regulation).toLowerCase()) ||
-          c.controlId.toLowerCase().includes(String(regulation).toLowerCase())
+          c.controlId.toLowerCase().includes(String(regulation).toLowerCase()),
       );
     }
     if (search) {
@@ -168,7 +162,7 @@ router.get("/controls", isAuthenticated, (req: Request, res: Response) => {
           c.title.toLowerCase().includes(s) ||
           c.controlStatement.what.toLowerCase().includes(s) ||
           c.controlId.toLowerCase().includes(s) ||
-          c.category.toLowerCase().includes(s)
+          c.category.toLowerCase().includes(s),
       );
     }
 
@@ -231,8 +225,8 @@ router.get(
         conditions.push(
           eq(
             organizationRcsaControls.implementationStatus,
-            status as "not_started" | "in_progress" | "implemented" | "tested"
-          )
+            status as "not_started" | "in_progress" | "implemented" | "tested",
+          ),
         );
       }
 
@@ -279,7 +273,7 @@ router.get(
       logger.error("Error fetching org RCSA controls", { error });
       res.status(500).json({ error: "Failed to fetch organization RCSA controls" });
     }
-  })
+  }),
 );
 
 router.get(
@@ -295,8 +289,8 @@ router.get(
         .where(
           and(
             eq(organizationRcsaControls.id, id),
-            eq(organizationRcsaControls.orgProfileId, orgProfileId)
-          )
+            eq(organizationRcsaControls.orgProfileId, orgProfileId),
+          ),
         );
 
       if (!control) {
@@ -321,7 +315,7 @@ router.get(
       logger.error("Error fetching org RCSA control", { error });
       res.status(500).json({ error: "Failed to fetch organization RCSA control" });
     }
-  })
+  }),
 );
 
 router.post(
@@ -334,7 +328,9 @@ router.post(
 
       const parsed = createOrgControlSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({ error: "Invalid request body", details: parsed.error.errors });
+        return res
+          .status(400)
+          .json({ error: "Invalid request body", details: parsed.error.errors });
       }
 
       const { baseControlId, ...overrides } = parsed.data;
@@ -350,8 +346,8 @@ router.post(
         .where(
           and(
             eq(organizationRcsaControls.orgProfileId, orgProfileId),
-            eq(organizationRcsaControls.baseControlId, baseControlId)
-          )
+            eq(organizationRcsaControls.baseControlId, baseControlId),
+          ),
         );
 
       if (existing) {
@@ -386,8 +382,8 @@ router.post(
           riskScoring,
           controlOwner: overrides.controlOwner || baseControl.controlOwner,
           frequency: overrides.frequency || baseControl.frequency,
-          testProcedures: overrides.testProcedures ||
-            baseControl.testProcedures.map((tp) => tp.description),
+          testProcedures:
+            overrides.testProcedures || baseControl.testProcedures.map((tp) => tp.description),
           implementationStatus: overrides.implementationStatus || "not_started",
           notes: overrides.notes,
           lastEditedBy: userId,
@@ -432,7 +428,7 @@ router.post(
       logger.error("Error creating org RCSA control", { error });
       res.status(500).json({ error: "Failed to create organization RCSA control" });
     }
-  })
+  }),
 );
 
 router.patch(
@@ -445,7 +441,9 @@ router.patch(
 
       const parsed = updateOrgControlSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({ error: "Invalid request body", details: parsed.error.errors });
+        return res
+          .status(400)
+          .json({ error: "Invalid request body", details: parsed.error.errors });
       }
 
       const { changeReason, ...updates } = parsed.data;
@@ -456,8 +454,8 @@ router.patch(
         .where(
           and(
             eq(organizationRcsaControls.id, id),
-            eq(organizationRcsaControls.orgProfileId, orgProfileId)
-          )
+            eq(organizationRcsaControls.orgProfileId, orgProfileId),
+          ),
         );
 
       if (!existing) {
@@ -551,7 +549,7 @@ router.patch(
       logger.error("Error updating org RCSA control", { error });
       res.status(500).json({ error: "Failed to update organization RCSA control" });
     }
-  })
+  }),
 );
 
 router.delete(
@@ -567,8 +565,8 @@ router.delete(
         .where(
           and(
             eq(organizationRcsaControls.id, id),
-            eq(organizationRcsaControls.orgProfileId, orgProfileId)
-          )
+            eq(organizationRcsaControls.orgProfileId, orgProfileId),
+          ),
         );
 
       if (!existing) {
@@ -579,16 +577,14 @@ router.delete(
         .delete(organizationRcsaControlVersions)
         .where(eq(organizationRcsaControlVersions.controlId, id));
 
-      await db
-        .delete(organizationRcsaControls)
-        .where(eq(organizationRcsaControls.id, id));
+      await db.delete(organizationRcsaControls).where(eq(organizationRcsaControls.id, id));
 
       res.json({ success: true, message: "Control deleted successfully" });
     } catch (error) {
       logger.error("Error deleting org RCSA control", { error });
       res.status(500).json({ error: "Failed to delete organization RCSA control" });
     }
-  })
+  }),
 );
 
 router.post(
@@ -601,7 +597,9 @@ router.post(
 
       const parsed = bulkCustomizeSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({ error: "Invalid request body", details: parsed.error.errors });
+        return res
+          .status(400)
+          .json({ error: "Invalid request body", details: parsed.error.errors });
       }
 
       const { baseControlIds, defaultValues } = parsed.data;
@@ -695,7 +693,7 @@ router.post(
       logger.error("Error bulk customizing controls", { error });
       res.status(500).json({ error: "Failed to bulk customize controls" });
     }
-  })
+  }),
 );
 
 router.post(
@@ -707,7 +705,9 @@ router.post(
 
       const parsed = bulkExportSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({ error: "Invalid request body", details: parsed.error.errors });
+        return res
+          .status(400)
+          .json({ error: "Invalid request body", details: parsed.error.errors });
       }
 
       const { controlIds, exportType } = parsed.data;
@@ -718,8 +718,8 @@ router.post(
         .where(
           and(
             eq(organizationRcsaControls.orgProfileId, orgProfileId),
-            sql`${organizationRcsaControls.id} = ANY(${controlIds})`
-          )
+            sql`${organizationRcsaControls.id} = ANY(${controlIds})`,
+          ),
         );
 
       if (controls.length === 0) {
@@ -738,15 +738,15 @@ router.post(
         const pdfUtils = await import("../lib/pdfUtils");
 
         const { ctx, promise: pdfPromise } = pdfUtils.createProfessionalPdf({
-          title: 'RCSA Control Assessment - Bulk Export',
+          title: "RCSA Control Assessment - Bulk Export",
           subtitle: `${controls.length} controls exported`,
           orgName: branding.displayName,
-          classification: 'confidential',
-          size: 'A4',
+          classification: "confidential",
+          size: "A4",
         });
 
         pdfUtils.drawCoverPage(ctx, {
-          title: 'RCSA Control Assessment - Bulk Export',
+          title: "RCSA Control Assessment - Bulk Export",
           subtitle: `${controls.length} controls exported`,
           orgName: branding.displayName,
         });
@@ -762,18 +762,22 @@ router.post(
           const residualRisk = scoring.residualLikelihood * scoring.residualImpact;
 
           pdfUtils.checkPageBreak(ctx, 80);
-          pdfUtils.drawSectionHeading(ctx, `${i + 1}. ${baseControl.controlId} - ${baseControl.title}`, 2);
+          pdfUtils.drawSectionHeading(
+            ctx,
+            `${i + 1}. ${baseControl.controlId} - ${baseControl.title}`,
+            2,
+          );
 
           pdfUtils.drawKeyValueTable(ctx, [
-            { label: 'Framework', value: baseControl.framework },
-            { label: 'Category', value: baseControl.category },
-            { label: 'Priority', value: baseControl.priority },
-            { label: 'Who', value: statement.who },
-            { label: 'What', value: statement.what },
-            { label: 'When', value: statement.when },
-            { label: 'Inherent Risk', value: String(inherentRisk) },
-            { label: 'Residual Risk', value: String(residualRisk) },
-            { label: 'Status', value: control.implementationStatus || 'not_started' },
+            { label: "Framework", value: baseControl.framework },
+            { label: "Category", value: baseControl.category },
+            { label: "Priority", value: baseControl.priority },
+            { label: "Who", value: statement.who },
+            { label: "What", value: statement.what },
+            { label: "When", value: statement.when },
+            { label: "Inherent Risk", value: String(inherentRisk) },
+            { label: "Residual Risk", value: String(residualRisk) },
+            { label: "Status", value: control.implementationStatus || "not_started" },
           ]);
           ctx.y += 6;
         }
@@ -782,7 +786,10 @@ router.post(
         const pdfBuffer = await pdfPromise;
 
         res.setHeader("Content-Type", "application/pdf");
-        res.setHeader("Content-Disposition", `attachment; filename="rcsa-controls-bulk-export.pdf"`);
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename="rcsa-controls-bulk-export.pdf"`,
+        );
         res.setHeader("Content-Length", pdfBuffer.length);
         res.send(pdfBuffer);
       } else {
@@ -891,7 +898,7 @@ router.post(
                 new TextRun({ text: control.implementationStatus || "not_started" }),
               ],
               spacing: { after: 200 },
-            })
+            }),
           );
         }
 
@@ -904,15 +911,21 @@ router.post(
         });
 
         const buffer = await Packer.toBuffer(docxDoc);
-        res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
-        res.setHeader("Content-Disposition", `attachment; filename="rcsa-controls-bulk-export.docx"`);
+        res.setHeader(
+          "Content-Type",
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        );
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename="rcsa-controls-bulk-export.docx"`,
+        );
         res.send(buffer);
       }
     } catch (error) {
       logger.error("Error generating bulk export", { error });
       res.status(500).json({ error: "Failed to generate bulk export" });
     }
-  })
+  }),
 );
 
 router.post(
@@ -925,7 +938,9 @@ router.post(
 
       const parsed = bulkExportSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({ error: "Invalid request body", details: parsed.error.errors });
+        return res
+          .status(400)
+          .json({ error: "Invalid request body", details: parsed.error.errors });
       }
 
       const { controlIds, exportType } = parsed.data;
@@ -951,7 +966,7 @@ router.post(
               filename: `rcsa-controls-${exportJob.id}.${exportType}`,
             })
             .where(eq(rcsaExports.id, exportJob.id));
-          
+
           emitPlatformEvent(PLATFORM_EVENTS.RCSA_CONTROL_EXPORTED, orgProfileId, {
             exportType,
             exportCount: controlIds.length,
@@ -974,7 +989,7 @@ router.post(
       logger.error("Error creating bulk export", { error });
       res.status(500).json({ error: "Failed to create bulk export" });
     }
-  })
+  }),
 );
 
 router.get(
@@ -987,12 +1002,7 @@ router.get(
       const [exportJob] = await db
         .select()
         .from(rcsaExports)
-        .where(
-          and(
-            eq(rcsaExports.id, exportId),
-            eq(rcsaExports.orgProfileId, orgProfileId)
-          )
-        );
+        .where(and(eq(rcsaExports.id, exportId), eq(rcsaExports.orgProfileId, orgProfileId)));
 
       if (!exportJob) {
         return res.status(404).json({ error: "Export job not found" });
@@ -1011,7 +1021,7 @@ router.get(
       logger.error("Error fetching export status", { error });
       res.status(500).json({ error: "Failed to fetch export status" });
     }
-  })
+  }),
 );
 
 async function getOrgBranding(orgProfileId: string) {
@@ -1046,8 +1056,8 @@ router.get(
         .where(
           and(
             eq(organizationRcsaControls.id, id),
-            eq(organizationRcsaControls.orgProfileId, orgProfileId)
-          )
+            eq(organizationRcsaControls.orgProfileId, orgProfileId),
+          ),
         );
 
       if (!control) {
@@ -1066,13 +1076,14 @@ router.get(
       const scoring = control.riskScoring || baseControl.riskScoring;
       const inherentRisk = scoring.inherentLikelihood * scoring.inherentImpact;
       const residualRisk = scoring.residualLikelihood * scoring.residualImpact;
-      const procedures = control.testProcedures || baseControl.testProcedures.map((tp: any) => tp.description);
+      const procedures =
+        control.testProcedures || baseControl.testProcedures.map((tp: any) => tp.description);
 
       const { ctx, promise: pdfPromise } = pdfUtils.createProfessionalPdf({
         title: `RCSA Control Assessment - ${baseControl.controlId}`,
         orgName: branding.displayName,
-        classification: 'confidential',
-        size: 'A4',
+        classification: "confidential",
+        size: "A4",
       });
 
       pdfUtils.drawCoverPage(ctx, {
@@ -1082,59 +1093,66 @@ router.get(
       });
 
       pdfUtils.drawKeyValueTable(ctx, [
-        { label: 'Control ID', value: baseControl.controlId },
-        { label: 'Framework', value: baseControl.framework },
-        { label: 'Category', value: baseControl.category },
-        { label: 'Title', value: baseControl.title },
+        { label: "Control ID", value: baseControl.controlId },
+        { label: "Framework", value: baseControl.framework },
+        { label: "Category", value: baseControl.category },
+        { label: "Title", value: baseControl.title },
       ]);
       ctx.y += 8;
 
-      pdfUtils.drawSectionHeading(ctx, 'Control Statement', 1);
+      pdfUtils.drawSectionHeading(ctx, "Control Statement", 1);
       pdfUtils.drawKeyValueTable(ctx, [
-        { label: 'Who', value: statement.who },
-        { label: 'What', value: statement.what },
-        { label: 'When', value: statement.when },
-        { label: 'How', value: statement.how },
+        { label: "Who", value: statement.who },
+        { label: "What", value: statement.what },
+        { label: "When", value: statement.when },
+        { label: "How", value: statement.how },
       ]);
       ctx.y += 8;
 
-      pdfUtils.drawSectionHeading(ctx, 'Risk Scoring', 1);
+      pdfUtils.drawSectionHeading(ctx, "Risk Scoring", 1);
       pdfUtils.drawKeyValueTable(ctx, [
-        { label: 'Inherent Likelihood', value: `${scoring.inherentLikelihood}/5` },
-        { label: 'Inherent Impact', value: `${scoring.inherentImpact}/5` },
-        { label: 'Control Effectiveness', value: `${scoring.controlEffectiveness}/5` },
-        { label: 'Residual Likelihood', value: `${scoring.residualLikelihood}/5` },
-        { label: 'Residual Impact', value: `${scoring.residualImpact}/5` },
-        { label: 'Inherent Risk Score', value: `${inherentRisk}/25` },
-        { label: 'Residual Risk Score', value: `${residualRisk}/25` },
+        { label: "Inherent Likelihood", value: `${scoring.inherentLikelihood}/5` },
+        { label: "Inherent Impact", value: `${scoring.inherentImpact}/5` },
+        { label: "Control Effectiveness", value: `${scoring.controlEffectiveness}/5` },
+        { label: "Residual Likelihood", value: `${scoring.residualLikelihood}/5` },
+        { label: "Residual Impact", value: `${scoring.residualImpact}/5` },
+        { label: "Inherent Risk Score", value: `${inherentRisk}/25` },
+        { label: "Residual Risk Score", value: `${residualRisk}/25` },
       ]);
       ctx.y += 8;
 
-      pdfUtils.drawSectionHeading(ctx, 'Test Procedures', 1);
+      pdfUtils.drawSectionHeading(ctx, "Test Procedures", 1);
       procedures.forEach((procedure: any, index: number) => {
-        pdfUtils.drawNumberedItem(ctx, String(index + 1), typeof procedure === 'string' ? procedure : String(procedure));
+        pdfUtils.drawNumberedItem(
+          ctx,
+          String(index + 1),
+          typeof procedure === "string" ? procedure : String(procedure),
+        );
       });
       ctx.y += 8;
 
-      pdfUtils.drawSectionHeading(ctx, 'Implementation Details', 1);
+      pdfUtils.drawSectionHeading(ctx, "Implementation Details", 1);
       pdfUtils.drawKeyValueTable(ctx, [
-        { label: 'Status', value: control.implementationStatus || 'Not Started' },
-        { label: 'Owner', value: control.controlOwner || baseControl.controlOwner },
-        { label: 'Frequency', value: control.frequency || baseControl.frequency },
+        { label: "Status", value: control.implementationStatus || "Not Started" },
+        { label: "Owner", value: control.controlOwner || baseControl.controlOwner },
+        { label: "Frequency", value: control.frequency || baseControl.frequency },
       ]);
 
       pdfUtils.finalizePdf(ctx);
       const pdfBuffer = await pdfPromise;
 
       res.setHeader("Content-Type", "application/pdf");
-      res.setHeader("Content-Disposition", `attachment; filename="rcsa-control-${control.baseControlId}.pdf"`);
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="rcsa-control-${control.baseControlId}.pdf"`,
+      );
       res.setHeader("Content-Length", pdfBuffer.length);
       res.send(pdfBuffer);
     } catch (error) {
       logger.error("Error generating PDF", { error });
       res.status(500).json({ error: "Failed to generate PDF" });
     }
-  })
+  }),
 );
 
 router.get(
@@ -1150,8 +1168,8 @@ router.get(
         .where(
           and(
             eq(organizationRcsaControls.id, id),
-            eq(organizationRcsaControls.orgProfileId, orgProfileId)
-          )
+            eq(organizationRcsaControls.orgProfileId, orgProfileId),
+          ),
         );
 
       if (!control) {
@@ -1166,7 +1184,8 @@ router.get(
       const branding = await getOrgBranding(orgProfileId);
       const statement = control.controlStatement || baseControl.controlStatement;
       const scoring = control.riskScoring || baseControl.riskScoring;
-      const procedures = control.testProcedures || baseControl.testProcedures.map((tp) => tp.description);
+      const procedures =
+        control.testProcedures || baseControl.testProcedures.map((tp) => tp.description);
 
       const inherentRisk = scoring.inherentLikelihood * scoring.inherentImpact;
       const residualRisk = scoring.residualLikelihood * scoring.residualImpact;
@@ -1227,7 +1246,11 @@ router.get(
                   new TableRow({
                     children: [
                       new TableCell({
-                        children: [new Paragraph({ children: [new TextRun({ text: "Control ID", bold: true })] })],
+                        children: [
+                          new Paragraph({
+                            children: [new TextRun({ text: "Control ID", bold: true })],
+                          }),
+                        ],
                         width: { size: 30, type: WidthType.PERCENTAGE },
                       }),
                       new TableCell({
@@ -1239,7 +1262,11 @@ router.get(
                   new TableRow({
                     children: [
                       new TableCell({
-                        children: [new Paragraph({ children: [new TextRun({ text: "Framework", bold: true })] })],
+                        children: [
+                          new Paragraph({
+                            children: [new TextRun({ text: "Framework", bold: true })],
+                          }),
+                        ],
                       }),
                       new TableCell({
                         children: [new Paragraph(baseControl.framework)],
@@ -1249,7 +1276,11 @@ router.get(
                   new TableRow({
                     children: [
                       new TableCell({
-                        children: [new Paragraph({ children: [new TextRun({ text: "Category", bold: true })] })],
+                        children: [
+                          new Paragraph({
+                            children: [new TextRun({ text: "Category", bold: true })],
+                          }),
+                        ],
                       }),
                       new TableCell({
                         children: [new Paragraph(baseControl.category)],
@@ -1259,7 +1290,9 @@ router.get(
                   new TableRow({
                     children: [
                       new TableCell({
-                        children: [new Paragraph({ children: [new TextRun({ text: "Title", bold: true })] })],
+                        children: [
+                          new Paragraph({ children: [new TextRun({ text: "Title", bold: true })] }),
+                        ],
                       }),
                       new TableCell({
                         children: [new Paragraph(baseControl.title)],
@@ -1269,7 +1302,11 @@ router.get(
                   new TableRow({
                     children: [
                       new TableCell({
-                        children: [new Paragraph({ children: [new TextRun({ text: "Priority", bold: true })] })],
+                        children: [
+                          new Paragraph({
+                            children: [new TextRun({ text: "Priority", bold: true })],
+                          }),
+                        ],
                       }),
                       new TableCell({
                         children: [new Paragraph(baseControl.priority.toUpperCase())],
@@ -1279,7 +1316,11 @@ router.get(
                   new TableRow({
                     children: [
                       new TableCell({
-                        children: [new Paragraph({ children: [new TextRun({ text: "Control Type", bold: true })] })],
+                        children: [
+                          new Paragraph({
+                            children: [new TextRun({ text: "Control Type", bold: true })],
+                          }),
+                        ],
                       }),
                       new TableCell({
                         children: [new Paragraph(baseControl.controlType)],
@@ -1300,7 +1341,9 @@ router.get(
                   new TableRow({
                     children: [
                       new TableCell({
-                        children: [new Paragraph({ children: [new TextRun({ text: "Who", bold: true })] })],
+                        children: [
+                          new Paragraph({ children: [new TextRun({ text: "Who", bold: true })] }),
+                        ],
                         width: { size: 20, type: WidthType.PERCENTAGE },
                       }),
                       new TableCell({
@@ -1312,7 +1355,9 @@ router.get(
                   new TableRow({
                     children: [
                       new TableCell({
-                        children: [new Paragraph({ children: [new TextRun({ text: "What", bold: true })] })],
+                        children: [
+                          new Paragraph({ children: [new TextRun({ text: "What", bold: true })] }),
+                        ],
                       }),
                       new TableCell({
                         children: [new Paragraph(statement.what)],
@@ -1322,7 +1367,9 @@ router.get(
                   new TableRow({
                     children: [
                       new TableCell({
-                        children: [new Paragraph({ children: [new TextRun({ text: "When", bold: true })] })],
+                        children: [
+                          new Paragraph({ children: [new TextRun({ text: "When", bold: true })] }),
+                        ],
                       }),
                       new TableCell({
                         children: [new Paragraph(statement.when)],
@@ -1332,7 +1379,9 @@ router.get(
                   new TableRow({
                     children: [
                       new TableCell({
-                        children: [new Paragraph({ children: [new TextRun({ text: "How", bold: true })] })],
+                        children: [
+                          new Paragraph({ children: [new TextRun({ text: "How", bold: true })] }),
+                        ],
                       }),
                       new TableCell({
                         children: [new Paragraph(statement.how)],
@@ -1352,7 +1401,7 @@ router.get(
                   new Paragraph({
                     text: `${idx + 1}. ${ev}`,
                     spacing: { after: 50 },
-                  })
+                  }),
               ),
 
               new Paragraph({
@@ -1366,11 +1415,17 @@ router.get(
                   new TableRow({
                     children: [
                       new TableCell({
-                        children: [new Paragraph({ children: [new TextRun({ text: "Metric", bold: true })] })],
+                        children: [
+                          new Paragraph({
+                            children: [new TextRun({ text: "Metric", bold: true })],
+                          }),
+                        ],
                         width: { size: 50, type: WidthType.PERCENTAGE },
                       }),
                       new TableCell({
-                        children: [new Paragraph({ children: [new TextRun({ text: "Score", bold: true })] })],
+                        children: [
+                          new Paragraph({ children: [new TextRun({ text: "Score", bold: true })] }),
+                        ],
                         width: { size: 50, type: WidthType.PERCENTAGE },
                       }),
                     ],
@@ -1378,7 +1433,9 @@ router.get(
                   new TableRow({
                     children: [
                       new TableCell({ children: [new Paragraph("Inherent Likelihood")] }),
-                      new TableCell({ children: [new Paragraph(`${scoring.inherentLikelihood}/5`)] }),
+                      new TableCell({
+                        children: [new Paragraph(`${scoring.inherentLikelihood}/5`)],
+                      }),
                     ],
                   }),
                   new TableRow({
@@ -1390,13 +1447,17 @@ router.get(
                   new TableRow({
                     children: [
                       new TableCell({ children: [new Paragraph("Control Effectiveness")] }),
-                      new TableCell({ children: [new Paragraph(`${scoring.controlEffectiveness}/5`)] }),
+                      new TableCell({
+                        children: [new Paragraph(`${scoring.controlEffectiveness}/5`)],
+                      }),
                     ],
                   }),
                   new TableRow({
                     children: [
                       new TableCell({ children: [new Paragraph("Residual Likelihood")] }),
-                      new TableCell({ children: [new Paragraph(`${scoring.residualLikelihood}/5`)] }),
+                      new TableCell({
+                        children: [new Paragraph(`${scoring.residualLikelihood}/5`)],
+                      }),
                     ],
                   }),
                   new TableRow({
@@ -1408,20 +1469,36 @@ router.get(
                   new TableRow({
                     children: [
                       new TableCell({
-                        children: [new Paragraph({ children: [new TextRun({ text: "Inherent Risk Score", bold: true })] })],
+                        children: [
+                          new Paragraph({
+                            children: [new TextRun({ text: "Inherent Risk Score", bold: true })],
+                          }),
+                        ],
                       }),
                       new TableCell({
-                        children: [new Paragraph({ children: [new TextRun({ text: `${inherentRisk}/25`, bold: true })] })],
+                        children: [
+                          new Paragraph({
+                            children: [new TextRun({ text: `${inherentRisk}/25`, bold: true })],
+                          }),
+                        ],
                       }),
                     ],
                   }),
                   new TableRow({
                     children: [
                       new TableCell({
-                        children: [new Paragraph({ children: [new TextRun({ text: "Residual Risk Score", bold: true })] })],
+                        children: [
+                          new Paragraph({
+                            children: [new TextRun({ text: "Residual Risk Score", bold: true })],
+                          }),
+                        ],
                       }),
                       new TableCell({
-                        children: [new Paragraph({ children: [new TextRun({ text: `${residualRisk}/25`, bold: true })] })],
+                        children: [
+                          new Paragraph({
+                            children: [new TextRun({ text: `${residualRisk}/25`, bold: true })],
+                          }),
+                        ],
                       }),
                     ],
                   }),
@@ -1438,7 +1515,7 @@ router.get(
                   new Paragraph({
                     text: `${idx + 1}. ${typeof proc === "string" ? proc : proc}`,
                     spacing: { after: 100 },
-                  })
+                  }),
               ),
 
               new Paragraph({
@@ -1452,11 +1529,21 @@ router.get(
                   new TableRow({
                     children: [
                       new TableCell({
-                        children: [new Paragraph({ children: [new TextRun({ text: "Status", bold: true })] })],
+                        children: [
+                          new Paragraph({
+                            children: [new TextRun({ text: "Status", bold: true })],
+                          }),
+                        ],
                         width: { size: 30, type: WidthType.PERCENTAGE },
                       }),
                       new TableCell({
-                        children: [new Paragraph((control.implementationStatus || "not_started").replace(/_/g, " ").toUpperCase())],
+                        children: [
+                          new Paragraph(
+                            (control.implementationStatus || "not_started")
+                              .replace(/_/g, " ")
+                              .toUpperCase(),
+                          ),
+                        ],
                         width: { size: 70, type: WidthType.PERCENTAGE },
                       }),
                     ],
@@ -1464,7 +1551,9 @@ router.get(
                   new TableRow({
                     children: [
                       new TableCell({
-                        children: [new Paragraph({ children: [new TextRun({ text: "Owner", bold: true })] })],
+                        children: [
+                          new Paragraph({ children: [new TextRun({ text: "Owner", bold: true })] }),
+                        ],
                       }),
                       new TableCell({
                         children: [new Paragraph(control.controlOwner || baseControl.controlOwner)],
@@ -1474,7 +1563,11 @@ router.get(
                   new TableRow({
                     children: [
                       new TableCell({
-                        children: [new Paragraph({ children: [new TextRun({ text: "Frequency", bold: true })] })],
+                        children: [
+                          new Paragraph({
+                            children: [new TextRun({ text: "Frequency", bold: true })],
+                          }),
+                        ],
                       }),
                       new TableCell({
                         children: [new Paragraph(control.frequency || baseControl.frequency)],
@@ -1502,10 +1595,13 @@ router.get(
 
       const buffer = await Packer.toBuffer(doc);
 
-      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+      res.setHeader(
+        "Content-Type",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      );
       res.setHeader(
         "Content-Disposition",
-        `attachment; filename="rcsa-control-${control.baseControlId}.docx"`
+        `attachment; filename="rcsa-control-${control.baseControlId}.docx"`,
       );
 
       res.send(buffer);
@@ -1513,7 +1609,7 @@ router.get(
       logger.error("Error generating DOCX", { error });
       res.status(500).json({ error: "Failed to generate DOCX" });
     }
-  })
+  }),
 );
 
 export default router;

@@ -25,15 +25,15 @@ This document covers the complete authentication enhancement suite, building upo
 
 ### Advanced Features
 
-| Feature | Status | Description |
-|---------|--------|-------------|
-| Email-Based Org Discovery | ✅ Complete | Auto-detect organization from email domain |
-| Remember Last Method | ✅ Complete | LocalStorage persistence of user preference |
-| 4-Tab Interface | ✅ Complete | Standard, SSO, Social, Magic Link tabs |
-| Social OAuth Integration | ✅ Complete | Google, Microsoft, GitHub login flows |
-| Magic Link System | ✅ Complete | Passwordless email authentication |
-| Analytics Dashboard | ✅ Complete | Full admin dashboard for auth metrics |
-| Security Alerts | ✅ Complete | Real-time monitoring of auth threats |
+| Feature                   | Status      | Description                                 |
+| ------------------------- | ----------- | ------------------------------------------- |
+| Email-Based Org Discovery | ✅ Complete | Auto-detect organization from email domain  |
+| Remember Last Method      | ✅ Complete | LocalStorage persistence of user preference |
+| 4-Tab Interface           | ✅ Complete | Standard, SSO, Social, Magic Link tabs      |
+| Social OAuth Integration  | ✅ Complete | Google, Microsoft, GitHub login flows       |
+| Magic Link System         | ✅ Complete | Passwordless email authentication           |
+| Analytics Dashboard       | ✅ Complete | Full admin dashboard for auth metrics       |
+| Security Alerts           | ✅ Complete | Real-time monitoring of auth threats        |
 
 ---
 
@@ -44,6 +44,7 @@ This document covers the complete authentication enhancement suite, building upo
 **Feature:** Enter email address, system automatically finds your organization
 
 **Frontend:** `client/src/pages/Login.tsx`
+
 ```typescript
 // SSO tab with email discovery
 <Input
@@ -57,9 +58,10 @@ This document covers the complete authentication enhancement suite, building upo
 ```
 
 **Backend:** `server/auth/enhancedAuthRoutes.ts`
+
 ```typescript
-router.post('/discover-org', async (req, res) => {
-  const emailDomain = email.split('@')[1];
+router.post("/discover-org", async (req, res) => {
+  const emailDomain = email.split("@")[1];
 
   // Query SAML connections with allowed domains
   const connections = await db
@@ -80,6 +82,7 @@ router.post('/discover-org', async (req, res) => {
 ```
 
 **How It Works:**
+
 1. User enters email: `john@acme.com`
 2. Frontend extracts domain: `acme.com`
 3. Backend queries `saml_connections` table for org with this domain
@@ -88,6 +91,7 @@ router.post('/discover-org', async (req, res) => {
 6. User clicks "Continue with SSO"
 
 **Benefits:**
+
 - ✅ No need to remember organization ID
 - ✅ One-click SSO login
 - ✅ Better user experience
@@ -100,6 +104,7 @@ router.post('/discover-org', async (req, res) => {
 **Feature:** System remembers which tab user last used
 
 **Implementation:** `client/src/pages/Login.tsx`
+
 ```typescript
 // LocalStorage keys
 const STORAGE_KEY_LAST_AUTH_METHOD = "halogate_last_auth_method";
@@ -119,12 +124,14 @@ useEffect(() => {
 ```
 
 **User Experience:**
+
 - First visit: Shows "Standard" tab (default)
 - User clicks "SSO" tab: Preference saved
 - Next visit: Automatically shows "SSO" tab
 - Persists across browser sessions
 
 **Data Stored:**
+
 - `halogate_last_auth_method`: Tab name (traditional|sso|social|passwordless)
 - `halogate_last_org`: Last organization ID used
 
@@ -135,6 +142,7 @@ useEffect(() => {
 **Feature:** One-click login with Google, Microsoft, GitHub
 
 **Frontend:** `client/src/pages/Login.tsx`
+
 ```typescript
 <TabsContent value="social">
   <Button onClick={() => handleSocialLogin("google")}>
@@ -157,8 +165,9 @@ useEffect(() => {
 ```
 
 **Backend:** `server/auth/enhancedAuthRoutes.ts`
+
 ```typescript
-router.get('/social/:provider', async (req, res) => {
+router.get("/social/:provider", async (req, res) => {
   const { provider } = req.params; // google, microsoft, github
 
   // Generate CSRF state token
@@ -172,12 +181,12 @@ router.get('/social/:provider', async (req, res) => {
   res.redirect(authUrl);
 });
 
-router.get('/social/:provider/callback', async (req, res) => {
+router.get("/social/:provider/callback", async (req, res) => {
   const { code, state } = req.query;
 
   // Verify CSRF state
   if (state !== req.session?.oauthState) {
-    return res.redirect('/login?error=invalid_state');
+    return res.redirect("/login?error=invalid_state");
   }
 
   // Exchange code for access token
@@ -194,6 +203,7 @@ router.get('/social/:provider/callback', async (req, res) => {
 **OAuth URLs:**
 
 **Google:**
+
 ```
 https://accounts.google.com/o/oauth2/v2/auth?
   client_id=YOUR_CLIENT_ID&
@@ -204,6 +214,7 @@ https://accounts.google.com/o/oauth2/v2/auth?
 ```
 
 **Microsoft:**
+
 ```
 https://login.microsoftonline.com/common/oauth2/v2.0/authorize?
   client_id=YOUR_CLIENT_ID&
@@ -214,6 +225,7 @@ https://login.microsoftonline.com/common/oauth2/v2.0/authorize?
 ```
 
 **GitHub:**
+
 ```
 https://github.com/login/oauth/authorize?
   client_id=YOUR_CLIENT_ID&
@@ -223,6 +235,7 @@ https://github.com/login/oauth/authorize?
 ```
 
 **Environment Variables Required:**
+
 ```bash
 GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
@@ -235,6 +248,7 @@ GITHUB_CLIENT_SECRET=your_github_client_secret
 ```
 
 **Flow:**
+
 1. User clicks "Continue with Google"
 2. Redirected to `/api/auth/social/google`
 3. Backend generates state token, stores in session
@@ -253,6 +267,7 @@ GITHUB_CLIENT_SECRET=your_github_client_secret
 **Feature:** Sign in via email link, no password required
 
 **Frontend:** `client/src/pages/Login.tsx`
+
 ```typescript
 <TabsContent value="passwordless">
   {!magicLinkSent ? (
@@ -282,20 +297,21 @@ GITHUB_CLIENT_SECRET=your_github_client_secret
 ```
 
 **Backend:** `server/auth/enhancedAuthRoutes.ts`
+
 ```typescript
 // In-memory token store (use Redis in production)
 const magicLinkTokens = new Map();
 
-router.post('/magic-link', async (req, res) => {
+router.post("/magic-link", async (req, res) => {
   const { email, returnTo } = req.body;
 
   // Generate secure token
-  const token = crypto.randomBytes(32).toString('hex');
+  const token = crypto.randomBytes(32).toString("hex");
 
   // Store token with metadata
   magicLinkTokens.set(token, {
     email: email.toLowerCase(),
-    returnTo: returnTo || '/dashboard',
+    returnTo: returnTo || "/dashboard",
     createdAt: new Date(),
     used: false,
   });
@@ -309,26 +325,26 @@ router.post('/magic-link', async (req, res) => {
   res.json({ success: true });
 });
 
-router.get('/magic-link/verify', async (req, res) => {
+router.get("/magic-link/verify", async (req, res) => {
   const { token } = req.query;
 
   // Get token data
   const tokenData = magicLinkTokens.get(token);
 
   if (!tokenData) {
-    return res.redirect('/login?error=invalid_token');
+    return res.redirect("/login?error=invalid_token");
   }
 
   // Check if already used
   if (tokenData.used) {
-    return res.redirect('/login?error=token_already_used');
+    return res.redirect("/login?error=token_already_used");
   }
 
   // Check expiration (15 minutes)
   const age = Date.now() - tokenData.createdAt.getTime();
   if (age > 15 * 60 * 1000) {
     magicLinkTokens.delete(token);
-    return res.redirect('/login?error=token_expired');
+    return res.redirect("/login?error=token_expired");
   }
 
   // Mark as used
@@ -346,6 +362,7 @@ router.get('/magic-link/verify', async (req, res) => {
 ```
 
 **Security Features:**
+
 - ✅ Cryptographically secure tokens (32 bytes random)
 - ✅ One-time use (token marked as used after first verification)
 - ✅ 15-minute expiration
@@ -353,6 +370,7 @@ router.get('/magic-link/verify', async (req, res) => {
 - ✅ Auto-cleanup of expired tokens
 
 **User Experience:**
+
 1. User enters email
 2. Clicks "Send Magic Link"
 3. Receives email: "Sign in to Halogate" with link
@@ -362,21 +380,12 @@ router.get('/magic-link/verify', async (req, res) => {
 7. User redirected to app (logged in)
 
 **Email Template:**
+
 ```html
-Subject: Your Halogate Sign-In Link
-
-Hi,
-
-Click the link below to sign in to Halogate:
-
-https://app.halogate.io/api/auth/magic-link/verify?token=abc123...
-
-This link will expire in 15 minutes and can only be used once.
-
-If you didn't request this, you can safely ignore this email.
-
-Thanks,
-Halogate Team
+Subject: Your Halogate Sign-In Link Hi, Click the link below to sign in to Halogate:
+https://app.halogate.io/api/auth/magic-link/verify?token=abc123... This link will expire in 15
+minutes and can only be used once. If you didn't request this, you can safely ignore this email.
+Thanks, Halogate Team
 ```
 
 ---
@@ -440,12 +449,14 @@ POST /api/admin/auth/audit-report
 ```
 
 **Time Ranges:**
+
 - Last 24 hours
 - Last 7 days
 - Last 30 days
 - Last 90 days
 
 **Features:**
+
 - ✅ Real-time data refresh
 - ✅ Export audit reports (JSON)
 - ✅ Time range filtering
@@ -455,6 +466,7 @@ POST /api/admin/auth/audit-report
 - ✅ Loading states
 
 **Access Control:**
+
 - Requires `halogate_admin` or `halogate_support` role
 - Protected by `isAuthenticated` middleware
 - Audit logs for all access
@@ -466,12 +478,14 @@ POST /api/admin/auth/audit-report
 ### Login Page Updates
 
 **Before (v1.0):**
+
 - 2 tabs: Standard, Enterprise SSO
 - Manual organization ID entry
 - No social login
 - No passwordless option
 
 **After (v2.0):**
+
 - 4 tabs: Standard, SSO, Social, Magic
 - Email-based org discovery
 - Social login buttons (3 providers)
@@ -480,6 +494,7 @@ POST /api/admin/auth/audit-report
 - Mobile-responsive tabs
 
 **Tab Layout:**
+
 ```
 ┌────────────────────────────────────────────┐
 │  [Shield] [Building2] [Chrome] [Sparkles]  │
@@ -488,6 +503,7 @@ POST /api/admin/auth/audit-report
 ```
 
 **Mobile Optimization:**
+
 - Icons only on small screens
 - Full labels on desktop
 - Responsive grid layout
@@ -515,13 +531,15 @@ POST /api/admin/auth/audit-report
 ### Routes Updated
 
 **`server/routes.ts`:**
+
 ```typescript
 // Added enhanced auth routes
 import enhancedAuthRoutes from "./auth/enhancedAuthRoutes";
-app.use('/api/auth', enhancedAuthRoutes);
+app.use("/api/auth", enhancedAuthRoutes);
 ```
 
 **`client/src/App.tsx`:**
+
 ```typescript
 // Added analytics dashboard route
 const AuthenticationAnalytics = lazy(() => import("@/pages/AuthenticationAnalytics"));
@@ -532,6 +550,7 @@ const AuthenticationAnalytics = lazy(() => import("@/pages/AuthenticationAnalyti
 ### Database Enhancements
 
 **Existing Tables Used:**
+
 - `saml_connections` - For org discovery by email domain
 - `users` - For magic link verification
 - `auth_events` - For analytics tracking (from Phase 3)
@@ -545,16 +564,19 @@ const AuthenticationAnalytics = lazy(() => import("@/pages/AuthenticationAnalyti
 ### Email-Based Org Discovery
 
 **Security Risks:**
+
 - ❌ Organization enumeration (attacker can discover which domains have SSO)
 - ✅ Mitigated by: Only returning results for authenticated requests (future)
 - ✅ Rate limiting on discovery endpoint
 
 **Current Implementation:**
+
 - Public endpoint (anyone can check)
 - Returns 404 if org not found
 - No PII leaked (only org ID and IdP type)
 
 **Production Recommendations:**
+
 1. Add rate limiting (10 requests/minute per IP)
 2. Require CAPTCHA after 3 failed attempts
 3. Log all discovery attempts for monitoring
@@ -562,6 +584,7 @@ const AuthenticationAnalytics = lazy(() => import("@/pages/AuthenticationAnalyti
 ### Social Login OAuth
 
 **Security Features:**
+
 - ✅ CSRF protection via state parameter
 - ✅ State token stored in server-side session
 - ✅ State verified on callback
@@ -569,6 +592,7 @@ const AuthenticationAnalytics = lazy(() => import("@/pages/AuthenticationAnalyti
 - ✅ Scope limited to email and profile only
 
 **Threat Model:**
+
 - ❌ OAuth phishing (user may authorize malicious app)
 - ✅ Mitigated by: Clear consent screen, verified redirect URLs
 - ❌ Token theft (attacker intercepts authorization code)
@@ -577,6 +601,7 @@ const AuthenticationAnalytics = lazy(() => import("@/pages/AuthenticationAnalyti
 ### Magic Link Authentication
 
 **Security Features:**
+
 - ✅ Cryptographically random tokens (32 bytes)
 - ✅ One-time use tokens
 - ✅ 15-minute expiration
@@ -584,12 +609,14 @@ const AuthenticationAnalytics = lazy(() => import("@/pages/AuthenticationAnalyti
 - ✅ No user enumeration
 
 **Threat Model:**
+
 - ❌ Email interception (attacker reads user's email)
 - ✅ Mitigated by: Short expiration, one-time use
 - ❌ Link forwarding (user forwards magic link email)
 - ✅ Mitigated by: One-time use, marked as used after first click
 
 **Production Recommendations:**
+
 1. Use Redis for token storage (not in-memory Map)
 2. Add device fingerprinting
 3. Add IP address verification
@@ -603,6 +630,7 @@ const AuthenticationAnalytics = lazy(() => import("@/pages/AuthenticationAnalyti
 ### Manual Testing Checklist
 
 #### Email-Based Org Discovery
+
 - [ ] Enter valid work email → Org detected
 - [ ] Enter personal email → 404 error
 - [ ] Enter invalid email → Validation error
@@ -610,12 +638,14 @@ const AuthenticationAnalytics = lazy(() => import("@/pages/AuthenticationAnalyti
 - [ ] Auto-proceeds to SSO status check
 
 #### Remember Last Method
+
 - [ ] Select SSO tab → Preference saved
 - [ ] Refresh page → SSO tab still active
 - [ ] Close/reopen browser → Preference persists
 - [ ] Use incognito mode → Defaults to Standard tab
 
 #### Social Login
+
 - [ ] Click Google → Redirects to Google login
 - [ ] Authenticate at Google → Returns to app logged in
 - [ ] Click Microsoft → Redirects to Microsoft login
@@ -623,6 +653,7 @@ const AuthenticationAnalytics = lazy(() => import("@/pages/AuthenticationAnalyti
 - [ ] OAuth error → Shows error message
 
 #### Magic Link
+
 - [ ] Enter email → "Link sent" message
 - [ ] Check email → Receive magic link email
 - [ ] Click magic link → Logged in successfully
@@ -630,6 +661,7 @@ const AuthenticationAnalytics = lazy(() => import("@/pages/AuthenticationAnalyti
 - [ ] Wait 16 minutes, click link → "Expired" error
 
 #### Analytics Dashboard
+
 - [ ] Visit `/halogate-admin/auth-analytics` → Dashboard loads
 - [ ] KPI cards show correct numbers
 - [ ] Change time range → Data updates
@@ -655,6 +687,7 @@ const AuthenticationAnalytics = lazy(() => import("@/pages/AuthenticationAnalyti
 ### Environment Variables
 
 **Required for Social Login:**
+
 ```bash
 # Google OAuth
 GOOGLE_CLIENT_ID=your_google_client_id
@@ -675,6 +708,7 @@ FRONTEND_URL=https://app.halogate.io
 ### OAuth App Configuration
 
 **Google Cloud Console:**
+
 1. Create project
 2. Enable Google+ API
 3. Create OAuth 2.0 credentials
@@ -682,12 +716,14 @@ FRONTEND_URL=https://app.halogate.io
    `https://app.halogate.io/api/auth/social/google/callback`
 
 **Microsoft Azure AD:**
+
 1. Register application
 2. Add redirect URI:
    `https://app.halogate.io/api/auth/social/microsoft/callback`
 3. Generate client secret
 
 **GitHub Developer Settings:**
+
 1. Register OAuth app
 2. Set callback URL:
    `https://app.halogate.io/api/auth/social/github/callback`
@@ -696,6 +732,7 @@ FRONTEND_URL=https://app.halogate.io
 ### Deployment Steps
 
 1. **Backend Deployment**
+
    ```bash
    # Build server
    npm run build:server
@@ -710,6 +747,7 @@ FRONTEND_URL=https://app.halogate.io
    ```
 
 2. **Frontend Deployment**
+
    ```bash
    # Build client
    npm run build:client
@@ -773,11 +811,13 @@ FRONTEND_URL=https://app.halogate.io
 
 **Symptoms:** All email addresses show "Organization not found"
 **Diagnosis:**
+
 1. Check `saml_connections` table has `allowedDomains` populated
 2. Verify `allowedDomains` is JSON array: `["example.com", "acme.com"]`
 3. Check email domain extraction is correct
 
 **Fix:**
+
 ```sql
 -- Update SAML connection with allowed domains
 UPDATE saml_connections
@@ -789,12 +829,14 @@ WHERE org_profile_id = 'your-org-id';
 
 **Symptoms:** User redirected to Google/Microsoft/GitHub, but returns to login page
 **Diagnosis:**
+
 1. Check OAuth callback URL matches configuration
 2. Verify client ID and secret are correct
 3. Check session storage is working
 4. Look for errors in server logs
 
 **Fix:**
+
 ```bash
 # Verify environment variables
 echo $GOOGLE_CLIENT_ID
@@ -808,18 +850,20 @@ https://app.halogate.io/api/auth/social/google/callback
 
 **Symptoms:** User clicks "Send Magic Link" but no email arrives
 **Diagnosis:**
+
 1. Check email service is configured
 2. Verify SMTP settings
 3. Check spam folder
 4. Look for email service errors in logs
 
 **Fix:**
+
 ```typescript
 // Implement email service (placeholder in current code)
 const sendMagicLinkEmail = async (email: string, link: string) => {
   await emailService.send({
     to: email,
-    subject: 'Your Halogate Sign-In Link',
+    subject: "Your Halogate Sign-In Link",
     html: `Click here to sign in: <a href="${link}">${link}</a>`,
   });
 };
@@ -829,12 +873,14 @@ const sendMagicLinkEmail = async (email: string, link: string) => {
 
 **Symptoms:** Dashboard displays error message
 **Diagnosis:**
+
 1. Check user has admin role
 2. Verify analytics endpoints are accessible
 3. Check database connection
 4. Look for errors in browser console
 
 **Fix:**
+
 ```typescript
 // Verify user has admin role
 SELECT role FROM users WHERE email = 'admin@example.com';
@@ -849,6 +895,7 @@ curl https://app.halogate.io/api/admin/auth/stats?timeRange=7d
 ## FUTURE ENHANCEMENTS
 
 ### Phase 1: Production Hardening
+
 - [ ] Implement Redis for magic link tokens
 - [ ] Add rate limiting to all endpoints
 - [ ] Implement CAPTCHA for brute force protection
@@ -856,6 +903,7 @@ curl https://app.halogate.io/api/admin/auth/stats?timeRange=7d
 - [ ] Implement suspicious activity detection
 
 ### Phase 2: Advanced Features
+
 - [ ] Biometric authentication (WebAuthn)
 - [ ] Hardware security keys (FIDO2)
 - [ ] SMS-based magic links
@@ -863,6 +911,7 @@ curl https://app.halogate.io/api/admin/auth/stats?timeRange=7d
 - [ ] Push notification authentication
 
 ### Phase 3: Analytics Enhancements
+
 - [ ] Real-time dashboard updates (WebSocket)
 - [ ] Geographic distribution map
 - [ ] Device/browser breakdown
@@ -870,6 +919,7 @@ curl https://app.halogate.io/api/admin/auth/stats?timeRange=7d
 - [ ] Predictive security alerts
 
 ### Phase 4: OAuth Enhancements
+
 - [ ] Add Apple Sign-In
 - [ ] Add LinkedIn OAuth
 - [ ] Implement PKCE for mobile apps
@@ -881,6 +931,7 @@ curl https://app.halogate.io/api/admin/auth/stats?timeRange=7d
 ## CHANGELOG
 
 ### Version 2.0 (2026-01-24) - COMPLETE
+
 - ✅ Added email-based organization discovery
 - ✅ Implemented remember last auth method (localStorage)
 - ✅ Added social login (Google, Microsoft, GitHub)
@@ -892,6 +943,7 @@ curl https://app.halogate.io/api/admin/auth/stats?timeRange=7d
 - ✅ Comprehensive documentation
 
 ### Version 1.0 (2026-01-24)
+
 - ✅ Initial SSO UI integration
 - ✅ Dual-tab interface (Standard, SSO)
 - ✅ Organization identifier input
@@ -902,18 +954,18 @@ curl https://app.halogate.io/api/admin/auth/stats?timeRange=7d
 
 ## COMPARISON: v1.0 vs v2.0
 
-| Feature | v1.0 | v2.0 |
-|---------|------|------|
-| **Auth Methods** | 2 (Traditional, SSO) | 5 (Traditional, SSO, Social, Magic, Legacy) |
-| **Login Interface** | 2 tabs | 4 tabs |
-| **Org Discovery** | Manual ID entry | Email-based auto-detection |
-| **User Preference** | Not saved | Remembered in localStorage |
-| **Social Login** | None | Google, Microsoft, GitHub |
-| **Passwordless** | None | Magic link |
-| **Analytics** | Backend only | Full admin dashboard |
-| **Security Monitoring** | Basic | Advanced with alerts |
-| **Mobile Friendly** | Yes | Enhanced |
-| **Documentation** | 500 lines | 1000+ lines |
+| Feature                 | v1.0                 | v2.0                                        |
+| ----------------------- | -------------------- | ------------------------------------------- |
+| **Auth Methods**        | 2 (Traditional, SSO) | 5 (Traditional, SSO, Social, Magic, Legacy) |
+| **Login Interface**     | 2 tabs               | 4 tabs                                      |
+| **Org Discovery**       | Manual ID entry      | Email-based auto-detection                  |
+| **User Preference**     | Not saved            | Remembered in localStorage                  |
+| **Social Login**        | None                 | Google, Microsoft, GitHub                   |
+| **Passwordless**        | None                 | Magic link                                  |
+| **Analytics**           | Backend only         | Full admin dashboard                        |
+| **Security Monitoring** | Basic                | Advanced with alerts                        |
+| **Mobile Friendly**     | Yes                  | Enhanced                                    |
+| **Documentation**       | 500 lines            | 1000+ lines                                 |
 
 ---
 
@@ -930,6 +982,7 @@ The authentication enhancement suite is **complete and production-ready**. All 7
 ✅ **Mobile Responsive** - Works great on all devices
 
 **Key Achievements:**
+
 - 5 authentication methods supported
 - 100% backward compatible
 - Zero breaking changes

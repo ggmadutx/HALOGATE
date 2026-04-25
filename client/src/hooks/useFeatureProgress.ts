@@ -30,7 +30,7 @@ export function useFeatureProgress() {
 
     const poll = setInterval(() => {
       const fresh = readUsageData();
-      setUsageData(prev => {
+      setUsageData((prev) => {
         const prevKeys = Object.keys(prev);
         const freshKeys = Object.keys(fresh);
         if (prevKeys.length !== freshKeys.length) return fresh;
@@ -58,7 +58,7 @@ export function useFeatureProgress() {
 
   const isFeatureExplored = useCallback(
     (featureId: string) => exploredSet.has(featureId),
-    [exploredSet]
+    [exploredSet],
   );
 
   const getClusterProgress = useCallback(
@@ -67,7 +67,7 @@ export function useFeatureProgress() {
       const explored = features.filter((f) => exploredSet.has(f.id)).length;
       return { explored, total: features.length };
     },
-    [exploredSet]
+    [exploredSet],
   );
 
   const getDomainProgress = useCallback(
@@ -76,13 +76,11 @@ export function useFeatureProgress() {
       const explored = features.filter((f) => exploredSet.has(f.id)).length;
       return { explored, total: features.length };
     },
-    [exploredSet]
+    [exploredSet],
   );
 
   const getTotalProgress = useCallback(() => {
-    const nonSystem = featureRegistry.filter(
-      (f) => f.domain !== "system_services"
-    );
+    const nonSystem = featureRegistry.filter((f) => f.domain !== "system_services");
     const explored = nonSystem.filter((f) => exploredSet.has(f.id)).length;
     return { explored, total: nonSystem.length };
   }, [exploredSet]);

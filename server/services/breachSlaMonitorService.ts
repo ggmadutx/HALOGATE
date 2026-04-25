@@ -28,24 +28,24 @@ import { logger } from "../logger";
 
 // Known regulation window sizes in hours
 const REGULATION_WINDOWS_HOURS: Record<string, number> = {
-  "GDPR":          72,
-  "EU-GDPR":       72,
-  "UK-GDPR":       72,
-  "CCPA":          72,
-  "US-HIPAA":      1440,  // 60 days × 24h
-  "US-HIPAA-BA":   1440,
-  "HIPAA":         1440,
-  "CA-CMIA":       720,   // 30 days
-  "TX-HB300":      720,   // 60 days – using 30 day conservative estimate
-  "NY-SHIELD":     240,   // 10 days to state AG
+  GDPR: 72,
+  "EU-GDPR": 72,
+  "UK-GDPR": 72,
+  CCPA: 72,
+  "US-HIPAA": 1440, // 60 days × 24h
+  "US-HIPAA-BA": 1440,
+  HIPAA: 1440,
+  "CA-CMIA": 720, // 30 days
+  "TX-HB300": 720, // 60 days – using 30 day conservative estimate
+  "NY-SHIELD": 240, // 10 days to state AG
 };
 
 const DEFAULT_WINDOW_HOURS = 72; // most conservative fallback
 
 // Percentage thresholds — regulation-agnostic
-const WARNING_PCT  = 75;
+const WARNING_PCT = 75;
 const CRITICAL_PCT = 90;
-const URGENT_PCT   = 97;
+const URGENT_PCT = 97;
 
 export interface BreachSlaStatus {
   id: string;
@@ -54,7 +54,7 @@ export interface BreachSlaStatus {
   discoveryDate: Date;
   hoursElapsed: number;
   hoursRemaining: number;
-  deadlineHours: number;     // total window for this breach's regulation(s)
+  deadlineHours: number; // total window for this breach's regulation(s)
   appliedRegulation: string; // which regulation's deadline is driving the status
   status: "within_sla" | "approaching_deadline" | "at_risk" | "urgent" | "exceeded";
   percentElapsed: number;
@@ -84,12 +84,12 @@ function getEffectiveDeadline(breach: {
 
   // --- Path 1: use stored per-jurisdiction deadlines if present ---
   const stored = (breach.deadlines || []) as StoredDeadline[];
-  const pending = stored.filter(d => d.authorityDeadline && d.status !== "completed");
+  const pending = stored.filter((d) => d.authorityDeadline && d.status !== "completed");
 
   if (pending.length > 0) {
     // Find the earliest (most urgent) unmet authority deadline
     const earliest = pending.reduce((a, b) =>
-      new Date(a.authorityDeadline) < new Date(b.authorityDeadline) ? a : b
+      new Date(a.authorityDeadline) < new Date(b.authorityDeadline) ? a : b,
     );
     const deadlineDate = new Date(earliest.authorityDeadline);
     const windowMs = deadlineDate.getTime() - discovery.getTime();
@@ -114,7 +114,7 @@ function getEffectiveDeadline(breach: {
 
   // If no jurisdiction matched but we have some listed, use HIPAA if present
   if (jurisdictions.length > 0 && smallestWindow === DEFAULT_WINDOW_HOURS) {
-    const hasHipaa = jurisdictions.some(j => j.toUpperCase().includes("HIPAA"));
+    const hasHipaa = jurisdictions.some((j) => j.toUpperCase().includes("HIPAA"));
     if (hasHipaa) {
       smallestWindow = 1440;
       drivingRegulation = "HIPAA";
@@ -125,9 +125,16 @@ function getEffectiveDeadline(breach: {
   return { deadlineDate, windowHours: smallestWindow, regulation: drivingRegulation };
 }
 
-function computeSlaStatus(
-  breach: { id: string; incidentNumber: string; incidentTitle: string; discoveryDate: Date | string; severity: string | null; orgProfileId: string | null; jurisdictionsAffected: string[] | null; deadlines: StoredDeadline[] | null }
-): BreachSlaStatus {
+function computeSlaStatus(breach: {
+  id: string;
+  incidentNumber: string;
+  incidentTitle: string;
+  discoveryDate: Date | string;
+  severity: string | null;
+  orgProfileId: string | null;
+  jurisdictionsAffected: string[] | null;
+  deadlines: StoredDeadline[] | null;
+}): BreachSlaStatus {
   const now = new Date();
   const discovery = new Date(breach.discoveryDate);
   const { deadlineDate, windowHours, regulation } = getEffectiveDeadline({
@@ -138,7 +145,8 @@ function computeSlaStatus(
 
   const elapsedMs = now.getTime() - discovery.getTime();
   const hoursElapsed = elapsedMs / (1000 * 60 * 60);
-  const hoursRemaining = deadlineDate.getTime() / (1000 * 60 * 60) - now.getTime() / (1000 * 60 * 60);
+  const hoursRemaining =
+    deadlineDate.getTime() / (1000 * 60 * 60) - now.getTime() / (1000 * 60 * 60);
   const percentElapsed = Math.min(200, (hoursElapsed / windowHours) * 100);
 
   let status: BreachSlaStatus["status"];
@@ -218,52 +226,71 @@ export class BreachSlaMonitorService {
             or(
               eq(breachIncidents.status, "open"),
               eq(breachIncidents.status, "investigating"),
-              eq(breachIncidents.status, "contained")
-            )
-          )
+              eq(breachIncidents.status, "contained"),
+            ),
+          ),
         );
 
       if (openBreaches.length === 0) {
         logger.info("[BreachSLA] No open breaches requiring authority notification");
         return {
-          withinSla: [], approachingDeadline: [], atRisk: [], urgent: [], exceeded: [],
+          withinSla: [],
+          approachingDeadline: [],
+          atRisk: [],
+          urgent: [],
+          exceeded: [],
           summary: { total: 0, compliant: 0, needsAttention: 0, exceeded: 0 },
         };
       }
 
       logger.info(`[BreachSLA] Checking ${openBreaches.length} breach(es) across all regulations`);
 
-      const breachStatuses = openBreaches.map(b => computeSlaStatus(b as any));
+      const breachStatuses = openBreaches.map((b) => computeSlaStatus(b as any));
 
-      const withinSla        = breachStatuses.filter(b => b.status === "within_sla");
-      const approachingDeadline = breachStatuses.filter(b => b.status === "approaching_deadline");
-      const atRisk           = breachStatuses.filter(b => b.status === "at_risk");
-      const urgent           = breachStatuses.filter(b => b.status === "urgent");
-      const exceeded         = breachStatuses.filter(b => b.status === "exceeded");
+      const withinSla = breachStatuses.filter((b) => b.status === "within_sla");
+      const approachingDeadline = breachStatuses.filter((b) => b.status === "approaching_deadline");
+      const atRisk = breachStatuses.filter((b) => b.status === "at_risk");
+      const urgent = breachStatuses.filter((b) => b.status === "urgent");
+      const exceeded = breachStatuses.filter((b) => b.status === "exceeded");
 
       if (exceeded.length > 0) {
-        logger.error(`[BreachSLA] 🚨 CRITICAL: ${exceeded.length} breach(es) EXCEEDED notification deadline!`, {
-          breaches: exceeded.map(b => ({
-            id: b.id,
-            number: b.incidentNumber,
-            regulation: b.appliedRegulation,
-            hoursOverdue: Math.round(b.hoursElapsed - b.deadlineHours),
-          })),
-        });
+        logger.error(
+          `[BreachSLA] 🚨 CRITICAL: ${exceeded.length} breach(es) EXCEEDED notification deadline!`,
+          {
+            breaches: exceeded.map((b) => ({
+              id: b.id,
+              number: b.incidentNumber,
+              regulation: b.appliedRegulation,
+              hoursOverdue: Math.round(b.hoursElapsed - b.deadlineHours),
+            })),
+          },
+        );
       }
 
       if (urgent.length > 0) {
-        logger.error(`[BreachSLA] ⚠️  URGENT: ${urgent.length} breach(es) — ${urgent.map(b => formatTimeRemaining(b.hoursRemaining, b.deadlineHours)).join(", ")} remaining`, {
-          breaches: urgent.map(b => ({ id: b.id, number: b.incidentNumber, regulation: b.appliedRegulation, hoursRemaining: b.hoursRemaining })),
-        });
+        logger.error(
+          `[BreachSLA] ⚠️  URGENT: ${urgent.length} breach(es) — ${urgent.map((b) => formatTimeRemaining(b.hoursRemaining, b.deadlineHours)).join(", ")} remaining`,
+          {
+            breaches: urgent.map((b) => ({
+              id: b.id,
+              number: b.incidentNumber,
+              regulation: b.appliedRegulation,
+              hoursRemaining: b.hoursRemaining,
+            })),
+          },
+        );
       }
 
       if (atRisk.length > 0) {
-        logger.warn(`[BreachSLA] 🔶 AT RISK: ${atRisk.length} breach(es) — ${atRisk.map(b => formatTimeRemaining(b.hoursRemaining, b.deadlineHours)).join(", ")} remaining`);
+        logger.warn(
+          `[BreachSLA] 🔶 AT RISK: ${atRisk.length} breach(es) — ${atRisk.map((b) => formatTimeRemaining(b.hoursRemaining, b.deadlineHours)).join(", ")} remaining`,
+        );
       }
 
       if (approachingDeadline.length > 0) {
-        logger.warn(`[BreachSLA] ⚡ APPROACHING: ${approachingDeadline.length} breach(es) — ${approachingDeadline.map(b => formatTimeRemaining(b.hoursRemaining, b.deadlineHours)).join(", ")} remaining`);
+        logger.warn(
+          `[BreachSLA] ⚡ APPROACHING: ${approachingDeadline.length} breach(es) — ${approachingDeadline.map((b) => formatTimeRemaining(b.hoursRemaining, b.deadlineHours)).join(", ")} remaining`,
+        );
       }
 
       if (withinSla.length > 0) {
@@ -323,12 +350,15 @@ export class BreachSlaMonitorService {
 
       const result = await this.checkSlaCompliance();
       const allBreaches = [
-        ...result.withinSla, ...result.approachingDeadline,
-        ...result.atRisk, ...result.urgent, ...result.exceeded,
+        ...result.withinSla,
+        ...result.approachingDeadline,
+        ...result.atRisk,
+        ...result.urgent,
+        ...result.exceeded,
       ];
 
       const orgMap = new Map<string, BreachSlaStatus[]>();
-      allBreaches.forEach(b => {
+      allBreaches.forEach((b) => {
         const list = orgMap.get(b.orgProfileId) || [];
         list.push(b);
         orgMap.set(b.orgProfileId, list);
@@ -339,17 +369,19 @@ export class BreachSlaMonitorService {
         breaches,
         summary: {
           total: breaches.length,
-          withinSla: breaches.filter(b => b.status === "within_sla").length,
-          needsAttention: breaches.filter(b => ["approaching_deadline", "at_risk", "urgent"].includes(b.status)).length,
-          exceeded: breaches.filter(b => b.status === "exceeded").length,
+          withinSla: breaches.filter((b) => b.status === "within_sla").length,
+          needsAttention: breaches.filter((b) =>
+            ["approaching_deadline", "at_risk", "urgent"].includes(b.status),
+          ).length,
+          exceeded: breaches.filter((b) => b.status === "exceeded").length,
         },
       }));
 
       const globalSummary = {
         totalBreaches: allBreaches.length,
         totalOrgs: organizations.length,
-        compliantOrgs: organizations.filter(o => o.summary.exceeded === 0).length,
-        orgsWithExceededSla: organizations.filter(o => o.summary.exceeded > 0).length,
+        compliantOrgs: organizations.filter((o) => o.summary.exceeded === 0).length,
+        orgsWithExceededSla: organizations.filter((o) => o.summary.exceeded > 0).length,
       };
 
       logger.info("[BreachSLA] Compliance report generated:", globalSummary);

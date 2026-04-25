@@ -1,8 +1,8 @@
 import { db } from "../db";
-import { 
-  executiveProfiles, 
-  executiveObligations, 
-  liabilityIncidents, 
+import {
+  executiveProfiles,
+  executiveObligations,
+  liabilityIncidents,
   complianceAttestations,
   type ExecutiveProfile,
   type ExecutiveObligation,
@@ -46,7 +46,10 @@ const INCIDENT_STATUS_WEIGHTS: Record<string, number> = {
 };
 
 export const executiveLiabilityService = {
-  async calculateLiabilityScore(executiveId: string, organizationId: number): Promise<{
+  async calculateLiabilityScore(
+    executiveId: string,
+    organizationId: number,
+  ): Promise<{
     score: number;
     breakdown: {
       baseScore: number;
@@ -59,13 +62,25 @@ export const executiveLiabilityService = {
     if (!organizationId) {
       throw new Error("organizationId is required to calculate liability score");
     }
-    const [profile] = await db.select().from(executiveProfiles).where(
-      and(eq(executiveProfiles.id, executiveId), eq(executiveProfiles.organizationId, organizationId))
-    );
+    const [profile] = await db
+      .select()
+      .from(executiveProfiles)
+      .where(
+        and(
+          eq(executiveProfiles.id, executiveId),
+          eq(executiveProfiles.organizationId, organizationId),
+        ),
+      );
     if (!profile) throw new Error("Executive profile not found or access denied");
 
-    const obligations = await db.select().from(executiveObligations).where(eq(executiveObligations.executiveId, executiveId));
-    const incidents = await db.select().from(liabilityIncidents).where(eq(liabilityIncidents.executiveId, executiveId));
+    const obligations = await db
+      .select()
+      .from(executiveObligations)
+      .where(eq(executiveObligations.executiveId, executiveId));
+    const incidents = await db
+      .select()
+      .from(liabilityIncidents)
+      .where(eq(liabilityIncidents.executiveId, executiveId));
 
     const baseScore = 100;
     const factors: string[] = [];
@@ -86,7 +101,7 @@ export const executiveLiabilityService = {
       const basePenalty = SEVERITY_WEIGHTS[severity] || 5;
       const statusMultiplier = INCIDENT_STATUS_WEIGHTS[status] || 1;
       incidentPenalty += Math.round(basePenalty * statusMultiplier);
-      
+
       if (status !== "resolved") {
         factors.push(`Active ${severity} incident: ${incident.incidentType}`);
       }
@@ -95,18 +110,29 @@ export const executiveLiabilityService = {
     const certifications = (profile.certifications as string[]) || [];
     const certificationBonus = Math.min(certifications.length * 5, 20);
     if (certifications.length > 0) {
-      factors.push(`${certifications.length} active certification(s) providing +${certificationBonus} bonus`);
+      factors.push(
+        `${certifications.length} active certification(s) providing +${certificationBonus} bonus`,
+      );
     }
 
-    const finalScore = Math.max(0, Math.min(100, baseScore - obligationPenalty - incidentPenalty + certificationBonus));
+    const finalScore = Math.max(
+      0,
+      Math.min(100, baseScore - obligationPenalty - incidentPenalty + certificationBonus),
+    );
 
-    await db.update(executiveProfiles)
-      .set({ 
-        liabilityScore: finalScore, 
+    await db
+      .update(executiveProfiles)
+      .set({
+        liabilityScore: finalScore,
         lastAssessmentAt: new Date(),
         updatedAt: new Date(),
       })
-      .where(and(eq(executiveProfiles.id, executiveId), eq(executiveProfiles.organizationId, organizationId)));
+      .where(
+        and(
+          eq(executiveProfiles.id, executiveId),
+          eq(executiveProfiles.organizationId, organizationId),
+        ),
+      );
 
     return {
       score: finalScore,
@@ -120,7 +146,10 @@ export const executiveLiabilityService = {
     };
   },
 
-  async assessRiskLevel(executiveId: string, organizationId: number): Promise<{
+  async assessRiskLevel(
+    executiveId: string,
+    organizationId: number,
+  ): Promise<{
     riskLevel: "low" | "medium" | "high" | "critical";
     score: number;
     recommendations: string[];
@@ -133,11 +162,19 @@ export const executiveLiabilityService = {
     const scoreResult = await this.calculateLiabilityScore(executiveId, organizationId);
     const score = scoreResult.score;
 
-    const obligations = await db.select().from(executiveObligations).where(eq(executiveObligations.executiveId, executiveId));
-    const incidents = await db.select().from(liabilityIncidents).where(eq(liabilityIncidents.executiveId, executiveId));
+    const obligations = await db
+      .select()
+      .from(executiveObligations)
+      .where(eq(executiveObligations.executiveId, executiveId));
+    const incidents = await db
+      .select()
+      .from(liabilityIncidents)
+      .where(eq(liabilityIncidents.executiveId, executiveId));
 
-    const pendingObligations = obligations.filter(o => o.status === "pending" || o.status === "overdue");
-    const openIncidents = incidents.filter(i => i.status !== "resolved");
+    const pendingObligations = obligations.filter(
+      (o) => o.status === "pending" || o.status === "overdue",
+    );
+    const openIncidents = incidents.filter((i) => i.status !== "resolved");
 
     let riskLevel: "low" | "medium" | "high" | "critical";
     if (score >= 80) {
@@ -150,31 +187,43 @@ export const executiveLiabilityService = {
       riskLevel = "critical";
     }
 
-    const hasEscalatedIncident = incidents.some(i => i.status === "escalated");
-    const hasCriticalIncident = incidents.some(i => i.severity === "critical" && i.status !== "resolved");
+    const hasEscalatedIncident = incidents.some((i) => i.status === "escalated");
+    const hasCriticalIncident = incidents.some(
+      (i) => i.severity === "critical" && i.status !== "resolved",
+    );
     if (hasEscalatedIncident || hasCriticalIncident) {
       riskLevel = "critical";
     }
 
     const recommendations: string[] = [];
 
-    if (pendingObligations.some(o => o.status === "overdue")) {
+    if (pendingObligations.some((o) => o.status === "overdue")) {
       recommendations.push("Complete overdue obligations immediately to reduce liability exposure");
     }
 
     if (openIncidents.length > 0) {
-      recommendations.push(`Resolve ${openIncidents.length} open incident(s) to improve liability score`);
+      recommendations.push(
+        `Resolve ${openIncidents.length} open incident(s) to improve liability score`,
+      );
     }
 
-    const [profile] = await db.select().from(executiveProfiles).where(
-      and(eq(executiveProfiles.id, executiveId), eq(executiveProfiles.organizationId, organizationId))
-    );
+    const [profile] = await db
+      .select()
+      .from(executiveProfiles)
+      .where(
+        and(
+          eq(executiveProfiles.id, executiveId),
+          eq(executiveProfiles.organizationId, organizationId),
+        ),
+      );
     const certifications = (profile?.certifications as string[]) || [];
     if (certifications.length < 3) {
       recommendations.push("Obtain additional certifications to improve compliance standing");
     }
 
-    const recentAttestations = await db.select().from(complianceAttestations)
+    const recentAttestations = await db
+      .select()
+      .from(complianceAttestations)
       .where(eq(complianceAttestations.executiveId, executiveId))
       .orderBy(desc(complianceAttestations.attestedAt))
       .limit(1);
@@ -183,13 +232,19 @@ export const executiveLiabilityService = {
       recommendations.push("Submit a compliance attestation to demonstrate accountability");
     }
 
-    await db.update(executiveProfiles)
-      .set({ 
-        riskLevel, 
+    await db
+      .update(executiveProfiles)
+      .set({
+        riskLevel,
         lastAssessmentAt: new Date(),
         updatedAt: new Date(),
       })
-      .where(and(eq(executiveProfiles.id, executiveId), eq(executiveProfiles.organizationId, organizationId)));
+      .where(
+        and(
+          eq(executiveProfiles.id, executiveId),
+          eq(executiveProfiles.organizationId, organizationId),
+        ),
+      );
 
     return {
       riskLevel,
@@ -200,7 +255,10 @@ export const executiveLiabilityService = {
     };
   },
 
-  async generateAttestationReport(executiveId: string, organizationId: number): Promise<{
+  async generateAttestationReport(
+    executiveId: string,
+    organizationId: number,
+  ): Promise<{
     executive: ExecutiveProfile;
     attestations: ComplianceAttestation[];
     obligations: ExecutiveObligation[];
@@ -225,35 +283,53 @@ export const executiveLiabilityService = {
     if (!organizationId) {
       throw new Error("organizationId is required to generate attestation report");
     }
-    const [executive] = await db.select().from(executiveProfiles).where(
-      and(eq(executiveProfiles.id, executiveId), eq(executiveProfiles.organizationId, organizationId))
-    );
+    const [executive] = await db
+      .select()
+      .from(executiveProfiles)
+      .where(
+        and(
+          eq(executiveProfiles.id, executiveId),
+          eq(executiveProfiles.organizationId, organizationId),
+        ),
+      );
     if (!executive) throw new Error("Executive profile not found or access denied");
 
-    const attestations = await db.select().from(complianceAttestations)
+    const attestations = await db
+      .select()
+      .from(complianceAttestations)
       .where(eq(complianceAttestations.executiveId, executiveId))
       .orderBy(desc(complianceAttestations.attestedAt));
 
-    const obligations = await db.select().from(executiveObligations)
+    const obligations = await db
+      .select()
+      .from(executiveObligations)
       .where(eq(executiveObligations.executiveId, executiveId))
       .orderBy(desc(executiveObligations.dueDate));
 
-    const incidents = await db.select().from(liabilityIncidents)
+    const incidents = await db
+      .select()
+      .from(liabilityIncidents)
       .where(eq(liabilityIncidents.executiveId, executiveId))
       .orderBy(desc(liabilityIncidents.createdAt));
 
     const now = new Date();
-    const activeAttestations = attestations.filter(a => !a.expiresAt || new Date(a.expiresAt) > now);
-    const expiredAttestations = attestations.filter(a => a.expiresAt && new Date(a.expiresAt) <= now);
-    const completedObligations = obligations.filter(o => o.status === "completed");
-    const pendingObligations = obligations.filter(o => o.status === "pending" || o.status === "overdue");
-    const resolvedIncidents = incidents.filter(i => i.status === "resolved");
-    const openIncidents = incidents.filter(i => i.status !== "resolved");
+    const activeAttestations = attestations.filter(
+      (a) => !a.expiresAt || new Date(a.expiresAt) > now,
+    );
+    const expiredAttestations = attestations.filter(
+      (a) => a.expiresAt && new Date(a.expiresAt) <= now,
+    );
+    const completedObligations = obligations.filter((o) => o.status === "completed");
+    const pendingObligations = obligations.filter(
+      (o) => o.status === "pending" || o.status === "overdue",
+    );
+    const resolvedIncidents = incidents.filter((i) => i.status === "resolved");
+    const openIncidents = incidents.filter((i) => i.status !== "resolved");
 
     let overallStatus = "Compliant";
-    if (openIncidents.some(i => i.severity === "critical")) {
+    if (openIncidents.some((i) => i.severity === "critical")) {
       overallStatus = "Critical - Immediate Action Required";
-    } else if (openIncidents.length > 0 || pendingObligations.some(o => o.status === "overdue")) {
+    } else if (openIncidents.length > 0 || pendingObligations.some((o) => o.status === "overdue")) {
       overallStatus = "At Risk - Action Required";
     } else if (pendingObligations.length > 0) {
       overallStatus = "Monitoring - Pending Items";
@@ -305,8 +381,17 @@ export const executiveLiabilityService = {
         organizationId,
         name: "Sarah Chen",
         title: "Chief Executive Officer",
-        responsibilities: ["Strategic oversight", "Regulatory compliance", "Stakeholder relations", "Risk management"],
-        certifications: ["MiCA Compliance Certification", "AML/CFT Professional", "GDPR DPO Certification"],
+        responsibilities: [
+          "Strategic oversight",
+          "Regulatory compliance",
+          "Stakeholder relations",
+          "Risk management",
+        ],
+        certifications: [
+          "MiCA Compliance Certification",
+          "AML/CFT Professional",
+          "GDPR DPO Certification",
+        ],
         liabilityScore: 92,
         riskLevel: "low",
       },
@@ -314,7 +399,12 @@ export const executiveLiabilityService = {
         organizationId,
         name: "Marcus Weber",
         title: "Chief Compliance Officer",
-        responsibilities: ["Compliance program management", "Regulatory reporting", "Policy development", "Training oversight"],
+        responsibilities: [
+          "Compliance program management",
+          "Regulatory reporting",
+          "Policy development",
+          "Training oversight",
+        ],
         certifications: ["Certified Compliance Professional", "MiCA Technical Standard Expert"],
         liabilityScore: 78,
         riskLevel: "medium",
@@ -323,7 +413,12 @@ export const executiveLiabilityService = {
         organizationId,
         name: "Elena Rodriguez",
         title: "Chief Risk Officer",
-        responsibilities: ["Risk assessment", "Internal controls", "Audit coordination", "Incident management"],
+        responsibilities: [
+          "Risk assessment",
+          "Internal controls",
+          "Audit coordination",
+          "Incident management",
+        ],
         certifications: ["Certified Risk Manager", "ISO 31000 Lead Implementer"],
         liabilityScore: 65,
         riskLevel: "high",
@@ -332,7 +427,12 @@ export const executiveLiabilityService = {
         organizationId,
         name: "Thomas Andersen",
         title: "Chief Technology Officer",
-        responsibilities: ["Technology infrastructure", "Security oversight", "System resilience", "Technical compliance"],
+        responsibilities: [
+          "Technology infrastructure",
+          "Security oversight",
+          "System resilience",
+          "Technical compliance",
+        ],
         certifications: ["CISSP", "CISM"],
         liabilityScore: 88,
         riskLevel: "low",
@@ -380,8 +480,11 @@ export const executiveLiabilityService = {
           description: "Monthly Compliance Status Attestation",
           dueDate: new Date(now.getFullYear(), now.getMonth(), 28),
           status: profile.riskLevel === "high" ? "overdue" : "completed",
-          completedAt: profile.riskLevel === "high" ? undefined : new Date(now.getFullYear(), now.getMonth(), 25),
-        }
+          completedAt:
+            profile.riskLevel === "high"
+              ? undefined
+              : new Date(now.getFullYear(), now.getMonth(), 25),
+        },
       );
 
       allAttestations.push({
@@ -394,8 +497,8 @@ export const executiveLiabilityService = {
       });
     }
 
-    const ccoProfile = createdProfiles.find(p => p.title.includes("Compliance"));
-    const croProfile = createdProfiles.find(p => p.title.includes("Risk"));
+    const ccoProfile = createdProfiles.find((p) => p.title.includes("Compliance"));
+    const croProfile = createdProfiles.find((p) => p.title.includes("Risk"));
 
     if (ccoProfile) {
       allIncidents.push({
@@ -405,7 +508,8 @@ export const executiveLiabilityService = {
         description: "Delayed submission of monthly regulatory report by 2 business days",
         regulatoryReference: "MiCA Article 91(2)(a)",
         status: "resolved",
-        resolutionNotes: "Root cause identified as system integration issue. Process updated to include automated reminders.",
+        resolutionNotes:
+          "Root cause identified as system integration issue. Process updated to include automated reminders.",
         resolvedAt: new Date(now.getFullYear(), now.getMonth() - 1, 20),
       });
     }
@@ -425,10 +529,11 @@ export const executiveLiabilityService = {
           executiveId: croProfile.id,
           incidentType: "breach",
           severity: "major",
-          description: "Failure to notify regulator within required timeframe of material risk event",
+          description:
+            "Failure to notify regulator within required timeframe of material risk event",
           regulatoryReference: "MiCA Article 91(4)(b)",
           status: "open",
-        }
+        },
       );
     }
 
@@ -477,13 +582,19 @@ export const executiveLiabilityService = {
     factors: string[];
     updatedAt: string;
   }> {
-    const [profile] = await db.select().from(executiveLiabilityProfiles)
+    const [profile] = await db
+      .select()
+      .from(executiveLiabilityProfiles)
       .where(eq(executiveLiabilityProfiles.id, profileId));
     if (!profile) throw new Error("Executive liability profile not found");
 
-    const obligations = await db.select().from(executiveComplianceObligations)
+    const obligations = await db
+      .select()
+      .from(executiveComplianceObligations)
       .where(eq(executiveComplianceObligations.profileId, profileId));
-    const events = await db.select().from(executiveLiabilityEvents)
+    const events = await db
+      .select()
+      .from(executiveLiabilityEvents)
       .where(eq(executiveLiabilityEvents.profileId, profileId));
 
     const baseScore = 100;
@@ -501,9 +612,13 @@ export const executiveLiabilityService = {
       const status = obligation.status || "pending";
       obligationPenalty += obligationPenalties[status] || 0;
       if (status === "overdue") {
-        factors.push(`Overdue ${obligation.obligationType} obligation: ${obligation.description.substring(0, 50)}...`);
+        factors.push(
+          `Overdue ${obligation.obligationType} obligation: ${obligation.description.substring(0, 50)}...`,
+        );
       } else if (status === "escalated") {
-        factors.push(`ESCALATED ${obligation.obligationType} obligation: ${obligation.description.substring(0, 50)}...`);
+        factors.push(
+          `ESCALATED ${obligation.obligationType} obligation: ${obligation.description.substring(0, 50)}...`,
+        );
       }
     }
 
@@ -519,22 +634,30 @@ export const executiveLiabilityService = {
       if (!event.resolvedAt) {
         const severity = event.severity || "low";
         eventPenalty += eventSeverityPenalties[severity] || 5;
-        factors.push(`Unresolved ${severity} ${event.eventType}: ${event.description.substring(0, 50)}...`);
+        factors.push(
+          `Unresolved ${severity} ${event.eventType}: ${event.description.substring(0, 50)}...`,
+        );
       }
     }
 
     const certifications = (profile.certifications as any[]) || [];
     const certificationBonus = Math.min(certifications.length * 5, 25);
     if (certifications.length > 0) {
-      factors.push(`${certifications.length} active certification(s) providing +${certificationBonus} bonus`);
+      factors.push(
+        `${certifications.length} active certification(s) providing +${certificationBonus} bonus`,
+      );
     }
 
-    const finalScore = Math.max(0, Math.min(100, baseScore - obligationPenalty - eventPenalty + certificationBonus));
+    const finalScore = Math.max(
+      0,
+      Math.min(100, baseScore - obligationPenalty - eventPenalty + certificationBonus),
+    );
     const now = new Date();
 
-    await db.update(executiveLiabilityProfiles)
-      .set({ 
-        liabilityScore: finalScore, 
+    await db
+      .update(executiveLiabilityProfiles)
+      .set({
+        liabilityScore: finalScore,
         lastAssessmentDate: now,
       })
       .where(eq(executiveLiabilityProfiles.id, profileId));
@@ -570,19 +693,21 @@ export const executiveLiabilityService = {
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + daysAhead);
 
-    const obligations = await db.select().from(executiveComplianceObligations)
+    const obligations = await db
+      .select()
+      .from(executiveComplianceObligations)
       .where(
         and(
           lte(executiveComplianceObligations.dueDate, futureDate),
           or(
-            eq(executiveComplianceObligations.status, 'pending'),
-            eq(executiveComplianceObligations.status, 'overdue')
-          )
-        )
+            eq(executiveComplianceObligations.status, "pending"),
+            eq(executiveComplianceObligations.status, "overdue"),
+          ),
+        ),
       )
       .orderBy(executiveComplianceObligations.dueDate);
 
-    const deadlines = obligations.map(obligation => {
+    const deadlines = obligations.map((obligation) => {
       const dueDate = new Date(obligation.dueDate);
       const diffMs = dueDate.getTime() - now.getTime();
       const daysUntilDue = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
@@ -603,10 +728,10 @@ export const executiveLiabilityService = {
 
     const summary = {
       total: deadlines.length,
-      critical: deadlines.filter(d => d.urgency === "critical").length,
-      high: deadlines.filter(d => d.urgency === "high").length,
-      medium: deadlines.filter(d => d.urgency === "medium").length,
-      low: deadlines.filter(d => d.urgency === "low").length,
+      critical: deadlines.filter((d) => d.urgency === "critical").length,
+      high: deadlines.filter((d) => d.urgency === "high").length,
+      medium: deadlines.filter((d) => d.urgency === "medium").length,
+      low: deadlines.filter((d) => d.urgency === "low").length,
     };
 
     return { deadlines, summary };
@@ -633,28 +758,35 @@ export const executiveLiabilityService = {
     recommendations: string[];
     generatedAt: string;
   }> {
-    const [profile] = await db.select().from(executiveLiabilityProfiles)
+    const [profile] = await db
+      .select()
+      .from(executiveLiabilityProfiles)
       .where(eq(executiveLiabilityProfiles.id, profileId));
     if (!profile) throw new Error("Executive liability profile not found");
 
-    const obligations = await db.select().from(executiveComplianceObligations)
+    const obligations = await db
+      .select()
+      .from(executiveComplianceObligations)
       .where(eq(executiveComplianceObligations.profileId, profileId))
       .orderBy(desc(executiveComplianceObligations.dueDate));
 
-    const events = await db.select().from(executiveLiabilityEvents)
+    const events = await db
+      .select()
+      .from(executiveLiabilityEvents)
       .where(eq(executiveLiabilityEvents.profileId, profileId))
       .orderBy(desc(executiveLiabilityEvents.occurredAt));
 
-    const compliantObligations = obligations.filter(o => o.status === "compliant");
-    const pendingObligations = obligations.filter(o => o.status === "pending");
-    const overdueObligations = obligations.filter(o => o.status === "overdue");
-    const escalatedObligations = obligations.filter(o => o.status === "escalated");
-    const unresolvedEvents = events.filter(e => !e.resolvedAt);
-    const resolvedEvents = events.filter(e => e.resolvedAt);
+    const compliantObligations = obligations.filter((o) => o.status === "compliant");
+    const pendingObligations = obligations.filter((o) => o.status === "pending");
+    const overdueObligations = obligations.filter((o) => o.status === "overdue");
+    const escalatedObligations = obligations.filter((o) => o.status === "escalated");
+    const unresolvedEvents = events.filter((e) => !e.resolvedAt);
+    const resolvedEvents = events.filter((e) => e.resolvedAt);
 
-    const complianceRate = obligations.length > 0
-      ? Math.round((compliantObligations.length / obligations.length) * 100)
-      : 100;
+    const complianceRate =
+      obligations.length > 0
+        ? Math.round((compliantObligations.length / obligations.length) * 100)
+        : 100;
 
     const score = profile.liabilityScore || 100;
     let riskLevel: "low" | "medium" | "high" | "critical";
@@ -674,10 +806,14 @@ export const executiveLiabilityService = {
 
     const recommendations: string[] = [];
     if (overdueObligations.length > 0) {
-      recommendations.push(`Complete ${overdueObligations.length} overdue obligation(s) immediately`);
+      recommendations.push(
+        `Complete ${overdueObligations.length} overdue obligation(s) immediately`,
+      );
     }
     if (escalatedObligations.length > 0) {
-      recommendations.push(`Address ${escalatedObligations.length} escalated matter(s) with urgency`);
+      recommendations.push(
+        `Address ${escalatedObligations.length} escalated matter(s) with urgency`,
+      );
     }
     if (unresolvedEvents.length > 0) {
       recommendations.push(`Resolve ${unresolvedEvents.length} pending liability event(s)`);
@@ -739,10 +875,12 @@ export const executiveLiabilityService = {
     upcomingDeadlines: number;
     generatedAt: string;
   }> {
-    const profiles = await db.select().from(executiveLiabilityProfiles)
+    const profiles = await db
+      .select()
+      .from(executiveLiabilityProfiles)
       .where(eq(executiveLiabilityProfiles.organizationId, organizationId));
 
-    const profileIds = profiles.map(p => p.id);
+    const profileIds = profiles.map((p) => p.id);
     if (profileIds.length === 0) {
       return {
         organizationId,
@@ -758,13 +896,17 @@ export const executiveLiabilityService = {
 
     const allObligations: ExecutiveComplianceObligation[] = [];
     const allEvents: ExecutiveLiabilityEvent[] = [];
-    
+
     for (const profileId of profileIds) {
-      const obligations = await db.select().from(executiveComplianceObligations)
+      const obligations = await db
+        .select()
+        .from(executiveComplianceObligations)
         .where(eq(executiveComplianceObligations.profileId, profileId));
       allObligations.push(...obligations);
-      
-      const events = await db.select().from(executiveLiabilityEvents)
+
+      const events = await db
+        .select()
+        .from(executiveLiabilityEvents)
         .where(eq(executiveLiabilityEvents.profileId, profileId));
       allEvents.push(...events);
     }
@@ -783,10 +925,10 @@ export const executiveLiabilityService = {
 
     const obligationStats = {
       total: allObligations.length,
-      compliant: allObligations.filter(o => o.status === "compliant").length,
-      pending: allObligations.filter(o => o.status === "pending").length,
-      overdue: allObligations.filter(o => o.status === "overdue").length,
-      escalated: allObligations.filter(o => o.status === "escalated").length,
+      compliant: allObligations.filter((o) => o.status === "compliant").length,
+      pending: allObligations.filter((o) => o.status === "pending").length,
+      overdue: allObligations.filter((o) => o.status === "overdue").length,
+      escalated: allObligations.filter((o) => o.status === "escalated").length,
     };
 
     const bySeverity: Record<string, number> = {};
@@ -797,15 +939,15 @@ export const executiveLiabilityService = {
 
     const eventStats = {
       total: allEvents.length,
-      resolved: allEvents.filter(e => e.resolvedAt).length,
-      unresolved: allEvents.filter(e => !e.resolvedAt).length,
+      resolved: allEvents.filter((e) => e.resolvedAt).length,
+      unresolved: allEvents.filter((e) => !e.resolvedAt).length,
       bySeverity,
     };
 
     const now = new Date();
     const weekFromNow = new Date();
     weekFromNow.setDate(weekFromNow.getDate() + 7);
-    const upcomingDeadlines = allObligations.filter(o => {
+    const upcomingDeadlines = allObligations.filter((o) => {
       const due = new Date(o.dueDate);
       return due >= now && due <= weekFromNow && (o.status === "pending" || o.status === "overdue");
     }).length;
@@ -835,10 +977,25 @@ export const executiveLiabilityService = {
         executiveId: `exec-ceo-${Date.now()}`,
         name: "Dr. Alexandra Hoffman",
         role: "CEO",
-        responsibilities: ["Strategic oversight", "Board reporting", "Regulatory liaison", "Risk governance"],
+        responsibilities: [
+          "Strategic oversight",
+          "Board reporting",
+          "Regulatory liaison",
+          "Risk governance",
+        ],
         certifications: [
-          { name: "MiCA Executive Certification", issuer: "EBA", validUntil: "2026-12-31", status: "active" },
-          { name: "AML/CFT Professional", issuer: "ACAMS", validUntil: "2026-06-30", status: "active" },
+          {
+            name: "MiCA Executive Certification",
+            issuer: "EBA",
+            validUntil: "2026-12-31",
+            status: "active",
+          },
+          {
+            name: "AML/CFT Professional",
+            issuer: "ACAMS",
+            validUntil: "2026-06-30",
+            status: "active",
+          },
         ],
         liabilityScore: 95,
       },
@@ -847,9 +1004,19 @@ export const executiveLiabilityService = {
         executiveId: `exec-cco-${Date.now()}`,
         name: "Marcus Lindqvist",
         role: "CCO",
-        responsibilities: ["Compliance program", "Regulatory reporting", "Policy development", "Training oversight"],
+        responsibilities: [
+          "Compliance program",
+          "Regulatory reporting",
+          "Policy development",
+          "Training oversight",
+        ],
         certifications: [
-          { name: "Certified Compliance Professional", issuer: "ECCP", validUntil: "2026-09-15", status: "active" },
+          {
+            name: "Certified Compliance Professional",
+            issuer: "ECCP",
+            validUntil: "2026-09-15",
+            status: "active",
+          },
         ],
         liabilityScore: 78,
       },
@@ -858,9 +1025,19 @@ export const executiveLiabilityService = {
         executiveId: `exec-cro-${Date.now()}`,
         name: "Ingrid Bergström",
         role: "CRO",
-        responsibilities: ["Risk assessment", "Internal controls", "Audit coordination", "Incident management"],
+        responsibilities: [
+          "Risk assessment",
+          "Internal controls",
+          "Audit coordination",
+          "Incident management",
+        ],
         certifications: [
-          { name: "Certified Risk Manager", issuer: "RIMS", validUntil: "2025-12-31", status: "expiring" },
+          {
+            name: "Certified Risk Manager",
+            issuer: "RIMS",
+            validUntil: "2025-12-31",
+            status: "expiring",
+          },
         ],
         liabilityScore: 62,
       },
@@ -869,10 +1046,25 @@ export const executiveLiabilityService = {
         executiveId: `exec-mlro-${Date.now()}`,
         name: "Thomas van der Berg",
         role: "MLRO",
-        responsibilities: ["AML program management", "SAR filing", "Transaction monitoring", "Regulatory liaison"],
+        responsibilities: [
+          "AML program management",
+          "SAR filing",
+          "Transaction monitoring",
+          "Regulatory liaison",
+        ],
         certifications: [
-          { name: "CAMS Certification", issuer: "ACAMS", validUntil: "2026-03-31", status: "active" },
-          { name: "MiCA MLRO Certification", issuer: "EBA", validUntil: "2026-08-15", status: "active" },
+          {
+            name: "CAMS Certification",
+            issuer: "ACAMS",
+            validUntil: "2026-03-31",
+            status: "active",
+          },
+          {
+            name: "MiCA MLRO Certification",
+            issuer: "EBA",
+            validUntil: "2026-08-15",
+            status: "active",
+          },
         ],
         liabilityScore: 88,
       },
@@ -881,9 +1073,19 @@ export const executiveLiabilityService = {
         executiveId: `exec-board-${Date.now()}`,
         name: "Elisabeth Johansson",
         role: "Board",
-        responsibilities: ["Governance oversight", "Strategic direction", "Executive supervision", "Stakeholder interests"],
+        responsibilities: [
+          "Governance oversight",
+          "Strategic direction",
+          "Executive supervision",
+          "Stakeholder interests",
+        ],
         certifications: [
-          { name: "Board Director Certification", issuer: "IoD", validUntil: "2027-01-15", status: "active" },
+          {
+            name: "Board Director Certification",
+            issuer: "IoD",
+            validUntil: "2027-01-15",
+            status: "active",
+          },
         ],
         liabilityScore: 92,
       },
@@ -915,7 +1117,8 @@ export const executiveLiabilityService = {
           dueDate: new Date(now.getFullYear(), now.getMonth() + 1, 15),
           status: profile.role === "CRO" ? "overdue" : "compliant",
           evidenceRequired: "Training completion certificate",
-          evidenceProvided: profile.role !== "CRO" ? [{ type: "certificate", date: new Date().toISOString() }] : [],
+          evidenceProvided:
+            profile.role !== "CRO" ? [{ type: "certificate", date: new Date().toISOString() }] : [],
         },
         {
           profileId: profile.id,
@@ -924,8 +1127,10 @@ export const executiveLiabilityService = {
           dueDate: new Date(now.getFullYear(), now.getMonth(), 28),
           status: "compliant",
           evidenceRequired: "Signed attestation form",
-          evidenceProvided: [{ type: "attestation", date: new Date().toISOString(), verified: true }],
-        }
+          evidenceProvided: [
+            { type: "attestation", date: new Date().toISOString(), verified: true },
+          ],
+        },
       );
 
       if (profile.role === "CCO") {
@@ -940,8 +1145,8 @@ export const executiveLiabilityService = {
       }
     }
 
-    const croProfile = createdProfiles.find(p => p.role === "CRO");
-    const ccoProfile = createdProfiles.find(p => p.role === "CCO");
+    const croProfile = createdProfiles.find((p) => p.role === "CRO");
+    const ccoProfile = createdProfiles.find((p) => p.role === "CCO");
 
     if (croProfile) {
       allEvents.push(
@@ -958,7 +1163,7 @@ export const executiveLiabilityService = {
           severity: "high",
           description: "Risk Manager certification expiring within 30 days",
           occurredAt: new Date(now.getFullYear(), now.getMonth(), 1),
-        }
+        },
       );
     }
 
@@ -979,13 +1184,16 @@ export const executiveLiabilityService = {
           severity: "medium",
           description: "Annual MiCA compliance refresher training due",
           occurredAt: new Date(now.getFullYear(), now.getMonth(), 1),
-        }
+        },
       );
     }
 
     const createdObligations: ExecutiveComplianceObligation[] = [];
     for (const obligation of allObligations) {
-      const [created] = await db.insert(executiveComplianceObligations).values(obligation).returning();
+      const [created] = await db
+        .insert(executiveComplianceObligations)
+        .values(obligation)
+        .returning();
       createdObligations.push(created);
     }
 

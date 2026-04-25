@@ -27,8 +27,7 @@ export const MALABO_CONVENTION_CONTROLS: ComplianceControl[] = [
     domain: "Cybersecurity Strategy",
     implementationGuidance:
       "1. Identify the host state's national cybersecurity strategy (CIRT/CERT establishment instrument). 2. Map internal controls to strategy pillars (critical-infrastructure protection, incident reporting, capacity building). 3. Document gaps and remediation roadmap. 4. Refresh annually.",
-    testingProcedure:
-      "Inspect alignment matrix and confirm review within the last 12 months.",
+    testingProcedure: "Inspect alignment matrix and confirm review within the last 12 months.",
     evidenceRequired: [
       "National strategy mapping document",
       "Annual review minutes",
@@ -234,7 +233,8 @@ export const ECOWAS_DATA_PROTECTION_CONTROLS: ComplianceControl[] = [
     domain: "Transparency",
     implementationGuidance:
       "Publish layered privacy notice in official language(s) of the ECOWAS member state; capture version history.",
-    testingProcedure: "Inspect privacy notice for each ECOWAS country and verify language coverage.",
+    testingProcedure:
+      "Inspect privacy notice for each ECOWAS country and verify language coverage.",
     evidenceRequired: ["Privacy notices", "Version history"],
   },
   {

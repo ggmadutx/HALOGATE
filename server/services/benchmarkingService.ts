@@ -14,10 +14,10 @@
  *   - No org IDs, names, or identifiers in output
  */
 
-import { db } from '../db';
-import { complianceScores, orgProfiles } from '@shared/schema';
-import { eq, sql, and, isNotNull } from 'drizzle-orm';
-import { logger } from '../logger';
+import { db } from "../db";
+import { complianceScores, orgProfiles } from "@shared/schema";
+import { eq, sql, and, isNotNull } from "drizzle-orm";
+import { logger } from "../logger";
 
 const MIN_COHORT_SIZE = 5; // don't reveal percentiles for tiny cohorts
 
@@ -66,7 +66,11 @@ class BenchmarkingService {
       GROUP BY op.industry, op.id
     `);
 
-    const orgRows = (rows.rows || rows) as Array<{ industry: string; org_id: string; avg_score: number }>;
+    const orgRows = (rows.rows || rows) as Array<{
+      industry: string;
+      org_id: string;
+      avg_score: number;
+    }>;
 
     // Group by industry
     const byIndustry = new Map<string, number[]>();
@@ -95,17 +99,18 @@ class BenchmarkingService {
    */
   async getOrgBenchmark(orgProfileId: string): Promise<OrgBenchmarkResult> {
     // Get this org's industry and average score
-    const [orgProfile] = await db.select({ industry: orgProfiles.industry })
+    const [orgProfile] = await db
+      .select({ industry: orgProfiles.industry })
       .from(orgProfiles)
       .where(eq(orgProfiles.id, orgProfileId));
 
     if (!orgProfile?.industry) {
       return {
         orgScore: null,
-        industry: 'unknown',
+        industry: "unknown",
         benchmark: null,
         percentileRank: null,
-        message: 'Industry not set on organisation profile.',
+        message: "Industry not set on organisation profile.",
       };
     }
 
@@ -123,7 +128,8 @@ class BenchmarkingService {
         industry: orgProfile.industry,
         benchmark: null,
         percentileRank: null,
-        message: 'No compliance score data yet. Complete a framework assessment to see your benchmark.',
+        message:
+          "No compliance score data yet. Complete a framework assessment to see your benchmark.",
       };
     }
 
@@ -138,8 +144,8 @@ class BenchmarkingService {
     `);
 
     const peerScores = ((peerRows.rows || peerRows) as any[])
-      .map(r => Number(r.avg_score))
-      .filter(s => !isNaN(s));
+      .map((r) => Number(r.avg_score))
+      .filter((s) => !isNaN(s));
 
     if (peerScores.length < MIN_COHORT_SIZE) {
       return {
@@ -152,7 +158,7 @@ class BenchmarkingService {
     }
 
     const benchmark = this.buildBenchmark(orgProfile.industry, peerScores);
-    const below = peerScores.filter(s => s < orgScore).length;
+    const below = peerScores.filter((s) => s < orgScore).length;
     const percentileRank = Math.round((below / peerScores.length) * 100);
 
     return {

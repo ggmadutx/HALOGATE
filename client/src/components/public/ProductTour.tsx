@@ -16,7 +16,7 @@ import {
   Play,
   X,
   ExternalLink,
-  Download
+  Download,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -40,117 +40,123 @@ const tourSteps: TourStep[] = [
   {
     id: "dashboard",
     title: "Compliance Dashboard",
-    description: "Get a real-time view of your compliance posture across MiCA, DORA, and Travel Rule requirements.",
+    description:
+      "Get a real-time view of your compliance posture across MiCA, DORA, and Travel Rule requirements.",
     category: "Overview",
     icon: <BarChart3 className="h-6 w-6" />,
     benefits: [
       "See overall compliance score at a glance",
       "Track progress towards MiCA authorization",
       "Identify critical gaps requiring immediate attention",
-      "Monitor upcoming deadlines and tasks"
+      "Monitor upcoming deadlines and tasks",
     ],
     screenshot: "/tour/dashboard.png",
     demoData: {
       metric: "Overall Compliance Score",
       value: "78%",
-      change: "+12% from last month"
-    }
+      change: "+12% from last month",
+    },
   },
   {
     id: "controls",
     title: "Control Library",
-    description: "Access 300+ pre-built controls mapped to MiCA, DORA, Travel Rule, and other crypto regulations.",
+    description:
+      "Access 300+ pre-built controls mapped to MiCA, DORA, Travel Rule, and other crypto regulations.",
     category: "Core Features",
     icon: <Shield className="h-6 w-6" />,
     benefits: [
       "Pre-mapped controls for MiCA Articles 64-87",
       "DORA ICT risk framework templates",
       "Automatic control updates when regulations change",
-      "Customizable to your business model"
+      "Customizable to your business model",
     ],
     screenshot: "/tour/controls.png",
     demoData: {
       metric: "Controls Satisfied",
       value: "120/154",
-      change: "34 controls remaining"
-    }
+      change: "34 controls remaining",
+    },
   },
   {
     id: "evidence",
     title: "Evidence Management",
-    description: "Centralized vault for all compliance documentation with version control and audit trails.",
+    description:
+      "Centralized vault for all compliance documentation with version control and audit trails.",
     category: "Core Features",
     icon: <FileText className="h-6 w-6" />,
     benefits: [
       "Automated evidence collection from integrations",
       "Blockchain-anchored timestamps for immutability",
       "Version control for all documents",
-      "NCA-ready export in 1 click"
+      "NCA-ready export in 1 click",
     ],
     screenshot: "/tour/evidence.png",
     demoData: {
       metric: "Evidence Items",
       value: "487",
-      change: "32 added this week"
-    }
+      change: "32 added this week",
+    },
   },
   {
     id: "incidents",
     title: "Incident Response",
-    description: "DORA-compliant incident management with automated severity classification and 4-hour notification tracking.",
+    description:
+      "DORA-compliant incident management with automated severity classification and 4-hour notification tracking.",
     category: "Automation",
     icon: <Bell className="h-6 w-6" />,
     benefits: [
       "AI-powered severity classification (major/significant/minor)",
       "4-hour countdown timer for major incidents",
       "Pre-filled NCA notification templates",
-      "Post-incident review workflow"
+      "Post-incident review workflow",
     ],
     screenshot: "/tour/incidents.png",
     demoData: {
       metric: "Average Response Time",
       value: "23 minutes",
-      change: "vs. 4-hour requirement"
-    }
+      change: "vs. 4-hour requirement",
+    },
   },
   {
     id: "vendors",
     title: "Third-Party Risk",
-    description: "Comprehensive vendor risk management with automated SOC 2 collection and contract tracking.",
+    description:
+      "Comprehensive vendor risk management with automated SOC 2 collection and contract tracking.",
     category: "Risk Management",
     icon: <Users className="h-6 w-6" />,
     benefits: [
       "Third-party risk register with criticality scoring",
       "Automated SOC 2 report collection and renewal tracking",
       "Contract clause verification (audit rights, exit plans)",
-      "Sub-processor visibility"
+      "Sub-processor visibility",
     ],
     screenshot: "/tour/vendors.png",
     demoData: {
       metric: "Vendors Tracked",
       value: "24",
-      change: "8 critical, 16 standard"
-    }
+      change: "8 critical, 16 standard",
+    },
   },
   {
     id: "automation",
     title: "Workflow Automation",
-    description: "Automate repetitive compliance tasks and evidence collection with smart integrations.",
+    description:
+      "Automate repetitive compliance tasks and evidence collection with smart integrations.",
     category: "Automation",
     icon: <Zap className="h-6 w-6" />,
     benefits: [
       "Auto-collect logs from AWS, GCP, Azure",
       "Sync policies from Confluence, Notion, Google Docs",
       "Automated control testing and evidence generation",
-      "Schedule recurring compliance tasks"
+      "Schedule recurring compliance tasks",
     ],
     screenshot: "/tour/automation.png",
     demoData: {
       metric: "Time Saved",
       value: "400+ hours",
-      change: "per authorization cycle"
-    }
-  }
+      change: "per authorization cycle",
+    },
+  },
 ];
 
 interface MockDashboardProps {
@@ -167,7 +173,7 @@ function MockDashboard({ step }: MockDashboardProps) {
         <div
           className={cn(
             "bg-white rounded-lg p-6 border-2 transition-all cursor-pointer",
-            hoveredCard === "score" ? "border-blue-500 shadow-lg scale-105" : "border-gray-200"
+            hoveredCard === "score" ? "border-blue-500 shadow-lg scale-105" : "border-gray-200",
           )}
           onMouseEnter={() => setHoveredCard("score")}
           onMouseLeave={() => setHoveredCard(null)}
@@ -189,13 +195,13 @@ function MockDashboard({ step }: MockDashboardProps) {
           {[
             { name: "MiCA Controls", value: 75, status: "good" },
             { name: "DORA ICT", value: 82, status: "excellent" },
-            { name: "Travel Rule", value: 68, status: "warning" }
+            { name: "Travel Rule", value: 68, status: "warning" },
           ].map((category) => (
             <div
               key={category.name}
               className={cn(
                 "bg-white rounded-lg p-4 border-2 transition-all cursor-pointer",
-                hoveredCard === category.name ? "border-blue-500 shadow-lg" : "border-gray-200"
+                hoveredCard === category.name ? "border-blue-500 shadow-lg" : "border-gray-200",
               )}
               onMouseEnter={() => setHoveredCard(category.name)}
               onMouseLeave={() => setHoveredCard(null)}
@@ -211,7 +217,7 @@ function MockDashboard({ step }: MockDashboardProps) {
         <div
           className={cn(
             "bg-white rounded-lg p-4 border-2 transition-all cursor-pointer",
-            hoveredCard === "tasks" ? "border-blue-500 shadow-lg" : "border-gray-200"
+            hoveredCard === "tasks" ? "border-blue-500 shadow-lg" : "border-gray-200",
           )}
           onMouseEnter={() => setHoveredCard("tasks")}
           onMouseLeave={() => setHoveredCard(null)}
@@ -239,22 +245,28 @@ function MockDashboard({ step }: MockDashboardProps) {
           { id: "MiCA-ICT-001", name: "Smart Contract Security Testing", status: "satisfied" },
           { id: "MiCA-ICT-004", name: "Access Control Management", status: "satisfied" },
           { id: "MiCA-ICT-006", name: "Transaction Security", status: "in_progress" },
-          { id: "DORA-ICT-RMF-05", name: "ICT Third-Party Risk", status: "not_started" }
+          { id: "DORA-ICT-RMF-05", name: "ICT Third-Party Risk", status: "not_started" },
         ].map((control) => (
           <div
             key={control.id}
             className={cn(
               "bg-white rounded-lg p-4 border-2 transition-all cursor-pointer",
-              hoveredCard === control.id ? "border-blue-500 shadow-lg" : "border-gray-200"
+              hoveredCard === control.id ? "border-blue-500 shadow-lg" : "border-gray-200",
             )}
             onMouseEnter={() => setHoveredCard(control.id)}
             onMouseLeave={() => setHoveredCard(null)}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-3">
-                {control.status === "satisfied" && <CheckCircle2 className="h-5 w-5 text-green-600" />}
-                {control.status === "in_progress" && <div className="h-5 w-5 rounded-full border-4 border-yellow-500 border-t-transparent animate-spin" />}
-                {control.status === "not_started" && <div className="h-5 w-5 rounded-full border-2 border-gray-300" />}
+                {control.status === "satisfied" && (
+                  <CheckCircle2 className="h-5 w-5 text-green-600" />
+                )}
+                {control.status === "in_progress" && (
+                  <div className="h-5 w-5 rounded-full border-4 border-yellow-500 border-t-transparent animate-spin" />
+                )}
+                {control.status === "not_started" && (
+                  <div className="h-5 w-5 rounded-full border-2 border-gray-300" />
+                )}
                 <div>
                   <p className="font-medium text-sm">{control.id}</p>
                   <p className="text-xs text-gray-600">{control.name}</p>
@@ -272,16 +284,31 @@ function MockDashboard({ step }: MockDashboardProps) {
     return (
       <div className="bg-gray-50 rounded-lg p-6 space-y-3">
         {[
-          { name: "2025_Q4_Penetration_Test_Report.pdf", date: "2025-12-15", size: "2.4 MB", verified: true },
-          { name: "ICT_Risk_Management_Policy_v2.3.pdf", date: "2025-12-01", size: "1.1 MB", verified: true },
+          {
+            name: "2025_Q4_Penetration_Test_Report.pdf",
+            date: "2025-12-15",
+            size: "2.4 MB",
+            verified: true,
+          },
+          {
+            name: "ICT_Risk_Management_Policy_v2.3.pdf",
+            date: "2025-12-01",
+            size: "1.1 MB",
+            verified: true,
+          },
           { name: "AWS_SOC2_Report_2025.pdf", date: "2025-11-20", size: "8.7 MB", verified: true },
-          { name: "Incident_Response_Playbook_v1.5.pdf", date: "2025-11-10", size: "0.8 MB", verified: false }
+          {
+            name: "Incident_Response_Playbook_v1.5.pdf",
+            date: "2025-11-10",
+            size: "0.8 MB",
+            verified: false,
+          },
         ].map((doc) => (
           <div
             key={doc.name}
             className={cn(
               "bg-white rounded-lg p-4 border-2 transition-all cursor-pointer",
-              hoveredCard === doc.name ? "border-blue-500 shadow-lg" : "border-gray-200"
+              hoveredCard === doc.name ? "border-blue-500 shadow-lg" : "border-gray-200",
             )}
             onMouseEnter={() => setHoveredCard(doc.name)}
             onMouseLeave={() => setHoveredCard(null)}
@@ -291,7 +318,9 @@ function MockDashboard({ step }: MockDashboardProps) {
                 <FileText className="h-5 w-5 text-blue-600" />
                 <div>
                   <p className="font-medium text-sm">{doc.name}</p>
-                  <p className="text-xs text-gray-600">{doc.date} • {doc.size}</p>
+                  <p className="text-xs text-gray-600">
+                    {doc.date} • {doc.size}
+                  </p>
                 </div>
               </div>
               <div className="flex items-center space-x-2">
@@ -362,7 +391,10 @@ export default function ProductTour({ onClose }: ProductTourProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" data-testid="product-tour-modal">
+    <div
+      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+      data-testid="product-tour-modal"
+    >
       <div className="bg-background rounded-lg shadow-2xl max-w-6xl w-full max-h-[90vh] overflow-hidden flex flex-col border">
         {/* Header */}
         <div className="border-b p-6 flex items-center justify-between">
@@ -372,7 +404,9 @@ export default function ProductTour({ onClose }: ProductTourProps) {
                 {step.icon}
               </div>
               <div>
-                <Badge variant="outline" className="mb-1">{step.category}</Badge>
+                <Badge variant="outline" className="mb-1">
+                  {step.category}
+                </Badge>
                 <h2 className="text-2xl font-bold text-foreground">{step.title}</h2>
               </div>
             </div>
@@ -382,7 +416,8 @@ export default function ProductTour({ onClose }: ProductTourProps) {
             size="icon"
             onClick={handleClose}
             data-testid="button-close-tour"
-           aria-label="Close">
+            aria-label="Close"
+          >
             <X className="h-5 w-5" />
           </Button>
         </div>
@@ -406,9 +441,7 @@ export default function ProductTour({ onClose }: ProductTourProps) {
             {/* Left Column: Description & Benefits */}
             <div className="space-y-6">
               <div>
-                <p className="text-lg text-muted-foreground leading-relaxed">
-                  {step.description}
-                </p>
+                <p className="text-lg text-muted-foreground leading-relaxed">{step.description}</p>
               </div>
 
               {step.demoData && (
@@ -417,7 +450,9 @@ export default function ProductTour({ onClose }: ProductTourProps) {
                     <div className="text-center">
                       <p className="text-sm text-muted-foreground mb-1">{step.demoData.metric}</p>
                       <p className="text-4xl font-bold text-primary mb-1">{step.demoData.value}</p>
-                      <p className="text-sm text-green-600 dark:text-green-400">{step.demoData.change}</p>
+                      <p className="text-sm text-green-600 dark:text-green-400">
+                        {step.demoData.change}
+                      </p>
                     </div>
                   </CardContent>
                 </Card>
@@ -451,8 +486,8 @@ export default function ProductTour({ onClose }: ProductTourProps) {
                         index === currentStep
                           ? "border-primary bg-primary text-primary-foreground"
                           : completedSteps.has(index)
-                          ? "border-green-600 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                          : "border-muted-foreground/30 bg-background text-muted-foreground hover:border-muted-foreground/50"
+                            ? "border-green-600 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
+                            : "border-muted-foreground/30 bg-background text-muted-foreground hover:border-muted-foreground/50",
                       )}
                       title={s.title}
                       data-testid={`button-step-${index + 1}`}

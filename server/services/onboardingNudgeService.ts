@@ -1,6 +1,6 @@
 /**
  * Onboarding Nudge Service
- * 
+ *
  * Calculates onboarding progress based on:
  * - Count of policies created
  * - Count of evidence items collected
@@ -10,17 +10,17 @@
 
 import { db } from "../db";
 import { eq, sql, count } from "drizzle-orm";
-import {
-  policies,
-  evidenceItems,
-  vendorRegistry,
-  auditFindings,
-} from "@shared/schema";
+import { policies, evidenceItems, vendorRegistry, auditFindings } from "@shared/schema";
 
 export interface OnboardingNudge {
   id: string;
   type: "tip" | "warning" | "success" | "info";
-  category: "getting_started" | "program_setup" | "documentation" | "evidence" | "vendor_management";
+  category:
+    | "getting_started"
+    | "program_setup"
+    | "documentation"
+    | "evidence"
+    | "vendor_management";
   title: string;
   message: string;
   action?: {
@@ -59,7 +59,7 @@ export class OnboardingNudgeService {
   async getProgress(orgId: number): Promise<OnboardingProgress> {
     const orgIdStr = String(orgId);
     const counts = await this.getCounts(orgIdStr);
-    
+
     const milestones = this.calculateMilestones(counts);
     const completedSteps = this.getCompletedSteps(milestones);
     const overallProgress = this.calculateOverallProgress(milestones);
@@ -77,25 +77,44 @@ export class OnboardingNudgeService {
     const orgIdStr = String(orgId);
     const counts = await this.getCounts(orgIdStr);
     const milestones = this.calculateMilestones(counts);
-    
+
     return this.generateNextSteps(counts, milestones);
   }
 
   private async getCounts(orgIdStr: string): Promise<CountResult> {
-    const [policyResult, evidenceResult, vendorResult, publishedPolicyResult, activeEvidenceResult, approvedVendorResult, openFindingsResult] = await Promise.all([
+    const [
+      policyResult,
+      evidenceResult,
+      vendorResult,
+      publishedPolicyResult,
+      activeEvidenceResult,
+      approvedVendorResult,
+      openFindingsResult,
+    ] = await Promise.all([
       db.select({ count: count() }).from(policies).where(eq(policies.orgProfileId, orgIdStr)),
-      db.select({ count: count() }).from(evidenceItems).where(eq(evidenceItems.orgProfileId, orgIdStr)),
+      db
+        .select({ count: count() })
+        .from(evidenceItems)
+        .where(eq(evidenceItems.orgProfileId, orgIdStr)),
       db.select({ count: count() }).from(vendorRegistry),
-      db.select({ count: count() }).from(policies).where(
-        sql`${policies.orgProfileId} = ${orgIdStr} AND ${policies.status} = 'published'`
-      ),
-      db.select({ count: count() }).from(evidenceItems).where(
-        sql`${evidenceItems.orgProfileId} = ${orgIdStr} AND ${evidenceItems.status} = 'active'`
-      ),
-      db.select({ count: count() }).from(vendorRegistry).where(eq(vendorRegistry.status, "approved")),
-      db.select({ count: count() }).from(auditFindings).where(
-        sql`${auditFindings.status} NOT IN ('verified_closed', 'risk_accepted')`
-      ),
+      db
+        .select({ count: count() })
+        .from(policies)
+        .where(sql`${policies.orgProfileId} = ${orgIdStr} AND ${policies.status} = 'published'`),
+      db
+        .select({ count: count() })
+        .from(evidenceItems)
+        .where(
+          sql`${evidenceItems.orgProfileId} = ${orgIdStr} AND ${evidenceItems.status} = 'active'`,
+        ),
+      db
+        .select({ count: count() })
+        .from(vendorRegistry)
+        .where(eq(vendorRegistry.status, "approved")),
+      db
+        .select({ count: count() })
+        .from(auditFindings)
+        .where(sql`${auditFindings.status} NOT IN ('verified_closed', 'risk_accepted')`),
     ]);
 
     return {
@@ -115,21 +134,22 @@ export class OnboardingNudgeService {
       policiesGenerated: counts.publishedPolicyCount >= 3,
       evidenceCollected: counts.activeEvidenceCount >= 5,
       vendorsAdded: counts.approvedVendorCount >= 1,
-      firstAuditReady: counts.publishedPolicyCount >= 5 && 
-                        counts.activeEvidenceCount >= 10 && 
-                        counts.openFindingsCount === 0,
+      firstAuditReady:
+        counts.publishedPolicyCount >= 5 &&
+        counts.activeEvidenceCount >= 10 &&
+        counts.openFindingsCount === 0,
     };
   }
 
   private getCompletedSteps(milestones: OnboardingProgress["milestones"]): string[] {
     const steps: string[] = [];
-    
+
     if (milestones.programCreated) steps.push("program_created");
     if (milestones.policiesGenerated) steps.push("policies_generated");
     if (milestones.evidenceCollected) steps.push("evidence_collected");
     if (milestones.vendorsAdded) steps.push("vendors_added");
     if (milestones.firstAuditReady) steps.push("audit_ready");
-    
+
     return steps;
   }
 
@@ -154,7 +174,7 @@ export class OnboardingNudgeService {
 
   private async generateNextSteps(
     counts: CountResult,
-    milestones: OnboardingProgress["milestones"]
+    milestones: OnboardingProgress["milestones"],
   ): Promise<OnboardingNudge[]> {
     const nudges: OnboardingNudge[] = [];
 
@@ -164,7 +184,8 @@ export class OnboardingNudgeService {
         type: "tip",
         category: "getting_started",
         title: "Start Your Privacy Program",
-        message: "Begin by creating your first policy or uploading evidence to establish your compliance foundation.",
+        message:
+          "Begin by creating your first policy or uploading evidence to establish your compliance foundation.",
         action: {
           label: "Create Policy",
           url: "/policies",
@@ -216,7 +237,8 @@ export class OnboardingNudgeService {
         type: "info",
         category: "vendor_management",
         title: "Register Your Vendors",
-        message: "Document third-party vendors that process data on your behalf to track compliance requirements.",
+        message:
+          "Document third-party vendors that process data on your behalf to track compliance requirements.",
         action: {
           label: "Add Vendor",
           url: "/vendor-management",
@@ -249,7 +271,8 @@ export class OnboardingNudgeService {
           type: "tip",
           category: "program_setup",
           title: "Almost Audit Ready!",
-          message: "Continue building your policy library and evidence collection to reach full audit readiness.",
+          message:
+            "Continue building your policy library and evidence collection to reach full audit readiness.",
           action: {
             label: "View Dashboard",
             url: "/dashboard",
@@ -267,7 +290,8 @@ export class OnboardingNudgeService {
         type: "success",
         category: "program_setup",
         title: "Congratulations! You're Audit Ready",
-        message: "Your compliance program has reached audit readiness. Consider scheduling a pre-audit assessment.",
+        message:
+          "Your compliance program has reached audit readiness. Consider scheduling a pre-audit assessment.",
         action: {
           label: "Audit Center",
           url: "/audit-center",

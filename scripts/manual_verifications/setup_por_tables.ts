@@ -1,9 +1,9 @@
-import { db } from './server/db';
-import { sql } from 'drizzle-orm';
+import { db } from "./server/db";
+import { sql } from "drizzle-orm";
 
 async function setup() {
-  console.log('Creating reserve_merkle_trees and reserve_merkle_proofs tables...');
-  
+  console.log("Creating reserve_merkle_trees and reserve_merkle_proofs tables...");
+
   await db.execute(sql`
     CREATE TABLE IF NOT EXISTS reserve_merkle_trees (
       id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -38,11 +38,11 @@ async function setup() {
     CREATE INDEX IF NOT EXISTS reserve_merkle_proof_org_idx ON reserve_merkle_proofs(org_profile_id);
   `);
 
-  console.log('Tables created successfully.');
+  console.log("Tables created successfully.");
   process.exit(0);
 }
 
-setup().catch(err => {
-  console.error('Failed to setup tables:', err);
+setup().catch((err) => {
+  console.error("Failed to setup tables:", err);
   process.exit(1);
 });

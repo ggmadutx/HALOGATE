@@ -34,6 +34,7 @@
 ### Why Version Prompt Templates?
 
 **Without versioning:**
+
 - ❌ Can't roll back bad changes
 - ❌ Can't A/B test improvements
 - ❌ Hard to debug quality regressions
@@ -41,6 +42,7 @@
 - ❌ Can't compare performance over time
 
 **With versioning:**
+
 - ✅ Safe experimentation with rollback capability
 - ✅ Data-driven prompt improvements
 - ✅ Clear audit trail for compliance
@@ -66,6 +68,7 @@ We use semantic versioning adapted for prompt templates: `MAJOR.MINOR.PATCH`
 ### MAJOR Version (X.0.0)
 
 **When to increment:**
+
 - Output format changes (JSON schema changes, new required fields)
 - Output structure changes (markdown heading changes)
 - Breaking API changes (new required variables)
@@ -101,6 +104,7 @@ We use semantic versioning adapted for prompt templates: `MAJOR.MINOR.PATCH`
 ```
 
 **Migration requirements:**
+
 - Update all calling code to handle new format
 - Provide migration script
 - Communicate breaking changes to users
@@ -109,6 +113,7 @@ We use semantic versioning adapted for prompt templates: `MAJOR.MINOR.PATCH`
 ### MINOR Version (X.Y.0)
 
 **When to increment:**
+
 - New optional features (new output fields)
 - Quality improvements (better instructions, examples)
 - New optional variables
@@ -144,6 +149,7 @@ We use semantic versioning adapted for prompt templates: `MAJOR.MINOR.PATCH`
 ```
 
 **Migration requirements:**
+
 - Old code continues to work (backward compatible)
 - New fields optional, ignored by old parsers
 - A/B test before promoting
@@ -151,6 +157,7 @@ We use semantic versioning adapted for prompt templates: `MAJOR.MINOR.PATCH`
 ### PATCH Version (X.Y.Z)
 
 **When to increment:**
+
 - Typo fixes
 - Clarification of existing instructions (no behavior change)
 - Documentation updates in prompt
@@ -185,6 +192,7 @@ We use semantic versioning adapted for prompt templates: `MAJOR.MINOR.PATCH`
 ```
 
 **Migration requirements:**
+
 - None - deploy directly to production
 - Skip A/B test for pure typo fixes
 - May A/B test for clarifications if uncertain
@@ -196,6 +204,7 @@ We use semantic versioning adapted for prompt templates: `MAJOR.MINOR.PATCH`
 ### Purpose
 
 Version hashes provide:
+
 1. **Integrity verification**: Detect unauthorized changes
 2. **Caching keys**: Cache responses per exact prompt version
 3. **Change detection**: Quickly identify if content changed
@@ -215,15 +224,12 @@ function calculateVersionHash(template: PromptTemplate): string {
     template.modelName,
   ].join("|");
 
-  return crypto
-    .createHash("sha256")
-    .update(contentToHash)
-    .digest("hex")
-    .substring(0, 16);  // First 16 chars
+  return crypto.createHash("sha256").update(contentToHash).digest("hex").substring(0, 16); // First 16 chars
 }
 ```
 
 **What's included:**
+
 - ✅ System prompt text
 - ✅ User prompt template text
 - ✅ Temperature
@@ -231,6 +237,7 @@ function calculateVersionHash(template: PromptTemplate): string {
 - ✅ Model name
 
 **What's excluded:**
+
 - ❌ Description, change notes (metadata only)
 - ❌ Status, traffic percentage (operational state)
 - ❌ Usage stats (dynamic data)
@@ -238,6 +245,7 @@ function calculateVersionHash(template: PromptTemplate): string {
 ### Hash Validation
 
 **On template load:**
+
 ```typescript
 async function validateTemplateHash(templateId: number): Promise<boolean> {
   const template = await db.query.aiPromptTemplates.findFirst({
@@ -258,6 +266,7 @@ async function validateTemplateHash(templateId: number): Promise<boolean> {
 ```
 
 **On template creation:**
+
 ```typescript
 async function createTemplate(data: NewPromptTemplate): Promise<void> {
   // Auto-calculate hash
@@ -281,6 +290,7 @@ const cacheKey = `ai:${templateName}:${versionHash}:${variablesHash}`;
 ```
 
 **Benefits:**
+
 - Different prompt versions cache separately
 - Same prompt + variables = cache hit
 - Cache automatically invalidates when prompt changes
@@ -299,13 +309,13 @@ draft → testing → active → deprecated → archived
 
 ### Status Definitions
 
-| Status | Traffic % | Purpose | Duration |
-|--------|-----------|---------|----------|
-| `draft` | 0% | Development, not yet deployed | Indefinite |
-| `testing` | 10-30% | A/B testing in production | 7-14 days |
-| `active` | 100% | Primary production version | Indefinite |
-| `deprecated` | 0% | Being phased out | 30-90 days |
-| `archived` | 0% | Historical record only | Indefinite |
+| Status       | Traffic % | Purpose                       | Duration   |
+| ------------ | --------- | ----------------------------- | ---------- |
+| `draft`      | 0%        | Development, not yet deployed | Indefinite |
+| `testing`    | 10-30%    | A/B testing in production     | 7-14 days  |
+| `active`     | 100%      | Primary production version    | Indefinite |
+| `deprecated` | 0%        | Being phased out              | 30-90 days |
+| `archived`   | 0%        | Historical record only        | Indefinite |
 
 ### Creating a New Version
 
@@ -320,9 +330,10 @@ await aiTemplateService.createTemplate({
   maxTokens: 1500,
   modelName: "gpt-4o-2024-08-06",
   description: "Enhanced with specific citation requirements",
-  changeNotes: "v1.2.0: Added requirement for GDPR-specific citations. Expected: +0.4 rating improvement.",
+  changeNotes:
+    "v1.2.0: Added requirement for GDPR-specific citations. Expected: +0.4 rating improvement.",
   previousVersion: "1.1.0",
-  status: "draft",  // Starts as draft
+  status: "draft", // Starts as draft
   trafficPercentage: 0,
 });
 
@@ -376,6 +387,7 @@ Before activating a new version:
 ### Traffic Allocation Strategy
 
 **Conservative (Recommended for Critical Templates):**
+
 ```
 Week 1: 90% control, 10% test
 Week 2: 80% control, 20% test (if no issues)
@@ -384,6 +396,7 @@ Week 4: 100% winner
 ```
 
 **Aggressive (For Non-Critical or Low-Traffic Templates):**
+
 ```
 Week 1: 80% control, 20% test
 Week 2: 50% control, 50% test (if no issues)
@@ -395,21 +408,18 @@ Week 3: 100% winner
 ```typescript
 async function getActiveTemplate(
   templateName: string,
-  orgProfileId?: number
+  orgProfileId?: number,
 ): Promise<PromptTemplate> {
   // Get all active/testing versions
   const versions = await db.query.aiPromptTemplates.findMany({
     where: and(
       eq(aiPromptTemplates.templateName, templateName),
-      or(
-        eq(aiPromptTemplates.status, "active"),
-        eq(aiPromptTemplates.status, "testing")
-      )
+      or(eq(aiPromptTemplates.status, "active"), eq(aiPromptTemplates.status, "testing")),
     ),
   });
 
   if (versions.length === 1) {
-    return versions[0];  // Single version, no routing needed
+    return versions[0]; // Single version, no routing needed
   }
 
   // Multiple versions - route based on traffic percentage
@@ -456,6 +466,7 @@ async function updateTrafficBasedOnPerformance() {
 **When adding new features (MINOR versions):**
 
 ✅ **Good: Optional new fields**
+
 ```typescript
 // v1.0.0 output
 { "status": "implemented", "confidence": 85 }
@@ -467,6 +478,7 @@ async function updateTrafficBasedOnPerformance() {
 ```
 
 ✅ **Good: Optional new variables**
+
 ```typescript
 // v1.0.0 variables
 { companyName: string, regulation: string }
@@ -478,6 +490,7 @@ async function updateTrafficBasedOnPerformance() {
 ```
 
 ❌ **Bad: Required new fields**
+
 ```typescript
 // v1.0.0 output
 { "status": "implemented" }
@@ -521,6 +534,7 @@ describe("Backward compatibility", () => {
 ### When to Deprecate
 
 Deprecate a version when:
+
 - ✅ New version has been active for 30+ days
 - ✅ New version has 10,000+ successful generations
 - ✅ New version has higher quality scores
@@ -546,19 +560,23 @@ Day 180: Can be deleted (with approval)
 **Removal Date:** May 30, 2026 (90 days after deprecation)
 
 ### What's Changing
+
 Version 1.0.0 of the `policy_suggestion` template is being deprecated
 in favor of v1.2.0, which provides 40% higher quality scores and 30%
 fewer "too_generic" issues.
 
 ### Action Required
+
 - If you're using the template via API, no action needed (automatic routing)
 - If you're pinning to v1.0.0 explicitly, update to v1.2.0
 - Test your integrations with v1.2.0 before March 1
 
 ### Migration Guide
+
 [Link to migration guide]
 
 ### Support
+
 Contact ai-quality@company.com with questions
 ```
 
@@ -618,18 +636,15 @@ Week 4: Promote to 100% if clear winner
 
 ```typescript
 // Use feature flag to control which version
-const templateVersion = featureFlags.get("policy_suggestion_v2_enabled", orgId)
-  ? "2.0.0"
-  : "1.0.0";
+const templateVersion = featureFlags.get("policy_suggestion_v2_enabled", orgId) ? "2.0.0" : "1.0.0";
 
-const result = await aiTemplateService.executeTemplate(
-  "policy_suggestion",
-  variables,
-  { version: templateVersion }
-);
+const result = await aiTemplateService.executeTemplate("policy_suggestion", variables, {
+  version: templateVersion,
+});
 ```
 
 **Benefits:**
+
 - Fine-grained control (per org, per user)
 - Instant rollback
 - Beta testing with specific customers
@@ -659,6 +674,7 @@ return v1Result;
 ```
 
 **Analyze shadow results:**
+
 ```sql
 SELECT
   COUNT(*) as total_runs,
@@ -700,6 +716,7 @@ server/seeds/
 ```
 
 **Benefits:**
+
 - Each version is a separate file
 - Easy to see what changed between versions
 - Can run seeds independently
@@ -740,22 +757,26 @@ Superseded by v1.2.0 which has 40% higher quality scores"
 **Version Type:** Minor (backward compatible improvement)
 
 ### Changes Made
+
 - Added explicit requirement for specific GDPR citations
 - Added "AVOID" section forbidding generic phrases
 - Increased maxTokens from 1500 to 1800
 
 ### Rationale
+
 Current version has 35% "too_generic" feedback. Analysis shows
 users want specific GDPR article citations, not generic references
 to "applicable laws".
 
 ### Expected Impact
+
 - Rating improvement: +0.4 (3.6 → 4.0)
 - "Too generic" feedback: -30% (35% → 24%)
 - Cost increase: +5% ($0.0052 → $0.0055)
 - Latency: No change expected
 
 ### Testing Completed
+
 - [x] Unit tests with 10 sample inputs
 - [x] No generic phrases in outputs
 - [x] All outputs include specific GDPR articles
@@ -763,16 +784,19 @@ to "applicable laws".
 - [x] Regression tests pass
 
 ### Deployment Plan
+
 1. Deploy as draft
 2. A/B test 80/20 for 7 days
 3. Monitor metrics daily
 4. Promote if metrics confirm expected impact
 
 ### Rollback Plan
+
 If "too_generic" feedback increases or rating decreases, revert
 traffic to v1.1.0 immediately.
 
 ### Checklist
+
 - [x] Semantic version number correct
 - [x] Change notes documented
 - [x] Previous version referenced
@@ -787,6 +811,7 @@ traffic to v1.1.0 immediately.
 ### Issue: Version Hash Mismatch
 
 **Symptoms:**
+
 ```
 ERROR: Hash mismatch for template policy_suggestion v1.1.0
   Stored: a3f9c2e1b4d8
@@ -794,11 +819,13 @@ ERROR: Hash mismatch for template policy_suggestion v1.1.0
 ```
 
 **Causes:**
+
 1. Template content modified directly in database (bypassing app)
 2. Hash calculation logic changed
 3. Database corruption
 
 **Resolution:**
+
 ```typescript
 // Recalculate and update hash
 const template = await db.query.aiPromptTemplates.findFirst({...});
@@ -812,6 +839,7 @@ await db.update(aiPromptTemplates)
 ### Issue: Traffic Percentages Don't Sum to 100%
 
 **Symptoms:**
+
 ```
 policy_suggestion v1.0.0: 80%
 policy_suggestion v1.1.0: 30%
@@ -819,6 +847,7 @@ Total: 110% ❌
 ```
 
 **Resolution:**
+
 ```sql
 -- Fix traffic allocation
 UPDATE ai_prompt_templates
@@ -840,16 +869,19 @@ ORDER BY traffic_percentage DESC;
 ### Issue: Duplicate Version Created
 
 **Symptoms:**
+
 ```
 ERROR: duplicate key value violates unique constraint
 "ai_prompt_templates_template_name_version_unique"
 ```
 
 **Causes:**
+
 - Attempted to create v1.1.0 twice
 - Seed script run multiple times
 
 **Resolution:**
+
 ```typescript
 // Check for existing version before creating
 const existing = await db.query.aiPromptTemplates.findFirst({
@@ -870,11 +902,13 @@ await db.insert(aiPromptTemplates).values({...});
 ### Issue: Version Stuck in "testing" Status
 
 **Symptoms:**
+
 - Version has 1000+ generations
 - Been in testing for 14+ days
 - No decision made
 
 **Resolution:**
+
 ```sql
 -- Review metrics
 SELECT * FROM ai_generation_history
@@ -898,6 +932,7 @@ WHERE template_name = 'policy_suggestion' AND version = '1.1.0';
 ## Best Practices Summary
 
 ### Version Creation
+
 - ✅ Follow semantic versioning strictly
 - ✅ Always reference previous version
 - ✅ Write detailed change notes
@@ -905,6 +940,7 @@ WHERE template_name = 'policy_suggestion' AND version = '1.1.0';
 - ✅ Start as draft, test before activating
 
 ### A/B Testing
+
 - ✅ Use conservative traffic splits (80/20 or 90/10)
 - ✅ Collect minimum 1,000 generations
 - ✅ Run for minimum 7 days
@@ -912,18 +948,21 @@ WHERE template_name = 'policy_suggestion' AND version = '1.1.0';
 - ✅ Have rollback plan ready
 
 ### Deprecation
+
 - ✅ Announce 30 days in advance
 - ✅ Provide migration guide
 - ✅ Archive after 90 days
 - ✅ Delete only after 180 days with approval
 
 ### Git Management
+
 - ✅ One seed file per major version batch
 - ✅ Use conventional commits
 - ✅ Require PR reviews for prompt changes
 - ✅ Tag releases in git
 
 ### Quality Assurance
+
 - ✅ Test with 10+ sample inputs before deploying
 - ✅ Check for generic outputs
 - ✅ Validate output parsing
@@ -936,6 +975,7 @@ WHERE template_name = 'policy_suggestion' AND version = '1.1.0';
 **Last Updated:** January 6, 2026
 **Maintained By:** AI Quality Team
 **Related Docs:**
+
 - [AI Prompt Engineering Guide](./AI_PROMPT_ENGINEERING_GUIDE.md)
 - [AI A/B Testing Playbook](./AI_AB_TESTING_PLAYBOOK.md)
 - [AI Quality Monitoring Runbook](./AI_QUALITY_MONITORING.md)

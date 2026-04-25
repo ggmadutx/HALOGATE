@@ -18,7 +18,8 @@ const DEFAULT_READINESS_PATHS = [
     estimatedWeeks: 16,
     nextAction: "Complete data inventory and processing activity records",
     nextActionUrl: "/data-inventory",
-    description: "Full GDPR compliance path including data protection impact assessments, lawful basis documentation, cross-border transfer mechanisms, and DPO appointment.",
+    description:
+      "Full GDPR compliance path including data protection impact assessments, lawful basis documentation, cross-border transfer mechanisms, and DPO appointment.",
     priority: "high",
   },
   {
@@ -33,7 +34,8 @@ const DEFAULT_READINESS_PATHS = [
     estimatedWeeks: 24,
     nextAction: "Prepare CASP authorization application with ESMA requirements",
     nextActionUrl: "/compliance-gap-assessment",
-    description: "Markets in Crypto-Assets Regulation authorization path for CASPs. Covers whitepaper requirements, reserve asset segregation, custody controls, and market abuse prevention.",
+    description:
+      "Markets in Crypto-Assets Regulation authorization path for CASPs. Covers whitepaper requirements, reserve asset segregation, custody controls, and market abuse prevention.",
     priority: "high",
   },
   {
@@ -48,7 +50,8 @@ const DEFAULT_READINESS_PATHS = [
     estimatedWeeks: 20,
     nextAction: "Establish ICT risk management framework and incident reporting procedures",
     nextActionUrl: "/compliance-gap-assessment",
-    description: "Digital Operational Resilience Act compliance covering ICT risk management, incident reporting, resilience testing, and third-party provider oversight.",
+    description:
+      "Digital Operational Resilience Act compliance covering ICT risk management, incident reporting, resilience testing, and third-party provider oversight.",
     priority: "high",
   },
   {
@@ -63,7 +66,8 @@ const DEFAULT_READINESS_PATHS = [
     estimatedWeeks: 12,
     nextAction: "Register with NDPC and appoint a Data Protection Officer",
     nextActionUrl: "/compliance-gap-assessment",
-    description: "Nigeria Data Protection Act compliance path including NDPC registration, data protection impact assessments, cross-border transfer safeguards, and breach notification procedures.",
+    description:
+      "Nigeria Data Protection Act compliance path including NDPC registration, data protection impact assessments, cross-border transfer safeguards, and breach notification procedures.",
     priority: "medium",
   },
   {
@@ -78,7 +82,8 @@ const DEFAULT_READINESS_PATHS = [
     estimatedWeeks: 14,
     nextAction: "Register with Information Regulator and complete PAIA manual",
     nextActionUrl: "/compliance-gap-assessment",
-    description: "Protection of Personal Information Act compliance including Information Regulator registration, PAIA manual, operator agreements, and transborder data flow assessments.",
+    description:
+      "Protection of Personal Information Act compliance including Information Regulator registration, PAIA manual, operator agreements, and transborder data flow assessments.",
     priority: "medium",
   },
   {
@@ -93,7 +98,8 @@ const DEFAULT_READINESS_PATHS = [
     estimatedWeeks: 20,
     nextAction: "Define trust service criteria scope and begin control documentation",
     nextActionUrl: "/audit-workspace-hub",
-    description: "SOC 2 Type II audit readiness covering security, availability, processing integrity, confidentiality, and privacy trust service criteria with continuous evidence collection.",
+    description:
+      "SOC 2 Type II audit readiness covering security, availability, processing integrity, confidentiality, and privacy trust service criteria with continuous evidence collection.",
     priority: "high",
   },
   {
@@ -108,7 +114,8 @@ const DEFAULT_READINESS_PATHS = [
     estimatedWeeks: 32,
     nextAction: "Complete information security risk assessment and Statement of Applicability",
     nextActionUrl: "/compliance-gap-assessment",
-    description: "ISO 27001:2022 certification path covering ISMS establishment, Annex A controls implementation, risk treatment plans, and Stage 1/2 audit preparation.",
+    description:
+      "ISO 27001:2022 certification path covering ISMS establishment, Annex A controls implementation, risk treatment plans, and Stage 1/2 audit preparation.",
     priority: "medium",
   },
   {
@@ -123,7 +130,8 @@ const DEFAULT_READINESS_PATHS = [
     estimatedWeeks: 10,
     nextAction: "Register with ODPC and complete data audit",
     nextActionUrl: "/compliance-gap-assessment",
-    description: "Kenya Data Protection Act compliance path including ODPC registration, data audit, DPIA for high-risk processing, and cross-border transfer impact assessments.",
+    description:
+      "Kenya Data Protection Act compliance path including ODPC registration, data audit, DPIA for high-risk processing, and cross-border transfer impact assessments.",
     priority: "medium",
   },
   {
@@ -138,7 +146,8 @@ const DEFAULT_READINESS_PATHS = [
     estimatedWeeks: 36,
     nextAction: "Map data flows across African jurisdictions and confirm DPO appointments",
     nextActionUrl: "/data-inventory",
-    description: "Cross-jurisdiction readiness path covering AU regional baselines (Malabo Convention, ECOWAS Supplementary Act, SADC Model Law) and major Tier-2 national DPAs (Nigeria NDPA, Kenya DPA, South Africa POPIA, Ghana Act 843, Egypt Law 151/2020, Morocco 09-08, Mauritius DPA 2017, Rwanda Law 058/2021, Tanzania PDPA 2022, Uganda DPPA 2019, Ethiopia Proclamation 1321/2024). Designed for digital-asset service providers operating across multiple African jurisdictions.",
+    description:
+      "Cross-jurisdiction readiness path covering AU regional baselines (Malabo Convention, ECOWAS Supplementary Act, SADC Model Law) and major Tier-2 national DPAs (Nigeria NDPA, Kenya DPA, South Africa POPIA, Ghana Act 843, Egypt Law 151/2020, Morocco 09-08, Mauritius DPA 2017, Rwanda Law 058/2021, Tanzania PDPA 2022, Uganda DPPA 2019, Ethiopia Proclamation 1321/2024). Designed for digital-asset service providers operating across multiple African jurisdictions.",
     priority: "medium",
   },
 ];
@@ -156,7 +165,7 @@ export function registerReadinessPathsRoutes(app: Express) {
         .orderBy(orgReadinessPaths.priority, orgReadinessPaths.name);
 
       if (paths.length === 0) {
-        const seeded = DEFAULT_READINESS_PATHS.map(p => ({
+        const seeded = DEFAULT_READINESS_PATHS.map((p) => ({
           ...p,
           orgProfileId,
           stage: "not_started" as const,
@@ -170,7 +179,9 @@ export function registerReadinessPathsRoutes(app: Express) {
           .where(eq(orgReadinessPaths.orgProfileId, orgProfileId))
           .orderBy(orgReadinessPaths.priority, orgReadinessPaths.name);
 
-        logger.info(`[ReadinessPaths] Seeded ${paths.length} default paths for org ${orgProfileId}`);
+        logger.info(
+          `[ReadinessPaths] Seeded ${paths.length} default paths for org ${orgProfileId}`,
+        );
       }
 
       res.json({ paths });
@@ -192,11 +203,11 @@ export function registerReadinessPathsRoutes(app: Express) {
 
       const total = paths.length;
       const byStage = {
-        not_started: paths.filter(p => p.stage === "not_started").length,
-        assessment: paths.filter(p => p.stage === "assessment").length,
-        in_progress: paths.filter(p => p.stage === "in_progress").length,
-        review: paths.filter(p => p.stage === "review").length,
-        ready: paths.filter(p => p.stage === "ready").length,
+        not_started: paths.filter((p) => p.stage === "not_started").length,
+        assessment: paths.filter((p) => p.stage === "assessment").length,
+        in_progress: paths.filter((p) => p.stage === "in_progress").length,
+        review: paths.filter((p) => p.stage === "review").length,
+        ready: paths.filter((p) => p.stage === "ready").length,
       };
       const activeCount = total - byStage.not_started;
       const readyCount = byStage.ready;
@@ -220,10 +231,16 @@ export function registerReadinessPathsRoutes(app: Express) {
       if (stage && !validStages.includes(stage)) {
         return res.status(400).json({ error: "Invalid stage value" });
       }
-      if (completedControls !== undefined && (typeof completedControls !== "number" || completedControls < 0)) {
+      if (
+        completedControls !== undefined &&
+        (typeof completedControls !== "number" || completedControls < 0)
+      ) {
         return res.status(400).json({ error: "completedControls must be a non-negative number" });
       }
-      if (completedDocuments !== undefined && (typeof completedDocuments !== "number" || completedDocuments < 0)) {
+      if (
+        completedDocuments !== undefined &&
+        (typeof completedDocuments !== "number" || completedDocuments < 0)
+      ) {
         return res.status(400).json({ error: "completedDocuments must be a non-negative number" });
       }
 

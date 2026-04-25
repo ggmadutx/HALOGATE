@@ -5,12 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   Shield,
   AlertTriangle,
@@ -62,14 +57,46 @@ interface OrgComplianceScores {
 }
 
 const FRAMEWORK_COLORS: Record<string, { bg: string; text: string; border: string }> = {
-  gdpr: { bg: "bg-blue-500/10", text: "text-blue-600 dark:text-blue-400", border: "border-blue-500/20" },
-  ccpa: { bg: "bg-violet-500/10", text: "text-violet-600 dark:text-violet-400", border: "border-violet-500/20" },
-  soc2: { bg: "bg-emerald-500/10", text: "text-emerald-600 dark:text-emerald-400", border: "border-emerald-500/20" },
-  iso27001: { bg: "bg-amber-500/10", text: "text-amber-600 dark:text-amber-400", border: "border-amber-500/20" },
-  iso27701: { bg: "bg-cyan-500/10", text: "text-cyan-600 dark:text-cyan-400", border: "border-cyan-500/20" },
-  hipaa: { bg: "bg-red-500/10", text: "text-red-600 dark:text-red-400", border: "border-red-500/20" },
-  mica: { bg: "bg-orange-500/10", text: "text-orange-600 dark:text-orange-400", border: "border-orange-500/20" },
-  dora: { bg: "bg-pink-500/10", text: "text-pink-600 dark:text-pink-400", border: "border-pink-500/20" },
+  gdpr: {
+    bg: "bg-blue-500/10",
+    text: "text-blue-600 dark:text-blue-400",
+    border: "border-blue-500/20",
+  },
+  ccpa: {
+    bg: "bg-violet-500/10",
+    text: "text-violet-600 dark:text-violet-400",
+    border: "border-violet-500/20",
+  },
+  soc2: {
+    bg: "bg-emerald-500/10",
+    text: "text-emerald-600 dark:text-emerald-400",
+    border: "border-emerald-500/20",
+  },
+  iso27001: {
+    bg: "bg-amber-500/10",
+    text: "text-amber-600 dark:text-amber-400",
+    border: "border-amber-500/20",
+  },
+  iso27701: {
+    bg: "bg-cyan-500/10",
+    text: "text-cyan-600 dark:text-cyan-400",
+    border: "border-cyan-500/20",
+  },
+  hipaa: {
+    bg: "bg-red-500/10",
+    text: "text-red-600 dark:text-red-400",
+    border: "border-red-500/20",
+  },
+  mica: {
+    bg: "bg-orange-500/10",
+    text: "text-orange-600 dark:text-orange-400",
+    border: "border-orange-500/20",
+  },
+  dora: {
+    bg: "bg-pink-500/10",
+    text: "text-pink-600 dark:text-pink-400",
+    border: "border-pink-500/20",
+  },
 };
 
 function getScoreColor(score: number): string {
@@ -98,8 +125,16 @@ function OverallScoreGauge({ score }: { score: number }) {
   const offset = circumference - (score / 100) * circumference;
 
   return (
-    <div className="relative flex flex-col items-center" style={{ width: size, height: size / 2 + 32 }}>
-      <svg className="transform" width={size} height={size / 2 + 8} viewBox={`0 0 ${size} ${size / 2 + 8}`}>
+    <div
+      className="relative flex flex-col items-center"
+      style={{ width: size, height: size / 2 + 32 }}
+    >
+      <svg
+        className="transform"
+        width={size}
+        height={size / 2 + 8}
+        viewBox={`0 0 ${size} ${size / 2 + 8}`}
+      >
         <path
           className="text-muted/20"
           strokeWidth={strokeWidth}
@@ -133,13 +168,13 @@ function FrameworkScoreBar({ framework }: { framework: FrameworkScore }) {
   const hasRisks = framework.score.riskFactors.length > 0;
 
   return (
-    <div 
+    <div
       className="flex items-center gap-3 p-2 rounded-lg border"
       data-testid={`framework-score-${framework.frameworkId}`}
     >
       <div className="w-20 shrink-0">
-        <Badge 
-          variant="outline" 
+        <Badge
+          variant="outline"
           className={`${colors.bg} ${colors.text} ${colors.border} border text-xs w-full justify-center`}
         >
           {framework.frameworkName}
@@ -147,10 +182,7 @@ function FrameworkScoreBar({ framework }: { framework: FrameworkScore }) {
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <Progress 
-            value={score} 
-            className="h-2 flex-1" 
-          />
+          <Progress value={score} className="h-2 flex-1" />
           <span className={`text-sm font-semibold w-10 text-right ${getScoreColor(score)}`}>
             {Math.round(score)}%
           </span>
@@ -159,14 +191,16 @@ function FrameworkScoreBar({ framework }: { framework: FrameworkScore }) {
       {hasRisks && score < 60 && (
         <TooltipProvider>
           <Tooltip>
-            <TooltipTrigger asChild><Link
-                  href="/enterprise-controls"
-                  className="inline-flex items-center justify-center h-9 w-9 rounded-md shrink-0 hover:bg-accent hover:text-accent-foreground"
-                  data-testid={`remediate-${framework.frameworkId}`}
-                  aria-label="View remediation actions"
-                >
-                  <AlertTriangle className="h-4 w-4 text-amber-500" />
-                </Link></TooltipTrigger>
+            <TooltipTrigger asChild>
+              <Link
+                href="/enterprise-controls"
+                className="inline-flex items-center justify-center h-9 w-9 rounded-md shrink-0 hover:bg-accent hover:text-accent-foreground"
+                data-testid={`remediate-${framework.frameworkId}`}
+                aria-label="View remediation actions"
+              >
+                <AlertTriangle className="h-4 w-4 text-amber-500" />
+              </Link>
+            </TooltipTrigger>
             <TooltipContent>
               <p>View remediation actions</p>
             </TooltipContent>
@@ -179,9 +213,27 @@ function FrameworkScoreBar({ framework }: { framework: FrameworkScore }) {
 
 function ScoreBreakdownSection({ breakdown }: { breakdown: ScoreBreakdown }) {
   const items = [
-    { label: "Base Score", value: breakdown.baseScore, max: 60, icon: Shield, description: "Control implementation status" },
-    { label: "Evidence", value: breakdown.evidenceBonus, max: 25, icon: FileCheck, description: "Documentation completeness" },
-    { label: "Automation", value: breakdown.automationBonus, max: 15, icon: Zap, description: "Automated monitoring coverage" },
+    {
+      label: "Base Score",
+      value: breakdown.baseScore,
+      max: 60,
+      icon: Shield,
+      description: "Control implementation status",
+    },
+    {
+      label: "Evidence",
+      value: breakdown.evidenceBonus,
+      max: 25,
+      icon: FileCheck,
+      description: "Documentation completeness",
+    },
+    {
+      label: "Automation",
+      value: breakdown.automationBonus,
+      max: 15,
+      icon: Zap,
+      description: "Automated monitoring coverage",
+    },
   ];
 
   return (
@@ -198,7 +250,7 @@ function ScoreBreakdownSection({ breakdown }: { breakdown: ScoreBreakdown }) {
             <ItemIcon className="h-3 w-3 text-muted-foreground shrink-0" />
             <span className="text-xs w-20 shrink-0">{item.label}</span>
             <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-              <div 
+              <div
                 className={`h-full ${getScoreBgColor(percentage)} transition-all duration-500`}
                 style={{ width: `${percentage}%` }}
               />
@@ -220,7 +272,7 @@ interface RealTimeComplianceWidgetProps {
 export function RealTimeComplianceWidget({ orgId }: RealTimeComplianceWidgetProps) {
   const { toast } = useToast();
   const [, navigate] = useLocation();
-  
+
   const { data: orgProfile } = useQuery<{ id: string }>({
     queryKey: ["/api/org-profile"],
     enabled: !orgId,
@@ -228,7 +280,13 @@ export function RealTimeComplianceWidget({ orgId }: RealTimeComplianceWidgetProp
 
   const effectiveOrgId = orgId || orgProfile?.id;
 
-  const { data: scores, isLoading, error, refetch, isFetching } = useQuery<OrgComplianceScores>({
+  const {
+    data: scores,
+    isLoading,
+    error,
+    refetch,
+    isFetching,
+  } = useQuery<OrgComplianceScores>({
     queryKey: ["/api/compliance-score", effectiveOrgId],
     enabled: !!effectiveOrgId,
     refetchInterval: 60000,
@@ -268,9 +326,9 @@ export function RealTimeComplianceWidget({ orgId }: RealTimeComplianceWidgetProp
           <div className="text-center py-6 text-muted-foreground">
             <AlertTriangle className="h-8 w-8 mx-auto mb-2 text-amber-500" />
             <p className="text-sm">Unable to load compliance scores</p>
-            <Button 
-              variant="outline" 
-              size="sm" 
+            <Button
+              variant="outline"
+              size="sm"
               className="mt-3"
               onClick={() => refetch()}
               data-testid="button-retry-compliance"
@@ -284,14 +342,21 @@ export function RealTimeComplianceWidget({ orgId }: RealTimeComplianceWidgetProp
     );
   }
 
-  const lowScoreFrameworks = scores.frameworks.filter(f => f.score.score < 60);
-  const avgBreakdown: ScoreBreakdown = scores.frameworks.length > 0
-    ? {
-        baseScore: scores.frameworks.reduce((sum, f) => sum + f.score.breakdown.baseScore, 0) / scores.frameworks.length,
-        evidenceBonus: scores.frameworks.reduce((sum, f) => sum + f.score.breakdown.evidenceBonus, 0) / scores.frameworks.length,
-        automationBonus: scores.frameworks.reduce((sum, f) => sum + f.score.breakdown.automationBonus, 0) / scores.frameworks.length,
-      }
-    : { baseScore: 0, evidenceBonus: 0, automationBonus: 0 };
+  const lowScoreFrameworks = scores.frameworks.filter((f) => f.score.score < 60);
+  const avgBreakdown: ScoreBreakdown =
+    scores.frameworks.length > 0
+      ? {
+          baseScore:
+            scores.frameworks.reduce((sum, f) => sum + f.score.breakdown.baseScore, 0) /
+            scores.frameworks.length,
+          evidenceBonus:
+            scores.frameworks.reduce((sum, f) => sum + f.score.breakdown.evidenceBonus, 0) /
+            scores.frameworks.length,
+          automationBonus:
+            scores.frameworks.reduce((sum, f) => sum + f.score.breakdown.automationBonus, 0) /
+            scores.frameworks.length,
+        }
+      : { baseScore: 0, evidenceBonus: 0, automationBonus: 0 };
 
   return (
     <Card data-testid="widget-realtime-compliance">
@@ -301,9 +366,7 @@ export function RealTimeComplianceWidget({ orgId }: RealTimeComplianceWidgetProp
             <Shield className="w-5 h-5 text-primary" />
             <div>
               <CardTitle className="text-lg">Real-Time Compliance Scores</CardTitle>
-              <CardDescription className="text-xs">
-                All 8 supported frameworks
-              </CardDescription>
+              <CardDescription className="text-xs">All 8 supported frameworks</CardDescription>
             </div>
           </div>
           <Button
@@ -313,7 +376,7 @@ export function RealTimeComplianceWidget({ orgId }: RealTimeComplianceWidgetProp
             disabled={isFetching}
             data-testid="button-refresh-compliance"
           >
-            <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
           </Button>
         </div>
       </CardHeader>
@@ -322,9 +385,9 @@ export function RealTimeComplianceWidget({ orgId }: RealTimeComplianceWidgetProp
           <OverallScoreGauge score={scores.overallScore} />
           <div className="flex-1 space-y-2">
             <div className="flex items-center gap-2">
-              <Badge 
-                variant="outline" 
-                className={`${scores.overallScore >= 80 ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20' : scores.overallScore >= 60 ? 'bg-amber-500/10 text-amber-600 border-amber-500/20' : 'bg-red-500/10 text-red-600 border-red-500/20'} border`}
+              <Badge
+                variant="outline"
+                className={`${scores.overallScore >= 80 ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" : scores.overallScore >= 60 ? "bg-amber-500/10 text-amber-600 border-amber-500/20" : "bg-red-500/10 text-red-600 border-red-500/20"} border`}
               >
                 {getScoreLabel(scores.overallScore)}
               </Badge>
@@ -351,9 +414,9 @@ export function RealTimeComplianceWidget({ orgId }: RealTimeComplianceWidgetProp
 
         {lowScoreFrameworks.length > 0 && (
           <div className="pt-2">
-            <Button 
-              variant="outline" 
-              className="w-full gap-2" 
+            <Button
+              variant="outline"
+              className="w-full gap-2"
               data-testid="button-view-remediation"
               onClick={() => {
                 toast({

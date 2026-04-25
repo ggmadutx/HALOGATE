@@ -15,10 +15,7 @@
 
 import { logger } from "../logger";
 import { db } from "../db";
-import {
-  resellerPartners,
-  partnerCommissions,
-} from "../../shared/schema/partner";
+import { resellerPartners, partnerCommissions } from "../../shared/schema/partner";
 import { billingAccounts, orgProfiles, invoices, payments } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 import { nanoid } from "nanoid";
@@ -46,7 +43,7 @@ async function getStripe() {
 
 export const SOVEREIGN_ENCLAVE_LOCATIONS = {
   DALLAS: { country: "US", state: "TX", city: "Dallas", postalCode: "75201" },
-  LAGOS:  { country: "NG", city: "Lagos" },
+  LAGOS: { country: "NG", city: "Lagos" },
   LONDON: { country: "GB", city: "London", postalCode: "EC1A 1BB" },
 } as const;
 
@@ -56,20 +53,40 @@ export const SOVEREIGN_ENCLAVE_LOCATIONS = {
 // Stripe dashboard products.
 
 const TIER_PRICE_IDS: Record<string, { monthly: string; annual: string }> = {
-  essentials:   { monthly: process.env.STRIPE_PRICE_ESSENTIALS_MONTHLY   || "price_mock_essentials_m",   annual: process.env.STRIPE_PRICE_ESSENTIALS_ANNUAL   || "price_mock_essentials_a"   },
-  professional: { monthly: process.env.STRIPE_PRICE_PROFESSIONAL_MONTHLY || "price_mock_professional_m", annual: process.env.STRIPE_PRICE_PROFESSIONAL_ANNUAL || "price_mock_professional_a" },
-  business:     { monthly: process.env.STRIPE_PRICE_BUSINESS_MONTHLY     || "price_mock_business_m",     annual: process.env.STRIPE_PRICE_BUSINESS_ANNUAL     || "price_mock_business_a"     },
-  enterprise:   { monthly: process.env.STRIPE_PRICE_ENTERPRISE_MONTHLY   || "price_mock_enterprise_m",   annual: process.env.STRIPE_PRICE_ENTERPRISE_ANNUAL   || "price_mock_enterprise_a"   },
+  essentials: {
+    monthly: process.env.STRIPE_PRICE_ESSENTIALS_MONTHLY || "price_mock_essentials_m",
+    annual: process.env.STRIPE_PRICE_ESSENTIALS_ANNUAL || "price_mock_essentials_a",
+  },
+  professional: {
+    monthly: process.env.STRIPE_PRICE_PROFESSIONAL_MONTHLY || "price_mock_professional_m",
+    annual: process.env.STRIPE_PRICE_PROFESSIONAL_ANNUAL || "price_mock_professional_a",
+  },
+  business: {
+    monthly: process.env.STRIPE_PRICE_BUSINESS_MONTHLY || "price_mock_business_m",
+    annual: process.env.STRIPE_PRICE_BUSINESS_ANNUAL || "price_mock_business_a",
+  },
+  enterprise: {
+    monthly: process.env.STRIPE_PRICE_ENTERPRISE_MONTHLY || "price_mock_enterprise_m",
+    annual: process.env.STRIPE_PRICE_ENTERPRISE_ANNUAL || "price_mock_enterprise_a",
+  },
   // Blockchain track
-  protocol:     { monthly: process.env.STRIPE_PRICE_PROTOCOL_MONTHLY     || "price_mock_protocol_m",     annual: process.env.STRIPE_PRICE_PROTOCOL_ANNUAL     || "price_mock_protocol_a"     },
-  exchange:     { monthly: process.env.STRIPE_PRICE_EXCHANGE_MONTHLY     || "price_mock_exchange_m",     annual: process.env.STRIPE_PRICE_EXCHANGE_ANNUAL     || "price_mock_exchange_a"     },
-  global:       { monthly: process.env.STRIPE_PRICE_GLOBAL_MONTHLY       || "price_mock_global_m",       annual: process.env.STRIPE_PRICE_GLOBAL_ANNUAL       || "price_mock_global_a"       },
+  protocol: {
+    monthly: process.env.STRIPE_PRICE_PROTOCOL_MONTHLY || "price_mock_protocol_m",
+    annual: process.env.STRIPE_PRICE_PROTOCOL_ANNUAL || "price_mock_protocol_a",
+  },
+  exchange: {
+    monthly: process.env.STRIPE_PRICE_EXCHANGE_MONTHLY || "price_mock_exchange_m",
+    annual: process.env.STRIPE_PRICE_EXCHANGE_ANNUAL || "price_mock_exchange_a",
+  },
+  global: {
+    monthly: process.env.STRIPE_PRICE_GLOBAL_MONTHLY || "price_mock_global_m",
+    annual: process.env.STRIPE_PRICE_GLOBAL_ANNUAL || "price_mock_global_a",
+  },
 };
 
 // ─── StripeService ────────────────────────────────────────────────────────────
 
 export class StripeService {
-
   // ── Customer Management ──────────────────────────────────────────────────
 
   /**
@@ -108,7 +125,10 @@ export class StripeService {
           .set({ stripeCustomerId: mockId, updatedAt: new Date() })
           .where(eq(billingAccounts.id, account.id));
       }
-      logger.info("[Stripe] Simulated customer created", { orgProfileId: params.orgProfileId, mockId });
+      logger.info("[Stripe] Simulated customer created", {
+        orgProfileId: params.orgProfileId,
+        mockId,
+      });
       return mockId;
     }
 
@@ -127,7 +147,10 @@ export class StripeService {
         .where(eq(billingAccounts.id, account.id));
     }
 
-    logger.info("[Stripe] Customer created", { customerId: customer.id, orgProfileId: params.orgProfileId });
+    logger.info("[Stripe] Customer created", {
+      customerId: customer.id,
+      orgProfileId: params.orgProfileId,
+    });
     return customer.id;
   }
 
@@ -195,7 +218,10 @@ export class StripeService {
       })
       .where(eq(billingAccounts.orgProfileId, resolvedOrgId));
 
-    logger.info("[Stripe] Subscription created", { subscriptionId: subscription.id, tier: params.tier });
+    logger.info("[Stripe] Subscription created", {
+      subscriptionId: subscription.id,
+      tier: params.tier,
+    });
     return {
       subscriptionId: subscription.id,
       status: subscription.status,
@@ -223,7 +249,11 @@ export class StripeService {
   /**
    * Update subscription tier (upgrade / downgrade).
    */
-  static async updateSubscriptionTier(subscriptionId: string, tier: string, billingCycle: "monthly" | "annual"): Promise<void> {
+  static async updateSubscriptionTier(
+    subscriptionId: string,
+    tier: string,
+    billingCycle: "monthly" | "annual",
+  ): Promise<void> {
     const prices = TIER_PRICE_IDS[tier];
     if (!prices) throw new Error(`No Stripe price configured for tier: ${tier}`);
     const priceId = billingCycle === "annual" ? prices.annual : prices.monthly;
@@ -276,7 +306,7 @@ export class StripeService {
         updatedAt: new Date(),
       })
       .where(eq(invoices.orgProfileId, resolvedOrgId));
-}
+  }
 
   /**
    * Finalize and send a Stripe Invoice.
@@ -356,7 +386,9 @@ export class StripeService {
   /**
    * Create a SetupIntent for ACH bank account collection.
    */
-  static async createAchSetupIntent(customerId: string): Promise<{ clientSecret: string; setupIntentId: string }> {
+  static async createAchSetupIntent(
+    customerId: string,
+  ): Promise<{ clientSecret: string; setupIntentId: string }> {
     if (isStripeSimulated) {
       return {
         clientSecret: `seti_mock_${nanoid(12)}_secret_mock`,
@@ -378,7 +410,7 @@ export class StripeService {
    * Pre-flight Stripe Tax calculation for a Sovereign Enclave customer.
    */
   static async calculateTax(params: {
-    amount: number;          // in cents
+    amount: number; // in cents
     currency: string;
     location: keyof typeof SOVEREIGN_ENCLAVE_LOCATIONS;
     customerId?: string;
@@ -431,7 +463,9 @@ export class StripeService {
       return true;
     } catch (error: any) {
       if (error.code === "resource_missing" || error.message?.includes("not activated")) {
-        logger.error("[CRITICAL] Stripe Tax is NOT activated — global compliance tax will be degraded.");
+        logger.error(
+          "[CRITICAL] Stripe Tax is NOT activated — global compliance tax will be degraded.",
+        );
         return false;
       }
       return true;
@@ -483,7 +517,7 @@ export class StripeService {
     const link = await stripe.accountLinks.create({
       account: accountId,
       refresh_url: `${baseUrl}/partner/settings?stripe=retry`,
-      return_url:  `${baseUrl}/partner/dashboard?stripe=success`,
+      return_url: `${baseUrl}/partner/dashboard?stripe=success`,
       type: "account_onboarding",
     });
     return link.url;
@@ -516,7 +550,11 @@ export class StripeService {
       const mockId = `tr_mock_${nanoid(12)}`;
       await db
         .update(partnerCommissions)
-        .set({ status: "paid", paidAt: new Date(), description: `${commission.description || ""}\nStripe Mock Transfer: ${mockId}`.trim() })
+        .set({
+          status: "paid",
+          paidAt: new Date(),
+          description: `${commission.description || ""}\nStripe Mock Transfer: ${mockId}`.trim(),
+        })
         .where(eq(partnerCommissions.id, commissionId));
       logger.info("[Stripe] Simulated commission transfer", { commissionId, mockId });
       return { id: mockId };
@@ -533,7 +571,11 @@ export class StripeService {
 
     await db
       .update(partnerCommissions)
-      .set({ status: "paid", paidAt: new Date(), description: `${commission.description || ""}\nStripe Transfer: ${transfer.id}`.trim() })
+      .set({
+        status: "paid",
+        paidAt: new Date(),
+        description: `${commission.description || ""}\nStripe Transfer: ${transfer.id}`.trim(),
+      })
       .where(eq(partnerCommissions.id, commissionId));
 
     logger.info("[Stripe] Commission transferred", { commissionId, transferId: transfer.id });
@@ -611,7 +653,12 @@ export class StripeService {
         if (!orgProfileId) break;
         await db
           .update(invoices)
-          .set({ status: "paid", amountPaid: ((obj.amount_paid || 0) / 100).toFixed(2), amountDue: "0.00", updatedAt: new Date() })
+          .set({
+            status: "paid",
+            amountPaid: ((obj.amount_paid || 0) / 100).toFixed(2),
+            amountDue: "0.00",
+            updatedAt: new Date(),
+          })
           .where(eq(invoices.orgProfileId, orgProfileId));
         await db
           .update(billingAccounts)
@@ -619,7 +666,9 @@ export class StripeService {
           .where(eq(billingAccounts.orgProfileId, orgProfileId));
         const { partnerRevenueService } = await import("./PartnerRevenueService");
         await partnerRevenueService.recordRevenueEvent(orgProfileId, (obj.amount_paid || 0) / 100);
-        logger.info("[Stripe] Invoice paid — local records updated & partner revenue recorded", { orgProfileId });
+        logger.info("[Stripe] Invoice paid — local records updated & partner revenue recorded", {
+          orgProfileId,
+        });
         break;
       }
 

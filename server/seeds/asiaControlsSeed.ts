@@ -29,14 +29,14 @@ export async function seedAsiaControlsToComplianceControls() {
 
   // Combine all Asia controls with framework identification
   const allAsiaControls = [
-    ...HONG_KONG_SFC_CONTROLS.map(control => ({ ...control, frameworkName: "HK SFC" })),
-    ...HONG_KONG_PDPO_CONTROLS.map(control => ({ ...control, frameworkName: "Hong Kong PDPO" })),
-    ...JAPAN_FSA_CONTROLS.map(control => ({ ...control, frameworkName: "Japan FSA" })),
-    ...JAPAN_APPI_CONTROLS.map(control => ({ ...control, frameworkName: "Japan APPI" })),
+    ...HONG_KONG_SFC_CONTROLS.map((control) => ({ ...control, frameworkName: "HK SFC" })),
+    ...HONG_KONG_PDPO_CONTROLS.map((control) => ({ ...control, frameworkName: "Hong Kong PDPO" })),
+    ...JAPAN_FSA_CONTROLS.map((control) => ({ ...control, frameworkName: "Japan FSA" })),
+    ...JAPAN_APPI_CONTROLS.map((control) => ({ ...control, frameworkName: "Japan APPI" })),
   ];
 
   // Transform to compliance_controls table schema
-  const complianceControlRecords = allAsiaControls.map(control => ({
+  const complianceControlRecords = allAsiaControls.map((control) => ({
     controlId: control.id,
     name: control.name,
     description: control.description || null,
@@ -45,13 +45,20 @@ export async function seedAsiaControlsToComplianceControls() {
     domain: control.domain || null,
     framework: control.framework || control.frameworkName,
     regulatoryReference: null,
-    severity: control.priority === "critical" ? "critical" : control.priority === "high" ? "high" : "medium",
+    severity:
+      control.priority === "critical"
+        ? "critical"
+        : control.priority === "high"
+          ? "high"
+          : "medium",
     implementationStatus: "not_started",
     evidence: control.evidenceRequired ? JSON.stringify(control.evidenceRequired) : null,
-    notes: control.testingProcedure ? JSON.stringify({
-      testingProcedure: control.testingProcedure,
-      implementationGuidance: control.implementationGuidance,
-    }) : null,
+    notes: control.testingProcedure
+      ? JSON.stringify({
+          testingProcedure: control.testingProcedure,
+          implementationGuidance: control.implementationGuidance,
+        })
+      : null,
   }));
 
   // Insert controls into compliance_controls table in batches
@@ -61,7 +68,9 @@ export async function seedAsiaControlsToComplianceControls() {
     await db.insert(complianceControls).values(batch).onConflictDoNothing();
   }
 
-  logger.info(`  ✅ Seeded ${complianceControlRecords.length} Asia controls to compliance_controls table`);
+  logger.info(
+    `  ✅ Seeded ${complianceControlRecords.length} Asia controls to compliance_controls table`,
+  );
   logger.info(`    Hong Kong:`);
   logger.info(`      - SFC: ${ASIA_CONTROL_SUMMARY.hongKong.sfc} controls`);
   logger.info(`      - PDPO: ${ASIA_CONTROL_SUMMARY.hongKong.pdpo} controls`);

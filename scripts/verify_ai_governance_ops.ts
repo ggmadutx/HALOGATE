@@ -5,7 +5,7 @@ import { logger } from "../server/logger";
 
 /**
  * Verification script for AI Governance Reporting Pipeline
- * 
+ *
  * Usage: npx tsx scripts/verify_ai_governance_ops.ts
  */
 async function verify() {
@@ -23,12 +23,12 @@ async function verify() {
   try {
     // 2. Test PDF Generation (MILA)
     logger.info("Simulating MILA PDF generation...");
-    const milaPdf = await aiGovernanceExporterService.exportAiGovernancePdf(testOrg.id, 'mila');
+    const milaPdf = await aiGovernanceExporterService.exportAiGovernancePdf(testOrg.id, "mila");
     logger.info(`MILA PDF generated. Size: ${milaPdf.length} bytes`);
 
     // 3. Test PDF Generation (EU AI Act)
     logger.info("Simulating EU AI Act PDF generation...");
-    const euPdf = await aiGovernanceExporterService.exportAiGovernancePdf(testOrg.id, 'eu-ai-act');
+    const euPdf = await aiGovernanceExporterService.exportAiGovernancePdf(testOrg.id, "eu-ai-act");
     logger.info(`EU AI Act PDF generated. Size: ${euPdf.length} bytes`);
 
     // 4. Test Email Digest (Mocked or Real dependent on AWS_SES config)

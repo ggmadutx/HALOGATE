@@ -7,7 +7,7 @@ import { type CrossBorderSignal } from "@shared/schema/interconnect";
 
 /**
  * The Diplomat (Cross-Border Mapping Agent)
- * 
+ *
  * Role: Predictive Cross-Border Mapping.
  * Mission: Listen for compliance.cross_border_signal and calculate downstream impact.
  * This is Phase 5 of the HALOGATE Autonomous Fleet.
@@ -19,11 +19,14 @@ class DiplomatAgent {
 
   private initialize() {
     logger.info("[DiplomatAgent] Initializing Cross-Border Mapping Agent...");
-    
+
     // Subscribe to cross-border signals
-    crossPortalEventService.subscribe("compliance.cross_border_signal", async (signal: CrossBorderSignal) => {
-      await this.evaluateDownstreamImpact(signal);
-    });
+    crossPortalEventService.subscribe(
+      "compliance.cross_border_signal",
+      async (signal: CrossBorderSignal) => {
+        await this.evaluateDownstreamImpact(signal);
+      },
+    );
 
     logger.info("[DiplomatAgent] Subscribed to compliance.cross_border_signal");
   }
@@ -32,31 +35,42 @@ class DiplomatAgent {
    * Evaluates the downstream impact of a compliance update across jurisdictions
    */
   private async evaluateDownstreamImpact(signal: CrossBorderSignal) {
-    logger.info(`[DiplomatAgent] Evaluating impact for ${signal.sourceControlId} (${signal.sourceFramework}) for tenant ${signal.orgProfileId}`);
+    logger.info(
+      `[DiplomatAgent] Evaluating impact for ${signal.sourceControlId} (${signal.sourceFramework}) for tenant ${signal.orgProfileId}`,
+    );
 
     try {
       // Find all mappings where this control is a source
-      const mappings = await db.select()
+      const mappings = await db
+        .select()
         .from(crossFrameworkMappings)
         .where(
           and(
-            eq(crossFrameworkMappings.sourceFramework, signal.sourceFramework || ''),
+            eq(crossFrameworkMappings.sourceFramework, signal.sourceFramework || ""),
             eq(crossFrameworkMappings.sourceControlId, signal.sourceControlId),
-            eq(crossFrameworkMappings.isActive, true)
-          )
+            eq(crossFrameworkMappings.isActive, true),
+          ),
         );
 
       if (mappings.length === 0) {
-        logger.debug(`[DiplomatAgent] No direct cross-framework mappings found for ${signal.sourceControlId}`);
+        logger.debug(
+          `[DiplomatAgent] No direct cross-framework mappings found for ${signal.sourceControlId}`,
+        );
         return;
       }
 
-      logger.info(`[DiplomatAgent] Detected ${mappings.length} cross-framework impacts for tenant ${signal.orgProfileId}`);
+      logger.info(
+        `[DiplomatAgent] Detected ${mappings.length} cross-framework impacts for tenant ${signal.orgProfileId}`,
+      );
 
       for (const mapping of mappings) {
         // Calculate impact intensity based on mapping strength
-        const impactIntensity = mapping.mappingStrength === 'strong' ? 0.95 : 
-                               mapping.mappingStrength === 'moderate' ? 0.65 : 0.35;
+        const impactIntensity =
+          mapping.mappingStrength === "strong"
+            ? 0.95
+            : mapping.mappingStrength === "moderate"
+              ? 0.65
+              : 0.35;
 
         // Emit impact calculation event for Predictive Compliance Agent to pick up
         await crossPortalEventService.publishEvent("predictive.impact_calculation", {
@@ -71,11 +85,13 @@ class DiplomatAgent {
           severity: signal.severity,
           metadata: {
             mappingId: mapping.id,
-            origin: "DiplomatAgent"
-          }
+            origin: "DiplomatAgent",
+          },
         });
 
-        logger.info(`[DiplomatAgent] Calculated impact: ${signal.sourceControlId} -> ${mapping.targetControlId} [${mapping.mappingStrength}]`);
+        logger.info(
+          `[DiplomatAgent] Calculated impact: ${signal.sourceControlId} -> ${mapping.targetControlId} [${mapping.mappingStrength}]`,
+        );
       }
     } catch (error) {
       logger.error("[DiplomatAgent] Error evaluating cross-border impact:", error);
@@ -125,7 +141,7 @@ Software updates are governed by a strict PR approval workflow. Verified evidenc
       description,
       generatedAt: new Date().toISOString(),
       version: "2026.04.05-PRV",
-      classification: "Sovereign Proof"
+      classification: "Sovereign Proof",
     };
   }
 }

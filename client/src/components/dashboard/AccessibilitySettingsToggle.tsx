@@ -1,10 +1,5 @@
 import * as React from "react";
-import { 
-  Eye, 
-  Move, 
-  Settings2,
-  Check
-} from "lucide-react";
+import { Eye, Move, Settings2, Check } from "lucide-react";
 import { useAccessibility } from "@/hooks/useAccessibility";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,12 +13,8 @@ import {
 import { cn } from "@/lib/utils";
 
 export function AccessibilitySettingsToggle() {
-  const { 
-    reducedMotion, 
-    highContrast, 
-    toggleReducedMotion, 
-    toggleHighContrast 
-  } = useAccessibility();
+  const { reducedMotion, highContrast, toggleReducedMotion, toggleHighContrast } =
+    useAccessibility();
 
   return (
     <DropdownMenu>
@@ -43,8 +34,8 @@ export function AccessibilitySettingsToggle() {
           Inclusion Controls
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-white/10" />
-        
-        <DropdownMenuItem 
+
+        <DropdownMenuItem
           onClick={(e) => {
             e.preventDefault();
             toggleReducedMotion();
@@ -52,16 +43,20 @@ export function AccessibilitySettingsToggle() {
           className="flex items-center justify-between cursor-pointer group"
         >
           <div className="flex items-center gap-2">
-            <Move className={cn("h-4 w-4", reducedMotion ? "text-primary" : "text-muted-foreground")} />
+            <Move
+              className={cn("h-4 w-4", reducedMotion ? "text-primary" : "text-muted-foreground")}
+            />
             <div className="flex flex-col">
               <span className="text-sm font-medium">Reduced Motion</span>
-              <span className="text-[10px] text-muted-foreground leading-none">Limit animations & depth</span>
+              <span className="text-[10px] text-muted-foreground leading-none">
+                Limit animations & depth
+              </span>
             </div>
           </div>
           {reducedMotion && <Check className="h-4 w-4 text-primary" />}
         </DropdownMenuItem>
 
-        <DropdownMenuItem 
+        <DropdownMenuItem
           onClick={(e) => {
             e.preventDefault();
             toggleHighContrast();
@@ -69,10 +64,14 @@ export function AccessibilitySettingsToggle() {
           className="flex items-center justify-between cursor-pointer group mt-1"
         >
           <div className="flex items-center gap-2">
-            <Eye className={cn("h-4 w-4", highContrast ? "text-primary" : "text-muted-foreground")} />
+            <Eye
+              className={cn("h-4 w-4", highContrast ? "text-primary" : "text-muted-foreground")}
+            />
             <div className="flex flex-col">
               <span className="text-sm font-medium">High Contrast</span>
-              <span className="text-[10px] text-muted-foreground leading-none">Enhanced visibility</span>
+              <span className="text-[10px] text-muted-foreground leading-none">
+                Enhanced visibility
+              </span>
             </div>
           </div>
           {highContrast && <Check className="h-4 w-4 text-primary" />}

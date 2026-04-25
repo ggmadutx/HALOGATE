@@ -44,24 +44,48 @@ export default function ReadinessHub() {
       <Tabs value={tab} onValueChange={(v) => setTab(v as TabId)} className="w-full">
         <div className="px-4 sm:px-6">
           <TabsList data-testid="tabs-readiness">
-            <TabsTrigger value="gap-analysis" data-testid="tab-gap-analysis">Gap Analysis</TabsTrigger>
-            <TabsTrigger value="rcsa" data-testid="tab-rcsa">RCSA</TabsTrigger>
-            <TabsTrigger value="benchmarks" data-testid="tab-benchmarks">Benchmarks</TabsTrigger>
+            <TabsTrigger value="gap-analysis" data-testid="tab-gap-analysis">
+              Gap Analysis
+            </TabsTrigger>
+            <TabsTrigger value="rcsa" data-testid="tab-rcsa">
+              RCSA
+            </TabsTrigger>
+            <TabsTrigger value="benchmarks" data-testid="tab-benchmarks">
+              Benchmarks
+            </TabsTrigger>
           </TabsList>
         </div>
-        <TabsContent value="gap-analysis" forceMount={tab === "gap-analysis" ? true : undefined} hidden={tab !== "gap-analysis"}>
+        <TabsContent
+          value="gap-analysis"
+          forceMount={tab === "gap-analysis" ? true : undefined}
+          hidden={tab !== "gap-analysis"}
+        >
           {tab === "gap-analysis" && (
-            <Suspense fallback={fallback}><ControlGapAnalysis /></Suspense>
+            <Suspense fallback={fallback}>
+              <ControlGapAnalysis />
+            </Suspense>
           )}
         </TabsContent>
-        <TabsContent value="rcsa" forceMount={tab === "rcsa" ? true : undefined} hidden={tab !== "rcsa"}>
+        <TabsContent
+          value="rcsa"
+          forceMount={tab === "rcsa" ? true : undefined}
+          hidden={tab !== "rcsa"}
+        >
           {tab === "rcsa" && (
-            <Suspense fallback={fallback}><RCSAPage /></Suspense>
+            <Suspense fallback={fallback}>
+              <RCSAPage />
+            </Suspense>
           )}
         </TabsContent>
-        <TabsContent value="benchmarks" forceMount={tab === "benchmarks" ? true : undefined} hidden={tab !== "benchmarks"}>
+        <TabsContent
+          value="benchmarks"
+          forceMount={tab === "benchmarks" ? true : undefined}
+          hidden={tab !== "benchmarks"}
+        >
           {tab === "benchmarks" && (
-            <Suspense fallback={fallback}><Benchmarks /></Suspense>
+            <Suspense fallback={fallback}>
+              <Benchmarks />
+            </Suspense>
           )}
         </TabsContent>
       </Tabs>

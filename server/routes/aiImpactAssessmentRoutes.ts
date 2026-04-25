@@ -14,7 +14,11 @@ async function resolveAiActor(req: Request) {
   const sub = claims?.sub;
   if (!sub) return null;
   let dbUser: any = null;
-  try { dbUser = await (storage as any).getUser?.(sub); } catch {/* ignore */}
+  try {
+    dbUser = await (storage as any).getUser?.(sub);
+  } catch {
+    /* ignore */
+  }
   return {
     id: sub,
     role: dbUser?.role || claims.role,
@@ -37,7 +41,7 @@ export function registerAiImpactAssessmentRoutes(app: Express) {
 
       const assessments = await AiImpactAssessmentService.getAssessments(orgProfileId);
       res.json(assessments);
-    })
+    }),
   );
 
   /**
@@ -47,12 +51,20 @@ export function registerAiImpactAssessmentRoutes(app: Express) {
   app.post(
     "/api/privacy/ai-impact-assessments",
     isAuthenticated,
-    requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "ai_governance_officer", "privacy_officer"),
+    requireRole(
+      "admin",
+      "compliance_officer",
+      "dpo",
+      "privacy_manager",
+      "ai_governance_officer",
+      "privacy_officer",
+    ),
     validateBody(aiImpactAssessmentsInsertSchema),
     asyncHandler(async (req: Request, res: Response) => {
       const orgProfileId = await getSecureOrgProfileIdFromDb(req);
       const actor = await resolveAiActor(req);
-      if (!orgProfileId || !actor) return res.status(403).json({ error: "Organization context required" });
+      if (!orgProfileId || !actor)
+        return res.status(403).json({ error: "Organization context required" });
 
       const assessment = await AiImpactAssessmentService.createAssessment({
         ...req.body,
@@ -74,7 +86,7 @@ export function registerAiImpactAssessmentRoutes(app: Express) {
       });
 
       res.status(201).json(assessment);
-    })
+    }),
   );
 
   /**
@@ -89,12 +101,12 @@ export function registerAiImpactAssessmentRoutes(app: Express) {
 
       const assessment = await AiImpactAssessmentService.getAssessmentById(
         req.params.id,
-        orgProfileId
+        orgProfileId,
       );
       if (!assessment) return res.status(404).json({ error: "Assessment not found" });
 
       res.json(assessment);
-    })
+    }),
   );
 
   /**
@@ -103,19 +115,31 @@ export function registerAiImpactAssessmentRoutes(app: Express) {
   app.patch(
     "/api/privacy/ai-impact-assessments/:id",
     isAuthenticated,
-    requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "ai_governance_officer", "privacy_officer"),
+    requireRole(
+      "admin",
+      "compliance_officer",
+      "dpo",
+      "privacy_manager",
+      "ai_governance_officer",
+      "privacy_officer",
+    ),
     asyncHandler(async (req: Request, res: Response) => {
       const orgProfileId = await getSecureOrgProfileIdFromDb(req);
       const actor = await resolveAiActor(req);
-      if (!orgProfileId || !actor) return res.status(403).json({ error: "Organization context required" });
+      if (!orgProfileId || !actor)
+        return res.status(403).json({ error: "Organization context required" });
 
-      const existing = await AiImpactAssessmentService.getAssessmentById(req.params.id, orgProfileId);
+      const existing = await AiImpactAssessmentService.getAssessmentById(
+        req.params.id,
+        orgProfileId,
+      );
       if (!existing) return res.status(404).json({ error: "Assessment not found" });
 
       const updateData: any = { ...req.body };
       const fromStatus = (existing as any).status;
       const targetStatus = updateData.status;
-      const isApprovalTransition = targetStatus === "approved" || targetStatus === "approved_with_conditions";
+      const isApprovalTransition =
+        targetStatus === "approved" || targetStatus === "approved_with_conditions";
       const isRejectionTransition = targetStatus === "rejected";
       const isStatusChange = !!targetStatus && targetStatus !== fromStatus;
 
@@ -134,14 +158,25 @@ export function registerAiImpactAssessmentRoutes(app: Express) {
             user: actor,
             toStatus: targetStatus,
           });
-          const patch = AssessmentWorkflowService.buildApprovalPatch(actor, integrityHash!, targetStatus);
+          const patch = AssessmentWorkflowService.buildApprovalPatch(
+            actor,
+            integrityHash!,
+            targetStatus,
+          );
           Object.assign(updateData, patch);
         } catch (gateErr: any) {
-          return res.status(gateErr.statusCode || 403).json({ error: gateErr.message, code: gateErr.code });
+          return res
+            .status(gateErr.statusCode || 403)
+            .json({ error: gateErr.message, code: gateErr.code });
         }
       } else if (isRejectionTransition) {
         if ((existing as any).createdBy === actor.id || (existing as any).assessedBy === actor.id) {
-          return res.status(403).json({ error: "Creator/assessor cannot reject own assessment", code: "SEGREGATION_OF_DUTIES" });
+          return res
+            .status(403)
+            .json({
+              error: "Creator/assessor cannot reject own assessment",
+              code: "SEGREGATION_OF_DUTIES",
+            });
         }
         const reason = updateData.rejectionReason || updateData.reason;
         if (!reason || String(reason).trim().length < 5) {
@@ -152,7 +187,7 @@ export function registerAiImpactAssessmentRoutes(app: Express) {
       const updated = await AiImpactAssessmentService.updateAssessment(
         req.params.id,
         orgProfileId,
-        updateData
+        updateData,
       );
       if (!updated) return res.status(404).json({ error: "Assessment not found" });
 
@@ -170,7 +205,7 @@ export function registerAiImpactAssessmentRoutes(app: Express) {
       }
 
       res.json(updated);
-    })
+    }),
   );
 
   /**
@@ -179,12 +214,22 @@ export function registerAiImpactAssessmentRoutes(app: Express) {
   app.delete(
     "/api/privacy/ai-impact-assessments/:id",
     isAuthenticated,
-    requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "ai_governance_officer", "privacy_officer"),
+    requireRole(
+      "admin",
+      "compliance_officer",
+      "dpo",
+      "privacy_manager",
+      "ai_governance_officer",
+      "privacy_officer",
+    ),
     asyncHandler(async (req: Request, res: Response) => {
       const orgProfileId = await getSecureOrgProfileIdFromDb(req);
       if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
 
-      const existing = await AiImpactAssessmentService.getAssessmentById(req.params.id, orgProfileId);
+      const existing = await AiImpactAssessmentService.getAssessmentById(
+        req.params.id,
+        orgProfileId,
+      );
       if (!existing) return res.status(404).json({ error: "Assessment not found" });
       if ((existing as any).lockedAt) {
         return res.status(409).json({
@@ -193,10 +238,7 @@ export function registerAiImpactAssessmentRoutes(app: Express) {
         });
       }
 
-      const deleted = await AiImpactAssessmentService.deleteAssessment(
-        req.params.id,
-        orgProfileId
-      );
+      const deleted = await AiImpactAssessmentService.deleteAssessment(req.params.id, orgProfileId);
       if (!deleted) return res.status(404).json({ error: "Assessment not found" });
 
       await logAuditEvent(
@@ -204,11 +246,11 @@ export function registerAiImpactAssessmentRoutes(app: Express) {
         "DELETE",
         "ai_impact_assessment",
         req.params.id,
-        `Deleted AI impact assessment: ${req.params.id}`
+        `Deleted AI impact assessment: ${req.params.id}`,
       );
 
       res.json({ success: true });
-    })
+    }),
   );
 
   /**
@@ -225,7 +267,7 @@ export function registerAiImpactAssessmentRoutes(app: Express) {
 
       const assessment = await AiImpactAssessmentService.performGriotAnalysis(
         req.params.id,
-        orgProfileId
+        orgProfileId,
       );
 
       await logAuditEvent(
@@ -233,10 +275,10 @@ export function registerAiImpactAssessmentRoutes(app: Express) {
         "ANALYZE",
         "ai_impact_assessment",
         assessment.id,
-        `Performed Griot Analysis on AI assessment: ${assessment.name}`
+        `Performed Griot Analysis on AI assessment: ${assessment.name}`,
       );
 
       res.json(assessment);
-    })
+    }),
   );
 }

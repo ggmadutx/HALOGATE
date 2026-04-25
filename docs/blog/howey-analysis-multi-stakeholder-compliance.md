@@ -7,7 +7,7 @@
 
 ---
 
-In 1946, the Supreme Court decided *SEC v. W.J. Howey Co.*, a case about Florida orange groves. Eighty years later, that decision determines whether your blockchain project is selling securities or utility tokens. The stakes couldn't be higher: get it wrong, and you face SEC enforcement, investor lawsuits, and potential criminal liability.
+In 1946, the Supreme Court decided _SEC v. W.J. Howey Co._, a case about Florida orange groves. Eighty years later, that decision determines whether your blockchain project is selling securities or utility tokens. The stakes couldn't be higher: get it wrong, and you face SEC enforcement, investor lawsuits, and potential criminal liability.
 
 But here's what most token projects miss: **Howey analysis isn't just a legal exercise.** Successful token classification requires coordinated effort across legal, executive, compliance, audit, and technology teams. This post explains why—and how to get it right.
 
@@ -32,12 +32,12 @@ Every token sale, every DeFi protocol, and every NFT project must contend with H
 
 The consequences of misclassification:
 
-| Classification | Requirements | Consequences of Error |
-|----------------|--------------|----------------------|
-| **Security** | SEC registration or exemption, broker-dealer requirements, investor accreditation | Rescission offers, disgorgement, civil penalties, potential criminal charges |
-| **Utility token** | Depends on jurisdiction (MiCA in EU, state law in US) | If actually a security: all of the above |
-| **Commodity** | CFTC jurisdiction for derivatives | If actually a security: SEC enforcement |
-| **Currency/Payment** | FinCEN, state MTL, potentially Fed | If actually a security: SEC enforcement |
+| Classification       | Requirements                                                                      | Consequences of Error                                                        |
+| -------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| **Security**         | SEC registration or exemption, broker-dealer requirements, investor accreditation | Rescission offers, disgorgement, civil penalties, potential criminal charges |
+| **Utility token**    | Depends on jurisdiction (MiCA in EU, state law in US)                             | If actually a security: all of the above                                     |
+| **Commodity**        | CFTC jurisdiction for derivatives                                                 | If actually a security: SEC enforcement                                      |
+| **Currency/Payment** | FinCEN, state MTL, potentially Fed                                                | If actually a security: SEC enforcement                                      |
 
 ### The "Sufficient Decentralization" Defense
 
@@ -52,6 +52,7 @@ This has led to the concept of "progressive decentralization"—launching with c
 ## Part II: Why Howey Analysis Fails as a Legal-Only Exercise
 
 Most token projects approach Howey like this:
+
 1. Build the product
 2. Design the tokenomics
 3. Ask lawyers: "Is this a security?"
@@ -61,7 +62,7 @@ This approach fails because **by the time you ask the question, the facts are al
 
 ### The Real Problem: Evidence Creation
 
-Howey analysis isn't about what you *intend*. It's about what a court or regulator would *find* based on the evidence. That evidence is created by:
+Howey analysis isn't about what you _intend_. It's about what a court or regulator would _find_ based on the evidence. That evidence is created by:
 
 - **Marketing** (expectation of profits)
 - **Technical architecture** (common enterprise, decentralization)
@@ -73,12 +74,12 @@ By the time legal reviews the project, the evidence already exists—in Discord 
 
 ### What Actually Determines Classification
 
-| Howey Prong | Who Creates the Evidence |
-|-------------|-------------------------|
-| Investment of money | Sales team, finance, marketing |
-| Common enterprise | Technology team (smart contract design, treasury) |
-| Expectation of profits | Marketing, communications, white paper authors |
-| Efforts of others | Everyone—team size, public commitments, roadmaps |
+| Howey Prong            | Who Creates the Evidence                          |
+| ---------------------- | ------------------------------------------------- |
+| Investment of money    | Sales team, finance, marketing                    |
+| Common enterprise      | Technology team (smart contract design, treasury) |
+| Expectation of profits | Marketing, communications, white paper authors    |
+| Efforts of others      | Everyone—team size, public commitments, roadmaps  |
 
 **The takeaway**: Token classification is a company-wide effort, not a legal opinion request.
 
@@ -123,14 +124,15 @@ Successful regulatory outcomes require coordinated effort across five key functi
 
 **Role**: Set the tone, allocate resources, own accountability.
 
-| Responsibility | Why It Matters for Howey |
-|----------------|-------------------------|
-| Compliance culture | Prevents "move fast and break things" mentality that creates bad evidence |
-| Resource allocation | Ensures compliance isn't an afterthought |
-| Strategic decisions | Token design, go-to-market timing, jurisdiction selection |
-| Personal accountability | Directors/officers can face personal liability for securities violations |
+| Responsibility          | Why It Matters for Howey                                                  |
+| ----------------------- | ------------------------------------------------------------------------- |
+| Compliance culture      | Prevents "move fast and break things" mentality that creates bad evidence |
+| Resource allocation     | Ensures compliance isn't an afterthought                                  |
+| Strategic decisions     | Token design, go-to-market timing, jurisdiction selection                 |
+| Personal accountability | Directors/officers can face personal liability for securities violations  |
 
 **Key questions executives must answer**:
+
 - Are we willing to delay launch for proper classification analysis?
 - Do we have budget for ongoing compliance, not just launch?
 - Who is accountable if we get classification wrong?
@@ -139,14 +141,15 @@ Successful regulatory outcomes require coordinated effort across five key functi
 
 **Role**: Interpret regulations, provide opinions, represent before regulators.
 
-| Responsibility | Why It Matters for Howey |
-|----------------|-------------------------|
-| Howey analysis | The formal legal assessment |
-| Opinion letters | Defensible documentation of classification rationale |
-| Regulatory strategy | When and how to engage SEC, state regulators |
-| Litigation defense | If classification is challenged |
+| Responsibility      | Why It Matters for Howey                             |
+| ------------------- | ---------------------------------------------------- |
+| Howey analysis      | The formal legal assessment                          |
+| Opinion letters     | Defensible documentation of classification rationale |
+| Regulatory strategy | When and how to engage SEC, state regulators         |
+| Litigation defense  | If classification is challenged                      |
 
 **Key questions legal must answer**:
+
 - Based on current design and evidence, how would a court analyze each Howey prong?
 - What design changes would strengthen our non-security position?
 - What statements/actions should marketing and comms avoid?
@@ -158,14 +161,15 @@ Successful regulatory outcomes require coordinated effort across five key functi
 
 **Role**: Operationalize requirements, monitor ongoing adherence, bridge legal and operations.
 
-| Responsibility | Why It Matters for Howey |
-|----------------|-------------------------|
-| Policy implementation | Translates legal advice into operational procedures |
-| Training | Ensures all teams understand classification implications |
-| Monitoring | Catches drift before it creates legal problems |
-| Evidence management | Documents compliance posture for audit/defense |
+| Responsibility        | Why It Matters for Howey                                 |
+| --------------------- | -------------------------------------------------------- |
+| Policy implementation | Translates legal advice into operational procedures      |
+| Training              | Ensures all teams understand classification implications |
+| Monitoring            | Catches drift before it creates legal problems           |
+| Evidence management   | Documents compliance posture for audit/defense           |
 
 **Key questions compliance must answer**:
+
 - Are all teams trained on what they can and cannot say about the token?
 - Do we have monitoring for social media, Discord, and community communications?
 - Are we tracking decentralization metrics if that's our strategy?
@@ -177,14 +181,15 @@ Successful regulatory outcomes require coordinated effort across five key functi
 
 **Role**: Verify controls work, provide independent assurance, prepare for regulator scrutiny.
 
-| Responsibility | Why It Matters for Howey |
-|----------------|-------------------------|
-| Control testing | Do policies actually prevent problematic statements? |
-| Evidence verification | Is our classification support defensible? |
-| Gap identification | Where are we exposed? |
-| Third-party validation | Independent verification for regulators/investors |
+| Responsibility         | Why It Matters for Howey                             |
+| ---------------------- | ---------------------------------------------------- |
+| Control testing        | Do policies actually prevent problematic statements? |
+| Evidence verification  | Is our classification support defensible?            |
+| Gap identification     | Where are we exposed?                                |
+| Third-party validation | Independent verification for regulators/investors    |
 
 **Key questions audit must answer**:
+
 - Can we prove our token design matches our classification claim?
 - Are our decentralization metrics independently verifiable?
 - Would our evidence withstand SEC scrutiny?
@@ -196,14 +201,15 @@ Successful regulatory outcomes require coordinated effort across five key functi
 
 **Role**: Build compliant systems, create evidence through code, enable monitoring.
 
-| Responsibility | Why It Matters for Howey |
-|----------------|-------------------------|
+| Responsibility        | Why It Matters for Howey                                              |
+| --------------------- | --------------------------------------------------------------------- |
 | Smart contract design | Technical architecture determines common enterprise, decentralization |
-| On-chain evidence | Immutable record of governance, treasury management |
-| Compliance tooling | Systems for monitoring, reporting, evidence collection |
-| Security controls | Prevents unauthorized changes that could affect classification |
+| On-chain evidence     | Immutable record of governance, treasury management                   |
+| Compliance tooling    | Systems for monitoring, reporting, evidence collection                |
+| Security controls     | Prevents unauthorized changes that could affect classification        |
 
 **Key questions technology must answer**:
+
 - Does our smart contract architecture support our classification claim?
 - Can we prove decentralization metrics on-chain?
 - Are governance mechanisms transparent and auditable?
@@ -268,29 +274,32 @@ Successful regulatory outcomes require coordinated effort across five key functi
 
 ### What Goes Wrong Without Coordination
 
-| Missing Function | Consequence |
-|------------------|-------------|
-| **No executive buy-in** | Compliance is underfunded, teams cut corners, executives unaware of personal liability |
-| **No legal involvement** | Classification is guesswork, no defensible opinion, no regulatory strategy |
-| **No compliance** | Legal advice never implemented, training gaps, monitoring blind spots |
-| **No audit** | Can't prove compliance, evidence is disorganized, gaps undiscovered |
-| **No technology alignment** | Code contradicts legal position, no on-chain evidence, centralization persists |
+| Missing Function            | Consequence                                                                            |
+| --------------------------- | -------------------------------------------------------------------------------------- |
+| **No executive buy-in**     | Compliance is underfunded, teams cut corners, executives unaware of personal liability |
+| **No legal involvement**    | Classification is guesswork, no defensible opinion, no regulatory strategy             |
+| **No compliance**           | Legal advice never implemented, training gaps, monitoring blind spots                  |
+| **No audit**                | Can't prove compliance, evidence is disorganized, gaps undiscovered                    |
+| **No technology alignment** | Code contradicts legal position, no on-chain evidence, centralization persists         |
 
 ### Real-World Failures
 
 **Case study: Marketing before legal review**
+
 - Team launched Discord and started building community
 - Marketing emphasized token's "investment potential" and "returns"
 - Legal reviewed six months later—too late to walk back public statements
 - Result: Clear Howey prong three (expectation of profits) established by company's own marketing
 
 **Case study: Decentralization without proof**
+
 - Legal opinion claimed "sufficient decentralization"
 - But technology team never implemented governance
 - Treasury remained under team control
 - Result: Legal opinion worthless because facts contradicted it
 
 **Case study: Audit gap**
+
 - Company claimed utility token classification
 - Never tested whether users actually used token for utility vs. speculation
 - SEC inquiry revealed 90%+ of token activity was trading, not utility
@@ -303,6 +312,7 @@ Successful regulatory outcomes require coordinated effort across five key functi
 ### Step 1: Establish Governance
 
 Create a **Regulatory Oversight Committee** with representatives from all five functions:
+
 - Executive sponsor (C-level accountability)
 - Legal counsel (internal or external)
 - Chief Compliance Officer or equivalent
@@ -315,17 +325,17 @@ Meeting cadence: Monthly minimum, weekly during launch/significant changes.
 
 Use a RACI matrix for key activities:
 
-| Activity | Executive | Legal | Compliance | Audit | Technology |
-|----------|-----------|-------|------------|-------|------------|
-| Token design decisions | A | C | C | I | R |
-| Howey analysis | I | R | C | C | I |
-| Marketing review | A | C | R | I | I |
-| Smart contract architecture | A | C | I | I | R |
-| Compliance monitoring | A | I | R | C | C |
-| Evidence collection | A | I | C | R | C |
-| Regulator response | A | R | C | I | I |
+| Activity                    | Executive | Legal | Compliance | Audit | Technology |
+| --------------------------- | --------- | ----- | ---------- | ----- | ---------- |
+| Token design decisions      | A         | C     | C          | I     | R          |
+| Howey analysis              | I         | R     | C          | C     | I          |
+| Marketing review            | A         | C     | R          | I     | I          |
+| Smart contract architecture | A         | C     | I          | I     | R          |
+| Compliance monitoring       | A         | I     | R          | C     | C          |
+| Evidence collection         | A         | I     | C          | R     | C          |
+| Regulator response          | A         | R     | C          | I     | I          |
 
-*R = Responsible, A = Accountable, C = Consulted, I = Informed*
+_R = Responsible, A = Accountable, C = Consulted, I = Informed_
 
 ### Step 3: Create Communication Channels
 
@@ -337,6 +347,7 @@ Use a RACI matrix for key activities:
 ### Step 4: Implement Tooling
 
 Compliance technology should enable:
+
 - Centralized evidence repository (not scattered across Google Drive)
 - Automated monitoring for communications (Discord, Twitter, blog)
 - Decentralization metrics dashboards
@@ -346,6 +357,7 @@ Compliance technology should enable:
 ### Step 5: Document Everything
 
 Create and maintain:
+
 - Token classification memo (Legal, reviewed by all)
 - Evidence inventory (Compliance, verified by Audit)
 - Communications guidelines (Compliance, approved by Legal)
@@ -385,4 +397,4 @@ Ready to build a defensible compliance posture? [Contact us](#).
 
 ---
 
-*Disclaimer: This blog post is for informational purposes only and does not constitute legal advice. Consult qualified legal counsel for advice specific to your situation.*
+_Disclaimer: This blog post is for informational purposes only and does not constitute legal advice. Consult qualified legal counsel for advice specific to your situation._

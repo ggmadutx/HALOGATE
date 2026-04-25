@@ -9,10 +9,10 @@ async function verifyApproval() {
   const reviewerId = "dev-admin-1";
 
   console.log(`[VERIFY] Triggering Sovereign Approval for: ${targetId}`);
-  
+
   try {
     const result = await regulatoryIngestionService.approveRegulation(targetId, reviewerId);
-    
+
     if (!result) {
       console.error("[ERROR] Approval failed. Record not found or transition invalid.");
       process.exit(1);

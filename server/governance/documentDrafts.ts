@@ -7,7 +7,6 @@
  */
 
 export const DOCUMENT_DRAFTS: Record<string, string> = {
-
   // ─────────────────────────────────────────────────────────────
   // MONTHLY RECORDS
   // ─────────────────────────────────────────────────────────────
@@ -4581,5 +4580,4 @@ I, the undersigned, attest that all data subject rights listed above are impleme
 **Date:** [DD Month YYYY]
 **Next Review Due:** [Next Review Date]
 `,
-
 };

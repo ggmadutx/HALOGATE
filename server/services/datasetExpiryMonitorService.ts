@@ -20,11 +20,11 @@
  * - Proactive risk management
  */
 
-import { db } from '../db';
-import { datasetTracking } from '@shared/schema';
-import { and, eq, gte, lte, isNull } from 'drizzle-orm';
-import { logger } from '../logger';
-import { sendEmail } from './emailService';
+import { db } from "../db";
+import { datasetTracking } from "@shared/schema";
+import { and, eq, gte, lte, isNull } from "drizzle-orm";
+import { logger } from "../logger";
+import { sendEmail } from "./emailService";
 
 export interface DatasetExpiryAlert {
   id: string;
@@ -53,7 +53,7 @@ export class DatasetExpiryMonitorService {
    * Check for datasets expiring in exactly 30 days and send notifications
    */
   static async checkDatasetExpiry(): Promise<DatasetExpiryResult> {
-    logger.info('[DatasetExpiry] Starting dataset expiry check (30-day advance notice)...');
+    logger.info("[DatasetExpiry] Starting dataset expiry check (30-day advance notice)...");
 
     const now = new Date();
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -82,14 +82,16 @@ export class DatasetExpiryMonitorService {
         .from(datasetTracking)
         .where(
           and(
-            eq(datasetTracking.status, 'active'),
+            eq(datasetTracking.status, "active"),
             gte(datasetTracking.expirationDate, targetDate),
             lte(datasetTracking.expirationDate, targetDateEnd),
-            isNull(datasetTracking.notificationSentAt)
-          )
+            isNull(datasetTracking.notificationSentAt),
+          ),
         );
 
-      logger.info(`[DatasetExpiry] Found ${expiringDatasets.length} dataset(s) expiring in 30 days`);
+      logger.info(
+        `[DatasetExpiry] Found ${expiringDatasets.length} dataset(s) expiring in 30 days`,
+      );
 
       result.summary.totalExpiringSoon = expiringDatasets.length;
 
@@ -97,7 +99,7 @@ export class DatasetExpiryMonitorService {
       for (const dataset of expiringDatasets) {
         try {
           const daysUntilExpiry = Math.ceil(
-            (dataset.expirationDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+            (dataset.expirationDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24),
           );
 
           // Send email notification via AWS SES
@@ -116,12 +118,12 @@ export class DatasetExpiryMonitorService {
             result.summary.notificationsSent++;
 
             logger.info(
-              `[DatasetExpiry] Notification sent: ${dataset.datasetName} (${dataset.datasetId}) to ${dataset.ownerEmail}`
+              `[DatasetExpiry] Notification sent: ${dataset.datasetName} (${dataset.datasetId}) to ${dataset.ownerEmail}`,
             );
           } else {
             result.summary.notificationsFailed++;
             logger.warn(
-              `[DatasetExpiry] Failed to send notification for dataset: ${dataset.datasetId}`
+              `[DatasetExpiry] Failed to send notification for dataset: ${dataset.datasetId}`,
             );
           }
 
@@ -143,12 +145,12 @@ export class DatasetExpiryMonitorService {
       }
 
       logger.info(
-        `[DatasetExpiry] Check completed: ${result.summary.notificationsSent} notifications sent, ${result.summary.notificationsFailed} failed`
+        `[DatasetExpiry] Check completed: ${result.summary.notificationsSent} notifications sent, ${result.summary.notificationsFailed} failed`,
       );
 
       return result;
     } catch (error) {
-      logger.error('[DatasetExpiry] Dataset expiry check failed:', error);
+      logger.error("[DatasetExpiry] Dataset expiry check failed:", error);
       throw error;
     }
   }
@@ -156,14 +158,16 @@ export class DatasetExpiryMonitorService {
   /**
    * Send expiry notification email to dataset owner
    */
-  private static async sendExpiryNotification(dataset: typeof datasetTracking.$inferSelect): Promise<boolean> {
+  private static async sendExpiryNotification(
+    dataset: typeof datasetTracking.$inferSelect,
+  ): Promise<boolean> {
     try {
       const subject = `Action Required: ${dataset.datasetName} expires in 30 days`;
 
-      const expirationDateFormatted = dataset.expirationDate.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
+      const expirationDateFormatted = dataset.expirationDate.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
       });
 
       const body = `
@@ -188,7 +192,7 @@ export class DatasetExpiryMonitorService {
       <h1>⏰ Dataset Expiration Alert</h1>
     </div>
     <div class="content">
-      <p>Hello ${dataset.ownerName || 'there'},</p>
+      <p>Hello ${dataset.ownerName || "there"},</p>
 
       <div class="alert-box">
         <strong>⚠️ Important Notice:</strong> One of your datasets is approaching its expiration date.
@@ -197,7 +201,7 @@ export class DatasetExpiryMonitorService {
       <div class="dataset-info">
         <p><strong>Dataset Name:</strong> ${dataset.datasetName}</p>
         <p><strong>Dataset ID:</strong> ${dataset.datasetId}</p>
-        ${dataset.datasetType ? `<p><strong>Type:</strong> ${dataset.datasetType}</p>` : ''}
+        ${dataset.datasetType ? `<p><strong>Type:</strong> ${dataset.datasetType}</p>` : ""}
         <p><strong>Expiration Date:</strong> ${expirationDateFormatted}</p>
         <p><strong>Days Remaining:</strong> 30 days</p>
       </div>
@@ -213,7 +217,7 @@ export class DatasetExpiryMonitorService {
       <p>Taking action now will help ensure continuous compliance and avoid any service disruptions.</p>
 
       <p style="text-align: center;">
-        <a href="${process.env.APP_URL || 'https://halogate.com'}/dashboard" class="cta-button">
+        <a href="${process.env.APP_URL || "https://halogate.com"}/dashboard" class="cta-button">
           Go to Dashboard
         </a>
       </p>
@@ -264,7 +268,7 @@ export class DatasetExpiryMonitorService {
       notificationSent: boolean;
     }[];
   }> {
-    logger.info('[DatasetExpiry] Generating dataset expiry compliance report...');
+    logger.info("[DatasetExpiry] Generating dataset expiry compliance report...");
 
     const now = new Date();
     const thirtyDaysFromNow = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
@@ -275,7 +279,7 @@ export class DatasetExpiryMonitorService {
       const activeDatasets = await db
         .select()
         .from(datasetTracking)
-        .where(eq(datasetTracking.status, 'active'));
+        .where(eq(datasetTracking.status, "active"));
 
       const report = {
         timestamp: now.toISOString(),
@@ -292,18 +296,18 @@ export class DatasetExpiryMonitorService {
       for (const dataset of activeDatasets) {
         const expirationDate = dataset.expirationDate;
         const daysUntilExpiry = Math.ceil(
-          (expirationDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+          (expirationDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24),
         );
 
-        let status = 'current';
+        let status = "current";
         if (expirationDate <= now) {
-          status = 'expired';
+          status = "expired";
           report.summary.alreadyExpired++;
         } else if (expirationDate <= sevenDaysFromNow) {
-          status = 'expiring_critical';
+          status = "expiring_critical";
           report.summary.expiringWithin7Days++;
         } else if (expirationDate <= thirtyDaysFromNow) {
-          status = 'expiring_soon';
+          status = "expiring_soon";
           report.summary.expiringWithin30Days++;
         }
 
@@ -320,11 +324,11 @@ export class DatasetExpiryMonitorService {
         });
       }
 
-      logger.info('[DatasetExpiry] Compliance report generated:', report.summary);
+      logger.info("[DatasetExpiry] Compliance report generated:", report.summary);
 
       return report;
     } catch (error) {
-      logger.error('[DatasetExpiry] Failed to generate compliance report:', error);
+      logger.error("[DatasetExpiry] Failed to generate compliance report:", error);
       throw error;
     }
   }
@@ -345,7 +349,7 @@ export class DatasetExpiryMonitorService {
 
       const now = new Date();
       const daysUntilExpiry = Math.ceil(
-        (dataset.expirationDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+        (dataset.expirationDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24),
       );
 
       return {

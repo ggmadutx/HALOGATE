@@ -1,6 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "./use-auth";
-import type { PriorityAction, FrameworkScore, AIRecommendation } from "@/components/compliance/ComplianceHealthPanel";
+import type {
+  PriorityAction,
+  FrameworkScore,
+  AIRecommendation,
+} from "@/components/compliance/ComplianceHealthPanel";
 import type { FeatureStats } from "@/components/public/EnhancedFeatureTile";
 
 /**
@@ -95,13 +99,15 @@ export function useUserProfile() {
   const { user, isLoading } = useAuth();
 
   return {
-    user: user ? {
-      name: `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email,
-      role: user.role,
-      industry: user.orgProfile?.industry || "general",
-      frameworks: user.orgProfile?.regulationsToComply || [],
-      isNewUser: false, // Could be determined by checking account age
-    } : null,
+    user: user
+      ? {
+          name: `${user.firstName || ""} ${user.lastName || ""}`.trim() || user.email,
+          role: user.role,
+          industry: user.orgProfile?.industry || "general",
+          frameworks: user.orgProfile?.regulationsToComply || [],
+          isNewUser: false, // Could be determined by checking account age
+        }
+      : null,
     isLoading,
     error: null,
   };
@@ -112,7 +118,7 @@ export function useUserProfile() {
  */
 export interface FocusMetricData {
   count: number;
-  trend?: 'up' | 'down' | 'stable';
+  trend?: "up" | "down" | "stable";
 }
 
 /**

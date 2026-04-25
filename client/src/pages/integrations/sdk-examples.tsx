@@ -15,16 +15,16 @@ import {
   Zap,
   CheckCircle,
   Code,
-  Terminal
+  Terminal,
 } from "lucide-react";
 import { SiJavascript, SiPython } from "react-icons/si";
 
-function CodeBlock({ 
-  code, 
+function CodeBlock({
+  code,
   title,
-  language = "javascript"
-}: { 
-  code: string; 
+  language = "javascript",
+}: {
+  code: string;
   title?: string;
   language?: string;
 }) {
@@ -34,15 +34,13 @@ function CodeBlock({
     navigator.clipboard.writeText(code);
     toast({
       title: "Copied to clipboard",
-      description: "Code snippet copied successfully"
+      description: "Code snippet copied successfully",
     });
   };
 
   return (
     <div className="relative group">
-      {title && (
-        <div className="text-xs text-muted-foreground mb-1 font-medium">{title}</div>
-      )}
+      {title && <div className="text-xs text-muted-foreground mb-1 font-medium">{title}</div>}
       <div className="relative">
         <pre className="bg-muted/50 p-4 rounded-lg overflow-x-auto text-sm font-mono border">
           <code>{code}</code>
@@ -52,7 +50,7 @@ function CodeBlock({
           size="icon"
           className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
           onClick={handleCopy}
-          data-testid={`button-copy-${title?.toLowerCase().replace(/\s+/g, '-') || 'code'}`}
+          data-testid={`button-copy-${title?.toLowerCase().replace(/\s+/g, "-") || "code"}`}
           aria-label="Copy"
         >
           <Copy className="w-4 h-4" />
@@ -62,13 +60,13 @@ function CodeBlock({
   );
 }
 
-function ExampleSection({ 
-  title, 
-  description, 
-  children 
-}: { 
-  title: string; 
-  description: string; 
+function ExampleSection({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
   children: React.ReactNode;
 }) {
   return (
@@ -305,7 +303,7 @@ try {
   } else {
     console.error('API Error:', error.message);
   }
-}`
+}`,
 };
 
 const PYTHON_EXAMPLES = {
@@ -538,7 +536,7 @@ except HalogateApiError as e:
     elif e.status_code == 429:
         print('Rate limited, retry later')
     else:
-        print(f'API Error: {e}')`
+        print(f'API Error: {e}')`,
 };
 
 const CURL_EXAMPLES = {
@@ -657,13 +655,17 @@ case $status in
   *)
     echo "Error $status: $body"
     ;;
-esac`
+esac`,
 };
 
-function LanguageExamples({ language }: { language: 'javascript' | 'python' | 'curl' }) {
-  const examples = language === 'javascript' ? JS_EXAMPLES : 
-                   language === 'python' ? PYTHON_EXAMPLES : CURL_EXAMPLES;
-  
+function LanguageExamples({ language }: { language: "javascript" | "python" | "curl" }) {
+  const examples =
+    language === "javascript"
+      ? JS_EXAMPLES
+      : language === "python"
+        ? PYTHON_EXAMPLES
+        : CURL_EXAMPLES;
+
   return (
     <div className="space-y-8">
       <ExampleSection
@@ -673,10 +675,7 @@ function LanguageExamples({ language }: { language: 'javascript' | 'python' | 'c
         <CodeBlock code={examples.authentication} language={language} title="Setup" />
       </ExampleSection>
 
-      <ExampleSection
-        title="Create DSAR"
-        description="Submit a new Data Subject Access Request"
-      >
+      <ExampleSection title="Create DSAR" description="Submit a new Data Subject Access Request">
         <CodeBlock code={examples.createDsar} language={language} title="Create DSAR" />
       </ExampleSection>
 
@@ -701,10 +700,7 @@ function LanguageExamples({ language }: { language: 'javascript' | 'python' | 'c
         <CodeBlock code={examples.webhookVerify} language={language} title="Webhook Handler" />
       </ExampleSection>
 
-      <ExampleSection
-        title="Create Incident"
-        description="Report and manage privacy incidents."
-      >
+      <ExampleSection title="Create Incident" description="Report and manage privacy incidents.">
         <CodeBlock code={examples.createIncident} language={language} title="Report Incident" />
       </ExampleSection>
 
@@ -798,7 +794,7 @@ function QuickStartSection() {
 }
 
 export default function SdkExamples() {
-  const [activeTab, setActiveTab] = useState<'javascript' | 'python' | 'curl'>('javascript');
+  const [activeTab, setActiveTab] = useState<"javascript" | "python" | "curl">("javascript");
 
   return (
     <div className="container mx-auto py-8">
@@ -817,31 +813,33 @@ export default function SdkExamples() {
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle>Implementation Library</CardTitle>
-                <CardDescription>Comprehensive code examples for your favorite stack</CardDescription>
+                <CardDescription>
+                  Comprehensive code examples for your favorite stack
+                </CardDescription>
               </div>
               <div className="flex bg-muted p-1 rounded-lg">
                 <Button
-                  variant={activeTab === 'javascript' ? 'secondary' : 'ghost'}
+                  variant={activeTab === "javascript" ? "secondary" : "ghost"}
                   size="sm"
-                  onClick={() => setActiveTab('javascript')}
+                  onClick={() => setActiveTab("javascript")}
                   className="gap-2"
                 >
                   <SiJavascript className="w-4 h-4" />
                   JavaScript
                 </Button>
                 <Button
-                  variant={activeTab === 'python' ? 'secondary' : 'ghost'}
+                  variant={activeTab === "python" ? "secondary" : "ghost"}
                   size="sm"
-                  onClick={() => setActiveTab('python')}
+                  onClick={() => setActiveTab("python")}
                   className="gap-2"
                 >
                   <SiPython className="w-4 h-4" />
                   Python
                 </Button>
                 <Button
-                  variant={activeTab === 'curl' ? 'secondary' : 'ghost'}
+                  variant={activeTab === "curl" ? "secondary" : "ghost"}
                   size="sm"
-                  onClick={() => setActiveTab('curl')}
+                  onClick={() => setActiveTab("curl")}
                   className="gap-2"
                 >
                   <Terminal className="w-4 h-4" />
@@ -867,7 +865,8 @@ export default function SdkExamples() {
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground mb-4">
-                Explore the complete API specification including all endpoints, schemas, and parameters.
+                Explore the complete API specification including all endpoints, schemas, and
+                parameters.
               </p>
               <Button variant="outline" size="sm" className="w-full" asChild>
                 <a href="/integrations/api-documentation">Browse Reference</a>

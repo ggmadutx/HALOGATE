@@ -1,22 +1,21 @@
 import { db } from "../db";
-import { 
-  frameworkAssessments, 
-  complianceControls, 
+import {
+  frameworkAssessments,
+  complianceControls,
   evidenceItems,
   remediationPlans,
-  remediationTasks
+  remediationTasks,
 } from "@shared/schema";
 import { eq, and, sql } from "drizzle-orm";
 import { logger } from "../logger";
 
 /**
  * Historical Analysis Service
- * 
- * Provides AI-driven mapping of legacy audit reports to Halogate's current 
+ *
+ * Provides AI-driven mapping of legacy audit reports to Halogate's current
  * framework requirements, identifying what is inherited vs. what is missing.
  */
 export class HistoricalAnalysisService {
-  
   /**
    * Performs an automated gap analysis on an archived assessment.
    * This simulates the Sentinel AI scanning the report and mapping controls.
@@ -26,29 +25,34 @@ export class HistoricalAnalysisService {
 
     try {
       // 1. Fetch assessment metadata
-      const [assessment] = await db.select()
+      const [assessment] = await db
+        .select()
         .from(frameworkAssessments)
         .where(
           and(
             eq(frameworkAssessments.id, assessmentId),
-            eq(frameworkAssessments.orgProfileId, orgProfileId)
-          )
+            eq(frameworkAssessments.orgProfileId, orgProfileId),
+          ),
         )
         .limit(1);
 
       if (!assessment) throw new Error("Assessment not found");
 
       // Set status to processing
-      await db.update(frameworkAssessments)
+      await db
+        .update(frameworkAssessments)
         .set({ analysisStatus: "processing" })
         .where(eq(frameworkAssessments.id, assessmentId));
 
       // 2. Fetch baseline controls for this framework
-      const baselineControls = await db.select()
+      const baselineControls = await db
+        .select()
         .from(complianceControls)
         .where(eq(complianceControls.framework, assessment.framework));
 
-      logger.info(`[HistoricalAnalysis] Mapping ${baselineControls.length} baseline controls for ${assessment.framework}`);
+      logger.info(
+        `[HistoricalAnalysis] Mapping ${baselineControls.length} baseline controls for ${assessment.framework}`,
+      );
 
       // 3. Simulate AI Mapping Logic
       // In a production environment, this would involve LLM extraction from assessment.sspUrl/sarContent
@@ -69,15 +73,17 @@ export class HistoricalAnalysisService {
           status = "implemented";
           implementedCount++;
           reasoning = `Inherited from legacy ${assessment.framework} assessment dated ${assessment.assessmentDate.toLocaleDateString()}.`;
-          legacyRef = `${assessment.framework}-REF-${control.controlId.split('-').pop()}`;
+          legacyRef = `${assessment.framework}-REF-${control.controlId.split("-").pop()}`;
         } else if (dice > 0.2) {
           status = "partial";
           partialCount++;
-          reasoning = "Control mentioned in legacy report but requires updated evidence for the current period.";
+          reasoning =
+            "Control mentioned in legacy report but requires updated evidence for the current period.";
         } else {
           status = "not_implemented";
           missingCount++;
-          reasoning = "No corresponding control implementation found in archived historical documentation.";
+          reasoning =
+            "No corresponding control implementation found in archived historical documentation.";
         }
 
         gapAnalysis.push({
@@ -85,12 +91,13 @@ export class HistoricalAnalysisService {
           controlName: control.name,
           status,
           reasoning,
-          legacyReference: legacyRef
+          legacyReference: legacyRef,
         });
       }
 
       // 4. Update assessment with results
-      await db.update(frameworkAssessments)
+      await db
+        .update(frameworkAssessments)
         .set({
           gapAnalysis,
           analysisStatus: "completed",
@@ -98,27 +105,34 @@ export class HistoricalAnalysisService {
           controlsImplemented: implementedCount,
           controlsPartiallyImplemented: partialCount,
           controlsNotImplemented: missingCount,
-          compliancePercentage: ((implementedCount / (baselineControls.length || 1)) * 100).toFixed(2),
-          updatedAt: new Date()
+          compliancePercentage: ((implementedCount / (baselineControls.length || 1)) * 100).toFixed(
+            2,
+          ),
+          updatedAt: new Date(),
         })
         .where(eq(frameworkAssessments.id, assessmentId));
 
-      logger.info(`[HistoricalAnalysis] Completed gap analysis for ${assessmentId}. Score: ${implementedCount}/${baselineControls.length}`);
-      
+      logger.info(
+        `[HistoricalAnalysis] Completed gap analysis for ${assessmentId}. Score: ${implementedCount}/${baselineControls.length}`,
+      );
+
       return {
         assessmentId,
         score: implementedCount,
         total: baselineControls.length,
-        status: "completed"
+        status: "completed",
       };
     } catch (error) {
       logger.error(`[HistoricalAnalysis] Gap analysis failed for ${assessmentId}:`, error);
-      
-      await db.update(frameworkAssessments)
+
+      await db
+        .update(frameworkAssessments)
         .set({ analysisStatus: "failed" })
         .where(eq(frameworkAssessments.id, assessmentId))
-        .catch(err => logger.warn("[HistoricalAnalysis] Failed to update assessment status to failed:", err));
-        
+        .catch((err) =>
+          logger.warn("[HistoricalAnalysis] Failed to update assessment status to failed:", err),
+        );
+
       throw error;
     }
   }
@@ -131,28 +145,33 @@ export class HistoricalAnalysisService {
   static async harvestEvidence(assessmentId: string, orgProfileId: string) {
     logger.info(`[HistoricalAnalysis] Harvesting evidence for assessment ${assessmentId}`);
 
-    const [assessment] = await db.select()
+    const [assessment] = await db
+      .select()
       .from(frameworkAssessments)
       .where(
         and(
           eq(frameworkAssessments.id, assessmentId),
-          eq(frameworkAssessments.orgProfileId, orgProfileId)
-        )
+          eq(frameworkAssessments.orgProfileId, orgProfileId),
+        ),
       )
       .limit(1);
 
-    if (!assessment || !assessment.gapAnalysis) throw new Error("Assessment not found or not analyzed");
+    if (!assessment || !assessment.gapAnalysis)
+      throw new Error("Assessment not found or not analyzed");
 
     const analysis = assessment.gapAnalysis as any[];
-    const implementedGaps = analysis.filter(g => g.status === 'implemented');
+    const implementedGaps = analysis.filter((g) => g.status === "implemented");
 
-    logger.info(`[HistoricalAnalysis] Found ${implementedGaps.length} implemented controls to harvest`);
+    logger.info(
+      `[HistoricalAnalysis] Found ${implementedGaps.length} implemented controls to harvest`,
+    );
 
     const harvestedItems: any[] = [];
 
     for (const gap of implementedGaps) {
       // Create an evidence item for the library
-      const [item] = await db.insert(evidenceItems)
+      const [item] = await db
+        .insert(evidenceItems)
         .values({
           orgProfileId,
           title: `Heritage Evidence: ${gap.controlName}`,
@@ -160,16 +179,19 @@ export class HistoricalAnalysisService {
           controlId: gap.controlId,
           status: "active",
           type: "document",
-          fileUrl: assessment.certificateUrl || assessment.sspUrl || "https://halogate-archive.s3.amazonaws.com/heritage-report.pdf",
+          fileUrl:
+            assessment.certificateUrl ||
+            assessment.sspUrl ||
+            "https://halogate-archive.s3.amazonaws.com/heritage-report.pdf",
           fileType: "application/pdf",
           sourceSystem: "Legacy Archive",
           isAIGenerated: true,
           aiConfidence: 0.95,
           createdAt: new Date(),
-          updatedAt: new Date()
+          updatedAt: new Date(),
         })
         .returning();
-      
+
       harvestedItems.push(item);
     }
 
@@ -184,25 +206,28 @@ export class HistoricalAnalysisService {
   static async createRemediationPlan(assessmentId: string, orgProfileId: string) {
     logger.info(`[HistoricalAnalysis] Creating remediation plan from gaps in ${assessmentId}`);
 
-    const [assessment] = await db.select()
+    const [assessment] = await db
+      .select()
       .from(frameworkAssessments)
       .where(
         and(
           eq(frameworkAssessments.id, assessmentId),
-          eq(frameworkAssessments.orgProfileId, orgProfileId)
-        )
+          eq(frameworkAssessments.orgProfileId, orgProfileId),
+        ),
       )
       .limit(1);
 
-    if (!assessment || !assessment.gapAnalysis) throw new Error("Assessment not found or not analyzed");
+    if (!assessment || !assessment.gapAnalysis)
+      throw new Error("Assessment not found or not analyzed");
 
     const analysis = assessment.gapAnalysis as any[];
-    const gaps = analysis.filter(g => g.status === 'not_implemented' || g.status === 'partial');
+    const gaps = analysis.filter((g) => g.status === "not_implemented" || g.status === "partial");
 
     if (gaps.length === 0) return null;
 
     // Create a high-level Migration Plan
-    const [plan] = await db.insert(remediationPlans)
+    const [plan] = await db
+      .insert(remediationPlans)
       .values({
         orgProfileId,
         sourceFramework: assessment.framework,
@@ -214,30 +239,29 @@ export class HistoricalAnalysisService {
         riskRating: "high",
         complexity: "moderate",
         estimatedEffortDays: (gaps.length * 0.5).toString(), // Half day per gap estimate
-        implementationSteps: gaps.map((g, i) => `${i+1}. Implement ${g.controlName}`),
+        implementationSteps: gaps.map((g, i) => `${i + 1}. Implement ${g.controlName}`),
         evidenceRequirements: ["Technical Implementation Record", "Process Document"],
         status: "draft",
         isAutonomouslyProposed: true,
         createdAt: new Date(),
-        updatedAt: new Date()
+        updatedAt: new Date(),
       })
       .returning();
 
     // Create individual tasks for each gap
     for (let i = 0; i < gaps.length; i++) {
       const gap = gaps[i];
-      await db.insert(remediationTasks)
-        .values({
-          orgProfileId,
-          remediationPlanId: plan.id,
-          stepNumber: (i + 1).toString(),
-          action: `Establish control ${gap.controlId}: ${gap.controlName}. Historical analysis indicates this was missing or partial: ${gap.reasoning}`,
-          role: "Compliance Officer",
-          estimatedHours: 4,
-          status: "pending",
-          createdAt: new Date(),
-          updatedAt: new Date()
-        });
+      await db.insert(remediationTasks).values({
+        orgProfileId,
+        remediationPlanId: plan.id,
+        stepNumber: (i + 1).toString(),
+        action: `Establish control ${gap.controlId}: ${gap.controlName}. Historical analysis indicates this was missing or partial: ${gap.reasoning}`,
+        role: "Compliance Officer",
+        estimatedHours: 4,
+        status: "pending",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
     }
 
     return plan;

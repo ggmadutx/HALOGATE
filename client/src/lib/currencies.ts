@@ -15,7 +15,7 @@ export const currencies: Record<CurrencyCode, CurrencyConfig> = {
     code: "USD",
     symbol: "$",
     name: "US Dollar",
-    exchangeRate: 1.00,
+    exchangeRate: 1.0,
     locale: "en-US",
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
@@ -60,7 +60,7 @@ export const currencies: Record<CurrencyCode, CurrencyConfig> = {
     code: "JPY",
     symbol: "¥",
     name: "Japanese Yen",
-    exchangeRate: 149.50,
+    exchangeRate: 149.5,
     locale: "ja-JP",
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
@@ -110,7 +110,10 @@ export function formatPrice(price: number, currencyCode: CurrencyCode = "USD"): 
   }).format(price);
 }
 
-export function formatPriceWithConversion(usdPrice: number, currencyCode: CurrencyCode = "USD"): string {
+export function formatPriceWithConversion(
+  usdPrice: number,
+  currencyCode: CurrencyCode = "USD",
+): string {
   const convertedPrice = convertPrice(usdPrice, currencyCode);
   return formatPrice(convertedPrice, currencyCode);
 }

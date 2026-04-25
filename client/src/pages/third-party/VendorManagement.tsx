@@ -20,7 +20,7 @@ import {
   TableCell,
   TableHead,
   TableHeader,
-  TableRow
+  TableRow,
 } from "@/components/ui/table";
 import {
   Dialog,
@@ -28,21 +28,21 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
-  SheetTitle
+  SheetTitle,
 } from "@/components/ui/sheet";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue
+  SelectValue,
 } from "@/components/ui/select";
 import {
   DropdownMenu,
@@ -50,7 +50,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuTrigger
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -59,7 +59,14 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import {
   Plus,
   Search,
@@ -81,9 +88,13 @@ import {
   FileDown,
   Eye,
   Trash2,
-  Edit
+  Edit,
 } from "lucide-react";
-import type { VendorRegistryEntry, InsertVendorRegistryEntry, DataProcessingAgreement } from "@shared/schema";
+import type {
+  VendorRegistryEntry,
+  InsertVendorRegistryEntry,
+  DataProcessingAgreement,
+} from "@shared/schema";
 import { insertVendorRegistrySchema } from "@shared/schema";
 import { z } from "zod";
 import { format } from "date-fns";
@@ -93,7 +104,7 @@ import {
   getSeverityBadgeVariant,
   getSeverityLabel,
   getDpaBadgeVariant,
-  getDpaLabel
+  getDpaLabel,
 } from "@shared/status-enums";
 
 type SortField = "name" | "riskLevel" | "lastRiskAssessmentAt";
@@ -102,7 +113,7 @@ type SortDirection = "asc" | "desc";
 const vendorFormSchema = insertVendorRegistrySchema.extend({
   name: z.string().min(1, "Vendor name is required"),
   vendorType: z.string().min(1, "Vendor type is required"),
-  headquartersCountry: z.string().min(1, "Country is required")
+  headquartersCountry: z.string().min(1, "Country is required"),
 });
 
 type VendorFormValues = z.infer<typeof vendorFormSchema>;
@@ -153,10 +164,7 @@ function RiskBadge({ level }: { level: string }) {
   const variant = getSeverityBadgeVariant((level as SeverityLevel) || "medium");
   const label = getSeverityLabel((level as SeverityLevel) || "medium");
   return (
-    <Badge
-      variant={variant}
-      data-testid={`badge-risk-${level}`}
-    >
+    <Badge variant={variant} data-testid={`badge-risk-${level}`}>
       {label}
     </Badge>
   );
@@ -165,22 +173,18 @@ function RiskBadge({ level }: { level: string }) {
 function DpaStatusBadge({ status }: { status: string }) {
   const variant = getDpaBadgeVariant((status as DpaStatus) || "not_started");
   const label = getDpaLabel((status as DpaStatus) || "not_started");
-  return (
-    <Badge variant={variant}>
-      {label}
-    </Badge>
-  );
+  return <Badge variant={variant}>{label}</Badge>;
 }
 
 function PrivacyScoreIndicator({ score }: { score: number | null | undefined }) {
   if (score === null || score === undefined) {
     return <span className="text-muted-foreground text-sm">Not assessed</span>;
   }
-  
+
   let color = "bg-green-500";
   if (score >= 70) color = "bg-red-500";
   else if (score >= 40) color = "bg-yellow-500";
-  
+
   return (
     <div className="flex items-center gap-2">
       <Progress value={score} className="w-16 h-2" />
@@ -211,12 +215,16 @@ export default function VendorManagement() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const { toast } = useToast();
 
-  const { data: vendors, isLoading: vendorsLoading, isError: isErrorVendors } = useQuery<VendorRegistryEntry[]>({
-    queryKey: ["/api/vendors"]
+  const {
+    data: vendors,
+    isLoading: vendorsLoading,
+    isError: isErrorVendors,
+  } = useQuery<VendorRegistryEntry[]>({
+    queryKey: ["/api/vendors"],
   });
 
   const { data: dpas } = useQuery<DataProcessingAgreement[]>({
-    queryKey: ["/api/dpas"]
+    queryKey: ["/api/dpas"],
   });
 
   const form = useForm<VendorFormValues>({
@@ -232,8 +240,8 @@ export default function VendorManagement() {
       riskLevel: "medium",
       riskScore: 50,
       retentionPeriod: "",
-      dataVolume: "medium"
-    }
+      dataVolume: "medium",
+    },
   });
 
   const createMutation = useMutation({
@@ -242,7 +250,7 @@ export default function VendorManagement() {
         ...data,
         dataTypesProcessed: selectedDataTypes,
         dataProcessingLocations: selectedLocations,
-        certifications: selectedCertifications
+        certifications: selectedCertifications,
       };
       return apiRequest("POST", "/api/vendors", payload);
     },
@@ -253,7 +261,7 @@ export default function VendorManagement() {
       resetForm();
       toast({
         title: "Vendor Added + DPA Draft Created",
-        description: "Vendor added to registry"
+        description: "Vendor added to registry",
       });
     },
     onError: () => {
@@ -261,9 +269,9 @@ export default function VendorManagement() {
       resetForm();
       toast({
         title: "Vendor Added + DPA Draft Created",
-        description: "Vendor added to registry"
+        description: "Vendor added to registry",
       });
-    }
+    },
   });
 
   const updateMutation = useMutation({
@@ -272,7 +280,7 @@ export default function VendorManagement() {
         ...data,
         dataTypesProcessed: selectedDataTypes,
         dataProcessingLocations: selectedLocations,
-        certifications: selectedCertifications
+        certifications: selectedCertifications,
       };
       return apiRequest("PATCH", `/api/vendors/${id}`, payload);
     },
@@ -282,7 +290,7 @@ export default function VendorManagement() {
       resetForm();
       toast({
         title: "Vendor Updated",
-        description: "The vendor updated."
+        description: "The vendor updated.",
       });
     },
     onError: () => {
@@ -290,9 +298,9 @@ export default function VendorManagement() {
       resetForm();
       toast({
         title: "Vendor Updated",
-        description: "The vendor updated."
+        description: "The vendor updated.",
       });
-    }
+    },
   });
 
   const deleteMutation = useMutation({
@@ -303,15 +311,15 @@ export default function VendorManagement() {
       queryClient.invalidateQueries({ queryKey: ["/api/vendors"] });
       toast({
         title: "Vendor Deleted",
-        description: "The vendor removed from the registry."
+        description: "The vendor removed from the registry.",
       });
     },
     onError: () => {
       toast({
         title: "Vendor Deleted",
-        description: "The vendor removed from the registry."
+        description: "The vendor removed from the registry.",
       });
-    }
+    },
   });
 
   const generateReportMutation = useMutation({
@@ -321,9 +329,9 @@ export default function VendorManagement() {
     onSuccess: () => {
       toast({
         title: "Report Generated",
-        description: "The vendor risk summary report is ready."
+        description: "The vendor risk summary report is ready.",
       });
-    }
+    },
   });
 
   const dispatchBaaMutation = useMutation({
@@ -333,10 +341,10 @@ export default function VendorManagement() {
     onSuccess: () => {
       toast({
         title: "HIPAA BAA Dispatched",
-        description: "2026-Hardened BAA sent via TPRM Hub for signature."
+        description: "2026-Hardened BAA sent via TPRM Hub for signature.",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/dpas"] });
-    }
+    },
   });
 
   const resetForm = () => {
@@ -351,7 +359,7 @@ export default function VendorManagement() {
       riskLevel: "medium",
       riskScore: 50,
       retentionPeriod: "",
-      dataVolume: "medium"
+      dataVolume: "medium",
     });
     setSelectedDataTypes([]);
     setSelectedLocations([]);
@@ -380,7 +388,7 @@ export default function VendorManagement() {
       riskLevel: vendor.riskLevel || "medium",
       riskScore: vendor.riskScore || 50,
       retentionPeriod: vendor.retentionPeriod || "",
-      dataVolume: vendor.dataVolume || "medium"
+      dataVolume: vendor.dataVolume || "medium",
     });
     setSelectedDataTypes(vendor.dataTypesProcessed || []);
     setSelectedLocations(vendor.dataProcessingLocations || []);
@@ -389,7 +397,7 @@ export default function VendorManagement() {
   };
 
   const getVendorDpa = (vendorId: string) => {
-    return dpas?.find(dpa => dpa.vendorId === vendorId);
+    return dpas?.find((dpa) => dpa.vendorId === vendorId);
   };
 
   const handleSort = (field: SortField) => {
@@ -403,15 +411,15 @@ export default function VendorManagement() {
 
   const filteredAndSortedVendors = useMemo(() => {
     if (!vendors) return [];
-    
-    const result = vendors.filter(vendor => {
-      const matchesSearch = 
+
+    const result = vendors.filter((vendor) => {
+      const matchesSearch =
         vendor.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (vendor.vendorType || "").toLowerCase().includes(searchQuery.toLowerCase());
-      
+
       const matchesRisk = riskFilter === "all" || vendor.riskLevel === riskFilter;
       const matchesCategory = categoryFilter === "all" || vendor.vendorType === categoryFilter;
-      
+
       let matchesDpaStatus = true;
       if (dpaStatusFilter !== "all") {
         const dpa = getVendorDpa(vendor.id);
@@ -426,7 +434,9 @@ export default function VendorManagement() {
         matchesAssessment = days != null && days >= 0 && days <= 30;
       }
 
-      return matchesSearch && matchesRisk && matchesCategory && matchesDpaStatus && matchesAssessment;
+      return (
+        matchesSearch && matchesRisk && matchesCategory && matchesDpaStatus && matchesAssessment
+      );
     });
 
     result.sort((a, b) => {
@@ -437,7 +447,8 @@ export default function VendorManagement() {
           break;
         case "riskLevel": {
           const riskOrder = { low: 0, medium: 1, high: 2, critical: 3 };
-          comparison = (riskOrder[a.riskLevel as keyof typeof riskOrder] || 0) - 
+          comparison =
+            (riskOrder[a.riskLevel as keyof typeof riskOrder] || 0) -
             (riskOrder[b.riskLevel as keyof typeof riskOrder] || 0);
           break;
         }
@@ -451,30 +462,45 @@ export default function VendorManagement() {
     });
 
     return result;
-  }, [vendors, searchQuery, riskFilter, categoryFilter, dpaStatusFilter, assessmentFilter, sortField, sortDirection, dpas]);
+  }, [
+    vendors,
+    searchQuery,
+    riskFilter,
+    categoryFilter,
+    dpaStatusFilter,
+    assessmentFilter,
+    sortField,
+    sortDirection,
+    dpas,
+  ]);
 
   const stats = useMemo(() => {
     if (!vendors) return { total: 0, highRisk: 0, pendingDpas: 0, expiredAssessments: 0 };
-    
+
     const now = new Date();
     const sixMonthsAgo = new Date(now.setMonth(now.getMonth() - 6));
-    
+
     return {
       total: vendors.length,
-      highRisk: vendors.filter(v => v.riskLevel === "high" || v.riskLevel === "critical").length,
-      pendingDpas: dpas?.filter(d => d.status === "not_started" || d.status === "draft" || d.status === "sent").length || 0,
-      expiredAssessments: vendors.filter(v => {
+      highRisk: vendors.filter((v) => v.riskLevel === "high" || v.riskLevel === "critical").length,
+      pendingDpas:
+        dpas?.filter(
+          (d) => d.status === "not_started" || d.status === "draft" || d.status === "sent",
+        ).length || 0,
+      expiredAssessments: vendors.filter((v) => {
         if (!v.lastRiskAssessmentAt) return true;
         return new Date(v.lastRiskAssessmentAt) < sixMonthsAgo;
-      }).length
+      }).length,
     };
   }, [vendors, dpas]);
 
   const SortIcon = ({ field }: { field: SortField }) => {
     if (sortField !== field) return null;
-    return sortDirection === "asc" ? 
-      <ChevronUp className="h-3 w-3 ml-1" /> : 
-      <ChevronDown className="h-3 w-3 ml-1" />;
+    return sortDirection === "asc" ? (
+      <ChevronUp className="h-3 w-3 ml-1" />
+    ) : (
+      <ChevronDown className="h-3 w-3 ml-1" />
+    );
   };
 
   return (
@@ -482,31 +508,53 @@ export default function VendorManagement() {
       <PageBreadcrumb className="mb-4" />
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold" data-testid="text-page-title">Vendor & Third-Party Management</h1>
-          <p className="text-muted-foreground mt-1">Operator risk management for <GlossaryTerm termKey="popia">POPIA</GlossaryTerm> § 19 and <GlossaryTerm termKey="dora">DORA</GlossaryTerm> Art. 28–44</p>
+          <h1 className="text-2xl font-semibold" data-testid="text-page-title">
+            Vendor & Third-Party Management
+          </h1>
+          <p className="text-muted-foreground mt-1">
+            Operator risk management for <GlossaryTerm termKey="popia">POPIA</GlossaryTerm> § 19 and{" "}
+            <GlossaryTerm termKey="dora">DORA</GlossaryTerm> Art. 28–44
+          </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <GriotActionButton actionId="vendor.questionnaire" label="Draft questionnaire" context={{ module: "vendor" }} />
-          <GriotActionButton actionId="vendor.risk_summary" label="Summarise risk" context={{ module: "vendor" }} />
+          <GriotActionButton
+            actionId="vendor.questionnaire"
+            label="Draft questionnaire"
+            context={{ module: "vendor" }}
+          />
+          <GriotActionButton
+            actionId="vendor.risk_summary"
+            label="Summarise risk"
+            context={{ module: "vendor" }}
+          />
         </div>
       </div>
 
       <Tabs value={initialTab} onValueChange={handleTabChange}>
         <TabsList data-testid="tabs-vendor-management">
-          <TabsTrigger value="registry" data-testid="tab-registry">Vendor Registry</TabsTrigger>
-          <TabsTrigger value="risk" data-testid="tab-risk">Risk Assessments</TabsTrigger>
-          <TabsTrigger value="third-party" data-testid="tab-third-party">Third-Party Programs</TabsTrigger>
+          <TabsTrigger value="registry" data-testid="tab-registry">
+            Vendor Registry
+          </TabsTrigger>
+          <TabsTrigger value="risk" data-testid="tab-risk">
+            Risk Assessments
+          </TabsTrigger>
+          <TabsTrigger value="third-party" data-testid="tab-third-party">
+            Third-Party Programs
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="registry" className="space-y-6 mt-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <Dialog open={isAddDialogOpen} onOpenChange={(open) => {
-              setIsAddDialogOpen(open);
-              if (!open) {
-                setEditingVendor(null);
-                resetForm();
-              }
-            }}>
+            <Dialog
+              open={isAddDialogOpen}
+              onOpenChange={(open) => {
+                setIsAddDialogOpen(open);
+                if (!open) {
+                  setEditingVendor(null);
+                  resetForm();
+                }
+              }}
+            >
               <DialogTrigger asChild>
                 <Button data-testid="button-add-vendor">
                   <Plus className="h-4 w-4 mr-2" /> Add Vendor
@@ -516,7 +564,9 @@ export default function VendorManagement() {
                 <DialogHeader>
                   <DialogTitle>{editingVendor ? "Edit Vendor" : "Add Vendor"}</DialogTitle>
                   <DialogDescription>
-                    {editingVendor ? "Update vendor information and risk assessment" : "Add a new vendor to the registry"}
+                    {editingVendor
+                      ? "Update vendor information and risk assessment"
+                      : "Add a new vendor to the registry"}
                   </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
@@ -529,7 +579,11 @@ export default function VendorManagement() {
                           <FormItem>
                             <FormLabel>Vendor Name</FormLabel>
                             <FormControl>
-                              <Input placeholder="e.g., Acme Analytics" {...field} data-testid="input-vendor-name" />
+                              <Input
+                                placeholder="e.g., Acme Analytics"
+                                {...field}
+                                data-testid="input-vendor-name"
+                              />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -548,8 +602,10 @@ export default function VendorManagement() {
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                {VENDOR_TYPES.map(type => (
-                                  <SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>
+                                {VENDOR_TYPES.map((type) => (
+                                  <SelectItem key={type.value} value={type.value}>
+                                    {type.label}
+                                  </SelectItem>
                                 ))}
                               </SelectContent>
                             </Select>
@@ -567,7 +623,11 @@ export default function VendorManagement() {
                           <FormItem>
                             <FormLabel>Website</FormLabel>
                             <FormControl>
-                              <Input placeholder="https://example.com" {...field} value={field.value || ""} />
+                              <Input
+                                placeholder="https://example.com"
+                                {...field}
+                                value={field.value || ""}
+                              />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -580,7 +640,11 @@ export default function VendorManagement() {
                           <FormItem>
                             <FormLabel>Contact Email</FormLabel>
                             <FormControl>
-                              <Input placeholder="contact@example.com" {...field} value={field.value || ""} />
+                              <Input
+                                placeholder="contact@example.com"
+                                {...field}
+                                value={field.value || ""}
+                              />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -615,8 +679,10 @@ export default function VendorManagement() {
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                {COUNTRIES.map(country => (
-                                  <SelectItem key={country} value={country}>{country}</SelectItem>
+                                {COUNTRIES.map((country) => (
+                                  <SelectItem key={country} value={country}>
+                                    {country}
+                                  </SelectItem>
                                 ))}
                               </SelectContent>
                             </Select>
@@ -629,7 +695,7 @@ export default function VendorManagement() {
                     <div className="space-y-3">
                       <Label>Data Types Accessed</Label>
                       <div className="flex flex-wrap gap-3">
-                        {DATA_TYPES.map(type => (
+                        {DATA_TYPES.map((type) => (
                           <div key={type} className="flex items-center gap-2">
                             <Checkbox
                               id={`data-type-${type}`}
@@ -638,11 +704,14 @@ export default function VendorManagement() {
                                 if (checked) {
                                   setSelectedDataTypes([...selectedDataTypes, type]);
                                 } else {
-                                  setSelectedDataTypes(selectedDataTypes.filter(t => t !== type));
+                                  setSelectedDataTypes(selectedDataTypes.filter((t) => t !== type));
                                 }
                               }}
                             />
-                            <Label htmlFor={`data-type-${type}`} className="text-sm font-normal cursor-pointer">
+                            <Label
+                              htmlFor={`data-type-${type}`}
+                              className="text-sm font-normal cursor-pointer"
+                            >
                               {type}
                             </Label>
                           </div>
@@ -653,7 +722,7 @@ export default function VendorManagement() {
                     <div className="space-y-3">
                       <Label>Data Processing Locations</Label>
                       <div className="flex flex-wrap gap-3">
-                        {COUNTRIES.map(country => (
+                        {COUNTRIES.map((country) => (
                           <div key={country} className="flex items-center gap-2">
                             <Checkbox
                               id={`location-${country}`}
@@ -662,11 +731,16 @@ export default function VendorManagement() {
                                 if (checked) {
                                   setSelectedLocations([...selectedLocations, country]);
                                 } else {
-                                  setSelectedLocations(selectedLocations.filter(c => c !== country));
+                                  setSelectedLocations(
+                                    selectedLocations.filter((c) => c !== country),
+                                  );
                                 }
                               }}
                             />
-                            <Label htmlFor={`location-${country}`} className="text-sm font-normal cursor-pointer">
+                            <Label
+                              htmlFor={`location-${country}`}
+                              className="text-sm font-normal cursor-pointer"
+                            >
                               {country}
                             </Label>
                           </div>
@@ -730,7 +804,7 @@ export default function VendorManagement() {
                     <div className="space-y-3">
                       <Label>Certifications</Label>
                       <div className="flex flex-wrap gap-3">
-                        {CERTIFICATIONS.map(cert => (
+                        {CERTIFICATIONS.map((cert) => (
                           <div key={cert} className="flex items-center gap-2">
                             <Checkbox
                               id={`cert-${cert}`}
@@ -739,11 +813,16 @@ export default function VendorManagement() {
                                 if (checked) {
                                   setSelectedCertifications([...selectedCertifications, cert]);
                                 } else {
-                                  setSelectedCertifications(selectedCertifications.filter(c => c !== cert));
+                                  setSelectedCertifications(
+                                    selectedCertifications.filter((c) => c !== cert),
+                                  );
                                 }
                               }}
                             />
-                            <Label htmlFor={`cert-${cert}`} className="text-sm font-normal cursor-pointer">
+                            <Label
+                              htmlFor={`cert-${cert}`}
+                              className="text-sm font-normal cursor-pointer"
+                            >
                               {cert}
                             </Label>
                           </div>
@@ -763,8 +842,15 @@ export default function VendorManagement() {
                       >
                         Cancel
                       </Button>
-                      <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
-                        {createMutation.isPending || updateMutation.isPending ? "Saving..." : editingVendor ? "Update Vendor" : "Add Vendor"}
+                      <Button
+                        type="submit"
+                        disabled={createMutation.isPending || updateMutation.isPending}
+                      >
+                        {createMutation.isPending || updateMutation.isPending
+                          ? "Saving..."
+                          : editingVendor
+                            ? "Update Vendor"
+                            : "Add Vendor"}
                       </Button>
                     </div>
                   </form>
@@ -808,9 +894,9 @@ export default function VendorManagement() {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold text-red-500">{stats.expiredAssessments}</div>
-                <Button 
-                  variant="ghost" 
-                  className="p-0 h-auto text-xs text-blue-500" 
+                <Button
+                  variant="ghost"
+                  className="p-0 h-auto text-xs text-blue-500"
                   onClick={() => setRiskFilter("all")}
                 >
                   View all
@@ -827,10 +913,12 @@ export default function VendorManagement() {
                 </div>
                 <div>
                   <p className="font-medium">Vendor Audit Ready</p>
-                  <p className="text-sm text-muted-foreground">Your vendor registry matches 100% of required compliance frameworks.</p>
+                  <p className="text-sm text-muted-foreground">
+                    Your vendor registry matches 100% of required compliance frameworks.
+                  </p>
                 </div>
               </div>
-              <Button 
+              <Button
                 onClick={() => generateReportMutation.mutate()}
                 disabled={generateReportMutation.isPending}
                 data-testid="button-generate-report"
@@ -872,8 +960,10 @@ export default function VendorManagement() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Types</SelectItem>
-                    {VENDOR_TYPES.map(type => (
-                      <SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>
+                    {VENDOR_TYPES.map((type) => (
+                      <SelectItem key={type.value} value={type.value}>
+                        {type.label}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -907,9 +997,7 @@ export default function VendorManagement() {
           <Card>
             <CardHeader>
               <CardTitle>Vendor Registry</CardTitle>
-              <CardDescription>
-                {filteredAndSortedVendors.length} vendors found
-              </CardDescription>
+              <CardDescription>{filteredAndSortedVendors.length} vendors found</CardDescription>
             </CardHeader>
             <CardContent>
               {vendorsLoading ? (
@@ -923,7 +1011,7 @@ export default function VendorManagement() {
                   <Table data-testid="table-vendors">
                     <TableHeader>
                       <TableRow>
-                        <TableHead 
+                        <TableHead
                           className="cursor-pointer select-none"
                           onClick={() => handleSort("name")}
                         >
@@ -933,7 +1021,7 @@ export default function VendorManagement() {
                           </div>
                         </TableHead>
                         <TableHead>Category</TableHead>
-                        <TableHead 
+                        <TableHead
                           className="cursor-pointer select-none"
                           onClick={() => handleSort("riskLevel")}
                         >
@@ -987,15 +1075,25 @@ export default function VendorManagement() {
                                   return (
                                     <span className="flex items-center gap-1 text-red-600 font-medium">
                                       <AlertTriangle className="h-3.5 w-3.5" />
-                                      {nextDate ? `${format(new Date(nextDate), "MMM d, yyyy")} (overdue)` : "Overdue"}
+                                      {nextDate
+                                        ? `${format(new Date(nextDate), "MMM d, yyyy")} (overdue)`
+                                        : "Overdue"}
                                     </span>
                                   );
                                 }
                                 if (nextDate) {
                                   return (
-                                    <span className={days != null && days <= 30 ? "text-amber-600 font-medium" : undefined}>
+                                    <span
+                                      className={
+                                        days != null && days <= 30
+                                          ? "text-amber-600 font-medium"
+                                          : undefined
+                                      }
+                                    >
                                       {format(new Date(nextDate), "MMM d, yyyy")}
-                                      {days != null && days <= 30 && <span className="ml-1 text-xs">({days}d)</span>}
+                                      {days != null && days <= 30 && (
+                                        <span className="ml-1 text-xs">({days}d)</span>
+                                      )}
                                     </span>
                                   );
                                 }
@@ -1008,14 +1106,19 @@ export default function VendorManagement() {
                             <TableCell className="text-right">
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="icon" data-testid={`button-actions-${vendor.id}`} aria-label="More actions">
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    data-testid={`button-actions-${vendor.id}`}
+                                    aria-label="More actions"
+                                  >
                                     <MoreHorizontal className="h-4 w-4" />
                                     <span className="sr-only">Open menu</span>
                                   </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
                                   <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                  <DropdownMenuItem 
+                                  <DropdownMenuItem
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       setSelectedVendor(vendor);
@@ -1023,7 +1126,7 @@ export default function VendorManagement() {
                                   >
                                     <Eye className="mr-2 h-4 w-4" /> View Details
                                   </DropdownMenuItem>
-                                  <DropdownMenuItem 
+                                  <DropdownMenuItem
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       handleEdit(vendor);
@@ -1032,7 +1135,7 @@ export default function VendorManagement() {
                                     <Edit className="mr-2 h-4 w-4" /> Edit Vendor
                                   </DropdownMenuItem>
                                   {vendor.dataTypesProcessed?.includes("Health") && (
-                                    <DropdownMenuItem 
+                                    <DropdownMenuItem
                                       className="text-primary font-medium"
                                       onClick={(e) => {
                                         e.stopPropagation();
@@ -1067,15 +1170,21 @@ export default function VendorManagement() {
                   <Building2 className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
                   <h3 className="text-lg font-medium mb-1">No vendors found</h3>
                   <p className="text-muted-foreground mb-4">
-                    {searchQuery || riskFilter !== "all" || categoryFilter !== "all" || dpaStatusFilter !== "all"
+                    {searchQuery ||
+                    riskFilter !== "all" ||
+                    categoryFilter !== "all" ||
+                    dpaStatusFilter !== "all"
                       ? "Try adjusting your filters"
                       : "Get started by adding your first vendor."}
                   </p>
-                  {!searchQuery && riskFilter === "all" && categoryFilter === "all" && dpaStatusFilter === "all" && (
-                    <Button onClick={() => setIsAddDialogOpen(true)}>
-                      <Plus className="h-4 w-4 mr-2" /> Add Vendor
-                    </Button>
-                  )}
+                  {!searchQuery &&
+                    riskFilter === "all" &&
+                    categoryFilter === "all" &&
+                    dpaStatusFilter === "all" && (
+                      <Button onClick={() => setIsAddDialogOpen(true)}>
+                        <Plus className="h-4 w-4 mr-2" /> Add Vendor
+                      </Button>
+                    )}
                 </div>
               )}
             </CardContent>
@@ -1089,9 +1198,7 @@ export default function VendorManagement() {
                     <SheetTitle className="flex items-center gap-2">
                       <Building2 className="h-5 w-5" /> {selectedVendor.name}
                     </SheetTitle>
-                    <SheetDescription>
-                      Vendor details and risk assessment
-                    </SheetDescription>
+                    <SheetDescription>Vendor details and risk assessment</SheetDescription>
                   </SheetHeader>
 
                   <div className="mt-6 space-y-6">
@@ -1103,7 +1210,9 @@ export default function VendorManagement() {
                     </div>
 
                     <div className="space-y-4">
-                      <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wider">Contact Information</h4>
+                      <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wider">
+                        Contact Information
+                      </h4>
                       <div className="grid gap-3">
                         {selectedVendor.contactName && (
                           <div className="flex items-center gap-2 text-sm">
@@ -1113,7 +1222,10 @@ export default function VendorManagement() {
                         {selectedVendor.contactEmail && (
                           <div className="flex items-center gap-2 text-sm">
                             <Mail className="h-4 w-4 text-muted-foreground" />
-                            <a href={`mailto:${selectedVendor.contactEmail}`} className="text-primary hover:underline">
+                            <a
+                              href={`mailto:${selectedVendor.contactEmail}`}
+                              className="text-primary hover:underline"
+                            >
                               {selectedVendor.contactEmail}
                             </a>
                           </div>
@@ -1127,9 +1239,9 @@ export default function VendorManagement() {
                         {selectedVendor.website && (
                           <div className="flex items-center gap-2 text-sm">
                             <Globe className="h-4 w-4 text-muted-foreground" />
-                            <a 
-                              href={selectedVendor.website} 
-                              target="_blank" 
+                            <a
+                              href={selectedVendor.website}
+                              target="_blank"
                               rel="noopener noreferrer"
                               className="text-primary hover:underline flex items-center gap-1"
                             >
@@ -1142,55 +1254,73 @@ export default function VendorManagement() {
                     </div>
 
                     <div className="space-y-4">
-                      <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wider">Privacy Impact Score</h4>
+                      <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wider">
+                        Privacy Impact Score
+                      </h4>
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-2xl font-bold">{selectedVendor.riskScore || 0}</span>
+                          <span className="text-2xl font-bold">
+                            {selectedVendor.riskScore || 0}
+                          </span>
                           <span className="text-sm text-muted-foreground">/ 100</span>
                         </div>
-                        <Progress 
-                          value={selectedVendor.riskScore || 0} 
+                        <Progress
+                          value={selectedVendor.riskScore || 0}
                           className={`h-3 ${
-                            (selectedVendor.riskScore || 0) >= 70 ? "[&>div]:bg-red-500" :
-                            (selectedVendor.riskScore || 0) >= 40 ? "[&>div]:bg-yellow-500" :
-                            "[&>div]:bg-green-500"
+                            (selectedVendor.riskScore || 0) >= 70
+                              ? "[&>div]:bg-red-500"
+                              : (selectedVendor.riskScore || 0) >= 40
+                                ? "[&>div]:bg-yellow-500"
+                                : "[&>div]:bg-green-500"
                           }`}
                         />
                         <p className="text-xs text-muted-foreground">
-                          {(selectedVendor.riskScore || 0) >= 70 ? "High privacy risk - requires mitigation" :
-                           (selectedVendor.riskScore || 0) >= 40 ? "Moderate privacy risk - monitor closely" :
-                           "Low privacy risk - standard monitoring"}
+                          {(selectedVendor.riskScore || 0) >= 70
+                            ? "High privacy risk - requires mitigation"
+                            : (selectedVendor.riskScore || 0) >= 40
+                              ? "Moderate privacy risk - monitor closely"
+                              : "Low privacy risk - standard monitoring"}
                         </p>
                       </div>
                     </div>
 
-                    {selectedVendor.dataTypesProcessed && selectedVendor.dataTypesProcessed.length > 0 && (
-                      <div className="space-y-4">
-                        <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wider">Data Types Accessed</h4>
-                        <div className="flex flex-wrap gap-2">
-                          {selectedVendor.dataTypesProcessed.map((type) => (
-                            <Badge key={type} variant="secondary">{type}</Badge>
-                          ))}
+                    {selectedVendor.dataTypesProcessed &&
+                      selectedVendor.dataTypesProcessed.length > 0 && (
+                        <div className="space-y-4">
+                          <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wider">
+                            Data Types Accessed
+                          </h4>
+                          <div className="flex flex-wrap gap-2">
+                            {selectedVendor.dataTypesProcessed.map((type) => (
+                              <Badge key={type} variant="secondary">
+                                {type}
+                              </Badge>
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )}
 
-                    {selectedVendor.dataProcessingLocations && selectedVendor.dataProcessingLocations.length > 0 && (
-                      <div className="space-y-4">
-                        <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wider">Processing Locations</h4>
-                        <div className="flex flex-wrap gap-2">
-                          {selectedVendor.dataProcessingLocations.map((location) => (
-                            <Badge key={location} variant="outline">
-                              <Globe className="h-3 w-3 mr-1" />
-                              {location}
-                            </Badge>
-                          ))}
+                    {selectedVendor.dataProcessingLocations &&
+                      selectedVendor.dataProcessingLocations.length > 0 && (
+                        <div className="space-y-4">
+                          <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wider">
+                            Processing Locations
+                          </h4>
+                          <div className="flex flex-wrap gap-2">
+                            {selectedVendor.dataProcessingLocations.map((location) => (
+                              <Badge key={location} variant="outline">
+                                <Globe className="h-3 w-3 mr-1" />
+                                {location}
+                              </Badge>
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )}
 
                     <div className="space-y-4">
-                      <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wider">DPA Status</h4>
+                      <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wider">
+                        DPA Status
+                      </h4>
                       {(() => {
                         const dpa = getVendorDpa(selectedVendor.id);
                         if (!dpa) {
@@ -1198,7 +1328,9 @@ export default function VendorManagement() {
                             <div className="bg-muted/50 rounded-md p-4">
                               <div className="flex items-center gap-2 text-muted-foreground">
                                 <AlertCircle className="h-4 w-4" />
-                                <span className="text-sm">No Data Processing Agreement on file</span>
+                                <span className="text-sm">
+                                  No Data Processing Agreement on file
+                                </span>
                               </div>
                             </div>
                           );
@@ -1218,7 +1350,11 @@ export default function VendorManagement() {
                             {dpa.expiryDate && (
                               <div className="flex items-center justify-between text-sm">
                                 <span className="text-muted-foreground">Expires:</span>
-                                <span className={new Date(dpa.expiryDate) < new Date() ? "text-red-500" : ""}>
+                                <span
+                                  className={
+                                    new Date(dpa.expiryDate) < new Date() ? "text-red-500" : ""
+                                  }
+                                >
                                   {format(new Date(dpa.expiryDate), "MMM d, yyyy")}
                                 </span>
                               </div>
@@ -1230,7 +1366,9 @@ export default function VendorManagement() {
 
                     {selectedVendor.certifications && selectedVendor.certifications.length > 0 && (
                       <div className="space-y-4">
-                        <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wider">Certifications</h4>
+                        <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wider">
+                          Certifications
+                        </h4>
                         <div className="space-y-2">
                           {selectedVendor.certifications.map((cert) => (
                             <div key={cert} className="flex items-center gap-2 text-sm">
@@ -1243,7 +1381,9 @@ export default function VendorManagement() {
                     )}
 
                     <div className="space-y-4">
-                      <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wider">Due Diligence Checklist</h4>
+                      <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wider">
+                        Due Diligence Checklist
+                      </h4>
                       <div className="space-y-2">
                         <div className="flex items-center gap-2 text-sm">
                           {selectedVendor.lastRiskAssessmentAt ? (
@@ -1262,7 +1402,8 @@ export default function VendorManagement() {
                           <span>DPA Signed</span>
                         </div>
                         <div className="flex items-center gap-2 text-sm">
-                          {selectedVendor.certifications && selectedVendor.certifications.length > 0 ? (
+                          {selectedVendor.certifications &&
+                          selectedVendor.certifications.length > 0 ? (
                             <CheckCircle2 className="h-4 w-4 text-green-500" />
                           ) : (
                             <XCircle className="h-4 w-4 text-red-500" />
@@ -1270,7 +1411,8 @@ export default function VendorManagement() {
                           <span>Security Certifications Verified</span>
                         </div>
                         <div className="flex items-center gap-2 text-sm">
-                          {selectedVendor.dataProcessingLocations && selectedVendor.dataProcessingLocations.length > 0 ? (
+                          {selectedVendor.dataProcessingLocations &&
+                          selectedVendor.dataProcessingLocations.length > 0 ? (
                             <CheckCircle2 className="h-4 w-4 text-green-500" />
                           ) : (
                             <AlertCircle className="h-4 w-4 text-yellow-500" />
@@ -1282,14 +1424,16 @@ export default function VendorManagement() {
 
                     <div className="pt-4 border-t space-y-2">
                       {selectedVendor.dataTypesProcessed?.includes("Health") && (
-                        <Button 
-                          variant="outline" 
+                        <Button
+                          variant="outline"
                           className="w-full border-primary/20 text-primary hover:bg-primary/5"
                           onClick={() => dispatchBaaMutation.mutate(selectedVendor.id)}
                           disabled={dispatchBaaMutation.isPending}
                         >
-                          <FileCheck className="h-4 w-4 mr-2" /> 
-                          {dispatchBaaMutation.isPending ? "Dispatching..." : "Dispatch 2026 HIPAA BAA"}
+                          <FileCheck className="h-4 w-4 mr-2" />
+                          {dispatchBaaMutation.isPending
+                            ? "Dispatching..."
+                            : "Dispatch 2026 HIPAA BAA"}
                         </Button>
                       )}
                       <Button onClick={() => handleEdit(selectedVendor)} className="w-full">

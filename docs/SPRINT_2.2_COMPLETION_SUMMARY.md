@@ -28,6 +28,7 @@ Sprint 2.2 successfully completed all service layer implementations, resolving s
 #### TODO 1: Audit Action Detection (lines 385-500)
 
 **Implementation**:
+
 - Query audit log for audit findings (entity type + action patterns)
 - Filter unresolved findings by status
 - Identify critical and high severity findings
@@ -35,6 +36,7 @@ Sprint 2.2 successfully completed all service layer implementations, resolving s
 - Generate priority actions with dynamic urgency scoring
 
 **Features**:
+
 ```typescript
 private async getAuditActions(orgId: string): Promise<ActionCandidate[]> {
   // Query audit log for findings
@@ -64,6 +66,7 @@ private async getAuditActions(orgId: string): Promise<ActionCandidate[]> {
 ```
 
 **Action Types Generated**:
+
 1. **Critical Findings**: High-priority audit issues requiring immediate attention
 2. **All Findings**: Aggregate view of unresolved findings
 3. **Upcoming Audits**: Scheduled audits within 30 days
@@ -74,6 +77,7 @@ private async getAuditActions(orgId: string): Promise<ActionCandidate[]> {
 #### TODO 2: Training Action Detection (lines 505-654)
 
 **Implementation**:
+
 - Query audit log for training events (last 180 days)
 - Separate assignments vs completions
 - Calculate completion rates
@@ -82,6 +86,7 @@ private async getAuditActions(orgId: string): Promise<ActionCandidate[]> {
 - Check for expiring certifications (11-13 months old)
 
 **Features**:
+
 ```typescript
 private async getTrainingActions(orgId: string): Promise<ActionCandidate[]> {
   // Query training events
@@ -110,6 +115,7 @@ private async getTrainingActions(orgId: string): Promise<ActionCandidate[]> {
 ```
 
 **Action Types Generated**:
+
 1. **Overdue Training**: Assignments >90 days without completion
 2. **Low Completion Rate**: Overall training completion <80%
 3. **Mandatory Compliance**: Incomplete required compliance training
@@ -128,12 +134,15 @@ private async getTrainingActions(orgId: string): Promise<ActionCandidate[]> {
 #### New Tables Added:
 
 **1. evidenceLibrary** (lines 18100-18131)
+
 ```typescript
 export const evidenceLibrary = pgTable("evidence_library", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
   description: text("description"),
-  orgId: integer("org_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  orgId: integer("org_id")
+    .notNull()
+    .references(() => organizations.id, { onDelete: "cascade" }),
   ownerId: integer("owner_id").references(() => users.id, { onDelete: "set null" }),
   expirationDate: timestamp("expiration_date"),
   status: evidenceStatusEnum("status").default("active"),
@@ -146,31 +155,37 @@ export const evidenceLibrary = pgTable("evidence_library", {
 ```
 
 **2. complianceCalendar** (lines 18133-18165)
+
 - Tracks compliance deadlines and milestones
 - 5 status states: upcoming, in_progress, completed, overdue, cancelled
 - Indexed by org, due date, status, assigned user
 
 **3. comprehensivePrograms** (lines 18167-18201)
+
 - Privacy/compliance program lifecycle management
 - Progress tracking (0-100%)
 - Status: draft, active, on_hold, completed, archived
 
 **4. vendorManagement** (lines 18203-18237)
+
 - Detailed vendor tracking with security/privacy assessments
 - Risk scoring and contract management
 - Annual review scheduling
 
 **5. policyWorkspace** (lines 18239-18272)
+
 - Collaborative policy drafting
 - Version control
 - Status workflow: draft → in_review → approved → published → archived
 
 **6. vendors** (lines 18274-18308)
+
 - Simplified vendor tracking
 - Risk level categorization
 - Contact management
 
 **Duplicates Removed**:
+
 - auditFindings (already existed at line 3971)
 - vendorRegistry (already existed at line 3405)
 - dataProcessingAgreements (already existed at line 3518)
@@ -192,6 +207,7 @@ export const evidenceLibrary = pgTable("evidence_library", {
 #### Features Implemented:
 
 **1. Periodic Expiration Checks**
+
 ```typescript
 export class EvidenceReminderService {
   private readonly REMINDER_THRESHOLDS = [30, 14, 7, 1]; // days before expiration
@@ -210,6 +226,7 @@ export class EvidenceReminderService {
 ```
 
 **2. Evidence Expiration Detection** (lines 61-121)
+
 ```typescript
 async checkExpiringEvidence(): Promise<ExpiringEvidence[]> {
   // Query evidence expiring within next 30 days
@@ -231,6 +248,7 @@ async checkExpiringEvidence(): Promise<ExpiringEvidence[]> {
 ```
 
 **3. Notification Generation** (lines 126-157)
+
 ```typescript
 private async sendReminderNotification(
   evidence: typeof evidenceLibrary.$inferSelect,
@@ -256,11 +274,13 @@ private async sendReminderNotification(
 ```
 
 **4. Urgency Levels** (lines 162-166)
+
 - **Critical**: ≤1 day until expiration (error notification)
 - **High**: ≤7 days until expiration (warning notification)
 - **Medium**: ≤30 days until expiration (info notification)
 
 **5. Organization-Specific Checks** (lines 171-208)
+
 ```typescript
 async checkOrganizationEvidence(orgId: number): Promise<ExpiringEvidence[]> {
   // Manual trigger for specific organization
@@ -275,6 +295,7 @@ async checkOrganizationEvidence(orgId: number): Promise<ExpiringEvidence[]> {
 ```
 
 **6. Service Management** (lines 213-232)
+
 ```typescript
 stop() {
   if (this.checkInterval) {
@@ -303,6 +324,7 @@ getStatus(): { running: boolean; checkIntervalMs: number; reminderThresholds: nu
 **Enums Created**: 3 new (compliance_calendar_status, program_status, policy_workspace_status)
 
 **Structure**:
+
 ```sql
 -- 3 new enums
 CREATE TYPE IF NOT EXISTS compliance_calendar_status AS ENUM (...);
@@ -326,6 +348,7 @@ COMMENT ON TABLE evidence_library IS 'Document and evidence management...';
 ```
 
 **Migration Notes**:
+
 - Skipped 4 tables that already existed (auditFindings, vendorRegistry, dataProcessingAgreements, notifications)
 - Skipped 7 enums that already existed
 - All new tables reference organizations and users tables with proper cascade rules
@@ -339,6 +362,7 @@ COMMENT ON TABLE evidence_library IS 'Document and evidence management...';
 **Status**: Complete with mock data (acceptable for now)
 
 **Chains Supported**: 10 chain families
+
 - Cosmos SDK
 - Polkadot/Substrate
 - NEAR Protocol
@@ -358,15 +382,16 @@ COMMENT ON TABLE evidence_library IS 'Document and evidence management...';
 
 ### Sprint 2.2 Targets vs Actuals
 
-| Metric | Target | Actual | Status |
-|--------|--------|--------|--------|
-| Service files completed | 4 | 4 | ✅ Complete |
-| TODOs resolved | 2 | 2 | ✅ Complete |
-| Schema tables migrated | 11 stubs | 6 new (4 existed) | ✅ Complete |
-| Evidence service implemented | Yes | Yes | ✅ Complete |
-| Build successful | Yes | Yes | ✅ Complete |
+| Metric                       | Target   | Actual            | Status      |
+| ---------------------------- | -------- | ----------------- | ----------- |
+| Service files completed      | 4        | 4                 | ✅ Complete |
+| TODOs resolved               | 2        | 2                 | ✅ Complete |
+| Schema tables migrated       | 11 stubs | 6 new (4 existed) | ✅ Complete |
+| Evidence service implemented | Yes      | Yes               | ✅ Complete |
+| Build successful             | Yes      | Yes               | ✅ Complete |
 
 **Lines Added**: ~870 lines
+
 - priorityActionService: ~280 lines
 - evidenceReminderService: ~230 lines
 - schema.ts: ~360 lines
@@ -377,49 +402,53 @@ COMMENT ON TABLE evidence_library IS 'Document and evidence management...';
 
 ### Files Modified Summary
 
-| File | Lines Added | Impact |
-|------|-------------|--------|
-| server/services/priorityActionService.ts | 280 | 2 TODOs completed |
-| shared/schema.ts | 360 | 6 new tables |
-| server/services/evidenceReminderService.ts | 230 | Full implementation |
-| db/migrations/003_add_service_layer_tables.sql | 162 | New migration |
-| **Total** | **1,032 lines** | **Production-ready services** |
+| File                                           | Lines Added     | Impact                        |
+| ---------------------------------------------- | --------------- | ----------------------------- |
+| server/services/priorityActionService.ts       | 280             | 2 TODOs completed             |
+| shared/schema.ts                               | 360             | 6 new tables                  |
+| server/services/evidenceReminderService.ts     | 230             | Full implementation           |
+| db/migrations/003_add_service_layer_tables.sql | 162             | New migration                 |
+| **Total**                                      | **1,032 lines** | **Production-ready services** |
 
 ### Key Technical Patterns
 
 **1. Audit Log Querying for Priority Actions**
+
 ```typescript
 const auditFindings = await db.query.auditLog.findMany({
-  where: (auditLog, { and, eq, like, or }) => and(
-    eq(auditLog.entityType, 'audit_finding'),
-    or(
-      like(auditLog.action, '%FINDING_CREATED%'),
-      like(auditLog.action, '%FINDING_IDENTIFIED%')
-    )
-  ),
+  where: (auditLog, { and, eq, like, or }) =>
+    and(
+      eq(auditLog.entityType, "audit_finding"),
+      or(like(auditLog.action, "%FINDING_CREATED%"), like(auditLog.action, "%FINDING_IDENTIFIED%")),
+    ),
   orderBy: (auditLog, { desc }) => [desc(auditLog.createdAt)],
-  limit: 50
+  limit: 50,
 });
 ```
 
 **2. Periodic Service with Interval Scheduling**
+
 ```typescript
 this.checkInterval = setInterval(() => {
-  this.checkExpiringEvidence().catch(err => {
+  this.checkExpiringEvidence().catch((err) => {
     console.error("[EvidenceReminders] Error in periodic check:", err);
   });
 }, this.CHECK_INTERVAL_MS);
 ```
 
 **3. Schema Foreign Key Relationships**
+
 ```typescript
 export const evidenceLibrary = pgTable("evidence_library", {
-  orgId: integer("org_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  orgId: integer("org_id")
+    .notNull()
+    .references(() => organizations.id, { onDelete: "cascade" }),
   ownerId: integer("owner_id").references(() => users.id, { onDelete: "set null" }),
 });
 ```
 
 **4. Role-Based Relevance Scoring**
+
 ```typescript
 const roleRelevanceMap: Record<string, number> = {
   DPO: 95,
@@ -437,6 +466,7 @@ const roleRelevanceMap: Record<string, number> = {
 ### Before Sprint 2.2
 
 **Service Layer Status**:
+
 - 2 TODOs in priorityActionService (placeholder logic)
 - evidenceReminderService stub (no functionality)
 - 11 schema stub tables (not usable)
@@ -448,6 +478,7 @@ const roleRelevanceMap: Record<string, number> = {
 ### After Sprint 2.2
 
 **Service Layer Status**:
+
 - ✅ Priority action detection across 5 data sources (DSAR, policies, controls, audits, training)
 - ✅ Evidence expiration monitoring with 4 reminder thresholds (30, 14, 7, 1 days)
 - ✅ 6 new schema tables (evidenceLibrary, complianceCalendar, comprehensivePrograms, vendorManagement, policyWorkspace, vendors)
@@ -455,6 +486,7 @@ const roleRelevanceMap: Record<string, number> = {
 - ✅ Role-based action prioritization
 
 **Operational Impact**:
+
 - Compliance teams receive evidence expiration alerts automatically
 - Priority dashboard shows actionable items from all services
 - Audit findings tracked and prioritized
@@ -468,6 +500,7 @@ const roleRelevanceMap: Record<string, number> = {
 ### Original Plan (from PHASE_2_KICKOFF_SUMMARY.md)
 
 **Task 2.2.1: Evidence Reminder Service** ✅
+
 - [x] Migrate evidenceLibrary schema from stub
 - [x] Migrate notifications schema (already existed)
 - [x] Implement expiration checking
@@ -475,18 +508,21 @@ const roleRelevanceMap: Record<string, number> = {
 - [x] Implement periodic service
 
 **Task 2.2.2: Priority Action Service** ✅
+
 - [x] Complete audit action detection TODO
 - [x] Complete training action detection TODO
 - [x] Test audit log querying
 - [x] Validate priority scoring
 
 **Task 2.2.3: Schema Stubs Migration** ✅
+
 - [x] Migrate 11 stub tables to real schema
 - [x] Create database migration file
 - [x] Add proper indexes
 - [x] Add foreign key constraints
 
 **Task 2.2.4: Non-EVM Connector** ✅
+
 - [x] Verify implementation
 - [x] Confirm mock data acceptable
 - [x] Status: Complete (no changes needed)
@@ -540,6 +576,7 @@ const roleRelevanceMap: Record<string, number> = {
 ### Priority Action Service Workflow
 
 **Action Aggregation** (5 data sources):
+
 1. **DSAR Actions**: Overdue requests, verification needed
 2. **Policy Actions**: Pending approvals, review due
 3. **Control Actions**: Implementation gaps, assessment needed
@@ -547,8 +584,9 @@ const roleRelevanceMap: Record<string, number> = {
 5. **Training Actions**: Overdue assignments, expiring certs (NEW in Sprint 2.2)
 
 **Priority Calculation**:
+
 ```typescript
-finalPriority = (urgency * 0.35) + (impact * 0.30) + (effort * 0.20) + (roleRelevance * 0.15)
+finalPriority = urgency * 0.35 + impact * 0.3 + effort * 0.2 + roleRelevance * 0.15;
 ```
 
 **Output**: Sorted list of actions for priority dashboard
@@ -558,6 +596,7 @@ finalPriority = (urgency * 0.35) + (impact * 0.30) + (effort * 0.20) + (roleRele
 ### Evidence Reminder Service Workflow
 
 **Periodic Check** (every 12 hours):
+
 1. Query evidenceLibrary for active items expiring in next 30 days
 2. Calculate days until expiration
 3. Check if days match reminder thresholds (30, 14, 7, 1)
@@ -565,6 +604,7 @@ finalPriority = (urgency * 0.35) + (impact * 0.30) + (effort * 0.20) + (roleRele
 5. Log notification in audit trail
 
 **Notification Types**:
+
 - **Critical** (≤1 day): Error notification
 - **High** (≤7 days): Warning notification
 - **Medium** (≤30 days): Info notification
@@ -575,13 +615,13 @@ finalPriority = (urgency * 0.35) + (impact * 0.30) + (effort * 0.20) + (roleRele
 
 ### Completion Status
 
-| Sprint | Status | Progress | Impact |
-|--------|--------|----------|--------|
-| Sprint 2.1 | ✅ Complete | 100% | 3 SOPs production-ready |
-| Sprint 2.2 | ✅ Complete | 100% | Service layer complete |
-| Sprint 2.3 | ⏳ Pending | 0% | Templates & documents |
-| Sprint 2.4 | ⏳ Pending | 0% | Frontend features |
-| **Phase 2 Total** | 🔄 In Progress | **50%** | **2/4 sprints complete** |
+| Sprint            | Status         | Progress | Impact                   |
+| ----------------- | -------------- | -------- | ------------------------ |
+| Sprint 2.1        | ✅ Complete    | 100%     | 3 SOPs production-ready  |
+| Sprint 2.2        | ✅ Complete    | 100%     | Service layer complete   |
+| Sprint 2.3        | ⏳ Pending     | 0%       | Templates & documents    |
+| Sprint 2.4        | ⏳ Pending     | 0%       | Frontend features        |
+| **Phase 2 Total** | 🔄 In Progress | **50%**  | **2/4 sprints complete** |
 
 ---
 
@@ -618,6 +658,7 @@ finalPriority = (urgency * 0.35) + (impact * 0.30) + (effort * 0.20) + (roleRele
 ### Sprint 2.3: Templates & Documents (Week 8)
 
 **Tasks**:
+
 1. Template document exporter (`server/templateDocumentExporter.ts`)
 2. Template content generator (`server/templateContentGenerator.ts`)
 3. Policy enrichment automation (`server/enrich-skeleton-policies.ts`)
@@ -628,15 +669,15 @@ finalPriority = (urgency * 0.35) + (impact * 0.30) + (effort * 0.20) + (roleRele
 
 ## 📊 Overall Initiative Progress
 
-| Phase | Status | Progress |
-|-------|--------|----------|
-| Phase 0: TODOs + Security | ✅ Complete | 100% |
-| Quick Wins | ✅ Complete | 100% |
-| Phase 1: Navigation | ✅ Complete | 100% |
-| **Phase 2: Features** | 🔄 **In Progress** | **50%** |
-| Phase 3: Performance | ⏳ Pending | 5% |
-| Phase 4: Code Quality | ⏳ Pending | 0% |
-| **Total Initiative** | 🔄 **Active** | **48%** |
+| Phase                     | Status             | Progress |
+| ------------------------- | ------------------ | -------- |
+| Phase 0: TODOs + Security | ✅ Complete        | 100%     |
+| Quick Wins                | ✅ Complete        | 100%     |
+| Phase 1: Navigation       | ✅ Complete        | 100%     |
+| **Phase 2: Features**     | 🔄 **In Progress** | **50%**  |
+| Phase 3: Performance      | ⏳ Pending         | 5%       |
+| Phase 4: Code Quality     | ⏳ Pending         | 0%       |
+| **Total Initiative**      | 🔄 **Active**      | **48%**  |
 
 **Updated from 45% to 48%** (Sprint 2.2 represents ~3% of overall 19-week initiative)
 
@@ -680,4 +721,4 @@ finalPriority = (urgency * 0.35) + (impact * 0.30) + (effort * 0.20) + (roleRele
 
 ---
 
-*Sprint 2.2 successfully completed all service layer implementations, providing production-ready priority action detection, evidence expiration monitoring, and comprehensive schema support for 6 new tables.*
+_Sprint 2.2 successfully completed all service layer implementations, providing production-ready priority action detection, evidence expiration monitoring, and comprehensive schema support for 6 new tables._

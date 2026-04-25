@@ -1,6 +1,6 @@
 /**
  * Regional VASP Frameworks RCSA-Enhanced Control Templates
- * 
+ *
  * This file contains 25 Risk Control Self-Assessment (RCSA) enhanced controls
  * for major regional Virtual Asset Service Provider (VASP) regulatory frameworks:
  * - VARA Dubai (5 controls)
@@ -13,7 +13,7 @@
 import type { RCSAEnhancedControl } from "./emerging-rcsa";
 
 function createVARAControl(
-  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">
+  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">,
 ): RCSAEnhancedControl {
   return {
     ...params,
@@ -23,7 +23,7 @@ function createVARAControl(
 }
 
 function createMASControl(
-  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">
+  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">,
 ): RCSAEnhancedControl {
   return {
     ...params,
@@ -33,7 +33,7 @@ function createMASControl(
 }
 
 function createHKSFCControl(
-  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">
+  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">,
 ): RCSAEnhancedControl {
   return {
     ...params,
@@ -43,7 +43,7 @@ function createHKSFCControl(
 }
 
 function createADGMControl(
-  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">
+  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">,
 ): RCSAEnhancedControl {
   return {
     ...params,
@@ -53,7 +53,7 @@ function createADGMControl(
 }
 
 function createFinCENControl(
-  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">
+  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">,
 ): RCSAEnhancedControl {
   return {
     ...params,
@@ -83,8 +83,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "License application and approval correspondence",
         "Annual compliance attestation submissions",
         "Material change notifications and VARA responses",
-        "License condition compliance documentation"
-      ]
+        "License condition compliance documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -92,7 +92,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 5
+      residualImpact: 5,
     },
     testProcedures: [
       {
@@ -101,7 +101,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of licenses held",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "VARA-LIC-001-T2",
@@ -109,7 +109,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All license conditions",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "VARA-LIC-001-T3",
@@ -117,17 +117,22 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All material changes in period",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["VARA Rulebook Chapter I", "VARA Virtual Asset Regulations", "UAE Federal Decree-Law No. 4 of 2022"],
+    regulationMappings: [
+      "VARA Rulebook Chapter I",
+      "VARA Virtual Asset Regulations",
+      "UAE Federal Decree-Law No. 4 of 2022",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "financial_services", "fintech"],
     priority: "critical",
-    implementationGuidance: "Establish dedicated VARA compliance function. Create license condition monitoring dashboard. Implement automated renewal tracking. Maintain direct communication channel with VARA for queries and notifications.",
+    implementationGuidance:
+      "Establish dedicated VARA compliance function. Create license condition monitoring dashboard. Implement automated renewal tracking. Maintain direct communication channel with VARA for queries and notifications.",
     controlOwner: "Chief Compliance Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 2. VARA AML Compliance
@@ -146,8 +151,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Customer risk assessment methodology",
         "Transaction monitoring rules and thresholds",
         "STR filing records and goAML submissions",
-        "AML training completion records"
-      ]
+        "AML training completion records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -155,7 +160,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -164,7 +169,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Complete AML program",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "VARA-AML-001-T2",
@@ -172,7 +177,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "50 high-risk transactions",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "VARA-AML-001-T3",
@@ -180,17 +185,23 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All STRs filed in period",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["VARA Rulebook Chapter IV", "UAE AML-CFT Law", "FATF Recommendations", "FIU-UAE Guidelines"],
+    regulationMappings: [
+      "VARA Rulebook Chapter IV",
+      "UAE AML-CFT Law",
+      "FATF Recommendations",
+      "FIU-UAE Guidelines",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Appoint qualified MLRO with VARA approval. Implement blockchain analytics for transaction monitoring. Establish goAML connectivity for STR filing. Conduct enterprise-wide AML risk assessment annually.",
+    implementationGuidance:
+      "Appoint qualified MLRO with VARA approval. Implement blockchain analytics for transaction monitoring. Establish goAML connectivity for STR filing. Conduct enterprise-wide AML risk assessment annually.",
     controlOwner: "Money Laundering Reporting Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 3. VARA Operational Requirements
@@ -209,8 +220,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Penetration test reports",
         "Business continuity and disaster recovery plans",
         "System availability and uptime reports",
-        "Incident response procedures and drill records"
-      ]
+        "Incident response procedures and drill records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -218,7 +229,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -227,7 +238,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All operational policies",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "VARA-OPS-001-T2",
@@ -235,7 +246,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "Critical systems recovery",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "VARA-OPS-001-T3",
@@ -243,17 +254,22 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All production systems",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["VARA Rulebook Chapter III", "VARA Technology and Cybersecurity Requirements", "UAE NESA Standards"],
+    regulationMappings: [
+      "VARA Rulebook Chapter III",
+      "VARA Technology and Cybersecurity Requirements",
+      "UAE NESA Standards",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "technology"],
     priority: "high",
-    implementationGuidance: "Implement 99.9% availability SLA for critical systems. Conduct annual penetration testing by VARA-approved assessors. Maintain hot standby for critical infrastructure. Test DR procedures bi-annually.",
+    implementationGuidance:
+      "Implement 99.9% availability SLA for critical systems. Conduct annual penetration testing by VARA-approved assessors. Maintain hot standby for critical infrastructure. Test DR procedures bi-annually.",
     controlOwner: "Chief Technology Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 4. VARA Consumer Protection
@@ -272,8 +288,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Custody reconciliation reports",
         "Fee disclosure documentation",
         "Complaints register and resolution records",
-        "Client communication templates"
-      ]
+        "Client communication templates",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -281,7 +297,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -290,7 +306,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "100% of client wallets",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "VARA-CP-001-T2",
@@ -298,7 +314,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All complaints in period",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "VARA-CP-001-T3",
@@ -306,17 +322,22 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "10 client agreements",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["VARA Rulebook Chapter V", "VARA Consumer Protection Regulations", "UAE Consumer Protection Law"],
+    regulationMappings: [
+      "VARA Rulebook Chapter V",
+      "VARA Consumer Protection Regulations",
+      "UAE Consumer Protection Law",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "financial_services"],
     priority: "high",
-    implementationGuidance: "Implement proof-of-reserves reporting. Establish independent custody oversight function. Create transparent fee calculator for clients. Maintain complaints escalation matrix with VARA notification thresholds.",
+    implementationGuidance:
+      "Implement proof-of-reserves reporting. Establish independent custody oversight function. Create transparent fee calculator for clients. Maintain complaints escalation matrix with VARA notification thresholds.",
     controlOwner: "Head of Client Services",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 5. VARA Reporting
@@ -335,8 +356,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Submitted report copies and acknowledgments",
         "Report review and approval workflows",
         "Material event notification records",
-        "VARA correspondence and query responses"
-      ]
+        "VARA correspondence and query responses",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -344,7 +365,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -353,7 +374,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All reports in period",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "VARA-RPT-001-T2",
@@ -361,17 +382,22 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "3 material reports",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["VARA Rulebook Chapter VI", "VARA Reporting Requirements", "UAE Central Bank Reporting Standards"],
+    regulationMappings: [
+      "VARA Rulebook Chapter VI",
+      "VARA Reporting Requirements",
+      "UAE Central Bank Reporting Standards",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "financial_services"],
     priority: "high",
-    implementationGuidance: "Implement regulatory reporting system with automated data extraction. Create T-5 deadline calendar with escalation alerts. Establish maker-checker process for all submissions. Archive all reports with submission confirmations.",
+    implementationGuidance:
+      "Implement regulatory reporting system with automated data extraction. Create T-5 deadline calendar with escalation alerts. Establish maker-checker process for all submissions. Archive all reports with submission confirmations.",
     controlOwner: "Head of Regulatory Reporting",
     frequency: "monthly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -394,8 +420,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "License application and approval documentation",
         "Base capital adequacy reports",
         "Annual compliance declaration",
-        "Change notification submissions to MAS"
-      ]
+        "Change notification submissions to MAS",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -403,7 +429,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 5
+      residualImpact: 5,
     },
     testProcedures: [
       {
@@ -412,7 +438,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All licenses held",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "MAS-PSA-001-T2",
@@ -420,7 +446,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "Monthly capital calculations",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "MAS-PSA-001-T3",
@@ -428,17 +454,23 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All license conditions",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["Payment Services Act 2019", "PS-M01 AML/CFT Notice", "MAS Notice PSN02", "MAS Guidelines on Licensing"],
+    regulationMappings: [
+      "Payment Services Act 2019",
+      "PS-M01 AML/CFT Notice",
+      "MAS Notice PSN02",
+      "MAS Guidelines on Licensing",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "payment_services", "fintech"],
     priority: "critical",
-    implementationGuidance: "Engage MAS-experienced compliance consultant for initial licensing. Implement real-time capital monitoring. Establish board-level PSA compliance oversight. Create comprehensive license condition tracking system.",
+    implementationGuidance:
+      "Engage MAS-experienced compliance consultant for initial licensing. Implement real-time capital monitoring. Establish board-level PSA compliance oversight. Create comprehensive license condition tracking system.",
     controlOwner: "Chief Compliance Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 7. MAS Technology Risk Management
@@ -457,8 +489,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "IT risk assessment reports",
         "Security architecture documentation",
         "Penetration test and vulnerability assessment reports",
-        "IT incident logs and response records"
-      ]
+        "IT incident logs and response records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -466,7 +498,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -475,7 +507,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Complete TRM framework",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "MAS-TRM-001-T2",
@@ -483,7 +515,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All critical systems",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "MAS-TRM-001-T3",
@@ -491,17 +523,23 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "2 incident response drills",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["MAS TRM Guidelines", "MAS Notice on Cyber Hygiene", "MAS Technology Risk Management Framework", "ISO 27001"],
+    regulationMappings: [
+      "MAS TRM Guidelines",
+      "MAS Notice on Cyber Hygiene",
+      "MAS Technology Risk Management Framework",
+      "ISO 27001",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "financial_services", "technology"],
     priority: "high",
-    implementationGuidance: "Implement MAS TRM Guidelines checklist. Conduct annual TRM gap assessment. Engage MAS-approved penetration testers. Establish IT risk committee with board reporting. Implement continuous vulnerability management.",
+    implementationGuidance:
+      "Implement MAS TRM Guidelines checklist. Conduct annual TRM gap assessment. Engage MAS-approved penetration testers. Establish IT risk committee with board reporting. Implement continuous vulnerability management.",
     controlOwner: "Chief Information Security Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 8. MAS AML/CFT
@@ -520,8 +558,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Customer risk rating methodology",
         "Transaction monitoring rules documentation",
         "STR filing records and STRO acknowledgments",
-        "Sanctions screening logs and hit resolution"
-      ]
+        "Sanctions screening logs and hit resolution",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -529,7 +567,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -538,7 +576,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 customer files across risk tiers",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "MAS-AML-001-T2",
@@ -546,7 +584,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "50 alerts",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "MAS-AML-001-T3",
@@ -554,17 +592,23 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "30 cross-border transfers",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["MAS Notice PSN02", "MAS Notice PS-M01", "FATF Recommendations", "Singapore CDSA"],
+    regulationMappings: [
+      "MAS Notice PSN02",
+      "MAS Notice PS-M01",
+      "FATF Recommendations",
+      "Singapore CDSA",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "payment_services"],
     priority: "critical",
-    implementationGuidance: "Implement Travel Rule solution for DPT transfers. Deploy blockchain analytics for transaction monitoring. Establish STRO filing workflows. Conduct ML/TF risk assessment specific to DPT services.",
+    implementationGuidance:
+      "Implement Travel Rule solution for DPT transfers. Deploy blockchain analytics for transaction monitoring. Establish STRO filing workflows. Conduct ML/TF risk assessment specific to DPT services.",
     controlOwner: "AML Compliance Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 9. MAS Customer Protection
@@ -583,8 +627,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Customer suitability assessment records",
         "Asset segregation audit reports",
         "Marketing materials with required warnings",
-        "Customer complaints handling records"
-      ]
+        "Customer complaints handling records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -592,7 +636,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -601,7 +645,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "20 new customer files",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "MAS-CP-001-T2",
@@ -609,7 +653,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All marketing materials",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "MAS-CP-001-T3",
@@ -617,17 +661,22 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "100% of customer assets",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["MAS Guidelines on Fair Dealing", "PSN02 Customer Protection", "MAS Marketing Restrictions Guidelines"],
+    regulationMappings: [
+      "MAS Guidelines on Fair Dealing",
+      "PSN02 Customer Protection",
+      "MAS Marketing Restrictions Guidelines",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "retail_financial_services"],
     priority: "high",
-    implementationGuidance: "Implement mandatory risk acknowledgment in onboarding. Restrict marketing channels per MAS guidelines. Establish proof-of-reserves process. Create customer complaint escalation to MAS procedure.",
+    implementationGuidance:
+      "Implement mandatory risk acknowledgment in onboarding. Restrict marketing channels per MAS guidelines. Establish proof-of-reserves process. Create customer complaint escalation to MAS procedure.",
     controlOwner: "Head of Customer Experience",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 10. MAS Ongoing Compliance
@@ -646,8 +695,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Annual compliance audit reports",
         "Material event notifications to MAS",
         "MAS inspection reports and remediation",
-        "Board compliance reporting packs"
-      ]
+        "Board compliance reporting packs",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -655,7 +704,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -664,7 +713,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All submissions in period",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "MAS-OGC-001-T2",
@@ -672,17 +721,22 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "5 key personnel",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["PSA Reporting Requirements", "MAS Notice on Reporting", "MAS Supervisory Framework"],
+    regulationMappings: [
+      "PSA Reporting Requirements",
+      "MAS Notice on Reporting",
+      "MAS Supervisory Framework",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "financial_services"],
     priority: "high",
-    implementationGuidance: "Implement regulatory calendar with automated reminders. Establish material event escalation matrix. Engage external auditor for annual compliance review. Maintain MAS relationship management log.",
+    implementationGuidance:
+      "Implement regulatory calendar with automated reminders. Establish material event escalation matrix. Engage external auditor for annual compliance review. Maintain MAS relationship management log.",
     controlOwner: "Chief Compliance Officer",
     frequency: "monthly",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -705,8 +759,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "License application and approval documentation",
         "Fit and proper assessment records",
         "Annual declaration and returns",
-        "License condition compliance monitoring"
-      ]
+        "License condition compliance monitoring",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -714,7 +768,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 5
+      residualImpact: 5,
     },
     testProcedures: [
       {
@@ -723,7 +777,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All licenses",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HKSFC-LIC-001-T2",
@@ -731,7 +785,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All responsible officers",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HKSFC-LIC-001-T3",
@@ -739,17 +793,23 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All license conditions",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["AMLO Schedule 3B", "SFC Guidelines for VATP", "SFO Licensing Requirements", "SFC Circular on VASPs"],
+    regulationMappings: [
+      "AMLO Schedule 3B",
+      "SFC Guidelines for VATP",
+      "SFO Licensing Requirements",
+      "SFC Circular on VASPs",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "exchange_operations"],
     priority: "critical",
-    implementationGuidance: "Engage SFC-experienced compliance consultant. Establish responsible officer oversight structure. Implement license condition monitoring system. Maintain ongoing dialogue with SFC Licensing Division.",
+    implementationGuidance:
+      "Engage SFC-experienced compliance consultant. Establish responsible officer oversight structure. Implement license condition monitoring system. Maintain ongoing dialogue with SFC Licensing Division.",
     controlOwner: "Chief Executive Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 12. HK SFC Investor Protection
@@ -768,8 +828,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Client classification records",
         "Suitability assessment documentation",
         "Risk disclosure acknowledgments",
-        "Professional investor certification"
-      ]
+        "Professional investor certification",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -777,7 +837,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -786,7 +846,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "30 client files",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HKSFC-IP-001-T2",
@@ -794,7 +854,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All professional investors",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HKSFC-IP-001-T3",
@@ -802,17 +862,23 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "20 new clients",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["SFC Code of Conduct", "SFC Guidelines for VATP", "SFO Investor Protection", "AMLO Client Requirements"],
+    regulationMappings: [
+      "SFC Code of Conduct",
+      "SFC Guidelines for VATP",
+      "SFO Investor Protection",
+      "AMLO Client Requirements",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "exchange_operations"],
     priority: "high",
-    implementationGuidance: "Implement mandatory professional investor gate for VATP. Create comprehensive suitability questionnaire. Establish cooling-off period for retail applicants. Deploy real-time investor classification checks.",
+    implementationGuidance:
+      "Implement mandatory professional investor gate for VATP. Create comprehensive suitability questionnaire. Establish cooling-off period for retail applicants. Deploy real-time investor classification checks.",
     controlOwner: "Head of Sales",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 13. HK SFC Custody Requirements
@@ -832,8 +898,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Insurance policy documentation",
         "Cold storage compliance reports",
         "Daily reconciliation records",
-        "Third-party custody audit reports"
-      ]
+        "Third-party custody audit reports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -841,7 +907,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -850,7 +916,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "100% of custody wallets",
         frequency: "daily",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HKSFC-CUS-001-T2",
@@ -858,7 +924,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All insurance policies",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HKSFC-CUS-001-T3",
@@ -866,17 +932,22 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "100% of client assets",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["SFC Guidelines for VATP Section 7", "AMLO Custody Requirements", "SFC Client Money Rules"],
+    regulationMappings: [
+      "SFC Guidelines for VATP Section 7",
+      "AMLO Custody Requirements",
+      "SFC Client Money Rules",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "custody_services"],
     priority: "critical",
-    implementationGuidance: "Implement 98% cold storage architecture. Obtain SFC-compliant custody insurance. Deploy multi-signature custody solution. Establish daily proof-of-reserves process. Engage Big 4 for annual custody audit.",
+    implementationGuidance:
+      "Implement 98% cold storage architecture. Obtain SFC-compliant custody insurance. Deploy multi-signature custody solution. Establish daily proof-of-reserves process. Engage Big 4 for annual custody audit.",
     controlOwner: "Head of Custody",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 14. HK SFC AML Requirements
@@ -896,8 +967,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Transaction monitoring system documentation",
         "STR filings and JFIU acknowledgments",
         "Sanctions screening results",
-        "AML training records"
-      ]
+        "AML training records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -905,7 +976,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -914,7 +985,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 customer files",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "HKSFC-AML-001-T2",
@@ -922,7 +993,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "50 transactions with scenarios",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HKSFC-AML-001-T3",
@@ -930,17 +1001,23 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All cross-border transfers",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["AMLO Part 3", "SFC AML/CFT Guideline", "FATF Recommendations", "JFIU Guidelines"],
+    regulationMappings: [
+      "AMLO Part 3",
+      "SFC AML/CFT Guideline",
+      "FATF Recommendations",
+      "JFIU Guidelines",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "exchange_operations"],
     priority: "critical",
-    implementationGuidance: "Deploy blockchain analytics platform for transaction monitoring. Implement Travel Rule solution meeting SFC requirements. Establish JFIU filing procedures. Conduct annual ML/TF risk assessment specific to VA activities.",
+    implementationGuidance:
+      "Deploy blockchain analytics platform for transaction monitoring. Implement Travel Rule solution meeting SFC requirements. Establish JFIU filing procedures. Conduct annual ML/TF risk assessment specific to VA activities.",
     controlOwner: "Money Laundering Reporting Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 15. HK SFC Market Integrity
@@ -959,8 +1036,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Surveillance system documentation",
         "Manipulation detection rules",
         "Surveillance alert investigation records",
-        "Trading restriction enforcement records"
-      ]
+        "Trading restriction enforcement records",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -968,7 +1045,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -977,7 +1054,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10 manipulation scenarios",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "HKSFC-MI-001-T2",
@@ -985,17 +1062,22 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All alerts in period",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["SFO Market Misconduct", "SFC Guidelines for VATP Section 6", "SFC Code of Conduct"],
+    regulationMappings: [
+      "SFO Market Misconduct",
+      "SFC Guidelines for VATP Section 6",
+      "SFC Code of Conduct",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "exchange_operations"],
     priority: "high",
-    implementationGuidance: "Deploy real-time market surveillance platform. Implement wash trading detection algorithms. Establish cross-market surveillance for multi-platform activity. Create escalation procedures to SFC for confirmed manipulation.",
+    implementationGuidance:
+      "Deploy real-time market surveillance platform. Implement wash trading detection algorithms. Establish cross-market surveillance for multi-platform activity. Create escalation procedures to SFC for confirmed manipulation.",
     controlOwner: "Head of Market Surveillance",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -1018,8 +1100,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Authorization application and approval",
         "Controllers and Senior Executive Function approvals",
         "Annual compliance attestation",
-        "Material change notifications"
-      ]
+        "Material change notifications",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1027,7 +1109,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 5
+      residualImpact: 5,
     },
     testProcedures: [
       {
@@ -1036,7 +1118,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All permissions held",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ADGM-LIC-001-T2",
@@ -1044,7 +1126,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All SEF holders",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ADGM-LIC-001-T3",
@@ -1052,17 +1134,23 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All authorization conditions",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["FSMR 2024", "ADGM Virtual Asset Framework", "FSRA Rulebook GEN", "ADGM Companies Regulations"],
+    regulationMappings: [
+      "FSMR 2024",
+      "ADGM Virtual Asset Framework",
+      "FSRA Rulebook GEN",
+      "ADGM Companies Regulations",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Engage ADGM-registered compliance officer. Establish SEF oversight structure. Implement authorization condition tracking. Maintain regular engagement with FSRA supervisory team.",
+    implementationGuidance:
+      "Engage ADGM-registered compliance officer. Establish SEF oversight structure. Implement authorization condition tracking. Maintain regular engagement with FSRA supervisory team.",
     controlOwner: "Chief Executive Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 17. ADGM Capital Requirements
@@ -1081,8 +1169,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Daily capital monitoring reports",
         "Monthly FSRA prudential returns",
         "Stress testing results",
-        "Capital breach notification procedures"
-      ]
+        "Capital breach notification procedures",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1090,7 +1178,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1099,7 +1187,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "Monthly calculations",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ADGM-CAP-001-T2",
@@ -1107,7 +1195,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All liquid assets",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ADGM-CAP-001-T3",
@@ -1115,17 +1203,22 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Annual stress test",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["FSRA PRU Rulebook", "ADGM Virtual Asset Framework", "BCBS Capital Standards"],
+    regulationMappings: [
+      "FSRA PRU Rulebook",
+      "ADGM Virtual Asset Framework",
+      "BCBS Capital Standards",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Implement real-time capital monitoring dashboard. Establish early warning thresholds at 120% of minimum. Create capital recovery plan. Conduct quarterly stress testing using FSRA scenarios.",
+    implementationGuidance:
+      "Implement real-time capital monitoring dashboard. Establish early warning thresholds at 120% of minimum. Create capital recovery plan. Conduct quarterly stress testing using FSRA scenarios.",
     controlOwner: "Chief Financial Officer",
     frequency: "daily",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 18. ADGM Conduct Requirements
@@ -1144,8 +1237,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Suitability assessment records",
         "Product disclosure documents",
         "Client agreement templates",
-        "Complaints register and resolution"
-      ]
+        "Complaints register and resolution",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1153,7 +1246,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1162,7 +1255,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 client files",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ADGM-COB-001-T2",
@@ -1170,7 +1263,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All complex product sales",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ADGM-COB-001-T3",
@@ -1178,17 +1271,22 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All complaints in period",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["FSRA COB Rulebook", "ADGM Virtual Asset Framework", "ADGM Treating Customers Fairly"],
+    regulationMappings: [
+      "FSRA COB Rulebook",
+      "ADGM Virtual Asset Framework",
+      "ADGM Treating Customers Fairly",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "financial_services"],
     priority: "high",
-    implementationGuidance: "Implement client classification workflow in onboarding. Create product governance framework for VA products. Establish TCF monitoring program. Deploy complaints management system with FSRA escalation thresholds.",
+    implementationGuidance:
+      "Implement client classification workflow in onboarding. Create product governance framework for VA products. Establish TCF monitoring program. Deploy complaints management system with FSRA escalation thresholds.",
     controlOwner: "Head of Compliance",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 19. ADGM Custody Requirements
@@ -1208,8 +1306,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Key management procedures",
         "Insurance certificates",
         "Disaster recovery plans and test results",
-        "Reconciliation reports"
-      ]
+        "Reconciliation reports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1217,7 +1315,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1226,7 +1324,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "100% of custody wallets",
         frequency: "daily",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ADGM-CUS-001-T2",
@@ -1234,7 +1332,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All key management systems",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ADGM-CUS-001-T3",
@@ -1242,17 +1340,22 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "Critical recovery scenarios",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["FSRA Custody Rulebook", "ADGM Virtual Asset Framework", "ADGM Client Money Rules"],
+    regulationMappings: [
+      "FSRA Custody Rulebook",
+      "ADGM Virtual Asset Framework",
+      "ADGM Client Money Rules",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "custody_services"],
     priority: "critical",
-    implementationGuidance: "Implement HSM-based key management. Deploy multi-signature custody with geographic distribution. Obtain custody-specific insurance. Establish real-time proof-of-reserves reporting. Conduct annual SOC 2 Type II audit.",
+    implementationGuidance:
+      "Implement HSM-based key management. Deploy multi-signature custody with geographic distribution. Obtain custody-specific insurance. Establish real-time proof-of-reserves reporting. Conduct annual SOC 2 Type II audit.",
     controlOwner: "Head of Custody Operations",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 20. ADGM AML/CFT
@@ -1272,8 +1375,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Blockchain analytics configuration",
         "STR filing records",
         "Sanctions screening logs",
-        "AML training records"
-      ]
+        "AML training records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1281,7 +1384,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1290,7 +1393,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 customer files across risk tiers",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ADGM-AML-001-T2",
@@ -1298,7 +1401,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "30 high-risk transaction scenarios",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ADGM-AML-001-T3",
@@ -1306,17 +1409,23 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All cross-border transfers",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["FSRA AML Rulebook", "UAE AML-CFT Law", "FATF Recommendations", "ADGM Sanctions Requirements"],
+    regulationMappings: [
+      "FSRA AML Rulebook",
+      "UAE AML-CFT Law",
+      "FATF Recommendations",
+      "ADGM Sanctions Requirements",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "financial_services"],
     priority: "critical",
-    implementationGuidance: "Deploy blockchain analytics platform integrated with TMS. Implement Travel Rule solution. Establish FIU reporting workflow. Conduct enterprise-wide ML/TF risk assessment annually. Appoint FSRA-approved MLRO.",
+    implementationGuidance:
+      "Deploy blockchain analytics platform integrated with TMS. Implement Travel Rule solution. Establish FIU reporting workflow. Conduct enterprise-wide ML/TF risk assessment annually. Appoint FSRA-approved MLRO.",
     controlOwner: "Money Laundering Reporting Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -1339,8 +1448,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "State money transmitter licenses",
         "Registration renewal submissions",
         "Agent registration records",
-        "Authorized signatory documentation"
-      ]
+        "Authorized signatory documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1348,7 +1457,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 5
+      residualImpact: 5,
     },
     testProcedures: [
       {
@@ -1357,7 +1466,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "MSB registration",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "FINCEN-MSB-001-T2",
@@ -1365,7 +1474,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All states of operation",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "FINCEN-MSB-001-T3",
@@ -1373,17 +1482,23 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All registered agents",
         frequency: "annual",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["31 CFR 1022", "Bank Secrecy Act", "FinCEN MSB Registration Rule", "State Money Transmission Laws"],
+    regulationMappings: [
+      "31 CFR 1022",
+      "Bank Secrecy Act",
+      "FinCEN MSB Registration Rule",
+      "State Money Transmission Laws",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "money_transmission", "fintech"],
     priority: "critical",
-    implementationGuidance: "Engage multi-state licensing counsel. Implement state license tracking system. Establish biennial renewal calendar. Maintain agent oversight program. Monitor state regulatory developments for new requirements.",
+    implementationGuidance:
+      "Engage multi-state licensing counsel. Implement state license tracking system. Establish biennial renewal calendar. Maintain agent oversight program. Monitor state regulatory developments for new requirements.",
     controlOwner: "Chief Compliance Officer",
     frequency: "annual",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 22. FinCEN BSA Compliance Program
@@ -1402,8 +1517,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Compliance officer designation",
         "Training records and materials",
         "Independent testing reports",
-        "CDD/EDD policies and procedures"
-      ]
+        "CDD/EDD policies and procedures",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1411,7 +1526,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1420,7 +1535,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Complete BSA program",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "FINCEN-BSA-001-T2",
@@ -1428,7 +1543,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All BSA-relevant employees",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "FINCEN-BSA-001-T3",
@@ -1436,17 +1551,28 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Annual independent test",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["31 CFR 1022.210", "Bank Secrecy Act", "FinCEN Guidance FIN-2019-G001", "FFIEC BSA/AML Manual"],
-    industryRelevance: ["cryptocurrency", "digital_assets", "money_transmission", "financial_services"],
+    regulationMappings: [
+      "31 CFR 1022.210",
+      "Bank Secrecy Act",
+      "FinCEN Guidance FIN-2019-G001",
+      "FFIEC BSA/AML Manual",
+    ],
+    industryRelevance: [
+      "cryptocurrency",
+      "digital_assets",
+      "money_transmission",
+      "financial_services",
+    ],
     priority: "critical",
-    implementationGuidance: "Document comprehensive BSA program with board approval. Appoint qualified BSA Officer with adequate authority and resources. Conduct risk-based annual training. Engage qualified independent testing firm. Implement CDD program per CDD Rule.",
+    implementationGuidance:
+      "Document comprehensive BSA program with board approval. Appoint qualified BSA Officer with adequate authority and resources. Conduct risk-based annual training. Engage qualified independent testing firm. Implement CDD program per CDD Rule.",
     controlOwner: "BSA Compliance Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 23. FinCEN SAR Filing
@@ -1465,8 +1591,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Alert investigation case files",
         "SAR decision documentation",
         "Filed SAR copies and acknowledgments",
-        "SAR filing timeliness tracking"
-      ]
+        "SAR filing timeliness tracking",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1474,7 +1600,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1483,7 +1609,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All SARs filed in period",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "FINCEN-SAR-001-T2",
@@ -1491,7 +1617,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "30 closed investigations",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "FINCEN-SAR-001-T3",
@@ -1499,17 +1625,28 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "15 filed SARs",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["31 CFR 1022.320", "Bank Secrecy Act", "FinCEN SAR Instructions", "FinCEN Virtual Currency Guidance"],
-    industryRelevance: ["cryptocurrency", "digital_assets", "money_transmission", "financial_services"],
+    regulationMappings: [
+      "31 CFR 1022.320",
+      "Bank Secrecy Act",
+      "FinCEN SAR Instructions",
+      "FinCEN Virtual Currency Guidance",
+    ],
+    industryRelevance: [
+      "cryptocurrency",
+      "digital_assets",
+      "money_transmission",
+      "financial_services",
+    ],
     priority: "critical",
-    implementationGuidance: "Implement blockchain analytics for crypto transaction monitoring. Create SAR decision committee with documented criteria. Establish 30-day filing workflow with escalation triggers. Maintain confidentiality of SAR filings. Track SAR trends for program enhancement.",
+    implementationGuidance:
+      "Implement blockchain analytics for crypto transaction monitoring. Create SAR decision committee with documented criteria. Establish 30-day filing workflow with escalation triggers. Maintain confidentiality of SAR filings. Track SAR trends for program enhancement.",
     controlOwner: "BSA Compliance Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 24. FinCEN CTR Filing
@@ -1528,8 +1665,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Transaction aggregation logic documentation",
         "Filed CTR copies and acknowledgments",
         "CTR exemption documentation",
-        "Filing timeliness tracking"
-      ]
+        "Filing timeliness tracking",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1537,7 +1674,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1546,7 +1683,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All cash transactions over $8,000",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "FINCEN-CTR-001-T2",
@@ -1554,7 +1691,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "50 customer transaction sets",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "FINCEN-CTR-001-T3",
@@ -1562,17 +1699,23 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All exempted entities",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["31 CFR 1022.310", "Bank Secrecy Act", "FinCEN CTR Instructions", "FinCEN CTR Exemption Rules"],
+    regulationMappings: [
+      "31 CFR 1022.310",
+      "Bank Secrecy Act",
+      "FinCEN CTR Instructions",
+      "FinCEN CTR Exemption Rules",
+    ],
     industryRelevance: ["cryptocurrency", "digital_assets", "money_transmission"],
     priority: "high",
-    implementationGuidance: "Implement automated transaction aggregation system. Create CTR preparation workflow with 10-day internal deadline. Maintain customer identification accuracy for CTR completion. Document exemption determinations with annual review.",
+    implementationGuidance:
+      "Implement automated transaction aggregation system. Create CTR preparation workflow with 10-day internal deadline. Maintain customer identification accuracy for CTR completion. Document exemption determinations with annual review.",
     controlOwner: "BSA Compliance Officer",
     frequency: "daily",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 25. FinCEN Recordkeeping
@@ -1592,8 +1735,8 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Customer identification records",
         "Transaction records",
         "Filed report archives",
-        "Records retrieval test results"
-      ]
+        "Records retrieval test results",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -1601,7 +1744,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1610,7 +1753,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10 historical record requests",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "FINCEN-REC-001-T2",
@@ -1618,7 +1761,7 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "50 records across categories",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "FINCEN-REC-001-T3",
@@ -1626,16 +1769,27 @@ export const REGIONAL_VASP_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All destruction events",
         frequency: "annual",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["31 CFR 1010.410", "31 CFR 1010.430", "Bank Secrecy Act", "FinCEN Recordkeeping Requirements"],
-    industryRelevance: ["cryptocurrency", "digital_assets", "money_transmission", "financial_services"],
+    regulationMappings: [
+      "31 CFR 1010.410",
+      "31 CFR 1010.430",
+      "Bank Secrecy Act",
+      "FinCEN Recordkeeping Requirements",
+    ],
+    industryRelevance: [
+      "cryptocurrency",
+      "digital_assets",
+      "money_transmission",
+      "financial_services",
+    ],
     priority: "high",
-    implementationGuidance: "Implement enterprise records management system with BSA-specific retention rules. Create rapid retrieval procedures for regulatory requests (120-hour target). Maintain immutable audit trail for all BSA records. Document destruction with approval workflow.",
+    implementationGuidance:
+      "Implement enterprise records management system with BSA-specific retention rules. Create rapid retrieval procedures for regulatory requests (120-hour target). Maintain immutable audit trail for all BSA records. Document destruction with approval workflow.",
     controlOwner: "BSA Compliance Officer",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
-  })
+    maturityLevel: "managed",
+  }),
 ];

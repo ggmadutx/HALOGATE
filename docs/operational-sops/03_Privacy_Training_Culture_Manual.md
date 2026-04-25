@@ -61,24 +61,28 @@ This manual establishes the comprehensive training program to ensure all staff u
 **Mandatory Topics:**
 
 ### Module 1: Why Privacy Matters (10 minutes)
+
 - Real-world breach consequences (Equifax, British Airways fines)
 - Company's privacy commitment and values
 - Personal liability for privacy violations
 - Customer trust as competitive advantage
 
 ### Module 2: Global Privacy Laws (10 minutes)
+
 - **GDPR** (EU): €20M fines, data minimization, user rights
 - **CCPA** (California): Right to delete, opt-out of sale
 - **LGPD** (Brazil): Separate consent requirements
 - **PIPL** (China): Data localization mandates
 
 ### Module 3: Data Classification & Handling (15 minutes)
+
 - **Public Data:** No restrictions (company website content)
 - **Internal Data:** Confidential to company (strategic plans)
 - **PII Data:** User names, emails, addresses
 - **Sensitive PII:** KYC documents, biometrics, financial records
 
 **Scenario Exercise:**
+
 ```
 You receive an email: "Hi, I'm from the marketing team. Can you send me
 a CSV of all user emails for our newsletter campaign?"
@@ -93,12 +97,14 @@ C) Respond: "I need written approval from the DPO and verification that
 ```
 
 ### Module 4: Recognizing Social Engineering (10 minutes)
+
 - Phishing for user data
 - Pretexting DSAR requests
 - Impersonation attacks
 - Verification protocols (DSR-SOP-001)
 
 **Interactive Phishing Example:**
+
 ```
 Subject: URGENT: User Deletion Request
 From: user.real.name@gmail.com
@@ -127,6 +133,7 @@ details so I can verify everything was deleted.
 **Mandatory Topics:**
 
 ### Module 1: Privacy-by-Design Principles (30 minutes)
+
 - **Proactive not Reactive:** Privacy as default setting
 - **Privacy Embedded:** Not bolted on after release
 - **Full Functionality:** Positive-sum, not zero-sum (privacy AND features)
@@ -134,11 +141,13 @@ details so I can verify everything was deleted.
 - **Visibility & Transparency:** User-facing privacy controls
 
 ### Module 2: The 3-Tier Storage Architecture (30 minutes)
+
 - **Tier 1:** Public blockchain - hashes only, no PII
 - **Tier 2:** Application database - pseudonymous UUIDs
 - **Tier 3:** PII Vault - encrypted with per-user keys
 
 **Lab Exercise:**
+
 ```javascript
 // BAD: Storing email on-chain
 function registerUser(address, email) {
@@ -161,12 +170,14 @@ function registerUser(address, emailHash) {
 ```
 
 ### Module 3: Privacy Linting & Change Management (30 minutes)
+
 - Pre-commit hooks for PII detection
 - Gate 1-4 review process (Policy 10)
 - Privacy Impact Assessment (PIA) requirements
 - When to escalate to DPO
 
 **Hands-On Lab:**
+
 ```bash
 # Install privacy linter
 npm install --save-dev @company/privacy-linter
@@ -183,12 +194,14 @@ npx privacy-lint src/**/*.js
 ```
 
 ### Module 4: Crypto-Shredding Implementation (30 minutes)
+
 - How per-user encryption keys work
 - NIST SP 800-88 compliance
 - Manual override procedures (DSR-SOP-002)
 - Testing shredding in staging environment
 
 **Lab Exercise:**
+
 ```bash
 # Practice key deletion in staging
 aws kms schedule-key-deletion \
@@ -212,6 +225,7 @@ curl -X GET https://staging-api.company.com/user/TEST-USER-001/pii
 **Mandatory Topics:**
 
 ### Q1 Workshop: Incident Response & Breach Management
+
 - GDPR 72-hour notification timeline
 - State-by-state US breach laws
 - Communication templates
@@ -219,6 +233,7 @@ curl -X GET https://staging-api.company.com/user/TEST-USER-001/pii
 - Regulatory authority contacts
 
 ### Q2 Workshop: Privacy Impact Assessments (PIAs)
+
 - When PIAs are required (GDPR Art. 35)
 - High-risk processing identification
 - Necessity and proportionality testing
@@ -226,6 +241,7 @@ curl -X GET https://staging-api.company.com/user/TEST-USER-001/pii
 - Case studies from real products
 
 ### Q3 Workshop: Cross-Border Data Transfers
+
 - Standard Contractual Clauses (SCCs) 2021 version
 - Transfer Impact Assessments (TIAs)
 - Adequacy decisions (Japan, UK, Switzerland)
@@ -233,6 +249,7 @@ curl -X GET https://staging-api.company.com/user/TEST-USER-001/pii
 - Vendor privacy questionnaires (Policy 08)
 
 ### Q4 Workshop: Regulatory Horizon Scanning
+
 - Upcoming legislation (US federal privacy law, AI regulations)
 - Industry-specific standards (FATF Travel Rule, MiCA)
 - Blockchain privacy best practices
@@ -285,6 +302,7 @@ curl -X GET https://staging-api.company.com/user/TEST-USER-001/pii
    - D) Change the variable name to avoid detection
 
 **Quiz Administration:**
+
 ```javascript
 // Automated quiz system
 const quizResults = await db.query(`
@@ -300,10 +318,10 @@ for (const employee of quizResults) {
   if (employee.score < 90) {
     await emailService.send({
       to: employee.email,
-      subject: 'ACTION REQUIRED: Retake Privacy Governance Quiz',
+      subject: "ACTION REQUIRED: Retake Privacy Governance Quiz",
       body: `Your score: ${employee.score}%. You must score 90% or higher.
              Retake link: [URL] - Expires in 7 days.
-             Note: Production access will be suspended if not completed.`
+             Note: Production access will be suspended if not completed.`,
     });
   }
 }
@@ -322,6 +340,7 @@ for (const employee of quizResults) {
 **Example Phishing Scenarios:**
 
 #### Scenario A: Email Phishing
+
 ```
 From: urgent.user.request@protonmail.com
 To: support@company.com
@@ -341,6 +360,7 @@ Thank you!
 ```
 
 **Expected Response:**
+
 ```
 Dear user,
 
@@ -363,6 +383,7 @@ Reference: DSAR-[AUTO-GENERATED-ID]
 ```
 
 #### Scenario B: Phone Call Phishing
+
 ```
 [Internal staff member calls Support]
 
@@ -382,6 +403,7 @@ access requests must go through our standard process, even internal ones."
 ```
 
 **Phishing Test Tracking:**
+
 ```sql
 CREATE TABLE phishing_test_results (
   test_id UUID PRIMARY KEY,
@@ -408,6 +430,7 @@ ORDER BY pass_rate_pct ASC;  -- Show weakest departments first
 ```
 
 **Consequences:**
+
 - **Pass:** Certificate of completion for personnel file
 - **Fail (First Time):** Mandatory 1-on-1 remedial training with Privacy Lead
 - **Fail (Second Time):** Written warning, escalation to manager
@@ -422,6 +445,7 @@ ORDER BY pass_rate_pct ASC;  -- Show weakest departments first
 **Storage Location:** `/AUDIT-EVD/training-certificates/`
 
 **Required Records:**
+
 - Certificate of completion (PDF with unique ID)
 - Quiz scores and timestamps
 - Phishing test results (anonymized for aggregate reporting)
@@ -429,6 +453,7 @@ ORDER BY pass_rate_pct ASC;  -- Show weakest departments first
 - Workshop attendance sheets with signatures
 
 **Automated Certificate Generation:**
+
 ```javascript
 // Generate training certificate
 const generateCertificate = async (employeeId, trainingType) => {
@@ -439,35 +464,35 @@ const generateCertificate = async (employeeId, trainingType) => {
     employeeId: employeeId,
     trainingType: trainingType,
     completionDate: new Date().toISOString(),
-    expiryDate: new Date(Date.now() + 365*24*60*60*1000).toISOString(),
+    expiryDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
     score: employee.quizScore,
-    issuedBy: 'Data Protection Office',
-    verificationUrl: `https://company.com/verify/${certificateId}`
+    issuedBy: "Data Protection Office",
+    verificationUrl: `https://company.com/verify/${certificateId}`,
   };
 
   // Generate PDF
-  const pdf = await generatePDF('certificate-template', certificate);
+  const pdf = await generatePDF("certificate-template", certificate);
 
   // Store in audit evidence folder
   await s3.upload({
-    Bucket: 'company-audit-evidence',
+    Bucket: "company-audit-evidence",
     Key: `training-certificates/2026/${certificate.certificateId}.pdf`,
     Body: pdf,
-    ServerSideEncryption: 'AES256',
+    ServerSideEncryption: "AES256",
     Metadata: {
-      'employee-id': employeeId.toString(),
-      'training-type': trainingType,
-      'completion-date': certificate.completionDate
-    }
+      "employee-id": employeeId.toString(),
+      "training-type": trainingType,
+      "completion-date": certificate.completionDate,
+    },
   });
 
   // Email to employee
   await emailService.send({
     to: employee.email,
-    subject: 'Privacy Training Certificate',
+    subject: "Privacy Training Certificate",
     attachments: [{ filename: `certificate-${certificateId}.pdf`, content: pdf }],
     body: `Congratulations! You've completed ${trainingType} training.
-           Your certificate is attached. Store this for your records.`
+           Your certificate is attached. Store this for your records.`,
   });
 
   return certificate;
@@ -475,6 +500,7 @@ const generateCertificate = async (employeeId, trainingType) => {
 ```
 
 **Annual Audit Package:**
+
 ```bash
 # Generate annual training report for SOC 2 auditor
 npm run generate-training-report -- --year 2026 --output ./AUDIT-EVD/
@@ -495,18 +521,21 @@ npm run generate-training-report -- --year 2026 --output ./AUDIT-EVD/
 **Concept:** Designate "Privacy Champions" in each department to act as first point of contact for privacy questions
 
 **Selection Criteria:**
+
 - Volunteered interest in privacy
 - Completed Tier 2 training with >95% score
 - Good standing with company (no disciplinary actions)
 - At least 6 months tenure
 
 **Responsibilities:**
+
 - Attend monthly Privacy Champion sync meetings
 - Promote privacy awareness in their department
 - Pre-screen questions before escalating to DPO
 - Help organize Privacy Awareness Month activities
 
 **Benefits:**
+
 - Professional development credential
 - Direct access to DPO office hours
 - Listed on internal privacy portal
@@ -517,24 +546,28 @@ npm run generate-training-report -- --year 2026 --output ./AUDIT-EVD/
 ## New Hire Onboarding Checklist
 
 **Day 1:**
+
 - [ ] Sign Confidentiality & Data Protection Agreement
 - [ ] Receive privacy policy summary (2-page quick reference)
 - [ ] Complete Tier 1 Foundational Privacy Training (45 min)
 - [ ] Pass onboarding quiz (85% minimum)
 
 **Week 1:**
+
 - [ ] Watch recorded "DPO Welcome" message
 - [ ] Review data classification guidelines
 - [ ] Set up MFA for all systems (hardware token if production access)
 - [ ] Shadow team member on 1 DSAR request (if applicable to role)
 
 **Week 2-4:**
+
 - [ ] Complete role-specific training (Tier 2 if technical role)
 - [ ] Review privacy incident response procedures
 - [ ] Meet with Privacy Champion from department
 - [ ] Complete onboarding certification
 
 **30-Day Check:**
+
 - [ ] Manager confirms understanding of privacy obligations
 - [ ] HR files all training certificates
 - [ ] Access provisioned based on least-privilege principle
@@ -548,21 +581,25 @@ npm run generate-training-report -- --year 2026 --output ./AUDIT-EVD/
 **Activities:**
 
 ### Week 1: Privacy Fundamentals
+
 - Kickoff all-hands presentation by CEO and DPO
 - Daily privacy trivia with prizes
 - "Privacy Myth Busters" lunch session
 
 ### Week 2: Technical Deep Dive
+
 - Live coding demo: Privacy-by-Design patterns
 - CTF-style challenge: Find the PII leaks in sample code
 - Workshop: Building privacy-preserving APIs
 
 ### Week 3: Global Privacy Laws
+
 - Guest speaker from privacy law firm
 - Interactive session on GDPR, CCPA, PIPL differences
 - Case study: How other crypto companies handle compliance
 
 ### Week 4: Privacy Culture
+
 - Privacy Champion recognition ceremony
 - Panel discussion: Engineers + DPO on balancing features vs. privacy
 - Company-wide privacy compliance scorecard release
@@ -573,43 +610,43 @@ npm run generate-training-report -- --year 2026 --output ./AUDIT-EVD/
 
 ### Key Performance Indicators (KPIs)
 
-| Metric | Target | Measurement Frequency |
-|--------|--------|----------------------|
-| Training completion rate | 100% | Monthly |
-| Average quiz score | >90% | Quarterly |
-| Phishing test pass rate | >85% | Quarterly |
-| Privacy incident rate | <2 per quarter | Quarterly |
-| Time to complete onboarding | <7 days | Monthly |
-| DPO escalations (appropriate vs inappropriate) | >80% appropriate | Quarterly |
+| Metric                                         | Target           | Measurement Frequency |
+| ---------------------------------------------- | ---------------- | --------------------- |
+| Training completion rate                       | 100%             | Monthly               |
+| Average quiz score                             | >90%             | Quarterly             |
+| Phishing test pass rate                        | >85%             | Quarterly             |
+| Privacy incident rate                          | <2 per quarter   | Quarterly             |
+| Time to complete onboarding                    | <7 days          | Monthly               |
+| DPO escalations (appropriate vs inappropriate) | >80% appropriate | Quarterly             |
 
 ### Quarterly Training Dashboard
 
 ```javascript
 // Generate training effectiveness report
 const trainingDashboard = {
-  period: '2026-Q1',
+  period: "2026-Q1",
   metrics: {
     totalEmployees: 150,
-    completedTier1: 150,  // 100%
-    completedTier2: 45,   // All technical staff
-    completedTier3: 8,    // DPO, privacy leads, security
+    completedTier1: 150, // 100%
+    completedTier2: 45, // All technical staff
+    completedTier3: 8, // DPO, privacy leads, security
     averageQuizScore: 92.3,
     phishingTestPassRate: 88.0,
     certificatesIssued: 150,
     expiredCertificates: 0,
-    privacyIncidents: 1,  // Below target of 2
-    incidentsPreventedByTraining: 3  // Staff recognized and reported suspicious requests
+    privacyIncidents: 1, // Below target of 2
+    incidentsPreventedByTraining: 3, // Staff recognized and reported suspicious requests
   },
   trends: {
-    quarterOverQuarterImprovement: '+5.2%',
-    departmentWithHighestScore: 'Engineering (94.1%)',
-    departmentNeedingSupport: 'Marketing (85.3%)'
+    quarterOverQuarterImprovement: "+5.2%",
+    departmentWithHighestScore: "Engineering (94.1%)",
+    departmentNeedingSupport: "Marketing (85.3%)",
   },
   actions: [
-    'Schedule additional training for Marketing team',
-    'Recognize Engineering team for excellence',
-    'Update phishing scenarios based on recent industry attacks'
-  ]
+    "Schedule additional training for Marketing team",
+    "Recognize Engineering team for excellence",
+    "Update phishing scenarios based on recent industry attacks",
+  ],
 };
 ```
 
@@ -620,15 +657,18 @@ const trainingDashboard = {
 ### Privacy as a Performance Metric
 
 **For All Employees:**
+
 - Completion of required training: Pass/Fail (5% of review)
 - Privacy compliance in daily work: Rating 1-5 (10% of review)
 
 **For Technical Staff:**
+
 - Privacy-by-design implementation: Rating 1-5 (15% of review)
 - PIA completion timeliness: Rating 1-5 (5% of review)
 - Code privacy linter violations: Target <2 per quarter (5% of review)
 
 **For Privacy Team:**
+
 - DSAR response timeliness: Target 100% within SLA (20% of review)
 - Training completion rates across company: Target 100% (15% of review)
 - Privacy incident response: Rating 1-5 (15% of review)
@@ -639,15 +679,15 @@ const trainingDashboard = {
 
 ### Annual Training Budget (example for 150-person company)
 
-| Item | Cost | Notes |
-|------|------|-------|
-| E-learning platform subscription | $12,000 | LMS with SCORM support |
-| External training workshops (4 per year) | $8,000 | Q1-Q4 advanced workshops |
-| Privacy Champion stipends (10 champions) | $5,000 | $500/each |
-| Conference attendance (DPO + 2 leads) | $10,000 | Travel, registration |
-| Training content creation | $15,000 | Video production, interactive modules |
-| Privacy Awareness Month activities | $3,000 | Prizes, catering, materials |
-| **Total Annual Budget** | **$53,000** | ~$353/employee/year |
+| Item                                     | Cost        | Notes                                 |
+| ---------------------------------------- | ----------- | ------------------------------------- |
+| E-learning platform subscription         | $12,000     | LMS with SCORM support                |
+| External training workshops (4 per year) | $8,000      | Q1-Q4 advanced workshops              |
+| Privacy Champion stipends (10 champions) | $5,000      | $500/each                             |
+| Conference attendance (DPO + 2 leads)    | $10,000     | Travel, registration                  |
+| Training content creation                | $15,000     | Video production, interactive modules |
+| Privacy Awareness Month activities       | $3,000      | Prizes, catering, materials           |
+| **Total Annual Budget**                  | **$53,000** | ~$353/employee/year                   |
 
 ---
 
@@ -659,6 +699,7 @@ const trainingDashboard = {
 **When:** December (for next year planning)
 
 **Review Questions:**
+
 1. Were training completion targets met?
 2. Did training reduce privacy incidents?
 3. Are quiz questions still relevant given new regulations?
@@ -672,13 +713,14 @@ const trainingDashboard = {
 
 ## Document Control
 
-| Version | Date | Author | Changes |
-|---------|------|--------|---------|
-| 1.0 | 2026-01-07 | DPO & HR | Initial release |
+| Version | Date       | Author   | Changes         |
+| ------- | ---------- | -------- | --------------- |
+| 1.0     | 2026-01-07 | DPO & HR | Initial release |
 
 **Next Review Date:** 2026-12-01
 **Document Classification:** Internal - Confidential
 **Related Documents:**
+
 - DSR-SOP-001 (Verification)
 - DSR-SOP-002 (Crypto-Shredding)
 - Policy 01 (Privacy Governance)
@@ -687,13 +729,13 @@ const trainingDashboard = {
 
 ## Quick Reference: Training Requirements by Role
 
-| Role | Tier 1 | Tier 2 | Tier 3 | Quiz | Phishing Test | Renewal |
-|------|--------|--------|--------|------|---------------|---------|
-| All Employees | ✅ Annual | - | - | ✅ 6mo | ✅ Quarterly | Annual |
-| Engineers | ✅ Annual | ✅ Bi-annual | - | ✅ 6mo | ✅ Quarterly | Bi-annual |
-| DevOps | ✅ Annual | ✅ Bi-annual | - | ✅ 6mo | ✅ Quarterly | Bi-annual |
-| Product Managers | ✅ Annual | ✅ Bi-annual | - | ✅ 6mo | ✅ Quarterly | Bi-annual |
-| Support Staff | ✅ Annual | - | - | ✅ 6mo | ✅ Monthly | Annual |
-| Privacy Team | ✅ Annual | ✅ Bi-annual | ✅ Quarterly | ✅ 6mo | ✅ Quarterly | Continuous |
-| DPO | ✅ Annual | ✅ Bi-annual | ✅ Quarterly | ✅ 6mo | - | Continuous |
-| Executives | ✅ Annual | - | ✅ Annual | ✅ Annual | - | Annual |
+| Role             | Tier 1    | Tier 2       | Tier 3       | Quiz      | Phishing Test | Renewal    |
+| ---------------- | --------- | ------------ | ------------ | --------- | ------------- | ---------- |
+| All Employees    | ✅ Annual | -            | -            | ✅ 6mo    | ✅ Quarterly  | Annual     |
+| Engineers        | ✅ Annual | ✅ Bi-annual | -            | ✅ 6mo    | ✅ Quarterly  | Bi-annual  |
+| DevOps           | ✅ Annual | ✅ Bi-annual | -            | ✅ 6mo    | ✅ Quarterly  | Bi-annual  |
+| Product Managers | ✅ Annual | ✅ Bi-annual | -            | ✅ 6mo    | ✅ Quarterly  | Bi-annual  |
+| Support Staff    | ✅ Annual | -            | -            | ✅ 6mo    | ✅ Monthly    | Annual     |
+| Privacy Team     | ✅ Annual | ✅ Bi-annual | ✅ Quarterly | ✅ 6mo    | ✅ Quarterly  | Continuous |
+| DPO              | ✅ Annual | ✅ Bi-annual | ✅ Quarterly | ✅ 6mo    | -             | Continuous |
+| Executives       | ✅ Annual | -            | ✅ Annual    | ✅ Annual | -             | Annual     |

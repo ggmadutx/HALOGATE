@@ -17,7 +17,7 @@ export class ServiceIsolationError extends Error {
 
 /**
  * Tenant Enforcement Utility
- * 
+ *
  * MISSION CRITICAL: Implements Rule 6 (Hard-Fail Isolation) at the Service Boundary.
  * Ensures that all service-level operations have valid organizational context
  * and respect user role constraints (e.g., Auditor Read-Only).
@@ -29,11 +29,16 @@ export const TenantEnforcement = {
    */
   requireTenant(orgProfileId: string | number | undefined | null): string {
     if (orgProfileId === undefined || orgProfileId === null || orgProfileId === "") {
-      logger.error("[TenantEnforcement] CRITICAL: Service called without mandatory orgProfileId context.", {
-        severity: "CRITICAL",
-        action: "HARD_FAIL_ISOLATION"
-      });
-      throw new ServiceIsolationError("Organizational context (orgProfileId) is required for this operation.");
+      logger.error(
+        "[TenantEnforcement] CRITICAL: Service called without mandatory orgProfileId context.",
+        {
+          severity: "CRITICAL",
+          action: "HARD_FAIL_ISOLATION",
+        },
+      );
+      throw new ServiceIsolationError(
+        "Organizational context (orgProfileId) is required for this operation.",
+      );
     }
     return String(orgProfileId);
   },
@@ -46,9 +51,12 @@ export const TenantEnforcement = {
     if (role === "auditor") {
       logger.warn("[TenantEnforcement] BLOCKED: Auditor attempted mutation at service level.", {
         role,
-        action: "AUDITOR_WRITE_BLOCKED"
+        action: "AUDITOR_WRITE_BLOCKED",
       });
-      throw new ServiceIsolationError("Auditors are restricted to read-only access for this resource.", "AUDITOR_READ_ONLY_VIOLATION");
+      throw new ServiceIsolationError(
+        "Auditors are restricted to read-only access for this resource.",
+        "AUDITOR_READ_ONLY_VIOLATION",
+      );
     }
   },
 
@@ -61,5 +69,5 @@ export const TenantEnforcement = {
       this.requireWriteAccess(role);
     }
     return validId;
-  }
+  },
 };

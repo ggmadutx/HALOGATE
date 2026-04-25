@@ -19,7 +19,11 @@ export const isoSecurityObjectives = pgTable("iso_security_objectives", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertIsoSecurityObjectiveSchema = createInsertSchema(isoSecurityObjectives).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertIsoSecurityObjectiveSchema = createInsertSchema(isoSecurityObjectives).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertIsoSecurityObjective = z.infer<typeof insertIsoSecurityObjectiveSchema>;
 export type IsoSecurityObjective = typeof isoSecurityObjectives.$inferSelect;
 
@@ -40,7 +44,11 @@ export const isoCommunicationRecords = pgTable("iso_communication_records", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertIsoCommunicationRecordSchema = createInsertSchema(isoCommunicationRecords).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertIsoCommunicationRecordSchema = createInsertSchema(isoCommunicationRecords).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertIsoCommunicationRecord = z.infer<typeof insertIsoCommunicationRecordSchema>;
 export type IsoCommunicationRecord = typeof isoCommunicationRecords.$inferSelect;
 
@@ -62,6 +70,8 @@ export const isoContinualImprovement = pgTable("iso_continual_improvement", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertIsoContinualImprovementSchema = createInsertSchema(isoContinualImprovement).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertIsoContinualImprovementSchema = createInsertSchema(isoContinualImprovement).omit(
+  { id: true, createdAt: true, updatedAt: true },
+);
 export type InsertIsoContinualImprovement = z.infer<typeof insertIsoContinualImprovementSchema>;
 export type IsoContinualImprovement = typeof isoContinualImprovement.$inferSelect;

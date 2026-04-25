@@ -163,18 +163,38 @@ const adminPortalRoutes: BreadcrumbConfig[] = [
   { path: "/halogate-admin/audit-package", label: "Audit Package", parent: "/halogate-admin" },
   { path: "/halogate-admin/findings", label: "Findings", parent: "/halogate-admin" },
   { path: "/halogate-admin/policies", label: "Policies", parent: "/halogate-admin" },
-  { path: "/halogate-admin/governance-signoff", label: "Governance Sign-Off", parent: "/halogate-admin" },
+  {
+    path: "/halogate-admin/governance-signoff",
+    label: "Governance Sign-Off",
+    parent: "/halogate-admin",
+  },
   { path: "/halogate-admin/soa", label: "Statement of Applicability", parent: "/halogate-admin" },
   { path: "/halogate-admin/legal", label: "Legal Documents", parent: "/halogate-admin" },
   { path: "/halogate-admin/risk-register", label: "Risk Register", parent: "/halogate-admin" },
-  { path: "/halogate-admin/controls-library", label: "Controls Library", parent: "/halogate-admin" },
+  {
+    path: "/halogate-admin/controls-library",
+    label: "Controls Library",
+    parent: "/halogate-admin",
+  },
   { path: "/halogate-admin/access-reviews", label: "Access Reviews", parent: "/halogate-admin" },
-  { path: "/halogate-admin/change-management", label: "Change Management", parent: "/halogate-admin" },
+  {
+    path: "/halogate-admin/change-management",
+    label: "Change Management",
+    parent: "/halogate-admin",
+  },
   { path: "/halogate-admin/chain-evidence", label: "Chain Evidence", parent: "/halogate-admin" },
-  { path: "/halogate-admin/bitcoin-anchoring", label: "Bitcoin Anchoring", parent: "/halogate-admin" },
+  {
+    path: "/halogate-admin/bitcoin-anchoring",
+    label: "Bitcoin Anchoring",
+    parent: "/halogate-admin",
+  },
   { path: "/halogate-admin/audit-log", label: "Audit Log", parent: "/halogate-admin" },
   { path: "/halogate-admin/kms", label: "Cloud KMS", parent: "/halogate-admin" },
-  { path: "/halogate-admin/custody-oversight", label: "Custody Oversight", parent: "/halogate-admin" },
+  {
+    path: "/halogate-admin/custody-oversight",
+    label: "Custody Oversight",
+    parent: "/halogate-admin",
+  },
   { path: "/halogate-admin/organizations", label: "Organizations", parent: "/halogate-admin" },
   { path: "/halogate-admin/onboarding", label: "Client Onboarding", parent: "/halogate-admin" },
   { path: "/halogate-admin/tenant-health", label: "Tenant Health", parent: "/halogate-admin" },
@@ -185,12 +205,32 @@ const adminPortalRoutes: BreadcrumbConfig[] = [
   { path: "/halogate-admin/communications", label: "Communications", parent: "/halogate-admin" },
   { path: "/halogate-admin/frameworks", label: "Frameworks", parent: "/halogate-admin" },
   { path: "/halogate-admin/template-landscape", label: "Templates", parent: "/halogate-admin" },
-  { path: "/halogate-admin/template-content-studio", label: "Content Studio", parent: "/halogate-admin" },
-  { path: "/halogate-admin/workflow-builder", label: "Workflow Builder", parent: "/halogate-admin" },
-  { path: "/halogate-admin/ai-trust-governance", label: "AI Trust & Governance", parent: "/halogate-admin" },
+  {
+    path: "/halogate-admin/template-content-studio",
+    label: "Content Studio",
+    parent: "/halogate-admin",
+  },
+  {
+    path: "/halogate-admin/workflow-builder",
+    label: "Workflow Builder",
+    parent: "/halogate-admin",
+  },
+  {
+    path: "/halogate-admin/ai-trust-governance",
+    label: "AI Trust & Governance",
+    parent: "/halogate-admin",
+  },
   { path: "/halogate-admin/partners", label: "Partners", parent: "/halogate-admin" },
-  { path: "/halogate-admin/partner-applications", label: "Partner Applications", parent: "/halogate-admin" },
-  { path: "/halogate-admin/partner-analytics", label: "Partner Analytics", parent: "/halogate-admin" },
+  {
+    path: "/halogate-admin/partner-applications",
+    label: "Partner Applications",
+    parent: "/halogate-admin",
+  },
+  {
+    path: "/halogate-admin/partner-analytics",
+    label: "Partner Analytics",
+    parent: "/halogate-admin",
+  },
   { path: "/halogate-admin/commissions", label: "Commissions", parent: "/halogate-admin" },
   { path: "/halogate-admin/billing", label: "Billing", parent: "/halogate-admin" },
   { path: "/halogate-admin/demo-requests", label: "Demo Requests", parent: "/halogate-admin" },
@@ -199,7 +239,11 @@ const adminPortalRoutes: BreadcrumbConfig[] = [
   { path: "/halogate-admin/ops-manual", label: "Ops Manual", parent: "/halogate-admin" },
   { path: "/halogate-admin/ops-center", label: "Ops Center", parent: "/halogate-admin" },
   { path: "/halogate-admin/operations", label: "Operations Center", parent: "/halogate-admin" },
-  { path: "/halogate-admin/cache-monitoring", label: "Cache Monitoring", parent: "/halogate-admin" },
+  {
+    path: "/halogate-admin/cache-monitoring",
+    label: "Cache Monitoring",
+    parent: "/halogate-admin",
+  },
   { path: "/halogate-admin/pulse", label: "Pulse Automation", parent: "/halogate-admin" },
   { path: "/halogate-admin/throttle", label: "Throttle", parent: "/halogate-admin" },
   { path: "/halogate-admin/portal-analytics", label: "Analytics", parent: "/halogate-admin" },
@@ -207,7 +251,11 @@ const adminPortalRoutes: BreadcrumbConfig[] = [
   { path: "/halogate-admin/api-docs", label: "API Docs", parent: "/halogate-admin" },
   { path: "/halogate-admin/profile", label: "Profile", parent: "/halogate-admin" },
   { path: "/halogate-admin/rcsa-controls", label: "RCSA Controls", parent: "/halogate-admin" },
-  { path: "/halogate-admin/iso-gap-analysis", label: "ISO Gap Analysis", parent: "/halogate-admin" },
+  {
+    path: "/halogate-admin/iso-gap-analysis",
+    label: "ISO Gap Analysis",
+    parent: "/halogate-admin",
+  },
   { path: "/halogate-admin/data-transfers", label: "Data Transfers", parent: "/halogate-admin" },
   { path: "/halogate-admin/questionnaires", label: "Questionnaires", parent: "/halogate-admin" },
   { path: "/halogate-admin/diagrams", label: "Diagrams", parent: "/halogate-admin" },
@@ -217,7 +265,11 @@ const adminPortalRoutes: BreadcrumbConfig[] = [
   { path: "/halogate-admin/training-admin", label: "Training Admin", parent: "/halogate-admin" },
   { path: "/halogate-admin/demo-access", label: "Demo Access", parent: "/halogate-admin" },
   { path: "/halogate-admin/command-center", label: "Command Center", parent: "/halogate-admin" },
-  { path: "/halogate-admin/template-library", label: "Template Library", parent: "/halogate-admin" },
+  {
+    path: "/halogate-admin/template-library",
+    label: "Template Library",
+    parent: "/halogate-admin",
+  },
 ];
 
 type PortalType = "customer" | "partner" | "admin";
@@ -230,32 +282,41 @@ function getPortalType(pathname: string): PortalType {
 
 function getRouteConfig(portalType: PortalType): BreadcrumbConfig[] {
   switch (portalType) {
-    case "partner": return partnerPortalRoutes;
-    case "admin": return adminPortalRoutes;
-    default: return customerPortalRoutes;
+    case "partner":
+      return partnerPortalRoutes;
+    case "admin":
+      return adminPortalRoutes;
+    default:
+      return customerPortalRoutes;
   }
 }
 
 function getHomeRoute(portalType: PortalType): string {
   switch (portalType) {
-    case "partner": return "/partners/portal";
-    case "admin": return "/halogate-admin";
-    default: return "/dashboard";
+    case "partner":
+      return "/partners/portal";
+    case "admin":
+      return "/halogate-admin";
+    default:
+      return "/dashboard";
   }
 }
 
 function getHomeLabel(portalType: PortalType): string {
   switch (portalType) {
-    case "partner": return "Partner Portal";
-    case "admin": return "Admin Portal";
-    default: return "Dashboard";
+    case "partner":
+      return "Partner Portal";
+    case "admin":
+      return "Admin Portal";
+    default:
+      return "Dashboard";
   }
 }
 
 function buildBreadcrumbPath(pathname: string, routes: BreadcrumbConfig[]): BreadcrumbConfig[] {
-  const currentRoute = routes.find(r => r.path === pathname);
+  const currentRoute = routes.find((r) => r.path === pathname);
   if (!currentRoute) {
-    const baseRoute = routes.find(r => pathname.startsWith(r.path) && r.path !== pathname);
+    const baseRoute = routes.find((r) => pathname.startsWith(r.path) && r.path !== pathname);
     if (baseRoute) {
       return [baseRoute, { path: pathname, label: formatPathLabel(pathname) }];
     }
@@ -266,7 +327,7 @@ function buildBreadcrumbPath(pathname: string, routes: BreadcrumbConfig[]): Brea
   let current = currentRoute;
 
   while (current.parent) {
-    const parent = routes.find(r => r.path === current.parent);
+    const parent = routes.find((r) => r.path === current.parent);
     if (parent) {
       path.unshift(parent);
       current = parent;
@@ -279,26 +340,132 @@ function buildBreadcrumbPath(pathname: string, routes: BreadcrumbConfig[]): Brea
 }
 
 const ACRONYMS = new Set([
-  "ai","api","apis","sdk","sdks","ml","nlp","kpi","kpis",
-  "iso","nist","soc","hipaa","gdpr","ccpa","cpra","ndpa","popia",
-  "pci","dss","dsar","dsars","dpia","dpias","pia","pias","lia",
-  "mica","dora","fatf","fsca","finra","fincen","ofac","occ","cftc","sec",
-  "bsa","aml","kyc","kyb","cdd","edd","sar","ctr",
-  "nft","nfts","defi","dao","kms","byok","hsm","tee",
-  "tls","ssl","mfa","saml","oauth","sso","iam","rbac",
-  "bcdr","bcp","dr","rto","rpo",
-  "mev","zk","evm","casp","casps",
-  "carf","ixbrl","xbrl",
-  "capa","rcsa","soa","grc",
-  "eu","us","uk","eea","efta","emea","apac","latam","mena",
-  "lgpd","dpdpa","dpb","dpc","dpo",
-  "nca","ncas","cert","csirt",
-  "it","ot","iot","cms","crm","hr","tprm",
-  "ciso","cto","ceo","cfo","coo",
-  "b2b","b2c","saas","paas","iaas",
-  "json","xml","csv","pdf","yaml",
-  "graphql","rest","grpc","openapi",
-  "gdp","irs","tin","ein",
+  "ai",
+  "api",
+  "apis",
+  "sdk",
+  "sdks",
+  "ml",
+  "nlp",
+  "kpi",
+  "kpis",
+  "iso",
+  "nist",
+  "soc",
+  "hipaa",
+  "gdpr",
+  "ccpa",
+  "cpra",
+  "ndpa",
+  "popia",
+  "pci",
+  "dss",
+  "dsar",
+  "dsars",
+  "dpia",
+  "dpias",
+  "pia",
+  "pias",
+  "lia",
+  "mica",
+  "dora",
+  "fatf",
+  "fsca",
+  "finra",
+  "fincen",
+  "ofac",
+  "occ",
+  "cftc",
+  "sec",
+  "bsa",
+  "aml",
+  "kyc",
+  "kyb",
+  "cdd",
+  "edd",
+  "sar",
+  "ctr",
+  "nft",
+  "nfts",
+  "defi",
+  "dao",
+  "kms",
+  "byok",
+  "hsm",
+  "tee",
+  "tls",
+  "ssl",
+  "mfa",
+  "saml",
+  "oauth",
+  "sso",
+  "iam",
+  "rbac",
+  "bcdr",
+  "bcp",
+  "dr",
+  "rto",
+  "rpo",
+  "mev",
+  "zk",
+  "evm",
+  "casp",
+  "casps",
+  "carf",
+  "ixbrl",
+  "xbrl",
+  "capa",
+  "rcsa",
+  "soa",
+  "grc",
+  "eu",
+  "us",
+  "uk",
+  "eea",
+  "efta",
+  "emea",
+  "apac",
+  "latam",
+  "mena",
+  "lgpd",
+  "dpdpa",
+  "dpb",
+  "dpc",
+  "dpo",
+  "nca",
+  "ncas",
+  "cert",
+  "csirt",
+  "it",
+  "ot",
+  "iot",
+  "cms",
+  "crm",
+  "hr",
+  "tprm",
+  "ciso",
+  "cto",
+  "ceo",
+  "cfo",
+  "coo",
+  "b2b",
+  "b2c",
+  "saas",
+  "paas",
+  "iaas",
+  "json",
+  "xml",
+  "csv",
+  "pdf",
+  "yaml",
+  "graphql",
+  "rest",
+  "grpc",
+  "openapi",
+  "gdp",
+  "irs",
+  "tin",
+  "ein",
 ]);
 
 const SPECIAL_CASE: Record<string, string> = {
@@ -326,10 +493,7 @@ function formatWord(word: string): string {
 function formatPathLabel(path: string): string {
   const segments = path.split("/").filter(Boolean);
   const lastSegment = segments[segments.length - 1] || "Page";
-  return lastSegment
-    .split("-")
-    .map(formatWord)
-    .join(" ");
+  return lastSegment.split("-").map(formatWord).join(" ");
 }
 
 interface PageNavigationProps {
@@ -350,13 +514,11 @@ export function PageNavigation({
   const routes = getRouteConfig(portalType);
   const homeRoute = getHomeRoute(portalType);
   const homeLabel = getHomeLabel(portalType);
-  
+
   const breadcrumbs = customBreadcrumbs || buildBreadcrumbPath(location, routes);
   const isHome = location === homeRoute;
-  
-  const parentRoute = breadcrumbs.length > 1 
-    ? breadcrumbs[breadcrumbs.length - 2] 
-    : null;
+
+  const parentRoute = breadcrumbs.length > 1 ? breadcrumbs[breadcrumbs.length - 2] : null;
 
   const handleBack = () => {
     if (parentRoute) {
@@ -381,44 +543,51 @@ export function PageNavigation({
             <ArrowLeft className="h-4 w-4" />
             <span className="hidden sm:inline">
               {backLabel || (parentRoute ? parentRoute.label : "Back")}
-            </span></Button>
+            </span>
+          </Button>
         )}
-        
+
         <Breadcrumb data-testid="breadcrumb-navigation">
           <BreadcrumbList>
             {showHome && (
               <span className="contents">
                 <BreadcrumbItem>
-                  <BreadcrumbLink asChild><Link href={homeRoute} data-testid="breadcrumb-home">
+                  <BreadcrumbLink asChild>
+                    <Link href={homeRoute} data-testid="breadcrumb-home">
                       <Home className="h-3.5 w-3.5" />
                       <span className="sr-only">{homeLabel}</span>
-                    </Link></BreadcrumbLink>
+                    </Link>
+                  </BreadcrumbLink>
                 </BreadcrumbItem>
                 {breadcrumbs.length > 0 && <BreadcrumbSeparator />}
               </span>
             )}
-            
+
             {breadcrumbs.map((crumb, index) => {
               const isLast = index === breadcrumbs.length - 1;
               const isFirst = index === 0 && crumb.path === homeRoute;
-              
+
               if (isFirst && showHome) return null;
-              
+
               return (
                 <div key={crumb.path} className="contents">
                   {index > 0 && !isFirst && <BreadcrumbSeparator />}
                   <BreadcrumbItem>
                     {isLast ? (
-                      <BreadcrumbPage data-testid={`breadcrumb-current-${crumb.label.toLowerCase().replace(/\s+/g, '-')}`}>
+                      <BreadcrumbPage
+                        data-testid={`breadcrumb-current-${crumb.label.toLowerCase().replace(/\s+/g, "-")}`}
+                      >
                         {crumb.label}
                       </BreadcrumbPage>
                     ) : (
-                      <BreadcrumbLink asChild><Link 
+                      <BreadcrumbLink asChild>
+                        <Link
                           href={crumb.path}
-                          data-testid={`breadcrumb-link-${crumb.label.toLowerCase().replace(/\s+/g, '-')}`}
+                          data-testid={`breadcrumb-link-${crumb.label.toLowerCase().replace(/\s+/g, "-")}`}
                         >
                           {crumb.label}
-                        </Link></BreadcrumbLink>
+                        </Link>
+                      </BreadcrumbLink>
                     )}
                   </BreadcrumbItem>
                 </div>
@@ -437,7 +606,7 @@ export function useNavigationContext() {
   const routes = getRouteConfig(portalType);
   const homeRoute = getHomeRoute(portalType);
   const breadcrumbs = buildBreadcrumbPath(location, routes);
-  
+
   return {
     location,
     portalType,

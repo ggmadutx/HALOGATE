@@ -39,6 +39,7 @@ Halogate now includes **production-ready encrypted file storage** with the follo
 ### File Format
 
 Encrypted files are stored as:
+
 ```
 [16 bytes IV] + [16 bytes Auth Tag] + [Encrypted Data]
 ```
@@ -133,6 +134,7 @@ curl -X POST http://localhost:5000/api/files/upload \
 ```
 
 Response:
+
 ```json
 {
   "success": true,
@@ -189,6 +191,7 @@ curl -X GET http://localhost:5000/api/files/storage/stats \
 ```
 
 Response:
+
 ```json
 {
   "success": true,
@@ -221,24 +224,28 @@ Recommended categories for organization:
 ## Security Features
 
 ### Encryption at Rest
+
 - **Algorithm:** AES-256-GCM (Galois/Counter Mode)
 - **Key Size:** 256 bits (32 bytes)
 - **IV Size:** 128 bits (16 bytes) - unique per file
 - **Auth Tag:** 128 bits (16 bytes) - prevents tampering
 
 ### Access Control
+
 - Organization isolation enforced at filesystem level
 - Database queries filter by `org_profile_id`
 - User authentication required for all operations
 - Audit logging for upload/download/delete operations
 
 ### File System Security
+
 - Upload directory: `chmod 700` (owner only)
 - Encrypted files: `chmod 600` (owner read/write only)
 - Separate directories per organization: `secure-uploads/org-{id}/`
 - No world-readable files
 
 ### Data Integrity
+
 - Authentication tag validates file hasn't been tampered with
 - Size verification on decryption
 - Checksum validation (built into GCM mode)
@@ -250,7 +257,7 @@ Recommended categories for organization:
 Run periodically (e.g., via cron job):
 
 ```typescript
-import { FileStorageService } from './server/services/fileStorageService';
+import { FileStorageService } from "./server/services/fileStorageService";
 
 const deletedCount = await FileStorageService.cleanupOldFiles();
 console.log(`Cleaned up ${deletedCount} old files`);
@@ -336,12 +343,12 @@ curl -X GET http://localhost:5000/api/admin/file-encryption/rotate/status/abc123
 **Option 3: Programmatic (TypeScript)**
 
 ```typescript
-import { FileEncryptionKeyRotationService } from './server/services/fileEncryptionKeyRotationService';
+import { FileEncryptionKeyRotationService } from "./server/services/fileEncryptionKeyRotationService";
 
 // Initiate rotation
 const rotationId = await FileEncryptionKeyRotationService.initiateRotation(
-  'admin-user-id',
-  'manual'
+  "admin-user-id",
+  "manual",
 );
 
 // Execute rotation (with progress tracking)
@@ -403,6 +410,7 @@ curl -X POST http://localhost:5000/api/admin/file-encryption/rotate/abc123/rollb
 ```
 
 Rollback process:
+
 - Restore files from backup directory
 - Revert database key_version to previous value
 - Mark rotation as `rolled_back`
@@ -413,12 +421,13 @@ Rollback process:
 Estimated rotation duration for different file counts:
 
 | Total Files | Average Size | Estimated Duration |
-|-------------|--------------|-------------------|
-| 1,000       | 2 MB         | 5-10 minutes      |
-| 10,000      | 2 MB         | 45-60 minutes     |
-| 100,000     | 2 MB         | 5-6 hours         |
+| ----------- | ------------ | ------------------ |
+| 1,000       | 2 MB         | 5-10 minutes       |
+| 10,000      | 2 MB         | 45-60 minutes      |
+| 100,000     | 2 MB         | 5-6 hours          |
 
 Performance optimizations:
+
 - Batch size: 100 files (configurable)
 - Off-peak scheduling: 2 AM monthly
 - Checkpoint every batch (resume capability)
@@ -455,6 +464,7 @@ ORDER BY started_at DESC;
 ```
 
 Rotation events logged:
+
 - `ROTATION_INITIATED` - When rotation starts
 - `ROTATION_IN_PROGRESS` - Batch progress updates
 - `ROTATION_COMPLETED` - Successful completion
@@ -480,6 +490,7 @@ curl -X POST http://localhost:5000/api/admin/file-encryption/rotate/abc123/rollb
 **High Failure Rate**
 
 If >10% of files fail rotation:
+
 - Rotation automatically aborts
 - Check error logs in rotation record
 - Common causes: disk space, file permissions, corrupted files
@@ -513,26 +524,28 @@ Store backups securely (e.g., AWS S3 with server-side encryption).
 If you have existing unencrypted files in `uploads/` directory:
 
 1. **Inventory existing files:**
+
    ```bash
    find uploads/ -type f > old-files.txt
    ```
 
 2. **Migrate each file:**
-   ```typescript
-   import { FileStorageService } from './server/services/fileStorageService';
-   import fs from 'fs';
 
-   const oldFilePath = 'uploads/questionnaires/file.pdf';
+   ```typescript
+   import { FileStorageService } from "./server/services/fileStorageService";
+   import fs from "fs";
+
+   const oldFilePath = "uploads/questionnaires/file.pdf";
    const buffer = fs.readFileSync(oldFilePath);
 
    await FileStorageService.saveFile({
-     orgProfileId: 'org-uuid',
-     filename: 'file.pdf',
-     mimetype: 'application/pdf',
+     orgProfileId: "org-uuid",
+     filename: "file.pdf",
+     mimetype: "application/pdf",
      size: buffer.length,
      buffer,
-     uploadedBy: 'migration-script',
-     category: 'questionnaire',
+     uploadedBy: "migration-script",
+     category: "questionnaire",
    });
    ```
 
@@ -593,6 +606,7 @@ This implementation supports compliance requirements for:
 ## Support
 
 For issues or questions:
+
 - GitHub Issues: https://github.com/yourusername/halogate/issues
 - Email: support@halogate.io
 - Documentation: https://docs.halogate.io

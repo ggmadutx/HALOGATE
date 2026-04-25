@@ -1,6 +1,6 @@
 /**
  * MiCA/DORA Incident Enhancement Tables - Seed Data
- * 
+ *
  * Seeds the following tables:
  * - incidentTemplates: Pre-configured incident response templates
  * - incidentJurisdictions: Cross-border jurisdiction mappings
@@ -37,21 +37,23 @@ const incidentTemplateData: InsertIncidentTemplate[] = [
     name: "Critical System Outage",
     classification: "major",
     defaultSeverity: "critical",
-    description: "Template for major ICT-related incidents involving critical system outages affecting core services.",
+    description:
+      "Template for major ICT-related incidents involving critical system outages affecting core services.",
     defaultFields: {
       titlePrefix: "[CRITICAL OUTAGE]",
-      descriptionTemplate: "A critical system outage has been detected affecting core infrastructure. Immediate response required per DORA Article 17 major incident protocols.",
+      descriptionTemplate:
+        "A critical system outage has been detected affecting core infrastructure. Immediate response required per DORA Article 17 major incident protocols.",
       suggestedActions: [
         "Activate incident response team immediately",
         "Begin NCA notification within 4 hours (DORA requirement)",
         "Isolate affected systems",
         "Enable backup systems and failover",
         "Document all response actions with timestamps",
-        "Prepare initial assessment report for NCA submission"
+        "Prepare initial assessment report for NCA submission",
       ],
       slaHours: 4,
       ncaNotificationRequired: true,
-      impactCategories: ["availability", "operations", "customer_services"]
+      impactCategories: ["availability", "operations", "customer_services"],
     },
     isActive: true,
   },
@@ -59,10 +61,12 @@ const incidentTemplateData: InsertIncidentTemplate[] = [
     name: "Data Breach Detection",
     classification: "major",
     defaultSeverity: "high",
-    description: "Template for major ICT-related incidents involving unauthorized data access or exfiltration.",
+    description:
+      "Template for major ICT-related incidents involving unauthorized data access or exfiltration.",
     defaultFields: {
       titlePrefix: "[DATA BREACH]",
-      descriptionTemplate: "Unauthorized access to sensitive data has been detected. This incident requires immediate containment and regulatory notification assessment.",
+      descriptionTemplate:
+        "Unauthorized access to sensitive data has been detected. This incident requires immediate containment and regulatory notification assessment.",
       suggestedActions: [
         "Contain the breach - isolate affected systems",
         "Preserve forensic evidence",
@@ -70,12 +74,12 @@ const incidentTemplateData: InsertIncidentTemplate[] = [
         "Assess GDPR Article 33 notification requirements (72 hours)",
         "Assess DORA NCA notification requirements (24 hours for major)",
         "Engage legal counsel for regulatory strategy",
-        "Prepare data subject notification if required"
+        "Prepare data subject notification if required",
       ],
       slaHours: 24,
       ncaNotificationRequired: true,
       gdprNotificationRequired: true,
-      impactCategories: ["confidentiality", "data_protection", "regulatory"]
+      impactCategories: ["confidentiality", "data_protection", "regulatory"],
     },
     isActive: true,
   },
@@ -83,22 +87,24 @@ const incidentTemplateData: InsertIncidentTemplate[] = [
     name: "AML Alert Escalation",
     classification: "significant",
     defaultSeverity: "high",
-    description: "Template for significant cyber threat incidents related to AML/CFT compliance alerts requiring escalation.",
+    description:
+      "Template for significant cyber threat incidents related to AML/CFT compliance alerts requiring escalation.",
     defaultFields: {
       titlePrefix: "[AML ESCALATION]",
-      descriptionTemplate: "A significant AML/CFT alert has been triggered requiring compliance escalation. Assessment of transaction patterns and potential suspicious activity reporting required.",
+      descriptionTemplate:
+        "A significant AML/CFT alert has been triggered requiring compliance escalation. Assessment of transaction patterns and potential suspicious activity reporting required.",
       suggestedActions: [
         "Review transaction patterns triggering the alert",
         "Assess whether STR/SAR filing is required",
         "Document customer due diligence findings",
         "Escalate to MLRO within 4 hours",
         "Consider Travel Rule implications for cross-border transactions",
-        "Prepare evidence package for potential regulatory inquiry"
+        "Prepare evidence package for potential regulatory inquiry",
       ],
       slaHours: 4,
       ncaNotificationRequired: false,
       mlroEscalationRequired: true,
-      impactCategories: ["aml_cft", "regulatory", "reputational"]
+      impactCategories: ["aml_cft", "regulatory", "reputational"],
     },
     isActive: true,
   },
@@ -106,22 +112,24 @@ const incidentTemplateData: InsertIncidentTemplate[] = [
     name: "Smart Contract Vulnerability",
     classification: "major",
     defaultSeverity: "medium",
-    description: "Template for major ICT-related incidents involving smart contract vulnerabilities or exploits.",
+    description:
+      "Template for major ICT-related incidents involving smart contract vulnerabilities or exploits.",
     defaultFields: {
       titlePrefix: "[SMART CONTRACT]",
-      descriptionTemplate: "A vulnerability has been identified in a deployed smart contract. Assessment of potential exploitation and client asset exposure required.",
+      descriptionTemplate:
+        "A vulnerability has been identified in a deployed smart contract. Assessment of potential exploitation and client asset exposure required.",
       suggestedActions: [
         "Pause affected contract functions if possible",
         "Assess on-chain exposure and at-risk funds",
         "Review recent transactions for exploitation attempts",
         "Engage security auditors for vulnerability assessment",
         "Prepare client communication if assets at risk",
-        "Document chain analysis and wallet tracing"
+        "Document chain analysis and wallet tracing",
       ],
       slaHours: 8,
       ncaNotificationRequired: true,
       chainAnalysisRequired: true,
-      impactCategories: ["smart_contracts", "client_assets", "technical"]
+      impactCategories: ["smart_contracts", "client_assets", "technical"],
     },
     isActive: true,
   },
@@ -129,22 +137,24 @@ const incidentTemplateData: InsertIncidentTemplate[] = [
     name: "Third-Party Service Disruption",
     classification: "major",
     defaultSeverity: "medium",
-    description: "Template for major ICT-related incidents involving critical third-party or ICT service provider disruptions.",
+    description:
+      "Template for major ICT-related incidents involving critical third-party or ICT service provider disruptions.",
     defaultFields: {
       titlePrefix: "[THIRD-PARTY DISRUPTION]",
-      descriptionTemplate: "A critical ICT third-party service provider has experienced a disruption affecting our services. DORA Article 28 concentration risk assessment required.",
+      descriptionTemplate:
+        "A critical ICT third-party service provider has experienced a disruption affecting our services. DORA Article 28 concentration risk assessment required.",
       suggestedActions: [
         "Confirm scope of third-party disruption",
         "Activate backup providers if available",
         "Assess service level agreement implications",
         "Notify affected business units",
         "Document concentration risk exposure",
-        "Review ICT third-party register for alternatives"
+        "Review ICT third-party register for alternatives",
       ],
       slaHours: 8,
       ncaNotificationRequired: true,
       thirdPartyAssessmentRequired: true,
-      impactCategories: ["third_party_risk", "operations", "concentration_risk"]
+      impactCategories: ["third_party_risk", "operations", "concentration_risk"],
     },
     isActive: true,
   },
@@ -152,22 +162,24 @@ const incidentTemplateData: InsertIncidentTemplate[] = [
     name: "Regulatory Audit Finding",
     classification: "significant",
     defaultSeverity: "low",
-    description: "Template for significant incidents arising from regulatory audit findings requiring remediation.",
+    description:
+      "Template for significant incidents arising from regulatory audit findings requiring remediation.",
     defaultFields: {
       titlePrefix: "[AUDIT FINDING]",
-      descriptionTemplate: "A significant finding has been identified during regulatory audit or examination. Remediation planning and response coordination required.",
+      descriptionTemplate:
+        "A significant finding has been identified during regulatory audit or examination. Remediation planning and response coordination required.",
       suggestedActions: [
         "Review audit finding documentation",
         "Assign remediation ownership",
         "Develop remediation action plan with timeline",
         "Schedule follow-up with regulatory examiner",
         "Update control documentation",
-        "Prepare management response for audit report"
+        "Prepare management response for audit report",
       ],
       slaHours: 72,
       ncaNotificationRequired: false,
       remediationPlanRequired: true,
-      impactCategories: ["compliance", "governance", "controls"]
+      impactCategories: ["compliance", "governance", "controls"],
     },
     isActive: true,
   },
@@ -220,13 +232,15 @@ const liaisonEngagementData = [
   {
     liaisonType: "call" as const,
     regulatorName: "BaFin",
-    notes: "Initial notification call for INC-2025-001. Confirmed receipt and assigned case reference DE-2025-ICT-0042.",
+    notes:
+      "Initial notification call for INC-2025-001. Confirmed receipt and assigned case reference DE-2025-ICT-0042.",
     status: "completed",
   },
   {
     liaisonType: "meeting" as const,
     regulatorName: "AMF",
-    notes: "Scheduled follow-up meeting to discuss cross-border incident impact assessment and coordination with other NCAs.",
+    notes:
+      "Scheduled follow-up meeting to discuss cross-border incident impact assessment and coordination with other NCAs.",
     status: "scheduled",
   },
   {
@@ -320,10 +334,14 @@ export async function seedMicaDoraEnhancements(): Promise<{
   }
 
   if (existingIncidents.length === 0) {
-    logger.info("[Seed] No existing incidents found. Skipping jurisdiction, executive, workflow, and liaison seeding.");
+    logger.info(
+      "[Seed] No existing incidents found. Skipping jurisdiction, executive, workflow, and liaison seeding.",
+    );
     logger.info("[Seed] Run the micaDoraIncidentsSeed first to create base incidents.");
   } else {
-    logger.info(`[Seed] Found ${existingIncidents.length} existing incidents for enhancement seeding.`);
+    logger.info(
+      `[Seed] Found ${existingIncidents.length} existing incidents for enhancement seeding.`,
+    );
 
     // Seed Jurisdictions for first 2 incidents
     logger.info("[Seed] Seeding incident jurisdictions...");
@@ -333,10 +351,7 @@ export async function seedMicaDoraEnhancements(): Promise<{
         try {
           const existing = await db.query.incidentJurisdictions.findFirst({
             where: (j, { and, eq }) =>
-              and(
-                eq(j.incidentId, incident.id),
-                eq(j.jurisdictionCode, jurisdiction.code)
-              ),
+              and(eq(j.incidentId, incident.id), eq(j.jurisdictionCode, jurisdiction.code)),
           });
 
           if (existing) {
@@ -353,7 +368,9 @@ export async function seedMicaDoraEnhancements(): Promise<{
           };
 
           await db.insert(incidentJurisdictions).values(jurisdictionRecord);
-          logger.info(`[Seed] Added jurisdiction ${jurisdiction.code} to ${incident.incidentNumber}`);
+          logger.info(
+            `[Seed] Added jurisdiction ${jurisdiction.code} to ${incident.incidentNumber}`,
+          );
           results.jurisdictions.seeded++;
         } catch (error) {
           logger.error(`[Seed] Failed to seed jurisdiction for ${incident.incidentNumber}:`, error);
@@ -369,10 +386,7 @@ export async function seedMicaDoraEnhancements(): Promise<{
         try {
           const existing = await db.query.incidentExecutiveImpacts.findFirst({
             where: (e, { and, eq }) =>
-              and(
-                eq(e.incidentId, incident.id),
-                eq(e.role, executive.role)
-              ),
+              and(eq(e.incidentId, incident.id), eq(e.role, executive.role)),
           });
 
           if (existing) {
@@ -404,10 +418,7 @@ export async function seedMicaDoraEnhancements(): Promise<{
       try {
         const existing = await db.query.incidentWorkflowLinks.findFirst({
           where: (w, { and, eq }) =>
-            and(
-              eq(w.incidentId, incident.id),
-              eq(w.workflowTemplateId, workflow.templateId)
-            ),
+            and(eq(w.incidentId, incident.id), eq(w.workflowTemplateId, workflow.templateId)),
         });
 
         if (existing) {
@@ -425,7 +436,9 @@ export async function seedMicaDoraEnhancements(): Promise<{
         };
 
         await db.insert(incidentWorkflowLinks).values(workflowRecord);
-        logger.info(`[Seed] Linked workflow ${workflow.templateName} to ${incident.incidentNumber}`);
+        logger.info(
+          `[Seed] Linked workflow ${workflow.templateName} to ${incident.incidentNumber}`,
+        );
         results.workflows.seeded++;
       } catch (error) {
         logger.error(`[Seed] Failed to seed workflow for ${incident.incidentNumber}:`, error);
@@ -440,10 +453,7 @@ export async function seedMicaDoraEnhancements(): Promise<{
       try {
         const existing = await db.query.incidentLiaisonEngagements.findFirst({
           where: (l, { and, eq }) =>
-            and(
-              eq(l.incidentId, incident.id),
-              eq(l.regulatorName, liaison.regulatorName)
-            ),
+            and(eq(l.incidentId, incident.id), eq(l.regulatorName, liaison.regulatorName)),
         });
 
         if (existing) {
@@ -465,7 +475,9 @@ export async function seedMicaDoraEnhancements(): Promise<{
         };
 
         await db.insert(incidentLiaisonEngagements).values(liaisonRecord);
-        logger.info(`[Seed] Added ${liaison.liaisonType} engagement with ${liaison.regulatorName} to ${incident.incidentNumber}`);
+        logger.info(
+          `[Seed] Added ${liaison.liaisonType} engagement with ${liaison.regulatorName} to ${incident.incidentNumber}`,
+        );
         results.liaisons.seeded++;
       } catch (error) {
         logger.error(`[Seed] Failed to seed liaison for ${incident.incidentNumber}:`, error);
@@ -474,12 +486,22 @@ export async function seedMicaDoraEnhancements(): Promise<{
   }
 
   logger.info("[Seed] MiCA/DORA enhancement tables seeding complete.");
-  logger.info(`[Seed] Templates: seeded=${results.templates.seeded}, skipped=${results.templates.skipped}`);
-  logger.info(`[Seed] Jurisdictions: seeded=${results.jurisdictions.seeded}, skipped=${results.jurisdictions.skipped}`);
-  logger.info(`[Seed] Executives: seeded=${results.executives.seeded}, skipped=${results.executives.skipped}`);
-  logger.info(`[Seed] Workflows: seeded=${results.workflows.seeded}, skipped=${results.workflows.skipped}`);
+  logger.info(
+    `[Seed] Templates: seeded=${results.templates.seeded}, skipped=${results.templates.skipped}`,
+  );
+  logger.info(
+    `[Seed] Jurisdictions: seeded=${results.jurisdictions.seeded}, skipped=${results.jurisdictions.skipped}`,
+  );
+  logger.info(
+    `[Seed] Executives: seeded=${results.executives.seeded}, skipped=${results.executives.skipped}`,
+  );
+  logger.info(
+    `[Seed] Workflows: seeded=${results.workflows.seeded}, skipped=${results.workflows.skipped}`,
+  );
   logger.info(`[Seed] Drills: seeded=${results.drills.seeded}, skipped=${results.drills.skipped}`);
-  logger.info(`[Seed] Liaisons: seeded=${results.liaisons.seeded}, skipped=${results.liaisons.skipped}`);
+  logger.info(
+    `[Seed] Liaisons: seeded=${results.liaisons.seeded}, skipped=${results.liaisons.skipped}`,
+  );
 
   return results;
 }

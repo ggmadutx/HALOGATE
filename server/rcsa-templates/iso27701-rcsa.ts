@@ -1,6 +1,6 @@
 /**
  * ISO 27701 Privacy Information Management System RCSA-Enhanced Control Templates
- * 
+ *
  * This file contains 35 Risk Control Self-Assessment (RCSA) enhanced controls
  * for ISO 27701:2019 Privacy Information Management:
  * - PII Controller Requirements (8 controls)
@@ -14,7 +14,7 @@
 import type { RCSAEnhancedControl } from "./emerging-rcsa";
 
 function createISO27701Control(
-  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">
+  params: Omit<RCSAEnhancedControl, "framework" | "frameworkVersion">,
 ): RCSAEnhancedControl {
   return {
     ...params,
@@ -44,8 +44,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Legal basis assessment worksheets",
         "Legal counsel review and approval documentation",
         "Records of Processing Activities (RoPA) with lawful basis",
-        "Annual lawful basis review reports"
-      ]
+        "Annual lawful basis review reports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -53,16 +53,17 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
         procedureId: "ISO27701-7.2.2-T1",
-        description: "Verify lawful basis documentation exists for all processing activities in the RoPA",
+        description:
+          "Verify lawful basis documentation exists for all processing activities in the RoPA",
         testType: "inspection",
         sampleSize: "100% of documented processing activities",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.2.2-T2",
@@ -70,7 +71,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25% of processing activities",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-7.2.2-T3",
@@ -78,17 +79,32 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "3 legal/privacy team members",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["ISO 27701 7.2.2", "GDPR Art. 6", "GDPR Art. 9", "CCPA 1798.100", "ISO 27001 A.5.1"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government", "education"],
+    regulationMappings: [
+      "ISO 27701 7.2.2",
+      "GDPR Art. 6",
+      "GDPR Art. 9",
+      "CCPA 1798.100",
+      "ISO 27001 A.5.1",
+    ],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+      "education",
+    ],
     priority: "critical",
-    implementationGuidance: "Establish lawful basis assessment template covering all GDPR Article 6 grounds. Create decision tree for basis selection. Integrate lawful basis field into RoPA system. Implement legal review workflow for complex processing. Train business units on lawful basis concepts.",
+    implementationGuidance:
+      "Establish lawful basis assessment template covering all GDPR Article 6 grounds. Create decision tree for basis selection. Integrate lawful basis field into RoPA system. Implement legal review workflow for complex processing. Train business units on lawful basis concepts.",
     controlOwner: "Privacy Officer",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 2. Consent Management
@@ -107,8 +123,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Consent collection interface screenshots with timestamps",
         "Consent records with principal identifiers and timestamps",
         "Consent preference change audit logs",
-        "Consent withdrawal records and processing cessation evidence"
-      ]
+        "Consent withdrawal records and processing cessation evidence",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -116,7 +132,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -125,7 +141,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All consent collection points",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-7.2.3-T2",
@@ -133,7 +149,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 consent withdrawal scenarios",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.2.3-T3",
@@ -141,17 +157,32 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "50 randomly selected consent records",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["ISO 27701 7.2.3", "GDPR Art. 7", "GDPR Art. 8", "CCPA 1798.120", "ISO 27001 A.5.10"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government", "education"],
+    regulationMappings: [
+      "ISO 27701 7.2.3",
+      "GDPR Art. 7",
+      "GDPR Art. 8",
+      "CCPA 1798.120",
+      "ISO 27001 A.5.10",
+    ],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+      "education",
+    ],
     priority: "critical",
-    implementationGuidance: "Deploy enterprise consent management platform with granular purpose tracking. Design consent UX per GDPR guidelines (no pre-ticked boxes, clear language). Implement consent versioning for policy changes. Create automated processing suspension upon withdrawal.",
+    implementationGuidance:
+      "Deploy enterprise consent management platform with granular purpose tracking. Design consent UX per GDPR guidelines (no pre-ticked boxes, clear language). Implement consent versioning for policy changes. Create automated processing suspension upon withdrawal.",
     controlOwner: "Privacy Operations Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 3. Privacy Notice Provision
@@ -170,8 +201,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Privacy notice content review checklists",
         "Notice delivery confirmation mechanisms",
         "Layered notice implementation documentation",
-        "Translation records for multi-jurisdictional notices"
-      ]
+        "Translation records for multi-jurisdictional notices",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -179,7 +210,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -188,7 +219,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All published privacy notices",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.3.2-T2",
@@ -196,7 +227,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "observation",
         sampleSize: "All digital collection points",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-7.3.2-T3",
@@ -204,17 +235,32 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "10 representative users",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["ISO 27701 7.3.2", "GDPR Art. 13", "GDPR Art. 14", "CCPA 1798.100(b)", "ISO 27001 A.5.1"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government", "education"],
+    regulationMappings: [
+      "ISO 27701 7.3.2",
+      "GDPR Art. 13",
+      "GDPR Art. 14",
+      "CCPA 1798.100(b)",
+      "ISO 27001 A.5.1",
+    ],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+      "education",
+    ],
     priority: "high",
-    implementationGuidance: "Create modular privacy notice template with jurisdiction-specific sections. Implement layered notice approach (summary + full). Deploy notice management system with version control. Establish review cycle aligned with processing changes.",
+    implementationGuidance:
+      "Create modular privacy notice template with jurisdiction-specific sections. Implement layered notice approach (summary + full). Deploy notice management system with version control. Establish review cycle aligned with processing changes.",
     controlOwner: "Privacy Officer",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 4. Purpose Limitation Enforcement
@@ -233,8 +279,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Purpose compatibility assessments",
         "Technical access controls aligned to purposes",
         "Audit logs showing purpose-bound access",
-        "Purpose change approval workflows"
-      ]
+        "Purpose change approval workflows",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -242,7 +288,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -251,7 +297,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All documented purposes",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-7.2.1-T2",
@@ -259,7 +305,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "20 data access scenarios",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.2.1-T3",
@@ -267,17 +313,31 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All secondary use requests in period",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["ISO 27701 7.2.1", "GDPR Art. 5(1)(b)", "CCPA 1798.100(a)", "ISO 27001 A.5.10"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government", "education"],
+    regulationMappings: [
+      "ISO 27701 7.2.1",
+      "GDPR Art. 5(1)(b)",
+      "CCPA 1798.100(a)",
+      "ISO 27001 A.5.10",
+    ],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+      "education",
+    ],
     priority: "high",
-    implementationGuidance: "Create purpose taxonomy aligned to business functions. Implement purpose tagging in data catalog. Build compatibility assessment workflow for new uses. Configure role-based access tied to documented purposes.",
+    implementationGuidance:
+      "Create purpose taxonomy aligned to business functions. Implement purpose tagging in data catalog. Build compatibility assessment workflow for new uses. Configure role-based access tied to documented purposes.",
     controlOwner: "Data Steward",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 5. Data Accuracy Maintenance
@@ -296,8 +356,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Data quality metrics and dashboards",
         "Principal update request logs",
         "Accuracy audit reports",
-        "Data correction records"
-      ]
+        "Data correction records",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -305,7 +365,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -314,7 +374,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All PII data stores",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.4.3-T2",
@@ -322,7 +382,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 update scenarios",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.4.3-T3",
@@ -330,17 +390,32 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "10 critical data fields",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["ISO 27701 7.4.3", "GDPR Art. 5(1)(d)", "GDPR Art. 16", "CCPA 1798.106", "ISO 27001 A.5.33"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government", "education"],
+    regulationMappings: [
+      "ISO 27701 7.4.3",
+      "GDPR Art. 5(1)(d)",
+      "GDPR Art. 16",
+      "CCPA 1798.106",
+      "ISO 27001 A.5.33",
+    ],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+      "education",
+    ],
     priority: "medium",
-    implementationGuidance: "Implement input validation at collection points. Create data quality dashboards with accuracy KPIs. Build self-service profile management for principals. Establish periodic data refresh procedures for long-held data.",
+    implementationGuidance:
+      "Implement input validation at collection points. Create data quality dashboards with accuracy KPIs. Build self-service profile management for principals. Establish periodic data refresh procedures for long-held data.",
     controlOwner: "Data Quality Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 6. Storage Limitation and Retention
@@ -359,8 +434,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Automated retention policy configurations",
         "Disposal execution logs",
         "Certificates of destruction",
-        "Retention exception approval records"
-      ]
+        "Retention exception approval records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -368,7 +443,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -377,7 +452,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All PII data categories",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.4.5-T2",
@@ -385,7 +460,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 retention policy configurations",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.4.5-T3",
@@ -393,17 +468,32 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "3 disposal events",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["ISO 27701 7.4.5", "GDPR Art. 5(1)(e)", "GDPR Art. 17", "CCPA 1798.105", "ISO 27001 A.5.37"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government", "education"],
+    regulationMappings: [
+      "ISO 27701 7.4.5",
+      "GDPR Art. 5(1)(e)",
+      "GDPR Art. 17",
+      "CCPA 1798.105",
+      "ISO 27001 A.5.37",
+    ],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+      "education",
+    ],
     priority: "high",
-    implementationGuidance: "Create comprehensive retention schedule by data category. Implement automated retention enforcement in data systems. Deploy secure deletion tools meeting NIST SP 800-88 standards. Establish disposal verification and certificate generation.",
+    implementationGuidance:
+      "Create comprehensive retention schedule by data category. Implement automated retention enforcement in data systems. Deploy secure deletion tools meeting NIST SP 800-88 standards. Establish disposal verification and certificate generation.",
     controlOwner: "Records Manager",
     frequency: "continuous",
     automationLevel: "full",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 7. Joint Controller Arrangements
@@ -422,8 +512,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Responsibility allocation matrices",
         "Joint controller identification assessments",
         "Data subject communication materials about joint arrangements",
-        "Joint controller relationship register"
-      ]
+        "Joint controller relationship register",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -431,7 +521,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 3,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -440,7 +530,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All joint controller arrangements",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-7.2.6-T2",
@@ -448,17 +538,25 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "5 processing activities with third parties",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO 27701 7.2.6", "GDPR Art. 26", "ISO 27001 A.5.20"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government"],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+    ],
     priority: "medium",
-    implementationGuidance: "Create joint controller assessment criteria. Develop standard joint controller agreement template. Establish joint controller register. Define communication procedures for data subject transparency.",
+    implementationGuidance:
+      "Create joint controller assessment criteria. Develop standard joint controller agreement template. Establish joint controller register. Define communication procedures for data subject transparency.",
     controlOwner: "Privacy Counsel",
     frequency: "as_needed",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 8. Records of Processing Activities
@@ -477,8 +575,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "RoPA completeness audit reports",
         "Business unit attestation records",
         "Processing activity change logs",
-        "RoPA system configuration documentation"
-      ]
+        "RoPA system configuration documentation",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -486,7 +584,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -495,7 +593,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of RoPA entries",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.2.8-T2",
@@ -503,7 +601,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "All business units",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-7.2.8-T3",
@@ -511,17 +609,26 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All systems with PII",
         frequency: "annual",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO 27701 7.2.8", "GDPR Art. 30", "CCPA 1798.130", "ISO 27001 A.5.37"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government", "education"],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+      "education",
+    ],
     priority: "high",
-    implementationGuidance: "Deploy centralized RoPA management system. Create standardized RoPA templates per GDPR Art. 30. Integrate RoPA with data catalog and discovery tools. Establish business unit ownership and attestation cycles.",
+    implementationGuidance:
+      "Deploy centralized RoPA management system. Create standardized RoPA templates per GDPR Art. 30. Integrate RoPA with data catalog and discovery tools. Establish business unit ownership and attestation cycles.",
     controlOwner: "Privacy Operations Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -544,8 +651,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "DPA clause checklist completions",
         "Contract review and approval workflows",
         "DPA renewal tracking records",
-        "Standard DPA templates and addenda"
-      ]
+        "Standard DPA templates and addenda",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -553,7 +660,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -562,7 +669,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of active processors",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-8.2.1-T2",
@@ -570,7 +677,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25% of DPAs",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-8.2.1-T3",
@@ -578,17 +685,26 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All new processors in period",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO 27701 8.2.1", "GDPR Art. 28", "CCPA 1798.140(w)", "ISO 27001 A.5.20"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government", "education"],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+      "education",
+    ],
     priority: "critical",
-    implementationGuidance: "Create standard DPA template with all Article 28 clauses. Implement DPA tracking system integrated with vendor management. Establish mandatory DPA gate in procurement workflow. Create DPA clause library for negotiations.",
+    implementationGuidance:
+      "Create standard DPA template with all Article 28 clauses. Implement DPA tracking system integrated with vendor management. Establish mandatory DPA gate in procurement workflow. Create DPA clause library for negotiations.",
     controlOwner: "Privacy Counsel",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 10. Processor Instructions Compliance
@@ -607,8 +723,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Processing scope definitions per client",
         "Deviation incident reports",
         "Legal requirement notification records",
-        "Instruction change request approvals"
-      ]
+        "Instruction change request approvals",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -616,7 +732,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -625,7 +741,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All controller relationships",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-8.2.2-T2",
@@ -633,7 +749,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 controller relationships",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-8.2.2-T3",
@@ -641,17 +757,18 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inquiry",
         sampleSize: "3 service delivery managers",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO 27701 8.2.2", "GDPR Art. 28(3)(a)", "ISO 27001 A.5.31"],
     industryRelevance: ["technology", "financial_services", "healthcare", "manufacturing"],
     priority: "high",
-    implementationGuidance: "Create instruction documentation template per controller. Implement processing scope controls in service delivery. Establish escalation path for instruction conflicts. Document legal requirement notification procedures.",
+    implementationGuidance:
+      "Create instruction documentation template per controller. Implement processing scope controls in service delivery. Establish escalation path for instruction conflicts. Document legal requirement notification procedures.",
     controlOwner: "Service Delivery Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 11. Subprocessor Management
@@ -670,8 +787,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Subprocessor agreements with equivalent obligations",
         "Subprocessor register with processing activities",
         "Subprocessor assessment reports",
-        "Controller notification records for subprocessor changes"
-      ]
+        "Controller notification records for subprocessor changes",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -679,7 +796,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -688,7 +805,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All subprocessor relationships",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-8.2.4-T2",
@@ -696,7 +813,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25% of subprocessor agreements",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-8.2.4-T3",
@@ -704,17 +821,23 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "3 subprocessor change events",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["ISO 27701 8.2.4", "GDPR Art. 28(2)", "GDPR Art. 28(4)", "ISO 27001 A.5.21"],
+    regulationMappings: [
+      "ISO 27701 8.2.4",
+      "GDPR Art. 28(2)",
+      "GDPR Art. 28(4)",
+      "ISO 27001 A.5.21",
+    ],
     industryRelevance: ["technology", "financial_services", "healthcare", "manufacturing"],
     priority: "high",
-    implementationGuidance: "Create subprocessor engagement workflow with controller notification. Develop subprocessor agreement template mirroring DPA requirements. Maintain public subprocessor list with change notification mechanism. Implement subprocessor risk assessment program.",
+    implementationGuidance:
+      "Create subprocessor engagement workflow with controller notification. Develop subprocessor agreement template mirroring DPA requirements. Maintain public subprocessor list with change notification mechanism. Implement subprocessor risk assessment program.",
     controlOwner: "Vendor Management Lead",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 12. Processor Staff Confidentiality
@@ -733,8 +856,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Background verification records",
         "PII access authorization records",
         "Confidentiality training completion records",
-        "Exit processing confidentiality acknowledgments"
-      ]
+        "Exit processing confidentiality acknowledgments",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -742,7 +865,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -751,7 +874,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All personnel with PII access",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-8.2.5-T2",
@@ -759,7 +882,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25 new personnel",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-8.2.5-T3",
@@ -767,17 +890,30 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "10 recent terminations",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["ISO 27701 8.2.5", "GDPR Art. 28(3)(b)", "GDPR Art. 32", "ISO 27001 A.6.6"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government"],
+    regulationMappings: [
+      "ISO 27701 8.2.5",
+      "GDPR Art. 28(3)(b)",
+      "GDPR Art. 32",
+      "ISO 27001 A.6.6",
+    ],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+    ],
     priority: "high",
-    implementationGuidance: "Integrate confidentiality agreement into onboarding workflow. Link PII access provisioning to agreement completion. Create role-based confidentiality training. Include confidentiality reminder in offboarding checklist.",
+    implementationGuidance:
+      "Integrate confidentiality agreement into onboarding workflow. Link PII access provisioning to agreement completion. Create role-based confidentiality training. Include confidentiality reminder in offboarding checklist.",
     controlOwner: "HR Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 13. Processor Security Measures
@@ -796,8 +932,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Risk assessment reports",
         "Security certifications (ISO 27001, SOC 2)",
         "Penetration testing and vulnerability assessment reports",
-        "Security monitoring dashboards and alerts"
-      ]
+        "Security monitoring dashboards and alerts",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -805,7 +941,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -814,7 +950,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All security certifications",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-8.2.6-T2",
@@ -822,7 +958,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Penetration test and vulnerability scan results",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-8.2.6-T3",
@@ -830,17 +966,31 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "5 controller DPAs",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["ISO 27701 8.2.6", "GDPR Art. 28(3)(c)", "GDPR Art. 32", "ISO 27001 A.5.1", "SOC 2 CC6"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government"],
+    regulationMappings: [
+      "ISO 27701 8.2.6",
+      "GDPR Art. 28(3)(c)",
+      "GDPR Art. 32",
+      "ISO 27001 A.5.1",
+      "SOC 2 CC6",
+    ],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+    ],
     priority: "critical",
-    implementationGuidance: "Align security program to ISO 27001 or equivalent framework. Obtain relevant certifications (SOC 2 Type II, ISO 27001). Implement continuous security monitoring. Document security measures in client-facing materials.",
+    implementationGuidance:
+      "Align security program to ISO 27001 or equivalent framework. Obtain relevant certifications (SOC 2 Type II, ISO 27001). Implement continuous security monitoring. Document security measures in client-facing materials.",
     controlOwner: "Chief Information Security Officer",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 14. Controller Assistance for Rights Requests
@@ -859,8 +1009,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Controller request tracking logs",
         "Data export capability documentation",
         "Response time metrics",
-        "Support personnel training records"
-      ]
+        "Support personnel training records",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -868,7 +1018,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -877,7 +1027,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All rights request types",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-8.3.1-T2",
@@ -885,7 +1035,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All rights request support in period",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-8.3.1-T3",
@@ -893,17 +1043,18 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All support procedure documents",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO 27701 8.3.1", "GDPR Art. 28(3)(e)", "ISO 27001 A.5.31"],
     industryRelevance: ["technology", "financial_services", "healthcare", "manufacturing"],
     priority: "high",
-    implementationGuidance: "Create standardized support procedures for each rights type. Implement self-service data export APIs for controllers. Define SLAs in DPAs for rights support. Train support personnel on rights request handling.",
+    implementationGuidance:
+      "Create standardized support procedures for each rights type. Implement self-service data export APIs for controllers. Define SLAs in DPAs for rights support. Train support personnel on rights request handling.",
     controlOwner: "Privacy Operations Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 15. Processing Record Keeping (Processor)
@@ -922,8 +1073,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Processing category documentation",
         "Transfer records by destination",
         "Security measure documentation",
-        "RoPA update audit trails"
-      ]
+        "RoPA update audit trails",
+      ],
     },
     controlType: "directive",
     riskScoring: {
@@ -931,7 +1082,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -940,7 +1091,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All controller relationships",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-8.2.3-T2",
@@ -948,17 +1099,18 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25% of processor RoPA entries",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO 27701 8.2.3", "GDPR Art. 30(2)", "ISO 27001 A.5.37"],
     industryRelevance: ["technology", "financial_services", "healthcare", "manufacturing"],
     priority: "medium",
-    implementationGuidance: "Create processor-specific RoPA template per Art. 30(2). Integrate processor RoPA with customer relationship management. Automate RoPA updates from service configuration changes.",
+    implementationGuidance:
+      "Create processor-specific RoPA template per Art. 30(2). Integrate processor RoPA with customer relationship management. Automate RoPA updates from service configuration changes.",
     controlOwner: "Privacy Operations Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ============================================================================
@@ -981,8 +1133,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Privacy design review checklists and approvals",
         "Default configuration documentation showing privacy settings",
         "Privacy testing results",
-        "Privacy architecture documentation"
-      ]
+        "Privacy architecture documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -990,7 +1142,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -999,7 +1151,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "SDLC documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-7.4.1-T2",
@@ -1007,7 +1159,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "5 recent development projects",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.4.1-T3",
@@ -1015,17 +1167,31 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "3 systems with configurable privacy settings",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["ISO 27701 7.4.1", "GDPR Art. 25", "ISO 27001 A.8.25", "NIST Privacy Framework"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government", "education"],
+    regulationMappings: [
+      "ISO 27701 7.4.1",
+      "GDPR Art. 25",
+      "ISO 27001 A.8.25",
+      "NIST Privacy Framework",
+    ],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+      "education",
+    ],
     priority: "high",
-    implementationGuidance: "Embed privacy requirements in SDLC gates. Create privacy design pattern library. Implement privacy review as mandatory for PII-processing systems. Configure systems with most restrictive privacy settings as default.",
+    implementationGuidance:
+      "Embed privacy requirements in SDLC gates. Create privacy design pattern library. Implement privacy review as mandatory for PII-processing systems. Configure systems with most restrictive privacy settings as default.",
     controlOwner: "Privacy Engineering Lead",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 17. Data Protection Impact Assessment
@@ -1044,8 +1210,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Completed DPIA reports",
         "Risk mitigation action plans",
         "Supervisory authority consultation records (where applicable)",
-        "DPIA review and approval documentation"
-      ]
+        "DPIA review and approval documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1053,7 +1219,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1062,7 +1228,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All new processing activities in period",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.2.5-T2",
@@ -1070,7 +1236,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "5 completed DPIAs",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-7.2.5-T3",
@@ -1078,17 +1244,26 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10 DPIA mitigation actions",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO 27701 7.2.5", "GDPR Art. 35", "GDPR Art. 36", "ISO 27001 A.5.8"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government", "education"],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+      "education",
+    ],
     priority: "critical",
-    implementationGuidance: "Create DPIA screening questionnaire for threshold determination. Develop DPIA template aligned to Article 35(7) requirements. Integrate DPIA into project governance. Establish DPO review workflow for DPIA approval.",
+    implementationGuidance:
+      "Create DPIA screening questionnaire for threshold determination. Develop DPIA template aligned to Article 35(7) requirements. Integrate DPIA into project governance. Establish DPO review workflow for DPIA approval.",
     controlOwner: "Privacy Officer",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 18. Data Minimization
@@ -1107,8 +1282,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Data minimization assessments",
         "Data collection audit reports",
         "Excessive data remediation records",
-        "Minimization design decisions documentation"
-      ]
+        "Minimization design decisions documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1116,7 +1291,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 3,
       residualLikelihood: 3,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -1125,7 +1300,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All data collection interfaces",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-7.4.2-T2",
@@ -1133,7 +1308,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25% of data elements in data catalog",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.4.2-T3",
@@ -1141,17 +1316,31 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 processing activities",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["ISO 27701 7.4.2", "GDPR Art. 5(1)(c)", "CCPA 1798.100(c)", "ISO 27001 A.5.10"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government", "education"],
+    regulationMappings: [
+      "ISO 27701 7.4.2",
+      "GDPR Art. 5(1)(c)",
+      "CCPA 1798.100(c)",
+      "ISO 27001 A.5.10",
+    ],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+      "education",
+    ],
     priority: "high",
-    implementationGuidance: "Create data element justification template. Implement mandatory minimization review in data model changes. Conduct periodic data collection audits. Remove or anonymize unnecessary data elements.",
+    implementationGuidance:
+      "Create data element justification template. Implement mandatory minimization review in data model changes. Conduct periodic data collection audits. Remove or anonymize unnecessary data elements.",
     controlOwner: "Data Architect",
     frequency: "quarterly",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 19. Privacy Engineering Standards
@@ -1170,8 +1359,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Approved privacy technology patterns catalog",
         "Pseudonymization and anonymization implementation documentation",
         "Privacy-focused code review checklists",
-        "Privacy technology assessment reports"
-      ]
+        "Privacy technology assessment reports",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1179,7 +1368,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1188,7 +1377,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All privacy engineering guidelines",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-7.4.4-T2",
@@ -1196,7 +1385,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "3 systems using pseudonymization",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.4.4-T3",
@@ -1204,17 +1393,29 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "5 recent code changes involving PII",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["ISO 27701 7.4.4", "GDPR Art. 25(1)", "GDPR Art. 32(1)(a)", "ISO 27001 A.8.11"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing"],
+    regulationMappings: [
+      "ISO 27701 7.4.4",
+      "GDPR Art. 25(1)",
+      "GDPR Art. 32(1)(a)",
+      "ISO 27001 A.8.11",
+    ],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+    ],
     priority: "high",
-    implementationGuidance: "Develop privacy engineering handbook with approved patterns. Create reusable privacy libraries for common operations. Implement privacy linting in CI/CD pipelines. Train developers on privacy engineering practices.",
+    implementationGuidance:
+      "Develop privacy engineering handbook with approved patterns. Create reusable privacy libraries for common operations. Implement privacy linting in CI/CD pipelines. Train developers on privacy engineering practices.",
     controlOwner: "Privacy Engineering Lead",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 20. Secure Development Lifecycle Integration
@@ -1233,8 +1434,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Privacy threat models",
         "Privacy test cases and results",
         "Privacy vulnerability remediation records",
-        "Privacy security review approvals"
-      ]
+        "Privacy security review approvals",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1242,7 +1443,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1251,7 +1452,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "SDLC documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-7.4.6-T2",
@@ -1259,7 +1460,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "3 recent projects with PII processing",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-7.4.6-T3",
@@ -1267,17 +1468,30 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "5 recent releases",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["ISO 27701 7.4.6", "GDPR Art. 25", "GDPR Art. 32", "ISO 27001 A.8.25", "ISO 27001 A.8.26"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing"],
+    regulationMappings: [
+      "ISO 27701 7.4.6",
+      "GDPR Art. 25",
+      "GDPR Art. 32",
+      "ISO 27001 A.8.25",
+      "ISO 27001 A.8.26",
+    ],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+    ],
     priority: "high",
-    implementationGuidance: "Extend threat modeling to include privacy threats (LINDDUN methodology). Create privacy test case library. Integrate privacy scanning in CI/CD. Require privacy security sign-off for releases.",
+    implementationGuidance:
+      "Extend threat modeling to include privacy threats (LINDDUN methodology). Create privacy test case library. Integrate privacy scanning in CI/CD. Require privacy security sign-off for releases.",
     controlOwner: "Security Engineering Lead",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -1300,8 +1514,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Identity verification records",
         "Data extraction reports",
         "Response delivery confirmations",
-        "SLA compliance metrics"
-      ]
+        "SLA compliance metrics",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -1309,7 +1523,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1318,7 +1532,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 test access requests",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.3.3-T2",
@@ -1326,7 +1540,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All access requests in period",
         frequency: "monthly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.3.3-T3",
@@ -1334,17 +1548,32 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "10 completed access responses",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["ISO 27701 7.3.3", "GDPR Art. 15", "CCPA 1798.100", "CCPA 1798.110", "ISO 27001 A.5.34"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government", "education"],
+    regulationMappings: [
+      "ISO 27701 7.3.3",
+      "GDPR Art. 15",
+      "CCPA 1798.100",
+      "CCPA 1798.110",
+      "ISO 27001 A.5.34",
+    ],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+      "education",
+    ],
     priority: "critical",
-    implementationGuidance: "Deploy DSAR management platform with workflow automation. Implement identity verification procedures. Create data discovery playbooks by system. Automate response generation and delivery. Monitor SLA compliance dashboards.",
+    implementationGuidance:
+      "Deploy DSAR management platform with workflow automation. Implement identity verification procedures. Create data discovery playbooks by system. Automate response generation and delivery. Monitor SLA compliance dashboards.",
     controlOwner: "Privacy Operations Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 22. Right to Rectification
@@ -1363,8 +1592,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Accuracy verification documentation",
         "Data correction execution records",
         "System propagation confirmation",
-        "Data subject confirmation communications"
-      ]
+        "Data subject confirmation communications",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -1372,7 +1601,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -1381,7 +1610,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "3 test rectification requests",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.3.4-T2",
@@ -1389,7 +1618,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 completed rectifications",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.3.4-T3",
@@ -1397,17 +1626,26 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All rectification requests in period",
         frequency: "monthly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO 27701 7.3.4", "GDPR Art. 16", "CCPA 1798.106", "ISO 27001 A.5.33"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government", "education"],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+      "education",
+    ],
     priority: "high",
-    implementationGuidance: "Create rectification request workflow in DSAR platform. Implement data lineage for correction propagation. Build verification procedures for accuracy claims. Automate correction confirmation notifications.",
+    implementationGuidance:
+      "Create rectification request workflow in DSAR platform. Implement data lineage for correction propagation. Build verification procedures for accuracy claims. Automate correction confirmation notifications.",
     controlOwner: "Privacy Operations Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 23. Right to Erasure
@@ -1426,8 +1664,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Retention obligation assessment records",
         "Deletion execution confirmations by system",
         "Erasure certificates",
-        "Third-party notification records"
-      ]
+        "Third-party notification records",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -1435,7 +1673,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1444,7 +1682,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 test erasure requests",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.3.5-T2",
@@ -1452,7 +1690,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "10 completed erasures",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.3.5-T3",
@@ -1460,17 +1698,26 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All erasure requests with exceptions",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO 27701 7.3.5", "GDPR Art. 17", "CCPA 1798.105", "ISO 27001 A.5.37"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government", "education"],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+      "education",
+    ],
     priority: "critical",
-    implementationGuidance: "Implement erasure workflow with retention obligation checker. Create system-specific deletion playbooks. Deploy deletion verification tools. Generate erasure certificates. Automate third-party deletion notifications.",
+    implementationGuidance:
+      "Implement erasure workflow with retention obligation checker. Create system-specific deletion playbooks. Deploy deletion verification tools. Generate erasure certificates. Automate third-party deletion notifications.",
     controlOwner: "Privacy Operations Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 24. Right to Data Portability
@@ -1489,8 +1736,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Standard format specifications (JSON, CSV, XML)",
         "Data export packages",
         "Direct transmission confirmations",
-        "Delivery verification records"
-      ]
+        "Delivery verification records",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -1498,7 +1745,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 3,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 2
+      residualImpact: 2,
     },
     testProcedures: [
       {
@@ -1507,7 +1754,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "All supported export formats",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.3.7-T2",
@@ -1515,7 +1762,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "5 portability exports",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-7.3.7-T3",
@@ -1523,17 +1770,25 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "2 direct transmission tests",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO 27701 7.3.7", "GDPR Art. 20", "CCPA 1798.100", "ISO 27001 A.5.34"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "education"],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "education",
+    ],
     priority: "medium",
-    implementationGuidance: "Define standard export formats (JSON, CSV). Create data export APIs. Implement secure download mechanisms. Explore direct transmission protocols for interoperability.",
+    implementationGuidance:
+      "Define standard export formats (JSON, CSV). Create data export APIs. Implement secure download mechanisms. Explore direct transmission protocols for interoperability.",
     controlOwner: "Privacy Operations Manager",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 25. Right to Object and Restriction
@@ -1552,8 +1807,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Grounds assessment documentation",
         "Processing suspension confirmations",
         "Compelling grounds override documentation",
-        "Data subject status communications"
-      ]
+        "Data subject status communications",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -1561,7 +1816,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1570,7 +1825,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "3 test objection scenarios",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-7.3.6-T2",
@@ -1578,7 +1833,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "2 restriction scenarios",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.3.6-T3",
@@ -1586,17 +1841,25 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All override decisions in period",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO 27701 7.3.6", "GDPR Art. 18", "GDPR Art. 21", "CCPA 1798.120"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government"],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+    ],
     priority: "high",
-    implementationGuidance: "Create objection/restriction workflow in DSAR platform. Implement processing suspension flags in systems. Define compelling grounds assessment criteria. Train staff on objection handling procedures.",
+    implementationGuidance:
+      "Create objection/restriction workflow in DSAR platform. Implement processing suspension flags in systems. Define compelling grounds assessment criteria. Train staff on objection handling procedures.",
     controlOwner: "Privacy Operations Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // ============================================================================
@@ -1619,8 +1882,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Transfer mechanism documentation per transfer",
         "Adequacy decision references",
         "Transfer Impact Assessment (TIA) reports",
-        "Mechanism validity monitoring records"
-      ]
+        "Mechanism validity monitoring records",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1628,7 +1891,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1637,7 +1900,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "100% of international transfers",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.5.1-T2",
@@ -1645,7 +1908,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "25% of transfer mechanisms",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-7.5.1-T3",
@@ -1653,17 +1916,32 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All non-adequate destination transfers",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["ISO 27701 7.5.1", "GDPR Art. 44", "GDPR Art. 45", "GDPR Art. 46", "CCPA 1798.140"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government", "education"],
+    regulationMappings: [
+      "ISO 27701 7.5.1",
+      "GDPR Art. 44",
+      "GDPR Art. 45",
+      "GDPR Art. 46",
+      "CCPA 1798.140",
+    ],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+      "education",
+    ],
     priority: "critical",
-    implementationGuidance: "Create international transfer inventory linked to RoPA. Maintain adequacy decision tracking per EU Commission. Implement TIA requirement for non-adequate destinations. Monitor regulatory changes affecting transfer mechanisms.",
+    implementationGuidance:
+      "Create international transfer inventory linked to RoPA. Maintain adequacy decision tracking per EU Commission. Implement TIA requirement for non-adequate destinations. Monitor regulatory changes affecting transfer mechanisms.",
     controlOwner: "Privacy Counsel",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 27. Standard Contractual Clauses
@@ -1682,8 +1960,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Supplementary measure assessments",
         "Supplementary measure implementation records",
         "SCC version tracking documentation",
-        "Partner compliance attestations"
-      ]
+        "Partner compliance attestations",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1691,7 +1969,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1700,7 +1978,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All transfers requiring SCCs",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.5.2-T2",
@@ -1708,7 +1986,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All high-risk destination transfers",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-7.5.2-T3",
@@ -1716,17 +1994,29 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All executed SCCs",
         frequency: "quarterly",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["ISO 27701 7.5.2", "GDPR Art. 46(2)(c)", "EU Commission Decision 2021/914"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government"],
+    regulationMappings: [
+      "ISO 27701 7.5.2",
+      "GDPR Art. 46(2)(c)",
+      "EU Commission Decision 2021/914",
+    ],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+    ],
     priority: "critical",
-    implementationGuidance: "Use EU Commission 2021 modular SCCs. Develop supplementary measure playbook per destination country. Implement SCC tracking in contract management. Create SCC renewal workflow.",
+    implementationGuidance:
+      "Use EU Commission 2021 modular SCCs. Develop supplementary measure playbook per destination country. Implement SCC tracking in contract management. Create SCC renewal workflow.",
     controlOwner: "Privacy Counsel",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 28. Transfer Impact Assessment
@@ -1745,8 +2035,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Destination country legal analysis",
         "Government access risk assessments",
         "Supplementary measure effectiveness evaluations",
-        "TIA approval documentation"
-      ]
+        "TIA approval documentation",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1754,7 +2044,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1763,7 +2053,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All non-adequate destination transfers",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.5.3-T2",
@@ -1771,7 +2061,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "TIA methodology documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-7.5.3-T3",
@@ -1779,17 +2069,25 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "5 TIAs",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO 27701 7.5.3", "GDPR Art. 46", "EDPB Recommendations 01/2020"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government"],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+    ],
     priority: "critical",
-    implementationGuidance: "Adopt EDPB TIA methodology. Create destination country profiles with legal analysis. Define risk thresholds for supplementary measures. Establish TIA review and approval workflow.",
+    implementationGuidance:
+      "Adopt EDPB TIA methodology. Create destination country profiles with legal analysis. Define risk thresholds for supplementary measures. Establish TIA review and approval workflow.",
     controlOwner: "Privacy Officer",
     frequency: "as_needed",
     automationLevel: "manual",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 29. Binding Corporate Rules
@@ -1808,8 +2106,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "BCR implementation records per entity",
         "Annual BCR compliance audit reports",
         "BCR training records",
-        "Material change notifications to supervisory authority"
-      ]
+        "Material change notifications to supervisory authority",
+      ],
     },
     controlType: "preventive",
     riskScoring: {
@@ -1817,7 +2115,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1826,7 +2124,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "BCR approval documentation",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-7.5.4-T2",
@@ -1834,7 +2132,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Annual BCR audit report",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-7.5.4-T3",
@@ -1842,17 +2140,18 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All group entities",
         frequency: "annual",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO 27701 7.5.4", "GDPR Art. 47", "GDPR Art. 46(2)(b)"],
     industryRelevance: ["technology", "financial_services", "healthcare", "manufacturing"],
     priority: "medium",
-    implementationGuidance: "Submit BCR application to lead supervisory authority. Implement BCR across all group entities. Establish annual BCR audit program. Train all relevant personnel on BCR obligations.",
+    implementationGuidance:
+      "Submit BCR application to lead supervisory authority. Implement BCR across all group entities. Establish annual BCR audit program. Train all relevant personnel on BCR obligations.",
     controlOwner: "Group Privacy Officer",
     frequency: "annual",
     automationLevel: "manual",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 30. Transfer Safeguards Monitoring
@@ -1871,8 +2170,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Regulatory change impact assessments",
         "Partner compliance attestation records",
         "Transfer suspension decisions and actions",
-        "Corrective action implementation records"
-      ]
+        "Corrective action implementation records",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1880,7 +2179,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -1889,7 +2188,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "Monitoring documentation",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-7.5.5-T2",
@@ -1897,7 +2196,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All transfer partners",
         frequency: "annual",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-7.5.5-T3",
@@ -1905,17 +2204,30 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "1 suspension simulation",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["ISO 27701 7.5.5", "GDPR Art. 46", "GDPR Art. 49", "EDPB Recommendations 01/2020"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government"],
+    regulationMappings: [
+      "ISO 27701 7.5.5",
+      "GDPR Art. 46",
+      "GDPR Art. 49",
+      "EDPB Recommendations 01/2020",
+    ],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+    ],
     priority: "high",
-    implementationGuidance: "Create transfer monitoring dashboard. Establish regulatory change alert system. Implement partner attestation workflow. Define transfer suspension playbook for safeguard failure scenarios.",
+    implementationGuidance:
+      "Create transfer monitoring dashboard. Establish regulatory change alert system. Implement partner attestation workflow. Define transfer suspension playbook for safeguard failure scenarios.",
     controlOwner: "Privacy Operations Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // ============================================================================
@@ -1938,8 +2250,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Incident detection logs",
         "Breach classification assessments",
         "Risk to individuals assessments",
-        "Notification decision documentation"
-      ]
+        "Notification decision documentation",
+      ],
     },
     controlType: "detective",
     riskScoring: {
@@ -1947,7 +2259,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -1956,7 +2268,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All PII-processing systems",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-6.13.1-T2",
@@ -1964,7 +2276,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "2 breach simulation scenarios",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-6.13.1-T3",
@@ -1972,17 +2284,32 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All breaches in period",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["ISO 27701 6.13.1", "GDPR Art. 33", "GDPR Art. 34", "CCPA 1798.82", "ISO 27001 A.5.24"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government", "education"],
+    regulationMappings: [
+      "ISO 27701 6.13.1",
+      "GDPR Art. 33",
+      "GDPR Art. 34",
+      "CCPA 1798.82",
+      "ISO 27001 A.5.24",
+    ],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+      "education",
+    ],
     priority: "critical",
-    implementationGuidance: "Deploy DLP and security monitoring for PII systems. Create breach classification matrix aligned to GDPR risk criteria. Establish 24-hour breach assessment SLA. Train incident responders on breach classification.",
+    implementationGuidance:
+      "Deploy DLP and security monitoring for PII systems. Create breach classification matrix aligned to GDPR risk criteria. Establish 24-hour breach assessment SLA. Train incident responders on breach classification.",
     controlOwner: "Security Operations Manager",
     frequency: "continuous",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 32. Supervisory Authority Notification
@@ -2001,8 +2328,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Authority notification submissions",
         "Notification content and timing records",
         "Authority correspondence and responses",
-        "Notification decision rationale for non-notified breaches"
-      ]
+        "Notification decision rationale for non-notified breaches",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -2010,7 +2337,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -2019,7 +2346,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All notifiable breaches in period",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-6.13.2-T2",
@@ -2027,7 +2354,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All authority notifications",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-6.13.2-T3",
@@ -2035,17 +2362,26 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "1 tabletop exercise",
         frequency: "annual",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
     regulationMappings: ["ISO 27701 6.13.2", "GDPR Art. 33", "CCPA 1798.82", "ISO 27001 A.5.26"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government", "education"],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+      "education",
+    ],
     priority: "critical",
-    implementationGuidance: "Create breach notification playbook with authority contact details. Develop notification templates per Article 33(3). Implement notification tracking system. Establish 72-hour escalation procedures.",
+    implementationGuidance:
+      "Create breach notification playbook with authority contact details. Develop notification templates per Article 33(3). Implement notification tracking system. Establish 72-hour escalation procedures.",
     controlOwner: "Privacy Officer",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 33. Data Subject Breach Communication
@@ -2064,8 +2400,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Notification distribution records",
         "High-risk determination assessments",
         "Communication content and timing records",
-        "Individual response handling records"
-      ]
+        "Individual response handling records",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -2073,7 +2409,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -2082,7 +2418,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All high-risk breach communications",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-6.13.3-T2",
@@ -2090,7 +2426,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All individual notifications",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-6.13.3-T3",
@@ -2098,17 +2434,26 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "1 test notification scenario",
         frequency: "annual",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
     regulationMappings: ["ISO 27701 6.13.3", "GDPR Art. 34", "CCPA 1798.82", "ISO 27001 A.5.26"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government", "education"],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+      "education",
+    ],
     priority: "critical",
-    implementationGuidance: "Create individual notification templates in plain language. Implement mass notification capability. Define high-risk determination criteria per Article 34. Prepare guidance materials for affected individuals.",
+    implementationGuidance:
+      "Create individual notification templates in plain language. Implement mass notification capability. Define high-risk determination criteria per Article 34. Prepare guidance materials for affected individuals.",
     controlOwner: "Privacy Operations Manager",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "defined"
+    maturityLevel: "defined",
   }),
 
   // 34. Incident Response Procedures
@@ -2127,8 +2472,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Incident response team roster and training",
         "Incident containment action records",
         "Forensic investigation reports",
-        "Post-incident review documentation"
-      ]
+        "Post-incident review documentation",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -2136,7 +2481,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 5,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 4
+      residualImpact: 4,
     },
     testProcedures: [
       {
@@ -2145,7 +2490,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All incident response procedures",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-6.13.4-T2",
@@ -2153,7 +2498,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "2 tabletop exercises",
         frequency: "annual",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-6.13.4-T3",
@@ -2161,17 +2506,32 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All incident response team members",
         frequency: "annual",
-        automatable: true
-      }
+        automatable: true,
+      },
     ],
-    regulationMappings: ["ISO 27701 6.13.4", "GDPR Art. 33", "GDPR Art. 34", "ISO 27001 A.5.24", "ISO 27001 A.5.25"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government", "education"],
+    regulationMappings: [
+      "ISO 27701 6.13.4",
+      "GDPR Art. 33",
+      "GDPR Art. 34",
+      "ISO 27001 A.5.24",
+      "ISO 27001 A.5.25",
+    ],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+      "education",
+    ],
     priority: "critical",
-    implementationGuidance: "Develop privacy-specific incident response playbooks. Train cross-functional response team. Establish forensic investigation capabilities. Implement incident management platform with privacy workflow.",
+    implementationGuidance:
+      "Develop privacy-specific incident response playbooks. Train cross-functional response team. Establish forensic investigation capabilities. Implement incident management platform with privacy workflow.",
     controlOwner: "Incident Response Manager",
     frequency: "as_needed",
     automationLevel: "partial",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 
   // 35. Breach Remediation and Lessons Learned
@@ -2190,8 +2550,8 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         "Remediation action plans with status tracking",
         "Control improvement implementation records",
         "Lessons learned documentation",
-        "Control effectiveness re-assessment reports"
-      ]
+        "Control effectiveness re-assessment reports",
+      ],
     },
     controlType: "corrective",
     riskScoring: {
@@ -2199,7 +2559,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
       inherentImpact: 4,
       controlEffectiveness: 4,
       residualLikelihood: 2,
-      residualImpact: 3
+      residualImpact: 3,
     },
     testProcedures: [
       {
@@ -2208,7 +2568,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All breaches in period",
         frequency: "quarterly",
-        automatable: true
+        automatable: true,
       },
       {
         procedureId: "ISO27701-6.13.5-T2",
@@ -2216,7 +2576,7 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "inspection",
         sampleSize: "All post-incident reviews",
         frequency: "quarterly",
-        automatable: false
+        automatable: false,
       },
       {
         procedureId: "ISO27701-6.13.5-T3",
@@ -2224,16 +2584,30 @@ export const ISO_27701_RCSA_CONTROLS: RCSAEnhancedControl[] = [
         testType: "reperformance",
         sampleSize: "5 control improvement actions",
         frequency: "quarterly",
-        automatable: false
-      }
+        automatable: false,
+      },
     ],
-    regulationMappings: ["ISO 27701 6.13.5", "GDPR Art. 32", "ISO 27001 A.5.27", "ISO 27001 A.5.28"],
-    industryRelevance: ["technology", "financial_services", "healthcare", "retail", "manufacturing", "government", "education"],
+    regulationMappings: [
+      "ISO 27701 6.13.5",
+      "GDPR Art. 32",
+      "ISO 27001 A.5.27",
+      "ISO 27001 A.5.28",
+    ],
+    industryRelevance: [
+      "technology",
+      "financial_services",
+      "healthcare",
+      "retail",
+      "manufacturing",
+      "government",
+      "education",
+    ],
     priority: "high",
-    implementationGuidance: "Implement root cause analysis methodology (5 Whys, Fishbone). Create remediation tracking in incident management. Schedule post-incident reviews within 30 days. Feed lessons learned into control improvement program.",
+    implementationGuidance:
+      "Implement root cause analysis methodology (5 Whys, Fishbone). Create remediation tracking in incident management. Schedule post-incident reviews within 30 days. Feed lessons learned into control improvement program.",
     controlOwner: "Privacy Officer",
     frequency: "as_needed",
     automationLevel: "manual",
-    maturityLevel: "managed"
+    maturityLevel: "managed",
   }),
 ];

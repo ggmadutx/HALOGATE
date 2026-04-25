@@ -25,7 +25,13 @@ const defaultWidgets: WidgetConfig[] = [
   { id: "achievements", title: "Achievements", visible: true, order: 2, size: "medium" },
   { id: "dsar-status", title: "DSAR Status", visible: true, order: 3, size: "medium" },
   { id: "recent-activity", title: "Recent Activity", visible: true, order: 4, size: "large" },
-  { id: "upcoming-deadlines", title: "Upcoming Deadlines", visible: true, order: 5, size: "medium" },
+  {
+    id: "upcoming-deadlines",
+    title: "Upcoming Deadlines",
+    visible: true,
+    order: 5,
+    size: "medium",
+  },
   { id: "training-progress", title: "Training Progress", visible: true, order: 6, size: "medium" },
   { id: "quick-actions", title: "Quick Actions", visible: true, order: 7, size: "full" },
 ];
@@ -59,8 +65,8 @@ export function WidgetProvider({ children }: { children: ReactNode }) {
     if (saved) {
       try {
         const parsed: WidgetPreferences = JSON.parse(saved);
-        const merged = defaultWidgets.map(defaultWidget => {
-          const savedWidget = parsed.widgets.find(w => w.id === defaultWidget.id);
+        const merged = defaultWidgets.map((defaultWidget) => {
+          const savedWidget = parsed.widgets.find((w) => w.id === defaultWidget.id);
           return savedWidget ? { ...defaultWidget, ...savedWidget } : defaultWidget;
         });
         setWidgets(merged.sort((a, b) => a.order - b.order));
@@ -79,27 +85,29 @@ export function WidgetProvider({ children }: { children: ReactNode }) {
   };
 
   const updateWidget = (id: string, updates: Partial<WidgetConfig>) => {
-    setWidgets(prev => {
-      const newWidgets = prev.map(w => w.id === id ? { ...w, ...updates } : w);
+    setWidgets((prev) => {
+      const newWidgets = prev.map((w) => (w.id === id ? { ...w, ...updates } : w));
       savePreferences(newWidgets);
       return newWidgets;
     });
   };
 
   const toggleVisibility = (id: string) => {
-    setWidgets(prev => {
-      const newWidgets = prev.map(w => w.id === id ? { ...w, visible: !w.visible } : w);
+    setWidgets((prev) => {
+      const newWidgets = prev.map((w) => (w.id === id ? { ...w, visible: !w.visible } : w));
       savePreferences(newWidgets);
       return newWidgets;
     });
   };
 
   const reorderWidgets = (newOrder: string[]) => {
-    setWidgets(prev => {
-      const newWidgets = newOrder.map((id, index) => {
-        const widget = prev.find(w => w.id === id);
-        return widget ? { ...widget, order: index } : null;
-      }).filter(Boolean) as WidgetConfig[];
+    setWidgets((prev) => {
+      const newWidgets = newOrder
+        .map((id, index) => {
+          const widget = prev.find((w) => w.id === id);
+          return widget ? { ...widget, order: index } : null;
+        })
+        .filter(Boolean) as WidgetConfig[];
       savePreferences(newWidgets);
       return newWidgets;
     });
@@ -165,7 +173,7 @@ export function WidgetWrapper({
         "relative transition-all duration-200",
         isDragging && "opacity-50 scale-95",
         isEditMode && "ring-2 ring-primary/20 ring-offset-2",
-        className
+        className,
       )}
       data-testid={testId || `widget-${id}`}
       draggable={isEditMode}
@@ -174,9 +182,7 @@ export function WidgetWrapper({
     >
       <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2 space-y-0">
         <div className="flex items-center gap-2">
-          {isEditMode && (
-            <GripVertical className="w-4 h-4 text-muted-foreground cursor-grab" />
-          )}
+          {isEditMode && <GripVertical className="w-4 h-4 text-muted-foreground cursor-grab" />}
           {icon}
           <CardTitle className="text-base font-medium">{title}</CardTitle>
         </div>
@@ -218,14 +224,14 @@ export function WidgetGrid({ children, className }: WidgetGridProps) {
     e.preventDefault();
     const sourceId = e.dataTransfer.getData("widget-id");
     if (sourceId && sourceId !== targetId) {
-      const currentOrder = widgets.sort((a, b) => a.order - b.order).map(w => w.id);
+      const currentOrder = widgets.sort((a, b) => a.order - b.order).map((w) => w.id);
       const sourceIndex = currentOrder.indexOf(sourceId);
       const targetIndex = currentOrder.indexOf(targetId);
-      
+
       const newOrder = [...currentOrder];
       newOrder.splice(sourceIndex, 1);
       newOrder.splice(targetIndex, 0, sourceId);
-      
+
       reorderWidgets(newOrder);
     }
     setDragOverId(null);
@@ -240,7 +246,7 @@ export function WidgetGrid({ children, className }: WidgetGridProps) {
       className={cn(
         "grid gap-6 md:grid-cols-2 lg:grid-cols-3",
         isEditMode && "p-4 border-2 border-dashed border-primary/20 rounded-xl",
-        className
+        className,
       )}
       data-testid="widget-grid"
     >

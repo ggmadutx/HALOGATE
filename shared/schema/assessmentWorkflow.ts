@@ -16,7 +16,9 @@ import { orgProfiles } from "./enterprise-org";
 export const assessmentStatusTransitions = pgTable(
   "assessment_status_transitions",
   {
-    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    id: varchar("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
     orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
     assessmentType: assessmentTypeEnum("assessment_type").notNull(),
     assessmentId: varchar("assessment_id").notNull(),
@@ -41,9 +43,7 @@ export const assessmentStatusTransitions = pgTable(
       table.orgProfileId,
       table.assessmentType,
     ),
-    createdAtIdx: index("assessment_status_transitions_created_at_idx").on(
-      table.createdAt,
-    ),
+    createdAtIdx: index("assessment_status_transitions_created_at_idx").on(table.createdAt),
   }),
 );
 
@@ -54,5 +54,4 @@ export const insertAssessmentStatusTransitionSchema = createInsertSchema(
 export type InsertAssessmentStatusTransition = z.infer<
   typeof insertAssessmentStatusTransitionSchema
 >;
-export type AssessmentStatusTransition =
-  typeof assessmentStatusTransitions.$inferSelect;
+export type AssessmentStatusTransition = typeof assessmentStatusTransitions.$inferSelect;

@@ -41,7 +41,7 @@ describe("RecommendationEngine", () => {
     engine = new RecommendationEngine(
       mockDb as any,
       mockActivityLogger as any,
-      mockHealthCalculator as any
+      mockHealthCalculator as any,
     );
   });
 
@@ -84,7 +84,7 @@ describe("RecommendationEngine", () => {
 
       // Should generate recommendations (at least one quick win)
       expect(result.recommendations.length).toBeGreaterThan(0);
-      expect(result.recommendations.some(r => r.category === "quick_win")).toBe(true);
+      expect(result.recommendations.some((r) => r.category === "quick_win")).toBe(true);
       expect(result.personalization.role).toBe("compliance_officer");
       expect(result.personalization.industry).toBe("fintech");
     });
@@ -116,9 +116,11 @@ describe("RecommendationEngine", () => {
       expect(result.personalization.industry).toBe("cryptocurrency");
       expect(result.personalization.frameworks).toContain("MiCA");
       // With low health score, should have compliance gap or quick win recommendations
-      expect(result.recommendations.some(r =>
-        r.category === "compliance_gap" || r.category === "quick_win"
-      )).toBe(true);
+      expect(
+        result.recommendations.some(
+          (r) => r.category === "compliance_gap" || r.category === "quick_win",
+        ),
+      ).toBe(true);
     });
 
     it("should generate role-specific recommendations for DPO", async () => {
@@ -148,7 +150,7 @@ describe("RecommendationEngine", () => {
       expect(result.personalization.role).toBe("dpo");
       expect(result.personalization.industry).toBe("healthcare");
       // Should have feature discovery recommendations since no activity
-      expect(result.recommendations.some(r => r.category === "feature_discovery")).toBe(true);
+      expect(result.recommendations.some((r) => r.category === "feature_discovery")).toBe(true);
     });
 
     it("should generate best practice recommendations", async () => {
@@ -186,7 +188,7 @@ describe("RecommendationEngine", () => {
           expect.objectContaining({
             category: "best_practice",
           }),
-        ])
+        ]),
       );
     });
 
@@ -265,7 +267,7 @@ describe("RecommendationEngine", () => {
       mockDb.query.users.findFirst.mockResolvedValue(null);
 
       await expect(engine.generateRecommendations("nonexistent", "org1")).rejects.toThrow(
-        "User not found"
+        "User not found",
       );
     });
 
@@ -273,7 +275,7 @@ describe("RecommendationEngine", () => {
       mockDb.query.users.findFirst.mockRejectedValue(new Error("Database connection failed"));
 
       await expect(engine.generateRecommendations("user1", "org1")).rejects.toThrow(
-        "Database connection failed"
+        "Database connection failed",
       );
     });
   });
@@ -315,9 +317,7 @@ describe("RecommendationEngine", () => {
       const result = await engine.generateRecommendations("user1", "org1");
 
       // Average should be 15 days, which should not trigger automation recommendation
-      expect(
-        result.recommendations.some((r) => r.title.includes("Automate DSAR"))
-      ).toBe(false);
+      expect(result.recommendations.some((r) => r.title.includes("Automate DSAR"))).toBe(false);
     });
 
     it("should identify industry-specific needs", async () => {
@@ -383,11 +383,14 @@ describe("RecommendationEngine", () => {
       // Should generate recommendations
       expect(result.recommendations.length).toBeGreaterThan(0);
       // With overdue policy, should have recommendations about policy review or quick wins
-      expect(result.recommendations.some(r =>
-        r.category === "time_sensitive" ||
-        r.category === "quick_win" ||
-        r.category === "best_practice"
-      )).toBe(true);
+      expect(
+        result.recommendations.some(
+          (r) =>
+            r.category === "time_sensitive" ||
+            r.category === "quick_win" ||
+            r.category === "best_practice",
+        ),
+      ).toBe(true);
     });
 
     it("should provide feature_discovery recommendations for inactive users", async () => {

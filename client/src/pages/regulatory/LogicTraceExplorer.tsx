@@ -1,19 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
-import { 
-  Brain, 
-  ArrowLeft, 
-  Activity, 
-  ShieldCheck, 
-  Globe, 
-  TrendingUp, 
-  Cpu, 
+import {
+  Brain,
+  ArrowLeft,
+  Activity,
+  ShieldCheck,
+  Globe,
+  TrendingUp,
+  Cpu,
   Binary,
   Database,
   Info,
   ChevronRight,
   ExternalLink,
-  Lock
+  Lock,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -51,11 +51,18 @@ export default function LogicTraceExplorer() {
   const { user } = useAuth();
   const [isVerifying, setIsVerifying] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
-  const [verificationResult, setVerificationResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [verificationResult, setVerificationResult] = useState<{
+    success: boolean;
+    message: string;
+  } | null>(null);
 
-  const { data: trace, isLoading, error } = useQuery<LogicTrace>({
+  const {
+    data: trace,
+    isLoading,
+    error,
+  } = useQuery<LogicTrace>({
     queryKey: [`/api/compliance/logic-traces/${id}`],
-    enabled: !!id
+    enabled: !!id,
   });
 
   if (isLoading) {
@@ -77,7 +84,9 @@ export default function LogicTraceExplorer() {
           <Info className="h-10 w-10" />
         </div>
         <h2 className="text-2xl font-bold">Trace Not Found</h2>
-        <p className="text-muted-foreground">The reasoning chain you are looking for does not exist or has been archived.</p>
+        <p className="text-muted-foreground">
+          The reasoning chain you are looking for does not exist or has been archived.
+        </p>
         <Button onClick={() => setLocation("/regulatory/logic-traces")}>Back to History</Button>
       </div>
     );
@@ -88,16 +97,23 @@ export default function LogicTraceExplorer() {
   const reasoningLines = (trace.details.summary || trace.details.reasoningChain || "").split(".");
   const seta = {
     societal: reasoningLines[0] || "No societal impact identified for this specific drift event.",
-    economic: reasoningLines[1] || "Institutional economic resilience remains within baseline parameters.",
+    economic:
+      reasoningLines[1] || "Institutional economic resilience remains within baseline parameters.",
     technical: reasoningLines[2] || "Technical controls mapped to internal framework objectives.",
-    administrative: reasoningLines[3] || "Administrative sign-off cycle initiated via autonomous fleet."
+    administrative:
+      reasoningLines[3] || "Administrative sign-off cycle initiated via autonomous fleet.",
   };
 
   return (
     <div className="container mx-auto py-8 space-y-8 max-w-7xl animate-in fade-in duration-700">
       {/* Breadcrumbs / Navigation */}
       <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-        <Button variant="ghost" size="sm" onClick={() => setLocation("/regulatory/logic-traces")} className="h-8 px-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setLocation("/regulatory/logic-traces")}
+          className="h-8 px-2"
+        >
           <ArrowLeft className="h-4 w-4 mr-1" /> History
         </Button>
         <ChevronRight className="h-4 w-4" />
@@ -111,11 +127,14 @@ export default function LogicTraceExplorer() {
         <div className="absolute top-0 right-0 p-8 opacity-10">
           <Brain className="h-32 w-32" />
         </div>
-        
+
         <div className="space-y-6 relative z-10">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-2">
-              <Badge variant="outline" className="bg-primary/5 border-primary/20 text-primary uppercase text-[10px] tracking-widest">
+              <Badge
+                variant="outline"
+                className="bg-primary/5 border-primary/20 text-primary uppercase text-[10px] tracking-widest"
+              >
                 AI REASONING EVENT
               </Badge>
               <h1 className="text-4xl font-extrabold tracking-tight">
@@ -128,9 +147,9 @@ export default function LogicTraceExplorer() {
             </div>
             <div className="flex flex-col items-end gap-3">
               <div className="flex gap-2">
-                <Button 
-                  variant="outline" 
-                  size="sm" 
+                <Button
+                  variant="outline"
+                  size="sm"
                   className="bg-white/5 border-primary/20 hover:bg-primary/10 text-xs font-bold"
                   onClick={() => {
                     setIsExporting(true);
@@ -138,15 +157,20 @@ export default function LogicTraceExplorer() {
                       title: "Preparing Export",
                       description: "Gathering forensic evidence and blockchain proofs...",
                     });
-                    
+
                     // Trigger download
-                    window.location.href = "/api/compliance-governance/audit/export-forensic-ledger";
-                    
+                    window.location.href =
+                      "/api/compliance-governance/audit/export-forensic-ledger";
+
                     setTimeout(() => setIsExporting(false), 3000);
                   }}
                   disabled={isExporting}
                 >
-                  {isExporting ? <Activity className="h-3 w-3 mr-2 animate-spin" /> : <Download className="h-3 w-3 mr-2" />}
+                  {isExporting ? (
+                    <Activity className="h-3 w-3 mr-2 animate-spin" />
+                  ) : (
+                    <Download className="h-3 w-3 mr-2" />
+                  )}
                   EXPORT FORENSIC LEDGER
                 </Button>
                 <Badge className="bg-green-500 hover:bg-green-600 border-0 px-4 py-1 flex items-center justify-center gap-2">
@@ -166,9 +190,14 @@ export default function LogicTraceExplorer() {
               <p className="text-[10px] text-muted-foreground uppercase mb-1">Drift Intensity</p>
               <div className="flex items-center gap-2">
                 <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                  <div className="h-full bg-primary" style={{ width: `${parseFloat(trace.details.driftScore || "0.5") * 100}%` }} />
+                  <div
+                    className="h-full bg-primary"
+                    style={{ width: `${parseFloat(trace.details.driftScore || "0.5") * 100}%` }}
+                  />
                 </div>
-                <span className="text-sm font-bold">{Math.round(parseFloat(trace.details.driftScore || "0.5") * 100)}%</span>
+                <span className="text-sm font-bold">
+                  {Math.round(parseFloat(trace.details.driftScore || "0.5") * 100)}%
+                </span>
               </div>
             </div>
             <div className="p-4 rounded-2xl bg-white/50 dark:bg-black/20 border border-primary/5">
@@ -180,7 +209,8 @@ export default function LogicTraceExplorer() {
             <div className="p-4 rounded-2xl bg-white/50 dark:bg-black/20 border border-primary/5">
               <p className="text-[10px] text-muted-foreground uppercase mb-1">Agent Provider</p>
               <p className="text-sm font-bold flex items-center gap-2">
-                <Globe className="h-4 w-4 text-blue-500" /> {trace.details.provider || "Anthropic / Vertex"}
+                <Globe className="h-4 w-4 text-blue-500" />{" "}
+                {trace.details.provider || "Anthropic / Vertex"}
               </p>
             </div>
             <div className="p-4 rounded-2xl bg-white/50 dark:bg-black/20 border border-primary/5">
@@ -229,7 +259,9 @@ export default function LogicTraceExplorer() {
                 <div className="p-6 space-y-3">
                   <div className="flex items-center gap-2 text-orange-500">
                     <Binary className="h-4 w-4" />
-                    <span className="text-xs font-bold uppercase tracking-widest">Administrative</span>
+                    <span className="text-xs font-bold uppercase tracking-widest">
+                      Administrative
+                    </span>
                   </div>
                   <p className="text-sm leading-relaxed">{seta.administrative}.</p>
                 </div>
@@ -243,7 +275,10 @@ export default function LogicTraceExplorer() {
             </CardHeader>
             <CardContent>
               <div className="p-6 rounded-2xl bg-primary/5 border border-primary/10 text-lg font-medium italic text-primary leading-relaxed">
-                "{trace.details.griotAdvice || "The analysis indicates a minor structural misalignment between existing MiCA controls and the new technical standards. No immediate remediation required for current production loads."}"
+                "
+                {trace.details.griotAdvice ||
+                  "The analysis indicates a minor structural misalignment between existing MiCA controls and the new technical standards. No immediate remediation required for current production loads."}
+                "
               </div>
             </CardContent>
           </Card>
@@ -253,20 +288,28 @@ export default function LogicTraceExplorer() {
         <div className="space-y-6">
           <Card className="border border-primary/10 sticky top-6 overflow-hidden">
             <CardHeader className="bg-muted/50 pb-4">
-              <CardTitle className="text-sm uppercase tracking-widest">Forensic Integrity</CardTitle>
+              <CardTitle className="text-sm uppercase tracking-widest">
+                Forensic Integrity
+              </CardTitle>
             </CardHeader>
             <CardContent className="pt-6 space-y-6">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs text-muted-foreground uppercase font-bold">Anchored Mesh ID</p>
-                  <Badge variant="outline" className="text-[8px] h-4">BITCOIN_LAYER_1</Badge>
+                  <p className="text-xs text-muted-foreground uppercase font-bold">
+                    Anchored Mesh ID
+                  </p>
+                  <Badge variant="outline" className="text-[8px] h-4">
+                    BITCOIN_LAYER_1
+                  </Badge>
                 </div>
                 <div className="p-3 rounded-xl bg-muted/50 border border-border flex items-center justify-between gap-1">
-                  <code className="text-[10px] font-mono truncate">{trace.details.anchorTxId || "Pending Anchoring..."}</code>
+                  <code className="text-[10px] font-mono truncate">
+                    {trace.details.anchorTxId || "Pending Anchoring..."}
+                  </code>
                   {trace.details.anchorTxId && (
-                    <a 
-                      href={`https://mempool.space/tx/${trace.details.anchorTxId}`} 
-                      target="_blank" 
+                    <a
+                      href={`https://mempool.space/tx/${trace.details.anchorTxId}`}
+                      target="_blank"
                       rel="noopener noreferrer"
                     >
                       <ExternalLink className="h-3 w-3 shrink-0 opacity-50 cursor-pointer hover:opacity-100 transition-opacity" />
@@ -276,13 +319,21 @@ export default function LogicTraceExplorer() {
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs text-muted-foreground uppercase font-bold">Affected Modules</p>
+                <p className="text-xs text-muted-foreground uppercase font-bold">
+                  Affected Modules
+                </p>
                 <div className="flex flex-wrap gap-2">
-                  {(trace.details.affectedModules || ["Regulatory Matrix", "Sentinel Pulse"]).map((m) => (
-                    <Badge key={m} variant="secondary" className="text-[10px] bg-primary/5 text-primary border-primary/10">
-                      {m}
-                    </Badge>
-                  ))}
+                  {(trace.details.affectedModules || ["Regulatory Matrix", "Sentinel Pulse"]).map(
+                    (m) => (
+                      <Badge
+                        key={m}
+                        variant="secondary"
+                        className="text-[10px] bg-primary/5 text-primary border-primary/10"
+                      >
+                        {m}
+                      </Badge>
+                    ),
+                  )}
                 </div>
               </div>
 
@@ -295,35 +346,43 @@ export default function LogicTraceExplorer() {
                 </div>
                 <div className="space-y-2">
                   <div className="p-3 rounded-xl border border-dashed border-primary/20 bg-primary/2 hover:bg-primary/5 transition-colors cursor-pointer group">
-                    <p className="text-xs font-medium group-hover:text-primary transition-colors">full_inference_log.json</p>
-                    <p className="text-[10px] text-muted-foreground">Original AI thought stream (Redacted)</p>
+                    <p className="text-xs font-medium group-hover:text-primary transition-colors">
+                      full_inference_log.json
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">
+                      Original AI thought stream (Redacted)
+                    </p>
                   </div>
                   <div className="p-3 rounded-xl border border-dashed border-primary/20 bg-primary/2 hover:bg-primary/5 transition-colors cursor-pointer group">
-                    <p className="text-xs font-medium group-hover:text-primary transition-colors">anchoring_certificate.pdf</p>
-                    <p className="text-[10px] text-muted-foreground">Proof of Existence Certificate</p>
+                    <p className="text-xs font-medium group-hover:text-primary transition-colors">
+                      anchoring_certificate.pdf
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">
+                      Proof of Existence Certificate
+                    </p>
                   </div>
                 </div>
               </div>
 
-              <Button 
+              <Button
                 className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-12 rounded-2xl shadow-lg shadow-primary/20 relative overflow-hidden"
                 onClick={() => {
                   setIsVerifying(true);
                   setVerificationResult(null);
-                  
+
                   // Simulate cryptographic hash-walk verification
                   setTimeout(() => {
                     const traceData = JSON.stringify(trace.details);
                     const computedHash = CryptoJS.SHA256(traceData).toString();
-                    
+
                     // In a real scenario, we would compare this against the anchored hash
                     // For now, we simulate a successful integrity check
                     setIsVerifying(false);
                     setVerificationResult({
                       success: true,
-                      message: `Integrity Verified: ${computedHash.substring(0, 16)}... matched anchor.`
+                      message: `Integrity Verified: ${computedHash.substring(0, 16)}... matched anchor.`,
                     });
-                    
+
                     toast({
                       title: "Forensic Integrity Verified",
                       description: "The logic trace matches the cryptographically anchored hash.",
@@ -344,9 +403,13 @@ export default function LogicTraceExplorer() {
               </Button>
 
               {verificationResult && (
-                <div className={`p-4 rounded-xl border text-[10px] font-mono animate-in slide-in-from-top-2 duration-300 ${
-                  verificationResult.success ? 'bg-green-500/10 border-green-500/20 text-green-700' : 'bg-destructive/10 border-destructive/20 text-destructive'
-                }`}>
+                <div
+                  className={`p-4 rounded-xl border text-[10px] font-mono animate-in slide-in-from-top-2 duration-300 ${
+                    verificationResult.success
+                      ? "bg-green-500/10 border-green-500/20 text-green-700"
+                      : "bg-destructive/10 border-destructive/20 text-destructive"
+                  }`}
+                >
                   {verificationResult.message}
                 </div>
               )}

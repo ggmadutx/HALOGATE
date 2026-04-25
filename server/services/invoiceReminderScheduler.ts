@@ -7,25 +7,25 @@
  * - Improves payment collection and reduces late payments
  */
 
-import { sendInvoiceReminders, generateReminderReport } from './invoiceReminderService';
-import { logger } from '../logger';
-import { registerScheduledJob, unifiedJobScheduler } from './unifiedJobScheduler';
+import { sendInvoiceReminders, generateReminderReport } from "./invoiceReminderService";
+import { logger } from "../logger";
+import { registerScheduledJob, unifiedJobScheduler } from "./unifiedJobScheduler";
 
-const REMINDER_CHECK_SCHEDULE = process.env.INVOICE_REMINDER_SCHEDULE || '0 9 * * *';
-const REMINDER_ENABLED = process.env.INVOICE_REMINDER_ENABLED !== 'false';
-const REPORT_SCHEDULE = process.env.INVOICE_REMINDER_REPORT_SCHEDULE || '0 8 * * 1';
+const REMINDER_CHECK_SCHEDULE = process.env.INVOICE_REMINDER_SCHEDULE || "0 9 * * *";
+const REMINDER_ENABLED = process.env.INVOICE_REMINDER_ENABLED !== "false";
+const REPORT_SCHEDULE = process.env.INVOICE_REMINDER_REPORT_SCHEDULE || "0 8 * * 1";
 
 export async function processInvoiceReminders(): Promise<void> {
-  logger.info('[InvoiceReminder] Running scheduled reminder check...');
+  logger.info("[InvoiceReminder] Running scheduled reminder check...");
   try {
     const result = await sendInvoiceReminders();
 
     if (result.sent > 0) {
       logger.info(
         `[InvoiceReminder] Sent ${result.sent} reminder(s): ` +
-        `${result.details.threeDayReminders} 3-day, ` +
-        `${result.details.oneDayReminders} 1-day, ` +
-        `${result.details.dueTodayReminders} due-today`
+          `${result.details.threeDayReminders} 3-day, ` +
+          `${result.details.oneDayReminders} 1-day, ` +
+          `${result.details.dueTodayReminders} due-today`,
       );
     }
 
@@ -34,20 +34,20 @@ export async function processInvoiceReminders(): Promise<void> {
     }
 
     if (result.sent === 0 && result.total === 0) {
-      logger.info('[InvoiceReminder] No invoices requiring reminders');
+      logger.info("[InvoiceReminder] No invoices requiring reminders");
     }
   } catch (error) {
-    logger.error('[InvoiceReminder] Scheduled reminder check failed:', error);
+    logger.error("[InvoiceReminder] Scheduled reminder check failed:", error);
     throw error;
   }
 }
 
 export async function generateInvoiceReminderReport(): Promise<void> {
-  logger.info('[InvoiceReminder] Generating weekly reminder report...');
+  logger.info("[InvoiceReminder] Generating weekly reminder report...");
   try {
     const report = await generateReminderReport();
 
-    logger.info('[InvoiceReminder] Weekly reminder report:', {
+    logger.info("[InvoiceReminder] Weekly reminder report:", {
       timestamp: report.timestamp,
       summary: report.summary,
     });
@@ -60,7 +60,7 @@ export async function generateInvoiceReminderReport(): Promise<void> {
       logger.info(`[InvoiceReminder] ${report.summary.dueToday} invoice(s) due today`);
     }
   } catch (error) {
-    logger.error('[InvoiceReminder] Weekly report generation failed:', error);
+    logger.error("[InvoiceReminder] Weekly report generation failed:", error);
     throw error;
   }
 }
@@ -71,47 +71,47 @@ export class InvoiceReminderScheduler {
 
   static start(): void {
     if (!REMINDER_ENABLED) {
-      logger.info('Invoice reminder scheduler disabled (INVOICE_REMINDER_ENABLED=false)');
+      logger.info("Invoice reminder scheduler disabled (INVOICE_REMINDER_ENABLED=false)");
       return;
     }
 
-    logger.info('Registering invoice reminder jobs with unified scheduler...');
+    logger.info("Registering invoice reminder jobs with unified scheduler...");
 
     this.reminderJobId = registerScheduledJob(
-      'invoice-reminder-check',
+      "invoice-reminder-check",
       REMINDER_CHECK_SCHEDULE,
       processInvoiceReminders,
       {
-        id: 'invoice-reminder-check',
-        description: 'Send invoice payment reminders (3-day, 1-day, due-today)',
-        priority: 'medium',
-        category: 'billing',
+        id: "invoice-reminder-check",
+        description: "Send invoice payment reminders (3-day, 1-day, due-today)",
+        priority: "medium",
+        category: "billing",
         timeoutMs: 300000,
         retryOnFailure: true,
         maxRetries: 2,
-      }
+      },
     );
 
     this.reportJobId = registerScheduledJob(
-      'invoice-reminder-weekly-report',
+      "invoice-reminder-weekly-report",
       REPORT_SCHEDULE,
       generateInvoiceReminderReport,
       {
-        id: 'invoice-reminder-weekly-report',
-        description: 'Generate weekly invoice reminder report',
-        priority: 'low',
-        category: 'billing',
+        id: "invoice-reminder-weekly-report",
+        description: "Generate weekly invoice reminder report",
+        priority: "low",
+        category: "billing",
         timeoutMs: 180000,
-      }
+      },
     );
 
-    logger.info('Invoice reminder jobs registered:');
+    logger.info("Invoice reminder jobs registered:");
     logger.info(`  - Daily reminders: ${REMINDER_CHECK_SCHEDULE} (9:00 AM daily)`);
     logger.info(`  - Weekly report: ${REPORT_SCHEDULE} (Monday 8:00 AM)`);
   }
 
   static stop(): void {
-    logger.info('Stopping invoice reminder scheduler...');
+    logger.info("Stopping invoice reminder scheduler...");
 
     if (this.reminderJobId) {
       unifiedJobScheduler.disableJob(this.reminderJobId);
@@ -123,7 +123,7 @@ export class InvoiceReminderScheduler {
       this.reportJobId = null;
     }
 
-    logger.info('Invoice reminder scheduler stopped');
+    logger.info("Invoice reminder scheduler stopped");
   }
 
   static getStatus(): {
@@ -154,12 +154,12 @@ export class InvoiceReminderScheduler {
   }
 
   static async runImmediateCheck(): Promise<void> {
-    logger.info('[InvoiceReminder] Running immediate reminder check...');
+    logger.info("[InvoiceReminder] Running immediate reminder check...");
     await processInvoiceReminders();
   }
 
   static async runImmediateReport(): Promise<void> {
-    logger.info('[InvoiceReminder] Generating immediate report...');
+    logger.info("[InvoiceReminder] Generating immediate report...");
     await generateInvoiceReminderReport();
   }
 }

@@ -3,15 +3,17 @@ import { logger } from "../server/logger";
 
 async function triggerRtaSimulation() {
   logger.info("--- TRIGGERING RTA CHAOS SIMULATION ---");
-  
+
   const results = await rtaEngineService.runChaosSimulation();
-  
+
   logger.info("--- RESULTS ---");
   logger.info(`Final Security Score: ${results.score}%`);
-  
-  results.tests.forEach(test => {
-    const statusIcon = test.status === 'passed' ? '✓' : '✗';
-    logger.info(`[${statusIcon}] ${test.name}: ${test.status.toUpperCase()} ${test.details ? `(${test.details})` : ''}`);
+
+  results.tests.forEach((test) => {
+    const statusIcon = test.status === "passed" ? "✓" : "✗";
+    logger.info(
+      `[${statusIcon}] ${test.name}: ${test.status.toUpperCase()} ${test.details ? `(${test.details})` : ""}`,
+    );
   });
 
   if (results.score < 100) {
@@ -23,7 +25,7 @@ async function triggerRtaSimulation() {
   }
 }
 
-triggerRtaSimulation().catch(err => {
+triggerRtaSimulation().catch((err) => {
   logger.error("Simulation failed:", err);
   process.exit(1);
 });

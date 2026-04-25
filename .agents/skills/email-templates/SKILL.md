@@ -1,9 +1,11 @@
 # Email Templates Skill
 
 ## When to Use
+
 Activate when the user asks to create, update, or review transactional email templates. Use for compliance notifications, audit alerts, breach notifications, partner invitations, and any automated email communications.
 
 ## Project Context
+
 - **Email service**: AWS SES (Simple Email Service)
 - **Not using**: Resend — all email goes through AWS SES
 - **AWS SDK**: Already configured in the project
@@ -12,12 +14,14 @@ Activate when the user asks to create, update, or review transactional email tem
 ## Email Categories for Compliance Platforms
 
 ### Critical Notifications (must send immediately)
+
 - **Breach notification** — GDPR Art. 33 requires 72-hour notification to supervisory authority
 - **DSAR received** — Data Subject Access Request acknowledgment
 - **Incident escalation** — Security incident requiring immediate attention
 - **Compliance deadline warning** — Regulatory filing deadline approaching
 
 ### Operational Notifications
+
 - **Audit scheduled** — Upcoming audit notification to stakeholders
 - **Finding assigned** — Audit finding or remediation task assigned
 - **Control review due** — Periodic control review reminder
@@ -25,12 +29,14 @@ Activate when the user asks to create, update, or review transactional email tem
 - **Policy approval required** — Policy document awaiting approval
 
 ### Partner/Client Communications
+
 - **Partner invitation** — New partner onboarding invitation
 - **Client onboarding welcome** — New client welcome with setup steps
 - **QBR report ready** — Quarterly business review available
 - **Compliance score update** — Client compliance posture change
 
 ### Administrative
+
 - **User added to organization** — New team member notification
 - **Role change** — Permission/role update notification
 - **MFA enrollment reminder** — Security enrollment prompt
@@ -76,7 +82,7 @@ function baseTemplate(options: EmailTemplateOptions, bodyContent: string): strin
   </style>
 </head>
 <body>
-  ${options.preheaderText ? `<div style="display:none;max-height:0;overflow:hidden">${options.preheaderText}</div>` : ''}
+  ${options.preheaderText ? `<div style="display:none;max-height:0;overflow:hidden">${options.preheaderText}</div>` : ""}
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f4f5">
     <tr><td align="center" style="padding:32px 16px">
       <div class="container">
@@ -119,6 +125,7 @@ async function sendEmail(to: string, subject: string, htmlBody: string) {
 ```
 
 ## Design Rules
+
 - Max width 600px for email client compatibility
 - Use table-based layout for Outlook compatibility
 - Inline critical styles, use `<style>` block as enhancement

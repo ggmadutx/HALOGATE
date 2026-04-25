@@ -1,6 +1,6 @@
 # The Most Elegant Data Structure You've Never Heard Of
 
-*And why a concept from 1979 is quietly becoming the backbone of digital trust*
+_And why a concept from 1979 is quietly becoming the backbone of digital trust_
 
 ---
 
@@ -68,6 +68,6 @@ The next time someone tells you a record is authentic, ask them how they know. I
 
 ---
 
-*We use Merkle trees as a core primitive at Halogate for tamper-proof compliance evidence across GDPR, MiCA, DORA, and SOC 2 — anchored daily to Bitcoin. Happy to nerd out about it if you're curious.*
+_We use Merkle trees as a core primitive at Halogate for tamper-proof compliance evidence across GDPR, MiCA, DORA, and SOC 2 — anchored daily to Bitcoin. Happy to nerd out about it if you're curious._
 
 #Cryptography #MerkleTrees #DataIntegrity #Blockchain #DigitalTrust #Web3 #Privacy #RegTech #Innovation

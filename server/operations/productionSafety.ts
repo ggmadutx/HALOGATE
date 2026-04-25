@@ -6,7 +6,7 @@ import * as storage from "./productionSafetyStorage";
 
 /**
  * Production Safety Operations
- * 
+ *
  * Enforcing change management controls (MR-010)
  * and environment separation guards (MR-011).
  */
@@ -17,14 +17,16 @@ export class ProductionSafety {
    */
   async validateProductionConfig(): Promise<void> {
     const isProduction = process.env.NODE_ENV === "production";
-    
+
     logger.info(`[ProductionSafety] Validating environment: ${process.env.NODE_ENV || "not_set"}`);
 
     if (isProduction) {
       const sensitiveKeys = ["DATABASE_URL", "FILE_ENCRYPTION_KEY", "SESSION_SECRET"];
       for (const key of sensitiveKeys) {
         if (!process.env[key]) {
-          logger.error(`[ProductionSafety] CRITICAL: Missing ${key} in production environment. Fails [MR-011].`);
+          logger.error(
+            `[ProductionSafety] CRITICAL: Missing ${key} in production environment. Fails [MR-011].`,
+          );
           throw new Error(`Production environment configuration error: Missing ${key}`);
         }
       }
@@ -42,18 +44,23 @@ export class ProductionSafety {
     logger.info(`[ProductionSafety] Verifying change management logs for org ${orgProfileId}...`);
 
     try {
-      const logs = await db.select()
+      const logs = await db
+        .select()
         .from(documentVersions)
         .where(eq(documentVersions.orgProfileId, orgProfileId))
         .orderBy(desc(documentVersions.createdAt))
         .limit(1);
 
       if (logs.length === 0) {
-        logger.warn(`[ProductionSafety] No document versions (change management) found for ${orgProfileId}. Fails [MR-010].`);
+        logger.warn(
+          `[ProductionSafety] No document versions (change management) found for ${orgProfileId}. Fails [MR-010].`,
+        );
         return false;
       }
 
-      logger.info(`[ProductionSafety] Change management audit successful. Latest version: ${logs[0].version}`);
+      logger.info(
+        `[ProductionSafety] Change management audit successful. Latest version: ${logs[0].version}`,
+      );
       return true;
     } catch (err) {
       logger.error(`[ProductionSafety] Change management audit failed: ${(err as Error).message}`);
@@ -67,7 +74,7 @@ export class ProductionSafety {
    */
   isRequestBlocked(method: string, path: string): boolean {
     const isDestructive = ["POST", "PUT", "PATCH", "DELETE"].includes(method.toUpperCase());
-    
+
     // Allow read-only operations
     if (!isDestructive) return false;
 
@@ -95,7 +102,9 @@ export class ProductionSafety {
       changes: params.changes,
       status: "approved",
     });
-    logger.info(`[ProductionSafety] Change management event recorded: ${params.documentName} v${params.version}`);
+    logger.info(
+      `[ProductionSafety] Change management event recorded: ${params.documentName} v${params.version}`,
+    );
   }
 
   // --- Kill Switch / Operations Control ---
@@ -150,15 +159,29 @@ export class ProductionSafety {
     return Array.from(this.disabledServices);
   }
 
-  addKnownIssue(title: string, description: string, severity: string, affectedFeatures: string[], workaround?: string) {
-    const issue = { id: Date.now(), title, description, severity, affectedFeatures, workaround, createdAt: new Date() };
+  addKnownIssue(
+    title: string,
+    description: string,
+    severity: string,
+    affectedFeatures: string[],
+    workaround?: string,
+  ) {
+    const issue = {
+      id: Date.now(),
+      title,
+      description,
+      severity,
+      affectedFeatures,
+      workaround,
+      createdAt: new Date(),
+    };
     this.activeKnownIssues.push(issue);
     logger.warn(`[ProductionSafety] Known issue ADDED: ${title} (${severity})`);
     return issue;
   }
 
   resolveKnownIssue(issueId: string) {
-    this.activeKnownIssues = this.activeKnownIssues.filter(i => String(i.id) !== String(issueId));
+    this.activeKnownIssues = this.activeKnownIssues.filter((i) => String(i.id) !== String(issueId));
     logger.info(`[ProductionSafety] Known issue RESOLVED: ${issueId}`);
   }
 

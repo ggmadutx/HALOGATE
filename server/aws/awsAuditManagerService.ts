@@ -1,12 +1,12 @@
 /**
  * AWS Audit Manager Service
- * 
+ *
  * Production-grade Audit Manager integration for automated compliance evidence collection
  * - Create and manage audit assessments
  * - Map to SOC 2, ISO 27001, PCI DSS, and custom frameworks
  * - Collect and organize compliance evidence
  * - Generate audit-ready reports
- * 
+ *
  * Portal Access: BOTH (Customer + Admin with tenant isolation)
  */
 
@@ -20,18 +20,11 @@ export interface AWSAuditManagerConfig {
   secretAccessKey?: string;
 }
 
-export type AssessmentStatus = 
-  | "ACTIVE"
-  | "INACTIVE"
-  | "COMPLETE"
-  | "FAILED";
+export type AssessmentStatus = "ACTIVE" | "INACTIVE" | "COMPLETE" | "FAILED";
 
-export type ControlStatus = 
-  | "UNDER_REVIEW"
-  | "REVIEWED"
-  | "INACTIVE";
+export type ControlStatus = "UNDER_REVIEW" | "REVIEWED" | "INACTIVE";
 
-export type EvidenceType = 
+export type EvidenceType =
   | "MANUAL"
   | "AUTOMATED_DATA"
   | "CONFIGURATION_DATA"
@@ -195,9 +188,11 @@ class AWSAuditManagerService {
 
   async listFrameworks(): Promise<AuditFramework[]> {
     const tenantContext = getTenantContext();
-    logger.info("[AWSAuditManager] Listing available frameworks", { tenantId: tenantContext?.tenantId });
+    logger.info("[AWSAuditManager] Listing available frameworks", {
+      tenantId: tenantContext?.tenantId,
+    });
 
-    return SUPPORTED_FRAMEWORKS.map(fw => ({
+    return SUPPORTED_FRAMEWORKS.map((fw) => ({
       id: fw.id,
       name: fw.name,
       description: `${fw.name} compliance framework with ${fw.controlCount} controls`,
@@ -212,7 +207,7 @@ class AWSAuditManagerService {
 
   async getFramework(frameworkId: string): Promise<AuditFramework | null> {
     const frameworks = await this.listFrameworks();
-    return frameworks.find(f => f.id === frameworkId) || null;
+    return frameworks.find((f) => f.id === frameworkId) || null;
   }
 
   async createCustomFramework(params: {
@@ -302,11 +297,11 @@ class AWSAuditManagerService {
     // Strict tenant isolation - require tenant context for all assessment access
     const tenantContext = requireTenantContext();
     const assessment = this.assessments.get(assessmentId);
-    
+
     if (!assessment) {
       return null;
     }
-    
+
     // Enforce strict tenant isolation
     if (assessment.tenantId !== tenantContext.tenantId) {
       logger.warn("[AWSAuditManager] Cross-tenant access attempt blocked", {
@@ -316,7 +311,7 @@ class AWSAuditManagerService {
       });
       return null;
     }
-    
+
     return assessment;
   }
 
@@ -326,17 +321,18 @@ class AWSAuditManagerService {
   }): Promise<AuditAssessment[]> {
     // Strict tenant isolation - require tenant context for listing assessments
     const tenantContext = requireTenantContext();
-    
+
     // Filter by tenant (mandatory - multi-tenant isolation)
-    let assessments = Array.from(this.assessments.values())
-      .filter(a => a.tenantId === tenantContext.tenantId);
+    let assessments = Array.from(this.assessments.values()).filter(
+      (a) => a.tenantId === tenantContext.tenantId,
+    );
 
     // Apply additional filters
     if (filters?.status) {
-      assessments = assessments.filter(a => a.status === filters.status);
+      assessments = assessments.filter((a) => a.status === filters.status);
     }
     if (filters?.frameworkId) {
-      assessments = assessments.filter(a => a.frameworkId === filters.frameworkId);
+      assessments = assessments.filter((a) => a.frameworkId === filters.frameworkId);
     }
 
     logger.debug("[AWSAuditManager] Listed assessments", {
@@ -347,7 +343,10 @@ class AWSAuditManagerService {
     return assessments;
   }
 
-  async updateAssessmentStatus(assessmentId: string, status: AssessmentStatus): Promise<AuditAssessment | null> {
+  async updateAssessmentStatus(
+    assessmentId: string,
+    status: AssessmentStatus,
+  ): Promise<AuditAssessment | null> {
     const assessment = await this.getAssessment(assessmentId);
     if (!assessment) return null;
 
@@ -367,15 +366,19 @@ class AWSAuditManagerService {
   // EVIDENCE COLLECTION
   // ============================================
 
-  async collectEvidence(assessmentId: string, controlId: string, evidence: {
-    dataSource: string;
-    evidenceType: EvidenceType;
-    description?: string;
-    complianceCheck?: "PASSED" | "FAILED" | "WARNING";
-  }): Promise<EvidenceItem> {
+  async collectEvidence(
+    assessmentId: string,
+    controlId: string,
+    evidence: {
+      dataSource: string;
+      evidenceType: EvidenceType;
+      description?: string;
+      complianceCheck?: "PASSED" | "FAILED" | "WARNING";
+    },
+  ): Promise<EvidenceItem> {
     const tenantContext = getTenantContext();
     const assessment = await this.getAssessment(assessmentId);
-    
+
     if (!assessment) {
       throw new Error(`Assessment ${assessmentId} not found or access denied`);
     }
@@ -405,23 +408,26 @@ class AWSAuditManagerService {
     if (!assessment) return [];
 
     const folders = this.evidenceFolders.get(assessmentId) || [];
-    
+
     if (controlSetId) {
-      return folders.filter(f => f.controlSetId === controlSetId);
+      return folders.filter((f) => f.controlSetId === controlSetId);
     }
-    
+
     return folders;
   }
 
-  async batchCollectEvidence(assessmentId: string, evidenceItems: Array<{
-    controlId: string;
-    dataSource: string;
-    evidenceType: EvidenceType;
-    description?: string;
-    complianceCheck?: "PASSED" | "FAILED" | "WARNING";
-  }>): Promise<EvidenceItem[]> {
+  async batchCollectEvidence(
+    assessmentId: string,
+    evidenceItems: Array<{
+      controlId: string;
+      dataSource: string;
+      evidenceType: EvidenceType;
+      description?: string;
+      complianceCheck?: "PASSED" | "FAILED" | "WARNING";
+    }>,
+  ): Promise<EvidenceItem[]> {
     const results: EvidenceItem[] = [];
-    
+
     for (const item of evidenceItems) {
       const evidence = await this.collectEvidence(assessmentId, item.controlId, {
         dataSource: item.dataSource,
@@ -439,14 +445,17 @@ class AWSAuditManagerService {
   // REPORT GENERATION
   // ============================================
 
-  async generateAssessmentReport(assessmentId: string, params?: {
-    description?: string;
-    s3Bucket?: string;
-    s3Prefix?: string;
-  }): Promise<AssessmentReport> {
+  async generateAssessmentReport(
+    assessmentId: string,
+    params?: {
+      description?: string;
+      s3Bucket?: string;
+      s3Prefix?: string;
+    },
+  ): Promise<AssessmentReport> {
     const tenantContext = getTenantContext();
     const assessment = await this.getAssessment(assessmentId);
-    
+
     if (!assessment) {
       throw new Error(`Assessment ${assessmentId} not found or access denied`);
     }
@@ -459,10 +468,12 @@ class AWSAuditManagerService {
       createdAt: new Date(),
       author: tenantContext?.userId || "system",
       description: params?.description,
-      s3Destination: params?.s3Bucket ? {
-        bucketName: params.s3Bucket,
-        keyPrefix: params.s3Prefix || `audit-reports/${assessmentId}/`,
-      } : undefined,
+      s3Destination: params?.s3Bucket
+        ? {
+            bucketName: params.s3Bucket,
+            keyPrefix: params.s3Prefix || `audit-reports/${assessmentId}/`,
+          }
+        : undefined,
     };
 
     this.reports.set(report.id, report);
@@ -494,13 +505,13 @@ class AWSAuditManagerService {
     let reports = Array.from(this.reports.values());
 
     if (assessmentId) {
-      reports = reports.filter(r => r.assessmentId === assessmentId);
+      reports = reports.filter((r) => r.assessmentId === assessmentId);
     }
 
     // Only return reports for assessments the tenant has access to
     if (tenantContext?.tenantId) {
-      const tenantAssessmentIds = (await this.listAssessments()).map(a => a.id);
-      reports = reports.filter(r => tenantAssessmentIds.includes(r.assessmentId));
+      const tenantAssessmentIds = (await this.listAssessments()).map((a) => a.id);
+      reports = reports.filter((r) => tenantAssessmentIds.includes(r.assessmentId));
     }
 
     return reports;
@@ -510,7 +521,10 @@ class AWSAuditManagerService {
   // FRAMEWORK MAPPING (Cross-walk)
   // ============================================
 
-  async getFrameworkMapping(sourceFramework: string, targetFramework: string): Promise<FrameworkMapping> {
+  async getFrameworkMapping(
+    sourceFramework: string,
+    targetFramework: string,
+  ): Promise<FrameworkMapping> {
     // Return Halogate's control mappings between frameworks
     const mappings: FrameworkMapping = {
       sourceFramework,
@@ -568,9 +582,9 @@ class AWSAuditManagerService {
       throw new Error(`Assessment ${assessmentId} not found`);
     }
 
-    const framework = SUPPORTED_FRAMEWORKS.find(f => f.id === assessment.frameworkId);
+    const framework = SUPPORTED_FRAMEWORKS.find((f) => f.id === assessment.frameworkId);
     const total = framework?.controlCount || 100;
-    
+
     // Simulate progress
     const implemented = Math.floor(total * (assessment.completionPercentage / 100));
     const inProgress = Math.floor((total - implemented) * 0.3);
@@ -585,10 +599,14 @@ class AWSAuditManagerService {
     };
   }
 
-  async updateControlImplementation(assessmentId: string, controlId: string, status: ControlStatus): Promise<void> {
+  async updateControlImplementation(
+    assessmentId: string,
+    controlId: string,
+    status: ControlStatus,
+  ): Promise<void> {
     const tenantContext = getTenantContext();
     const assessment = await this.getAssessment(assessmentId);
-    
+
     if (!assessment) {
       throw new Error(`Assessment ${assessmentId} not found or access denied`);
     }

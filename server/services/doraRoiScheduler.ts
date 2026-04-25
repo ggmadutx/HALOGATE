@@ -44,10 +44,7 @@ async function collectLeisInDraftRegisters(): Promise<LeiRow[]> {
   if (draftRegisters.length === 0) return [];
   const ids = draftRegisters.map((r) => r.id);
 
-  const entities = await db
-    .select()
-    .from(roiEntities)
-    .where(inArray(roiEntities.registerId, ids));
+  const entities = await db.select().from(roiEntities).where(inArray(roiEntities.registerId, ids));
   const providers = await db
     .select()
     .from(roiIctProviders)
@@ -82,12 +79,7 @@ async function collectLeisInDraftRegisters(): Promise<LeiRow[]> {
 // Aligned with GLEIF registration status code list. PENDING_TRANSFER and
 // PENDING_ARCHIVAL are still valid for ESA reporting; everything else in the
 // list (LAPSED, RETIRED, ANNULLED, CANCELLED, DUPLICATE) requires action.
-const VALID_LEI_STATUSES = new Set([
-  "ISSUED",
-  "ACTIVE",
-  "PENDING_TRANSFER",
-  "PENDING_ARCHIVAL",
-]);
+const VALID_LEI_STATUSES = new Set(["ISSUED", "ACTIVE", "PENDING_TRANSFER", "PENDING_ARCHIVAL"]);
 
 function isInactive(status: string | null | undefined): boolean {
   if (!status) return false;
@@ -114,9 +106,7 @@ export async function runGleifRefresh(): Promise<void> {
       statusByLei.set(lei, res?.registrationStatus ?? null);
       lookupOk++;
     } catch (err) {
-      logger.warn(
-        `[doraRoiScheduler] GLEIF lookup failed for ${lei}: ${(err as Error).message}`,
-      );
+      logger.warn(`[doraRoiScheduler] GLEIF lookup failed for ${lei}: ${(err as Error).message}`);
       lookupFail++;
     }
   }
@@ -206,23 +196,16 @@ export class DoraRoiScheduler {
       return;
     }
     if (this.jobId) return;
-    this.jobId = registerScheduledJob(
-      "dora-roi-gleif-refresh",
-      SCHEDULE,
-      runGleifRefresh,
-      {
-        id: "dora-roi-gleif-refresh",
-        description:
-          "Refresh GLEIF LEI status for all draft RoI rows; auto-create warnings for newly inactive LEIs",
-        priority: "low",
-        category: "compliance",
-        timeoutMs: 600000,
-        retryOnFailure: true,
-        maxRetries: 1,
-      },
-    );
-    logger.info(
-      `[doraRoiScheduler] registered job dora-roi-gleif-refresh with cron "${SCHEDULE}"`,
-    );
+    this.jobId = registerScheduledJob("dora-roi-gleif-refresh", SCHEDULE, runGleifRefresh, {
+      id: "dora-roi-gleif-refresh",
+      description:
+        "Refresh GLEIF LEI status for all draft RoI rows; auto-create warnings for newly inactive LEIs",
+      priority: "low",
+      category: "compliance",
+      timeoutMs: 600000,
+      retryOnFailure: true,
+      maxRetries: 1,
+    });
+    logger.info(`[doraRoiScheduler] registered job dora-roi-gleif-refresh with cron "${SCHEDULE}"`);
   }
 }

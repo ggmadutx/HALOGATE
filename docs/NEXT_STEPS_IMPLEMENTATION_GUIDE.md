@@ -1,4 +1,5 @@
 # Next Steps Implementation Guide
+
 **Date:** January 7, 2026
 **Status:** Backend Infrastructure Complete - Ready for Frontend Integration
 
@@ -7,9 +8,11 @@
 ## ✅ COMPLETED THIS SESSION
 
 ### 1. Document Version Control System ✓
+
 **Backend Implementation Complete:**
 
 #### Database Schema Added:
+
 - ✅ `document_versions` table - Tracks all legal document versions with SHA-256 checksums
 - ✅ `document_acceptances` table - Audit trail of user acceptances with IP/user agent
 - ✅ `document_change_logs` table - Detailed change history between versions
@@ -17,6 +20,7 @@
 - ✅ Schema additions: `shared/schema.ts` (appended at end)
 
 #### API Routes Created:
+
 - ✅ `GET /api/document-versions/:documentId` - Get all versions
 - ✅ `GET /api/document-versions/:documentId/latest` - Get latest published version
 - ✅ `POST /api/document-versions` - Create new version
@@ -33,21 +37,25 @@
 ---
 
 ### 2. Audit Disclaimer Integration Infrastructure ✓
+
 **Frontend Components Created:**
 
 #### Hook for Disclaimer Management:
+
 - ✅ `client/src/hooks/use-audit-disclaimer.ts`
 - Checks if user needs to accept/reaccept
 - Handles acceptance recording
 - Provides loading states and modal control
 
 #### Guard Component:
+
 - ✅ `client/src/components/AuditDisclaimerGuard.tsx`
 - Wraps audit pages to enforce disclaimer acceptance
 - Supports soft/hard enforcement modes
 - Includes HOC pattern for easy wrapping
 
 #### Existing Modal Component:
+
 - ✅ `client/src/components/AuditDisclaimerModal.tsx` (created in previous session)
 - 4-section disclosure with mandatory checkboxes
 - NO AUDIT GUARANTEE prominently displayed
@@ -57,6 +65,7 @@
 ## 🔧 INTEGRATION STEPS (To Be Completed)
 
 ### Step 1: Run Database Migration
+
 ```bash
 # Connect to your database
 psql $DATABASE_URL -f server/migrations/0006_add_document_version_control.sql
@@ -67,6 +76,7 @@ psql $DATABASE_URL -c "\dt document_*"
 ```
 
 **Expected Output:**
+
 ```
 CREATE TYPE
 CREATE TYPE
@@ -85,6 +95,7 @@ INSERT 0 1
 **File to modify:** `client/src/App.tsx`
 
 Add import:
+
 ```typescript
 import { AuditDisclaimerGuard } from "@/components/AuditDisclaimerGuard";
 ```
@@ -92,6 +103,7 @@ import { AuditDisclaimerGuard } from "@/components/AuditDisclaimerGuard";
 Find authenticated routes for audit features and wrap them:
 
 **Before:**
+
 ```typescript
 <Route path="/audit-center" component={AuditCenter} />
 <Route path="/audit-readiness" component={AuditReadiness} />
@@ -99,6 +111,7 @@ Find authenticated routes for audit features and wrap them:
 ```
 
 **After:**
+
 ```typescript
 <Route path="/audit-center">
   {() => (
@@ -126,6 +139,7 @@ Find authenticated routes for audit features and wrap them:
 #### Option B: Use HOC Pattern
 
 **In the component file itself:**
+
 ```typescript
 import { withAuditDisclaimerGuard } from "@/components/AuditDisclaimerGuard";
 
@@ -247,9 +261,9 @@ await fetch("/api/document-acceptances", {
     version: "1.0",
     acceptanceMethod: "click_through",
     acceptanceContext: "onboarding",
-    verified: true
+    verified: true,
     // ipAddress and userAgent will be auto-captured by server
-  })
+  }),
 });
 ```
 
@@ -278,17 +292,20 @@ const certificate = await response.json();
 ## 🎯 INTEGRATION RECOMMENDATIONS
 
 ### Priority 1: Immediate (Week 1)
+
 1. **Run database migration** - Must be done first
 2. **Test API endpoints** - Verify all routes work
 3. **Add guard to AuditCenter page** - Primary audit feature
 4. **Test acceptance flow** - Ensure modal shows and records acceptance
 
 ### Priority 2: Short-term (Week 2-3)
+
 5. **Add to onboarding flow** - New users accept during signup
 6. **Protect all audit pages** - AuditReadiness, AuditFindings, etc.
 7. **Add to Settings** - Allow users to view their acceptance history
 
 ### Priority 3: Long-term (Month 1-2)
+
 8. **Annual reacceptance** - Implement for Enterprise/Institutional tiers
 9. **Acceptance reporting** - Dashboard for admin to track acceptances
 10. **Version updates** - Process for publishing new versions and requiring reacceptance
@@ -298,6 +315,7 @@ const certificate = await response.json();
 ## 🧪 TESTING CHECKLIST
 
 ### Backend Tests:
+
 - [ ] Run migration successfully
 - [ ] Create document version via API
 - [ ] Record acceptance via API
@@ -306,6 +324,7 @@ const certificate = await response.json();
 - [ ] Verify database indexes created
 
 ### Frontend Tests:
+
 - [ ] Hook loads acceptance status
 - [ ] Modal displays when acceptance required
 - [ ] Modal records acceptance on submit
@@ -314,6 +333,7 @@ const certificate = await response.json();
 - [ ] Soft enforcement mode works
 
 ### Integration Tests:
+
 - [ ] New user sees modal during onboarding
 - [ ] Existing user with acceptance can access audit features
 - [ ] User without acceptance sees guard message
@@ -325,6 +345,7 @@ const certificate = await response.json();
 ## 📁 FILES CREATED THIS SESSION
 
 ### Backend:
+
 1. **shared/schema.ts** (modified) - Added document version control tables
 2. **shared/document-version-schema.ts** - Standalone schema reference file
 3. **server/document-version-routes.ts** - API routes for version control
@@ -332,11 +353,13 @@ const certificate = await response.json();
 5. **server/migrations/0006_add_document_version_control.sql** - Database migration
 
 ### Frontend:
+
 6. **client/src/hooks/use-audit-disclaimer.ts** - Hook for disclaimer management
 7. **client/src/components/AuditDisclaimerGuard.tsx** - Guard component and HOC
 8. **client/src/components/AuditDisclaimerModal.tsx** - Modal (created in previous session)
 
 ### Documentation:
+
 9. **NEXT_STEPS_IMPLEMENTATION_GUIDE.md** - This file
 
 ---
@@ -344,6 +367,7 @@ const certificate = await response.json();
 ## 🚀 DEPLOYMENT CHECKLIST
 
 ### Before Deploying to Staging:
+
 - [ ] Run database migration
 - [ ] Test all API endpoints manually
 - [ ] Verify schema matches code
@@ -351,6 +375,7 @@ const certificate = await response.json();
 - [ ] Test acceptance flow end-to-end
 
 ### Before Deploying to Production:
+
 - [ ] All staging tests pass
 - [ ] Backup database before migration
 - [ ] Run migration during low-traffic window
@@ -376,6 +401,7 @@ DROP TYPE IF EXISTS document_version_status;
 ```
 
 Then:
+
 1. Revert server/routes.ts changes (remove documentVersionRoutes)
 2. Revert shared/schema.ts changes (remove document version tables)
 3. Remove frontend components (can leave in place as they won't be used)
@@ -385,16 +411,19 @@ Then:
 ## 📞 SUPPORT CONTACTS
 
 ### For Backend Issues:
+
 - Database migration problems → DBA team
 - API endpoint errors → Backend engineering team
 - Schema conflicts → Database architecture team
 
 ### For Frontend Issues:
+
 - Hook not working → Frontend engineering team
 - Modal display issues → UI/UX team
 - Routing problems → Frontend architecture team
 
 ### For Legal Questions:
+
 - Disclaimer content → legal@halogate.io
 - Acceptance requirements → privacy@halogate.io
 - Audit guarantee language → legal@halogate.io
@@ -404,12 +433,14 @@ Then:
 ## ✅ VERIFICATION
 
 **Backend Complete:** ✅
+
 - Database schema designed
 - Migration file created
 - API routes implemented
 - Routes integrated into server
 
 **Frontend Infrastructure Complete:** ✅
+
 - Hook created for acceptance management
 - Guard component created for page protection
 - Modal component ready (created previously)

@@ -22,6 +22,7 @@ psql $DATABASE_URL -f db/migrations/001_add_performance_indexes.sql
 **Impact**: 30-50% faster query performance for tenant-isolated queries
 
 **Indexes Added**:
+
 - 15+ orgProfileId indexes for tenant isolation
 - 12+ composite indexes for common query patterns (org + status, org + created_at)
 - 10+ timestamp indexes for sorting operations
@@ -34,6 +35,7 @@ psql $DATABASE_URL -f db/migrations/001_add_performance_indexes.sql
 **Rollback**: Drop individual indexes if needed
 
 **Post-Migration**:
+
 ```sql
 -- Update table statistics
 ANALYZE policies;
@@ -54,6 +56,7 @@ ORDER BY tablename, indexname;
 ```
 
 **Monitor Performance**:
+
 ```sql
 -- Check index usage after 24 hours
 SELECT
@@ -74,6 +77,7 @@ LIMIT 50;
 ## Future Migrations
 
 Place new migrations here with incrementing numbers:
+
 - `002_*.sql`
 - `003_*.sql`
 - etc.
@@ -83,6 +87,7 @@ Place new migrations here with incrementing numbers:
 `{number}_{description}.sql`
 
 Examples:
+
 - `001_add_performance_indexes.sql`
 - `002_add_audit_tables.sql`
 - `003_update_policy_schema.sql`

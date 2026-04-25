@@ -12,18 +12,17 @@ describe("Sovereign Tier API Integration", () => {
 
   beforeEach(async () => {
     app = await createTestApp();
-    
+
     // Ensure test organization exists for foreign key constraints
     await db.execute(sql`
       INSERT INTO org_profiles (id, name, industry, size, org_slug)
-      VALUES (${testOrgId}, 'Test Sovereign Org', 'Technology', 'enterprise', ${'slug-' + testOrgId})
+      VALUES (${testOrgId}, 'Test Sovereign Org', 'Technology', 'enterprise', ${"slug-" + testOrgId})
       ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name
     `);
 
     // Clear test data for this org
     await db.delete(incidentTemplates).where(eq(incidentTemplates.orgProfileId, testOrgId));
   });
-
 
   describe("Incident Playbooks", () => {
     it("should allow creating and listing incident templates within an org", async () => {
@@ -34,8 +33,8 @@ describe("Sovereign Tier API Integration", () => {
         defaultSeverity: "critical",
         steps: [
           { order: 1, action: "Isolate network segment" },
-          { order: 2, action: "Notify Sovereign Ops" }
-        ]
+          { order: 2, action: "Notify Sovereign Ops" },
+        ],
       };
 
       const postResponse = await request(app)
@@ -47,7 +46,9 @@ describe("Sovereign Tier API Integration", () => {
         .send(newTemplate);
 
       if (postResponse.status !== 201) {
-        process.stderr.write(`\n[TEST_FAILURE] POST /incident-templates failed: ${postResponse.status} ${JSON.stringify(postResponse.body)}\n`);
+        process.stderr.write(
+          `\n[TEST_FAILURE] POST /incident-templates failed: ${postResponse.status} ${JSON.stringify(postResponse.body)}\n`,
+        );
       }
       expect(postResponse.status).toBe(201);
       expect(postResponse.body.name).toBe(newTemplate.name);
@@ -75,7 +76,7 @@ describe("Sovereign Tier API Integration", () => {
         .set("x-csrf-token", testCsrfToken)
         .send({
           enabled: true,
-          reason: "Testing Sovereign Tier Validation"
+          reason: "Testing Sovereign Tier Validation",
         });
 
       if (response.status !== 200) {

@@ -15,7 +15,8 @@ export const certificationConfigs: Record<string, CertificationModuleConfig> = {
   "statement-of-applicability": {
     isoClause: "Clause 6.1.3 / Annex A",
     clauseTitle: "Statement of Applicability (SoA)",
-    description: "Declare which Annex A controls are applicable, justify exclusions, and map each control to implementation evidence. The SoA is a mandatory document for ISO 27001 certification.",
+    description:
+      "Declare which Annex A controls are applicable, justify exclusions, and map each control to implementation evidence. The SoA is a mandatory document for ISO 27001 certification.",
     standard: "ISO 27001:2022",
     auditorExpects: [
       { label: "All 93 Annex A controls addressed with applicability decisions" },
@@ -32,13 +33,15 @@ export const certificationConfigs: Record<string, CertificationModuleConfig> = {
       "Have management review and approve the SoA",
     ],
     emptyStateTitle: "No Statement of Applicability Yet",
-    emptyStateDescription: "The Statement of Applicability is a mandatory document for ISO 27001 certification. Create your SoA to declare which Annex A controls apply to your organization.",
+    emptyStateDescription:
+      "The Statement of Applicability is a mandatory document for ISO 27001 certification. Create your SoA to declare which Annex A controls apply to your organization.",
   },
 
   "management-review": {
     isoClause: "Clause 9.3",
     clauseTitle: "Management Review",
-    description: "Document top management reviews of the ISMS at planned intervals. Records must cover inputs (audit results, feedback, risk status) and outputs (decisions, improvement actions).",
+    description:
+      "Document top management reviews of the ISMS at planned intervals. Records must cover inputs (audit results, feedback, risk status) and outputs (decisions, improvement actions).",
     standard: "ISO 27001:2022",
     auditorExpects: [
       { label: "Management reviews conducted at planned intervals (at least annually)" },
@@ -55,13 +58,15 @@ export const certificationConfigs: Record<string, CertificationModuleConfig> = {
       "Schedule the next review date before closing",
     ],
     emptyStateTitle: "No Management Reviews Recorded",
-    emptyStateDescription: "Management reviews are required at planned intervals to demonstrate top management commitment. Create your first review to document leadership oversight of the ISMS.",
+    emptyStateDescription:
+      "Management reviews are required at planned intervals to demonstrate top management commitment. Create your first review to document leadership oversight of the ISMS.",
   },
 
   "capa-register": {
     isoClause: "Clause 10.1 / 10.2",
     clauseTitle: "Corrective & Preventive Action (CAPA)",
-    description: "Track nonconformities, determine root causes, implement corrective and preventive actions, and verify their effectiveness. CAPA demonstrates continual improvement to auditors.",
+    description:
+      "Track nonconformities, determine root causes, implement corrective and preventive actions, and verify their effectiveness. CAPA demonstrates continual improvement to auditors.",
     standard: "ISO 27001:2022",
     auditorExpects: [
       { label: "Nonconformities identified and documented with root cause analysis" },
@@ -78,13 +83,15 @@ export const certificationConfigs: Record<string, CertificationModuleConfig> = {
       "Verify effectiveness after actions are completed",
     ],
     emptyStateTitle: "No CAPA Records Yet",
-    emptyStateDescription: "The CAPA register tracks how your organization identifies and resolves nonconformities. Add your first corrective action to demonstrate continual improvement.",
+    emptyStateDescription:
+      "The CAPA register tracks how your organization identifies and resolves nonconformities. Add your first corrective action to demonstrate continual improvement.",
   },
 
   "risk-treatment-plan": {
     isoClause: "Clause 6.1.3",
     clauseTitle: "Risk Treatment Plans",
-    description: "Define risk treatment options (mitigate, accept, transfer, avoid) for identified risks. Map each treatment to specific controls and track residual risk levels.",
+    description:
+      "Define risk treatment options (mitigate, accept, transfer, avoid) for identified risks. Map each treatment to specific controls and track residual risk levels.",
     standard: "ISO 27001:2022",
     auditorExpects: [
       { label: "Treatment plans defined for all identified risks above tolerance" },
@@ -101,13 +108,15 @@ export const certificationConfigs: Record<string, CertificationModuleConfig> = {
       "Calculate and document residual risk levels",
     ],
     emptyStateTitle: "No Risk Treatment Plans",
-    emptyStateDescription: "Risk treatment plans document how your organization addresses identified risks. Create plans to demonstrate structured risk management to auditors.",
+    emptyStateDescription:
+      "Risk treatment plans document how your organization addresses identified risks. Create plans to demonstrate structured risk management to auditors.",
   },
 
   "asset-register": {
     isoClause: "Annex A.5.9",
     clauseTitle: "Information Asset Register",
-    description: "Maintain an inventory of information assets with classification, ownership, and acceptable use rules. Asset identification is foundational for risk assessment.",
+    description:
+      "Maintain an inventory of information assets with classification, ownership, and acceptable use rules. Asset identification is foundational for risk assessment.",
     standard: "ISO 27001:2022",
     auditorExpects: [
       { label: "Complete inventory of information assets" },
@@ -124,13 +133,15 @@ export const certificationConfigs: Record<string, CertificationModuleConfig> = {
       "Schedule periodic reviews of the asset register",
     ],
     emptyStateTitle: "No Assets Registered",
-    emptyStateDescription: "The asset register is foundational for risk assessment. Add your information assets to establish the scope of what needs protection.",
+    emptyStateDescription:
+      "The asset register is foundational for risk assessment. Add your information assets to establish the scope of what needs protection.",
   },
 
   "iso-clause-mapping": {
     isoClause: "Clause 4-10 / Annex A",
     clauseTitle: "ISO Clause-to-Evidence Mapping",
-    description: "Map every ISO 27001/27701 clause and control to your implementation evidence. This provides auditors a clear trail from requirements to proof of compliance.",
+    description:
+      "Map every ISO 27001/27701 clause and control to your implementation evidence. This provides auditors a clear trail from requirements to proof of compliance.",
     standard: "Both",
     auditorExpects: [
       { label: "Every mandatory clause (4-10) mapped to evidence" },
@@ -147,13 +158,15 @@ export const certificationConfigs: Record<string, CertificationModuleConfig> = {
       "Create remediation plans for any gaps found",
     ],
     emptyStateTitle: "No Clause Mappings Created",
-    emptyStateDescription: "Clause mapping provides auditors a direct trail from ISO requirements to your compliance evidence. Start mapping to identify and close gaps.",
+    emptyStateDescription:
+      "Clause mapping provides auditors a direct trail from ISO requirements to your compliance evidence. Start mapping to identify and close gaps.",
   },
 
   "continual-improvement": {
     isoClause: "Clause 10.1",
     clauseTitle: "Continual Improvement Register",
-    description: "Track improvement opportunities, measure effectiveness of implemented changes, and demonstrate that the ISMS is continually improving over time.",
+    description:
+      "Track improvement opportunities, measure effectiveness of implemented changes, and demonstrate that the ISMS is continually improving over time.",
     standard: "ISO 27001:2022",
     auditorExpects: [
       { label: "Improvement opportunities systematically identified" },
@@ -170,13 +183,15 @@ export const certificationConfigs: Record<string, CertificationModuleConfig> = {
       "Present improvement trends at management reviews",
     ],
     emptyStateTitle: "No Improvement Items Tracked",
-    emptyStateDescription: "The continual improvement register demonstrates your organization's commitment to enhancing the ISMS over time. Add your first improvement item.",
+    emptyStateDescription:
+      "The continual improvement register demonstrates your organization's commitment to enhancing the ISMS over time. Add your first improvement item.",
   },
 
   "internal-audit-plans": {
     isoClause: "Clause 9.2",
     clauseTitle: "Internal Audit Plans",
-    description: "Plan and execute internal audits of the ISMS at planned intervals. Document scope, criteria, auditor assignments, findings, and corrective actions.",
+    description:
+      "Plan and execute internal audits of the ISMS at planned intervals. Document scope, criteria, auditor assignments, findings, and corrective actions.",
     standard: "ISO 27001:2022",
     auditorExpects: [
       { label: "Audit program covers all ISMS clauses and applicable controls" },
@@ -193,13 +208,15 @@ export const certificationConfigs: Record<string, CertificationModuleConfig> = {
       "Report findings to management and track corrective actions",
     ],
     emptyStateTitle: "No Internal Audits Planned",
-    emptyStateDescription: "Internal audits are mandatory for ISO 27001 certification. Create your audit program to systematically verify ISMS effectiveness.",
+    emptyStateDescription:
+      "Internal audits are mandatory for ISO 27001 certification. Create your audit program to systematically verify ISMS effectiveness.",
   },
 
   "control-effectiveness-testing": {
     isoClause: "Clause 9.1",
     clauseTitle: "Control Effectiveness Testing",
-    description: "Test security controls to verify they are operating effectively. Document test procedures, results, evidence, and effectiveness scores.",
+    description:
+      "Test security controls to verify they are operating effectively. Document test procedures, results, evidence, and effectiveness scores.",
     standard: "ISO 27001:2022",
     auditorExpects: [
       { label: "Testing program covers key controls from the SoA" },
@@ -216,13 +233,15 @@ export const certificationConfigs: Record<string, CertificationModuleConfig> = {
       "Score effectiveness and plan remediation for failures",
     ],
     emptyStateTitle: "No Control Tests Recorded",
-    emptyStateDescription: "Control effectiveness testing validates that your security controls are actually working. Start testing to provide auditors with operating effectiveness evidence.",
+    emptyStateDescription:
+      "Control effectiveness testing validates that your security controls are actually working. Start testing to provide auditors with operating effectiveness evidence.",
   },
 
   "evidence-snapshots": {
     isoClause: "Clause 7.5 / 9.1",
     clauseTitle: "Evidence Snapshots",
-    description: "Capture point-in-time evidence with cryptographic hashing and optional blockchain attestation. Provides tamper-proof proof of compliance state at any given moment.",
+    description:
+      "Capture point-in-time evidence with cryptographic hashing and optional blockchain attestation. Provides tamper-proof proof of compliance state at any given moment.",
     standard: "ISO 27001:2022",
     auditorExpects: [
       { label: "Evidence captured at defined intervals for key controls" },
@@ -239,13 +258,15 @@ export const certificationConfigs: Record<string, CertificationModuleConfig> = {
       "Optionally anchor critical evidence on blockchain for immutability",
     ],
     emptyStateTitle: "No Evidence Snapshots Captured",
-    emptyStateDescription: "Evidence snapshots provide tamper-proof, timestamped proof of your compliance state. Capture your first snapshot to build your evidence trail.",
+    emptyStateDescription:
+      "Evidence snapshots provide tamper-proof, timestamped proof of your compliance state. Capture your first snapshot to build your evidence trail.",
   },
 
   "competence-matrix": {
     isoClause: "Clause 7.2",
     clauseTitle: "Competence Matrix",
-    description: "Track personnel competence, training records, and skill gaps. Demonstrate that people performing ISMS work have the necessary competence.",
+    description:
+      "Track personnel competence, training records, and skill gaps. Demonstrate that people performing ISMS work have the necessary competence.",
     standard: "ISO 27001:2022",
     auditorExpects: [
       { label: "Competence requirements defined for ISMS-related roles" },
@@ -262,13 +283,15 @@ export const certificationConfigs: Record<string, CertificationModuleConfig> = {
       "Evaluate training effectiveness and update records",
     ],
     emptyStateTitle: "No Competence Records",
-    emptyStateDescription: "The competence matrix demonstrates that your team has the skills needed for ISMS roles. Add personnel records to track training and skill development.",
+    emptyStateDescription:
+      "The competence matrix demonstrates that your team has the skills needed for ISMS roles. Add personnel records to track training and skill development.",
   },
 
   "communication-register": {
     isoClause: "Clause 7.4",
     clauseTitle: "Communication Register",
-    description: "Plan and record internal and external communications about the ISMS. Define what, when, who, and how for each communication type.",
+    description:
+      "Plan and record internal and external communications about the ISMS. Define what, when, who, and how for each communication type.",
     standard: "ISO 27001:2022",
     auditorExpects: [
       { label: "Communication plan covering internal and external stakeholders" },
@@ -285,13 +308,15 @@ export const certificationConfigs: Record<string, CertificationModuleConfig> = {
       "Maintain records of all ISMS-related communications",
     ],
     emptyStateTitle: "No Communications Registered",
-    emptyStateDescription: "The communication register ensures all stakeholders receive the right information at the right time. Set up your communication plan.",
+    emptyStateDescription:
+      "The communication register ensures all stakeholders receive the right information at the right time. Set up your communication plan.",
   },
 
   "evidence-automation": {
     isoClause: "Clause 9.1 / 7.5",
     clauseTitle: "Evidence Automation",
-    description: "Automate evidence collection with scheduled control tests, automated compliance scoring, and continuous monitoring. Reduces manual audit preparation effort.",
+    description:
+      "Automate evidence collection with scheduled control tests, automated compliance scoring, and continuous monitoring. Reduces manual audit preparation effort.",
     standard: "ISO 27001:2022",
     auditorExpects: [
       { label: "Automated evidence collection schedules configured" },
@@ -308,13 +333,15 @@ export const certificationConfigs: Record<string, CertificationModuleConfig> = {
       "Review automation results and refine over time",
     ],
     emptyStateTitle: "No Automation Schedules Configured",
-    emptyStateDescription: "Evidence automation reduces manual effort by collecting compliance evidence on a schedule. Configure your first automated collection.",
+    emptyStateDescription:
+      "Evidence automation reduces manual effort by collecting compliance evidence on a schedule. Configure your first automated collection.",
   },
 
   "internal-audit-program": {
     isoClause: "Clause 9.2",
     clauseTitle: "Internal Audit Program",
-    description: "Manage the overall internal audit program including scheduling, execution, findings management, and reporting. Ensures systematic and comprehensive ISMS verification.",
+    description:
+      "Manage the overall internal audit program including scheduling, execution, findings management, and reporting. Ensures systematic and comprehensive ISMS verification.",
     standard: "ISO 27001:2022",
     auditorExpects: [
       { label: "Annual audit program with defined scope and schedule" },
@@ -331,13 +358,15 @@ export const certificationConfigs: Record<string, CertificationModuleConfig> = {
       "Report results to management and track remediation",
     ],
     emptyStateTitle: "No Audit Program Defined",
-    emptyStateDescription: "The internal audit program provides systematic verification of your ISMS. Set up your program to plan, execute, and track audits across the certification cycle.",
+    emptyStateDescription:
+      "The internal audit program provides systematic verification of your ISMS. Set up your program to plan, execute, and track audits across the certification cycle.",
   },
 
   "risk-assessment": {
     isoClause: "Clause 6.1.2",
     clauseTitle: "Risk Assessment",
-    description: "Identify information security risks using a structured methodology. Assess likelihood and impact, calculate risk scores, and determine treatment priorities.",
+    description:
+      "Identify information security risks using a structured methodology. Assess likelihood and impact, calculate risk scores, and determine treatment priorities.",
     standard: "ISO 27001:2022",
     auditorExpects: [
       { label: "Risk assessment methodology documented and consistently applied" },
@@ -354,13 +383,15 @@ export const certificationConfigs: Record<string, CertificationModuleConfig> = {
       "Document risk acceptance decisions with justification",
     ],
     emptyStateTitle: "No Risk Assessments Performed",
-    emptyStateDescription: "Risk assessment is the foundation of ISO 27001. Identify and assess your information security risks to determine what controls are needed.",
+    emptyStateDescription:
+      "Risk assessment is the foundation of ISO 27001. Identify and assess your information security risks to determine what controls are needed.",
   },
 
   "security-training": {
     isoClause: "Annex A.6.3",
     clauseTitle: "Security Awareness Training",
-    description: "Manage security awareness training programs, track completion rates, and verify that all personnel understand their security responsibilities.",
+    description:
+      "Manage security awareness training programs, track completion rates, and verify that all personnel understand their security responsibilities.",
     standard: "ISO 27001:2022",
     auditorExpects: [
       { label: "Training program covering all personnel with ISMS responsibilities" },
@@ -377,13 +408,15 @@ export const certificationConfigs: Record<string, CertificationModuleConfig> = {
       "Evaluate training effectiveness through assessments",
     ],
     emptyStateTitle: "No Training Programs Configured",
-    emptyStateDescription: "Security awareness training ensures your team understands their security responsibilities. Set up your training program to demonstrate compliance.",
+    emptyStateDescription:
+      "Security awareness training ensures your team understands their security responsibilities. Set up your training program to demonstrate compliance.",
   },
 
   "physical-security-evidence": {
     isoClause: "Annex A.7",
     clauseTitle: "Physical Security Evidence",
-    description: "Document physical security controls including cloud provider shared responsibility mapping. Track evidence for facility access, environmental controls, and equipment security.",
+    description:
+      "Document physical security controls including cloud provider shared responsibility mapping. Track evidence for facility access, environmental controls, and equipment security.",
     standard: "ISO 27001:2022",
     auditorExpects: [
       { label: "Physical security controls documented and evidenced" },
@@ -400,13 +433,15 @@ export const certificationConfigs: Record<string, CertificationModuleConfig> = {
       "Link evidence to Annex A.7 controls in your SoA",
     ],
     emptyStateTitle: "No Physical Security Evidence",
-    emptyStateDescription: "Physical security evidence, including cloud provider certifications and shared responsibility mapping, is required for Annex A.7 compliance.",
+    emptyStateDescription:
+      "Physical security evidence, including cloud provider certifications and shared responsibility mapping, is required for Annex A.7 compliance.",
   },
 
   "incident-response": {
     isoClause: "Annex A.5.24-5.28",
     clauseTitle: "Incident Response",
-    description: "Manage information security incidents from detection through resolution. Track GDPR 72-hour breach notification obligations and post-incident reviews.",
+    description:
+      "Manage information security incidents from detection through resolution. Track GDPR 72-hour breach notification obligations and post-incident reviews.",
     standard: "Both",
     auditorExpects: [
       { label: "Incident response procedures documented and tested" },
@@ -423,7 +458,8 @@ export const certificationConfigs: Record<string, CertificationModuleConfig> = {
       "Conduct a tabletop exercise to test your response plan",
     ],
     emptyStateTitle: "No Incidents Recorded",
-    emptyStateDescription: "The incident response register tracks how your organization detects, responds to, and learns from security incidents. Having zero incidents is normal for new programs.",
+    emptyStateDescription:
+      "The incident response register tracks how your organization detects, responds to, and learns from security incidents. Having zero incidents is normal for new programs.",
   },
 };
 

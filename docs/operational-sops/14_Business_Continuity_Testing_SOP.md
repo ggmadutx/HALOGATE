@@ -20,6 +20,7 @@ This Standard Operating Procedure establishes the testing framework for Halogate
 ## 2. Scope
 
 This SOP applies to:
+
 - All systems and services documented in the Business Impact Analysis (GOV-022 §3)
 - The Halogate SaaS platform and supporting AWS infrastructure
 - PostgreSQL database and all customer data stores
@@ -32,42 +33,42 @@ This SOP applies to:
 
 ## 3. Testing Types Overview
 
-| Test Type | Description | Frequency | Participants | Disruption Level |
-|-----------|-------------|-----------|--------------|------------------|
-| Tabletop Exercise | Discussion-based walkthrough of disaster scenarios | Quarterly | All team members | None |
-| Walkthrough Test | Step-by-step validation of BCP procedures and contact lists | Semi-annually | All team members | None |
-| Functional Test | Live testing of backup restoration, failover, and recovery | Monthly (backups), Semi-annual (failover), Annual (DR site) | CTO + Engineer | Minimal (isolated environment) |
-| Full Interruption Test | Simulated full disaster with actual service failover | Annually | All team members | Controlled production impact |
+| Test Type              | Description                                                 | Frequency                                                   | Participants     | Disruption Level               |
+| ---------------------- | ----------------------------------------------------------- | ----------------------------------------------------------- | ---------------- | ------------------------------ |
+| Tabletop Exercise      | Discussion-based walkthrough of disaster scenarios          | Quarterly                                                   | All team members | None                           |
+| Walkthrough Test       | Step-by-step validation of BCP procedures and contact lists | Semi-annually                                               | All team members | None                           |
+| Functional Test        | Live testing of backup restoration, failover, and recovery  | Monthly (backups), Semi-annual (failover), Annual (DR site) | CTO + Engineer   | Minimal (isolated environment) |
+| Full Interruption Test | Simulated full disaster with actual service failover        | Annually                                                    | All team members | Controlled production impact   |
 
 ---
 
 ## 4. Annual Testing Calendar
 
-| Quarter | Month | Test Activity | Type | Lead | Duration |
-|---------|-------|---------------|------|------|----------|
-| Q1 | January | Tabletop Exercise: Data Breach Scenario | Tabletop | CEO | 2 hours |
-| Q1 | January | Backup restoration test | Functional | CTO | 1 hour |
-| Q1 | February | Walkthrough Test: BCP + Communication Tree | Walkthrough | CEO | 1.5 hours |
-| Q1 | February | Backup restoration test | Functional | CTO | 1 hour |
-| Q1 | March | Backup restoration test | Functional | CTO | 1 hour |
-| Q2 | April | Tabletop Exercise: Cloud Provider Outage | Tabletop | CTO | 2 hours |
-| Q2 | April | Backup restoration test | Functional | CTO | 1 hour |
-| Q2 | May | Failover test (semi-annual) | Functional | CTO | 4 hours |
-| Q2 | May | Backup restoration test | Functional | CTO | 1 hour |
-| Q2 | June | Key Person Dependency Test (CEO unavailable) | Tabletop + Functional | CTO | 4 hours |
-| Q2 | June | Backup restoration test | Functional | CTO | 1 hour |
-| Q3 | July | Tabletop Exercise: Ransomware Attack | Tabletop | CEO | 2 hours |
-| Q3 | July | Backup restoration test | Functional | CTO | 1 hour |
-| Q3 | August | Walkthrough Test: BCP + Contact List Accuracy | Walkthrough | CEO | 1.5 hours |
-| Q3 | August | Backup restoration test | Functional | CTO | 1 hour |
-| Q3 | September | Full Interruption Test (annual) | Full Interruption | CEO | Full day |
-| Q3 | September | Backup restoration test | Functional | CTO | 1 hour |
-| Q4 | October | Tabletop Exercise: Natural Disaster / Key Person Loss | Tabletop | CEO | 2 hours |
-| Q4 | October | Backup restoration test | Functional | CTO | 1 hour |
-| Q4 | November | Failover test (semi-annual) + DR site activation (annual) | Functional | CTO | 6 hours |
-| Q4 | November | Backup restoration test | Functional | CTO | 1 hour |
-| Q4 | December | Cross-region restore test (quarterly) + Year-end review | Functional | CTO | 4 hours |
-| Q4 | December | Backup restoration test | Functional | CTO | 1 hour |
+| Quarter | Month     | Test Activity                                             | Type                  | Lead | Duration  |
+| ------- | --------- | --------------------------------------------------------- | --------------------- | ---- | --------- |
+| Q1      | January   | Tabletop Exercise: Data Breach Scenario                   | Tabletop              | CEO  | 2 hours   |
+| Q1      | January   | Backup restoration test                                   | Functional            | CTO  | 1 hour    |
+| Q1      | February  | Walkthrough Test: BCP + Communication Tree                | Walkthrough           | CEO  | 1.5 hours |
+| Q1      | February  | Backup restoration test                                   | Functional            | CTO  | 1 hour    |
+| Q1      | March     | Backup restoration test                                   | Functional            | CTO  | 1 hour    |
+| Q2      | April     | Tabletop Exercise: Cloud Provider Outage                  | Tabletop              | CTO  | 2 hours   |
+| Q2      | April     | Backup restoration test                                   | Functional            | CTO  | 1 hour    |
+| Q2      | May       | Failover test (semi-annual)                               | Functional            | CTO  | 4 hours   |
+| Q2      | May       | Backup restoration test                                   | Functional            | CTO  | 1 hour    |
+| Q2      | June      | Key Person Dependency Test (CEO unavailable)              | Tabletop + Functional | CTO  | 4 hours   |
+| Q2      | June      | Backup restoration test                                   | Functional            | CTO  | 1 hour    |
+| Q3      | July      | Tabletop Exercise: Ransomware Attack                      | Tabletop              | CEO  | 2 hours   |
+| Q3      | July      | Backup restoration test                                   | Functional            | CTO  | 1 hour    |
+| Q3      | August    | Walkthrough Test: BCP + Contact List Accuracy             | Walkthrough           | CEO  | 1.5 hours |
+| Q3      | August    | Backup restoration test                                   | Functional            | CTO  | 1 hour    |
+| Q3      | September | Full Interruption Test (annual)                           | Full Interruption     | CEO  | Full day  |
+| Q3      | September | Backup restoration test                                   | Functional            | CTO  | 1 hour    |
+| Q4      | October   | Tabletop Exercise: Natural Disaster / Key Person Loss     | Tabletop              | CEO  | 2 hours   |
+| Q4      | October   | Backup restoration test                                   | Functional            | CTO  | 1 hour    |
+| Q4      | November  | Failover test (semi-annual) + DR site activation (annual) | Functional            | CTO  | 6 hours   |
+| Q4      | November  | Backup restoration test                                   | Functional            | CTO  | 1 hour    |
+| Q4      | December  | Cross-region restore test (quarterly) + Year-end review   | Functional            | CTO  | 4 hours   |
+| Q4      | December  | Backup restoration test                                   | Functional            | CTO  | 1 hour    |
 
 ---
 
@@ -77,13 +78,13 @@ This SOP applies to:
 
 The following scenarios are rotated quarterly. Each scenario is tested at least once per year.
 
-| Scenario ID | Scenario | Key Risks Tested | Policy Reference |
-|-------------|----------|------------------|------------------|
-| TT-001 | Data Breach (customer PII exfiltration) | Detection, containment, regulatory notification (72-hour GDPR) | GOV-022 §4.6 |
-| TT-002 | Cloud Provider Outage (AWS regional failure) | Failover, cross-region recovery, customer communication | GOV-022 §4.1 |
-| TT-003 | Ransomware Attack (platform encryption) | Isolation, clean backup restoration, forensics | GOV-022 §4.5 |
-| TT-004 | Natural Disaster (data center impact) | Geographic redundancy, remote operations continuity | POL-008 §5 |
-| TT-005 | Key Person Loss (any team member unavailable >5 days) | Knowledge transfer, role coverage, contractor engagement | GOV-022 §4.4 |
+| Scenario ID | Scenario                                              | Key Risks Tested                                               | Policy Reference |
+| ----------- | ----------------------------------------------------- | -------------------------------------------------------------- | ---------------- |
+| TT-001      | Data Breach (customer PII exfiltration)               | Detection, containment, regulatory notification (72-hour GDPR) | GOV-022 §4.6     |
+| TT-002      | Cloud Provider Outage (AWS regional failure)          | Failover, cross-region recovery, customer communication        | GOV-022 §4.1     |
+| TT-003      | Ransomware Attack (platform encryption)               | Isolation, clean backup restoration, forensics                 | GOV-022 §4.5     |
+| TT-004      | Natural Disaster (data center impact)                 | Geographic redundancy, remote operations continuity            | POL-008 §5       |
+| TT-005      | Key Person Loss (any team member unavailable >5 days) | Knowledge transfer, role coverage, contractor engagement       | GOV-022 §4.4     |
 
 ### 5.2 Pre-Exercise Preparation (1 Week Before)
 
@@ -117,14 +118,14 @@ The following scenarios are rotated quarterly. Each scenario is tested at least 
 
 ### 5.4 Facilitation Guide
 
-| Phase | Duration | Activity | Facilitator Actions |
-|-------|----------|----------|---------------------|
-| Setup | 15 min | Briefing and role assignment | Present scenario, set expectations |
-| Initial Response | 20 min | Incident detection and initial actions | Guide team through first 30 minutes of scenario |
-| Escalation | 20 min | Inject additional complications | Introduce inject cards (e.g., "second AZ also fails," "media inquires about breach") |
-| Recovery | 20 min | Recovery decision-making and execution | Walk through recovery procedures step-by-step |
-| Communication | 15 min | Internal, customer, and regulatory notifications | Test communication templates and decision trees |
-| Debrief | 30 min | Lessons learned and action items | Facilitate discussion; document findings |
+| Phase            | Duration | Activity                                         | Facilitator Actions                                                                  |
+| ---------------- | -------- | ------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Setup            | 15 min   | Briefing and role assignment                     | Present scenario, set expectations                                                   |
+| Initial Response | 20 min   | Incident detection and initial actions           | Guide team through first 30 minutes of scenario                                      |
+| Escalation       | 20 min   | Inject additional complications                  | Introduce inject cards (e.g., "second AZ also fails," "media inquires about breach") |
+| Recovery         | 20 min   | Recovery decision-making and execution           | Walk through recovery procedures step-by-step                                        |
+| Communication    | 15 min   | Internal, customer, and regulatory notifications | Test communication templates and decision trees                                      |
+| Debrief          | 30 min   | Lessons learned and action items                 | Facilitate discussion; document findings                                             |
 
 ### 5.5 Tabletop Exercise Documentation Template
 
@@ -190,12 +191,11 @@ Incident Commander: _________________ Date: _________
 2. **Communication Tree Verification (30 minutes)**
    - [ ] Verify all team member contact details are current:
 
-   | Team Member | Role | Primary Phone | Secondary Phone | Email | Signal/Slack | Verified? |
-   |-------------|------|---------------|-----------------|-------|--------------|-----------|
-   | Geoffrey Madu Jr. | CEO/Founder/DPO | [Verified] | [Verified] | [Verified] | [Verified] | Y/N |
-   | [CTO Name] | CTO | [Verified] | [Verified] | [Verified] | [Verified] | Y/N |
-   | [Engineer Name] | Engineer | [Verified] | [Verified] | [Verified] | [Verified] | Y/N |
-
+   | Team Member       | Role            | Primary Phone | Secondary Phone | Email      | Signal/Slack | Verified? |
+   | ----------------- | --------------- | ------------- | --------------- | ---------- | ------------ | --------- |
+   | Geoffrey Madu Jr. | CEO/Founder/DPO | [Verified]    | [Verified]      | [Verified] | [Verified]   | Y/N       |
+   | [CTO Name]        | CTO             | [Verified]    | [Verified]      | [Verified] | [Verified]   | Y/N       |
+   | [Engineer Name]   | Engineer        | [Verified]    | [Verified]      | [Verified] | [Verified]   | Y/N       |
    - [ ] Test primary communication channel (Slack/Signal)
    - [ ] Test backup communication channel (phone/SMS)
    - [ ] Verify escalation path: Engineer -> CTO -> CEO
@@ -258,10 +258,10 @@ CEO: _________________ Date: _________
 
 1. [ ] Select backup to test (rotate between daily, weekly, and monthly backups)
 2. [ ] Document backup metadata:
-   - Backup timestamp: ___________
-   - Backup type (full/incremental/transaction log): ___________
-   - Backup size: ___________
-   - Source location: ___________
+   - Backup timestamp: ****\_\_\_****
+   - Backup type (full/incremental/transaction log): ****\_\_\_****
+   - Backup size: ****\_\_\_****
+   - Source location: ****\_\_\_****
 3. [ ] Restore backup to isolated test environment:
    ```
    Restoration start time: ___________
@@ -299,18 +299,18 @@ CEO: _________________ Date: _________
    - [ ] Initiate database failover to secondary region
    - [ ] Deploy application to secondary region from Git repository
    - [ ] Update DNS records to point to secondary region
-   - [ ] Record failover completion time: ___________
+   - [ ] Record failover completion time: ****\_\_\_****
 4. [ ] Validate service availability in secondary region:
    - [ ] Platform accessible via web browser
    - [ ] Authentication functional
    - [ ] API endpoints responsive
    - [ ] Data integrity verified (spot-check 10 records)
 5. [ ] Measure actual RTO against documented RTO (4 hours):
-   - Actual RTO: ___________
+   - Actual RTO: ****\_\_\_****
    - Target RTO met: Yes / No
 6. [ ] Measure data loss against documented RPO (1 hour):
-   - Last transaction in secondary: ___________
-   - RPO gap: ___________
+   - Last transaction in secondary: ****\_\_\_****
+   - RPO gap: ****\_\_\_****
    - Target RPO met: Yes / No
 7. [ ] Execute failback to primary region
 8. [ ] Verify full service restoration in primary region
@@ -343,16 +343,16 @@ CEO: _________________ Date: _________
 
 After every restoration or failover test, execute the following verification checklist:
 
-| Verification | Method | Expected Result | Actual Result | Pass/Fail |
-|-------------|--------|-----------------|---------------|-----------|
-| Database connectivity | Connection test | Successful connection | | |
-| Table row counts | COUNT(*) on critical tables | Within 0.01% of source | | |
-| Checksum validation | MD5/SHA-256 on sample data | Exact match | | |
-| Foreign key integrity | Constraint check | Zero violations | | |
-| Encryption verification | Decrypt sample records | Successful decryption | | |
-| Tenant isolation | Cross-tenant query test | Zero cross-tenant data leakage | | |
-| Audit log continuity | Timestamp gap analysis | No gaps > RPO | | |
-| Application smoke test | Login + dashboard load | Functional | | |
+| Verification            | Method                       | Expected Result                | Actual Result | Pass/Fail |
+| ----------------------- | ---------------------------- | ------------------------------ | ------------- | --------- |
+| Database connectivity   | Connection test              | Successful connection          |               |           |
+| Table row counts        | COUNT(\*) on critical tables | Within 0.01% of source         |               |           |
+| Checksum validation     | MD5/SHA-256 on sample data   | Exact match                    |               |           |
+| Foreign key integrity   | Constraint check             | Zero violations                |               |           |
+| Encryption verification | Decrypt sample records       | Successful decryption          |               |           |
+| Tenant isolation        | Cross-tenant query test      | Zero cross-tenant data leakage |               |           |
+| Audit log continuity    | Timestamp gap analysis       | No gaps > RPO                  |               |           |
+| Application smoke test  | Login + dashboard load       | Functional                     |               |           |
 
 ---
 
@@ -385,14 +385,14 @@ The following limitations apply to protect production services:
 
 ### 8.4 Success Criteria
 
-| Criterion | Target | Measurement |
-|-----------|--------|-------------|
-| Platform recovery within RTO | < 4 hours | Timestamp: failure to recovery |
-| Data loss within RPO | < 1 hour | Last transaction before vs. after |
-| All critical services restored | 100% | Recovery validation checklist |
-| Communication plan executed | All notifications sent | Notification timestamps |
-| No unplanned production impact | Zero customer-reported issues | Support ticket review |
-| Team can operate without 1 member | All roles covered | Role coverage verification |
+| Criterion                         | Target                        | Measurement                       |
+| --------------------------------- | ----------------------------- | --------------------------------- |
+| Platform recovery within RTO      | < 4 hours                     | Timestamp: failure to recovery    |
+| Data loss within RPO              | < 1 hour                      | Last transaction before vs. after |
+| All critical services restored    | 100%                          | Recovery validation checklist     |
+| Communication plan executed       | All notifications sent        | Notification timestamps           |
+| No unplanned production impact    | Zero customer-reported issues | Support ticket review             |
+| Team can operate without 1 member | All roles covered             | Role coverage verification        |
 
 ### 8.5 Full Interruption Test Procedure
 
@@ -422,18 +422,18 @@ The following limitations apply to protect production services:
 
 **Procedure:**
 
-1. Record exact timestamp of simulated failure: ___________
+1. Record exact timestamp of simulated failure: ****\_\_\_****
 2. Execute recovery procedures per BCP
 3. Record timestamp when each service is restored:
 
-| Service | RTO Target | Recovery Start | Recovery Complete | Actual RTO | Met? |
-|---------|-----------|----------------|-------------------|-----------|------|
-| PostgreSQL Database | 1 hour | | | | Y/N |
-| Authentication System | 2 hours | | | | Y/N |
-| Platform Application (Web UI) | 4 hours | | | | Y/N |
-| API Endpoints | 4 hours | | | | Y/N |
-| Email Services | 8 hours | | | | Y/N |
-| Monitoring & Alerting | 4 hours | | | | Y/N |
+| Service                       | RTO Target | Recovery Start | Recovery Complete | Actual RTO | Met? |
+| ----------------------------- | ---------- | -------------- | ----------------- | ---------- | ---- |
+| PostgreSQL Database           | 1 hour     |                |                   |            | Y/N  |
+| Authentication System         | 2 hours    |                |                   |            | Y/N  |
+| Platform Application (Web UI) | 4 hours    |                |                   |            | Y/N  |
+| API Endpoints                 | 4 hours    |                |                   |            | Y/N  |
+| Email Services                | 8 hours    |                |                   |            | Y/N  |
+| Monitoring & Alerting         | 4 hours    |                |                   |            | Y/N  |
 
 4. If any service exceeds RTO, document root cause and corrective action
 
@@ -443,25 +443,25 @@ The following limitations apply to protect production services:
 
 **Procedure:**
 
-1. Insert test record with known timestamp into production database: ___________
-2. Simulate failure at known time: ___________
+1. Insert test record with known timestamp into production database: ****\_\_\_****
+2. Simulate failure at known time: ****\_\_\_****
 3. Execute recovery from backup/replica
 4. Query recovered database for test record
-5. Identify most recent transaction in recovered database: ___________
-6. Calculate RPO gap: ___________
+5. Identify most recent transaction in recovered database: ****\_\_\_****
+6. Calculate RPO gap: ****\_\_\_****
 7. RPO target (1 hour) met: Yes / No
 
 ### 9.3 Actual vs. Documented Objectives
 
 After each test, complete the following comparison:
 
-| Objective | Documented Target | Actual Result | Variance | Acceptable? | Action Required |
-|-----------|-------------------|---------------|----------|-------------|-----------------|
-| Platform RTO | 4 hours | | | Y/N | |
-| Database RTO | 1 hour | | | Y/N | |
-| Database RPO | 15 minutes | | | Y/N | |
-| File Storage RPO | 1 hour | | | Y/N | |
-| Auth System RTO | 2 hours | | | Y/N | |
+| Objective        | Documented Target | Actual Result | Variance | Acceptable? | Action Required |
+| ---------------- | ----------------- | ------------- | -------- | ----------- | --------------- |
+| Platform RTO     | 4 hours           |               |          | Y/N         |                 |
+| Database RTO     | 1 hour            |               |          | Y/N         |                 |
+| Database RPO     | 15 minutes        |               |          | Y/N         |                 |
+| File Storage RPO | 1 hour            |               |          | Y/N         |                 |
+| Auth System RTO  | 2 hours           |               |          | Y/N         |                 |
 
 If actual results exceed documented targets by >20%, escalate to CEO and initiate BCP update.
 
@@ -520,12 +520,12 @@ CEO/Incident Commander: _________________ Date: _________
 
 ### 10.2 Findings Classification
 
-| Classification | Definition | Response Timeframe |
-|---------------|------------|-------------------|
-| Critical | RTO/RPO not achieved; recovery procedure failed | Corrective action within 5 business days |
-| High | Significant gap in procedures; workaround required | Corrective action within 15 business days |
-| Medium | Minor procedural gap; did not impact recovery | Corrective action within 30 business days |
-| Low | Observation or improvement suggestion | Address in next BCP review cycle |
+| Classification | Definition                                         | Response Timeframe                        |
+| -------------- | -------------------------------------------------- | ----------------------------------------- |
+| Critical       | RTO/RPO not achieved; recovery procedure failed    | Corrective action within 5 business days  |
+| High           | Significant gap in procedures; workaround required | Corrective action within 15 business days |
+| Medium         | Minor procedural gap; did not impact recovery      | Corrective action within 30 business days |
+| Low            | Observation or improvement suggestion              | Address in next BCP review cycle          |
 
 ### 10.3 Corrective Action Tracking
 
@@ -547,15 +547,15 @@ All findings are tracked in the Halogate platform's compliance module. Each corr
 
 The Business Continuity Plan (GOV-022) and this SOP must be reviewed and updated when any of the following triggers occur:
 
-| Trigger | Update Scope | Responsible | Timeline |
-|---------|-------------|-------------|----------|
-| After every BCP test | Procedures, recovery times, contact lists | Test Lead | Within 10 business days of test |
-| After organizational changes | Roles, responsibilities, contact information | CEO | Within 5 business days of change |
-| After infrastructure changes | Dependencies, recovery procedures, architecture | CTO | Before change goes live |
-| After security incidents | Relevant scenario procedures, detection methods | Incident Commander | Within 10 business days of incident closure |
-| After adding new critical services | BIA, recovery objectives, test scenarios | CTO | Before service goes live |
-| After vendor changes | Dependencies, SLAs, contact information | CEO | Within 5 business days of change |
-| Annual review | Full document review | CEO | January of each year |
+| Trigger                            | Update Scope                                    | Responsible        | Timeline                                    |
+| ---------------------------------- | ----------------------------------------------- | ------------------ | ------------------------------------------- |
+| After every BCP test               | Procedures, recovery times, contact lists       | Test Lead          | Within 10 business days of test             |
+| After organizational changes       | Roles, responsibilities, contact information    | CEO                | Within 5 business days of change            |
+| After infrastructure changes       | Dependencies, recovery procedures, architecture | CTO                | Before change goes live                     |
+| After security incidents           | Relevant scenario procedures, detection methods | Incident Commander | Within 10 business days of incident closure |
+| After adding new critical services | BIA, recovery objectives, test scenarios        | CTO                | Before service goes live                    |
+| After vendor changes               | Dependencies, SLAs, contact information         | CEO                | Within 5 business days of change            |
+| Annual review                      | Full document review                            | CEO                | January of each year                        |
 
 ---
 
@@ -567,11 +567,11 @@ Given Halogate's 3-person team structure, key person dependency testing validate
 
 ### 12.2 Test Rotation
 
-| Quarter | Unavailable Member | Remaining Team | Focus Areas |
-|---------|-------------------|----------------|-------------|
-| Q2 (June) | CEO/Founder/DPO | CTO + Engineer | Security decisions, customer escalations, regulatory contact, DPO duties |
-| Q3 (September) | CTO | CEO + Engineer | Infrastructure management, deployment, database administration |
-| Q4 (December) | Engineer | CEO + CTO | Feature development, monitoring, operational tasks |
+| Quarter        | Unavailable Member | Remaining Team | Focus Areas                                                              |
+| -------------- | ------------------ | -------------- | ------------------------------------------------------------------------ |
+| Q2 (June)      | CEO/Founder/DPO    | CTO + Engineer | Security decisions, customer escalations, regulatory contact, DPO duties |
+| Q3 (September) | CTO                | CEO + Engineer | Infrastructure management, deployment, database administration           |
+| Q4 (December)  | Engineer           | CEO + CTO      | Feature development, monitoring, operational tasks                       |
 
 ### 12.3 Test Procedure
 
@@ -580,6 +580,7 @@ Given Halogate's 3-person team structure, key person dependency testing validate
 3. [ ] Remaining team members must execute the following tasks:
 
 **If CEO is unavailable:**
+
 - [ ] CTO can access and interpret BCP documentation
 - [ ] CTO can draft customer communication
 - [ ] CTO can identify regulatory notification requirements
@@ -587,6 +588,7 @@ Given Halogate's 3-person team structure, key person dependency testing validate
 - [ ] Team can access all necessary credentials via AWS Secrets Manager
 
 **If CTO is unavailable:**
+
 - [ ] CEO or Engineer can deploy application from Git repository
 - [ ] CEO or Engineer can execute database backup restoration
 - [ ] CEO or Engineer can access AWS console and manage infrastructure
@@ -594,6 +596,7 @@ Given Halogate's 3-person team structure, key person dependency testing validate
 - [ ] Documented runbooks are sufficient for critical operations
 
 **If Engineer is unavailable:**
+
 - [ ] CEO or CTO can monitor system health dashboards
 - [ ] CEO or CTO can execute basic troubleshooting procedures
 - [ ] CEO or CTO can escalate to pre-identified contractor if needed
@@ -616,16 +619,16 @@ Given Halogate's 3-person team structure, key person dependency testing validate
 
 1. [ ] Verify secondary region (e.g., us-west-2 if primary is us-east-1) is provisioned
 2. [ ] Confirm cross-region replication is active and current:
-   - [ ] PostgreSQL replica lag: ___________ (target: < 15 minutes)
-   - [ ] S3 cross-region replication status: ___________
-   - [ ] KMS multi-region key status: ___________
+   - [ ] PostgreSQL replica lag: ****\_\_\_**** (target: < 15 minutes)
+   - [ ] S3 cross-region replication status: ****\_\_\_****
+   - [ ] KMS multi-region key status: ****\_\_\_****
 3. [ ] Execute region failover procedure:
    - [ ] Deploy application stack in secondary region
    - [ ] Switch database connections to secondary region replica
    - [ ] Update Route 53 / DNS to secondary region endpoints
    - [ ] Verify CloudFront distribution update
 4. [ ] Validate all services operational in secondary region
-5. [ ] Record failover time: ___________
+5. [ ] Record failover time: ****\_\_\_****
 6. [ ] Execute failback procedure
 7. [ ] Verify data consistency between regions post-failback
 
@@ -634,13 +637,13 @@ Given Halogate's 3-person team structure, key person dependency testing validate
 **Frequency:** Quarterly
 **Lead:** CTO
 
-| Verification | Method | Expected Result | Actual Result | Pass/Fail |
-|-------------|--------|-----------------|---------------|-----------|
-| Database replication lag | Query replica status | < 15 minutes | | |
-| S3 replication status | AWS console / CLI check | All objects replicated | | |
-| KMS key availability | Attempt encrypt/decrypt in secondary region | Successful | | |
-| Backup accessibility | List and verify backups in secondary region | All backups accessible | | |
-| Configuration parity | Compare environment configs between regions | Identical (except region-specific) | | |
+| Verification             | Method                                      | Expected Result                    | Actual Result | Pass/Fail |
+| ------------------------ | ------------------------------------------- | ---------------------------------- | ------------- | --------- |
+| Database replication lag | Query replica status                        | < 15 minutes                       |               |           |
+| S3 replication status    | AWS console / CLI check                     | All objects replicated             |               |           |
+| KMS key availability     | Attempt encrypt/decrypt in secondary region | Successful                         |               |           |
+| Backup accessibility     | List and verify backups in secondary region | All backups accessible             |               |           |
+| Configuration parity     | Compare environment configs between regions | Identical (except region-specific) |               |           |
 
 ---
 
@@ -656,10 +659,10 @@ Given Halogate's 3-person team structure, key person dependency testing validate
 2. [ ] Record response time for each team member:
 
 | Team Member | Alert Sent | Response Received | Response Time | Within Target (15 min)? |
-|-------------|-----------|-------------------|---------------|------------------------|
-| CEO/Founder | | | | Y/N |
-| CTO | | | | Y/N |
-| Engineer | | | | Y/N |
+| ----------- | ---------- | ----------------- | ------------- | ----------------------- |
+| CEO/Founder |            |                   |               | Y/N                     |
+| CTO         |            |                   |               | Y/N                     |
+| Engineer    |            |                   |               | Y/N                     |
 
 3. [ ] If primary channel fails, test backup channel (phone/SMS)
 4. [ ] Record backup channel response times
@@ -681,7 +684,7 @@ Given Halogate's 3-person team structure, key person dependency testing validate
    - [ ] Email service (SES/Resend) operational
    - [ ] Template includes: what happened, impact, actions taken, next update time
 4. [ ] Verify notification can reach customers via at least two channels
-5. [ ] Record total time to draft and prepare notifications: ___________
+5. [ ] Record total time to draft and prepare notifications: ****\_\_\_****
 
 ### 14.3 Regulatory Notification Process Test
 
@@ -702,7 +705,7 @@ Given Halogate's 3-person team structure, key person dependency testing validate
    - [ ] DPO contact details
 3. [ ] Verify notification can be submitted within 72 hours of confirmed breach
 4. [ ] Confirm DPO (CEO/Founder) is available and aware of notification obligations
-5. [ ] Record time to prepare draft notification: ___________
+5. [ ] Record time to prepare draft notification: ****\_\_\_****
 
 ---
 
@@ -710,15 +713,15 @@ Given Halogate's 3-person team structure, key person dependency testing validate
 
 ### 15.1 Key Performance Indicators
 
-| Metric | Target | Measurement Frequency | Data Source |
-|--------|--------|-----------------------|-------------|
-| Tests completed on schedule | 100% | Quarterly | Test calendar vs. actual |
-| Findings resolved within SLA | 100% | Monthly | Corrective action tracker |
-| RTO achievement rate | 100% | Per test | Test reports |
-| RPO achievement rate | 100% | Per test | Test reports |
-| Communication response time | < 15 minutes | Per test | Communication test logs |
-| BCP document currency | Updated within triggers | Continuous | Document version history |
-| Key person coverage | All roles coverable | Annually | Key person test results |
+| Metric                       | Target                  | Measurement Frequency | Data Source               |
+| ---------------------------- | ----------------------- | --------------------- | ------------------------- |
+| Tests completed on schedule  | 100%                    | Quarterly             | Test calendar vs. actual  |
+| Findings resolved within SLA | 100%                    | Monthly               | Corrective action tracker |
+| RTO achievement rate         | 100%                    | Per test              | Test reports              |
+| RPO achievement rate         | 100%                    | Per test              | Test reports              |
+| Communication response time  | < 15 minutes            | Per test              | Communication test logs   |
+| BCP document currency        | Updated within triggers | Continuous            | Document version history  |
+| Key person coverage          | All roles coverable     | Annually              | Key person test results   |
 
 ### 15.2 Quarterly Reporting
 
@@ -733,6 +736,7 @@ The CEO reviews the following quarterly metrics:
 ### 15.3 Annual Summary Report
 
 An annual BCDR testing summary is prepared for:
+
 - Internal management review
 - SOC 2 audit evidence package
 - ISO 27001 certification evidence
@@ -746,13 +750,13 @@ An annual BCDR testing summary is prepared for:
 
 The Halogate platform's BCDR module supports the following testing activities:
 
-| Feature | Purpose | Usage |
-|---------|---------|-------|
-| Test Scheduling | Calendar management for all BCP tests | Schedule, track, and remind |
-| Evidence Collection | Automated capture of test artifacts | Upload test reports, screenshots, logs |
-| Findings Tracker | Corrective action management | Log, assign, and track findings to closure |
-| Metrics Dashboard | KPI visualization | Real-time view of testing compliance |
-| Document Management | BCP version control | Track updates, approvals, and review history |
+| Feature             | Purpose                               | Usage                                        |
+| ------------------- | ------------------------------------- | -------------------------------------------- |
+| Test Scheduling     | Calendar management for all BCP tests | Schedule, track, and remind                  |
+| Evidence Collection | Automated capture of test artifacts   | Upload test reports, screenshots, logs       |
+| Findings Tracker    | Corrective action management          | Log, assign, and track findings to closure   |
+| Metrics Dashboard   | KPI visualization                     | Real-time view of testing compliance         |
+| Document Management | BCP version control                   | Track updates, approvals, and review history |
 
 ### 16.2 Evidence Collection
 
@@ -789,33 +793,33 @@ All test evidence is organized for audit consumption:
 
 ## 17. Responsibilities
 
-| Role | Responsibilities |
-|------|------------------|
+| Role                            | Responsibilities                                                                                                                                              |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | CEO/Founder (Geoffrey Madu Jr.) | Authorize full interruption tests, approve BCP updates, review quarterly metrics, serve as Incident Commander during exercises, facilitate tabletop exercises |
-| CTO | Lead functional tests (backup, failover, DR site), maintain test infrastructure, execute recovery procedures, document technical findings |
-| Engineer | Support functional tests, execute backup restoration tests, maintain test data, update runbooks based on test findings |
+| CTO                             | Lead functional tests (backup, failover, DR site), maintain test infrastructure, execute recovery procedures, document technical findings                     |
+| Engineer                        | Support functional tests, execute backup restoration tests, maintain test data, update runbooks based on test findings                                        |
 
 ---
 
 ## 18. Related Documents
 
-| Document | Reference |
-|----------|-----------|
-| Business Continuity Policy | POL-008 |
-| Business Continuity Plan | GOV-022 |
-| ICT Continuity Plan | GOV-023 |
-| Post-Incident Review Process | GOV-026 |
-| Authority Contact Register | GOV-029 |
-| Data Backup & Recovery SOP | BACKUP-SOP-015 |
-| Incident Response Plan | Operational SOP |
+| Document                     | Reference       |
+| ---------------------------- | --------------- |
+| Business Continuity Policy   | POL-008         |
+| Business Continuity Plan     | GOV-022         |
+| ICT Continuity Plan          | GOV-023         |
+| Post-Incident Review Process | GOV-026         |
+| Authority Contact Register   | GOV-029         |
+| Data Backup & Recovery SOP   | BACKUP-SOP-015  |
+| Incident Response Plan       | Operational SOP |
 
 ---
 
 ## Document Control
 
-| Version | Date | Author | Changes |
-|---------|------|--------|---------|
-| 1.0 | February 22, 2026 | Geoffrey Madu Jr. | Initial release |
+| Version | Date              | Author            | Changes         |
+| ------- | ----------------- | ----------------- | --------------- |
+| 1.0     | February 22, 2026 | Geoffrey Madu Jr. | Initial release |
 
 **Next Review Date:** February 2027
 **Document Classification:** Internal - Confidential

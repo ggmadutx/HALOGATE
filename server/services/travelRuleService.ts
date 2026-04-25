@@ -1,76 +1,134 @@
 import crypto from "crypto";
 import { db } from "../db";
-import { travelRuleSessions, type InsertTravelRuleSession, type TravelRuleSession } from "@shared/schema";
+import {
+  travelRuleSessions,
+  type InsertTravelRuleSession,
+  type TravelRuleSession,
+} from "@shared/schema";
 import { eq, and } from "drizzle-orm";
 
-const SAMPLE_VASPS: Record<string, {
-  id: string;
-  name: string;
-  lei: string;
-  country: string;
-  protocols: string[];
-  status: string;
-  jurisdiction: string;
-  trustScore: number;
-}> = {
-  "vasp-1": { id: "vasp-1", name: "Coinbase Custody", lei: "549300TXWQZ6Y4MKSP55", country: "US", protocols: ["TRISA", "Notabene"], status: "verified", jurisdiction: "FinCEN", trustScore: 98 },
-  "vasp-2": { id: "vasp-2", name: "Kraken Financial", lei: "549300QQWH6YGPHFWM81", country: "US", protocols: ["Notabene", "Sygna"], status: "verified", jurisdiction: "FinCEN", trustScore: 96 },
-  "vasp-3": { id: "vasp-3", name: "Gemini Trust", lei: "549300YQDE3WVTLXGM22", country: "US", protocols: ["TRISA", "OpenVASP"], status: "verified", jurisdiction: "NYDFS", trustScore: 97 },
-  "vasp-4": { id: "vasp-4", name: "BitGo Trust", lei: "549300ZPFR8KTQEEGW44", country: "US", protocols: ["OpenVASP", "TRISA"], status: "verified", jurisdiction: "SDNY", trustScore: 95 },
-  "vasp-5": { id: "vasp-5", name: "Bitstamp EU", lei: "549300EUSTAMP12345", country: "LU", protocols: ["TRISA", "Sygna"], status: "verified", jurisdiction: "CSSF", trustScore: 94 },
+const SAMPLE_VASPS: Record<
+  string,
+  {
+    id: string;
+    name: string;
+    lei: string;
+    country: string;
+    protocols: string[];
+    status: string;
+    jurisdiction: string;
+    trustScore: number;
+  }
+> = {
+  "vasp-1": {
+    id: "vasp-1",
+    name: "Coinbase Custody",
+    lei: "549300TXWQZ6Y4MKSP55",
+    country: "US",
+    protocols: ["TRISA", "Notabene"],
+    status: "verified",
+    jurisdiction: "FinCEN",
+    trustScore: 98,
+  },
+  "vasp-2": {
+    id: "vasp-2",
+    name: "Kraken Financial",
+    lei: "549300QQWH6YGPHFWM81",
+    country: "US",
+    protocols: ["Notabene", "Sygna"],
+    status: "verified",
+    jurisdiction: "FinCEN",
+    trustScore: 96,
+  },
+  "vasp-3": {
+    id: "vasp-3",
+    name: "Gemini Trust",
+    lei: "549300YQDE3WVTLXGM22",
+    country: "US",
+    protocols: ["TRISA", "OpenVASP"],
+    status: "verified",
+    jurisdiction: "NYDFS",
+    trustScore: 97,
+  },
+  "vasp-4": {
+    id: "vasp-4",
+    name: "BitGo Trust",
+    lei: "549300ZPFR8KTQEEGW44",
+    country: "US",
+    protocols: ["OpenVASP", "TRISA"],
+    status: "verified",
+    jurisdiction: "SDNY",
+    trustScore: 95,
+  },
+  "vasp-5": {
+    id: "vasp-5",
+    name: "Bitstamp EU",
+    lei: "549300EUSTAMP12345",
+    country: "LU",
+    protocols: ["TRISA", "Sygna"],
+    status: "verified",
+    jurisdiction: "CSSF",
+    trustScore: 94,
+  },
 };
 
-const PROTOCOL_DETAILS: Record<string, {
-  name: string;
-  version: string;
-  endpoint: string;
-  encryption: string;
-  signatureAlgorithm: string;
-  keyExchange: string;
-  network?: string;
-  certificateAuthority?: string;
-  registry?: string;
-}> = {
-  TRISA: { 
-    name: "TRISA", 
-    version: "1.0.0", 
-    endpoint: "trisa.io", 
-    encryption: "AES-256-GCM", 
-    signatureAlgorithm: "ECDSA-secp256k1", 
-    certificateAuthority: "TRISA Directory Service", 
-    keyExchange: "ECDH-P256" 
+const PROTOCOL_DETAILS: Record<
+  string,
+  {
+    name: string;
+    version: string;
+    endpoint: string;
+    encryption: string;
+    signatureAlgorithm: string;
+    keyExchange: string;
+    network?: string;
+    certificateAuthority?: string;
+    registry?: string;
+  }
+> = {
+  TRISA: {
+    name: "TRISA",
+    version: "1.0.0",
+    endpoint: "trisa.io",
+    encryption: "AES-256-GCM",
+    signatureAlgorithm: "ECDSA-secp256k1",
+    certificateAuthority: "TRISA Directory Service",
+    keyExchange: "ECDH-P256",
   },
-  Notabene: { 
-    name: "Notabene", 
-    version: "2.1.0", 
-    endpoint: "notabene.id", 
-    encryption: "AES-256-CBC", 
-    signatureAlgorithm: "RSA-SHA256", 
-    network: "Notabene Network", 
-    keyExchange: "RSA-OAEP" 
+  Notabene: {
+    name: "Notabene",
+    version: "2.1.0",
+    endpoint: "notabene.id",
+    encryption: "AES-256-CBC",
+    signatureAlgorithm: "RSA-SHA256",
+    network: "Notabene Network",
+    keyExchange: "RSA-OAEP",
   },
-  Sygna: { 
-    name: "Sygna Bridge", 
-    version: "3.0.0", 
-    endpoint: "sygna.io", 
-    encryption: "ChaCha20-Poly1305", 
-    signatureAlgorithm: "EdDSA", 
-    network: "Sygna Bridge Network", 
-    keyExchange: "X25519" 
+  Sygna: {
+    name: "Sygna Bridge",
+    version: "3.0.0",
+    endpoint: "sygna.io",
+    encryption: "ChaCha20-Poly1305",
+    signatureAlgorithm: "EdDSA",
+    network: "Sygna Bridge Network",
+    keyExchange: "X25519",
   },
-  OpenVASP: { 
-    name: "OpenVASP", 
-    version: "2.0.0", 
-    endpoint: "openvasp.org", 
-    encryption: "AES-256-GCM", 
-    signatureAlgorithm: "ECDSA-secp256k1", 
-    registry: "OpenVASP Index", 
-    keyExchange: "ECDH-secp256k1" 
+  OpenVASP: {
+    name: "OpenVASP",
+    version: "2.0.0",
+    endpoint: "openvasp.org",
+    encryption: "AES-256-GCM",
+    signatureAlgorithm: "ECDSA-secp256k1",
+    registry: "OpenVASP Index",
+    keyExchange: "ECDH-secp256k1",
   },
 };
 
 function generateHash(length: number = 64): string {
-  return crypto.randomBytes(Math.ceil(length / 2)).toString("hex").slice(0, length);
+  return crypto
+    .randomBytes(Math.ceil(length / 2))
+    .toString("hex")
+    .slice(0, length);
 }
 
 function generateSignature(): string {
@@ -82,10 +140,16 @@ function generateSessionId(): string {
 }
 
 function addAuditEntry(
-  existingTrail: Array<{ timestamp: string; action: string; actor: string; details?: string; hash?: string }>,
+  existingTrail: Array<{
+    timestamp: string;
+    action: string;
+    actor: string;
+    details?: string;
+    hash?: string;
+  }>,
   action: string,
   actor: string,
-  details?: string
+  details?: string,
 ): Array<{ timestamp: string; action: string; actor: string; details?: string; hash?: string }> {
   return [
     ...existingTrail,
@@ -135,10 +199,15 @@ export const travelRuleService = {
     amount: number,
     asset: string,
     orgProfileId?: string | null,
-    counterpartyVaspId?: string
+    counterpartyVaspId?: string,
   ): Promise<{ sessionId: string; session: TravelRuleSession }> {
     const sessionId = generateSessionId();
-    const auditTrail = addAuditEntry([], "SESSION_CREATED", "originator_vasp", `Amount: ${amount} ${asset}`);
+    const auditTrail = addAuditEntry(
+      [],
+      "SESSION_CREATED",
+      "originator_vasp",
+      `Amount: ${amount} ${asset}`,
+    );
 
     const session: InsertTravelRuleSession = {
       id: sessionId,
@@ -156,9 +225,13 @@ export const travelRuleService = {
     return { sessionId, session: created };
   },
 
-  async discoverVASP(sessionId: string, vaspId: string, orgProfileId: string): Promise<{
+  async discoverVASP(
+    sessionId: string,
+    vaspId: string,
+    orgProfileId: string,
+  ): Promise<{
     session: TravelRuleSession;
-    vaspRecord: typeof SAMPLE_VASPS[keyof typeof SAMPLE_VASPS] & {
+    vaspRecord: (typeof SAMPLE_VASPS)[keyof typeof SAMPLE_VASPS] & {
       publicKey: string;
       endpoint: string;
       certificateFingerprint: string;
@@ -173,12 +246,15 @@ export const travelRuleService = {
       lastVerification: string;
     };
   }> {
-    const [session] = await db.select().from(travelRuleSessions).where(
-      and(
-        eq(travelRuleSessions.id, sessionId),
-        eq(travelRuleSessions.orgProfileId, orgProfileId)
-      )
-    );
+    const [session] = await db
+      .select()
+      .from(travelRuleSessions)
+      .where(
+        and(
+          eq(travelRuleSessions.id, sessionId),
+          eq(travelRuleSessions.orgProfileId, orgProfileId),
+        ),
+      );
     if (!session) throw new Error("Session not found or access denied");
 
     const vasp = SAMPLE_VASPS[vaspId];
@@ -187,7 +263,7 @@ export const travelRuleService = {
     const vaspRecord = {
       ...vasp,
       publicKey: `0x04${generateHash(128)}`,
-      endpoint: `https://api.${vasp.name.toLowerCase().replace(/\s+/g, '-')}.io/travel-rule`,
+      endpoint: `https://api.${vasp.name.toLowerCase().replace(/\s+/g, "-")}.io/travel-rule`,
       certificateFingerprint: generateHash(40),
       complianceRating: "A+",
       lastAuditDate: "2025-11-15",
@@ -203,7 +279,9 @@ export const travelRuleService = {
 
     const discoveryResult = {
       queryId: `DIR-${Date.now()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`,
-      directoryService: session.selectedProtocol ? `${session.selectedProtocol} Directory Service` : "Global VASP Directory",
+      directoryService: session.selectedProtocol
+        ? `${session.selectedProtocol} Directory Service`
+        : "Global VASP Directory",
       queryTimestamp: new Date().toISOString(),
       responseLatency: "142ms",
       vaspRecord,
@@ -214,7 +292,7 @@ export const travelRuleService = {
       session.auditTrail || [],
       "VASP_DISCOVERED",
       "directory_service",
-      `Discovered ${vasp.name} (LEI: ${vasp.lei})`
+      `Discovered ${vasp.name} (LEI: ${vasp.lei})`,
     );
 
     const [updated] = await db
@@ -226,18 +304,24 @@ export const travelRuleService = {
         auditTrail,
         updatedAt: new Date(),
       })
-      .where(and(
-        eq(travelRuleSessions.id, sessionId),
-        eq(travelRuleSessions.orgProfileId, orgProfileId)
-      ))
+      .where(
+        and(
+          eq(travelRuleSessions.id, sessionId),
+          eq(travelRuleSessions.orgProfileId, orgProfileId),
+        ),
+      )
       .returning();
 
     return { session: updated, vaspRecord, verification };
   },
 
-  async selectProtocol(sessionId: string, protocol: string, orgProfileId: string): Promise<{
+  async selectProtocol(
+    sessionId: string,
+    protocol: string,
+    orgProfileId: string,
+  ): Promise<{
     session: TravelRuleSession;
-    protocolDetails: typeof PROTOCOL_DETAILS[keyof typeof PROTOCOL_DETAILS] & {
+    protocolDetails: (typeof PROTOCOL_DETAILS)[keyof typeof PROTOCOL_DETAILS] & {
       selectedAt: string;
       connectionStatus: string;
       secureChannelCapabilities: {
@@ -249,12 +333,15 @@ export const travelRuleService = {
     };
     supportedProtocols: string[];
   }> {
-    const [session] = await db.select().from(travelRuleSessions).where(
-      and(
-        eq(travelRuleSessions.id, sessionId),
-        eq(travelRuleSessions.orgProfileId, orgProfileId)
-      )
-    );
+    const [session] = await db
+      .select()
+      .from(travelRuleSessions)
+      .where(
+        and(
+          eq(travelRuleSessions.id, sessionId),
+          eq(travelRuleSessions.orgProfileId, orgProfileId),
+        ),
+      );
     if (!session) throw new Error("Session not found or access denied");
 
     const protocolInfo = PROTOCOL_DETAILS[protocol];
@@ -279,7 +366,7 @@ export const travelRuleService = {
       session.auditTrail || [],
       "PROTOCOL_SELECTED",
       "system",
-      `Selected ${protocol} (v${protocolInfo.version})`
+      `Selected ${protocol} (v${protocolInfo.version})`,
     );
 
     const [updated] = await db
@@ -291,16 +378,21 @@ export const travelRuleService = {
         auditTrail,
         updatedAt: new Date(),
       })
-      .where(and(
-        eq(travelRuleSessions.id, sessionId),
-        eq(travelRuleSessions.orgProfileId, orgProfileId)
-      ))
+      .where(
+        and(
+          eq(travelRuleSessions.id, sessionId),
+          eq(travelRuleSessions.orgProfileId, orgProfileId),
+        ),
+      )
       .returning();
 
     return { session: updated, protocolDetails, supportedProtocols };
   },
 
-  async generateIVMS101Message(sessionId: string, orgProfileId: string): Promise<{
+  async generateIVMS101Message(
+    sessionId: string,
+    orgProfileId: string,
+  ): Promise<{
     session: TravelRuleSession;
     ivms101Message: Record<string, any>;
     messageStats: {
@@ -311,12 +403,15 @@ export const travelRuleService = {
       validationStatus: string;
     };
   }> {
-    const [session] = await db.select().from(travelRuleSessions).where(
-      and(
-        eq(travelRuleSessions.id, sessionId),
-        eq(travelRuleSessions.orgProfileId, orgProfileId)
-      )
-    );
+    const [session] = await db
+      .select()
+      .from(travelRuleSessions)
+      .where(
+        and(
+          eq(travelRuleSessions.id, sessionId),
+          eq(travelRuleSessions.orgProfileId, orgProfileId),
+        ),
+      );
     if (!session) throw new Error("Session not found or access denied");
 
     const originator = session.originatorData;
@@ -337,71 +432,87 @@ export const travelRuleService = {
       messageVersion: "IVMS101.2023.1",
       createdAt: new Date().toISOString(),
       originator: {
-        originatorPersons: [{
-          naturalPerson: {
-            name: {
-              nameIdentifier: [{
-                primaryIdentifier: secondaryName || "Unknown",
-                secondaryIdentifier: primaryName || "Unknown",
-                nameIdentifierType: "LEGL",
-              }],
+        originatorPersons: [
+          {
+            naturalPerson: {
+              name: {
+                nameIdentifier: [
+                  {
+                    primaryIdentifier: secondaryName || "Unknown",
+                    secondaryIdentifier: primaryName || "Unknown",
+                    nameIdentifierType: "LEGL",
+                  },
+                ],
+              },
+              geographicAddress: [
+                {
+                  addressType: "HOME",
+                  streetName: originator.address?.streetName || "123 Blockchain Avenue",
+                  buildingNumber: originator.address?.buildingNumber || "Suite 100",
+                  townName: originator.address?.townName || "San Francisco",
+                  countrySubDivision: originator.address?.countrySubDivision || "CA",
+                  postCode: originator.address?.postCode || "94102",
+                  country: originator.country,
+                },
+              ],
+              nationalIdentification: {
+                nationalIdentifier: originator.nationalId || "UNAVAILABLE",
+                nationalIdentifierType: "TXID",
+                countryOfIssue: originator.country,
+                registrationAuthority: originator.country === "US" ? "IRS" : "TAX_AUTHORITY",
+              },
+              dateAndPlaceOfBirth: {
+                dateOfBirth: originator.dateOfBirth || "1985-03-15",
+                placeOfBirth:
+                  originator.placeOfBirth ||
+                  `${originator.address?.townName || "New York"}, ${originator.country}`,
+              },
+              customerIdentification: `CID-${crypto.randomBytes(5).toString("hex").toUpperCase()}`,
             },
-            geographicAddress: [{
-              addressType: "HOME",
-              streetName: originator.address?.streetName || "123 Blockchain Avenue",
-              buildingNumber: originator.address?.buildingNumber || "Suite 100",
-              townName: originator.address?.townName || "San Francisco",
-              countrySubDivision: originator.address?.countrySubDivision || "CA",
-              postCode: originator.address?.postCode || "94102",
-              country: originator.country,
-            }],
-            nationalIdentification: {
-              nationalIdentifier: originator.nationalId || "UNAVAILABLE",
-              nationalIdentifierType: "TXID",
-              countryOfIssue: originator.country,
-              registrationAuthority: originator.country === "US" ? "IRS" : "TAX_AUTHORITY",
-            },
-            dateAndPlaceOfBirth: {
-              dateOfBirth: originator.dateOfBirth || "1985-03-15",
-              placeOfBirth: originator.placeOfBirth || `${originator.address?.townName || "New York"}, ${originator.country}`,
-            },
-            customerIdentification: `CID-${crypto.randomBytes(5).toString("hex").toUpperCase()}`,
           },
-        }],
+        ],
         accountNumber: [originator.wallet],
       },
       beneficiary: {
-        beneficiaryPersons: [{
-          naturalPerson: {
-            name: {
-              nameIdentifier: [{
-                primaryIdentifier: beneSecondaryName || "Unknown",
-                secondaryIdentifier: benePrimaryName || "Unknown",
-                nameIdentifierType: "LEGL",
-              }],
+        beneficiaryPersons: [
+          {
+            naturalPerson: {
+              name: {
+                nameIdentifier: [
+                  {
+                    primaryIdentifier: beneSecondaryName || "Unknown",
+                    secondaryIdentifier: benePrimaryName || "Unknown",
+                    nameIdentifierType: "LEGL",
+                  },
+                ],
+              },
+              geographicAddress: [
+                {
+                  addressType: "BIZZ",
+                  streetName: beneficiary.address?.streetName || "456 Crypto Lane",
+                  buildingNumber: beneficiary.address?.buildingNumber || "Floor 5",
+                  townName: beneficiary.address?.townName || "New York",
+                  countrySubDivision: beneficiary.address?.countrySubDivision || "NY",
+                  postCode: beneficiary.address?.postCode || "10001",
+                  country: beneficiary.country,
+                },
+              ],
+              customerIdentification: `CID-${crypto.randomBytes(5).toString("hex").toUpperCase()}`,
             },
-            geographicAddress: [{
-              addressType: "BIZZ",
-              streetName: beneficiary.address?.streetName || "456 Crypto Lane",
-              buildingNumber: beneficiary.address?.buildingNumber || "Floor 5",
-              townName: beneficiary.address?.townName || "New York",
-              countrySubDivision: beneficiary.address?.countrySubDivision || "NY",
-              postCode: beneficiary.address?.postCode || "10001",
-              country: beneficiary.country,
-            }],
-            customerIdentification: `CID-${crypto.randomBytes(5).toString("hex").toUpperCase()}`,
           },
-        }],
+        ],
         accountNumber: [beneficiary.wallet],
       },
       originatingVASP: {
         originatingVASP: {
           legalPerson: {
             name: {
-              nameIdentifier: [{
-                legalPersonName: "Halogate Compliance Platform",
-                legalPersonNameIdentifierType: "LEGL",
-              }],
+              nameIdentifier: [
+                {
+                  legalPersonName: "Halogate Compliance Platform",
+                  legalPersonNameIdentifierType: "LEGL",
+                },
+              ],
             },
             nationalIdentification: {
               nationalIdentifier: "549300HALOGATE12345",
@@ -414,10 +525,12 @@ export const travelRuleService = {
         beneficiaryVASP: {
           legalPerson: {
             name: {
-              nameIdentifier: [{
-                legalPersonName: vasp?.name || "Counterparty VASP",
-                legalPersonNameIdentifierType: "LEGL",
-              }],
+              nameIdentifier: [
+                {
+                  legalPersonName: vasp?.name || "Counterparty VASP",
+                  legalPersonNameIdentifierType: "LEGL",
+                },
+              ],
             },
             nationalIdentification: {
               nationalIdentifier: vasp?.lei || "549300UNKNOWN12345",
@@ -448,7 +561,7 @@ export const travelRuleService = {
       session.auditTrail || [],
       "IVMS101_MESSAGE_GENERATED",
       "message_service",
-      `Message ID: ${messageId}`
+      `Message ID: ${messageId}`,
     );
 
     const [updated] = await db
@@ -459,16 +572,21 @@ export const travelRuleService = {
         auditTrail,
         updatedAt: new Date(),
       })
-      .where(and(
-        eq(travelRuleSessions.id, sessionId),
-        eq(travelRuleSessions.orgProfileId, orgProfileId)
-      ))
+      .where(
+        and(
+          eq(travelRuleSessions.id, sessionId),
+          eq(travelRuleSessions.orgProfileId, orgProfileId),
+        ),
+      )
       .returning();
 
     return { session: updated, ivms101Message, messageStats };
   },
 
-  async sendTravelRuleMessage(sessionId: string, orgProfileId: string): Promise<{
+  async sendTravelRuleMessage(
+    sessionId: string,
+    orgProfileId: string,
+  ): Promise<{
     session: TravelRuleSession;
     transmissionResult: {
       transmissionId: string;
@@ -480,12 +598,15 @@ export const travelRuleService = {
       networkTrace: Array<{ hop: number; node: string; latency: string; status: string }>;
     };
   }> {
-    const [session] = await db.select().from(travelRuleSessions).where(
-      and(
-        eq(travelRuleSessions.id, sessionId),
-        eq(travelRuleSessions.orgProfileId, orgProfileId)
-      )
-    );
+    const [session] = await db
+      .select()
+      .from(travelRuleSessions)
+      .where(
+        and(
+          eq(travelRuleSessions.id, sessionId),
+          eq(travelRuleSessions.orgProfileId, orgProfileId),
+        ),
+      );
     if (!session) throw new Error("Session not found or access denied");
     if (!session.ivms101Message) throw new Error("IVMS101 message not generated");
 
@@ -543,7 +664,7 @@ export const travelRuleService = {
       session.auditTrail || [],
       "MESSAGE_TRANSMITTED",
       "network_gateway",
-      `Transmission ID: ${transmissionId}, Protocol: ${protocol}`
+      `Transmission ID: ${transmissionId}, Protocol: ${protocol}`,
     );
 
     const [updated] = await db
@@ -554,16 +675,21 @@ export const travelRuleService = {
         auditTrail,
         updatedAt: new Date(),
       })
-      .where(and(
-        eq(travelRuleSessions.id, sessionId),
-        eq(travelRuleSessions.orgProfileId, orgProfileId)
-      ))
+      .where(
+        and(
+          eq(travelRuleSessions.id, sessionId),
+          eq(travelRuleSessions.orgProfileId, orgProfileId),
+        ),
+      )
       .returning();
 
     return { session: updated, transmissionResult };
   },
 
-  async confirmReceipt(sessionId: string, orgProfileId: string): Promise<{
+  async confirmReceipt(
+    sessionId: string,
+    orgProfileId: string,
+  ): Promise<{
     session: TravelRuleSession;
     confirmation: {
       confirmationId: string;
@@ -576,12 +702,15 @@ export const travelRuleService = {
       nextSteps: Record<string, any>;
     };
   }> {
-    const [session] = await db.select().from(travelRuleSessions).where(
-      and(
-        eq(travelRuleSessions.id, sessionId),
-        eq(travelRuleSessions.orgProfileId, orgProfileId)
-      )
-    );
+    const [session] = await db
+      .select()
+      .from(travelRuleSessions)
+      .where(
+        and(
+          eq(travelRuleSessions.id, sessionId),
+          eq(travelRuleSessions.orgProfileId, orgProfileId),
+        ),
+      );
     if (!session) throw new Error("Session not found or access denied");
 
     const vasp = session.counterpartyVaspId ? SAMPLE_VASPS[session.counterpartyVaspId] : null;
@@ -643,7 +772,7 @@ export const travelRuleService = {
       session.auditTrail || [],
       "CONFIRMATION_RECEIVED",
       "beneficiary_vasp",
-      `Confirmation ID: ${confirmationId}, Status: ACCEPTED`
+      `Confirmation ID: ${confirmationId}, Status: ACCEPTED`,
     );
 
     const [updated] = await db
@@ -654,26 +783,33 @@ export const travelRuleService = {
         auditTrail,
         updatedAt: new Date(),
       })
-      .where(and(
-        eq(travelRuleSessions.id, sessionId),
-        eq(travelRuleSessions.orgProfileId, orgProfileId)
-      ))
-.returning();
+      .where(
+        and(
+          eq(travelRuleSessions.id, sessionId),
+          eq(travelRuleSessions.orgProfileId, orgProfileId),
+        ),
+      )
+      .returning();
 
     return { session: updated, confirmation };
   },
 
-
-  async generateComplianceProof(sessionId: string, orgProfileId: string): Promise<{
+  async generateComplianceProof(
+    sessionId: string,
+    orgProfileId: string,
+  ): Promise<{
     session: TravelRuleSession;
     complianceProof: Record<string, any>;
   }> {
-    const [session] = await db.select().from(travelRuleSessions).where(
-      and(
-        eq(travelRuleSessions.id, sessionId),
-        eq(travelRuleSessions.orgProfileId, orgProfileId)
-      )
-    );
+    const [session] = await db
+      .select()
+      .from(travelRuleSessions)
+      .where(
+        and(
+          eq(travelRuleSessions.id, sessionId),
+          eq(travelRuleSessions.orgProfileId, orgProfileId),
+        ),
+      );
     if (!session) throw new Error("Session not found or access denied");
 
     const proofId = `PROOF-${Date.now()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
@@ -685,7 +821,7 @@ export const travelRuleService = {
       sessionId,
       generatedAt: new Date().toISOString(),
       transfer: {
-        transferId: `TXN-${sessionId.split('-').pop()?.toUpperCase()}`,
+        transferId: `TXN-${sessionId.split("-").pop()?.toUpperCase()}`,
         amount: parseFloat(session.amount),
         assetType: session.asset,
         originatorWallet: session.originatorData.wallet,
@@ -713,7 +849,8 @@ export const travelRuleService = {
       },
       signatures: {
         originatorVaspSignature: generateSignature(),
-        beneficiaryVaspSignature: (session.confirmationData as any)?.counterpartySignature?.value || generateSignature(),
+        beneficiaryVaspSignature:
+          (session.confirmationData as any)?.counterpartySignature?.value || generateSignature(),
         timestampAuthority: generateSignature(),
       },
       auditTrail: session.auditTrail,
@@ -745,7 +882,7 @@ export const travelRuleService = {
       session.auditTrail || [],
       "COMPLIANCE_PROOF_GENERATED",
       "audit_service",
-      `Proof ID: ${proofId}`
+      `Proof ID: ${proofId}`,
     );
 
     const [updated] = await db
@@ -756,22 +893,27 @@ export const travelRuleService = {
         auditTrail,
         updatedAt: new Date(),
       })
-      .where(and(
-        eq(travelRuleSessions.id, sessionId),
-        eq(travelRuleSessions.orgProfileId, orgProfileId)
-      ))
+      .where(
+        and(
+          eq(travelRuleSessions.id, sessionId),
+          eq(travelRuleSessions.orgProfileId, orgProfileId),
+        ),
+      )
       .returning();
 
     return { session: updated, complianceProof };
   },
 
   async getSession(sessionId: string, orgProfileId: string): Promise<TravelRuleSession | null> {
-    const [session] = await db.select().from(travelRuleSessions).where(
-      and(
-        eq(travelRuleSessions.id, sessionId),
-        eq(travelRuleSessions.orgProfileId, orgProfileId)
-      )
-    );
+    const [session] = await db
+      .select()
+      .from(travelRuleSessions)
+      .where(
+        and(
+          eq(travelRuleSessions.id, sessionId),
+          eq(travelRuleSessions.orgProfileId, orgProfileId),
+        ),
+      );
     return session || null;
   },
 
@@ -786,16 +928,23 @@ export const travelRuleService = {
     }));
   },
 
-  async updateOriginator(sessionId: string, originatorData: OriginatorInfo, orgProfileId: string): Promise<{
+  async updateOriginator(
+    sessionId: string,
+    originatorData: OriginatorInfo,
+    orgProfileId: string,
+  ): Promise<{
     session: TravelRuleSession;
     validationResult: { valid: boolean; completeness: number; missingFields: string[] };
   }> {
-    const [session] = await db.select().from(travelRuleSessions).where(
-      and(
-        eq(travelRuleSessions.id, sessionId),
-        eq(travelRuleSessions.orgProfileId, orgProfileId)
-      )
-    );
+    const [session] = await db
+      .select()
+      .from(travelRuleSessions)
+      .where(
+        and(
+          eq(travelRuleSessions.id, sessionId),
+          eq(travelRuleSessions.orgProfileId, orgProfileId),
+        ),
+      );
     if (!session) throw new Error("Session not found or access denied");
 
     const missingFields: string[] = [];
@@ -805,14 +954,18 @@ export const travelRuleService = {
 
     const requiredFields = ["name", "wallet", "country"];
     const optionalFields = ["address", "nationalId", "dateOfBirth", "placeOfBirth"];
-    const presentOptional = optionalFields.filter(f => (originatorData as any)[f]);
-    const completeness = Math.round(((requiredFields.length - missingFields.length + presentOptional.length) / (requiredFields.length + optionalFields.length)) * 100);
+    const presentOptional = optionalFields.filter((f) => (originatorData as any)[f]);
+    const completeness = Math.round(
+      ((requiredFields.length - missingFields.length + presentOptional.length) /
+        (requiredFields.length + optionalFields.length)) *
+        100,
+    );
 
     const auditTrail = addAuditEntry(
       session.auditTrail || [],
       "ORIGINATOR_DATA_UPDATED",
       "originator_vasp",
-      `Completeness: ${completeness}%`
+      `Completeness: ${completeness}%`,
     );
 
     const [updated] = await db
@@ -822,10 +975,12 @@ export const travelRuleService = {
         auditTrail,
         updatedAt: new Date(),
       })
-      .where(and(
-        eq(travelRuleSessions.id, sessionId),
-        eq(travelRuleSessions.orgProfileId, orgProfileId)
-      ))
+      .where(
+        and(
+          eq(travelRuleSessions.id, sessionId),
+          eq(travelRuleSessions.orgProfileId, orgProfileId),
+        ),
+      )
       .returning();
 
     return {
@@ -838,16 +993,23 @@ export const travelRuleService = {
     };
   },
 
-  async updateBeneficiary(sessionId: string, beneficiaryData: BeneficiaryInfo, orgProfileId: string): Promise<{
+  async updateBeneficiary(
+    sessionId: string,
+    beneficiaryData: BeneficiaryInfo,
+    orgProfileId: string,
+  ): Promise<{
     session: TravelRuleSession;
     validationResult: { valid: boolean; completeness: number; missingFields: string[] };
   }> {
-    const [session] = await db.select().from(travelRuleSessions).where(
-      and(
-        eq(travelRuleSessions.id, sessionId),
-        eq(travelRuleSessions.orgProfileId, orgProfileId)
-      )
-    );
+    const [session] = await db
+      .select()
+      .from(travelRuleSessions)
+      .where(
+        and(
+          eq(travelRuleSessions.id, sessionId),
+          eq(travelRuleSessions.orgProfileId, orgProfileId),
+        ),
+      );
     if (!session) throw new Error("Session not found or access denied");
 
     const missingFields: string[] = [];
@@ -857,14 +1019,18 @@ export const travelRuleService = {
 
     const requiredFields = ["name", "wallet", "country"];
     const optionalFields = ["address"];
-    const presentOptional = optionalFields.filter(f => (beneficiaryData as any)[f]);
-    const completeness = Math.round(((requiredFields.length - missingFields.length + presentOptional.length) / (requiredFields.length + optionalFields.length)) * 100);
+    const presentOptional = optionalFields.filter((f) => (beneficiaryData as any)[f]);
+    const completeness = Math.round(
+      ((requiredFields.length - missingFields.length + presentOptional.length) /
+        (requiredFields.length + optionalFields.length)) *
+        100,
+    );
 
     const auditTrail = addAuditEntry(
       session.auditTrail || [],
       "BENEFICIARY_DATA_UPDATED",
       "originator_vasp",
-      `Completeness: ${completeness}%`
+      `Completeness: ${completeness}%`,
     );
 
     const [updated] = await db
@@ -874,10 +1040,12 @@ export const travelRuleService = {
         auditTrail,
         updatedAt: new Date(),
       })
-      .where(and(
-        eq(travelRuleSessions.id, sessionId),
-        eq(travelRuleSessions.orgProfileId, orgProfileId)
-      ))
+      .where(
+        and(
+          eq(travelRuleSessions.id, sessionId),
+          eq(travelRuleSessions.orgProfileId, orgProfileId),
+        ),
+      )
       .returning();
 
     return {
@@ -890,7 +1058,10 @@ export const travelRuleService = {
     };
   },
 
-  async performProtocolHandshake(sessionId: string, orgProfileId: string): Promise<{
+  async performProtocolHandshake(
+    sessionId: string,
+    orgProfileId: string,
+  ): Promise<{
     session: TravelRuleSession;
     handshakeResult: {
       protocol: string;
@@ -905,8 +1076,18 @@ export const travelRuleService = {
         derivedKeyFingerprint: string;
       };
       certificateExchange: {
-        ourCertificate: { subject: string; issuer: string; validUntil: string; fingerprint: string };
-        theirCertificate: { subject: string; issuer: string; validUntil: string; fingerprint: string };
+        ourCertificate: {
+          subject: string;
+          issuer: string;
+          validUntil: string;
+          fingerprint: string;
+        };
+        theirCertificate: {
+          subject: string;
+          issuer: string;
+          validUntil: string;
+          fingerprint: string;
+        };
         chainValidated: boolean;
         trustAnchor: string;
       };
@@ -927,12 +1108,15 @@ export const travelRuleService = {
       };
     };
   }> {
-    const [session] = await db.select().from(travelRuleSessions).where(
-      and(
-        eq(travelRuleSessions.id, sessionId),
-        eq(travelRuleSessions.orgProfileId, orgProfileId)
-      )
-    );
+    const [session] = await db
+      .select()
+      .from(travelRuleSessions)
+      .where(
+        and(
+          eq(travelRuleSessions.id, sessionId),
+          eq(travelRuleSessions.orgProfileId, orgProfileId),
+        ),
+      );
     if (!session) throw new Error("Session not found or access denied");
 
     const protocol = session.selectedProtocol || "TRISA";
@@ -1008,7 +1192,8 @@ export const travelRuleService = {
           fingerprint: generateHash(40),
         },
         chainValidated: true,
-        trustAnchor: protocolInfo.certificateAuthority || protocolInfo.network || `${protocol} Root CA`,
+        trustAnchor:
+          protocolInfo.certificateAuthority || protocolInfo.network || `${protocol} Root CA`,
       },
       channelParameters: {
         encryption: protocolInfo.encryption,
@@ -1031,7 +1216,7 @@ export const travelRuleService = {
       session.auditTrail || [],
       "PROTOCOL_HANDSHAKE_COMPLETED",
       "encryption_service",
-      `Handshake ID: ${handshakeId}, Protocol: ${protocol}`
+      `Handshake ID: ${handshakeId}, Protocol: ${protocol}`,
     );
 
     const updatedProtocolDetails = {
@@ -1048,16 +1233,21 @@ export const travelRuleService = {
         auditTrail,
         updatedAt: new Date(),
       })
-      .where(and(
-        eq(travelRuleSessions.id, sessionId),
-        eq(travelRuleSessions.orgProfileId, orgProfileId)
-      ))
+      .where(
+        and(
+          eq(travelRuleSessions.id, sessionId),
+          eq(travelRuleSessions.orgProfileId, orgProfileId),
+        ),
+      )
       .returning();
 
     return { session: updated, handshakeResult };
   },
 
-  generateProtocolSpecificMessage(ivms101: Record<string, any>, protocol: string): Record<string, any> {
+  generateProtocolSpecificMessage(
+    ivms101: Record<string, any>,
+    protocol: string,
+  ): Record<string, any> {
     const baseMessage = { ...ivms101 };
 
     switch (protocol) {
@@ -1178,9 +1368,8 @@ export const travelRuleService = {
       }
     }
 
-    const complianceLevel = errors.length === 0 
-      ? (optionalPresent >= 2 ? "FULL" : "STANDARD") 
-      : "INSUFFICIENT";
+    const complianceLevel =
+      errors.length === 0 ? (optionalPresent >= 2 ? "FULL" : "STANDARD") : "INSUFFICIENT";
 
     return {
       valid: errors.length === 0,
@@ -1196,11 +1385,17 @@ export const travelRuleService = {
   },
 
   getProtocolCompatibility(): {
-    matrix: Record<string, Record<string, { compatible: boolean; bridgeRequired: boolean; latency: string }>>;
+    matrix: Record<
+      string,
+      Record<string, { compatible: boolean; bridgeRequired: boolean; latency: string }>
+    >;
     protocols: string[];
   } {
     const protocols = Object.keys(PROTOCOL_DETAILS);
-    const matrix: Record<string, Record<string, { compatible: boolean; bridgeRequired: boolean; latency: string }>> = {};
+    const matrix: Record<
+      string,
+      Record<string, { compatible: boolean; bridgeRequired: boolean; latency: string }>
+    > = {};
 
     for (const p1 of protocols) {
       matrix[p1] = {};
@@ -1208,8 +1403,10 @@ export const travelRuleService = {
         if (p1 === p2) {
           matrix[p1][p2] = { compatible: true, bridgeRequired: false, latency: "< 100ms" };
         } else {
-          const sameEncryption = PROTOCOL_DETAILS[p1].encryption === PROTOCOL_DETAILS[p2].encryption;
-          const sameKeyExchange = PROTOCOL_DETAILS[p1].keyExchange === PROTOCOL_DETAILS[p2].keyExchange;
+          const sameEncryption =
+            PROTOCOL_DETAILS[p1].encryption === PROTOCOL_DETAILS[p2].encryption;
+          const sameKeyExchange =
+            PROTOCOL_DETAILS[p1].keyExchange === PROTOCOL_DETAILS[p2].keyExchange;
           matrix[p1][p2] = {
             compatible: true,
             bridgeRequired: !(sameEncryption && sameKeyExchange),
@@ -1234,12 +1431,13 @@ export const travelRuleService = {
   }> {
     const vasps = Object.values(SAMPLE_VASPS);
     if (!searchQuery) return vasps;
-    
+
     const query = searchQuery.toLowerCase();
-    return vasps.filter(v => 
-      v.name.toLowerCase().includes(query) ||
-      v.lei.toLowerCase().includes(query) ||
-      v.country.toLowerCase().includes(query)
+    return vasps.filter(
+      (v) =>
+        v.name.toLowerCase().includes(query) ||
+        v.lei.toLowerCase().includes(query) ||
+        v.country.toLowerCase().includes(query),
     );
   },
 
@@ -1332,8 +1530,8 @@ export const travelRuleService = {
         compatibility.push({
           source,
           target,
-          status: (source === "TRISA" || target === "TRISA") ? "native" : "bridge",
-          latency: (source === "TRISA" || target === "TRISA") ? "< 500ms" : "1-2s",
+          status: source === "TRISA" || target === "TRISA" ? "native" : "bridge",
+          latency: source === "TRISA" || target === "TRISA" ? "< 500ms" : "1-2s",
           reliability: 99.1,
         });
       }

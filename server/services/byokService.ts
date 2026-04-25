@@ -1,12 +1,12 @@
 /**
  * BYOK (Bring Your Own Key) Service
- * 
+ *
  * Enterprise clients can register their own AWS KMS keys for data sovereignty.
  * Implements the HALOGATE BYOK handshake protocol:
  * 1. Encryption test (data sovereignty check)
  * 2. Decryption test (access persistence check)
  * 3. Signing test (ESMA regulatory compliance)
- * 
+ *
  * Kill Switch: Client can revoke key access instantly by disabling in AWS console.
  */
 
@@ -114,16 +114,12 @@ class BYOKService {
     orgProfileId: string | undefined,
     keyArn: string,
     keyAlias: string | undefined,
-    registeredBy: string
+    registeredBy: string,
   ): Promise<ByokClientKey> {
     // Extract region from ARN
     const arnParts = keyArn.split(":");
     if (arnParts.length < 6 || arnParts[0] !== "arn" || arnParts[2] !== "kms") {
-      throw new ComplianceValidationError(
-        "Invalid KMS Key ARN format",
-        "INVALID_ARN",
-        { keyArn }
-      );
+      throw new ComplianceValidationError("Invalid KMS Key ARN format", "INVALID_ARN", { keyArn });
     }
     const region = arnParts[3];
 
@@ -158,11 +154,7 @@ class BYOKService {
     }
 
     if (!this.kmsClient) {
-      throw new ComplianceValidationError(
-        "KMS client not initialized",
-        "KMS_NOT_INITIALIZED",
-        {}
-      );
+      throw new ComplianceValidationError("KMS client not initialized", "KMS_NOT_INITIALIZED", {});
     }
 
     const testPayload = Buffer.from("HALOGATE_BYOK_HANDSHAKE_TEST");
@@ -187,7 +179,7 @@ class BYOKService {
           KeyId: key.keyArn,
           Plaintext: testPayload,
           EncryptionContext: encryptionContext,
-        })
+        }),
       );
       encryptionTest = {
         passed: true,
@@ -195,7 +187,14 @@ class BYOKService {
       };
       ciphertext = encryptResult.CiphertextBlob;
 
-      await this.logHandshakeEvent(keyId, "ENCRYPT_TEST", "encryption", "success", encryptionTest.latencyMs, performedBy);
+      await this.logHandshakeEvent(
+        keyId,
+        "ENCRYPT_TEST",
+        "encryption",
+        "success",
+        encryptionTest.latencyMs,
+        performedBy,
+      );
     } catch (error: any) {
       encryptionTest = {
         passed: false,
@@ -203,7 +202,16 @@ class BYOKService {
         errorCode: error.name,
         errorMessage: error.message,
       };
-      await this.logHandshakeEvent(keyId, "ENCRYPT_TEST", "encryption", "failure", 0, performedBy, error.name, error.message);
+      await this.logHandshakeEvent(
+        keyId,
+        "ENCRYPT_TEST",
+        "encryption",
+        "failure",
+        0,
+        performedBy,
+        error.name,
+        error.message,
+      );
     }
 
     // Test 2: Decryption (Access Persistence Check)
@@ -214,9 +222,9 @@ class BYOKService {
           new DecryptCommand({
             CiphertextBlob: ciphertext,
             EncryptionContext: encryptionContext,
-          })
+          }),
         );
-        
+
         const decrypted = Buffer.from(decryptResult.Plaintext!);
         if (decrypted.equals(testPayload)) {
           decryptionTest = {
@@ -231,7 +239,14 @@ class BYOKService {
             errorMessage: "Decrypted data does not match original",
           };
         }
-        await this.logHandshakeEvent(keyId, "DECRYPT_TEST", "decryption", decryptionTest.passed ? "success" : "failure", decryptionTest.latencyMs, performedBy);
+        await this.logHandshakeEvent(
+          keyId,
+          "DECRYPT_TEST",
+          "decryption",
+          decryptionTest.passed ? "success" : "failure",
+          decryptionTest.latencyMs,
+          performedBy,
+        );
       } catch (error: any) {
         decryptionTest = {
           passed: false,
@@ -239,7 +254,16 @@ class BYOKService {
           errorCode: error.name,
           errorMessage: error.message,
         };
-        await this.logHandshakeEvent(keyId, "DECRYPT_TEST", "decryption", "failure", 0, performedBy, error.name, error.message);
+        await this.logHandshakeEvent(
+          keyId,
+          "DECRYPT_TEST",
+          "decryption",
+          "failure",
+          0,
+          performedBy,
+          error.name,
+          error.message,
+        );
       }
     }
 
@@ -248,9 +272,9 @@ class BYOKService {
     try {
       // First check key type
       const describeResult = await this.kmsClient.send(
-        new DescribeKeyCommand({ KeyId: key.keyArn })
+        new DescribeKeyCommand({ KeyId: key.keyArn }),
       );
-      
+
       keyInfo = {
         keyId: describeResult.KeyMetadata?.KeyId || "",
         keySpec: describeResult.KeyMetadata?.KeySpec || "",
@@ -268,14 +292,21 @@ class BYOKService {
             Message: testPayload,
             MessageType: "RAW",
             SigningAlgorithm: "RSASSA_PSS_SHA_256",
-          })
+          }),
         );
-        
+
         signingTest = {
           passed: !!signResult.Signature,
           latencyMs: Date.now() - signStart,
         };
-        await this.logHandshakeEvent(keyId, "SIGN_TEST", "signing", "success", signingTest.latencyMs, performedBy);
+        await this.logHandshakeEvent(
+          keyId,
+          "SIGN_TEST",
+          "signing",
+          "success",
+          signingTest.latencyMs,
+          performedBy,
+        );
       } else {
         // Symmetric keys can't sign, but that's okay for envelope encryption
         signingTest = {
@@ -283,7 +314,16 @@ class BYOKService {
           latencyMs: 0,
           errorMessage: "Key is symmetric - signing not required for envelope encryption",
         };
-        await this.logHandshakeEvent(keyId, "SIGN_TEST", "signing", "skipped", 0, performedBy, undefined, "Symmetric key - signing not applicable");
+        await this.logHandshakeEvent(
+          keyId,
+          "SIGN_TEST",
+          "signing",
+          "skipped",
+          0,
+          performedBy,
+          undefined,
+          "Symmetric key - signing not applicable",
+        );
       }
     } catch (error: any) {
       signingTest = {
@@ -292,7 +332,16 @@ class BYOKService {
         errorCode: error.name,
         errorMessage: error.message,
       };
-      await this.logHandshakeEvent(keyId, "SIGN_TEST", "signing", "failure", 0, performedBy, error.name, error.message);
+      await this.logHandshakeEvent(
+        keyId,
+        "SIGN_TEST",
+        "signing",
+        "failure",
+        0,
+        performedBy,
+        error.name,
+        error.message,
+      );
     }
 
     // Determine overall success
@@ -339,13 +388,13 @@ class BYOKService {
       throw new ComplianceValidationError(
         "Key must be verified before activation",
         "KEY_NOT_VERIFIED",
-        { currentStatus: key.status }
+        { currentStatus: key.status },
       );
     }
 
     const updated = await storage.updateByokClientKey(keyId, {
       status: "active",
-      metadata: { ...key.metadata as object, activatedBy, activatedAt: new Date().toISOString() },
+      metadata: { ...(key.metadata as object), activatedBy, activatedAt: new Date().toISOString() },
     });
 
     return updated;
@@ -376,7 +425,7 @@ class BYOKService {
       0,
       revokedBy,
       undefined,
-      reason
+      reason,
     );
 
     return updated;
@@ -389,7 +438,7 @@ class BYOKService {
   async envelopeEncrypt(
     keyId: number,
     plaintext: Buffer,
-    context: Record<string, string>
+    context: Record<string, string>,
   ): Promise<EnvelopeEncryptionResult> {
     const key = await storage.getByokClientKey(keyId);
     if (!key) {
@@ -397,11 +446,9 @@ class BYOKService {
     }
 
     if (key.status !== "active") {
-      throw new ComplianceValidationError(
-        "Key must be active for encryption",
-        "KEY_NOT_ACTIVE",
-        { currentStatus: key.status }
-      );
+      throw new ComplianceValidationError("Key must be active for encryption", "KEY_NOT_ACTIVE", {
+        currentStatus: key.status,
+      });
     }
 
     if (!this.kmsClient) {
@@ -421,7 +468,7 @@ class BYOKService {
         KeyId: key.keyArn,
         KeySpec: "AES_256",
         EncryptionContext: encryptionContext,
-      })
+      }),
     );
 
     const dek = Buffer.from(dataKeyResult.Plaintext!);
@@ -455,7 +502,7 @@ class BYOKService {
     encryptedDek: Buffer,
     iv: Buffer,
     authTag: Buffer,
-    encryptionContext: Record<string, string>
+    encryptionContext: Record<string, string>,
   ): Promise<SecureDecryptionResult> {
     const key = await storage.getByokClientKey(keyId);
     if (!key) {
@@ -463,11 +510,9 @@ class BYOKService {
     }
 
     if (key.status !== "active") {
-      throw new ComplianceValidationError(
-        "Key must be active for decryption",
-        "KEY_NOT_ACTIVE",
-        { currentStatus: key.status }
-      );
+      throw new ComplianceValidationError("Key must be active for decryption", "KEY_NOT_ACTIVE", {
+        currentStatus: key.status,
+      });
     }
 
     if (!this.kmsClient) {
@@ -479,7 +524,7 @@ class BYOKService {
       new DecryptCommand({
         CiphertextBlob: encryptedDek,
         EncryptionContext: encryptionContext,
-      })
+      }),
     );
 
     const dek = Buffer.from(decryptResult.Plaintext!);
@@ -503,7 +548,7 @@ class BYOKService {
   async signDocument(
     keyId: number,
     documentHash: Buffer,
-    signedBy: string
+    signedBy: string,
   ): Promise<{ signature: Buffer; algorithm: string }> {
     const key = await storage.getByokClientKey(keyId);
     if (!key) {
@@ -511,19 +556,15 @@ class BYOKService {
     }
 
     if (key.status !== "active") {
-      throw new ComplianceValidationError(
-        "Key must be active for signing",
-        "KEY_NOT_ACTIVE",
-        { currentStatus: key.status }
-      );
+      throw new ComplianceValidationError("Key must be active for signing", "KEY_NOT_ACTIVE", {
+        currentStatus: key.status,
+      });
     }
 
     if (!key.supportsSigning) {
-      throw new ComplianceValidationError(
-        "Key does not support signing",
-        "SIGNING_NOT_SUPPORTED",
-        { keyType: key.keyType }
-      );
+      throw new ComplianceValidationError("Key does not support signing", "SIGNING_NOT_SUPPORTED", {
+        keyType: key.keyType,
+      });
     }
 
     if (!this.kmsClient) {
@@ -531,24 +572,17 @@ class BYOKService {
     }
 
     const algorithm = "RSASSA_PSS_SHA_256";
-    
+
     const signResult = await this.kmsClient.send(
       new SignCommand({
         KeyId: key.keyArn,
         Message: documentHash,
         MessageType: "DIGEST",
         SigningAlgorithm: algorithm,
-      })
+      }),
     );
 
-    await this.logHandshakeEvent(
-      keyId,
-      "DOCUMENT_SIGNED",
-      "signing",
-      "success",
-      0,
-      signedBy
-    );
+    await this.logHandshakeEvent(keyId, "DOCUMENT_SIGNED", "signing", "success", 0, signedBy);
 
     return {
       signature: Buffer.from(signResult.Signature!),
@@ -592,7 +626,7 @@ class BYOKService {
     latencyMs: number,
     performedBy: string,
     errorCode?: string,
-    errorMessage?: string
+    errorMessage?: string,
   ): Promise<void> {
     const event: InsertByokHandshakeEvent = {
       keyId,
@@ -603,7 +637,10 @@ class BYOKService {
       errorCode,
       errorMessage,
       performedBy,
-      testPayloadHash: crypto.createHash("sha256").update("HALOGATE_BYOK_HANDSHAKE_TEST").digest("hex"),
+      testPayloadHash: crypto
+        .createHash("sha256")
+        .update("HALOGATE_BYOK_HANDSHAKE_TEST")
+        .digest("hex"),
       metadata: {},
     };
 

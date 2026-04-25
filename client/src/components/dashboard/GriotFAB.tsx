@@ -4,12 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { GriotSideSheet } from "@/components/halogate-ui/GriotSideSheet";
 import { useBridge } from "@/hooks/useBridge";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-  TooltipProvider,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
 
 interface NeuralBriefing {
   id: number;
@@ -38,9 +33,10 @@ export function GriotFAB() {
   const [open, setOpen] = useState(false);
 
   const { state, corridorLabel } = useBridge();
-  const corridorId = state.isActive && state.sourceCountry && state.targetCountry
-    ? `${state.sourceCountry.code.toLowerCase()}-${state.targetCountry.code.toLowerCase()}`
-    : null;
+  const corridorId =
+    state.isActive && state.sourceCountry && state.targetCountry
+      ? `${state.sourceCountry.code.toLowerCase()}-${state.targetCountry.code.toLowerCase()}`
+      : null;
 
   const { data: briefing } = useQuery<NeuralBriefing | null>({
     queryKey: ["/api/neural-briefings/latest", corridorId ?? "global"],
@@ -61,7 +57,10 @@ export function GriotFAB() {
 
   return (
     <>
-      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50" data-testid="griot-fab-container">
+      <div
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50"
+        data-testid="griot-fab-container"
+      >
         <TooltipProvider delayDuration={300}>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -73,7 +72,7 @@ export function GriotFAB() {
                   "text-white flex items-center justify-center",
                   "hover:shadow-xl hover:scale-105 active:scale-95",
                   "transition-shadow duration-200",
-                  "focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:ring-offset-2 focus:ring-offset-background"
+                  "focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:ring-offset-2 focus:ring-offset-background",
                 )}
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.92 }}
@@ -102,7 +101,12 @@ export function GriotFAB() {
         </TooltipProvider>
       </div>
 
-      <GriotSideSheet open={open} onClose={() => setOpen(false)} corridorId={corridorId} corridorLabel={corridorLabel || undefined} />
+      <GriotSideSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        corridorId={corridorId}
+        corridorLabel={corridorLabel || undefined}
+      />
     </>
   );
 }

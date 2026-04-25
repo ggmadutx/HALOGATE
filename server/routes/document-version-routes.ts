@@ -19,7 +19,8 @@ router.get("/", async (req, res) => {
   }
 
   try {
-    const versions = await db.select()
+    const versions = await db
+      .select()
       .from(documentVersions)
       .where(eq(documentVersions.orgProfileId, orgProfileId))
       .orderBy(desc(documentVersions.createdAt));
@@ -48,15 +49,18 @@ router.post("/", async (req, res) => {
   }
 
   try {
-    const [newVersion] = await db.insert(documentVersions).values({
-      orgProfileId,
-      documentType,
-      title,
-      version,
-      changeLog,
-      metadata,
-      status: "approved",
-    }).returning();
+    const [newVersion] = await db
+      .insert(documentVersions)
+      .values({
+        orgProfileId,
+        documentType,
+        title,
+        version,
+        changeLog,
+        metadata,
+        status: "approved",
+      })
+      .returning();
 
     logger.info(`Recorded new document version for ${orgProfileId}: ${title} v${version}`);
     res.status(201).json(newVersion);

@@ -16,6 +16,7 @@ This policy establishes requirements for protecting personal data and sensitive 
 ## 2. Scope
 
 This policy applies to:
+
 - All personal data processed by Halogate
 - Customer data stored in the platform
 - Employee and contractor personal data
@@ -25,26 +26,26 @@ This policy applies to:
 
 Halogate adheres to privacy principles aligned with GDPR and global standards:
 
-| Principle | Application |
-|-----------|-------------|
-| **Lawfulness** | Process data with valid legal basis |
-| **Purpose Limitation** | Use data only for specified purposes |
-| **Data Minimization** | Collect only necessary data |
-| **Accuracy** | Keep data accurate and current |
-| **Storage Limitation** | Retain data only as long as needed |
+| Principle                       | Application                            |
+| ------------------------------- | -------------------------------------- |
+| **Lawfulness**                  | Process data with valid legal basis    |
+| **Purpose Limitation**          | Use data only for specified purposes   |
+| **Data Minimization**           | Collect only necessary data            |
+| **Accuracy**                    | Keep data accurate and current         |
+| **Storage Limitation**          | Retain data only as long as needed     |
 | **Integrity & Confidentiality** | Protect data with appropriate security |
-| **Accountability** | Demonstrate compliance |
+| **Accountability**              | Demonstrate compliance                 |
 
 ## 4. Data Classification
 
 ### 4.1 Classification Levels
 
-| Level | Description | Examples | Handling Requirements |
-|-------|-------------|----------|----------------------|
-| **Public** | Approved for public release | Marketing materials, public docs | No restrictions |
-| **Internal** | General business information | Internal processes, policies | Access control |
-| **Confidential** | Sensitive business data | Financial data, contracts | Encryption, need-to-know |
-| **Restricted** | Highly sensitive/regulated | Customer PII, credentials | Strong encryption, strict access, audit logging |
+| Level            | Description                  | Examples                         | Handling Requirements                           |
+| ---------------- | ---------------------------- | -------------------------------- | ----------------------------------------------- |
+| **Public**       | Approved for public release  | Marketing materials, public docs | No restrictions                                 |
+| **Internal**     | General business information | Internal processes, policies     | Access control                                  |
+| **Confidential** | Sensitive business data      | Financial data, contracts        | Encryption, need-to-know                        |
+| **Restricted**   | Highly sensitive/regulated   | Customer PII, credentials        | Strong encryption, strict access, audit logging |
 
 ### 4.2 Default Classification
 
@@ -63,22 +64,22 @@ Halogate adheres to privacy principles aligned with GDPR and global standards:
 
 ### 5.2 Legal Basis for Processing
 
-| Data Category | Legal Basis | Purpose |
-|---------------|-------------|---------|
-| Customer platform data | Contractual necessity | Service delivery |
-| Account information | Contractual necessity | Account management |
-| Usage analytics | Legitimate interest | Service improvement |
-| Marketing contacts | Consent | Marketing communications |
+| Data Category          | Legal Basis           | Purpose                  |
+| ---------------------- | --------------------- | ------------------------ |
+| Customer platform data | Contractual necessity | Service delivery         |
+| Account information    | Contractual necessity | Account management       |
+| Usage analytics        | Legitimate interest   | Service improvement      |
+| Marketing contacts     | Consent               | Marketing communications |
 
 ## 6. Data Security
 
 ### 6.1 Encryption
 
-| Data State | Encryption Standard |
-|------------|---------------------|
-| In Transit | TLS 1.2 or higher |
-| At Rest | AES-256 |
-| Backups | AES-256, separate keys |
+| Data State  | Encryption Standard             |
+| ----------- | ------------------------------- |
+| In Transit  | TLS 1.2 or higher               |
+| At Rest     | AES-256                         |
+| Backups     | AES-256, separate keys          |
 | BYOK Option | Customer-managed keys available |
 
 ### 6.2 Access Controls
@@ -98,25 +99,25 @@ Halogate adheres to privacy principles aligned with GDPR and global standards:
 
 Halogate supports customer compliance with data subject rights:
 
-| Right | Support Provided |
-|-------|------------------|
-| Access | Data export functionality |
+| Right         | Support Provided              |
+| ------------- | ----------------------------- |
+| Access        | Data export functionality     |
 | Rectification | Customer-managed data editing |
-| Erasure | Crypto-shredding capability |
-| Portability | Standard format exports |
-| Restriction | Processing controls |
+| Erasure       | Crypto-shredding capability   |
+| Portability   | Standard format exports       |
+| Restriction   | Processing controls           |
 
 ## 8. Data Retention
 
 ### 8.1 Retention Periods
 
-| Data Category | Retention Period | Deletion Method |
-|---------------|------------------|-----------------|
-| Active customer data | Duration of contract | N/A |
-| Post-termination data | 7 business days after termination | Secure deletion |
-| Backups | 90 days rolling | Automatic expiration |
-| Audit logs | 2 years | Secure archival |
-| Financial records | 7 years | Secure archival |
+| Data Category         | Retention Period                  | Deletion Method      |
+| --------------------- | --------------------------------- | -------------------- |
+| Active customer data  | Duration of contract              | N/A                  |
+| Post-termination data | 7 business days after termination | Secure deletion      |
+| Backups               | 90 days rolling                   | Automatic expiration |
+| Audit logs            | 2 years                           | Secure archival      |
+| Financial records     | 7 years                           | Secure archival      |
 
 ### 8.2 Data Deletion
 
@@ -164,13 +165,14 @@ Maintained at: https://halogate.io/trust-center/subprocessors
 
 **Approval:**
 
-| Role | Name | Date |
-|------|------|------|
+| Role        | Name              | Date      |
+| ----------- | ----------------- | --------- |
 | Founder/CEO | GEOFFREY MADU JR. | 1/10/2026 |
 
 ## Contact
 
 For questions about this policy:
+
 - **Policy Owner:** Founder/CEO
 - **Email:** privacy@halogate.io
 - **Location:** Dallas, Texas 75228
@@ -178,4 +180,4 @@ For questions about this policy:
 
 ---
 
-*Document Control: This policy was generated for Halogate's internal compliance program.*
+_Document Control: This policy was generated for Halogate's internal compliance program._

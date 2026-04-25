@@ -39,8 +39,10 @@ export function SovereignAffirmationModal({
             </DialogTitle>
           </div>
           <DialogDescription className="text-zinc-400 text-sm leading-relaxed">
-            You're about to access <span className="text-emerald-400 font-medium">{moduleName}</span>, a high-impact compliance control.
-            Access to systemic risk controls requires you to affirm accountability for any changes you make.
+            You're about to access{" "}
+            <span className="text-emerald-400 font-medium">{moduleName}</span>, a high-impact
+            compliance control. Access to systemic risk controls requires you to affirm
+            accountability for any changes you make.
           </DialogDescription>
         </DialogHeader>
 
@@ -53,7 +55,9 @@ export function SovereignAffirmationModal({
               </p>
             </div>
             <p className="text-xs text-zinc-400 leading-relaxed">
-              Compliance scores and infrastructure attestations are subject to 24-hour epistemic decay. Stale data must not be used for final liability decisions without re-verification.
+              Compliance scores and infrastructure attestations are subject to 24-hour epistemic
+              decay. Stale data must not be used for final liability decisions without
+              re-verification.
             </p>
           </div>
 
@@ -63,20 +67,22 @@ export function SovereignAffirmationModal({
               <div className="space-y-1">
                 <p className="text-sm font-medium text-zinc-200">Legal Affirmation</p>
                 <p className="text-xs text-zinc-500 leading-relaxed">
-                  By proceeding, I acknowledge that Griot (The Living Archive) serves as the system of record. Every action taken within this module is logged with tamper-proof cryptographic proofs.
+                  By proceeding, I acknowledge that Griot (The Living Archive) serves as the system
+                  of record. Every action taken within this module is logged with tamper-proof
+                  cryptographic proofs.
                 </p>
               </div>
             </div>
 
             <div className="flex items-center space-x-3 pt-2">
-              <Checkbox 
-                id="affirmation" 
-                checked={affirmed} 
+              <Checkbox
+                id="affirmation"
+                checked={affirmed}
                 onCheckedChange={(checked) => setAffirmed(checked as boolean)}
                 className="border-emerald-500/50 data-[state=checked]:bg-emerald-500 data-[state=checked]:text-black"
               />
-              <label 
-                htmlFor="affirmation" 
+              <label
+                htmlFor="affirmation"
                 className="text-xs font-medium leading-none text-zinc-300 cursor-pointer select-none"
               >
                 I accept the terms of high-impact control use.
@@ -86,15 +92,15 @@ export function SovereignAffirmationModal({
         </div>
 
         <DialogFooter className="gap-2 sm:gap-0">
-          <Button 
-            variant="ghost" 
+          <Button
+            variant="ghost"
             onClick={onCancel}
             className="text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800"
           >
             Decline Access
           </Button>
-          <Button 
-            onClick={onConfirm} 
+          <Button
+            onClick={onConfirm}
             disabled={!affirmed}
             className="bg-emerald-500 text-black hover:bg-emerald-400 font-semibold"
           >

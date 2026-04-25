@@ -11,12 +11,14 @@
 **Thesis**: Launch via founder's personal LinkedIn with fear-based hook → Drive to whitepaper → Convert to demo requests
 
 **Why LinkedIn First**:
+
 - Decision-makers (CISOs, CIOs, Board members) are active
 - B2B security content performs well
 - Shareability drives organic reach
 - Professional credibility matters for legal content
 
 **Campaign URL** (UTM-tagged):
+
 ```
 https://halogate.io/insights/sullivan-precedent?utm_source=linkedin&utm_medium=social&utm_campaign=sullivan-launch&utm_content=founder-post
 ```
@@ -78,6 +80,7 @@ It's about what could happen to you.
 
 **Character Count**: ~1,450 (under LinkedIn's 3,000 limit)
 **Estimated Performance**:
+
 - Impressions: 10K-15K (Week 1)
 - Reactions: 200-300
 - Comments: 50-100
@@ -147,6 +150,7 @@ Are you ready?
 
 **Character Count**: ~1,750
 **Estimated Performance**:
+
 - More controversial = higher engagement
 - Risk: May come across as too aggressive
 - Reward: Stronger differentiation
@@ -222,6 +226,7 @@ It's not about Joe Sullivan. It's about you.
 
 **Character Count**: ~1,950
 **Estimated Performance**:
+
 - Narrative structure = higher read-through
 - Less aggressive than Version B
 - More credible than Version A
@@ -233,17 +238,20 @@ It's not about Joe Sullivan. It's about you.
 ### Recommended: Tuesday, 8:00 AM EST
 
 **Why Tuesday**:
+
 - Monday: People catching up from weekend, lower engagement
 - Tuesday/Wednesday: Peak B2B engagement days
 - Thursday/Friday: Attention drops into weekend
 
 **Why 8:00 AM EST**:
+
 - East Coast professionals checking LinkedIn before meetings
 - Maximizes exposure to U.S. decision-makers
 - Gives 8-10 hours for algorithm to boost post
 - Catches West Coast by 5:00 AM (early risers)
 
 **Alternative Times**:
+
 - 10:00 AM EST (mid-morning break, also strong)
 - 12:00 PM EST (lunch break, moderate)
 - Avoid: After 3 PM (engagement drops), weekends (B2B dead zone)
@@ -255,6 +263,7 @@ It's not about Joe Sullivan. It's about you.
 ### First 2 Hours (Critical for Algorithm)
 
 **Your Actions**:
+
 1. **Respond to EVERY comment within 15 minutes**
    - Algorithm rewards rapid engagement
    - Shows you're active and engaged
@@ -272,6 +281,7 @@ It's not about Joe Sullivan. It's about you.
    - Don't spam—be selective
 
 **What NOT to Do**:
+
 - Don't ask for likes/shares (looks desperate)
 - Don't respond with one-word answers
 - Don't ignore negative comments (address them professionally)
@@ -280,12 +290,14 @@ It's not about Joe Sullivan. It's about you.
 ### Days 2-7
 
 **Daily Engagement**:
+
 - Check post 3x/day (morning, midday, evening)
 - Respond to all new comments
 - Thank people for shares
 - Keep conversation alive
 
 **Content Repurposing**:
+
 - Create LinkedIn carousel with 5 key stats
 - Post follow-up commentary (Day 3)
 - Quote interesting comments as new posts
@@ -298,28 +310,33 @@ It's not about Joe Sullivan. It's about you.
 ### Hacker News (Day 2 or 3)
 
 **Title**:
+
 ```
 The Sullivan Precedent: When 'I Didn't Know' Becomes a Felony [2026]
 ```
 
 **URL**:
+
 ```
 https://halogate.io/insights/sullivan-precedent?utm_source=hackernews&utm_medium=referral&utm_campaign=sullivan-launch
 ```
 
 **Approach**:
+
 - Lead with technical angle (cryptographic proof, RFC 3161)
 - Emphasize legal precedent + technical solution
 - Engage authentically in comments
 - Don't hard-sell—HN hates that
 
 **Expected Results**:
+
 - Front page if well-received (100+ upvotes)
 - 50-100 comments
 - Technical credibility boost
 - 5-10 demo requests
 
 **Posting Strategy**:
+
 - Post Tuesday 9-10 AM EST (catches both coasts)
 - Avoid weekends
 - Monitor closely for first hour
@@ -411,6 +428,7 @@ Read here: https://halogate.io/insights/sullivan-precedent?utm_source=twitter&ut
 **Hashtags**: #CyberSecurity #CISO #InfoSec #Sullivan #ExecutiveLiability
 
 **Expected Results**:
+
 - 5K-10K impressions
 - 50-100 likes
 - 20-40 retweets
@@ -421,6 +439,7 @@ Read here: https://halogate.io/insights/sullivan-precedent?utm_source=twitter&ut
 ### Email Newsletter (Day 1, same day)
 
 **Subject Line Options**:
+
 1. "Your CISO could go to jail. Here's why." ⭐ (Recommended)
 2. "The first CISO criminal conviction—and what it means for you"
 3. "Why 'I didn't know' is no longer a defense"
@@ -473,6 +492,7 @@ https://halogate.io/verify-hash
 ```
 
 **Send To**:
+
 - Existing email list
 - Past webinar attendees
 - Trial users
@@ -485,6 +505,7 @@ https://halogate.io/verify-hash
 ### Real-Time Dashboard (First 24 Hours)
 
 **Track Hourly**:
+
 - LinkedIn impressions
 - Click-through rate (CTR)
 - Demo requests submitted
@@ -492,11 +513,13 @@ https://halogate.io/verify-hash
 - Social shares
 
 **Tools**:
+
 - LinkedIn Analytics (native)
 - Google Analytics (real-time view)
 - CRM dashboard (demo requests)
 
 **Alerts**:
+
 - Set up Slack/email alerts for:
   - Every demo request (respond within 1 hour)
   - Negative comments (respond within 30 min)
@@ -506,18 +529,19 @@ https://halogate.io/verify-hash
 
 ### Week 1 Metrics
 
-| Metric | Target | Actual | Status |
-|--------|--------|--------|--------|
-| LinkedIn Impressions | 10K+ | ___ | ___ |
-| LinkedIn Reactions | 200+ | ___ | ___ |
-| LinkedIn Comments | 50+ | ___ | ___ |
-| Page Views | 1,000+ | ___ | ___ |
-| Avg Time on Page | 15+ min | ___ | ___ |
-| Demo Requests | 15-25 | ___ | ___ |
-| Assessment Starts | 100-150 | ___ | ___ |
-| Email Signups | 100-150 | ___ | ___ |
+| Metric               | Target  | Actual | Status |
+| -------------------- | ------- | ------ | ------ |
+| LinkedIn Impressions | 10K+    | \_\_\_ | \_\_\_ |
+| LinkedIn Reactions   | 200+    | \_\_\_ | \_\_\_ |
+| LinkedIn Comments    | 50+     | \_\_\_ | \_\_\_ |
+| Page Views           | 1,000+  | \_\_\_ | \_\_\_ |
+| Avg Time on Page     | 15+ min | \_\_\_ | \_\_\_ |
+| Demo Requests        | 15-25   | \_\_\_ | \_\_\_ |
+| Assessment Starts    | 100-150 | \_\_\_ | \_\_\_ |
+| Email Signups        | 100-150 | \_\_\_ | \_\_\_ |
 
 **Daily Check-In Questions**:
+
 1. Are we hitting impression targets?
 2. What's the CTR from LinkedIn to whitepaper?
 3. What's the conversion rate (page view → demo)?
@@ -531,12 +555,14 @@ https://halogate.io/verify-hash
 ### If Performance is LOW (< 5K impressions Day 1):
 
 **Possible Issues**:
+
 - Post didn't hit algorithm timing window
 - Hook wasn't strong enough
 - Too long/too short
 - Wrong hashtags
 
 **Fixes**:
+
 - Boost post organically: Ask team to engage in first 2 hours
 - Reshare with new commentary Day 2
 - Create carousel version (visual = more engagement)
@@ -547,6 +573,7 @@ https://halogate.io/verify-hash
 ### If Performance is HIGH (> 20K impressions Day 1):
 
 **Opportunities**:
+
 - Create follow-up post (Day 3) with top comments
 - Reach out to industry publications (TechCrunch, Dark Reading)
 - Convert to LinkedIn Article for longer-tail SEO
@@ -557,12 +584,14 @@ https://halogate.io/verify-hash
 ## 🎯 Response Templates
 
 ### For Positive Comments:
+
 ```
 Thanks [Name]! Curious—have you reviewed your D&O policy for criminal
 coverage exclusions? Most CISOs I talk to are surprised by what's NOT covered.
 ```
 
 ### For Skeptical Comments:
+
 ```
 Fair pushback. The willful blindness doctrine is controversial, but it's
 established precedent in the 9th Circuit (United States v. Jewell, 1976)
@@ -572,6 +601,7 @@ should protect themselves?
 ```
 
 ### For "This is fear-mongering":
+
 ```
 I get why it reads that way. But Sullivan's conviction is real (Oct 2022),
 SolarWinds SEC charges are real (Oct 2023), and the 4-day disclosure rule
@@ -581,6 +611,7 @@ you think CISOs should do differently?
 ```
 
 ### For "What's your solution?":
+
 ```
 Great question. The short answer: cryptographic proof via continuous
 evidence collection. Instead of quarterly snapshots (which create blind
@@ -634,17 +665,20 @@ Happy to discuss further if you want to DM.
 **Backup Versions**: B (Controversial), C (Storytelling)
 
 **Week 1 Targets**:
+
 - 10K+ LinkedIn impressions
 - 1,000+ page views
 - 15-25 demo requests
 - 200+ reactions/comments
 
 **Multi-Channel**:
+
 - Day 1: LinkedIn + Twitter + Email
 - Day 2-3: Hacker News (if LinkedIn strong)
 - Week 2: Follow-up commentary, carousel, video
 
 **Success Factors**:
+
 1. Fear-based hook (captures attention)
 2. Rapid engagement (first 2 hours critical)
 3. Professional credibility (legal analysis)

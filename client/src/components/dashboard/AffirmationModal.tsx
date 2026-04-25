@@ -13,7 +13,8 @@ import { Label } from "@/components/ui/label";
 import { AlertTriangle, ShieldAlert, Fingerprint, Lock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-const REQUIRED_AFFIRMATION = "I accept full liability for the security gaps created by this action.";
+const REQUIRED_AFFIRMATION =
+  "I accept full liability for the security gaps created by this action.";
 
 interface AffirmationModalProps {
   open: boolean;
@@ -22,12 +23,7 @@ interface AffirmationModalProps {
   moduleName: string;
 }
 
-export function AffirmationModal({
-  open,
-  onClose,
-  onConfirm,
-  moduleName,
-}: AffirmationModalProps) {
+export function AffirmationModal({ open, onClose, onConfirm, moduleName }: AffirmationModalProps) {
   const [typedAffirmation, setTypedAffirmation] = useState("");
   const [mfaCode, setMfaCode] = useState("");
   const [step, setStep] = useState(1);
@@ -42,7 +38,7 @@ export function AffirmationModal({
       });
       return;
     }
-    
+
     if (mfaCode.length !== 6) {
       toast({
         title: "Invalid MFA",
@@ -65,7 +61,8 @@ export function AffirmationModal({
             <DialogTitle className="text-xl">Liability Transfer Affirmation</DialogTitle>
           </div>
           <DialogDescription className="text-foreground font-semibold">
-            You are attempting to deactivate <span className="text-destructive">[{moduleName}]</span>.
+            You are attempting to deactivate{" "}
+            <span className="text-destructive">[{moduleName}]</span>.
           </DialogDescription>
         </DialogHeader>
 
@@ -73,15 +70,17 @@ export function AffirmationModal({
           <div className="bg-destructive/10 p-4 rounded-lg border border-destructive/20 flex gap-3">
             <AlertTriangle className="w-5 h-5 text-destructive shrink-0" />
             <p className="text-xs text-destructive-foreground leading-relaxed">
-              <strong>Griot Warning:</strong> This is a critical pillar of your integrity. 
-              By proceeding, you are knowingly creating a gap in your record. 
-              In 24 hours, the associated controls will drift into Epistemic Zero (Expired).
+              <strong>Griot Warning:</strong> This is a critical pillar of your integrity. By
+              proceeding, you are knowingly creating a gap in your record. In 24 hours, the
+              associated controls will drift into Epistemic Zero (Expired).
             </p>
           </div>
 
           <div className="space-y-3">
             <Label className="text-sm font-bold">Step 1: Sovereign Affirmation</Label>
-            <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Type the phrase below exactly:</p>
+            <p className="text-[10px] text-muted-foreground uppercase tracking-widest">
+              Type the phrase below exactly:
+            </p>
             <div className="p-2 bg-muted rounded border border-border italic text-xs select-none">
               {REQUIRED_AFFIRMATION}
             </div>
@@ -105,15 +104,19 @@ export function AffirmationModal({
                   className="pl-10 tracking-[0.5em] font-mono text-center"
                 />
               </div>
-              <Button variant="outline" size="sm" className="shrink-0">Resend Code</Button>
+              <Button variant="outline" size="sm" className="shrink-0">
+                Resend Code
+              </Button>
             </div>
           </div>
         </div>
 
         <DialogFooter className="flex-col sm:flex-row gap-2">
-          <Button variant="ghost" onClick={onClose} className="flex-1">Cancel</Button>
-          <Button 
-            variant="destructive" 
+          <Button variant="ghost" onClick={onClose} className="flex-1">
+            Cancel
+          </Button>
+          <Button
+            variant="destructive"
             onClick={handleConfirm}
             className="flex-1 font-bold shadow-lg shadow-destructive/20"
             disabled={typedAffirmation !== REQUIRED_AFFIRMATION || mfaCode.length !== 6}

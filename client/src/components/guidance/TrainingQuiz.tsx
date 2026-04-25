@@ -66,13 +66,19 @@ export default function TrainingQuiz({ moduleId, onComplete, onClose }: Training
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [quizResult, setQuizResult] = useState<QuizSubmitResult | null>(null);
 
-  const { data: questions, isLoading, error } = useQuery<QuizQuestion[]>({
+  const {
+    data: questions,
+    isLoading,
+    error,
+  } = useQuery<QuizQuestion[]>({
     queryKey: ["/api/training/quiz", moduleId],
   });
 
   const submitMutation = useMutation({
     mutationFn: async (answerList: AnswerEntry[]) => {
-      const res = await apiRequest("POST", `/api/training/quiz/${moduleId}/submit`, { answers: answerList });
+      const res = await apiRequest("POST", `/api/training/quiz/${moduleId}/submit`, {
+        answers: answerList,
+      });
       return res.json();
     },
     onSuccess: (data: QuizSubmitResult) => {
@@ -144,9 +150,7 @@ export default function TrainingQuiz({ moduleId, onComplete, onClose }: Training
             <AlertTriangle className="h-5 w-5" />
             Error Loading Quiz
           </CardTitle>
-          <CardDescription>
-            Unable to load quiz questions. Please try again later.
-          </CardDescription>
+          <CardDescription>Unable to load quiz questions. Please try again later.</CardDescription>
         </CardHeader>
         <CardContent>
           <Button onClick={onClose} variant="outline" data-testid="button-close-error">
@@ -162,9 +166,7 @@ export default function TrainingQuiz({ moduleId, onComplete, onClose }: Training
       <Card className="w-full max-w-2xl mx-auto" data-testid="quiz-empty">
         <CardHeader>
           <CardTitle>No Questions Available</CardTitle>
-          <CardDescription>
-            This module does not have any quiz questions yet.
-          </CardDescription>
+          <CardDescription>This module does not have any quiz questions yet.</CardDescription>
         </CardHeader>
         <CardContent>
           <Button onClick={onClose} variant="outline" data-testid="button-close-empty">
@@ -206,7 +208,8 @@ export default function TrainingQuiz({ moduleId, onComplete, onClose }: Training
                 Quiz Not Passed
               </CardTitle>
               <CardDescription>
-                You need {quizResult.passingScore}% to pass. Please review the material and try again.
+                You need {quizResult.passingScore}% to pass. Please review the material and try
+                again.
               </CardDescription>
             </>
           )}
@@ -226,7 +229,10 @@ export default function TrainingQuiz({ moduleId, onComplete, onClose }: Training
               <div className="text-sm text-muted-foreground">Correct Answers</div>
             </div>
             <div className="text-center">
-              <Badge variant={quizResult.passed ? "default" : "destructive"} data-testid="badge-pass-status">
+              <Badge
+                variant={quizResult.passed ? "default" : "destructive"}
+                data-testid="badge-pass-status"
+              >
                 {quizResult.passed ? "PASSED" : "FAILED"}
               </Badge>
             </div>
@@ -239,10 +245,10 @@ export default function TrainingQuiz({ moduleId, onComplete, onClose }: Training
               if (!question) return null;
 
               const selectedOption = question.options.find(
-                (o) => o.id === gradedAnswer.selectedOptionId
+                (o) => o.id === gradedAnswer.selectedOptionId,
               );
               const correctOption = question.options.find(
-                (o) => o.id === gradedAnswer.correctOptionId
+                (o) => o.id === gradedAnswer.correctOptionId,
               );
 
               return (
@@ -264,7 +270,9 @@ export default function TrainingQuiz({ moduleId, onComplete, onClose }: Training
                       {gradedAnswer.selectedOptionId ? (
                         <p className="text-sm">
                           <span className="text-muted-foreground">Your answer: </span>
-                          <span className={gradedAnswer.isCorrect ? "text-primary" : "text-destructive"}>
+                          <span
+                            className={gradedAnswer.isCorrect ? "text-primary" : "text-destructive"}
+                          >
                             {selectedOption?.text || "Unknown"}
                           </span>
                         </p>
@@ -328,7 +336,8 @@ export default function TrainingQuiz({ moduleId, onComplete, onClose }: Training
             size="icon"
             onClick={onClose}
             data-testid="button-close-quiz"
-           aria-label="Close">
+            aria-label="Close"
+          >
             <X className="h-4 w-4" />
           </Button>
         </div>
@@ -354,10 +363,7 @@ export default function TrainingQuiz({ moduleId, onComplete, onClose }: Training
                   id={`option-${option.id}`}
                   data-testid={`radio-option-${option.id}`}
                 />
-                <Label
-                  htmlFor={`option-${option.id}`}
-                  className="flex-1 cursor-pointer"
-                >
+                <Label htmlFor={`option-${option.id}`} className="flex-1 cursor-pointer">
                   {option.text}
                 </Label>
               </div>

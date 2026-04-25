@@ -23,7 +23,11 @@ export const occExaminationEvidence = pgTable("occ_examination_evidence", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertOccExaminationEvidenceSchema = createInsertSchema(occExaminationEvidence).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertOccExaminationEvidenceSchema = createInsertSchema(occExaminationEvidence).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertOccExaminationEvidence = z.infer<typeof insertOccExaminationEvidenceSchema>;
 export type OccExaminationEvidence = typeof occExaminationEvidence.$inferSelect;
 
@@ -48,7 +52,11 @@ export const occSupervisoryActions = pgTable("occ_supervisory_actions", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertOccSupervisoryActionsSchema = createInsertSchema(occSupervisoryActions).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertOccSupervisoryActionsSchema = createInsertSchema(occSupervisoryActions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertOccSupervisoryActions = z.infer<typeof insertOccSupervisoryActionsSchema>;
 export type OccSupervisoryActions = typeof occSupervisoryActions.$inferSelect;
 
@@ -72,6 +80,10 @@ export const occInterpretiveLetterCompliance = pgTable("occ_interpretive_letter_
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertOccInterpretiveLetterComplianceSchema = createInsertSchema(occInterpretiveLetterCompliance).omit({ id: true, createdAt: true, updatedAt: true });
-export type InsertOccInterpretiveLetterCompliance = z.infer<typeof insertOccInterpretiveLetterComplianceSchema>;
+export const insertOccInterpretiveLetterComplianceSchema = createInsertSchema(
+  occInterpretiveLetterCompliance,
+).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertOccInterpretiveLetterCompliance = z.infer<
+  typeof insertOccInterpretiveLetterComplianceSchema
+>;
 export type OccInterpretiveLetterCompliance = typeof occInterpretiveLetterCompliance.$inferSelect;

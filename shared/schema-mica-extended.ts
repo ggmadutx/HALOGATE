@@ -18,7 +18,11 @@ export const micaConsumerProtection = pgTable("mica_consumer_protection", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertMicaConsumerProtectionSchema = createInsertSchema(micaConsumerProtection).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertMicaConsumerProtectionSchema = createInsertSchema(micaConsumerProtection).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertMicaConsumerProtection = z.infer<typeof insertMicaConsumerProtectionSchema>;
 export type MicaConsumerProtection = typeof micaConsumerProtection.$inferSelect;
 
@@ -40,7 +44,11 @@ export const micaFinancialPromotions = pgTable("mica_financial_promotions", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertMicaFinancialPromotionSchema = createInsertSchema(micaFinancialPromotions).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertMicaFinancialPromotionSchema = createInsertSchema(micaFinancialPromotions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertMicaFinancialPromotion = z.infer<typeof insertMicaFinancialPromotionSchema>;
 export type MicaFinancialPromotion = typeof micaFinancialPromotions.$inferSelect;
 
@@ -60,6 +68,10 @@ export const micaRegistrationRequirements = pgTable("mica_registration_requireme
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertMicaRegistrationRequirementSchema = createInsertSchema(micaRegistrationRequirements).omit({ id: true, createdAt: true, updatedAt: true });
-export type InsertMicaRegistrationRequirement = z.infer<typeof insertMicaRegistrationRequirementSchema>;
+export const insertMicaRegistrationRequirementSchema = createInsertSchema(
+  micaRegistrationRequirements,
+).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertMicaRegistrationRequirement = z.infer<
+  typeof insertMicaRegistrationRequirementSchema
+>;
 export type MicaRegistrationRequirement = typeof micaRegistrationRequirements.$inferSelect;

@@ -6,7 +6,7 @@ import { logger } from "../logger";
 
 /**
  * Anonymized Aggregation Service
- * 
+ *
  * Gap 5: Cross-Tenant Intelligence (Anonymized).
  * Accumulates scrubbed patterns for competitive benchmarking.
  * Strictly decoupled from orgProfileId.
@@ -19,14 +19,14 @@ class AnonymizedAggregationService {
     try {
       // 1. Force Anonymization via the Sentinel
       const fingerprint = anonymizationSentinelService.scrubPII(rawData);
-      
+
       // 2. Identify keys for aggregation (e.g., framework, industry)
       const patternKey = fingerprint.key || "global";
-      
+
       // 3. Logic to merge patterns (MTTR, failure rates, etc.)
       // In this phase, we simply pass through to the patterns table
       logger.info(`[AnonymizedAggregation] Aggregating ${category} pattern strictly ANONYMOUS.`);
-      
+
       // Implementation logic would mirror ResolutionHistoryService's aggregation
       // but is expanded here for generic pattern types.
     } catch (err) {

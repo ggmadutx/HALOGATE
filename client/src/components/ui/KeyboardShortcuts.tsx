@@ -34,41 +34,96 @@ const navigationSequences: NavigationSequence[] = [
   { keys: "gr", path: "/dsar", description: "Go to DSARs", portal: "customer" },
   { keys: "gt", path: "/training", description: "Go to Training", portal: "customer" },
   { keys: "gs", path: "/incident-hub", description: "Go to Incidents", portal: "customer" },
-  { keys: "ga", path: "/evidence-hub?tab=audit-overview", description: "Go to Evidence & Audit", portal: "customer" },
+  {
+    keys: "ga",
+    path: "/evidence-hub?tab=audit-overview",
+    description: "Go to Evidence & Audit",
+    portal: "customer",
+  },
   { keys: "ge", path: "/evidence-hub", description: "Go to Evidence Hub", portal: "customer" },
   { keys: "gv", path: "/vendor-management", description: "Go to Vendors", portal: "customer" },
-  { keys: "gb", path: "/evidence-hub?tab=blockchain-verification", description: "Go to Blockchain Verification", portal: "customer" },
-  { keys: "gc", path: "/compliance-calendar", description: "Go to Compliance Calendar", portal: "customer" },
+  {
+    keys: "gb",
+    path: "/evidence-hub?tab=blockchain-verification",
+    description: "Go to Blockchain Verification",
+    portal: "customer",
+  },
+  {
+    keys: "gc",
+    path: "/compliance-calendar",
+    description: "Go to Compliance Calendar",
+    portal: "customer",
+  },
 
   { keys: "gd", path: "/griot-admin", description: "Go to Admin Dashboard", portal: "admin" },
   { keys: "gf", path: "/griot-admin/frameworks", description: "Go to Frameworks", portal: "admin" },
-  { keys: "gc", path: "/griot-admin/controls-library", description: "Go to Controls", portal: "admin" },
+  {
+    keys: "gc",
+    path: "/griot-admin/controls-library",
+    description: "Go to Controls",
+    portal: "admin",
+  },
   { keys: "gp", path: "/griot-admin/policies", description: "Go to Policies", portal: "admin" },
-  { keys: "gr", path: "/griot-admin/risk-register", description: "Go to Risk Register", portal: "admin" },
+  {
+    keys: "gr",
+    path: "/griot-admin/risk-register",
+    description: "Go to Risk Register",
+    portal: "admin",
+  },
   { keys: "ga", path: "/griot-admin/audit-log", description: "Go to Audit Log", portal: "admin" },
   { keys: "ge", path: "/griot-admin/pre-flight", description: "Go to Pre-Flight", portal: "admin" },
   { keys: "go", path: "/griot-admin/ops-center", description: "Go to Ops Center", portal: "admin" },
   { keys: "gs", path: "/griot-admin/settings", description: "Go to Settings", portal: "admin" },
   { keys: "gm", path: "/griot-admin/partners", description: "Go to Partners", portal: "admin" },
 
-  { keys: "gd", path: "/partners/portal", description: "Go to Partner Dashboard", portal: "partner" },
+  {
+    keys: "gd",
+    path: "/partners/portal",
+    description: "Go to Partner Dashboard",
+    portal: "partner",
+  },
   { keys: "gc", path: "/partners/clients", description: "Go to Clients", portal: "partner" },
   { keys: "go", path: "/partners/onboarding", description: "Go to Onboarding", portal: "partner" },
-  { keys: "gh", path: "/partners/client-health", description: "Go to Client Health", portal: "partner" },
-  { keys: "gr", path: "/partners/profitability", description: "Go to Profitability", portal: "partner" },
-  { keys: "gk", path: "/partners/commissions", description: "Go to Commissions", portal: "partner" },
-  { keys: "gs", path: "/partners/submit-client", description: "Go to Submit Client", portal: "partner" },
-  { keys: "ge", path: "/partners/evidence-anchoring", description: "Go to Evidence Anchoring", portal: "partner" },
+  {
+    keys: "gh",
+    path: "/partners/client-health",
+    description: "Go to Client Health",
+    portal: "partner",
+  },
+  {
+    keys: "gr",
+    path: "/partners/profitability",
+    description: "Go to Profitability",
+    portal: "partner",
+  },
+  {
+    keys: "gk",
+    path: "/partners/commissions",
+    description: "Go to Commissions",
+    portal: "partner",
+  },
+  {
+    keys: "gs",
+    path: "/partners/submit-client",
+    description: "Go to Submit Client",
+    portal: "partner",
+  },
+  {
+    keys: "ge",
+    path: "/partners/evidence-anchoring",
+    description: "Go to Evidence Anchoring",
+    portal: "partner",
+  },
 ];
 
 function getShortcutCategories(portal: PortalType): ShortcutCategory[] {
-  const portalSequences = navigationSequences.filter(s => s.portal === portal);
+  const portalSequences = navigationSequences.filter((s) => s.portal === portal);
 
   return [
     {
       name: "Navigation",
       icon: Navigation,
-      shortcuts: portalSequences.map(s => ({
+      shortcuts: portalSequences.map((s) => ({
         keys: s.keys.split(""),
         description: s.description,
       })),
@@ -120,34 +175,37 @@ export function KeyboardShortcuts() {
   }, []);
 
   const portalSequences = useMemo(
-    () => navigationSequences.filter(s => s.portal === currentPortal),
-    [currentPortal]
+    () => navigationSequences.filter((s) => s.portal === currentPortal),
+    [currentPortal],
   );
 
-  const handleSequence = useCallback((key: string) => {
-    sequenceRef.current.push(key);
-    
-    if (sequenceTimeoutRef.current) {
-      clearTimeout(sequenceTimeoutRef.current);
-    }
-    
-    sequenceTimeoutRef.current = setTimeout(resetSequence, SEQUENCE_TIMEOUT);
+  const handleSequence = useCallback(
+    (key: string) => {
+      sequenceRef.current.push(key);
 
-    const sequence = sequenceRef.current.join("");
-    
-    const match = portalSequences.find(s => s.keys === sequence);
-    if (match) {
-      resetSequence();
-      setLocation(match.path);
-      return true;
-    }
-    
-    if (sequenceRef.current.length >= 2) {
-      resetSequence();
-    }
-    
-    return false;
-  }, [resetSequence, setLocation, portalSequences]);
+      if (sequenceTimeoutRef.current) {
+        clearTimeout(sequenceTimeoutRef.current);
+      }
+
+      sequenceTimeoutRef.current = setTimeout(resetSequence, SEQUENCE_TIMEOUT);
+
+      const sequence = sequenceRef.current.join("");
+
+      const match = portalSequences.find((s) => s.keys === sequence);
+      if (match) {
+        resetSequence();
+        setLocation(match.path);
+        return true;
+      }
+
+      if (sequenceRef.current.length >= 2) {
+        resetSequence();
+      }
+
+      return false;
+    },
+    [resetSequence, setLocation, portalSequences],
+  );
 
   const dispatchShortcutEvent = useCallback((action: string) => {
     window.dispatchEvent(new CustomEvent("keyboard-shortcut", { detail: { action } }));
@@ -156,9 +214,9 @@ export function KeyboardShortcuts() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
-      const isInputFocused = 
-        target.tagName === "INPUT" || 
-        target.tagName === "TEXTAREA" || 
+      const isInputFocused =
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
         target.isContentEditable ||
         target.closest("[role='textbox']");
 
@@ -248,16 +306,11 @@ export function KeyboardShortcuts() {
                     className="flex items-center justify-between py-1.5"
                     data-testid={`shortcut-${category.name.toLowerCase()}-${idx}`}
                   >
-                    <span className="text-sm text-muted-foreground">
-                      {shortcut.description}
-                    </span>
+                    <span className="text-sm text-muted-foreground">{shortcut.description}</span>
                     <div className="flex items-center gap-1">
                       {shortcut.keys.map((key, keyIdx) => (
                         <span key={keyIdx} className="flex items-center gap-1">
-                          <Badge 
-                            variant="outline" 
-                            className="px-2 py-0.5 font-mono text-xs"
-                          >
+                          <Badge variant="outline" className="px-2 py-0.5 font-mono text-xs">
                             {key}
                           </Badge>
                           {keyIdx < shortcut.keys.length - 1 && (
@@ -273,7 +326,11 @@ export function KeyboardShortcuts() {
           ))}
         </div>
         <div className="text-xs text-muted-foreground text-center pt-2 border-t">
-          Press <Badge variant="outline" className="px-1.5 py-0 font-mono text-xs mx-1">?</Badge> anytime to show this help
+          Press{" "}
+          <Badge variant="outline" className="px-1.5 py-0 font-mono text-xs mx-1">
+            ?
+          </Badge>{" "}
+          anytime to show this help
         </div>
       </DialogContent>
     </Dialog>

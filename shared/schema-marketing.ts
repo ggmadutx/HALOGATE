@@ -4,7 +4,9 @@ import { orgProfiles } from "./schema/enterprise";
 
 // Marketing leads table
 export const leads = pgTable("leads", {
-  id: varchar("id", { length: 255 }).primaryKey().default(sql`gen_random_uuid()`),
+  id: varchar("id", { length: 255 })
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   name: varchar("name", { length: 255 }).notNull(),
   email: varchar("email", { length: 255 }).notNull(),
   company: varchar("company", { length: 255 }).notNull(),
@@ -18,8 +20,12 @@ export const leads = pgTable("leads", {
 
 // Scorecard assessments table (detailed results)
 export const scorecardAssessments = pgTable("scorecard_assessments", {
-  id: varchar("id", { length: 255 }).primaryKey().default(sql`gen_random_uuid()`),
-  leadId: varchar("lead_id", { length: 255 }).notNull().references(() => leads.id, { onDelete: "cascade" }),
+  id: varchar("id", { length: 255 })
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  leadId: varchar("lead_id", { length: 255 })
+    .notNull()
+    .references(() => leads.id, { onDelete: "cascade" }),
   answers: jsonb("answers").notNull(), // full question/answer mapping
   overallScore: integer("overall_score").notNull(),
   categoryScores: jsonb("category_scores").notNull(), // { legal: 75, ict: 60, ... }
@@ -30,7 +36,9 @@ export const scorecardAssessments = pgTable("scorecard_assessments", {
 
 // Newsletter subscriptions
 export const newsletterSubscriptions = pgTable("newsletter_subscriptions", {
-  id: varchar("id", { length: 255 }).primaryKey().default(sql`gen_random_uuid()`),
+  id: varchar("id", { length: 255 })
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   email: varchar("email", { length: 255 }).notNull().unique(),
   name: varchar("name", { length: 255 }),
   company: varchar("company", { length: 255 }),
@@ -42,7 +50,9 @@ export const newsletterSubscriptions = pgTable("newsletter_subscriptions", {
 
 // Content downloads (whitepapers, guides, checklists)
 export const contentDownloads = pgTable("content_downloads", {
-  id: varchar("id", { length: 255 }).primaryKey().default(sql`gen_random_uuid()`),
+  id: varchar("id", { length: 255 })
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   leadId: varchar("lead_id", { length: 255 }).references(() => leads.id, { onDelete: "set null" }),
   email: varchar("email", { length: 255 }).notNull(),
   name: varchar("name", { length: 255 }),
@@ -53,20 +63,28 @@ export const contentDownloads = pgTable("content_downloads", {
 });
 
 // Webinar registrations
-export const webinarRegistrations = pgTable("webinar_registrations", {
-  id: varchar("id", { length: 255 }).primaryKey().default(sql`gen_random_uuid()`),
-  orgProfileId: varchar("org_profile_id", { length: 255 }), // Multi-tenant isolation
-  leadId: varchar("lead_id", { length: 255 }).references(() => leads.id, { onDelete: "set null" }),
-  email: varchar("email", { length: 255 }).notNull(),
-  name: varchar("name", { length: 255 }).notNull(),
-  company: varchar("company", { length: 255 }),
-  role: varchar("role", { length: 255 }),
-  webinarId: varchar("webinar_id", { length: 255 }).notNull(),
-  webinarTitle: varchar("webinar_title", { length: 500 }).notNull(),
-  webinarDate: timestamp("webinar_date").notNull(),
-  registeredAt: timestamp("registered_at").notNull().defaultNow(),
-  attended: timestamp("attended_at"),
-  questions: text("questions"), // submitted questions during registration
-}, (table) => ({
-  orgProfileIdIdx: index("webinar_registration_org_idx").on(table.orgProfileId),
-}));
+export const webinarRegistrations = pgTable(
+  "webinar_registrations",
+  {
+    id: varchar("id", { length: 255 })
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    orgProfileId: varchar("org_profile_id", { length: 255 }), // Multi-tenant isolation
+    leadId: varchar("lead_id", { length: 255 }).references(() => leads.id, {
+      onDelete: "set null",
+    }),
+    email: varchar("email", { length: 255 }).notNull(),
+    name: varchar("name", { length: 255 }).notNull(),
+    company: varchar("company", { length: 255 }),
+    role: varchar("role", { length: 255 }),
+    webinarId: varchar("webinar_id", { length: 255 }).notNull(),
+    webinarTitle: varchar("webinar_title", { length: 500 }).notNull(),
+    webinarDate: timestamp("webinar_date").notNull(),
+    registeredAt: timestamp("registered_at").notNull().defaultNow(),
+    attended: timestamp("attended_at"),
+    questions: text("questions"), // submitted questions during registration
+  },
+  (table) => ({
+    orgProfileIdIdx: index("webinar_registration_org_idx").on(table.orgProfileId),
+  }),
+);

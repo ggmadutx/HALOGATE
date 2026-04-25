@@ -1,14 +1,14 @@
 # GOV-022: Business Continuity Plan (BCP)
 
-| Field | Value |
-|---|---|
-| **Document ID** | GOV-022 |
-| **Version** | 1.0 |
-| **Classification** | Internal |
-| **Owner** | CEO / Founder |
-| **Approver** | CEO / Founder |
-| **Effective Date** | March 10, 2026 |
-| **Next Review Date** | September 10, 2026 |
+| Field                        | Value                                           |
+| ---------------------------- | ----------------------------------------------- |
+| **Document ID**              | GOV-022                                         |
+| **Version**                  | 1.0                                             |
+| **Classification**           | Internal                                        |
+| **Owner**                    | CEO / Founder                                   |
+| **Approver**                 | CEO / Founder                                   |
+| **Effective Date**           | March 10, 2026                                  |
+| **Next Review Date**         | September 10, 2026                              |
 | **ISO 27001:2022 Reference** | A.5.29 - Information security during disruption |
 
 ---
@@ -20,6 +20,7 @@ This Business Continuity Plan (BCP) establishes procedures for maintaining and r
 ## 2. Scope
 
 This plan covers:
+
 - The Halogate SaaS platform and all supporting infrastructure
 - All AWS cloud services (S3, KMS, SES, CloudFront, Lambda, Step Functions, EventBridge, SNS, WAF, Macie, GuardDuty, Security Hub, Config, Inspector)
 - PostgreSQL database and all customer data
@@ -32,41 +33,41 @@ This plan covers:
 
 ### 3.1 Critical Services and Impact Assessment
 
-| Service | Business Impact | Maximum Tolerable Downtime | Revenue Impact | Regulatory Impact |
-|---|---|---|---|---|
-| Platform Availability (Web UI) | High - Customers cannot access compliance dashboards, policies, or controls | 4 hours | Direct - SLA breach potential | Customers may miss compliance deadlines |
-| Customer Data Access | Critical - Compliance data, audit trails, policies inaccessible | 1 hour | Direct - Contract breach | Data availability obligations under GDPR Art. 32 |
-| Authentication System | High - No user can access the platform | 2 hours | Indirect - All services unavailable | Access control requirements (ISO 27001 A.8.5) |
-| API Endpoints | High - Integrations with customer systems fail | 4 hours | Direct - Integration SLA breach | Automated compliance workflows interrupted |
-| Email Services (SES) | Medium - Notifications, alerts, DSAR responses delayed | 8 hours | Indirect - Customer communication | Breach notification timelines (72-hour GDPR) |
-| Audit Logging | Critical - Compliance evidence generation stops | 1 hour | Indirect - Audit gap | Continuous monitoring requirement |
-| BYOK Key Management | Critical - Customer encryption keys inaccessible | 1 hour | Direct - Data inaccessible | Encryption availability obligations |
-| Breach Sentinel Monitoring | High - Automated threat detection stops | 2 hours | Indirect - Security gap | Continuous monitoring requirement |
+| Service                        | Business Impact                                                             | Maximum Tolerable Downtime | Revenue Impact                      | Regulatory Impact                                |
+| ------------------------------ | --------------------------------------------------------------------------- | -------------------------- | ----------------------------------- | ------------------------------------------------ |
+| Platform Availability (Web UI) | High - Customers cannot access compliance dashboards, policies, or controls | 4 hours                    | Direct - SLA breach potential       | Customers may miss compliance deadlines          |
+| Customer Data Access           | Critical - Compliance data, audit trails, policies inaccessible             | 1 hour                     | Direct - Contract breach            | Data availability obligations under GDPR Art. 32 |
+| Authentication System          | High - No user can access the platform                                      | 2 hours                    | Indirect - All services unavailable | Access control requirements (ISO 27001 A.8.5)    |
+| API Endpoints                  | High - Integrations with customer systems fail                              | 4 hours                    | Direct - Integration SLA breach     | Automated compliance workflows interrupted       |
+| Email Services (SES)           | Medium - Notifications, alerts, DSAR responses delayed                      | 8 hours                    | Indirect - Customer communication   | Breach notification timelines (72-hour GDPR)     |
+| Audit Logging                  | Critical - Compliance evidence generation stops                             | 1 hour                     | Indirect - Audit gap                | Continuous monitoring requirement                |
+| BYOK Key Management            | Critical - Customer encryption keys inaccessible                            | 1 hour                     | Direct - Data inaccessible          | Encryption availability obligations              |
+| Breach Sentinel Monitoring     | High - Automated threat detection stops                                     | 2 hours                    | Indirect - Security gap             | Continuous monitoring requirement                |
 
 ### 3.2 Recovery Objectives
 
-| Component | RTO (Recovery Time Objective) | RPO (Recovery Point Objective) | Justification |
-|---|---|---|---|
-| PostgreSQL Database | < 1 hour | < 15 minutes (continuous replication) | Customer compliance data is mission-critical; continuous WAL replication minimizes data loss |
-| Platform Application | < 4 hours | N/A (stateless, deployed from repository) | Application is stateless; recovery is redeployment from Git |
-| Authentication System | < 2 hours | < 15 minutes | Users blocked from all services when auth is down |
-| API Endpoints | < 4 hours | N/A (stateless) | Customer integrations depend on API availability |
-| File Storage (S3) | < 1 hour | < 1 hour | S3 cross-region replication provides near-real-time copies |
-| KMS / BYOK Keys | < 1 hour | Zero (keys stored in AWS KMS with multi-region) | Key loss would render all encrypted data inaccessible |
-| Email (SES) | < 8 hours | N/A | Queue-based; messages retry automatically |
-| Monitoring (GuardDuty, Security Hub) | < 4 hours | < 1 hour | Security monitoring gap must be minimized |
+| Component                            | RTO (Recovery Time Objective) | RPO (Recovery Point Objective)                  | Justification                                                                                |
+| ------------------------------------ | ----------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| PostgreSQL Database                  | < 1 hour                      | < 15 minutes (continuous replication)           | Customer compliance data is mission-critical; continuous WAL replication minimizes data loss |
+| Platform Application                 | < 4 hours                     | N/A (stateless, deployed from repository)       | Application is stateless; recovery is redeployment from Git                                  |
+| Authentication System                | < 2 hours                     | < 15 minutes                                    | Users blocked from all services when auth is down                                            |
+| API Endpoints                        | < 4 hours                     | N/A (stateless)                                 | Customer integrations depend on API availability                                             |
+| File Storage (S3)                    | < 1 hour                      | < 1 hour                                        | S3 cross-region replication provides near-real-time copies                                   |
+| KMS / BYOK Keys                      | < 1 hour                      | Zero (keys stored in AWS KMS with multi-region) | Key loss would render all encrypted data inaccessible                                        |
+| Email (SES)                          | < 8 hours                     | N/A                                             | Queue-based; messages retry automatically                                                    |
+| Monitoring (GuardDuty, Security Hub) | < 4 hours                     | < 1 hour                                        | Security monitoring gap must be minimized                                                    |
 
 ### 3.3 Dependencies and Single Points of Failure
 
-| Dependency | Type | Risk Level | Mitigation |
-|---|---|---|---|
-| AWS Cloud Platform | Infrastructure | Medium | Multi-AZ deployment; documented procedures for region failover |
-| PostgreSQL (Neon-backed) | Database | High | Continuous replication, automated backups, point-in-time recovery |
-| GitHub Repository | Source Code | Low | Local clones on all developer machines; code is recoverable |
-| DNS Provider | Networking | Medium | Low TTL settings; documented failover procedures |
-| Replit Auth | Authentication | Medium | Session persistence; documented fallback procedures |
-| npm Registry | Dependencies | Low | Package-lock.json ensures reproducible builds; cached locally |
-| AWS KMS | Encryption | High | Multi-region key replication; key metadata documented offline |
+| Dependency               | Type           | Risk Level | Mitigation                                                        |
+| ------------------------ | -------------- | ---------- | ----------------------------------------------------------------- |
+| AWS Cloud Platform       | Infrastructure | Medium     | Multi-AZ deployment; documented procedures for region failover    |
+| PostgreSQL (Neon-backed) | Database       | High       | Continuous replication, automated backups, point-in-time recovery |
+| GitHub Repository        | Source Code    | Low        | Local clones on all developer machines; code is recoverable       |
+| DNS Provider             | Networking     | Medium     | Low TTL settings; documented failover procedures                  |
+| Replit Auth              | Authentication | Medium     | Session persistence; documented fallback procedures               |
+| npm Registry             | Dependencies   | Low        | Package-lock.json ensures reproducible builds; cached locally     |
+| AWS KMS                  | Encryption     | High       | Multi-region key replication; key metadata documented offline     |
 
 ## 4. Disaster Scenarios and Response Procedures
 
@@ -75,12 +76,14 @@ This plan covers:
 **Probability:** Low | **Impact:** Critical
 
 **Detection:**
+
 - AWS Health Dashboard alerts
 - CloudWatch alarms triggering
 - GuardDuty/Security Hub notifications
 - Customer reports of platform unavailability
 
 **Response Procedure:**
+
 1. [ ] Incident Commander (CEO) acknowledges the outage and initiates BCP
 2. [ ] Verify scope of outage via AWS Health Dashboard and status.aws.amazon.com
 3. [ ] Assess which services are affected (compute, storage, database, networking)
@@ -102,12 +105,14 @@ This plan covers:
 **Probability:** Low-Medium | **Impact:** Critical
 
 **Detection:**
+
 - Database connection pool monitoring alerts
 - Circuit breaker pattern triggers
 - Application health check failures
 - Automated alerting from database monitoring
 
 **Response Procedure:**
+
 1. [ ] Incident Commander assesses database failure type (corruption, connectivity, hardware)
 2. [ ] Check database provider (Neon) status page for known issues
 3. [ ] If connectivity issue:
@@ -131,12 +136,14 @@ This plan covers:
 **Probability:** Medium | **Impact:** High
 
 **Detection:**
+
 - AWS WAF alerts on anomalous traffic patterns
 - CloudFront origin request spike alerts
 - GuardDuty network anomaly detection
 - Application response time degradation
 
 **Response Procedure:**
+
 1. [ ] Incident Commander acknowledges DDoS detection alert
 2. [ ] Verify attack via AWS WAF and CloudFront metrics
 3. [ ] Enable AWS Shield Advanced protections (if not already active)
@@ -162,11 +169,13 @@ This plan covers:
 **Probability:** Medium | **Impact:** High (3-person team)
 
 **Detection:**
+
 - Team member unresponsive for >4 hours during business hours
 - Planned leave without coverage arrangement
 - Medical or personal emergency
 
 **Response Procedure:**
+
 1. [ ] Remaining team members assess impact based on unavailable person's role
 2. [ ] Activate knowledge transfer documentation:
    - All system credentials stored in shared secrets management (AWS Secrets Manager)
@@ -174,11 +183,11 @@ This plan covers:
    - Runbooks documented for all critical operations
 3. [ ] Redistribute critical responsibilities:
 
-| If Unavailable | Critical Functions | Covered By | Compensating Control |
-|---|---|---|---|
-| CEO/Founder | Security decisions, customer escalations, regulatory contact | CTO + automated monitoring | Pre-approved incident response procedures |
-| CTO/Lead Engineer | Infrastructure management, deployment, database admin | CEO + IaC automation | Automated deployment pipelines, documented runbooks |
-| Engineer | Feature development, bug fixes, monitoring | CTO + automated alerting | Automated testing, CI/CD pipeline |
+| If Unavailable    | Critical Functions                                           | Covered By                 | Compensating Control                                |
+| ----------------- | ------------------------------------------------------------ | -------------------------- | --------------------------------------------------- |
+| CEO/Founder       | Security decisions, customer escalations, regulatory contact | CTO + automated monitoring | Pre-approved incident response procedures           |
+| CTO/Lead Engineer | Infrastructure management, deployment, database admin        | CEO + IaC automation       | Automated deployment pipelines, documented runbooks |
+| Engineer          | Feature development, bug fixes, monitoring                   | CTO + automated alerting   | Automated testing, CI/CD pipeline                   |
 
 4. [ ] If unavailability exceeds 5 business days:
    - Engage pre-identified contractor from approved contractor list
@@ -193,12 +202,14 @@ This plan covers:
 **Probability:** Low-Medium | **Impact:** Critical
 
 **Detection:**
+
 - GuardDuty malware findings
 - Unusual encryption activity on S3 buckets (Macie alerts)
 - File system anomalies
 - Unauthorized IAM activity alerts
 
 **Response Procedure:**
+
 1. [ ] Incident Commander declares security incident
 2. [ ] IMMEDIATELY isolate affected systems:
    - Revoke compromised IAM credentials
@@ -230,6 +241,7 @@ This plan covers:
 **Probability:** Low-Medium | **Impact:** Critical
 
 **Detection:**
+
 - Breach Sentinel automated monitoring alerts
 - GuardDuty unauthorized access findings
 - Security Hub compliance drift detection
@@ -237,6 +249,7 @@ This plan covers:
 - Customer or third-party notification
 
 **Response Procedure:**
+
 1. [ ] Incident Commander activates Breach Response Team (entire 3-person team)
 2. [ ] Contain the breach:
    - Revoke compromised credentials immediately
@@ -275,53 +288,54 @@ The CEO/Founder has sole authority to activate the Business Continuity Plan. In 
 
 ### 5.2 Crisis Team Roles
 
-| Role | Primary | Backup | Responsibilities |
-|---|---|---|---|
-| Incident Commander | CEO/Founder | CTO | Overall crisis coordination, stakeholder communication, decision authority |
-| Technical Lead | CTO | Engineer | Technical assessment, recovery execution, system restoration |
-| Operations Lead | Engineer | CTO | Monitoring, customer support triage, evidence preservation |
-| Communications Lead | CEO/Founder | CTO | Customer notifications, regulatory contact, status page updates |
+| Role                | Primary     | Backup   | Responsibilities                                                           |
+| ------------------- | ----------- | -------- | -------------------------------------------------------------------------- |
+| Incident Commander  | CEO/Founder | CTO      | Overall crisis coordination, stakeholder communication, decision authority |
+| Technical Lead      | CTO         | Engineer | Technical assessment, recovery execution, system restoration               |
+| Operations Lead     | Engineer    | CTO      | Monitoring, customer support triage, evidence preservation                 |
+| Communications Lead | CEO/Founder | CTO      | Customer notifications, regulatory contact, status page updates            |
 
 ### 5.3 Escalation Matrix
 
-| Severity | Response Time | Escalation |
-|---|---|---|
-| Critical (data breach, total platform outage) | Immediate (within 15 minutes) | All team members notified simultaneously |
-| High (partial outage, security incident) | Within 30 minutes | Incident Commander + Technical Lead |
-| Medium (degraded service, non-critical failure) | Within 2 hours | Technical Lead assesses, escalates if needed |
-| Low (minor issue, workaround available) | Next business day | Logged for regular review |
+| Severity                                        | Response Time                 | Escalation                                   |
+| ----------------------------------------------- | ----------------------------- | -------------------------------------------- |
+| Critical (data breach, total platform outage)   | Immediate (within 15 minutes) | All team members notified simultaneously     |
+| High (partial outage, security incident)        | Within 30 minutes             | Incident Commander + Technical Lead          |
+| Medium (degraded service, non-critical failure) | Within 2 hours                | Technical Lead assesses, escalates if needed |
+| Low (minor issue, workaround available)         | Next business day             | Logged for regular review                    |
 
 ## 6. Communication Plan
 
 ### 6.1 Internal Communication
 
-| When | Channel | Audience | Content |
-|---|---|---|---|
-| Incident detected | Slack/Signal (encrypted) | All team members | Alert with initial assessment |
-| Every 30 minutes during crisis | Slack/Signal | All team members | Status update, actions taken, next steps |
-| Crisis resolved | Email + Slack | All team members | Resolution summary, post-incident review schedule |
+| When                           | Channel                  | Audience         | Content                                           |
+| ------------------------------ | ------------------------ | ---------------- | ------------------------------------------------- |
+| Incident detected              | Slack/Signal (encrypted) | All team members | Alert with initial assessment                     |
+| Every 30 minutes during crisis | Slack/Signal             | All team members | Status update, actions taken, next steps          |
+| Crisis resolved                | Email + Slack            | All team members | Resolution summary, post-incident review schedule |
 
 ### 6.2 Customer Communication
 
-| When | Channel | Audience | Content |
-|---|---|---|---|
-| Within 1 hour of confirmed impact | Platform status page + email | All affected customers | Acknowledgment, estimated impact, next update time |
-| Every 2 hours during incident | Platform status page | All customers | Status update, progress toward resolution |
-| Upon resolution | Email | All affected customers | Resolution confirmation, root cause summary, prevention measures |
-| Post-incident (within 5 business days) | Email | Affected customers | Detailed incident report, lessons learned, improvements |
+| When                                   | Channel                      | Audience               | Content                                                          |
+| -------------------------------------- | ---------------------------- | ---------------------- | ---------------------------------------------------------------- |
+| Within 1 hour of confirmed impact      | Platform status page + email | All affected customers | Acknowledgment, estimated impact, next update time               |
+| Every 2 hours during incident          | Platform status page         | All customers          | Status update, progress toward resolution                        |
+| Upon resolution                        | Email                        | All affected customers | Resolution confirmation, root cause summary, prevention measures |
+| Post-incident (within 5 business days) | Email                        | Affected customers     | Detailed incident report, lessons learned, improvements          |
 
 ### 6.3 Regulatory Communication
 
-| When | Channel | Authority | Content |
-|---|---|---|---|
+| When                                     | Channel                     | Authority                                        | Content                                                                                            |
+| ---------------------------------------- | --------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
 | Within 72 hours of confirmed data breach | Formal written notification | Relevant supervisory authority (ICO, CNIL, etc.) | Nature of breach, categories of data, number of affected individuals, consequences, measures taken |
-| As required | Formal correspondence | Financial regulators (if applicable) | Incident details per regulatory requirements |
+| As required                              | Formal correspondence       | Financial regulators (if applicable)             | Incident details per regulatory requirements                                                       |
 
 **Regulatory contacts are maintained in GOV-029 Authority Contact Register.**
 
 ### 6.4 Communication Templates
 
 Pre-approved communication templates are maintained for:
+
 - Initial customer notification (confirmed incident)
 - Status update (during incident)
 - Resolution notification
@@ -363,17 +377,18 @@ After recovery, the following must be validated before declaring the incident re
 
 ### 8.1 Testing Cadence
 
-| Test Type | Frequency | Next Scheduled | Participants | Duration |
-|---|---|---|---|---|
-| Tabletop Exercise | Quarterly | Q2 2026 | All team members | 2 hours |
-| Communication Test | Quarterly (with tabletop) | Q2 2026 | All team members | 30 minutes |
-| Database Recovery Test | Semi-annually | Q2 2026 | CTO + Engineer | 2-4 hours |
-| Full Functional Test | Annually | Q3 2026 | All team members | Full day |
-| Backup Restoration Verification | Monthly | Ongoing | CTO (automated) | 1 hour |
+| Test Type                       | Frequency                 | Next Scheduled | Participants     | Duration   |
+| ------------------------------- | ------------------------- | -------------- | ---------------- | ---------- |
+| Tabletop Exercise               | Quarterly                 | Q2 2026        | All team members | 2 hours    |
+| Communication Test              | Quarterly (with tabletop) | Q2 2026        | All team members | 30 minutes |
+| Database Recovery Test          | Semi-annually             | Q2 2026        | CTO + Engineer   | 2-4 hours  |
+| Full Functional Test            | Annually                  | Q3 2026        | All team members | Full day   |
+| Backup Restoration Verification | Monthly                   | Ongoing        | CTO (automated)  | 1 hour     |
 
 ### 8.2 Tabletop Exercise Format
 
 Each quarterly tabletop exercise will:
+
 1. Select a disaster scenario from Section 4
 2. Walk through response procedures step-by-step
 3. Identify gaps or outdated procedures
@@ -383,6 +398,7 @@ Each quarterly tabletop exercise will:
 ### 8.3 Test Results Documentation
 
 All BCP tests must be documented with:
+
 - Date and participants
 - Scenario tested
 - Procedures followed
@@ -404,42 +420,42 @@ Test results are stored as evidence for ISO 27001 audit readiness.
 
 ### 9.2 Change Log
 
-| Date | Version | Change Description | Author |
-|---|---|---|---|
-| March 10, 2026 | 1.0 | Initial BCP creation | CEO/Founder |
+| Date           | Version | Change Description   | Author      |
+| -------------- | ------- | -------------------- | ----------- |
+| March 10, 2026 | 1.0     | Initial BCP creation | CEO/Founder |
 
 ## 10. Related Documents
 
-| Document | Reference |
-|---|---|
-| ICT Continuity Plan | GOV-023 |
-| Asset Register | GOV-024 |
-| Segregation of Duties Matrix | GOV-025 |
-| Post-Incident Review Process | GOV-026 |
-| Authority Contact Register | GOV-029 |
-| Incident Response Plan | Operational SOP |
-| Risk Appetite Statement | GOV-002 |
-| Security Governance Committee Charter | GOV-001 |
+| Document                              | Reference       |
+| ------------------------------------- | --------------- |
+| ICT Continuity Plan                   | GOV-023         |
+| Asset Register                        | GOV-024         |
+| Segregation of Duties Matrix          | GOV-025         |
+| Post-Incident Review Process          | GOV-026         |
+| Authority Contact Register            | GOV-029         |
+| Incident Response Plan                | Operational SOP |
+| Risk Appetite Statement               | GOV-002         |
+| Security Governance Committee Charter | GOV-001         |
 
 ## 11. ISO 27001:2022 Control Mapping
 
-| Control | Description | How This Document Addresses It |
-|---|---|---|
-| A.5.29 | Information security during disruption | This BCP defines procedures for maintaining security during and after disruption |
-| A.5.30 | ICT readiness for business continuity | Cross-referenced with GOV-023 ICT Continuity Plan |
-| A.5.24 | Information security incident management planning | Incident response procedures integrated into disaster scenarios |
-| A.5.26 | Response to information security incidents | Step-by-step response procedures for each scenario |
-| A.5.27 | Learning from information security incidents | Post-incident review referenced (GOV-026) |
+| Control | Description                                       | How This Document Addresses It                                                   |
+| ------- | ------------------------------------------------- | -------------------------------------------------------------------------------- |
+| A.5.29  | Information security during disruption            | This BCP defines procedures for maintaining security during and after disruption |
+| A.5.30  | ICT readiness for business continuity             | Cross-referenced with GOV-023 ICT Continuity Plan                                |
+| A.5.24  | Information security incident management planning | Incident response procedures integrated into disaster scenarios                  |
+| A.5.26  | Response to information security incidents        | Step-by-step response procedures for each scenario                               |
+| A.5.27  | Learning from information security incidents      | Post-incident review referenced (GOV-026)                                        |
 
 ---
 
 ## 12. Approval and Signature
 
-| Role | Name | Signature | Date |
-|---|---|---|---|
-| **Document Owner** | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
-| **Approver** | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
-| **Technical Review** | CTO | Geoffrey Madu Jr. | March 10, 2026 |
+| Role                 | Name          | Signature         | Date           |
+| -------------------- | ------------- | ----------------- | -------------- |
+| **Document Owner**   | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
+| **Approver**         | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
+| **Technical Review** | CTO           | Geoffrey Madu Jr. | March 10, 2026 |
 
 **Approval Statement:** I have reviewed this Business Continuity Plan and confirm it accurately reflects Halogate's operational reality, recovery capabilities, and organizational structure. I authorize its implementation and commit to the testing schedule defined herein.
 
@@ -449,4 +465,4 @@ Test results are stored as evidence for ISO 27001 audit readiness.
 
 ---
 
-*This document is classified as Internal and must not be shared outside of Halogate without explicit CEO approval. It contains sensitive operational recovery procedures and infrastructure details.*
+_This document is classified as Internal and must not be shared outside of Halogate without explicit CEO approval. It contains sensitive operational recovery procedures and infrastructure details._

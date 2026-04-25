@@ -10,26 +10,26 @@ Halogate provides a comprehensive blockchain compliance platform addressing the 
 
 ### 1.1 Major Regulatory Frameworks
 
-| Framework | Jurisdiction | Effective Date | Key Requirements | Halogate Coverage |
-|-----------|-------------|----------------|------------------|-------------------|
-| **MiCA** | EU 27 States | Dec 30, 2024 | CASP licensing, white papers, capital requirements, AML/KYC | Full |
-| **DORA** | EU | Jan 17, 2025 | ICT risk management, incident reporting, vendor registers, penetration testing | Full |
-| **FATF Travel Rule** | Global (99 jurisdictions) | Active | Originator/beneficiary data exchange for all transfers | Full |
-| **GDPR** | EU + Global reach | Active | Right to erasure, data protection, consent management | Full |
-| **ESEF/iXBRL** | EU Listed Companies | Active | Digital financial reporting with ESMA taxonomy | Full |
-| **SOC 2** | US/Global | Voluntary | Trust service criteria (Security, Availability, etc.) | Full |
-| **VASP Licensing** | Multi-jurisdictional | Varies | Local licensing requirements for virtual asset services | Full |
+| Framework            | Jurisdiction              | Effective Date | Key Requirements                                                               | Halogate Coverage |
+| -------------------- | ------------------------- | -------------- | ------------------------------------------------------------------------------ | ----------------- |
+| **MiCA**             | EU 27 States              | Dec 30, 2024   | CASP licensing, white papers, capital requirements, AML/KYC                    | Full              |
+| **DORA**             | EU                        | Jan 17, 2025   | ICT risk management, incident reporting, vendor registers, penetration testing | Full              |
+| **FATF Travel Rule** | Global (99 jurisdictions) | Active         | Originator/beneficiary data exchange for all transfers                         | Full              |
+| **GDPR**             | EU + Global reach         | Active         | Right to erasure, data protection, consent management                          | Full              |
+| **ESEF/iXBRL**       | EU Listed Companies       | Active         | Digital financial reporting with ESMA taxonomy                                 | Full              |
+| **SOC 2**            | US/Global                 | Voluntary      | Trust service criteria (Security, Availability, etc.)                          | Full              |
+| **VASP Licensing**   | Multi-jurisdictional      | Varies         | Local licensing requirements for virtual asset services                        | Full              |
 
 ### 1.2 Regulatory Challenges by Customer Type
 
-| Customer Segment | Primary Regulations | Key Challenges | Halogate Solution |
-|------------------|--------------------|-----------------|--------------------|
-| **Crypto Exchanges** | MiCA, FATF Travel Rule, DORA | CASP licensing, transaction monitoring, operational resilience | CASP Licensing, Travel Rule Hub, MiCA/DORA Controls |
-| **DeFi Protocols** | MiCA, Smart Contract Security | DAO governance, smart contract audits, MEV protection | DAO Governance, Smart Contract Audit, Governance Attacks |
-| **Stablecoin Issuers** | MiCA (ARTs/EMTs), Reserve Requirements | Reserve attestations, white paper compliance | Stablecoin Reserves, MiCA White Papers, Proof of Reserves |
-| **NFT Marketplaces** | MiCA, IP Protection, AML | Collection compliance, royalty tracking, wash trading | NFT Compliance, Market Surveillance |
-| **Custodians** | MiCA Class 3, SOC 2, DORA | Asset segregation, key management, incident response | BYOK Management, Blockchain Audit Readiness |
-| **DAOs** | Securities Law, Governance | Legal wrapper compliance, voting integrity, treasury management | DAO Governance, Governance Attacks |
+| Customer Segment       | Primary Regulations                    | Key Challenges                                                  | Halogate Solution                                         |
+| ---------------------- | -------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------- |
+| **Crypto Exchanges**   | MiCA, FATF Travel Rule, DORA           | CASP licensing, transaction monitoring, operational resilience  | CASP Licensing, Travel Rule Hub, MiCA/DORA Controls       |
+| **DeFi Protocols**     | MiCA, Smart Contract Security          | DAO governance, smart contract audits, MEV protection           | DAO Governance, Smart Contract Audit, Governance Attacks  |
+| **Stablecoin Issuers** | MiCA (ARTs/EMTs), Reserve Requirements | Reserve attestations, white paper compliance                    | Stablecoin Reserves, MiCA White Papers, Proof of Reserves |
+| **NFT Marketplaces**   | MiCA, IP Protection, AML               | Collection compliance, royalty tracking, wash trading           | NFT Compliance, Market Surveillance                       |
+| **Custodians**         | MiCA Class 3, SOC 2, DORA              | Asset segregation, key management, incident response            | BYOK Management, Blockchain Audit Readiness               |
+| **DAOs**               | Securities Law, Governance             | Legal wrapper compliance, voting integrity, treasury management | DAO Governance, Governance Attacks                        |
 
 ---
 
@@ -155,15 +155,15 @@ Halogate provides a comprehensive blockchain compliance platform addressing the 
 
 ### 2.2 Feature Categories
 
-| Category | Features | Primary Regulations Addressed |
-|----------|----------|------------------------------|
-| **Enterprise Key & Report Sovereignty** | BYOK Key Management, Sovereign Reporting, Blockchain Audit Readiness | SOC 2, ESEF, MiCA |
-| **Core Blockchain Privacy** | Crypto-Shredding, Blockchain Privacy, Chain Integrations, Analytics Aggregator | GDPR, EDPB Guidelines 02/2025 |
-| **Regulatory Compliance** | MiCA & DORA, MiCA White Papers, CASP Licensing, Travel Rule, Market Surveillance | MiCA, DORA, FATF, MAR |
-| **Asset Type Compliance** | DeFi, NFT, Stablecoin Reserves, Token Launch, Airdrop | MiCA ARTs/EMTs, Securities Law |
-| **Smart Contract & Protocol Security** | Smart Contract Audit, Protocol Upgrades, Oracle Security, Bridge Risk | DORA ICT Requirements, SOC 2 |
-| **DeFi Risk Management** | MEV Protection, Flash Loan Risk, Governance Attacks, Liquidity Pools | MiCA DeFi Provisions |
-| **Advanced Infrastructure** | L2 Controls, ZK Attestation, Proof of Reserves, Restaking | MiCA, Reserve Requirements |
+| Category                                | Features                                                                         | Primary Regulations Addressed  |
+| --------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------ |
+| **Enterprise Key & Report Sovereignty** | BYOK Key Management, Sovereign Reporting, Blockchain Audit Readiness             | SOC 2, ESEF, MiCA              |
+| **Core Blockchain Privacy**             | Crypto-Shredding, Blockchain Privacy, Chain Integrations, Analytics Aggregator   | GDPR, EDPB Guidelines 02/2025  |
+| **Regulatory Compliance**               | MiCA & DORA, MiCA White Papers, CASP Licensing, Travel Rule, Market Surveillance | MiCA, DORA, FATF, MAR          |
+| **Asset Type Compliance**               | DeFi, NFT, Stablecoin Reserves, Token Launch, Airdrop                            | MiCA ARTs/EMTs, Securities Law |
+| **Smart Contract & Protocol Security**  | Smart Contract Audit, Protocol Upgrades, Oracle Security, Bridge Risk            | DORA ICT Requirements, SOC 2   |
+| **DeFi Risk Management**                | MEV Protection, Flash Loan Risk, Governance Attacks, Liquidity Pools             | MiCA DeFi Provisions           |
+| **Advanced Infrastructure**             | L2 Controls, ZK Attestation, Proof of Reserves, Restaking                        | MiCA, Reserve Requirements     |
 
 ---
 
@@ -337,20 +337,20 @@ Halogate provides comprehensive NCA (National Competent Authority) submission gu
 
 #### 3.3.1 EU NCA Coverage
 
-| NCA Code | Country | Processing Days | Submission Method | OAM Integration |
-|----------|---------|-----------------|-------------------|-----------------|
-| BAFIN | Germany | 90 | Portal | Bundesanzeiger |
-| AMF | France | 120 | Portal (GECO) | Info-financiere.fr |
-| CNMV | Spain | 90 | Portal (Sede Electronica) | CNMV Official Registry |
-| CONSOB | Italy | 100 | Portal (Reserved Area) | CONSOB Storage |
-| AFM | Netherlands | 60 | Portal (Meldingenportaal) | AFM Regulated Info |
-| CSSF | Luxembourg | 60 | Portal (eDesk) | Luxembourg OAM |
-| MFSA | Malta | 90 | Portal (Licensing Portal) | Malta Stock Exchange |
-| CYSEC | Cyprus | 75 | Portal | Cyprus Stock Exchange |
-| CBI | Ireland | 120 | Portal (ONR) | Irish Stock Exchange |
-| FCA | UK | 90 | Portal (Connect) | UK OAM |
+| NCA Code | Country     | Processing Days | Submission Method         | OAM Integration        |
+| -------- | ----------- | --------------- | ------------------------- | ---------------------- |
+| BAFIN    | Germany     | 90              | Portal                    | Bundesanzeiger         |
+| AMF      | France      | 120             | Portal (GECO)             | Info-financiere.fr     |
+| CNMV     | Spain       | 90              | Portal (Sede Electronica) | CNMV Official Registry |
+| CONSOB   | Italy       | 100             | Portal (Reserved Area)    | CONSOB Storage         |
+| AFM      | Netherlands | 60              | Portal (Meldingenportaal) | AFM Regulated Info     |
+| CSSF     | Luxembourg  | 60              | Portal (eDesk)            | Luxembourg OAM         |
+| MFSA     | Malta       | 90              | Portal (Licensing Portal) | Malta Stock Exchange   |
+| CYSEC    | Cyprus      | 75              | Portal                    | Cyprus Stock Exchange  |
+| CBI      | Ireland     | 120             | Portal (ONR)              | Irish Stock Exchange   |
+| FCA      | UK          | 90              | Portal (Connect)          | UK OAM                 |
 
-*Full coverage: All 27 EU NCAs + UK with step-by-step submission instructions*
+_Full coverage: All 27 EU NCAs + UK with step-by-step submission instructions_
 
 #### 3.3.2 NCA Submission Workflow
 
@@ -499,14 +499,14 @@ For each ESEF report submission, Halogate generates ESMA-compliant XML manifest 
 
 #### 3.3.5 Accepted File Formats by NCA
 
-| NCA | PDF | XBRL | iXBRL | XML | ZIP | Notes |
-|-----|-----|------|-------|-----|-----|-------|
-| BaFin | Yes | Yes | No | Yes | Yes | XBRL preferred |
-| AMF | Yes | No | Yes | No | Yes | iXBRL required for ESEF |
-| CONSOB | Yes | Yes | Yes | Yes | No | Digital signature required |
-| AFM | Yes | Yes | No | Yes | Yes | eHerkenning validation |
-| CSSF | Yes | Yes | Yes | No | Yes | LuxTrust signing |
-| MFSA | Yes | Yes | No | Yes | Yes | Technology audit required |
+| NCA    | PDF | XBRL | iXBRL | XML | ZIP | Notes                      |
+| ------ | --- | ---- | ----- | --- | --- | -------------------------- |
+| BaFin  | Yes | Yes  | No    | Yes | Yes | XBRL preferred             |
+| AMF    | Yes | No   | Yes   | No  | Yes | iXBRL required for ESEF    |
+| CONSOB | Yes | Yes  | Yes   | Yes | No  | Digital signature required |
+| AFM    | Yes | Yes  | No    | Yes | Yes | eHerkenning validation     |
+| CSSF   | Yes | Yes  | Yes   | No  | Yes | LuxTrust signing           |
+| MFSA   | Yes | Yes  | No    | Yes | Yes | Technology audit required  |
 
 ---
 
@@ -842,58 +842,58 @@ For each ESEF report submission, Halogate generates ESMA-compliant XML manifest 
 
 ### 5.1 Crypto Exchange (CASP Class 2/3)
 
-| Challenge | Halogate Solution | Measurable Outcome |
-|-----------|-------------------|-------------------|
-| MiCA CASP licensing in 6+ months | Pre-built MiCA controls + template library | Reduce licensing time by 40% |
-| €150K capital + ongoing compliance costs | Automated compliance workflows | Cut compliance FTE by 2-3 positions |
-| Travel Rule zero-threshold requirement | Travel Rule Hub with multi-protocol support | 100% transaction coverage |
-| Client asset segregation requirements | BYOK + custody controls | Auditable key sovereignty |
-| DORA ICT risk management | Vendor register + resilience testing | Pass NCA audit first time |
+| Challenge                                | Halogate Solution                           | Measurable Outcome                  |
+| ---------------------------------------- | ------------------------------------------- | ----------------------------------- |
+| MiCA CASP licensing in 6+ months         | Pre-built MiCA controls + template library  | Reduce licensing time by 40%        |
+| €150K capital + ongoing compliance costs | Automated compliance workflows              | Cut compliance FTE by 2-3 positions |
+| Travel Rule zero-threshold requirement   | Travel Rule Hub with multi-protocol support | 100% transaction coverage           |
+| Client asset segregation requirements    | BYOK + custody controls                     | Auditable key sovereignty           |
+| DORA ICT risk management                 | Vendor register + resilience testing        | Pass NCA audit first time           |
 
 ### 5.2 Stablecoin Issuer (ART/EMT)
 
-| Challenge | Halogate Solution | Measurable Outcome |
-|-----------|-------------------|-------------------|
-| Reserve attestation requirements | Proof of Reserves + Stablecoin Reserves | Real-time reserve transparency |
-| MiCA white paper approval | iXBRL White Paper Generator | Compliant white paper in days |
-| ESMA reporting obligations | Sovereign Reporting Engine | Automated ESEF-compliant reports |
-| Cross-border operations | NCA Passport Tracker | Pan-EU compliance dashboard |
+| Challenge                        | Halogate Solution                       | Measurable Outcome               |
+| -------------------------------- | --------------------------------------- | -------------------------------- |
+| Reserve attestation requirements | Proof of Reserves + Stablecoin Reserves | Real-time reserve transparency   |
+| MiCA white paper approval        | iXBRL White Paper Generator             | Compliant white paper in days    |
+| ESMA reporting obligations       | Sovereign Reporting Engine              | Automated ESEF-compliant reports |
+| Cross-border operations          | NCA Passport Tracker                    | Pan-EU compliance dashboard      |
 
 ### 5.3 DeFi Protocol
 
-| Challenge | Halogate Solution | Measurable Outcome |
-|-----------|-------------------|-------------------|
-| DAO governance compliance | DAO Governance + Governance Attacks | Legal wrapper guidance + vote integrity |
-| Smart contract security | Smart Contract Audit + Protocol Upgrades | Pre-deployment vulnerability detection |
-| MEV and flash loan attacks | MEV Protection + Flash Loan Risk | Real-time attack detection |
-| Decentralization vs. compliance tension | Privacy-preserving ZK attestations | Compliance without centralization |
+| Challenge                               | Halogate Solution                        | Measurable Outcome                      |
+| --------------------------------------- | ---------------------------------------- | --------------------------------------- |
+| DAO governance compliance               | DAO Governance + Governance Attacks      | Legal wrapper guidance + vote integrity |
+| Smart contract security                 | Smart Contract Audit + Protocol Upgrades | Pre-deployment vulnerability detection  |
+| MEV and flash loan attacks              | MEV Protection + Flash Loan Risk         | Real-time attack detection              |
+| Decentralization vs. compliance tension | Privacy-preserving ZK attestations       | Compliance without centralization       |
 
 ### 5.4 NFT Marketplace
 
-| Challenge | Halogate Solution | Measurable Outcome |
-|-----------|-------------------|-------------------|
-| IP rights and royalty compliance | NFT Compliance module | Automated royalty tracking |
-| Wash trading detection | Market Surveillance | Real-time abuse detection |
-| AML for high-value NFTs | Blockchain Analytics | Transaction monitoring |
-| Creator tax reporting | Tax Reporting + CARF | Automated 1099/W-8 generation |
+| Challenge                        | Halogate Solution     | Measurable Outcome            |
+| -------------------------------- | --------------------- | ----------------------------- |
+| IP rights and royalty compliance | NFT Compliance module | Automated royalty tracking    |
+| Wash trading detection           | Market Surveillance   | Real-time abuse detection     |
+| AML for high-value NFTs          | Blockchain Analytics  | Transaction monitoring        |
+| Creator tax reporting            | Tax Reporting + CARF  | Automated 1099/W-8 generation |
 
 ### 5.5 Custodian (CASP Class 3)
 
-| Challenge | Halogate Solution | Measurable Outcome |
-|-----------|-------------------|-------------------|
-| SOC 2 Type 2 certification | Blockchain Audit Readiness + Controls Library | Certification-ready in 6 months |
-| Client key management | BYOK Key Management | Complete key sovereignty for clients |
-| Instant key revocation for security | Kill Switch capability | Sub-second key revocation |
-| Multi-chain custody compliance | Chain Integrations | Unified multi-chain controls |
+| Challenge                           | Halogate Solution                             | Measurable Outcome                   |
+| ----------------------------------- | --------------------------------------------- | ------------------------------------ |
+| SOC 2 Type 2 certification          | Blockchain Audit Readiness + Controls Library | Certification-ready in 6 months      |
+| Client key management               | BYOK Key Management                           | Complete key sovereignty for clients |
+| Instant key revocation for security | Kill Switch capability                        | Sub-second key revocation            |
+| Multi-chain custody compliance      | Chain Integrations                            | Unified multi-chain controls         |
 
 ### 5.6 DAO (Tokenized Organization)
 
-| Challenge | Halogate Solution | Measurable Outcome |
-|-----------|-------------------|-------------------|
-| Legal entity structure | DAO Governance module | Legal wrapper recommendations |
-| Treasury management | Treasury controls + multi-sig guidance | Compliant treasury operations |
-| Member liability protection | Governance documentation | Limited liability structure |
-| Securities law compliance | Token classification guidance | Howey Test analysis |
+| Challenge                   | Halogate Solution                      | Measurable Outcome            |
+| --------------------------- | -------------------------------------- | ----------------------------- |
+| Legal entity structure      | DAO Governance module                  | Legal wrapper recommendations |
+| Treasury management         | Treasury controls + multi-sig guidance | Compliant treasury operations |
+| Member liability protection | Governance documentation               | Limited liability structure   |
+| Securities law compliance   | Token classification guidance          | Howey Test analysis           |
 
 ---
 
@@ -901,14 +901,14 @@ For each ESEF report submission, Halogate generates ESMA-compliant XML manifest 
 
 ### 6.1 Unique Halogate Capabilities
 
-| Capability | Traditional GRC | Blockchain-Native Tools | Halogate |
-|------------|-----------------|------------------------|----------|
-| Crypto-Shredding | Not available | Limited | Full implementation with proof generation |
-| BYOK Architecture | Rarely offered | Not offered | Production-ready with AWS KMS integration |
-| Sovereign Reporting | Manual process | Not offered | Automated iXBRL with tenant signatures |
-| Travel Rule Hub | Not offered | Point solutions | Integrated with full compliance stack |
-| Cross-chain Analytics | Not offered | Siloed chains | Unified multi-chain view |
-| MiCA + DORA Combined | Separate tools | Partial coverage | Single platform, 1,390 controls |
+| Capability            | Traditional GRC | Blockchain-Native Tools | Halogate                                  |
+| --------------------- | --------------- | ----------------------- | ----------------------------------------- |
+| Crypto-Shredding      | Not available   | Limited                 | Full implementation with proof generation |
+| BYOK Architecture     | Rarely offered  | Not offered             | Production-ready with AWS KMS integration |
+| Sovereign Reporting   | Manual process  | Not offered             | Automated iXBRL with tenant signatures    |
+| Travel Rule Hub       | Not offered     | Point solutions         | Integrated with full compliance stack     |
+| Cross-chain Analytics | Not offered     | Siloed chains           | Unified multi-chain view                  |
+| MiCA + DORA Combined  | Separate tools  | Partial coverage        | Single platform, 1,390 controls           |
 
 ### 6.2 Key Differentiators
 
@@ -964,25 +964,25 @@ For each ESEF report submission, Halogate generates ESMA-compliant XML manifest 
 
 ## Appendix B: Halogate Feature Index
 
-| Feature | Category | Primary Regulation | Page URL |
-|---------|----------|-------------------|----------|
-| BYOK Key Management | Enterprise Sovereignty | SOC 2, MiCA | /byok-management |
-| Sovereign Reporting | Enterprise Sovereignty | ESEF, MiCA | /sovereign-reporting |
-| Blockchain Audit Readiness | Enterprise Sovereignty | SOC 2 | /blockchain-audit-readiness |
-| Crypto-Shredding | Core Privacy | GDPR | /crypto-shredding |
-| Blockchain Analytics | Core Privacy | FATF, MiCA | /blockchain-analytics |
-| Chain Integrations | Core Privacy | Multi-regulation | /chain-integrations |
-| MiCA & DORA | Regulatory | MiCA, DORA | /mica-dora |
-| Travel Rule Hub | Regulatory | FATF | /travel-rule |
-| CASP Licensing | Regulatory | MiCA | /casp-licensing |
-| Market Surveillance | Regulatory | MAR, MiCA | /market-abuse |
-| Smart Contract Audit | Protocol Security | DORA, SOC 2 | /smart-contract-audit |
-| DAO Governance | DeFi Risk | Securities Law | /dao-governance |
-| Stablecoin Reserves | Asset Compliance | MiCA ARTs/EMTs | /stablecoin-reserves |
-| Proof of Reserves | Infrastructure | MiCA | /proof-of-reserves |
+| Feature                    | Category               | Primary Regulation | Page URL                    |
+| -------------------------- | ---------------------- | ------------------ | --------------------------- |
+| BYOK Key Management        | Enterprise Sovereignty | SOC 2, MiCA        | /byok-management            |
+| Sovereign Reporting        | Enterprise Sovereignty | ESEF, MiCA         | /sovereign-reporting        |
+| Blockchain Audit Readiness | Enterprise Sovereignty | SOC 2              | /blockchain-audit-readiness |
+| Crypto-Shredding           | Core Privacy           | GDPR               | /crypto-shredding           |
+| Blockchain Analytics       | Core Privacy           | FATF, MiCA         | /blockchain-analytics       |
+| Chain Integrations         | Core Privacy           | Multi-regulation   | /chain-integrations         |
+| MiCA & DORA                | Regulatory             | MiCA, DORA         | /mica-dora                  |
+| Travel Rule Hub            | Regulatory             | FATF               | /travel-rule                |
+| CASP Licensing             | Regulatory             | MiCA               | /casp-licensing             |
+| Market Surveillance        | Regulatory             | MAR, MiCA          | /market-abuse               |
+| Smart Contract Audit       | Protocol Security      | DORA, SOC 2        | /smart-contract-audit       |
+| DAO Governance             | DeFi Risk              | Securities Law     | /dao-governance             |
+| Stablecoin Reserves        | Asset Compliance       | MiCA ARTs/EMTs     | /stablecoin-reserves        |
+| Proof of Reserves          | Infrastructure         | MiCA               | /proof-of-reserves          |
 
 ---
 
-*Document Version: 1.0*  
-*Last Updated: January 2026*  
-*Halogate - Enterprise Blockchain Compliance Platform*
+_Document Version: 1.0_  
+_Last Updated: January 2026_  
+_Halogate - Enterprise Blockchain Compliance Platform_

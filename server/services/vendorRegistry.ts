@@ -1,8 +1,5 @@
 import { db } from "../db";
-import { 
-  internalVendorRegistry,
-  insertInternalVendorRegistrySchema
-} from "@shared/schema";
+import { internalVendorRegistry, insertInternalVendorRegistrySchema } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import { logger } from "../logger";
 
@@ -30,7 +27,7 @@ export class InternalVendorService {
         dataTouched: ["Production Data", "Audit Logs", "User PII"],
         hasDpa: true,
         hasSocReport: true,
-        criticality: "critical"
+        criticality: "critical",
       },
       {
         name: "AWS",
@@ -38,7 +35,7 @@ export class InternalVendorService {
         dataTouched: ["Cloud Infrastructure", "Encryption Keys", "Evidence Vault"],
         hasDpa: true,
         hasSocReport: true,
-        criticality: "critical"
+        criticality: "critical",
       },
       {
         name: "Anthropic",
@@ -46,7 +43,7 @@ export class InternalVendorService {
         dataTouched: ["Privacy Policy Drafting", "Regulatory Summaries"],
         hasDpa: true,
         hasSocReport: true,
-        criticality: "high"
+        criticality: "high",
       },
       {
         name: "OpenAI",
@@ -54,7 +51,7 @@ export class InternalVendorService {
         dataTouched: ["AI Assistant Interactions"],
         hasDpa: true,
         hasSocReport: true,
-        criticality: "high"
+        criticality: "high",
       },
       {
         name: "Resend",
@@ -62,7 +59,7 @@ export class InternalVendorService {
         dataTouched: ["User Email Addresses", "Compliance Notifications"],
         hasDpa: true,
         hasSocReport: true,
-        criticality: "medium"
+        criticality: "medium",
       },
       {
         name: "Replit",
@@ -70,21 +67,21 @@ export class InternalVendorService {
         dataTouched: ["Source Code", "Deployment Configuration"],
         hasDpa: true,
         hasSocReport: true,
-        criticality: "high"
-      }
+        criticality: "high",
+      },
     ];
 
     try {
       for (const vendor of criticalVendors) {
         const existing = await db.query.internalVendorRegistry.findFirst({
-          where: eq(internalVendorRegistry.name, vendor.name)
+          where: eq(internalVendorRegistry.name, vendor.name),
         });
 
         if (!existing) {
           await db.insert(internalVendorRegistry).values({
             ...vendor,
             lastReviewDate: new Date(),
-            nextReviewDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000) // 1 year review cycle
+            nextReviewDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 year review cycle
           });
           logger.info(`[VendorRegistry] Seeded internal vendor: ${vendor.name}`);
         }

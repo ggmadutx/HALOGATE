@@ -1,20 +1,8 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import {
-  Plus,
-  AlertTriangle,
-  Users,
-  FileCheck,
-  X,
-  Shield,
-  FileText,
-} from "lucide-react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Plus, AlertTriangle, Users, FileCheck, X, Shield, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const quickActions = [
@@ -59,7 +47,10 @@ export function QuickActionsFAB() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col-reverse items-end gap-3" data-testid="quick-actions-fab">
+    <div
+      className="fixed bottom-6 right-6 z-50 flex flex-col-reverse items-end gap-3"
+      data-testid="quick-actions-fab"
+    >
       {quickActions.map((action, index) => {
         const Icon = action.icon;
         return (
@@ -69,7 +60,7 @@ export function QuickActionsFAB() {
               "transition-all duration-200 ease-out",
               isOpen
                 ? "opacity-100 translate-y-0 scale-100"
-                : "opacity-0 translate-y-4 scale-75 pointer-events-none"
+                : "opacity-0 translate-y-4 scale-75 pointer-events-none",
             )}
             style={{ transitionDelay: isOpen ? `${index * 50}ms` : "0ms" }}
           >
@@ -81,7 +72,7 @@ export function QuickActionsFAB() {
                   aria-label={action.label}
                   className={cn(
                     "inline-flex items-center justify-center h-11 w-11 rounded-full shadow-lg",
-                    action.color
+                    action.color,
                   )}
                   data-testid={`fab-${action.id}`}
                 >
@@ -100,7 +91,7 @@ export function QuickActionsFAB() {
           "h-14 w-14 rounded-full shadow-xl transition-all duration-300",
           isOpen
             ? "bg-muted-foreground hover:bg-muted-foreground/90 rotate-45"
-            : "bg-primary hover:bg-primary/90"
+            : "bg-primary hover:bg-primary/90",
         )}
         onClick={() => setIsOpen(!isOpen)}
         aria-label={isOpen ? "Close quick actions" : "Open quick actions"}

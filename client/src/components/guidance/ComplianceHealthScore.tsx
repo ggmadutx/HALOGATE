@@ -5,15 +5,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { 
-  Shield, 
-  TrendingUp, 
-  TrendingDown, 
+import {
+  Shield,
+  TrendingUp,
+  TrendingDown,
   Minus,
   AlertTriangle,
   CheckCircle2,
   ArrowRight,
-  Info
+  Info,
 } from "lucide-react";
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
@@ -71,13 +71,13 @@ function ScoreRing({ score, size = "lg" }: { score: number; size?: "sm" | "md" |
   const sizes = {
     sm: { container: "w-16 h-16", text: "text-lg", stroke: 6 },
     md: { container: "w-24 h-24", text: "text-2xl", stroke: 8 },
-    lg: { container: "w-32 h-32", text: "text-3xl", stroke: 10 }
+    lg: { container: "w-32 h-32", text: "text-3xl", stroke: 10 },
   };
-  
+
   const { container, text, stroke } = sizes[size];
   const circumference = 2 * Math.PI * 45;
   const offset = circumference - (score / 100) * circumference;
-  
+
   return (
     <div className={cn("relative", container)}>
       <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
@@ -144,40 +144,43 @@ export function ComplianceHealthScore() {
     );
   }
 
-  const scoreCategories: ScoreCategory[] = health ? [
-    {
-      name: "Policies",
-      score: health.policyScore,
-      icon: <Shield className="w-4 h-4" />,
-      path: "/policies",
-      description: "Policy completeness and review status"
-    },
-    {
-      name: "DSARs",
-      score: health.dsarScore,
-      icon: <CheckCircle2 className="w-4 h-4" />,
-      path: "/dsar",
-      description: "DSAR response times and completion rates"
-    },
-    {
-      name: "Training",
-      score: health.trainingScore,
-      icon: <CheckCircle2 className="w-4 h-4" />,
-      path: "/training",
-      description: "Staff training completion rates"
-    },
-    {
-      name: "Controls",
-      score: health.controlsScore,
-      icon: <Shield className="w-4 h-4" />,
-      path: "/controls",
-      description: "Privacy control implementation status"
-    }
-  ] : [];
+  const scoreCategories: ScoreCategory[] = health
+    ? [
+        {
+          name: "Policies",
+          score: health.policyScore,
+          icon: <Shield className="w-4 h-4" />,
+          path: "/policies",
+          description: "Policy completeness and review status",
+        },
+        {
+          name: "DSARs",
+          score: health.dsarScore,
+          icon: <CheckCircle2 className="w-4 h-4" />,
+          path: "/dsar",
+          description: "DSAR response times and completion rates",
+        },
+        {
+          name: "Training",
+          score: health.trainingScore,
+          icon: <CheckCircle2 className="w-4 h-4" />,
+          path: "/training",
+          description: "Staff training completion rates",
+        },
+        {
+          name: "Controls",
+          score: health.controlsScore,
+          icon: <Shield className="w-4 h-4" />,
+          path: "/controls",
+          description: "Privacy control implementation status",
+        },
+      ]
+    : [];
 
-  const trend = history && history.length > 1 
-    ? (health?.overallScore || 0) - (history[1]?.overallScore || 0)
-    : 0;
+  const trend =
+    history && history.length > 1
+      ? (health?.overallScore || 0) - (history[1]?.overallScore || 0)
+      : 0;
 
   return (
     <Card data-testid="card-compliance-health">
@@ -188,17 +191,21 @@ export function ComplianceHealthScore() {
             <CardTitle>Compliance Health</CardTitle>
           </div>
           {health && (
-            <Badge 
-              variant={health.overallScore >= 80 ? "default" : health.overallScore >= 60 ? "secondary" : "destructive"}
+            <Badge
+              variant={
+                health.overallScore >= 80
+                  ? "default"
+                  : health.overallScore >= 60
+                    ? "secondary"
+                    : "destructive"
+              }
               data-testid="badge-health-status"
             >
               {getScoreLabel(health.overallScore)}
             </Badge>
           )}
         </div>
-        <CardDescription>
-          Real-time compliance posture assessment
-        </CardDescription>
+        <CardDescription>Real-time compliance posture assessment</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         {!health ? (
@@ -233,8 +240,14 @@ export function ComplianceHealthScore() {
 
             <div className="grid grid-cols-2 gap-3">
               {scoreCategories.map((category) => (
-                <Button key={category.name} asChild variant="ghost" className="h-auto p-0 justify-start"><Link href={category.path}>
-                    <div 
+                <Button
+                  key={category.name}
+                  asChild
+                  variant="ghost"
+                  className="h-auto p-0 justify-start"
+                >
+                  <Link href={category.path}>
+                    <div
                       className="p-3 rounded-md border hover-elevate cursor-pointer w-full"
                       data-testid={`link-health-${category.name.toLowerCase()}`}
                     >
@@ -245,23 +258,22 @@ export function ComplianceHealthScore() {
                         </div>
                         <Tooltip>
                           <TooltipTrigger>
-                            <Info className="w-3 h-3 text-muted-foreground" /></TooltipTrigger>
+                            <Info className="w-3 h-3 text-muted-foreground" />
+                          </TooltipTrigger>
                           <TooltipContent>
                             <p className="text-xs">{category.description}</p>
                           </TooltipContent>
                         </Tooltip>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Progress 
-                          value={category.score} 
-                          className="h-2 flex-1"
-                        />
+                        <Progress value={category.score} className="h-2 flex-1" />
                         <span className={cn("text-sm font-bold", getScoreColor(category.score))}>
                           {category.score}
                         </span>
                       </div>
                     </div>
-                  </Link></Button>
+                  </Link>
+                </Button>
               ))}
             </div>
 
@@ -273,8 +285,8 @@ export function ComplianceHealthScore() {
                 </h4>
                 <ul className="space-y-1">
                   {health.complianceGaps.slice(0, 3).map((gap, i) => (
-                    <li 
-                      key={i} 
+                    <li
+                      key={i}
                       className="text-sm text-muted-foreground flex items-start gap-2"
                       data-testid={`text-gap-${i}`}
                     >
@@ -286,10 +298,12 @@ export function ComplianceHealthScore() {
               </div>
             )}
 
-            <Button asChild variant="outline" className="w-full" data-testid="button-view-details"><Link href="/dashboard">
+            <Button asChild variant="outline" className="w-full" data-testid="button-view-details">
+              <Link href="/dashboard">
                 View Detailed Analysis
                 <ArrowRight className="w-4 h-4 ml-2" />
-              </Link></Button>
+              </Link>
+            </Button>
           </>
         )}
       </CardContent>
@@ -329,8 +343,9 @@ export function ComplianceHealthWidget() {
   }
 
   return (
-    <Button asChild variant="ghost" className="h-auto p-2 justify-start"><Link href="/dashboard">
-        <div 
+    <Button asChild variant="ghost" className="h-auto p-2 justify-start">
+      <Link href="/dashboard">
+        <div
           className="flex items-center gap-3 cursor-pointer rounded-md"
           data-testid="widget-compliance-health"
         >
@@ -342,6 +357,7 @@ export function ComplianceHealthWidget() {
             </Badge>
           </div>
         </div>
-      </Link></Button>
+      </Link>
+    </Button>
   );
 }

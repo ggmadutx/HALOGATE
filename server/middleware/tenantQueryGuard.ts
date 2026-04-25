@@ -1,6 +1,10 @@
 import { eq, and, SQL } from "drizzle-orm";
 
-export function withTenantScope(baseCondition: SQL | undefined, orgProfileId: string, table: any): SQL {
+export function withTenantScope(
+  baseCondition: SQL | undefined,
+  orgProfileId: string,
+  table: any,
+): SQL {
   const tenantFilter = eq(table.orgProfileId, orgProfileId);
   return baseCondition ? and(baseCondition, tenantFilter)! : tenantFilter;
 }

@@ -29,10 +29,10 @@ npm run db:push
 
 ## Migration Files
 
-| File | Description | Impact | Time |
-|------|-------------|--------|------|
-| 001_add_critical_indexes.sql | Adds performance indexes | 10-100x faster queries | ~5-10 min |
-| 001_add_critical_indexes_rollback.sql | Removes indexes | Degrades performance | ~2-5 min |
+| File                                  | Description              | Impact                 | Time      |
+| ------------------------------------- | ------------------------ | ---------------------- | --------- |
+| 001_add_critical_indexes.sql          | Adds performance indexes | 10-100x faster queries | ~5-10 min |
+| 001_add_critical_indexes_rollback.sql | Removes indexes          | Degrades performance   | ~2-5 min  |
 
 ## Best Practices
 

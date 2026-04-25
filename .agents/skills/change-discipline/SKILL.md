@@ -15,10 +15,11 @@ Mandatory process for every code-changing task. Prevents the three main losses f
 
 ### Scope Declaration & Domain Limit
 
-Before writing any code, state the **change boundary** in 1-2 sentences. 
+Before writing any code, state the **change boundary** in 1-2 sentences.
 
 > [!IMPORTANT]
 > **2-Domain Limit (Rule enforced in AGENTS.md)**: Your commit MUST NOT touch more than 2 of the following domains simultaneously:
+>
 > 1. **Frontend** (`client/`)
 > 2. **Backend** (`server/`)
 > 3. **Schema** (`shared/`)
@@ -42,7 +43,7 @@ Keep these in mind throughout implementation. Verify each one after completing t
 
 Each logical change should address exactly one concern:
 
-- **Feature addition**: Only the new feature's files (schema, service, route, UI) - *Watch the 2-domain limit!*
+- **Feature addition**: Only the new feature's files (schema, service, route, UI) - _Watch the 2-domain limit!_
 - **Bug fix**: Only the broken code path and its direct dependencies
 - **Refactor**: Only the structural change, no behavior modifications
 - **Cleanup**: Only formatting/naming/dead-code removal, no logic changes

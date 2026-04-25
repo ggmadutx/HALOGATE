@@ -1,5 +1,5 @@
-import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as React from "react";
+import { cn } from "@/lib/utils";
 
 interface GlassyProgressProps extends React.HTMLAttributes<HTMLDivElement> {
   value: number;
@@ -12,7 +12,7 @@ interface GlassyProgressProps extends React.HTMLAttributes<HTMLDivElement> {
 const GlassyProgress = React.forwardRef<HTMLDivElement, GlassyProgressProps>(
   ({ className, value, max = 100, showValue = false, color, size = "md", ...props }, ref) => {
     const percentage = Math.min(Math.max((value / max) * 100, 0), 100);
-    
+
     const heightClass = {
       sm: "h-1",
       md: "h-2",
@@ -23,27 +23,36 @@ const GlassyProgress = React.forwardRef<HTMLDivElement, GlassyProgressProps>(
       <div ref={ref} className={cn("w-full space-y-2", className)} {...props}>
         {showValue && (
           <div className="flex justify-between items-center mb-1">
-            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Progress</span>
-            <span className="text-xs font-mono font-bold text-white tracking-widest">{Math.round(percentage)}%</span>
+            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+              Progress
+            </span>
+            <span className="text-xs font-mono font-bold text-white tracking-widest">
+              {Math.round(percentage)}%
+            </span>
           </div>
         )}
-        <div className={cn("relative w-full overflow-hidden rounded-full bg-white/5 border border-white/5", heightClass)}>
+        <div
+          className={cn(
+            "relative w-full overflow-hidden rounded-full bg-white/5 border border-white/5",
+            heightClass,
+          )}
+        >
           {/* Track Glow */}
-          <div 
+          <div
             className="absolute inset-0 opacity-20 blur-sm"
             style={{
               background: `linear-gradient(90deg, transparent, ${color || "var(--primary)"}, transparent)`,
-              width: `${percentage}%`
+              width: `${percentage}%`,
             }}
           />
-          
+
           {/* Main Bar */}
           <div
             className="h-full rounded-full transition-all duration-1000 ease-out relative z-10"
             style={{
               width: `${percentage}%`,
               background: `linear-gradient(90deg, ${color || "hsl(var(--primary))"} 0%, ${color || "hsl(var(--accent-glow))"} 100%)`,
-              boxShadow: `0 0 12px ${color || "hsla(var(--primary), 0.5)"}`
+              boxShadow: `0 0 12px ${color || "hsla(var(--primary), 0.5)"}`,
             }}
           >
             {/* Animated Shine */}
@@ -51,9 +60,9 @@ const GlassyProgress = React.forwardRef<HTMLDivElement, GlassyProgressProps>(
           </div>
         </div>
       </div>
-    )
-  }
-)
-GlassyProgress.displayName = "GlassyProgress"
+    );
+  },
+);
+GlassyProgress.displayName = "GlassyProgress";
 
-export { GlassyProgress }
+export { GlassyProgress };

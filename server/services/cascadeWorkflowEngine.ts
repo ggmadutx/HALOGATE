@@ -23,7 +23,9 @@ interface CascadeFilters {
 }
 
 class CascadeWorkflowEngine {
-  async registerCascade(definition: InsertCascadeWorkflowDefinition): Promise<CascadeWorkflowDefinition | null> {
+  async registerCascade(
+    definition: InsertCascadeWorkflowDefinition,
+  ): Promise<CascadeWorkflowDefinition | null> {
     try {
       const [result] = await db.insert(cascadeWorkflowDefinitions).values(definition).returning();
       logger.info(`[CascadeEngine] Registered cascade: ${result.name}`);
@@ -74,7 +76,12 @@ class CascadeWorkflowEngine {
 
   async executeCascade(
     definitionId: string,
-    triggerEvent: { type: string; payload: Record<string, unknown>; orgProfileId?: string; eventId?: string }
+    triggerEvent: {
+      type: string;
+      payload: Record<string, unknown>;
+      orgProfileId?: string;
+      eventId?: string;
+    },
   ): Promise<CascadeWorkflowExecution | null> {
     try {
       const [definition] = await db
@@ -100,9 +107,18 @@ class CascadeWorkflowEngine {
         startedAt: new Date(),
       };
 
-      const [execution] = await db.insert(cascadeWorkflowExecutions).values(executionData).returning();
+      const [execution] = await db
+        .insert(cascadeWorkflowExecutions)
+        .values(executionData)
+        .returning();
 
-      const stepResults: Array<{ step: number; action: string; status: string; result?: unknown; error?: string }> = [];
+      const stepResults: Array<{
+        step: number;
+        action: string;
+        status: string;
+        result?: unknown;
+        error?: string;
+      }> = [];
       let stepsCompleted = 0;
 
       for (let i = 0; i < steps.length; i++) {
@@ -144,7 +160,9 @@ class CascadeWorkflowEngine {
         })
         .where(eq(cascadeWorkflowDefinitions.id, definitionId));
 
-      logger.info(`[CascadeEngine] Cascade ${definition.name} executed: ${finalStatus} (${stepsCompleted}/${steps.length} steps)`);
+      logger.info(
+        `[CascadeEngine] Cascade ${definition.name} executed: ${finalStatus} (${stepsCompleted}/${steps.length} steps)`,
+      );
       return updated;
     } catch (error) {
       logger.error("[CascadeEngine] Failed to execute cascade:", error);
@@ -158,22 +176,28 @@ class CascadeWorkflowEngine {
       triggerEvent: { type: string; payload: Record<string, unknown>; orgProfileId?: string };
       execution: CascadeWorkflowExecution;
       stepIndex: number;
-    }
+    },
   ): Promise<unknown> {
     const { action, targetPortal, config } = step;
     const { triggerEvent } = context;
 
     switch (action) {
       case "create_notification":
-        logger.info(`[CascadeEngine] Creating notification for ${targetPortal}: ${config.message || "Cascade notification"}`);
+        logger.info(
+          `[CascadeEngine] Creating notification for ${targetPortal}: ${config.message || "Cascade notification"}`,
+        );
         return { type: "notification", targetPortal, message: config.message };
 
       case "escalate":
-        logger.info(`[CascadeEngine] Escalating to ${targetPortal}: ${config.escalateTo || "admin"}`);
+        logger.info(
+          `[CascadeEngine] Escalating to ${targetPortal}: ${config.escalateTo || "admin"}`,
+        );
         return { type: "escalation", targetPortal, escalateTo: config.escalateTo };
 
       case "create_task":
-        logger.info(`[CascadeEngine] Creating task in ${targetPortal}: ${config.taskName || "Cascade task"}`);
+        logger.info(
+          `[CascadeEngine] Creating task in ${targetPortal}: ${config.taskName || "Cascade task"}`,
+        );
         return { type: "task", targetPortal, taskName: config.taskName };
 
       case "send_email":
@@ -192,7 +216,7 @@ class CascadeWorkflowEngine {
             {
               sourcePortal: targetPortal,
               sourceOrgId: triggerEvent.orgProfileId,
-            }
+            },
           );
           return { type: "event_published", topic: config.eventTopic };
         } catch (error) {
@@ -205,7 +229,9 @@ class CascadeWorkflowEngine {
         return { type: "blockchain_anchor", targetPortal, data: config.data };
 
       case "audit_log":
-        logger.info(`[CascadeEngine] Creating audit log entry: ${config.action || "cascade_action"}`);
+        logger.info(
+          `[CascadeEngine] Creating audit log entry: ${config.action || "cascade_action"}`,
+        );
         return { type: "audit_log", action: config.action };
 
       case "score_recalc":
@@ -229,12 +255,28 @@ class CascadeWorkflowEngine {
       const defaults: InsertCascadeWorkflowDefinition[] = [
         {
           name: "Partner Deal Approval Cascade",
-          description: "Triggered when a partner submission is approved - creates onboarding tasks and notifications",
+          description:
+            "Triggered when a partner submission is approved - creates onboarding tasks and notifications",
           triggerEventType: "submission.approved",
           steps: [
-            { action: "create_task", targetPortal: "admin", config: { taskName: "Onboard new partner client", priority: "high" } },
-            { action: "create_notification", targetPortal: "admin", config: { message: "New partner deal approved - onboarding required" } },
-            { action: "send_email", targetPortal: "partner", config: { subject: "Welcome! Your submission has been approved", recipient: "partner" } },
+            {
+              action: "create_task",
+              targetPortal: "admin",
+              config: { taskName: "Onboard new partner client", priority: "high" },
+            },
+            {
+              action: "create_notification",
+              targetPortal: "admin",
+              config: { message: "New partner deal approved - onboarding required" },
+            },
+            {
+              action: "send_email",
+              targetPortal: "partner",
+              config: {
+                subject: "Welcome! Your submission has been approved",
+                recipient: "partner",
+              },
+            },
           ],
           isActive: true,
           priority: 1,
@@ -242,12 +284,25 @@ class CascadeWorkflowEngine {
         },
         {
           name: "Compliance Drift Alert",
-          description: "Triggered when health score breaches threshold - alerts partner and creates admin ticket",
+          description:
+            "Triggered when health score breaches threshold - alerts partner and creates admin ticket",
           triggerEventType: "health.threshold_breach",
           steps: [
-            { action: "create_notification", targetPortal: "partner", config: { message: "Compliance health score has breached the threshold" } },
-            { action: "create_task", targetPortal: "admin", config: { taskName: "Review compliance drift", priority: "critical" } },
-            { action: "blockchain_anchor", targetPortal: "admin", config: { data: "compliance_drift_evidence" } },
+            {
+              action: "create_notification",
+              targetPortal: "partner",
+              config: { message: "Compliance health score has breached the threshold" },
+            },
+            {
+              action: "create_task",
+              targetPortal: "admin",
+              config: { taskName: "Review compliance drift", priority: "critical" },
+            },
+            {
+              action: "blockchain_anchor",
+              targetPortal: "admin",
+              config: { data: "compliance_drift_evidence" },
+            },
           ],
           isActive: true,
           priority: 2,
@@ -255,12 +310,25 @@ class CascadeWorkflowEngine {
         },
         {
           name: "Critical Incident Cascade",
-          description: "Triggered when a critical incident is reported - escalates and anchors evidence",
+          description:
+            "Triggered when a critical incident is reported - escalates and anchors evidence",
           triggerEventType: "incident.reported",
           steps: [
-            { action: "escalate", targetPortal: "admin", config: { escalateTo: "security_officer", priority: "critical" } },
-            { action: "create_notification", targetPortal: "partner", config: { message: "Critical incident reported - immediate attention required" } },
-            { action: "blockchain_anchor", targetPortal: "admin", config: { data: "incident_evidence" } },
+            {
+              action: "escalate",
+              targetPortal: "admin",
+              config: { escalateTo: "security_officer", priority: "critical" },
+            },
+            {
+              action: "create_notification",
+              targetPortal: "partner",
+              config: { message: "Critical incident reported - immediate attention required" },
+            },
+            {
+              action: "blockchain_anchor",
+              targetPortal: "admin",
+              config: { data: "incident_evidence" },
+            },
           ],
           isActive: true,
           priority: 1,
@@ -271,8 +339,16 @@ class CascadeWorkflowEngine {
           description: "Triggered when a DSAR request becomes overdue - escalates to DPO",
           triggerEventType: "dsar.overdue",
           steps: [
-            { action: "escalate", targetPortal: "admin", config: { escalateTo: "dpo", priority: "high" } },
-            { action: "create_notification", targetPortal: "admin", config: { message: "DSAR SLA breach - immediate response required" } },
+            {
+              action: "escalate",
+              targetPortal: "admin",
+              config: { escalateTo: "dpo", priority: "high" },
+            },
+            {
+              action: "create_notification",
+              targetPortal: "admin",
+              config: { message: "DSAR SLA breach - immediate response required" },
+            },
             { action: "audit_log", targetPortal: "admin", config: { action: "dsar_sla_breach" } },
           ],
           isActive: true,
@@ -281,12 +357,25 @@ class CascadeWorkflowEngine {
         },
         {
           name: "Partner Registration",
-          description: "Triggered when a new partner registers - initiates admin review and onboarding",
+          description:
+            "Triggered when a new partner registers - initiates admin review and onboarding",
           triggerEventType: "partner.registered",
           steps: [
-            { action: "create_task", targetPortal: "admin", config: { taskName: "Review new partner registration", priority: "medium" } },
-            { action: "send_email", targetPortal: "partner", config: { subject: "Welcome to Halogate Partner Program", recipient: "partner" } },
-            { action: "create_task", targetPortal: "partner", config: { taskName: "Complete partner training program", priority: "medium" } },
+            {
+              action: "create_task",
+              targetPortal: "admin",
+              config: { taskName: "Review new partner registration", priority: "medium" },
+            },
+            {
+              action: "send_email",
+              targetPortal: "partner",
+              config: { subject: "Welcome to Halogate Partner Program", recipient: "partner" },
+            },
+            {
+              action: "create_task",
+              targetPortal: "partner",
+              config: { taskName: "Complete partner training program", priority: "medium" },
+            },
           ],
           isActive: true,
           priority: 3,
@@ -297,9 +386,17 @@ class CascadeWorkflowEngine {
           description: "Triggered when evidence is about to expire - creates renewal tasks",
           triggerEventType: "evidence_expiring",
           steps: [
-            { action: "create_task", targetPortal: "tenant", config: { taskName: "Renew expiring evidence", priority: "high" } },
+            {
+              action: "create_task",
+              targetPortal: "tenant",
+              config: { taskName: "Renew expiring evidence", priority: "high" },
+            },
             { action: "score_recalc", targetPortal: "admin", config: {} },
-            { action: "create_notification", targetPortal: "partner", config: { message: "Client evidence is about to expire - renewal required" } },
+            {
+              action: "create_notification",
+              targetPortal: "partner",
+              config: { message: "Client evidence is about to expire - renewal required" },
+            },
           ],
           isActive: true,
           priority: 2,

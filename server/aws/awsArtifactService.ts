@@ -1,12 +1,12 @@
 /**
  * AWS Artifact Service
- * 
+ *
  * Production-grade Artifact integration for compliance documentation access
  * - Access AWS SOC reports, ISO certifications, PCI attestations
  * - Download compliance artifacts for customer audits
  * - Track report versions and access history
  * - Provide evidence of AWS infrastructure compliance
- * 
+ *
  * Portal Access: BOTH (Customer can view/download, Admin manages distribution)
  */
 
@@ -20,20 +20,9 @@ export interface AWSArtifactConfig {
   secretAccessKey?: string;
 }
 
-export type ReportType = 
-  | "SOC"
-  | "ISO"
-  | "PCI"
-  | "HIPAA"
-  | "FEDRAMP"
-  | "CSA"
-  | "GDPR"
-  | "OTHER";
+export type ReportType = "SOC" | "ISO" | "PCI" | "HIPAA" | "FEDRAMP" | "CSA" | "GDPR" | "OTHER";
 
-export type ReportStatus = 
-  | "CURRENT"
-  | "SUPERSEDED"
-  | "UPCOMING";
+export type ReportStatus = "CURRENT" | "SUPERSEDED" | "UPCOMING";
 
 export interface ArtifactReport {
   id: string;
@@ -93,7 +82,8 @@ export const AWS_COMPLIANCE_REPORTS: ArtifactReport[] = [
   {
     id: "soc-2-type-2",
     name: "AWS SOC 2 Type II Report",
-    description: "Service Organization Control 2 Type II report covering security, availability, and confidentiality",
+    description:
+      "Service Organization Control 2 Type II report covering security, availability, and confidentiality",
     reportType: "SOC",
     category: "SOC",
     status: "CURRENT",
@@ -217,7 +207,8 @@ export const AWS_COMPLIANCE_REPORTS: ArtifactReport[] = [
   {
     id: "pci-dss-aoc",
     name: "AWS PCI DSS Attestation of Compliance",
-    description: "Payment Card Industry Data Security Standard Level 1 Service Provider attestation",
+    description:
+      "Payment Card Industry Data Security Standard Level 1 Service Provider attestation",
     reportType: "PCI",
     category: "PCI",
     status: "CURRENT",
@@ -380,11 +371,11 @@ class AWSArtifactService {
 
   /**
    * List AWS compliance reports.
-   * 
+   *
    * NOTE: This is INTENTIONALLY accessible without strict tenant context.
    * AWS Artifact reports are AWS's public compliance documents (SOC, ISO, PCI, etc.)
    * and are NOT tenant-specific data. All customers can view the same AWS reports.
-   * 
+   *
    * Tenant context is used only to track terms acceptance status per customer.
    */
   async listReports(filters?: {
@@ -393,27 +384,27 @@ class AWSArtifactService {
     status?: ReportStatus;
   }): Promise<ArtifactReport[]> {
     const tenantContext = getTenantContext();
-    logger.debug("[AWSArtifact] Listing reports (global access - AWS public documents)", { 
+    logger.debug("[AWSArtifact] Listing reports (global access - AWS public documents)", {
       tenantId: tenantContext?.tenantId || "anonymous",
-      filters 
+      filters,
     });
 
     let reports = [...AWS_COMPLIANCE_REPORTS];
 
     if (filters?.reportType) {
-      reports = reports.filter(r => r.reportType === filters.reportType);
+      reports = reports.filter((r) => r.reportType === filters.reportType);
     }
     if (filters?.category) {
-      reports = reports.filter(r => r.category === filters.category);
+      reports = reports.filter((r) => r.category === filters.category);
     }
     if (filters?.status) {
-      reports = reports.filter(r => r.status === filters.status);
+      reports = reports.filter((r) => r.status === filters.status);
     }
 
     // Add acceptance status for tenant
     if (tenantContext?.tenantId) {
       const acceptedReports = this.acceptedTerms.get(tenantContext.tenantId) || new Set();
-      reports = reports.map(r => ({
+      reports = reports.map((r) => ({
         ...r,
         termsAccepted: acceptedReports.has(r.id),
       }));
@@ -424,17 +415,17 @@ class AWSArtifactService {
 
   /**
    * Get a specific AWS compliance report.
-   * 
+   *
    * NOTE: This is INTENTIONALLY accessible without strict tenant context.
    * AWS Artifact reports are AWS's public compliance documents (SOC, ISO, PCI, etc.)
    * and are NOT tenant-specific data. All customers can view the same AWS reports.
-   * 
+   *
    * Tenant context is used only to check terms acceptance status per customer.
    */
   async getReport(reportId: string): Promise<ArtifactReport | null> {
     const tenantContext = getTenantContext();
-    const report = AWS_COMPLIANCE_REPORTS.find(r => r.id === reportId);
-    
+    const report = AWS_COMPLIANCE_REPORTS.find((r) => r.id === reportId);
+
     if (!report) return null;
 
     // Check if terms accepted (only when tenant context available)
@@ -513,9 +504,9 @@ class AWSArtifactService {
     }
 
     if (report.acceptanceRequired && !report.termsAccepted) {
-      return { 
-        success: false, 
-        message: "You must accept the terms before downloading this report" 
+      return {
+        success: false,
+        message: "You must accept the terms before downloading this report",
       };
     }
 
@@ -573,7 +564,7 @@ class AWSArtifactService {
 
   private logAccess(access: ReportAccess): void {
     this.accessLog.push(access);
-    
+
     // Keep only last 10000 entries
     if (this.accessLog.length > 10000) {
       this.accessLog = this.accessLog.slice(-10000);
@@ -582,11 +573,11 @@ class AWSArtifactService {
 
   /**
    * Get access log for compliance report usage.
-   * 
+   *
    * ADMIN-ONLY: This function provides cross-tenant visibility for Halogate administrators
    * to monitor platform-wide compliance report access. It should only be exposed through
    * admin-authenticated endpoints with appropriate role checks.
-   * 
+   *
    * If tenantId filter is provided, logs are filtered to that tenant.
    * Without filter, returns all access logs (admin-only).
    */
@@ -599,16 +590,16 @@ class AWSArtifactService {
     let log = [...this.accessLog];
 
     if (filters?.tenantId) {
-      log = log.filter(l => l.tenantId === filters.tenantId);
+      log = log.filter((l) => l.tenantId === filters.tenantId);
     }
     if (filters?.reportId) {
-      log = log.filter(l => l.reportId === filters.reportId);
+      log = log.filter((l) => l.reportId === filters.reportId);
     }
     if (filters?.startDate) {
-      log = log.filter(l => l.accessedAt >= filters.startDate!);
+      log = log.filter((l) => l.accessedAt >= filters.startDate!);
     }
     if (filters?.endDate) {
-      log = log.filter(l => l.accessedAt <= filters.endDate!);
+      log = log.filter((l) => l.accessedAt <= filters.endDate!);
     }
 
     return log.sort((a, b) => b.accessedAt.getTime() - a.accessedAt.getTime());
@@ -616,7 +607,7 @@ class AWSArtifactService {
 
   /**
    * Get aggregate access statistics for compliance report usage.
-   * 
+   *
    * ADMIN-ONLY: This function provides cross-tenant statistics for Halogate administrators.
    * It should only be exposed through admin-authenticated endpoints with appropriate role checks.
    */
@@ -628,7 +619,7 @@ class AWSArtifactService {
     recentActivity: ReportAccess[];
   }> {
     logger.debug("[AWSArtifact] Getting access stats (admin-only operation)");
-    
+
     const stats = {
       totalDownloads: 0,
       totalViews: 0,
@@ -670,22 +661,24 @@ class AWSArtifactService {
       "ISO 27001": ["iso-27001-certificate", "iso-27017-certificate"],
       "ISO 27701": ["iso-27701-certificate", "iso-27018-certificate"],
       "PCI DSS": ["pci-dss-aoc"],
-      "HIPAA": ["hipaa-baa"],
-      "FedRAMP": ["fedramp-high-pato"],
-      "GDPR": ["gdpr-dpa", "iso-27701-certificate"],
+      HIPAA: ["hipaa-baa"],
+      FedRAMP: ["fedramp-high-pato"],
+      GDPR: ["gdpr-dpa", "iso-27701-certificate"],
       "CSA STAR": ["csa-star-level-2"],
     };
 
     const reportIds = frameworkMapping[framework] || [];
     const reports = await this.listReports();
-    return reports.filter(r => reportIds.includes(r.id));
+    return reports.filter((r) => reportIds.includes(r.id));
   }
 
-  async getComplianceEvidence(frameworks: string[]): Promise<{
-    framework: string;
-    awsReports: ArtifactReport[];
-    relevance: string;
-  }[]> {
+  async getComplianceEvidence(frameworks: string[]): Promise<
+    {
+      framework: string;
+      awsReports: ArtifactReport[];
+      relevance: string;
+    }[]
+  > {
     const results = [];
 
     for (const framework of frameworks) {
@@ -693,9 +686,10 @@ class AWSArtifactService {
       results.push({
         framework,
         awsReports: reports,
-        relevance: reports.length > 0 
-          ? "AWS provides supporting compliance documentation" 
-          : "No direct AWS compliance reports available",
+        relevance:
+          reports.length > 0
+            ? "AWS provides supporting compliance documentation"
+            : "No direct AWS compliance reports available",
       });
     }
 

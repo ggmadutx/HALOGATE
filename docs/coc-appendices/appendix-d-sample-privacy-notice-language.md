@@ -17,6 +17,7 @@ This appendix provides template privacy notice language specifically designed fo
 - Limitations on data subject rights due to technical constraints
 
 **Usage Instructions**:
+
 1. Customize template sections to reflect your specific processing activities
 2. Maintain plain language (Flesch Reading Ease score ≥60)
 3. Ensure all Article 13/14 mandatory elements are present
@@ -71,6 +72,7 @@ We collect different types of personal information depending on how you interact
 #### 3.1 Information You Provide Directly
 
 **Account Registration Data**:
+
 - Full legal name
 - Email address
 - Date of birth
@@ -80,18 +82,21 @@ We collect different types of personal information depending on how you interact
 - Username and password
 
 **Identity Verification Data (Know Your Customer/KYC)**:
+
 - Government-issued identification documents (passport, driver's license, national ID card)
 - Proof of address documents (utility bills, bank statements)
 - Facial biometric data (for liveness detection and identity verification)
 - Selfie photographs with identification documents
 
 **Financial Information**:
+
 - Bank account details (for fiat deposits/withdrawals)
 - Payment card information (processed by third-party payment processors)
 - Transaction history (deposits, withdrawals, trades)
 - Wallet addresses you control or interact with
 
 **Communication Data**:
+
 - Customer support tickets and correspondence
 - Chat messages (if using in-app messaging)
 - Survey responses and feedback
@@ -99,6 +104,7 @@ We collect different types of personal information depending on how you interact
 #### 3.2 Information Collected Automatically
 
 **Technical Data**:
+
 - IP address and geolocation (country/region level)
 - Device identifiers (device type, operating system, browser type)
 - Cookies and similar tracking technologies (see our Cookie Policy)
@@ -106,6 +112,7 @@ We collect different types of personal information depending on how you interact
 - Session information (login/logout times, session duration)
 
 **Blockchain Data**:
+
 - Wallet addresses you use to interact with our platform
 - On-chain transaction data (sender/receiver addresses, amounts, timestamps, smart contract interactions)
 - Digital signatures for transaction authentication
@@ -117,6 +124,7 @@ We collect different types of personal information depending on how you interact
 
 **Identity Verification Providers**:
 We use third-party KYC/AML service providers (e.g., [Provider Names]) to verify your identity. They may provide:
+
 - Identity verification results
 - Risk scoring and sanctions screening results
 - Enhanced due diligence data (for high-risk jurisdictions)
@@ -157,24 +165,24 @@ Processing required by law:
 Processing necessary for our legitimate business interests (balanced against your privacy rights):
 
 - **Fraud Prevention**: Detecting and preventing fraud, market manipulation, account takeover, and other criminal activity
-  - *Our legitimate interest*: Protecting our platform, users, and financial integrity
-  - *Your interests*: Security of your assets and prevention of financial crime
-  - *Balancing test*: We implement fraud detection proportionately using automated tools and manual review, with data minimization and access controls
+  - _Our legitimate interest_: Protecting our platform, users, and financial integrity
+  - _Your interests_: Security of your assets and prevention of financial crime
+  - _Balancing test_: We implement fraud detection proportionately using automated tools and manual review, with data minimization and access controls
 
 - **Platform Security**: Monitoring for security threats, preventing unauthorized access, protecting against DDoS attacks
-  - *Our legitimate interest*: Maintaining secure and reliable services
-  - *Your interests*: Protection of your account and data
-  - *Balancing test*: Security monitoring is essential for service availability; we use anonymization where possible
+  - _Our legitimate interest_: Maintaining secure and reliable services
+  - _Your interests_: Protection of your account and data
+  - _Balancing test_: Security monitoring is essential for service availability; we use anonymization where possible
 
 - **Service Improvement**: Analyzing usage patterns to improve our platform, developing new features, fixing bugs
-  - *Our legitimate interest*: Providing better services and competitive offerings
-  - *Your interests*: Enhanced user experience and functionality
-  - *Balancing test*: We use aggregated and pseudonymized data where possible; you can object to this processing
+  - _Our legitimate interest_: Providing better services and competitive offerings
+  - _Your interests_: Enhanced user experience and functionality
+  - _Balancing test_: We use aggregated and pseudonymized data where possible; you can object to this processing
 
 - **Business Operations**: Internal record-keeping, accounting, business analytics, mergers and acquisitions
-  - *Our legitimate interest*: Efficient business management and growth
-  - *Your interests*: Service continuity and reliability
-  - *Balancing test*: Limited to necessary business functions with data minimization
+  - _Our legitimate interest_: Efficient business management and growth
+  - _Your interests_: Service continuity and reliability
+  - _Balancing test_: Limited to necessary business functions with data minimization
 
 **Your Right to Object**: You have the right to object to processing based on legitimate interests. See Section 11 "Your Privacy Rights."
 
@@ -197,12 +205,14 @@ Blockchain technology has unique characteristics that affect your privacy rights
 #### 5.1 Data Immutability
 
 **What This Means**: Once data is recorded on a blockchain, it is cryptographically secured and distributed across thousands of independent nodes (computers) worldwide. This makes blockchain data:
+
 - **Permanent**: Data cannot be modified or deleted from the blockchain
 - **Transparent**: Transaction data is publicly visible to anyone with a blockchain explorer
 - **Decentralized**: No single entity (including us) controls all copies of the blockchain
 
 **What Data Is On-Chain**:
 We minimize on-chain personal data. Typically, only the following appears on-chain:
+
 - Cryptocurrency wallet addresses (alphanumeric identifiers like "0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb")
 - Transaction amounts and timestamps
 - Smart contract interaction data
@@ -224,6 +234,7 @@ Because we cannot delete data from the blockchain, we use an advanced technique 
 4. **Result**: The encrypted data remains technically present but is cryptographically impossible to decrypt, rendering it permanently inaccessible and functionally deleted
 
 **Technical Standard**: Our crypto-shredding procedures follow:
+
 - NIST SP 800-88 Guidelines for Media Sanitization
 - FIPS 140-2 Level 2+ Hardware Security Modules
 - Annual third-party audits to verify effectiveness
@@ -235,6 +246,7 @@ Because we cannot delete data from the blockchain, we use an advanced technique 
 #### 5.3 Wallet Addresses as Personal Data
 
 **GDPR Classification**: A cryptocurrency wallet address may constitute personal data if it can be linked to an identifiable person. Linkage can occur through:
+
 - Your account on our platform (we associate your identity with your wallet addresses)
 - Blockchain analysis (pattern analysis by blockchain forensics companies)
 - Public disclosure (posting your wallet address on social media)
@@ -243,6 +255,7 @@ Because we cannot delete data from the blockchain, we use an advanced technique 
 **Our Approach**: We treat all wallet addresses associated with verified user accounts as personal data subject to GDPR protections.
 
 **Public Blockchain Reality**: Even after we delete the link between your identity and wallet addresses in our systems (upon erasure request), the wallet addresses remain permanently visible on the public blockchain. Third parties may still attempt to analyze or link these addresses. We recommend using:
+
 - **Fresh addresses** for each transaction (HD wallet generation)
 - **Privacy-enhancing tools** where appropriate (mixing services, privacy coins)
 - **Caution** in publicly disclosing your wallet addresses
@@ -252,6 +265,7 @@ Because we cannot delete data from the blockchain, we use an advanced technique 
 When you interact with smart contracts on the blockchain (e.g., DeFi protocols, NFT minting, token swaps):
 
 **What's Recorded On-Chain**:
+
 - Your wallet address
 - The smart contract address you interacted with
 - The function you called and parameters
@@ -263,6 +277,7 @@ When you interact with smart contracts on the blockchain (e.g., DeFi protocols, 
 **Third-Party Smart Contracts**: If you interact with third-party smart contracts through our platform, those contracts are governed by their own privacy policies and terms. We encourage you to review them before interacting.
 
 **Privacy by Design**: When we deploy smart contracts, we follow privacy-by-design principles:
+
 - Data minimization (only wallet addresses on-chain, no personal identifiers)
 - Access controls (role-based permissions)
 - Upgradeability (proxy patterns to enable privacy improvements)
@@ -287,6 +302,7 @@ We engage third-party companies to perform services on our behalf. These include
 **Security**: [Provider Names] - Fraud detection, penetration testing
 
 **Data Processing Agreements**: All service providers are bound by GDPR Article 28 Data Processing Agreements requiring them to:
+
 - Process data only on our instructions
 - Implement appropriate security measures
 - Assist with data subject rights requests
@@ -314,6 +330,7 @@ We review all legal requests for validity and scope, and we disclose only the mi
 #### 6.4 Blockchain Network (Public Data)
 
 **On-Chain Data is Public**: Any data recorded on the blockchain (wallet addresses, transaction amounts, smart contract interactions) becomes publicly visible to:
+
 - All blockchain network participants (nodes)
 - Blockchain explorers (Etherscan, Blockchair, etc.)
 - Blockchain analytics companies
@@ -327,6 +344,7 @@ We review all legal requests for validity and scope, and we disclose only the mi
 #### 6.5 With Your Consent
 
 We may share your personal data with third parties when you explicitly consent, such as:
+
 - Connecting your account to third-party services (e.g., portfolio trackers, tax software)
 - Participating in partner promotions or integrations
 - Referral programs
@@ -338,6 +356,7 @@ You can revoke consent by disconnecting third-party integrations in your account
 ### 7. International Data Transfers
 
 Our services involve international data transfers due to:
+
 1. **Our Service Providers**: Many are located outside the European Economic Area (EEA)
 2. **Blockchain Networks**: Data is replicated across globally distributed nodes
 3. **Our Business Operations**: [If applicable: Our parent company or subsidiaries are located in non-EEA countries]
@@ -351,6 +370,7 @@ We use the 2021 European Commission Standard Contractual Clauses with all non-EE
 
 **Transfer Impact Assessments (TIAs)**:
 We conduct Transfer Impact Assessments per the CJEU Schrems II decision for all transfers to evaluate:
+
 - The legal framework of the destination country
 - Access to data by government authorities
 - Available legal remedies
@@ -358,6 +378,7 @@ We conduct Transfer Impact Assessments per the CJEU Schrems II decision for all 
 
 **Supplementary Measures**:
 Where risks are identified, we implement additional safeguards such as:
+
 - End-to-end encryption with EU-held keys
 - Data minimization (pseudonymization before transfer)
 - Contractual commitments to challenge unlawful government access requests
@@ -371,10 +392,12 @@ We transfer data to countries with GDPR adequacy decisions (UK, Switzerland, Jap
 **Global Decentralization**: Blockchain networks are inherently global. When you transact on-chain, your transaction data is broadcast to nodes worldwide, including in countries without adequacy decisions or SCCs.
 
 **Our Legal Basis**: For on-chain transfers, we rely on:
+
 - **Article 49(1)(b)**: Necessity for contract performance - on-chain transactions are necessary to provide our blockchain services
 - **Article 49(1)(a)**: Explicit consent - you explicitly acknowledge and consent to on-chain data transfers when using our services (see Section 7.3)
 
 **Data Minimization**: We minimize international transfers by:
+
 - Storing personal identifiable information (name, ID documents) on EEA-based servers only
 - Recording only pseudonymous wallet addresses on-chain
 - Using crypto-shredding so transferred data cannot be decrypted
@@ -398,21 +421,22 @@ We retain your personal data only as long as necessary for the purposes stated i
 
 #### 8.1 Retention Periods by Data Category
 
-| Data Category | Retention Period | Legal Basis |
-|---------------|------------------|-------------|
-| **Account Information** (name, email, address) | Duration of account + 5 years | AML/CTF regulations (5th EU AML Directive) |
-| **Identity Documents** (passport, driver's license) | Duration of account + 5 years | AML/CTF regulations |
-| **Biometric Data** (facial recognition) | Duration of account + 5 years | AML/CTF regulations |
-| **Transaction Records** (deposits, trades, withdrawals) | 7 years from transaction date | Tax and audit regulations |
-| **Communication Records** (support tickets) | 3 years from case closure | Contract and legal claims statute of limitations |
-| **Marketing Consents** | Until withdrawn, maximum 24 months without re-consent | GDPR consent standards |
-| **Technical Logs** (IP addresses, session data) | 12 months | Security and fraud prevention |
-| **On-Chain Transaction Data** | Permanent (blockchain immutability) | Technical impossibility of deletion |
-| **Crypto-Shredding Keys** | Deleted within 72 hours of erasure request | Right to erasure compliance |
+| Data Category                                           | Retention Period                                      | Legal Basis                                      |
+| ------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------ |
+| **Account Information** (name, email, address)          | Duration of account + 5 years                         | AML/CTF regulations (5th EU AML Directive)       |
+| **Identity Documents** (passport, driver's license)     | Duration of account + 5 years                         | AML/CTF regulations                              |
+| **Biometric Data** (facial recognition)                 | Duration of account + 5 years                         | AML/CTF regulations                              |
+| **Transaction Records** (deposits, trades, withdrawals) | 7 years from transaction date                         | Tax and audit regulations                        |
+| **Communication Records** (support tickets)             | 3 years from case closure                             | Contract and legal claims statute of limitations |
+| **Marketing Consents**                                  | Until withdrawn, maximum 24 months without re-consent | GDPR consent standards                           |
+| **Technical Logs** (IP addresses, session data)         | 12 months                                             | Security and fraud prevention                    |
+| **On-Chain Transaction Data**                           | Permanent (blockchain immutability)                   | Technical impossibility of deletion              |
+| **Crypto-Shredding Keys**                               | Deleted within 72 hours of erasure request            | Right to erasure compliance                      |
 
 #### 8.2 Automated Deletion
 
 We implement automated data deletion procedures:
+
 - **Daily Jobs**: Delete expired session data, temporary files
 - **Monthly Jobs**: Delete marketing data for unengaged users (no interaction in 24 months)
 - **Annual Jobs**: Delete customer support records older than 3 years (unless legal hold)
@@ -421,6 +445,7 @@ We implement automated data deletion procedures:
 #### 8.3 Legal Holds
 
 Retention periods may be extended when data is subject to:
+
 - Ongoing legal investigations or litigation
 - Regulatory inquiries
 - Suspicious activity investigations
@@ -431,6 +456,7 @@ We will notify you if your data is subject to a legal hold (unless prohibited by
 #### 8.4 Account Deletion
 
 When you delete your account:
+
 - **Off-Chain Data**: Personal identifiable information is deleted or crypto-shredded per retention schedules
 - **Legal Retention**: Some data must be retained for legal periods (AML: 5 years, Tax: 7 years)
 - **On-Chain Data**: Wallet addresses and transactions remain permanently on the blockchain, but we delete the link between your identity and those addresses in our systems
@@ -444,29 +470,34 @@ We implement state-of-the-art technical and organizational security measures:
 #### 9.1 Technical Security Measures
 
 **Encryption**:
+
 - **Data at Rest**: AES-256-GCM encryption for all databases and file storage
 - **Data in Transit**: TLS 1.3 with Perfect Forward Secrecy for all network communications
 - **End-to-End Encryption**: For highly sensitive communications
 
 **Access Controls**:
+
 - **Multi-Factor Authentication (MFA)**: Required for all employee access to production systems
 - **Role-Based Access Control (RBAC)**: Principle of least privilege
 - **Privileged Access Management (PAM)**: Separate controls for administrative access
 - **Access Logging**: All access to personal data is logged for audit
 
 **Network Security**:
+
 - **Firewalls**: Next-generation firewalls with intrusion prevention
 - **Network Segmentation**: Isolation of production, staging, and development environments
 - **DDoS Protection**: Cloudflare/AWS Shield for distributed denial-of-service mitigation
 - **Vulnerability Management**: Weekly vulnerability scans, monthly penetration testing
 
 **Application Security**:
+
 - **Secure Development**: OWASP Top 10 security standards
 - **Code Reviews**: Security-focused peer review before deployment
 - **Dependency Scanning**: Automated scanning for vulnerable libraries
 - **Bug Bounty Program**: Public vulnerability disclosure program
 
 **Monitoring**:
+
 - **SIEM**: Security Information and Event Management system for real-time threat detection
 - **24/7 Security Operations Center (SOC)**: Continuous monitoring and incident response
 - **Intrusion Detection**: Automated alerting for suspicious activities
@@ -476,6 +507,7 @@ We implement state-of-the-art technical and organizational security measures:
 **Security Policies**: Comprehensive Information Security Management System (ISMS) per ISO 27001
 
 **Employee Training**:
+
 - Mandatory annual security and privacy training for all staff
 - Specialized training for employees handling personal data
 - Phishing simulation testing quarterly
@@ -495,16 +527,19 @@ We implement state-of-the-art technical and organizational security measures:
 In the unlikely event of a data breach affecting your personal data:
 
 **Our Obligations**:
+
 - **72-Hour DPA Notification**: We will notify the relevant supervisory authority (CNIL or other) within 72 hours of becoming aware of the breach
 - **Individual Notification**: If the breach poses a high risk to your rights and freedoms, we will notify you without undue delay
 - **Notification Content**: Description of the breach, categories and approximate number of affected individuals, likely consequences, measures taken, and contact information
 
 **Your Rights**: If you believe your data has been compromised, you may:
+
 - Contact our Data Protection Officer for information
 - Lodge a complaint with your supervisory authority
 - Exercise your right to erasure if you wish to close your account
 
 **Security Certifications**: We maintain the following security certifications:
+
 - ISO 27001:2013 Information Security Management
 - SOC 2 Type II (Security, Confidentiality, Privacy)
 - [Other certifications: PCI-DSS if applicable]
@@ -518,16 +553,19 @@ In the unlikely event of a data breach affecting your personal data:
 We use cookies and similar technologies to provide and improve our services. For detailed information, please see our [Cookie Policy](link).
 
 **Essential Cookies** (Always On):
+
 - Session management (keeping you logged in)
 - Security features (CSRF protection, fraud detection)
 - Load balancing (distributing traffic efficiently)
 
 **Optional Cookies** (Require Consent):
+
 - **Analytics**: Google Analytics, Mixpanel for usage statistics
 - **Marketing**: Facebook Pixel, Google Ads for advertising performance
 - **Preferences**: Remembering your language, theme, display settings
 
 **Your Cookie Choices**:
+
 - Manage cookie preferences in our Cookie Consent Manager [link]
 - Browser controls: Most browsers allow you to refuse cookies (see browser Help documentation)
 - Do Not Track (DNT): We honor DNT signals for optional cookies
@@ -545,6 +583,7 @@ You have the following rights regarding your personal data. You can exercise the
 **What It Means**: You can request a copy of all personal data we hold about you.
 
 **What We Provide**:
+
 - All personal data categories (account info, transaction history, communication records)
 - Purposes of processing
 - Recipients of your data
@@ -565,11 +604,13 @@ You have the following rights regarding your personal data. You can exercise the
 **What It Means**: You can request correction of inaccurate or incomplete personal data.
 
 **What You Can Correct**:
+
 - Account information (name, email, address, phone)
 - Profile preferences
 - Communication preferences
 
 **On-Chain Data**: For data recorded on the blockchain, we cannot modify or delete it. However, we can:
+
 - Update the link between your identity and wallet addresses in our systems
 - Append a corrective record to provide context for the on-chain data
 
@@ -586,6 +627,7 @@ You have the following rights regarding your personal data. You can exercise the
 **What It Means**: You can request deletion of your personal data in certain circumstances.
 
 **When You Can Request Erasure**:
+
 - ✓ The data is no longer necessary for the purposes it was collected
 - ✓ You withdraw consent (for consent-based processing)
 - ✓ You object to processing based on legitimate interests, and we have no overriding grounds
@@ -593,6 +635,7 @@ You have the following rights regarding your personal data. You can exercise the
 - ✓ Erasure is required to comply with a legal obligation
 
 **Limitations Due to Blockchain**:
+
 - **Off-Chain Data**: We will delete or crypto-shred all personal identifiable information (name, email, ID documents) within 30 days
 - **On-Chain Data**: Cannot be deleted from the blockchain due to technical immutability. We will:
   - Use crypto-shredding to destroy encryption keys within 72 hours, rendering data permanently inaccessible
@@ -600,6 +643,7 @@ You have the following rights regarding your personal data. You can exercise the
   - Note that wallet addresses will remain visible on the public blockchain
 
 **Exceptions (We May Refuse Erasure If)**:
+
 - ✗ Legal retention requirements (AML: 5 years, Tax: 7 years) have not expired
 - ✗ The data is necessary for establishing, exercising, or defending legal claims
 - ✗ The data is necessary for compliance with a legal obligation
@@ -616,12 +660,14 @@ You have the following rights regarding your personal data. You can exercise the
 **What It Means**: You can request that we limit how we process your data in certain situations (we store it but don't actively process it).
 
 **When You Can Request Restriction**:
+
 - ✓ You contest the accuracy of your personal data (during verification period)
 - ✓ The processing is unlawful, but you don't want erasure
 - ✓ We no longer need the data, but you need it for legal claims
 - ✓ You have objected to processing, pending verification of overriding grounds
 
 **What Restriction Means**: We will:
+
 - Store your data securely
 - Not process it for any purpose (except with your consent, legal claims, or to protect others' rights)
 - Notify you before lifting the restriction
@@ -637,6 +683,7 @@ You have the following rights regarding your personal data. You can exercise the
 **What It Means**: You can receive your personal data in a structured, machine-readable format and transmit it to another service provider.
 
 **What Data Is Portable**:
+
 - ✓ Account information (name, email, address, preferences)
 - ✓ Transaction history (deposits, trades, withdrawals)
 - ✓ On-chain transaction data (wallet addresses, amounts, timestamps)
@@ -647,6 +694,7 @@ You have the following rights regarding your personal data. You can exercise the
 **Direct Transmission**: We can transmit your data directly to another controller if technically feasible
 
 **Limitations**:
+
 - Only applies to data processed on the basis of consent or contract performance (not legal obligations)
 - Only includes data you provided to us (not data we inferred or derived)
 
@@ -691,6 +739,7 @@ If we engage in profiling (automated analysis of personal characteristics), you 
 **Our Automated Decision-Making**:
 
 **We Use Automated Systems For**:
+
 - **Account Verification**: KYC/AML risk scoring to approve or flag accounts for manual review
 - **Transaction Monitoring**: Automated fraud detection and suspicious activity flagging
 - **Market Abuse Detection**: Automated detection of wash trading, spoofing, or manipulation
@@ -698,6 +747,7 @@ If we engage in profiling (automated analysis of personal characteristics), you 
 **Human Involvement**: All high-stakes decisions (account suspension, fund freezes, legal reporting) involve human review. Automated systems flag for human decision-making.
 
 **Your Rights**:
+
 - ✓ Request human review of automated decisions
 - ✓ Express your point of view regarding the decision
 - ✓ Contest the decision
@@ -709,12 +759,14 @@ If we engage in profiling (automated analysis of personal characteristics), you 
 #### 11.8 How to Exercise Your Rights
 
 **Contact Methods**:
+
 - **Email**: [dpo@yourcompany.com] (preferred)
 - **Account Settings**: Many rights can be exercised directly in Settings > Privacy
 - **Mail**: Data Protection Officer, [Company Name], [Full Address]
 - **In-App**: Contact customer support with "Privacy Rights Request"
 
 **Identity Verification**: We must verify your identity before fulfilling rights requests to prevent unauthorized access. We may request:
+
 - Account authentication (login)
 - Government-issued ID (for high-risk requests like erasure)
 - Additional verification questions
@@ -753,6 +805,7 @@ Our services are not directed to children under 18 years of age. We do not knowi
 **Age Verification**: During account registration, we verify that you are at least 18 years old (or the age of majority in your jurisdiction).
 
 **If You Believe We Have Collected a Child's Data**: Please contact us immediately at [dpo@yourcompany.com]. We will:
+
 - Promptly delete the account
 - Erase all personal data
 - Investigate how the underage account was created
@@ -766,6 +819,7 @@ Our services are not directed to children under 18 years of age. We do not knowi
 We may update this Privacy Notice from time to time to reflect changes in our practices, legal requirements, or service offerings.
 
 **How We Notify You**:
+
 - **Material Changes**: Email notification at least 30 days before changes take effect, with opportunity to object or close your account
 - **Minor Changes**: Notice on our website and in-app notification
 
@@ -818,11 +872,12 @@ Phone: [Phone Number]
 
 **Version History**:
 
-| Version | Date | Changes |
-|---------|------|---------|
-| 1.0 | January 2026 | Initial release for CNIL submission |
+| Version | Date         | Changes                             |
+| ------- | ------------ | ----------------------------------- |
+| 1.0     | January 2026 | Initial release for CNIL submission |
 
 **Approval**:
+
 - **Drafted by**: GDPR Article 40 Code of Conduct Drafting Committee
 - **Legal Review**: [Legal Counsel Name]
 - **Approved by**: [To be completed by implementing organizations]

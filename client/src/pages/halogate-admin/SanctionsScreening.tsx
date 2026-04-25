@@ -63,7 +63,12 @@ export default function SanctionsScreening() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: screenings, isLoading, isError, refetch } = useQuery<SanctionsEntry[]>({
+  const {
+    data: screenings,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<SanctionsEntry[]>({
     queryKey: ["/api/admin/sanctions-screenings"],
   });
 
@@ -75,44 +80,56 @@ export default function SanctionsScreening() {
       setScreenDialogOpen(false);
       setEntityName("");
       setEntityType("entity");
-      toast({ title: "Screening complete", description: "The entity has been screened against sanctions lists." });
+      toast({
+        title: "Screening complete",
+        description: "The entity has been screened against sanctions lists.",
+      });
     },
     onError: () => {
-      toast({ title: "Screening failed", description: "Could not complete the sanctions screening.", variant: "destructive" });
+      toast({
+        title: "Screening failed",
+        description: "Could not complete the sanctions screening.",
+        variant: "destructive",
+      });
     },
   });
 
-  const filteredScreenings = screenings?.filter(
-    (entry) =>
-      entry.entityName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      entry.sanctionsList.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      entry.country.toLowerCase().includes(searchQuery.toLowerCase())
-  ) ?? [];
+  const filteredScreenings =
+    screenings?.filter(
+      (entry) =>
+        entry.entityName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        entry.sanctionsList.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        entry.country.toLowerCase().includes(searchQuery.toLowerCase()),
+    ) ?? [];
 
   const getResultBadge = (result: SanctionsEntry["screeningResult"]) => {
     switch (result) {
       case "clear":
         return (
           <Badge variant="default" data-testid={`badge-result-${result}`}>
-            <CheckCircle className="w-3 h-3 mr-1" />Clear
+            <CheckCircle className="w-3 h-3 mr-1" />
+            Clear
           </Badge>
         );
       case "match":
         return (
           <Badge variant="destructive" data-testid={`badge-result-${result}`}>
-            <XCircle className="w-3 h-3 mr-1" />Match
+            <XCircle className="w-3 h-3 mr-1" />
+            Match
           </Badge>
         );
       case "potential_match":
         return (
           <Badge variant="secondary" data-testid={`badge-result-${result}`}>
-            <AlertTriangle className="w-3 h-3 mr-1" />Potential Match
+            <AlertTriangle className="w-3 h-3 mr-1" />
+            Potential Match
           </Badge>
         );
       case "pending":
         return (
           <Badge variant="outline" data-testid={`badge-result-${result}`}>
-            <RefreshCw className="w-3 h-3 mr-1" />Pending
+            <RefreshCw className="w-3 h-3 mr-1" />
+            Pending
           </Badge>
         );
     }
@@ -131,7 +148,9 @@ export default function SanctionsScreening() {
         <div className="flex items-center gap-3">
           <Shield className="w-8 h-8 text-muted-foreground" />
           <div>
-            <h1 className="text-2xl font-bold" data-testid="text-page-title">Sanctions Screening</h1>
+            <h1 className="text-2xl font-bold" data-testid="text-page-title">
+              Sanctions Screening
+            </h1>
             <p className="text-muted-foreground">Monitor and review sanctions screening results</p>
           </div>
         </div>
@@ -175,7 +194,9 @@ export default function SanctionsScreening() {
                   </Select>
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
-                  <Button variant="outline" onClick={() => setScreenDialogOpen(false)}>Cancel</Button>
+                  <Button variant="outline" onClick={() => setScreenDialogOpen(false)}>
+                    Cancel
+                  </Button>
                   <Button
                     onClick={() => screenMutation.mutate()}
                     disabled={!entityName.trim() || screenMutation.isPending}
@@ -196,7 +217,9 @@ export default function SanctionsScreening() {
             <Users className="w-4 h-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold" data-testid="text-total-screenings">{stats.total}</div>
+            <div className="text-2xl font-bold" data-testid="text-total-screenings">
+              {stats.total}
+            </div>
           </CardContent>
         </Card>
         <Card>
@@ -205,7 +228,9 @@ export default function SanctionsScreening() {
             <CheckCircle className="w-4 h-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold" data-testid="text-clear-count">{stats.clear}</div>
+            <div className="text-2xl font-bold" data-testid="text-clear-count">
+              {stats.clear}
+            </div>
           </CardContent>
         </Card>
         <Card>
@@ -214,7 +239,9 @@ export default function SanctionsScreening() {
             <XCircle className="w-4 h-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold" data-testid="text-matches-count">{stats.matches}</div>
+            <div className="text-2xl font-bold" data-testid="text-matches-count">
+              {stats.matches}
+            </div>
           </CardContent>
         </Card>
         <Card>
@@ -223,7 +250,9 @@ export default function SanctionsScreening() {
             <AlertTriangle className="w-4 h-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold" data-testid="text-potential-count">{stats.potential}</div>
+            <div className="text-2xl font-bold" data-testid="text-potential-count">
+              {stats.potential}
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -255,7 +284,10 @@ export default function SanctionsScreening() {
               ))}
             </div>
           ) : isError ? (
-            <div className="text-center py-12 text-muted-foreground" data-testid="text-screenings-error">
+            <div
+              className="text-center py-12 text-muted-foreground"
+              data-testid="text-screenings-error"
+            >
               <AlertTriangle className="w-10 h-10 mx-auto mb-3 text-amber-500" />
               <p className="text-sm font-medium">Failed to load screening results</p>
               <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
@@ -263,10 +295,15 @@ export default function SanctionsScreening() {
               </Button>
             </div>
           ) : filteredScreenings.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground" data-testid="text-no-screenings">
+            <div
+              className="text-center py-12 text-muted-foreground"
+              data-testid="text-no-screenings"
+            >
               <Shield className="w-12 h-12 mx-auto mb-4 opacity-50" />
               <p className="text-lg font-medium">No screening results found</p>
-              <p className="text-sm">Use "Run Screening" to screen an entity against sanctions lists.</p>
+              <p className="text-sm">
+                Use "Run Screening" to screen an entity against sanctions lists.
+              </p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -289,10 +326,14 @@ export default function SanctionsScreening() {
                         {entry.entityName}
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className="text-xs">{entry.entityType}</Badge>
+                        <Badge variant="outline" className="text-xs">
+                          {entry.entityType}
+                        </Badge>
                       </TableCell>
                       <TableCell>{getResultBadge(entry.screeningResult)}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{entry.sanctionsList}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">
+                        {entry.sanctionsList}
+                      </TableCell>
                       <TableCell className="text-sm">{entry.country}</TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {format(new Date(entry.screenedAt), "MMM d, yyyy HH:mm")}

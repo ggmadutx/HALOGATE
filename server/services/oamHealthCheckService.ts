@@ -1,12 +1,12 @@
-import { EU_OAM_REGISTRY } from './oamSubmissionService';
-import { sftpClientService } from './sftpClientService';
+import { EU_OAM_REGISTRY } from "./oamSubmissionService";
+import { sftpClientService } from "./sftpClientService";
 import { logger } from "../logger";
 
 interface HealthCheckResult {
   oamCode: string;
   oamName: string;
   country: string;
-  protocol: 'sftp' | 'https' | 'api';
+  protocol: "sftp" | "https" | "api";
   healthy: boolean;
   responseTime?: number;
   statusCode?: number;
@@ -47,7 +47,10 @@ class OamHealthCheckService {
     isRunning: false,
   };
 
-  async checkHttpsEndpoint(url: string, timeout: number = 10000): Promise<{
+  async checkHttpsEndpoint(
+    url: string,
+    timeout: number = 10000,
+  ): Promise<{
     healthy: boolean;
     responseTime?: number;
     statusCode?: number;
@@ -59,10 +62,10 @@ class OamHealthCheckService {
 
     try {
       const response = await fetch(url, {
-        method: 'HEAD',
+        method: "HEAD",
         signal: controller.signal,
         headers: {
-          'User-Agent': 'Halogate-OAM-HealthCheck/1.0',
+          "User-Agent": "Halogate-OAM-HealthCheck/1.0",
         },
       });
 
@@ -78,22 +81,25 @@ class OamHealthCheckService {
       clearTimeout(timeoutId);
       return {
         healthy: false,
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: error instanceof Error ? error.message : "Unknown error",
       };
     }
   }
 
-  async checkSftpEndpoint(host: string, port: number = 22): Promise<{
+  async checkSftpEndpoint(
+    host: string,
+    port: number = 22,
+  ): Promise<{
     healthy: boolean;
     responseTime?: number;
     error?: string;
-    errorType?: 'connectivity' | 'authentication' | 'unknown';
+    errorType?: "connectivity" | "authentication" | "unknown";
   }> {
     const result = await sftpClientService.healthCheck({
       host,
       port,
-      username: 'healthcheck',
-      password: 'healthcheck',
+      username: "healthcheck",
+      password: "healthcheck",
       readyTimeout: 5000,
       retries: 1,
     });
@@ -105,28 +111,30 @@ class OamHealthCheckService {
       };
     }
 
-    const errorLower = result.error?.toLowerCase() || '';
-    const isAuthError = errorLower.includes('authentication') || 
-                        errorLower.includes('auth') ||
-                        errorLower.includes('password') ||
-                        errorLower.includes('permission') ||
-                        errorLower.includes('access denied');
-    
-    const isConnectivityError = errorLower.includes('enotfound') ||
-                                 errorLower.includes('econnrefused') ||
-                                 errorLower.includes('etimedout') ||
-                                 errorLower.includes('timeout') ||
-                                 errorLower.includes('network') ||
-                                 errorLower.includes('unreachable') ||
-                                 errorLower.includes('econnreset');
-    
-    let errorType: 'connectivity' | 'authentication' | 'unknown' = 'unknown';
+    const errorLower = result.error?.toLowerCase() || "";
+    const isAuthError =
+      errorLower.includes("authentication") ||
+      errorLower.includes("auth") ||
+      errorLower.includes("password") ||
+      errorLower.includes("permission") ||
+      errorLower.includes("access denied");
+
+    const isConnectivityError =
+      errorLower.includes("enotfound") ||
+      errorLower.includes("econnrefused") ||
+      errorLower.includes("etimedout") ||
+      errorLower.includes("timeout") ||
+      errorLower.includes("network") ||
+      errorLower.includes("unreachable") ||
+      errorLower.includes("econnreset");
+
+    let errorType: "connectivity" | "authentication" | "unknown" = "unknown";
     if (isConnectivityError) {
-      errorType = 'connectivity';
+      errorType = "connectivity";
     } else if (isAuthError) {
-      errorType = 'authentication';
+      errorType = "authentication";
     }
-    
+
     return {
       healthy: isConnectivityError ? false : true,
       reachable: !isConnectivityError,
@@ -137,7 +145,10 @@ class OamHealthCheckService {
     };
   }
 
-  async checkApiEndpoint(url: string, timeout: number = 10000): Promise<{
+  async checkApiEndpoint(
+    url: string,
+    timeout: number = 10000,
+  ): Promise<{
     healthy: boolean;
     responseTime?: number;
     statusCode?: number;
@@ -149,11 +160,11 @@ class OamHealthCheckService {
 
     try {
       const response = await fetch(url, {
-        method: 'GET',
+        method: "GET",
         signal: controller.signal,
         headers: {
-          'User-Agent': 'Halogate-OAM-HealthCheck/1.0',
-          'Accept': 'application/json',
+          "User-Agent": "Halogate-OAM-HealthCheck/1.0",
+          Accept: "application/json",
         },
       });
 
@@ -169,13 +180,13 @@ class OamHealthCheckService {
       clearTimeout(timeoutId);
       return {
         healthy: false,
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: error instanceof Error ? error.message : "Unknown error",
       };
     }
   }
 
   async checkSingleOam(oamCode: string): Promise<HealthCheckResult | null> {
-    const oam = EU_OAM_REGISTRY.find(o => o.code === oamCode);
+    const oam = EU_OAM_REGISTRY.find((o) => o.code === oamCode);
     if (!oam) {
       return null;
     }
@@ -191,17 +202,17 @@ class OamHealthCheckService {
     };
 
     switch (oam.protocol) {
-      case 'sftp': {
-        const sftpUrl = endpoint.replace('sftp://', '');
-        const host = sftpUrl.split('/')[0].split(':')[0];
-        const port = parseInt(sftpUrl.split(':')[1]?.split('/')[0] || '22', 10);
+      case "sftp": {
+        const sftpUrl = endpoint.replace("sftp://", "");
+        const host = sftpUrl.split("/")[0].split(":")[0];
+        const port = parseInt(sftpUrl.split(":")[1]?.split("/")[0] || "22", 10);
         checkResult = await this.checkSftpEndpoint(host, port);
         break;
       }
-      case 'api':
+      case "api":
         checkResult = await this.checkApiEndpoint(endpoint);
         break;
-      case 'https':
+      case "https":
       default:
         checkResult = await this.checkHttpsEndpoint(endpoint);
         break;
@@ -225,12 +236,12 @@ class OamHealthCheckService {
   async checkAllOams(useTestEndpointsOnly: boolean = false): Promise<HealthCheckSummary> {
     const startTime = Date.now();
     const results: HealthCheckResult[] = [];
-    
-    const oamsToCheck = useTestEndpointsOnly 
-      ? EU_OAM_REGISTRY.filter(oam => oam.testEndpoint)
+
+    const oamsToCheck = useTestEndpointsOnly
+      ? EU_OAM_REGISTRY.filter((oam) => oam.testEndpoint)
       : EU_OAM_REGISTRY;
 
-    const checkPromises = oamsToCheck.map(oam => this.checkSingleOam(oam.code));
+    const checkPromises = oamsToCheck.map((oam) => this.checkSingleOam(oam.code));
     const checkResults = await Promise.all(checkPromises);
 
     for (const result of checkResults) {
@@ -239,21 +250,21 @@ class OamHealthCheckService {
       }
     }
 
-    const healthyCount = results.filter(r => r.healthy).length;
-    const unhealthyCount = results.filter(r => !r.healthy).length;
+    const healthyCount = results.filter((r) => r.healthy).length;
+    const unhealthyCount = results.filter((r) => !r.healthy).length;
 
     const byProtocol = {
       https: {
-        total: results.filter(r => r.protocol === 'https').length,
-        healthy: results.filter(r => r.protocol === 'https' && r.healthy).length,
+        total: results.filter((r) => r.protocol === "https").length,
+        healthy: results.filter((r) => r.protocol === "https" && r.healthy).length,
       },
       sftp: {
-        total: results.filter(r => r.protocol === 'sftp').length,
-        healthy: results.filter(r => r.protocol === 'sftp' && r.healthy).length,
+        total: results.filter((r) => r.protocol === "sftp").length,
+        healthy: results.filter((r) => r.protocol === "sftp" && r.healthy).length,
       },
       api: {
-        total: results.filter(r => r.protocol === 'api').length,
-        healthy: results.filter(r => r.protocol === 'api' && r.healthy).length,
+        total: results.filter((r) => r.protocol === "api").length,
+        healthy: results.filter((r) => r.protocol === "api" && r.healthy).length,
       },
     };
 
@@ -274,8 +285,8 @@ class OamHealthCheckService {
     return summary;
   }
 
-  async checkByProtocol(protocol: 'sftp' | 'https' | 'api'): Promise<HealthCheckResult[]> {
-    const oams = EU_OAM_REGISTRY.filter(oam => oam.protocol === protocol);
+  async checkByProtocol(protocol: "sftp" | "https" | "api"): Promise<HealthCheckResult[]> {
+    const oams = EU_OAM_REGISTRY.filter((oam) => oam.protocol === protocol);
     const results: HealthCheckResult[] = [];
 
     for (const oam of oams) {
@@ -289,11 +300,11 @@ class OamHealthCheckService {
   }
 
   async checkSftpOams(): Promise<HealthCheckResult[]> {
-    return this.checkByProtocol('sftp');
+    return this.checkByProtocol("sftp");
   }
 
   async checkTestEndpoints(): Promise<HealthCheckResult[]> {
-    return this.checkAllOams(true).then(summary => summary.results);
+    return this.checkAllOams(true).then((summary) => summary.results);
   }
 
   startScheduledHealthChecks(intervalMs: number = 3600000): void {
@@ -324,7 +335,7 @@ class OamHealthCheckService {
     if (this.healthCheckInterval) {
       clearInterval(this.healthCheckInterval);
       this.healthCheckInterval = null;
-      logger.info('[OAM Health Check] Scheduled health checks stopped');
+      logger.info("[OAM Health Check] Scheduled health checks stopped");
     }
   }
 
@@ -337,11 +348,11 @@ class OamHealthCheckService {
   }
 
   getOamStatus(oamCode: string): HealthCheckResult | undefined {
-    return this.lastResults?.results.find(r => r.oamCode === oamCode);
+    return this.lastResults?.results.find((r) => r.oamCode === oamCode);
   }
 
   getUnhealthyOams(): HealthCheckResult[] {
-    return this.lastResults?.results.filter(r => !r.healthy) || [];
+    return this.lastResults?.results.filter((r) => !r.healthy) || [];
   }
 }
 

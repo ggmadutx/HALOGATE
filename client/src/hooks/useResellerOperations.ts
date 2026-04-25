@@ -228,7 +228,7 @@ export function usePartnerDashboardOverview() {
  */
 export function useConnectStripe() {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: async () => {
       const res = await apiRequest("POST", "/api/reseller/revenue/connect");

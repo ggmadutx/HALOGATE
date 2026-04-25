@@ -36,15 +36,15 @@ const MAJOR_FRAMEWORKS: FrameworkConfig[] = [
 
 export async function seedMajorFrameworkControls() {
   logger.info("🏛️  Seeding major framework controls to database...");
-  
+
   let totalSeeded = 0;
-  
+
   for (const framework of MAJOR_FRAMEWORKS) {
     if (!framework.controls || framework.controls.length === 0) {
       logger.info(`  ⚠️  ${framework.name}: No controls found, skipping`);
       continue;
     }
-    
+
     const controlRecords = framework.controls.map((control) => ({
       controlId: control.id,
       framework: framework.name,
@@ -55,20 +55,25 @@ export async function seedMajorFrameworkControls() {
       implementationGuidance: control.objective || control.description,
       evidenceRequirements: `Documentation demonstrating ${control.name} implementation`,
       automationLevel: "partial" as const,
-      blockchainRelevance: framework.frameworkId === "mica" || framework.frameworkId === "dora" || framework.frameworkId === "vasp" ? "high" : "medium",
+      blockchainRelevance:
+        framework.frameworkId === "mica" ||
+        framework.frameworkId === "dora" ||
+        framework.frameworkId === "vasp"
+          ? "high"
+          : "medium",
       mappedFrameworks: [framework.frameworkId],
     }));
-    
+
     const BATCH_SIZE = 50;
     for (let i = 0; i < controlRecords.length; i += BATCH_SIZE) {
       const batch = controlRecords.slice(i, i + BATCH_SIZE);
       await db.insert(complianceControls).values(batch).onConflictDoNothing();
     }
-    
+
     logger.info(`  ✅ ${framework.name}: ${controlRecords.length} controls seeded`);
     totalSeeded += controlRecords.length;
   }
-  
+
   logger.info(`🏛️  Major frameworks complete: ${totalSeeded} total controls seeded`);
   return totalSeeded;
 }

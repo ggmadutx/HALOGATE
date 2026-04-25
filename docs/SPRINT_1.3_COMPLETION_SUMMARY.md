@@ -30,7 +30,14 @@ const SECTION_CLUSTERS: Record<SidebarSection, FeatureCluster[]> = {
   technical_operations: ["program_ops"],
   enterprise_security: ["enterprise_security"],
   tools: ["ai_automation", "intel_analytics", "program_ops"],
-  blockchain: ["mica_licensing", "token_assets", "protocol_security", "defi_risk", "vasp_crossborder", "privacy_infra"],
+  blockchain: [
+    "mica_licensing",
+    "token_assets",
+    "protocol_security",
+    "defi_risk",
+    "vasp_crossborder",
+    "privacy_infra",
+  ],
   developer: ["settings"],
   account: ["settings"],
   help: ["support"],
@@ -46,17 +53,19 @@ const SECTION_CLUSTERS: Record<SidebarSection, FeatureCluster[]> = {
 **Function**: `shouldShowSection()` (lines 298-319)
 
 **Logic**:
+
 1. Always show if "Show All" is enabled
 2. Always show Help and Account sections (essential)
 3. Get user's relevant clusters from role persona
 4. Show section if any of its clusters match user's relevant clusters
 
 **Code**:
+
 ```typescript
 function shouldShowSection(
   section: SidebarSection,
   userRole: string | undefined,
-  showAll: boolean
+  showAll: boolean,
 ): boolean {
   if (showAll) return true;
   if (section === "help" || section === "account") return true;
@@ -65,7 +74,7 @@ function shouldShowSection(
   const relevantClusters = persona.relevantClusters;
   const sectionClusters = SECTION_CLUSTERS[section];
 
-  return sectionClusters.some(cluster => relevantClusters.includes(cluster));
+  return sectionClusters.some((cluster) => relevantClusters.includes(cluster));
 }
 ```
 
@@ -78,12 +87,14 @@ function shouldShowSection(
 **Visibility**: Only shown for authenticated users (except admin/viewer)
 
 **Features**:
+
 - Switch component with clear label
 - State persists across sessions
 - Hidden during search (search overrides filtering)
 - Test ID: `toggle-show-all`
 
 **Code** (lines 1162-1175):
+
 ```typescript
 {user && user.role !== "admin" && user.role !== "viewer" && !searchQuery.trim() && (
   <div className="flex items-center justify-between gap-2 px-1">
@@ -107,6 +118,7 @@ function shouldShowSection(
 **Implementation**: Each sidebar section wrapped with `shouldShowSection` check
 
 **Example** (lines 1275-1301):
+
 ```typescript
 {shouldShowSection("privacy_operations", user?.role, showAll) && (
   <PrivacyOperationsSection location={location} />
@@ -124,9 +136,11 @@ function shouldShowSection(
 ## 📊 Role-Based Visibility Matrix
 
 ### DPO (Data Protection Officer)
+
 **Relevant Clusters**: rights_ops, policy_consent, regulatory_legal
 
 **Visible Sections**:
+
 - ✅ Privacy Operations (rights_ops, policy_consent)
 - ✅ Governance (regulatory_legal)
 - ❌ Technical Operations
@@ -142,9 +156,11 @@ function shouldShowSection(
 ---
 
 ### Compliance Officer
+
 **Relevant Clusters**: program_ops, policy_consent, audit_evidence
 
 **Visible Sections**:
+
 - ✅ Privacy Operations (policy_consent)
 - ❌ Governance
 - ✅ Technical Operations (program_ops)
@@ -160,9 +176,11 @@ function shouldShowSection(
 ---
 
 ### Security Architect
+
 **Relevant Clusters**: program_ops, third_party, audit_evidence
 
 **Visible Sections**:
+
 - ❌ Privacy Operations
 - ❌ Governance
 - ✅ Technical Operations (program_ops)
@@ -178,9 +196,11 @@ function shouldShowSection(
 ---
 
 ### Privacy Analyst
+
 **Relevant Clusters**: rights_ops, third_party, audit_evidence
 
 **Visible Sections**:
+
 - ✅ Privacy Operations (rights_ops)
 - ❌ Governance
 - ❌ Technical Operations
@@ -196,9 +216,11 @@ function shouldShowSection(
 ---
 
 ### Auditor
+
 **Relevant Clusters**: audit_evidence, regulatory_legal
 
 **Visible Sections**:
+
 - ❌ Privacy Operations
 - ✅ Governance (regulatory_legal)
 - ❌ Technical Operations
@@ -214,6 +236,7 @@ function shouldShowSection(
 ---
 
 ### Admin & Viewer
+
 **Special Handling**: Show All toggle not displayed (admin has full access by default)
 
 **Visible Sections**: All sections visible by default
@@ -224,13 +247,13 @@ function shouldShowSection(
 
 ### Sprint 1.3 Targets vs Actuals
 
-| Metric | Target | Actual | Status |
-|--------|--------|--------|--------|
-| Role-based filtering functional | Yes | Yes | ✅ Complete |
+| Metric                                 | Target | Actual | Status      |
+| -------------------------------------- | ------ | ------ | ----------- |
+| Role-based filtering functional        | Yes    | Yes    | ✅ Complete |
 | 40-60% fewer visible features per role | 40-60% | 44-67% | ✅ Exceeded |
-| Show All toggle working | Yes | Yes | ✅ Complete |
-| localStorage persistence | Yes | Yes | ✅ Complete |
-| Section visibility correctly filtered | Yes | Yes | ✅ Complete |
+| Show All toggle working                | Yes    | Yes    | ✅ Complete |
+| localStorage persistence               | Yes    | Yes    | ✅ Complete |
+| Section visibility correctly filtered  | Yes    | Yes    | ✅ Complete |
 
 **Average Visibility Reduction**: 56% (3-5 sections visible vs 9 total)
 
@@ -243,6 +266,7 @@ function shouldShowSection(
 **Single File Changed**: `/client/src/components/AppSidebar.tsx`
 
 **Changes Made**:
+
 1. **Imports Added** (lines 101-103):
    - Switch component
    - Label component
@@ -275,11 +299,13 @@ function shouldShowSection(
 ### Original Plan (from PHASE_1_KICKOFF_SUMMARY.md)
 
 **Task 1.3.1: Implement Role Detection** ✅
+
 - [x] Extend AppSidebar.tsx with role-based filtering
 - [x] Map features to appropriate roles (via cluster system)
 - [x] Hide irrelevant features based on user role
 
 **Task 1.3.2: Add "Show All" Toggle** ✅
+
 - [x] Allow users to see all features regardless of role
 - [x] Persist preference in localStorage
 
@@ -329,11 +355,13 @@ function shouldShowSection(
 ### Existing System Leveraged
 
 **From `/client/src/lib/roleConfig.ts`**:
+
 - 9 role personas with `relevantClusters` field
 - 15 feature clusters across 5 domains
 - Already integrated with Quick Access reordering (Sprint 1.1)
 
 **New Integration**:
+
 - Section-level filtering based on `relevantClusters`
 - Maintains consistency with existing role persona system
 - No changes to roleConfig.ts required
@@ -344,13 +372,13 @@ function shouldShowSection(
 
 ### Completion Status
 
-| Sprint | Status | Progress | Impact |
-|--------|--------|----------|--------|
-| Sprint 1.1 | ✅ Complete | 100% | 9 direct links added |
-| Sprint 1.2 | ✅ Complete | 100% | 1 hub flattened |
-| Sprint 1.3 | ✅ Complete | 100% | Role-based filtering (40-60% reduction) |
-| Sprint 1.4 | ⏳ Pending | 0% | Frequently used section |
-| **Phase 1 Total** | 🔄 In Progress | **75%** | **60% click reduction target** |
+| Sprint            | Status         | Progress | Impact                                  |
+| ----------------- | -------------- | -------- | --------------------------------------- |
+| Sprint 1.1        | ✅ Complete    | 100%     | 9 direct links added                    |
+| Sprint 1.2        | ✅ Complete    | 100%     | 1 hub flattened                         |
+| Sprint 1.3        | ✅ Complete    | 100%     | Role-based filtering (40-60% reduction) |
+| Sprint 1.4        | ⏳ Pending     | 0%       | Frequently used section                 |
+| **Phase 1 Total** | 🔄 In Progress | **75%**  | **60% click reduction target**          |
 
 ---
 
@@ -384,6 +412,7 @@ function shouldShowSection(
 ### Sprint 1.4: Frequently Used Section (Week 4)
 
 **Tasks**:
+
 1. Leverage existing `navigationAnalytics.ts`
 2. Calculate per-user most-used features
 3. Display top 5 in "Frequently Used" section
@@ -396,15 +425,15 @@ function shouldShowSection(
 
 ## 📊 Overall Initiative Progress
 
-| Phase | Duration | Status | Progress |
-|-------|----------|--------|----------|
-| Phase 0: TODOs + Security | 3 weeks | ✅ Complete | 100% |
-| Quick Wins | 1 week | ✅ Complete | 100% |
-| Phase 1: Navigation | 4 weeks | 🔄 In Progress | 75% |
-| Phase 2: Features | 5 weeks | ⏳ Pending | 0% |
-| Phase 3: Performance | 4 weeks | ⏳ Pending | 5% |
-| Phase 4: Code Quality | 2 weeks | ⏳ Pending | 0% |
-| **Total Initiative** | **19 weeks** | 🔄 **Active** | **35%** |
+| Phase                     | Duration     | Status         | Progress |
+| ------------------------- | ------------ | -------------- | -------- |
+| Phase 0: TODOs + Security | 3 weeks      | ✅ Complete    | 100%     |
+| Quick Wins                | 1 week       | ✅ Complete    | 100%     |
+| Phase 1: Navigation       | 4 weeks      | 🔄 In Progress | 75%      |
+| Phase 2: Features         | 5 weeks      | ⏳ Pending     | 0%       |
+| Phase 3: Performance      | 4 weeks      | ⏳ Pending     | 5%       |
+| Phase 4: Code Quality     | 2 weeks      | ⏳ Pending     | 0%       |
+| **Total Initiative**      | **19 weeks** | 🔄 **Active**  | **35%**  |
 
 **Updated from 33% to 35%** (Sprint 1.3 represents ~2% of overall 19-week initiative)
 
@@ -446,4 +475,4 @@ function shouldShowSection(
 
 ---
 
-*Sprint 1.3 successfully reduced sidebar clutter through intelligent role-based filtering, improving relevance and reducing cognitive load for each user role.*
+_Sprint 1.3 successfully reduced sidebar clutter through intelligent role-based filtering, improving relevance and reducing cognitive load for each user role._

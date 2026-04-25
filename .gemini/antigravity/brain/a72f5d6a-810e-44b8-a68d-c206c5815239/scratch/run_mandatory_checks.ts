@@ -1,4 +1,3 @@
-
 import { MandatoryRulesChecker } from "../server/services/mandatoryRulesChecker";
 import { logger } from "../server/logger";
 
@@ -8,7 +7,7 @@ async function runCheck() {
   console.log(JSON.stringify(report, null, 2));
 }
 
-runCheck().catch(err => {
+runCheck().catch((err) => {
   console.error(err);
   process.exit(1);
 });

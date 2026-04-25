@@ -1,10 +1,10 @@
 /**
  * Solana Connector - Solana network interactions
- * 
+ *
  * Provides transaction lookups and balance queries for Solana mainnet/devnet
  */
 
-import crypto from 'crypto';
+import crypto from "crypto";
 import type {
   ChainNetwork,
   ChainProvider,
@@ -12,10 +12,10 @@ import type {
   WalletBalance,
   BlockInfo,
   ChainEvidence,
-} from './types';
-import { getProvidersForNetwork, getNetworkConfig } from './chainConfigs';
+} from "./types";
+import { getProvidersForNetwork, getNetworkConfig } from "./chainConfigs";
 import { logger } from "../../logger";
-import { safeFetch } from '../../middleware/ssrfProtection';
+import { safeFetch } from "../../middleware/ssrfProtection";
 
 interface SolanaRpcResponse<T> {
   jsonrpc: string;
@@ -34,7 +34,11 @@ export class SolanaConnector {
   private requestId: number = 1;
 
   constructor(network: ChainNetwork) {
-    if (network !== 'solana-mainnet' && network !== 'solana-devnet' && network !== 'solana-testnet') {
+    if (
+      network !== "solana-mainnet" &&
+      network !== "solana-devnet" &&
+      network !== "solana-testnet"
+    ) {
       throw new Error(`Invalid Solana network: ${network}`);
     }
     this.network = network;
@@ -53,28 +57,28 @@ export class SolanaConnector {
   private async rpcCall<T>(method: string, params: any[], retries: number = 2): Promise<T> {
     let lastError: Error | null = null;
     const FETCH_TIMEOUT_MS = 3000; // 3 second timeout per provider request
-    
+
     for (let attempt = 0; attempt < retries * this.providers.length; attempt++) {
       const provider = this.getNextProvider();
-      
+
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-        
+
         const response = await safeFetch(provider.endpoint, {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            jsonrpc: '2.0',
+            jsonrpc: "2.0",
             id: this.requestId++,
             method,
             params,
           }),
           signal: controller.signal,
         });
-        
+
         clearTimeout(timeoutId);
 
         if (!response.ok) {
@@ -82,7 +86,7 @@ export class SolanaConnector {
         }
 
         const data: SolanaRpcResponse<T> = await response.json();
-        
+
         if (data.error) {
           throw new Error(`RPC Error ${data.error.code}: ${data.error.message}`);
         }
@@ -90,31 +94,33 @@ export class SolanaConnector {
         return data.result as T;
       } catch (error: any) {
         lastError = error;
-        const msg = error.name === 'AbortError' ? 'Request timeout' : error.message;
+        const msg = error.name === "AbortError" ? "Request timeout" : error.message;
         logger.warn(`[SolanaConnector] Provider ${provider.id} failed: ${msg}, trying next...`);
-        await new Promise(resolve => setTimeout(resolve, 50 * (attempt + 1)));
+        await new Promise((resolve) => setTimeout(resolve, 50 * (attempt + 1)));
       }
     }
 
-    throw lastError || new Error('All providers failed');
+    throw lastError || new Error("All providers failed");
   }
 
   private generateEvidenceHash(data: any): string {
     const json = JSON.stringify(data, Object.keys(data).sort());
-    return crypto.createHash('sha256').update(json).digest('hex');
+    return crypto.createHash("sha256").update(json).digest("hex");
   }
 
   async getSlot(): Promise<number> {
-    return this.rpcCall<number>('getSlot', []);
+    return this.rpcCall<number>("getSlot", []);
   }
 
   async getBlockHeight(): Promise<number> {
-    return this.rpcCall<number>('getBlockHeight', []);
+    return this.rpcCall<number>("getBlockHeight", []);
   }
 
   async getBalance(address: string): Promise<WalletBalance> {
-    const result = await this.rpcCall<{ context: { slot: number }; value: number }>('getBalance', [address]);
-    
+    const result = await this.rpcCall<{ context: { slot: number }; value: number }>("getBalance", [
+      address,
+    ]);
+
     const lamports = result.value;
     const balanceSOL = (lamports / 1e9).toFixed(9);
 
@@ -123,10 +129,10 @@ export class SolanaConnector {
       network: this.network,
       balance: lamports.toString(),
       balanceFormatted: balanceSOL,
-      symbol: 'SOL',
+      symbol: "SOL",
       lastUpdated: new Date(),
       blockNumber: result.context.slot,
-      evidenceHash: '',
+      evidenceHash: "",
     };
 
     walletBalance.evidenceHash = this.generateEvidenceHash(walletBalance);
@@ -134,9 +140,9 @@ export class SolanaConnector {
   }
 
   async getTransaction(signature: string): Promise<TransactionReceipt> {
-    const tx = await this.rpcCall<any>('getTransaction', [
+    const tx = await this.rpcCall<any>("getTransaction", [
       signature,
-      { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 },
+      { encoding: "jsonParsed", maxSupportedTransactionVersion: 0 },
     ]);
 
     if (!tx) {
@@ -147,13 +153,13 @@ export class SolanaConnector {
     const slot = tx.slot;
     const blockTime = tx.blockTime;
 
-    let from = 'unknown';
+    let from = "unknown";
     let to: string | null = null;
-    let value = '0';
+    let value = "0";
 
     if (tx.transaction?.message?.accountKeys) {
       const accounts = tx.transaction.message.accountKeys;
-      from = accounts[0]?.pubkey || accounts[0] || 'unknown';
+      from = accounts[0]?.pubkey || accounts[0] || "unknown";
       to = accounts[1]?.pubkey || accounts[1] || null;
     }
 
@@ -166,17 +172,17 @@ export class SolanaConnector {
       hash: signature,
       network: this.network,
       blockNumber: slot,
-      blockHash: '',
+      blockHash: "",
       timestamp: blockTime ? new Date(blockTime * 1000) : new Date(),
       from,
       to,
       value,
       gasUsed: (meta.fee || 0).toString(),
-      gasPrice: '0',
-      status: meta.err ? 'failed' : 'success',
+      gasPrice: "0",
+      status: meta.err ? "failed" : "success",
       logs: [],
       rawData: tx,
-      evidenceHash: '',
+      evidenceHash: "",
       capturedAt: new Date(),
     };
 
@@ -194,10 +200,9 @@ export class SolanaConnector {
   }
 
   async getRecentTransactions(address: string, limit: number = 10): Promise<TransactionReceipt[]> {
-    const signatures = await this.rpcCall<Array<{ signature: string; slot: number; blockTime?: number }>>(
-      'getSignaturesForAddress',
-      [address, { limit }]
-    );
+    const signatures = await this.rpcCall<
+      Array<{ signature: string; slot: number; blockTime?: number }>
+    >("getSignaturesForAddress", [address, { limit }]);
 
     const results: TransactionReceipt[] = [];
 
@@ -213,34 +218,35 @@ export class SolanaConnector {
     return results;
   }
 
-  async getTokenBalance(walletAddress: string, mintAddress: string): Promise<{ balance: string; decimals: number }> {
+  async getTokenBalance(
+    walletAddress: string,
+    mintAddress: string,
+  ): Promise<{ balance: string; decimals: number }> {
     const result = await this.rpcCall<{ context: { slot: number }; value: Array<any> }>(
-      'getTokenAccountsByOwner',
-      [
-        walletAddress,
-        { mint: mintAddress },
-        { encoding: 'jsonParsed' },
-      ]
+      "getTokenAccountsByOwner",
+      [walletAddress, { mint: mintAddress }, { encoding: "jsonParsed" }],
     );
 
     if (!result.value || result.value.length === 0) {
-      return { balance: '0', decimals: 9 };
+      return { balance: "0", decimals: 9 };
     }
 
     const tokenAccount = result.value[0];
     const info = tokenAccount.account?.data?.parsed?.info;
-    
+
     return {
-      balance: info?.tokenAmount?.amount || '0',
+      balance: info?.tokenAmount?.amount || "0",
       decimals: info?.tokenAmount?.decimals || 9,
     };
   }
 
-  async getAccountInfo(address: string): Promise<{ exists: boolean; lamports: number; owner?: string; executable?: boolean }> {
-    const result = await this.rpcCall<{ context: { slot: number }; value: any }>(
-      'getAccountInfo',
-      [address, { encoding: 'jsonParsed' }]
-    );
+  async getAccountInfo(
+    address: string,
+  ): Promise<{ exists: boolean; lamports: number; owner?: string; executable?: boolean }> {
+    const result = await this.rpcCall<{ context: { slot: number }; value: any }>("getAccountInfo", [
+      address,
+      { encoding: "jsonParsed" },
+    ]);
 
     if (!result.value) {
       return { exists: false, lamports: 0 };
@@ -254,7 +260,12 @@ export class SolanaConnector {
     };
   }
 
-  async healthCheck(): Promise<{ healthy: boolean; latency: number; slot?: number; error?: string }> {
+  async healthCheck(): Promise<{
+    healthy: boolean;
+    latency: number;
+    slot?: number;
+    error?: string;
+  }> {
     const start = Date.now();
     try {
       const slot = await this.getSlot();
@@ -273,13 +284,13 @@ export class SolanaConnector {
   }
 
   createEvidence(
-    type: ChainEvidence['type'],
+    type: ChainEvidence["type"],
     subjectAddress: string | undefined,
     data: any,
-    blockInfo: { blockNumber: number; blockHash: string; timestamp: Date }
+    blockInfo: { blockNumber: number; blockHash: string; timestamp: Date },
   ): ChainEvidence {
     const dataHash = this.generateEvidenceHash(data);
-    
+
     return {
       id: crypto.randomUUID(),
       type,
@@ -290,7 +301,7 @@ export class SolanaConnector {
       rawPayload: data,
       normalizedData: data,
       capturedAt: new Date(),
-      capturedBy: 'halogate-chain-connector',
+      capturedBy: "halogate-chain-connector",
     };
   }
 }

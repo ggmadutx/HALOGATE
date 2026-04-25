@@ -1,128 +1,128 @@
 /**
  * Chain Connector Types - Unified blockchain connectivity layer
- * 
+ *
  * Provides type definitions for multi-chain evidence ingestion
  * Supports 30+ blockchain networks across EVM, Bitcoin, Solana, and other ecosystems
  */
 
-export type ChainNetwork = 
+export type ChainNetwork =
   // ===== EVM MAINNETS - Ethereum L1 =====
-  | 'ethereum-mainnet'
-  
+  | "ethereum-mainnet"
+
   // ===== EVM MAINNETS - Layer 2 Rollups =====
-  | 'arbitrum-one'
-  | 'arbitrum-nova'
-  | 'optimism-mainnet'
-  | 'base-mainnet'
-  | 'zksync-mainnet'
-  | 'polygon-mainnet'
-  | 'polygon-zkevm-mainnet'
-  | 'linea-mainnet'
-  | 'scroll-mainnet'
-  | 'mantle-mainnet'
-  | 'blast-mainnet'
-  
+  | "arbitrum-one"
+  | "arbitrum-nova"
+  | "optimism-mainnet"
+  | "base-mainnet"
+  | "zksync-mainnet"
+  | "polygon-mainnet"
+  | "polygon-zkevm-mainnet"
+  | "linea-mainnet"
+  | "scroll-mainnet"
+  | "mantle-mainnet"
+  | "blast-mainnet"
+
   // ===== EVM MAINNETS - Alternative L1s =====
-  | 'bnb-mainnet'
-  | 'avalanche-mainnet'
-  | 'fantom-mainnet'
-  | 'cronos-mainnet'
-  | 'gnosis-mainnet'
-  | 'celo-mainnet'
-  | 'moonbeam-mainnet'
-  | 'moonriver-mainnet'
-  
+  | "bnb-mainnet"
+  | "avalanche-mainnet"
+  | "fantom-mainnet"
+  | "cronos-mainnet"
+  | "gnosis-mainnet"
+  | "celo-mainnet"
+  | "moonbeam-mainnet"
+  | "moonriver-mainnet"
+
   // ===== NON-EVM MAINNETS =====
-  | 'bitcoin-mainnet'
-  | 'solana-mainnet'
-  | 'cosmos-hub'
-  | 'polkadot-mainnet'
-  | 'near-mainnet'
-  | 'sui-mainnet'
-  | 'aptos-mainnet'
-  | 'ton-mainnet'
-  | 'cardano-mainnet'
-  | 'xrp-mainnet'
-  | 'stellar-mainnet'
-  | 'tron-mainnet'
-  
+  | "bitcoin-mainnet"
+  | "solana-mainnet"
+  | "cosmos-hub"
+  | "polkadot-mainnet"
+  | "near-mainnet"
+  | "sui-mainnet"
+  | "aptos-mainnet"
+  | "ton-mainnet"
+  | "cardano-mainnet"
+  | "xrp-mainnet"
+  | "stellar-mainnet"
+  | "tron-mainnet"
+
   // ===== EVM TESTNETS - Ethereum L1 =====
-  | 'ethereum-sepolia'
-  | 'ethereum-holesky'
-  
+  | "ethereum-sepolia"
+  | "ethereum-holesky"
+
   // ===== EVM TESTNETS - Layer 2 Rollups =====
-  | 'arbitrum-sepolia'
-  | 'optimism-sepolia'
-  | 'base-sepolia'
-  | 'zksync-sepolia'
-  | 'polygon-amoy'
-  | 'linea-sepolia'
-  | 'scroll-sepolia'
-  | 'mantle-sepolia'
-  | 'blast-sepolia'
-  
+  | "arbitrum-sepolia"
+  | "optimism-sepolia"
+  | "base-sepolia"
+  | "zksync-sepolia"
+  | "polygon-amoy"
+  | "linea-sepolia"
+  | "scroll-sepolia"
+  | "mantle-sepolia"
+  | "blast-sepolia"
+
   // ===== EVM TESTNETS - Alternative L1s =====
-  | 'bnb-testnet'
-  | 'avalanche-fuji'
-  | 'fantom-testnet'
-  | 'cronos-testnet'
-  | 'gnosis-chiado'
-  | 'celo-alfajores'
-  | 'moonbase-alpha'
-  
+  | "bnb-testnet"
+  | "avalanche-fuji"
+  | "fantom-testnet"
+  | "cronos-testnet"
+  | "gnosis-chiado"
+  | "celo-alfajores"
+  | "moonbase-alpha"
+
   // ===== NON-EVM TESTNETS =====
-  | 'bitcoin-testnet'
-  | 'solana-devnet'
-  | 'solana-testnet'
-  | 'near-testnet'
-  | 'sui-testnet'
-  | 'aptos-testnet'
-  | 'ton-testnet'
-  | 'cardano-preprod'
-  | 'xrp-testnet'
-  | 'stellar-testnet'
-  | 'tron-nile'
+  | "bitcoin-testnet"
+  | "solana-devnet"
+  | "solana-testnet"
+  | "near-testnet"
+  | "sui-testnet"
+  | "aptos-testnet"
+  | "ton-testnet"
+  | "cardano-preprod"
+  | "xrp-testnet"
+  | "stellar-testnet"
+  | "tron-nile"
 
   // ===== DUSK NETWORK =====
-  | 'dusk-mainnet'
-  | 'dusk-testnet';
+  | "dusk-mainnet"
+  | "dusk-testnet";
 
 export type ChainFamily =
-  | 'evm'
-  | 'bitcoin'
-  | 'solana'
-  | 'cosmos'
-  | 'polkadot'
-  | 'near'
-  | 'sui'
-  | 'aptos'
-  | 'ton'
-  | 'cardano'
-  | 'xrp'
-  | 'stellar'
-  | 'tron'
-  | 'dusk';
+  | "evm"
+  | "bitcoin"
+  | "solana"
+  | "cosmos"
+  | "polkadot"
+  | "near"
+  | "sui"
+  | "aptos"
+  | "ton"
+  | "cardano"
+  | "xrp"
+  | "stellar"
+  | "tron"
+  | "dusk";
 
 export type ProviderType =
-  | 'alchemy'
-  | 'infura'
-  | 'quicknode'
-  | 'etherscan'
-  | 'blockstream'
-  | 'solana-rpc'
-  | 'covalent'
-  | 'public'
-  | 'cosmos-rpc'
-  | 'polkadot-rpc'
-  | 'near-rpc'
-  | 'sui-rpc'
-  | 'aptos-rpc'
-  | 'ton-rpc'
-  | 'cardano-rpc'
-  | 'xrp-rpc'
-  | 'stellar-rpc'
-  | 'tron-rpc'
-  | 'dusk-rpc';
+  | "alchemy"
+  | "infura"
+  | "quicknode"
+  | "etherscan"
+  | "blockstream"
+  | "solana-rpc"
+  | "covalent"
+  | "public"
+  | "cosmos-rpc"
+  | "polkadot-rpc"
+  | "near-rpc"
+  | "sui-rpc"
+  | "aptos-rpc"
+  | "ton-rpc"
+  | "cardano-rpc"
+  | "xrp-rpc"
+  | "stellar-rpc"
+  | "tron-rpc"
+  | "dusk-rpc";
 
 export interface ChainProvider {
   id: string;
@@ -136,7 +136,7 @@ export interface ChainProvider {
     requestsPerSecond: number;
     requestsPerDay: number;
   };
-  status: 'active' | 'degraded' | 'offline';
+  status: "active" | "degraded" | "offline";
   lastHealthCheck?: Date;
   avgResponseTime?: number;
 }
@@ -164,7 +164,7 @@ export interface TransactionReceipt {
   value: string;
   gasUsed: string;
   gasPrice: string;
-  status: 'success' | 'failed' | 'pending';
+  status: "success" | "failed" | "pending";
   contractAddress?: string;
   logs: TransactionLog[];
   rawData: Record<string, any>;
@@ -243,7 +243,7 @@ export interface BlockInfo {
 
 export interface ChainEvidence {
   id: string;
-  type: 'transaction' | 'balance' | 'token' | 'contract' | 'block';
+  type: "transaction" | "balance" | "token" | "contract" | "block";
   network: ChainNetwork;
   subjectAddress?: string;
   dataHash: string;
@@ -262,11 +262,11 @@ export interface ChainEvidence {
 
 export interface IngestionJob {
   id: string;
-  type: 'transaction' | 'balance' | 'token' | 'contract' | 'block' | 'address_history';
+  type: "transaction" | "balance" | "token" | "contract" | "block" | "address_history";
   network: ChainNetwork;
   target: string;
-  status: 'queued' | 'processing' | 'completed' | 'failed' | 'retrying';
-  priority: 'low' | 'normal' | 'high' | 'critical';
+  status: "queued" | "processing" | "completed" | "failed" | "retrying";
+  priority: "low" | "normal" | "high" | "critical";
   createdAt: Date;
   startedAt?: Date;
   completedAt?: Date;
@@ -287,7 +287,7 @@ export interface ChainStats {
   lastSyncAt: Date;
   providerHealth: {
     providerId: string;
-    status: 'active' | 'degraded' | 'offline';
+    status: "active" | "degraded" | "offline";
     responseTime: number;
   }[];
 }

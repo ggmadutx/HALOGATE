@@ -98,9 +98,7 @@ export async function createRegister(
   return row;
 }
 
-export async function listRegisters(
-  orgProfileId: string,
-): Promise<RegisterOfInformation[]> {
+export async function listRegisters(orgProfileId: string): Promise<RegisterOfInformation[]> {
   return db
     .select()
     .from(registersOfInformation)
@@ -125,19 +123,11 @@ export async function getRegister(
   return row ?? null;
 }
 
-export async function listEntities(
-  orgProfileId: string,
-  registerId: string,
-): Promise<RoiEntity[]> {
+export async function listEntities(orgProfileId: string, registerId: string): Promise<RoiEntity[]> {
   return db
     .select()
     .from(roiEntities)
-    .where(
-      and(
-        eq(roiEntities.orgProfileId, orgProfileId),
-        eq(roiEntities.registerId, registerId),
-      ),
-    );
+    .where(and(eq(roiEntities.orgProfileId, orgProfileId), eq(roiEntities.registerId, registerId)));
 }
 
 export async function addEntityToRegister(
@@ -195,9 +185,7 @@ export async function addEntityToRegister(
     // Translate Postgres unique-violation into a friendlier error.
     const msg = (err as Error).message ?? "";
     if (msg.includes("roi_entity_register_lei_unique")) {
-      throw new Error(
-        `LEI ${lei} is already in this register.`,
-      );
+      throw new Error(`LEI ${lei} is already in this register.`);
     }
     throw err;
   }
@@ -211,10 +199,7 @@ export async function listContracts(
     .select()
     .from(roiContracts)
     .where(
-      and(
-        eq(roiContracts.orgProfileId, orgProfileId),
-        eq(roiContracts.registerId, registerId),
-      ),
+      and(eq(roiContracts.orgProfileId, orgProfileId), eq(roiContracts.registerId, registerId)),
     );
 }
 
@@ -229,9 +214,7 @@ export async function addContractToRegister(
 
   const lei = input.ictProviderLei.trim().toUpperCase();
   if (!isValidLeiFormat(lei)) {
-    throw new Error(
-      `LEI '${input.ictProviderLei}' fails ISO 17442 format check.`,
-    );
+    throw new Error(`LEI '${input.ictProviderLei}' fails ISO 17442 format check.`);
   }
 
   let providerName = input.ictProviderName;
@@ -246,10 +229,7 @@ export async function addContractToRegister(
   }
 
   // Termination must be after effective date when provided.
-  if (
-    input.terminationDate &&
-    input.terminationDate.getTime() <= input.effectiveDate.getTime()
-  ) {
+  if (input.terminationDate && input.terminationDate.getTime() <= input.effectiveDate.getTime()) {
     throw new Error("terminationDate must be after effectiveDate.");
   }
 
@@ -302,8 +282,7 @@ export async function getRegisterReadiness(
   const reportingEntities = entities.filter((e) => e.entityType === "reporting");
   const reportingEntityPresent =
     reportingEntities.length > 0 &&
-    (!reg.reportingEntityLei ||
-      reportingEntities.some((e) => e.lei === reg.reportingEntityLei));
+    (!reg.reportingEntityLei || reportingEntities.some((e) => e.lei === reg.reportingEntityLei));
 
   const entitiesMissingCountry = entities.filter((e) => !e.country).length;
   const entitiesWithInactiveLei = entities.filter(
@@ -313,12 +292,8 @@ export async function getRegisterReadiness(
       e.leiRegistrationStatus.toUpperCase() !== "ACTIVE",
   ).length;
 
-  const contractsCritical = contracts.filter(
-    (c) => c.isCriticalOrImportant,
-  ).length;
-  const contractsMissingGoverningLaw = contracts.filter(
-    (c) => !c.governingLawCountry,
-  ).length;
+  const contractsCritical = contracts.filter((c) => c.isCriticalOrImportant).length;
+  const contractsMissingGoverningLaw = contracts.filter((c) => !c.governingLawCountry).length;
 
   const ready =
     entities.length > 0 &&
@@ -446,19 +421,11 @@ export interface AddServiceInput {
   description?: string;
 }
 
-async function getContract(
-  orgProfileId: string,
-  contractId: string,
-): Promise<RoiContract | null> {
+async function getContract(orgProfileId: string, contractId: string): Promise<RoiContract | null> {
   const [row] = await db
     .select()
     .from(roiContracts)
-    .where(
-      and(
-        eq(roiContracts.id, contractId),
-        eq(roiContracts.orgProfileId, orgProfileId),
-      ),
-    )
+    .where(and(eq(roiContracts.id, contractId), eq(roiContracts.orgProfileId, orgProfileId)))
     .limit(1);
   return row ?? null;
 }
@@ -470,12 +437,7 @@ export async function listServicesForContract(
   return db
     .select()
     .from(roiServices)
-    .where(
-      and(
-        eq(roiServices.orgProfileId, orgProfileId),
-        eq(roiServices.contractId, contractId),
-      ),
-    );
+    .where(and(eq(roiServices.orgProfileId, orgProfileId), eq(roiServices.contractId, contractId)));
 }
 
 export async function addServiceToContract(
@@ -559,10 +521,7 @@ export async function validateRegister(
   // Pull all services for all contracts in this register in one shot.
   const contractIds = new Set(contracts.map((c) => c.id));
   const allServices: RoiService[] = contractIds.size
-    ? await db
-        .select()
-        .from(roiServices)
-        .where(eq(roiServices.orgProfileId, orgProfileId))
+    ? await db.select().from(roiServices).where(eq(roiServices.orgProfileId, orgProfileId))
     : [];
   const servicesByContract = new Map<string, RoiService[]>();
   for (const s of allServices) {
@@ -612,8 +571,7 @@ export async function validateRegister(
         severity: "error",
         template: "RT.01.01",
         rowId: null,
-        message:
-          "Register's reporting_entity_lei does not match any reporting entity row.",
+        message: "Register's reporting_entity_lei does not match any reporting entity row.",
       });
     }
   }
@@ -664,10 +622,7 @@ export async function validateRegister(
         message: `Contract ${c.contractReferenceNumber} is missing governing-law country.`,
       });
     }
-    if (
-      c.terminationDate &&
-      c.terminationDate.getTime() <= c.effectiveDate.getTime()
-    ) {
+    if (c.terminationDate && c.terminationDate.getTime() <= c.effectiveDate.getTime()) {
       findings.push({
         code: "RT0201_TERMINATION_BEFORE_EFFECTIVE",
         severity: "error",

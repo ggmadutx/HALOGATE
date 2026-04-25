@@ -93,7 +93,7 @@ describe("PriorityActionService", () => {
 
       const result = await priorityActionService.getPriorityActions(mockOrgId, mockUser);
 
-      const overdueAction = result.actions.find(a => a.title.includes("overdue"));
+      const overdueAction = result.actions.find((a) => a.title.includes("overdue"));
       expect(overdueAction).toBeDefined();
       expect(overdueAction?.priority).toBe("critical");
       expect(overdueAction?.category).toBe("Rights");
@@ -121,7 +121,7 @@ describe("PriorityActionService", () => {
 
       const result = await priorityActionService.getPriorityActions(mockOrgId, mockUser);
 
-      const policyAction = result.actions.find(a => a.title.includes("polic"));
+      const policyAction = result.actions.find((a) => a.title.includes("polic"));
       expect(policyAction).toBeDefined();
       expect(policyAction?.category).toBe("Policy");
     });
@@ -170,7 +170,7 @@ describe("PriorityActionService", () => {
 
       const result = await priorityActionService.getPriorityActions(mockOrgId, mockUser);
 
-      const controlAction = result.actions.find(a => a.title.includes("control"));
+      const controlAction = result.actions.find((a) => a.title.includes("control"));
       expect(controlAction).toBeDefined();
       expect(controlAction?.category).toBe("Controls");
     });
@@ -183,7 +183,7 @@ describe("PriorityActionService", () => {
           orgProfileId: mockOrgId,
           status: "pending",
           deadline: new Date(Date.now() - i * 86400000).toISOString(),
-        })) as any
+        })) as any,
       );
 
       vi.mocked(db.query.policies.findMany).mockResolvedValue([]);

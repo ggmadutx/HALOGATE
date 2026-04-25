@@ -7,7 +7,7 @@ import { platformEvents, PLATFORM_EVENTS } from "../events/events";
 
 /**
  * Forensic Time-Traveler Agent (Immutable Audit)
- * 
+ *
  * Maintains a tamper-proof ledger of every decision made by every agent.
  * Uses hash chaining to ensure the audit trail is immutable.
  */
@@ -22,9 +22,15 @@ class ForensicLedgerService {
   private async initialize() {
     // Get the most recent log to continue the chain
     try {
-      const [lastLog] = await db.select().from(auditLogs).orderBy(desc(auditLogs.createdAt)).limit(1);
+      const [lastLog] = await db
+        .select()
+        .from(auditLogs)
+        .orderBy(desc(auditLogs.createdAt))
+        .limit(1);
       this.lastHash = lastLog?.integrityHash || "GENESIS_BLOCK_2026_HALOGATE";
-      logger.info(`[ForensicLedger] Chain initialized from block: ${this.lastHash.substring(0, 8)}...`);
+      logger.info(
+        `[ForensicLedger] Chain initialized from block: ${this.lastHash.substring(0, 8)}...`,
+      );
     } catch (err: any) {
       logger.error("[ForensicLedger] Failed to initialize hash chain", { error: err.message });
       this.lastHash = "GENESIS_BLOCK_2026_HALOGATE";
@@ -35,34 +41,36 @@ class ForensicLedgerService {
    * Logs an agentic decision with cryptographic integrity and logic branching
    */
   public async logAgentDecision(
-    agentId: string, 
-    action: string, 
-    decision: any, 
+    agentId: string,
+    action: string,
+    decision: any,
     orgProfileId?: string,
-    metadata: { confidence?: number; logicBranch?: string; shouldPersist?: boolean } = {}
+    metadata: { confidence?: number; logicBranch?: string; shouldPersist?: boolean } = {},
   ): Promise<string> {
     const shouldPersist = metadata.shouldPersist !== false;
-    logger.info(`[ForensicLedger] Committing immutable block for Agent [${agentId}]: ${action} [Conf: ${metadata.confidence || 1.0}]`);
+    logger.info(
+      `[ForensicLedger] Committing immutable block for Agent [${agentId}]: ${action} [Conf: ${metadata.confidence || 1.0}]`,
+    );
 
     const enrichedDecision = {
       ...decision,
       forensics: {
         confidence: metadata.confidence ?? 1.0,
         logicBranch: metadata.logicBranch ?? "main",
-        recovered: false
-      }
+        recovered: false,
+      },
     };
 
     const beforeState = decision.beforeState || {};
     const afterState = decision.afterState || enrichedDecision.afterState || {};
-    
+
     // Create the integrity hash for this block
     const dataToHash = JSON.stringify({
       agentId,
       action,
       decision: enrichedDecision,
       previousHash: this.lastHash,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
 
     const currentHash = crypto.createHash("sha256").update(dataToHash).digest("hex");
@@ -90,7 +98,7 @@ class ForensicLedgerService {
           constraint: dbError.constraint,
           code: dbError.code,
           agentId,
-          action
+          action,
         });
         throw dbError;
       }
@@ -117,19 +125,27 @@ class ForensicLedgerService {
 
     // [New] Publish event for auto-anchoring pipeline
     if (shouldPersist) {
-      const isCritical = metadata.confidence && metadata.confidence < 0.7 || action.includes("CONFLICT") || action.includes("MASTER_POLICY");
-      
-      platformEvents.emit(isCritical ? PLATFORM_EVENTS.SOVEREIGNTY_VIOLATION : PLATFORM_EVENTS.LOGIC_TRACE_RECORDED, {
-        type: isCritical ? PLATFORM_EVENTS.SOVEREIGNTY_VIOLATION : PLATFORM_EVENTS.LOGIC_TRACE_RECORDED,
-        orgId: orgProfileId || "global",
-        timestamp: new Date(),
-        data: {
-          agentId,
-          action,
-          integrityHash: currentHash,
-          confidence: metadata.confidence
-        }
-      });
+      const isCritical =
+        (metadata.confidence && metadata.confidence < 0.7) ||
+        action.includes("CONFLICT") ||
+        action.includes("MASTER_POLICY");
+
+      platformEvents.emit(
+        isCritical ? PLATFORM_EVENTS.SOVEREIGNTY_VIOLATION : PLATFORM_EVENTS.LOGIC_TRACE_RECORDED,
+        {
+          type: isCritical
+            ? PLATFORM_EVENTS.SOVEREIGNTY_VIOLATION
+            : PLATFORM_EVENTS.LOGIC_TRACE_RECORDED,
+          orgId: orgProfileId || "global",
+          timestamp: new Date(),
+          data: {
+            agentId,
+            action,
+            integrityHash: currentHash,
+            confidence: metadata.confidence,
+          },
+        },
+      );
     }
 
     return currentHash;
@@ -139,19 +155,24 @@ class ForensicLedgerService {
    * Performs an automated coherence check on recent decisions
    * Detects logic loops, hallucinations, or cascading low confidence.
    */
-  public async verifyCoherence(limit: number = 20, useBuffer: boolean = false): Promise<{ healthy: boolean; anomalies: any[] }> {
-    const recent = useBuffer ? this.testBuffer.slice(-limit).reverse() : await this.getGlobalDecisions(limit);
+  public async verifyCoherence(
+    limit: number = 20,
+    useBuffer: boolean = false,
+  ): Promise<{ healthy: boolean; anomalies: any[] }> {
+    const recent = useBuffer
+      ? this.testBuffer.slice(-limit).reverse()
+      : await this.getGlobalDecisions(limit);
     const anomalies = [];
 
     // 1. Identify low confidence clusters
-    const lowConfidence = recent.filter(r => (r.details as any)?._forensic?.confidence < 0.6);
+    const lowConfidence = recent.filter((r) => (r.details as any)?._forensic?.confidence < 0.6);
     if (lowConfidence.length > 3) {
       anomalies.push({ type: "CONFIDENCE_DEGRADATION", count: lowConfidence.length });
     }
 
     // 2. Simple logic loop detection (repeated actions by same agent in short window)
     const agentActions = new Map<string, string[]>();
-    recent.forEach(r => {
+    recent.forEach((r) => {
       const actions = agentActions.get(r.resourceId!) || [];
       actions.push(r.action);
       agentActions.set(r.resourceId!, actions);
@@ -165,7 +186,7 @@ class ForensicLedgerService {
 
     return {
       healthy: anomalies.length === 0,
-      anomalies
+      anomalies,
     };
   }
 
@@ -173,7 +194,11 @@ class ForensicLedgerService {
    * Reconstructs the state of the world for a specific agent decision (Explainable AI)
    */
   public async playbackDecision(integrityHash: string) {
-    const [log] = await db.select().from(auditLogs).where(sql`integrity_hash = ${integrityHash}`).limit(1);
+    const [log] = await db
+      .select()
+      .from(auditLogs)
+      .where(sql`integrity_hash = ${integrityHash}`)
+      .limit(1);
     if (!log) return null;
 
     return {
@@ -183,8 +208,8 @@ class ForensicLedgerService {
       reasoning: log.details,
       proof: {
         hash: log.integrityHash,
-        prev: log.previousHash
-      }
+        prev: log.previousHash,
+      },
     };
   }
 
@@ -192,7 +217,8 @@ class ForensicLedgerService {
    * Retrieves all decisions for a specific agent (Audit-Readiness)
    */
   public async getAgentDecisions(agentId: string) {
-    return await db.select()
+    return await db
+      .select()
       .from(auditLogs)
       .where(eq(auditLogs.resourceId, agentId))
       .orderBy(desc(auditLogs.createdAt));
@@ -202,7 +228,8 @@ class ForensicLedgerService {
    * Retrieves all decisions across ALL agents for the Global Reasoning Nexus
    */
   public async getGlobalDecisions(limit: number = 100) {
-    return await db.select()
+    return await db
+      .select()
       .from(auditLogs)
       .where(sql`resource_type = 'AGENTIC_AUTONOMY'`)
       .orderBy(desc(auditLogs.createdAt))
@@ -212,13 +239,15 @@ class ForensicLedgerService {
   /**
    * Verifies the cryptographic integrity of the entire ledger chain
    */
-  public async verifyChainIntegrity(useBuffer: boolean = false): Promise<{ 
-    valid: boolean; 
+  public async verifyChainIntegrity(useBuffer: boolean = false): Promise<{
+    valid: boolean;
     corruptedBlockId?: string;
     totalVerified: number;
   }> {
     try {
-      const logs = useBuffer ? [...this.testBuffer].reverse() : await db.select().from(auditLogs).orderBy(desc(auditLogs.createdAt));
+      const logs = useBuffer
+        ? [...this.testBuffer].reverse()
+        : await db.select().from(auditLogs).orderBy(desc(auditLogs.createdAt));
       let verifiedCount = 0;
 
       for (const log of logs) {
@@ -237,7 +266,8 @@ class ForensicLedgerService {
    * Retrieves all decisions of a specific type across all agents
    */
   public async getDecisionsByAction(action: string) {
-    return await db.select()
+    return await db
+      .select()
       .from(auditLogs)
       .where(sql`action = ${`AGENT_DECISION:${action}`}`)
       .orderBy(desc(auditLogs.createdAt));
@@ -257,8 +287,8 @@ class ForensicLedgerService {
       .where(
         and(
           sql`${auditLogs.action} LIKE 'AGENT_DECISION:%'`,
-          sql`${auditLogs.createdAt} > NOW() - INTERVAL '24 hours'`
-        )
+          sql`${auditLogs.createdAt} > NOW() - INTERVAL '24 hours'`,
+        ),
       )
       .limit(100);
 
@@ -270,7 +300,7 @@ class ForensicLedgerService {
     let totalConfidence = 0;
     const branches = new Set<string>();
 
-    logs.forEach(log => {
+    logs.forEach((log) => {
       const details = log.details as any;
       totalConfidence += details?.forensics?.confidence || 1.0;
       if (details?.forensics?.logicBranch) {
@@ -282,7 +312,7 @@ class ForensicLedgerService {
       globalConfidence: totalConfidence / decisionCount,
       coherenceScore: Math.min(1.0, totalConfidence / (decisionCount * 0.95)), // Derived coherence based on confidence density
       activeBranches: Array.from(branches),
-      decisionCount
+      decisionCount,
     };
   }
 

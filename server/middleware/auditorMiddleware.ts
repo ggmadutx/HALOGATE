@@ -4,37 +4,33 @@ import { isRequestBlocked } from "../operations/productionSafety";
 
 /**
  * Auditor Verification Middleware
- * 
+ *
  * Enforces "Verification-Only" mode for users with the 'auditor' role.
  * This middleware blocks all mutating requests (POST, PUT, PATCH, DELETE)
- * for auditors, ensuring they have global read-only access regardless of 
+ * for auditors, ensuring they have global read-only access regardless of
  * other permission settings.
  */
 export function auditorVerificationMiddleware(req: Request, res: Response, next: NextFunction) {
   const user = req.user as any;
-  
+
   // If user is not logged in, let other middleware handle it
   if (!user) {
     return next();
   }
 
   const userRole = user.role?.toLowerCase();
-  const isAuditor = userRole === 'auditor';
+  const isAuditor = userRole === "auditor";
 
   // If the user is an auditor, enforce read-only constraints
   if (isAuditor) {
     const method = req.method.toUpperCase();
-    const mutatingMethods = ['POST', 'PUT', 'PATCH', 'DELETE'];
+    const mutatingMethods = ["POST", "PUT", "PATCH", "DELETE"];
 
     if (mutatingMethods.includes(method)) {
       // Check if this specific path is allowed even for auditors (e.g., exports, logout)
-      const allowedPaths = [
-        '/api/logout',
-        '/api/auditor-export',
-        '/api/auth/logout',
-      ];
+      const allowedPaths = ["/api/logout", "/api/auditor-export", "/api/auth/logout"];
 
-      const isAllowedPath = allowedPaths.some(path => req.path.startsWith(path));
+      const isAllowedPath = allowedPaths.some((path) => req.path.startsWith(path));
 
       if (!isAllowedPath) {
         logger.warn(`[AuditorMode] Blocked mutating request from auditor: ${method} ${req.path}`, {
@@ -44,8 +40,9 @@ export function auditorVerificationMiddleware(req: Request, res: Response, next:
 
         return res.status(403).json({
           error: "Auditor Verification Mode Active",
-          message: "Auditors are restricted to read-only access for compliance verification. Write operations are disabled.",
-          code: "AUDITOR_READ_ONLY_ENFORCED"
+          message:
+            "Auditors are restricted to read-only access for compliance verification. Write operations are disabled.",
+          code: "AUDITOR_READ_ONLY_ENFORCED",
         });
       }
     }
@@ -56,8 +53,9 @@ export function auditorVerificationMiddleware(req: Request, res: Response, next:
   if (globalSafety.blocked) {
     return res.status(503).json({
       error: "System Read-Only Mode",
-      message: globalSafety.reason || "The system is temporarily in read-only mode for maintenance.",
-      code: "SYSTEM_READ_ONLY"
+      message:
+        globalSafety.reason || "The system is temporarily in read-only mode for maintenance.",
+      code: "SYSTEM_READ_ONLY",
     });
   }
 

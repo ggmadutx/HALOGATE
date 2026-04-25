@@ -419,7 +419,7 @@ export function InteractiveDemoPreview({
   title,
   description,
   isOpen,
-  onClose
+  onClose,
 }: InteractiveDemoPreviewProps) {
   const [isRunning, setIsRunning] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
@@ -427,7 +427,8 @@ export function InteractiveDemoPreview({
   const [progress, setProgress] = useState(0);
 
   // Get demo simulation data (fallback to automated-program if not found)
-  const simulation = demoSimulations[demoId as keyof typeof demoSimulations] || demoSimulations["automated-program"];
+  const simulation =
+    demoSimulations[demoId as keyof typeof demoSimulations] || demoSimulations["automated-program"];
 
   const handleStartDemo = async () => {
     setIsRunning(true);
@@ -441,7 +442,7 @@ export function InteractiveDemoPreview({
       setProgress(((i + 1) / simulation.steps.length) * 100);
 
       // Wait for step duration
-      await new Promise(resolve => setTimeout(resolve, simulation.steps[i].duration));
+      await new Promise((resolve) => setTimeout(resolve, simulation.steps[i].duration));
     }
 
     setIsComplete(true);
@@ -500,9 +501,7 @@ export function InteractiveDemoPreview({
               {isRunning && (
                 <div className="space-y-2">
                   <Progress value={progress} className="h-2" />
-                  <p className="text-sm text-muted-foreground">
-                    {Math.round(progress)}% complete
-                  </p>
+                  <p className="text-sm text-muted-foreground">{Math.round(progress)}% complete</p>
                 </div>
               )}
             </CardContent>
@@ -519,19 +518,26 @@ export function InteractiveDemoPreview({
                 key={step.id}
                 className={cn(
                   "transition-all duration-300",
-                  index < currentStep && "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800",
-                  index === currentStep && isRunning && "bg-blue-50 dark:bg-blue-950/30 border-blue-300 dark:border-blue-800 animate-pulse",
-                  index > currentStep && "opacity-50"
+                  index < currentStep &&
+                    "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800",
+                  index === currentStep &&
+                    isRunning &&
+                    "bg-blue-50 dark:bg-blue-950/30 border-blue-300 dark:border-blue-800 animate-pulse",
+                  index > currentStep && "opacity-50",
                 )}
               >
                 <CardContent className="p-4">
                   <div className="flex items-center gap-3">
-                    <div className={cn(
-                      "flex h-8 w-8 items-center justify-center rounded-full border-2 transition-colors",
-                      index < currentStep && "bg-emerald-500 border-emerald-500 text-white",
-                      index === currentStep && isRunning && "border-blue-500 text-blue-600 dark:text-blue-400",
-                      index > currentStep && "border-muted text-muted-foreground"
-                    )}>
+                    <div
+                      className={cn(
+                        "flex h-8 w-8 items-center justify-center rounded-full border-2 transition-colors",
+                        index < currentStep && "bg-emerald-500 border-emerald-500 text-white",
+                        index === currentStep &&
+                          isRunning &&
+                          "border-blue-500 text-blue-600 dark:text-blue-400",
+                        index > currentStep && "border-muted text-muted-foreground",
+                      )}
+                    >
                       {index < currentStep ? (
                         <CheckCircle2 className="h-4 w-4" />
                       ) : (
@@ -539,16 +545,16 @@ export function InteractiveDemoPreview({
                       )}
                     </div>
                     <div className="flex-1">
-                      <p className={cn(
-                        "text-sm font-medium",
-                        index === currentStep && isRunning && "text-blue-600 dark:text-blue-400"
-                      )}>
+                      <p
+                        className={cn(
+                          "text-sm font-medium",
+                          index === currentStep && isRunning && "text-blue-600 dark:text-blue-400",
+                        )}
+                      >
                         {step.label}
                       </p>
                       {index === currentStep && isRunning && (
-                        <p className="text-xs text-muted-foreground mt-1">
-                          Processing...
-                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">Processing...</p>
                       )}
                     </div>
                   </div>
@@ -563,7 +569,9 @@ export function InteractiveDemoPreview({
               <CardHeader>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                  <CardTitle className="text-emerald-900 dark:text-emerald-100">Demo Complete!</CardTitle>
+                  <CardTitle className="text-emerald-900 dark:text-emerald-100">
+                    Demo Complete!
+                  </CardTitle>
                 </div>
                 <CardDescription className="text-emerald-700 dark:text-emerald-300">
                   Here's what was generated in this simulation
@@ -571,9 +579,12 @@ export function InteractiveDemoPreview({
               </CardHeader>
               <CardContent className="space-y-3">
                 {Object.entries(simulation.results).map(([key, value]) => (
-                  <div key={key} className="flex items-center justify-between p-3 rounded-md bg-white dark:bg-card border">
+                  <div
+                    key={key}
+                    className="flex items-center justify-between p-3 rounded-md bg-white dark:bg-card border"
+                  >
                     <span className="text-sm font-medium capitalize">
-                      {key.replace(/([A-Z])/g, ' $1').trim()}
+                      {key.replace(/([A-Z])/g, " $1").trim()}
                     </span>
                     <Badge variant="secondary" className="font-semibold">
                       {value}
@@ -586,14 +597,21 @@ export function InteractiveDemoPreview({
 
           {/* CTA Section */}
           <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t">
-            <Button variant="outline" onClick={onClose} className="flex-1" data-testid="button-close-preview">
+            <Button
+              variant="outline"
+              onClick={onClose}
+              className="flex-1"
+              data-testid="button-close-preview"
+            >
               <X className="h-4 w-4 mr-2" />
               Close Preview
             </Button>
-            <Button className="flex-1" asChild data-testid="button-try-full-demo"><Link href={demoPathMap[demoId] || `/demos`}>
+            <Button className="flex-1" asChild data-testid="button-try-full-demo">
+              <Link href={demoPathMap[demoId] || `/demos`}>
                 <ArrowRight className="h-4 w-4 mr-2" />
                 Try Full Demo
-              </Link></Button>
+              </Link>
+            </Button>
           </div>
         </div>
       </DialogContent>

@@ -15,14 +15,14 @@
  * - ISO 27001 A.12.4 (logging and monitoring)
  */
 
-import cron from 'node-cron';
-import { awsEventBridgeService } from '../aws/awsEventBridgeService';
-import { logger } from '../logger';
-import { nanoid } from 'nanoid';
-import { tenantStorage, createSystemContext } from '../lib/asyncTenantContext';
+import cron from "node-cron";
+import { awsEventBridgeService } from "../aws/awsEventBridgeService";
+import { logger } from "../logger";
+import { nanoid } from "nanoid";
+import { tenantStorage, createSystemContext } from "../lib/asyncTenantContext";
 
-export type JobPriority = 'critical' | 'high' | 'medium' | 'low';
-export type JobStatus = 'pending' | 'running' | 'completed' | 'failed' | 'disabled';
+export type JobPriority = "critical" | "high" | "medium" | "low";
+export type JobStatus = "pending" | "running" | "completed" | "failed" | "disabled";
 
 export interface JobDefinition {
   id: string;
@@ -62,7 +62,7 @@ export interface JobMetrics {
 }
 
 export interface SchedulerStatus {
-  mode: 'aws_eventbridge' | 'local_cron';
+  mode: "aws_eventbridge" | "local_cron";
   running: boolean;
   totalJobs: number;
   enabledJobs: number;
@@ -70,8 +70,8 @@ export interface SchedulerStatus {
   awsCredentialsAvailable: boolean;
 }
 
-const UNIFIED_SCHEDULER_ENABLED = process.env.UNIFIED_SCHEDULER_ENABLED !== 'false';
-const USE_EVENTBRIDGE = process.env.USE_AWS_EVENTBRIDGE === 'true';
+const UNIFIED_SCHEDULER_ENABLED = process.env.UNIFIED_SCHEDULER_ENABLED !== "false";
+const USE_EVENTBRIDGE = process.env.USE_AWS_EVENTBRIDGE === "true";
 const MAX_EXECUTION_HISTORY = 1000;
 
 class UnifiedJobScheduler {
@@ -80,7 +80,7 @@ class UnifiedJobScheduler {
   private executionHistory: JobExecution[] = [];
   private metrics: Map<string, JobMetrics> = new Map();
   private running = false;
-  private mode: 'aws_eventbridge' | 'local_cron' = 'local_cron';
+  private mode: "aws_eventbridge" | "local_cron" = "local_cron";
 
   constructor() {
     this.determineMode();
@@ -88,17 +88,17 @@ class UnifiedJobScheduler {
 
   private determineMode(): void {
     if (USE_EVENTBRIDGE && awsEventBridgeService.hasCredentials()) {
-      this.mode = 'aws_eventbridge';
-      logger.info('[UnifiedScheduler] Using AWS EventBridge for scheduling');
+      this.mode = "aws_eventbridge";
+      logger.info("[UnifiedScheduler] Using AWS EventBridge for scheduling");
     } else {
-      this.mode = 'local_cron';
-      logger.info('[UnifiedScheduler] Using local cron for scheduling (dev mode)');
+      this.mode = "local_cron";
+      logger.info("[UnifiedScheduler] Using local cron for scheduling (dev mode)");
     }
   }
 
-  registerJob(job: Omit<JobDefinition, 'id'> & { id?: string }): string {
+  registerJob(job: Omit<JobDefinition, "id"> & { id?: string }): string {
     const jobId = job.id || `job_${nanoid(8)}`;
-    
+
     const jobDefinition: JobDefinition = {
       id: jobId,
       name: job.name,
@@ -106,7 +106,7 @@ class UnifiedJobScheduler {
       cronSchedule: job.cronSchedule,
       handler: job.handler,
       enabled: job.enabled ?? true,
-      priority: job.priority ?? 'medium',
+      priority: job.priority ?? "medium",
       category: job.category,
       timeoutMs: job.timeoutMs ?? 300000,
       retryOnFailure: job.retryOnFailure ?? false,
@@ -114,7 +114,7 @@ class UnifiedJobScheduler {
     };
 
     this.jobs.set(jobId, jobDefinition);
-    
+
     this.metrics.set(jobId, {
       jobId,
       jobName: job.name,
@@ -179,16 +179,18 @@ class UnifiedJobScheduler {
 
   start(): void {
     if (!UNIFIED_SCHEDULER_ENABLED) {
-      logger.info('[UnifiedScheduler] Unified scheduler disabled (UNIFIED_SCHEDULER_ENABLED=false)');
+      logger.info(
+        "[UnifiedScheduler] Unified scheduler disabled (UNIFIED_SCHEDULER_ENABLED=false)",
+      );
       return;
     }
 
     if (this.running) {
-      logger.warn('[UnifiedScheduler] Scheduler already running');
+      logger.warn("[UnifiedScheduler] Scheduler already running");
       return;
     }
 
-    logger.info('[UnifiedScheduler] Starting unified job scheduler...');
+    logger.info("[UnifiedScheduler] Starting unified job scheduler...");
     this.running = true;
 
     for (const [jobId, job] of this.jobs) {
@@ -197,49 +199,51 @@ class UnifiedJobScheduler {
       }
     }
 
-    const enabledCount = Array.from(this.jobs.values()).filter(j => j.enabled).length;
-    logger.info(`[UnifiedScheduler] Started ${enabledCount}/${this.jobs.size} jobs in ${this.mode} mode`);
+    const enabledCount = Array.from(this.jobs.values()).filter((j) => j.enabled).length;
+    logger.info(
+      `[UnifiedScheduler] Started ${enabledCount}/${this.jobs.size} jobs in ${this.mode} mode`,
+    );
   }
 
   stop(): void {
     if (!this.running) {
-      logger.warn('[UnifiedScheduler] Scheduler not running');
+      logger.warn("[UnifiedScheduler] Scheduler not running");
       return;
     }
 
-    logger.info('[UnifiedScheduler] Stopping unified job scheduler...');
+    logger.info("[UnifiedScheduler] Stopping unified job scheduler...");
 
     for (const jobId of this.jobs.keys()) {
       this.stopJob(jobId);
     }
 
     this.running = false;
-    logger.info('[UnifiedScheduler] Scheduler stopped');
+    logger.info("[UnifiedScheduler] Scheduler stopped");
   }
 
   async gracefulShutdown(): Promise<void> {
-    logger.info('[UnifiedScheduler] Initiating graceful shutdown...');
-    
+    logger.info("[UnifiedScheduler] Initiating graceful shutdown...");
+
     this.stop();
-    
-    const runningExecutions = this.executionHistory.filter(
-      e => e.status === 'running'
-    );
+
+    const runningExecutions = this.executionHistory.filter((e) => e.status === "running");
 
     if (runningExecutions.length > 0) {
-      logger.info(`[UnifiedScheduler] Waiting for ${runningExecutions.length} running job(s) to complete...`);
-      
+      logger.info(
+        `[UnifiedScheduler] Waiting for ${runningExecutions.length} running job(s) to complete...`,
+      );
+
       const waitTimeout = 30000;
       const startWait = Date.now();
-      
+
       while (Date.now() - startWait < waitTimeout) {
-        const stillRunning = this.executionHistory.filter(e => e.status === 'running');
+        const stillRunning = this.executionHistory.filter((e) => e.status === "running");
         if (stillRunning.length === 0) break;
-        await new Promise(resolve => setTimeout(resolve, 100));
+        await new Promise((resolve) => setTimeout(resolve, 100));
       }
     }
 
-    logger.info('[UnifiedScheduler] Graceful shutdown complete');
+    logger.info("[UnifiedScheduler] Graceful shutdown complete");
   }
 
   private startJob(jobId: string): void {
@@ -250,7 +254,7 @@ class UnifiedJobScheduler {
       this.stopJob(jobId);
     }
 
-    if (this.mode === 'local_cron') {
+    if (this.mode === "local_cron") {
       this.startLocalCronJob(job);
     } else {
       this.startEventBridgeJob(job);
@@ -269,14 +273,14 @@ class UnifiedJobScheduler {
   private async startEventBridgeJob(job: JobDefinition): Promise<void> {
     try {
       const ruleName = `halogate-job-${job.id}`;
-      
+
       const scheduleExpression = this.cronToEventBridgeSchedule(job.cronSchedule);
-      
+
       await awsEventBridgeService.putRule({
         name: ruleName,
         scheduleExpression,
         description: `Halogate scheduled job: ${job.name}`,
-        state: 'ENABLED',
+        state: "ENABLED",
       });
 
       const fallbackTask = cron.schedule(job.cronSchedule, async () => {
@@ -287,18 +291,21 @@ class UnifiedJobScheduler {
 
       logger.debug(`[UnifiedScheduler] Created EventBridge rule for job: ${job.name}`);
     } catch (error) {
-      logger.error(`[UnifiedScheduler] Failed to create EventBridge rule for ${job.name}, using local cron:`, error);
+      logger.error(
+        `[UnifiedScheduler] Failed to create EventBridge rule for ${job.name}, using local cron:`,
+        error,
+      );
       this.startLocalCronJob(job);
     }
   }
 
   private cronToEventBridgeSchedule(cronExpression: string): string {
-    const parts = cronExpression.split(' ');
-    
+    const parts = cronExpression.split(" ");
+
     if (parts.length === 5) {
       return `cron(${parts[0]} ${parts[1]} ${parts[2]} ${parts[3]} ${parts[4]} *)`;
     }
-    
+
     return `cron(${cronExpression})`;
   }
 
@@ -309,9 +316,9 @@ class UnifiedJobScheduler {
       this.cronTasks.delete(jobId);
     }
 
-    if (this.mode === 'aws_eventbridge') {
+    if (this.mode === "aws_eventbridge") {
       const ruleName = `halogate-job-${jobId}`;
-      awsEventBridgeService.disableRule({ name: ruleName }).catch(err => {
+      awsEventBridgeService.disableRule({ name: ruleName }).catch((err) => {
         logger.debug(`[UnifiedScheduler] Could not disable EventBridge rule ${ruleName}:`, err);
       });
     }
@@ -323,7 +330,7 @@ class UnifiedJobScheduler {
       jobId: job.id,
       jobName: job.name,
       startTime: new Date(),
-      status: 'running',
+      status: "running",
       retryCount: 0,
     };
 
@@ -355,7 +362,7 @@ class UnifiedJobScheduler {
         }
       });
 
-      execution.status = 'completed';
+      execution.status = "completed";
       execution.endTime = new Date();
       execution.durationMs = Date.now() - startTime;
 
@@ -366,10 +373,10 @@ class UnifiedJobScheduler {
         durationMs: execution.durationMs,
       });
     } catch (error) {
-      execution.status = 'failed';
+      execution.status = "failed";
       execution.endTime = new Date();
       execution.durationMs = Date.now() - startTime;
-      execution.error = error instanceof Error ? error.message : 'Unknown error';
+      execution.error = error instanceof Error ? error.message : "Unknown error";
 
       this.updateMetrics(job.id, execution);
 
@@ -387,35 +394,40 @@ class UnifiedJobScheduler {
 
   private async retryJob(job: JobDefinition, previousExecution: JobExecution): Promise<void> {
     const retryDelay = Math.pow(2, previousExecution.retryCount) * 1000;
-    
-    logger.info(`[UnifiedScheduler] Retrying job ${job.name} in ${retryDelay}ms (attempt ${previousExecution.retryCount + 1}/${job.maxRetries})`);
 
-    await new Promise(resolve => setTimeout(resolve, retryDelay));
+    logger.info(
+      `[UnifiedScheduler] Retrying job ${job.name} in ${retryDelay}ms (attempt ${previousExecution.retryCount + 1}/${job.maxRetries})`,
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, retryDelay));
 
     const retryExecution: JobExecution = {
       id: `exec_${nanoid(12)}`,
       jobId: job.id,
       jobName: job.name,
       startTime: new Date(),
-      status: 'running',
+      status: "running",
       retryCount: previousExecution.retryCount + 1,
     };
 
     this.executionHistory.push(retryExecution);
 
     try {
-      await tenantStorage.run(createSystemContext({ userId: `${SYSTEM_ADMIN_ID}_RETRY_${retryExecution.retryCount}` }), async () => {
-        await job.handler();
-      });
-      retryExecution.status = 'completed';
+      await tenantStorage.run(
+        createSystemContext({ userId: `${SYSTEM_ADMIN_ID}_RETRY_${retryExecution.retryCount}` }),
+        async () => {
+          await job.handler();
+        },
+      );
+      retryExecution.status = "completed";
       retryExecution.endTime = new Date();
       retryExecution.durationMs = Date.now() - retryExecution.startTime.getTime();
       this.updateMetrics(job.id, retryExecution);
     } catch (error) {
-      retryExecution.status = 'failed';
+      retryExecution.status = "failed";
       retryExecution.endTime = new Date();
       retryExecution.durationMs = Date.now() - retryExecution.startTime.getTime();
-      retryExecution.error = error instanceof Error ? error.message : 'Unknown error';
+      retryExecution.error = error instanceof Error ? error.message : "Unknown error";
       this.updateMetrics(job.id, retryExecution);
 
       if (job.retryOnFailure && retryExecution.retryCount < (job.maxRetries || 3)) {
@@ -429,14 +441,15 @@ class UnifiedJobScheduler {
     if (!metrics) return;
 
     metrics.totalExecutions++;
-    if (execution.status === 'completed') {
+    if (execution.status === "completed") {
       metrics.successfulExecutions++;
-    } else if (execution.status === 'failed') {
+    } else if (execution.status === "failed") {
       metrics.failedExecutions++;
     }
 
     if (execution.durationMs !== undefined) {
-      const totalDuration = metrics.averageDurationMs * (metrics.totalExecutions - 1) + execution.durationMs;
+      const totalDuration =
+        metrics.averageDurationMs * (metrics.totalExecutions - 1) + execution.durationMs;
       metrics.averageDurationMs = totalDuration / metrics.totalExecutions;
     }
 
@@ -471,17 +484,21 @@ class UnifiedJobScheduler {
     return undefined;
   }
 
-  listJobs(filters?: { category?: string; enabled?: boolean; priority?: JobPriority }): JobDefinition[] {
+  listJobs(filters?: {
+    category?: string;
+    enabled?: boolean;
+    priority?: JobPriority;
+  }): JobDefinition[] {
     let jobs = Array.from(this.jobs.values());
 
     if (filters?.category) {
-      jobs = jobs.filter(j => j.category === filters.category);
+      jobs = jobs.filter((j) => j.category === filters.category);
     }
     if (filters?.enabled !== undefined) {
-      jobs = jobs.filter(j => j.enabled === filters.enabled);
+      jobs = jobs.filter((j) => j.enabled === filters.enabled);
     }
     if (filters?.priority) {
-      jobs = jobs.filter(j => j.priority === filters.priority);
+      jobs = jobs.filter((j) => j.priority === filters.priority);
     }
 
     return jobs;
@@ -504,13 +521,13 @@ class UnifiedJobScheduler {
     let history = [...this.executionHistory];
 
     if (options?.jobId) {
-      history = history.filter(e => e.jobId === options.jobId);
+      history = history.filter((e) => e.jobId === options.jobId);
     }
     if (options?.status) {
-      history = history.filter(e => e.status === options.status);
+      history = history.filter((e) => e.status === options.status);
     }
     if (options?.since) {
-      history = history.filter(e => e.startTime >= options.since);
+      history = history.filter((e) => e.startTime >= options.since);
     }
 
     history.reverse();
@@ -528,8 +545,8 @@ class UnifiedJobScheduler {
       mode: this.mode,
       running: this.running,
       totalJobs: jobs.length,
-      enabledJobs: jobs.filter(j => j.enabled).length,
-      disabledJobs: jobs.filter(j => !j.enabled).length,
+      enabledJobs: jobs.filter((j) => j.enabled).length,
+      disabledJobs: jobs.filter((j) => !j.enabled).length,
       awsCredentialsAvailable: awsEventBridgeService.hasCredentials(),
     };
   }
@@ -547,7 +564,7 @@ class UnifiedJobScheduler {
       metrics: JobMetrics;
     }>;
   } {
-    const jobs = Array.from(this.jobs.values()).map(job => ({
+    const jobs = Array.from(this.jobs.values()).map((job) => ({
       id: job.id,
       name: job.name,
       category: job.category,
@@ -580,7 +597,7 @@ export function registerScheduledJob(
     timeoutMs?: number;
     retryOnFailure?: boolean;
     maxRetries?: number;
-  }
+  },
 ): string {
   return unifiedJobScheduler.registerJob({
     id: options?.id,
@@ -589,8 +606,8 @@ export function registerScheduledJob(
     cronSchedule,
     handler,
     enabled: options?.enabled ?? true,
-    priority: options?.priority ?? 'medium',
-    category: options?.category ?? 'general',
+    priority: options?.priority ?? "medium",
+    category: options?.category ?? "general",
     timeoutMs: options?.timeoutMs,
     retryOnFailure: options?.retryOnFailure,
     maxRetries: options?.maxRetries,

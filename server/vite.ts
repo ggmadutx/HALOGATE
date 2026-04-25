@@ -11,13 +11,13 @@ const viteLogger = createLogger();
 export async function setupVite(server: Server, app: Express) {
   // In Replit, HMR must use the public domain (not localhost) and WSS protocol
   const isReplit = !!process.env.REPL_ID;
-  
+
   // Build HMR config based on environment
   let hmrConfig: any;
   if (isReplit) {
     // In Replit, get the primary domain from REPL_DOMAINS
     const replDomains = process.env.REPL_DOMAINS;
-    
+
     if (replDomains) {
       // REPL_DOMAINS is a comma-separated list, use the first one
       const domain = replDomains.split(",")[0].trim();
@@ -68,19 +68,11 @@ export async function setupVite(server: Server, app: Express) {
     const url = req.originalUrl;
 
     try {
-      const clientTemplate = path.resolve(
-        import.meta.dirname,
-        "..",
-        "client",
-        "index.html",
-      );
+      const clientTemplate = path.resolve(import.meta.dirname, "..", "client", "index.html");
 
       // always reload the index.html file from disk incase it changes
       let template = await fs.promises.readFile(clientTemplate, "utf-8");
-      template = template.replace(
-        `src="/src/main.tsx"`,
-        `src="/src/main.tsx?v=${nanoid()}"`,
-      );
+      template = template.replace(`src="/src/main.tsx"`, `src="/src/main.tsx?v=${nanoid()}"`);
       const page = await vite.transformIndexHtml(url, template);
       res.status(200).set({ "Content-Type": "text/html" }).end(page);
     } catch (e) {

@@ -6,12 +6,40 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { AlertCircle, CalendarIcon, CreditCard, FileText, RefreshCw, Search, X } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  AlertCircle,
+  CalendarIcon,
+  CreditCard,
+  FileText,
+  RefreshCw,
+  Search,
+  X,
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import {
@@ -33,11 +61,15 @@ function PaymentDetailsDialog({ open, onOpenChange, payment }: PaymentDetailsDia
 
   const refundMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest("POST", `/api/admin/billing/payments/${payment?.id}/refund`, {
-        amount: payment?.amount,
-        reason: "Admin-initiated refund",
-        refundMethod: payment?.paymentMethod,
-      });
+      const response = await apiRequest(
+        "POST",
+        `/api/admin/billing/payments/${payment?.id}/refund`,
+        {
+          amount: payment?.amount,
+          reason: "Admin-initiated refund",
+          refundMethod: payment?.paymentMethod,
+        },
+      );
       return response.json();
     },
     onSuccess: () => {
@@ -59,23 +91,48 @@ function PaymentDetailsDialog({ open, onOpenChange, payment }: PaymentDetailsDia
       <DialogContent className="max-w-md" data-testid="dialog-payment-details">
         <DialogHeader>
           <DialogTitle data-testid="text-payment-dialog-title">Payment Details</DialogTitle>
-          <DialogDescription>Details for payment on invoice {payment.invoiceNumber}</DialogDescription>
+          <DialogDescription>
+            Details for payment on invoice {payment.invoiceNumber}
+          </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
-            <div><p className="text-sm text-muted-foreground">Invoice</p><p className="font-medium">{payment.invoiceNumber}</p></div>
-            <div><p className="text-sm text-muted-foreground">Organization</p><p className="font-medium">{payment.orgName}</p></div>
-            <div><p className="text-sm text-muted-foreground">Amount</p><p className="font-bold text-lg">{formatCurrency(payment.amount)}</p></div>
+            <div>
+              <p className="text-sm text-muted-foreground">Invoice</p>
+              <p className="font-medium">{payment.invoiceNumber}</p>
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground">Organization</p>
+              <p className="font-medium">{payment.orgName}</p>
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground">Amount</p>
+              <p className="font-bold text-lg">{formatCurrency(payment.amount)}</p>
+            </div>
             <div>
               <p className="text-sm text-muted-foreground">Status</p>
-              <Badge variant={getPaymentStatusBadgeVariant(payment.status)}>{formatStatus(payment.status)}</Badge>
+              <Badge variant={getPaymentStatusBadgeVariant(payment.status)}>
+                {formatStatus(payment.status)}
+              </Badge>
             </div>
-            <div><p className="text-sm text-muted-foreground">Payment Method</p><p className="font-medium capitalize">{payment.paymentMethod}</p></div>
-            <div><p className="text-sm text-muted-foreground">Payment Date</p><p className="font-medium">{formatDate(payment.paymentDate)}</p></div>
+            <div>
+              <p className="text-sm text-muted-foreground">Payment Method</p>
+              <p className="font-medium capitalize">{payment.paymentMethod}</p>
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground">Payment Date</p>
+              <p className="font-medium">{formatDate(payment.paymentDate)}</p>
+            </div>
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} data-testid="button-close-payment-details">Close</Button>
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            data-testid="button-close-payment-details"
+          >
+            Close
+          </Button>
           {payment.status === "completed" && (
             <Button
               variant="destructive"
@@ -101,7 +158,12 @@ export function PaymentsTab() {
   const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null);
   const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false);
 
-  const { data: paymentsRaw, isLoading, isError, refetch } = useQuery<any>({
+  const {
+    data: paymentsRaw,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<any>({
     queryKey: ["/api/admin/billing/payments"],
   });
   const data: Payment[] = Array.isArray(paymentsRaw) ? paymentsRaw : (paymentsRaw?.data ?? []);
@@ -119,7 +181,8 @@ export function PaymentsTab() {
         payment.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
         payment.invoiceNumber.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesMethod =
-        methodFilter === "all" || payment.paymentMethod.toLowerCase() === methodFilter.toLowerCase();
+        methodFilter === "all" ||
+        payment.paymentMethod.toLowerCase() === methodFilter.toLowerCase();
       const paymentDate = new Date(payment.paymentDate);
       const matchesDateFrom = !dateFrom || paymentDate >= dateFrom;
       const matchesDateTo = !dateTo || paymentDate <= dateTo;
@@ -140,10 +203,14 @@ export function PaymentsTab() {
   if (isLoading) {
     return (
       <Card>
-        <CardHeader><Skeleton className="h-6 w-32" /></CardHeader>
+        <CardHeader>
+          <Skeleton className="h-6 w-32" />
+        </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}
+            {[...Array(5)].map((_, i) => (
+              <Skeleton key={i} className="h-12 w-full" />
+            ))}
           </div>
         </CardContent>
       </Card>
@@ -153,10 +220,15 @@ export function PaymentsTab() {
   if (isError) {
     return (
       <Card>
-        <CardContent className="flex flex-col items-center justify-center py-12 text-muted-foreground" data-testid="payments-tab-error">
+        <CardContent
+          className="flex flex-col items-center justify-center py-12 text-muted-foreground"
+          data-testid="payments-tab-error"
+        >
           <AlertCircle className="h-8 w-8 text-amber-500 mb-3" />
           <p className="text-sm font-medium">Failed to load payments</p>
-          <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>Retry</Button>
+          <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
+            Retry
+          </Button>
         </CardContent>
       </Card>
     );
@@ -194,28 +266,51 @@ export function PaymentsTab() {
           </Select>
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="outline" className="justify-start text-left font-normal" data-testid="button-payments-date-from">
+              <Button
+                variant="outline"
+                className="justify-start text-left font-normal"
+                data-testid="button-payments-date-from"
+              >
                 <CalendarIcon className="mr-2 h-4 w-4" />
                 {dateFrom ? format(dateFrom, "MMM d, yyyy") : "From Date"}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
-              <CalendarComponent mode="single" selected={dateFrom} onSelect={setDateFrom} initialFocus />
+              <CalendarComponent
+                mode="single"
+                selected={dateFrom}
+                onSelect={setDateFrom}
+                initialFocus
+              />
             </PopoverContent>
           </Popover>
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="outline" className="justify-start text-left font-normal" data-testid="button-payments-date-to">
+              <Button
+                variant="outline"
+                className="justify-start text-left font-normal"
+                data-testid="button-payments-date-to"
+              >
                 <CalendarIcon className="mr-2 h-4 w-4" />
                 {dateTo ? format(dateTo, "MMM d, yyyy") : "To Date"}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
-              <CalendarComponent mode="single" selected={dateTo} onSelect={setDateTo} initialFocus />
+              <CalendarComponent
+                mode="single"
+                selected={dateTo}
+                onSelect={setDateTo}
+                initialFocus
+              />
             </PopoverContent>
           </Popover>
           {hasActiveFilters && (
-            <Button variant="ghost" size="sm" onClick={clearFilters} data-testid="button-clear-payments-filters">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearFilters}
+              data-testid="button-clear-payments-filters"
+            >
               <X className="h-4 w-4 mr-1" /> Clear Filters
             </Button>
           )}
@@ -227,7 +322,9 @@ export function PaymentsTab() {
       <Card data-testid="card-payments">
         <CardHeader>
           <CardTitle>Payments</CardTitle>
-          <CardDescription>{filteredPayments.length} of {data?.length || 0} payment(s) shown</CardDescription>
+          <CardDescription>
+            {filteredPayments.length} of {data?.length || 0} payment(s) shown
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {filteredPayments.length > 0 ? (

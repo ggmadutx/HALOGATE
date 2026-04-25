@@ -11,13 +11,14 @@ async function main() {
     logger.info("🔓 Administrative RLS Bypass Enabled.");
 
     // 1. DYNAMICALLY import services after RLS bypass
-    const { sovereignAffirmationService } = await import("../server/services/SovereignAffirmationService");
+    const { sovereignAffirmationService } =
+      await import("../server/services/SovereignAffirmationService");
     const { testnetAnchorService } = await import("../server/services/testnetAnchor");
 
     // 2. Get current affirmation status
     const status = await sovereignAffirmationService.getAffirmationStatus();
     logger.info(`Goverance Hash: ${status.governanceHash}`);
-    
+
     if (status.status !== "SEALED") {
       logger.warn("⚠️ PLATFORM NOT SEALED. Affirmation may be invalid.");
     }
@@ -30,18 +31,18 @@ async function main() {
       initiatedAt: status.initiatedAt,
       platform: "HALOGATE-SOVEREIGN-V4",
       complianceScore: "100.00%",
-      finality: "IMMUTABLE_PRODUCTION_LOCK"
+      finality: "IMMUTABLE_PRODUCTION_LOCK",
     };
 
     // 4. Anchor to Testnet
     logger.info("🚀 Pushing to blockchain testnet (ethereum-sepolia)...");
     const result = await testnetAnchorService.anchorEvidence(
-      'audit_trail',
+      "audit_trail",
       manifestData,
-      'ethereum-sepolia'
+      "ethereum-sepolia",
     );
 
-    if (!result || result.status !== 'confirmed') {
+    if (!result || result.status !== "confirmed") {
       logger.error("❌ Anchoring failed or pended indefinitely.");
       process.exit(1);
     }
@@ -55,7 +56,9 @@ async function main() {
 
     process.exit(0);
   } catch (error) {
-    logger.error(`Anchoring script failed: ${error instanceof Error ? error.message : String(error)}`);
+    logger.error(
+      `Anchoring script failed: ${error instanceof Error ? error.message : String(error)}`,
+    );
     process.exit(1);
   }
 }

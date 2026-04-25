@@ -17,7 +17,10 @@ import { seedInternationalReadinessPaths } from "./seeds/internationalReadinessP
 import { seedIndustryPolicyHierarchy } from "./seeds/industryPolicyHierarchySeed";
 import { seedEUFrameworks } from "./seeds/seedEuFrameworks";
 import { seedUKFrameworks } from "./seeds/seedUkFrameworks";
-import { seedGeniusActFramework, seedGeniusActControlsToComplianceControls } from "./seeds/geniusActSeed";
+import {
+  seedGeniusActFramework,
+  seedGeniusActControlsToComplianceControls,
+} from "./seeds/geniusActSeed";
 import { seedGeniusActReadinessPath } from "./seeds/geniusActReadinessPathSeed";
 import {
   seedAfricaRegionalFrameworks,
@@ -53,8 +56,14 @@ import { seedPublicLandingPage } from "./seeds/publicLandingPageSeed";
 import { seedResellerPortal } from "./seeds/resellerPortalSeed";
 import { seedMajorFrameworkControls } from "./seeds/majorFrameworksSeed";
 import { seedAllReadinessData } from "./seeds/readinessPathsSeed";
-import { seedOCCBankingFrameworks, seedOCCBankingControlsToComplianceControls } from "./seeds/occBankingFrameworksSeed";
-import { seedOCCBankingReadinessPaths, seedOCCBankingPlaybook } from "./seeds/occBankingReadinessPathsSeed";
+import {
+  seedOCCBankingFrameworks,
+  seedOCCBankingControlsToComplianceControls,
+} from "./seeds/occBankingFrameworksSeed";
+import {
+  seedOCCBankingReadinessPaths,
+  seedOCCBankingPlaybook,
+} from "./seeds/occBankingReadinessPathsSeed";
 import { seedOccAuditEvidenceData } from "./seeds/occAuditEvidenceSeed";
 import { seedMicaDoraIncidents } from "./seeds/micaDoraIncidentsSeed";
 import { seedMicaDoraPolicyHierarchy } from "./seeds/micaDoraPolicyHierarchySeed";
@@ -79,17 +88,41 @@ import { seedOperationalData } from "./seeds/operationalDataSeed";
 import { seedAuditReadinessData } from "./seeds/auditReadinessSeed";
 import { seedAuditGapsData } from "./seeds/auditGapsSeed";
 // Batch 26 — Global framework controls (platform-wide)
-import { seedFedrampControls, seedFedrampControlsToComplianceControls } from "./seeds/fedrampControlsSeed";
+import {
+  seedFedrampControls,
+  seedFedrampControlsToComplianceControls,
+} from "./seeds/fedrampControlsSeed";
 import { seedSoxControls, seedSoxControlsToComplianceControls } from "./seeds/soxControlsSeed";
-import { seedIndustryFrameworks, seedIndustryControlsToComplianceControls } from "./seeds/industryFrameworksSeed";
-import { seedGlobalFrameworksExpansion, seedGlobalExpansionControlsToComplianceControls } from "./seeds/globalFrameworksExpansion";
+import {
+  seedIndustryFrameworks,
+  seedIndustryControlsToComplianceControls,
+} from "./seeds/industryFrameworksSeed";
+import {
+  seedGlobalFrameworksExpansion,
+  seedGlobalExpansionControlsToComplianceControls,
+} from "./seeds/globalFrameworksExpansion";
 // Batch 27 — Regional controls (platform-wide)
-import { seedApacMenaFrameworks, seedApacMenaControlsToComplianceControls } from "./seeds/apacMenaControlsSeed";
-import { seedApacTier3Frameworks, seedApacTier3ControlsToComplianceControls } from "./seeds/apacTier3ControlsSeed";
+import {
+  seedApacMenaFrameworks,
+  seedApacMenaControlsToComplianceControls,
+} from "./seeds/apacMenaControlsSeed";
+import {
+  seedApacTier3Frameworks,
+  seedApacTier3ControlsToComplianceControls,
+} from "./seeds/apacTier3ControlsSeed";
 import { seedAsiaFrameworks, seedAsiaControlsToComplianceControls } from "./seeds/asiaControlsSeed";
-import { seedKoreaAustraliaFrameworks, seedKoreaAustraliaControlsToComplianceControls } from "./seeds/koreaAustraliaControlsSeed";
-import { seedNzLatamFrameworks, seedNzLatamControlsToComplianceControls } from "./seeds/nzLatamControlsSeed";
-import { seedUSRegulatoryFrameworks, seedUSRegulatoryControlsToComplianceControls } from "./seeds/usRegulatoryFrameworksSeed";
+import {
+  seedKoreaAustraliaFrameworks,
+  seedKoreaAustraliaControlsToComplianceControls,
+} from "./seeds/koreaAustraliaControlsSeed";
+import {
+  seedNzLatamFrameworks,
+  seedNzLatamControlsToComplianceControls,
+} from "./seeds/nzLatamControlsSeed";
+import {
+  seedUSRegulatoryFrameworks,
+  seedUSRegulatoryControlsToComplianceControls,
+} from "./seeds/usRegulatoryFrameworksSeed";
 // Batch 28 — MiCA/DORA modules
 import { seedMicaModulesData } from "./seeds/micaModulesSeed";
 import { seedMicaCompletionData } from "./seeds/micaCompletionSeed";
@@ -130,8 +163,8 @@ const seedLogger = logger.child({ service: "SeedOrchestrator" });
 
 async function runSeedBatchManaged(tasks: SeedTask[], batchName: string): Promise<void> {
   await seedManager.runSeedsWithRetry(
-    tasks.map(t => ({ ...t, batchName })),
-    batchName
+    tasks.map((t) => ({ ...t, batchName })),
+    batchName,
   );
 }
 
@@ -154,7 +187,7 @@ export async function runAllSeeds(): Promise<void> {
   seedManager.setSeedingInProgress(true);
   const startTime = Date.now();
   seedLogger.info("Starting sequential seed process...");
-  
+
   try {
     await seedManager.initialize();
 
@@ -171,19 +204,19 @@ export async function runAllSeeds(): Promise<void> {
       { name: "WorkflowDefinitions", fn: seedWorkflowDefinitions },
       { name: "PublicLandingPage", fn: seedPublicLandingPage },
     ];
-    
+
     const batch2: SeedTask[] = [
       { name: "MicaDoraEnhancements", fn: seedMicaDoraEnhancements },
       { name: "RegulatoryAlerts", fn: seedRegulatoryAlerts },
       { name: "MicaObligations", fn: seedMicaObligations },
     ];
-    
+
     const batch3: SeedTask[] = [
       { name: "EUFrameworks", fn: seedEUFrameworks },
       { name: "UKFrameworks", fn: seedUKFrameworks },
       { name: "ComplianceFrameworks", fn: seedComplianceFrameworks },
     ];
-    
+
     const batch4: SeedTask[] = [
       { name: "GeniusActFramework", fn: seedGeniusActFramework },
       { name: "GeniusActControls", fn: seedGeniusActControlsToComplianceControls },
@@ -192,62 +225,66 @@ export async function runAllSeeds(): Promise<void> {
       { name: "AfricaRegionalControls", fn: seedAfricaRegionalControlsToComplianceControls },
       { name: "UsCyberRulesFrameworks", fn: seedUsCyberRulesFrameworks },
       { name: "UsCyberRulesControls", fn: seedUsCyberRulesControlsToComplianceControls },
-      { name: "ComprehensiveControlsLibrary", fn: seedComprehensiveControlsLibrary, alwaysRun: true },
+      {
+        name: "ComprehensiveControlsLibrary",
+        fn: seedComprehensiveControlsLibrary,
+        alwaysRun: true,
+      },
       { name: "RegulatorySupplements", fn: seedRegulatorySupplements, alwaysRun: true },
       { name: "AfricaRegionalReadinessPath", fn: seedAfricaRegionalReadinessPath, alwaysRun: true },
     ];
-    
+
     const batch5: SeedTask[] = [
       { name: "MifidII", fn: seedMifidIICompliance },
       { name: "DltPilot", fn: seedDltPilotCompliance },
       { name: "MajorFrameworkControls", fn: seedMajorFrameworkControls },
     ];
-    
+
     const batch6: SeedTask[] = [
       { name: "CustomerData", fn: seedCustomerData },
       { name: "TrustCenter", fn: seedTrustCenter },
       { name: "ComplianceCalendar", fn: seedComplianceCalendar },
     ];
-    
+
     const batch7: SeedTask[] = [
       { name: "AdminStaff", fn: seedHalogateAdminStaff },
       { name: "AdminPortal", fn: seedAdminPortalData },
       { name: "PartnerPortal", fn: seedPartnerPortalData },
       { name: "ResellerPortal", fn: seedResellerPortal },
     ];
-    
+
     const batch8: SeedTask[] = [
       { name: "AdminTenants", fn: seedHalogateAdminTenants },
       { name: "AdminSales", fn: seedHalogateAdminSales },
       { name: "AdminOperations", fn: seedHalogateAdminOperations },
     ];
-    
+
     const batch9: SeedTask[] = [
       { name: "IndustryReadiness", fn: seedIndustryReadinessPaths },
       { name: "InternationalReadiness", fn: seedInternationalReadinessPaths },
       { name: "IndustryPolicyHierarchy", fn: seedIndustryPolicyHierarchy },
     ];
-    
+
     const batch10: SeedTask[] = [
       { name: "PolicyDocuments", fn: seedPolicyDocuments },
       { name: "TrainingCenter", fn: seedTrainingCenter },
       { name: "AuditCenter", fn: seedAuditCenterData },
     ];
-    
+
     const batch11: SeedTask[] = [
       { name: "DataInventory", fn: seedDataInventory },
       { name: "IncidentBreach", fn: seedIncidentBreachData },
       { name: "Incidents", fn: seedIncidentsData },
       { name: "VendorRisk", fn: seedVendorRiskData },
     ];
-    
+
     const batch12: SeedTask[] = [
       { name: "AutomationWorkflows", fn: seedAutomationWorkflows },
       { name: "AccessReviewWorkflows", fn: seedAccessReviewWorkflows },
       { name: "AssessmentTemplates", fn: seedAssessmentTemplateContentOnStartup },
       { name: "AllReadinessData", fn: seedAllReadinessData },
     ];
-    
+
     const batch13: SeedTask[] = [
       { name: "OCCBankingFrameworks", fn: seedOCCBankingFrameworks },
       { name: "OCCBankingControls", fn: seedOCCBankingControlsToComplianceControls },
@@ -255,14 +292,14 @@ export async function runAllSeeds(): Promise<void> {
       { name: "OCCBankingPlaybook", fn: seedOCCBankingPlaybook },
       { name: "OCCAuditEvidence", fn: seedOccAuditEvidenceData },
     ];
-    
+
     const batch14: SeedTask[] = [
       { name: "MicaDoraIncidents", fn: seedMicaDoraIncidents },
       { name: "MicaDoraPolicyHierarchy", fn: seedMicaDoraPolicyHierarchy },
       { name: "MicaDoraReadinessPaths", fn: seedMicaDoraReadinessPaths },
       { name: "PrivacyNotices", fn: seedPrivacyNotices },
     ];
-    
+
     const batch15: SeedTask[] = [
       { name: "DsarTestData", fn: seedDsarTestData },
       { name: "EvidenceAuditPrep", fn: seedAllEvidenceAuditPrepData },
@@ -270,9 +307,7 @@ export async function runAllSeeds(): Promise<void> {
       { name: "AccessReview", fn: seedAccessReviewDataOnStartup },
     ];
 
-    const batch16: SeedTask[] = [
-      { name: "ComplianceGovernance", fn: seedComplianceGovernance },
-    ];
+    const batch16: SeedTask[] = [{ name: "ComplianceGovernance", fn: seedComplianceGovernance }];
 
     const batch17: SeedTask[] = [
       { name: "IncidentResponse", fn: seedIncidentResponse },
@@ -285,126 +320,115 @@ export async function runAllSeeds(): Promise<void> {
       { name: "PhysicalSecurity", fn: seedPhysicalSecurity },
     ];
 
-    const batch19: SeedTask[] = [
-      { name: "AuditStage2", fn: seedAuditStage2Data },
-    ];
+    const batch19: SeedTask[] = [{ name: "AuditStage2", fn: seedAuditStage2Data }];
 
-    const batch20: SeedTask[] = [
-      { name: "DoraResilience", fn: seedDoraResilienceData },
-    ];
+    const batch20: SeedTask[] = [{ name: "DoraResilience", fn: seedDoraResilienceData }];
 
-    const batch21: SeedTask[] = [
-      { name: "VerificationData", fn: seedVerificationData },
-    ];
+    const batch21: SeedTask[] = [{ name: "VerificationData", fn: seedVerificationData }];
 
     const batch22: SeedTask[] = [
       { name: "AdditionalFrameworks", fn: seedAdditionalFrameworks },
       { name: "PolicyTemplates", fn: seedPolicyTemplates },
     ];
 
-    const batch23: SeedTask[] = [
-      { name: "OperationalData", fn: seedOperationalData },
-    ];
+    const batch23: SeedTask[] = [{ name: "OperationalData", fn: seedOperationalData }];
 
-    const batch24: SeedTask[] = [
-      { name: "AuditReadiness", fn: seedAuditReadinessData },
-    ];
+    const batch24: SeedTask[] = [{ name: "AuditReadiness", fn: seedAuditReadinessData }];
 
-    const batch25: SeedTask[] = [
-      { name: "AuditGaps", fn: seedAuditGapsData },
-    ];
+    const batch25: SeedTask[] = [{ name: "AuditGaps", fn: seedAuditGapsData }];
 
     const batch26: SeedTask[] = [
-      { name: "FedrampControls",            fn: seedFedrampControls },
-      { name: "FedrampControlsMapping",     fn: seedFedrampControlsToComplianceControls },
-      { name: "SoxControls",                fn: seedSoxControls },
-      { name: "SoxControlsMapping",         fn: seedSoxControlsToComplianceControls },
-      { name: "IndustryFrameworks",         fn: seedIndustryFrameworks },
-      { name: "IndustryFrameworksMapping",  fn: seedIndustryControlsToComplianceControls },
-      { name: "GlobalFrameworksExpansion",  fn: seedGlobalFrameworksExpansion },
-      { name: "GlobalExpansionMapping",     fn: seedGlobalExpansionControlsToComplianceControls },
+      { name: "FedrampControls", fn: seedFedrampControls },
+      { name: "FedrampControlsMapping", fn: seedFedrampControlsToComplianceControls },
+      { name: "SoxControls", fn: seedSoxControls },
+      { name: "SoxControlsMapping", fn: seedSoxControlsToComplianceControls },
+      { name: "IndustryFrameworks", fn: seedIndustryFrameworks },
+      { name: "IndustryFrameworksMapping", fn: seedIndustryControlsToComplianceControls },
+      { name: "GlobalFrameworksExpansion", fn: seedGlobalFrameworksExpansion },
+      { name: "GlobalExpansionMapping", fn: seedGlobalExpansionControlsToComplianceControls },
     ];
 
     const batch27: SeedTask[] = [
-      { name: "ApacMenaFrameworks",         fn: seedApacMenaFrameworks },
-      { name: "ApacMenaMapping",            fn: seedApacMenaControlsToComplianceControls },
-      { name: "ApacTier3Frameworks",        fn: seedApacTier3Frameworks },
-      { name: "ApacTier3Mapping",           fn: seedApacTier3ControlsToComplianceControls },
-      { name: "AsiaFrameworks",             fn: seedAsiaFrameworks },
-      { name: "AsiaMapping",                fn: seedAsiaControlsToComplianceControls },
-      { name: "KoreaAustraliaFrameworks",   fn: seedKoreaAustraliaFrameworks },
-      { name: "KoreaAustraliaMapping",      fn: seedKoreaAustraliaControlsToComplianceControls },
-      { name: "NzLatamFrameworks",          fn: seedNzLatamFrameworks },
-      { name: "NzLatamMapping",             fn: seedNzLatamControlsToComplianceControls },
-      { name: "USRegulatoryFrameworks",     fn: seedUSRegulatoryFrameworks },
-      { name: "USRegulatoryMapping",        fn: seedUSRegulatoryControlsToComplianceControls },
+      { name: "ApacMenaFrameworks", fn: seedApacMenaFrameworks },
+      { name: "ApacMenaMapping", fn: seedApacMenaControlsToComplianceControls },
+      { name: "ApacTier3Frameworks", fn: seedApacTier3Frameworks },
+      { name: "ApacTier3Mapping", fn: seedApacTier3ControlsToComplianceControls },
+      { name: "AsiaFrameworks", fn: seedAsiaFrameworks },
+      { name: "AsiaMapping", fn: seedAsiaControlsToComplianceControls },
+      { name: "KoreaAustraliaFrameworks", fn: seedKoreaAustraliaFrameworks },
+      { name: "KoreaAustraliaMapping", fn: seedKoreaAustraliaControlsToComplianceControls },
+      { name: "NzLatamFrameworks", fn: seedNzLatamFrameworks },
+      { name: "NzLatamMapping", fn: seedNzLatamControlsToComplianceControls },
+      { name: "USRegulatoryFrameworks", fn: seedUSRegulatoryFrameworks },
+      { name: "USRegulatoryMapping", fn: seedUSRegulatoryControlsToComplianceControls },
     ];
 
     const batch28: SeedTask[] = [
-      { name: "MicaModules",                fn: seedMicaModulesData },
-      { name: "MicaCompletion",             fn: seedMicaCompletionData },
-      { name: "MicaGovernance",             fn: seedMicaGovernanceData },
-      { name: "MicaExtendedModules",        fn: () => seedMicaExtendedModulesData("1") },
-      { name: "CaspEsma",                   fn: seedCaspEsmaData },
-      { name: "DoraCompletion",             fn: seedDoraCompletionData },
-      { name: "DoraModules",                fn: () => seedDoraModulesData("1") },
-      { name: "CarfData",                   fn: seedCarfDataOnStartup },
+      { name: "MicaModules", fn: seedMicaModulesData },
+      { name: "MicaCompletion", fn: seedMicaCompletionData },
+      { name: "MicaGovernance", fn: seedMicaGovernanceData },
+      { name: "MicaExtendedModules", fn: () => seedMicaExtendedModulesData("1") },
+      { name: "CaspEsma", fn: seedCaspEsmaData },
+      { name: "DoraCompletion", fn: seedDoraCompletionData },
+      { name: "DoraModules", fn: () => seedDoraModulesData("1") },
+      { name: "CarfData", fn: seedCarfDataOnStartup },
     ];
 
     const batch29: SeedTask[] = [
-      { name: "IsoCompletion",              fn: () => seedIsoCompletionData("1") },
-      { name: "IsoCompletionHalogate",      fn: () => seedIsoCompletionData("acce89a8-ef4e-461c-8b6a-c0d86e4b1aca") },
-      { name: "IsoEvidence",                fn: () => seedIsoEvidenceData("1") },
-      { name: "IsoEvidenceHalogate",        fn: () => seedIsoEvidenceData("acce89a8-ef4e-461c-8b6a-c0d86e4b1aca") },
-      { name: "AuditEvidencePackaging",     fn: seedAuditEvidencePackageData },
-      { name: "AuditPhase4",                fn: seedPhase4Data },
-      { name: "AuditStage2Phase3",          fn: seedPhase3Data },
+      { name: "IsoCompletion", fn: () => seedIsoCompletionData("1") },
+      {
+        name: "IsoCompletionHalogate",
+        fn: () => seedIsoCompletionData("acce89a8-ef4e-461c-8b6a-c0d86e4b1aca"),
+      },
+      { name: "IsoEvidence", fn: () => seedIsoEvidenceData("1") },
+      {
+        name: "IsoEvidenceHalogate",
+        fn: () => seedIsoEvidenceData("acce89a8-ef4e-461c-8b6a-c0d86e4b1aca"),
+      },
+      { name: "AuditEvidencePackaging", fn: seedAuditEvidencePackageData },
+      { name: "AuditPhase4", fn: seedPhase4Data },
+      { name: "AuditStage2Phase3", fn: seedPhase3Data },
     ];
 
     const batch30: SeedTask[] = [
-      { name: "ClientOnboarding",           fn: seedClientOnboardingDataOnStartup },
-      { name: "CustomerExperience",         fn: seedCustomerExperienceData },
-      { name: "HelpCenter",                 fn: seedHelpCenterData },
-      { name: "RegulatoryUpdates",          fn: seedRegulatoryUpdatesOnStartup },
+      { name: "ClientOnboarding", fn: seedClientOnboardingDataOnStartup },
+      { name: "CustomerExperience", fn: seedCustomerExperienceData },
+      { name: "HelpCenter", fn: seedHelpCenterData },
+      { name: "RegulatoryUpdates", fn: seedRegulatoryUpdatesOnStartup },
     ];
 
     const batch31: SeedTask[] = [
-      { name: "AuditRemediation",           fn: seedAuditRemediation },
-      { name: "MaturityQuestions",          fn: seedMaturityQuestions },
-      { name: "SmartRecommendations",       fn: seedSmartRecommendations },
-      { name: "AiAgents",                   fn: seedAiAgents },
+      { name: "AuditRemediation", fn: seedAuditRemediation },
+      { name: "MaturityQuestions", fn: seedMaturityQuestions },
+      { name: "SmartRecommendations", fn: seedSmartRecommendations },
+      { name: "AiAgents", fn: seedAiAgents },
     ];
 
-    const batch32: SeedTask[] = [
-      { name: "HalogateOrgComplete",        fn: seedHalogateOrgComplete },
-    ];
+    const batch32: SeedTask[] = [{ name: "HalogateOrgComplete", fn: seedHalogateOrgComplete }];
 
-    const batch33: SeedTask[] = [
-      { name: "HealthcareGovernance",       fn: seedHealthcareGovernance },
-    ];
+    const batch33: SeedTask[] = [{ name: "HealthcareGovernance", fn: seedHealthcareGovernance }];
 
-    const batch34: SeedTask[] = [
-      { name: "AuditorWorkspace",           fn: seedAuditorWorkspaceData },
-    ];
+    const batch34: SeedTask[] = [{ name: "AuditorWorkspace", fn: seedAuditorWorkspaceData }];
 
     // Batch 35 — Jurisdiction mesh + cross-framework mappings (global reference data)
     const batch35: SeedTask[] = [
-      { name: "JurisdictionMesh",           fn: seedJurisdictionMesh },
-      { name: "CrossMappings",              fn: seedCrossMappings },
+      { name: "JurisdictionMesh", fn: seedJurisdictionMesh },
+      { name: "CrossMappings", fn: seedCrossMappings },
     ];
 
     // Batch 36 — Platform Persistence (Remediation)
     const batch36: SeedTask[] = [
-      { name: "GeoConsentRules",            fn: () => seedGeoRules("1") },
-      { name: "AiAssistantData",            fn: () => seedAiAssistantData("1") },
-      { name: "AiAssistantDataHalogate",    fn: () => seedAiAssistantData("acce89a8-ef4e-461c-8b6a-c0d86e4b1aca") },
-      { name: "MandatoryRulesBaseline",     fn: seedMandatoryRulesBaseline },
+      { name: "GeoConsentRules", fn: () => seedGeoRules("1") },
+      { name: "AiAssistantData", fn: () => seedAiAssistantData("1") },
+      {
+        name: "AiAssistantDataHalogate",
+        fn: () => seedAiAssistantData("acce89a8-ef4e-461c-8b6a-c0d86e4b1aca"),
+      },
+      { name: "MandatoryRulesBaseline", fn: seedMandatoryRulesBaseline },
     ];
 
     // Batch 37 — Forensic Drills & Governance Simulation
-    const batch37: SeedTask[] = [
-      { name: "TexasTcdpaDrill",            fn: seedTexasDrill },
-    ];
+    const batch37: SeedTask[] = [{ name: "TexasTcdpaDrill", fn: seedTexasDrill }];
 
     await runSeedBatchManaged(batch0, "Framework Consolidation (0/36)");
     await runSeedBatchManaged(batch1, "Core (1/36)");
@@ -465,15 +489,15 @@ export async function triggerSeeds(): Promise<{ success: boolean; message: strin
   }
 
   seedManager.setSeedsCompleted(false);
-  
-  runAllSeeds().catch(err => {
+
+  runAllSeeds().catch((err) => {
     seedLogger.error("Manual seed trigger failed", { error: err.message });
   });
 
-  return { 
-    success: true, 
+  return {
+    success: true,
     message: "Seeding started in background",
-    status: await seedManager.getStatus()
+    status: await seedManager.getStatus(),
   };
 }
 
@@ -481,7 +505,9 @@ export async function getSeedStatus(): Promise<any> {
   return seedManager.getStatus();
 }
 
-export async function resetSeeds(failedOnly = false): Promise<{ success: boolean; message: string }> {
+export async function resetSeeds(
+  failedOnly = false,
+): Promise<{ success: boolean; message: string }> {
   try {
     if (failedOnly) {
       await seedManager.resetFailedSeeds();

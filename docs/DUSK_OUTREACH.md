@@ -9,6 +9,7 @@
 ## 🎯 What We've Built (Today!)
 
 ### ✅ Complete Integration
+
 1. **Dusk Network Chain Support** - Added to Halogate's 36 supported blockchains
    - Mainnet & Testnet configurations
    - RPC endpoints configured
@@ -57,6 +58,7 @@ And our partnership proposal here:
 https://[your-domain]/dusk-partnership
 
 We believe there's a strong opportunity to provide turnkey compliance infrastructure for the Dusk developer ecosystem. Every dApp built on DuskEVM needs compliance workflows, and we've built exactly that with:
+
 - Express Mode onboarding (<30 min compliance setup)
 - MiCA Authorization Readiness workflows
 - NPEX-compatible securities transfer automation
@@ -124,16 +126,19 @@ Building the compliance infrastructure for the future of regulated DeFi.
 ## 🎯 Target Contacts (Priority Order)
 
 ### Phase 1: Key Decision Makers
+
 1. **CEO/Co-Founder** - Strategic partnership discussion
 2. **Head of Partnerships/BD** - Deal structure and GTM strategy
 3. **CTO/Head of Engineering** - Technical integration validation
 
 ### Phase 2: Technical & Ecosystem
+
 4. **Head of Developer Relations** - Ecosystem integration
 5. **Head of Compliance/Legal** - Feature validation
 6. **Community Lead** - Ecosystem awareness
 
 ### Where to Find Them:
+
 - LinkedIn: Search "Dusk Network" + role
 - Twitter/X: Check @dusknetwork follows and team list
 - GitHub: github.com/dusk-network contributors
@@ -145,9 +150,11 @@ Building the compliance infrastructure for the future of regulated DeFi.
 ## 📊 Key Talking Points
 
 ### Opening Hook
+
 "Dusk is solving THE hardest problem in blockchain - bringing institutional finance on-chain compliantly. We built Halogate to be the compliance infrastructure layer that makes that possible at scale."
 
 ### Perfect Alignment Points
+
 1. **NPEX Partnership**: €300M+ securities need transfer rules, investor verification, regulatory reporting - we automate all of this
 2. **MiCA Compliance**: Dusk Pay launching Q1 2026 - our MiCA readiness workflows are ready NOW
 3. **Chainlink CCIP**: Cross-chain = Travel Rule requirements - we have 6 providers integrated
@@ -155,9 +162,11 @@ Building the compliance infrastructure for the future of regulated DeFi.
 5. **Recent Bridge Incident**: Makes security & compliance monitoring even more critical
 
 ### Differentiation
+
 "We're not just another compliance tool - we're the only platform built from the ground up for crypto-native compliance with privacy preservation at the core."
 
 ### Proof Points
+
 - 36 blockchain integrations (now including Dusk)
 - 1,390 compliance controls across 18 frameworks
 - 6 Travel Rule provider integrations
@@ -169,21 +178,25 @@ Building the compliance infrastructure for the future of regulated DeFi.
 ## 🚀 Follow-Up Strategy
 
 ### Week 1: Initial Contact
+
 - Day 1-2: Send LinkedIn connection requests to all targets
 - Day 3-4: Send direct emails to decision makers
 - Day 5-7: Follow up on social media (Twitter tag, Discord introduction)
 
 ### Week 2: Technical Validation
+
 - Share technical documentation
 - Offer to present at Dusk team meeting
 - Provide API/SDK examples
 
 ### Week 3: Demo & Proposal
+
 - Schedule live demo
 - Present partnership proposal
 - Discuss integration timeline
 
 ### Week 4: Negotiation
+
 - Define partnership terms
 - Set integration milestones
 - Establish go-to-market strategy
@@ -193,6 +206,7 @@ Building the compliance infrastructure for the future of regulated DeFi.
 ## 💼 Partnership Value Prop
 
 ### For Dusk Network:
+
 ✅ Turnkey compliance for ecosystem → accelerates developer onboarding
 ✅ "Compliance infrastructure powered by Halogate" → institutional credibility
 ✅ Support for NPEX's €300M+ platform → enhanced partnership value
@@ -200,6 +214,7 @@ Building the compliance infrastructure for the future of regulated DeFi.
 ✅ Differentiation → only blockchain with integrated compliance
 
 ### For Halogate:
+
 ✅ Strategic positioning → first compliance platform for institutional DeFi
 ✅ Access to institutions → NPEX relationship = banks, asset managers
 ✅ Technology validation → showcase privacy-preserving compliance
@@ -211,17 +226,20 @@ Building the compliance infrastructure for the future of regulated DeFi.
 ## 🎁 Sweeteners for the Ask
 
 ### Phase 1 Integration (FREE)
+
 - First 6 months free for Dusk ecosystem builders
 - Prove value before monetization
 - Gather case studies and testimonials
 
 ### Exclusive Features
+
 - Dusk-specific compliance module
 - Citadel identity integration
 - NPEX workflow automation
 - Custom reporting dashboards
 
 ### Co-Marketing
+
 - Joint blog posts and press releases
 - Conference presentations together
 - Developer workshops and webinars
@@ -232,21 +250,25 @@ Building the compliance infrastructure for the future of regulated DeFi.
 ## 📈 Success Metrics
 
 ### Immediate (Week 1-2)
+
 - [ ] Connection acceptance rate >70%
 - [ ] At least 1 response from decision maker
 - [ ] Demo scheduled
 
 ### Short Term (Month 1)
+
 - [ ] Technical validation meeting held
 - [ ] Partnership terms outlined
 - [ ] Integration roadmap agreed
 
 ### Medium Term (Month 2-3)
+
 - [ ] Official partnership announcement
 - [ ] Dusk documentation integration
 - [ ] First Dusk ecosystem customer
 
 ### Long Term (Month 4+)
+
 - [ ] 10+ Dusk ecosystem customers
 - [ ] Joint case study published
 - [ ] Revenue sharing model established
@@ -256,17 +278,20 @@ Building the compliance infrastructure for the future of regulated DeFi.
 ## 🔗 Quick Links
 
 **Live Demo Pages:**
+
 - Dusk Compliance Features: https://[your-domain]/dusk-compliance
 - Partnership Proposal: https://[your-domain]/dusk-partnership
 - Main Platform: https://[your-domain]
 
 **Halogate Resources:**
+
 - Website: https://halogate.io (update with your actual domain)
 - LinkedIn: [Your Company LinkedIn]
 - Twitter: [Your Company Twitter]
 - Documentation: [Link to docs]
 
 **Dusk Network Resources:**
+
 - Website: https://dusk.network
 - Docs: https://docs.dusk.network
 - Explorer: https://explorer.dusk.network
@@ -288,6 +313,7 @@ Building the compliance infrastructure for the future of regulated DeFi.
 ## 💪 Confidence Level: EXTREMELY HIGH
 
 **Why this will work:**
+
 1. ✅ We've already built the integration - showing, not telling
 2. ✅ Perfect timing - DuskEVM + Dusk Pay launching Q1 2026
 3. ✅ Obvious need - compliance is their core value prop

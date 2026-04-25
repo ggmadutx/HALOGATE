@@ -1,6 +1,6 @@
 # Halogate Security & Compliance
 
-*Building trust through transparency*
+_Building trust through transparency_
 
 ---
 
@@ -12,23 +12,23 @@ At Halogate, security isn't just a feature—it's foundational to everything we 
 
 ## Compliance Status
 
-| Framework | Status |
-|-----------|--------|
-| **SOC 2 Type I** | Audit scheduled Q3 2026 |
-| **SOC 2 Type II** | Planned 2027 |
-| **ISO 27001** | Architected to meet requirements |
-| **GDPR** | Compliant |
-| **CCPA** | Compliant |
+| Framework         | Status                           |
+| ----------------- | -------------------------------- |
+| **SOC 2 Type I**  | Audit scheduled Q3 2026          |
+| **SOC 2 Type II** | Planned 2027                     |
+| **ISO 27001**     | Architected to meet requirements |
+| **GDPR**          | Compliant                        |
+| **CCPA**          | Compliant                        |
 
 ### Blockchain-Specific Compliance
 
-| Framework | Coverage |
-|-----------|----------|
-| **MiCA** (EU Markets in Crypto-Assets) | Ready |
-| **DORA** (Digital Operational Resilience Act) | Ready |
-| **GENIUS Act** | Ready |
-| **VASP Requirements** | Supported |
-| **Travel Rule** | Supported |
+| Framework                                     | Coverage  |
+| --------------------------------------------- | --------- |
+| **MiCA** (EU Markets in Crypto-Assets)        | Ready     |
+| **DORA** (Digital Operational Resilience Act) | Ready     |
+| **GENIUS Act**                                | Ready     |
+| **VASP Requirements**                         | Supported |
+| **Travel Rule**                               | Supported |
 
 ### Controls Library
 
@@ -42,12 +42,12 @@ At Halogate, security isn't just a feature—it's foundational to everything we 
 
 ### Encryption
 
-| Layer | Standard |
-|-------|----------|
-| **Data at Rest** | AES-256 encryption |
-| **Data in Transit** | TLS 1.2+ (TLS 1.3 preferred) |
-| **Database** | Transparent Data Encryption (TDE) |
-| **Backups** | AES-256 encrypted |
+| Layer               | Standard                          |
+| ------------------- | --------------------------------- |
+| **Data at Rest**    | AES-256 encryption                |
+| **Data in Transit** | TLS 1.2+ (TLS 1.3 preferred)      |
+| **Database**        | Transparent Data Encryption (TDE) |
+| **Backups**         | AES-256 encrypted                 |
 
 ### Data Residency
 
@@ -61,13 +61,13 @@ We implement **crypto-shredding** for data deletion requests—encryption keys a
 
 ## Access Control
 
-| Control | Implementation |
-|---------|----------------|
-| **Authentication** | Multi-factor authentication (MFA) |
-| **Authorization** | Role-based access control (RBAC) |
-| **Principle** | Least privilege access |
-| **Reviews** | Regular access reviews |
-| **Sessions** | Automatic timeout and secure session management |
+| Control            | Implementation                                  |
+| ------------------ | ----------------------------------------------- |
+| **Authentication** | Multi-factor authentication (MFA)               |
+| **Authorization**  | Role-based access control (RBAC)                |
+| **Principle**      | Least privilege access                          |
+| **Reviews**        | Regular access reviews                          |
+| **Sessions**       | Automatic timeout and secure session management |
 
 ### Multi-Tenant Isolation
 
@@ -79,12 +79,12 @@ Each customer's data is cryptographically isolated. Our architecture ensures no 
 
 ### Vulnerability Management
 
-| Severity | Remediation SLA |
-|----------|----------------|
-| **Critical** | 24 hours |
-| **High** | 7 days |
-| **Medium** | 30 days |
-| **Low** | 90 days |
+| Severity     | Remediation SLA |
+| ------------ | --------------- |
+| **Critical** | 24 hours        |
+| **High**     | 7 days          |
+| **Medium**   | 30 days         |
+| **Low**      | 90 days         |
 
 **Zero Tolerance Policy:** Critical and high vulnerabilities block production deployments until resolved.
 
@@ -98,6 +98,7 @@ Each customer's data is cryptographically isolated. Our architecture ensures no 
 ### Incident Response
 
 We maintain a documented incident response program with:
+
 - Defined severity classifications
 - Escalation procedures
 - Communication protocols
@@ -107,13 +108,13 @@ We maintain a documented incident response program with:
 
 ## Secure Development
 
-| Practice | Implementation |
-|----------|----------------|
-| **Code Review** | All changes peer-reviewed |
-| **Security Review** | Required for sensitive changes |
-| **Dependency Scanning** | Automated weekly scans |
-| **OWASP Top 10** | Mitigations implemented |
-| **Secrets Management** | No hardcoded credentials |
+| Practice                | Implementation                 |
+| ----------------------- | ------------------------------ |
+| **Code Review**         | All changes peer-reviewed      |
+| **Security Review**     | Required for sensitive changes |
+| **Dependency Scanning** | Automated weekly scans         |
+| **OWASP Top 10**        | Mitigations implemented        |
+| **Secrets Management**  | No hardcoded credentials       |
 
 ---
 
@@ -165,21 +166,21 @@ We don't ask you to trust us—we give you the cryptographic proof.
 
 ### Current
 
-| Item | Status |
-|------|--------|
-| Internal security policies | ✅ 15 policies documented and signed |
-| Standard operating procedures | ✅ 8 SOPs implemented |
-| Cryptographic integrity stamps | ✅ All documents verified |
-| Vulnerability scanning | ✅ Automated weekly |
-| Security awareness training | ✅ Program established |
+| Item                           | Status                               |
+| ------------------------------ | ------------------------------------ |
+| Internal security policies     | ✅ 15 policies documented and signed |
+| Standard operating procedures  | ✅ 8 SOPs implemented                |
+| Cryptographic integrity stamps | ✅ All documents verified            |
+| Vulnerability scanning         | ✅ Automated weekly                  |
+| Security awareness training    | ✅ Program established               |
 
 ### Planned
 
-| Item | Target Date |
-|------|-------------|
-| Penetration test | Q2 2026 |
-| SOC 2 Type I audit | Q3 2026 |
-| SOC 2 Type II audit | 2027 |
+| Item                | Target Date |
+| ------------------- | ----------- |
+| Penetration test    | Q2 2026     |
+| SOC 2 Type I audit  | Q3 2026     |
+| SOC 2 Type II audit | 2027        |
 
 ---
 
@@ -213,8 +214,8 @@ We appreciate security researchers who help us keep our platform secure.
 
 ---
 
-*Last Updated: February 5, 2026*  
-*Document Version: 1.0*
+_Last Updated: February 5, 2026_  
+_Document Version: 1.0_
 
 ---
 

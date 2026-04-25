@@ -228,7 +228,9 @@ class AWSBedrockService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.debug(`[AWSBedrockService] Auto-initialized from environment variables (region: ${region})`);
+      logger.debug(
+        `[AWSBedrockService] Auto-initialized from environment variables (region: ${region})`,
+      );
     } else {
       logger.info("[AWSBedrockService] Waiting for configuration - missing AWS credentials");
     }
@@ -281,7 +283,7 @@ class AWSBedrockService {
     modelId: string | undefined,
     success: boolean,
     errorMessage?: string,
-    metadata: Record<string, unknown> = {}
+    metadata: Record<string, unknown> = {},
   ): void {
     const audit: BedrockOperationAudit = {
       id: nanoid(),
@@ -311,10 +313,7 @@ class AWSBedrockService {
     if (!this.bedrockClient) throw new Error("AWS Bedrock not initialized");
 
     // Return cached results if still fresh
-    if (
-      this.modelListCache &&
-      Date.now() - this.lastModelListFetch < this.cacheExpiry
-    ) {
+    if (this.modelListCache && Date.now() - this.lastModelListFetch < this.cacheExpiry) {
       return this.modelListCache;
     }
 
@@ -396,7 +395,7 @@ class AWSBedrockService {
   async invokeModel(
     modelId: string,
     prompt: string,
-    options?: ModelInvokeOptions
+    options?: ModelInvokeOptions,
   ): Promise<ModelResponse> {
     if (!this.bedrockRuntimeClient) throw new Error("AWS Bedrock not initialized");
 
@@ -414,9 +413,7 @@ class AWSBedrockService {
       const response = await this.bedrockRuntimeClient.send(command);
 
       // Parse response
-      const responseBody = JSON.parse(
-        new TextDecoder().decode(response.body as Uint8Array)
-      );
+      const responseBody = JSON.parse(new TextDecoder().decode(response.body as Uint8Array));
       const content = this.extractContent(modelId, responseBody);
 
       const result: ModelResponse = {
@@ -441,10 +438,7 @@ class AWSBedrockService {
     }
   }
 
-  async invokeClaudeModel(
-    prompt: string,
-    options?: ModelInvokeOptions
-  ): Promise<ModelResponse> {
+  async invokeClaudeModel(prompt: string, options?: ModelInvokeOptions): Promise<ModelResponse> {
     const claudeModelId = "anthropic.claude-3-5-sonnet-20241022";
     return this.invokeModel(claudeModelId, prompt, {
       maxTokens: 2048,
@@ -453,10 +447,7 @@ class AWSBedrockService {
     });
   }
 
-  async invokeLlamaModel(
-    prompt: string,
-    options?: ModelInvokeOptions
-  ): Promise<ModelResponse> {
+  async invokeLlamaModel(prompt: string, options?: ModelInvokeOptions): Promise<ModelResponse> {
     const llamaModelId = "meta.llama3-70b-instruct-v1:0";
     return this.invokeModel(llamaModelId, prompt, {
       maxTokens: 2048,
@@ -468,7 +459,7 @@ class AWSBedrockService {
   async streamModel(
     modelId: string,
     prompt: string,
-    options?: ModelInvokeOptions
+    options?: ModelInvokeOptions,
   ): Promise<AsyncIterable<string>> {
     if (!this.bedrockRuntimeClient) throw new Error("AWS Bedrock not initialized");
 
@@ -500,7 +491,7 @@ class AWSBedrockService {
   // Compliance Analysis
   async generateComplianceAnalysis(
     document: string,
-    framework: string = "NIST CSF"
+    framework: string = "NIST CSF",
   ): Promise<ComplianceAnalysisResult> {
     const prompt = `You are a compliance expert. Analyze the following document against the ${framework} framework and provide a structured compliance assessment.
 
@@ -642,7 +633,7 @@ Please generate a detailed policy document in the following JSON format:
   private buildRequestBody(
     modelId: string,
     prompt: string,
-    options?: ModelInvokeOptions
+    options?: ModelInvokeOptions,
   ): Record<string, unknown> {
     const temperature = options?.temperature ?? 0.7;
     const topP = options?.topP ?? 0.9;
@@ -703,7 +694,10 @@ Please generate a detailed policy document in the following JSON format:
     return response.text || response.content || "";
   }
 
-  private extractUsage(modelId: string, response: any): { inputTokens: number; outputTokens: number } | undefined {
+  private extractUsage(
+    modelId: string,
+    response: any,
+  ): { inputTokens: number; outputTokens: number } | undefined {
     if (modelId.includes("claude")) {
       if (response.usage) {
         return {
@@ -724,7 +718,7 @@ Please generate a detailed policy document in the following JSON format:
 
   private async *createStreamIterator(
     modelId: string,
-    response: any
+    response: any,
   ): AsyncGenerator<string, void, unknown> {
     const reader = response.body?.getReader?.();
     if (!reader) {

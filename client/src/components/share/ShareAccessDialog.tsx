@@ -56,7 +56,10 @@ interface ShareLink {
   isValid: boolean;
 }
 
-function getLinkStatus(link: ShareLink): { label: string; variant: "default" | "secondary" | "destructive" | "outline" } {
+function getLinkStatus(link: ShareLink): {
+  label: string;
+  variant: "default" | "secondary" | "destructive" | "outline";
+} {
   if (link.revokedAt) return { label: "Revoked", variant: "destructive" };
   if (!link.isValid) return { label: "Expired", variant: "secondary" };
   return { label: "Active", variant: "default" };
@@ -76,7 +79,11 @@ export function ShareAccessDialog({ open, onOpenChange }: ShareAccessDialogProps
   });
 
   const createMutation = useMutation({
-    mutationFn: async (data: { colleagueName: string; colleagueEmail?: string; scenario?: string }) => {
+    mutationFn: async (data: {
+      colleagueName: string;
+      colleagueEmail?: string;
+      scenario?: string;
+    }) => {
       const res = await apiRequest("POST", "/api/demo-access/share/links", data);
       return res.json();
     },
@@ -122,7 +129,11 @@ export function ShareAccessDialog({ open, onOpenChange }: ShareAccessDialogProps
       setCopiedId(id);
       setTimeout(() => setCopiedId(null), 2000);
     } catch {
-      toast({ title: "Failed to copy", description: "Could not copy to clipboard", variant: "destructive" });
+      toast({
+        title: "Failed to copy",
+        description: "Could not copy to clipboard",
+        variant: "destructive",
+      });
     }
   };
 
@@ -133,7 +144,10 @@ export function ShareAccessDialog({ open, onOpenChange }: ShareAccessDialogProps
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto" data-testid="dialog-share-access">
+      <DialogContent
+        className="max-w-xl max-h-[85vh] overflow-y-auto"
+        data-testid="dialog-share-access"
+      >
         <DialogHeader>
           <DialogTitle data-testid="text-share-dialog-title">Share Platform Access</DialogTitle>
           <DialogDescription>
@@ -179,9 +193,15 @@ export function ShareAccessDialog({ open, onOpenChange }: ShareAccessDialogProps
                 <SelectValue placeholder="Select a scenario" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="general" data-testid="select-scenario-general">General Platform Tour</SelectItem>
+                <SelectItem value="general" data-testid="select-scenario-general">
+                  General Platform Tour
+                </SelectItem>
                 {SCENARIOS.map((s) => (
-                  <SelectItem key={s.value} value={s.value} data-testid={`select-scenario-${s.value}`}>
+                  <SelectItem
+                    key={s.value}
+                    value={s.value}
+                    data-testid={`select-scenario-${s.value}`}
+                  >
                     {s.label}
                   </SelectItem>
                 ))}
@@ -208,7 +228,9 @@ export function ShareAccessDialog({ open, onOpenChange }: ShareAccessDialogProps
 
         {createdLink && (
           <div className="rounded-md border p-3 space-y-2" data-testid="container-created-link">
-            <p className="text-sm font-medium text-muted-foreground">Share this link with your colleague:</p>
+            <p className="text-sm font-medium text-muted-foreground">
+              Share this link with your colleague:
+            </p>
             <div className="flex items-center gap-2">
               <Input
                 readOnly
@@ -222,14 +244,20 @@ export function ShareAccessDialog({ open, onOpenChange }: ShareAccessDialogProps
                 onClick={() => handleCopy(createdLink, "created")}
                 data-testid="button-copy-created-link"
               >
-                {copiedId === "created" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                {copiedId === "created" ? (
+                  <Check className="h-4 w-4" />
+                ) : (
+                  <Copy className="h-4 w-4" />
+                )}
               </Button>
             </div>
           </div>
         )}
 
         <div className="border-t pt-4 space-y-3">
-          <h3 className="text-sm font-semibold" data-testid="text-my-shared-links-title">My Shared Links</h3>
+          <h3 className="text-sm font-semibold" data-testid="text-my-shared-links-title">
+            My Shared Links
+          </h3>
 
           {linksLoading ? (
             <div className="flex items-center justify-center py-4">
@@ -251,10 +279,17 @@ export function ShareAccessDialog({ open, onOpenChange }: ShareAccessDialogProps
                   >
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-medium truncate" data-testid={`text-link-name-${link.id}`}>
+                        <span
+                          className="text-sm font-medium truncate"
+                          data-testid={`text-link-name-${link.id}`}
+                        >
                           {link.prospectName}
                         </span>
-                        <Badge variant={status.variant} className="no-default-hover-elevate" data-testid={`badge-link-status-${link.id}`}>
+                        <Badge
+                          variant={status.variant}
+                          className="no-default-hover-elevate"
+                          data-testid={`badge-link-status-${link.id}`}
+                        >
                           {status.label}
                         </Badge>
                       </div>
@@ -263,7 +298,8 @@ export function ShareAccessDialog({ open, onOpenChange }: ShareAccessDialogProps
                           {new Date(link.createdAt).toLocaleDateString()}
                         </span>
                         <span data-testid={`text-link-access-count-${link.id}`}>
-                          {link.accessCount || 0} {(link.accessCount || 0) === 1 ? "visit" : "visits"}
+                          {link.accessCount || 0}{" "}
+                          {(link.accessCount || 0) === 1 ? "visit" : "visits"}
                         </span>
                       </div>
                     </div>
@@ -275,7 +311,11 @@ export function ShareAccessDialog({ open, onOpenChange }: ShareAccessDialogProps
                         disabled={!link.isValid}
                         data-testid={`button-copy-link-${link.id}`}
                       >
-                        {copiedId === link.id ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                        {copiedId === link.id ? (
+                          <Check className="h-4 w-4" />
+                        ) : (
+                          <Copy className="h-4 w-4" />
+                        )}
                       </Button>
                       {link.isValid && (
                         <Button

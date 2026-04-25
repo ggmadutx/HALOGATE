@@ -1,6 +1,6 @@
 /**
  * Industry Readiness Paths Seed Data
- * 
+ *
  * Creates readiness paths for:
  * - SOX 404 (Public companies, pre-IPO companies)
  * - FedRAMP (Government contractors, cloud service providers)
@@ -8,7 +8,7 @@
  * - HITRUST (Healthcare providers, health tech companies)
  * - NERC CIP (Utilities, energy companies, critical infrastructure)
  * - TISAX (Automotive suppliers, OEMs)
- * 
+ *
  * All sample data is labeled with (Sample) for authenticity compliance.
  * Uses existing database tables: readiness_paths, playbook_scenarios, playbook_phases,
  * playbook_milestones, playbook_action_items
@@ -39,17 +39,24 @@ const sox404ReadinessPath: InsertReadinessPath = {
   frameworkId: 1, // Will be dynamically set
   businessType: "other",
   name: "SOX 404 Internal Controls Readiness Path (Sample)",
-  description: "Comprehensive 12-month readiness path for public companies and pre-IPO organizations seeking SOX 404 compliance. Covers internal control over financial reporting (ICFR), entity-level controls, IT general controls (ITGC), testing methodology, and external audit preparation. Sample path aligned with PCAOB AS 2201 requirements.",
+  description:
+    "Comprehensive 12-month readiness path for public companies and pre-IPO organizations seeking SOX 404 compliance. Covers internal control over financial reporting (ICFR), entity-level controls, IT general controls (ITGC), testing methodology, and external audit preparation. Sample path aligned with PCAOB AS 2201 requirements.",
   totalEstimatedDays: 365,
   difficulty: "advanced",
-  prerequisites: ["SEC registrant or pre-IPO status", "Defined organizational structure", "Financial reporting processes documented", "Internal audit function established"],
+  prerequisites: [
+    "SEC registrant or pre-IPO status",
+    "Defined organizational structure",
+    "Financial reporting processes documented",
+    "Internal audit function established",
+  ],
   isActive: true,
 };
 
 const sox404Scenario: InsertPlaybookScenario = {
   id: "sox-404-readiness-001",
   name: "SOX 404 ICFR Implementation Playbook (Sample)",
-  description: "Step-by-step playbook for implementing internal controls over financial reporting per SOX Section 404. Covers risk assessment, control design, testing, remediation, and management certification processes.",
+  description:
+    "Step-by-step playbook for implementing internal controls over financial reporting per SOX Section 404. Covers risk assessment, control design, testing, remediation, and management certification processes.",
   companyType: "public_company",
   userCount: 100,
   durationMonths: 12,
@@ -64,7 +71,8 @@ const sox404Phases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "sox-404-readiness-001",
     name: "Risk Assessment & Scoping",
     codename: "ASSESS",
-    description: "Perform top-down risk assessment to identify significant accounts, locations, and processes in scope for ICFR testing.",
+    description:
+      "Perform top-down risk assessment to identify significant accounts, locations, and processes in scope for ICFR testing.",
     focus: "Materiality analysis and scope definition",
     monthStart: 1,
     monthEnd: 2,
@@ -76,7 +84,8 @@ const sox404Phases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "sox-404-readiness-001",
     name: "Entity-Level Controls",
     codename: "ELC",
-    description: "Document and evaluate entity-level controls including tone at top, risk oversight, monitoring, and control environment.",
+    description:
+      "Document and evaluate entity-level controls including tone at top, risk oversight, monitoring, and control environment.",
     focus: "COSO framework alignment",
     monthStart: 2,
     monthEnd: 4,
@@ -88,7 +97,8 @@ const sox404Phases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "sox-404-readiness-001",
     name: "ITGC Implementation",
     codename: "ITGC",
-    description: "Design and implement IT General Controls covering access management, change management, operations, and SDLC.",
+    description:
+      "Design and implement IT General Controls covering access management, change management, operations, and SDLC.",
     focus: "Technology control environment",
     monthStart: 3,
     monthEnd: 6,
@@ -100,7 +110,8 @@ const sox404Phases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "sox-404-readiness-001",
     name: "Process-Level Controls",
     codename: "PLC",
-    description: "Document and test process-level controls for significant financial processes including revenue, expenditures, and close.",
+    description:
+      "Document and test process-level controls for significant financial processes including revenue, expenditures, and close.",
     focus: "Transaction-level control testing",
     monthStart: 5,
     monthEnd: 8,
@@ -112,7 +123,8 @@ const sox404Phases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "sox-404-readiness-001",
     name: "Testing & Remediation",
     codename: "TEST",
-    description: "Execute control testing, identify deficiencies, and remediate findings before external audit.",
+    description:
+      "Execute control testing, identify deficiencies, and remediate findings before external audit.",
     focus: "Deficiency evaluation and remediation",
     monthStart: 7,
     monthEnd: 10,
@@ -124,7 +136,8 @@ const sox404Phases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "sox-404-readiness-001",
     name: "Certification & Audit",
     codename: "CERT",
-    description: "Prepare management certification, coordinate with external auditors, and obtain unqualified audit opinion.",
+    description:
+      "Prepare management certification, coordinate with external auditors, and obtain unqualified audit opinion.",
     focus: "External audit support and certification",
     monthStart: 10,
     monthEnd: 12,
@@ -142,22 +155,34 @@ const fedrampReadinessPath: InsertReadinessPath = {
   frameworkId: 2, // Will be dynamically set
   businessType: "other",
   name: "FedRAMP Authorization Readiness Path (Sample)",
-  description: "Comprehensive 18-month readiness path for cloud service providers seeking FedRAMP authorization to sell to federal agencies. Covers security documentation, 3PAO assessment, agency sponsorship, and P-ATO/ATO processes. Sample path aligned with NIST 800-53 Rev 5 and FedRAMP baseline requirements.",
+  description:
+    "Comprehensive 18-month readiness path for cloud service providers seeking FedRAMP authorization to sell to federal agencies. Covers security documentation, 3PAO assessment, agency sponsorship, and P-ATO/ATO processes. Sample path aligned with NIST 800-53 Rev 5 and FedRAMP baseline requirements.",
   totalEstimatedDays: 540,
   difficulty: "expert",
-  prerequisites: ["Cloud service offering defined", "Security team established", "FedRAMP baseline selected (Low/Moderate/High)", "3PAO engagement initiated"],
+  prerequisites: [
+    "Cloud service offering defined",
+    "Security team established",
+    "FedRAMP baseline selected (Low/Moderate/High)",
+    "3PAO engagement initiated",
+  ],
   isActive: true,
 };
 
 const fedrampScenario: InsertPlaybookScenario = {
   id: "fedramp-readiness-001",
   name: "FedRAMP Authorization Playbook (Sample)",
-  description: "Step-by-step playbook for achieving FedRAMP authorization. Covers authorization package development, security assessment, continuous monitoring, and agency authorization processes.",
+  description:
+    "Step-by-step playbook for achieving FedRAMP authorization. Covers authorization package development, security assessment, continuous monitoring, and agency authorization processes.",
   companyType: "gov_vendor",
   userCount: 50,
   durationMonths: 18,
   targetMarkets: ["US Federal"],
-  currentChallenges: ["fedramp-authorization", "nist-800-53", "3pao-assessment", "agency-sponsorship"],
+  currentChallenges: [
+    "fedramp-authorization",
+    "nist-800-53",
+    "3pao-assessment",
+    "agency-sponsorship",
+  ],
   status: "not_started",
   progressPercent: 0,
 };
@@ -167,7 +192,8 @@ const fedrampPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "fedramp-readiness-001",
     name: "Authorization Package Preparation",
     codename: "PACKAGE",
-    description: "Prepare authorization package including boundary definition, inventory, and initial security documentation.",
+    description:
+      "Prepare authorization package including boundary definition, inventory, and initial security documentation.",
     focus: "Package development and FedRAMP readiness",
     monthStart: 1,
     monthEnd: 4,
@@ -179,7 +205,8 @@ const fedrampPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "fedramp-readiness-001",
     name: "SSP Development",
     codename: "SSP",
-    description: "Develop System Security Plan documenting all NIST 800-53 control implementations across the system boundary.",
+    description:
+      "Develop System Security Plan documenting all NIST 800-53 control implementations across the system boundary.",
     focus: "Control documentation and implementation statements",
     monthStart: 3,
     monthEnd: 8,
@@ -191,7 +218,8 @@ const fedrampPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "fedramp-readiness-001",
     name: "3PAO Assessment",
     codename: "3PAO",
-    description: "Coordinate with Third Party Assessment Organization for security assessment report (SAR) and penetration testing.",
+    description:
+      "Coordinate with Third Party Assessment Organization for security assessment report (SAR) and penetration testing.",
     focus: "Independent security assessment",
     monthStart: 8,
     monthEnd: 12,
@@ -203,7 +231,8 @@ const fedrampPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "fedramp-readiness-001",
     name: "Agency Sponsorship",
     codename: "SPONSOR",
-    description: "Secure federal agency sponsor and coordinate authorization to operate (ATO) or provisional ATO (P-ATO) process.",
+    description:
+      "Secure federal agency sponsor and coordinate authorization to operate (ATO) or provisional ATO (P-ATO) process.",
     focus: "Agency engagement and sponsorship",
     monthStart: 10,
     monthEnd: 15,
@@ -215,7 +244,8 @@ const fedrampPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "fedramp-readiness-001",
     name: "P-ATO/ATO Achievement",
     codename: "ATO",
-    description: "Complete JAB or Agency review process, address POA&M items, and achieve authorization status.",
+    description:
+      "Complete JAB or Agency review process, address POA&M items, and achieve authorization status.",
     focus: "Authorization decision and marketplace listing",
     monthStart: 14,
     monthEnd: 18,
@@ -233,17 +263,24 @@ const cmmcReadinessPath: InsertReadinessPath = {
   frameworkId: 3, // Will be dynamically set
   businessType: "other",
   name: "CMMC 2.0 Certification Readiness Path (Sample)",
-  description: "Comprehensive 12-month readiness path for defense contractors seeking CMMC certification. Covers gap assessment, NIST 800-171 implementation, Level 1-3 practices, and C3PAO assessment preparation. Sample path aligned with CMMC 2.0 model requirements for handling CUI.",
+  description:
+    "Comprehensive 12-month readiness path for defense contractors seeking CMMC certification. Covers gap assessment, NIST 800-171 implementation, Level 1-3 practices, and C3PAO assessment preparation. Sample path aligned with CMMC 2.0 model requirements for handling CUI.",
   totalEstimatedDays: 365,
   difficulty: "advanced",
-  prerequisites: ["NIST 800-171 self-assessment completed", "CUI handling scope defined", "SPRS score submitted", "SSP and POA&M documented"],
+  prerequisites: [
+    "NIST 800-171 self-assessment completed",
+    "CUI handling scope defined",
+    "SPRS score submitted",
+    "SSP and POA&M documented",
+  ],
   isActive: true,
 };
 
 const cmmcScenario: InsertPlaybookScenario = {
   id: "cmmc-readiness-001",
   name: "CMMC 2.0 Certification Playbook (Sample)",
-  description: "Step-by-step playbook for achieving CMMC certification. Covers gap assessment, control implementation, evidence collection, and C3PAO assessment preparation for DoD contracts.",
+  description:
+    "Step-by-step playbook for achieving CMMC certification. Covers gap assessment, control implementation, evidence collection, and C3PAO assessment preparation for DoD contracts.",
   companyType: "defense_contractor",
   userCount: 75,
   durationMonths: 12,
@@ -258,7 +295,8 @@ const cmmcPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "cmmc-readiness-001",
     name: "Gap Assessment",
     codename: "GAP",
-    description: "Conduct comprehensive gap assessment against CMMC 2.0 requirements and NIST 800-171 controls.",
+    description:
+      "Conduct comprehensive gap assessment against CMMC 2.0 requirements and NIST 800-171 controls.",
     focus: "Current state analysis and remediation planning",
     monthStart: 1,
     monthEnd: 2,
@@ -270,7 +308,8 @@ const cmmcPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "cmmc-readiness-001",
     name: "Level 1 Practices",
     codename: "L1",
-    description: "Implement and document Level 1 (Foundational) cybersecurity practices for FCI protection.",
+    description:
+      "Implement and document Level 1 (Foundational) cybersecurity practices for FCI protection.",
     focus: "Basic cyber hygiene controls",
     monthStart: 2,
     monthEnd: 4,
@@ -282,7 +321,8 @@ const cmmcPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "cmmc-readiness-001",
     name: "Level 2 Practices",
     codename: "L2",
-    description: "Implement NIST 800-171 controls for CUI protection aligned with CMMC Level 2 requirements.",
+    description:
+      "Implement NIST 800-171 controls for CUI protection aligned with CMMC Level 2 requirements.",
     focus: "Advanced cybersecurity practices",
     monthStart: 4,
     monthEnd: 8,
@@ -294,7 +334,8 @@ const cmmcPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "cmmc-readiness-001",
     name: "Level 3 Practices",
     codename: "L3",
-    description: "Implement enhanced security requirements from NIST 800-172 for CMMC Level 3 certification.",
+    description:
+      "Implement enhanced security requirements from NIST 800-172 for CMMC Level 3 certification.",
     focus: "Expert-level security controls",
     monthStart: 6,
     monthEnd: 10,
@@ -306,7 +347,8 @@ const cmmcPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "cmmc-readiness-001",
     name: "C3PAO Assessment",
     codename: "C3PAO",
-    description: "Prepare for and complete C3PAO certification assessment, including evidence collection and interviews.",
+    description:
+      "Prepare for and complete C3PAO certification assessment, including evidence collection and interviews.",
     focus: "Third-party certification",
     monthStart: 10,
     monthEnd: 12,
@@ -324,22 +366,34 @@ const hitrustReadinessPath: InsertReadinessPath = {
   frameworkId: 4, // Will be dynamically set
   businessType: "other",
   name: "HITRUST CSF Certification Readiness Path (Sample)",
-  description: "Comprehensive 9-month readiness path for healthcare organizations and health tech companies seeking HITRUST CSF certification. Covers scope definition, control implementation, self-assessment, validated assessment, and certification. Sample path aligned with HITRUST CSF v11 requirements.",
+  description:
+    "Comprehensive 9-month readiness path for healthcare organizations and health tech companies seeking HITRUST CSF certification. Covers scope definition, control implementation, self-assessment, validated assessment, and certification. Sample path aligned with HITRUST CSF v11 requirements.",
   totalEstimatedDays: 270,
   difficulty: "intermediate",
-  prerequisites: ["HIPAA compliance program in place", "Information security policies documented", "Risk assessment completed", "HITRUST scope defined"],
+  prerequisites: [
+    "HIPAA compliance program in place",
+    "Information security policies documented",
+    "Risk assessment completed",
+    "HITRUST scope defined",
+  ],
   isActive: true,
 };
 
 const hitrustScenario: InsertPlaybookScenario = {
   id: "hitrust-readiness-001",
   name: "HITRUST CSF Certification Playbook (Sample)",
-  description: "Step-by-step playbook for achieving HITRUST CSF certification. Covers MyCSF portal setup, control implementation, self-assessment, external assessor engagement, and certification achievement.",
+  description:
+    "Step-by-step playbook for achieving HITRUST CSF certification. Covers MyCSF portal setup, control implementation, self-assessment, external assessor engagement, and certification achievement.",
   companyType: "healthcare",
   userCount: 50,
   durationMonths: 9,
   targetMarkets: ["US Healthcare"],
-  currentChallenges: ["hitrust-certification", "hipaa-alignment", "healthcare-security", "phi-protection"],
+  currentChallenges: [
+    "hitrust-certification",
+    "hipaa-alignment",
+    "healthcare-security",
+    "phi-protection",
+  ],
   status: "not_started",
   progressPercent: 0,
 };
@@ -349,7 +403,8 @@ const hitrustPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "hitrust-readiness-001",
     name: "Scope Definition",
     codename: "SCOPE",
-    description: "Define HITRUST assessment scope including systems, data types, and organizational factors in MyCSF.",
+    description:
+      "Define HITRUST assessment scope including systems, data types, and organizational factors in MyCSF.",
     focus: "Assessment boundary and control selection",
     monthStart: 1,
     monthEnd: 1,
@@ -361,7 +416,8 @@ const hitrustPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "hitrust-readiness-001",
     name: "Control Implementation",
     codename: "IMPLEMENT",
-    description: "Implement required HITRUST CSF controls based on scoping factors and risk profile.",
+    description:
+      "Implement required HITRUST CSF controls based on scoping factors and risk profile.",
     focus: "Control design and deployment",
     monthStart: 1,
     monthEnd: 4,
@@ -373,7 +429,8 @@ const hitrustPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "hitrust-readiness-001",
     name: "Self-Assessment",
     codename: "SELF",
-    description: "Complete HITRUST self-assessment in MyCSF portal with evidence and maturity scoring.",
+    description:
+      "Complete HITRUST self-assessment in MyCSF portal with evidence and maturity scoring.",
     focus: "Internal readiness validation",
     monthStart: 4,
     monthEnd: 5,
@@ -415,22 +472,34 @@ const nercCipReadinessPath: InsertReadinessPath = {
   frameworkId: 5, // Will be dynamically set
   businessType: "other",
   name: "NERC CIP Compliance Readiness Path (Sample)",
-  description: "Comprehensive 12-month readiness path for utilities and energy companies achieving NERC CIP compliance. Covers BES Cyber System identification, CIP standards mapping, control implementation, and NERC audit preparation. Sample path aligned with NERC CIP-002 through CIP-014 requirements.",
+  description:
+    "Comprehensive 12-month readiness path for utilities and energy companies achieving NERC CIP compliance. Covers BES Cyber System identification, CIP standards mapping, control implementation, and NERC audit preparation. Sample path aligned with NERC CIP-002 through CIP-014 requirements.",
   totalEstimatedDays: 365,
   difficulty: "expert",
-  prerequisites: ["BES asset inventory completed", "Reliability coordinator registration", "CIP Senior Manager designated", "NERC compliance program established"],
+  prerequisites: [
+    "BES asset inventory completed",
+    "Reliability coordinator registration",
+    "CIP Senior Manager designated",
+    "NERC compliance program established",
+  ],
   isActive: true,
 };
 
 const nercCipScenario: InsertPlaybookScenario = {
   id: "nerc-cip-readiness-001",
   name: "NERC CIP Compliance Playbook (Sample)",
-  description: "Step-by-step playbook for achieving NERC CIP compliance. Covers BES Cyber System categorization, CIP standards implementation, evidence collection, and regional entity audit preparation.",
+  description:
+    "Step-by-step playbook for achieving NERC CIP compliance. Covers BES Cyber System categorization, CIP standards implementation, evidence collection, and regional entity audit preparation.",
   companyType: "energy",
   userCount: 100,
   durationMonths: 12,
   targetMarkets: ["US Energy"],
-  currentChallenges: ["nerc-cip-compliance", "bes-cyber-systems", "critical-infrastructure", "reliability-standards"],
+  currentChallenges: [
+    "nerc-cip-compliance",
+    "bes-cyber-systems",
+    "critical-infrastructure",
+    "reliability-standards",
+  ],
   status: "not_started",
   progressPercent: 0,
 };
@@ -440,7 +509,8 @@ const nercCipPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "nerc-cip-readiness-001",
     name: "BES Identification",
     codename: "BES",
-    description: "Identify and categorize BES Cyber Systems and BES Cyber Assets per CIP-002 requirements.",
+    description:
+      "Identify and categorize BES Cyber Systems and BES Cyber Assets per CIP-002 requirements.",
     focus: "Asset identification and impact categorization",
     monthStart: 1,
     monthEnd: 2,
@@ -452,7 +522,8 @@ const nercCipPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "nerc-cip-readiness-001",
     name: "CIP Standards Mapping",
     codename: "MAP",
-    description: "Map organizational processes and controls to applicable NERC CIP standards (CIP-003 through CIP-014).",
+    description:
+      "Map organizational processes and controls to applicable NERC CIP standards (CIP-003 through CIP-014).",
     focus: "Standards applicability and gap analysis",
     monthStart: 2,
     monthEnd: 4,
@@ -464,7 +535,8 @@ const nercCipPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "nerc-cip-readiness-001",
     name: "Control Implementation",
     codename: "CONTROLS",
-    description: "Implement required security controls for personnel, access, system security, incident response, and recovery.",
+    description:
+      "Implement required security controls for personnel, access, system security, incident response, and recovery.",
     focus: "CIP control deployment",
     monthStart: 3,
     monthEnd: 8,
@@ -476,7 +548,8 @@ const nercCipPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "nerc-cip-readiness-001",
     name: "Audit Preparation",
     codename: "PREP",
-    description: "Prepare evidence packages, conduct internal audits, and remediate findings before regional entity audit.",
+    description:
+      "Prepare evidence packages, conduct internal audits, and remediate findings before regional entity audit.",
     focus: "Audit readiness and evidence management",
     monthStart: 8,
     monthEnd: 10,
@@ -488,7 +561,8 @@ const nercCipPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "nerc-cip-readiness-001",
     name: "NERC Audit",
     codename: "AUDIT",
-    description: "Support regional entity compliance audit, provide evidence, and address any potential violations.",
+    description:
+      "Support regional entity compliance audit, provide evidence, and address any potential violations.",
     focus: "Successful audit completion",
     monthStart: 10,
     monthEnd: 12,
@@ -506,17 +580,24 @@ const tisaxReadinessPath: InsertReadinessPath = {
   frameworkId: 6, // Will be dynamically set
   businessType: "other",
   name: "TISAX Certification Readiness Path (Sample)",
-  description: "Comprehensive 10-month readiness path for automotive suppliers seeking TISAX certification. Covers information security assessment, prototype protection, and third-party connection security. Sample path aligned with VDA ISA 6.0 and ENX TISAX requirements.",
+  description:
+    "Comprehensive 10-month readiness path for automotive suppliers seeking TISAX certification. Covers information security assessment, prototype protection, and third-party connection security. Sample path aligned with VDA ISA 6.0 and ENX TISAX requirements.",
   totalEstimatedDays: 300,
   difficulty: "advanced",
-  prerequisites: ["ISMS framework established", "VDA ISA self-assessment completed", "TISAX scope defined", "Audit provider selected"],
+  prerequisites: [
+    "ISMS framework established",
+    "VDA ISA self-assessment completed",
+    "TISAX scope defined",
+    "Audit provider selected",
+  ],
   isActive: true,
 };
 
 const tisaxScenario: InsertPlaybookScenario = {
   id: "tisax-readiness-001",
   name: "TISAX Certification Playbook (Sample)",
-  description: "Step-by-step playbook for achieving TISAX certification. Covers VDA ISA assessment, label selection, audit provider engagement, and ENX portal registration for automotive supply chain security.",
+  description:
+    "Step-by-step playbook for achieving TISAX certification. Covers VDA ISA assessment, label selection, audit provider engagement, and ENX portal registration for automotive supply chain security.",
   companyType: "automotive",
   userCount: 50,
   durationMonths: 10,
@@ -531,7 +612,8 @@ const tisaxPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "tisax-readiness-001",
     name: "Scope & Label Selection",
     codename: "SCOPE",
-    description: "Define TISAX assessment scope, select required labels (Info High, Proto, etc.), and register on ENX portal.",
+    description:
+      "Define TISAX assessment scope, select required labels (Info High, Proto, etc.), and register on ENX portal.",
     focus: "Assessment scope and label requirements",
     monthStart: 1,
     monthEnd: 1,
@@ -543,7 +625,8 @@ const tisaxPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "tisax-readiness-001",
     name: "VDA ISA Implementation",
     codename: "ISA",
-    description: "Implement information security controls per VDA ISA catalog requirements for selected assessment levels.",
+    description:
+      "Implement information security controls per VDA ISA catalog requirements for selected assessment levels.",
     focus: "Control implementation and maturity",
     monthStart: 1,
     monthEnd: 5,
@@ -555,7 +638,8 @@ const tisaxPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "tisax-readiness-001",
     name: "Self-Assessment",
     codename: "SELF",
-    description: "Complete VDA ISA self-assessment with evidence documentation and maturity level ratings.",
+    description:
+      "Complete VDA ISA self-assessment with evidence documentation and maturity level ratings.",
     focus: "Internal readiness assessment",
     monthStart: 5,
     monthEnd: 6,
@@ -567,7 +651,8 @@ const tisaxPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "tisax-readiness-001",
     name: "Audit Provider Assessment",
     codename: "ASSESS",
-    description: "Engage ENX-approved audit provider for on-site or remote assessment based on assessment level.",
+    description:
+      "Engage ENX-approved audit provider for on-site or remote assessment based on assessment level.",
     focus: "External audit completion",
     monthStart: 6,
     monthEnd: 9,
@@ -579,7 +664,8 @@ const tisaxPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "tisax-readiness-001",
     name: "Label Achievement",
     codename: "LABEL",
-    description: "Address corrective actions, complete follow-up assessment if needed, and achieve TISAX labels.",
+    description:
+      "Address corrective actions, complete follow-up assessment if needed, and achieve TISAX labels.",
     focus: "Certification and ENX exchange",
     monthStart: 9,
     monthEnd: 10,
@@ -593,9 +679,13 @@ const tisaxPhases: Omit<InsertPlaybookPhase, "id">[] = [
 // MILESTONE GENERATORS
 // ============================================
 
-const generateSox404Milestones = (phaseId: string, phaseIndex: number): Omit<InsertPlaybookMilestone, "id">[] => {
+const generateSox404Milestones = (
+  phaseId: string,
+  phaseIndex: number,
+): Omit<InsertPlaybookMilestone, "id">[] => {
   const milestonesByPhase: Record<number, Omit<InsertPlaybookMilestone, "id">[]> = {
-    1: [ // Risk Assessment & Scoping
+    1: [
+      // Risk Assessment & Scoping
       {
         phaseId,
         name: "Complete Materiality Analysis",
@@ -624,11 +714,13 @@ const generateSox404Milestones = (phaseId: string, phaseIndex: number): Omit<Ins
         status: "not_started",
       },
     ],
-    2: [ // Entity-Level Controls
+    2: [
+      // Entity-Level Controls
       {
         phaseId,
         name: "Document Control Environment",
-        description: "Assess and document COSO control environment components including tone at top.",
+        description:
+          "Assess and document COSO control environment components including tone at top.",
         expectedOutcome: "Entity-level control documentation with evidence",
         linkedFeature: "/enterprise-controls",
         orderIndex: 1,
@@ -644,11 +736,13 @@ const generateSox404Milestones = (phaseId: string, phaseIndex: number): Omit<Ins
         status: "not_started",
       },
     ],
-    3: [ // ITGC Implementation
+    3: [
+      // ITGC Implementation
       {
         phaseId,
         name: "Implement Access Controls",
-        description: "Design and deploy user access management, segregation of duties, and provisioning controls.",
+        description:
+          "Design and deploy user access management, segregation of duties, and provisioning controls.",
         expectedOutcome: "Access control framework operational",
         linkedFeature: "/access-control",
         orderIndex: 1,
@@ -657,7 +751,8 @@ const generateSox404Milestones = (phaseId: string, phaseIndex: number): Omit<Ins
       {
         phaseId,
         name: "Implement Change Management",
-        description: "Deploy change management controls for applications, infrastructure, and databases.",
+        description:
+          "Deploy change management controls for applications, infrastructure, and databases.",
         expectedOutcome: "Change management process documented and enforced",
         linkedFeature: "/change-management",
         orderIndex: 2,
@@ -673,7 +768,8 @@ const generateSox404Milestones = (phaseId: string, phaseIndex: number): Omit<Ins
         status: "not_started",
       },
     ],
-    4: [ // Process-Level Controls
+    4: [
+      // Process-Level Controls
       {
         phaseId,
         name: "Document Process Narratives",
@@ -693,11 +789,13 @@ const generateSox404Milestones = (phaseId: string, phaseIndex: number): Omit<Ins
         status: "not_started",
       },
     ],
-    5: [ // Testing & Remediation
+    5: [
+      // Testing & Remediation
       {
         phaseId,
         name: "Execute Control Testing",
-        description: "Perform walkthrough and test of design/operating effectiveness for key controls.",
+        description:
+          "Perform walkthrough and test of design/operating effectiveness for key controls.",
         expectedOutcome: "Testing workpapers with conclusions",
         linkedFeature: "/audit-readiness",
         orderIndex: 1,
@@ -706,7 +804,8 @@ const generateSox404Milestones = (phaseId: string, phaseIndex: number): Omit<Ins
       {
         phaseId,
         name: "Evaluate Deficiencies",
-        description: "Evaluate identified deficiencies and classify as control deficiency, significant deficiency, or material weakness.",
+        description:
+          "Evaluate identified deficiencies and classify as control deficiency, significant deficiency, or material weakness.",
         expectedOutcome: "Deficiency evaluation matrix",
         linkedFeature: "/audit-findings",
         orderIndex: 2,
@@ -722,7 +821,8 @@ const generateSox404Milestones = (phaseId: string, phaseIndex: number): Omit<Ins
         status: "not_started",
       },
     ],
-    6: [ // Certification & Audit
+    6: [
+      // Certification & Audit
       {
         phaseId,
         name: "Prepare Management Certification",
@@ -746,13 +846,18 @@ const generateSox404Milestones = (phaseId: string, phaseIndex: number): Omit<Ins
   return milestonesByPhase[phaseIndex] || [];
 };
 
-const generateFedrampMilestones = (phaseId: string, phaseIndex: number): Omit<InsertPlaybookMilestone, "id">[] => {
+const generateFedrampMilestones = (
+  phaseId: string,
+  phaseIndex: number,
+): Omit<InsertPlaybookMilestone, "id">[] => {
   const milestonesByPhase: Record<number, Omit<InsertPlaybookMilestone, "id">[]> = {
-    1: [ // Authorization Package Preparation
+    1: [
+      // Authorization Package Preparation
       {
         phaseId,
         name: "Define Authorization Boundary",
-        description: "Document system boundary including all components, interconnections, and data flows.",
+        description:
+          "Document system boundary including all components, interconnections, and data flows.",
         expectedOutcome: "Authorization boundary diagram and narrative",
         linkedFeature: "/data-inventory",
         orderIndex: 1,
@@ -761,7 +866,8 @@ const generateFedrampMilestones = (phaseId: string, phaseIndex: number): Omit<In
       {
         phaseId,
         name: "Complete System Inventory",
-        description: "Inventory all hardware, software, and services within the authorization boundary.",
+        description:
+          "Inventory all hardware, software, and services within the authorization boundary.",
         expectedOutcome: "Complete asset inventory with FIPS categorization",
         linkedFeature: "/data-discovery",
         orderIndex: 2,
@@ -770,14 +876,16 @@ const generateFedrampMilestones = (phaseId: string, phaseIndex: number): Omit<In
       {
         phaseId,
         name: "Select Control Baseline",
-        description: "Select appropriate FedRAMP baseline (Low, Moderate, High) based on data sensitivity.",
+        description:
+          "Select appropriate FedRAMP baseline (Low, Moderate, High) based on data sensitivity.",
         expectedOutcome: "Baseline selection documented with rationale",
         linkedFeature: "/controls-library",
         orderIndex: 3,
         status: "not_started",
       },
     ],
-    2: [ // SSP Development
+    2: [
+      // SSP Development
       {
         phaseId,
         name: "Draft System Security Plan",
@@ -790,7 +898,8 @@ const generateFedrampMilestones = (phaseId: string, phaseIndex: number): Omit<In
       {
         phaseId,
         name: "Develop Supporting Documents",
-        description: "Create POA&M, contingency plan, incident response plan, and configuration management plan.",
+        description:
+          "Create POA&M, contingency plan, incident response plan, and configuration management plan.",
         expectedOutcome: "All SSP attachments completed",
         linkedFeature: "/playbooks",
         orderIndex: 2,
@@ -806,7 +915,8 @@ const generateFedrampMilestones = (phaseId: string, phaseIndex: number): Omit<In
         status: "not_started",
       },
     ],
-    3: [ // 3PAO Assessment
+    3: [
+      // 3PAO Assessment
       {
         phaseId,
         name: "Engage 3PAO",
@@ -835,7 +945,8 @@ const generateFedrampMilestones = (phaseId: string, phaseIndex: number): Omit<In
         status: "not_started",
       },
     ],
-    4: [ // Agency Sponsorship
+    4: [
+      // Agency Sponsorship
       {
         phaseId,
         name: "Identify Agency Sponsor",
@@ -855,7 +966,8 @@ const generateFedrampMilestones = (phaseId: string, phaseIndex: number): Omit<In
         status: "not_started",
       },
     ],
-    5: [ // P-ATO/ATO Achievement
+    5: [
+      // P-ATO/ATO Achievement
       {
         phaseId,
         name: "Address POA&M Items",
@@ -879,13 +991,18 @@ const generateFedrampMilestones = (phaseId: string, phaseIndex: number): Omit<In
   return milestonesByPhase[phaseIndex] || [];
 };
 
-const generateCmmcMilestones = (phaseId: string, phaseIndex: number): Omit<InsertPlaybookMilestone, "id">[] => {
+const generateCmmcMilestones = (
+  phaseId: string,
+  phaseIndex: number,
+): Omit<InsertPlaybookMilestone, "id">[] => {
   const milestonesByPhase: Record<number, Omit<InsertPlaybookMilestone, "id">[]> = {
-    1: [ // Gap Assessment
+    1: [
+      // Gap Assessment
       {
         phaseId,
         name: "Conduct NIST 800-171 Assessment",
-        description: "Perform detailed assessment against all 110 NIST 800-171 security requirements.",
+        description:
+          "Perform detailed assessment against all 110 NIST 800-171 security requirements.",
         expectedOutcome: "Gap assessment report with SPRS score",
         linkedFeature: "/compliance-gap-assessment",
         orderIndex: 1,
@@ -894,14 +1011,16 @@ const generateCmmcMilestones = (phaseId: string, phaseIndex: number): Omit<Inser
       {
         phaseId,
         name: "Define CUI Scope",
-        description: "Identify all systems and processes handling Controlled Unclassified Information.",
+        description:
+          "Identify all systems and processes handling Controlled Unclassified Information.",
         expectedOutcome: "CUI data flow diagram and system boundary",
         linkedFeature: "/data-inventory",
         orderIndex: 2,
         status: "not_started",
       },
     ],
-    2: [ // Level 1 Practices
+    2: [
+      // Level 1 Practices
       {
         phaseId,
         name: "Implement FCI Controls",
@@ -921,7 +1040,8 @@ const generateCmmcMilestones = (phaseId: string, phaseIndex: number): Omit<Inser
         status: "not_started",
       },
     ],
-    3: [ // Level 2 Practices
+    3: [
+      // Level 2 Practices
       {
         phaseId,
         name: "Implement NIST 800-171 Controls",
@@ -950,7 +1070,8 @@ const generateCmmcMilestones = (phaseId: string, phaseIndex: number): Omit<Inser
         status: "not_started",
       },
     ],
-    4: [ // Level 3 Practices
+    4: [
+      // Level 3 Practices
       {
         phaseId,
         name: "Assess 800-172 Requirements",
@@ -970,7 +1091,8 @@ const generateCmmcMilestones = (phaseId: string, phaseIndex: number): Omit<Inser
         status: "not_started",
       },
     ],
-    5: [ // C3PAO Assessment
+    5: [
+      // C3PAO Assessment
       {
         phaseId,
         name: "Engage C3PAO",
@@ -983,7 +1105,8 @@ const generateCmmcMilestones = (phaseId: string, phaseIndex: number): Omit<Inser
       {
         phaseId,
         name: "Support Certification Assessment",
-        description: "Provide evidence, conduct interviews, and support C3PAO assessment activities.",
+        description:
+          "Provide evidence, conduct interviews, and support C3PAO assessment activities.",
         expectedOutcome: "CMMC certification achieved",
         linkedFeature: "/audit-center",
         orderIndex: 2,
@@ -994,13 +1117,18 @@ const generateCmmcMilestones = (phaseId: string, phaseIndex: number): Omit<Inser
   return milestonesByPhase[phaseIndex] || [];
 };
 
-const generateHitrustMilestones = (phaseId: string, phaseIndex: number): Omit<InsertPlaybookMilestone, "id">[] => {
+const generateHitrustMilestones = (
+  phaseId: string,
+  phaseIndex: number,
+): Omit<InsertPlaybookMilestone, "id">[] => {
   const milestonesByPhase: Record<number, Omit<InsertPlaybookMilestone, "id">[]> = {
-    1: [ // Scope Definition
+    1: [
+      // Scope Definition
       {
         phaseId,
         name: "Complete MyCSF Scoping",
-        description: "Answer scoping questions in MyCSF to generate applicable control requirements.",
+        description:
+          "Answer scoping questions in MyCSF to generate applicable control requirements.",
         expectedOutcome: "Scoped control set with organizational factors",
         linkedFeature: "/compliance-gap-assessment",
         orderIndex: 1,
@@ -1016,7 +1144,8 @@ const generateHitrustMilestones = (phaseId: string, phaseIndex: number): Omit<In
         status: "not_started",
       },
     ],
-    2: [ // Control Implementation
+    2: [
+      // Control Implementation
       {
         phaseId,
         name: "Map Existing Controls",
@@ -1045,7 +1174,8 @@ const generateHitrustMilestones = (phaseId: string, phaseIndex: number): Omit<In
         status: "not_started",
       },
     ],
-    3: [ // Self-Assessment
+    3: [
+      // Self-Assessment
       {
         phaseId,
         name: "Complete Control Responses",
@@ -1065,7 +1195,8 @@ const generateHitrustMilestones = (phaseId: string, phaseIndex: number): Omit<In
         status: "not_started",
       },
     ],
-    4: [ // Validated Assessment
+    4: [
+      // Validated Assessment
       {
         phaseId,
         name: "Engage External Assessor",
@@ -1078,14 +1209,16 @@ const generateHitrustMilestones = (phaseId: string, phaseIndex: number): Omit<In
       {
         phaseId,
         name: "Support Validation Testing",
-        description: "Provide evidence, conduct interviews, and support assessor validation activities.",
+        description:
+          "Provide evidence, conduct interviews, and support assessor validation activities.",
         expectedOutcome: "Validated assessment submitted to HITRUST",
         linkedFeature: "/audit-center",
         orderIndex: 2,
         status: "not_started",
       },
     ],
-    5: [ // Certification
+    5: [
+      // Certification
       {
         phaseId,
         name: "Complete HITRUST QA Review",
@@ -1118,9 +1251,13 @@ const generateHitrustMilestones = (phaseId: string, phaseIndex: number): Omit<In
   return milestonesByPhase[phaseIndex] || [];
 };
 
-const generateNercCipMilestones = (phaseId: string, phaseIndex: number): Omit<InsertPlaybookMilestone, "id">[] => {
+const generateNercCipMilestones = (
+  phaseId: string,
+  phaseIndex: number,
+): Omit<InsertPlaybookMilestone, "id">[] => {
   const milestonesByPhase: Record<number, Omit<InsertPlaybookMilestone, "id">[]> = {
-    1: [ // BES Identification
+    1: [
+      // BES Identification
       {
         phaseId,
         name: "Identify BES Cyber Systems",
@@ -1142,14 +1279,16 @@ const generateNercCipMilestones = (phaseId: string, phaseIndex: number): Omit<In
       {
         phaseId,
         name: "Document Electronic Security Perimeters",
-        description: "Define and document Electronic Security Perimeters (ESPs) for High/Medium assets.",
+        description:
+          "Define and document Electronic Security Perimeters (ESPs) for High/Medium assets.",
         expectedOutcome: "ESP documentation with network diagrams",
         linkedFeature: "/security-posture",
         orderIndex: 3,
         status: "not_started",
       },
     ],
-    2: [ // CIP Standards Mapping
+    2: [
+      // CIP Standards Mapping
       {
         phaseId,
         name: "Map CIP-003 Requirements",
@@ -1178,7 +1317,8 @@ const generateNercCipMilestones = (phaseId: string, phaseIndex: number): Omit<In
         status: "not_started",
       },
     ],
-    3: [ // Control Implementation
+    3: [
+      // Control Implementation
       {
         phaseId,
         name: "Implement Personnel Controls",
@@ -1216,7 +1356,8 @@ const generateNercCipMilestones = (phaseId: string, phaseIndex: number): Omit<In
         status: "not_started",
       },
     ],
-    4: [ // Audit Preparation
+    4: [
+      // Audit Preparation
       {
         phaseId,
         name: "Conduct Internal Audit",
@@ -1245,7 +1386,8 @@ const generateNercCipMilestones = (phaseId: string, phaseIndex: number): Omit<In
         status: "not_started",
       },
     ],
-    5: [ // NERC Audit
+    5: [
+      // NERC Audit
       {
         phaseId,
         name: "Support Regional Entity Audit",
@@ -1269,9 +1411,13 @@ const generateNercCipMilestones = (phaseId: string, phaseIndex: number): Omit<In
   return milestonesByPhase[phaseIndex] || [];
 };
 
-const generateTisaxMilestones = (phaseId: string, phaseIndex: number): Omit<InsertPlaybookMilestone, "id">[] => {
+const generateTisaxMilestones = (
+  phaseId: string,
+  phaseIndex: number,
+): Omit<InsertPlaybookMilestone, "id">[] => {
   const milestonesByPhase: Record<number, Omit<InsertPlaybookMilestone, "id">[]> = {
-    1: [ // Scope & Label Selection
+    1: [
+      // Scope & Label Selection
       {
         phaseId,
         name: "Register on ENX Portal",
@@ -1291,7 +1437,8 @@ const generateTisaxMilestones = (phaseId: string, phaseIndex: number): Omit<Inse
         status: "not_started",
       },
     ],
-    2: [ // VDA ISA Implementation
+    2: [
+      // VDA ISA Implementation
       {
         phaseId,
         name: "Complete Gap Analysis",
@@ -1320,7 +1467,8 @@ const generateTisaxMilestones = (phaseId: string, phaseIndex: number): Omit<Inse
         status: "not_started",
       },
     ],
-    3: [ // Self-Assessment
+    3: [
+      // Self-Assessment
       {
         phaseId,
         name: "Complete VDA ISA Self-Assessment",
@@ -1340,7 +1488,8 @@ const generateTisaxMilestones = (phaseId: string, phaseIndex: number): Omit<Inse
         status: "not_started",
       },
     ],
-    4: [ // Audit Provider Assessment
+    4: [
+      // Audit Provider Assessment
       {
         phaseId,
         name: "Engage Audit Provider",
@@ -1360,7 +1509,8 @@ const generateTisaxMilestones = (phaseId: string, phaseIndex: number): Omit<Inse
         status: "not_started",
       },
     ],
-    5: [ // Label Achievement
+    5: [
+      // Label Achievement
       {
         phaseId,
         name: "Address Corrective Actions",
@@ -1394,7 +1544,8 @@ const generateActionItems = (milestoneId: string): Omit<InsertPlaybookActionItem
       milestoneId,
       title: "Review milestone requirements and success criteria",
       description: "Ensure all milestone requirements are understood and resources are allocated.",
-      instructions: "Review milestone description and expected outcomes. Confirm team assignments and timeline.",
+      instructions:
+        "Review milestone description and expected outcomes. Confirm team assignments and timeline.",
       priority: "high",
       estimatedHours: 2,
       orderIndex: 1,
@@ -1403,8 +1554,10 @@ const generateActionItems = (milestoneId: string): Omit<InsertPlaybookActionItem
     {
       milestoneId,
       title: "Document activities and maintain evidence",
-      description: "Maintain detailed documentation of all activities with timestamps and approvals.",
-      instructions: "Use evidence management features to capture screenshots, exports, and sign-offs.",
+      description:
+        "Maintain detailed documentation of all activities with timestamps and approvals.",
+      instructions:
+        "Use evidence management features to capture screenshots, exports, and sign-offs.",
       priority: "high",
       estimatedHours: 4,
       orderIndex: 2,
@@ -1414,7 +1567,8 @@ const generateActionItems = (milestoneId: string): Omit<InsertPlaybookActionItem
       milestoneId,
       title: "Verify completion and obtain sign-off",
       description: "Confirm milestone completion with appropriate stakeholder approval.",
-      instructions: "Review all deliverables against expected outcomes. Obtain sign-off from designated authority.",
+      instructions:
+        "Review all deliverables against expected outcomes. Obtain sign-off from designated authority.",
       priority: "medium",
       estimatedHours: 1,
       orderIndex: 3,
@@ -1427,27 +1581,38 @@ const generateActionItems = (milestoneId: string): Omit<InsertPlaybookActionItem
 // FRAMEWORK LOOKUP/CREATION HELPER
 // ============================================
 
-async function getOrCreateFramework(shortCode: string, name: string, category: "security" | "privacy" | "operational" | "blockchain", description: string, jurisdiction: string, estimatedMonths: number, controlCount: number): Promise<number> {
+async function getOrCreateFramework(
+  shortCode: string,
+  name: string,
+  category: "security" | "privacy" | "operational" | "blockchain",
+  description: string,
+  jurisdiction: string,
+  estimatedMonths: number,
+  controlCount: number,
+): Promise<number> {
   const existing = await db.query.complianceFrameworks.findFirst({
     where: eq(complianceFrameworks.shortCode, shortCode),
   });
-  
+
   if (existing) {
     return existing.id;
   }
-  
-  const [newFramework] = await db.insert(complianceFrameworks).values({
-    name,
-    shortCode,
-    category,
-    description,
-    jurisdiction,
-    blockchainRelevant: false,
-    estimatedMonths,
-    controlCount,
-    isActive: true,
-  }).returning();
-  
+
+  const [newFramework] = await db
+    .insert(complianceFrameworks)
+    .values({
+      name,
+      shortCode,
+      category,
+      description,
+      jurisdiction,
+      blockchainRelevant: false,
+      estimatedMonths,
+      controlCount,
+      isActive: true,
+    })
+    .returning();
+
   return newFramework.id;
 }
 
@@ -1467,7 +1632,7 @@ export async function seedIndustryReadinessPaths(): Promise<void> {
       "U.S. federal law requiring public companies to establish and maintain internal controls over financial reporting.",
       "United States",
       12,
-      120
+      120,
     );
 
     const fedrampFrameworkId = await getOrCreateFramework(
@@ -1477,7 +1642,7 @@ export async function seedIndustryReadinessPaths(): Promise<void> {
       "U.S. government program providing standardized approach to security assessment for cloud services.",
       "United States",
       18,
-      325
+      325,
     );
 
     const cmmcFrameworkId = await getOrCreateFramework(
@@ -1487,7 +1652,7 @@ export async function seedIndustryReadinessPaths(): Promise<void> {
       "DoD cybersecurity framework for protecting controlled unclassified information in the defense industrial base.",
       "United States",
       12,
-      171
+      171,
     );
 
     const hitrustFrameworkId = await getOrCreateFramework(
@@ -1497,7 +1662,7 @@ export async function seedIndustryReadinessPaths(): Promise<void> {
       "Healthcare industry framework integrating HIPAA, NIST, and other standards for comprehensive security.",
       "United States",
       9,
-      156
+      156,
     );
 
     const nercCipFrameworkId = await getOrCreateFramework(
@@ -1507,7 +1672,7 @@ export async function seedIndustryReadinessPaths(): Promise<void> {
       "North American Electric Reliability Corporation standards for protecting critical infrastructure.",
       "North America",
       12,
-      98
+      98,
     );
 
     const tisaxFrameworkId = await getOrCreateFramework(
@@ -1517,21 +1682,53 @@ export async function seedIndustryReadinessPaths(): Promise<void> {
       "Automotive industry standard for information security based on VDA ISA requirements.",
       "Global",
       10,
-      89
+      89,
     );
 
-    logger.info(`[Seed] Framework IDs - SOX: ${soxFrameworkId}, FedRAMP: ${fedrampFrameworkId}, CMMC: ${cmmcFrameworkId}, HITRUST: ${hitrustFrameworkId}, NERC CIP: ${nercCipFrameworkId}, TISAX: ${tisaxFrameworkId}`);
+    logger.info(
+      `[Seed] Framework IDs - SOX: ${soxFrameworkId}, FedRAMP: ${fedrampFrameworkId}, CMMC: ${cmmcFrameworkId}, HITRUST: ${hitrustFrameworkId}, NERC CIP: ${nercCipFrameworkId}, TISAX: ${tisaxFrameworkId}`,
+    );
 
     // ============================================
     // SEED READINESS PATHS
     // ============================================
     const pathsData = [
-      { path: { ...sox404ReadinessPath, frameworkId: soxFrameworkId }, scenario: sox404Scenario, phases: sox404Phases, milestoneGenerator: generateSox404Milestones },
-      { path: { ...fedrampReadinessPath, frameworkId: fedrampFrameworkId }, scenario: fedrampScenario, phases: fedrampPhases, milestoneGenerator: generateFedrampMilestones },
-      { path: { ...cmmcReadinessPath, frameworkId: cmmcFrameworkId }, scenario: cmmcScenario, phases: cmmcPhases, milestoneGenerator: generateCmmcMilestones },
-      { path: { ...hitrustReadinessPath, frameworkId: hitrustFrameworkId }, scenario: hitrustScenario, phases: hitrustPhases, milestoneGenerator: generateHitrustMilestones },
-      { path: { ...nercCipReadinessPath, frameworkId: nercCipFrameworkId }, scenario: nercCipScenario, phases: nercCipPhases, milestoneGenerator: generateNercCipMilestones },
-      { path: { ...tisaxReadinessPath, frameworkId: tisaxFrameworkId }, scenario: tisaxScenario, phases: tisaxPhases, milestoneGenerator: generateTisaxMilestones },
+      {
+        path: { ...sox404ReadinessPath, frameworkId: soxFrameworkId },
+        scenario: sox404Scenario,
+        phases: sox404Phases,
+        milestoneGenerator: generateSox404Milestones,
+      },
+      {
+        path: { ...fedrampReadinessPath, frameworkId: fedrampFrameworkId },
+        scenario: fedrampScenario,
+        phases: fedrampPhases,
+        milestoneGenerator: generateFedrampMilestones,
+      },
+      {
+        path: { ...cmmcReadinessPath, frameworkId: cmmcFrameworkId },
+        scenario: cmmcScenario,
+        phases: cmmcPhases,
+        milestoneGenerator: generateCmmcMilestones,
+      },
+      {
+        path: { ...hitrustReadinessPath, frameworkId: hitrustFrameworkId },
+        scenario: hitrustScenario,
+        phases: hitrustPhases,
+        milestoneGenerator: generateHitrustMilestones,
+      },
+      {
+        path: { ...nercCipReadinessPath, frameworkId: nercCipFrameworkId },
+        scenario: nercCipScenario,
+        phases: nercCipPhases,
+        milestoneGenerator: generateNercCipMilestones,
+      },
+      {
+        path: { ...tisaxReadinessPath, frameworkId: tisaxFrameworkId },
+        scenario: tisaxScenario,
+        phases: tisaxPhases,
+        milestoneGenerator: generateTisaxMilestones,
+      },
     ];
 
     for (const { path, scenario, phases, milestoneGenerator } of pathsData) {

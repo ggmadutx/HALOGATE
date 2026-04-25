@@ -65,7 +65,13 @@ export function useOnboarding() {
       const stored = localStorage.getItem(storageKey) === "true";
       setIsOnboardingComplete(stored);
     }
-  }, [storageKey, user?.id, isAuthenticated, preferencesQuery.isFetched, preferencesQuery.data?.onboardingComplete]);
+  }, [
+    storageKey,
+    user?.id,
+    isAuthenticated,
+    preferencesQuery.isFetched,
+    preferencesQuery.data?.onboardingComplete,
+  ]);
 
   const isNewUser = useMemo(() => {
     if (!user) return false;
@@ -80,7 +86,7 @@ export function useOnboarding() {
     if (!isAuthenticated) return false;
     if (isOnboardingComplete) return false;
     const tourPaths = ["/guided-tour", "/first-30-days"];
-    if (tourPaths.some(path => location.startsWith(path))) return false;
+    if (tourPaths.some((path) => location.startsWith(path))) return false;
     const publicPaths = ["/", "/login", "/pricing", "/request-demo", "/about"];
     if (publicPaths.includes(location)) return false;
     return true;

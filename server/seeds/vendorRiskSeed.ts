@@ -1,6 +1,6 @@
 /**
  * Vendor Risk Management Seed Data
- * 
+ *
  * Comprehensive seed for third-party vendor risk management in blockchain/crypto context.
  * Creates vendors, risk assessments, and security questionnaires for the customer portal.
  */
@@ -27,7 +27,7 @@ const HALOGATE_ORG_ID = "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca";
 
 const now = new Date();
 
-const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
+const sampleVendors: Omit<InsertThirdPartyVendor, "id">[] = [
   // Cloud Providers
   {
     vendorName: "CloudSecure Inc",
@@ -45,7 +45,8 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     contactEmail: "privacy@cloudsecure.example",
     contactPhone: "+1-555-0101",
     website: "https://cloudsecure.example",
-    description: "Enterprise cloud infrastructure provider specializing in secure blockchain node hosting and distributed ledger storage. Provides multi-region availability with SOC 2 Type II certification.",
+    description:
+      "Enterprise cloud infrastructure provider specializing in secure blockchain node hosting and distributed ledger storage. Provides multi-region availability with SOC 2 Type II certification.",
     dataTypesProcessed: ["wallet_addresses", "transaction_data", "api_logs"],
     processingPurposes: ["infrastructure", "data_storage", "backup"],
     dataVolume: "high",
@@ -72,7 +73,8 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     contactEmail: "dpo@vaultstack.example",
     contactPhone: "+49-30-555-0102",
     website: "https://vaultstack.example",
-    description: "Secure cloud infrastructure with dedicated hardware security modules (HSM) for cryptographic key management. ISO 27001 and ISO 27701 certified.",
+    description:
+      "Secure cloud infrastructure with dedicated hardware security modules (HSM) for cryptographic key management. ISO 27001 and ISO 27701 certified.",
     dataTypesProcessed: ["encryption_keys", "wallet_metadata"],
     processingPurposes: ["key_management", "secure_storage"],
     dataVolume: "medium",
@@ -83,7 +85,7 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     onboardedAt: subMonths(now, 24),
     slaUptimePercentage: "99.99",
   },
-  
+
   // Payment Processors
   {
     vendorName: "CryptoPayFlow Ltd",
@@ -101,7 +103,8 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     contactEmail: "compliance@cryptopayflow.example",
     contactPhone: "+44-20-555-0103",
     website: "https://cryptopayflow.example",
-    description: "Multi-currency payment processing including fiat on/off ramps and cryptocurrency payment gateway. PCI DSS Level 1 compliant with real-time transaction monitoring.",
+    description:
+      "Multi-currency payment processing including fiat on/off ramps and cryptocurrency payment gateway. PCI DSS Level 1 compliant with real-time transaction monitoring.",
     dataTypesProcessed: ["payment_data", "bank_accounts", "transaction_history", "pii"],
     processingPurposes: ["payment_processing", "aml_compliance", "fraud_detection"],
     dataVolume: "high",
@@ -128,7 +131,8 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     contactEmail: "privacy@securetrans.example",
     contactPhone: "+65-6555-0104",
     website: "https://securetrans.example",
-    description: "Cross-border payment solutions with integrated AML screening. Processes EUR/USD/GBP with cryptocurrency settlement options.",
+    description:
+      "Cross-border payment solutions with integrated AML screening. Processes EUR/USD/GBP with cryptocurrency settlement options.",
     dataTypesProcessed: ["payment_data", "kyc_data", "transaction_history"],
     processingPurposes: ["cross_border_payments", "currency_conversion", "aml_screening"],
     dataVolume: "high",
@@ -139,7 +143,7 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     onboardedAt: subMonths(now, 6),
     slaUptimePercentage: "99.5",
   },
-  
+
   // Blockchain Analytics
   {
     vendorName: "ChainGuard Analytics",
@@ -157,7 +161,8 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     contactEmail: "legal@chainguard.example",
     contactPhone: "+1-555-0105",
     website: "https://chainguard.example",
-    description: "On-chain analytics platform for transaction monitoring, wallet risk scoring, and sanctions screening across 40+ blockchain networks.",
+    description:
+      "On-chain analytics platform for transaction monitoring, wallet risk scoring, and sanctions screening across 40+ blockchain networks.",
     dataTypesProcessed: ["wallet_addresses", "transaction_data", "risk_scores"],
     processingPurposes: ["transaction_monitoring", "sanctions_screening", "risk_assessment"],
     dataVolume: "high",
@@ -184,7 +189,8 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     contactEmail: "dpo@blocktrace.example",
     contactPhone: "+31-20-555-0106",
     website: "https://blocktrace.example",
-    description: "Blockchain forensics and compliance analytics with real-time OFAC screening integration. SOC 2 Type II certified with GDPR-compliant data processing.",
+    description:
+      "Blockchain forensics and compliance analytics with real-time OFAC screening integration. SOC 2 Type II certified with GDPR-compliant data processing.",
     dataTypesProcessed: ["wallet_addresses", "transaction_patterns"],
     processingPurposes: ["forensic_analysis", "compliance_reporting"],
     dataVolume: "medium",
@@ -195,7 +201,7 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     onboardedAt: subMonths(now, 20),
     slaUptimePercentage: "99.95",
   },
-  
+
   // Custody Providers
   {
     vendorName: "FrostVault Custody",
@@ -213,7 +219,8 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     contactEmail: "compliance@frostvault.example",
     contactPhone: "+41-44-555-0107",
     website: "https://frostvault.example",
-    description: "Institutional-grade digital asset custody with multi-signature cold storage. $500M insurance coverage, SOC 1/2 Type II, and ISO 27001 certified.",
+    description:
+      "Institutional-grade digital asset custody with multi-signature cold storage. $500M insurance coverage, SOC 1/2 Type II, and ISO 27001 certified.",
     dataTypesProcessed: ["private_keys", "wallet_addresses", "asset_balances", "client_data"],
     processingPurposes: ["custody", "asset_management", "transaction_signing"],
     dataVolume: "high",
@@ -241,7 +248,8 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     contactEmail: "privacy@safehaven.example",
     contactPhone: "+1-555-0108",
     website: "https://safehaven.example",
-    description: "Hybrid custody solution combining hot wallet convenience with cold storage security. MPC technology with hardware security modules.",
+    description:
+      "Hybrid custody solution combining hot wallet convenience with cold storage security. MPC technology with hardware security modules.",
     dataTypesProcessed: ["private_keys", "wallet_addresses", "transaction_data"],
     processingPurposes: ["custody", "transaction_signing", "key_management"],
     dataVolume: "high",
@@ -252,7 +260,7 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     onboardedAt: subMonths(now, 10),
     slaUptimePercentage: "99.95",
   },
-  
+
   // KYC/AML Providers
   {
     vendorName: "VerifyChain Solutions",
@@ -270,7 +278,8 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     contactEmail: "privacy@verifychain.example",
     contactPhone: "+44-20-555-0109",
     website: "https://verifychain.example",
-    description: "End-to-end KYC/AML solution with identity verification, document authentication, and ongoing monitoring. Processes biometric data with GDPR and CCPA compliance.",
+    description:
+      "End-to-end KYC/AML solution with identity verification, document authentication, and ongoing monitoring. Processes biometric data with GDPR and CCPA compliance.",
     dataTypesProcessed: ["pii", "biometric_data", "identity_documents", "sanctions_data"],
     processingPurposes: ["identity_verification", "aml_screening", "ongoing_monitoring"],
     dataVolume: "high",
@@ -297,7 +306,8 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     contactEmail: "dpo@compliancefirst.example",
     contactPhone: "+353-1-555-0110",
     website: "https://compliancefirst.example",
-    description: "AI-powered identity verification with liveness detection and sanctions screening. Supports 200+ countries with local regulatory compliance.",
+    description:
+      "AI-powered identity verification with liveness detection and sanctions screening. Supports 200+ countries with local regulatory compliance.",
     dataTypesProcessed: ["pii", "biometric_data", "identity_documents"],
     processingPurposes: ["identity_verification", "liveness_detection", "document_validation"],
     dataVolume: "medium",
@@ -308,7 +318,7 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     onboardedAt: subMonths(now, 8),
     slaUptimePercentage: "99.8",
   },
-  
+
   // Data Center
   {
     vendorName: "NexusCore Data",
@@ -326,7 +336,8 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     contactEmail: "security@nexuscore.example",
     contactPhone: "+49-69-555-0111",
     website: "https://nexuscore.example",
-    description: "Tier IV colocation facility with dedicated blockchain infrastructure. EU-based with strict data residency controls and 99.999% uptime SLA.",
+    description:
+      "Tier IV colocation facility with dedicated blockchain infrastructure. EU-based with strict data residency controls and 99.999% uptime SLA.",
     dataTypesProcessed: ["infrastructure_data", "server_logs"],
     processingPurposes: ["colocation", "infrastructure_hosting"],
     dataVolume: "high",
@@ -337,7 +348,7 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     onboardedAt: subMonths(now, 30),
     slaUptimePercentage: "99.999",
   },
-  
+
   // Marketing
   {
     vendorName: "CryptoReach Marketing",
@@ -355,7 +366,8 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     contactEmail: "privacy@cryptoreach.example",
     contactPhone: "+1-555-0112",
     website: "https://cryptoreach.example",
-    description: "Web3 marketing automation platform with email campaigns, push notifications, and on-chain engagement analytics. GDPR-compliant consent management.",
+    description:
+      "Web3 marketing automation platform with email campaigns, push notifications, and on-chain engagement analytics. GDPR-compliant consent management.",
     dataTypesProcessed: ["email_addresses", "marketing_preferences", "engagement_data"],
     processingPurposes: ["email_marketing", "analytics", "campaign_management"],
     dataVolume: "medium",
@@ -382,7 +394,8 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     contactEmail: "contact@blockpulse.example",
     contactPhone: "+1-555-0113",
     website: "https://blockpulse.example",
-    description: "Social media management and community engagement tools for blockchain projects. Currently under review due to DPA renewal requirements.",
+    description:
+      "Social media management and community engagement tools for blockchain projects. Currently under review due to DPA renewal requirements.",
     dataTypesProcessed: ["social_media_handles", "engagement_metrics"],
     processingPurposes: ["social_media_management", "community_engagement"],
     dataVolume: "low",
@@ -393,7 +406,7 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     onboardedAt: subMonths(now, 12),
     slaUptimePercentage: "99.0",
   },
-  
+
   // Legal
   {
     vendorName: "CryptoLegal Partners",
@@ -411,7 +424,8 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     contactEmail: "privacy@cryptolegal.example",
     contactPhone: "+1-555-0114",
     website: "https://cryptolegal.example",
-    description: "Specialized legal firm for digital asset regulation, licensing applications, and regulatory compliance. Handles sensitive client documentation with attorney-client privilege.",
+    description:
+      "Specialized legal firm for digital asset regulation, licensing applications, and regulatory compliance. Handles sensitive client documentation with attorney-client privilege.",
     dataTypesProcessed: ["legal_documents", "client_correspondence"],
     processingPurposes: ["legal_services", "regulatory_advice"],
     dataVolume: "low",
@@ -422,7 +436,7 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     onboardedAt: subMonths(now, 36),
     slaUptimePercentage: null,
   },
-  
+
   // Audit Firm
   {
     vendorName: "BlockAudit & Associates",
@@ -440,7 +454,8 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     contactEmail: "compliance@blockaudit.example",
     contactPhone: "+1-555-0115",
     website: "https://blockaudit.example",
-    description: "Big Four-affiliated audit firm specializing in crypto asset attestation, SOC 2 audits, and regulatory compliance reviews for digital asset businesses.",
+    description:
+      "Big Four-affiliated audit firm specializing in crypto asset attestation, SOC 2 audits, and regulatory compliance reviews for digital asset businesses.",
     dataTypesProcessed: ["financial_records", "audit_evidence"],
     processingPurposes: ["financial_audit", "compliance_attestation"],
     dataVolume: "medium",
@@ -467,7 +482,8 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     contactEmail: "privacy@trustassurance.example",
     contactPhone: "+44-20-555-0116",
     website: "https://trustassurance.example",
-    description: "Independent audit and assurance services for smart contract security, proof of reserves, and regulatory compliance attestation.",
+    description:
+      "Independent audit and assurance services for smart contract security, proof of reserves, and regulatory compliance attestation.",
     dataTypesProcessed: ["audit_data", "smart_contract_code"],
     processingPurposes: ["security_audit", "assurance_services"],
     dataVolume: "low",
@@ -478,7 +494,7 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     onboardedAt: subMonths(now, 18),
     slaUptimePercentage: null,
   },
-  
+
   // Pending/Rejected Vendors
   {
     vendorName: "QuickNode Services",
@@ -496,7 +512,8 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     contactEmail: "info@quicknode.example",
     contactPhone: "+1-555-0117",
     website: "https://quicknode.example",
-    description: "New vendor under evaluation for blockchain node infrastructure. Initial due diligence in progress.",
+    description:
+      "New vendor under evaluation for blockchain node infrastructure. Initial due diligence in progress.",
     dataTypesProcessed: ["api_data", "node_logs"],
     processingPurposes: ["node_infrastructure"],
     dataVolume: "high",
@@ -523,7 +540,8 @@ const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
     contactEmail: "support@offshoredata.example",
     contactPhone: null,
     website: "https://offshoredata.example",
-    description: "Former data hosting provider. Contract terminated due to failed security assessment and inadequate GDPR compliance measures.",
+    description:
+      "Former data hosting provider. Contract terminated due to failed security assessment and inadequate GDPR compliance measures.",
     dataTypesProcessed: ["backup_data"],
     processingPurposes: ["data_backup"],
     dataVolume: "medium",
@@ -578,7 +596,8 @@ const assessmentTemplates: AssessmentTemplate[] = [
       {
         category: "Security",
         severity: "low",
-        description: "Minor gap in logging retention policy - logs retained for 90 days instead of recommended 365 days.",
+        description:
+          "Minor gap in logging retention policy - logs retained for 90 days instead of recommended 365 days.",
         remediation: "Vendor has agreed to extend log retention to 365 days by Q2 2026.",
       },
     ],
@@ -626,7 +645,8 @@ const assessmentTemplates: AssessmentTemplate[] = [
       {
         category: "Privacy",
         severity: "medium",
-        description: "Data retention policy exceeds GDPR minimization requirements - retains transaction data for 10 years.",
+        description:
+          "Data retention policy exceeds GDPR minimization requirements - retains transaction data for 10 years.",
         remediation: "Review with legal team to determine appropriate retention period.",
       },
       {
@@ -662,14 +682,16 @@ const assessmentTemplates: AssessmentTemplate[] = [
       {
         category: "Regulatory",
         severity: "medium",
-        description: "SOC 2 Type II report is 14 months old, exceeding 12-month refresh requirement.",
+        description:
+          "SOC 2 Type II report is 14 months old, exceeding 12-month refresh requirement.",
         remediation: "Request updated SOC 2 report immediately.",
       },
     ],
     recommendations: [
       {
         priority: "high",
-        recommendation: "Vendor status should remain 'under review' until updated SOC 2 report received.",
+        recommendation:
+          "Vendor status should remain 'under review' until updated SOC 2 report received.",
         dueDate: addDays(now, 45).toISOString(),
       },
     ],
@@ -753,7 +775,8 @@ const assessmentTemplates: AssessmentTemplate[] = [
       {
         category: "Security",
         severity: "medium",
-        description: "MPC key shard rotation occurs every 6 months instead of quarterly best practice.",
+        description:
+          "MPC key shard rotation occurs every 6 months instead of quarterly best practice.",
         remediation: "Discuss more frequent key rotation schedule.",
       },
       {
@@ -784,13 +807,15 @@ const assessmentTemplates: AssessmentTemplate[] = [
       {
         category: "Privacy",
         severity: "high",
-        description: "Biometric data processed without explicit separate consent mechanism documented.",
+        description:
+          "Biometric data processed without explicit separate consent mechanism documented.",
         remediation: "Require vendor to implement granular consent for biometric processing.",
       },
       {
         category: "Reputational",
         severity: "low",
-        description: "Minor negative press coverage regarding competitor data breach (not directly applicable).",
+        description:
+          "Minor negative press coverage regarding competitor data breach (not directly applicable).",
         remediation: "Monitor news for any developing issues.",
       },
     ],
@@ -934,7 +959,8 @@ const assessmentTemplates: AssessmentTemplate[] = [
       {
         category: "Privacy",
         severity: "critical",
-        description: "Data residency requirements not met - data stored outside approved jurisdictions.",
+        description:
+          "Data residency requirements not met - data stored outside approved jurisdictions.",
         remediation: "Contract terminated - data migration completed.",
       },
       {
@@ -947,7 +973,8 @@ const assessmentTemplates: AssessmentTemplate[] = [
     recommendations: [
       {
         priority: "critical",
-        recommendation: "Vendor permanently blacklisted. Ensure all data migrated to approved provider.",
+        recommendation:
+          "Vendor permanently blacklisted. Ensure all data migrated to approved provider.",
       },
     ],
   },
@@ -975,28 +1002,108 @@ interface QuestionnaireTemplate {
 }
 
 const securityQuestions = [
-  { id: "sec-001", question: "Do you maintain SOC 2 Type II certification?", category: "Security", required: true },
-  { id: "sec-002", question: "Do you maintain ISO 27001 certification?", category: "Security", required: true },
-  { id: "sec-003", question: "What encryption standards are used for data at rest?", category: "Security", required: true },
-  { id: "sec-004", question: "What encryption standards are used for data in transit?", category: "Security", required: true },
-  { id: "sec-005", question: "Do you perform annual penetration testing?", category: "Security", required: true },
-  { id: "sec-006", question: "What is your incident response time SLA?", category: "Security", required: true },
-  { id: "sec-007", question: "Do you have a documented business continuity plan?", category: "Security", required: true },
-  { id: "sec-008", question: "How is access to customer data controlled and monitored?", category: "Security", required: true },
+  {
+    id: "sec-001",
+    question: "Do you maintain SOC 2 Type II certification?",
+    category: "Security",
+    required: true,
+  },
+  {
+    id: "sec-002",
+    question: "Do you maintain ISO 27001 certification?",
+    category: "Security",
+    required: true,
+  },
+  {
+    id: "sec-003",
+    question: "What encryption standards are used for data at rest?",
+    category: "Security",
+    required: true,
+  },
+  {
+    id: "sec-004",
+    question: "What encryption standards are used for data in transit?",
+    category: "Security",
+    required: true,
+  },
+  {
+    id: "sec-005",
+    question: "Do you perform annual penetration testing?",
+    category: "Security",
+    required: true,
+  },
+  {
+    id: "sec-006",
+    question: "What is your incident response time SLA?",
+    category: "Security",
+    required: true,
+  },
+  {
+    id: "sec-007",
+    question: "Do you have a documented business continuity plan?",
+    category: "Security",
+    required: true,
+  },
+  {
+    id: "sec-008",
+    question: "How is access to customer data controlled and monitored?",
+    category: "Security",
+    required: true,
+  },
 ];
 
 const privacyQuestions = [
-  { id: "priv-001", question: "Do you maintain a current Data Processing Agreement (DPA)?", category: "Privacy", required: true },
-  { id: "priv-002", question: "What is your data retention policy?", category: "Privacy", required: true },
-  { id: "priv-003", question: "Do you process personal data outside the EEA?", category: "Privacy", required: true },
-  { id: "priv-004", question: "What data subject rights request processes do you have?", category: "Privacy", required: true },
-  { id: "priv-005", question: "Do you use sub-processors? If yes, please list them.", category: "Privacy", required: true },
+  {
+    id: "priv-001",
+    question: "Do you maintain a current Data Processing Agreement (DPA)?",
+    category: "Privacy",
+    required: true,
+  },
+  {
+    id: "priv-002",
+    question: "What is your data retention policy?",
+    category: "Privacy",
+    required: true,
+  },
+  {
+    id: "priv-003",
+    question: "Do you process personal data outside the EEA?",
+    category: "Privacy",
+    required: true,
+  },
+  {
+    id: "priv-004",
+    question: "What data subject rights request processes do you have?",
+    category: "Privacy",
+    required: true,
+  },
+  {
+    id: "priv-005",
+    question: "Do you use sub-processors? If yes, please list them.",
+    category: "Privacy",
+    required: true,
+  },
 ];
 
 const operationalQuestions = [
-  { id: "ops-001", question: "What is your guaranteed uptime SLA?", category: "Operational", required: true },
-  { id: "ops-002", question: "Do you have redundant systems in multiple geographic locations?", category: "Operational", required: false },
-  { id: "ops-003", question: "What is your change management process?", category: "Operational", required: false },
+  {
+    id: "ops-001",
+    question: "What is your guaranteed uptime SLA?",
+    category: "Operational",
+    required: true,
+  },
+  {
+    id: "ops-002",
+    question: "Do you have redundant systems in multiple geographic locations?",
+    category: "Operational",
+    required: false,
+  },
+  {
+    id: "ops-003",
+    question: "What is your change management process?",
+    category: "Operational",
+    required: false,
+  },
 ];
 
 const allQuestions = [...securityQuestions, ...privacyQuestions, ...operationalQuestions];
@@ -1009,22 +1116,50 @@ const questionnaireTemplates: QuestionnaireTemplate[] = [
     status: "completed",
     questions: allQuestions,
     responses: [
-      { questionId: "sec-001", answer: "Yes", notes: "SOC 2 Type II report valid through March 2026." },
+      {
+        questionId: "sec-001",
+        answer: "Yes",
+        notes: "SOC 2 Type II report valid through March 2026.",
+      },
       { questionId: "sec-002", answer: "Yes", notes: "ISO 27001:2022 certified." },
       { questionId: "sec-003", answer: "AES-256 encryption for all customer data at rest." },
       { questionId: "sec-004", answer: "TLS 1.3 for all data in transit." },
-      { questionId: "sec-005", answer: "Yes", notes: "Annual pentest by independent third party. Last completed November 2025." },
-      { questionId: "sec-006", answer: "2 hours for critical incidents, 4 hours for high severity." },
+      {
+        questionId: "sec-005",
+        answer: "Yes",
+        notes: "Annual pentest by independent third party. Last completed November 2025.",
+      },
+      {
+        questionId: "sec-006",
+        answer: "2 hours for critical incidents, 4 hours for high severity.",
+      },
       { questionId: "sec-007", answer: "Yes", notes: "BC/DR plan tested quarterly." },
-      { questionId: "sec-008", answer: "Role-based access control with MFA required. All access logged and audited weekly." },
+      {
+        questionId: "sec-008",
+        answer:
+          "Role-based access control with MFA required. All access logged and audited weekly.",
+      },
       { questionId: "priv-001", answer: "Yes", notes: "Standard DPA with EU SCCs attached." },
-      { questionId: "priv-002", answer: "Data retained for contract duration plus 3 years for legal compliance." },
+      {
+        questionId: "priv-002",
+        answer: "Data retained for contract duration plus 3 years for legal compliance.",
+      },
       { questionId: "priv-003", answer: "No", notes: "All data processed within EU/EEA only." },
       { questionId: "priv-004", answer: "Dedicated privacy team handles DSARs within 72 hours." },
-      { questionId: "priv-005", answer: "Yes - see attached sub-processor list (3 sub-processors, all EU-based)." },
+      {
+        questionId: "priv-005",
+        answer: "Yes - see attached sub-processor list (3 sub-processors, all EU-based).",
+      },
       { questionId: "ops-001", answer: "99.99% uptime guaranteed." },
-      { questionId: "ops-002", answer: "Yes", notes: "3 data centers across EU with automatic failover." },
-      { questionId: "ops-003", answer: "ITIL-based change management with CAB approval for production changes." },
+      {
+        questionId: "ops-002",
+        answer: "Yes",
+        notes: "3 data centers across EU with automatic failover.",
+      },
+      {
+        questionId: "ops-003",
+        answer: "ITIL-based change management with CAB approval for production changes.",
+      },
     ],
   },
   // VaultStack - Completed
@@ -1040,8 +1175,15 @@ const questionnaireTemplates: QuestionnaireTemplate[] = [
       { questionId: "sec-004", answer: "TLS 1.3 with certificate pinning available." },
       { questionId: "sec-005", answer: "Yes", notes: "Quarterly penetration testing." },
       { questionId: "sec-006", answer: "15 minutes for critical security incidents." },
-      { questionId: "sec-007", answer: "Yes", notes: "Disaster recovery tested monthly, full BC exercise annually." },
-      { questionId: "sec-008", answer: "Zero-trust architecture with just-in-time access provisioning." },
+      {
+        questionId: "sec-007",
+        answer: "Yes",
+        notes: "Disaster recovery tested monthly, full BC exercise annually.",
+      },
+      {
+        questionId: "sec-008",
+        answer: "Zero-trust architecture with just-in-time access provisioning.",
+      },
     ],
   },
   // CryptoPayFlow - In progress
@@ -1052,10 +1194,21 @@ const questionnaireTemplates: QuestionnaireTemplate[] = [
     questions: allQuestions,
     responses: [
       { questionId: "sec-001", answer: "Yes", notes: "SOC 2 Type II valid through June 2026." },
-      { questionId: "sec-002", answer: "In progress", notes: "ISO 27001 certification expected Q2 2026." },
-      { questionId: "sec-003", answer: "AES-128 for legacy systems, AES-256 for new implementations." },
+      {
+        questionId: "sec-002",
+        answer: "In progress",
+        notes: "ISO 27001 certification expected Q2 2026.",
+      },
+      {
+        questionId: "sec-003",
+        answer: "AES-128 for legacy systems, AES-256 for new implementations.",
+      },
       { questionId: "sec-004", answer: "TLS 1.2 and 1.3 supported." },
-      { questionId: "sec-005", answer: "Yes", notes: "Annual pentest, last completed August 2025." },
+      {
+        questionId: "sec-005",
+        answer: "Yes",
+        notes: "Annual pentest, last completed August 2025.",
+      },
       // Remaining responses pending
     ],
   },
@@ -1073,10 +1226,21 @@ const questionnaireTemplates: QuestionnaireTemplate[] = [
       { questionId: "sec-005", answer: "Yes", notes: "Bi-annual penetration testing." },
       { questionId: "sec-006", answer: "4 hours for all severity levels." },
       { questionId: "sec-007", answer: "Yes" },
-      { questionId: "sec-008", answer: "SSO integration with customer IdP, audit logging enabled." },
+      {
+        questionId: "sec-008",
+        answer: "SSO integration with customer IdP, audit logging enabled.",
+      },
       { questionId: "priv-001", answer: "Yes", notes: "GDPR-compliant DPA executed." },
-      { questionId: "priv-002", answer: "On-chain data retained indefinitely (public blockchain). Off-chain metadata 2 years." },
-      { questionId: "priv-003", answer: "Yes", notes: "Processing in US and EU. SCCs in place for cross-border transfers." },
+      {
+        questionId: "priv-002",
+        answer:
+          "On-chain data retained indefinitely (public blockchain). Off-chain metadata 2 years.",
+      },
+      {
+        questionId: "priv-003",
+        answer: "Yes",
+        notes: "Processing in US and EU. SCCs in place for cross-border transfers.",
+      },
       { questionId: "priv-004", answer: "Self-service data deletion available in dashboard." },
       { questionId: "priv-005", answer: "No sub-processors used." },
       { questionId: "ops-001", answer: "99.9% uptime SLA." },
@@ -1092,16 +1256,41 @@ const questionnaireTemplates: QuestionnaireTemplate[] = [
     questions: [...securityQuestions, ...operationalQuestions],
     responses: [
       { questionId: "sec-001", answer: "Yes", notes: "SOC 1 Type II, SOC 2 Type II." },
-      { questionId: "sec-002", answer: "Yes", notes: "ISO 27001:2022 and ISO 27017 (cloud security)." },
+      {
+        questionId: "sec-002",
+        answer: "Yes",
+        notes: "ISO 27001:2022 and ISO 27017 (cloud security).",
+      },
       { questionId: "sec-003", answer: "AES-256 with customer-managed keys option available." },
       { questionId: "sec-004", answer: "TLS 1.3 with mutual TLS for API access." },
-      { questionId: "sec-005", answer: "Yes", notes: "Quarterly pentests by two independent firms." },
-      { questionId: "sec-006", answer: "Immediate response for custody incidents, 15-minute acknowledgment SLA." },
+      {
+        questionId: "sec-005",
+        answer: "Yes",
+        notes: "Quarterly pentests by two independent firms.",
+      },
+      {
+        questionId: "sec-006",
+        answer: "Immediate response for custody incidents, 15-minute acknowledgment SLA.",
+      },
       { questionId: "sec-007", answer: "Yes", notes: "Cold storage recovery tested monthly." },
-      { questionId: "sec-008", answer: "Multi-party computation with M-of-N key holders. All access requires video verification." },
-      { questionId: "ops-001", answer: "99.999% for hot wallet operations, 99.9% for cold storage access." },
-      { questionId: "ops-002", answer: "Yes", notes: "Geographically distributed across 5 continents." },
-      { questionId: "ops-003", answer: "Hardware security module updates require board approval and dual control." },
+      {
+        questionId: "sec-008",
+        answer:
+          "Multi-party computation with M-of-N key holders. All access requires video verification.",
+      },
+      {
+        questionId: "ops-001",
+        answer: "99.999% for hot wallet operations, 99.9% for cold storage access.",
+      },
+      {
+        questionId: "ops-002",
+        answer: "Yes",
+        notes: "Geographically distributed across 5 continents.",
+      },
+      {
+        questionId: "ops-003",
+        answer: "Hardware security module updates require board approval and dual control.",
+      },
     ],
   },
   // VerifyChain Solutions - Completed
@@ -1112,18 +1301,35 @@ const questionnaireTemplates: QuestionnaireTemplate[] = [
     questions: [...privacyQuestions, ...securityQuestions],
     responses: [
       { questionId: "priv-001", answer: "Yes" },
-      { questionId: "priv-002", answer: "Identity documents retained for 5 years per AML requirements." },
-      { questionId: "priv-003", answer: "Yes", notes: "Processing in US, EU, Singapore. Appropriate safeguards in place." },
+      {
+        questionId: "priv-002",
+        answer: "Identity documents retained for 5 years per AML requirements.",
+      },
+      {
+        questionId: "priv-003",
+        answer: "Yes",
+        notes: "Processing in US, EU, Singapore. Appropriate safeguards in place.",
+      },
       { questionId: "priv-004", answer: "Automated DSAR portal with 30-day response guarantee." },
-      { questionId: "priv-005", answer: "Yes", notes: "2 sub-processors for document OCR and liveness detection." },
+      {
+        questionId: "priv-005",
+        answer: "Yes",
+        notes: "2 sub-processors for document OCR and liveness detection.",
+      },
       { questionId: "sec-001", answer: "Yes" },
       { questionId: "sec-002", answer: "Yes", notes: "Also ISO 27701 certified." },
-      { questionId: "sec-003", answer: "AES-256 with hardware security modules for biometric templates." },
+      {
+        questionId: "sec-003",
+        answer: "AES-256 with hardware security modules for biometric templates.",
+      },
       { questionId: "sec-004", answer: "TLS 1.3 with certificate transparency monitoring." },
       { questionId: "sec-005", answer: "Yes" },
       { questionId: "sec-006", answer: "1 hour for security incidents." },
       { questionId: "sec-007", answer: "Yes" },
-      { questionId: "sec-008", answer: "Strict need-to-know access, background checks required for all staff." },
+      {
+        questionId: "sec-008",
+        answer: "Strict need-to-know access, background checks required for all staff.",
+      },
     ],
   },
   // NexusCore Data - Completed
@@ -1135,12 +1341,29 @@ const questionnaireTemplates: QuestionnaireTemplate[] = [
     responses: [
       { questionId: "sec-001", answer: "Yes", notes: "SOC 2 Type II for all facilities." },
       { questionId: "sec-002", answer: "Yes", notes: "ISO 27001 certified since 2018." },
-      { questionId: "sec-003", answer: "Customer responsibility - we provide encrypted storage options." },
-      { questionId: "sec-004", answer: "Private network interconnects available, TLS 1.3 for public traffic." },
-      { questionId: "sec-005", answer: "Yes", notes: "Physical and network penetration testing annually." },
+      {
+        questionId: "sec-003",
+        answer: "Customer responsibility - we provide encrypted storage options.",
+      },
+      {
+        questionId: "sec-004",
+        answer: "Private network interconnects available, TLS 1.3 for public traffic.",
+      },
+      {
+        questionId: "sec-005",
+        answer: "Yes",
+        notes: "Physical and network penetration testing annually.",
+      },
       { questionId: "sec-006", answer: "24/7 NOC with 15-minute response for facility incidents." },
-      { questionId: "sec-007", answer: "Yes", notes: "N+1 redundancy for all critical systems. Generator backup for 72+ hours." },
-      { questionId: "sec-008", answer: "Biometric access control, man-trap entry, 24/7 CCTV with 90-day retention." },
+      {
+        questionId: "sec-007",
+        answer: "Yes",
+        notes: "N+1 redundancy for all critical systems. Generator backup for 72+ hours.",
+      },
+      {
+        questionId: "sec-008",
+        answer: "Biometric access control, man-trap entry, 24/7 CCTV with 90-day retention.",
+      },
     ],
   },
   // BlockAudit - Completed
@@ -1148,10 +1371,21 @@ const questionnaireTemplates: QuestionnaireTemplate[] = [
     vendorIndex: 14,
     templateName: "Audit Firm Due Diligence",
     status: "completed",
-    questions: [...privacyQuestions, { id: "sec-001", question: "Do you maintain SOC 2 Type II certification?", category: "Security", required: true }],
+    questions: [
+      ...privacyQuestions,
+      {
+        id: "sec-001",
+        question: "Do you maintain SOC 2 Type II certification?",
+        category: "Security",
+        required: true,
+      },
+    ],
     responses: [
       { questionId: "priv-001", answer: "Yes", notes: "Standard professional services DPA." },
-      { questionId: "priv-002", answer: "Working papers retained per professional standards (7 years)." },
+      {
+        questionId: "priv-002",
+        answer: "Working papers retained per professional standards (7 years).",
+      },
       { questionId: "priv-003", answer: "No", notes: "All work performed by local EU team." },
       { questionId: "priv-004", answer: "Handled through firm's legal department." },
       { questionId: "priv-005", answer: "No sub-processors for client engagements." },
@@ -1174,10 +1408,24 @@ const questionnaireTemplates: QuestionnaireTemplate[] = [
     questions: privacyQuestions,
     responses: [
       { questionId: "priv-001", answer: "Yes" },
-      { questionId: "priv-002", answer: "Marketing data retained for 24 months, email lists until unsubscribe." },
-      { questionId: "priv-003", answer: "Yes", notes: "Email delivery through US-based infrastructure. SCCs in place." },
-      { questionId: "priv-004", answer: "One-click unsubscribe in all emails, data deletion within 30 days on request." },
-      { questionId: "priv-005", answer: "Yes", notes: "3 sub-processors for email delivery, analytics, and A/B testing." },
+      {
+        questionId: "priv-002",
+        answer: "Marketing data retained for 24 months, email lists until unsubscribe.",
+      },
+      {
+        questionId: "priv-003",
+        answer: "Yes",
+        notes: "Email delivery through US-based infrastructure. SCCs in place.",
+      },
+      {
+        questionId: "priv-004",
+        answer: "One-click unsubscribe in all emails, data deletion within 30 days on request.",
+      },
+      {
+        questionId: "priv-005",
+        answer: "Yes",
+        notes: "3 sub-processors for email delivery, analytics, and A/B testing.",
+      },
     ],
   },
   // SecureTrans - In progress
@@ -1187,7 +1435,11 @@ const questionnaireTemplates: QuestionnaireTemplate[] = [
     status: "in_progress",
     questions: allQuestions,
     responses: [
-      { questionId: "sec-001", answer: "Expired", notes: "Renewal in progress, expected within 30 days." },
+      {
+        questionId: "sec-001",
+        answer: "Expired",
+        notes: "Renewal in progress, expected within 30 days.",
+      },
       { questionId: "sec-002", answer: "Yes", notes: "ISO 27001 valid." },
     ],
   },
@@ -1200,12 +1452,21 @@ const questionnaireTemplates: QuestionnaireTemplate[] = [
     responses: [
       { questionId: "sec-001", answer: "Yes" },
       { questionId: "sec-002", answer: "In progress", notes: "Expected Q1 2026." },
-      { questionId: "sec-003", answer: "AES-256 with MPC key shards distributed across 3 secure facilities." },
-      { questionId: "sec-004", answer: "TLS 1.3 with additional signing layer for transaction requests." },
+      {
+        questionId: "sec-003",
+        answer: "AES-256 with MPC key shards distributed across 3 secure facilities.",
+      },
+      {
+        questionId: "sec-004",
+        answer: "TLS 1.3 with additional signing layer for transaction requests.",
+      },
       { questionId: "sec-005", answer: "Yes" },
       { questionId: "sec-006", answer: "30 minutes for custody-related incidents." },
       { questionId: "sec-007", answer: "Yes" },
-      { questionId: "sec-008", answer: "Multi-approval workflow with hardware tokens required for privileged actions." },
+      {
+        questionId: "sec-008",
+        answer: "Multi-approval workflow with hardware tokens required for privileged actions.",
+      },
     ],
   },
 ];
@@ -1216,7 +1477,7 @@ const questionnaireTemplates: QuestionnaireTemplate[] = [
 
 export async function seedVendorRiskData() {
   logger.info("🏢 Seeding vendor risk management data...");
-  
+
   try {
     const vendorIdMap = new Map<number, string>();
     let insertedVendorsCount = 0;
@@ -1226,29 +1487,41 @@ export async function seedVendorRiskData() {
     for (let i = 0; i < sampleVendors.length; i++) {
       const vendorData = {
         ...sampleVendors[i],
-        orgProfileId: HALOGATE_ORG_ID
+        orgProfileId: HALOGATE_ORG_ID,
       };
-      
-      const [existing] = await db.select().from(thirdPartyVendors)
-        .where(and(
-          eq(thirdPartyVendors.vendorName, vendorData.vendorName),
-          eq(thirdPartyVendors.orgProfileId, HALOGATE_ORG_ID)
-        ))
+
+      const [existing] = await db
+        .select()
+        .from(thirdPartyVendors)
+        .where(
+          and(
+            eq(thirdPartyVendors.vendorName, vendorData.vendorName),
+            eq(thirdPartyVendors.orgProfileId, HALOGATE_ORG_ID),
+          ),
+        )
         .limit(1);
-      
+
       let vendorId: string;
       if (existing) {
-        await db.update(thirdPartyVendors).set(vendorData).where(eq(thirdPartyVendors.id, existing.id));
+        await db
+          .update(thirdPartyVendors)
+          .set(vendorData)
+          .where(eq(thirdPartyVendors.id, existing.id));
         vendorId = existing.id;
         updatedVendorsCount++;
       } else {
-        const [inserted] = await db.insert(thirdPartyVendors).values(vendorData).returning({ id: thirdPartyVendors.id });
+        const [inserted] = await db
+          .insert(thirdPartyVendors)
+          .values(vendorData)
+          .returning({ id: thirdPartyVendors.id });
         vendorId = inserted.id;
         insertedVendorsCount++;
       }
       vendorIdMap.set(i, vendorId);
     }
-    logger.info(`   ✅ Synced ${sampleVendors.length} vendors (${insertedVendorsCount} inserted, ${updatedVendorsCount} updated)`);
+    logger.info(
+      `   ✅ Synced ${sampleVendors.length} vendors (${insertedVendorsCount} inserted, ${updatedVendorsCount} updated)`,
+    );
 
     // Step 2: Sync Assessments
     let insertedAssessmentsCount = 0;
@@ -1256,8 +1529,15 @@ export async function seedVendorRiskData() {
       const vendorId = vendorIdMap.get(template.vendorIndex);
       if (!vendorId) continue;
 
-      const [existing] = await db.select().from(vendorAssessments)
-        .where(and(eq(vendorAssessments.vendorId, vendorId), eq(vendorAssessments.assessmentType, template.assessmentType)))
+      const [existing] = await db
+        .select()
+        .from(vendorAssessments)
+        .where(
+          and(
+            eq(vendorAssessments.vendorId, vendorId),
+            eq(vendorAssessments.assessmentType, template.assessmentType),
+          ),
+        )
         .limit(1);
 
       if (!existing) {
@@ -1284,8 +1564,15 @@ export async function seedVendorRiskData() {
       const vendorId = vendorIdMap.get(template.vendorIndex);
       if (!vendorId) continue;
 
-      const [existing] = await db.select().from(vendorQuestionnaires)
-        .where(and(eq(vendorQuestionnaires.vendorId, vendorId), eq(vendorQuestionnaires.templateName, template.templateName)))
+      const [existing] = await db
+        .select()
+        .from(vendorQuestionnaires)
+        .where(
+          and(
+            eq(vendorQuestionnaires.vendorId, vendorId),
+            eq(vendorQuestionnaires.templateName, template.templateName),
+          ),
+        )
         .limit(1);
 
       if (!existing) {
@@ -1296,7 +1583,10 @@ export async function seedVendorRiskData() {
           questions: template.questions,
           responses: template.responses,
           sentDate: subDays(now, Math.floor(Math.random() * 60) + 30),
-          completedDate: template.status === "completed" ? subDays(now, Math.floor(Math.random() * 30)) : undefined,
+          completedDate:
+            template.status === "completed"
+              ? subDays(now, Math.floor(Math.random() * 30))
+              : undefined,
         });
         insertedQuestionnairesCount++;
       }
@@ -1304,7 +1594,6 @@ export async function seedVendorRiskData() {
     logger.info(`   ✅ Inserted ${insertedQuestionnairesCount} new questionnaires`);
 
     logger.info("\n✅ Vendor risk management seed completed successfully!");
-
   } catch (error) {
     logger.error("❌ Error seeding vendor risk data:", error);
     throw error;

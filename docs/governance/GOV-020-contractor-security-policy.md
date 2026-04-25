@@ -1,15 +1,15 @@
 # Contractor Security Management Policy
 
-| Field | Detail |
-|---|---|
-| **Document ID** | GOV-020 |
-| **Version** | 1.0 |
-| **Classification** | Internal |
-| **Effective Date** | March 10, 2026 |
-| **Next Review Date** | March 10, 2027 |
-| **Author** | CEO / Founder |
-| **Approver** | CEO / Founder |
-| **Owner** | CEO / Founder |
+| Field                         | Detail                                    |
+| ----------------------------- | ----------------------------------------- |
+| **Document ID**               | GOV-020                                   |
+| **Version**                   | 1.0                                       |
+| **Classification**            | Internal                                  |
+| **Effective Date**            | March 10, 2026                            |
+| **Next Review Date**          | March 10, 2027                            |
+| **Author**                    | CEO / Founder                             |
+| **Approver**                  | CEO / Founder                             |
+| **Owner**                     | CEO / Founder                             |
 | **ISO 27001:2022 References** | EXT-6.11 (Contractor security management) |
 
 ---
@@ -49,26 +49,26 @@ This policy applies to all non-employee personnel who:
 
 ## 3. Contractor Categories
 
-| Category | Description | Examples | Typical Access Level |
-|---|---|---|---|
-| **Consultants** | Individuals or firms providing expert advice or project-based services | Security consultants, compliance advisors, legal counsel, business strategy advisors | Varies: may include access to sensitive strategic, compliance, or security information |
-| **Freelancers** | Individual contractors providing specialized technical or creative services | Software developers, designers, technical writers, data analysts | Typically includes access to source code, development environments, and potentially staging data |
-| **Managed Service Providers (MSPs)** | Organizations providing ongoing managed services | Cloud infrastructure management, security monitoring, IT support | May include privileged access to infrastructure, monitoring systems, and administrative tools |
-| **Auditors** | External auditors and assessors | ISO 27001 auditors, SOC 2 assessors, penetration testers | Temporary access to compliance evidence, security configurations, and audit logs |
+| Category                             | Description                                                                 | Examples                                                                             | Typical Access Level                                                                             |
+| ------------------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| **Consultants**                      | Individuals or firms providing expert advice or project-based services      | Security consultants, compliance advisors, legal counsel, business strategy advisors | Varies: may include access to sensitive strategic, compliance, or security information           |
+| **Freelancers**                      | Individual contractors providing specialized technical or creative services | Software developers, designers, technical writers, data analysts                     | Typically includes access to source code, development environments, and potentially staging data |
+| **Managed Service Providers (MSPs)** | Organizations providing ongoing managed services                            | Cloud infrastructure management, security monitoring, IT support                     | May include privileged access to infrastructure, monitoring systems, and administrative tools    |
+| **Auditors**                         | External auditors and assessors                                             | ISO 27001 auditors, SOC 2 assessors, penetration testers                             | Temporary access to compliance evidence, security configurations, and audit logs                 |
 
 ## 4. Pre-Engagement Requirements
 
 ### 4.1 Mandatory Pre-Engagement Checklist
 
-| # | Requirement | Applies To | Owner | Status |
-|---|---|---|---|---|
-| PE-1 | Mutual NDA executed (GOV-016) | All contractors | CEO / Founder | [ ] Complete |
-| PE-2 | Background screening completed at appropriate level (GOV-014) | Contractors with data access (Elevated) or admin access (Enhanced) | CEO / Founder | [ ] Complete |
-| PE-3 | Security requirements included in engagement contract (see Section 4.2) | All contractors | CEO / Founder | [ ] Complete |
-| PE-4 | Contractor's own security practices assessed (see Section 4.3) | MSPs and contractors with privileged access | CEO / Founder | [ ] Complete |
-| PE-5 | Data Processing Agreement (DPA) executed (if contractor will process personal data) | Contractors processing personal data | CEO / Founder | [ ] Complete |
-| PE-6 | Insurance verification (professional liability, cyber liability) | MSPs and contractors with significant data access | CEO / Founder | [ ] Complete |
-| PE-7 | Access requirements defined (principle of least privilege) | All contractors | CEO / Founder | [ ] Complete |
+| #    | Requirement                                                                         | Applies To                                                         | Owner         | Status       |
+| ---- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------- | ------------ |
+| PE-1 | Mutual NDA executed (GOV-016)                                                       | All contractors                                                    | CEO / Founder | [ ] Complete |
+| PE-2 | Background screening completed at appropriate level (GOV-014)                       | Contractors with data access (Elevated) or admin access (Enhanced) | CEO / Founder | [ ] Complete |
+| PE-3 | Security requirements included in engagement contract (see Section 4.2)             | All contractors                                                    | CEO / Founder | [ ] Complete |
+| PE-4 | Contractor's own security practices assessed (see Section 4.3)                      | MSPs and contractors with privileged access                        | CEO / Founder | [ ] Complete |
+| PE-5 | Data Processing Agreement (DPA) executed (if contractor will process personal data) | Contractors processing personal data                               | CEO / Founder | [ ] Complete |
+| PE-6 | Insurance verification (professional liability, cyber liability)                    | MSPs and contractors with significant data access                  | CEO / Founder | [ ] Complete |
+| PE-7 | Access requirements defined (principle of least privilege)                          | All contractors                                                    | CEO / Founder | [ ] Complete |
 
 **Gate:** No contractor may be granted access to any Halogate system until items PE-1 and PE-3 are completed. For contractors with data access, PE-2 must also be completed.
 
@@ -90,14 +90,14 @@ All contractor engagement contracts must include the following security provisio
 
 For managed service providers and contractors with privileged access:
 
-| Assessment Area | Minimum Requirement |
-|---|---|
-| Security certifications | SOC 2 Type II or ISO 27001 certification (or equivalent) |
-| Employee screening | Evidence of background screening for personnel who will work on Halogate engagement |
-| Incident response | Documented incident response capability |
-| Data protection | GDPR compliance (if handling personal data of EU residents) |
-| Technical controls | Encrypted communications, MFA, endpoint protection |
-| Insurance | Professional liability and cyber liability insurance |
+| Assessment Area         | Minimum Requirement                                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------- |
+| Security certifications | SOC 2 Type II or ISO 27001 certification (or equivalent)                            |
+| Employee screening      | Evidence of background screening for personnel who will work on Halogate engagement |
+| Incident response       | Documented incident response capability                                             |
+| Data protection         | GDPR compliance (if handling personal data of EU residents)                         |
+| Technical controls      | Encrypted communications, MFA, endpoint protection                                  |
+| Insurance               | Professional liability and cyber liability insurance                                |
 
 For individual freelancers and consultants, a simplified self-assessment questionnaire may be used.
 
@@ -105,22 +105,22 @@ For individual freelancers and consultants, a simplified self-assessment questio
 
 ### 5.1 Access Management
 
-| Principle | Implementation |
-|---|---|
-| **Least Privilege** | Contractors receive only the minimum access necessary for their specific tasks. Access is scoped to specific systems, repositories, environments, and data sets. |
-| **Time-Limited Access** | All contractor access has an explicit expiration date aligned with the engagement end date. Access is automatically revoked on expiration unless explicitly renewed. |
-| **Separate Accounts** | Contractors use individually assigned accounts (never shared or generic accounts). Contractor accounts are clearly identifiable as contractor accounts in IAM systems. |
-| **No Production Data by Default** | Contractors use staging or anonymized data unless production access is explicitly justified and approved by the CEO / Founder. |
-| **No Admin Access by Default** | Administrative or privileged access requires explicit approval and enhanced monitoring. |
+| Principle                         | Implementation                                                                                                                                                         |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Least Privilege**               | Contractors receive only the minimum access necessary for their specific tasks. Access is scoped to specific systems, repositories, environments, and data sets.       |
+| **Time-Limited Access**           | All contractor access has an explicit expiration date aligned with the engagement end date. Access is automatically revoked on expiration unless explicitly renewed.   |
+| **Separate Accounts**             | Contractors use individually assigned accounts (never shared or generic accounts). Contractor accounts are clearly identifiable as contractor accounts in IAM systems. |
+| **No Production Data by Default** | Contractors use staging or anonymized data unless production access is explicitly justified and approved by the CEO / Founder.                                         |
+| **No Admin Access by Default**    | Administrative or privileged access requires explicit approval and enhanced monitoring.                                                                                |
 
 ### 5.2 Monitoring
 
-| Control | Frequency |
-|---|---|
-| Access log review for contractor accounts | Weekly |
-| Verification that contractor access scope remains appropriate | Monthly |
-| Review of contractor activity in production systems (if applicable) | Weekly |
-| Verification of contractor device security posture (if using MDM) | Monthly |
+| Control                                                             | Frequency |
+| ------------------------------------------------------------------- | --------- |
+| Access log review for contractor accounts                           | Weekly    |
+| Verification that contractor access scope remains appropriate       | Monthly   |
+| Review of contractor activity in production systems (if applicable) | Weekly    |
+| Verification of contractor device security posture (if using MDM)   | Monthly   |
 
 ### 5.3 Ongoing Obligations
 
@@ -134,27 +134,27 @@ For individual freelancers and consultants, a simplified self-assessment questio
 
 Access and engagement terms are reviewed at the following intervals:
 
-| Review Type | Frequency | Owner |
-|---|---|---|
-| Access appropriateness review | Quarterly | CEO / Founder |
+| Review Type                   | Frequency                | Owner         |
+| ----------------------------- | ------------------------ | ------------- |
+| Access appropriateness review | Quarterly                | CEO / Founder |
 | Engagement renewal assessment | At each contract renewal | CEO / Founder |
-| Security performance review | Quarterly | CEO / Founder |
-| NDA and DPA currency check | Annually | CEO / Founder |
+| Security performance review   | Quarterly                | CEO / Founder |
+| NDA and DPA currency check    | Annually                 | CEO / Founder |
 
 ## 6. Post-Engagement
 
 ### 6.1 Post-Engagement Checklist
 
-| # | Action | Owner | Timeline | Status |
-|---|---|---|---|---|
-| PO-1 | Revoke all system access (follows GOV-019 Immediate Actions) | CEO / Founder | Within 4 hours of engagement end | [ ] Complete |
-| PO-2 | Collect or confirm destruction of all Company assets and data | CEO / Founder | Day of departure | [ ] Complete |
-| PO-3 | Rotate any shared credentials or API keys the contractor had knowledge of | CEO / Founder | Within 24 hours | [ ] Complete |
-| PO-4 | Obtain written confirmation of data deletion from contractor's systems | CEO / Founder | Within 15 business days | [ ] Complete |
-| PO-5 | Remove contractor from communication channels and distribution lists | CEO / Founder | Day of departure | [ ] Complete |
-| PO-6 | Conduct post-engagement access audit | CEO / Founder | Within 5 business days | [ ] Complete |
-| PO-7 | Document engagement evaluation (performance, security compliance) | CEO / Founder | Within 10 business days | [ ] Complete |
-| PO-8 | Send NDA obligations reminder | CEO / Founder | Day of departure | [ ] Complete |
+| #    | Action                                                                    | Owner         | Timeline                         | Status       |
+| ---- | ------------------------------------------------------------------------- | ------------- | -------------------------------- | ------------ |
+| PO-1 | Revoke all system access (follows GOV-019 Immediate Actions)              | CEO / Founder | Within 4 hours of engagement end | [ ] Complete |
+| PO-2 | Collect or confirm destruction of all Company assets and data             | CEO / Founder | Day of departure                 | [ ] Complete |
+| PO-3 | Rotate any shared credentials or API keys the contractor had knowledge of | CEO / Founder | Within 24 hours                  | [ ] Complete |
+| PO-4 | Obtain written confirmation of data deletion from contractor's systems    | CEO / Founder | Within 15 business days          | [ ] Complete |
+| PO-5 | Remove contractor from communication channels and distribution lists      | CEO / Founder | Day of departure                 | [ ] Complete |
+| PO-6 | Conduct post-engagement access audit                                      | CEO / Founder | Within 5 business days           | [ ] Complete |
+| PO-7 | Document engagement evaluation (performance, security compliance)         | CEO / Founder | Within 10 business days          | [ ] Complete |
+| PO-8 | Send NDA obligations reminder                                             | CEO / Founder | Day of departure                 | [ ] Complete |
 
 ### 6.2 Data Deletion
 
@@ -164,24 +164,24 @@ Access and engagement terms are reviewed at the following intervals:
 
 ## 7. Contractor vs. Employee Security Requirements
 
-| Security Requirement | Employee | Contractor |
-|---|---|---|
-| Background screening | Required (per GOV-014) | Required for data/admin access roles; organizational attestation accepted for MSPs |
-| NDA | Signed as part of onboarding | Signed before any system access |
-| Security awareness training | Full program | Role-relevant modules |
-| MFA | Required on all accounts | Required on all accounts |
-| Endpoint protection | Company-managed device required | Required on contractor device (verified) |
-| Disk encryption | Enforced via MDM | Required and verified |
-| Access duration | Indefinite (until termination) | Time-limited with explicit expiration |
-| Access scope | Role-based (RBAC) | Task-based (minimum necessary) |
-| Production data access | Role-dependent | Restricted; requires explicit approval |
-| Administrative access | Role-dependent | Exceptional; requires enhanced monitoring |
-| Monitoring intensity | Standard | Enhanced for privileged access |
-| Incident reporting | Required (immediate) | Required (immediate) |
-| Post-termination NDA | 3 years (perpetual for trade secrets) | 3 years (perpetual for trade secrets) |
-| Disciplinary process | Progressive discipline (GOV-017) | Contract termination |
-| Access review frequency | Quarterly | Quarterly |
-| Security briefing | Full onboarding (GOV-018) | Abbreviated security briefing |
+| Security Requirement        | Employee                              | Contractor                                                                         |
+| --------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------- |
+| Background screening        | Required (per GOV-014)                | Required for data/admin access roles; organizational attestation accepted for MSPs |
+| NDA                         | Signed as part of onboarding          | Signed before any system access                                                    |
+| Security awareness training | Full program                          | Role-relevant modules                                                              |
+| MFA                         | Required on all accounts              | Required on all accounts                                                           |
+| Endpoint protection         | Company-managed device required       | Required on contractor device (verified)                                           |
+| Disk encryption             | Enforced via MDM                      | Required and verified                                                              |
+| Access duration             | Indefinite (until termination)        | Time-limited with explicit expiration                                              |
+| Access scope                | Role-based (RBAC)                     | Task-based (minimum necessary)                                                     |
+| Production data access      | Role-dependent                        | Restricted; requires explicit approval                                             |
+| Administrative access       | Role-dependent                        | Exceptional; requires enhanced monitoring                                          |
+| Monitoring intensity        | Standard                              | Enhanced for privileged access                                                     |
+| Incident reporting          | Required (immediate)                  | Required (immediate)                                                               |
+| Post-termination NDA        | 3 years (perpetual for trade secrets) | 3 years (perpetual for trade secrets)                                              |
+| Disciplinary process        | Progressive discipline (GOV-017)      | Contract termination                                                               |
+| Access review frequency     | Quarterly                             | Quarterly                                                                          |
+| Security briefing           | Full onboarding (GOV-018)             | Abbreviated security briefing                                                      |
 
 ## 8. Third-Party Access Review Schedule
 
@@ -189,15 +189,15 @@ All third-party access is reviewed quarterly by the CEO / Founder (or designated
 
 ### 8.1 Quarterly Review Checklist
 
-| # | Review Item | Status |
-|---|---|---|
-| QR-1 | List all active contractors and third parties with system access | [ ] Complete |
-| QR-2 | Verify each contractor's engagement is still active and authorized | [ ] Complete |
-| QR-3 | Verify each contractor's access scope is still appropriate and follows least privilege | [ ] Complete |
-| QR-4 | Verify each contractor's NDA and DPA are current and valid | [ ] Complete |
-| QR-5 | Review access logs for any anomalous contractor activity | [ ] Complete |
+| #    | Review Item                                                                                      | Status       |
+| ---- | ------------------------------------------------------------------------------------------------ | ------------ |
+| QR-1 | List all active contractors and third parties with system access                                 | [ ] Complete |
+| QR-2 | Verify each contractor's engagement is still active and authorized                               | [ ] Complete |
+| QR-3 | Verify each contractor's access scope is still appropriate and follows least privilege           | [ ] Complete |
+| QR-4 | Verify each contractor's NDA and DPA are current and valid                                       | [ ] Complete |
+| QR-5 | Review access logs for any anomalous contractor activity                                         | [ ] Complete |
 | QR-6 | Revoke access for any contractors whose engagement has ended or whose access is no longer needed | [ ] Complete |
-| QR-7 | Update the contractor register with review results | [ ] Complete |
+| QR-7 | Update the contractor register with review results                                               | [ ] Complete |
 
 ### 8.2 Contractor Register
 
@@ -262,23 +262,23 @@ Halogate reserves the right to:
 
 ## 11. Related Documents
 
-| Document | Reference |
-|---|---|
-| Background Screening Policy | GOV-014 |
-| Employment Security Terms Template | GOV-015 |
-| Confidentiality & NDA Agreement | GOV-016 |
-| Disciplinary Process for Security Violations | GOV-017 |
-| Security Onboarding Checklist & Process | GOV-018 |
-| Security Exit/Offboarding Process | GOV-019 |
-| Insider Threat Program | GOV-021 |
+| Document                                     | Reference |
+| -------------------------------------------- | --------- |
+| Background Screening Policy                  | GOV-014   |
+| Employment Security Terms Template           | GOV-015   |
+| Confidentiality & NDA Agreement              | GOV-016   |
+| Disciplinary Process for Security Violations | GOV-017   |
+| Security Onboarding Checklist & Process      | GOV-018   |
+| Security Exit/Offboarding Process            | GOV-019   |
+| Insider Threat Program                       | GOV-021   |
 
 ---
 
 ## 12. Document Approval
 
-| Role | Name | Signature | Date |
-|---|---|---|---|
-| **Author** | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
+| Role         | Name          | Signature         | Date           |
+| ------------ | ------------- | ----------------- | -------------- |
+| **Author**   | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
 | **Approver** | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
 
 By signing above, the approver confirms that this policy has been reviewed and is approved for implementation across all Halogate contractor engagements.
@@ -287,6 +287,6 @@ By signing above, the approver confirms that this policy has been reviewed and i
 
 ## 13. Version History
 
-| Version | Date | Author | Changes |
-|---|---|---|---|
-| 1.0 | March 10, 2026 | CEO / Founder | Initial policy creation |
+| Version | Date           | Author        | Changes                 |
+| ------- | -------------- | ------------- | ----------------------- |
+| 1.0     | March 10, 2026 | CEO / Founder | Initial policy creation |

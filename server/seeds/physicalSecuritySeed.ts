@@ -4,12 +4,15 @@ import { eq } from "drizzle-orm";
 import { logger } from "../logger";
 
 export async function seedPhysicalSecurityData(orgProfileId: string): Promise<void> {
-  const existingControls = await db.select({ id: physicalSecurityControls.id })
+  const existingControls = await db
+    .select({ id: physicalSecurityControls.id })
     .from(physicalSecurityControls)
     .where(eq(physicalSecurityControls.orgProfileId, orgProfileId));
 
   if (existingControls.length > 0) {
-    logger.info(`[PhysicalSecuritySeed] Data already exists for org ${orgProfileId} (${existingControls.length} controls). Skipping.`);
+    logger.info(
+      `[PhysicalSecuritySeed] Data already exists for org ${orgProfileId} (${existingControls.length} controls). Skipping.`,
+    );
     return;
   }
 
@@ -28,7 +31,8 @@ export async function seedPhysicalSecurityData(orgProfileId: string): Promise<vo
       isoControlMapping: "A.7.1",
       responsibilityModel: "provider",
       evidenceType: "certification",
-      evidenceDescription: "AWS data centers are secured with multi-layered physical security perimeters including fencing, security guards, video surveillance, and intrusion detection systems.",
+      evidenceDescription:
+        "AWS data centers are secured with multi-layered physical security perimeters including fencing, security guards, video surveillance, and intrusion detection systems.",
       certificationName: "AWS SOC 2 Type II",
       certificationValidUntil: oneYearFromNow,
       lastVerifiedAt: thirtyDaysAgo,
@@ -44,7 +48,8 @@ export async function seedPhysicalSecurityData(orgProfileId: string): Promise<vo
       isoControlMapping: "A.7.2",
       responsibilityModel: "provider",
       evidenceType: "certification",
-      evidenceDescription: "Physical entry to AWS data centers requires multi-factor authentication including biometric verification, badge access, and security personnel verification.",
+      evidenceDescription:
+        "Physical entry to AWS data centers requires multi-factor authentication including biometric verification, badge access, and security personnel verification.",
       certificationName: "ISO 27001",
       certificationValidUntil: oneYearFromNow,
       lastVerifiedAt: thirtyDaysAgo,
@@ -60,7 +65,8 @@ export async function seedPhysicalSecurityData(orgProfileId: string): Promise<vo
       isoControlMapping: "A.7.3",
       responsibilityModel: "provider",
       evidenceType: "certification",
-      evidenceDescription: "AWS maintains strict physical security for offices, rooms, and facilities where information processing occurs, validated through SOC 2 Type II audits.",
+      evidenceDescription:
+        "AWS maintains strict physical security for offices, rooms, and facilities where information processing occurs, validated through SOC 2 Type II audits.",
       certificationName: "AWS SOC 2 Type II",
       certificationValidUntil: oneYearFromNow,
       lastVerifiedAt: thirtyDaysAgo,
@@ -76,13 +82,15 @@ export async function seedPhysicalSecurityData(orgProfileId: string): Promise<vo
       isoControlMapping: "A.7.4",
       responsibilityModel: "provider",
       evidenceType: "certification",
-      evidenceDescription: "AWS data centers employ 24/7 CCTV monitoring, electronic intrusion detection, and round-the-clock security operations center (SOC) monitoring.",
+      evidenceDescription:
+        "AWS data centers employ 24/7 CCTV monitoring, electronic intrusion detection, and round-the-clock security operations center (SOC) monitoring.",
       certificationName: "SOC 3",
       certificationValidUntil: oneYearFromNow,
       lastVerifiedAt: thirtyDaysAgo,
       verificationMethod: "SOC 3 Public Report",
       status: "verified",
-      notes: "Footage retained per AWS retention policy. Incident alerts trigger immediate response.",
+      notes:
+        "Footage retained per AWS retention policy. Incident alerts trigger immediate response.",
     },
     {
       orgProfileId,
@@ -92,7 +100,8 @@ export async function seedPhysicalSecurityData(orgProfileId: string): Promise<vo
       isoControlMapping: "A.7.5",
       responsibilityModel: "provider",
       evidenceType: "certification",
-      evidenceDescription: "AWS data centers include fire suppression systems, flood detection, seismic protection (where applicable), and climate control systems to protect against physical and environmental threats.",
+      evidenceDescription:
+        "AWS data centers include fire suppression systems, flood detection, seismic protection (where applicable), and climate control systems to protect against physical and environmental threats.",
       certificationName: "AWS SOC 2 Type II",
       certificationValidUntil: oneYearFromNow,
       lastVerifiedAt: thirtyDaysAgo,
@@ -108,7 +117,8 @@ export async function seedPhysicalSecurityData(orgProfileId: string): Promise<vo
       isoControlMapping: "A.7.6",
       responsibilityModel: "provider",
       evidenceType: "policy",
-      evidenceDescription: "AWS enforces strict clean room access policies for secure areas within data centers. Personnel must follow documented procedures for working in secure zones.",
+      evidenceDescription:
+        "AWS enforces strict clean room access policies for secure areas within data centers. Personnel must follow documented procedures for working in secure zones.",
       certificationName: "ISO 27001",
       certificationValidUntil: oneYearFromNow,
       lastVerifiedAt: thirtyDaysAgo,
@@ -124,13 +134,15 @@ export async function seedPhysicalSecurityData(orgProfileId: string): Promise<vo
       isoControlMapping: "A.7.7",
       responsibilityModel: "customer",
       evidenceType: "policy",
-      evidenceDescription: "Customer responsibility to implement clear desk and clear screen policies for their own offices and workspaces. Halogate enforces screen lock policies and clean desk guidelines for all staff.",
+      evidenceDescription:
+        "Customer responsibility to implement clear desk and clear screen policies for their own offices and workspaces. Halogate enforces screen lock policies and clean desk guidelines for all staff.",
       certificationName: null,
       certificationValidUntil: null,
       lastVerifiedAt: thirtyDaysAgo,
       verificationMethod: "Internal Policy Audit",
       status: "verified",
-      notes: "Halogate internal policy requires automatic screen lock after 5 minutes of inactivity.",
+      notes:
+        "Halogate internal policy requires automatic screen lock after 5 minutes of inactivity.",
     },
     {
       orgProfileId,
@@ -140,7 +152,8 @@ export async function seedPhysicalSecurityData(orgProfileId: string): Promise<vo
       isoControlMapping: "A.7.8",
       responsibilityModel: "provider",
       evidenceType: "certification",
-      evidenceDescription: "AWS equipment is sited in purpose-built, climate-controlled environments with rack-level physical security including locked cabinets and access logging.",
+      evidenceDescription:
+        "AWS equipment is sited in purpose-built, climate-controlled environments with rack-level physical security including locked cabinets and access logging.",
       certificationName: "AWS SOC 2 Type II",
       certificationValidUntil: oneYearFromNow,
       lastVerifiedAt: thirtyDaysAgo,
@@ -156,7 +169,8 @@ export async function seedPhysicalSecurityData(orgProfileId: string): Promise<vo
       isoControlMapping: "A.7.9",
       responsibilityModel: "shared",
       evidenceType: "architecture",
-      evidenceDescription: "AWS provides multi-region and multi-AZ deployment capabilities. Customer is responsible for configuring cross-region replication and failover for off-premises asset protection.",
+      evidenceDescription:
+        "AWS provides multi-region and multi-AZ deployment capabilities. Customer is responsible for configuring cross-region replication and failover for off-premises asset protection.",
       certificationName: "AWS SOC 2 Type II",
       certificationValidUntil: oneYearFromNow,
       lastVerifiedAt: thirtyDaysAgo,
@@ -172,7 +186,8 @@ export async function seedPhysicalSecurityData(orgProfileId: string): Promise<vo
       isoControlMapping: "A.7.10",
       responsibilityModel: "provider",
       evidenceType: "certification",
-      evidenceDescription: "AWS uses NIST 800-88 compliant media sanitization procedures. Storage media is decommissioned using techniques detailed in DoD 5220.22-M or degaussed and physically destroyed.",
+      evidenceDescription:
+        "AWS uses NIST 800-88 compliant media sanitization procedures. Storage media is decommissioned using techniques detailed in DoD 5220.22-M or degaussed and physically destroyed.",
       certificationName: "ISO 27001",
       certificationValidUntil: oneYearFromNow,
       lastVerifiedAt: thirtyDaysAgo,
@@ -188,7 +203,8 @@ export async function seedPhysicalSecurityData(orgProfileId: string): Promise<vo
       isoControlMapping: "A.7.11",
       responsibilityModel: "provider",
       evidenceType: "certification",
-      evidenceDescription: "AWS data centers feature fully redundant power systems including UPS, generators, and multiple utility feeds. Cooling systems are N+1 redundant.",
+      evidenceDescription:
+        "AWS data centers feature fully redundant power systems including UPS, generators, and multiple utility feeds. Cooling systems are N+1 redundant.",
       certificationName: "SOC 3",
       certificationValidUntil: oneYearFromNow,
       lastVerifiedAt: thirtyDaysAgo,
@@ -204,7 +220,8 @@ export async function seedPhysicalSecurityData(orgProfileId: string): Promise<vo
       isoControlMapping: "A.7.12",
       responsibilityModel: "provider",
       evidenceType: "certification",
-      evidenceDescription: "AWS data center cabling infrastructure is secured, labeled, and managed according to industry best practices. Physical network access points are locked and monitored.",
+      evidenceDescription:
+        "AWS data center cabling infrastructure is secured, labeled, and managed according to industry best practices. Physical network access points are locked and monitored.",
       certificationName: "AWS SOC 2 Type II",
       certificationValidUntil: oneYearFromNow,
       lastVerifiedAt: thirtyDaysAgo,
@@ -220,7 +237,8 @@ export async function seedPhysicalSecurityData(orgProfileId: string): Promise<vo
       isoControlMapping: "A.7.13",
       responsibilityModel: "provider",
       evidenceType: "certification",
-      evidenceDescription: "AWS manages the complete hardware lifecycle including procurement, deployment, maintenance, and decommissioning. Preventive maintenance schedules are maintained for all critical infrastructure.",
+      evidenceDescription:
+        "AWS manages the complete hardware lifecycle including procurement, deployment, maintenance, and decommissioning. Preventive maintenance schedules are maintained for all critical infrastructure.",
       certificationName: "ISO 27001",
       certificationValidUntil: oneYearFromNow,
       lastVerifiedAt: thirtyDaysAgo,
@@ -236,7 +254,8 @@ export async function seedPhysicalSecurityData(orgProfileId: string): Promise<vo
       isoControlMapping: "A.7.14",
       responsibilityModel: "provider",
       evidenceType: "certification",
-      evidenceDescription: "AWS follows NIST 800-88 guidelines for secure disposal and re-use of equipment. All storage devices are cryptographically erased or physically destroyed before leaving AWS custody.",
+      evidenceDescription:
+        "AWS follows NIST 800-88 guidelines for secure disposal and re-use of equipment. All storage devices are cryptographically erased or physically destroyed before leaving AWS custody.",
       certificationName: "AWS SOC 2 Type II",
       certificationValidUntil: oneYearFromNow,
       lastVerifiedAt: thirtyDaysAgo,
@@ -249,12 +268,17 @@ export async function seedPhysicalSecurityData(orgProfileId: string): Promise<vo
   await db.insert(physicalSecurityControls).values(controlData);
   logger.info(`[PhysicalSecuritySeed] Inserted ${controlData.length} physical security controls.`);
 
-  logger.info(`[PhysicalSecuritySeed] Completed seeding physical security data for org ${orgProfileId}.`);
+  logger.info(
+    `[PhysicalSecuritySeed] Completed seeding physical security data for org ${orgProfileId}.`,
+  );
 }
 
 export async function seedPhysicalSecurity(): Promise<void> {
   try {
-    const existing = await db.select({ id: physicalSecurityControls.id }).from(physicalSecurityControls).limit(1);
+    const existing = await db
+      .select({ id: physicalSecurityControls.id })
+      .from(physicalSecurityControls)
+      .limit(1);
     if (existing.length > 0) {
       logger.info("[PhysicalSecuritySeed] Data already exists, skipping.");
       return;

@@ -28,11 +28,13 @@
 ### 1. Be Specific, Not Generic
 
 **❌ Bad:**
+
 ```
 Generate a policy about data privacy.
 ```
 
 **✅ Good:**
+
 ```
 Generate a GDPR-compliant data minimization policy for {{companyName}},
 a {{industry}} company. The policy must cite specific GDPR articles
@@ -46,11 +48,13 @@ responsible parties.
 ### 2. Provide Examples (Few-Shot Learning)
 
 **❌ Bad:**
+
 ```
 List the security controls needed.
 ```
 
 **✅ Good:**
+
 ```
 List the security controls needed. Format each control like this:
 
@@ -78,11 +82,13 @@ Now generate controls for: {{requirement}}
 ### 3. Constrain the Output
 
 **❌ Bad:**
+
 ```
 Assess this control implementation.
 ```
 
 **✅ Good:**
+
 ```
 Assess this control implementation and respond ONLY with valid JSON:
 
@@ -106,11 +112,13 @@ Do not include any text outside the JSON object.
 ### 4. Use Persona & Context
 
 **❌ Bad:**
+
 ```
 Write a compliance narrative.
 ```
 
 **✅ Good:**
+
 ```
 You are a SOC 2 auditor with 15 years of experience. Write a compliance
 narrative that would be acceptable in a formal audit report. Use
@@ -123,11 +131,13 @@ Avoid casual phrases like "pretty good" or "mostly compliant".
 ### 5. Be Conservative with Confidence
 
 **❌ Bad:**
+
 ```
 Rate the control implementation from 0-100.
 ```
 
 **✅ Good:**
+
 ```
 Rate the control implementation from 0-100. Be CONSERVATIVE.
 It's better to underestimate than to overestimate and fail an audit.
@@ -169,12 +179,14 @@ Every prompt template consists of:
 ```
 
 ### System Prompt
+
 - **Purpose:** Define AI's role, expertise level, and output constraints
 - **Length:** 50-200 words
 - **Tone:** Imperative, directive
 - **Content:** Persona, domain expertise, output requirements
 
 ### User Prompt Template
+
 - **Purpose:** Specific task instructions with variable placeholders
 - **Length:** 200-800 words
 - **Structure:** Context → Instructions → Output Format → Examples
@@ -187,16 +199,19 @@ Every prompt template consists of:
 ### Components of a Strong System Prompt
 
 1. **Persona/Role** (Required)
+
    ```
    You are a [specific role] with [X years] experience in [domain].
    ```
 
 2. **Domain Expertise** (Required)
+
    ```
    You specialize in [specific area], particularly [sub-specialties].
    ```
 
 3. **Output Constraints** (Required)
+
    ```
    Generate [specific output type] that is [quality requirements].
    ```
@@ -210,6 +225,7 @@ Every prompt template consists of:
 ### Examples by Use Case
 
 **Compliance Assessment:**
+
 ```
 You are a compliance auditor with 15+ years of experience in SOC 2,
 ISO 27001, and GDPR audits. You specialize in control assessments and
@@ -219,6 +235,7 @@ language. Prioritize accuracy over optimism.
 ```
 
 **Policy Generation:**
+
 ```
 You are a privacy compliance expert with 10+ years experience drafting
 audit-ready policies for Fortune 500 companies. Generate professional
@@ -229,6 +246,7 @@ submissions.
 ```
 
 **Technical Implementation:**
+
 ```
 You are a senior DevOps engineer with expertise in security controls
 and compliance automation. Provide step-by-step implementation guidance
@@ -240,23 +258,27 @@ is junior engineers who need detailed instructions.
 ### System Prompt Anti-Patterns
 
 **❌ Too vague:**
+
 ```
 You are helpful. Generate good content.
 ```
 
 **❌ Too long (>300 words):**
+
 ```
 You are an expert in compliance and also security and also privacy
 and also risk management and also... [goes on for 500 words]
 ```
 
 **❌ Conflicting instructions:**
+
 ```
 Be concise but also very detailed. Be conservative but also confident.
 Use technical jargon but also explain everything simply.
 ```
 
 **❌ No clear expertise:**
+
 ```
 You are an AI assistant that helps with various tasks.
 ```
@@ -270,6 +292,7 @@ You are an AI assistant that helps with various tasks.
 **C**ontext → **T**ask → **F**ormat → **O**utput
 
 #### 1. Context (2-4 sentences)
+
 Provide the minimum context needed to understand the task.
 
 ```
@@ -279,6 +302,7 @@ The control requires {{requirement}}. The organization operates in the
 ```
 
 #### 2. Task (1-3 paragraphs)
+
 State exactly what you want the AI to do.
 
 ```
@@ -289,6 +313,7 @@ Identify specific gaps where evidence is insufficient.
 ```
 
 #### 3. Format (detailed specification)
+
 Specify the exact output structure.
 
 ```
@@ -306,6 +331,7 @@ Provide your assessment as JSON:
 ```
 
 #### 4. Output Requirements (bullet list)
+
 List specific quality requirements.
 
 ```
@@ -320,17 +346,20 @@ CRITICAL REQUIREMENTS:
 ### Variable Placement
 
 **Early Context Variables:**
+
 ```
 Generate a policy for {{companyName}}, a {{industry}} company,
 to address {{regulation}} {{requirement}}.
 ```
 
 **Late Instruction Variables:**
+
 ```
 ...provide recommendations for {{specificArea}} focusing on {{priority}}.
 ```
 
 **Conditional Variables:**
+
 ```
 {{#if hasExistingPolicy}}
 Review and enhance the existing policy:
@@ -342,11 +371,11 @@ Create a new policy from scratch.
 
 ### Prompt Length Guidelines
 
-| Template Complexity | User Prompt Length | System Prompt Length |
-|---------------------|--------------------|-----------------------|
-| Simple (chat, Q&A) | 50-200 words | 30-80 words |
-| Moderate (generation) | 200-500 words | 80-150 words |
-| Complex (assessment) | 500-1000 words | 150-250 words |
+| Template Complexity   | User Prompt Length | System Prompt Length |
+| --------------------- | ------------------ | -------------------- |
+| Simple (chat, Q&A)    | 50-200 words       | 30-80 words          |
+| Moderate (generation) | 200-500 words      | 80-150 words         |
+| Complex (assessment)  | 500-1000 words     | 150-250 words        |
 
 **Warning:** Prompts >1000 words often contain redundancy. Edit ruthlessly.
 
@@ -357,12 +386,14 @@ Create a new policy from scratch.
 ### Naming Conventions
 
 **✅ Good Variable Names:**
+
 - `companyName` (camelCase)
 - `regulation` (clear, semantic)
 - `controlId` (unambiguous)
 - `requiredEvidence` (descriptive)
 
 **❌ Bad Variable Names:**
+
 - `var1`, `data`, `input` (meaningless)
 - `company_name` (snake_case - not our convention)
 - `theCompanyNameValue` (too verbose)
@@ -370,31 +401,34 @@ Create a new policy from scratch.
 ### Variable Types
 
 **1. Required Variables** (must be provided)
+
 ```typescript
 interface PolicySuggestionVariables {
-  companyName: string;        // Required
-  industry: string;           // Required
-  regulation: string;         // Required
-  requirement: string;        // Required
+  companyName: string; // Required
+  industry: string; // Required
+  regulation: string; // Required
+  requirement: string; // Required
 }
 ```
 
 **2. Optional Variables** (have defaults)
+
 ```typescript
 interface ControlGuidanceVariables {
-  controlId: string;          // Required
-  industry?: string;          // Optional, defaults to "general"
-  includeExamples?: boolean;  // Optional, defaults to true
+  controlId: string; // Required
+  industry?: string; // Optional, defaults to "general"
+  includeExamples?: boolean; // Optional, defaults to true
 }
 ```
 
 **3. Conditional Variables** (used with Handlebars)
+
 ```handlebars
 {{#if existingPolicy}}
-Enhance this existing policy:
-{{existingPolicy}}
+  Enhance this existing policy:
+  {{existingPolicy}}
 {{else}}
-Create a new policy addressing:
+  Create a new policy addressing:
 {{/if}}
 ```
 
@@ -423,12 +457,14 @@ Include in template description:
 ### JSON Output (Recommended for Structured Data)
 
 **Advantages:**
+
 - Easy to parse
 - Strongly typed
 - Validates against schema
 - Integrates with APIs
 
 **Template:**
+
 ```
 Respond ONLY with valid JSON matching this schema:
 
@@ -446,15 +482,18 @@ Do not include any text outside the JSON object. Do not use markdown code blocks
 ```
 
 **Validation:**
+
 ```typescript
 const schema = z.object({
   controlId: z.string(),
   status: z.enum(["implemented", "partial", "not_implemented"]),
   confidence: z.number().min(0).max(100),
-  findings: z.array(z.object({
-    type: z.enum(["strength", "weakness"]),
-    description: z.string(),
-  })),
+  findings: z.array(
+    z.object({
+      type: z.enum(["strength", "weakness"]),
+      description: z.string(),
+    }),
+  ),
 });
 
 const parsed = schema.parse(JSON.parse(response));
@@ -463,11 +502,13 @@ const parsed = schema.parse(JSON.parse(response));
 ### Markdown Output (Recommended for Human-Readable Content)
 
 **Advantages:**
+
 - Human-readable
 - Preserves formatting
 - Good for reports, policies, narratives
 
 **Template:**
+
 ```
 Generate a compliance narrative in markdown format with this structure:
 
@@ -515,16 +556,17 @@ Respond with JSON containing both structured data and narrative:
 
 Temperature controls randomness (0.0 = deterministic, 2.0 = very random)
 
-| Task Type | Recommended Temp | Rationale |
-|-----------|------------------|-----------|
-| Compliance assessment | 0.2 - 0.4 | Need consistency, objectivity |
-| Policy generation | 0.5 - 0.7 | Balance consistency with variety |
-| Creative suggestions | 0.7 - 0.9 | Encourage diverse ideas |
-| Risk analysis | 0.3 - 0.5 | Conservative, consistent |
-| Implementation guidance | 0.4 - 0.6 | Practical, some flexibility |
-| Chat/Q&A | 0.6 - 0.8 | Natural, conversational |
+| Task Type               | Recommended Temp | Rationale                        |
+| ----------------------- | ---------------- | -------------------------------- |
+| Compliance assessment   | 0.2 - 0.4        | Need consistency, objectivity    |
+| Policy generation       | 0.5 - 0.7        | Balance consistency with variety |
+| Creative suggestions    | 0.7 - 0.9        | Encourage diverse ideas          |
+| Risk analysis           | 0.3 - 0.5        | Conservative, consistent         |
+| Implementation guidance | 0.4 - 0.6        | Practical, some flexibility      |
+| Chat/Q&A                | 0.6 - 0.8        | Natural, conversational          |
 
 **Rule of Thumb:**
+
 - **Deterministic tasks** (assessments, calculations): 0.2-0.4
 - **Structured generation** (policies, reports): 0.5-0.7
 - **Creative generation** (ideas, alternatives): 0.7-1.0
@@ -533,16 +575,17 @@ Temperature controls randomness (0.0 = deterministic, 2.0 = very random)
 
 Tokens ≈ 0.75 × words (for English text)
 
-| Output Type | Typical Tokens | Max Tokens Setting |
-|-------------|----------------|---------------------|
-| Short answer | 50-200 | 300 |
-| Policy section | 300-600 | 800 |
-| Full policy | 800-1200 | 1500 |
-| Assessment report | 600-1000 | 1200 |
-| Implementation guide | 1000-1500 | 2000 |
-| Comprehensive analysis | 1500-2500 | 3000 |
+| Output Type            | Typical Tokens | Max Tokens Setting |
+| ---------------------- | -------------- | ------------------ |
+| Short answer           | 50-200         | 300                |
+| Policy section         | 300-600        | 800                |
+| Full policy            | 800-1200       | 1500               |
+| Assessment report      | 600-1000       | 1200               |
+| Implementation guide   | 1000-1500      | 2000               |
+| Comprehensive analysis | 1500-2500      | 3000               |
 
 **Cost Implications:**
+
 - GPT-4o: ~$0.000015/token (input), ~$0.00006/token (output)
 - 1500 output tokens ≈ $0.09 per generation
 - Balance completeness vs. cost
@@ -555,35 +598,39 @@ Tokens ≈ 0.75 × words (for English text)
 
 ### Available Models
 
-| Model | Use Case | Cost | Speed | Quality |
-|-------|----------|------|-------|---------|
-| `gpt-4o-2024-08-06` | Production (default) | $$$ | Fast | Excellent |
-| `gpt-4o-2024-05-13` | A/B testing fallback | $$$ | Fast | Excellent |
-| `gpt-4-turbo-2024-04-09` | High-quality analysis | $$$$ | Medium | Excellent+ |
-| `gpt-4-0125-preview` | Complex reasoning | $$$$ | Slow | Best |
-| `gpt-3.5-turbo-0125` | Simple tasks, high volume | $ | Very Fast | Good |
+| Model                    | Use Case                  | Cost | Speed     | Quality    |
+| ------------------------ | ------------------------- | ---- | --------- | ---------- |
+| `gpt-4o-2024-08-06`      | Production (default)      | $$$  | Fast      | Excellent  |
+| `gpt-4o-2024-05-13`      | A/B testing fallback      | $$$  | Fast      | Excellent  |
+| `gpt-4-turbo-2024-04-09` | High-quality analysis     | $$$$ | Medium    | Excellent+ |
+| `gpt-4-0125-preview`     | Complex reasoning         | $$$$ | Slow      | Best       |
+| `gpt-3.5-turbo-0125`     | Simple tasks, high volume | $    | Very Fast | Good       |
 
 ### Selection Criteria
 
 **Choose `gpt-4o-2024-08-06` (default) when:**
+
 - Production workloads
 - Balance of quality, speed, cost
 - Structured outputs (JSON)
 - Most compliance tasks
 
 **Choose `gpt-4-turbo` when:**
+
 - Need highest quality
 - Complex multi-step reasoning
 - Cost is not primary concern
 - Critical compliance decisions
 
 **Choose `gpt-3.5-turbo` when:**
+
 - Simple, repetitive tasks
 - High volume (>10k/day)
 - Cost optimization critical
 - Tasks with examples/templates
 
 **Avoid:**
+
 - ❌ Unversioned models (`gpt-4o`, `gpt-4`) - behavior changes over time
 - ❌ Deprecated models (`gpt-4-0314`, old GPT-3.5 versions)
 
@@ -593,13 +640,14 @@ Tokens ≈ 0.75 × words (for English text)
 
 ```typescript
 // ✅ Good
-modelName: "gpt-4o-2024-08-06"
+modelName: "gpt-4o-2024-08-06";
 
 // ❌ Bad
-modelName: "gpt-4o"  // Can change behavior without notice
+modelName: "gpt-4o"; // Can change behavior without notice
 ```
 
 **Migration Strategy:**
+
 1. Pin to specific version in production
 2. Test new versions in A/B tests
 3. Promote when validated
@@ -614,6 +662,7 @@ modelName: "gpt-4o"  // Can change behavior without notice
 **Technique:** Ask the AI to show its reasoning step-by-step.
 
 **Example:**
+
 ```
 Assess this control implementation. Think step-by-step:
 
@@ -633,6 +682,7 @@ Provide your reasoning for each step, then give the final assessment.
 **Technique:** Provide 2-5 examples of correct outputs.
 
 **Example:**
+
 ```
 Generate control implementations. Here are examples:
 
@@ -668,6 +718,7 @@ Now generate for: {{controlId}}
 ```
 
 **Best practices:**
+
 - Use 2-3 examples (not 10+)
 - Show diverse examples (different formats, edge cases)
 - Use realistic examples from your domain
@@ -677,6 +728,7 @@ Now generate for: {{controlId}}
 **Technique:** Generate multiple outputs and choose the most consistent.
 
 **Implementation:**
+
 ```typescript
 const responses = await Promise.all([
   generateAssessment(variables, { temperature: 0.6 }),
@@ -685,7 +737,7 @@ const responses = await Promise.all([
 ]);
 
 // Compare confidence scores, pick median or most common status
-const medianConfidence = median(responses.map(r => r.confidence));
+const medianConfidence = median(responses.map((r) => r.confidence));
 ```
 
 **When to use:** High-stakes decisions, unclear inputs, quality validation
@@ -695,6 +747,7 @@ const medianConfidence = median(responses.map(r => r.confidence));
 **Technique:** Break complex tasks into multiple sequential prompts.
 
 **Example:**
+
 ```
 // Step 1: Extract requirements
 const requirements = await extractRequirements(regulation);
@@ -715,6 +768,7 @@ return enhanced;
 **Technique:** Use strict output formats to ensure parseability.
 
 **Example:**
+
 ```
 Respond with EXACTLY this format, filling in the bracketed sections:
 
@@ -735,6 +789,7 @@ Do not add any other text. Do not explain. Just fill in the template.
 ### 1. Unit Testing Individual Prompts
 
 **Test suite structure:**
+
 ```typescript
 describe("policy_suggestion template", () => {
   it("generates policy with GDPR citation", async () => {
@@ -795,6 +850,7 @@ for (const testCase of testCases) {
 **See:** [`AI_AB_TESTING_PLAYBOOK.md`](./AI_AB_TESTING_PLAYBOOK.md)
 
 **Quick checklist:**
+
 - ✅ Minimum 1,000 generations per version
 - ✅ Run for at least 7 days
 - ✅ Monitor: rating, cost, latency, issue frequency
@@ -806,6 +862,7 @@ for (const testCase of testCases) {
 **See:** [`AI_EXPERT_ANNOTATION_TEMPLATE.md`](./AI_EXPERT_ANNOTATION_TEMPLATE.md)
 
 **Process:**
+
 1. Select 50 random samples per template
 2. Have domain experts rate on 5 dimensions (Accuracy, Relevance, Completeness, Clarity, Actionability)
 3. Compare expert ratings to AI confidence scores
@@ -820,18 +877,21 @@ for (const testCase of testCases) {
 **Problem:** AI generates vague, unusable content
 
 **Symptoms:**
+
 - "Implement appropriate measures"
 - "Review regularly"
 - "Comply with applicable laws"
 - "Management should ensure"
 
 **Solutions:**
+
 - ✅ Explicitly forbid generic phrases in prompt
 - ✅ Provide examples of specific vs. generic
 - ✅ Require concrete numbers, dates, names
 - ✅ Add validation step to check for generic patterns
 
 **Prompt fix:**
+
 ```
 AVOID these generic phrases:
 - ❌ "as required by law" → ✅ "GDPR Article 5(1)(e)"
@@ -847,17 +907,20 @@ Every policy statement must include specific citations, timelines, and roles.
 **Problem:** AI rates implementation 85% confident when only 50% implemented
 
 **Symptoms:**
+
 - High confidence scores for weak evidence
 - Users complain "AI is too optimistic"
 - Audit findings don't match AI assessment
 
 **Solutions:**
+
 - ✅ Add conservative scoring guidelines
 - ✅ Provide examples of each confidence tier
 - ✅ Emphasize consequences of overconfidence
 - ✅ Lower temperature (0.2-0.3)
 
 **Prompt fix:**
+
 ```
 Be CONSERVATIVE with confidence scores. It's better to underestimate
 than to overestimate and fail an audit.
@@ -876,11 +939,13 @@ When in doubt between two tiers, choose the LOWER tier.
 **Problem:** Output format varies between runs
 
 **Symptoms:**
+
 - JSON sometimes has extra fields
 - Markdown structure inconsistent
 - Can't parse 10-15% of responses
 
 **Solutions:**
+
 - ✅ Specify exact output schema
 - ✅ Use JSON mode if available
 - ✅ Add "Do not include any text outside the JSON" instruction
@@ -888,7 +953,8 @@ When in doubt between two tiers, choose the LOWER tier.
 - ✅ Validate output and retry if malformed
 
 **Prompt fix:**
-```
+
+````
 Respond with ONLY valid JSON. Do not include:
 - Markdown code blocks (```json)
 - Explanatory text before or after JSON
@@ -900,24 +966,27 @@ Use exactly this schema:
   "field1": "value",
   "field2": 123
 }
-```
+````
 
 ### 4. Missing Critical Details
 
 **Problem:** AI skips important information
 
 **Symptoms:**
+
 - Policies missing implementation section
 - Assessments without recommendations
 - Guidance without effort estimates
 
 **Solutions:**
+
 - ✅ Make required sections explicit
 - ✅ Use structured output with required fields
 - ✅ Add validation for completeness
 - ✅ Increase maxTokens if truncating
 
 **Prompt fix:**
+
 ```
 Your response MUST include ALL of these sections:
 1. ✅ Executive Summary (2-3 sentences)
@@ -934,11 +1003,13 @@ Missing any section will result in an unusable output.
 **Problem:** AI invents regulatory citations that don't exist
 
 **Symptoms:**
+
 - "GDPR Article 5(1)(q)" (doesn't exist - only goes to (f))
 - "CCPA Section 1798.999" (doesn't exist)
 - Made-up case law references
 
 **Solutions:**
+
 - ✅ Provide correct citation format in prompt
 - ✅ List valid citation ranges (e.g., "GDPR Articles 1-99")
 - ✅ Add validation layer to check citations
@@ -946,6 +1017,7 @@ Missing any section will result in an unusable output.
 - ✅ Use few-shot examples with correct citations
 
 **Prompt fix:**
+
 ```
 When citing regulations, use ONLY these formats:
 - GDPR: "Article X" or "Article X(Y)(Z)" where X is 1-99
@@ -963,12 +1035,14 @@ It's better to omit a citation than to invent one.
 ### Step 1: Identify Quality Issues
 
 **Data sources:**
+
 1. User feedback (aiContentFeedback table)
 2. Quality monitoring alerts (aiQualityMonitor)
 3. Expert annotations
 4. Support tickets
 
 **Key metrics:**
+
 - Average rating <3.5
 - "Too generic" feedback >30%
 - "Missing details" feedback >25%
@@ -977,6 +1051,7 @@ It's better to omit a citation than to invent one.
 ### Step 2: Analyze Root Cause
 
 **Ask:**
+
 - Is the prompt too vague?
 - Are examples missing or poor quality?
 - Is the output format underspecified?
@@ -984,6 +1059,7 @@ It's better to omit a citation than to invent one.
 - Is the model appropriate?
 
 **Tools:**
+
 - Review 10-20 low-rated outputs
 - Compare to high-rated outputs
 - Look for patterns in issues
@@ -991,6 +1067,7 @@ It's better to omit a citation than to invent one.
 ### Step 3: Hypothesize Improvement
 
 **Common improvements:**
+
 - Add specific requirements ("MUST include X")
 - Provide few-shot examples
 - Forbid generic phrases explicitly
@@ -1000,6 +1077,7 @@ It's better to omit a citation than to invent one.
 - Add validation instructions
 
 **Document hypothesis:**
+
 ```
 HYPOTHESIS: Adding explicit instructions to forbid generic phrases
 ("as required by law", "regularly") will reduce "too_generic"
@@ -1016,21 +1094,24 @@ EXPECTED IMPACT:
 ### Step 4: Create New Version
 
 **Follow semantic versioning:**
+
 - **Patch (1.0.0 → 1.0.1):** Typo fixes, small clarifications
 - **Minor (1.0.0 → 1.1.0):** New instructions, examples, format changes
 - **Major (1.0.0 → 2.0.0):** Complete rewrite, different output format
 
 **Create new template:**
+
 ```typescript
 await aiTemplateService.createTemplate({
   templateName: "policy_suggestion",
   version: "1.1.0",
-  systemPrompt: "...",  // Updated
-  userPromptTemplate: "...",  // Updated
-  temperature: "0.6",  // Same or adjusted
-  maxTokens: 1500,  // Same or adjusted
+  systemPrompt: "...", // Updated
+  userPromptTemplate: "...", // Updated
+  temperature: "0.6", // Same or adjusted
+  maxTokens: 1500, // Same or adjusted
   modelName: "gpt-4o-2024-08-06",
-  changeNotes: "v1.1.0: Added explicit instructions to forbid generic phrases. Expected: -10% 'too_generic' feedback, +0.4 rating.",
+  changeNotes:
+    "v1.1.0: Added explicit instructions to forbid generic phrases. Expected: -10% 'too_generic' feedback, +0.4 rating.",
   previousVersion: "1.0.0",
   status: "draft",
 });
@@ -1039,6 +1120,7 @@ await aiTemplateService.createTemplate({
 ### Step 5: A/B Test
 
 **Deploy to testing:**
+
 ```sql
 -- Set v1.0.0 to 80% traffic
 UPDATE ai_prompt_templates
@@ -1056,11 +1138,13 @@ WHERE template_name = 'policy_suggestion' AND version = '1.1.0';
 ### Step 6: Evaluate Results
 
 **Run A/B test queries:**
+
 ```bash
 psql -f server/monitoring/aiABTestQueries.sql
 ```
 
 **Key questions:**
+
 - Is rating improvement ≥+0.3?
 - Is cost increase ≤10%?
 - Is latency increase ≤20%?
@@ -1069,6 +1153,7 @@ psql -f server/monitoring/aiABTestQueries.sql
 ### Step 7: Make Decision
 
 **If winner is clear (score >3 points higher):**
+
 ```sql
 -- Promote v1.1.0 to 100%
 UPDATE ai_prompt_templates
@@ -1082,11 +1167,13 @@ WHERE template_name = 'policy_suggestion' AND version = '1.0.0';
 ```
 
 **If inconclusive:**
+
 - Extend test to 14 days
 - Adjust traffic to 50/50
 - Consider third variant
 
 **If new version loses:**
+
 - Revert to 100% old version
 - Analyze why it failed
 - Try different improvement approach
@@ -1094,14 +1181,16 @@ WHERE template_name = 'policy_suggestion' AND version = '1.0.0';
 ### Step 8: Document Learnings
 
 **Update change notes:**
+
 ```typescript
 changeNotes: `v1.1.0: Added explicit instructions to forbid generic phrases.
 RESULTS: 'too_generic' feedback decreased 28% (35% → 7%). Rating improved
 +0.5 (3.6 → 4.1). Cost increased 3% ($0.0052 → $0.0054). Latency unchanged.
-PROMOTED to 100% after 9 days, 1,243 generations.`
+PROMOTED to 100% after 9 days, 1,243 generations.`;
 ```
 
 **Share with team:**
+
 - What worked: "Forbidding specific phrases very effective"
 - What didn't: "Adding more examples didn't help"
 - Lessons: "Negative examples (❌) more effective than positive examples (✅)"
@@ -1138,6 +1227,7 @@ PROMOTED to 100% after 9 days, 1,243 generations.`
 ### Quality Checklist
 
 **Good prompts are:**
+
 - ✅ Specific (not vague)
 - ✅ Structured (clear sections)
 - ✅ Constrained (explicit format)
@@ -1145,6 +1235,7 @@ PROMOTED to 100% after 9 days, 1,243 generations.`
 - ✅ Validated (tested)
 
 **Good prompts avoid:**
+
 - ❌ Generic instructions
 - ❌ Conflicting requirements
 - ❌ Underspecified formats
@@ -1245,6 +1336,7 @@ Use formal audit language. Be objective. Cite evidence by document name.`,
 **Last Updated:** January 6, 2026
 **Maintained By:** AI Quality Team
 **Related Docs:**
+
 - [AI A/B Testing Playbook](./AI_AB_TESTING_PLAYBOOK.md)
 - [AI Expert Annotation Template](./AI_EXPERT_ANNOTATION_TEMPLATE.md)
 - [AI Template Versioning Guide](./AI_TEMPLATE_VERSIONING.md)

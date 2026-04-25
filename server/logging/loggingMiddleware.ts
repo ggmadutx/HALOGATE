@@ -1,6 +1,6 @@
-import type { Request, Response, NextFunction } from 'express';
-import { randomUUID } from 'crypto';
-import { logger } from '../logger';
+import type { Request, Response, NextFunction } from "express";
+import { randomUUID } from "crypto";
+import { logger } from "../logger";
 
 declare global {
   namespace Express {
@@ -10,16 +10,16 @@ declare global {
   }
 }
 
-const skipPaths = ['/api/health', '/api/ready', '/_next', '/favicon.ico'];
+const skipPaths = ["/api/health", "/api/ready", "/_next", "/favicon.ico"];
 
 export function requestIdMiddleware(req: Request, res: Response, next: NextFunction) {
-  req.requestId = req.headers['x-request-id'] as string || randomUUID().slice(0, 8);
-  res.setHeader('x-request-id', req.requestId);
+  req.requestId = (req.headers["x-request-id"] as string) || randomUUID().slice(0, 8);
+  res.setHeader("x-request-id", req.requestId);
   next();
 }
 
 export function requestLoggingMiddleware(req: Request, res: Response, next: NextFunction) {
-  if (skipPaths.some(path => req.path.startsWith(path))) {
+  if (skipPaths.some((path) => req.path.startsWith(path))) {
     return next();
   }
 
@@ -28,17 +28,17 @@ export function requestLoggingMiddleware(req: Request, res: Response, next: Next
 
   logger.debug(`${method} ${path}`, { requestId });
 
-  res.on('finish', () => {
+  res.on("finish", () => {
     const duration = Date.now() - start;
     const { statusCode } = res;
-    
-    const level = statusCode >= 500 ? 'error' : statusCode >= 400 ? 'warn' : 'info';
-    
-    if (path.startsWith('/api')) {
-      logger.log(level, `${method} ${path} ${statusCode} ${duration}ms`, { 
-        requestId, 
-        duration, 
-        statusCode 
+
+    const level = statusCode >= 500 ? "error" : statusCode >= 400 ? "warn" : "info";
+
+    if (path.startsWith("/api")) {
+      logger.log(level, `${method} ${path} ${statusCode} ${duration}ms`, {
+        requestId,
+        duration,
+        statusCode,
       });
     }
   });
@@ -46,11 +46,16 @@ export function requestLoggingMiddleware(req: Request, res: Response, next: Next
   next();
 }
 
-export function errorLoggingMiddleware(err: Error, req: Request, res: Response, next: NextFunction) {
+export function errorLoggingMiddleware(
+  err: Error,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   logger.error(`Error handling ${req.method} ${req.path}`, {
     requestId: req.requestId,
     error: err.message,
-    stack: err.stack
+    stack: err.stack,
   });
   next(err);
 }

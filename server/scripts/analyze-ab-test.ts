@@ -110,7 +110,7 @@ Example:
 async function fetchComprehensiveMetrics(
   templateName: string,
   controlVersion: string,
-  testVersion: string
+  testVersion: string,
 ): Promise<ComprehensiveAnalysis> {
   // Query 1: Basic metrics comparison
   const metricsQuery = sql`
@@ -149,9 +149,13 @@ async function fetchComprehensiveMetrics(
   const feedbackResults = await db.execute(feedbackQuery);
 
   // Parse results
-  const controlMetrics = metricsResults.rows.find((r: any) => r.template_version === controlVersion);
+  const controlMetrics = metricsResults.rows.find(
+    (r: any) => r.template_version === controlVersion,
+  );
   const testMetrics = metricsResults.rows.find((r: any) => r.template_version === testVersion);
-  const controlFeedback = feedbackResults.rows.find((r: any) => r.template_version === controlVersion);
+  const controlFeedback = feedbackResults.rows.find(
+    (r: any) => r.template_version === controlVersion,
+  );
   const testFeedback = feedbackResults.rows.find((r: any) => r.template_version === testVersion);
 
   if (!controlMetrics || !testMetrics) {
@@ -172,37 +176,37 @@ async function fetchComprehensiveMetrics(
   const rating = createComparison(
     Number(controlFeedback?.avg_rating || 0),
     Number(testFeedback?.avg_rating || 0),
-    "higher"
+    "higher",
   );
 
   const cost = createComparison(
     Number(controlMetrics.avg_cost),
     Number(testMetrics.avg_cost),
-    "lower"
+    "lower",
   );
 
   const latency = createComparison(
     Number(controlMetrics.avg_latency),
     Number(testMetrics.avg_latency),
-    "lower"
+    "lower",
   );
 
   const positiveFeedback = createComparison(
     Number(controlFeedback?.positive_rate || 0),
     Number(testFeedback?.positive_rate || 0),
-    "higher"
+    "higher",
   );
 
   const negativeFeedback = createComparison(
     Number(controlFeedback?.negative_rate || 0),
     Number(testFeedback?.negative_rate || 0),
-    "lower"
+    "lower",
   );
 
   const cacheHitRate = createComparison(
     Number(controlMetrics.cache_hit_rate),
     Number(testMetrics.cache_hit_rate),
-    "higher"
+    "higher",
   );
 
   // Calculate weighted score
@@ -264,7 +268,7 @@ async function fetchComprehensiveMetrics(
 function createComparison(
   controlValue: number,
   testValue: number,
-  betterDirection: "higher" | "lower"
+  betterDirection: "higher" | "lower",
 ): MetricComparison {
   const difference = testValue - controlValue;
   const percentChange = controlValue !== 0 ? (difference / controlValue) * 100 : 0;
@@ -291,9 +295,15 @@ function createComparison(
  * Display analysis header
  */
 function displayHeader(config: AnalysisConfig) {
-  logger.info(`\n${colors.bright}${colors.magenta}═══════════════════════════════════════════════════════════${colors.reset}`);
-  logger.info(`${colors.bright}${colors.magenta}      A/B Test Comprehensive Analysis${colors.reset}`);
-  logger.info(`${colors.bright}${colors.magenta}═══════════════════════════════════════════════════════════${colors.reset}\n`);
+  logger.info(
+    `\n${colors.bright}${colors.magenta}═══════════════════════════════════════════════════════════${colors.reset}`,
+  );
+  logger.info(
+    `${colors.bright}${colors.magenta}      A/B Test Comprehensive Analysis${colors.reset}`,
+  );
+  logger.info(
+    `${colors.bright}${colors.magenta}═══════════════════════════════════════════════════════════${colors.reset}\n`,
+  );
 
   logger.info(`${colors.bright}Template:${colors.reset} ${config.templateName}`);
   logger.info(`${colors.bright}Control:${colors.reset}  v${config.controlVersion}`);
@@ -310,10 +320,16 @@ function displaySampleSizeValidation(analysis: ComprehensiveAnalysis) {
   const testColor = analysis.sampleSizes.test >= 1000 ? colors.green : colors.yellow;
   const durationColor = analysis.daysActive >= 7 ? colors.green : colors.yellow;
 
-  logger.info(`  Control samples:  ${controlColor}${analysis.sampleSizes.control.toLocaleString()}${colors.reset} ${analysis.sampleSizes.control >= 1000 ? "✓" : "⚠️"}`);
-  logger.info(`  Test samples:     ${testColor}${analysis.sampleSizes.test.toLocaleString()}${colors.reset} ${analysis.sampleSizes.test >= 1000 ? "✓" : "⚠️"}`);
+  logger.info(
+    `  Control samples:  ${controlColor}${analysis.sampleSizes.control.toLocaleString()}${colors.reset} ${analysis.sampleSizes.control >= 1000 ? "✓" : "⚠️"}`,
+  );
+  logger.info(
+    `  Test samples:     ${testColor}${analysis.sampleSizes.test.toLocaleString()}${colors.reset} ${analysis.sampleSizes.test >= 1000 ? "✓" : "⚠️"}`,
+  );
   logger.info(`  Total samples:    ${analysis.sampleSizes.total.toLocaleString()}`);
-  logger.info(`  Test duration:    ${durationColor}${analysis.daysActive} days${colors.reset} ${analysis.daysActive >= 7 ? "✓" : "⚠️"}`);
+  logger.info(
+    `  Test duration:    ${durationColor}${analysis.daysActive} days${colors.reset} ${analysis.daysActive >= 7 ? "✓" : "⚠️"}`,
+  );
   logger.info(`  ${colors.dim}Target: 1,000+ samples per version over 7+ days${colors.reset}\n`);
 }
 
@@ -324,20 +340,26 @@ function displayMetricComparison(
   metricName: string,
   comparison: MetricComparison,
   unit: string,
-  decimals: number
+  decimals: number,
 ) {
   const winnerColor =
-    comparison.winner === "test" ? colors.green :
-    comparison.winner === "control" ? colors.red :
-    colors.yellow;
+    comparison.winner === "test"
+      ? colors.green
+      : comparison.winner === "control"
+        ? colors.red
+        : colors.yellow;
 
   const changeSymbol = comparison.difference > 0 ? "+" : "";
 
   logger.info(`  ${colors.bright}${metricName}:${colors.reset}`);
   logger.info(`    Control: ${comparison.control.toFixed(decimals)}${unit}`);
   logger.info(`    Test:    ${comparison.test.toFixed(decimals)}${unit}`);
-  logger.info(`    Change:  ${winnerColor}${changeSymbol}${comparison.difference.toFixed(decimals)}${unit} (${changeSymbol}${comparison.percentChange.toFixed(1)}%)${colors.reset}`);
-  logger.info(`    Winner:  ${winnerColor}${comparison.winner === "test" ? "✓ Test" : comparison.winner === "control" ? "✗ Control" : "○ Tie"}${colors.reset}`);
+  logger.info(
+    `    Change:  ${winnerColor}${changeSymbol}${comparison.difference.toFixed(decimals)}${unit} (${changeSymbol}${comparison.percentChange.toFixed(1)}%)${colors.reset}`,
+  );
+  logger.info(
+    `    Winner:  ${winnerColor}${comparison.winner === "test" ? "✓ Test" : comparison.winner === "control" ? "✗ Control" : "○ Tie"}${colors.reset}`,
+  );
   logger.info();
 }
 
@@ -366,19 +388,33 @@ function displayWeightedScore(analysis: ComprehensiveAnalysis) {
   const latencyScore = -analysis.latency.percentChange * 0.2;
   const feedbackScore = analysis.positiveFeedback.difference * 0.1;
 
-  logger.info(`  ${colors.dim}Formula: (rating_diff × 0.4) + (cost_reduction% × 0.3) + (latency_reduction% × 0.2) + (feedback_diff × 0.1)${colors.reset}\n`);
+  logger.info(
+    `  ${colors.dim}Formula: (rating_diff × 0.4) + (cost_reduction% × 0.3) + (latency_reduction% × 0.2) + (feedback_diff × 0.1)${colors.reset}\n`,
+  );
 
-  logger.info(`  Rating component:         ${ratingScore >= 0 ? "+" : ""}${ratingScore.toFixed(2)} (40% weight)`);
-  logger.info(`  Cost component:           ${costScore >= 0 ? "+" : ""}${costScore.toFixed(2)} (30% weight)`);
-  logger.info(`  Latency component:        ${latencyScore >= 0 ? "+" : ""}${latencyScore.toFixed(2)} (20% weight)`);
-  logger.info(`  Feedback component:       ${feedbackScore >= 0 ? "+" : ""}${feedbackScore.toFixed(2)} (10% weight)`);
+  logger.info(
+    `  Rating component:         ${ratingScore >= 0 ? "+" : ""}${ratingScore.toFixed(2)} (40% weight)`,
+  );
+  logger.info(
+    `  Cost component:           ${costScore >= 0 ? "+" : ""}${costScore.toFixed(2)} (30% weight)`,
+  );
+  logger.info(
+    `  Latency component:        ${latencyScore >= 0 ? "+" : ""}${latencyScore.toFixed(2)} (20% weight)`,
+  );
+  logger.info(
+    `  Feedback component:       ${feedbackScore >= 0 ? "+" : ""}${feedbackScore.toFixed(2)} (10% weight)`,
+  );
 
   const scoreColor =
-    analysis.weightedScore > 5 ? colors.green :
-    analysis.weightedScore < -5 ? colors.red :
-    colors.yellow;
+    analysis.weightedScore > 5
+      ? colors.green
+      : analysis.weightedScore < -5
+        ? colors.red
+        : colors.yellow;
 
-  logger.info(`  ${colors.bright}Total Weighted Score:${colors.reset}     ${scoreColor}${colors.bright}${analysis.weightedScore >= 0 ? "+" : ""}${analysis.weightedScore.toFixed(2)}${colors.reset}\n`);
+  logger.info(
+    `  ${colors.bright}Total Weighted Score:${colors.reset}     ${scoreColor}${colors.bright}${analysis.weightedScore >= 0 ? "+" : ""}${analysis.weightedScore.toFixed(2)}${colors.reset}\n`,
+  );
 
   logger.info(`  ${colors.dim}Interpretation:${colors.reset}`);
   logger.info(`  ${colors.dim}  > +5:  Test is clear winner${colors.reset}`);
@@ -393,63 +429,95 @@ function displayRecommendation(config: AnalysisConfig, analysis: ComprehensiveAn
   logger.info(`${colors.bright}${colors.cyan}Final Recommendation:${colors.reset}\n`);
 
   const confidenceColor =
-    analysis.confidence === "HIGH" ? colors.green :
-    analysis.confidence === "MEDIUM" ? colors.yellow :
-    colors.red;
+    analysis.confidence === "HIGH"
+      ? colors.green
+      : analysis.confidence === "MEDIUM"
+        ? colors.yellow
+        : colors.red;
 
   logger.info(`  Confidence: ${confidenceColor}${analysis.confidence}${colors.reset}\n`);
 
   if (analysis.recommendation === "PROMOTE") {
     logger.info(`  ${colors.green}${colors.bright}✅ PROMOTE TEST VERSION${colors.reset}\n`);
     logger.info(`  Test version v${config.testVersion} demonstrates measurable improvement.`);
-    logger.info(`  Weighted score: ${colors.green}+${analysis.weightedScore.toFixed(2)}${colors.reset}\n`);
+    logger.info(
+      `  Weighted score: ${colors.green}+${analysis.weightedScore.toFixed(2)}${colors.reset}\n`,
+    );
 
     if (analysis.confidence === "HIGH") {
-      logger.info(`  ${colors.green}High confidence${colors.reset} - Strong evidence with adequate sample size and duration.\n`);
+      logger.info(
+        `  ${colors.green}High confidence${colors.reset} - Strong evidence with adequate sample size and duration.\n`,
+      );
     } else if (analysis.confidence === "MEDIUM") {
-      logger.info(`  ${colors.yellow}Medium confidence${colors.reset} - Positive trend but consider collecting more data.\n`);
+      logger.info(
+        `  ${colors.yellow}Medium confidence${colors.reset} - Positive trend but consider collecting more data.\n`,
+      );
     } else {
-      logger.info(`  ${colors.red}Low confidence${colors.reset} - Limited data. Consider extending the test.\n`);
+      logger.info(
+        `  ${colors.red}Low confidence${colors.reset} - Limited data. Consider extending the test.\n`,
+      );
     }
 
     logger.info(`  ${colors.bright}Next Steps:${colors.reset}`);
     logger.info(`  1. Review qualitative feedback for any concerns`);
     logger.info(`  2. Promote test version to 100% traffic:`);
-    logger.info(`     ${colors.cyan}npx tsx server/scripts/promote-ab-test.ts ${config.templateName} ${config.testVersion}${colors.reset}`);
+    logger.info(
+      `     ${colors.cyan}npx tsx server/scripts/promote-ab-test.ts ${config.templateName} ${config.testVersion}${colors.reset}`,
+    );
     logger.info(`  3. Monitor for 24 hours post-promotion`);
     logger.info(`  4. Archive control version if stable\n`);
-
   } else if (analysis.recommendation === "ROLLBACK") {
     logger.info(`  ${colors.red}${colors.bright}⛔ ROLLBACK TEST${colors.reset}\n`);
     logger.info(`  Test version v${config.testVersion} underperforms the control.`);
-    logger.info(`  Weighted score: ${colors.red}${analysis.weightedScore.toFixed(2)}${colors.reset}\n`);
+    logger.info(
+      `  Weighted score: ${colors.red}${analysis.weightedScore.toFixed(2)}${colors.reset}\n`,
+    );
 
     if (analysis.confidence === "HIGH") {
-      logger.info(`  ${colors.red}High confidence${colors.reset} - Clear evidence the test version is worse.\n`);
+      logger.info(
+        `  ${colors.red}High confidence${colors.reset} - Clear evidence the test version is worse.\n`,
+      );
     } else {
       logger.info(`  ${colors.yellow}Medium confidence${colors.reset} - Negative trend evident.\n`);
     }
 
     logger.info(`  ${colors.bright}Next Steps:${colors.reset}`);
     logger.info(`  1. Rollback to control version:`);
-    logger.info(`     ${colors.cyan}npx tsx server/scripts/rollback-ab-test.ts ${config.templateName} ${config.testVersion}${colors.reset}`);
+    logger.info(
+      `     ${colors.cyan}npx tsx server/scripts/rollback-ab-test.ts ${config.templateName} ${config.testVersion}${colors.reset}`,
+    );
     logger.info(`  2. Analyze failure: Review prompt engineering guide`);
     logger.info(`  3. Create improved v${config.testVersion} with lessons learned`);
     logger.info(`  4. Test again when ready\n`);
-
   } else {
     logger.info(`  ${colors.yellow}${colors.bright}⚖️  INCONCLUSIVE${colors.reset}\n`);
     logger.info(`  No clear winner between v${config.controlVersion} and v${config.testVersion}.`);
-    logger.info(`  Weighted score: ${colors.yellow}${analysis.weightedScore.toFixed(2)}${colors.reset}\n`);
+    logger.info(
+      `  Weighted score: ${colors.yellow}${analysis.weightedScore.toFixed(2)}${colors.reset}\n`,
+    );
 
     logger.info(`  ${colors.bright}Options:${colors.reset}`);
-    logger.info(`  1. ${colors.bright}Keep Control${colors.reset} - No significant benefit, avoid change risk`);
-    logger.info(`     ${colors.cyan}npx tsx server/scripts/rollback-ab-test.ts ${config.templateName} ${config.testVersion}${colors.reset}\n`);
-    logger.info(`  2. ${colors.bright}Extend Test${colors.reset} - Run for another 7 days if close to decision threshold`);
-    logger.info(`     ${colors.dim}Continue monitoring with current traffic split${colors.reset}\n`);
-    logger.info(`  3. ${colors.bright}Increase Test Traffic${colors.reset} - If trending positive, try 50/50 split`);
-    logger.info(`     ${colors.cyan}npx tsx server/scripts/activate-ab-test.ts ${config.templateName} ${config.controlVersion} ${config.testVersion} 50${colors.reset}\n`);
-    logger.info(`  4. ${colors.bright}Review Qualitative Feedback${colors.reset} - User comments may reveal insights\n`);
+    logger.info(
+      `  1. ${colors.bright}Keep Control${colors.reset} - No significant benefit, avoid change risk`,
+    );
+    logger.info(
+      `     ${colors.cyan}npx tsx server/scripts/rollback-ab-test.ts ${config.templateName} ${config.testVersion}${colors.reset}\n`,
+    );
+    logger.info(
+      `  2. ${colors.bright}Extend Test${colors.reset} - Run for another 7 days if close to decision threshold`,
+    );
+    logger.info(
+      `     ${colors.dim}Continue monitoring with current traffic split${colors.reset}\n`,
+    );
+    logger.info(
+      `  3. ${colors.bright}Increase Test Traffic${colors.reset} - If trending positive, try 50/50 split`,
+    );
+    logger.info(
+      `     ${colors.cyan}npx tsx server/scripts/activate-ab-test.ts ${config.templateName} ${config.controlVersion} ${config.testVersion} 50${colors.reset}\n`,
+    );
+    logger.info(
+      `  4. ${colors.bright}Review Qualitative Feedback${colors.reset} - User comments may reveal insights\n`,
+    );
   }
 }
 
@@ -469,7 +537,7 @@ async function main() {
     const analysis = await fetchComprehensiveMetrics(
       config.templateName,
       config.controlVersion,
-      config.testVersion
+      config.testVersion,
     );
 
     displaySampleSizeValidation(analysis);
@@ -477,7 +545,9 @@ async function main() {
     displayWeightedScore(analysis);
     displayRecommendation(config, analysis);
 
-    logger.info(`${colors.bright}${colors.magenta}═══════════════════════════════════════════════════════════${colors.reset}\n`);
+    logger.info(
+      `${colors.bright}${colors.magenta}═══════════════════════════════════════════════════════════${colors.reset}\n`,
+    );
 
     // Exit code based on recommendation
     if (analysis.recommendation === "PROMOTE" && analysis.confidence === "HIGH") {

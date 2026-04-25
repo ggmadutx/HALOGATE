@@ -15,16 +15,16 @@
  * - ISO 27001 (cryptographic controls)
  */
 
-import fs from 'fs/promises';
-import path from 'path';
-import { db } from '../db';
-import { fileUploads, fileEncryptionKeyRotations } from '@shared/schema';
-import { eq, and, sql, inArray } from 'drizzle-orm';
-import { FileEncryptionService } from './fileEncryptionService';
-import { logger } from '../logger';
+import fs from "fs/promises";
+import path from "path";
+import { db } from "../db";
+import { fileUploads, fileEncryptionKeyRotations } from "@shared/schema";
+import { eq, and, sql, inArray } from "drizzle-orm";
+import { FileEncryptionService } from "./fileEncryptionService";
+import { logger } from "../logger";
 
-const UPLOAD_DIR = process.env.UPLOAD_DIR || './secure-uploads';
-const BATCH_SIZE = parseInt(process.env.FILE_ENCRYPTION_ROTATION_BATCH_SIZE || '100', 10);
+const UPLOAD_DIR = process.env.UPLOAD_DIR || "./secure-uploads";
+const BATCH_SIZE = parseInt(process.env.FILE_ENCRYPTION_ROTATION_BATCH_SIZE || "100", 10);
 
 interface RotationCheckpoint {
   lastProcessedFileId: string | null;
@@ -44,7 +44,7 @@ interface RotationError {
 
 interface RotationProgress {
   rotationId: string;
-  status: 'pending' | 'in_progress' | 'completed' | 'failed' | 'rolled_back';
+  status: "pending" | "in_progress" | "completed" | "failed" | "rolled_back";
   totalFiles: number;
   filesRotated: number;
   filesFailed: number;
@@ -66,8 +66,8 @@ export class FileEncryptionKeyRotationService {
    */
   static async initiateRotation(
     initiatedBy: string,
-    rotationType: 'manual' | 'scheduled' | 'emergency' = 'manual',
-    newKeyVersion?: number
+    rotationType: "manual" | "scheduled" | "emergency" = "manual",
+    newKeyVersion?: number,
   ): Promise<string> {
     logger.info(`[KeyRotation] Initiating ${rotationType} key rotation...`);
 
@@ -80,39 +80,44 @@ export class FileEncryptionKeyRotationService {
       const totalFiles = await this.countFilesToRotate(currentKeyVersion);
 
       if (totalFiles === 0) {
-        logger.info('[KeyRotation] No files to rotate');
-        throw new Error('No files found for rotation');
+        logger.info("[KeyRotation] No files to rotate");
+        throw new Error("No files found for rotation");
       }
 
       // Create backup directory
       const backupPath = await this.createBackupDirectory(targetVersion);
 
       // Create rotation record
-      const [rotation] = await db.insert(fileEncryptionKeyRotations).values({
-        keyVersion: targetVersion,
-        rotationStatus: 'pending',
-        totalFiles,
-        filesRotated: 0,
-        filesFailed: 0,
-        batchSize: BATCH_SIZE,
-        initiatedBy,
-        rotationType,
-        backupPath,
-        checkpointData: {
-          lastProcessedFileId: null,
-          batchNumber: 0,
-          filesCompleted: 0,
-          errorsSinceLastCheckpoint: 0,
-          timestamp: new Date().toISOString(),
-        } as RotationCheckpoint,
-        errorLog: [],
-      }).returning();
+      const [rotation] = await db
+        .insert(fileEncryptionKeyRotations)
+        .values({
+          keyVersion: targetVersion,
+          rotationStatus: "pending",
+          totalFiles,
+          filesRotated: 0,
+          filesFailed: 0,
+          batchSize: BATCH_SIZE,
+          initiatedBy,
+          rotationType,
+          backupPath,
+          checkpointData: {
+            lastProcessedFileId: null,
+            batchNumber: 0,
+            filesCompleted: 0,
+            errorsSinceLastCheckpoint: 0,
+            timestamp: new Date().toISOString(),
+          } as RotationCheckpoint,
+          errorLog: [],
+        })
+        .returning();
 
-      logger.info(`[KeyRotation] Created rotation record ${rotation.id} for ${totalFiles} files (v${currentKeyVersion} -> v${targetVersion})`);
+      logger.info(
+        `[KeyRotation] Created rotation record ${rotation.id} for ${totalFiles} files (v${currentKeyVersion} -> v${targetVersion})`,
+      );
 
       return rotation.id;
     } catch (error) {
-      logger.error('[KeyRotation] Failed to initiate rotation:', error);
+      logger.error("[KeyRotation] Failed to initiate rotation:", error);
       throw error;
     }
   }
@@ -137,7 +142,7 @@ export class FileEncryptionKeyRotationService {
         throw new Error(`Rotation ${rotationId} not found`);
       }
 
-      if (rotation.rotationStatus === 'completed') {
+      if (rotation.rotationStatus === "completed") {
         logger.warn(`[KeyRotation] Rotation ${rotationId} already completed`);
         return this.getRotationProgress(rotationId);
       }
@@ -146,7 +151,7 @@ export class FileEncryptionKeyRotationService {
       await db
         .update(fileEncryptionKeyRotations)
         .set({
-          rotationStatus: 'in_progress',
+          rotationStatus: "in_progress",
           startedAt: new Date(),
         })
         .where(eq(fileEncryptionKeyRotations.id, rotationId));
@@ -166,11 +171,11 @@ export class FileEncryptionKeyRotationService {
         const fileBatch = await this.getNextBatch(
           currentVersion,
           checkpoint.lastProcessedFileId,
-          BATCH_SIZE
+          BATCH_SIZE,
         );
 
         if (fileBatch.length === 0) {
-          logger.info('[KeyRotation] All files processed');
+          logger.info("[KeyRotation] All files processed");
           break;
         }
 
@@ -180,7 +185,7 @@ export class FileEncryptionKeyRotationService {
         const batchResults = await this.rotateFileBatch(
           fileBatch,
           rotation.keyVersion,
-          rotation.backupPath!
+          rotation.backupPath!,
         );
 
         // Update counters
@@ -202,13 +207,15 @@ export class FileEncryptionKeyRotationService {
 
         await this.saveCheckpoint(rotationId, newCheckpoint, processedCount, failedCount, errorLog);
 
-        logger.info(`[KeyRotation] Checkpoint saved: ${processedCount}/${rotation.totalFiles} files rotated`);
+        logger.info(
+          `[KeyRotation] Checkpoint saved: ${processedCount}/${rotation.totalFiles} files rotated`,
+        );
 
         // Check if too many errors
         if (failedCount > rotation.totalFiles * 0.1) {
           logger.error(`[KeyRotation] Too many failures (${failedCount}), aborting rotation`);
-          await this.markRotationFailed(rotationId, 'Too many file rotation failures');
-          throw new Error('Rotation aborted due to excessive failures');
+          await this.markRotationFailed(rotationId, "Too many file rotation failures");
+          throw new Error("Rotation aborted due to excessive failures");
         }
       }
 
@@ -219,7 +226,7 @@ export class FileEncryptionKeyRotationService {
       await db
         .update(fileEncryptionKeyRotations)
         .set({
-          rotationStatus: 'completed',
+          rotationStatus: "completed",
           completedAt: new Date(),
           filesRotated: processedCount,
           filesFailed: failedCount,
@@ -228,12 +235,17 @@ export class FileEncryptionKeyRotationService {
         })
         .where(eq(fileEncryptionKeyRotations.id, rotationId));
 
-      logger.info(`[KeyRotation] Rotation ${rotationId} completed successfully: ${processedCount} files rotated, ${failedCount} failed`);
+      logger.info(
+        `[KeyRotation] Rotation ${rotationId} completed successfully: ${processedCount} files rotated, ${failedCount} failed`,
+      );
 
       return this.getRotationProgress(rotationId);
     } catch (error) {
       logger.error(`[KeyRotation] Rotation ${rotationId} failed:`, error);
-      await this.markRotationFailed(rotationId, error instanceof Error ? error.message : 'Unknown error');
+      await this.markRotationFailed(
+        rotationId,
+        error instanceof Error ? error.message : "Unknown error",
+      );
       throw error;
     }
   }
@@ -250,7 +262,7 @@ export class FileEncryptionKeyRotationService {
       keyVersion: number;
     }>,
     newKeyVersion: number,
-    backupPath: string
+    backupPath: string,
   ): Promise<{
     successCount: number;
     failureCount: number;
@@ -269,7 +281,7 @@ export class FileEncryptionKeyRotationService {
         errors.push({
           fileId: file.id,
           fileName: file.filename,
-          error: error instanceof Error ? error.message : 'Unknown error',
+          error: error instanceof Error ? error.message : "Unknown error",
           timestamp: new Date().toISOString(),
           retryCount: 0,
         });
@@ -292,7 +304,7 @@ export class FileEncryptionKeyRotationService {
       keyVersion: number;
     },
     newKeyVersion: number,
-    backupPath: string
+    backupPath: string,
   ): Promise<void> {
     const fullPath = path.join(UPLOAD_DIR, file.filePath);
     const backupFilePath = path.join(backupPath, file.filename);
@@ -307,13 +319,13 @@ export class FileEncryptionKeyRotationService {
       // Decrypt with old key
       const decryptedBuffer = FileEncryptionService.decryptFileWithVersion(
         encryptedBuffer,
-        file.keyVersion
+        file.keyVersion,
       );
 
       // Re-encrypt with new key
       const reEncryptedBuffer = FileEncryptionService.encryptFileWithVersion(
         decryptedBuffer,
-        newKeyVersion
+        newKeyVersion,
       );
 
       // Write re-encrypted file atomically
@@ -331,11 +343,16 @@ export class FileEncryptionKeyRotationService {
         })
         .where(eq(fileUploads.id, file.id));
 
-      logger.debug(`[KeyRotation] Successfully rotated file ${file.id} (v${file.keyVersion} -> v${newKeyVersion})`);
+      logger.debug(
+        `[KeyRotation] Successfully rotated file ${file.id} (v${file.keyVersion} -> v${newKeyVersion})`,
+      );
     } catch (error) {
       // Rollback file if backup exists
       try {
-        const backupExists = await fs.stat(backupFilePath).then(() => true).catch(() => false);
+        const backupExists = await fs
+          .stat(backupFilePath)
+          .then(() => true)
+          .catch(() => false);
         if (backupExists) {
           await fs.copyFile(backupFilePath, fullPath);
           logger.warn(`[KeyRotation] Rolled back file ${file.id} from backup`);
@@ -361,7 +378,7 @@ export class FileEncryptionKeyRotationService {
         .where(eq(fileEncryptionKeyRotations.id, rotationId));
 
       if (!rotation || !rotation.backupPath) {
-        throw new Error('Rotation not found or no backup available');
+        throw new Error("Rotation not found or no backup available");
       }
 
       // Get all files that were rotated
@@ -401,12 +418,14 @@ export class FileEncryptionKeyRotationService {
       await db
         .update(fileEncryptionKeyRotations)
         .set({
-          rotationStatus: 'rolled_back',
+          rotationStatus: "rolled_back",
           completedAt: new Date(),
         })
         .where(eq(fileEncryptionKeyRotations.id, rotationId));
 
-      logger.info(`[KeyRotation] Rollback completed: ${rolledBackCount}/${rotatedFiles.length} files restored`);
+      logger.info(
+        `[KeyRotation] Rollback completed: ${rolledBackCount}/${rotatedFiles.length} files restored`,
+      );
     } catch (error) {
       logger.error(`[KeyRotation] Rollback failed:`, error);
       throw error;
@@ -434,7 +453,7 @@ export class FileEncryptionKeyRotationService {
         newVersion: sql<number>`count(*) filter (where ${fileUploads.keyVersion} = ${keyVersion})::int`,
       })
       .from(fileUploads)
-      .where(eq(fileUploads.status, 'active'));
+      .where(eq(fileUploads.status, "active"));
 
     details.push(`Total active files: ${result.total}`);
     details.push(`Files with v${keyVersion}: ${result.newVersion}`);
@@ -457,13 +476,17 @@ export class FileEncryptionKeyRotationService {
         verifiedCount++;
       } catch (error) {
         failedCount++;
-        details.push(`Failed to verify file ${file.id}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        details.push(
+          `Failed to verify file ${file.id}: ${error instanceof Error ? error.message : "Unknown error"}`,
+        );
       }
     }
 
     const passed = failedCount === 0 && result.newVersion > 0;
 
-    details.push(`Sample verification: ${verifiedCount}/${sampleFiles.length} files decrypted successfully`);
+    details.push(
+      `Sample verification: ${verifiedCount}/${sampleFiles.length} files decrypted successfully`,
+    );
 
     return {
       passed,
@@ -492,12 +515,7 @@ export class FileEncryptionKeyRotationService {
     const [result] = await db
       .select({ count: sql<number>`count(*)::int` })
       .from(fileUploads)
-      .where(
-        and(
-          eq(fileUploads.status, 'active'),
-          eq(fileUploads.keyVersion, currentVersion)
-        )
-      );
+      .where(and(eq(fileUploads.status, "active"), eq(fileUploads.keyVersion, currentVersion)));
 
     return result.count;
   }
@@ -508,14 +526,16 @@ export class FileEncryptionKeyRotationService {
   private static async getNextBatch(
     currentVersion: number,
     lastProcessedId: string | null,
-    batchSize: number
-  ): Promise<Array<{
-    id: string;
-    filename: string;
-    filePath: string;
-    orgProfileId: string;
-    keyVersion: number;
-  }>> {
+    batchSize: number,
+  ): Promise<
+    Array<{
+      id: string;
+      filename: string;
+      filePath: string;
+      orgProfileId: string;
+      keyVersion: number;
+    }>
+  > {
     const query = db
       .select({
         id: fileUploads.id,
@@ -527,10 +547,10 @@ export class FileEncryptionKeyRotationService {
       .from(fileUploads)
       .where(
         and(
-          eq(fileUploads.status, 'active'),
+          eq(fileUploads.status, "active"),
           eq(fileUploads.keyVersion, currentVersion),
-          lastProcessedId ? sql`${fileUploads.id} > ${lastProcessedId}` : sql`true`
-        )
+          lastProcessedId ? sql`${fileUploads.id} > ${lastProcessedId}` : sql`true`,
+        ),
       )
       .orderBy(fileUploads.id)
       .limit(batchSize);
@@ -542,8 +562,8 @@ export class FileEncryptionKeyRotationService {
    * Create backup directory for rotation
    */
   private static async createBackupDirectory(keyVersion: number): Promise<string> {
-    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const backupPath = path.join(UPLOAD_DIR, 'backups', `rotation-v${keyVersion}-${timestamp}`);
+    const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+    const backupPath = path.join(UPLOAD_DIR, "backups", `rotation-v${keyVersion}-${timestamp}`);
 
     await fs.mkdir(backupPath, { recursive: true, mode: 0o700 });
 
@@ -560,7 +580,7 @@ export class FileEncryptionKeyRotationService {
     checkpoint: RotationCheckpoint,
     filesRotated: number,
     filesFailed: number,
-    errorLog: RotationError[]
+    errorLog: RotationError[],
   ): Promise<void> {
     await db
       .update(fileEncryptionKeyRotations)
@@ -581,12 +601,14 @@ export class FileEncryptionKeyRotationService {
     await db
       .update(fileEncryptionKeyRotations)
       .set({
-        rotationStatus: 'failed',
+        rotationStatus: "failed",
         failedAt: new Date(),
-        errorLog: sql`${fileEncryptionKeyRotations.errorLog} || ${JSON.stringify([{
-          error: errorMessage,
-          timestamp: new Date().toISOString(),
-        }])}::jsonb`,
+        errorLog: sql`${fileEncryptionKeyRotations.errorLog} || ${JSON.stringify([
+          {
+            error: errorMessage,
+            timestamp: new Date().toISOString(),
+          },
+        ])}::jsonb`,
       })
       .where(eq(fileEncryptionKeyRotations.id, rotationId));
   }
@@ -604,9 +626,8 @@ export class FileEncryptionKeyRotationService {
       throw new Error(`Rotation ${rotationId} not found`);
     }
 
-    const progress = rotation.totalFiles > 0
-      ? Math.round((rotation.filesRotated / rotation.totalFiles) * 100)
-      : 0;
+    const progress =
+      rotation.totalFiles > 0 ? Math.round((rotation.filesRotated / rotation.totalFiles) * 100) : 0;
 
     const checkpoint = rotation.checkpointData as RotationCheckpoint;
 
@@ -662,12 +683,7 @@ export class FileEncryptionKeyRotationService {
     const [fileCount] = await db
       .select({ count: sql<number>`count(*)::int` })
       .from(fileUploads)
-      .where(
-        and(
-          eq(fileUploads.status, 'active'),
-          eq(fileUploads.keyVersion, currentVersion)
-        )
-      );
+      .where(and(eq(fileUploads.status, "active"), eq(fileUploads.keyVersion, currentVersion)));
 
     // Calculate next scheduled rotation (example: monthly on 1st at 2 AM)
     const nextScheduled = new Date();

@@ -61,7 +61,11 @@ export default function PartnerSettings() {
       queryClient.invalidateQueries({ queryKey: ["/api/my-partner/profile"] });
     },
     onError: (error: any) => {
-      toast({ title: "Failed to update notification setting", description: error.message, variant: "destructive" });
+      toast({
+        title: "Failed to update notification setting",
+        description: error.message,
+        variant: "destructive",
+      });
     },
   });
 
@@ -90,7 +94,9 @@ export default function PartnerSettings() {
     <div className="max-w-2xl mx-auto p-6 space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Partner Settings</h1>
-        <p className="text-sm text-muted-foreground mt-1">Manage your partner profile and preferences</p>
+        <p className="text-sm text-muted-foreground mt-1">
+          Manage your partner profile and preferences
+        </p>
       </div>
 
       {/* Profile */}
@@ -103,9 +109,13 @@ export default function PartnerSettings() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="capitalize">{profile?.tier || "Registered"} Partner</Badge>
+            <Badge variant="outline" className="capitalize">
+              {profile?.tier || "Registered"} Partner
+            </Badge>
             {profile?.partnerCode && (
-              <span className="text-xs text-muted-foreground font-mono">Code: {profile.partnerCode}</span>
+              <span className="text-xs text-muted-foreground font-mono">
+                Code: {profile.partnerCode}
+              </span>
             )}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -140,20 +150,26 @@ export default function PartnerSettings() {
           <CardTitle className="flex items-center gap-2 text-base">
             <User className="h-4 w-4" /> Account
           </CardTitle>
-          <CardDescription>Your personal account linked to this partner organisation</CardDescription>
+          <CardDescription>
+            Your personal account linked to this partner organisation
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label>Name</Label>
-              <p className="text-sm text-foreground">{user?.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : "—"}</p>
+              <p className="text-sm text-foreground">
+                {user?.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : "—"}
+              </p>
             </div>
             <div className="space-y-1.5">
               <Label>Email</Label>
               <p className="text-sm text-foreground">{user?.email || "—"}</p>
             </div>
           </div>
-          <p className="text-xs text-muted-foreground">To change your email or password, visit your account settings.</p>
+          <p className="text-xs text-muted-foreground">
+            To change your email or password, visit your account settings.
+          </p>
         </CardContent>
       </Card>
 
@@ -167,9 +183,21 @@ export default function PartnerSettings() {
         </CardHeader>
         <CardContent className="space-y-4">
           {[
-            { key: "notifyOnClientActivity" as const, label: "Client activity", description: "Alerts when client health scores change" },
-            { key: "notifyOnCommissionUpdates" as const, label: "Commission updates", description: "When commissions are approved or paid" },
-            { key: "notifyOnDealUpdates" as const, label: "Deal updates", description: "Status changes on active deals" },
+            {
+              key: "notifyOnClientActivity" as const,
+              label: "Client activity",
+              description: "Alerts when client health scores change",
+            },
+            {
+              key: "notifyOnCommissionUpdates" as const,
+              label: "Commission updates",
+              description: "When commissions are approved or paid",
+            },
+            {
+              key: "notifyOnDealUpdates" as const,
+              label: "Deal updates",
+              description: "Status changes on active deals",
+            },
           ].map(({ key, label, description }, idx) => (
             <div key={key}>
               {idx > 0 && <Separator className="mb-4" />}
@@ -201,7 +229,9 @@ export default function PartnerSettings() {
             <div>
               <p className="text-sm font-medium">Two-factor authentication</p>
               <p className="text-xs text-muted-foreground">
-                {profile?.twoFactorEnabled ? "Enabled — your account is protected" : "Not enabled — recommended for partner accounts"}
+                {profile?.twoFactorEnabled
+                  ? "Enabled — your account is protected"
+                  : "Not enabled — recommended for partner accounts"}
               </p>
             </div>
             <Badge variant={profile?.twoFactorEnabled ? "default" : "secondary"}>

@@ -32,14 +32,20 @@ export async function seedKoreaAustraliaControlsToComplianceControls() {
 
   // Combine all controls with framework identification
   const allKoreaAustraliaControls = [
-    ...SOUTH_KOREA_PIPA_CONTROLS.map(control => ({ ...control, frameworkName: "South Korea PIPA" })),
-    ...KOREA_FSC_CONTROLS.map(control => ({ ...control, frameworkName: "Korea FSC" })),
-    ...AUSTRALIA_PRIVACY_CONTROLS.map(control => ({ ...control, frameworkName: "Australia Privacy Act" })),
-    ...AUSTRALIA_ASIC_CONTROLS.map(control => ({ ...control, frameworkName: "ASIC" })),
+    ...SOUTH_KOREA_PIPA_CONTROLS.map((control) => ({
+      ...control,
+      frameworkName: "South Korea PIPA",
+    })),
+    ...KOREA_FSC_CONTROLS.map((control) => ({ ...control, frameworkName: "Korea FSC" })),
+    ...AUSTRALIA_PRIVACY_CONTROLS.map((control) => ({
+      ...control,
+      frameworkName: "Australia Privacy Act",
+    })),
+    ...AUSTRALIA_ASIC_CONTROLS.map((control) => ({ ...control, frameworkName: "ASIC" })),
   ];
 
   // Transform to compliance_controls table schema
-  const complianceControlRecords = allKoreaAustraliaControls.map(control => ({
+  const complianceControlRecords = allKoreaAustraliaControls.map((control) => ({
     controlId: control.id,
     name: control.name,
     description: control.description || null,
@@ -48,13 +54,20 @@ export async function seedKoreaAustraliaControlsToComplianceControls() {
     domain: control.domain || null,
     framework: control.framework || control.frameworkName,
     regulatoryReference: null,
-    severity: control.priority === "critical" ? "critical" : control.priority === "high" ? "high" : "medium",
+    severity:
+      control.priority === "critical"
+        ? "critical"
+        : control.priority === "high"
+          ? "high"
+          : "medium",
     implementationStatus: "not_started",
     evidence: control.evidenceRequired ? JSON.stringify(control.evidenceRequired) : null,
-    notes: control.testingProcedure ? JSON.stringify({
-      testingProcedure: control.testingProcedure,
-      implementationGuidance: control.implementationGuidance,
-    }) : null,
+    notes: control.testingProcedure
+      ? JSON.stringify({
+          testingProcedure: control.testingProcedure,
+          implementationGuidance: control.implementationGuidance,
+        })
+      : null,
   }));
 
   // Insert controls into compliance_controls table in batches
@@ -64,12 +77,16 @@ export async function seedKoreaAustraliaControlsToComplianceControls() {
     await db.insert(complianceControls).values(batch).onConflictDoNothing();
   }
 
-  logger.info(`  ✅ Seeded ${complianceControlRecords.length} Korea & Australia controls to compliance_controls table`);
+  logger.info(
+    `  ✅ Seeded ${complianceControlRecords.length} Korea & Australia controls to compliance_controls table`,
+  );
   logger.info(`    South Korea:`);
   logger.info(`      - PIPA: ${KOREA_AUSTRALIA_CONTROL_SUMMARY.southKorea.pipa} controls`);
   logger.info(`      - FSC: ${KOREA_AUSTRALIA_CONTROL_SUMMARY.southKorea.fsc} controls`);
   logger.info(`    Australia:`);
-  logger.info(`      - Privacy Act: ${KOREA_AUSTRALIA_CONTROL_SUMMARY.australia.privacyAct} controls`);
+  logger.info(
+    `      - Privacy Act: ${KOREA_AUSTRALIA_CONTROL_SUMMARY.australia.privacyAct} controls`,
+  );
   logger.info(`      - ASIC: ${KOREA_AUSTRALIA_CONTROL_SUMMARY.australia.asic} controls`);
   logger.info(`    Total: ${KOREA_AUSTRALIA_CONTROL_SUMMARY.total} controls`);
 }

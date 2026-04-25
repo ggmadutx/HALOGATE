@@ -91,8 +91,6 @@ export async function consolidateDuplicateFrameworks() {
   }
 
   if (totalMerged > 0) {
-    logger.info(
-      `🧹 Framework consolidation: merged ${totalMerged} duplicate row(s)`,
-    );
+    logger.info(`🧹 Framework consolidation: merged ${totalMerged} duplicate row(s)`);
   }
 }

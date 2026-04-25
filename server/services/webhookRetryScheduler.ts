@@ -16,35 +16,35 @@
  * - Customer service issues
  */
 
-import { db } from '../db';
-import { webhooks, webhookLogs } from '@shared/schema';
-import { eq, and, lte } from 'drizzle-orm';
-import { logger } from '../logger';
-import crypto from 'crypto';
-import { registerScheduledJob, unifiedJobScheduler } from './unifiedJobScheduler';
-import { safeFetch } from '../middleware/ssrfProtection';
+import { db } from "../db";
+import { webhooks, webhookLogs } from "@shared/schema";
+import { eq, and, lte } from "drizzle-orm";
+import { logger } from "../logger";
+import crypto from "crypto";
+import { registerScheduledJob, unifiedJobScheduler } from "./unifiedJobScheduler";
+import { safeFetch } from "../middleware/ssrfProtection";
 
-const WEBHOOK_RETRY_SCHEDULE = process.env.WEBHOOK_RETRY_SCHEDULE || '*/5 * * * *';
-const WEBHOOK_RETRY_ENABLED = process.env.WEBHOOK_RETRY_ENABLED !== 'false';
+const WEBHOOK_RETRY_SCHEDULE = process.env.WEBHOOK_RETRY_SCHEDULE || "*/5 * * * *";
+const WEBHOOK_RETRY_ENABLED = process.env.WEBHOOK_RETRY_ENABLED !== "false";
 const RETRY_DELAYS = [60, 300, 900];
 
 async function attemptDelivery(
   webhook: any,
   log: any,
   attemptNumber: number,
-  maxRetries: number
+  maxRetries: number,
 ): Promise<{ success: boolean; willRetry: boolean; statusCode?: number }> {
   const timestamp = new Date().toISOString();
   const payloadString = JSON.stringify(log.payload);
   const signature = signPayload(timestamp, payloadString, webhook.secret);
 
   const requestHeaders: Record<string, string> = {
-    'Content-Type': 'application/json',
-    'X-Halogate-Signature': `sha256=${signature}`,
-    'X-Halogate-Event': log.eventType,
-    'X-Halogate-Delivery': log.eventId,
-    'X-Halogate-Timestamp': timestamp,
-    'X-Halogate-Retry-Attempt': attemptNumber.toString(),
+    "Content-Type": "application/json",
+    "X-Halogate-Signature": `sha256=${signature}`,
+    "X-Halogate-Event": log.eventType,
+    "X-Halogate-Delivery": log.eventId,
+    "X-Halogate-Timestamp": timestamp,
+    "X-Halogate-Retry-Attempt": attemptNumber.toString(),
   };
 
   if (webhook.headers) {
@@ -53,19 +53,19 @@ async function attemptDelivery(
 
   try {
     const response = await safeFetch(webhook.url, {
-      method: 'POST',
+      method: "POST",
       headers: requestHeaders,
       body: payloadString,
       signal: AbortSignal.timeout(30000),
     });
 
-    const responseBody = await response.text().catch(() => '');
+    const responseBody = await response.text().catch(() => "");
 
     if (response.ok) {
       await db
         .update(webhookLogs)
         .set({
-          status: 'success',
+          status: "success",
           httpStatusCode: response.status,
           responseBody: responseBody.substring(0, 10000),
           attemptNumber,
@@ -74,7 +74,9 @@ async function attemptDelivery(
         })
         .where(eq(webhookLogs.id, log.id));
 
-      logger.info(`[Webhook Retry] Successfully delivered webhook ${log.id} on attempt ${attemptNumber}`);
+      logger.info(
+        `[Webhook Retry] Successfully delivered webhook ${log.id} on attempt ${attemptNumber}`,
+      );
       return { success: true, willRetry: false, statusCode: response.status };
     } else {
       return await handleRetryFailure(
@@ -82,11 +84,11 @@ async function attemptDelivery(
         attemptNumber,
         maxRetries,
         response.status,
-        `HTTP ${response.status}: ${responseBody.substring(0, 500)}`
+        `HTTP ${response.status}: ${responseBody.substring(0, 500)}`,
       );
     }
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
     return await handleRetryFailure(log.id, attemptNumber, maxRetries, undefined, errorMessage);
   }
 }
@@ -96,7 +98,7 @@ async function handleRetryFailure(
   attemptNumber: number,
   maxRetries: number,
   statusCode?: number,
-  errorMessage?: string
+  errorMessage?: string,
 ): Promise<{ success: boolean; willRetry: boolean; statusCode?: number }> {
   if (attemptNumber < maxRetries) {
     const delayIndex = Math.min(attemptNumber - 1, RETRY_DELAYS.length - 1);
@@ -106,7 +108,7 @@ async function handleRetryFailure(
     await db
       .update(webhookLogs)
       .set({
-        status: 'retrying',
+        status: "retrying",
         httpStatusCode: statusCode || null,
         errorMessage,
         attemptNumber,
@@ -115,14 +117,14 @@ async function handleRetryFailure(
       .where(eq(webhookLogs.id, logId));
 
     logger.warn(
-      `[Webhook Retry] Webhook ${logId} failed attempt ${attemptNumber}, retrying in ${delaySeconds}s`
+      `[Webhook Retry] Webhook ${logId} failed attempt ${attemptNumber}, retrying in ${delaySeconds}s`,
     );
     return { success: false, willRetry: true, statusCode };
   } else {
     await db
       .update(webhookLogs)
       .set({
-        status: 'failed',
+        status: "failed",
         httpStatusCode: statusCode || null,
         errorMessage: `Max retries (${maxRetries}) exceeded. Last error: ${errorMessage}`,
         attemptNumber,
@@ -131,7 +133,7 @@ async function handleRetryFailure(
       .where(eq(webhookLogs.id, logId));
 
     logger.error(
-      `[Webhook Retry] Webhook ${logId} permanently failed after ${attemptNumber} attempts`
+      `[Webhook Retry] Webhook ${logId} permanently failed after ${attemptNumber} attempts`,
     );
     return { success: false, willRetry: false, statusCode };
   }
@@ -139,9 +141,9 @@ async function handleRetryFailure(
 
 function signPayload(timestamp: string, payload: string, secret: string): string {
   const signedPayload = `${timestamp}.${payload}`;
-  const hmac = crypto.createHmac('sha256', secret);
+  const hmac = crypto.createHmac("sha256", secret);
   hmac.update(signedPayload);
-  return hmac.digest('hex');
+  return hmac.digest("hex");
 }
 
 export async function processWebhookRetries(): Promise<{
@@ -155,16 +157,11 @@ export async function processWebhookRetries(): Promise<{
   const pendingRetries = await db
     .select()
     .from(webhookLogs)
-    .where(
-      and(
-        eq(webhookLogs.status, 'retrying'),
-        lte(webhookLogs.nextRetryAt, now)
-      )
-    )
+    .where(and(eq(webhookLogs.status, "retrying"), lte(webhookLogs.nextRetryAt, now)))
     .limit(100);
 
   if (pendingRetries.length === 0) {
-    logger.info('[Webhook Retry] No pending retries found');
+    logger.info("[Webhook Retry] No pending retries found");
     return { processed: 0, succeeded: 0, failed: 0, retrying: 0 };
   }
 
@@ -190,8 +187,8 @@ export async function processWebhookRetries(): Promise<{
         await db
           .update(webhookLogs)
           .set({
-            status: 'failed',
-            errorMessage: 'Webhook configuration deleted',
+            status: "failed",
+            errorMessage: "Webhook configuration deleted",
           })
           .where(eq(webhookLogs.id, log.id));
         results.failed++;
@@ -203,8 +200,8 @@ export async function processWebhookRetries(): Promise<{
         await db
           .update(webhookLogs)
           .set({
-            status: 'failed',
-            errorMessage: 'Webhook is inactive',
+            status: "failed",
+            errorMessage: "Webhook is inactive",
           })
           .where(eq(webhookLogs.id, log.id));
         results.failed++;
@@ -230,7 +227,7 @@ export async function processWebhookRetries(): Promise<{
   }
 
   logger.info(
-    `[Webhook Retry] Processed ${results.processed}: ${results.succeeded} succeeded, ${results.failed} failed, ${results.retrying} retrying`
+    `[Webhook Retry] Processed ${results.processed}: ${results.succeeded} succeeded, ${results.failed} failed, ${results.retrying} retrying`,
   );
 
   return results;
@@ -241,38 +238,40 @@ export class WebhookRetryScheduler {
 
   static start(): void {
     if (!WEBHOOK_RETRY_ENABLED) {
-      logger.info('Webhook retry disabled (WEBHOOK_RETRY_ENABLED=false)');
+      logger.info("Webhook retry disabled (WEBHOOK_RETRY_ENABLED=false)");
       return;
     }
 
-    logger.info('Registering webhook retry job with unified scheduler...');
+    logger.info("Registering webhook retry job with unified scheduler...");
 
     this.retryJobId = registerScheduledJob(
-      'webhook-retry-processor',
+      "webhook-retry-processor",
       WEBHOOK_RETRY_SCHEDULE,
-      async () => { await processWebhookRetries(); },
+      async () => {
+        await processWebhookRetries();
+      },
       {
-        id: 'webhook-retry-processor',
-        description: 'Process failed webhook deliveries with exponential backoff retry',
-        priority: 'medium',
-        category: 'integrations',
+        id: "webhook-retry-processor",
+        description: "Process failed webhook deliveries with exponential backoff retry",
+        priority: "medium",
+        category: "integrations",
         timeoutMs: 300000,
         retryOnFailure: false,
-      }
+      },
     );
 
     logger.info(`Webhook retry job registered: ${WEBHOOK_RETRY_SCHEDULE} (every 5 minutes)`);
   }
 
   static stop(): void {
-    logger.info('Stopping webhook retry scheduler...');
+    logger.info("Stopping webhook retry scheduler...");
 
     if (this.retryJobId) {
       unifiedJobScheduler.disableJob(this.retryJobId);
       this.retryJobId = null;
     }
 
-    logger.info('Webhook retry scheduler stopped');
+    logger.info("Webhook retry scheduler stopped");
   }
 
   static async processRetries(): Promise<{
@@ -299,7 +298,7 @@ export class WebhookRetryScheduler {
   }
 
   static async runImmediateRetry(): Promise<void> {
-    logger.info('[Webhook Retry] Running immediate retry check...');
+    logger.info("[Webhook Retry] Running immediate retry check...");
     await processWebhookRetries();
   }
 }

@@ -56,7 +56,7 @@ const QUEUE_SLA_HOURS: Record<string, number> = {
 export class ResellerPipelineService {
   async convertApprovedClientToTenant(
     clientSubmissionId: string,
-    triggeredBy: string
+    triggeredBy: string,
   ): Promise<{ orgProfile: OrgProfile; event: PlatformEvent }> {
     const [submission] = await db
       .select()
@@ -69,7 +69,7 @@ export class ResellerPipelineService {
 
     if (submission.status !== "approved") {
       throw new Error(
-        `Client submission must be approved before conversion. Current status: ${submission.status}`
+        `Client submission must be approved before conversion. Current status: ${submission.status}`,
       );
     }
 
@@ -83,8 +83,8 @@ export class ResellerPipelineService {
       primaryEmail: submission.primaryContactEmail,
       website: submission.clientWebsite || undefined,
       headquartersLocation: submission.clientHeadquarters || undefined,
-      blockchains: submission.blockchains as string[] || [],
-      jurisdictions: submission.targetRegulations as string[] || [],
+      blockchains: (submission.blockchains as string[]) || [],
+      jurisdictions: (submission.targetRegulations as string[]) || [],
       subscriptionTier: submission.selectedTier,
       currentStage: "onboarding",
       onboardingMode: submission.preferredOnboardingMode || "automated",
@@ -93,10 +93,7 @@ export class ResellerPipelineService {
       provisionedViaReseller: true,
     };
 
-    const [orgProfile] = await db
-      .insert(orgProfiles)
-      .values(orgProfileData)
-      .returning();
+    const [orgProfile] = await db.insert(orgProfiles).values(orgProfileData).returning();
 
     await db
       .update(resellerClientSubmissions)
@@ -139,11 +136,11 @@ export class ResellerPipelineService {
       const appliedPresets = await verticalPresetService.applyPresetsFromSubmission(
         clientSubmissionId,
         orgProfile.id,
-        triggeredBy
+        triggeredBy,
       );
       if (appliedPresets) {
         logger.info(
-          `Auto-applied vertical presets for org ${orgProfile.id}: ${appliedPresets.vertical} -> ${appliedPresets.defaultPreset}`
+          `Auto-applied vertical presets for org ${orgProfile.id}: ${appliedPresets.vertical} -> ${appliedPresets.defaultPreset}`,
         );
       }
     } catch (presetError) {
@@ -154,7 +151,7 @@ export class ResellerPipelineService {
   }
 
   async recordLifecycleTransition(
-    data: InsertLifecycleStateTransition
+    data: InsertLifecycleStateTransition,
   ): Promise<LifecycleStateTransition> {
     const [orgProfile] = await db
       .select()
@@ -170,14 +167,14 @@ export class ResellerPipelineService {
 
     if (data.fromStage && currentStage !== data.fromStage) {
       logger.warn(
-        `Lifecycle transition mismatch: expected fromStage ${data.fromStage}, but org is in ${currentStage}`
+        `Lifecycle transition mismatch: expected fromStage ${data.fromStage}, but org is in ${currentStage}`,
       );
     }
 
     const allowedTransitions = VALID_LIFECYCLE_TRANSITIONS[currentStage] || [];
     if (!allowedTransitions.includes(targetStage)) {
       throw new Error(
-        `Invalid lifecycle transition: ${currentStage} -> ${targetStage}. Allowed: ${allowedTransitions.join(", ")}`
+        `Invalid lifecycle transition: ${currentStage} -> ${targetStage}. Allowed: ${allowedTransitions.join(", ")}`,
       );
     }
 
@@ -219,9 +216,7 @@ export class ResellerPipelineService {
     return transition;
   }
 
-  async getLifecycleTransitions(
-    orgProfileId?: string
-  ): Promise<LifecycleStateTransition[]> {
+  async getLifecycleTransitions(orgProfileId?: string): Promise<LifecycleStateTransition[]> {
     if (orgProfileId) {
       return db
         .select()
@@ -238,7 +233,7 @@ export class ResellerPipelineService {
 
   async autoRouteEscalation(
     escalationId: string,
-    triggeredBy?: string
+    triggeredBy?: string,
   ): Promise<EscalationAssignment> {
     const [escalation] = await db
       .select()
@@ -250,8 +245,7 @@ export class ResellerPipelineService {
     }
 
     const escalationType = this.determineEscalationType(escalation);
-    const assignedQueue =
-      (ESCALATION_TYPE_TO_QUEUE[escalationType] as any) || "general";
+    const assignedQueue = (ESCALATION_TYPE_TO_QUEUE[escalationType] as any) || "general";
     const slaHours = QUEUE_SLA_HOURS[assignedQueue] || 48;
     const slaDeadline = new Date(Date.now() + slaHours * 60 * 60 * 1000);
 
@@ -263,10 +257,7 @@ export class ResellerPipelineService {
       assignmentNotes: `Auto-routed based on escalation type: ${escalationType}. Severity: ${escalation.severity}`,
     };
 
-    const [assignment] = await db
-      .insert(escalationAssignments)
-      .values(assignmentData)
-      .returning();
+    const [assignment] = await db.insert(escalationAssignments).values(assignmentData).returning();
 
     await db
       .update(resellerEscalations)
@@ -302,7 +293,7 @@ export class ResellerPipelineService {
     escalationId: string,
     adminUserId: string,
     assignedBy: string,
-    notes?: string
+    notes?: string,
   ): Promise<EscalationAssignment> {
     const [existingAssignment] = await db
       .select()
@@ -348,7 +339,7 @@ export class ResellerPipelineService {
         adminUserId,
         "Escalation Assigned",
         `You have been assigned escalation ${escalationId}`,
-        `/halogate-admin/escalations/${escalationId}`
+        `/halogate-admin/escalations/${escalationId}`,
       );
 
       return updated;
@@ -380,7 +371,7 @@ export class ResellerPipelineService {
 
   async getEscalationQueue(
     queue?: string,
-    assignedTo?: string
+    assignedTo?: string,
   ): Promise<
     Array<{
       assignment: EscalationAssignment;
@@ -392,27 +383,20 @@ export class ResellerPipelineService {
       .from(escalationAssignments)
       .innerJoin(
         resellerEscalations,
-        eq(escalationAssignments.escalationId, resellerEscalations.id)
+        eq(escalationAssignments.escalationId, resellerEscalations.id),
       )
-      .orderBy(
-        desc(escalationAssignments.slaDeadline),
-        desc(escalationAssignments.createdAt)
-      );
+      .orderBy(desc(escalationAssignments.slaDeadline), desc(escalationAssignments.createdAt));
 
     const results = await query;
 
     let filtered = results;
 
     if (queue) {
-      filtered = filtered.filter(
-        (r) => r.escalation_assignments.assignedQueue === queue
-      );
+      filtered = filtered.filter((r) => r.escalation_assignments.assignedQueue === queue);
     }
 
     if (assignedTo) {
-      filtered = filtered.filter(
-        (r) => r.escalation_assignments.assignedTo === assignedTo
-      );
+      filtered = filtered.filter((r) => r.escalation_assignments.assignedTo === assignedTo);
     }
 
     return filtered.map((r) => ({
@@ -421,9 +405,7 @@ export class ResellerPipelineService {
     }));
   }
 
-  async emitPlatformEvent(
-    data: InsertPlatformEvent
-  ): Promise<PlatformEvent> {
+  async emitPlatformEvent(data: InsertPlatformEvent): Promise<PlatformEvent> {
     const [event] = await db.insert(platformEvents).values(data).returning();
     return event;
   }
@@ -431,7 +413,7 @@ export class ResellerPipelineService {
   async getPlatformEvents(
     topic?: string,
     orgProfileId?: string,
-    limit: number = 50
+    limit: number = 50,
   ): Promise<PlatformEvent[]> {
     const query = db.select().from(platformEvents);
 
@@ -440,10 +422,7 @@ export class ResellerPipelineService {
         .select()
         .from(platformEvents)
         .where(
-          and(
-            eq(platformEvents.topic, topic as any),
-            eq(platformEvents.sourceOrgId, orgProfileId)
-          )
+          and(eq(platformEvents.topic, topic as any), eq(platformEvents.sourceOrgId, orgProfileId)),
         )
         .orderBy(desc(platformEvents.createdAt))
         .limit(limit);
@@ -463,16 +442,10 @@ export class ResellerPipelineService {
         .limit(limit);
     }
 
-    return db
-      .select()
-      .from(platformEvents)
-      .orderBy(desc(platformEvents.createdAt))
-      .limit(limit);
+    return db.select().from(platformEvents).orderBy(desc(platformEvents.createdAt)).limit(limit);
   }
 
-  async getResellerClientSubmission(
-    id: string
-  ): Promise<ResellerClientSubmission | undefined> {
+  async getResellerClientSubmission(id: string): Promise<ResellerClientSubmission | undefined> {
     const [submission] = await db
       .select()
       .from(resellerClientSubmissions)
@@ -480,9 +453,7 @@ export class ResellerPipelineService {
     return submission;
   }
 
-  async getResellerEscalation(
-    id: string
-  ): Promise<ResellerEscalation | undefined> {
+  async getResellerEscalation(id: string): Promise<ResellerEscalation | undefined> {
     const [escalation] = await db
       .select()
       .from(resellerEscalations)
@@ -491,10 +462,7 @@ export class ResellerPipelineService {
   }
 
   async getResellerEscalations(): Promise<ResellerEscalation[]> {
-    return db
-      .select()
-      .from(resellerEscalations)
-      .orderBy(desc(resellerEscalations.createdAt));
+    return db.select().from(resellerEscalations).orderBy(desc(resellerEscalations.createdAt));
   }
 
   private generateOrgSlug(companyName: string): string {
@@ -548,19 +516,16 @@ export class ResellerPipelineService {
   private async notifyQueueAdmins(
     queue: string,
     escalation: ResellerEscalation,
-    assignment: EscalationAssignment
+    assignment: EscalationAssignment,
   ): Promise<void> {
-    const admins = await db
-      .select()
-      .from(users)
-      .where(eq(users.role, "halogate_admin"));
+    const admins = await db.select().from(users).where(eq(users.role, "halogate_admin"));
 
     for (const admin of admins.slice(0, 5)) {
       await this.createAdminNotification(
         admin.id,
         `New ${queue} Escalation`,
         `Escalation from ${escalation.resellerPartnerCode}: ${escalation.severity}. SLA: ${assignment.slaHours}h`,
-        `/halogate-admin/escalations/${escalation.id}`
+        `/halogate-admin/escalations/${escalation.id}`,
       );
     }
   }
@@ -569,7 +534,7 @@ export class ResellerPipelineService {
     userId: string,
     title: string,
     message: string,
-    link?: string
+    link?: string,
   ): Promise<void> {
     try {
       await db.insert(notifications).values({

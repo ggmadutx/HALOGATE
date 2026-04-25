@@ -174,14 +174,11 @@ export default function DoraRegisterOfInformation() {
     <main className="flex-1 overflow-y-auto p-6 space-y-6" data-testid="page-dora-roi">
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            DORA Register of Information
-          </h1>
+          <h1 className="text-2xl font-semibold tracking-tight">DORA Register of Information</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            ESA RoI (RT.01.01 / 02.01 / 03.01 / 05.01) — manage entities,
-            contracts, services and ICT providers, validate against the
-            technical standards, then export an xBRL-CSV bundle for your
-            competent authority.
+            ESA RoI (RT.01.01 / 02.01 / 03.01 / 05.01) — manage entities, contracts, services and
+            ICT providers, validate against the technical standards, then export an xBRL-CSV bundle
+            for your competent authority.
           </p>
         </div>
       </div>
@@ -236,9 +233,7 @@ function RegisterList({ onSelect }: { onSelect: (id: string) => void }) {
                   <TableCell className="font-medium">
                     {new Date(r.reportingReferenceDate).toISOString().slice(0, 10)}
                   </TableCell>
-                  <TableCell className="font-mono text-xs">
-                    {r.reportingEntityLei ?? "—"}
-                  </TableCell>
+                  <TableCell className="font-mono text-xs">{r.reportingEntityLei ?? "—"}</TableCell>
                   <TableCell>
                     <Badge variant="outline" className={STATUS_TONES[r.submissionStatus]}>
                       {r.submissionStatus}
@@ -350,13 +345,7 @@ function CreateRegisterDialog() {
 
 // ----- Register detail --------------------------------------------------
 
-function RegisterDetail({
-  registerId,
-  onBack,
-}: {
-  registerId: string;
-  onBack: () => void;
-}) {
+function RegisterDetail({ registerId, onBack }: { registerId: string; onBack: () => void }) {
   const { data: regWrap } = useQuery<Wrap<Register>>({
     queryKey: ["/api/dora/registers", registerId],
   });
@@ -522,12 +511,7 @@ function ActionsBar({
         )}
         Submit
       </Button>
-      <Button
-        size="sm"
-        variant="outline"
-        asChild
-        data-testid="button-export-register"
-      >
+      <Button size="sm" variant="outline" asChild data-testid="button-export-register">
         <a href={`/api/dora/registers/${registerId}/export.zip`}>
           <Download className="mr-2 h-4 w-4" />
           Download xBRL-CSV bundle
@@ -591,13 +575,7 @@ function EntitiesTab({
   );
 }
 
-function AddEntityDialog({
-  registerId,
-  disabled,
-}: {
-  registerId: string;
-  disabled: boolean;
-}) {
+function AddEntityDialog({ registerId, disabled }: { registerId: string; disabled: boolean }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     lei: "",
@@ -662,9 +640,7 @@ function AddEntityDialog({
             <Input
               maxLength={2}
               value={form.country}
-              onChange={(e) =>
-                setForm({ ...form, country: e.target.value.toUpperCase() })
-              }
+              onChange={(e) => setForm({ ...form, country: e.target.value.toUpperCase() })}
               placeholder="leave blank to use GLEIF"
               data-testid="input-entity-country"
             />
@@ -727,9 +703,7 @@ function ContractsTab({
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="text-base">
-          RT.02.01 — Contractual arrangements
-        </CardTitle>
+        <CardTitle className="text-base">RT.02.01 — Contractual arrangements</CardTitle>
         <AddContractDialog registerId={registerId} disabled={disableMutations} />
       </CardHeader>
       <CardContent>
@@ -753,13 +727,11 @@ function ContractsTab({
                   <div className="min-w-0">
                     <div className="font-medium text-sm">
                       {c.contractReferenceNumber}{" "}
-                      <span className="text-xs text-muted-foreground">
-                        — {c.ictProviderName}
-                      </span>
+                      <span className="text-xs text-muted-foreground">— {c.ictProviderName}</span>
                     </div>
                     <div className="text-xs text-muted-foreground mt-1">
-                      {c.contractType} · governed by {c.governingLawCountry ?? "—"} ·
-                      effective {c.effectiveDate?.slice(0, 10)}
+                      {c.contractType} · governed by {c.governingLawCountry ?? "—"} · effective{" "}
+                      {c.effectiveDate?.slice(0, 10)}
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -789,13 +761,7 @@ function ContractsTab({
   );
 }
 
-function AddContractDialog({
-  registerId,
-  disabled,
-}: {
-  registerId: string;
-  disabled: boolean;
-}) {
+function AddContractDialog({ registerId, disabled }: { registerId: string; disabled: boolean }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     contractReferenceNumber: "",
@@ -846,9 +812,7 @@ function AddContractDialog({
             <Label>Contract reference number</Label>
             <Input
               value={form.contractReferenceNumber}
-              onChange={(e) =>
-                setForm({ ...form, contractReferenceNumber: e.target.value })
-              }
+              onChange={(e) => setForm({ ...form, contractReferenceNumber: e.target.value })}
               data-testid="input-contract-ref"
             />
           </div>
@@ -857,9 +821,7 @@ function AddContractDialog({
             <Input
               maxLength={20}
               value={form.ictProviderLei}
-              onChange={(e) =>
-                setForm({ ...form, ictProviderLei: e.target.value.toUpperCase() })
-              }
+              onChange={(e) => setForm({ ...form, ictProviderLei: e.target.value.toUpperCase() })}
               data-testid="input-contract-provider-lei"
             />
           </div>
@@ -884,9 +846,7 @@ function AddContractDialog({
             <Label>Function description</Label>
             <Textarea
               value={form.functionDescription}
-              onChange={(e) =>
-                setForm({ ...form, functionDescription: e.target.value })
-              }
+              onChange={(e) => setForm({ ...form, functionDescription: e.target.value })}
               data-testid="input-contract-function"
             />
           </div>
@@ -894,9 +854,7 @@ function AddContractDialog({
             <Checkbox
               id="cif"
               checked={form.isCriticalOrImportant}
-              onCheckedChange={(v) =>
-                setForm({ ...form, isCriticalOrImportant: !!v })
-              }
+              onCheckedChange={(v) => setForm({ ...form, isCriticalOrImportant: !!v })}
               data-testid="checkbox-cif"
             />
             <Label htmlFor="cif" className="cursor-pointer">
@@ -918,9 +876,7 @@ function AddContractDialog({
               <Input
                 type="date"
                 value={form.terminationDate}
-                onChange={(e) =>
-                  setForm({ ...form, terminationDate: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, terminationDate: e.target.value })}
                 data-testid="input-contract-termination"
               />
             </div>
@@ -960,9 +916,7 @@ function AddContractDialog({
                 isCriticalOrImportant: form.isCriticalOrImportant,
                 effectiveDate: form.effectiveDate,
                 terminationDate: form.terminationDate || undefined,
-                noticePeriodDays: form.noticePeriodDays
-                  ? Number(form.noticePeriodDays)
-                  : undefined,
+                noticePeriodDays: form.noticePeriodDays ? Number(form.noticePeriodDays) : undefined,
                 governingLawCountry: form.governingLawCountry || undefined,
               })
             }
@@ -1004,9 +958,7 @@ function ServicesPanel({
       {isLoading ? (
         <Skeleton className="h-8 w-full" />
       ) : services.length === 0 ? (
-        <p className="text-xs text-muted-foreground">
-          No services declared yet for this contract.
-        </p>
+        <p className="text-xs text-muted-foreground">No services declared yet for this contract.</p>
       ) : (
         <Table>
           <TableHeader>
@@ -1022,9 +974,7 @@ function ServicesPanel({
           <TableBody>
             {services.map((s) => (
               <TableRow key={s.id} data-testid={`row-service-${s.id}`}>
-                <TableCell className="font-mono text-xs">
-                  {s.functionReference}
-                </TableCell>
+                <TableCell className="font-mono text-xs">{s.functionReference}</TableCell>
                 <TableCell>{s.functionName}</TableCell>
                 <TableCell>{s.serviceTypeCode ?? "—"}</TableCell>
                 <TableCell>
@@ -1100,9 +1050,7 @@ function AddServiceDialog({
             <Label>Function reference</Label>
             <Input
               value={form.functionReference}
-              onChange={(e) =>
-                setForm({ ...form, functionReference: e.target.value })
-              }
+              onChange={(e) => setForm({ ...form, functionReference: e.target.value })}
               data-testid="input-service-ref"
             />
           </div>
@@ -1118,9 +1066,7 @@ function AddServiceDialog({
             <Label>ESA service type code (e.g., S01)</Label>
             <Input
               value={form.serviceTypeCode}
-              onChange={(e) =>
-                setForm({ ...form, serviceTypeCode: e.target.value.toUpperCase() })
-              }
+              onChange={(e) => setForm({ ...form, serviceTypeCode: e.target.value.toUpperCase() })}
               data-testid="input-service-code"
             />
           </div>
@@ -1169,9 +1115,7 @@ function AddServiceDialog({
             <Input
               type="number"
               value={form.maxTolerableDowntimeHours}
-              onChange={(e) =>
-                setForm({ ...form, maxTolerableDowntimeHours: e.target.value })
-              }
+              onChange={(e) => setForm({ ...form, maxTolerableDowntimeHours: e.target.value })}
               data-testid="input-service-mtd"
             />
           </div>
@@ -1248,11 +1192,17 @@ function ProvidersTab({
                   <TableCell>{p.providerType}</TableCell>
                   <TableCell>
                     {p.isSubstitutable ? (
-                      <Badge variant="outline" className="bg-green-500/15 text-green-700 dark:text-green-400">
+                      <Badge
+                        variant="outline"
+                        className="bg-green-500/15 text-green-700 dark:text-green-400"
+                      >
                         yes
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="bg-red-500/15 text-red-700 dark:text-red-400">
+                      <Badge
+                        variant="outline"
+                        className="bg-red-500/15 text-red-700 dark:text-red-400"
+                      >
                         no
                       </Badge>
                     )}
@@ -1268,13 +1218,7 @@ function ProvidersTab({
   );
 }
 
-function AddProviderDialog({
-  registerId,
-  disabled,
-}: {
-  registerId: string;
-  disabled: boolean;
-}) {
+function AddProviderDialog({ registerId, disabled }: { registerId: string; disabled: boolean }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     lei: "",
@@ -1340,9 +1284,7 @@ function AddProviderDialog({
             <Input
               maxLength={2}
               value={form.country}
-              onChange={(e) =>
-                setForm({ ...form, country: e.target.value.toUpperCase() })
-              }
+              onChange={(e) => setForm({ ...form, country: e.target.value.toUpperCase() })}
               data-testid="input-provider-country"
             />
           </div>
@@ -1460,8 +1402,8 @@ function CorrectionsTab({ registerId }: { registerId: string }) {
               <h4 className="text-sm font-medium mb-2">Open ({open.length})</h4>
               {open.length === 0 ? (
                 <p className="text-xs text-muted-foreground">
-                  Nothing open. Submission gate is clear of errors when this list has
-                  no severity=error rows.
+                  Nothing open. Submission gate is clear of errors when this list has no
+                  severity=error rows.
                 </p>
               ) : (
                 <div className="space-y-2">
@@ -1484,11 +1426,7 @@ function CorrectionsTab({ registerId }: { registerId: string }) {
                 </h4>
                 <div className="space-y-2 opacity-60">
                   {resolved.map((c) => (
-                    <CorrectionRow
-                      key={c.id}
-                      correction={c}
-                      tone={severityTone(c.severity)}
-                    />
+                    <CorrectionRow key={c.id} correction={c} tone={severityTone(c.severity)} />
                   ))}
                 </div>
               </div>
@@ -1521,20 +1459,14 @@ function CorrectionRow({
           <Badge variant="outline" className={tone}>
             {correction.severity}
           </Badge>
-          <span className="font-mono text-xs text-muted-foreground">
-            {correction.code}
-          </span>
+          <span className="font-mono text-xs text-muted-foreground">{correction.code}</span>
           {correction.template && (
-            <span className="font-mono text-xs text-muted-foreground">
-              {correction.template}
-            </span>
+            <span className="font-mono text-xs text-muted-foreground">{correction.template}</span>
           )}
         </div>
         <p className="text-sm">{correction.message}</p>
         {correction.suggestedAction && (
-          <p className="text-xs text-muted-foreground">
-            → {correction.suggestedAction}
-          </p>
+          <p className="text-xs text-muted-foreground">→ {correction.suggestedAction}</p>
         )}
       </div>
       {onResolve && (

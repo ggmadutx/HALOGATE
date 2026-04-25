@@ -23,7 +23,7 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
         { type: "italic", match: italicMatch, index: italicMatch?.index ?? Infinity },
         { type: "code", match: codeMatch, index: codeMatch?.index ?? Infinity },
         { type: "link", match: linkMatch, index: linkMatch?.index ?? Infinity },
-      ].filter(m => m.match !== null);
+      ].filter((m) => m.match !== null);
 
       if (matches.length === 0) {
         parts.push(remaining);
@@ -43,21 +43,21 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
         parts.push(
           <strong key={key} className="font-semibold">
             {renderInlineFormatting(first.match[1], `${key}-inner`)}
-          </strong>
+          </strong>,
         );
         remaining = remaining.slice(first.index + first.match[0].length);
       } else if (first.type === "italic" && first.match) {
         parts.push(
           <em key={key} className="italic">
             {renderInlineFormatting(first.match[1], `${key}-inner`)}
-          </em>
+          </em>,
         );
         remaining = remaining.slice(first.index + first.match[0].length);
       } else if (first.type === "code" && first.match) {
         parts.push(
           <code key={key} className="px-1.5 py-0.5 bg-muted rounded text-sm font-mono">
             {first.match[1]}
-          </code>
+          </code>,
         );
         remaining = remaining.slice(first.index + first.match[0].length);
       } else if (first.type === "link" && first.match) {
@@ -80,7 +80,7 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
                 {linkText}
               </span>
             </Link>
-          )
+          ),
         );
         remaining = remaining.slice(first.index + first.match[0].length);
       } else {
@@ -91,22 +91,26 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
     return parts;
   };
 
-  const parseTableRows = (lines: string[], startIndex: number): { rows: string[][]; endIndex: number } => {
+  const parseTableRows = (
+    lines: string[],
+    startIndex: number,
+  ): { rows: string[][]; endIndex: number } => {
     const rows: string[][] = [];
     let i = startIndex;
 
     while (i < lines.length && lines[i].includes("|")) {
       const line = lines[i].trim();
-      const isTableSeparator = line.startsWith("|") && 
-                             line.endsWith("|") && 
-                             line.split('').every(char => "|-:\t ".includes(char));
+      const isTableSeparator =
+        line.startsWith("|") &&
+        line.endsWith("|") &&
+        line.split("").every((char) => "|-:\t ".includes(char));
       if (isTableSeparator) {
         i++;
         continue;
       }
       const cells = line
         .split("|")
-        .map(cell => cell.trim())
+        .map((cell) => cell.trim())
         .filter((_, idx, arr) => idx > 0 && idx < arr.length - 1);
       if (cells.length > 0) {
         rows.push(cells);
@@ -133,7 +137,7 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
             className={`my-2 ${listType === "ul" ? "list-disc" : "list-decimal"} list-inside space-y-1`}
           >
             {listItems}
-          </ListTag>
+          </ListTag>,
         );
         listItems = [];
         listType = null;
@@ -167,10 +171,7 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
                   {rows.slice(1).map((row, rowIdx) => (
                     <tr key={rowIdx} className="border-b border-border/50">
                       {row.map((cell, cellIdx) => (
-                        <td
-                          key={cellIdx}
-                          className="px-3 py-2 text-sm text-muted-foreground"
-                        >
+                        <td key={cellIdx} className="px-3 py-2 text-sm text-muted-foreground">
                           {renderInlineFormatting(cell, `td-${i}-${rowIdx}-${cellIdx}`)}
                         </td>
                       ))}
@@ -178,7 +179,7 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
                   ))}
                 </tbody>
               </table>
-            </div>
+            </div>,
           );
         }
         i = endIndex;
@@ -200,7 +201,7 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
         elements.push(
           <div key={`heading-${i}`} className={headingClasses[level]}>
             {renderInlineFormatting(text, `h-${i}`)}
-          </div>
+          </div>,
         );
         i++;
         continue;
@@ -212,7 +213,7 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
         elements.push(
           <h3 key={`section-${i}`} className="text-lg font-semibold mt-6 mb-2">
             {renderInlineFormatting(text, `section-${i}`)}
-          </h3>
+          </h3>,
         );
         i++;
         continue;
@@ -227,7 +228,7 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
         listItems.push(
           <li key={`li-${i}`} className="text-sm text-muted-foreground">
             {renderInlineFormatting(text, `li-${i}`)}
-          </li>
+          </li>,
         );
         i++;
         continue;
@@ -242,7 +243,7 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
         listItems.push(
           <li key={`li-${i}`} className="text-sm text-muted-foreground">
             {renderInlineFormatting(text, `li-${i}`)}
-          </li>
+          </li>,
         );
         i++;
         continue;
@@ -266,7 +267,7 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
       elements.push(
         <p key={`p-${i}`} className="text-sm text-muted-foreground mb-2 leading-relaxed">
           {renderInlineFormatting(trimmedLine, `p-${i}`)}
-        </p>
+        </p>,
       );
       i++;
     }

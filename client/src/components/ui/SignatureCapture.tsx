@@ -14,7 +14,10 @@ interface SignatureCaptureProps {
   typedName?: string;
 }
 
-export function SignatureCapture({ onSignatureComplete, typedName: initialTypedName = "" }: SignatureCaptureProps) {
+export function SignatureCapture({
+  onSignatureComplete,
+  typedName: initialTypedName = "",
+}: SignatureCaptureProps) {
   const [activeTab, setActiveTab] = useState<string>("type");
   const [typedName, setTypedName] = useState(initialTypedName);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
@@ -26,16 +29,16 @@ export function SignatureCapture({ onSignatureComplete, typedName: initialTypedN
   const initCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    
+
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     const rect = canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    
+
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    
+
     ctx.scale(dpr, dpr);
     ctx.strokeStyle = "hsl(173, 80%, 40%)";
     ctx.lineWidth = 2;
@@ -52,9 +55,9 @@ export function SignatureCapture({ onSignatureComplete, typedName: initialTypedN
   const getCanvasCoords = (e: React.MouseEvent | React.TouchEvent) => {
     const canvas = canvasRef.current;
     if (!canvas) return { x: 0, y: 0 };
-    
+
     const rect = canvas.getBoundingClientRect();
-    
+
     if ("touches" in e) {
       return {
         x: e.touches[0].clientX - rect.left,
@@ -77,18 +80,18 @@ export function SignatureCapture({ onSignatureComplete, typedName: initialTypedN
   const draw = (e: React.MouseEvent | React.TouchEvent) => {
     if (!isDrawingRef.current) return;
     e.preventDefault();
-    
+
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
 
     const coords = getCanvasCoords(e);
-    
+
     ctx.beginPath();
     ctx.moveTo(lastPosRef.current.x, lastPosRef.current.y);
     ctx.lineTo(coords.x, coords.y);
     ctx.stroke();
-    
+
     lastPosRef.current = coords;
   };
 
@@ -121,7 +124,7 @@ export function SignatureCapture({ onSignatureComplete, typedName: initialTypedN
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
-    
+
     const file = e.dataTransfer.files[0];
     if (file) {
       handleFileUpload(file);
@@ -197,7 +200,7 @@ export function SignatureCapture({ onSignatureComplete, typedName: initialTypedN
           </div>
           {typedName && (
             <div className="border rounded-md p-6 bg-muted/30 min-h-[100px] flex items-center justify-center">
-              <span 
+              <span
                 className="text-3xl text-foreground"
                 style={{ fontFamily: "'Brush Script MT', cursive" }}
                 data-testid="signature-preview-typed"
@@ -294,7 +297,9 @@ export function SignatureCapture({ onSignatureComplete, typedName: initialTypedN
                       }}
                       data-testid="input-file-upload"
                     />
-                    <Button type="button" variant="outline" size="sm" asChild><span>Browse Files</span></Button>
+                    <Button type="button" variant="outline" size="sm" asChild>
+                      <span>Browse Files</span>
+                    </Button>
                   </label>
                 </div>
               )}

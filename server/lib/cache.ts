@@ -77,7 +77,7 @@ class MemoryCache {
 
   async deleteByPattern(pattern: string): Promise<number> {
     let count = 0;
-    const regex = new RegExp('^' + pattern.replace(/\*/g, '.*') + '$');
+    const regex = new RegExp("^" + pattern.replace(/\*/g, ".*") + "$");
     for (const key of this.cache.keys()) {
       if (regex.test(key)) {
         this.cache.delete(key);
@@ -133,7 +133,7 @@ class MemoryCache {
   }
 }
 
-import { createClient, type RedisClientType } from 'redis';
+import { createClient, type RedisClientType } from "redis";
 
 /**
  * Redis Cache (Layer 2)
@@ -164,39 +164,39 @@ class RedisCache {
     }
 
     // Mask URL for logging (show host only)
-    const urlPreview = redisUrl.replace(/\/\/[^@]+@/, '//***@').replace(/:(\d+)$/, ':****');
+    const urlPreview = redisUrl.replace(/\/\/[^@]+@/, "//***@").replace(/:(\d+)$/, ":****");
 
     try {
       logger.info(`[Cache] Connecting to Redis: ${urlPreview}`);
-      
+
       this.client = createClient({ url: redisUrl });
 
-      this.client.on('error', (err: Error) => {
+      this.client.on("error", (err: Error) => {
         this.lastError = err.message;
         this.lastErrorTime = new Date();
-        logger.error('Redis error', { error: err.message });
+        logger.error("Redis error", { error: err.message });
         this.connected = false;
       });
 
-      this.client.on('connect', () => {
-        logger.info('[Cache] ✓ Redis connected successfully');
-        logger.info('✓ Redis connected');
+      this.client.on("connect", () => {
+        logger.info("[Cache] ✓ Redis connected successfully");
+        logger.info("✓ Redis connected");
         this.connected = true;
         this.lastError = null;
       });
 
-      this.client.on('reconnecting', () => {
-        logger.info('[Cache] Redis reconnecting...');
-        logger.info('Redis reconnecting...');
+      this.client.on("reconnecting", () => {
+        logger.info("[Cache] Redis reconnecting...");
+        logger.info("Redis reconnecting...");
       });
 
       await this.client.connect();
       this.initialized = true;
-      
+
       // Verify connection with a ping
       await this.client.ping();
-      logger.info('[Cache] ✓ Redis ping successful - cache layer active');
-      
+      logger.info("[Cache] ✓ Redis ping successful - cache layer active");
+
       return { success: true, message: "Redis connected and verified" };
     } catch (error: any) {
       const errorMsg = error?.message || String(error);
@@ -204,11 +204,11 @@ class RedisCache {
       this.lastErrorTime = new Date();
       this.connected = false;
       this.initialized = true;
-      
+
       logger.info(`[Cache] ✗ Redis connection failed: ${errorMsg}`);
-      logger.info('[Cache] Falling back to memory-only cache');
+      logger.info("[Cache] Falling back to memory-only cache");
       logger.error("Failed to connect to Redis", { error: errorMsg });
-      
+
       return { success: false, message: `Redis failed: ${errorMsg}` };
     }
   }
@@ -275,7 +275,10 @@ class RedisCache {
       }
       return 0;
     } catch (error: any) {
-      logger.warn("Redis deleteByPattern failed", { pattern, error: error?.message || String(error) });
+      logger.warn("Redis deleteByPattern failed", {
+        pattern,
+        error: error?.message || String(error),
+      });
       return 0;
     }
   }
@@ -328,14 +331,14 @@ class MultiLayerCache {
    * Returns status about Redis connection.
    */
   async initialize(): Promise<{ success: boolean; message: string; activeLayer: string }> {
-    logger.info('[Cache] Initializing multi-layer cache...');
-    
+    logger.info("[Cache] Initializing multi-layer cache...");
+
     const redisResult = await this.redis.initialize();
     this.initResult = redisResult;
-    
-    const activeLayer = this.redis.isConnected() ? 'memory + redis' : 'memory only';
+
+    const activeLayer = this.redis.isConnected() ? "memory + redis" : "memory only";
     logger.info(`[Cache] Active cache layer: ${activeLayer}`);
-    
+
     return {
       ...redisResult,
       activeLayer,
@@ -416,7 +419,7 @@ class MultiLayerCache {
 
     return {
       initialized: this.isInitialized(),
-      activeLayer: redisStats.connected ? 'memory + redis' : 'memory only',
+      activeLayer: redisStats.connected ? "memory + redis" : "memory only",
       memory: this.memory.getStats(),
       redis: redisStats,
       initResult: this.initResult,
@@ -427,7 +430,8 @@ class MultiLayerCache {
         totalRequests,
         hitRate: parseFloat(hitRate.toFixed(2)),
         uptime: uptimeSeconds,
-        requestsPerSecond: uptimeSeconds > 0 ? parseFloat((totalRequests / uptimeSeconds).toFixed(2)) : 0,
+        requestsPerSecond:
+          uptimeSeconds > 0 ? parseFloat((totalRequests / uptimeSeconds).toFixed(2)) : 0,
       },
     };
   }
@@ -460,10 +464,7 @@ export const cache = new MultiLayerCache();
  *     res.json(policies);
  *   });
  */
-export function cacheMiddleware(
-  ttl: number = 300,
-  keyGenerator?: (req: any) => string
-) {
+export function cacheMiddleware(ttl: number = 300, keyGenerator?: (req: any) => string) {
   return async (req: any, res: any, next: any) => {
     // Only cache GET requests
     if (req.method !== "GET") {
@@ -471,8 +472,7 @@ export function cacheMiddleware(
     }
 
     // Generate cache key
-    const cacheKey =
-      keyGenerator?.(req) || `route:${req.path}:${JSON.stringify(req.query)}`;
+    const cacheKey = keyGenerator?.(req) || `route:${req.path}:${JSON.stringify(req.query)}`;
 
     // Try to get from cache
     const cached = await cache.get(cacheKey);
@@ -549,18 +549,14 @@ export const CacheKeys = {
   // AI-specific cache keys
   aiControlSuggestion: (contentHash: string, frameworks: string[]) =>
     `ai:control:${contentHash}:${frameworks.sort().join(",")}`,
-  aiPolicySuggestion: (gapId: string, orgId: string) =>
-    `ai:policy:${gapId}:${orgId}`,
-  aiPolicyFill: (policyType: string, orgId: string) =>
-    `ai:policy-fill:${policyType}:${orgId}`,
+  aiPolicySuggestion: (gapId: string, orgId: string) => `ai:policy:${gapId}:${orgId}`,
+  aiPolicyFill: (policyType: string, orgId: string) => `ai:policy-fill:${policyType}:${orgId}`,
   aiEvidenceGeneration: (controlId: string, sourceHash: string) =>
     `ai:evidence:${controlId}:${sourceHash}`,
   aiControlAssessment: (controlId: string, evidenceHash: string) =>
     `ai:assessment:${controlId}:${evidenceHash}`,
-  aiComplianceNarrative: (controlId: string) =>
-    `ai:narrative:${controlId}`,
-  aiControlGuidance: (controlId: string) =>
-    `ai:guidance:${controlId}`,
+  aiComplianceNarrative: (controlId: string) => `ai:narrative:${controlId}`,
+  aiControlGuidance: (controlId: string) => `ai:guidance:${controlId}`,
   aiCrossFrameworkMapping: (controlId: string, sourceFramework: string) =>
     `ai:mapping:${controlId}:${sourceFramework}`,
 };

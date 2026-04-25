@@ -10,11 +10,11 @@ import {
   getScoreWithCorridorCredit,
   getAllScoresWithCorridorCredit,
 } from "../services/complianceScoringBidirectional";
-import { 
-  validateParams, 
+import {
+  validateParams,
   validateQuery,
-  orgIdParamSchema, 
-  scoringQuerySchema, 
+  orgIdParamSchema,
+  scoringQuerySchema,
   trendQuerySchema,
 } from "../middleware/validation";
 import { logger } from "../logger";
@@ -48,7 +48,7 @@ router.get(
       logger.error("[ValidationRoutes] Data quality report failed:", error);
       res.status(500).json({ error: "Failed to generate data quality report" });
     }
-  }
+  },
 );
 
 router.get(
@@ -61,7 +61,7 @@ router.get(
       if (!orgId) return;
       const { framework } = req.query;
 
-      if (framework && typeof framework === 'string') {
+      if (framework && typeof framework === "string") {
         const score = await getComplianceScore(orgId, framework);
         return res.json(score);
       }
@@ -72,7 +72,7 @@ router.get(
       logger.error("[ValidationRoutes] Scoring failed:", error);
       res.status(500).json({ error: "Failed to calculate compliance scores" });
     }
-  }
+  },
 );
 
 router.get(
@@ -87,8 +87,8 @@ router.get(
 
       const history = await getScoreHistory({
         orgId,
-        frameworkId: typeof framework === 'string' ? framework : undefined,
-        days: typeof days === 'string' ? parseInt(days, 10) : 90,
+        frameworkId: typeof framework === "string" ? framework : undefined,
+        days: typeof days === "string" ? parseInt(days, 10) : 90,
       });
 
       res.json({ orgId, history });
@@ -96,7 +96,7 @@ router.get(
       logger.error("[ValidationRoutes] Score trend failed:", error);
       res.status(500).json({ error: "Failed to retrieve score history" });
     }
-  }
+  },
 );
 
 router.get("/benchmarks", async (_req: Request, res: Response) => {
@@ -123,20 +123,30 @@ router.get(
       ]);
 
       const overallHealth = Math.round(
-        (qualityReport.overallScore * 0.4 + scores.overallScore * 0.6)
+        qualityReport.overallScore * 0.4 + scores.overallScore * 0.6,
       );
 
-      const maturityLevel = overallHealth >= 90 ? 'Optimizing'
-        : overallHealth >= 75 ? 'Managed'
-        : overallHealth >= 60 ? 'Defined'
-        : overallHealth >= 40 ? 'Developing'
-        : 'Initial';
+      const maturityLevel =
+        overallHealth >= 90
+          ? "Optimizing"
+          : overallHealth >= 75
+            ? "Managed"
+            : overallHealth >= 60
+              ? "Defined"
+              : overallHealth >= 40
+                ? "Developing"
+                : "Initial";
 
-      const complianceMaturity = scores.overallScore >= 90 ? 'Optimizing'
-        : scores.overallScore >= 75 ? 'Managed'
-        : scores.overallScore >= 60 ? 'Defined'
-        : scores.overallScore >= 40 ? 'Developing'
-        : 'Initial';
+      const complianceMaturity =
+        scores.overallScore >= 90
+          ? "Optimizing"
+          : scores.overallScore >= 75
+            ? "Managed"
+            : scores.overallScore >= 60
+              ? "Defined"
+              : scores.overallScore >= 40
+                ? "Developing"
+                : "Initial";
 
       let trendDelta = 0;
       try {
@@ -154,13 +164,22 @@ router.get(
         dataQuality: qualityReport.overallGrade,
         complianceScore: scores.overallScore,
         frameworkCoverage: scores.frameworks.length,
-        criticalIssues: qualityReport.topIssues.filter(i => i.severity === 'critical').length,
+        criticalIssues: qualityReport.topIssues.filter((i) => i.severity === "critical").length,
       };
 
       res.json({
         orgId,
         overallHealth,
-        healthGrade: overallHealth >= 90 ? 'A' : overallHealth >= 75 ? 'B' : overallHealth >= 60 ? 'C' : overallHealth >= 40 ? 'D' : 'F',
+        healthGrade:
+          overallHealth >= 90
+            ? "A"
+            : overallHealth >= 75
+              ? "B"
+              : overallHealth >= 60
+                ? "C"
+                : overallHealth >= 40
+                  ? "D"
+                  : "F",
         maturityLevel,
         dataQuality: {
           score: qualityReport.overallScore,
@@ -182,7 +201,7 @@ router.get(
       logger.error("[ValidationRoutes] Health check failed:", error);
       res.status(500).json({ error: "Failed to generate health report" });
     }
-  }
+  },
 );
 
 /**
@@ -204,15 +223,28 @@ router.post(
       const { existingFrameworks, frameworkId, sourceRegion, targetRegion } = req.body ?? {};
 
       if (!Array.isArray(existingFrameworks)) {
-        return res.status(400).json({ error: "existingFrameworks must be an array of framework IDs" });
+        return res
+          .status(400)
+          .json({ error: "existingFrameworks must be an array of framework IDs" });
       }
 
       if (frameworkId && typeof frameworkId === "string") {
-        const score = await getScoreWithCorridorCredit(orgId, frameworkId, existingFrameworks, sourceRegion, targetRegion);
+        const score = await getScoreWithCorridorCredit(
+          orgId,
+          frameworkId,
+          existingFrameworks,
+          sourceRegion,
+          targetRegion,
+        );
         return res.json(score);
       }
 
-      const scores = await getAllScoresWithCorridorCredit(orgId, existingFrameworks, sourceRegion, targetRegion);
+      const scores = await getAllScoresWithCorridorCredit(
+        orgId,
+        existingFrameworks,
+        sourceRegion,
+        targetRegion,
+      );
       res.json(scores);
     } catch (error) {
       logger.error("[ValidationRoutes] Cross-border scoring failed:", error);

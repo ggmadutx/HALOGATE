@@ -10,7 +10,12 @@
  * controls. The remaining 30% gap is where the org actually needs to invest.
  */
 
-import { getComplianceScore, getAllComplianceScores, type ComplianceScoreBreakdown, type OrgComplianceScores } from "./complianceScoringService";
+import {
+  getComplianceScore,
+  getAllComplianceScores,
+  type ComplianceScoreBreakdown,
+  type OrgComplianceScores,
+} from "./complianceScoringService";
 import { getCorridorRules, isMauritiusBridgeRecommended } from "../lib/corridorTransferability";
 import { forensicLedgerService } from "./forensicLedgerService";
 import { burnInTelemetryService } from "./burnInTelemetryService";
@@ -20,10 +25,10 @@ import { burnInTelemetryService } from "./burnInTelemetryService";
 // ---------------------------------------------------------------------------
 
 export interface CrossBorderScoreBreakdown extends ComplianceScoreBreakdown {
-  corridorCredit: number;      // percentage points added from existing frameworks
-  adjustedScore: number;       // finalScore = Math.min(100, score + corridorCredit)
-  creditedFrom: string[];      // which existing frameworks contributed
-  gapToClose: number;          // 100 - adjustedScore
+  corridorCredit: number; // percentage points added from existing frameworks
+  adjustedScore: number; // finalScore = Math.min(100, score + corridorCredit)
+  creditedFrom: string[]; // which existing frameworks contributed
+  gapToClose: number; // 100 - adjustedScore
   mauritiusBridgeShortcut?: boolean;
 }
 
@@ -88,7 +93,7 @@ export async function getScoreWithCorridorCredit(
     sourceRegion || "Unknown",
     targetRegion || "EU",
     existingFrameworks,
-    [frameworkId]
+    [frameworkId],
   );
 
   return {
@@ -158,21 +163,21 @@ export async function getAllScoresWithCorridorCredit(
           targetRegion: targetRegion || "EU",
           existingFrameworks,
           recommendation: "Mauritius Bridge (VAITOS) identified as optimal compliance shortcut.",
-          confidence: 0.95
+          confidence: 0.95,
         },
-        orgId
+        orgId,
       );
 
       // Also log to burn-in telemetry for the HUD
       await burnInTelemetryService.logEvent({
         orgProfileId: orgId,
-        type: 'logic_trace',
+        type: "logic_trace",
         event: `Bridge Shortcut Identified: ${sourceRegion} -> ${targetRegion}`,
         metadata: {
           recommendation: "Mauritius Bridge (VAITOS)",
           confidence: 0.95,
-          jurisdiction: "MU"
-        }
+          jurisdiction: "MU",
+        },
       });
     } catch (e) {
       // Non-blocking log failure

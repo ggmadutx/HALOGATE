@@ -27,11 +27,7 @@ import { bitcoinAnchors } from "@shared/schema";
 import { desc, eq, and, isNotNull } from "drizzle-orm";
 import { logger } from "../logger";
 import { AI_MODELS, DEFAULT_TEMPERATURE, isProduction } from "./aiModelConfig";
-import {
-  findStatuteByRef,
-  searchStatutes,
-  ensureStatutesSeed,
-} from "./statuteRegistryService";
+import { findStatuteByRef, searchStatutes, ensureStatutesSeed } from "./statuteRegistryService";
 import type { Statute } from "@shared/schema";
 
 // ---------------------------------------------------------------------------
@@ -74,8 +70,7 @@ export interface DefenseBrief {
 // Setup
 // ---------------------------------------------------------------------------
 
-const apiKey =
-  process.env.ANTHROPIC_API_KEY || process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY;
+const apiKey = process.env.ANTHROPIC_API_KEY || process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY;
 const anthropic = apiKey ? new Anthropic({ apiKey }) : null;
 const MODEL = AI_MODELS.anthropic.sonnet;
 
@@ -130,7 +125,8 @@ async function getLatestBlockchainProof(
         bitcoinTxId: anyAnchor.bitcoinTxId,
         merkleRoot: anyAnchor.merkleRoot,
         confirmations: anyAnchor.confirmations,
-        anchoredAt: anyAnchor.confirmedAt?.toISOString() ?? anyAnchor.createdAt?.toISOString() ?? null,
+        anchoredAt:
+          anyAnchor.confirmedAt?.toISOString() ?? anyAnchor.createdAt?.toISOString() ?? null,
         verifiable: !anyAnchor.isSimulated && !!anyAnchor.bitcoinTxId,
       };
     }

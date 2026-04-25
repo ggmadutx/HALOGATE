@@ -115,9 +115,7 @@ export default function OnboardingNudgesWidget() {
               <Lightbulb className="h-5 w-5 text-yellow-500" />
               Getting Started
             </CardTitle>
-            <CardDescription>
-              {progress.overallProgress}% complete
-            </CardDescription>
+            <CardDescription>{progress.overallProgress}% complete</CardDescription>
           </div>
           <Badge variant="secondary" className="text-sm">
             {progress.completedSteps.length}/5 steps
@@ -132,8 +130,8 @@ export default function OnboardingNudgesWidget() {
             {progress.overallProgress < 30
               ? "Just getting started"
               : progress.overallProgress < 70
-              ? "Making good progress"
-              : "Almost there!"}
+                ? "Making good progress"
+                : "Almost there!"}
           </p>
         </div>
 
@@ -162,9 +160,7 @@ export default function OnboardingNudgesWidget() {
                       {getIcon(nudge.type)}
                       <AlertTitle className="text-sm">{nudge.title}</AlertTitle>
                     </div>
-                    <AlertDescription className="text-xs">
-                      {nudge.message}
-                    </AlertDescription>
+                    <AlertDescription className="text-xs">{nudge.message}</AlertDescription>
                     <div className="flex gap-2">
                       {nudge.action && (
                         <Button

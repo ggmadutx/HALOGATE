@@ -1,21 +1,21 @@
 import crypto from "crypto";
 import type { IStorage } from "../storage";
-import { safeFetch } from '../middleware/ssrfProtection';
+import { safeFetch } from "../middleware/ssrfProtection";
 
 export const WEBHOOK_EVENTS = {
-  DSAR_CREATED: 'dsar.created',
-  DSAR_UPDATED: 'dsar.updated',
-  DSAR_COMPLETED: 'dsar.completed',
-  INCIDENT_CREATED: 'incident.created',
-  INCIDENT_UPDATED: 'incident.updated',
-  INCIDENT_RESOLVED: 'incident.resolved',
-  POLICY_CREATED: 'policy.created',
-  POLICY_UPDATED: 'policy.updated',
-  TASK_COMPLETED: 'task.completed',
-  PROGRAM_GENERATED: 'program.generated',
+  DSAR_CREATED: "dsar.created",
+  DSAR_UPDATED: "dsar.updated",
+  DSAR_COMPLETED: "dsar.completed",
+  INCIDENT_CREATED: "incident.created",
+  INCIDENT_UPDATED: "incident.updated",
+  INCIDENT_RESOLVED: "incident.resolved",
+  POLICY_CREATED: "policy.created",
+  POLICY_UPDATED: "policy.updated",
+  TASK_COMPLETED: "task.completed",
+  PROGRAM_GENERATED: "program.generated",
 } as const;
 
-export type WebhookEventType = typeof WEBHOOK_EVENTS[keyof typeof WEBHOOK_EVENTS];
+export type WebhookEventType = (typeof WEBHOOK_EVENTS)[keyof typeof WEBHOOK_EVENTS];
 
 interface DeliveryResult {
   webhookId: string;
@@ -49,7 +49,7 @@ export class WebhookDispatcher {
         eventType,
         eventId: deliveryId,
         payload,
-        status: 'pending',
+        status: "pending",
         attemptNumber: 1,
       });
 
@@ -66,7 +66,7 @@ export class WebhookDispatcher {
         log.id,
         webhook.id,
         1,
-        webhook.retryCount || 3
+        webhook.retryCount || 3,
       );
 
       results.push(result);
@@ -79,9 +79,9 @@ export class WebhookDispatcher {
 
   private signPayload(timestamp: string, payload: string, secret: string): string {
     const signedPayload = `${timestamp}.${payload}`;
-    const hmac = crypto.createHmac('sha256', secret);
+    const hmac = crypto.createHmac("sha256", secret);
     hmac.update(signedPayload);
-    return hmac.digest('hex');
+    return hmac.digest("hex");
   }
 
   private async sendWebhook(
@@ -97,14 +97,14 @@ export class WebhookDispatcher {
     logId: string,
     webhookId: string,
     attemptNumber: number,
-    maxRetries: number
+    maxRetries: number,
   ): Promise<DeliveryResult> {
     const requestHeaders: Record<string, string> = {
-      'Content-Type': 'application/json',
-      'X-Halogate-Signature': `sha256=${headers.signature}`,
-      'X-Halogate-Event': headers.eventType,
-      'X-Halogate-Delivery': headers.deliveryId,
-      'X-Halogate-Timestamp': headers.timestamp,
+      "Content-Type": "application/json",
+      "X-Halogate-Signature": `sha256=${headers.signature}`,
+      "X-Halogate-Event": headers.eventType,
+      "X-Halogate-Delivery": headers.deliveryId,
+      "X-Halogate-Timestamp": headers.timestamp,
     };
 
     if (headers.customHeaders) {
@@ -113,17 +113,17 @@ export class WebhookDispatcher {
 
     try {
       const response = await safeFetch(url, {
-        method: 'POST',
+        method: "POST",
         headers: requestHeaders,
         body: payload,
         signal: AbortSignal.timeout(30000), // 30 second timeout
       });
 
-      const responseBody = await response.text().catch(() => '');
+      const responseBody = await response.text().catch(() => "");
 
       if (response.ok) {
         await this.storage.updateWebhookLog(logId, {
-          status: 'success',
+          status: "success",
           httpStatusCode: response.status,
           responseBody: responseBody.substring(0, 10000),
           deliveredAt: new Date(),
@@ -142,18 +142,18 @@ export class WebhookDispatcher {
           attemptNumber,
           maxRetries,
           response.status,
-          `HTTP ${response.status}: ${responseBody.substring(0, 500)}`
+          `HTTP ${response.status}: ${responseBody.substring(0, 500)}`,
         );
       }
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       return await this.handleFailure(
         logId,
         webhookId,
         attemptNumber,
         maxRetries,
         undefined,
-        errorMessage
+        errorMessage,
       );
     }
   }
@@ -164,7 +164,7 @@ export class WebhookDispatcher {
     attemptNumber: number,
     maxRetries: number,
     statusCode?: number,
-    errorMessage?: string
+    errorMessage?: string,
   ): Promise<DeliveryResult> {
     if (attemptNumber < maxRetries) {
       const delayIndex = Math.min(attemptNumber - 1, this.retryDelays.length - 1);
@@ -172,7 +172,7 @@ export class WebhookDispatcher {
       const nextRetryAt = new Date(Date.now() + delaySeconds * 1000);
 
       await this.storage.updateWebhookLog(logId, {
-        status: 'retrying',
+        status: "retrying",
         httpStatusCode: statusCode || null,
         errorMessage,
         attemptNumber,
@@ -188,7 +188,7 @@ export class WebhookDispatcher {
       };
     } else {
       await this.storage.updateWebhookLog(logId, {
-        status: 'failed',
+        status: "failed",
         httpStatusCode: statusCode || null,
         errorMessage,
         attemptNumber,
@@ -212,7 +212,7 @@ export class WebhookDispatcher {
   }> {
     // MEDIUM FIX #11: Webhook retry processing now implemented via WebhookRetryScheduler
     // This method can be called manually for immediate retry processing
-    const { WebhookRetryScheduler } = await import('../services/webhookRetryScheduler');
+    const { WebhookRetryScheduler } = await import("../services/webhookRetryScheduler");
     return await WebhookRetryScheduler.processRetries();
   }
 }

@@ -1,9 +1,9 @@
 /**
  * AWS WAF SERVICE
- * 
+ *
  * Production-grade Web Application Firewall for protecting compliance platform.
  * Provides rule management, IP blocking, rate limiting, and threat detection.
- * 
+ *
  * FEATURES:
  * - Web ACL management
  * - Managed rule groups (AWS, marketplace)
@@ -75,7 +75,18 @@ export interface WAFRule {
 }
 
 export interface RuleStatement {
-  type: "IP_SET" | "RATE_BASED" | "GEO" | "REGEX" | "SIZE" | "XSS" | "SQLI" | "MANAGED" | "AND" | "OR" | "NOT";
+  type:
+    | "IP_SET"
+    | "RATE_BASED"
+    | "GEO"
+    | "REGEX"
+    | "SIZE"
+    | "XSS"
+    | "SQLI"
+    | "MANAGED"
+    | "AND"
+    | "OR"
+    | "NOT";
   ipSetArn?: string;
   rateLimit?: number;
   countryCodes?: string[];
@@ -201,7 +212,7 @@ class AWSWAFService {
     description: string,
     defaultAction: "ALLOW" | "BLOCK",
     rules: WAFRule[],
-    scope: WAFScope = "REGIONAL"
+    scope: WAFScope = "REGIONAL",
   ): Promise<WebACL> {
     const fullName = `${this.getTenantPrefix()}-${name}`;
 
@@ -287,7 +298,9 @@ class AWSWAFService {
     }
   }
 
-  public async listWebACLs(scope: WAFScope = "REGIONAL"): Promise<Array<{ id: string; name: string; arn: string }>> {
+  public async listWebACLs(
+    scope: WAFScope = "REGIONAL",
+  ): Promise<Array<{ id: string; name: string; arn: string }>> {
     if (!this.client) {
       return Array.from(this.aclCache.values()).map((a) => ({
         id: a.id,
@@ -310,7 +323,12 @@ class AWSWAFService {
     }
   }
 
-  public async deleteWebACL(id: string, name: string, lockToken: string, scope: WAFScope = "REGIONAL"): Promise<void> {
+  public async deleteWebACL(
+    id: string,
+    name: string,
+    lockToken: string,
+    scope: WAFScope = "REGIONAL",
+  ): Promise<void> {
     if (!this.client) {
       this.aclCache.delete(id);
       return;
@@ -337,7 +355,7 @@ class AWSWAFService {
     description: string,
     addresses: string[],
     ipVersion: "IPV4" | "IPV6" = "IPV4",
-    scope: WAFScope = "REGIONAL"
+    scope: WAFScope = "REGIONAL",
   ): Promise<IPSet> {
     const fullName = `${this.getTenantPrefix()}-${name}`;
 
@@ -414,7 +432,7 @@ class AWSWAFService {
     name: string,
     addresses: string[],
     lockToken: string,
-    scope: WAFScope = "REGIONAL"
+    scope: WAFScope = "REGIONAL",
   ): Promise<void> {
     if (!this.client) {
       const cached = this.ipSetCache.get(id);
@@ -437,7 +455,9 @@ class AWSWAFService {
     }
   }
 
-  public async listIPSets(scope: WAFScope = "REGIONAL"): Promise<Array<{ id: string; name: string; arn: string }>> {
+  public async listIPSets(
+    scope: WAFScope = "REGIONAL",
+  ): Promise<Array<{ id: string; name: string; arn: string }>> {
     if (!this.client) {
       return Array.from(this.ipSetCache.values()).map((i) => ({
         id: i.id,
@@ -466,7 +486,7 @@ class AWSWAFService {
     name: string,
     description: string,
     patterns: string[],
-    scope: WAFScope = "REGIONAL"
+    scope: WAFScope = "REGIONAL",
   ): Promise<RegexPatternSet> {
     const fullName = `${this.getTenantPrefix()}-${name}`;
 
@@ -502,7 +522,9 @@ class AWSWAFService {
     }
   }
 
-  public async listRegexPatternSets(scope: WAFScope = "REGIONAL"): Promise<Array<{ id: string; name: string; arn: string }>> {
+  public async listRegexPatternSets(
+    scope: WAFScope = "REGIONAL",
+  ): Promise<Array<{ id: string; name: string; arn: string }>> {
     if (!this.client) return [];
 
     try {
@@ -582,7 +604,11 @@ class AWSWAFService {
 
   // ==================== LOGGING ====================
 
-  public async enableLogging(webACLArn: string, logDestination: string, redactedFields?: string[]): Promise<void> {
+  public async enableLogging(
+    webACLArn: string,
+    logDestination: string,
+    redactedFields?: string[],
+  ): Promise<void> {
     if (!this.client) return;
 
     try {
@@ -614,7 +640,9 @@ class AWSWAFService {
       return {
         resourceArn: config.ResourceArn!,
         logDestinationConfigs: config.LogDestinationConfigs || [],
-        redactedFields: config.RedactedFields?.map((f) => f.SingleHeader?.Name || "").filter(Boolean),
+        redactedFields: config.RedactedFields?.map((f) => f.SingleHeader?.Name || "").filter(
+          Boolean,
+        ),
       };
     } catch (error) {
       logger.error("[AWSWAFService] Error getting logging configuration:", error);
@@ -642,7 +670,7 @@ class AWSWAFService {
     webACLArn: string,
     ruleMetricName: string,
     scope: WAFScope = "REGIONAL",
-    maxItems: number = 100
+    maxItems: number = 100,
   ): Promise<SampledRequest[]> {
     if (!this.client) {
       return [
@@ -681,10 +709,13 @@ class AWSWAFService {
           country: r.Request?.Country,
           uri: r.Request?.URI || "",
           method: r.Request?.Method || "",
-          headers: (r.Request?.Headers || []).reduce((acc, h) => {
-            if (h.Name && h.Value) acc[h.Name] = h.Value;
-            return acc;
-          }, {} as Record<string, string>),
+          headers: (r.Request?.Headers || []).reduce(
+            (acc, h) => {
+              if (h.Name && h.Value) acc[h.Name] = h.Value;
+              return acc;
+            },
+            {} as Record<string, string>,
+          ),
         },
         timestamp: r.Timestamp || new Date(),
         action: r.Action || "",
@@ -787,17 +818,20 @@ class AWSWAFService {
       "Halogate compliance platform protection",
       "ALLOW",
       rules,
-      scope
+      scope,
     );
   }
 
-  public async blockMaliciousIPs(ipAddresses: string[], scope: WAFScope = "REGIONAL"): Promise<IPSet> {
+  public async blockMaliciousIPs(
+    ipAddresses: string[],
+    scope: WAFScope = "REGIONAL",
+  ): Promise<IPSet> {
     return this.createIPSet(
       "blocked-ips",
       "Blocked malicious IP addresses",
       ipAddresses,
       "IPV4",
-      scope
+      scope,
     );
   }
 
@@ -808,7 +842,7 @@ class AWSWAFService {
   }> {
     // This would integrate with CloudWatch metrics in production
     const samples = await this.getSampledRequests(webACLArn, "AllRules");
-    
+
     const blocked = samples.filter((s) => s.action === "BLOCK").length;
     const allowed = samples.filter((s) => s.action === "ALLOW").length;
 
@@ -833,7 +867,12 @@ class AWSWAFService {
     return {
       Name: rule.name,
       Priority: rule.priority,
-      Action: rule.action === "COUNT" ? { Count: {} } : rule.action === "ALLOW" ? { Allow: {} } : { Block: {} },
+      Action:
+        rule.action === "COUNT"
+          ? { Count: {} }
+          : rule.action === "ALLOW"
+            ? { Allow: {} }
+            : { Block: {} },
       Statement: this.convertStatementToAWS(rule.statement),
       VisibilityConfig: {
         SampledRequestsEnabled: rule.visibilityConfig.sampledRequestsEnabled,

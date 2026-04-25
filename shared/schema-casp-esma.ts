@@ -1,4 +1,15 @@
-import { pgTable, varchar, text, boolean, timestamp, serial, integer, date, numeric, jsonb } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  varchar,
+  text,
+  boolean,
+  timestamp,
+  serial,
+  integer,
+  date,
+  numeric,
+  jsonb,
+} from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -22,8 +33,12 @@ export const caspAuthorizationRequirements = pgTable("casp_authorization_require
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertCaspAuthorizationRequirementSchema = createInsertSchema(caspAuthorizationRequirements).omit({ id: true, createdAt: true, updatedAt: true });
-export type InsertCaspAuthorizationRequirement = z.infer<typeof insertCaspAuthorizationRequirementSchema>;
+export const insertCaspAuthorizationRequirementSchema = createInsertSchema(
+  caspAuthorizationRequirements,
+).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertCaspAuthorizationRequirement = z.infer<
+  typeof insertCaspAuthorizationRequirementSchema
+>;
 export type CaspAuthorizationRequirement = typeof caspAuthorizationRequirements.$inferSelect;
 
 export const esmaRegisterEntries = pgTable("esma_register_entries", {
@@ -46,7 +61,11 @@ export const esmaRegisterEntries = pgTable("esma_register_entries", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertEsmaRegisterEntrySchema = createInsertSchema(esmaRegisterEntries).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertEsmaRegisterEntrySchema = createInsertSchema(esmaRegisterEntries).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertEsmaRegisterEntry = z.infer<typeof insertEsmaRegisterEntrySchema>;
 export type EsmaRegisterEntry = typeof esmaRegisterEntries.$inferSelect;
 
@@ -70,8 +89,12 @@ export const travelRuleComplianceRecords = pgTable("travel_rule_compliance_recor
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertTravelRuleComplianceRecordSchema = createInsertSchema(travelRuleComplianceRecords).omit({ id: true, createdAt: true, updatedAt: true });
-export type InsertTravelRuleComplianceRecord = z.infer<typeof insertTravelRuleComplianceRecordSchema>;
+export const insertTravelRuleComplianceRecordSchema = createInsertSchema(
+  travelRuleComplianceRecords,
+).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertTravelRuleComplianceRecord = z.infer<
+  typeof insertTravelRuleComplianceRecordSchema
+>;
 export type TravelRuleComplianceRecord = typeof travelRuleComplianceRecords.$inferSelect;
 
 export const caspTransitionalDeadlines = pgTable("casp_transitional_deadlines", {
@@ -92,7 +115,9 @@ export const caspTransitionalDeadlines = pgTable("casp_transitional_deadlines", 
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertCaspTransitionalDeadlineSchema = createInsertSchema(caspTransitionalDeadlines).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertCaspTransitionalDeadlineSchema = createInsertSchema(
+  caspTransitionalDeadlines,
+).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertCaspTransitionalDeadline = z.infer<typeof insertCaspTransitionalDeadlineSchema>;
 export type CaspTransitionalDeadline = typeof caspTransitionalDeadlines.$inferSelect;
 
@@ -133,6 +158,10 @@ export const esmaOrderBookRecords = pgTable("esma_order_book_records", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertEsmaOrderBookRecordSchema = createInsertSchema(esmaOrderBookRecords).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertEsmaOrderBookRecordSchema = createInsertSchema(esmaOrderBookRecords).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertEsmaOrderBookRecord = z.infer<typeof insertEsmaOrderBookRecordSchema>;
 export type EsmaOrderBookRecord = typeof esmaOrderBookRecords.$inferSelect;

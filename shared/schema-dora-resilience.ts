@@ -23,8 +23,12 @@ export const doraResilienceTestingProgram = pgTable("dora_resilience_testing_pro
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertDoraResilienceTestingProgramSchema = createInsertSchema(doraResilienceTestingProgram).omit({ id: true, createdAt: true, updatedAt: true });
-export type InsertDoraResilienceTestingProgram = z.infer<typeof insertDoraResilienceTestingProgramSchema>;
+export const insertDoraResilienceTestingProgramSchema = createInsertSchema(
+  doraResilienceTestingProgram,
+).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertDoraResilienceTestingProgram = z.infer<
+  typeof insertDoraResilienceTestingProgramSchema
+>;
 export type DoraResilienceTestingProgram = typeof doraResilienceTestingProgram.$inferSelect;
 
 export const doraThirdPartyExitStrategies = pgTable("dora_third_party_exit_strategies", {
@@ -48,6 +52,10 @@ export const doraThirdPartyExitStrategies = pgTable("dora_third_party_exit_strat
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertDoraThirdPartyExitStrategySchema = createInsertSchema(doraThirdPartyExitStrategies).omit({ id: true, createdAt: true, updatedAt: true });
-export type InsertDoraThirdPartyExitStrategy = z.infer<typeof insertDoraThirdPartyExitStrategySchema>;
+export const insertDoraThirdPartyExitStrategySchema = createInsertSchema(
+  doraThirdPartyExitStrategies,
+).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertDoraThirdPartyExitStrategy = z.infer<
+  typeof insertDoraThirdPartyExitStrategySchema
+>;
 export type DoraThirdPartyExitStrategy = typeof doraThirdPartyExitStrategies.$inferSelect;

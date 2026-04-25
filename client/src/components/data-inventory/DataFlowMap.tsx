@@ -24,7 +24,14 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Plus, Database, Cloud, Server, Globe, ArrowRight, Info } from "lucide-react";
 import type { DataFlowConnection, InsertDataFlowConnection } from "@shared/schema";
 import { insertDataFlowConnectionSchema } from "@shared/schema";
@@ -136,7 +143,7 @@ export function DataFlowMap() {
         nodeMap.set(sourceKey, {
           id: sourceKey,
           x: 80,
-          y: 60 + (nodeMap.size * 70) % (svgHeight - 120),
+          y: 60 + ((nodeMap.size * 70) % (svgHeight - 120)),
           type: nodeType,
           name: conn.sourceName,
         });
@@ -144,20 +151,24 @@ export function DataFlowMap() {
 
       const targetKey = `target-${conn.targetName}`;
       if (!nodeMap.has(targetKey)) {
-        const nodeType = conn.flowType === "storage" ? "storage" : 
-                         conn.flowType === "transfer" ? "destination" : "processing";
+        const nodeType =
+          conn.flowType === "storage"
+            ? "storage"
+            : conn.flowType === "transfer"
+              ? "destination"
+              : "processing";
         nodeMap.set(targetKey, {
           id: targetKey,
           x: svgWidth - 180,
-          y: 60 + (nodeMap.size * 70) % (svgHeight - 120),
+          y: 60 + ((nodeMap.size * 70) % (svgHeight - 120)),
           type: nodeType,
           name: conn.targetName,
         });
       }
     });
 
-    const sourceNodes = Array.from(nodeMap.values()).filter(n => n.id.startsWith("source-"));
-    const targetNodes = Array.from(nodeMap.values()).filter(n => n.id.startsWith("target-"));
+    const sourceNodes = Array.from(nodeMap.values()).filter((n) => n.id.startsWith("source-"));
+    const targetNodes = Array.from(nodeMap.values()).filter((n) => n.id.startsWith("target-"));
 
     sourceNodes.forEach((node, idx) => {
       node.y = 60 + idx * 80;
@@ -173,7 +184,7 @@ export function DataFlowMap() {
   const nodes = buildNodes();
 
   const getNodeByName = (name: string, prefix: string) => {
-    return nodes.find(n => n.id === `${prefix}-${name}`);
+    return nodes.find((n) => n.id === `${prefix}-${name}`);
   };
 
   const getNodeIcon = (type: string) => {
@@ -210,13 +221,20 @@ export function DataFlowMap() {
           </p>
         </div>
         <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-          <DialogTrigger asChild><Button 
-              onClick={() => toast({ title: "Adding connection", description: "Define a new data flow connection" })}
+          <DialogTrigger asChild>
+            <Button
+              onClick={() =>
+                toast({
+                  title: "Adding connection",
+                  description: "Define a new data flow connection",
+                })
+              }
               data-testid="button-add-flow-connection"
             >
               <Plus className="h-4 w-4 mr-2" />
               Add Connection
-            </Button></DialogTrigger>
+            </Button>
+          </DialogTrigger>
           <DialogContent className="max-w-lg">
             <DialogHeader>
               <DialogTitle>Add Data Flow Connection</DialogTitle>
@@ -234,7 +252,11 @@ export function DataFlowMap() {
                       <FormItem>
                         <FormLabel>Source Name</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g., User Portal" {...field} data-testid="input-source-name" />
+                          <Input
+                            placeholder="e.g., User Portal"
+                            {...field}
+                            data-testid="input-source-name"
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -275,7 +297,11 @@ export function DataFlowMap() {
                       <FormItem>
                         <FormLabel>Target Name</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g., Analytics DB" {...field} data-testid="input-target-name" />
+                          <Input
+                            placeholder="e.g., Analytics DB"
+                            {...field}
+                            data-testid="input-target-name"
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -335,7 +361,12 @@ export function DataFlowMap() {
                       <FormItem>
                         <FormLabel>Legal Basis</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g., Consent, Contract" {...field} value={field.value || ""} data-testid="input-legal-basis" />
+                          <Input
+                            placeholder="e.g., Consent, Contract"
+                            {...field}
+                            value={field.value || ""}
+                            data-testid="input-legal-basis"
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -350,7 +381,12 @@ export function DataFlowMap() {
                     <FormItem>
                       <FormLabel>Description</FormLabel>
                       <FormControl>
-                        <Input placeholder="Brief description of the data flow" {...field} value={field.value || ""} data-testid="input-description" />
+                        <Input
+                          placeholder="Brief description of the data flow"
+                          {...field}
+                          value={field.value || ""}
+                          data-testid="input-description"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -358,13 +394,21 @@ export function DataFlowMap() {
                 />
 
                 <div className="flex justify-end gap-2">
-                  <Button type="button" variant="outline" onClick={() => {
-                    setIsAddDialogOpen(false);
-                    toast({ title: "Cancelled", description: "Data flow connection cancelled" });
-                  }}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setIsAddDialogOpen(false);
+                      toast({ title: "Cancelled", description: "Data flow connection cancelled" });
+                    }}
+                  >
                     Cancel
                   </Button>
-                  <Button type="submit" disabled={createMutation.isPending} data-testid="button-submit-connection">
+                  <Button
+                    type="submit"
+                    disabled={createMutation.isPending}
+                    data-testid="button-submit-connection"
+                  >
                     {createMutation.isPending ? "Adding..." : "Add Connection"}
                   </Button>
                 </div>
@@ -377,12 +421,10 @@ export function DataFlowMap() {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-base">Flow Map</CardTitle>
-          <CardDescription>
-            Click on connections to view details
-          </CardDescription>
+          <CardDescription>Click on connections to view details</CardDescription>
         </CardHeader>
         <CardContent>
-          {(!connections || connections.length === 0) ? (
+          {!connections || connections.length === 0 ? (
             <div className="text-center py-16 text-muted-foreground">
               <Database className="h-12 w-12 mx-auto mb-4 opacity-50" />
               <p>No data flow connections defined</p>
@@ -416,7 +458,9 @@ export function DataFlowMap() {
 
                   if (!sourceNode || !targetNode) return null;
 
-                  const flowColor = FLOW_COLORS[conn.flowType as keyof typeof FLOW_COLORS] || FLOW_COLORS.collection;
+                  const flowColor =
+                    FLOW_COLORS[conn.flowType as keyof typeof FLOW_COLORS] ||
+                    FLOW_COLORS.collection;
 
                   return (
                     <g key={conn.id} data-testid={`flow-connection-${conn.id}`}>
@@ -478,11 +522,17 @@ export function DataFlowMap() {
         <CardContent>
           <div className="flex flex-wrap gap-4">
             <div className="flex items-center gap-2">
-              <div className="w-4 h-1 rounded" style={{ backgroundColor: FLOW_COLORS.collection }} />
+              <div
+                className="w-4 h-1 rounded"
+                style={{ backgroundColor: FLOW_COLORS.collection }}
+              />
               <span className="text-sm text-muted-foreground">Collection</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-4 h-1 rounded" style={{ backgroundColor: FLOW_COLORS.processing }} />
+              <div
+                className="w-4 h-1 rounded"
+                style={{ backgroundColor: FLOW_COLORS.processing }}
+              />
               <span className="text-sm text-muted-foreground">Processing</span>
             </div>
             <div className="flex items-center gap-2">
@@ -515,19 +565,24 @@ export function DataFlowMap() {
                 <div>
                   <span className="text-muted-foreground block mb-1">Source</span>
                   <span className="font-medium">{selectedNode.sourceName}</span>
-                  <Badge variant="outline" className="ml-2">{selectedNode.sourceType}</Badge>
+                  <Badge variant="outline" className="ml-2">
+                    {selectedNode.sourceType}
+                  </Badge>
                 </div>
                 <div>
                   <span className="text-muted-foreground block mb-1">Target</span>
                   <span className="font-medium">{selectedNode.targetName}</span>
-                  <Badge variant="outline" className="ml-2">{selectedNode.destinationType}</Badge>
+                  <Badge variant="outline" className="ml-2">
+                    {selectedNode.destinationType}
+                  </Badge>
                 </div>
                 <div>
                   <span className="text-muted-foreground block mb-1">Flow Type</span>
-                  <Badge 
-                    style={{ 
-                      backgroundColor: FLOW_COLORS[selectedNode.flowType as keyof typeof FLOW_COLORS],
-                      color: "#000"
+                  <Badge
+                    style={{
+                      backgroundColor:
+                        FLOW_COLORS[selectedNode.flowType as keyof typeof FLOW_COLORS],
+                      color: "#000",
                     }}
                   >
                     {selectedNode.flowType}
@@ -553,17 +608,23 @@ export function DataFlowMap() {
                 )}
               </div>
               <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => {
-                  setSelectedNode(null);
-                  toast({ title: "Closed", description: "Connection details closed" });
-                }}>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSelectedNode(null);
+                    toast({ title: "Closed", description: "Connection details closed" });
+                  }}
+                >
                   Close
                 </Button>
-                <Button 
-                  variant="destructive" 
+                <Button
+                  variant="destructive"
                   onClick={() => {
                     deleteMutation.mutate(selectedNode.id);
-                    toast({ title: "Deleting connection", description: "The data flow connection is being deleted" });
+                    toast({
+                      title: "Deleting connection",
+                      description: "The data flow connection is being deleted",
+                    });
                   }}
                   disabled={deleteMutation.isPending}
                   data-testid="button-delete-connection"

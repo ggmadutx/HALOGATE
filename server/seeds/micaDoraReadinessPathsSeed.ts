@@ -1,12 +1,12 @@
 /**
  * MiCA/DORA Readiness Paths and Compliance Playbooks - Seed Data
- * 
+ *
  * Creates:
  * - 3 Readiness Paths for MiCA/DORA compliance preparation
  * - 3 Compliance Playbooks for incident management operations
- * 
+ *
  * All sample data is labeled with (Sample) for authenticity compliance.
- * Uses existing database tables: readiness_paths, playbook_scenarios, playbook_phases, 
+ * Uses existing database tables: readiness_paths, playbook_scenarios, playbook_phases,
  * playbook_milestones, playbook_action_items
  */
 
@@ -35,10 +35,16 @@ const micaAuthorizationPath: InsertReadinessPath = {
   frameworkId: 1, // Will be dynamically set from MiCA framework
   businessType: "crypto_exchange",
   name: "MiCA Authorization Readiness Path (Sample)",
-  description: "Comprehensive readiness path for crypto-asset service providers (CASPs) seeking MiCA authorization. Covers all regulatory requirements from initial assessment through authorization application and ongoing compliance. This sample path includes typical milestones and steps based on MiCA Article 59-68 requirements.",
+  description:
+    "Comprehensive readiness path for crypto-asset service providers (CASPs) seeking MiCA authorization. Covers all regulatory requirements from initial assessment through authorization application and ongoing compliance. This sample path includes typical milestones and steps based on MiCA Article 59-68 requirements.",
   totalEstimatedDays: 180,
   difficulty: "advanced",
-  prerequisites: ["Existing business operations in EU", "Legal entity established", "Adequate capital reserves", "Compliance team in place"],
+  prerequisites: [
+    "Existing business operations in EU",
+    "Legal entity established",
+    "Adequate capital reserves",
+    "Compliance team in place",
+  ],
   isActive: true,
 };
 
@@ -46,10 +52,15 @@ const doraResiliencePath: InsertReadinessPath = {
   frameworkId: 2, // Will be dynamically set from DORA framework
   businessType: "crypto_exchange",
   name: "DORA ICT Risk Management Readiness Path (Sample)",
-  description: "Digital Operational Resilience Act (DORA) readiness path for financial entities and crypto-asset service providers. Focuses on ICT risk management framework, incident reporting, digital resilience testing, and third-party risk management. Sample milestones aligned with DORA Articles 5-16.",
+  description:
+    "Digital Operational Resilience Act (DORA) readiness path for financial entities and crypto-asset service providers. Focuses on ICT risk management framework, incident reporting, digital resilience testing, and third-party risk management. Sample milestones aligned with DORA Articles 5-16.",
   totalEstimatedDays: 120,
   difficulty: "advanced",
-  prerequisites: ["ICT risk management policy exists", "Asset inventory documented", "Incident response team designated"],
+  prerequisites: [
+    "ICT risk management policy exists",
+    "Asset inventory documented",
+    "Incident response team designated",
+  ],
   isActive: true,
 };
 
@@ -57,10 +68,15 @@ const combinedIncidentPath: InsertReadinessPath = {
   frameworkId: 1, // Will reference combined MiCA/DORA framework
   businessType: "crypto_exchange",
   name: "MiCA/DORA Incident Response Readiness Path (Sample)",
-  description: "Integrated readiness path combining MiCA operational resilience requirements with DORA incident management obligations. Designed for organizations that must comply with both regulations simultaneously. Sample path covers incident detection, classification, NCA notification, and post-incident review processes.",
+  description:
+    "Integrated readiness path combining MiCA operational resilience requirements with DORA incident management obligations. Designed for organizations that must comply with both regulations simultaneously. Sample path covers incident detection, classification, NCA notification, and post-incident review processes.",
   totalEstimatedDays: 90,
   difficulty: "intermediate",
-  prerequisites: ["MiCA authorization in progress or granted", "DORA compliance program initiated", "Incident response policy approved"],
+  prerequisites: [
+    "MiCA authorization in progress or granted",
+    "DORA compliance program initiated",
+    "Incident response policy approved",
+  ],
   isActive: true,
 };
 
@@ -73,7 +89,8 @@ const generateId = () => `mica-dora-${Date.now()}-${Math.random().toString(36).s
 const majorIncidentScenario: InsertPlaybookScenario = {
   id: "mica-dora-major-ict-incident-001",
   name: "Major ICT Incident Response Playbook (Sample)",
-  description: "Step-by-step playbook for responding to major ICT-related incidents under DORA classification. Covers detection, triage, containment, NCA notification, resolution, and post-incident review phases. Sample playbook aligned with DORA Article 17-18 requirements.",
+  description:
+    "Step-by-step playbook for responding to major ICT-related incidents under DORA classification. Covers detection, triage, containment, NCA notification, resolution, and post-incident review phases. Sample playbook aligned with DORA Article 17-18 requirements.",
   companyType: "crypto_exchange",
   userCount: 50,
   durationMonths: 1,
@@ -86,7 +103,8 @@ const majorIncidentScenario: InsertPlaybookScenario = {
 const ncaNotificationScenario: InsertPlaybookScenario = {
   id: "mica-dora-nca-notification-001",
   name: "NCA Notification Playbook (Sample)",
-  description: "Comprehensive playbook for notifying National Competent Authorities of ICT-related incidents per DORA Article 19 requirements. Covers initial notification (within 4 hours), intermediate reports, and final reports. Sample procedures for EU-wide NCA engagement.",
+  description:
+    "Comprehensive playbook for notifying National Competent Authorities of ICT-related incidents per DORA Article 19 requirements. Covers initial notification (within 4 hours), intermediate reports, and final reports. Sample procedures for EU-wide NCA engagement.",
   companyType: "crypto_exchange",
   userCount: 50,
   durationMonths: 1,
@@ -99,7 +117,8 @@ const ncaNotificationScenario: InsertPlaybookScenario = {
 const liaisonEngagementScenario: InsertPlaybookScenario = {
   id: "mica-dora-liaison-engagement-001",
   name: "Regulatory Liaison Engagement Playbook (Sample)",
-  description: "Playbook for establishing and maintaining effective relationships with National Competent Authorities. Covers pre-engagement preparation, communication protocols, information requests, and ongoing liaison management. Sample engagement framework for MiCA/DORA compliance.",
+  description:
+    "Playbook for establishing and maintaining effective relationships with National Competent Authorities. Covers pre-engagement preparation, communication protocols, information requests, and ongoing liaison management. Sample engagement framework for MiCA/DORA compliance.",
   companyType: "crypto_exchange",
   userCount: 50,
   durationMonths: 3,
@@ -151,7 +170,8 @@ const majorIncidentPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "mica-dora-major-ict-incident-001",
     name: "Resolution & Recovery",
     codename: "RESOLVE",
-    description: "Investigate root cause, remediate vulnerabilities, and restore normal operations.",
+    description:
+      "Investigate root cause, remediate vulnerabilities, and restore normal operations.",
     focus: "Full resolution with enhanced controls",
     monthStart: 1,
     monthEnd: 1,
@@ -179,7 +199,8 @@ const ncaNotificationPhases: Omit<InsertPlaybookPhase, "id">[] = [
     scenarioId: "mica-dora-nca-notification-001",
     name: "NCA Identification",
     codename: "IDENTIFY",
-    description: "Identify relevant National Competent Authority(ies) based on authorization jurisdiction.",
+    description:
+      "Identify relevant National Competent Authority(ies) based on authorization jurisdiction.",
     focus: "Correct authority identification",
     monthStart: 1,
     monthEnd: 1,
@@ -278,13 +299,18 @@ const liaisonEngagementPhases: Omit<InsertPlaybookPhase, "id">[] = [
 ];
 
 // Milestones for Major ICT Incident (Phase 1 - Detection & Triage)
-const generateMajorIncidentMilestones = (phaseId: string, phaseIndex: number): Omit<InsertPlaybookMilestone, "id">[] => {
+const generateMajorIncidentMilestones = (
+  phaseId: string,
+  phaseIndex: number,
+): Omit<InsertPlaybookMilestone, "id">[] => {
   const milestonesByPhase: Record<number, Omit<InsertPlaybookMilestone, "id">[]> = {
-    1: [ // Detection & Triage
+    1: [
+      // Detection & Triage
       {
         phaseId,
         name: "Confirm Incident Detection",
-        description: "Validate incident detection source, capture initial indicators, and activate incident response team.",
+        description:
+          "Validate incident detection source, capture initial indicators, and activate incident response team.",
         expectedOutcome: "Incident confirmed and response team mobilized",
         linkedFeature: "/mica-dora-incidents",
         orderIndex: 1,
@@ -293,7 +319,8 @@ const generateMajorIncidentMilestones = (phaseId: string, phaseIndex: number): O
       {
         phaseId,
         name: "Establish Incident Command",
-        description: "Designate Incident Commander, establish command structure, and begin timeline documentation.",
+        description:
+          "Designate Incident Commander, establish command structure, and begin timeline documentation.",
         expectedOutcome: "Clear command structure with accountability",
         linkedFeature: "/incident-command",
         orderIndex: 2,
@@ -302,18 +329,21 @@ const generateMajorIncidentMilestones = (phaseId: string, phaseIndex: number): O
       {
         phaseId,
         name: "Initial Scope Assessment",
-        description: "Assess initial scope of affected systems, services, and potential impact on clients/assets.",
+        description:
+          "Assess initial scope of affected systems, services, and potential impact on clients/assets.",
         expectedOutcome: "Preliminary impact assessment completed",
         linkedFeature: "/mica-dora-incidents",
         orderIndex: 3,
         status: "not_started",
       },
     ],
-    2: [ // Containment & Classification
+    2: [
+      // Containment & Classification
       {
         phaseId,
         name: "Execute Containment Measures",
-        description: "Isolate affected systems, preserve forensic evidence, and prevent incident expansion.",
+        description:
+          "Isolate affected systems, preserve forensic evidence, and prevent incident expansion.",
         expectedOutcome: "Incident contained with evidence preserved",
         linkedFeature: "/incident-command",
         orderIndex: 1,
@@ -322,18 +352,21 @@ const generateMajorIncidentMilestones = (phaseId: string, phaseIndex: number): O
       {
         phaseId,
         name: "Apply DORA Classification",
-        description: "Classify incident as Major, Significant, or Minor per DORA Article 18 criteria.",
+        description:
+          "Classify incident as Major, Significant, or Minor per DORA Article 18 criteria.",
         expectedOutcome: "Formal classification with notification requirements identified",
         linkedFeature: "/mica-dora-incidents",
         orderIndex: 2,
         status: "not_started",
       },
     ],
-    3: [ // NCA Notification
+    3: [
+      // NCA Notification
       {
         phaseId,
         name: "Prepare Initial Notification",
-        description: "Complete DORA notification template with available information within 4-hour deadline.",
+        description:
+          "Complete DORA notification template with available information within 4-hour deadline.",
         expectedOutcome: "Notification document ready for submission",
         linkedFeature: "/mica-dora-incidents",
         orderIndex: 1,
@@ -342,18 +375,21 @@ const generateMajorIncidentMilestones = (phaseId: string, phaseIndex: number): O
       {
         phaseId,
         name: "Submit to NCA Portal",
-        description: "Submit notification through designated NCA channel and obtain acknowledgment receipt.",
+        description:
+          "Submit notification through designated NCA channel and obtain acknowledgment receipt.",
         expectedOutcome: "Confirmed submission with reference number",
         linkedFeature: "/regulator-submissions",
         orderIndex: 2,
         status: "not_started",
       },
     ],
-    4: [ // Resolution & Recovery
+    4: [
+      // Resolution & Recovery
       {
         phaseId,
         name: "Root Cause Investigation",
-        description: "Conduct thorough investigation to identify root cause, attack vectors, and full scope.",
+        description:
+          "Conduct thorough investigation to identify root cause, attack vectors, and full scope.",
         expectedOutcome: "Confirmed root cause with documented findings",
         linkedFeature: "/mica-dora-incidents",
         orderIndex: 1,
@@ -362,18 +398,21 @@ const generateMajorIncidentMilestones = (phaseId: string, phaseIndex: number): O
       {
         phaseId,
         name: "Implement Remediation",
-        description: "Execute remediation plan, patch vulnerabilities, and restore systems from verified backups.",
+        description:
+          "Execute remediation plan, patch vulnerabilities, and restore systems from verified backups.",
         expectedOutcome: "Systems restored with enhanced controls",
         linkedFeature: "/incident-command",
         orderIndex: 2,
         status: "not_started",
       },
     ],
-    5: [ // Post-Incident Review
+    5: [
+      // Post-Incident Review
       {
         phaseId,
         name: "Submit Final NCA Report",
-        description: "Prepare comprehensive final report including root cause, timeline, and preventive measures.",
+        description:
+          "Prepare comprehensive final report including root cause, timeline, and preventive measures.",
         expectedOutcome: "Final report submitted within one month deadline",
         linkedFeature: "/mica-dora-incidents",
         orderIndex: 1,
@@ -382,7 +421,8 @@ const generateMajorIncidentMilestones = (phaseId: string, phaseIndex: number): O
       {
         phaseId,
         name: "Conduct Post-Incident Review",
-        description: "Facilitate lessons learned session, document findings, and create improvement action items.",
+        description:
+          "Facilitate lessons learned session, document findings, and create improvement action items.",
         expectedOutcome: "Lessons documented with assigned improvements",
         linkedFeature: "/audit-findings",
         orderIndex: 2,
@@ -390,18 +430,22 @@ const generateMajorIncidentMilestones = (phaseId: string, phaseIndex: number): O
       },
     ],
   };
-  
+
   return milestonesByPhase[phaseIndex] || [];
 };
 
 // Action items for milestones
-const generateActionItems = (milestoneId: string, milestoneIndex: number): Omit<InsertPlaybookActionItem, "id">[] => {
+const generateActionItems = (
+  milestoneId: string,
+  milestoneIndex: number,
+): Omit<InsertPlaybookActionItem, "id">[] => {
   const baseItems: Omit<InsertPlaybookActionItem, "id">[] = [
     {
       milestoneId,
       title: "Review and verify completion criteria",
       description: "Ensure all milestone requirements are understood and prerequisites are met.",
-      instructions: "Review milestone description and expected outcomes. Verify that all necessary resources and access are available.",
+      instructions:
+        "Review milestone description and expected outcomes. Verify that all necessary resources and access are available.",
       priority: "high",
       estimatedHours: 1,
       orderIndex: 1,
@@ -411,7 +455,8 @@ const generateActionItems = (milestoneId: string, milestoneIndex: number): Omit<
       milestoneId,
       title: "Document actions and decisions",
       description: "Maintain detailed documentation of all actions taken with timestamps.",
-      instructions: "Use the incident timeline feature to log all activities. Include who, what, when, and why for each action.",
+      instructions:
+        "Use the incident timeline feature to log all activities. Include who, what, when, and why for each action.",
       priority: "high",
       estimatedHours: 1,
       orderIndex: 2,
@@ -421,14 +466,15 @@ const generateActionItems = (milestoneId: string, milestoneIndex: number): Omit<
       milestoneId,
       title: "Verify and sign-off completion",
       description: "Confirm milestone completion with appropriate stakeholder sign-off.",
-      instructions: "Review all deliverables against expected outcomes. Obtain sign-off from designated authority.",
+      instructions:
+        "Review all deliverables against expected outcomes. Obtain sign-off from designated authority.",
       priority: "medium",
       estimatedHours: 1,
       orderIndex: 3,
       status: "not_started",
     },
   ];
-  
+
   return baseItems;
 };
 
@@ -450,17 +496,21 @@ export async function seedMicaDoraReadinessPaths(): Promise<void> {
     if (existingMica) {
       micaFrameworkId = existingMica.id;
     } else {
-      const [newMica] = await db.insert(complianceFrameworks).values({
-        name: "Markets in Crypto-Assets Regulation",
-        shortCode: "MICA",
-        category: "blockchain",
-        description: "EU regulation establishing a comprehensive framework for crypto-assets, issuers, and service providers.",
-        jurisdiction: "European Union",
-        blockchainRelevant: true,
-        estimatedMonths: 12,
-        controlCount: 85,
-        isActive: true,
-      }).returning();
+      const [newMica] = await db
+        .insert(complianceFrameworks)
+        .values({
+          name: "Markets in Crypto-Assets Regulation",
+          shortCode: "MICA",
+          category: "blockchain",
+          description:
+            "EU regulation establishing a comprehensive framework for crypto-assets, issuers, and service providers.",
+          jurisdiction: "European Union",
+          blockchainRelevant: true,
+          estimatedMonths: 12,
+          controlCount: 85,
+          isActive: true,
+        })
+        .returning();
       micaFrameworkId = newMica.id;
     }
 
@@ -470,17 +520,21 @@ export async function seedMicaDoraReadinessPaths(): Promise<void> {
     if (existingDora) {
       doraFrameworkId = existingDora.id;
     } else {
-      const [newDora] = await db.insert(complianceFrameworks).values({
-        name: "Digital Operational Resilience Act",
-        shortCode: "DORA",
-        category: "operational",
-        description: "EU regulation on digital operational resilience for the financial sector, covering ICT risk management and incident reporting.",
-        jurisdiction: "European Union",
-        blockchainRelevant: true,
-        estimatedMonths: 9,
-        controlCount: 64,
-        isActive: true,
-      }).returning();
+      const [newDora] = await db
+        .insert(complianceFrameworks)
+        .values({
+          name: "Digital Operational Resilience Act",
+          shortCode: "DORA",
+          category: "operational",
+          description:
+            "EU regulation on digital operational resilience for the financial sector, covering ICT risk management and incident reporting.",
+          jurisdiction: "European Union",
+          blockchainRelevant: true,
+          estimatedMonths: 9,
+          controlCount: 64,
+          isActive: true,
+        })
+        .returning();
       doraFrameworkId = newDora.id;
     }
 
@@ -538,7 +592,7 @@ export async function seedMicaDoraReadinessPaths(): Promise<void> {
       for (const phaseTemplate of phases) {
         phaseIndex++;
         const phaseId = `${scenario.id}-phase-${phaseIndex}`;
-        
+
         await db.insert(playbookPhases).values({
           id: phaseId,
           ...phaseTemplate,
@@ -551,7 +605,7 @@ export async function seedMicaDoraReadinessPaths(): Promise<void> {
           for (const milestoneTemplate of milestones) {
             milestoneIdx++;
             const milestoneId = `${phaseId}-milestone-${milestoneIdx}`;
-            
+
             await db.insert(playbookMilestones).values({
               id: milestoneId,
               ...milestoneTemplate,

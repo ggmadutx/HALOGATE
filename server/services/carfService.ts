@@ -1,39 +1,85 @@
 import crypto from "crypto";
 import { storage } from "../storage";
-import type { CarfReport, CarfTransaction, CarfTaxObligation, InsertCarfTaxObligation } from "@shared/schema";
+import type {
+  CarfReport,
+  CarfTransaction,
+  CarfTaxObligation,
+  InsertCarfTaxObligation,
+} from "@shared/schema";
 import { logger } from "../logger";
 import { TenantEnforcement } from "../security/tenantEnforcement";
 
-const TAX_RATES: Record<string, { capitalGains: { shortTerm: number; longTerm: number }; income: number; currency: string }> = {
+const TAX_RATES: Record<
+  string,
+  { capitalGains: { shortTerm: number; longTerm: number }; income: number; currency: string }
+> = {
   DE: { capitalGains: { shortTerm: 0.25, longTerm: 0 }, income: 0.42, currency: "EUR" },
-  FR: { capitalGains: { shortTerm: 0.30, longTerm: 0.30 }, income: 0.45, currency: "EUR" },
+  FR: { capitalGains: { shortTerm: 0.3, longTerm: 0.3 }, income: 0.45, currency: "EUR" },
   IT: { capitalGains: { shortTerm: 0.26, longTerm: 0.26 }, income: 0.43, currency: "EUR" },
   ES: { capitalGains: { shortTerm: 0.23, longTerm: 0.23 }, income: 0.47, currency: "EUR" },
   NL: { capitalGains: { shortTerm: 0.31, longTerm: 0.31 }, income: 0.495, currency: "EUR" },
   AT: { capitalGains: { shortTerm: 0.275, longTerm: 0.275 }, income: 0.55, currency: "EUR" },
-  BE: { capitalGains: { shortTerm: 0.33, longTerm: 0.33 }, income: 0.50, currency: "EUR" },
-  LU: { capitalGains: { shortTerm: 0.20, longTerm: 0 }, income: 0.42, currency: "EUR" },
-  IE: { capitalGains: { shortTerm: 0.33, longTerm: 0.33 }, income: 0.40, currency: "EUR" },
+  BE: { capitalGains: { shortTerm: 0.33, longTerm: 0.33 }, income: 0.5, currency: "EUR" },
+  LU: { capitalGains: { shortTerm: 0.2, longTerm: 0 }, income: 0.42, currency: "EUR" },
+  IE: { capitalGains: { shortTerm: 0.33, longTerm: 0.33 }, income: 0.4, currency: "EUR" },
   PT: { capitalGains: { shortTerm: 0.28, longTerm: 0.28 }, income: 0.48, currency: "EUR" },
-  US: { capitalGains: { shortTerm: 0.37, longTerm: 0.20 }, income: 0.37, currency: "USD" },
-  UK: { capitalGains: { shortTerm: 0.20, longTerm: 0.20 }, income: 0.45, currency: "GBP" },
-  CH: { capitalGains: { shortTerm: 0, longTerm: 0 }, income: 0.40, currency: "CHF" },
+  US: { capitalGains: { shortTerm: 0.37, longTerm: 0.2 }, income: 0.37, currency: "USD" },
+  UK: { capitalGains: { shortTerm: 0.2, longTerm: 0.2 }, income: 0.45, currency: "GBP" },
+  CH: { capitalGains: { shortTerm: 0, longTerm: 0 }, income: 0.4, currency: "CHF" },
 };
 
-const JURISDICTION_DETAILS: Record<string, { name: string; authority: string; reportFormat: string; filingFrequency: string }> = {
+const JURISDICTION_DETAILS: Record<
+  string,
+  { name: string; authority: string; reportFormat: string; filingFrequency: string }
+> = {
   DE: { name: "Germany", authority: "BZSt", reportFormat: "DAC8-XML", filingFrequency: "Annual" },
   FR: { name: "France", authority: "DGFiP", reportFormat: "DAC8-XML", filingFrequency: "Annual" },
-  IT: { name: "Italy", authority: "Agenzia delle Entrate", reportFormat: "DAC8-XML", filingFrequency: "Annual" },
+  IT: {
+    name: "Italy",
+    authority: "Agenzia delle Entrate",
+    reportFormat: "DAC8-XML",
+    filingFrequency: "Annual",
+  },
   ES: { name: "Spain", authority: "AEAT", reportFormat: "DAC8-XML", filingFrequency: "Annual" },
-  NL: { name: "Netherlands", authority: "Belastingdienst", reportFormat: "DAC8-XML", filingFrequency: "Annual" },
+  NL: {
+    name: "Netherlands",
+    authority: "Belastingdienst",
+    reportFormat: "DAC8-XML",
+    filingFrequency: "Annual",
+  },
   AT: { name: "Austria", authority: "BMF", reportFormat: "DAC8-XML", filingFrequency: "Annual" },
-  BE: { name: "Belgium", authority: "SPF Finances", reportFormat: "DAC8-XML", filingFrequency: "Annual" },
+  BE: {
+    name: "Belgium",
+    authority: "SPF Finances",
+    reportFormat: "DAC8-XML",
+    filingFrequency: "Annual",
+  },
   LU: { name: "Luxembourg", authority: "ACD", reportFormat: "DAC8-XML", filingFrequency: "Annual" },
-  IE: { name: "Ireland", authority: "Revenue Commissioners", reportFormat: "DAC8-XML", filingFrequency: "Annual" },
+  IE: {
+    name: "Ireland",
+    authority: "Revenue Commissioners",
+    reportFormat: "DAC8-XML",
+    filingFrequency: "Annual",
+  },
   PT: { name: "Portugal", authority: "AT", reportFormat: "DAC8-XML", filingFrequency: "Annual" },
-  US: { name: "United States", authority: "IRS", reportFormat: "CARF-XML", filingFrequency: "Annual" },
-  UK: { name: "United Kingdom", authority: "HMRC", reportFormat: "CARF-XML", filingFrequency: "Annual" },
-  CH: { name: "Switzerland", authority: "FTA", reportFormat: "CARF-XML", filingFrequency: "Annual" },
+  US: {
+    name: "United States",
+    authority: "IRS",
+    reportFormat: "CARF-XML",
+    filingFrequency: "Annual",
+  },
+  UK: {
+    name: "United Kingdom",
+    authority: "HMRC",
+    reportFormat: "CARF-XML",
+    filingFrequency: "Annual",
+  },
+  CH: {
+    name: "Switzerland",
+    authority: "FTA",
+    reportFormat: "CARF-XML",
+    filingFrequency: "Annual",
+  },
 };
 
 function generateSubmissionRef(): string {
@@ -54,7 +100,11 @@ export interface TaxCalculationResult {
   obligations: InsertCarfTaxObligation[];
 }
 
-export async function calculateTaxableEvents(orgProfileId: string, role: string, reportId: string): Promise<TaxCalculationResult> {
+export async function calculateTaxableEvents(
+  orgProfileId: string,
+  role: string,
+  reportId: string,
+): Promise<TaxCalculationResult> {
   // CRITICAL: Rule 6 Hard-Fail + Auditor check
   TenantEnforcement.validateContext(orgProfileId, role, "Calculate CARF Taxable Events");
 
@@ -168,7 +218,10 @@ export async function calculateTaxableEvents(orgProfileId: string, role: string,
     await storage.createCarfTaxObligations(orgProfileId, obligations);
   }
 
-  const totalVolume = transactions.reduce((sum, tx) => sum + parseFloat(tx.fiatValue?.toString() || "0"), 0);
+  const totalVolume = transactions.reduce(
+    (sum, tx) => sum + parseFloat(tx.fiatValue?.toString() || "0"),
+    0,
+  );
   await storage.updateCarfReport(orgProfileId, reportId, {
     status: "ready",
     totalTransactions: transactions.length,
@@ -206,8 +259,9 @@ export async function generateDac8Report(orgProfileId: string, reportId: string)
   const messageRefId = `CARF-${orgProfileId.slice(0, 8)}-${Date.now()}`;
 
   const transactionRecords = transactions
-    .filter(tx => tx.reportable)
-    .map(tx => `
+    .filter((tx) => tx.reportable)
+    .map(
+      (tx) => `
         <crf:CryptoAssetTransRecord>
           <crf:TransactionHash>${escapeXml(tx.transactionHash || "N/A")}</crf:TransactionHash>
           <crf:TransactionType>${tx.transactionType}</crf:TransactionType>
@@ -219,11 +273,13 @@ export async function generateDac8Report(orgProfileId: string, reportId: string)
           <crf:GainLoss currCode="${tx.fiatCurrency}">${tx.gainLoss || "0"}</crf:GainLoss>
           <crf:HoldingPeriod>${tx.holdingPeriod || "short-term"}</crf:HoldingPeriod>
           ${tx.counterpartyVasp ? `<crf:CounterpartyVASP>${escapeXml(tx.counterpartyVasp)}</crf:CounterpartyVASP>` : ""}
-        </crf:CryptoAssetTransRecord>`)
+        </crf:CryptoAssetTransRecord>`,
+    )
     .join("\n");
 
   const obligationRecords = obligations
-    .map(ob => `
+    .map(
+      (ob) => `
         <crf:TaxObligation>
           <crf:ObligationType>${ob.obligationType}</crf:ObligationType>
           <crf:TaxableAmount currCode="${ob.currency}">${ob.taxableAmount}</crf:TaxableAmount>
@@ -231,7 +287,8 @@ export async function generateDac8Report(orgProfileId: string, reportId: string)
           <crf:TaxDue currCode="${ob.currency}">${ob.amount}</crf:TaxDue>
           <crf:DueDate>${ob.dueDate?.toISOString().split("T")[0]}</crf:DueDate>
           <crf:Status>${ob.status}</crf:Status>
-        </crf:TaxObligation>`)
+        </crf:TaxObligation>`,
+    )
     .join("\n");
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -269,7 +326,12 @@ export async function generateDac8Report(orgProfileId: string, reportId: string)
   return xml;
 }
 
-export async function submitToTaxAuthority(orgProfileId: string, role: string, reportId: string, jurisdiction: string): Promise<{ success: boolean; submissionRef: string; message: string }> {
+export async function submitToTaxAuthority(
+  orgProfileId: string,
+  role: string,
+  reportId: string,
+  jurisdiction: string,
+): Promise<{ success: boolean; submissionRef: string; message: string }> {
   // CRITICAL: Rule 6 Hard-Fail + Auditor check
   TenantEnforcement.validateContext(orgProfileId, role, "Submit CARF Report");
 
@@ -292,7 +354,7 @@ export async function submitToTaxAuthority(orgProfileId: string, role: string, r
   }
 
   const submissionRef = generateSubmissionRef();
-  
+
   await storage.updateCarfReport(orgProfileId, reportId, {
     status: "submitted",
     submittedAt: new Date(),

@@ -12,11 +12,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import {
-  ARCHETYPE_LIST,
-  type ArchetypeId,
-  type CustomerArchetype,
-} from "@/lib/customerArchetypes";
+import { ARCHETYPE_LIST, type ArchetypeId, type CustomerArchetype } from "@/lib/customerArchetypes";
 import { featureRegistry } from "@/lib/featureRegistry";
 import { useCustomerArchetype } from "@/hooks/useCustomerArchetype";
 import { ChevronRight, Sparkles, X } from "lucide-react";
@@ -40,7 +36,7 @@ function ArchetypeCard({
         "hover:shadow-md hover:scale-[1.01]",
         isSelected
           ? `${archetype.borderColor} ${archetype.bgColor} shadow-sm`
-          : "border-border hover:border-primary/30"
+          : "border-border hover:border-primary/30",
       )}
       data-testid={`archetype-card-${archetype.id}`}
     >
@@ -53,13 +49,17 @@ function ArchetypeCard({
           <p className="text-xs text-muted-foreground truncate">{archetype.subtitle}</p>
         </div>
         {isSelected && (
-          <Badge variant="default" className="text-[10px] shrink-0">Active</Badge>
+          <Badge variant="default" className="text-[10px] shrink-0">
+            Active
+          </Badge>
         )}
       </div>
       <p className="text-xs text-muted-foreground line-clamp-2">{archetype.description}</p>
       <div className="flex flex-wrap gap-1">
         {archetype.frameworks.slice(0, 3).map((fw) => (
-          <Badge key={fw} variant="outline" className="text-[10px] font-normal">{fw}</Badge>
+          <Badge key={fw} variant="outline" className="text-[10px] font-normal">
+            {fw}
+          </Badge>
         ))}
         {archetype.frameworks.length > 3 && (
           <Badge variant="outline" className="text-[10px] font-normal">
@@ -71,11 +71,7 @@ function ArchetypeCard({
   );
 }
 
-export function ArchetypeSelectorDialog({
-  trigger,
-}: {
-  trigger?: React.ReactNode;
-}) {
+export function ArchetypeSelectorDialog({ trigger }: { trigger?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const { selectedArchetype, setSelectedArchetype } = useCustomerArchetype();
 
@@ -98,7 +94,8 @@ export function ArchetypeSelectorDialog({
         <DialogHeader>
           <DialogTitle>What best describes your organization?</DialogTitle>
           <DialogDescription>
-            Select your primary compliance focus to personalize your dashboard, sidebar, and recommended workflows.
+            Select your primary compliance focus to personalize your dashboard, sidebar, and
+            recommended workflows.
           </DialogDescription>
         </DialogHeader>
         <div className="grid sm:grid-cols-2 gap-3 mt-2">
@@ -146,7 +143,7 @@ export function ArchetypeBanner() {
       className={cn(
         "border",
         archetype.borderColor,
-        `bg-gradient-to-r ${archetype.gradientFrom} to-transparent`
+        `bg-gradient-to-r ${archetype.gradientFrom} to-transparent`,
       )}
       data-testid="card-archetype-banner"
     >
@@ -158,10 +155,13 @@ export function ArchetypeBanner() {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
               <h3 className="font-semibold">{archetype.title}</h3>
-              <Badge variant="outline" className="text-[10px]">{archetype.subtitle}</Badge>
+              <Badge variant="outline" className="text-[10px]">
+                {archetype.subtitle}
+              </Badge>
             </div>
             <p className="text-sm text-muted-foreground mt-0.5">
-              {archetype.journeyPhases.length} phases • {archetype.primaryFeatureIds.length} key features • {archetype.frameworks.join(", ")}
+              {archetype.journeyPhases.length} phases • {archetype.primaryFeatureIds.length} key
+              features • {archetype.frameworks.join(", ")}
             </p>
           </div>
           <ArchetypeSelectorDialog
@@ -190,9 +190,7 @@ export function ArchetypeQuickActions() {
           key={action.featureId}
           type="button"
           onClick={() => {
-            const feature = featureRegistry.find(
-              (f) => f.id === action.featureId
-            );
+            const feature = featureRegistry.find((f) => f.id === action.featureId);
             if (feature) {
               setLocation(feature.url);
             } else {
@@ -201,7 +199,7 @@ export function ArchetypeQuickActions() {
           }}
           className={cn(
             "flex flex-col items-start gap-1.5 p-3 rounded-lg border transition-all text-left",
-            "hover:shadow-sm hover:border-primary/30 hover:bg-accent/50"
+            "hover:shadow-sm hover:border-primary/30 hover:bg-accent/50",
           )}
           data-testid={`quick-action-${action.featureId}`}
         >
@@ -220,7 +218,10 @@ export function ArchetypeOnboardingPrompt() {
   if (selectedArchetype) return null;
 
   return (
-    <Card className="border-dashed border-2 border-primary/30 bg-primary/5" data-testid="card-archetype-prompt">
+    <Card
+      className="border-dashed border-2 border-primary/30 bg-primary/5"
+      data-testid="card-archetype-prompt"
+    >
       <CardContent className="py-5">
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <div className="p-2.5 rounded-xl bg-primary/10">
@@ -229,7 +230,8 @@ export function ArchetypeOnboardingPrompt() {
           <div className="flex-1">
             <h3 className="font-semibold">Personalize your experience</h3>
             <p className="text-sm text-muted-foreground mt-0.5">
-              Tell us about your organization to see relevant features, guided journeys, and quick actions tailored to your compliance needs.
+              Tell us about your organization to see relevant features, guided journeys, and quick
+              actions tailored to your compliance needs.
             </p>
           </div>
           <ArchetypeSelectorDialog

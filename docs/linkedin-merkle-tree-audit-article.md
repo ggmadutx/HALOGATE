@@ -1,6 +1,6 @@
 # Your Compliance Evidence Has a Trust Problem. Cryptography Solves It.
 
-*How Merkle Trees Are Changing Audit Preparation and Regulatory Defense Across EU and US Frameworks*
+_How Merkle Trees Are Changing Audit Preparation and Regulatory Defense Across EU and US Frameworks_
 
 ---
 
@@ -70,8 +70,8 @@ That's the shift. And the organizations that adopt it now will have a structural
 
 ---
 
-*We published a full research whitepaper on this topic covering the technical architecture, cross-jurisdictional legal analysis, and framework-by-framework implications. Link in comments.*
+_We published a full research whitepaper on this topic covering the technical architecture, cross-jurisdictional legal analysis, and framework-by-framework implications. Link in comments._
 
-*If you're building compliance programs for Web3, digital assets, or AI-driven businesses, I'd welcome the conversation.*
+_If you're building compliance programs for Web3, digital assets, or AI-driven businesses, I'd welcome the conversation._
 
 #Compliance #GRC #Blockchain #GDPR #MiCA #DORA #SOC2 #AuditTech #RegTech #CryptoCompliance #Web3 #DigitalAssets

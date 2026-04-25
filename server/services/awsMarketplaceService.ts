@@ -1,6 +1,6 @@
 /**
  * AWS Marketplace Integration Service
- * 
+ *
  * Production-hardened service for handling AWS Marketplace SaaS:
  * - Customer registration token resolution (ResolveCustomer)
  * - Subscription entitlement verification (GetEntitlements)
@@ -67,9 +67,7 @@ export interface MarketplaceSubscriptionNotification {
 /**
  * Resolve AWS Marketplace registration token to get customer information
  */
-export async function resolveCustomer(
-  registrationToken: string
-): Promise<MarketplaceCustomer> {
+export async function resolveCustomer(registrationToken: string): Promise<MarketplaceCustomer> {
   try {
     logger.info("[AWSMarketplace] Resolving customer registration token", {
       tokenPrefix: registrationToken.substring(0, 10),
@@ -106,7 +104,9 @@ export async function resolveCustomer(
       throw new Error("Invalid AWS Marketplace registration token. Please subscribe again.");
     }
     if (error.code === "ExpiredTokenException") {
-      throw new Error("Registration token has expired. Please subscribe again via AWS Marketplace.");
+      throw new Error(
+        "Registration token has expired. Please subscribe again via AWS Marketplace.",
+      );
     }
 
     throw new Error(`AWS Marketplace Verification Failed: ${error.message}`);
@@ -119,7 +119,7 @@ export async function resolveCustomer(
  * Get customer's current entitlements from AWS Marketplace
  */
 export async function getCustomerEntitlements(
-  customerIdentifier: string
+  customerIdentifier: string,
 ): Promise<MarketplaceEntitlement[]> {
   try {
     const response = await retryWithBackoff(async () => {
@@ -133,12 +133,14 @@ export async function getCustomerEntitlements(
       return await entitlementClient.send(command);
     });
 
-    const entitlements: MarketplaceEntitlement[] = (response.Entitlements || []).map((ent: any) => ({
-      productCode: ent.ProductCode,
-      dimension: ent.Dimension,
-      value: ent.Value?.IntegerValues?.[0] || 0,
-      expirationDate: ent.ExpirationDate ? new Date(ent.ExpirationDate) : undefined,
-    }));
+    const entitlements: MarketplaceEntitlement[] = (response.Entitlements || []).map(
+      (ent: any) => ({
+        productCode: ent.ProductCode,
+        dimension: ent.Dimension,
+        value: ent.Value?.IntegerValues?.[0] || 0,
+        expirationDate: ent.ExpirationDate ? new Date(ent.ExpirationDate) : undefined,
+      }),
+    );
 
     return entitlements;
   } catch (error: any) {
@@ -153,11 +155,9 @@ export async function getCustomerEntitlements(
 /**
  * Check if customer has an active subscription
  */
-export async function hasActiveSubscription(
-  customerIdentifier: string
-): Promise<boolean> {
+export async function hasActiveSubscription(customerIdentifier: string): Promise<boolean> {
   const entitlements = await getCustomerEntitlements(customerIdentifier);
-  
+
   // For SaaS subscriptions, any valid entitlement result indicates an active subscription
   // even if it's a free tier $0 product.
   return entitlements.length > 0;
@@ -170,7 +170,7 @@ export async function hasActiveSubscription(
  */
 export async function reportUsage(
   customerIdentifier: string,
-  usageRecords: MarketplaceUsageRecord[]
+  usageRecords: MarketplaceUsageRecord[],
 ): Promise<boolean> {
   try {
     if (!process.env.AWS_MARKETPLACE_PRODUCT_CODE) {
@@ -178,7 +178,7 @@ export async function reportUsage(
       return false;
     }
 
-    const records: UsageRecord[] = usageRecords.map(record => ({
+    const records: UsageRecord[] = usageRecords.map((record) => ({
       Timestamp: record.timestamp,
       CustomerIdentifier: customerIdentifier,
       Dimension: record.dimension,
@@ -209,17 +209,21 @@ export async function reportUsage(
 }
 
 export async function reportPIIScanUsage(customerIdentifier: string, count: number = 1) {
-  return reportUsage(customerIdentifier, [{ dimension: "PIIScans", quantity: count, timestamp: new Date() }]);
+  return reportUsage(customerIdentifier, [
+    { dimension: "PIIScans", quantity: count, timestamp: new Date() },
+  ]);
 }
 
 export async function reportHashVerificationUsage(customerIdentifier: string, count: number = 1) {
-  return reportUsage(customerIdentifier, [{ dimension: "HashVerifications", quantity: count, timestamp: new Date() }]);
+  return reportUsage(customerIdentifier, [
+    { dimension: "HashVerifications", quantity: count, timestamp: new Date() },
+  ]);
 }
 
 // ==================== SNS NOTIFICATION HANDLING ====================
 
 export async function handleSubscriptionNotification(
-  notification: MarketplaceSubscriptionNotification
+  notification: MarketplaceSubscriptionNotification,
 ): Promise<void> {
   try {
     logger.info("[AWSMarketplace] Processing SNS Notification", { action: notification.action });
@@ -228,27 +232,31 @@ export async function handleSubscriptionNotification(
 
     switch (notification.action) {
       case "subscribe-success":
-        await db.update(marketplaceSubscriptions)
+        await db
+          .update(marketplaceSubscriptions)
           .set({ subscriptionStatus: "active", updatedAt: new Date() })
           .where(eq(marketplaceSubscriptions.awsCustomerIdentifier, customerId));
         break;
       case "subscribe-fail":
-        await db.update(marketplaceSubscriptions)
+        await db
+          .update(marketplaceSubscriptions)
           .set({ subscriptionStatus: "inactive", updatedAt: new Date() })
           .where(eq(marketplaceSubscriptions.awsCustomerIdentifier, customerId));
         break;
       case "unsubscribe-pending":
         // Grace period or warning status
-        await db.update(marketplaceSubscriptions)
+        await db
+          .update(marketplaceSubscriptions)
           .set({ subscriptionStatus: "cancelled_pending", updatedAt: new Date() })
           .where(eq(marketplaceSubscriptions.awsCustomerIdentifier, customerId));
         break;
       case "unsubscribe-success":
-        await db.update(marketplaceSubscriptions)
-          .set({ 
-            subscriptionStatus: "cancelled", 
+        await db
+          .update(marketplaceSubscriptions)
+          .set({
+            subscriptionStatus: "cancelled",
             unsubscribedAt: new Date(),
-            updatedAt: new Date() 
+            updatedAt: new Date(),
           })
           .where(eq(marketplaceSubscriptions.awsCustomerIdentifier, customerId));
         break;
@@ -263,31 +271,32 @@ export async function handleSubscriptionNotification(
 
 /**
  * Daily fallback synchronization
- * 
+ *
  * Runs every day at midnight to ensure local subscription statuses match AWS Marketplace
  */
 export async function performFallbackSync() {
   logger.info("[AWSMarketplace] Starting daily subscription fallback sync");
-  
+
   try {
     const activeSubscriptions = await db.query.marketplaceSubscriptions.findMany({
-      where: eq(marketplaceSubscriptions.subscriptionStatus, "active")
+      where: eq(marketplaceSubscriptions.subscriptionStatus, "active"),
     });
 
     let updatedCount = 0;
     for (const sub of activeSubscriptions) {
       const isStillActive = await hasActiveSubscription(sub.awsCustomerIdentifier);
       if (!isStillActive) {
-        await db.update(marketplaceSubscriptions)
+        await db
+          .update(marketplaceSubscriptions)
           .set({ subscriptionStatus: "inactive", updatedAt: new Date() })
           .where(eq(marketplaceSubscriptions.id, sub.id));
         updatedCount++;
       }
     }
 
-    logger.info("[AWSMarketplace] Fallback sync complete", { 
+    logger.info("[AWSMarketplace] Fallback sync complete", {
       checked: activeSubscriptions.length,
-      deactivated: updatedCount 
+      deactivated: updatedCount,
     });
   } catch (error: any) {
     logger.error("[AWSMarketplace] Fallback sync failed", { error: error.message });
@@ -296,8 +305,10 @@ export async function performFallbackSync() {
 
 // Schedule the fallback sync: 00:00 every day
 cron.schedule("0 0 * * *", () => {
-  performFallbackSync().catch(err => {
-    logger.error("[AWSMarketplace] Critical error in scheduled fallback sync", { error: err.message });
+  performFallbackSync().catch((err) => {
+    logger.error("[AWSMarketplace] Critical error in scheduled fallback sync", {
+      error: err.message,
+    });
   });
 });
 
@@ -306,7 +317,7 @@ cron.schedule("0 0 * * *", () => {
 async function retryWithBackoff<T>(
   fn: () => Promise<T>,
   maxRetries: number = 3,
-  initialDelay: number = 1000
+  initialDelay: number = 1000,
 ): Promise<T> {
   let lastError: any;
   for (let attempt = 0; attempt < maxRetries; attempt++) {
@@ -314,9 +325,9 @@ async function retryWithBackoff<T>(
       return await fn();
     } catch (error: any) {
       lastError = error;
-      if (error.$metadata?.httpStatusCode < 500) throw error; 
+      if (error.$metadata?.httpStatusCode < 500) throw error;
       const delay = initialDelay * Math.pow(2, attempt) + Math.random() * 1000;
-      if (attempt < maxRetries - 1) await new Promise(r => setTimeout(r, delay));
+      if (attempt < maxRetries - 1) await new Promise((r) => setTimeout(r, delay));
     }
   }
   throw lastError;

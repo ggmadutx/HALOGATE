@@ -9,9 +9,14 @@ import { sql, eq } from "drizzle-orm";
 
 export async function seedIsoCompletionData(orgProfileId: string): Promise<void> {
   try {
-    const existing = await db.select({ count: sql<number>`count(*)` }).from(isoSecurityObjectives).where(eq(isoSecurityObjectives.orgProfileId, orgProfileId));
+    const existing = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(isoSecurityObjectives)
+      .where(eq(isoSecurityObjectives.orgProfileId, orgProfileId));
     if (Number(existing[0]?.count) > 0) {
-      logger.info(`[ISO Completion Seed] Data already exists for org ${orgProfileId}, skipping seed`);
+      logger.info(
+        `[ISO Completion Seed] Data already exists for org ${orgProfileId}, skipping seed`,
+      );
       return;
     }
 
@@ -28,10 +33,12 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
       {
         orgProfileId,
         objectiveTitle: "Implement Zero-Trust Access Control",
-        objectiveDescription: "Deploy zero-trust architecture with continuous verification for all access requests to critical systems and data assets",
+        objectiveDescription:
+          "Deploy zero-trust architecture with continuous verification for all access requests to critical systems and data assets",
         targetDate: sixtyDaysAgo,
         responsibleRole: "CISO",
-        measurableTarget: "100% of critical systems behind zero-trust controls with MFA enforcement",
+        measurableTarget:
+          "100% of critical systems behind zero-trust controls with MFA enforcement",
         currentProgress: 100,
         status: "achieved",
         reviewDate: thirtyDaysAgo,
@@ -41,7 +48,8 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
       {
         orgProfileId,
         objectiveTitle: "Strengthen Encryption Standards",
-        objectiveDescription: "Upgrade all encryption to AES-256 for data at rest and TLS 1.3 for data in transit across all production environments",
+        objectiveDescription:
+          "Upgrade all encryption to AES-256 for data at rest and TLS 1.3 for data in transit across all production environments",
         targetDate: ninetyDaysAgo,
         responsibleRole: "Security Architect",
         measurableTarget: "100% of production systems using AES-256 and TLS 1.3",
@@ -54,7 +62,8 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
       {
         orgProfileId,
         objectiveTitle: "Enhance Incident Response Capability",
-        objectiveDescription: "Reduce mean time to detect and respond to security incidents through automated playbooks and 24/7 SOC coverage",
+        objectiveDescription:
+          "Reduce mean time to detect and respond to security incidents through automated playbooks and 24/7 SOC coverage",
         targetDate: sixtyDaysAgo,
         responsibleRole: "SOC Team Lead",
         measurableTarget: "MTTD < 4 hours, MTTR < 8 hours for all severity levels",
@@ -67,7 +76,8 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
       {
         orgProfileId,
         objectiveTitle: "Business Continuity Resilience",
-        objectiveDescription: "Achieve tested business continuity with RPO of 1 hour and RTO of 4 hours for all critical business processes",
+        objectiveDescription:
+          "Achieve tested business continuity with RPO of 1 hour and RTO of 4 hours for all critical business processes",
         targetDate: oneHundredTwentyDaysAgo,
         responsibleRole: "VP Engineering",
         measurableTarget: "RPO <= 1 hour, RTO <= 4 hours verified through quarterly DR tests",
@@ -80,10 +90,12 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
       {
         orgProfileId,
         objectiveTitle: "Cloud Security Posture Management",
-        objectiveDescription: "Implement continuous cloud security monitoring with automated misconfiguration detection and remediation across all cloud providers",
+        objectiveDescription:
+          "Implement continuous cloud security monitoring with automated misconfiguration detection and remediation across all cloud providers",
         targetDate: thirtyDaysAgo,
         responsibleRole: "Cloud Security Engineer",
-        measurableTarget: "95% compliance score across all cloud environments with automated remediation",
+        measurableTarget:
+          "95% compliance score across all cloud environments with automated remediation",
         currentProgress: 95,
         status: "achieved",
         reviewDate: thirtyDaysAgo,
@@ -93,10 +105,12 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
       {
         orgProfileId,
         objectiveTitle: "Vendor Security Risk Management",
-        objectiveDescription: "Complete security assessments for all critical and high-risk vendors with documented risk acceptance or remediation plans",
+        objectiveDescription:
+          "Complete security assessments for all critical and high-risk vendors with documented risk acceptance or remediation plans",
         targetDate: sixtyDaysAgo,
         responsibleRole: "Third-Party Risk Manager",
-        measurableTarget: "100% of critical vendors assessed, 90% of high-risk vendors assessed annually",
+        measurableTarget:
+          "100% of critical vendors assessed, 90% of high-risk vendors assessed annually",
         currentProgress: 100,
         status: "achieved",
         reviewDate: thirtyDaysAgo,
@@ -106,7 +120,8 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
       {
         orgProfileId,
         objectiveTitle: "Security Awareness Training Program",
-        objectiveDescription: "Achieve organization-wide security awareness with role-based training modules and phishing simulation exercises",
+        objectiveDescription:
+          "Achieve organization-wide security awareness with role-based training modules and phishing simulation exercises",
         targetDate: thirtyDaysFromNow,
         responsibleRole: "Security Awareness Program Manager",
         measurableTarget: "95% training completion rate, phishing click rate < 5%",
@@ -119,10 +134,12 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
       {
         orgProfileId,
         objectiveTitle: "Vulnerability Management Excellence",
-        objectiveDescription: "Establish automated vulnerability scanning with risk-based prioritization and defined SLAs for remediation across all asset types",
+        objectiveDescription:
+          "Establish automated vulnerability scanning with risk-based prioritization and defined SLAs for remediation across all asset types",
         targetDate: sixtyDaysFromNow,
         responsibleRole: "Vulnerability Management Lead",
-        measurableTarget: "Critical vulns patched within 72hrs, high within 30 days, 90% SLA compliance",
+        measurableTarget:
+          "Critical vulns patched within 72hrs, high within 30 days, 90% SLA compliance",
         currentProgress: 65,
         status: "in_progress",
         reviewDate: thirtyDaysAgo,
@@ -142,7 +159,8 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
         channel: "report",
         lastCommunicationDate: thirtyDaysAgo,
         status: "active",
-        complianceRelevance: "ISO 27001 Clause 7.4, Clause 9.1 - Performance monitoring and measurement communication",
+        complianceRelevance:
+          "ISO 27001 Clause 7.4, Clause 9.1 - Performance monitoring and measurement communication",
         evidenceRef: "COMM-MSR-001",
       },
       {
@@ -155,7 +173,8 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
         channel: "report",
         lastCommunicationDate: sixtyDaysAgo,
         status: "active",
-        complianceRelevance: "ISO 27001 Clause 7.4 - External communication of ISMS performance to regulators",
+        complianceRelevance:
+          "ISO 27001 Clause 7.4 - External communication of ISMS performance to regulators",
         evidenceRef: "COMM-REG-002",
       },
       {
@@ -168,7 +187,8 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
         channel: "meeting",
         lastCommunicationDate: thirtyDaysAgo,
         status: "active",
-        complianceRelevance: "ISO 27001 Clause 5.1, Clause 9.3 - Top management review and leadership commitment",
+        complianceRelevance:
+          "ISO 27001 Clause 5.1, Clause 9.3 - Top management review and leadership commitment",
         evidenceRef: "COMM-BRD-003",
       },
       {
@@ -181,7 +201,8 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
         channel: "notification",
         lastCommunicationDate: thirtyDaysAgo,
         status: "active",
-        complianceRelevance: "ISO 27001 A.5.24 - Incident management planning and preparation communication",
+        complianceRelevance:
+          "ISO 27001 A.5.24 - Incident management planning and preparation communication",
         evidenceRef: "COMM-INC-004",
       },
       {
@@ -194,7 +215,8 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
         channel: "email",
         lastCommunicationDate: thirtyDaysAgo,
         status: "active",
-        complianceRelevance: "ISO 27001 A.6.3 - Information security awareness, education and training",
+        complianceRelevance:
+          "ISO 27001 A.6.3 - Information security awareness, education and training",
         evidenceRef: "COMM-AWR-005",
       },
       {
@@ -207,7 +229,8 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
         channel: "portal",
         lastCommunicationDate: ninetyDaysAgo,
         status: "active",
-        complianceRelevance: "ISO 27001 A.5.19, A.5.20 - Supplier relationship security communication",
+        complianceRelevance:
+          "ISO 27001 A.5.19, A.5.20 - Supplier relationship security communication",
         evidenceRef: "COMM-TPR-006",
       },
       {
@@ -220,7 +243,8 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
         channel: "notification",
         lastCommunicationDate: sixtyDaysAgo,
         status: "active",
-        complianceRelevance: "ISO 27001 Clause 7.4 - Communication of ISMS changes to interested parties",
+        complianceRelevance:
+          "ISO 27001 Clause 7.4 - Communication of ISMS changes to interested parties",
         evidenceRef: "COMM-POL-007",
       },
       {
@@ -233,7 +257,8 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
         channel: "report",
         lastCommunicationDate: ninetyDaysAgo,
         status: "active",
-        complianceRelevance: "ISO 27001 Clause 7.4 - External stakeholder communication on security posture",
+        complianceRelevance:
+          "ISO 27001 Clause 7.4 - External stakeholder communication on security posture",
         evidenceRef: "COMM-CSA-008",
       },
       {
@@ -268,7 +293,8 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
       {
         orgProfileId,
         improvementTitle: "Automate Access Review Process",
-        description: "Replace manual quarterly access reviews with automated user access recertification leveraging IAM integration and role-based access control validation",
+        description:
+          "Replace manual quarterly access reviews with automated user access recertification leveraging IAM integration and role-based access control validation",
         sourceType: "audit_finding",
         priority: "high",
         status: "implemented",
@@ -276,13 +302,15 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
         targetCompletionDate: sixtyDaysAgo,
         actualCompletionDate: ninetyDaysAgo,
         effectivenessVerified: true,
-        benefitRealized: "Reduced access review cycle time from 3 weeks to 2 days, eliminated 95% of manual effort",
+        benefitRealized:
+          "Reduced access review cycle time from 3 weeks to 2 days, eliminated 95% of manual effort",
         linkedClause: "A.5.18 Access Rights",
       },
       {
         orgProfileId,
         improvementTitle: "Enhance SIEM Detection Rules",
-        description: "Tune SIEM correlation rules to reduce false positive rate and improve detection coverage for advanced persistent threats and insider threats",
+        description:
+          "Tune SIEM correlation rules to reduce false positive rate and improve detection coverage for advanced persistent threats and insider threats",
         sourceType: "incident",
         priority: "critical",
         status: "verified",
@@ -296,7 +324,8 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
       {
         orgProfileId,
         improvementTitle: "Implement Automated Patch Management",
-        description: "Deploy automated patch management solution with risk-based prioritization for critical, high, medium, and low severity vulnerabilities across all endpoints",
+        description:
+          "Deploy automated patch management solution with risk-based prioritization for critical, high, medium, and low severity vulnerabilities across all endpoints",
         sourceType: "risk_review",
         priority: "high",
         status: "implemented",
@@ -304,13 +333,15 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
         targetCompletionDate: sixtyDaysAgo,
         actualCompletionDate: thirtyDaysAgo,
         effectivenessVerified: true,
-        benefitRealized: "Patch compliance rate increased from 72% to 94%, critical patch SLA compliance at 98%",
+        benefitRealized:
+          "Patch compliance rate increased from 72% to 94%, critical patch SLA compliance at 98%",
         linkedClause: "A.8.8 Management of Technical Vulnerabilities",
       },
       {
         orgProfileId,
         improvementTitle: "Strengthen DLP Controls for Cloud Storage",
-        description: "Extend data loss prevention policies to cover cloud storage services including automated classification and encryption enforcement for sensitive data",
+        description:
+          "Extend data loss prevention policies to cover cloud storage services including automated classification and encryption enforcement for sensitive data",
         sourceType: "management_review",
         priority: "high",
         status: "closed",
@@ -318,13 +349,15 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
         targetCompletionDate: oneHundredTwentyDaysAgo,
         actualCompletionDate: oneHundredTwentyDaysAgo,
         effectivenessVerified: true,
-        benefitRealized: "Zero data leakage incidents via cloud storage since implementation, 100% sensitive data encrypted",
+        benefitRealized:
+          "Zero data leakage incidents via cloud storage since implementation, 100% sensitive data encrypted",
         linkedClause: "A.8.12 Data Leakage Prevention",
       },
       {
         orgProfileId,
         improvementTitle: "Improve Business Continuity Testing Frequency",
-        description: "Increase BC/DR testing from annual to quarterly with tabletop exercises monthly to ensure organizational resilience and faster recovery",
+        description:
+          "Increase BC/DR testing from annual to quarterly with tabletop exercises monthly to ensure organizational resilience and faster recovery",
         sourceType: "performance_eval",
         priority: "medium",
         status: "implemented",
@@ -338,7 +371,8 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
       {
         orgProfileId,
         improvementTitle: "Deploy Container Security Scanning",
-        description: "Implement container image vulnerability scanning in CI/CD pipeline with automated blocking of images with critical vulnerabilities before deployment",
+        description:
+          "Implement container image vulnerability scanning in CI/CD pipeline with automated blocking of images with critical vulnerabilities before deployment",
         sourceType: "audit_finding",
         priority: "high",
         status: "verified",
@@ -346,13 +380,15 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
         targetCompletionDate: sixtyDaysAgo,
         actualCompletionDate: sixtyDaysAgo,
         effectivenessVerified: true,
-        benefitRealized: "100% of container images scanned before deployment, 23 critical vulnerabilities blocked from production",
+        benefitRealized:
+          "100% of container images scanned before deployment, 23 critical vulnerabilities blocked from production",
         linkedClause: "A.8.25 Secure Development Life Cycle",
       },
       {
         orgProfileId,
         improvementTitle: "Enhance Vendor Security Assessment Process",
-        description: "Implement continuous vendor monitoring with automated security questionnaire distribution and risk scoring based on real-time threat intelligence",
+        description:
+          "Implement continuous vendor monitoring with automated security questionnaire distribution and risk scoring based on real-time threat intelligence",
         sourceType: "management_review",
         priority: "medium",
         status: "closed",
@@ -360,13 +396,15 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
         targetCompletionDate: oneHundredTwentyDaysAgo,
         actualCompletionDate: oneHundredTwentyDaysAgo,
         effectivenessVerified: true,
-        benefitRealized: "Vendor assessment cycle time reduced by 60%, continuous monitoring detecting 3x more issues",
+        benefitRealized:
+          "Vendor assessment cycle time reduced by 60%, continuous monitoring detecting 3x more issues",
         linkedClause: "A.5.19 Information Security in Supplier Relationships",
       },
       {
         orgProfileId,
         improvementTitle: "Implement Privileged Access Workstations",
-        description: "Deploy dedicated privileged access workstations (PAWs) for all administrative operations on critical infrastructure to reduce credential theft risk",
+        description:
+          "Deploy dedicated privileged access workstations (PAWs) for all administrative operations on critical infrastructure to reduce credential theft risk",
         sourceType: "incident",
         priority: "critical",
         status: "implemented",
@@ -374,13 +412,15 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
         targetCompletionDate: thirtyDaysAgo,
         actualCompletionDate: thirtyDaysAgo,
         effectivenessVerified: false,
-        benefitRealized: "All privileged access now through dedicated hardened workstations, pending effectiveness verification",
+        benefitRealized:
+          "All privileged access now through dedicated hardened workstations, pending effectiveness verification",
         linkedClause: "A.8.2 Privileged Access Rights",
       },
       {
         orgProfileId,
         improvementTitle: "Improve Security Metrics Dashboard",
-        description: "Create real-time security metrics dashboard with automated KPI tracking, trend analysis, and executive reporting capabilities",
+        description:
+          "Create real-time security metrics dashboard with automated KPI tracking, trend analysis, and executive reporting capabilities",
         sourceType: "performance_eval",
         priority: "medium",
         status: "in_progress",
@@ -393,7 +433,8 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
       {
         orgProfileId,
         improvementTitle: "Enhance Physical Security Controls",
-        description: "Upgrade physical access control systems to biometric authentication for server rooms and implement tailgating detection at all secure entry points",
+        description:
+          "Upgrade physical access control systems to biometric authentication for server rooms and implement tailgating detection at all secure entry points",
         sourceType: "audit_finding",
         priority: "medium",
         status: "closed",
@@ -401,13 +442,15 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
         targetCompletionDate: ninetyDaysAgo,
         actualCompletionDate: ninetyDaysAgo,
         effectivenessVerified: true,
-        benefitRealized: "Zero unauthorized physical access incidents since biometric implementation, tailgating reduced by 98%",
+        benefitRealized:
+          "Zero unauthorized physical access incidents since biometric implementation, tailgating reduced by 98%",
         linkedClause: "A.7.1 Physical Security Perimeters",
       },
       {
         orgProfileId,
         improvementTitle: "Standardize Secure Configuration Baselines",
-        description: "Develop and enforce CIS-benchmarked configuration baselines for all server, network, and endpoint platforms with automated compliance checking",
+        description:
+          "Develop and enforce CIS-benchmarked configuration baselines for all server, network, and endpoint platforms with automated compliance checking",
         sourceType: "risk_review",
         priority: "high",
         status: "verified",
@@ -421,7 +464,8 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
       {
         orgProfileId,
         improvementTitle: "Implement Employee Security Suggestion Program",
-        description: "Launch a formal channel for employees to submit security improvement suggestions with structured review, prioritization, and feedback loop",
+        description:
+          "Launch a formal channel for employees to submit security improvement suggestions with structured review, prioritization, and feedback loop",
         sourceType: "employee_suggestion",
         priority: "low",
         status: "planned",
@@ -433,7 +477,9 @@ export async function seedIsoCompletionData(orgProfileId: string): Promise<void>
       },
     ]);
 
-    logger.info(`[ISO Completion Seed] Successfully seeded ISO completion data: 8 security objectives, 10 communication records, 12 continual improvements for org ${orgProfileId}`);
+    logger.info(
+      `[ISO Completion Seed] Successfully seeded ISO completion data: 8 security objectives, 10 communication records, 12 continual improvements for org ${orgProfileId}`,
+    );
   } catch (error) {
     logger.error("[ISO Completion Seed] Error seeding ISO completion data:", error);
   }

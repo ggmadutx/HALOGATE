@@ -20,11 +20,17 @@ export interface WorkflowApiResponse {
   total: number;
 }
 
-const VALID_STATUSES: WorkflowInstance["status"][] = ["pending", "in_progress", "completed", "failed", "cancelled"];
+const VALID_STATUSES: WorkflowInstance["status"][] = [
+  "pending",
+  "in_progress",
+  "completed",
+  "failed",
+  "cancelled",
+];
 
 export function mapDbToUiInstance(inst: DbWorkflowInstance): WorkflowInstance {
   const steps = inst.stepExecutions || [];
-  const completedSteps = steps.filter(s => s.status === "completed").length;
+  const completedSteps = steps.filter((s) => s.status === "completed").length;
   const status = VALID_STATUSES.includes(inst.status as WorkflowInstance["status"])
     ? (inst.status as WorkflowInstance["status"])
     : "pending";
@@ -45,7 +51,11 @@ export function mapDbToUiInstance(inst: DbWorkflowInstance): WorkflowInstance {
 }
 
 export function useWorkflowInstances() {
-  const { data: response, isLoading, error } = useQuery<WorkflowApiResponse>({
+  const {
+    data: response,
+    isLoading,
+    error,
+  } = useQuery<WorkflowApiResponse>({
     queryKey: ["/api/workflows/instances"],
   });
 

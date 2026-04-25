@@ -1,4 +1,5 @@
 # Quick Security Wins - Complete Before Questionnaires
+
 ## Action Items to Strengthen Your Posture This Week
 
 ---
@@ -6,19 +7,23 @@
 ## Documents to Create (1-2 hours each)
 
 ### 1. Incident Response Runbook
+
 **File**: `docs/incident-response-runbook.md`
 
 **Minimum Contents:**
+
 ```markdown
 # Incident Response Runbook
 
 ## Severity Definitions
+
 - Critical: Data breach, complete outage, security compromise
 - High: Partial outage, potential data exposure, significant vulnerability
 - Medium: Performance degradation, minor security issue
 - Low: Minor bugs, cosmetic issues
 
 ## Response Process
+
 1. **Detection**: How incidents are identified
    - Monitoring alerts
    - User reports to security@halogate.io
@@ -55,12 +60,14 @@
    - Implement preventive measures
 
 ## Contact Information
+
 - Owner: [your email]
 - Replit Support: https://replit.com/support
 - Neon Support: https://neon.tech/docs/introduction/support
 - AWS Support: [your AWS support plan]
 
 ## Tools
+
 - Communication: Email, status page
 - Logging: Application audit logs
 - Documentation: This runbook + incident tickets
@@ -71,20 +78,26 @@
 ---
 
 ### 2. Acceptable Use Policy
+
 **File**: `docs/acceptable-use-policy.md`
 
 **Minimum Contents:**
+
 ```markdown
 # Acceptable Use Policy
+
 Effective Date: January 1, 2026
 
 ## Purpose
+
 Define acceptable use of Halogate systems and data.
 
 ## Scope
+
 Applies to all Halogate team members and contractors with system access.
 
 ## Acceptable Use
+
 - Access only data required for job function
 - Use company resources for business purposes
 - Protect confidential information
@@ -92,6 +105,7 @@ Applies to all Halogate team members and contractors with system access.
 - Report security incidents immediately
 
 ## Prohibited Activities
+
 - Unauthorized access to systems or data
 - Sharing credentials with others
 - Storing customer data on personal devices
@@ -100,6 +114,7 @@ Applies to all Halogate team members and contractors with system access.
 - Installing unauthorized software on production systems
 
 ## Security Requirements
+
 - Use strong passwords/MFA on all accounts
 - Lock screens when away from workstation
 - Encrypt sensitive data in transit and at rest
@@ -107,15 +122,18 @@ Applies to all Halogate team members and contractors with system access.
 - Do not share API keys or credentials
 
 ## Data Handling
+
 - Customer data is confidential
 - No customer data on personal devices
 - No customer data in public repositories
 - Delete local copies when no longer needed
 
 ## Enforcement
+
 Violations may result in access revocation and termination.
 
 ## Acknowledgment
+
 All team members must acknowledge this policy annually.
 ```
 
@@ -124,13 +142,16 @@ All team members must acknowledge this policy annually.
 ---
 
 ### 3. Offboarding Checklist
+
 **File**: `docs/offboarding-checklist.md`
 
 **Minimum Contents:**
+
 ```markdown
 # Employee Offboarding Checklist
 
 ## Immediate (Day of Departure)
+
 - [ ] Revoke Replit access
 - [ ] Revoke application access (all roles)
 - [ ] Revoke AWS console access (if applicable)
@@ -141,24 +162,28 @@ All team members must acknowledge this policy annually.
 - [ ] Remove from team communication channels
 
 ## Within 24 Hours
+
 - [ ] Review audit logs for final activity
 - [ ] Disable any API keys or service accounts they created
 - [ ] Transfer ownership of any resources
 - [ ] Update on-call rotations
 
 ## Within 1 Week
+
 - [ ] Conduct exit interview
 - [ ] Remind of confidentiality obligations
 - [ ] Update contact lists and documentation
 - [ ] Review access to any third-party services
 
 ## Documentation
+
 - [ ] Document reason for departure
 - [ ] Document any security concerns raised
 - [ ] Update team roster
 - [ ] File offboarding completion confirmation
 
 ## Post-Departure Review
+
 - [ ] 30-day review of access logs
 - [ ] Confirm no unauthorized access attempts
 ```
@@ -168,24 +193,29 @@ All team members must acknowledge this policy annually.
 ---
 
 ### 4. Secure Development Lifecycle (SDLC) Document
+
 **File**: `docs/secure-sdlc.md`
 
 **Minimum Contents:**
+
 ```markdown
 # Secure Development Lifecycle
 
 ## Security Requirements Phase
+
 - Identify privacy and security requirements
 - Threat modeling for new features
 - Review compliance implications
 
 ## Design Phase
+
 - Apply principle of least privilege
 - Plan for encryption in transit and at rest
 - Consider OWASP Top 10 mitigations
 - Review authentication/authorization needs
 
 ## Development Phase
+
 - Follow secure coding guidelines (see below)
 - Use parameterized queries (no string concatenation)
 - Validate all inputs
@@ -193,24 +223,28 @@ All team members must acknowledge this policy annually.
 - Handle errors securely (no sensitive info in errors)
 
 ## Testing Phase
+
 - Automated dependency scanning
 - Static analysis (SAST)
 - Unit and integration tests
 - Manual security review
 
 ## Deployment Phase
+
 - Code review required (PR approval)
 - Staging deployment before production
 - No direct production commits
 - Rollback plan documented
 
 ## Operations Phase
+
 - Monitor for errors and security events
 - Log all security-relevant actions
 - Apply security updates promptly
 - Review dependencies monthly
 
 ## Secure Coding Guidelines
+
 - Never commit secrets to version control
 - Use environment variables for configuration
 - Validate input length, type, format
@@ -224,30 +258,36 @@ All team members must acknowledge this policy annually.
 ---
 
 ### 5. Change Management Process
+
 **File**: `docs/change-management.md`
 
 **Minimum Contents:**
+
 ```markdown
 # Change Management Process
 
 ## Scope
+
 All changes to production systems.
 
 ## Change Types
 
 ### Standard Changes (Pre-Approved)
+
 - Dependency updates (non-breaking)
 - Configuration changes (non-security)
 - Content updates
 - Process: PR review + automated tests
 
 ### Normal Changes
+
 - New features
 - Security updates
 - Database schema changes
 - Process: Design review → PR review → staging test → production deployment
 
 ### Emergency Changes
+
 - Security incidents
 - Critical bugs
 - Production outages
@@ -292,6 +332,7 @@ All changes to production systems.
    - Update runbooks if needed
 
 ## Rollback Procedure
+
 - All changes must have rollback plan
 - Database changes must be reversible
 - Keep previous version available
@@ -304,10 +345,12 @@ All changes to production systems.
 ## Technical Quick Wins (Can Do Today)
 
 ### 1. Enable GitHub Dependabot
+
 **Time**: 5 minutes
 **Cost**: Free
 
 **Action**:
+
 1. Go to your repo → Settings → Security → Code security and analysis
 2. Enable "Dependabot alerts"
 3. Enable "Dependabot security updates"
@@ -317,6 +360,7 @@ All changes to production systems.
 ---
 
 ### 2. Add Security Headers
+
 **Time**: 10 minutes
 **Cost**: Free
 
@@ -339,6 +383,7 @@ All changes to production systems.
 ---
 
 ### 3. Create Security Contact
+
 **Time**: 2 minutes
 **Cost**: Free
 
@@ -354,10 +399,12 @@ Response Time: Within 24 hours for critical issues
 ---
 
 ### 4. Document Current Monitoring
+
 **Time**: 15 minutes
 **Cost**: Free
 
 **Action**: Create `docs/monitoring.md` documenting what you actually monitor:
+
 - Replit uptime monitoring
 - Application error tracking
 - Failed login attempts
@@ -369,10 +416,12 @@ Response Time: Within 24 hours for critical issues
 ---
 
 ### 5. Enable 2FA on All Accounts
+
 **Time**: 30 minutes
 **Cost**: Free
 
 **Action**: Enable 2FA/MFA on:
+
 - GitHub account
 - Replit account
 - AWS account
@@ -386,6 +435,7 @@ Response Time: Within 24 hours for critical issues
 ## Questionnaire Completion Order
 
 ### Week 1: Document Creation
+
 - Day 1: Incident Response Runbook
 - Day 2: Acceptable Use Policy + Offboarding Checklist
 - Day 3: Secure SDLC + Change Management
@@ -393,12 +443,14 @@ Response Time: Within 24 hours for critical issues
 - Day 5: Review and polish all docs
 
 ### Week 2: SIG Lite Completion
+
 - Day 1-2: Complete infrastructure/security sections
 - Day 3: Complete privacy/compliance sections
 - Day 4: Review and refine answers
 - Day 5: Final review and export
 
 ### Week 3: CSA STAR CAIQ Completion
+
 - Day 1-3: Complete CAIQ questionnaire (longer than SIG)
 - Day 4: Cross-reference with SIG Lite for consistency
 - Day 5: Final review and submission prep
@@ -420,24 +472,29 @@ Start tracking these now so you have data for questionnaires:
 ## Before You Submit - Self-Check
 
 ✅ **Have you been honest?**
+
 - Don't claim certifications you don't have
 - Don't overstate capabilities
 - Admit gaps with roadmap timeline
 
 ✅ **Have you provided evidence?**
+
 - Link to SecurityPosture.tsx page
 - Link to provider security pages
 - Reference specific documents
 
 ✅ **Have you used compensating controls?**
+
 - When you answer "No", explain what you do instead
 - When you answer "Partial", explain the limitation
 
 ✅ **Is your roadmap specific?**
+
 - Use quarter + year (Q2 2026)
 - Not vague terms like "soon" or "eventually"
 
 ✅ **Are you consistent?**
+
 - Same answer to same question across both questionnaires
 - Dates match your public roadmap
 
@@ -446,20 +503,24 @@ Start tracking these now so you have data for questionnaires:
 ## Sample "Good" vs "Bad" Answers
 
 ### ❌ BAD:
+
 **Q: Do you perform penetration testing?**
 **A: No.**
 
 ### ✅ GOOD:
+
 **Q: Do you perform penetration testing?**
 **A: Not yet - scheduled for Q2 2026. We operate on managed infrastructure where platform-level security testing is performed by providers. Application-layer penetration testing by a certified third-party firm is planned for Q2 2026. Compensating controls include code review on all changes, dependency scanning, and static analysis. Infrastructure security testing is maintained by Replit and Neon per their security programs.**
 
 ---
 
 ### ❌ BAD:
+
 **Q: Do you have a Security Operations Center (SOC)?**
 **A: We're working on it.**
 
 ### ✅ GOOD:
+
 **Q: Do you have a Security Operations Center (SOC)?**
 **A: No - not applicable for our scale. As a sole proprietorship operating on managed infrastructure, 24/7 platform monitoring is provided by our infrastructure providers (Replit, Neon). Application-level security monitoring is performed during business hours with on-call escalation. We plan to implement a SIEM solution in Q2 2026 as the application scales.**
 
@@ -469,6 +530,7 @@ Start tracking these now so you have data for questionnaires:
 
 **The goal is NOT to have perfect scores.**
 **The goal is to demonstrate:**
+
 1. You understand security requirements
 2. You have thoughtful compensating controls
 3. You have a credible plan to improve

@@ -59,8 +59,12 @@ export class SeedManager {
           updated_at TIMESTAMP DEFAULT NOW()
         )
       `);
-      await db.execute(`CREATE INDEX IF NOT EXISTS idx_seeds_status_name ON seeds_status(seed_name)`);
-      await db.execute(`CREATE INDEX IF NOT EXISTS idx_seeds_status_status ON seeds_status(status)`);
+      await db.execute(
+        `CREATE INDEX IF NOT EXISTS idx_seeds_status_name ON seeds_status(seed_name)`,
+      );
+      await db.execute(
+        `CREATE INDEX IF NOT EXISTS idx_seeds_status_status ON seeds_status(status)`,
+      );
       return true;
     } catch (error: any) {
       seedLogger.error("Failed to create seeds_status table", { error: error.message });
@@ -81,16 +85,22 @@ export class SeedManager {
     return this.initPromise;
   }
 
-  async getSeedStatus(seedName: string): Promise<"pending" | "running" | "completed" | "failed" | null> {
+  async getSeedStatus(
+    seedName: string,
+  ): Promise<"pending" | "running" | "completed" | "failed" | null> {
     await this.initialize();
     try {
-      const result = await db.select()
+      const result = await db
+        .select()
         .from(seedsStatus)
         .where(eq(seedsStatus.seedName, seedName))
         .limit(1);
       return result[0]?.status || null;
     } catch (error: any) {
-      seedLogger.debug("Error checking seed status, assuming not run", { seedName, error: error.message });
+      seedLogger.debug("Error checking seed status, assuming not run", {
+        seedName,
+        error: error.message,
+      });
       return null;
     }
   }
@@ -98,12 +108,10 @@ export class SeedManager {
   async hasAllSeedsCompleted(seedNames: string[]): Promise<boolean> {
     await this.initialize();
     try {
-      const results = await db.select()
+      const results = await db
+        .select()
         .from(seedsStatus)
-        .where(and(
-          inArray(seedsStatus.seedName, seedNames),
-          eq(seedsStatus.status, "completed")
-        ));
+        .where(and(inArray(seedsStatus.seedName, seedNames), eq(seedsStatus.status, "completed")));
       return results.length === seedNames.length;
     } catch (error: any) {
       seedLogger.debug("Error checking all seeds status", { error: error.message });
@@ -114,10 +122,11 @@ export class SeedManager {
   async getCompletedSeeds(): Promise<Set<string>> {
     await this.initialize();
     try {
-      const results = await db.select({ seedName: seedsStatus.seedName })
+      const results = await db
+        .select({ seedName: seedsStatus.seedName })
         .from(seedsStatus)
         .where(eq(seedsStatus.status, "completed"));
-      return new Set(results.map(r => r.seedName));
+      return new Set(results.map((r) => r.seedName));
     } catch (error: any) {
       seedLogger.debug("Error getting completed seeds", { error: error.message });
       return new Set();
@@ -127,7 +136,8 @@ export class SeedManager {
   async markSeedStarted(seedName: string, batchName?: string): Promise<void> {
     await this.initialize();
     try {
-      await db.insert(seedsStatus)
+      await db
+        .insert(seedsStatus)
         .values({
           seedName,
           batchName,
@@ -152,7 +162,8 @@ export class SeedManager {
   async markSeedCompleted(seedName: string, durationMs: number): Promise<void> {
     await this.initialize();
     try {
-      await db.update(seedsStatus)
+      await db
+        .update(seedsStatus)
         .set({
           status: "completed",
           completedAt: new Date(),
@@ -170,7 +181,8 @@ export class SeedManager {
   async markSeedFailed(seedName: string, errorMessage: string): Promise<void> {
     await this.initialize();
     try {
-      await db.update(seedsStatus)
+      await db
+        .update(seedsStatus)
         .set({
           status: "failed",
           errorMessage,
@@ -210,9 +222,7 @@ export class SeedManager {
 
     // alwaysRun seeds bypass the "already completed" skip — they re-run every
     // boot. Their bodies must be soft-idempotent (ON CONFLICT DO NOTHING etc).
-    const pendingTasks = tasks.filter(
-      (t) => t.alwaysRun || !completedSeeds.has(t.name),
-    );
+    const pendingTasks = tasks.filter((t) => t.alwaysRun || !completedSeeds.has(t.name));
     if (pendingTasks.length === 0) {
       seedLogger.info(`Batch ${batchName}: All seeds already completed, skipping`);
       return;
@@ -234,13 +244,14 @@ export class SeedManager {
           await this.markSeedCompleted(task.name, duration);
           break;
         } catch (error: any) {
-          const isConnectionError = error.message?.includes("Connection terminated") ||
-                                    error.message?.includes("connection timeout") ||
-                                    error.message?.includes("ECONNRESET");
-          
+          const isConnectionError =
+            error.message?.includes("Connection terminated") ||
+            error.message?.includes("connection timeout") ||
+            error.message?.includes("ECONNRESET");
+
           if (isConnectionError && attempt < retries) {
             seedLogger.warn(`Seed ${task.name} failed (attempt ${attempt}), retrying...`);
-            await new Promise(resolve => setTimeout(resolve, 2000));
+            await new Promise((resolve) => setTimeout(resolve, 2000));
           } else {
             await this.markSeedFailed(task.name, error.message);
             seedLogger.error(`Seed ${task.name} failed`, { error: error.message });
@@ -248,7 +259,7 @@ export class SeedManager {
           }
         }
       }
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise((resolve) => setTimeout(resolve, 100));
     }
 
     seedLogger.info(`Completed batch: ${batchName}`);
@@ -323,7 +334,8 @@ export class SeedManager {
   async resetFailedSeeds(): Promise<number> {
     await this.initialize();
     try {
-      const result = await db.update(seedsStatus)
+      const result = await db
+        .update(seedsStatus)
         .set({ status: "pending", errorMessage: null, updatedAt: new Date() })
         .where(eq(seedsStatus.status, "failed"));
       seedLogger.info("Reset failed seeds");

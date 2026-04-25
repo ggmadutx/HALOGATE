@@ -36,9 +36,9 @@ export interface WorkItemActionDescriptor {
 }
 
 export interface WorkItem {
-  id: string;                 // composite: `${source}-${sourceId}`
+  id: string; // composite: `${source}-${sourceId}`
   source: WorkItemSource;
-  sourceId: string;           // raw record id for action dispatch
+  sourceId: string; // raw record id for action dispatch
   portal: WorkItemPortal;
   title: string;
   description?: string;
@@ -49,7 +49,7 @@ export interface WorkItem {
   meta?: string;
   dueAt?: string;
   ownerName?: string;
-  ownerUserId?: string;       // canonical owner of the source record (for "mine")
+  ownerUserId?: string; // canonical owner of the source record (for "mine")
   assignedTo?: string;
   actions?: {
     primary: WorkItemActionDescriptor;
@@ -76,12 +76,12 @@ export interface WorkItemsResponse {
 
 export interface WorkItemActionRequest {
   action: WorkItemAction;
-  snoozeUntil?: string;       // ISO date for snooze
-  assignTo?: string;          // user id for assign
+  snoozeUntil?: string; // ISO date for snooze
+  assignTo?: string; // user id for assign
 }
 
 export interface WorkItemBulkRequest {
-  itemIds: string[];          // composite ids
+  itemIds: string[]; // composite ids
   action: WorkItemAction;
   snoozeUntil?: string;
   assignTo?: string;

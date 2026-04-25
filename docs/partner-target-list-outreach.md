@@ -1,4 +1,5 @@
 # Partner Target List & Outreach Templates
+
 ## 12-Partner Cohort Recruitment Campaign
 
 **For:** Partner Channel Launch
@@ -12,6 +13,7 @@
 ### Partner Type 1: Crypto Compliance Consultants (4 targets)
 
 #### Target #1: Merkle Science Services
+
 - **Company:** Merkle Science
 - **Division:** Professional Services / Advisory
 - **Website:** https://www.merklescience.com
@@ -27,6 +29,7 @@
 ---
 
 #### Target #2: Notabene Advisory
+
 - **Company:** Notabene
 - **Division:** Compliance Advisory (beyond Travel Rule product)
 - **Website:** https://notabene.id
@@ -42,6 +45,7 @@
 ---
 
 #### Target #3: Elliptic Professional Services
+
 - **Company:** Elliptic
 - **Division:** Professional Services
 - **Website:** https://www.elliptic.co
@@ -57,6 +61,7 @@
 ---
 
 #### Target #4: Chainalysis Solutions (Professional Services)
+
 - **Company:** Chainalysis
 - **Division:** Solutions / Advisory team
 - **Website:** https://www.chainalysis.com
@@ -74,6 +79,7 @@
 ### Partner Type 2: Blockchain Auditors (3 targets)
 
 #### Target #5: ChainSafe Advisory
+
 - **Company:** ChainSafe Systems
 - **Division:** Advisory/Consulting
 - **Website:** https://chainsafe.io
@@ -89,6 +95,7 @@
 ---
 
 #### Target #6: Quantstamp Consulting
+
 - **Company:** Quantstamp
 - **Division:** Consulting Services
 - **Website:** https://quantstamp.com
@@ -104,6 +111,7 @@
 ---
 
 #### Target #7: Hacken Compliance Division
+
 - **Company:** Hacken
 - **Division:** Compliance & Advisory
 - **Website:** https://hacken.io
@@ -121,6 +129,7 @@
 ### Partner Type 3: Regional GRC Firms (3 targets)
 
 #### Target #8: ComplianceWorks Europe
+
 - **Company:** ComplianceWorks
 - **Website:** https://www.complianceworks.eu (check actual site)
 - **HQ:** Amsterdam, Netherlands
@@ -135,6 +144,7 @@
 ---
 
 #### Target #9: Alvarez & Marsal Digital Assets Practice
+
 - **Company:** Alvarez & Marsal
 - **Division:** Digital Assets / Blockchain Advisory
 - **Website:** https://www.alvarezandmarsal.com
@@ -150,6 +160,7 @@
 ---
 
 #### Target #10: Kroll Digital Assets (Cyber Risk)
+
 - **Company:** Kroll
 - **Division:** Digital Assets / Cyber Risk
 - **Website:** https://www.kroll.com
@@ -167,6 +178,7 @@
 ### Partner Type 4: Crypto Law Firms (Referral Partners - 2 targets)
 
 #### Target #11: MME (Switzerland)
+
 - **Company:** MME Legal | Tax | Compliance
 - **Division:** Blockchain & Crypto Practice
 - **Website:** https://www.mme.ch
@@ -182,6 +194,7 @@
 ---
 
 #### Target #12: Eversheds Sutherland Blockchain Practice
+
 - **Company:** Eversheds Sutherland
 - **Division:** Blockchain & Digital Assets
 - **Website:** https://www.eversheds-sutherland.com
@@ -392,9 +405,11 @@ P.S. We also offer co-branded materials (whitepapers, guides) if you'd like to p
 ## Follow-Up Sequence
 
 ### Day 0: Initial Email (Above Templates)
+
 Send personalized initial email
 
 ### Day 3: Follow-Up #1 (No Response)
+
 **Subject:** Quick follow-up: [Their Company] + Halogate partnership
 
 ```
@@ -414,6 +429,7 @@ Thanks,
 ```
 
 ### Day 7: Follow-Up #2 (No Response)
+
 **Subject:** [Their Company] + Halogate: Case study inside
 
 ```
@@ -437,6 +453,7 @@ Best,
 ```
 
 ### Day 14: Follow-Up #3 (Final Attempt)
+
 **Subject:** Should I close your file?
 
 ```
@@ -466,25 +483,25 @@ P.S. If you're just swamped and want to revisit later, that's totally fine too. 
 
 ### Partner Prospect Stages
 
-| Stage | Definition | Actions |
-|-------|------------|---------|
-| **Identified** | On target list, no outreach yet | Send initial email |
-| **Contacted** | Initial email sent | Follow-up sequence (Day 3, 7, 14) |
-| **Engaged** | Responded, interest expressed | Schedule discovery call |
-| **Qualified** | Good fit confirmed | Send partner application + program details |
-| **Applied** | Submitted partner application | Review + approve within 48 hours |
-| **Onboarded** | Registered partner, portal access | Kick off enablement training |
+| Stage          | Definition                        | Actions                                    |
+| -------------- | --------------------------------- | ------------------------------------------ |
+| **Identified** | On target list, no outreach yet   | Send initial email                         |
+| **Contacted**  | Initial email sent                | Follow-up sequence (Day 3, 7, 14)          |
+| **Engaged**    | Responded, interest expressed     | Schedule discovery call                    |
+| **Qualified**  | Good fit confirmed                | Send partner application + program details |
+| **Applied**    | Submitted partner application     | Review + approve within 48 hours           |
+| **Onboarded**  | Registered partner, portal access | Kick off enablement training               |
 
 ### Success Metrics (12-Partner Cohort)
 
-| Metric | Target | Tracking Method |
-|--------|--------|----------------|
-| Emails Sent | 12 | CRM log |
-| Response Rate | 50% (6 partners) | Replies / emails |
-| Discovery Calls Scheduled | 6 | Calendar bookings |
-| Applications Submitted | 6 | Partner portal |
-| Partners Approved | 6 | Internal review |
-| Onboarded Partners | 6 | Portal access granted |
+| Metric                    | Target           | Tracking Method       |
+| ------------------------- | ---------------- | --------------------- |
+| Emails Sent               | 12               | CRM log               |
+| Response Rate             | 50% (6 partners) | Replies / emails      |
+| Discovery Calls Scheduled | 6                | Calendar bookings     |
+| Applications Submitted    | 6                | Partner portal        |
+| Partners Approved         | 6                | Internal review       |
+| Onboarded Partners        | 6                | Portal access granted |
 
 **Timeline:** 4 weeks from initial email to onboarded partner
 
@@ -493,22 +510,26 @@ P.S. If you're just swamped and want to revisit later, that's totally fine too. 
 ## Resources Needed
 
 **Week 1:**
+
 - [ ] Finalize target list (confirm contact details)
 - [ ] Set up CRM tracking (HubSpot, Pipedrive, or spreadsheet)
 - [ ] Customize email templates per partner type
 - [ ] Prepare demo environment for partners
 
 **Week 2:**
+
 - [ ] Send initial outreach emails (all 12 partners)
 - [ ] Monitor responses
 - [ ] Schedule discovery calls
 
 **Week 3:**
+
 - [ ] Send follow-up emails (Day 3, 7)
 - [ ] Conduct discovery calls
 - [ ] Send partner applications to interested prospects
 
 **Week 4:**
+
 - [ ] Final follow-ups (Day 14)
 - [ ] Review applications
 - [ ] Approve and onboard first partners
@@ -521,11 +542,13 @@ P.S. If you're just swamped and want to revisit later, that's totally fine too. 
 ### Discovery Call Agenda (30 minutes)
 
 **Intro (5 min):**
+
 - Thank them for taking the time
 - Brief overview of who you are and Halogate
 - Confirm their understanding of partnership opportunity
 
 **Discovery (15 min):**
+
 - "Tell me about [Their Company's] current crypto/compliance practice."
 - "What frameworks do your clients typically need?" (MiCA, SOC 2, GDPR, etc.)
 - "How are you currently helping clients with compliance implementation?"
@@ -533,11 +556,13 @@ P.S. If you're just swamped and want to revisit later, that's totally fine too. 
 - "Have you considered adding compliance software to your offerings before?"
 
 **Solution Presentation (5 min):**
+
 - Quick demo of Halogate platform
 - Explain partner program tiers and economics
 - Show example client scenario with margin calculations
 
 **Next Steps (5 min):**
+
 - "Does this partnership model make sense for [Their Company]?"
 - "What questions do you have?"
 - "If you're interested, next step is to submit a partner application - takes 5 minutes."
@@ -550,6 +575,7 @@ P.S. If you're just swamped and want to revisit later, that's totally fine too. 
 ### Application Form (5 minutes to complete)
 
 **Company Information:**
+
 - Company name
 - Website
 - HQ location
@@ -557,18 +583,21 @@ P.S. If you're just swamped and want to revisit later, that's totally fine too. 
 - Primary verticals (crypto, DeFi, NFT, etc.)
 
 **Contact Information:**
+
 - Primary contact name
 - Title
 - Email
 - Phone
 
 **Experience & Capabilities:**
+
 - Years in crypto/compliance space
 - Current frameworks you work with
 - Estimated client base size
 - Why you want to partner with Halogate
 
 **Business Model:**
+
 - How will you sell Halogate? (bundled with services, standalone, referral)
 - Estimated number of Halogate clients in first 12 months
 - Do you plan to offer managed services?
@@ -576,6 +605,7 @@ P.S. If you're just swamped and want to revisit later, that's totally fine too. 
 ### Approval Process
 
 **Review Criteria:**
+
 1. **Relevant Experience:** Do they work with crypto companies?
 2. **Client Base:** Do they have potential Halogate clients?
 3. **Geographic Coverage:** Do they have reach in target markets (US, EU, APAC)?
@@ -590,19 +620,23 @@ P.S. If you're just swamped and want to revisit later, that's totally fine too. 
 ## Onboarding New Partners (Week 1 Post-Approval)
 
 ### Day 1: Welcome Email
+
 - Partner portal access credentials
 - Welcome to Halogate partner program
 - Next steps: training schedule
 
 ### Day 3: Platform Foundations Training (90 min)
+
 - Live session: navigate platform, key features, demo flows
 - Recorded for future reference
 
 ### Day 5: Partner Program Training (60 min)
+
 - Tiers, commissions, MDF, deal registration
 - Partner portal walkthrough
 
 ### Day 7: First Client Submission
+
 - Partner submits first client (real or test)
 - Validate they understand the process
 

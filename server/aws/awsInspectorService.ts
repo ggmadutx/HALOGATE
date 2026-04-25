@@ -1,6 +1,6 @@
 /**
  * AWS Inspector Service
- * 
+ *
  * Production-grade Inspector integration for vulnerability scanning
  * - List and retrieve vulnerability findings from Inspector2
  * - Manage resource coverage and scanning status
@@ -124,7 +124,9 @@ class AWSInspectorService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.debug(`[AWSInspectorService] Auto-initialized from environment variables (region: ${region})`);
+      logger.debug(
+        `[AWSInspectorService] Auto-initialized from environment variables (region: ${region})`,
+      );
     } else {
       logger.info("[AWSInspectorService] Waiting for configuration - missing AWS credentials");
     }
@@ -167,7 +169,7 @@ class AWSInspectorService {
     operation: string,
     success: boolean,
     errorMessage?: string,
-    metadata: Record<string, unknown> = {}
+    metadata: Record<string, unknown> = {},
   ): void {
     const audit: InspectorOperationAudit = {
       id: nanoid(),
@@ -350,7 +352,7 @@ class AWSInspectorService {
             status_reason: r.scanStatus?.lastScan?.statusReason,
             scan_type: r.scanStatus?.scanType,
           },
-        })
+        }),
       );
 
       this.logOperation("ListCoverage", true, undefined, {
@@ -511,27 +513,27 @@ class AWSInspectorService {
         const findings = (response.findings || [])
           .filter((f: any) => arnBatch.includes(f.findingArn))
           .map((f: any) => ({
-          findingArn: f.findingArn || "",
-          title: f.title,
-          description: f.description,
-          severity: f.severity,
-          resourceId: f.resources?.[0]?.id,
-          resourceType: f.resources?.[0]?.type,
-          status: f.status,
-          type: f.type,
-          vulnerabilities: f.packageVulnerabilityDetails?.vulnerabilities?.map((v: any) => ({
-            id: v.vulnerability || "",
-            referenceUrls: v.referenceUrls,
-            fixAvailable: v.fixAvailable,
-          })),
-          metadata: {
-            inspector_score: f.inspectorScore,
-            cvss3_score: f.cvss3?.score,
-            first_observed_at: f.firstObservedAt,
-            last_observed_at: f.lastObservedAt,
-          },
-          updatedAt: f.lastObservedAt,
-        }));
+            findingArn: f.findingArn || "",
+            title: f.title,
+            description: f.description,
+            severity: f.severity,
+            resourceId: f.resources?.[0]?.id,
+            resourceType: f.resources?.[0]?.type,
+            status: f.status,
+            type: f.type,
+            vulnerabilities: f.packageVulnerabilityDetails?.vulnerabilities?.map((v: any) => ({
+              id: v.vulnerability || "",
+              referenceUrls: v.referenceUrls,
+              fixAvailable: v.fixAvailable,
+            })),
+            metadata: {
+              inspector_score: f.inspectorScore,
+              cvss3_score: f.cvss3?.score,
+              first_observed_at: f.firstObservedAt,
+              last_observed_at: f.lastObservedAt,
+            },
+            updatedAt: f.lastObservedAt,
+          }));
 
         allFindings.push(...findings);
       }

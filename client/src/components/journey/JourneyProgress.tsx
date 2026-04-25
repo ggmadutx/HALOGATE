@@ -3,11 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useCustomerArchetype, useJourneyProgress } from "@/hooks/useCustomerArchetype";
 import { featureRegistry } from "@/lib/featureRegistry";
@@ -29,7 +25,13 @@ function PhaseCard({
   phaseIndex,
   isCurrentPhase,
 }: {
-  phase: { id: string; title: string; description: string; featureIds: string[]; estimatedWeeks: number };
+  phase: {
+    id: string;
+    title: string;
+    description: string;
+    featureIds: string[];
+    estimatedWeeks: number;
+  };
   completedCount: number;
   totalCount: number;
   percentage: number;
@@ -45,33 +47,36 @@ function PhaseCard({
         "relative flex flex-col gap-2 p-4 rounded-lg border transition-all",
         isCurrentPhase && "border-primary/40 bg-primary/5 shadow-sm",
         isComplete && "border-emerald-500/30 bg-emerald-500/5",
-        !isCurrentPhase && !isComplete && "border-border"
+        !isCurrentPhase && !isComplete && "border-border",
       )}
       data-testid={`journey-phase-${phase.id}`}
     >
       <div className="flex items-start gap-3">
-        <div className={cn(
-          "flex items-center justify-center h-7 w-7 rounded-full text-xs font-bold shrink-0 mt-0.5",
-          isComplete
-            ? "bg-emerald-500 text-white"
-            : isCurrentPhase
-              ? "bg-primary text-primary-foreground"
-              : "bg-muted text-muted-foreground"
-        )}>
-          {isComplete ? (
-            <CheckCircle2 className="h-4 w-4" />
-          ) : (
-            phaseIndex + 1
+        <div
+          className={cn(
+            "flex items-center justify-center h-7 w-7 rounded-full text-xs font-bold shrink-0 mt-0.5",
+            isComplete
+              ? "bg-emerald-500 text-white"
+              : isCurrentPhase
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted text-muted-foreground",
           )}
+        >
+          {isComplete ? <CheckCircle2 className="h-4 w-4" /> : phaseIndex + 1}
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <h4 className="font-medium text-sm">{phase.title}</h4>
             {isCurrentPhase && !isComplete && (
-              <Badge variant="default" className="text-[10px]">Current</Badge>
+              <Badge variant="default" className="text-[10px]">
+                Current
+              </Badge>
             )}
             {isComplete && (
-              <Badge variant="outline" className="text-[10px] text-emerald-600 border-emerald-500/30">
+              <Badge
+                variant="outline"
+                className="text-[10px] text-emerald-600 border-emerald-500/30"
+              >
                 Complete
               </Badge>
             )}
@@ -88,13 +93,14 @@ function PhaseCard({
           </span>
         </div>
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span>{completedCount}/{totalCount} features explored</span>
+          <span>
+            {completedCount}/{totalCount} features explored
+          </span>
           {phase.estimatedWeeks > 0 && (
             <>
               <span className="text-muted-foreground/30">•</span>
               <span className="flex items-center gap-1">
-                <Clock className="h-3 w-3" />
-                ~{phase.estimatedWeeks} weeks
+                <Clock className="h-3 w-3" />~{phase.estimatedWeeks} weeks
               </span>
             </>
           )}
@@ -123,7 +129,7 @@ function PhaseCard({
                         variant="outline"
                         className={cn(
                           "text-[10px] cursor-pointer hover:bg-accent transition-colors",
-                          "flex items-center gap-1"
+                          "flex items-center gap-1",
                         )}
                       >
                         {feature.shortTitle}
@@ -150,10 +156,9 @@ export function JourneyProgressWidget() {
 
   if (!archetype || !selectedArchetype) return null;
 
-  const currentPhaseIndex = phaseProgress.findIndex(
-    (p) => p.percentage < 100
-  );
-  const effectiveCurrentPhase = currentPhaseIndex >= 0 ? currentPhaseIndex : phaseProgress.length - 1;
+  const currentPhaseIndex = phaseProgress.findIndex((p) => p.percentage < 100);
+  const effectiveCurrentPhase =
+    currentPhaseIndex >= 0 ? currentPhaseIndex : phaseProgress.length - 1;
 
   const Icon = archetype.icon;
 
@@ -165,9 +170,7 @@ export function JourneyProgressWidget() {
             <div className={cn("p-1.5 rounded-lg", archetype.bgColor)}>
               <Icon className={cn("h-4 w-4", archetype.color)} />
             </div>
-            <CardTitle className="text-base">
-              {archetype.title} Journey
-            </CardTitle>
+            <CardTitle className="text-base">{archetype.title} Journey</CardTitle>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium">{overallProgress.percentage}%</span>
@@ -217,7 +220,7 @@ export function JourneyProgressCompact() {
       className={cn(
         "flex items-center gap-3 p-3 rounded-lg border",
         archetype.borderColor,
-        archetype.bgColor
+        archetype.bgColor,
       )}
       data-testid="section-journey-compact"
     >
@@ -227,7 +230,9 @@ export function JourneyProgressCompact() {
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <span className="text-xs font-medium truncate">{archetype.title} Journey</span>
-          <Badge variant="outline" className="text-[10px]">{overallProgress.percentage}%</Badge>
+          <Badge variant="outline" className="text-[10px]">
+            {overallProgress.percentage}%
+          </Badge>
         </div>
         {currentPhase && (
           <p className="text-[11px] text-muted-foreground truncate mt-0.5">

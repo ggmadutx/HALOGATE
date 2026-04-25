@@ -24,7 +24,11 @@ export const micaComplaintsHandling = pgTable("mica_complaints_handling", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertMicaComplaintsHandlingSchema = createInsertSchema(micaComplaintsHandling).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertMicaComplaintsHandlingSchema = createInsertSchema(micaComplaintsHandling).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 export type InsertMicaComplaintsHandling = z.infer<typeof insertMicaComplaintsHandlingSchema>;
 export type MicaComplaintsHandling = typeof micaComplaintsHandling.$inferSelect;
 
@@ -47,6 +51,8 @@ export const micaGovernanceContinuity = pgTable("mica_governance_continuity", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertMicaGovernanceContinuitySchema = createInsertSchema(micaGovernanceContinuity).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertMicaGovernanceContinuitySchema = createInsertSchema(
+  micaGovernanceContinuity,
+).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertMicaGovernanceContinuity = z.infer<typeof insertMicaGovernanceContinuitySchema>;
 export type MicaGovernanceContinuity = typeof micaGovernanceContinuity.$inferSelect;

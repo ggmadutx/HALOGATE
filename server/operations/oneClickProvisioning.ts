@@ -1,6 +1,6 @@
 /**
  * One-Click Privacy Program Provisioning
- * 
+ *
  * Creates a complete privacy compliance program from minimal inputs:
  * - Company name, industry, size, and target regulations
  * - Auto-generates org profile, policies, controls, training, data inventory
@@ -9,7 +9,11 @@
 
 import { storage } from "../storage";
 import { generatePrivacyProgram } from "../documents/programGenerator";
-import { triggerAutomation, AUTOMATION_EVENTS, createTasksFromRegulatoryAlert } from "../automation/automation";
+import {
+  triggerAutomation,
+  AUTOMATION_EVENTS,
+  createTasksFromRegulatoryAlert,
+} from "../automation/automation";
 import type { OrgProfile } from "@shared/schema";
 import { logger } from "../logger";
 
@@ -43,11 +47,14 @@ export interface OneClickResult {
   manifest: any;
 }
 
-const INDUSTRY_DEFAULTS: Record<string, {
-  dataCategories: string[];
-  priorityAreas: string[];
-  additionalRegulations: string[];
-}> = {
+const INDUSTRY_DEFAULTS: Record<
+  string,
+  {
+    dataCategories: string[];
+    priorityAreas: string[];
+    additionalRegulations: string[];
+  }
+> = {
   fintech: {
     dataCategories: ["financial_data", "identity_data", "transaction_data", "kyc_data"],
     priorityAreas: ["data_security", "incident_response", "vendor_management", "data_retention"],
@@ -95,20 +102,20 @@ const SIZE_MULTIPLIERS: Record<string, { trainingScope: string; controlDepth: st
 
 export async function provisionOneClick(input: OneClickInput): Promise<OneClickResult> {
   const startTime = Date.now();
-  
+
   const industryDefaults = INDUSTRY_DEFAULTS[input.industry] || INDUSTRY_DEFAULTS.general;
   const sizeConfig = SIZE_MULTIPLIERS[input.companySize] || SIZE_MULTIPLIERS.medium;
-  
+
   const mergedRegulations = Array.from(
-    new Set([...input.regulations, ...industryDefaults.additionalRegulations])
+    new Set([...input.regulations, ...industryDefaults.additionalRegulations]),
   );
-  
+
   const mergedDataCategories = Array.from(
-    new Set([...(input.dataCategories || []), ...industryDefaults.dataCategories])
+    new Set([...(input.dataCategories || []), ...industryDefaults.dataCategories]),
   );
-  
+
   const mergedPriorityAreas = Array.from(
-    new Set([...(input.priorityAreas || []), ...industryDefaults.priorityAreas])
+    new Set([...(input.priorityAreas || []), ...industryDefaults.priorityAreas]),
   );
 
   const orgProfile = await storage.createOrgProfile({
@@ -126,9 +133,9 @@ export async function provisionOneClick(input: OneClickInput): Promise<OneClickR
   });
 
   if (input.userId) {
-    await storage.updateUser(input.userId, { 
-      orgProfileId: orgProfile.id, 
-      role: "admin" 
+    await storage.updateUser(input.userId, {
+      orgProfileId: orgProfile.id,
+      role: "admin",
     });
   }
 
@@ -144,9 +151,9 @@ export async function provisionOneClick(input: OneClickInput): Promise<OneClickR
   const automationRulesCreated = await setupAutomationRules(orgProfile.id, sizeConfig);
 
   const trainingAssignmentsCreated = await assignInitialTraining(
-    orgProfile.id, 
+    orgProfile.id,
     sizeConfig.trainingScope,
-    input.userId
+    input.userId,
   );
 
   const regulatoryTasksCreated = await createInitialRegulatoryTasks(orgProfile.id);
@@ -162,7 +169,7 @@ export async function provisionOneClick(input: OneClickInput): Promise<OneClickR
       policiesGenerated: programResult.generated.policies,
       controlsConfigured: programResult.generated.privacyControls,
     },
-    { orgProfileId: orgProfile.id, userId: input.userId }
+    { orgProfileId: orgProfile.id, userId: input.userId },
   );
 
   const elapsedSeconds = Math.round((Date.now() - startTime) / 1000);
@@ -181,7 +188,10 @@ export async function provisionOneClick(input: OneClickInput): Promise<OneClickR
     },
     automationLevel: calculateAutomationLevel(programResult, automationRulesCreated),
     nextSteps: generateNextSteps(orgProfile, programResult),
-    estimatedTimeToCompliance: estimateComplianceTimeline(input.companySize, mergedRegulations.length),
+    estimatedTimeToCompliance: estimateComplianceTimeline(
+      input.companySize,
+      mergedRegulations.length,
+    ),
     manifest: {
       ...programResult,
       provisioningTime: `${elapsedSeconds}s`,
@@ -202,8 +212,13 @@ function determineCompanyType(industry: string): string {
   return mapping[industry] || "general_business";
 }
 
-function determineSubscriptionTier(size: string): "starter" | "professional" | "business" | "enterprise" | "institutional" {
-  const mapping: Record<string, "starter" | "professional" | "business" | "enterprise" | "institutional"> = {
+function determineSubscriptionTier(
+  size: string,
+): "starter" | "professional" | "business" | "enterprise" | "institutional" {
+  const mapping: Record<
+    string,
+    "starter" | "professional" | "business" | "enterprise" | "institutional"
+  > = {
     startup: "starter",
     small: "professional",
     medium: "business",
@@ -221,7 +236,7 @@ async function setupAutomationRules(orgProfileId: string, sizeConfig: any): Prom
       triggerType: "policy_expiring" as const,
       triggerConditions: { entityType: "policy", daysBefore: 30 },
       actionType: "send_notification",
-      actionConfig: { 
+      actionConfig: {
         notificationType: "policy_review",
         priority: "normal",
       },
@@ -233,7 +248,7 @@ async function setupAutomationRules(orgProfileId: string, sizeConfig: any): Prom
       triggerType: "training_overdue" as const,
       triggerConditions: { entityType: "training", daysBefore: 7 },
       actionType: "send_notification",
-      actionConfig: { 
+      actionConfig: {
         notificationType: "training_due",
         priority: "high",
       },
@@ -245,7 +260,7 @@ async function setupAutomationRules(orgProfileId: string, sizeConfig: any): Prom
       triggerType: "manual" as const,
       triggerConditions: { entityType: "evidence", daysBefore: 14 },
       actionType: "send_notification",
-      actionConfig: { 
+      actionConfig: {
         notificationType: "evidence_request",
         priority: "normal",
       },
@@ -257,7 +272,7 @@ async function setupAutomationRules(orgProfileId: string, sizeConfig: any): Prom
       triggerType: "dsar_received" as const,
       triggerConditions: { eventType: "dsar.created" },
       actionType: "create_task",
-      actionConfig: { 
+      actionConfig: {
         taskType: "dsar",
         priority: "high",
         slaHours: 720,
@@ -270,7 +285,7 @@ async function setupAutomationRules(orgProfileId: string, sizeConfig: any): Prom
       triggerType: "incident_created" as const,
       triggerConditions: { eventType: "incident.created", severity: ["high", "critical"] },
       actionType: "spawn_playbook",
-      actionConfig: { 
+      actionConfig: {
         playbookType: "incident_response",
         priority: "urgent",
       },
@@ -282,7 +297,7 @@ async function setupAutomationRules(orgProfileId: string, sizeConfig: any): Prom
       triggerType: "manual" as const,
       triggerConditions: { eventType: "regulatory.update", impactLevel: ["high", "critical"] },
       actionType: "create_task",
-      actionConfig: { 
+      actionConfig: {
         taskType: "regulatory_review",
         priority: "high",
       },
@@ -294,7 +309,7 @@ async function setupAutomationRules(orgProfileId: string, sizeConfig: any): Prom
       triggerType: "manual" as const,
       triggerConditions: { frequency: "quarterly" },
       actionType: "create_task",
-      actionConfig: { 
+      actionConfig: {
         taskType: "audit",
         description: "Quarterly control effectiveness assessment",
       },
@@ -306,7 +321,7 @@ async function setupAutomationRules(orgProfileId: string, sizeConfig: any): Prom
       triggerType: "vendor_review_due" as const,
       triggerConditions: { entityType: "vendor", daysBefore: 30 },
       actionType: "send_notification",
-      actionConfig: { 
+      actionConfig: {
         notificationType: "vendor_review",
         priority: "normal",
       },
@@ -333,13 +348,13 @@ async function setupAutomationRules(orgProfileId: string, sizeConfig: any): Prom
 }
 
 async function assignInitialTraining(
-  orgProfileId: string, 
+  orgProfileId: string,
   scope: string,
-  userId?: string
+  userId?: string,
 ): Promise<number> {
   const modules = await storage.getTrainingModules();
-  
-  const priorityModules = modules.filter(m => {
+
+  const priorityModules = modules.filter((m) => {
     if (scope === "essential") {
       return m.isRequired;
     }
@@ -374,11 +389,13 @@ async function assignInitialTraining(
 
 async function createInitialRegulatoryTasks(orgProfileId: string): Promise<number> {
   const updates = await storage.getRegulatoryUpdates();
-  const recentUpdates = updates.filter(u => {
+  const recentUpdates = updates.filter((u) => {
     const updateDate = new Date(u.effectiveDate || u.createdAt!);
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    return updateDate >= thirtyDaysAgo && (u.impactLevel === "high" || u.impactLevel === "critical");
+    return (
+      updateDate >= thirtyDaysAgo && (u.impactLevel === "high" || u.impactLevel === "critical")
+    );
   });
 
   let totalTasks = 0;
@@ -393,18 +410,20 @@ async function createInitialRegulatoryTasks(orgProfileId: string): Promise<numbe
 async function calculateInitialComplianceScore(orgProfileId: string): Promise<number> {
   // SECURITY FIX: Filter data by organization
   const controls = await storage.getPrivacyControls();
-  const controlScore = controls.reduce((acc, control) => {
-    if (control.status === "verified") return acc + 100;
-    if (control.status === "implemented") return acc + 90;
-    if (control.status === "in_progress") return acc + 40;
-    return acc;
-  }, 0) / Math.max(controls.length, 1);
+  const controlScore =
+    controls.reduce((acc, control) => {
+      if (control.status === "verified") return acc + 100;
+      if (control.status === "implemented") return acc + 90;
+      if (control.status === "in_progress") return acc + 40;
+      return acc;
+    }, 0) / Math.max(controls.length, 1);
 
   const training = await storage.getAllTrainingProgress(orgProfileId);
-  const trainingScore = training.reduce((acc, t) => {
-    const statusScore = t.status === "completed" ? 100 : t.status === "in_progress" ? 50 : 0;
-    return acc + statusScore;
-  }, 0) / Math.max(training.length, 1);
+  const trainingScore =
+    training.reduce((acc, t) => {
+      const statusScore = t.status === "completed" ? 100 : t.status === "in_progress" ? 50 : 0;
+      return acc + statusScore;
+    }, 0) / Math.max(training.length, 1);
 
   const overallScore = Math.round(controlScore * 0.6 + trainingScore * 0.4);
 
@@ -423,33 +442,33 @@ async function calculateInitialComplianceScore(orgProfileId: string): Promise<nu
 
 function calculateAutomationLevel(programResult: any, automationRules: number): number {
   const baseAutomation = 45;
-  
+
   const policyBonus = Math.min(programResult.generated.policies * 0.5, 10);
   const controlBonus = Math.min(programResult.generated.privacyControls * 0.3, 10);
   const trainingBonus = Math.min(programResult.generated.trainingModules * 0.5, 8);
   const automationBonus = Math.min(automationRules * 2, 12);
   const playbookBonus = Math.min((programResult.generated.playbooks?.length || 0) * 1.5, 8);
-  
+
   const totalBonus = policyBonus + controlBonus + trainingBonus + automationBonus + playbookBonus;
-  
+
   return Math.min(Math.round(baseAutomation + totalBonus), 85);
 }
 
 function generateNextSteps(orgProfile: OrgProfile, programResult: any): string[] {
   const steps: string[] = [];
-  
+
   steps.push("Review generated policies and customize for your organization");
   steps.push("Complete the privacy control implementation checklist");
   steps.push("Assign training modules to team members");
-  
+
   if (programResult.generated.pias > 0) {
     steps.push("Review and approve Privacy Impact Assessments");
   }
-  
+
   steps.push("Configure DSAR response templates with your company details");
   steps.push("Set up webhook integrations for real-time alerts");
   steps.push("Schedule quarterly compliance review meetings");
-  
+
   return steps;
 }
 
@@ -461,11 +480,11 @@ function estimateComplianceTimeline(size: string, regulationCount: number): stri
     large: 16,
     enterprise: 24,
   };
-  
+
   const base = baseWeeks[size] || 8;
   const regulationMultiplier = 1 + (regulationCount - 1) * 0.1;
   const totalWeeks = Math.round(base * regulationMultiplier);
-  
+
   if (totalWeeks <= 4) return "1 month";
   if (totalWeeks <= 8) return "2 months";
   if (totalWeeks <= 12) return "3 months";
@@ -486,11 +505,11 @@ export async function getProvisioningStatus(orgProfileId: string): Promise<{
   }
 
   const tasks = await storage.getLifecycleTasks(orgProfileId);
-  const completedTasks = tasks.filter(t => t.status === "completed").length;
-  const pendingTasks = tasks.filter(t => t.status !== "completed").length;
+  const completedTasks = tasks.filter((t) => t.status === "completed").length;
+  const pendingTasks = tasks.filter((t) => t.status !== "completed").length;
 
   const rules = await storage.getAutomationRules();
-  const activeRules = rules.filter(r => r.isActive).length;
+  const activeRules = rules.filter((r) => r.isActive).length;
 
   return {
     stage: profile.currentStage || "assessment",

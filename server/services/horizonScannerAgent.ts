@@ -5,7 +5,7 @@ import { roadmapTasks } from "@shared/schema";
 
 /**
  * Horizon Scanner Agent (Regulatory Change)
- * 
+ *
  * Automates the transition from "New Law" to "Updated Code."
  * Monitors global regulatory bodies (NDPC, EU Commission, FTC).
  */
@@ -16,9 +16,11 @@ class HorizonScannerAgent {
 
   private initialize() {
     logger.info("[HorizonScanner] Regulatory Intelligence active.");
-    
+
     // Subscribe to regulatory alerts
-    crossPortalEventService.subscribe("regulatory.alert_published", (payload) => this.processRegulatoryUpdate(payload));
+    crossPortalEventService.subscribe("regulatory.alert_published", (payload) =>
+      this.processRegulatoryUpdate(payload),
+    );
   }
 
   /**
@@ -33,27 +35,35 @@ class HorizonScannerAgent {
     // Automate the "Update Code" transition by drafting remediation tasks
     for (const task of draftTasks) {
       logger.info(`[HorizonScanner] Auto-drafting remediation task: ${task.title}`);
-      
+
       // In production, this would query all organizations impacted by the framework
       // and insert tasks into roadmapTasks.
-      
-      await crossPortalEventService.publishEvent("remediation.plan_activated", {
-        type: "REGULATORY_UPDATE",
-        title: task.title,
-        description: task.description,
-        sourceAlert: title,
-        automated: true
-      }, { sourceUserId: "AGENT:horizon_scanner", sourcePortal: "regulatory-intelligence" });
+
+      await crossPortalEventService.publishEvent(
+        "remediation.plan_activated",
+        {
+          type: "REGULATORY_UPDATE",
+          title: task.title,
+          description: task.description,
+          sourceAlert: title,
+          automated: true,
+        },
+        { sourceUserId: "AGENT:horizon_scanner", sourcePortal: "regulatory-intelligence" },
+      );
     }
 
     // [Gap 1: Nerve Sync] Notify the Neural Network of the completed scan
-    await crossPortalEventService.publishEvent("agent.horizon.regulation_detected", {
-      title,
-      country,
-      taskCount: draftTasks.length,
-      impactedFrameworks,
-      confidence: 0.98
-    }, { sourceUserId: "AGENT:horizon_scanner", sourcePortal: "regulatory-intelligence" });
+    await crossPortalEventService.publishEvent(
+      "agent.horizon.regulation_detected",
+      {
+        title,
+        country,
+        taskCount: draftTasks.length,
+        impactedFrameworks,
+        confidence: 0.98,
+      },
+      { sourceUserId: "AGENT:horizon_scanner", sourcePortal: "regulatory-intelligence" },
+    );
   }
 
   private draftTechnicalControls(description: string, frameworks: string[]): any[] {
@@ -61,12 +71,12 @@ class HorizonScannerAgent {
     return [
       {
         title: `Technical Update: Cross-border [${frameworks[0]}] enforcement`,
-        description: `Automated remediation draft for ${description.substring(0, 50)}...`
+        description: `Automated remediation draft for ${description.substring(0, 50)}...`,
       },
       {
         title: `Policy Refresh: Annex B for ${frameworks[0]}`,
-        description: `Update internal data processing agreement (DPA) to reflect new compliance requirements.`
-      }
+        description: `Update internal data processing agreement (DPA) to reflect new compliance requirements.`,
+      },
     ];
   }
 }

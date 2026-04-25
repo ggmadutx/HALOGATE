@@ -28,8 +28,8 @@
  * - SAML_FEDERATION_GUIDE.md - Integration guide
  */
 
-import crypto from 'crypto';
-import { z } from 'zod';
+import crypto from "crypto";
+import { z } from "zod";
 
 /**
  * Test user profile for SSO
@@ -62,10 +62,10 @@ export class SsoTestHelper {
 
   constructor(config?: Partial<MockSamlConfig>) {
     this.mockConfig = {
-      idpEntityId: config?.idpEntityId || 'https://test-idp.example.com',
-      idpSsoUrl: config?.idpSsoUrl || 'https://test-idp.example.com/sso',
-      spEntityId: config?.spEntityId || 'halogate:test-org',
-      spAcsUrl: config?.spAcsUrl || 'https://app.halogate.io/api/auth/sso/callback',
+      idpEntityId: config?.idpEntityId || "https://test-idp.example.com",
+      idpSsoUrl: config?.idpSsoUrl || "https://test-idp.example.com/sso",
+      spEntityId: config?.spEntityId || "halogate:test-org",
+      spAcsUrl: config?.spAcsUrl || "https://app.halogate.io/api/auth/sso/callback",
       certificate: config?.certificate || this.generateMockCertificate(),
       privateKey: config?.privateKey,
     };
@@ -74,11 +74,14 @@ export class SsoTestHelper {
   /**
    * Generate mock SAML assertion
    */
-  generateMockSamlAssertion(profile: TestSsoProfile, options?: {
-    expiresIn?: number; // seconds
-    issueTime?: Date;
-    sessionIndex?: string;
-  }): string {
+  generateMockSamlAssertion(
+    profile: TestSsoProfile,
+    options?: {
+      expiresIn?: number; // seconds
+      issueTime?: Date;
+      sessionIndex?: string;
+    },
+  ): string {
     const issueTime = options?.issueTime || new Date();
     const expiresIn = options?.expiresIn || 300; // 5 minutes default
     const expiryTime = new Date(issueTime.getTime() + expiresIn * 1000);
@@ -116,7 +119,7 @@ export class SsoTestHelper {
           <ds:DigestValue>MOCK_DIGEST_VALUE</ds:DigestValue>
         </ds:Reference>
       </ds:SignedInfo>
-      <ds:SignatureValue>${Buffer.from('MOCK_SIGNATURE_VALUE_' + assertionId).toString('base64')}</ds:SignatureValue>
+      <ds:SignatureValue>${Buffer.from("MOCK_SIGNATURE_VALUE_" + assertionId).toString("base64")}</ds:SignatureValue>
       <ds:KeyInfo>
         <ds:X509Data>
           <ds:X509Certificate>${this.mockConfig.certificate}</ds:X509Certificate>
@@ -146,23 +149,35 @@ export class SsoTestHelper {
       <saml:Attribute Name="email" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:basic">
         <saml:AttributeValue>${profile.email}</saml:AttributeValue>
       </saml:Attribute>
-      ${profile.firstName ? `
+      ${
+        profile.firstName
+          ? `
       <saml:Attribute Name="firstName" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:basic">
         <saml:AttributeValue>${profile.firstName}</saml:AttributeValue>
-      </saml:Attribute>` : ''}
-      ${profile.lastName ? `
+      </saml:Attribute>`
+          : ""
+      }
+      ${
+        profile.lastName
+          ? `
       <saml:Attribute Name="lastName" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:basic">
         <saml:AttributeValue>${profile.lastName}</saml:AttributeValue>
-      </saml:Attribute>` : ''}
-      ${profile.groups && profile.groups.length > 0 ? `
+      </saml:Attribute>`
+          : ""
+      }
+      ${
+        profile.groups && profile.groups.length > 0
+          ? `
       <saml:Attribute Name="groups" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:basic">
-        ${profile.groups.map(group => `<saml:AttributeValue>${group}</saml:AttributeValue>`).join('\n        ')}
-      </saml:Attribute>` : ''}
+        ${profile.groups.map((group) => `<saml:AttributeValue>${group}</saml:AttributeValue>`).join("\n        ")}
+      </saml:Attribute>`
+          : ""
+      }
     </saml:AttributeStatement>
   </saml:Assertion>
 </samlp:Response>`;
 
-    return Buffer.from(assertion).toString('base64');
+    return Buffer.from(assertion).toString("base64");
   }
 
   /**
@@ -231,7 +246,7 @@ export class SsoTestHelper {
   <!-- Missing required elements -->
 </samlp:Response>`;
 
-    return Buffer.from(malformed).toString('base64');
+    return Buffer.from(malformed).toString("base64");
   }
 
   /**
@@ -240,7 +255,7 @@ export class SsoTestHelper {
   private generateMockCertificate(): string {
     // This is a mock certificate for testing only
     // In real tests, you'd use a proper test certificate
-    return 'MIIDpDCCAoygAwIBAgIGAXYZQ1234567890abcdefghijklmnopqrstuvwxyz';
+    return "MIIDpDCCAoygAwIBAgIGAXYZQ1234567890abcdefghijklmnopqrstuvwxyz";
   }
 
   /**
@@ -256,21 +271,21 @@ export class SsoTestHelper {
 
     try {
       // Decode Base64
-      const decoded = Buffer.from(samlResponse, 'base64').toString('utf-8');
+      const decoded = Buffer.from(samlResponse, "base64").toString("utf-8");
 
       // Check if it's valid XML
-      if (!decoded.startsWith('<?xml')) {
-        errors.push('Not valid XML');
+      if (!decoded.startsWith("<?xml")) {
+        errors.push("Not valid XML");
       }
 
       // Check for required SAML elements
       const requiredElements = [
-        'samlp:Response',
-        'saml:Assertion',
-        'saml:Issuer',
-        'saml:Subject',
-        'saml:NameID',
-        'saml:Conditions',
+        "samlp:Response",
+        "saml:Assertion",
+        "saml:Issuer",
+        "saml:Subject",
+        "saml:NameID",
+        "saml:Conditions",
       ];
 
       for (const element of requiredElements) {
@@ -280,13 +295,13 @@ export class SsoTestHelper {
       }
 
       // Check for signature
-      if (!decoded.includes('ds:Signature')) {
-        warnings.push('Assertion is not signed');
+      if (!decoded.includes("ds:Signature")) {
+        warnings.push("Assertion is not signed");
       }
 
       // Check for attributes
-      if (!decoded.includes('saml:AttributeStatement')) {
-        warnings.push('No attributes included');
+      if (!decoded.includes("saml:AttributeStatement")) {
+        warnings.push("No attributes included");
       }
 
       return {
@@ -297,7 +312,7 @@ export class SsoTestHelper {
     } catch (error: any) {
       return {
         valid: false,
-        errors: ['Failed to parse SAML response: ' + error.message],
+        errors: ["Failed to parse SAML response: " + error.message],
         warnings,
       };
     }
@@ -309,19 +324,19 @@ export class SsoTestHelper {
   createTestSsoConfig(orgProfileId: string) {
     return {
       orgProfileId,
-      idpType: 'custom' as const,
+      idpType: "custom" as const,
       idpEntityId: this.mockConfig.idpEntityId,
       idpSsoUrl: this.mockConfig.idpSsoUrl,
       idpCertificate: this.mockConfig.certificate!,
       attributeMapping: {
-        email: 'email',
-        firstName: 'firstName',
-        lastName: 'lastName',
-        groups: 'groups',
+        email: "email",
+        firstName: "firstName",
+        lastName: "lastName",
+        groups: "groups",
       },
       jitProvisioningEnabled: true,
-      defaultRole: 'user',
-      allowedDomains: ['example.com', 'test.com'],
+      defaultRole: "user",
+      allowedDomains: ["example.com", "test.com"],
     };
   }
 
@@ -336,8 +351,8 @@ export class SsoTestHelper {
         email: `test.user${i}@example.com`,
         firstName: `Test${i}`,
         lastName: `User`,
-        groups: i % 2 === 0 ? ['admin', 'users'] : ['users'],
-        organizationId: 'test-org-id',
+        groups: i % 2 === 0 ? ["admin", "users"] : ["users"],
+        organizationId: "test-org-id",
       });
     }
 
@@ -383,14 +398,14 @@ export class SsoTestHelper {
     assertionConsumerServiceURL?: string;
     issuer?: string;
   } {
-    const decoded = Buffer.from(authnRequest, 'base64').toString('utf-8');
+    const decoded = Buffer.from(authnRequest, "base64").toString("utf-8");
 
     return {
-      id: this.extractXmlAttribute(decoded, 'ID'),
-      issueInstant: this.extractXmlAttribute(decoded, 'IssueInstant'),
-      destination: this.extractXmlAttribute(decoded, 'Destination'),
-      assertionConsumerServiceURL: this.extractXmlAttribute(decoded, 'AssertionConsumerServiceURL'),
-      issuer: this.extractXmlValue(decoded, 'saml:Issuer'),
+      id: this.extractXmlAttribute(decoded, "ID"),
+      issueInstant: this.extractXmlAttribute(decoded, "IssueInstant"),
+      destination: this.extractXmlAttribute(decoded, "Destination"),
+      assertionConsumerServiceURL: this.extractXmlAttribute(decoded, "AssertionConsumerServiceURL"),
+      issuer: this.extractXmlValue(decoded, "saml:Issuer"),
     };
   }
 
@@ -437,7 +452,10 @@ export class SsoIntegrationTestHelper {
   /**
    * Simulate SSO login flow
    */
-  async simulateSsoLogin(profile: TestSsoProfile, orgProfileId: string): Promise<{
+  async simulateSsoLogin(
+    profile: TestSsoProfile,
+    orgProfileId: string,
+  ): Promise<{
     samlResponse: string;
     relayState?: string;
   }> {
@@ -455,29 +473,29 @@ export class SsoIntegrationTestHelper {
   generateTestScenarios() {
     return [
       {
-        name: 'Valid SSO login - New user (JIT provisioning)',
-        profile: { email: 'newuser@example.com', firstName: 'New', lastName: 'User' },
-        expectedOutcome: 'User created and logged in',
+        name: "Valid SSO login - New user (JIT provisioning)",
+        profile: { email: "newuser@example.com", firstName: "New", lastName: "User" },
+        expectedOutcome: "User created and logged in",
       },
       {
-        name: 'Valid SSO login - Existing user',
-        profile: { email: 'existing@example.com', firstName: 'Existing', lastName: 'User' },
-        expectedOutcome: 'User logged in',
+        name: "Valid SSO login - Existing user",
+        profile: { email: "existing@example.com", firstName: "Existing", lastName: "User" },
+        expectedOutcome: "User logged in",
       },
       {
-        name: 'SSO login - Invalid domain',
-        profile: { email: 'user@blocked-domain.com', firstName: 'Blocked', lastName: 'User' },
-        expectedOutcome: 'Error: Domain not allowed',
+        name: "SSO login - Invalid domain",
+        profile: { email: "user@blocked-domain.com", firstName: "Blocked", lastName: "User" },
+        expectedOutcome: "Error: Domain not allowed",
       },
       {
-        name: 'SSO login - Expired assertion',
-        profile: { email: 'expired@example.com', firstName: 'Expired', lastName: 'User' },
-        expectedOutcome: 'Error: Assertion expired',
+        name: "SSO login - Expired assertion",
+        profile: { email: "expired@example.com", firstName: "Expired", lastName: "User" },
+        expectedOutcome: "Error: Assertion expired",
       },
       {
-        name: 'SSO login - Malformed assertion',
-        profile: { email: 'malformed@example.com', firstName: 'Malformed', lastName: 'User' },
-        expectedOutcome: 'Error: Invalid SAML response',
+        name: "SSO login - Malformed assertion",
+        profile: { email: "malformed@example.com", firstName: "Malformed", lastName: "User" },
+        expectedOutcome: "Error: Invalid SAML response",
       },
     ];
   }

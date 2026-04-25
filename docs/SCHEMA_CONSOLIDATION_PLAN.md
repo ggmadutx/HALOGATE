@@ -3,11 +3,13 @@
 ## Current State Analysis
 
 ### Primary Schema: `vendorRegistry` (KEEP & ENHANCE)
+
 **Location:** `/shared/schema.ts:3365`
 **Status:** ✅ Most comprehensive, properly integrated with DPAs
 **Used by:** VendorManagement.tsx, DPA system
 
 **Existing Features:**
+
 - ✅ Full contact information
 - ✅ Location & transfer mechanisms
 - ✅ Risk assessment (level, score, dates)
@@ -18,6 +20,7 @@
 - ✅ Foreign key to DPAs
 
 **Missing Features (to add):**
+
 - ❌ Contract management fields (renewal date, SLA tracking)
 - ❌ Questionnaire tracking
 - ❌ Assessment history
@@ -26,11 +29,13 @@
 - ❌ Category (for UI filtering)
 
 ### Secondary Schema: `thirdPartyVendors` (DEPRECATE)
+
 **Location:** `/shared/schema.ts:6807`
 **Status:** ⚠️ Duplicate, causes confusion
 **Used by:** ThirdPartyRisk.tsx
 
 **Unique features to migrate:**
+
 - `category` enum (data_processor, cloud_provider, marketing, analytics, payment, other)
 - `dataProcessingAgreement` boolean (simple flag)
 - `nextAssessmentDate` timestamp
@@ -39,6 +44,7 @@
 **Action:** Migrate data + deprecate table
 
 ### Tertiary Schema: `moduleVendors` (CONSOLIDATE)
+
 **Location:** Implied by storage methods
 **Status:** ⚠️ Appears to be same as vendorRegistry
 **Used by:** VendorRisk.tsx
@@ -247,21 +253,23 @@ RAISE NOTICE 'Schema consolidation migration complete';
 File: `/server/storage.ts`
 
 **Remove these methods (duplicates):**
+
 ```typescript
 // DELETE:
-getThirdPartyVendors()
-createThirdPartyVendor()
-updateThirdPartyVendor()
-deleteThirdPartyVendor()
+getThirdPartyVendors();
+createThirdPartyVendor();
+updateThirdPartyVendor();
+deleteThirdPartyVendor();
 
 // DELETE (if separate from vendorRegistry):
-getModuleVendors()
-createModuleVendor()
-updateModuleVendor()
-deleteModuleVendor()
+getModuleVendors();
+createModuleVendor();
+updateModuleVendor();
+deleteModuleVendor();
 ```
 
 **Keep and enhance:**
+
 ```typescript
 // KEEP:
 getVendors(): Promise<VendorRegistryEntry[]>
@@ -276,6 +284,7 @@ deleteVendor(id: string): Promise<boolean>
 File: `/server/routes.ts`
 
 **Consolidate routes:**
+
 ```typescript
 // REMOVE:
 app.get("/api/third-party/vendors", ...)
@@ -297,11 +306,13 @@ app.get("/api/vendors/:id/incidents", ...)
 ### Step 5: Update UI Components
 
 **Files to update:**
+
 1. `/client/src/pages/VendorManagement.tsx` - Already using vendorRegistry ✅
 2. `/client/src/pages/ThirdPartyRisk.tsx` - Change to use `/api/vendors` instead of `/api/third-party/vendors`
 3. `/client/src/pages/VendorRisk.tsx` - Change to use `/api/vendors` instead of module vendors API
 
 **Update pattern for ThirdPartyRisk.tsx:**
+
 ```typescript
 // OLD:
 const { data: vendors } = useQuery<ThirdPartyVendor[]>({
@@ -319,6 +330,7 @@ const { data: vendors } = useQuery<VendorRegistryEntry[]>({
 ## Implementation Timeline
 
 ### Day 1 (2026-01-18): Schema & Migration
+
 - [x] Document consolidation plan (DONE)
 - [ ] Update `/shared/schema.ts` with enhanced vendorRegistry
 - [ ] Create migration SQL script
@@ -326,6 +338,7 @@ const { data: vendors } = useQuery<VendorRegistryEntry[]>({
 - [ ] Verify data integrity after migration
 
 ### Day 2 (2026-01-19): Storage & API
+
 - [ ] Update storage.ts methods
 - [ ] Remove duplicate storage methods
 - [ ] Update API routes consolidation
@@ -333,6 +346,7 @@ const { data: vendors } = useQuery<VendorRegistryEntry[]>({
 - [ ] Update route validation schemas
 
 ### Day 3 (2026-01-20): UI Updates
+
 - [ ] Update ThirdPartyRisk.tsx to use unified API
 - [ ] Update VendorRisk.tsx to use unified API
 - [ ] Test vendor CRUD operations
@@ -340,6 +354,7 @@ const { data: vendors } = useQuery<VendorRegistryEntry[]>({
 - [ ] Test assessment associations
 
 ### Day 4 (2026-01-21): Testing & Bug Fixes
+
 - [ ] End-to-end vendor lifecycle test
 - [ ] Multi-tenant isolation test
 - [ ] Performance test (100+ vendors)
@@ -347,6 +362,7 @@ const { data: vendors } = useQuery<VendorRegistryEntry[]>({
 - [ ] Update documentation
 
 ### Day 5 (2026-01-22): Validation & Deploy
+
 - [ ] Final validation tests
 - [ ] Code review
 - [ ] Deploy to staging
@@ -358,29 +374,36 @@ const { data: vendors } = useQuery<VendorRegistryEntry[]>({
 ## Breaking Changes & Backward Compatibility
 
 ### API Changes
+
 **Deprecated endpoints (maintain for 30 days with deprecation warnings):**
+
 - `GET /api/third-party/vendors` → Use `GET /api/vendors`
 - `POST /api/third-party/vendors` → Use `POST /api/vendors`
 - `PATCH /api/third-party/vendors/:id` → Use `PATCH /api/vendors/:id`
 - `DELETE /api/third-party/vendors/:id` → Use `DELETE /api/vendors/:id`
 
 **Response headers for deprecated endpoints:**
+
 ```
 Warning: 299 - "Deprecated API endpoint. Use /api/vendors instead. This endpoint will be removed on 2026-02-17"
 ```
 
 ### Data Migration
+
 **No data loss:** All existing vendors migrated to consolidated schema
 **Foreign keys updated:** Assessments and questionnaires re-linked automatically
 **Backup created:** `third_party_vendors_backup_20260117` table preserved
 
 ### UI Changes
+
 **User-facing:**
+
 - No visual changes expected
 - All existing vendors visible in all three pages
 - URL routes remain the same
 
 **Developer-facing:**
+
 - TypeScript types updated: `ThirdPartyVendor` → `VendorRegistryEntry`
 - Import paths updated: `@shared/schema`
 
@@ -389,6 +412,7 @@ Warning: 299 - "Deprecated API endpoint. Use /api/vendors instead. This endpoint
 ## Success Criteria
 
 ### Must Pass:
+
 - ✅ All existing vendors visible in UI
 - ✅ Can create new vendor without errors
 - ✅ DPAs correctly linked to vendors
@@ -401,6 +425,7 @@ Warning: 299 - "Deprecated API endpoint. Use /api/vendors instead. This endpoint
 - ✅ All tests passing
 
 ### Validation Queries:
+
 ```sql
 -- Count vendors in each schema
 SELECT 'vendor_registry' as schema, COUNT(*) FROM vendor_registry
@@ -432,6 +457,7 @@ HAVING COUNT(*) > 1;
 If critical issues found:
 
 1. **Restore backup:**
+
 ```sql
 -- Restore third_party_vendors
 DROP TABLE third_party_vendors;
@@ -453,6 +479,7 @@ FOREIGN KEY (vendor_id) REFERENCES third_party_vendors(id) ON DELETE CASCADE;
 ## Documentation Updates
 
 ### Files to update:
+
 - [x] `/TPRM_AUDIT_REPORT.md` (DONE)
 - [x] `/SCHEMA_CONSOLIDATION_PLAN.md` (DONE)
 - [ ] `/docs/api/vendor-management.md` - API documentation
@@ -460,6 +487,7 @@ FOREIGN KEY (vendor_id) REFERENCES third_party_vendors(id) ON DELETE CASCADE;
 - [ ] `/README.md` - Add vendor management section
 
 ### Developer communication:
+
 - [ ] Create migration guide for team
 - [ ] Update TypeScript types documentation
 - [ ] Add JSDoc comments to new fields
@@ -472,6 +500,7 @@ FOREIGN KEY (vendor_id) REFERENCES third_party_vendors(id) ON DELETE CASCADE;
 Once schema consolidation complete, these features become possible:
 
 ### Week 2 Features:
+
 1. **Questionnaire Distribution** - Link questionnaires to vendors
 2. **Contract Management UI** - Use new contract fields
 3. **SLA Tracking Dashboard** - Use new SLA fields
@@ -480,6 +509,7 @@ Once schema consolidation complete, these features become possible:
 6. **Sub-Processor Registry Integration** - Use `isSubProcessor` flag
 
 ### Future Features:
+
 1. **Vendor Performance Analytics** - Historical assessment trends
 2. **Automated Risk Scoring** - Based on certifications, incidents, assessments
 3. **Vendor Comparison Tool** - Side-by-side vendor comparisons

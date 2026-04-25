@@ -78,9 +78,7 @@ export class VertexAIProvider implements LLMProvider {
 
   constructor(projectId: string, location: string) {
     if (!projectId || projectId.trim() === "") {
-      throw new Error(
-        "[VertexAIProvider] Refusing to construct without GOOGLE_PROJECT_ID.",
-      );
+      throw new Error("[VertexAIProvider] Refusing to construct without GOOGLE_PROJECT_ID.");
     }
     this.client = new VertexAI({ project: projectId, location: location });
   }
@@ -93,8 +91,7 @@ export class VertexAIProvider implements LLMProvider {
         maxOutputTokens: options?.maxTokens || 1536,
         // Compliance reasoning must be near-deterministic — default 0.1 unless caller overrides.
         temperature: options?.temperature ?? DEFAULT_TEMPERATURE,
-        responseMimeType:
-          options?.responseFormat === "json" ? "application/json" : "text/plain",
+        responseMimeType: options?.responseFormat === "json" ? "application/json" : "text/plain",
       },
       systemInstruction: options?.systemPrompt,
     });
@@ -143,8 +140,7 @@ export class GeminiProvider implements LLMProvider {
       generationConfig: {
         maxOutputTokens: options?.maxTokens || 1536,
         temperature: options?.temperature ?? DEFAULT_TEMPERATURE,
-        responseMimeType:
-          options?.responseFormat === "json" ? "application/json" : "text/plain",
+        responseMimeType: options?.responseFormat === "json" ? "application/json" : "text/plain",
       },
     });
 
@@ -177,8 +173,7 @@ export class GeminiProvider implements LLMProvider {
       generationConfig: {
         maxOutputTokens: options?.maxTokens || 1024,
         temperature: options?.temperature ?? DEFAULT_TEMPERATURE,
-        responseMimeType:
-          options?.responseFormat === "json" ? "application/json" : "text/plain",
+        responseMimeType: options?.responseFormat === "json" ? "application/json" : "text/plain",
       },
     });
 
@@ -220,9 +215,7 @@ export class SimulationProvider implements LLMProvider {
           "provider (ANTHROPIC_API_KEY or GOOGLE_PROJECT_ID) before deploying.",
       );
     }
-    logger.warn(
-      "[SimulationProvider] Using simulation responses — non-production only.",
-    );
+    logger.warn("[SimulationProvider] Using simulation responses — non-production only.");
   }
 
   async generate(prompt: string, options?: LLMOptions): Promise<LLMResponse> {
@@ -280,8 +273,7 @@ SOCIETAL RESILIENCE: Geopolitical infrastructure stress between the Gulf of Guin
         combinedPrompt.includes("control_drift") ||
         combinedPrompt.includes("risk_assessment")
       ) {
-        const isDrill =
-          combinedPrompt.includes("drill") || combinedPrompt.includes("mica");
+        const isDrill = combinedPrompt.includes("drill") || combinedPrompt.includes("mica");
         text = JSON.stringify([
           {
             index: 0,

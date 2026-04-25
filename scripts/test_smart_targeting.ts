@@ -20,9 +20,27 @@ async function runTest() {
 
     // 2. Setup Test Tenants
     const testTenants = [
-      { name: "EU DeFi Protocol", industry: "DeFi", companyType: "defi_protocol", jurisdictions: ["EU"], size: "small" },
-      { name: "Global Exchange", industry: "Crypto", companyType: "exchange", jurisdictions: ["Global", "US", "EU"], size: "enterprise" },
-      { name: "US NFT Platform", industry: "NFT", companyType: "nft_marketplace", jurisdictions: ["US"], size: "medium" },
+      {
+        name: "EU DeFi Protocol",
+        industry: "DeFi",
+        companyType: "defi_protocol",
+        jurisdictions: ["EU"],
+        size: "small",
+      },
+      {
+        name: "Global Exchange",
+        industry: "Crypto",
+        companyType: "exchange",
+        jurisdictions: ["Global", "US", "EU"],
+        size: "enterprise",
+      },
+      {
+        name: "US NFT Platform",
+        industry: "NFT",
+        companyType: "nft_marketplace",
+        jurisdictions: ["US"],
+        size: "medium",
+      },
     ];
 
     const tenantIds: string[] = [];
@@ -48,8 +66,9 @@ async function runTest() {
       rawContent: "Strict new rules for DeFi protocols in the EU.",
       processingStatus: "PENDING",
     });
-    
-    await db.update(rawRegulatoryIngestion)
+
+    await db
+      .update(rawRegulatoryIngestion)
       .set({
         griotSummary: {
           summary: "EU DeFi protocols must register with NCA.",
@@ -57,19 +76,27 @@ async function runTest() {
           target_segment: "defi_protocol",
           probability: 0.9,
           drift_score: 75,
-          control_impacts: []
-        }
+          control_impacts: [],
+        },
       })
       .where(eq(rawRegulatoryIngestion.id, euDefiReg.id));
 
     // @ts-ignore
     await regulatoryIngestionService.generatePredictiveAlerts(
-      (await db.select().from(rawRegulatoryIngestion).where(eq(rawRegulatoryIngestion.id, euDefiReg.id)))[0]
+      (
+        await db
+          .select()
+          .from(rawRegulatoryIngestion)
+          .where(eq(rawRegulatoryIngestion.id, euDefiReg.id))
+      )[0],
     );
 
-    const euAlerts = await db.select().from(griotPredictiveAlerts).where(eq(griotPredictiveAlerts.regulationId, euDefiReg.id));
+    const euAlerts = await db
+      .select()
+      .from(griotPredictiveAlerts)
+      .where(eq(griotPredictiveAlerts.regulationId, euDefiReg.id));
     logger.info(`Scenario A Results: Found ${euAlerts.length} alerts.`);
-    euAlerts.forEach(a => {
+    euAlerts.forEach((a) => {
       const t = testTenants[tenantIds.indexOf(a.tenantId || "")];
       logger.info(` - Alert sent to: ${t?.name} (${t?.companyType})`);
     });
@@ -85,7 +112,8 @@ async function runTest() {
       processingStatus: "PENDING",
     });
 
-    await db.update(rawRegulatoryIngestion)
+    await db
+      .update(rawRegulatoryIngestion)
       .set({
         griotSummary: {
           summary: "Global AML updates.",
@@ -93,17 +121,25 @@ async function runTest() {
           target_segment: "Global",
           probability: 1.0,
           drift_score: 40,
-          control_impacts: []
-        }
+          control_impacts: [],
+        },
       })
       .where(eq(rawRegulatoryIngestion.id, globalReg.id));
 
     // @ts-ignore
     await regulatoryIngestionService.generatePredictiveAlerts(
-      (await db.select().from(rawRegulatoryIngestion).where(eq(rawRegulatoryIngestion.id, globalReg.id)))[0]
+      (
+        await db
+          .select()
+          .from(rawRegulatoryIngestion)
+          .where(eq(rawRegulatoryIngestion.id, globalReg.id))
+      )[0],
     );
 
-    const globalAlerts = await db.select().from(griotPredictiveAlerts).where(eq(griotPredictiveAlerts.regulationId, globalReg.id));
+    const globalAlerts = await db
+      .select()
+      .from(griotPredictiveAlerts)
+      .where(eq(griotPredictiveAlerts.regulationId, globalReg.id));
     logger.info(`Scenario B Results: Found ${globalAlerts.length} alerts.`);
 
     logger.info("\n--- VERIFICATION COMPLETE ---");

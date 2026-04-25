@@ -32,95 +32,276 @@ export interface MandatoryRulesReport {
 }
 
 const REFERENCE_TABLE_PREFIXES = [
-  "compliance_frameworks", "training_modules", "training_questions", "training_datasets",
-  "compliance_controls", "policy_templates", "glossary", "newsletter", "sessions", "migrations",
-  "drizzle", "magic_link", "page_views", "leads", "demo_request", "notification_rules",
-  "partner_certification_modules", "partner_certification_tracks", "partner_courses",
-  "knowledge_base", "known_issues", "industry_benchmarks", "help_panels",
-  "guided_tours", "guided_tour_progress", "framework_updates", "framework_versions",
+  "compliance_frameworks",
+  "training_modules",
+  "training_questions",
+  "training_datasets",
+  "compliance_controls",
+  "policy_templates",
+  "glossary",
+  "newsletter",
+  "sessions",
+  "migrations",
+  "drizzle",
+  "magic_link",
+  "page_views",
+  "leads",
+  "demo_request",
+  "notification_rules",
+  "partner_certification_modules",
+  "partner_certification_tracks",
+  "partner_courses",
+  "knowledge_base",
+  "known_issues",
+  "industry_benchmarks",
+  "help_panels",
+  "guided_tours",
+  "guided_tour_progress",
+  "framework_updates",
+  "framework_versions",
   "canned_responses",
-  "platform_", "circuit_breaker", "degradation_state", "dead_letter", "service_kill",
-  "ecosystem_sync", "read_only_mode",
-  "readiness_", "quick_start_", "pia_template", "incident_template", "export_template",
-  "breach_notification_req", "nca_requirement", "jurisdiction_coverage",
-  "regulation_analy", "regulatory_cross", "regulatory_document", "regulatory_event",
-  "regulator_template", "legislative_trend", "iso_clause_mapping", "calculation_linkbase",
-  "l2_compliance", "l2_networks", "l2_risk_events", "zk_circuit", "zk_attestation_provider",
-  "cookie_categor", "dsar_sla_config", "smart_path_", "smart_contract_audit",
-  "playbook", "comprehensive_program", "compliance_process", "compliance_benchmark",
-  "process_task", "security_assessment_", "prediction_model", "maturity_",
-  "partner_", "certified_auditor", "auditor_", "expert_credential",
-  "vasp_", "multi_chain", "chain_network_status", "bridge_",
-  "defi_protocols_monitored", "restaking_", "monitoring_body",
-  "consortium_", "attestation_",
-  "crypto_shredding_", "dao_governance_", "dora_resilience_session",
+  "platform_",
+  "circuit_breaker",
+  "degradation_state",
+  "dead_letter",
+  "service_kill",
+  "ecosystem_sync",
+  "read_only_mode",
+  "readiness_",
+  "quick_start_",
+  "pia_template",
+  "incident_template",
+  "export_template",
+  "breach_notification_req",
+  "nca_requirement",
+  "jurisdiction_coverage",
+  "regulation_analy",
+  "regulatory_cross",
+  "regulatory_document",
+  "regulatory_event",
+  "regulator_template",
+  "legislative_trend",
+  "iso_clause_mapping",
+  "calculation_linkbase",
+  "l2_compliance",
+  "l2_networks",
+  "l2_risk_events",
+  "zk_circuit",
+  "zk_attestation_provider",
+  "cookie_categor",
+  "dsar_sla_config",
+  "smart_path_",
+  "smart_contract_audit",
+  "playbook",
+  "comprehensive_program",
+  "compliance_process",
+  "compliance_benchmark",
+  "process_task",
+  "security_assessment_",
+  "prediction_model",
+  "maturity_",
+  "partner_",
+  "certified_auditor",
+  "auditor_",
+  "expert_credential",
+  "vasp_",
+  "multi_chain",
+  "chain_network_status",
+  "bridge_",
+  "defi_protocols_monitored",
+  "restaking_",
+  "monitoring_body",
+  "consortium_",
+  "attestation_",
+  "crypto_shredding_",
+  "dao_governance_",
+  "dora_resilience_session",
   "sandbox_",
-  "stablecoin_reserve", "redaction_rule", "data_label", "sla_polic", "automation_rule",
-  "reseller_", "reserve_", "regulatory_",
-  "nft_", "mica_", "carf_", "ixbrl_",
-  "travel_rule_", "wallet_risk", "scanner_", "scorecard_",
-  "template_", "threat_intelligence", "transfer_impact",
-  "workflow_", "webhook_", "access_review_",
-  "ai_prompt_", "api_usage_", "bias_test",
-  "coc_", "code_of_conduct_", "compliance_attestation", "compliance_calendar",
-  "compliance_checklist", "compliance_gap", "compliance_passport",
-  "compliance_reminder", "compliance_score", "compliance_sla",
-  "contract_", "control_", "copilot_",
-  "destruction_certificate", "diagram_", "digital_signature",
-  "dpa_engagement", "dpias", "escalation_",
-  "esign_", "evidence_", "executive_",
-  "export_job", "file_encryption_key_rotation", "fire_drill_",
-  "generated_control", "implementation_milestone",
-  "incident_", "insider_list", "invoice_",
-  "isolation_verification", "key_rotation_schedule",
-  "knowledge_graph_", "kpi_metric",
-  "law_enforcement_", "liability_incident", "market_abuse_",
-  "mdf_request", "merkle_", "mock_drill_",
-  "module_", "monitored_", "nca_passport",
-  "onboarding_checklist", "org_path_progress", "org_playbook_",
-  "org_process_instance", "org_step_completion", "organization_rcsa_",
-  "parsed_finding", "passport_", "payment",
-  "peer_benchmark", "pii_leak_", "policy_workspace",
-  "predictive_alert", "privacy_", "privileged_session_",
-  "proof_", "public_scan_", "qbr_session",
-  "recovery_challenge", "report_signature",
-  "sar_filing", "shredding_event",
-  "stakeholder_", "staking_compliance_",
-  "submission_", "sync_finding",
-  "user_tax_record", "vendor_",
-  "zk_proof", "zk_verification_", "zk_attestation",
-  "cookie_consent", "crypto_tax_", "data_discovery_",
-  "data_flow_", "data_protection_impact",
-  "biometric_consent", "blockchain_connection_",
-  "byok_handshake_", "certification_",
-  "aggregated_wallet_", "anchoring_certificate",
-  "backup_verification_", "cascade_workflow_", "cross_framework_",
-  "email_nurture_", "integration_health_", "jurisdiction_",
-  "kms_", "licensing_", "market_access_", "pathway_",
-  "playing_with_neon", "regulation_", "release_notes",
-  "stripe_webhook_", "synthetic_monitoring_"
+  "stablecoin_reserve",
+  "redaction_rule",
+  "data_label",
+  "sla_polic",
+  "automation_rule",
+  "reseller_",
+  "reserve_",
+  "regulatory_",
+  "nft_",
+  "mica_",
+  "carf_",
+  "ixbrl_",
+  "travel_rule_",
+  "wallet_risk",
+  "scanner_",
+  "scorecard_",
+  "template_",
+  "threat_intelligence",
+  "transfer_impact",
+  "workflow_",
+  "webhook_",
+  "access_review_",
+  "ai_prompt_",
+  "api_usage_",
+  "bias_test",
+  "coc_",
+  "code_of_conduct_",
+  "compliance_attestation",
+  "compliance_calendar",
+  "compliance_checklist",
+  "compliance_gap",
+  "compliance_passport",
+  "compliance_reminder",
+  "compliance_score",
+  "compliance_sla",
+  "contract_",
+  "control_",
+  "copilot_",
+  "destruction_certificate",
+  "diagram_",
+  "digital_signature",
+  "dpa_engagement",
+  "dpias",
+  "escalation_",
+  "esign_",
+  "evidence_",
+  "executive_",
+  "export_job",
+  "file_encryption_key_rotation",
+  "fire_drill_",
+  "generated_control",
+  "implementation_milestone",
+  "incident_",
+  "insider_list",
+  "invoice_",
+  "isolation_verification",
+  "key_rotation_schedule",
+  "knowledge_graph_",
+  "kpi_metric",
+  "law_enforcement_",
+  "liability_incident",
+  "market_abuse_",
+  "mdf_request",
+  "merkle_",
+  "mock_drill_",
+  "module_",
+  "monitored_",
+  "nca_passport",
+  "onboarding_checklist",
+  "org_path_progress",
+  "org_playbook_",
+  "org_process_instance",
+  "org_step_completion",
+  "organization_rcsa_",
+  "parsed_finding",
+  "passport_",
+  "payment",
+  "peer_benchmark",
+  "pii_leak_",
+  "policy_workspace",
+  "predictive_alert",
+  "privacy_",
+  "privileged_session_",
+  "proof_",
+  "public_scan_",
+  "qbr_session",
+  "recovery_challenge",
+  "report_signature",
+  "sar_filing",
+  "shredding_event",
+  "stakeholder_",
+  "staking_compliance_",
+  "submission_",
+  "sync_finding",
+  "user_tax_record",
+  "vendor_",
+  "zk_proof",
+  "zk_verification_",
+  "zk_attestation",
+  "cookie_consent",
+  "crypto_tax_",
+  "data_discovery_",
+  "data_flow_",
+  "data_protection_impact",
+  "biometric_consent",
+  "blockchain_connection_",
+  "byok_handshake_",
+  "certification_",
+  "aggregated_wallet_",
+  "anchoring_certificate",
+  "backup_verification_",
+  "cascade_workflow_",
+  "cross_framework_",
+  "email_nurture_",
+  "integration_health_",
+  "jurisdiction_",
+  "kms_",
+  "licensing_",
+  "market_access_",
+  "pathway_",
+  "playing_with_neon",
+  "regulation_",
+  "release_notes",
+  "stripe_webhook_",
+  "synthetic_monitoring_",
 ];
 
 const REFERENCE_TABLE_SUFFIXES = [
-  "_config", "_settings", "_templates", "_benchmarks",
-  "_audit_log", "_audit_trail", "_change_logs", "_version_history",
-  "_provenance", "_draft_approvals", "_reminders",
+  "_config",
+  "_settings",
+  "_templates",
+  "_benchmarks",
+  "_audit_log",
+  "_audit_trail",
+  "_change_logs",
+  "_version_history",
+  "_provenance",
+  "_draft_approvals",
+  "_reminders",
 ];
 
 const REFERENCE_TABLE_EXACT = new Set([
-  "org_profiles", "users", "audit_logs", "mandatory_rules_runs", "user_preferences",
-  "sessions", "user_sessions", "user_achievements", "seeds_status", "migration_log",
-  "page_views", "leads", "demo_requests", "demo_request_follow_ups", "demo_access_shares",
-  "newsletter_subscriptions", "webinar_registrations", "pricing_inquiries",
-  "content_downloads", "platform_events", "platform_staff", "platform_secrets",
-  "training_progress", "training_quiz_attempts",
-  "document_versions", "submission_history", "submission_packages",
-  "report_run_history", "report_signatures", "sync_findings",
-  "ticket_comments", "ticket_status_history", "permission_audits",
-  "dao_governance_tracked", "dao_proposals",
-  "glossary_terms", "magic_link_tokens",
-  "audit_control_mappings", "audit_readiness_scores", "audit_trail_anchors", "audit_uploads",
-  "chain_evidence", "compliance_reminders",
+  "org_profiles",
+  "users",
+  "audit_logs",
+  "mandatory_rules_runs",
+  "user_preferences",
+  "sessions",
+  "user_sessions",
+  "user_achievements",
+  "seeds_status",
+  "migration_log",
+  "page_views",
+  "leads",
+  "demo_requests",
+  "demo_request_follow_ups",
+  "demo_access_shares",
+  "newsletter_subscriptions",
+  "webinar_registrations",
+  "pricing_inquiries",
+  "content_downloads",
+  "platform_events",
+  "platform_staff",
+  "platform_secrets",
+  "training_progress",
+  "training_quiz_attempts",
+  "document_versions",
+  "submission_history",
+  "submission_packages",
+  "report_run_history",
+  "report_signatures",
+  "sync_findings",
+  "ticket_comments",
+  "ticket_status_history",
+  "permission_audits",
+  "dao_governance_tracked",
+  "dao_proposals",
+  "glossary_terms",
+  "magic_link_tokens",
+  "audit_control_mappings",
+  "audit_readiness_scores",
+  "audit_trail_anchors",
+  "audit_uploads",
+  "chain_evidence",
+  "compliance_reminders",
 ]);
 
 function isReferenceTable(tableName: string): boolean {
@@ -139,7 +320,9 @@ export class MandatoryRulesChecker {
 
   async runAllChecks(orgId?: string): Promise<MandatoryRulesReport> {
     const startTime = Date.now();
-    logger.info(`[MandatoryRulesChecker] Starting all mandatory rule checks${orgId ? ` for org ${orgId}` : ""}`);
+    logger.info(
+      `[MandatoryRulesChecker] Starting all mandatory rule checks${orgId ? ` for org ${orgId}` : ""}`,
+    );
 
     this.fileContentCache.clear();
 
@@ -172,7 +355,7 @@ export class MandatoryRulesChecker {
       const result = await checkFn();
       allChecks.push(result);
       // Small cooling delay between intensive checks to prevent pool saturation
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise((resolve) => setTimeout(resolve, 100));
     }
 
     this.fileContentCache.clear();
@@ -180,18 +363,29 @@ export class MandatoryRulesChecker {
     // [New] Bridge the Signals: Publish events for any failures
     for (const check of allChecks) {
       if (check.status === "fail") {
-        crossPortalEventService.publishEvent("system.compliance.rule_failed", {
-          ruleId: check.ruleId,
-          ruleName: check.ruleName,
-          severity: check.severity,
-          details: check.details,
-          remediationAction: check.remediationAction,
-          timestamp: new Date().toISOString()
-        }, {
-          sourceOrgId: orgId || "global",
-          sourceUserId: "AGENT:mandatory_rules_checker",
-          sourcePortal: "compliance-engine"
-        }).catch(err => logger.error(`[MandatoryRulesChecker] Failed to publish failure for ${check.ruleId}:`, err));
+        crossPortalEventService
+          .publishEvent(
+            "system.compliance.rule_failed",
+            {
+              ruleId: check.ruleId,
+              ruleName: check.ruleName,
+              severity: check.severity,
+              details: check.details,
+              remediationAction: check.remediationAction,
+              timestamp: new Date().toISOString(),
+            },
+            {
+              sourceOrgId: orgId || "global",
+              sourceUserId: "AGENT:mandatory_rules_checker",
+              sourcePortal: "compliance-engine",
+            },
+          )
+          .catch((err) =>
+            logger.error(
+              `[MandatoryRulesChecker] Failed to publish failure for ${check.ruleId}:`,
+              err,
+            ),
+          );
       }
     }
 
@@ -219,7 +413,7 @@ export class MandatoryRulesChecker {
     const runDurationMs = Date.now() - startTime;
 
     logger.info(
-      `[MandatoryRulesChecker] Completed: ${passed}/${totalRules} passed (${overallCompliance}%), ${failed} failed, ${warnings} warnings, ${runDurationMs}ms`
+      `[MandatoryRulesChecker] Completed: ${passed}/${totalRules} passed (${overallCompliance}%), ${failed} failed, ${warnings} warnings, ${runDurationMs}ms`,
     );
 
     return {
@@ -264,12 +458,14 @@ export class MandatoryRulesChecker {
         return rows.length > 0 ? parseInt(String(rows[0].count), 10) : 0;
       } catch (err: any) {
         if (attempt === retries) {
-          logger.warn(`[MandatoryRulesChecker] Error caught on final attempt for ${tableName}: ${err.message || String(err)}`);
+          logger.warn(
+            `[MandatoryRulesChecker] Error caught on final attempt for ${tableName}: ${err.message || String(err)}`,
+          );
           return -1;
         }
         // Exponential backoff for DB retries
         const delay = Math.pow(2, attempt) * 100;
-        await new Promise(resolve => setTimeout(resolve, delay));
+        await new Promise((resolve) => setTimeout(resolve, delay));
       }
     }
     return -1;
@@ -296,7 +492,8 @@ export class MandatoryRulesChecker {
       const rows = Array.isArray(result) ? result : (result as any).rows || [];
       const allTables = rows.map((r: any) => ({
         name: r.table_name as string,
-        hasTenant: r.has_tenant_col === true || r.has_tenant_col === "t" || r.has_tenant_col === "true",
+        hasTenant:
+          r.has_tenant_col === true || r.has_tenant_col === "t" || r.has_tenant_col === "true",
       }));
 
       const totalDbTables = allTables.length;
@@ -311,15 +508,18 @@ export class MandatoryRulesChecker {
       evidence.push(`Tables with isolation columns: ${withIsolation.length}`);
       evidence.push(`Tables missing isolation: ${withoutIsolation.length}`);
 
-      const coverage = tenantRequired.length > 0
-        ? Math.round((withIsolation.length / tenantRequired.length) * 100)
-        : 100;
+      const coverage =
+        tenantRequired.length > 0
+          ? Math.round((withIsolation.length / tenantRequired.length) * 100)
+          : 100;
 
       evidence.push(`Tenant isolation coverage: ${coverage}%`);
 
       if (withoutIsolation.length > 0) {
         const sample = withoutIsolation.slice(0, 15).map((t) => t.name);
-        evidence.push(`Sample tables missing isolation: ${sample.join(", ")}${withoutIsolation.length > 15 ? ` (+${withoutIsolation.length - 15} more)` : ""}`);
+        evidence.push(
+          `Sample tables missing isolation: ${sample.join(", ")}${withoutIsolation.length > 15 ? ` (+${withoutIsolation.length - 15} more)` : ""}`,
+        );
       }
 
       const passed = coverage >= 95;
@@ -362,25 +562,25 @@ export class MandatoryRulesChecker {
       "server/services/smartContractAuditService.ts",
       "server/services/vaspLicensingService.ts",
       "server/services/doraResilienceService.ts",
-      "server/services/taxonomyService.ts"
+      "server/services/taxonomyService.ts",
     ];
 
     let failures = 0;
     for (const service of coreServices) {
-       const scan = this.scanFileForPatterns(service, [
-         "demo-public-session",
-         "Multi-tenant isolation violation"
-       ]);
+      const scan = this.scanFileForPatterns(service, [
+        "demo-public-session",
+        "Multi-tenant isolation violation",
+      ]);
 
-       if (scan["demo-public-session"]) {
-         evidence.push(`❌ ${service}: Uses 'demo-public-session' fallback`);
-         failures++;
-       } else if (scan["Multi-tenant isolation violation"]) {
-         evidence.push(`✅ ${service}: Hard-fail isolation implemented`);
-       } else {
-         evidence.push(`⚠️ ${service}: isolation status uncertain (no explicit hard-fail found)`);
-         failures++;
-       }
+      if (scan["demo-public-session"]) {
+        evidence.push(`❌ ${service}: Uses 'demo-public-session' fallback`);
+        failures++;
+      } else if (scan["Multi-tenant isolation violation"]) {
+        evidence.push(`✅ ${service}: Hard-fail isolation implemented`);
+      } else {
+        evidence.push(`⚠️ ${service}: isolation status uncertain (no explicit hard-fail found)`);
+        failures++;
+      }
     }
 
     const passed = failures === 0;
@@ -395,8 +595,10 @@ export class MandatoryRulesChecker {
         ? "All core services verified to enforce hard-fail isolation without demo fallbacks."
         : `${failures} core service(s) may still contain demo fallbacks or miss hard-fail logic.`,
       evidence,
-      remediationAction: passed ? undefined : "Update service methods to throw hard errors (Rule 6) if orgProfileId is missing.",
-      lastChecked: new Date()
+      remediationAction: passed
+        ? undefined
+        : "Update service methods to throw hard errors (Rule 6) if orgProfileId is missing.",
+      lastChecked: new Date(),
     };
   }
 
@@ -419,7 +621,7 @@ export class MandatoryRulesChecker {
 
     try {
       const result = await db.execute(
-        sql`SELECT COUNT(*) as count FROM audit_logs WHERE created_at > NOW() - INTERVAL '24 hours'`
+        sql`SELECT COUNT(*) as count FROM audit_logs WHERE created_at > NOW() - INTERVAL '24 hours'`,
       );
       const rows = Array.isArray(result) ? result : (result as any).rows || [];
       const count = rows.length > 0 ? parseInt(String(rows[0].count), 10) : 0;
@@ -474,7 +676,12 @@ export class MandatoryRulesChecker {
       }
     }
 
-    const middlewarePatterns = ["securityHeaders", "sanitizeRequest", "createRateLimit", "globalTenantIsolationMiddleware"];
+    const middlewarePatterns = [
+      "securityHeaders",
+      "sanitizeRequest",
+      "createRateLimit",
+      "globalTenantIsolationMiddleware",
+    ];
     const indexScan = this.scanFileForPatterns("server/index.ts", middlewarePatterns);
     let allMiddlewareMounted = true;
     for (const pattern of middlewarePatterns) {
@@ -530,7 +737,7 @@ export class MandatoryRulesChecker {
           evidence.push("piiMasking is NOT imported by any server files");
         }
       } catch (err: any) {
-      logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
+        logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
         evidence.push("Unable to scan server/ for piiMasking imports");
       }
     }
@@ -604,7 +811,9 @@ export class MandatoryRulesChecker {
       }
     }
 
-    const routesScan = this.scanFileForPatterns("server/routes.ts", ["FileEncryptionKeyRotationService"]);
+    const routesScan = this.scanFileForPatterns("server/routes.ts", [
+      "FileEncryptionKeyRotationService",
+    ]);
     if (routesScan["FileEncryptionKeyRotationService"]) {
       routeImported = true;
       evidence.push("FileEncryptionKeyRotationService imported in routes.ts: YES");
@@ -639,15 +848,17 @@ export class MandatoryRulesChecker {
       category: "Security",
       status,
       severity: "high",
-      details: status === "pass"
-        ? "Encryption infrastructure is fully operational"
-        : status === "warning"
-          ? "Encryption services exist but FILE_ENCRYPTION_KEY env var is not set"
-          : "Cryptographic controls are incomplete",
+      details:
+        status === "pass"
+          ? "Encryption infrastructure is fully operational"
+          : status === "warning"
+            ? "Encryption services exist but FILE_ENCRYPTION_KEY env var is not set"
+            : "Cryptographic controls are incomplete",
       evidence,
-      remediationAction: status === "pass"
-        ? undefined
-        : "Set FILE_ENCRYPTION_KEY, ensure encryption services exist, are imported, and encryption_keys table is populated",
+      remediationAction:
+        status === "pass"
+          ? undefined
+          : "Set FILE_ENCRYPTION_KEY, ensure encryption services exist, are imported, and encryption_keys table is populated",
       lastChecked: new Date(),
     };
   }
@@ -762,9 +973,7 @@ export class MandatoryRulesChecker {
         ? "Backup infrastructure and BCDR plans exist"
         : "Business continuity infrastructure is incomplete",
       evidence,
-      remediationAction: passed
-        ? undefined
-        : "Set up backup service and create BCDR plans",
+      remediationAction: passed ? undefined : "Set up backup service and create BCDR plans",
       lastChecked: new Date(),
     };
   }
@@ -830,15 +1039,17 @@ export class MandatoryRulesChecker {
       category: "Incident Management",
       status,
       severity: "medium",
-      details: status === "pass"
-        ? "Incident response routes exist, are registered, and incident data is present"
-        : status === "warning"
-          ? "Incident routes exist and are registered but no incident/template data found"
-          : "Incident response infrastructure is incomplete",
+      details:
+        status === "pass"
+          ? "Incident response routes exist, are registered, and incident data is present"
+          : status === "warning"
+            ? "Incident routes exist and are registered but no incident/template data found"
+            : "Incident response infrastructure is incomplete",
       evidence,
-      remediationAction: status === "pass"
-        ? undefined
-        : "Ensure incident response routes exist, are registered, and incidents or incident_templates contain data",
+      remediationAction:
+        status === "pass"
+          ? undefined
+          : "Ensure incident response routes exist, are registered, and incidents or incident_templates contain data",
       lastChecked: new Date(),
     };
   }
@@ -1013,7 +1224,7 @@ export class MandatoryRulesChecker {
           evidence.push(`${dir}: ${count} TODO/FIXME/HACK/XXX comments found`);
         }
       } catch (err: any) {
-      logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
+        logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
         evidence.push(`Unable to scan ${dir} directory`);
       }
     }
@@ -1027,13 +1238,15 @@ export class MandatoryRulesChecker {
       category: "Code Quality",
       status,
       severity: "high",
-      details: status === "pass"
-        ? `Code quality markers within acceptable range (${todoCount} found)`
-        : `High number of TODO/FIXME/HACK markers detected (${todoCount} exceeds threshold of ${TODO_THRESHOLD})`,
+      details:
+        status === "pass"
+          ? `Code quality markers within acceptable range (${todoCount} found)`
+          : `High number of TODO/FIXME/HACK markers detected (${todoCount} exceeds threshold of ${TODO_THRESHOLD})`,
       evidence,
-      remediationAction: status === "warning"
-        ? "Review and resolve TODO/FIXME/HACK comments to reduce technical debt"
-        : undefined,
+      remediationAction:
+        status === "warning"
+          ? "Review and resolve TODO/FIXME/HACK comments to reduce technical debt"
+          : undefined,
       lastChecked: new Date(),
     };
   }
@@ -1126,18 +1339,24 @@ export class MandatoryRulesChecker {
       try {
         const dirPath = path.resolve(dir);
         if (fs.existsSync(dirPath)) {
-          const { known, unknown } = this.findLargeFiles(dirPath, LINE_THRESHOLD, KNOWN_LARGE_FILES);
+          const { known, unknown } = this.findLargeFiles(
+            dirPath,
+            LINE_THRESHOLD,
+            KNOWN_LARGE_FILES,
+          );
           largeFiles.push(...unknown);
           knownLargeFilesFound.push(...known);
         }
       } catch (err: any) {
-      logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
+        logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
         evidence.push(`Unable to scan ${dir}`);
       }
     }
 
     if (knownLargeFilesFound.length > 0) {
-      evidence.push(`${knownLargeFilesFound.length} known large files excluded from scan (intentional monolithic architecture):`);
+      evidence.push(
+        `${knownLargeFilesFound.length} known large files excluded from scan (intentional monolithic architecture):`,
+      );
       for (const file of knownLargeFilesFound) {
         evidence.push(`  - ${file}`);
       }
@@ -1170,7 +1389,8 @@ export class MandatoryRulesChecker {
     }
 
     let hardcodedSecretsFound = false;
-    const secretPattern = /(?:sk_live_|AKIA[A-Z0-9]{16}|ghp_[a-zA-Z0-9]{36}|-----BEGIN.*PRIVATE KEY-----)/;
+    const secretPattern =
+      /(?:sk_live_|AKIA[A-Z0-9]{16}|ghp_[a-zA-Z0-9]{36}|-----BEGIN.*PRIVATE KEY-----)/;
     const SECRET_SCAN_EXCLUDED_FILES = new Set([
       "piiMasking.ts",
       "level2Compliance.ts",
@@ -1181,10 +1401,16 @@ export class MandatoryRulesChecker {
       try {
         const dirPath = path.resolve(dir);
         if (fs.existsSync(dirPath)) {
-          const secretCount = this.countPatternInDir(dirPath, secretPattern, SECRET_SCAN_EXCLUDED_FILES);
+          const secretCount = this.countPatternInDir(
+            dirPath,
+            secretPattern,
+            SECRET_SCAN_EXCLUDED_FILES,
+          );
           if (secretCount > 0) {
             hardcodedSecretsFound = true;
-            evidence.push(`CRITICAL: ${secretCount} potential hardcoded secret(s) found in ${dir}/`);
+            evidence.push(
+              `CRITICAL: ${secretCount} potential hardcoded secret(s) found in ${dir}/`,
+            );
           }
         }
       } catch (err) {
@@ -1210,17 +1436,19 @@ export class MandatoryRulesChecker {
       category: "Code Quality",
       status,
       severity: "low",
-      details: status === "fail"
-        ? "CRITICAL: Potential hardcoded secrets detected in source code"
-        : status === "warning"
-          ? `${largeFiles.length} unexpected file(s) exceed ${LINE_THRESHOLD} lines and/or ${consoleLogCount} console.log(s) exceed threshold of ${CONSOLE_LOG_THRESHOLD}`
-          : `All source files are within acceptable limits (${knownLargeFilesFound.length} known large files allowed) and console.log count (${consoleLogCount}) is within limits`,
+      details:
+        status === "fail"
+          ? "CRITICAL: Potential hardcoded secrets detected in source code"
+          : status === "warning"
+            ? `${largeFiles.length} unexpected file(s) exceed ${LINE_THRESHOLD} lines and/or ${consoleLogCount} console.log(s) exceed threshold of ${CONSOLE_LOG_THRESHOLD}`
+            : `All source files are within acceptable limits (${knownLargeFilesFound.length} known large files allowed) and console.log count (${consoleLogCount}) is within limits`,
       evidence,
-      remediationAction: status === "fail"
-        ? "IMMEDIATELY remove all hardcoded secrets and use environment variables or a secrets manager"
-        : status === "warning"
-          ? "Break large files into smaller modules or remove excessive console.log statements to improve production readiness."
-          : undefined,
+      remediationAction:
+        status === "fail"
+          ? "IMMEDIATELY remove all hardcoded secrets and use environment variables or a secrets manager"
+          : status === "warning"
+            ? "Break large files into smaller modules or remove excessive console.log statements to improve production readiness."
+            : undefined,
       lastChecked: new Date(),
     };
   }
@@ -1230,7 +1458,8 @@ export class MandatoryRulesChecker {
     const STUB_THRESHOLD = 10;
     let stubCount = 0;
 
-    const emptyHandlerPattern = /onClick=\{?\s*\(\)\s*=>\s*\{\s*\}\s*\}?|onClick=\{?\s*\(\)\s*=>\s*(?:null|undefined|void\s+0)\s*\}?/;
+    const emptyHandlerPattern =
+      /onClick=\{?\s*\(\)\s*=>\s*\{\s*\}\s*\}?|onClick=\{?\s*\(\)\s*=>\s*(?:null|undefined|void\s+0)\s*\}?/;
 
     const scanDirs = [
       { dir: "client/src/pages", label: "pages" },
@@ -1260,7 +1489,7 @@ export class MandatoryRulesChecker {
           }
         }
       } catch (err: any) {
-      logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
+        logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
         evidence.push(`Unable to scan ${dir}`);
       }
     }
@@ -1274,13 +1503,15 @@ export class MandatoryRulesChecker {
       category: "Frontend",
       status,
       severity: "low",
-      details: status === "pass"
-        ? `UI components appear complete (${stubCount} empty handlers found across pages and components)`
-        : `${stubCount} empty onClick handlers detected — UI may have stub implementations`,
+      details:
+        status === "pass"
+          ? `UI components appear complete (${stubCount} empty handlers found across pages and components)`
+          : `${stubCount} empty onClick handlers detected — UI may have stub implementations`,
       evidence,
-      remediationAction: status === "warning"
-        ? "Implement or remove empty onClick handlers to ensure all UI interactions are functional"
-        : undefined,
+      remediationAction:
+        status === "warning"
+          ? "Implement or remove empty onClick handlers to ensure all UI interactions are functional"
+          : undefined,
       lastChecked: new Date(),
     };
   }
@@ -1307,7 +1538,7 @@ export class MandatoryRulesChecker {
           allHaveData = false;
         }
       } catch (err: any) {
-      logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
+        logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
         evidence.push(`${table}: table does not exist or query failed`);
         allHaveData = false;
       }
@@ -1344,7 +1575,7 @@ export class MandatoryRulesChecker {
       `);
       const rows = Array.isArray(result) ? result : (result as any).rows || [];
       hasAiTable = rows[0]?.exists === true || rows[0]?.exists === "t";
-      
+
       if (hasAiTable) {
         evidence.push("ai_impact_assessments table: EXISTS");
         const count = await this.getTableRecordCount("ai_impact_assessments");
@@ -1369,8 +1600,8 @@ export class MandatoryRulesChecker {
       category: "AI Governance",
       status: passed ? "pass" : "fail",
       severity: "high",
-      details: passed 
-        ? "AI Impact Assessment framework is active with baseline records" 
+      details: passed
+        ? "AI Impact Assessment framework is active with baseline records"
         : "AI Impact Assessment framework is missing or unpopulated",
       evidence,
       lastChecked: new Date(),
@@ -1379,17 +1610,18 @@ export class MandatoryRulesChecker {
 
   private async checkGhostLogicDetection(): Promise<MandatoryRuleCheck> {
     const evidence: string[] = [];
-    const GHOST_LOGIC_PATTERN = /(?:return\s+[0-9]{2,3}(\.[0-9]+)?|score:\s+[0-9]{2,3}(\.[0-9]+)?|readiness:\s+[0-9]{2,3}(\.[0-9]+)?)/;
+    const GHOST_LOGIC_PATTERN =
+      /(?:return\s+[0-9]{2,3}(\.[0-9]+)?|score:\s+[0-9]{2,3}(\.[0-9]+)?|readiness:\s+[0-9]{2,3}(\.[0-9]+)?)/;
     const EXCLUDED_FILES = new Set([
       "mandatoryRulesChecker.ts",
       "auditReadinessCalculator.ts", // Legitimate calculator
       "logicHardening.ts",
-      "SovereignAffirmationService.ts" // Service that handles affirmations might contain legitimate constants
+      "SovereignAffirmationService.ts", // Service that handles affirmations might contain legitimate constants
     ]);
 
     let ghostLogicFound = 0;
     const servicesDir = path.resolve("server/services");
-    
+
     try {
       if (fs.existsSync(servicesDir)) {
         ghostLogicFound = this.countPatternInDir(servicesDir, GHOST_LOGIC_PATTERN, EXCLUDED_FILES);
@@ -1412,7 +1644,8 @@ export class MandatoryRulesChecker {
         ? "No hardcoded affirmation scores or logic stubs detected in services"
         : `${ghostLogicFound} instances of 'Ghost Logic' (hardcoded scores) detected in services`,
       evidence,
-      remediationAction: "Replace all hardcoded placeholders (e.g., return 100) with dynamic, data-driven reasoning traces.",
+      remediationAction:
+        "Replace all hardcoded placeholders (e.g., return 100) with dynamic, data-driven reasoning traces.",
       lastChecked: new Date(),
     };
   }
@@ -1432,8 +1665,11 @@ export class MandatoryRulesChecker {
           AND indexdef ILIKE '%org_profile_id%'
           AND indexdef ILIKE '%WHERE%org_profile_id%IS NOT NULL%';
       `);
-      const compliantRows = Array.isArray(compliantResult) ? compliantResult : (compliantResult as any).rows || [];
-      compliantIndexes = compliantRows.length > 0 ? parseInt(String(compliantRows[0].count), 10) : 0;
+      const compliantRows = Array.isArray(compliantResult)
+        ? compliantResult
+        : (compliantResult as any).rows || [];
+      compliantIndexes =
+        compliantRows.length > 0 ? parseInt(String(compliantRows[0].count), 10) : 0;
 
       // Find non-compliant tenant-scoped indexes
       const result = await db.execute(sql`
@@ -1447,21 +1683,24 @@ export class MandatoryRulesChecker {
       const rows = Array.isArray(result) ? result : (result as any).rows || [];
       missingPartial = rows.length;
       totalTenantIndexes = compliantIndexes + missingPartial;
-      
+
       evidence.push(`Total tenant-scoped indexes: ${totalTenantIndexes}`);
       evidence.push(`Compliant (partial): ${compliantIndexes}`);
       evidence.push(`Non-compliant (standard): ${missingPartial}`);
 
-      const coverage = totalTenantIndexes > 0
-        ? Math.round((compliantIndexes / totalTenantIndexes) * 100)
-        : 100;
+      const coverage =
+        totalTenantIndexes > 0 ? Math.round((compliantIndexes / totalTenantIndexes) * 100) : 100;
       evidence.push(`Partial index coverage: ${coverage}%`);
-      
+
       if (rows.length > 0) {
         const sample = rows.slice(0, 10).map((r: any) => `${r.tablename}.${r.indexname}`);
-        evidence.push(`Non-compliant sample: ${sample.join(", ")}${rows.length > 10 ? ` (+${rows.length - 10} more)` : ""}`);
+        evidence.push(
+          `Non-compliant sample: ${sample.join(", ")}${rows.length > 10 ? ` (+${rows.length - 10} more)` : ""}`,
+        );
       } else {
-        evidence.push("All tenant isolation indexes are correctly implemented as Partial Indexes. STATUS: SEALED.");
+        evidence.push(
+          "All tenant isolation indexes are correctly implemented as Partial Indexes. STATUS: SEALED.",
+        );
       }
     } catch (err) {
       evidence.push(`Error checking pg_indexes: ${(err as Error).message}`);
@@ -1492,7 +1731,14 @@ export class MandatoryRulesChecker {
       const entries = fs.readdirSync(dirPath, { withFileTypes: true });
       for (const entry of entries) {
         const fullPath = path.join(dirPath, entry.name);
-        if (entry.isDirectory() && !entry.name.startsWith(".") && entry.name !== "node_modules" && entry.name !== "tests" && entry.name !== "scripts" && entry.name !== "test-data") {
+        if (
+          entry.isDirectory() &&
+          !entry.name.startsWith(".") &&
+          entry.name !== "node_modules" &&
+          entry.name !== "tests" &&
+          entry.name !== "scripts" &&
+          entry.name !== "test-data"
+        ) {
           count += this.countPatternInDir(fullPath, pattern, excludedFiles);
         } else if (entry.isFile() && (entry.name.endsWith(".ts") || entry.name.endsWith(".tsx"))) {
           if (excludedFiles && excludedFiles.has(entry.name)) {
@@ -1516,11 +1762,17 @@ export class MandatoryRulesChecker {
   private findLargeFiles(
     dirPath: string,
     lineThreshold: number,
-    knownLargeFiles?: Set<string>
+    knownLargeFiles?: Set<string>,
   ): { known: string[]; unknown: string[] } {
     const knownFiles: string[] = [];
     const unknownFiles: string[] = [];
-    this._findLargeFilesRecursive(dirPath, lineThreshold, knownLargeFiles || new Set(), knownFiles, unknownFiles);
+    this._findLargeFilesRecursive(
+      dirPath,
+      lineThreshold,
+      knownLargeFiles || new Set(),
+      knownFiles,
+      unknownFiles,
+    );
     return { known: knownFiles, unknown: unknownFiles };
   }
 
@@ -1529,14 +1781,20 @@ export class MandatoryRulesChecker {
     lineThreshold: number,
     knownLargeFiles: Set<string>,
     knownAccumulator: string[],
-    unknownAccumulator: string[]
+    unknownAccumulator: string[],
   ): void {
     try {
       const entries = fs.readdirSync(dirPath, { withFileTypes: true });
       for (const entry of entries) {
         const fullPath = path.join(dirPath, entry.name);
         if (entry.isDirectory() && !entry.name.startsWith(".") && entry.name !== "node_modules") {
-          this._findLargeFilesRecursive(fullPath, lineThreshold, knownLargeFiles, knownAccumulator, unknownAccumulator);
+          this._findLargeFilesRecursive(
+            fullPath,
+            lineThreshold,
+            knownLargeFiles,
+            knownAccumulator,
+            unknownAccumulator,
+          );
         } else if (entry.isFile() && (entry.name.endsWith(".ts") || entry.name.endsWith(".tsx"))) {
           try {
             const content = fs.readFileSync(fullPath, "utf-8");
@@ -1558,7 +1816,9 @@ export class MandatoryRulesChecker {
         }
       }
     } catch (err: any) {
-      logger.warn(`[MandatoryRulesChecker] Failed to scan directory recursive ${dirPath}: ${err.message}`);
+      logger.warn(
+        `[MandatoryRulesChecker] Failed to scan directory recursive ${dirPath}: ${err.message}`,
+      );
     }
   }
   /**
@@ -1568,8 +1828,9 @@ export class MandatoryRulesChecker {
   private async checkForensicIsolation(): Promise<ComplianceCheckResult> {
     try {
       // Query for any logs that have 'isStressTest' flag in their details
-      const logsTable = (auditLogs as any);
-      const leakedLogs = await db.select({ id: logsTable.id })
+      const logsTable = auditLogs as any;
+      const leakedLogs = await db
+        .select({ id: logsTable.id })
         .from(logsTable)
         .where(sql`details->>'isStressTest' = 'true'`)
         .limit(10);
@@ -1581,7 +1842,8 @@ export class MandatoryRulesChecker {
           status: "fail",
           severity: "critical",
           details: `Detected ${leakedLogs.length} stress-test records in production audit logs. Isolation boundary compromised.`,
-          remediationAction: "Purge test data from audit_logs and audit ForensicStressTester write-gating logic.",
+          remediationAction:
+            "Purge test data from audit_logs and audit ForensicStressTester write-gating logic.",
         };
       }
 

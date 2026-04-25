@@ -13,6 +13,7 @@ This Standard Operating Procedure (SOP) establishes the mandatory verification p
 ## Scope
 
 This SOP applies to all DSAR requests including:
+
 - Right to Access / Know
 - Right to Rectification / Correction
 - Right to Erasure / Deletion
@@ -24,7 +25,9 @@ This SOP applies to all DSAR requests including:
 **CRITICAL SECURITY CONTROL:** If a user requests data but cannot prove ownership of the private key associated with a wallet address, **DO NOT** link the wallet address to the PII in the response.
 
 ### Rationale
+
 In blockchain environments, wallet addresses are pseudonymous identifiers. Linking them to PII without proper verification creates a social engineering vulnerability where attackers could:
+
 1. Submit DSAR requests for known wallet addresses
 2. Obtain identity information about wallet holders
 3. Use this information for targeted attacks or extortion
@@ -32,9 +35,11 @@ In blockchain environments, wallet addresses are pseudonymous identifiers. Linki
 ## Verification Tiers
 
 ### Tier 1: Non-Sensitive Information Requests
+
 **Applicable to:** Basic account information, marketing preferences, login history (without IP addresses)
 
 **Verification Requirements:**
+
 - ✅ Email verification via secure link sent to registered email address
 - ✅ Link must expire within 24 hours
 - ✅ User must be logged into their account OR complete email verification
@@ -42,6 +47,7 @@ In blockchain environments, wallet addresses are pseudonymous identifiers. Linki
 **Timeline:** 2-3 business days
 
 **Procedure:**
+
 1. Receive DSAR request via web form or privacy@[company].com
 2. Log request in Privacy Ticket System with unique ID (format: `DSAR-YYYY-MMDD-####`)
 3. Send email verification link to registered email address
@@ -52,9 +58,11 @@ In blockchain environments, wallet addresses are pseudonymous identifiers. Linki
 ---
 
 ### Tier 2: Full Data Export
+
 **Applicable to:** Complete personal data export including transaction history, KYC documents (redacted), account settings
 
 **Verification Requirements:**
+
 - ✅ Email verification (as above)
 - ✅ **AND** SMS verification code to registered phone number
 - ✅ **OR** Authenticator app verification (TOTP code)
@@ -66,6 +74,7 @@ In blockchain environments, wallet addresses are pseudonymous identifiers. Linki
 **Timeline:** 5-10 business days
 
 **Procedure:**
+
 1. Complete Tier 1 verification steps
 2. Send SMS verification code (6-digit, expires in 10 minutes)
 3. Verify security questions against database records
@@ -79,9 +88,11 @@ In blockchain environments, wallet addresses are pseudonymous identifiers. Linki
 ---
 
 ### Tier 3: Deletion / Erasure Requests
+
 **Applicable to:** Permanent account deletion, PII erasure, right to be forgotten
 
 **Verification Requirements:**
+
 - ✅ Email verification
 - ✅ **AND** SMS verification
 - ✅ **AND** Video Liveness Check using KYC vendor's re-verification feature
@@ -90,6 +101,7 @@ In blockchain environments, wallet addresses are pseudonymous identifiers. Linki
 **Timeline:** 10-15 business days (includes 7-day grace period before irreversible deletion)
 
 **Procedure:**
+
 1. Complete Tier 2 verification steps
 2. Initiate video liveness check:
    - Use KYC vendor API (e.g., Onfido, Jumio) to request re-verification
@@ -114,6 +126,7 @@ In blockchain environments, wallet addresses are pseudonymous identifiers. Linki
 ### For requests involving wallet address linkage:
 
 **Method 1: Signature Verification (Preferred)**
+
 ```
 User must sign a message with their private key:
 Message: "I verify ownership of this wallet for DSAR-[TICKET-ID] on [DATE]"
@@ -121,11 +134,13 @@ Signature: [User provides signature]
 ```
 
 **Verification Steps:**
+
 1. User provides wallet address and signed message
 2. System verifies signature using `ecrecover` or equivalent
 3. Only upon successful verification, link wallet data to PII export
 
 **Method 2: Small Transaction Verification (Fallback)**
+
 1. System generates unique verification code (e.g., `VER-7829`)
 2. User must send a micro-transaction (0.001 ETH or equivalent) with the code in transaction memo
 3. System monitors blockchain for transaction with matching code
@@ -136,18 +151,21 @@ Signature: [User provides signature]
 ## Failed Verification Handling
 
 ### Scenario 1: User Cannot Complete Verification
+
 - Document failed attempt in ticket system
 - Send email with alternative verification options
 - Offer phone call with Privacy Lead for manual verification
 - If user still cannot verify after 3 attempts, deny request with explanation
 
 ### Scenario 2: Suspected Fraud
+
 - Immediately escalate to Security Team and DPO
 - Freeze associated accounts pending investigation
 - Document all communication attempts
 - If fraud confirmed, file incident report and notify user via registered email
 
 ### Scenario 3: Deceased User
+
 - Require death certificate and proof of legal authority (executor, power of attorney)
 - Verify with legal counsel before proceeding
 - Follow special handling procedures for deceased user data
@@ -156,32 +174,35 @@ Signature: [User provides signature]
 
 ## Verification Tier Decision Matrix
 
-| Request Type | Risk Level | Verification Tier | Timeline |
-|--------------|------------|-------------------|----------|
-| Marketing preferences | Low | Tier 1 | 2-3 days |
-| Login history | Low | Tier 1 | 2-3 days |
-| Full data export | Medium | Tier 2 | 5-10 days |
-| Transaction history | Medium | Tier 2 | 5-10 days |
-| KYC document access | Medium | Tier 2 | 5-10 days |
-| Account deletion | High | Tier 3 | 10-15 days |
-| PII erasure | High | Tier 3 | 10-15 days |
-| Wallet-PII linkage | High | Tier 3 + Wallet verification | 10-15 days |
+| Request Type          | Risk Level | Verification Tier            | Timeline   |
+| --------------------- | ---------- | ---------------------------- | ---------- |
+| Marketing preferences | Low        | Tier 1                       | 2-3 days   |
+| Login history         | Low        | Tier 1                       | 2-3 days   |
+| Full data export      | Medium     | Tier 2                       | 5-10 days  |
+| Transaction history   | Medium     | Tier 2                       | 5-10 days  |
+| KYC document access   | Medium     | Tier 2                       | 5-10 days  |
+| Account deletion      | High       | Tier 3                       | 10-15 days |
+| PII erasure           | High       | Tier 3                       | 10-15 days |
+| Wallet-PII linkage    | High       | Tier 3 + Wallet verification | 10-15 days |
 
 ---
 
 ## Compliance Requirements
 
 ### GDPR (EU Users)
+
 - **Timeline:** 30 calendar days (extendable to 60 with notification)
 - **Free of Charge:** First request free; subsequent requests may incur reasonable fee
 - **Format:** Machine-readable format required for portability requests
 
 ### CCPA (California Users)
+
 - **Timeline:** 45 calendar days (extendable to 90 with notification)
 - **Frequency:** Maximum 2 verifiable consumer requests per 12-month period
 - **Verification:** Must use "reasonable methods" considering sensitivity
 
 ### LGPD (Brazil Users)
+
 - **Timeline:** 15 days (per National Data Protection Authority guidance)
 - **Language:** Response must be in Portuguese if requested
 - **Encarregado:** DPO contact must be clearly provided
@@ -191,6 +212,7 @@ Signature: [User provides signature]
 ## Quality Assurance & Audit Trail
 
 ### Every DSAR Must Log:
+
 1. ✅ Request received timestamp
 2. ✅ User identifier (email, UUID - never wallet address in clear)
 3. ✅ Verification method(s) used
@@ -200,6 +222,7 @@ Signature: [User provides signature]
 7. ✅ User acknowledgment of receipt (if applicable)
 
 ### Monthly Metrics to Track:
+
 - Total DSARs received (by type and jurisdiction)
 - Average verification time by tier
 - Failed verification rate
@@ -211,6 +234,7 @@ Signature: [User provides signature]
 ## Training Requirements
 
 All staff with DSAR processing access must:
+
 - ✅ Complete annual Privacy Training (see SOP-003)
 - ✅ Pass DSAR Verification Quiz (minimum 90% score)
 - ✅ Participate in quarterly phishing simulation tests
@@ -223,6 +247,7 @@ All staff with DSAR processing access must:
 **When to Use:** Regulatory authority submits legally binding data request with court order
 
 **Procedure:**
+
 1. DPO and Legal Counsel must jointly approve override
 2. Document legal basis and authority information
 3. Skip normal verification tiers
@@ -235,6 +260,7 @@ All staff with DSAR processing access must:
 ## Appendices
 
 ### Appendix A: Email Verification Template
+
 ```
 Subject: Verify Your Privacy Rights Request [DSAR-ID]
 
@@ -252,6 +278,7 @@ Reference ID: [DSAR-ID]
 ```
 
 ### Appendix B: SMS Verification Template
+
 ```
 [COMPANY] Verification Code: [6-DIGIT-CODE]
 Valid for 10 minutes.
@@ -260,6 +287,7 @@ Do not share this code.
 ```
 
 ### Appendix C: Grace Period Warning Template
+
 ```
 Subject: IMPORTANT: Your Data Deletion Request Will Be Processed in 7 Days
 
@@ -284,9 +312,9 @@ Reference ID: [DSAR-ID]
 
 ## Document Control
 
-| Version | Date | Author | Changes |
-|---------|------|--------|---------|
-| 1.0 | 2026-01-07 | DPO Office | Initial release |
+| Version | Date       | Author     | Changes         |
+| ------- | ---------- | ---------- | --------------- |
+| 1.0     | 2026-01-07 | DPO Office | Initial release |
 
 **Next Review Date:** 2026-07-07
 **Document Classification:** Internal - Confidential

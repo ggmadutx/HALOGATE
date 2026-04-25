@@ -10,28 +10,28 @@ const __dirname = dirname(__filename);
 export function serveStatic(app: Express) {
   logger.info("[Static] Initializing static file serving...");
   logger.info("[Static] process.cwd():", process.cwd());
-  
+
   const possiblePaths = [
     path.resolve(__dirname, "public"),
     path.resolve(__dirname, "..", "public"),
     path.resolve(process.cwd(), "dist/public"),
     path.resolve(process.cwd(), "public"),
   ];
-  
+
   let distPath: string | null = null;
   for (const tryPath of possiblePaths) {
     const indexPath = path.join(tryPath, "index.html");
     const exists = fs.existsSync(tryPath);
     const hasIndex = fs.existsSync(indexPath);
     logger.info(`[Static] Checking ${tryPath}: exists=${exists}, hasIndex=${hasIndex}`);
-    
+
     if (exists && hasIndex) {
       distPath = tryPath;
       logger.info(`[Static] Using static files from: ${distPath}`);
       break;
     }
   }
-  
+
   if (!distPath) {
     logger.error("[Static] Could not find public directory with index.html");
     logger.error("[Static] Tried paths:", possiblePaths);

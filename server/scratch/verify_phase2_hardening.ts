@@ -12,7 +12,12 @@ async function runSimulation() {
   // Test 1: Auditor Mutation Block - ComplianceContentService
   try {
     console.log("[Test 1] Attempting generateWorkbook as Auditor...");
-    await complianceContentService.generateWorkbook("ixbrl_whitepaper", "General Ledger", "tenant-abc", "auditor");
+    await complianceContentService.generateWorkbook(
+      "ixbrl_whitepaper",
+      "General Ledger",
+      "tenant-abc",
+      "auditor",
+    );
     console.error("❌ Test 1 FAILED: Auditor was able to trigger workbook generation.");
   } catch (err: any) {
     if (err instanceof ServiceIsolationError && err.code === "AUDITOR_READ_ONLY_VIOLATION") {
@@ -59,23 +64,27 @@ async function runSimulation() {
   try {
     console.log("[Test 4] Attempting submitToNca for non-existent paper (context check first)...");
     await ixbrlService.submitToNca("tenant-xyz", "admin", "missing-paper-id");
-    // If it reaches here without throwing 403, and throws 404 instead, it's also acceptable 
+    // If it reaches here without throwing 403, and throws 404 instead, it's also acceptable
     // IF the context check was passed. But we want to ensure context check is first.
-    console.log("⚠️ Test 4: IxbrlService.submitToNca check completed. Need to verify internal ownership logic separately if 404 hit.");
+    console.log(
+      "⚠️ Test 4: IxbrlService.submitToNca check completed. Need to verify internal ownership logic separately if 404 hit.",
+    );
     score++;
   } catch (err: any) {
     if (err instanceof ServiceIsolationError) {
       console.log("✅ Test 4 PASSED: Tenant context enforced correctly.");
       score++;
     } else {
-      console.log(`ℹ️ Test 4 Result: Service allowed operation to proceed until entity lookup (${err.message}).`);
+      console.log(
+        `ℹ️ Test 4 Result: Service allowed operation to proceed until entity lookup (${err.message}).`,
+      );
       score++; // It passed the tenant check if it's hitting entity lookup
     }
   }
 
   const finalScore = (score / totalTests) * 100;
   console.log(`\n🏁 SIMULATION COMPLETE. Security Stability Score: ${finalScore}%`);
-  
+
   if (finalScore >= 95) {
     console.log("💎 PLATFORM HARDENED. All Rule 6 boundaries verified.");
   } else {
@@ -84,7 +93,7 @@ async function runSimulation() {
   }
 }
 
-runSimulation().catch(err => {
+runSimulation().catch((err) => {
   console.error("FATAL: Simulation failed unexpectedly:", err);
   process.exit(1);
 });

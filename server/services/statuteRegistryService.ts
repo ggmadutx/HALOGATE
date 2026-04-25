@@ -46,10 +46,7 @@ export async function searchStatutes(query: string, jurisdiction?: string): Prom
   return db.select().from(statutes).where(conditions).limit(20);
 }
 
-export async function getStatutesByTag(
-  tag: string,
-  frameworkId?: string,
-): Promise<Statute[]> {
+export async function getStatutesByTag(tag: string, frameworkId?: string): Promise<Statute[]> {
   const tagCondition = sql`${statutes.tags} @> ${JSON.stringify([tag])}::jsonb`;
   const conditions = frameworkId
     ? and(tagCondition, eq(statutes.frameworkId, frameworkId))

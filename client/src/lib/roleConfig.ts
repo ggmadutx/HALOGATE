@@ -1,9 +1,31 @@
 import type { UserRole } from "@shared/schema";
 import type { FeatureCluster } from "./featureRegistry";
 import {
-  Shield, FileSearch, AlertTriangle, ClipboardCheck, FolderOpen, GraduationCap,
-  HeartHandshake, Database, Scale, Brain, Calendar, UserCheck, Lock, Activity,
-  Target, Workflow, Users, Gavel, Building2, Blocks, FileText, Zap, Rocket, HeartPulse, Compass
+  Shield,
+  FileSearch,
+  AlertTriangle,
+  ClipboardCheck,
+  FolderOpen,
+  GraduationCap,
+  HeartHandshake,
+  Database,
+  Scale,
+  Brain,
+  Calendar,
+  UserCheck,
+  Lock,
+  Activity,
+  Target,
+  Workflow,
+  Users,
+  Gavel,
+  Building2,
+  Blocks,
+  FileText,
+  Zap,
+  Rocket,
+  HeartPulse,
+  Compass,
 } from "lucide-react";
 
 // Role persona definitions for personalized experiences
@@ -25,10 +47,10 @@ export interface RolePersona {
   workflowModes: WorkflowMode[];
 }
 
-export type FocusMetricType = 
-  | "dsars_due" 
-  | "incidents_open" 
-  | "controls_pending" 
+export type FocusMetricType =
+  | "dsars_due"
+  | "incidents_open"
+  | "controls_pending"
   | "policies_review"
   | "training_incomplete"
   | "evidence_missing"
@@ -40,7 +62,7 @@ export type FocusMetricType =
   | "dpias_pending"
   | "calendar_deadlines";
 
-export type DashboardPreset = 
+export type DashboardPreset =
   | "privacy_data"
   | "compliance_governance"
   | "audit_prep"
@@ -54,7 +76,7 @@ export type DashboardPreset =
   | "third_party_risk"
   | "general";
 
-export type WorkflowMode = 
+export type WorkflowMode =
   | "audit_prep"
   | "incident_response"
   | "dsar_processing"
@@ -81,7 +103,13 @@ export const ROLE_PERSONAS: Record<string, RolePersona> = {
       "/ropa-generator",
       "/privacy-portal-admin",
     ],
-    focusMetrics: ["dsars_due", "dpias_pending", "consent_rates", "incidents_open", "calendar_deadlines"],
+    focusMetrics: [
+      "dsars_due",
+      "dpias_pending",
+      "consent_rates",
+      "incidents_open",
+      "calendar_deadlines",
+    ],
     defaultPreset: "privacy_data",
     relevantClusters: ["rights_ops", "policy_consent", "regulatory_legal"],
     workflowModes: ["dsar_processing", "incident_response"],
@@ -102,7 +130,13 @@ export const ROLE_PERSONAS: Record<string, RolePersona> = {
       "/vendor-management",
       "/unified-progress",
     ],
-    focusMetrics: ["controls_pending", "policies_review", "training_incomplete", "calendar_deadlines", "readiness_paths"],
+    focusMetrics: [
+      "controls_pending",
+      "policies_review",
+      "training_incomplete",
+      "calendar_deadlines",
+      "readiness_paths",
+    ],
     defaultPreset: "compliance_governance",
     relevantClusters: ["program_ops", "policy_consent", "audit_evidence"],
     workflowModes: ["policy_review", "vendor_assessment", "audit_prep"],
@@ -165,7 +199,13 @@ export const ROLE_PERSONAS: Record<string, RolePersona> = {
       "/policy-workspace",
       "/unified-progress",
     ],
-    focusMetrics: ["dsars_due", "readiness_paths", "training_incomplete", "consent_rates", "calendar_deadlines"],
+    focusMetrics: [
+      "dsars_due",
+      "readiness_paths",
+      "training_incomplete",
+      "consent_rates",
+      "calendar_deadlines",
+    ],
     defaultPreset: "privacy_data",
     relevantClusters: ["rights_ops", "policy_consent", "third_party"],
     workflowModes: ["dsar_processing", "vendor_assessment"],
@@ -245,7 +285,12 @@ export const ROLE_PERSONAS: Record<string, RolePersona> = {
       "/audit-center",
       "/training",
     ],
-    focusMetrics: ["controls_pending", "training_incomplete", "calendar_deadlines", "access_reviews"],
+    focusMetrics: [
+      "controls_pending",
+      "training_incomplete",
+      "calendar_deadlines",
+      "access_reviews",
+    ],
     defaultPreset: "compliance_governance",
     relevantClusters: ["program_ops", "audit_evidence", "settings"],
     workflowModes: ["audit_prep", "policy_review"],
@@ -288,7 +333,7 @@ export interface WidgetConfig {
   dataSource?: string;
 }
 
-export type WidgetType = 
+export type WidgetType =
   | "metric_card"
   | "chart"
   | "list"
@@ -307,12 +352,49 @@ export const DASHBOARD_PRESETS: Record<DashboardPreset, DashboardPresetConfig> =
     description: "DSARs, consent, data inventory, DPIAs, classification, and retention",
     icon: Shield,
     widgets: [
-      { id: "dsar_metrics", type: "metric_card", title: "DSAR Queue", size: "medium", position: 1, dataSource: "/api/dashboard/stats" },
-      { id: "consent_rates", type: "chart", title: "Consent Management", size: "medium", position: 2 },
-      { id: "dpia_pipeline", type: "list", title: "Impact Assessments", size: "medium", position: 3 },
-      { id: "data_inventory", type: "metric_card", title: "Data Inventory", size: "medium", position: 4 },
-      { id: "retention_alerts", type: "list", title: "Retention & Classification", size: "medium", position: 5 },
-      { id: "cross_border", type: "metric_card", title: "Cross-Border Transfers", size: "medium", position: 6 },
+      {
+        id: "dsar_metrics",
+        type: "metric_card",
+        title: "DSAR Queue",
+        size: "medium",
+        position: 1,
+        dataSource: "/api/dashboard/stats",
+      },
+      {
+        id: "consent_rates",
+        type: "chart",
+        title: "Consent Management",
+        size: "medium",
+        position: 2,
+      },
+      {
+        id: "dpia_pipeline",
+        type: "list",
+        title: "Impact Assessments",
+        size: "medium",
+        position: 3,
+      },
+      {
+        id: "data_inventory",
+        type: "metric_card",
+        title: "Data Inventory",
+        size: "medium",
+        position: 4,
+      },
+      {
+        id: "retention_alerts",
+        type: "list",
+        title: "Retention & Classification",
+        size: "medium",
+        position: 5,
+      },
+      {
+        id: "cross_border",
+        type: "metric_card",
+        title: "Cross-Border Transfers",
+        size: "medium",
+        position: 6,
+      },
     ],
   },
   compliance_governance: {
@@ -321,11 +403,29 @@ export const DASHBOARD_PRESETS: Record<DashboardPreset, DashboardPresetConfig> =
     description: "Controls, policies, frameworks, vendor risk, KPIs, and training",
     icon: ClipboardCheck,
     widgets: [
-      { id: "compliance_health", type: "metric_card", title: "Compliance Health", size: "medium", position: 1 },
-      { id: "control_coverage", type: "progress", title: "Control Coverage", size: "medium", position: 2 },
+      {
+        id: "compliance_health",
+        type: "metric_card",
+        title: "Compliance Health",
+        size: "medium",
+        position: 1,
+      },
+      {
+        id: "control_coverage",
+        type: "progress",
+        title: "Control Coverage",
+        size: "medium",
+        position: 2,
+      },
       { id: "policy_status", type: "list", title: "Policies", size: "medium", position: 3 },
       { id: "vendor_risk", type: "metric_card", title: "Vendor Risk", size: "medium", position: 4 },
-      { id: "framework_scores", type: "framework_scores", title: "Framework Scores", size: "large", position: 5 },
+      {
+        id: "framework_scores",
+        type: "framework_scores",
+        title: "Framework Scores",
+        size: "large",
+        position: 5,
+      },
       { id: "training_completion", type: "chart", title: "Training", size: "medium", position: 6 },
     ],
   },
@@ -335,10 +435,34 @@ export const DASHBOARD_PRESETS: Record<DashboardPreset, DashboardPresetConfig> =
     description: "Evidence collection, finding remediation, readiness scores, and control testing",
     icon: FolderOpen,
     widgets: [
-      { id: "evidence_progress", type: "progress", title: "Evidence Collection", size: "large", position: 1 },
-      { id: "findings_remediation", type: "list", title: "Open Findings", size: "medium", position: 2 },
-      { id: "readiness_scores", type: "chart", title: "Audit Readiness", size: "medium", position: 3 },
-      { id: "control_testing", type: "progress", title: "Control Testing", size: "medium", position: 4 },
+      {
+        id: "evidence_progress",
+        type: "progress",
+        title: "Evidence Collection",
+        size: "large",
+        position: 1,
+      },
+      {
+        id: "findings_remediation",
+        type: "list",
+        title: "Open Findings",
+        size: "medium",
+        position: 2,
+      },
+      {
+        id: "readiness_scores",
+        type: "chart",
+        title: "Audit Readiness",
+        size: "medium",
+        position: 3,
+      },
+      {
+        id: "control_testing",
+        type: "progress",
+        title: "Control Testing",
+        size: "medium",
+        position: 4,
+      },
     ],
   },
   security_ops: {
@@ -347,9 +471,27 @@ export const DASHBOARD_PRESETS: Record<DashboardPreset, DashboardPresetConfig> =
     description: "Incident response, access reviews, and vulnerability management",
     icon: Lock,
     widgets: [
-      { id: "incident_status", type: "metric_card", title: "Active Incidents", size: "medium", position: 1 },
-      { id: "access_anomalies", type: "list", title: "Access Reviews", size: "medium", position: 2 },
-      { id: "vulnerability_counts", type: "chart", title: "Vulnerabilities", size: "medium", position: 3 },
+      {
+        id: "incident_status",
+        type: "metric_card",
+        title: "Active Incidents",
+        size: "medium",
+        position: 1,
+      },
+      {
+        id: "access_anomalies",
+        type: "list",
+        title: "Access Reviews",
+        size: "medium",
+        position: 2,
+      },
+      {
+        id: "vulnerability_counts",
+        type: "chart",
+        title: "Vulnerabilities",
+        size: "medium",
+        position: 3,
+      },
     ],
   },
   blockchain_ops: {
@@ -358,11 +500,35 @@ export const DASHBOARD_PRESETS: Record<DashboardPreset, DashboardPresetConfig> =
     description: "Chain evidence mesh, Travel Rule compliance, and crypto-shredding status",
     icon: Blocks,
     widgets: [
-      { id: "chain_networks", type: "metric_card", title: "Active Networks", size: "medium", position: 1 },
-      { id: "travel_rule", type: "progress", title: "Travel Rule Compliance", size: "medium", position: 2 },
-      { id: "crypto_shredding", type: "metric_card", title: "Crypto-Shredding Events", size: "medium", position: 3 },
+      {
+        id: "chain_networks",
+        type: "metric_card",
+        title: "Active Networks",
+        size: "medium",
+        position: 1,
+      },
+      {
+        id: "travel_rule",
+        type: "progress",
+        title: "Travel Rule Compliance",
+        size: "medium",
+        position: 2,
+      },
+      {
+        id: "crypto_shredding",
+        type: "metric_card",
+        title: "Crypto-Shredding Events",
+        size: "medium",
+        position: 3,
+      },
       { id: "chain_evidence", type: "list", title: "Recent Evidence", size: "large", position: 4 },
-      { id: "network_status", type: "activity_feed", title: "Network Status", size: "full", position: 5 },
+      {
+        id: "network_status",
+        type: "activity_feed",
+        title: "Network Status",
+        size: "full",
+        position: 5,
+      },
     ],
   },
   healthcare_compliance: {
@@ -371,12 +537,42 @@ export const DASHBOARD_PRESETS: Record<DashboardPreset, DashboardPresetConfig> =
     description: "HIPAA safeguards, workforce training, BAA tracking, and breach readiness",
     icon: HeartPulse,
     widgets: [
-      { id: "hipaa_score", type: "metric_card", title: "HIPAA Compliance Score", size: "medium", position: 1 },
-      { id: "workforce_training", type: "progress", title: "Workforce Training", size: "medium", position: 2 },
-      { id: "business_associates", type: "metric_card", title: "Business Associates", size: "medium", position: 3 },
-      { id: "breach_readiness", type: "metric_card", title: "Breach Readiness", size: "medium", position: 4 },
+      {
+        id: "hipaa_score",
+        type: "metric_card",
+        title: "HIPAA Compliance Score",
+        size: "medium",
+        position: 1,
+      },
+      {
+        id: "workforce_training",
+        type: "progress",
+        title: "Workforce Training",
+        size: "medium",
+        position: 2,
+      },
+      {
+        id: "business_associates",
+        type: "metric_card",
+        title: "Business Associates",
+        size: "medium",
+        position: 3,
+      },
+      {
+        id: "breach_readiness",
+        type: "metric_card",
+        title: "Breach Readiness",
+        size: "medium",
+        position: 4,
+      },
       { id: "hipaa_controls", type: "list", title: "Safeguard Status", size: "large", position: 5 },
-      { id: "hipaa_activity", type: "activity_feed", title: "HIPAA Activity", size: "medium", position: 6 },
+      {
+        id: "hipaa_activity",
+        type: "activity_feed",
+        title: "HIPAA Activity",
+        size: "medium",
+        position: 6,
+      },
     ],
   },
   privacy_officer: {
@@ -724,5 +920,5 @@ export function getDefaultPresetForRole(role: string | undefined): DashboardPres
 // Helper function to get available workflow modes for a role
 export function getWorkflowModesForRole(role: string | undefined): WorkflowMode[] {
   const persona = getRolePersona(role);
-  return persona.workflowModes.filter(m => m !== "none");
+  return persona.workflowModes.filter((m) => m !== "none");
 }

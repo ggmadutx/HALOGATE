@@ -1,4 +1,3 @@
-
 import pg from "pg";
 const { Pool } = pg;
 
@@ -22,9 +21,9 @@ async function remediateEnums() {
       JOIN pg_type ON pg_enum.enumtypid = pg_type.oid 
       WHERE typname = 'ai_service_type';
     `);
-    
-    const labels = res.rows.map(r => r.enumlabel);
-    if (!labels.includes('policy_suggestion')) {
+
+    const labels = res.rows.map((r) => r.enumlabel);
+    if (!labels.includes("policy_suggestion")) {
       console.log("Adding 'policy_suggestion' to ai_service_type...");
       // ALTER TYPE cannot run in a transaction block
       await client.query("ALTER TYPE ai_service_type ADD VALUE 'policy_suggestion'");

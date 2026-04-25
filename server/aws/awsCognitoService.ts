@@ -1,6 +1,6 @@
 /**
  * AWS Cognito Identity Provider Service
- * 
+ *
  * Production-grade Cognito integration for user pool and identity management
  * - Create and manage user pools
  * - Create and configure app clients
@@ -154,9 +154,7 @@ class AWSCognitoService {
       });
       logger.debug(`[Cognito] Auto-initialized from environment variables (region: ${region})`);
     } else {
-      logger.info(
-        "[Cognito] Waiting for configuration - missing AWS credentials"
-      );
+      logger.info("[Cognito] Waiting for configuration - missing AWS credentials");
     }
   }
 
@@ -199,7 +197,7 @@ class AWSCognitoService {
     errorMessage?: string,
     metadata: Record<string, unknown> = {},
     userPoolId?: string,
-    userId?: string
+    userId?: string,
   ): void {
     const audit: CognitoOperationAudit = {
       id: nanoid(),
@@ -236,10 +234,7 @@ class AWSCognitoService {
   /**
    * Create a new user pool
    */
-  async createUserPool(
-    poolName: string,
-    policies?: UserPoolPolicies
-  ): Promise<CognitoUserPool> {
+  async createUserPool(poolName: string, policies?: UserPoolPolicies): Promise<CognitoUserPool> {
     if (!this.cognitoClient) throw new Error("AWS Cognito not initialized");
 
     try {
@@ -266,9 +261,7 @@ class AWSCognitoService {
         name: pool.Name || "",
         status: pool.Status as "Active" | "Deleting",
         createdAt: pool.CreationDate ? new Date(pool.CreationDate) : undefined,
-        updatedAt: pool.LastModifiedDate
-          ? new Date(pool.LastModifiedDate)
-          : undefined,
+        updatedAt: pool.LastModifiedDate ? new Date(pool.LastModifiedDate) : undefined,
         policies: policies,
       };
 
@@ -319,17 +312,13 @@ class AWSCognitoService {
 
       const response = await this.cognitoClient.send(command);
 
-      const pools: CognitoUserPool[] = (response.UserPools || []).map(
-        (pool: UserPoolType) => ({
-          id: pool.Id || "",
-          name: pool.Name || "",
-          status: pool.Status as "Active" | "Deleting",
-          createdAt: pool.CreationDate ? new Date(pool.CreationDate) : undefined,
-          updatedAt: pool.LastModifiedDate
-            ? new Date(pool.LastModifiedDate)
-            : undefined,
-        })
-      );
+      const pools: CognitoUserPool[] = (response.UserPools || []).map((pool: UserPoolType) => ({
+        id: pool.Id || "",
+        name: pool.Name || "",
+        status: pool.Status as "Active" | "Deleting",
+        createdAt: pool.CreationDate ? new Date(pool.CreationDate) : undefined,
+        updatedAt: pool.LastModifiedDate ? new Date(pool.LastModifiedDate) : undefined,
+      }));
 
       this.logOperation("ListUserPools", true, undefined, {
         count: pools.length,
@@ -374,9 +363,7 @@ class AWSCognitoService {
         name: pool.Name || "",
         status: pool.Status as "Active" | "Deleting",
         createdAt: pool.CreationDate ? new Date(pool.CreationDate) : undefined,
-        updatedAt: pool.LastModifiedDate
-          ? new Date(pool.LastModifiedDate)
-          : undefined,
+        updatedAt: pool.LastModifiedDate ? new Date(pool.LastModifiedDate) : undefined,
         policies,
       };
 
@@ -396,7 +383,7 @@ class AWSCognitoService {
   async createUserPoolClient(
     userPoolId: string,
     clientName: string,
-    options?: UserPoolClientOptions
+    options?: UserPoolClientOptions,
   ): Promise<CognitoUserPoolClient> {
     if (!this.cognitoClient) throw new Error("AWS Cognito not initialized");
 
@@ -423,29 +410,27 @@ class AWSCognitoService {
         userPoolId: userPoolId,
         clientName: client.ClientName || "",
         createdAt: client.CreationDate ? new Date(client.CreationDate) : undefined,
-        updatedAt: client.LastModifiedDate
-          ? new Date(client.LastModifiedDate)
-          : undefined,
+        updatedAt: client.LastModifiedDate ? new Date(client.LastModifiedDate) : undefined,
         refreshTokenValidity: client.RefreshTokenValidity,
         accessTokenValidity: client.AccessTokenValidity,
         idTokenValidity: client.IdTokenValidity,
       };
 
-      this.logOperation("CreateUserPoolClient", true, undefined, {
-        clientName,
-        clientId: userPoolClient.clientId,
-      }, userPoolId);
+      this.logOperation(
+        "CreateUserPoolClient",
+        true,
+        undefined,
+        {
+          clientName,
+          clientId: userPoolClient.clientId,
+        },
+        userPoolId,
+      );
 
       return userPoolClient;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "CreateUserPoolClient",
-        false,
-        errorMessage,
-        { clientName },
-        userPoolId
-      );
+      this.logOperation("CreateUserPoolClient", false, errorMessage, { clientName }, userPoolId);
       throw error;
     }
   }
@@ -464,17 +449,21 @@ class AWSCognitoService {
 
       const response = await this.cognitoClient.send(command);
 
-      const clients: CognitoUserPoolClient[] = (response.UserPoolClients || []).map(
-        (client) => ({
-          clientId: client.ClientId || "",
-          userPoolId: userPoolId,
-          clientName: client.ClientName || "",
-        })
-      );
+      const clients: CognitoUserPoolClient[] = (response.UserPoolClients || []).map((client) => ({
+        clientId: client.ClientId || "",
+        userPoolId: userPoolId,
+        clientName: client.ClientName || "",
+      }));
 
-      this.logOperation("ListUserPoolClients", true, undefined, {
-        count: clients.length,
-      }, userPoolId);
+      this.logOperation(
+        "ListUserPoolClients",
+        true,
+        undefined,
+        {
+          count: clients.length,
+        },
+        userPoolId,
+      );
 
       return clients;
     } catch (error: unknown) {
@@ -490,7 +479,7 @@ class AWSCognitoService {
   async adminCreateUser(
     userPoolId: string,
     username: string,
-    attributes?: UserAttributes
+    attributes?: UserAttributes,
   ): Promise<CognitoUser> {
     if (!this.cognitoClient) throw new Error("AWS Cognito not initialized");
 
@@ -516,33 +505,34 @@ class AWSCognitoService {
       const cognitoUser: CognitoUser = {
         username: user.Username || "",
         userPoolId: userPoolId,
-        attributes: (user.Attributes || []).reduce((acc, attr) => {
-          acc[attr.Name || ""] = attr.Value || "";
-          return acc;
-        }, {} as Record<string, string>),
+        attributes: (user.Attributes || []).reduce(
+          (acc, attr) => {
+            acc[attr.Name || ""] = attr.Value || "";
+            return acc;
+          },
+          {} as Record<string, string>,
+        ),
         enabled: user.Enabled ?? true,
         userStatus: user.UserStatus || "FORCE_CHANGE_PASSWORD",
         createdAt: user.UserCreateDate ? new Date(user.UserCreateDate) : undefined,
-        updatedAt: user.UserLastModifiedDate
-          ? new Date(user.UserLastModifiedDate)
-          : undefined,
+        updatedAt: user.UserLastModifiedDate ? new Date(user.UserLastModifiedDate) : undefined,
       };
 
-      this.logOperation("AdminCreateUser", true, undefined, {
+      this.logOperation(
+        "AdminCreateUser",
+        true,
+        undefined,
+        {
+          username,
+        },
+        userPoolId,
         username,
-      }, userPoolId, username);
+      );
 
       return cognitoUser;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "AdminCreateUser",
-        false,
-        errorMessage,
-        { username },
-        userPoolId,
-        username
-      );
+      this.logOperation("AdminCreateUser", false, errorMessage, { username }, userPoolId, username);
       throw error;
     }
   }
@@ -564,14 +554,7 @@ class AWSCognitoService {
       this.logOperation("AdminDeleteUser", true, undefined, {}, userPoolId, username);
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "AdminDeleteUser",
-        false,
-        errorMessage,
-        {},
-        userPoolId,
-        username
-      );
+      this.logOperation("AdminDeleteUser", false, errorMessage, {}, userPoolId, username);
       throw error;
     }
   }
@@ -593,10 +576,13 @@ class AWSCognitoService {
       const cognitoUser: CognitoUser = {
         username: response.Username || "",
         userPoolId: userPoolId,
-        attributes: (response.UserAttributes || []).reduce((acc, attr) => {
-          acc[attr.Name || ""] = attr.Value || "";
-          return acc;
-        }, {} as Record<string, string>),
+        attributes: (response.UserAttributes || []).reduce(
+          (acc, attr) => {
+            acc[attr.Name || ""] = attr.Value || "";
+            return acc;
+          },
+          {} as Record<string, string>,
+        ),
         enabled: response.Enabled ?? true,
         userStatus: response.UserStatus || "",
         mfaOptions: response.MFAOptions?.map((mfa) => ({
@@ -614,14 +600,7 @@ class AWSCognitoService {
       return cognitoUser;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "AdminGetUser",
-        false,
-        errorMessage,
-        {},
-        userPoolId,
-        username
-      );
+      this.logOperation("AdminGetUser", false, errorMessage, {}, userPoolId, username);
       throw error;
     }
   }
@@ -629,10 +608,7 @@ class AWSCognitoService {
   /**
    * List users in a user pool
    */
-  async listUsers(
-    userPoolId: string,
-    filter?: UserListFilter
-  ): Promise<CognitoUsersList> {
+  async listUsers(userPoolId: string, filter?: UserListFilter): Promise<CognitoUsersList> {
     if (!this.cognitoClient) throw new Error("AWS Cognito not initialized");
 
     try {
@@ -648,16 +624,17 @@ class AWSCognitoService {
       const users: CognitoUser[] = (response.Users || []).map((user: UserType) => ({
         username: user.Username || "",
         userPoolId: userPoolId,
-        attributes: (user.Attributes || []).reduce((acc, attr) => {
-          acc[attr.Name || ""] = attr.Value || "";
-          return acc;
-        }, {} as Record<string, string>),
+        attributes: (user.Attributes || []).reduce(
+          (acc, attr) => {
+            acc[attr.Name || ""] = attr.Value || "";
+            return acc;
+          },
+          {} as Record<string, string>,
+        ),
         enabled: user.Enabled ?? true,
         userStatus: user.UserStatus || "",
         createdAt: user.UserCreateDate ? new Date(user.UserCreateDate) : undefined,
-        updatedAt: user.UserLastModifiedDate
-          ? new Date(user.UserLastModifiedDate)
-          : undefined,
+        updatedAt: user.UserLastModifiedDate ? new Date(user.UserLastModifiedDate) : undefined,
       }));
 
       const usersList: CognitoUsersList = {
@@ -666,9 +643,15 @@ class AWSCognitoService {
         total: users.length,
       };
 
-      this.logOperation("ListUsers", true, undefined, {
-        count: users.length,
-      }, userPoolId);
+      this.logOperation(
+        "ListUsers",
+        true,
+        undefined,
+        {
+          count: users.length,
+        },
+        userPoolId,
+      );
 
       return usersList;
     } catch (error: unknown) {
@@ -684,7 +667,7 @@ class AWSCognitoService {
   async adminSetUserPassword(
     userPoolId: string,
     username: string,
-    password: string
+    password: string,
   ): Promise<void> {
     if (!this.cognitoClient) throw new Error("AWS Cognito not initialized");
 
@@ -701,14 +684,7 @@ class AWSCognitoService {
       this.logOperation("AdminSetUserPassword", true, undefined, {}, userPoolId, username);
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation(
-        "AdminSetUserPassword",
-        false,
-        errorMessage,
-        {},
-        userPoolId,
-        username
-      );
+      this.logOperation("AdminSetUserPassword", false, errorMessage, {}, userPoolId, username);
       throw error;
     }
   }

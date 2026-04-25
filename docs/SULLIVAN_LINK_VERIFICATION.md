@@ -77,6 +77,7 @@
 1. **Sullivan Case Link** (Line 36 in component)
    - Current: `https://www.courtlistener.com/docket/17654321/united-states-v-sullivan/`
    - **Replace with**: DOJ press release (verified, authoritative)
+
    ```
    https://www.justice.gov/usao-ndca/pr/former-chief-security-officer-uber-convicted-covering-data-breach-involving-millions
    ```
@@ -84,9 +85,11 @@
 2. **Jewell Case Link** (Line 71 in component)
    - Current: `https://scholar.google.com/scholar_case?case=17731234567890`
    - **Replace with**: Justia legal database
+
    ```
    https://law.justia.com/cases/federal/appellate-courts/F2/532/697/396739/
    ```
+
    - Or remove hyperlink, keep citation text only
 
 3. **Coalition Report** (Line 66 in component)
@@ -128,6 +131,7 @@ Replace Google Scholar placeholder with Justia legal database:
 ### Fix #3: Coalition Report (Verify or Remove)
 
 Option A (if report exists):
+
 ```typescript
 {
   title: "Coalition Cyber Insurance Claims Report 2024",
@@ -137,6 +141,7 @@ Option A (if report exists):
 ```
 
 Option B (if report doesn't exist - remove citation):
+
 - Remove from citations array
 - Update Section 4.0 text to:
   ```
@@ -153,6 +158,7 @@ Option B (if report doesn't exist - remove citation):
 **Current Claim**: "$1.2B in fines (2020-2024)"
 
 **Listed Cases**:
+
 - Uber: $148M ✅
 - SolarWinds: $26M ✅
 - First American: $487K ✅
@@ -164,21 +170,25 @@ Option B (if report doesn't exist - remove citation):
 
 **Recommended Fix** (from SULLIVAN_CORRECTIONS.md):
 Change line 447 in component from:
+
 ```
 Total SEC Cybersecurity Enforcement (2020-2024): $1.2B in fines
 ```
 
 To:
+
 ```
 SEC Cybersecurity Enforcement - Selected Cases (2020-2024): Over $230M in fines
 ```
 
 Update line 82 in citations from:
+
 ```typescript
 description: "$1.2B in cybersecurity enforcement fines (2020-2024)",
 ```
 
 To:
+
 ```typescript
 description: "Major cybersecurity enforcement actions (2020-2024)",
 ```
@@ -206,6 +216,7 @@ Before launch, manually verify these URLs in a browser:
 **Requires Manual Check**: SEC 2023-227, Coalition report
 
 **Next Steps**:
+
 1. Update Sullivan case link to DOJ press release
 2. Update Jewell case link to Justia
 3. Manually verify Coalition report existence

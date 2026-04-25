@@ -150,161 +150,186 @@ let incidentCounter = 0;
 export function registerBlockchainComplianceGapsRoutes(app: Express): void {
   logger.info("[Routes] Registering Blockchain Compliance Gaps routes");
 
-  app.get("/api/blockchain/compliance-gaps", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const orgProfileId = await getOrgId(req, res);
-    if (!orgProfileId) return;
-    try {
-      const criticalGaps = COMPLIANCE_GAPS.filter(g => g.severity === "critical").length;
-      const highGaps = COMPLIANCE_GAPS.filter(g => g.severity === "high").length;
-      const mediumGaps = COMPLIANCE_GAPS.filter(g => g.severity === "medium").length;
-
-      apiSuccess(res, {
-        totalGaps: COMPLIANCE_GAPS.length,
-        criticalGaps,
-        highGaps,
-        mediumGaps,
-        gaps: COMPLIANCE_GAPS,
-        frameworkSummary: FRAMEWORK_SUMMARY,
-      });
-    } catch (error) {
-      logger.error("Failed to fetch blockchain compliance gaps", { error });
-      apiError(res, 500, "Failed to fetch blockchain compliance gaps");
-    }
-  }));
-
-  app.post("/api/blockchain/compliance-gaps/:gapId/remediate", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const orgProfileId = await getOrgId(req, res);
-    if (!orgProfileId) return;
-    try {
-      const { gapId } = req.params;
-
-      const remediateSchema = z.object({
-        action: z.enum(["create_task", "create_incident", "navigate"]),
-        assignee: z.string().max(200).optional(),
-        priority: z.enum(["high", "medium", "low"]).optional(),
-        notes: z.string().max(2000).optional(),
-      });
-      const parsed = remediateSchema.safeParse(req.body);
-      if (!parsed.success) {
-        return apiError(res, 400, `Invalid request: ${parsed.error.errors.map(e => e.message).join(", ")}`);
-      }
-      const { action, assignee, priority, notes } = parsed.data;
-
-      const gap = COMPLIANCE_GAPS.find(g => g.id === gapId);
-      if (!gap) {
-        return apiError(res, 404, `Compliance gap '${gapId}' not found`);
-      }
-
-      const taskId = `TASK-${Date.now().toString(36).toUpperCase()}`;
-      const incidentId = `INC-2026-${String(++incidentCounter).padStart(3, "0")}`;
-
-      let resultRef: any;
-
-      if (action === "create_task") {
-        resultRef = {
-          type: "task",
-          taskId,
-          gapId: gap.id,
-          framework: gap.framework,
-          article: gap.article,
-          priority: priority || "medium",
-          assignee: assignee || null,
-          status: "open",
-          link: gap.remediationTarget,
-        };
-      } else if (action === "create_incident") {
-        resultRef = {
-          type: "incident",
-          incidentId,
-          gapId: gap.id,
-          framework: gap.framework,
-          article: gap.article,
-          severity: gap.severity,
-          status: "open",
-          link: "/incident-hub?tab=response",
-        };
-      } else {
-        resultRef = {
-          type: "navigation",
-          gapId: gap.id,
-          target: gap.remediationTarget,
-        };
-      }
-
+  app.get(
+    "/api/blockchain/compliance-gaps",
+    isAuthenticated,
+    asyncHandler(async (req: Request, res: Response) => {
+      const orgProfileId = await getOrgId(req, res);
+      if (!orgProfileId) return;
       try {
-        await db.insert(automationLogs).values({
-          ruleId: "blockchain-compliance-gap-remediation",
-          orgProfileId,
-          triggerEvent: `compliance_gap_remediation_${action}`,
-          triggerData: {
+        const criticalGaps = COMPLIANCE_GAPS.filter((g) => g.severity === "critical").length;
+        const highGaps = COMPLIANCE_GAPS.filter((g) => g.severity === "high").length;
+        const mediumGaps = COMPLIANCE_GAPS.filter((g) => g.severity === "medium").length;
+
+        apiSuccess(res, {
+          totalGaps: COMPLIANCE_GAPS.length,
+          criticalGaps,
+          highGaps,
+          mediumGaps,
+          gaps: COMPLIANCE_GAPS,
+          frameworkSummary: FRAMEWORK_SUMMARY,
+        });
+      } catch (error) {
+        logger.error("Failed to fetch blockchain compliance gaps", { error });
+        apiError(res, 500, "Failed to fetch blockchain compliance gaps");
+      }
+    }),
+  );
+
+  app.post(
+    "/api/blockchain/compliance-gaps/:gapId/remediate",
+    isAuthenticated,
+    asyncHandler(async (req: Request, res: Response) => {
+      const orgProfileId = await getOrgId(req, res);
+      if (!orgProfileId) return;
+      try {
+        const { gapId } = req.params;
+
+        const remediateSchema = z.object({
+          action: z.enum(["create_task", "create_incident", "navigate"]),
+          assignee: z.string().max(200).optional(),
+          priority: z.enum(["high", "medium", "low"]).optional(),
+          notes: z.string().max(2000).optional(),
+        });
+        const parsed = remediateSchema.safeParse(req.body);
+        if (!parsed.success) {
+          return apiError(
+            res,
+            400,
+            `Invalid request: ${parsed.error.errors.map((e) => e.message).join(", ")}`,
+          );
+        }
+        const { action, assignee, priority, notes } = parsed.data;
+
+        const gap = COMPLIANCE_GAPS.find((g) => g.id === gapId);
+        if (!gap) {
+          return apiError(res, 404, `Compliance gap '${gapId}' not found`);
+        }
+
+        const taskId = `TASK-${Date.now().toString(36).toUpperCase()}`;
+        const incidentId = `INC-2026-${String(++incidentCounter).padStart(3, "0")}`;
+
+        let resultRef: any;
+
+        if (action === "create_task") {
+          resultRef = {
+            type: "task",
+            taskId,
+            gapId: gap.id,
+            framework: gap.framework,
+            article: gap.article,
+            priority: priority || "medium",
+            assignee: assignee || null,
+            status: "open",
+            link: gap.remediationTarget,
+          };
+        } else if (action === "create_incident") {
+          resultRef = {
+            type: "incident",
+            incidentId,
             gapId: gap.id,
             framework: gap.framework,
             article: gap.article,
             severity: gap.severity,
-            notes: notes || null,
+            status: "open",
+            link: "/incident-hub?tab=response",
+          };
+        } else {
+          resultRef = {
+            type: "navigation",
+            gapId: gap.id,
+            target: gap.remediationTarget,
+          };
+        }
+
+        try {
+          await db.insert(automationLogs).values({
+            ruleId: "blockchain-compliance-gap-remediation",
+            orgProfileId,
+            triggerEvent: `compliance_gap_remediation_${action}`,
+            triggerData: {
+              gapId: gap.id,
+              framework: gap.framework,
+              article: gap.article,
+              severity: gap.severity,
+              notes: notes || null,
+            },
+            actionTaken: action,
+            resultData: resultRef,
+            success: true,
+          });
+        } catch (logError) {
+          logger.warn("Failed to log remediation action to automation_logs", { logError });
+        }
+
+        apiSuccess(res, {
+          message: `Remediation ${action} created for gap ${gapId}`,
+          gap: {
+            id: gap.id,
+            framework: gap.framework,
+            article: gap.article,
+            severity: gap.severity,
           },
-          actionTaken: action,
-          resultData: resultRef,
-          success: true,
+          result: resultRef,
         });
-      } catch (logError) {
-        logger.warn("Failed to log remediation action to automation_logs", { logError });
+      } catch (error) {
+        logger.error("Failed to create remediation for compliance gap", { error });
+        apiError(res, 500, "Failed to create remediation for compliance gap");
       }
+    }),
+  );
 
-      apiSuccess(res, {
-        message: `Remediation ${action} created for gap ${gapId}`,
-        gap: {
-          id: gap.id,
-          framework: gap.framework,
-          article: gap.article,
-          severity: gap.severity,
-        },
-        result: resultRef,
-      });
-    } catch (error) {
-      logger.error("Failed to create remediation for compliance gap", { error });
-      apiError(res, 500, "Failed to create remediation for compliance gap");
-    }
-  }));
+  app.post(
+    "/api/incidents/from-onchain-alert",
+    isAuthenticated,
+    asyncHandler(async (req: Request, res: Response) => {
+      const orgProfileId = await getOrgId(req, res);
+      if (!orgProfileId) return;
+      try {
+        const alertSchema = z.object({
+          alertType: z.enum([
+            "suspicious_transaction",
+            "smart_contract_vulnerability",
+            "compliance_breach",
+            "network_anomaly",
+          ]),
+          chainNetwork: z.string().max(100).optional(),
+          severity: z.enum(["critical", "high", "medium", "low"]),
+          description: z.string().min(1).max(5000),
+          alertData: z.record(z.unknown()).optional(),
+        });
+        const parsed = alertSchema.safeParse(req.body);
+        if (!parsed.success) {
+          return apiError(
+            res,
+            400,
+            `Invalid request: ${parsed.error.errors.map((e) => e.message).join(", ")}`,
+          );
+        }
+        const { alertType, chainNetwork, severity, description, alertData } = parsed.data;
 
-  app.post("/api/incidents/from-onchain-alert", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const orgProfileId = await getOrgId(req, res);
-    if (!orgProfileId) return;
-    try {
-      const alertSchema = z.object({
-        alertType: z.enum(["suspicious_transaction", "smart_contract_vulnerability", "compliance_breach", "network_anomaly"]),
-        chainNetwork: z.string().max(100).optional(),
-        severity: z.enum(["critical", "high", "medium", "low"]),
-        description: z.string().min(1).max(5000),
-        alertData: z.record(z.unknown()).optional(),
-      });
-      const parsed = alertSchema.safeParse(req.body);
-      if (!parsed.success) {
-        return apiError(res, 400, `Invalid request: ${parsed.error.errors.map(e => e.message).join(", ")}`);
+        const result = await createIncidentFromBlockchainAlert(
+          orgProfileId,
+          alertType,
+          severity,
+          description,
+          chainNetwork,
+          alertData,
+        );
+
+        if (!result) {
+          return apiError(res, 500, "Failed to create incident record");
+        }
+
+        apiSuccess(res, {
+          incidentId: result.incidentId,
+          status: "detected",
+          link: "/incident-hub?tab=response",
+        });
+      } catch (error) {
+        logger.error("Failed to create incident from on-chain alert", { error });
+        apiError(res, 500, "Failed to create incident from on-chain alert");
       }
-      const { alertType, chainNetwork, severity, description, alertData } = parsed.data;
-
-      const result = await createIncidentFromBlockchainAlert(
-        orgProfileId,
-        alertType,
-        severity,
-        description,
-        chainNetwork,
-        alertData
-      );
-
-      if (!result) {
-        return apiError(res, 500, "Failed to create incident record");
-      }
-
-      apiSuccess(res, {
-        incidentId: result.incidentId,
-        status: "detected",
-        link: "/incident-hub?tab=response",
-      });
-    } catch (error) {
-      logger.error("Failed to create incident from on-chain alert", { error });
-      apiError(res, 500, "Failed to create incident from on-chain alert");
-    }
-  }));
+    }),
+  );
 }

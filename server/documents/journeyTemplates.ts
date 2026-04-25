@@ -23,7 +23,8 @@ export const journeyTemplates: JourneyTemplate[] = [
   {
     id: "exchange-journey",
     name: "Crypto Exchange Compliance Journey",
-    description: "Complete compliance path for cryptocurrency exchanges including KYC/AML, Travel Rule, and MiCA requirements",
+    description:
+      "Complete compliance path for cryptocurrency exchanges including KYC/AML, Travel Rule, and MiCA requirements",
     companyType: "exchange",
     estimatedTotalMinutes: 480,
     steps: [
@@ -36,7 +37,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 15,
         prerequisites: [],
         isOptional: false,
-        category: "foundation"
+        category: "foundation",
       },
       {
         stepId: "ex-2",
@@ -47,7 +48,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 30,
         prerequisites: ["ex-1"],
         isOptional: false,
-        category: "compliance"
+        category: "compliance",
       },
       {
         stepId: "ex-3",
@@ -58,7 +59,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 60,
         prerequisites: ["ex-1"],
         isOptional: false,
-        category: "compliance"
+        category: "compliance",
       },
       {
         stepId: "ex-4",
@@ -69,7 +70,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 45,
         prerequisites: ["ex-3"],
         isOptional: false,
-        category: "blockchain"
+        category: "blockchain",
       },
       {
         stepId: "ex-5",
@@ -80,7 +81,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 60,
         prerequisites: ["ex-2"],
         isOptional: false,
-        category: "blockchain"
+        category: "blockchain",
       },
       {
         stepId: "ex-6",
@@ -91,7 +92,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 30,
         prerequisites: ["ex-3"],
         isOptional: false,
-        category: "operations"
+        category: "operations",
       },
       {
         stepId: "ex-7",
@@ -102,7 +103,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 45,
         prerequisites: ["ex-2"],
         isOptional: false,
-        category: "compliance"
+        category: "compliance",
       },
       {
         stepId: "ex-8",
@@ -113,9 +114,9 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 60,
         prerequisites: ["ex-4", "ex-5", "ex-7"],
         isOptional: false,
-        category: "advanced"
-      }
-    ]
+        category: "advanced",
+      },
+    ],
   },
   {
     id: "defi-journey",
@@ -133,7 +134,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 15,
         prerequisites: [],
         isOptional: false,
-        category: "foundation"
+        category: "foundation",
       },
       {
         stepId: "df-2",
@@ -144,7 +145,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 45,
         prerequisites: ["df-1"],
         isOptional: false,
-        category: "blockchain"
+        category: "blockchain",
       },
       {
         stepId: "df-3",
@@ -155,7 +156,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 30,
         prerequisites: ["df-1"],
         isOptional: false,
-        category: "compliance"
+        category: "compliance",
       },
       {
         stepId: "df-4",
@@ -166,7 +167,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 30,
         prerequisites: ["df-1"],
         isOptional: true,
-        category: "blockchain"
+        category: "blockchain",
       },
       {
         stepId: "df-5",
@@ -177,7 +178,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 45,
         prerequisites: ["df-3"],
         isOptional: false,
-        category: "compliance"
+        category: "compliance",
       },
       {
         stepId: "df-6",
@@ -188,14 +189,15 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 60,
         prerequisites: ["df-2", "df-3"],
         isOptional: false,
-        category: "blockchain"
-      }
-    ]
+        category: "blockchain",
+      },
+    ],
   },
   {
     id: "dao-journey",
     name: "DAO Compliance Journey",
-    description: "Governance and regulatory compliance path for decentralized autonomous organizations",
+    description:
+      "Governance and regulatory compliance path for decentralized autonomous organizations",
     companyType: "dao",
     estimatedTotalMinutes: 240,
     steps: [
@@ -208,7 +210,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 20,
         prerequisites: [],
         isOptional: false,
-        category: "foundation"
+        category: "foundation",
       },
       {
         stepId: "da-2",
@@ -219,7 +221,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 30,
         prerequisites: ["da-1"],
         isOptional: false,
-        category: "blockchain"
+        category: "blockchain",
       },
       {
         stepId: "da-3",
@@ -230,7 +232,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 30,
         prerequisites: ["da-1"],
         isOptional: false,
-        category: "compliance"
+        category: "compliance",
       },
       {
         stepId: "da-4",
@@ -241,7 +243,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 45,
         prerequisites: ["da-2"],
         isOptional: false,
-        category: "blockchain"
+        category: "blockchain",
       },
       {
         stepId: "da-5",
@@ -252,9 +254,9 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 30,
         prerequisites: ["da-3"],
         isOptional: false,
-        category: "compliance"
-      }
-    ]
+        category: "compliance",
+      },
+    ],
   },
   {
     id: "general-journey",
@@ -272,7 +274,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 15,
         prerequisites: [],
         isOptional: false,
-        category: "foundation"
+        category: "foundation",
       },
       {
         stepId: "gn-2",
@@ -283,7 +285,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 30,
         prerequisites: ["gn-1"],
         isOptional: false,
-        category: "compliance"
+        category: "compliance",
       },
       {
         stepId: "gn-3",
@@ -294,7 +296,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 60,
         prerequisites: ["gn-1"],
         isOptional: false,
-        category: "compliance"
+        category: "compliance",
       },
       {
         stepId: "gn-4",
@@ -305,7 +307,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 45,
         prerequisites: ["gn-2"],
         isOptional: false,
-        category: "compliance"
+        category: "compliance",
       },
       {
         stepId: "gn-5",
@@ -316,7 +318,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 30,
         prerequisites: ["gn-3"],
         isOptional: false,
-        category: "operations"
+        category: "operations",
       },
       {
         stepId: "gn-6",
@@ -327,7 +329,7 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 45,
         prerequisites: ["gn-3"],
         isOptional: false,
-        category: "operations"
+        category: "operations",
       },
       {
         stepId: "gn-7",
@@ -338,25 +340,25 @@ export const journeyTemplates: JourneyTemplate[] = [
         estimatedMinutes: 45,
         prerequisites: ["gn-4", "gn-5"],
         isOptional: false,
-        category: "advanced"
-      }
-    ]
-  }
+        category: "advanced",
+      },
+    ],
+  },
 ];
 
 export function getJourneyTemplateForCompanyType(companyType: string): JourneyTemplate {
-  const template = journeyTemplates.find(t => t.companyType === companyType);
-  return template || journeyTemplates.find(t => t.companyType === "general")!;
+  const template = journeyTemplates.find((t) => t.companyType === companyType);
+  return template || journeyTemplates.find((t) => t.companyType === "general")!;
 }
 
 export function getJourneyStepPrerequisites(
   template: JourneyTemplate,
-  stepId: string
+  stepId: string,
 ): JourneyStep[] {
-  const step = template.steps.find(s => s.stepId === stepId);
+  const step = template.steps.find((s) => s.stepId === stepId);
   if (!step) return [];
-  
+
   return step.prerequisites
-    .map(prereqId => template.steps.find(s => s.stepId === prereqId))
+    .map((prereqId) => template.steps.find((s) => s.stepId === prereqId))
     .filter((s): s is JourneyStep => s !== undefined);
 }

@@ -1,6 +1,6 @@
 /**
  * AWS Config Service Client
- * 
+ *
  * Production-grade AWS Config integration for compliance monitoring
  * - Get compliance details by config rule
  * - Retrieve compliance summaries across rules and resource types
@@ -154,7 +154,9 @@ class AWSConfigService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.debug(`[AWSConfigService] Auto-initialized from environment variables (region: ${region})`);
+      logger.debug(
+        `[AWSConfigService] Auto-initialized from environment variables (region: ${region})`,
+      );
     } else {
       logger.info("[AWSConfigService] Waiting for configuration - missing AWS credentials");
     }
@@ -198,7 +200,7 @@ class AWSConfigService {
     resourceName: string | undefined,
     success: boolean,
     errorMessage?: string,
-    metadata: Record<string, unknown> = {}
+    metadata: Record<string, unknown> = {},
   ): void {
     const audit: ConfigOperationAudit = {
       id: nanoid(),
@@ -229,7 +231,8 @@ class AWSConfigService {
 
       const response = await this.configClient.send(command);
       const details = (response.EvaluationResults || []).map((result: any) => ({
-        evaluationResultIdentifier: result.EvaluationResultIdentifier?.EvaluationResultQualifier?.ConfigRuleName || "",
+        evaluationResultIdentifier:
+          result.EvaluationResultIdentifier?.EvaluationResultQualifier?.ConfigRuleName || "",
         compliance: {
           complianceType: (result.Compliance?.ComplianceType || "INSUFFICIENT_DATA") as
             | "COMPLIANT"
@@ -392,7 +395,7 @@ class AWSConfigService {
 
   async describeComplianceByResource(
     resourceType: string,
-    resourceId?: string
+    resourceId?: string,
   ): Promise<
     Array<{
       resourceType: string;
@@ -427,9 +430,15 @@ class AWSConfigService {
           : undefined,
       }));
 
-      this.logOperation("DescribeComplianceByResource", `${resourceType}/${resourceId || "all"}`, true, undefined, {
-        resourceCount: complianceByResource.length,
-      });
+      this.logOperation(
+        "DescribeComplianceByResource",
+        `${resourceType}/${resourceId || "all"}`,
+        true,
+        undefined,
+        {
+          resourceCount: complianceByResource.length,
+        },
+      );
 
       return complianceByResource;
     } catch (error: unknown) {
@@ -438,7 +447,7 @@ class AWSConfigService {
         "DescribeComplianceByResource",
         `${resourceType}/${resourceId || "all"}`,
         false,
-        errorMessage
+        errorMessage,
       );
       throw error;
     }
@@ -446,7 +455,7 @@ class AWSConfigService {
 
   async getResourceConfigHistory(
     resourceType: string,
-    resourceId: string
+    resourceId: string,
   ): Promise<ResourceConfigHistoryItem[]> {
     if (!this.configClient) throw new Error("AWS Config not initialized");
 
@@ -480,14 +489,25 @@ class AWSConfigService {
         },
       }));
 
-      this.logOperation("GetResourceConfigHistory", `${resourceType}/${resourceId}`, true, undefined, {
-        historyCount: history.length,
-      });
+      this.logOperation(
+        "GetResourceConfigHistory",
+        `${resourceType}/${resourceId}`,
+        true,
+        undefined,
+        {
+          historyCount: history.length,
+        },
+      );
 
       return history;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      this.logOperation("GetResourceConfigHistory", `${resourceType}/${resourceId}`, false, errorMessage);
+      this.logOperation(
+        "GetResourceConfigHistory",
+        `${resourceType}/${resourceId}`,
+        false,
+        errorMessage,
+      );
       throw error;
     }
   }
@@ -538,7 +558,8 @@ class AWSConfigService {
         nonCompliantResources += nonCompliant;
       });
 
-      const compliancePercentage = totalResources > 0 ? (compliantResources / totalResources) * 100 : 0;
+      const compliancePercentage =
+        totalResources > 0 ? (compliantResources / totalResources) * 100 : 0;
 
       const score: AggregateComplianceScore = {
         totalResources,

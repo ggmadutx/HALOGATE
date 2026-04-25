@@ -38,7 +38,9 @@ export function HubSpoke() {
         </nav>
         <div className="p-3 border-t border-white/5">
           <div className="flex items-center gap-2 px-2 py-1.5">
-            <div className="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center text-xs font-bold text-emerald-400">A</div>
+            <div className="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center text-xs font-bold text-emerald-400">
+              A
+            </div>
             <div className="text-xs text-slate-400">Acme Corp</div>
           </div>
         </div>
@@ -51,7 +53,9 @@ export function HubSpoke() {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-xl font-semibold text-slate-100">Acme Corp</h1>
-              <p className="text-sm text-slate-500 mt-0.5">Virtual Asset Service Provider · EU-Africa-US mesh</p>
+              <p className="text-sm text-slate-500 mt-0.5">
+                Virtual Asset Service Provider · EU-Africa-US mesh
+              </p>
             </div>
             {/* Health score ring — prominent */}
             <div className="flex items-center gap-6">
@@ -63,8 +67,26 @@ export function HubSpoke() {
               <div className="w-16 h-16 rounded-full border-4 border-emerald-500/30 flex items-center justify-center relative">
                 <div className="text-lg font-bold text-emerald-400">84</div>
                 <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 64 64">
-                  <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" strokeWidth="4" className="text-white/5" />
-                  <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" strokeWidth="4" strokeDasharray={`${0.84 * 175.9} 175.9`} className="text-emerald-500" strokeLinecap="round" />
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="28"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                    className="text-white/5"
+                  />
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="28"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                    strokeDasharray={`${0.84 * 175.9} 175.9`}
+                    className="text-emerald-500"
+                    strokeLinecap="round"
+                  />
                 </svg>
               </div>
               <div className="flex flex-col gap-1">
@@ -116,13 +138,19 @@ export function HubSpoke() {
                 <span className="text-2xl flex-shrink-0">🦁</span>
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className="text-sm font-semibold text-violet-300">Griot · Morning Brief</span>
+                    <span className="text-sm font-semibold text-violet-300">
+                      Griot · Morning Brief
+                    </span>
                     <span className="text-xs text-slate-600">Apr 9, 2026</span>
                   </div>
                   <p className="text-sm text-slate-300 leading-relaxed">
-                    Your MICA deadline is in 47 days. Three evidence items need attention before the audit window opens July 1. EU-Africa corridor is healthy at 96%. US-EU showing degradation — Travel Rule update may be the cause.
+                    Your MICA deadline is in 47 days. Three evidence items need attention before the
+                    audit window opens July 1. EU-Africa corridor is healthy at 96%. US-EU showing
+                    degradation — Travel Rule update may be the cause.
                   </p>
-                  <button className="mt-2 text-xs text-violet-400 hover:text-violet-300">Ask Griot a question →</button>
+                  <button className="mt-2 text-xs text-violet-400 hover:text-violet-300">
+                    Ask Griot a question →
+                  </button>
                 </div>
               </div>
 
@@ -132,7 +160,9 @@ export function HubSpoke() {
                 <div className="bg-white/[0.02] border border-white/5 rounded-xl">
                   <div className="px-4 py-3 border-b border-white/5 flex items-center justify-between">
                     <span className="text-sm font-semibold text-slate-200">Actions Needed</span>
-                    <span className="text-xs text-rose-400 bg-rose-400/10 px-2 py-0.5 rounded-full">5 due</span>
+                    <span className="text-xs text-rose-400 bg-rose-400/10 px-2 py-0.5 rounded-full">
+                      5 due
+                    </span>
                   </div>
                   <div className="p-4 space-y-2.5">
                     {[
@@ -142,10 +172,14 @@ export function HubSpoke() {
                       { label: "Travel Rule attestation (US-EU)", due: "12 days", urgent: false },
                     ].map(({ label, due, urgent }) => (
                       <div key={label} className="flex items-center gap-3">
-                        <div className={`w-4 h-4 rounded border flex-shrink-0 ${urgent ? "border-rose-500/50 bg-rose-500/10" : "border-white/20"}`} />
+                        <div
+                          className={`w-4 h-4 rounded border flex-shrink-0 ${urgent ? "border-rose-500/50 bg-rose-500/10" : "border-white/20"}`}
+                        />
                         <div className="flex-1">
                           <div className="text-xs text-slate-300">{label}</div>
-                          <div className={`text-xs ${urgent ? "text-rose-400" : "text-slate-600"}`}>Due in {due}</div>
+                          <div className={`text-xs ${urgent ? "text-rose-400" : "text-slate-600"}`}>
+                            Due in {due}
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -167,10 +201,17 @@ export function HubSpoke() {
                       <div key={name}>
                         <div className="flex justify-between mb-1.5">
                           <span className="text-xs text-slate-300">{name}</span>
-                          <span className={`text-xs ${status === "Healthy" ? "text-emerald-400" : status === "Degraded" ? "text-amber-400" : "text-slate-600"}`}>{status} {pct > 0 ? `· ${pct}%` : ""}</span>
+                          <span
+                            className={`text-xs ${status === "Healthy" ? "text-emerald-400" : status === "Degraded" ? "text-amber-400" : "text-slate-600"}`}
+                          >
+                            {status} {pct > 0 ? `· ${pct}%` : ""}
+                          </span>
                         </div>
                         <div className="h-1.5 bg-white/5 rounded-full">
-                          <div className={`h-full ${color} rounded-full`} style={{ width: `${pct}%` }} />
+                          <div
+                            className={`h-full ${color} rounded-full`}
+                            style={{ width: `${pct}%` }}
+                          />
                         </div>
                       </div>
                     ))}
@@ -181,12 +222,35 @@ export function HubSpoke() {
               {/* Metrics row */}
               <div className="grid grid-cols-4 gap-3">
                 {[
-                  { label: "Compliance Score", value: "84%", color: "text-emerald-400", sub: "Target: 90%" },
-                  { label: "Open Risks", value: "12", color: "text-amber-400", sub: "3 high priority" },
-                  { label: "Evidence Gaps", value: "7", color: "text-rose-400", sub: "Pre-audit: 47d" },
-                  { label: "Controls Passing", value: "94%", color: "text-violet-400", sub: "SOC 2 TSC" },
+                  {
+                    label: "Compliance Score",
+                    value: "84%",
+                    color: "text-emerald-400",
+                    sub: "Target: 90%",
+                  },
+                  {
+                    label: "Open Risks",
+                    value: "12",
+                    color: "text-amber-400",
+                    sub: "3 high priority",
+                  },
+                  {
+                    label: "Evidence Gaps",
+                    value: "7",
+                    color: "text-rose-400",
+                    sub: "Pre-audit: 47d",
+                  },
+                  {
+                    label: "Controls Passing",
+                    value: "94%",
+                    color: "text-violet-400",
+                    sub: "SOC 2 TSC",
+                  },
                 ].map(({ label, value, color, sub }) => (
-                  <div key={label} className="bg-white/[0.02] border border-white/5 rounded-xl px-4 py-3">
+                  <div
+                    key={label}
+                    className="bg-white/[0.02] border border-white/5 rounded-xl px-4 py-3"
+                  >
                     <div className="text-xs text-slate-500 mb-1">{label}</div>
                     <div className={`text-2xl font-bold ${color}`}>{value}</div>
                     <div className="text-xs text-slate-600 mt-0.5">{sub}</div>

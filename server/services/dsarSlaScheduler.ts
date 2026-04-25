@@ -15,49 +15,47 @@
  * - Regulatory enforcement actions
  */
 
-import { DsarSlaMonitorService } from './dsarSlaMonitorService';
-import { logger } from '../logger';
-import { registerScheduledJob, unifiedJobScheduler } from './unifiedJobScheduler';
+import { DsarSlaMonitorService } from "./dsarSlaMonitorService";
+import { logger } from "../logger";
+import { registerScheduledJob, unifiedJobScheduler } from "./unifiedJobScheduler";
 
-const DSAR_SLA_CHECK_SCHEDULE = process.env.DSAR_SLA_CHECK_SCHEDULE || '0 9 * * *';
-const DSAR_SLA_MONITORING_ENABLED = process.env.DSAR_SLA_MONITORING_ENABLED !== 'false';
-const DSAR_REPORT_SCHEDULE = process.env.DSAR_SLA_REPORT_SCHEDULE || '0 10 * * 1';
+const DSAR_SLA_CHECK_SCHEDULE = process.env.DSAR_SLA_CHECK_SCHEDULE || "0 9 * * *";
+const DSAR_SLA_MONITORING_ENABLED = process.env.DSAR_SLA_MONITORING_ENABLED !== "false";
+const DSAR_REPORT_SCHEDULE = process.env.DSAR_SLA_REPORT_SCHEDULE || "0 10 * * 1";
 
 export async function checkDsarSlaCompliance(): Promise<void> {
-  logger.info('[DSAR SLA] Running scheduled SLA check...');
+  logger.info("[DSAR SLA] Running scheduled SLA check...");
   try {
     const result = await DsarSlaMonitorService.checkSlaCompliance();
 
     const { summary } = result;
     if (summary.overdue > 0) {
       logger.error(
-        `[DSAR SLA] CRITICAL: ${summary.overdue} DSAR(s) past deadline - immediate action required`
+        `[DSAR SLA] CRITICAL: ${summary.overdue} DSAR(s) past deadline - immediate action required`,
       );
     }
 
     if (summary.atRisk > 0) {
-      logger.warn(
-        `[DSAR SLA] ${summary.atRisk} DSAR(s) approaching deadline`
-      );
+      logger.warn(`[DSAR SLA] ${summary.atRisk} DSAR(s) approaching deadline`);
     }
 
     if (summary.total === 0) {
-      logger.info('[DSAR SLA] No active DSARs with deadlines');
+      logger.info("[DSAR SLA] No active DSARs with deadlines");
     } else if (summary.overdue === 0 && summary.atRisk === 0) {
       logger.info(`[DSAR SLA] All ${summary.total} active DSAR(s) are on track`);
     }
   } catch (error) {
-    logger.error('[DSAR SLA] Scheduled SLA check failed:', error);
+    logger.error("[DSAR SLA] Scheduled SLA check failed:", error);
     throw error;
   }
 }
 
 export async function generateDsarSlaReport(): Promise<void> {
-  logger.info('[DSAR SLA] Generating weekly compliance report...');
+  logger.info("[DSAR SLA] Generating weekly compliance report...");
   try {
     const report = await DsarSlaMonitorService.generateComplianceReport();
 
-    logger.info('[DSAR SLA] Weekly compliance report:', {
+    logger.info("[DSAR SLA] Weekly compliance report:", {
       timestamp: report.timestamp,
       summary: report.summary,
     });
@@ -72,7 +70,7 @@ export async function generateDsarSlaReport(): Promise<void> {
       });
     }
   } catch (error) {
-    logger.error('[DSAR SLA] Weekly report generation failed:', error);
+    logger.error("[DSAR SLA] Weekly report generation failed:", error);
     throw error;
   }
 }
@@ -83,47 +81,47 @@ export class DsarSlaScheduler {
 
   static start(): void {
     if (!DSAR_SLA_MONITORING_ENABLED) {
-      logger.info('DSAR SLA monitoring disabled (DSAR_SLA_MONITORING_ENABLED=false)');
+      logger.info("DSAR SLA monitoring disabled (DSAR_SLA_MONITORING_ENABLED=false)");
       return;
     }
 
-    logger.info('Registering DSAR SLA monitoring jobs with unified scheduler...');
+    logger.info("Registering DSAR SLA monitoring jobs with unified scheduler...");
 
     this.slaCheckJobId = registerScheduledJob(
-      'dsar-sla-check',
+      "dsar-sla-check",
       DSAR_SLA_CHECK_SCHEDULE,
       checkDsarSlaCompliance,
       {
-        id: 'dsar-sla-check',
-        description: 'Check DSAR response deadline compliance (GDPR Article 15)',
-        priority: 'high',
-        category: 'compliance',
+        id: "dsar-sla-check",
+        description: "Check DSAR response deadline compliance (GDPR Article 15)",
+        priority: "high",
+        category: "compliance",
         timeoutMs: 120000,
         retryOnFailure: true,
         maxRetries: 2,
-      }
+      },
     );
 
     this.reportJobId = registerScheduledJob(
-      'dsar-sla-weekly-report',
+      "dsar-sla-weekly-report",
       DSAR_REPORT_SCHEDULE,
       generateDsarSlaReport,
       {
-        id: 'dsar-sla-weekly-report',
-        description: 'Generate weekly DSAR SLA compliance report',
-        priority: 'medium',
-        category: 'compliance',
+        id: "dsar-sla-weekly-report",
+        description: "Generate weekly DSAR SLA compliance report",
+        priority: "medium",
+        category: "compliance",
         timeoutMs: 180000,
-      }
+      },
     );
 
-    logger.info('DSAR SLA monitoring jobs registered:');
+    logger.info("DSAR SLA monitoring jobs registered:");
     logger.info(`  - Daily checks: ${DSAR_SLA_CHECK_SCHEDULE} (9:00 AM daily)`);
     logger.info(`  - Weekly report: ${DSAR_REPORT_SCHEDULE} (10:00 AM Monday)`);
   }
 
   static stop(): void {
-    logger.info('Stopping DSAR SLA monitoring scheduler...');
+    logger.info("Stopping DSAR SLA monitoring scheduler...");
 
     if (this.slaCheckJobId) {
       unifiedJobScheduler.disableJob(this.slaCheckJobId);
@@ -135,7 +133,7 @@ export class DsarSlaScheduler {
       this.reportJobId = null;
     }
 
-    logger.info('DSAR SLA monitoring scheduler stopped');
+    logger.info("DSAR SLA monitoring scheduler stopped");
   }
 
   static getStatus(): {
@@ -166,12 +164,12 @@ export class DsarSlaScheduler {
   }
 
   static async runImmediateCheck(): Promise<void> {
-    logger.info('[DSAR SLA] Running immediate SLA check...');
+    logger.info("[DSAR SLA] Running immediate SLA check...");
     await checkDsarSlaCompliance();
   }
 
   static async runImmediateReport(): Promise<void> {
-    logger.info('[DSAR SLA] Generating immediate compliance report...');
+    logger.info("[DSAR SLA] Generating immediate compliance report...");
     await generateDsarSlaReport();
   }
 }

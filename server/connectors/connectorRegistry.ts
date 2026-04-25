@@ -1,6 +1,6 @@
 /**
  * Connector Registry - Lazy loading and connection pooling for integration connectors
- * 
+ *
  * Provides:
  * - Lazy initialization of connectors (deferred until first use)
  * - Connection pooling with TTL-based expiration
@@ -20,7 +20,7 @@ export interface ConnectorMetadata {
   id: string;
   name: string;
   category: string;
-  warmupCost: 'low' | 'medium' | 'high';
+  warmupCost: "low" | "medium" | "high";
   healthProbeInterval: number;
   maxPoolSize: number;
   ttlMs: number;
@@ -30,7 +30,7 @@ export interface ConnectorInstance {
   connector: any;
   createdAt: Date;
   lastUsed: Date;
-  healthStatus: 'healthy' | 'unhealthy' | 'unknown';
+  healthStatus: "healthy" | "unhealthy" | "unknown";
 }
 
 export interface PoolStats {
@@ -42,7 +42,7 @@ export interface PoolStats {
 }
 
 const DEFAULT_METADATA: Partial<ConnectorMetadata> = {
-  warmupCost: 'low',
+  warmupCost: "low",
   healthProbeInterval: 60000,
   maxPoolSize: 5,
   ttlMs: 300000,
@@ -56,20 +56,26 @@ class ConnectorRegistry {
   private cleanupInterval: NodeJS.Timeout | null = null;
   private initialized: boolean = false;
 
-  register(metadata: Partial<ConnectorMetadata> & { id: string; name: string; category: string }): void {
+  register(
+    metadata: Partial<ConnectorMetadata> & { id: string; name: string; category: string },
+  ): void {
     const fullMetadata: ConnectorMetadata = {
       ...DEFAULT_METADATA,
       ...metadata,
     } as ConnectorMetadata;
-    
+
     this.registry.set(metadata.id, fullMetadata);
   }
 
-  registerBatch(connectors: Array<Partial<ConnectorMetadata> & { id: string; name: string; category: string }>): void {
+  registerBatch(
+    connectors: Array<Partial<ConnectorMetadata> & { id: string; name: string; category: string }>,
+  ): void {
     for (const connector of connectors) {
       this.register(connector);
     }
-    logger.info(`[ConnectorRegistry] Registered ${connectors.length} connectors (lazy initialization)`);
+    logger.info(
+      `[ConnectorRegistry] Registered ${connectors.length} connectors (lazy initialization)`,
+    );
   }
 
   isRegistered(connectorId: string): boolean {
@@ -86,20 +92,20 @@ class ConnectorRegistry {
 
   private ensureCircuitBreaker(connectorId: string): string {
     const breakerId = `connector_${connectorId}`;
-    
+
     if (!this.circuitBreakers.has(connectorId)) {
       const metadata = this.registry.get(connectorId);
       const name = metadata?.name || connectorId;
-      
+
       createCircuitBreaker(breakerId, `Connector: ${name}`, {
         threshold: 5,
         resetTimeout: 30000,
       });
-      
+
       this.circuitBreakers.set(connectorId, true);
       logger.info(`[ConnectorRegistry] Lazy-created circuit breaker for ${name}`);
     }
-    
+
     return breakerId;
   }
 
@@ -132,8 +138,9 @@ class ConnectorRegistry {
 
     const now = new Date();
     const availableInstance = instances.find(
-      (inst) => inst.healthStatus !== 'unhealthy' && 
-                (now.getTime() - inst.createdAt.getTime()) < metadata.ttlMs
+      (inst) =>
+        inst.healthStatus !== "unhealthy" &&
+        now.getTime() - inst.createdAt.getTime() < metadata.ttlMs,
     );
 
     if (availableInstance) {
@@ -142,8 +149,10 @@ class ConnectorRegistry {
     }
 
     if (instances.length >= metadata.maxPoolSize) {
-      const oldestIndex = instances.reduce((minIdx, inst, idx, arr) => 
-        inst.lastUsed < arr[minIdx].lastUsed ? idx : minIdx, 0);
+      const oldestIndex = instances.reduce(
+        (minIdx, inst, idx, arr) => (inst.lastUsed < arr[minIdx].lastUsed ? idx : minIdx),
+        0,
+      );
       instances.splice(oldestIndex, 1);
     }
 
@@ -151,7 +160,7 @@ class ConnectorRegistry {
       connector: { id: connectorId, name: metadata.name, category: metadata.category },
       createdAt: now,
       lastUsed: now,
-      healthStatus: 'unknown',
+      healthStatus: "unknown",
     };
 
     instances.push(newInstance);
@@ -168,7 +177,11 @@ class ConnectorRegistry {
     }
   }
 
-  markInstanceHealth(connectorId: string, instance: ConnectorInstance, status: 'healthy' | 'unhealthy' | 'unknown'): void {
+  markInstanceHealth(
+    connectorId: string,
+    instance: ConnectorInstance,
+    status: "healthy" | "unhealthy" | "unknown",
+  ): void {
     instance.healthStatus = status;
   }
 
@@ -236,19 +249,19 @@ class ConnectorRegistry {
     if (this.cleanupInterval) {
       clearInterval(this.cleanupInterval);
       this.cleanupInterval = null;
-      logger.info('[ConnectorRegistry] Auto-cleanup stopped');
+      logger.info("[ConnectorRegistry] Auto-cleanup stopped");
     }
   }
 
   initialize(): void {
     if (this.initialized) {
-      logger.info('[ConnectorRegistry] Already initialized');
+      logger.info("[ConnectorRegistry] Already initialized");
       return;
     }
 
     this.startAutoCleanup();
     this.initialized = true;
-    logger.info('[ConnectorRegistry] Initialized with lazy loading enabled');
+    logger.info("[ConnectorRegistry] Initialized with lazy loading enabled");
   }
 
   isInitialized(): boolean {

@@ -31,9 +31,13 @@ async function main() {
   const accountInfo = await awsSESService.getAccountInfo();
   if (accountInfo) {
     logger.info("Account Status:");
-    logger.info(`  - Production Access: ${accountInfo.productionAccessEnabled ? "✅ Yes" : "❌ No (Sandbox Mode)"}`);
+    logger.info(
+      `  - Production Access: ${accountInfo.productionAccessEnabled ? "✅ Yes" : "❌ No (Sandbox Mode)"}`,
+    );
     logger.info(`  - Sending Enabled: ${accountInfo.sendingEnabled ? "✅ Yes" : "❌ No"}`);
-    logger.info(`  - Daily Send Quota: ${accountInfo.sendQuota.sentLast24Hours}/${accountInfo.sendQuota.max24HourSend}`);
+    logger.info(
+      `  - Daily Send Quota: ${accountInfo.sendQuota.sentLast24Hours}/${accountInfo.sendQuota.max24HourSend}`,
+    );
     logger.info(`  - Send Rate: ${accountInfo.sendQuota.maxSendRate}/sec\n`);
 
     if (!accountInfo.productionAccessEnabled) {
@@ -54,7 +58,9 @@ async function main() {
     });
     logger.info("");
   } else {
-    logger.info(`⚠️  Registered ${result.registered.length} templates with ${result.errors.length} errors:\n`);
+    logger.info(
+      `⚠️  Registered ${result.registered.length} templates with ${result.errors.length} errors:\n`,
+    );
 
     if (result.registered.length > 0) {
       logger.info("✅ Successful:");

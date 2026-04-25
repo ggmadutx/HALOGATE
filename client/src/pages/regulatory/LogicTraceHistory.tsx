@@ -1,21 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
-import { 
-  Activity, 
-  ArrowRight, 
-  Brain, 
-  Clock, 
+import {
+  Activity,
+  ArrowRight,
+  Brain,
+  Clock,
   Search,
   Filter,
   FileText,
-  ShieldCheck
+  ShieldCheck,
 } from "lucide-react";
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -35,7 +35,7 @@ interface LogicTrace {
 
 export default function LogicTraceHistory() {
   const { data: traces, isLoading } = useQuery<LogicTrace[]>({
-    queryKey: ["/api/compliance/logic-traces"]
+    queryKey: ["/api/compliance/logic-traces"],
   });
 
   if (isLoading) {
@@ -52,10 +52,15 @@ export default function LogicTraceHistory() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-3xl font-bold tracking-tight">Institutional Logic Traces</h1>
-          <p className="text-muted-foreground">Immutable audit trail of all AI-driven reasoning and autonomous actions.</p>
+          <p className="text-muted-foreground">
+            Immutable audit trail of all AI-driven reasoning and autonomous actions.
+          </p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant="secondary" className="px-3 py-1 bg-green-500/10 text-green-700 dark:text-green-400 border-0">
+          <Badge
+            variant="secondary"
+            className="px-3 py-1 bg-green-500/10 text-green-700 dark:text-green-400 border-0"
+          >
             <ShieldCheck className="h-3 w-3 mr-1" /> FORENSIC_LOGGING: ON
           </Badge>
         </div>
@@ -99,33 +104,44 @@ export default function LogicTraceHistory() {
                     <TableCell className="text-xs font-medium">
                       <div className="flex flex-col">
                         <span>{format(new Date(trace.createdAt), "MMM d, yyyy")}</span>
-                        <span className="text-muted-foreground font-normal">{format(new Date(trace.createdAt), "HH:mm:ss")}</span>
+                        <span className="text-muted-foreground font-normal">
+                          {format(new Date(trace.createdAt), "HH:mm:ss")}
+                        </span>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="text-[10px] bg-primary/5 border-primary/10 lowercase">
+                      <Badge
+                        variant="outline"
+                        className="text-[10px] bg-primary/5 border-primary/10 lowercase"
+                      >
                         {trace.event || trace.action}
                       </Badge>
                     </TableCell>
                     <TableCell className="max-w-xs xl:max-w-sm">
                       <p className="text-xs text-muted-foreground line-clamp-2 italic">
-                        {trace.details?.summary || trace.details?.reasoningChain || "Processing organizational impact..."}
+                        {trace.details?.summary ||
+                          trace.details?.reasoningChain ||
+                          "Processing organizational impact..."}
                       </p>
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
                         {trace.details?.driftScore && (
-                          <div className={`h-2 w-2 rounded-full ${parseFloat(trace.details.driftScore) > 0.7 ? 'bg-red-500' : 'bg-yellow-500'}`} />
+                          <div
+                            className={`h-2 w-2 rounded-full ${parseFloat(trace.details.driftScore) > 0.7 ? "bg-red-500" : "bg-yellow-500"}`}
+                          />
                         )}
                         <span className="text-xs font-semibold truncate max-w-[150px]">
-                          {trace.details?.griotAdvice?.substring(0, 50) || "No automated advice recorded"}
+                          {trace.details?.griotAdvice?.substring(0, 50) ||
+                            "No automated advice recorded"}
                         </span>
                       </div>
                     </TableCell>
                     <TableCell className="text-right">
                       <Link href={`/regulatory/logic-trace/${trace.id}`}>
                         <Button variant="ghost" size="sm" className="h-8 group">
-                          Explore <ArrowRight className="h-3 w-3 ml-2 group-hover:translate-x-1 transition-transform" />
+                          Explore{" "}
+                          <ArrowRight className="h-3 w-3 ml-2 group-hover:translate-x-1 transition-transform" />
                         </Button>
                       </Link>
                     </TableCell>
@@ -145,7 +161,7 @@ export default function LogicTraceHistory() {
           </Table>
         </CardContent>
       </Card>
-      
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="p-6 rounded-2xl bg-primary/5 border border-primary/10 space-y-3">
           <div className="flex items-center gap-2 text-primary">
@@ -153,7 +169,8 @@ export default function LogicTraceHistory() {
             <h3 className="font-bold">Immutable Verification</h3>
           </div>
           <p className="text-sm text-muted-foreground">
-            Every logic trace displayed here is cryptographically hashed and anchored to the sovereign mesh. Once committed, the reasoning path cannot be altered or deleted.
+            Every logic trace displayed here is cryptographically hashed and anchored to the
+            sovereign mesh. Once committed, the reasoning path cannot be altered or deleted.
           </p>
         </div>
         <div className="p-6 rounded-2xl bg-orange-500/5 border border-orange-500/10 space-y-3">
@@ -162,9 +179,14 @@ export default function LogicTraceHistory() {
             <h3 className="font-bold">Audit Export</h3>
           </div>
           <p className="text-sm text-muted-foreground">
-            Looking to present these reasonings to a regulator? Export the entire reasoning chain including SETA analysis and forensic proofs.
+            Looking to present these reasonings to a regulator? Export the entire reasoning chain
+            including SETA analysis and forensic proofs.
           </p>
-          <Button variant="outline" className="w-full h-8 text-xs border-orange-500/20 hover:bg-orange-500/10" disabled>
+          <Button
+            variant="outline"
+            className="w-full h-8 text-xs border-orange-500/20 hover:bg-orange-500/10"
+            disabled
+          >
             EXPORT REASONING CHAIN (.PDF)
           </Button>
         </div>

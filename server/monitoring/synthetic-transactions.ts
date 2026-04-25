@@ -10,7 +10,13 @@
  */
 
 import { db } from "../db";
-import { users, policies, complianceControls, auditLogs, syntheticMonitoringResults } from "../../shared/schema";
+import {
+  users,
+  policies,
+  complianceControls,
+  auditLogs,
+  syntheticMonitoringResults,
+} from "../../shared/schema";
 import { eq, sql, count, lt, desc, and } from "drizzle-orm";
 import { sendSlackNotification } from "../utils/notifications";
 import { logger } from "../logger";
@@ -37,7 +43,14 @@ export class SyntheticTransactionMonitor {
   private intervalId: NodeJS.Timeout | null = null;
   private persistenceHealthy: boolean = true;
   private lastPersistenceError: string | null = null;
-  private lastRunSummary: { totalTransactions: number; successfulTransactions: number; failedTransactions: number; avgDuration: number; lastCheck: Date | null; status: string } | null = null;
+  private lastRunSummary: {
+    totalTransactions: number;
+    successfulTransactions: number;
+    failedTransactions: number;
+    avgDuration: number;
+    lastCheck: Date | null;
+    status: string;
+  } | null = null;
 
   constructor() {
     this.registerDefaultTransactions();
@@ -59,7 +72,7 @@ export class SyntheticTransactionMonitor {
         if (duration > 2000) {
           throw new Error(`Authentication took ${duration}ms, exceeds 2000ms threshold`);
         }
-      }
+      },
     });
 
     this.register({
@@ -69,12 +82,15 @@ export class SyntheticTransactionMonitor {
       criticalPath: true,
       execute: async () => {
         const startTime = Date.now();
-        const result = await db.select({ count: count() }).from(policies).where(eq(policies.status, 'published'));
+        const result = await db
+          .select({ count: count() })
+          .from(policies)
+          .where(eq(policies.status, "published"));
         const duration = Date.now() - startTime;
         if (duration > 2000) {
           throw new Error(`Policy retrieval took ${duration}ms, exceeds 2000ms threshold`);
         }
-      }
+      },
     });
 
     this.register({
@@ -87,14 +103,14 @@ export class SyntheticTransactionMonitor {
         const queries = [
           db.select({ count: count() }).from(policies),
           db.select({ count: count() }).from(complianceControls),
-          db.select().from(auditLogs).limit(100)
+          db.select().from(auditLogs).limit(100),
         ];
         await Promise.all(queries);
         const duration = Date.now() - startTime;
         if (duration > 3000) {
           throw new Error(`Dashboard load took ${duration}ms, exceeds 3000ms threshold`);
         }
-      }
+      },
     });
 
     this.register({
@@ -109,7 +125,7 @@ export class SyntheticTransactionMonitor {
         if (duration > 1000) {
           throw new Error(`Database health check took ${duration}ms, exceeds 1000ms threshold`);
         }
-      }
+      },
     });
   }
 
@@ -117,7 +133,9 @@ export class SyntheticTransactionMonitor {
     this.transactions.push(config);
   }
 
-  async executeTransaction(config: SyntheticTransactionConfig): Promise<SyntheticTransactionResult> {
+  async executeTransaction(
+    config: SyntheticTransactionConfig,
+  ): Promise<SyntheticTransactionResult> {
     const startTime = Date.now();
     const result: SyntheticTransactionResult = {
       transactionType: config.name,
@@ -171,7 +189,10 @@ export class SyntheticTransactionMonitor {
     }
   }
 
-  private async triggerP1Alert(config: SyntheticTransactionConfig, result: SyntheticTransactionResult) {
+  private async triggerP1Alert(
+    config: SyntheticTransactionConfig,
+    result: SyntheticTransactionResult,
+  ) {
     const message = `P1 ALERT: Synthetic Transaction Failure
 
 Transaction: ${config.name}
@@ -190,7 +211,7 @@ This is a critical path transaction. Immediate investigation required.`;
         await sendSlackNotification({
           channel: "#critical-alerts",
           text: message,
-          severity: "critical"
+          severity: "critical",
         });
       } catch (err) {
         logger.error("Failed to send Slack notification:", err);
@@ -206,14 +227,11 @@ This is a critical path transaction. Immediate investigation required.`;
       results.push(result);
     }
 
-    const successCount = results.filter(r => r.success).length;
+    const successCount = results.filter((r) => r.success).length;
     const failCount = results.length - successCount;
-    const avgDuration = results.length > 0
-      ? results.reduce((sum, r) => sum + r.durationMs, 0) / results.length
-      : 0;
-    const successRate = results.length > 0
-      ? (successCount / results.length) * 100
-      : 100;
+    const avgDuration =
+      results.length > 0 ? results.reduce((sum, r) => sum + r.durationMs, 0) / results.length : 0;
+    const successRate = results.length > 0 ? (successCount / results.length) * 100 : 100;
 
     this.lastRunSummary = {
       totalTransactions: results.length,
@@ -235,7 +253,7 @@ This is a critical path transaction. Immediate investigation required.`;
 
     logger.info(`[SyntheticMonitor] Starting (interval: ${intervalSeconds}s, storage: database)`);
 
-    this.executeAll().catch(err => {
+    this.executeAll().catch((err) => {
       logger.error("[SyntheticMonitor] Error executing synthetic transactions:", err);
     });
 
@@ -264,7 +282,7 @@ This is a critical path transaction. Immediate investigation required.`;
         .orderBy(desc(syntheticMonitoringResults.executedAt))
         .limit(limit);
 
-      return rows.map(row => ({
+      return rows.map((row) => ({
         transactionType: row.transactionType,
         success: row.success,
         durationMs: row.durationMs,
@@ -284,7 +302,11 @@ This is a critical path transaction. Immediate investigation required.`;
     if (this.lastRunSummary) {
       return {
         ...this.lastRunSummary,
-        successRate: ((this.lastRunSummary.successfulTransactions / Math.max(this.lastRunSummary.totalTransactions, 1)) * 100).toFixed(2),
+        successRate: (
+          (this.lastRunSummary.successfulTransactions /
+            Math.max(this.lastRunSummary.totalTransactions, 1)) *
+          100
+        ).toFixed(2),
         avgDuration: this.lastRunSummary.avgDuration.toFixed(0),
         storage: "database",
         persistenceStatus,
@@ -294,14 +316,14 @@ This is a critical path transaction. Immediate investigation required.`;
 
     const results = await this.getResults(20);
     const totalTransactions = results.length;
-    const successfulTransactions = results.filter(r => r.success).length;
+    const successfulTransactions = results.filter((r) => r.success).length;
     const failedTransactions = totalTransactions - successfulTransactions;
-    const successRate = totalTransactions > 0
-      ? (successfulTransactions / totalTransactions) * 100
-      : 100;
-    const avgDuration = totalTransactions > 0
-      ? results.reduce((sum, r) => sum + r.durationMs, 0) / totalTransactions
-      : 0;
+    const successRate =
+      totalTransactions > 0 ? (successfulTransactions / totalTransactions) * 100 : 100;
+    const avgDuration =
+      totalTransactions > 0
+        ? results.reduce((sum, r) => sum + r.durationMs, 0) / totalTransactions
+        : 0;
 
     return {
       totalTransactions,
@@ -321,11 +343,13 @@ This is a critical path transaction. Immediate investigation required.`;
     const cutoff = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000);
     try {
       const result = await db.execute(
-        sql`DELETE FROM synthetic_monitoring_results WHERE executed_at < ${cutoff}`
+        sql`DELETE FROM synthetic_monitoring_results WHERE executed_at < ${cutoff}`,
       );
       const deletedCount = (result as any)?.rowCount || 0;
       if (deletedCount > 0) {
-        logger.info(`[SyntheticMonitor] Cleaned up ${deletedCount} results older than ${retentionDays} days`);
+        logger.info(
+          `[SyntheticMonitor] Cleaned up ${deletedCount} results older than ${retentionDays} days`,
+        );
       }
       return deletedCount;
     } catch (err) {

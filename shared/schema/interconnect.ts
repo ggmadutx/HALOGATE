@@ -1,6 +1,6 @@
 /**
  * Interconnect Schema & Interface
- * 
+ *
  * Defines the PredictiveObserver protocol for the Neural Compliance Network.
  */
 
@@ -14,7 +14,7 @@ export interface PredictiveObserver {
    * @param orgProfileId The tenant context.
    */
   emitSignal(event: string, sourceControlId: string, orgProfileId: string): Promise<void>;
-  
+
   /**
    * Evaluate the downstream regulatory impact.
    * @param sourceControlId The source control ID.

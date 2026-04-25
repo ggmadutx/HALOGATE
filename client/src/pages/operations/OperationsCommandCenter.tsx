@@ -27,7 +27,7 @@ import {
   Shield,
   Sparkles,
   TrendingUp,
-  Zap
+  Zap,
 } from "lucide-react";
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
@@ -49,7 +49,6 @@ interface AgentMetricsData {
   tasksCompleted: number;
   avgResponseTime: number;
 }
-
 
 function QuickActionButton({
   icon: Icon,
@@ -84,11 +83,19 @@ function QuickActionButton({
 }
 
 function StatusCards() {
-  const { data: summaryRaw, isLoading: summaryLoading, isError: summaryError } = useQuery<ApiEnvelope<AutomationSummaryData> | AutomationSummaryData>({
+  const {
+    data: summaryRaw,
+    isLoading: summaryLoading,
+    isError: summaryError,
+  } = useQuery<ApiEnvelope<AutomationSummaryData> | AutomationSummaryData>({
     queryKey: ["/api/automation/summary"],
   });
 
-  const { data: agentMetricsRaw, isLoading: agentsLoading, isError: agentsError } = useQuery<ApiEnvelope<AgentMetricsData> | AgentMetricsData>({
+  const {
+    data: agentMetricsRaw,
+    isLoading: agentsLoading,
+    isError: agentsError,
+  } = useQuery<ApiEnvelope<AgentMetricsData> | AgentMetricsData>({
     queryKey: ["/api/agents/metrics/aggregate"],
   });
 
@@ -162,7 +169,12 @@ function StatusCards() {
             <Activity className="h-4 w-4" />
             <span className="text-xs font-medium">Active Alerts</span>
           </div>
-          <span className={cn("text-2xl font-bold", activeAlerts > 0 ? "text-amber-500" : "text-green-500")}>
+          <span
+            className={cn(
+              "text-2xl font-bold",
+              activeAlerts > 0 ? "text-amber-500" : "text-green-500",
+            )}
+          >
             {activeAlerts}
           </span>
           <p className="text-xs text-muted-foreground mt-1">
@@ -187,10 +199,17 @@ function QuickActionsPanel() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/automation/summary"] });
-      toast({ title: "Compliance scan initiated", description: "Running full compliance assessment..." });
+      toast({
+        title: "Compliance scan initiated",
+        description: "Running full compliance assessment...",
+      });
     },
     onError: () => {
-      toast({ title: "Error", description: "Failed to start compliance scan.", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Failed to start compliance scan.",
+        variant: "destructive",
+      });
     },
   });
 
@@ -204,7 +223,10 @@ function QuickActionsPanel() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/automation/summary"] });
-      toast({ title: "Evidence refresh started", description: "Refreshing expiring evidence items..." });
+      toast({
+        title: "Evidence refresh started",
+        description: "Refreshing expiring evidence items...",
+      });
     },
     onError: () => {
       toast({ title: "Error", description: "Failed to refresh evidence.", variant: "destructive" });
@@ -216,7 +238,10 @@ function QuickActionsPanel() {
       return apiRequest("POST", "/api/reports/generate/executive-posture", {});
     },
     onSuccess: () => {
-      toast({ title: "Report generation started", description: "Your executive summary is being prepared." });
+      toast({
+        title: "Report generation started",
+        description: "Your executive summary is being prepared.",
+      });
     },
     onError: () => {
       toast({ title: "Error", description: "Failed to generate report.", variant: "destructive" });
@@ -256,19 +281,31 @@ function QuickActionsPanel() {
         />
         <div className="pt-2 border-t">
           <Link href="/automation-hub">
-            <Button variant="ghost" className="w-full justify-start text-sm gap-2" data-testid="link-automation-hub">
+            <Button
+              variant="ghost"
+              className="w-full justify-start text-sm gap-2"
+              data-testid="link-automation-hub"
+            >
               <Zap className="h-4 w-4" />
               Open Automation Hub
             </Button>
           </Link>
           <Link href="/autonomous-agents">
-            <Button variant="ghost" className="w-full justify-start text-sm gap-2" data-testid="link-autonomous-agents">
+            <Button
+              variant="ghost"
+              className="w-full justify-start text-sm gap-2"
+              data-testid="link-autonomous-agents"
+            >
               <Bot className="h-4 w-4" />
               Manage Agents
             </Button>
           </Link>
           <Link href="/ai-assistant">
-            <Button variant="ghost" className="w-full justify-start text-sm gap-2" data-testid="link-ai-assistant">
+            <Button
+              variant="ghost"
+              className="w-full justify-start text-sm gap-2"
+              data-testid="link-ai-assistant"
+            >
               <Sparkles className="h-4 w-4" />
               Griot
             </Button>
@@ -286,9 +323,7 @@ function WorkflowProgressSection() {
     return <TabLoadingFallback />;
   }
 
-  return (
-    <WorkflowProgressDashboard workflowInstances={instances} />
-  );
+  return <WorkflowProgressDashboard workflowInstances={instances} />;
 }
 
 export default function OperationsCommandCenter() {

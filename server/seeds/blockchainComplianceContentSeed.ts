@@ -3,7 +3,13 @@ import { storage } from "../storage";
 import type { BlockchainComplianceContent } from "@shared/schema";
 import { logger } from "../logger";
 
-type FeatureArea = "ixbrl_whitepaper" | "carf_tax" | "executive_liability" | "travel_rule" | "market_abuse" | "nca_passport";
+type FeatureArea =
+  | "ixbrl_whitepaper"
+  | "carf_tax"
+  | "executive_liability"
+  | "travel_rule"
+  | "market_abuse"
+  | "nca_passport";
 type DocumentLevel = "policy" | "standard" | "procedure" | "guideline" | "work_instruction";
 
 interface SeedResult {
@@ -34,64 +40,67 @@ const FEATURE_AREAS: FeatureArea[] = [
   "executive_liability",
   "travel_rule",
   "market_abuse",
-  "nca_passport"
+  "nca_passport",
 ];
 
-const CONTENT_CONFIG: Record<FeatureArea, {
-  workbookTopics: string[];
-  policyLevels: DocumentLevel[];
-  assessmentTypes: string[];
-  checklistTypes: string[];
-  workflowTypes: string[];
-}> = {
+const CONTENT_CONFIG: Record<
+  FeatureArea,
+  {
+    workbookTopics: string[];
+    policyLevels: DocumentLevel[];
+    assessmentTypes: string[];
+    checklistTypes: string[];
+    workflowTypes: string[];
+  }
+> = {
   ixbrl_whitepaper: {
     workbookTopics: ["esma_taxonomy", "white_paper_drafting"],
     policyLevels: ["policy", "procedure"],
     assessmentTypes: ["mica_article_6_readiness"],
     checklistTypes: ["pre_submission", "nca_documentation"],
-    workflowTypes: ["approval", "submission"]
+    workflowTypes: ["approval", "submission"],
   },
   carf_tax: {
     workbookTopics: ["dac8_reporting", "transaction_classification"],
     policyLevels: ["policy", "procedure"],
     assessmentTypes: ["dac8_readiness"],
     checklistTypes: ["year_end", "user_verification"],
-    workflowTypes: ["annual_reporting", "tin_validation"]
+    workflowTypes: ["annual_reporting", "tin_validation"],
   },
   executive_liability: {
     workbookTopics: ["mica_article_91", "personal_accountability"],
     policyLevels: ["policy", "procedure"],
     assessmentTypes: ["personal_liability"],
     checklistTypes: ["quarterly_certification", "evidence_portfolio"],
-    workflowTypes: ["attestation", "escalation"]
+    workflowTypes: ["attestation", "escalation"],
   },
   travel_rule: {
     workbookTopics: ["fatf_travel_rule", "ivms101"],
     policyLevels: ["policy", "procedure"],
     assessmentTypes: ["travel_rule_readiness"],
     checklistTypes: ["vasp_onboarding", "message_validation"],
-    workflowTypes: ["message_flow", "vasp_approval"]
+    workflowTypes: ["message_flow", "vasp_approval"],
   },
   market_abuse: {
     workbookTopics: ["mar_surveillance", "alert_investigation"],
     policyLevels: ["policy", "procedure"],
     assessmentTypes: ["surveillance_capability"],
     checklistTypes: ["sar_filing", "investigation_documentation"],
-    workflowTypes: ["alert_triage", "sar_submission"]
+    workflowTypes: ["alert_triage", "sar_submission"],
   },
   nca_passport: {
     workbookTopics: ["eu_passporting", "nca_requirements"],
     policyLevels: ["policy", "procedure"],
     assessmentTypes: ["passport_readiness"],
     checklistTypes: ["application", "document_submission"],
-    workflowTypes: ["application_process", "nca_communication"]
-  }
+    workflowTypes: ["application_process", "nca_communication"],
+  },
 };
 
 async function seedFeatureAreaContent(
   featureArea: FeatureArea,
   organizationId?: number,
-  skipIfExists: boolean = true
+  skipIfExists: boolean = true,
 ): Promise<SeedResult> {
   const config = CONTENT_CONFIG[featureArea];
   const result: SeedResult = {
@@ -100,7 +109,7 @@ async function seedFeatureAreaContent(
     policies: [],
     assessments: [],
     checklists: [],
-    workflows: []
+    workflows: [],
   };
 
   // Idempotency check - skip if content already exists for this feature area
@@ -119,7 +128,7 @@ async function seedFeatureAreaContent(
       const workbook = await complianceContentService.generateWorkbook(
         featureArea,
         topic,
-        organizationId
+        organizationId,
       );
       result.workbooks.push(workbook);
       logger.info(`  Created workbook: ${workbook.title}`);
@@ -133,7 +142,7 @@ async function seedFeatureAreaContent(
       const policy = await complianceContentService.generatePolicyDocument(
         featureArea,
         level,
-        organizationId
+        organizationId,
       );
       result.policies.push(policy);
       logger.info(`  Created policy: ${policy.title}`);
@@ -147,7 +156,7 @@ async function seedFeatureAreaContent(
       const assessment = await complianceContentService.generateAssessment(
         featureArea,
         type,
-        organizationId
+        organizationId,
       );
       result.assessments.push(assessment);
       logger.info(`  Created assessment: ${assessment.title}`);
@@ -161,7 +170,7 @@ async function seedFeatureAreaContent(
       const checklist = await complianceContentService.generateChecklist(
         featureArea,
         type,
-        organizationId
+        organizationId,
       );
       result.checklists.push(checklist);
       logger.info(`  Created checklist: ${checklist.title}`);
@@ -175,7 +184,7 @@ async function seedFeatureAreaContent(
       const workflow = await complianceContentService.generateWorkflow(
         featureArea,
         type,
-        organizationId
+        organizationId,
       );
       result.workflows.push(workflow);
       logger.info(`  Created workflow: ${workflow.title}`);
@@ -188,11 +197,11 @@ async function seedFeatureAreaContent(
 }
 
 export async function seedBlockchainComplianceContent(
-  organizationId?: number
+  organizationId?: number,
 ): Promise<SeedSummary> {
   logger.info("Starting blockchain compliance content seeding...");
   logger.info("================================================");
-  
+
   const results: SeedResult[] = [];
   const byFeatureArea: Record<FeatureArea, number> = {
     ixbrl_whitepaper: 0,
@@ -200,36 +209,36 @@ export async function seedBlockchainComplianceContent(
     executive_liability: 0,
     travel_rule: 0,
     market_abuse: 0,
-    nca_passport: 0
+    nca_passport: 0,
   };
-  
+
   const byContentType = {
     workbooks: 0,
     policies: 0,
     assessments: 0,
     checklists: 0,
-    workflows: 0
+    workflows: 0,
   };
 
   for (const featureArea of FEATURE_AREAS) {
     try {
       const result = await seedFeatureAreaContent(featureArea, organizationId);
       results.push(result);
-      
-      const featureTotal = 
-        result.workbooks.length + 
-        result.policies.length + 
-        result.assessments.length + 
-        result.checklists.length + 
+
+      const featureTotal =
+        result.workbooks.length +
+        result.policies.length +
+        result.assessments.length +
+        result.checklists.length +
         result.workflows.length;
-      
+
       byFeatureArea[featureArea] = featureTotal;
       byContentType.workbooks += result.workbooks.length;
       byContentType.policies += result.policies.length;
       byContentType.assessments += result.assessments.length;
       byContentType.checklists += result.checklists.length;
       byContentType.workflows += result.workflows.length;
-      
+
       logger.info(`Completed ${featureArea}: ${featureTotal} items created`);
       logger.info("");
     } catch (error) {
@@ -243,7 +252,7 @@ export async function seedBlockchainComplianceContent(
     totalContent,
     byFeatureArea,
     byContentType,
-    results
+    results,
   };
 
   logger.info("================================================");
@@ -271,14 +280,14 @@ export async function seedAllBlockchainContent(): Promise<SeedSummary> {
 }
 
 export async function seedBlockchainContentForOrganization(
-  organizationId: number
+  organizationId: number,
 ): Promise<SeedSummary> {
   return seedBlockchainComplianceContent(organizationId);
 }
 
 export async function seedSingleFeatureArea(
   featureArea: FeatureArea,
-  organizationId?: number
+  organizationId?: number,
 ): Promise<SeedResult> {
   logger.info(`Seeding single feature area: ${featureArea}`);
   return seedFeatureAreaContent(featureArea, organizationId);
@@ -308,11 +317,11 @@ export function getExpectedContentCount(): {
     policies: 2,
     assessments: 1,
     checklists: 2,
-    workflows: 2
+    workflows: 2,
   };
-  
+
   const perFeatureArea = Object.values(perArea).reduce((sum, count) => sum + count, 0);
-  
+
   return {
     perFeatureArea,
     total: perFeatureArea * FEATURE_AREAS.length,
@@ -321,7 +330,7 @@ export function getExpectedContentCount(): {
       policies: perArea.policies * FEATURE_AREAS.length,
       assessments: perArea.assessments * FEATURE_AREAS.length,
       checklists: perArea.checklists * FEATURE_AREAS.length,
-      workflows: perArea.workflows * FEATURE_AREAS.length
-    }
+      workflows: perArea.workflows * FEATURE_AREAS.length,
+    },
   };
 }

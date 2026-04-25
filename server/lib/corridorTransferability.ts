@@ -405,8 +405,7 @@ export const CORRIDOR_RULES: CorridorTransferability[] = [
       {
         pattern: "Management Review",
         severity: "medium",
-        description:
-          "ISO 27001 clause 9.3 management review has no direct SOC2 equivalent.",
+        description: "ISO 27001 clause 9.3 management review has no direct SOC2 equivalent.",
       },
       {
         pattern: "Statement of Applicability",
@@ -452,9 +451,17 @@ export function isMauritiusBridgeRecommended(
   targetFrameworks: string[] = [],
 ): boolean {
   const africanIds = [
-    "NG-NDPA", "NDPA", "KE-DPA", "Kenya_DPA",
-    "GH-DPA", "GH_DPA", "ZA-FSCA", "POPIA",
-    "NG-SEC-VASP", "KE-VASP", "MU-VAITOS",
+    "NG-NDPA",
+    "NDPA",
+    "KE-DPA",
+    "Kenya_DPA",
+    "GH-DPA",
+    "GH_DPA",
+    "ZA-FSCA",
+    "POPIA",
+    "NG-SEC-VASP",
+    "KE-VASP",
+    "MU-VAITOS",
   ];
   const euTargets = ["GDPR", "MiCA", "DORA"];
 
@@ -465,9 +472,10 @@ export function isMauritiusBridgeRecommended(
     (sourceRegion === "Africa" && targetRegion === "EU") ||
     (sourceRegion === "US" && targetRegion === "EU");
 
-  return isCandidateCorridor && (
-    existingFrameworks.length === 0 || // Allow recommendation for new setups
-    existingFrameworks.some((f) => africanIds.includes(f)) ||
-    targetFrameworks.some((t) => euTargets.includes(t))
+  return (
+    isCandidateCorridor &&
+    (existingFrameworks.length === 0 || // Allow recommendation for new setups
+      existingFrameworks.some((f) => africanIds.includes(f)) ||
+      targetFrameworks.some((t) => euTargets.includes(t)))
   );
 }

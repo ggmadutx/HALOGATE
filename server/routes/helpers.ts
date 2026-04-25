@@ -8,55 +8,82 @@ const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
 
-export function checkRateLimit(ip: string): { allowed: boolean; remaining: number; resetIn: number } {
+export function checkRateLimit(ip: string): {
+  allowed: boolean;
+  remaining: number;
+  resetIn: number;
+} {
   const now = Date.now();
   const record = rateLimitMap.get(ip);
-  
+
   if (!record || now > record.resetAt) {
     rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
     return { allowed: true, remaining: RATE_LIMIT_MAX_REQUESTS - 1, resetIn: RATE_LIMIT_WINDOW_MS };
   }
-  
+
   if (record.count >= RATE_LIMIT_MAX_REQUESTS) {
     return { allowed: false, remaining: 0, resetIn: record.resetAt - now };
   }
-  
+
   record.count++;
-  return { allowed: true, remaining: RATE_LIMIT_MAX_REQUESTS - record.count, resetIn: record.resetAt - now };
+  return {
+    allowed: true,
+    remaining: RATE_LIMIT_MAX_REQUESTS - record.count,
+    resetIn: record.resetAt - now,
+  };
 }
 
-setInterval(() => {
-  const now = Date.now();
-  for (const [ip, record] of Array.from(rateLimitMap.entries())) {
-    if (now > record.resetAt) {
-      rateLimitMap.delete(ip);
+setInterval(
+  () => {
+    const now = Date.now();
+    for (const [ip, record] of Array.from(rateLimitMap.entries())) {
+      if (now > record.resetAt) {
+        rateLimitMap.delete(ip);
+      }
     }
-  }
-}, 10 * 60 * 1000);
+  },
+  10 * 60 * 1000,
+);
 
-export async function createRegulatoryAlertNotifications(update: { affectedIndustries?: string[]; jurisdictions?: string[]; id?: number; title?: string; severity?: string; description?: string; summary?: string; regulation?: string; impactLevel?: string }) {
+export async function createRegulatoryAlertNotifications(update: {
+  affectedIndustries?: string[];
+  jurisdictions?: string[];
+  id?: number;
+  title?: string;
+  severity?: string;
+  description?: string;
+  summary?: string;
+  regulation?: string;
+  impactLevel?: string;
+}) {
   try {
     const orgProfiles = await storage.getOrgProfiles();
-    
+
     for (const org of orgProfiles) {
       const orgIndustry = org.industry?.toLowerCase() || "";
       const affectedIndustries = update.affectedIndustries || [];
-      
-      const isAffected = affectedIndustries.some((ind: string) => 
-        ind.toLowerCase() === "all industries" || 
-        orgIndustry.includes(ind.toLowerCase()) ||
-        ind.toLowerCase().includes(orgIndustry)
+
+      const isAffected = affectedIndustries.some(
+        (ind: string) =>
+          ind.toLowerCase() === "all industries" ||
+          orgIndustry.includes(ind.toLowerCase()) ||
+          ind.toLowerCase().includes(orgIndustry),
       );
-      
+
       if (isAffected && org.id) {
         await storage.createNotification({
           orgProfileId: org.id,
           userId: null,
           type: "regulatory_alert",
           title: `Regulatory Update: ${update.title}`,
-          message: update.summary || `New ${update.regulation} update that may affect your organization.`,
-          priority: update.impactLevel === "critical" ? "urgent" : 
-                   update.impactLevel === "high" ? "high" : "normal",
+          message:
+            update.summary || `New ${update.regulation} update that may affect your organization.`,
+          priority:
+            update.impactLevel === "critical"
+              ? "urgent"
+              : update.impactLevel === "high"
+                ? "high"
+                : "normal",
           link: "/regulatory-intelligence",
         });
       }
@@ -142,17 +169,19 @@ export async function logAuditEvent(
   resourceType: string,
   resourceId?: string | null,
   resourceName?: string | null,
-  details?: unknown
+  details?: unknown,
 ) {
   try {
     const user = req.user as any;
     const userId = user?.claims?.sub;
     const orgProfileId = user?.claims?.metadata?.orgProfileId || user?.orgProfileId;
     let userName: string | null = null;
-    
+
     if (userId) {
       const dbUser = orgProfileId ? await storage.getUser(userId, orgProfileId) : null;
-      userName = dbUser ? `${dbUser.firstName || ''} ${dbUser.lastName || ''}`.trim() || dbUser.email || null : null;
+      userName = dbUser
+        ? `${dbUser.firstName || ""} ${dbUser.lastName || ""}`.trim() || dbUser.email || null
+        : null;
     }
 
     await storage.createAuditLog({
@@ -164,8 +193,8 @@ export async function logAuditEvent(
       resourceId: resourceId || null,
       resourceName: resourceName || null,
       details: details || null,
-      ipAddress: req.ip || req.headers['x-forwarded-for']?.toString().split(',')[0] || null,
-      userAgent: req.headers['user-agent'] || null,
+      ipAddress: req.ip || req.headers["x-forwarded-for"]?.toString().split(",")[0] || null,
+      userAgent: req.headers["user-agent"] || null,
     });
   } catch (error) {
     logger.error("Error logging audit event:", error);

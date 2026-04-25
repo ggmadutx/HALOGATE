@@ -13,19 +13,66 @@ interface FrameworkExposure {
   trend: "increasing" | "stable" | "decreasing";
 }
 
-const FRAMEWORK_FINE_DATA: Record<string, { maxFine: number; currency: string; basis: string; recentCase?: string }> = {
-  GDPR: { maxFine: 20_000_000, currency: "EUR", basis: "Up to 4% of annual global turnover or EUR 20M", recentCase: "Meta Platforms (EUR 1.2B, May 2023)" },
-  MiCA: { maxFine: 15_000_000, currency: "EUR", basis: "Up to 12.5% of annual turnover for CASPs", recentCase: "Regulation effective June 2024" },
-  DORA: { maxFine: 10_000_000, currency: "EUR", basis: "Up to 2% of annual worldwide turnover", recentCase: "ICT risk management penalties from Jan 2025" },
-  CCPA: { maxFine: 7_500, currency: "USD", basis: "Up to USD 7,500 per intentional violation", recentCase: "Sephora (USD 1.2M, Aug 2022)" },
-  "SOC 2": { maxFine: 5_000_000, currency: "USD", basis: "Contract penalties + litigation exposure", recentCase: "Reputational/contract risk" },
-  NDPA: { maxFine: 10_000_000, currency: "NGN", basis: "Up to NGN 10M or 2% of annual gross revenue", recentCase: "NDPC enforcement from 2024" },
-  POPIA: { maxFine: 10_000_000, currency: "ZAR", basis: "Up to ZAR 10M or imprisonment", recentCase: "South Africa Information Regulator active 2023" },
-  "ISO 27001": { maxFine: 2_000_000, currency: "USD", basis: "Contract/insurance liability from certification loss", recentCase: "Certification withdrawal risk" },
+const FRAMEWORK_FINE_DATA: Record<
+  string,
+  { maxFine: number; currency: string; basis: string; recentCase?: string }
+> = {
+  GDPR: {
+    maxFine: 20_000_000,
+    currency: "EUR",
+    basis: "Up to 4% of annual global turnover or EUR 20M",
+    recentCase: "Meta Platforms (EUR 1.2B, May 2023)",
+  },
+  MiCA: {
+    maxFine: 15_000_000,
+    currency: "EUR",
+    basis: "Up to 12.5% of annual turnover for CASPs",
+    recentCase: "Regulation effective June 2024",
+  },
+  DORA: {
+    maxFine: 10_000_000,
+    currency: "EUR",
+    basis: "Up to 2% of annual worldwide turnover",
+    recentCase: "ICT risk management penalties from Jan 2025",
+  },
+  CCPA: {
+    maxFine: 7_500,
+    currency: "USD",
+    basis: "Up to USD 7,500 per intentional violation",
+    recentCase: "Sephora (USD 1.2M, Aug 2022)",
+  },
+  "SOC 2": {
+    maxFine: 5_000_000,
+    currency: "USD",
+    basis: "Contract penalties + litigation exposure",
+    recentCase: "Reputational/contract risk",
+  },
+  NDPA: {
+    maxFine: 10_000_000,
+    currency: "NGN",
+    basis: "Up to NGN 10M or 2% of annual gross revenue",
+    recentCase: "NDPC enforcement from 2024",
+  },
+  POPIA: {
+    maxFine: 10_000_000,
+    currency: "ZAR",
+    basis: "Up to ZAR 10M or imprisonment",
+    recentCase: "South Africa Information Regulator active 2023",
+  },
+  "ISO 27001": {
+    maxFine: 2_000_000,
+    currency: "USD",
+    basis: "Contract/insurance liability from certification loss",
+    recentCase: "Certification withdrawal risk",
+  },
 };
 
 function calculateExposure(framework: string, gapPct: number): FrameworkExposure {
-  const fineData = FRAMEWORK_FINE_DATA[framework] || { maxFine: 1_000_000, currency: "USD", basis: "Estimated" };
+  const fineData = FRAMEWORK_FINE_DATA[framework] || {
+    maxFine: 1_000_000,
+    currency: "USD",
+    basis: "Estimated",
+  };
   const exposureMultiplier = gapPct / 100;
   const estimatedExposure = Math.round(fineData.maxFine * exposureMultiplier * 0.3);
 
@@ -41,7 +88,13 @@ function calculateExposure(framework: string, gapPct: number): FrameworkExposure
 }
 
 function formatCurrency(amount: number, currency: string): string {
-  const symbols: Record<string, string> = { EUR: "\u20AC", USD: "$", GBP: "\u00A3", NGN: "\u20A6", ZAR: "R" };
+  const symbols: Record<string, string> = {
+    EUR: "\u20AC",
+    USD: "$",
+    GBP: "\u00A3",
+    NGN: "\u20A6",
+    ZAR: "R",
+  };
   const symbol = symbols[currency] || currency;
 
   if (amount >= 1_000_000) {
@@ -79,22 +132,31 @@ interface FinancialRiskCardProps {
 
 export function FinancialRiskCard({ complianceScores }: FinancialRiskCardProps) {
   const exposures: FrameworkExposure[] = (complianceScores || [])
-    .filter(s => FRAMEWORK_FINE_DATA[s.framework])
-    .map(s => calculateExposure(s.framework, 100 - s.score));
+    .filter((s) => FRAMEWORK_FINE_DATA[s.framework])
+    .map((s) => calculateExposure(s.framework, 100 - s.score));
 
   const totalExposureEUR = exposures.reduce((sum, e) => {
-    const eurRate: Record<string, number> = { EUR: 1, USD: 0.92, GBP: 1.16, NGN: 0.00062, ZAR: 0.052 };
-    return sum + (e.estimatedExposure * (eurRate[e.currency] || 0.5));
+    const eurRate: Record<string, number> = {
+      EUR: 1,
+      USD: 0.92,
+      GBP: 1.16,
+      NGN: 0.00062,
+      ZAR: 0.052,
+    };
+    return sum + e.estimatedExposure * (eurRate[e.currency] || 0.5);
   }, 0);
 
-  const criticalFrameworks = exposures.filter(e => e.gapPercentage > 25);
+  const criticalFrameworks = exposures.filter((e) => e.gapPercentage > 25);
 
   if (exposures.length === 0) {
     return null;
   }
 
   return (
-    <Card className="overflow-hidden rounded-2xl border-amber-200/50 dark:border-amber-800/30" data-testid="card-financial-risk">
+    <Card
+      className="overflow-hidden rounded-2xl border-amber-200/50 dark:border-amber-800/30"
+      data-testid="card-financial-risk"
+    >
       <CardHeader className="pb-3 border-b bg-gradient-to-r from-amber-50/50 to-orange-50/30 dark:from-amber-950/20 dark:to-orange-950/10">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base font-semibold flex items-center gap-2">
@@ -106,19 +168,29 @@ export function FinancialRiskCard({ complianceScores }: FinancialRiskCardProps) 
               <Info className="w-4 h-4 text-muted-foreground" />
             </TooltipTrigger>
             <TooltipContent className="max-w-xs text-xs">
-              Estimated financial exposure based on compliance gap percentages and maximum regulatory fine schedules for each framework. These are directional estimates, not legal advice.
+              Estimated financial exposure based on compliance gap percentages and maximum
+              regulatory fine schedules for each framework. These are directional estimates, not
+              legal advice.
             </TooltipContent>
           </Tooltip>
         </div>
         <div className="flex items-center gap-4 mt-2">
           <div>
-            <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Aggregate Exposure</p>
-            <p className="text-2xl font-bold text-amber-700 dark:text-amber-300" data-testid="text-total-exposure">
+            <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium">
+              Aggregate Exposure
+            </p>
+            <p
+              className="text-2xl font-bold text-amber-700 dark:text-amber-300"
+              data-testid="text-total-exposure"
+            >
               {formatCurrency(totalExposureEUR, "EUR")}
             </p>
           </div>
           {criticalFrameworks.length > 0 && (
-            <Badge variant="outline" className="bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800">
+            <Badge
+              variant="outline"
+              className="bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800"
+            >
               <AlertTriangle className="w-3 h-3 mr-1" />
               {criticalFrameworks.length} Critical Gap{criticalFrameworks.length > 1 ? "s" : ""}
             </Badge>
@@ -135,14 +207,17 @@ export function FinancialRiskCard({ complianceScores }: FinancialRiskCardProps) 
                   data-testid={`cell-exposure-${exposure.framework.toLowerCase().replace(/\s+/g, "-")}`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <Badge variant="outline" className="text-xs font-semibold px-2 py-0 rounded-full">
+                    <Badge
+                      variant="outline"
+                      className="text-xs font-semibold px-2 py-0 rounded-full"
+                    >
                       {exposure.framework}
                     </Badge>
-                    <div className="flex items-center gap-1">
-                      {getTrendIcon(exposure.trend)}
-                    </div>
+                    <div className="flex items-center gap-1">{getTrendIcon(exposure.trend)}</div>
                   </div>
-                  <p className={`text-lg font-bold tracking-tight ${getExposureColor(exposure.estimatedExposure, exposure.maxFine)}`}>
+                  <p
+                    className={`text-lg font-bold tracking-tight ${getExposureColor(exposure.estimatedExposure, exposure.maxFine)}`}
+                  >
                     {formatCurrency(exposure.estimatedExposure, exposure.currency)}
                   </p>
                   <div className="flex items-center justify-between mt-1.5">
@@ -167,7 +242,8 @@ export function FinancialRiskCard({ complianceScores }: FinancialRiskCardProps) 
         </div>
         <p className="text-[10px] text-muted-foreground mt-4 pt-3 border-t flex items-center gap-1.5">
           <ShieldAlert className="w-3 h-3 shrink-0" />
-          Estimates based on published regulatory fine schedules and current compliance gap. Not legal advice. Consult your legal team for formal risk assessment.
+          Estimates based on published regulatory fine schedules and current compliance gap. Not
+          legal advice. Consult your legal team for formal risk assessment.
         </p>
       </CardContent>
     </Card>

@@ -1,15 +1,15 @@
 # Employment Security Terms Template
 
-| Field | Detail |
-|---|---|
-| **Document ID** | GOV-015 |
-| **Version** | 1.0 |
-| **Classification** | Internal |
-| **Effective Date** | February 6, 2026 |
-| **Next Review Date** | February 6, 2027 |
-| **Author** | CEO / Founder |
-| **Approver** | CEO / Founder |
-| **Owner** | CEO / Founder |
+| Field                         | Detail                                     |
+| ----------------------------- | ------------------------------------------ |
+| **Document ID**               | GOV-015                                    |
+| **Version**                   | 1.0                                        |
+| **Classification**            | Internal                                   |
+| **Effective Date**            | February 6, 2026                           |
+| **Next Review Date**          | February 6, 2027                           |
+| **Author**                    | CEO / Founder                              |
+| **Approver**                  | CEO / Founder                              |
+| **Owner**                     | CEO / Founder                              |
 | **ISO 27001:2022 References** | A.6.2 (Terms and conditions of employment) |
 
 ---
@@ -68,17 +68,17 @@ These security terms are designed to be appended as a schedule or addendum to th
 
 1.2. The Employee shall not:
 
-   (a) Use Company systems to store, process, or transmit personal data unrelated to Company business;
+(a) Use Company systems to store, process, or transmit personal data unrelated to Company business;
 
-   (b) Install unauthorized software, applications, or browser extensions on Company-managed devices;
+(b) Install unauthorized software, applications, or browser extensions on Company-managed devices;
 
-   (c) Attempt to circumvent, disable, or interfere with any security controls, monitoring tools, or access restrictions;
+(c) Attempt to circumvent, disable, or interfere with any security controls, monitoring tools, or access restrictions;
 
-   (d) Use Company systems for any unlawful purpose, including but not limited to unauthorized access to third-party systems;
+(d) Use Company systems for any unlawful purpose, including but not limited to unauthorized access to third-party systems;
 
-   (e) Connect Company devices to unsecured or untrusted networks without using the Company-approved VPN;
+(e) Connect Company devices to unsecured or untrusted networks without using the Company-approved VPN;
 
-   (f) Share or post proprietary information, source code, security configurations, or customer data on public forums, social media, or personal accounts.
+(f) Share or post proprietary information, source code, security configurations, or customer data on public forums, social media, or personal accounts.
 
 1.3. The Employee acknowledges that all Company systems are subject to monitoring and logging in accordance with applicable law.
 
@@ -88,27 +88,27 @@ These security terms are designed to be appended as a schedule or addendum to th
 
 2.1. The Employee shall maintain the confidentiality of all information obtained in the course of employment that is not publicly available, including but not limited to:
 
-   (a) Customer data, compliance records, and audit evidence processed on the Halogate platform;
+(a) Customer data, compliance records, and audit evidence processed on the Halogate platform;
 
-   (b) Source code, architecture documentation, and technical configurations;
+(b) Source code, architecture documentation, and technical configurations;
 
-   (c) Security controls, vulnerability assessments, penetration test results, and incident reports;
+(c) Security controls, vulnerability assessments, penetration test results, and incident reports;
 
-   (d) Business strategies, financial information, pricing, and partnership details;
+(d) Business strategies, financial information, pricing, and partnership details;
 
-   (e) Cryptographic keys, credentials, API tokens, and authentication secrets;
+(e) Cryptographic keys, credentials, API tokens, and authentication secrets;
 
-   (f) Information about the Company's blockchain and Web3 customers, their compliance posture, and their regulatory obligations.
+(f) Information about the Company's blockchain and Web3 customers, their compliance posture, and their regulatory obligations.
 
 2.2. The confidentiality obligations set forth in this section survive the termination of employment for a period of three (3) years, except for trade secrets, which are protected in perpetuity under applicable law.
 
 2.3. The Employee shall not disclose confidential information to any person outside the Company unless:
 
-   (a) Authorized in writing by the CEO / Founder;
+(a) Authorized in writing by the CEO / Founder;
 
-   (b) Required by law, regulation, or valid legal process, provided the Employee notifies the Company promptly (to the extent legally permitted) before making such disclosure;
+(b) Required by law, regulation, or valid legal process, provided the Employee notifies the Company promptly (to the extent legally permitted) before making such disclosure;
 
-   (c) The information has become publicly available through no fault of the Employee.
+(c) The information has become publicly available through no fault of the Employee.
 
 ---
 
@@ -118,15 +118,15 @@ These security terms are designed to be appended as a schedule or addendum to th
 
 3.2. The Employee shall:
 
-   (a) Process personal data only in accordance with the Company's data protection policies and documented instructions;
+(a) Process personal data only in accordance with the Company's data protection policies and documented instructions;
 
-   (b) Report any actual or suspected personal data breach to the CEO / Founder immediately upon discovery, and in no event later than four (4) hours after becoming aware of the breach;
+(b) Report any actual or suspected personal data breach to the CEO / Founder immediately upon discovery, and in no event later than four (4) hours after becoming aware of the breach;
 
-   (c) Apply data minimization principles, processing only the minimum personal data necessary for the authorized purpose;
+(c) Apply data minimization principles, processing only the minimum personal data necessary for the authorized purpose;
 
-   (d) Respect multi-tenant data isolation controls and never access data belonging to a customer organization for which the Employee does not have authorized access;
+(d) Respect multi-tenant data isolation controls and never access data belonging to a customer organization for which the Employee does not have authorized access;
 
-   (e) Not transfer personal data outside of approved systems or jurisdictions without prior authorization.
+(e) Not transfer personal data outside of approved systems or jurisdictions without prior authorization.
 
 ---
 
@@ -134,17 +134,17 @@ These security terms are designed to be appended as a schedule or addendum to th
 
 4.1. The Employee shall report any actual or suspected security incident, vulnerability, or policy violation immediately upon discovery. This includes but is not limited to:
 
-   (a) Unauthorized access to systems, data, or physical locations;
+(a) Unauthorized access to systems, data, or physical locations;
 
-   (b) Loss or theft of Company devices, tokens, or credentials;
+(b) Loss or theft of Company devices, tokens, or credentials;
 
-   (c) Suspected malware infection or phishing attack;
+(c) Suspected malware infection or phishing attack;
 
-   (d) Unusual system behavior or suspected compromise of accounts;
+(d) Unusual system behavior or suspected compromise of accounts;
 
-   (e) Accidental disclosure of confidential information or customer data;
+(e) Accidental disclosure of confidential information or customer data;
 
-   (f) Any breach of multi-tenant isolation or cross-tenant data exposure.
+(f) Any breach of multi-tenant isolation or cross-tenant data exposure.
 
 4.2. Reports shall be made to the CEO / Founder via the designated incident reporting channel. If the incident involves the CEO / Founder, the report shall be made to the next designated authority.
 
@@ -158,13 +158,13 @@ These security terms are designed to be appended as a schedule or addendum to th
 
 5.1. All intellectual property created by the Employee in the course of employment, or using Company resources, or related to the Company's business, is the sole and exclusive property of the Company. This includes but is not limited to:
 
-   (a) Source code, algorithms, and software;
+(a) Source code, algorithms, and software;
 
-   (b) Documentation, reports, and compliance templates;
+(b) Documentation, reports, and compliance templates;
 
-   (c) Inventions, designs, and processes;
+(c) Inventions, designs, and processes;
 
-   (d) Trade secrets and proprietary methodologies.
+(d) Trade secrets and proprietary methodologies.
 
 5.2. The Employee hereby assigns to the Company all right, title, and interest in any intellectual property created during the term of employment as described in Section 5.1.
 
@@ -172,11 +172,11 @@ These security terms are designed to be appended as a schedule or addendum to th
 
 5.4. This assignment does not apply to intellectual property that the Employee can demonstrate was:
 
-   (a) Developed entirely on the Employee's own time;
+(a) Developed entirely on the Employee's own time;
 
-   (b) Without use of any Company resources or confidential information; and
+(b) Without use of any Company resources or confidential information; and
 
-   (c) Unrelated to the Company's current or reasonably anticipated business.
+(c) Unrelated to the Company's current or reasonably anticipated business.
 
 ---
 
@@ -184,23 +184,23 @@ These security terms are designed to be appended as a schedule or addendum to th
 
 6.1. Upon termination of employment for any reason (resignation, termination, end of contract, or mutual agreement), the Employee shall immediately return all Company assets, including but not limited to:
 
-   (a) Laptops, mobile devices, and peripherals;
+(a) Laptops, mobile devices, and peripherals;
 
-   (b) Hardware security tokens, YubiKeys, and authentication devices;
+(b) Hardware security tokens, YubiKeys, and authentication devices;
 
-   (c) Access badges and physical keys (if applicable);
+(c) Access badges and physical keys (if applicable);
 
-   (d) Printed documents, notes, and any physical media containing Company information;
+(d) Printed documents, notes, and any physical media containing Company information;
 
-   (e) Any copies of Company data stored on personal devices or personal cloud storage accounts.
+(e) Any copies of Company data stored on personal devices or personal cloud storage accounts.
 
 6.2. The Employee shall cooperate with the security offboarding process as defined in GOV-019, including:
 
-   (a) Participating in an exit interview covering security obligations;
+(a) Participating in an exit interview covering security obligations;
 
-   (b) Confirming the deletion of Company data from personal devices;
+(b) Confirming the deletion of Company data from personal devices;
 
-   (c) Acknowledging continuing confidentiality obligations post-termination.
+(c) Acknowledging continuing confidentiality obligations post-termination.
 
 6.3. The Company reserves the right to remotely wipe Company data from any device used to access Company systems, including personal devices used under any BYOD arrangement.
 
@@ -212,11 +212,11 @@ These security terms are designed to be appended as a schedule or addendum to th
 
 7.2. The Employee acknowledges that serious or deliberate breaches of these terms may also result in:
 
-   (a) Civil liability for damages caused to the Company or its customers;
+(a) Civil liability for damages caused to the Company or its customers;
 
-   (b) Referral to law enforcement authorities where criminal activity is suspected;
+(b) Referral to law enforcement authorities where criminal activity is suspected;
 
-   (c) Regulatory reporting where required by applicable data protection or financial regulations.
+(c) Regulatory reporting where required by applicable data protection or financial regulations.
 
 7.3. The Employee acknowledges that a breach of multi-tenant data isolation, unauthorized access to customer data, or deliberate compromise of security controls constitutes a critical security violation as defined in GOV-017.
 
@@ -240,42 +240,42 @@ By signing below, the Employee acknowledges that:
 
 **Employee:**
 
-| Field | Detail |
-|---|---|
-| **Name** | _________________________________ |
-| **Title / Role** | _________________________________ |
-| **Signature** | _________________________________ |
-| **Date** | _________________________________ |
+| Field            | Detail                             |
+| ---------------- | ---------------------------------- |
+| **Name**         | ****************\_**************** |
+| **Title / Role** | ****************\_**************** |
+| **Signature**    | ****************\_**************** |
+| **Date**         | ****************\_**************** |
 
 **On Behalf of Halogate:**
 
-| Field | Detail |
-|---|---|
-| **Name** | _________________________________ |
-| **Title** | CEO / Founder |
-| **Signature** | _________________________________ |
-| **Date** | _________________________________ |
+| Field         | Detail                             |
+| ------------- | ---------------------------------- |
+| **Name**      | ****************\_**************** |
+| **Title**     | CEO / Founder                      |
+| **Signature** | ****************\_**************** |
+| **Date**      | ****************\_**************** |
 
 ---
 
 ## 5. Related Documents
 
-| Document | Reference |
-|---|---|
-| Background Screening Policy | GOV-014 |
-| Confidentiality & NDA Agreement | GOV-016 |
-| Disciplinary Process for Security Violations | GOV-017 |
-| Security Onboarding Checklist & Process | GOV-018 |
-| Security Exit/Offboarding Process | GOV-019 |
-| Contractor Security Management Policy | GOV-020 |
+| Document                                     | Reference |
+| -------------------------------------------- | --------- |
+| Background Screening Policy                  | GOV-014   |
+| Confidentiality & NDA Agreement              | GOV-016   |
+| Disciplinary Process for Security Violations | GOV-017   |
+| Security Onboarding Checklist & Process      | GOV-018   |
+| Security Exit/Offboarding Process            | GOV-019   |
+| Contractor Security Management Policy        | GOV-020   |
 
 ---
 
 ## 6. Document Approval
 
-| Role | Name | Signature | Date |
-|---|---|---|---|
-| **Author** | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
+| Role         | Name          | Signature         | Date             |
+| ------------ | ------------- | ----------------- | ---------------- |
+| **Author**   | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
 | **Approver** | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
 
 By signing above, the approver confirms that this template has been reviewed, approved by legal counsel, and is authorized for use in all Halogate employment agreements.
@@ -284,6 +284,6 @@ By signing above, the approver confirms that this template has been reviewed, ap
 
 ## 7. Version History
 
-| Version | Date | Author | Changes |
-|---|---|---|---|
-| 1.0 | February 6, 2026 | CEO / Founder | Initial template creation |
+| Version | Date             | Author        | Changes                   |
+| ------- | ---------------- | ------------- | ------------------------- |
+| 1.0     | February 6, 2026 | CEO / Founder | Initial template creation |

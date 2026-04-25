@@ -22,33 +22,33 @@ async function run() {
       {
         table: "assessment_status_transitions",
         index: "assessment_status_transitions_org_idx",
-        columns: "(org_profile_id)"
+        columns: "(org_profile_id)",
       },
       {
         table: "assessment_status_transitions",
         index: "assessment_status_transitions_org_type_idx",
-        columns: "(org_profile_id, assessment_type)"
+        columns: "(org_profile_id, assessment_type)",
       },
       {
         table: "tenant_lock_registry",
         index: "tenant_lock_registry_org_profile_idx",
-        columns: "(org_profile_id)"
-      }
+        columns: "(org_profile_id)",
+      },
     ];
 
     for (const task of remediationTasks) {
       console.log(`  ➡️ Processing ${task.table}.${task.index}...`);
-      
+
       // Drop existing if it's not partial (or just drop and recreate to be sure)
       await client.query(`DROP INDEX IF EXISTS ${task.index}`);
-      
+
       // Create partial index
       await client.query(`
         CREATE INDEX ${task.index} 
         ON ${task.table} ${task.columns} 
         WHERE org_profile_id IS NOT NULL
       `);
-      
+
       console.log(`    ✅ Migrated to Partial Index`);
     }
 

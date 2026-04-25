@@ -1,10 +1,5 @@
 import { Link, useLocation } from "wouter";
-import {
-  Shield,
-  Handshake,
-  LayoutDashboard,
-  Globe,
-} from "lucide-react";
+import { Shield, Handshake, LayoutDashboard, Globe } from "lucide-react";
 import { useAuth, isPlatformStaff, isReseller, isCustomerUser } from "@/hooks/use-auth";
 import {
   DropdownMenu,
@@ -35,10 +30,28 @@ export function PortalSwitcher({ variant = "header" }: { variant?: "sidebar" | "
       : "customer";
 
   const availablePortals = [
-    { key: "customer", label: "Customer Dashboard", icon: LayoutDashboard, href: "/dashboard", visible: roles.customer },
-    { key: "reseller", label: "Reseller Portal", icon: Handshake, href: "/partners/portal", visible: roles.reseller },
-    { key: "admin", label: "Admin Portal", icon: Shield, href: "/halogate-admin", visible: roles.admin },
-  ].filter(p => p.visible && p.key !== activePortal);
+    {
+      key: "customer",
+      label: "Customer Dashboard",
+      icon: LayoutDashboard,
+      href: "/dashboard",
+      visible: roles.customer,
+    },
+    {
+      key: "reseller",
+      label: "Reseller Portal",
+      icon: Handshake,
+      href: "/partners/portal",
+      visible: roles.reseller,
+    },
+    {
+      key: "admin",
+      label: "Admin Portal",
+      icon: Shield,
+      href: "/halogate-admin",
+      visible: roles.admin,
+    },
+  ].filter((p) => p.visible && p.key !== activePortal);
 
   if (availablePortals.length === 0) return null;
 

@@ -189,47 +189,47 @@ function mapIndustryToVertical(industry: string): ClientVertical {
   const mappings: Record<string, ClientVertical> = {
     "crypto exchange": "crypto_exchange",
     "cryptocurrency exchange": "crypto_exchange",
-    "exchange": "crypto_exchange",
-    "cex": "crypto_exchange",
-    "dex": "crypto_exchange",
+    exchange: "crypto_exchange",
+    cex: "crypto_exchange",
+    dex: "crypto_exchange",
 
-    "defi": "defi_protocol",
+    defi: "defi_protocol",
     "defi protocol": "defi_protocol",
     "decentralized finance": "defi_protocol",
-    "protocol": "defi_protocol",
+    protocol: "defi_protocol",
     "lending protocol": "defi_protocol",
     "yield farming": "defi_protocol",
 
-    "stablecoin": "stablecoin_issuer",
+    stablecoin: "stablecoin_issuer",
     "stablecoin issuer": "stablecoin_issuer",
     "stablecoin provider": "stablecoin_issuer",
     "stable coin": "stablecoin_issuer",
 
-    "nft": "nft_marketplace",
+    nft: "nft_marketplace",
     "nft marketplace": "nft_marketplace",
     "nft platform": "nft_marketplace",
     "digital collectibles": "nft_marketplace",
 
-    "dao": "dao",
+    dao: "dao",
     "decentralized autonomous organization": "dao",
-    "governance": "dao",
+    governance: "dao",
 
-    "custody": "custodian",
-    "custodian": "custodian",
+    custody: "custodian",
+    custodian: "custodian",
     "wallet provider": "custodian",
     "wallet service": "custodian",
     "digital asset custody": "custodian",
 
-    "bank": "tradfi_institution",
-    "banking": "tradfi_institution",
+    bank: "tradfi_institution",
+    banking: "tradfi_institution",
     "asset management": "tradfi_institution",
     "investment firm": "tradfi_institution",
     "traditional finance": "tradfi_institution",
 
-    "fintech": "fintech",
+    fintech: "fintech",
     "payment processor": "fintech",
-    "payments": "fintech",
-    "neobank": "fintech",
+    payments: "fintech",
+    neobank: "fintech",
   };
 
   for (const [key, vertical] of Object.entries(mappings)) {
@@ -260,10 +260,7 @@ export interface VerticalRecommendation {
 
 class VerticalPresetService {
   async getVerticalRecommendations(orgId: string): Promise<VerticalRecommendation> {
-    const [org] = await db
-      .select()
-      .from(orgProfiles)
-      .where(eq(orgProfiles.id, orgId));
+    const [org] = await db.select().from(orgProfiles).where(eq(orgProfiles.id, orgId));
 
     if (!org) {
       throw new Error(`Organization not found: ${orgId}`);
@@ -284,14 +281,8 @@ class VerticalPresetService {
     };
   }
 
-  async applyVerticalPresets(
-    orgId: string,
-    appliedBy?: string
-  ): Promise<AppliedVerticalPresets> {
-    const [org] = await db
-      .select()
-      .from(orgProfiles)
-      .where(eq(orgProfiles.id, orgId));
+  async applyVerticalPresets(orgId: string, appliedBy?: string): Promise<AppliedVerticalPresets> {
+    const [org] = await db.select().from(orgProfiles).where(eq(orgProfiles.id, orgId));
 
     if (!org) {
       throw new Error(`Organization not found: ${orgId}`);
@@ -328,7 +319,7 @@ class VerticalPresetService {
       .where(eq(orgProfiles.id, orgId));
 
     logger.info(
-      `Applied vertical presets for org ${orgId}: vertical=${vertical}, preset=${config.defaultPreset}`
+      `Applied vertical presets for org ${orgId}: vertical=${vertical}, preset=${config.defaultPreset}`,
     );
 
     return appliedPresets;
@@ -337,7 +328,7 @@ class VerticalPresetService {
   async applyPresetsFromSubmission(
     submissionId: string,
     orgId: string,
-    appliedBy?: string
+    appliedBy?: string,
   ): Promise<AppliedVerticalPresets | null> {
     const [submission] = await db
       .select()
@@ -363,10 +354,7 @@ class VerticalPresetService {
       appliedBy,
     };
 
-    const [org] = await db
-      .select()
-      .from(orgProfiles)
-      .where(eq(orgProfiles.id, orgId));
+    const [org] = await db.select().from(orgProfiles).where(eq(orgProfiles.id, orgId));
 
     if (!org) {
       logger.warn(`Organization not found: ${orgId}`);
@@ -390,7 +378,7 @@ class VerticalPresetService {
       .where(eq(orgProfiles.id, orgId));
 
     logger.info(
-      `Applied vertical presets from submission ${submissionId} for org ${orgId}: vertical=${vertical}`
+      `Applied vertical presets from submission ${submissionId} for org ${orgId}: vertical=${vertical}`,
     );
 
     return appliedPresets;
